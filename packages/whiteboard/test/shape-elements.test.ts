@@ -158,6 +158,9 @@ describe("validating shapes and pens", () => {
       const element = createElement(type, {
         id: `old-${type}`,
         ...(type === "task" ? { taskId: "t1" } : {}),
+        ...(type === "page" ? { pageId: "p1" } : {}),
+        // A link card is its link, so it is never saved without one.
+        ...(type === "bookmark" ? { url: "https://example.com" } : {}),
       }) as Record<string, unknown>;
       if (type === "draw") delete element.penStyle;
       return element;

@@ -24,7 +24,12 @@ import {
 } from "./shapes.js";
 import { pathOpsToSvg } from "./sketch.js";
 import { estimateTextWidth } from "./text.js";
-import type { MeasureText, RenderTheme, TaskCardData } from "./types.js";
+import type {
+  MeasureText,
+  PageCardData,
+  RenderTheme,
+  TaskCardData,
+} from "./types.js";
 
 export type SvgRenderOptions = {
   /** Canvas colour; defaults to white. `transparent` omits the backdrop. */
@@ -33,6 +38,8 @@ export type SvgRenderOptions = {
   padding?: number;
   theme?: RenderTheme;
   resolveTask?: (taskId: string) => TaskCardData | null;
+  /** Live data of a page card's page; null draws the loading card. */
+  resolvePage?: (pageId: string) => PageCardData | null;
   /** URL of an uploaded image, or null to draw the placeholder. */
   imageHref?: (assetId: string) => string | null;
   measureText?: MeasureText;
@@ -194,6 +201,7 @@ function textMarkup(item: TextItem): string {
     `font-family="${escapeXml(item.fontFamily)}"`,
     `font-size="${num(item.fontSize)}"`,
     item.fontWeight ? `font-weight="${num(item.fontWeight)}"` : "",
+    item.fontStyle === "italic" ? `font-style="italic"` : "",
     `fill="${escapeXml(themeColor(item.color, "light", "#000000"))}"`,
     `text-anchor="${anchor}"`,
   ]
@@ -341,11 +349,16 @@ export function renderToSvg(
       el.type === "task"
         ? (options.resolveTask?.(el.taskId) ?? null)
         : undefined;
+    const page =
+      el.type === "page"
+        ? (options.resolvePage?.(el.pageId) ?? null)
+        : undefined;
     const drawing = buildElementDrawing(el, {
       theme,
       measure,
       background,
       task,
+      page,
       frameTitle: options.frameTitle,
     });
     if (drawing.items.length === 0) continue;

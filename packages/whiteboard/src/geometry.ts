@@ -17,6 +17,7 @@ import type {
   ShapeElement,
 } from "./elements.js";
 import { BOARD_LIMITS } from "./elements.js";
+import { mindMapHitAt } from "./mindmap.js";
 import { sortByOrder } from "./order.js";
 import { penSize } from "./render/shapes.js";
 import { flipShapeKind, shapePolygon } from "./shapes.js";
@@ -66,7 +67,11 @@ export function isFilled(element: BoardElement): boolean {
     element.type === "sticky" ||
     element.type === "text" ||
     element.type === "image" ||
-    element.type === "task"
+    element.type === "task" ||
+    element.type === "page" ||
+    element.type === "note" ||
+    element.type === "attachment" ||
+    element.type === "bookmark"
   ) {
     return true;
   }
@@ -425,6 +430,11 @@ export function hitTest(
         ? tolerance + penSize(element.penStyle, element.strokeWidth) / 2
         : reach;
     return distanceToPolyline(local, localPolyline(element)) <= ink;
+  }
+  if (element.type === "mindmap") {
+    // Only the topics (and collapsed badges) catch the pointer, never the
+    // empty space between branches.
+    return mindMapHitAt(element, point, tolerance) !== null;
   }
   if (element.type === "frame") {
     const box = elementBox(element);

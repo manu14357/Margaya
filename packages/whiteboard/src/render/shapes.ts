@@ -25,6 +25,12 @@ import {
   shapeVertices,
 } from "../shapes.js";
 import {
+  attachmentItems,
+  bookmarkItems,
+  noteItems,
+  noteShadowReach,
+} from "./cards.js";
+import {
   isTransparentColor,
   mixColors,
   themeColor,
@@ -35,6 +41,9 @@ import {
   freehandOutline,
   outlineToOps,
 } from "./freehand.js";
+import { mindMapItems } from "./mindmap.js";
+import { pageCardItems } from "./page-card.js";
+import { layoutRichText } from "./rich-text.js";
 import {
   dashPattern,
   deriveSeed,
@@ -63,6 +72,7 @@ import {
 import { FONT_STACKS, fontCss, layoutText, truncateText } from "./text.js";
 import type {
   MeasureText,
+  PageCardData,
   PathOp,
   RenderBox,
   RenderTheme,
@@ -109,6 +119,8 @@ export type TextItem = {
   fontFamily: string;
   fontSize: number;
   fontWeight?: number;
+  /** Rich text only: a slanted run. */
+  fontStyle?: "italic";
   /** Line height in board units. */
   lineHeight: number;
   color: string;
@@ -140,6 +152,8 @@ export type DrawingOptions = {
   background: string;
   /** Live data for a task card; null draws the loading card. */
   task?: TaskCardData | null;
+  /** Live data for a page card; null draws the loading card. */
+  page?: PageCardData | null;
   /**
    * Title drawn, muted, over a frame without a name, so its title strip
    * shows where to grab it. The renderer has no translations, so the caller
@@ -266,7 +280,14 @@ export function elementLocalBounds(el: BoardElement): {
     pad = 4;
     top = FRAME_LABEL_SIZE * 1.25 + FRAME_LABEL_GAP + 4;
   } else if (el.type === "sticky") pad = 20;
-  else if (el.type === "task") pad = 16;
+  else if (el.type === "note") pad = noteShadowReach(el.shadow);
+  else if (
+    el.type === "task" ||
+    el.type === "page" ||
+    el.type === "attachment" ||
+    el.type === "bookmark"
+  )
+    pad = 16;
   else if (el.type === "text") pad = 4 + finite(el.fontSize, 16) * 0.5;
   return { minX: -pad, minY: -pad - top, maxX: w + pad, maxY: h + pad };
 }
@@ -526,6 +547,17 @@ function stickyItems(el: StickyElement, options: DrawingOptions): DrawItem[] {
 
 function textItems(el: TextElement, options: DrawingOptions): DrawItem[] {
   const { w, h } = sizeOf(el);
+  if (el.rich) {
+    return layoutRichText(el.rich, {
+      maxWidth: el.autoSize ? Number.POSITIVE_INFINITY : Math.max(1, w),
+      fontSize: clamp(finite(el.fontSize, 16), 1, 512),
+      fontFamily: el.fontFamily,
+      align: el.textAlign,
+      color: strokeOf(el, options.theme),
+      theme: options.theme,
+      measure: options.measure,
+    }).items;
+  }
   return labelItems(
     el,
     { x: 0, y: 0, w, h },
@@ -1472,6 +1504,25 @@ export function buildElementDrawing(
         break;
       case "shape":
         items = shapeItems(el, options);
+        break;
+      case "note":
+        items = noteItems(el, options);
+        break;
+      case "attachment":
+        items = attachmentItems(el, options);
+        break;
+      case "bookmark":
+        items = bookmarkItems(el, options);
+        break;
+      case "mindmap":
+        items = mindMapItems(el, options);
+        break;
+      case "page":
+        items = pageCardItems(el, {
+          theme: options.theme,
+          measure: options.measure,
+          page: options.page,
+        });
         break;
     }
   }

@@ -28,7 +28,14 @@ type Change = {
   created?: BoardElement;
 };
 
-type Step = Change[];
+/**
+ * Work a step does besides writing fields: shared words typed into a note
+ * undo through their own record of this person's edits, so a
+ * collaborator's words typed at the same time stay.
+ */
+export type HistoryEffect = { undo: () => void; redo: () => void };
+
+type Step = { changes: Change[]; effects: HistoryEffect[] };
 
 const same = (a: unknown, b: unknown) =>
   a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -83,6 +90,7 @@ export class BoardHistory {
   private batchDepth = 0;
   private batchBefore = new Map<string, BoardElement | undefined>();
   private batchAfter = new Map<string, BoardElement | undefined>();
+  private batchEffects: HistoryEffect[] = [];
   private readonly limit: number;
   private readonly options: ElementOptions;
 
@@ -106,13 +114,16 @@ export class BoardHistory {
   /**
    * Records one local change: `before` holds the touched elements as they
    * were (leave out elements the change created), `after` as they are now
-   * (leave out elements it removed outright). Clears the redo stack.
+   * (leave out elements it removed outright). `effect`, when given, is
+   * undone and redone with the step. Clears the redo stack.
    */
   record(
     before: readonly BoardElement[],
     after: readonly BoardElement[],
+    effect?: HistoryEffect,
   ): void {
     if (this.batchDepth > 0) {
+      if (effect) this.batchEffects.push(effect);
       for (const element of before) {
         if (!this.batchBefore.has(element.id))
           this.batchBefore.set(element.id, element);
@@ -126,7 +137,7 @@ export class BoardHistory {
     }
     const beforeById = new Map(before.map((element) => [element.id, element]));
     const afterById = new Map(after.map((element) => [element.id, element]));
-    this.push(beforeById, afterById);
+    this.push(beforeById, afterById, effect ? [effect] : []);
   }
 
   /** Starts folding several `record` calls (a drag, a typing burst) into one step. */
@@ -141,9 +152,11 @@ export class BoardHistory {
     if (this.batchDepth > 0) return;
     const before = this.batchBefore;
     const after = this.batchAfter;
+    const effects = this.batchEffects;
     this.batchBefore = new Map();
     this.batchAfter = new Map();
-    this.push(before, after);
+    this.batchEffects = [];
+    this.push(before, after, effects);
   }
 
   /** Forgets everything, including an open batch. */
@@ -153,39 +166,52 @@ export class BoardHistory {
     this.batchDepth = 0;
     this.batchBefore = new Map();
     this.batchAfter = new Map();
+    this.batchEffects = [];
   }
 
   /**
    * Reverts the latest step. `current` looks up each element as it is now;
    * the returned elements are the writes to apply (already version-bumped).
+   * `bases`, when given, receives per write the element as the step left
+   * it, so content inside mind maps and formatted text can undo only this
+   * step's change (see WriteOptions.base).
    */
-  undo(current: (id: string) => BoardElement | undefined): BoardElement[] {
+  undo(
+    current: (id: string) => BoardElement | undefined,
+    bases?: Map<string, BoardElement>,
+  ): BoardElement[] {
     const step = this.undoStack.pop();
     if (!step) return [];
     this.redoStack.push(step);
-    return this.apply(step, current, "before");
+    for (const effect of [...step.effects].reverse()) effect.undo();
+    return this.apply(step.changes, current, "before", bases);
   }
 
   /** Re-applies the latest undone step. */
-  redo(current: (id: string) => BoardElement | undefined): BoardElement[] {
+  redo(
+    current: (id: string) => BoardElement | undefined,
+    bases?: Map<string, BoardElement>,
+  ): BoardElement[] {
     const step = this.redoStack.pop();
     if (!step) return [];
     this.undoStack.push(step);
-    return this.apply(step, current, "after");
+    for (const effect of step.effects) effect.redo();
+    return this.apply(step.changes, current, "after", bases);
   }
 
   private push(
     before: Map<string, BoardElement | undefined>,
     after: Map<string, BoardElement | undefined>,
+    effects: HistoryEffect[] = [],
   ): void {
     const ids = new Set([...before.keys(), ...after.keys()]);
-    const step: Step = [];
+    const changes: Change[] = [];
     for (const id of ids) {
       const change = diff(before.get(id), after.get(id));
-      if (change) step.push(change);
+      if (change) changes.push(change);
     }
-    if (step.length === 0) return;
-    this.undoStack.push(step);
+    if (changes.length === 0 && effects.length === 0) return;
+    this.undoStack.push({ changes, effects });
     if (this.undoStack.length > this.limit) {
       this.undoStack.splice(0, this.undoStack.length - this.limit);
     }
@@ -193,9 +219,10 @@ export class BoardHistory {
   }
 
   private apply(
-    step: Step,
+    step: readonly Change[],
     current: (id: string) => BoardElement | undefined,
     side: "before" | "after",
+    bases?: Map<string, BoardElement>,
   ): BoardElement[] {
     const writes: BoardElement[] = [];
     for (const change of step) {
@@ -219,6 +246,10 @@ export class BoardHistory {
         ([key, value]) => !same((now as Fields)[key], value),
       );
       if (!needed) continue;
+      bases?.set(change.id, {
+        ...now,
+        ...change[side === "before" ? "after" : "before"],
+      } as BoardElement);
       writes.push(
         updateElement(now, fields as Partial<BoardElement>, this.options),
       );

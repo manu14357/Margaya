@@ -184,4 +184,42 @@ describe("BoardHistory", () => {
     history.clear();
     expect(history.canUndo).toBe(false);
   });
+  it("undoes and redoes a step's effect with it, even one with no fields", () => {
+    const store = new Store();
+    const history = new BoardHistory();
+    const calls: string[] = [];
+    const box = createElement("rectangle", { id: "box", x: 0 });
+    store.write([box]);
+    const grown = updateElement(box, { height: 200 });
+    store.write([grown]);
+    history.record([box], [grown], {
+      undo: () => calls.push("undo words"),
+      redo: () => calls.push("redo words"),
+    });
+    // Words only: no field changed, the step is still kept.
+    history.record([grown], [grown], {
+      undo: () => calls.push("undo second"),
+      redo: () => calls.push("redo second"),
+    });
+    expect(history.undo(store.get)).toEqual([]);
+    expect(calls).toEqual(["undo second"]);
+    const back = history.undo(store.get);
+    expect(back[0]?.height).toBe(box.height);
+    expect(calls).toEqual(["undo second", "undo words"]);
+    store.write(back);
+    history.redo(store.get);
+    expect(calls.at(-1)).toBe("redo words");
+  });
+
+  it("keeps the effects of a batch", () => {
+    const history = new BoardHistory();
+    const calls: string[] = [];
+    history.beginBatch();
+    history.record([], [], { undo: () => calls.push("a"), redo: () => {} });
+    history.record([], [], { undo: () => calls.push("b"), redo: () => {} });
+    history.commitBatch();
+    expect(history.canUndo).toBe(true);
+    history.undo(() => undefined);
+    expect(calls).toEqual(["b", "a"]);
+  });
 });

@@ -2,6 +2,8 @@
 // the package compiles and runs in Node; the structural context type below is
 // satisfied by a real `CanvasRenderingContext2D`.
 
+import type { RichBlock } from "../rich-text.js";
+
 /**
  * One path command in element-local units. Canvas and SVG output replay the
  * same list, so both renderers draw identical geometry.
@@ -19,6 +21,29 @@ export type PathOp =
       y: number,
     ]
   | readonly ["Z"];
+
+/**
+ * What a page card shows; the caller resolves it from the live page, and
+ * passes a title in its own language for a page the viewer can't open.
+ */
+export type PageCardData = {
+  title: string;
+  /** One emoji, or null for the default page glyph. */
+  icon: string | null;
+  /** The start of the page's text; may be empty. */
+  excerpt: string;
+  /** The page can't be opened (gone, private or not shared): drawn muted. */
+  unavailable?: boolean;
+  /**
+   * The page's content, for page notes (PageElement.display "note"); a
+   * note without it draws the excerpt. See ../page-note.ts.
+   */
+  blocks?: readonly RichBlock[];
+  /** Per block, the index of the page's top-level block it came from. */
+  blockSources?: readonly number[];
+  /** The page holds more than `blocks`. */
+  truncated?: boolean;
+};
 
 /** What a task card shows; the caller resolves it from live task data. */
 export type TaskCardData = {

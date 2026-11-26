@@ -60,6 +60,7 @@ const extras: Record<ElementType, object> = {
     textAlign: "left",
     verticalAlign: "top",
     autoSize: true,
+    rich: null,
   },
   arrow: linear,
   line: { ...linear, endHead: "none" },
@@ -79,6 +80,74 @@ const extras: Record<ElementType, object> = {
   frame: { name: "Frame", width: 400, height: 300 },
   task: { taskId: "task-1", width: 240, height: 120 },
   shape: { ...text, shape: "star" },
+  note: {
+    ...text,
+    fontFamily: "sans",
+    fontSize: 16,
+    textAlign: "left",
+    verticalAlign: "top",
+    fillColor: "#ffffff",
+    width: 240,
+    height: 120,
+    rich: [],
+    cornerRadius: 8,
+    shadow: "soft",
+  },
+  attachment: {
+    width: 280,
+    height: 64,
+    assetId: "asset-2",
+    name: "Plan.pdf",
+    mimeType: "application/pdf",
+    size: 123_456,
+  },
+  bookmark: {
+    width: 320,
+    height: 96,
+    url: "https://example.com/post",
+    title: "Example post",
+    description: "A page worth reading",
+  },
+  mindmap: {
+    width: 320,
+    height: 120,
+    mapStyle: "canopy",
+    layout: "balanced",
+    nodes: [
+      {
+        id: "root",
+        parentId: null,
+        text: "Plan",
+        collapsed: false,
+        width: 110,
+        height: 50,
+      },
+      {
+        id: "a",
+        parentId: "root",
+        text: "Goals",
+        collapsed: false,
+        width: 80,
+        height: 36,
+      },
+      {
+        id: "b",
+        parentId: "root",
+        text: "Risks",
+        collapsed: true,
+        width: 80,
+        height: 36,
+      },
+      {
+        id: "c",
+        parentId: "b",
+        text: "Hidden",
+        collapsed: false,
+        width: 80,
+        height: 34,
+      },
+    ],
+  },
 };
 
 export function makeElement<T extends ElementType>(
@@ -173,6 +242,37 @@ export function everyElement(): BoardElement[] {
     makeElement("shape", { shape: "cylinder", fillColor: "#b2f2bb" }),
     makeElement("draw", { penStyle: "marker" }),
     makeElement("draw", { penStyle: "highlighter", strokeColor: "#ffd43b" }),
+    makeElement("note", {
+      shadow: "float",
+      rich: [
+        { type: "heading", level: 2, spans: [{ text: "Goals" }] },
+        {
+          type: "paragraph",
+          spans: [
+            { text: "Ship " },
+            { text: "fast", marks: ["bold", "italic"] },
+            { text: " docs", link: "https://example.com" },
+          ],
+        },
+        { type: "todo", checked: true, spans: [{ text: "Draft" }] },
+        { type: "numbered", spans: [{ text: "One" }] },
+        { type: "quote", spans: [{ text: "Said", marks: ["strike"] }] },
+        { type: "code", spans: [{ text: "let a = 1;" }] },
+      ],
+    }),
+    makeElement("text", {
+      text: "Rich",
+      rich: [
+        { type: "bulleted", spans: [{ text: "Rich", marks: ["underline"] }] },
+      ],
+    }),
+    makeElement("attachment"),
+    makeElement("attachment", { assetId: null }),
+    makeElement("bookmark"),
+    makeElement("mindmap"),
+    makeElement("mindmap", { mapStyle: "outline", layout: "right" }),
+    makeElement("mindmap", { mapStyle: "branches", layout: "left" }),
+    makeElement("mindmap", { mapStyle: "sketch" }),
   ];
 }
 

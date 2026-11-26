@@ -8,6 +8,8 @@
 // conflict. Deleting sets `deleted: true` (a tombstone) so a late edit from
 // another client cannot bring the element back by accident.
 
+import type { RichBlock } from "./rich-text.js";
+
 export const ELEMENT_TYPES = [
   "rectangle",
   "ellipse",
@@ -21,6 +23,11 @@ export const ELEMENT_TYPES = [
   "frame",
   "task",
   "shape",
+  "note",
+  "attachment",
+  "bookmark",
+  "mindmap",
+  "page",
 ] as const;
 export type ElementType = (typeof ELEMENT_TYPES)[number];
 
@@ -86,6 +93,23 @@ export type ArrowHead = (typeof ARROW_HEADS)[number];
 
 export const LINE_ROUTINGS = ["straight", "curved", "elbow"] as const;
 export type LineRouting = (typeof LINE_ROUTINGS)[number];
+
+/** The shadow under a note: none, a soft lift, a high float or a thin paper edge. */
+export const NOTE_SHADOWS = ["none", "soft", "float", "paper"] as const;
+export type NoteShadow = (typeof NOTE_SHADOWS)[number];
+
+/** The looks of a mind map: node shapes, branch lines and colours. */
+export const MINDMAP_STYLES = [
+  "canopy",
+  "outline",
+  "branches",
+  "sketch",
+] as const;
+export type MindMapStyle = (typeof MINDMAP_STYLES)[number];
+
+/** Where a mind map's branches grow from its root. */
+export const MINDMAP_LAYOUTS = ["right", "left", "balanced"] as const;
+export type MindMapLayout = (typeof MINDMAP_LAYOUTS)[number];
 
 /** A point relative to the element's x/y. */
 export type LocalPoint = readonly [x: number, y: number];
@@ -154,7 +178,47 @@ export type TextElement = ElementBase &
     type: "text";
     /** Grow with the text (true) or wrap inside a fixed width. */
     autoSize: boolean;
+    /**
+     * Formatted words, or null for plain text (boards saved before rich
+     * text, and texts written by tools that only know plain words). When
+     * set, `text` is its plain copy.
+     */
+    rich: RichBlock[] | null;
   };
+
+/**
+ * A card of formatted text: headings, lists, to-dos, quotes and code. Its
+ * height follows its words; `text` is their plain copy, and the fill colour
+ * is the card's background.
+ */
+export type NoteElement = ElementBase &
+  TextFields & {
+    type: "note";
+    rich: RichBlock[];
+    cornerRadius: number;
+    shadow: NoteShadow;
+  };
+
+/** A file uploaded to the board, shown as a card that opens or downloads it. */
+export type AttachmentElement = ElementBase & {
+  type: "attachment";
+  /** The board asset id, or null while uploading. */
+  assetId: string | null;
+  name: string;
+  /** The file's declared type, e.g. `application/pdf`. */
+  mimeType: string;
+  /** Bytes. */
+  size: number;
+};
+
+/** A card that links a web page. */
+export type BookmarkElement = ElementBase & {
+  type: "bookmark";
+  /** http(s) URL. */
+  url: string;
+  title: string;
+  description: string;
+};
 
 export type LinearElement = ElementBase &
   TextFields & {
@@ -194,9 +258,55 @@ export type FrameElement = ElementBase & { type: "frame"; name: string };
 /** A live card of a Margaya task; the card's text comes from the task. */
 export type TaskElement = ElementBase & { type: "task"; taskId: string };
 
+/**
+ * A card that links a Margaya page. Like a task card it stores only the id:
+ * the title, icon and excerpt come from the page itself when drawn, so the
+ * card follows the page and never shows a page the viewer may not read.
+ */
+export type PageElement = ElementBase & {
+  type: "page";
+  pageId: string;
+  /**
+   * "card" (the default, and what boards saved before notes read as) shows
+   * the title and the start of the text; "note" shows the page's own
+   * content, as a page's canvas does with its page.
+   */
+  display?: PageDisplay;
+};
+
+/** How a page element shows its page; see PageElement.display. */
+export const PAGE_DISPLAYS = ["card", "note"] as const;
+export type PageDisplay = (typeof PAGE_DISPLAYS)[number];
+
 /** One of the extra outlines in SHAPE_KINDS, with a text label like other shapes. */
 export type ShapeElement = ElementBase &
   TextFields & { type: "shape"; shape: ShapeKind };
+
+/**
+ * One topic of a mind map. Siblings keep the order they have in the map's
+ * node list; `width` and `height` are the measured box of its words.
+ */
+export type MindMapNode = {
+  id: string;
+  /** Null only for the root, which is always the first node. */
+  parentId: string | null;
+  text: string;
+  /** Its branches are hidden behind a count badge. */
+  collapsed: boolean;
+  width: number;
+  height: number;
+};
+
+/**
+ * A tree of topics laid out automatically from its root. The element's box
+ * is the laid-out tree; moving the element moves the whole map.
+ */
+export type MindMapElement = ElementBase & {
+  type: "mindmap";
+  nodes: readonly MindMapNode[];
+  mapStyle: MindMapStyle;
+  layout: MindMapLayout;
+};
 
 export type BoardElement =
   | RectangleElement
@@ -210,7 +320,12 @@ export type BoardElement =
   | ImageElement
   | FrameElement
   | TaskElement
-  | ShapeElement;
+  | ShapeElement
+  | NoteElement
+  | AttachmentElement
+  | BookmarkElement
+  | MindMapElement
+  | PageElement;
 
 export type ElementOf<T extends ElementType> = Extract<
   BoardElement,
@@ -252,6 +367,10 @@ export const BOARD_LIMITS = {
   maxStrokeWidth: 64,
   maxColorLength: 32,
   maxNameLength: 200,
+  /** Attachment file names and link card titles. */
+  maxTitleLength: 500,
+  maxDescriptionLength: 1_000,
+  maxMimeLength: 255,
   /** Bytes of the stored Yjs state. */
   maxDocumentBytes: 32 * 1024 * 1024,
 } as const;
@@ -262,4 +381,9 @@ export const BOARD_DOC = {
   elements: "elements",
   /** Y.Map<string, unknown> holding BoardSettings fields. */
   settings: "settings",
+  /**
+   * Y.Map<string, Y.Map> keyed by element id: the nested, mergeable content
+   * of mind maps and formatted text (see parts.ts).
+   */
+  parts: "parts",
 } as const;

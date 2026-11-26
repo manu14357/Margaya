@@ -9,6 +9,7 @@ import type {
   FrameElement,
 } from "../elements.js";
 import { isTransparentColor, themeColor } from "./color.js";
+import { pageCardSignature } from "./page-card.js";
 import {
   buildElementDrawing,
   type DrawItem,
@@ -25,6 +26,7 @@ import {
 import type {
   CanvasImageLike,
   MeasureText,
+  PageCardData,
   PathConstructor,
   PathLike,
   PathOp,
@@ -42,6 +44,8 @@ export type ElementRenderOptions = {
   background?: string;
   resolveImage?: (assetId: string) => CanvasImageLike | null;
   resolveTask?: (taskId: string) => TaskCardData | null;
+  /** Live data of a page card's page; null draws the loading card. */
+  resolvePage?: (pageId: string) => PageCardData | null;
   /** Title of frames without a name, in the viewer's language. */
   frameTitle?: string;
   cache?: RenderCache;
@@ -444,6 +448,8 @@ export function renderElement(
   const task =
     el.type === "task" ? (options.resolveTask?.(el.taskId) ?? null) : undefined;
   const cache = options.cache ?? sharedCache;
+  const page =
+    el.type === "page" ? (options.resolvePage?.(el.pageId) ?? null) : undefined;
   const frameTitle =
     el.type === "frame" && !el.name.trim() ? (options.frameTitle ?? "") : "";
   const entry = cache.entry(
@@ -457,9 +463,11 @@ export function renderElement(
         measure: options.measureText,
         background,
         task,
+        page,
         frameTitle,
       }),
-    frameTitle,
+    // A page card redraws when its page changes, as a task card does.
+    page === undefined ? frameTitle : pageCardSignature(page),
   );
   const { drawing } = entry;
   if (drawing.items.length === 0) return;

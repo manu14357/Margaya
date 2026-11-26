@@ -9,6 +9,8 @@ import {
   DEFAULT_ORDER,
   DEFAULT_STROKE_COLOR,
   isNewer,
+  NOTE_FILL_COLOR,
+  NOTE_FONT_SIZE,
   pointsExtent,
   STICKY_FILL_COLOR,
 } from "./create.js";
@@ -26,6 +28,10 @@ import {
   FONT_FAMILIES,
   LINE_ROUTINGS,
   type LocalPoint,
+  MINDMAP_LAYOUTS,
+  MINDMAP_STYLES,
+  type MindMapElement,
+  NOTE_SHADOWS,
   PEN_STYLES,
   SHAPE_KINDS,
   type ShapeKind,
@@ -34,7 +40,19 @@ import {
   type TextFields,
   VERTICAL_ALIGNS,
 } from "./elements.js";
+import {
+  MINDMAP_LIMITS,
+  mindMapGeometry,
+  normalizeMindMapNodes,
+  sizeMindMapNodes,
+} from "./mindmap.js";
 import { MAX_ORDER_LENGTH } from "./order.js";
+import {
+  parseRichText,
+  type RichBlock,
+  richFromPlainText,
+  richPlainText,
+} from "./rich-text.js";
 
 type Raw = Record<string, unknown>;
 
@@ -276,7 +294,9 @@ function parseBase(raw: Raw, id: string, type: ElementType) {
       ? raw.fillColor
       : type === "sticky"
         ? STICKY_FILL_COLOR
-        : DEFAULT_FILL_COLOR,
+        : type === "note"
+          ? NOTE_FILL_COLOR
+          : DEFAULT_FILL_COLOR,
     fillStyle: pick(raw, "fillStyle", FILL_STYLES, "solid"),
     strokeWidth: styleNumber(
       raw,
@@ -329,13 +349,19 @@ function parseTyped(raw: Raw): BoardElement {
     case "diamond":
     case "sticky":
       return { ...base, ...parseText(raw, "center", "middle"), type };
-    case "text":
+    case "text": {
+      const rich = parseRich(raw.rich);
+      const text = parseText(raw, "left", "top");
       return {
         ...base,
-        ...parseText(raw, "left", "top"),
+        ...text,
+        // The plain copy always matches the formatted words.
+        ...(rich ? { text: richText(rich) } : {}),
         type,
         autoSize: bool(raw, "autoSize", true),
+        rich,
       };
+    }
     case "arrow":
     case "line": {
       const placed = placePoints(base, parsePoints(raw.points, 2));
@@ -390,12 +416,153 @@ function parseTyped(raw: Raw): BoardElement {
     case "task":
       if (!isValidId(raw.taskId)) throw new Unrecoverable("taskId");
       return { ...base, type, taskId: raw.taskId };
+    case "page":
+      if (!isValidId(raw.pageId)) throw new Unrecoverable("pageId");
+      // Only a page note says so; a card keeps the shape it always had.
+      return raw.display === "note"
+        ? { ...base, type, pageId: raw.pageId, display: "note" }
+        : { ...base, type, pageId: raw.pageId };
     case "shape": {
       const shape = raw.shape as ShapeKind;
       if (!SHAPE_KINDS.includes(shape)) throw new Unrecoverable("shape");
       return { ...base, ...parseText(raw, "center", "middle"), type, shape };
     }
+    case "note": {
+      const text = parseText(raw, "left", "top");
+      // A note written by a tool that only knows plain words keeps them.
+      const rich =
+        parseRich(raw.rich) ??
+        (text.text ? parseRich(richFromPlainText(text.text)) : null) ??
+        [];
+      return {
+        ...base,
+        ...text,
+        fontSize: styleNumber(
+          raw,
+          "fontSize",
+          NOTE_FONT_SIZE,
+          1,
+          BOARD_LIMITS.maxFontSize,
+        ),
+        fontFamily: pick(raw, "fontFamily", FONT_FAMILIES, "sans"),
+        text: richText(rich),
+        type,
+        rich,
+        cornerRadius: styleNumber(raw, "cornerRadius", 8, 0, 200),
+        shadow: pick(raw, "shadow", NOTE_SHADOWS, "soft"),
+      };
+    }
+    case "attachment":
+      return {
+        ...base,
+        type,
+        assetId: isValidId(raw.assetId) ? raw.assetId : null,
+        name: singleLine(raw.name, BOARD_LIMITS.maxTitleLength),
+        mimeType:
+          typeof raw.mimeType === "string" && MIME_TYPE.test(raw.mimeType)
+            ? raw.mimeType.slice(0, BOARD_LIMITS.maxMimeLength).toLowerCase()
+            : "application/octet-stream",
+        size: Math.floor(
+          styleNumber(raw, "size", 0, 0, Number.MAX_SAFE_INTEGER),
+        ),
+      };
+    case "bookmark": {
+      // A link card is its link: without a safe web address it cannot exist.
+      if (
+        typeof raw.url !== "string" ||
+        !WEB_LINK.test(raw.url) ||
+        !isValidLink(raw.url)
+      )
+        throw new Unrecoverable("url");
+      return {
+        ...base,
+        type,
+        url: raw.url,
+        title: singleLine(raw.title, BOARD_LIMITS.maxTitleLength),
+        description: singleLine(
+          raw.description,
+          BOARD_LIMITS.maxDescriptionLength,
+        ),
+      };
+    }
+    case "mindmap":
+      return parseMindMap(raw, base);
   }
+}
+
+/**
+ * A mind map is its tree: without at least a root it cannot exist. The tree
+ * is repaired (see normalizeMindMapNodes); nodes without a measured box get
+ * an estimated one, and a map without a box gets one from its layout.
+ */
+function parseMindMap(
+  raw: Raw,
+  base: ReturnType<typeof parseBase>,
+): MindMapElement {
+  if (!Array.isArray(raw.nodes)) throw new Unrecoverable("nodes");
+  const parsed = [];
+  for (const entry of raw.nodes.slice(0, MINDMAP_LIMITS.maxNodes * 2)) {
+    if (!isRecord(entry) || !isValidId(entry.id)) continue;
+    const size = (key: string) => {
+      const value = entry[key];
+      return typeof value === "number" && Number.isFinite(value) && value > 0
+        ? clamp(value, 1, MINDMAP_LIMITS.maxNodeSize)
+        : 0;
+    };
+    parsed.push({
+      id: entry.id,
+      parentId: isValidId(entry.parentId) ? entry.parentId : null,
+      text: cappedString(entry.text, MINDMAP_LIMITS.maxNodeText),
+      collapsed: bool(entry, "collapsed", false),
+      width: size("width"),
+      height: size("height"),
+    });
+  }
+  const tree = normalizeMindMapNodes(parsed);
+  if (tree.length === 0) throw new Unrecoverable("nodes");
+  const mapStyle = pick(raw, "mapStyle", MINDMAP_STYLES, "canopy");
+  const layout = pick(raw, "layout", MINDMAP_LAYOUTS, "balanced");
+  const measured = sizeMindMapNodes(tree, mapStyle);
+  const nodes = tree.map((node, index) =>
+    node.width > 0 && node.height > 0 ? node : (measured[index] ?? node),
+  );
+  const element: MindMapElement = {
+    ...base,
+    // A map is laid out, never turned.
+    angle: 0,
+    type: "mindmap",
+    nodes,
+    mapStyle,
+    layout,
+  };
+  if (!(base.width > 0) || !(base.height > 0)) {
+    const geometry = mindMapGeometry(element);
+    element.width = geometry.width;
+    element.height = geometry.height;
+  }
+  return element;
+}
+
+const MIME_TYPE = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i;
+
+function parseRich(value: unknown): RichBlock[] | null {
+  return parseRichText(value, BOARD_LIMITS.maxTextLength, isValidLink);
+}
+
+function richText(rich: readonly RichBlock[]): string {
+  return richPlainText(rich).slice(0, BOARD_LIMITS.maxTextLength);
+}
+
+/** A capped string with line breaks and other control characters as spaces. */
+function singleLine(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  let out = "";
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    out += code < 0x20 || code === 0x7f ? " " : char;
+    if (out.length >= max) break;
+  }
+  return out.slice(0, max);
 }
 
 /** Moves the first point to [0, 0] and derives width/height from the points. */

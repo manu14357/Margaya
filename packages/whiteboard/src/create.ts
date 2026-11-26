@@ -11,6 +11,10 @@ import { ordersBetween } from "./order.js";
 export const DEFAULT_STROKE_COLOR = "#1e1e1e";
 export const DEFAULT_FILL_COLOR = "transparent";
 export const STICKY_FILL_COLOR = "#fff3bf";
+/** A note's default background; the renderer maps it for dark boards. */
+export const NOTE_FILL_COLOR = "#ffffff";
+/** Font size of a new note's body text. */
+export const NOTE_FONT_SIZE = 16;
 export const DEFAULT_FONT_SIZE = 20;
 export const DEFAULT_ORDER = "a0";
 
@@ -164,6 +168,7 @@ function defaultsFor(
         width: 100,
         height: 25,
         autoSize: true,
+        rich: null,
       };
     case "arrow":
     case "line":
@@ -225,6 +230,16 @@ function defaultsFor(
         sketch: 0,
         taskId: "",
       };
+    case "page":
+      return {
+        ...base,
+        type,
+        width: 280,
+        height: 128,
+        strokeWidth: 1,
+        sketch: 0,
+        pageId: "",
+      };
     case "shape":
       return {
         ...base,
@@ -234,6 +249,68 @@ function defaultsFor(
         height: 120,
         shape: "triangle",
       };
+    case "note":
+      return {
+        ...base,
+        ...textDefaults("left", "top"),
+        type,
+        width: 320,
+        height: 96,
+        fontSize: NOTE_FONT_SIZE,
+        fontFamily: "sans",
+        fillColor: NOTE_FILL_COLOR,
+        strokeWidth: 0,
+        sketch: 0,
+        rich: [],
+        cornerRadius: 8,
+        shadow: "soft",
+      };
+    case "attachment":
+      return {
+        ...base,
+        type,
+        width: 280,
+        height: 64,
+        strokeWidth: 1,
+        sketch: 0,
+        assetId: null,
+        name: "",
+        mimeType: "application/octet-stream",
+        size: 0,
+      };
+    case "bookmark":
+      return {
+        ...base,
+        type,
+        width: 320,
+        height: 96,
+        strokeWidth: 1,
+        sketch: 0,
+        url: "",
+        title: "",
+        description: "",
+      };
+    case "mindmap": {
+      // A lone root; callers lay out real maps with `createMindMap`.
+      const root = {
+        id: newElementId().slice(0, 12),
+        parentId: null,
+        text: "",
+        collapsed: false,
+        width: 96,
+        height: 50,
+      };
+      return {
+        ...base,
+        type,
+        width: root.width,
+        height: root.height,
+        sketch: 0,
+        nodes: [root],
+        mapStyle: "canopy",
+        layout: "balanced",
+      };
+    }
   }
 }
 

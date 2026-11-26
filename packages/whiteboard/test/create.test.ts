@@ -39,7 +39,14 @@ describe("ids", () => {
 describe("createElement", () => {
   it("fills every field for every type and passes validation", () => {
     for (const type of ELEMENT_TYPES) {
-      const props = type === "task" ? { taskId: "task1" } : {};
+      const props =
+        type === "task"
+          ? { taskId: "task1" }
+          : type === "page"
+            ? { pageId: "page1" }
+            : type === "bookmark"
+              ? { url: "https://example.com" }
+              : {};
       const element = createElement(type, props, { userId: "u1", now: 5 });
       expect(element.type).toBe(type);
       expect(element.version).toBe(1);
