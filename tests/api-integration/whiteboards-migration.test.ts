@@ -38,6 +38,14 @@ describe("whiteboards migration on existing data", () => {
       .transaction(async (tx) => {
         // Back to the schema before the migration, with a project in it.
         // whiteboard_activity (0050) references whiteboard, so it goes too.
+        // So do 0053's whiteboard_version and the two foreign keys onto it.
+        await tx.execute(sql`DROP TABLE whiteboard_version`);
+        await tx.execute(
+          sql`ALTER TABLE comment_thread DROP CONSTRAINT comment_thread_whiteboard_id_whiteboard_id_fk`,
+        );
+        await tx.execute(
+          sql`ALTER TABLE page DROP CONSTRAINT page_canvas_whiteboard_id_whiteboard_id_fk`,
+        );
         await tx.execute(sql`DROP TABLE whiteboard_activity`);
         await tx.execute(sql`DROP TABLE whiteboard_task_link`);
         await tx.execute(sql`DROP TABLE whiteboard_asset`);

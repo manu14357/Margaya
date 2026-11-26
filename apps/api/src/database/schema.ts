@@ -26,6 +26,7 @@ import type {
   BriefSnapshot,
 } from "../ai-brief/types";
 import type { ColumnGroup } from "../column/groups";
+import type { CommentThreadAnchor } from "../comment-thread/types";
 import type { CycleProgressSnapshot } from "../cycle/types";
 import type {
   FavoriteEntityType,
@@ -40,6 +41,8 @@ import type {
   PageLogoKind,
   PageReferenceType,
 } from "../page/types";
+import type { PageCollectionRules } from "../page-collection/types";
+import type { PageTagColor } from "../page-tag/types";
 import type {
   ProjectUpdateFacts,
   ProjectUpdateHealth,
@@ -3351,6 +3354,15 @@ export const pageTable = pgTable(
     lockedAt: timestamp("locked_at", { mode: "date" }),
     archivedAt: timestamp("archived_at", { mode: "date" }),
     isFullWidth: boolean("is_full_width").notNull().default(false),
+    // The page's canvas (page-canvas/): a whiteboard in the same project,
+    // created the first time someone opens the page as a canvas. One board
+    // per page; a board deleted for good leaves the page without a canvas.
+    canvasWhiteboardId: text("canvas_whiteboard_id")
+      .references(() => whiteboardTable.id, {
+        onDelete: "set null",
+        onUpdate: "cascade",
+      })
+      .unique("page_canvas_whiteboard_id_unique"),
     // The read-only public link: set while published, cleared (revoked) on
     // unpublish. A later publish issues a new token.
     publicToken: text("public_token").unique("page_public_token_unique"),
@@ -3382,6 +3394,11 @@ export const pageTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    // Workspace page tags (page_tag ids). Not foreign keys: deleting a tag
+    // removes its id from every page, and reads skip unknown ids.
+    tagIds: text("tag_ids").array().notNull().default(sql`'{}'::text[]`),
+    // Set on a person's daily journal entry: the owner's calendar day.
+    journalDate: date("journal_date", { mode: "string" }),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   },
@@ -3409,6 +3426,10 @@ export const pageTable = pgTable(
     index("page_projectId_deletedAt_idx")
       .on(table.projectId, table.deletedAt)
       .where(sql`${table.deletedAt} is not null`),
+    index("page_tag_ids_idx").using("gin", table.tagIds),
+    index("page_journal_idx")
+      .on(table.projectId, table.ownerId, table.journalDate)
+      .where(sql`${table.journalDate} is not null`),
     check("page_access_check", sql`${table.access} in ('public', 'private')`),
     check(
       "page_logo_check",
@@ -3599,6 +3620,62 @@ export const whiteboardActivityTable = pgTable(
   ],
 );
 
+// Saved states of a board (whiteboard/versions.ts), as plain elements and
+// settings rather than Yjs, so they survive changes to the live document's
+// shape. `kind`: "auto" (the board as it was before an editing session, at
+// most one every 10 minutes), "manual" (saved by someone, optionally named)
+// or "restore" (the content a restore put back). At most 20 automatic and
+// restore versions and 20 manual ones are kept per board. `content_hash`
+// ignores version stamps, so identical states are not stored twice in a row.
+export const whiteboardVersionTable = pgTable(
+  "whiteboard_version",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    whiteboardId: text("whiteboard_id")
+      .notNull()
+      .references(() => whiteboardTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind").notNull().default("auto"),
+    name: text("name"),
+    createdById: text("created_by_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    contributorIds: jsonb("contributor_ids")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    contentJson: jsonb("content_json")
+      .$type<{ elements: unknown[]; settings: Record<string, unknown> }>()
+      .notNull(),
+    contentHash: text("content_hash").notNull().default(""),
+    elementCount: integer("element_count").notNull().default(0),
+    // The version a restore copied; no foreign key, it may be trimmed later.
+    restoredFromId: text("restored_from_id"),
+    // When the board was in this state (its last save before the snapshot).
+    savedAt: timestamp("saved_at", { mode: "date" }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("whiteboard_version_whiteboard_created_idx").on(
+      table.whiteboardId,
+      table.createdAt,
+    ),
+    index("whiteboard_version_workspace_idx").on(table.workspaceId),
+    index("whiteboard_version_createdById_idx").on(table.createdById),
+  ],
+);
+
 // Comments on a page. They go with the page when it is deleted for good and
 // stay internal: public links never show them. A deleted account keeps its
 // comments without an author.
@@ -3628,6 +3705,165 @@ export const pageCommentTable = pgTable(
   (table) => [
     index("page_comment_page_created_idx").on(table.pageId, table.createdAt),
     index("page_comment_user_idx").on(table.userId),
+  ],
+);
+
+// Comment threads (C3) on a page or a whiteboard: exactly one of the two.
+// `anchor_kind`: page, text or block on pages; board, element or point on
+// boards (comment-thread/types.ts). The workspace and project come from the
+// page or board, so a moved page keeps its threads right. They go with the
+// page or board when it is deleted for good and never show on public links.
+// Older flat `page_comment` rows were copied in as page-level threads, each
+// thread and its first comment keeping the old comment's id.
+export const commentThreadTable = pgTable(
+  "comment_thread",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id").references(() => pageTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    whiteboardId: text("whiteboard_id").references(() => whiteboardTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    anchorKind: text("anchor_kind").notNull().default("page"),
+    anchor: jsonb("anchor").$type<CommentThreadAnchor>(),
+    /** The selected text (or element label) when the thread began. */
+    quote: text("quote"),
+    createdById: text("created_by_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    resolvedAt: timestamp("resolved_at", { mode: "date", withTimezone: true }),
+    resolvedById: text("resolved_by_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    /** Bumped by every reply, edit, resolve and reopen. */
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("comment_thread_page_created_idx").on(table.pageId, table.createdAt),
+    index("comment_thread_whiteboard_created_idx").on(
+      table.whiteboardId,
+      table.createdAt,
+    ),
+    index("comment_thread_created_by_idx").on(table.createdById),
+    index("comment_thread_resolved_by_idx").on(table.resolvedById),
+    check(
+      "comment_thread_one_target",
+      sql`(${table.pageId} is null) <> (${table.whiteboardId} is null)`,
+    ),
+  ],
+);
+
+// The comments of a thread, oldest first; the first one opens the thread.
+// A deleted account keeps its comments without an author.
+export const threadCommentTable = pgTable(
+  "thread_comment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => commentThreadTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("thread_comment_thread_created_idx").on(
+      table.threadId,
+      table.createdAt,
+    ),
+    index("thread_comment_user_idx").on(table.userId),
+  ],
+);
+
+// Emoji reactions on a thread comment (the keys of reaction/emoji.ts).
+// Rows are only inserted and deleted.
+export const threadCommentReactionTable = pgTable(
+  "thread_comment_reaction",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    commentId: text("comment_id")
+      .notNull()
+      .references(() => threadCommentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    emoji: text("emoji").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("thread_comment_reaction_unique").on(
+      table.commentId,
+      table.userId,
+      table.emoji,
+    ),
+    index("thread_comment_reaction_user_idx").on(table.userId),
+  ],
+);
+
+// How each person last viewed a page: as the page or as its canvas
+// (page-canvas/). A missing row reads as "page".
+export const pageViewPreferenceTable = pgTable(
+  "page_view_preference",
+  {
+    pageId: text("page_id")
+      .notNull()
+      .references(() => pageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    mode: text("mode").$type<"page" | "canvas">().notNull().default("page"),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.pageId, table.userId] }),
+    index("page_view_preference_user_idx").on(table.userId),
+    check(
+      "page_view_preference_mode_check",
+      sql`${table.mode} in ('page', 'canvas')`,
+    ),
   ],
 );
 
@@ -3819,6 +4055,93 @@ export const pageReferenceTable = pgTable(
       "page_reference_entity_type_check",
       sql`${table.entityType} in ('user', 'task', 'page')`,
     ),
+  ],
+);
+
+// Workspace-wide page tags. Pages hold the ids (page.tag_ids); a rename or
+// recolour shows on every page at once.
+export const pageTagTable = pgTable(
+  "page_tag",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    color: text("color").$type<PageTagColor>().notNull().default("gray"),
+    createdById: text("created_by_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("page_tag_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("page_tag_createdById_idx").on(table.createdById),
+  ],
+);
+
+// A person's saved page list in a workspace: rules (tags, creator, project,
+// updated date) plus pages added or left out by hand. Personal, shown in
+// their Pages sidebar. Page ids are not foreign keys; reads skip pages that
+// are gone or hidden.
+export const pageCollectionTable = pgTable(
+  "page_collection",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    rules: jsonb("rules")
+      .$type<PageCollectionRules>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    includedPageIds: text("included_page_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    excludedPageIds: text("excluded_page_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("page_collection_workspace_owner_idx").on(
+      table.workspaceId,
+      table.ownerId,
+      table.position,
+    ),
+    index("page_collection_ownerId_idx").on(table.ownerId),
   ],
 );
 

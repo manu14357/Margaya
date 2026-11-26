@@ -14,6 +14,7 @@ import {
   calendarFeedTable,
   columnTable,
   commentTable,
+  commentThreadTable,
   customFieldDefinitionTable,
   customFieldValueTable,
   cycleTable,
@@ -39,12 +40,15 @@ import {
   moduleTable,
   moduleTaskTable,
   notificationTable,
+  pageCollectionTable,
   pageCommentTable,
   pageReferenceTable,
   pageSubscriberTable,
   pageTable,
+  pageTagTable,
   pageTemplateTable,
   pageVersionTable,
+  pageViewPreferenceTable,
   projectAutomationTable,
   projectMemberTable,
   projectPublicationTable,
@@ -72,6 +76,8 @@ import {
   taskVoteTable,
   teamMemberTable,
   teamTable,
+  threadCommentReactionTable,
+  threadCommentTable,
   timeEntryTable,
   userNotificationPreferenceTable,
   userNotificationWorkspaceProjectTable,
@@ -83,6 +89,7 @@ import {
   whiteboardAssetTable,
   whiteboardTable,
   whiteboardTaskLinkTable,
+  whiteboardVersionTable,
   workflowRuleTable,
   workspaceRoleTable,
   workspaceTable,
@@ -1017,6 +1024,54 @@ export const pageCommentTableRelations = relations(
   }),
 );
 
+export const commentThreadTableRelations = relations(
+  commentThreadTable,
+  ({ one, many }) => ({
+    page: one(pageTable, {
+      fields: [commentThreadTable.pageId],
+      references: [pageTable.id],
+    }),
+    whiteboard: one(whiteboardTable, {
+      fields: [commentThreadTable.whiteboardId],
+      references: [whiteboardTable.id],
+    }),
+    createdBy: one(userTable, {
+      fields: [commentThreadTable.createdById],
+      references: [userTable.id],
+    }),
+    comments: many(threadCommentTable),
+  }),
+);
+
+export const threadCommentTableRelations = relations(
+  threadCommentTable,
+  ({ one, many }) => ({
+    thread: one(commentThreadTable, {
+      fields: [threadCommentTable.threadId],
+      references: [commentThreadTable.id],
+    }),
+    user: one(userTable, {
+      fields: [threadCommentTable.userId],
+      references: [userTable.id],
+    }),
+    reactions: many(threadCommentReactionTable),
+  }),
+);
+
+export const threadCommentReactionTableRelations = relations(
+  threadCommentReactionTable,
+  ({ one }) => ({
+    comment: one(threadCommentTable, {
+      fields: [threadCommentReactionTable.commentId],
+      references: [threadCommentTable.id],
+    }),
+    user: one(userTable, {
+      fields: [threadCommentReactionTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
 export const pageSubscriberTableRelations = relations(
   pageSubscriberTable,
   ({ one }) => ({
@@ -1065,6 +1120,31 @@ export const pageReferenceTableRelations = relations(
     page: one(pageTable, {
       fields: [pageReferenceTable.pageId],
       references: [pageTable.id],
+    }),
+  }),
+);
+
+export const pageTagTableRelations = relations(pageTagTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [pageTagTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+  createdBy: one(userTable, {
+    fields: [pageTagTable.createdById],
+    references: [userTable.id],
+  }),
+}));
+
+export const pageCollectionTableRelations = relations(
+  pageCollectionTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [pageCollectionTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    owner: one(userTable, {
+      fields: [pageCollectionTable.ownerId],
+      references: [userTable.id],
     }),
   }),
 );
@@ -1306,6 +1386,7 @@ export const whiteboardTableRelations = relations(
     assets: many(whiteboardAssetTable),
     taskLinks: many(whiteboardTaskLinkTable),
     activity: many(whiteboardActivityTable),
+    versions: many(whiteboardVersionTable),
   }),
 );
 
@@ -1318,6 +1399,20 @@ export const whiteboardActivityTableRelations = relations(
     }),
     actor: one(userTable, {
       fields: [whiteboardActivityTable.actorId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const whiteboardVersionTableRelations = relations(
+  whiteboardVersionTable,
+  ({ one }) => ({
+    whiteboard: one(whiteboardTable, {
+      fields: [whiteboardVersionTable.whiteboardId],
+      references: [whiteboardTable.id],
+    }),
+    createdBy: one(userTable, {
+      fields: [whiteboardVersionTable.createdById],
       references: [userTable.id],
     }),
   }),
@@ -1356,6 +1451,29 @@ export const projectTemplateApplicationTableRelations = relations(
     }),
     appliedByUser: one(userTable, {
       fields: [projectTemplateApplicationTable.appliedBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+// A page's canvas (page-canvas/). Kept apart from pageTableRelations;
+// drizzle merges relations declared for the same table.
+export const pageCanvasRelations = relations(pageTable, ({ one }) => ({
+  canvasWhiteboard: one(whiteboardTable, {
+    fields: [pageTable.canvasWhiteboardId],
+    references: [whiteboardTable.id],
+  }),
+}));
+
+export const pageViewPreferenceTableRelations = relations(
+  pageViewPreferenceTable,
+  ({ one }) => ({
+    page: one(pageTable, {
+      fields: [pageViewPreferenceTable.pageId],
+      references: [pageTable.id],
+    }),
+    user: one(userTable, {
+      fields: [pageViewPreferenceTable.userId],
       references: [userTable.id],
     }),
   }),
