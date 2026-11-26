@@ -7,10 +7,21 @@ import {
 } from "@tiptap/y-tiptap";
 import type { marked } from "marked";
 import * as Y from "yjs";
+import { bookmarkAttributes } from "./bookmark.js";
 import { createBoundedMarked } from "./bounded-marked.js";
 import { calloutVariant } from "./callout.js";
+import {
+  extractDatabaseData,
+  storeDatabases,
+  withDatabaseData,
+} from "./database/document.js";
+import { normalizeDatabase } from "./database/model.js";
+import { calendarDay } from "./date-chip.js";
 import { pageExtensions, pageSchema } from "./extensions.js";
 import { imageAlign, imageWidth } from "./image.js";
+import { syncedPageId } from "./synced-page.js";
+import { isValidColorMark, textAlign } from "./text-style.js";
+import { whiteboardEmbedAttributes } from "./whiteboard-embed.js";
 
 /** The Yjs fragment holding the document (the collaboration extension's default field). */
 export const PAGE_FRAGMENT = "default";
@@ -41,7 +52,11 @@ function sanitizeMarks(
 ): JSONContent["marks"] {
   if (!Array.isArray(marks)) return undefined;
   const kept = marks.filter(
-    (mark) => mark && typeof mark.type === "string" && schema.marks[mark.type],
+    (mark) =>
+      mark &&
+      typeof mark.type === "string" &&
+      schema.marks[mark.type] &&
+      isValidColorMark(mark),
   );
   return kept.length > 0 ? kept : undefined;
 }
@@ -57,11 +72,45 @@ function sanitizeAttributes(
   if (type === "callout") {
     return { ...attrs, variant: calloutVariant(attrs.variant) };
   }
+  if (type === "paragraph" || type === "heading") {
+    const aligned: Record<string, unknown> = {
+      ...attrs,
+      textAlign: textAlign(attrs.textAlign),
+    };
+    if (type === "heading") {
+      const level = Number(attrs.level);
+      aligned.level =
+        Number.isInteger(level) && level >= 1 && level <= 6 ? level : 1;
+    }
+    return aligned;
+  }
+  if (type === "toggleBlock") {
+    return { ...attrs, open: attrs.open !== false };
+  }
+  if (type === "bookmarkCard") {
+    return { ...attrs, ...bookmarkAttributes(attrs) };
+  }
+  if (type === "whiteboardEmbed") {
+    return { ...attrs, ...whiteboardEmbedAttributes(attrs) };
+  }
+  if (type === "syncedPage") {
+    return { pageId: syncedPageId(attrs.pageId) };
+  }
+  if (type === "dateChip") {
+    return { ...attrs, date: calendarDay(attrs.date) };
+  }
   if (type === "image") {
     return {
       ...attrs,
       width: imageWidth(attrs.width),
       align: imageAlign(attrs.align),
+    };
+  }
+  if (type === "pageDatabase") {
+    return {
+      ...attrs,
+      id: typeof attrs.id === "string" ? attrs.id : "",
+      data: attrs.data ? normalizeDatabase(attrs.data) : null,
     };
   }
   return attrs;
@@ -108,7 +157,23 @@ export function normalizeDocument(json: JSONContent): PageDocument {
   if (!sanitized.content || sanitized.content.length === 0) {
     sanitized.content = emptyPageDocument().content;
   }
-  return schema.nodeFromJSON(sanitized).toJSON() as PageDocument;
+  return withoutDefaultAlignment(
+    schema.nodeFromJSON(sanitized).toJSON(),
+  ) as PageDocument;
+}
+
+/**
+ * Drops `textAlign: null` (left, the default), so a document without
+ * alignment reads exactly as it did before alignment existed.
+ */
+function withoutDefaultAlignment(node: JSONContent): JSONContent {
+  if (node.attrs && "textAlign" in node.attrs && node.attrs.textAlign == null) {
+    const { textAlign: _left, ...rest } = node.attrs;
+    if (Object.keys(rest).length > 0) node.attrs = rest;
+    else delete node.attrs;
+  }
+  if (node.content) node.content = node.content.map(withoutDefaultAlignment);
+  return node;
 }
 
 /** Markdown (as the web editor writes it) to a normalized document. */
@@ -121,10 +186,14 @@ export function jsonToMarkdown(json: JSONContent): string {
   return markdownManager().serialize(json);
 }
 
-/** The document held in a Yjs fragment. Reads only; never changes the doc. */
+/**
+ * The document held in a Yjs fragment, with each database block's data
+ * read from the fragment's doc. Reads only; never changes the doc.
+ */
 export function yFragmentToJson(fragment: Y.XmlFragment): PageDocument {
+  const json = yXmlFragmentToProsemirrorJSON(fragment) as JSONContent;
   return normalizeDocument(
-    yXmlFragmentToProsemirrorJSON(fragment) as JSONContent,
+    fragment.doc ? withDatabaseData(json, fragment.doc) : json,
   );
 }
 
@@ -143,9 +212,14 @@ export function applyJsonToYDoc(
   json: JSONContent,
   origin: unknown = null,
 ): void {
-  const target = pageSchema().nodeFromJSON(normalizeDocument(json));
+  // Database data lives beside the body, not in its nodes.
+  const { json: body, databases } = extractDatabaseData(
+    normalizeDocument(json),
+  );
+  const target = pageSchema().nodeFromJSON(body);
   const fragment = doc.getXmlFragment(PAGE_FRAGMENT);
   doc.transact(() => {
+    storeDatabases(doc, databases);
     updateYFragment(doc, fragment, target, {
       mapping: new Map(),
       isOMark: new Map(),

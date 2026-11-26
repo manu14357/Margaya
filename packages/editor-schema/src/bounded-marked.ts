@@ -1,4 +1,6 @@
 import { Marked, type MarkedExtension, type TokenizerExtension } from "marked";
+import { databaseWindow } from "./database/markdown.js";
+import { toggleWindow } from "./toggle.js";
 
 // marked tries every extension block tokenizer at every block position, and
 // some editor extensions look at the whole remaining source each time (the
@@ -68,12 +70,22 @@ export function blockWindow(src: string): string {
   return src.slice(0, position);
 }
 
+/**
+ * Constructs whose own end marker can sit past a blank line: they get the
+ * source up to that marker instead (null: not this construct here).
+ */
+const OWN_WINDOWS: Record<string, (src: string) => string | null> = {
+  pageDatabase: databaseWindow,
+  toggleBlock: toggleWindow,
+};
+
 function boundBlockExtension(
   extension: NonNullable<MarkedExtension["extensions"]>[number],
 ): NonNullable<MarkedExtension["extensions"]>[number] {
   if (!("level" in extension) || extension.level !== "block") return extension;
   const tokenizerExtension = extension as TokenizerExtension;
   const { start, tokenizer } = tokenizerExtension;
+  const ownWindow = OWN_WINDOWS[tokenizerExtension.name];
   return {
     ...tokenizerExtension,
     start: start
@@ -82,7 +94,8 @@ function boundBlockExtension(
         }
       : undefined,
     tokenizer(this: unknown, src, tokens) {
-      return tokenizer.call(this as never, blockWindow(src), tokens);
+      const window = ownWindow?.(src) ?? blockWindow(src);
+      return tokenizer.call(this as never, window, tokens);
     },
   } as TokenizerExtension;
 }
