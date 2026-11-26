@@ -41,6 +41,7 @@ subscribeToEvent<{
   pageId?: string;
   userId?: string | null;
   commentId?: string;
+  threadId?: string;
   commentPreview?: string;
   newlyMentionedUserIds?: string[];
 }>(
@@ -49,6 +50,7 @@ subscribeToEvent<{
     pageId,
     userId,
     commentId,
+    threadId,
     commentPreview,
     newlyMentionedUserIds,
   }) => {
@@ -73,6 +75,7 @@ subscribeToEvent<{
           pageTitle: page.title || "Untitled",
           commenterName,
           commentId,
+          threadId,
           commentPreview,
           projectId: page.projectId,
           workspaceId: page.workspaceId,

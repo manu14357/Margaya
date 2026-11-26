@@ -60,6 +60,8 @@ export function preferenceKeyForType(
     case "task_mention":
     case "page_mention":
     case "page_comment":
+    case "whiteboard_mention":
+    case "whiteboard_comment":
     case "project_update_comment":
       return "taskCommentEnabled";
     case "task_status_changed":

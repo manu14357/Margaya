@@ -7,7 +7,8 @@ import { projectVisibleSql } from "../project/visibility";
 // who may be subscribed to private task activity. Use the same predicate when
 // creating, reading and delivering notifications, including historical rows.
 // Rows of a trashed task or page, or of a task or page in a trashed project, are
-// hidden while it is in the trash (C7) and come back with a restore. Rows of a
+// hidden while it is in the trash (C7) and come back with a restore; so are
+// rows of a whiteboard in the trash (comment notifications, C3). Rows of a
 // restricted project are hidden from people who may no longer see it.
 export function notificationResourceAccess(
   userId: string,
@@ -48,6 +49,25 @@ export function notificationResourceAccess(
             AND notification_page_project.deleted_at IS NOT NULL
         )
         AND ${projectVisibleSql(sql`notification_page.project_id`, userId)}
+    ))
+    OR (${resourceType}::text = 'whiteboard' AND EXISTS (
+      SELECT 1 FROM whiteboard AS notification_whiteboard
+      JOIN project AS notification_whiteboard_project ON notification_whiteboard_project.id = notification_whiteboard.project_id
+      JOIN workspace_member AS notification_member ON notification_member.workspace_id = notification_whiteboard.workspace_id
+      WHERE notification_whiteboard.id = ${resourceId} AND notification_member.user_id = ${userId}
+        AND notification_whiteboard.deleted_at IS NULL
+        AND notification_whiteboard_project.deleted_at IS NULL
+        AND ${projectVisibleSql(sql`notification_whiteboard.project_id`, userId)}
+        -- A page's canvas is as private as the page (page-canvas/): hidden
+        -- from all but the owner of a private page (fails closed for an
+        -- ownerless one), and while the page is in the trash.
+        AND NOT EXISTS (
+          SELECT 1 FROM page AS notification_canvas_page
+          WHERE notification_canvas_page.canvas_whiteboard_id = notification_whiteboard.id
+            AND (notification_canvas_page.deleted_at IS NOT NULL
+              OR (notification_canvas_page.access = 'private'
+                AND notification_canvas_page.owner_id IS DISTINCT FROM ${userId}))
+        )
     ))
   )`;
 }

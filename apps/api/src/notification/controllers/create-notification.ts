@@ -6,6 +6,7 @@ import {
   pageTable,
   projectTable,
   taskTable,
+  whiteboardTable,
   workspaceTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
@@ -56,6 +57,14 @@ export async function deriveNotificationWorkspaceId(
       .select({ workspaceId: pageTable.workspaceId })
       .from(pageTable)
       .where(eq(pageTable.id, resourceId))
+      .limit(1);
+    return row?.workspaceId ?? null;
+  }
+  if (resourceType === "whiteboard") {
+    const [row] = await db
+      .select({ workspaceId: whiteboardTable.workspaceId })
+      .from(whiteboardTable)
+      .where(eq(whiteboardTable.id, resourceId))
       .limit(1);
     return row?.workspaceId ?? null;
   }

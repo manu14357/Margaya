@@ -1,179 +1,131 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { pageThreadTarget } from "../comment-thread/page-target";
+import { canEditThreadComment } from "../comment-thread/rules";
+import {
+  createThread,
+  deleteThread,
+  deleteThreadComment,
+  updateThreadComment,
+} from "../comment-thread/store";
 import db from "../database";
 import {
-  pageCommentTable,
+  commentThreadTable,
+  threadCommentTable,
   userTable,
-  workspaceUserTable,
 } from "../database/schema";
-import { publishEvent } from "../events";
-import { newlyMentionedIds } from "../mention/diff";
-import { plainTextPreview } from "../utils/plain-text-preview";
-import {
-  loadVisiblePage,
-  type PageRecord,
-  pageEventPayload,
-} from "./controllers/shared";
-import { canCommentOnPage, PAGE_MESSAGES, type PageCaller } from "./rules";
-import { subscribeToPage } from "./watching";
+import { PAGE_MESSAGES, type PageCaller } from "./rules";
 
-// Comments on a page. Like task comments they need page:update; a viewer can
-// read them. Public links never show them (public-page/read.ts reads none).
+// The flat comment routes (/page/{id}/comments), kept for API clients from
+// before threads. They read and write the page's threads (comment-thread/):
+// listing gives every comment of every thread, adding starts a page-level
+// thread, and deleting a thread's first comment deletes the thread. Like
+// task comments they need page:update; a viewer can read them. Public links
+// never show them.
 
-type CommentRow = typeof pageCommentTable.$inferSelect;
+type FlatComment = {
+  id: string;
+  pageId: string;
+  userId: string | null;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+  user: { name: string; image: string | null } | null;
+  canEdit: boolean;
+  canDelete: boolean;
+};
 
-function canEditComment(
-  comment: Pick<CommentRow, "userId">,
-  page: Pick<PageRecord, "access" | "ownerId" | "archivedAt">,
+/** Every comment on the page's threads, oldest first, with its author. */
+export async function listPageComments(
+  pageId: string,
   caller: PageCaller,
-) {
-  return comment.userId === caller.userId && canCommentOnPage(page, caller);
-}
-
-function canDeleteComment(
-  comment: Pick<CommentRow, "userId">,
-  caller: PageCaller,
-) {
-  return (
-    (comment.userId === caller.userId && caller.canUpdate) || caller.isManager
-  );
-}
-
-function toResponse(
-  comment: CommentRow,
-  author: { name: string; image: string | null } | null,
-  page: PageRecord,
-  caller: PageCaller,
-) {
-  return {
+): Promise<FlatComment[]> {
+  const target = await pageThreadTarget(pageId, caller);
+  const rows = await db
+    .select({
+      comment: threadCommentTable,
+      threadCreatorId: commentThreadTable.createdById,
+      name: userTable.name,
+      image: userTable.image,
+    })
+    .from(threadCommentTable)
+    .innerJoin(
+      commentThreadTable,
+      eq(commentThreadTable.id, threadCommentTable.threadId),
+    )
+    .leftJoin(userTable, eq(userTable.id, threadCommentTable.userId))
+    .where(eq(commentThreadTable.pageId, pageId))
+    .orderBy(asc(threadCommentTable.createdAt), asc(threadCommentTable.id));
+  const { caller: threadCaller } = target;
+  return rows.map(({ comment, name, image }) => ({
     id: comment.id,
-    pageId: comment.pageId,
+    pageId,
     userId: comment.userId,
     content: comment.content,
     createdAt: comment.createdAt,
     updatedAt: comment.updatedAt,
-    user: author,
-    canEdit: canEditComment(comment, page, caller),
-    canDelete: canDeleteComment(comment, caller),
-  };
+    user: name === null ? null : { name, image: image ?? null },
+    canEdit: canEditThreadComment(comment, threadCaller),
+    canDelete:
+      (comment.userId === caller.userId && caller.canUpdate) ||
+      caller.isManager,
+  }));
 }
 
-async function authorOf(userId: string) {
-  const [author] = await db
-    .select({ name: userTable.name, image: userTable.image })
-    .from(userTable)
-    .where(eq(userTable.id, userId))
-    .limit(1);
-  return author ?? null;
-}
-
-/** Mentions can name anyone in the text; only workspace members count. */
-async function mentionedMembers(
-  workspaceId: string,
-  previous: string | null,
-  content: string,
-  actorId: string,
+async function flatComment(
+  pageId: string,
+  commentId: string,
+  caller: PageCaller,
 ) {
-  const ids = newlyMentionedIds(previous, content, actorId);
-  if (ids.length === 0) return [];
-  const rows = await db
-    .select({ userId: workspaceUserTable.userId })
-    .from(workspaceUserTable)
+  const comments = await listPageComments(pageId, caller);
+  const comment = comments.find((row) => row.id === commentId);
+  if (!comment) {
+    throw new HTTPException(404, { message: PAGE_MESSAGES.commentNotFound });
+  }
+  return comment;
+}
+
+/** The thread a comment of this page belongs to, and whether it opened it. */
+async function threadOf(pageId: string, commentId: string) {
+  const [row] = await db
+    .select({ threadId: threadCommentTable.threadId })
+    .from(threadCommentTable)
+    .innerJoin(
+      commentThreadTable,
+      eq(commentThreadTable.id, threadCommentTable.threadId),
+    )
     .where(
       and(
-        eq(workspaceUserTable.workspaceId, workspaceId),
-        inArray(workspaceUserTable.userId, ids),
+        eq(threadCommentTable.id, commentId),
+        eq(commentThreadTable.pageId, pageId),
       ),
-    );
-  return rows.map((row) => row.userId);
-}
-
-function assertCanComment(page: PageRecord, caller: PageCaller) {
-  if (!caller.canUpdate) {
-    throw new HTTPException(403, { message: PAGE_MESSAGES.commentForbidden });
+    )
+    .limit(1);
+  if (!row) {
+    throw new HTTPException(404, { message: PAGE_MESSAGES.commentNotFound });
   }
-  if (!canCommentOnPage(page, caller)) {
-    throw new HTTPException(409, { message: PAGE_MESSAGES.commentArchived });
-  }
+  const [first] = await db
+    .select({ id: threadCommentTable.id })
+    .from(threadCommentTable)
+    .where(eq(threadCommentTable.threadId, row.threadId))
+    .orderBy(asc(threadCommentTable.createdAt), asc(threadCommentTable.id))
+    .limit(1);
+  return { threadId: row.threadId, isFirst: first?.id === commentId };
 }
 
-/** Every comment on the page, oldest first, with its author. */
-export async function listPageComments(pageId: string, caller: PageCaller) {
-  const page = await loadVisiblePage(db, pageId, caller);
-  const rows = await db
-    .select({
-      comment: pageCommentTable,
-      name: userTable.name,
-      image: userTable.image,
-    })
-    .from(pageCommentTable)
-    .leftJoin(userTable, eq(userTable.id, pageCommentTable.userId))
-    .where(eq(pageCommentTable.pageId, pageId))
-    .orderBy(asc(pageCommentTable.createdAt), asc(pageCommentTable.id));
-  return rows.map(({ comment, name, image }) =>
-    toResponse(
-      comment,
-      name === null ? null : { name, image: image ?? null },
-      page,
-      caller,
-    ),
-  );
-}
-
-/** Adds a comment: its author and the people it mentions start watching. */
+/** Adds a comment as a new page-level thread. */
 export async function createPageComment(
   pageId: string,
   content: string,
   caller: PageCaller,
 ) {
-  const page = await loadVisiblePage(db, pageId, caller);
-  assertCanComment(page, caller);
-  const mentioned = await mentionedMembers(
-    page.workspaceId,
-    null,
-    content,
-    caller.userId,
-  );
-
-  const comment = await db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(pageCommentTable)
-      .values({ pageId, userId: caller.userId, content })
-      .returning();
-    if (!row) {
-      throw new HTTPException(500, { message: "Failed to save the comment" });
-    }
-    await subscribeToPage(pageId, [caller.userId, ...mentioned], tx);
-    return row;
-  });
-
-  await publishEvent("page.comment_created", {
-    ...pageEventPayload(page, caller.userId),
-    commentId: comment.id,
-    commentPreview: plainTextPreview(content),
-    newlyMentionedUserIds: mentioned,
-  });
-  return toResponse(comment, await authorOf(caller.userId), page, caller);
-}
-
-async function loadComment(
-  page: PageRecord,
-  commentId: string,
-): Promise<CommentRow> {
-  const [comment] = await db
-    .select()
-    .from(pageCommentTable)
-    .where(
-      and(
-        eq(pageCommentTable.id, commentId),
-        eq(pageCommentTable.pageId, page.id),
-      ),
-    )
-    .limit(1);
-  if (!comment) {
-    throw new HTTPException(404, { message: PAGE_MESSAGES.commentNotFound });
+  const target = await pageThreadTarget(pageId, caller);
+  const thread = await createThread(target, { content });
+  const first = thread.comments[0];
+  if (!first) {
+    throw new HTTPException(500, { message: "Failed to save the comment" });
   }
-  return comment;
+  return flatComment(pageId, first.id, caller);
 }
 
 /** Edits a comment: its author only, while the page takes comments. */
@@ -183,59 +135,41 @@ export async function updatePageComment(
   content: string,
   caller: PageCaller,
 ) {
-  const page = await loadVisiblePage(db, pageId, caller);
-  const comment = await loadComment(page, commentId);
-  if (comment.userId !== caller.userId) {
-    throw new HTTPException(403, {
-      message: PAGE_MESSAGES.commentEditForbidden,
-    });
-  }
-  assertCanComment(page, caller);
-  const mentioned = await mentionedMembers(
-    page.workspaceId,
-    comment.content,
-    content,
-    caller.userId,
-  );
-
-  const updated = await db.transaction(async (tx) => {
-    const [row] = await tx
-      .update(pageCommentTable)
-      .set({ content })
-      .where(eq(pageCommentTable.id, commentId))
-      .returning();
-    if (!row) {
-      throw new HTTPException(404, { message: PAGE_MESSAGES.commentNotFound });
-    }
-    await subscribeToPage(pageId, mentioned, tx);
-    return row;
-  });
-
-  await publishEvent("page.comment_updated", {
-    ...pageEventPayload(page, caller.userId),
-    commentId,
-    newlyMentionedUserIds: mentioned,
-  });
-  return toResponse(updated, await authorOf(caller.userId), page, caller);
+  const target = await pageThreadTarget(pageId, caller);
+  const { threadId } = await threadOf(pageId, commentId);
+  await updateThreadComment(target, threadId, commentId, content);
+  return flatComment(pageId, commentId, caller);
 }
 
-/** Deletes a comment: its author, or a page manager to moderate. */
+/** Deletes a comment (a thread's first one takes the thread with it). */
 export async function deletePageComment(
   pageId: string,
   commentId: string,
   caller: PageCaller,
 ) {
-  const page = await loadVisiblePage(db, pageId, caller);
-  const comment = await loadComment(page, commentId);
-  if (!canDeleteComment(comment, caller)) {
-    throw new HTTPException(403, {
-      message: PAGE_MESSAGES.commentDeleteForbidden,
-    });
+  const target = await pageThreadTarget(pageId, caller);
+  const { threadId, isFirst } = await threadOf(pageId, commentId);
+  if (isFirst) {
+    const [comment] = await db
+      .select({ userId: threadCommentTable.userId })
+      .from(threadCommentTable)
+      .where(eq(threadCommentTable.id, commentId))
+      .limit(1);
+    const allowed =
+      (comment?.userId === caller.userId && caller.canUpdate) ||
+      caller.isManager;
+    if (!allowed) {
+      throw new HTTPException(403, {
+        message: PAGE_MESSAGES.commentDeleteForbidden,
+      });
+    }
+    // The first comment's author may take the thread down, as before.
+    await deleteThread(
+      { ...target, caller: { ...target.caller, isManager: true } },
+      threadId,
+    );
+  } else {
+    await deleteThreadComment(target, threadId, commentId);
   }
-  await db.delete(pageCommentTable).where(eq(pageCommentTable.id, commentId));
-  await publishEvent("page.comment_deleted", {
-    ...pageEventPayload(page, caller.userId),
-    commentId,
-  });
   return { id: commentId, pageId };
 }

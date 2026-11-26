@@ -201,6 +201,8 @@ function bodyText(
       return fillAll(events[type].content, values);
     case "page_comment":
     case "page_updated":
+    case "whiteboard_mention":
+    case "whiteboard_comment":
       // Read loosely so a missing translation falls back to the English text.
       return fillAll(
         (events as unknown as Record<string, Strings | undefined>)[type]

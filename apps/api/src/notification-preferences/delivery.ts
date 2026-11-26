@@ -14,6 +14,7 @@ import {
   userNotificationPreferenceTable,
   userNotificationWorkspaceRuleTable,
   userTable,
+  whiteboardTable,
   workspaceTable,
 } from "../database/schema";
 import { desktopSound } from "../notification/desktop-sound";
@@ -278,6 +279,46 @@ export function buildDeliveryContent(notification: {
           : "A new comment was added to a Margaya page.",
       };
     }
+    case "whiteboard_mention": {
+      const boardTitle = getStringValue(
+        notification.eventData,
+        "whiteboardTitle",
+      );
+      const mentionerName = getStringValue(
+        notification.eventData,
+        "mentionerName",
+      );
+      return {
+        title: mentionerName
+          ? `${mentionerName} mentioned you`
+          : "You were mentioned",
+        body: boardTitle
+          ? `You were mentioned in a comment on the whiteboard ${boardTitle}.`
+          : "You were mentioned in a comment on a Margaya whiteboard.",
+      };
+    }
+    case "whiteboard_comment": {
+      const boardTitle = getStringValue(
+        notification.eventData,
+        "whiteboardTitle",
+      );
+      const commenterName = getStringValue(
+        notification.eventData,
+        "commenterName",
+      );
+      const commentPreview = getStringValue(
+        notification.eventData,
+        "commentPreview",
+      );
+      return {
+        title: commenterName ? `${commenterName} commented` : "New comment",
+        body: boardTitle
+          ? commentPreview
+            ? `New comment on ${boardTitle}: ${commentPreview}`
+            : `A new comment was added to the whiteboard ${boardTitle}.`
+          : "A new comment was added to a Margaya whiteboard.",
+      };
+    }
     case "page_updated": {
       const pageTitle = getStringValue(notification.eventData, "pageTitle");
       const editorName = getStringValue(notification.eventData, "editorName");
@@ -491,6 +532,38 @@ async function resolveNotificationContext(notification: {
       path: page.projectId
         ? `/dashboard/workspace/${page.workspaceId}/project/${page.projectId}/pages/${page.id}`
         : `/dashboard/workspace/${page.workspaceId}/inbox`,
+    };
+  }
+
+  if (notification.resourceType === "whiteboard") {
+    const [board] = await db
+      .select({
+        id: whiteboardTable.id,
+        projectId: whiteboardTable.projectId,
+        workspaceId: whiteboardTable.workspaceId,
+        workspaceName: workspaceTable.name,
+      })
+      .from(whiteboardTable)
+      .innerJoin(
+        workspaceTable,
+        eq(whiteboardTable.workspaceId, workspaceTable.id),
+      )
+      .where(eq(whiteboardTable.id, notification.resourceId))
+      .limit(1);
+
+    if (!board) {
+      return null;
+    }
+
+    return {
+      workspaceId: board.workspaceId,
+      workspaceName: board.workspaceName,
+      projectId: board.projectId,
+      projectName: null,
+      taskId: null,
+      taskTitle: null,
+      taskUrl: null,
+      path: `/dashboard/workspace/${board.workspaceId}/project/${board.projectId}/whiteboards/${board.id}`,
     };
   }
 
