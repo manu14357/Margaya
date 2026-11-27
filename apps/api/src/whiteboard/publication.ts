@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { whiteboardTable, workspaceTable } from "../database/schema";
 import { publishEvent } from "../events";
+import { canvasPageOf, publicCanvasVisible } from "../page-canvas/visibility";
 import { generateLinkToken } from "../publication/token";
 import { WHITEBOARD_MESSAGES, type WhiteboardCaller } from "./rules";
 import { loadWhiteboard, whiteboardEventPayload } from "./shared";
@@ -42,6 +43,13 @@ export async function publishWhiteboard(
       message: WHITEBOARD_MESSAGES.publishArchived,
     });
   }
+  // A private page's canvas is as private as the page (page-canvas/).
+  const canvasPage = await canvasPageOf(board.id);
+  if (canvasPage && (canvasPage.access === "private" || canvasPage.deletedAt)) {
+    throw new HTTPException(409, {
+      message: WHITEBOARD_MESSAGES.publishPrivateCanvas,
+    });
+  }
   const [published] = await db
     .update(whiteboardTable)
     .set({
@@ -54,6 +62,7 @@ export async function publishWhiteboard(
         eq(whiteboardTable.id, board.id),
         isNull(whiteboardTable.archivedAt),
         isNull(whiteboardTable.deletedAt),
+        publicCanvasVisible(),
       ),
     )
     .returning();

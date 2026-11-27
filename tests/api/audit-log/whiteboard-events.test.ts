@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The audit entries the whiteboard events turn into. The database only
-// answers the board title lookup, for events that don't carry the title.
+// The audit entries the whiteboard events turn into. The database answers
+// the private-canvas check first, then the board title lookup for events
+// that don't carry the title.
 
 const state = vi.hoisted(() => ({ titles: [] as unknown[][] }));
 
@@ -62,7 +63,7 @@ describe("whiteboard audit entries", () => {
   });
 
   it("reads the new title of a rename and writes one entry per change", async () => {
-    state.titles.push([{ title: "Sprint 13" }]);
+    state.titles.push([], [{ title: "Sprint 13" }]);
     const result = await entries("whiteboard.updated", {
       change: "details",
       changed: ["title", "icon"],
@@ -90,6 +91,26 @@ describe("whiteboard audit entries", () => {
     });
     expect(JSON.stringify(entry)).not.toContain("secret plans");
     expect(Object.keys(entry?.metadata ?? {})).toEqual(["projectId", "title"]);
+  });
+
+  it("never labels a private page's canvas with its title", async () => {
+    state.titles.push([{ id: "page-1" }]);
+    const [entry] = await entries("whiteboard.created", {
+      title: "Salary plan",
+    });
+    expect(entry?.target).toEqual({
+      type: "whiteboard",
+      id: "wb1",
+      label: null,
+    });
+    expect(JSON.stringify(entry)).not.toContain("Salary plan");
+
+    // Purged with its page: the event says so, the page row is gone.
+    const [purged] = await entries("whiteboard.purged", {
+      privateCanvas: true,
+    });
+    expect(purged?.target.label).toBeNull();
+    expect(purged?.metadata).toEqual({ projectId: "p1", title: null });
   });
 
   it("writes nothing for content saves or events without ids", async () => {

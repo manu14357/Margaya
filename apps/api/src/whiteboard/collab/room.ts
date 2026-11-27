@@ -20,7 +20,15 @@ import {
 } from "../../page/collab/protocol";
 import { featureDisabledMessage } from "../../project/features";
 import type { DocBroadcast } from "../../ws/broadcast-adapter";
-import { BOARD_DOC, BOARD_LIMITS, elementsMap, settingsMap } from "../board";
+import {
+  BOARD_DOC,
+  BOARD_LIMITS,
+  elementsMap,
+  partsMap,
+  rebuildParts,
+  settingsMap,
+  storeElement,
+} from "../board";
 import { type BoardContent, docContent } from "../content";
 import {
   BOARD_DOC_ORIGIN,
@@ -51,8 +59,9 @@ import {
   canWriteBoard,
 } from "./meta";
 import {
+  boardRepairs,
   boardUpdateShapeError,
-  elementRepairs,
+  hasBoardRepairs,
   hasRepairs,
   settingsRepairs,
 } from "./validate";
@@ -157,6 +166,9 @@ export class WhiteboardRoom {
    */
   private held: { update: Uint8Array; from: BoardConnection } | null = null;
   private repairing = false;
+  /** Element ids a client transaction changed (records or parts), checked after it. */
+  private changedIds = new Set<string>();
+  private addedIds = new Set<string>();
 
   constructor(
     readonly whiteboardId: string,
@@ -167,14 +179,21 @@ export class WhiteboardRoom {
     // them as another kind.
     elementsMap(this.doc);
     settingsMap(this.doc);
+    partsMap(this.doc);
     this.doc.on("update", (update: Uint8Array, origin: unknown) =>
       this.onDocUpdate(update, origin),
     );
     this.doc
       .getMap(BOARD_DOC.elements)
-      .observe((event, transaction) =>
-        this.validateElements(event, transaction),
-      );
+      .observe((event, transaction) => this.noteRecords(event, transaction));
+    partsMap(this.doc).observeDeep((events, transaction) =>
+      this.noteParts(events, transaction),
+    );
+    // Runs after every observer of the transaction, so a record and its
+    // parts changed together are checked (and repaired) together.
+    this.doc.on("afterTransaction", (transaction: Y.Transaction) =>
+      this.validateElements(transaction),
+    );
     this.doc
       .getMap(BOARD_DOC.settings)
       .observe((_event, transaction) => this.validateSettings(transaction));
@@ -501,21 +520,50 @@ export class WhiteboardRoom {
   // -------------------------------------------------------------------
   // Validation of client changes
 
-  private validateElements(
-    event: Y.YMapEvent<unknown>,
+  private noteRecords(event: Y.YMapEvent<unknown>, transaction: Y.Transaction) {
+    if (!(transaction.origin instanceof BoardConnection)) return;
+    for (const key of event.keysChanged) this.changedIds.add(key);
+    for (const [key, change] of event.changes.keys) {
+      if (change.action === "add") this.addedIds.add(key);
+    }
+  }
+
+  private noteParts(
+    events: Y.YEvent<Y.AbstractType<unknown>>[],
     transaction: Y.Transaction,
   ) {
     if (!(transaction.origin instanceof BoardConnection)) return;
-    const added = new Set<string>();
-    for (const [key, change] of event.changes.keys) {
-      if (change.action === "add") added.add(key);
+    const parts = partsMap(this.doc);
+    for (const event of events) {
+      if (event.target === parts) {
+        for (const key of event.keys.keys()) this.changedIds.add(key);
+        continue;
+      }
+      const id = event.path[0];
+      if (typeof id === "string") this.changedIds.add(id);
     }
+  }
+
+  private validateElements(transaction: Y.Transaction) {
+    if (!(transaction.origin instanceof BoardConnection)) return;
+    if (this.changedIds.size === 0) return;
+    const changed = this.changedIds;
+    const added = this.addedIds;
+    this.changedIds = new Set();
+    this.addedIds = new Set();
+    const repair = boardRepairs(this.doc, changed, added);
+    if (!hasBoardRepairs(repair)) return;
     const map = this.doc.getMap<unknown>(BOARD_DOC.elements);
-    const repair = elementRepairs(map, event.keysChanged, added);
-    if (!hasRepairs(repair, null)) return;
+    const parts = partsMap(this.doc);
     this.repair(() => {
-      for (const key of repair.remove) map.delete(key);
-      for (const element of repair.replace) map.set(element.id, element);
+      for (const key of repair.remove) {
+        map.delete(key);
+        parts.delete(key);
+      }
+      for (const key of repair.dropParts) parts.delete(key);
+      for (const element of repair.rebuild) rebuildParts(this.doc, element);
+      for (const element of repair.replace) storeElement(this.doc, element);
+      for (const element of repair.content) storeElement(this.doc, element);
     });
   }
 

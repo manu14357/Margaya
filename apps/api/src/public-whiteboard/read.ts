@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -6,11 +6,14 @@ import {
   whiteboardTable,
   workspaceTable,
 } from "../database/schema";
+import { publicCanvasVisible } from "../page-canvas/visibility";
 import { publicBoardInstanceState } from "../public-board/instance-state";
 import { isLinkTokenFormat } from "../publication/token";
 import { boardAsset, streamBoardAsset } from "../whiteboard/assets";
-import { type BoardElement, taskIdsOf } from "../whiteboard/board";
+import { type BoardElement, pageIdsOf, taskIdsOf } from "../whiteboard/board";
 import { currentBoardContent } from "../whiteboard/content";
+import { renderBoardSvg } from "../whiteboard/controllers/content";
+import { loadPageCards } from "../whiteboard/page-cards";
 import { loadTaskCards } from "../whiteboard/task-cards";
 
 // Reading a published whiteboard. Every condition that hides it answers the
@@ -41,7 +44,13 @@ async function resolvePublishedBoard(token: string) {
       eq(workspaceTable.id, whiteboardTable.workspaceId),
     )
     .innerJoin(projectTable, eq(projectTable.id, whiteboardTable.projectId))
-    .where(eq(whiteboardTable.publicToken, token))
+    .where(
+      and(
+        eq(whiteboardTable.publicToken, token),
+        // A private (or trashed) page's canvas is never public.
+        publicCanvasVisible(),
+      ),
+    )
     .limit(1);
   if (
     !row?.allowPublicPages ||
@@ -65,22 +74,40 @@ function publicElement(element: BoardElement): BoardElement {
 export async function readPublicWhiteboard(token: string) {
   const board = await resolvePublishedBoard(token);
   const content = await currentBoardContent(board);
-  const tasks = await loadTaskCards(
-    board.projectId,
-    taskIdsOf(content.elements),
-    { publicView: true },
-  );
+  const [tasks, pageCards] = await Promise.all([
+    loadTaskCards(board.projectId, taskIdsOf(content.elements), {
+      publicView: true,
+    }),
+    loadPageCards(
+      { publicView: true, workspaceId: board.workspaceId },
+      pageIdsOf(content.elements),
+    ),
+  ]);
+  const pages: Record<
+    string,
+    { title: string; icon: string | null; publicToken: string }
+  > = {};
+  for (const card of pageCards.values()) {
+    if (card.publicToken) {
+      pages[card.pageId] = {
+        title: card.title,
+        icon: card.icon,
+        publicToken: card.publicToken,
+      };
+    }
+  }
   return {
     title: board.title,
     icon: board.icon,
     elements: content.elements.map(publicElement),
     settings: content.settings,
     tasks,
+    pages,
     updatedAt: board.updatedAt.toISOString(),
   };
 }
 
-/** An image the published board shows; anything else is 404. */
+/** An image or file card the published board shows; anything else is 404. */
 export async function publicWhiteboardAsset(
   token: string,
   assetId: string,
@@ -88,7 +115,9 @@ export async function publicWhiteboardAsset(
   const board = await resolvePublishedBoard(token);
   const content = await currentBoardContent(board);
   const shown = content.elements.some(
-    (element) => element.type === "image" && element.assetId === assetId,
+    (element) =>
+      (element.type === "image" || element.type === "attachment") &&
+      element.assetId === assetId,
   );
   if (!shown) throw notFound();
   try {
@@ -99,4 +128,25 @@ export async function publicWhiteboardAsset(
   } catch {
     throw notFound();
   }
+}
+
+/**
+ * The published board as an SVG image (or one frame of it), for pages that
+ * embed it: task cards as the public link shows them, and page cards of
+ * published pages only, without their text.
+ */
+export async function renderPublicWhiteboardPreview(
+  token: string,
+  frameId: string | undefined,
+): Promise<string> {
+  const board = await resolvePublishedBoard(token);
+  return renderBoardSvg(
+    board,
+    {
+      frameId,
+      pageCards: (workspaceId, pageIds) =>
+        loadPageCards({ publicView: true, workspaceId }, pageIds),
+    },
+    { publicView: true },
+  );
 }

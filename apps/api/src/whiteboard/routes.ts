@@ -40,6 +40,7 @@ import {
   whiteboardAssetParam,
   whiteboardAssetUploadBody,
   whiteboardParam,
+  whiteboardPreviewQuery,
   workspaceWhiteboardsParam,
 } from "./schema";
 
@@ -296,9 +297,9 @@ export const getWhiteboardPreviewRoute = createRoute({
   tags: TAGS,
   summary: "Get whiteboard preview",
   description:
-    "A standalone SVG image of the board for list thumbnails, with live task cards. Images on the board show as placeholders. Cached privately for 60 seconds; add ?v=<contentVersion> to bust the cache. Needs whiteboard:read.",
+    "A standalone SVG image of the board for list thumbnails and page embeds, with live task cards, and page cards of pages the caller may open (with page:read). With frame=<id>, only that frame and what it holds. Images on the board show as placeholders. Cached privately for 60 seconds; add ?v=<contentVersion> to bust the cache. Needs whiteboard:read.",
   middleware: [...whiteboardRoute("read")] as const,
-  request: { params: whiteboardParam },
+  request: { params: whiteboardParam, query: whiteboardPreviewQuery },
   responses: {
     200: {
       description: "The SVG image",
@@ -421,9 +422,9 @@ export const createWhiteboardAssetUploadRoute = createRoute({
   operationId: "createWhiteboardAssetUpload",
   path: "/{id}/assets",
   tags: TAGS,
-  summary: "Create whiteboard image upload",
+  summary: "Create whiteboard image or file upload",
   description:
-    "Get an image id and a URL to PUT a PNG, JPEG, GIF or WebP image to (the instance's upload size limit applies), then call the finalize route. Needs whiteboard:update on a board that is not locked or archived.",
+    "Get an asset id and a URL to PUT the bytes to (the instance's upload size limit applies), then call the finalize route. With kind image (the default) only PNG, JPEG, GIF and WebP images are accepted; with kind file any file is, for a file card on the board. Needs whiteboard:update on a board that is not locked or archived.",
   middleware: [...whiteboardRoute("update"), requireEntitlement] as const,
   request: {
     params: whiteboardParam,
@@ -431,7 +432,9 @@ export const createWhiteboardAssetUploadRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The upload", whiteboardAssetUploadSchema),
-    400: errorResponse("Unsupported image type, or the file is too large"),
+    400: errorResponse(
+      "Unsupported image type or media type, or the file is too large",
+    ),
     403: errorResponse(`Missing whiteboard:update, or ${FEATURE_OFF}`),
     404: errorResponse(NOT_FOUND),
     409: errorResponse(LOCKED),
@@ -444,9 +447,9 @@ export const finalizeWhiteboardAssetRoute = createRoute({
   operationId: "finalizeWhiteboardAsset",
   path: "/{id}/assets/{assetId}/finalize",
   tags: TAGS,
-  summary: "Finalize whiteboard image upload",
+  summary: "Finalize whiteboard image or file upload",
   description:
-    "Check the uploaded image (its size, declared type and its bytes: only real PNG, JPEG, GIF and WebP files are kept) and record it on the board. Finalizing again returns the same image. Needs whiteboard:update on a board that is not locked or archived.",
+    "Check the upload (its size and declared type; for images also its bytes: only real PNG, JPEG, GIF and WebP images are kept) and record it on the board. A file whose bytes are not the image its type claims is kept as application/octet-stream. Send the same kind as the upload. Finalizing again returns the same asset. Needs whiteboard:update on a board that is not locked or archived.",
   middleware: [...whiteboardRoute("update"), requireEntitlement] as const,
   request: {
     params: whiteboardAssetParam,
@@ -471,15 +474,20 @@ export const getWhiteboardAssetRoute = createRoute({
   operationId: "getWhiteboardAsset",
   path: "/{id}/assets/{assetId}",
   tags: TAGS,
-  summary: "Get whiteboard image",
+  summary: "Get whiteboard image or file",
   description:
-    "Download an image of the board. Needs whiteboard:read; archived boards' images stay readable.",
+    "Download an image or file of the board. Images are served inline with their own type; every other file as an application/octet-stream attachment. Needs whiteboard:read; archived boards' assets stay readable.",
   middleware: [...whiteboardRoute("read")] as const,
   request: { params: whiteboardAssetParam },
   responses: {
     200: {
-      description: "The image",
-      content: { "image/*": { schema: { type: "string", format: "binary" } } },
+      description: "The image or file",
+      content: {
+        "image/*": { schema: { type: "string", format: "binary" } },
+        "application/octet-stream": {
+          schema: { type: "string", format: "binary" },
+        },
+      },
     },
     403: errorResponse(`Missing whiteboard:read, or ${FEATURE_OFF}`),
     404: errorResponse(`${NOT_FOUND}, or not an image of this board`),

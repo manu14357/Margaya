@@ -15,6 +15,10 @@ import {
   whiteboardTable,
   whiteboardTaskLinkTable,
 } from "../../database/schema";
+import {
+  notPageCanvas,
+  notPrivatePageCanvas,
+} from "../../page-canvas/visibility";
 import { projectFeatureEnabledCondition } from "../../project/features";
 import {
   hiddenFromUserAndKey,
@@ -51,6 +55,8 @@ export async function listWhiteboards({
   const conditions: (SQL | undefined)[] = [
     eq(whiteboardTable.projectId, projectId),
     isNull(whiteboardTable.deletedAt),
+    // A page's canvas shows on its page, not as a board of its own.
+    notPageCanvas(),
     archived
       ? isNotNull(whiteboardTable.archivedAt)
       : isNull(whiteboardTable.archivedAt),
@@ -131,6 +137,7 @@ export async function listWorkspaceWhiteboards({
         eq(whiteboardTable.workspaceId, workspaceId),
         eq(projectTable.workspaceId, workspaceId),
         isNull(whiteboardTable.deletedAt),
+        notPageCanvas(),
         archived
           ? isNotNull(whiteboardTable.archivedAt)
           : isNull(whiteboardTable.archivedAt),
@@ -234,6 +241,7 @@ export async function listTaskWhiteboards({
         isNull(whiteboardTable.archivedAt),
         projectFeatureEnabledCondition("whiteboards"),
         projectVisibleSql(whiteboardTable.projectId, caller.userId),
+        notPrivatePageCanvas(),
       ),
     )
     .orderBy(desc(whiteboardTable.updatedAt), desc(whiteboardTable.id));

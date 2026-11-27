@@ -33,7 +33,7 @@ export function assertValidIcon(icon: string | null | undefined) {
 }
 
 /** Serializes creates per project so the board limit holds. */
-async function assertProjectRoom(tx: Transaction, projectId: string) {
+export async function assertProjectRoom(tx: Transaction, projectId: string) {
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`whiteboards:${projectId}`}))`,
   );

@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
-import { createElement } from "../../../apps/api/src/whiteboard/board";
 import {
+  createElement,
+  writeElements,
+} from "../../../apps/api/src/whiteboard/board";
+import {
+  boardRepairs,
   boardUpdateShapeError,
   elementRepairs,
+  hasBoardRepairs,
   settingsRepairs,
 } from "../../../apps/api/src/whiteboard/collab/validate";
+import type { MindMapElement } from "../../../packages/whiteboard/src/elements";
+import { createMindMap } from "../../../packages/whiteboard/src/mindmap";
 
 function updateOf(change: (doc: Y.Doc) => void): Uint8Array {
   const doc = new Y.Doc();
@@ -124,5 +131,115 @@ describe("settings repairs", () => {
     const repair = settingsRepairs(map);
     expect(repair.remove).toEqual(["evil"]);
     expect(repair.set.background).toMatch(/^#|^transparent|^rgb/);
+  });
+});
+
+describe("structured parts (mind maps and formatted text)", () => {
+  const mindMap = () =>
+    createMindMap(
+      [
+        {
+          id: "root",
+          parentId: null,
+          text: "Root",
+          collapsed: false,
+          width: 120,
+          height: 40,
+        },
+        {
+          id: "a",
+          parentId: "root",
+          text: "A",
+          collapsed: false,
+          width: 60,
+          height: 30,
+        },
+      ],
+      { x: 0, y: 0 },
+      { id: "map" },
+    );
+
+  it("accepts the nested shapes the board writes", () => {
+    const update = updateOf((doc) => {
+      writeElements(doc, [mindMap()]);
+      writeElements(doc, [
+        {
+          ...createElement("note", { id: "note" }),
+          rich: [
+            { type: "paragraph", spans: [{ text: "hi", marks: ["bold"] }] },
+          ],
+        } as never,
+      ]);
+    });
+    expect(boardUpdateShapeError(update)).toBeNull();
+  });
+
+  it("refuses lists, binary and plain values in the parts map", () => {
+    expect(
+      boardUpdateShapeError(updateOf((doc) => doc.getMap("parts").set("x", 5))),
+    ).toMatch(/maps only/);
+    expect(
+      boardUpdateShapeError(
+        updateOf((doc) => {
+          const entry = new Y.Map();
+          doc.getMap("parts").set("x", entry);
+          entry.set("list", new Y.Array());
+        }),
+      ),
+    ).toMatch(/plain values/);
+    expect(
+      boardUpdateShapeError(
+        updateOf((doc) => {
+          const entry = new Y.Map();
+          doc.getMap("parts").set("x", entry);
+          entry.set("blob", new Uint8Array([1, 2]));
+        }),
+      ),
+    ).toMatch(/plain values/);
+  });
+
+  it("keeps well-formed parts untouched", () => {
+    const doc = new Y.Doc();
+    writeElements(doc, [mindMap()]);
+    expect(hasBoardRepairs(boardRepairs(doc, ["map"], new Set()))).toBe(false);
+  });
+
+  it("rebuilds a parts entry that is not well formed", () => {
+    const doc = new Y.Doc();
+    writeElements(doc, [mindMap()]);
+    const nodes = (doc.getMap("parts").get("map") as Y.Map<unknown>).get(
+      "nodes",
+    ) as Y.Map<Y.Map<unknown>>;
+    nodes.get("a")?.set("onclick", "alert(1)");
+    const repair = boardRepairs(doc, ["map"], new Set());
+    expect(repair.rebuild.map((element) => element.id)).toEqual(["map"]);
+  });
+
+  it("bounds topic text and drops parts without an element", () => {
+    const doc = new Y.Doc();
+    writeElements(doc, [mindMap()]);
+    const nodes = (doc.getMap("parts").get("map") as Y.Map<unknown>).get(
+      "nodes",
+    ) as Y.Map<Y.Map<unknown>>;
+    (nodes.get("a")?.get("text") as Y.Text | undefined)?.insert(
+      0,
+      "x".repeat(900),
+    );
+    doc.getMap("parts").set("orphan", new Y.Map());
+    const repair = boardRepairs(doc, ["map", "orphan"], new Set());
+    expect(repair.content.map((element) => element.id)).toEqual(["map"]);
+    expect(repair.dropParts).toEqual(["orphan"]);
+    const fixed = repair.content[0] as MindMapElement;
+    expect(fixed.nodes.find((node) => node.id === "a")?.text).toHaveLength(500);
+  });
+
+  it("removes a structured element whose tree is gone", () => {
+    const doc = new Y.Doc();
+    writeElements(doc, [mindMap()]);
+    const nodes = (doc.getMap("parts").get("map") as Y.Map<unknown>).get(
+      "nodes",
+    ) as Y.Map<unknown>;
+    for (const key of [...nodes.keys()]) nodes.delete(key);
+    expect(boardRepairs(doc, ["map"], new Set()).remove).toEqual(["map"]);
   });
 });

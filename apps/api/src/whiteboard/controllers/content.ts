@@ -1,6 +1,9 @@
 import db from "../../database";
 import {
   type BoardElement,
+  elementsOfFrame,
+  type PageCardData,
+  pageIdsOf,
   renderToSvg,
   sanitizeElements,
   taskIdsOf,
@@ -11,7 +14,7 @@ import {
   writeServerElements,
 } from "../content";
 import type { WhiteboardCaller } from "../rules";
-import { loadWhiteboard } from "../shared";
+import { loadWhiteboard, type WhiteboardRecord } from "../shared";
 import { loadTaskCards } from "../task-cards";
 import { assertCanEdit } from "./update-whiteboard";
 
@@ -54,19 +57,53 @@ export async function addWhiteboardElements({
   };
 }
 
-/** A standalone SVG of the board, with live task cards of its project. */
-export async function renderWhiteboardPreview(whiteboardId: string) {
+export type PreviewOptions = {
+  /** Show only this frame and what it holds; an unknown frame draws empty. */
+  frameId?: string;
+  /** Resolves the page cards on the board for this viewer (none without). */
+  pageCards?: (
+    workspaceId: string,
+    pageIds: string[],
+  ) => Promise<ReadonlyMap<string, PageCardData>>;
+};
+
+/**
+ * A standalone SVG of the board (or of one frame on it), with live task
+ * cards of its project and the page cards the viewer may read.
+ */
+export async function renderWhiteboardPreview(
+  whiteboardId: string,
+  options: PreviewOptions = {},
+) {
   const board = await loadWhiteboard(db, whiteboardId);
+  return renderBoardSvg(board, options, {});
+}
+
+/** The preview of a loaded board; shared with the public link. */
+export async function renderBoardSvg(
+  board: WhiteboardRecord,
+  options: PreviewOptions,
+  taskOptions: { publicView?: boolean },
+) {
   const content = await currentBoardContent(board);
-  const tasks = await loadTaskCards(
-    board.projectId,
-    taskIdsOf(content.elements),
-  );
-  return renderToSvg(content.elements, {
+  const elements = options.frameId
+    ? elementsOfFrame(content.elements, options.frameId)
+    : content.elements;
+  const [tasks, pages] = await Promise.all([
+    loadTaskCards(board.projectId, taskIdsOf(elements), taskOptions),
+    options.pageCards
+      ? options.pageCards(board.workspaceId, pageIdsOf(elements))
+      : new Map<string, PageCardData>(),
+  ]);
+  return renderToSvg(elements, {
     background: content.settings.background,
     padding: 24,
     theme: "light",
     resolveTask: (taskId: string) => tasks[taskId] ?? null,
+    resolvePage: (pageId: string) => {
+      const page = pages.get(pageId);
+      return page ? { ...page, title: page.title || "Untitled" } : null;
+    },
     // An SVG shown through <img> can't load other resources anyway.
     imageHref: () => null,
   });

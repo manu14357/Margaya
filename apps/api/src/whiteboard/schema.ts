@@ -34,6 +34,16 @@ export const whiteboardParam = z.object({
   id: z.string().min(1).openapi({ description: "The whiteboard's id." }),
 });
 
+export const whiteboardPreviewQuery = z.object({
+  frame: z.string().min(1).max(64).optional().openapi({
+    description:
+      "Show only this frame and what it holds (a frame embedded in a page). An unknown or deleted frame draws an empty image.",
+  }),
+  v: z.string().max(32).optional().openapi({
+    description: "Any value; changing it (the content version) busts caches.",
+  }),
+});
+
 export const whiteboardAssetParam = whiteboardParam.extend({
   assetId: z.string().min(1).openapi({ description: "The image's id." }),
 });
@@ -102,22 +112,64 @@ export const addWhiteboardElementsBody = z
   })
   .openapi("AddWhiteboardElementsInput");
 
+const boardImageType = z.enum([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+]);
+
+// Any declared media type; a file is only ever downloaded, never shown.
+const boardFileType = z
+  .string()
+  .max(255)
+  .regex(/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i)
+  .openapi({
+    description:
+      "The file's media type, e.g. application/pdf. Files are always served as downloads.",
+  });
+
+const assetKindImage = z.literal("image").optional().openapi({
+  description:
+    "image (the default): a PNG, JPEG, GIF or WebP picture shown on the board.",
+});
+const assetKindFile = z.literal("file").openapi({
+  description: "file: any other file, shown as a file card that downloads it.",
+});
+
 export const whiteboardAssetUploadBody = z
-  .strictObject({
-    filename: z.string().min(1).max(255),
-    contentType: z.enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
-    size: z.number().int().positive(),
-  })
+  .union([
+    z.strictObject({
+      kind: assetKindImage,
+      filename: z.string().min(1).max(255),
+      contentType: boardImageType,
+      size: z.number().int().positive(),
+    }),
+    z.strictObject({
+      kind: assetKindFile,
+      filename: z.string().min(1).max(255),
+      contentType: boardFileType,
+      size: z.number().int().positive(),
+    }),
+  ])
   .openapi("WhiteboardAssetUploadInput");
 
 export const finalizeWhiteboardAssetBody = z
-  .strictObject({
-    contentType: z.enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
-    size: z.number().int().positive(),
-    width: z.number().int().positive().max(100_000).optional().openapi({
-      description:
-        "The image's width in pixels, used when the server can't read it from the file.",
+  .union([
+    z.strictObject({
+      kind: assetKindImage,
+      contentType: boardImageType,
+      size: z.number().int().positive(),
+      width: z.number().int().positive().max(100_000).optional().openapi({
+        description:
+          "The image's width in pixels, used when the server can't read it from the file.",
+      }),
+      height: z.number().int().positive().max(100_000).optional(),
     }),
-    height: z.number().int().positive().max(100_000).optional(),
-  })
+    z.strictObject({
+      kind: assetKindFile,
+      contentType: boardFileType,
+      size: z.number().int().positive(),
+    }),
+  ])
   .openapi("FinalizeWhiteboardAssetInput");

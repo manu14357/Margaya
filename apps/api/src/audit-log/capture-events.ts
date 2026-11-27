@@ -1,6 +1,6 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import db from "../database";
-import { projectTable, whiteboardTable } from "../database/schema";
+import { pageTable, projectTable, whiteboardTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import {
   BOARD_LIFECYCLE_EVENTS,
@@ -108,10 +108,27 @@ async function whiteboardTitle(whiteboardId: string) {
   return row ? row.title : null;
 }
 
+/** Whether the board is a private page's canvas (page-canvas/). */
+async function isPrivatePageCanvas(whiteboardId: string) {
+  const [row] = await db
+    .select({ id: pageTable.id })
+    .from(pageTable)
+    .where(
+      and(
+        eq(pageTable.canvasWhiteboardId, whiteboardId),
+        eq(pageTable.access, "private"),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
 /**
  * Entries about a whiteboard's lifecycle (whiteboard/activity-map.ts): the
  * title is the label, and metadata.projectId keeps restricted projects'
- * boards out of the log for readers who can't see them. Never content.
+ * boards out of the log for readers who can't see them. Never content. A
+ * private page's canvas is as private as the page: no title (the event says
+ * so with `privateCanvas` once the page is gone).
  */
 function whiteboardEntries(eventName: string): Mapper {
   return async (data) => {
@@ -119,8 +136,11 @@ function whiteboardEntries(eventName: string): Mapper {
     const whiteboardId = str(data.whiteboardId);
     const actions = boardLifecycleActions(eventName, data);
     if (!workspaceId || !whiteboardId || actions.length === 0) return null;
-    const title =
-      typeof data.title === "string"
+    const hidden =
+      data.privateCanvas === true || (await isPrivatePageCanvas(whiteboardId));
+    const title = hidden
+      ? null
+      : typeof data.title === "string"
         ? data.title
         : await whiteboardTitle(whiteboardId);
     return actions.map((action) => ({

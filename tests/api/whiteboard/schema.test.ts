@@ -107,4 +107,48 @@ describe("whiteboard request schemas", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("accepts any media type for a file, and only with kind file", () => {
+    expect(
+      whiteboardAssetUploadBody.safeParse({
+        kind: "file",
+        filename: "plan.pdf",
+        contentType: "application/pdf",
+        size: 10,
+      }).success,
+    ).toBe(true);
+    expect(
+      whiteboardAssetUploadBody.safeParse({
+        kind: "file",
+        filename: "a.svg",
+        contentType: "image/svg+xml",
+        size: 10,
+      }).success,
+    ).toBe(true);
+    expect(
+      whiteboardAssetUploadBody.safeParse({
+        kind: "image",
+        filename: "a.pdf",
+        contentType: "application/pdf",
+        size: 10,
+      }).success,
+    ).toBe(false);
+    for (const contentType of ["pdf", "text/", "a/b c", "x".repeat(300)]) {
+      expect(
+        finalizeWhiteboardAssetBody.safeParse({
+          kind: "file",
+          contentType,
+          size: 10,
+        }).success,
+      ).toBe(false);
+    }
+    expect(
+      finalizeWhiteboardAssetBody.safeParse({
+        kind: "file",
+        contentType: "text/plain",
+        size: 10,
+        width: 4,
+      }).success,
+    ).toBe(false);
+  });
 });

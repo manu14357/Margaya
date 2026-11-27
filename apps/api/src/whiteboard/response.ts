@@ -67,7 +67,14 @@ export const whiteboardSummarySchema = z
   .openapi("WhiteboardSummary");
 
 export const whiteboardSchema = z
-  .object({ ...summaryShape, capabilities: whiteboardCapabilitiesSchema })
+  .object({
+    ...summaryShape,
+    capabilities: whiteboardCapabilitiesSchema,
+    canvasPageId: z.string().nullable().optional().openapi({
+      description:
+        "Set when the board is a page's canvas: the id of that page. Page canvases are left out of board lists.",
+    }),
+  })
   .openapi("Whiteboard");
 
 export const whiteboardListSchema = z
@@ -232,13 +239,29 @@ export const publicWhiteboardSchema = z
     icon: z.string().nullable(),
     elements: z.array(whiteboardElementSchema).openapi({
       description:
-        "Live elements. Image elements reference /public-whiteboard/{token}/assets/{assetId}; editor ids are left out.",
+        "Live elements. Image and file card elements reference /public-whiteboard/{token}/assets/{assetId}; editor ids are left out.",
     }),
     settings: whiteboardSettingsSchema,
     tasks: z.record(z.string(), taskCardSchema).openapi({
       description:
         "Task cards by task id: a snapshot of the board's tasks in its own project. Cards of other tasks have no entry.",
     }),
+    pages: z
+      .record(
+        z.string(),
+        z.object({
+          title: z.string(),
+          icon: z.string().nullable(),
+          publicToken: z.string().openapi({
+            description: "The page's own public link token.",
+          }),
+        }),
+      )
+      .optional()
+      .openapi({
+        description:
+          "Page cards by page id: only pages that are published themselves (in the board's workspace, not archived), with their title and emoji, never their text. Cards of other pages have no entry.",
+      }),
     updatedAt: z.string().openapi({ format: "date-time" }),
   })
   .openapi("PublicWhiteboard");

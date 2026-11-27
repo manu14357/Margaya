@@ -6,6 +6,7 @@ import db from "../../database";
 import { userTable } from "../../database/schema";
 import { credentialsValid } from "../../page/collab/access";
 import { COLLAB_CLOSE } from "../../page/collab/limits";
+import { canSeeCanvasBoard } from "../../page-canvas/visibility";
 import { featureDisabledMessage } from "../../project/features";
 import { validateWorkspaceAccess } from "../../utils/validate-workspace-access";
 import { WHITEBOARD_MESSAGES, type WhiteboardCaller } from "../rules";
@@ -69,6 +70,9 @@ export async function authorizeBoardSocket(
   c.set("workspaceId", meta.workspaceId);
   c.set("projectId", meta.projectId);
 
+  // A private page's canvas is as hidden as the page: 404 before any 403,
+  // so the answer doesn't tell that the board exists.
+  if (!(await canSeeCanvasBoard(c, whiteboardId))) throw notFound();
   const caller = await whiteboardCallerOf(c);
   if (!caller.canRead) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
@@ -167,7 +171,9 @@ async function revalidate(
     if (error instanceof HTTPException) return lost;
     throw error;
   }
-  const caller = await whiteboardCallerOf(identityContext(identity, meta));
+  const context = identityContext(identity, meta);
+  const caller = await whiteboardCallerOf(context);
   if (!caller.canRead) return lost;
+  if (!(await canSeeCanvasBoard(context, meta.whiteboardId))) return lost;
   return { status: "ok", caller };
 }

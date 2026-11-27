@@ -31,6 +31,16 @@ import {
   assertCanEdit,
   updateWhiteboard,
 } from "./controllers/update-whiteboard";
+import {
+  getWhiteboardLinkPreview,
+  whiteboardLinkPreviewRoute,
+} from "./link-preview";
+import {
+  callerPageCards,
+  listWhiteboardPageCardsRoute,
+  pageCardJson,
+  parsePageCardIds,
+} from "./page-cards";
 import { publishWhiteboard, unpublishWhiteboard } from "./publication";
 import { elementsJson } from "./response";
 import {
@@ -64,6 +74,8 @@ import {
 // Rooms install their REST hooks and event subscribers on import.
 import "./collab/rooms";
 import "./collab/subscribers";
+import { whiteboardThreads } from "../comment-thread";
+import whiteboardVersions from "./versions-router";
 
 type WhiteboardVariables = BaseVariables & {
   workspaceId: string;
@@ -129,6 +141,10 @@ const whiteboard = apiRouter<WhiteboardVariables>()
       200,
     );
   })
+  // /{id}/versions...: the version history.
+  .route("/", whiteboardVersions)
+  // /{id}/threads...: comment threads (comment-thread/).
+  .route("/", whiteboardThreads)
   .openapi(getWhiteboardRoute, async (c) =>
     c.json(
       await getWhiteboardResponse(
@@ -182,7 +198,10 @@ const whiteboard = apiRouter<WhiteboardVariables>()
     return c.json({ ...result, elements: elementsJson(result.elements) }, 200);
   })
   .openapi(getWhiteboardPreviewRoute, async (c) => {
-    const svg = await renderWhiteboardPreview(c.req.valid("param").id);
+    const svg = await renderWhiteboardPreview(c.req.valid("param").id, {
+      frameId: c.req.valid("query").frame,
+      pageCards: (await callerPageCards(c)) ?? undefined,
+    });
     return c.body(svg, 200, PREVIEW_HEADERS);
   })
   .openapi(duplicateWhiteboardRoute, async (c) =>
@@ -292,6 +311,26 @@ const whiteboard = apiRouter<WhiteboardVariables>()
       await boardAsset(id, assetId),
       "private, max-age=300",
     );
-  });
+  })
+  .openapi(listWhiteboardPageCardsRoute, async (c) => {
+    const read = await callerPageCards(c);
+    const query = c.req.valid("query");
+    const ids = parsePageCardIds(query.ids);
+    const notes = query.notes ? parsePageCardIds(query.notes) : [];
+    const cards = read
+      ? await read(c.get("workspaceId"), ids, notes)
+      : new Map();
+    return c.json({ cards: [...cards.values()].map(pageCardJson) }, 200);
+  })
+  .openapi(whiteboardLinkPreviewRoute, async (c) =>
+    c.json(
+      await getWhiteboardLinkPreview({
+        whiteboardId: c.req.valid("param").id,
+        url: c.req.valid("json").url,
+        caller: await whiteboardCallerOf(c),
+      }),
+      200,
+    ),
+  );
 
 export default whiteboard;

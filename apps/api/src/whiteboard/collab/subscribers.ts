@@ -1,9 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import db from "../../database";
-import { whiteboardTable } from "../../database/schema";
+import { pageTable, whiteboardTable } from "../../database/schema";
 import { subscribeToEvent } from "../../events";
 import {
   closeWhiteboardRooms,
+  loadedWhiteboardRoom,
   refreshWhiteboardRooms,
   whiteboardRoomIdsOfProject,
 } from "./rooms";
@@ -27,6 +28,25 @@ subscribeToEvent<BoardEvent>(
     if (whiteboardId && change && WRITE_STATE_CHANGES.has(change)) {
       await refreshWhiteboardRooms([whiteboardId]);
     }
+  },
+);
+
+// A restored version reached the doc as a server change; sockets on this
+// instance also get the notice, so others can say who restored it. Rooms on
+// other instances get the content without the notice.
+subscribeToEvent<{
+  whiteboardId?: string;
+  versionId?: string;
+  userId?: string;
+}>(
+  "whiteboard.version_restored",
+  async ({ whiteboardId, versionId, userId }) => {
+    if (!whiteboardId || !versionId || !userId) return;
+    loadedWhiteboardRoom(whiteboardId)?.broadcastControl({
+      kind: "restored",
+      versionId,
+      actorId: userId,
+    });
   },
 );
 
@@ -92,3 +112,33 @@ subscribeToEvent<{ projectId?: string; action?: string; visibility?: string }>(
     }
   },
 );
+
+// A page's canvas follows its page (page-canvas/): once the page turns
+// private, moves to another project or goes to the trash, the canvas's open
+// sockets re-check, so people who can't see the page any more are closed.
+// A purged page's canvas closes in hardDeletePage.
+async function canvasIdsOf(pageIds: readonly string[]) {
+  if (pageIds.length === 0) return [];
+  const rows = await db
+    .select({ id: pageTable.canvasWhiteboardId })
+    .from(pageTable)
+    .where(inArray(pageTable.id, [...pageIds]));
+  return rows.flatMap((row) => (row.id ? [row.id] : []));
+}
+
+type PageTreeEvent = {
+  pageId?: string;
+  affectedPageIds?: string[];
+  pageIds?: string[];
+};
+
+for (const eventName of ["page.access_changed", "page.moved", "page.deleted"]) {
+  subscribeToEvent<PageTreeEvent>(
+    eventName,
+    async ({ pageId, affectedPageIds, pageIds }) => {
+      const ids = affectedPageIds ?? pageIds ?? (pageId ? [pageId] : []);
+      const canvases = await canvasIdsOf(ids.slice(0, 5000));
+      if (canvases.length > 0) await refreshWhiteboardRooms(canvases);
+    },
+  );
+}

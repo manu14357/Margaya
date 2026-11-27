@@ -17,6 +17,7 @@ import {
 } from "./board";
 import { WHITEBOARD_MESSAGES } from "./rules";
 import type { Transaction, WhiteboardRecord } from "./shared";
+import { takeAutoVersionSafely } from "./versions";
 
 // Saving a board document: pull, merge, push under the board row lock.
 // Collaboration rooms run it with their live doc; REST writes without a
@@ -157,6 +158,7 @@ export async function persistBoardDocument(
   input: BoardPersistInput,
 ): Promise<BoardPersistOutcome> {
   const { doc } = input;
+  let versionAdded = false;
   const outcome = await db.transaction(async (tx) => {
     const locked = await lockBoardRow(tx, input.whiteboardId);
     if (!locked || locked.row.deletedAt || !locked.project) {
@@ -203,6 +205,8 @@ export async function persistBoardDocument(
       .returning();
     if (!board) return { status: "gone" as const };
     await syncTaskLinks(tx, board, projections.elements);
+    // The state before this save may become a version (versions.ts).
+    versionAdded = await takeAutoVersionSafely(tx, row);
     return {
       status: "saved" as const,
       board,
@@ -219,6 +223,14 @@ export async function persistBoardDocument(
       userId: input.actorId,
       contributorIds: [...(input.contributorIds ?? [])],
       contentVersion: outcome.contentVersion,
+    });
+  }
+  if (outcome.status === "saved" && versionAdded) {
+    await publishEvent("whiteboard.versions_changed", {
+      whiteboardId: outcome.board.id,
+      projectId: outcome.board.projectId,
+      workspaceId: outcome.board.workspaceId,
+      userId: input.actorId,
     });
   }
   return outcome;

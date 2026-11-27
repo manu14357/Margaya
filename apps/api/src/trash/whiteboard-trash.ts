@@ -3,7 +3,9 @@ import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { userTable, whiteboardTable } from "../database/schema";
+import { removeEntityReferences } from "../entity-reference/registry";
 import { publishEvent } from "../events";
+import { canvasVisibleSql } from "../page-canvas/visibility";
 import { escapeLikePattern } from "../search/like-pattern";
 import { boardAssetKeys, deleteBoardAssetObjects } from "../whiteboard/assets";
 import {
@@ -40,6 +42,8 @@ export async function listWhiteboardTrash(
   const where = and(
     eq(whiteboardTable.projectId, projectId),
     isNotNull(whiteboardTable.deletedAt),
+    // A private page's canvas is its owner's alone (page-canvas/).
+    canvasVisibleSql({ userId: caller.userId }),
     text
       ? ilike(whiteboardTable.title, `%${escapeLikePattern(text)}%`)
       : undefined,
@@ -104,6 +108,7 @@ async function loadTrashedBoard(
       and(
         eq(whiteboardTable.id, whiteboardId),
         isNotNull(whiteboardTable.deletedAt),
+        canvasVisibleSql({ userId: caller.userId }),
       ),
     )
     .limit(1);
@@ -153,6 +158,8 @@ export async function restoreTrashedWhiteboard(
 export async function hardDeleteWhiteboard(
   board: WhiteboardRecord,
   userId: string | null,
+  /** A private page's canvas: the event carries no title (audit-log). */
+  { privateCanvas = false }: { privateCanvas?: boolean } = {},
 ) {
   const keys = await boardAssetKeys([board.id]);
   const [deleted] = await db
@@ -165,8 +172,18 @@ export async function hardDeleteWhiteboard(
     )
     .returning({ id: whiteboardTable.id });
   if (!deleted) return false;
+  try {
+    await removeEntityReferences("whiteboard", [board.id]);
+  } catch (error) {
+    console.error("Whiteboard favorite cleanup failed:", error);
+  }
   await deleteBoardAssetObjects(keys);
-  await publishEvent("whiteboard.purged", trashEventPayload(board, userId));
+  await publishEvent(
+    "whiteboard.purged",
+    privateCanvas
+      ? { ...whiteboardEventPayload(board, userId), privateCanvas: true }
+      : trashEventPayload(board, userId),
+  );
   return true;
 }
 

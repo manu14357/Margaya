@@ -16,6 +16,7 @@ export const WHITEBOARD_MESSAGES = {
   tooManyElements: "This whiteboard has reached its element limit",
   publicDisabled: "Public pages are turned off for this workspace",
   publishArchived: "Restore the whiteboard before publishing it",
+  publishPrivateCanvas: "Make the page public before publishing its canvas",
   assetNotFound: "Image not found",
   projectLimit: "This project has reached the limit of 5,000 whiteboards",
 } as const;

@@ -3,6 +3,7 @@ import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { projectTable, whiteboardTable } from "../database/schema";
+import { canSeeCanvasBoard } from "../page-canvas/visibility";
 import { requireProjectFeature } from "../project/features";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
@@ -67,6 +68,10 @@ export function whiteboardAccess(idKey = "id", { trashed = false } = {}) {
       : [];
     if (!board) throw new HTTPException(404, { message: notFound });
     await grantWorkspace(c, board.workspaceId, board.projectId, notFound);
+    // A private page's canvas is as hidden as the page.
+    if (!(await canSeeCanvasBoard(c, whiteboardId as string))) {
+      throw new HTTPException(404, { message: notFound });
+    }
     return next();
   };
 }

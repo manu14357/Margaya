@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { userTable, whiteboardTable } from "../database/schema";
+import { canvasPageOf } from "../page-canvas/visibility";
 import { workspacePermissionChecker } from "../utils/require-workspace-permission";
 import { isWorkspacePendingDeletion } from "../workspace-deletion/lock";
 import {
@@ -144,10 +145,14 @@ export async function toWhiteboardResponse(
   caller: WhiteboardCaller,
   reader: Reader = db,
 ) {
-  const people = await peopleOf(reader, [row]);
+  const [people, canvasPage] = await Promise.all([
+    peopleOf(reader, [row]),
+    canvasPageOf(row.id),
+  ]);
   return {
     ...summaryOf(row, caller, people),
     capabilities: whiteboardCapabilities(row, caller),
+    canvasPageId: canvasPage?.id ?? null,
   };
 }
 

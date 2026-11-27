@@ -10,7 +10,12 @@ import {
 import { perIpLimit, publicResponseHeaders } from "../public-board/gate";
 import { PUBLIC_LIMITS } from "../public-board/limits";
 import { elementsJson, publicWhiteboardSchema } from "../whiteboard/response";
-import { publicWhiteboardAsset, readPublicWhiteboard } from "./read";
+import { whiteboardPreviewQuery } from "../whiteboard/schema";
+import {
+  publicWhiteboardAsset,
+  readPublicWhiteboard,
+  renderPublicWhiteboardPreview,
+} from "./read";
 
 // Published whiteboards (tag "Public whiteboards"), mounted before the
 // app-wide auth middleware: nobody signs in and nothing about the viewer is
@@ -53,21 +58,56 @@ const getPublicWhiteboardAssetRoute = createRoute({
   operationId: "getPublicWhiteboardAsset",
   path: "/{token}/assets/{assetId}",
   tags: TAGS,
-  summary: "Get a public whiteboard image",
+  summary: "Get a public whiteboard image or file",
   description:
-    "An image the published whiteboard shows. Images of other boards, or no longer on this one, are never served.",
+    "An image or file card the published whiteboard shows. Images are served inline; files as application/octet-stream attachments. Assets of other boards, or no longer on this one, are never served.",
   security: [],
   middleware: readChain,
   request: { params: assetParam },
   responses: {
     200: {
-      description: "The image",
-      content: { "image/*": { schema: { type: "string", format: "binary" } } },
+      description: "The image or file",
+      content: {
+        "image/*": { schema: { type: "string", format: "binary" } },
+        "application/octet-stream": {
+          schema: { type: "string", format: "binary" },
+        },
+      },
     },
-    404: errorResponse("Unknown link, or not an image of this whiteboard"),
+    404: errorResponse(
+      "Unknown link, or not an image or file of this whiteboard",
+    ),
     429: errorResponse("Too many requests; see Retry-After"),
   },
 });
+
+const getPublicWhiteboardPreviewRoute = createRoute({
+  method: "get",
+  operationId: "getPublicWhiteboardPreview",
+  path: "/{token}/preview.svg",
+  tags: TAGS,
+  summary: "Get a public whiteboard preview",
+  description:
+    "A standalone SVG image of the published whiteboard, or with frame=<id> of one frame and what it holds, for public pages that embed it. Task cards show what the public link shows; page cards show only pages that are published themselves, without their text. Images show as placeholders.",
+  security: [],
+  middleware: readChain,
+  request: { params: tokenParam, query: whiteboardPreviewQuery },
+  responses: {
+    200: {
+      description: "The SVG image",
+      content: { "image/svg+xml": { schema: { type: "string" } } },
+    },
+    404: errorResponse(BOARD_404),
+    429: errorResponse("Too many requests; see Retry-After"),
+  },
+});
+
+const PREVIEW_HEADERS = {
+  "Content-Type": "image/svg+xml; charset=utf-8",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy":
+    "default-src 'none'; img-src data: 'self'; style-src 'unsafe-inline'",
+};
 
 const publicWhiteboardRouter = apiRouter<BaseVariables>();
 publicWhiteboardRouter.use("*", publicResponseHeaders());
@@ -80,6 +120,13 @@ const publicWhiteboardApi = publicWhiteboardRouter
   .openapi(getPublicWhiteboardAssetRoute, async (c) => {
     const { token, assetId } = c.req.valid("param");
     return publicWhiteboardAsset(token, assetId);
+  })
+  .openapi(getPublicWhiteboardPreviewRoute, async (c) => {
+    const svg = await renderPublicWhiteboardPreview(
+      c.req.valid("param").token,
+      c.req.valid("query").frame,
+    );
+    return c.body(svg, 200, PREVIEW_HEADERS);
   });
 
 export default publicWhiteboardApi;

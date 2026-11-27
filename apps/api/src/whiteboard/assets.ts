@@ -25,10 +25,11 @@ import {
 import { WHITEBOARD_MESSAGES } from "./rules";
 import type { WhiteboardRecord } from "./shared";
 
-// Images on a board. The upload key is derived from the board and a fresh
-// asset id, the upload is checked (size, declared type and the bytes
-// themselves) before a row exists, and only PNG, JPEG, GIF and WebP are
-// ever stored. Size limits are the page upload limits.
+// Images and files on a board. The upload key is derived from the board and
+// a fresh asset id, the upload is checked (size, declared type and, for
+// images, the bytes themselves) before a row exists. Only real PNG, JPEG,
+// GIF and WebP images are ever served inline; every other file is served as
+// an opaque download. Size limits are the page upload limits.
 
 type UploadBoard = Pick<WhiteboardRecord, "id" | "workspaceId" | "projectId">;
 
@@ -43,8 +44,17 @@ function uploadContext(board: UploadBoard, assetId: string) {
   };
 }
 
-function assertUploadInput(contentType: string, size: number) {
-  if (!(BOARD_IMAGE_TYPES as readonly string[]).includes(contentType)) {
+export type BoardAssetKind = "image" | "file";
+
+const isBoardImageType = (contentType: string) =>
+  (BOARD_IMAGE_TYPES as readonly string[]).includes(contentType.toLowerCase());
+
+function assertUploadInput(
+  contentType: string,
+  size: number,
+  kind: BoardAssetKind = "image",
+) {
+  if (kind === "image" && !isBoardImageType(contentType)) {
     throw new HTTPException(400, {
       message: "Only PNG, JPEG, GIF and WebP images can go on a whiteboard",
     });
@@ -62,9 +72,9 @@ function assertUploadInput(contentType: string, size: number) {
 /** A fresh asset id and the URL to PUT its bytes to. */
 export async function createWhiteboardAssetUpload(
   board: UploadBoard,
-  input: { contentType: string; size: number },
+  input: { contentType: string; size: number; kind?: BoardAssetKind },
 ) {
-  assertUploadInput(input.contentType, input.size);
+  assertUploadInput(input.contentType, input.size, input.kind);
   const assetId = createId();
   try {
     const upload = await createWhiteboardAssetUploadUrl({
@@ -85,11 +95,12 @@ export async function createWhiteboardAssetUpload(
   }
 }
 
-/** Verifies the uploaded bytes and records the image. */
+/** Verifies the uploaded bytes and records the image or file. */
 export async function finalizeWhiteboardAsset(
   board: UploadBoard,
   assetId: string,
   input: {
+    kind?: BoardAssetKind;
     contentType: string;
     size: number;
     width?: number;
@@ -97,7 +108,8 @@ export async function finalizeWhiteboardAsset(
   },
   userId: string,
 ) {
-  assertUploadInput(input.contentType, input.size);
+  const kind = input.kind ?? "image";
+  assertUploadInput(input.contentType, input.size, kind);
   try {
     assertStorageConfigured();
   } catch (error) {
@@ -138,23 +150,35 @@ export async function finalizeWhiteboardAsset(
     });
   }
 
-  let head: Uint8Array;
-  try {
-    head = await readObjectHead(key, IMAGE_HEAD_BYTES);
-  } catch {
-    throw new HTTPException(503, {
-      message: "Unable to verify uploaded object.",
-    });
+  let mimeType = uploaded.contentType.toLowerCase();
+  let pixels: ReturnType<typeof imagePixelSize> = null;
+  // Bytes that claim to be an image are checked, since images are the only
+  // uploads ever served inline.
+  if (kind === "image" || isBoardImageType(mimeType)) {
+    let head: Uint8Array;
+    try {
+      head = await readObjectHead(key, IMAGE_HEAD_BYTES);
+    } catch {
+      throw new HTTPException(503, {
+        message: "Unable to verify uploaded object.",
+      });
+    }
+    const actual = sniffImageType(head);
+    if (actual === null || actual !== mimeType) {
+      if (kind === "image") {
+        // The bytes are not the image they claim to be: nothing may serve them.
+        await deleteS3Object(key).catch(() => {});
+        throw new HTTPException(400, {
+          message: "The file is not a PNG, JPEG, GIF or WebP image",
+        });
+      }
+      // A file that only claims to be an image stays an opaque download.
+      mimeType = "application/octet-stream";
+    } else {
+      mimeType = actual;
+      pixels = imagePixelSize(head, actual);
+    }
   }
-  const actual = sniffImageType(head);
-  if (actual === null || actual !== uploaded.contentType.toLowerCase()) {
-    // The bytes are not the image they claim to be: nothing may serve them.
-    await deleteS3Object(key).catch(() => {});
-    throw new HTTPException(400, {
-      message: "The file is not a PNG, JPEG, GIF or WebP image",
-    });
-  }
-  const pixels = imagePixelSize(head, actual);
 
   const [asset] = await db
     .insert(whiteboardAssetTable)
@@ -163,7 +187,7 @@ export async function finalizeWhiteboardAsset(
       whiteboardId: board.id,
       workspaceId: board.workspaceId,
       objectKey: key,
-      mimeType: actual,
+      mimeType,
       size: uploaded.size,
       width: pixels?.width ?? input.width ?? null,
       height: pixels?.height ?? input.height ?? null,
@@ -207,7 +231,10 @@ export async function boardAsset(whiteboardId: string, assetId: string) {
   return asset;
 }
 
-/** Streams a stored board image; only the four raster types are ever served. */
+/**
+ * Streams a stored board image or file. Only the four raster image types are
+ * served inline with their own type; anything else is an opaque download.
+ */
 export async function streamBoardAsset(
   asset: Pick<
     typeof whiteboardAssetTable.$inferSelect,
@@ -215,19 +242,15 @@ export async function streamBoardAsset(
   >,
   cacheControl: string,
 ): Promise<Response> {
-  if (!(BOARD_IMAGE_TYPES as readonly string[]).includes(asset.mimeType)) {
-    throw new HTTPException(404, {
-      message: WHITEBOARD_MESSAGES.assetNotFound,
-    });
-  }
+  const image = isBoardImageType(asset.mimeType);
   try {
     const object = await getPrivateObject(asset.objectKey);
     return new Response(object.body as BodyInit, {
       headers: {
         "Cache-Control": cacheControl,
-        "Content-Disposition": "inline",
+        "Content-Disposition": image ? "inline" : "attachment",
         "Content-Length": object.contentLength?.toString() || "",
-        "Content-Type": asset.mimeType,
+        "Content-Type": image ? asset.mimeType : "application/octet-stream",
         "Content-Security-Policy": "default-src 'none'",
         "X-Content-Type-Options": "nosniff",
         ETag: object.etag || "",

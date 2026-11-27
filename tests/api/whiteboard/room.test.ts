@@ -7,9 +7,8 @@ import * as Y from "yjs";
 
 vi.mock("../../../apps/api/src/database", () => ({ default: {} }));
 
-const { createElement, elementsMap } = await import(
-  "../../../apps/api/src/whiteboard/board"
-);
+const { createElement, elementsMap, partsMap, readElement, writeElements } =
+  await import("../../../apps/api/src/whiteboard/board");
 const { decodeControl, encodeAwarenessMessage, encodeSyncStep1, MESSAGE_TYPE } =
   await import("../../../apps/api/src/page/collab/protocol");
 const { handleBoardBroadcast } = await import(
@@ -291,6 +290,115 @@ describe("whiteboard room", () => {
     );
     expect(alice.socket.closeCode).toBe(1008);
     expect(elementsMap(room.doc).size).toBe(0);
+  });
+
+  it("merges two people editing different topics of one mind map", async () => {
+    const { room } = await setup();
+    const alice = connect(room);
+    const bob = connect(room);
+    const map = {
+      ...createElement("mindmap", {
+        id: "map",
+        nodes: [
+          {
+            id: "root",
+            parentId: null,
+            text: "Root",
+            collapsed: false,
+            width: 120,
+            height: 40,
+          },
+          {
+            id: "a",
+            parentId: "root",
+            text: "A",
+            collapsed: false,
+            width: 60,
+            height: 30,
+          },
+          {
+            id: "b",
+            parentId: "root",
+            text: "B",
+            collapsed: false,
+            width: 60,
+            height: 30,
+          },
+        ],
+      }),
+      width: 400,
+      height: 200,
+    };
+    room.receive(
+      alice.connection,
+      change(alice.socket.doc, (doc) => writeElements(doc, [map as never])),
+    );
+    const rename = (doc: Y.Doc, id: string, text: string) => {
+      const current = readElement(doc, "map") as typeof map;
+      writeElements(doc, [
+        {
+          ...current,
+          version: current.version + 1,
+          nodes: current.nodes.map((node) =>
+            node.id === id ? { ...node, text } : node,
+          ),
+        } as never,
+      ]);
+    };
+    // Both edit before seeing the other: the room gets two concurrent changes.
+    const fromAlice = change(alice.socket.doc, (doc) =>
+      rename(doc, "a", "Alpha"),
+    );
+    const fromBob = change(bob.socket.doc, (doc) => rename(doc, "b", "Beta"));
+    room.receive(alice.connection, fromAlice);
+    room.receive(bob.connection, fromBob);
+    for (const doc of [room.doc, alice.socket.doc, bob.socket.doc]) {
+      const merged = readElement(doc, "map") as typeof map;
+      expect(merged.nodes.map((node) => node.text)).toEqual([
+        "Root",
+        "Alpha",
+        "Beta",
+      ]);
+    }
+    expect(alice.socket.closeCode).toBeNull();
+  });
+
+  it("repairs a mind map topic a client stored in the wrong shape", async () => {
+    const { room } = await setup();
+    const alice = connect(room);
+    const map = createElement("mindmap", {
+      id: "map",
+      nodes: [
+        {
+          id: "root",
+          parentId: null,
+          text: "Root",
+          collapsed: false,
+          width: 120,
+          height: 40,
+        },
+      ],
+    });
+    room.receive(
+      alice.connection,
+      change(alice.socket.doc, (doc) => writeElements(doc, [map])),
+    );
+    room.receive(
+      alice.connection,
+      change(alice.socket.doc, (doc) => {
+        const nodes = (partsMap(doc).get("map") as Y.Map<unknown>).get(
+          "nodes",
+        ) as Y.Map<Y.Map<unknown>>;
+        nodes.get("root")?.set("script", "<b>x</b>");
+      }),
+    );
+    for (const doc of [room.doc, alice.socket.doc]) {
+      const nodes = (partsMap(doc).get("map") as Y.Map<unknown>).get(
+        "nodes",
+      ) as Y.Map<Y.Map<unknown>>;
+      expect(nodes.get("root")?.has("script")).toBe(false);
+      expect(readElement(doc, "map")?.type).toBe("mindmap");
+    }
   });
 
   it("persists the content and announces the save", async () => {
