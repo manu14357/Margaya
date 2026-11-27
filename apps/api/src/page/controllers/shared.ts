@@ -113,6 +113,8 @@ export function toPageSummary(
     lockedAt: row.lockedAt,
     archivedAt: row.archivedAt,
     isFullWidth: row.isFullWidth,
+    tagIds: row.tagIds ?? [],
+    journalDate: row.journalDate ?? null,
     createdById: row.createdById,
     updatedById: row.updatedById,
     createdAt: row.createdAt,

@@ -8,6 +8,10 @@ import {
 } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
+  canvasIdsOfPages,
+  revokePageCanvasLinks,
+} from "../../page-canvas/visibility";
+import {
   childrenMap,
   isPageOwner,
   PAGE_MESSAGES,
@@ -23,32 +27,58 @@ import {
 } from "./shared";
 
 /**
- * Pages that just turned private leave everyone else's favorites and recent
- * visits (the entity resolver hides them too; this is defense in depth).
+ * Pages that just turned private, and their canvases, leave everyone else's
+ * favorites and recent visits (the entity resolvers hide them too; this is
+ * defense in depth).
  */
 export async function removeOtherUsersReferences(
   pageIds: string[],
   ownerId: string,
 ) {
   if (pageIds.length === 0) return;
-  await db
-    .delete(favoriteTable)
-    .where(
-      and(
-        eq(favoriteTable.entityType, "page"),
-        inArray(favoriteTable.entityId, pageIds),
-        ne(favoriteTable.userId, ownerId),
-      ),
-    );
-  await db
-    .delete(recentVisitTable)
-    .where(
-      and(
-        eq(recentVisitTable.entityType, "page"),
-        inArray(recentVisitTable.entityId, pageIds),
-        ne(recentVisitTable.userId, ownerId),
-      ),
-    );
+  const canvasIds = await canvasIdsOfPages(db, pageIds);
+  const targets = [
+    { type: "page", ids: pageIds },
+    { type: "whiteboard", ids: canvasIds },
+  ] as const;
+  for (const { type, ids } of targets) {
+    if (ids.length === 0) continue;
+    await db
+      .delete(favoriteTable)
+      .where(
+        and(
+          eq(favoriteTable.entityType, type),
+          inArray(favoriteTable.entityId, ids),
+          ne(favoriteTable.userId, ownerId),
+        ),
+      );
+    await db
+      .delete(recentVisitTable)
+      .where(
+        and(
+          eq(recentVisitTable.entityType, type),
+          inArray(recentVisitTable.entityId, ids),
+          ne(recentVisitTable.userId, ownerId),
+        ),
+      );
+  }
+}
+
+/** Tells everyone a page's canvas lost its public link (revokePageCanvasLinks). */
+export async function publishCanvasLinksRevoked(
+  boards: Awaited<ReturnType<typeof revokePageCanvasLinks>>,
+  userId: string,
+) {
+  for (const board of boards) {
+    await publishEvent("whiteboard.updated", {
+      whiteboardId: board.id,
+      projectId: board.projectId,
+      workspaceId: board.workspaceId,
+      userId,
+      change: "unpublished",
+      title: board.title,
+    });
+  }
 }
 
 /**
@@ -73,7 +103,9 @@ async function updatePageAccess({
     if (page.archivedAt !== null) {
       throw new HTTPException(409, { message: PAGE_MESSAGES.archived });
     }
-    if (page.access === access) return { page, affected: [] as string[] };
+    if (page.access === access) {
+      return { page, affected: [] as string[], revokedBoards: [] };
+    }
 
     if (access === "public") {
       if (page.parentId) {
@@ -91,7 +123,7 @@ async function updatePageAccess({
         .update(pageTable)
         .set({ access })
         .where(eq(pageTable.id, page.id));
-      return { page, affected: [page.id] };
+      return { page, affected: [page.id], revokedBoards: [] };
     }
 
     const parentOf = page.projectId
@@ -124,8 +156,11 @@ async function updatePageAccess({
         publishedById: null,
       })
       .where(inArray(pageTable.id, affected));
-    return { page, affected };
+    // So are their canvases' links (page-canvas/).
+    const revokedBoards = await revokePageCanvasLinks(tx, affected);
+    return { page, affected, revokedBoards };
   });
+  await publishCanvasLinksRevoked(result.revokedBoards, caller.userId);
 
   if (result.affected.length > 0) {
     if (access === "private") {

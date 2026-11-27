@@ -72,6 +72,8 @@ async function duplicatePage({
         access: source.access,
         ownerId: caller.userId,
         isFullWidth: source.isFullWidth,
+        // Tags carry over; a copy of a journal entry is an ordinary page.
+        tagIds: source.tagIds,
         ...content,
         contentVersion: 1,
         createdById: caller.userId,
