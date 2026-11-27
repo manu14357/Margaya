@@ -7,6 +7,17 @@ import {
   shutdownWebSocketAdapter,
 } from "../../../apps/api/src/ws/index";
 
+// The private-canvas check (ws/index.ts) asks the database whether a board
+// is a private page's canvas; here no board is.
+vi.mock("../../../apps/api/src/database", () => {
+  const chain: Record<string, unknown> = {};
+  for (const name of ["select", "from", "where", "innerJoin", "leftJoin"]) {
+    chain[name] = () => chain;
+  }
+  chain.limit = async () => [];
+  return { default: chain };
+});
+
 type FakeWs = { send: ReturnType<typeof vi.fn> };
 
 function makeFakeWs() {
@@ -62,9 +73,6 @@ describe("page events on the project socket", () => {
     "page.locked",
     "page.unlocked",
     "page.version_restored",
-    "page.comment_created",
-    "page.comment_updated",
-    "page.comment_deleted",
   ])(
     "%s reaches other windows as PAGE_UPDATED with ids only",
     async (eventName) => {
@@ -155,9 +163,71 @@ describe("page events on the project socket", () => {
       contentVersion: 2,
     });
     await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(sent(other)).toEqual([
+    expect(
+      sent(other).filter((message) => message.type === "PAGE_UPDATED"),
+    ).toEqual([
       { type: "PAGE_UPDATED", projectId: "proj-p", pageId: "page-1" },
       { type: "PAGE_UPDATED", projectId: "proj-p", pageId: "page-2" },
     ]);
+  });
+
+  it("content saves also send a narrow PAGE_CONTENT_UPDATED, throttled per page", async () => {
+    const other = watch("proj-p", "window-2");
+    await publishEvent("page.content_updated", {
+      ...payload,
+      contentVersion: 2,
+    });
+    await publishEvent("page.content_updated", {
+      ...payload,
+      contentVersion: 3,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(
+      sent(other).filter((message) => message.type === "PAGE_CONTENT_UPDATED"),
+    ).toEqual([
+      { type: "PAGE_CONTENT_UPDATED", projectId: "proj-p", pageId: "page-1" },
+    ]);
+  });
+
+  it("sends the trailing PAGE_CONTENT_UPDATED within seconds, not a minute", async () => {
+    vi.useFakeTimers();
+    try {
+      const other = watch("proj-p", "window-2");
+      await publishEvent("page.content_updated", payload);
+      await vi.advanceTimersByTimeAsync(200);
+      await publishEvent("page.content_updated", payload);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(
+        sent(other).filter(
+          (message) => message.type === "PAGE_CONTENT_UPDATED",
+        ),
+      ).toHaveLength(2);
+      expect(
+        sent(other).filter((message) => message.type === "PAGE_UPDATED"),
+      ).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("board saves send WHITEBOARD_CONTENT_UPDATED with ids only", async () => {
+    const other = watch("proj-p", "window-2");
+    await publishEvent("whiteboard.content_saved", {
+      whiteboardId: "board-1",
+      projectId: "proj-p",
+      workspaceId: "workspace-1",
+      userId: "user-1",
+      contentVersion: 4,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(sent(other)).toEqual(
+      expect.arrayContaining([
+        {
+          type: "WHITEBOARD_CONTENT_UPDATED",
+          projectId: "proj-p",
+          whiteboardId: "board-1",
+        },
+      ]),
+    );
   });
 });

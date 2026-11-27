@@ -29,6 +29,7 @@ import {
   type PageCaller,
 } from "../page/rules";
 import { assertProjectPageRoom, nextPosition } from "../page/tree";
+import { purgePageCanvas, trashPageCanvas } from "../page-canvas/canvas";
 import { escapeLikePattern } from "../search/like-pattern";
 import { DEFAULT_TRASH_PAGE_SIZE } from "./schema";
 import { purgeAtFor, trashRetentionDays } from "./settings";
@@ -185,10 +186,19 @@ export async function restoreTrashedPage(pageId: string, caller: PageCaller) {
  */
 export async function hardDeletePage(page: PageRecord, userId: string | null) {
   const assets = await pageAssets(page.id);
-  const [deleted] = await db
-    .delete(pageTable)
-    .where(and(eq(pageTable.id, page.id), isNotNull(pageTable.deletedAt)))
-    .returning({ id: pageTable.id });
+  // The canvas goes to the trash with the delete, so it is never live
+  // without its page, even when purging it below fails.
+  const deleted = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .delete(pageTable)
+      .where(and(eq(pageTable.id, page.id), isNotNull(pageTable.deletedAt)))
+      .returning({
+        id: pageTable.id,
+        canvasWhiteboardId: pageTable.canvasWhiteboardId,
+      });
+    if (row) await trashPageCanvas(tx, row.canvasWhiteboardId, userId);
+    return row ?? null;
+  });
   if (!deleted) return false;
 
   try {
@@ -204,6 +214,14 @@ export async function hardDeletePage(page: PageRecord, userId: string | null) {
     await cleanUpDeletedPageAssets(page, assets);
   } catch (error) {
     console.error("Page delete cleanup failed:", error);
+  }
+  // The page's canvas goes with it (its link was cleared by the delete).
+  try {
+    await purgePageCanvas(deleted.canvasWhiteboardId, userId, {
+      privateCanvas: page.access === "private",
+    });
+  } catch (error) {
+    console.error("Page canvas cleanup failed:", error);
   }
 
   await publishEvent("page.purged", trashEventPayload(page, userId));

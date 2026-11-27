@@ -62,6 +62,15 @@ const pageSummaryShape = {
   lockedAt: nullableResponseTimestamp,
   archivedAt: nullableResponseTimestamp,
   isFullWidth: z.boolean(),
+  tagIds: z.array(z.string()).openapi({
+    description:
+      "Workspace page tags on the page (see the Page tags routes), in the order they were added.",
+  }),
+  journalDate: z.string().nullable().openapi({
+    description:
+      "Set on a daily journal entry: the owner's calendar day (YYYY-MM-DD). Journal entries are private by default and listed in the project's Journal.",
+    example: "2026-11-27",
+  }),
   createdById: z.string().nullable(),
   updatedById: z.string().nullable(),
   createdAt: responseTimestamp,

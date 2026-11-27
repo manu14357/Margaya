@@ -4,6 +4,7 @@ import {
   jsonToPlainText,
   markdownToJson,
   type PageDocument,
+  sweepOrphanedDatabases,
   yDocToJson,
   yjsStateToJson,
 } from "@margaya/editor-schema";
@@ -203,6 +204,12 @@ export async function persistPageDocument(
     }
 
     input.mutate?.(doc);
+    // Data of database blocks deleted for good (see the grace window):
+    // a server change, so live rooms pass it on to everyone.
+    sweepOrphanedDatabases(doc, {
+      now: now.getTime(),
+      origin: PAGE_DOC_ORIGIN.server,
+    });
 
     const state = Y.encodeStateAsUpdate(doc);
     if (state.byteLength > PAGE_LIMITS.yjsStateBytes) {

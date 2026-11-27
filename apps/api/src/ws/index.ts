@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isGuestRole } from "@margaya/permissions";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { WSContext } from "hono/ws";
 import db from "../database";
-import { workspaceUserTable } from "../database/schema";
+import { pageTable, workspaceUserTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import type { NotificationCreatedEvent } from "../notification/created-event";
 import { mayStayConnected } from "../project/visibility";
@@ -170,6 +170,8 @@ export async function shutdownWebSocketAdapter() {
   projectBroadcastQueues.clear();
   pageContentHints.clear();
   whiteboardContentHints.clear();
+  pageLiveContentHints.clear();
+  whiteboardLiveContentHints.clear();
 
   const currentAdapter = adapter;
   if (currentAdapter) {
@@ -668,13 +670,47 @@ for (const eventName of [
   "page.locked",
   "page.unlocked",
   "page.version_restored",
-  "page.comment_created",
-  "page.comment_updated",
-  "page.comment_deleted",
+  // The page got its canvas board (page-canvas/): its viewers refetch it.
+  "page.canvas_linked",
 ]) {
   subscribeToEvent<PageHintEvent>(eventName, async (data) =>
     sendPageUpdated(data),
   );
+}
+
+// Comment threads on pages and boards (C3): COMMENT_THREADS_CHANGED with the
+// page or board id only; open comment panels and highlights refetch.
+const COMMENT_THREAD_ACTIONS = [
+  "comment_created",
+  "comment_updated",
+  "comment_deleted",
+  "comment_thread_resolved",
+  "comment_thread_reopened",
+  "comment_thread_deleted",
+  "comment_reaction_changed",
+];
+for (const target of ["page", "whiteboard"] as const) {
+  for (const action of COMMENT_THREAD_ACTIONS) {
+    subscribeToEvent<{
+      pageId?: string;
+      whiteboardId?: string;
+      projectId?: string | null;
+      initiatorId?: string;
+    }>(`${target}.${action}`, async (data) => {
+      const id = target === "page" ? data.pageId : data.whiteboardId;
+      if (!id || !data.projectId) return;
+      if (target === "whiteboard" && (await isPrivatePageCanvas(id))) return;
+      broadcastToProject(
+        data.projectId,
+        {
+          type: "COMMENT_THREADS_CHANGED",
+          projectId: data.projectId,
+          ...(target === "page" ? { pageId: id } : { whiteboardId: id }),
+        },
+        data.initiatorId,
+      );
+    });
+  }
 }
 
 // Content saves arrive every few seconds while people type: at most one
@@ -685,6 +721,26 @@ const pageContentHints = new HintThrottle<PageHintEvent>(
 );
 subscribeToEvent<PageHintEvent>("page.content_updated", async (data) => {
   if (data.pageId) pageContentHints.push(data.pageId, data);
+});
+
+// Boards' page cards show a page's text. This narrow hint refreshes only
+// views of that page's content, so it can go out far more often than
+// PAGE_UPDATED: at most once per page every few seconds.
+export const LIVE_CONTENT_HINT_MS = 3000;
+
+const pageLiveContentHints = new HintThrottle<PageHintEvent>(
+  LIVE_CONTENT_HINT_MS,
+  ({ pageId, projectId, initiatorId }) => {
+    if (!pageId || !projectId) return;
+    broadcastToProject(
+      projectId,
+      { type: "PAGE_CONTENT_UPDATED", projectId, pageId },
+      initiatorId,
+    );
+  },
+);
+subscribeToEvent<PageHintEvent>("page.content_updated", async (data) => {
+  if (data.pageId) pageLiveContentHints.push(data.pageId, data);
 });
 
 for (const eventName of [
@@ -744,14 +800,47 @@ type WhiteboardHintEvent = {
   initiatorId?: string;
 };
 
+/**
+ * A private page's canvas (page-canvas/) is as hidden as the page, so its
+ * id never goes out to the whole project: its hints are skipped. Its owner
+ * edits it live through the board socket and learns of a new canvas from
+ * the page's own hint (page.canvas_linked).
+ */
+async function isPrivatePageCanvas(whiteboardId: string) {
+  try {
+    const [row] = await db
+      .select({ id: pageTable.id })
+      .from(pageTable)
+      .where(
+        and(
+          eq(pageTable.canvasWhiteboardId, whiteboardId),
+          eq(pageTable.access, "private"),
+        ),
+      )
+      .limit(1);
+    return Boolean(row);
+  } catch (error) {
+    // Fail closed: a missed hint only delays a refresh.
+    console.error("Failed to check a board's page:", error);
+    return true;
+  }
+}
+
+async function broadcastBoardHint(
+  message: { type: string; projectId: string; whiteboardId: string },
+  initiatorId: string | undefined,
+) {
+  if (await isPrivatePageCanvas(message.whiteboardId)) return;
+  broadcastToProject(message.projectId, message, initiatorId);
+}
+
 function sendWhiteboardChanged({
   whiteboardId,
   projectId,
   initiatorId,
 }: WhiteboardHintEvent) {
   if (!whiteboardId || !projectId) return;
-  broadcastToProject(
-    projectId,
+  void broadcastBoardHint(
     { type: "whiteboard.changed", projectId, whiteboardId },
     initiatorId,
   );
@@ -779,6 +868,40 @@ subscribeToEvent<WhiteboardHintEvent>(
     if (data.whiteboardId) {
       whiteboardContentHints.push(data.whiteboardId, data);
     }
+  },
+);
+
+// Boards embedded in pages draw a preview of the board's content: like
+// PAGE_CONTENT_UPDATED, a narrow and faster hint for those views only.
+const whiteboardLiveContentHints = new HintThrottle<WhiteboardHintEvent>(
+  LIVE_CONTENT_HINT_MS,
+  ({ whiteboardId, projectId, initiatorId }) => {
+    if (!whiteboardId || !projectId) return;
+    void broadcastBoardHint(
+      { type: "WHITEBOARD_CONTENT_UPDATED", projectId, whiteboardId },
+      initiatorId,
+    );
+  },
+);
+subscribeToEvent<WhiteboardHintEvent>(
+  "whiteboard.content_saved",
+  async (data) => {
+    if (data.whiteboardId) {
+      whiteboardLiveContentHints.push(data.whiteboardId, data);
+    }
+  },
+);
+
+// A board's version history changed (a version saved, restored, deleted or
+// taken automatically): only open history panels refetch.
+subscribeToEvent<WhiteboardHintEvent>(
+  "whiteboard.versions_changed",
+  async ({ whiteboardId, projectId, initiatorId }) => {
+    if (!whiteboardId || !projectId) return;
+    await broadcastBoardHint(
+      { type: "whiteboard.versions_changed", projectId, whiteboardId },
+      initiatorId,
+    );
   },
 );
 

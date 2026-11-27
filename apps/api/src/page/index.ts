@@ -56,6 +56,7 @@ import {
 } from "./routes";
 import "../notification/page-mentions";
 import "../notification/page-watchers";
+import { pageThreads } from "../comment-thread";
 import db from "../database";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import {
@@ -73,6 +74,7 @@ import {
   listPageComments,
   updatePageComment,
 } from "./comments";
+import { getPageLinkPreview, pageLinkPreviewRoute } from "./link-preview";
 import { getPagePublication, publishPage, unpublishPage } from "./publication";
 import {
   deletePageTemplateRoute,
@@ -328,6 +330,8 @@ const page = apiRouter<PageVariables>()
       200,
     ),
   )
+  // /{id}/threads...: comment threads (comment-thread/).
+  .route("/", pageThreads)
   .openapi(listPageCommentsRoute, async (c) =>
     c.json(
       await listPageComments(c.req.valid("param").id, await pageCallerOf(c)),
@@ -405,6 +409,16 @@ const page = apiRouter<PageVariables>()
       ),
       200,
     );
-  });
+  })
+  .openapi(pageLinkPreviewRoute, async (c) =>
+    c.json(
+      await getPageLinkPreview({
+        pageId: c.req.valid("param").id,
+        url: c.req.valid("json").url,
+        caller: await pageCallerOf(c),
+      }),
+      200,
+    ),
+  );
 
 export default page;

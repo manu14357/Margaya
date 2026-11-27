@@ -1,4 +1,8 @@
-import type { PageDocument } from "@margaya/editor-schema";
+import {
+  normalizeDatabase,
+  type PageDocument,
+  redactDatabaseForPublic,
+} from "@margaya/editor-schema";
 
 // What a public page shows (spec: no private data). The document is rebuilt
 // from an allowlist of nodes, marks and attributes, so anything new in the
@@ -16,18 +20,29 @@ type Node = {
   text?: string;
 };
 
-export type RedactedKind = "mention" | "task" | "page" | "attachment";
+export type RedactedKind =
+  | "mention"
+  | "task"
+  | "page"
+  | "attachment"
+  | "whiteboard";
 
 export type PublicPageLinks = {
   /** Asset ids this page may serve publicly, mapped to their public URL. */
   assetUrl: (assetId: string) => string | null;
   /** The public token of a linked page, when that page is published. */
   publishedPage: (pageId: string) => { token: string; title: string } | null;
+  /**
+   * The public token of an embedded whiteboard, when that board is
+   * published; others become a placeholder. Optional for older callers.
+   */
+  publishedWhiteboard?: (
+    whiteboardId: string,
+  ) => { token: string; title: string } | null;
 };
 
 const PLAIN_NODES = new Set([
   "doc",
-  "paragraph",
   "blockquote",
   "bulletList",
   "listItem",
@@ -37,6 +52,27 @@ const PLAIN_NODES = new Set([
   "table",
   "tableRow",
 ]);
+
+// The text colour palette (names only; the web maps them to theme tokens).
+const TEXT_COLORS = new Set([
+  "gray",
+  "brown",
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "teal",
+  "blue",
+  "purple",
+  "pink",
+]);
+
+/** A paragraph or heading alignment: center, right, or none (left). */
+function alignAttrs(attrs: Record<string, unknown>) {
+  return attrs.textAlign === "center" || attrs.textAlign === "right"
+    ? { textAlign: attrs.textAlign }
+    : {};
+}
 
 const ASSET_URL = /\/asset\/([A-Za-z0-9_-]+)(?:[?#].*)?$/;
 
@@ -73,6 +109,12 @@ function marksOf(node: Node): Node["marks"] {
       case "code":
       case "underline":
         marks.push({ type: mark.type });
+        break;
+      case "textColor":
+      case "highlight":
+        if (TEXT_COLORS.has(str(mark.attrs?.color))) {
+          marks.push({ type: mark.type, attrs: { color: mark.attrs?.color } });
+        }
         break;
       case "link": {
         const href = safeHref(mark.attrs?.href);
@@ -134,12 +176,30 @@ function sanitizeNode(node: Node, links: PublicPageLinks): Node | null {
       const marks = marksOf(node);
       return marks ? { type, text, marks } : { type, text };
     }
+    case "paragraph": {
+      const align = alignAttrs(attrs);
+      return withContent(
+        Object.keys(align).length > 0 ? { type, attrs: align } : { type },
+        node,
+        links,
+      );
+    }
     case "heading": {
-      const level = [1, 2, 3].includes(attrs.level as number)
+      const level = [1, 2, 3, 4, 5, 6].includes(attrs.level as number)
         ? (attrs.level as number)
         : 1;
-      return withContent({ type, attrs: { level } }, node, links);
+      return withContent(
+        { type, attrs: { level, ...alignAttrs(attrs) } },
+        node,
+        links,
+      );
     }
+    case "toggleBlock":
+      return withContent(
+        { type, attrs: { open: attrs.open !== false } },
+        node,
+        links,
+      );
     case "orderedList": {
       const start =
         typeof attrs.start === "number" && Number.isInteger(attrs.start)
@@ -182,6 +242,17 @@ function sanitizeNode(node: Node, links: PublicPageLinks): Node | null {
         },
       };
     }
+    case "pageDatabase": {
+      // Read-only data with people, row pages and unsafe links removed.
+      if (!attrs.data) return null;
+      return {
+        type,
+        attrs: {
+          id: str(attrs.id).slice(0, 64),
+          data: redactDatabaseForPublic(normalizeDatabase(attrs.data)),
+        },
+      };
+    }
     case "embedBlock": {
       const url = webUrl(attrs.url);
       if (!url) return null;
@@ -190,17 +261,70 @@ function sanitizeNode(node: Node, links: PublicPageLinks): Node | null {
         attrs: { url, mode: attrs.mode === "link" ? "link" : "embed" },
       };
     }
+    case "bookmarkCard": {
+      // A link card shows only what the card stored: no request is made.
+      const url = webUrl(attrs.url);
+      if (!url) return null;
+      return {
+        type,
+        attrs: {
+          url,
+          title: str(attrs.title).slice(0, 300),
+          description: str(attrs.description).slice(0, 500),
+          siteName: str(attrs.siteName).slice(0, 100),
+          iconUrl: webUrl(attrs.iconUrl) ?? "",
+          imageUrl: webUrl(attrs.imageUrl) ?? "",
+        },
+      };
+    }
+    case "mathBlock":
+    case "mathInline":
+      return { type, attrs: { latex: str(attrs.latex).slice(0, 4000) } };
+    case "dateChip": {
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(str(attrs.date))
+        ? str(attrs.date)
+        : "";
+      return date ? { type, attrs: { date } } : null;
+    }
     case "margayaMention":
       return redacted("mention");
     case "margayaIssueLink":
       return redacted("task");
     case "attachmentCard":
       return redacted("attachment");
+    case "whiteboardEmbed": {
+      // A board shows only through its own public link, never by its id.
+      const target = links.publishedWhiteboard?.(str(attrs.whiteboardId));
+      if (!target) return redacted("whiteboard");
+      const frameId = str(attrs.frameId);
+      return {
+        type,
+        attrs: {
+          whiteboardId: "",
+          frameId: /^[A-Za-z0-9_-]{1,64}$/.test(frameId) ? frameId : "",
+          title: (str(attrs.title) || target.title).slice(0, 300),
+          publicToken: target.token,
+        },
+      };
+    }
     case "margayaPageLink": {
       const target = links.publishedPage(str(attrs.pageId));
       return target
         ? { type: "redacted", attrs: { kind: "page", ...target } }
         : redacted("page");
+    }
+    case "syncedPage": {
+      // Another page's content never shows through this one: a synced block
+      // becomes a link to its source when that page is published too.
+      const target = links.publishedPage(str(attrs.pageId));
+      return {
+        type: "paragraph",
+        content: [
+          target
+            ? { type: "redacted", attrs: { kind: "page", ...target } }
+            : redacted("page"),
+        ],
+      };
     }
     default:
       return null;
@@ -219,8 +343,22 @@ export function sanitizePublicDocument(
 export function linkedPageIds(doc: PageDocument): string[] {
   const ids = new Set<string>();
   const walk = (node: Node) => {
-    if (node?.type === "margayaPageLink") {
+    if (node?.type === "margayaPageLink" || node?.type === "syncedPage") {
       const id = str(node.attrs?.pageId);
+      if (id) ids.add(id);
+    }
+    for (const child of node?.content ?? []) walk(child);
+  };
+  walk(doc as Node);
+  return [...ids];
+}
+
+/** Whiteboards the document embeds (to look up which are published). */
+export function embeddedWhiteboardIds(doc: PageDocument): string[] {
+  const ids = new Set<string>();
+  const walk = (node: Node) => {
+    if (node?.type === "whiteboardEmbed") {
+      const id = str(node.attrs?.whiteboardId);
       if (id) ids.add(id);
     }
     for (const child of node?.content ?? []) walk(child);

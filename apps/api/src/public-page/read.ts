@@ -5,13 +5,16 @@ import {
   assetTable,
   pageTable,
   projectTable,
+  whiteboardTable,
   workspaceTable,
 } from "../database/schema";
 import { currentPageDocument } from "../page/content";
+import { publicCanvasVisible } from "../page-canvas/visibility";
 import { publicBoardInstanceState } from "../public-board/instance-state";
 import { isLinkTokenFormat } from "../publication/token";
 import { getPrivateObject } from "../storage/s3";
 import {
+  embeddedWhiteboardIds,
   imageAssetIds,
   linkedPageIds,
   sanitizePublicDocument,
@@ -87,6 +90,40 @@ async function workspaceImages(workspaceId: string, ids: string[]) {
     );
 }
 
+/**
+ * Embedded boards that are published themselves, in a live project of the
+ * page's workspace with Whiteboards on; only those show on a public page.
+ */
+async function publishedWhiteboards(workspaceId: string, ids: string[]) {
+  if (ids.length === 0)
+    return new Map<string, { token: string; title: string }>();
+  const rows = await db
+    .select({
+      id: whiteboardTable.id,
+      token: whiteboardTable.publicToken,
+      title: whiteboardTable.title,
+    })
+    .from(whiteboardTable)
+    .innerJoin(projectTable, eq(projectTable.id, whiteboardTable.projectId))
+    .where(
+      and(
+        inArray(whiteboardTable.id, ids.slice(0, 200)),
+        eq(whiteboardTable.workspaceId, workspaceId),
+        isNotNull(whiteboardTable.publicToken),
+        isNull(whiteboardTable.archivedAt),
+        isNull(whiteboardTable.deletedAt),
+        isNull(projectTable.deletedAt),
+        isNull(projectTable.archivedAt),
+        eq(projectTable.whiteboardsEnabled, true),
+        // A private page's canvas shows as the placeholder.
+        publicCanvasVisible(),
+      ),
+    );
+  return new Map(
+    rows.map((row) => [row.id, { token: row.token ?? "", title: row.title }]),
+  );
+}
+
 export async function readPublicPage(token: string, apiBaseUrl: string) {
   const page = await resolvePublishedPage(token);
   const doc = await currentPageDocument(page);
@@ -114,6 +151,10 @@ export async function readPublicPage(token: string, apiBaseUrl: string) {
   const published = new Map(
     linked.map((row) => [row.id, { token: row.token ?? "", title: row.title }]),
   );
+  const boards = await publishedWhiteboards(
+    page.workspaceId,
+    embeddedWhiteboardIds(doc),
+  );
   const images = new Set(
     (await workspaceImages(page.workspaceId, imageAssetIds(doc))).map(
       (asset) => asset.id,
@@ -132,6 +173,7 @@ export async function readPublicPage(token: string, apiBaseUrl: string) {
           ? `${apiBaseUrl}/public-page/${encodeURIComponent(token)}/asset/${encodeURIComponent(id)}`
           : null,
       publishedPage: (id) => published.get(id) ?? null,
+      publishedWhiteboard: (id) => boards.get(id) ?? null,
     }) as Record<string, unknown>,
   };
 }
