@@ -14,6 +14,7 @@ import { resolvePages } from "./resolvers/page";
 import { resolveProjects } from "./resolvers/project";
 import { resolveTasks } from "./resolvers/task";
 import { resolveViews } from "./resolvers/view";
+import { resolveWhiteboards } from "./resolvers/whiteboard";
 import {
   type EntityResolver,
   type EntityResolverContext,
@@ -32,6 +33,7 @@ const resolvers = new Map<EntityType, EntityResolver>([
   ["module", resolveModules],
   ["view", resolveViews],
   ["page", resolvePages],
+  ["whiteboard", resolveWhiteboards],
 ]);
 
 export function registerEntityResolver(

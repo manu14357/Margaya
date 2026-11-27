@@ -8,6 +8,7 @@ export const FAVORITE_ENTITY_TYPES = [
   "module",
   "view",
   "page",
+  "whiteboard",
 ] as const;
 
 export const RECENT_VISIT_ENTITY_TYPES = [
@@ -17,6 +18,7 @@ export const RECENT_VISIT_ENTITY_TYPES = [
   "module",
   "view",
   "page",
+  "whiteboard",
 ] as const;
 
 export type FavoriteEntityType = (typeof FAVORITE_ENTITY_TYPES)[number];

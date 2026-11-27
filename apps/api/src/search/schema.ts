@@ -14,6 +14,7 @@ export const searchQuery = z.object({
       "comments",
       "activities",
       "pages",
+      "whiteboards",
       "cycles",
       "modules",
       "views",

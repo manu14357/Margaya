@@ -65,9 +65,21 @@ export async function searchPages({
 }): Promise<PageSearchResult[]> {
   const text = typeof query === "string" ? parseTextQuery(query) : query;
   const tsv = sql`coalesce(${pageSearchTsv}, ${pagePendingTsv})`;
-  const relevance = tieredScore(tsv, sql`${pageTable.title}`, text, {
+  const textScore = tieredScore(tsv, sql`${pageTable.title}`, text, {
     titleWeighted: true,
   });
+  // A query naming one of the workspace's page tags ("design" or "#design")
+  // also finds the pages carrying it, ranked like a content match.
+  const tagName = text.raw.trim().replace(/^#/, "").trim().toLowerCase();
+  const tagMatch = tagName
+    ? sql`EXISTS (SELECT 1 FROM page_tag AS search_tag
+        WHERE search_tag.workspace_id = ${pageTable.workspaceId}
+          AND search_tag.id = ANY(${pageTable.tagIds})
+          AND lower(search_tag.name) = ${tagName})`
+    : null;
+  const relevance = tagMatch
+    ? sql`(${textScore} + CASE WHEN ${tagMatch} THEN 2 ELSE 0 END)`
+    : textScore;
 
   const rows = await db
     .select({
@@ -97,10 +109,18 @@ export async function searchPages({
         notHiddenProject(projectTable.id, hidden),
         isNull(pageTable.archivedAt),
         or(eq(pageTable.access, "public"), eq(pageTable.ownerId, userId)),
-        indexedMatch(pageSearchTsv, pagePendingTsv, text, [
-          sql`${pageTable.title}`,
-          sql`${pageTable.contentText}`,
-        ]),
+        tagMatch
+          ? or(
+              indexedMatch(pageSearchTsv, pagePendingTsv, text, [
+                sql`${pageTable.title}`,
+                sql`${pageTable.contentText}`,
+              ]),
+              tagMatch,
+            )
+          : indexedMatch(pageSearchTsv, pagePendingTsv, text, [
+              sql`${pageTable.title}`,
+              sql`${pageTable.contentText}`,
+            ]),
       ) as SQL,
     )
     .orderBy(desc(relevance), desc(pageTable.createdAt))

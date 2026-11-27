@@ -12,6 +12,7 @@ import {
   notHiddenProject,
 } from "../../project/visibility";
 import { taskDetailActivitySummary } from "../../task-activity/search-summary";
+import { searchWhiteboards } from "../../whiteboard/search-whiteboards";
 import {
   type CommentHit,
   computedScore,
@@ -43,6 +44,7 @@ type SearchParams = {
     | "comments"
     | "activities"
     | "pages"
+    | "whiteboards"
     | "cycles"
     | "modules"
     | "views"
@@ -52,6 +54,10 @@ type SearchParams = {
   limit?: number;
   /** The caller holds page:read in the workspace; pages are left out otherwise. */
   canReadPages?: boolean;
+  /** The caller holds whiteboard:read in the workspace. */
+  canReadWhiteboards?: boolean;
+  /** Projects whose project role withholds whiteboard:read. */
+  whiteboardCappedProjects?: readonly string[];
   /** cycle:read, module:read and view:read; each kind is left out without it. */
   canReadCycles?: boolean;
   canReadModules?: boolean;
@@ -69,6 +75,7 @@ type SearchResult = {
     | "comment"
     | "activity"
     | "page"
+    | "whiteboard"
     | PlanningSearchResult["type"];
   title: string;
   description?: string;
@@ -403,6 +410,22 @@ async function globalSearch(params: SearchParams): Promise<{
         query,
         limit,
         hidden,
+      }),
+    );
+  }
+
+  if (
+    (type === "all" || type === "whiteboards") &&
+    params.canReadWhiteboards &&
+    workspaceId
+  ) {
+    sections.push(
+      searchWhiteboards({
+        workspaceId,
+        projectId,
+        query: text,
+        limit,
+        hidden: [...hidden, ...(params.whiteboardCappedProjects ?? [])],
       }),
     );
   }

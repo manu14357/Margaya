@@ -12,7 +12,14 @@ import { withoutOutboundTelemetry } from "./sensitive-outbound";
 
 /** Mutable so tests can shorten them. */
 export const pageTitleLimits = {
+  /** Task link titles: filled in the background, so a short wait. */
   timeoutMs: 3_000,
+  /**
+   * Link cards (pages and boards): someone waits for the card, and the
+   * lookup, every address of a dual-stack name and the TLS handshake all
+   * count, which often passed 3 s behind container networking.
+   */
+  previewTimeoutMs: 8_000,
   maxBytes: 256 * 1024,
   maxRedirects: 3,
 };
@@ -133,7 +140,10 @@ export function extractPageTitle(html: string): string | null {
   return title || null;
 }
 
-async function readHtmlHead(response: IncomingMessage): Promise<string> {
+async function readHtmlHead(
+  response: IncomingMessage,
+  stopAt: RegExp,
+): Promise<string> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of response) {
@@ -141,8 +151,8 @@ async function readHtmlHead(response: IncomingMessage): Promise<string> {
     size += buffer.byteLength;
     chunks.push(buffer);
     if (size >= pageTitleLimits.maxBytes) break;
-    // The title sits in the head; stop once it closed.
-    if (/<\/title>|<\/head>/i.test(buffer.toString("latin1"))) break;
+    // What is wanted sits in the head; stop once it closed.
+    if (stopAt.test(buffer.toString("latin1"))) break;
   }
   response.destroy();
   return Buffer.concat(chunks)
@@ -151,13 +161,18 @@ async function readHtmlHead(response: IncomingMessage): Promise<string> {
 }
 
 /**
- * The <title> of a public HTML page, or null when it has none. Throws
- * `PageTitleError` for anything refused or failed; never includes the URL
- * or response content in the error.
+ * The start of a public HTML page (up to `stopAt` or the byte limit) and the
+ * URL it was finally read from, after redirects. Throws `PageTitleError` for
+ * anything refused or failed; never includes the URL or response content in
+ * the error.
  */
-export async function fetchPageTitle(rawUrl: string): Promise<string | null> {
+export async function fetchHtmlHead(
+  rawUrl: string,
+  stopAt: RegExp = /<\/head>/i,
+  timeoutMs: number = pageTitleLimits.timeoutMs,
+): Promise<{ html: string; url: URL }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), pageTitleLimits.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     let url = new URL(rawUrl);
     for (let hop = 0; hop <= pageTitleLimits.maxRedirects; hop++) {
@@ -180,7 +195,7 @@ export async function fetchPageTitle(rawUrl: string): Promise<string | null> {
         response.destroy();
         throw new PageTitleError("content-type");
       }
-      return extractPageTitle(await readHtmlHead(response));
+      return { html: await readHtmlHead(response, stopAt), url };
     }
     throw new PageTitleError("redirects");
   } catch (error) {
@@ -189,4 +204,14 @@ export async function fetchPageTitle(rawUrl: string): Promise<string | null> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * The <title> of a public HTML page, or null when it has none. Throws
+ * `PageTitleError` for anything refused or failed.
+ */
+export async function fetchPageTitle(rawUrl: string): Promise<string | null> {
+  // The title sits in the head; stop once it closed.
+  const { html } = await fetchHtmlHead(rawUrl, /<\/title>|<\/head>/i);
+  return extractPageTitle(html);
 }

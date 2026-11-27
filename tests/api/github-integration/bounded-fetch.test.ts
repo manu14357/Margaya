@@ -1,5 +1,13 @@
 import { generateKeyPairSync } from "node:crypto";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   boundedGithubFetch,
   GITHUB_IMPORT_REQUEST_TIMEOUT_MS,
@@ -116,62 +124,71 @@ describe("bounded GitHub import transport", () => {
     ).rejects.toThrow();
   });
 
-  // RSA key generation plus a cold import of the GitHub App graph takes
-  // seconds on its own and outruns the default timeout under suite load.
-  it("applies bounded transport to real App authentication and installation clients without SDK retries", async () => {
-    vi.resetModules();
-    const { privateKey } = generateKeyPairSync("rsa", {
-      modulusLength: 2048,
-      privateKeyEncoding: { type: "pkcs8", format: "pem" },
-      publicKeyEncoding: { type: "spki", format: "pem" },
-    });
-    vi.stubEnv("GITHUB_APP_ID", "123");
-    vi.stubEnv("GITHUB_WEBHOOK_SECRET", "test-only-secret");
-    vi.stubEnv("GITHUB_PRIVATE_KEY_BASE64", "");
-    vi.stubEnv("GITHUB_PRIVATE_KEY", privateKey);
-    request.mockImplementation(async (input) => {
-      if (String(input).includes("/access_tokens"))
-        return Response.json(
-          {
-            token: "test-only-token",
-            expires_at: new Date(Date.now() + 3600000).toISOString(),
-          },
-          { status: 201 },
-        );
-      if (String(input).includes("/repos/")) return Response.json({ id: 2 });
-      return Response.json(
-        { message: "rate limited" },
-        {
-          status: 403,
-          headers: {
-            "x-ratelimit-remaining": "0",
-            "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 3600),
-          },
-        },
+  describe("with a real GitHub App", () => {
+    let privateKey = "";
+    let githubApp: typeof import("../../../apps/api/src/plugins/github/utils/github-app");
+
+    // RSA key generation and the cold import of the GitHub App graph take
+    // tens of seconds on a slow machine. They are setup, not the behavior
+    // under test, so they run once here under their own generous timeout;
+    // the App reads its settings from the environment on every call.
+    beforeAll(async () => {
+      ({ privateKey } = generateKeyPairSync("rsa", {
+        modulusLength: 2048,
+        privateKeyEncoding: { type: "pkcs8", format: "pem" },
+        publicKeyEncoding: { type: "spki", format: "pem" },
+      }));
+      githubApp = await import(
+        "../../../apps/api/src/plugins/github/utils/github-app"
       );
-    });
-    const { getVerifiedInstallationOctokit } = await import(
-      "../../../apps/api/src/plugins/github/utils/github-app"
-    );
-    const octokit = await getVerifiedInstallationOctokit(
-      {
-        repositoryOwner: "example",
-        repositoryName: "repo",
-        repositoryId: 2,
-        installationId: 1,
-        verifiedGithubAccountId: "3",
-        verifiedByUserId: "test-user",
-      },
-      true,
-    );
-    await expect(
-      octokit.graphql("query { viewer { login } }"),
-    ).rejects.toMatchObject({ status: 403 });
-    expect(request).toHaveBeenCalledTimes(3);
-    for (const [, init] of request.mock.calls)
-      expect(init).toMatchObject({
-        redirect: "error",
-        signal: expect.any(AbortSignal),
+    }, 180_000);
+
+    it("applies bounded transport to real App authentication and installation clients without SDK retries", async () => {
+      vi.stubEnv("GITHUB_APP_ID", "123");
+      vi.stubEnv("GITHUB_WEBHOOK_SECRET", "test-only-secret");
+      vi.stubEnv("GITHUB_PRIVATE_KEY_BASE64", "");
+      vi.stubEnv("GITHUB_PRIVATE_KEY", privateKey);
+      request.mockImplementation(async (input) => {
+        if (String(input).includes("/access_tokens"))
+          return Response.json(
+            {
+              token: "test-only-token",
+              expires_at: new Date(Date.now() + 3600000).toISOString(),
+            },
+            { status: 201 },
+          );
+        if (String(input).includes("/repos/")) return Response.json({ id: 2 });
+        return Response.json(
+          { message: "rate limited" },
+          {
+            status: 403,
+            headers: {
+              "x-ratelimit-remaining": "0",
+              "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 3600),
+            },
+          },
+        );
       });
-  }, 30_000);
+      const octokit = await githubApp.getVerifiedInstallationOctokit(
+        {
+          repositoryOwner: "example",
+          repositoryName: "repo",
+          repositoryId: 2,
+          installationId: 1,
+          verifiedGithubAccountId: "3",
+          verifiedByUserId: "test-user",
+        },
+        true,
+      );
+      await expect(
+        octokit.graphql("query { viewer { login } }"),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(request).toHaveBeenCalledTimes(3);
+      for (const [, init] of request.mock.calls)
+        expect(init).toMatchObject({
+          redirect: "error",
+          signal: expect.any(AbortSignal),
+        });
+    });
+  });
 });
