@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { pageTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { revokePageCanvasLinks } from "../../page-canvas/visibility";
 import {
   childrenMap,
   depthOf,
@@ -17,7 +18,10 @@ import {
 } from "../rules";
 import type { MovePageInTreeInput } from "../schema";
 import { positionsOf, siblingOrder, writeSiblingOrder } from "../tree";
-import { removeOtherUsersReferences } from "./access-page";
+import {
+  publishCanvasLinksRevoked,
+  removeOtherUsersReferences,
+} from "./access-page";
 import { assertParentNotArchived, loadParentPage } from "./parent";
 import {
   loadVisiblePage,
@@ -58,6 +62,7 @@ async function movePageInTree({
     const parentId = input.parentId;
 
     let madePrivate: string[] = [];
+    let revokedBoards: Awaited<ReturnType<typeof revokePageCanvasLinks>> = [];
     if (parentId !== null) {
       const parent = await loadParentPage(tx, {
         parentId,
@@ -123,15 +128,24 @@ async function movePageInTree({
     await writeSiblingOrder(tx, order, current);
 
     if (madePrivate.length > 0) {
+      // As in updatePageAccess: a private page can't stay on a public link,
+      // and moving it back out doesn't bring the link back.
       await tx
         .update(pageTable)
-        .set({ access: "private" })
+        .set({
+          access: "private",
+          publicToken: null,
+          publishedAt: null,
+          publishedById: null,
+        })
         .where(
           and(
             inArray(pageTable.id, madePrivate),
             ne(pageTable.access, "private"),
           ),
         );
+      // Nor can its canvas (page-canvas/).
+      revokedBoards = await revokePageCanvasLinks(tx, madePrivate);
     }
 
     parentOf.set(page.id, parentId);
@@ -141,8 +155,9 @@ async function movePageInTree({
       .where(eq(pageTable.id, page.id));
     if (!moved)
       throw new HTTPException(404, { message: PAGE_MESSAGES.notFound });
-    return { moved, parentOf, madePrivate };
+    return { moved, parentOf, madePrivate, revokedBoards };
   });
+  await publishCanvasLinksRevoked(result.revokedBoards, caller.userId);
 
   const payload = pageEventPayload(result.moved, caller.userId);
   await publishEvent("page.reordered", {
