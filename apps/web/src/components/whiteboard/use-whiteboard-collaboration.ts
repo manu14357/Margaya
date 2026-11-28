@@ -17,13 +17,23 @@ import {
   type TerminalKind,
   terminalKind,
 } from "@/components/page/collab/collab-protocol";
-import type {
-  CollabProvider,
-  CollabStatus,
+import {
+  type CollabProvider,
+  type CollabStatus,
+  closeForgetsCopy,
+  loadedWithin,
+  OFFLINE_COPY_WAIT_MS,
 } from "@/components/page/collab/use-page-collaboration";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { useWhiteboardContent } from "@/hooks/queries/whiteboard/use-whiteboard-content";
 import { whiteboardQueryKeys } from "@/hooks/queries/whiteboard/whiteboard-query-keys";
+import type { OfflineDocBackend } from "@/lib/offline-docs/backend";
+import {
+  getOfflineDocBackend,
+  OFFLINE_DOC_ORIGIN,
+  type OfflineDoc,
+  openOfflineDoc,
+} from "@/lib/offline-docs/offline-doc";
 import { toast } from "@/lib/toast";
 import {
   type BoardPresence,
@@ -66,6 +76,8 @@ type Options = {
   getMember: (userId: string) => { name: string; image: string | null } | null;
   /** Tests inject a fake provider. */
   createProvider?: (doc: Y.Doc, whiteboardId: string) => CollabProvider;
+  /** Where the offline copy lives; null keeps none (tests inject one). */
+  offlineBackend?: OfflineDocBackend | null;
 };
 
 export type WhiteboardCollaboration = {
@@ -83,6 +95,12 @@ export type WhiteboardCollaboration = {
   terminal: { code: number; kind: TerminalKind } | null;
   /** Local edits made while disconnected, not yet synced. */
   pendingOffline: boolean;
+  /** The device's copy (synced before) is loaded: editable offline. */
+  hasLocalCopy: boolean;
+  /** Edits are kept on this device until they sync. */
+  storedOnDevice: boolean;
+  /** When offline edits last finished syncing (ms). */
+  offlineSyncedAt: number | null;
   presence: BoardPresence[];
   lastSavedAt: number | null;
   saveError: boolean;
@@ -107,6 +125,7 @@ export function useWhiteboardCollaboration({
   user,
   getMember,
   createProvider = createWhiteboardProvider,
+  offlineBackend = getOfflineDocBackend(),
 }: Options): WhiteboardCollaboration {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -118,6 +137,9 @@ export function useWhiteboardCollaboration({
   const [terminal, setTerminal] =
     useState<WhiteboardCollaboration["terminal"]>(null);
   const [pendingOffline, setPendingOffline] = useState(false);
+  const [hasLocalCopy, setHasLocalCopy] = useState(false);
+  const [storedOnDevice, setStoredOnDevice] = useState(false);
+  const [offlineSyncedAt, setOfflineSyncedAt] = useState<number | null>(null);
   const [presence, setPresence] = useState<BoardPresence[]>([]);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [saveError, setSaveError] = useState(false);
@@ -130,6 +152,10 @@ export function useWhiteboardCollaboration({
   getMemberRef.current = getMember;
   const createProviderRef = useRef(createProvider);
   createProviderRef.current = createProvider;
+  const offlineBackendRef = useRef(offlineBackend);
+  offlineBackendRef.current = offlineBackend;
+  const offlineRef = useRef<OfflineDoc | null>(null);
+  const pendingRef = useRef(false);
   const tRef = useRef(t);
   tRef.current = t;
   const userRef = useRef(user);
@@ -158,7 +184,11 @@ export function useWhiteboardCollaboration({
           setSaveError(true);
           return;
         case "offline-rejected":
+          pendingRef.current = false;
           setPendingOffline(false);
+          // The refused edits must not come back with the next visit.
+          void offlineRef.current?.forget();
+          setStoredOnDevice(false);
           toast.error(
             message.reason === "locked"
               ? translate("whiteboards:collab.offlineRejected.locked")
@@ -182,6 +212,20 @@ export function useWhiteboardCollaboration({
           setTooLarge(true);
           return;
         case "restored":
+          // The content arrives as a normal update; the history and the
+          // header's content version follow, and others hear who did it.
+          void queryClient.invalidateQueries({
+            queryKey: whiteboardQueryKeys.versions(whiteboardId),
+          });
+          if (message.actorId !== userId) {
+            toast.info(
+              translate("whiteboards:versions.restoredBy", {
+                name:
+                  getMemberRef.current(message.actorId)?.name ??
+                  translate("whiteboards:list.unknownUser"),
+              }),
+            );
+          }
           return;
       }
     },
@@ -194,6 +238,19 @@ export function useWhiteboardCollaboration({
     if (!whiteboardId || !userId) return;
     const doc = new Y.Doc();
     const provider = createProviderRef.current(doc, whiteboardId);
+    const backend = offlineBackendRef.current;
+    const offline = backend
+      ? openOfflineDoc({
+          backend,
+          doc,
+          userId,
+          kind: "whiteboard",
+          id: whiteboardId,
+        })
+      : null;
+    offlineRef.current = offline;
+    setStoredOnDevice(Boolean(offline));
+    let disposed = false;
     const awareness = provider.awareness;
     const identity = userRef.current;
     if (identity) {
@@ -217,9 +274,12 @@ export function useWhiteboardCollaboration({
       setSynced(state);
       if (!state) return;
       setHasSynced(true);
+      if (pendingRef.current) setOfflineSyncedAt(Date.now());
+      pendingRef.current = false;
       setPendingOffline(false);
       setFailedAttempts(0);
       setTimedOut(false);
+      offline?.markSynced();
     };
     const onConnectionClose = () => setFailedAttempts((count) => count + 1);
     let ended = false;
@@ -227,10 +287,17 @@ export function useWhiteboardCollaboration({
       ended = true;
       setTerminal({ code: event.code, kind: terminalKind(event.code) });
       if (event.code === 4413 || event.code === 1009) setTooLarge(true);
+      if (closeForgetsCopy(event.code)) {
+        void offline?.forget();
+        setStoredOnDevice(false);
+      }
     };
     const onDocUpdate = (_update: Uint8Array, origin: unknown) => {
+      if (origin === OFFLINE_DOC_ORIGIN) return;
       if (origin !== provider && !provider.wsconnected) {
+        pendingRef.current = true;
         setPendingOffline(true);
+        offline?.markDirty();
       }
     };
     const onAwareness = () => {
@@ -247,8 +314,9 @@ export function useWhiteboardCollaboration({
     // messages; the browser knows at once. Going offline right away shows
     // "Offline" and keeps new edits as offline edits until the network is back.
     const onOffline = () => provider.disconnect();
+    let started = false;
     const onOnline = () => {
-      if (!ended) provider.connect();
+      if (started && !ended) provider.connect();
     };
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
@@ -259,9 +327,29 @@ export function useWhiteboardCollaboration({
     doc.on("update", onDocUpdate);
     awareness.on("change", onAwareness);
     setSession({ doc, provider });
-    provider.connect();
+    const start = () => {
+      if (disposed) return;
+      started = true;
+      provider.connect();
+    };
+    if (offline) {
+      // The device's copy first, so the socket sends only what the server
+      // lacks; a slow or broken store never holds the board up for long.
+      void loadedWithin(offline.loaded, OFFLINE_COPY_WAIT_MS).then((copy) => {
+        if (disposed) return;
+        if (copy?.hasCopy) setHasLocalCopy(true);
+        if (copy?.dirty) {
+          pendingRef.current = true;
+          setPendingOffline(true);
+        }
+        start();
+      });
+    } else {
+      start();
+    }
 
     return () => {
+      disposed = true;
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
       provider.off("status", onStatus as never);
@@ -273,6 +361,10 @@ export function useWhiteboardCollaboration({
       delete provider.messageHandlers[CONTROL_MESSAGE_TYPE];
       awareness.setLocalState(null);
       provider.destroy();
+      // Pending writes are already batched; the doc may go now.
+      void offline?.destroy();
+      if (offlineRef.current === offline) offlineRef.current = null;
+      pendingRef.current = false;
       doc.destroy();
       setSession(null);
       setStatus("connecting");
@@ -281,6 +373,9 @@ export function useWhiteboardCollaboration({
       setSocketCanWrite(null);
       setTerminal(null);
       setPendingOffline(false);
+      setHasLocalCopy(false);
+      setStoredOnDevice(false);
+      setOfflineSyncedAt(null);
       setPresence([]);
       setLastSavedAt(null);
       setSaveError(false);
@@ -307,13 +402,13 @@ export function useWhiteboardCollaboration({
   // No first sync in time: the stored copy shows while retries go on.
   // biome-ignore lint/correctness/useExhaustiveDependencies: timerKey restarts the wait on retry
   useEffect(() => {
-    if (!session || hasSynced) return;
+    if (!session || hasSynced || hasLocalCopy) return;
     const timer = setTimeout(
       () => setTimedOut(true),
       BOARD_FIRST_SYNC_TIMEOUT_MS,
     );
     return () => clearTimeout(timer);
-  }, [session, hasSynced, timerKey]);
+  }, [session, hasSynced, hasLocalCopy, timerKey]);
 
   // Unsynced offline edits: the browser asks before the tab closes.
   useEffect(() => {
@@ -326,9 +421,11 @@ export function useWhiteboardCollaboration({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [pendingOffline]);
 
+  // The device's copy, when there is one, stays live and editable instead.
   const fallback =
     Boolean(session) &&
     !hasSynced &&
+    !hasLocalCopy &&
     (timedOut || failedAttempts >= BOARD_MAX_FAILED_ATTEMPTS);
   const stored = useWhiteboardContent(whiteboardId, fallback);
   const storedDoc = useMemo(
@@ -365,6 +462,9 @@ export function useWhiteboardCollaboration({
     canWrite: socketCanWrite ?? true,
     terminal,
     pendingOffline,
+    hasLocalCopy,
+    storedOnDevice,
+    offlineSyncedAt,
     presence,
     lastSavedAt,
     saveError,

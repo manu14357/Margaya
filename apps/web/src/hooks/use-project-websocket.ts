@@ -7,6 +7,7 @@ import { invalidateEstimateQueries } from "@/hooks/mutations/estimate/invalidate
 import { invalidateIntakeQueries } from "@/hooks/mutations/intake/invalidate-intake-queries";
 import { invalidatePlanningProgress } from "@/hooks/mutations/task/invalidate-planning-progress";
 import { archiveQueryKeys } from "@/hooks/queries/archive/archive-query-keys";
+import { commentThreadQueryKeys } from "@/hooks/queries/comment-thread/comment-thread-query-keys";
 import { intakeQueryKeys } from "@/hooks/queries/intake/intake-query-keys";
 import { moduleQueryKeys } from "@/hooks/queries/module/module-query-keys";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
@@ -15,6 +16,7 @@ import { descriptionVersionKeys } from "@/hooks/queries/task-description-version
 import { trashQueryKeys } from "@/hooks/queries/trash/trash-query-keys";
 import { whiteboardQueryKeys } from "@/hooks/queries/whiteboard/whiteboard-query-keys";
 import { authClient } from "@/lib/auth-client";
+import { handleCommentThreadHint } from "@/lib/comment-threads/comment-thread-realtime";
 import { handlePageHint } from "@/lib/pages/page-realtime";
 import {
   createBatchedRefresh,
@@ -100,6 +102,9 @@ function catchUpProject(
     whiteboardQueryKeys.projectLists(projectId),
     whiteboardQueryKeys.taskBoards(),
     whiteboardQueryKeys.activities(),
+    commentThreadQueryKeys.all(),
+    whiteboardQueryKeys.allVersions(),
+    whiteboardQueryKeys.allPageCards(),
   ]) {
     queryClient.invalidateQueries({ queryKey });
   }
@@ -247,6 +252,8 @@ export function useProjectWebSocket(projectId: string) {
           // A board was created, renamed, saved, locked, archived, published
           // or trashed; open boards get content over their own socket.
           if (handleWhiteboardHint(queryClient, message)) return;
+          // A comment thread on a page or board changed (ids only).
+          if (handleCommentThreadHint(queryClient, message)) return;
           // Column and project-setting changes are refetch hints; statistics
           // live on the project queries, so those refresh too.
           if (message.type === "COLUMNS_UPDATED") {

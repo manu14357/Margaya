@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
 import { trashQueryKeys } from "@/hooks/queries/trash/trash-query-keys";
+import { whiteboardQueryKeys } from "@/hooks/queries/whiteboard/whiteboard-query-keys";
 import { notifyPageDeleted } from "./page-events";
 
 type PageHint = { type?: unknown; projectId?: unknown; pageId?: unknown };
@@ -14,9 +15,28 @@ function invalidateEntities(queryClient: QueryClient) {
 }
 
 /**
+ * Boards' page cards that show the page (title, icon and text), or every
+ * card when the hint names no page (an archive, a restore, access).
+ */
+export function invalidatePageCards(
+  queryClient: QueryClient,
+  pageId: string | null,
+) {
+  queryClient.invalidateQueries({
+    queryKey: whiteboardQueryKeys.allPageCards(),
+    predicate: pageId
+      ? (query) => {
+          const ids = query.queryKey[2];
+          return Array.isArray(ids) && ids.includes(pageId);
+        }
+      : undefined,
+  });
+}
+
+/**
  * Applies a page hint from the project socket (§5.1): PAGE_UPDATED,
- * PAGES_UPDATED and PAGE_DELETED carry ids only, so the matching queries
- * refetch. Returns false for any other message.
+ * PAGES_UPDATED, PAGE_CONTENT_UPDATED and PAGE_DELETED carry ids only, so
+ * the matching queries refetch. Returns false for any other message.
  */
 export function handlePageHint(
   queryClient: QueryClient,
@@ -39,6 +59,8 @@ export function handlePageHint(
           queryKey: pageQueryKeys.detail(pageId),
         });
       }
+      // Boards' page cards show the title and icon.
+      invalidatePageCards(queryClient, pageId);
       // Titles and icons show in favorites and recents.
       invalidateEntities(queryClient);
       return true;
@@ -51,7 +73,15 @@ export function handlePageHint(
       queryClient.invalidateQueries({ queryKey: pageQueryKeys.all() });
       // A page restored from the trash or deleted permanently.
       queryClient.invalidateQueries({ queryKey: trashQueryKeys.all() });
+      // Archived, restored or hidden pages change what cards may show.
+      invalidatePageCards(queryClient, null);
       invalidateEntities(queryClient);
+      return true;
+    case "PAGE_CONTENT_UPDATED":
+      // Saved content, a few seconds after typing: only the views of the
+      // page's text (boards' page cards) refetch. Open editors and synced
+      // blocks follow the page's own socket.
+      if (pageId) invalidatePageCards(queryClient, pageId);
       return true;
     case "PAGE_DELETED":
       if (pageId) {
@@ -64,6 +94,7 @@ export function handlePageHint(
         });
       }
       queryClient.invalidateQueries({ queryKey: trashQueryKeys.all() });
+      if (pageId) invalidatePageCards(queryClient, pageId);
       invalidateEntities(queryClient);
       return true;
     default:

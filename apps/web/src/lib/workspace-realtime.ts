@@ -1,6 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidateUserProfileQueries } from "@/hooks/mutations/invalidate-user-profile-queries";
 import { invalidateProjectListQueries } from "@/hooks/mutations/project/invalidate-project-list-queries";
+import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
+import { pageCollectionKeys } from "@/hooks/queries/page/use-page-collections";
+import { pageTagKeys } from "@/hooks/queries/page/use-page-tags";
 import { userTimezoneQueryKey } from "@/hooks/queries/user/use-user-timezone";
 import { invalidateTaskQueries } from "@/lib/task-query/cache";
 
@@ -97,6 +100,27 @@ export function handleWorkspaceUserMessage(
       });
       void queryClient.invalidateQueries({
         queryKey: ws("recent-visits", message.workspaceId),
+      });
+      return true;
+    }
+    // Workspace page tags were created, renamed, recolored or deleted. A
+    // delete takes the tag off pages in every project, so page lists and
+    // open pages refetch as well as the tag list.
+    case "PAGE_TAGS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: message.workspaceId
+          ? pageTagKeys.list(message.workspaceId)
+          : pageTagKeys.all(),
+      });
+      void queryClient.invalidateQueries({ queryKey: pageQueryKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: pageQueryKeys.all() });
+      return true;
+    }
+    // My collections changed, or a page change may have moved pages in or
+    // out of them: the sidebar list and open collections refetch.
+    case "PAGE_COLLECTIONS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: pageCollectionKeys.all(),
       });
       return true;
     }

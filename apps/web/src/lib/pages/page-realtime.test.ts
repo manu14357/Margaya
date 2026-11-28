@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onPageDeleted } from "./page-events";
 import { handlePageHint } from "./page-realtime";
@@ -29,6 +29,55 @@ describe("handlePageHint", () => {
         '["recent-visits"]',
       ]),
     );
+  });
+
+  it("refreshes only the boards' cards of that page on PAGE_CONTENT_UPDATED", async () => {
+    const client = new QueryClient();
+    const fetchCards = vi.fn(async () => ({ cards: [] }));
+    const fetchOther = vi.fn(async () => ({ cards: [] }));
+    const fetchPage = vi.fn(async () => ({ id: "pg1" }));
+    const observe = (queryKey: unknown[], queryFn: () => Promise<unknown>) =>
+      new QueryObserver(client, {
+        queryKey,
+        queryFn,
+        staleTime: 60_000,
+      }).subscribe(() => {});
+    await client.prefetchQuery({
+      queryKey: ["whiteboard-page-cards", "wb1", ["pg1", "pg2"]],
+      queryFn: fetchCards,
+    });
+    await client.prefetchQuery({
+      queryKey: ["whiteboard-page-cards", "wb2", ["pg3"]],
+      queryFn: fetchOther,
+    });
+    await client.prefetchQuery({
+      queryKey: ["page", "pg1"],
+      queryFn: fetchPage,
+    });
+    observe(["whiteboard-page-cards", "wb1", ["pg1", "pg2"]], fetchCards);
+    observe(["whiteboard-page-cards", "wb2", ["pg3"]], fetchOther);
+    observe(["page", "pg1"], fetchPage);
+    expect(
+      handlePageHint(client, {
+        type: "PAGE_CONTENT_UPDATED",
+        projectId: "p1",
+        pageId: "pg1",
+      }),
+    ).toBe(true);
+    await vi.waitFor(() => expect(fetchCards).toHaveBeenCalledTimes(2));
+    expect(fetchOther).toHaveBeenCalledTimes(1);
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes boards' page cards on PAGE_UPDATED (title and icon)", () => {
+    const client = new QueryClient();
+    const keys = keysInvalidated(client);
+    handlePageHint(client, {
+      type: "PAGE_UPDATED",
+      projectId: "p1",
+      pageId: "pg1",
+    });
+    expect(keys()).toContain('["whiteboard-page-cards"]');
   });
 
   it("refreshes every open page on PAGES_UPDATED", () => {

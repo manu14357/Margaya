@@ -103,6 +103,16 @@ describe("handleWorkspaceUserMessage", () => {
     ]);
   });
 
+  it("refreshes page tags, page lists and open pages when tags change", () => {
+    handle({ type: "PAGE_TAGS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([["page-tags", "ws-1"], ["pages"], ["page"]]);
+  });
+
+  it("refreshes the sidebar collections and open collections", () => {
+    handle({ type: "PAGE_COLLECTIONS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([["page-collections"]]);
+  });
+
   it("leaves other messages to other handlers", () => {
     expect(handle({ type: "NOTIFICATION_CREATED" })).toBe(false);
     expect(handle({})).toBe(false);

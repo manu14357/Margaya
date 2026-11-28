@@ -30,6 +30,32 @@ describe("handleWhiteboardHint", () => {
     ]);
   });
 
+  it("refreshes only the board's header data on WHITEBOARD_CONTENT_UPDATED", () => {
+    const queryClient = new QueryClient();
+    const spy = vi.spyOn(queryClient, "invalidateQueries");
+    expect(
+      handleWhiteboardHint(queryClient, {
+        type: "WHITEBOARD_CONTENT_UPDATED",
+        projectId: "p1",
+        whiteboardId: "wb1",
+      }),
+    ).toBe(true);
+    expect(keysOf(spy)).toEqual([["whiteboard", "wb1"]]);
+  });
+
+  it("refreshes only the board's versions on whiteboard.versions_changed", () => {
+    const queryClient = new QueryClient();
+    const spy = vi.spyOn(queryClient, "invalidateQueries");
+    expect(
+      handleWhiteboardHint(queryClient, {
+        type: "whiteboard.versions_changed",
+        projectId: "p1",
+        whiteboardId: "wb1",
+      }),
+    ).toBe(true);
+    expect(keysOf(spy)).toEqual([["whiteboard-versions", "wb1"]]);
+  });
+
   it("ignores ids that aren't strings", () => {
     const queryClient = new QueryClient();
     const spy = vi.spyOn(queryClient, "invalidateQueries");

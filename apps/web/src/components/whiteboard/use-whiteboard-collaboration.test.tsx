@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import * as decoding from "lib0/decoding";
 import * as encoding from "lib0/encoding";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Awareness } from "y-protocols/awareness";
-import type * as Y from "yjs";
+import * as Y from "yjs";
 import { CONTROL_MESSAGE_TYPE } from "@/components/page/collab/collab-protocol";
 import type { CollabProvider } from "@/components/page/collab/use-page-collaboration";
+import { createMemoryBackend, offlineDocKey } from "@/lib/offline-docs/backend";
+import { openOfflineDoc } from "@/lib/offline-docs/offline-doc";
 import {
   BOARD_FIRST_SYNC_TIMEOUT_MS,
   useWhiteboardCollaboration,
@@ -96,7 +98,9 @@ const members: Record<string, { name: string; image: string | null }> = {
   ann: { name: "Ann", image: null },
 };
 
-function setup() {
+function setup(
+  offlineBackend: ReturnType<typeof createMemoryBackend> | null = null,
+) {
   const queryClient = new QueryClient();
   const invalidate = vi.spyOn(queryClient, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -113,6 +117,7 @@ function setup() {
           provider = new FakeProvider(doc);
           return provider as unknown as CollabProvider;
         },
+        offlineBackend,
       }),
     { wrapper },
   );
@@ -204,6 +209,25 @@ describe("useWhiteboardCollaboration", () => {
     );
   });
 
+  it("refreshes the history and names who restored a version", () => {
+    const { provider: fake, invalidate } = setup();
+    act(() =>
+      fake.control({ kind: "restored", versionId: "v1", actorId: "ann" }),
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["whiteboard-versions", "wb1"],
+    });
+    expect(m.toastInfo).toHaveBeenCalledWith(
+      "whiteboards:versions.restoredBy:Ann",
+    );
+    // My own restore already said so.
+    m.toastInfo.mockReset();
+    act(() =>
+      fake.control({ kind: "restored", versionId: "v1", actorId: "me" }),
+    );
+    expect(m.toastInfo).not.toHaveBeenCalled();
+  });
+
   it("ignores malformed control messages", () => {
     const { result, provider: fake } = setup();
     act(() => fake.control({ kind: "nonsense" }));
@@ -293,5 +317,48 @@ describe("useWhiteboardCollaboration", () => {
     unmount();
     expect(fake.destroy).toHaveBeenCalledTimes(1);
     expect(fake.awareness.getLocalState()).toBeNull();
+  });
+});
+
+describe("useWhiteboardCollaboration offline copy", () => {
+  it("keeps the board live and editable from the device's copy", async () => {
+    const backend = createMemoryBackend();
+    const seedDoc = new Y.Doc();
+    const copy = openOfflineDoc({
+      backend,
+      doc: seedDoc,
+      userId: "me",
+      kind: "whiteboard",
+      id: "wb1",
+      limits: { flushMs: 0 },
+    });
+    await copy.loaded;
+    seedDoc.getMap("elements").set("e1", { id: "e1" });
+    copy.markSynced();
+    await copy.destroy();
+    seedDoc.destroy();
+
+    const { result, provider: fake } = setup(backend);
+    await waitFor(() => expect(result.current.hasLocalCopy).toBe(true));
+    expect(fake.connect).toHaveBeenCalledTimes(1);
+    expect(fake.doc.getMap("elements").has("e1")).toBe(true);
+    act(() => {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        fake.emit("connection-close");
+      }
+    });
+    // Not the read-only stored copy: the live document, offline.
+    expect(result.current.fallback).toBe(false);
+    expect(result.current.doc).toBe(fake.doc);
+
+    act(() => fake.doc.getMap("elements").set("e2", { id: "e2" }));
+    expect(result.current.pendingOffline).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(
+      backend.docs.get(offlineDocKey("me", "whiteboard", "wb1"))?.dirty,
+    ).toBe(true);
+    act(() => fake.emit("closed", { code: 4403, reason: "" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(backend.docs.size).toBe(0);
   });
 });

@@ -15,6 +15,8 @@ export const SAVED_BADGE_MS = 2000;
 export type SyncBadgeState =
   | "none"
   | "saved"
+  | "synced"
+  | "syncing"
   | "notSaved"
   | "offline"
   | "cantConnect";
@@ -26,17 +28,27 @@ export function syncBadgeState({
   saveError,
   cantConnect,
   recentlySaved,
+  pendingOffline = false,
+  recentlySynced = false,
 }: {
   status: CollabStatus;
+  /** Synced, or showing the device's copy of the document. */
   hasSynced: boolean;
   saveError: boolean;
   cantConnect: boolean;
   recentlySaved: boolean;
+  /** Edits made offline that the server hasn't received yet. */
+  pendingOffline?: boolean;
+  /** Offline edits finished syncing a moment ago. */
+  recentlySynced?: boolean;
 }): SyncBadgeState {
   if (cantConnect) return "cantConnect";
   if (!hasSynced) return "none";
+  if (status === "disconnected") return "offline";
+  if (pendingOffline) return status === "connected" ? "syncing" : "offline";
   if (status !== "connected") return "offline";
   if (saveError) return "notSaved";
+  if (recentlySynced) return "synced";
   return recentlySaved ? "saved" : "none";
 }
 
@@ -48,9 +60,18 @@ type PageSyncBadgeProps = {
   cantConnect: boolean;
   lastSavedAt: number | null;
   onRetry: () => void;
+  /** Edits made offline that the server hasn't received yet. */
+  pendingOffline?: boolean;
+  /** Offline edits are kept on this device (IndexedDB) until they sync. */
+  storedOnDevice?: boolean;
+  /** When offline edits last finished syncing. */
+  offlineSyncedAt?: number | null;
 };
 
-/** The header's connection badge: Saved, Not saved yet, Offline, or Retry. */
+/**
+ * The header's connection badge: Saved, Synced, Syncing, Not saved yet,
+ * Offline, or Retry.
+ */
 export default function PageSyncBadge({
   status,
   hasSynced,
@@ -58,9 +79,13 @@ export default function PageSyncBadge({
   cantConnect,
   lastSavedAt,
   onRetry,
+  pendingOffline = false,
+  storedOnDevice = false,
+  offlineSyncedAt = null,
 }: PageSyncBadgeProps) {
   const { t } = useTranslation();
   const [recentlySaved, setRecentlySaved] = useState(false);
+  const [recentlySynced, setRecentlySynced] = useState(false);
 
   useEffect(() => {
     if (!lastSavedAt) return;
@@ -69,13 +94,29 @@ export default function PageSyncBadge({
     return () => clearTimeout(timer);
   }, [lastSavedAt]);
 
+  useEffect(() => {
+    if (!offlineSyncedAt) return;
+    setRecentlySynced(true);
+    const timer = setTimeout(() => setRecentlySynced(false), SAVED_BADGE_MS);
+    return () => clearTimeout(timer);
+  }, [offlineSyncedAt]);
+
   const state = syncBadgeState({
     status,
     hasSynced,
     saveError,
     cantConnect,
     recentlySaved,
+    pendingOffline,
+    recentlySynced,
   });
+
+  let offlineHint = t("pages:sync.offlineHint");
+  if (pendingOffline) {
+    offlineHint = storedOnDevice
+      ? t("pages:sync.offlinePendingSavedHint")
+      : t("pages:sync.offlinePendingHint");
+  }
 
   return (
     <span role="status" aria-live="polite" className="inline-flex">
@@ -83,6 +124,21 @@ export default function PageSyncBadge({
         <span className="px-1 text-muted-foreground text-xs">
           {t("pages:sync.saved")}
         </span>
+      )}
+      {state === "synced" && (
+        <span className="px-1 text-muted-foreground text-xs">
+          {t("pages:sync.synced")}
+        </span>
+      )}
+      {state === "syncing" && (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger render={<Badge variant="info" />}>
+              {t("pages:sync.syncing")}
+            </TooltipTrigger>
+            <TooltipContent>{t("pages:sync.syncingHint")}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       )}
       {(state === "notSaved" || state === "offline") && (
         <TooltipProvider>
@@ -95,7 +151,7 @@ export default function PageSyncBadge({
             <TooltipContent>
               {state === "notSaved"
                 ? t("pages:sync.notSavedHint")
-                : t("pages:sync.offlineHint")}
+                : offlineHint}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

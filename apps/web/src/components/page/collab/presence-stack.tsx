@@ -23,18 +23,24 @@ type PresenceStackProps = {
 
 export const MAX_PRESENCE_AVATARS = 5;
 
-/** Who else has the page open: up to five avatars, then "+N". */
-export default function PresenceStack({
-  presence,
-  currentUserId,
-  getMember,
-}: PresenceStackProps) {
+/** One person in an avatar stack, with the ring colour of their cursor. */
+export type PresencePerson = {
+  userId: string;
+  name: string;
+  image?: string | null;
+  /** A CSS colour (a palette token or a safe hex/rgb value). */
+  ringColor: string;
+};
+
+type PresenceAvatarsProps = {
+  people: PresencePerson[];
+  /** The list's accessible name, naming everyone. */
+  label: string;
+};
+
+/** Up to five avatars, then "+N" (pages and boards share it). */
+export function PresenceAvatars({ people, label }: PresenceAvatarsProps) {
   const { t } = useTranslation();
-  const people = presence.flatMap((entry) => {
-    if (entry.userId === currentUserId) return [];
-    const member = getMember(entry.userId);
-    return member ? [{ ...entry, ...member }] : [];
-  });
   if (people.length === 0) return null;
 
   const shown = people.slice(0, MAX_PRESENCE_AVATARS);
@@ -42,12 +48,7 @@ export default function PresenceStack({
 
   return (
     <TooltipProvider>
-      <ul
-        aria-label={t("pages:header.presence", {
-          names: people.map((person) => person.name).join(", "),
-        })}
-        className="-space-x-1 flex items-center pe-1"
-      >
+      <ul aria-label={label} className="-space-x-1 flex items-center pe-1">
         {shown.map((person) => (
           <li key={person.userId} className="inline-flex">
             <Tooltip>
@@ -60,7 +61,7 @@ export default function PresenceStack({
                   className="size-6 ring-2"
                   style={
                     {
-                      "--tw-ring-color": collabColorValue(person.color),
+                      "--tw-ring-color": person.ringColor,
                     } as React.CSSProperties
                   }
                 />
@@ -76,5 +77,36 @@ export default function PresenceStack({
         )}
       </ul>
     </TooltipProvider>
+  );
+}
+
+/** Who else has the page open: up to five avatars, then "+N". */
+export default function PresenceStack({
+  presence,
+  currentUserId,
+  getMember,
+}: PresenceStackProps) {
+  const { t } = useTranslation();
+  const people = presence.flatMap((entry) => {
+    if (entry.userId === currentUserId) return [];
+    const member = getMember(entry.userId);
+    return member
+      ? [
+          {
+            userId: entry.userId,
+            name: member.name,
+            image: member.image,
+            ringColor: collabColorValue(entry.color),
+          },
+        ]
+      : [];
+  });
+  return (
+    <PresenceAvatars
+      people={people}
+      label={t("pages:header.presence", {
+        names: people.map((person) => person.name).join(", "),
+      })}
+    />
   );
 }

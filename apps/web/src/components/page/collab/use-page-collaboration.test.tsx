@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import * as decoding from "lib0/decoding";
 import * as encoding from "lib0/encoding";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Awareness } from "y-protocols/awareness";
-import type * as Y from "yjs";
+import * as Y from "yjs";
+import { createMemoryBackend, offlineDocKey } from "@/lib/offline-docs/backend";
+import { openOfflineDoc } from "@/lib/offline-docs/offline-doc";
 import { CONTROL_MESSAGE_TYPE } from "./collab-protocol";
 import {
   type CollabProvider,
@@ -76,7 +78,10 @@ class FakeProvider {
 
 let provider: FakeProvider | null = null;
 
-function setup(userId = "me") {
+function setup(
+  userId = "me",
+  offlineBackend: ReturnType<typeof createMemoryBackend> | null = null,
+) {
   const queryClient = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -91,6 +96,7 @@ function setup(userId = "me") {
           provider = new FakeProvider(doc);
           return provider as unknown as CollabProvider;
         },
+        offlineBackend,
       }),
     { wrapper },
   );
@@ -260,5 +266,115 @@ describe("usePageCollaboration", () => {
     unmount();
     expect(fake.awareness.getLocalState()).toBeNull();
     expect(fake.destroy).toHaveBeenCalled();
+  });
+});
+
+describe("usePageCollaboration offline copy", () => {
+  const key = offlineDocKey("me", "page", "page_1");
+
+  /** A device copy of the page, synced once and maybe with offline edits. */
+  async function seed(text: string, dirty = false) {
+    const backend = createMemoryBackend();
+    const doc = new Y.Doc();
+    const copy = openOfflineDoc({
+      backend,
+      doc,
+      userId: "me",
+      kind: "page",
+      id: "page_1",
+      limits: { flushMs: 0 },
+    });
+    await copy.loaded;
+    doc.getText("t").insert(0, text);
+    copy.markSynced();
+    if (dirty) copy.markDirty();
+    await copy.destroy();
+    doc.destroy();
+    return backend;
+  }
+
+  function flushed() {
+    return new Promise((resolve) => setTimeout(resolve, 400));
+  }
+
+  it("opens the device's copy before connecting, and edits it offline", async () => {
+    const backend = await seed("stored", true);
+    const { result, provider: fake } = setup("me", backend);
+    expect(fake.connect).not.toHaveBeenCalled();
+    await waitFor(() => expect(fake.connect).toHaveBeenCalledTimes(1));
+    expect(result.current.hasLocalCopy).toBe(true);
+    expect(result.current.storedOnDevice).toBe(true);
+    // Edits from the last visit that never synced.
+    expect(result.current.pendingOffline).toBe(true);
+    expect(fake.doc.getText("t").toString()).toBe("stored");
+    expect(result.current.fallback).toBe(false);
+
+    act(() => fake.emit("sync", true));
+    expect(result.current.pendingOffline).toBe(false);
+    expect(result.current.offlineSyncedAt).not.toBeNull();
+    await flushed();
+    expect(backend.docs.get(key)?.dirty).toBe(false);
+  });
+
+  it("never falls back to the read-only stored copy while it has one", async () => {
+    const backend = await seed("stored");
+    const { result, provider: fake } = setup("me", backend);
+    await waitFor(() => expect(result.current.hasLocalCopy).toBe(true));
+    act(() => {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        fake.emit("connection-close", null);
+      }
+    });
+    expect(result.current.fallback).toBe(false);
+  });
+
+  it("writes offline edits to the device and marks them unsynced", async () => {
+    const backend = await seed("a");
+    const { result, provider: fake } = setup("me", backend);
+    await waitFor(() => expect(fake.connect).toHaveBeenCalled());
+    act(() => fake.doc.getText("t").insert(1, "b"));
+    expect(result.current.pendingOffline).toBe(true);
+    await flushed();
+    expect(backend.docs.get(key)?.dirty).toBe(true);
+
+    const restored = new Y.Doc();
+    for (const update of backend.updates.get(key) ?? []) {
+      Y.applyUpdate(restored, update);
+    }
+    expect(restored.getText("t").toString()).toBe("ab");
+  });
+
+  it.each([4403, 4404])(
+    "deletes the copy when close %i says access is gone",
+    async (code) => {
+      const backend = await seed("secret");
+      const { result, provider: fake } = setup("me", backend);
+      await waitFor(() => expect(fake.connect).toHaveBeenCalled());
+      act(() => fake.emit("closed", { code, reason: "" }));
+      await flushed();
+      expect(backend.docs.size).toBe(0);
+      expect(result.current.storedOnDevice).toBe(false);
+    },
+  );
+
+  it("deletes the copy when the server refuses the offline edits", async () => {
+    const backend = await seed("x", true);
+    const { provider: fake } = setup("me", backend);
+    await waitFor(() => expect(fake.connect).toHaveBeenCalled());
+    act(() => fake.control({ kind: "offline-rejected", reason: "readOnly" }));
+    await flushed();
+    expect(backend.docs.size).toBe(0);
+  });
+
+  it("goes offline at once when the browser loses the network", async () => {
+    const { provider: fake } = setup();
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    expect(fake.disconnect).toHaveBeenCalled();
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(fake.connect).toHaveBeenCalledTimes(2);
   });
 });

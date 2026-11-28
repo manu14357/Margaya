@@ -7,6 +7,13 @@ import { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
+import type { OfflineDocBackend } from "@/lib/offline-docs/backend";
+import {
+  getOfflineDocBackend,
+  OFFLINE_DOC_ORIGIN,
+  type OfflineDoc,
+  openOfflineDoc,
+} from "@/lib/offline-docs/offline-doc";
 import { collabColorKey } from "@/lib/pages/collab-colors";
 import { toast } from "@/lib/toast";
 import {
@@ -26,6 +33,22 @@ export type CollabStatus = "connecting" | "connected" | "disconnected";
 export const FIRST_SYNC_TIMEOUT_MS = 5000;
 /** Connection attempts that may fail before the stored-copy fallback. */
 export const MAX_FAILED_ATTEMPTS = 5;
+/** The socket waits at most this long for the device's copy to load. */
+export const OFFLINE_COPY_WAIT_MS = 1500;
+
+/** The device's copy, or nothing once `ms` have passed. */
+export function loadedWithin<T>(promise: Promise<T>, ms: number) {
+  return Promise.race([
+    promise,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
+/** Closes after which the device's copy of a document is deleted. */
+export function closeForgetsCopy(code: number): boolean {
+  // Hidden (4403), gone (4404) or too large to sync (4413, 1009).
+  return code === 4403 || code === 4404 || code === 4413 || code === 1009;
+}
 
 type MessageHandler = (
   encoder: unknown,
@@ -71,6 +94,8 @@ type Options = {
   resolveName: (userId: string) => string | null;
   /** Tests inject a fake provider. */
   createProvider?: (doc: Y.Doc, pageId: string) => CollabProvider;
+  /** Where the offline copy lives; null keeps none (tests inject one). */
+  offlineBackend?: OfflineDocBackend | null;
 };
 
 export type PageCollaboration = {
@@ -87,6 +112,12 @@ export type PageCollaboration = {
   terminal: { code: number; kind: TerminalKind } | null;
   /** Local edits made while disconnected, not yet synced. */
   pendingOffline: boolean;
+  /** The device's copy (synced before) is loaded: editable offline. */
+  hasLocalCopy: boolean;
+  /** Edits are kept on this device until they sync. */
+  storedOnDevice: boolean;
+  /** When offline edits last finished syncing (ms). */
+  offlineSyncedAt: number | null;
   presence: PresenceEntry[];
   /** When the server last saved the document (ms). */
   lastSavedAt: number | null;
@@ -113,6 +144,7 @@ export function usePageCollaboration({
   userId,
   resolveName,
   createProvider = createPageProvider,
+  offlineBackend = getOfflineDocBackend(),
 }: Options): PageCollaboration {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -123,6 +155,9 @@ export function usePageCollaboration({
   const [socketCanWrite, setSocketCanWrite] = useState<boolean | null>(null);
   const [terminal, setTerminal] = useState<PageCollaboration["terminal"]>(null);
   const [pendingOffline, setPendingOffline] = useState(false);
+  const [hasLocalCopy, setHasLocalCopy] = useState(false);
+  const [storedOnDevice, setStoredOnDevice] = useState(false);
+  const [offlineSyncedAt, setOfflineSyncedAt] = useState<number | null>(null);
   const [presence, setPresence] = useState<PresenceEntry[]>([]);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [saveError, setSaveError] = useState(false);
@@ -135,6 +170,10 @@ export function usePageCollaboration({
   resolveNameRef.current = resolveName;
   const createProviderRef = useRef(createProvider);
   createProviderRef.current = createProvider;
+  const offlineBackendRef = useRef(offlineBackend);
+  offlineBackendRef.current = offlineBackend;
+  const offlineRef = useRef<OfflineDoc | null>(null);
+  const pendingRef = useRef(false);
   const tRef = useRef(t);
   tRef.current = t;
 
@@ -162,7 +201,11 @@ export function usePageCollaboration({
           setSaveError(true);
           return;
         case "offline-rejected":
+          pendingRef.current = false;
           setPendingOffline(false);
+          // The refused edits must not come back with the next visit.
+          void offlineRef.current?.forget();
+          setStoredOnDevice(false);
           toast.error(
             translate(`pages:collab.offlineRejected.${message.reason}`, {
               defaultValue: translate("pages:collab.offlineRejected.readOnly"),
@@ -204,6 +247,13 @@ export function usePageCollaboration({
     if (!pageId || !userId) return;
     const doc = new Y.Doc();
     const provider = createProviderRef.current(doc, pageId);
+    const backend = offlineBackendRef.current;
+    const offline = backend
+      ? openOfflineDoc({ backend, doc, userId, kind: "page", id: pageId })
+      : null;
+    offlineRef.current = offline;
+    setStoredOnDevice(Boolean(offline));
+    let disposed = false;
     const awareness = provider.awareness;
     // Palette key only: the server refuses any other user field.
     awareness.setLocalStateField("user", {
@@ -223,18 +273,30 @@ export function usePageCollaboration({
       setSynced(state);
       if (!state) return;
       setHasSynced(true);
+      if (pendingRef.current) setOfflineSyncedAt(Date.now());
+      pendingRef.current = false;
       setPendingOffline(false);
       setFailedAttempts(0);
       setTimedOut(false);
+      offline?.markSynced();
     };
     const onConnectionClose = () => setFailedAttempts((count) => count + 1);
+    let ended = false;
     const onClosed = (event: { code: number }) => {
+      ended = true;
       setTerminal({ code: event.code, kind: terminalKind(event.code) });
       if (event.code === 4413 || event.code === 1009) setTooLarge(true);
+      if (closeForgetsCopy(event.code)) {
+        void offline?.forget();
+        setStoredOnDevice(false);
+      }
     };
     const onDocUpdate = (_update: Uint8Array, origin: unknown) => {
+      if (origin === OFFLINE_DOC_ORIGIN) return;
       if (origin !== provider && !provider.wsconnected) {
+        pendingRef.current = true;
         setPendingOffline(true);
+        offline?.markDirty();
       }
     };
     const onAwareness = () => {
@@ -247,6 +309,16 @@ export function usePageCollaboration({
       );
     };
 
+    // A socket notices a lost network only after half a minute without
+    // messages; the browser knows at once. Going offline right away shows
+    // "Offline" and keeps new edits as offline edits until the network is back.
+    let started = false;
+    const onOffline = () => provider.disconnect();
+    const onOnline = () => {
+      if (started && !ended) provider.connect();
+    };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
     provider.on("status", onStatus as never);
     provider.on("sync", onSync as never);
     provider.on("connection-close", onConnectionClose as never);
@@ -254,9 +326,31 @@ export function usePageCollaboration({
     doc.on("update", onDocUpdate);
     awareness.on("change", onAwareness);
     setSession({ doc, provider });
-    provider.connect();
+    const start = () => {
+      if (disposed) return;
+      started = true;
+      provider.connect();
+    };
+    if (offline) {
+      // The device's copy first, so the socket sends only what the server
+      // lacks; a slow or broken store never holds the page up for long.
+      void loadedWithin(offline.loaded, OFFLINE_COPY_WAIT_MS).then((copy) => {
+        if (disposed) return;
+        if (copy?.hasCopy) setHasLocalCopy(true);
+        if (copy?.dirty) {
+          pendingRef.current = true;
+          setPendingOffline(true);
+        }
+        start();
+      });
+    } else {
+      start();
+    }
 
     return () => {
+      disposed = true;
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
       provider.off("status", onStatus as never);
       provider.off("sync", onSync as never);
       provider.off("connection-close", onConnectionClose as never);
@@ -266,6 +360,10 @@ export function usePageCollaboration({
       delete provider.messageHandlers[CONTROL_MESSAGE_TYPE];
       awareness.setLocalState(null);
       provider.destroy();
+      // Pending writes are already batched; the doc may go now.
+      void offline?.destroy();
+      if (offlineRef.current === offline) offlineRef.current = null;
+      pendingRef.current = false;
       doc.destroy();
       setSession(null);
       setStatus("connecting");
@@ -274,6 +372,9 @@ export function usePageCollaboration({
       setSocketCanWrite(null);
       setTerminal(null);
       setPendingOffline(false);
+      setHasLocalCopy(false);
+      setStoredOnDevice(false);
+      setOfflineSyncedAt(null);
       setPresence([]);
       setLastSavedAt(null);
       setSaveError(false);
@@ -286,10 +387,10 @@ export function usePageCollaboration({
   // No first sync in time: the stored copy shows while retries go on.
   // biome-ignore lint/correctness/useExhaustiveDependencies: timerKey restarts the wait on retry
   useEffect(() => {
-    if (!session || hasSynced) return;
+    if (!session || hasSynced || hasLocalCopy) return;
     const timer = setTimeout(() => setTimedOut(true), FIRST_SYNC_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [session, hasSynced, timerKey]);
+  }, [session, hasSynced, hasLocalCopy, timerKey]);
 
   // Unsynced offline edits: the browser asks before the tab closes.
   useEffect(() => {
@@ -324,10 +425,17 @@ export function usePageCollaboration({
     canWrite: socketCanWrite ?? true,
     terminal,
     pendingOffline,
+    hasLocalCopy,
+    storedOnDevice,
+    offlineSyncedAt,
     presence,
     lastSavedAt,
     saveError,
-    fallback: !hasSynced && (timedOut || failedAttempts >= MAX_FAILED_ATTEMPTS),
+    // The device's copy, when there is one, stays live and editable instead.
+    fallback:
+      !hasSynced &&
+      !hasLocalCopy &&
+      (timedOut || failedAttempts >= MAX_FAILED_ATTEMPTS),
     failedAttempts,
     tooLarge,
     retry,
