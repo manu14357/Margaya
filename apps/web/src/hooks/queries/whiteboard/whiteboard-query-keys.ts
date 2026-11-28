@@ -23,8 +23,23 @@ export const whiteboardQueryKeys = {
   activities: () => ["whiteboard-activity"] as const,
   activity: (whiteboardId: string) =>
     ["whiteboard-activity", whiteboardId] as const,
+  // One board's saved versions (the version history panel).
+  allVersions: () => ["whiteboard-versions"] as const,
+  versions: (whiteboardId: string) =>
+    ["whiteboard-versions", whiteboardId] as const,
   // Boards holding a task's card; any content save can add or drop one.
   taskBoards: () => ["task-whiteboards"] as const,
   taskBoard: (taskId: string) => ["task-whiteboards", taskId] as const,
   public: (token: string) => ["public-whiteboard", token] as const,
+  // Live data of the pages a board's page cards link, for this viewer.
+  allPageCards: () => ["whiteboard-page-cards"] as const,
+  // Page notes (pages shown with their content) add their ids at the end.
+  pageCards: (
+    whiteboardId: string,
+    pageIds: readonly string[],
+    noteIds: readonly string[] = [],
+  ) =>
+    noteIds.length > 0
+      ? (["whiteboard-page-cards", whiteboardId, pageIds, noteIds] as const)
+      : (["whiteboard-page-cards", whiteboardId, pageIds] as const),
 };

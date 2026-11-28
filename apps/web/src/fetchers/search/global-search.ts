@@ -12,6 +12,7 @@ type SearchParams = {
     | "comments"
     | "activities"
     | "pages"
+    | "whiteboards"
     | "cycles"
     | "modules"
     | "views"

@@ -10,7 +10,7 @@ export type AskRequest = InferRequestType<
   (typeof client)["ai"]["ask"]["$post"]
 >["json"];
 
-export type AskSourceKind = "task" | "page" | "comment" | "web";
+export type AskSourceKind = "task" | "page" | "comment" | "web" | "whiteboard";
 
 export type AskSource = {
   /** The citation token without brackets: "T:WEB-12". */
@@ -27,7 +27,13 @@ export type AskSource = {
   updatedAt: string | null;
 };
 
-const KINDS: readonly string[] = ["task", "page", "comment", "web"];
+const KINDS: readonly string[] = [
+  "task",
+  "page",
+  "comment",
+  "web",
+  "whiteboard",
+];
 
 function isExternalUrl(value: string): boolean {
   try {

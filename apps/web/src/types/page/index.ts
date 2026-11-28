@@ -35,7 +35,7 @@ export type DeletedPage = InferResponseType<
 >;
 
 /** The Pages list tabs (`?tab=`). */
-export type PageListTab = "public" | "private" | "archived";
+export type PageListTab = "public" | "private" | "journal" | "archived";
 
 export type PageComment = InferResponseType<
   (typeof client)["page"][":id"]["comments"]["$get"],
@@ -49,3 +49,6 @@ export type PageSubscription = InferResponseType<
 
 /** The editor side panel tabs (`?panel=`). */
 export type PagePanel = "outline" | "info" | "comments" | "history";
+
+/** A page shows as the page or as its canvas (page-canvas). */
+export type PageView = "page" | "canvas";

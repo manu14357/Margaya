@@ -34,6 +34,8 @@ const ACTOR_TYPES = new Set([
   "page_mention",
   "page_comment",
   "page_updated",
+  "whiteboard_mention",
+  "whiteboard_comment",
   "ai_approval_requested",
   "ai_agent_reply",
   "project_update_posted",
@@ -60,6 +62,8 @@ const TITLE_KEYS: Record<string, string> = {
   page_mention: "notifications:events.page_mention.title",
   page_comment: "notifications:events.page_comment.title",
   page_updated: "notifications:events.page_updated.title",
+  whiteboard_mention: "notifications:events.whiteboard_mention.title",
+  whiteboard_comment: "notifications:events.whiteboard_comment.title",
   project_update_posted: "projectUpdates:notifications.posted.title",
   project_update_comment: "projectUpdates:notifications.comment.title",
   project_update_reminder: "projectUpdates:notifications.reminder.title",
@@ -76,6 +80,8 @@ const CONTENT_KEYS: Record<string, string> = {
   page_mention: "notifications:events.page_mention.content",
   page_comment: "notifications:events.page_comment.content",
   page_updated: "notifications:events.page_updated.content",
+  whiteboard_mention: "notifications:events.whiteboard_mention.content",
+  whiteboard_comment: "notifications:events.whiteboard_comment.content",
   task_created: "notifications:events.task_created.content",
   workspace_created: "notifications:events.workspace_created.content",
   task_assignee_changed: "notifications:events.task_assignee_changed.content",
@@ -392,6 +398,24 @@ export function getPageNotificationTarget(
   return projectId && pageId ? { projectId, pageId } : null;
 }
 
+/** Notifications about a whiteboard's comments; they open the board. */
+const WHITEBOARD_TYPES = new Set(["whiteboard_mention", "whiteboard_comment"]);
+
+/** A whiteboard notification opens the board: its project and id. */
+export function getWhiteboardNotificationTarget(
+  notification: NotificationTextSource & {
+    resourceType?: string | null;
+    resourceId?: string | null;
+  },
+): { projectId: string; whiteboardId: string } | null {
+  if (!WHITEBOARD_TYPES.has(notification.type)) return null;
+  const eventData = getEventDataRecord(notification.eventData);
+  const projectId = stringField(eventData, "projectId");
+  const whiteboardId =
+    notification.resourceType === "whiteboard" ? notification.resourceId : null;
+  return projectId && whiteboardId ? { projectId, whiteboardId } : null;
+}
+
 /** A comment notification opens the page's Comments panel. */
 export function pageNotificationSearch(notification: { type: string }): {
   panel?: "comments";
@@ -492,6 +516,22 @@ export function getNotificationVerb(
         ? t("notifications:inbox.verbs.page_comment_titled", { pageTitle })
         : t("notifications:inbox.verbs.page_comment");
     }
+    case "whiteboard_mention":
+    case "whiteboard_comment": {
+      const whiteboardTitle = stringField(eventData, "whiteboardTitle")?.trim();
+      if (notification.type === "whiteboard_mention") {
+        return whiteboardTitle
+          ? t("notifications:inbox.verbs.whiteboard_mention_titled", {
+              whiteboardTitle,
+            })
+          : t("notifications:inbox.verbs.whiteboard_mention");
+      }
+      return whiteboardTitle
+        ? t("notifications:inbox.verbs.whiteboard_comment_titled", {
+            whiteboardTitle,
+          })
+        : t("notifications:inbox.verbs.whiteboard_comment");
+    }
     case "project_update_posted":
       return t("projectUpdates:notifications.posted.verb", {
         projectName: stringField(eventData, "projectName") ?? "",
@@ -590,7 +630,8 @@ export function getNotificationPreview(
   if (
     notification.type !== "task_comment" &&
     notification.type !== "task_mention" &&
-    notification.type !== "page_comment"
+    notification.type !== "page_comment" &&
+    notification.type !== "whiteboard_comment"
   ) {
     return null;
   }

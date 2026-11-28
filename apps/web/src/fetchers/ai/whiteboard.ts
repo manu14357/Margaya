@@ -17,6 +17,15 @@ export type WhiteboardSummarizeRequest = InferRequestType<
   WhiteboardAiClient["summarize"]["$post"]
 >["json"];
 
+export type WhiteboardMindMapRequest = InferRequestType<
+  WhiteboardAiClient["mindmap"]["$post"]
+>["json"];
+
+export type WhiteboardAiMindMap = InferResponseType<
+  WhiteboardAiClient["mindmap"]["$post"],
+  200
+>;
+
 export type WhiteboardAiIdeas = InferResponseType<
   WhiteboardAiClient["brainstorm"]["$post"],
   200
@@ -72,6 +81,18 @@ export async function summarizeWhiteboard(input: {
 }): Promise<WhiteboardAiSummary> {
   return ok<WhiteboardAiSummary>(
     await client.ai.whiteboard[":id"].summarize.$post({
+      param: { id: input.whiteboardId },
+      json: input.json,
+    }),
+  );
+}
+
+export async function mindMapWhiteboard(input: {
+  whiteboardId: string;
+  json: WhiteboardMindMapRequest;
+}): Promise<WhiteboardAiMindMap> {
+  return ok<WhiteboardAiMindMap>(
+    await client.ai.whiteboard[":id"].mindmap.$post({
       param: { id: input.whiteboardId },
       json: input.json,
     }),

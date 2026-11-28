@@ -45,6 +45,12 @@ export type WhiteboardActivityPage = InferResponseType<
 
 export type WhiteboardActivityEntry = WhiteboardActivityPage["items"][number];
 
+/** A saved version of a board, without its content. */
+export type WhiteboardVersion = InferResponseType<
+  Api[":id"]["versions"]["$get"],
+  200
+>["versions"][number];
+
 /** The list's sort (stored per browser). */
 export type WhiteboardSortField = "updatedAt" | "createdAt" | "title";
 export type WhiteboardSort = {

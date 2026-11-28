@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { publicBoardKeys } from "@/hooks/queries/public-board/public-board-keys";
 import { authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
+import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
 
 /**
  * Continue as a guest in place (no navigation) and sign out from the
@@ -46,7 +47,9 @@ export function usePublicBoardSession(token: string) {
     mutationFn: async () => {
       const result = await authClient.signOut();
       if (result.error) throw new Error(result.error.message ?? "");
-      // Same session as the app's: the desktop app signs out too.
+      // Same session as the app's: the desktop app signs out too, and the
+      // offline copies of pages and boards go.
+      void clearOfflineDocs();
       notifyDesktopSignedOut();
     },
     onSuccess: () => void refresh(),
