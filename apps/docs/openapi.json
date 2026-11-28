@@ -1933,7 +1933,7 @@
             "items": {
               "$ref": "#/components/schemas/WhiteboardElement"
             },
-            "description": "Live elements. Image elements reference /public-whiteboard/{token}/assets/{assetId}; editor ids are left out."
+            "description": "Live elements. Image and file card elements reference /public-whiteboard/{token}/assets/{assetId}; editor ids are left out."
           },
           "settings": {
             "$ref": "#/components/schemas/WhiteboardSettings"
@@ -1944,6 +1944,33 @@
               "$ref": "#/components/schemas/WhiteboardTaskCard"
             },
             "description": "Task cards by task id: a snapshot of the board's tasks in its own project. Cards of other tasks have no entry."
+          },
+          "pages": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "publicToken": {
+                  "type": "string",
+                  "description": "The page's own public link token."
+                }
+              },
+              "required": [
+                "title",
+                "icon",
+                "publicToken"
+              ]
+            },
+            "description": "Page cards by page id: only pages that are published themselves (in the board's workspace, not archived), with their title and emoji, never their text. Cards of other pages have no entry."
           },
           "updatedAt": {
             "type": "string",
@@ -4963,10 +4990,10 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment, task_updated, intake_accepted, intake_declined, intake_duplicate, page_mention, page_comment, page_updated, project_update_posted, project_update_comment, project_update_reminder (resourceType project), automation_notice (an automation rule's notify action; eventData.ruleName, eventData.message)."
+            "description": "One of: info, task_created, workspace_created, task_status_changed, task_assignee_changed, time_entry_created, due_date_reminder, task_overdue, task_mention, task_comment, task_updated, intake_accepted, intake_declined, intake_duplicate, page_mention, page_comment, page_updated, whiteboard_mention, whiteboard_comment, project_update_posted, project_update_comment, project_update_reminder (resourceType project), automation_notice (an automation rule's notify action; eventData.ruleName, eventData.message)."
           },
           "eventData": {
-            "description": "Type-specific payload. Task notifications carry { taskTitle, taskKey, projectId, workspaceId, actorName }, plus { oldStatus, newStatus } for status changes (and integration { source, login } when an integration webhook made it, with actorName set to that account or the integration's name), { commenterName, commentId, commentPreview } for comments, { mentionerName, source, commentId, commentPreview } for mentions, { field, oldValue, newValue } for task_updated (field is priority, dueDate or title), { leadTimeMinutes, dueDate, dueDay } for reminders (dueDay is the due date's day in the recipient's time zone), { pageTitle, mentionerName, projectId, workspaceId } for page_mention, { pageTitle, commenterName, commentId, commentPreview, projectId, workspaceId } for page_comment, and { pageTitle, editorName, projectId, workspaceId } for page_updated (all resourceType page), { updateId, projectId, workspaceId, projectName, health, authorName, summaryPreview } for project_update_posted, { updateId, commentId, projectId, workspaceId, projectName, commenterName, commentPreview } for project_update_comment, and { projectId, workspaceId, projectName } for project_update_reminder (all resourceType project)."
+            "description": "Type-specific payload. Task notifications carry { taskTitle, taskKey, projectId, workspaceId, actorName }, plus { oldStatus, newStatus } for status changes (and integration { source, login } when an integration webhook made it, with actorName set to that account or the integration's name), { commenterName, commentId, commentPreview } for comments, { mentionerName, source, commentId, commentPreview } for mentions, { field, oldValue, newValue } for task_updated (field is priority, dueDate or title), { leadTimeMinutes, dueDate, dueDay } for reminders (dueDay is the due date's day in the recipient's time zone), { pageTitle, mentionerName, projectId, workspaceId } for page_mention, { pageTitle, commenterName, commentId, threadId, commentPreview, projectId, workspaceId } for page_comment, and { pageTitle, editorName, projectId, workspaceId } for page_updated (all resourceType page), { whiteboardTitle, mentionerName, threadId, commentId, projectId, workspaceId } for whiteboard_mention and { whiteboardTitle, commenterName, threadId, commentId, commentPreview, projectId, workspaceId } for whiteboard_comment (resourceType whiteboard), { updateId, projectId, workspaceId, projectName, health, authorName, summaryPreview } for project_update_posted, { updateId, commentId, projectId, workspaceId, projectName, commenterName, commentPreview } for project_update_comment, and { projectId, workspaceId, projectName } for project_update_reminder (all resourceType project)."
           },
           "isRead": {
             "type": [
@@ -5627,6 +5654,7 @@
               "comment",
               "activity",
               "page",
+              "whiteboard",
               "cycle",
               "module",
               "view",
@@ -5642,7 +5670,7 @@
           },
           "content": {
             "type": "string",
-            "description": "Matched body text, for comment and activity results. Activities get a rendered summary such as `changed status from Todo to In Progress`; a task in a project the caller can't see reads `a task in another project`. Pages get a snippet of about 160 characters around the first match."
+            "description": "Matched body text, for comment and activity results. Activities get a rendered summary such as `changed status from Todo to In Progress`; a task in a project the caller can't see reads `a task in another project`. Pages and whiteboards get a snippet of about 160 characters around the first match."
           },
           "projectId": {
             "type": "string"
@@ -5733,7 +5761,7 @@
           "text",
           "highlights"
         ],
-        "description": "For task, comment and page results: highlighted body text around the match."
+        "description": "For task, comment, page and whiteboard results: highlighted body text around the match."
       },
       "GitHubAppInfo": {
         "type": "object",
@@ -10284,7 +10312,8 @@
               "cycle",
               "module",
               "view",
-              "page"
+              "page",
+              "whiteboard"
             ]
           },
           "entityId": {
@@ -10324,7 +10353,8 @@
               "cycle",
               "module",
               "view",
-              "page"
+              "page",
+              "whiteboard"
             ]
           },
           "id": {
@@ -10439,7 +10469,8 @@
               "cycle",
               "module",
               "view",
-              "page"
+              "page",
+              "whiteboard"
             ]
           },
           "entityId": {
@@ -19234,6 +19265,21 @@
           "isFullWidth": {
             "type": "boolean"
           },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace page tags on the page (see the Page tags routes), in the order they were added."
+          },
+          "journalDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a daily journal entry: the owner's calendar day (YYYY-MM-DD). Journal entries are private by default and listed in the project's Journal.",
+            "example": "2026-11-27"
+          },
           "createdById": {
             "type": [
               "string",
@@ -19301,6 +19347,8 @@
           "lockedAt",
           "archivedAt",
           "isFullWidth",
+          "tagIds",
+          "journalDate",
           "createdById",
           "updatedById",
           "createdAt",
@@ -19658,6 +19706,13 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/WhiteboardCapabilities"
+          },
+          "canvasPageId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set when the board is a page's canvas: the id of that page. Page canvases are left out of board lists."
           }
         },
         "required": [
@@ -20807,6 +20862,21 @@
           "isFullWidth": {
             "type": "boolean"
           },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace page tags on the page (see the Page tags routes), in the order they were added."
+          },
+          "journalDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a daily journal entry: the owner's calendar day (YYYY-MM-DD). Journal entries are private by default and listed in the project's Journal.",
+            "example": "2026-11-27"
+          },
           "createdById": {
             "type": [
               "string",
@@ -20848,6 +20918,8 @@
           "lockedAt",
           "archivedAt",
           "isFullWidth",
+          "tagIds",
+          "journalDate",
           "createdById",
           "updatedById",
           "createdAt",
@@ -21335,6 +21407,290 @@
           "contentMarkdown"
         ]
       },
+      "CommentThreadList": {
+        "type": "object",
+        "properties": {
+          "canComment": {
+            "type": "boolean",
+            "description": "The caller may start threads, reply, react, resolve and reopen."
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentThread"
+            },
+            "description": "Oldest first."
+          }
+        },
+        "required": [
+          "canComment",
+          "threads"
+        ]
+      },
+      "CommentThread": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "page",
+              "whiteboard"
+            ]
+          },
+          "pageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whiteboardId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "anchorKind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "text",
+              "block",
+              "board",
+              "element",
+              "point"
+            ]
+          },
+          "anchor": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "elementId": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "description": "Text and block anchors: Yjs relative positions into the page's document. Element and point anchors: board coordinates and the element."
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "image": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "image"
+            ]
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "resolvedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "image": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "image"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The last reply, edit, resolve or reopen."
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreadComment"
+            },
+            "description": "Oldest first; the first one opened the thread."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "The caller started the thread (with the edit permission), or moderates."
+          }
+        },
+        "required": [
+          "id",
+          "targetType",
+          "pageId",
+          "whiteboardId",
+          "anchorKind",
+          "anchor",
+          "quote",
+          "createdBy",
+          "resolvedAt",
+          "resolvedBy",
+          "createdAt",
+          "updatedAt",
+          "comments",
+          "canDelete"
+        ]
+      },
+      "ThreadComment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The author, or null when their account was deleted."
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "image": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "image"
+            ],
+            "description": "The author, or null when their account was deleted."
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionGroup"
+            }
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "The caller wrote it and may still comment here."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "A reply the caller wrote (with the edit permission), or the caller moderates. The first comment goes with its thread."
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "userId",
+          "content",
+          "createdAt",
+          "updatedAt",
+          "user",
+          "reactions",
+          "canEdit",
+          "canDelete"
+        ]
+      },
+      "DeletedCommentThread": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "DeletedThreadComment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "threadId"
+        ]
+      },
       "PageCommentList": {
         "type": "array",
         "items": {
@@ -21491,6 +21847,456 @@
           "filename",
           "contentType",
           "size"
+        ]
+      },
+      "LinkPreview": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The URL that was asked for."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "og:title, twitter:title or the <title>, at most 300 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "og:description or the description meta tag, at most 500 characters."
+          },
+          "siteName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "og:site_name, at most 100 characters."
+          },
+          "iconUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The page's icon link, else /favicon.ico of its origin. Absolute http(s)."
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "og:image or twitter:image, absolute http(s), or null."
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "description",
+          "siteName",
+          "iconUrl",
+          "imageUrl"
+        ]
+      },
+      "PageTag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "gray",
+              "dark-gray",
+              "purple",
+              "teal",
+              "green",
+              "yellow",
+              "orange",
+              "pink",
+              "red"
+            ]
+          },
+          "createdById": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "name",
+          "color",
+          "createdById",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "A workspace-wide page tag."
+      },
+      "PageTagIds": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "pageId",
+          "tagIds"
+        ],
+        "description": "The page's tags after the change."
+      },
+      "DeletedPageTag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "PageCollection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/PageCollectionRules"
+          },
+          "includedPageIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedPageIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "ownerId",
+          "name",
+          "rules",
+          "includedPageIds",
+          "excludedPageIds",
+          "position",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "A personal saved page list: pages matching its rules plus the ones added by hand, minus the ones left out."
+      },
+      "PageCollectionRules": {
+        "type": "object",
+        "properties": {
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50,
+            "description": "Pages carrying these workspace tags (any of them, or all with tagMode all)."
+          },
+          "tagMode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "all"
+            ]
+          },
+          "createdByIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50,
+            "description": "Pages owned by these people (shown as Created by)."
+          },
+          "projectIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50,
+            "description": "Pages in these projects."
+          },
+          "updatedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Pages updated within the last N days."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Every rule that is set must match; within a list any value matches (tags: all of them with tagMode all). No rules: only the pages added by hand."
+      },
+      "PageCollectionPages": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/PageCollection"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageCollectionPage"
+            },
+            "description": "Up to 200 pages the caller can see, most recently updated first. Archived pages, trashed ones and pages in projects with Pages off are left out."
+          }
+        },
+        "required": [
+          "collection",
+          "pages"
+        ]
+      },
+      "PageCollectionPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "logoKind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "emoji",
+              "icon",
+              null
+            ]
+          },
+          "logoValue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "journalDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Added by hand (it may match the rules too)."
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "title",
+          "logoKind",
+          "logoValue",
+          "access",
+          "ownerId",
+          "tagIds",
+          "journalDate",
+          "archivedAt",
+          "createdAt",
+          "updatedAt",
+          "manual"
+        ]
+      },
+      "DeletedPageCollection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "JournalDay": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "boolean",
+            "description": "Whether this call created the entry."
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "created",
+          "page"
+        ]
+      },
+      "PageCanvas": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string"
+          },
+          "whiteboardId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The page's canvas board; null until someone opens the page as a canvas, or when the caller can't read boards here."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "page",
+              "canvas"
+            ],
+            "description": "How the caller last viewed this page (page by default)."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "The project has Whiteboards on and the caller has whiteboard:read, so the page can show as a canvas."
+          },
+          "canCreate": {
+            "type": "boolean",
+            "description": "There is no canvas yet and the caller may create it: whiteboard:create and the right to edit the page."
+          }
+        },
+        "required": [
+          "pageId",
+          "whiteboardId",
+          "mode",
+          "available",
+          "canCreate"
+        ]
+      },
+      "EnsuredPageCanvas": {
+        "type": "object",
+        "properties": {
+          "whiteboardId": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "Whether this call created the canvas."
+          }
+        },
+        "required": [
+          "whiteboardId",
+          "created"
+        ]
+      },
+      "PageViewMode": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "page",
+              "canvas"
+            ],
+            "description": "How the page shows: as the page, or as its canvas."
+          }
+        },
+        "required": [
+          "mode"
         ]
       },
       "WhiteboardList": {
@@ -21911,6 +22717,229 @@
           "icon"
         ]
       },
+      "WhiteboardVersionList": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardVersion"
+            }
+          }
+        },
+        "required": [
+          "versions"
+        ]
+      },
+      "WhiteboardVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "whiteboardId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual",
+              "restore"
+            ],
+            "description": "auto: the board as it was before an editing session (at most one every 10 minutes); manual: saved by someone; restore: the content a restore put back."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of a manual version, if any."
+          },
+          "createdById": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who saved it: the last editor for automatic versions, the person who saved or restored otherwise."
+          },
+          "contributorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Everyone whose edits the version holds, as far as known."
+          },
+          "elementCount": {
+            "type": "integer"
+          },
+          "restoredFromId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For restore versions, the version that was restored."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether the caller may delete it: manual versions only, by the person who saved it (with whiteboard:update) or with whiteboard:delete."
+          }
+        },
+        "required": [
+          "id",
+          "whiteboardId",
+          "kind",
+          "name",
+          "createdById",
+          "contributorIds",
+          "elementCount",
+          "restoredFromId",
+          "savedAt",
+          "createdAt",
+          "canDelete"
+        ]
+      },
+      "WhiteboardVersionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "whiteboardId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual",
+              "restore"
+            ],
+            "description": "auto: the board as it was before an editing session (at most one every 10 minutes); manual: saved by someone; restore: the content a restore put back."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of a manual version, if any."
+          },
+          "createdById": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who saved it: the last editor for automatic versions, the person who saved or restored otherwise."
+          },
+          "contributorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Everyone whose edits the version holds, as far as known."
+          },
+          "elementCount": {
+            "type": "integer"
+          },
+          "restoredFromId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For restore versions, the version that was restored."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether the caller may delete it: manual versions only, by the person who saved it (with whiteboard:update) or with whiteboard:delete."
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardElement"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WhiteboardSettings"
+          }
+        },
+        "required": [
+          "id",
+          "whiteboardId",
+          "kind",
+          "name",
+          "createdById",
+          "contributorIds",
+          "elementCount",
+          "restoredFromId",
+          "savedAt",
+          "createdAt",
+          "canDelete",
+          "elements",
+          "settings"
+        ]
+      },
+      "WhiteboardVersionRestore": {
+        "type": "object",
+        "properties": {
+          "restored": {
+            "type": "boolean",
+            "description": "False when the board already showed the version's content (nothing changed)."
+          },
+          "version": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardVersion"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The new restore version; null when nothing changed."
+              }
+            ]
+          },
+          "contentVersion": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "restored",
+          "version",
+          "contentVersion"
+        ]
+      },
+      "DeletedWhiteboardVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "whiteboardId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "whiteboardId"
+        ]
+      },
       "WhiteboardActivityPage": {
         "type": "object",
         "properties": {
@@ -22155,33 +23184,78 @@
         ]
       },
       "WhiteboardAssetUploadInput": {
-        "type": "object",
-        "properties": {
-          "filename": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 255
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image"
+                ],
+                "description": "image (the default): a PNG, JPEG, GIF or WebP picture shown on the board."
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/gif",
+                  "image/webp"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "filename",
+              "contentType",
+              "size"
+            ],
+            "additionalProperties": false
           },
-          "contentType": {
-            "type": "string",
-            "enum": [
-              "image/png",
-              "image/jpeg",
-              "image/gif",
-              "image/webp"
-            ]
-          },
-          "size": {
-            "type": "integer",
-            "exclusiveMinimum": 0
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "file"
+                ],
+                "description": "file: any other file, shown as a file card that downloads it."
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "contentType": {
+                "type": "string",
+                "maxLength": 255,
+                "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i",
+                "description": "The file's media type, e.g. application/pdf. Files are always served as downloads."
+              },
+              "size": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "filename",
+              "contentType",
+              "size"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "filename",
-          "contentType",
-          "size"
-        ],
-        "additionalProperties": false
+        ]
       },
       "WhiteboardAsset": {
         "type": "object",
@@ -22226,38 +23300,205 @@
         ]
       },
       "FinalizeWhiteboardAssetInput": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image"
+                ],
+                "description": "image (the default): a PNG, JPEG, GIF or WebP picture shown on the board."
+              },
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/gif",
+                  "image/webp"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "width": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000,
+                "description": "The image's width in pixels, used when the server can't read it from the file."
+              },
+              "height": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "contentType",
+              "size"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "file"
+                ],
+                "description": "file: any other file, shown as a file card that downloads it."
+              },
+              "contentType": {
+                "type": "string",
+                "maxLength": 255,
+                "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i",
+                "description": "The file's media type, e.g. application/pdf. Files are always served as downloads."
+              },
+              "size": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "contentType",
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "WhiteboardPageCards": {
         "type": "object",
         "properties": {
-          "contentType": {
-            "type": "string",
-            "enum": [
-              "image/png",
-              "image/jpeg",
-              "image/gif",
-              "image/webp"
-            ]
-          },
-          "size": {
-            "type": "integer",
-            "exclusiveMinimum": 0
-          },
-          "width": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 100000,
-            "description": "The image's width in pixels, used when the server can't read it from the file."
-          },
-          "height": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 100000
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardPageCard"
+            }
           }
         },
         "required": [
-          "contentType",
-          "size"
-        ],
-        "additionalProperties": false
+          "cards"
+        ]
+      },
+      "WhiteboardPageCard": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "May be empty (shown as Untitled)."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The page's emoji, or null."
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The start of the page's text, at most 240 characters plus an ellipsis."
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhiteboardPageNoteBlock"
+            },
+            "description": "Page notes only (ids listed in notes): the page's content as note blocks, at most 400 blocks and 20,000 characters."
+          },
+          "blockSources": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Per block, the index of the page's top-level block it came from."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "The page holds more than the blocks sent."
+          }
+        },
+        "required": [
+          "pageId",
+          "projectId",
+          "title",
+          "icon",
+          "excerpt"
+        ]
+      },
+      "WhiteboardPageNoteBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "heading",
+              "bulleted",
+              "numbered",
+              "todo",
+              "quote",
+              "code"
+            ]
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "marks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "bold",
+                      "italic",
+                      "underline",
+                      "strike",
+                      "code"
+                    ]
+                  }
+                },
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          "level": {
+            "type": "integer"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "indent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "spans"
+        ]
       },
       "WebhookEventCatalog": {
         "type": "object",
@@ -26712,7 +27953,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "The citation token the answer uses inside square brackets: T:<task key> for a task, P:<page title> for a page, C:<task key>/<comment id prefix> for a comment, W:<n> for a web search result, D:<n> for a section of Margaya's documentation (kind web, linking to the docs site).",
+            "description": "The citation token the answer uses inside square brackets: T:<task key> for a task, P:<page title> for a page, B:<board title> for a whiteboard, C:<task key>/<comment id prefix> for a comment, W:<n> for a web search result, D:<n> for a section of Margaya's documentation (kind web, linking to the docs site).",
             "example": "T:WEB-12"
           },
           "kind": {
@@ -26721,7 +27962,8 @@
               "task",
               "page",
               "comment",
-              "web"
+              "web",
+              "whiteboard"
             ]
           },
           "id": {
@@ -26729,7 +27971,7 @@
           },
           "title": {
             "type": "string",
-            "description": "The task key and title, the page title, or the commented task."
+            "description": "The task key and title, the page or whiteboard title, or the commented task."
           },
           "url": {
             "type": "string",
@@ -28155,15 +29397,22 @@
               "fix",
               "translate",
               "custom",
-              "draft"
+              "draft",
+              "tone",
+              "continue",
+              "explain",
+              "outline",
+              "todo",
+              "table",
+              "brainstorm",
+              "write"
             ],
-            "description": "summarize, improve (writing), shorter, longer, fix (spelling and grammar), translate (needs language), custom (needs instruction) or draft (write a task description from its title and notes)."
+            "description": "Edits of the passage: summarize, improve (writing), shorter, longer, fix (spelling and grammar), translate (needs language), tone (rewrite in the given tone; needs a tone other than default), custom (needs instruction) or draft (write a task description from its title and notes). New writing from the passage: continue (writing on from where the passage ends), explain, outline, todo (a task list), table or brainstorm (ideas). write (needs instruction) writes what the instruction asks, with the passage as optional context."
           },
           "text": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 20000,
-            "description": "The selected text or block, as Markdown."
+            "description": "The selected text or block, as Markdown. For continue, the document up to the cursor. May be empty only for write."
           },
           "language": {
             "type": "string",
@@ -28195,16 +29444,18 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500,
-            "description": "custom: what to do with the text, in the caller's words."
+            "description": "custom and write: what to do or write, in the caller's words."
           },
           "tone": {
             "type": "string",
             "enum": [
               "default",
               "professional",
-              "casual"
+              "casual",
+              "friendly",
+              "confident"
             ],
-            "description": "Tone of the rewrite for improve, shorter, longer, custom and draft: default (keep the passage's tone), professional or casual. Ignored by the other actions."
+            "description": "Tone of the writing for improve, shorter, longer, custom, draft, tone, continue and write: default (keep the passage's tone), professional, casual, friendly or confident. Ignored by the other actions."
           },
           "locale": {
             "type": "string",
@@ -37264,6 +38515,63 @@
         ],
         "additionalProperties": false
       },
+      "WhiteboardAiMindMap": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The topic, one line."
+                },
+                "depth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "0 for the root (always the first topic), 1 for its branches, and so on; never more than one deeper than the topic before."
+                }
+              },
+              "required": [
+                "text",
+                "depth"
+              ]
+            },
+            "description": "The mind map as an outline in reading order: the root first, each topic followed by the topics below it."
+          }
+        },
+        "required": [
+          "topics"
+        ]
+      },
+      "WhiteboardAiMindMapInput": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 500,
+            "description": "The topic of the mind map in the caller's words, for example: launch plan for the mobile app."
+          },
+          "branches": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8,
+            "description": "How many main branches the root should get (2 to 8, default 5)."
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$",
+            "description": "The caller's UI language; the answer is written in it. Defaults to the language saved in the caller's profile."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
       "WhiteboardAiGroups": {
         "type": "object",
         "properties": {
@@ -40083,8 +41391,8 @@
         "tags": [
           "Public whiteboards"
         ],
-        "summary": "Get a public whiteboard image",
-        "description": "An image the published whiteboard shows. Images of other boards, or no longer on this one, are never served.",
+        "summary": "Get a public whiteboard image or file",
+        "description": "An image or file card the published whiteboard shows. Images are served inline; files as application/octet-stream attachments. Assets of other boards, or no longer on this one, are never served.",
         "security": [],
         "parameters": [
           {
@@ -40108,9 +41416,15 @@
         ],
         "responses": {
           "200": {
-            "description": "The image",
+            "description": "The image or file",
             "content": {
               "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/octet-stream": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -40119,7 +41433,85 @@
             }
           },
           "404": {
-            "description": "Unknown link, or not an image of this whiteboard",
+            "description": "Unknown link, or not an image or file of this whiteboard",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; see Retry-After",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public-whiteboard/{token}/preview.svg": {
+      "get": {
+        "operationId": "getPublicWhiteboardPreview",
+        "tags": [
+          "Public whiteboards"
+        ],
+        "summary": "Get a public whiteboard preview",
+        "description": "A standalone SVG image of the published whiteboard, or with frame=<id> of one frame and what it holds, for public pages that embed it. Task cards show what the public link shows; page cards show only pages that are published themselves, without their text. Images show as placeholders.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The whiteboard's public link token."
+            },
+            "required": true,
+            "description": "The whiteboard's public link token.",
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Show only this frame and what it holds (a frame embedded in a page). An unknown or deleted frame draws an empty image."
+            },
+            "required": false,
+            "description": "Show only this frame and what it holds (a frame embedded in a page). An unknown or deleted frame draws an empty image.",
+            "name": "frame",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Any value; changing it (the content version) busts caches."
+            },
+            "required": false,
+            "description": "Any value; changing it (the content version) busts caches.",
+            "name": "v",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or revoked link, or the workspace no longer allows public pages",
             "content": {
               "text/plain": {
                 "schema": {
@@ -50964,7 +52356,7 @@
           "Search"
         ],
         "summary": "Global search",
-        "description": "Search across tasks, projects, workspaces, comments, activities, pages, cycles, modules, saved views and intake requests in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment and page results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
+        "description": "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views and intake requests in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
         "parameters": [
           {
             "schema": {
@@ -50987,6 +52379,7 @@
                 "comments",
                 "activities",
                 "pages",
+                "whiteboards",
                 "cycles",
                 "modules",
                 "views",
@@ -59195,7 +60588,8 @@
                       "cycle",
                       "module",
                       "view",
-                      "page"
+                      "page",
+                      "whiteboard"
                     ],
                     "description": "What the favorite points at. Types whose feature has not shipped yet are rejected as unsupported."
                   },
@@ -59368,7 +60762,8 @@
                 "cycle",
                 "module",
                 "view",
-                "page"
+                "page",
+                "whiteboard"
               ],
               "description": "What the favorite points at. Types whose feature has not shipped yet are rejected as unsupported."
             },
@@ -59530,7 +60925,8 @@
                       "cycle",
                       "module",
                       "view",
-                      "page"
+                      "page",
+                      "whiteboard"
                     ],
                     "description": "What was visited. Types whose feature has not shipped yet are rejected as unsupported."
                   },
@@ -59629,7 +61025,8 @@
                 "cycle",
                 "module",
                 "view",
-                "page"
+                "page",
+                "whiteboard"
               ],
               "description": "What was visited. Types whose feature has not shipped yet are rejected as unsupported."
             },
@@ -69799,7 +71196,7 @@
           "Exports"
         ],
         "summary": "Start whole-workspace export",
-        "description": "Queue a background export of the whole workspace as one ZIP: tasks with all their comments, pages, settings and stored files, in the documented margaya.workspace-export.v1 format. Secrets, private pages, trash, drafts and intake requests still in triage are never included. Only one can be in progress per workspace, at most 4 GB, and the file is kept for the export retention period. Download it from the export's download route. Needs workspace:manage_settings and to read all the archive holds (project, task, label, cycle and module read; page read and delete), also to see or download it later.",
+        "description": "Queue a background export of the whole workspace as one ZIP: tasks with all their comments, pages, whiteboards, settings and stored files, in the documented margaya.workspace-export.v1 format. Secrets, private pages, trash, drafts and intake requests still in triage are never included. Only one can be in progress per workspace, at most 4 GB, and the file is kept for the export retention period. Download it from the export's download route. Needs workspace:manage_settings and to read all the archive holds (project, task, label, cycle, module and whiteboard read; page read and delete), also to see or download it later.",
         "requestBody": {
           "required": true,
           "content": {
@@ -74374,6 +75771,852 @@
         }
       }
     },
+    "/page/{id}/threads": {
+      "get": {
+        "operationId": "listPageCommentThreads",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "List page comment threads",
+        "description": "Every comment thread on the page, oldest first, with its comments, reactions and anchor, plus whether the caller may comment. Needs page:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The threads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThreadList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPageCommentThread",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Start a page comment thread",
+        "description": "Start a thread on the page, on a block or on selected text. Works on a locked page, not on an archived one. Mentioned workspace members are notified, the page's watchers hear about it, and the author and those mentioned start watching. Needs page:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  },
+                  "anchor": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "page",
+                          "text",
+                          "block",
+                          "board",
+                          "element",
+                          "point"
+                        ],
+                        "description": "page, text or block on a page; board, element or point on a whiteboard."
+                      },
+                      "start": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "pattern": "^[A-Za-z0-9+/=_-]+$",
+                        "description": "text: the start of the range; block: a position in the block. A Yjs relative position into the page's document, base64."
+                      },
+                      "end": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "pattern": "^[A-Za-z0-9+/=_-]+$",
+                        "description": "text: the end of the range, like start."
+                      },
+                      "elementId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "description": "element: the board element's id."
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": -10000000,
+                        "maximum": 10000000,
+                        "description": "element and point: the pin's board x coordinate."
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -10000000,
+                        "maximum": 10000000
+                      },
+                      "quote": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "description": "The selected text when the thread begins; cut to 500 characters."
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "Where the thread sits. Left out: the whole page or board."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, more than 20,000 characters, or an anchor that doesn't fit",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is archived, or has 2,000 threads",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page/{id}/threads/{threadId}": {
+      "patch": {
+        "operationId": "updatePageCommentThread",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Resolve or reopen a page comment thread",
+        "description": "Resolve (resolved: true) or reopen (false) a thread. Anyone who may comment can. Needs page:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resolved": {
+                    "type": "boolean",
+                    "description": "true resolves the thread, false reopens it."
+                  }
+                },
+                "required": [
+                  "resolved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePageCommentThread",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Delete a page comment thread",
+        "description": "Delete a thread with all its comments: the person who started it (with page:update), or a moderator.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedCommentThread"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the thread's starter or a moderator, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page/{id}/threads/{threadId}/comments": {
+      "post": {
+        "operationId": "replyPageCommentThread",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Reply to a page comment thread",
+        "description": "Add a reply. A reply reopens a resolved thread. Mentioned workspace members are notified, and the thread's people hear about it. Needs page:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, or more than 20,000 characters",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is archived, or the thread is full",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page/{id}/threads/{threadId}/comments/{commentId}": {
+      "put": {
+        "operationId": "updatePageThreadComment",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Edit a page thread comment",
+        "description": "Edit a comment. Only its author may, and not while the target is archived. People newly mentioned are notified.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, or more than 20,000 characters",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the author, or missing page:update",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePageThreadComment",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Delete a page thread comment",
+        "description": "Delete a reply: its author with page:update, or a moderator. The first comment goes only with its thread.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedThreadComment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the author or a moderator, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The thread's first comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page/{id}/threads/{threadId}/comments/{commentId}/reactions/{emoji}": {
+      "put": {
+        "operationId": "addPageThreadCommentReaction",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "React to a page thread comment",
+        "description": "Add the caller's reaction. Idempotent. Needs page:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+              "example": "thumbs_up"
+            },
+            "required": true,
+            "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+            "name": "emoji",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported reaction",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePageThreadCommentReaction",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Remove a reaction from a page thread comment",
+        "description": "Remove the caller's reaction. Idempotent. Needs page:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+              "example": "thumbs_up"
+            },
+            "required": true,
+            "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+            "name": "emoji",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported reaction",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/page/{id}/comments": {
       "get": {
         "operationId": "listPageComments",
@@ -75039,6 +77282,1273 @@
         }
       }
     },
+    "/page/{id}/link-preview": {
+      "post": {
+        "operationId": "getPageLinkPreview",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Read a link preview",
+        "description": "Read the title, description, site name, icon and preview image of a public web page, for a link card in this page. Needs canEdit. The server follows at most 3 redirects, reads at most 256 KiB for at most 8 seconds, and checks every hop's resolved address. At most 30 previews a minute per user.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "description": "The public http(s) page to read, at most 2,048 characters. Private, loopback and link-local destinations, non-standard ports and URLs with a login are refused."
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page's preview metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an http(s) URL",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, not editable by the caller, or the Pages feature is turned off for the page's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is locked or archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The link could not be read: a refused destination, an error, a timeout or not an HTML page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many previews; try again shortly",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Link previews are turned off on this instance",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-tag/workspace/{workspaceId}": {
+      "get": {
+        "operationId": "listPageTags",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "List page tags",
+        "description": "Every page tag of the workspace, ordered by name. Tags are shared by all projects of the workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PageTag"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPageTag",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "Create page tag",
+        "description": "Create a workspace page tag. Names are unique in the workspace ignoring case; at most 500 tags per workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "description": "1 to 50 characters after trimming, unique in the workspace ignoring case."
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "gray",
+                      "dark-gray",
+                      "purple",
+                      "teal",
+                      "green",
+                      "yellow",
+                      "orange",
+                      "pink",
+                      "red"
+                    ],
+                    "description": "One of the label colors."
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTag"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing page:update",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A tag with this name exists, or the workspace has 500 tags",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-tag/page/{pageId}/{tagId}": {
+      "put": {
+        "operationId": "addPageTag",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "Tag a page",
+        "description": "Add one workspace tag to the page (idempotent). Needs canEdit on the page; at most 20 tags per page.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "pageId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "tagId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's tags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTagIds"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, the page is not editable by the caller, or the Pages feature is off",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page, or an unknown tag",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is locked or archived, or has 20 tags",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePageTag",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "Untag a page",
+        "description": "Remove one tag from the page (idempotent). Needs canEdit.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "pageId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "tagId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's tags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTagIds"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update, the page is not editable by the caller, or the Pages feature is off",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, or another user's private page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page is locked or archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-tag/{id}": {
+      "patch": {
+        "operationId": "updatePageTag",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "Update page tag",
+        "description": "Rename or recolor a tag. Every page carrying it shows the change at once.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "description": "1 to 50 characters after trimming, unique in the workspace ignoring case."
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "gray",
+                      "dark-gray",
+                      "purple",
+                      "teal",
+                      "green",
+                      "yellow",
+                      "orange",
+                      "pink",
+                      "red"
+                    ],
+                    "description": "One of the label colors."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTag"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or neither name nor color",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:update",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tag, or one in a workspace the caller can't reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A tag with this name already exists",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePageTag",
+        "tags": [
+          "Page tags"
+        ],
+        "summary": "Delete page tag",
+        "description": "Delete a tag. It is removed from every page and every collection rule in the workspace. Needs page:delete (admins).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedPageTag"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:delete",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tag, or one in a workspace the caller can't reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-collection/workspace/{workspaceId}": {
+      "get": {
+        "operationId": "listPageCollections",
+        "tags": [
+          "Page collections"
+        ],
+        "summary": "List my page collections",
+        "description": "The caller's own collections in the workspace, in sidebar order.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PageCollection"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPageCollection",
+        "tags": [
+          "Page collections"
+        ],
+        "summary": "Create page collection",
+        "description": "Create a personal collection from rules (tags, owner, project, updated date) and pages added or left out by hand. At most 100 per person and workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rules": {
+                    "$ref": "#/components/schemas/PageCollectionRules"
+                  },
+                  "includedPageIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 500,
+                    "description": "Pages always in the collection."
+                  },
+                  "excludedPageIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 500,
+                    "description": "Pages never in the collection, even when a rule matches."
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The caller has 100 collections in the workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-collection/{id}/pages": {
+      "get": {
+        "operationId": "getPageCollectionPages",
+        "tags": [
+          "Page collections"
+        ],
+        "summary": "Get a collection's pages",
+        "description": "The collection and the pages it holds for the caller right now: up to 200 visible, non-archived pages matching its rules or added by hand, minus the ones left out, most recently updated first.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collection and its pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCollectionPages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown collection, or one that belongs to someone else",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-collection/{id}": {
+      "patch": {
+        "operationId": "updatePageCollection",
+        "tags": [
+          "Page collections"
+        ],
+        "summary": "Update page collection",
+        "description": "Rename it, replace its rules, or replace the pages added or left out by hand. A page added by hand leaves the left-out list and the other way round.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rules": {
+                    "$ref": "#/components/schemas/PageCollectionRules"
+                  },
+                  "includedPageIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 500,
+                    "description": "Replaces the pages added by hand."
+                  },
+                  "excludedPageIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 500,
+                    "description": "Replaces the pages left out by hand."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown collection, or one that belongs to someone else",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePageCollection",
+        "tags": [
+          "Page collections"
+        ],
+        "summary": "Delete page collection",
+        "description": "Delete the collection. Its pages are not touched.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedPageCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown collection, or one that belongs to someone else",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-journal/project/{projectId}": {
+      "post": {
+        "operationId": "openJournalDay",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Open a journal day",
+        "description": "The caller's daily journal entry for the date in this project, created (private, top level, empty) when there is none yet. Calling it twice for the same day returns the same page.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$",
+                    "description": "The caller's calendar day (YYYY-MM-DD), in their own time zone: the web sends today's local date.",
+                    "example": "2026-11-27"
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Title for a new entry (the web sends the day in the reader's language). Default: the date. Ignored when the entry exists."
+                  }
+                },
+                "required": [
+                  "date"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The day's entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date or body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, missing page:create, or the project's Pages feature is off",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown project, a project in the trash, or one the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project has 5,000 pages",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-canvas/{pageId}": {
+      "get": {
+        "operationId": "getPageCanvas",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Get a page's canvas",
+        "description": "Whether the page can show as a canvas, the id of its canvas board when it has one, and how the caller last viewed it. Needs page:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "example": "pg_123"
+            },
+            "required": true,
+            "name": "pageId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's canvas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCanvas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read, or Pages is off for the project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, one in the trash, a private page of someone else, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ensurePageCanvas",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Open a page as a canvas",
+        "description": "Returns the page's canvas board, creating it (titled after the page, holding a live note of the page's content) the first time. Creating needs whiteboard:create and the right to edit the page; opening an existing canvas needs whiteboard:read. Concurrent calls return the same board. The board counts toward the project's board limit and is left out of board lists.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "example": "pg_123"
+            },
+            "required": true,
+            "name": "pageId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's canvas board",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsuredPageCanvas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read or whiteboard:read, the caller may not create the canvas, or Pages or Whiteboards is off for the project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, one in the trash, a private page of someone else, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The project has reached its board limit",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/page-canvas/{pageId}/mode": {
+      "put": {
+        "operationId": "setPageViewMode",
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Remember how a page is viewed",
+        "description": "Stores whether the caller views the page as the page or as its canvas, so it opens the same way next time on any device. Needs page:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "example": "pg_123"
+            },
+            "required": true,
+            "name": "pageId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "page",
+                      "canvas"
+                    ],
+                    "description": "How the page shows: as the page, or as its canvas."
+                  }
+                },
+                "required": [
+                  "mode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageViewMode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:read, or Pages is off for the project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown page, one in the trash, a private page of someone else, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whiteboard": {
       "get": {
         "operationId": "listWhiteboards",
@@ -75345,6 +78855,1311 @@
           },
           "403": {
             "description": "No workspace access, or missing whiteboard:read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/versions": {
+      "get": {
+        "operationId": "listWhiteboardVersions",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "List whiteboard versions",
+        "description": "The board's saved versions, newest first, without their content. Automatic versions keep the board as it was before an editing session, at most one every 10 minutes; the newest 20 automatic and restore versions and the newest 20 manual ones are kept. Needs whiteboard:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardVersionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveWhiteboardVersion",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Save whiteboard version",
+        "description": "Save the board as it is now (unsaved live edits on this server included) as a manual version, optionally named. Needs whiteboard:update on a board that is not locked or archived.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 100,
+                    "description": "An optional name for the version, at most 100 characters."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is locked or archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/versions/{versionId}": {
+      "get": {
+        "operationId": "getWhiteboardVersion",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Get whiteboard version",
+        "description": "One version with its elements and settings. Needs whiteboard:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The version's id."
+            },
+            "required": true,
+            "description": "The version's id.",
+            "name": "versionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardVersionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWhiteboardVersion",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Delete whiteboard version",
+        "description": "Delete a manual version. The person who saved it with whiteboard:update, or whiteboard:delete. Automatic and restore versions can't be deleted; older ones are dropped on their own.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The version's id."
+            },
+            "required": true,
+            "description": "The version's id.",
+            "name": "versionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedWhiteboardVersion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the version's author and no whiteboard:delete, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The version is not a manual one",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/versions/{versionId}/preview.svg": {
+      "get": {
+        "operationId": "getWhiteboardVersionPreview",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Get whiteboard version preview",
+        "description": "A standalone SVG image of a version, drawn like the board preview: live task cards, and page cards of pages the caller may open. Images show as placeholders. Cached privately for 5 minutes. Needs whiteboard:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The version's id."
+            },
+            "required": true,
+            "description": "The version's id.",
+            "name": "versionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/versions/{versionId}/restore": {
+      "post": {
+        "operationId": "restoreWhiteboardVersion",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Restore whiteboard version",
+        "description": "Make the board show a version again. The board as it was is kept as a version first, so the restore can be undone, and the restored content is recorded as a restore version. Everyone with the board open sees the change at once. Needs whiteboard:update on a board that is not locked or archived.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The version's id."
+            },
+            "required": true,
+            "description": "The version's id.",
+            "name": "versionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The restore",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardVersionRestore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard or version, a board in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is locked or archived, or the restore would exceed the board's element limit",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The restored board would be too large",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/threads": {
+      "get": {
+        "operationId": "listWhiteboardCommentThreads",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "List whiteboard comment threads",
+        "description": "Every comment thread on the whiteboard, oldest first, with its comments, reactions and anchor, plus whether the caller may comment. Needs whiteboard:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The threads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThreadList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWhiteboardCommentThread",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Start a whiteboard comment thread",
+        "description": "Start a thread on the board, on an element or at a point. Works on a locked board, not on an archived one. Mentioned workspace members are notified. Needs whiteboard:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  },
+                  "anchor": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "page",
+                          "text",
+                          "block",
+                          "board",
+                          "element",
+                          "point"
+                        ],
+                        "description": "page, text or block on a page; board, element or point on a whiteboard."
+                      },
+                      "start": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "pattern": "^[A-Za-z0-9+/=_-]+$",
+                        "description": "text: the start of the range; block: a position in the block. A Yjs relative position into the page's document, base64."
+                      },
+                      "end": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "pattern": "^[A-Za-z0-9+/=_-]+$",
+                        "description": "text: the end of the range, like start."
+                      },
+                      "elementId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "description": "element: the board element's id."
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": -10000000,
+                        "maximum": 10000000,
+                        "description": "element and point: the pin's board x coordinate."
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -10000000,
+                        "maximum": 10000000
+                      },
+                      "quote": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "description": "The selected text when the thread begins; cut to 500 characters."
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "Where the thread sits. Left out: the whole page or board."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, more than 20,000 characters, or an anchor that doesn't fit",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is archived, or has 2,000 threads",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/threads/{threadId}": {
+      "patch": {
+        "operationId": "updateWhiteboardCommentThread",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Resolve or reopen a whiteboard comment thread",
+        "description": "Resolve (resolved: true) or reopen (false) a thread. Anyone who may comment can. Needs whiteboard:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resolved": {
+                    "type": "boolean",
+                    "description": "true resolves the thread, false reopens it."
+                  }
+                },
+                "required": [
+                  "resolved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWhiteboardCommentThread",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Delete a whiteboard comment thread",
+        "description": "Delete a thread with all its comments: the person who started it (with whiteboard:update), or a moderator.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedCommentThread"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the thread's starter or a moderator, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/threads/{threadId}/comments": {
+      "post": {
+        "operationId": "replyWhiteboardCommentThread",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Reply to a whiteboard comment thread",
+        "description": "Add a reply. A reply reopens a resolved thread. Mentioned workspace members are notified, and the thread's people hear about it. Needs whiteboard:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, or more than 20,000 characters",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is archived, or the thread is full",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/threads/{threadId}/comments/{commentId}": {
+      "put": {
+        "operationId": "updateWhiteboardThreadComment",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Edit a whiteboard thread comment",
+        "description": "Edit a comment. Only its author may, and not while the target is archived. People newly mentioned are notified.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Markdown, at most 20,000 characters. Mentioned workspace members are notified."
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty content, or more than 20,000 characters",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the author, or missing whiteboard:update",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWhiteboardThreadComment",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Delete a whiteboard thread comment",
+        "description": "Delete a reply: its author with whiteboard:update, or a moderator. The first comment goes only with its thread.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedThreadComment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Not the author or a moderator, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The thread's first comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/threads/{threadId}/comments/{commentId}/reactions/{emoji}": {
+      "put": {
+        "operationId": "addWhiteboardThreadCommentReaction",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "React to a whiteboard thread comment",
+        "description": "Add the caller's reaction. Idempotent. Needs whiteboard:update.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+              "example": "thumbs_up"
+            },
+            "required": true,
+            "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+            "name": "emoji",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported reaction",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread or comment",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeWhiteboardThreadCommentReaction",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Remove a reaction from a whiteboard thread comment",
+        "description": "Remove the caller's reaction. Idempotent. Needs whiteboard:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "threadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+              "example": "thumbs_up"
+            },
+            "required": true,
+            "description": "The reaction key, one of: thumbs_up, thumbs_down, smile, boom, confused, heart, airplane, eyes.",
+            "name": "emoji",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported reaction",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or an unknown thread or comment",
             "content": {
               "text/plain": {
                 "schema": {
@@ -75808,7 +80623,7 @@
           "Whiteboards"
         ],
         "summary": "Get whiteboard preview",
-        "description": "A standalone SVG image of the board for list thumbnails, with live task cards. Images on the board show as placeholders. Cached privately for 60 seconds; add ?v=<contentVersion> to bust the cache. Needs whiteboard:read.",
+        "description": "A standalone SVG image of the board for list thumbnails and page embeds, with live task cards, and page cards of pages the caller may open (with page:read). With frame=<id>, only that frame and what it holds. Images on the board show as placeholders. Cached privately for 60 seconds; add ?v=<contentVersion> to bust the cache. Needs whiteboard:read.",
         "parameters": [
           {
             "schema": {
@@ -75820,6 +80635,29 @@
             "description": "The whiteboard's id.",
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Show only this frame and what it holds (a frame embedded in a page). An unknown or deleted frame draws an empty image."
+            },
+            "required": false,
+            "description": "Show only this frame and what it holds (a frame embedded in a page). An unknown or deleted frame draws an empty image.",
+            "name": "frame",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Any value; changing it (the content version) busts caches."
+            },
+            "required": false,
+            "description": "Any value; changing it (the content version) busts caches.",
+            "name": "v",
+            "in": "query"
           }
         ],
         "responses": {
@@ -76307,8 +81145,8 @@
         "tags": [
           "Whiteboards"
         ],
-        "summary": "Create whiteboard image upload",
-        "description": "Get an image id and a URL to PUT a PNG, JPEG, GIF or WebP image to (the instance's upload size limit applies), then call the finalize route. Needs whiteboard:update on a board that is not locked or archived.",
+        "summary": "Create whiteboard image or file upload",
+        "description": "Get an asset id and a URL to PUT the bytes to (the instance's upload size limit applies), then call the finalize route. With kind image (the default) only PNG, JPEG, GIF and WebP images are accepted; with kind file any file is, for a file card on the board. Needs whiteboard:update on a board that is not locked or archived.",
         "parameters": [
           {
             "schema": {
@@ -76344,7 +81182,7 @@
             }
           },
           "400": {
-            "description": "Unsupported image type, or the file is too large",
+            "description": "Unsupported image type or media type, or the file is too large",
             "content": {
               "text/plain": {
                 "schema": {
@@ -76405,8 +81243,8 @@
         "tags": [
           "Whiteboards"
         ],
-        "summary": "Finalize whiteboard image upload",
-        "description": "Check the uploaded image (its size, declared type and its bytes: only real PNG, JPEG, GIF and WebP files are kept) and record it on the board. Finalizing again returns the same image. Needs whiteboard:update on a board that is not locked or archived.",
+        "summary": "Finalize whiteboard image or file upload",
+        "description": "Check the upload (its size and declared type; for images also its bytes: only real PNG, JPEG, GIF and WebP images are kept) and record it on the board. A file whose bytes are not the image its type claims is kept as application/octet-stream. Send the same kind as the upload. Finalizing again returns the same asset. Needs whiteboard:update on a board that is not locked or archived.",
         "parameters": [
           {
             "schema": {
@@ -76514,8 +81352,8 @@
         "tags": [
           "Whiteboards"
         ],
-        "summary": "Get whiteboard image",
-        "description": "Download an image of the board. Needs whiteboard:read; archived boards' images stay readable.",
+        "summary": "Get whiteboard image or file",
+        "description": "Download an image or file of the board. Images are served inline with their own type; every other file as an application/octet-stream attachment. Needs whiteboard:read; archived boards' assets stay readable.",
         "parameters": [
           {
             "schema": {
@@ -76542,9 +81380,15 @@
         ],
         "responses": {
           "200": {
-            "description": "The image",
+            "description": "The image or file",
             "content": {
               "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/octet-stream": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -76567,6 +81411,227 @@
           },
           "404": {
             "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see, or not an image of this board",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/page-cards": {
+      "get": {
+        "operationId": "listWhiteboardPageCards",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Read whiteboard page cards",
+        "description": "Title, emoji and the start of the text of pages linked by page cards on the board. Only pages the caller may open come back: in the board's workspace, not archived or in the trash, in a project with Pages on that the caller can see, and public or the caller's own; ids of any other page are left out. Needs whiteboard:read, and page:read for any card to resolve.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 14000,
+              "description": "Comma-separated page ids, at most 200.",
+              "example": "p1,p2"
+            },
+            "required": true,
+            "description": "Comma-separated page ids, at most 200.",
+            "name": "ids",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 1400,
+              "description": "Comma-separated ids, among ids, of pages shown as page notes (the page's content drawn on the board): their cards also carry the content as note blocks. At most 20.",
+              "example": "p1"
+            },
+            "required": false,
+            "description": "Comma-separated ids, among ids, of pages shown as page notes (the page's content drawn on the board): their cards also carry the content as note blocks. At most 20.",
+            "name": "notes",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The resolvable cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardPageCards"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:read, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whiteboard/{id}/link-preview": {
+      "post": {
+        "operationId": "getWhiteboardLinkPreview",
+        "tags": [
+          "Whiteboards"
+        ],
+        "summary": "Read a link preview for a whiteboard",
+        "description": "Read the title, description, site name, icon and preview image of a public web page, for a link card on this board. Needs whiteboard:update on a board that is not locked or archived. The server follows at most 3 redirects, reads at most 256 KiB for at most 8 seconds, and checks every hop's resolved address. At most 30 previews a minute per user.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "description": "The public http(s) page to read, at most 2,048 characters. Private, loopback and link-local destinations, non-standard ports and URLs with a login are refused."
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page's preview metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an http(s) URL",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing whiteboard:update, or the Whiteboards feature is turned off for the board's project",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The whiteboard is locked or archived",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The link could not be read: a refused destination, an error, a timeout or not an HTML page",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many previews; try again shortly",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Link previews are turned off on this instance",
             "content": {
               "text/plain": {
                 "schema": {
@@ -82454,7 +87519,7 @@
           "AI"
         ],
         "summary": "Ask about the workspace",
-        "description": "Answer a question about the workspace in plain language, in the caller's language, from tasks, pages and comments they can see (full-text search plus structured task filters such as overdue, mine, completed, blocking, a cycle or an assignee named in the question: workspace members match by full or first name, agents by full name). Questions about someone's tasks look at open work and fall back to finished work when nothing is open. Live task data comes before pages, which may be outdated. A follow-up that names nothing itself (\"and its description?\") is about the tasks the previous answer in `history` cited. `context` items (\"@\" mentions) are loaded first; `attachments` add images (for vision models) or text files; `webSearch` adds web results cited as [W:n] (only the question goes to the search provider); Margaya's own documentation is searched too, so questions about using Margaya are answered from the guides and cited as [D:n]; `skillId` adds a saved skill's prompt as the person's instructions; the workspace's memory notes are background. Restricted projects are left out unless the workspace includes them, and projects with AI off never are. The answer cites sources as [T:WEB-12], [P:<page title>], [C:<task key>/<comment id prefix>], [W:<n>] or [D:<n>]; `sources` lists what it may cite. Counting, breakdown, trend and chart questions (how many, by status, priority, assignee, label, cycle or module, created vs completed per week or day, burn-up, a chart or graph) also get live numbers computed over the tasks the caller can see, and the answer may contain a fenced ```chart block of JSON {type: bar|donut|line, title, data: [{label, value}] or series: [{name, data: [{label, value}]}], unit?} for the client to draw. `done` adds `followUps` (0-2 suggested questions, often none) and `reasoningMs`; `reasoning` events stream while the model thinks (text only when the instance shows reasoning). When nothing relevant is found, no model call is made and `noResults` is true. An answer cut off before any visible text (a reasoning model out of room) ends with an AI_PROVIDER_ERROR error event instead of an empty answer, or a 502 with the JSON fallback. Needs ai:use and AI on for the instance, the workspace and (with projectId) the project.",
+        "description": "Answer a question about the workspace in plain language, in the caller's language, from tasks, pages, whiteboards and comments they can see (full-text search plus structured task filters such as overdue, mine, completed, blocking, a cycle or an assignee named in the question: workspace members match by full or first name, agents by full name). Questions about someone's tasks look at open work and fall back to finished work when nothing is open. Live task data comes before pages and whiteboards, which may be outdated. Whiteboards (title and the text on the board) need whiteboard:read. A follow-up that names nothing itself (\"and its description?\") is about the tasks the previous answer in `history` cited. `context` items (\"@\" mentions) are loaded first; `attachments` add images (for vision models) or text files; `webSearch` adds web results cited as [W:n] (only the question goes to the search provider); Margaya's own documentation is searched too, so questions about using Margaya are answered from the guides and cited as [D:n]; `skillId` adds a saved skill's prompt as the person's instructions; the workspace's memory notes are background. Restricted projects are left out unless the workspace includes them, and projects with AI off never are. The answer cites sources as [T:WEB-12], [P:<page title>], [B:<board title>], [C:<task key>/<comment id prefix>], [W:<n>] or [D:<n>]; `sources` lists what it may cite. Counting, breakdown, trend and chart questions (how many, by status, priority, assignee, label, cycle or module, created vs completed per week or day, burn-up, a chart or graph) also get live numbers computed over the tasks the caller can see, and the answer may contain a fenced ```chart block of JSON {type: bar|donut|line, title, data: [{label, value}] or series: [{name, data: [{label, value}]}], unit?} for the client to draw. `done` adds `followUps` (0-2 suggested questions, often none) and `reasoningMs`; `reasoning` events stream while the model thinks (text only when the instance shows reasoning). When nothing relevant is found, no model call is made and `noResults` is true. An answer cut off before any visible text (a reasoning model out of room) ends with an AI_PROVIDER_ERROR error event instead of an empty answer, or a 502 with the JSON fallback. Needs ai:use and AI on for the instance, the workspace and (with projectId) the project.",
         "requestBody": {
           "required": true,
           "content": {
@@ -84213,8 +89278,8 @@
         "tags": [
           "AI"
         ],
-        "summary": "Rewrite a passage with AI",
-        "description": "Summarize, improve, shorten, lengthen, fix, translate or custom-edit a passage selected in a page, a task description or a comment being written, optionally in a tone (professional or casual). Needs ai:use and edit rights on the target (page:update, or task:update for a task description and for a comment draft, the right posting a comment needs); the answer is a proposal the editor shows for review and never applies by itself. Feature editor_assist, fast tier.",
+        "summary": "Rewrite a passage or write from it with AI",
+        "description": "Summarize, improve, shorten, lengthen, fix, translate, re-tone or custom-edit a passage selected in a page, a task description or a comment being written, optionally in a tone (professional, casual, friendly or confident); or write something new from it: continue writing, an explanation, an outline, a to-do list, a table, brainstormed ideas, or anything the caller asks (write, whose passage may be empty). Needs ai:use and edit rights on the target (page:update, or task:update for a task description and for a comment draft, the right posting a comment needs); the answer is a proposal the editor shows for review and never applies by itself. Feature editor_assist, fast tier.",
         "requestBody": {
           "required": true,
           "content": {
@@ -90187,6 +95252,114 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WhiteboardAiIdeas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "AI is off for the instance, workspace or project (AI_DISABLED), the data may not leave (AI_ROUTE_BLOCKED), missing ai:use or the whiteboard permission, or the Whiteboards feature is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown whiteboard, one in the trash, or one in a project the caller can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No AI provider is set up (AI_NOT_CONFIGURED), or the board is locked or archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_BUDGET_EXCEEDED or AI_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The AI provider failed (AI_PROVIDER_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/whiteboard/{id}/mindmap": {
+      "post": {
+        "operationId": "aiWhiteboardMindMap",
+        "tags": [
+          "AI"
+        ],
+        "summary": "Brainstorm a mind map on a whiteboard",
+        "description": "Proposes a mind map for a topic as an outline: a root, its main branches and their sub-topics, avoiding what is already on the board. Nothing is written; the editor shows the outline and adds it as a mind map when the person accepts. Needs whiteboard:update on a board that is not locked or archived, ai:use, and AI on for the workspace and the board's project. Feature whiteboard, fast tier.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The whiteboard's id."
+            },
+            "required": true,
+            "description": "The whiteboard's id.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhiteboardAiMindMapInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The proposed mind map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhiteboardAiMindMap"
                 }
               }
             }

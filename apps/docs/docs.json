@@ -121,6 +121,7 @@
 									"core/functional/whiteboards/create-and-organize",
 									"core/functional/whiteboards/draw-and-write",
 									"core/functional/whiteboards/arrows-and-connectors",
+									"core/functional/whiteboards/mind-maps",
 									"core/functional/whiteboards/canvas-and-navigation",
 									"core/functional/whiteboards/tasks",
 									"core/functional/whiteboards/collaborate",
@@ -490,12 +491,47 @@
 							"api-reference/endpoints/pages/unsubscribeFromPage",
 							"api-reference/endpoints/pages/createPageAssetUpload",
 							"api-reference/endpoints/pages/finalizePageAssetUpload",
+							"api-reference/endpoints/pages/getPageLinkPreview",
 							"api-reference/endpoints/pages/listPageTemplates",
 							"api-reference/endpoints/pages/deletePageTemplate",
 							"api-reference/endpoints/pages/savePageAsTemplate",
 							"api-reference/endpoints/pages/getPagePublication",
 							"api-reference/endpoints/pages/publishPage",
-							"api-reference/endpoints/pages/unpublishPage"
+							"api-reference/endpoints/pages/unpublishPage",
+							"api-reference/endpoints/pages/listPageCommentThreads",
+							"api-reference/endpoints/pages/createPageCommentThread",
+							"api-reference/endpoints/pages/updatePageCommentThread",
+							"api-reference/endpoints/pages/deletePageCommentThread",
+							"api-reference/endpoints/pages/replyPageCommentThread",
+							"api-reference/endpoints/pages/updatePageThreadComment",
+							"api-reference/endpoints/pages/deletePageThreadComment",
+							"api-reference/endpoints/pages/addPageThreadCommentReaction",
+							"api-reference/endpoints/pages/removePageThreadCommentReaction",
+							"api-reference/endpoints/pages/openJournalDay",
+							"api-reference/endpoints/pages/getPageCanvas",
+							"api-reference/endpoints/pages/ensurePageCanvas",
+							"api-reference/endpoints/pages/setPageViewMode"
+						]
+					},
+					{
+						"group": "Page tags",
+						"pages": [
+							"api-reference/endpoints/page-tags/listPageTags",
+							"api-reference/endpoints/page-tags/createPageTag",
+							"api-reference/endpoints/page-tags/addPageTag",
+							"api-reference/endpoints/page-tags/removePageTag",
+							"api-reference/endpoints/page-tags/updatePageTag",
+							"api-reference/endpoints/page-tags/deletePageTag"
+						]
+					},
+					{
+						"group": "Page collections",
+						"pages": [
+							"api-reference/endpoints/page-collections/listPageCollections",
+							"api-reference/endpoints/page-collections/createPageCollection",
+							"api-reference/endpoints/page-collections/getPageCollectionPages",
+							"api-reference/endpoints/page-collections/updatePageCollection",
+							"api-reference/endpoints/page-collections/deletePageCollection"
 						]
 					},
 					{
@@ -521,7 +557,24 @@
 							"api-reference/endpoints/whiteboards/unpublishWhiteboard",
 							"api-reference/endpoints/whiteboards/createWhiteboardAssetUpload",
 							"api-reference/endpoints/whiteboards/finalizeWhiteboardAsset",
-							"api-reference/endpoints/whiteboards/getWhiteboardAsset"
+							"api-reference/endpoints/whiteboards/getWhiteboardAsset",
+							"api-reference/endpoints/whiteboards/getWhiteboardLinkPreview",
+							"api-reference/endpoints/whiteboards/listWhiteboardPageCards",
+							"api-reference/endpoints/whiteboards/listWhiteboardVersions",
+							"api-reference/endpoints/whiteboards/saveWhiteboardVersion",
+							"api-reference/endpoints/whiteboards/getWhiteboardVersion",
+							"api-reference/endpoints/whiteboards/deleteWhiteboardVersion",
+							"api-reference/endpoints/whiteboards/getWhiteboardVersionPreview",
+							"api-reference/endpoints/whiteboards/restoreWhiteboardVersion",
+							"api-reference/endpoints/whiteboards/listWhiteboardCommentThreads",
+							"api-reference/endpoints/whiteboards/createWhiteboardCommentThread",
+							"api-reference/endpoints/whiteboards/updateWhiteboardCommentThread",
+							"api-reference/endpoints/whiteboards/deleteWhiteboardCommentThread",
+							"api-reference/endpoints/whiteboards/replyWhiteboardCommentThread",
+							"api-reference/endpoints/whiteboards/updateWhiteboardThreadComment",
+							"api-reference/endpoints/whiteboards/deleteWhiteboardThreadComment",
+							"api-reference/endpoints/whiteboards/addWhiteboardThreadCommentReaction",
+							"api-reference/endpoints/whiteboards/removeWhiteboardThreadCommentReaction"
 						]
 					},
 					{
@@ -881,6 +934,7 @@
 							"api-reference/endpoints/ai/aiParseTaskFilter",
 							"api-reference/endpoints/ai/aiWhiteboardBrainstorm",
 							"api-reference/endpoints/ai/aiWhiteboardGroup",
+							"api-reference/endpoints/ai/aiWhiteboardMindMap",
 							"api-reference/endpoints/ai/aiWhiteboardSummarize",
 							"api-reference/endpoints/ai/getAiBudgetStatus"
 						]
@@ -965,7 +1019,8 @@
 						"group": "Public whiteboards",
 						"pages": [
 							"api-reference/endpoints/public-whiteboards/getPublicWhiteboard",
-							"api-reference/endpoints/public-whiteboards/getPublicWhiteboardAsset"
+							"api-reference/endpoints/public-whiteboards/getPublicWhiteboardAsset",
+							"api-reference/endpoints/public-whiteboards/getPublicWhiteboardPreview"
 						]
 					},
 					{
