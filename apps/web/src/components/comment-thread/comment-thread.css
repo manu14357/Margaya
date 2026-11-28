@@ -1,0 +1,32 @@
+/* Comment thread anchors in a page (lib/comment-threads/comment-highlights).
+   Underlined as well as tinted, so they never rely on colour alone. */
+.margaya-comment-anchor {
+  background-color: color-mix(in oklab, var(--warning) 18%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, var(--warning) 70%, transparent);
+  cursor: pointer;
+  border-radius: 1px;
+}
+
+.margaya-comment-anchor.is-active {
+  background-color: color-mix(in oklab, var(--warning) 36%, transparent);
+  border-bottom-color: var(--warning);
+}
+
+.margaya-comment-block {
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--warning) 70%, transparent);
+  background-color: color-mix(in oklab, var(--warning) 7%, transparent);
+}
+
+.margaya-comment-block.is-active {
+  box-shadow: inset 3px 0 0 var(--warning);
+  background-color: color-mix(in oklab, var(--warning) 14%, transparent);
+}
+
+@media (forced-colors: active) {
+  .margaya-comment-anchor,
+  .margaya-comment-block {
+    forced-color-adjust: none;
+    background-color: Mark;
+    color: MarkText;
+  }
+}
