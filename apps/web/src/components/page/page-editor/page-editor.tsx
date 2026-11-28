@@ -28,22 +28,37 @@ import {
 import { useShiki, useShikiRefresh } from "@/components/editor/use-shiki";
 import { useSlashMenu } from "@/components/editor/use-slash-menu";
 import type { MentionMember } from "@/components/task/extensions/mention-list";
+import { useCreatePage } from "@/hooks/mutations/page/use-create-page";
 import { useMarkPageAi } from "@/hooks/mutations/page/use-mark-page-ai";
+import { usePageLinkPreview } from "@/hooks/mutations/page/use-page-link-preview";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { useGetPages } from "@/hooks/queries/page/use-get-pages";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useMentionMembers } from "@/hooks/use-mention-members";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { parseTaskListMarkdownToNodes } from "@/lib/editor-task-list-paste";
 import {
   extractIssueKeyFromUrl,
   extractTaskIdFromUrl,
-  isYouTubeUrl,
   normalizeUrl,
 } from "@/lib/editor-url-utils";
+import { isEmbeddableUrl } from "@/lib/embed-providers";
 import { parsePageUrl } from "@/lib/pages/page-paths";
+import {
+  type ReferenceItem,
+  type ReferenceKind,
+  referenceNode,
+} from "@/lib/pages/page-references";
 import { uploadPageAsset } from "@/lib/pages/upload-page-asset";
+import { toast } from "@/lib/toast";
 import type { PageSummary } from "@/types/page";
+import {
+  CommentSelectionBubble,
+  usePageCommentActions,
+} from "../page-comment-actions";
+import { useBookmarkComposer } from "./bookmark-composer";
+import type { LinkPreviewResult } from "./extensions/bookmark-card";
 import {
   promptForLink,
   registerFilePicker,
@@ -53,8 +68,19 @@ import {
   createPageEditorExtensions,
   type PageCollaborationBinding,
 } from "./page-editor-extensions";
-import PageLinkPicker from "./page-link-picker";
-import { pageSlashCommands } from "./page-slash-commands";
+import { pageInsertSlashCommands } from "./page-insert-slash-commands";
+import {
+  outsideTableCells,
+  pageSlashCommands,
+  pageSlashGroupLabel,
+  withPageGroups,
+} from "./page-slash-commands";
+import { ReferencePicker, type ReferenceSource } from "./reference-menu";
+import { dropSlashQuery } from "./slash-cancel";
+import { trackPosition } from "./track-position";
+import { useBlockLinks } from "./use-block-links";
+import { useSyncedPages } from "./use-synced-pages";
+import { useWhiteboardEmbeds } from "./use-whiteboard-embeds";
 import "./page-editor.css";
 import "tippy.js/dist/tippy.css";
 
@@ -99,11 +125,6 @@ export default function PageEditor({
   const membersRef = useRef<MentionMember[]>([]);
   membersRef.current = useMentionMembers(activeWorkspace?.id ?? "");
   const { data: pages } = useGetPages(projectId);
-  const linkablePages = useMemo(
-    () =>
-      (pages ?? []).filter((page) => page.id !== pageId && !page.archivedAt),
-    [pages, pageId],
-  );
   const pagesRef = useRef<PageSummary[]>([]);
   pagesRef.current = pages ?? [];
 
@@ -118,7 +139,35 @@ export default function PageEditor({
     range: EditorRange;
     top: number;
     left: number;
+    kinds: ReferenceKind[];
   } | null>(null);
+  const canCreatePages = useWorkspacePermission().canCreatePages();
+  // Comment threads anchor to the live document only.
+  const commentActions = usePageCommentActions(pageId, Boolean(collaboration));
+  const canCreatePagesRef = useRef(canCreatePages);
+  canCreatePagesRef.current = canCreatePages;
+  // "@", "[[" and the slash pickers read members and pages through refs:
+  // the editor is built once per document.
+  const referenceSourceRef = useRef<ReferenceSource>({
+    workspaceId,
+    currentPageId: pageId,
+    getMembers: () => membersRef.current,
+    getProjectPages: () => pagesRef.current,
+    canCreatePage: () => canCreatePagesRef.current && editableRef.current,
+  });
+  referenceSourceRef.current.workspaceId = workspaceId;
+  referenceSourceRef.current.currentPageId = pageId;
+  const chooseReferenceRef = useRef<
+    (editor: Editor, range: EditorRange, item: ReferenceItem) => void
+  >(() => {});
+  const linkPreview = usePageLinkPreview(pageId);
+  const fetchLinkPreviewRef = useRef(linkPreview.mutateAsync);
+  fetchLinkPreviewRef.current = linkPreview.mutateAsync;
+  const fetchLinkPreview = useCallback(
+    (url: string): Promise<LinkPreviewResult> =>
+      fetchLinkPreviewRef.current(url),
+    [],
+  );
 
   const { highlighter, getHighlighter, toShikiLanguage, supportedLanguages } =
     useShiki();
@@ -161,6 +210,13 @@ export default function PageEditor({
         toShikiLanguage,
         collaboration,
         onOpenBlockMenu: () => openBlockMenuRef.current(),
+        pageId,
+        fetchLinkPreview,
+        references: {
+          getSource: () => referenceSourceRef.current,
+          choose: (active, range, item) =>
+            chooseReferenceRef.current(active, range, item),
+        },
       }),
       // Never set content on a collaborative editor: the Yjs document is the
       // only source, and initial content would duplicate across clients.
@@ -234,7 +290,7 @@ export default function PageEditor({
             return true;
           }
 
-          if (!isYouTubeUrl(url)) return false;
+          if (!isEmbeddableUrl(url)) return false;
           event.preventDefault();
           const { from } = view.state.selection;
           const linkMark = view.state.schema.marks.link?.create({ href: url });
@@ -346,12 +402,78 @@ export default function PageEditor({
     onApplied: labelAiText,
   });
   const openAiBlock = aiBlock.open;
+  const startAi = ai.start;
 
   const embed = useEmbedComposer({
     editor,
     canEdit: () => editableRef.current,
   });
   offerEmbedRef.current = embed.offerEmbed;
+
+  const bookmark = useBookmarkComposer({
+    editor,
+    canEdit: () => editableRef.current,
+    fetchPreview: fetchLinkPreview,
+  });
+  const { copyBlockLink } = useBlockLinks({
+    editor,
+    workspaceId,
+    projectId,
+    pageId,
+  });
+
+  const createPage = useCreatePage();
+  const createPageRef = useRef(createPage.mutateAsync);
+  createPageRef.current = createPage.mutateAsync;
+
+  // A new page is a sub-page of this one; its link goes where the picker
+  // (or the slash) was once the page exists.
+  const createLinkedPage = useCallback(
+    async (active: Editor, range: EditorRange, title: string) => {
+      active.chain().focus().deleteRange(range).run();
+      const tracker = trackPosition(active, range.from);
+      try {
+        const page = await createPageRef.current({
+          projectId,
+          parentId: pageId,
+          ...(title ? { title } : {}),
+        });
+        if (active.isDestroyed || !editableRef.current) return;
+        active
+          .chain()
+          .focus()
+          .insertContentAt(tracker.get(), [
+            {
+              type: "margayaPageLink",
+              attrs: { pageId: page.id, title: page.title },
+            },
+            { type: "text", text: " " },
+          ])
+          .run();
+      } catch {
+        toast.error(t("pages:editor.references.createFailed"));
+      } finally {
+        tracker.stop();
+      }
+    },
+    [pageId, projectId, t],
+  );
+
+  chooseReferenceRef.current = (active, range, item) => {
+    if (!editableRef.current) return;
+    if (item.kind === "create") {
+      void createLinkedPage(active, range, item.title);
+      return;
+    }
+    active
+      .chain()
+      .focus()
+      .insertContentAt(range, [
+        referenceNode(item),
+        { type: "text", text: " " },
+      ])
+      .run();
+  };
 
   useShikiRefresh(editor, highlighter);
 
@@ -372,16 +494,78 @@ export default function PageEditor({
     t("tasks:detail.editor.previewImage"),
   );
 
+  const bookmarkOpen = bookmark.open;
+  const embedOpenInput = embed.openInput;
+  const whiteboards = useWhiteboardEmbeds({
+    editor,
+    workspaceId,
+    projectId,
+    canEdit: () => editableRef.current,
+  });
+  const whiteboardCommands = whiteboards.commands;
+  const syncedPages = useSyncedPages({
+    editor,
+    projectId,
+    pageId,
+    canEdit: () => editableRef.current,
+  });
+  const syncedPageCommands = syncedPages.commands;
+  // withPageGroups: commands shared with the task editor use its groups.
+  // outsideTableCells: page-wide blocks (databases, boards...) hide in a cell.
   const commands = useMemo(
-    () => [
-      ...pageSlashCommands(t, {
-        onFile: (active) => openFilePicker(active),
-        onPageLink: (active, range) =>
-          setPageLinkPicker({ range, ...positionAt(active.view, range.to) }),
-      }),
-      ...(aiEnabled ? [aiBlockSlashCommand(t, openAiBlock)] : []),
+    () =>
+      outsideTableCells(
+        withPageGroups([
+          ...pageSlashCommands(t, {
+            onFile: (active) => openFilePicker(active),
+            onPageLink: (active, range) =>
+              setPageLinkPicker({
+                range,
+                kinds: ["page"],
+                ...positionAt(active.view, range.to),
+              }),
+            // The AI group only shows when AI is on for this page's project.
+            ...(aiEnabled ? { onAi: startAi } : {}),
+          }),
+          ...pageInsertSlashCommands(t, {
+            onNewSubpage: (active, range) =>
+              void createLinkedPage(active, range, ""),
+            onTaskLink: (active, range) =>
+              setPageLinkPicker({
+                range,
+                kinds: ["task"],
+                ...positionAt(active.view, range.to),
+              }),
+            onImage: (active) => openFilePicker(active),
+            onBookmark: (active) =>
+              bookmarkOpen(
+                positionAt(active.view, active.state.selection.from),
+              ),
+            onEmbed: (active) =>
+              embedOpenInput(
+                positionAt(active.view, active.state.selection.from),
+              ),
+            onCopyBlockLink: (_active, pos) => void copyBlockLink(pos),
+          }),
+          ...whiteboardCommands,
+          ...syncedPageCommands,
+          ...(aiEnabled ? [aiBlockSlashCommand(t, openAiBlock)] : []),
+        ]),
+      ),
+    [
+      openFilePicker,
+      whiteboardCommands,
+      syncedPageCommands,
+      positionAt,
+      t,
+      aiEnabled,
+      openAiBlock,
+      startAi,
+      createLinkedPage,
+      bookmarkOpen,
+      embedOpenInput,
+      copyBlockLink,
     ],
-    [openFilePicker, positionAt, t, aiEnabled, openAiBlock],
   );
   const slash = useSlashMenu({
     editor,
@@ -421,20 +605,23 @@ export default function PageEditor({
     });
   }, [editor, openFilePicker]);
 
-  const insertPageLink = (page: PageSummary) => {
+  // Closing the picker without a choice removes the "/query" that opened
+  // it, and Escape puts the cursor back there.
+  const closePageLinkPicker = () => {
     const picker = pageLinkPicker;
     setPageLinkPicker(null);
-    if (!editor || !picker || !editableRef.current) return;
-    editor
-      .chain()
-      .focus()
-      .deleteRange(picker.range)
-      .insertContent({
-        type: "margayaPageLink",
-        attrs: { pageId: page.id, title: page.title },
-      })
-      .insertContent(" ")
-      .run();
+    if (!picker) return;
+    const refocus = Boolean(
+      document.activeElement?.closest(".margaya-tiptap-slash-menu"),
+    );
+    dropSlashQuery(editor, picker.range, refocus);
+  };
+
+  const insertPickedReference = (item: ReferenceItem) => {
+    const picker = pageLinkPicker;
+    setPageLinkPicker(null);
+    if (!editor || !picker) return;
+    chooseReferenceRef.current(editor, picker.range, item);
   };
 
   return (
@@ -463,6 +650,12 @@ export default function PageEditor({
         editable={editable}
         openMenuRef={openBlockMenuRef}
         onAi={aiEnabled ? ai.begin : undefined}
+        onCopyLink={(pos) => void copyBlockLink(pos)}
+        onComment={
+          editor && commentActions.canComment
+            ? (pos) => commentActions.onBlock(editor, pos)
+            : undefined
+        }
       />
       {editor && editable && (
         <>
@@ -471,9 +664,20 @@ export default function PageEditor({
             onSetLink={setLink}
             variant="page"
             ai={aiEnabled ? ai : undefined}
+            onComment={
+              commentActions.canComment
+                ? () => commentActions.onSelection(editor)
+                : undefined
+            }
           />
           <TableHandles editor={editor} />
         </>
+      )}
+      {editor && !editable && commentActions.canComment && (
+        <CommentSelectionBubble
+          editor={editor}
+          onComment={() => commentActions.onSelection(editor)}
+        />
       )}
       {editor && editable && slash.menu && (
         <SlashMenu
@@ -481,15 +685,19 @@ export default function PageEditor({
           filtered={slash.filtered}
           onRun={slash.run}
           onSelect={slash.select}
+          groupLabel={(group) => pageSlashGroupLabel(t, group)}
+          parent={slash.parent}
+          onBack={slash.back}
         />
       )}
       {editor && editable && pageLinkPicker && (
-        <PageLinkPicker
-          pages={linkablePages}
+        <ReferencePicker
+          source={referenceSourceRef.current}
+          kinds={pageLinkPicker.kinds}
           top={pageLinkPicker.top}
           left={pageLinkPicker.left}
-          onSelect={insertPageLink}
-          onClose={() => setPageLinkPicker(null)}
+          onSelect={insertPickedReference}
+          onClose={closePageLinkPicker}
         />
       )}
       {editor && aiEnabled && (
@@ -499,6 +707,9 @@ export default function PageEditor({
         <EditorAiPreview editor={editor} ai={ai} shellRef={shellRef} />
       )}
       {editable && embed.element}
+      {editable && whiteboards.element}
+      {editable && syncedPages.element}
+      {editable && bookmark.element}
       <EditorContent
         editor={editor}
         className="margaya-tiptap-content"

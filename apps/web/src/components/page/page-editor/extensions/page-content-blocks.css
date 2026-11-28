@@ -1,0 +1,357 @@
+/* Page content blocks: link cards, equations, date chips, block links. */
+
+/* Link card */
+.margaya-bookmark {
+  position: relative;
+  margin: 0.65rem 0;
+}
+
+.margaya-bookmark-card {
+  display: flex;
+  min-height: 5.5rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--card);
+  color: var(--foreground);
+  text-decoration: none;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+a.margaya-bookmark-card:hover,
+.margaya-bookmark-card:hover {
+  border-color: color-mix(in srgb, var(--ring) 46%, var(--border));
+  background: color-mix(in srgb, var(--accent) 24%, var(--card));
+}
+
+a.margaya-bookmark-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.margaya-bookmark.is-selected .margaya-bookmark-card {
+  border-color: color-mix(in srgb, var(--ring) 82%, var(--border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 34%, transparent);
+}
+
+.margaya-bookmark-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.margaya-bookmark-title {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.margaya-bookmark-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.margaya-bookmark-site {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.margaya-bookmark-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  border-radius: 0.2rem;
+  object-fit: contain;
+}
+
+.margaya-bookmark-image {
+  width: min(32%, 12rem);
+  flex-shrink: 0;
+  border-left: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  object-fit: cover;
+}
+
+.margaya-bookmark-actions {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  gap: 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 0.45rem;
+  background: var(--popover);
+  padding: 0.15rem;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.margaya-bookmark:hover .margaya-bookmark-actions,
+.margaya-bookmark:focus-within .margaya-bookmark-actions,
+.margaya-bookmark.is-selected .margaya-bookmark-actions {
+  opacity: 1;
+}
+
+.margaya-bookmark-action {
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.35rem;
+  color: var(--muted-foreground);
+}
+
+.margaya-bookmark-action:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.margaya-bookmark-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.margaya-bookmark-action:disabled {
+  opacity: 0.6;
+}
+
+.margaya-bookmark-failed {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+@media (pointer: coarse) {
+  .margaya-bookmark-actions {
+    opacity: 1;
+  }
+
+  .margaya-bookmark-action {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .margaya-bookmark-image {
+    display: none;
+  }
+}
+
+/* Equations */
+.margaya-math-block {
+  margin: 0.65rem 0;
+}
+
+.margaya-math-display,
+.margaya-math-empty {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
+  padding: 0.35rem 0.5rem;
+  color: inherit;
+  text-align: center;
+}
+
+button.margaya-math-display:hover,
+.margaya-math-empty:hover {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+button.margaya-math-display:focus-visible,
+.margaya-math-empty:focus-visible,
+.margaya-math-inline-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.margaya-math-block.is-selected .margaya-math-display,
+.margaya-math-block.is-selected .margaya-math-empty {
+  border-color: color-mix(in srgb, var(--ring) 70%, var(--border));
+}
+
+.margaya-math-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-color: color-mix(in srgb, var(--border) 78%, transparent);
+  border-style: dashed;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+
+.margaya-math-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--ring) 60%, var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--card);
+  padding: 0.5rem;
+}
+
+.margaya-math-editor.is-inline {
+  position: absolute;
+  z-index: var(--z-overlay-tools, 40);
+  top: calc(100% + 0.3rem);
+  left: 0;
+  width: min(22rem, 80vw);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.margaya-math-source {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--input);
+  border-radius: 0.4rem;
+  background: var(--background);
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.82rem;
+  color: var(--foreground);
+}
+
+.margaya-math-source:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+
+.margaya-math-preview {
+  display: block;
+  min-height: 1.5rem;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.margaya-math-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.margaya-math-error {
+  font-size: 0.8rem;
+  color: var(--destructive);
+}
+
+.margaya-math-loading {
+  display: inline-block;
+  width: 3rem;
+  height: 1em;
+  border-radius: 0.25rem;
+  background: var(--muted);
+  vertical-align: middle;
+}
+
+.margaya-math-inline {
+  position: relative;
+}
+
+.margaya-math-inline-chip {
+  display: inline;
+  border-radius: 0.25rem;
+  padding: 0 0.1rem;
+  color: inherit;
+}
+
+button.margaya-math-inline-chip:hover {
+  background: color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+.margaya-math-inline.is-selected .margaya-math-inline-chip {
+  background: color-mix(in srgb, var(--ring) 18%, transparent);
+}
+
+.margaya-math-inline-empty {
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+/* Date chip */
+.margaya-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  padding: 0.05rem 0.4rem;
+  color: var(--foreground);
+  font-size: 0.92em;
+  line-height: 1.35;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+button.margaya-date-chip:hover {
+  border-color: color-mix(in srgb, var(--ring) 56%, var(--border));
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+button.margaya-date-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.margaya-date-chip svg {
+  color: var(--muted-foreground);
+}
+
+/* "@" and "[[" pickers */
+.margaya-reference-list {
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 20rem;
+}
+
+/* A block opened from a link */
+.margaya-block-flash {
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--ring) 16%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 16%, transparent);
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .margaya-bookmark-card,
+  .margaya-bookmark-actions,
+  .margaya-block-flash {
+    transition: none;
+  }
+}
+
+/* Synced block: the source page's content, nested in this page. */
+.margaya-synced-page-content .ProseMirror {
+  min-height: 1.5rem;
+  padding: 0.25rem 0 0.5rem;
+  outline: none;
+}
+
+.margaya-synced-page-content .ProseMirror:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: calc(var(--radius) - 4px);
+}

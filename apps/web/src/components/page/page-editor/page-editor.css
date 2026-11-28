@@ -90,6 +90,15 @@
     container-name: page-main;
   }
 
+  /* A phone's gutter is all the room the 20px block handle has: keep a 2px
+     margin on both sides of it so it never touches the first letter. */
+  @container page-main (max-width: 640px) {
+    .margaya-page-column,
+    .margaya-page-format-inner {
+      --page-gutter: 24px;
+    }
+  }
+
   /* The one column the title, banners and body share. Its max width counts
      the gutters, so the text itself is --page-col wide. */
   .margaya-page-column {
@@ -256,6 +265,14 @@
     padding: 0 0 1rem;
     font-size: var(--doc-body);
     line-height: var(--doc-body-lh);
+  }
+
+  /* Room under the last line for the floating "Attach file" button, so it
+     never covers text that runs to the right edge (right-aligned lines). */
+  .margaya-page-editor:has(> .margaya-editor-quick-attach)
+    .margaya-tiptap-content
+    .ProseMirror {
+    padding-bottom: 3rem;
   }
 
   .margaya-page-editor .margaya-tiptap-content .ProseMirror > :first-child {
@@ -576,6 +593,22 @@
     color: var(--muted-foreground);
   }
 
+  /* Touch: 44px rows, and no keyboard shortcut hints (as in the block menu). */
+  @media (pointer: coarse) {
+    .margaya-page-editor .margaya-tiptap-slash-item {
+      height: 2.75rem;
+      font-size: 0.9375rem;
+    }
+
+    .margaya-page-editor .margaya-tiptap-slash-shortcut {
+      display: none;
+    }
+
+    .margaya-tiptap-slash-back {
+      min-height: 2.75rem;
+    }
+  }
+
   /* The page's bubble menu: a turn-into dropdown, then 28px mark buttons. */
   .margaya-tiptap-bubble.is-page {
     gap: 2px;
@@ -588,8 +621,38 @@
     width: 1.75rem;
   }
 
+  .margaya-tiptap-bubble.is-page .margaya-tiptap-bubble-btn.is-labelled {
+    width: auto;
+  }
+
   .margaya-tiptap-bubble.is-page .margaya-tiptap-bubble-separator {
     margin: 0 4px;
+  }
+
+  /* The table bar sits under the table holding the cursor, in room kept
+     free for it, so it covers neither the grips nor any cells. On a phone
+     it scrolls sideways instead of running off the screen. */
+  .margaya-page-editor .margaya-tiptap-content .ProseMirror .tableWrapper.is-table-active {
+    margin-bottom: 3.5rem;
+  }
+
+  .margaya-tiptap-bubble.is-page {
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .margaya-tiptap-bubble.is-page > * {
+    flex-shrink: 0;
+  }
+
+  /* Tall enough for the buttons' 44px touch areas, which it would clip. */
+  @media (pointer: coarse) {
+    .margaya-tiptap-bubble.is-page {
+      padding-block: 8px;
+    }
   }
 
   /* Reduced motion keeps the fades and drops the width, padding, height and
@@ -626,5 +689,251 @@
 
   .margaya-page-main .ProseMirror .tableWrapper.is-full-width table {
     width: 100% !important;
+  }
+}
+
+/* Text colour, highlight, alignment and toggles (pages and public pages). */
+@layer components {
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"] {
+    border-radius: 2px;
+    padding: 0 1px;
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .margaya-page-editor .ProseMirror :is(p, h1, h2, h3, h4, h5, h6)[data-text-align="center"] {
+    text-align: center;
+  }
+
+  .margaya-page-editor .ProseMirror :is(p, h1, h2, h3, h4, h5, h6)[data-text-align="right"] {
+    text-align: right;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle {
+    position: relative;
+    margin: var(--doc-p-edge) 0;
+    padding-left: 1.625rem;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-button {
+    position: absolute;
+    top: calc((var(--doc-body-lh) - 1.25rem) / 2);
+    left: 0.125rem;
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-button:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-button svg {
+    transition: rotate 150ms ease;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle[data-open="true"] > .margaya-toggle-button svg {
+    rotate: 90deg;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-content [data-node-view-content-react] > :first-child {
+    margin-top: 0;
+  }
+
+  .margaya-page-editor
+    .ProseMirror
+    .margaya-toggle[data-open="false"]
+    > .margaya-toggle-content
+    > [data-node-view-content-react]
+    > :not(:first-child) {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .margaya-page-editor .ProseMirror .margaya-toggle-button::after {
+      position: absolute;
+      inset: -0.75rem;
+      content: "";
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .margaya-page-editor .ProseMirror .margaya-toggle-button svg {
+      transition: none;
+    }
+  }
+
+  /* The slash menu's colour samples and its submenu header. */
+  .margaya-slash-swatch {
+    display: inline-flex;
+    width: 1.125rem;
+    height: 1.125rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .margaya-tiptap-slash-back {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 6px;
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .margaya-tiptap-slash-back:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="gray"],
+  .margaya-text-color-gray {
+    color: var(--content-text-gray);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="gray"],
+  .margaya-highlight-gray {
+    background-color: var(--content-highlight-gray);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="brown"],
+  .margaya-text-color-brown {
+    color: var(--content-text-brown);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="brown"],
+  .margaya-highlight-brown {
+    background-color: var(--content-highlight-brown);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="red"],
+  .margaya-text-color-red {
+    color: var(--content-text-red);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="red"],
+  .margaya-highlight-red {
+    background-color: var(--content-highlight-red);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="orange"],
+  .margaya-text-color-orange {
+    color: var(--content-text-orange);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="orange"],
+  .margaya-highlight-orange {
+    background-color: var(--content-highlight-orange);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="yellow"],
+  .margaya-text-color-yellow {
+    color: var(--content-text-yellow);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="yellow"],
+  .margaya-highlight-yellow {
+    background-color: var(--content-highlight-yellow);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="green"],
+  .margaya-text-color-green {
+    color: var(--content-text-green);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="green"],
+  .margaya-highlight-green {
+    background-color: var(--content-highlight-green);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="teal"],
+  .margaya-text-color-teal {
+    color: var(--content-text-teal);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="teal"],
+  .margaya-highlight-teal {
+    background-color: var(--content-highlight-teal);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="blue"],
+  .margaya-text-color-blue {
+    color: var(--content-text-blue);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="blue"],
+  .margaya-highlight-blue {
+    background-color: var(--content-highlight-blue);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="purple"],
+  .margaya-text-color-purple {
+    color: var(--content-text-purple);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="purple"],
+  .margaya-highlight-purple {
+    background-color: var(--content-highlight-purple);
+  }
+
+  .margaya-page-editor .ProseMirror [data-type="text-color"][data-color="pink"],
+  .margaya-text-color-pink {
+    color: var(--content-text-pink);
+  }
+
+  .margaya-page-editor .ProseMirror mark[data-type="highlight"][data-color="pink"],
+  .margaya-highlight-pink {
+    background-color: var(--content-highlight-pink);
+  }
+}
+
+@layer components {
+  .margaya-text-color-default {
+    color: var(--foreground);
+  }
+
+  .margaya-highlight-none {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      var(--muted-foreground) 50%,
+      transparent calc(50% + 0.5px)
+    );
+  }
+}
+
+/* Printed pages show folded toggles open, without the triangle button. */
+@media print {
+  .margaya-page-editor
+    .ProseMirror
+    .margaya-toggle[data-open="false"]
+    > .margaya-toggle-content
+    > [data-node-view-content-react]
+    > :not(:first-child) {
+    display: revert;
+  }
+
+  .margaya-page-editor .ProseMirror .margaya-toggle-button {
+    display: none;
   }
 }
