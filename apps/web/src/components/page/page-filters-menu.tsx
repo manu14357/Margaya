@@ -1,4 +1,4 @@
-import { ListFilter, Search, Star } from "lucide-react";
+import { ListFilter, Search, Settings2, Star } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
+import type { PageTag } from "@/fetchers/page/page-tags";
 import {
   CREATED_WITHIN,
   type CreatedWithin,
 } from "@/lib/pages/filter-sort-pages";
 import MemberAvatar from "./member-avatar";
+import { PageTagDot } from "./page-tags/page-tag-chip";
 import type { PageMember } from "./use-page-members";
 
 export const CREATED_WITHIN_KEYS: Record<CreatedWithin, string> = {
@@ -29,21 +31,28 @@ export type PageListFilterState = {
   ownerIds: string[];
   favoritesOnly: boolean;
   createdWithin: CreatedWithin;
+  /** Pages carrying any of these workspace tags. */
+  tagIds: string[];
 };
 
 export const EMPTY_PAGE_FILTERS: PageListFilterState = {
   ownerIds: [],
   favoritesOnly: false,
   createdWithin: "any",
+  tagIds: [],
 };
 
 type PageFiltersMenuProps = {
   /** People who own at least one page of the project. */
   owners: PageMember[];
+  /** The workspace's page tags. */
+  tags?: readonly PageTag[];
   filters: PageListFilterState;
   onChange: (filters: PageListFilterState) => void;
   /** Favorites filter only once the user's favorites have loaded. */
   favoritesReady: boolean;
+  /** Opens the tag manager. */
+  onManageTags?: () => void;
 };
 
 function GroupLabel({ children }: { children: string }) {
@@ -63,6 +72,8 @@ export default function PageFiltersMenu({
   filters,
   onChange,
   favoritesReady,
+  tags = [],
+  onManageTags,
 }: PageFiltersMenuProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
@@ -78,12 +89,17 @@ export default function PageFiltersMenu({
   const favoritesLabel = t("pages:filters.favorites");
   const createdByLabel = t("pages:info.createdBy");
   const createdDateLabel = t("pages:filters.createdDate");
+  const tagsLabel = t("pages:filters.tags");
+  const visibleTags = tags.filter((tag) =>
+    tag.name.toLowerCase().includes(needle),
+  );
   const dateOptions = CREATED_WITHIN.filter(
     (value) =>
       matches(t(CREATED_WITHIN_KEYS[value])) || matches(createdDateLabel),
   );
   const activeCount =
     filters.ownerIds.length +
+    filters.tagIds.length +
     (filters.favoritesOnly ? 1 : 0) +
     (filters.createdWithin !== "any" ? 1 : 0);
 
@@ -93,6 +109,14 @@ export default function PageFiltersMenu({
       ownerIds: filters.ownerIds.includes(ownerId)
         ? filters.ownerIds.filter((id) => id !== ownerId)
         : [...filters.ownerIds, ownerId],
+    });
+
+  const toggleTag = (tagId: string) =>
+    onChange({
+      ...filters,
+      tagIds: filters.tagIds.includes(tagId)
+        ? filters.tagIds.filter((id) => id !== tagId)
+        : [...filters.tagIds, tagId],
     });
 
   return (
@@ -178,6 +202,29 @@ export default function PageFiltersMenu({
                 )}
               </fieldset>
             )}
+          {(visibleTags.length > 0 || matches(tagsLabel)) &&
+            tags.length > 0 && (
+              <fieldset
+                aria-label={tagsLabel}
+                className="m-0 min-w-0 border-0 p-0"
+              >
+                <GroupLabel>{tagsLabel}</GroupLabel>
+                {(visibleTags.length > 0 ? visibleTags : tags).map((tag) => (
+                  // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox inside is the control
+                  <label
+                    key={tag.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                  >
+                    <Checkbox
+                      checked={filters.tagIds.includes(tag.id)}
+                      onCheckedChange={() => toggleTag(tag.id)}
+                    />
+                    <PageTagDot color={tag.color} />
+                    <span className="truncate">{tag.name}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
           {dateOptions.length > 0 && (
             <div>
               <GroupLabel>{createdDateLabel}</GroupLabel>
@@ -209,6 +256,18 @@ export default function PageFiltersMenu({
             </div>
           )}
         </div>
+        {onManageTags && (
+          <div className="mt-1 border-t pt-1">
+            <button
+              type="button"
+              onClick={onManageTags}
+              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-muted-foreground text-sm outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+            >
+              <Settings2 className="size-3.5" />
+              {t("pages:tags.manage")}
+            </button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

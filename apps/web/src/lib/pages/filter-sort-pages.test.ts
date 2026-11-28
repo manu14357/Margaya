@@ -44,8 +44,41 @@ describe("filterPages", () => {
     expect(countPagesByTab(pages)).toEqual({
       public: 3,
       private: 1,
+      journal: 0,
       archived: 1,
     });
+  });
+
+  it("gives the reader's own journal entries their own tab", () => {
+    const withJournal = [
+      ...pages,
+      page("Today", { access: "private", journalDate: "2026-11-27" }),
+      page("Their day", { ownerId: "u2", journalDate: "2026-11-27" }),
+    ];
+    const ids = (tab: "public" | "private" | "journal") =>
+      filterPages(withJournal, { ...base, tab, userId: "u1" }).map(
+        (item) => item.id,
+      );
+    expect(ids("journal")).toEqual(["Today"]);
+    expect(ids("private")).toEqual(["Mine"]);
+    // Someone else's public entry is an ordinary public page.
+    expect(ids("public")).toContain("Their day");
+    expect(countPagesByTab(withJournal, "u1").journal).toBe(1);
+  });
+
+  it("keeps pages carrying any selected tag", () => {
+    const tagged = [
+      page("A", { tagIds: ["t1"] }),
+      page("B", { tagIds: ["t2", "t3"] }),
+      page("C"),
+    ];
+    const found = filterPages(tagged, {
+      ...base,
+      tab: "public",
+      tagIds: ["t3", "t1"],
+    });
+    expect(found.map((item) => item.id)).toEqual(["A", "B"]);
+    expect(hasPageChipFilters({ ownerIds: [], tagIds: ["t1"] })).toBe(true);
   });
 
   it("matches an empty title as Untitled, case-insensitively", () => {

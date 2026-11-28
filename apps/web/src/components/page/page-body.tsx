@@ -98,7 +98,13 @@ export default function PageBody({
   // The editor binds to the document only once it holds the server's state:
   // bound to an empty document, it would add a paragraph of its own that
   // then merges into the page.
-  if (!collab.doc || !collab.provider || !userId || !collab.hasSynced) {
+  // The device's copy (synced before) holds that state too, offline.
+  if (
+    !collab.doc ||
+    !collab.provider ||
+    !userId ||
+    !(collab.hasSynced || collab.hasLocalCopy)
+  ) {
     return <PageBodySkeleton />;
   }
 

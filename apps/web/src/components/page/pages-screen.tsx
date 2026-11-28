@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronDown, LayoutTemplate, Plus } from "lucide-react";
+import { BookOpen, ChevronDown, LayoutTemplate, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
@@ -22,6 +22,7 @@ import { authClient } from "@/lib/auth-client";
 import { pageErrorMessage } from "@/lib/pages/page-errors";
 import { toast } from "@/lib/toast";
 import type { PageListTab } from "@/types/page";
+import { useJournalNavigation } from "./journal/use-journal-navigation";
 import NewPageFromTemplateDialog, {
   type TemplateChoice,
 } from "./new-page-from-template-dialog";
@@ -33,6 +34,9 @@ type PagesScreenProps = {
   projectId: string;
   tab: PageListTab;
   onTabChange: (tab: PageListTab) => void;
+  /** The Journal tab's day (`?date=`). */
+  journalDay?: string;
+  onJournalDayChange?: (day: string) => void;
 };
 
 /**
@@ -44,6 +48,8 @@ export default function PagesScreen({
   projectId,
   tab,
   onTabChange,
+  journalDay,
+  onJournalDayChange,
 }: PagesScreenProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -53,6 +59,7 @@ export default function PagesScreen({
   const canCreate = !isCheckingPermissions && canCreatePages();
   const createPage = useCreatePage();
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const journal = useJournalNavigation(workspaceId, projectId);
 
   // Untitled and at once; private when the Private tab is open. From a
   // template, the page starts with its content (and a saved one's title).
@@ -120,6 +127,13 @@ export default function PagesScreen({
                   <LayoutTemplate />
                   {t("pages:templates.newFromTemplate")}
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={journal.isOpening}
+                  onClick={journal.openToday}
+                >
+                  <BookOpen />
+                  {t("pages:journal.todays")}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </Group>
@@ -149,6 +163,9 @@ export default function PagesScreen({
           onTabChange={onTabChange}
           onCreate={canCreate ? () => handleCreate() : undefined}
           isCreating={createPage.isPending}
+          userId={session?.user?.id}
+          journalDay={journalDay}
+          onJournalDayChange={onJournalDayChange}
         />
       </ProjectFeatureGate>
       {canCreate && (

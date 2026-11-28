@@ -47,6 +47,14 @@ vi.mock("@/hooks/queries/page/use-get-pages", () => ({
   }),
 }));
 
+vi.mock("@/hooks/queries/page/use-page-tags", () => ({
+  usePageTags: () => ({ data: [] }),
+}));
+
+vi.mock("./page-tags/page-tag-manager-dialog", () => ({ default: () => null }));
+
+vi.mock("./journal/journal-view", () => ({ default: () => null }));
+
 vi.mock("@/hooks/queries/favorite/use-get-favorites", () => ({
   default: () => ({ data: state.favorites }),
 }));
@@ -171,6 +179,7 @@ describe("PagesList", () => {
     expect(tabs).toEqual([
       "pages:list.tabs.public2",
       "pages:list.tabs.private1",
+      "pages:list.tabs.journal0",
       "pages:list.tabs.archived1",
     ]);
     expect(screen.getAllByRole("listitem")).toHaveLength(2);

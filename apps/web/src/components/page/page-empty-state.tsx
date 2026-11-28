@@ -14,6 +14,7 @@ export type PageEmptyKind =
   | "none"
   | "public"
   | "private"
+  | "journal"
   | "archived"
   | "noMatch";
 
@@ -27,6 +28,8 @@ const COPY: Record<PageEmptyKind, { title: string; description?: string }> = {
     title: "pages:list.empty.private.title",
     description: "pages:list.empty.private.description",
   },
+  // The Journal tab shows its calendar instead; kept for completeness.
+  journal: { title: "pages:journal.noEntry" },
   archived: {
     title: "pages:list.empty.archived.title",
     description: "pages:list.empty.archived.description",

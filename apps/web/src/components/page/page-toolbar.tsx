@@ -48,6 +48,7 @@ import { pagePath } from "@/lib/pages/page-paths";
 import { printPage, useLightThemeWhilePrinting } from "@/lib/pages/print-page";
 import { saveFile } from "@/lib/save-file";
 import "@/styles/page-print.css";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { Page } from "@/types/page";
@@ -92,11 +93,14 @@ export function PageCollabStatus({
       />
       <PageSyncBadge
         status={collab.status}
-        hasSynced={collab.hasSynced}
+        hasSynced={collab.hasSynced || collab.hasLocalCopy}
         saveError={collab.saveError}
         cantConnect={cantConnect}
         lastSavedAt={collab.lastSavedAt}
         onRetry={collab.retry}
+        pendingOffline={collab.pendingOffline}
+        storedOnDevice={collab.storedOnDevice}
+        offlineSyncedAt={collab.offlineSyncedAt}
       />
     </div>
   );
@@ -146,6 +150,8 @@ export default function PageHeaderActions({
   const setFormatToolbar = useUserPreferencesStore(
     (state) => state.setPagesFormatToolbar,
   );
+  // The formatting row exists from the md breakpoint up (page-format-toolbar).
+  const hasFormatRow = useMediaQuery("(min-width: 768px)", true);
   const { capabilities } = page;
   const title = page.title.trim() || t("pages:list.untitled");
   const isPrivate = page.access === "private";
@@ -367,13 +373,15 @@ export default function PageHeaderActions({
                 >
                   {t("pages:menu.fullWidth")}
                 </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  variant="switch"
-                  checked={formatToolbar}
-                  onCheckedChange={(checked) => setFormatToolbar(checked)}
-                >
-                  {t("pages:toolbar.ariaLabel")}
-                </DropdownMenuCheckboxItem>
+                {hasFormatRow && (
+                  <DropdownMenuCheckboxItem
+                    variant="switch"
+                    checked={formatToolbar}
+                    onCheckedChange={(checked) => setFormatToolbar(checked)}
+                  >
+                    {t("pages:toolbar.ariaLabel")}
+                  </DropdownMenuCheckboxItem>
+                )}
                 <DropdownMenuSeparator />
               </>
             )}

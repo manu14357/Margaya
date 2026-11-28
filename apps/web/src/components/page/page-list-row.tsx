@@ -9,11 +9,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { PageTag } from "@/fetchers/page/page-tags";
 import { formatDateMedium, formatRelativeTime } from "@/lib/format";
 import type { PageSummary } from "@/types/page";
 import MemberAvatar from "./member-avatar";
 import PageLogo from "./page-logo";
 import PageRowActions, { PageContextMenuContent } from "./page-row-actions";
+import PageTagChip from "./page-tags/page-tag-chip";
 import { usePageActions } from "./use-page-actions";
 import type { PageMember } from "./use-page-members";
 
@@ -23,7 +25,11 @@ type PageListRowProps = {
   /** Parent titles, root first ("in Onboarding / Setup"). */
   parentPath: string[];
   owner: PageMember | null;
+  /** The page's workspace tags, in its order. */
+  tags?: PageTag[];
 };
+
+const SHOWN_TAGS = 2;
 
 /**
  * One 44px page row; the whole row opens the page. The parent path follows
@@ -35,6 +41,7 @@ export default function PageListRow({
   workspaceId,
   parentPath,
   owner,
+  tags = [],
 }: PageListRowProps) {
   const { t } = useTranslation();
   const actions = usePageActions({ page, workspaceId });
@@ -72,6 +79,26 @@ export default function PageListRow({
               {parentPath.length > 0 && (
                 <span className="min-w-0 truncate text-muted-foreground text-xs">
                   {t("pages:list.inParent", { path: parentPath.join(" / ") })}
+                </span>
+              )}
+              {tags.length > 0 && (
+                <span className="hidden shrink-0 items-center gap-1 self-center md:inline-flex">
+                  {tags.slice(0, SHOWN_TAGS).map((tag) => (
+                    <PageTagChip key={tag.id} tag={tag} size="sm" />
+                  ))}
+                  {tags.length > SHOWN_TAGS && (
+                    <span
+                      className="text-muted-foreground text-xs"
+                      title={tags
+                        .slice(SHOWN_TAGS)
+                        .map((tag) => tag.name)
+                        .join(", ")}
+                    >
+                      {t("pages:tags.more", {
+                        count: tags.length - SHOWN_TAGS,
+                      })}
+                    </span>
+                  )}
                 </span>
               )}
             </div>

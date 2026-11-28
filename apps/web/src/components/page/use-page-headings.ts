@@ -30,7 +30,7 @@ export function jumpToHeading(editor: Editor | null, heading: OutlineHeading) {
 }
 
 /**
- * The live document's H1-H3 headings, and the one the reader is in: the
+ * The live document's H1-H6 headings, and the one the reader is in: the
  * last heading at or above the top of the page canvas.
  */
 export function usePageHeadings(editor: Editor | null) {

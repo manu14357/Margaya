@@ -1,13 +1,14 @@
 import type { Editor } from "@tiptap/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type * as Y from "yjs";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SheetHeaderBar } from "@/components/ui/sheet-header-bar";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import type { Page, PagePanel } from "@/types/page";
 import PageComments from "./page-comments";
 import PageInfo from "./page-info";
-import PageOutline from "./page-outline";
+import PageOutline, { CanvasOutline } from "./page-outline";
 import PageVersionList from "./page-version-list";
 import type { PageMember } from "./use-page-members";
 
@@ -69,6 +70,8 @@ type PageSidePanelProps = {
   versionId?: string;
   onVersionSelect: (versionId: string | undefined) => void;
   getMember: (userId: string | null | undefined) => PageMember | null;
+  /** In canvas view (no editor): the live document and a way back to a block. */
+  canvasOutline?: { doc: Y.Doc | null; onJump: (block: number) => void };
 };
 
 export const PANELS: PagePanel[] = ["outline", "info", "comments", "history"];
@@ -94,6 +97,7 @@ export default function PageSidePanel({
   versionId,
   onVersionSelect,
   getMember,
+  canvasOutline,
 }: PageSidePanelProps) {
   const { t } = useTranslation();
   const isWide = useIsWideLayout();
@@ -132,7 +136,14 @@ export default function PageSidePanel({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
         <TabsPanel value="outline">
-          <PageOutline editor={editor} />
+          {canvasOutline ? (
+            <CanvasOutline
+              doc={canvasOutline.doc}
+              onJump={canvasOutline.onJump}
+            />
+          ) : (
+            <PageOutline editor={editor} />
+          )}
         </TabsPanel>
         <TabsPanel value="info">
           <PageInfo
@@ -143,7 +154,7 @@ export default function PageSidePanel({
           />
         </TabsPanel>
         <TabsPanel value="comments">
-          <PageComments page={page} />
+          <PageComments page={page} editor={editor} />
         </TabsPanel>
         <TabsPanel value="history">
           <PageVersionList

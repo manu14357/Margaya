@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
 import useGetFavorites from "@/hooks/queries/favorite/use-get-favorites";
 import { useGetPages } from "@/hooks/queries/page/use-get-pages";
+import { usePageTags } from "@/hooks/queries/page/use-page-tags";
 import { cn } from "@/lib/cn";
 import { indexPages, pageAncestors } from "@/lib/pages/build-page-tree";
 import {
@@ -29,6 +30,7 @@ import {
   sortPages,
 } from "@/lib/pages/filter-sort-pages";
 import type { PageListTab } from "@/types/page";
+import JournalView from "./journal/journal-view";
 import MemberAvatar from "./member-avatar";
 import PageEmptyState from "./page-empty-state";
 import PageFiltersMenu, {
@@ -37,6 +39,8 @@ import PageFiltersMenu, {
   type PageListFilterState,
 } from "./page-filters-menu";
 import PageListRow from "./page-list-row";
+import PageTagChip, { resolvePageTags } from "./page-tags/page-tag-chip";
+import PageTagManagerDialog from "./page-tags/page-tag-manager-dialog";
 import PagesSortMenu from "./pages-sort-menu";
 import { type PageMember, usePageMembers } from "./use-page-members";
 
@@ -45,6 +49,7 @@ export const PAGES_SORT_STORAGE_KEY = "margaya:pages-sort";
 const TAB_KEYS: Record<PageListTab, string> = {
   public: "pages:list.tabs.public",
   private: "pages:list.tabs.private",
+  journal: "pages:list.tabs.journal",
   archived: "pages:list.tabs.archived",
 };
 
@@ -56,6 +61,11 @@ type PagesListProps = {
   /** "New page"; omitted without page:create. */
   onCreate?: () => void;
   isCreating?: boolean;
+  /** The signed-in user: their journal entries have their own tab. */
+  userId?: string;
+  /** The Journal tab's selected day (`?date=`). */
+  journalDay?: string;
+  onJournalDayChange?: (day: string) => void;
 };
 
 function RowSkeleton() {
@@ -113,9 +123,14 @@ export default function PagesList({
   onTabChange,
   onCreate,
   isCreating,
+  userId,
+  journalDay,
+  onJournalDayChange,
 }: PagesListProps) {
   const { t } = useTranslation();
   const pagesQuery = useGetPages(projectId);
+  const { data: tags } = usePageTags(workspaceId);
+  const [tagManagerOpen, setTagManagerOpen] = useState(false);
   const favoritesQuery = useGetFavorites({ workspaceId });
   const { getMember } = usePageMembers(workspaceId);
   const [query, setQuery] = useState("");
@@ -132,7 +147,7 @@ export default function PagesList({
   );
   const untitled = t("pages:list.untitled");
   const pages = pagesQuery.data ?? [];
-  const counts = useMemo(() => countPagesByTab(pages), [pages]);
+  const counts = useMemo(() => countPagesByTab(pages, userId), [pages, userId]);
   const byId = useMemo(() => indexPages(pages), [pages]);
   const favoriteIds = useMemo(
     () =>
@@ -168,13 +183,16 @@ export default function PagesList({
           favoritesOnly: filters.favoritesOnly,
           favoriteIds,
           createdWithin: filters.createdWithin,
+          tagIds: filters.tagIds,
+          userId,
           untitledLabel: untitled,
         }),
         sort,
         untitled,
       ),
-    [favoriteIds, filters, pages, query, sort, tab, untitled],
+    [favoriteIds, filters, pages, query, sort, tab, untitled, userId],
   );
+  const isJournal = tab === "journal";
   const filtersActive = hasPageFilters({ query, ...filters });
   const chipsActive = hasPageChipFilters(filters);
   const clearFilters = () => {
@@ -232,6 +250,17 @@ export default function PagesList({
             })}
           </FilterChip>
         )}
+        {filters.tagIds.length > 0 && (
+          <FilterChip
+            label={t("pages:filters.tags")}
+            removeLabel={removeLabel(t("pages:filters.tags"))}
+            onRemove={() => setFilters({ ...filters, tagIds: [] })}
+          >
+            {resolvePageTags(filters.tagIds, tags).map((tag) => (
+              <PageTagChip key={tag.id} tag={tag} size="sm" />
+            ))}
+          </FilterChip>
+        )}
         {filters.createdWithin !== "any" && (
           <FilterChip
             label={t("pages:filters.createdDate")}
@@ -262,6 +291,19 @@ export default function PagesList({
             <RowSkeleton key={index} />
           ))}
         </div>
+      );
+    }
+    if (isJournal && !pagesQuery.isError) {
+      return (
+        <JournalView
+          workspaceId={workspaceId}
+          projectId={projectId}
+          userId={userId}
+          pages={pages}
+          day={journalDay}
+          onDayChange={(day) => onJournalDayChange?.(day)}
+          canCreate={Boolean(onCreate)}
+        />
       );
     }
     if (pagesQuery.isError) {
@@ -309,6 +351,7 @@ export default function PagesList({
               page={page}
               workspaceId={workspaceId}
               owner={getMember(page.ownerId)}
+              tags={resolvePageTags(page.tagIds, tags)}
               parentPath={pageAncestors(byId, page).map(
                 (ancestor) => ancestor.title.trim() || untitled,
               )}
@@ -343,7 +386,7 @@ export default function PagesList({
                 </span>
               </Button>
             )}
-            {searchOpen ? (
+            {isJournal ? null : searchOpen ? (
               <div
                 className="relative max-w-[calc(100vw-9rem)] shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none"
                 style={{ width: searchExpanded ? "15rem" : "1.75rem" }}
@@ -396,13 +439,19 @@ export default function PagesList({
                 <Search className="size-3.5" />
               </Button>
             )}
-            <PagesSortMenu sort={sort} onChange={setSort} />
-            <PageFiltersMenu
-              owners={owners}
-              filters={filters}
-              onChange={setFilters}
-              favoritesReady={Boolean(favoriteIds)}
-            />
+            {!isJournal && (
+              <>
+                <PagesSortMenu sort={sort} onChange={setSort} />
+                <PageFiltersMenu
+                  owners={owners}
+                  tags={tags ?? []}
+                  filters={filters}
+                  onChange={setFilters}
+                  favoritesReady={Boolean(favoriteIds)}
+                  onManageTags={() => setTagManagerOpen(true)}
+                />
+              </>
+            )}
           </>
         }
       >
@@ -427,10 +476,15 @@ export default function PagesList({
           </TabsList>
         </Tabs>
       </FilterBar>
-      {renderChips()}
+      {!isJournal && renderChips()}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {renderBody()}
       </div>
+      <PageTagManagerDialog
+        workspaceId={workspaceId}
+        open={tagManagerOpen}
+        onOpenChange={setTagManagerOpen}
+      />
     </div>
   );
 }

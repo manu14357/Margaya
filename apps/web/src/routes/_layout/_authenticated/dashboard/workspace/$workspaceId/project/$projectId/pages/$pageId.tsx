@@ -1,8 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import PageScreen from "@/components/page/page-screen";
-import type { PagePanel } from "@/types/page";
+import type { PagePanel, PageView } from "@/types/page";
 
-type PageSearchParams = { panel?: PagePanel; version?: string };
+type PageSearchParams = {
+  panel?: PagePanel;
+  version?: string;
+  /** `?view=canvas` opens the page as its canvas; absent: as last viewed. */
+  view?: PageView;
+};
 
 const PANELS: readonly string[] = ["outline", "info", "comments", "history"];
 
@@ -19,12 +24,16 @@ export const Route = createFileRoute(
       typeof search.version === "string" && search.version
         ? search.version
         : undefined,
+    view:
+      search.view === "canvas" || search.view === "page"
+        ? search.view
+        : undefined,
   }),
 });
 
 function RouteComponent() {
   const { workspaceId, projectId, pageId } = Route.useParams();
-  const { panel, version } = Route.useSearch();
+  const { panel, version, view } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
   return (
@@ -35,7 +44,23 @@ function RouteComponent() {
       pageId={pageId}
       panel={panel}
       versionId={version}
-      onSearchChange={(next) => navigate({ search: next, replace: true })}
+      view={view}
+      onSearchChange={(next) =>
+        // Panels and versions replace each other; the view stays.
+        navigate({
+          search: (previous: PageSearchParams) => ({
+            ...next,
+            view: previous.view,
+          }),
+          replace: true,
+        })
+      }
+      onViewChange={(next) =>
+        navigate({
+          search: (previous: PageSearchParams) => ({ ...previous, view: next }),
+          replace: true,
+        })
+      }
     />
   );
 }

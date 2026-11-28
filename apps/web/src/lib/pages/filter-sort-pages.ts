@@ -1,4 +1,5 @@
 import type { PageListTab } from "@/types/page";
+import { isOwnJournalEntry } from "./journal";
 
 // The Pages list: which pages a tab shows, the search, owner, favorites and
 // created-date filters, and the three sorts.
@@ -11,6 +12,8 @@ export type FilterablePage = {
   archivedAt?: string | Date | null;
   createdAt: string | Date;
   updatedAt: string | Date;
+  tagIds?: readonly string[];
+  journalDate?: string | null;
 };
 
 export type PageSortField = "updatedAt" | "createdAt" | "title";
@@ -24,6 +27,7 @@ export const DEFAULT_PAGE_SORT: PageSort = {
 export const PAGE_LIST_TABS: readonly PageListTab[] = [
   "public",
   "private",
+  "journal",
   "archived",
 ];
 
@@ -43,20 +47,28 @@ export function isPageSort(value: unknown): value is PageSort {
   );
 }
 
-export function pageTab(page: FilterablePage): PageListTab {
+/**
+ * The tab a page belongs to. The reader's own journal entries have their
+ * own tab (with the calendar), so they never crowd the Private list;
+ * someone else's public entry is an ordinary public page.
+ */
+export function pageTab(page: FilterablePage, userId?: string): PageListTab {
   if (page.archivedAt) return "archived";
+  if (isOwnJournalEntry(page, userId)) return "journal";
   return page.access;
 }
 
 export function countPagesByTab(
   pages: readonly FilterablePage[],
+  userId?: string,
 ): Record<PageListTab, number> {
   const counts: Record<PageListTab, number> = {
     public: 0,
     private: 0,
+    journal: 0,
     archived: 0,
   };
-  for (const page of pages) counts[pageTab(page)] += 1;
+  for (const page of pages) counts[pageTab(page, userId)] += 1;
   return counts;
 }
 
@@ -102,6 +114,10 @@ export type PageFilters = {
   favoritesOnly?: boolean;
   favoriteIds?: ReadonlySet<string>;
   createdWithin?: CreatedWithin;
+  /** Pages carrying any of these tags. */
+  tagIds?: readonly string[];
+  /** The reader, whose journal entries have their own tab. */
+  userId?: string;
   /** "Now" for the created-date window (tests pin it). */
   now?: Date;
   /** The localized "Untitled", so an empty title matches it. */
@@ -110,10 +126,14 @@ export type PageFilters = {
 
 /** The filters chips stand for: everything but the search text. */
 export function hasPageChipFilters(
-  filters: Pick<PageFilters, "ownerIds" | "favoritesOnly" | "createdWithin">,
+  filters: Pick<
+    PageFilters,
+    "ownerIds" | "favoritesOnly" | "createdWithin" | "tagIds"
+  >,
 ): boolean {
   return (
     filters.ownerIds.length > 0 ||
+    (filters.tagIds?.length ?? 0) > 0 ||
     Boolean(filters.favoritesOnly) ||
     (filters.createdWithin ?? "any") !== "any"
   );
@@ -122,7 +142,7 @@ export function hasPageChipFilters(
 export function hasPageFilters(
   filters: Pick<
     PageFilters,
-    "query" | "ownerIds" | "favoritesOnly" | "createdWithin"
+    "query" | "ownerIds" | "favoritesOnly" | "createdWithin" | "tagIds"
   >,
 ): boolean {
   return filters.query.trim() !== "" || hasPageChipFilters(filters);
@@ -137,14 +157,20 @@ export function filterPages<T extends FilterablePage>(
     favoritesOnly,
     favoriteIds,
     createdWithin = "any",
+    tagIds = [],
+    userId,
     now = new Date(),
     untitledLabel,
   }: PageFilters,
 ): T[] {
   const needle = query.trim().toLowerCase();
   const owners = new Set(ownerIds);
+  const tags = new Set(tagIds);
   return pages.filter((page) => {
-    if (pageTab(page) !== tab) return false;
+    if (pageTab(page, userId) !== tab) return false;
+    if (tags.size > 0 && !page.tagIds?.some((id) => tags.has(id))) {
+      return false;
+    }
     if (owners.size > 0 && !(page.ownerId && owners.has(page.ownerId))) {
       return false;
     }

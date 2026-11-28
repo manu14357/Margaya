@@ -39,6 +39,7 @@ import {
   indexPages,
   pageAncestors,
 } from "@/lib/pages/build-page-tree";
+import { withoutJournalBranches } from "@/lib/pages/journal";
 import { pageErrorMessage } from "@/lib/pages/page-errors";
 import {
   type DropIntent,
@@ -104,8 +105,10 @@ export default function PageTreePanel({
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const untitled = t("pages:list.untitled");
 
+  // Journal entries live in the Journal tab, not the tree: top-level ones
+  // and their sub-pages stay out so daily notes never crowd it.
   const pages = useMemo(
-    () => allPages.filter((page) => !page.archivedAt),
+    () => withoutJournalBranches(allPages.filter((page) => !page.archivedAt)),
     [allPages],
   );
   const byId = useMemo(() => indexPages(pages), [pages]);

@@ -65,9 +65,19 @@ export default function PageVersionPreview({
   return (
     <div className="flex min-h-full flex-col">
       <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-border/80 border-b bg-background px-3">
-        <Button variant="ghost" size="sm" className="gap-1" onClick={onClose}>
+        {/* On a phone the bar keeps the version's date and Restore: the back
+            button shows its arrow only and the badge waits for more room. */}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 gap-1"
+          aria-label={t("pages:history.backToCurrent")}
+          onClick={onClose}
+        >
           <ArrowLeft className="size-3.5" />
-          {t("pages:history.backToCurrent")}
+          <span className="hidden sm:inline">
+            {t("pages:history.backToCurrent")}
+          </span>
         </Button>
         <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
         <span className="min-w-0 truncate font-medium text-sm tabular-nums">
@@ -77,7 +87,7 @@ export default function PageVersionPreview({
               })
             : null}
         </span>
-        <Badge variant="info" className="shrink-0 gap-1">
+        <Badge variant="info" className="hidden shrink-0 gap-1 sm:inline-flex">
           <Eye className="size-3" aria-hidden="true" />
           {t("pages:history.viewOnly")}
         </Badge>

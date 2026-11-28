@@ -8,6 +8,9 @@ const BAR_WIDTH: Record<OutlineHeading["level"], string> = {
   1: "w-5",
   2: "w-4",
   3: "w-3",
+  4: "w-2.5",
+  5: "w-2",
+  6: "w-1.5",
 };
 
 type PageOutlineMinimapProps = {
