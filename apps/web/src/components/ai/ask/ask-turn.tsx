@@ -759,9 +759,11 @@ function SourceList({
               ? t("ai:ask.commentOn", { key: source.title })
               : source.kind === "page"
                 ? t("ai:ask.pageSource", { title: source.title })
-                : source.kind === "web"
-                  ? t("ai:ask.webSource", { title: source.title })
-                  : source.title}
+                : source.kind === "whiteboard"
+                  ? t("ai:ask.whiteboardSource", { title: source.title })
+                  : source.kind === "web"
+                    ? t("ai:ask.webSource", { title: source.title })
+                    : source.title}
           </SourceLink>
         </li>
       ))}

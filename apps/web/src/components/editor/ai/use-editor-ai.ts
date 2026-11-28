@@ -11,6 +11,7 @@ import {
 import { useAiTextStream } from "@/hooks/use-ai-text-stream";
 import {
   type EditorAiRange,
+  insertBlockAt,
   insertSuggestionBelow,
   mapRange,
   rangeMarkdown,
@@ -27,7 +28,14 @@ export const EDITOR_AI_TONES = [
   "default",
   "professional",
   "casual",
+  "friendly",
+  "confident",
 ] as const satisfies readonly EditorAiTone[];
+
+/** The tones "Change tone" offers (all but keeping the passage's own). */
+export const CHANGE_TONES = EDITOR_AI_TONES.filter(
+  (tone) => tone !== "default",
+);
 
 /** Actions a tone preset applies to; the others ignore it. */
 export const TONED_ACTIONS: ReadonlySet<EditorAiAction> = new Set([
@@ -35,7 +43,27 @@ export const TONED_ACTIONS: ReadonlySet<EditorAiAction> = new Set([
   "shorter",
   "longer",
   "custom",
+  "tone",
+  "continue",
+  "write",
 ]);
+
+/**
+ * Actions that write something new rather than edit the passage: their
+ * suggestion goes below it by default instead of replacing it.
+ */
+export const GENERATIVE_AI_ACTIONS: ReadonlySet<EditorAiAction> = new Set([
+  "continue",
+  "explain",
+  "outline",
+  "todo",
+  "table",
+  "brainstorm",
+  "write",
+]);
+
+/** The most passage text one request carries (the API's cap). */
+export const MAX_AI_PASSAGE_CHARS = 20_000;
 
 const TONE_STORAGE_KEY = "margaya:editor-ai-tone";
 
@@ -78,15 +106,45 @@ export type EditorAiRequest = {
   action: EditorAiAction;
   language?: AiUiLocale;
   instruction?: string;
-  /** Defaults to the person's tone preset. */
+  /** Defaults to the person's tone preset ("tone" needs its own). */
   tone?: EditorAiTone;
+};
+
+/** An action that waits for the person's input before it runs. */
+export type EditorAiPending = "custom" | "write" | "translate" | "tone";
+
+/** What an action still needs from the person, if anything. */
+export function pendingInput(request: EditorAiRequest): EditorAiPending | null {
+  switch (request.action) {
+    case "custom":
+    case "write":
+      return request.instruction?.trim() ? null : request.action;
+    case "translate":
+      return request.language ? null : "translate";
+    case "tone":
+      return request.tone && request.tone !== "default" ? null : "tone";
+    default:
+      return null;
+  }
+}
+
+/** What an action reads, and where its suggestion goes. */
+export type EditorAiSource = {
+  /** The passage; collapsed for a point such as the cursor. */
+  range: EditorAiRange;
+  /** The passage (or, for a point, its context) as Markdown. */
+  text: string;
 };
 
 export type EditorAiSession = {
   request: EditorAiRequest | null;
+  /** While `request` is null: the input asked for before anything runs. */
+  pending: EditorAiPending | null;
   /** The passage the suggestion is for, kept in step with edits. */
   range: EditorAiRange;
   text: string;
+  /** The suggestion goes at a point (the cursor), not over a passage. */
+  collapsed: boolean;
   /** False once co-editors removed the passage: only inserting remains. */
   rangeIntact: boolean;
 };
@@ -95,8 +153,9 @@ export type EditorAiSession = {
 export { useAiLocale };
 
 /**
- * Editor block AI: run an action on a selection or block, stream the
- * suggestion into a preview, then replace, insert below or discard. Nothing
+ * Editor block AI: run an action on a selection, a block, the cursor or the
+ * page, stream the suggestion into a preview, then replace, insert (below)
+ * or discard. Nothing
  * reaches the document until the person picks Replace or Insert below.
  */
 export function useEditorAi({
@@ -135,7 +194,8 @@ export function useEditorAi({
         return {
           ...current,
           range,
-          rangeIntact: current.rangeIntact && range.to > range.from,
+          rangeIntact:
+            current.collapsed || (current.rangeIntact && range.to > range.from),
         };
       });
     };
@@ -148,7 +208,14 @@ export function useEditorAi({
   const run = useCallback(
     (request: EditorAiRequest, range: EditorAiRange, text: string) => {
       if (!target) return;
-      setSession({ request, range, text, rangeIntact: true });
+      setSession({
+        request,
+        pending: null,
+        range,
+        text,
+        collapsed: range.to <= range.from,
+        rangeIntact: true,
+      });
       const requestTone = toneFor(
         request.action,
         request.tone ?? toneRef.current,
@@ -181,36 +248,63 @@ export function useEditorAi({
   );
 
   /**
-   * Starts an action on the selection or the given range. "custom" without
-   * an instruction opens the preview to ask for one first.
+   * Starts an action on an explicit source (the slash menu's cursor, block
+   * or page). An action that still needs input (an instruction, a language
+   * or a tone) opens the preview to ask for it first.
    */
-  const begin = useCallback(
-    (request: EditorAiRequest, range?: EditorAiRange) => {
-      const captured = capture(range);
-      if (!captured) return;
-      if (request.action === "custom" && !request.instruction) {
+  const start = useCallback(
+    (request: EditorAiRequest, source: EditorAiSource) => {
+      const pending = pendingInput(request);
+      if (pending) {
         stream.reset();
         setSession({
           request: null,
-          range: captured.range,
-          text: captured.text,
+          pending,
+          range: source.range,
+          text: source.text,
+          collapsed: source.range.to <= source.range.from,
           rangeIntact: true,
         });
         return;
       }
-      run(request, captured.range, captured.text);
+      run(request, source.range, source.text);
     },
-    [capture, run, stream.reset],
+    [run, stream.reset],
   );
 
-  /** Runs the custom instruction typed into the preview. */
+  /** Starts an action on the selection or the given range. */
+  const begin = useCallback(
+    (request: EditorAiRequest, range?: EditorAiRange) => {
+      const captured = capture(range);
+      if (captured) start(request, captured);
+    },
+    [capture, start],
+  );
+
+  /** Runs the waiting action with what the person picked or typed. */
+  const complete = useCallback(
+    (input: Omit<EditorAiRequest, "action">) => {
+      const current = sessionRef.current;
+      const action = current?.pending;
+      if (!current || !action) return;
+      const request: EditorAiRequest = { ...input, action };
+      if (pendingInput(request)) return;
+      run(request, current.range, current.text);
+    },
+    [run],
+  );
+
+  /** Runs the instruction typed into the preview (Ask AI). */
   const ask = useCallback(
     (instruction: string) => {
       const current = sessionRef.current;
       const trimmed = instruction.trim();
       if (!current || !trimmed) return;
       run(
-        { action: "custom", instruction: trimmed },
+        {
+          action: current.pending === "write" ? "write" : "custom",
+          instruction: trimmed,
+        },
         current.range,
         current.text,
       );
@@ -228,7 +322,11 @@ export function useEditorAi({
     (next: EditorAiTone) => {
       setTone(next);
       const current = sessionRef.current;
-      if (current?.request && TONED_ACTIONS.has(current.request.action)) {
+      if (
+        current?.request &&
+        TONED_ACTIONS.has(current.request.action) &&
+        !(current.request.action === "tone" && next === "default")
+      ) {
         run({ ...current.request, tone: next }, current.range, current.text);
       }
     },
@@ -245,8 +343,12 @@ export function useEditorAi({
     (mode: "replace" | "below", markdown: string) => {
       const current = sessionRef.current;
       if (!editor || !current || !markdown.trim()) return false;
-      const applied =
-        mode === "replace" && current.rangeIntact
+      // At a point, "replace" inserts there (taking over an empty line).
+      const applied = current.collapsed
+        ? mode === "replace"
+          ? insertBlockAt(editor, current.range.from, markdown)
+          : insertSuggestionBelow(editor, current.range, markdown)
+        : mode === "replace" && current.rangeIntact
           ? replaceWithSuggestion(editor, current.range, markdown)
           : insertSuggestionBelow(editor, current.range, markdown);
       if (applied) {
@@ -273,6 +375,8 @@ export function useEditorAi({
     setSuggestion: stream.setText,
     errorKey: stream.errorKey,
     begin,
+    start,
+    complete,
     ask,
     retry,
     stop: stream.stop,

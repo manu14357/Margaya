@@ -7,6 +7,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";
+import { TableKit } from "@tiptap/extension-table";
+import TaskItem from "@tiptap/extension-task-item";
+import TaskList from "@tiptap/extension-task-list";
 import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -14,7 +17,7 @@ import { useEffect, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorAiBubbleButton } from "./editor-ai-menu";
 import EditorAiPreview from "./editor-ai-preview";
-import { useEditorAi } from "./use-editor-ai";
+import { type EditorAi, useEditorAi } from "./use-editor-ai";
 
 const m = vi.hoisted(() => ({
   calls: [] as Array<Record<string, unknown>>,
@@ -71,10 +74,18 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+let currentAi: EditorAi | null = null;
+
 function Harness({ onEditor }: { onEditor: (editor: Editor) => void }) {
   const shellRef = useRef<HTMLElement | null>(null);
   const editor = useEditor({
-    extensions: [StarterKit.configure({ trailingNode: false }), Markdown],
+    extensions: [
+      StarterKit.configure({ trailingNode: false }),
+      TableKit,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Markdown,
+    ],
     content: "Hello **world**\n\nSecond paragraph",
     contentType: "markdown",
   });
@@ -83,6 +94,7 @@ function Harness({ onEditor }: { onEditor: (editor: Editor) => void }) {
     workspaceId: "ws-1",
     target: { kind: "page", id: "page-1" },
   });
+  currentAi = ai;
   useEffect(() => {
     if (editor) onEditor(editor);
   }, [editor, onEditor]);
@@ -103,6 +115,15 @@ async function mount() {
   return current as unknown as Editor;
 }
 
+/** The rendered suggestion, once text has streamed in. */
+async function rendered() {
+  const preview = await screen.findByRole("document", {
+    name: "ai:writing.preview.renderedLabel",
+  });
+  await waitFor(() => expect(preview.textContent).not.toBe(""));
+  return preview;
+}
+
 async function runAction(
   editor: Editor,
   range: [number, number],
@@ -116,6 +137,15 @@ async function runAction(
 }
 
 describe("editor block AI", () => {
+  it("sizes the labelled bubble button to its content, not the square icon size", async () => {
+    await mount();
+    const button = screen.getByRole("button", { name: "ai:writing.menuLabel" });
+    // `is-labelled` lifts the bar's fixed square width, which clipped the
+    // sparkle at the bar's left edge.
+    expect(button.className).toContain("margaya-tiptap-bubble-btn");
+    expect(button.className).toContain("is-labelled");
+  });
+
   it("streams a suggestion for the selection and replaces only that text", async () => {
     const editor = await mount();
     await runAction(editor, [1, 6], "ai:writing.actions.improve");
@@ -129,10 +159,7 @@ describe("editor block AI", () => {
         locale: "de-DE",
       },
     ]);
-    const suggestion = await screen.findByRole("textbox", {
-      name: "ai:writing.preview.editLabel",
-    });
-    expect(suggestion).toHaveValue("Better text");
+    expect(await rendered()).toHaveTextContent("Better text");
     // Nothing is applied before the person chooses.
     expect(editor.getMarkdown()).toContain("Hello **world**");
 
@@ -148,6 +175,10 @@ describe("editor block AI", () => {
   it("lets the person edit the suggestion before inserting it below", async () => {
     const editor = await mount();
     await runAction(editor, [7, 12], "ai:writing.actions.summarize");
+    await rendered();
+    fireEvent.click(
+      screen.getByRole("button", { name: "ai:writing.preview.edit" }),
+    );
     const suggestion = await screen.findByRole("textbox", {
       name: "ai:writing.preview.editLabel",
     });
@@ -169,9 +200,7 @@ describe("editor block AI", () => {
     const editor = await mount();
     const before = editor.getMarkdown();
     await runAction(editor, [1, 6], "ai:writing.actions.shorter");
-    await screen.findByRole("textbox", {
-      name: "ai:writing.preview.editLabel",
-    });
+    await rendered();
     fireEvent.click(
       screen.getAllByRole("button", {
         name: "ai:writing.preview.discard",
@@ -186,9 +215,7 @@ describe("editor block AI", () => {
   it("keeps the passage when someone else edits before it", async () => {
     const editor = await mount();
     await runAction(editor, [1, 6], "ai:writing.actions.fix");
-    await screen.findByRole("textbox", {
-      name: "ai:writing.preview.editLabel",
-    });
+    await rendered();
     // A co-editor's insertion lands before the passage.
     act(() => {
       editor.commands.insertContentAt(1, "Hey ");
@@ -248,19 +275,13 @@ describe("editor block AI", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "ai:writing.preview.retry" }),
     );
-    expect(
-      await screen.findByRole("textbox", {
-        name: "ai:writing.preview.editLabel",
-      }),
-    ).toHaveValue("Better text");
+    expect(await rendered()).toHaveTextContent("Better text");
   });
 
   it("rewrites in another tone from the preview and remembers it", async () => {
     const editor = await mount();
     await runAction(editor, [1, 6], "ai:writing.actions.improve");
-    await screen.findByRole("textbox", {
-      name: "ai:writing.preview.editLabel",
-    });
+    await rendered();
     expect(m.calls[0]).not.toHaveProperty("tone");
     fireEvent.click(
       screen.getByRole("button", { name: "ai:writing.tone.professional" }),
@@ -282,9 +303,7 @@ describe("editor block AI", () => {
     window.localStorage.setItem("margaya:editor-ai-tone", "casual");
     const editor = await mount();
     await runAction(editor, [1, 6], "ai:writing.actions.fix");
-    await screen.findByRole("textbox", {
-      name: "ai:writing.preview.editLabel",
-    });
+    await rendered();
     expect(m.calls[0]).not.toHaveProperty("tone");
     expect(
       screen.queryByRole("button", { name: "ai:writing.tone.casual" }),
@@ -312,5 +331,112 @@ describe("editor block AI", () => {
     expect(
       screen.queryByRole("button", { name: "ai:writing.feedback.bad" }),
     ).toBeNull();
+  });
+
+  it("offers new writing from the selection and inserts it below first", async () => {
+    m.reply = "## Plan\n\n- First step\n- Second step";
+    const editor = await mount();
+    await runAction(editor, [1, 6], "ai:writing.actions.outline");
+    expect(m.calls[0]).toMatchObject({ action: "outline", text: "Hello" });
+    const preview = await rendered();
+    // Shown as document content, not as Markdown source.
+    await waitFor(() =>
+      expect(preview.querySelector("h2")).toHaveTextContent("Plan"),
+    );
+    expect(preview.querySelectorAll("li")).toHaveLength(2);
+    expect(preview).not.toHaveTextContent("##");
+    const labels = screen
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(labels.indexOf("ai:writing.preview.insertBelow")).toBeLessThan(
+      labels.indexOf("ai:writing.preview.replace"),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /ai:writing.preview.insertBelow/ }),
+    );
+    const types = (editor.getJSON().content ?? []).map((node) => node.type);
+    expect(types).toEqual(["paragraph", "heading", "bulletList", "paragraph"]);
+    expect(editor.getMarkdown()).toContain("Hello **world**");
+  });
+
+  it("changes the tone of the selection from the Change tone submenu", async () => {
+    const editor = await mount();
+    act(() => {
+      editor.commands.setTextSelection({ from: 1, to: 6 });
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "ai:writing.menuLabel" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "ai:writing.actions.tone" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "ai:writing.tone.friendly" }),
+    );
+    await waitFor(() => expect(m.calls).toHaveLength(1));
+    expect(m.calls[0]).toMatchObject({ action: "tone", tone: "friendly" });
+    await rendered();
+    // A tone change offers only real tones, not "keep the passage's own".
+    expect(
+      screen.queryByRole("button", { name: "ai:writing.tone.default" }),
+    ).toBeNull();
+  });
+
+  it("asks for a language first when translate comes without one", async () => {
+    const editor = await mount();
+    act(() => {
+      currentAi?.start(
+        { action: "translate" },
+        { range: { from: 1, to: 6 }, text: "Hello" },
+      );
+    });
+    expect(m.calls).toHaveLength(0);
+    fireEvent.click(await screen.findByRole("button", { name: "日本語" }));
+    await waitFor(() => expect(m.calls).toHaveLength(1));
+    expect(m.calls[0]).toMatchObject({
+      action: "translate",
+      language: "ja-JP",
+      text: "Hello",
+    });
+    expect(editor.getMarkdown()).toContain("Hello **world**");
+  });
+
+  it("writes from a free prompt at the cursor, as a real table and to-dos", async () => {
+    m.reply =
+      "| Owner | Task |\n| --- | --- |\n| Mia | Draft |\n\n- [ ] Book the room\n- [ ] Send invites";
+    const editor = await mount();
+    const end = editor.state.doc.content.size;
+    act(() => {
+      editor.commands.setTextSelection(end);
+      currentAi?.start(
+        { action: "write" },
+        { range: { from: end, to: end }, text: "Hello world" },
+      );
+    });
+    const input = await screen.findByRole("textbox", {
+      name: "ai:writing.actions.write",
+    });
+    fireEvent.change(input, { target: { value: "A kickoff plan" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await waitFor(() => expect(m.calls).toHaveLength(1));
+    expect(m.calls[0]).toMatchObject({
+      action: "write",
+      instruction: "A kickoff plan",
+      text: "Hello world",
+    });
+    const preview = await rendered();
+    await waitFor(() => expect(preview.querySelector("table")).not.toBeNull());
+    // At the cursor there is one Insert and nothing to replace.
+    expect(
+      screen.queryByRole("button", { name: /ai:writing.preview.replace/ }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /^ai:writing.preview.insert$/ }),
+    );
+    const types = (editor.getJSON().content ?? []).map((node) => node.type);
+    expect(types).toContain("table");
+    expect(types).toContain("taskList");
+    expect(editor.getMarkdown()).toContain("Hello **world**");
+    expect(editor.getMarkdown()).toContain("Second paragraph");
   });
 });

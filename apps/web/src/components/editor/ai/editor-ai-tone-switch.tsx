@@ -6,7 +6,7 @@ import { editorAiToneKey } from "./editor-ai-menu";
 import { EDITOR_AI_TONES } from "./use-editor-ai";
 
 /**
- * Default / Professional / Casual as a small segmented control. Picking a
+ * The tone presets as a small segmented control. Picking a
  * tone remembers it and rewrites the current suggestion in that tone.
  */
 export function EditorAiToneSwitch({
@@ -14,7 +14,10 @@ export function EditorAiToneSwitch({
   onChange,
   disabled,
   className,
+  tones = EDITOR_AI_TONES,
 }: {
+  /** The tones offered; all of them by default. */
+  tones?: readonly EditorAiTone[];
   value: EditorAiTone;
   onChange: (tone: EditorAiTone) => void;
   disabled?: boolean;
@@ -36,11 +39,11 @@ export function EditorAiToneSwitch({
         disabled={disabled}
         value={[value]}
         onValueChange={(values) => {
-          const next = EDITOR_AI_TONES.find((tone) => tone === values[0]);
+          const next = tones.find((tone) => tone === values[0]);
           if (next) onChange(next);
         }}
       >
-        {EDITOR_AI_TONES.map((tone) => (
+        {tones.map((tone) => (
           <Toggle key={tone} value={tone}>
             {t(editorAiToneKey(tone))}
           </Toggle>

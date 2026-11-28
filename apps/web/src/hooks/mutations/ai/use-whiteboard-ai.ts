@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   brainstormWhiteboard,
   groupWhiteboardNotes,
+  mindMapWhiteboard,
   summarizeWhiteboard,
 } from "@/fetchers/ai/whiteboard";
 
@@ -19,4 +20,8 @@ export function useWhiteboardGroup() {
 
 export function useWhiteboardSummarize() {
   return useMutation({ mutationFn: summarizeWhiteboard });
+}
+
+export function useWhiteboardMindMap() {
+  return useMutation({ mutationFn: mindMapWhiteboard });
 }

@@ -45,24 +45,25 @@ import {
 import { writeClipboardText } from "./clipboard";
 import { commitWithLines, textElement } from "./commands";
 import type { BoardController } from "./controller";
+import { MindMapAiBody } from "./mindmap-ai-body";
 import { visibleRect } from "./viewport";
 
 // AI on the board. Each mode asks the API for a proposal, previews it here,
 // and writes nothing until the person accepts. Accepting writes through the
 // controller like a manual edit: one undo step, synced to collaborators.
 
-export type BoardAiMode = "brainstorm" | "group" | "summarize";
+export type BoardAiMode = "brainstorm" | "group" | "summarize" | "mindmap";
 
 const IDEA_COUNTS = [5, 8, 12] as const;
 
-function viewportCentre(c: BoardController) {
+export function viewportCentre(c: BoardController) {
   const { viewport, width, height } = c.state;
   const rect = visibleRect(viewport, width, height);
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 
 /** Brings placed elements into view without zooming in. */
-function reveal(c: BoardController, placed: readonly BoardElement[]) {
+export function reveal(c: BoardController, placed: readonly BoardElement[]) {
   const { viewport, width, height } = c.state;
   if (placed.length === 0 || width === 0) return;
   const rect = visibleRect(viewport, width, height);
@@ -88,7 +89,7 @@ function useErrorText() {
   };
 }
 
-function Working() {
+export function Working() {
   const { t } = useTranslation();
   return (
     <div
@@ -101,7 +102,13 @@ function Working() {
   );
 }
 
-function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+export function Failure({
+  error,
+  onRetry,
+}: {
+  error: unknown;
+  onRetry: () => void;
+}) {
   const { t } = useTranslation();
   const errorText = useErrorText();
   return (
@@ -117,7 +124,7 @@ function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   );
 }
 
-function Note() {
+export function Note() {
   const { t } = useTranslation();
   return (
     <p className="text-muted-foreground text-xs">
@@ -126,7 +133,7 @@ function Note() {
   );
 }
 
-type BodyProps = {
+export type BodyProps = {
   controller: BoardController;
   whiteboardId: string;
   onClose: () => void;
@@ -664,6 +671,7 @@ export function BoardAiDialog({
         {mode === "brainstorm" && <BrainstormBody {...props} />}
         {mode === "group" && <GroupBody {...props} />}
         {mode === "summarize" && <SummarizeBody {...props} />}
+        {mode === "mindmap" && <MindMapAiBody {...props} />}
       </DialogPopup>
     </Dialog>
   );

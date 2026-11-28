@@ -1,5 +1,9 @@
 import type { Editor, JSONContent } from "@tiptap/core";
-import { type Fragment, Slice } from "@tiptap/pm/model";
+import {
+  type Fragment,
+  type Node as ProseMirrorNode,
+  Slice,
+} from "@tiptap/pm/model";
 import { TextSelection, type Transaction } from "@tiptap/pm/state";
 
 // Applying an AI suggestion to the editor. Every change is one ordinary
@@ -121,6 +125,18 @@ export function blockRange(editor: Editor, pos: number): EditorAiRange | null {
   return { from: pos, to: pos + node.nodeSize };
 }
 
+const LIST_ITEMS = new Set(["listItem", "taskItem"]);
+
+/** A block that holds nothing but one empty text block (a bare list item too). */
+function isEmptyChain(node: ProseMirrorNode): boolean {
+  let current = node;
+  while (!current.isTextblock) {
+    if (current.childCount !== 1) return false;
+    current = current.child(0);
+  }
+  return current.content.size === 0;
+}
+
 /**
  * Inserts generated blocks where an AI block was asked for: an empty
  * paragraph at `pos` is replaced, otherwise the blocks go after the
@@ -141,13 +157,30 @@ export function insertBlockAt(
     const block = $at.node(1);
     const start = $at.before(1);
     const end = $at.after(1);
-    if (block.isTextblock && block.content.size === 0) {
+    if (isEmptyChain(block)) {
       transaction.replaceWith(start, end, content);
       finish(editor, transaction, start + content.size);
       return true;
     }
     transaction.insert(end, content);
-    finish(editor, transaction, end + content.size);
+    // "/AI block" typed on an empty list item: drop that item rather than
+    // leave an empty bullet behind the generated blocks.
+    const itemDepth = $at.depth - 1;
+    if (
+      itemDepth >= 2 &&
+      $at.parent.isTextblock &&
+      $at.parent.content.size === 0 &&
+      LIST_ITEMS.has($at.node(itemDepth).type.name) &&
+      $at.node(itemDepth).childCount === 1 &&
+      $at.node(itemDepth - 1).childCount > 1
+    ) {
+      transaction.delete($at.before(itemDepth), $at.after(itemDepth));
+    }
+    finish(
+      editor,
+      transaction,
+      transaction.mapping.map(end, -1) + content.size,
+    );
     return true;
   }
   transaction.insert(at, content);

@@ -1,5 +1,14 @@
 import type { Editor } from "@tiptap/core";
-import { ArrowDownToLine, Replace, Sparkles, X } from "lucide-react";
+import {
+  ArrowDownToLine,
+  Eye,
+  Pencil,
+  Plus,
+  Replace,
+  RotateCw,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { KeyboardEvent, RefObject } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,10 +16,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import type { AiUiLocale } from "@/fetchers/ai/writing";
+import { GUEST_LOCALES } from "@/hooks/use-guest-locale";
 import AiFeedbackButtons from "./ai-feedback-buttons";
-import { editorAiActionKey } from "./editor-ai-menu";
+import { editorAiActionKey, editorAiToneKey } from "./editor-ai-menu";
+import { EditorAiRendered } from "./editor-ai-rendered";
 import { EditorAiToneSwitch } from "./editor-ai-tone-switch";
-import { type EditorAi, TONED_ACTIONS } from "./use-editor-ai";
+import {
+  CHANGE_TONES,
+  type EditorAi,
+  GENERATIVE_AI_ACTIONS,
+  TONED_ACTIONS,
+} from "./use-editor-ai";
 
 type EditorAiPreviewProps = {
   editor: Editor;
@@ -20,8 +37,9 @@ type EditorAiPreviewProps = {
 };
 
 /**
- * The suggestion under the passage: it streams in, can be edited, and only
- * reaches the document through Replace or Insert below. Escape discards.
+ * The suggestion under the passage (or at the cursor): it streams in as it
+ * will look in the document, can be edited as Markdown, and only reaches
+ * the document through Replace or Insert. Escape discards.
  */
 export default function EditorAiPreview({
   editor,
@@ -32,6 +50,7 @@ export default function EditorAiPreview({
   const { session, status, suggestion } = ai;
   const [top, setTop] = useState<number | null>(null);
   const [instruction, setInstruction] = useState("");
+  const [editing, setEditing] = useState(false);
   const rangeEnd = session?.range.to ?? null;
 
   useLayoutEffect(() => {
@@ -55,14 +74,26 @@ export default function EditorAiPreview({
     if (session && !session.request) setInstruction("");
   }, [session]);
 
+  // A new answer starts in the rendered view.
+  useEffect(() => {
+    if (status === "streaming") setEditing(false);
+  }, [status]);
+
   if (!session) return null;
 
-  const asking = session.request === null;
-  const title = session.request
-    ? session.request.action === "custom"
-      ? session.request.instruction
-      : t(editorAiActionKey(session.request.action))
-    : t("ai:writing.actions.custom");
+  const { request, pending } = session;
+  const asking = request === null;
+  const title = request
+    ? request.action === "custom" || request.action === "write"
+      ? request.instruction
+      : request.action === "tone" && request.tone
+        ? `${t(editorAiActionKey("tone"))}: ${t(editorAiToneKey(request.tone))}`
+        : t(editorAiActionKey(request.action))
+    : t(editorAiActionKey(pending ?? "custom"));
+  const generative = request
+    ? GENERATIVE_AI_ACTIONS.has(request.action)
+    : false;
+  const hasText = Boolean(suggestion.trim());
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
@@ -71,6 +102,50 @@ export default function EditorAiPreview({
       ai.discard();
     }
   };
+
+  const replaceButton = (primary: boolean) => (
+    <Button
+      key="replace"
+      type="button"
+      size="xs"
+      variant={primary ? "default" : "outline"}
+      disabled={!hasText || !session.rangeIntact}
+      onClick={() => ai.apply("replace", suggestion)}
+    >
+      <Replace />
+      {t("ai:writing.preview.replace")}
+    </Button>
+  );
+  const belowButton = (primary: boolean) => (
+    <Button
+      key="below"
+      type="button"
+      size="xs"
+      variant={primary ? "default" : "outline"}
+      disabled={!hasText}
+      onClick={() => ai.apply("below", suggestion)}
+    >
+      <ArrowDownToLine />
+      {t("ai:writing.preview.insertBelow")}
+    </Button>
+  );
+  // At the cursor there is nothing to replace: one Insert. Over a passage,
+  // edits replace it first and new writing goes below it first.
+  const applyButtons = session.collapsed ? (
+    <Button
+      type="button"
+      size="xs"
+      disabled={!hasText}
+      onClick={() => ai.apply("replace", suggestion)}
+    >
+      <Plus />
+      {t("ai:writing.preview.insert")}
+    </Button>
+  ) : generative ? (
+    [belowButton(true), replaceButton(false)]
+  ) : (
+    [replaceButton(true), belowButton(false)]
+  );
 
   return (
     <section
@@ -100,7 +175,46 @@ export default function EditorAiPreview({
         </Button>
       </div>
 
-      {asking ? (
+      {asking && pending === "translate" ? (
+        <fieldset className="flex flex-wrap gap-1.5">
+          <legend className="mb-1.5 text-muted-foreground text-xs">
+            {t("ai:writing.preview.pickLanguage")}
+          </legend>
+          {GUEST_LOCALES.map((locale, index) => (
+            <Button
+              key={locale.code}
+              type="button"
+              size="xs"
+              variant="outline"
+              lang={locale.code}
+              autoFocus={index === 0}
+              onClick={() =>
+                ai.complete({ language: locale.code as AiUiLocale })
+              }
+            >
+              {locale.nativeName}
+            </Button>
+          ))}
+        </fieldset>
+      ) : asking && pending === "tone" ? (
+        <fieldset className="flex flex-wrap gap-1.5">
+          <legend className="mb-1.5 text-muted-foreground text-xs">
+            {t("ai:writing.preview.pickTone")}
+          </legend>
+          {CHANGE_TONES.map((tone, index) => (
+            <Button
+              key={tone}
+              type="button"
+              size="xs"
+              variant="outline"
+              autoFocus={index === 0}
+              onClick={() => ai.complete({ tone })}
+            >
+              {t(editorAiToneKey(tone))}
+            </Button>
+          ))}
+        </fieldset>
+      ) : asking ? (
         <form
           className="flex items-center gap-2"
           onSubmit={(event) => {
@@ -114,8 +228,12 @@ export default function EditorAiPreview({
             value={instruction}
             maxLength={500}
             onChange={(event) => setInstruction(event.target.value)}
-            placeholder={t("ai:writing.customPlaceholder")}
-            aria-label={t("ai:writing.actions.custom")}
+            placeholder={t(
+              pending === "write"
+                ? "ai:writing.writePlaceholder"
+                : "ai:writing.customPlaceholder",
+            )}
+            aria-label={t(editorAiActionKey(pending ?? "custom"))}
           />
           <Button type="submit" size="xs" disabled={!instruction.trim()}>
             {t("ai:writing.customSubmit")}
@@ -135,39 +253,45 @@ export default function EditorAiPreview({
         </div>
       ) : (
         <>
-          {status === "streaming" ? (
-            <div
-              aria-live="polite"
-              aria-busy="true"
-              className="max-h-64 min-h-10 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/40 px-2.5 py-2 text-sm"
-            >
-              {suggestion || (
-                <span className="inline-flex items-center gap-2 text-muted-foreground">
-                  <Spinner className="size-3.5" />
-                  {t("ai:writing.preview.generating")}
-                </span>
-              )}
-            </div>
-          ) : (
+          {editing && status !== "streaming" ? (
             <Textarea
               size="sm"
+              autoFocus
               aria-label={t("ai:writing.preview.editLabel")}
               className="max-h-64"
               value={suggestion}
               onChange={(event) => ai.setSuggestion(event.target.value)}
             />
+          ) : (
+            <div
+              role="document"
+              aria-label={t("ai:writing.preview.renderedLabel")}
+              aria-live="polite"
+              aria-busy={status === "streaming"}
+              className="max-h-72 min-h-10 overflow-y-auto rounded-md bg-muted/40 px-2.5 py-2"
+            >
+              {hasText ? (
+                <EditorAiRendered editor={editor} markdown={suggestion} />
+              ) : status === "streaming" ? (
+                <span className="inline-flex items-center gap-2 text-muted-foreground text-sm">
+                  <Spinner className="size-3.5" />
+                  {t("ai:writing.preview.generating")}
+                </span>
+              ) : null}
+            </div>
           )}
-          {status === "done" && !suggestion.trim() && (
+          {status === "done" && !hasText && (
             <p className="mt-2 text-muted-foreground text-xs">
               {t("ai:writing.preview.empty")}
             </p>
           )}
-          {session.request &&
-            TONED_ACTIONS.has(session.request.action) &&
+          {request &&
+            TONED_ACTIONS.has(request.action) &&
             status !== "streaming" && (
               <EditorAiToneSwitch
                 className="mt-2"
-                value={session.request.tone ?? ai.tone}
+                tones={request.action === "tone" ? CHANGE_TONES : undefined}
+                value={request.tone ?? ai.tone}
                 onChange={ai.changeTone}
               />
             )}
@@ -183,36 +307,43 @@ export default function EditorAiPreview({
               </Button>
             ) : (
               <>
-                <Button
-                  type="button"
-                  size="xs"
-                  disabled={!suggestion.trim() || !session.rangeIntact}
-                  onClick={() => ai.apply("replace", suggestion)}
-                >
-                  <Replace />
-                  {t("ai:writing.preview.replace")}
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  disabled={!suggestion.trim()}
-                  onClick={() => ai.apply("below", suggestion)}
-                >
-                  <ArrowDownToLine />
-                  {t("ai:writing.preview.insertBelow")}
-                </Button>
+                {applyButtons}
                 <Button
                   type="button"
                   size="xs"
                   variant="ghost"
                   onClick={ai.retry}
                 >
+                  <RotateCw />
                   {t("ai:writing.preview.retry")}
+                </Button>
+                {hasText && (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    aria-pressed={editing}
+                    onClick={() => setEditing((value) => !value)}
+                  >
+                    {editing ? <Eye /> : <Pencil />}
+                    {t(
+                      editing
+                        ? "ai:writing.preview.showPreview"
+                        : "ai:writing.preview.edit",
+                    )}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  onClick={ai.discard}
+                >
+                  {t("ai:writing.preview.discard")}
                 </Button>
               </>
             )}
-            {status === "done" && suggestion.trim() && (
+            {status === "done" && hasText && (
               <AiFeedbackButtons
                 workspaceId={ai.workspaceId}
                 feature="editor_assist"

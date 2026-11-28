@@ -65,7 +65,7 @@ export type AiBlockSession = {
   stale: boolean;
 };
 
-/** "/AI block" in the slash menu (Insert group). */
+/** "/AI block" in the slash menu (AI group). */
 export function aiBlockSlashCommand(
   t: TFunction,
   open: (editor: Editor, pos: number) => void,
@@ -73,7 +73,7 @@ export function aiBlockSlashCommand(
   return {
     id: "ai-block",
     label: t("ai:writing.block.command"),
-    group: "insert",
+    group: "ai",
     icon: Sparkles,
     search: "ai block generate summary tldr faq action items todo assistant",
     run: (editor, range) => {

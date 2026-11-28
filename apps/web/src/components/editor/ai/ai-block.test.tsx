@@ -87,7 +87,7 @@ async function mount() {
 }
 
 describe("AI block", () => {
-  it("is a slash command in the insert group", () => {
+  it("is a slash command in the AI group", () => {
     const command = aiBlockSlashCommand(
       ((key: string) => key) as never,
       vi.fn(),
@@ -95,7 +95,7 @@ describe("AI block", () => {
     expect(command).toMatchObject({
       id: "ai-block",
       label: "ai:writing.block.command",
-      group: "insert",
+      group: "ai",
     });
     expect(command.search).toContain("faq");
   });

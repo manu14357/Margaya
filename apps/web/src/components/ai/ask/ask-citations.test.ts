@@ -141,4 +141,24 @@ describe("internal references", () => {
     );
     expect(markdown).toBe(`WEB-12 is late [WEB-12](${CITE_HREF_PREFIX}0).`);
   });
+
+  it("links whiteboard citations and keeps them as sources", () => {
+    const board: AskSource = {
+      ref: "B:Launch map",
+      kind: "whiteboard",
+      id: "wb1",
+      title: "Launch map",
+      url: "/dashboard/workspace/w1/project/p1/whiteboards/wb1",
+      projectId: "p1",
+      updatedAt: null,
+    };
+    const { markdown, cited } = linkCitations(
+      "Planned on [B:Launch map].",
+      new Map([[board.ref, board]]),
+    );
+    expect(cited).toEqual([board]);
+    expect(markdown).toBe(`Planned on [Launch map](${CITE_HREF_PREFIX}0).`);
+    expect(citationLabel(board)).toBe("Launch map");
+    expect(readAskSources([board])).toEqual([board]);
+  });
 });

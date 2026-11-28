@@ -1,4 +1,10 @@
-import { FileText, Globe, MessageSquare, SquareCheck } from "lucide-react";
+import {
+  FileText,
+  Globe,
+  MessageSquare,
+  PenTool,
+  SquareCheck,
+} from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +32,7 @@ const KIND_ICONS: Record<AskSourceKind, typeof SquareCheck> = {
   page: FileText,
   comment: MessageSquare,
   web: Globe,
+  whiteboard: PenTool,
 };
 
 /**

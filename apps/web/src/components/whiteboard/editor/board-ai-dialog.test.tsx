@@ -18,6 +18,7 @@ import * as Y from "yjs";
 import {
   brainstormWhiteboard,
   groupWhiteboardNotes,
+  mindMapWhiteboard,
   summarizeWhiteboard,
 } from "@/fetchers/ai/whiteboard";
 import { HttpError } from "@/lib/http-error";
@@ -34,12 +35,14 @@ vi.mock("@/lib/toast", () => ({
 vi.mock("@/fetchers/ai/whiteboard", () => ({
   brainstormWhiteboard: vi.fn(),
   groupWhiteboardNotes: vi.fn(),
+  mindMapWhiteboard: vi.fn(),
   summarizeWhiteboard: vi.fn(),
 }));
 
 const brainstormMock = vi.mocked(brainstormWhiteboard);
 const groupMock = vi.mocked(groupWhiteboardNotes);
 const summarizeMock = vi.mocked(summarizeWhiteboard);
+const mindMapMock = vi.mocked(mindMapWhiteboard);
 const controllers: BoardController[] = [];
 
 function board(elements: BoardElement[], readOnly = false) {
@@ -79,6 +82,7 @@ beforeEach(() => {
   brainstormMock.mockReset();
   groupMock.mockReset();
   summarizeMock.mockReset();
+  mindMapMock.mockReset();
 });
 
 afterEach(() => {
@@ -270,5 +274,45 @@ describe("Summarize with AI", () => {
       screen.getByRole("button", { name: "whiteboardEditor:ai.copy" }),
     ).toBeEnabled();
     expect(readElements(doc)).toHaveLength(1);
+  });
+});
+
+describe("Brainstorm as mind map", () => {
+  it("previews an editable outline and adds one mind map on accept", async () => {
+    const { doc, controller } = board([]);
+    mindMapMock.mockResolvedValue({
+      topics: [
+        { text: "Launch", depth: 0 },
+        { text: "Marketing", depth: 1 },
+        { text: "Blog post", depth: 2 },
+        { text: "Sales", depth: 1 },
+      ],
+    });
+    const onClose = open(controller, "mindmap");
+    fireEvent.change(
+      screen.getByPlaceholderText("whiteboardEditor:ai.topicPlaceholder"),
+      { target: { value: "Launch plan" } },
+    );
+    fireEvent.click(screen.getByTestId("whiteboard-ai-generate"));
+    await screen.findByDisplayValue("Blog post");
+    expect(mindMapMock.mock.calls[0]?.[0]).toEqual({
+      whiteboardId: "board-1",
+      json: { prompt: "Launch plan", branches: 5 },
+    });
+    expect(readElements(doc)).toHaveLength(0);
+    // Removing a topic takes its subtopics with it.
+    const [removeMarketing] = screen.getAllByRole("button", {
+      name: "whiteboardEditor:mindmap.aiRemoveTopic",
+    });
+    if (!removeMarketing) throw new Error("button");
+    fireEvent.click(removeMarketing);
+    fireEvent.click(screen.getByTestId("whiteboard-ai-accept"));
+    const [map] = readElements(doc);
+    expect(map?.type).toBe("mindmap");
+    if (map?.type !== "mindmap") throw new Error("type");
+    expect(map.nodes.map((node) => node.text)).toEqual(["Launch", "Sales"]);
+    expect(onClose).toHaveBeenCalled();
+    controller.undo();
+    await waitFor(() => expect(readElements(doc)).toHaveLength(0));
   });
 });
