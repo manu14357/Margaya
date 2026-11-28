@@ -98,6 +98,7 @@ import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilit
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/webhooks/index'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/views/index'
@@ -653,6 +654,15 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute =
       getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport.update(
+    {
+      id: '/page-collections/$collectionId',
+      path: '/page-collections/$collectionId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport.update(
     {
@@ -963,6 +973,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1073,6 +1084,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1190,6 +1202,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1306,6 +1319,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/visibility'
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
@@ -1416,6 +1430,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/visibility'
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
@@ -1532,6 +1547,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/visibility'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
     | '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
@@ -2201,6 +2217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+      path: '/page-collections/$collectionId'
+      fullPath: '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
       path: '/profile/$userId'
@@ -2585,6 +2608,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdStickiesRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdStickiesRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -2640,6 +2664,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute:
