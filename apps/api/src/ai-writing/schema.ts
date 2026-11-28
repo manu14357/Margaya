@@ -37,11 +37,39 @@ export const EDITOR_ACTIONS = [
   "translate",
   "custom",
   "draft",
+  "tone",
+  "continue",
+  "explain",
+  "outline",
+  "todo",
+  "table",
+  "brainstorm",
+  "write",
 ] as const;
 export type EditorAction = (typeof EDITOR_ACTIONS)[number];
 
+/**
+ * Actions that write something new from the passage (or, for write, from
+ * the user's request alone) instead of editing the passage itself.
+ */
+export const GENERATIVE_ACTIONS: ReadonlySet<EditorAction> = new Set([
+  "continue",
+  "explain",
+  "outline",
+  "todo",
+  "table",
+  "brainstorm",
+  "write",
+]);
+
 /** Tone presets for rewrites (improve, shorter, longer, custom, draft). */
-export const EDITOR_TONES = ["default", "professional", "casual"] as const;
+export const EDITOR_TONES = [
+  "default",
+  "professional",
+  "casual",
+  "friendly",
+  "confident",
+] as const;
 export type EditorTone = (typeof EDITOR_TONES)[number];
 
 /** At most this much selected text per request. */
@@ -80,22 +108,38 @@ export const editorAssistBody = z
       }),
     action: z.enum(EDITOR_ACTIONS).openapi({
       description:
-        "summarize, improve (writing), shorter, longer, fix (spelling and grammar), translate (needs language), custom (needs instruction) or draft (write a task description from its title and notes).",
+        "Edits of the passage: summarize, improve (writing), shorter, longer, fix (spelling and grammar), translate (needs language), tone (rewrite in the given tone; needs a tone other than default), custom (needs instruction) or draft (write a task description from its title and notes). New writing from the passage: continue (writing on from where the passage ends), explain, outline, todo (a task list), table or brainstorm (ideas). write (needs instruction) writes what the instruction asks, with the passage as optional context.",
     }),
-    text: z.string().trim().min(1).max(MAX_SELECTION_CHARS).openapi({
-      description: "The selected text or block, as Markdown.",
+    text: z.string().trim().max(MAX_SELECTION_CHARS).openapi({
+      description:
+        "The selected text or block, as Markdown. For continue, the document up to the cursor. May be empty only for write.",
     }),
     language: z.enum(UI_LOCALES).optional().openapi({
       description: "translate: the language to translate into.",
     }),
     instruction: z.string().trim().min(1).max(500).optional().openapi({
-      description: "custom: what to do with the text, in the caller's words.",
+      description:
+        "custom and write: what to do or write, in the caller's words.",
     }),
     tone: z.enum(EDITOR_TONES).optional().openapi({
       description:
-        "Tone of the rewrite for improve, shorter, longer, custom and draft: default (keep the passage's tone), professional or casual. Ignored by the other actions.",
+        "Tone of the writing for improve, shorter, longer, custom, draft, tone, continue and write: default (keep the passage's tone), professional, casual, friendly or confident. Ignored by the other actions.",
     }),
     locale,
+  })
+  .refine((body) => body.action === "write" || body.text.length > 0, {
+    message: "text is required for this action",
+    path: ["text"],
+  })
+  .refine(
+    (body) =>
+      body.action !== "tone" ||
+      (body.tone !== undefined && body.tone !== "default"),
+    { message: "a tone other than default is required", path: ["tone"] },
+  )
+  .refine((body) => body.action !== "write" || Boolean(body.instruction), {
+    message: "instruction is required to write",
+    path: ["instruction"],
   })
   .refine((body) => body.action !== "translate" || Boolean(body.language), {
     message: "language is required to translate",

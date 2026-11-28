@@ -10,7 +10,10 @@ import {
   userTable,
 } from "../database/schema";
 import { hiddenFromUserAndKey, PROJECT_NOT_FOUND } from "../project/visibility";
-import { workspacePermissionChecker } from "../utils/require-workspace-permission";
+import {
+  projectsCappedAgainst,
+  workspacePermissionChecker,
+} from "../utils/require-workspace-permission";
 import { AiError } from "./errors";
 import { truncateText, wrapUntrusted } from "./prompt";
 import { dataTierOf } from "./router";
@@ -39,7 +42,12 @@ export type AiScope = {
   restrictedProjectIds: ReadonlySet<string>;
   /** Visible to the caller but kept out of AI (restricted, or AI off). */
   excludedProjectIds: ReadonlySet<string>;
-  can: { readTasks: boolean; readPages: boolean };
+  can: { readTasks: boolean; readPages: boolean; readWhiteboards?: boolean };
+  /**
+   * Projects whose project role withholds whiteboard:read (as search and the
+   * workspace board list leave them out). Set for request scopes.
+   */
+  whiteboardCappedProjectIds?: ReadonlySet<string>;
 };
 
 /**
@@ -50,6 +58,7 @@ export type AiContextKind =
   | "task"
   | "comment"
   | "page"
+  | "whiteboard"
   | "project"
   | "web"
   | "file"
@@ -126,6 +135,7 @@ export async function resolveAiScopeFor(input: {
     can: {
       readTasks: input.can({ task: ["read"] }),
       readPages: input.can({ page: ["read"] }),
+      readWhiteboards: input.can({ whiteboard: ["read"] }),
     },
   };
 }
@@ -137,11 +147,17 @@ export async function resolveAiScope(c: Context): Promise<AiScope> {
   if (!workspaceId || !userId) {
     throw new HTTPException(500, { message: "AI scope needs a workspace" });
   }
-  return resolveAiScopeFor({
+  const scope = await resolveAiScopeFor({
     workspaceId,
     userId,
     can: await workspacePermissionChecker(c),
   });
+  if (scope.can.readWhiteboards) {
+    scope.whiteboardCappedProjectIds = new Set(
+      await projectsCappedAgainst(c, { whiteboard: ["read"] }),
+    );
+  }
+  return scope;
 }
 
 /** The data tier of a project's content under this scope. */

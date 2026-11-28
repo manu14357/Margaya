@@ -747,7 +747,7 @@ describe("Ask prefers live task data over pages", () => {
       `Page: Zebracorn status table\\nLast updated: ${isoDay(new Date())}`,
     );
     expect(answerCalls()[0]?.system.join("\n")).toContain(
-      "Pages are notes written at some point",
+      "Pages and whiteboards are notes written at some point",
     );
   });
 });

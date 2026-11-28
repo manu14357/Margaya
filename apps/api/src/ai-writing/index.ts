@@ -32,8 +32,9 @@ import {
 } from "./context";
 import {
   cleanTitle,
-  EDITOR_INSTRUCTIONS,
-  editorRequest,
+  editorInstructions,
+  editorMaxTokens,
+  editorMessage,
   PAGE_BLOCK_INSTRUCTIONS,
   pageBlockRequest,
   SPEC_INSTRUCTIONS,
@@ -86,9 +87,9 @@ const assistRoute = createRoute({
   operationId: "aiEditorAssist",
   path: "/assist",
   tags: TAGS,
-  summary: "Rewrite a passage with AI",
+  summary: "Rewrite a passage or write from it with AI",
   description:
-    "Summarize, improve, shorten, lengthen, fix, translate or custom-edit a passage selected in a page, a task description or a comment being written, optionally in a tone (professional or casual). Needs ai:use and edit rights on the target (page:update, or task:update for a task description and for a comment draft, the right posting a comment needs); the answer is a proposal the editor shows for review and never applies by itself. Feature editor_assist, fast tier.",
+    "Summarize, improve, shorten, lengthen, fix, translate, re-tone or custom-edit a passage selected in a page, a task description or a comment being written, optionally in a tone (professional, casual, friendly or confident); or write something new from it: continue writing, an explanation, an outline, a to-do list, a table, brainstormed ideas, or anything the caller asks (write, whose passage may be empty). Needs ai:use and edit rights on the target (page:update, or task:update for a task description and for a comment draft, the right posting a comment needs); the answer is a proposal the editor shows for review and never applies by itself. Feature editor_assist, fast tier.",
   middleware: [...middleware] as const,
   request: { body: json(editorAssistBody) },
   responses: {
@@ -234,18 +235,21 @@ const aiWriting = apiRouter<BaseVariables & { workspaceId: string }>()
       feature: "editor_assist",
       tier: "fast",
       context: [target],
-      system: buildSystemPrompt({ instructions: EDITOR_INSTRUCTIONS, locale }),
+      system: buildSystemPrompt({
+        instructions: editorInstructions(body.action),
+        locale,
+      }),
       messages: [
         {
           role: "user",
-          content: `${editorRequest(body)}\n\n${wrapUntrusted({
-            source: `${body.target.kind}-passage`,
-            text: body.text,
+          content: editorMessage({
+            ...body,
+            targetKind: body.target.kind,
             maxChars: MAX_SELECTION_CHARS,
-          })}`,
+          }),
         },
       ],
-      maxTokens: body.action === "longer" ? 6000 : 4096,
+      maxTokens: editorMaxTokens(body.action),
     });
     return respondWithAi(c, stream);
   })

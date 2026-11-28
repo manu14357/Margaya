@@ -3,20 +3,26 @@ import { z } from "../openapi";
 // Response pieces of Ask. Sources go out with the stream's `meta` event (and
 // in the JSON body); `citations` and `noResults` come with `done`.
 
-export const ASK_SOURCE_KINDS = ["task", "page", "comment", "web"] as const;
+export const ASK_SOURCE_KINDS = [
+  "task",
+  "page",
+  "comment",
+  "web",
+  "whiteboard",
+] as const;
 
 export const askSourceSchema = z
   .object({
     ref: z.string().openapi({
       description:
-        "The citation token the answer uses inside square brackets: T:<task key> for a task, P:<page title> for a page, C:<task key>/<comment id prefix> for a comment, W:<n> for a web search result, D:<n> for a section of Margaya's documentation (kind web, linking to the docs site).",
+        "The citation token the answer uses inside square brackets: T:<task key> for a task, P:<page title> for a page, B:<board title> for a whiteboard, C:<task key>/<comment id prefix> for a comment, W:<n> for a web search result, D:<n> for a section of Margaya's documentation (kind web, linking to the docs site).",
       example: "T:WEB-12",
     }),
     kind: z.enum(ASK_SOURCE_KINDS),
     id: z.string(),
     title: z.string().openapi({
       description:
-        "The task key and title, the page title, or the commented task.",
+        "The task key and title, the page or whiteboard title, or the commented task.",
     }),
     url: z.string().openapi({
       description:

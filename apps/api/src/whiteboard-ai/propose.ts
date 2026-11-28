@@ -23,15 +23,24 @@ import {
   GROUP_JSON_SCHEMA,
   groupMessage,
   groupRefs,
+  MINDMAP_INSTRUCTIONS,
+  MINDMAP_JSON_SCHEMA,
+  mindMapMessage,
   SUMMARY_INSTRUCTIONS,
   SUMMARY_JSON_SCHEMA,
   summaryMessage,
 } from "./prompt";
-import { resolveGroups, resolveIdeas, resolveSummary } from "./resolve";
+import {
+  resolveGroups,
+  resolveIdeas,
+  resolveMindMap,
+  resolveSummary,
+} from "./resolve";
 import {
   WHITEBOARD_AI_LIMITS as L,
   type WhiteboardBrainstormInput,
   type WhiteboardGroupInput,
+  type WhiteboardMindMapInput,
   type WhiteboardSummarizeInput,
 } from "./schema";
 
@@ -123,6 +132,36 @@ export async function proposeBrainstorm(
     effort: "low",
   });
   return resolveIdeas(value, count);
+}
+
+/** POST /ai/whiteboard/{id}/mindmap */
+export async function proposeMindMap(
+  c: Context,
+  whiteboardId: string,
+  input: WhiteboardMindMapInput,
+) {
+  const board = await boardForAi(c, whiteboardId, { edit: true });
+  const branches = input.branches ?? L.mindMapBranchesDefault;
+  const { value } = await aiCompleteJson<unknown>({
+    ...board.call,
+    tier: "fast",
+    system: await system(MINDMAP_INSTRUCTIONS, input.locale, board.call.userId),
+    messages: [
+      {
+        role: "user",
+        content: mindMapMessage({
+          prompt: input.prompt,
+          branches,
+          // Task cards stay out, as for brainstormed notes.
+          boardText: boardLines(board.elements).join("\n"),
+        }),
+      },
+    ],
+    jsonSchema: MINDMAP_JSON_SCHEMA as unknown as Record<string, unknown>,
+    maxTokens: 400 + branches * 200,
+    effort: "low",
+  });
+  return resolveMindMap(value);
 }
 
 /** POST /ai/whiteboard/{id}/group */

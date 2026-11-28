@@ -49,6 +49,26 @@ export const whiteboardAiSummarySchema = z
   })
   .openapi("WhiteboardAiSummary");
 
+export const whiteboardAiMindMapSchema = z
+  .object({
+    topics: z
+      .array(
+        z.object({
+          text: z.string().openapi({ description: "The topic, one line." }),
+          depth: z.number().int().min(0).openapi({
+            description:
+              "0 for the root (always the first topic), 1 for its branches, and so on; never more than one deeper than the topic before.",
+          }),
+        }),
+      )
+      .openapi({
+        description:
+          "The mind map as an outline in reading order: the root first, each topic followed by the topics below it.",
+      }),
+  })
+  .openapi("WhiteboardAiMindMap");
+
 export type WhiteboardAiIdeas = z.infer<typeof whiteboardAiIdeasSchema>;
 export type WhiteboardAiGroups = z.infer<typeof whiteboardAiGroupsSchema>;
 export type WhiteboardAiSummary = z.infer<typeof whiteboardAiSummarySchema>;
+export type WhiteboardAiMindMap = z.infer<typeof whiteboardAiMindMapSchema>;

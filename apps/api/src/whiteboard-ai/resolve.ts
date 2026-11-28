@@ -3,6 +3,7 @@ import { oneLine } from "./prompt";
 import type {
   WhiteboardAiGroups,
   WhiteboardAiIdeas,
+  WhiteboardAiMindMap,
   WhiteboardAiSummary,
 } from "./response";
 import { WHITEBOARD_AI_LIMITS as L } from "./schema";
@@ -64,6 +65,57 @@ export function resolveGroups(
   }
   if (rest.length > 0) groups.push({ title: null, elementIds: rest });
   return { groups };
+}
+
+/**
+ * A well-formed outline: one root first, every other topic below it, depths
+ * that step down one level at a time and stop at the limit, no empty or
+ * repeated sibling topics, and at most the topic limit.
+ */
+export function resolveMindMap(value: unknown): WhiteboardAiMindMap {
+  const answer = (value ?? {}) as { topics?: unknown };
+  const topics: WhiteboardAiMindMap["topics"] = [];
+  // Topics seen under each parent (by the index of the parent).
+  const siblings = new Map<number, Set<string>>();
+  const parents: number[] = [];
+  for (const raw of Array.isArray(answer.topics) ? answer.topics : []) {
+    if (topics.length >= L.mindMapTopicsMax) break;
+    const entry = (raw ?? {}) as { text?: unknown; depth?: unknown };
+    const topic = oneLine(text(entry.text), L.mindMapTopicLength).replace(
+      /^[-*•\d.)\s]+/,
+      "",
+    );
+    if (!topic) continue;
+    const asked =
+      typeof entry.depth === "number" && Number.isFinite(entry.depth)
+        ? Math.floor(entry.depth)
+        : 1;
+    if (topics.length === 0) {
+      topics.push({ text: topic, depth: 0 });
+      parents.length = 0;
+      parents.push(0);
+      continue;
+    }
+    // Only one root: a later depth-0 topic becomes a branch.
+    const depth = Math.min(
+      Math.max(1, asked),
+      parents.length,
+      L.mindMapDepthMax,
+    );
+    parents.length = depth;
+    const parent = parents[depth - 1] ?? 0;
+    const key = topic.toLocaleLowerCase();
+    const seen = siblings.get(parent) ?? new Set<string>();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    siblings.set(parent, seen);
+    parents.push(topics.length);
+    topics.push({ text: topic, depth });
+  }
+  if (topics.length < 2) {
+    throw new AiError("AI_PROVIDER_ERROR", "The AI model returned no topics");
+  }
+  return { topics };
 }
 
 export function resolveSummary(

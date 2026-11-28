@@ -26,6 +26,35 @@ The request holds the board's text (notes, shapes, frames, task cards), one elem
 - Cover the main themes, decisions and open questions. Use only what is on the board.
 - Plain text only: no headings, bold or links.`;
 
+export const MINDMAP_INSTRUCTIONS = `You help a team brainstorm a topic as a mind map on a whiteboard.
+Build the mind map as an outline:
+- The first topic is the root (depth 0): a short name for the topic in the request.
+- Give the root the number of main branches asked for (depth 1), and each branch 2 to 4 sub-topics (depth 2); go one level deeper (depth 3) only where it really helps.
+- Each topic is a short phrase (at most 8 words), concrete, and different from its siblings and from what is already on the board.
+- List the topics in reading order: each topic comes right after its parent, or after the whole branch of its previous sibling.
+- At most ${L.mindMapTopicsMax} topics in total.
+- Plain text only: no numbering, emoji, quotes or Markdown.`;
+
+export const MINDMAP_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["topics"],
+  properties: {
+    topics: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["text", "depth"],
+        properties: {
+          text: { type: "string" },
+          depth: { type: "integer" },
+        },
+      },
+    },
+  },
+} as const;
+
 export const BRAINSTORM_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -97,13 +126,50 @@ export function boardLines(
       }
       case "draw":
       case "image":
+      // A page card holds only an id; its page's words stay with the page.
+      case "page":
         break;
+      case "attachment":
+        line = element.name.trim() ? `File: ${oneLine(element.name, 200)}` : "";
+        break;
+      case "bookmark":
+        line = `Link: ${oneLine(element.title || element.url, 300)}`;
+        break;
+      case "mindmap": {
+        const topics = element.nodes
+          .map((node) => oneLine(node.text, 200))
+          .filter(Boolean);
+        line = topics.length
+          ? `Mind map: ${oneLine(topics.join("; "), 2000)}`
+          : "";
+        break;
+      }
       default:
         line = oneLine(element.text, 1000);
     }
     if (line) lines.push(line);
   }
   return lines;
+}
+
+export function mindMapMessage(input: {
+  prompt: string;
+  branches: number;
+  boardText: string;
+}): string {
+  return [
+    "The topic of the mind map:",
+    wrapUntrusted({ source: "request", text: input.prompt, maxChars: 1000 }),
+    `Number of main branches: ${input.branches}.`,
+    input.boardText
+      ? `What is already on the board (don't repeat it):\n${wrapUntrusted({
+          source: "whiteboard",
+          text: input.boardText,
+          maxChars: L.boardChars,
+        })}`
+      : "The board is empty.",
+    "Return the topics as JSON.",
+  ].join("\n\n");
 }
 
 export function brainstormMessage(input: {

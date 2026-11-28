@@ -16,11 +16,13 @@ import {
   taskRelationTable,
   taskTable,
   userTable,
+  whiteboardTable,
   workspaceTable,
   workspaceUserTable,
 } from "../database/schema";
 import { getForecast } from "../delivery/forecast";
 import { getScopeRisks } from "../delivery/risk";
+import { canvasVisibleSql } from "../page-canvas/visibility";
 import {
   searchWorkspace,
   type WorkspaceSearchType,
@@ -34,6 +36,7 @@ import { runTaskQuery } from "../task-query/run";
 import type { FilterCondition } from "../task-query/schema";
 import { MAX_SCOPE_PROJECTS } from "../task-query/schema";
 import { resolveTimezone } from "../utils/zoned-date";
+import { searchWhiteboards } from "../whiteboard/search-whiteboards";
 import { factsItem, loadAskFacts } from "./facts";
 import {
   type AskPlan,
@@ -69,6 +72,8 @@ export type AskItem = AiContextItem & {
 
 export const MAX_STRUCTURED_TASKS = 25;
 export const MAX_SEARCH_HITS = 15;
+/** Whiteboards matched by full text, on top of the search hits. */
+export const MAX_WHITEBOARD_HITS = 5;
 export const MAX_ASK_ITEMS = 40;
 
 /** Workspace members read to match names in a question ("Mia's tasks"). */
@@ -546,6 +551,75 @@ async function loadPages(scope: AiScope, ids: string[]): Promise<AskItem[]> {
   });
 }
 
+/**
+ * Whiteboards by id, in the given order, as citable "B:<title>" items: the
+ * board's text (frames, stickies, shapes, text), bottom to top. Only live
+ * boards of projects in the AI scope with Whiteboards on.
+ */
+export async function loadWhiteboards(
+  scope: AiScope,
+  ids: string[],
+): Promise<AskItem[]> {
+  // Projects whose role withholds whiteboard:read are left out.
+  const capped = scope.whiteboardCappedProjectIds;
+  const projectIds = [...scope.projectIds].filter((id) => !capped?.has(id));
+  if (
+    ids.length === 0 ||
+    projectIds.length === 0 ||
+    !scope.can.readWhiteboards
+  ) {
+    return [];
+  }
+  const rows = await db
+    .select({
+      id: whiteboardTable.id,
+      projectId: whiteboardTable.projectId,
+      title: whiteboardTable.title,
+      text: whiteboardTable.contentText,
+      updatedAt: whiteboardTable.updatedAt,
+    })
+    .from(whiteboardTable)
+    .innerJoin(projectTable, eq(projectTable.id, whiteboardTable.projectId))
+    .where(
+      and(
+        inArray(whiteboardTable.id, ids),
+        eq(whiteboardTable.workspaceId, scope.workspaceId),
+        inArray(whiteboardTable.projectId, projectIds),
+        isNull(whiteboardTable.archivedAt),
+        isNull(whiteboardTable.deletedAt),
+        eq(projectTable.whiteboardsEnabled, true),
+        // A private page's canvas only for its owner (fails closed for
+        // ownerless ones).
+        canvasVisibleSql({
+          userId: scope.userId,
+          canReadPages: scope.can.readPages,
+        }),
+      ),
+    );
+  const order = new Map(ids.map((id, index) => [id, index]));
+  rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  const used = new Map<string, number>();
+  return rows.map((row) => {
+    const title = refText(row.title || "Untitled") || "Untitled";
+    const seen = (used.get(title) ?? 0) + 1;
+    used.set(title, seen);
+    const ref = `B:${seen > 1 ? `${title} (${seen})` : title}`;
+    return {
+      kind: "whiteboard" as const,
+      id: row.id,
+      projectId: row.projectId,
+      title: row.title || "Untitled",
+      url: `/dashboard/workspace/${scope.workspaceId}/project/${row.projectId}/whiteboards/${row.id}`,
+      source: ref,
+      author: null,
+      text: `Whiteboard: ${row.title || "Untitled"}\nLast updated: ${day(row.updatedAt)}\nText on the board:\n${truncateText(row.text ?? "", 4000)}`,
+      dataTier: projectDataTier(scope, row.projectId),
+      ref,
+      updatedAt: row.updatedAt,
+    };
+  });
+}
+
 async function loadComments(scope: AiScope, ids: string[]): Promise<AskItem[]> {
   const projectIds = [...scope.projectIds];
   if (ids.length === 0 || projectIds.length === 0 || !scope.can.readTasks) {
@@ -807,7 +881,23 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   ];
   const query = searchQueryOf(terms);
 
-  const [found, hits, keyed, facts, trend] = await Promise.all([
+  const boardsPromise =
+    query && scope.can.readWhiteboards
+      ? searchWhiteboards({
+          workspaceId: scope.workspaceId,
+          projectId: input.projectId ?? undefined,
+          query,
+          limit: MAX_WHITEBOARD_HITS,
+          onlyProjects: [...scope.projectIds],
+          hidden: [...(scope.whiteboardCappedProjectIds ?? [])],
+        }).then((rows) =>
+          loadWhiteboards(
+            scope,
+            rows.map((row) => row.id),
+          ),
+        )
+      : Promise.resolve([]);
+  const [found, hits, keyed, facts, trend, boards] = await Promise.all([
     structuredQuery
       ? structuredTaskIds(input, structuredProjects, structuredQuery)
       : Promise.resolve([]),
@@ -844,6 +934,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
     ),
     factsPromise,
     trendPromise,
+    boardsPromise,
   ]);
   // Open work was assumed ("what's assigned to me?", "Mia's tasks"), and
   // none is open: the same filter over every status shows what is done.
@@ -868,6 +959,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
     !trend &&
     matched.length === 0 &&
     hits.length === 0 &&
+    boards.length === 0 &&
     keyed.length === 0 &&
     ((!structuredQuery && vague) ||
       (structuredQuery !== null && plan.intentsGuessed))
@@ -985,6 +1077,8 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
       if (hit.type === "page") push(pageById.get(hit.id) ?? null);
     }
   }
+  // Boards are notes too, like pages: after the live data.
+  for (const board of boards) push(board);
 
   return filterToScope(scope, items).slice(0, MAX_ASK_ITEMS);
 }
@@ -995,6 +1089,7 @@ export function sourcesOf(items: readonly AskItem[]): AskSource[] {
     item.ref &&
     (item.kind === "task" ||
       item.kind === "page" ||
+      item.kind === "whiteboard" ||
       item.kind === "comment" ||
       item.kind === "web")
       ? [
@@ -1012,7 +1107,7 @@ export function sourcesOf(items: readonly AskItem[]): AskSource[] {
   );
 }
 
-const CITATION_RULE = /\[([TPCW]):([^\]\n]{1,100})\]/g;
+const CITATION_RULE = /\[([TPBCW]):([^\]\n]{1,100})\]/g;
 
 /** The refs an answer cites that match a source, in order of first use. */
 export function citedRefs(

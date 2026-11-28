@@ -22,6 +22,14 @@ export const WHITEBOARD_AI_LIMITS = {
   summaryLength: 1500,
   /** Board text sent with a request (longer text is cut, visibly). */
   boardChars: 12_000,
+  /** Topics one "mind map" answer may hold, root included. */
+  mindMapTopicsMax: 60,
+  mindMapTopicLength: 120,
+  mindMapBranchesDefault: 5,
+  mindMapBranchesMin: 2,
+  mindMapBranchesMax: 8,
+  /** Levels below the root. */
+  mindMapDepthMax: 3,
 } as const;
 
 const elementId = z.string().min(1).max(64);
@@ -77,8 +85,33 @@ export const whiteboardSummarizeBody = z
   })
   .openapi("WhiteboardAiSummarizeInput");
 
+export const whiteboardMindMapBody = z
+  .strictObject({
+    prompt: z
+      .string()
+      .trim()
+      .min(2)
+      .max(WHITEBOARD_AI_LIMITS.promptLength)
+      .openapi({
+        description:
+          "The topic of the mind map in the caller's words, for example: launch plan for the mobile app.",
+      }),
+    branches: z
+      .number()
+      .int()
+      .min(WHITEBOARD_AI_LIMITS.mindMapBranchesMin)
+      .max(WHITEBOARD_AI_LIMITS.mindMapBranchesMax)
+      .optional()
+      .openapi({
+        description: `How many main branches the root should get (${WHITEBOARD_AI_LIMITS.mindMapBranchesMin} to ${WHITEBOARD_AI_LIMITS.mindMapBranchesMax}, default ${WHITEBOARD_AI_LIMITS.mindMapBranchesDefault}).`,
+      }),
+    locale: answerLocale,
+  })
+  .openapi("WhiteboardAiMindMapInput");
+
 export type WhiteboardBrainstormInput = z.infer<
   typeof whiteboardBrainstormBody
 >;
 export type WhiteboardGroupInput = z.infer<typeof whiteboardGroupBody>;
 export type WhiteboardSummarizeInput = z.infer<typeof whiteboardSummarizeBody>;
+export type WhiteboardMindMapInput = z.infer<typeof whiteboardMindMapBody>;

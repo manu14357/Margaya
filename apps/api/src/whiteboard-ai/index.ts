@@ -9,15 +9,22 @@ import {
 } from "../openapi";
 import { whiteboardRoute } from "../whiteboard/middleware";
 import { whiteboardParam } from "../whiteboard/schema";
-import { proposeBrainstorm, proposeGroups, proposeSummary } from "./propose";
+import {
+  proposeBrainstorm,
+  proposeGroups,
+  proposeMindMap,
+  proposeSummary,
+} from "./propose";
 import {
   whiteboardAiGroupsSchema,
   whiteboardAiIdeasSchema,
+  whiteboardAiMindMapSchema,
   whiteboardAiSummarySchema,
 } from "./response";
 import {
   whiteboardBrainstormBody,
   whiteboardGroupBody,
+  whiteboardMindMapBody,
   whiteboardSummarizeBody,
 } from "./schema";
 
@@ -64,6 +71,30 @@ const brainstormRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The proposed ideas", whiteboardAiIdeasSchema),
+    400: errorResponse("Invalid body"),
+    ...aiFailures,
+  },
+});
+
+const mindMapRoute = createRoute({
+  method: "post",
+  operationId: "aiWhiteboardMindMap",
+  path: "/{id}/mindmap",
+  tags: TAGS,
+  summary: "Brainstorm a mind map on a whiteboard",
+  description:
+    "Proposes a mind map for a topic as an outline: a root, its main branches and their sub-topics, avoiding what is already on the board. Nothing is written; the editor shows the outline and adds it as a mind map when the person accepts. Needs whiteboard:update on a board that is not locked or archived, ai:use, and AI on for the workspace and the board's project. Feature whiteboard, fast tier.",
+  middleware: [
+    ...whiteboardRoute("update"),
+    requireAiUse,
+    requireAiEnabled(),
+  ] as const,
+  request: {
+    params: whiteboardParam,
+    body: jsonBody(whiteboardMindMapBody),
+  },
+  responses: {
+    200: jsonResponse("The proposed mind map", whiteboardAiMindMapSchema),
     400: errorResponse("Invalid body"),
     ...aiFailures,
   },
@@ -119,6 +150,12 @@ const whiteboardAi = apiRouter<
   .openapi(brainstormRoute, async (c) =>
     c.json(
       await proposeBrainstorm(c, c.req.valid("param").id, c.req.valid("json")),
+      200,
+    ),
+  )
+  .openapi(mindMapRoute, async (c) =>
+    c.json(
+      await proposeMindMap(c, c.req.valid("param").id, c.req.valid("json")),
       200,
     ),
   )
