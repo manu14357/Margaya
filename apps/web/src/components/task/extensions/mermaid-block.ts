@@ -6,7 +6,6 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import DOMPurify from "dompurify";
 import debounce from "@/lib/debounce";
 import { i18n } from "@/lib/i18n";
-import { toast } from "@/lib/toast";
 import { isDarkTheme, SHIKI_CODEBLOCK_REFRESH_META } from "./shiki-code-block";
 
 const MERMAID_LANGUAGE = "mermaid";
@@ -25,12 +24,7 @@ type MermaidBlockOptions = {
 };
 
 type Scheduler = {
-  want: (
-    cacheKey: string,
-    code: string,
-    dark: boolean,
-    explicit: boolean,
-  ) => void;
+  want: (cacheKey: string, code: string, dark: boolean) => void;
   reset: () => void;
   flush: () => void;
   cancel: () => void;
@@ -85,21 +79,25 @@ async function renderMermaid(code: string, dark: boolean) {
   }
 
   mermaidIdCounter += 1;
-  const { svg } = await mermaid.render(
-    `margaya-mermaid-${mermaidIdCounter}`,
-    code,
-  );
+  const id = `margaya-mermaid-${mermaidIdCounter}`;
+  let svg: string;
+  try {
+    ({ svg } = await mermaid.render(id, code));
+  } finally {
+    // A failed render leaves its scratch container (and error drawing) at
+    // the end of the page; every keystroke in a broken diagram added one.
+    for (const scratch of [`d${id}`, id]) {
+      document.getElementById(scratch)?.remove();
+    }
+  }
 
   return DOMPurify.sanitize(svg, {
     USE_PROFILES: { svg: true, svgFilters: true },
   });
 }
 
-function createScheduler(errorKey: string, onSettled: () => void): Scheduler {
-  const wanted = new Map<
-    string,
-    { code: string; dark: boolean; explicit: boolean }
-  >();
+function createScheduler(onSettled: () => void): Scheduler {
+  const wanted = new Map<string, { code: string; dark: boolean }>();
   let active = true;
 
   const flush = debounce(async () => {
@@ -114,7 +112,7 @@ function createScheduler(errorKey: string, onSettled: () => void): Scheduler {
     const inUse = new Set(wanted.keys());
 
     await Promise.all(
-      batch.map(async ([key, { code, dark, explicit }]) => {
+      batch.map(async ([key, { code, dark }]) => {
         renderCache.set(key, null);
         try {
           cacheRender(
@@ -128,10 +126,9 @@ function createScheduler(errorKey: string, onSettled: () => void): Scheduler {
         } catch (error) {
           const message =
             error instanceof Error ? error.message : String(error);
+          // Shown under the block, not as a toast: while someone types, most
+          // sources in between are invalid.
           cacheRender(key, { status: "error", message }, inUse);
-          if (explicit && active) {
-            toast.error(i18n.t(errorKey), { description: message });
-          }
         }
       }),
     );
@@ -140,12 +137,7 @@ function createScheduler(errorKey: string, onSettled: () => void): Scheduler {
   }, RENDER_DEBOUNCE_MS);
 
   return {
-    want: (cacheKey, code, dark, explicit) =>
-      wanted.set(cacheKey, {
-        code,
-        dark,
-        explicit: explicit || wanted.get(cacheKey)?.explicit === true,
-      }),
+    want: (cacheKey, code, dark) => wanted.set(cacheKey, { code, dark }),
     reset: () => wanted.clear(),
     flush: () => {
       if (wanted.size > 0) flush();
@@ -159,13 +151,30 @@ function createScheduler(errorKey: string, onSettled: () => void): Scheduler {
   };
 }
 
-function createPreviewElement(state: RenderState | null) {
+/** The first lines of a parser message, enough to find the mistake. */
+function shortMessage(message: string) {
+  return message.split("\n").slice(0, 4).join("\n").slice(0, 400);
+}
+
+function createPreviewElement(state: RenderState | null, errorKey: string) {
   const container = document.createElement("div");
   container.className = "margaya-mermaid-preview";
   container.contentEditable = "false";
 
-  if (!state || state.status === "error") {
+  if (!state) {
     container.dataset.state = "loading";
+    return container;
+  }
+
+  if (state.status === "error") {
+    container.dataset.state = "error";
+    const title = document.createElement("p");
+    title.className = "margaya-mermaid-error-title";
+    title.textContent = i18n.t(errorKey);
+    const detail = document.createElement("pre");
+    detail.className = "margaya-mermaid-error-detail";
+    detail.textContent = shortMessage(state.message);
+    container.append(title, detail);
     return container;
   }
 
@@ -174,7 +183,11 @@ function createPreviewElement(state: RenderState | null) {
   return container;
 }
 
-function getDecorations(doc: ProseMirrorNode, scheduler: Scheduler) {
+function getDecorations(
+  doc: ProseMirrorNode,
+  scheduler: Scheduler,
+  errorKey: string,
+) {
   const dark = isDarkTheme();
   const decorations: Decoration[] = [];
 
@@ -195,15 +208,17 @@ function getDecorations(doc: ProseMirrorNode, scheduler: Scheduler) {
       const cacheKey = `${dark ? "dark" : "light"}:${code}`;
       const state = renderCache.get(cacheKey) ?? null;
 
-      if (state?.status === "error") return;
+      // A code block that only looks like a diagram stays quiet when it
+      // isn't one; a block marked as Mermaid says what's wrong.
+      if (state?.status === "error" && !explicit) return;
       if (!renderCache.has(cacheKey)) {
-        scheduler.want(cacheKey, code, dark, explicit);
+        scheduler.want(cacheKey, code, dark);
       }
 
       decorations.push(
         Decoration.widget(
           block.pos + block.node.nodeSize,
-          () => createPreviewElement(state),
+          () => createPreviewElement(state, errorKey),
           { key: `${cacheKey}:${state?.status ?? "loading"}`, side: 1 },
         ),
       );
@@ -225,7 +240,8 @@ export const MermaidBlock = Extension.create<MermaidBlockOptions>({
   addProseMirrorPlugins() {
     const editor = this.editor;
 
-    const scheduler = createScheduler(this.options.errorKey, () => {
+    const errorKey = this.options.errorKey;
+    const scheduler = createScheduler(() => {
       const { view } = editor;
       if (!view || view.isDestroyed) return;
       view.dispatch(view.state.tr.setMeta(MERMAID_REFRESH_META, true));
@@ -238,14 +254,14 @@ export const MermaidBlock = Extension.create<MermaidBlockOptions>({
         key: mermaidPluginKey,
         state: {
           init: (_config: unknown, state: EditorState) =>
-            getDecorations(state.doc, scheduler),
+            getDecorations(state.doc, scheduler, errorKey),
           apply: (transaction: Transaction, decorationSet: DecorationSet) => {
             if (
               transaction.docChanged ||
               transaction.getMeta(MERMAID_REFRESH_META) ||
               transaction.getMeta(SHIKI_CODEBLOCK_REFRESH_META)
             ) {
-              return getDecorations(transaction.doc, scheduler);
+              return getDecorations(transaction.doc, scheduler, errorKey);
             }
 
             return decorationSet.map(transaction.mapping, transaction.doc);

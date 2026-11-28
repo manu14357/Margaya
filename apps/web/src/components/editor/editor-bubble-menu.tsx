@@ -22,6 +22,7 @@ import {
   List,
   ListOrdered,
   ListTodo,
+  MessageSquarePlus,
   PanelTop,
   Quote,
   Rows3,
@@ -30,18 +31,39 @@ import {
   Underline as UnderlineIcon,
   UnfoldHorizontal,
 } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { EditorAiBubbleButton } from "./ai/editor-ai-menu";
 import type { EditorAi } from "./ai/use-editor-ai";
 import {
+  activeTableAt,
+  clearActiveTable,
   moveSelectionLine,
   tableAtSelection,
   toggleTableFullWidth,
 } from "./extensions/table-tools";
+import { hasFormattableSelection } from "./text-bubble-visibility";
+import TextColorMenu from "./text-color-menu";
 import TextStyleMenu, { currentTextStyle } from "./text-style-menu";
+
+// Kept off the screen edge on a phone, where the bar is nearly full width.
+const TEXT_BUBBLE_OPTIONS = { shift: { padding: 8 } };
+
+const TEXT_BUBBLE_KEY = "margaya-text-bubble";
+const TABLE_BUBBLE_KEY = "margaya-table-bubble";
+
+// The table bar sits under the table, in the room the editor reserves
+// there (`is-table-active`), so it never covers the row and column grips or
+// the cells. A table taller than the screen keeps it pinned in view.
+const TABLE_BUBBLE_OPTIONS = {
+  placement: "bottom-start" as const,
+  offset: 6,
+  flip: false,
+  shift: { padding: 8, crossAxis: true },
+  hide: true,
+};
 
 const PAGE_MARK_LABELS: Record<string, string> = {
   bold: "pages:toolbar.bold",
@@ -78,6 +100,8 @@ function BubbleButtons({
           size="xs"
           title={title}
           aria-label={title}
+          // Keeps focus (and the cursor) in the editor while clicking.
+          onMouseDown={(event) => event.preventDefault()}
           className={cn(
             "margaya-tiptap-bubble-btn",
             isActive && "bg-accent text-accent-foreground",
@@ -92,6 +116,49 @@ function BubbleButtons({
   ));
 }
 
+/** Focus is on a control inside one of the editor's blocks, not its text. */
+function focusInsideBlock(dom: HTMLElement): boolean {
+  const active = dom.ownerDocument.activeElement;
+  return Boolean(active) && active !== dom && dom.contains(active);
+}
+
+// Module-level on purpose: the menus re-send their options whenever these
+// change identity, and this component re-renders on every transaction, so
+// inline callbacks would dispatch a transaction per render, forever.
+type ShouldShowArgs = {
+  editor: Editor;
+  view: { dom: HTMLElement };
+  state: Editor["state"];
+  from: number;
+  to: number;
+};
+
+function shouldShowTextBubble({ editor, view, from, to }: ShouldShowArgs) {
+  if (focusInsideBlock(view.dom)) return false;
+  if (editor.isActive("embedBlock")) return false;
+  if (editor.isActive("image")) return false;
+  if (editor.isEmpty) return false;
+  return hasFormattableSelection(editor.state, from, to);
+}
+
+/** The table bar's anchor: the whole table, not the cursor. */
+function tableReference(this: { editor?: Editor }) {
+  const editor = this?.editor;
+  if (!editor || editor.isDestroyed) return null;
+  const found = tableAtSelection(editor.state);
+  if (!found) return null;
+  const dom = editor.view.nodeDOM(found.pos);
+  if (!(dom instanceof HTMLElement)) return null;
+  return {
+    getBoundingClientRect: () => dom.getBoundingClientRect(),
+    getClientRects: () => [dom.getBoundingClientRect()],
+  };
+}
+
+function shouldShowTableBubble({ editor, state }: ShouldShowArgs) {
+  return editor.isEditable && activeTableAt(state) !== null;
+}
+
 /**
  * The formatting bubble over a text selection and the table bubble inside a
  * table, as in the task description editor. The page variant leads with a
@@ -102,17 +169,39 @@ export default function EditorBubbleMenu({
   onSetLink,
   variant = "default",
   ai,
+  onComment,
 }: {
   editor: Editor;
   onSetLink: () => void;
   variant?: "default" | "page";
   /** Editor block AI; leads the selection bubble when given. */
   ai?: EditorAi;
+  /** Page comments: starts a thread on the selected text. */
+  onComment?: () => void;
 }) {
   const { t } = useTranslation();
   // Re-render on every transaction so the active marks stay current.
   useEditorState({ editor, selector: (context) => context.transactionNumber });
   const chain = () => editor.chain().focus();
+
+  // Focus moving from the text into a control inside a block (a database
+  // cell, an embed's field) blurs the editor, but the menus' own blur check
+  // counts anything inside the editor as "still here". Hide them then.
+  useEffect(() => {
+    const onBlur = ({ event }: { event: FocusEvent }) => {
+      const next = event.relatedTarget;
+      const { dom } = editor.view;
+      if (!(next instanceof Node) || next === dom || !dom.contains(next))
+        return;
+      for (const key of [TEXT_BUBBLE_KEY, TABLE_BUBBLE_KEY]) {
+        editor.view.dispatch(editor.state.tr.setMeta(key, "hide"));
+      }
+    };
+    editor.on("blur", onBlur);
+    return () => {
+      editor.off("blur", onBlur);
+    };
+  }, [editor]);
 
   const formatting: BubbleButton[][] = [
     [
@@ -336,13 +425,10 @@ export default function EditorBubbleMenu({
     <>
       <BubbleMenu
         editor={editor}
+        pluginKey={TEXT_BUBBLE_KEY}
         className={bubbleClass}
-        shouldShow={({ editor: activeEditor, from, to }) => {
-          if (activeEditor.isActive("embedBlock")) return false;
-          if (activeEditor.isActive("image")) return false;
-          if (activeEditor.isEmpty) return false;
-          return from !== to;
-        }}
+        options={TEXT_BUBBLE_OPTIONS}
+        shouldShow={shouldShowTextBubble}
       >
         {ai && (
           <>
@@ -353,9 +439,25 @@ export default function EditorBubbleMenu({
         {isPage ? (
           <>
             <TextStyleMenu editor={editor} current={currentTextStyle(editor)} />
+            <TextColorMenu editor={editor} />
             <span className="margaya-tiptap-bubble-separator" />
             <BubbleButtons
-              groups={[[pageLink], pageMarks]}
+              groups={[
+                [pageLink],
+                pageMarks,
+                ...(onComment
+                  ? [
+                      [
+                        {
+                          key: "comment",
+                          Icon: MessageSquarePlus,
+                          title: t("common:commentThreads.commentOnSelection"),
+                          onClick: onComment,
+                        },
+                      ],
+                    ]
+                  : []),
+              ]}
               iconClassName="size-4"
             />
           </>
@@ -365,11 +467,24 @@ export default function EditorBubbleMenu({
       </BubbleMenu>
       <BubbleMenu
         editor={editor}
-        pluginKey="margaya-table-bubble"
-        className={bubbleClass}
-        shouldShow={({ editor: activeEditor, from, to }) =>
-          activeEditor.isActive("table") && from === to
-        }
+        pluginKey={TABLE_BUBBLE_KEY}
+        className={cn(bubbleClass, "is-table")}
+        options={TABLE_BUBBLE_OPTIONS}
+        getReferencedVirtualElement={tableReference}
+        shouldShow={shouldShowTableBubble}
+        role="toolbar"
+        aria-label={t("tasks:editor.table.toolbar")}
+        onBlur={(event) => {
+          // Tabbing out of the bar (not back into the editor) ends it.
+          const next = event.relatedTarget;
+          if (next instanceof Node && event.currentTarget.contains(next))
+            return;
+          if (next === editor.view.dom) return;
+          clearActiveTable(editor);
+          editor.view.dispatch(
+            editor.state.tr.setMeta(TABLE_BUBBLE_KEY, "hide"),
+          );
+        }}
       >
         <BubbleButtons groups={table} />
       </BubbleMenu>

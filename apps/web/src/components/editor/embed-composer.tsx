@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isYouTubeUrl, normalizeUrl } from "@/lib/editor-url-utils";
+import { normalizeUrl } from "@/lib/editor-url-utils";
+import { isEmbeddableUrl } from "@/lib/embed-providers";
 import type { EditorRange } from "./use-editor-asset-upload";
 
 type ComposerState = {
@@ -21,8 +22,9 @@ type Options = {
 };
 
 /**
- * The YouTube embed-or-link composer: after a YouTube URL is pasted it offers
- * "Embed video" (Tab or Enter) or "Keep as link" (Escape).
+ * The embed-or-link composer: after a pasted video link (see
+ * `embed-providers`) it offers "Embed video" (Tab or Enter) or "Keep as
+ * link" (Escape); `openInput` asks for a link to embed.
  */
 export function useEmbedComposer({ editor, canEdit }: Options) {
   const { t } = useTranslation();
@@ -43,6 +45,11 @@ export function useEmbedComposer({ editor, canEdit }: Options) {
     setError("");
   }, []);
 
+  const openInput = useCallback((position: { top: number; left: number }) => {
+    setComposer({ ...position, url: "", mode: "input" });
+    setError("");
+  }, []);
+
   const submit = useCallback(
     (mode: "embed" | "link") => {
       const current = composerRef.current;
@@ -56,8 +63,8 @@ export function useEmbedComposer({ editor, canEdit }: Options) {
         close();
         return;
       }
-      if (mode === "embed" && !isYouTubeUrl(url)) {
-        setError(t("tasks:detail.editor.embed.errors.onlyYoutube"));
+      if (mode === "embed" && !isEmbeddableUrl(url)) {
+        setError(t("tasks:detail.editor.embed.errors.unsupported"));
         return;
       }
       const chain = editor.chain().focus();
@@ -97,7 +104,7 @@ export function useEmbedComposer({ editor, canEdit }: Options) {
         submit("embed");
       } else if (event.key === "Enter") {
         event.preventDefault();
-        submit(composer.mode === "choice" ? "embed" : "link");
+        submit("embed");
       } else if (event.key === "Escape") {
         event.preventDefault();
         close();
@@ -180,5 +187,11 @@ export function useEmbedComposer({ editor, canEdit }: Options) {
       </div>
     ) : null;
 
-  return { offerEmbed, close, element, isOpen: composer !== null };
+  return {
+    offerEmbed,
+    openInput,
+    close,
+    element,
+    isOpen: composer !== null,
+  };
 }

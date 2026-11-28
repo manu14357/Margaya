@@ -1,25 +1,39 @@
 import type { Editor, EditorEvents } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowDown,
   ArrowUp,
   CopyPlus,
   GripVertical,
+  Link,
+  MessageSquarePlus,
+  Repeat2,
   Sparkles,
+  Table2,
   Trash2,
 } from "lucide-react";
 import type { DragEvent, RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  canTurnBlockIntoDatabase,
+  turnBlockIntoDatabase,
+} from "@/components/page/page-database/turn-into-database";
+import {
   Menu,
   MenuItem,
   MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
   MenuSub,
   MenuSubPopup,
   MenuSubTrigger,
+  MenuTrigger,
 } from "@/components/ui/menu";
 import { blockRange, type EditorAiRange } from "./ai/editor-ai-apply";
 import { EditorAiMenuItems } from "./ai/editor-ai-menu";
@@ -29,8 +43,50 @@ import {
   runBlockCommand,
   topBlockAt,
 } from "./block-commands";
+import {
+  availableBlockKinds,
+  type BlockKind,
+  blockKind,
+  canTurnInto,
+  turnBlockInto,
+} from "./block-turn-into";
+
+const ALIGNMENTS = [
+  {
+    value: "left",
+    Icon: AlignLeft,
+    labelKey: "pages:editor.slash.commands.align-left",
+  },
+  {
+    value: "center",
+    Icon: AlignCenter,
+    labelKey: "pages:editor.slash.commands.align-center",
+  },
+  {
+    value: "right",
+    Icon: AlignRight,
+    labelKey: "pages:editor.slash.commands.align-right",
+  },
+] as const;
 
 const HANDLE_SIZE = 20;
+/** The gap between the handle and the text, when the gutter has room. */
+const HANDLE_GAP = 6;
+
+/** The left edge of the nearest ancestor that clips its overflow. */
+function clipLeft(element: HTMLElement): number {
+  for (
+    let node = element.parentElement;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    const style = getComputedStyle(node);
+    if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+      return node.getBoundingClientRect().left;
+    }
+  }
+  return 0;
+}
 
 type Shown = { pos: number; top: number; left: number };
 
@@ -43,12 +99,18 @@ type BlockHandleProps = {
   openMenuRef: { current: () => boolean };
   /** Editor block AI on the block; the "AI" submenu shows when given. */
   onAi?: (request: EditorAiRequest, range: EditorAiRange) => void;
+  /** Copies a link to the block at a position; "Copy link" shows when given. */
+  onCopyLink?: (pos: number) => void;
+  /** Starts a comment thread on the block; "Comment" shows when given. */
+  onComment?: (pos: number) => void;
 };
 
 /**
  * The handle left of a top-level block: shown on hover, and for the block
- * holding the cursor while the editor has focus. Drag it to move the block,
- * click it for Move up, Move down, Duplicate and Delete. Never shown while
+ * holding the cursor while the editor has focus (the only way on touch,
+ * where a tap places the cursor and a second tap on the handle opens it). Drag it to move the block,
+ * click it for Turn into, Align, Move up, Move down, Duplicate and Delete
+ * (Turn into and Align where the block and schema allow). Never shown while
  * the editor is read-only.
  */
 export default function BlockHandle({
@@ -57,6 +119,8 @@ export default function BlockHandle({
   editable,
   openMenuRef,
   onAi,
+  onCopyLink,
+  onComment,
 }: BlockHandleProps) {
   const { t } = useTranslation();
   const [shown, setShown] = useState<Shown | null>(null);
@@ -67,6 +131,13 @@ export default function BlockHandle({
   const menuOpenRef = useRef(menuOpen);
   menuOpenRef.current = menuOpen;
   const ranCommandRef = useRef(false);
+  // Set when the chosen action moves focus elsewhere (the comment composer):
+  // closing the menu must not pull focus back to the handle.
+  const focusMovedRef = useRef(false);
+  const closedByHandlePressRef = useRef(0);
+  // A tap on the handle blurs the editor first; on touch the handle may not
+  // take focus, so the blur alone can't tell that the handle was pressed.
+  const pressingHandleRef = useRef(false);
   const active = Boolean(editor && editable);
 
   const measure = useCallback(
@@ -88,7 +159,13 @@ export default function BlockHandle({
           rect.top -
           shellRect.top +
           Math.max(0, (Math.min(lineHeight, rect.height) - HANDLE_SIZE) / 2),
-        left: content.left - shellRect.left - HANDLE_SIZE - 6,
+        // A narrow screen's gutter is about as wide as the handle: keep the
+        // handle inside what's visible rather than cut off at the edge.
+        left:
+          Math.max(
+            content.left - HANDLE_SIZE - HANDLE_GAP,
+            clipLeft(shell) + 2,
+          ) - shellRect.left,
       };
     },
     [editor, shellRef],
@@ -148,6 +225,7 @@ export default function BlockHandle({
     const onBlur = ({ event }: EditorEvents["blur"]) => {
       const next = event.relatedTarget;
       if (next instanceof Node && handleRef.current?.contains(next)) return;
+      if (pressingHandleRef.current) return;
       if (!menuOpenRef.current) setShown(null);
     };
     editor.on("focus", followSelection);
@@ -190,6 +268,37 @@ export default function BlockHandle({
     ranCommandRef.current = true;
     setMenuOpen(false);
     runBlockCommand(editor, command, current.pos);
+  };
+
+  const turnInto = (kind: BlockKind) => {
+    const current = shownRef.current;
+    if (!editor || !current) return;
+    ranCommandRef.current = true;
+    setMenuOpen(false);
+    turnBlockInto(editor, current.pos, kind);
+  };
+
+  const turnIntoDatabase = () => {
+    const current = shownRef.current;
+    if (!editor || !current) return;
+    ranCommandRef.current = true;
+    setMenuOpen(false);
+    turnBlockIntoDatabase(editor, current.pos, t);
+  };
+
+  const alignBlock = (value: "left" | "center" | "right") => {
+    const current = shownRef.current;
+    if (!editor || !current) return;
+    const target = topBlockAt(editor.state.doc, current.pos);
+    if (!target) return;
+    ranCommandRef.current = true;
+    setMenuOpen(false);
+    editor
+      .chain()
+      .focus()
+      .setTextSelection(target.pos + 1)
+      .setTextAlign(value)
+      .run();
   };
 
   const runAi = (request: EditorAiRequest) => {
@@ -240,6 +349,17 @@ export default function BlockHandle({
   const block = shown ? topBlockAt(editor.state.doc, shown.pos) : null;
   const isFirst = !block || block.index === 0;
   const isLast = !block || block.index >= editor.state.doc.childCount - 1;
+  const kinds =
+    block && canTurnInto(block.node) ? availableBlockKinds(editor) : [];
+  const kind = block ? blockKind(block.node) : null;
+  const toDatabase = Boolean(
+    shown && canTurnBlockIntoDatabase(editor, shown.pos),
+  );
+  const alignable =
+    "setTextAlign" in editor.commands &&
+    (block?.node.type.name === "paragraph" ||
+      block?.node.type.name === "heading");
+  const alignment = String(block?.node.attrs.textAlign ?? "left");
 
   return (
     <>
@@ -254,8 +374,25 @@ export default function BlockHandle({
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           title={t("tasks:detail.editor.block.handle")}
+          onPointerDown={() => {
+            pressingHandleRef.current = true;
+            const release = () => {
+              window.setTimeout(() => {
+                pressingHandleRef.current = false;
+              }, 0);
+            };
+            window.addEventListener("pointerup", release, { once: true });
+            window.addEventListener("pointercancel", release, { once: true });
+          }}
           onMouseDown={(event) => event.stopPropagation()}
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => {
+            // A press on the handle already dismissed the open menu; the
+            // click that follows must not open it again.
+            const closedByPress =
+              performance.now() - closedByHandlePressRef.current < 1000;
+            closedByHandlePressRef.current = 0;
+            setMenuOpen(closedByPress ? false : (open) => !open);
+          }}
           onBlur={(event) => {
             const next = event.relatedTarget;
             if (menuOpenRef.current) return;
@@ -270,8 +407,31 @@ export default function BlockHandle({
       )}
       <Menu
         open={menuOpen && Boolean(shown)}
-        onOpenChange={(open) => setMenuOpen(open)}
+        onOpenChange={(open, details) => {
+          const target = details.event?.target;
+          if (
+            !open &&
+            details.reason === "outside-press" &&
+            target instanceof Node &&
+            handleRef.current?.contains(target)
+          ) {
+            closedByHandlePressRef.current = performance.now();
+          }
+          setMenuOpen(open);
+        }}
       >
+        {/* A menu without a trigger has no node in the floating tree, so
+            opening a submenu reads as a sibling opening and closes the whole
+            menu. This hidden trigger only gives the menu that node; the
+            handle opens it on click (a press would fight the handle's drag).
+            The menu is labelled by its trigger, so it carries the name. */}
+        <MenuTrigger
+          render={<span />}
+          nativeButton={false}
+          hidden
+          aria-label={t("tasks:detail.editor.block.menu")}
+          tabIndex={-1}
+        />
         <MenuPopup
           anchor={handleRef}
           side="bottom"
@@ -281,6 +441,10 @@ export default function BlockHandle({
           finalFocus={() => {
             const focusEditor = ranCommandRef.current;
             ranCommandRef.current = false;
+            if (focusMovedRef.current) {
+              focusMovedRef.current = false;
+              return false;
+            }
             return focusEditor ? editor.view.dom : handleRef.current;
           }}
         >
@@ -298,20 +462,114 @@ export default function BlockHandle({
               <MenuSeparator />
             </>
           )}
+          {kinds.length > 0 && (
+            <MenuSub>
+              <MenuSubTrigger>
+                <Repeat2 />
+                {t("pages:editor.block.turnInto")}
+              </MenuSubTrigger>
+              <MenuSubPopup
+                className="w-52"
+                aria-label={t("pages:editor.block.turnInto")}
+              >
+                <MenuRadioGroup
+                  value={kind ?? ""}
+                  onValueChange={(value) => turnInto(value as BlockKind)}
+                >
+                  {kinds.map((entry) => (
+                    <MenuRadioItem key={entry.id} value={entry.id} closeOnClick>
+                      <span className="flex items-center gap-2">
+                        <entry.icon className="size-3.5 text-muted-foreground" />
+                        {t(entry.labelKey)}
+                      </span>
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubPopup>
+            </MenuSub>
+          )}
+          {toDatabase && (
+            <MenuItem onClick={turnIntoDatabase}>
+              <Table2 />
+              {t("pages:editor.block.turnIntoDatabase")}
+            </MenuItem>
+          )}
+          {alignable && (
+            <MenuSub>
+              <MenuSubTrigger>
+                <AlignLeft />
+                {t("pages:editor.block.align")}
+              </MenuSubTrigger>
+              <MenuSubPopup
+                className="w-44"
+                aria-label={t("pages:editor.block.align")}
+              >
+                <MenuRadioGroup
+                  value={alignment}
+                  onValueChange={(value) =>
+                    alignBlock(value as "left" | "center" | "right")
+                  }
+                >
+                  {ALIGNMENTS.map((entry) => (
+                    <MenuRadioItem
+                      key={entry.value}
+                      value={entry.value}
+                      closeOnClick
+                    >
+                      <span className="flex items-center gap-2">
+                        <entry.Icon className="size-3.5 text-muted-foreground" />
+                        {t(entry.labelKey)}
+                      </span>
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubPopup>
+            </MenuSub>
+          )}
+          {(kinds.length > 0 || alignable || toDatabase) && <MenuSeparator />}
           <MenuItem disabled={isFirst} onClick={() => run("moveUp")}>
             <ArrowUp />
             {t("tasks:detail.editor.block.moveUp")}
-            <MenuShortcut>Alt Shift ↑</MenuShortcut>
+            <MenuShortcut className="pointer-coarse:hidden">
+              Alt Shift ↑
+            </MenuShortcut>
           </MenuItem>
           <MenuItem disabled={isLast} onClick={() => run("moveDown")}>
             <ArrowDown />
             {t("tasks:detail.editor.block.moveDown")}
-            <MenuShortcut>Alt Shift ↓</MenuShortcut>
+            <MenuShortcut className="pointer-coarse:hidden">
+              Alt Shift ↓
+            </MenuShortcut>
           </MenuItem>
           <MenuItem onClick={() => run("duplicate")}>
             <CopyPlus />
             {t("tasks:detail.editor.block.duplicate")}
           </MenuItem>
+          {onCopyLink && (
+            <MenuItem
+              onClick={() => {
+                const current = shownRef.current;
+                setMenuOpen(false);
+                if (current) onCopyLink(current.pos);
+              }}
+            >
+              <Link />
+              {t("pages:editor.slash.commands.copy-block-link")}
+            </MenuItem>
+          )}
+          {onComment && (
+            <MenuItem
+              onClick={() => {
+                const current = shownRef.current;
+                focusMovedRef.current = true;
+                setMenuOpen(false);
+                if (current) onComment(current.pos);
+              }}
+            >
+              <MessageSquarePlus />
+              {t("common:commentThreads.commentOnBlock")}
+            </MenuItem>
+          )}
           <MenuSeparator />
           <MenuItem variant="destructive" onClick={() => run("delete")}>
             <Trash2 />

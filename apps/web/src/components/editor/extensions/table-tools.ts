@@ -186,37 +186,113 @@ export function toggleTableFullWidth(editor: Editor): boolean {
   return true;
 }
 
-const fullWidthKey = new PluginKey("margaya-table-full-width");
+const fullWidthKey = new PluginKey<DecorationSet>("margaya-table-full-width");
 
-/** `is-full-width` on full-width tables (their node view ignores attrs). */
+function fullWidthDecorations(doc: PMNode): DecorationSet {
+  const decorations: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name === "table") {
+      if (node.attrs.fullWidth) {
+        decorations.push(
+          Decoration.node(pos, pos + node.nodeSize, {
+            class: "is-full-width",
+          }),
+        );
+      }
+      return false;
+    }
+    return node.isBlock;
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
+/**
+ * `is-full-width` on full-width tables (their node view ignores attrs).
+ * Kept in plugin state, so the document is walked only when it changes,
+ * not on every selection move or redraw.
+ */
 function fullWidthPlugin() {
-  return new Plugin({
+  return new Plugin<DecorationSet>({
     key: fullWidthKey,
+    state: {
+      init: (_config, state) => fullWidthDecorations(state.doc),
+      apply: (tr, previous) =>
+        tr.docChanged ? fullWidthDecorations(tr.doc) : previous,
+    },
+    props: {
+      decorations: (state) => fullWidthKey.getState(state),
+    },
+  });
+}
+
+const activeTableKey = new PluginKey<boolean>("margaya-table-active");
+
+/** Whether a focus change leaves the editor for one of its own toolbars. */
+function staysInEditorTools(event: unknown): boolean {
+  const next = (event as FocusEvent | undefined)?.relatedTarget;
+  return (
+    next instanceof Element &&
+    Boolean(next.closest(".margaya-tiptap-bubble, [data-table-handles]"))
+  );
+}
+
+/**
+ * Tracks whether the editor itself has focus (not a control inside one of
+ * its blocks, such as a database cell) and marks the table holding the
+ * cursor with `is-table-active`, which reserves room under it for the
+ * table toolbar.
+ */
+function activeTablePlugin() {
+  return new Plugin<boolean>({
+    key: activeTableKey,
+    state: {
+      init: () => false,
+      apply: (tr, focused) => {
+        const own = tr.getMeta(activeTableKey);
+        if (typeof own === "boolean") return own;
+        if (tr.getMeta("focus")) return true;
+        const blur = tr.getMeta("blur") as { event?: unknown } | undefined;
+        if (blur) return staysInEditorTools(blur.event);
+        return focused;
+      },
+    },
     props: {
       decorations(state) {
-        const decorations: Decoration[] = [];
-        state.doc.descendants((node, pos) => {
-          if (node.type.name === "table") {
-            if (node.attrs.fullWidth) {
-              decorations.push(
-                Decoration.node(pos, pos + node.nodeSize, {
-                  class: "is-full-width",
-                }),
-              );
-            }
-            return false;
-          }
-          return node.isBlock;
-        });
-        return DecorationSet.create(state.doc, decorations);
+        const found = activeTableAt(state);
+        if (!found) return null;
+        return DecorationSet.create(state.doc, [
+          Decoration.node(found.pos, found.pos + found.node.nodeSize, {
+            class: "is-table-active",
+          }),
+        ]);
       },
     },
   });
 }
 
+/**
+ * The table the toolbar acts on: the one holding the cursor while the
+ * editor has focus. Null once focus moves elsewhere, even when the
+ * selection stays in the table.
+ */
+export function activeTableAt(state: EditorState): TableAtSelection | null {
+  if (!activeTableKey.getState(state)) return null;
+  return tableAtSelection(state);
+}
+
+/** Marks the editor as not focused (focus left through one of its tools). */
+export function clearActiveTable(editor: Editor) {
+  if (editor.isDestroyed || !activeTableKey.getState(editor.state)) return;
+  editor.view.dispatch(
+    editor.state.tr
+      .setMeta(activeTableKey, false)
+      .setMeta("addToHistory", false),
+  );
+}
+
 /** The editors' table: the shared schema plus moves and full width. */
 export const MargayaEditorTable = MargayaTable.extend({
   addProseMirrorPlugins() {
-    return [...(this.parent?.() ?? []), fullWidthPlugin()];
+    return [...(this.parent?.() ?? []), fullWidthPlugin(), activeTablePlugin()];
   },
 });

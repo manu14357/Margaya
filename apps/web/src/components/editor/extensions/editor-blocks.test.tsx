@@ -193,7 +193,7 @@ describe("callout", () => {
     }).find((item) => item.id === "callout");
     expect(command).toMatchObject({
       label: "tasks:detail.editor.slash.commands.callout",
-      group: "insert",
+      group: "basic",
     });
 
     const { editor } = await mount("Intro\n\n/call");
@@ -203,11 +203,12 @@ describe("callout", () => {
       editor.commands.setTextSelection(start + 5);
       command?.run(editor, { from: start, to: start + 5 });
     });
-    expect(editor.getJSON().content?.[1]).toEqual({
+    expect(editor.getJSON().content?.[1]).toMatchObject({
       type: "callout",
       attrs: { variant: "info" },
       content: [{ type: "paragraph" }],
     });
+    expect(editor.getJSON().content?.[1]?.content).toHaveLength(1);
     expect(editor.getMarkdown()).toBe("Intro\n\n> [!NOTE]\n>");
   });
 });

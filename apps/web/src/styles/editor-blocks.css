@@ -236,9 +236,18 @@
     cursor: grabbing;
   }
 
-  @media (pointer: coarse), (max-width: 639px) {
+  /* Touch: shown for the block holding the cursor, fully opaque, with a
+     44px tall hit area that reaches into the gutter more than the text. */
+  @media (pointer: coarse) {
     .margaya-block-handle {
-      display: none;
+      opacity: 1;
+      cursor: default;
+    }
+
+    .margaya-block-handle::after {
+      content: "";
+      position: absolute;
+      inset: -12px -6px -12px -10px;
     }
   }
 }

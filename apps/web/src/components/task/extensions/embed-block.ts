@@ -1,36 +1,9 @@
 import { mergeAttributes, Node } from "@tiptap/core";
+import { embedSourceFor } from "@/lib/embed-providers";
 import { i18n } from "@/lib/i18n";
 import { escapeHtml, isValidUrl } from "./url-safety";
 
 type EmbedMode = "embed" | "link";
-
-function getEmbedSource(url: string) {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "");
-
-    if (
-      host === "youtube.com" ||
-      host === "m.youtube.com" ||
-      host === "youtu.be"
-    ) {
-      const pathParts = parsed.pathname.split("/").filter(Boolean);
-      const videoId =
-        host === "youtu.be"
-          ? pathParts[0]
-          : parsed.searchParams.get("v") ||
-            (pathParts[0] === "shorts" ? pathParts[1] : null) ||
-            (pathParts[0] === "live" ? pathParts[1] : null);
-      if (videoId) {
-        return `https://www.youtube.com/embed/${videoId}`;
-      }
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}
 
 export const EmbedBlock = Node.create({
   name: "embedBlock",
@@ -64,7 +37,7 @@ export const EmbedBlock = Node.create({
   renderHTML({ HTMLAttributes }) {
     const url = String(HTMLAttributes.url || "");
     const mode = String(HTMLAttributes.mode || "embed") as EmbedMode;
-    const embedSource = mode === "embed" ? getEmbedSource(url) : null;
+    const embedSource = mode === "embed" ? embedSourceFor(url) : null;
     const attrs = mergeAttributes(HTMLAttributes, {
       "data-type": "margaya-embed",
       "data-url": url,
@@ -80,20 +53,41 @@ export const EmbedBlock = Node.create({
       ];
     }
 
-    if (embedSource) {
+    if (embedSource?.kind === "frame") {
       return [
         "div",
-        attrs,
+        { ...attrs, "data-provider": embedSource.provider },
         [
           "iframe",
           {
-            src: embedSource,
+            src: embedSource.src,
             loading: "lazy",
             allow:
               "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
             allowfullscreen: "true",
             referrerpolicy: "strict-origin-when-cross-origin",
+            // The players need their own scripts; nothing else is granted.
+            sandbox:
+              "allow-scripts allow-same-origin allow-popups allow-presentation",
             title: i18n.t("tasks:detail.editor.embed.embeddedContent"),
+          },
+        ],
+      ];
+    }
+
+    if (embedSource) {
+      // The browser's own player, for a plain audio or video file.
+      return [
+        "div",
+        { ...attrs, "data-provider": embedSource.kind },
+        [
+          embedSource.kind,
+          {
+            src: embedSource.src,
+            controls: "true",
+            preload: "metadata",
+            ...(embedSource.kind === "video" ? { playsinline: "true" } : {}),
+            "aria-label": i18n.t("tasks:detail.editor.embed.embeddedContent"),
           },
         ],
       ];
@@ -106,7 +100,17 @@ export const EmbedBlock = Node.create({
         [
           "div",
           { class: "margaya-embed-unsupported" },
-          i18n.t("tasks:detail.editor.embed.onlyYoutubeInline"),
+          i18n.t("tasks:detail.editor.embed.unsupportedInline"),
+          " ",
+          [
+            "a",
+            {
+              href: url,
+              target: "_blank",
+              rel: "noopener noreferrer nofollow",
+            },
+            url,
+          ],
         ],
       ];
     }

@@ -23,11 +23,18 @@ type Layout = {
   rows: Band[];
   columns: Band[];
   movable: boolean;
+  /** Where the block handle beside the table ends: row grips start below. */
+  blockHandleBottom: number;
 };
 
 type Drag = { kind: "row" | "column"; index: number } | null;
 
 const GUTTER = 18;
+// The block handle's size, and the room kept between it and the first row
+// grip; both sit in the same gutter at the table's top-left.
+const BLOCK_HANDLE_SIZE = 20;
+const GRIP_SIZE = 16;
+const GRIP_CLEARANCE = 4;
 
 /** Where the table around the selection is drawn, in viewport pixels. */
 function measure(editor: Editor): Layout | null {
@@ -42,6 +49,18 @@ function measure(editor: Editor): Layout | null {
     (row) => row.closest("table") === table,
   );
   const box = table.getBoundingClientRect();
+  // Mirrors the block handle's placement (block-handle.tsx): centred on the
+  // block's first line, from the top of the table's wrapper.
+  const wrapper = dom.getBoundingClientRect();
+  const lineHeight =
+    Number.parseFloat(getComputedStyle(dom).lineHeight) || BLOCK_HANDLE_SIZE;
+  const blockHandleBottom =
+    wrapper.top +
+    Math.max(
+      0,
+      (Math.min(lineHeight, wrapper.height) - BLOCK_HANDLE_SIZE) / 2,
+    ) +
+    BLOCK_HANDLE_SIZE;
   const rows = rowElements.map((row) => {
     const rect = row.getBoundingClientRect();
     return { start: rect.top, size: rect.height };
@@ -59,7 +78,20 @@ function measure(editor: Editor): Layout | null {
     rows,
     columns,
     movable: hasOnlySimpleCells(found.node),
+    blockHandleBottom,
   };
+}
+
+/**
+ * A row grip's top: centred on its row, but never up against the block
+ * handle at the table's top-left, which shares the gutter with it.
+ */
+export function rowGripTop(row: Band, blockHandleBottom: number): number {
+  const centred = row.start + row.size / 2 - GRIP_SIZE / 2;
+  const clear = blockHandleBottom + GRIP_CLEARANCE;
+  // Only the rows the handle reaches move; they stay inside their row.
+  if (centred >= clear || clear >= row.start + row.size) return centred;
+  return Math.min(clear, row.start + row.size - GRIP_SIZE);
 }
 
 /** Puts the cursor in a cell of the table at `tablePos`. */
@@ -96,8 +128,9 @@ export default function TableHandles({ editor }: { editor: Editor }) {
   const [layout, setLayout] = useState<Layout | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
   const [over, setOver] = useState<Drag>(null);
-  // Shown only while the editor or a handle has focus, so a dialog opened
-  // on top never shows stray handles.
+  // Shown only while the editor's text or a handle has focus, so a dialog
+  // opened on top, or a control inside another block (a database cell),
+  // never shows stray handles.
   const [active, setActive] = useState(false);
 
   useEffect(() => {
@@ -105,7 +138,7 @@ export default function TableHandles({ editor }: { editor: Editor }) {
       const focused = document.activeElement;
       setActive(
         Boolean(focused) &&
-          (editor.view.dom.contains(focused) ||
+          (focused === editor.view.dom ||
             Boolean(focused?.closest("[data-table-handles]"))),
       );
     };
@@ -268,7 +301,7 @@ export default function TableHandles({ editor }: { editor: Editor }) {
       {layout.rows.map((row, index) =>
         grip("row", index, {
           left: rowGripLeft,
-          top: row.start + row.size / 2 - 8,
+          top: rowGripTop(row, layout.blockHandleBottom),
         }),
       )}
       {layout.columns.map((column, index) =>

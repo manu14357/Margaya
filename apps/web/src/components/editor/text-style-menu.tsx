@@ -4,6 +4,9 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
   type LucideIcon,
   Pilcrow,
 } from "lucide-react";
@@ -18,13 +21,20 @@ import {
 } from "@/components/ui/menu";
 import { cn } from "@/lib/cn";
 
-export type TextStyleId = "paragraph" | "heading1" | "heading2" | "heading3";
+export type TextStyleId =
+  | "paragraph"
+  | "heading1"
+  | "heading2"
+  | "heading3"
+  | "heading4"
+  | "heading5"
+  | "heading6";
 
 type TextStyle = {
   id: TextStyleId;
   Icon: LucideIcon;
   labelKey: string;
-  level?: 1 | 2 | 3;
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
 };
 
 export const TEXT_STYLES: readonly TextStyle[] = [
@@ -51,7 +61,37 @@ export const TEXT_STYLES: readonly TextStyle[] = [
     labelKey: "pages:editor.slash.commands.heading-3",
     level: 3,
   },
+  {
+    id: "heading4",
+    Icon: Heading4,
+    labelKey: "pages:editor.slash.commands.heading-4",
+    level: 4,
+  },
+  {
+    id: "heading5",
+    Icon: Heading5,
+    labelKey: "pages:editor.slash.commands.heading-5",
+    level: 5,
+  },
+  {
+    id: "heading6",
+    Icon: Heading6,
+    labelKey: "pages:editor.slash.commands.heading-6",
+    level: 6,
+  },
 ];
+
+/** The styles this editor has: its schema's heading levels only. */
+export function availableTextStyles(editor: Editor): readonly TextStyle[] {
+  const levels = (
+    editor.extensionManager.extensions.find(
+      (extension) => extension.name === "heading",
+    )?.options as { levels?: number[] } | undefined
+  )?.levels ?? [1, 2, 3];
+  return TEXT_STYLES.filter(
+    (style) => !style.level || levels.includes(style.level),
+  );
+}
 
 /** The text style of the block holding the selection, if it has one. */
 export function currentTextStyle(editor: Editor): TextStyleId | null {
@@ -85,7 +125,7 @@ type TextStyleMenuProps = {
 };
 
 /**
- * "Text ▾": turns the current block into Text or Heading 1-3; the current
+ * "Text ▾": turns the current block into Text or a heading; the current
  * style is the checked radio item.
  */
 export default function TextStyleMenu({
@@ -123,7 +163,7 @@ export default function TextStyleMenu({
             applyTextStyle(editor, value as TextStyleId)
           }
         >
-          {TEXT_STYLES.map((style) => (
+          {availableTextStyles(editor).map((style) => (
             <DropdownMenuRadioItem key={style.id} value={style.id} closeOnClick>
               <span className="flex items-center gap-2">
                 <style.Icon className="size-3.5 text-muted-foreground" />

@@ -2,7 +2,9 @@ import type { TFunction } from "i18next";
 import type { SlashCommand } from "./use-slash-menu";
 
 /** "/callout": wraps the current block in an info callout. */
-export function calloutSlashCommand(t: TFunction): SlashCommand {
+export function calloutSlashCommand(
+  t: TFunction,
+): SlashCommand & { group: "insert"; search: string } {
   return {
     id: "callout",
     label: t("tasks:detail.editor.slash.commands.callout"),

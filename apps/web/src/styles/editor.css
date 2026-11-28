@@ -22,6 +22,9 @@
     border-radius: calc(var(--radius) - 2px);
     background: var(--popover);
     padding: 0.2rem 0.24rem;
+    /* Above the block handle (15) it can overlap, below the AI suggestion
+       panel (30) that opens from it. */
+    z-index: 20;
     box-shadow:
       0 8px 24px --alpha(var(--color-black) / 14%),
       0 1px 2px --alpha(var(--color-black) / 9%);
@@ -31,6 +34,13 @@
     height: 1.6rem;
     width: 1.6rem;
     padding: 0;
+  }
+
+  /* A button with a text label ("Ask AI", "Comment") sizes to its content;
+     the square size above would clip its icon at the bar's edge. */
+  .margaya-tiptap-bubble .margaya-tiptap-bubble-btn.is-labelled {
+    width: auto;
+    padding-inline: 0.4rem;
   }
 
   .margaya-tiptap-bubble-separator {
@@ -363,6 +373,19 @@
     background: black;
   }
 
+  .margaya-tiptap-content .ProseMirror [data-type="margaya-embed"] video {
+    display: block;
+    width: 100%;
+    max-height: 32rem;
+    background: black;
+  }
+
+  .margaya-tiptap-content .ProseMirror [data-type="margaya-embed"] audio {
+    display: block;
+    width: 100%;
+    padding: 0.5rem;
+  }
+
   .margaya-tiptap-content .ProseMirror [data-type="margaya-embed"] > a {
     display: block;
     padding: 0.6rem 0.7rem;
@@ -397,6 +420,78 @@
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--ring) 44%, transparent);
     text-underline-offset: 2px;
+  }
+
+  /* An AI suggestion's preview, drawn outside the editor: the reset strips
+     list markers and heading sizes, so give the structure back. */
+  .margaya-ai-rendered :is(p, ul, ol, blockquote, pre, table) {
+    margin-block: 0.3rem;
+  }
+
+  .margaya-ai-rendered :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0.6rem 0.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .margaya-ai-rendered h1 {
+    font-size: 1.25em;
+  }
+
+  .margaya-ai-rendered h2 {
+    font-size: 1.15em;
+  }
+
+  .margaya-ai-rendered h3 {
+    font-size: 1.05em;
+  }
+
+  .margaya-ai-rendered :is(ul, ol) {
+    padding-inline-start: 1.25rem;
+  }
+
+  .margaya-ai-rendered ul {
+    list-style: disc;
+  }
+
+  .margaya-ai-rendered ol {
+    list-style: decimal;
+  }
+
+  .margaya-ai-rendered ul[data-type="taskList"] {
+    list-style: none;
+    padding-inline-start: 0.1rem;
+  }
+
+  .margaya-ai-rendered ul[data-type="taskList"] > li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .margaya-ai-rendered blockquote {
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: 0.6rem;
+    color: var(--muted-foreground);
+  }
+
+  .margaya-ai-rendered :is(th, td) {
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.4rem;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .margaya-ai-rendered :is(pre, code) {
+    border-radius: 0.25rem;
+    background: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .margaya-ai-rendered pre {
+    padding: 0.4rem 0.5rem;
+    white-space: pre-wrap;
   }
 
   .margaya-tiptap-content .ProseMirror ::selection {
