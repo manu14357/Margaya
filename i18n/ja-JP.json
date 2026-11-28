@@ -327,6 +327,7 @@
 				"description": "作業内容は安全です。しばらくしてからもう一度お試しください。",
 				"errorId": "エラーID {{id}}",
 				"goHome": "ホームへ戻る",
+				"goBack": "前の画面に戻る",
 				"reload": "再読み込み",
 				"title": "読み込めませんでした",
 				"troubleshooting": "確認すること",
@@ -420,6 +421,70 @@
 			"wireframe": "ワイヤーフレーム",
 			"resetView": "表示をリセット",
 			"modelHint": "ドラッグで回転、スクロールでズーム、右ドラッグで移動します。"
+		},
+		"commentThreads": {
+			"title": "コメント",
+			"placeholder": "コメントを追加…",
+			"pagePlaceholder": "ページ全体にコメント…",
+			"boardPlaceholder": "ボード全体にコメント…",
+			"replyPlaceholder": "返信…",
+			"add": "コメント",
+			"reply": "返信",
+			"save": "保存",
+			"cancel": "キャンセル",
+			"edit": "編集",
+			"delete": "削除",
+			"deleteThread": "スレッドを削除",
+			"edited": "編集済み",
+			"deletedUser": "削除されたユーザー",
+			"commentMenu": "このコメントのその他の操作",
+			"threadLabel": "{{name}} さんが開始したコメントスレッド",
+			"resolve": "解決",
+			"reopen": "再オープン",
+			"resolvedBadge": "解決済み",
+			"resolvedBy": "{{name}} さんが解決済みにしました",
+			"commentOnSelection": "コメント",
+			"commentOnBlock": "ブロックにコメント",
+			"emptyTitle": "まだコメントはありません",
+			"emptyFiltered": "該当するスレッドはありません",
+			"emptyDescription": "コメントはワークスペース内にとどまり、公開リンクには表示されません。",
+			"loadError": "コメントを読み込めませんでした",
+			"retry": "再試行",
+			"boardButton": "コメント",
+			"boardButtonCount_other": "コメント、未解決のスレッド {{count}} 件",
+			"boardDescription": "このボード、その要素、ピン留めした場所に付いたスレッドです。",
+			"boardArchivedNote": "このホワイトボードはアーカイブされています。コメントするには復元してください。",
+			"dropPin": "ピンを置く",
+			"placeHint": "ボードまたは要素をクリックしてコメントします。Esc でキャンセルします。",
+			"pinLabel_other": "{{name}} さんのコメント、{{count}} 件のコメント",
+			"deleteTitle": "このコメントを削除しますか？",
+			"deleteDescription": "全員の画面から削除されます。この操作は元に戻せません。",
+			"deleteThreadTitle": "このスレッドを削除しますか？",
+			"deleteThreadDescription": "スレッドとそのすべての返信が全員の画面から削除されます。この操作は元に戻せません。",
+			"filters": {
+				"label": "表示するスレッド",
+				"open": "未解決",
+				"resolved": "解決済み",
+				"mine": "自分",
+				"all": "すべて"
+			},
+			"anchors": {
+				"whole": "ページまたはボード全体",
+				"block": "ブロック",
+				"element": "要素",
+				"point": "ボード上のピン",
+				"detached": "コメント対象のテキストまたは要素は削除されました"
+			},
+			"toasts": {
+				"empty": "先に内容を入力してください",
+				"addError": "コメントを追加できませんでした",
+				"replyError": "返信を送信できませんでした",
+				"saveError": "コメントを保存できませんでした",
+				"deleteError": "削除できませんでした",
+				"resolveError": "スレッドを更新できませんでした",
+				"reactError": "リアクションを更新できませんでした"
+			},
+			"openBoard": "ホワイトボードを開く"
 		}
 	},
 	"auth": {
@@ -622,6 +687,7 @@
 			"projectTitle": "最初のプロジェクトを始めましょう",
 			"sendInvite": "招待",
 			"skip": "今はスキップ",
+			"signOut": "サインアウト",
 			"stepPrefix": "ステップ {{current}} / {{total}}:",
 			"stepNames": {
 				"workspace": "名前",
@@ -4163,7 +4229,8 @@
 				"comment": "コメント",
 				"activity": "アクティビティ",
 				"fallback": "検索結果",
-				"page": "ページ"
+				"page": "ページ",
+				"whiteboard": "ホワイトボード"
 			}
 		},
 		"userMenu": {
@@ -4187,6 +4254,8 @@
 			"settingsTitle": "設定",
 			"settingsWorkspaceTab": "ワークスペース",
 			"settingsInstanceTab": "インスタンス",
+			"workspaceNotFoundTitle": "このワークスペースは見つかりませんでした",
+			"workspaceNotFoundDescription": "削除されたか、あなたがメンバーではない可能性があります。",
 			"settingsNotFoundBack": "アカウント設定",
 			"settingsNotFoundDescription": "Margayaが更新されたばかりの場合は、ページを再読み込みして最新バージョンを読み込んでください。",
 			"settingsNotFoundReload": "再読み込み",
@@ -4453,6 +4522,14 @@
 			"page_updated": {
 				"title": "{{editorName}} さんがページを編集しました",
 				"content": "{{editorName}} さんが「{{pageTitle}}」を編集しました"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} さんがあなたをメンションしました",
+				"content": "{{mentionerName}} さんが「{{whiteboardTitle}}」であなたをメンションしました"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} さんがコメントしました",
+				"content": "{{commenterName}} さんが「{{whiteboardTitle}}」にコメントしました: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4580,7 +4657,11 @@
 				"page_comment": "がページにコメントしました",
 				"page_comment_titled": "が「{{pageTitle}}」にコメントしました",
 				"page_updated": "がウォッチ中のページを編集しました",
-				"page_updated_titled": "が「{{pageTitle}}」を編集しました"
+				"page_updated_titled": "が「{{pageTitle}}」を編集しました",
+				"whiteboard_mention": "がホワイトボードであなたをメンションしました",
+				"whiteboard_mention_titled": "が「{{whiteboardTitle}}」であなたをメンションしました",
+				"whiteboard_comment": "がホワイトボードにコメントしました",
+				"whiteboard_comment_titled": "が「{{whiteboardTitle}}」にコメントしました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -5143,9 +5224,10 @@
 					"submit": "埋め込む",
 					"errors": {
 						"invalidUrl": "有効なURLを入力してください",
-						"onlyYoutube": "YouTube のリンクのみ埋め込み可能です。"
+						"onlyYoutube": "YouTube のリンクのみ埋め込み可能です。",
+						"unsupported": "このリンクは埋め込めません。対応している動画サイトのリンク、または音声・動画ファイルへのリンクを使用してください。"
 					},
-					"onlyYoutubeInline": "YouTube の URL のみ埋め込み可能です。代わりにリンクモードを使用してください。"
+					"unsupportedInline": "このリンクはここに表示できません。"
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid ダイアグラムを描画できませんでした"
@@ -5744,6 +5826,7 @@
 				"moveColumnLeft": "列を左へ移動",
 				"moveColumnRight": "列を右へ移動",
 				"toggleHeaderRow": "見出し行",
+				"toolbar": "表ツール",
 				"fullWidth": "全幅",
 				"dragRow": "{{index}} 行目",
 				"dragColumn": "{{index}} 列目",
@@ -6233,7 +6316,7 @@
 		},
 		"search": {
 			"pageTitle": "検索",
-			"backToDashboard": "ダッシュボードに戻る",
+			"backToDashboard": "ホームに戻る",
 			"placeholder": "タイトルまたはID (例: DEP-23) でタスクを検索...",
 			"hint": "このワークスペース内のすべてのプロジェクトを検索します。特定のタスクを見つけるには DEP-23 のようなタスクIDを使用してください。",
 			"searching": "検索中...",
@@ -6253,6 +6336,7 @@
 			"pageTitle": "ワークスペースを作成",
 			"heading": "新しいワークスペースを作成",
 			"subtitle": "ワークスペースは、チームがプロジェクト、サイクル、課題に取り組むための共有環境です。",
+			"nameLabel": "ワークスペース名",
 			"namePlaceholder": "ワークスペース名を入力",
 			"descriptionLabel": "説明 (任意)",
 			"descriptionPlaceholder": "ワークスペースの説明を追加",
@@ -6404,6 +6488,7 @@
 			"removeDialogAccessNote": "これがこのユーザーの唯一のワークスペースの場合、サインアウトされ、APIキーも使用できなくなります。"
 		},
 		"profile": {
+			"backToMembers": "メンバーに戻る",
 			"emptyActivity": "まだアクティビティはありません",
 			"emptyAssigned": "このユーザーに割り当てられた項目はありません",
 			"joined": "{{date}} に参加",
@@ -9361,7 +9446,9 @@
 			"completionDetail": "{{committed}} 件中 {{completed}} 件",
 			"cyclesRunning": "進行中のサイクル",
 			"members": "メンバー",
-			"membersDetail": "管理者 {{admins}} 人 · 閲覧者 {{viewers}} 人",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_other": "管理者 {{count}} 人",
+			"viewerCount_other": "閲覧者 {{count}} 人",
 			"modulesInProgress": "進行中のモジュール",
 			"modulesTotal": "合計 {{count}} 件",
 			"openRequests": "未処理のリクエスト",
@@ -9715,7 +9802,8 @@
 			"mention": "@メンバー",
 			"task": "リンクされたタスク",
 			"file": "添付ファイル",
-			"page": "別のページ"
+			"page": "別のページ",
+			"whiteboard": "ホワイトボード"
 		},
 		"section": {
 			"title": "ページ"
@@ -9725,6 +9813,7 @@
 			"newPage": "新しいページ",
 			"tabs": {
 				"archived": "アーカイブ済み",
+				"journal": "ジャーナル",
 				"private": "非公開",
 				"public": "公開"
 			},
@@ -9870,8 +9959,67 @@
 				"unavailable": "非公開または削除されたページ"
 			},
 			"pageLinkPicker": {
-				"empty": "ページが見つかりません",
 				"search": "ページを検索"
+			},
+			"colors": {
+				"menu": "色",
+				"gray": "グレー",
+				"brown": "茶",
+				"red": "赤",
+				"orange": "オレンジ",
+				"yellow": "黄",
+				"green": "緑",
+				"teal": "青緑",
+				"blue": "青",
+				"purple": "紫",
+				"pink": "ピンク"
+			},
+			"toggle": {
+				"expand": "展開",
+				"collapse": "折りたたむ"
+			},
+			"block": {
+				"turnInto": "変換",
+				"align": "配置",
+				"turnIntoDatabase": "データベースに変換"
+			},
+			"references": {
+				"label": "メンバー、ページ、タスクをリンク",
+				"groups": {
+					"members": "メンバー",
+					"pages": "ページ",
+					"tasks": "タスク"
+				},
+				"create": "ページ「{{title}}」を作成",
+				"createFailed": "ページを作成できませんでした。",
+				"searching": "検索しています…",
+				"empty": "一致するものはありません",
+				"searchTasks": "タスクを検索"
+			},
+			"bookmark": {
+				"inputPlaceholder": "リンクを貼り付け",
+				"create": "カードを作成",
+				"open": "リンクを開く",
+				"refresh": "プレビューを更新",
+				"toLink": "リンクに変換",
+				"unavailable": "このリンクのプレビューを取得できませんでした。",
+				"previewFailed": "このリンクのプレビューを取得できなかったため、カードにはアドレスが表示されています。カードの「プレビューを更新」で再試行できます。"
+			},
+			"math": {
+				"placeholder": "数式を追加",
+				"inlinePlaceholder": "数式",
+				"edit": "数式を編集",
+				"source": "TeX 形式の数式",
+				"blockHint": "Ctrl+Enter で確定、Esc でキャンセル",
+				"inlineHint": "Enter で確定、Esc でキャンセル",
+				"invalid": "この数式は表示できません。TeX を確認してください。"
+			},
+			"date": {
+				"empty": "日付なし",
+				"change": "日付を変更、{{date}}"
+			},
+			"blockLink": {
+				"copied": "ブロックへのリンクをコピーしました"
 			},
 			"placeholder": "入力を開始するか、/ を押してコマンドを表示",
 			"slash": {
@@ -9880,8 +10028,101 @@
 					"heading-1": "見出し1",
 					"heading-2": "見出し2",
 					"heading-3": "見出し3",
-					"page-link": "ページへのリンク"
+					"page-link": "ページへのリンク",
+					"heading-4": "見出し4",
+					"heading-5": "見出し5",
+					"heading-6": "見出し6",
+					"other-headings": "その他の見出し",
+					"toggle": "トグルリスト",
+					"bold": "太字",
+					"italic": "斜体",
+					"underline": "下線",
+					"strike": "取り消し線",
+					"inline-code": "インラインコード",
+					"text-color": "文字の色",
+					"text-color-default": "標準の文字色",
+					"text-color-item": "{{color}}の文字",
+					"highlight": "ハイライト",
+					"highlight-none": "ハイライトなし",
+					"highlight-item": "{{color}}の背景",
+					"align-left": "左揃え",
+					"align-center": "中央揃え",
+					"align-right": "右揃え",
+					"new-subpage": "新しいサブページ",
+					"task-link": "タスクへのリンク",
+					"image": "画像",
+					"bookmark": "ブックマーク",
+					"embed": "埋め込み",
+					"equation": "数式",
+					"inline-equation": "インライン数式",
+					"mermaid": "Mermaid ダイアグラム",
+					"today": "今日",
+					"tomorrow": "明日",
+					"yesterday": "昨日",
+					"pick-date": "日付を選択",
+					"copy-block-link": "ブロックへのリンクをコピー",
+					"whiteboard-embed": "ホワイトボードを埋め込む",
+					"whiteboard-new": "新しいホワイトボード",
+					"synced-page": "同期ページ"
+				},
+				"ariaLabel": "コマンド",
+				"groups": {
+					"basic": "基本",
+					"ai": "AI",
+					"list": "リスト",
+					"style": "スタイル",
+					"align": "配置",
+					"page": "ページ",
+					"content": "コンテンツとメディア",
+					"whiteboard": "ホワイトボード要素",
+					"date": "日付",
+					"database": "データベース",
+					"actions": "操作"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "ホワイトボードを埋め込む",
+				"pickerDescription": "このプロジェクトのホワイトボードをページに表示します。プレビューはすべての変更に追従します。",
+				"pickFrame": "ボード全体を表示するか、フレームを 1 つだけ表示します。",
+				"searchPlaceholder": "ホワイトボードを検索",
+				"results": "ホワイトボード",
+				"noResults": "ホワイトボードが見つかりません",
+				"loadFailed": "ホワイトボードを読み込めませんでした",
+				"wholeBoard": "ボード全体",
+				"frames": "フレーム",
+				"noFrames": "このボードにはフレームがありません",
+				"framesFailed": "フレームを読み込めませんでした",
+				"back": "戻る",
+				"untitledFrame": "無題のフレーム",
+				"open": "開く",
+				"openNamed": "{{title}} を開く",
+				"previewAlt": "{{title}} のプレビュー",
+				"previewFailed": "プレビューを読み込めませんでした",
+				"empty": "このホワイトボードは空です",
+				"unavailable": "ホワイトボードを表示できません",
+				"unavailableHint": "アーカイブまたは削除されたか、アクセス権がありません。",
+				"createFailed": "ホワイトボードを作成できませんでした",
+				"createTitle": "新しいホワイトボード",
+				"createDescription": "ボードに名前を付けてください。このプロジェクトに追加され、このページ内に表示されます。",
+				"createLabel": "名前",
+				"createSubmit": "作成"
+			},
+			"syncedPage": {
+				"pickerTitle": "ページを同期",
+				"pickerDescription": "このプロジェクトの別のページをここに表示します。内容は元のページに保存されたまま、リアルタイムで更新されます。",
+				"searchPlaceholder": "ページを検索",
+				"results": "ページ",
+				"noResults": "ページが見つかりません",
+				"loadFailed": "ページを読み込めませんでした",
+				"cancel": "キャンセル",
+				"from": "{{title}} から同期",
+				"contentLabel": "{{title}} から同期されたコンテンツ",
+				"openOriginal": "元のページを開く",
+				"unavailable": "同期コンテンツを表示できません",
+				"unavailableHint": "ページがアーカイブまたは削除されたか、アクセス権がありません。",
+				"cycle": "このページはすでにここに表示されています",
+				"cycleHint": "同期ブロックには、そのブロック自身を含むページを表示できません。",
+				"tooDeep": "同期ブロックの入れ子が深すぎるため、ここには表示できません。ページを開いてお読みください。"
 			},
 			"titleAria": "ページのタイトル",
 			"titlePlaceholder": "無題"
@@ -9920,6 +10161,11 @@
 			"offline": "オフライン",
 			"offlineHint": "編集は続けられます。接続が回復すると変更が同期されます。",
 			"retry": "再試行",
+			"syncing": "同期中…",
+			"syncingHint": "オフライン中に行った変更を送信しています。",
+			"synced": "同期済み",
+			"offlinePendingSavedHint": "変更はこのデバイスに保存されており、接続が回復すると同期されます。",
+			"offlinePendingHint": "変更は接続が回復すると同期されます。それまでこのタブを開いたままにしてください。",
 			"saved": "保存済み"
 		},
 		"collab": {
@@ -10015,7 +10261,8 @@
 				"last30": "過去 30 日間",
 				"older": "30 日より前"
 			},
-			"remove": "{{filter}} フィルターを削除"
+			"remove": "{{filter}} フィルターを削除",
+			"tags": "タグ"
 		},
 		"detail": {
 			"unlocked": "ロック解除",
@@ -10027,28 +10274,8 @@
 			"createPage": "ページを作成"
 		},
 		"comments": {
-			"placeholder": "コメントを追加…",
-			"add": "コメントする",
-			"save": "保存",
-			"cancel": "キャンセル",
-			"emptyTitle": "コメントはまだありません",
-			"emptyDescription": "ここのコメントはワークスペース内にとどまります。公開リンクには表示されません。",
 			"archivedNote": "このページはアーカイブされています。コメントするには復元してください。",
-			"loadError": "コメントを読み込めませんでした",
-			"retry": "再試行",
-			"deletedUser": "削除されたユーザー",
-			"edited": "編集済み",
-			"menuAria": "このコメントのその他の操作",
-			"edit": "編集",
-			"delete": "削除",
-			"deleteTitle": "このコメントを削除しますか？",
-			"deleteDescription": "全員に対して削除されます。この操作は元に戻せません。",
-			"toasts": {
-				"empty": "先に内容を入力してください",
-				"addError": "コメントを追加できませんでした",
-				"saveError": "コメントを保存できませんでした",
-				"deleteError": "コメントを削除できませんでした"
-			}
+			"offline": "オフラインです。接続が回復すると再びコメントできます。"
 		},
 		"watch": {
 			"watch": "ページをウォッチ",
@@ -10056,9 +10283,448 @@
 			"watchHint": "コメントと変更の通知を受け取ります",
 			"watchingHint": "コメントと変更の通知を受け取っています",
 			"error": "このページのウォッチ設定を変更できませんでした"
+		},
+		"database": {
+			"ariaLabel": "データベース",
+			"titleLabel": "データベース名",
+			"titlePlaceholder": "無題のデータベース",
+			"empty": "このビューに一致する行はありません。",
+			"noRows": "まだ行がありません。",
+			"slash": {
+				"table": "テーブルビュー",
+				"kanban": "かんばんビュー",
+				"calendar": "カレンダービュー"
+			},
+			"defaults": {
+				"name": "名前",
+				"status": "ステータス",
+				"todo": "未着手",
+				"inProgress": "進行中",
+				"done": "完了",
+				"date": "日付",
+				"property": "プロパティ",
+				"endDate": "終了日",
+				"column": "列 {{index}}"
+			},
+			"types": {
+				"title": "タイトル",
+				"text": "テキスト",
+				"number": "数値",
+				"select": "セレクト",
+				"multiSelect": "マルチセレクト",
+				"checkbox": "チェックボックス",
+				"date": "日付",
+				"progress": "進捗",
+				"url": "URL",
+				"member": "メンバー",
+				"createdTime": "作成日時"
+			},
+			"views": {
+				"label": "ビュー",
+				"table": "テーブル",
+				"kanban": "かんばん",
+				"calendar": "カレンダー",
+				"add": "ビューを追加",
+				"menu": "{{name}} ビューのオプション",
+				"name": "ビュー名",
+				"rename": "名前を変更",
+				"duplicate": "複製",
+				"delete": "ビューを削除",
+				"copyName": "{{name}} のコピー"
+			},
+			"numberFormat": {
+				"label": "数値の形式",
+				"plain": "数値",
+				"percent": "パーセント",
+				"currency": "通貨"
+			},
+			"operators": {
+				"is": "である",
+				"isNot": "でない",
+				"contains": "を含む",
+				"notContains": "を含まない",
+				"startsWith": "で始まる",
+				"endsWith": "で終わる",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "より前",
+				"after": "より後",
+				"on": "と同日",
+				"checked": "チェックあり",
+				"unchecked": "チェックなし",
+				"isAnyOf": "のいずれか",
+				"isNoneOf": "のいずれでもない",
+				"containsAny": "のいずれかを含む",
+				"containsAll": "のすべてを含む",
+				"containsNone": "のいずれも含まない",
+				"notContainsAll": "のすべては含まない",
+				"isEmpty": "が空",
+				"isNotEmpty": "が空でない"
+			},
+			"stats": {
+				"calculate": "計算",
+				"menu": "{{name}} の統計",
+				"none": "なし",
+				"count": "件数",
+				"countValues": "値の数",
+				"countUnique": "一意の値",
+				"countEmpty": "空",
+				"countNotEmpty": "空でない",
+				"percentEmpty": "空の割合",
+				"percentNotEmpty": "空でない割合",
+				"sum": "合計",
+				"average": "平均",
+				"median": "中央値",
+				"min": "最小",
+				"max": "最大",
+				"range": "範囲",
+				"countChecked": "チェックあり",
+				"countUnchecked": "チェックなし",
+				"percentChecked": "チェックありの割合"
+			},
+			"group": {
+				"by": "グループ化",
+				"none": "グループ化なし",
+				"bucket": "日付のグループ単位",
+				"day": "日",
+				"week": "週",
+				"month": "月",
+				"year": "年",
+				"hideEmpty": "空のグループを非表示",
+				"noValue": "{{property}} なし",
+				"noValueShort": "値なし",
+				"checked": "チェックあり",
+				"unchecked": "チェックなし",
+				"weekOf": "{{date}} の週",
+				"toggle": "このグループを表示または非表示"
+			},
+			"colors": {
+				"gray": "グレー",
+				"green": "緑",
+				"blue": "青",
+				"purple": "紫",
+				"pink": "ピンク",
+				"orange": "オレンジ",
+				"teal": "青緑",
+				"red": "赤",
+				"indigo": "インディゴ"
+			},
+			"toolbar": {
+				"search": "検索",
+				"filter": "フィルター",
+				"sort": "並べ替え",
+				"group": "グループ",
+				"properties": "プロパティ",
+				"new": "新規",
+				"filterCount_other": "{{count}} 件のフィルター",
+				"sortCount_other": "{{count}} 件の並べ替え"
+			},
+			"filter": {
+				"where": "次の場合",
+				"and": "かつ",
+				"or": "または",
+				"mode": "一致条件",
+				"property": "プロパティ",
+				"operator": "条件",
+				"value": "値",
+				"remove": "削除",
+				"addCondition": "条件を追加",
+				"addGroup": "グループを追加",
+				"clear": "フィルターをクリア"
+			},
+			"sort": {
+				"empty": "並べ替えはありません。行は元の順序のままです。",
+				"property": "並べ替えの基準",
+				"direction": "方向",
+				"ascending": "昇順",
+				"descending": "降順",
+				"remove": "並べ替えを削除",
+				"add": "並べ替えを追加"
+			},
+			"property": {
+				"name": "プロパティ名",
+				"type": "種類: {{type}}",
+				"changeType": "種類を変更",
+				"current": "（現在）",
+				"editOptions": "オプションを編集",
+				"sortAscending": "昇順で並べ替え",
+				"sortDescending": "降順で並べ替え",
+				"filter": "このプロパティでフィルター",
+				"hide": "ビューで非表示",
+				"hideNamed": "{{name}} を非表示",
+				"show": "{{name}} を表示",
+				"insertLeft": "左に挿入",
+				"insertRight": "右に挿入",
+				"moveLeft": "左へ移動",
+				"moveRight": "右へ移動",
+				"duplicate": "複製",
+				"copyName": "{{name}} のコピー",
+				"delete": "プロパティを削除",
+				"add": "プロパティを追加",
+				"menu": "{{name}} のオプション",
+				"resize": "{{name}} のサイズを変更"
+			},
+			"options": {
+				"add": "オプションを追加",
+				"create": "「{{name}}」を作成",
+				"edit": "{{option}} を編集",
+				"empty": "オプションはまだありません。入力すると作成できます。",
+				"name": "オプション名",
+				"color": "色",
+				"delete": "削除",
+				"done": "完了"
+			},
+			"cell": {
+				"edit": "セルを編集",
+				"editNamed": "{{name}} を編集",
+				"searchOrCreate": "オプションを検索または作成",
+				"searchPeople": "メンバーを検索",
+				"noPeople": "一致するメンバーはいません。",
+				"removeValue": "{{value}} を削除",
+				"clearDate": "日付をクリア",
+				"empty": "空"
+			},
+			"row": {
+				"add": "新しい行",
+				"menu": "行のオプション",
+				"expand": "行の詳細を開く",
+				"openPage": "ページとして開く",
+				"openFailed": "この行をページとして開けませんでした。",
+				"insertAbove": "上に挿入",
+				"insertBelow": "下に挿入",
+				"moveUp": "上へ移動",
+				"moveDown": "下へ移動",
+				"moveSorted": "行を手動で移動するには並べ替えを解除してください。",
+				"duplicate": "複製",
+				"delete": "行を削除",
+				"untitled": "無題",
+				"dialogDescription": "この行のすべてのプロパティ。",
+				"nameLabel": "行の名前",
+				"namePlaceholder": "名前を入力",
+				"rename": "名前を変更",
+				"openOrRename": "クリックで開く、ダブルクリックで名前を変更"
+			},
+			"kanban": {
+				"card": "カード",
+				"addCard": "新しいカード",
+				"needsGroup": "かんばんビューでは、セレクト、マルチセレクト、チェックボックス、メンバーのいずれかのプロパティでカードをグループ化します。1 つ選択してください:",
+				"addStatus": "ステータスプロパティを追加"
+			},
+			"calendar": {
+				"dateProperty": "表示する日付",
+				"needsDate": "カレンダービューでは、日付プロパティをもとに行を配置します。1 つ選択してください:",
+				"addDate": "日付プロパティを追加",
+				"today": "今日",
+				"previous": "前月",
+				"next": "翌月",
+				"addOn": "{{date}} に新しい行",
+				"undated_other": "日付のない行 {{count}} 件",
+				"span": "{{start}}～{{end}}",
+				"resizeStart": "ドラッグして開始日を変更",
+				"resizeEnd": "ドラッグして終了日を変更",
+				"endDateProperty": "終了日",
+				"noEndDate": "なし（1 日のみの項目）",
+				"addEndDate": "終了日プロパティを追加",
+				"undatedHelp": "行を開いて日付を設定してください",
+				"showDay": "{{date}} を表示",
+				"addOnDay": "新しい行",
+				"nothingOnDay": "この日には何もありません。"
+			},
+			"titleHint": "クリックして名前を変更",
+			"rowPage": {
+				"label": "行のプロパティ",
+				"source": "所属データベース:",
+				"noProperties": "このデータベースには他のプロパティがありません。"
+			},
+			"block": {
+				"menu": "データベースのオプション",
+				"delete": "データベースを削除",
+				"deleted": "データベースを削除しました"
+			}
+		},
+		"tags": {
+			"label": "タグ",
+			"addTag": "タグを追加",
+			"editTags": "タグを編集",
+			"remove": "タグ {{tag}} を削除",
+			"search": "タグを検索",
+			"searchOrCreate": "タグを検索または作成",
+			"none": "タグはまだありません",
+			"create": "「{{name}}」を作成",
+			"createError": "タグを作成できませんでした",
+			"saveError": "ページのタグを更新できませんでした",
+			"manage": "タグを管理",
+			"managerTitle": "ページのタグ",
+			"managerDescription": "タグはこのワークスペースのすべてのプロジェクトで共有されます。タグの名前や色を変更すると、すべてのページに反映されます。",
+			"newPlaceholder": "新しいタグ名",
+			"add": "追加",
+			"loadError": "タグを読み込めませんでした",
+			"emptyManager": "タグはまだありません。ここかページから作成できます。",
+			"rename": "タグ {{tag}} の名前を変更",
+			"updateError": "タグを更新できませんでした",
+			"color": "タグの色",
+			"changeColor": "{{tag}} の色を変更",
+			"delete": "タグ {{tag}} を削除",
+			"confirmDelete": "すべてのページから削除",
+			"deleted": "タグを削除しました",
+			"deleteError": "タグを削除できませんでした",
+			"more_other": "+{{count}} 件",
+			"colors": {
+				"gray": "ストーン",
+				"darkGray": "スレート",
+				"purple": "ラベンダー",
+				"teal": "セージ",
+				"green": "フォレスト",
+				"yellow": "アンバー",
+				"orange": "テラコッタ",
+				"pink": "ローズ",
+				"red": "クリムゾン"
+			}
+		},
+		"journal": {
+			"title": "ジャーナル",
+			"todays": "今日のジャーナル",
+			"today": "今日",
+			"goToToday": "今日に移動",
+			"previousDay": "前日",
+			"nextDay": "翌日",
+			"dayWithEntry": "{{date}}、ジャーナルの記録あり",
+			"openEntry": "開く",
+			"noEntry": "この日の記録はありません",
+			"noEntryDescription": "この日の非公開の日次ノートを始めましょう。あとで共有することもできます。",
+			"noEntryReadOnly": "ジャーナルの記録は閲覧できますが、新しく始めることはできません。",
+			"startToday": "今日の記録を始める",
+			"startDay": "この日の記録を始める",
+			"recent": "最近の記録",
+			"emptyRecent": "このプロジェクトでのあなたのジャーナルの記録がここに表示されます。",
+			"entryFor": "ジャーナル · {{date}}",
+			"calendar": "カレンダー",
+			"openDay": "この日の自分のジャーナルを開く",
+			"openDayChip": "{{date}}: この日の自分のジャーナルを開く",
+			"openError": "ジャーナルの記録を開けませんでした"
+		},
+		"collections": {
+			"title": "コレクション",
+			"sidebarEmpty": "タグ、メンバー、プロジェクトごとにページの一覧を保存できます。",
+			"newTitle": "新しいコレクション",
+			"editTitle": "コレクションを編集",
+			"dialogDescription": "コレクションには、設定したすべてのルールに一致する全プロジェクトのページと、手動で追加したページが表示されます。",
+			"name": "名前",
+			"rules": {
+				"tags": "タグ",
+				"noTags": "このワークスペースにはまだタグがありません。",
+				"tagMode": "タグの一致条件",
+				"anyTag": "いずれかのタグ",
+				"allTags": "すべてのタグ",
+				"createdBy": "作成者",
+				"noPeople": "選択できるメンバーがいません。",
+				"projects": "対象プロジェクト",
+				"noProjects": "ページが有効になっているプロジェクトはありません。",
+				"updated": "更新日"
+			},
+			"updated": {
+				"any": "すべての期間",
+				"last7": "過去 7 日間",
+				"last30": "過去 30 日間",
+				"last90": "過去 90 日間"
+			},
+			"rulesHint": "すべてのルールを空にすると、手動で追加したページだけが残ります。",
+			"create": "コレクションを作成",
+			"save": "保存",
+			"createdToast": "コレクションを作成しました",
+			"savedToast": "コレクションを保存しました",
+			"saveError": "コレクションを保存できませんでした",
+			"addToCollection": "コレクションに追加",
+			"removePage": "{{title}} をこのコレクションから外す",
+			"notFound": "このコレクションは存在しないか、あなたのものではありません",
+			"loadError": "コレクションを読み込めませんでした",
+			"empty": "このコレクションにページはありません",
+			"emptyDescription": "ルールを変更するか、各ページのヘッダーからページを追加してください。",
+			"editRules": "ルールを編集",
+			"delete": "コレクションを削除",
+			"deleteTitle": "このコレクションを削除しますか？",
+			"deleteDescription": "「{{name}}」がサイドバーから削除されます。ページはそのまま残ります。",
+			"deletedToast": "コレクションを削除しました",
+			"deleteError": "コレクションを削除できませんでした",
+			"leftOut_other": "手動で除外したページ {{count}} 件",
+			"restoreAll": "元に戻す"
+		},
+		"canvas": {
+			"switchLabel": "表示形式",
+			"page": "ページ",
+			"canvas": "キャンバス",
+			"loadError": "このページのキャンバスを読み込めませんでした",
+			"createError": "このページをキャンバスとして開けませんでした",
+			"retry": "再試行",
+			"unavailableTitle": "ここではキャンバスを利用できません",
+			"unavailableDescription": "このプロジェクトでホワイトボードが無効になっているか、ホワイトボードへのアクセス権がありません。",
+			"noCanvasTitle": "キャンバスはまだありません",
+			"noCanvasDescription": "このページを編集できるメンバーが、キャンバスとして開くことができます。",
+			"lockedCanUnlock": "このページはロックされています。キャンバスとして開くにはロックを解除してください。",
+			"lockedDescription": "このページはロックされています。誰かがロックを解除すると、キャンバスとして開けます。",
+			"unlock": "ページのロックを解除",
+			"addNote": "ページノートを追加",
+			"openInPage": "ページビューで開く",
+			"openBoard": "ボードとして開く",
+			"close": "閉じる",
+			"noteLabel": "キャンバス上で {{title}} を編集中",
+			"create": "キャンバスを作成"
+		},
+		"screen": {
+			"backToList": "ページ一覧に戻る"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "バージョン履歴",
+			"title": "バージョン履歴",
+			"description": "編集セッションの開始前に、最短 10 分おきにバージョンが自動で保存されます。残しておきたい時点は手動で保存できます。",
+			"current": "現在のボード",
+			"currentHint": "全員の最新の編集を反映した現在の状態",
+			"save": "バージョンを保存",
+			"nameLabel": "バージョン名",
+			"namePlaceholder": "このバージョンの名前（任意）",
+			"saveConfirm": "保存",
+			"cancel": "キャンセル",
+			"saved": "バージョンを保存しました",
+			"saveError": "バージョンを保存できませんでした",
+			"empty": "バージョンはまだありません。しばらく間を置いて誰かがボードを編集すると、自動で保存されます。",
+			"loadError": "バージョンを読み込めませんでした。",
+			"others_other": "他 {{count}} 人",
+			"elements_other": "{{count}} 個の要素",
+			"compare": "比較",
+			"showVersion": "このバージョン",
+			"showCurrent": "現在のボード",
+			"previewRegion": "バージョンのプレビュー",
+			"selectHint": "バージョンを選ぶと内容を確認し、現在のボードと比較できます。",
+			"asOf": "{{date}}（{{relative}}）時点のボード",
+			"restoredFrom": "{{date}} のバージョンから復元",
+			"previewAlt": "{{date}} 時点のボード",
+			"currentAlt": "現在のボード",
+			"previewError": "このプレビューを描画できませんでした",
+			"imagesNote": "プレビューでは画像はプレースホルダーとして表示されます。",
+			"readOnlyHint": "バージョンは閲覧できますが、このボードで復元することはできません。",
+			"restore": "復元",
+			"restoreConfirmTitle": "このバージョンを復元しますか？",
+			"restoreConfirmDescription": "ボード上の全員にすぐに変更が反映されます。現在のボードはバージョンとして保存されるので、元に戻すことができます。",
+			"restoring": "復元中…",
+			"restored": "バージョンを復元しました",
+			"restoredNothing": "ボードはすでにこのバージョンと同じ状態です",
+			"restoreError": "バージョンを復元できませんでした",
+			"restoredBy": "{{name}} さんがボードを以前のバージョンに復元しました",
+			"delete": "削除",
+			"deleted": "バージョンを削除しました",
+			"deleteError": "バージョンを削除できませんでした",
+			"kind": {
+				"auto": "自動",
+				"manual": "保存済み",
+				"restore": "復元済み"
+			}
+		},
 		"history": {
 			"title": "ボードの履歴",
 			"description": "このボードを誰がいつ変更したかを新しい順に表示します。編集は1人につき10分に1回表示されます。",
@@ -10289,6 +10955,7 @@
 		"screen": {
 			"backToList": "ホワイトボード一覧に戻る",
 			"titleLabel": "ホワイトボード名",
+			"presence": "このボードにいるメンバー: {{names}}",
 			"readOnly": "閲覧専用",
 			"loadError": "このホワイトボードを読み込めませんでした",
 			"storedCopyError": "このボードの保存済みコピーを読み込めませんでした",
@@ -10296,7 +10963,9 @@
 				"title": "ホワイトボードが見つかりません",
 				"description": "削除されたか、アクセス権がない可能性があります。",
 				"back": "ホワイトボード一覧に戻る"
-			}
+			},
+			"pageCanvas": "このボードはページのキャンバスです。",
+			"openPage": "ページを開く"
 		},
 		"banners": {
 			"locked": "このボードはロックされています。変更するにはロックを解除してください。",
@@ -11737,6 +12406,7 @@
 			"copyError": "回答をコピーできませんでした",
 			"commentOn": "{{key}} へのコメント",
 			"pageSource": "ページ: {{title}}",
+			"whiteboardSource": "ホワイトボード: {{title}}",
 			"openSource": "{{title}} を開く",
 			"disclaimer": "回答はあなたが閲覧できる情報だけを使います。行動する前に出典を確認してください。",
 			"you": "あなた",
@@ -11936,7 +12606,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "AI に質問",
 			"menuLabel": "AI アクション",
+			"menuWrite": "これをもとに書く",
 			"actions": {
 				"summarize": "要約する",
 				"improve": "文章を改善",
@@ -11944,14 +12616,32 @@
 				"longer": "長くする",
 				"fix": "スペルと文法を修正",
 				"translate": "翻訳先…",
-				"custom": "AI に依頼…"
+				"custom": "AI に依頼…",
+				"tone": "トーンを変更",
+				"continue": "続きを書く",
+				"explain": "説明する",
+				"outline": "アウトラインを生成",
+				"todo": "To-Do リストを生成",
+				"table": "表を生成",
+				"brainstorm": "アイデアをブレインストーミング",
+				"write": "AI に質問"
 			},
 			"customPlaceholder": "AI にしてほしいことを入力（例: チェックリストにする）",
+			"writePlaceholder": "AI に書いてほしい内容を入力（例: キックオフのアジェンダ）",
 			"customSubmit": "生成",
+			"slash": {
+				"translateTo": "{{language}}に翻訳"
+			},
 			"preview": {
 				"label": "AI の提案",
 				"generating": "作成中…",
 				"editLabel": "提案を編集",
+				"renderedLabel": "提案のプレビュー",
+				"edit": "編集",
+				"showPreview": "プレビュー",
+				"insert": "挿入",
+				"pickLanguage": "翻訳先の言語",
+				"pickTone": "トーンを変えて書き直す",
 				"replace": "置き換える",
 				"insertBelow": "下に挿入",
 				"discard": "破棄",
@@ -12018,7 +12708,9 @@
 				"legend": "トーン",
 				"default": "標準",
 				"professional": "ビジネス",
-				"casual": "カジュアル"
+				"casual": "カジュアル",
+				"friendly": "フレンドリー",
+				"confident": "自信のある"
 			},
 			"block": {
 				"command": "AI ブロック",
@@ -13913,9 +14605,23 @@
 			"laser": "レーザーポインター",
 			"task": "タスクカード",
 			"lock": "ツールを固定",
-			"lockTool": "描画後もツールを選択したままにする",
-			"unlockTool": "描画後に選択ツールに戻る",
-			"shape": "図形"
+			"shape": "図形",
+			"note": "ノート",
+			"media": "メディア",
+			"mindmap": "マインドマップ",
+			"connector": "コネクター",
+			"connectorOptions": "コネクターのオプション",
+			"frameOptions": "フレームのサイズ",
+			"pageCard": "ページカード"
+		},
+		"pages": {
+			"pickerTitle": "ページカードを追加",
+			"searchPlaceholder": "ページを検索",
+			"results": "ページ",
+			"noResults": "ページが見つかりません",
+			"loadFailed": "ページを読み込めませんでした",
+			"openPage": "ページを開く",
+			"unavailable": "ページを表示できません"
 		},
 		"commands": {
 			"undo": "元に戻す",
@@ -14037,7 +14743,8 @@
 			"yellow": "黄",
 			"pink": "ピンク",
 			"none": "色なし",
-			"custom": "カスタムカラー"
+			"custom": "カスタムカラー",
+			"white": "白"
 		},
 		"text": {
 			"label": "テキスト",
@@ -14132,7 +14839,8 @@
 				"view": "表示",
 				"edit": "編集",
 				"arrange": "配置",
-				"pointer": "マウスとタッチ"
+				"pointer": "マウスとタッチ",
+				"mindmap": "マインドマップ"
 			},
 			"pan": "画面を移動",
 			"zoomWheel": "ズーム",
@@ -14158,7 +14866,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "コネクター（もう一度押すと次の線の種類）"
 		},
 		"shapes": {
 			"library": "図形ライブラリ",
@@ -14195,8 +14904,12 @@
 				"arrowDown": "下矢印",
 				"arrowDouble": "両方向矢印",
 				"chevron": "シェブロン",
-				"moon": "月"
-			}
+				"moon": "月",
+				"roundedRectangle": "角丸長方形"
+			},
+			"look": "見た目",
+			"lookClean": "なめらか",
+			"lookSketchy": "手描き"
 		},
 		"pens": {
 			"label": "ペンの種類",
@@ -14204,7 +14917,10 @@
 			"marker": "マーカー",
 			"highlighter": "蛍光ペン",
 			"penOnly": "ペンでのみ描画",
-			"penOnlyHint": "指ではスクロールとズームだけを行います。"
+			"penOnlyHint": "指ではスクロールとズームだけを行います。",
+			"options": "ペン",
+			"color": "色",
+			"width": "太さ"
 		},
 		"eraser": {
 			"label": "消しゴム",
@@ -14273,6 +14989,124 @@
 			"copy": "コピー",
 			"copied": "要約をコピーしました",
 			"addSummary": "ボードに追加"
+		},
+		"rich": {
+			"label": "書式付きテキスト",
+			"toolbar": "テキストの書式",
+			"blockType": "ブロックの種類",
+			"paragraph": "テキスト",
+			"heading1": "見出し1",
+			"heading2": "見出し2",
+			"heading3": "見出し3",
+			"heading4": "見出し4",
+			"heading5": "見出し5",
+			"heading6": "見出し6",
+			"bulleted": "箇条書きリスト",
+			"numbered": "番号付きリスト",
+			"todo": "To-Do リスト",
+			"quote": "引用",
+			"code": "コードブロック",
+			"bold": "太字",
+			"italic": "斜体",
+			"underline": "下線",
+			"strike": "取り消し線",
+			"inlineCode": "インラインコード",
+			"link": "リンク",
+			"linkPlaceholder": "リンクを貼り付けるか入力",
+			"linkAddress": "リンク先アドレス"
+		},
+		"media": {
+			"title": "メディアを追加",
+			"description": "画像、ファイル、リンクカードをボードに配置します。",
+			"image": "画像",
+			"file": "ファイル",
+			"linkUrl": "リンク先アドレス",
+			"invalid": "http:// または https:// で始まる Web アドレスを入力してください。",
+			"linkTitle": "タイトル",
+			"linkTitlePlaceholder": "空欄の場合はページから読み取ります",
+			"reading": "ページを読み取っています…",
+			"addLink": "リンクカードを追加",
+			"downloadFailed": "ファイルをダウンロードできませんでした。",
+			"fileSection": "ファイル",
+			"download": "ダウンロード",
+			"linkSection": "リンクカード",
+			"openLink": "リンクを開く"
+		},
+		"note": {
+			"color": "ノートの色",
+			"shadow": "影",
+			"shadowNone": "なし",
+			"shadowSoft": "ソフト",
+			"shadowFloat": "浮き上がり",
+			"shadowPaper": "紙"
+		},
+		"frame": {
+			"size": "フレームのサイズ",
+			"preset": "フレームサイズのプリセット",
+			"presetSquare": "正方形 (1:1)",
+			"presetStandard": "標準 (4:3)",
+			"presetWide": "ワイド (16:9)",
+			"presetA4Portrait": "A4 縦",
+			"presetA4Landscape": "A4 横",
+			"presetMobile": "モバイル",
+			"presetCustom": "カスタムサイズ",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "自由なサイズで描画",
+			"width": "幅",
+			"height": "高さ"
+		},
+		"mindmap": {
+			"rootDefault": "中心トピック",
+			"topicDefault": "トピック {{index}}",
+			"topicLabel": "トピック",
+			"topicPlaceholder": "トピックを入力",
+			"style": "マインドマップのスタイル",
+			"layout": "レイアウト",
+			"styles": {
+				"canopy": "カード",
+				"outline": "枠線",
+				"branches": "枝",
+				"sketch": "スケッチ"
+			},
+			"layouts": {
+				"right": "右へ",
+				"left": "左へ",
+				"balanced": "両側"
+			},
+			"topic": "トピック",
+			"addChild": "サブトピックを追加",
+			"addSibling": "下にトピックを追加",
+			"collapse": "折りたたむ",
+			"expand": "展開",
+			"deleteTopic": "トピックを削除",
+			"topicToTask": "タスクに変換",
+			"branchToTasks": "枝をタスクに変換",
+			"tasksDescription": "各トピックは、選択した列のタスクになります。マインドマップのトピックはそのまま残り、新しいタスクカードはその横に配置されます。",
+			"outline": "アウトライン",
+			"copyMarkdown": "Markdown としてコピー",
+			"downloadMarkdown": "Markdown をダウンロード",
+			"copied": "アウトラインをコピーしました",
+			"fileName": "マインドマップ",
+			"turnInto": "マインドマップに変換",
+			"aiMenu": "マインドマップでブレインストーミング",
+			"aiTitle": "マインドマップでブレインストーミング",
+			"aiDescription": "トピックを入力すると、アイデアのマインドマップが作成されます。トピックを編集してから、マップをボードに追加してください。",
+			"aiBranches": "主な枝",
+			"aiTopics": "提案されたトピック",
+			"aiTopicLabel": "トピック {{index}}、レベル {{depth}}",
+			"aiRemoveTopic": "トピック {{index}} とそのサブトピックを削除",
+			"aiAccept": "マインドマップを追加",
+			"aiAdded_other": "{{count}} 個のトピックを含むマインドマップを追加しました",
+			"help": {
+				"addChild": "サブトピックを追加",
+				"addSibling": "下にトピックを追加",
+				"move": "トピック間を移動",
+				"parent": "親トピックへ移動",
+				"edit": "トピックを編集",
+				"remove": "トピックとサブトピックを削除",
+				"fold": "枝を折りたたむ/展開する",
+				"drag": "トピックを別の枝へ移動"
+			}
 		}
 	},
 	"projectTemplates": {

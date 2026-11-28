@@ -339,6 +339,7 @@
 				"description": "Il tuo lavoro è al sicuro. Riprova tra un attimo.",
 				"errorId": "ID errore {{id}}",
 				"goHome": "Vai alla home",
+				"goBack": "Torna indietro",
 				"reload": "Ricarica",
 				"title": "Impossibile caricare",
 				"troubleshooting": "Cosa controllare",
@@ -432,6 +433,74 @@
 			"wireframe": "Wireframe",
 			"resetView": "Reimposta vista",
 			"modelHint": "Trascina per ruotare, scorri per ingrandire, trascina con il tasto destro per spostare."
+		},
+		"commentThreads": {
+			"title": "Commenti",
+			"placeholder": "Aggiungi un commento…",
+			"pagePlaceholder": "Commenta l'intera pagina…",
+			"boardPlaceholder": "Commenta l'intera lavagna…",
+			"replyPlaceholder": "Rispondi…",
+			"add": "Commenta",
+			"reply": "Rispondi",
+			"save": "Salva",
+			"cancel": "Annulla",
+			"edit": "Modifica",
+			"delete": "Elimina",
+			"deleteThread": "Elimina thread",
+			"edited": "modificato",
+			"deletedUser": "Utente eliminato",
+			"commentMenu": "Altre azioni per questo commento",
+			"threadLabel": "Thread di commenti avviato da {{name}}",
+			"resolve": "Risolvi",
+			"reopen": "Riapri",
+			"resolvedBadge": "Risolto",
+			"resolvedBy": "Risolto da {{name}}",
+			"commentOnSelection": "Commenta",
+			"commentOnBlock": "Commenta il blocco",
+			"emptyTitle": "Ancora nessun commento",
+			"emptyFiltered": "Nessun thread qui",
+			"emptyDescription": "I commenti restano all'interno del workspace. I link pubblici non li mostrano.",
+			"loadError": "Impossibile caricare i commenti",
+			"retry": "Riprova",
+			"boardButton": "Commenti",
+			"boardButtonCount_one": "Commenti, {{count}} thread aperto",
+			"boardButtonCount_many": "Commenti, {{count}} thread aperti",
+			"boardButtonCount_other": "Commenti, {{count}} thread aperti",
+			"boardDescription": "I thread su questa lavagna, sui suoi elementi e sui punti fissati.",
+			"boardArchivedNote": "Questa lavagna è archiviata. Ripristinala per commentare.",
+			"dropPin": "Fissa un segnaposto",
+			"placeHint": "Fai clic sulla lavagna o su un elemento per commentare. Esc annulla.",
+			"pinLabel_one": "Commento di {{name}}, {{count}} commento",
+			"pinLabel_many": "Commento di {{name}}, {{count}} commenti",
+			"pinLabel_other": "Commento di {{name}}, {{count}} commenti",
+			"deleteTitle": "Eliminare questo commento?",
+			"deleteDescription": "Viene rimosso per tutti. Questa azione non può essere annullata.",
+			"deleteThreadTitle": "Eliminare questo thread?",
+			"deleteThreadDescription": "Il thread e tutte le sue risposte vengono rimossi per tutti. Questa azione non può essere annullata.",
+			"filters": {
+				"label": "Mostra thread",
+				"open": "Aperti",
+				"resolved": "Risolti",
+				"mine": "Miei",
+				"all": "Tutti"
+			},
+			"anchors": {
+				"whole": "Sull'intera pagina o lavagna",
+				"block": "Su un blocco",
+				"element": "Su un elemento",
+				"point": "Fissato sulla lavagna",
+				"detached": "Il testo o l'elemento commentato è stato rimosso"
+			},
+			"toasts": {
+				"empty": "Scrivi prima qualcosa",
+				"addError": "Impossibile aggiungere il commento",
+				"replyError": "Impossibile inviare la risposta",
+				"saveError": "Impossibile salvare il commento",
+				"deleteError": "Impossibile eliminarlo",
+				"resolveError": "Impossibile aggiornare il thread",
+				"reactError": "Impossibile aggiornare la reazione"
+			},
+			"openBoard": "Apri la lavagna"
 		}
 	},
 	"auth": {
@@ -634,6 +703,7 @@
 			"projectTitle": "Avvia il tuo primo progetto",
 			"sendInvite": "Invita",
 			"skip": "Salta per ora",
+			"signOut": "Esci",
 			"stepPrefix": "Passo {{current}} di {{total}}:",
 			"stepNames": {
 				"workspace": "Nome",
@@ -4309,7 +4379,8 @@
 				"comment": "Commenti",
 				"activity": "Attività",
 				"fallback": "Risultati",
-				"page": "Pagine"
+				"page": "Pagine",
+				"whiteboard": "Lavagne"
 			}
 		},
 		"userMenu": {
@@ -4333,6 +4404,8 @@
 			"settingsTitle": "Impostazioni",
 			"settingsWorkspaceTab": "Workspace",
 			"settingsInstanceTab": "Istanza",
+			"workspaceNotFoundTitle": "Questo workspace non è stato trovato",
+			"workspaceNotFoundDescription": "Potrebbe essere stato eliminato, oppure non ne sei membro.",
 			"settingsNotFoundBack": "Impostazioni account",
 			"settingsNotFoundDescription": "Se Margaya è stato appena aggiornato, ricarica la pagina per caricare l'ultima versione.",
 			"settingsNotFoundReload": "Ricarica",
@@ -4611,6 +4684,14 @@
 			"page_updated": {
 				"title": "{{editorName}} ha modificato una pagina",
 				"content": "{{editorName}} ha modificato {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} ti ha menzionato",
+				"content": "{{mentionerName}} ti ha menzionato su {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} ha commentato",
+				"content": "{{commenterName}} ha commentato {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4742,7 +4823,11 @@
 				"page_comment": "ha commentato una pagina",
 				"page_comment_titled": "ha commentato {{pageTitle}}",
 				"page_updated": "ha modificato una pagina che segui",
-				"page_updated_titled": "ha modificato {{pageTitle}}"
+				"page_updated_titled": "ha modificato {{pageTitle}}",
+				"whiteboard_mention": "ti ha menzionato su una lavagna",
+				"whiteboard_mention_titled": "ti ha menzionato su {{whiteboardTitle}}",
+				"whiteboard_comment": "ha commentato una lavagna",
+				"whiteboard_comment_titled": "ha commentato {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "Visualizzazione delle notifiche archiviate",
@@ -5323,9 +5408,10 @@
 					"submit": "Incorpora",
 					"errors": {
 						"invalidUrl": "Inserisci un URL valido",
-						"onlyYoutube": "Solo i link YouTube possono essere incorporati."
+						"onlyYoutube": "Solo i link YouTube possono essere incorporati.",
+						"unsupported": "Questo link non può essere incorporato. Usa un link da un sito video supportato oppure a un file audio o video."
 					},
-					"onlyYoutubeInline": "Solo gli URL YouTube possono essere incorporati. Usa invece la modalità link."
+					"unsupportedInline": "Questo link non può essere mostrato qui."
 				},
 				"mermaid": {
 					"renderFailed": "Impossibile eseguire il rendering del diagramma Mermaid"
@@ -5958,6 +6044,7 @@
 				"moveColumnLeft": "Sposta colonna a sinistra",
 				"moveColumnRight": "Sposta colonna a destra",
 				"toggleHeaderRow": "Riga di intestazione",
+				"toolbar": "Strumenti tabella",
 				"fullWidth": "Larghezza piena",
 				"dragRow": "Riga {{index}}",
 				"dragColumn": "Colonna {{index}}",
@@ -6465,7 +6552,7 @@
 		},
 		"search": {
 			"pageTitle": "Cerca",
-			"backToDashboard": "Torna alla dashboard",
+			"backToDashboard": "Torna alla Home",
 			"placeholder": "Cerca attività per titolo o ID breve (es. DEP-23)...",
 			"hint": "Cerca in tutti i progetti di questo workspace. Usa ID brevi come DEP-23 per trovare attività specifiche.",
 			"searching": "Ricerca in corso...",
@@ -6487,6 +6574,7 @@
 			"pageTitle": "Crea workspace",
 			"heading": "Crea un nuovo workspace",
 			"subtitle": "I workspace sono ambienti condivisi dove i team possono lavorare su progetti, cicli e attività.",
+			"nameLabel": "Nome workspace",
 			"namePlaceholder": "Inserisci nome workspace",
 			"descriptionLabel": "Descrizione (opzionale)",
 			"descriptionPlaceholder": "Aggiungi una descrizione per il tuo workspace",
@@ -6646,6 +6734,7 @@
 			"removeDialogAccessNote": "Se questo è il suo unico workspace, la persona viene anche disconnessa e le sue chiavi API smettono di funzionare."
 		},
 		"profile": {
+			"backToMembers": "Torna ai membri",
 			"emptyActivity": "Ancora nessuna attività",
 			"emptyAssigned": "Nessuna attività assegnata a questa persona",
 			"joined": "Iscritto il {{date}}",
@@ -9665,7 +9754,13 @@
 			"completionDetail": "{{completed}} su {{committed}}",
 			"cyclesRunning": "Cicli in corso",
 			"members": "Membri",
-			"membersDetail": "{{admins}} amministratori · {{viewers}} osservatori",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} amministratore",
+			"adminCount_many": "{{count}} amministratori",
+			"adminCount_other": "{{count}} amministratori",
+			"viewerCount_one": "{{count}} osservatore",
+			"viewerCount_many": "{{count}} osservatori",
+			"viewerCount_other": "{{count}} osservatori",
 			"modulesInProgress": "Moduli in corso",
 			"modulesTotal": "{{count}} in totale",
 			"openRequests": "Richieste aperte",
@@ -10033,7 +10128,8 @@
 			"mention": "@qualcuno",
 			"task": "un'attività collegata",
 			"file": "un file allegato",
-			"page": "un'altra pagina"
+			"page": "un'altra pagina",
+			"whiteboard": "una lavagna"
 		},
 		"section": {
 			"title": "Pagine"
@@ -10043,6 +10139,7 @@
 			"newPage": "Nuova pagina",
 			"tabs": {
 				"archived": "Archiviate",
+				"journal": "Diario",
 				"private": "Private",
 				"public": "Pubbliche"
 			},
@@ -10188,8 +10285,67 @@
 				"unavailable": "Pagina privata o eliminata"
 			},
 			"pageLinkPicker": {
-				"empty": "Nessuna pagina trovata",
 				"search": "Cerca pagine"
+			},
+			"colors": {
+				"menu": "Colore",
+				"gray": "Grigio",
+				"brown": "Marrone",
+				"red": "Rosso",
+				"orange": "Arancione",
+				"yellow": "Giallo",
+				"green": "Verde",
+				"teal": "Verde acqua",
+				"blue": "Blu",
+				"purple": "Viola",
+				"pink": "Rosa"
+			},
+			"toggle": {
+				"expand": "Espandi",
+				"collapse": "Comprimi"
+			},
+			"block": {
+				"turnInto": "Trasforma in",
+				"align": "Allinea",
+				"turnIntoDatabase": "Trasforma in banca dati"
+			},
+			"references": {
+				"label": "Collega un membro, una pagina o un'attività",
+				"groups": {
+					"members": "Membri",
+					"pages": "Pagine",
+					"tasks": "Attività"
+				},
+				"create": "Crea la pagina «{{title}}»",
+				"createFailed": "Impossibile creare la pagina.",
+				"searching": "Ricerca in corso…",
+				"empty": "Nessuna corrispondenza",
+				"searchTasks": "Cerca attività"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Incolla un link",
+				"create": "Crea scheda",
+				"open": "Apri link",
+				"refresh": "Aggiorna anteprima",
+				"toLink": "Trasforma in link",
+				"unavailable": "Impossibile leggere l'anteprima di questo link.",
+				"previewFailed": "Impossibile leggere l'anteprima di questo link, quindi la scheda mostra il suo indirizzo. Usa Aggiorna anteprima sulla scheda per riprovare."
+			},
+			"math": {
+				"placeholder": "Aggiungi un'equazione",
+				"inlinePlaceholder": "Equazione",
+				"edit": "Modifica equazione",
+				"source": "Equazione in TeX",
+				"blockHint": "Ctrl+Invio per terminare, Esc per annullare",
+				"inlineHint": "Invio per terminare, Esc per annullare",
+				"invalid": "Impossibile mostrare questa equazione. Controlla il codice TeX."
+			},
+			"date": {
+				"empty": "Nessuna data",
+				"change": "Cambia data, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Link al blocco copiato"
 			},
 			"placeholder": "Scrivi qualcosa o premi / per i comandi",
 			"slash": {
@@ -10198,8 +10354,101 @@
 					"heading-1": "Titolo 1",
 					"heading-2": "Titolo 2",
 					"heading-3": "Titolo 3",
-					"page-link": "Link a una pagina"
+					"page-link": "Link a una pagina",
+					"heading-4": "Titolo 4",
+					"heading-5": "Titolo 5",
+					"heading-6": "Titolo 6",
+					"other-headings": "Altri titoli",
+					"toggle": "Elenco espandibile",
+					"bold": "Grassetto",
+					"italic": "Corsivo",
+					"underline": "Sottolineato",
+					"strike": "Barrato",
+					"inline-code": "Codice in linea",
+					"text-color": "Colore del testo",
+					"text-color-default": "Testo predefinito",
+					"text-color-item": "Testo: {{color}}",
+					"highlight": "Evidenzia",
+					"highlight-none": "Nessuna evidenziazione",
+					"highlight-item": "Sfondo: {{color}}",
+					"align-left": "Allinea a sinistra",
+					"align-center": "Centra",
+					"align-right": "Allinea a destra",
+					"new-subpage": "Nuova sottopagina",
+					"task-link": "Link a un'attività",
+					"image": "Immagine",
+					"bookmark": "Segnalibro",
+					"embed": "Incorpora",
+					"equation": "Equazione",
+					"inline-equation": "Equazione in linea",
+					"mermaid": "Diagramma Mermaid",
+					"today": "Oggi",
+					"tomorrow": "Domani",
+					"yesterday": "Ieri",
+					"pick-date": "Scegli una data",
+					"copy-block-link": "Copia link al blocco",
+					"whiteboard-embed": "Incorpora lavagna",
+					"whiteboard-new": "Nuova lavagna",
+					"synced-page": "Pagina sincronizzata"
+				},
+				"ariaLabel": "Comandi",
+				"groups": {
+					"basic": "Di base",
+					"ai": "IA",
+					"list": "Elenchi",
+					"style": "Stile",
+					"align": "Allineamento",
+					"page": "Pagina",
+					"content": "Contenuti e media",
+					"whiteboard": "Elementi della lavagna",
+					"date": "Data",
+					"database": "Banca dati",
+					"actions": "Azioni"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Incorpora una lavagna",
+				"pickerDescription": "Mostra nella pagina una lavagna di questo progetto. L'anteprima segue ogni modifica.",
+				"pickFrame": "Mostra l'intera lavagna o solo uno dei suoi riquadri.",
+				"searchPlaceholder": "Cerca lavagne",
+				"results": "Lavagne",
+				"noResults": "Nessuna lavagna trovata",
+				"loadFailed": "Impossibile caricare le lavagne",
+				"wholeBoard": "Intera lavagna",
+				"frames": "Riquadri",
+				"noFrames": "Questa lavagna non ha riquadri",
+				"framesFailed": "Impossibile caricare i riquadri",
+				"back": "Indietro",
+				"untitledFrame": "Riquadro senza titolo",
+				"open": "Apri",
+				"openNamed": "Apri {{title}}",
+				"previewAlt": "Anteprima di {{title}}",
+				"previewFailed": "Impossibile caricare l'anteprima",
+				"empty": "Questa lavagna è vuota",
+				"unavailable": "Lavagna non disponibile",
+				"unavailableHint": "È stata archiviata o eliminata, oppure non hai accesso.",
+				"createFailed": "Impossibile creare la lavagna",
+				"createTitle": "Nuova lavagna",
+				"createDescription": "Dai un nome alla lavagna. Viene aggiunta a questo progetto e mostrata qui nella pagina.",
+				"createLabel": "Nome",
+				"createSubmit": "Crea"
+			},
+			"syncedPage": {
+				"pickerTitle": "Sincronizza una pagina",
+				"pickerDescription": "Mostra qui un'altra pagina di questo progetto. Il suo contenuto resta in quella pagina e si aggiorna in tempo reale.",
+				"searchPlaceholder": "Cerca pagine",
+				"results": "Pagine",
+				"noResults": "Nessuna pagina trovata",
+				"loadFailed": "Impossibile caricare le pagine",
+				"cancel": "Annulla",
+				"from": "Sincronizzato da {{title}}",
+				"contentLabel": "Contenuto sincronizzato da {{title}}",
+				"openOriginal": "Apri l'originale",
+				"unavailable": "Contenuto sincronizzato non disponibile",
+				"unavailableHint": "La pagina è stata archiviata o eliminata, oppure non hai accesso.",
+				"cycle": "Questa pagina è già mostrata qui",
+				"cycleHint": "Un blocco sincronizzato non può mostrare una pagina che lo contiene.",
+				"tooDeep": "I blocchi sincronizzati sono annidati troppo in profondità per essere mostrati qui. Apri la pagina per leggerla."
 			},
 			"titleAria": "Titolo della pagina",
 			"titlePlaceholder": "Senza titolo"
@@ -10238,6 +10487,11 @@
 			"offline": "Offline",
 			"offlineHint": "Puoi continuare a modificare. Le modifiche si sincronizzano quando la connessione torna.",
 			"retry": "Riprova",
+			"syncing": "Sincronizzazione…",
+			"syncingHint": "Invio delle modifiche fatte offline.",
+			"synced": "Sincronizzata",
+			"offlinePendingSavedHint": "Le tue modifiche sono salvate su questo dispositivo e si sincronizzano quando la connessione torna.",
+			"offlinePendingHint": "Le tue modifiche si sincronizzano quando la connessione torna. Tieni aperta questa scheda fino ad allora.",
 			"saved": "Salvata"
 		},
 		"collab": {
@@ -10335,7 +10589,8 @@
 				"last30": "Ultimi 30 giorni",
 				"older": "Più di 30 giorni fa"
 			},
-			"remove": "Rimuovi il filtro {{filter}}"
+			"remove": "Rimuovi il filtro {{filter}}",
+			"tags": "Tag"
 		},
 		"detail": {
 			"unlocked": "Sbloccata",
@@ -10347,28 +10602,8 @@
 			"createPage": "Crea pagina"
 		},
 		"comments": {
-			"placeholder": "Aggiungi un commento…",
-			"add": "Commenta",
-			"save": "Salva",
-			"cancel": "Annulla",
-			"emptyTitle": "Ancora nessun commento",
-			"emptyDescription": "I commenti qui restano all'interno del workspace. I link pubblici non li mostrano.",
 			"archivedNote": "Questa pagina è archiviata. Ripristinala per commentare.",
-			"loadError": "Impossibile caricare i commenti",
-			"retry": "Riprova",
-			"deletedUser": "Utente eliminato",
-			"edited": "modificato",
-			"menuAria": "Altre azioni per questo commento",
-			"edit": "Modifica",
-			"delete": "Elimina",
-			"deleteTitle": "Eliminare questo commento?",
-			"deleteDescription": "Viene eliminato per tutti. Questa azione non può essere annullata.",
-			"toasts": {
-				"empty": "Scrivi prima qualcosa",
-				"addError": "Impossibile aggiungere il commento",
-				"saveError": "Impossibile salvare il commento",
-				"deleteError": "Impossibile eliminare il commento"
-			}
+			"offline": "Sei offline. Potrai commentare di nuovo quando la connessione torna."
 		},
 		"watch": {
 			"watch": "Segui la pagina",
@@ -10376,9 +10611,462 @@
 			"watchHint": "Ricevi notifiche su commenti e modifiche",
 			"watchingHint": "Ricevi già notifiche su commenti e modifiche",
 			"error": "Impossibile aggiornare lo stato di «Segui» per questa pagina"
+		},
+		"database": {
+			"ariaLabel": "Banca dati",
+			"titleLabel": "Nome della banca dati",
+			"titlePlaceholder": "Banca dati senza titolo",
+			"empty": "Nessuna riga corrisponde a questa vista.",
+			"noRows": "Ancora nessuna riga.",
+			"slash": {
+				"table": "Vista tabella",
+				"kanban": "Vista kanban",
+				"calendar": "Vista calendario"
+			},
+			"defaults": {
+				"name": "Nome",
+				"status": "Stato",
+				"todo": "Da fare",
+				"inProgress": "In corso",
+				"done": "Fatto",
+				"date": "Data",
+				"property": "Proprietà",
+				"endDate": "Data di fine",
+				"column": "Colonna {{index}}"
+			},
+			"types": {
+				"title": "Titolo",
+				"text": "Testo",
+				"number": "Numero",
+				"select": "Selezione",
+				"multiSelect": "Selezione multipla",
+				"checkbox": "Casella di controllo",
+				"date": "Data",
+				"progress": "Avanzamento",
+				"url": "URL",
+				"member": "Membro",
+				"createdTime": "Data di creazione"
+			},
+			"views": {
+				"label": "Viste",
+				"table": "Tabella",
+				"kanban": "Bacheca Kanban",
+				"calendar": "Calendario",
+				"add": "Aggiungi vista",
+				"menu": "Opzioni della vista {{name}}",
+				"name": "Nome della vista",
+				"rename": "Rinomina",
+				"duplicate": "Duplica",
+				"delete": "Elimina vista",
+				"copyName": "{{name}} (copia)"
+			},
+			"numberFormat": {
+				"label": "Formato numerico",
+				"plain": "Numero",
+				"percent": "Percentuale",
+				"currency": "Valuta"
+			},
+			"operators": {
+				"is": "è",
+				"isNot": "non è",
+				"contains": "contiene",
+				"notContains": "non contiene",
+				"startsWith": "inizia con",
+				"endsWith": "finisce con",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "è prima del",
+				"after": "è dopo il",
+				"on": "è il",
+				"checked": "è selezionata",
+				"unchecked": "non è selezionata",
+				"isAnyOf": "è uno tra",
+				"isNoneOf": "non è nessuno tra",
+				"containsAny": "contiene uno tra",
+				"containsAll": "contiene tutti",
+				"containsNone": "non contiene nessuno tra",
+				"notContainsAll": "non contiene tutti",
+				"isEmpty": "è vuoto",
+				"isNotEmpty": "non è vuoto"
+			},
+			"stats": {
+				"calculate": "Calcola",
+				"menu": "Statistica per {{name}}",
+				"none": "Nessuna",
+				"count": "Conteggio",
+				"countValues": "Valori",
+				"countUnique": "Unici",
+				"countEmpty": "Vuoti",
+				"countNotEmpty": "Non vuoti",
+				"percentEmpty": "% vuoti",
+				"percentNotEmpty": "% non vuoti",
+				"sum": "Somma",
+				"average": "Media",
+				"median": "Mediana",
+				"min": "Minimo",
+				"max": "Massimo",
+				"range": "Intervallo",
+				"countChecked": "Selezionate",
+				"countUnchecked": "Non selezionate",
+				"percentChecked": "% selezionate"
+			},
+			"group": {
+				"by": "Raggruppa per",
+				"none": "Nessun raggruppamento",
+				"bucket": "Raggruppa le date per",
+				"day": "Giorno",
+				"week": "Settimana",
+				"month": "Mese",
+				"year": "Anno",
+				"hideEmpty": "Nascondi gruppi vuoti",
+				"noValue": "Senza {{property}}",
+				"noValueShort": "Nessun valore",
+				"checked": "Selezionata",
+				"unchecked": "Non selezionata",
+				"weekOf": "Settimana del {{date}}",
+				"toggle": "Mostra o nascondi questo gruppo"
+			},
+			"colors": {
+				"gray": "Grigio",
+				"green": "Verde",
+				"blue": "Blu",
+				"purple": "Viola",
+				"pink": "Rosa",
+				"orange": "Arancione",
+				"teal": "Verde acqua",
+				"red": "Rosso",
+				"indigo": "Indaco"
+			},
+			"toolbar": {
+				"search": "Cerca",
+				"filter": "Filtra",
+				"sort": "Ordina",
+				"group": "Raggruppa",
+				"properties": "Proprietà",
+				"new": "Nuovo",
+				"filterCount_one": "{{count}} filtro",
+				"filterCount_many": "{{count}} filtri",
+				"filterCount_other": "{{count}} filtri",
+				"sortCount_one": "{{count}} ordinamento",
+				"sortCount_many": "{{count}} ordinamenti",
+				"sortCount_other": "{{count}} ordinamenti"
+			},
+			"filter": {
+				"where": "Dove",
+				"and": "E",
+				"or": "O",
+				"mode": "Corrispondenza",
+				"property": "Proprietà",
+				"operator": "Condizione",
+				"value": "Valore",
+				"remove": "Rimuovi",
+				"addCondition": "Aggiungi condizione",
+				"addGroup": "Aggiungi gruppo",
+				"clear": "Cancella filtri"
+			},
+			"sort": {
+				"empty": "Nessun ordinamento. Le righe mantengono il proprio ordine.",
+				"property": "Ordina per",
+				"direction": "Direzione",
+				"ascending": "Crescente",
+				"descending": "Decrescente",
+				"remove": "Rimuovi ordinamento",
+				"add": "Aggiungi ordinamento"
+			},
+			"property": {
+				"name": "Nome della proprietà",
+				"type": "Tipo: {{type}}",
+				"changeType": "Cambia tipo",
+				"current": "(attuale)",
+				"editOptions": "Modifica opzioni",
+				"sortAscending": "Ordine crescente",
+				"sortDescending": "Ordine decrescente",
+				"filter": "Filtra per questa",
+				"hide": "Nascondi nella vista",
+				"hideNamed": "Nascondi {{name}}",
+				"show": "Mostra {{name}}",
+				"insertLeft": "Inserisci a sinistra",
+				"insertRight": "Inserisci a destra",
+				"moveLeft": "Sposta a sinistra",
+				"moveRight": "Sposta a destra",
+				"duplicate": "Duplica",
+				"copyName": "{{name}} (copia)",
+				"delete": "Elimina proprietà",
+				"add": "Aggiungi una proprietà",
+				"menu": "Opzioni di {{name}}",
+				"resize": "Ridimensiona {{name}}"
+			},
+			"options": {
+				"add": "Aggiungi un'opzione",
+				"create": "Crea «{{name}}»",
+				"edit": "Modifica {{option}}",
+				"empty": "Ancora nessuna opzione. Digita per crearne una.",
+				"name": "Nome dell'opzione",
+				"color": "Colore",
+				"delete": "Elimina",
+				"done": "Fatto"
+			},
+			"cell": {
+				"edit": "Modifica cella",
+				"editNamed": "Modifica {{name}}",
+				"searchOrCreate": "Cerca o crea un'opzione",
+				"searchPeople": "Cerca persone",
+				"noPeople": "Nessuno corrisponde.",
+				"removeValue": "Rimuovi {{value}}",
+				"clearDate": "Cancella data",
+				"empty": "Vuoto"
+			},
+			"row": {
+				"add": "Nuova riga",
+				"menu": "Opzioni della riga",
+				"expand": "Apri i dettagli della riga",
+				"openPage": "Apri come pagina",
+				"openFailed": "Impossibile aprire questa riga come pagina.",
+				"insertAbove": "Inserisci sopra",
+				"insertBelow": "Inserisci sotto",
+				"moveUp": "Sposta su",
+				"moveDown": "Sposta giù",
+				"moveSorted": "Rimuovi l'ordinamento per spostare le righe a mano.",
+				"duplicate": "Duplica",
+				"delete": "Elimina riga",
+				"untitled": "Senza titolo",
+				"dialogDescription": "Tutte le proprietà di questa riga.",
+				"nameLabel": "Nome della riga",
+				"namePlaceholder": "Scrivi un nome",
+				"rename": "Rinomina",
+				"openOrRename": "Fai clic per aprire, doppio clic per rinominare"
+			},
+			"kanban": {
+				"card": "Scheda",
+				"addCard": "Nuova scheda",
+				"needsGroup": "Una vista kanban raggruppa le schede in base a una proprietà di tipo selezione, selezione multipla, casella di controllo o membro. Scegline una:",
+				"addStatus": "Aggiungi una proprietà Stato"
+			},
+			"calendar": {
+				"dateProperty": "Mostra per data",
+				"needsDate": "Una vista calendario colloca le righe in base a una proprietà data. Scegline una:",
+				"addDate": "Aggiungi una proprietà Data",
+				"today": "Oggi",
+				"previous": "Mese precedente",
+				"next": "Mese successivo",
+				"addOn": "Nuova riga il {{date}}",
+				"undated_one": "{{count}} riga senza data",
+				"undated_many": "{{count}} righe senza data",
+				"undated_other": "{{count}} righe senza data",
+				"span": "Dal {{start}} al {{end}}",
+				"resizeStart": "Trascina per cambiare la data di inizio",
+				"resizeEnd": "Trascina per cambiare la data di fine",
+				"endDateProperty": "Data di fine",
+				"noEndDate": "Nessuna (voci di un giorno)",
+				"addEndDate": "Aggiungi una proprietà Data di fine",
+				"undatedHelp": "Apri una riga per assegnarle una data",
+				"showDay": "Mostra {{date}}",
+				"addOnDay": "Nuova riga",
+				"nothingOnDay": "Niente in questo giorno."
+			},
+			"titleHint": "Fai clic per rinominare",
+			"rowPage": {
+				"label": "Proprietà della riga",
+				"source": "Riga di",
+				"noProperties": "Questa banca dati non ha altre proprietà."
+			},
+			"block": {
+				"menu": "Opzioni del database",
+				"delete": "Elimina database",
+				"deleted": "Database eliminato"
+			}
+		},
+		"tags": {
+			"label": "Tag",
+			"addTag": "Aggiungi tag",
+			"editTags": "Modifica tag",
+			"remove": "Rimuovi il tag {{tag}}",
+			"search": "Cerca tag",
+			"searchOrCreate": "Cerca o crea un tag",
+			"none": "Ancora nessun tag",
+			"create": "Crea «{{name}}»",
+			"createError": "Impossibile creare il tag",
+			"saveError": "Impossibile aggiornare i tag della pagina",
+			"manage": "Gestisci tag",
+			"managerTitle": "Tag delle pagine",
+			"managerDescription": "I tag sono condivisi da tutti i progetti di questo workspace. Se rinomini un tag o ne cambi il colore, cambia su ogni pagina.",
+			"newPlaceholder": "Nome del nuovo tag",
+			"add": "Aggiungi",
+			"loadError": "Impossibile caricare i tag",
+			"emptyManager": "Ancora nessun tag. Creane uno qui o da una pagina.",
+			"rename": "Rinomina il tag {{tag}}",
+			"updateError": "Impossibile aggiornare il tag",
+			"color": "Colore del tag",
+			"changeColor": "Cambia il colore di {{tag}}",
+			"delete": "Elimina il tag {{tag}}",
+			"confirmDelete": "Elimina da tutte le pagine",
+			"deleted": "Tag eliminato",
+			"deleteError": "Impossibile eliminare il tag",
+			"more_one": "+{{count}} altro",
+			"more_many": "+{{count}} altri",
+			"more_other": "+{{count}} altri",
+			"colors": {
+				"gray": "Pietra",
+				"darkGray": "Ardesia",
+				"purple": "Lavanda",
+				"teal": "Salvia",
+				"green": "Verde bosco",
+				"yellow": "Ambra",
+				"orange": "Terracotta",
+				"pink": "Rosa",
+				"red": "Cremisi"
+			}
+		},
+		"journal": {
+			"title": "Diario",
+			"todays": "Diario di oggi",
+			"today": "Oggi",
+			"goToToday": "Vai a oggi",
+			"previousDay": "Giorno precedente",
+			"nextDay": "Giorno successivo",
+			"dayWithEntry": "{{date}}, ha una voce di diario",
+			"openEntry": "Apri",
+			"noEntry": "Nessuna voce per questo giorno",
+			"noEntryDescription": "Inizia una nota giornaliera privata per questo giorno. Potrai condividerla in seguito.",
+			"noEntryReadOnly": "Puoi leggere le voci del diario, ma non iniziarne di nuove.",
+			"startToday": "Inizia la voce di oggi",
+			"startDay": "Inizia la voce di questo giorno",
+			"recent": "Voci recenti",
+			"emptyRecent": "Le tue voci di diario in questo progetto compariranno qui.",
+			"entryFor": "Diario · {{date}}",
+			"calendar": "Calendario",
+			"openDay": "Apri il mio diario per questo giorno",
+			"openDayChip": "{{date}}: apri il mio diario per questo giorno",
+			"openError": "Impossibile aprire la voce del diario"
+		},
+		"collections": {
+			"title": "Raccolte",
+			"sidebarEmpty": "Salva elenchi di pagine per tag, persona o progetto.",
+			"newTitle": "Nuova raccolta",
+			"editTitle": "Modifica raccolta",
+			"dialogDescription": "Una raccolta elenca le pagine di tutti i progetti che rispettano tutte le regole impostate, più le pagine che aggiungi a mano.",
+			"name": "Nome",
+			"rules": {
+				"tags": "Con il tag",
+				"noTags": "Ancora nessun tag in questo workspace.",
+				"tagMode": "Corrispondenza dei tag",
+				"anyTag": "Almeno uno di questi tag",
+				"allTags": "Tutti questi tag",
+				"createdBy": "Creata da",
+				"noPeople": "Nessun membro da scegliere.",
+				"projects": "Nei progetti",
+				"noProjects": "Nessun progetto ha le pagine attive.",
+				"updated": "Aggiornata"
+			},
+			"updated": {
+				"any": "Qualsiasi data",
+				"last7": "Ultimi 7 giorni",
+				"last30": "Ultimi 30 giorni",
+				"last90": "Ultimi 90 giorni"
+			},
+			"rulesHint": "Lascia vuote tutte le regole per tenere solo le pagine che aggiungi a mano.",
+			"create": "Crea raccolta",
+			"save": "Salva",
+			"createdToast": "Raccolta creata",
+			"savedToast": "Raccolta salvata",
+			"saveError": "Impossibile salvare la raccolta",
+			"addToCollection": "Aggiungi a una raccolta",
+			"removePage": "Rimuovi {{title}} da questa raccolta",
+			"notFound": "Questa raccolta non esiste o non è tua",
+			"loadError": "Impossibile caricare la raccolta",
+			"empty": "Nessuna pagina in questa raccolta",
+			"emptyDescription": "Modifica le sue regole, oppure aggiungi pagine dalla loro intestazione.",
+			"editRules": "Modifica regole",
+			"delete": "Elimina raccolta",
+			"deleteTitle": "Eliminare questa raccolta?",
+			"deleteDescription": "«{{name}}» verrà rimossa dalla barra laterale. Le sue pagine restano dove sono.",
+			"deletedToast": "Raccolta eliminata",
+			"deleteError": "Impossibile eliminare la raccolta",
+			"leftOut_one": "{{count}} pagina esclusa a mano",
+			"leftOut_many": "{{count}} pagine escluse a mano",
+			"leftOut_other": "{{count}} pagine escluse a mano",
+			"restoreAll": "Reinseriscile"
+		},
+		"canvas": {
+			"switchLabel": "Visualizza come",
+			"page": "Pagina",
+			"canvas": "Tela",
+			"loadError": "Impossibile caricare la tela di questa pagina",
+			"createError": "Impossibile aprire questa pagina come tela",
+			"retry": "Riprova",
+			"unavailableTitle": "La tela non è disponibile qui",
+			"unavailableDescription": "Le lavagne sono disattivate per questo progetto, oppure non hai accesso alle lavagne.",
+			"noCanvasTitle": "Ancora nessuna tela",
+			"noCanvasDescription": "Chi può modificare questa pagina può aprirla come tela.",
+			"lockedCanUnlock": "Questa pagina è bloccata. Sbloccala per aprirla come tela.",
+			"lockedDescription": "Questa pagina è bloccata. Potrà essere aperta come tela quando qualcuno la sbloccherà.",
+			"unlock": "Sblocca pagina",
+			"addNote": "Aggiungi nota della pagina",
+			"openInPage": "Apri nella vista pagina",
+			"openBoard": "Apri come lavagna",
+			"close": "Chiudi",
+			"noteLabel": "Modifica di {{title}} sulla sua tela",
+			"create": "Crea tela"
+		},
+		"screen": {
+			"backToList": "Torna alle pagine"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Cronologia delle versioni",
+			"title": "Cronologia delle versioni",
+			"description": "Prima di ogni sessione di modifica viene conservata automaticamente una versione, al massimo ogni 10 minuti. Salvane una tu per segnare un punto che vuoi tenere.",
+			"current": "Lavagna attuale",
+			"currentHint": "Com'è adesso, con le ultime modifiche di tutti",
+			"save": "Salva versione",
+			"nameLabel": "Nome della versione",
+			"namePlaceholder": "Dai un nome a questa versione (facoltativo)",
+			"saveConfirm": "Salva",
+			"cancel": "Annulla",
+			"saved": "Versione salvata",
+			"saveError": "Impossibile salvare la versione",
+			"empty": "Ancora nessuna versione. Ne viene conservata una automaticamente quando qualcuno modifica la lavagna dopo una pausa.",
+			"loadError": "Impossibile caricare le versioni.",
+			"others_one": "e {{count}} altra persona",
+			"others_many": "e altre {{count}} persone",
+			"others_other": "e altre {{count}} persone",
+			"elements_one": "{{count}} elemento",
+			"elements_many": "{{count}} elementi",
+			"elements_other": "{{count}} elementi",
+			"compare": "Confronta",
+			"showVersion": "Questa versione",
+			"showCurrent": "Lavagna attuale",
+			"previewRegion": "Anteprima della versione",
+			"selectHint": "Scegli una versione per vederla e confrontarla con la lavagna.",
+			"asOf": "La lavagna al {{date}} ({{relative}})",
+			"restoredFrom": "Ripristinata dalla versione del {{date}}",
+			"previewAlt": "La lavagna al {{date}}",
+			"currentAlt": "La lavagna com'è adesso",
+			"previewError": "Impossibile disegnare questa anteprima",
+			"imagesNote": "Nelle anteprime le immagini appaiono come segnaposto.",
+			"readOnlyHint": "Puoi consultare le versioni, ma non puoi ripristinarle su questa lavagna.",
+			"restore": "Ripristina",
+			"restoreConfirmTitle": "Ripristinare questa versione?",
+			"restoreConfirmDescription": "Tutti sulla lavagna vedono subito la modifica. La lavagna com'è adesso viene conservata come versione, così puoi tornare indietro.",
+			"restoring": "Ripristino…",
+			"restored": "Versione ripristinata",
+			"restoredNothing": "La lavagna è già uguale a questa versione",
+			"restoreError": "Impossibile ripristinare la versione",
+			"restoredBy": "{{name}} ha ripristinato una versione precedente della lavagna",
+			"delete": "Elimina",
+			"deleted": "Versione eliminata",
+			"deleteError": "Impossibile eliminare la versione",
+			"kind": {
+				"auto": "Automatica",
+				"manual": "Salvata",
+				"restore": "Ripristinata"
+			}
+		},
 		"history": {
 			"title": "Cronologia della lavagna",
 			"description": "Chi ha modificato questa lavagna e quando, dalla più recente. Le modifiche compaiono una volta per persona ogni 10 minuti.",
@@ -10609,6 +11297,7 @@
 		"screen": {
 			"backToList": "Torna alle lavagne",
 			"titleLabel": "Nome della lavagna",
+			"presence": "Persone su questa lavagna: {{names}}",
 			"readOnly": "Sola lettura",
 			"loadError": "Impossibile caricare questa lavagna",
 			"storedCopyError": "Impossibile caricare la copia salvata di questa lavagna",
@@ -10616,7 +11305,9 @@
 				"title": "Lavagna non trovata",
 				"description": "Potrebbe essere stata eliminata, oppure non hai accesso.",
 				"back": "Torna alle lavagne"
-			}
+			},
+			"pageCanvas": "Questa lavagna è la tela di una pagina.",
+			"openPage": "Apri la pagina"
 		},
 		"banners": {
 			"locked": "Questa lavagna è bloccata. Sbloccala per apportare modifiche.",
@@ -12115,6 +12806,7 @@
 			"copyError": "Impossibile copiare la risposta",
 			"commentOn": "Commento su {{key}}",
 			"pageSource": "Pagina: {{title}}",
+			"whiteboardSource": "Lavagna: {{title}}",
 			"openSource": "Apri {{title}}",
 			"disclaimer": "Le risposte usano solo ciò che puoi vedere. Controlla le fonti prima di agire.",
 			"you": "Tu",
@@ -12314,7 +13006,9 @@
 		},
 		"writing": {
 			"aiButton": "IA",
+			"askAi": "Chiedi all'IA",
 			"menuLabel": "Azioni IA",
+			"menuWrite": "Scrivi a partire da qui",
 			"actions": {
 				"summarize": "Riassumi",
 				"improve": "Migliora il testo",
@@ -12322,14 +13016,32 @@
 				"longer": "Allunga",
 				"fix": "Correggi ortografia e grammatica",
 				"translate": "Traduci in…",
-				"custom": "Chiedi all'IA di…"
+				"custom": "Chiedi all'IA di…",
+				"tone": "Cambia tono",
+				"continue": "Continua a scrivere",
+				"explain": "Spiega",
+				"outline": "Genera una scaletta",
+				"todo": "Genera una lista di cose da fare",
+				"table": "Genera una tabella",
+				"brainstorm": "Genera idee",
+				"write": "Chiedi all'IA"
 			},
 			"customPlaceholder": "Di' all'IA cosa fare, ad es. trasformalo in una checklist",
+			"writePlaceholder": "Di' all'IA cosa scrivere, ad esempio un ordine del giorno per la riunione di avvio",
 			"customSubmit": "Genera",
+			"slash": {
+				"translateTo": "Traduci in {{language}}"
+			},
 			"preview": {
 				"label": "Suggerimento dell'IA",
 				"generating": "Scrittura in corso…",
 				"editLabel": "Modifica il suggerimento",
+				"renderedLabel": "Anteprima del suggerimento",
+				"edit": "Modifica",
+				"showPreview": "Anteprima",
+				"insert": "Inserisci",
+				"pickLanguage": "Traduci in",
+				"pickTone": "Riscrivi con un tono",
 				"replace": "Sostituisci",
 				"insertBelow": "Inserisci sotto",
 				"discard": "Scarta",
@@ -12396,7 +13108,9 @@
 				"legend": "Tono",
 				"default": "Predefinito",
 				"professional": "Professionale",
-				"casual": "Informale"
+				"casual": "Informale",
+				"friendly": "Amichevole",
+				"confident": "Sicuro"
 			},
 			"block": {
 				"command": "Blocco IA",
@@ -14360,9 +15074,23 @@
 			"laser": "Puntatore laser",
 			"task": "Scheda attività",
 			"lock": "Mantieni attivo lo strumento",
-			"lockTool": "Mantieni attivo lo strumento dopo aver disegnato",
-			"unlockTool": "Torna a Seleziona dopo aver disegnato",
-			"shape": "Forme"
+			"shape": "Forme",
+			"note": "Nota",
+			"media": "Contenuti multimediali",
+			"mindmap": "Mappa mentale",
+			"connector": "Connettore",
+			"connectorOptions": "Opzioni del connettore",
+			"frameOptions": "Dimensioni del riquadro",
+			"pageCard": "Scheda pagina"
+		},
+		"pages": {
+			"pickerTitle": "Aggiungi una scheda pagina",
+			"searchPlaceholder": "Cerca pagine",
+			"results": "Pagine",
+			"noResults": "Nessuna pagina trovata",
+			"loadFailed": "Impossibile caricare le pagine",
+			"openPage": "Apri pagina",
+			"unavailable": "Pagina non disponibile"
 		},
 		"commands": {
 			"undo": "Annulla",
@@ -14484,7 +15212,8 @@
 			"yellow": "Giallo",
 			"pink": "Rosa",
 			"none": "Nessun colore",
-			"custom": "Colore personalizzato"
+			"custom": "Colore personalizzato",
+			"white": "Bianco"
 		},
 		"text": {
 			"label": "Testo",
@@ -14593,7 +15322,8 @@
 				"view": "Vista",
 				"edit": "Modifica",
 				"arrange": "Disponi",
-				"pointer": "Mouse e touch"
+				"pointer": "Mouse e touch",
+				"mindmap": "Mappe mentali"
 			},
 			"pan": "Sposta la vista",
 			"zoomWheel": "Ingrandisci o riduci",
@@ -14619,7 +15349,8 @@
 				"escape": "Esc",
 				"shift": "Maiusc",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Connettore (di nuovo: tipo di linea successivo)"
 		},
 		"shapes": {
 			"library": "Libreria di forme",
@@ -14656,8 +15387,12 @@
 				"arrowDown": "Freccia in giù",
 				"arrowDouble": "Freccia doppia",
 				"chevron": "Gallone",
-				"moon": "Luna"
-			}
+				"moon": "Luna",
+				"roundedRectangle": "Rettangolo arrotondato"
+			},
+			"look": "Aspetto",
+			"lookClean": "Pulito",
+			"lookSketchy": "Disegnato a mano"
 		},
 		"pens": {
 			"label": "Stile penna",
@@ -14665,7 +15400,10 @@
 			"marker": "Pennarello",
 			"highlighter": "Evidenziatore",
 			"penOnly": "Disegna solo con la penna",
-			"penOnlyHint": "Con le dita puoi solo spostarti e zoomare."
+			"penOnlyHint": "Con le dita puoi solo spostarti e zoomare.",
+			"options": "Penne",
+			"color": "Colore",
+			"width": "Spessore"
 		},
 		"eraser": {
 			"label": "Gomma",
@@ -14746,6 +15484,126 @@
 			"copy": "Copia",
 			"copied": "Riepilogo copiato",
 			"addSummary": "Aggiungi alla lavagna"
+		},
+		"rich": {
+			"label": "Testo formattato",
+			"toolbar": "Formattazione del testo",
+			"blockType": "Tipo di blocco",
+			"paragraph": "Testo",
+			"heading1": "Titolo 1",
+			"heading2": "Titolo 2",
+			"heading3": "Titolo 3",
+			"heading4": "Titolo 4",
+			"heading5": "Titolo 5",
+			"heading6": "Titolo 6",
+			"bulleted": "Elenco puntato",
+			"numbered": "Elenco numerato",
+			"todo": "Lista di cose da fare",
+			"quote": "Citazione",
+			"code": "Blocco di codice",
+			"bold": "Grassetto",
+			"italic": "Corsivo",
+			"underline": "Sottolineato",
+			"strike": "Barrato",
+			"inlineCode": "Codice in linea",
+			"link": "Collegamento",
+			"linkPlaceholder": "Incolla o digita un link",
+			"linkAddress": "Indirizzo del link"
+		},
+		"media": {
+			"title": "Aggiungi contenuti multimediali",
+			"description": "Metti sulla lavagna un'immagine, un file o una scheda link.",
+			"image": "Immagine",
+			"file": "File",
+			"linkUrl": "Indirizzo del link",
+			"invalid": "Inserisci un indirizzo web che inizi con http:// o https://.",
+			"linkTitle": "Titolo",
+			"linkTitlePlaceholder": "Se lo lasci vuoto, viene letto dalla pagina",
+			"reading": "Lettura della pagina…",
+			"addLink": "Aggiungi scheda link",
+			"downloadFailed": "Impossibile scaricare il file.",
+			"fileSection": "File",
+			"download": "Scarica",
+			"linkSection": "Scheda link",
+			"openLink": "Apri link"
+		},
+		"note": {
+			"color": "Colore della nota",
+			"shadow": "Ombra",
+			"shadowNone": "Nessuna",
+			"shadowSoft": "Morbida",
+			"shadowFloat": "Sospesa",
+			"shadowPaper": "Carta"
+		},
+		"frame": {
+			"size": "Dimensioni del riquadro",
+			"preset": "Dimensioni predefinite del riquadro",
+			"presetSquare": "Quadrato (1:1)",
+			"presetStandard": "Classico (4:3)",
+			"presetWide": "Panoramico (16:9)",
+			"presetA4Portrait": "A4 verticale",
+			"presetA4Landscape": "A4 orizzontale",
+			"presetMobile": "Cellulare",
+			"presetCustom": "Dimensioni personalizzate",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Disegna a dimensione libera",
+			"width": "Larghezza",
+			"height": "Altezza"
+		},
+		"mindmap": {
+			"rootDefault": "Argomento centrale",
+			"topicDefault": "Argomento {{index}}",
+			"topicLabel": "Argomento",
+			"topicPlaceholder": "Scrivi un argomento",
+			"style": "Stile della mappa mentale",
+			"layout": "Disposizione",
+			"styles": {
+				"canopy": "Schede",
+				"outline": "Contorno",
+				"branches": "Rami",
+				"sketch": "Schizzo"
+			},
+			"layouts": {
+				"right": "Verso destra",
+				"left": "Verso sinistra",
+				"balanced": "Su entrambi i lati"
+			},
+			"topic": "Argomento",
+			"addChild": "Aggiungi sottoargomento",
+			"addSibling": "Aggiungi argomento sotto",
+			"collapse": "Comprimi",
+			"expand": "Espandi",
+			"deleteTopic": "Elimina argomento",
+			"topicToTask": "Trasforma in attività",
+			"branchToTasks": "Trasforma il ramo in attività",
+			"tasksDescription": "Ogni argomento diventa un'attività nella colonna che scegli. La mappa mentale conserva i suoi argomenti e le nuove schede attività vengono posizionate accanto.",
+			"outline": "Scaletta",
+			"copyMarkdown": "Copia come Markdown",
+			"downloadMarkdown": "Scarica Markdown",
+			"copied": "Scaletta copiata",
+			"fileName": "mappa-mentale",
+			"turnInto": "Trasforma in mappa mentale",
+			"aiMenu": "Genera idee come mappa mentale",
+			"aiTitle": "Genera idee come mappa mentale",
+			"aiDescription": "Descrivi un argomento e ottieni una mappa mentale di idee. Modifica gli argomenti, poi aggiungi la mappa alla lavagna.",
+			"aiBranches": "Rami principali",
+			"aiTopics": "Argomenti proposti",
+			"aiTopicLabel": "Argomento {{index}}, livello {{depth}}",
+			"aiRemoveTopic": "Rimuovi l'argomento {{index}} e i suoi sottoargomenti",
+			"aiAccept": "Aggiungi mappa mentale",
+			"aiAdded_one": "Aggiunta una mappa mentale con {{count}} argomento",
+			"aiAdded_many": "Aggiunta una mappa mentale con {{count}} argomenti",
+			"aiAdded_other": "Aggiunta una mappa mentale con {{count}} argomenti",
+			"help": {
+				"addChild": "Aggiungi un sottoargomento",
+				"addSibling": "Aggiungi un argomento sotto",
+				"move": "Spostati tra gli argomenti",
+				"parent": "Vai all'argomento superiore",
+				"edit": "Modifica l'argomento",
+				"remove": "Elimina l'argomento e i suoi sottoargomenti",
+				"fold": "Comprimi o espandi il ramo",
+				"drag": "Sposta un argomento in un altro ramo"
+			}
 		}
 	},
 	"projectTemplates": {

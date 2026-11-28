@@ -333,6 +333,7 @@
 				"description": "Je werk is veilig. Probeer het zo nog eens.",
 				"errorId": "Fout-ID {{id}}",
 				"goHome": "Naar de startpagina",
+				"goBack": "Ga terug",
 				"reload": "Opnieuw laden",
 				"title": "Dit kon niet worden geladen",
 				"troubleshooting": "Wat je kunt controleren",
@@ -426,6 +427,72 @@
 			"wireframe": "Draadmodel",
 			"resetView": "Weergave herstellen",
 			"modelHint": "Sleep om te draaien, scrol om te zoomen, sleep met de rechtermuisknop om te verschuiven."
+		},
+		"commentThreads": {
+			"title": "Reacties",
+			"placeholder": "Reactie toevoegen…",
+			"pagePlaceholder": "Reageer op de hele pagina…",
+			"boardPlaceholder": "Reageer op het hele bord…",
+			"replyPlaceholder": "Antwoorden…",
+			"add": "Reageren",
+			"reply": "Antwoorden",
+			"save": "Opslaan",
+			"cancel": "Annuleren",
+			"edit": "Bewerken",
+			"delete": "Verwijderen",
+			"deleteThread": "Thread verwijderen",
+			"edited": "bewerkt",
+			"deletedUser": "Verwijderde gebruiker",
+			"commentMenu": "Meer acties voor deze reactie",
+			"threadLabel": "Reactiethread gestart door {{name}}",
+			"resolve": "Oplossen",
+			"reopen": "Heropenen",
+			"resolvedBadge": "Opgelost",
+			"resolvedBy": "Opgelost door {{name}}",
+			"commentOnSelection": "Reageren",
+			"commentOnBlock": "Reageren op blok",
+			"emptyTitle": "Nog geen reacties",
+			"emptyFiltered": "Geen threads hier",
+			"emptyDescription": "Reacties blijven binnen de werkruimte. Openbare links tonen ze niet.",
+			"loadError": "Kan de reacties niet laden",
+			"retry": "Opnieuw proberen",
+			"boardButton": "Reacties",
+			"boardButtonCount_one": "Reacties, {{count}} openstaande thread",
+			"boardButtonCount_other": "Reacties, {{count}} openstaande threads",
+			"boardDescription": "Threads op dit bord, bij de elementen ervan en op vastgezette plekken.",
+			"boardArchivedNote": "Dit tekenbord is gearchiveerd. Herstel het om te reageren.",
+			"dropPin": "Speld plaatsen",
+			"placeHint": "Klik op het bord of op een element om te reageren. Esc annuleert.",
+			"pinLabel_one": "Reactie van {{name}}, {{count}} reactie",
+			"pinLabel_other": "Reactie van {{name}}, {{count}} reacties",
+			"deleteTitle": "Deze reactie verwijderen?",
+			"deleteDescription": "Ze wordt voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt.",
+			"deleteThreadTitle": "Deze thread verwijderen?",
+			"deleteThreadDescription": "De thread en alle antwoorden worden voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt.",
+			"filters": {
+				"label": "Threads tonen",
+				"open": "Openstaand",
+				"resolved": "Opgelost",
+				"mine": "Van mij",
+				"all": "Alle"
+			},
+			"anchors": {
+				"whole": "Op de hele pagina of het hele bord",
+				"block": "Op een blok",
+				"element": "Op een element",
+				"point": "Vastgezet op het bord",
+				"detached": "De becommentarieerde tekst of het element is verwijderd"
+			},
+			"toasts": {
+				"empty": "Schrijf eerst iets",
+				"addError": "Kan de reactie niet toevoegen",
+				"replyError": "Kan het antwoord niet versturen",
+				"saveError": "Kan de reactie niet opslaan",
+				"deleteError": "Kan het niet verwijderen",
+				"resolveError": "Kan de thread niet bijwerken",
+				"reactError": "Kan de emoji-reactie niet bijwerken"
+			},
+			"openBoard": "Tekenbord openen"
 		}
 	},
 	"auth": {
@@ -628,6 +695,7 @@
 			"projectTitle": "Start je eerste project",
 			"sendInvite": "Uitnodigen",
 			"skip": "Nu overslaan",
+			"signOut": "Uitloggen",
 			"stepPrefix": "Stap {{current}} van {{total}}:",
 			"stepNames": {
 				"workspace": "Naam",
@@ -4235,7 +4303,8 @@
 				"comment": "Reacties",
 				"activity": "Activiteiten",
 				"fallback": "Resultaten",
-				"page": "Pagina's"
+				"page": "Pagina's",
+				"whiteboard": "Tekenborden"
 			}
 		},
 		"userMenu": {
@@ -4259,6 +4328,8 @@
 			"settingsTitle": "Instellingen",
 			"settingsWorkspaceTab": "Werkruimte",
 			"settingsInstanceTab": "Instantie",
+			"workspaceNotFoundTitle": "Deze werkruimte is niet gevonden",
+			"workspaceNotFoundDescription": "Misschien is ze verwijderd, of ben je er geen lid van.",
 			"settingsNotFoundBack": "Accountinstellingen",
 			"settingsNotFoundDescription": "Als Margaya net is bijgewerkt, laad de pagina dan opnieuw om de nieuwste versie te laden.",
 			"settingsNotFoundReload": "Opnieuw laden",
@@ -4523,6 +4594,14 @@
 			"page_updated": {
 				"title": "{{editorName}} heeft een pagina bewerkt",
 				"content": "{{editorName}} heeft {{pageTitle}} bewerkt"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} heeft je genoemd",
+				"content": "{{mentionerName}} heeft je genoemd op {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} heeft gereageerd",
+				"content": "{{commenterName}} heeft gereageerd op {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -4660,7 +4739,11 @@
 				"page_comment": "heeft gereageerd op een pagina",
 				"page_comment_titled": "heeft gereageerd op {{pageTitle}}",
 				"page_updated": "heeft een pagina bewerkt die je volgt",
-				"page_updated_titled": "heeft {{pageTitle}} bewerkt"
+				"page_updated_titled": "heeft {{pageTitle}} bewerkt",
+				"whiteboard_mention": "heeft je genoemd op een tekenbord",
+				"whiteboard_mention_titled": "heeft je genoemd op {{whiteboardTitle}}",
+				"whiteboard_comment": "heeft gereageerd op een tekenbord",
+				"whiteboard_comment_titled": "heeft gereageerd op {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "Gearchiveerde meldingen worden getoond",
@@ -5232,9 +5315,10 @@
 					"submit": "Insluiten",
 					"errors": {
 						"invalidUrl": "Voer een geldige URL in",
-						"onlyYoutube": "Alleen YouTube-links kunnen worden ingesloten."
+						"onlyYoutube": "Alleen YouTube-links kunnen worden ingesloten.",
+						"unsupported": "Deze link kan niet worden ingesloten. Gebruik een link van een ondersteunde videosite, of naar een audio- of videobestand."
 					},
-					"onlyYoutubeInline": "Alleen YouTube URL's kunnen worden ingesloten. Gebruik link-modus."
+					"unsupportedInline": "Deze link kan hier niet worden weergegeven."
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid-diagram kon niet worden weergegeven"
@@ -5850,6 +5934,7 @@
 				"moveColumnLeft": "Kolom naar links verplaatsen",
 				"moveColumnRight": "Kolom naar rechts verplaatsen",
 				"toggleHeaderRow": "Koprij",
+				"toolbar": "Tabelhulpmiddelen",
 				"fullWidth": "Volledige breedte",
 				"dragRow": "Rij {{index}}",
 				"dragColumn": "Kolom {{index}}",
@@ -6348,7 +6433,7 @@
 		},
 		"search": {
 			"pageTitle": "Zoeken",
-			"backToDashboard": "Terug naar het dashboard",
+			"backToDashboard": "Terug naar Home",
 			"placeholder": "Zoek taken op titel of ID (bijv. DEP-23)...",
 			"hint": "Zoek in alle projecten van deze werkruimte. Gebruik ID's zoals DEP-23 voor specifieke taken.",
 			"searching": "Zoeken...",
@@ -6369,6 +6454,7 @@
 			"pageTitle": "Werkruimte aanmaken",
 			"heading": "Maak een nieuwe werkruimte",
 			"subtitle": "Werkruimtes zijn gedeelde omgevingen waar teams samenwerken aan projecten en taken.",
+			"nameLabel": "Naam werkruimte",
 			"namePlaceholder": "Voer naam in",
 			"descriptionLabel": "Beschrijving (optioneel)",
 			"descriptionPlaceholder": "Voeg een beschrijving toe",
@@ -6524,6 +6610,7 @@
 			"removeDialogAccessNote": "Als dit hun enige werkruimte is, worden ze ook uitgelogd en werken hun API-sleutels niet meer."
 		},
 		"profile": {
+			"backToMembers": "Terug naar leden",
 			"emptyActivity": "Nog geen activiteit",
 			"emptyAssigned": "Er is niets aan deze persoon toegewezen",
 			"joined": "Lid sinds {{date}}",
@@ -9512,7 +9599,11 @@
 			"completionDetail": "{{completed}} van {{committed}}",
 			"cyclesRunning": "Lopende cyclussen",
 			"members": "Leden",
-			"membersDetail": "{{admins}} beheerders · {{viewers}} kijkers",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} beheerder",
+			"adminCount_other": "{{count}} beheerders",
+			"viewerCount_one": "{{count}} kijker",
+			"viewerCount_other": "{{count}} kijkers",
 			"modulesInProgress": "Modules in uitvoering",
 			"modulesTotal": "{{count}} in totaal",
 			"openRequests": "Open aanvragen",
@@ -9873,7 +9964,8 @@
 			"mention": "@iemand",
 			"task": "een gekoppelde taak",
 			"file": "een bijgevoegd bestand",
-			"page": "een andere pagina"
+			"page": "een andere pagina",
+			"whiteboard": "een tekenbord"
 		},
 		"section": {
 			"title": "Pagina's"
@@ -9883,6 +9975,7 @@
 			"newPage": "Nieuwe pagina",
 			"tabs": {
 				"archived": "Gearchiveerd",
+				"journal": "Dagboek",
 				"private": "Privé",
 				"public": "Openbaar"
 			},
@@ -10028,8 +10121,67 @@
 				"unavailable": "Privépagina of verwijderde pagina"
 			},
 			"pageLinkPicker": {
-				"empty": "Geen pagina's gevonden",
 				"search": "Pagina's zoeken"
+			},
+			"colors": {
+				"menu": "Kleur",
+				"gray": "Grijs",
+				"brown": "Bruin",
+				"red": "Rood",
+				"orange": "Oranje",
+				"yellow": "Geel",
+				"green": "Groen",
+				"teal": "Groenblauw",
+				"blue": "Blauw",
+				"purple": "Paars",
+				"pink": "Roze"
+			},
+			"toggle": {
+				"expand": "Uitklappen",
+				"collapse": "Inklappen"
+			},
+			"block": {
+				"turnInto": "Omzetten naar",
+				"align": "Uitlijnen",
+				"turnIntoDatabase": "Omzetten naar database"
+			},
+			"references": {
+				"label": "Een lid, pagina of taak koppelen",
+				"groups": {
+					"members": "Leden",
+					"pages": "Pagina's",
+					"tasks": "Taken"
+				},
+				"create": "Pagina “{{title}}” maken",
+				"createFailed": "Kan de pagina niet maken.",
+				"searching": "Zoeken…",
+				"empty": "Geen resultaten",
+				"searchTasks": "Taken zoeken"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Plak een link",
+				"create": "Kaart maken",
+				"open": "Link openen",
+				"refresh": "Voorbeeld vernieuwen",
+				"toLink": "Omzetten naar link",
+				"unavailable": "Kan het voorbeeld van deze link niet lezen.",
+				"previewFailed": "Het voorbeeld van deze link kon niet worden gelezen, dus de kaart toont het adres. Gebruik Voorbeeld vernieuwen op de kaart om het opnieuw te proberen."
+			},
+			"math": {
+				"placeholder": "Een formule toevoegen",
+				"inlinePlaceholder": "Formule",
+				"edit": "Formule bewerken",
+				"source": "Formule in TeX",
+				"blockHint": "Ctrl+Enter om af te ronden, Esc om te annuleren",
+				"inlineHint": "Enter om af te ronden, Esc om te annuleren",
+				"invalid": "Deze formule kan niet worden weergegeven. Controleer de TeX-code."
+			},
+			"date": {
+				"empty": "Geen datum",
+				"change": "Datum wijzigen, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Link naar blok gekopieerd"
 			},
 			"placeholder": "Schrijf iets, of druk op / voor opdrachten",
 			"slash": {
@@ -10038,8 +10190,101 @@
 					"heading-1": "Kop 1",
 					"heading-2": "Kop 2",
 					"heading-3": "Kop 3",
-					"page-link": "Link naar pagina"
+					"page-link": "Link naar pagina",
+					"heading-4": "Kop 4",
+					"heading-5": "Kop 5",
+					"heading-6": "Kop 6",
+					"other-headings": "Andere koppen",
+					"toggle": "Uitklaplijst",
+					"bold": "Vet",
+					"italic": "Cursief",
+					"underline": "Onderstrepen",
+					"strike": "Doorhalen",
+					"inline-code": "Inline code",
+					"text-color": "Tekstkleur",
+					"text-color-default": "Standaardtekst",
+					"text-color-item": "Tekst: {{color}}",
+					"highlight": "Markeren",
+					"highlight-none": "Geen markering",
+					"highlight-item": "Achtergrond: {{color}}",
+					"align-left": "Links uitlijnen",
+					"align-center": "Centreren",
+					"align-right": "Rechts uitlijnen",
+					"new-subpage": "Nieuwe subpagina",
+					"task-link": "Link naar taak",
+					"image": "Afbeelding",
+					"bookmark": "Bladwijzer",
+					"embed": "Insluiten",
+					"equation": "Formule",
+					"inline-equation": "Inline formule",
+					"mermaid": "Mermaid-diagram",
+					"today": "Vandaag",
+					"tomorrow": "Morgen",
+					"yesterday": "Gisteren",
+					"pick-date": "Datum kiezen",
+					"copy-block-link": "Link naar blok kopiëren",
+					"whiteboard-embed": "Tekenbord insluiten",
+					"whiteboard-new": "Nieuw tekenbord",
+					"synced-page": "Gesynchroniseerde pagina"
+				},
+				"ariaLabel": "Opdrachten",
+				"groups": {
+					"basic": "Basis",
+					"ai": "AI",
+					"list": "Lijst",
+					"style": "Stijl",
+					"align": "Uitlijnen",
+					"page": "Pagina",
+					"content": "Inhoud en media",
+					"whiteboard": "Tekenbordelementen",
+					"date": "Datum",
+					"database": "Database",
+					"actions": "Acties"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Een tekenbord insluiten",
+				"pickerDescription": "Toon een tekenbord van dit project op de pagina. Het voorbeeld volgt elke wijziging.",
+				"pickFrame": "Toon het hele bord, of alleen een van de kaders.",
+				"searchPlaceholder": "Tekenborden zoeken",
+				"results": "Tekenborden",
+				"noResults": "Geen tekenborden gevonden",
+				"loadFailed": "Kan de tekenborden niet laden",
+				"wholeBoard": "Hele bord",
+				"frames": "Kaders",
+				"noFrames": "Dit bord heeft geen kaders",
+				"framesFailed": "Kan de kaders niet laden",
+				"back": "Terug",
+				"untitledFrame": "Naamloos kader",
+				"open": "Openen",
+				"openNamed": "{{title}} openen",
+				"previewAlt": "Voorbeeld van {{title}}",
+				"previewFailed": "Het voorbeeld kon niet worden geladen",
+				"empty": "Dit tekenbord is leeg",
+				"unavailable": "Tekenbord niet beschikbaar",
+				"unavailableHint": "Het is gearchiveerd of verwijderd, of je hebt er geen toegang toe.",
+				"createFailed": "Kan het tekenbord niet maken",
+				"createTitle": "Nieuw tekenbord",
+				"createDescription": "Geef het bord een naam. Het wordt aan dit project toegevoegd en hier op de pagina getoond.",
+				"createLabel": "Naam",
+				"createSubmit": "Maken"
+			},
+			"syncedPage": {
+				"pickerTitle": "Een pagina synchroniseren",
+				"pickerDescription": "Toon hier een andere pagina van dit project. De inhoud blijft op die pagina en wordt live bijgewerkt.",
+				"searchPlaceholder": "Pagina's zoeken",
+				"results": "Pagina's",
+				"noResults": "Geen pagina's gevonden",
+				"loadFailed": "Kan de pagina's niet laden",
+				"cancel": "Annuleren",
+				"from": "Gesynchroniseerd vanuit {{title}}",
+				"contentLabel": "Gesynchroniseerde inhoud uit {{title}}",
+				"openOriginal": "Origineel openen",
+				"unavailable": "Gesynchroniseerde inhoud niet beschikbaar",
+				"unavailableHint": "De pagina is gearchiveerd of verwijderd, of je hebt er geen toegang toe.",
+				"cycle": "Deze pagina wordt hier al getoond",
+				"cycleHint": "Een gesynchroniseerd blok kan geen pagina tonen waarin het zelf staat.",
+				"tooDeep": "Gesynchroniseerde blokken zijn te diep genest om hier te tonen. Open de pagina om ze te lezen."
 			},
 			"titleAria": "Paginatitel",
 			"titlePlaceholder": "Naamloos"
@@ -10078,6 +10323,11 @@
 			"offline": "Offline",
 			"offlineHint": "Je kunt blijven bewerken. Wijzigingen worden gesynchroniseerd zodra de verbinding terug is.",
 			"retry": "Opnieuw proberen",
+			"syncing": "Synchroniseren…",
+			"syncingHint": "De wijzigingen die je offline hebt gemaakt, worden verzonden.",
+			"synced": "Gesynchroniseerd",
+			"offlinePendingSavedHint": "Je wijzigingen zijn op dit apparaat opgeslagen en worden gesynchroniseerd zodra de verbinding terug is.",
+			"offlinePendingHint": "Je wijzigingen worden gesynchroniseerd zodra de verbinding terug is. Houd dit tabblad tot dan open.",
 			"saved": "Opgeslagen"
 		},
 		"collab": {
@@ -10174,7 +10424,8 @@
 				"last30": "Afgelopen 30 dagen",
 				"older": "Ouder dan 30 dagen"
 			},
-			"remove": "Filter {{filter}} verwijderen"
+			"remove": "Filter {{filter}} verwijderen",
+			"tags": "Tags"
 		},
 		"detail": {
 			"unlocked": "Ontgrendeld",
@@ -10186,28 +10437,8 @@
 			"createPage": "Pagina aanmaken"
 		},
 		"comments": {
-			"placeholder": "Voeg een reactie toe…",
-			"add": "Reageren",
-			"save": "Opslaan",
-			"cancel": "Annuleren",
-			"emptyTitle": "Nog geen reacties",
-			"emptyDescription": "Reacties hier blijven binnen de werkruimte. Openbare links tonen ze niet.",
 			"archivedNote": "Deze pagina is gearchiveerd. Herstel haar om te reageren.",
-			"loadError": "De reacties konden niet worden geladen",
-			"retry": "Opnieuw proberen",
-			"deletedUser": "Verwijderde gebruiker",
-			"edited": "bewerkt",
-			"menuAria": "Meer acties voor deze reactie",
-			"edit": "Bewerken",
-			"delete": "Verwijderen",
-			"deleteTitle": "Deze reactie verwijderen?",
-			"deleteDescription": "Ze wordt voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt.",
-			"toasts": {
-				"empty": "Schrijf eerst iets",
-				"addError": "De reactie kon niet worden toegevoegd",
-				"saveError": "De reactie kon niet worden opgeslagen",
-				"deleteError": "De reactie kon niet worden verwijderd"
-			}
+			"offline": "Je bent offline. Je kunt weer reageren zodra de verbinding terug is."
 		},
 		"watch": {
 			"watch": "Pagina volgen",
@@ -10215,9 +10446,455 @@
 			"watchHint": "Krijg meldingen over reacties en wijzigingen",
 			"watchingHint": "Je krijgt meldingen over reacties en wijzigingen",
 			"error": "Het volgen van deze pagina kon niet worden gewijzigd"
+		},
+		"database": {
+			"ariaLabel": "Database",
+			"titleLabel": "Naam van database",
+			"titlePlaceholder": "Naamloze database",
+			"empty": "Geen rijen in deze weergave.",
+			"noRows": "Nog geen rijen.",
+			"slash": {
+				"table": "Tabelweergave",
+				"kanban": "Kanbanweergave",
+				"calendar": "Kalenderweergave"
+			},
+			"defaults": {
+				"name": "Naam",
+				"status": "Status",
+				"todo": "Te doen",
+				"inProgress": "In behandeling",
+				"done": "Gereed",
+				"date": "Datum",
+				"property": "Eigenschap",
+				"endDate": "Einddatum",
+				"column": "Kolom {{index}}"
+			},
+			"types": {
+				"title": "Titel",
+				"text": "Tekst",
+				"number": "Getal",
+				"select": "Keuze",
+				"multiSelect": "Meerkeuze",
+				"checkbox": "Selectievakje",
+				"date": "Datum",
+				"progress": "Voortgang",
+				"url": "URL",
+				"member": "Lid",
+				"createdTime": "Aanmaaktijd"
+			},
+			"views": {
+				"label": "Weergaven",
+				"table": "Tabel",
+				"kanban": "Kanban",
+				"calendar": "Kalender",
+				"add": "Weergave toevoegen",
+				"menu": "Opties voor weergave {{name}}",
+				"name": "Naam van weergave",
+				"rename": "Naam wijzigen",
+				"duplicate": "Dupliceren",
+				"delete": "Weergave verwijderen",
+				"copyName": "{{name}} (kopie)"
+			},
+			"numberFormat": {
+				"label": "Getalnotatie",
+				"plain": "Getal",
+				"percent": "Percentage",
+				"currency": "Valuta"
+			},
+			"operators": {
+				"is": "is",
+				"isNot": "is niet",
+				"contains": "bevat",
+				"notContains": "bevat niet",
+				"startsWith": "begint met",
+				"endsWith": "eindigt op",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "is vóór",
+				"after": "is na",
+				"on": "is op",
+				"checked": "is aangevinkt",
+				"unchecked": "is niet aangevinkt",
+				"isAnyOf": "is een van",
+				"isNoneOf": "is geen van",
+				"containsAny": "bevat een van",
+				"containsAll": "bevat alle",
+				"containsNone": "bevat geen van",
+				"notContainsAll": "bevat niet alle",
+				"isEmpty": "is leeg",
+				"isNotEmpty": "is niet leeg"
+			},
+			"stats": {
+				"calculate": "Berekenen",
+				"menu": "Statistiek voor {{name}}",
+				"none": "Geen",
+				"count": "Aantal",
+				"countValues": "Waarden",
+				"countUnique": "Uniek",
+				"countEmpty": "Leeg",
+				"countNotEmpty": "Niet leeg",
+				"percentEmpty": "Leeg %",
+				"percentNotEmpty": "Niet leeg %",
+				"sum": "Som",
+				"average": "Gemiddelde",
+				"median": "Mediaan",
+				"min": "Minimum",
+				"max": "Maximum",
+				"range": "Bereik",
+				"countChecked": "Aangevinkt",
+				"countUnchecked": "Niet aangevinkt",
+				"percentChecked": "Aangevinkt %"
+			},
+			"group": {
+				"by": "Groeperen op",
+				"none": "Geen groepering",
+				"bucket": "Datums groeperen per",
+				"day": "Dag",
+				"week": "Week",
+				"month": "Maand",
+				"year": "Jaar",
+				"hideEmpty": "Lege groepen verbergen",
+				"noValue": "Geen {{property}}",
+				"noValueShort": "Geen waarde",
+				"checked": "Aangevinkt",
+				"unchecked": "Niet aangevinkt",
+				"weekOf": "Week van {{date}}",
+				"toggle": "Deze groep tonen of verbergen"
+			},
+			"colors": {
+				"gray": "Grijs",
+				"green": "Groen",
+				"blue": "Blauw",
+				"purple": "Paars",
+				"pink": "Roze",
+				"orange": "Oranje",
+				"teal": "Groenblauw",
+				"red": "Rood",
+				"indigo": "Indigoblauw"
+			},
+			"toolbar": {
+				"search": "Zoeken",
+				"filter": "Filteren",
+				"sort": "Sorteren",
+				"group": "Groeperen",
+				"properties": "Eigenschappen",
+				"new": "Nieuw",
+				"filterCount_one": "{{count}} filter",
+				"filterCount_other": "{{count}} filters",
+				"sortCount_one": "{{count}} sortering",
+				"sortCount_other": "{{count}} sorteringen"
+			},
+			"filter": {
+				"where": "Waar",
+				"and": "En",
+				"or": "Of",
+				"mode": "Overeenkomst",
+				"property": "Eigenschap",
+				"operator": "Voorwaarde",
+				"value": "Waarde",
+				"remove": "Verwijderen",
+				"addCondition": "Voorwaarde toevoegen",
+				"addGroup": "Groep toevoegen",
+				"clear": "Filters wissen"
+			},
+			"sort": {
+				"empty": "Niet gesorteerd. Rijen behouden hun eigen volgorde.",
+				"property": "Sorteren op",
+				"direction": "Richting",
+				"ascending": "Oplopend",
+				"descending": "Aflopend",
+				"remove": "Sortering verwijderen",
+				"add": "Sortering toevoegen"
+			},
+			"property": {
+				"name": "Naam van eigenschap",
+				"type": "Type: {{type}}",
+				"changeType": "Type wijzigen",
+				"current": "(huidig)",
+				"editOptions": "Opties bewerken",
+				"sortAscending": "Oplopend sorteren",
+				"sortDescending": "Aflopend sorteren",
+				"filter": "Hierop filteren",
+				"hide": "Verbergen in weergave",
+				"hideNamed": "{{name}} verbergen",
+				"show": "{{name}} tonen",
+				"insertLeft": "Links invoegen",
+				"insertRight": "Rechts invoegen",
+				"moveLeft": "Naar links verplaatsen",
+				"moveRight": "Naar rechts verplaatsen",
+				"duplicate": "Dupliceren",
+				"copyName": "{{name}} (kopie)",
+				"delete": "Eigenschap verwijderen",
+				"add": "Een eigenschap toevoegen",
+				"menu": "Opties voor {{name}}",
+				"resize": "Breedte van {{name}} wijzigen"
+			},
+			"options": {
+				"add": "Een optie toevoegen",
+				"create": "“{{name}}” maken",
+				"edit": "{{option}} bewerken",
+				"empty": "Nog geen opties. Typ om er een te maken.",
+				"name": "Naam van optie",
+				"color": "Kleur",
+				"delete": "Verwijderen",
+				"done": "Klaar"
+			},
+			"cell": {
+				"edit": "Cel bewerken",
+				"editNamed": "{{name}} bewerken",
+				"searchOrCreate": "Een optie zoeken of maken",
+				"searchPeople": "Personen zoeken",
+				"noPeople": "Niemand gevonden.",
+				"removeValue": "{{value}} verwijderen",
+				"clearDate": "Datum wissen",
+				"empty": "Leeg"
+			},
+			"row": {
+				"add": "Nieuwe rij",
+				"menu": "Rijopties",
+				"expand": "Rijdetails openen",
+				"openPage": "Openen als pagina",
+				"openFailed": "Kan deze rij niet als pagina openen.",
+				"insertAbove": "Hierboven invoegen",
+				"insertBelow": "Hieronder invoegen",
+				"moveUp": "Omhoog verplaatsen",
+				"moveDown": "Omlaag verplaatsen",
+				"moveSorted": "Wis de sortering om rijen handmatig te verplaatsen.",
+				"duplicate": "Dupliceren",
+				"delete": "Rij verwijderen",
+				"untitled": "Naamloos",
+				"dialogDescription": "Alle eigenschappen van deze rij.",
+				"nameLabel": "Rijnaam",
+				"namePlaceholder": "Typ een naam",
+				"rename": "Naam wijzigen",
+				"openOrRename": "Klik om te openen, dubbelklik om de naam te wijzigen"
+			},
+			"kanban": {
+				"card": "Kaart",
+				"addCard": "Nieuwe kaart",
+				"needsGroup": "Een kanbanweergave groepeert kaarten op een eigenschap van het type keuze, meerkeuze, selectievakje of lid. Kies er een:",
+				"addStatus": "Een eigenschap Status toevoegen"
+			},
+			"calendar": {
+				"dateProperty": "Tonen op datum",
+				"needsDate": "Een kalenderweergave plaatst rijen op basis van een datumeigenschap. Kies er een:",
+				"addDate": "Een eigenschap Datum toevoegen",
+				"today": "Vandaag",
+				"previous": "Vorige maand",
+				"next": "Volgende maand",
+				"addOn": "Nieuwe rij op {{date}}",
+				"undated_one": "{{count}} rij zonder datum",
+				"undated_other": "{{count}} rijen zonder datum",
+				"span": "{{start}} tot {{end}}",
+				"resizeStart": "Sleep om de begindatum te wijzigen",
+				"resizeEnd": "Sleep om de einddatum te wijzigen",
+				"endDateProperty": "Einddatum",
+				"noEndDate": "Geen (items van één dag)",
+				"addEndDate": "Een eigenschap Einddatum toevoegen",
+				"undatedHelp": "Open een rij om er een datum aan te geven",
+				"showDay": "{{date}} tonen",
+				"addOnDay": "Nieuwe rij",
+				"nothingOnDay": "Niets op deze dag."
+			},
+			"titleHint": "Klik om de naam te wijzigen",
+			"rowPage": {
+				"label": "Rijeigenschappen",
+				"source": "Rij in",
+				"noProperties": "Deze database heeft geen andere eigenschappen."
+			},
+			"block": {
+				"menu": "Database-opties",
+				"delete": "Database verwijderen",
+				"deleted": "Database verwijderd"
+			}
+		},
+		"tags": {
+			"label": "Tags",
+			"addTag": "Tag toevoegen",
+			"editTags": "Tags bewerken",
+			"remove": "Tag {{tag}} verwijderen",
+			"search": "Tags zoeken",
+			"searchOrCreate": "Een tag zoeken of maken",
+			"none": "Nog geen tags",
+			"create": "“{{name}}” maken",
+			"createError": "Kan de tag niet maken",
+			"saveError": "Kan de tags van de pagina niet bijwerken",
+			"manage": "Tags beheren",
+			"managerTitle": "Paginatags",
+			"managerDescription": "Tags worden gedeeld door alle projecten in deze werkruimte. Als je een tag een andere naam of kleur geeft, verandert die op elke pagina.",
+			"newPlaceholder": "Naam van nieuwe tag",
+			"add": "Toevoegen",
+			"loadError": "Kan de tags niet laden",
+			"emptyManager": "Nog geen tags. Maak er hier een of vanaf een pagina.",
+			"rename": "Tag {{tag}} hernoemen",
+			"updateError": "Kan de tag niet bijwerken",
+			"color": "Tagkleur",
+			"changeColor": "De kleur van {{tag}} wijzigen",
+			"delete": "Tag {{tag}} verwijderen",
+			"confirmDelete": "Van alle pagina's verwijderen",
+			"deleted": "Tag verwijderd",
+			"deleteError": "Kan de tag niet verwijderen",
+			"more_one": "+{{count}} meer",
+			"more_other": "+{{count}} meer",
+			"colors": {
+				"gray": "Steen",
+				"darkGray": "Leisteen",
+				"purple": "Lavendel",
+				"teal": "Salie",
+				"green": "Woud",
+				"yellow": "Amber",
+				"orange": "Terracotta",
+				"pink": "Roos",
+				"red": "Karmozijn"
+			}
+		},
+		"journal": {
+			"title": "Dagboek",
+			"todays": "Dagboek van vandaag",
+			"today": "Vandaag",
+			"goToToday": "Naar vandaag",
+			"previousDay": "Vorige dag",
+			"nextDay": "Volgende dag",
+			"dayWithEntry": "{{date}}, heeft een dagboeknotitie",
+			"openEntry": "Openen",
+			"noEntry": "Geen notitie voor deze dag",
+			"noEntryDescription": "Begin een privé-dagnotitie voor deze dag. Je kunt die later delen.",
+			"noEntryReadOnly": "Je kunt dagboeknotities lezen, maar geen nieuwe beginnen.",
+			"startToday": "Notitie van vandaag beginnen",
+			"startDay": "Notitie voor deze dag beginnen",
+			"recent": "Recente notities",
+			"emptyRecent": "Je dagboeknotities in dit project verschijnen hier.",
+			"entryFor": "Dagboek · {{date}}",
+			"calendar": "Kalender",
+			"openDay": "Mijn dagboek voor deze dag openen",
+			"openDayChip": "{{date}}: mijn dagboek voor deze dag openen",
+			"openError": "Kan de dagboeknotitie niet openen"
+		},
+		"collections": {
+			"title": "Collecties",
+			"sidebarEmpty": "Sla paginalijsten op per tag, persoon of project.",
+			"newTitle": "Nieuwe collectie",
+			"editTitle": "Collectie bewerken",
+			"dialogDescription": "Een collectie toont pagina's uit alle projecten die aan alle ingestelde regels voldoen, plus pagina's die je handmatig toevoegt.",
+			"name": "Naam",
+			"rules": {
+				"tags": "Met tag",
+				"noTags": "Nog geen tags in deze werkruimte.",
+				"tagMode": "Tagovereenkomst",
+				"anyTag": "Een van deze tags",
+				"allTags": "Al deze tags",
+				"createdBy": "Gemaakt door",
+				"noPeople": "Geen leden om uit te kiezen.",
+				"projects": "In projecten",
+				"noProjects": "Geen enkel project heeft Pagina's ingeschakeld.",
+				"updated": "Bijgewerkt"
+			},
+			"updated": {
+				"any": "Altijd",
+				"last7": "Afgelopen 7 dagen",
+				"last30": "Afgelopen 30 dagen",
+				"last90": "Afgelopen 90 dagen"
+			},
+			"rulesHint": "Laat alle regels leeg om alleen de pagina's te houden die je handmatig toevoegt.",
+			"create": "Collectie maken",
+			"save": "Opslaan",
+			"createdToast": "Collectie gemaakt",
+			"savedToast": "Collectie opgeslagen",
+			"saveError": "Kan de collectie niet opslaan",
+			"addToCollection": "Aan collectie toevoegen",
+			"removePage": "{{title}} uit deze collectie verwijderen",
+			"notFound": "Deze collectie bestaat niet of is niet van jou",
+			"loadError": "Kan de collectie niet laden",
+			"empty": "Geen pagina's in deze collectie",
+			"emptyDescription": "Wijzig de regels, of voeg pagina's toe via hun paginakop.",
+			"editRules": "Regels bewerken",
+			"delete": "Collectie verwijderen",
+			"deleteTitle": "Deze collectie verwijderen?",
+			"deleteDescription": "“{{name}}” wordt uit je zijbalk verwijderd. De pagina's blijven waar ze zijn.",
+			"deletedToast": "Collectie verwijderd",
+			"deleteError": "Kan de collectie niet verwijderen",
+			"leftOut_one": "{{count}} pagina handmatig weggelaten",
+			"leftOut_other": "{{count}} pagina's handmatig weggelaten",
+			"restoreAll": "Terugzetten"
+		},
+		"canvas": {
+			"switchLabel": "Weergeven als",
+			"page": "Pagina",
+			"canvas": "Canvas",
+			"loadError": "Kan het canvas van deze pagina niet laden",
+			"createError": "Kan deze pagina niet als canvas openen",
+			"retry": "Opnieuw proberen",
+			"unavailableTitle": "Canvas is hier niet beschikbaar",
+			"unavailableDescription": "Tekenborden zijn uitgeschakeld voor dit project, of je hebt geen toegang tot tekenborden.",
+			"noCanvasTitle": "Nog geen canvas",
+			"noCanvasDescription": "Iemand die deze pagina kan bewerken, kan haar als canvas openen.",
+			"lockedCanUnlock": "Deze pagina is vergrendeld. Ontgrendel haar om haar als canvas te openen.",
+			"lockedDescription": "Deze pagina is vergrendeld. Ze kan als canvas worden geopend zodra iemand haar ontgrendelt.",
+			"unlock": "Pagina ontgrendelen",
+			"addNote": "Paginanotitie toevoegen",
+			"openInPage": "Openen in paginaweergave",
+			"openBoard": "Openen als bord",
+			"close": "Sluiten",
+			"noteLabel": "{{title}} bewerken op het canvas",
+			"create": "Canvas maken"
+		},
+		"screen": {
+			"backToList": "Terug naar pagina's"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Versiegeschiedenis",
+			"title": "Versiegeschiedenis",
+			"description": "Vóór elke bewerkingssessie wordt automatisch een versie bewaard, hooguit eens per 10 minuten. Sla er zelf een op om een moment te markeren dat je wilt bewaren.",
+			"current": "Huidig bord",
+			"currentHint": "Zoals het nu is, met de nieuwste bewerkingen van iedereen",
+			"save": "Versie opslaan",
+			"nameLabel": "Versienaam",
+			"namePlaceholder": "Geef deze versie een naam (optioneel)",
+			"saveConfirm": "Opslaan",
+			"cancel": "Annuleren",
+			"saved": "Versie opgeslagen",
+			"saveError": "Kan de versie niet opslaan",
+			"empty": "Nog geen versies. Er wordt automatisch een bewaard zodra iemand het bord na een pauze bewerkt.",
+			"loadError": "Kan de versies niet laden.",
+			"others_one": "en {{count}} ander",
+			"others_other": "en {{count}} anderen",
+			"elements_one": "{{count}} element",
+			"elements_other": "{{count}} elementen",
+			"compare": "Vergelijken",
+			"showVersion": "Deze versie",
+			"showCurrent": "Huidig bord",
+			"previewRegion": "Versievoorbeeld",
+			"selectHint": "Kies een versie om die te bekijken en met het bord te vergelijken.",
+			"asOf": "Het bord op {{date}} ({{relative}})",
+			"restoredFrom": "Hersteld vanuit de versie van {{date}}",
+			"previewAlt": "Het bord op {{date}}",
+			"currentAlt": "Het bord zoals het nu is",
+			"previewError": "Kan dit voorbeeld niet tekenen",
+			"imagesNote": "Afbeeldingen worden in voorbeelden als tijdelijke vlakken getoond.",
+			"readOnlyHint": "Je kunt versies bekijken, maar je kunt ze op dit bord niet herstellen.",
+			"restore": "Herstellen",
+			"restoreConfirmTitle": "Deze versie herstellen?",
+			"restoreConfirmDescription": "Iedereen op het bord ziet de wijziging meteen. Het bord zoals het nu is, wordt als versie bewaard, zodat je terug kunt.",
+			"restoring": "Herstellen…",
+			"restored": "Versie hersteld",
+			"restoredNothing": "Het bord ziet er al uit als deze versie",
+			"restoreError": "Kan de versie niet herstellen",
+			"restoredBy": "{{name}} heeft een eerdere versie van het bord hersteld",
+			"delete": "Verwijderen",
+			"deleted": "Versie verwijderd",
+			"deleteError": "Kan de versie niet verwijderen",
+			"kind": {
+				"auto": "Automatisch",
+				"manual": "Opgeslagen",
+				"restore": "Hersteld"
+			}
+		},
 		"history": {
 			"title": "Geschiedenis van het bord",
 			"description": "Wie dit bord wanneer heeft gewijzigd, nieuwste eerst. Bewerkingen verschijnen één keer per persoon per 10 minuten.",
@@ -10448,6 +11125,7 @@
 		"screen": {
 			"backToList": "Terug naar tekenborden",
 			"titleLabel": "Naam van tekenbord",
+			"presence": "Mensen op dit bord: {{names}}",
 			"readOnly": "Alleen-lezen",
 			"loadError": "Dit tekenbord kon niet worden geladen",
 			"storedCopyError": "De opgeslagen kopie van dit bord kon niet worden geladen",
@@ -10455,7 +11133,9 @@
 				"title": "Tekenbord niet gevonden",
 				"description": "Het is misschien verwijderd, of je hebt er geen toegang toe.",
 				"back": "Terug naar tekenborden"
-			}
+			},
+			"pageCanvas": "Dit bord is het canvas van een pagina.",
+			"openPage": "De pagina openen"
 		},
 		"banners": {
 			"locked": "Dit bord is vergrendeld. Ontgrendel het om wijzigingen aan te brengen.",
@@ -11925,6 +12605,7 @@
 			"copyError": "Kan het antwoord niet kopiëren",
 			"commentOn": "Reactie op {{key}}",
 			"pageSource": "Pagina: {{title}}",
+			"whiteboardSource": "Tekenbord: {{title}}",
 			"openSource": "{{title}} openen",
 			"disclaimer": "Antwoorden gebruiken alleen wat jij kunt zien. Controleer de bronnen voordat je ernaar handelt.",
 			"you": "Jij",
@@ -12124,7 +12805,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "Vraag het AI",
 			"menuLabel": "AI-acties",
+			"menuWrite": "Schrijven op basis hiervan",
 			"actions": {
 				"summarize": "Samenvatten",
 				"improve": "Tekst verbeteren",
@@ -12132,14 +12815,32 @@
 				"longer": "Langer maken",
 				"fix": "Spelling en grammatica verbeteren",
 				"translate": "Vertalen naar…",
-				"custom": "AI vragen om…"
+				"custom": "AI vragen om…",
+				"tone": "Toon wijzigen",
+				"continue": "Verder schrijven",
+				"explain": "Uitleggen",
+				"outline": "Opzet genereren",
+				"todo": "Takenlijst genereren",
+				"table": "Tabel genereren",
+				"brainstorm": "Ideeën brainstormen",
+				"write": "Vraag het AI"
 			},
 			"customPlaceholder": "Zeg wat de AI moet doen, bijv. er een checklist van maken",
+			"writePlaceholder": "Zeg wat de AI moet schrijven, bijv. een agenda voor de kick-off",
 			"customSubmit": "Genereren",
+			"slash": {
+				"translateTo": "Vertalen naar {{language}}"
+			},
 			"preview": {
 				"label": "AI-suggestie",
 				"generating": "Bezig met schrijven…",
 				"editLabel": "Suggestie bewerken",
+				"renderedLabel": "Voorbeeld van suggestie",
+				"edit": "Bewerken",
+				"showPreview": "Voorbeeld",
+				"insert": "Invoegen",
+				"pickLanguage": "Vertalen naar",
+				"pickTone": "Herschrijven in een toon",
 				"replace": "Vervangen",
 				"insertBelow": "Hieronder invoegen",
 				"discard": "Verwerpen",
@@ -12206,7 +12907,9 @@
 				"legend": "Toon",
 				"default": "Standaard",
 				"professional": "Zakelijk",
-				"casual": "Informeel"
+				"casual": "Informeel",
+				"friendly": "Vriendelijk",
+				"confident": "Zelfverzekerd"
 			},
 			"block": {
 				"command": "AI-blok",
@@ -14135,9 +14838,23 @@
 			"laser": "Laseraanwijzer",
 			"task": "Taakkaart",
 			"lock": "Gereedschap actief houden",
-			"lockTool": "Gereedschap actief houden na het tekenen",
-			"unlockTool": "Na het tekenen terug naar Selecteren",
-			"shape": "Vormen"
+			"shape": "Vormen",
+			"note": "Notitie",
+			"media": "Media",
+			"mindmap": "Mindmap",
+			"connector": "Verbindingslijn",
+			"connectorOptions": "Opties voor verbindingslijn",
+			"frameOptions": "Kadergroottes",
+			"pageCard": "Paginakaart"
+		},
+		"pages": {
+			"pickerTitle": "Een paginakaart toevoegen",
+			"searchPlaceholder": "Pagina's zoeken",
+			"results": "Pagina's",
+			"noResults": "Geen pagina's gevonden",
+			"loadFailed": "Kan de pagina's niet laden",
+			"openPage": "Pagina openen",
+			"unavailable": "Pagina niet beschikbaar"
 		},
 		"commands": {
 			"undo": "Ongedaan maken",
@@ -14259,7 +14976,8 @@
 			"yellow": "Geel",
 			"pink": "Roze",
 			"none": "Geen kleur",
-			"custom": "Aangepaste kleur"
+			"custom": "Aangepaste kleur",
+			"white": "Wit"
 		},
 		"text": {
 			"label": "Tekst",
@@ -14361,7 +15079,8 @@
 				"view": "Weergave",
 				"edit": "Bewerken",
 				"arrange": "Schikken",
-				"pointer": "Muis en aanraken"
+				"pointer": "Muis en aanraken",
+				"mindmap": "Mindmaps"
 			},
 			"pan": "Verschuiven",
 			"zoomWheel": "Zoomen",
@@ -14387,7 +15106,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Verbindingslijn (nogmaals: volgend lijntype)"
 		},
 		"shapes": {
 			"library": "Vormenbibliotheek",
@@ -14424,8 +15144,12 @@
 				"arrowDown": "Pijl omlaag",
 				"arrowDouble": "Dubbele pijl",
 				"chevron": "Punthaak",
-				"moon": "Maan"
-			}
+				"moon": "Maan",
+				"roundedRectangle": "Afgeronde rechthoek"
+			},
+			"look": "Uiterlijk",
+			"lookClean": "Strak",
+			"lookSketchy": "Handgetekend"
 		},
 		"pens": {
 			"label": "Penstijl",
@@ -14433,7 +15157,10 @@
 			"marker": "Stift",
 			"highlighter": "Markeerstift",
 			"penOnly": "Alleen met pen tekenen",
-			"penOnlyHint": "Met je vingers kun je alleen schuiven en zoomen."
+			"penOnlyHint": "Met je vingers kun je alleen schuiven en zoomen.",
+			"options": "Pennen",
+			"color": "Kleur",
+			"width": "Dikte"
 		},
 		"eraser": {
 			"label": "Gum",
@@ -14508,6 +15235,125 @@
 			"copy": "Kopiëren",
 			"copied": "Samenvatting gekopieerd",
 			"addSummary": "Aan bord toevoegen"
+		},
+		"rich": {
+			"label": "Opgemaakte tekst",
+			"toolbar": "Tekstopmaak",
+			"blockType": "Bloktype",
+			"paragraph": "Tekst",
+			"heading1": "Kop 1",
+			"heading2": "Kop 2",
+			"heading3": "Kop 3",
+			"heading4": "Kop 4",
+			"heading5": "Kop 5",
+			"heading6": "Kop 6",
+			"bulleted": "Opsommingslijst",
+			"numbered": "Genummerde lijst",
+			"todo": "Checklist",
+			"quote": "Citaat",
+			"code": "Codeblok",
+			"bold": "Vet",
+			"italic": "Cursief",
+			"underline": "Onderstrepen",
+			"strike": "Doorhalen",
+			"inlineCode": "Inline code",
+			"link": "Link invoegen",
+			"linkPlaceholder": "Plak of typ een link",
+			"linkAddress": "Linkadres"
+		},
+		"media": {
+			"title": "Media toevoegen",
+			"description": "Zet een afbeelding, een bestand of een linkkaart op het bord.",
+			"image": "Afbeelding",
+			"file": "Bestand",
+			"linkUrl": "Linkadres",
+			"invalid": "Voer een webadres in dat begint met http:// of https://.",
+			"linkTitle": "Titel",
+			"linkTitlePlaceholder": "Wordt van de pagina gelezen als je dit leeg laat",
+			"reading": "Pagina wordt gelezen…",
+			"addLink": "Linkkaart toevoegen",
+			"downloadFailed": "Het bestand kon niet worden gedownload.",
+			"fileSection": "Bestand",
+			"download": "Downloaden",
+			"linkSection": "Linkkaart",
+			"openLink": "Link openen"
+		},
+		"note": {
+			"color": "Kleur van notitie",
+			"shadow": "Schaduw",
+			"shadowNone": "Geen",
+			"shadowSoft": "Zacht",
+			"shadowFloat": "Zwevend",
+			"shadowPaper": "Papier"
+		},
+		"frame": {
+			"size": "Kadergrootte",
+			"preset": "Voorinstelling kadergrootte",
+			"presetSquare": "Vierkant (1:1)",
+			"presetStandard": "Standaard (4:3)",
+			"presetWide": "Breedbeeld (16:9)",
+			"presetA4Portrait": "A4 staand",
+			"presetA4Landscape": "A4 liggend",
+			"presetMobile": "Mobiel",
+			"presetCustom": "Aangepaste grootte",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Elke grootte tekenen",
+			"width": "Breedte",
+			"height": "Hoogte"
+		},
+		"mindmap": {
+			"rootDefault": "Centraal onderwerp",
+			"topicDefault": "Onderwerp {{index}}",
+			"topicLabel": "Onderwerp",
+			"topicPlaceholder": "Typ een onderwerp",
+			"style": "Stijl van mindmap",
+			"layout": "Indeling",
+			"styles": {
+				"canopy": "Kaarten",
+				"outline": "Omlijnd",
+				"branches": "Takken",
+				"sketch": "Schets"
+			},
+			"layouts": {
+				"right": "Naar rechts",
+				"left": "Naar links",
+				"balanced": "Beide kanten"
+			},
+			"topic": "Onderwerp",
+			"addChild": "Subonderwerp toevoegen",
+			"addSibling": "Onderwerp eronder toevoegen",
+			"collapse": "Inklappen",
+			"expand": "Uitklappen",
+			"deleteTopic": "Onderwerp verwijderen",
+			"topicToTask": "Omzetten naar taak",
+			"branchToTasks": "Tak omzetten naar taken",
+			"tasksDescription": "Elk onderwerp wordt een taak in de kolom die je kiest. De mindmap behoudt de onderwerpen, en de nieuwe taakkaarten worden ernaast geplaatst.",
+			"outline": "Overzicht",
+			"copyMarkdown": "Kopiëren als Markdown",
+			"downloadMarkdown": "Markdown downloaden",
+			"copied": "Overzicht gekopieerd",
+			"fileName": "mindmap",
+			"turnInto": "Omzetten naar mindmap",
+			"aiMenu": "Brainstormen als mindmap",
+			"aiTitle": "Brainstormen als mindmap",
+			"aiDescription": "Beschrijf een onderwerp en krijg een mindmap met ideeën. Bewerk de onderwerpen en voeg de mindmap daarna toe aan het bord.",
+			"aiBranches": "Hoofdtakken",
+			"aiTopics": "Voorgestelde onderwerpen",
+			"aiTopicLabel": "Onderwerp {{index}}, niveau {{depth}}",
+			"aiRemoveTopic": "Onderwerp {{index}} en de subonderwerpen verwijderen",
+			"aiAccept": "Mindmap toevoegen",
+			"aiAdded_one": "Mindmap met {{count}} onderwerp toegevoegd",
+			"aiAdded_other": "Mindmap met {{count}} onderwerpen toegevoegd",
+			"help": {
+				"addChild": "Een subonderwerp toevoegen",
+				"addSibling": "Een onderwerp eronder toevoegen",
+				"move": "Tussen onderwerpen bewegen",
+				"parent": "Naar het bovenliggende onderwerp gaan",
+				"edit": "Het onderwerp bewerken",
+				"remove": "Het onderwerp en de subonderwerpen verwijderen",
+				"fold": "De tak in- of uitklappen",
+				"drag": "Een onderwerp naar een andere tak verplaatsen"
+			}
 		}
 	},
 	"projectTemplates": {

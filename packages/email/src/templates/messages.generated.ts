@@ -3190,6 +3190,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} edited a page",
 					"content": "{{editorName}} edited {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} mentioned you",
+					"content": "{{mentionerName}} mentioned you on {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} commented",
+					"content": "{{commenterName}} commented on {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3332,6 +3340,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} səhifəni redaktə etdi",
 					"content": "{{editorName}} {{pageTitle}} səhifəsini redaktə etdi"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} sizi qeyd etdi",
+					"content": "{{mentionerName}} sizi {{whiteboardTitle}} ağ lövhəsində qeyd etdi"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} şərh yazdı",
+					"content": "{{commenterName}} {{whiteboardTitle}} ağ lövhəsinə şərh yazdı: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3474,6 +3490,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} hat eine Seite bearbeitet",
 					"content": "{{editorName}} hat {{pageTitle}} bearbeitet"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} hat dich erwähnt",
+					"content": "{{mentionerName}} hat dich auf {{whiteboardTitle}} erwähnt"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} hat kommentiert",
+					"content": "{{commenterName}} hat {{whiteboardTitle}} kommentiert: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3616,6 +3640,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "Ο/Η {{editorName}} επεξεργάστηκε μια σελίδα",
 					"content": "Ο/Η {{editorName}} επεξεργάστηκε τη σελίδα {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "Ο/Η {{mentionerName}} σας ανέφερε",
+					"content": "Ο/Η {{mentionerName}} σας ανέφερε στον λευκό πίνακα {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "Ο/Η {{commenterName}} σχολίασε",
+					"content": "Ο/Η {{commenterName}} σχολίασε τον λευκό πίνακα {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3760,6 +3792,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} ha editado una página",
 					"content": "{{editorName}} ha editado {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} te ha mencionado",
+					"content": "{{mentionerName}} te ha mencionado en {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} ha comentado",
+					"content": "{{commenterName}} ha comentado en {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3907,6 +3947,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} a modifié une page",
 					"content": "{{editorName}} a modifié {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} vous a mentionné",
+					"content": "{{mentionerName}} vous a mentionné sur {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} a commenté",
+					"content": "{{commenterName}} a commenté {{whiteboardTitle}} : {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4052,6 +4100,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} ने एक पेज संपादित किया",
 					"content": "{{editorName}} ने {{pageTitle}} संपादित किया"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} ने आपका उल्लेख किया",
+					"content": "{{mentionerName}} ने {{whiteboardTitle}} पर आपका उल्लेख किया"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} ने टिप्पणी की",
+					"content": "{{commenterName}} ने {{whiteboardTitle}} पर टिप्पणी की: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4192,6 +4248,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} mengedit halaman",
 					"content": "{{editorName}} mengedit {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} menyebut Anda",
+					"content": "{{mentionerName}} menyebut Anda di {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} berkomentar",
+					"content": "{{commenterName}} berkomentar di {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4333,6 +4397,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} ha modificato una pagina",
 					"content": "{{editorName}} ha modificato {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} ti ha menzionato",
+					"content": "{{mentionerName}} ti ha menzionato su {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} ha commentato",
+					"content": "{{commenterName}} ha commentato {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4476,6 +4548,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} さんがページを編集しました",
 					"content": "{{editorName}} さんが「{{pageTitle}}」を編集しました"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} さんがあなたをメンションしました",
+					"content": "{{mentionerName}} さんが「{{whiteboardTitle}}」であなたをメンションしました"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} さんがコメントしました",
+					"content": "{{commenterName}} さんが「{{whiteboardTitle}}」にコメントしました: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4613,6 +4693,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}}님이 페이지를 편집했습니다",
 					"content": "{{editorName}}님이 {{pageTitle}}을(를) 편집했습니다"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}}님이 회원님을 멘션했습니다",
+					"content": "{{mentionerName}}님이 {{whiteboardTitle}}에서 회원님을 멘션했습니다"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}}님이 댓글을 남겼습니다",
+					"content": "{{commenterName}}님이 {{whiteboardTitle}}에 댓글을 남겼습니다: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4752,6 +4840,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} уреди страница",
 					"content": "{{editorName}} ја уреди {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} те спомена",
+					"content": "{{mentionerName}} те спомена на {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} коментираше",
+					"content": "{{commenterName}} коментираше на {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4894,6 +4990,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} heeft een pagina bewerkt",
 					"content": "{{editorName}} heeft {{pageTitle}} bewerkt"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} heeft je genoemd",
+					"content": "{{mentionerName}} heeft je genoemd op {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} heeft gereageerd",
+					"content": "{{commenterName}} heeft gereageerd op {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5040,6 +5144,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} edytował stronę",
 					"content": "{{editorName}} edytował stronę {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} wspomniał(a) o Tobie",
+					"content": "{{mentionerName}} wspomniał(a) o Tobie na tablicy: {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} dodał komentarz",
+					"content": "{{commenterName}} skomentował tablicę {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5190,6 +5302,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} editou uma página",
 					"content": "{{editorName}} editou {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} mencionou você",
+					"content": "{{mentionerName}} mencionou você em {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} comentou",
+					"content": "{{commenterName}} comentou em {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5339,6 +5459,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} изменил страницу",
 					"content": "{{editorName}} изменил страницу «{{pageTitle}}»"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} упомянул(а) вас",
+					"content": "{{mentionerName}} упомянул(а) вас на доске «{{whiteboardTitle}}»"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} оставил комментарий",
+					"content": "{{commenterName}} прокомментировал доску «{{whiteboardTitle}}»: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5487,6 +5615,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} bir sayfayı düzenledi",
 					"content": "{{editorName}}, {{pageTitle}} sayfasını düzenledi"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} sizden bahsetti",
+					"content": "{{mentionerName}}, {{whiteboardTitle}} beyaz tahtasında sizden bahsetti"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} yorum yaptı",
+					"content": "{{commenterName}}, {{whiteboardTitle}} beyaz tahtasına yorum yaptı: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5633,6 +5769,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} відредагував сторінку",
 					"content": "{{editorName}} відредагував сторінку «{{pageTitle}}»"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} згадав(ла) вас",
+					"content": "{{mentionerName}} згадав(ла) вас на дошці «{{whiteboardTitle}}»"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} залишив коментар",
+					"content": "{{commenterName}} прокоментував дошку «{{whiteboardTitle}}»: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5779,6 +5923,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} đã chỉnh sửa một trang",
 					"content": "{{editorName}} đã chỉnh sửa {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} đã nhắc đến bạn",
+					"content": "{{mentionerName}} đã nhắc đến bạn trên {{whiteboardTitle}}"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} đã bình luận",
+					"content": "{{commenterName}} đã bình luận về {{whiteboardTitle}}: {{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5916,6 +6068,14 @@ const notificationTexts = {
 				"page_updated": {
 					"title": "{{editorName}} 编辑了页面",
 					"content": "{{editorName}} 编辑了 {{pageTitle}}"
+				},
+				"whiteboard_mention": {
+					"title": "{{mentionerName}} 提到了你",
+					"content": "{{mentionerName}} 在 {{whiteboardTitle}} 中提到了你"
+				},
+				"whiteboard_comment": {
+					"title": "{{commenterName}} 发表了评论",
+					"content": "{{commenterName}} 评论了 {{whiteboardTitle}}：{{commentPreview}}"
 				}
 			},
 			"reminderLeadTime": {

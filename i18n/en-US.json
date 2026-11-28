@@ -58,6 +58,7 @@
 				"tryAgain": "Try again",
 				"reload": "Reload",
 				"goHome": "Go home",
+				"goBack": "Go back",
 				"copyDetails": "Copy details",
 				"copied": "Copied",
 				"copyFailed": "Couldn't copy",
@@ -426,6 +427,72 @@
 			"wireframe": "Wireframe",
 			"resetView": "Reset view",
 			"modelHint": "Drag to rotate, scroll to zoom, right-drag to pan."
+		},
+		"commentThreads": {
+			"title": "Comments",
+			"placeholder": "Add a comment…",
+			"pagePlaceholder": "Comment on the whole page…",
+			"boardPlaceholder": "Comment on the whole board…",
+			"replyPlaceholder": "Reply…",
+			"add": "Comment",
+			"reply": "Reply",
+			"save": "Save",
+			"cancel": "Cancel",
+			"edit": "Edit",
+			"delete": "Delete",
+			"deleteThread": "Delete thread",
+			"edited": "edited",
+			"deletedUser": "Deleted user",
+			"commentMenu": "More actions for this comment",
+			"threadLabel": "Comment thread started by {{name}}",
+			"resolve": "Resolve",
+			"reopen": "Reopen",
+			"resolvedBadge": "Resolved",
+			"resolvedBy": "Resolved by {{name}}",
+			"commentOnSelection": "Comment",
+			"commentOnBlock": "Comment on block",
+			"emptyTitle": "No comments yet",
+			"emptyFiltered": "No threads here",
+			"emptyDescription": "Comments stay inside the workspace. Public links don't show them.",
+			"loadError": "Couldn't load the comments",
+			"retry": "Retry",
+			"boardButton": "Comments",
+			"boardButtonCount_one": "Comments, {{count}} open thread",
+			"boardButtonCount_other": "Comments, {{count}} open threads",
+			"boardDescription": "Threads on this board, its elements and pinned spots.",
+			"boardArchivedNote": "This whiteboard is archived. Restore it to comment.",
+			"dropPin": "Drop a pin",
+			"placeHint": "Click the board or an element to comment. Esc cancels.",
+			"pinLabel_one": "Comment by {{name}}, {{count}} comment",
+			"pinLabel_other": "Comment by {{name}}, {{count}} comments",
+			"deleteTitle": "Delete this comment?",
+			"deleteDescription": "It is removed for everyone. This can't be undone.",
+			"deleteThreadTitle": "Delete this thread?",
+			"deleteThreadDescription": "The thread and all its replies are removed for everyone. This can't be undone.",
+			"filters": {
+				"label": "Show threads",
+				"open": "Open",
+				"resolved": "Resolved",
+				"mine": "Mine",
+				"all": "All"
+			},
+			"anchors": {
+				"whole": "On the whole page or board",
+				"block": "On a block",
+				"element": "On an element",
+				"point": "Pinned on the board",
+				"detached": "The commented text or element was removed"
+			},
+			"toasts": {
+				"empty": "Write something first",
+				"addError": "Couldn't add the comment",
+				"replyError": "Couldn't send the reply",
+				"saveError": "Couldn't save the comment",
+				"deleteError": "Couldn't delete it",
+				"resolveError": "Couldn't update the thread",
+				"reactError": "Couldn't update the reaction"
+			},
+			"openBoard": "Open whiteboard"
 		}
 	},
 	"auth": {
@@ -615,6 +682,7 @@
 			"back": "Back",
 			"continue": "Continue",
 			"skip": "Skip for now",
+			"signOut": "Sign out",
 			"joinTitle": "Join a workspace",
 			"joinDescription": "You've been invited. Join a team that's already working, or create your own below.",
 			"projectTitle": "Start your first project",
@@ -4264,6 +4332,7 @@
 				"comment": "Comments",
 				"activity": "Activities",
 				"page": "Pages",
+				"whiteboard": "Whiteboards",
 				"fallback": "Results"
 			}
 		},
@@ -4291,6 +4360,8 @@
 			"settingsNotFoundTitle": "This settings page wasn't found",
 			"settingsNotFoundDescription": "If Margaya was just updated, reload the page to load the latest version.",
 			"settingsNotFoundReload": "Reload",
+			"workspaceNotFoundTitle": "This workspace wasn't found",
+			"workspaceNotFoundDescription": "It may have been deleted, or you're not a member of it.",
 			"settingsNotFoundBack": "Account settings"
 		},
 		"projectSettings": {
@@ -4531,6 +4602,14 @@
 			"page_updated": {
 				"title": "{{editorName}} edited a page",
 				"content": "{{editorName}} edited {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} mentioned you",
+				"content": "{{mentionerName}} mentioned you on {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} commented",
+				"content": "{{commenterName}} commented on {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4666,7 +4745,11 @@
 				"page_comment": "commented on a page",
 				"page_comment_titled": "commented on {{pageTitle}}",
 				"page_updated": "edited a page you watch",
-				"page_updated_titled": "edited {{pageTitle}}"
+				"page_updated_titled": "edited {{pageTitle}}",
+				"whiteboard_mention": "mentioned you on a whiteboard",
+				"whiteboard_mention_titled": "mentioned you on {{whiteboardTitle}}",
+				"whiteboard_comment": "commented on a whiteboard",
+				"whiteboard_comment_titled": "commented on {{whiteboardTitle}}"
 			},
 			"dropdown": {
 				"openInbox": "Open inbox",
@@ -5259,9 +5342,10 @@
 					"submit": "Embed",
 					"errors": {
 						"invalidUrl": "Enter a valid URL",
-						"onlyYoutube": "Only YouTube links can be embedded."
+						"onlyYoutube": "Only YouTube links can be embedded.",
+						"unsupported": "This link can't be embedded. Use a link from a supported video site, or to an audio or video file."
 					},
-					"onlyYoutubeInline": "Only YouTube URLs can be embedded. Use link mode instead."
+					"unsupportedInline": "This link can't be shown here."
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid diagram couldn't be rendered"
@@ -5850,6 +5934,7 @@
 				"moveColumnLeft": "Move column left",
 				"moveColumnRight": "Move column right",
 				"toggleHeaderRow": "Header row",
+				"toolbar": "Table tools",
 				"fullWidth": "Full width",
 				"dragRow": "Row {{index}}",
 				"dragColumn": "Column {{index}}",
@@ -6348,7 +6433,7 @@
 		},
 		"search": {
 			"pageTitle": "Search",
-			"backToDashboard": "Back to dashboard",
+			"backToDashboard": "Back to Home",
 			"placeholder": "Search tasks by title or short ID (e.g. DEP-23)...",
 			"hint": "Search across all projects in this workspace. Use short IDs like DEP-23 to find specific tasks.",
 			"searching": "Searching...",
@@ -6369,6 +6454,7 @@
 			"pageTitle": "Create workspace",
 			"heading": "Create a new workspace",
 			"subtitle": "Workspaces are shared environments where teams can work on projects, cycles and issues.",
+			"nameLabel": "Workspace name",
 			"namePlaceholder": "Enter workspace name",
 			"descriptionLabel": "Description (optional)",
 			"descriptionPlaceholder": "Add a description for your workspace",
@@ -6450,6 +6536,7 @@
 	"team": {
 		"profile": {
 			"title": "Profile",
+			"backToMembers": "Back to members",
 			"tabs": {
 				"overview": "Overview",
 				"assigned": "Assigned"
@@ -9310,7 +9397,11 @@
 		},
 		"kpi": {
 			"members": "Members",
-			"membersDetail": "{{admins}} admins · {{viewers}} viewers",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} admin",
+			"adminCount_other": "{{count}} admins",
+			"viewerCount_one": "{{count}} viewer",
+			"viewerCount_other": "{{count}} viewers",
 			"projects": "Projects",
 			"openTasks": "Open tasks",
 			"overdue": "{{count}} overdue",
@@ -10031,7 +10122,8 @@
 			"mention": "@someone",
 			"task": "a linked task",
 			"file": "an attached file",
-			"page": "another page"
+			"page": "another page",
+			"whiteboard": "a whiteboard"
 		},
 		"section": {
 			"title": "Pages"
@@ -10042,7 +10134,8 @@
 			"tabs": {
 				"public": "Public",
 				"private": "Private",
-				"archived": "Archived"
+				"archived": "Archived",
+				"journal": "Journal"
 			},
 			"searchPlaceholder": "Search pages",
 			"clearFilters": "Clear filters",
@@ -10191,15 +10284,167 @@
 					"heading-2": "Heading 2",
 					"heading-3": "Heading 3",
 					"divider": "Divider",
-					"page-link": "Link to page"
+					"page-link": "Link to page",
+					"heading-4": "Heading 4",
+					"heading-5": "Heading 5",
+					"heading-6": "Heading 6",
+					"other-headings": "Other headings",
+					"toggle": "Toggle list",
+					"bold": "Bold",
+					"italic": "Italic",
+					"underline": "Underline",
+					"strike": "Strikethrough",
+					"inline-code": "Inline code",
+					"text-color": "Text colour",
+					"text-color-default": "Default text",
+					"text-color-item": "{{color}} text",
+					"highlight": "Highlight",
+					"highlight-none": "No highlight",
+					"highlight-item": "{{color}} background",
+					"align-left": "Align left",
+					"align-center": "Align center",
+					"align-right": "Align right",
+					"new-subpage": "New sub-page",
+					"task-link": "Link to task",
+					"image": "Image",
+					"bookmark": "Bookmark",
+					"embed": "Embed",
+					"equation": "Equation",
+					"inline-equation": "Inline equation",
+					"mermaid": "Mermaid diagram",
+					"today": "Today",
+					"tomorrow": "Tomorrow",
+					"yesterday": "Yesterday",
+					"pick-date": "Pick a date",
+					"copy-block-link": "Copy link to block",
+					"whiteboard-embed": "Embed whiteboard",
+					"whiteboard-new": "New whiteboard",
+					"synced-page": "Synced page"
+				},
+				"ariaLabel": "Commands",
+				"groups": {
+					"basic": "Basic",
+					"ai": "AI",
+					"list": "List",
+					"style": "Style",
+					"align": "Align",
+					"page": "Page",
+					"content": "Content & media",
+					"whiteboard": "Whiteboard elements",
+					"date": "Date",
+					"database": "Database",
+					"actions": "Actions"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Embed a whiteboard",
+				"pickerDescription": "Show a whiteboard of this project in the page. The preview follows every change.",
+				"pickFrame": "Show the whole board, or only one of its frames.",
+				"searchPlaceholder": "Search whiteboards",
+				"results": "Whiteboards",
+				"noResults": "No whiteboards found",
+				"loadFailed": "Couldn't load the whiteboards",
+				"wholeBoard": "Whole board",
+				"frames": "Frames",
+				"noFrames": "This board has no frames",
+				"framesFailed": "Couldn't load the frames",
+				"back": "Back",
+				"untitledFrame": "Untitled frame",
+				"open": "Open",
+				"openNamed": "Open {{title}}",
+				"previewAlt": "Preview of {{title}}",
+				"previewFailed": "The preview couldn't be loaded",
+				"empty": "This whiteboard is empty",
+				"unavailable": "Whiteboard unavailable",
+				"unavailableHint": "It was archived or deleted, or you don't have access to it.",
+				"createFailed": "Couldn't create the whiteboard",
+				"createTitle": "New whiteboard",
+				"createDescription": "Name the board. It's added to this project and shown here in the page.",
+				"createLabel": "Name",
+				"createSubmit": "Create"
+			},
+			"syncedPage": {
+				"pickerTitle": "Sync a page",
+				"pickerDescription": "Show another page of this project here. Its content stays in that page and updates live.",
+				"searchPlaceholder": "Search pages",
+				"results": "Pages",
+				"noResults": "No pages found",
+				"loadFailed": "Couldn't load the pages",
+				"cancel": "Cancel",
+				"from": "Synced from {{title}}",
+				"contentLabel": "Synced content from {{title}}",
+				"openOriginal": "Open original",
+				"unavailable": "Synced content unavailable",
+				"unavailableHint": "The page was archived or deleted, or you don't have access to it.",
+				"cycle": "This page is already shown here",
+				"cycleHint": "A synced block can't show a page that contains it.",
+				"tooDeep": "Synced blocks are nested too deeply to show here. Open the page to read it."
 			},
 			"pageLink": {
 				"unavailable": "Private or deleted page"
 			},
 			"pageLinkPicker": {
-				"search": "Search pages",
-				"empty": "No pages found"
+				"search": "Search pages"
+			},
+			"colors": {
+				"menu": "Colour",
+				"gray": "Gray",
+				"brown": "Brown",
+				"red": "Red",
+				"orange": "Orange",
+				"yellow": "Yellow",
+				"green": "Green",
+				"teal": "Teal",
+				"blue": "Blue",
+				"purple": "Purple",
+				"pink": "Pink"
+			},
+			"toggle": {
+				"expand": "Expand",
+				"collapse": "Collapse"
+			},
+			"block": {
+				"turnInto": "Turn into",
+				"align": "Align",
+				"turnIntoDatabase": "Turn into database"
+			},
+			"references": {
+				"label": "Link a member, page or task",
+				"groups": {
+					"members": "Members",
+					"pages": "Pages",
+					"tasks": "Tasks"
+				},
+				"create": "Create page “{{title}}”",
+				"createFailed": "Couldn't create the page.",
+				"searching": "Searching…",
+				"empty": "No matches",
+				"searchTasks": "Search tasks"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Paste a link",
+				"create": "Create card",
+				"open": "Open link",
+				"refresh": "Refresh preview",
+				"toLink": "Turn into link",
+				"unavailable": "Couldn't read this link's preview.",
+				"previewFailed": "Couldn't read this link's preview, so the card shows its address. Use Refresh preview on the card to try again."
+			},
+			"math": {
+				"placeholder": "Add an equation",
+				"inlinePlaceholder": "Equation",
+				"edit": "Edit equation",
+				"source": "Equation in TeX",
+				"blockHint": "Ctrl+Enter to finish, Esc to cancel",
+				"inlineHint": "Enter to finish, Esc to cancel",
+				"invalid": "This equation can't be shown. Check its TeX."
+			},
+			"date": {
+				"empty": "No date",
+				"change": "Change date, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Link to block copied"
 			}
 		},
 		"logo": {
@@ -10236,7 +10481,12 @@
 			"offline": "Offline",
 			"offlineHint": "You can keep editing. Changes sync when the connection is back.",
 			"cantConnect": "Can't connect",
-			"retry": "Retry"
+			"retry": "Retry",
+			"syncing": "Syncing…",
+			"syncingHint": "Sending the changes you made while offline.",
+			"synced": "Synced",
+			"offlinePendingSavedHint": "Your changes are saved on this device and sync when the connection is back.",
+			"offlinePendingHint": "Your changes sync when the connection is back. Keep this tab open until then."
 		},
 		"collab": {
 			"restoredBy": "{{name}} restored an earlier version",
@@ -10332,7 +10582,8 @@
 				"last30": "Last 30 days",
 				"older": "Older than 30 days"
 			},
-			"remove": "Remove {{filter}} filter"
+			"remove": "Remove {{filter}} filter",
+			"tags": "Tags"
 		},
 		"detail": {
 			"unlocked": "Unlocked",
@@ -10344,28 +10595,8 @@
 			"createPage": "Create page"
 		},
 		"comments": {
-			"placeholder": "Add a comment…",
-			"add": "Comment",
-			"save": "Save",
-			"cancel": "Cancel",
-			"emptyTitle": "No comments yet",
-			"emptyDescription": "Comments here stay inside the workspace. Public links don't show them.",
 			"archivedNote": "This page is archived. Restore it to comment.",
-			"loadError": "Couldn't load the comments",
-			"retry": "Retry",
-			"deletedUser": "Deleted user",
-			"edited": "edited",
-			"menuAria": "More actions for this comment",
-			"edit": "Edit",
-			"delete": "Delete",
-			"deleteTitle": "Delete this comment?",
-			"deleteDescription": "It is removed for everyone. This can't be undone.",
-			"toasts": {
-				"empty": "Write something first",
-				"addError": "Couldn't add the comment",
-				"saveError": "Couldn't save the comment",
-				"deleteError": "Couldn't delete the comment"
-			}
+			"offline": "You're offline. You can comment again when the connection is back."
 		},
 		"watch": {
 			"watch": "Watch page",
@@ -10373,9 +10604,455 @@
 			"watchHint": "Get notified about comments and changes",
 			"watchingHint": "You're notified about comments and changes",
 			"error": "Couldn't change watching for this page"
+		},
+		"database": {
+			"ariaLabel": "Database",
+			"titleLabel": "Database name",
+			"titlePlaceholder": "Untitled database",
+			"empty": "No rows match this view.",
+			"noRows": "No rows yet.",
+			"slash": {
+				"table": "Table view",
+				"kanban": "Kanban view",
+				"calendar": "Calendar view"
+			},
+			"defaults": {
+				"name": "Name",
+				"status": "Status",
+				"todo": "To do",
+				"inProgress": "In progress",
+				"done": "Done",
+				"date": "Date",
+				"property": "Property",
+				"endDate": "End date",
+				"column": "Column {{index}}"
+			},
+			"types": {
+				"title": "Title",
+				"text": "Text",
+				"number": "Number",
+				"select": "Select",
+				"multiSelect": "Multi-select",
+				"checkbox": "Checkbox",
+				"date": "Date",
+				"progress": "Progress",
+				"url": "URL",
+				"member": "Member",
+				"createdTime": "Created time"
+			},
+			"views": {
+				"label": "Views",
+				"table": "Table",
+				"kanban": "Kanban",
+				"calendar": "Calendar",
+				"add": "Add view",
+				"menu": "{{name}} view options",
+				"name": "View name",
+				"rename": "Rename",
+				"duplicate": "Duplicate",
+				"delete": "Delete view",
+				"copyName": "{{name}} copy"
+			},
+			"numberFormat": {
+				"label": "Number format",
+				"plain": "Number",
+				"percent": "Percent",
+				"currency": "Currency"
+			},
+			"operators": {
+				"is": "is",
+				"isNot": "is not",
+				"contains": "contains",
+				"notContains": "does not contain",
+				"startsWith": "starts with",
+				"endsWith": "ends with",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "is before",
+				"after": "is after",
+				"on": "is on",
+				"checked": "is checked",
+				"unchecked": "is unchecked",
+				"isAnyOf": "is any of",
+				"isNoneOf": "is none of",
+				"containsAny": "contains any of",
+				"containsAll": "contains all of",
+				"containsNone": "contains none of",
+				"notContainsAll": "does not contain all of",
+				"isEmpty": "is empty",
+				"isNotEmpty": "is not empty"
+			},
+			"stats": {
+				"calculate": "Calculate",
+				"menu": "Statistic for {{name}}",
+				"none": "None",
+				"count": "Count",
+				"countValues": "Values",
+				"countUnique": "Unique",
+				"countEmpty": "Empty",
+				"countNotEmpty": "Not empty",
+				"percentEmpty": "Empty %",
+				"percentNotEmpty": "Not empty %",
+				"sum": "Sum",
+				"average": "Average",
+				"median": "Median",
+				"min": "Min",
+				"max": "Max",
+				"range": "Range",
+				"countChecked": "Checked",
+				"countUnchecked": "Unchecked",
+				"percentChecked": "Checked %"
+			},
+			"group": {
+				"by": "Group by",
+				"none": "No grouping",
+				"bucket": "Group dates by",
+				"day": "Day",
+				"week": "Week",
+				"month": "Month",
+				"year": "Year",
+				"hideEmpty": "Hide empty groups",
+				"noValue": "No {{property}}",
+				"noValueShort": "No value",
+				"checked": "Checked",
+				"unchecked": "Unchecked",
+				"weekOf": "Week of {{date}}",
+				"toggle": "Show or hide this group"
+			},
+			"colors": {
+				"gray": "Gray",
+				"green": "Green",
+				"blue": "Blue",
+				"purple": "Purple",
+				"pink": "Pink",
+				"orange": "Orange",
+				"teal": "Teal",
+				"red": "Red",
+				"indigo": "Indigo"
+			},
+			"toolbar": {
+				"search": "Search",
+				"filter": "Filter",
+				"sort": "Sort",
+				"group": "Group",
+				"properties": "Properties",
+				"new": "New",
+				"filterCount_one": "{{count}} filter",
+				"filterCount_other": "{{count}} filters",
+				"sortCount_one": "{{count}} sort",
+				"sortCount_other": "{{count}} sorts"
+			},
+			"filter": {
+				"where": "Where",
+				"and": "And",
+				"or": "Or",
+				"mode": "Match",
+				"property": "Property",
+				"operator": "Condition",
+				"value": "Value",
+				"remove": "Remove",
+				"addCondition": "Add condition",
+				"addGroup": "Add group",
+				"clear": "Clear filters"
+			},
+			"sort": {
+				"empty": "No sorting. Rows keep their own order.",
+				"property": "Sort by",
+				"direction": "Direction",
+				"ascending": "Ascending",
+				"descending": "Descending",
+				"remove": "Remove sort",
+				"add": "Add sort"
+			},
+			"property": {
+				"name": "Property name",
+				"type": "Type: {{type}}",
+				"changeType": "Change type",
+				"current": "(current)",
+				"editOptions": "Edit options",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending",
+				"filter": "Filter by this",
+				"hide": "Hide in view",
+				"hideNamed": "Hide {{name}}",
+				"show": "Show {{name}}",
+				"insertLeft": "Insert left",
+				"insertRight": "Insert right",
+				"moveLeft": "Move left",
+				"moveRight": "Move right",
+				"duplicate": "Duplicate",
+				"copyName": "{{name}} copy",
+				"delete": "Delete property",
+				"add": "Add a property",
+				"menu": "{{name}} options",
+				"resize": "Resize {{name}}"
+			},
+			"options": {
+				"add": "Add an option",
+				"create": "Create “{{name}}”",
+				"edit": "Edit {{option}}",
+				"empty": "No options yet. Type to create one.",
+				"name": "Option name",
+				"color": "Colour",
+				"delete": "Delete",
+				"done": "Done"
+			},
+			"cell": {
+				"edit": "Edit cell",
+				"editNamed": "Edit {{name}}",
+				"searchOrCreate": "Search or create an option",
+				"searchPeople": "Search people",
+				"noPeople": "No one matches.",
+				"removeValue": "Remove {{value}}",
+				"clearDate": "Clear date",
+				"empty": "Empty"
+			},
+			"row": {
+				"add": "New row",
+				"menu": "Row options",
+				"expand": "Open row details",
+				"openPage": "Open as page",
+				"openFailed": "Couldn't open this row as a page.",
+				"insertAbove": "Insert above",
+				"insertBelow": "Insert below",
+				"moveUp": "Move up",
+				"moveDown": "Move down",
+				"moveSorted": "Clear the sort to move rows by hand.",
+				"duplicate": "Duplicate",
+				"delete": "Delete row",
+				"untitled": "Untitled",
+				"dialogDescription": "Every property of this row.",
+				"nameLabel": "Row name",
+				"namePlaceholder": "Type a name",
+				"rename": "Rename",
+				"openOrRename": "Click to open, double-click to rename"
+			},
+			"kanban": {
+				"card": "Card",
+				"addCard": "New card",
+				"needsGroup": "A kanban view groups cards by a select, multi-select, checkbox or member property. Choose one:",
+				"addStatus": "Add a Status property"
+			},
+			"calendar": {
+				"dateProperty": "Show by date",
+				"needsDate": "A calendar view places rows by a date property. Choose one:",
+				"addDate": "Add a Date property",
+				"today": "Today",
+				"previous": "Previous month",
+				"next": "Next month",
+				"addOn": "New row on {{date}}",
+				"undated_one": "{{count}} row without a date",
+				"undated_other": "{{count}} rows without a date",
+				"span": "{{start}} to {{end}}",
+				"resizeStart": "Drag to change the start date",
+				"resizeEnd": "Drag to change the end date",
+				"endDateProperty": "End date",
+				"noEndDate": "None (one-day entries)",
+				"addEndDate": "Add an End date property",
+				"undatedHelp": "Open a row to give it a date",
+				"showDay": "Show {{date}}",
+				"addOnDay": "New row",
+				"nothingOnDay": "Nothing on this day."
+			},
+			"titleHint": "Click to rename",
+			"rowPage": {
+				"label": "Row properties",
+				"source": "Row in",
+				"noProperties": "This database has no other properties."
+			},
+			"block": {
+				"menu": "Database options",
+				"delete": "Delete database",
+				"deleted": "Database deleted"
+			}
+		},
+		"tags": {
+			"label": "Tags",
+			"addTag": "Add tag",
+			"editTags": "Edit tags",
+			"remove": "Remove tag {{tag}}",
+			"search": "Search tags",
+			"searchOrCreate": "Search or create a tag",
+			"none": "No tags yet",
+			"create": "Create \"{{name}}\"",
+			"createError": "Couldn't create the tag",
+			"saveError": "Couldn't update the page's tags",
+			"manage": "Manage tags",
+			"managerTitle": "Page tags",
+			"managerDescription": "Tags are shared by every project in this workspace. Renaming or recoloring a tag changes it on every page.",
+			"newPlaceholder": "New tag name",
+			"add": "Add",
+			"loadError": "Couldn't load the tags",
+			"emptyManager": "No tags yet. Create one here or from a page.",
+			"rename": "Rename tag {{tag}}",
+			"updateError": "Couldn't update the tag",
+			"color": "Tag color",
+			"changeColor": "Change the color of {{tag}}",
+			"delete": "Delete tag {{tag}}",
+			"confirmDelete": "Delete from all pages",
+			"deleted": "Tag deleted",
+			"deleteError": "Couldn't delete the tag",
+			"more_one": "+{{count}} more",
+			"more_other": "+{{count}} more",
+			"colors": {
+				"gray": "Stone",
+				"darkGray": "Slate",
+				"purple": "Lavender",
+				"teal": "Sage",
+				"green": "Forest",
+				"yellow": "Amber",
+				"orange": "Terracotta",
+				"pink": "Rose",
+				"red": "Crimson"
+			}
+		},
+		"journal": {
+			"title": "Journal",
+			"todays": "Today's journal",
+			"today": "Today",
+			"goToToday": "Go to today",
+			"previousDay": "Previous day",
+			"nextDay": "Next day",
+			"dayWithEntry": "{{date}}, has a journal entry",
+			"openEntry": "Open",
+			"noEntry": "No entry for this day",
+			"noEntryDescription": "Start a private daily note for this day. You can share it later.",
+			"noEntryReadOnly": "You can read journal entries but not start new ones.",
+			"startToday": "Start today's entry",
+			"startDay": "Start this day's entry",
+			"recent": "Recent entries",
+			"emptyRecent": "Your journal entries in this project will show here.",
+			"entryFor": "Journal · {{date}}",
+			"calendar": "Calendar",
+			"openDay": "Open my journal for this day",
+			"openDayChip": "{{date}}: open my journal for this day",
+			"openError": "Couldn't open the journal entry"
+		},
+		"collections": {
+			"title": "Collections",
+			"sidebarEmpty": "Save page lists by tag, person or project.",
+			"newTitle": "New collection",
+			"editTitle": "Edit collection",
+			"dialogDescription": "A collection lists pages from every project that match all the rules you set, plus pages you add by hand.",
+			"name": "Name",
+			"rules": {
+				"tags": "Tagged with",
+				"noTags": "No tags in this workspace yet.",
+				"tagMode": "Tag match",
+				"anyTag": "Any of these tags",
+				"allTags": "All of these tags",
+				"createdBy": "Created by",
+				"noPeople": "No members to choose from.",
+				"projects": "In projects",
+				"noProjects": "No projects have Pages turned on.",
+				"updated": "Updated"
+			},
+			"updated": {
+				"any": "Any time",
+				"last7": "Last 7 days",
+				"last30": "Last 30 days",
+				"last90": "Last 90 days"
+			},
+			"rulesHint": "Leave every rule empty to keep only the pages you add by hand.",
+			"create": "Create collection",
+			"save": "Save",
+			"createdToast": "Collection created",
+			"savedToast": "Collection saved",
+			"saveError": "Couldn't save the collection",
+			"addToCollection": "Add to collection",
+			"removePage": "Remove {{title}} from this collection",
+			"notFound": "This collection doesn't exist or isn't yours",
+			"loadError": "Couldn't load the collection",
+			"empty": "No pages in this collection",
+			"emptyDescription": "Change its rules, or add pages from their page header.",
+			"editRules": "Edit rules",
+			"delete": "Delete collection",
+			"deleteTitle": "Delete this collection?",
+			"deleteDescription": "\"{{name}}\" will be removed from your sidebar. Its pages stay where they are.",
+			"deletedToast": "Collection deleted",
+			"deleteError": "Couldn't delete the collection",
+			"leftOut_one": "{{count}} page left out by hand",
+			"leftOut_other": "{{count}} pages left out by hand",
+			"restoreAll": "Bring them back"
+		},
+		"canvas": {
+			"switchLabel": "View as",
+			"page": "Page",
+			"canvas": "Canvas",
+			"loadError": "Couldn't load this page's canvas",
+			"createError": "Couldn't open this page as a canvas",
+			"retry": "Try again",
+			"unavailableTitle": "Canvas isn't available here",
+			"unavailableDescription": "Whiteboards are turned off for this project, or you don't have access to whiteboards.",
+			"noCanvasTitle": "No canvas yet",
+			"noCanvasDescription": "Someone who can edit this page can open it as a canvas.",
+			"lockedCanUnlock": "This page is locked. Unlock it to open it as a canvas.",
+			"lockedDescription": "This page is locked. It can be opened as a canvas once someone unlocks it.",
+			"unlock": "Unlock page",
+			"addNote": "Add page note",
+			"openInPage": "Open in page view",
+			"openBoard": "Open as board",
+			"close": "Close",
+			"noteLabel": "Editing {{title}} on its canvas",
+			"create": "Create canvas"
+		},
+		"screen": {
+			"backToList": "Back to pages"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Version history",
+			"title": "Version history",
+			"description": "A version is kept automatically before each editing session, at most every 10 minutes. Save one yourself to mark a point you want to keep.",
+			"current": "Current board",
+			"currentHint": "As it is now, with everyone's latest edits",
+			"save": "Save version",
+			"nameLabel": "Version name",
+			"namePlaceholder": "Name this version (optional)",
+			"saveConfirm": "Save",
+			"cancel": "Cancel",
+			"saved": "Version saved",
+			"saveError": "Couldn't save the version",
+			"empty": "No versions yet. One is kept automatically once someone edits the board after a pause.",
+			"loadError": "Couldn't load the versions.",
+			"others_one": "and {{count}} other",
+			"others_other": "and {{count}} others",
+			"elements_one": "{{count}} element",
+			"elements_other": "{{count}} elements",
+			"compare": "Compare",
+			"showVersion": "This version",
+			"showCurrent": "Current board",
+			"previewRegion": "Version preview",
+			"selectHint": "Choose a version to see it and compare it with the board.",
+			"asOf": "The board as of {{date}} ({{relative}})",
+			"restoredFrom": "Restored from the version of {{date}}",
+			"previewAlt": "The board as of {{date}}",
+			"currentAlt": "The board as it is now",
+			"previewError": "Couldn't draw this preview",
+			"imagesNote": "Images show as placeholders in previews.",
+			"readOnlyHint": "You can look at versions, but you can't restore them on this board.",
+			"restore": "Restore",
+			"restoreConfirmTitle": "Restore this version?",
+			"restoreConfirmDescription": "Everyone on the board sees the change at once. The board as it is now is kept as a version, so you can go back.",
+			"restoring": "Restoring…",
+			"restored": "Version restored",
+			"restoredNothing": "The board already looks like this version",
+			"restoreError": "Couldn't restore the version",
+			"restoredBy": "{{name}} restored an earlier version of the board",
+			"delete": "Delete",
+			"deleted": "Version deleted",
+			"deleteError": "Couldn't delete the version",
+			"kind": {
+				"auto": "Automatic",
+				"manual": "Saved",
+				"restore": "Restored"
+			}
+		},
 		"history": {
 			"title": "Board history",
 			"description": "Who changed this board and when, newest first. Edits show once per person every 10 minutes.",
@@ -10606,6 +11283,7 @@
 		"screen": {
 			"backToList": "Back to whiteboards",
 			"titleLabel": "Whiteboard name",
+			"presence": "People on this board: {{names}}",
 			"readOnly": "Read-only",
 			"loadError": "Couldn't load this whiteboard",
 			"storedCopyError": "Couldn't load the saved copy of this board",
@@ -10613,7 +11291,9 @@
 				"title": "Whiteboard not found",
 				"description": "It may have been deleted, or you don't have access to it.",
 				"back": "Back to whiteboards"
-			}
+			},
+			"pageCanvas": "This board is a page's canvas.",
+			"openPage": "Open the page"
 		},
 		"banners": {
 			"locked": "This board is locked. Unlock it to make changes.",
@@ -11925,6 +12605,7 @@
 			"copyError": "Couldn't copy the answer",
 			"commentOn": "Comment on {{key}}",
 			"pageSource": "Page: {{title}}",
+			"whiteboardSource": "Whiteboard: {{title}}",
 			"openSource": "Open {{title}}",
 			"disclaimer": "Answers use only what you can see. Check the sources before acting on them.",
 			"you": "You",
@@ -12124,7 +12805,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "Ask AI",
 			"menuLabel": "AI actions",
+			"menuWrite": "Write from this",
 			"actions": {
 				"summarize": "Summarize",
 				"improve": "Improve writing",
@@ -12132,14 +12815,32 @@
 				"longer": "Make longer",
 				"fix": "Fix spelling & grammar",
 				"translate": "Translate to…",
-				"custom": "Ask AI to…"
+				"custom": "Ask AI to…",
+				"tone": "Change tone",
+				"continue": "Continue writing",
+				"explain": "Explain",
+				"outline": "Generate outline",
+				"todo": "Generate to-do list",
+				"table": "Generate table",
+				"brainstorm": "Brainstorm ideas",
+				"write": "Ask AI"
 			},
 			"customPlaceholder": "Tell AI what to do, e.g. turn this into a checklist",
+			"writePlaceholder": "Tell AI what to write, e.g. an agenda for the kickoff",
 			"customSubmit": "Generate",
+			"slash": {
+				"translateTo": "Translate to {{language}}"
+			},
 			"preview": {
 				"label": "AI suggestion",
 				"generating": "Writing…",
 				"editLabel": "Edit the suggestion",
+				"renderedLabel": "Suggestion preview",
+				"edit": "Edit",
+				"showPreview": "Preview",
+				"insert": "Insert",
+				"pickLanguage": "Translate into",
+				"pickTone": "Rewrite in a tone",
 				"replace": "Replace",
 				"insertBelow": "Insert below",
 				"discard": "Discard",
@@ -12206,7 +12907,9 @@
 				"legend": "Tone",
 				"default": "Default",
 				"professional": "Professional",
-				"casual": "Casual"
+				"casual": "Casual",
+				"friendly": "Friendly",
+				"confident": "Confident"
 			},
 			"block": {
 				"command": "AI block",
@@ -14135,9 +14838,23 @@
 			"laser": "Laser pointer",
 			"task": "Task card",
 			"lock": "Keep tool active",
-			"lockTool": "Keep the tool active after drawing",
-			"unlockTool": "Return to Select after drawing",
-			"shape": "Shapes"
+			"shape": "Shapes",
+			"note": "Note",
+			"media": "Media",
+			"mindmap": "Mind map",
+			"connector": "Connector",
+			"connectorOptions": "Connector options",
+			"frameOptions": "Frame sizes",
+			"pageCard": "Page card"
+		},
+		"pages": {
+			"pickerTitle": "Add a page card",
+			"searchPlaceholder": "Search pages",
+			"results": "Pages",
+			"noResults": "No pages found",
+			"loadFailed": "Couldn't load the pages",
+			"openPage": "Open page",
+			"unavailable": "Page unavailable"
 		},
 		"commands": {
 			"undo": "Undo",
@@ -14259,7 +14976,8 @@
 			"yellow": "Yellow",
 			"pink": "Pink",
 			"none": "No color",
-			"custom": "Custom color"
+			"custom": "Custom color",
+			"white": "White"
 		},
 		"text": {
 			"label": "Text",
@@ -14361,7 +15079,8 @@
 				"view": "View",
 				"edit": "Edit",
 				"arrange": "Arrange",
-				"pointer": "Mouse and touch"
+				"pointer": "Mouse and touch",
+				"mindmap": "Mind maps"
 			},
 			"pan": "Pan",
 			"zoomWheel": "Zoom",
@@ -14387,7 +15106,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Connector (again: next line type)"
 		},
 		"shapes": {
 			"library": "Shape library",
@@ -14424,8 +15144,12 @@
 				"arrowDown": "Down arrow",
 				"arrowDouble": "Double arrow",
 				"chevron": "Chevron",
-				"moon": "Moon"
-			}
+				"moon": "Moon",
+				"roundedRectangle": "Rounded rectangle"
+			},
+			"look": "Look",
+			"lookClean": "Clean",
+			"lookSketchy": "Hand-drawn"
 		},
 		"pens": {
 			"label": "Pen style",
@@ -14433,7 +15157,10 @@
 			"marker": "Marker",
 			"highlighter": "Highlighter",
 			"penOnly": "Draw with pen only",
-			"penOnlyHint": "Fingers only pan and zoom."
+			"penOnlyHint": "Fingers only pan and zoom.",
+			"options": "Pens",
+			"color": "Color",
+			"width": "Width"
 		},
 		"eraser": {
 			"label": "Eraser",
@@ -14508,6 +15235,125 @@
 			"copy": "Copy",
 			"copied": "Summary copied",
 			"addSummary": "Add to board"
+		},
+		"rich": {
+			"label": "Formatted text",
+			"toolbar": "Text formatting",
+			"blockType": "Block type",
+			"paragraph": "Text",
+			"heading1": "Heading 1",
+			"heading2": "Heading 2",
+			"heading3": "Heading 3",
+			"heading4": "Heading 4",
+			"heading5": "Heading 5",
+			"heading6": "Heading 6",
+			"bulleted": "Bulleted list",
+			"numbered": "Numbered list",
+			"todo": "To-do list",
+			"quote": "Quote",
+			"code": "Code block",
+			"bold": "Bold",
+			"italic": "Italic",
+			"underline": "Underline",
+			"strike": "Strikethrough",
+			"inlineCode": "Inline code",
+			"link": "Link",
+			"linkPlaceholder": "Paste or type a link",
+			"linkAddress": "Link address"
+		},
+		"media": {
+			"title": "Add media",
+			"description": "Put a picture, a file or a link card on the board.",
+			"image": "Image",
+			"file": "File",
+			"linkUrl": "Link address",
+			"invalid": "Enter a web address that starts with http:// or https://.",
+			"linkTitle": "Title",
+			"linkTitlePlaceholder": "Read from the page when left empty",
+			"reading": "Reading the page…",
+			"addLink": "Add link card",
+			"downloadFailed": "The file couldn't be downloaded.",
+			"fileSection": "File",
+			"download": "Download",
+			"linkSection": "Link card",
+			"openLink": "Open link"
+		},
+		"note": {
+			"color": "Note color",
+			"shadow": "Shadow",
+			"shadowNone": "None",
+			"shadowSoft": "Soft",
+			"shadowFloat": "Float",
+			"shadowPaper": "Paper"
+		},
+		"frame": {
+			"size": "Frame size",
+			"preset": "Frame size preset",
+			"presetSquare": "Square (1:1)",
+			"presetStandard": "Standard (4:3)",
+			"presetWide": "Widescreen (16:9)",
+			"presetA4Portrait": "A4 portrait",
+			"presetA4Landscape": "A4 landscape",
+			"presetMobile": "Mobile",
+			"presetCustom": "Custom size",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Draw any size",
+			"width": "Width",
+			"height": "Height"
+		},
+		"mindmap": {
+			"rootDefault": "Central topic",
+			"topicDefault": "Topic {{index}}",
+			"topicLabel": "Topic",
+			"topicPlaceholder": "Type a topic",
+			"style": "Mind map style",
+			"layout": "Layout",
+			"styles": {
+				"canopy": "Cards",
+				"outline": "Outline",
+				"branches": "Branches",
+				"sketch": "Sketch"
+			},
+			"layouts": {
+				"right": "To the right",
+				"left": "To the left",
+				"balanced": "Both sides"
+			},
+			"topic": "Topic",
+			"addChild": "Add subtopic",
+			"addSibling": "Add topic below",
+			"collapse": "Collapse",
+			"expand": "Expand",
+			"deleteTopic": "Delete topic",
+			"topicToTask": "Turn into task",
+			"branchToTasks": "Turn branch into tasks",
+			"tasksDescription": "Each topic becomes a task in the column you pick. The mind map keeps its topics, and the new task cards are placed beside it.",
+			"outline": "Outline",
+			"copyMarkdown": "Copy as Markdown",
+			"downloadMarkdown": "Download Markdown",
+			"copied": "Outline copied",
+			"fileName": "mind-map",
+			"turnInto": "Turn into mind map",
+			"aiMenu": "Brainstorm as mind map",
+			"aiTitle": "Brainstorm as mind map",
+			"aiDescription": "Describe a topic and get a mind map of ideas. Edit the topics, then add the map to the board.",
+			"aiBranches": "Main branches",
+			"aiTopics": "Proposed topics",
+			"aiTopicLabel": "Topic {{index}}, level {{depth}}",
+			"aiRemoveTopic": "Remove topic {{index}} and its subtopics",
+			"aiAccept": "Add mind map",
+			"aiAdded_one": "Added a mind map with {{count}} topic",
+			"aiAdded_other": "Added a mind map with {{count}} topics",
+			"help": {
+				"addChild": "Add a subtopic",
+				"addSibling": "Add a topic below",
+				"move": "Move between topics",
+				"parent": "Go to the parent topic",
+				"edit": "Edit the topic",
+				"remove": "Delete the topic and its subtopics",
+				"fold": "Collapse or expand the branch",
+				"drag": "Move a topic to another branch"
+			}
 		}
 	},
 	"projectTemplates": {

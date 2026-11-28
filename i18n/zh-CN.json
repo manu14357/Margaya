@@ -327,6 +327,7 @@
 				"description": "你的工作内容是安全的。请稍后重试。",
 				"errorId": "错误 ID {{id}}",
 				"goHome": "返回首页",
+				"goBack": "返回上一页",
 				"reload": "重新加载",
 				"title": "未能加载",
 				"troubleshooting": "可以检查的事项",
@@ -420,6 +421,70 @@
 			"wireframe": "线框",
 			"resetView": "重置视图",
 			"modelHint": "拖动旋转，滚动缩放，右键拖动平移。"
+		},
+		"commentThreads": {
+			"title": "评论",
+			"placeholder": "添加评论…",
+			"pagePlaceholder": "评论整个页面…",
+			"boardPlaceholder": "评论整个白板…",
+			"replyPlaceholder": "回复…",
+			"add": "评论",
+			"reply": "回复",
+			"save": "保存",
+			"cancel": "取消",
+			"edit": "编辑",
+			"delete": "删除",
+			"deleteThread": "删除评论串",
+			"edited": "已编辑",
+			"deletedUser": "已删除的用户",
+			"commentMenu": "此评论的更多操作",
+			"threadLabel": "{{name}} 发起的评论串",
+			"resolve": "解决",
+			"reopen": "重新打开",
+			"resolvedBadge": "已解决",
+			"resolvedBy": "由 {{name}} 标记为已解决",
+			"commentOnSelection": "评论",
+			"commentOnBlock": "评论此块",
+			"emptyTitle": "暂无评论",
+			"emptyFiltered": "这里没有评论串",
+			"emptyDescription": "评论只保留在工作区内，公开链接不会显示评论。",
+			"loadError": "无法加载评论",
+			"retry": "重试",
+			"boardButton": "评论",
+			"boardButtonCount_other": "评论，{{count}} 个未解决的评论串",
+			"boardDescription": "此白板、其中元素及固定位置上的评论串。",
+			"boardArchivedNote": "此白板已归档。恢复后才能评论。",
+			"dropPin": "放置图钉",
+			"placeHint": "点击白板或某个元素即可评论。按 Esc 取消。",
+			"pinLabel_other": "{{name}} 的评论，共 {{count}} 条评论",
+			"deleteTitle": "删除此评论？",
+			"deleteDescription": "它将对所有人移除。此操作无法撤销。",
+			"deleteThreadTitle": "删除此评论串？",
+			"deleteThreadDescription": "该评论串及其所有回复将对所有人移除。此操作无法撤销。",
+			"filters": {
+				"label": "显示评论串",
+				"open": "未解决",
+				"resolved": "已解决",
+				"mine": "我的",
+				"all": "全部"
+			},
+			"anchors": {
+				"whole": "针对整个页面或白板",
+				"block": "针对某个块",
+				"element": "针对某个元素",
+				"point": "固定在白板上",
+				"detached": "被评论的文本或元素已被移除"
+			},
+			"toasts": {
+				"empty": "请先输入内容",
+				"addError": "无法添加评论",
+				"replyError": "无法发送回复",
+				"saveError": "无法保存评论",
+				"deleteError": "无法删除",
+				"resolveError": "无法更新评论串",
+				"reactError": "无法更新表情回应"
+			},
+			"openBoard": "打开白板"
 		}
 	},
 	"auth": {
@@ -622,6 +687,7 @@
 			"projectTitle": "开始你的第一个项目",
 			"sendInvite": "邀请",
 			"skip": "暂时跳过",
+			"signOut": "退出登录",
 			"stepPrefix": "第 {{current}} 步，共 {{total}} 步：",
 			"stepNames": {
 				"workspace": "名称",
@@ -4163,7 +4229,8 @@
 				"comment": "评论",
 				"activity": "活动",
 				"fallback": "结果",
-				"page": "页面"
+				"page": "页面",
+				"whiteboard": "白板"
 			}
 		},
 		"userMenu": {
@@ -4187,6 +4254,8 @@
 			"settingsTitle": "设置",
 			"settingsWorkspaceTab": "工作区",
 			"settingsInstanceTab": "实例",
+			"workspaceNotFoundTitle": "未找到此工作区",
+			"workspaceNotFoundDescription": "它可能已被删除，或者你不是它的成员。",
 			"settingsNotFoundBack": "账户设置",
 			"settingsNotFoundDescription": "如果 Margaya 刚刚更新，请重新加载页面以获取最新版本。",
 			"settingsNotFoundReload": "重新加载",
@@ -4453,6 +4522,14 @@
 			"page_updated": {
 				"title": "{{editorName}} 编辑了页面",
 				"content": "{{editorName}} 编辑了 {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} 提到了你",
+				"content": "{{mentionerName}} 在 {{whiteboardTitle}} 中提到了你"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} 发表了评论",
+				"content": "{{commenterName}} 评论了 {{whiteboardTitle}}：{{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4580,7 +4657,11 @@
 				"page_comment": "评论了页面",
 				"page_comment_titled": "评论了 {{pageTitle}}",
 				"page_updated": "编辑了你关注的页面",
-				"page_updated_titled": "编辑了 {{pageTitle}}"
+				"page_updated_titled": "编辑了 {{pageTitle}}",
+				"whiteboard_mention": "在白板中提到了你",
+				"whiteboard_mention_titled": "在 {{whiteboardTitle}} 中提到了你",
+				"whiteboard_comment": "评论了白板",
+				"whiteboard_comment_titled": "评论了 {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "正在查看已归档的通知",
@@ -5143,9 +5224,10 @@
 					"submit": "嵌入",
 					"errors": {
 						"invalidUrl": "请输入有效的 URL",
-						"onlyYoutube": "只能嵌入 YouTube 链接。"
+						"onlyYoutube": "只能嵌入 YouTube 链接。",
+						"unsupported": "无法嵌入此链接。请使用受支持的视频网站链接，或音频、视频文件的链接。"
 					},
-					"onlyYoutubeInline": "仅支持嵌入 YouTube URL，请改用链接模式。"
+					"unsupportedInline": "此链接无法在此处显示。"
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid 图渲染失败"
@@ -5744,6 +5826,7 @@
 				"moveColumnLeft": "左移列",
 				"moveColumnRight": "右移列",
 				"toggleHeaderRow": "标题行",
+				"toolbar": "表格工具",
 				"fullWidth": "全宽",
 				"dragRow": "第 {{index}} 行",
 				"dragColumn": "第 {{index}} 列",
@@ -6233,7 +6316,7 @@
 		},
 		"search": {
 			"pageTitle": "搜索",
-			"backToDashboard": "返回仪表盘",
+			"backToDashboard": "返回首页",
 			"placeholder": "按任务标题或短 ID 搜索（例如 DEP-23）…",
 			"hint": "在此工作区的所有项目中搜索。使用类似 DEP-23 的短 ID 来定位任务。",
 			"searching": "搜索中…",
@@ -6253,6 +6336,7 @@
 			"pageTitle": "创建工作区",
 			"heading": "创建新工作区",
 			"subtitle": "工作区是团队协作开展项目、迭代和问题的共享环境。",
+			"nameLabel": "工作区名称",
 			"namePlaceholder": "输入工作区名称",
 			"descriptionLabel": "描述（可选）",
 			"descriptionPlaceholder": "为工作区添加描述",
@@ -6404,6 +6488,7 @@
 			"removeDialogAccessNote": "如果这是对方唯一的工作区，对方还会被退出登录，其 API 密钥也将失效。"
 		},
 		"profile": {
+			"backToMembers": "返回成员",
 			"emptyActivity": "暂无活动",
 			"emptyAssigned": "没有指派给此人的内容",
 			"joined": "加入于 {{date}}",
@@ -9361,7 +9446,9 @@
 			"completionDetail": "{{completed}} / {{committed}}",
 			"cyclesRunning": "进行中的迭代",
 			"members": "成员",
-			"membersDetail": "{{admins}} 位管理员 · {{viewers}} 位查看者",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_other": "{{count}} 位管理员",
+			"viewerCount_other": "{{count}} 位查看者",
 			"modulesInProgress": "进行中的模块",
 			"modulesTotal": "共 {{count}} 个",
 			"openRequests": "待处理的请求",
@@ -9715,7 +9802,8 @@
 			"mention": "@某人",
 			"task": "关联的任务",
 			"file": "附件",
-			"page": "另一个页面"
+			"page": "另一个页面",
+			"whiteboard": "白板"
 		},
 		"section": {
 			"title": "页面"
@@ -9725,6 +9813,7 @@
 			"newPage": "新建页面",
 			"tabs": {
 				"archived": "已归档",
+				"journal": "日志",
 				"private": "私有",
 				"public": "公开"
 			},
@@ -9870,8 +9959,67 @@
 				"unavailable": "私有或已删除的页面"
 			},
 			"pageLinkPicker": {
-				"empty": "未找到页面",
 				"search": "搜索页面"
+			},
+			"colors": {
+				"menu": "颜色",
+				"gray": "灰色",
+				"brown": "棕色",
+				"red": "红色",
+				"orange": "橙色",
+				"yellow": "黄色",
+				"green": "绿色",
+				"teal": "青色",
+				"blue": "蓝色",
+				"purple": "紫色",
+				"pink": "粉色"
+			},
+			"toggle": {
+				"expand": "展开",
+				"collapse": "收起"
+			},
+			"block": {
+				"turnInto": "转换为",
+				"align": "对齐",
+				"turnIntoDatabase": "转换为数据库"
+			},
+			"references": {
+				"label": "链接成员、页面或任务",
+				"groups": {
+					"members": "成员",
+					"pages": "页面",
+					"tasks": "任务"
+				},
+				"create": "创建页面“{{title}}”",
+				"createFailed": "无法创建页面。",
+				"searching": "正在搜索…",
+				"empty": "没有匹配项",
+				"searchTasks": "搜索任务"
+			},
+			"bookmark": {
+				"inputPlaceholder": "粘贴链接",
+				"create": "创建卡片",
+				"open": "打开链接",
+				"refresh": "刷新预览",
+				"toLink": "转换为链接",
+				"unavailable": "无法读取此链接的预览。",
+				"previewFailed": "无法读取此链接的预览，因此卡片上显示的是链接地址。可使用卡片上的“刷新预览”重试。"
+			},
+			"math": {
+				"placeholder": "添加公式",
+				"inlinePlaceholder": "公式",
+				"edit": "编辑公式",
+				"source": "TeX 公式",
+				"blockHint": "按 Ctrl+Enter 完成，按 Esc 取消",
+				"inlineHint": "按 Enter 完成，按 Esc 取消",
+				"invalid": "无法显示此公式，请检查其 TeX。"
+			},
+			"date": {
+				"empty": "无日期",
+				"change": "更改日期，{{date}}"
+			},
+			"blockLink": {
+				"copied": "已复制块链接"
 			},
 			"placeholder": "开始输入，或按 / 使用命令",
 			"slash": {
@@ -9880,8 +10028,101 @@
 					"heading-1": "标题 1",
 					"heading-2": "标题 2",
 					"heading-3": "标题 3",
-					"page-link": "页面链接"
+					"page-link": "页面链接",
+					"heading-4": "标题 4",
+					"heading-5": "标题 5",
+					"heading-6": "标题 6",
+					"other-headings": "其他标题",
+					"toggle": "折叠列表",
+					"bold": "粗体",
+					"italic": "斜体",
+					"underline": "下划线",
+					"strike": "删除线",
+					"inline-code": "行内代码",
+					"text-color": "文字颜色",
+					"text-color-default": "默认文字",
+					"text-color-item": "{{color}}文字",
+					"highlight": "高亮",
+					"highlight-none": "无高亮",
+					"highlight-item": "{{color}}背景",
+					"align-left": "左对齐",
+					"align-center": "居中对齐",
+					"align-right": "右对齐",
+					"new-subpage": "新建子页面",
+					"task-link": "任务链接",
+					"image": "图片",
+					"bookmark": "书签",
+					"embed": "嵌入",
+					"equation": "公式",
+					"inline-equation": "行内公式",
+					"mermaid": "Mermaid 图",
+					"today": "今天",
+					"tomorrow": "明天",
+					"yesterday": "昨天",
+					"pick-date": "选择日期",
+					"copy-block-link": "复制块链接",
+					"whiteboard-embed": "嵌入白板",
+					"whiteboard-new": "新建白板",
+					"synced-page": "同步页面"
+				},
+				"ariaLabel": "命令",
+				"groups": {
+					"basic": "基本",
+					"ai": "AI",
+					"list": "列表",
+					"style": "样式",
+					"align": "对齐",
+					"page": "页面",
+					"content": "内容与媒体",
+					"whiteboard": "白板元素",
+					"date": "日期",
+					"database": "数据库",
+					"actions": "操作"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "嵌入白板",
+				"pickerDescription": "在页面中显示此项目的白板。预览会随每次更改同步更新。",
+				"pickFrame": "显示整个白板，或只显示其中一个框架。",
+				"searchPlaceholder": "搜索白板",
+				"results": "白板",
+				"noResults": "未找到白板",
+				"loadFailed": "无法加载白板",
+				"wholeBoard": "整个白板",
+				"frames": "框架",
+				"noFrames": "此白板没有框架",
+				"framesFailed": "无法加载框架",
+				"back": "返回",
+				"untitledFrame": "未命名框架",
+				"open": "打开",
+				"openNamed": "打开 {{title}}",
+				"previewAlt": "{{title}} 的预览",
+				"previewFailed": "无法加载预览",
+				"empty": "此白板为空",
+				"unavailable": "白板不可用",
+				"unavailableHint": "它已被归档或删除，或者你没有访问权限。",
+				"createFailed": "无法创建白板",
+				"createTitle": "新建白板",
+				"createDescription": "为白板命名。它会添加到此项目中，并显示在此页面里。",
+				"createLabel": "名称",
+				"createSubmit": "创建"
+			},
+			"syncedPage": {
+				"pickerTitle": "同步页面",
+				"pickerDescription": "在此处显示本项目的另一个页面。其内容仍保存在原页面中，并实时更新。",
+				"searchPlaceholder": "搜索页面",
+				"results": "页面",
+				"noResults": "未找到页面",
+				"loadFailed": "无法加载页面",
+				"cancel": "取消",
+				"from": "同步自 {{title}}",
+				"contentLabel": "同步自 {{title}} 的内容",
+				"openOriginal": "打开原页面",
+				"unavailable": "同步内容不可用",
+				"unavailableHint": "该页面已被归档或删除，或者你没有访问权限。",
+				"cycle": "此页面已在这里显示",
+				"cycleHint": "同步块不能显示包含它自身的页面。",
+				"tooDeep": "同步块嵌套层级过深，无法在此显示。请打开该页面阅读。"
 			},
 			"titleAria": "页面标题",
 			"titlePlaceholder": "无标题"
@@ -9920,6 +10161,11 @@
 			"offline": "离线",
 			"offlineHint": "你可以继续编辑。连接恢复后会同步更改。",
 			"retry": "重试",
+			"syncing": "正在同步…",
+			"syncingHint": "正在发送你离线时所做的更改。",
+			"synced": "已同步",
+			"offlinePendingSavedHint": "你的更改已保存在此设备上，连接恢复后会自动同步。",
+			"offlinePendingHint": "连接恢复后会同步你的更改。在此之前请保持此标签页打开。",
 			"saved": "已保存"
 		},
 		"collab": {
@@ -10015,7 +10261,8 @@
 				"last30": "最近 30 天",
 				"older": "30 天以前"
 			},
-			"remove": "移除 {{filter}} 筛选"
+			"remove": "移除 {{filter}} 筛选",
+			"tags": "标签"
 		},
 		"detail": {
 			"unlocked": "已解锁",
@@ -10027,28 +10274,8 @@
 			"createPage": "创建页面"
 		},
 		"comments": {
-			"placeholder": "添加评论…",
-			"add": "评论",
-			"save": "保存",
-			"cancel": "取消",
-			"emptyTitle": "暂无评论",
-			"emptyDescription": "这里的评论仅在工作区内可见。公开链接不会显示它们。",
 			"archivedNote": "此页面已归档。恢复后才能评论。",
-			"loadError": "无法加载评论",
-			"retry": "重试",
-			"deletedUser": "已删除的用户",
-			"edited": "已编辑",
-			"menuAria": "此评论的更多操作",
-			"edit": "编辑",
-			"delete": "删除",
-			"deleteTitle": "删除此评论？",
-			"deleteDescription": "评论将对所有人删除。此操作无法撤销。",
-			"toasts": {
-				"empty": "请先输入内容",
-				"addError": "无法添加评论",
-				"saveError": "无法保存评论",
-				"deleteError": "无法删除评论"
-			}
+			"offline": "你已离线。连接恢复后即可再次评论。"
 		},
 		"watch": {
 			"watch": "关注页面",
@@ -10056,9 +10283,448 @@
 			"watchHint": "接收评论和更改的通知",
 			"watchingHint": "你会收到评论和更改的通知",
 			"error": "无法更改此页面的关注状态"
+		},
+		"database": {
+			"ariaLabel": "数据库",
+			"titleLabel": "数据库名称",
+			"titlePlaceholder": "未命名数据库",
+			"empty": "没有符合此视图的行。",
+			"noRows": "还没有行。",
+			"slash": {
+				"table": "表格视图",
+				"kanban": "看板视图",
+				"calendar": "日历视图"
+			},
+			"defaults": {
+				"name": "名称",
+				"status": "状态",
+				"todo": "待办",
+				"inProgress": "进行中",
+				"done": "已完成",
+				"date": "日期",
+				"property": "属性",
+				"endDate": "结束日期",
+				"column": "列 {{index}}"
+			},
+			"types": {
+				"title": "标题",
+				"text": "文本",
+				"number": "数字",
+				"select": "单选",
+				"multiSelect": "多选",
+				"checkbox": "复选框",
+				"date": "日期",
+				"progress": "进度",
+				"url": "网址",
+				"member": "成员",
+				"createdTime": "创建时间"
+			},
+			"views": {
+				"label": "视图",
+				"table": "表格",
+				"kanban": "看板",
+				"calendar": "日历",
+				"add": "添加视图",
+				"menu": "{{name}} 视图选项",
+				"name": "视图名称",
+				"rename": "重命名",
+				"duplicate": "创建副本",
+				"delete": "删除视图",
+				"copyName": "{{name}} 副本"
+			},
+			"numberFormat": {
+				"label": "数字格式",
+				"plain": "数字",
+				"percent": "百分比",
+				"currency": "货币"
+			},
+			"operators": {
+				"is": "是",
+				"isNot": "不是",
+				"contains": "包含",
+				"notContains": "不包含",
+				"startsWith": "开头是",
+				"endsWith": "结尾是",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "早于",
+				"after": "晚于",
+				"on": "等于",
+				"checked": "已勾选",
+				"unchecked": "未勾选",
+				"isAnyOf": "是以下任一项",
+				"isNoneOf": "不是以下任何一项",
+				"containsAny": "包含以下任一项",
+				"containsAll": "包含以下全部",
+				"containsNone": "不包含以下任何一项",
+				"notContainsAll": "不同时包含以下全部",
+				"isEmpty": "为空",
+				"isNotEmpty": "不为空"
+			},
+			"stats": {
+				"calculate": "计算",
+				"menu": "{{name}} 的统计",
+				"none": "无",
+				"count": "计数",
+				"countValues": "值计数",
+				"countUnique": "唯一值",
+				"countEmpty": "空值",
+				"countNotEmpty": "非空",
+				"percentEmpty": "空值百分比",
+				"percentNotEmpty": "非空百分比",
+				"sum": "求和",
+				"average": "平均值",
+				"median": "中位数",
+				"min": "最小值",
+				"max": "最大值",
+				"range": "范围",
+				"countChecked": "已勾选",
+				"countUnchecked": "未勾选",
+				"percentChecked": "已勾选百分比"
+			},
+			"group": {
+				"by": "分组依据",
+				"none": "不分组",
+				"bucket": "日期分组方式",
+				"day": "天",
+				"week": "周",
+				"month": "月",
+				"year": "年",
+				"hideEmpty": "隐藏空分组",
+				"noValue": "无{{property}}",
+				"noValueShort": "无值",
+				"checked": "已勾选",
+				"unchecked": "未勾选",
+				"weekOf": "{{date}} 所在周",
+				"toggle": "显示或隐藏此分组"
+			},
+			"colors": {
+				"gray": "灰色",
+				"green": "绿色",
+				"blue": "蓝色",
+				"purple": "紫色",
+				"pink": "粉色",
+				"orange": "橙色",
+				"teal": "青色",
+				"red": "红色",
+				"indigo": "靛蓝色"
+			},
+			"toolbar": {
+				"search": "搜索",
+				"filter": "筛选",
+				"sort": "排序",
+				"group": "分组",
+				"properties": "属性",
+				"new": "新建",
+				"filterCount_other": "{{count}} 个筛选条件",
+				"sortCount_other": "{{count}} 个排序"
+			},
+			"filter": {
+				"where": "当",
+				"and": "且",
+				"or": "或",
+				"mode": "匹配方式",
+				"property": "属性",
+				"operator": "条件",
+				"value": "值",
+				"remove": "移除",
+				"addCondition": "添加条件",
+				"addGroup": "添加条件组",
+				"clear": "清除筛选"
+			},
+			"sort": {
+				"empty": "未设置排序。行保持其自身的顺序。",
+				"property": "排序依据",
+				"direction": "方向",
+				"ascending": "升序",
+				"descending": "降序",
+				"remove": "移除排序",
+				"add": "添加排序"
+			},
+			"property": {
+				"name": "属性名称",
+				"type": "类型：{{type}}",
+				"changeType": "更改类型",
+				"current": "（当前）",
+				"editOptions": "编辑选项",
+				"sortAscending": "升序排序",
+				"sortDescending": "降序排序",
+				"filter": "按此筛选",
+				"hide": "在视图中隐藏",
+				"hideNamed": "隐藏 {{name}}",
+				"show": "显示 {{name}}",
+				"insertLeft": "在左侧插入",
+				"insertRight": "在右侧插入",
+				"moveLeft": "左移",
+				"moveRight": "右移",
+				"duplicate": "创建副本",
+				"copyName": "{{name}} 副本",
+				"delete": "删除属性",
+				"add": "添加属性",
+				"menu": "{{name}} 选项",
+				"resize": "调整 {{name}} 的宽度"
+			},
+			"options": {
+				"add": "添加选项",
+				"create": "创建“{{name}}”",
+				"edit": "编辑 {{option}}",
+				"empty": "还没有选项。输入即可创建。",
+				"name": "选项名称",
+				"color": "颜色",
+				"delete": "删除",
+				"done": "完成"
+			},
+			"cell": {
+				"edit": "编辑单元格",
+				"editNamed": "编辑 {{name}}",
+				"searchOrCreate": "搜索或创建选项",
+				"searchPeople": "搜索人员",
+				"noPeople": "没有匹配的人员。",
+				"removeValue": "移除 {{value}}",
+				"clearDate": "清除日期",
+				"empty": "空"
+			},
+			"row": {
+				"add": "新建行",
+				"menu": "行选项",
+				"expand": "打开行详情",
+				"openPage": "作为页面打开",
+				"openFailed": "无法将此行作为页面打开。",
+				"insertAbove": "在上方插入",
+				"insertBelow": "在下方插入",
+				"moveUp": "上移",
+				"moveDown": "下移",
+				"moveSorted": "清除排序后即可手动移动行。",
+				"duplicate": "创建副本",
+				"delete": "删除行",
+				"untitled": "无标题",
+				"dialogDescription": "此行的所有属性。",
+				"nameLabel": "行名称",
+				"namePlaceholder": "输入名称",
+				"rename": "重命名",
+				"openOrRename": "单击打开，双击重命名"
+			},
+			"kanban": {
+				"card": "卡片",
+				"addCard": "新建卡片",
+				"needsGroup": "看板视图按单选、多选、复选框或成员属性对卡片分组。请选择一个：",
+				"addStatus": "添加“状态”属性"
+			},
+			"calendar": {
+				"dateProperty": "按日期显示",
+				"needsDate": "日历视图按日期属性放置各行。请选择一个：",
+				"addDate": "添加“日期”属性",
+				"today": "今天",
+				"previous": "上个月",
+				"next": "下个月",
+				"addOn": "在 {{date}} 新建行",
+				"undated_other": "{{count}} 行没有日期",
+				"span": "{{start}} 至 {{end}}",
+				"resizeStart": "拖动以更改开始日期",
+				"resizeEnd": "拖动以更改结束日期",
+				"endDateProperty": "结束日期",
+				"noEndDate": "无（单日条目）",
+				"addEndDate": "添加“结束日期”属性",
+				"undatedHelp": "打开某一行为其设置日期",
+				"showDay": "显示 {{date}}",
+				"addOnDay": "新建行",
+				"nothingOnDay": "这一天没有内容。"
+			},
+			"titleHint": "点击重命名",
+			"rowPage": {
+				"label": "行属性",
+				"source": "所属数据库：",
+				"noProperties": "此数据库没有其他属性。"
+			},
+			"block": {
+				"menu": "数据库选项",
+				"delete": "删除数据库",
+				"deleted": "数据库已删除"
+			}
+		},
+		"tags": {
+			"label": "标签",
+			"addTag": "添加标签",
+			"editTags": "编辑标签",
+			"remove": "移除标签 {{tag}}",
+			"search": "搜索标签",
+			"searchOrCreate": "搜索或创建标签",
+			"none": "暂无标签",
+			"create": "创建“{{name}}”",
+			"createError": "无法创建标签",
+			"saveError": "无法更新页面的标签",
+			"manage": "管理标签",
+			"managerTitle": "页面标签",
+			"managerDescription": "标签由此工作区中的所有项目共享。重命名标签或更改其颜色会影响所有页面。",
+			"newPlaceholder": "新标签名称",
+			"add": "添加",
+			"loadError": "无法加载标签",
+			"emptyManager": "暂无标签。可在此处或在页面中创建。",
+			"rename": "重命名标签 {{tag}}",
+			"updateError": "无法更新标签",
+			"color": "标签颜色",
+			"changeColor": "更改 {{tag}} 的颜色",
+			"delete": "删除标签 {{tag}}",
+			"confirmDelete": "从所有页面中删除",
+			"deleted": "已删除标签",
+			"deleteError": "无法删除标签",
+			"more_other": "+{{count}} 个",
+			"colors": {
+				"gray": "石板灰",
+				"darkGray": "石板蓝",
+				"purple": "薰衣草",
+				"teal": "鼠尾草绿",
+				"green": "森林绿",
+				"yellow": "琥珀",
+				"orange": "赤陶",
+				"pink": "玫红",
+				"red": "深红"
+			}
+		},
+		"journal": {
+			"title": "日志",
+			"todays": "今天的日志",
+			"today": "今天",
+			"goToToday": "转到今天",
+			"previousDay": "前一天",
+			"nextDay": "后一天",
+			"dayWithEntry": "{{date}}，有日志条目",
+			"openEntry": "打开",
+			"noEntry": "这一天没有条目",
+			"noEntryDescription": "为这一天开始一篇私密的每日笔记。之后可以再分享。",
+			"noEntryReadOnly": "你可以阅读日志条目，但不能新建条目。",
+			"startToday": "开始今天的条目",
+			"startDay": "开始这一天的条目",
+			"recent": "最近的条目",
+			"emptyRecent": "你在此项目中的日志条目会显示在这里。",
+			"entryFor": "日志 · {{date}}",
+			"calendar": "日历",
+			"openDay": "打开我这一天的日志",
+			"openDayChip": "{{date}}：打开我这一天的日志",
+			"openError": "无法打开日志条目"
+		},
+		"collections": {
+			"title": "合集",
+			"sidebarEmpty": "按标签、人员或项目保存页面列表。",
+			"newTitle": "新建合集",
+			"editTitle": "编辑合集",
+			"dialogDescription": "合集会列出所有项目中符合你设置的全部规则的页面，以及你手动添加的页面。",
+			"name": "名称",
+			"rules": {
+				"tags": "带有标签",
+				"noTags": "此工作区还没有标签。",
+				"tagMode": "标签匹配方式",
+				"anyTag": "包含其中任一标签",
+				"allTags": "包含所有这些标签",
+				"createdBy": "创建者",
+				"noPeople": "没有可选择的成员。",
+				"projects": "所在项目",
+				"noProjects": "没有项目开启了页面功能。",
+				"updated": "更新时间"
+			},
+			"updated": {
+				"any": "任意时间",
+				"last7": "最近 7 天",
+				"last30": "最近 30 天",
+				"last90": "最近 90 天"
+			},
+			"rulesHint": "将所有规则留空，则只保留你手动添加的页面。",
+			"create": "创建合集",
+			"save": "保存",
+			"createdToast": "已创建合集",
+			"savedToast": "已保存合集",
+			"saveError": "无法保存合集",
+			"addToCollection": "添加到合集",
+			"removePage": "从此合集中移除 {{title}}",
+			"notFound": "此合集不存在或不属于你",
+			"loadError": "无法加载合集",
+			"empty": "此合集中没有页面",
+			"emptyDescription": "修改其规则，或从页面的页眉中添加页面。",
+			"editRules": "编辑规则",
+			"delete": "删除合集",
+			"deleteTitle": "删除此合集？",
+			"deleteDescription": "“{{name}}”将从你的侧边栏中移除。其中的页面保持不变。",
+			"deletedToast": "已删除合集",
+			"deleteError": "无法删除合集",
+			"leftOut_other": "已手动排除 {{count}} 个页面",
+			"restoreAll": "全部恢复"
+		},
+		"canvas": {
+			"switchLabel": "查看方式",
+			"page": "页面",
+			"canvas": "画布",
+			"loadError": "无法加载此页面的画布",
+			"createError": "无法以画布形式打开此页面",
+			"retry": "重试",
+			"unavailableTitle": "此处无法使用画布",
+			"unavailableDescription": "此项目已关闭白板功能，或者你没有白板的访问权限。",
+			"noCanvasTitle": "还没有画布",
+			"noCanvasDescription": "可编辑此页面的成员可以将其以画布形式打开。",
+			"lockedCanUnlock": "此页面已锁定。解锁后即可以画布形式打开。",
+			"lockedDescription": "此页面已锁定。有人解锁后即可以画布形式打开。",
+			"unlock": "解锁页面",
+			"addNote": "添加页面便笺",
+			"openInPage": "在页面视图中打开",
+			"openBoard": "以白板形式打开",
+			"close": "关闭",
+			"noteLabel": "正在画布上编辑 {{title}}",
+			"create": "创建画布"
+		},
+		"screen": {
+			"backToList": "返回页面列表"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "版本历史",
+			"title": "版本历史",
+			"description": "每次编辑会话开始前都会自动保留一个版本，最多每 10 分钟一次。你也可以手动保存版本，标记想要保留的节点。",
+			"current": "当前白板",
+			"currentHint": "当前状态，包含所有人的最新编辑",
+			"save": "保存版本",
+			"nameLabel": "版本名称",
+			"namePlaceholder": "为此版本命名（可选）",
+			"saveConfirm": "保存",
+			"cancel": "取消",
+			"saved": "已保存版本",
+			"saveError": "无法保存版本",
+			"empty": "还没有版本。有人在停顿一段时间后编辑白板时，会自动保留一个版本。",
+			"loadError": "无法加载版本。",
+			"others_other": "等 {{count}} 人",
+			"elements_other": "{{count}} 个元素",
+			"compare": "比较",
+			"showVersion": "此版本",
+			"showCurrent": "当前白板",
+			"previewRegion": "版本预览",
+			"selectHint": "选择一个版本即可查看，并与当前白板进行比较。",
+			"asOf": "{{date}}（{{relative}}）时的白板",
+			"restoredFrom": "已从 {{date}} 的版本恢复",
+			"previewAlt": "{{date}} 时的白板",
+			"currentAlt": "当前状态的白板",
+			"previewError": "无法绘制此预览",
+			"imagesNote": "预览中的图片以占位符显示。",
+			"readOnlyHint": "你可以查看版本，但不能在此白板上恢复版本。",
+			"restore": "恢复",
+			"restoreConfirmTitle": "恢复此版本？",
+			"restoreConfirmDescription": "白板上的所有人会立即看到这一更改。白板的当前状态会保留为一个版本，因此你可以随时恢复回来。",
+			"restoring": "正在恢复…",
+			"restored": "已恢复版本",
+			"restoredNothing": "白板已经与此版本一致",
+			"restoreError": "无法恢复版本",
+			"restoredBy": "{{name}} 将白板恢复到了较早的版本",
+			"delete": "删除",
+			"deleted": "已删除版本",
+			"deleteError": "无法删除版本",
+			"kind": {
+				"auto": "自动",
+				"manual": "已保存",
+				"restore": "已恢复"
+			}
+		},
 		"history": {
 			"title": "白板历史记录",
 			"description": "谁在何时更改了此白板，最新的在前。每人每 10 分钟最多显示一次编辑。",
@@ -10289,6 +10955,7 @@
 		"screen": {
 			"backToList": "返回白板列表",
 			"titleLabel": "白板名称",
+			"presence": "此白板上的成员：{{names}}",
 			"readOnly": "只读",
 			"loadError": "无法加载此白板",
 			"storedCopyError": "无法加载此白板已保存的副本",
@@ -10296,7 +10963,9 @@
 				"title": "找不到白板",
 				"description": "它可能已被删除，或者你没有访问权限。",
 				"back": "返回白板列表"
-			}
+			},
+			"pageCanvas": "此白板是某个页面的画布。",
+			"openPage": "打开页面"
 		},
 		"banners": {
 			"locked": "此白板已锁定。解锁后才能进行修改。",
@@ -11737,6 +12406,7 @@
 			"copyError": "无法复制回答",
 			"commentOn": "{{key}} 的评论",
 			"pageSource": "页面：{{title}}",
+			"whiteboardSource": "白板：{{title}}",
 			"openSource": "打开 {{title}}",
 			"disclaimer": "回答只使用你能看到的内容。行动前请核对来源。",
 			"you": "你",
@@ -11936,7 +12606,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "问 AI",
 			"menuLabel": "AI 操作",
+			"menuWrite": "据此撰写",
 			"actions": {
 				"summarize": "总结",
 				"improve": "改进文字",
@@ -11944,14 +12616,32 @@
 				"longer": "扩写",
 				"fix": "修正拼写和语法",
 				"translate": "翻译为…",
-				"custom": "让 AI…"
+				"custom": "让 AI…",
+				"tone": "更改语气",
+				"continue": "继续写作",
+				"explain": "解释",
+				"outline": "生成大纲",
+				"todo": "生成待办列表",
+				"table": "生成表格",
+				"brainstorm": "头脑风暴想法",
+				"write": "问 AI"
 			},
 			"customPlaceholder": "告诉 AI 要做什么，例如：把这段改成检查清单",
+			"writePlaceholder": "告诉 AI 要写什么，例如：启动会的议程",
 			"customSubmit": "生成",
+			"slash": {
+				"translateTo": "翻译成{{language}}"
+			},
 			"preview": {
 				"label": "AI 建议",
 				"generating": "正在撰写…",
 				"editLabel": "编辑建议",
+				"renderedLabel": "建议预览",
+				"edit": "编辑",
+				"showPreview": "预览",
+				"insert": "插入",
+				"pickLanguage": "翻译为",
+				"pickTone": "换种语气改写",
 				"replace": "替换",
 				"insertBelow": "插入到下方",
 				"discard": "放弃",
@@ -12018,7 +12708,9 @@
 				"legend": "语气",
 				"default": "默认",
 				"professional": "正式",
-				"casual": "随意"
+				"casual": "随意",
+				"friendly": "友好",
+				"confident": "自信"
 			},
 			"block": {
 				"command": "AI 块",
@@ -13913,9 +14605,23 @@
 			"laser": "激光笔",
 			"task": "任务卡片",
 			"lock": "保持工具选中",
-			"lockTool": "绘制后保持当前工具",
-			"unlockTool": "绘制后返回选择工具",
-			"shape": "形状"
+			"shape": "形状",
+			"note": "笔记",
+			"media": "媒体",
+			"mindmap": "思维导图",
+			"connector": "连接线",
+			"connectorOptions": "连接线选项",
+			"frameOptions": "框架尺寸",
+			"pageCard": "页面卡片"
+		},
+		"pages": {
+			"pickerTitle": "添加页面卡片",
+			"searchPlaceholder": "搜索页面",
+			"results": "页面",
+			"noResults": "未找到页面",
+			"loadFailed": "无法加载页面",
+			"openPage": "打开页面",
+			"unavailable": "页面不可用"
 		},
 		"commands": {
 			"undo": "撤销",
@@ -14037,7 +14743,8 @@
 			"yellow": "黄色",
 			"pink": "粉色",
 			"none": "无颜色",
-			"custom": "自定义颜色"
+			"custom": "自定义颜色",
+			"white": "白色"
 		},
 		"text": {
 			"label": "文本",
@@ -14132,7 +14839,8 @@
 				"view": "视图",
 				"edit": "编辑",
 				"arrange": "排列",
-				"pointer": "鼠标和触控"
+				"pointer": "鼠标和触控",
+				"mindmap": "思维导图"
 			},
 			"pan": "平移",
 			"zoomWheel": "缩放",
@@ -14158,7 +14866,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "连接线（再按一次：切换线条类型）"
 		},
 		"shapes": {
 			"library": "形状库",
@@ -14195,8 +14904,12 @@
 				"arrowDown": "下箭头",
 				"arrowDouble": "双向箭头",
 				"chevron": "V 形",
-				"moon": "月亮"
-			}
+				"moon": "月亮",
+				"roundedRectangle": "圆角矩形"
+			},
+			"look": "外观",
+			"lookClean": "整洁",
+			"lookSketchy": "手绘"
 		},
 		"pens": {
 			"label": "画笔样式",
@@ -14204,7 +14917,10 @@
 			"marker": "马克笔",
 			"highlighter": "荧光笔",
 			"penOnly": "仅用触控笔绘制",
-			"penOnlyHint": "手指只能平移和缩放。"
+			"penOnlyHint": "手指只能平移和缩放。",
+			"options": "画笔",
+			"color": "颜色",
+			"width": "粗细"
 		},
 		"eraser": {
 			"label": "橡皮擦",
@@ -14273,6 +14989,124 @@
 			"copy": "复制",
 			"copied": "摘要已复制",
 			"addSummary": "添加到白板"
+		},
+		"rich": {
+			"label": "格式文本",
+			"toolbar": "文本格式",
+			"blockType": "块类型",
+			"paragraph": "文本",
+			"heading1": "标题 1",
+			"heading2": "标题 2",
+			"heading3": "标题 3",
+			"heading4": "标题 4",
+			"heading5": "标题 5",
+			"heading6": "标题 6",
+			"bulleted": "无序列表",
+			"numbered": "有序列表",
+			"todo": "待办列表",
+			"quote": "引用",
+			"code": "代码块",
+			"bold": "粗体",
+			"italic": "斜体",
+			"underline": "下划线",
+			"strike": "删除线",
+			"inlineCode": "行内代码",
+			"link": "链接",
+			"linkPlaceholder": "粘贴或输入链接",
+			"linkAddress": "链接地址"
+		},
+		"media": {
+			"title": "添加媒体",
+			"description": "在白板上放置图片、文件或链接卡片。",
+			"image": "图片",
+			"file": "文件",
+			"linkUrl": "链接地址",
+			"invalid": "请输入以 http:// 或 https:// 开头的网址。",
+			"linkTitle": "标题",
+			"linkTitlePlaceholder": "留空时从网页读取",
+			"reading": "正在读取网页…",
+			"addLink": "添加链接卡片",
+			"downloadFailed": "无法下载该文件。",
+			"fileSection": "文件",
+			"download": "下载",
+			"linkSection": "链接卡片",
+			"openLink": "打开链接"
+		},
+		"note": {
+			"color": "笔记颜色",
+			"shadow": "阴影",
+			"shadowNone": "无",
+			"shadowSoft": "柔和",
+			"shadowFloat": "悬浮",
+			"shadowPaper": "纸张"
+		},
+		"frame": {
+			"size": "框架尺寸",
+			"preset": "框架尺寸预设",
+			"presetSquare": "正方形 (1:1)",
+			"presetStandard": "标准 (4:3)",
+			"presetWide": "宽屏 (16:9)",
+			"presetA4Portrait": "A4 纵向",
+			"presetA4Landscape": "A4 横向",
+			"presetMobile": "移动设备",
+			"presetCustom": "自定义尺寸",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "绘制任意尺寸",
+			"width": "宽度",
+			"height": "高度"
+		},
+		"mindmap": {
+			"rootDefault": "中心主题",
+			"topicDefault": "主题 {{index}}",
+			"topicLabel": "主题",
+			"topicPlaceholder": "输入主题",
+			"style": "思维导图样式",
+			"layout": "布局",
+			"styles": {
+				"canopy": "卡片",
+				"outline": "线框",
+				"branches": "分支",
+				"sketch": "草图"
+			},
+			"layouts": {
+				"right": "向右",
+				"left": "向左",
+				"balanced": "两侧"
+			},
+			"topic": "主题",
+			"addChild": "添加子主题",
+			"addSibling": "在下方添加主题",
+			"collapse": "收起",
+			"expand": "展开",
+			"deleteTopic": "删除主题",
+			"topicToTask": "转换为任务",
+			"branchToTasks": "将分支转换为任务",
+			"tasksDescription": "每个主题都会成为你所选列中的一个任务。思维导图会保留其主题，新的任务卡片会放在它旁边。",
+			"outline": "大纲",
+			"copyMarkdown": "复制为 Markdown",
+			"downloadMarkdown": "下载 Markdown",
+			"copied": "大纲已复制",
+			"fileName": "思维导图",
+			"turnInto": "转换为思维导图",
+			"aiMenu": "用思维导图头脑风暴",
+			"aiTitle": "用思维导图头脑风暴",
+			"aiDescription": "描述一个主题，即可得到一张想法思维导图。编辑主题后，再将导图添加到白板。",
+			"aiBranches": "主要分支",
+			"aiTopics": "建议的主题",
+			"aiTopicLabel": "主题 {{index}}，第 {{depth}} 级",
+			"aiRemoveTopic": "移除主题 {{index}} 及其子主题",
+			"aiAccept": "添加思维导图",
+			"aiAdded_other": "已添加包含 {{count}} 个主题的思维导图",
+			"help": {
+				"addChild": "添加子主题",
+				"addSibling": "在下方添加主题",
+				"move": "在主题之间移动",
+				"parent": "转到上级主题",
+				"edit": "编辑主题",
+				"remove": "删除主题及其子主题",
+				"fold": "收起或展开分支",
+				"drag": "将主题移到另一个分支"
+			}
 		}
 	},
 	"projectTemplates": {

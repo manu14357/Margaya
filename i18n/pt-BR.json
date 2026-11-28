@@ -339,6 +339,7 @@
 				"description": "Seu trabalho está seguro. Tente novamente em instantes.",
 				"errorId": "ID do erro {{id}}",
 				"goHome": "Ir para o início",
+				"goBack": "Voltar",
 				"reload": "Recarregar",
 				"title": "Não foi possível carregar",
 				"troubleshooting": "O que verificar",
@@ -432,6 +433,74 @@
 			"wireframe": "Aramado",
 			"resetView": "Redefinir visão",
 			"modelHint": "Arraste para girar, role para dar zoom e arraste com o botão direito para mover."
+		},
+		"commentThreads": {
+			"title": "Comentários",
+			"placeholder": "Adicione um comentário…",
+			"pagePlaceholder": "Comente a página inteira…",
+			"boardPlaceholder": "Comente o quadro inteiro…",
+			"replyPlaceholder": "Responder…",
+			"add": "Comentar",
+			"reply": "Responder",
+			"save": "Salvar",
+			"cancel": "Cancelar",
+			"edit": "Editar",
+			"delete": "Excluir",
+			"deleteThread": "Excluir conversa",
+			"edited": "editado",
+			"deletedUser": "Usuário excluído",
+			"commentMenu": "Mais ações para este comentário",
+			"threadLabel": "Conversa iniciada por {{name}}",
+			"resolve": "Resolver",
+			"reopen": "Reabrir",
+			"resolvedBadge": "Resolvida",
+			"resolvedBy": "Resolvida por {{name}}",
+			"commentOnSelection": "Comentar",
+			"commentOnBlock": "Comentar o bloco",
+			"emptyTitle": "Nenhum comentário ainda",
+			"emptyFiltered": "Nenhuma conversa aqui",
+			"emptyDescription": "Os comentários ficam dentro do espaço de trabalho. Links públicos não os mostram.",
+			"loadError": "Não foi possível carregar os comentários",
+			"retry": "Tentar novamente",
+			"boardButton": "Comentários",
+			"boardButtonCount_one": "Comentários, {{count}} conversa aberta",
+			"boardButtonCount_many": "Comentários, {{count}} de conversas abertas",
+			"boardButtonCount_other": "Comentários, {{count}} conversas abertas",
+			"boardDescription": "Conversas neste quadro, nos elementos dele e em pontos fixados.",
+			"boardArchivedNote": "Este quadro branco está arquivado. Restaure-o para comentar.",
+			"dropPin": "Fixar um alfinete",
+			"placeHint": "Clique no quadro ou em um elemento para comentar. Esc cancela.",
+			"pinLabel_one": "Comentário de {{name}}, {{count}} comentário",
+			"pinLabel_many": "Comentário de {{name}}, {{count}} de comentários",
+			"pinLabel_other": "Comentário de {{name}}, {{count}} comentários",
+			"deleteTitle": "Excluir este comentário?",
+			"deleteDescription": "Ele é removido para todos. Não é possível desfazer.",
+			"deleteThreadTitle": "Excluir esta conversa?",
+			"deleteThreadDescription": "A conversa e todas as respostas são removidas para todos. Não é possível desfazer.",
+			"filters": {
+				"label": "Mostrar conversas",
+				"open": "Abertas",
+				"resolved": "Resolvidas",
+				"mine": "Minhas",
+				"all": "Todas"
+			},
+			"anchors": {
+				"whole": "Na página ou no quadro inteiro",
+				"block": "Em um bloco",
+				"element": "Em um elemento",
+				"point": "Fixada no quadro",
+				"detached": "O texto ou elemento comentado foi removido"
+			},
+			"toasts": {
+				"empty": "Escreva algo primeiro",
+				"addError": "Não foi possível adicionar o comentário",
+				"replyError": "Não foi possível enviar a resposta",
+				"saveError": "Não foi possível salvar o comentário",
+				"deleteError": "Não foi possível excluir",
+				"resolveError": "Não foi possível atualizar a conversa",
+				"reactError": "Não foi possível atualizar a reação"
+			},
+			"openBoard": "Abrir quadro branco"
 		}
 	},
 	"auth": {
@@ -634,6 +703,7 @@
 			"projectTitle": "Comece seu primeiro projeto",
 			"sendInvite": "Convidar",
 			"skip": "Pular por enquanto",
+			"signOut": "Sair",
 			"stepPrefix": "Etapa {{current}} de {{total}}:",
 			"stepNames": {
 				"workspace": "Nome",
@@ -4309,7 +4379,8 @@
 				"comment": "Comentários",
 				"activity": "Atividades",
 				"fallback": "Resultados",
-				"page": "Páginas"
+				"page": "Páginas",
+				"whiteboard": "Quadros brancos"
 			}
 		},
 		"userMenu": {
@@ -4333,6 +4404,8 @@
 			"settingsTitle": "Configurações",
 			"settingsWorkspaceTab": "Espaço de trabalho",
 			"settingsInstanceTab": "Instância",
+			"workspaceNotFoundTitle": "Este espaço de trabalho não foi encontrado",
+			"workspaceNotFoundDescription": "Ele pode ter sido excluído, ou você não é membro dele.",
 			"settingsNotFoundBack": "Configurações da conta",
 			"settingsNotFoundDescription": "Se o Margaya acabou de ser atualizado, recarregue a página para carregar a versão mais recente.",
 			"settingsNotFoundReload": "Recarregar",
@@ -4611,6 +4684,14 @@
 			"page_updated": {
 				"title": "{{editorName}} editou uma página",
 				"content": "{{editorName}} editou {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} mencionou você",
+				"content": "{{mentionerName}} mencionou você em {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} comentou",
+				"content": "{{commenterName}} comentou em {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4742,7 +4823,11 @@
 				"page_comment": "comentou em uma página",
 				"page_comment_titled": "comentou em {{pageTitle}}",
 				"page_updated": "editou uma página que você segue",
-				"page_updated_titled": "editou {{pageTitle}}"
+				"page_updated_titled": "editou {{pageTitle}}",
+				"whiteboard_mention": "mencionou você em um quadro branco",
+				"whiteboard_mention_titled": "mencionou você em {{whiteboardTitle}}",
+				"whiteboard_comment": "comentou em um quadro branco",
+				"whiteboard_comment_titled": "comentou em {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "Exibindo notificações arquivadas",
@@ -5323,9 +5408,10 @@
 					"submit": "Incorporar",
 					"errors": {
 						"invalidUrl": "Digite uma URL válida",
-						"onlyYoutube": "Somente links do YouTube podem ser incorporados."
+						"onlyYoutube": "Somente links do YouTube podem ser incorporados.",
+						"unsupported": "Este link não pode ser incorporado. Use um link de um site de vídeo compatível ou de um arquivo de áudio ou vídeo."
 					},
-					"onlyYoutubeInline": "Somente URLs do YouTube podem ser incorporadas. Use o modo de link."
+					"unsupportedInline": "Este link não pode ser exibido aqui."
 				},
 				"mermaid": {
 					"renderFailed": "Não foi possível renderizar o diagrama Mermaid"
@@ -5958,6 +6044,7 @@
 				"moveColumnLeft": "Mover coluna para a esquerda",
 				"moveColumnRight": "Mover coluna para a direita",
 				"toggleHeaderRow": "Linha de cabeçalho",
+				"toolbar": "Ferramentas de tabela",
 				"fullWidth": "Largura total",
 				"dragRow": "Linha {{index}}",
 				"dragColumn": "Coluna {{index}}",
@@ -6465,7 +6552,7 @@
 		},
 		"search": {
 			"pageTitle": "Buscar",
-			"backToDashboard": "Voltar ao painel",
+			"backToDashboard": "Voltar ao Início",
 			"placeholder": "Buscar tarefas por título ou ID curto (ex.: DEP-23)...",
 			"hint": "Busque em todos os projetos deste espaço de trabalho. Use IDs curtos como DEP-23 para encontrar tarefas específicas.",
 			"searching": "Buscando...",
@@ -6487,6 +6574,7 @@
 			"pageTitle": "Criar espaço de trabalho",
 			"heading": "Criar um novo espaço de trabalho",
 			"subtitle": "Espaços de trabalho são ambientes compartilhados onde as equipes podem trabalhar em projetos, ciclos e issues.",
+			"nameLabel": "Nome do espaço de trabalho",
 			"namePlaceholder": "Digite o nome do espaço de trabalho",
 			"descriptionLabel": "Descrição (opcional)",
 			"descriptionPlaceholder": "Adicione uma descrição para o seu espaço de trabalho",
@@ -6646,6 +6734,7 @@
 			"removeDialogAccessNote": "Se este for o único espaço de trabalho dessa pessoa, a sessão dela também será encerrada e as chaves de API deixarão de funcionar."
 		},
 		"profile": {
+			"backToMembers": "Voltar para os membros",
 			"emptyActivity": "Nenhuma atividade ainda",
 			"emptyAssigned": "Nada está atribuído a esta pessoa",
 			"joined": "Entrou em {{date}}",
@@ -9665,7 +9754,13 @@
 			"completionDetail": "{{completed}} de {{committed}}",
 			"cyclesRunning": "Ciclos em andamento",
 			"members": "Membros",
-			"membersDetail": "{{admins}} administradores · {{viewers}} observadores",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} administrador",
+			"adminCount_many": "{{count}} administradores",
+			"adminCount_other": "{{count}} administradores",
+			"viewerCount_one": "{{count}} observador",
+			"viewerCount_many": "{{count}} observadores",
+			"viewerCount_other": "{{count}} observadores",
 			"modulesInProgress": "Módulos em andamento",
 			"modulesTotal": "{{count}} no total",
 			"openRequests": "Solicitações abertas",
@@ -10033,7 +10128,8 @@
 			"mention": "@alguém",
 			"task": "uma tarefa vinculada",
 			"file": "um arquivo anexado",
-			"page": "outra página"
+			"page": "outra página",
+			"whiteboard": "um quadro branco"
 		},
 		"section": {
 			"title": "Páginas"
@@ -10043,6 +10139,7 @@
 			"newPage": "Nova página",
 			"tabs": {
 				"archived": "Arquivadas",
+				"journal": "Diário",
 				"private": "Privadas",
 				"public": "Públicas"
 			},
@@ -10188,8 +10285,67 @@
 				"unavailable": "Página privada ou excluída"
 			},
 			"pageLinkPicker": {
-				"empty": "Nenhuma página encontrada",
 				"search": "Buscar páginas"
+			},
+			"colors": {
+				"menu": "Cor",
+				"gray": "Cinza",
+				"brown": "Marrom",
+				"red": "Vermelho",
+				"orange": "Laranja",
+				"yellow": "Amarelo",
+				"green": "Verde",
+				"teal": "Verde-azulado",
+				"blue": "Azul",
+				"purple": "Roxo",
+				"pink": "Rosa"
+			},
+			"toggle": {
+				"expand": "Expandir",
+				"collapse": "Recolher"
+			},
+			"block": {
+				"turnInto": "Transformar em",
+				"align": "Alinhamento",
+				"turnIntoDatabase": "Transformar em banco de dados"
+			},
+			"references": {
+				"label": "Vincular um membro, uma página ou uma tarefa",
+				"groups": {
+					"members": "Membros",
+					"pages": "Páginas",
+					"tasks": "Tarefas"
+				},
+				"create": "Criar página “{{title}}”",
+				"createFailed": "Não foi possível criar a página.",
+				"searching": "Buscando…",
+				"empty": "Nenhum resultado",
+				"searchTasks": "Buscar tarefas"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Cole um link",
+				"create": "Criar cartão",
+				"open": "Abrir link",
+				"refresh": "Atualizar prévia",
+				"toLink": "Transformar em link",
+				"unavailable": "Não foi possível ler a prévia deste link.",
+				"previewFailed": "Não foi possível ler a prévia deste link, então o cartão mostra o endereço. Use Atualizar prévia no cartão para tentar de novo."
+			},
+			"math": {
+				"placeholder": "Adicionar uma equação",
+				"inlinePlaceholder": "Equação",
+				"edit": "Editar equação",
+				"source": "Equação em TeX",
+				"blockHint": "Ctrl+Enter para concluir, Esc para cancelar",
+				"inlineHint": "Enter para concluir, Esc para cancelar",
+				"invalid": "Esta equação não pode ser exibida. Verifique o TeX."
+			},
+			"date": {
+				"empty": "Sem data",
+				"change": "Alterar data, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Link para o bloco copiado"
 			},
 			"placeholder": "Escreva algo ou pressione / para ver os comandos",
 			"slash": {
@@ -10198,8 +10354,101 @@
 					"heading-1": "Título 1",
 					"heading-2": "Título 2",
 					"heading-3": "Título 3",
-					"page-link": "Link para página"
+					"page-link": "Link para página",
+					"heading-4": "Título 4",
+					"heading-5": "Título 5",
+					"heading-6": "Título 6",
+					"other-headings": "Outros títulos",
+					"toggle": "Lista recolhível",
+					"bold": "Negrito",
+					"italic": "Itálico",
+					"underline": "Sublinhado",
+					"strike": "Tachado",
+					"inline-code": "Código inline",
+					"text-color": "Cor do texto",
+					"text-color-default": "Texto padrão",
+					"text-color-item": "Texto: {{color}}",
+					"highlight": "Realce",
+					"highlight-none": "Sem realce",
+					"highlight-item": "Fundo: {{color}}",
+					"align-left": "Alinhar à esquerda",
+					"align-center": "Centralizar",
+					"align-right": "Alinhar à direita",
+					"new-subpage": "Nova subpágina",
+					"task-link": "Link para tarefa",
+					"image": "Imagem",
+					"bookmark": "Favorito",
+					"embed": "Incorporar",
+					"equation": "Equação",
+					"inline-equation": "Equação inline",
+					"mermaid": "Diagrama Mermaid",
+					"today": "Hoje",
+					"tomorrow": "Amanhã",
+					"yesterday": "Ontem",
+					"pick-date": "Escolher uma data",
+					"copy-block-link": "Copiar link para o bloco",
+					"whiteboard-embed": "Incorporar quadro branco",
+					"whiteboard-new": "Novo quadro branco",
+					"synced-page": "Página sincronizada"
+				},
+				"ariaLabel": "Comandos",
+				"groups": {
+					"basic": "Básico",
+					"ai": "IA",
+					"list": "Listas",
+					"style": "Estilo",
+					"align": "Alinhamento",
+					"page": "Página",
+					"content": "Conteúdo e mídia",
+					"whiteboard": "Elementos do quadro branco",
+					"date": "Data",
+					"database": "Banco de dados",
+					"actions": "Ações"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Incorporar um quadro branco",
+				"pickerDescription": "Mostre na página um quadro branco deste projeto. A prévia acompanha cada alteração.",
+				"pickFrame": "Mostre o quadro inteiro ou apenas uma das molduras.",
+				"searchPlaceholder": "Buscar quadros brancos",
+				"results": "Quadros brancos",
+				"noResults": "Nenhum quadro branco encontrado",
+				"loadFailed": "Não foi possível carregar os quadros brancos",
+				"wholeBoard": "Quadro inteiro",
+				"frames": "Molduras",
+				"noFrames": "Este quadro não tem molduras",
+				"framesFailed": "Não foi possível carregar as molduras",
+				"back": "Voltar",
+				"untitledFrame": "Moldura sem título",
+				"open": "Abrir",
+				"openNamed": "Abrir {{title}}",
+				"previewAlt": "Prévia de {{title}}",
+				"previewFailed": "Não foi possível carregar a prévia",
+				"empty": "Este quadro branco está vazio",
+				"unavailable": "Quadro branco indisponível",
+				"unavailableHint": "Ele foi arquivado ou excluído, ou você não tem acesso a ele.",
+				"createFailed": "Não foi possível criar o quadro branco",
+				"createTitle": "Novo quadro branco",
+				"createDescription": "Dê um nome ao quadro. Ele é adicionado a este projeto e mostrado aqui na página.",
+				"createLabel": "Nome",
+				"createSubmit": "Criar"
+			},
+			"syncedPage": {
+				"pickerTitle": "Sincronizar uma página",
+				"pickerDescription": "Mostre aqui outra página deste projeto. O conteúdo continua naquela página e é atualizado ao vivo.",
+				"searchPlaceholder": "Buscar páginas",
+				"results": "Páginas",
+				"noResults": "Nenhuma página encontrada",
+				"loadFailed": "Não foi possível carregar as páginas",
+				"cancel": "Cancelar",
+				"from": "Sincronizado de {{title}}",
+				"contentLabel": "Conteúdo sincronizado de {{title}}",
+				"openOriginal": "Abrir original",
+				"unavailable": "Conteúdo sincronizado indisponível",
+				"unavailableHint": "A página foi arquivada ou excluída, ou você não tem acesso a ela.",
+				"cycle": "Esta página já é mostrada aqui",
+				"cycleHint": "Um bloco sincronizado não pode mostrar uma página que o contém.",
+				"tooDeep": "Os blocos sincronizados estão aninhados demais para serem mostrados aqui. Abra a página para lê-la."
 			},
 			"titleAria": "Título da página",
 			"titlePlaceholder": "Sem título"
@@ -10238,6 +10487,11 @@
 			"offline": "Offline",
 			"offlineHint": "Você pode continuar editando. As alterações são sincronizadas quando a conexão voltar.",
 			"retry": "Tentar novamente",
+			"syncing": "Sincronizando…",
+			"syncingHint": "Enviando as alterações feitas enquanto você estava offline.",
+			"synced": "Sincronizada",
+			"offlinePendingSavedHint": "Suas alterações estão salvas neste dispositivo e são sincronizadas quando a conexão voltar.",
+			"offlinePendingHint": "Suas alterações são sincronizadas quando a conexão voltar. Mantenha esta aba aberta até lá.",
 			"saved": "Salva"
 		},
 		"collab": {
@@ -10335,7 +10589,8 @@
 				"last30": "Últimos 30 dias",
 				"older": "Há mais de 30 dias"
 			},
-			"remove": "Remover o filtro {{filter}}"
+			"remove": "Remover o filtro {{filter}}",
+			"tags": "Marcadores"
 		},
 		"detail": {
 			"unlocked": "Desbloqueada",
@@ -10347,28 +10602,8 @@
 			"createPage": "Criar página"
 		},
 		"comments": {
-			"placeholder": "Adicione um comentário…",
-			"add": "Comentar",
-			"save": "Salvar",
-			"cancel": "Cancelar",
-			"emptyTitle": "Nenhum comentário ainda",
-			"emptyDescription": "Os comentários aqui ficam dentro do espaço de trabalho. Os links públicos não os mostram.",
 			"archivedNote": "Esta página está arquivada. Restaure-a para comentar.",
-			"loadError": "Não foi possível carregar os comentários",
-			"retry": "Tentar novamente",
-			"deletedUser": "Usuário excluído",
-			"edited": "editado",
-			"menuAria": "Mais ações para este comentário",
-			"edit": "Editar",
-			"delete": "Excluir",
-			"deleteTitle": "Excluir este comentário?",
-			"deleteDescription": "Ele é excluído para todos. Isso não pode ser desfeito.",
-			"toasts": {
-				"empty": "Escreva algo primeiro",
-				"addError": "Não foi possível adicionar o comentário",
-				"saveError": "Não foi possível salvar o comentário",
-				"deleteError": "Não foi possível excluir o comentário"
-			}
+			"offline": "Você está offline. Poderá comentar de novo quando a conexão voltar."
 		},
 		"watch": {
 			"watch": "Seguir página",
@@ -10376,9 +10611,462 @@
 			"watchHint": "Receba notificações de comentários e alterações",
 			"watchingHint": "Você recebe notificações de comentários e alterações",
 			"error": "Não foi possível alterar o acompanhamento desta página"
+		},
+		"database": {
+			"ariaLabel": "Banco de dados",
+			"titleLabel": "Nome do banco de dados",
+			"titlePlaceholder": "Banco de dados sem título",
+			"empty": "Nenhuma linha corresponde a esta visualização.",
+			"noRows": "Nenhuma linha ainda.",
+			"slash": {
+				"table": "Visualização em tabela",
+				"kanban": "Visualização Kanban",
+				"calendar": "Visualização em calendário"
+			},
+			"defaults": {
+				"name": "Nome",
+				"status": "Status",
+				"todo": "A fazer",
+				"inProgress": "Em andamento",
+				"done": "Concluído",
+				"date": "Data",
+				"property": "Propriedade",
+				"endDate": "Data de término",
+				"column": "Coluna {{index}}"
+			},
+			"types": {
+				"title": "Título",
+				"text": "Texto",
+				"number": "Número",
+				"select": "Seleção",
+				"multiSelect": "Seleção múltipla",
+				"checkbox": "Caixa de seleção",
+				"date": "Data",
+				"progress": "Progresso",
+				"url": "Endereço URL",
+				"member": "Membro",
+				"createdTime": "Data de criação"
+			},
+			"views": {
+				"label": "Visualizações",
+				"table": "Tabela",
+				"kanban": "Kanban",
+				"calendar": "Calendário",
+				"add": "Adicionar visualização",
+				"menu": "Opções da visualização {{name}}",
+				"name": "Nome da visualização",
+				"rename": "Renomear",
+				"duplicate": "Duplicar",
+				"delete": "Excluir visualização",
+				"copyName": "{{name}} (cópia)"
+			},
+			"numberFormat": {
+				"label": "Formato do número",
+				"plain": "Número",
+				"percent": "Porcentagem",
+				"currency": "Moeda"
+			},
+			"operators": {
+				"is": "é",
+				"isNot": "não é",
+				"contains": "contém",
+				"notContains": "não contém",
+				"startsWith": "começa com",
+				"endsWith": "termina com",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "é antes de",
+				"after": "é depois de",
+				"on": "é em",
+				"checked": "está marcado",
+				"unchecked": "está desmarcado",
+				"isAnyOf": "é qualquer um de",
+				"isNoneOf": "não é nenhum de",
+				"containsAny": "contém qualquer um de",
+				"containsAll": "contém todos de",
+				"containsNone": "não contém nenhum de",
+				"notContainsAll": "não contém todos de",
+				"isEmpty": "está vazio",
+				"isNotEmpty": "não está vazio"
+			},
+			"stats": {
+				"calculate": "Calcular",
+				"menu": "Estatística de {{name}}",
+				"none": "Nenhuma",
+				"count": "Contagem",
+				"countValues": "Valores",
+				"countUnique": "Únicos",
+				"countEmpty": "Vazios",
+				"countNotEmpty": "Não vazios",
+				"percentEmpty": "% vazios",
+				"percentNotEmpty": "% não vazios",
+				"sum": "Soma",
+				"average": "Média",
+				"median": "Mediana",
+				"min": "Mín.",
+				"max": "Máx.",
+				"range": "Amplitude",
+				"countChecked": "Marcados",
+				"countUnchecked": "Desmarcados",
+				"percentChecked": "% marcados"
+			},
+			"group": {
+				"by": "Agrupar por",
+				"none": "Sem agrupamento",
+				"bucket": "Agrupar datas por",
+				"day": "Dia",
+				"week": "Semana",
+				"month": "Mês",
+				"year": "Ano",
+				"hideEmpty": "Ocultar grupos vazios",
+				"noValue": "Sem {{property}}",
+				"noValueShort": "Sem valor",
+				"checked": "Marcado",
+				"unchecked": "Desmarcado",
+				"weekOf": "Semana de {{date}}",
+				"toggle": "Mostrar ou ocultar este grupo"
+			},
+			"colors": {
+				"gray": "Cinza",
+				"green": "Verde",
+				"blue": "Azul",
+				"purple": "Roxo",
+				"pink": "Rosa",
+				"orange": "Laranja",
+				"teal": "Verde-azulado",
+				"red": "Vermelho",
+				"indigo": "Anil"
+			},
+			"toolbar": {
+				"search": "Buscar",
+				"filter": "Filtrar",
+				"sort": "Ordenar",
+				"group": "Agrupar",
+				"properties": "Propriedades",
+				"new": "Novo",
+				"filterCount_one": "{{count}} filtro",
+				"filterCount_many": "{{count}} filtros",
+				"filterCount_other": "{{count}} filtros",
+				"sortCount_one": "{{count}} ordenação",
+				"sortCount_many": "{{count}} ordenações",
+				"sortCount_other": "{{count}} ordenações"
+			},
+			"filter": {
+				"where": "Onde",
+				"and": "E",
+				"or": "Ou",
+				"mode": "Correspondência",
+				"property": "Propriedade",
+				"operator": "Condição",
+				"value": "Valor",
+				"remove": "Remover",
+				"addCondition": "Adicionar condição",
+				"addGroup": "Adicionar grupo",
+				"clear": "Limpar filtros"
+			},
+			"sort": {
+				"empty": "Sem ordenação. As linhas mantêm a própria ordem.",
+				"property": "Ordenar por",
+				"direction": "Direção",
+				"ascending": "Crescente",
+				"descending": "Decrescente",
+				"remove": "Remover ordenação",
+				"add": "Adicionar ordenação"
+			},
+			"property": {
+				"name": "Nome da propriedade",
+				"type": "Tipo: {{type}}",
+				"changeType": "Alterar tipo",
+				"current": "(atual)",
+				"editOptions": "Editar opções",
+				"sortAscending": "Ordem crescente",
+				"sortDescending": "Ordem decrescente",
+				"filter": "Filtrar por esta propriedade",
+				"hide": "Ocultar na visualização",
+				"hideNamed": "Ocultar {{name}}",
+				"show": "Mostrar {{name}}",
+				"insertLeft": "Inserir à esquerda",
+				"insertRight": "Inserir à direita",
+				"moveLeft": "Mover para a esquerda",
+				"moveRight": "Mover para a direita",
+				"duplicate": "Duplicar",
+				"copyName": "{{name}} (cópia)",
+				"delete": "Excluir propriedade",
+				"add": "Adicionar uma propriedade",
+				"menu": "Opções de {{name}}",
+				"resize": "Redimensionar {{name}}"
+			},
+			"options": {
+				"add": "Adicionar uma opção",
+				"create": "Criar “{{name}}”",
+				"edit": "Editar {{option}}",
+				"empty": "Ainda não há opções. Digite para criar uma.",
+				"name": "Nome da opção",
+				"color": "Cor",
+				"delete": "Excluir",
+				"done": "Concluído"
+			},
+			"cell": {
+				"edit": "Editar célula",
+				"editNamed": "Editar {{name}}",
+				"searchOrCreate": "Buscar ou criar uma opção",
+				"searchPeople": "Buscar pessoas",
+				"noPeople": "Ninguém encontrado.",
+				"removeValue": "Remover {{value}}",
+				"clearDate": "Limpar data",
+				"empty": "Vazio"
+			},
+			"row": {
+				"add": "Nova linha",
+				"menu": "Opções da linha",
+				"expand": "Abrir detalhes da linha",
+				"openPage": "Abrir como página",
+				"openFailed": "Não foi possível abrir esta linha como página.",
+				"insertAbove": "Inserir acima",
+				"insertBelow": "Inserir abaixo",
+				"moveUp": "Mover para cima",
+				"moveDown": "Mover para baixo",
+				"moveSorted": "Remova a ordenação para mover linhas manualmente.",
+				"duplicate": "Duplicar",
+				"delete": "Excluir linha",
+				"untitled": "Sem título",
+				"dialogDescription": "Todas as propriedades desta linha.",
+				"nameLabel": "Nome da linha",
+				"namePlaceholder": "Digite um nome",
+				"rename": "Renomear",
+				"openOrRename": "Clique para abrir, clique duas vezes para renomear"
+			},
+			"kanban": {
+				"card": "Cartão",
+				"addCard": "Novo cartão",
+				"needsGroup": "Uma visualização Kanban agrupa os cartões por uma propriedade de seleção, seleção múltipla, caixa de seleção ou membro. Escolha uma:",
+				"addStatus": "Adicionar uma propriedade Status"
+			},
+			"calendar": {
+				"dateProperty": "Mostrar por data",
+				"needsDate": "Uma visualização em calendário posiciona as linhas por uma propriedade de data. Escolha uma:",
+				"addDate": "Adicionar uma propriedade Data",
+				"today": "Hoje",
+				"previous": "Mês anterior",
+				"next": "Próximo mês",
+				"addOn": "Nova linha em {{date}}",
+				"undated_one": "{{count}} linha sem data",
+				"undated_many": "{{count}} de linhas sem data",
+				"undated_other": "{{count}} linhas sem data",
+				"span": "{{start}} a {{end}}",
+				"resizeStart": "Arraste para mudar a data de início",
+				"resizeEnd": "Arraste para mudar a data de término",
+				"endDateProperty": "Data de término",
+				"noEndDate": "Nenhuma (itens de um dia)",
+				"addEndDate": "Adicionar uma propriedade Data de término",
+				"undatedHelp": "Abra uma linha para dar uma data a ela",
+				"showDay": "Mostrar {{date}}",
+				"addOnDay": "Nova linha",
+				"nothingOnDay": "Nada neste dia."
+			},
+			"titleHint": "Clique para renomear",
+			"rowPage": {
+				"label": "Propriedades da linha",
+				"source": "Linha em",
+				"noProperties": "Este banco de dados não tem outras propriedades."
+			},
+			"block": {
+				"menu": "Opções do banco de dados",
+				"delete": "Excluir banco de dados",
+				"deleted": "Banco de dados excluído"
+			}
+		},
+		"tags": {
+			"label": "Marcadores",
+			"addTag": "Adicionar marcador",
+			"editTags": "Editar marcadores",
+			"remove": "Remover o marcador {{tag}}",
+			"search": "Buscar marcadores",
+			"searchOrCreate": "Buscar ou criar um marcador",
+			"none": "Nenhum marcador ainda",
+			"create": "Criar “{{name}}”",
+			"createError": "Não foi possível criar o marcador",
+			"saveError": "Não foi possível atualizar os marcadores da página",
+			"manage": "Gerenciar marcadores",
+			"managerTitle": "Marcadores de página",
+			"managerDescription": "Os marcadores são compartilhados por todos os projetos deste espaço de trabalho. Renomear um marcador ou mudar a cor dele altera-o em todas as páginas.",
+			"newPlaceholder": "Nome do novo marcador",
+			"add": "Adicionar",
+			"loadError": "Não foi possível carregar os marcadores",
+			"emptyManager": "Nenhum marcador ainda. Crie um aqui ou a partir de uma página.",
+			"rename": "Renomear o marcador {{tag}}",
+			"updateError": "Não foi possível atualizar o marcador",
+			"color": "Cor do marcador",
+			"changeColor": "Mudar a cor de {{tag}}",
+			"delete": "Excluir o marcador {{tag}}",
+			"confirmDelete": "Excluir de todas as páginas",
+			"deleted": "Marcador excluído",
+			"deleteError": "Não foi possível excluir o marcador",
+			"more_one": "+{{count}} mais",
+			"more_many": "+{{count}} mais",
+			"more_other": "+{{count}} mais",
+			"colors": {
+				"gray": "Pedra",
+				"darkGray": "Ardósia",
+				"purple": "Lavanda",
+				"teal": "Sálvia",
+				"green": "Floresta",
+				"yellow": "Âmbar",
+				"orange": "Terracota",
+				"pink": "Rosa",
+				"red": "Carmesim"
+			}
+		},
+		"journal": {
+			"title": "Diário",
+			"todays": "Diário de hoje",
+			"today": "Hoje",
+			"goToToday": "Ir para hoje",
+			"previousDay": "Dia anterior",
+			"nextDay": "Próximo dia",
+			"dayWithEntry": "{{date}}, tem uma entrada no diário",
+			"openEntry": "Abrir",
+			"noEntry": "Nenhuma entrada neste dia",
+			"noEntryDescription": "Comece uma nota diária privada para este dia. Você pode compartilhá-la depois.",
+			"noEntryReadOnly": "Você pode ler as entradas do diário, mas não pode começar novas.",
+			"startToday": "Começar a entrada de hoje",
+			"startDay": "Começar a entrada deste dia",
+			"recent": "Entradas recentes",
+			"emptyRecent": "Suas entradas do diário neste projeto aparecerão aqui.",
+			"entryFor": "Diário · {{date}}",
+			"calendar": "Calendário",
+			"openDay": "Abrir meu diário deste dia",
+			"openDayChip": "{{date}}: abrir meu diário deste dia",
+			"openError": "Não foi possível abrir a entrada do diário"
+		},
+		"collections": {
+			"title": "Coleções",
+			"sidebarEmpty": "Salve listas de páginas por marcador, pessoa ou projeto.",
+			"newTitle": "Nova coleção",
+			"editTitle": "Editar coleção",
+			"dialogDescription": "Uma coleção lista as páginas de todos os projetos que atendem a todas as regras definidas, além das páginas que você adiciona manualmente.",
+			"name": "Nome",
+			"rules": {
+				"tags": "Com os marcadores",
+				"noTags": "Ainda não há marcadores neste espaço de trabalho.",
+				"tagMode": "Correspondência de marcadores",
+				"anyTag": "Qualquer um destes marcadores",
+				"allTags": "Todos estes marcadores",
+				"createdBy": "Criado por",
+				"noPeople": "Nenhum membro para escolher.",
+				"projects": "Nos projetos",
+				"noProjects": "Nenhum projeto tem Páginas ativadas.",
+				"updated": "Atualizado"
+			},
+			"updated": {
+				"any": "Qualquer data",
+				"last7": "Últimos 7 dias",
+				"last30": "Últimos 30 dias",
+				"last90": "Últimos 90 dias"
+			},
+			"rulesHint": "Deixe todas as regras vazias para manter só as páginas que você adiciona manualmente.",
+			"create": "Criar coleção",
+			"save": "Salvar",
+			"createdToast": "Coleção criada",
+			"savedToast": "Coleção salva",
+			"saveError": "Não foi possível salvar a coleção",
+			"addToCollection": "Adicionar à coleção",
+			"removePage": "Remover {{title}} desta coleção",
+			"notFound": "Esta coleção não existe ou não é sua",
+			"loadError": "Não foi possível carregar a coleção",
+			"empty": "Nenhuma página nesta coleção",
+			"emptyDescription": "Altere as regras ou adicione páginas pelo cabeçalho delas.",
+			"editRules": "Editar regras",
+			"delete": "Excluir coleção",
+			"deleteTitle": "Excluir esta coleção?",
+			"deleteDescription": "“{{name}}” será removida da sua barra lateral. As páginas continuam onde estão.",
+			"deletedToast": "Coleção excluída",
+			"deleteError": "Não foi possível excluir a coleção",
+			"leftOut_one": "{{count}} página deixada de fora manualmente",
+			"leftOut_many": "{{count}} de páginas deixadas de fora manualmente",
+			"leftOut_other": "{{count}} páginas deixadas de fora manualmente",
+			"restoreAll": "Trazer de volta"
+		},
+		"canvas": {
+			"switchLabel": "Ver como",
+			"page": "Página",
+			"canvas": "Tela",
+			"loadError": "Não foi possível carregar a tela desta página",
+			"createError": "Não foi possível abrir esta página como tela",
+			"retry": "Tentar novamente",
+			"unavailableTitle": "A tela não está disponível aqui",
+			"unavailableDescription": "Os quadros brancos estão desativados neste projeto, ou você não tem acesso a quadros brancos.",
+			"noCanvasTitle": "Nenhuma tela ainda",
+			"noCanvasDescription": "Quem pode editar esta página pode abri-la como tela.",
+			"lockedCanUnlock": "Esta página está bloqueada. Desbloqueie-a para abri-la como tela.",
+			"lockedDescription": "Esta página está bloqueada. Ela poderá ser aberta como tela quando alguém a desbloquear.",
+			"unlock": "Desbloquear página",
+			"addNote": "Adicionar nota da página",
+			"openInPage": "Abrir na visualização de página",
+			"openBoard": "Abrir como quadro",
+			"close": "Fechar",
+			"noteLabel": "Editando {{title}} na tela",
+			"create": "Criar tela"
+		},
+		"screen": {
+			"backToList": "Voltar às páginas"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Histórico de versões",
+			"title": "Histórico de versões",
+			"description": "Uma versão é guardada automaticamente antes de cada sessão de edição, no máximo a cada 10 minutos. Salve uma você mesmo para marcar um ponto que quer manter.",
+			"current": "Quadro atual",
+			"currentHint": "Como está agora, com as edições mais recentes de todos",
+			"save": "Salvar versão",
+			"nameLabel": "Nome da versão",
+			"namePlaceholder": "Dê um nome a esta versão (opcional)",
+			"saveConfirm": "Salvar",
+			"cancel": "Cancelar",
+			"saved": "Versão salva",
+			"saveError": "Não foi possível salvar a versão",
+			"empty": "Nenhuma versão ainda. Uma é guardada automaticamente quando alguém edita o quadro depois de uma pausa.",
+			"loadError": "Não foi possível carregar as versões.",
+			"others_one": "e mais {{count}} pessoa",
+			"others_many": "e mais {{count}} de pessoas",
+			"others_other": "e mais {{count}} pessoas",
+			"elements_one": "{{count}} elemento",
+			"elements_many": "{{count}} de elementos",
+			"elements_other": "{{count}} elementos",
+			"compare": "Comparar",
+			"showVersion": "Esta versão",
+			"showCurrent": "Quadro atual",
+			"previewRegion": "Prévia da versão",
+			"selectHint": "Escolha uma versão para vê-la e compará-la com o quadro.",
+			"asOf": "O quadro em {{date}} ({{relative}})",
+			"restoredFrom": "Restaurado da versão de {{date}}",
+			"previewAlt": "O quadro em {{date}}",
+			"currentAlt": "O quadro como está agora",
+			"previewError": "Não foi possível desenhar esta prévia",
+			"imagesNote": "Nas prévias, as imagens aparecem como espaços reservados.",
+			"readOnlyHint": "Você pode ver as versões, mas não pode restaurá-las neste quadro.",
+			"restore": "Restaurar",
+			"restoreConfirmTitle": "Restaurar esta versão?",
+			"restoreConfirmDescription": "Todos no quadro veem a mudança na hora. O quadro como está agora é guardado como versão, para que você possa voltar.",
+			"restoring": "Restaurando…",
+			"restored": "Versão restaurada",
+			"restoredNothing": "O quadro já está igual a esta versão",
+			"restoreError": "Não foi possível restaurar a versão",
+			"restoredBy": "{{name}} restaurou uma versão anterior do quadro",
+			"delete": "Excluir",
+			"deleted": "Versão excluída",
+			"deleteError": "Não foi possível excluir a versão",
+			"kind": {
+				"auto": "Automática",
+				"manual": "Salva",
+				"restore": "Restaurada"
+			}
+		},
 		"history": {
 			"title": "Histórico do quadro",
 			"description": "Quem alterou este quadro e quando, do mais recente para o mais antigo. As edições aparecem uma vez por pessoa a cada 10 minutos.",
@@ -10609,6 +11297,7 @@
 		"screen": {
 			"backToList": "Voltar aos quadros brancos",
 			"titleLabel": "Nome do quadro branco",
+			"presence": "Pessoas neste quadro: {{names}}",
 			"readOnly": "Somente leitura",
 			"loadError": "Não foi possível carregar este quadro branco",
 			"storedCopyError": "Não foi possível carregar a cópia salva deste quadro",
@@ -10616,7 +11305,9 @@
 				"title": "Quadro branco não encontrado",
 				"description": "Ele pode ter sido excluído, ou você não tem acesso a ele.",
 				"back": "Voltar aos quadros brancos"
-			}
+			},
+			"pageCanvas": "Este quadro é a tela de uma página.",
+			"openPage": "Abrir a página"
 		},
 		"banners": {
 			"locked": "Este quadro está bloqueado. Desbloqueie-o para fazer alterações.",
@@ -12115,6 +12806,7 @@
 			"copyError": "Não foi possível copiar a resposta",
 			"commentOn": "Comentário em {{key}}",
 			"pageSource": "Página: {{title}}",
+			"whiteboardSource": "Quadro branco: {{title}}",
 			"openSource": "Abrir {{title}}",
 			"disclaimer": "As respostas usam apenas o que você pode ver. Confira as fontes antes de agir.",
 			"you": "Você",
@@ -12314,7 +13006,9 @@
 		},
 		"writing": {
 			"aiButton": "IA",
+			"askAi": "Perguntar à IA",
 			"menuLabel": "Ações de IA",
+			"menuWrite": "Escrever a partir disto",
 			"actions": {
 				"summarize": "Resumir",
 				"improve": "Melhorar a escrita",
@@ -12322,14 +13016,32 @@
 				"longer": "Expandir",
 				"fix": "Corrigir ortografia e gramática",
 				"translate": "Traduzir para…",
-				"custom": "Pedir à IA para…"
+				"custom": "Pedir à IA para…",
+				"tone": "Mudar o tom",
+				"continue": "Continuar escrevendo",
+				"explain": "Explicar",
+				"outline": "Gerar estrutura",
+				"todo": "Gerar lista de tarefas",
+				"table": "Gerar tabela",
+				"brainstorm": "Gerar ideias",
+				"write": "Perguntar à IA"
 			},
 			"customPlaceholder": "Diga à IA o que fazer, por exemplo, transformar isto em uma checklist",
+			"writePlaceholder": "Diga à IA o que escrever, por exemplo, uma pauta para a reunião de kickoff",
 			"customSubmit": "Gerar",
+			"slash": {
+				"translateTo": "Traduzir para {{language}}"
+			},
 			"preview": {
 				"label": "Sugestão da IA",
 				"generating": "Escrevendo…",
 				"editLabel": "Editar a sugestão",
+				"renderedLabel": "Prévia da sugestão",
+				"edit": "Editar",
+				"showPreview": "Prévia",
+				"insert": "Inserir",
+				"pickLanguage": "Traduzir para",
+				"pickTone": "Reescrever em um tom",
 				"replace": "Substituir",
 				"insertBelow": "Inserir abaixo",
 				"discard": "Descartar",
@@ -12396,7 +13108,9 @@
 				"legend": "Tom",
 				"default": "Padrão",
 				"professional": "Profissional",
-				"casual": "Descontraído"
+				"casual": "Descontraído",
+				"friendly": "Amigável",
+				"confident": "Confiante"
 			},
 			"block": {
 				"command": "Bloco de IA",
@@ -14360,9 +15074,23 @@
 			"laser": "Ponteiro laser",
 			"task": "Cartão de tarefa",
 			"lock": "Manter ferramenta ativa",
-			"lockTool": "Manter a ferramenta ativa depois de desenhar",
-			"unlockTool": "Voltar para Selecionar depois de desenhar",
-			"shape": "Formas"
+			"shape": "Formas",
+			"note": "Nota",
+			"media": "Mídia",
+			"mindmap": "Mapa mental",
+			"connector": "Conector",
+			"connectorOptions": "Opções do conector",
+			"frameOptions": "Tamanhos de moldura",
+			"pageCard": "Cartão de página"
+		},
+		"pages": {
+			"pickerTitle": "Adicionar um cartão de página",
+			"searchPlaceholder": "Buscar páginas",
+			"results": "Páginas",
+			"noResults": "Nenhuma página encontrada",
+			"loadFailed": "Não foi possível carregar as páginas",
+			"openPage": "Abrir página",
+			"unavailable": "Página indisponível"
 		},
 		"commands": {
 			"undo": "Desfazer",
@@ -14484,7 +15212,8 @@
 			"yellow": "Amarelo",
 			"pink": "Rosa",
 			"none": "Sem cor",
-			"custom": "Cor personalizada"
+			"custom": "Cor personalizada",
+			"white": "Branco"
 		},
 		"text": {
 			"label": "Texto",
@@ -14593,7 +15322,8 @@
 				"view": "Visualização",
 				"edit": "Edição",
 				"arrange": "Organizar",
-				"pointer": "Mouse e toque"
+				"pointer": "Mouse e toque",
+				"mindmap": "Mapas mentais"
 			},
 			"pan": "Mover a tela",
 			"zoomWheel": "Ampliar ou reduzir",
@@ -14619,7 +15349,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Conector (de novo: próximo tipo de linha)"
 		},
 		"shapes": {
 			"library": "Biblioteca de formas",
@@ -14656,8 +15387,12 @@
 				"arrowDown": "Seta para baixo",
 				"arrowDouble": "Seta dupla",
 				"chevron": "Divisa",
-				"moon": "Lua"
-			}
+				"moon": "Lua",
+				"roundedRectangle": "Retângulo arredondado"
+			},
+			"look": "Aparência",
+			"lookClean": "Limpo",
+			"lookSketchy": "Desenhado à mão"
 		},
 		"pens": {
 			"label": "Estilo da caneta",
@@ -14665,7 +15400,10 @@
 			"marker": "Marcador",
 			"highlighter": "Marca-texto",
 			"penOnly": "Desenhar só com a caneta",
-			"penOnlyHint": "Os dedos só movem e dão zoom."
+			"penOnlyHint": "Os dedos só movem e dão zoom.",
+			"options": "Canetas",
+			"color": "Cor",
+			"width": "Espessura"
 		},
 		"eraser": {
 			"label": "Borracha",
@@ -14746,6 +15484,126 @@
 			"copy": "Copiar",
 			"copied": "Resumo copiado",
 			"addSummary": "Adicionar ao quadro"
+		},
+		"rich": {
+			"label": "Texto formatado",
+			"toolbar": "Formatação de texto",
+			"blockType": "Tipo de bloco",
+			"paragraph": "Texto",
+			"heading1": "Título 1",
+			"heading2": "Título 2",
+			"heading3": "Título 3",
+			"heading4": "Título 4",
+			"heading5": "Título 5",
+			"heading6": "Título 6",
+			"bulleted": "Lista com marcadores",
+			"numbered": "Lista numerada",
+			"todo": "Lista de tarefas",
+			"quote": "Citação",
+			"code": "Bloco de código",
+			"bold": "Negrito",
+			"italic": "Itálico",
+			"underline": "Sublinhado",
+			"strike": "Tachado",
+			"inlineCode": "Código inline",
+			"link": "Inserir link",
+			"linkPlaceholder": "Cole ou digite um link",
+			"linkAddress": "Endereço do link"
+		},
+		"media": {
+			"title": "Adicionar mídia",
+			"description": "Coloque uma imagem, um arquivo ou um cartão de link no quadro.",
+			"image": "Imagem",
+			"file": "Arquivo",
+			"linkUrl": "Endereço do link",
+			"invalid": "Digite um endereço web que comece com http:// ou https://.",
+			"linkTitle": "Título",
+			"linkTitlePlaceholder": "Lido da página se ficar em branco",
+			"reading": "Lendo a página…",
+			"addLink": "Adicionar cartão de link",
+			"downloadFailed": "Não foi possível baixar o arquivo.",
+			"fileSection": "Arquivo",
+			"download": "Baixar",
+			"linkSection": "Cartão de link",
+			"openLink": "Abrir link"
+		},
+		"note": {
+			"color": "Cor da nota",
+			"shadow": "Sombra",
+			"shadowNone": "Nenhuma",
+			"shadowSoft": "Suave",
+			"shadowFloat": "Flutuante",
+			"shadowPaper": "Papel"
+		},
+		"frame": {
+			"size": "Tamanho da moldura",
+			"preset": "Tamanho predefinido da moldura",
+			"presetSquare": "Quadrado (1:1)",
+			"presetStandard": "Padrão (4:3)",
+			"presetWide": "Panorâmico (16:9)",
+			"presetA4Portrait": "A4 retrato",
+			"presetA4Landscape": "A4 paisagem",
+			"presetMobile": "Celular",
+			"presetCustom": "Tamanho personalizado",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Desenhar em qualquer tamanho",
+			"width": "Largura",
+			"height": "Altura"
+		},
+		"mindmap": {
+			"rootDefault": "Tópico central",
+			"topicDefault": "Tópico {{index}}",
+			"topicLabel": "Tópico",
+			"topicPlaceholder": "Digite um tópico",
+			"style": "Estilo do mapa mental",
+			"layout": "Disposição",
+			"styles": {
+				"canopy": "Cartões",
+				"outline": "Contorno",
+				"branches": "Ramos",
+				"sketch": "Esboço"
+			},
+			"layouts": {
+				"right": "Para a direita",
+				"left": "Para a esquerda",
+				"balanced": "Dos dois lados"
+			},
+			"topic": "Tópico",
+			"addChild": "Adicionar subtópico",
+			"addSibling": "Adicionar tópico abaixo",
+			"collapse": "Recolher",
+			"expand": "Expandir",
+			"deleteTopic": "Excluir tópico",
+			"topicToTask": "Transformar em tarefa",
+			"branchToTasks": "Transformar ramo em tarefas",
+			"tasksDescription": "Cada tópico vira uma tarefa na coluna que você escolher. O mapa mental mantém os tópicos, e os novos cartões de tarefa são colocados ao lado dele.",
+			"outline": "Estrutura",
+			"copyMarkdown": "Copiar como Markdown",
+			"downloadMarkdown": "Baixar Markdown",
+			"copied": "Estrutura copiada",
+			"fileName": "mapa-mental",
+			"turnInto": "Transformar em mapa mental",
+			"aiMenu": "Gerar ideias em mapa mental",
+			"aiTitle": "Gerar ideias em mapa mental",
+			"aiDescription": "Descreva um tema e receba um mapa mental de ideias. Edite os tópicos e depois adicione o mapa ao quadro.",
+			"aiBranches": "Ramos principais",
+			"aiTopics": "Tópicos propostos",
+			"aiTopicLabel": "Tópico {{index}}, nível {{depth}}",
+			"aiRemoveTopic": "Remover o tópico {{index}} e os subtópicos dele",
+			"aiAccept": "Adicionar mapa mental",
+			"aiAdded_one": "Mapa mental com {{count}} tópico adicionado",
+			"aiAdded_many": "Mapa mental com {{count}} de tópicos adicionado",
+			"aiAdded_other": "Mapa mental com {{count}} tópicos adicionado",
+			"help": {
+				"addChild": "Adicionar um subtópico",
+				"addSibling": "Adicionar um tópico abaixo",
+				"move": "Navegar entre os tópicos",
+				"parent": "Ir para o tópico pai",
+				"edit": "Editar o tópico",
+				"remove": "Excluir o tópico e os subtópicos dele",
+				"fold": "Recolher ou expandir o ramo",
+				"drag": "Mover um tópico para outro ramo"
+			}
 		}
 	},
 	"projectTemplates": {

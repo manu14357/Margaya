@@ -327,6 +327,7 @@
 				"description": "Công việc của bạn vẫn an toàn. Hãy thử lại sau giây lát.",
 				"errorId": "Mã lỗi {{id}}",
 				"goHome": "Về trang chủ",
+				"goBack": "Quay lại",
 				"reload": "Tải lại",
 				"title": "Không tải được nội dung này",
 				"troubleshooting": "Những điều cần kiểm tra",
@@ -420,6 +421,70 @@
 			"wireframe": "Khung dây",
 			"resetView": "Đặt lại góc nhìn",
 			"modelHint": "Kéo để xoay, cuộn để thu phóng, kéo bằng chuột phải để di chuyển."
+		},
+		"commentThreads": {
+			"title": "Bình luận",
+			"placeholder": "Thêm bình luận…",
+			"pagePlaceholder": "Bình luận về toàn bộ trang…",
+			"boardPlaceholder": "Bình luận về toàn bộ bảng…",
+			"replyPlaceholder": "Trả lời…",
+			"add": "Bình luận",
+			"reply": "Trả lời",
+			"save": "Lưu",
+			"cancel": "Hủy",
+			"edit": "Chỉnh sửa",
+			"delete": "Xóa",
+			"deleteThread": "Xóa chuỗi bình luận",
+			"edited": "đã chỉnh sửa",
+			"deletedUser": "Người dùng đã bị xóa",
+			"commentMenu": "Thao tác khác cho bình luận này",
+			"threadLabel": "Chuỗi bình luận do {{name}} bắt đầu",
+			"resolve": "Giải quyết",
+			"reopen": "Mở lại",
+			"resolvedBadge": "Đã giải quyết",
+			"resolvedBy": "{{name}} đã đánh dấu là đã giải quyết",
+			"commentOnSelection": "Bình luận",
+			"commentOnBlock": "Bình luận về khối",
+			"emptyTitle": "Chưa có bình luận nào",
+			"emptyFiltered": "Không có chuỗi bình luận nào ở đây",
+			"emptyDescription": "Bình luận chỉ nằm trong không gian làm việc. Liên kết công khai không hiển thị chúng.",
+			"loadError": "Không thể tải bình luận",
+			"retry": "Thử lại",
+			"boardButton": "Bình luận",
+			"boardButtonCount_other": "Bình luận, {{count}} chuỗi đang mở",
+			"boardDescription": "Các chuỗi bình luận trên bảng này, các phần tử của bảng và những vị trí được ghim.",
+			"boardArchivedNote": "Bảng trắng này đã được lưu trữ. Hãy khôi phục để bình luận.",
+			"dropPin": "Thả ghim",
+			"placeHint": "Nhấp vào bảng hoặc một phần tử để bình luận. Nhấn Esc để hủy.",
+			"pinLabel_other": "Bình luận của {{name}}, {{count}} bình luận",
+			"deleteTitle": "Xóa bình luận này?",
+			"deleteDescription": "Bình luận sẽ bị xóa với mọi người. Không thể hoàn tác thao tác này.",
+			"deleteThreadTitle": "Xóa chuỗi bình luận này?",
+			"deleteThreadDescription": "Chuỗi bình luận và mọi câu trả lời sẽ bị xóa với mọi người. Không thể hoàn tác thao tác này.",
+			"filters": {
+				"label": "Hiển thị chuỗi bình luận",
+				"open": "Đang mở",
+				"resolved": "Đã giải quyết",
+				"mine": "Của tôi",
+				"all": "Tất cả"
+			},
+			"anchors": {
+				"whole": "Trên toàn bộ trang hoặc bảng",
+				"block": "Trên một khối",
+				"element": "Trên một phần tử",
+				"point": "Được ghim trên bảng",
+				"detached": "Văn bản hoặc phần tử được bình luận đã bị xóa"
+			},
+			"toasts": {
+				"empty": "Hãy viết gì đó trước",
+				"addError": "Không thể thêm bình luận",
+				"replyError": "Không thể gửi câu trả lời",
+				"saveError": "Không thể lưu bình luận",
+				"deleteError": "Không thể xóa",
+				"resolveError": "Không thể cập nhật chuỗi bình luận",
+				"reactError": "Không thể cập nhật biểu cảm"
+			},
+			"openBoard": "Mở bảng trắng"
 		}
 	},
 	"auth": {
@@ -622,6 +687,7 @@
 			"projectTitle": "Bắt đầu dự án đầu tiên của bạn",
 			"sendInvite": "Mời",
 			"skip": "Bỏ qua lúc này",
+			"signOut": "Đăng xuất",
 			"stepPrefix": "Bước {{current}}/{{total}}:",
 			"stepNames": {
 				"workspace": "Tên",
@@ -4163,7 +4229,8 @@
 				"comment": "Bình luận",
 				"activity": "Hoạt động",
 				"fallback": "Kết quả",
-				"page": "Trang"
+				"page": "Trang",
+				"whiteboard": "Bảng trắng"
 			}
 		},
 		"userMenu": {
@@ -4187,6 +4254,8 @@
 			"settingsTitle": "Cài đặt",
 			"settingsWorkspaceTab": "Không gian làm việc",
 			"settingsInstanceTab": "Phiên bản",
+			"workspaceNotFoundTitle": "Không tìm thấy không gian làm việc này",
+			"workspaceNotFoundDescription": "Có thể nó đã bị xóa, hoặc bạn không phải là thành viên.",
 			"settingsNotFoundBack": "Cài đặt tài khoản",
 			"settingsNotFoundDescription": "Nếu Margaya vừa được cập nhật, hãy tải lại trang để dùng phiên bản mới nhất.",
 			"settingsNotFoundReload": "Tải lại",
@@ -4453,6 +4522,14 @@
 			"page_updated": {
 				"title": "{{editorName}} đã chỉnh sửa một trang",
 				"content": "{{editorName}} đã chỉnh sửa {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} đã nhắc đến bạn",
+				"content": "{{mentionerName}} đã nhắc đến bạn trên {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} đã bình luận",
+				"content": "{{commenterName}} đã bình luận về {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4580,7 +4657,11 @@
 				"page_comment": "đã bình luận về một trang",
 				"page_comment_titled": "đã bình luận về {{pageTitle}}",
 				"page_updated": "đã chỉnh sửa một trang bạn theo dõi",
-				"page_updated_titled": "đã chỉnh sửa {{pageTitle}}"
+				"page_updated_titled": "đã chỉnh sửa {{pageTitle}}",
+				"whiteboard_mention": "đã nhắc đến bạn trên một bảng trắng",
+				"whiteboard_mention_titled": "đã nhắc đến bạn trên {{whiteboardTitle}}",
+				"whiteboard_comment": "đã bình luận về một bảng trắng",
+				"whiteboard_comment_titled": "đã bình luận về {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "Đang xem các thông báo đã lưu trữ",
@@ -5143,9 +5224,10 @@
 					"submit": "Nhúng",
 					"errors": {
 						"invalidUrl": "Nhập một URL hợp lệ",
-						"onlyYoutube": "Chỉ có thể nhúng liên kết YouTube."
+						"onlyYoutube": "Chỉ có thể nhúng liên kết YouTube.",
+						"unsupported": "Không thể nhúng liên kết này. Hãy dùng liên kết từ một trang video được hỗ trợ, hoặc liên kết đến tệp âm thanh hay video."
 					},
-					"onlyYoutubeInline": "Chỉ có thể nhúng URL YouTube. Hãy dùng chế độ liên kết thay thế."
+					"unsupportedInline": "Không thể hiển thị liên kết này ở đây."
 				},
 				"mermaid": {
 					"renderFailed": "Không thể hiển thị sơ đồ Mermaid"
@@ -5744,6 +5826,7 @@
 				"moveColumnLeft": "Chuyển cột sang trái",
 				"moveColumnRight": "Chuyển cột sang phải",
 				"toggleHeaderRow": "Hàng tiêu đề",
+				"toolbar": "Công cụ bảng",
 				"fullWidth": "Toàn chiều rộng",
 				"dragRow": "Hàng {{index}}",
 				"dragColumn": "Cột {{index}}",
@@ -6233,7 +6316,7 @@
 		},
 		"search": {
 			"pageTitle": "Tìm kiếm",
-			"backToDashboard": "Quay lại bảng điều khiển",
+			"backToDashboard": "Quay lại Trang chủ",
 			"placeholder": "Tìm công việc theo tiêu đề hoặc mã ngắn (ví dụ: DEP-23)...",
 			"hint": "Tìm kiếm trong tất cả dự án của không gian làm việc này. Dùng mã ngắn như DEP-23 để tìm công việc cụ thể.",
 			"searching": "Đang tìm kiếm...",
@@ -6253,6 +6336,7 @@
 			"pageTitle": "Tạo không gian làm việc",
 			"heading": "Tạo một không gian làm việc mới",
 			"subtitle": "Không gian làm việc là môi trường chung nơi các nhóm có thể làm việc trên dự án, chu kỳ và vấn đề.",
+			"nameLabel": "Tên không gian làm việc",
 			"namePlaceholder": "Nhập tên không gian làm việc",
 			"descriptionLabel": "Mô tả (không bắt buộc)",
 			"descriptionPlaceholder": "Thêm mô tả cho không gian làm việc của bạn",
@@ -6404,6 +6488,7 @@
 			"removeDialogAccessNote": "Nếu đây là không gian làm việc duy nhất của họ, họ cũng sẽ bị đăng xuất và các khóa API của họ sẽ ngừng hoạt động."
 		},
 		"profile": {
+			"backToMembers": "Quay lại thành viên",
 			"emptyActivity": "Chưa có hoạt động",
 			"emptyAssigned": "Chưa có gì được giao cho người này",
 			"joined": "Tham gia {{date}}",
@@ -9361,7 +9446,9 @@
 			"completionDetail": "{{completed}} trên {{committed}}",
 			"cyclesRunning": "Chu kỳ đang chạy",
 			"members": "Thành viên",
-			"membersDetail": "{{admins}} quản trị viên · {{viewers}} người xem",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_other": "{{count}} quản trị viên",
+			"viewerCount_other": "{{count}} người xem",
 			"modulesInProgress": "Mô-đun đang thực hiện",
 			"modulesTotal": "Tổng {{count}}",
 			"openRequests": "Yêu cầu đang mở",
@@ -9715,7 +9802,8 @@
 			"mention": "@ai đó",
 			"task": "một công việc được liên kết",
 			"file": "một tệp đính kèm",
-			"page": "một trang khác"
+			"page": "một trang khác",
+			"whiteboard": "một bảng trắng"
 		},
 		"section": {
 			"title": "Trang"
@@ -9725,6 +9813,7 @@
 			"newPage": "Trang mới",
 			"tabs": {
 				"archived": "Đã lưu trữ",
+				"journal": "Nhật ký",
 				"private": "Riêng tư",
 				"public": "Công khai"
 			},
@@ -9870,8 +9959,67 @@
 				"unavailable": "Trang riêng tư hoặc đã bị xóa"
 			},
 			"pageLinkPicker": {
-				"empty": "Không tìm thấy trang nào",
 				"search": "Tìm trang"
+			},
+			"colors": {
+				"menu": "Màu",
+				"gray": "Xám",
+				"brown": "Nâu",
+				"red": "Đỏ",
+				"orange": "Cam",
+				"yellow": "Vàng",
+				"green": "Xanh lá",
+				"teal": "Xanh mòng két",
+				"blue": "Xanh dương",
+				"purple": "Tím",
+				"pink": "Hồng"
+			},
+			"toggle": {
+				"expand": "Mở rộng",
+				"collapse": "Thu gọn"
+			},
+			"block": {
+				"turnInto": "Chuyển thành",
+				"align": "Căn chỉnh",
+				"turnIntoDatabase": "Chuyển thành cơ sở dữ liệu"
+			},
+			"references": {
+				"label": "Liên kết thành viên, trang hoặc công việc",
+				"groups": {
+					"members": "Thành viên",
+					"pages": "Trang",
+					"tasks": "Công việc"
+				},
+				"create": "Tạo trang “{{title}}”",
+				"createFailed": "Không thể tạo trang.",
+				"searching": "Đang tìm…",
+				"empty": "Không có kết quả khớp",
+				"searchTasks": "Tìm công việc"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Dán liên kết",
+				"create": "Tạo thẻ",
+				"open": "Mở liên kết",
+				"refresh": "Làm mới bản xem trước",
+				"toLink": "Chuyển thành liên kết",
+				"unavailable": "Không thể đọc bản xem trước của liên kết này.",
+				"previewFailed": "Không thể đọc bản xem trước của liên kết này nên thẻ hiển thị địa chỉ của nó. Dùng Làm mới bản xem trước trên thẻ để thử lại."
+			},
+			"math": {
+				"placeholder": "Thêm phương trình",
+				"inlinePlaceholder": "Phương trình",
+				"edit": "Sửa phương trình",
+				"source": "Phương trình dạng TeX",
+				"blockHint": "Ctrl+Enter để hoàn tất, Esc để hủy",
+				"inlineHint": "Enter để hoàn tất, Esc để hủy",
+				"invalid": "Không thể hiển thị phương trình này. Hãy kiểm tra mã TeX."
+			},
+			"date": {
+				"empty": "Không có ngày",
+				"change": "Đổi ngày, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Đã sao chép liên kết đến khối"
 			},
 			"placeholder": "Viết gì đó, hoặc nhấn / để xem các lệnh",
 			"slash": {
@@ -9880,8 +10028,101 @@
 					"heading-1": "Tiêu đề 1",
 					"heading-2": "Tiêu đề 2",
 					"heading-3": "Tiêu đề 3",
-					"page-link": "Liên kết đến trang"
+					"page-link": "Liên kết đến trang",
+					"heading-4": "Tiêu đề 4",
+					"heading-5": "Tiêu đề 5",
+					"heading-6": "Tiêu đề 6",
+					"other-headings": "Tiêu đề khác",
+					"toggle": "Danh sách thu gọn",
+					"bold": "In đậm",
+					"italic": "In nghiêng",
+					"underline": "Gạch chân",
+					"strike": "Gạch ngang",
+					"inline-code": "Mã nội dòng",
+					"text-color": "Màu chữ",
+					"text-color-default": "Chữ mặc định",
+					"text-color-item": "Chữ màu {{color}}",
+					"highlight": "Tô sáng",
+					"highlight-none": "Không tô sáng",
+					"highlight-item": "Nền màu {{color}}",
+					"align-left": "Căn trái",
+					"align-center": "Căn giữa",
+					"align-right": "Căn phải",
+					"new-subpage": "Trang con mới",
+					"task-link": "Liên kết đến công việc",
+					"image": "Hình ảnh",
+					"bookmark": "Dấu trang",
+					"embed": "Nhúng",
+					"equation": "Phương trình",
+					"inline-equation": "Phương trình nội dòng",
+					"mermaid": "Sơ đồ Mermaid",
+					"today": "Hôm nay",
+					"tomorrow": "Ngày mai",
+					"yesterday": "Hôm qua",
+					"pick-date": "Chọn ngày",
+					"copy-block-link": "Sao chép liên kết đến khối",
+					"whiteboard-embed": "Nhúng bảng trắng",
+					"whiteboard-new": "Bảng trắng mới",
+					"synced-page": "Trang đồng bộ"
+				},
+				"ariaLabel": "Lệnh",
+				"groups": {
+					"basic": "Cơ bản",
+					"ai": "AI",
+					"list": "Danh sách",
+					"style": "Kiểu",
+					"align": "Căn chỉnh",
+					"page": "Trang",
+					"content": "Nội dung và phương tiện",
+					"whiteboard": "Phần tử bảng trắng",
+					"date": "Ngày",
+					"database": "Cơ sở dữ liệu",
+					"actions": "Thao tác"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Nhúng một bảng trắng",
+				"pickerDescription": "Hiển thị một bảng trắng của dự án này trong trang. Bản xem trước luôn cập nhật theo mọi thay đổi.",
+				"pickFrame": "Hiển thị toàn bộ bảng, hoặc chỉ một khung của bảng.",
+				"searchPlaceholder": "Tìm bảng trắng",
+				"results": "Bảng trắng",
+				"noResults": "Không tìm thấy bảng trắng nào",
+				"loadFailed": "Không thể tải các bảng trắng",
+				"wholeBoard": "Toàn bộ bảng",
+				"frames": "Khung",
+				"noFrames": "Bảng này không có khung nào",
+				"framesFailed": "Không thể tải các khung",
+				"back": "Quay lại",
+				"untitledFrame": "Khung chưa đặt tên",
+				"open": "Mở",
+				"openNamed": "Mở {{title}}",
+				"previewAlt": "Bản xem trước của {{title}}",
+				"previewFailed": "Không thể tải bản xem trước",
+				"empty": "Bảng trắng này đang trống",
+				"unavailable": "Bảng trắng không khả dụng",
+				"unavailableHint": "Bảng này đã bị lưu trữ hoặc xóa, hoặc bạn không có quyền truy cập.",
+				"createFailed": "Không thể tạo bảng trắng",
+				"createTitle": "Bảng trắng mới",
+				"createDescription": "Đặt tên cho bảng. Bảng sẽ được thêm vào dự án này và hiển thị ngay trong trang.",
+				"createLabel": "Tên",
+				"createSubmit": "Tạo"
+			},
+			"syncedPage": {
+				"pickerTitle": "Đồng bộ một trang",
+				"pickerDescription": "Hiển thị một trang khác của dự án này tại đây. Nội dung vẫn nằm trong trang đó và cập nhật trực tiếp.",
+				"searchPlaceholder": "Tìm trang",
+				"results": "Trang",
+				"noResults": "Không tìm thấy trang nào",
+				"loadFailed": "Không thể tải các trang",
+				"cancel": "Hủy",
+				"from": "Đồng bộ từ {{title}}",
+				"contentLabel": "Nội dung đồng bộ từ {{title}}",
+				"openOriginal": "Mở bản gốc",
+				"unavailable": "Nội dung đồng bộ không khả dụng",
+				"unavailableHint": "Trang đã bị lưu trữ hoặc xóa, hoặc bạn không có quyền truy cập.",
+				"cycle": "Trang này đã được hiển thị ở đây",
+				"cycleHint": "Khối đồng bộ không thể hiển thị trang chứa chính nó.",
+				"tooDeep": "Các khối đồng bộ lồng nhau quá sâu nên không thể hiển thị ở đây. Hãy mở trang để đọc."
 			},
 			"titleAria": "Tiêu đề trang",
 			"titlePlaceholder": "Chưa đặt tên"
@@ -9920,6 +10161,11 @@
 			"offline": "Ngoại tuyến",
 			"offlineHint": "Bạn có thể tiếp tục chỉnh sửa. Các thay đổi sẽ đồng bộ khi có lại kết nối.",
 			"retry": "Thử lại",
+			"syncing": "Đang đồng bộ…",
+			"syncingHint": "Đang gửi những thay đổi bạn đã thực hiện khi ngoại tuyến.",
+			"synced": "Đã đồng bộ",
+			"offlinePendingSavedHint": "Thay đổi của bạn đã được lưu trên thiết bị này và sẽ đồng bộ khi có lại kết nối.",
+			"offlinePendingHint": "Thay đổi của bạn sẽ đồng bộ khi có lại kết nối. Hãy giữ tab này mở cho đến lúc đó.",
 			"saved": "Đã lưu"
 		},
 		"collab": {
@@ -10015,7 +10261,8 @@
 				"last30": "30 ngày qua",
 				"older": "Cũ hơn 30 ngày"
 			},
-			"remove": "Xóa bộ lọc {{filter}}"
+			"remove": "Xóa bộ lọc {{filter}}",
+			"tags": "Thẻ"
 		},
 		"detail": {
 			"unlocked": "Đã mở khóa",
@@ -10027,28 +10274,8 @@
 			"createPage": "Tạo trang"
 		},
 		"comments": {
-			"placeholder": "Thêm bình luận…",
-			"add": "Bình luận",
-			"save": "Lưu",
-			"cancel": "Hủy",
-			"emptyTitle": "Chưa có bình luận nào",
-			"emptyDescription": "Bình luận ở đây chỉ nằm trong không gian làm việc. Liên kết công khai không hiển thị chúng.",
 			"archivedNote": "Trang này đã được lưu trữ. Hãy khôi phục để bình luận.",
-			"loadError": "Không thể tải bình luận",
-			"retry": "Thử lại",
-			"deletedUser": "Người dùng đã xóa",
-			"edited": "đã chỉnh sửa",
-			"menuAria": "Thêm thao tác cho bình luận này",
-			"edit": "Chỉnh sửa",
-			"delete": "Xóa",
-			"deleteTitle": "Xóa bình luận này?",
-			"deleteDescription": "Bình luận sẽ bị xóa đối với mọi người. Không thể hoàn tác.",
-			"toasts": {
-				"empty": "Hãy viết gì đó trước",
-				"addError": "Không thể thêm bình luận",
-				"saveError": "Không thể lưu bình luận",
-				"deleteError": "Không thể xóa bình luận"
-			}
+			"offline": "Bạn đang ngoại tuyến. Bạn có thể bình luận lại khi có kết nối."
 		},
 		"watch": {
 			"watch": "Theo dõi trang",
@@ -10056,9 +10283,448 @@
 			"watchHint": "Nhận thông báo về bình luận và thay đổi",
 			"watchingHint": "Bạn đang nhận thông báo về bình luận và thay đổi",
 			"error": "Không thể thay đổi trạng thái theo dõi trang này"
+		},
+		"database": {
+			"ariaLabel": "Cơ sở dữ liệu",
+			"titleLabel": "Tên cơ sở dữ liệu",
+			"titlePlaceholder": "Cơ sở dữ liệu chưa đặt tên",
+			"empty": "Không có hàng nào khớp với chế độ xem này.",
+			"noRows": "Chưa có hàng nào.",
+			"slash": {
+				"table": "Chế độ xem bảng",
+				"kanban": "Chế độ xem Kanban",
+				"calendar": "Chế độ xem lịch"
+			},
+			"defaults": {
+				"name": "Tên",
+				"status": "Trạng thái",
+				"todo": "Cần làm",
+				"inProgress": "Đang thực hiện",
+				"done": "Xong",
+				"date": "Ngày",
+				"property": "Thuộc tính",
+				"endDate": "Ngày kết thúc",
+				"column": "Cột {{index}}"
+			},
+			"types": {
+				"title": "Tiêu đề",
+				"text": "Văn bản",
+				"number": "Số",
+				"select": "Lựa chọn",
+				"multiSelect": "Nhiều lựa chọn",
+				"checkbox": "Hộp kiểm",
+				"date": "Ngày",
+				"progress": "Tiến độ",
+				"url": "URL",
+				"member": "Thành viên",
+				"createdTime": "Thời gian tạo"
+			},
+			"views": {
+				"label": "Chế độ xem",
+				"table": "Bảng",
+				"kanban": "Bảng Kanban",
+				"calendar": "Lịch",
+				"add": "Thêm chế độ xem",
+				"menu": "Tùy chọn chế độ xem {{name}}",
+				"name": "Tên chế độ xem",
+				"rename": "Đổi tên",
+				"duplicate": "Nhân bản",
+				"delete": "Xóa chế độ xem",
+				"copyName": "Bản sao của {{name}}"
+			},
+			"numberFormat": {
+				"label": "Định dạng số",
+				"plain": "Số",
+				"percent": "Phần trăm",
+				"currency": "Tiền tệ"
+			},
+			"operators": {
+				"is": "là",
+				"isNot": "không phải là",
+				"contains": "chứa",
+				"notContains": "không chứa",
+				"startsWith": "bắt đầu bằng",
+				"endsWith": "kết thúc bằng",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "trước",
+				"after": "sau",
+				"on": "vào ngày",
+				"checked": "được đánh dấu",
+				"unchecked": "không được đánh dấu",
+				"isAnyOf": "là một trong",
+				"isNoneOf": "không phải bất kỳ",
+				"containsAny": "chứa bất kỳ",
+				"containsAll": "chứa tất cả",
+				"containsNone": "không chứa bất kỳ",
+				"notContainsAll": "không chứa đủ tất cả",
+				"isEmpty": "trống",
+				"isNotEmpty": "không trống"
+			},
+			"stats": {
+				"calculate": "Tính toán",
+				"menu": "Thống kê cho {{name}}",
+				"none": "Không có",
+				"count": "Đếm",
+				"countValues": "Số giá trị",
+				"countUnique": "Giá trị duy nhất",
+				"countEmpty": "Trống",
+				"countNotEmpty": "Không trống",
+				"percentEmpty": "% trống",
+				"percentNotEmpty": "% không trống",
+				"sum": "Tổng",
+				"average": "Trung bình",
+				"median": "Trung vị",
+				"min": "Nhỏ nhất",
+				"max": "Lớn nhất",
+				"range": "Khoảng",
+				"countChecked": "Đã đánh dấu",
+				"countUnchecked": "Chưa đánh dấu",
+				"percentChecked": "% đã đánh dấu"
+			},
+			"group": {
+				"by": "Nhóm theo",
+				"none": "Không nhóm",
+				"bucket": "Nhóm ngày theo",
+				"day": "Ngày",
+				"week": "Tuần",
+				"month": "Tháng",
+				"year": "Năm",
+				"hideEmpty": "Ẩn nhóm trống",
+				"noValue": "Không có {{property}}",
+				"noValueShort": "Không có giá trị",
+				"checked": "Đã đánh dấu",
+				"unchecked": "Chưa đánh dấu",
+				"weekOf": "Tuần {{date}}",
+				"toggle": "Hiện hoặc ẩn nhóm này"
+			},
+			"colors": {
+				"gray": "Xám",
+				"green": "Xanh lá",
+				"blue": "Xanh dương",
+				"purple": "Tím",
+				"pink": "Hồng",
+				"orange": "Cam",
+				"teal": "Xanh mòng két",
+				"red": "Đỏ",
+				"indigo": "Chàm"
+			},
+			"toolbar": {
+				"search": "Tìm kiếm",
+				"filter": "Lọc",
+				"sort": "Sắp xếp",
+				"group": "Nhóm",
+				"properties": "Thuộc tính",
+				"new": "Mới",
+				"filterCount_other": "{{count}} bộ lọc",
+				"sortCount_other": "{{count}} cách sắp xếp"
+			},
+			"filter": {
+				"where": "Khi",
+				"and": "Và",
+				"or": "Hoặc",
+				"mode": "Kiểu khớp",
+				"property": "Thuộc tính",
+				"operator": "Điều kiện",
+				"value": "Giá trị",
+				"remove": "Gỡ",
+				"addCondition": "Thêm điều kiện",
+				"addGroup": "Thêm nhóm",
+				"clear": "Xóa bộ lọc"
+			},
+			"sort": {
+				"empty": "Không sắp xếp. Các hàng giữ nguyên thứ tự riêng.",
+				"property": "Sắp xếp theo",
+				"direction": "Chiều",
+				"ascending": "Tăng dần",
+				"descending": "Giảm dần",
+				"remove": "Gỡ sắp xếp",
+				"add": "Thêm sắp xếp"
+			},
+			"property": {
+				"name": "Tên thuộc tính",
+				"type": "Loại: {{type}}",
+				"changeType": "Đổi loại",
+				"current": "(hiện tại)",
+				"editOptions": "Sửa tùy chọn",
+				"sortAscending": "Sắp xếp tăng dần",
+				"sortDescending": "Sắp xếp giảm dần",
+				"filter": "Lọc theo thuộc tính này",
+				"hide": "Ẩn trong chế độ xem",
+				"hideNamed": "Ẩn {{name}}",
+				"show": "Hiện {{name}}",
+				"insertLeft": "Chèn bên trái",
+				"insertRight": "Chèn bên phải",
+				"moveLeft": "Di chuyển sang trái",
+				"moveRight": "Di chuyển sang phải",
+				"duplicate": "Nhân bản",
+				"copyName": "Bản sao của {{name}}",
+				"delete": "Xóa thuộc tính",
+				"add": "Thêm thuộc tính",
+				"menu": "Tùy chọn {{name}}",
+				"resize": "Đổi kích thước {{name}}"
+			},
+			"options": {
+				"add": "Thêm tùy chọn",
+				"create": "Tạo “{{name}}”",
+				"edit": "Sửa {{option}}",
+				"empty": "Chưa có tùy chọn nào. Hãy nhập để tạo.",
+				"name": "Tên tùy chọn",
+				"color": "Màu",
+				"delete": "Xóa",
+				"done": "Xong"
+			},
+			"cell": {
+				"edit": "Sửa ô",
+				"editNamed": "Sửa {{name}}",
+				"searchOrCreate": "Tìm hoặc tạo tùy chọn",
+				"searchPeople": "Tìm người",
+				"noPeople": "Không có ai khớp.",
+				"removeValue": "Gỡ {{value}}",
+				"clearDate": "Xóa ngày",
+				"empty": "Trống"
+			},
+			"row": {
+				"add": "Hàng mới",
+				"menu": "Tùy chọn hàng",
+				"expand": "Mở chi tiết hàng",
+				"openPage": "Mở dưới dạng trang",
+				"openFailed": "Không thể mở hàng này dưới dạng trang.",
+				"insertAbove": "Chèn phía trên",
+				"insertBelow": "Chèn phía dưới",
+				"moveUp": "Di chuyển lên",
+				"moveDown": "Di chuyển xuống",
+				"moveSorted": "Bỏ sắp xếp để di chuyển hàng thủ công.",
+				"duplicate": "Nhân bản",
+				"delete": "Xóa hàng",
+				"untitled": "Chưa đặt tên",
+				"dialogDescription": "Mọi thuộc tính của hàng này.",
+				"nameLabel": "Tên hàng",
+				"namePlaceholder": "Nhập tên",
+				"rename": "Đổi tên",
+				"openOrRename": "Nhấp để mở, nhấp đúp để đổi tên"
+			},
+			"kanban": {
+				"card": "Thẻ",
+				"addCard": "Thẻ mới",
+				"needsGroup": "Chế độ xem Kanban nhóm thẻ theo một thuộc tính lựa chọn, nhiều lựa chọn, hộp kiểm hoặc thành viên. Hãy chọn một:",
+				"addStatus": "Thêm thuộc tính Trạng thái"
+			},
+			"calendar": {
+				"dateProperty": "Hiển thị theo ngày",
+				"needsDate": "Chế độ xem lịch xếp các hàng theo một thuộc tính ngày. Hãy chọn một:",
+				"addDate": "Thêm thuộc tính Ngày",
+				"today": "Hôm nay",
+				"previous": "Tháng trước",
+				"next": "Tháng sau",
+				"addOn": "Hàng mới vào {{date}}",
+				"undated_other": "{{count}} hàng không có ngày",
+				"span": "{{start}} đến {{end}}",
+				"resizeStart": "Kéo để đổi ngày bắt đầu",
+				"resizeEnd": "Kéo để đổi ngày kết thúc",
+				"endDateProperty": "Ngày kết thúc",
+				"noEndDate": "Không có (mục trong một ngày)",
+				"addEndDate": "Thêm thuộc tính Ngày kết thúc",
+				"undatedHelp": "Mở một hàng để gán ngày cho nó",
+				"showDay": "Hiển thị {{date}}",
+				"addOnDay": "Hàng mới",
+				"nothingOnDay": "Không có gì trong ngày này."
+			},
+			"titleHint": "Nhấp để đổi tên",
+			"rowPage": {
+				"label": "Thuộc tính của hàng",
+				"source": "Hàng trong",
+				"noProperties": "Cơ sở dữ liệu này không có thuộc tính nào khác."
+			},
+			"block": {
+				"menu": "Tùy chọn cơ sở dữ liệu",
+				"delete": "Xóa cơ sở dữ liệu",
+				"deleted": "Đã xóa cơ sở dữ liệu"
+			}
+		},
+		"tags": {
+			"label": "Thẻ",
+			"addTag": "Thêm thẻ",
+			"editTags": "Sửa thẻ",
+			"remove": "Gỡ thẻ {{tag}}",
+			"search": "Tìm thẻ",
+			"searchOrCreate": "Tìm hoặc tạo thẻ",
+			"none": "Chưa có thẻ nào",
+			"create": "Tạo \"{{name}}\"",
+			"createError": "Không thể tạo thẻ",
+			"saveError": "Không thể cập nhật thẻ của trang",
+			"manage": "Quản lý thẻ",
+			"managerTitle": "Thẻ trang",
+			"managerDescription": "Thẻ được dùng chung cho mọi dự án trong không gian làm việc này. Đổi tên hoặc đổi màu một thẻ sẽ thay đổi nó trên mọi trang.",
+			"newPlaceholder": "Tên thẻ mới",
+			"add": "Thêm",
+			"loadError": "Không thể tải các thẻ",
+			"emptyManager": "Chưa có thẻ nào. Hãy tạo ở đây hoặc từ một trang.",
+			"rename": "Đổi tên thẻ {{tag}}",
+			"updateError": "Không thể cập nhật thẻ",
+			"color": "Màu thẻ",
+			"changeColor": "Đổi màu của {{tag}}",
+			"delete": "Xóa thẻ {{tag}}",
+			"confirmDelete": "Xóa khỏi mọi trang",
+			"deleted": "Đã xóa thẻ",
+			"deleteError": "Không thể xóa thẻ",
+			"more_other": "+{{count}} thẻ khác",
+			"colors": {
+				"gray": "Đá",
+				"darkGray": "Xám đá phiến",
+				"purple": "Oải hương",
+				"teal": "Xanh xô thơm",
+				"green": "Xanh rừng",
+				"yellow": "Hổ phách",
+				"orange": "Đất nung",
+				"pink": "Hồng",
+				"red": "Đỏ thẫm"
+			}
+		},
+		"journal": {
+			"title": "Nhật ký",
+			"todays": "Nhật ký hôm nay",
+			"today": "Hôm nay",
+			"goToToday": "Đến hôm nay",
+			"previousDay": "Ngày trước",
+			"nextDay": "Ngày sau",
+			"dayWithEntry": "{{date}}, có mục nhật ký",
+			"openEntry": "Mở",
+			"noEntry": "Không có mục nào cho ngày này",
+			"noEntryDescription": "Bắt đầu một ghi chú riêng tư hằng ngày cho ngày này. Bạn có thể chia sẻ sau.",
+			"noEntryReadOnly": "Bạn có thể đọc các mục nhật ký nhưng không thể bắt đầu mục mới.",
+			"startToday": "Bắt đầu mục hôm nay",
+			"startDay": "Bắt đầu mục cho ngày này",
+			"recent": "Mục gần đây",
+			"emptyRecent": "Các mục nhật ký của bạn trong dự án này sẽ hiển thị ở đây.",
+			"entryFor": "Nhật ký · {{date}}",
+			"calendar": "Lịch",
+			"openDay": "Mở nhật ký của tôi cho ngày này",
+			"openDayChip": "{{date}}: mở nhật ký của tôi cho ngày này",
+			"openError": "Không thể mở mục nhật ký"
+		},
+		"collections": {
+			"title": "Bộ sưu tập",
+			"sidebarEmpty": "Lưu danh sách trang theo thẻ, người hoặc dự án.",
+			"newTitle": "Bộ sưu tập mới",
+			"editTitle": "Sửa bộ sưu tập",
+			"dialogDescription": "Bộ sưu tập liệt kê các trang từ mọi dự án khớp với tất cả quy tắc bạn đặt, cùng các trang bạn thêm thủ công.",
+			"name": "Tên",
+			"rules": {
+				"tags": "Được gắn thẻ",
+				"noTags": "Không gian làm việc này chưa có thẻ nào.",
+				"tagMode": "Cách khớp thẻ",
+				"anyTag": "Bất kỳ thẻ nào trong số này",
+				"allTags": "Tất cả các thẻ này",
+				"createdBy": "Người tạo",
+				"noPeople": "Không có thành viên nào để chọn.",
+				"projects": "Trong các dự án",
+				"noProjects": "Chưa có dự án nào bật Trang.",
+				"updated": "Cập nhật"
+			},
+			"updated": {
+				"any": "Mọi thời điểm",
+				"last7": "7 ngày qua",
+				"last30": "30 ngày qua",
+				"last90": "90 ngày qua"
+			},
+			"rulesHint": "Để trống mọi quy tắc nếu chỉ muốn giữ các trang bạn thêm thủ công.",
+			"create": "Tạo bộ sưu tập",
+			"save": "Lưu",
+			"createdToast": "Đã tạo bộ sưu tập",
+			"savedToast": "Đã lưu bộ sưu tập",
+			"saveError": "Không thể lưu bộ sưu tập",
+			"addToCollection": "Thêm vào bộ sưu tập",
+			"removePage": "Gỡ {{title}} khỏi bộ sưu tập này",
+			"notFound": "Bộ sưu tập này không tồn tại hoặc không phải của bạn",
+			"loadError": "Không thể tải bộ sưu tập",
+			"empty": "Bộ sưu tập này chưa có trang nào",
+			"emptyDescription": "Thay đổi quy tắc của nó, hoặc thêm trang từ phần đầu trang.",
+			"editRules": "Sửa quy tắc",
+			"delete": "Xóa bộ sưu tập",
+			"deleteTitle": "Xóa bộ sưu tập này?",
+			"deleteDescription": "\"{{name}}\" sẽ bị gỡ khỏi thanh bên của bạn. Các trang trong đó vẫn giữ nguyên.",
+			"deletedToast": "Đã xóa bộ sưu tập",
+			"deleteError": "Không thể xóa bộ sưu tập",
+			"leftOut_other": "{{count}} trang đã bị loại thủ công",
+			"restoreAll": "Đưa chúng trở lại"
+		},
+		"canvas": {
+			"switchLabel": "Xem dưới dạng",
+			"page": "Trang",
+			"canvas": "Khung vẽ",
+			"loadError": "Không thể tải khung vẽ của trang này",
+			"createError": "Không thể mở trang này dưới dạng khung vẽ",
+			"retry": "Thử lại",
+			"unavailableTitle": "Khung vẽ không khả dụng ở đây",
+			"unavailableDescription": "Bảng trắng đã bị tắt cho dự án này, hoặc bạn không có quyền truy cập bảng trắng.",
+			"noCanvasTitle": "Chưa có khung vẽ",
+			"noCanvasDescription": "Người có quyền chỉnh sửa trang này có thể mở nó dưới dạng khung vẽ.",
+			"lockedCanUnlock": "Trang này đã bị khóa. Hãy mở khóa để mở trang dưới dạng khung vẽ.",
+			"lockedDescription": "Trang này đã bị khóa. Trang có thể được mở dưới dạng khung vẽ khi có người mở khóa.",
+			"unlock": "Mở khóa trang",
+			"addNote": "Thêm ghi chú trang",
+			"openInPage": "Mở ở chế độ xem trang",
+			"openBoard": "Mở dưới dạng bảng",
+			"close": "Đóng",
+			"noteLabel": "Đang chỉnh sửa {{title}} trên khung vẽ của nó",
+			"create": "Tạo khung vẽ"
+		},
+		"screen": {
+			"backToList": "Quay lại danh sách trang"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Lịch sử phiên bản",
+			"title": "Lịch sử phiên bản",
+			"description": "Một phiên bản được tự động lưu trước mỗi phiên chỉnh sửa, không quá một lần mỗi 10 phút. Hãy tự lưu một phiên bản để đánh dấu thời điểm bạn muốn giữ lại.",
+			"current": "Bảng hiện tại",
+			"currentHint": "Như hiện tại, với các chỉnh sửa mới nhất của mọi người",
+			"save": "Lưu phiên bản",
+			"nameLabel": "Tên phiên bản",
+			"namePlaceholder": "Đặt tên cho phiên bản này (không bắt buộc)",
+			"saveConfirm": "Lưu",
+			"cancel": "Hủy",
+			"saved": "Đã lưu phiên bản",
+			"saveError": "Không thể lưu phiên bản",
+			"empty": "Chưa có phiên bản nào. Một phiên bản sẽ được tự động lưu khi có người chỉnh sửa bảng sau một khoảng nghỉ.",
+			"loadError": "Không thể tải các phiên bản.",
+			"others_other": "và {{count}} người khác",
+			"elements_other": "{{count}} phần tử",
+			"compare": "So sánh",
+			"showVersion": "Phiên bản này",
+			"showCurrent": "Bảng hiện tại",
+			"previewRegion": "Bản xem trước phiên bản",
+			"selectHint": "Chọn một phiên bản để xem và so sánh với bảng.",
+			"asOf": "Bảng vào lúc {{date}} ({{relative}})",
+			"restoredFrom": "Đã khôi phục từ phiên bản lúc {{date}}",
+			"previewAlt": "Bảng vào lúc {{date}}",
+			"currentAlt": "Bảng như hiện tại",
+			"previewError": "Không thể vẽ bản xem trước này",
+			"imagesNote": "Hình ảnh hiển thị dưới dạng ô trống trong bản xem trước.",
+			"readOnlyHint": "Bạn có thể xem các phiên bản nhưng không thể khôi phục chúng trên bảng này.",
+			"restore": "Khôi phục",
+			"restoreConfirmTitle": "Khôi phục phiên bản này?",
+			"restoreConfirmDescription": "Mọi người trên bảng sẽ thấy thay đổi ngay lập tức. Bảng như hiện tại sẽ được giữ lại dưới dạng một phiên bản để bạn có thể quay lại.",
+			"restoring": "Đang khôi phục…",
+			"restored": "Đã khôi phục phiên bản",
+			"restoredNothing": "Bảng đã giống với phiên bản này",
+			"restoreError": "Không thể khôi phục phiên bản",
+			"restoredBy": "{{name}} đã khôi phục một phiên bản trước đó của bảng",
+			"delete": "Xóa",
+			"deleted": "Đã xóa phiên bản",
+			"deleteError": "Không thể xóa phiên bản",
+			"kind": {
+				"auto": "Tự động",
+				"manual": "Đã lưu",
+				"restore": "Đã khôi phục"
+			}
+		},
 		"history": {
 			"title": "Lịch sử bảng",
 			"description": "Ai đã thay đổi bảng này và khi nào, mới nhất trước. Mỗi người chỉ hiện một lần chỉnh sửa trong mỗi 10 phút.",
@@ -10289,6 +10955,7 @@
 		"screen": {
 			"backToList": "Quay lại danh sách bảng trắng",
 			"titleLabel": "Tên bảng trắng",
+			"presence": "Những người trên bảng này: {{names}}",
 			"readOnly": "Chỉ đọc",
 			"loadError": "Không thể tải bảng trắng này",
 			"storedCopyError": "Không thể tải bản sao đã lưu của bảng này",
@@ -10296,7 +10963,9 @@
 				"title": "Không tìm thấy bảng trắng",
 				"description": "Bảng có thể đã bị xóa, hoặc bạn không có quyền truy cập.",
 				"back": "Quay lại danh sách bảng trắng"
-			}
+			},
+			"pageCanvas": "Bảng này là khung vẽ của một trang.",
+			"openPage": "Mở trang"
 		},
 		"banners": {
 			"locked": "Bảng này đã bị khóa. Hãy mở khóa để thay đổi.",
@@ -11737,6 +12406,7 @@
 			"copyError": "Không thể sao chép câu trả lời",
 			"commentOn": "Bình luận trong {{key}}",
 			"pageSource": "Trang: {{title}}",
+			"whiteboardSource": "Bảng trắng: {{title}}",
 			"openSource": "Mở {{title}}",
 			"disclaimer": "Câu trả lời chỉ dùng những gì bạn xem được. Hãy kiểm tra nguồn trước khi hành động.",
 			"you": "Bạn",
@@ -11936,7 +12606,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "Hỏi AI",
 			"menuLabel": "Thao tác AI",
+			"menuWrite": "Viết từ nội dung này",
 			"actions": {
 				"summarize": "Tóm tắt",
 				"improve": "Cải thiện văn phong",
@@ -11944,14 +12616,32 @@
 				"longer": "Viết dài hơn",
 				"fix": "Sửa chính tả và ngữ pháp",
 				"translate": "Dịch sang…",
-				"custom": "Yêu cầu AI…"
+				"custom": "Yêu cầu AI…",
+				"tone": "Đổi giọng văn",
+				"continue": "Viết tiếp",
+				"explain": "Giải thích",
+				"outline": "Tạo dàn ý",
+				"todo": "Tạo danh sách việc cần làm",
+				"table": "Tạo bảng",
+				"brainstorm": "Động não ý tưởng",
+				"write": "Hỏi AI"
 			},
 			"customPlaceholder": "Cho AI biết cần làm gì, ví dụ: chuyển phần này thành danh sách kiểm tra",
+			"writePlaceholder": "Cho AI biết cần viết gì, ví dụ: chương trình buổi họp khởi động",
 			"customSubmit": "Tạo",
+			"slash": {
+				"translateTo": "Dịch sang {{language}}"
+			},
 			"preview": {
 				"label": "Gợi ý của AI",
 				"generating": "Đang viết…",
 				"editLabel": "Chỉnh sửa gợi ý",
+				"renderedLabel": "Xem trước gợi ý",
+				"edit": "Chỉnh sửa",
+				"showPreview": "Xem trước",
+				"insert": "Chèn",
+				"pickLanguage": "Dịch sang",
+				"pickTone": "Viết lại theo giọng văn",
 				"replace": "Thay thế",
 				"insertBelow": "Chèn bên dưới",
 				"discard": "Bỏ",
@@ -12018,7 +12708,9 @@
 				"legend": "Giọng văn",
 				"default": "Mặc định",
 				"professional": "Chuyên nghiệp",
-				"casual": "Thân mật"
+				"casual": "Thân mật",
+				"friendly": "Thân thiện",
+				"confident": "Tự tin"
 			},
 			"block": {
 				"command": "Khối AI",
@@ -13913,9 +14605,23 @@
 			"laser": "Bút laser",
 			"task": "Thẻ công việc",
 			"lock": "Giữ công cụ",
-			"lockTool": "Giữ công cụ sau khi vẽ",
-			"unlockTool": "Quay về công cụ Chọn sau khi vẽ",
-			"shape": "Hình"
+			"shape": "Hình",
+			"note": "Ghi chú",
+			"media": "Phương tiện",
+			"mindmap": "Sơ đồ tư duy",
+			"connector": "Đường nối",
+			"connectorOptions": "Tùy chọn đường nối",
+			"frameOptions": "Kích thước khung",
+			"pageCard": "Thẻ trang"
+		},
+		"pages": {
+			"pickerTitle": "Thêm thẻ trang",
+			"searchPlaceholder": "Tìm trang",
+			"results": "Trang",
+			"noResults": "Không tìm thấy trang nào",
+			"loadFailed": "Không thể tải các trang",
+			"openPage": "Mở trang",
+			"unavailable": "Trang không khả dụng"
 		},
 		"commands": {
 			"undo": "Hoàn tác",
@@ -14037,7 +14743,8 @@
 			"yellow": "Vàng",
 			"pink": "Hồng",
 			"none": "Không màu",
-			"custom": "Màu tùy chỉnh"
+			"custom": "Màu tùy chỉnh",
+			"white": "Trắng"
 		},
 		"text": {
 			"label": "Văn bản",
@@ -14132,7 +14839,8 @@
 				"view": "Hiển thị",
 				"edit": "Chỉnh sửa",
 				"arrange": "Sắp xếp",
-				"pointer": "Chuột và cảm ứng"
+				"pointer": "Chuột và cảm ứng",
+				"mindmap": "Sơ đồ tư duy"
 			},
 			"pan": "Di chuyển khung nhìn",
 			"zoomWheel": "Thu phóng",
@@ -14158,7 +14866,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Đường nối (nhấn lại: kiểu đường tiếp theo)"
 		},
 		"shapes": {
 			"library": "Thư viện hình",
@@ -14195,8 +14904,12 @@
 				"arrowDown": "Mũi tên xuống",
 				"arrowDouble": "Mũi tên hai chiều",
 				"chevron": "Hình chữ V",
-				"moon": "Mặt trăng"
-			}
+				"moon": "Mặt trăng",
+				"roundedRectangle": "Hình chữ nhật bo góc"
+			},
+			"look": "Kiểu dáng",
+			"lookClean": "Gọn gàng",
+			"lookSketchy": "Vẽ tay"
 		},
 		"pens": {
 			"label": "Kiểu bút",
@@ -14204,7 +14917,10 @@
 			"marker": "Bút dạ",
 			"highlighter": "Bút dạ quang",
 			"penOnly": "Chỉ vẽ bằng bút",
-			"penOnlyHint": "Ngón tay chỉ dùng để kéo và thu phóng."
+			"penOnlyHint": "Ngón tay chỉ dùng để kéo và thu phóng.",
+			"options": "Bút",
+			"color": "Màu",
+			"width": "Độ dày"
 		},
 		"eraser": {
 			"label": "Tẩy",
@@ -14273,6 +14989,124 @@
 			"copy": "Sao chép",
 			"copied": "Đã sao chép bản tóm tắt",
 			"addSummary": "Thêm vào bảng"
+		},
+		"rich": {
+			"label": "Văn bản có định dạng",
+			"toolbar": "Định dạng văn bản",
+			"blockType": "Loại khối",
+			"paragraph": "Văn bản",
+			"heading1": "Tiêu đề 1",
+			"heading2": "Tiêu đề 2",
+			"heading3": "Tiêu đề 3",
+			"heading4": "Tiêu đề 4",
+			"heading5": "Tiêu đề 5",
+			"heading6": "Tiêu đề 6",
+			"bulleted": "Danh sách dấu đầu dòng",
+			"numbered": "Danh sách đánh số",
+			"todo": "Danh sách việc cần làm",
+			"quote": "Trích dẫn",
+			"code": "Khối mã",
+			"bold": "In đậm",
+			"italic": "In nghiêng",
+			"underline": "Gạch chân",
+			"strike": "Gạch ngang",
+			"inlineCode": "Mã nội dòng",
+			"link": "Liên kết",
+			"linkPlaceholder": "Dán hoặc nhập liên kết",
+			"linkAddress": "Địa chỉ liên kết"
+		},
+		"media": {
+			"title": "Thêm phương tiện",
+			"description": "Đặt hình ảnh, tệp hoặc thẻ liên kết lên bảng.",
+			"image": "Hình ảnh",
+			"file": "Tệp",
+			"linkUrl": "Địa chỉ liên kết",
+			"invalid": "Nhập địa chỉ web bắt đầu bằng http:// hoặc https://.",
+			"linkTitle": "Tiêu đề",
+			"linkTitlePlaceholder": "Để trống sẽ lấy từ trang",
+			"reading": "Đang đọc trang…",
+			"addLink": "Thêm thẻ liên kết",
+			"downloadFailed": "Không thể tải tệp xuống.",
+			"fileSection": "Tệp",
+			"download": "Tải xuống",
+			"linkSection": "Thẻ liên kết",
+			"openLink": "Mở liên kết"
+		},
+		"note": {
+			"color": "Màu ghi chú",
+			"shadow": "Đổ bóng",
+			"shadowNone": "Không có",
+			"shadowSoft": "Mềm",
+			"shadowFloat": "Nổi",
+			"shadowPaper": "Giấy"
+		},
+		"frame": {
+			"size": "Kích thước khung",
+			"preset": "Kích thước khung đặt sẵn",
+			"presetSquare": "Vuông (1:1)",
+			"presetStandard": "Tiêu chuẩn (4:3)",
+			"presetWide": "Màn ảnh rộng (16:9)",
+			"presetA4Portrait": "A4 dọc",
+			"presetA4Landscape": "A4 ngang",
+			"presetMobile": "Di động",
+			"presetCustom": "Kích thước tùy chỉnh",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Vẽ kích thước bất kỳ",
+			"width": "Chiều rộng",
+			"height": "Chiều cao"
+		},
+		"mindmap": {
+			"rootDefault": "Chủ đề trung tâm",
+			"topicDefault": "Chủ đề {{index}}",
+			"topicLabel": "Chủ đề",
+			"topicPlaceholder": "Nhập chủ đề",
+			"style": "Kiểu sơ đồ tư duy",
+			"layout": "Bố cục",
+			"styles": {
+				"canopy": "Thẻ",
+				"outline": "Viền",
+				"branches": "Nhánh",
+				"sketch": "Phác thảo"
+			},
+			"layouts": {
+				"right": "Sang phải",
+				"left": "Sang trái",
+				"balanced": "Hai bên"
+			},
+			"topic": "Chủ đề",
+			"addChild": "Thêm chủ đề con",
+			"addSibling": "Thêm chủ đề bên dưới",
+			"collapse": "Thu gọn",
+			"expand": "Mở rộng",
+			"deleteTopic": "Xóa chủ đề",
+			"topicToTask": "Chuyển thành công việc",
+			"branchToTasks": "Chuyển nhánh thành công việc",
+			"tasksDescription": "Mỗi chủ đề sẽ trở thành một công việc trong cột bạn chọn. Sơ đồ tư duy vẫn giữ các chủ đề, và các thẻ công việc mới được đặt bên cạnh.",
+			"outline": "Dàn ý",
+			"copyMarkdown": "Sao chép dạng Markdown",
+			"downloadMarkdown": "Tải xuống Markdown",
+			"copied": "Đã sao chép dàn ý",
+			"fileName": "so-do-tu-duy",
+			"turnInto": "Chuyển thành sơ đồ tư duy",
+			"aiMenu": "Động não bằng sơ đồ tư duy",
+			"aiTitle": "Động não bằng sơ đồ tư duy",
+			"aiDescription": "Mô tả một chủ đề để nhận sơ đồ tư duy gồm các ý tưởng. Chỉnh sửa các chủ đề, rồi thêm sơ đồ vào bảng.",
+			"aiBranches": "Nhánh chính",
+			"aiTopics": "Chủ đề đề xuất",
+			"aiTopicLabel": "Chủ đề {{index}}, cấp {{depth}}",
+			"aiRemoveTopic": "Xóa chủ đề {{index}} và các chủ đề con",
+			"aiAccept": "Thêm sơ đồ tư duy",
+			"aiAdded_other": "Đã thêm sơ đồ tư duy có {{count}} chủ đề",
+			"help": {
+				"addChild": "Thêm một chủ đề con",
+				"addSibling": "Thêm một chủ đề bên dưới",
+				"move": "Di chuyển giữa các chủ đề",
+				"parent": "Đi tới chủ đề cha",
+				"edit": "Chỉnh sửa chủ đề",
+				"remove": "Xóa chủ đề và các chủ đề con",
+				"fold": "Thu gọn hoặc mở rộng nhánh",
+				"drag": "Di chuyển chủ đề sang nhánh khác"
+			}
 		}
 	},
 	"projectTemplates": {

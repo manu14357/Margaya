@@ -333,6 +333,7 @@
 				"description": "Çalışmanız güvende. Birazdan tekrar deneyin.",
 				"errorId": "Hata kimliği {{id}}",
 				"goHome": "Ana sayfaya git",
+				"goBack": "Geri dön",
 				"reload": "Yeniden yükle",
 				"title": "Yüklenemedi",
 				"troubleshooting": "Kontrol edilecekler",
@@ -426,6 +427,72 @@
 			"wireframe": "Tel kafes",
 			"resetView": "Görünümü sıfırla",
 			"modelHint": "Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, kaydırmak için sağ tuşla sürükleyin."
+		},
+		"commentThreads": {
+			"title": "Yorumlar",
+			"placeholder": "Yorum ekleyin…",
+			"pagePlaceholder": "Sayfanın tamamına yorum yapın…",
+			"boardPlaceholder": "Tahtanın tamamına yorum yapın…",
+			"replyPlaceholder": "Yanıt yazın…",
+			"add": "Yorum yap",
+			"reply": "Yanıtla",
+			"save": "Kaydet",
+			"cancel": "İptal",
+			"edit": "Düzenle",
+			"delete": "Sil",
+			"deleteThread": "Yorum dizisini sil",
+			"edited": "düzenlendi",
+			"deletedUser": "Silinmiş kullanıcı",
+			"commentMenu": "Bu yorum için diğer işlemler",
+			"threadLabel": "{{name}} tarafından başlatılan yorum dizisi",
+			"resolve": "Çöz",
+			"reopen": "Yeniden aç",
+			"resolvedBadge": "Çözüldü",
+			"resolvedBy": "{{name}} tarafından çözüldü",
+			"commentOnSelection": "Yorum yap",
+			"commentOnBlock": "Bloğa yorum yap",
+			"emptyTitle": "Henüz yorum yok",
+			"emptyFiltered": "Burada yorum dizisi yok",
+			"emptyDescription": "Yorumlar çalışma alanının içinde kalır. Herkese açık bağlantılarda gösterilmez.",
+			"loadError": "Yorumlar yüklenemedi",
+			"retry": "Tekrar dene",
+			"boardButton": "Yorumlar",
+			"boardButtonCount_one": "Yorumlar, {{count}} açık yorum dizisi",
+			"boardButtonCount_other": "Yorumlar, {{count}} açık yorum dizisi",
+			"boardDescription": "Bu tahtadaki, öğelerindeki ve sabitlenmiş noktalarındaki yorum dizileri.",
+			"boardArchivedNote": "Bu beyaz tahta arşivlendi. Yorum yapmak için geri yükleyin.",
+			"dropPin": "Raptiye yerleştir",
+			"placeHint": "Yorum yapmak için tahtaya veya bir öğeye tıklayın. Esc ile iptal edilir.",
+			"pinLabel_one": "{{name}} tarafından yapılan yorum, {{count}} yorum",
+			"pinLabel_other": "{{name}} tarafından yapılan yorum, {{count}} yorum",
+			"deleteTitle": "Bu yorum silinsin mi?",
+			"deleteDescription": "Herkes için kaldırılır. Bu işlem geri alınamaz.",
+			"deleteThreadTitle": "Bu yorum dizisi silinsin mi?",
+			"deleteThreadDescription": "Yorum dizisi ve tüm yanıtları herkes için kaldırılır. Bu işlem geri alınamaz.",
+			"filters": {
+				"label": "Yorum dizilerini göster",
+				"open": "Açık",
+				"resolved": "Çözülmüş",
+				"mine": "Benimkiler",
+				"all": "Tümü"
+			},
+			"anchors": {
+				"whole": "Sayfanın veya tahtanın tamamında",
+				"block": "Bir blokta",
+				"element": "Bir öğede",
+				"point": "Tahtaya sabitlendi",
+				"detached": "Yorum yapılan metin veya öğe kaldırıldı"
+			},
+			"toasts": {
+				"empty": "Önce bir şey yazın",
+				"addError": "Yorum eklenemedi",
+				"replyError": "Yanıt gönderilemedi",
+				"saveError": "Yorum kaydedilemedi",
+				"deleteError": "Silinemedi",
+				"resolveError": "Yorum dizisi güncellenemedi",
+				"reactError": "Tepki güncellenemedi"
+			},
+			"openBoard": "Beyaz tahtayı aç"
 		}
 	},
 	"auth": {
@@ -628,6 +695,7 @@
 			"projectTitle": "İlk projenizi başlatın",
 			"sendInvite": "Davet et",
 			"skip": "Şimdilik atla",
+			"signOut": "Çıkış yap",
 			"stepPrefix": "Adım {{current}} / {{total}}:",
 			"stepNames": {
 				"workspace": "Ad",
@@ -4235,7 +4303,8 @@
 				"comment": "Yorumlar",
 				"activity": "Aktiviteler",
 				"fallback": "Sonuçlar",
-				"page": "Sayfalar"
+				"page": "Sayfalar",
+				"whiteboard": "Beyaz tahtalar"
 			}
 		},
 		"userMenu": {
@@ -4259,6 +4328,8 @@
 			"settingsTitle": "Ayarlar",
 			"settingsWorkspaceTab": "Çalışma Alanı",
 			"settingsInstanceTab": "Örnek",
+			"workspaceNotFoundTitle": "Bu çalışma alanı bulunamadı",
+			"workspaceNotFoundDescription": "Silinmiş olabilir ya da bu çalışma alanının üyesi değilsiniz.",
 			"settingsNotFoundBack": "Hesap ayarları",
 			"settingsNotFoundDescription": "Margaya az önce güncellendiyse en son sürümü yüklemek için sayfayı yenileyin.",
 			"settingsNotFoundReload": "Yenile",
@@ -4523,6 +4594,14 @@
 			"page_updated": {
 				"title": "{{editorName}} bir sayfayı düzenledi",
 				"content": "{{editorName}}, {{pageTitle}} sayfasını düzenledi"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} sizden bahsetti",
+				"content": "{{mentionerName}}, {{whiteboardTitle}} beyaz tahtasında sizden bahsetti"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} yorum yaptı",
+				"content": "{{commenterName}}, {{whiteboardTitle}} beyaz tahtasına yorum yaptı: {{commentPreview}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -4660,7 +4739,11 @@
 				"page_comment": "bir sayfaya yorum yaptı",
 				"page_comment_titled": "{{pageTitle}} sayfasına yorum yaptı",
 				"page_updated": "izlediğiniz bir sayfayı düzenledi",
-				"page_updated_titled": "{{pageTitle}} sayfasını düzenledi"
+				"page_updated_titled": "{{pageTitle}} sayfasını düzenledi",
+				"whiteboard_mention": "bir beyaz tahtada sizden bahsetti",
+				"whiteboard_mention_titled": "{{whiteboardTitle}} beyaz tahtasında sizden bahsetti",
+				"whiteboard_comment": "bir beyaz tahtaya yorum yaptı",
+				"whiteboard_comment_titled": "{{whiteboardTitle}} beyaz tahtasına yorum yaptı"
 			},
 			"viewing": {
 				"archived": "Arşivlenen bildirimler görüntüleniyor",
@@ -5232,9 +5315,10 @@
 					"submit": "Göm",
 					"errors": {
 						"invalidUrl": "Geçerli bir URL girin",
-						"onlyYoutube": "Yalnızca YouTube bağlantıları gömülebilir."
+						"onlyYoutube": "Yalnızca YouTube bağlantıları gömülebilir.",
+						"unsupported": "Bu bağlantı gömülemez. Desteklenen bir video sitesinden ya da bir ses veya video dosyasına giden bir bağlantı kullanın."
 					},
-					"onlyYoutubeInline": "Yalnızca YouTube URL'leri gömülebilir. Bağlantı modunu kullanın."
+					"unsupportedInline": "Bu bağlantı burada gösterilemez."
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid diyagramı oluşturulamadı"
@@ -5850,6 +5934,7 @@
 				"moveColumnLeft": "Sütunu sola taşı",
 				"moveColumnRight": "Sütunu sağa taşı",
 				"toggleHeaderRow": "Başlık satırı",
+				"toolbar": "Tablo araçları",
 				"fullWidth": "Tam genişlik",
 				"dragRow": "Satır {{index}}",
 				"dragColumn": "Sütun {{index}}",
@@ -6348,7 +6433,7 @@
 		},
 		"search": {
 			"pageTitle": "Ara",
-			"backToDashboard": "Panele dön",
+			"backToDashboard": "Ana sayfaya dön",
 			"placeholder": "Görevleri başlığa veya kısa kimlikle ara (örn. DEP-23)...",
 			"hint": "Bu çalışma alanındaki tüm projelerde arayın. Belirli görevleri bulmak için DEP-23 gibi kısa kimlikler kullanın.",
 			"searching": "Aranıyor...",
@@ -6369,6 +6454,7 @@
 			"pageTitle": "Çalışma alanı oluştur",
 			"heading": "Yeni çalışma alanı oluştur",
 			"subtitle": "Çalışma alanları, ekiplerin projeler, döngüler ve sorunlar üzerinde çalışabileceği paylaşılan ortamlardır.",
+			"nameLabel": "Çalışma alanı adı",
 			"namePlaceholder": "Çalışma alanı adını girin",
 			"descriptionLabel": "Açıklama (isteğe bağlı)",
 			"descriptionPlaceholder": "Çalışma alanınız için bir açıklama ekleyin",
@@ -6524,6 +6610,7 @@
 			"removeDialogAccessNote": "Bu onların tek çalışma alanıysa oturumları da kapatılır ve API anahtarları çalışmayı durdurur."
 		},
 		"profile": {
+			"backToMembers": "Üyelere dön",
 			"emptyActivity": "Henüz aktivite yok",
 			"emptyAssigned": "Bu kişiye atanmış bir şey yok",
 			"joined": "Katılma: {{date}}",
@@ -9512,7 +9599,11 @@
 			"completionDetail": "{{committed}} içinden {{completed}}",
 			"cyclesRunning": "Devam eden döngüler",
 			"members": "Üyeler",
-			"membersDetail": "{{admins}} yönetici · {{viewers}} görüntüleyici",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} yönetici",
+			"adminCount_other": "{{count}} yönetici",
+			"viewerCount_one": "{{count}} görüntüleyici",
+			"viewerCount_other": "{{count}} görüntüleyici",
 			"modulesInProgress": "Devam eden modüller",
 			"modulesTotal": "Toplam {{count}}",
 			"openRequests": "Açık istekler",
@@ -9873,7 +9964,8 @@
 			"mention": "@biri",
 			"task": "bağlı bir görev",
 			"file": "ekli bir dosya",
-			"page": "başka bir sayfa"
+			"page": "başka bir sayfa",
+			"whiteboard": "bir beyaz tahta"
 		},
 		"section": {
 			"title": "Sayfalar"
@@ -9883,6 +9975,7 @@
 			"newPage": "Yeni sayfa",
 			"tabs": {
 				"archived": "Arşivlenmiş",
+				"journal": "Günlük",
 				"private": "Özel",
 				"public": "Herkese açık"
 			},
@@ -10028,8 +10121,67 @@
 				"unavailable": "Özel veya silinmiş sayfa"
 			},
 			"pageLinkPicker": {
-				"empty": "Sayfa bulunamadı",
 				"search": "Sayfa ara"
+			},
+			"colors": {
+				"menu": "Renk",
+				"gray": "Gri",
+				"brown": "Kahverengi",
+				"red": "Kırmızı",
+				"orange": "Turuncu",
+				"yellow": "Sarı",
+				"green": "Yeşil",
+				"teal": "Camgöbeği",
+				"blue": "Mavi",
+				"purple": "Mor",
+				"pink": "Pembe"
+			},
+			"toggle": {
+				"expand": "Genişlet",
+				"collapse": "Daralt"
+			},
+			"block": {
+				"turnInto": "Dönüştür",
+				"align": "Hizala",
+				"turnIntoDatabase": "Veritabanına dönüştür"
+			},
+			"references": {
+				"label": "Bir üyeye, sayfaya veya göreve bağlantı ver",
+				"groups": {
+					"members": "Üyeler",
+					"pages": "Sayfalar",
+					"tasks": "Görevler"
+				},
+				"create": "“{{title}}” sayfasını oluştur",
+				"createFailed": "Sayfa oluşturulamadı.",
+				"searching": "Aranıyor…",
+				"empty": "Eşleşme yok",
+				"searchTasks": "Görev ara"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Bir bağlantı yapıştırın",
+				"create": "Kart oluştur",
+				"open": "Bağlantıyı aç",
+				"refresh": "Önizlemeyi yenile",
+				"toLink": "Bağlantıya dönüştür",
+				"unavailable": "Bu bağlantının önizlemesi okunamadı.",
+				"previewFailed": "Bu bağlantının önizlemesi okunamadı, bu yüzden kart adresini gösteriyor. Yeniden denemek için karttaki Önizlemeyi yenile seçeneğini kullanın."
+			},
+			"math": {
+				"placeholder": "Bir denklem ekleyin",
+				"inlinePlaceholder": "Denklem",
+				"edit": "Denklemi düzenle",
+				"source": "TeX olarak denklem",
+				"blockHint": "Bitirmek için Ctrl+Enter, iptal için Esc",
+				"inlineHint": "Bitirmek için Enter, iptal için Esc",
+				"invalid": "Bu denklem gösterilemiyor. TeX kodunu kontrol edin."
+			},
+			"date": {
+				"empty": "Tarih yok",
+				"change": "Tarihi değiştir, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Blok bağlantısı kopyalandı"
 			},
 			"placeholder": "Bir şeyler yazın veya komutlar için / tuşuna basın",
 			"slash": {
@@ -10038,8 +10190,101 @@
 					"heading-1": "Başlık 1",
 					"heading-2": "Başlık 2",
 					"heading-3": "Başlık 3",
-					"page-link": "Sayfaya bağlantı"
+					"page-link": "Sayfaya bağlantı",
+					"heading-4": "Başlık 4",
+					"heading-5": "Başlık 5",
+					"heading-6": "Başlık 6",
+					"other-headings": "Diğer başlıklar",
+					"toggle": "Açılır liste",
+					"bold": "Kalın",
+					"italic": "İtalik",
+					"underline": "Altı çizili",
+					"strike": "Üstü çizili",
+					"inline-code": "Satır içi kod",
+					"text-color": "Metin rengi",
+					"text-color-default": "Varsayılan metin",
+					"text-color-item": "{{color}} metin",
+					"highlight": "Vurgu",
+					"highlight-none": "Vurgu yok",
+					"highlight-item": "{{color}} arka plan",
+					"align-left": "Sola hizala",
+					"align-center": "Ortala",
+					"align-right": "Sağa hizala",
+					"new-subpage": "Yeni alt sayfa",
+					"task-link": "Göreve bağlantı",
+					"image": "Görsel",
+					"bookmark": "Yer imi",
+					"embed": "Göm",
+					"equation": "Denklem",
+					"inline-equation": "Satır içi denklem",
+					"mermaid": "Mermaid diyagramı",
+					"today": "Bugün",
+					"tomorrow": "Yarın",
+					"yesterday": "Dün",
+					"pick-date": "Tarih seç",
+					"copy-block-link": "Blok bağlantısını kopyala",
+					"whiteboard-embed": "Beyaz tahta göm",
+					"whiteboard-new": "Yeni beyaz tahta",
+					"synced-page": "Eşitlenmiş sayfa"
+				},
+				"ariaLabel": "Komutlar",
+				"groups": {
+					"basic": "Temel",
+					"ai": "YZ",
+					"list": "Liste",
+					"style": "Stil",
+					"align": "Hizalama",
+					"page": "Sayfa",
+					"content": "İçerik ve medya",
+					"whiteboard": "Beyaz tahta öğeleri",
+					"date": "Tarih",
+					"database": "Veritabanı",
+					"actions": "Eylemler"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Beyaz tahta göm",
+				"pickerDescription": "Bu projenin bir beyaz tahtasını sayfada gösterin. Önizleme her değişikliği yansıtır.",
+				"pickFrame": "Tahtanın tamamını ya da yalnızca çerçevelerinden birini gösterin.",
+				"searchPlaceholder": "Beyaz tahta ara",
+				"results": "Beyaz tahtalar",
+				"noResults": "Beyaz tahta bulunamadı",
+				"loadFailed": "Beyaz tahtalar yüklenemedi",
+				"wholeBoard": "Tahtanın tamamı",
+				"frames": "Çerçeveler",
+				"noFrames": "Bu tahtada çerçeve yok",
+				"framesFailed": "Çerçeveler yüklenemedi",
+				"back": "Geri",
+				"untitledFrame": "Başlıksız çerçeve",
+				"open": "Aç",
+				"openNamed": "{{title}} öğesini aç",
+				"previewAlt": "{{title}} önizlemesi",
+				"previewFailed": "Önizleme yüklenemedi",
+				"empty": "Bu beyaz tahta boş",
+				"unavailable": "Beyaz tahta kullanılamıyor",
+				"unavailableHint": "Arşivlenmiş veya silinmiş olabilir ya da erişiminiz yok.",
+				"createFailed": "Beyaz tahta oluşturulamadı",
+				"createTitle": "Yeni beyaz tahta",
+				"createDescription": "Tahtaya bir ad verin. Bu projeye eklenir ve burada, sayfada gösterilir.",
+				"createLabel": "Ad",
+				"createSubmit": "Oluştur"
+			},
+			"syncedPage": {
+				"pickerTitle": "Sayfa eşitle",
+				"pickerDescription": "Bu projenin başka bir sayfasını burada gösterin. İçeriği o sayfada kalır ve canlı olarak güncellenir.",
+				"searchPlaceholder": "Sayfa ara",
+				"results": "Sayfalar",
+				"noResults": "Sayfa bulunamadı",
+				"loadFailed": "Sayfalar yüklenemedi",
+				"cancel": "İptal",
+				"from": "{{title}} sayfasından eşitlendi",
+				"contentLabel": "{{title}} sayfasından eşitlenen içerik",
+				"openOriginal": "Orijinali aç",
+				"unavailable": "Eşitlenmiş içerik kullanılamıyor",
+				"unavailableHint": "Sayfa arşivlenmiş veya silinmiş olabilir ya da erişiminiz yok.",
+				"cycle": "Bu sayfa zaten burada gösteriliyor",
+				"cycleHint": "Eşitlenmiş bir blok, kendisini içeren bir sayfayı gösteremez.",
+				"tooDeep": "Eşitlenmiş bloklar burada gösterilemeyecek kadar iç içe. Okumak için sayfayı açın."
 			},
 			"titleAria": "Sayfa başlığı",
 			"titlePlaceholder": "Başlıksız"
@@ -10078,6 +10323,11 @@
 			"offline": "Çevrimdışı",
 			"offlineHint": "Düzenlemeye devam edebilirsiniz. Değişiklikler bağlantı geri geldiğinde eşitlenir.",
 			"retry": "Tekrar dene",
+			"syncing": "Eşitleniyor…",
+			"syncingHint": "Çevrimdışıyken yaptığınız değişiklikler gönderiliyor.",
+			"synced": "Eşitlendi",
+			"offlinePendingSavedHint": "Değişiklikleriniz bu cihaza kaydedildi ve bağlantı geri geldiğinde eşitlenecek.",
+			"offlinePendingHint": "Değişiklikleriniz bağlantı geri geldiğinde eşitlenir. O zamana kadar bu sekmeyi açık tutun.",
 			"saved": "Kaydedildi"
 		},
 		"collab": {
@@ -10174,7 +10424,8 @@
 				"last30": "Son 30 gün",
 				"older": "30 günden eski"
 			},
-			"remove": "{{filter}} filtresini kaldır"
+			"remove": "{{filter}} filtresini kaldır",
+			"tags": "Etiketler"
 		},
 		"detail": {
 			"unlocked": "Kilitsiz",
@@ -10186,28 +10437,8 @@
 			"createPage": "Sayfa oluştur"
 		},
 		"comments": {
-			"placeholder": "Yorum ekleyin…",
-			"add": "Yorum yap",
-			"save": "Kaydet",
-			"cancel": "İptal",
-			"emptyTitle": "Henüz yorum yok",
-			"emptyDescription": "Buradaki yorumlar çalışma alanı içinde kalır. Herkese açık bağlantılarda görünmez.",
 			"archivedNote": "Bu sayfa arşivlendi. Yorum yapmak için geri yükleyin.",
-			"loadError": "Yorumlar yüklenemedi",
-			"retry": "Tekrar dene",
-			"deletedUser": "Silinmiş kullanıcı",
-			"edited": "düzenlendi",
-			"menuAria": "Bu yorum için diğer işlemler",
-			"edit": "Düzenle",
-			"delete": "Sil",
-			"deleteTitle": "Bu yorum silinsin mi?",
-			"deleteDescription": "Herkes için kaldırılır. Bu işlem geri alınamaz.",
-			"toasts": {
-				"empty": "Önce bir şeyler yazın",
-				"addError": "Yorum eklenemedi",
-				"saveError": "Yorum kaydedilemedi",
-				"deleteError": "Yorum silinemedi"
-			}
+			"offline": "Çevrimdışısınız. Bağlantı geri geldiğinde yeniden yorum yapabilirsiniz."
 		},
 		"watch": {
 			"watch": "Sayfayı izle",
@@ -10215,9 +10446,455 @@
 			"watchHint": "Yorumlar ve değişiklikler hakkında bildirim alın",
 			"watchingHint": "Yorumlar ve değişiklikler hakkında bildirim alıyorsunuz",
 			"error": "Bu sayfanın izleme durumu değiştirilemedi"
+		},
+		"database": {
+			"ariaLabel": "Veritabanı",
+			"titleLabel": "Veritabanı adı",
+			"titlePlaceholder": "Başlıksız veritabanı",
+			"empty": "Bu görünümle eşleşen satır yok.",
+			"noRows": "Henüz satır yok.",
+			"slash": {
+				"table": "Tablo görünümü",
+				"kanban": "Kanban görünümü",
+				"calendar": "Takvim görünümü"
+			},
+			"defaults": {
+				"name": "Ad",
+				"status": "Durum",
+				"todo": "Yapılacak",
+				"inProgress": "Devam ediyor",
+				"done": "Tamamlandı",
+				"date": "Tarih",
+				"property": "Özellik",
+				"endDate": "Bitiş tarihi",
+				"column": "Sütun {{index}}"
+			},
+			"types": {
+				"title": "Başlık",
+				"text": "Metin",
+				"number": "Sayı",
+				"select": "Seçim",
+				"multiSelect": "Çoklu seçim",
+				"checkbox": "Onay kutusu",
+				"date": "Tarih",
+				"progress": "İlerleme",
+				"url": "URL adresi",
+				"member": "Üye",
+				"createdTime": "Oluşturulma zamanı"
+			},
+			"views": {
+				"label": "Görünümler",
+				"table": "Tablo",
+				"kanban": "Kanban panosu",
+				"calendar": "Takvim",
+				"add": "Görünüm ekle",
+				"menu": "{{name}} görünüm seçenekleri",
+				"name": "Görünüm adı",
+				"rename": "Yeniden adlandır",
+				"duplicate": "Çoğalt",
+				"delete": "Görünümü sil",
+				"copyName": "{{name}} kopyası"
+			},
+			"numberFormat": {
+				"label": "Sayı biçimi",
+				"plain": "Sayı",
+				"percent": "Yüzde",
+				"currency": "Para birimi"
+			},
+			"operators": {
+				"is": "eşittir",
+				"isNot": "eşit değildir",
+				"contains": "içerir",
+				"notContains": "içermez",
+				"startsWith": "ile başlar",
+				"endsWith": "ile biter",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "öncesinde",
+				"after": "sonrasında",
+				"on": "tarihinde",
+				"checked": "işaretli",
+				"unchecked": "işaretsiz",
+				"isAnyOf": "şunlardan biri",
+				"isNoneOf": "şunlardan hiçbiri değil",
+				"containsAny": "şunlardan herhangi birini içerir",
+				"containsAll": "şunların tümünü içerir",
+				"containsNone": "şunların hiçbirini içermez",
+				"notContainsAll": "şunların tümünü içermez",
+				"isEmpty": "boş",
+				"isNotEmpty": "boş değil"
+			},
+			"stats": {
+				"calculate": "Hesapla",
+				"menu": "{{name}} için istatistik",
+				"none": "Yok",
+				"count": "Sayım",
+				"countValues": "Değerler",
+				"countUnique": "Benzersiz",
+				"countEmpty": "Boş",
+				"countNotEmpty": "Boş değil",
+				"percentEmpty": "Boş %",
+				"percentNotEmpty": "Boş değil %",
+				"sum": "Toplam",
+				"average": "Ortalama",
+				"median": "Medyan",
+				"min": "En küçük",
+				"max": "En büyük",
+				"range": "Aralık",
+				"countChecked": "İşaretli",
+				"countUnchecked": "İşaretsiz",
+				"percentChecked": "İşaretli %"
+			},
+			"group": {
+				"by": "Gruplandır",
+				"none": "Gruplandırma yok",
+				"bucket": "Tarihleri şuna göre gruplandır",
+				"day": "Gün",
+				"week": "Hafta",
+				"month": "Ay",
+				"year": "Yıl",
+				"hideEmpty": "Boş grupları gizle",
+				"noValue": "{{property}} yok",
+				"noValueShort": "Değer yok",
+				"checked": "İşaretli",
+				"unchecked": "İşaretsiz",
+				"weekOf": "{{date}} haftası",
+				"toggle": "Bu grubu göster veya gizle"
+			},
+			"colors": {
+				"gray": "Gri",
+				"green": "Yeşil",
+				"blue": "Mavi",
+				"purple": "Mor",
+				"pink": "Pembe",
+				"orange": "Turuncu",
+				"teal": "Camgöbeği",
+				"red": "Kırmızı",
+				"indigo": "Çivit mavisi"
+			},
+			"toolbar": {
+				"search": "Ara",
+				"filter": "Filtre",
+				"sort": "Sırala",
+				"group": "Grupla",
+				"properties": "Özellikler",
+				"new": "Yeni",
+				"filterCount_one": "{{count}} filtre",
+				"filterCount_other": "{{count}} filtre",
+				"sortCount_one": "{{count}} sıralama",
+				"sortCount_other": "{{count}} sıralama"
+			},
+			"filter": {
+				"where": "Koşul",
+				"and": "Ve",
+				"or": "Veya",
+				"mode": "Eşleşme",
+				"property": "Özellik",
+				"operator": "Koşul",
+				"value": "Değer",
+				"remove": "Kaldır",
+				"addCondition": "Koşul ekle",
+				"addGroup": "Grup ekle",
+				"clear": "Filtreleri temizle"
+			},
+			"sort": {
+				"empty": "Sıralama yok. Satırlar kendi sıralarını korur.",
+				"property": "Sıralama ölçütü",
+				"direction": "Yön",
+				"ascending": "Artan",
+				"descending": "Azalan",
+				"remove": "Sıralamayı kaldır",
+				"add": "Sıralama ekle"
+			},
+			"property": {
+				"name": "Özellik adı",
+				"type": "Tür: {{type}}",
+				"changeType": "Türü değiştir",
+				"current": "(geçerli)",
+				"editOptions": "Seçenekleri düzenle",
+				"sortAscending": "Artan sırala",
+				"sortDescending": "Azalan sırala",
+				"filter": "Buna göre filtrele",
+				"hide": "Görünümde gizle",
+				"hideNamed": "{{name}} özelliğini gizle",
+				"show": "{{name}} özelliğini göster",
+				"insertLeft": "Sola ekle",
+				"insertRight": "Sağa ekle",
+				"moveLeft": "Sola taşı",
+				"moveRight": "Sağa taşı",
+				"duplicate": "Çoğalt",
+				"copyName": "{{name}} kopyası",
+				"delete": "Özelliği sil",
+				"add": "Özellik ekle",
+				"menu": "{{name}} seçenekleri",
+				"resize": "{{name}} genişliğini değiştir"
+			},
+			"options": {
+				"add": "Seçenek ekle",
+				"create": "“{{name}}” oluştur",
+				"edit": "{{option}} seçeneğini düzenle",
+				"empty": "Henüz seçenek yok. Oluşturmak için yazın.",
+				"name": "Seçenek adı",
+				"color": "Renk",
+				"delete": "Sil",
+				"done": "Bitti"
+			},
+			"cell": {
+				"edit": "Hücreyi düzenle",
+				"editNamed": "{{name}} öğesini düzenle",
+				"searchOrCreate": "Bir seçenek arayın veya oluşturun",
+				"searchPeople": "Kişi ara",
+				"noPeople": "Eşleşen kimse yok.",
+				"removeValue": "{{value}} değerini kaldır",
+				"clearDate": "Tarihi temizle",
+				"empty": "Boş"
+			},
+			"row": {
+				"add": "Yeni satır",
+				"menu": "Satır seçenekleri",
+				"expand": "Satır ayrıntılarını aç",
+				"openPage": "Sayfa olarak aç",
+				"openFailed": "Bu satır sayfa olarak açılamadı.",
+				"insertAbove": "Üste ekle",
+				"insertBelow": "Alta ekle",
+				"moveUp": "Yukarı taşı",
+				"moveDown": "Aşağı taşı",
+				"moveSorted": "Satırları elle taşımak için sıralamayı kaldırın.",
+				"duplicate": "Çoğalt",
+				"delete": "Satırı sil",
+				"untitled": "Başlıksız",
+				"dialogDescription": "Bu satırın tüm özellikleri.",
+				"nameLabel": "Satır adı",
+				"namePlaceholder": "Bir ad yazın",
+				"rename": "Yeniden adlandır",
+				"openOrRename": "Açmak için tıklayın, yeniden adlandırmak için çift tıklayın"
+			},
+			"kanban": {
+				"card": "Kart",
+				"addCard": "Yeni kart",
+				"needsGroup": "Kanban görünümü kartları bir seçim, çoklu seçim, onay kutusu veya üye özelliğine göre gruplar. Birini seçin:",
+				"addStatus": "Durum özelliği ekle"
+			},
+			"calendar": {
+				"dateProperty": "Tarihe göre göster",
+				"needsDate": "Takvim görünümü satırları bir tarih özelliğine göre yerleştirir. Birini seçin:",
+				"addDate": "Tarih özelliği ekle",
+				"today": "Bugün",
+				"previous": "Önceki ay",
+				"next": "Sonraki ay",
+				"addOn": "{{date}} tarihine yeni satır",
+				"undated_one": "Tarihi olmayan {{count}} satır",
+				"undated_other": "Tarihi olmayan {{count}} satır",
+				"span": "{{start}} ile {{end}} arası",
+				"resizeStart": "Başlangıç tarihini değiştirmek için sürükleyin",
+				"resizeEnd": "Bitiş tarihini değiştirmek için sürükleyin",
+				"endDateProperty": "Bitiş tarihi",
+				"noEndDate": "Yok (tek günlük kayıtlar)",
+				"addEndDate": "Bitiş tarihi özelliği ekle",
+				"undatedHelp": "Tarih vermek için bir satırı açın",
+				"showDay": "{{date}} gününü göster",
+				"addOnDay": "Yeni satır",
+				"nothingOnDay": "Bu günde bir şey yok."
+			},
+			"titleHint": "Yeniden adlandırmak için tıklayın",
+			"rowPage": {
+				"label": "Satır özellikleri",
+				"source": "Bulunduğu veritabanı:",
+				"noProperties": "Bu veritabanının başka özelliği yok."
+			},
+			"block": {
+				"menu": "Veritabanı seçenekleri",
+				"delete": "Veritabanını sil",
+				"deleted": "Veritabanı silindi"
+			}
+		},
+		"tags": {
+			"label": "Etiketler",
+			"addTag": "Etiket ekle",
+			"editTags": "Etiketleri düzenle",
+			"remove": "{{tag}} etiketini kaldır",
+			"search": "Etiket ara",
+			"searchOrCreate": "Etiket arayın veya oluşturun",
+			"none": "Henüz etiket yok",
+			"create": "\"{{name}}\" oluştur",
+			"createError": "Etiket oluşturulamadı",
+			"saveError": "Sayfanın etiketleri güncellenemedi",
+			"manage": "Etiketleri yönet",
+			"managerTitle": "Sayfa etiketleri",
+			"managerDescription": "Etiketler bu çalışma alanındaki tüm projelerde ortaktır. Bir etiketi yeniden adlandırmak veya rengini değiştirmek onu her sayfada değiştirir.",
+			"newPlaceholder": "Yeni etiket adı",
+			"add": "Ekle",
+			"loadError": "Etiketler yüklenemedi",
+			"emptyManager": "Henüz etiket yok. Burada ya da bir sayfadan oluşturun.",
+			"rename": "{{tag}} etiketini yeniden adlandır",
+			"updateError": "Etiket güncellenemedi",
+			"color": "Etiket rengi",
+			"changeColor": "{{tag}} etiketinin rengini değiştir",
+			"delete": "{{tag}} etiketini sil",
+			"confirmDelete": "Tüm sayfalardan sil",
+			"deleted": "Etiket silindi",
+			"deleteError": "Etiket silinemedi",
+			"more_one": "+{{count}} daha",
+			"more_other": "+{{count}} daha",
+			"colors": {
+				"gray": "Taş",
+				"darkGray": "Arduvaz",
+				"purple": "Lavanta",
+				"teal": "Adaçayı",
+				"green": "Orman",
+				"yellow": "Kehribar",
+				"orange": "Kiremit",
+				"pink": "Gül",
+				"red": "Kızıl"
+			}
+		},
+		"journal": {
+			"title": "Günlük",
+			"todays": "Bugünün günlüğü",
+			"today": "Bugün",
+			"goToToday": "Bugüne git",
+			"previousDay": "Önceki gün",
+			"nextDay": "Sonraki gün",
+			"dayWithEntry": "{{date}}, günlük kaydı var",
+			"openEntry": "Aç",
+			"noEntry": "Bu gün için kayıt yok",
+			"noEntryDescription": "Bu gün için özel bir günlük not başlatın. Daha sonra paylaşabilirsiniz.",
+			"noEntryReadOnly": "Günlük kayıtlarını okuyabilirsiniz ancak yenilerini başlatamazsınız.",
+			"startToday": "Bugünün kaydını başlat",
+			"startDay": "Bu günün kaydını başlat",
+			"recent": "Son kayıtlar",
+			"emptyRecent": "Bu projedeki günlük kayıtlarınız burada görünür.",
+			"entryFor": "Günlük · {{date}}",
+			"calendar": "Takvim",
+			"openDay": "Bu gün için günlüğümü aç",
+			"openDayChip": "{{date}}: bu gün için günlüğümü aç",
+			"openError": "Günlük kaydı açılamadı"
+		},
+		"collections": {
+			"title": "Koleksiyonlar",
+			"sidebarEmpty": "Sayfa listelerini etikete, kişiye veya projeye göre kaydedin.",
+			"newTitle": "Yeni koleksiyon",
+			"editTitle": "Koleksiyonu düzenle",
+			"dialogDescription": "Koleksiyon, belirlediğiniz tüm kurallara uyan her projedeki sayfaları ve elle eklediğiniz sayfaları listeler.",
+			"name": "Ad",
+			"rules": {
+				"tags": "Etiketli",
+				"noTags": "Bu çalışma alanında henüz etiket yok.",
+				"tagMode": "Etiket eşleşmesi",
+				"anyTag": "Bu etiketlerden herhangi biri",
+				"allTags": "Bu etiketlerin tümü",
+				"createdBy": "Oluşturan",
+				"noPeople": "Seçilebilecek üye yok.",
+				"projects": "Projelerde",
+				"noProjects": "Hiçbir projede Sayfalar açık değil.",
+				"updated": "Güncellenme"
+			},
+			"updated": {
+				"any": "Herhangi bir zaman",
+				"last7": "Son 7 gün",
+				"last30": "Son 30 gün",
+				"last90": "Son 90 gün"
+			},
+			"rulesHint": "Yalnızca elle eklediğiniz sayfaları tutmak için tüm kuralları boş bırakın.",
+			"create": "Koleksiyon oluştur",
+			"save": "Kaydet",
+			"createdToast": "Koleksiyon oluşturuldu",
+			"savedToast": "Koleksiyon kaydedildi",
+			"saveError": "Koleksiyon kaydedilemedi",
+			"addToCollection": "Koleksiyona ekle",
+			"removePage": "{{title}} sayfasını bu koleksiyondan kaldır",
+			"notFound": "Bu koleksiyon yok veya size ait değil",
+			"loadError": "Koleksiyon yüklenemedi",
+			"empty": "Bu koleksiyonda sayfa yok",
+			"emptyDescription": "Kurallarını değiştirin ya da sayfaları kendi sayfa başlıklarından ekleyin.",
+			"editRules": "Kuralları düzenle",
+			"delete": "Koleksiyonu sil",
+			"deleteTitle": "Bu koleksiyon silinsin mi?",
+			"deleteDescription": "\"{{name}}\" kenar çubuğunuzdan kaldırılacak. Sayfaları oldukları yerde kalır.",
+			"deletedToast": "Koleksiyon silindi",
+			"deleteError": "Koleksiyon silinemedi",
+			"leftOut_one": "Elle dışarıda bırakılan {{count}} sayfa",
+			"leftOut_other": "Elle dışarıda bırakılan {{count}} sayfa",
+			"restoreAll": "Geri getir"
+		},
+		"canvas": {
+			"switchLabel": "Görünüm",
+			"page": "Sayfa",
+			"canvas": "Tuval",
+			"loadError": "Bu sayfanın tuvali yüklenemedi",
+			"createError": "Bu sayfa tuval olarak açılamadı",
+			"retry": "Tekrar dene",
+			"unavailableTitle": "Tuval burada kullanılamıyor",
+			"unavailableDescription": "Bu projede beyaz tahtalar kapalı ya da beyaz tahtalara erişiminiz yok.",
+			"noCanvasTitle": "Henüz tuval yok",
+			"noCanvasDescription": "Bu sayfayı düzenleyebilen biri onu tuval olarak açabilir.",
+			"lockedCanUnlock": "Bu sayfa kilitli. Tuval olarak açmak için kilidini açın.",
+			"lockedDescription": "Bu sayfa kilitli. Biri kilidini açtığında tuval olarak açılabilir.",
+			"unlock": "Sayfanın kilidini aç",
+			"addNote": "Sayfa notu ekle",
+			"openInPage": "Sayfa görünümünde aç",
+			"openBoard": "Tahta olarak aç",
+			"close": "Kapat",
+			"noteLabel": "{{title}} kendi tuvalinde düzenleniyor",
+			"create": "Tuval oluştur"
+		},
+		"screen": {
+			"backToList": "Sayfalara dön"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Sürüm geçmişi",
+			"title": "Sürüm geçmişi",
+			"description": "Her düzenleme oturumundan önce, en fazla 10 dakikada bir otomatik olarak bir sürüm saklanır. Korumak istediğiniz bir noktayı işaretlemek için kendiniz de sürüm kaydedebilirsiniz.",
+			"current": "Güncel tahta",
+			"currentHint": "Herkesin son düzenlemeleriyle şu anki hâli",
+			"save": "Sürümü kaydet",
+			"nameLabel": "Sürüm adı",
+			"namePlaceholder": "Bu sürüme bir ad verin (isteğe bağlı)",
+			"saveConfirm": "Kaydet",
+			"cancel": "İptal",
+			"saved": "Sürüm kaydedildi",
+			"saveError": "Sürüm kaydedilemedi",
+			"empty": "Henüz sürüm yok. Biri bir aradan sonra tahtayı düzenlediğinde otomatik olarak bir sürüm saklanır.",
+			"loadError": "Sürümler yüklenemedi.",
+			"others_one": "ve {{count}} kişi daha",
+			"others_other": "ve {{count}} kişi daha",
+			"elements_one": "{{count}} öğe",
+			"elements_other": "{{count}} öğe",
+			"compare": "Karşılaştır",
+			"showVersion": "Bu sürüm",
+			"showCurrent": "Güncel tahta",
+			"previewRegion": "Sürüm önizlemesi",
+			"selectHint": "Görmek ve tahtayla karşılaştırmak için bir sürüm seçin.",
+			"asOf": "Tahtanın {{date}} tarihindeki hâli ({{relative}})",
+			"restoredFrom": "{{date}} tarihli sürümden geri yüklendi",
+			"previewAlt": "Tahtanın {{date}} tarihindeki hâli",
+			"currentAlt": "Tahtanın şu anki hâli",
+			"previewError": "Bu önizleme çizilemedi",
+			"imagesNote": "Görseller önizlemelerde yer tutucu olarak gösterilir.",
+			"readOnlyHint": "Sürümlere bakabilirsiniz ancak bu tahtada geri yükleyemezsiniz.",
+			"restore": "Geri yükle",
+			"restoreConfirmTitle": "Bu sürüm geri yüklensin mi?",
+			"restoreConfirmDescription": "Tahtadaki herkes değişikliği hemen görür. Tahtanın şu anki hâli bir sürüm olarak saklanır, böylece geri dönebilirsiniz.",
+			"restoring": "Geri yükleniyor…",
+			"restored": "Sürüm geri yüklendi",
+			"restoredNothing": "Tahta zaten bu sürümle aynı görünüyor",
+			"restoreError": "Sürüm geri yüklenemedi",
+			"restoredBy": "{{name}}, tahtanın önceki bir sürümünü geri yükledi",
+			"delete": "Sil",
+			"deleted": "Sürüm silindi",
+			"deleteError": "Sürüm silinemedi",
+			"kind": {
+				"auto": "Otomatik",
+				"manual": "Kaydedilmiş",
+				"restore": "Geri yüklenmiş"
+			}
+		},
 		"history": {
 			"title": "Tahta geçmişi",
 			"description": "Bu tahtayı kimin ne zaman değiştirdiği, en yeniden başlayarak. Düzenlemeler kişi başına 10 dakikada bir gösterilir.",
@@ -10448,6 +11125,7 @@
 		"screen": {
 			"backToList": "Beyaz tahtalara dön",
 			"titleLabel": "Beyaz tahta adı",
+			"presence": "Bu tahtadaki kişiler: {{names}}",
 			"readOnly": "Salt okunur",
 			"loadError": "Bu beyaz tahta yüklenemedi",
 			"storedCopyError": "Bu tahtanın kayıtlı kopyası yüklenemedi",
@@ -10455,7 +11133,9 @@
 				"title": "Beyaz tahta bulunamadı",
 				"description": "Silinmiş olabilir veya erişiminiz yok.",
 				"back": "Beyaz tahtalara dön"
-			}
+			},
+			"pageCanvas": "Bu tahta bir sayfanın tuvalidir.",
+			"openPage": "Sayfayı aç"
 		},
 		"banners": {
 			"locked": "Bu tahta kilitli. Değişiklik yapmak için kilidi açın.",
@@ -11925,6 +12605,7 @@
 			"copyError": "Yanıt kopyalanamadı",
 			"commentOn": "{{key}} yorumu",
 			"pageSource": "Sayfa: {{title}}",
+			"whiteboardSource": "Beyaz tahta: {{title}}",
 			"openSource": "{{title}} öğesini aç",
 			"disclaimer": "Yanıtlar yalnızca görebildiklerinizi kullanır. Harekete geçmeden önce kaynakları kontrol edin.",
 			"you": "Siz",
@@ -12124,7 +12805,9 @@
 		},
 		"writing": {
 			"aiButton": "YZ",
+			"askAi": "YZ'ye sor",
 			"menuLabel": "YZ işlemleri",
+			"menuWrite": "Bundan yola çıkarak yaz",
 			"actions": {
 				"summarize": "Özetle",
 				"improve": "Yazımı iyileştir",
@@ -12132,14 +12815,32 @@
 				"longer": "Uzat",
 				"fix": "Yazım ve dil bilgisini düzelt",
 				"translate": "Şu dile çevir…",
-				"custom": "YZ'den iste…"
+				"custom": "YZ'den iste…",
+				"tone": "Tonu değiştir",
+				"continue": "Yazmaya devam et",
+				"explain": "Açıkla",
+				"outline": "Ana hat oluştur",
+				"todo": "Yapılacaklar listesi oluştur",
+				"table": "Tablo oluştur",
+				"brainstorm": "Fikir üret",
+				"write": "YZ'ye sor"
 			},
 			"customPlaceholder": "YZ'ye ne yapacağını söyleyin, ör. bunu bir kontrol listesine dönüştür",
+			"writePlaceholder": "YZ'ye ne yazacağını söyleyin, ör. başlangıç toplantısı için bir gündem",
 			"customSubmit": "Oluştur",
+			"slash": {
+				"translateTo": "{{language}} diline çevir"
+			},
 			"preview": {
 				"label": "YZ önerisi",
 				"generating": "Yazılıyor…",
 				"editLabel": "Öneriyi düzenle",
+				"renderedLabel": "Öneri önizlemesi",
+				"edit": "Düzenle",
+				"showPreview": "Önizleme",
+				"insert": "Ekle",
+				"pickLanguage": "Şu dile çevir",
+				"pickTone": "Bir tonla yeniden yaz",
 				"replace": "Değiştir",
 				"insertBelow": "Altına ekle",
 				"discard": "Vazgeç",
@@ -12206,7 +12907,9 @@
 				"legend": "Ton",
 				"default": "Varsayılan",
 				"professional": "Profesyonel",
-				"casual": "Samimi"
+				"casual": "Samimi",
+				"friendly": "Dostça",
+				"confident": "Kendinden emin"
 			},
 			"block": {
 				"command": "Yapay zekâ bloğu",
@@ -14135,9 +14838,23 @@
 			"laser": "Lazer işaretçi",
 			"task": "Görev kartı",
 			"lock": "Aracı etkin tut",
-			"lockTool": "Çizdikten sonra aracı etkin tut",
-			"unlockTool": "Çizdikten sonra Seç aracına dön",
-			"shape": "Şekiller"
+			"shape": "Şekiller",
+			"note": "Not",
+			"media": "Medya",
+			"mindmap": "Zihin haritası",
+			"connector": "Bağlayıcı",
+			"connectorOptions": "Bağlayıcı seçenekleri",
+			"frameOptions": "Çerçeve boyutları",
+			"pageCard": "Sayfa kartı"
+		},
+		"pages": {
+			"pickerTitle": "Sayfa kartı ekle",
+			"searchPlaceholder": "Sayfa ara",
+			"results": "Sayfalar",
+			"noResults": "Sayfa bulunamadı",
+			"loadFailed": "Sayfalar yüklenemedi",
+			"openPage": "Sayfayı aç",
+			"unavailable": "Sayfa kullanılamıyor"
 		},
 		"commands": {
 			"undo": "Geri al",
@@ -14259,7 +14976,8 @@
 			"yellow": "Sarı",
 			"pink": "Pembe",
 			"none": "Renk yok",
-			"custom": "Özel renk"
+			"custom": "Özel renk",
+			"white": "Beyaz"
 		},
 		"text": {
 			"label": "Metin",
@@ -14361,7 +15079,8 @@
 				"view": "Görünüm",
 				"edit": "Düzenleme",
 				"arrange": "Düzenle ve sırala",
-				"pointer": "Fare ve dokunma"
+				"pointer": "Fare ve dokunma",
+				"mindmap": "Zihin haritaları"
 			},
 			"pan": "Kaydır",
 			"zoomWheel": "Yakınlaştır",
@@ -14387,7 +15106,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Bağlayıcı (tekrar: sonraki çizgi türü)"
 		},
 		"shapes": {
 			"library": "Şekil kitaplığı",
@@ -14424,8 +15144,12 @@
 				"arrowDown": "Aşağı ok",
 				"arrowDouble": "Çift yönlü ok",
 				"chevron": "Köşeli ok",
-				"moon": "Ay"
-			}
+				"moon": "Ay",
+				"roundedRectangle": "Yuvarlatılmış dikdörtgen"
+			},
+			"look": "Görünüm",
+			"lookClean": "Düzgün",
+			"lookSketchy": "El çizimi"
 		},
 		"pens": {
 			"label": "Kalem stili",
@@ -14433,7 +15157,10 @@
 			"marker": "Keçeli kalem",
 			"highlighter": "Fosforlu kalem",
 			"penOnly": "Yalnızca kalemle çiz",
-			"penOnlyHint": "Parmaklar yalnızca kaydırır ve yakınlaştırır."
+			"penOnlyHint": "Parmaklar yalnızca kaydırır ve yakınlaştırır.",
+			"options": "Kalemler",
+			"color": "Renk",
+			"width": "Kalınlık"
 		},
 		"eraser": {
 			"label": "Silgi",
@@ -14508,6 +15235,125 @@
 			"copy": "Kopyala",
 			"copied": "Özet kopyalandı",
 			"addSummary": "Tahtaya ekle"
+		},
+		"rich": {
+			"label": "Biçimlendirilmiş metin",
+			"toolbar": "Metin biçimlendirme",
+			"blockType": "Blok türü",
+			"paragraph": "Metin",
+			"heading1": "Başlık 1",
+			"heading2": "Başlık 2",
+			"heading3": "Başlık 3",
+			"heading4": "Başlık 4",
+			"heading5": "Başlık 5",
+			"heading6": "Başlık 6",
+			"bulleted": "Madde işaretli liste",
+			"numbered": "Numaralı liste",
+			"todo": "Yapılacaklar listesi",
+			"quote": "Alıntı",
+			"code": "Kod bloğu",
+			"bold": "Kalın",
+			"italic": "İtalik",
+			"underline": "Altı çizili",
+			"strike": "Üstü çizili",
+			"inlineCode": "Satır içi kod",
+			"link": "Bağlantı",
+			"linkPlaceholder": "Bir bağlantı yapıştırın veya yazın",
+			"linkAddress": "Bağlantı adresi"
+		},
+		"media": {
+			"title": "Medya ekle",
+			"description": "Tahtaya bir görsel, dosya veya bağlantı kartı yerleştirin.",
+			"image": "Görsel",
+			"file": "Dosya",
+			"linkUrl": "Bağlantı adresi",
+			"invalid": "http:// veya https:// ile başlayan bir web adresi girin.",
+			"linkTitle": "Başlık",
+			"linkTitlePlaceholder": "Boş bırakılırsa sayfadan okunur",
+			"reading": "Sayfa okunuyor…",
+			"addLink": "Bağlantı kartı ekle",
+			"downloadFailed": "Dosya indirilemedi.",
+			"fileSection": "Dosya",
+			"download": "İndir",
+			"linkSection": "Bağlantı kartı",
+			"openLink": "Bağlantıyı aç"
+		},
+		"note": {
+			"color": "Not rengi",
+			"shadow": "Gölge",
+			"shadowNone": "Yok",
+			"shadowSoft": "Yumuşak",
+			"shadowFloat": "Yüzen",
+			"shadowPaper": "Kâğıt"
+		},
+		"frame": {
+			"size": "Çerçeve boyutu",
+			"preset": "Hazır çerçeve boyutu",
+			"presetSquare": "Kare (1:1)",
+			"presetStandard": "Standart (4:3)",
+			"presetWide": "Geniş ekran (16:9)",
+			"presetA4Portrait": "A4 dikey",
+			"presetA4Landscape": "A4 yatay",
+			"presetMobile": "Mobil",
+			"presetCustom": "Özel boyut",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "İstediğiniz boyutta çizin",
+			"width": "Genişlik",
+			"height": "Yükseklik"
+		},
+		"mindmap": {
+			"rootDefault": "Ana konu",
+			"topicDefault": "Konu {{index}}",
+			"topicLabel": "Konu",
+			"topicPlaceholder": "Bir konu yazın",
+			"style": "Zihin haritası stili",
+			"layout": "Yerleşim",
+			"styles": {
+				"canopy": "Kartlar",
+				"outline": "Ana hat",
+				"branches": "Dallar",
+				"sketch": "Taslak"
+			},
+			"layouts": {
+				"right": "Sağa doğru",
+				"left": "Sola doğru",
+				"balanced": "İki yana"
+			},
+			"topic": "Konu",
+			"addChild": "Alt konu ekle",
+			"addSibling": "Alta konu ekle",
+			"collapse": "Daralt",
+			"expand": "Genişlet",
+			"deleteTopic": "Konuyu sil",
+			"topicToTask": "Göreve dönüştür",
+			"branchToTasks": "Dalı görevlere dönüştür",
+			"tasksDescription": "Her konu, seçtiğiniz sütunda bir görev olur. Zihin haritası konularını korur ve yeni görev kartları yanına yerleştirilir.",
+			"outline": "Ana hat",
+			"copyMarkdown": "Markdown olarak kopyala",
+			"downloadMarkdown": "Markdown olarak indir",
+			"copied": "Ana hat kopyalandı",
+			"fileName": "zihin-haritasi",
+			"turnInto": "Zihin haritasına dönüştür",
+			"aiMenu": "Zihin haritasıyla beyin fırtınası",
+			"aiTitle": "Zihin haritasıyla beyin fırtınası",
+			"aiDescription": "Bir konuyu tanımlayın ve fikirlerden oluşan bir zihin haritası alın. Konuları düzenleyin, ardından haritayı tahtaya ekleyin.",
+			"aiBranches": "Ana dallar",
+			"aiTopics": "Önerilen konular",
+			"aiTopicLabel": "Konu {{index}}, düzey {{depth}}",
+			"aiRemoveTopic": "{{index}}. konuyu ve alt konularını kaldır",
+			"aiAccept": "Zihin haritası ekle",
+			"aiAdded_one": "{{count}} konulu bir zihin haritası eklendi",
+			"aiAdded_other": "{{count}} konulu bir zihin haritası eklendi",
+			"help": {
+				"addChild": "Alt konu ekle",
+				"addSibling": "Alta konu ekle",
+				"move": "Konular arasında geçiş yap",
+				"parent": "Üst konuya git",
+				"edit": "Konuyu düzenle",
+				"remove": "Konuyu ve alt konularını sil",
+				"fold": "Dalı daralt veya genişlet",
+				"drag": "Bir konuyu başka bir dala taşı"
+			}
 		}
 	},
 	"projectTemplates": {

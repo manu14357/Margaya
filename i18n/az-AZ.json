@@ -333,6 +333,7 @@
 				"description": "İşiniz təhlükəsizdir. Bir az sonra yenidən cəhd edin.",
 				"errorId": "Xəta ID-si {{id}}",
 				"goHome": "Ana səhifəyə keç",
+				"goBack": "Geri qayıt",
 				"reload": "Yenidən yüklə",
 				"title": "Yüklənmədi",
 				"troubleshooting": "Yoxlanılacaq məqamlar",
@@ -426,6 +427,72 @@
 			"wireframe": "Tor modeli",
 			"resetView": "Görünüşü sıfırla",
 			"modelHint": "Döndərmək üçün sürüşdürün, miqyas üçün diyirləyin, yerini dəyişmək üçün sağ düymə ilə sürüşdürün."
+		},
+		"commentThreads": {
+			"title": "Şərhlər",
+			"placeholder": "Şərh əlavə edin…",
+			"pagePlaceholder": "Bütün səhifəyə şərh yazın…",
+			"boardPlaceholder": "Bütün lövhəyə şərh yazın…",
+			"replyPlaceholder": "Cavab yazın…",
+			"add": "Şərh yaz",
+			"reply": "Cavab ver",
+			"save": "Yadda saxla",
+			"cancel": "Ləğv et",
+			"edit": "Redaktə et",
+			"delete": "Sil",
+			"deleteThread": "Mövzunu sil",
+			"edited": "redaktə edilib",
+			"deletedUser": "Silinmiş istifadəçi",
+			"commentMenu": "Bu şərh üçün digər əməliyyatlar",
+			"threadLabel": "{{name}} tərəfindən başladılan şərh mövzusu",
+			"resolve": "Həll et",
+			"reopen": "Yenidən aç",
+			"resolvedBadge": "Həll edilib",
+			"resolvedBy": "{{name}} tərəfindən həll edilib",
+			"commentOnSelection": "Şərh yaz",
+			"commentOnBlock": "Bloka şərh yaz",
+			"emptyTitle": "Hələ şərh yoxdur",
+			"emptyFiltered": "Burada mövzu yoxdur",
+			"emptyDescription": "Şərhlər iş sahəsinin daxilində qalır. İctimai keçidlərdə göstərilmir.",
+			"loadError": "Şərhləri yükləmək mümkün olmadı",
+			"retry": "Yenidən cəhd et",
+			"boardButton": "Şərhlər",
+			"boardButtonCount_one": "Şərhlər, {{count}} açıq mövzu",
+			"boardButtonCount_other": "Şərhlər, {{count}} açıq mövzu",
+			"boardDescription": "Bu lövhədəki, onun elementlərindəki və bərkidilmiş nöqtələrindəki şərh mövzuları.",
+			"boardArchivedNote": "Bu ağ lövhə arxivlənib. Şərh yazmaq üçün onu bərpa edin.",
+			"dropPin": "Sancaq qoy",
+			"placeHint": "Şərh yazmaq üçün lövhəyə və ya elementə klikləyin. Esc ləğv edir.",
+			"pinLabel_one": "{{name}} tərəfindən şərh, {{count}} şərh",
+			"pinLabel_other": "{{name}} tərəfindən şərh, {{count}} şərh",
+			"deleteTitle": "Bu şərh silinsin?",
+			"deleteDescription": "Hamı üçün silinir. Bu əməliyyat geri qaytarıla bilməz.",
+			"deleteThreadTitle": "Bu mövzu silinsin?",
+			"deleteThreadDescription": "Mövzu və onun bütün cavabları hamı üçün silinir. Bu əməliyyat geri qaytarıla bilməz.",
+			"filters": {
+				"label": "Mövzuları göstər",
+				"open": "Açıq",
+				"resolved": "Həll edilmiş",
+				"mine": "Mənimkilər",
+				"all": "Hamısı"
+			},
+			"anchors": {
+				"whole": "Bütün səhifədə və ya lövhədə",
+				"block": "Blokda",
+				"element": "Elementdə",
+				"point": "Lövhədə bərkidilib",
+				"detached": "Şərh yazılan mətn və ya element silinib"
+			},
+			"toasts": {
+				"empty": "Əvvəlcə nəsə yazın",
+				"addError": "Şərhi əlavə etmək mümkün olmadı",
+				"replyError": "Cavabı göndərmək mümkün olmadı",
+				"saveError": "Şərhi saxlamaq mümkün olmadı",
+				"deleteError": "Silmək mümkün olmadı",
+				"resolveError": "Mövzunu yeniləmək mümkün olmadı",
+				"reactError": "Reaksiyanı yeniləmək mümkün olmadı"
+			},
+			"openBoard": "Ağ lövhəni aç"
 		}
 	},
 	"auth": {
@@ -628,6 +695,7 @@
 			"projectTitle": "İlk layihənizə başlayın",
 			"sendInvite": "Dəvət et",
 			"skip": "Hələlik keç",
+			"signOut": "Çıxış",
 			"stepPrefix": "Addım {{current}}/{{total}}:",
 			"stepNames": {
 				"workspace": "Ad",
@@ -4235,7 +4303,8 @@
 				"comment": "Şərhlər",
 				"activity": "Fəaliyyətlər",
 				"fallback": "Nəticələr",
-				"page": "Səhifələr"
+				"page": "Səhifələr",
+				"whiteboard": "Ağ lövhələr"
 			}
 		},
 		"userMenu": {
@@ -4259,6 +4328,8 @@
 			"settingsTitle": "Parametrlər",
 			"settingsWorkspaceTab": "İş sahəsi",
 			"settingsInstanceTab": "Quraşdırma",
+			"workspaceNotFoundTitle": "Bu iş sahəsi tapılmadı",
+			"workspaceNotFoundDescription": "Ola bilsin ki, silinib və ya siz onun üzvü deyilsiniz.",
 			"settingsNotFoundBack": "Hesab parametrləri",
 			"settingsNotFoundDescription": "Margaya yenicə yenilənibsə, ən son versiyanı yükləmək üçün səhifəni yeniləyin.",
 			"settingsNotFoundReload": "Yenilə",
@@ -4531,6 +4602,14 @@
 			"page_updated": {
 				"title": "{{editorName}} səhifəni redaktə etdi",
 				"content": "{{editorName}} {{pageTitle}} səhifəsini redaktə etdi"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} sizi qeyd etdi",
+				"content": "{{mentionerName}} sizi {{whiteboardTitle}} ağ lövhəsində qeyd etdi"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} şərh yazdı",
+				"content": "{{commenterName}} {{whiteboardTitle}} ağ lövhəsinə şərh yazdı: {{commentPreview}}"
 			}
 		},
 		"inbox": {
@@ -4660,7 +4739,11 @@
 				"page_comment": "səhifəyə şərh yazdı",
 				"page_comment_titled": "{{pageTitle}} səhifəsinə şərh yazdı",
 				"page_updated": "izlədiyiniz səhifəni redaktə etdi",
-				"page_updated_titled": "{{pageTitle}} səhifəsini redaktə etdi"
+				"page_updated_titled": "{{pageTitle}} səhifəsini redaktə etdi",
+				"whiteboard_mention": "sizi ağ lövhədə qeyd etdi",
+				"whiteboard_mention_titled": "sizi {{whiteboardTitle}} ağ lövhəsində qeyd etdi",
+				"whiteboard_comment": "ağ lövhəyə şərh yazdı",
+				"whiteboard_comment_titled": "{{whiteboardTitle}} ağ lövhəsinə şərh yazdı"
 			},
 			"viewing": {
 				"archived": "Arxivlənmiş bildirişlərə baxılır",
@@ -5232,9 +5315,10 @@
 					"submit": "Yerləşdir",
 					"errors": {
 						"invalidUrl": "Etibarlı URL daxil edin",
-						"onlyYoutube": "Yalnız YouTube keçidləri yerləşdirilə bilər."
+						"onlyYoutube": "Yalnız YouTube keçidləri yerləşdirilə bilər.",
+						"unsupported": "Bu keçidi yerləşdirmək mümkün deyil. Dəstəklənən video saytından və ya audio, yaxud video fayla aparan keçiddən istifadə edin."
 					},
-					"onlyYoutubeInline": "Yalnız YouTube URL-ləri yerləşdirilə bilər. Keçid rejimindən istifadə edin."
+					"unsupportedInline": "Bu keçidi burada göstərmək mümkün deyil."
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid diaqramını göstərmək mümkün olmadı"
@@ -5850,6 +5934,7 @@
 				"moveColumnLeft": "Sütunu sola köçür",
 				"moveColumnRight": "Sütunu sağa köçür",
 				"toggleHeaderRow": "Başlıq sətri",
+				"toolbar": "Cədvəl alətləri",
 				"fullWidth": "Tam en",
 				"dragRow": "Sətir {{index}}",
 				"dragColumn": "Sütun {{index}}",
@@ -6348,7 +6433,7 @@
 		},
 		"search": {
 			"pageTitle": "Axtarış",
-			"backToDashboard": "İdarə panelinə qayıt",
+			"backToDashboard": "Ana səhifəyə qayıt",
 			"placeholder": "Tapşırıqları başlığa və ya qısa identifikatora görə axtar (məs., DEP-23)...",
 			"hint": "Bu iş sahəsinin bütün layihələrində axtarın. Müəyyən tapşırıqları tapmaq üçün DEP-23 kimi qısa identifikatorlardan istifadə edin.",
 			"searching": "Axtarılır...",
@@ -6369,6 +6454,7 @@
 			"pageTitle": "İş sahəsi yarat",
 			"heading": "Yeni iş sahəsi yarat",
 			"subtitle": "İş sahələri komandaların layihələr, dövrlər və məsələlər üzərində işləyə bildiyi ortaq mühitlərdir.",
+			"nameLabel": "İş sahəsinin adı",
 			"namePlaceholder": "İş sahəsinin adını daxil edin",
 			"descriptionLabel": "Təsvir (istəyə bağlı)",
 			"descriptionPlaceholder": "İş sahəniz üçün təsvir əlavə edin",
@@ -6524,6 +6610,7 @@
 			"removeDialogAccessNote": "Bu onların yeganə iş sahəsidirsə, sessiyalarından da çıxış edilir və API açarları işləməyi dayandırır."
 		},
 		"profile": {
+			"backToMembers": "Üzvlərə qayıt",
 			"emptyActivity": "Hələ fəaliyyət yoxdur",
 			"emptyAssigned": "Bu şəxsə heç nə təyin edilməyib",
 			"joined": "Qoşulub: {{date}}",
@@ -9512,7 +9599,11 @@
 			"completionDetail": "{{committed}} içindən {{completed}}",
 			"cyclesRunning": "Davam edən dövrlər",
 			"members": "Üzvlər",
-			"membersDetail": "{{admins}} admin · {{viewers}} izləyici",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_one": "{{count}} admin",
+			"adminCount_other": "{{count}} admin",
+			"viewerCount_one": "{{count}} izləyici",
+			"viewerCount_other": "{{count}} izləyici",
 			"modulesInProgress": "Davam edən modullar",
 			"modulesTotal": "Cəmi {{count}}",
 			"openRequests": "Açıq sorğular",
@@ -9873,7 +9964,8 @@
 			"mention": "@kimsə",
 			"task": "əlaqəli tapşırıq",
 			"file": "əlavə edilmiş fayl",
-			"page": "başqa səhifə"
+			"page": "başqa səhifə",
+			"whiteboard": "ağ lövhə"
 		},
 		"section": {
 			"title": "Səhifələr"
@@ -9883,6 +9975,7 @@
 			"newPage": "Yeni səhifə",
 			"tabs": {
 				"archived": "Arxivlənmiş",
+				"journal": "Gündəlik",
 				"private": "Şəxsi",
 				"public": "İctimai"
 			},
@@ -10028,8 +10121,67 @@
 				"unavailable": "Şəxsi və ya silinmiş səhifə"
 			},
 			"pageLinkPicker": {
-				"empty": "Səhifə tapılmadı",
 				"search": "Səhifələri axtar"
+			},
+			"colors": {
+				"menu": "Rəng",
+				"gray": "Boz",
+				"brown": "Qəhvəyi",
+				"red": "Qırmızı",
+				"orange": "Narıncı",
+				"yellow": "Sarı",
+				"green": "Yaşıl",
+				"teal": "Firuzəyi",
+				"blue": "Mavi",
+				"purple": "Bənövşəyi",
+				"pink": "Çəhrayı"
+			},
+			"toggle": {
+				"expand": "Genişləndir",
+				"collapse": "Kiçilt"
+			},
+			"block": {
+				"turnInto": "Çevir",
+				"align": "Düzlə",
+				"turnIntoDatabase": "Verilənlər bazasına çevir"
+			},
+			"references": {
+				"label": "Üzvə, səhifəyə və ya tapşırığa keçid ver",
+				"groups": {
+					"members": "Üzvlər",
+					"pages": "Səhifələr",
+					"tasks": "Tapşırıqlar"
+				},
+				"create": "“{{title}}” səhifəsini yarat",
+				"createFailed": "Səhifəni yaratmaq mümkün olmadı.",
+				"searching": "Axtarılır…",
+				"empty": "Uyğunluq yoxdur",
+				"searchTasks": "Tapşırıqları axtar"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Keçidi yapışdırın",
+				"create": "Kart yarat",
+				"open": "Keçidi aç",
+				"refresh": "Önizləməni yenilə",
+				"toLink": "Keçidə çevir",
+				"unavailable": "Bu keçidin önizləməsini oxumaq mümkün olmadı.",
+				"previewFailed": "Bu keçidin önizləməsini oxumaq mümkün olmadı, ona görə kart onun ünvanını göstərir. Yenidən cəhd etmək üçün kartdakı Önizləməni yenilə əmrindən istifadə edin."
+			},
+			"math": {
+				"placeholder": "Düstur əlavə edin",
+				"inlinePlaceholder": "Düstur",
+				"edit": "Düsturu redaktə et",
+				"source": "TeX formatında düstur",
+				"blockHint": "Bitirmək üçün Ctrl+Enter, ləğv etmək üçün Esc",
+				"inlineHint": "Bitirmək üçün Enter, ləğv etmək üçün Esc",
+				"invalid": "Bu düsturu göstərmək mümkün deyil. Onun TeX kodunu yoxlayın."
+			},
+			"date": {
+				"empty": "Tarix yoxdur",
+				"change": "Tarixi dəyiş, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Bloka keçid kopyalandı"
 			},
 			"placeholder": "Nəsə yazın və ya komandalar üçün / basın",
 			"slash": {
@@ -10038,8 +10190,101 @@
 					"heading-1": "Başlıq 1",
 					"heading-2": "Başlıq 2",
 					"heading-3": "Başlıq 3",
-					"page-link": "Səhifəyə keçid"
+					"page-link": "Səhifəyə keçid",
+					"heading-4": "Başlıq 4",
+					"heading-5": "Başlıq 5",
+					"heading-6": "Başlıq 6",
+					"other-headings": "Digər başlıqlar",
+					"toggle": "Açılan siyahı",
+					"bold": "Qalın",
+					"italic": "Kursiv",
+					"underline": "Altından xətt",
+					"strike": "Üstündən xətt",
+					"inline-code": "Sətirdaxili kod",
+					"text-color": "Mətn rəngi",
+					"text-color-default": "Standart mətn",
+					"text-color-item": "{{color}} mətn",
+					"highlight": "Vurğulama",
+					"highlight-none": "Vurğulama yoxdur",
+					"highlight-item": "{{color}} fon",
+					"align-left": "Sola düzlə",
+					"align-center": "Mərkəzə düzlə",
+					"align-right": "Sağa düzlə",
+					"new-subpage": "Yeni alt səhifə",
+					"task-link": "Tapşırığa keçid",
+					"image": "Şəkil",
+					"bookmark": "Əlfəcin",
+					"embed": "Yerləşdir",
+					"equation": "Düstur",
+					"inline-equation": "Sətirdaxili düstur",
+					"mermaid": "Mermaid diaqramı",
+					"today": "Bu gün",
+					"tomorrow": "Sabah",
+					"yesterday": "Dünən",
+					"pick-date": "Tarix seç",
+					"copy-block-link": "Bloka keçidi kopyala",
+					"whiteboard-embed": "Ağ lövhə yerləşdir",
+					"whiteboard-new": "Yeni ağ lövhə",
+					"synced-page": "Sinxron səhifə"
+				},
+				"ariaLabel": "Komandalar",
+				"groups": {
+					"basic": "Əsas",
+					"ai": "Sİ",
+					"list": "Siyahı",
+					"style": "Üslub",
+					"align": "Düzləndirmə",
+					"page": "Səhifə",
+					"content": "Məzmun və media",
+					"whiteboard": "Ağ lövhə elementləri",
+					"date": "Tarix",
+					"database": "Verilənlər bazası",
+					"actions": "Əməliyyatlar"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Ağ lövhə yerləşdir",
+				"pickerDescription": "Bu layihənin ağ lövhəsini səhifədə göstərin. Önizləmə hər dəyişikliyi əks etdirir.",
+				"pickFrame": "Bütün lövhəni və ya yalnız onun çərçivələrindən birini göstərin.",
+				"searchPlaceholder": "Ağ lövhələri axtar",
+				"results": "Ağ lövhələr",
+				"noResults": "Ağ lövhə tapılmadı",
+				"loadFailed": "Ağ lövhələri yükləmək mümkün olmadı",
+				"wholeBoard": "Bütün lövhə",
+				"frames": "Çərçivələr",
+				"noFrames": "Bu lövhədə çərçivə yoxdur",
+				"framesFailed": "Çərçivələri yükləmək mümkün olmadı",
+				"back": "Geri",
+				"untitledFrame": "Başlıqsız çərçivə",
+				"open": "Aç",
+				"openNamed": "{{title}} lövhəsini aç",
+				"previewAlt": "{{title}} önizləməsi",
+				"previewFailed": "Önizləməni yükləmək mümkün olmadı",
+				"empty": "Bu ağ lövhə boşdur",
+				"unavailable": "Ağ lövhə əlçatan deyil",
+				"unavailableHint": "O, arxivlənib və ya silinib, yaxud ona girişiniz yoxdur.",
+				"createFailed": "Ağ lövhəni yaratmaq mümkün olmadı",
+				"createTitle": "Yeni ağ lövhə",
+				"createDescription": "Lövhəyə ad verin. O, bu layihəyə əlavə olunur və burada, səhifədə göstərilir.",
+				"createLabel": "Ad",
+				"createSubmit": "Yarat"
+			},
+			"syncedPage": {
+				"pickerTitle": "Səhifəni sinxronlaşdır",
+				"pickerDescription": "Bu layihənin başqa bir səhifəsini burada göstərin. Onun məzmunu həmin səhifədə qalır və canlı yenilənir.",
+				"searchPlaceholder": "Səhifələri axtar",
+				"results": "Səhifələr",
+				"noResults": "Səhifə tapılmadı",
+				"loadFailed": "Səhifələri yükləmək mümkün olmadı",
+				"cancel": "Ləğv et",
+				"from": "{{title}} səhifəsindən sinxronlaşdırılıb",
+				"contentLabel": "{{title}} səhifəsindən sinxron məzmun",
+				"openOriginal": "Orijinalı aç",
+				"unavailable": "Sinxron məzmun əlçatan deyil",
+				"unavailableHint": "Səhifə arxivlənib və ya silinib, yaxud ona girişiniz yoxdur.",
+				"cycle": "Bu səhifə artıq burada göstərilir",
+				"cycleHint": "Sinxron blok onu ehtiva edən səhifəni göstərə bilməz.",
+				"tooDeep": "Sinxron bloklar burada göstərilə bilməyəcək qədər dərin yerləşdirilib. Oxumaq üçün səhifəni açın."
 			},
 			"titleAria": "Səhifə başlığı",
 			"titlePlaceholder": "Başlıqsız"
@@ -10078,6 +10323,11 @@
 			"offline": "Oflayn",
 			"offlineHint": "Redaktəyə davam edə bilərsiniz. Dəyişikliklər bağlantı bərpa olunanda sinxronlaşır.",
 			"retry": "Yenidən cəhd et",
+			"syncing": "Sinxronlaşdırılır…",
+			"syncingHint": "Oflayn olarkən etdiyiniz dəyişikliklər göndərilir.",
+			"synced": "Sinxronlaşdırılıb",
+			"offlinePendingSavedHint": "Dəyişiklikləriniz bu cihazda saxlanılıb və bağlantı bərpa olunanda sinxronlaşacaq.",
+			"offlinePendingHint": "Dəyişiklikləriniz bağlantı bərpa olunanda sinxronlaşacaq. O vaxta qədər bu tabı açıq saxlayın.",
 			"saved": "Saxlanıldı"
 		},
 		"collab": {
@@ -10174,7 +10424,8 @@
 				"last30": "Son 30 gün",
 				"older": "30 gündən köhnə"
 			},
-			"remove": "{{filter}} filtrini çıxar"
+			"remove": "{{filter}} filtrini çıxar",
+			"tags": "Teqlər"
 		},
 		"detail": {
 			"unlocked": "Kilidsiz",
@@ -10186,28 +10437,8 @@
 			"createPage": "Səhifə yarat"
 		},
 		"comments": {
-			"placeholder": "Şərh əlavə edin…",
-			"add": "Şərh yaz",
-			"save": "Yadda saxla",
-			"cancel": "Ləğv et",
-			"emptyTitle": "Hələ şərh yoxdur",
-			"emptyDescription": "Buradakı şərhlər iş sahəsi daxilində qalır. İctimai keçidlərdə göstərilmir.",
 			"archivedNote": "Bu səhifə arxivlənib. Şərh yazmaq üçün onu bərpa edin.",
-			"loadError": "Şərhləri yükləmək mümkün olmadı",
-			"retry": "Yenidən cəhd et",
-			"deletedUser": "Silinmiş istifadəçi",
-			"edited": "redaktə edilib",
-			"menuAria": "Bu şərh üçün digər əməliyyatlar",
-			"edit": "Redaktə et",
-			"delete": "Sil",
-			"deleteTitle": "Bu şərh silinsin?",
-			"deleteDescription": "Hamı üçün silinir. Bu əməliyyat geri qaytarıla bilməz.",
-			"toasts": {
-				"empty": "Əvvəlcə nəsə yazın",
-				"addError": "Şərhi əlavə etmək mümkün olmadı",
-				"saveError": "Şərhi yadda saxlamaq mümkün olmadı",
-				"deleteError": "Şərhi silmək mümkün olmadı"
-			}
+			"offline": "Siz oflayndasınız. Bağlantı bərpa olunanda yenidən şərh yaza bilərsiniz."
 		},
 		"watch": {
 			"watch": "Səhifəni izlə",
@@ -10215,9 +10446,455 @@
 			"watchHint": "Şərhlər və dəyişikliklər barədə bildiriş alın",
 			"watchingHint": "Şərhlər və dəyişikliklər barədə bildiriş alırsınız",
 			"error": "Bu səhifənin izlənmə vəziyyətini dəyişmək mümkün olmadı"
+		},
+		"database": {
+			"ariaLabel": "Verilənlər bazası",
+			"titleLabel": "Verilənlər bazasının adı",
+			"titlePlaceholder": "Başlıqsız verilənlər bazası",
+			"empty": "Bu görünüşə uyğun sətir yoxdur.",
+			"noRows": "Hələ sətir yoxdur.",
+			"slash": {
+				"table": "Cədvəl görünüşü",
+				"kanban": "Kanban görünüşü",
+				"calendar": "Təqvim görünüşü"
+			},
+			"defaults": {
+				"name": "Ad",
+				"status": "Vəziyyət",
+				"todo": "Görüləcək",
+				"inProgress": "İcradadır",
+				"done": "Hazırdır",
+				"date": "Tarix",
+				"property": "Xüsusiyyət",
+				"endDate": "Bitmə tarixi",
+				"column": "Sütun {{index}}"
+			},
+			"types": {
+				"title": "Başlıq",
+				"text": "Mətn",
+				"number": "Rəqəm",
+				"select": "Seçim",
+				"multiSelect": "Çoxlu seçim",
+				"checkbox": "Qeyd qutusu",
+				"date": "Tarix",
+				"progress": "İrəliləyiş",
+				"url": "URL ünvanı",
+				"member": "Üzv",
+				"createdTime": "Yaradılma vaxtı"
+			},
+			"views": {
+				"label": "Görünüşlər",
+				"table": "Cədvəl",
+				"kanban": "Kanban lövhəsi",
+				"calendar": "Təqvim",
+				"add": "Görünüş əlavə et",
+				"menu": "{{name}} görünüşünün seçimləri",
+				"name": "Görünüşün adı",
+				"rename": "Adını dəyiş",
+				"duplicate": "Dublikat yarat",
+				"delete": "Görünüşü sil",
+				"copyName": "{{name}} (surət)"
+			},
+			"numberFormat": {
+				"label": "Rəqəm formatı",
+				"plain": "Rəqəm",
+				"percent": "Faiz",
+				"currency": "Valyuta"
+			},
+			"operators": {
+				"is": "bərabərdir",
+				"isNot": "bərabər deyil",
+				"contains": "ehtiva edir",
+				"notContains": "ehtiva etmir",
+				"startsWith": "ilə başlayır",
+				"endsWith": "ilə bitir",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "əvvəldir",
+				"after": "sonradır",
+				"on": "həmin gündür",
+				"checked": "işarələnib",
+				"unchecked": "işarələnməyib",
+				"isAnyOf": "bunlardan biridir",
+				"isNoneOf": "bunlardan heç biri deyil",
+				"containsAny": "bunlardan hər hansı birini ehtiva edir",
+				"containsAll": "bunların hamısını ehtiva edir",
+				"containsNone": "bunların heç birini ehtiva etmir",
+				"notContainsAll": "bunların hamısını ehtiva etmir",
+				"isEmpty": "boşdur",
+				"isNotEmpty": "boş deyil"
+			},
+			"stats": {
+				"calculate": "Hesabla",
+				"menu": "{{name}} üçün statistika",
+				"none": "Yoxdur",
+				"count": "Say",
+				"countValues": "Dəyərlər",
+				"countUnique": "Unikal",
+				"countEmpty": "Boş",
+				"countNotEmpty": "Boş deyil",
+				"percentEmpty": "Boş %",
+				"percentNotEmpty": "Boş deyil %",
+				"sum": "Cəm",
+				"average": "Orta",
+				"median": "Mediana",
+				"min": "Ən kiçik",
+				"max": "Ən böyük",
+				"range": "Diapazon",
+				"countChecked": "İşarələnib",
+				"countUnchecked": "İşarələnməyib",
+				"percentChecked": "İşarələnib %"
+			},
+			"group": {
+				"by": "Qruplaşdır",
+				"none": "Qruplaşdırma yoxdur",
+				"bucket": "Tarixləri qruplaşdır",
+				"day": "Gün",
+				"week": "Həftə",
+				"month": "Ay",
+				"year": "İl",
+				"hideEmpty": "Boş qrupları gizlət",
+				"noValue": "{{property}} yoxdur",
+				"noValueShort": "Dəyər yoxdur",
+				"checked": "İşarələnib",
+				"unchecked": "İşarələnməyib",
+				"weekOf": "{{date}} həftəsi",
+				"toggle": "Bu qrupu göstər və ya gizlət"
+			},
+			"colors": {
+				"gray": "Boz",
+				"green": "Yaşıl",
+				"blue": "Mavi",
+				"purple": "Bənövşəyi",
+				"pink": "Çəhrayı",
+				"orange": "Narıncı",
+				"teal": "Firuzəyi",
+				"red": "Qırmızı",
+				"indigo": "İndiqo"
+			},
+			"toolbar": {
+				"search": "Axtar",
+				"filter": "Filtr",
+				"sort": "Sırala",
+				"group": "Qruplaşdır",
+				"properties": "Xüsusiyyətlər",
+				"new": "Yeni",
+				"filterCount_one": "{{count}} filtr",
+				"filterCount_other": "{{count}} filtr",
+				"sortCount_one": "{{count}} sıralama",
+				"sortCount_other": "{{count}} sıralama"
+			},
+			"filter": {
+				"where": "Şərt",
+				"and": "Və",
+				"or": "Və ya",
+				"mode": "Uyğunluq",
+				"property": "Xüsusiyyət",
+				"operator": "Şərt",
+				"value": "Dəyər",
+				"remove": "Sil",
+				"addCondition": "Şərt əlavə et",
+				"addGroup": "Qrup əlavə et",
+				"clear": "Filtrləri təmizlə"
+			},
+			"sort": {
+				"empty": "Sıralama yoxdur. Sətirlər öz ardıcıllığını saxlayır.",
+				"property": "Sıralama meyarı",
+				"direction": "İstiqamət",
+				"ascending": "Artan",
+				"descending": "Azalan",
+				"remove": "Sıralamanı sil",
+				"add": "Sıralama əlavə et"
+			},
+			"property": {
+				"name": "Xüsusiyyətin adı",
+				"type": "Növ: {{type}}",
+				"changeType": "Növü dəyiş",
+				"current": "(cari)",
+				"editOptions": "Seçimləri redaktə et",
+				"sortAscending": "Artan sırala",
+				"sortDescending": "Azalan sırala",
+				"filter": "Buna görə filtrlə",
+				"hide": "Görünüşdə gizlət",
+				"hideNamed": "{{name}} xüsusiyyətini gizlət",
+				"show": "{{name}} xüsusiyyətini göstər",
+				"insertLeft": "Sola əlavə et",
+				"insertRight": "Sağa əlavə et",
+				"moveLeft": "Sola köçür",
+				"moveRight": "Sağa köçür",
+				"duplicate": "Dublikat yarat",
+				"copyName": "{{name}} (surət)",
+				"delete": "Xüsusiyyəti sil",
+				"add": "Xüsusiyyət əlavə et",
+				"menu": "{{name}} seçimləri",
+				"resize": "{{name}} enini dəyiş"
+			},
+			"options": {
+				"add": "Seçim əlavə et",
+				"create": "“{{name}}” yarat",
+				"edit": "{{option}} seçimini redaktə et",
+				"empty": "Hələ seçim yoxdur. Yaratmaq üçün yazın.",
+				"name": "Seçimin adı",
+				"color": "Rəng",
+				"delete": "Sil",
+				"done": "Hazır"
+			},
+			"cell": {
+				"edit": "Xananı redaktə et",
+				"editNamed": "{{name}} xanasını redaktə et",
+				"searchOrCreate": "Seçim axtarın və ya yaradın",
+				"searchPeople": "İnsanları axtar",
+				"noPeople": "Uyğun gələn kimsə yoxdur.",
+				"removeValue": "{{value}} dəyərini sil",
+				"clearDate": "Tarixi təmizlə",
+				"empty": "Boş"
+			},
+			"row": {
+				"add": "Yeni sətir",
+				"menu": "Sətir seçimləri",
+				"expand": "Sətrin təfərrüatlarını aç",
+				"openPage": "Səhifə kimi aç",
+				"openFailed": "Bu sətri səhifə kimi açmaq mümkün olmadı.",
+				"insertAbove": "Yuxarıya əlavə et",
+				"insertBelow": "Aşağıya əlavə et",
+				"moveUp": "Yuxarı köçür",
+				"moveDown": "Aşağı köçür",
+				"moveSorted": "Sətirləri əllə köçürmək üçün çeşidləməni silin.",
+				"duplicate": "Dublikat yarat",
+				"delete": "Sətri sil",
+				"untitled": "Başlıqsız",
+				"dialogDescription": "Bu sətrin bütün xüsusiyyətləri.",
+				"nameLabel": "Sətir adı",
+				"namePlaceholder": "Ad yazın",
+				"rename": "Adını dəyiş",
+				"openOrRename": "Açmaq üçün klikləyin, adını dəyişmək üçün iki dəfə klikləyin"
+			},
+			"kanban": {
+				"card": "Kart",
+				"addCard": "Yeni kart",
+				"needsGroup": "Kanban görünüşü kartları seçim, çoxlu seçim, qeyd qutusu və ya üzv xüsusiyyətinə görə qruplaşdırır. Birini seçin:",
+				"addStatus": "Vəziyyət xüsusiyyəti əlavə et"
+			},
+			"calendar": {
+				"dateProperty": "Tarixə görə göstər",
+				"needsDate": "Təqvim görünüşü sətirləri tarix xüsusiyyətinə görə yerləşdirir. Birini seçin:",
+				"addDate": "Tarix xüsusiyyəti əlavə et",
+				"today": "Bu gün",
+				"previous": "Əvvəlki ay",
+				"next": "Növbəti ay",
+				"addOn": "{{date}} tarixinə yeni sətir",
+				"undated_one": "Tarixi olmayan {{count}} sətir",
+				"undated_other": "Tarixi olmayan {{count}} sətir",
+				"span": "{{start}} – {{end}} arası",
+				"resizeStart": "Başlama tarixini dəyişmək üçün sürüşdürün",
+				"resizeEnd": "Bitmə tarixini dəyişmək üçün sürüşdürün",
+				"endDateProperty": "Bitmə tarixi",
+				"noEndDate": "Yoxdur (birgünlük qeydlər)",
+				"addEndDate": "Bitmə tarixi xüsusiyyəti əlavə et",
+				"undatedHelp": "Tarix vermək üçün sətri açın",
+				"showDay": "{{date}} gününü göstər",
+				"addOnDay": "Yeni sətir",
+				"nothingOnDay": "Bu gündə heç nə yoxdur."
+			},
+			"titleHint": "Adını dəyişmək üçün klikləyin",
+			"rowPage": {
+				"label": "Sətir xüsusiyyətləri",
+				"source": "Sətrin aid olduğu baza:",
+				"noProperties": "Bu verilənlər bazasının başqa xüsusiyyəti yoxdur."
+			},
+			"block": {
+				"menu": "Verilənlər bazası seçimləri",
+				"delete": "Verilənlər bazasını sil",
+				"deleted": "Verilənlər bazası silindi"
+			}
+		},
+		"tags": {
+			"label": "Teqlər",
+			"addTag": "Teq əlavə et",
+			"editTags": "Teqləri redaktə et",
+			"remove": "{{tag}} teqini çıxar",
+			"search": "Teqləri axtar",
+			"searchOrCreate": "Teq axtarın və ya yaradın",
+			"none": "Hələ teq yoxdur",
+			"create": "\"{{name}}\" yarat",
+			"createError": "Teqi yaratmaq mümkün olmadı",
+			"saveError": "Səhifənin teqlərini yeniləmək mümkün olmadı",
+			"manage": "Teqləri idarə et",
+			"managerTitle": "Səhifə teqləri",
+			"managerDescription": "Teqlər bu iş sahəsindəki bütün layihələr üçün ortaqdır. Teqin adını və ya rəngini dəyişdikdə o, hər səhifədə dəyişir.",
+			"newPlaceholder": "Yeni teq adı",
+			"add": "Əlavə et",
+			"loadError": "Teqləri yükləmək mümkün olmadı",
+			"emptyManager": "Hələ teq yoxdur. Onu burada və ya səhifədən yaradın.",
+			"rename": "{{tag}} teqinin adını dəyiş",
+			"updateError": "Teqi yeniləmək mümkün olmadı",
+			"color": "Teq rəngi",
+			"changeColor": "{{tag}} teqinin rəngini dəyiş",
+			"delete": "{{tag}} teqini sil",
+			"confirmDelete": "Bütün səhifələrdən sil",
+			"deleted": "Teq silindi",
+			"deleteError": "Teqi silmək mümkün olmadı",
+			"more_one": "+{{count}} daha",
+			"more_other": "+{{count}} daha",
+			"colors": {
+				"gray": "Daş",
+				"darkGray": "Şifer",
+				"purple": "Lavanda",
+				"teal": "Boz-yaşıl",
+				"green": "Meşə",
+				"yellow": "Kəhrəba",
+				"orange": "Terrakota",
+				"pink": "Qızılgül",
+				"red": "Al qırmızı"
+			}
+		},
+		"journal": {
+			"title": "Gündəlik",
+			"todays": "Bugünkü gündəlik",
+			"today": "Bu gün",
+			"goToToday": "Bu günə keç",
+			"previousDay": "Əvvəlki gün",
+			"nextDay": "Növbəti gün",
+			"dayWithEntry": "{{date}}, gündəlik qeydi var",
+			"openEntry": "Aç",
+			"noEntry": "Bu gün üçün qeyd yoxdur",
+			"noEntryDescription": "Bu gün üçün şəxsi gündəlik qeydi başladın. Onu sonra paylaşa bilərsiniz.",
+			"noEntryReadOnly": "Gündəlik qeydlərini oxuya bilərsiniz, lakin yenilərini başlada bilməzsiniz.",
+			"startToday": "Bugünkü qeydi başlat",
+			"startDay": "Bu günün qeydini başlat",
+			"recent": "Son qeydlər",
+			"emptyRecent": "Bu layihədəki gündəlik qeydləriniz burada görünəcək.",
+			"entryFor": "Gündəlik · {{date}}",
+			"calendar": "Təqvim",
+			"openDay": "Bu gün üçün gündəliyimi aç",
+			"openDayChip": "{{date}}: bu gün üçün gündəliyimi aç",
+			"openError": "Gündəlik qeydini açmaq mümkün olmadı"
+		},
+		"collections": {
+			"title": "Kolleksiyalar",
+			"sidebarEmpty": "Səhifə siyahılarını teqə, şəxsə və ya layihəyə görə yadda saxlayın.",
+			"newTitle": "Yeni kolleksiya",
+			"editTitle": "Kolleksiyanı redaktə et",
+			"dialogDescription": "Kolleksiya bütün layihələrdən təyin etdiyiniz bütün qaydalara uyğun gələn səhifələri, həmçinin əl ilə əlavə etdiyiniz səhifələri göstərir.",
+			"name": "Ad",
+			"rules": {
+				"tags": "Teqləri",
+				"noTags": "Bu iş sahəsində hələ teq yoxdur.",
+				"tagMode": "Teq uyğunluğu",
+				"anyTag": "Bu teqlərdən istənilən biri",
+				"allTags": "Bu teqlərin hamısı",
+				"createdBy": "Yaradan",
+				"noPeople": "Seçmək üçün üzv yoxdur.",
+				"projects": "Layihələrdə",
+				"noProjects": "Heç bir layihədə Səhifələr aktiv deyil.",
+				"updated": "Yenilənmə"
+			},
+			"updated": {
+				"any": "İstənilən vaxt",
+				"last7": "Son 7 gün",
+				"last30": "Son 30 gün",
+				"last90": "Son 90 gün"
+			},
+			"rulesHint": "Yalnız əl ilə əlavə etdiyiniz səhifələri saxlamaq üçün bütün qaydaları boş buraxın.",
+			"create": "Kolleksiya yarat",
+			"save": "Yadda saxla",
+			"createdToast": "Kolleksiya yaradıldı",
+			"savedToast": "Kolleksiya yadda saxlanıldı",
+			"saveError": "Kolleksiyanı yadda saxlamaq mümkün olmadı",
+			"addToCollection": "Kolleksiyaya əlavə et",
+			"removePage": "{{title}} səhifəsini bu kolleksiyadan çıxar",
+			"notFound": "Bu kolleksiya mövcud deyil və ya sizə aid deyil",
+			"loadError": "Kolleksiyanı yükləmək mümkün olmadı",
+			"empty": "Bu kolleksiyada səhifə yoxdur",
+			"emptyDescription": "Onun qaydalarını dəyişin və ya səhifələri öz başlıqlarından əlavə edin.",
+			"editRules": "Qaydaları redaktə et",
+			"delete": "Kolleksiyanı sil",
+			"deleteTitle": "Bu kolleksiya silinsin?",
+			"deleteDescription": "\"{{name}}\" yan paneldən silinəcək. Onun səhifələri olduğu yerdə qalır.",
+			"deletedToast": "Kolleksiya silindi",
+			"deleteError": "Kolleksiyanı silmək mümkün olmadı",
+			"leftOut_one": "Əl ilə kənarda saxlanılan {{count}} səhifə",
+			"leftOut_other": "Əl ilə kənarda saxlanılan {{count}} səhifə",
+			"restoreAll": "Geri qaytar"
+		},
+		"canvas": {
+			"switchLabel": "Görünüş",
+			"page": "Səhifə",
+			"canvas": "Kətan",
+			"loadError": "Bu səhifənin kətanını yükləmək mümkün olmadı",
+			"createError": "Bu səhifəni kətan kimi açmaq mümkün olmadı",
+			"retry": "Yenidən cəhd et",
+			"unavailableTitle": "Kətan burada əlçatan deyil",
+			"unavailableDescription": "Bu layihədə ağ lövhələr söndürülüb və ya ağ lövhələrə girişiniz yoxdur.",
+			"noCanvasTitle": "Hələ kətan yoxdur",
+			"noCanvasDescription": "Bu səhifəni redaktə edə bilən istənilən şəxs onu kətan kimi aça bilər.",
+			"lockedCanUnlock": "Bu səhifə kilidlənib. Onu kətan kimi açmaq üçün kilidini açın.",
+			"lockedDescription": "Bu səhifə kilidlənib. Kimsə kilidini açdıqdan sonra onu kətan kimi açmaq olar.",
+			"unlock": "Səhifənin kilidini aç",
+			"addNote": "Səhifə qeydi əlavə et",
+			"openInPage": "Səhifə görünüşündə aç",
+			"openBoard": "Lövhə kimi aç",
+			"close": "Bağla",
+			"noteLabel": "{{title}} öz kətanında redaktə olunur",
+			"create": "Kətan yarat"
+		},
+		"screen": {
+			"backToList": "Səhifələrə qayıt"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Versiya tarixçəsi",
+			"title": "Versiya tarixçəsi",
+			"description": "Hər redaktə sessiyasından əvvəl, ən çoxu 10 dəqiqədə bir dəfə, versiya avtomatik saxlanılır. Saxlamaq istədiyiniz məqamı qeyd etmək üçün versiyanı özünüz də yadda saxlaya bilərsiniz.",
+			"current": "Cari lövhə",
+			"currentHint": "Hamının son dəyişiklikləri ilə indiki vəziyyəti",
+			"save": "Versiyanı yadda saxla",
+			"nameLabel": "Versiya adı",
+			"namePlaceholder": "Bu versiyaya ad verin (istəyə bağlı)",
+			"saveConfirm": "Yadda saxla",
+			"cancel": "Ləğv et",
+			"saved": "Versiya yadda saxlanıldı",
+			"saveError": "Versiyanı yadda saxlamaq mümkün olmadı",
+			"empty": "Hələ versiya yoxdur. Kimsə fasilədən sonra lövhəni redaktə etdikdə versiya avtomatik saxlanılır.",
+			"loadError": "Versiyaları yükləmək mümkün olmadı.",
+			"others_one": "və daha {{count}} nəfər",
+			"others_other": "və daha {{count}} nəfər",
+			"elements_one": "{{count}} element",
+			"elements_other": "{{count}} element",
+			"compare": "Müqayisə et",
+			"showVersion": "Bu versiya",
+			"showCurrent": "Cari lövhə",
+			"previewRegion": "Versiya önizləməsi",
+			"selectHint": "Görmək və lövhə ilə müqayisə etmək üçün versiya seçin.",
+			"asOf": "Lövhənin {{date}} tarixindəki vəziyyəti ({{relative}})",
+			"restoredFrom": "{{date}} tarixli versiyadan bərpa edilib",
+			"previewAlt": "Lövhənin {{date}} tarixindəki vəziyyəti",
+			"currentAlt": "Lövhənin indiki vəziyyəti",
+			"previewError": "Bu önizləməni çəkmək mümkün olmadı",
+			"imagesNote": "Önizləmələrdə şəkillər yer tutucu kimi göstərilir.",
+			"readOnlyHint": "Versiyalara baxa bilərsiniz, lakin bu lövhədə onları bərpa edə bilməzsiniz.",
+			"restore": "Bərpa et",
+			"restoreConfirmTitle": "Bu versiya bərpa edilsin?",
+			"restoreConfirmDescription": "Lövhədəki hər kəs dəyişikliyi dərhal görür. Lövhənin indiki vəziyyəti versiya kimi saxlanılır, beləliklə geri qayıda bilərsiniz.",
+			"restoring": "Bərpa edilir…",
+			"restored": "Versiya bərpa edildi",
+			"restoredNothing": "Lövhə artıq bu versiya kimi görünür",
+			"restoreError": "Versiyanı bərpa etmək mümkün olmadı",
+			"restoredBy": "{{name}} lövhənin əvvəlki versiyasını bərpa etdi",
+			"delete": "Sil",
+			"deleted": "Versiya silindi",
+			"deleteError": "Versiyanı silmək mümkün olmadı",
+			"kind": {
+				"auto": "Avtomatik",
+				"manual": "Yadda saxlanılıb",
+				"restore": "Bərpa edilib"
+			}
+		},
 		"history": {
 			"title": "Lövhənin tarixçəsi",
 			"description": "Bu lövhəni kimin və nə vaxt dəyişdiyi, ən yenisi əvvəldə. Redaktələr hər şəxs üçün 10 dəqiqədə bir dəfə göstərilir.",
@@ -10448,6 +11125,7 @@
 		"screen": {
 			"backToList": "Ağ lövhələrə qayıt",
 			"titleLabel": "Ağ lövhənin adı",
+			"presence": "Bu lövhədəki şəxslər: {{names}}",
 			"readOnly": "Yalnız oxumaq üçün",
 			"loadError": "Bu ağ lövhəni yükləmək mümkün olmadı",
 			"storedCopyError": "Bu lövhənin saxlanılmış surətini yükləmək mümkün olmadı",
@@ -10455,7 +11133,9 @@
 				"title": "Ağ lövhə tapılmadı",
 				"description": "O silinmiş ola bilər və ya ona girişiniz yoxdur.",
 				"back": "Ağ lövhələrə qayıt"
-			}
+			},
+			"pageCanvas": "Bu lövhə bir səhifənin kətanıdır.",
+			"openPage": "Səhifəni aç"
 		},
 		"banners": {
 			"locked": "Bu lövhə kilidlənib. Dəyişiklik etmək üçün kilidi açın.",
@@ -11925,6 +12605,7 @@
 			"copyError": "Cavabı kopyalamaq mümkün olmadı",
 			"commentOn": "{{key}} üzrə şərh",
 			"pageSource": "Səhifə: {{title}}",
+			"whiteboardSource": "Ağ lövhə: {{title}}",
 			"openSource": "{{title}} aç",
 			"disclaimer": "Cavablar yalnız gördüklərinizdən istifadə edir. Hərəkət etməzdən əvvəl mənbələri yoxlayın.",
 			"you": "Siz",
@@ -12124,7 +12805,9 @@
 		},
 		"writing": {
 			"aiButton": "Sİ",
+			"askAi": "Sİ-dən soruş",
 			"menuLabel": "Sİ əməliyyatları",
+			"menuWrite": "Buna əsasən yaz",
 			"actions": {
 				"summarize": "Xülasə et",
 				"improve": "Mətni yaxşılaşdır",
@@ -12132,14 +12815,32 @@
 				"longer": "Genişləndir",
 				"fix": "Orfoqrafiya və qrammatikanı düzəlt",
 				"translate": "Bu dilə tərcümə et…",
-				"custom": "Sİ-dən xahiş et…"
+				"custom": "Sİ-dən xahiş et…",
+				"tone": "Tonu dəyiş",
+				"continue": "Yazmağa davam et",
+				"explain": "İzah et",
+				"outline": "Plan yarat",
+				"todo": "Görüləcək işlər siyahısı yarat",
+				"table": "Cədvəl yarat",
+				"brainstorm": "İdeyalar irəli sür",
+				"write": "Sİ-dən soruş"
 			},
 			"customPlaceholder": "Sİ-yə nə edəcəyini deyin, məsələn, bunu yoxlama siyahısına çevir",
+			"writePlaceholder": "Sİ-yə nə yazacağını deyin, məsələn, başlanğıc görüşü üçün gündəlik",
 			"customSubmit": "Yarat",
+			"slash": {
+				"translateTo": "{{language}} dilinə tərcümə et"
+			},
 			"preview": {
 				"label": "Sİ təklifi",
 				"generating": "Yazılır…",
 				"editLabel": "Təklifi redaktə et",
+				"renderedLabel": "Təklifin önizləməsi",
+				"edit": "Redaktə et",
+				"showPreview": "Önizləmə",
+				"insert": "Daxil et",
+				"pickLanguage": "Bu dilə tərcümə et",
+				"pickTone": "Başqa tonda yenidən yaz",
 				"replace": "Əvəz et",
 				"insertBelow": "Aşağıya əlavə et",
 				"discard": "İmtina et",
@@ -12206,7 +12907,9 @@
 				"legend": "Ton",
 				"default": "Standart",
 				"professional": "Peşəkar",
-				"casual": "Sərbəst"
+				"casual": "Sərbəst",
+				"friendly": "Səmimi",
+				"confident": "Özünəinamlı"
 			},
 			"block": {
 				"command": "Sİ bloku",
@@ -14135,9 +14838,23 @@
 			"laser": "Lazer göstərici",
 			"task": "Tapşırıq kartı",
 			"lock": "Aləti aktiv saxla",
-			"lockTool": "Çəkdikdən sonra aləti aktiv saxla",
-			"unlockTool": "Çəkdikdən sonra Seç alətinə qayıt",
-			"shape": "Fiqurlar"
+			"shape": "Fiqurlar",
+			"note": "Qeyd",
+			"media": "Media faylları",
+			"mindmap": "Ağıl xəritəsi",
+			"connector": "Birləşdirici",
+			"connectorOptions": "Birləşdirici seçimləri",
+			"frameOptions": "Çərçivə ölçüləri",
+			"pageCard": "Səhifə kartı"
+		},
+		"pages": {
+			"pickerTitle": "Səhifə kartı əlavə et",
+			"searchPlaceholder": "Səhifələri axtar",
+			"results": "Səhifələr",
+			"noResults": "Səhifə tapılmadı",
+			"loadFailed": "Səhifələri yükləmək mümkün olmadı",
+			"openPage": "Səhifəni aç",
+			"unavailable": "Səhifə əlçatan deyil"
 		},
 		"commands": {
 			"undo": "Geri al",
@@ -14259,7 +14976,8 @@
 			"yellow": "Sarı",
 			"pink": "Çəhrayı",
 			"none": "Rəngsiz",
-			"custom": "Fərdi rəng"
+			"custom": "Fərdi rəng",
+			"white": "Ağ"
 		},
 		"text": {
 			"label": "Mətn",
@@ -14361,7 +15079,8 @@
 				"view": "Görünüş",
 				"edit": "Redaktə",
 				"arrange": "Yerləşdirmə",
-				"pointer": "Siçan və toxunma"
+				"pointer": "Siçan və toxunma",
+				"mindmap": "Ağıl xəritələri"
 			},
 			"pan": "Görünüşü sürüşdür",
 			"zoomWheel": "Miqyas",
@@ -14387,7 +15106,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Birləşdirici (yenidən: növbəti xətt növü)"
 		},
 		"shapes": {
 			"library": "Fiqur kitabxanası",
@@ -14424,8 +15144,12 @@
 				"arrowDown": "Aşağı ox",
 				"arrowDouble": "İkitərəfli ox",
 				"chevron": "Şevron",
-				"moon": "Ay"
-			}
+				"moon": "Ay",
+				"roundedRectangle": "Yumru künclü düzbucaqlı"
+			},
+			"look": "Görünüş",
+			"lookClean": "Səliqəli",
+			"lookSketchy": "Əl ilə çəkilmiş"
 		},
 		"pens": {
 			"label": "Qələm üslubu",
@@ -14433,7 +15157,10 @@
 			"marker": "Marker",
 			"highlighter": "Vurğulayıcı",
 			"penOnly": "Yalnız qələmlə çək",
-			"penOnlyHint": "Barmaqlar yalnız sürüşdürür və miqyası dəyişir."
+			"penOnlyHint": "Barmaqlar yalnız sürüşdürür və miqyası dəyişir.",
+			"options": "Qələmlər",
+			"color": "Rəng",
+			"width": "Qalınlıq"
 		},
 		"eraser": {
 			"label": "Pozan",
@@ -14508,6 +15235,125 @@
 			"copy": "Kopyala",
 			"copied": "Xülasə kopyalandı",
 			"addSummary": "Lövhəyə əlavə et"
+		},
+		"rich": {
+			"label": "Formatlanmış mətn",
+			"toolbar": "Mətnin formatlanması",
+			"blockType": "Blok növü",
+			"paragraph": "Mətn",
+			"heading1": "Başlıq 1",
+			"heading2": "Başlıq 2",
+			"heading3": "Başlıq 3",
+			"heading4": "Başlıq 4",
+			"heading5": "Başlıq 5",
+			"heading6": "Başlıq 6",
+			"bulleted": "İşarəli siyahı",
+			"numbered": "Nömrəli siyahı",
+			"todo": "Görüləcək işlər siyahısı",
+			"quote": "Sitat",
+			"code": "Kod bloku",
+			"bold": "Qalın",
+			"italic": "Kursiv",
+			"underline": "Altından xətt",
+			"strike": "Üstündən xətt",
+			"inlineCode": "Sətirdaxili kod",
+			"link": "Keçid",
+			"linkPlaceholder": "Keçidi yapışdırın və ya yazın",
+			"linkAddress": "Keçid ünvanı"
+		},
+		"media": {
+			"title": "Media əlavə et",
+			"description": "Lövhəyə şəkil, fayl və ya keçid kartı yerləşdirin.",
+			"image": "Şəkil",
+			"file": "Fayl",
+			"linkUrl": "Keçid ünvanı",
+			"invalid": "http:// və ya https:// ilə başlayan veb ünvanı daxil edin.",
+			"linkTitle": "Başlıq",
+			"linkTitlePlaceholder": "Boş qalsa, səhifədən oxunur",
+			"reading": "Səhifə oxunur…",
+			"addLink": "Keçid kartı əlavə et",
+			"downloadFailed": "Faylı endirmək mümkün olmadı.",
+			"fileSection": "Fayl",
+			"download": "Endir",
+			"linkSection": "Keçid kartı",
+			"openLink": "Keçidi aç"
+		},
+		"note": {
+			"color": "Qeydin rəngi",
+			"shadow": "Kölgə",
+			"shadowNone": "Yoxdur",
+			"shadowSoft": "Yumşaq",
+			"shadowFloat": "Havada",
+			"shadowPaper": "Kağız"
+		},
+		"frame": {
+			"size": "Çərçivə ölçüsü",
+			"preset": "Hazır çərçivə ölçüsü",
+			"presetSquare": "Kvadrat (1:1)",
+			"presetStandard": "Standart (4:3)",
+			"presetWide": "Geniş ekran (16:9)",
+			"presetA4Portrait": "A4 şaquli",
+			"presetA4Landscape": "A4 üfüqi",
+			"presetMobile": "Mobil",
+			"presetCustom": "Fərdi ölçü",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "İstənilən ölçüdə çək",
+			"width": "En",
+			"height": "Hündürlük"
+		},
+		"mindmap": {
+			"rootDefault": "Mərkəzi mövzu",
+			"topicDefault": "Mövzu {{index}}",
+			"topicLabel": "Mövzu",
+			"topicPlaceholder": "Mövzu yazın",
+			"style": "Ağıl xəritəsinin üslubu",
+			"layout": "Düzən",
+			"styles": {
+				"canopy": "Kartlar",
+				"outline": "Kontur",
+				"branches": "Budaqlar",
+				"sketch": "Eskiz"
+			},
+			"layouts": {
+				"right": "Sağa doğru",
+				"left": "Sola doğru",
+				"balanced": "Hər iki tərəfə"
+			},
+			"topic": "Mövzu",
+			"addChild": "Alt mövzu əlavə et",
+			"addSibling": "Aşağıya mövzu əlavə et",
+			"collapse": "Kiçilt",
+			"expand": "Genişləndir",
+			"deleteTopic": "Mövzunu sil",
+			"topicToTask": "Tapşırığa çevir",
+			"branchToTasks": "Budağı tapşırıqlara çevir",
+			"tasksDescription": "Hər mövzu seçdiyiniz sütunda tapşırığa çevrilir. Ağıl xəritəsi mövzularını saxlayır, yeni tapşırıq kartları isə onun yanında yerləşdirilir.",
+			"outline": "Struktur",
+			"copyMarkdown": "Markdown kimi kopyala",
+			"downloadMarkdown": "Markdown kimi endir",
+			"copied": "Struktur kopyalandı",
+			"fileName": "agil-xeritesi",
+			"turnInto": "Ağıl xəritəsinə çevir",
+			"aiMenu": "Ağıl xəritəsi ilə beyin həmləsi",
+			"aiTitle": "Ağıl xəritəsi ilə beyin həmləsi",
+			"aiDescription": "Mövzunu təsvir edin və ideyalardan ibarət ağıl xəritəsi alın. Mövzuları redaktə edin, sonra xəritəni lövhəyə əlavə edin.",
+			"aiBranches": "Əsas budaqlar",
+			"aiTopics": "Təklif olunan mövzular",
+			"aiTopicLabel": "Mövzu {{index}}, səviyyə {{depth}}",
+			"aiRemoveTopic": "{{index}} nömrəli mövzunu və alt mövzularını sil",
+			"aiAccept": "Ağıl xəritəsi əlavə et",
+			"aiAdded_one": "{{count}} mövzulu ağıl xəritəsi əlavə edildi",
+			"aiAdded_other": "{{count}} mövzulu ağıl xəritəsi əlavə edildi",
+			"help": {
+				"addChild": "Alt mövzu əlavə et",
+				"addSibling": "Aşağıya mövzu əlavə et",
+				"move": "Mövzular arasında keç",
+				"parent": "Üst mövzuya keç",
+				"edit": "Mövzunu redaktə et",
+				"remove": "Mövzunu və alt mövzularını sil",
+				"fold": "Budağı kiçilt və ya genişləndir",
+				"drag": "Mövzunu başqa budağa köçür"
+			}
 		}
 	},
 	"projectTemplates": {

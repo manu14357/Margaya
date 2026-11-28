@@ -327,6 +327,7 @@
 				"description": "Pekerjaan Anda aman. Coba lagi sebentar lagi.",
 				"errorId": "ID error {{id}}",
 				"goHome": "Ke beranda",
+				"goBack": "Kembali",
 				"reload": "Muat ulang",
 				"title": "Ini gagal dimuat",
 				"troubleshooting": "Hal yang perlu diperiksa",
@@ -420,6 +421,70 @@
 			"wireframe": "Rangka kawat",
 			"resetView": "Atur ulang tampilan",
 			"modelHint": "Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser."
+		},
+		"commentThreads": {
+			"title": "Komentar",
+			"placeholder": "Tambahkan komentar…",
+			"pagePlaceholder": "Komentari seluruh halaman…",
+			"boardPlaceholder": "Komentari seluruh papan…",
+			"replyPlaceholder": "Tulis balasan…",
+			"add": "Komentari",
+			"reply": "Balas",
+			"save": "Simpan",
+			"cancel": "Batal",
+			"edit": "Sunting",
+			"delete": "Hapus",
+			"deleteThread": "Hapus utas",
+			"edited": "diedit",
+			"deletedUser": "Pengguna yang dihapus",
+			"commentMenu": "Tindakan lain untuk komentar ini",
+			"threadLabel": "Utas komentar yang dimulai oleh {{name}}",
+			"resolve": "Selesaikan",
+			"reopen": "Buka kembali",
+			"resolvedBadge": "Selesai",
+			"resolvedBy": "Diselesaikan oleh {{name}}",
+			"commentOnSelection": "Komentari",
+			"commentOnBlock": "Komentari blok",
+			"emptyTitle": "Belum ada komentar",
+			"emptyFiltered": "Tidak ada utas di sini",
+			"emptyDescription": "Komentar tetap berada di dalam ruang kerja. Tautan publik tidak menampilkannya.",
+			"loadError": "Komentar tidak dapat dimuat",
+			"retry": "Coba lagi",
+			"boardButton": "Komentar",
+			"boardButtonCount_other": "Komentar, {{count}} utas terbuka",
+			"boardDescription": "Utas di papan ini, di elemennya, dan di titik yang disematkan.",
+			"boardArchivedNote": "Papan tulis ini diarsipkan. Pulihkan untuk berkomentar.",
+			"dropPin": "Sematkan penanda",
+			"placeHint": "Klik papan atau elemen untuk berkomentar. Tekan Esc untuk membatalkan.",
+			"pinLabel_other": "Komentar oleh {{name}}, {{count}} komentar",
+			"deleteTitle": "Hapus komentar ini?",
+			"deleteDescription": "Komentar ini akan dihapus untuk semua orang. Tindakan ini tidak dapat dibatalkan.",
+			"deleteThreadTitle": "Hapus utas ini?",
+			"deleteThreadDescription": "Utas dan semua balasannya akan dihapus untuk semua orang. Tindakan ini tidak dapat dibatalkan.",
+			"filters": {
+				"label": "Tampilkan utas",
+				"open": "Terbuka",
+				"resolved": "Selesai",
+				"mine": "Milik saya",
+				"all": "Semua"
+			},
+			"anchors": {
+				"whole": "Pada seluruh halaman atau papan",
+				"block": "Pada blok",
+				"element": "Pada elemen",
+				"point": "Disematkan di papan",
+				"detached": "Teks atau elemen yang dikomentari telah dihapus"
+			},
+			"toasts": {
+				"empty": "Tulis sesuatu terlebih dahulu",
+				"addError": "Komentar tidak dapat ditambahkan",
+				"replyError": "Balasan tidak dapat dikirim",
+				"saveError": "Komentar tidak dapat disimpan",
+				"deleteError": "Tidak dapat dihapus",
+				"resolveError": "Utas tidak dapat diperbarui",
+				"reactError": "Reaksi tidak dapat diperbarui"
+			},
+			"openBoard": "Buka papan tulis"
 		}
 	},
 	"auth": {
@@ -622,6 +687,7 @@
 			"projectTitle": "Mulai proyek pertama Anda",
 			"sendInvite": "Undang",
 			"skip": "Lewati untuk sekarang",
+			"signOut": "Keluar",
 			"stepPrefix": "Langkah {{current}} dari {{total}}:",
 			"stepNames": {
 				"workspace": "Nama",
@@ -4163,7 +4229,8 @@
 				"comment": "Komentar",
 				"activity": "Aktivitas",
 				"fallback": "Hasil",
-				"page": "Halaman"
+				"page": "Halaman",
+				"whiteboard": "Papan tulis"
 			}
 		},
 		"userMenu": {
@@ -4187,6 +4254,8 @@
 			"settingsTitle": "Pengaturan",
 			"settingsWorkspaceTab": "Ruang Kerja",
 			"settingsInstanceTab": "Instans",
+			"workspaceNotFoundTitle": "Ruang kerja ini tidak ditemukan",
+			"workspaceNotFoundDescription": "Mungkin sudah dihapus, atau Anda bukan anggotanya.",
 			"settingsNotFoundBack": "Pengaturan akun",
 			"settingsNotFoundDescription": "Jika Margaya baru saja diperbarui, muat ulang halaman untuk memuat versi terbaru.",
 			"settingsNotFoundReload": "Muat ulang",
@@ -4448,6 +4517,14 @@
 			"page_updated": {
 				"title": "{{editorName}} mengedit halaman",
 				"content": "{{editorName}} mengedit {{pageTitle}}"
+			},
+			"whiteboard_mention": {
+				"title": "{{mentionerName}} menyebut Anda",
+				"content": "{{mentionerName}} menyebut Anda di {{whiteboardTitle}}"
+			},
+			"whiteboard_comment": {
+				"title": "{{commenterName}} berkomentar",
+				"content": "{{commenterName}} berkomentar di {{whiteboardTitle}}: {{commentPreview}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -4580,7 +4657,11 @@
 				"page_comment": "berkomentar di halaman",
 				"page_comment_titled": "berkomentar di {{pageTitle}}",
 				"page_updated": "mengedit halaman yang Anda pantau",
-				"page_updated_titled": "mengedit {{pageTitle}}"
+				"page_updated_titled": "mengedit {{pageTitle}}",
+				"whiteboard_mention": "menyebut Anda di papan tulis",
+				"whiteboard_mention_titled": "menyebut Anda di {{whiteboardTitle}}",
+				"whiteboard_comment": "berkomentar di papan tulis",
+				"whiteboard_comment_titled": "berkomentar di {{whiteboardTitle}}"
 			},
 			"viewing": {
 				"archived": "Melihat notifikasi yang diarsipkan",
@@ -5143,9 +5224,10 @@
 					"submit": "Sematkan",
 					"errors": {
 						"invalidUrl": "Masukkan URL yang valid",
-						"onlyYoutube": "Hanya tautan YouTube yang dapat disematkan."
+						"onlyYoutube": "Hanya tautan YouTube yang dapat disematkan.",
+						"unsupported": "Tautan ini tidak dapat disematkan. Gunakan tautan dari situs video yang didukung, atau tautan ke file audio atau video."
 					},
-					"onlyYoutubeInline": "Hanya URL YouTube yang dapat disematkan. Gunakan mode tautan."
+					"unsupportedInline": "Tautan ini tidak dapat ditampilkan di sini."
 				},
 				"mermaid": {
 					"renderFailed": "Diagram Mermaid tidak dapat dirender"
@@ -5744,6 +5826,7 @@
 				"moveColumnLeft": "Pindahkan kolom ke kiri",
 				"moveColumnRight": "Pindahkan kolom ke kanan",
 				"toggleHeaderRow": "Baris header",
+				"toolbar": "Alat tabel",
 				"fullWidth": "Lebar penuh",
 				"dragRow": "Baris {{index}}",
 				"dragColumn": "Kolom {{index}}",
@@ -6233,7 +6316,7 @@
 		},
 		"search": {
 			"pageTitle": "Cari",
-			"backToDashboard": "Kembali ke dasbor",
+			"backToDashboard": "Kembali ke Beranda",
 			"placeholder": "Cari tugas berdasarkan judul atau ID pendek (mis. DEP-23)...",
 			"hint": "Cari di semua proyek dalam ruang kerja ini. Gunakan ID pendek seperti DEP-23 untuk menemukan tugas tertentu.",
 			"searching": "Mencari...",
@@ -6253,6 +6336,7 @@
 			"pageTitle": "Buat ruang kerja",
 			"heading": "Buat ruang kerja baru",
 			"subtitle": "Ruang kerja adalah lingkungan bersama tempat tim dapat bekerja pada proyek, siklus, dan issue.",
+			"nameLabel": "Nama ruang kerja",
 			"namePlaceholder": "Masukkan nama ruang kerja",
 			"descriptionLabel": "Deskripsi (opsional)",
 			"descriptionPlaceholder": "Tambahkan deskripsi untuk ruang kerja Anda",
@@ -6404,6 +6488,7 @@
 			"removeDialogAccessNote": "Jika ini satu-satunya ruang kerja mereka, mereka juga akan dikeluarkan dan API key mereka berhenti berfungsi."
 		},
 		"profile": {
+			"backToMembers": "Kembali ke anggota",
 			"emptyActivity": "Belum ada aktivitas",
 			"emptyAssigned": "Tidak ada yang ditugaskan kepada orang ini",
 			"joined": "Bergabung {{date}}",
@@ -9361,7 +9446,9 @@
 			"completionDetail": "{{completed}} dari {{committed}}",
 			"cyclesRunning": "Siklus berjalan",
 			"members": "Anggota",
-			"membersDetail": "{{admins}} admin · {{viewers}} pemirsa",
+			"membersDetail": "{{admins}} · {{viewers}}",
+			"adminCount_other": "{{count}} admin",
+			"viewerCount_other": "{{count}} pemirsa",
 			"modulesInProgress": "Modul sedang berjalan",
 			"modulesTotal": "Total {{count}}",
 			"openRequests": "Permintaan terbuka",
@@ -9715,7 +9802,8 @@
 			"mention": "@seseorang",
 			"task": "tugas tertaut",
 			"file": "berkas lampiran",
-			"page": "halaman lain"
+			"page": "halaman lain",
+			"whiteboard": "papan tulis"
 		},
 		"section": {
 			"title": "Halaman"
@@ -9725,6 +9813,7 @@
 			"newPage": "Halaman baru",
 			"tabs": {
 				"archived": "Diarsipkan",
+				"journal": "Jurnal",
 				"private": "Pribadi",
 				"public": "Publik"
 			},
@@ -9870,8 +9959,67 @@
 				"unavailable": "Halaman pribadi atau sudah dihapus"
 			},
 			"pageLinkPicker": {
-				"empty": "Halaman tidak ditemukan",
 				"search": "Cari halaman"
+			},
+			"colors": {
+				"menu": "Warna",
+				"gray": "Abu-abu",
+				"brown": "Cokelat",
+				"red": "Merah",
+				"orange": "Oranye",
+				"yellow": "Kuning",
+				"green": "Hijau",
+				"teal": "Hijau kebiruan",
+				"blue": "Biru",
+				"purple": "Ungu",
+				"pink": "Merah muda"
+			},
+			"toggle": {
+				"expand": "Bentangkan",
+				"collapse": "Ciutkan"
+			},
+			"block": {
+				"turnInto": "Ubah menjadi",
+				"align": "Perataan",
+				"turnIntoDatabase": "Ubah menjadi basis data"
+			},
+			"references": {
+				"label": "Tautkan anggota, halaman, atau tugas",
+				"groups": {
+					"members": "Anggota",
+					"pages": "Halaman",
+					"tasks": "Tugas"
+				},
+				"create": "Buat halaman “{{title}}”",
+				"createFailed": "Halaman tidak dapat dibuat.",
+				"searching": "Mencari…",
+				"empty": "Tidak ada yang cocok",
+				"searchTasks": "Cari tugas"
+			},
+			"bookmark": {
+				"inputPlaceholder": "Tempel tautan",
+				"create": "Buat kartu",
+				"open": "Buka tautan",
+				"refresh": "Segarkan pratinjau",
+				"toLink": "Ubah menjadi tautan",
+				"unavailable": "Pratinjau tautan ini tidak dapat dibaca.",
+				"previewFailed": "Pratinjau tautan ini tidak dapat dibaca, jadi kartu menampilkan alamatnya. Gunakan Segarkan pratinjau pada kartu untuk mencoba lagi."
+			},
+			"math": {
+				"placeholder": "Tambahkan persamaan",
+				"inlinePlaceholder": "Persamaan",
+				"edit": "Edit persamaan",
+				"source": "Persamaan dalam TeX",
+				"blockHint": "Ctrl+Enter untuk selesai, Esc untuk batal",
+				"inlineHint": "Enter untuk selesai, Esc untuk batal",
+				"invalid": "Persamaan ini tidak dapat ditampilkan. Periksa TeX-nya."
+			},
+			"date": {
+				"empty": "Tanpa tanggal",
+				"change": "Ubah tanggal, {{date}}"
+			},
+			"blockLink": {
+				"copied": "Tautan ke blok disalin"
 			},
 			"placeholder": "Tulis sesuatu, atau tekan / untuk perintah",
 			"slash": {
@@ -9880,8 +10028,101 @@
 					"heading-1": "Judul 1",
 					"heading-2": "Judul 2",
 					"heading-3": "Judul 3",
-					"page-link": "Tautan ke halaman"
+					"page-link": "Tautan ke halaman",
+					"heading-4": "Judul 4",
+					"heading-5": "Judul 5",
+					"heading-6": "Judul 6",
+					"other-headings": "Judul lainnya",
+					"toggle": "Daftar lipat",
+					"bold": "Tebal",
+					"italic": "Miring",
+					"underline": "Garis bawah",
+					"strike": "Coret",
+					"inline-code": "Kode sebaris",
+					"text-color": "Warna teks",
+					"text-color-default": "Teks bawaan",
+					"text-color-item": "Teks {{color}}",
+					"highlight": "Sorotan",
+					"highlight-none": "Tanpa sorotan",
+					"highlight-item": "Latar {{color}}",
+					"align-left": "Rata kiri",
+					"align-center": "Rata tengah",
+					"align-right": "Rata kanan",
+					"new-subpage": "Subhalaman baru",
+					"task-link": "Tautan ke tugas",
+					"image": "Gambar",
+					"bookmark": "Penanda",
+					"embed": "Sematan",
+					"equation": "Persamaan",
+					"inline-equation": "Persamaan sebaris",
+					"mermaid": "Diagram Mermaid",
+					"today": "Hari ini",
+					"tomorrow": "Besok",
+					"yesterday": "Kemarin",
+					"pick-date": "Pilih tanggal",
+					"copy-block-link": "Salin tautan ke blok",
+					"whiteboard-embed": "Sematkan papan tulis",
+					"whiteboard-new": "Papan tulis baru",
+					"synced-page": "Halaman tersinkron"
+				},
+				"ariaLabel": "Perintah",
+				"groups": {
+					"basic": "Dasar",
+					"ai": "AI",
+					"list": "Daftar",
+					"style": "Gaya",
+					"align": "Perataan",
+					"page": "Halaman",
+					"content": "Konten & media",
+					"whiteboard": "Elemen papan tulis",
+					"date": "Tanggal",
+					"database": "Basis data",
+					"actions": "Tindakan"
 				}
+			},
+			"whiteboardEmbed": {
+				"pickerTitle": "Sematkan papan tulis",
+				"pickerDescription": "Tampilkan papan tulis dari proyek ini di halaman. Pratinjaunya mengikuti setiap perubahan.",
+				"pickFrame": "Tampilkan seluruh papan, atau hanya salah satu bingkainya.",
+				"searchPlaceholder": "Cari papan tulis",
+				"results": "Papan tulis",
+				"noResults": "Papan tulis tidak ditemukan",
+				"loadFailed": "Papan tulis tidak dapat dimuat",
+				"wholeBoard": "Seluruh papan",
+				"frames": "Bingkai",
+				"noFrames": "Papan ini tidak memiliki bingkai",
+				"framesFailed": "Bingkai tidak dapat dimuat",
+				"back": "Kembali",
+				"untitledFrame": "Bingkai tanpa judul",
+				"open": "Buka",
+				"openNamed": "Buka {{title}}",
+				"previewAlt": "Pratinjau {{title}}",
+				"previewFailed": "Pratinjau tidak dapat dimuat",
+				"empty": "Papan tulis ini kosong",
+				"unavailable": "Papan tulis tidak tersedia",
+				"unavailableHint": "Papan tulis ini telah diarsipkan atau dihapus, atau Anda tidak memiliki akses ke sana.",
+				"createFailed": "Papan tulis tidak dapat dibuat",
+				"createTitle": "Papan tulis baru",
+				"createDescription": "Beri nama papan. Papan akan ditambahkan ke proyek ini dan ditampilkan di sini, di dalam halaman.",
+				"createLabel": "Nama",
+				"createSubmit": "Buat"
+			},
+			"syncedPage": {
+				"pickerTitle": "Sinkronkan halaman",
+				"pickerDescription": "Tampilkan halaman lain dari proyek ini di sini. Kontennya tetap berada di halaman tersebut dan diperbarui secara langsung.",
+				"searchPlaceholder": "Cari halaman",
+				"results": "Halaman",
+				"noResults": "Halaman tidak ditemukan",
+				"loadFailed": "Halaman tidak dapat dimuat",
+				"cancel": "Batal",
+				"from": "Disinkronkan dari {{title}}",
+				"contentLabel": "Konten tersinkron dari {{title}}",
+				"openOriginal": "Buka aslinya",
+				"unavailable": "Konten tersinkron tidak tersedia",
+				"unavailableHint": "Halaman telah diarsipkan atau dihapus, atau Anda tidak memiliki akses ke sana.",
+				"cycle": "Halaman ini sudah ditampilkan di sini",
+				"cycleHint": "Blok tersinkron tidak dapat menampilkan halaman yang memuat blok itu sendiri.",
+				"tooDeep": "Blok tersinkron bersarang terlalu dalam untuk ditampilkan di sini. Buka halamannya untuk membacanya."
 			},
 			"titleAria": "Judul halaman",
 			"titlePlaceholder": "Tanpa judul"
@@ -9920,6 +10161,11 @@
 			"offline": "Offline",
 			"offlineHint": "Anda dapat terus mengedit. Perubahan disinkronkan saat koneksi kembali.",
 			"retry": "Coba lagi",
+			"syncing": "Menyinkronkan…",
+			"syncingHint": "Mengirim perubahan yang Anda buat saat offline.",
+			"synced": "Tersinkron",
+			"offlinePendingSavedHint": "Perubahan Anda tersimpan di perangkat ini dan akan disinkronkan saat koneksi kembali.",
+			"offlinePendingHint": "Perubahan Anda akan disinkronkan saat koneksi kembali. Biarkan tab ini tetap terbuka sampai saat itu.",
 			"saved": "Tersimpan"
 		},
 		"collab": {
@@ -10015,7 +10261,8 @@
 				"last30": "30 hari terakhir",
 				"older": "Lebih dari 30 hari lalu"
 			},
-			"remove": "Hapus filter {{filter}}"
+			"remove": "Hapus filter {{filter}}",
+			"tags": "Tag"
 		},
 		"detail": {
 			"unlocked": "Tidak dikunci",
@@ -10027,28 +10274,8 @@
 			"createPage": "Buat halaman"
 		},
 		"comments": {
-			"placeholder": "Tambahkan komentar…",
-			"add": "Komentari",
-			"save": "Simpan",
-			"cancel": "Batal",
-			"emptyTitle": "Belum ada komentar",
-			"emptyDescription": "Komentar di sini tetap berada di dalam ruang kerja. Tautan publik tidak menampilkannya.",
 			"archivedNote": "Halaman ini diarsipkan. Pulihkan untuk berkomentar.",
-			"loadError": "Tidak dapat memuat komentar",
-			"retry": "Coba lagi",
-			"deletedUser": "Pengguna yang dihapus",
-			"edited": "diedit",
-			"menuAria": "Tindakan lain untuk komentar ini",
-			"edit": "Edit",
-			"delete": "Hapus",
-			"deleteTitle": "Hapus komentar ini?",
-			"deleteDescription": "Komentar dihapus untuk semua orang. Tindakan ini tidak dapat dibatalkan.",
-			"toasts": {
-				"empty": "Tulis sesuatu terlebih dahulu",
-				"addError": "Tidak dapat menambahkan komentar",
-				"saveError": "Tidak dapat menyimpan komentar",
-				"deleteError": "Tidak dapat menghapus komentar"
-			}
+			"offline": "Anda sedang offline. Anda dapat berkomentar lagi saat koneksi kembali."
 		},
 		"watch": {
 			"watch": "Pantau halaman",
@@ -10056,9 +10283,448 @@
 			"watchHint": "Dapatkan notifikasi tentang komentar dan perubahan",
 			"watchingHint": "Anda mendapat notifikasi tentang komentar dan perubahan",
 			"error": "Tidak dapat mengubah status pantau halaman ini"
+		},
+		"database": {
+			"ariaLabel": "Basis data",
+			"titleLabel": "Nama basis data",
+			"titlePlaceholder": "Basis data tanpa judul",
+			"empty": "Tidak ada baris yang cocok dengan tampilan ini.",
+			"noRows": "Belum ada baris.",
+			"slash": {
+				"table": "Tampilan tabel",
+				"kanban": "Tampilan kanban",
+				"calendar": "Tampilan kalender"
+			},
+			"defaults": {
+				"name": "Nama",
+				"status": "Status",
+				"todo": "Perlu dikerjakan",
+				"inProgress": "Sedang berjalan",
+				"done": "Selesai",
+				"date": "Tanggal",
+				"property": "Properti",
+				"endDate": "Tanggal berakhir",
+				"column": "Kolom {{index}}"
+			},
+			"types": {
+				"title": "Judul",
+				"text": "Teks",
+				"number": "Angka",
+				"select": "Pilihan",
+				"multiSelect": "Pilihan ganda",
+				"checkbox": "Kotak centang",
+				"date": "Tanggal",
+				"progress": "Progres",
+				"url": "URL",
+				"member": "Anggota",
+				"createdTime": "Waktu dibuat"
+			},
+			"views": {
+				"label": "Tampilan",
+				"table": "Tabel",
+				"kanban": "Papan kanban",
+				"calendar": "Kalender",
+				"add": "Tambahkan tampilan",
+				"menu": "Opsi tampilan {{name}}",
+				"name": "Nama tampilan",
+				"rename": "Ganti nama",
+				"duplicate": "Duplikat",
+				"delete": "Hapus tampilan",
+				"copyName": "Salinan {{name}}"
+			},
+			"numberFormat": {
+				"label": "Format angka",
+				"plain": "Angka",
+				"percent": "Persen",
+				"currency": "Mata uang"
+			},
+			"operators": {
+				"is": "adalah",
+				"isNot": "bukan",
+				"contains": "berisi",
+				"notContains": "tidak berisi",
+				"startsWith": "diawali dengan",
+				"endsWith": "diakhiri dengan",
+				"eq": "=",
+				"neq": "≠",
+				"lt": "<",
+				"lte": "≤",
+				"gt": ">",
+				"gte": "≥",
+				"before": "sebelum",
+				"after": "sesudah",
+				"on": "pada",
+				"checked": "dicentang",
+				"unchecked": "tidak dicentang",
+				"isAnyOf": "salah satu dari",
+				"isNoneOf": "bukan salah satu dari",
+				"containsAny": "berisi salah satu dari",
+				"containsAll": "berisi semua",
+				"containsNone": "tidak berisi satu pun dari",
+				"notContainsAll": "tidak berisi semua",
+				"isEmpty": "kosong",
+				"isNotEmpty": "tidak kosong"
+			},
+			"stats": {
+				"calculate": "Hitung",
+				"menu": "Statistik untuk {{name}}",
+				"none": "Tidak ada",
+				"count": "Jumlah baris",
+				"countValues": "Nilai",
+				"countUnique": "Unik",
+				"countEmpty": "Kosong",
+				"countNotEmpty": "Tidak kosong",
+				"percentEmpty": "% kosong",
+				"percentNotEmpty": "% tidak kosong",
+				"sum": "Jumlah",
+				"average": "Rata-rata",
+				"median": "Nilai tengah",
+				"min": "Minimum",
+				"max": "Maksimum",
+				"range": "Rentang",
+				"countChecked": "Dicentang",
+				"countUnchecked": "Tidak dicentang",
+				"percentChecked": "% dicentang"
+			},
+			"group": {
+				"by": "Kelompokkan menurut",
+				"none": "Tanpa pengelompokan",
+				"bucket": "Kelompokkan tanggal per",
+				"day": "Hari",
+				"week": "Minggu",
+				"month": "Bulan",
+				"year": "Tahun",
+				"hideEmpty": "Sembunyikan grup kosong",
+				"noValue": "Tanpa {{property}}",
+				"noValueShort": "Tanpa nilai",
+				"checked": "Dicentang",
+				"unchecked": "Tidak dicentang",
+				"weekOf": "Minggu {{date}}",
+				"toggle": "Tampilkan atau sembunyikan grup ini"
+			},
+			"colors": {
+				"gray": "Abu-abu",
+				"green": "Hijau",
+				"blue": "Biru",
+				"purple": "Ungu",
+				"pink": "Merah muda",
+				"orange": "Oranye",
+				"teal": "Hijau kebiruan",
+				"red": "Merah",
+				"indigo": "Nila"
+			},
+			"toolbar": {
+				"search": "Cari",
+				"filter": "Saring",
+				"sort": "Urutkan",
+				"group": "Kelompokkan",
+				"properties": "Properti",
+				"new": "Baru",
+				"filterCount_other": "{{count}} filter",
+				"sortCount_other": "{{count}} pengurutan"
+			},
+			"filter": {
+				"where": "Dengan",
+				"and": "Dan",
+				"or": "Atau",
+				"mode": "Cocokkan",
+				"property": "Properti",
+				"operator": "Kondisi",
+				"value": "Nilai",
+				"remove": "Hapus",
+				"addCondition": "Tambahkan kondisi",
+				"addGroup": "Tambahkan grup",
+				"clear": "Hapus filter"
+			},
+			"sort": {
+				"empty": "Tidak ada pengurutan. Baris tetap dalam urutannya sendiri.",
+				"property": "Urutkan menurut",
+				"direction": "Arah",
+				"ascending": "Naik",
+				"descending": "Turun",
+				"remove": "Hapus pengurutan",
+				"add": "Tambahkan pengurutan"
+			},
+			"property": {
+				"name": "Nama properti",
+				"type": "Jenis: {{type}}",
+				"changeType": "Ubah jenis",
+				"current": "(saat ini)",
+				"editOptions": "Edit opsi",
+				"sortAscending": "Urutkan naik",
+				"sortDescending": "Urutkan turun",
+				"filter": "Saring menurut ini",
+				"hide": "Sembunyikan di tampilan",
+				"hideNamed": "Sembunyikan {{name}}",
+				"show": "Tampilkan {{name}}",
+				"insertLeft": "Sisipkan di kiri",
+				"insertRight": "Sisipkan di kanan",
+				"moveLeft": "Pindahkan ke kiri",
+				"moveRight": "Pindahkan ke kanan",
+				"duplicate": "Duplikat",
+				"copyName": "Salinan {{name}}",
+				"delete": "Hapus properti",
+				"add": "Tambahkan properti",
+				"menu": "Opsi {{name}}",
+				"resize": "Ubah ukuran {{name}}"
+			},
+			"options": {
+				"add": "Tambahkan opsi",
+				"create": "Buat “{{name}}”",
+				"edit": "Sunting {{option}}",
+				"empty": "Belum ada opsi. Ketik untuk membuatnya.",
+				"name": "Nama opsi",
+				"color": "Warna",
+				"delete": "Hapus",
+				"done": "Selesai"
+			},
+			"cell": {
+				"edit": "Edit sel",
+				"editNamed": "Sunting {{name}}",
+				"searchOrCreate": "Cari atau buat opsi",
+				"searchPeople": "Cari orang",
+				"noPeople": "Tidak ada yang cocok.",
+				"removeValue": "Hapus {{value}}",
+				"clearDate": "Hapus tanggal",
+				"empty": "Kosong"
+			},
+			"row": {
+				"add": "Baris baru",
+				"menu": "Opsi baris",
+				"expand": "Buka detail baris",
+				"openPage": "Buka sebagai halaman",
+				"openFailed": "Baris ini tidak dapat dibuka sebagai halaman.",
+				"insertAbove": "Sisipkan di atas",
+				"insertBelow": "Sisipkan di bawah",
+				"moveUp": "Pindah ke atas",
+				"moveDown": "Pindah ke bawah",
+				"moveSorted": "Hapus pengurutan untuk memindahkan baris secara manual.",
+				"duplicate": "Duplikat",
+				"delete": "Hapus baris",
+				"untitled": "Tanpa judul",
+				"dialogDescription": "Semua properti baris ini.",
+				"nameLabel": "Nama baris",
+				"namePlaceholder": "Ketik nama",
+				"rename": "Ganti nama",
+				"openOrRename": "Klik untuk membuka, klik dua kali untuk mengganti nama"
+			},
+			"kanban": {
+				"card": "Kartu",
+				"addCard": "Kartu baru",
+				"needsGroup": "Tampilan kanban mengelompokkan kartu menurut properti pilihan, pilihan ganda, kotak centang, atau anggota. Pilih salah satu:",
+				"addStatus": "Tambahkan properti Status"
+			},
+			"calendar": {
+				"dateProperty": "Tampilkan menurut tanggal",
+				"needsDate": "Tampilan kalender menempatkan baris menurut properti tanggal. Pilih salah satu:",
+				"addDate": "Tambahkan properti Tanggal",
+				"today": "Hari ini",
+				"previous": "Bulan sebelumnya",
+				"next": "Bulan berikutnya",
+				"addOn": "Baris baru pada {{date}}",
+				"undated_other": "{{count}} baris tanpa tanggal",
+				"span": "{{start}} hingga {{end}}",
+				"resizeStart": "Seret untuk mengubah tanggal mulai",
+				"resizeEnd": "Seret untuk mengubah tanggal berakhir",
+				"endDateProperty": "Tanggal berakhir",
+				"noEndDate": "Tidak ada (entri satu hari)",
+				"addEndDate": "Tambahkan properti Tanggal berakhir",
+				"undatedHelp": "Buka baris untuk memberinya tanggal",
+				"showDay": "Tampilkan {{date}}",
+				"addOnDay": "Baris baru",
+				"nothingOnDay": "Tidak ada apa pun pada hari ini."
+			},
+			"titleHint": "Klik untuk mengganti nama",
+			"rowPage": {
+				"label": "Properti baris",
+				"source": "Baris di",
+				"noProperties": "Basis data ini tidak memiliki properti lain."
+			},
+			"block": {
+				"menu": "Opsi database",
+				"delete": "Hapus database",
+				"deleted": "Database dihapus"
+			}
+		},
+		"tags": {
+			"label": "Tag",
+			"addTag": "Tambahkan tag",
+			"editTags": "Ubah tag",
+			"remove": "Lepaskan tag {{tag}}",
+			"search": "Cari tag",
+			"searchOrCreate": "Cari atau buat tag",
+			"none": "Belum ada tag",
+			"create": "Buat \"{{name}}\"",
+			"createError": "Tag tidak dapat dibuat",
+			"saveError": "Tag halaman tidak dapat diperbarui",
+			"manage": "Kelola tag",
+			"managerTitle": "Tag halaman",
+			"managerDescription": "Tag digunakan bersama oleh semua proyek di ruang kerja ini. Mengganti nama atau warna tag akan mengubahnya di setiap halaman.",
+			"newPlaceholder": "Nama tag baru",
+			"add": "Tambah",
+			"loadError": "Tag tidak dapat dimuat",
+			"emptyManager": "Belum ada tag. Buat di sini atau dari halaman.",
+			"rename": "Ganti nama tag {{tag}}",
+			"updateError": "Tag tidak dapat diperbarui",
+			"color": "Warna tag",
+			"changeColor": "Ubah warna {{tag}}",
+			"delete": "Hapus tag {{tag}}",
+			"confirmDelete": "Hapus dari semua halaman",
+			"deleted": "Tag dihapus",
+			"deleteError": "Tag tidak dapat dihapus",
+			"more_other": "+{{count}} lainnya",
+			"colors": {
+				"gray": "Batu",
+				"darkGray": "Batu tulis",
+				"purple": "Lavendel",
+				"teal": "Hijau sage",
+				"green": "Hijau hutan",
+				"yellow": "Kuning ambar",
+				"orange": "Terakota",
+				"pink": "Mawar",
+				"red": "Merah tua"
+			}
+		},
+		"journal": {
+			"title": "Jurnal",
+			"todays": "Jurnal hari ini",
+			"today": "Hari ini",
+			"goToToday": "Ke hari ini",
+			"previousDay": "Hari sebelumnya",
+			"nextDay": "Hari berikutnya",
+			"dayWithEntry": "{{date}}, ada entri jurnal",
+			"openEntry": "Buka",
+			"noEntry": "Tidak ada entri untuk hari tersebut",
+			"noEntryDescription": "Mulai catatan harian pribadi untuk hari tersebut. Anda dapat membagikannya nanti.",
+			"noEntryReadOnly": "Anda dapat membaca entri jurnal, tetapi tidak dapat memulai entri baru.",
+			"startToday": "Mulai entri hari ini",
+			"startDay": "Mulai entri untuk hari tersebut",
+			"recent": "Entri terbaru",
+			"emptyRecent": "Entri jurnal Anda di proyek ini akan muncul di sini.",
+			"entryFor": "Jurnal · {{date}}",
+			"calendar": "Kalender",
+			"openDay": "Buka jurnal saya untuk hari tersebut",
+			"openDayChip": "{{date}}: buka jurnal saya untuk hari tersebut",
+			"openError": "Entri jurnal tidak dapat dibuka"
+		},
+		"collections": {
+			"title": "Koleksi",
+			"sidebarEmpty": "Simpan daftar halaman berdasarkan tag, orang, atau proyek.",
+			"newTitle": "Koleksi baru",
+			"editTitle": "Ubah koleksi",
+			"dialogDescription": "Koleksi menampilkan halaman dari semua proyek yang cocok dengan semua aturan yang Anda tetapkan, ditambah halaman yang Anda tambahkan secara manual.",
+			"name": "Nama",
+			"rules": {
+				"tags": "Memiliki tag",
+				"noTags": "Belum ada tag di ruang kerja ini.",
+				"tagMode": "Pencocokan tag",
+				"anyTag": "Salah satu tag ini",
+				"allTags": "Semua tag ini",
+				"createdBy": "Dibuat oleh",
+				"noPeople": "Tidak ada anggota untuk dipilih.",
+				"projects": "Di proyek",
+				"noProjects": "Tidak ada proyek yang mengaktifkan Halaman.",
+				"updated": "Diperbarui"
+			},
+			"updated": {
+				"any": "Kapan saja",
+				"last7": "7 hari terakhir",
+				"last30": "30 hari terakhir",
+				"last90": "90 hari terakhir"
+			},
+			"rulesHint": "Biarkan semua aturan kosong agar hanya halaman yang Anda tambahkan secara manual yang tersimpan.",
+			"create": "Buat koleksi",
+			"save": "Simpan",
+			"createdToast": "Koleksi dibuat",
+			"savedToast": "Koleksi disimpan",
+			"saveError": "Koleksi tidak dapat disimpan",
+			"addToCollection": "Tambahkan ke koleksi",
+			"removePage": "Hapus {{title}} dari koleksi ini",
+			"notFound": "Koleksi ini tidak ada atau bukan milik Anda",
+			"loadError": "Koleksi tidak dapat dimuat",
+			"empty": "Tidak ada halaman di koleksi ini",
+			"emptyDescription": "Ubah aturannya, atau tambahkan halaman dari header halamannya.",
+			"editRules": "Ubah aturan",
+			"delete": "Hapus koleksi",
+			"deleteTitle": "Hapus koleksi ini?",
+			"deleteDescription": "\"{{name}}\" akan dihapus dari panel samping Anda. Halaman-halamannya tetap berada di tempatnya.",
+			"deletedToast": "Koleksi dihapus",
+			"deleteError": "Koleksi tidak dapat dihapus",
+			"leftOut_other": "{{count}} halaman dikecualikan secara manual",
+			"restoreAll": "Kembalikan semuanya"
+		},
+		"canvas": {
+			"switchLabel": "Lihat sebagai",
+			"page": "Halaman",
+			"canvas": "Kanvas",
+			"loadError": "Kanvas halaman ini tidak dapat dimuat",
+			"createError": "Halaman ini tidak dapat dibuka sebagai kanvas",
+			"retry": "Coba lagi",
+			"unavailableTitle": "Kanvas tidak tersedia di sini",
+			"unavailableDescription": "Papan tulis dinonaktifkan untuk proyek ini, atau Anda tidak memiliki akses ke papan tulis.",
+			"noCanvasTitle": "Belum ada kanvas",
+			"noCanvasDescription": "Orang yang dapat mengedit halaman ini dapat membukanya sebagai kanvas.",
+			"lockedCanUnlock": "Halaman ini terkunci. Buka kuncinya untuk membukanya sebagai kanvas.",
+			"lockedDescription": "Halaman ini terkunci. Halaman ini dapat dibuka sebagai kanvas setelah seseorang membuka kuncinya.",
+			"unlock": "Buka kunci halaman",
+			"addNote": "Tambahkan catatan halaman",
+			"openInPage": "Buka di tampilan halaman",
+			"openBoard": "Buka sebagai papan",
+			"close": "Tutup",
+			"noteLabel": "Mengedit {{title}} di kanvasnya",
+			"create": "Buat kanvas"
+		},
+		"screen": {
+			"backToList": "Kembali ke halaman"
 		}
 	},
 	"whiteboards": {
+		"versions": {
+			"open": "Riwayat versi",
+			"title": "Riwayat versi",
+			"description": "Versi disimpan otomatis sebelum setiap sesi pengeditan, paling sering setiap 10 menit. Simpan versi sendiri untuk menandai titik yang ingin Anda pertahankan.",
+			"current": "Papan saat ini",
+			"currentHint": "Seperti sekarang, dengan suntingan terbaru dari semua orang",
+			"save": "Simpan versi",
+			"nameLabel": "Nama versi",
+			"namePlaceholder": "Beri nama versi ini (opsional)",
+			"saveConfirm": "Simpan",
+			"cancel": "Batal",
+			"saved": "Versi disimpan",
+			"saveError": "Versi tidak dapat disimpan",
+			"empty": "Belum ada versi. Versi disimpan otomatis ketika seseorang mengedit papan setelah jeda.",
+			"loadError": "Versi tidak dapat dimuat.",
+			"others_other": "dan {{count}} lainnya",
+			"elements_other": "{{count}} elemen",
+			"compare": "Bandingkan",
+			"showVersion": "Versi ini",
+			"showCurrent": "Papan saat ini",
+			"previewRegion": "Pratinjau versi",
+			"selectHint": "Pilih versi untuk melihatnya dan membandingkannya dengan papan.",
+			"asOf": "Papan per {{date}} ({{relative}})",
+			"restoredFrom": "Dipulihkan dari versi {{date}}",
+			"previewAlt": "Papan per {{date}}",
+			"currentAlt": "Papan seperti sekarang",
+			"previewError": "Pratinjau ini tidak dapat digambar",
+			"imagesNote": "Gambar ditampilkan sebagai penanda tempat di pratinjau.",
+			"readOnlyHint": "Anda dapat melihat versi, tetapi tidak dapat memulihkannya di papan ini.",
+			"restore": "Pulihkan",
+			"restoreConfirmTitle": "Pulihkan versi ini?",
+			"restoreConfirmDescription": "Semua orang di papan langsung melihat perubahannya. Papan seperti sekarang disimpan sebagai versi, jadi Anda dapat kembali.",
+			"restoring": "Memulihkan…",
+			"restored": "Versi dipulihkan",
+			"restoredNothing": "Papan sudah sama dengan versi ini",
+			"restoreError": "Versi tidak dapat dipulihkan",
+			"restoredBy": "{{name}} memulihkan versi papan sebelumnya",
+			"delete": "Hapus",
+			"deleted": "Versi dihapus",
+			"deleteError": "Versi tidak dapat dihapus",
+			"kind": {
+				"auto": "Otomatis",
+				"manual": "Disimpan",
+				"restore": "Dipulihkan"
+			}
+		},
 		"history": {
 			"title": "Riwayat papan",
 			"description": "Siapa yang mengubah papan ini dan kapan, terbaru lebih dulu. Suntingan muncul sekali per orang setiap 10 menit.",
@@ -10289,6 +10955,7 @@
 		"screen": {
 			"backToList": "Kembali ke papan tulis",
 			"titleLabel": "Nama papan tulis",
+			"presence": "Orang di papan ini: {{names}}",
 			"readOnly": "Hanya-baca",
 			"loadError": "Gagal memuat papan tulis ini",
 			"storedCopyError": "Gagal memuat salinan tersimpan papan ini",
@@ -10296,7 +10963,9 @@
 				"title": "Papan tulis tidak ditemukan",
 				"description": "Papan ini mungkin sudah dihapus, atau Anda tidak memiliki akses.",
 				"back": "Kembali ke papan tulis"
-			}
+			},
+			"pageCanvas": "Papan ini adalah kanvas sebuah halaman.",
+			"openPage": "Buka halaman"
 		},
 		"banners": {
 			"locked": "Papan ini terkunci. Buka kunci untuk membuat perubahan.",
@@ -11737,6 +12406,7 @@
 			"copyError": "Jawaban tidak dapat disalin",
 			"commentOn": "Komentar di {{key}}",
 			"pageSource": "Halaman: {{title}}",
+			"whiteboardSource": "Papan tulis: {{title}}",
 			"openSource": "Buka {{title}}",
 			"disclaimer": "Jawaban hanya memakai apa yang dapat Anda lihat. Periksa sumbernya sebelum bertindak.",
 			"you": "Anda",
@@ -11936,7 +12606,9 @@
 		},
 		"writing": {
 			"aiButton": "AI",
+			"askAi": "Tanya AI",
 			"menuLabel": "Tindakan AI",
+			"menuWrite": "Tulis dari sini",
 			"actions": {
 				"summarize": "Ringkas",
 				"improve": "Perbaiki tulisan",
@@ -11944,14 +12616,32 @@
 				"longer": "Perpanjang",
 				"fix": "Perbaiki ejaan & tata bahasa",
 				"translate": "Terjemahkan ke…",
-				"custom": "Minta AI untuk…"
+				"custom": "Minta AI untuk…",
+				"tone": "Ubah nada",
+				"continue": "Lanjutkan menulis",
+				"explain": "Jelaskan",
+				"outline": "Buat kerangka",
+				"todo": "Buat daftar tugas",
+				"table": "Buat tabel",
+				"brainstorm": "Kumpulkan ide",
+				"write": "Tanya AI"
 			},
 			"customPlaceholder": "Beri tahu AI apa yang harus dilakukan, mis. ubah ini menjadi daftar periksa",
+			"writePlaceholder": "Beri tahu AI apa yang harus ditulis, mis. agenda rapat kickoff",
 			"customSubmit": "Buat",
+			"slash": {
+				"translateTo": "Terjemahkan ke {{language}}"
+			},
 			"preview": {
 				"label": "Saran AI",
 				"generating": "Menulis…",
 				"editLabel": "Sunting saran",
+				"renderedLabel": "Pratinjau saran",
+				"edit": "Sunting",
+				"showPreview": "Pratinjau",
+				"insert": "Sisipkan",
+				"pickLanguage": "Terjemahkan ke",
+				"pickTone": "Tulis ulang dengan nada",
 				"replace": "Ganti",
 				"insertBelow": "Sisipkan di bawah",
 				"discard": "Buang",
@@ -12018,7 +12708,9 @@
 				"legend": "Nada",
 				"default": "Bawaan",
 				"professional": "Profesional",
-				"casual": "Santai"
+				"casual": "Santai",
+				"friendly": "Ramah",
+				"confident": "Percaya diri"
 			},
 			"block": {
 				"command": "Blok AI",
@@ -13913,9 +14605,23 @@
 			"laser": "Penunjuk laser",
 			"task": "Kartu tugas",
 			"lock": "Biarkan alat tetap aktif",
-			"lockTool": "Biarkan alat tetap aktif setelah menggambar",
-			"unlockTool": "Kembali ke Pilih setelah menggambar",
-			"shape": "Bentuk"
+			"shape": "Bentuk",
+			"note": "Catatan",
+			"media": "Media",
+			"mindmap": "Peta pikiran",
+			"connector": "Konektor",
+			"connectorOptions": "Opsi konektor",
+			"frameOptions": "Ukuran bingkai",
+			"pageCard": "Kartu halaman"
+		},
+		"pages": {
+			"pickerTitle": "Tambahkan kartu halaman",
+			"searchPlaceholder": "Cari halaman",
+			"results": "Halaman",
+			"noResults": "Halaman tidak ditemukan",
+			"loadFailed": "Halaman tidak dapat dimuat",
+			"openPage": "Buka halaman",
+			"unavailable": "Halaman tidak tersedia"
 		},
 		"commands": {
 			"undo": "Urungkan",
@@ -14037,7 +14743,8 @@
 			"yellow": "Kuning",
 			"pink": "Merah muda",
 			"none": "Tanpa warna",
-			"custom": "Warna kustom"
+			"custom": "Warna kustom",
+			"white": "Putih"
 		},
 		"text": {
 			"label": "Teks",
@@ -14132,7 +14839,8 @@
 				"view": "Tampilan",
 				"edit": "Pengeditan",
 				"arrange": "Susun",
-				"pointer": "Mouse dan sentuhan"
+				"pointer": "Mouse dan sentuhan",
+				"mindmap": "Peta pikiran"
 			},
 			"pan": "Geser tampilan",
 			"zoomWheel": "Perbesar atau perkecil",
@@ -14158,7 +14866,8 @@
 				"escape": "Esc",
 				"shift": "Shift",
 				"alt": "Alt"
-			}
+			},
+			"connector": "Konektor (tekan lagi: jenis garis berikutnya)"
 		},
 		"shapes": {
 			"library": "Pustaka bentuk",
@@ -14195,8 +14904,12 @@
 				"arrowDown": "Panah bawah",
 				"arrowDouble": "Panah ganda",
 				"chevron": "Tanda pangkat",
-				"moon": "Bulan"
-			}
+				"moon": "Bulan",
+				"roundedRectangle": "Persegi panjang bersudut bulat"
+			},
+			"look": "Tampilan",
+			"lookClean": "Rapi",
+			"lookSketchy": "Gambar tangan"
 		},
 		"pens": {
 			"label": "Gaya pena",
@@ -14204,7 +14917,10 @@
 			"marker": "Spidol",
 			"highlighter": "Stabilo",
 			"penOnly": "Gambar hanya dengan pena",
-			"penOnlyHint": "Jari hanya untuk menggeser dan memperbesar."
+			"penOnlyHint": "Jari hanya untuk menggeser dan memperbesar.",
+			"options": "Pena",
+			"color": "Warna",
+			"width": "Ketebalan"
 		},
 		"eraser": {
 			"label": "Penghapus",
@@ -14273,6 +14989,124 @@
 			"copy": "Salin",
 			"copied": "Ringkasan disalin",
 			"addSummary": "Tambahkan ke papan"
+		},
+		"rich": {
+			"label": "Teks berformat",
+			"toolbar": "Pemformatan teks",
+			"blockType": "Jenis blok",
+			"paragraph": "Teks",
+			"heading1": "Judul 1",
+			"heading2": "Judul 2",
+			"heading3": "Judul 3",
+			"heading4": "Judul 4",
+			"heading5": "Judul 5",
+			"heading6": "Judul 6",
+			"bulleted": "Daftar berpoin",
+			"numbered": "Daftar bernomor",
+			"todo": "Daftar tugas",
+			"quote": "Kutipan",
+			"code": "Blok kode",
+			"bold": "Tebal",
+			"italic": "Miring",
+			"underline": "Garis bawah",
+			"strike": "Coret",
+			"inlineCode": "Kode sebaris",
+			"link": "Tautan",
+			"linkPlaceholder": "Tempel atau ketik tautan",
+			"linkAddress": "Alamat tautan"
+		},
+		"media": {
+			"title": "Tambahkan media",
+			"description": "Letakkan gambar, berkas, atau kartu tautan di papan.",
+			"image": "Gambar",
+			"file": "Berkas",
+			"linkUrl": "Alamat tautan",
+			"invalid": "Masukkan alamat web yang diawali http:// atau https://.",
+			"linkTitle": "Judul",
+			"linkTitlePlaceholder": "Dibaca dari halaman jika dibiarkan kosong",
+			"reading": "Membaca halaman…",
+			"addLink": "Tambahkan kartu tautan",
+			"downloadFailed": "Berkas tidak dapat diunduh.",
+			"fileSection": "Berkas",
+			"download": "Unduh",
+			"linkSection": "Kartu tautan",
+			"openLink": "Buka tautan"
+		},
+		"note": {
+			"color": "Warna catatan",
+			"shadow": "Bayangan",
+			"shadowNone": "Tidak ada",
+			"shadowSoft": "Lembut",
+			"shadowFloat": "Melayang",
+			"shadowPaper": "Kertas"
+		},
+		"frame": {
+			"size": "Ukuran bingkai",
+			"preset": "Preset ukuran bingkai",
+			"presetSquare": "Persegi (1:1)",
+			"presetStandard": "Standar (4:3)",
+			"presetWide": "Layar lebar (16:9)",
+			"presetA4Portrait": "A4 potret",
+			"presetA4Landscape": "A4 lanskap",
+			"presetMobile": "Ponsel",
+			"presetCustom": "Ukuran kustom",
+			"sizeValue": "{{width}} × {{height}}",
+			"drawAnySize": "Gambar dengan ukuran bebas",
+			"width": "Lebar",
+			"height": "Tinggi"
+		},
+		"mindmap": {
+			"rootDefault": "Topik utama",
+			"topicDefault": "Topik {{index}}",
+			"topicLabel": "Topik",
+			"topicPlaceholder": "Ketik topik",
+			"style": "Gaya peta pikiran",
+			"layout": "Tata letak",
+			"styles": {
+				"canopy": "Kartu",
+				"outline": "Garis tepi",
+				"branches": "Cabang",
+				"sketch": "Sketsa"
+			},
+			"layouts": {
+				"right": "Ke kanan",
+				"left": "Ke kiri",
+				"balanced": "Kedua sisi"
+			},
+			"topic": "Topik",
+			"addChild": "Tambahkan subtopik",
+			"addSibling": "Tambahkan topik di bawah",
+			"collapse": "Ciutkan",
+			"expand": "Bentangkan",
+			"deleteTopic": "Hapus topik",
+			"topicToTask": "Ubah menjadi tugas",
+			"branchToTasks": "Ubah cabang menjadi tugas",
+			"tasksDescription": "Setiap topik menjadi tugas di kolom yang Anda pilih. Peta pikiran tetap menyimpan topiknya, dan kartu tugas baru ditempatkan di sebelahnya.",
+			"outline": "Kerangka",
+			"copyMarkdown": "Salin sebagai Markdown",
+			"downloadMarkdown": "Unduh Markdown",
+			"copied": "Kerangka disalin",
+			"fileName": "peta-pikiran",
+			"turnInto": "Ubah menjadi peta pikiran",
+			"aiMenu": "Curah gagasan sebagai peta pikiran",
+			"aiTitle": "Curah gagasan sebagai peta pikiran",
+			"aiDescription": "Jelaskan sebuah topik dan dapatkan peta pikiran berisi ide. Edit topiknya, lalu tambahkan peta ke papan.",
+			"aiBranches": "Cabang utama",
+			"aiTopics": "Topik yang diusulkan",
+			"aiTopicLabel": "Topik {{index}}, tingkat {{depth}}",
+			"aiRemoveTopic": "Hapus topik {{index}} beserta subtopiknya",
+			"aiAccept": "Tambahkan peta pikiran",
+			"aiAdded_other": "Peta pikiran dengan {{count}} topik ditambahkan",
+			"help": {
+				"addChild": "Tambahkan subtopik",
+				"addSibling": "Tambahkan topik di bawah",
+				"move": "Berpindah antar topik",
+				"parent": "Ke topik induk",
+				"edit": "Edit topik",
+				"remove": "Hapus topik beserta subtopiknya",
+				"fold": "Ciutkan atau bentangkan cabang",
+				"drag": "Pindahkan topik ke cabang lain"
+			}
 		}
 	},
 	"projectTemplates": {
