@@ -58,6 +58,8 @@ export const WORKSPACE_EXPORT_PERMISSIONS: Record<string, string[]> = {
   cycle: ["read"],
   module: ["read"],
   page: ["read", "delete"],
+  // The archive holds the boards too (workspace-export/whiteboards.ts).
+  whiteboard: ["read"],
 };
 
 /** The largest whole-workspace archive: under the ZIP32 and single-PUT limits. */

@@ -4,19 +4,20 @@ import db from "../database";
 import {
   assetTable,
   columnTable,
+  commentThreadTable,
   customFieldDefinitionTable,
   cycleTable,
   estimatePointTable,
   estimateTable,
   labelTable,
   moduleTable,
-  pageCommentTable,
   pageTable,
   projectMemberTable,
   projectTable,
   taskTable,
   teamMemberTable,
   teamTable,
+  threadCommentTable,
   userTable,
   workspaceRoleTable,
   workspaceTable,
@@ -350,18 +351,23 @@ export async function* exportPageBatches(
     if (rows.length === 0) return;
 
     const pageIds = rows.map((row) => row.id);
+    // Every comment of the pages' threads (C3), oldest first.
     const comments = await db
       .select({
-        id: pageCommentTable.id,
-        pageId: pageCommentTable.pageId,
-        userId: pageCommentTable.userId,
-        content: pageCommentTable.content,
-        createdAt: pageCommentTable.createdAt,
-        updatedAt: pageCommentTable.updatedAt,
+        id: threadCommentTable.id,
+        pageId: commentThreadTable.pageId,
+        userId: threadCommentTable.userId,
+        content: threadCommentTable.content,
+        createdAt: threadCommentTable.createdAt,
+        updatedAt: threadCommentTable.updatedAt,
       })
-      .from(pageCommentTable)
-      .where(sql`${pageCommentTable.pageId} = any(${textArray(pageIds)})`)
-      .orderBy(asc(pageCommentTable.createdAt), asc(pageCommentTable.id));
+      .from(threadCommentTable)
+      .innerJoin(
+        commentThreadTable,
+        eq(commentThreadTable.id, threadCommentTable.threadId),
+      )
+      .where(sql`${commentThreadTable.pageId} = any(${textArray(pageIds)})`)
+      .orderBy(asc(threadCommentTable.createdAt), asc(threadCommentTable.id));
     const users = await loadUsers(
       [
         ...rows.flatMap((row) => [

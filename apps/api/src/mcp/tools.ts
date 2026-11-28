@@ -1081,7 +1081,7 @@ export function registerMcpTools(
     "search",
     {
       description:
-        'Ranked full-text search across tasks, projects, workspaces, comments, activities, pages, cycles, modules, saved views and intake requests. Supports "quoted phrases", or and -exclude; the last word also matches as a prefix, and an exact task key (WEB-12) comes first. Task, comment and page results include a highlighted snippet.',
+        'Ranked full-text search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views and intake requests. Supports "quoted phrases", or and -exclude; the last word also matches as a prefix, and an exact task key (WEB-12) comes first. Task, comment, page and whiteboard results include a highlighted snippet.',
       inputSchema: z.object({
         q: nonEmptyString.describe("Search query"),
         type: z
@@ -1093,6 +1093,7 @@ export function registerMcpTools(
             "comments",
             "activities",
             "pages",
+            "whiteboards",
             "cycles",
             "modules",
             "views",

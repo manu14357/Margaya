@@ -456,9 +456,15 @@ describe("the archive", () => {
       .set({ archivedAt: new Date() })
       .where(eq(schema.projectTable.id, s.api.project.id));
     const page = await addPage(s, { publishedAt: new Date() });
-    await db
-      .insert(schema.pageCommentTable)
-      .values({ pageId: page.id, userId: s.ada.id, content: "Nice page" });
+    const [thread] = await db
+      .insert(schema.commentThreadTable)
+      .values({ pageId: page.id, createdById: s.ada.id })
+      .returning();
+    await db.insert(schema.threadCommentTable).values({
+      threadId: thread?.id ?? "",
+      userId: s.ada.id,
+      content: "Nice page",
+    });
     const attachment = await addAsset(
       s,
       { filename: "../Spec Sheet.PDF", taskId: task.id },
@@ -497,6 +503,7 @@ describe("the archive", () => {
       projects: 2,
       tasks: 2,
       pages: 1,
+      whiteboards: 0,
       files: 2,
       missingFiles: 0,
     });
@@ -656,6 +663,81 @@ describe("the archive", () => {
       json<{ leftOut: { privatePages: number } }>("manifest.json").leftOut
         .privatePages,
     ).toBe(1);
+  });
+
+  it("leaves out private pages' canvases, even the requester's, and counts them", async () => {
+    const s = await exportScene();
+    const board = async (title: string) => {
+      const [row] = await db
+        .insert(schema.whiteboardTable)
+        .values({
+          workspaceId: s.workspaceId,
+          projectId: s.web.project.id,
+          title,
+        })
+        .returning();
+      if (!row) throw new Error("Failed to create the board");
+      return row;
+    };
+    await board("Plain board");
+    const mine = await board("PRIVATE-CANVAS-OF-THE-REQUESTER");
+    const theirs = await board("PRIVATE-CANVAS-OF-SOMEONE-ELSE");
+    const ownerless = await board("Ownerless private canvas");
+    const open = await board("Public page canvas");
+    const trashedPage = await board("TRASHED-PAGE-CANVAS");
+    await addPage(s, {
+      access: "private",
+      ownerId: s.ada.id,
+      canvasWhiteboardId: mine.id,
+    });
+    await addPage(s, {
+      access: "private",
+      ownerId: s.mia.id,
+      canvasWhiteboardId: theirs.id,
+    });
+    await addPage(s, {
+      access: "private",
+      ownerId: null,
+      canvasWhiteboardId: ownerless.id,
+    });
+    await addPage(s, { canvasWhiteboardId: open.id });
+    await addPage(s, {
+      canvasWhiteboardId: trashedPage.id,
+      archivedAt: new Date(),
+      deletedAt: new Date(),
+    });
+
+    const { json, entries } = await runAndRead(s, s.ada);
+
+    const everything = [...entries.values()]
+      .map((data) => data.toString("utf8"))
+      .join("\n");
+    for (const forbidden of [
+      "PRIVATE-CANVAS-OF-THE-REQUESTER",
+      "PRIVATE-CANVAS-OF-SOMEONE-ELSE",
+      "TRASHED-PAGE-CANVAS",
+      mine.id,
+      theirs.id,
+    ]) {
+      expect(everything, forbidden).not.toContain(forbidden);
+    }
+    const boardsFile = [...entries.keys()].find((name) =>
+      name.endsWith("/whiteboards.json"),
+    );
+    if (!boardsFile) throw new Error("No whiteboards.json in the archive");
+    const boards = json<{ whiteboards: { title: string }[] }>(boardsFile);
+    expect(boards.whiteboards.map((entry) => entry.title).sort()).toEqual([
+      "Ownerless private canvas",
+      "Plain board",
+      "Public page canvas",
+    ]);
+    const manifest = json<{
+      counts: { whiteboards: number };
+      leftOut: { privatePages: number; privateCanvases: number };
+    }>("manifest.json");
+    expect(manifest.counts.whiteboards).toBe(3);
+    expect(manifest.leftOut.privatePages).toBe(2);
+    expect(manifest.leftOut.privateCanvases).toBe(2);
   });
 
   it("can leave the files out and still list them", async () => {

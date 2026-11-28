@@ -1010,6 +1010,11 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "UI refresh hint; membership changes are in the audit log",
   "task.coding_handoff_updated":
     "UI refresh hint; the linked pull request and task changes carry the facts",
+  "page.canvas_linked":
+    "a page got its canvas board; the board's own whiteboard events carry the facts",
+  "page_tag.changed":
+    "page tags are workspace settings; tag assignment arrives as page.updated",
+  "page_collection.changed": "collections are personal saved lists",
   "task.external_link_changed":
     "UI refresh hint for a task's issue, branch and pull request resources",
   "project.access_changed":
@@ -1024,6 +1029,28 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "page.comment_created": "page comments stay inside the workspace",
   "page.comment_updated": "page comments stay inside the workspace",
   "page.comment_deleted": "page comments stay inside the workspace",
+  "page.comment_thread_resolved":
+    "page comment threads stay inside the workspace",
+  "page.comment_thread_reopened":
+    "page comment threads stay inside the workspace",
+  "page.comment_thread_deleted":
+    "page comment threads stay inside the workspace",
+  "page.comment_reaction_changed":
+    "page comment threads stay inside the workspace",
+  "whiteboard.comment_created":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_updated":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_deleted":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_thread_resolved":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_thread_reopened":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_thread_deleted":
+    "whiteboard comment threads stay inside the workspace",
+  "whiteboard.comment_reaction_changed":
+    "whiteboard comment threads stay inside the workspace",
   "project_update.created":
     "project status updates reach followers in the inbox; not yet a public event",
   "project_update.updated":
@@ -1053,6 +1080,10 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "whiteboards stay inside the workspace; not yet a public event",
   "whiteboard.purged":
     "whiteboards stay inside the workspace; not yet a public event",
+  "whiteboard.versions_changed":
+    "UI refresh hint for a board's version history",
+  "whiteboard.version_restored":
+    "whiteboard content changes are not webhook events",
   "project.reordered": "ordering only",
   "label.changed": "UI refresh hint; label edits stay inside the workspace",
   "user.profile_changed": "personal data",

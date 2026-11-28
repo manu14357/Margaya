@@ -101,6 +101,7 @@ import mattermostIntegration from "./mattermost-integration";
 import mcpRoutes, { type McpOAuthRoutes, mcpWellKnownRoutes } from "./mcp";
 import { migrateColumns } from "./migrations/column-migration";
 import { migrateNotificationInbox } from "./migrations/notification-inbox-migration";
+import { migratePageCommentThreads } from "./migrations/page-comment-thread-migration";
 import { migratePublications } from "./migrations/publication-migration";
 import { migrateTaskArchive } from "./migrations/task-archive-migration";
 import { migrateTaskAssignees } from "./migrations/task-assignee-migration";
@@ -133,6 +134,10 @@ import { createRoute, errorResponse, jsonResponse, z } from "./openapi";
 import page from "./page";
 import { shutdownPageRooms } from "./page/collab/rooms";
 import { pageCollabWebSocket } from "./page/collab/ws-route";
+import pageCanvas from "./page-canvas";
+import pageCollection from "./page-collection";
+import pageJournal from "./page-journal";
+import pageTag from "./page-tag";
 import { initializePlugins } from "./plugins";
 import { migrateGitHubIntegration } from "./plugins/github/migration";
 import project from "./project";
@@ -1148,6 +1153,10 @@ export function createApp() {
   );
   const projectUpdateApi = api.route("/project-update", projectUpdate);
   const pageApi = api.route("/page", page);
+  const pageTagApi = api.route("/page-tag", pageTag);
+  const pageCollectionApi = api.route("/page-collection", pageCollection);
+  const pageJournalApi = api.route("/page-journal", pageJournal);
+  const pageCanvasApi = api.route("/page-canvas", pageCanvas);
   const whiteboardApi = api.route("/whiteboard", whiteboard);
   const webhookApi = api.route("/webhook", webhook);
   const auditLogApi = api.route("/audit-log", auditLog);
@@ -1386,6 +1395,10 @@ export function createApp() {
     projectAutomationApi,
     projectUpdateApi,
     pageApi,
+    pageTagApi,
+    pageCollectionApi,
+    pageJournalApi,
+    pageCanvasApi,
     whiteboardApi,
     webhookApi,
     auditLogApi,
@@ -1456,6 +1469,8 @@ export async function runStartupTasks() {
         await migrateNotificationInbox();
         // B12: boards public before publications existed keep their links.
         await migratePublications();
+        // Page comments an older instance wrote during a rolling upgrade.
+        await migratePageCommentThreads();
         await seedDefaultWorkspaceRoles();
         // After the seed: rows it just inserted already hold every resource.
         await backfillRolePermissions();
@@ -1630,6 +1645,10 @@ const {
   projectAutomationApi,
   projectUpdateApi,
   pageApi,
+  pageTagApi,
+  pageCollectionApi,
+  pageJournalApi,
+  pageCanvasApi,
   whiteboardApi,
   webhookApi,
   auditLogApi,
@@ -1735,6 +1754,10 @@ export type AppType =
   | typeof projectAutomationApi
   | typeof projectUpdateApi
   | typeof pageApi
+  | typeof pageTagApi
+  | typeof pageCollectionApi
+  | typeof pageJournalApi
+  | typeof pageCanvasApi
   | typeof whiteboardApi
   | typeof webhookApi
   | typeof auditLogApi

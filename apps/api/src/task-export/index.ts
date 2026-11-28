@@ -85,7 +85,7 @@ const createWorkspaceExportRoute = createRoute({
   tags: TAGS,
   summary: "Start whole-workspace export",
   description:
-    "Queue a background export of the whole workspace as one ZIP: tasks with all their comments, pages, settings and stored files, in the documented margaya.workspace-export.v1 format. Secrets, private pages, trash, drafts and intake requests still in triage are never included. Only one can be in progress per workspace, at most 4 GB, and the file is kept for the export retention period. Download it from the export's download route. Needs workspace:manage_settings and to read all the archive holds (project, task, label, cycle and module read; page read and delete), also to see or download it later.",
+    "Queue a background export of the whole workspace as one ZIP: tasks with all their comments, pages, whiteboards, settings and stored files, in the documented margaya.workspace-export.v1 format. Secrets, private pages, trash, drafts and intake requests still in triage are never included. Only one can be in progress per workspace, at most 4 GB, and the file is kept for the export retention period. Download it from the export's download route. Needs workspace:manage_settings and to read all the archive holds (project, task, label, cycle, module and whiteboard read; page read and delete), also to see or download it later.",
   middleware: [
     workspaceAccess.fromBody(),
     requireWorkspacePermission(WORKSPACE_EXPORT_PERMISSIONS),

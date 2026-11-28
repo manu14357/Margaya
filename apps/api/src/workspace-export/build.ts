@@ -47,6 +47,14 @@ import {
   WORKSPACE_EXPORT_README,
   WORKSPACE_EXPORT_SCHEMA,
 } from "./format";
+import {
+  boardFile,
+  boardOutline,
+  boardSummary,
+  boardSvg,
+  countPrivateCanvases,
+  exportProjectWhiteboards,
+} from "./whiteboards";
 
 // Builds a whole-workspace archive on disk, a project and a file at a time, so
 // its size costs disk rather than memory. Storing it and completing the row are
@@ -241,6 +249,40 @@ async function* pageDocument(
   yield document.tail();
 }
 
+/**
+ * Writes the project's boards under `<folder>/whiteboards/` (a board file,
+ * an SVG picture and a Markdown outline each) and their list as
+ * `<folder>/whiteboards.json`.
+ */
+async function writeWhiteboards(
+  writer: ZipFileWriter,
+  workspaceId: string,
+  projectId: string,
+  folder: string,
+  counts: { whiteboards: number },
+) {
+  const boards: ReturnType<typeof boardSummary>[] = [];
+  for await (const board of exportProjectWhiteboards(workspaceId, projectId)) {
+    const base = `${folder}/whiteboards/${entrySegment(board.id)}`;
+    const paths = {
+      board: `${base}.margaya-board`,
+      svg: `${base}.svg`,
+      outline: `${base}.md`,
+    };
+    await writer.add(paths.board, [boardFile(board)], { compress: true });
+    await writer.add(paths.svg, [boardSvg(board)], { compress: true });
+    await writer.add(paths.outline, [boardOutline(board)], { compress: true });
+    boards.push(boardSummary(board, paths));
+    counts.whiteboards += 1;
+  }
+  if (boards.length === 0) return;
+  await writer.add(
+    `${folder}/whiteboards.json`,
+    [json({ schema: WORKSPACE_EXPORT_SCHEMA, whiteboards: boards })],
+    { compress: true },
+  );
+}
+
 type FileRecord = ExportAsset & { path: string | null; missing: boolean };
 
 /** Writes each file into the archive and reports where each one ended up. */
@@ -319,7 +361,7 @@ export async function buildWorkspaceExport(
     now,
     exportLimits.maxWorkspaceBytes,
   );
-  const counts = { tasks: 0, pages: 0 };
+  const counts = { tasks: 0, pages: 0, whiteboards: 0 };
   try {
     const document = (entry: string, text: string) =>
       writer.add(entry, [text], { compress: true });
@@ -351,6 +393,13 @@ export async function buildWorkspaceExport(
           counts,
         ),
         { compress: true },
+      );
+      await writeWhiteboards(
+        writer,
+        row.workspaceId,
+        project.id,
+        folder,
+        counts,
       );
       entries.push({ id: project.id, slug: project.slug, folder });
     }
@@ -387,6 +436,7 @@ export async function buildWorkspaceExport(
           projects: entries.length,
           tasks: counts.tasks,
           pages: counts.pages,
+          whiteboards: counts.whiteboards,
           files: fileCount,
           missingFiles: missingFileCount,
         },
@@ -394,6 +444,7 @@ export async function buildWorkspaceExport(
         leftOut: {
           data: EXCLUDED_DATA,
           privatePages: await countPrivatePages(row.workspaceId),
+          privateCanvases: await countPrivateCanvases(row.workspaceId),
           hiddenProjects: hidden.size,
         },
       }),

@@ -1238,6 +1238,8 @@ type BoardElementJson = {
   y?: unknown;
   width?: unknown;
   height?: unknown;
+  /** Mind maps: their topics. */
+  nodes?: unknown;
 };
 
 /** Sticky colours by name; any #rrggbb value works too. */
@@ -1279,15 +1281,32 @@ function finiteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-/** The words on a board: text, sticky and shape labels, frame names. */
+/** The words on a board: text, sticky and shape labels, frame names, mind map topics. */
 function boardText(elements: readonly BoardElementJson[]): string {
   const parts: string[] = [];
   for (const element of elements) {
     if (element.deleted === true) continue;
-    const words = element.type === "frame" ? element.name : element.text;
+    const words =
+      element.type === "frame"
+        ? element.name
+        : element.type === "mindmap"
+          ? mindMapWords(element.nodes)
+          : element.text;
     if (typeof words === "string" && words.trim()) parts.push(words.trim());
   }
   return parts.join("\n").slice(0, 100_000);
+}
+
+function mindMapWords(nodes: unknown): string {
+  if (!Array.isArray(nodes)) return "";
+  return nodes
+    .map((node) =>
+      typeof node === "object" && node !== null && "text" in node
+        ? String((node as { text?: unknown }).text ?? "").trim()
+        : "",
+    )
+    .filter(Boolean)
+    .join("\n");
 }
 
 function registerWhiteboardTools<Result>({

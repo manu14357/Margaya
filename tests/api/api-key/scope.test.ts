@@ -110,4 +110,18 @@ describe("API key scopes", () => {
       false,
     );
   });
+
+  it("keeps workspace-level page tags, collections and journals closed", () => {
+    for (const [method, path] of [
+      ["GET", "/api/page-tag/workspace/ws1"],
+      ["POST", "/api/page-tag/workspace/ws1"],
+      ["GET", "/api/page-collection/workspace/ws1"],
+      ["POST", "/api/page-collection/workspace/ws1"],
+      ["GET", "/api/page-collection/c1/pages"],
+      ["PATCH", "/api/page-collection/c1"],
+      ["POST", "/api/page-journal/project/p1"],
+    ] as const) {
+      expect(projectScopedWorkspaceRouteAllowed(method, path)).toBe(false);
+    }
+  });
 });

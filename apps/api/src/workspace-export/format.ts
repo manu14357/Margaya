@@ -10,7 +10,7 @@ export const TASK_DOCUMENT_SCHEMA = "margaya.task-export.v1";
 /** What an archive never holds. Listed in its manifest and README. */
 export const EXCLUDED_DATA = [
   "Secrets: passwords, sessions, API keys, webhook and integration secrets, SSO and SCIM credentials, AI provider keys, public link tokens",
-  "Private pages (ownerless ones are included: workspace managers can see them)",
+  "Private pages and their canvases (ownerless ones are included: workspace managers can see them)",
   "Projects the requester may not see",
   "Anything in the trash, task drafts, and intake requests still in triage",
   "Activity history other than comments, page version history, and individual time entries",
@@ -28,6 +28,10 @@ ISO 8601 in UTC.
 | workspace.json | Workspace settings, members with their roles, teams, role permissions and labels |
 | projects/<project>/project.json | Project settings, columns, members, custom fields, cycles, modules and estimates |
 | projects/<project>/tasks.json | Every task of the project (${TASK_DOCUMENT_SCHEMA}) with all its comments, newest first (a reply has its parent comment as parentId) |
+| projects/<project>/whiteboards.json | The project's whiteboards (archived ones too), with the paths of their files |
+| projects/<project>/whiteboards/<id>.margaya-board | A whiteboard as a board file, which Import on a whiteboard reads back (images are not included) |
+| projects/<project>/whiteboards/<id>.svg | A picture of the whiteboard; images show as placeholders |
+| projects/<project>/whiteboards/<id>.md | The text on the whiteboard as a Markdown outline, by frame |
 | pages/pages.json | Pages as Markdown, with their comments |
 | files/index.json | Every stored file: what it belongs to, and its path in this archive |
 | files/<id>/<name> | The files themselves, under the id in files/index.json |
