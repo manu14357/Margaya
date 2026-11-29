@@ -1,4 +1,12 @@
-import { MargayaImage, MargayaTable } from "@margaya/editor-schema";
+import {
+  AlignedHeading,
+  AlignedParagraph,
+  HighlightMark,
+  MargayaImage,
+  MargayaTable,
+  TextAlignment,
+  TextColorMark,
+} from "@margaya/editor-schema";
 import type { JSONContent } from "@tiptap/core";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
@@ -10,6 +18,15 @@ import type { TFunction } from "i18next";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Callout } from "@/components/editor/extensions/callout";
+import { ToggleBlock } from "@/components/editor/extensions/toggle-block";
+import { PageDatabaseBlock } from "@/components/page/page-database/page-database-extension";
+import { BookmarkCard } from "@/components/page/page-editor/extensions/bookmark-card";
+import { DateChip } from "@/components/page/page-editor/extensions/date-chip";
+import {
+  MathBlock,
+  MathInline,
+} from "@/components/page/page-editor/extensions/math-nodes";
+import { PublicWhiteboardEmbedBlock } from "@/components/page/page-editor/extensions/whiteboard-embed";
 import { TaskItemWithCheckbox } from "@/components/task/extensions/task-item-with-checkbox";
 
 // The published page's body, read-only. The API sends an allowlisted
@@ -46,6 +63,13 @@ function toEditorNode(node: Node, t: TFunction): JSONContent | null {
     if (kind === "mention") return placeholder(t("pages:publicView.mention"));
     if (kind === "task") return placeholder(t("pages:publicView.task"));
     if (kind === "attachment") return placeholder(t("pages:publicView.file"));
+    if (kind === "whiteboard") {
+      // A block: the placeholder sits in its own paragraph.
+      return {
+        type: "paragraph",
+        content: [placeholder(t("pages:publicView.whiteboard"))],
+      };
+    }
     return placeholder(t("pages:publicView.page"));
   }
   if (node.type === "embedBlock") {
@@ -75,7 +99,8 @@ function toEditorNode(node: Node, t: TFunction): JSONContent | null {
 // in the app (the checkbox beside its text, the callout's box and icon).
 const extensions = [
   StarterKit.configure({
-    heading: { levels: [1, 2, 3] },
+    paragraph: false,
+    heading: false,
     trailingNode: false,
     undoRedo: false,
     link: {
@@ -92,6 +117,21 @@ const extensions = [
   TableHeader,
   TableCell,
   Callout,
+  // Read-only, from the data the API sends (people and row pages removed).
+  PageDatabaseBlock({ publicView: true }),
+  AlignedParagraph,
+  AlignedHeading,
+  TextAlignment,
+  TextColorMark,
+  HighlightMark,
+  ToggleBlock,
+  // Cards show what they stored; no preview is fetched for readers.
+  BookmarkCard,
+  MathBlock,
+  MathInline,
+  DateChip,
+  // Only published boards reach here, by their public link.
+  PublicWhiteboardEmbedBlock,
 ];
 
 export default function PublicPageContent({

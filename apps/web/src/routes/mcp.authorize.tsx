@@ -9,6 +9,7 @@ import { AuthLayout } from "@/components/auth/layout";
 import PageTitle from "@/components/page-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMcpAuthorizationDecision } from "@/hooks/mutations/mcp/use-authorization-decision";
 import { useMcpAuthorizationRequest } from "@/hooks/queries/mcp/use-authorization-request";
@@ -43,9 +44,12 @@ function McpAuthorizePage() {
           title={t("auth:mcp.failedTitle")}
           subtitle={t("auth:mcp.failedSubtitle")}
         >
-          <p className="text-sm text-muted-foreground">
-            {t("auth:mcp.failedHint")}
-          </p>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {t("auth:mcp.failedHint")}
+            </p>
+            <GoHomeButton className="w-full" size="default" />
+          </div>
         </AuthLayout>
       </>
     );

@@ -6,6 +6,7 @@ import { AuthLayout } from "@/components/auth/layout";
 import PageTitle from "@/components/page-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthorizeDesktopSignIn } from "@/hooks/mutations/desktop/use-authorize-desktop-sign-in";
 import { authClient } from "@/lib/auth-client";
@@ -85,9 +86,12 @@ function DesktopAuthorizePage() {
   if (!request) {
     return page(
       t("auth:desktop.invalidTitle"),
-      <p className="text-sm text-muted-foreground">
-        {t("auth:desktop.invalidHint")}
-      </p>,
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          {t("auth:desktop.invalidHint")}
+        </p>
+        <GoHomeButton className="w-full" size="default" />
+      </div>,
     );
   }
 
@@ -104,9 +108,12 @@ function DesktopAuthorizePage() {
   if (cancelled) {
     return page(
       t("auth:desktop.cancelledTitle"),
-      <p className="text-sm text-muted-foreground">
-        {t("auth:desktop.cancelledHint")}
-      </p>,
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          {t("auth:desktop.cancelledHint")}
+        </p>
+        <GoHomeButton className="w-full" size="default" />
+      </div>,
     );
   }
 
@@ -152,6 +159,7 @@ function DesktopAuthorizePage() {
           <MonitorDown className="size-4" />
           {t("auth:desktop.openAgain")}
         </Button>
+        <GoHomeButton className="w-full" size="default" variant="ghost" />
       </div>,
     );
   }

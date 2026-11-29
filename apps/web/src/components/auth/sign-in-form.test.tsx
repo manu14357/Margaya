@@ -53,6 +53,25 @@ describe("password fields", () => {
     expect(input.tagName).toBe("INPUT");
     expect(input).toHaveAttribute("autocomplete", "new-password");
   });
+
+  it("gives the show-password toggle a focus ring and a 44px touch target", () => {
+    for (const form of [
+      <SignInForm key="in" onSuccess={vi.fn()} />,
+      <SignUpForm key="up" />,
+    ]) {
+      render(form);
+      const toggle = screen.getByRole("button", {
+        name: "auth:forms.showPassword",
+      });
+      expect(toggle).toHaveClass(
+        "size-8",
+        "focus-visible:ring-2",
+        "pointer-coarse:size-10",
+        "pointer-coarse:after:-inset-0.5",
+      );
+      cleanup();
+    }
+  });
 });
 
 describe("forgotten password link", () => {

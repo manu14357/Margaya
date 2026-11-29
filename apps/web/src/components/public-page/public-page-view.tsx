@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import PageLogo from "@/components/page/page-logo";
 import PageTitle from "@/components/page-title";
 import { MargayaBranding } from "@/components/public-project/margaya-branding";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePublicPage } from "@/hooks/queries/public-page/use-public-page";
 import { formatDateMedium } from "@/lib/format";
@@ -35,6 +36,7 @@ function Unavailable() {
             {t("pages:publicView.unavailableDescription")}
           </p>
         </div>
+        <GoHomeButton />
       </div>
     </main>
   );

@@ -9,6 +9,7 @@ import { z } from "zod/v4";
 import { AuthLayout } from "@/components/auth/layout";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
@@ -85,6 +86,7 @@ function DevicePage() {
           <Button type="submit" className="w-full" disabled={loading}>
             {t("auth:device.continue")}
           </Button>
+          <GoHomeButton className="w-full" size="default" variant="ghost" />
         </form>
       </AuthLayout>
     </>

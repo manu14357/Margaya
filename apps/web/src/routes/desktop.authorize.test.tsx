@@ -103,6 +103,10 @@ describe("/desktop/authorize", () => {
     renderPage();
     expect(screen.getByText("auth:desktop.invalidTitle")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+    // Not a dead end: the browser can still go on to Margaya itself.
+    expect(
+      screen.getByText("common:states.error.goHome").closest("a"),
+    ).toHaveAttribute("href", "/");
   });
 
   it("sends a signed-out visitor to sign in and back here", () => {
@@ -167,6 +171,9 @@ describe("/desktop/authorize", () => {
     );
     expect(screen.getByText("auth:desktop.cancelledTitle")).toBeTruthy();
     expect(m.authorize).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("common:states.error.goHome").closest("a"),
+    ).toHaveAttribute("href", "/");
   });
 
   it.each([

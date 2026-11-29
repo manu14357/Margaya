@@ -1,6 +1,6 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Link } from "@tanstack/react-router";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CircleCheck, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -110,6 +110,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         <Button render={<Link to="/auth/forgot-password" />} className="w-full">
           {t("auth:resetPassword.requestNew")}
         </Button>
+        <BackToSignIn />
       </Notice>
     );
   }
@@ -171,7 +172,23 @@ export function ResetPasswordForm({ token }: { token?: string }) {
             ? t("auth:resetPassword.saving")
             : t("auth:resetPassword.submit")}
         </Button>
+        <BackToSignIn />
       </form>
     </Form>
+  );
+}
+
+/** The same way back the forgot-password screen offers. */
+function BackToSignIn() {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant="ghost"
+      render={<Link to="/auth/sign-in" />}
+      className="w-full"
+    >
+      <ArrowLeft className="size-4" />
+      {t("auth:forgotPassword.backToSignIn")}
+    </Button>
   );
 }

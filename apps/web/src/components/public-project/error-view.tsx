@@ -1,5 +1,6 @@
 import { Link2Off } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { MargayaBranding } from "./margaya-branding";
 
 /** A missing or unpublished board: the cause in plain words, then branding. */
@@ -23,6 +24,7 @@ export function ErrorView() {
               {t("publicProject:error.description")}
             </p>
           </div>
+          <GoHomeButton />
         </div>
       </main>
       <footer className="flex justify-center px-4 py-4 text-muted-foreground text-xs">

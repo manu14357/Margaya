@@ -17,7 +17,12 @@ export function AuthToggle({
 }: AuthToggleProps) {
   const { data: config } = useGetConfig();
 
-  if (config?.disableRegistration || config?.disablePasswordRegistration) {
+  // Only the way to sign-up closes with registration; the way back to
+  // sign-in must stay, or the sign-up screen is a dead end.
+  if (
+    linkTo === "/auth/sign-up" &&
+    (config?.disableRegistration || config?.disablePasswordRegistration)
+  ) {
     return null;
   }
 
@@ -27,7 +32,7 @@ export function AuthToggle({
       <Link
         to={linkTo}
         search={redirect ? { redirect } : {}}
-        className="underline underline-offset-4 hover:text-primary"
+        className="relative underline underline-offset-4 hover:text-primary pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5"
       >
         {linkText}
       </Link>

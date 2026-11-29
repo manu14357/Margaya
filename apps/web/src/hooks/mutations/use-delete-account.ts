@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
+import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
 
 export const SESSION_TOO_OLD = "SESSION_TOO_OLD";
 
@@ -17,7 +18,9 @@ function useDeleteAccount() {
         throw new Error(error.message || "Failed to delete account");
       }
 
-      // The account and its sessions are gone: so is the desktop sign-in.
+      // The account and its sessions are gone: so is the desktop sign-in,
+      // and the offline copies of its pages and boards.
+      void clearOfflineDocs();
       notifyDesktopSignedOut();
       return data;
     },

@@ -99,6 +99,16 @@ describe("ResetPasswordForm", () => {
     expect(
       screen.getByRole("link", { name: "auth:resetPassword.requestNew" }),
     ).toHaveAttribute("href", "/auth/forgot-password");
+    expect(
+      screen.getByRole("link", { name: "auth:forgotPassword.backToSignIn" }),
+    ).toHaveAttribute("href", "/auth/sign-in");
+  });
+
+  it("keeps a way back to sign-in beside the new-password form", () => {
+    render(<ResetPasswordForm token="reset-token" />);
+    expect(
+      screen.getByRole("link", { name: "auth:forgotPassword.backToSignIn" }),
+    ).toHaveAttribute("href", "/auth/sign-in");
   });
 
   it("checks the password rules and the confirmation before sending", async () => {

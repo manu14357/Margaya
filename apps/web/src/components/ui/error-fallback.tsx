@@ -15,7 +15,9 @@ import {
   buildErrorDetails,
   CopyDetailsButton,
   ErrorDisplay,
+  GoBackButton,
   GoHomeButton,
+  useCanGoBack,
 } from "./error-display";
 
 type ErrorFallbackProps = {
@@ -68,18 +70,30 @@ export function CrashFallback({
   );
 }
 
-/** "This page wandered off": an unknown URL or a missing record. */
+/**
+ * "This page wandered off": an unknown URL or a missing record. "Go back"
+ * leads when this tab came from somewhere; otherwise (a new tab, a shared
+ * link) "Go home" does.
+ */
 export function NotFoundPage({ className }: { className?: string }) {
   const { t } = useTranslation();
+  const canGoBack = useCanGoBack();
   return (
     <EmptyState
-      action={<GoHomeButton variant="default" />}
+      action={
+        canGoBack ? (
+          <GoBackButton variant="default" />
+        ) : (
+          <GoHomeButton variant="default" />
+        )
+      }
       className={cn("min-h-full w-full", className)}
       data-slot="not-found"
       description={t("common:states.notFound.description")}
       illustration={<WanderingPathIllustration />}
       secondaryAction={
         <>
+          {canGoBack ? <GoHomeButton /> : null}
           <Button
             onClick={() => window.location.reload()}
             size="sm"
@@ -118,6 +132,7 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
         className="min-h-full w-full"
         description={t("common:states.loadFailed.description")}
         error={error}
+        goBack
         title={t("common:states.loadFailed.title")}
       />
     );
@@ -126,6 +141,7 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
     <ErrorDisplay
       className="min-h-full w-full"
       error={error}
+      goBack
       onRetry={() => {
         reset();
         void router.invalidate();

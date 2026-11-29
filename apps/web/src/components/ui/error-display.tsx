@@ -1,4 +1,11 @@
-import { Check, Copy, ExternalLink, Home, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
+  Home,
+  RefreshCw,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FallenBranchIllustration } from "@/components/illustrations/fallen-branch";
@@ -28,6 +35,8 @@ type ErrorDisplayProps = {
   errorId?: string;
   /** Forces a kind; otherwise a browser that reports no connection is offline. */
   kind?: ErrorDisplayKind;
+  /** A route-level error: offer "Go back" when this tab has somewhere to go. */
+  goBack?: boolean;
 };
 
 function isBrowserOffline() {
@@ -98,14 +107,51 @@ export function CopyDetailsButton({
 /** "Go home": a full navigation, so it also clears a broken in-memory state. */
 export function GoHomeButton({
   variant = "outline",
+  size = "sm",
+  className,
+}: {
+  variant?: "default" | "outline" | "ghost";
+  size?: "default" | "sm";
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Button
+      className={className}
+      render={<a href="/" />}
+      size={size}
+      variant={variant}
+    >
+      <Home />
+      {t("common:states.error.goHome")}
+    </Button>
+  );
+}
+
+/**
+ * Whether this tab has an earlier entry in the app to return to. False in a
+ * new tab or from a shared link, and outside the router (the crash screen).
+ */
+export function useCanGoBack() {
+  // The router numbers this tab's entries in history.state; read it directly
+  // so this also works without a router (the crash screen).
+  if (typeof window === "undefined") return false;
+  const index = (window.history.state as { __TSR_index?: unknown } | null)
+    ?.__TSR_index;
+  return typeof index === "number" && index > 0;
+}
+
+/** "Go back": the previous screen in this tab's history. */
+export function GoBackButton({
+  variant = "outline",
 }: {
   variant?: "default" | "outline";
 }) {
   const { t } = useTranslation();
   return (
-    <Button render={<a href="/" />} size="sm" variant={variant}>
-      <Home />
-      {t("common:states.error.goHome")}
+    <Button onClick={() => window.history.back()} size="sm" variant={variant}>
+      <ArrowLeft />
+      {t("common:states.error.goBack")}
     </Button>
   );
 }
@@ -118,8 +164,10 @@ export function ErrorDisplay({
   description,
   errorId,
   kind,
+  goBack = false,
 }: ErrorDisplayProps) {
   const { t } = useTranslation();
+  const canGoBack = useCanGoBack();
   const parsedError = parseApiError(error);
   const resolvedKind = kind ?? (isBrowserOffline() ? "offline" : "error");
   const offline = resolvedKind === "offline";
@@ -141,6 +189,25 @@ export function ErrorDisplay({
         ? t("common:states.error.description")
         : t(parsedError.message));
 
+  // Retrying rarely finds something that is gone: leaving leads instead.
+  const missing = !offline && parsedError.type === "notFound";
+  const retryButton = (variant: "default" | "outline") =>
+    onRetry ? (
+      <Button onClick={onRetry} size="sm" variant={variant}>
+        <RefreshCw />
+        {t("common:states.error.tryAgain")}
+      </Button>
+    ) : (
+      <Button
+        onClick={() => window.location.reload()}
+        size="sm"
+        variant={variant}
+      >
+        <RefreshCw />
+        {t("common:states.error.reload")}
+      </Button>
+    );
+
   const troubleshootingSteps = offline
     ? []
     : parsedError.type === "cors"
@@ -158,16 +225,14 @@ export function ErrorDisplay({
   return (
     <EmptyState
       action={
-        onRetry ? (
-          <Button onClick={onRetry} size="sm">
-            <RefreshCw />
-            {t("common:states.error.tryAgain")}
-          </Button>
+        missing ? (
+          canGoBack ? (
+            <GoBackButton variant="default" />
+          ) : (
+            <GoHomeButton variant="default" />
+          )
         ) : (
-          <Button onClick={() => window.location.reload()} size="sm">
-            <RefreshCw />
-            {t("common:states.error.reload")}
-          </Button>
+          retryButton("default")
         )
       }
       className={cn("min-h-[400px]", className)}
@@ -217,7 +282,17 @@ export function ErrorDisplay({
       role="alert"
       secondaryAction={
         <>
-          <GoHomeButton />
+          {missing ? (
+            <>
+              {canGoBack ? <GoHomeButton /> : null}
+              {onRetry ? retryButton("outline") : null}
+            </>
+          ) : (
+            <>
+              {goBack && canGoBack ? <GoBackButton /> : null}
+              <GoHomeButton />
+            </>
+          )}
           <CopyDetailsButton
             getDetails={() => buildErrorDetails(error, parsedError, errorId)}
           />

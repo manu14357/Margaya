@@ -5,6 +5,7 @@ import PageTitle from "@/components/page-title";
 import { MargayaBranding } from "@/components/public-project/margaya-branding";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -70,6 +71,7 @@ export default function RequestFormPage({ token }: { token: string }) {
           <p className="text-muted-foreground text-sm">
             {t("intake:publicForm.notFoundBody")}
           </p>
+          <GoHomeButton />
         </div>
       </Shell>
     );

@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
 import { MargayaBranding } from "@/components/public-project/margaya-branding";
 import { Badge } from "@/components/ui/badge";
+import { GoHomeButton } from "@/components/ui/error-display";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WhiteboardEditor } from "@/components/whiteboard/editor/whiteboard-editor";
 import { useBoardTheme } from "@/components/whiteboard/use-board-theme";
@@ -42,6 +43,7 @@ function Unavailable() {
             {t("whiteboards:publicView.unavailableDescription")}
           </p>
         </div>
+        <GoHomeButton />
       </div>
     </main>
   );
@@ -121,6 +123,7 @@ export default function PublicWhiteboardView({ token }: { token: string }) {
               imageUrl={imageUrl}
               isPublic
               publicTasks={data.tasks}
+              publicPages={data.pages}
             />
           </div>
         </main>

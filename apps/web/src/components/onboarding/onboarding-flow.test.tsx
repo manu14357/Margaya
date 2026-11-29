@@ -188,6 +188,9 @@ vi.mock("@/components/create-project/project-icon-picker", () => ({
   ProjectIconPicker: () => null,
 }));
 vi.mock("@/components/common/logo", () => ({ Logo: () => null }));
+vi.mock("@/hooks/mutations/use-sign-out", () => ({
+  default: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("@/components/invitation/pending-invitation-list", () => ({
   PendingInvitationList: () => null,

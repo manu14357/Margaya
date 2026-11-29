@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Building2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import useCreateWorkspace from "@/hooks/queries/workspace/use-create-workspace";
+import useGetWorkspaces from "@/hooks/queries/workspace/use-get-workspaces";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 
@@ -21,6 +22,11 @@ function RouteComponent() {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  // "Required" waits until the name was typed in and cleared, or left empty.
+  const [nameTouched, setNameTouched] = useState(false);
+  // Someone who already has a workspace can change their mind.
+  const { data: workspaces } = useGetWorkspaces();
+  const canLeave = Boolean(workspaces?.length);
   const inputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -90,18 +96,23 @@ function RouteComponent() {
                       htmlFor="workspace-name"
                       className="block text-sm font-medium text-foreground mb-2"
                     >
-                      Workspace Name
+                      {t("workspace:create.nameLabel")}
                     </label>
                     <Input
                       ref={inputRef}
                       id="workspace-name"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        setNameTouched(true);
+                      }}
+                      onBlur={() => setNameTouched(true)}
+                      aria-invalid={nameTouched && !name.trim()}
                       placeholder={t("workspace:create.namePlaceholder")}
                       className="h-12 text-lg font-medium"
                       required
                     />
-                    {!name.trim() && (
+                    {nameTouched && !name.trim() && (
                       <p className="mt-1 text-destructive-foreground text-sm">
                         {t("workspace:create.required")}
                       </p>
@@ -125,7 +136,7 @@ function RouteComponent() {
                   </div>
                 </div>
 
-                <div className="pt-4">
+                <div className="flex flex-col gap-2 pt-4">
                   <Button
                     type="submit"
                     disabled={!name.trim() || isPending}
@@ -135,6 +146,15 @@ function RouteComponent() {
                       ? t("workspace:create.creating")
                       : t("workspace:create.submit")}
                   </Button>
+                  {canLeave && (
+                    <Button
+                      variant="ghost"
+                      className="h-11 w-full"
+                      render={<Link to="/dashboard" />}
+                    >
+                      {t("common:actions.cancel")}
+                    </Button>
+                  )}
                 </div>
               </form>
             </CardContent>
