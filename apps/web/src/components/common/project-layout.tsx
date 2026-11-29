@@ -24,6 +24,7 @@ import useGetProject from "@/hooks/queries/project/use-get-project";
 import { useWorkspaceProjectFeatures } from "@/hooks/use-project-features";
 import { useProjectSections } from "@/hooks/use-project-sections";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
+import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import {
   type ProjectSection,
@@ -49,6 +50,8 @@ type ProjectLayoutProps = {
   activeSection?: ProjectSectionId;
   /** The place after the project, e.g. a cycle switcher ("· Sprint 4"). */
   extraCrumbs?: ReactNode;
+  /** On one item's screen: a `TopBarBack` to its list. */
+  back?: ReactNode;
   /** Right-aligned controls on the tab row (e.g. Display). */
   tabsTrailing?: ReactNode;
 };
@@ -91,6 +94,7 @@ export default function ProjectLayout({
   activeView,
   activeSection: activeSectionProp,
   extraCrumbs,
+  back,
   tabsTrailing,
 }: ProjectLayoutProps) {
   const navigate = useNavigate();
@@ -182,6 +186,7 @@ export default function ProjectLayout({
   return (
     <Layout>
       <Layout.TopBar
+        back={back}
         place={
           <>
             <TopBarRoomy hideWhen="tight">
@@ -198,12 +203,23 @@ export default function ProjectLayout({
               onSelectProject={handleProjectSwitch}
               onAddProject={() => setIsCreateProjectModalOpen(true)}
               // With a place after it (a cycle, a page) a long project name
-              // leaves that place room instead of pushing it out of the bar.
-              className={extraCrumbs ? "xl:max-w-64" : undefined}
+              // truncates first (it shrinks eight times as fast) and leaves
+              // that place room. On phones the place replaces it: the item
+              // says more than its project, and the drawer switches projects.
+              className={
+                extraCrumbs
+                  ? "min-w-14 shrink-[8] max-md:hidden md:max-w-36 xl:max-w-64"
+                  : undefined
+              }
             />
             {project && (
               <TopBarRoomy>
-                <span className="hidden items-center gap-1 sm:flex">
+                <span
+                  className={cn(
+                    "hidden items-center gap-1",
+                    extraCrumbs ? "md:flex" : "sm:flex",
+                  )}
+                >
                   <FavoriteButton
                     workspaceId={workspaceId}
                     entityType="project"
@@ -234,13 +250,17 @@ export default function ProjectLayout({
                 </span>
               </TopBarRoomy>
             )}
-            {/* Below xl the top bar has no room for them beside the actions. */}
-            {/* The crumbs' switchers shrink and truncate with an ellipsis
-                (buttons do not shrink by default), never cut off mid-word; the
-                section links before them keep their size. */}
+            {/* The item's place shows at every width. The crumbs' switchers
+                shrink and truncate with an ellipsis (buttons do not shrink by
+                default), never cut off mid-word, and keep a short name
+                whole. Below xl their section link ("Cycles /") steps out:
+                the back button and the selected tab already lead there. */}
             {extraCrumbs && (
-              <span className="hidden min-w-0 items-center gap-1 xl:flex [&_a]:shrink-0 [&_button]:min-w-0 [&_button]:shrink">
-                <span aria-hidden className="text-muted-foreground/60">
+              <span className="flex min-w-0 items-center gap-1 max-xl:[&_a+span]:hidden max-xl:[&_a]:hidden [&_a]:shrink-0 [&_button]:min-w-20 [&_button]:shrink">
+                <span
+                  aria-hidden
+                  className="text-muted-foreground/60 max-md:hidden"
+                >
                   ·
                 </span>
                 {extraCrumbs}

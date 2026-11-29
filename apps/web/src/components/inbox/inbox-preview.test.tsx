@@ -137,6 +137,20 @@ describe("InboxPreview", () => {
     expect(button.querySelector(".lucide-maximize-2")).toBeNull();
   });
 
+  it("leaves the way back to the list to the top bar, keeping only close", () => {
+    renderPreview();
+    expect(
+      screen.queryByRole("button", {
+        name: "notifications:inbox.actions.backToList",
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "notifications:inbox.actions.closePreview",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("names the task in the header, with the project still on the toggle", () => {
     renderPreview();
     expect(screen.getByTitle("Ship it now")).toHaveTextContent("Ship it now");

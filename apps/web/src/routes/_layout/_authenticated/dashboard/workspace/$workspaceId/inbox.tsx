@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import InboxPage from "@/components/inbox/inbox-page";
 import PageTitle from "@/components/page-title";
@@ -35,7 +36,27 @@ function RouteComponent() {
     <>
       <PageTitle title={t("notifications:inbox.pageTitle")} />
       <Layout>
-        <Layout.TopBar title={t("notifications:inbox.pageTitle")} />
+        <Layout.TopBar
+          title={t("notifications:inbox.pageTitle")}
+          back={
+            // Below lg the open notification takes the list's place.
+            search.notificationId ? (
+              <div className="flex shrink-0 lg:hidden">
+                <TopBarBack
+                  label={t("notifications:inbox.actions.backToList")}
+                  link={
+                    <Link
+                      to="/dashboard/workspace/$workspaceId/inbox"
+                      params={{ workspaceId }}
+                      search={{ ...search, notificationId: undefined }}
+                      replace
+                    />
+                  }
+                />
+              </div>
+            ) : undefined
+          }
+        />
         <InboxPage
           workspaceId={workspaceId}
           search={search}

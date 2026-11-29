@@ -5,6 +5,8 @@ import { cn } from "@/lib/cn";
 type WorkspaceLayoutProps = {
   /** The page's name: the top bar's place. */
   title: string;
+  /** On a screen showing one item: a `TopBarBack` to its list. */
+  back?: ReactNode;
   /** The top bar's primary-action slot. */
   headerActions?: ReactNode;
   children: ReactNode;
@@ -17,6 +19,7 @@ type WorkspaceLayoutProps = {
 /** A workspace-level page: the top bar (title + actions), then the body. */
 export default function WorkspaceLayout({
   title,
+  back,
   headerActions,
   children,
   className,
@@ -25,6 +28,7 @@ export default function WorkspaceLayout({
     <Layout>
       <Layout.TopBar
         title={title}
+        back={back}
         actions={
           headerActions ? (
             <div className={cn("flex items-center gap-1.5", className)}>

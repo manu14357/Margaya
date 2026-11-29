@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import ArchivesView from "@/components/archives/archives-view";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import { type ArchiveTab, isArchiveTab } from "@/lib/archives";
@@ -42,6 +43,18 @@ function RouteComponent() {
         workspaceId={workspaceId}
         activeSection="tasks"
         showViewSwitcher={false}
+        // Archives has no tab of its own: the way back is the project's board.
+        back={
+          <TopBarBack
+            label={t("navigation:sidebar.backToBoard")}
+            link={
+              <Link
+                to="/dashboard/workspace/$workspaceId/project/$projectId/board"
+                params={{ workspaceId, projectId }}
+              />
+            }
+          />
+        }
         extraCrumbs={
           <span className="text-foreground text-xs">
             {t("workspace:archives.title")}

@@ -1,7 +1,8 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { LayoutDashboard, UserRoundCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import type { ViewTab } from "@/components/common/view-tabs";
 import PageTitle from "@/components/page-title";
@@ -145,12 +146,25 @@ export default function MemberProfilePage({
     },
   ];
 
+  // A profile belongs to the workspace's member list.
+  const back = (
+    <TopBarBack
+      label={t("team:profile.backToMembers")}
+      link={
+        <Link
+          to="/dashboard/workspace/$workspaceId/members"
+          params={{ workspaceId }}
+        />
+      }
+    />
+  );
+
   if (notMember || (member.isError && !member.data)) {
     return (
       <>
         <PageTitle title={t("team:profile.title")} />
         <Layout>
-          <Layout.TopBar title={t("team:profile.title")} />
+          <Layout.TopBar title={t("team:profile.title")} back={back} />
           <Layout.ContentArea width="wide">
             <p className="py-16 text-center text-muted-foreground text-sm">
               {notMember
@@ -167,7 +181,7 @@ export default function MemberProfilePage({
     <>
       <PageTitle title={title} />
       <Layout>
-        <Layout.TopBar title={title} />
+        <Layout.TopBar title={title} back={back} />
         <Layout.ViewTabs
           label={t("team:profile.viewsLabel")}
           tabs={tabs}

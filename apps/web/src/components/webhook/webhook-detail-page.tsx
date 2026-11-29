@@ -44,6 +44,7 @@ type WebhookDetailPageProps = {
   onTabChange: (tab: WebhookDetailTab) => void;
 };
 
+// The not-found state's way back; the settings top bar has the usual one.
 function BackLink() {
   const { t } = useTranslation();
   return (
@@ -201,7 +202,6 @@ export function WebhookDetailPage({
       <WebhookPageShell
         allowed={allowed}
         isCheckingPermissions={isCheckingPermissions}
-        eyebrow={<BackLink />}
         title={webhook ? webhookDisplayName(webhook) : undefined}
         documentTitle={webhook ? webhookDisplayName(webhook) : undefined}
         description={

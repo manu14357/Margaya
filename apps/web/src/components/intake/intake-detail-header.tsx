@@ -227,7 +227,8 @@ export default function IntakeDetailHeader({
                 size="icon-xs"
                 aria-label={t("intake:triage.backToList")}
                 onClick={onClose}
-                className="text-muted-foreground lg:hidden"
+                title={t("intake:triage.backToList")}
+                className="text-muted-foreground pointer-coarse:size-11 lg:hidden"
               >
                 <ArrowLeft />
               </Button>

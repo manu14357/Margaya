@@ -122,8 +122,10 @@ export default function TaskListSurface({
         }}
         rightSlot={
           <>
+            {/* Not on phones: there the layouts and Display already fill the
+                row, and the count would cover the filters. */}
             {showCount && !workspaceTimeline && rows.data && (
-              <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground text-xs">
+              <span className="hidden whitespace-nowrap rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground text-xs sm:inline">
                 {t("views:detail.taskCount", { count: rows.data.totalCount })}
               </span>
             )}

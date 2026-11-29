@@ -31,7 +31,12 @@ vi.mock("@/components/common/layout", () => {
   const Layout = ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   );
-  Layout.TopBar = ({ place }: { place: ReactNode }) => <div>{place}</div>;
+  Layout.TopBar = ({ place, back }: { place: ReactNode; back?: ReactNode }) => (
+    <div data-testid="top-bar">
+      {back}
+      {place}
+    </div>
+  );
   Layout.Content = ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   );
@@ -64,9 +69,15 @@ vi.mock("@/components/common/project-view-tabs", () => ({
   ),
 }));
 vi.mock("@/components/common/header/project-crumb-select", () => ({
-  default: ({ onSelectProject }: { onSelectProject: (id: string) => void }) => {
+  default: ({
+    onSelectProject,
+    className,
+  }: {
+    onSelectProject: (id: string) => void;
+    className?: string;
+  }) => {
     projectSwitch.select = onSelectProject;
-    return <span>project switcher</span>;
+    return <span className={className}>project switcher</span>;
   },
 }));
 vi.mock("@/components/ai/ai-summary", () => ({ AiSummaryButton: () => null }));
@@ -160,6 +171,35 @@ describe("ProjectLayout tabs", () => {
         params: { workspaceId: "w", projectId: "other" },
       }),
     );
+  });
+});
+
+describe("ProjectLayout place", () => {
+  it("shows the item's place at every width, in place of the project on phones", () => {
+    render(
+      <ProjectLayout
+        projectId="p"
+        workspaceId="w"
+        back={<a href="/list">back to list</a>}
+        extraCrumbs={<span>Sprint 4</span>}
+      >
+        body
+      </ProjectLayout>,
+    );
+    const bar = screen.getByTestId("top-bar");
+    expect(bar.firstElementChild).toHaveTextContent("back to list");
+    // No breakpoint hides the place itself.
+    const place = screen.getByText("Sprint 4").parentElement;
+    expect(place?.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(place?.className).toContain("flex");
+    expect(screen.getByText("project switcher").className).toContain(
+      "max-md:hidden",
+    );
+  });
+
+  it("keeps the project switcher at every width without a place", () => {
+    renderLayout();
+    expect(screen.getByText("project switcher").className).toBe("");
   });
 });
 

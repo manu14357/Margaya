@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
 import { HighlightedSnippet } from "@/components/shared/highlighted-snippet";
@@ -71,21 +71,16 @@ function SearchComponent() {
       <PageTitle title={t("workspace:search.pageTitle")} />
       <WorkspaceLayout
         title={t("workspace:search.pageTitle")}
-        headerActions={
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2"
-            render={
+        back={
+          <TopBarBack
+            label={t("workspace:search.backToDashboard")}
+            link={
               <Link
                 to="/dashboard/workspace/$workspaceId"
                 params={{ workspaceId }}
               />
             }
-          >
-            <ArrowLeft className="size-4" />
-            <TopBarLabel>{t("workspace:search.backToDashboard")}</TopBarLabel>
-          </Button>
+          />
         }
       >
         <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-5 pb-16 sm:px-6">

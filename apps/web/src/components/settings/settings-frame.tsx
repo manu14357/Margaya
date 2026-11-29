@@ -1,6 +1,7 @@
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import { ContextPanelSlot } from "@/components/context-panel/panel-slot";
 import {
@@ -32,6 +33,24 @@ function SettingsPlace() {
 }
 
 /**
+ * A settings page that shows one item (a webhook) leads back to its list.
+ * The section navigation already reaches every other settings page.
+ */
+export function SettingsBack() {
+  const { t } = useTranslation();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  if (!/^\/dashboard\/settings\/workspace\/webhooks\/[^/]+/.test(pathname)) {
+    return null;
+  }
+  return (
+    <TopBarBack
+      label={t("settings:workspaceWebhooks.back")}
+      link={<Link to="/dashboard/settings/workspace/webhooks" />}
+    />
+  );
+}
+
+/**
  * The settings frame: the top bar, the section navigation (in the context
  * panel, or as a strip under the top bar while the panel is closed) and the
  * scrolling canvas the pages render into. Every settings page renders in it,
@@ -40,7 +59,7 @@ function SettingsPlace() {
 export function SettingsFrame({ children }: { children: ReactNode }) {
   return (
     <Layout>
-      <Layout.TopBar place={<SettingsPlace />} />
+      <Layout.TopBar place={<SettingsPlace />} back={<SettingsBack />} />
       <ContextPanelSlot fallback={<SettingsInlineNav />}>
         <SettingsPanelNav />
       </ContextPanelSlot>

@@ -1,6 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
   Bell,
   ChevronDown,
   ChevronRight,
@@ -47,6 +46,7 @@ import {
   getNotificationTitle,
   getPageNotificationTarget,
   getProjectUpdateTarget,
+  getWhiteboardNotificationTarget,
   pageNotificationSearch,
 } from "@/lib/notification-text";
 import type { InboxNotification } from "@/types/notification";
@@ -115,16 +115,7 @@ function PreviewHeader({
   const taskTitle = title ?? notification.task?.title;
   return (
     <div className="flex h-10 shrink-0 items-center gap-2 border-border border-b px-2 lg:px-3">
-      {/* One pane at a time below lg: the way back to the list. */}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t("notifications:inbox.actions.backToList")}
-        onClick={onClose}
-        className="shrink-0 text-foreground lg:hidden"
-      >
-        <ArrowLeft className="size-4" />
-      </Button>
+      {/* One pane at a time below lg: the top bar's back leads to the list. */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {notification.task && (
           <>
@@ -379,6 +370,7 @@ function NoticePreview({
   const markdown = getNotificationMarkdown(notification, t);
   const page = getPageNotificationTarget(notification);
   const updates = getProjectUpdateTarget(notification);
+  const board = getWhiteboardNotificationTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -437,6 +429,21 @@ function NoticePreview({
               }
             >
               {t("pages:notification.openPage")}
+            </Button>
+          )}
+          {board && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
+                  params: { workspaceId, ...board },
+                })
+              }
+            >
+              {t("common:commentThreads.openBoard")}
             </Button>
           )}
           {updates && (

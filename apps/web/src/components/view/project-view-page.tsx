@@ -1,7 +1,8 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import ProjectLayout from "@/components/common/project-layout";
 import FavoriteButton from "@/components/favorite/favorite-button";
 import PageTitle from "@/components/page-title";
@@ -66,6 +67,17 @@ export default function ProjectViewPage({
       projectId={projectId}
       workspaceId={workspaceId}
       activeSection="views"
+      back={
+        <TopBarBack
+          label={t("views:detail.back")}
+          link={
+            <Link
+              to="/dashboard/workspace/$workspaceId/project/$projectId/views"
+              params={{ workspaceId, projectId }}
+            />
+          }
+        />
+      }
       extraCrumbs={
         <ViewCrumbSelect
           workspaceId={workspaceId}

@@ -1,6 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import {
@@ -101,6 +102,17 @@ export default function ModulePage({
       projectId={projectId}
       workspaceId={workspaceId}
       activeSection="modules"
+      back={
+        <TopBarBack
+          label={t("modules:detail.backToList")}
+          link={
+            <Link
+              to="/dashboard/workspace/$workspaceId/project/$projectId/modules"
+              params={{ workspaceId, projectId }}
+            />
+          }
+        />
+      }
       extraCrumbs={
         enabled ? (
           <ModuleCrumbSelect

@@ -1,7 +1,8 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@/components/common/header/task-crumb-select";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarRoomy } from "@/components/common/header/top-bar-label";
 import Layout from "@/components/common/layout";
 import { ProjectTile } from "@/components/context-panel/panel-primitives";
@@ -51,6 +52,17 @@ export default function TaskLayout({
   return (
     <Layout>
       <Layout.TopBar
+        back={
+          <TopBarBack
+            label={t("navigation:sidebar.backToBoard")}
+            link={
+              <Link
+                to="/dashboard/workspace/$workspaceId/project/$projectId/board"
+                params={{ workspaceId, projectId }}
+              />
+            }
+          />
+        }
         place={
           <>
             <TopBarRoomy hideWhen="tight">

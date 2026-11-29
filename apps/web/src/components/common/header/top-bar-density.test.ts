@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  childrenSpill,
   clusterOverflow,
   densityForWidth,
   nextTopBarDensity,
@@ -92,6 +93,27 @@ describe("nextTopBarDensity", () => {
     });
     expect(tight.density).toBe("tight");
     expect(tight.needs).toEqual({});
+  });
+});
+
+describe("childrenSpill", () => {
+  function box(left: number, right: number, children: HTMLElement[] = []) {
+    const element = document.createElement("div");
+    element.getBoundingClientRect = () =>
+      ({ left, right, width: right - left }) as DOMRect;
+    element.append(...children);
+    return element;
+  }
+
+  it("counts actions packed at the end that spill over the start edge", () => {
+    // 238px of room, 308px of page actions pushed left over the search field.
+    const actions = box(570, 808, [box(451, 483), box(500, 808)]);
+    expect(childrenSpill(actions)).toBe(119);
+  });
+
+  it("is zero while every child fits, and ignores hidden children", () => {
+    expect(childrenSpill(box(570, 808, [box(600, 808), box(0, 0)]))).toBe(0);
+    expect(childrenSpill(null)).toBe(0);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   type ReactNode,
   useCallback,
@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import FavoriteButton from "@/components/favorite/favorite-button";
 import PageTitle from "@/components/page-title";
@@ -53,6 +54,10 @@ type FrameProps = {
   workspaceId: string;
   activeKey: string;
   title: string;
+  /** The top bar's place; "All tasks" when not given. */
+  place?: string;
+  /** A saved view's way back to the views. */
+  back?: ReactNode;
   headerActions?: ReactNode;
   /** The state a new view starts from (the page's current filters). */
   currentState?: TaskQueryState;
@@ -64,6 +69,8 @@ function WorkspaceViewsFrame({
   workspaceId,
   activeKey,
   title,
+  place,
+  back,
   headerActions,
   currentState,
   children,
@@ -87,7 +94,8 @@ function WorkspaceViewsFrame({
     <>
       <PageTitle title={title} />
       <WorkspaceLayout
-        title={t("views:allTasks.title")}
+        title={place ?? t("views:allTasks.title")}
+        back={back}
         headerActions={headerActions}
       >
         <div className="flex h-full min-h-0 flex-col">
@@ -232,6 +240,18 @@ function SavedWorkspaceViewPage({
       workspaceId={workspaceId}
       activeKey={viewId}
       title={view?.name ?? t("views:allTasks.title")}
+      place={view?.name}
+      back={
+        <TopBarBack
+          label={t("views:detail.back")}
+          link={
+            <Link
+              to="/dashboard/workspace/$workspaceId/views/$viewId"
+              params={{ workspaceId, viewId: "all" }}
+            />
+          }
+        />
+      }
       headerActions={
         view ? (
           <div className="flex items-center gap-1">

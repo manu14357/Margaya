@@ -41,6 +41,11 @@ export type TopBarProps = {
    * `title`. Keep it to one line; there are no breadcrumbs.
    */
   place?: ReactNode;
+  /**
+   * On a screen showing one item: a `TopBarBack` to its list, drawn before
+   * the place at every width.
+   */
+  back?: ReactNode;
   /** The primary-action slot (right): at most one primary button. */
   actions?: ReactNode;
   className?: string;
@@ -78,7 +83,13 @@ function AreaTile() {
  * the bell steps out, Ask and the page's secondary actions move into a
  * "More" menu (`top-bar-overflow.tsx`), labels drop and the place truncates.
  */
-export function TopBar({ title, place, actions, className }: TopBarProps) {
+export function TopBar({
+  title,
+  place,
+  back,
+  actions,
+  className,
+}: TopBarProps) {
   const { t } = useTranslation();
   // In the desktop app's frameless window this bar is the title bar: its
   // empty space moves the window, the avatar joins it, and it keeps clear of
@@ -139,6 +150,7 @@ export function TopBar({ title, place, actions, className }: TopBarProps) {
                 />
               </TooltipContent>
             </Tooltip>
+            {back}
             <div
               ref={placeRef}
               className="flex min-w-0 items-center gap-1.5"

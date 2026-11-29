@@ -90,6 +90,24 @@ function spill(element: HTMLElement | null) {
 }
 
 /**
+ * How far a cluster's children reach past either of its edges, in px. A
+ * cluster that packs its children at the end (`justify-content: flex-end`)
+ * spills over its start edge, which `scrollWidth` never counts: the actions
+ * then slide under the command field instead of stepping the bar denser.
+ */
+export function childrenSpill(cluster: HTMLElement | null) {
+  if (!cluster) return 0;
+  const box = cluster.getBoundingClientRect();
+  let spilled = 0;
+  for (const child of cluster.children) {
+    const rect = child.getBoundingClientRect();
+    if (rect.width <= 0) continue;
+    spilled = Math.max(spilled, box.left - rect.left, rect.right - box.right);
+  }
+  return Math.max(0, spilled);
+}
+
+/**
  * How far a cluster reaches past the end of the bar's content box, in px.
  * The bar's end padding (which keeps clear of the desktop app's window
  * buttons) is not scrollable overflow, so `scrollWidth` never sees actions
@@ -135,6 +153,7 @@ export function useMeasuredTopBarDensity() {
       spill(bar),
       spill(place),
       spill(trailing),
+      childrenSpill(trailing),
       clusterOverflow(bar, trailing),
     );
     const next = nextTopBarDensity({

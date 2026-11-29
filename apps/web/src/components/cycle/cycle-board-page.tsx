@@ -1,6 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import {
@@ -112,6 +113,17 @@ export default function CycleBoardPage({
       projectId={projectId}
       workspaceId={workspaceId}
       activeSection="cycles"
+      back={
+        <TopBarBack
+          label={t("cycles:detail.backToCycles")}
+          link={
+            <Link
+              to="/dashboard/workspace/$workspaceId/project/$projectId/cycles"
+              params={{ workspaceId, projectId }}
+            />
+          }
+        />
+      }
       extraCrumbs={
         enabled ? (
           <CycleCrumbSelect
