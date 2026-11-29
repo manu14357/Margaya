@@ -29,7 +29,7 @@ A new conversation offers a few suggested questions to start from. Type your que
 
 Ask finds what to answer from in two ways:
 
-- **Full-text search** over task titles and descriptions, pages and comments, for questions about decisions and history.
+- **Full-text search** over task titles and descriptions, pages, whiteboards (their name and the text on them) and comments, for questions about decisions and history.
 - **Task filters** for questions about the state of work: overdue, due soon, yours, someone else's, unassigned, urgent or high priority, recently changed, finished, a named project, a cycle (by name or number, such as "cycle 12"), and blockers. A task key such as `WEB-12` always brings that task in.
 
 Name a person to see their work: "What's on Mia's plate?", "Tasks of Adam" or "What is Mia working on?". Ask matches workspace members by full or first name (agents by their full name) and looks at their open tasks; when nothing of theirs is open, it shows their finished tasks instead. The same goes for "What's assigned to me?".
@@ -190,7 +190,7 @@ A workspace admin can turn on **Keep chat history on the server** instead. Your 
 
 `POST /api/ai/ask` takes `workspaceId` and `question`, plus optional `projectId`, `history` (earlier questions and answers of the conversation), `locale`, `context` (up to 10 `{kind, id}` items, where `kind` is `task`, `page`, `project`, `cycle`, `module`, `user` or `agent`), `webSearch`, `attachments` (up to 3 `{name, mediaType, data}` with base64 `data`) and `skillId`. It streams Server-Sent Events: `meta` carries `sources` and the `model`, `reasoning` events show that the model is thinking (with text only when the server shows reasoning), `delta` the answer text, and `done` the `citations` the answer uses, `noResults`, `followUps` (at most two suggested questions, often none) and `reasoningMs` (how long the model thought, or `null`). Send `Accept: application/json` (or `?stream=false`) to get one JSON body instead. If the model fails or writes nothing, the stream ends with an `error` event (`AI_PROVIDER_ERROR`), and the JSON form answers `502` with that code, never an empty `text`.
 
-Citation tokens look like `[T:WEB-12]` for a task, `[P:Release plan]` for a page, `[C:WEB-12/ab12cd]` for a comment, `[W:1]` for a web result and `[D:1]` for a section of Margaya's documentation (a `web` source whose `url` points to the docs site). Each token matches the `ref` of one entry in `sources`, which also gives its `url`.
+Citation tokens look like `[T:WEB-12]` for a task, `[P:Release plan]` for a page, `[B:Launch map]` for a whiteboard, `[C:WEB-12/ab12cd]` for a comment, `[W:1]` for a web result and `[D:1]` for a section of Margaya's documentation (a `web` source whose `url` points to the docs site). Each token matches the `ref` of one entry in `sources`, which also gives its `url`.
 
 An answer may contain a fenced code block with the language `chart` holding JSON: `{"type": "bar" | "donut" | "line", "title": string, "data": [{"label": string, "value": number}], "unit"?: string}`, or, for several series over the same labels, `{"type": "line" | "bar", "title": string, "series": [{"name": string, "data": [{"label": string, "value": number}]}], "unit"?: string}`. Clients that can't draw it can show the data as a list.
 

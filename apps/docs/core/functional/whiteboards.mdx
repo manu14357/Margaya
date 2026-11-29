@@ -5,7 +5,7 @@ description: Margaya Whiteboards are shared canvases inside a project for sketch
 
 Margaya Whiteboards are shared canvases inside a project. Sketch a flow, run a retrospective with sticky notes, or lay out a sprint with live cards of the project's tasks. Several people can work on the same board at once and see each other's cursors, and everything you draw is saved as you go.
 
-<Screenshot src="whiteboards/editor" alt="The Launch planning board: the toolbar at the top, the Style panel open at the left for a selected green sticky note, a Launch week frame with three sticky notes, two task cards joined by an arrow, a Launch review rectangle, a Go live ellipse and Priya Raman's named cursor" caption="A board with the Style panel open for the selected note, and a collaborator's cursor." />
+<Screenshot src="whiteboards/editor" alt="The Launch planning board: the Style panel open at the left for a selected green sticky note, a Launch week frame with three sticky notes, two task cards joined by an arrow, a Launch review rectangle, a Go live ellipse and Priya Raman's named cursor, Priya Raman's avatar in the header, and the zoom bar and tool dock along the bottom" caption="A board with the Style panel open for the selected note, and a collaborator's cursor." />
 
 A board is made for project work, not only drawing:
 
@@ -39,9 +39,20 @@ Open a project and choose the **Whiteboards** tab. Boards show as cards with a p
 
 Boards are grouped by project, newest edited first. Turn off **Group by project** in the **Project** menu for one grid, or pick a project there to see only its boards. Boards of restricted projects you aren't part of, and of projects with Whiteboards off or in the trash, are left out. See [Create and organize boards](/core/functional/whiteboards/create-and-organize) for search, sorting and creating boards from here.
 
+### Search, favorites and recents
+
+- **Search** (the search box, or the command palette) finds boards by their name and the text on them: notes, sticky notes, text, shape and arrow labels, frame names, file names and link card titles. Results show under **Whiteboards** with the project and a snippet around the match, and open the board. Archived boards, boards in the trash, and boards of projects with Whiteboards off or that you can't see are left out.
+- **Favorite** a board with the star in its header. It shows with your other [favorites](/core/functional/favorites-and-recent-items) in the side panel, and is hidden while the board or its project is archived or Whiteboards is off.
+- Boards you open are kept in your **Recents** on [Home](/core/functional/home), like pages and tasks.
+
+### Boards in pages, pages on boards
+
+- **A board in a page.** In a page, type `/` and choose **Embed whiteboard** (under **Whiteboard elements**) to show a board of the project as a live preview: the whole board, or only one of its frames. **New whiteboard** creates an empty board and puts it in the page. The preview follows every save of the board, and clicking it opens the board (at the frame, for a frame). See [Pages](/core/functional/pages#whiteboards-in-a-page).
+- **A page on a board.** Choose **Page card** in **More tools** and pick a page of the project. The card shows the page's emoji, title and the start of its text, follows the page as it changes (a new title or emoji at once, new text a few seconds after it is saved; pages of other projects catch up within a minute), and opens it on a double-click (or **Open page** in its menu). Someone who can't open the page sees **Page unavailable** instead of its title. On a board's public link, a page card shows only pages that are published themselves, with their title and emoji, and opens their public copy.
+
 ## A board at a glance
 
-- **Header**: the back arrow to the list, the board's icon and name, the sync badge (**Saved**, **Not saved yet**, **Offline** or **Can't connect**), the lock button, **Share** (the globe), **Export** and **More board options** (**…**).
+- **Header**: the back arrow to the list, the board's icon and name, the sync badge (**Saved**, **Not saved yet**, **Offline**, **Syncing…**, **Synced** or **Can't connect**), the lock button, **Share** (the globe), **Export** and **More board options** (**…**).
 - **Toolbar** at the top of the canvas: the drawing tools. See [Draw and write](/core/functional/whiteboards/draw-and-write).
 - **Style panel** at the left: shows up while elements are selected or a drawing tool is picked.
 - **Bottom bar**: zoom, undo and redo, the minimap, the **Background** and **Keyboard shortcuts**. See [Move around the canvas](/core/functional/whiteboards/canvas-and-navigation).
@@ -53,8 +64,12 @@ Boards are grouped by project, newest edited first. Turn off **Group by project*
 | --- | --- | --- | --- | --- |
 | See Whiteboards and open boards read-only, pan, zoom, search and use the laser pointer | Yes | Yes | Yes | Yes |
 | See a board's history and export it | Yes | Yes | Yes | Yes |
+| See and compare a board's versions | Yes | Yes | Yes | Yes |
+| Save versions and restore a version | No | Yes | Yes | Yes |
 | Create and duplicate boards | No | Yes | Yes | Yes |
 | Draw on boards, rename them and change their icon | No | Yes | Yes | Yes |
+| Comment, reply, react and resolve, and edit or delete your own comments | No | Yes | Yes | Yes |
+| Delete other people's comments and threads | No | No | Yes | Yes |
 | Lock, archive and move your own boards to the trash, and restore or delete them | No | Yes | Yes | Yes |
 | Lock, archive, move to the trash, restore and delete any board | No | No | Yes | Yes |
 | Publish a board to the web | No | No | Yes | Yes |
@@ -67,11 +82,12 @@ These come from the workspace **Whiteboards** permissions in the role editor: **
 
 ## AI on a board
 
-When AI is on for the workspace and the board's project and your role may use AI, the toolbar has an **AI** button (the sparkle) at its end. See [AI overview](/core/functional/ai-overview) for the switches. AI only ever proposes: you see the proposal first, can change it, and nothing on the board changes until you accept. What you accept is a normal edit: collaborators see it at once, and one **Undo** takes it all back.
+When AI is on for the workspace and the board's project and your role may use AI, the tool dock has an **AI** button (the sparkle) at its end. See [AI overview](/core/functional/ai-overview) for the switches. AI only ever proposes: you see the proposal first, can change it, and nothing on the board changes until you accept. What you accept is a normal edit: collaborators see it at once, and one **Undo** takes it all back.
 
 <Screenshot src="whiteboards/ai-menu" alt="The board toolbar with the AI button at its end open, showing Brainstorm with AI, Group notes with AI and Summarize selection with AI" caption="The AI menu with sticky notes selected. Group notes needs two or more selected notes." />
 
 - **Brainstorm with AI** (needs edit access): describe a topic, pick how many ideas (5, 8 or 12) and select **Generate ideas**. Edit or remove ideas, rename the frame or turn off **Put the notes in a frame**, then select **Add notes**. The notes go in free space near the middle of your view, and AI avoids ideas already on the board.
+- **Brainstorm as mind map** (needs edit access): describe a topic and pick how many main branches; AI drafts a [mind map](/core/functional/whiteboards/mind-maps#brainstorm-as-mind-map) you can edit before you select **Add mind map**.
 - **Group notes with AI** (needs edit access, two or more selected sticky notes): AI sorts the selected notes into themes. Rename the themes, then select **Arrange into frames**: each theme becomes a titled frame next to where the notes were, with its notes inside. Notes AI couldn't place end up in **Other**. Locked notes and notes without text are left where they are. Also in the right-click menu of the selection.
 - **Summarize board with AI**, or **Summarize selection with AI** when something is selected (a selected frame brings everything in it): AI writes a title and a few lines. Edit them, then **Copy** the summary or **Add to board** it as a text element next to what it summarizes. People who can only view the board can still summarize and copy. Also in the right-click menu of the selection.
 
@@ -79,20 +95,24 @@ When AI is on for the workspace and the board's project and your role may use AI
 
 <Screenshot src="whiteboards/ai-group" alt="The Group notes with AI dialog for 11 selected notes, sorted into four renamable themes (Quality and speed, Features testers use, Release logistics and Who gets the beta), each listing its notes, above Discard and Arrange into 4 frames" caption="Group sorts the selected notes into themes; each theme becomes a frame." />
 
-AI reads the text on the board: sticky notes, text, shape and arrow labels and frame names. Task cards add their key and title only when you may see tasks; drawings and images aren't read. Requests count toward the workspace's AI budget under **Whiteboard AI**. See [AI privacy and data](/core/functional/ai-privacy-and-data).
+[Ask AI](/core/functional/ask-ai) also searches boards: it can answer from the text on a board and cites it as `[B:<board name>]`, like a page. Boards are treated as notes from some point in time, so live task data comes first.
+
+AI reads the text on the board: notes, sticky notes, text, shape and arrow labels, mind map topics, frame names, file names and link card titles. Task cards add their key and title only when you may see tasks; drawings and images aren't read. Requests count toward the workspace's AI budget under **Whiteboard AI**. See [AI privacy and data](/core/functional/ai-privacy-and-data).
 
 ## API, agents and audit log
 
-- Boards are available through the [REST API](/api-reference/endpoints/whiteboards/listWhiteboards), with the same permissions and limits. A request can add up to 2,000 elements, and people with the board open see them at once. Published boards have their own [public routes](/api-reference/endpoints/public-whiteboards/getPublicWhiteboard).
+- Boards are available through the [REST API](/api-reference/endpoints/whiteboards/listWhiteboards), with the same permissions and limits. Their [version history](/core/functional/whiteboards/collaborate#version-history) has routes too: list, view, preview, save, restore and delete versions. A request can add up to 2,000 elements, and people with the board open see them at once. Published boards have their own [public routes](/api-reference/endpoints/public-whiteboards/getPublicWhiteboard).
 - The [MCP](/core/integrations/mcp) tools `list_whiteboards` and `get_whiteboard` read boards and the text on them, and `add_whiteboard_sticky` adds a sticky note to a board. They need the project's Whiteboards feature on.
 - The workspace [audit log](/core/functional/audit-log) records when a board is created, renamed, locked, archived, published, moved to the trash, restored or deleted permanently, never its content.
 - Workspace [webhooks](/core/functional/webhooks) don't send whiteboard events: boards stay inside the workspace.
+- A [workspace export](/core/functional/export-workspace) holds every board that isn't in the trash: a board file you can import again, an SVG picture and a Markdown outline of its text.
 
 ## In this section
 
 - [Create and organize boards](/core/functional/whiteboards/create-and-organize): new boards, templates, rename, duplicate, lock, archive and the trash.
 - [Draw and write](/core/functional/whiteboards/draw-and-write): the tools, shapes, sticky notes, pens, images, frames and the Style panel.
 - [Arrows and connectors](/core/functional/whiteboards/arrows-and-connectors): bind arrows to shapes, route them and build flowcharts quickly.
+- [Mind maps](/core/functional/whiteboards/mind-maps): trees of topics that lay themselves out, outlines in and out, topics to tasks and AI.
 - [Move around the canvas](/core/functional/whiteboards/canvas-and-navigation): pan, zoom, the minimap, search, the background and snapping.
 - [Work with tasks on a board](/core/functional/whiteboards/tasks): task cards, sticky notes to tasks and dependencies.
 - [Collaborate on a board](/core/functional/whiteboards/collaborate): live editing, cursors, following, offline work and history.

@@ -3,7 +3,7 @@ title: Export a Whole Workspace
 description: Download a workspace's tasks, comments, pages, settings and files as one ZIP, what the archive contains and what it leaves out
 ---
 
-A whole-workspace export puts everything your team needs to take its data with it into one ZIP file: tasks with all their comments, pages, settings and files. It runs in the background, so you can keep working while the archive is built.
+A whole-workspace export puts everything your team needs to take its data with it into one ZIP file: tasks with all their comments, pages, whiteboards, settings and files. It runs in the background, so you can keep working while the archive is built.
 
 Only workspace **Admins** and **Owners** can start one, because it holds the whole workspace. To export the tasks of some projects as a spreadsheet instead, see [Export tasks](/core/functional/export-tasks).
 
@@ -26,11 +26,15 @@ Every data file is UTF-8 JSON, and times are ISO 8601 in UTC. The format is name
 | `workspace.json` | Workspace settings, members with their email addresses and roles, teams, role permissions and labels |
 | `projects/<project>/project.json` | Project settings, columns, members, custom fields, cycles, modules and estimates |
 | `projects/<project>/tasks.json` | Every task of the project with all its comments, newest first |
+| `projects/<project>/whiteboards.json` | The project's whiteboards, archived ones too, with the paths of their files |
+| `projects/<project>/whiteboards/<id>.margaya-board` | A whiteboard as a board file. **Import** on a whiteboard reads it back; images aren't included |
+| `projects/<project>/whiteboards/<id>.svg` | A picture of the whiteboard. Images show as placeholders |
+| `projects/<project>/whiteboards/<id>.md` | The text on the whiteboard as a Markdown outline, frame by frame |
 | `pages/pages.json` | Pages as Markdown, with their comments |
 | `files/index.json` | Every stored file: its name, type, size, what it belongs to and its path in the archive |
 | `files/<id>/<name>` | The files themselves |
 
-Archived projects, tasks and pages are included. `tasks.json` uses the same fields as the [JSON task export](/core/functional/export-tasks), except that every comment is there rather than the newest 200, and fields of a project feature that is turned off are filled in, because that data is kept. Each comment has an `id`, and a `parentId` when it replies to another comment.
+Archived projects, tasks, pages and whiteboards are included. `tasks.json` uses the same fields as the [JSON task export](/core/functional/export-tasks), except that every comment is there rather than the newest 200, and fields of a project feature that is turned off are filled in, because that data is kept. Each comment has an `id`, and a `parentId` when it replies to another comment.
 
 In `files/index.json`, each file has its `id`, `filename`, `mimeType`, `size`, `kind`, `surface`, `projectId`, `taskId`, `pageId`, `createdBy` and `createdAt`, plus:
 
@@ -42,7 +46,7 @@ File names in the archive are made safe for any operating system, so look up the
 ## What is left out
 
 - **Secrets**: passwords, sessions, API keys, webhook and integration secrets, SSO and SCIM credentials, AI provider keys and public link tokens.
-- **Private pages**: even your own, because other Admins and Owners can download the archive and never see each other's private pages. Their number is in `manifest.json`. Private pages without an owner are included, because Admins and Owners can see those.
+- **Private pages**: even your own, because other Admins and Owners can download the archive and never see each other's private pages. A private page's canvas is left out with it. Both numbers are in `manifest.json`. Private pages without an owner are included, with their canvases, because Admins and Owners can see those.
 - **Projects you can't see**: someone with a custom role that can manage settings gets only the projects they can see. Their number is in `manifest.json`, and that person can't download an archive holding projects hidden from them.
 - **The trash, task drafts, and requests still in [Intake](/core/functional/intake)**.
 - **Activity history other than comments, page versions and individual time entries**. Each task keeps its total logged time.
@@ -66,7 +70,7 @@ Starting and downloading whole-workspace exports is recorded in the [audit log](
 
 ## Who can download it
 
-Workspace **Admins** and **Owners**. A custom role needs **manage settings**, and because the archive holds them, read access to projects, tasks, labels, cycles and modules, and read and delete access to pages. Someone who loses any of these can no longer see or download an export they started, and one still queued fails.
+Workspace **Admins** and **Owners**. A custom role needs **manage settings**, and because the archive holds them, read access to projects, tasks, labels, cycles, modules and whiteboards, and read and delete access to pages. Someone who loses any of these can no longer see or download an export they started, and one still queued fails.
 
 ## Use the API
 

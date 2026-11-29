@@ -49,6 +49,7 @@ const SKETCHES = "Hero sketches";
 const EMPTY = "Pricing page ideas";
 const IDEAS = "Onboarding ideas";
 const BETA = "Beta release review";
+const JOURNEY = "Onboarding journey";
 
 // Sticky-note colours of the editor's palette.
 const YELLOW = "#fff3bf";
@@ -681,6 +682,139 @@ const ideaElements = [
   },
 ];
 
+/**
+ * The onboarding journey: a mind map, a note, two sticky notes and a frame.
+ * Comment threads and a saved version are added by ensureJourneyExtras().
+ */
+const journeyElements = [
+  {
+    id: "journey-frame",
+    type: "frame",
+    x: 0,
+    y: 320,
+    width: 1000,
+    height: 340,
+    name: "Research",
+  },
+  {
+    id: "journey-map",
+    type: "mindmap",
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    mapStyle: "canopy",
+    layout: "balanced",
+    nodes: [
+      { id: "jm-root", parentId: null, text: "First week in the app" },
+      { id: "jm-1", parentId: "jm-root", text: "Sign up" },
+      { id: "jm-1a", parentId: "jm-1", text: "Magic link" },
+      { id: "jm-1b", parentId: "jm-1", text: "Suggest a workspace name" },
+      { id: "jm-2", parentId: "jm-root", text: "First project" },
+      { id: "jm-2a", parentId: "jm-2", text: "Sample project" },
+      { id: "jm-2b", parentId: "jm-2", text: "Import a spreadsheet" },
+      { id: "jm-3", parentId: "jm-root", text: "Invite the team" },
+      { id: "jm-3a", parentId: "jm-3", text: "Invite later" },
+      { id: "jm-3b", parentId: "jm-3", text: "Share a join link" },
+      { id: "jm-4", parentId: "jm-root", text: "Habits" },
+      { id: "jm-4a", parentId: "jm-4", text: "Daily digest" },
+    ],
+  },
+  {
+    id: "journey-note",
+    type: "note",
+    x: 40,
+    y: 380,
+    width: 440,
+    height: 230,
+    text: "What testers told us\nSix of eight testers skipped the product tour.\nMost invited their teammates on day two, not on day one.\nEveryone found the sample project useful.",
+  },
+  {
+    id: "journey-sticky-1",
+    type: "sticky",
+    x: 520,
+    y: 390,
+    width: 200,
+    height: 200,
+    text: "A shorter tour: three steps at most",
+  },
+  {
+    id: "journey-sticky-2",
+    type: "sticky",
+    x: 760,
+    y: 390,
+    width: 200,
+    height: 200,
+    text: "Invite reminder email on day two",
+    fillColor: GREEN,
+  },
+];
+
+/** Threads on the onboarding journey: [who, anchor, comment, replies]. */
+const JOURNEY_THREADS = [
+  [
+    "priya",
+    { kind: "element", elementId: "journey-sticky-2", x: 960, y: 390 },
+    "Day two or day three? Most invites happen on day two, so I'd send it in the morning.",
+    [["sofia", "Day two works. I'll draft the email this week."]],
+  ],
+  [
+    "jonas",
+    { kind: "point", x: -60, y: 20 },
+    "Room for a push notification step here?",
+    [],
+  ],
+  ["theo", null, "Workshop on Thursday at 14:00: bring one idea each.", []],
+];
+const JOURNEY_VERSION = "Before the workshop";
+
+async function ensureJourneyExtras(press, boardId, workspaceId) {
+  const sessions = { press };
+  for (const key of ["priya", "sofia", "jonas", "theo"]) {
+    sessions[key] = await signIn(DEMO_USERS[key]);
+    await sessions[key].call("POST", "/auth/organization/set-active", {
+      organizationId: workspaceId,
+    });
+  }
+  const { threads } = await press.get(`/whiteboard/${boardId}/threads`);
+  for (const [who, anchor, content, replies] of JOURNEY_THREADS) {
+    let thread = threads.find((t) => t.comments[0]?.content.trim() === content);
+    if (!thread) {
+      thread = await sessions[who].call(
+        "POST",
+        `/whiteboard/${boardId}/threads`,
+        { content, ...(anchor ? { anchor } : {}) },
+      );
+    }
+    if (thread.resolvedAt) {
+      await press.call("PATCH", `/whiteboard/${boardId}/threads/${thread.id}`, {
+        resolved: false,
+      });
+    }
+    for (const [replier, reply] of replies) {
+      if (thread.comments.some((c) => c.content.trim() === reply)) continue;
+      await sessions[replier].call(
+        "POST",
+        `/whiteboard/${boardId}/threads/${thread.id}/comments`,
+        { content: reply },
+      );
+    }
+    if (who === "priya") {
+      await press.request(
+        "PUT",
+        `/whiteboard/${boardId}/threads/${thread.id}/comments/${thread.comments[0].id}/reactions/thumbs_up`,
+      );
+    }
+  }
+  const versions = await press.get(`/whiteboard/${boardId}/versions`);
+  const list = Array.isArray(versions) ? versions : (versions.versions ?? []);
+  if (!list.some((version) => version.name === JOURNEY_VERSION)) {
+    await press.call("POST", `/whiteboard/${boardId}/versions`, {
+      name: JOURNEY_VERSION,
+    });
+  }
+}
+
 /** A homepage mock-up, drawn as an SVG and turned into a PNG. */
 async function homepageImage() {
   // sharp ships with Next, as in capture.mjs.
@@ -818,6 +952,8 @@ async function ensureWhiteboardDemo() {
   // Oldest of all, so the lists keep their order from before it existed.
   const beta = await ensureBoard(press, mobile.id, BETA, betaElements());
   const ideas = await ensureBoard(press, mobile.id, IDEAS, ideaElements);
+  const journey = await ensureBoard(press, mobile.id, JOURNEY, journeyElements);
+  await ensureJourneyExtras(press, journey.id, workspace.id);
   // Oldest first, so the planning board is the most recently edited one.
   const empty = await ensureBoard(press, web.id, EMPTY, []);
   const sketches = await ensureBoard(press, web.id, SKETCHES, sketchElements);
@@ -874,6 +1010,7 @@ async function ensureWhiteboardDemo() {
       empty: empty.id,
     },
     ideasTitle: IDEAS,
+    journeyId: journey.id,
   };
 }
 
@@ -1192,6 +1329,44 @@ export default [
     clip: { selector: '[data-testid="whiteboard-properties"]', pad: 0 },
   },
   {
+    name: "whiteboards/frame-presets",
+    url: (seed) => boardPath(seed, "empty"),
+    prepare: async (page) => {
+      await openCanvas(page);
+      const dock = toolbar(page);
+      await dock.getByRole("button", { name: "Frame sizes" }).click();
+      const menu = page.getByText("Widescreen (16:9)").first();
+      await menu.waitFor();
+      await markClip(page, [
+        dock,
+        page
+          .locator('[data-slot="popover-popup"], [data-slot="menu-popup"]')
+          .last(),
+      ]);
+    },
+    clip: MARKED,
+  },
+  {
+    name: "whiteboards/note",
+    url: (seed) =>
+      `${mobileBoardPath(seed, demo.journeyId)}?element=journey-note`,
+    viewport: { width: 1440, height: 820 },
+    prepare: async (page) => {
+      const canvas = await openCanvas(page);
+      await fitBoard(page, canvas, { zoomOut: 1, pan: 110 });
+    },
+  },
+  {
+    name: "whiteboards/mind-map",
+    url: (seed) =>
+      `${mobileBoardPath(seed, demo.journeyId)}?element=journey-map`,
+    viewport: { width: 1440, height: 820 },
+    prepare: async (page) => {
+      const canvas = await openCanvas(page);
+      await fitBoard(page, canvas, { pan: 110 });
+    },
+  },
+  {
     name: "whiteboards/pen-styles",
     url: (seed) => boardPath(seed, "sketches", "?element=sketch-highlighter"),
     viewport: { width: 1440, height: 820 },
@@ -1339,6 +1514,7 @@ export default [
     url: (seed) => boardPath(seed, "planning"),
     prepare: async (page) => {
       await openCanvas(page);
+      await toolbar(page).getByRole("button", { name: "More tools" }).click();
       await page.getByTestId("whiteboard-tool-task").click();
       const dialog = page.getByRole("dialog", { name: "Add task cards" });
       await dialog.waitFor();
@@ -1423,11 +1599,43 @@ export default [
     prepare: async (page) => {
       await openCanvas(page);
       await page.getByRole("button", { name: "More board options" }).click();
-      await page.getByRole("menuitem", { name: "History" }).click();
+      await page
+        .getByRole("menuitem", { name: "History", exact: true })
+        .click();
       await page.getByText("Board history").first().waitFor();
       await page.waitForTimeout(800);
     },
     clip: { selector: '[data-slot="sheet-popup"]', pad: 0 },
+  },
+  {
+    name: "whiteboards/board-comments",
+    url: (seed) => mobileBoardPath(seed, demo.journeyId),
+    viewport: { width: 1440, height: 820 },
+    prepare: async (page) => {
+      const canvas = await openCanvas(page);
+      // The sheet covers the right of the canvas: keep the board at the left.
+      await fitBoard(page, canvas, { zoomOut: 3, pan: -150 });
+      await page
+        .getByRole("button", { name: /^Comments/ })
+        .first()
+        .click();
+      await page.getByText("Day two works.").first().waitFor();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "whiteboards/version-history",
+    url: (seed) => mobileBoardPath(seed, demo.journeyId),
+    viewport: { width: 1440, height: 820 },
+    prepare: async (page) => {
+      await openCanvas(page);
+      await page.getByRole("button", { name: "More board options" }).click();
+      await page
+        .getByRole("menuitem", { name: "Version history", exact: true })
+        .click();
+      await page.getByText("Before the workshop").first().click();
+      await page.waitForTimeout(1500);
+    },
   },
   // Share and export
   {
@@ -1484,7 +1692,7 @@ export default [
   {
     name: "whiteboards/help-dialog",
     url: (seed) => boardPath(seed, "planning"),
-    viewport: { width: 1440, height: 1400 },
+    viewport: { width: 1440, height: 1700 },
     prepare: async (page) => {
       const canvas = await openCanvas(page);
       await canvas.focus();

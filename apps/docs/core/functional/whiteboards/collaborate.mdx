@@ -1,6 +1,6 @@
 ---
 title: Collaborate on a board
-description: Edit a whiteboard together in real time, see each other's cursors and selections, follow someone's view, keep working offline, understand read-only boards and see who changed a board in its history
+description: Edit a whiteboard together in real time, see each other's cursors and selections, comment in threads, follow someone's view, keep working offline, understand read-only boards, see who changed a board in its history and bring back earlier versions
 ---
 
 Every board is live. When several people have it open, they all draw on the same canvas and see each other's changes as they happen, with nothing to save or refresh.
@@ -11,10 +11,36 @@ Every board is live. When several people have it open, they all draw on the same
 - You see each person's cursor with their name, in their own color, and the elements they selected are outlined in that color.
 - Everyone sees the [laser pointer](/core/functional/whiteboards/draw-and-write#eraser-and-laser-pointer), which makes it easy to point at something during a call.
 - **People on this board**, at the top right of the canvas, shows the avatars of everyone else on the board, one per person even with several tabs open.
+- The board's header shows the same people as a stack of avatars next to the sync badge, ringed in their cursor color: up to five, then **+N**. It stays visible on narrow screens and while the canvas tools are hidden.
 
 Two people can change different elements at the same moment without getting in each other's way. If they change the same element at once, the last change wins, and nothing else is lost.
 
+[Mind maps](/core/functional/whiteboards/mind-maps), [notes](/core/functional/whiteboards/draw-and-write#notes) and formatted [text](/core/functional/whiteboards/draw-and-write#text-and-labels) go further: several people can work inside the same one at once and everyone keeps their changes.
+
+- In a mind map, each topic is edited on its own: two people renaming, adding, moving or folding different topics both keep their changes, and the map lays itself out around its central topic again. Topics added under a topic someone else removed at the same time move up to the central topic, so nothing is lost.
+- In a note or a formatted text, you type straight into the shared words: collaborators see each letter as you type it, and people typing in different paragraphs, or even in the same sentence, all keep what they wrote.
+- Undo takes back only your own part. For example, undoing your note edit leaves the paragraph a colleague changed afterwards as they left it.
+
+Mind maps and notes on older boards work the same way from the first time someone edits them.
+
 **Undo** (`Ctrl` `Z`) and **Redo** (`Ctrl` `Shift` `Z` or `Ctrl` `Y`) go back through your own changes only. Your undo never takes back what someone else did, and only puts back the parts of an element you changed, so a colleague's later edits to the same element stay.
+
+## Comments
+
+Discuss a board in comment threads without changing it. The **Comments** button in the board's header shows how many threads are open and opens them in a side sheet.
+
+<Screenshot src="whiteboards/board-comments" alt="The Onboarding journey board with comment pins on a sticky note and on an empty spot, and the Comments sheet open with the Open, Resolved, Mine and All filters and Drop a pin: Theo Okafor's thread on the whole board, Priya Raman's thread on an element with a reaction and Sofia Duarte's reply, and Jonas Weber's thread pinned on the board" caption="Board comments: pins on the canvas, threads in the sheet." />
+
+- **On an element or a spot:** click **Drop a pin** in the sheet, then click the board. A pin on an element follows it when the element moves; a pin anywhere else stays where you dropped it. Esc cancels.
+- **On the whole board:** type in **Comment on the whole board…** at the bottom of the sheet.
+- Click a pin to open its thread; click a thread's line in the sheet to bring its pin into view.
+- Threads work as on pages: replies, `@`mentions, the eight reactions, **Resolve** and **Reopen**, edit and delete, and the **Open**, **Resolved**, **Mine** and **All** filters. See [Comment on a page](/core/functional/pages#comment-on-a-page).
+- If a pinned element is deleted, its thread stays, pinned where the comment was dropped.
+- Everyone on the board sees new threads, replies, reactions and resolves at once.
+
+Who hears about it: people mentioned in a comment, the people in a thread when someone replies, and the board's creator when a new thread starts. These notifications reach your Inbox and push notifications, and follow **Comments and mentions** in **Notify me about**.
+
+Commenting needs **Edit whiteboards**, and works on a locked board too. An archived board keeps its threads but takes no new comments. Comments stay inside the workspace: [public boards](/core/functional/whiteboards/share-and-export) never show them.
 
 ## Follow someone
 
@@ -32,6 +58,7 @@ The badge in the board's header shows whether your changes have reached the serv
 | --- | --- |
 | **Saved** | Everything you did is stored. |
 | **Not saved yet** | Your latest changes are on their way. |
+| **Syncing…** | You're back online and the changes you made offline are being sent. **Synced** shows for a moment once they're in. |
 | **Offline** | Your device has no connection. It shows as soon as your browser loses the network. Keep working; your changes are sent when you're back online. |
 | **Can't connect** | The board can't reach the server. Choose **Retry** to try again. |
 
@@ -41,9 +68,13 @@ The browser warns you before you close a tab with changes that haven't been sent
 
 If the connection drops while a board is open, you can keep drawing. Your changes sync when the connection returns and merge with what others did in the meantime.
 
+Margaya keeps a copy of each board you open on your device (in the browser's storage, or the desktop app's), so offline changes survive a reload, a closed tab or a restart and are sent the next time you open the board online. A board you opened before also opens from that copy, still editable, while the live board can't be reached. The copies are deleted when you sign out, when the board is deleted or you lose access to it, and when someone else opens a page or board in the same browser; Margaya keeps at most 50 pages and boards (about 64 MB) and removes the ones you opened longest ago first.
+
+Comments need the connection and can't be sent while you're offline.
+
 If the board was locked or archived while you were offline, or you can no longer edit it, your offline changes are not saved and a message says why, for example "The board was locked while you were offline, so your offline changes weren't saved."
 
-If the live board can't be reached at all, Margaya shows the last saved copy, read-only, with the banner "Can't reach the live board. Showing the last saved copy, read-only." Use **Retry** to reconnect.
+If the live board can't be reached at all and there is no copy on your device, Margaya shows the last saved copy, read-only, with the banner "Can't reach the live board. Showing the last saved copy, read-only." Use **Retry** to reconnect.
 
 ## Read-only boards
 
@@ -53,13 +84,13 @@ A board is read-only for you when:
 - the board is locked: the banner says who locked it, with **Unlock** if you may unlock it;
 - the board is archived: the banner says "This board is archived and read-only.", with **Restore** if you may restore it.
 
-On a read-only board you can still move around, zoom, search, follow people, use the laser pointer, copy elements, look at the history and export the board. The toolbar only offers **Select**, **Hand (pan)** and **Laser pointer**.
+On a read-only board you can still move around, zoom, search, follow people, use the laser pointer, copy elements, look at the history and export the board. The tool dock only offers **Select**, **Hand (pan)** and, under **More tools**, **Laser pointer**.
 
 ## History
 
 Choose **History** in **More board options** (the **…** button at the top right) to open **Board history**: what happened to the board, newest first.
 
-<Screenshot src="whiteboards/history" alt="The Board history panel for Launch planning, listing Elena Marsh's entries newest first: Changed the icon, Edited the board, Published the board to the web and Created the board, each with how long ago" caption="Board history shows who changed the board and when." />
+<Screenshot src="whiteboards/history" alt="The Board history panel for Launch planning, listing Elena Marsh's entries newest first: Edited the board, Published the board to the web, Changed the icon and Created the board, each with how long ago" caption="Board history shows who changed the board and when." />
 
 Each entry shows who did it, how long ago, and what changed: created the board, renamed it, changed its icon, locked or unlocked it, archived it or restored it from the archive, published it or stopped publishing it, moved it to the trash or restored it, and edited it. Hover the time to see the exact date. **Load more** shows older entries.
 
@@ -67,6 +98,20 @@ Each entry shows who did it, how long ago, and what changed: created the board, 
 - The history never shows the board's content, only who changed it and when.
 - Everyone who can open the board can see its history, and it updates while the panel is open.
 - A board deleted permanently takes its history with it. The workspace [audit log](/core/functional/audit-log) keeps those changes, including the permanent delete.
+
+## Version history
+
+Choose **Version history** in **More board options** to see earlier states of the board, compare them with the board as it is now and bring one back.
+
+<Screenshot src="whiteboards/version-history" alt="The Version history dialog of the Onboarding journey board: Save version at the top, Current board, the saved version Before the workshop and an automatic version, both by Elena Marsh, in the list, and a large preview of the selected version with This version and Current board to compare, and Delete and Restore" caption="Pick a version to preview it, compare it with the board, or restore it." />
+
+- **Automatic versions.** When someone edits a board after a pause, the board as it was before is kept as a version. During long sessions this happens at most every 10 minutes. Each version shows when the board was in that state and who edited it. Empty boards don't get versions.
+- **Save version.** Keep the board as it is now, with everyone's latest edits, as a version of your own. You can give it a name, such as "Before the workshop". Saved versions show their name and a **Saved** badge.
+- **Look and compare.** Every version has a preview. Select one to see it large, then switch between **This version** and **Current board** to compare them. Images show as placeholders in previews.
+- **Restore.** Select a version, then **Restore**. Everyone on the board sees the change at once, and others get a note saying who restored it. The board as it was before the restore is kept as a version, so you can go back, and the restore itself shows as a **Restored** version. Only elements that differ from the version change, so restoring the version the board already shows changes nothing.
+- **Delete.** You can delete versions you saved; admins can delete anyone's. Automatic and restored versions can't be deleted.
+
+A board keeps its 20 newest automatic and restored versions and its 20 newest saved versions; older ones are dropped. Everyone who can open the board can see and compare its versions, and the list updates while it is open. Saving and restoring need permission to edit the board, and a locked or archived board can't be restored until it is unlocked or restored. A board deleted permanently takes its versions with it.
 
 ## When something happens to the board
 

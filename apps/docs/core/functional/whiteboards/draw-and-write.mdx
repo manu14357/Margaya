@@ -5,50 +5,50 @@ description: The whiteboard tools one by one, the shape library, text, sticky no
 
 Everything on a board is an element: a shape, a sticky note, a piece of text, an arrow, a drawing, an image, a frame or a task card. This page walks through the tools that create them and the Style panel that changes them. Arrows have [their own page](/core/functional/whiteboards/arrows-and-connectors).
 
-<Screenshot src="whiteboards/empty-board" alt="A new empty board called Pricing page ideas, with the toolbar at the top of the canvas and the zoom, undo, minimap, background and help buttons in the bar at the bottom" caption="A new board: the toolbar at the top, the bottom bar below." />
+<Screenshot src="whiteboards/empty-board" alt="A new empty board called Pricing page ideas, with the zoom, undo, minimap, background and help buttons at the bottom left and the tool dock in the middle of the bottom edge" caption="A new board: the tool dock at the bottom, next to the zoom and history bar." />
 
-## The toolbar
+## The tool dock
 
-The toolbar sits at the top of the canvas. Pick a tool, then click or drag on the canvas. Hover a button to see its name and key.
+The tool dock sits in the middle of the bottom edge of the canvas. Pick a tool, then click or drag on the canvas. Hover a button to see its name and key. Tools with options (the pen, shapes and connectors) have a small arrow beside them; pressing the tool again while it's active opens the same options.
 
-<Screenshot src="whiteboards/toolbar" alt="The whiteboard toolbar with Select and Hand, then Shapes with its library arrow, Arrow, Line, Pen and Text, then Sticky note, Task card, Image and Frame, then Eraser and Laser pointer, and the Keep tool active lock at the end" caption="The toolbar, in five groups." />
+<Screenshot src="whiteboards/toolbar" alt="The whiteboard tool dock with Select and Hand, then Note, Pen with its options arrow, the last shape with its library arrow, the connector with its options arrow, Frame with its sizes arrow, Text, Media and Mind map, then More tools" caption="The tool dock." />
 
 | Tool | Keys | What it does |
 | --- | --- | --- |
 | **Select** | `V` or `1` | Select, move, resize and rotate elements. Drag on empty canvas to select everything in a box. |
 | **Hand (pan)** | `H`, or hold `Space` | Move around the board. |
-| **Shapes** | `Shift` `S` opens the library | Draws the last shape you picked. The arrow beside the button opens the [shape library](#shapes-and-the-shape-library). |
-| Rectangle, diamond, ellipse | `R` or `2`, `D` or `3`, `O` or `4` | Pick one of the three classic shapes for the **Shapes** button. |
-| **Arrow** | `A` or `5` | Draw an arrow. See [Arrows and connectors](/core/functional/whiteboards/arrows-and-connectors). |
-| **Line** | `L` or `6` | Draw a line without arrowheads. |
-| **Pen** | `P` or `7` | Draw freehand with a pen, marker or highlighter. See [Pens](#pens). |
-| **Text** | `T` or `8` | Click to type text. |
-| **Sticky note** | `S` | Click or drag to place a sticky note. |
-| **Task card** | | Add cards of the project's tasks. See [Work with tasks](/core/functional/whiteboards/tasks). |
-| **Image** | `9` | Pick a PNG, JPEG, GIF or WebP image to place on the board. |
-| **Frame** | `F` | Drag to draw a frame that holds other elements. |
-| **Eraser** | `E` or `0` | Drag over pen strokes to rub out the part you touch, or over other elements to remove them. |
-| **Laser pointer** | `K` | Point at something. The trail fades, and everyone on the board sees it. |
-| **Keep tool active** | `Q` | Keep the current tool after you draw, instead of going back to **Select**. |
+| **Note** | `N` | Click to place a note card of formatted text, or drag to set its width. See [Notes](#notes). |
+| **Pen** | `P` or `7` | Draw freehand with a pen, marker or highlighter, or pick the eraser. The button shows the pen in hand, in its color. See [Pens](#pens). |
+| Shape | `Shift` `S` opens the library | Draws the last shape you picked, in its look. The arrow beside the button opens the [shape library](#shapes-and-the-shape-library). |
+| Rectangle, diamond, ellipse | `R` or `2`, `D` or `3`, `O` or `4` | Pick one of the classic shapes for the shape button. |
+| Connector | `C` | Draws the last connector, an **Arrow** (`A` or `5`) or a **Line** (`L` or `6`). Press `C` again to switch the line type of the next connectors: straight, curved, elbow. See [Arrows and connectors](/core/functional/whiteboards/arrows-and-connectors). |
+| **Frame** | `F` | Drag to draw a frame that holds other elements, or pick a size first from the frame button's options. See [Frames](#frames). |
+| **Text** | `T` or `8` | Click to type text, with the same formatting as notes. |
+| **Media** | | Add an image, a file or a link card. `9` picks an image straight away. See [Files and link cards](#files-and-link-cards). |
+| **Mind map** | | Start a mind map. |
+| **More tools** | | **Sticky note** (`S`), **Task card** (see [Work with tasks](/core/functional/whiteboards/tasks)), **Laser pointer** (`K`) and **Keep tool active** (`Q`). |
+| **Eraser** | `E` or `0` | In the pen's options. Drag over pen strokes to rub out the part you touch, or over other elements to remove them. |
 
-After you draw a shape, a sticky note, text or a frame, the board switches back to **Select**, so you can move what you just made. The **Hand (pan)**, **Pen**, **Eraser** and **Laser pointer** tools stay active, because you usually use them several times in a row. Turn on **Keep tool active** (the lock at the end of the toolbar, or `Q`) to keep any tool until you pick another one. `Esc` returns to **Select**.
+After you draw a shape, a sticky note, text or a frame, the board switches back to **Select**, so you can move what you just made. The **Hand (pan)**, **Pen**, **Eraser** and **Laser pointer** tools stay active, because you usually use them several times in a row. Turn on **Keep tool active** (under **More tools**, or `Q`) to keep any tool until you pick another one. `Esc` returns to **Select**.
 
-On a read-only board the toolbar only offers **Select**, **Hand (pan)** and **Laser pointer**.
+On a phone the dock keeps **Select**, **Hand (pan)**, **Pen**, **Note**, **Text**, the shape and the connector, and folds the other tools into **More tools**. On a read-only board the dock only offers **Select**, **Hand (pan)** and, under **More tools**, **Laser pointer**.
 
 ## Shapes and the shape library
 
 Drag on the canvas to draw a shape, or click to place one at its default size. Hold `Shift` while you drag to keep the proportions (a square, a circle), and `Alt` to draw from the center outwards.
 
-The shape library holds 25 shapes in four groups. Open it with the arrow beside the **Shapes** button, or press `Shift` `S`.
+The shape library holds 26 shapes in four groups. Open it with the arrow beside the shape button, press the shape button again, or press `Shift` `S`. At its top, pick the **Look** of new shapes, **Clean** or **Hand-drawn** (the library's shapes show that look), and their **Background** color.
 
-<Screenshot src="whiteboards/shape-library" alt="The shape library open under the toolbar, with a Search shapes field and the Basic, Polygons and Arrows groups of shapes" caption="The shape library. Scroll it for the Symbols group." />
+<Screenshot src="whiteboards/shape-library" alt="The shape library open above the tool dock, with the Clean and Hand-drawn looks, the Background colors, a Search shapes field and the Basic, Polygons and Arrows groups of shapes" caption="The shape library. Scroll it for the Symbols group." />
 
-- **Basic**: rectangle, ellipse, diamond, triangle, right triangle, parallelogram, trapezoid, cylinder and document.
+- **Basic**: rectangle, rounded rectangle, ellipse, diamond, triangle, right triangle, parallelogram, trapezoid, cylinder and document.
 - **Polygons**: pentagon, hexagon, octagon, star, plus and cross.
 - **Arrows**: right, left, up, down and double arrows, and a chevron.
 - **Symbols**: heart, cloud, speech bubble and moon.
 
-Type in **Search shapes** to find a shape by name, and press `Enter` to pick the first match. The **Shapes** button then draws that shape until you pick another one. If nothing matches, the library says "No shapes match".
+Type in **Search shapes** to find a shape by name, and press `Enter` to pick the first match. The shape button then shows and draws that shape until you pick another one. If nothing matches, the library says "No shapes match".
+
+Every shape can hold centered text: double-click it to write. Its outline color, width and style, its background and its **Sketchiness** (**Clean**, **Light** or **Rough**, finer than the library's **Look**) are in the [Style panel](#the-style-panel). A **Rectangle** has sharp corners and a **Rounded rectangle** round ones; changing **Corners** in the Style panel switches between the two.
 
 To swap the outline of shapes you have already drawn, select them and choose **Change shape** in the Style panel or the right-click menu. The text, colors, size and connected arrows stay. To place a shape at a precise spot, right-click empty canvas and choose **Add shape**.
 
@@ -59,7 +59,17 @@ To swap the outline of shapes you have already drawn, select them and choose **C
 - `Enter` inside the text starts a new line. `Esc` or `Ctrl` `Enter` finishes editing.
 - Double-click a frame's name to rename the frame.
 
-Text grows with what you type, and its box fits the words again when you change the font or font size. While you type in Japanese, Chinese or another language that uses an input method, `Esc` and `Enter` go to the input method first. Pick its **Font** (**Hand**, **Sans** or **Mono**), **Font size** (**S**, **M**, **L** or **XL**) and **Text align** (**Left**, **Center** or **Right**) in the Style panel. One element holds up to 20,000 characters.
+Text grows with what you type, and its box fits the words again when you change the font or font size. Drag a side handle to give it a fixed width: it then wraps inside that width.
+
+Text made with the **Text** tool, and every [note](#notes), can be formatted. A bar above the words while you type offers the block type (**Text**, **Heading 1** to **Heading 6**, **Bulleted list**, **Numbered list**, **To-do list**, **Quote** and **Code block**) and **Bold**, **Italic**, **Underline**, **Strikethrough**, **Inline code** and **Link**. Markdown-style shortcuts work too: type `#` to `######` and a space for a heading, `-` or `*` for a bulleted list, `1.` for a numbered list, `[ ]` for a to-do, `>` for a quote and three backticks for a code block, and `**bold**`, `*italic*`, `~~strikethrough~~` or `` `code` `` around words. `Tab` and `Shift` `Tab` indent and outdent list items. `Ctrl` `B`, `Ctrl` `I` and `Ctrl` `U` work as in pages. Older plain texts keep their words and can be formatted the next time you edit them. While you type in Japanese, Chinese or another language that uses an input method, `Esc` and `Enter` go to the input method first. Pick its **Font** (**Hand**, **Sans** or **Mono**), **Font size** (**S**, **M**, **L** or **XL**) and **Text align** (**Left**, **Center** or **Right**) in the Style panel. One element holds up to 20,000 characters.
+
+## Notes
+
+A **note** (`N`) is a card for longer, formatted writing: meeting notes, a brief or a checklist. Click to place one, or drag to set its width. It opens for typing right away, with the formatting bar described in [Text and labels](#text-and-labels), and grows taller as you write. Its height always follows its words; drag a side handle to make it wider or narrower.
+
+<Screenshot src="whiteboards/note" alt="The Onboarding journey board with a selected white note, What testers told us, inside a Research frame next to two sticky notes, and the Style panel at the left with Text color, Note color, Corners, Font, Font size, Text align, Opacity and Shadow" caption="A note selected, with its Style panel." />
+
+In the Style panel, pick a **Note color** (white, yellow, orange, pink, green, blue, purple or gray, or a **Custom color**), **Corners** and a **Shadow** (**None**, **Soft**, **Float** or **Paper**), as well as the **Text color**, **Font**, **Font size** and **Text align** of its words. Ticked to-dos show crossed out. Notes show the same way in PNG and SVG exports and on published boards, and their words count as board text, so search and AI find them. A new note you leave empty is not kept.
 
 ## Sticky notes
 
@@ -69,15 +79,17 @@ Sticky notes can become real tasks of the project. See [Turn sticky notes into t
 
 ## Pens
 
-The **Pen** tool draws freehand. The **Pen style** row at the top of the Style panel, shown while the **Pen** tool is active or drawings are selected, has three styles:
+The **Pen** tool draws freehand. Open the pens with the arrow beside the **Pen** button, or press **Pen** again while it's active: pick **Pen**, **Marker**, **Highlighter** (`Shift` `P`) or **Eraser**, then a **Color** and a **Width** (**Thin**, **Medium**, **Bold** or **Extra bold**). The **Pen style** row at the top of the Style panel, shown while the **Pen** tool is active or drawings are selected, offers the same three styles:
 
 - **Pen**: a smooth stroke that follows stylus pressure. Without a stylus, Margaya simulates the pressure so the line still looks hand-drawn.
 - **Marker**: a broad stroke of even width.
-- **Highlighter**: a wide, see-through stroke that lets what is under it show. It starts in yellow, and keeps its own color and width apart from the other pens.
+- **Highlighter**: a wide, see-through stroke that lets what is under it show. It starts in yellow, with bright see-through colors of its own.
+
+Each pen keeps its own color and width, apart from the other pens and from the outline of shapes, so the pen stays black while the highlighter stays yellow.
 
 <Screenshot src="whiteboards/pen-styles" alt="The Hero sketches board with three wavy strokes labelled Pen, Marker and Highlighter, the highlighter stroke selected and the Style panel showing Pen style with Highlighter picked and the highlighter colors" caption="The Pen style row, with a highlighter stroke selected." />
 
-The toolbar's **Pen** button shows the style that new strokes get, and the board remembers the last style you picked. Select drawings to see their style, or to change it. **Stroke** and **Stroke width** set the color and thickness.
+The dock's **Pen** button shows the pen that new strokes get, in its color. Your last pen, colors and widths are remembered on this device for your account, as are the last shape, look and connector. Select drawings to see their style, or to change it. **Stroke** and **Stroke width** set the color and thickness.
 
 On a touch screen, the **Pen style** row also has **Draw with pen only**, so fingers only pan and zoom while the stylus draws. See [Draw with a stylus](/core/functional/whiteboards/phones-tablets-and-desktop#draw-with-a-stylus) for palm rejection and the stylus's eraser end.
 
@@ -91,11 +103,11 @@ On a touch screen, the **Pen style** row also has **Draw with pen only**, so fin
 
 Put an image on the board in any of these ways:
 
-- Pick **Image** (`9`) in the toolbar and choose a file. It lands in the middle of your view.
+- Pick **Media** in the tool dock and choose **Image**, or press `9`, and choose a file. It lands in free space near the middle of your view, so things you add one after another (images, files, link cards, page and task cards) sit side by side rather than on top of each other.
 - Paste an image you copied (`Ctrl` `V`).
 - Drag image files from your computer and drop them on the canvas.
 
-Only PNG, JPEG, GIF and WebP images can go on a board, with the same size limits as task attachments. Pasting or dropping any other kind of file, such as an SVG or a PDF, says "Only PNG, JPEG, GIF and WebP images can go on a board". "Uploading image…" shows while the file uploads. Images are stored with your server's file uploads, so they need [object storage or local uploads](/core/installation/object-storage-and-image-uploads) to be set up; otherwise adding one fails with an error.
+Only PNG, JPEG, GIF and WebP images show as pictures, with the same size limits as task attachments. Dropping any other kind of file, such as an SVG or a PDF, adds it as a [file card](#files-and-link-cards) instead. "Uploading image…" shows while the file uploads. Images are stored with your server's file uploads, so they need [object storage or local uploads](/core/installation/object-storage-and-image-uploads) to be set up; otherwise adding one fails with an error.
 
 ### Crop an image
 
@@ -109,9 +121,24 @@ To crop an image, double-click it, press `Enter` with it selected, or choose **C
 
 One undo takes back the whole crop. **Reset crop** shows the whole image again. Cropping never changes the uploaded file, so you can always widen the crop later.
 
+## Files and link cards
+
+**Media** in the tool dock also adds:
+
+- **File**: choose one or more files of any kind (up to 10 at a time). Each becomes a file card with its name, size and type. Dropping files that are not images on the canvas does the same. Double-click a card, or choose **Download** in the Style panel, to download the file under its own name. Files have the same size limits and storage needs as images, and they are always downloaded, never opened inside the board.
+- **Link card**: enter a web address and, if you like, a title. Without a title, Margaya reads the page's title and description for the card (your server can turn this off). Double-click a card, or choose **Open link** in the Style panel, to open the page in a new tab. Change a card's address or title in the Style panel.
+
+On a published board, file cards still download and link cards still open.
+
 ## Frames
 
 A **frame** (`F`) is a named area of the board, such as a column of a retrospective or a sprint's backlog. Drag to draw one, then double-click its name to rename it.
+
+To draw a frame of a set size, open the options of the **Frame** button in the dock (press it again, or its arrow) and pick a size before you draw: **Square (1:1)**, **Standard (4:3)**, **Widescreen (16:9)**, **A4 portrait**, **A4 landscape** or **Mobile**, each with its size. A click then places a frame of that size centered where you clicked, and a drag draws one in the same proportions. **Custom size** (the default) draws any size. The board remembers your pick on this device.
+
+<Screenshot src="whiteboards/frame-presets" alt="The frame sizes menu open above the tool dock, listing Custom size (Draw any size), Square (1:1) 800 × 800, Standard (4:3) 1024 × 768, Widescreen (16:9) 1280 × 720, A4 portrait 794 × 1123, A4 landscape 1123 × 794 and Mobile 390 × 844" caption="Pick a frame size before you draw." />
+
+Afterwards, the Style panel sets its **Background** and its **Frame size**: **Square (1:1)**, **Standard (4:3)**, **Widescreen (16:9)**, **A4 portrait**, **A4 landscape**, **Mobile**, or any width and height you type. Resizing keeps the frame's top-left corner in place. Frames are the slides of [Present](/core/functional/whiteboards/canvas-and-navigation), so a 16:9 frame fills a widescreen display.
 
 Elements you place inside a frame belong to it: they move with the frame, are cut off at its edges, and are deleted with it. Drag an element out of the frame to take it out. Frame names count as board text, so search finds them.
 
@@ -167,18 +194,19 @@ Select one or more elements, or pick a drawing tool, to show the **Style** panel
 | --- | --- |
 | **Stroke** (**Text color** for text) | The outline or text color: black, red, green, blue, orange, purple, teal or gray, or a **Custom color**. |
 | **Background** | The fill color of a shape: none, red, green, blue, yellow, purple, teal or gray, or a custom color. |
-| **Note color** | The color of sticky notes. |
+| **Note color** | The color of sticky notes and notes. |
+| **Shadow** | The shadow under a note: **None**, **Soft**, **Float** or **Paper**. |
 | **Fill** | **Solid**, **Hatch**, **Cross-hatch** or **None**. |
 | **Stroke width** | **Thin**, **Medium**, **Bold** or **Extra bold**. |
 | **Stroke style** | **Solid**, **Dashed** or **Dotted**. |
 | **Sketchiness** | **Clean**, **Light** or **Rough**, from exact lines to a hand-drawn look. |
-| **Corners** | **Sharp**, **Round** or **Rounder**, for rectangles. |
+| **Corners** | **Sharp**, **Round** or **Rounder**, for rectangles and notes. |
 | **Font**, **Font size**, **Text align** | For anything with text. |
 | **Line type**, **Arrowheads** | For arrows and lines. See [Arrows and connectors](/core/functional/whiteboards/arrows-and-connectors). |
 | **Opacity** | From 10% to fully opaque. |
 | **Layers**, **Align**, **Actions** | Stacking, alignment, and **Duplicate**, **Group**, **Ungroup**, **Lock**, **Edit link** and **Delete**. |
 
-Below these, the panel shows **Crop image** for an image, **Turn into a task** for sticky notes and **Make dependency** for an arrow between two task cards.
+Below these, the panel shows **Frame size** for a frame, **Download** for a file card, the address, title and **Open link** of a link card, **Crop image** for an image, **Turn into a task** for sticky notes and **Make dependency** for an arrow between two task cards.
 
 **Copy style** (`Ctrl` `Alt` `C`) and **Paste style** (`Ctrl` `Alt` `V`) copy the colors, stroke, font and other style of one element onto others.
 
@@ -186,7 +214,7 @@ Below these, the panel shows **Crop image** for an image, **Turn into a task** f
 
 Right-click an element, or press and hold it on a touch screen, for the actions that fit it: **Cut**, **Copy**, **Paste**, **Duplicate**, **Edit text**, **Copy style**, **Paste style**, the layer and group actions, **Flip horizontally** and **Flip vertically**, **Lock** or **Unlock**, the link actions and **Delete**, plus **Change shape**, **Crop image**, **Open task**, **Turn into a task** or **Make dependency** where they apply.
 
-<Screenshot src="whiteboards/context-menu" alt="The right-click menu of the Launch review rectangle on the Launch planning board, with Cut, Copy, Paste, Duplicate, Change shape, Edit text, Copy style, Paste style, the layer actions, Group, the flip actions, Lock, Edit link, Copy link to element and Delete" caption="The right-click menu of a shape." />
+<Screenshot src="whiteboards/context-menu" alt="The right-click menu of the Launch review rectangle on the Launch planning board, with Cut, Copy, Paste, Duplicate, Change shape, Edit text, Copy style, the layer actions, the flip actions, Lock, Edit link, Copy link to element and Delete, each with its shortcut" caption="The right-click menu of a shape." />
 
 Right-click empty canvas for **Paste**, **Add shape**, **Select all**, **Zoom to fit**, **Reset zoom**, **Snap to grid**, **Snap to objects** and **Keyboard shortcuts**.
 

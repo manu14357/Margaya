@@ -11,23 +11,57 @@ Pages is a project feature and is **on by default**. To change it, open the proj
 
 ## The Pages tab
 
-Open the project's **Pages** tab. The list has three tabs:
+Open the project's **Pages** tab. The list has four tabs:
 
 - **Public** - pages everyone in the project's workspace with page access can see.
 - **Private** - your own private pages. Nobody else sees them.
+- **Journal** - your own daily journal in this project. See [Daily journal](#daily-journal).
 - **Archived** - archived pages, ready to restore or delete. **Recently deleted** on this tab opens the pages you deleted, in the project's settings.
 
 To the right of the tabs:
 
 - The **search** icon opens a field that matches page titles. **Escape** clears the text; a second **Escape** closes the field.
 - The sort menu offers **Last edited** (the default), **Created** and **Name**, ascending or descending. Your choice is remembered in your browser.
-- **Filters** narrows the list by **Favorites**, **Created by** (the page owner) and **Created date** (**Today**, **Last 7 days**, **Last 30 days** or **Older than 30 days**). The menu has its own search, and the button shows how many filters are in use.
+- **Filters** narrows the list by **Favorites**, **Created by** (the page owner), **Tags** (pages with any of the chosen tags) and **Created date** (**Today**, **Last 7 days**, **Last 30 days** or **Older than 30 days**). The menu has its own search, and the button shows how many filters are in use.
 
 Filters in use appear as chips under the tabs. Each chip has an **×** to remove that filter, and **Clear all** removes them all. When nothing matches, **Clear filters** resets the search and the filters.
 
-Each row shows the page's icon, title and parent path, when it was edited (or archived), whether it is public or private, its owner, a star to add it to your favorites, and the page menu. A lock marks locked pages. On narrow screens the owner is hidden.
+Each row shows the page's icon, title and parent path, its first two tags (on wider screens), when it was edited (or archived), whether it is public or private, its owner, a star to add it to your favorites, and the page menu. A lock marks locked pages. On narrow screens the owner is hidden.
 
-<Screenshot src="pages/pages-list" alt="The Pages tab of Website relaunch with the Public, Private and Archived tabs, search, sort and Filters, listing Content migration notes in Relaunch plan and Relaunch plan" caption="The project's pages, with each page's parent, owner and visibility." />
+<Screenshot src="pages/pages-list" alt="The Pages tab of Website relaunch with the Public, Private, Journal and Archived tabs, search, Last edited and Filters, listing six pages with their tags, such as Relaunch plan tagged Launch and Spec and Homepage messaging tagged Research, and Content migration notes in Relaunch plan" caption="The project's pages, with each page's parent, tags, owner and visibility." />
+
+## Tags
+
+Tags group pages across every project of the workspace. Each tag has a name and a color, and the color always comes with the name, so nothing depends on color alone.
+
+- **Tag a page.** Under the page title, choose **Add tag** (or the tag icon when the page already has tags), then tick tags or type a new name and press **Enter** to create it. The **×** on a tag removes it from the page. You need edit access to the page; two people tagging the same page at once both keep their tags.
+- **Filter by tag.** In the Pages list, **Filters** → **Tags** keeps pages carrying any of the chosen tags.
+- **Manage tags.** **Manage tags** (in the tag picker or the Filters menu) lists every tag of the workspace. Rename a tag or pick another color and the change shows on every page at once. Admins can delete a tag: it comes off every page and out of every collection rule.
+- **Search.** Searching for a tag's name (with or without a leading `#`) also finds the pages carrying it.
+
+<Screenshot src="pages/tags" alt="The Launch and Spec tags under the Relaunch plan title, with the tag picker open: a Search or create a tag field, Launch and Spec ticked, Meeting notes and Research unticked, and Manage tags" caption="Tick tags in the picker, or type a new name to create one." />
+
+## Daily journal
+
+Each person keeps one journal entry per day in each project. An entry is a normal page: you can write, link, comment, tag and share it like any other.
+
+- **Today's journal.** In the Pages tab, open the menu next to **New page** and choose **Today's journal**, or pick **Today's journal** in the sidebar while a project's pages are open. The entry for today (in your own time zone) opens, and it is created the first time.
+- **Jump between days.** The **Journal** tab shows a calendar; days with an entry are bold and underlined. Pick a day to open its entry or start one, use the arrows for the previous and next day, and **Go to today** to come back. Your latest entries are listed below. On an entry, the line under the title shows its day with arrows and **Calendar**.
+- **Private by default.** New entries are private. Make one public to share it; it then shows in the **Public** tab for others. Journal entries stay out of the page tree and the **Private** tab, so daily notes never crowd your other pages.
+- **Date chips.** A date in page text links to your journal for that day. While editing, the chip's calendar has **Open my journal for this day**.
+
+<Screenshot src="pages/journal" alt="The Journal tab of Website relaunch: a November calendar with today selected and the 25th and 27th underlined as days with entries, Go to today, the entry for Saturday, November 28 with Open, and Recent entries listing three days" caption="The Journal tab: a calendar of your entries and the latest ones." />
+
+## Collections
+
+A collection is your own saved list of pages from every project in the workspace. Collections show in the sidebar of the **Pages** destination, under **Collections**; nobody else sees yours.
+
+- **Create one.** Choose **+** next to **Collections**, name it and set rules: **Tagged with** (any or all of the chosen tags), **Created by**, **In projects** and **Updated** (any time, or the last 7, 30 or 90 days). A page must match every rule you set. With no rules, the collection holds only the pages you add by hand.
+- **Add or leave out pages.** On a page, the collection icon next to its tags adds the page to a collection by hand. In the collection, the remove button next to a page takes it out; a page that matched the rules is left out from then on, and **Bring them back** restores the pages you left out.
+- **Live.** Collections update as pages are tagged, edited, moved, archived or deleted. They only list pages you can open and leave out archived ones; at most 200 pages show, most recently edited first.
+- **Edit rules** and the trash icon in the collection's header change or delete it. Deleting a collection never touches its pages.
+
+<Screenshot src="pages/collection" alt="The Launch docs collection open from Collections in the Pages sidebar, listing Launch tracker, Relaunch plan, Launch runbook and Content migration notes with their project and Launch tag, and Edit rules and the delete button in the header" caption="A collection lists matching pages from every project." />
 
 ## Create a page
 
@@ -85,27 +119,49 @@ Moving needs permission to manage the page, and the page must not be locked or a
 
 ## Write in the editor
 
-Click into the page and write. The placeholder reads "Write something, or press / for commands", and an empty line you are on shows "Type '/' for commands".
+Click into the page and write. The placeholder reads "Write something, or press / for commands", and an empty line you are on shows "Type '/' for commands". Click (or tap) the space below the last block to keep writing at the end; when the page ends with a card, embed, database or table, that adds an empty line after it.
 
 The page header holds the page switcher (after the project name) and, on the right, who is here, the sync state, **Lock**, the favorite star, [**Watch page**](#watch-a-page), **Copy link** and the page menu.
 
-**Formatting toolbar.** On wider screens an editable page has a toolbar above the text: a **Text style** menu (Text, Heading 1, Heading 2, Heading 3), then **Bold**, **Italic**, **Underline**, **Strikethrough** and **Inline code**, the three lists, **Quote**, **Code block** and **Callout**, and **Link**, **Table**, **Image** and **Divider**. On narrower screens the blocks and inserts move into **More formatting**. Hover a button to see its keyboard shortcut. Use the arrow keys to move between the toolbar's buttons. To hide the toolbar, turn off **Formatting toolbar** in the page menu; your choice is saved to your account. The toolbar is not shown on read-only, locked or archived pages.
+**Formatting toolbar.** On wider screens an editable page has a toolbar above the text: a **Text style** menu (Text and Heading 1 to 6), then **Bold**, **Italic**, **Underline**, **Strikethrough** and **Inline code**, the three lists, **Quote**, **Code block** and **Callout**, and **Link**, **Table**, **Image** and **Divider**. On narrower screens the blocks and inserts move into **More formatting**. Hover a button to see its keyboard shortcut. Use the arrow keys to move between the toolbar's buttons. To hide the toolbar, turn off **Formatting toolbar** in the page menu; your choice is saved to your account. The toolbar is not shown on read-only, locked or archived pages.
 
-<Screenshot src="pages/editor" alt="The Relaunch plan page with the formatting toolbar above it: the Text style menu, text marks, lists, quote, code block, callout, link, table, image and divider buttons, and the outline bars at the right edge" caption="The formatting toolbar sits above an editable page." />
+<Screenshot src="pages/editor" alt="The Relaunch plan page with the Page and Canvas switch in the header, the formatting toolbar above the page (the Text style menu, text marks, lists, quote, code block, callout, link, table, image and divider buttons), the Launch and Spec tags under the title, and the outline bars at the right edge" caption="The formatting toolbar sits above an editable page." />
 
-**Slash menu.** Type `/` and filter by name:
+**Slash menu.** Type `/` and filter by name or by a short alias such as `h2`, `hr` or `todo`; the best match is highlighted first. Use the Up and Down arrows (Home and End jump to the ends), Enter or Tab to choose, and Escape to close. Items with an arrow open a submenu: press Enter or the Right arrow to open it, and the Left arrow or Escape to go back. Searching also finds a submenu's items directly, for example `/red`.
 
 | Group | Commands |
 | --- | --- |
-| Text | Text, Heading 1, Heading 2, Heading 3 |
-| Lists | Bulleted list, Numbered list, To-do list |
-| Insert | Quote, Callout, Code block, Divider, Table (3 by 3), File, Link to page |
+| Basic | Text, Heading 1, Heading 2, Heading 3, Other headings (Heading 4 to 6), Code block, Quote, Divider, Callout |
+| List | Bulleted list, Numbered list, To-do list, Toggle list |
+| Style | Bold, Italic, Underline, Strikethrough, Inline code, Text colour, Highlight |
+| Align | Align left, Align center, Align right |
+| Page | Link to page, New sub-page, Link to task |
+| Content & media | Table (3 by 3), File, Image, Bookmark, Embed, Equation, Inline equation, Mermaid diagram |
+| Date | Today, Tomorrow, Yesterday, Pick a date |
+| Database | Table view, Kanban view, Calendar view |
+| Actions | Move up, Move down, Duplicate, Delete, Copy link to block |
 
-**Formatting.** Select text to open the formatting bubble menu: a **Text** menu to turn the block into a heading or back into text, then link and the text marks. The shortcuts shown in the slash menu also work, for example Ctrl+Alt+1 for Heading 1.
+The AI, Whiteboard elements and Database groups appear when those features add commands. The Style commands apply to what you type next; to style existing text, select it and use the bubble menu.
 
-**Code blocks.** Hover a code block to pick its language and copy it. A code block set to `mermaid` renders as a diagram.
+**Markdown shortcuts.** At the start of a line, type a pattern followed by a space: `#` to `######` for Heading 1 to 6, `>` for a quote, `-` or `*` for a bulleted list, `1.` for a numbered list, `[]` or `[x]` for a to-do, `>>` for a toggle list, and three backticks for a code block. Three dashes (`---`) make a divider. Inline, `**bold**`, `*italic*`, `~~strikethrough~~` and backticks for inline code work as you type.
 
-**Embeds.** Paste a YouTube link and choose **Embed video** or **Keep as link**.
+**Formatting.** Select text to open the formatting bubble menu: a **Text** menu to turn the block into a heading (1 to 6) or back into text, a **Colour** menu, then link and the text marks. The shortcuts shown in the slash menu also work, for example Ctrl+Alt+1 to Ctrl+Alt+6 for the headings and Ctrl+Alt+0 for text.
+
+**Text colour and highlight.** The **Colour** menu has ten text colours and ten background highlights (gray, brown, red, orange, yellow, green, teal, blue, purple and pink), plus **Default text** and **No highlight**. The colours adjust to the light and dark themes. In markdown, coloured text is written as `<margaya-color color="red">text</margaya-color>` and highlighted text as `<margaya-highlight color="yellow">text</margaya-highlight>`; other markdown readers show the plain text.
+
+**Alignment.** Paragraphs and headings can be aligned left, center or right from the slash menu, from the block handle's **Align** menu, or with Ctrl+Shift+L, Ctrl+Shift+E and Ctrl+Shift+R. In markdown an aligned block has a hidden `<!-- margaya-align: center -->` comment on the line above it. Alignment inside a list item is kept in the page but not in its markdown.
+
+**Toggle lists.** A toggle list has a summary line with a triangle before it, and everything under the summary folds away. Click the triangle to open or close it. Press Enter at the end of the summary to start writing under it (or, when it is closed, to start a new toggle below it), and Backspace at the start of the summary to turn the toggle back into plain blocks. Opening or closing a toggle is saved for everyone editing the page; on read-only and public pages it only changes your own view. In markdown a toggle is an HTML `<details>` element with a `<summary>`, which GitHub also shows as a collapsible section.
+
+**Code blocks.** Hover a code block to pick its language and copy it. A code block set to `mermaid` renders as a diagram. While the source has a mistake, the message from the diagram parser shows under the block, and the diagram comes back as soon as the source is valid.
+
+**Embeds.** Paste a video link from YouTube, Vimeo, Loom or Dailymotion, or a link to an audio or video file (such as `.mp4`, `.webm`, `.mp3` or `.wav`), and choose **Embed video** or **Keep as link**. **Embed** in the slash menu asks for the link instead. Videos from those sites play in the site's own player; files play in the browser's player. Any other link stays a link: pages never frame other websites.
+
+**Bookmarks.** Choose **Bookmark** and paste a link to turn it into a card with the page's title, description, site name, icon and preview image. Margaya's server reads the linked page once, when you make the card, and the card keeps what it found, so readers never contact the site except to load its icon and image. The server only reads public `http` and `https` pages on the standard ports, follows at most 3 redirects, and stops after 256 KB or 8 seconds; a link it can't read still becomes a card showing its address, and Margaya says so: use **Refresh preview** on the card to try again. Hover a card for **Open link**, **Refresh preview** and **Turn into link**. On a published page the card shows what it stored. Turning off `MARGAYA_LINK_TITLE_FETCH` also turns off previews. In markdown a card is a `<margaya-bookmark url="…" title="…" />` tag.
+
+**Equations.** Choose **Equation** for a displayed equation, or **Inline equation** for maths inside a sentence, and write TeX, for example `\frac{a}{b}` or `e^{i\pi} + 1 = 0`; a live preview shows under the field. In a block, Ctrl+Enter (Cmd+Enter on a Mac) finishes and Escape puts the old equation back; inline, Enter finishes. Click an equation, or select it and press Enter, to edit it again. You can also type `$$` and a space on an empty line for a block, or `$x^2$` in a sentence for inline maths. In markdown a block is written between `$$` lines and inline maths between single dollars; a dollar followed by a space or a digit (as in prices) stays text.
+
+**Dates.** The Date group inserts **Today**, **Tomorrow** or **Yesterday** as a date chip, or **Pick a date** to choose one on a calendar. A chip shows the day in each reader's language and date format; click it to change the day. In markdown a chip is `<margaya-date date="2026-11-27"></margaya-date>`.
 
 **Uploads.** Choose **File** in the slash menu to attach a file. Images appear inline and other files appear as attachment cards. Uploads use the same size limits as task attachments. Click a card to [preview the file](/core/functional/file-preview) without leaving Margaya: PDFs, documents, spreadsheets, slides, pictures, code, archives, 3D models, audio and video all open in place. The arrows, or the Left and Right arrow keys, step through every image and file of the page. The preview also has **Open in new tab**, **Download** and **Copy link**; Ctrl-click (Cmd-click on a Mac) or middle-click a card to open the file in a new browser tab instead.
 
@@ -120,15 +176,107 @@ The page header holds the page switcher (after the project name) and, on the rig
 
 **Images.** Click an image to select it. Drag the handles on its sides to resize it, or focus the right handle and use the arrow keys (Home and End jump to the smallest and full width). The toolbar above the image aligns it left, center or right, resets it to its original size, opens it full screen and downloads it. Double-click an image to open it full screen; in read-only views a single click does. The full-screen view zooms (the buttons, or `+`, `-` and `0`) and has a **Download** button. Width is stored as a share of the text column, so an image keeps its proportions on any screen and in print. An image with a width or alignment is written to markdown as an `<img>` tag (`width="50%"`, `data-align="center"`); other images stay `![alt](url)`.
 
-**Move blocks.** Hover a block, or put the cursor in it, and a handle appears to its left. Drag the handle to move the block. Click it for **Move up**, **Move down**, **Duplicate** and **Delete**. From the keyboard, **Alt+Shift+Up** and **Alt+Shift+Down** move the current block and **Alt+Shift+M** opens its menu. The handle acts on whole top-level blocks: a list or table moves as one. The handle is hidden on read-only pages and on small touch screens.
+**Move blocks.** Hover a block, or put the cursor in it, and a handle appears to its left. Drag the handle to move the block. Click it for **Turn into** (Text, Heading 1 to 6, the lists, Toggle list, Quote, Code block or Callout, keeping the text), **Align** (paragraphs and headings), **Move up**, **Move down**, **Duplicate**, **Copy link to block** and **Delete**. The Actions group of the slash menu runs the same commands on the block you are typing in. From the keyboard, **Alt+Shift+Up** and **Alt+Shift+Down** move the current block and **Alt+Shift+M** opens its menu. The handle acts on whole top-level blocks: a list or table moves as one. On a touch screen, tap a block to put the cursor in it, then tap its handle for the menu (moving blocks there uses **Move up** and **Move down**). The handle is hidden on read-only pages.
 
 **Tables.** Put the cursor in a table to show its handles: a grip beside each row and above each column, and a **+** on the lines between them. Drag a grip to move its row or column, or focus it and use the arrow keys. Click a **+** to insert a row or column there. The table menu also has **Move row up**, **Move row down**, **Move column left**, **Move column right**, **Header row** and **Full width**, which lets a table use the page's whole width. Tables with merged cells can't be reordered.
 
-**Page links.** Choose **Link to page** and pick a page. If the linked page is later deleted or made private, the link shows "Private or deleted page" to people who can't open it.
+**Page and task links.** Type `[[` (or choose **Link to page**) and search the pages of the workspace; type `@` to search members, pages and tasks together, or choose **Link to task** to search tasks. Pages of this project show first, then matches from the other projects you can see. If no page has the name you typed, **Create page** makes a sub-page of this page with that name and links it; **New sub-page** in the slash menu does the same for an untitled page. If a linked page is later deleted or made private, the link shows "Private or deleted page" to people who can't open it.
 
-**@mentions.** Type `@` and choose a member. Mentioning someone who wasn't mentioned before sends them a notification naming the page ("mentioned you in Release plan"), if they can see the page. You are never notified for your own mentions, and duplicating a page doesn't notify again.
+**Links to a block.** Choose **Copy link to block** in the slash menu or the block handle's menu to copy a link to that block. Opening the link scrolls the page to the block and highlights it briefly. The link follows the block as the page is edited; if the block is deleted, the page opens at the nearest block. Block links work in the live editor, not on published copies, and content replaced through markdown (for example by the API) loses them.
+
+**@mentions.** Type `@` and choose a member (the same menu also links pages and tasks). Mentioning someone who wasn't mentioned before sends them a notification naming the page ("mentioned you in Release plan"), if they can see the page. You are never notified for your own mentions, and duplicating a page doesn't notify again.
 
 **Full width** in the page menu widens the text column for everyone who opens the page.
+
+## Databases
+
+A database is a block in a page that holds its own rows, properties (columns) and views. Choose **Table view**, **Kanban view** or **Calendar view** in the slash menu's Database group. A new database starts with a **Name** column, a **Status** select (To do, In progress, Done) and no rows, so you only meet rows you made; a calendar also gets a **Date** property. Click the name line above the views (it reads *Untitled database* until you name it) to rename the database; Enter saves and Escape keeps the old name.
+
+**Turn a list or table into a database.** Open the block menu of a bulleted, numbered or task list, or of a table, and choose **Turn into database**. A list gives one row per item (nested items too), and a task list adds a **Done** checkbox; a table's header row names the properties and each line becomes a row, with number, date and `[x]`/`[ ]` columns typed to match. Ctrl+Z turns it back.
+
+**Add and edit rows.** **New** in the toolbar, **New card** in a kanban column, **New row** under a table and a calendar day's **+** all add a row and put its name in a text box right where it appears: type the name and press Enter (or click elsewhere) to save it, or Escape to leave it *Untitled*. **New** in the toolbar puts a card in the board's first column and a calendar row on today.
+
+**Rename and open rows.** In a table, double-click a name (or select it and press Enter, F2 or start typing). On a card or calendar entry, double-click it, press F2, or use its pencil button (always shown on touch screens) to rename it in place. Click a card, a calendar entry or a row's **Open row details** to open the row: its **Name** box and every property are editable there, and empty properties read *Empty*.
+
+Databases are part of the page: everyone editing sees changes live, each cell, row, column and view saves on its own (two people editing different cells never overwrite each other), and the database is in the page's version history, templates, duplicates and markdown export. Undo (Ctrl+Z) and redo (Ctrl+Y or Ctrl+Shift+Z) step through your database edits together with your text, in the order you made them; they never undo other people's changes. A database block you delete keeps its data for a week, so undo brings it back with every row; after that the data is removed.
+
+**Properties.** Add one from **Properties** in the toolbar, or with **Insert left** or **Insert right** in a column's menu. The types are:
+
+| Type | Holds |
+| --- | --- |
+| Title | The row's name (always the first column) |
+| Text | Plain text |
+| Number | A number, shown as a plain number, a percent or a currency (USD, EUR, GBP, INR, JPY, CNY) |
+| Select | One option |
+| Multi-select | Several options |
+| Checkbox | Checked or not |
+| Date | A calendar day |
+| Progress | 0 to 100%, shown as a bar |
+| URL | A web or `mailto:` link |
+| Member | People from the workspace (or, in a project, the people who can see it) |
+| Created time | When the row was made (read-only) |
+
+Click a column's header to rename it, change its type, set the number format, edit its options, sort or filter by it, hide it, insert a column beside it, move it left or right, duplicate it or delete it. Changing a type keeps what it can: select and multi-select convert both ways, number and progress both ways, and text converts to and from every type (text values become options, numbers, dates or checks). Select options have nine colours; type a new name in a select cell to create an option, or open **Edit options** to rename, recolour or delete them. The title column can't be hidden, moved or deleted.
+
+**Table view.** Drag a column's header to reorder it and its right edge to resize it. Click a cell, or move with the arrow keys, Tab and Shift+Tab (Tab after the last cell leaves the table); press Enter, F2 or start typing to edit, Enter to save and move down, Escape to stop, and Delete or Backspace to clear. You edit right in the cell, as in a page table. Space toggles a checkbox. Each row's handle opens **Open row details**, **Open as page**, **Insert above**, **Insert below**, **Move up**, **Move down**, **Duplicate** and **Delete row**; Alt+Shift+Up and Alt+Shift+Down move the selected row, and Alt+Shift+Left and Alt+Shift+Right its column. Rows move by hand only while the view has no sort. A column's header menu renames it, changes its type, sorts, filters, hides, inserts a property to its left or right, moves, duplicates or deletes it. The **⋯** button next to the database's name has **Delete database**; the toast that follows (or Ctrl+Z) brings it back. Under each column, **Calculate** shows a statistic: Count, Values, Unique, Empty, Not empty, Empty %, Not empty %, plus Sum, Average, Median, Min, Max and Range for numbers, and Checked, Unchecked and Checked % for checkboxes.
+
+<Screenshot src="pages/database-table" alt="The Launch tracker page with its Launch work database on the All items table view: the view tabs All items, By status and Schedule, the Search, Filter, Sort, Group, Properties and New toolbar, and seven rows with Item, Status, Owner and Start columns, above New row" caption="A database in a table view." />
+
+**Kanban view.** Cards are grouped by a select, multi-select, checkbox or member property, one column per option or person plus a column for rows without a value. Drag a card to another column to change that value, or within a column to reorder it. **New card** in a column adds a row with that column's value. **Hide empty groups** in **Group** hides columns with no cards. The card shows the view's visible properties that have a value.
+
+<Screenshot src="pages/database-kanban" alt="The Launch work database on the By status kanban view, with Not started, In progress and Done columns of cards, each card showing its owner, start and end dates and area, and New card under each column" caption="The same rows in a kanban view, grouped by Status." />
+
+**Calendar view.** Rows sit on the day of a date property (or their created time), in a month grid that starts on your preferred first day of the week. Use the arrows or **Today** to change month, drag an entry to another day to change its date, and use a day's **+** to add a row on it. Rows without a date are listed under **N rows without a date** next to the month: pick one to open it and set its date. On a narrow screen the month shows a strip for each entry; tap a day to list its entries under the month, rename or open them, and add a row on that day. For entries that last several days, choose an **End date** under **Properties** (an existing date property, or **Add an End date property**): each entry then spans from its date to its end date as one bar, continued across weeks. Drag a bar to move it (both dates shift by the days you moved it) and drag its left or right edge to change its start or end. An entry without an end date, or with one before its start, shows on its start day only.
+
+<Screenshot src="pages/database-calendar" alt="The Launch work database on the Schedule calendar view for November 2026, with today marked and entries such as Homepage hero, Pricing page copy, Blog redirects, Checkout tests and Customer stories drawn as bars across the days from their start to their end date" caption="A calendar view with an end date: entries span the days they last." />
+
+**Filter, sort and group.** Each view keeps its own settings. **Filter** builds conditions joined by And or Or, and **Add group** nests a group of conditions (up to three levels). Conditions depend on the type: text is, is not, contains, does not contain, starts with and ends with; numbers =, ≠, <, ≤, > and ≥; dates is on, is before and is after; checkboxes is checked or unchecked; selects is any of or none of; multi-selects and members contains any of, all of, none of, or does not contain all of; and most types is empty or is not empty. **Sort** takes several properties, each ascending or descending; without a sort, rows keep their own order. **Group** (table views) splits rows by any property, with dates grouped by day, week, month or year. **Search** filters the current view by any value.
+
+**Views.** Add a view with **+** next to the view tabs. A view's menu renames, duplicates or deletes it; a database keeps at least one view.
+
+**Rows as pages.** **Open as page** makes the row a child page of this page, titled after the row, and opens it; afterwards the row's title shows a page icon that opens it again. The row and its page share one name: rename either and the other follows. The new page lists this page under **Linked from**. A row page shows the row's properties under its title, with a link back to the database: they are the same values as in the database, change live in both places, and can be edited on the row page by anyone who can edit the database's page.
+
+**Read-only and public pages.** People who can only read the page see the database and can switch views, but can't change it. On a [public page](#publish-a-page-to-the-web) the database is shown without its member values and without links to row pages.
+
+**In markdown** a database is a `<margaya-database>` tag carrying the data, followed by a plain table of its rows, so search, AI, exports and other markdown readers see the content as a table. When you paste or import markdown with a `<margaya-database>` tag and no data, the table inside it becomes the database: the first column is the title, and columns whose values are all numbers, dates or `[x]`/`[ ]` become those types.
+
+## Whiteboards in a page
+
+Type `/` and look under **Whiteboard elements**:
+
+- **Embed whiteboard** lists the project's whiteboards. Pick one, then **Whole board** or one of its frames. The page shows a preview card with the board's name (and the frame's), and **Open** takes you to the board, at the frame for a frame.
+- **New whiteboard** asks for the board's name, then creates an empty board in the project and puts it where you typed. Leave the name blank for an **Untitled board**. The card always shows the board's current name. Open it from the card to start drawing.
+
+The preview is drawn from the board itself, so it follows every save of the board: it redraws a few seconds after someone draws, for boards in the same project (boards of other projects catch up within a minute). It only shows to people who can open the board: anyone else sees **Whiteboard unavailable**, without the board's name, and so does everyone once the board is archived or deleted. Embedding needs permission to read whiteboards, and **New whiteboard** permission to create them, both with Whiteboards turned on for the project.
+
+On a [public page](#publish-a-page-to-the-web), an embedded board shows only when the board is published too, through its own public link; otherwise the page says "a whiteboard" in its place. In markdown an embed is a `<margaya-whiteboard id="…" frame="…" title="…" />` tag, so exports, search and AI see the board's name.
+
+## Page and canvas
+
+Every page can also show as a **canvas**: a whiteboard that belongs to the page. Use the **Page / Canvas** switch at the top of the page.
+
+<Screenshot src="pages/canvas" alt="The Homepage messaging page in Canvas mode, with Canvas picked in the Page and Canvas switch and Open as board at the top: the page note shows the page's title, headings, list and to-dos, next to three sticky notes with headline ideas" caption="A page's canvas: the page note and the board around it." />
+
+- **The first switch** creates the canvas, titled after the page, with a **page note** on it: the page's own content, drawn on the board. Creating it needs permission to edit the page and to create whiteboards, with Whiteboards turned on for the project. Until someone creates it, others see **No canvas yet**. A locked page gets no canvas, its owner included: the message says so, with an **Unlock page** button for people who can unlock it.
+- **The page note is live.** It shows the page's current content and follows every edit, yours or anyone's, as it is typed. Move and resize it like any other element; what doesn't fit is cut off with an ellipsis. Headings, lists, to-dos, quotes and code show as they do in the page; tables show their rows as text, and images, databases, embeds and files show a short marker.
+- **Edit it in place.** Double-click the page note (or select it and press Enter) to edit the page right there, over the note, with the full editor. Your edits go into the page itself. Press Escape or click outside to close it. **Open in page view** switches to the page at the block you double-clicked or where your cursor is.
+- **Everything else is a normal board.** Draw, add shapes, notes, sticky notes, mind maps, tasks and other pages around the page note. If the page note was deleted, **Add page note** puts it back.
+- **Remembered for you.** The page opens the way you last viewed it, on every device. A link with `?view=canvas` opens the canvas directly.
+
+The canvas is a whiteboard for permissions, version history, search and export, but it isn't listed among the project's whiteboards: it lives on its page. Opened as a board (from search, a favorite or **Open as board** for presenting, history or export), it says it is a page's canvas, with a link back to the page. A private page's canvas is as private as the page: only people who can see the page can open it, and it doesn't show in search. Moving the page to another project moves its canvas too, and deleting the page for good deletes its canvas.
+
+Opened as a board, the page note follows the page's saved content, a few seconds behind the typing.
+
+## Synced pages
+
+A synced block shows another page's content inside this one, live. Type `/` and pick **Synced page** under **Page**, then choose a page of the project. The content stays in the source page: every edit made there shows in the block as it is typed, and the block's header says **Synced from** and the source's name, with **Open original** to go there.
+
+<Screenshot src="pages/synced-block" alt="The Launch runbook page under the Who to call heading, with a synced block whose header reads Synced from On-call contacts with Open original, showing that page's list of release lead, frontend, platform and design contacts" caption="A synced block shows another page's content, live." />
+
+- **Edit in place.** When you can edit both pages, type in the block to edit the source page directly. Your changes merge with whoever is editing the source. Readers and people without edit access on the source see it read-only.
+- **Who sees it.** Everyone reads the source with their own access. People who can't open the source (a private page, a restricted project, or an archived or deleted page) see **Synced content unavailable**, without the source's name or content.
+- **Loops and nesting.** A synced block can't show the page it sits in, or a page that already shows it: it says **This page is already shown here** instead. Synced blocks inside synced blocks go up to three pages deep; past that the block only links to its page.
+- **Elsewhere.** On a [public page](#publish-a-page-to-the-web) a synced block becomes a link to its source when that page is published too, and "a page" otherwise. In markdown it is a `<margaya-synced-page id="…" />` tag. The source's text is not part of this page's search text, exports or word count; the source shows in its **Linked from** list.
 
 ## Backlinks
 
@@ -144,12 +292,21 @@ A badge in the header shows the sync state:
 
 - **Saved**
 - **Not saved yet** - "We'll keep retrying. Don't close this tab."
-- **Offline** - "You can keep editing. Changes sync when the connection is back."
+- **Offline** - "You can keep editing. Changes sync when the connection is back." With unsynced changes: "Your changes are saved on this device and sync when the connection is back."
+- **Syncing…** - the changes you made offline are on their way, then **Synced** for a moment
 - **Can't connect**, with **Retry**
+
+<Screenshot src="pages/offline" alt="The page header with the Page and Canvas switch, an Offline badge and the tooltip You can keep editing. Changes sync when the connection is back." caption="Offline: keep editing; your changes sync when the connection is back." />
 
 ### Offline
 
-If the connection drops, you can keep editing. Changes are kept in memory in the open tab and sync when the connection returns. If you try to close or reload the tab with unsynced changes, the browser warns you first. Closing the tab discards anything not yet synced.
+If the connection drops, you can keep editing. Margaya keeps a copy of each page you open on your device (in the browser's storage, or the desktop app's), so your changes survive a reload, a closed tab or a restart. They sync, and merge with what others wrote meanwhile, when the connection returns, or the next time you open the page online. If you try to close or reload the tab with unsynced changes, the browser warns you first. Database blocks are part of the page, so their edits work offline too.
+
+A page you opened before also opens from that copy while the live connection is still down, so you can keep editing it instead of seeing the read-only stored copy.
+
+Comments need the connection: while you're offline, the comment box says "You're offline. You can comment again when the connection is back." and can't be sent.
+
+The copies on your device are deleted when you sign out, when a page is deleted or you lose access to it, and when someone else opens a page or board in the same browser. Margaya keeps at most 50 documents and about 64 MB, removing the ones you opened longest ago first, and deletes copies you haven't opened for 30 days (90 days if they still hold unsynced changes).
 
 If the page was locked or archived, or your permission was removed, while you were offline, your offline changes are rejected and a message says why.
 
@@ -161,20 +318,34 @@ A page has a size limit. If it grows too large, a banner asks you to copy your r
 
 ## Comment on a page
 
-Open the side panel and select **Comments** to discuss a page without changing it.
+Discuss a page without changing it. Comments come in threads, and each thread sits on a passage of text, on one block or on the whole page. Threads live in the side panel's **Comments** tab.
 
-<Screenshot src="pages/page-comments" alt="The Relaunch plan page with the side panel open on the Comments tab, showing three comments by Priya Raman, Sofia Duarte and Elena Marsh, and a box to add a comment" caption="Comments sit in the side panel, oldest first." />
+<Screenshot src="pages/page-comments" alt="The Launch runbook page with the passage Jonas switches the records at 10:00 highlighted, and the side panel open on the Comments tab with the Open, Resolved, Mine and All filters and an open thread quoting that passage: Priya Raman's comment with reactions, and replies from Jonas Weber and Elena Marsh" caption="Threads sit in the side panel; the text they are about is highlighted." />
 
-- Type in **Add a comment…** and click **Comment**. You can format text and `@`mention people, as in task comments. Mentioning someone notifies them, if they can see the page.
-- The **...** menu on a comment has **Edit** and **Delete**. Only its author can edit it. Its author or someone with **Manage all pages** can delete it, and that can't be undone. A changed comment shows **edited**.
-- You can comment on a locked page. An archived page keeps its comments but takes no new ones, until you restore it.
+**Start a thread**
 
-Page comments are simpler than task comments:
+- **On text:** select some text, then click **Comment** in the bubble above it. This works on locked pages too, and for people who may comment but not edit.
+- **On a block:** open a block's handle menu and choose **Comment on block**.
+- **On the whole page:** type in **Comment on the whole page…** at the bottom of the panel.
 
-- They're one flat list, oldest first. There are no replies or threads.
-- They attach to the whole page, not to a passage of text.
-- They have no reactions and can't hold uploaded files.
+Write the comment and click **Comment**. You can format text and `@`mention people, as in task comments. Mentioning someone notifies them, if they can see the page.
+
+**Highlights.** The text of every open thread is highlighted and underlined, and a block with a thread gets a bar on its edge. Click a highlight to open its thread in the panel; click a thread's quote in the panel to scroll to its text. Highlights follow the text while anyone edits, so they stay in place. If the text is deleted, the thread keeps its quote and says the commented text was removed.
+
+**Work with a thread**
+
+- **Reply** adds to the thread. Replying to a resolved thread reopens it.
+- **Resolve** (the check button) closes a thread when it's done, and **Reopen** brings it back. Resolved threads keep their history and lose their highlight.
+- **Reactions:** point at a comment and pick one of the eight reactions, or click a reaction to add or remove yours.
+- The **...** menu on a comment has **Edit** and **Delete**. Only its author can edit it. Its author or someone with **Manage all pages** can delete a reply. The first comment's menu has **Delete thread**, which removes the whole thread for its starter or a manager. Deleting can't be undone. A changed comment shows **edited**.
+- **Filters:** **Open**, **Resolved**, **Mine** (threads you started, replied to or are mentioned in) and **All**.
+
+Everyone viewing the page sees new threads, replies, reactions and resolves at once.
+
+- You can comment on a locked page. An archived page keeps its threads but takes no new comments, until you restore it.
+- Comments can't hold uploaded files.
 - They stay inside the workspace. [Public pages](#publish-a-page-to-the-web) never show them, and workspace webhooks don't send them.
+- Comments made before threads arrived each became a thread on the whole page.
 
 ## Watch a page
 
@@ -184,7 +355,7 @@ You start watching a page automatically when you own it, comment on it or are me
 
 Watchers are notified about:
 
-- **New comments.** You're told once, even if the comment also mentions you.
+- **New comments and replies.** You're told once, even if the comment also mentions you.
 - **Content changes.** You get one notification per page until you read it, and at most one an hour, so typing doesn't flood your inbox. People who edited in that same save aren't told.
 
 Your own changes never notify you, and neither does a page you can no longer see. These notifications reach your Inbox and [push notifications](/core/functional/account-notifications), but not email, ntfy, Gotify or custom webhooks. **Notify me about** applies to them: comments follow **Comments and mentions**, and content changes follow **Other task changes**.
@@ -219,7 +390,7 @@ Only the page owner or a page manager can archive or delete. See [Restore a dele
 Open **Version history** from the page menu (it also shows when the page was last edited), or the **History** tab of the side panel. The versions are listed on a timeline, newest first, under **Current version**, each with its date and time and who edited it.
 
 - Versions are saved as you edit. Edits by the same person within 10 minutes update the newest version, and a different person or a longer pause starts a new one. Margaya keeps the newest 20.
-- Choose a version to preview it, view only. **Back to current** returns to the live page.
+- Choose a version to preview it, view only. **Back to current** returns to the live page. On a phone or a narrow window, where the panel opens over the page, it closes when you choose a version so the preview and **Restore** are in view; open the panel again to choose another.
 - **Restore** replaces the content with that version. The current content is saved to the history first, so you can undo the restore. Restoring needs edit access to an unlocked page.
 - Other people editing see "{name} restored an earlier version".
 
@@ -227,12 +398,12 @@ Open **Version history** from the page menu (it also shows when the page was las
 
 The side panel has four tabs. Open it with the panel button at the right end of the formatting toolbar, or next to the project tabs when the toolbar is hidden. On screens 1024px and wider it slides in beside the page and the text re-centres; on smaller screens it opens as a sheet. **Close panel** sits at its top left.
 
-- **Outline** - the page's headings. Add headings to fill it. The heading you are reading is highlighted; click a heading to jump to it.
+- **Outline** - the page's headings, from Heading 1 to Heading 6, indented by level. Add headings to fill it. The heading you are reading is highlighted; click a heading to jump to it.
 - **Info** - words, characters, paragraphs and reading time, plus who created and last edited the page, who locked it, and **Linked from**.
 - **Comments** - [comments on the page](#comment-on-a-page).
 - **History** - version history.
 
-<Screenshot src="pages/side-panel" alt="The Relaunch plan page with the side panel open on the Outline tab next to the Info, Comments and History tabs, listing the headings Goals, Launch checklist, Owners and Open questions" caption="The side panel's Outline tab lists the page's headings." />
+<Screenshot src="pages/side-panel" alt="The Launch runbook page with the side panel open on the Outline tab next to the Info, Comments and History tabs, listing its headings indented by level: Launch day, then Before the release, Freeze the content, Smoke tests, Go live, Switch the DNS, After the release, Watch the dashboards and Who to call" caption="The side panel's Outline tab lists the page's headings, Heading 1 to Heading 6." />
 
 While the panel is closed, a page with two or more headings shows short bars at the right edge of a wide page, one per heading. Hover or focus them to see the outline and jump to a heading, or click them to open the **Outline** tab.
 
@@ -253,12 +424,18 @@ From the page menu choose **Print / Save as PDF**, then pick a printer or **Save
 | See Pages and public pages | Yes | Yes | Yes | Yes |
 | Create, duplicate and edit pages | No | Yes | Yes | Yes |
 | Read comments and watch a page | Yes | Yes | Yes | Yes |
-| Add comments, and edit or delete your own | No | Yes | Yes | Yes |
-| Delete other people's comments | No | No | Yes | Yes |
+| Add comments, reply, react, resolve and reopen, and edit or delete your own | No | Yes | Yes | Yes |
+| Delete other people's comments and threads | No | No | Yes | Yes |
 | Lock, archive and move your own pages | No | Yes | Yes | Yes |
 | Lock, archive, move, delete and restore any page they can see | No | No | Yes | Yes |
 | Delete and restore your own archived pages | No | Yes | Yes | Yes |
 | See other people's private pages | No | No | No | No |
+| Tag pages, and create, rename and recolor tags | No | Yes | Yes | Yes |
+| Delete tags | No | No | Yes | Yes |
+| Keep a daily journal | No | Yes | Yes | Yes |
+| Make your own collections | Yes | Yes | Yes | Yes |
+| View a page's canvas | Yes | Yes | Yes | Yes |
+| Create a page's canvas and draw on it | No | Yes | Yes | Yes |
 
 These come from the workspace **Pages** permissions: **View pages**, **Create pages**, **Edit pages** and **Manage all pages**. Custom roles can mix them. A viewer sees the banner "You can view this page but not edit it."
 

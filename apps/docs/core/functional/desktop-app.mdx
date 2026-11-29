@@ -179,6 +179,10 @@ A copy is plain text: the title, the description or page text, and for a task it
 Saved copies stay on this computer only, in the server's folder of the app's data (under `profiles`, see [Uninstall](#uninstall)). They aren't encrypted, like a browser's cache, and never contain your sign-in. They are deleted when you sign out of the server, when you remove it, when you turn off **Keep recent items for offline reading** in **Settings**, or with **Clear saved copies** there, which deletes the copies of every server.
 </Info>
 
+### Keep editing pages and boards offline
+
+Pages and whiteboards keep working in a server window when the connection drops, exactly as in the browser: keep editing, and your changes sync and merge when the server answers again. They are kept in that server's web storage on this computer, so they also survive the window switching to the offline screen or the app restarting; open the page or board again once the server is back and they are sent. See [Pages](/core/functional/pages#offline) and [Collaborate on a board](/core/functional/whiteboards/collaborate#work-offline). These copies are separate from the read-only saved copies above: they are deleted when you sign out in the server window or remove the server.
+
 ## Notifications and the unread badge
 
 Once you're signed in, the app shows Margaya notifications as native system notifications, with the same text you'd see in the browser. Clicking one brings Margaya to the front and opens the task or page in that server's window, without reloading it. On Windows this also works from the notification centre, and even after you quit Margaya: the click starts it and opens the page. On Linux, clicks work while Margaya is running; when you quit it, your desktop removes its notifications. On Wayland, some desktops announce **Margaya is ready** instead of bringing the window to the front: click that to switch to it. Notifications keep arriving while the window is closed, as long as Margaya is running in the tray or menu bar. A newer notification about the same thing replaces the older one, and when you use more than one server each notification names its server.

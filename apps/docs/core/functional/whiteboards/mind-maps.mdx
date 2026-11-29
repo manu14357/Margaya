@@ -1,0 +1,71 @@
+---
+title: Mind maps
+description: Map out ideas as a tree of topics that lays itself out, with four looks, three layouts, keyboard shortcuts, drag to rearrange, Markdown outlines, tasks and AI
+---
+
+A mind map is a tree of topics on a board: one central topic and branches that grow from it. You only write the topics; the map arranges itself after every change, so it always stays tidy. Everyone on the board sees each change at once, and one **Undo** takes it back.
+
+## Add a mind map
+
+- Pick **Mind map** in the tool dock and click the board. A new map appears with a central topic and three topics, and you can type the central topic straight away.
+- Or paste an outline with the **Mind map** tool picked: a Markdown list, headings, or indented lines become a map where the pointer is.
+- Or turn a text or note that holds an outline into a map: select it and choose **Turn into mind map** in the Style panel.
+- Or let AI draft one: see [Brainstorm as mind map](#brainstorm-as-mind-map).
+
+## Write and arrange topics
+
+Click a topic to pick it; the picked topic has an outline. Then:
+
+| Action | Keys |
+| --- | --- |
+| Add a subtopic | `Tab` |
+| Add a topic below (beside the picked one) | `Enter` |
+| Edit the topic | `F2` or double-click |
+| Move between topics | Arrow keys |
+| Go to the parent topic | `Shift` + `Tab` |
+| Delete the topic and its subtopics | `Delete` or `Backspace` |
+| Collapse or expand the branch | `Ctrl` + `.` (`⌘` + `.` on macOS) |
+
+While you type a topic, `Enter` or `Esc` finishes it and keeps it picked, so the next `Enter` or `Tab` keeps building the map. `Tab` finishes it and starts a subtopic, and `Shift` + `Enter` starts a new line. `Esc` on a topic you just added and left empty takes it away again. On the central topic, `Delete` deletes the whole map.
+
+The Style panel offers the same: **Add subtopic**, **Add topic below**, **Collapse** or **Expand**, and **Delete topic**.
+
+### Move topics and the map
+
+- Drag a topic onto another to make it a subtopic there, or next to one to put it before or after it. A highlight or a line shows where it will land; a topic can't go inside its own branch.
+- Drag the central topic, or an empty spot inside the selected map, to move the whole map.
+
+### Collapse a branch
+
+A topic with subtopics shows a small button beside it while the map is selected. Click it to collapse the branch: the button then shows how many topics are hidden, and stays visible on the board, in exports and for everyone else. Click it again to expand.
+
+## Style and layout
+
+With a map selected, the Style panel shows:
+
+<Screenshot src="whiteboards/mind-map" alt="A selected mind map with the central topic First week in the app and the branches Sign up, First project, Invite the team and Habits on both sides, and the Style panel with Mind map style (Cards, Outline, Branches, Sketch), Layout, the Topic actions Add subtopic, Collapse, Turn into task and Turn branch into tasks, and Copy as Markdown and Download Markdown" caption="A mind map in the Cards style, laid out on both sides." />
+
+- **Mind map style**: **Cards** (green central topic and soft cards), **Outline** (framed topics and right-angled branches), **Branches** (underlined topics, each main branch in its own colour) or **Sketch** (hand-drawn).
+- **Layout**: **To the right**, **To the left** or **Both sides**.
+
+Mind maps look right in light and dark themes, and in PNG and SVG exports.
+
+## Outlines in and out
+
+- **Paste into a topic**: pick a topic and paste text. Each line becomes a subtopic, and an indented or bulleted outline keeps its structure.
+- **Copy as Markdown** copies the map as a nested list, ready to paste into a [page](/core/functional/pages). **Download Markdown** saves it as a `.md` file.
+
+## Turn topics into tasks
+
+Pick a topic and choose **Turn into task**, or **Turn branch into tasks** for the topic and every subtopic under it (from the central topic, every topic but the center). Pick the column, edit the titles, and select **Create tasks**. Each task's description notes where its topic sits in the map. The map keeps its topics, and the new [task cards](/core/functional/whiteboards/tasks) are placed beside it, each linking back to the map. This needs permission to create tasks.
+
+## Brainstorm as mind map
+
+When AI is on for the board (see [AI on a board](/core/functional/whiteboards#ai-on-a-board)), choose **Brainstorm as mind map** in the **AI** menu. Describe a topic, pick how many main branches (3, 5 or 7) and select **Generate ideas**. Edit any topic, or remove one with its subtopics, then select **Add mind map**. The map goes in free space near the middle of your view. Nothing is added until you accept.
+
+## Good to know
+
+- A map holds up to 1,000 topics of up to 500 characters each.
+- Several people can edit one map at once: each keeps the topics they changed. See [Collaborate on a board](/core/functional/whiteboards/collaborate#live-editing-and-cursors).
+- The text of every topic counts for board search, [Ask AI](/core/functional/ask-ai) and the [MCP](/core/integrations/mcp) board tools.
+- Mind maps are never resized or rotated; their size follows their topics.

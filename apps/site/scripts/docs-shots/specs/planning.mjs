@@ -1,13 +1,14 @@
 /**
  * Screenshots for the planning docs (apps/docs/core/functional): backlog,
  * cycles, modules, estimates, views, intake and its sources, project
- * updates, analytics, pages and drafts.
+ * updates, analytics and drafts. The page shots are in pages.mjs, which
+ * builds on the sub-page and template made here.
  *
  * LOCAL DEVELOPMENT ONLY. Besides the Studio North seed, these screens need
  * backlog tasks, saved views, intake requests, email intake and a public
  * request form on Mobile app, project updates on Platform API and Mobile app,
- * a saved analytics report, drafts, a sub-page, a page template, page
- * comments and a milestone.
+ * a saved analytics report, drafts, a sub-page, a page template and a
+ * milestone.
  * ensurePlanningDemo() creates them through the public API the first time and
  * reuses them afterwards. A few shots answer one request in the browser instead,
  * where real data would change the press user's inbox or other shots.
@@ -159,17 +160,10 @@ const MOBILE_UPDATE = {
   nextSteps: "- Ship beta 1.0 to the store review",
 };
 
-const TEMPLATE_NAME = "Migration notes";
+export const TEMPLATE_NAME = "Migration notes";
 const REPORT_NAME = "Open work by assignee";
 const MILESTONE_TITLE = "Public API v2 launch";
 const MILESTONE_BLOCKER = "Public API v2 reference docs";
-
-/** On the Relaunch plan page; the press user's own comment comes last. */
-const PAGE_COMMENTS = [
-  ["priya", "Can we move the launch checklist above the goals?"],
-  ["sofia", "Works for me. I'll add the design sign-off to it."],
-  ["press", "Done, thanks both. Let's review it on Friday."],
-];
 
 // [name, hours, entries], fictional totals for the Time tab.
 const TIME_BY_PERSON = [
@@ -401,21 +395,6 @@ async function ensurePlanningDemo() {
       name: TEMPLATE_NAME,
       scope: "project",
     });
-  }
-
-  // Comments on the relaunch plan. The press user stops watching first, so the
-  // others' comments stay out of their inbox, and commenting last watches again.
-  if (plan) {
-    const comments = asList(
-      await press.get(`/page/${plan.id}/comments`),
-      "comments",
-    );
-    if (comments.length === 0) {
-      await press.call("DELETE", `/page/${plan.id}/subscription`);
-      for (const [who, content] of PAGE_COMMENTS) {
-        await s[who].call("POST", `/page/${plan.id}/comments`, { content });
-      }
-    }
   }
 
   // The publish dialog needs public pages on for the workspace.
@@ -1262,78 +1241,6 @@ export default [
       await page.getByRole("tab", { name: "Tasks" }).first().click();
       await page.getByText("Custom chart").first().waitFor();
       await click(page, "Save");
-    },
-    clip: dialog,
-  },
-
-  // Pages
-  {
-    name: "pages/pages-list",
-    url: (seed) => `${web(seed)}/pages`,
-    ready: "Content migration notes",
-    clip: content(240),
-  },
-  {
-    name: "pages/editor",
-    url: (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`,
-    ready: "Pricing page signed off",
-    clip: content(640),
-  },
-  {
-    name: "pages/side-panel",
-    url: (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`,
-    ready: "Pricing page signed off",
-    prepare: async (page) => {
-      await page.getByRole("button", { name: /panel/i }).last().click();
-      await page.getByRole("tab", { name: "Outline" }).first().waitFor();
-    },
-    clip: content(640),
-  },
-  {
-    name: "pages/page-comments",
-    url: (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`,
-    ready: "Pricing page signed off",
-    prepare: async (page) => {
-      await page.getByRole("button", { name: /panel/i }).last().click();
-      await page.getByRole("tab", { name: "Comments" }).first().click();
-      await page.getByText(PAGE_COMMENTS[2][1]).first().waitFor();
-    },
-    clip: content(640),
-  },
-  {
-    name: "pages/page-menu",
-    url: (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`,
-    ready: "Pricing page signed off",
-    prepare: async (page) => {
-      await page.locator('[aria-label="Page actions"]').click();
-      await markUnion(page, [
-        page.locator('[aria-label="Page actions"]'),
-        page.getByRole("menu"),
-      ]);
-    },
-    clip: { selector: "[data-docs-shot-box]", pad: 12 },
-  },
-  {
-    name: "pages/template-picker",
-    url: (seed) => `${web(seed)}/pages`,
-    ready: "Content migration notes",
-    prepare: async (page) => {
-      await page.locator('[aria-label="More ways to create a page"]').click();
-      await page
-        .getByRole("menuitem", { name: "New page from template" })
-        .click();
-      await page.getByText(TEMPLATE_NAME).first().waitFor();
-    },
-    clip: dialog,
-  },
-  {
-    name: "pages/publish-dialog",
-    url: (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`,
-    ready: "Pricing page signed off",
-    prepare: async (page) => {
-      await page.locator('[aria-label="Page actions"]').click();
-      await page.getByRole("menuitem", { name: "Publish to web" }).click();
-      await page.getByText("Public link").first().waitFor();
     },
     clip: dialog,
   },

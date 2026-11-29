@@ -861,14 +861,49 @@
 			"height": 636,
 			"format": "webp"
 		},
+		"pages/canvas": {
+			"width": 1128,
+			"height": 900,
+			"format": "webp"
+		},
+		"pages/collection": {
+			"width": 1440,
+			"height": 400,
+			"format": "webp"
+		},
+		"pages/database-calendar": {
+			"width": 1128,
+			"height": 990,
+			"format": "webp"
+		},
+		"pages/database-kanban": {
+			"width": 1128,
+			"height": 900,
+			"format": "webp"
+		},
+		"pages/database-table": {
+			"width": 1128,
+			"height": 820,
+			"format": "webp"
+		},
 		"pages/editor": {
 			"width": 1128,
 			"height": 640,
 			"format": "webp"
 		},
-		"pages/page-comments": {
+		"pages/journal": {
 			"width": 1128,
 			"height": 640,
+			"format": "webp"
+		},
+		"pages/offline": {
+			"width": 393,
+			"height": 75,
+			"format": "webp"
+		},
+		"pages/page-comments": {
+			"width": 1128,
+			"height": 720,
 			"format": "webp"
 		},
 		"pages/page-menu": {
@@ -878,7 +913,7 @@
 		},
 		"pages/pages-list": {
 			"width": 1128,
-			"height": 240,
+			"height": 420,
 			"format": "webp"
 		},
 		"pages/publish-dialog": {
@@ -889,6 +924,16 @@
 		"pages/side-panel": {
 			"width": 1128,
 			"height": 640,
+			"format": "webp"
+		},
+		"pages/synced-block": {
+			"width": 1128,
+			"height": 640,
+			"format": "webp"
+		},
+		"pages/tags": {
+			"width": 744,
+			"height": 271,
 			"format": "webp"
 		},
 		"pages/template-picker": {
@@ -1207,8 +1252,8 @@
 			"format": "webp"
 		},
 		"whiteboards/ai-menu": {
-			"width": 594,
-			"height": 159,
+			"width": 526,
+			"height": 183,
 			"format": "webp"
 		},
 		"whiteboards/arrows": {
@@ -1222,6 +1267,11 @@
 			"format": "webp"
 		},
 		"whiteboards/background-grid": {
+			"width": 1440,
+			"height": 820,
+			"format": "webp"
+		},
+		"whiteboards/board-comments": {
 			"width": 1440,
 			"height": 820,
 			"format": "webp"
@@ -1266,9 +1316,14 @@
 			"height": 820,
 			"format": "webp"
 		},
+		"whiteboards/frame-presets": {
+			"width": 484,
+			"height": 343,
+			"format": "webp"
+		},
 		"whiteboards/help-dialog": {
 			"width": 768,
-			"height": 1291,
+			"height": 1431,
 			"format": "webp"
 		},
 		"whiteboards/history": {
@@ -1286,6 +1341,11 @@
 			"height": 640,
 			"format": "webp"
 		},
+		"whiteboards/mind-map": {
+			"width": 1440,
+			"height": 820,
+			"format": "webp"
+		},
 		"whiteboards/minimap": {
 			"width": 1440,
 			"height": 820,
@@ -1293,7 +1353,12 @@
 		},
 		"whiteboards/more-menu": {
 			"width": 249,
-			"height": 426,
+			"height": 454,
+			"format": "webp"
+		},
+		"whiteboards/note": {
+			"width": 1440,
+			"height": 820,
 			"format": "webp"
 		},
 		"whiteboards/pen-styles": {
@@ -1327,8 +1392,8 @@
 			"format": "webp"
 		},
 		"whiteboards/shape-library": {
-			"width": 565,
-			"height": 447,
+			"width": 484,
+			"height": 539,
 			"format": "webp"
 		},
 		"whiteboards/share-dialog": {
@@ -1338,7 +1403,7 @@
 		},
 		"whiteboards/style-panel": {
 			"width": 240,
-			"height": 939,
+			"height": 952,
 			"format": "webp"
 		},
 		"whiteboards/task-cards": {
@@ -1353,7 +1418,7 @@
 		},
 		"whiteboards/task-picker": {
 			"width": 512,
-			"height": 270,
+			"height": 308,
 			"format": "webp"
 		},
 		"whiteboards/template-menu": {
@@ -1362,13 +1427,18 @@
 			"format": "webp"
 		},
 		"whiteboards/toolbar": {
-			"width": 540,
+			"width": 476,
 			"height": 58,
 			"format": "webp"
 		},
 		"whiteboards/turn-into-tasks": {
 			"width": 512,
 			"height": 382,
+			"format": "webp"
+		},
+		"whiteboards/version-history": {
+			"width": 1440,
+			"height": 820,
 			"format": "webp"
 		},
 		"whiteboards/workspace-list": {

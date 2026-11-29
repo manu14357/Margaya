@@ -23,7 +23,7 @@ Only people who can manage all whiteboards (admins and owners by default) can pu
 
 - Anyone with the link can view the board without signing in. They can pan, zoom and fit the board, but can't change anything.
 - The page shows the board's name, a **Read-only** badge and when the board was last updated.
-- Shapes, text, sticky notes, drawings, frames and images show as on the board, with the board's background.
+- Shapes, text, notes, sticky notes, drawings, frames, images, file cards and link cards show as on the board, with the board's background. File cards download their file and link cards open their page.
 - **Task cards show only the task key, title and status** (its column), for tasks in the board's own project. No assignee, priority, due date or anything else from the project is shared.
 - Search engines are asked not to index the page. The link carries an unguessable token.
 
@@ -56,8 +56,8 @@ To bring content into a board:
 
 The imported elements are added to the board next to what is already there, and a message confirms it. Nothing on the board is replaced. The file's images are uploaded to this board; if one can't be, "Couldn't add the image" says so and the image shows as an empty placeholder. A PNG you drop that holds no board content is placed as an ordinary image instead, and a file that isn't a board gives "That file is not a Margaya board." Files up to 50 MB can be imported. Importing needs permission to edit the board.
 
-<Screenshot src="whiteboards/more-menu" alt="The More board options menu with Zoom to fit, Present, Full screen, Import board file, History, Copy link, Rename, Change icon, Duplicate, Public link, Lock and Archive" caption="More board options holds Import board file and History." />
+<Screenshot src="whiteboards/more-menu" alt="The More board options menu with Zoom to fit, Present, Full screen, Import board file, Version history, History, Copy link, Rename, Change icon, Duplicate, Public link, Lock and Archive" caption="More board options holds Import board file, Version history and History." />
 
 ## Copy between boards
 
-Select elements and copy them (`Ctrl` `C`), then paste them (`Ctrl` `V`) into another board, in the same or another project. Task cards keep pointing at their tasks, and images are uploaded to the board you paste into. Pasting plain text from elsewhere adds a text element, and pasting an image adds the image.
+Select elements and copy them (`Ctrl` `C`), then paste them (`Ctrl` `V`) into another board, in the same or another project. Task cards keep pointing at their tasks, and images are uploaded to the board you paste into. File cards keep pointing at the file on the board they came from, so they download only for people who can open that board. Pasting plain text from elsewhere adds a text element, and pasting an image adds the image.
