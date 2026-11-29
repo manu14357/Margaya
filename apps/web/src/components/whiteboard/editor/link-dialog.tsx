@@ -72,6 +72,8 @@ export function LinkDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPopup className="max-w-md">
         <form
+          // Fits the popup, so the footer stays on screen in a bottom sheet.
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             save();

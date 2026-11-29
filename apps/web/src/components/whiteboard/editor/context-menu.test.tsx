@@ -29,6 +29,7 @@ afterEach(() => {
 
 function renderMenu(
   extra: { onAiGroup?: () => void; onAiSummarize?: () => void } = {},
+  compact = false,
 ) {
   const doc = new Y.Doc();
   const controller = new BoardController({
@@ -60,6 +61,7 @@ function renderMenu(
           pointer: () => null,
           ...extra,
         }}
+        compact={compact}
       />
     </EditorContext.Provider>,
   );
@@ -93,6 +95,55 @@ describe("EditorContextMenu", () => {
     expect(readElements(doc)).toMatchObject([
       { type: "shape", shape: "triangle" },
     ]);
+  });
+
+  it("leaves out key hints and the shortcuts dialog on a phone", async () => {
+    const { controller, doc } = renderMenu({}, true);
+    const shape = createElement("rectangle", {
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 80,
+    });
+    writeElements(doc, [shape], "seed");
+    act(() => {
+      controller.select([shape.id]);
+      controller.update((state) => ({
+        ...state,
+        contextMenu: { clientX: 20, clientY: 20, targetId: shape.id },
+      }));
+    });
+    const menu = await screen.findByRole("menu", {
+      name: "whiteboardEditor:contextMenu.label",
+    });
+    expect(menu.querySelector("kbd")).toBeNull();
+    expect(
+      screen.getByRole("menuitem", {
+        name: /^whiteboardEditor:commands\.copy(?!Style)/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows key hints with a keyboard and mouse", async () => {
+    const { controller, doc } = renderMenu();
+    const shape = createElement("rectangle", {
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 80,
+    });
+    writeElements(doc, [shape], "seed");
+    act(() => {
+      controller.select([shape.id]);
+      controller.update((state) => ({
+        ...state,
+        contextMenu: { clientX: 20, clientY: 20, targetId: shape.id },
+      }));
+    });
+    const menu = await screen.findByRole("menu", {
+      name: "whiteboardEditor:contextMenu.label",
+    });
+    expect(menu.querySelector("kbd")).not.toBeNull();
   });
 
   it("offers neither Edit text nor Cut for a locked element", async () => {

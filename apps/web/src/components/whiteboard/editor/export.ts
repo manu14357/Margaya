@@ -133,6 +133,7 @@ export async function exportPng(
     cache: new RenderCache(),
     resolveImage: (assetId) => assets.get(assetId)?.image ?? null,
     resolveTask: (taskId) => c.getTaskCard(taskId),
+    resolvePage: (pageId) => c.getPageCard(pageId),
     frameTitle: c.options.frameTitle,
   });
   const blob = await new Promise<Blob | null>((resolve) =>
@@ -161,6 +162,7 @@ export async function exportSvg(
     ...exportPattern(c, options, "svg"),
     theme: options.theme ?? "light",
     resolveTask: (taskId) => c.getTaskCard(taskId),
+    resolvePage: (pageId) => c.getPageCard(pageId),
     imageHref: (assetId) => assets.get(assetId)?.dataUrl ?? null,
     frameTitle: c.options.frameTitle,
     measureText,

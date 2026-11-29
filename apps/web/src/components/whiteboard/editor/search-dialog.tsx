@@ -26,16 +26,24 @@ export type SearchHit = {
   id: string;
   text: string;
   type: BoardElement["type"];
+  /** The matching topic of a mind map. */
+  nodeId?: string;
 };
 
 const MAX_HITS = 50;
 
-/** The searchable text of an element: its text, frame name or task title. */
+/**
+ * The searchable text of an element: its text, frame name, task title, or
+ * the name a file or link card shows.
+ */
 export function searchableText(
   element: BoardElement,
   task: (taskId: string) => TaskCardData | null,
 ): string {
   if (element.type === "frame") return element.name;
+  if (element.type === "attachment") return element.name;
+  if (element.type === "bookmark")
+    return [element.title, element.url].filter(Boolean).join(" ");
   if (element.type === "task") {
     const card = task(element.taskId);
     return card ? `${card.key} ${card.title}` : "";
@@ -52,6 +60,20 @@ export function searchBoard(
   if (!needle) return [];
   const hits: SearchHit[] = [];
   for (const element of elements) {
+    if (element.type === "mindmap") {
+      // Each matching topic is its own hit; all of them lead to the map.
+      for (const node of element.nodes) {
+        if (!node.text.toLowerCase().includes(needle)) continue;
+        hits.push({
+          id: element.id,
+          text: node.text.replace(/\s+/g, " ").trim(),
+          type: element.type,
+          nodeId: node.id,
+        });
+        if (hits.length >= MAX_HITS) return hits;
+      }
+      continue;
+    }
     const text = searchableText(element, task);
     if (text?.toLowerCase().includes(needle)) {
       hits.push({
@@ -88,8 +110,11 @@ export function SearchDialog({
         controller.getTaskCard(id),
       )
     : [];
-  const jump = (id: string) => {
+  const jump = (id: string, nodeId?: string) => {
     controller.scrollToElement(id);
+    if (nodeId) {
+      controller.update((state) => ({ ...state, mindMapNodeId: nodeId }));
+    }
     onOpenChange(false);
   };
   return (
@@ -128,10 +153,11 @@ export function SearchDialog({
               aria-label={t("whiteboardEditor:search.results")}
             >
               {hits.map((hit) => (
-                <li key={hit.id}>
+                // A mind map can match once per topic.
+                <li key={`${hit.id}:${hit.nodeId ?? ""}`}>
                   <button
                     type="button"
-                    onClick={() => jump(hit.id)}
+                    onClick={() => jump(hit.id, hit.nodeId)}
                     className="flex min-h-9 w-full items-center rounded-md px-2 py-1.5 text-start text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                   >
                     <span className="line-clamp-2 break-words">{hit.text}</span>

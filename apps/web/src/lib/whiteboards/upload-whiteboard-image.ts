@@ -12,7 +12,8 @@ export const WHITEBOARD_IMAGE_TYPES = [
   "image/webp",
 ] as const;
 
-type WhiteboardImageType = FinalizeWhiteboardAssetInput["contentType"];
+type WhiteboardImageType = (typeof WHITEBOARD_IMAGE_TYPES)[number] &
+  FinalizeWhiteboardAssetInput["contentType"];
 
 export class UnsupportedWhiteboardImageError extends Error {
   constructor() {

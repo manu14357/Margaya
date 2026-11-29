@@ -89,7 +89,8 @@ describe("shape library", () => {
     ({ star: "Étoile", heart: "Cœur" })[shape as string] ?? shape;
 
   it("offers the classic shapes and every library kind once", () => {
-    expect(ALL_SHAPES).toHaveLength(SHAPE_KINDS.length + 3);
+    // Rectangle, rounded rectangle, ellipse and diamond, then the library.
+    expect(ALL_SHAPES).toHaveLength(SHAPE_KINDS.length + 4);
     expect(new Set(ALL_SHAPES).size).toBe(ALL_SHAPES.length);
     for (const kind of SHAPE_KINDS) expect(ALL_SHAPES).toContain(kind);
     for (const shape of ALL_SHAPES)
@@ -255,15 +256,25 @@ describe("change shape", () => {
     expect(line?.type === "arrow" && line.endBinding?.elementId).toBe(box.id);
   });
 
-  it("goes back to a rectangle with corners", () => {
+  it("goes back to a rounded rectangle, or a sharp one", () => {
     const { box, doc, controller } = boardWithArrow();
     controller.select([box.id]);
     changeShape(controller, "star");
-    changeShape(controller, "rectangle");
+    changeShape(controller, "roundedRectangle");
     const back = readElement(doc, box.id);
     expect(back).toMatchObject({ type: "rectangle", text: "Plan" });
     expect(back).not.toHaveProperty("shape");
     expect(back?.type === "rectangle" && back.cornerRadius).toBeGreaterThan(0);
+    changeShape(controller, "rectangle");
+    const sharp = readElement(doc, box.id);
+    expect(sharp).toMatchObject({ type: "rectangle", cornerRadius: 0 });
+    // A rounded rectangle keeps the corners it already has.
+    expect(
+      withShape(
+        { ...(sharp as BoardElement), cornerRadius: 30 } as BoardElement,
+        "roundedRectangle",
+      ),
+    ).toMatchObject({ cornerRadius: 30 });
   });
 
   it("leaves other elements and locked shapes alone", () => {

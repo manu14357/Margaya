@@ -8,9 +8,16 @@ import type {
   StrokeStyle,
   TextAlign,
 } from "@margaya/whiteboard";
-import { PEN_STYLES, SHAPE_KINDS } from "@margaya/whiteboard";
-import { createStore, type StoreApi } from "zustand/vanilla";
 import {
+  FRAME_PRESETS,
+  type FramePresetId,
+  PEN_STYLES,
+  SHAPE_KINDS,
+} from "@margaya/whiteboard";
+import { createStore, type StoreApi } from "zustand/vanilla";
+import { ROUND_CORNER_RADIUS } from "./shapes";
+import {
+  type ConnectorTool,
   INITIAL_TOOL_STATE,
   isToolAllowed,
   type ShapeChoice,
@@ -42,7 +49,14 @@ export type ItemStyle = {
   endHead: ArrowHead;
   routing: LineRouting;
   stickyColor: string;
-  /** Highlighters keep their own colour and width, apart from other strokes. */
+  /**
+   * Each pen keeps its own ink, apart from the stroke of shapes and lines,
+   * so switching pens brings back the colour and width each had.
+   */
+  penColor: string;
+  penWidth: number;
+  markerColor: string;
+  markerWidth: number;
   highlighterColor: string;
   highlighterWidth: number;
 };
@@ -63,6 +77,10 @@ export const DEFAULT_ITEM_STYLE: ItemStyle = {
   endHead: "arrow",
   routing: "straight",
   stickyColor: "#fff3bf",
+  penColor: "#1e1e1e",
+  penWidth: 2,
+  markerColor: "#2563eb",
+  markerWidth: 2,
   highlighterColor: "#facc15",
   // The renderer widens highlighter strokes, so "bold" is already broad.
   highlighterWidth: 4,
@@ -79,12 +97,16 @@ export type DialogId =
   | "help"
   | "search"
   | "taskPicker"
+  /** Picks a page for a page card. */
+  | "pagePicker"
   | "turnIntoTasks"
   /** The AI proposal dialog (brainstorm, group, summarize). */
   | "ai"
   | "link"
   /** The shape picker popover of the toolbar. */
   | "shapes"
+  /** "Add media": a picture, a file or a link card. */
+  | "media"
   | null;
 
 export type ContextMenuState = {
@@ -107,11 +129,22 @@ export type EditorState = ToolState & {
   editingTextId: string | null;
   /** The image being cropped (crop mode), if any. */
   croppingId: string | null;
+  /**
+   * The topic picked inside the one selected mind map (keys and the panel
+   * act on it); null means its root.
+   */
+  mindMapNodeId: string | null;
+  /** That topic's words are being edited. */
+  mindMapEditing: boolean;
   style: ItemStyle;
   /** The last shape picked, which the toolbar's shape button draws. */
   shapeKind: ShapeChoice;
   /** The look of new pen strokes. */
   penStyle: PenStyle;
+  /** The connector the toolbar's connector button draws (C picks it). */
+  connectorTool: ConnectorTool;
+  /** The size the frame tool draws: a preset, or "custom" (any drawn size). */
+  framePreset: FramePresetId | "custom";
   snapToObjects: boolean;
   showMinimap: boolean;
   /** "Draw with pen only": touch pans and zooms but never draws. Per device. */
@@ -137,9 +170,13 @@ export const INITIAL_EDITOR_STATE: EditorState = {
   editingGroupId: null,
   editingTextId: null,
   croppingId: null,
+  mindMapNodeId: null,
+  mindMapEditing: false,
   style: DEFAULT_ITEM_STYLE,
   shapeKind: "rectangle",
   penStyle: "pen",
+  connectorTool: "arrow",
+  framePreset: "custom",
   snapToObjects: true,
   showMinimap: false,
   penOnly: false,
@@ -171,7 +208,8 @@ export function applyToolEvent(
 ): EditorState {
   const next = toolReducer(state, event);
   if (next === state) return state;
-  // R, D and O pick a classic shape: the shape button follows them.
+  // R, D and O pick a classic shape: the shape button follows them. Whether
+  // a rectangle is rounded comes from the corners of the style.
   const shapeKind =
     event.type === "pick" &&
     (next.tool === "rectangle" ||
@@ -179,7 +217,24 @@ export function applyToolEvent(
       next.tool === "diamond")
       ? next.tool
       : state.shapeKind;
-  return { ...state, ...next, shapeKind };
+  // A and L pick a connector: the connector button follows them.
+  const connectorTool =
+    event.type === "pick" && (next.tool === "arrow" || next.tool === "line")
+      ? next.tool
+      : state.connectorTool;
+  return { ...state, ...next, shapeKind, connectorTool };
+}
+
+/**
+ * The shape the toolbar's shape button shows and draws. A rectangle is sharp
+ * or rounded by the corners of the style, which the panel can change too.
+ */
+export function currentShapeChoice(
+  state: Pick<EditorState, "shapeKind" | "style">,
+): ShapeChoice {
+  if (state.shapeKind === "rectangle" || state.shapeKind === "roundedRectangle")
+    return state.style.cornerRadius > 0 ? "roundedRectangle" : "rectangle";
+  return state.shapeKind;
 }
 
 /** Picks a shape from the library: its tool becomes active and is remembered. */
@@ -191,8 +246,19 @@ export function pickShape(
   const tool = toolForShape(choice);
   if (!isToolAllowed(tool, readOnly)) return state;
   const next = applyToolEvent(state, { type: "pick", tool, readOnly });
+  // The rectangle tool draws the corners of the style: a sharp or a rounded
+  // pick sets them, keeping a rounding the user already chose.
+  const radius = next.style.cornerRadius;
+  const cornerRadius =
+    choice === "rectangle"
+      ? 0
+      : choice === "roundedRectangle" && radius <= 0
+        ? ROUND_CORNER_RADIUS
+        : radius;
   return {
     ...next,
+    style:
+      cornerRadius === radius ? next.style : { ...next.style, cornerRadius },
     shapeKind: choice,
     dialog: next.dialog === "shapes" ? null : next.dialog,
   };
@@ -210,8 +276,14 @@ export function setSelection(
 ): EditorState {
   const unique = Array.from(new Set(ids));
   if (sameIds(unique, state.selectedIds)) return state;
-  // Leaving the selection of an entered group exits the group.
-  return { ...state, selectedIds: unique };
+  // Leaving the selection of an entered group exits the group. A new
+  // selection also leaves the picked mind map topic and its editor.
+  return {
+    ...state,
+    selectedIds: unique,
+    mindMapNodeId: null,
+    mindMapEditing: false,
+  };
 }
 
 export function toggleInSelection(
@@ -276,6 +348,7 @@ export function escapeStep(state: EditorState): EditorState {
   if (state.contextMenu) return { ...state, contextMenu: null };
   // Leaving crop mode keeps the image selected and the crop it has.
   if (state.croppingId) return { ...state, croppingId: null };
+  if (state.mindMapEditing) return { ...state, mindMapEditing: false };
   if (state.editingTextId) return { ...state, editingTextId: null };
   if (state.tool !== "select") return applyToolEvent(state, { type: "cancel" });
   if (state.editingGroupId) return { ...state, editingGroupId: null };
@@ -283,8 +356,16 @@ export function escapeStep(state: EditorState): EditorState {
   return state;
 }
 
-/** Persisted per browser: the last style and toggles, never board content. */
+/**
+ * Persisted per browser and per signed-in person: the last style, pens,
+ * shape and toggles, never board content. Prefs saved before they were kept
+ * per person (under the bare key) are the starting point.
+ */
 const PREFS_KEY = "margaya-whiteboard-editor";
+
+function prefsKey(userId?: string | null): string {
+  return userId ? `${PREFS_KEY}:${userId}` : PREFS_KEY;
+}
 
 type StoredPrefs = Pick<
   EditorState,
@@ -293,6 +374,8 @@ type StoredPrefs = Pick<
   | "showMinimap"
   | "shapeKind"
   | "penStyle"
+  | "connectorTool"
+  | "framePreset"
   | "penOnly"
   | "eraserSize"
   | "eraserMode"
@@ -300,14 +383,17 @@ type StoredPrefs = Pick<
 
 const SHAPE_CHOICES: readonly unknown[] = [
   "rectangle",
+  "roundedRectangle",
   "ellipse",
   "diamond",
   ...SHAPE_KINDS,
 ];
 
-export function loadPrefs(): Partial<EditorState> {
+export function loadPrefs(userId?: string | null): Partial<EditorState> {
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
+    const raw =
+      window.localStorage.getItem(prefsKey(userId)) ??
+      (userId ? window.localStorage.getItem(PREFS_KEY) : null);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Partial<StoredPrefs>;
     const prefs: Partial<EditorState> = {};
@@ -330,13 +416,20 @@ export function loadPrefs(): Partial<EditorState> {
       prefs.shapeKind = parsed.shapeKind as ShapeChoice;
     if ((PEN_STYLES as readonly unknown[]).includes(parsed.penStyle))
       prefs.penStyle = parsed.penStyle as PenStyle;
+    if (parsed.connectorTool === "arrow" || parsed.connectorTool === "line")
+      prefs.connectorTool = parsed.connectorTool;
+    if (
+      parsed.framePreset === "custom" ||
+      FRAME_PRESETS.some((preset) => preset.id === parsed.framePreset)
+    )
+      prefs.framePreset = parsed.framePreset as EditorState["framePreset"];
     return prefs;
   } catch {
     return {};
   }
 }
 
-export function savePrefs(state: EditorState): void {
+export function savePrefs(state: EditorState, userId?: string | null): void {
   try {
     const prefs: StoredPrefs = {
       style: state.style,
@@ -344,11 +437,13 @@ export function savePrefs(state: EditorState): void {
       showMinimap: state.showMinimap,
       shapeKind: state.shapeKind,
       penStyle: state.penStyle,
+      connectorTool: state.connectorTool,
+      framePreset: state.framePreset,
       penOnly: state.penOnly,
       eraserSize: state.eraserSize,
       eraserMode: state.eraserMode,
     };
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    window.localStorage.setItem(prefsKey(userId), JSON.stringify(prefs));
   } catch {
     // Storage may be blocked; the defaults still work.
   }
@@ -392,6 +487,15 @@ function sanitizeStyle(raw: Partial<ItemStyle>): ItemStyle {
     ),
     routing: pick("routing", inList(["straight", "curved", "elbow"])),
     stickyColor: pick("stickyColor", isColor),
+    // Prefs saved before pens kept their own ink start from the old stroke.
+    penColor: isColor(raw.penColor)
+      ? (raw.penColor as string)
+      : pick("strokeColor", isColor),
+    penWidth: inRange(0.5, 64)(raw.penWidth)
+      ? (raw.penWidth as number)
+      : pick("strokeWidth", inRange(0.5, 64)),
+    markerColor: pick("markerColor", isColor),
+    markerWidth: pick("markerWidth", inRange(0.5, 64)),
     highlighterColor: pick("highlighterColor", isColor),
     highlighterWidth: pick("highlighterWidth", inRange(0.5, 64)),
   };

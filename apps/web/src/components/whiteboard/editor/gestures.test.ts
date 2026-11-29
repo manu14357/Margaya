@@ -103,6 +103,41 @@ describe("frames", () => {
     expect(readElement(doc, shape.id)?.frameId).toBeNull();
   });
 
+  it("places a frame of the picked size preset with a click", () => {
+    const { doc, controller, interaction } = setup();
+    controller.update((state) => ({ ...state, framePreset: "wide" }));
+    useTool(controller, "frame");
+    drag(interaction, [[1000, 1000]]);
+    const frame = readElements(doc).find((element) => element.type === "frame");
+    expect(frame).toMatchObject({ width: 1280, height: 720, x: 360, y: 640 });
+  });
+
+  it("keeps the proportions of a preset while a frame is drawn", () => {
+    const { doc, controller, interaction } = setup();
+    controller.update((state) => ({ ...state, framePreset: "square" }));
+    useTool(controller, "frame");
+    drag(interaction, [
+      [0, 0],
+      [100, 20],
+      [300, 120],
+    ]);
+    const frame = readElements(doc).find((element) => element.type === "frame");
+    expect(frame?.width).toBe(300);
+    expect(frame?.height).toBe(300);
+  });
+
+  it("draws any size with the custom preset", () => {
+    const { doc, controller, interaction } = setup();
+    useTool(controller, "frame");
+    drag(interaction, [
+      [0, 0],
+      [100, 20],
+      [300, 120],
+    ]);
+    const frame = readElements(doc).find((element) => element.type === "frame");
+    expect(frame).toMatchObject({ width: 300, height: 120 });
+  });
+
   it("puts a shape drawn inside a frame into it", () => {
     const frame = createElement("frame", {
       x: 0,

@@ -1,5 +1,5 @@
 import type { ShapeKind } from "@margaya/whiteboard";
-import type { ShapeChoice } from "./tools";
+import { isClassicShape, type ShapeChoice } from "./tools";
 
 // The shape library: which shapes the picker offers, in which group, and
 // their (static) label keys. Pure, so the toolbar, the context menu, the
@@ -19,6 +19,7 @@ export const SHAPE_GROUPS: readonly ShapeGroup[] = [
     labelKey: "whiteboardEditor:shapes.groups.basic",
     shapes: [
       "rectangle",
+      "roundedRectangle",
       "ellipse",
       "diamond",
       "triangle",
@@ -57,9 +58,22 @@ export const ALL_SHAPES: readonly ShapeChoice[] = SHAPE_GROUPS.flatMap(
   (group) => group.shapes,
 );
 
+/** The everyday shapes, offered first and in both looks by the toolbar. */
+export const FEATURED_SHAPES: readonly ShapeChoice[] = [
+  "rectangle",
+  "roundedRectangle",
+  "ellipse",
+  "diamond",
+  "triangle",
+];
+
+/** Corners a rounded rectangle gets when the style has none. */
+export const ROUND_CORNER_RADIUS = 8;
+
 /** Static label keys (i18n keys must not be built at runtime). */
 export const SHAPE_LABEL_KEYS: Record<ShapeChoice, string> = {
   rectangle: "whiteboardEditor:tools.rectangle",
+  roundedRectangle: "whiteboardEditor:shapes.names.roundedRectangle",
   ellipse: "whiteboardEditor:tools.ellipse",
   diamond: "whiteboardEditor:tools.diamond",
   triangle: "whiteboardEditor:shapes.names.triangle",
@@ -119,6 +133,7 @@ export function defaultShapeSize(choice: ShapeChoice): {
 } {
   switch (choice) {
     case "rectangle":
+    case "roundedRectangle":
       return { width: 160, height: 100 };
     case "ellipse":
       return { width: 140, height: 100 };
@@ -157,13 +172,33 @@ export function isSwappableShape(type: string): boolean {
 export function shapeChoiceOf(element: {
   type: string;
   shape?: ShapeKind;
+  cornerRadius?: number;
 }): ShapeChoice | null {
-  if (
-    element.type === "rectangle" ||
-    element.type === "ellipse" ||
-    element.type === "diamond"
-  )
+  if (element.type === "rectangle")
+    return (element.cornerRadius ?? 0) > 0 ? "roundedRectangle" : "rectangle";
+  if (element.type === "ellipse" || element.type === "diamond")
     return element.type;
   if (element.type === "shape" && element.shape) return element.shape;
   return null;
+}
+
+/** The element type and fields that draw a picked shape. */
+export type ShapeSpec =
+  | { type: "rectangle"; cornerRadius: number }
+  | { type: "ellipse" | "diamond" }
+  | { type: "shape"; shape: ShapeKind };
+
+/**
+ * How to build `choice`. A rounded rectangle takes `roundRadius` (the
+ * corners of the style, or the element's own) when it is above zero.
+ */
+export function shapeSpec(choice: ShapeChoice, roundRadius = 0): ShapeSpec {
+  if (choice === "rectangle") return { type: "rectangle", cornerRadius: 0 };
+  if (choice === "roundedRectangle")
+    return {
+      type: "rectangle",
+      cornerRadius: roundRadius > 0 ? roundRadius : ROUND_CORNER_RADIUS,
+    };
+  if (isClassicShape(choice)) return { type: choice };
+  return { type: "shape", shape: choice };
 }

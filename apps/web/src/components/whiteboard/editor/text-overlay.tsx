@@ -270,6 +270,20 @@ export function textEditSession(c: BoardController): TextEditSession | null {
     : null;
 }
 
+/**
+ * Makes `session` the open editor's session (the rich text editor uses
+ * this too); the returned function ends it.
+ */
+export function openTextEditSession(
+  c: BoardController,
+  session: TextEditSession,
+): () => void {
+  sessions.set(c, session);
+  return () => {
+    if (sessions.get(c) === session) sessions.delete(c);
+  };
+}
+
 /** The element as the canvas shows it under the editor: without its words. */
 function hiddenLabel(element: BoardElement, text: string): BoardElement {
   if (element.type === "frame") return { ...element, name: "" };

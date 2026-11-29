@@ -16,7 +16,7 @@ const buttons = () =>
 describe("ShapePicker", () => {
   it("shows every shape in its groups, with the current one pressed", () => {
     render(<ShapePicker value="hexagon" onPick={vi.fn()} />);
-    expect(buttons()).toHaveLength(25);
+    expect(buttons()).toHaveLength(26);
     expect(
       screen.getByRole("region", {
         name: "whiteboardEditor:shapes.groups.arrows",
@@ -64,11 +64,11 @@ describe("ShapePicker", () => {
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowRight" });
     expect(document.activeElement?.getAttribute("data-shape-choice")).toBe(
-      "ellipse",
+      "roundedRectangle",
     );
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
     expect(document.activeElement?.getAttribute("data-shape-choice")).toBe(
-      "trapezoid",
+      "parallelogram",
     );
   });
 });

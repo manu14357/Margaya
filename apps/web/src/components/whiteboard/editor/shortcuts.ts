@@ -1,3 +1,4 @@
+import type { PenStyle } from "@margaya/whiteboard";
 import { type ToolId, toolForKey } from "./tools";
 
 // Keyboard map. One table drives the key handler and the help dialog, so a
@@ -48,7 +49,11 @@ export type KeyAction =
   | { kind: "nudge"; dx: number; dy: number }
   | { kind: "flowchart"; direction: "up" | "down" | "left" | "right" }
   /** Alt+Arrow: select the next or previous element, for keyboard users. */
-  | { kind: "cycle"; step: 1 | -1 };
+  | { kind: "cycle"; step: 1 | -1 }
+  /** C: the connector tool, or its next line type when it is in hand. */
+  | { kind: "connector" }
+  /** A pen of a given style (Shift+P: the highlighter). */
+  | { kind: "pen"; penStyle: PenStyle };
 
 export type KeyInput = {
   key: string;
@@ -93,8 +98,11 @@ const BINDINGS: readonly Binding[] = [
   { command: "zoomOut", code: "NumpadSubtract", mod: true },
   { command: "zoomReset", code: "Digit0", mod: true },
   { command: "zoomReset", code: "Numpad0", mod: true },
+  { command: "zoomReset", code: "Digit0", alt: true },
   { command: "zoomFit", code: "Digit1", shift: true },
+  { command: "zoomFit", code: "Digit1", alt: true },
   { command: "zoomSelection", code: "Digit2", shift: true },
+  { command: "zoomSelection", code: "Digit2", alt: true },
   { command: "toggleGrid", code: "Quote", mod: true },
   { command: "toggleSnap", code: "KeyS", alt: true },
   { command: "search", key: "f", mod: true },
@@ -177,6 +185,11 @@ export function resolveKey(
       return { kind: "nudge", dx: arrow[0] * step, dy: arrow[1] * step };
     }
   }
+  if (!mod && !input.altKey && !(mac ? input.ctrlKey : input.metaKey)) {
+    if (key === "c" && !input.shiftKey) return { kind: "connector" };
+    if (key === "p" && input.shiftKey)
+      return { kind: "pen", penStyle: "highlighter" };
+  }
   for (const binding of BINDINGS) {
     if (matches(binding, input, mac))
       return { kind: "command", command: binding.command };
@@ -232,6 +245,8 @@ export function isWriteAction(action: KeyAction): boolean {
       return true;
     case "tool":
     case "cycle":
+    case "connector":
+    case "pen":
       return false;
   }
 }
@@ -259,10 +274,19 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
         labelKey: "whiteboardEditor:shapes.library",
         keys: [["Shift", "S"]],
       },
+      {
+        labelKey: "whiteboardEditor:help.connector",
+        keys: [["C"]],
+      },
       { labelKey: "whiteboardEditor:tools.arrow", keys: [["A"], ["5"]] },
       { labelKey: "whiteboardEditor:tools.line", keys: [["L"], ["6"]] },
       { labelKey: "whiteboardEditor:tools.draw", keys: [["P"], ["7"]] },
+      {
+        labelKey: "whiteboardEditor:pens.highlighter",
+        keys: [["Shift", "P"]],
+      },
       { labelKey: "whiteboardEditor:tools.text", keys: [["T"], ["8"]] },
+      { labelKey: "whiteboardEditor:tools.note", keys: [["N"]] },
       { labelKey: "whiteboardEditor:tools.sticky", keys: [["S"]] },
       { labelKey: "whiteboardEditor:tools.image", keys: [["9"]] },
       { labelKey: "whiteboardEditor:tools.eraser", keys: [["E"], ["0"]] },
@@ -276,9 +300,27 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
     rows: [
       { labelKey: "whiteboardEditor:zoom.in", keys: [[MOD, "+"]] },
       { labelKey: "whiteboardEditor:zoom.out", keys: [[MOD, "-"]] },
-      { labelKey: "whiteboardEditor:zoom.reset", keys: [[MOD, "0"]] },
-      { labelKey: "whiteboardEditor:zoom.fit", keys: [["Shift", "1"]] },
-      { labelKey: "whiteboardEditor:zoom.selection", keys: [["Shift", "2"]] },
+      {
+        labelKey: "whiteboardEditor:zoom.reset",
+        keys: [
+          [MOD, "0"],
+          ["Alt", "0"],
+        ],
+      },
+      {
+        labelKey: "whiteboardEditor:zoom.fit",
+        keys: [
+          ["Shift", "1"],
+          ["Alt", "1"],
+        ],
+      },
+      {
+        labelKey: "whiteboardEditor:zoom.selection",
+        keys: [
+          ["Shift", "2"],
+          ["Alt", "2"],
+        ],
+      },
       {
         labelKey: "whiteboardEditor:help.pan",
         keys: [["Space", "drag"], ["wheel"]],
@@ -401,6 +443,31 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
         labelKey: "whiteboardEditor:commands.alignBottom",
         keys: [[MOD, "Shift", "↓"]],
       },
+    ],
+  },
+  {
+    titleKey: "whiteboardEditor:help.sections.mindmap",
+    rows: [
+      { labelKey: "whiteboardEditor:mindmap.help.addChild", keys: [["Tab"]] },
+      {
+        labelKey: "whiteboardEditor:mindmap.help.addSibling",
+        keys: [["Enter"]],
+      },
+      { labelKey: "whiteboardEditor:mindmap.help.move", keys: [["←↑→↓"]] },
+      {
+        labelKey: "whiteboardEditor:mindmap.help.parent",
+        keys: [["Shift", "Tab"]],
+      },
+      {
+        labelKey: "whiteboardEditor:mindmap.help.edit",
+        keys: [["F2"], ["double-click"]],
+      },
+      {
+        labelKey: "whiteboardEditor:mindmap.help.remove",
+        keys: [["Delete"]],
+      },
+      { labelKey: "whiteboardEditor:mindmap.help.fold", keys: [[MOD, "."]] },
+      { labelKey: "whiteboardEditor:mindmap.help.drag", keys: [["drag"]] },
     ],
   },
   {

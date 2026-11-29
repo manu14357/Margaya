@@ -6,6 +6,7 @@
 import {
   type AlignEdge,
   type ArrowHead,
+  type AttachmentElement,
   type BoardElement,
   type FillStyle,
   type FontFamily,
@@ -16,6 +17,7 @@ import {
   routeElbow,
   type StrokeStyle,
   type TextAlign,
+  themeColor,
   updateBoundLines,
   updateElement,
 } from "@margaya/whiteboard";
@@ -76,9 +78,12 @@ import {
   setLocked,
 } from "./commands";
 import type { BoardController } from "./controller";
+import { ElementSections } from "./element-panel";
 import { EraserOptions } from "./eraser-options";
 import { isLinear } from "./interaction";
+import { MindMapSection } from "./mindmap-panel";
 import { PenOnlySwitch } from "./pen-only-switch";
+import { inkOf, inkPatch } from "./pens";
 import {
   editingProperties,
   type PanelProperty,
@@ -163,6 +168,7 @@ const COLOR_NAME_KEYS: Record<string, string> = {
   "#bae6fd": "whiteboardEditor:colors.blue",
   "#ddd6fe": "whiteboardEditor:colors.purple",
   "#f3f4f6": "whiteboardEditor:colors.grey",
+  "#ffffff": "whiteboardEditor:colors.white",
   "#facc15": "whiteboardEditor:colors.yellow",
   "#4ade80": "whiteboardEditor:colors.green",
   "#60a5fa": "whiteboardEditor:colors.blue",
@@ -198,6 +204,10 @@ export type PanelActions = {
   /** Opens the name editor of a frame (or the text of another element). */
   onEditText?: (elementId: string) => void;
   tasksEnabled: boolean;
+  /** Downloads the file of a file card. */
+  onDownloadFile?: (element: AttachmentElement) => void;
+  /** Opens a link card's page. */
+  onOpenLink?: (url: string) => void;
 };
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
@@ -259,7 +269,7 @@ function Segmented<T extends string>({
  */
 export const SWATCH_EDGE = "border-border dark:border-foreground/40";
 
-function Swatches({
+export function Swatches({
   label,
   colors,
   value,
@@ -271,6 +281,9 @@ function Swatches({
   onChange: (color: string) => void;
 }) {
   const { t } = useTranslation();
+  // Each swatch shows the colour as the board draws it: on a dark board the
+  // dark ink turns light and the pastel fills deepen.
+  const theme = useController().options.theme;
   const custom =
     value && !colors.includes(value) && /^#[0-9a-f]{6}$/i.test(value);
   return (
@@ -301,7 +314,7 @@ function Swatches({
                     backgroundImage:
                       "linear-gradient(135deg, transparent 45%, var(--destructive) 45%, var(--destructive) 55%, transparent 55%)",
                   }
-                : { backgroundColor: color }
+                : { backgroundColor: themeColor(color, theme) }
             }
           />
         );
@@ -315,7 +328,7 @@ function Swatches({
         title={t("whiteboardEditor:colors.custom")}
         style={{
           background: custom
-            ? value
+            ? themeColor(value, theme)
             : "conic-gradient(from 0deg, var(--chart-1), var(--chart-2), var(--chart-3), var(--chart-4), var(--chart-5), var(--chart-1))",
         }}
       >
@@ -511,46 +524,49 @@ export function PropertiesPanel({
 
   const strokeLabel = (
     isSelection
-      ? selected.every((element) => element.type === "text")
+      ? selected.every(
+          (element) => element.type === "text" || element.type === "note",
+        )
       : tool === "text"
   )
     ? t("whiteboardEditor:panel.textColor")
     : t("whiteboardEditor:panel.stroke");
-  // Highlighters have their own inks and widths, remembered apart from the
-  // stroke of everything else.
-  const highlighting = isSelection
-    ? selected.every(
-        (element) =>
-          element.type === "draw" && element.penStyle === "highlighter",
-      )
-    : tool === "draw" && penStyle === "highlighter";
+  // Each pen has its own ink, remembered apart from the stroke of everything
+  // else: strokes of one pen style edit (and remember) that pen's ink.
+  const inkPen: PenStyle | null = isSelection
+    ? selected.every((element) => element.type === "draw")
+      ? info.penStyle
+      : null
+    : tool === "draw"
+      ? penStyle
+      : null;
+  const highlighting = inkPen === "highlighter";
   const setStroke = (patch: { strokeColor?: string; strokeWidth?: number }) => {
-    if (!highlighting) {
+    if (!inkPen) {
       set(patch);
       return;
     }
     c.update((state) =>
-      patchStyle(state, {
-        ...(patch.strokeColor !== undefined
-          ? { highlighterColor: patch.strokeColor }
-          : {}),
-        ...(patch.strokeWidth !== undefined
-          ? { highlighterWidth: patch.strokeWidth }
-          : {}),
-      }),
+      patchStyle(
+        state,
+        inkPatch(inkPen, {
+          color: patch.strokeColor,
+          width: patch.strokeWidth,
+        }),
+      ),
     );
     const editable = selected.filter((element) => !element.locked);
     if (editable.length > 0) c.patch(editable, patch);
   };
-  const strokeColor = highlighting
+  const strokeColor = inkPen
     ? isSelection
       ? sharedValue<string>(selected, "strokeColor")
-      : style.highlighterColor
+      : inkOf(style, inkPen).color
     : value<string>("strokeColor", "#1e1e1e");
-  const strokeWidth = highlighting
+  const strokeWidth = inkPen
     ? isSelection
       ? sharedValue<number>(selected, "strokeWidth")
-      : style.highlighterWidth
+      : inkOf(style, inkPen).width
     : value<number>("strokeWidth", 2);
   const setPenStyle = (next: PenStyle) => {
     c.update((state) => ({ ...state, penStyle: next }));
@@ -606,6 +622,7 @@ export function PropertiesPanel({
           />
         </Section>
       )}
+      <ElementSections c={c} selected={selected} show={show} part="colour" />
       {show("stickyColor") && (
         <Section label={t("whiteboardEditor:panel.stickyColor")}>
           <Swatches
@@ -844,6 +861,7 @@ export function PropertiesPanel({
           />
         </Section>
       )}
+      <ElementSections c={c} selected={selected} show={show} part="card" />
       {frame && actions.onEditText && (
         <Section label={t("whiteboardEditor:text.frameName")}>
           <Button
@@ -857,6 +875,16 @@ export function PropertiesPanel({
             {t("whiteboardEditor:panel.renameFrame")}
           </Button>
         </Section>
+      )}
+      {!editing && (
+        <ElementSections
+          c={c}
+          selected={selected}
+          show={show}
+          part="item"
+          onDownload={actions.onDownloadFile}
+          onOpenLink={actions.onOpenLink}
+        />
       )}
       {cropTarget && (
         <Section label={t("whiteboardEditor:crop.section")}>
@@ -885,6 +913,12 @@ export function PropertiesPanel({
             </Button>
           </div>
         </Section>
+      )}
+      {isSelection && !editing && (
+        <MindMapSection
+          tasksEnabled={actions.tasksEnabled}
+          onTurnIntoTasks={actions.onTurnIntoTasks}
+        />
       )}
       {showTasks && (
         <div className="flex flex-col gap-1.5">
@@ -1189,7 +1223,7 @@ function ChangeShapeButton({
   );
 }
 
-function StrokeIcon({ width }: { width: number }) {
+export function StrokeIcon({ width }: { width: number }) {
   return (
     <svg viewBox="0 0 20 12" className="h-3 w-5" aria-hidden="true">
       <line

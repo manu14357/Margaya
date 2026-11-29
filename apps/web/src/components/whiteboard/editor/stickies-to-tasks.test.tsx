@@ -18,6 +18,11 @@ import * as Y from "yjs";
 import createTask from "@/fetchers/task/create-task";
 import { BoardController } from "./controller";
 import {
+  createMindMapAt,
+  selectedMindMap,
+  setTopicTaskSource,
+} from "./mindmap";
+import {
   createTasksForDrafts,
   descriptionFromSticky,
   draftsFor,
@@ -189,6 +194,7 @@ describe("stickies to tasks", () => {
       "Write the plan",
       "Fails",
     ]);
+    screen.getByText("whiteboardEditor:tasks.turnIntoTasksTitle");
     fireEvent.click(screen.getByTestId("whiteboard-create-tasks"));
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
@@ -211,5 +217,33 @@ describe("stickies to tasks", () => {
     expect(readElements(doc).some((element) => element.type === "task")).toBe(
       false,
     );
+  });
+  it("names a mind map branch in its title", async () => {
+    const { controller } = board([]);
+    expect(createMindMapAt(controller, { x: 0, y: 0 })).toBe(true);
+    const map = selectedMindMap(controller);
+    if (!map) throw new Error("no map");
+    setTopicTaskSource(controller, {
+      mapId: map.id,
+      nodeId: map.nodes[0]?.id ?? "",
+      branch: true,
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TurnIntoTasksDialog
+          open
+          onOpenChange={vi.fn()}
+          controller={controller}
+          projectId="p1"
+          columns={[{ id: "c1", name: "To do", slug: "to-do" }]}
+        />
+      </QueryClientProvider>,
+    );
+    expect(
+      await screen.findByText("whiteboardEditor:mindmap.branchToTasks"),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("whiteboardEditor:tasks.turnIntoTasksTitle"),
+    ).toBeNull();
   });
 });

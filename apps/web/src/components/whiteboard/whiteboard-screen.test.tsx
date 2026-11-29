@@ -24,6 +24,21 @@ const m = vi.hoisted(() => ({
   archive: vi.fn(),
   saveAs: vi.fn(),
   aiAvailable: false,
+  recordVisit: vi.fn(),
+  favorites: [] as Array<Record<string, unknown>>,
+}));
+
+vi.mock("@/hooks/mutations/recent-visit/use-record-visit", async (load) => ({
+  ...(await load<
+    typeof import("@/hooks/mutations/recent-visit/use-record-visit")
+  >()),
+  useRecordVisit: (input: unknown) => m.recordVisit(input),
+}));
+vi.mock("@/components/favorite/favorite-button", () => ({
+  default: (props: Record<string, unknown>) => {
+    m.favorites.push(props);
+    return <button type="button">favorite</button>;
+  },
 }));
 
 vi.mock("file-saver", () => ({ saveAs: m.saveAs }));
@@ -36,7 +51,26 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+    ...props
+  }: {
+    children?: ReactNode;
+    to?: string;
+    params?: Record<string, string>;
+  }) => (
+    <a
+      {...props}
+      href={Object.entries(params ?? {}).reduce(
+        (path, [key, value]) => path.replace(`$${key}`, value),
+        to ?? "/",
+      )}
+    >
+      {children}
+    </a>
+  ),
   useNavigate: () => vi.fn(),
 }));
 // Outside a crowded top bar: nothing to host, the menu shows as it is.
@@ -47,13 +81,18 @@ vi.mock("@/components/common/header/top-bar-overflow", () => ({
 vi.mock("@/components/common/project-layout", () => ({
   default: ({
     headerActions,
+    back,
     children,
   }: {
     headerActions?: ReactNode;
+    back?: ReactNode;
     children: ReactNode;
   }) => (
     <div>
-      <header data-testid="top-bar">{headerActions}</header>
+      <header data-testid="top-bar">
+        {back}
+        {headerActions}
+      </header>
       {children}
     </div>
   ),
@@ -188,11 +227,51 @@ beforeEach(() => {
   m.aiAvailable = false;
   m.lock.mockReset();
   m.archive.mockReset();
+  m.recordVisit.mockReset();
+  m.favorites = [];
 });
 
 afterEach(cleanup);
 
+describe("WhiteboardScreen favorites and recents", () => {
+  it("records a visit and offers the favorite star for a live board", () => {
+    renderScreen();
+    expect(m.recordVisit).toHaveBeenLastCalledWith({
+      workspaceId: "w1",
+      entityType: "whiteboard",
+      entityId: "wb1",
+      archived: false,
+    });
+    expect(m.favorites.at(-1)).toMatchObject({
+      workspaceId: "w1",
+      entityType: "whiteboard",
+      entityId: "wb1",
+    });
+  });
+
+  it("skips the visit and the star for an archived board", () => {
+    m.board = board({ archivedAt: "2026-11-11T00:00:00Z" });
+    renderScreen();
+    expect(m.recordVisit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ archived: true }),
+    );
+    expect(m.favorites).toHaveLength(0);
+  });
+});
+
 describe("WhiteboardScreen", () => {
+  it("has one way back to the boards list, in the top bar", () => {
+    renderScreen();
+    const back = screen.getAllByRole("link", {
+      name: "whiteboards:screen.backToList",
+    });
+    expect(back).toHaveLength(1);
+    expect(back[0]?.closest("[data-testid=top-bar]")).not.toBeNull();
+    expect(back[0]?.getAttribute("href")).toBe(
+      "/dashboard/workspace/w1/project/p1/whiteboards",
+    );
+  });
+
   it("mounts the editor editable with the live document and the element", () => {
     renderScreen();
     expect(screen.getByTestId("whiteboard-editor")).toBeTruthy();

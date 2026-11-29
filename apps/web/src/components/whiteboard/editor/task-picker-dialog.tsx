@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import type Task from "@/types/task";
 import type { BoardController } from "./controller";
-import { visibleRect } from "./viewport";
+import { freeCentre, revealPlaced } from "./media";
 
 const MAX_RESULTS = 100;
 const CARD = { width: 260, height: 120, gap: 24, perRow: 4 };
@@ -58,20 +58,19 @@ export function filterTasks(
   return result;
 }
 
-/** Lays out new task cards in rows around the centre of the view. */
+/** Lays out new task cards in rows, in free space near the middle of the view. */
 export function insertTaskCards(
   c: BoardController,
   taskIds: readonly string[],
 ): boolean {
   if (taskIds.length === 0) return false;
-  const { viewport, width, height } = c.state;
-  const view = visibleRect(viewport, width, height);
   const columns = Math.min(CARD.perRow, taskIds.length);
   const rows = Math.ceil(taskIds.length / CARD.perRow);
   const totalW = columns * CARD.width + (columns - 1) * CARD.gap;
   const totalH = rows * CARD.height + (rows - 1) * CARD.gap;
-  const left = view.x + view.width / 2 - totalW / 2;
-  const top = view.y + view.height / 2 - totalH / 2;
+  const centre = freeCentre(c, { width: totalW, height: totalH });
+  const left = centre.x - totalW / 2;
+  const top = centre.y - totalH / 2;
   const cards = taskIds.map((taskId, index) =>
     c.newElement("task", {
       taskId,
@@ -81,7 +80,9 @@ export function insertTaskCards(
       height: CARD.height,
     }),
   );
-  return c.insert(cards);
+  if (!c.insert(cards)) return false;
+  revealPlaced(c, cards);
+  return true;
 }
 
 export function TaskPickerDialog({

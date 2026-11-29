@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ChevronLeft,
   Expand,
   Globe,
   History,
+  Layers,
   Lock,
   LockOpen,
   MonitorUp,
@@ -24,11 +24,14 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarBack } from "@/components/common/header/top-bar-back";
 import {
   TopBarOverflowMenuItems,
   useTopBarOverflowHost,
 } from "@/components/common/header/top-bar-overflow";
 import ProjectLayout from "@/components/common/project-layout";
+import FavoriteButton from "@/components/favorite/favorite-button";
+import PageCanvasBanner from "@/components/page/canvas/page-canvas-banner";
 import PageSyncBadge from "@/components/page/collab/page-sync-badge";
 import { usePageMembers } from "@/components/page/use-page-members";
 import PageTitle from "@/components/page-title";
@@ -57,6 +60,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { getWhiteboardLinkPreview } from "@/fetchers/whiteboard/whiteboard-link-preview";
+import {
+  useRecordVisit,
+  visitArchiveState,
+} from "@/hooks/mutations/recent-visit/use-record-visit";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { useWhiteboard } from "@/hooks/queries/whiteboard/use-whiteboard";
 import { whiteboardQueryKeys } from "@/hooks/queries/whiteboard/whiteboard-query-keys";
@@ -65,11 +73,15 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { isDesktopApp } from "@/lib/desktop";
 import { HttpError } from "@/lib/http-error";
+import { forgetOfflineDoc } from "@/lib/offline-docs/offline-doc";
 import { toast } from "@/lib/toast";
 import { boardColorFor } from "@/lib/whiteboards/board-presence";
+import { uploadWhiteboardFile } from "@/lib/whiteboards/upload-whiteboard-file";
 import { uploadWhiteboardImage } from "@/lib/whiteboards/upload-whiteboard-image";
 import { whiteboardAssetUrl } from "@/lib/whiteboards/whiteboard-paths";
 import type { Whiteboard } from "@/types/whiteboard";
+import BoardPresenceStack from "./board-presence-stack";
+import { CommentPinsLayer } from "./editor/comment-pins";
 import { presentUrl } from "./editor/present";
 import type {
   CollaboratorIdentity,
@@ -80,11 +92,13 @@ import { useBoardTheme } from "./use-board-theme";
 import { useWhiteboardActions } from "./use-whiteboard-actions";
 import { useWhiteboardCollaboration } from "./use-whiteboard-collaboration";
 import WhiteboardBanners from "./whiteboard-banners";
+import WhiteboardComments from "./whiteboard-comments";
 import WhiteboardExportMenu from "./whiteboard-export-menu";
 import WhiteboardHistorySheet from "./whiteboard-history-sheet";
 import WhiteboardIcon from "./whiteboard-icon";
 import WhiteboardMenuItems from "./whiteboard-menu-items";
 import WhiteboardTitleInput from "./whiteboard-title-input";
+import WhiteboardVersionsDialog from "./whiteboard-versions-dialog";
 
 type WhiteboardScreenProps = {
   workspaceId: string;
@@ -253,6 +267,7 @@ export default function WhiteboardScreen({
   // screen (Esc in the browser) also leaves present mode.
   const presentFullScreenRef = useRef(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
 
   const user = useMemo<CollaboratorIdentity | null>(
     () =>
@@ -273,6 +288,13 @@ export default function WhiteboardScreen({
     },
     [getMember],
   );
+  useRecordVisit({
+    workspaceId,
+    entityType: "whiteboard",
+    entityId: board ? whiteboardId : undefined,
+    archived: visitArchiveState(board, features.project),
+  });
+
   const collab = useWhiteboardCollaboration({
     whiteboardId: board ? whiteboardId : "",
     user,
@@ -363,6 +385,11 @@ export default function WhiteboardScreen({
     (boardQuery.error instanceof HttpError &&
       [400, 403, 404].includes(boardQuery.error.status));
 
+  // Hidden or gone: the device's offline copy goes with it.
+  useEffect(() => {
+    if (isNotFound) void forgetOfflineDoc("whiteboard", whiteboardId);
+  }, [isNotFound, whiteboardId]);
+
   const capabilities = board?.capabilities;
   const isArchived = Boolean(board?.archivedAt);
   const isLocked = Boolean(board?.isLocked);
@@ -383,6 +410,14 @@ export default function WhiteboardScreen({
   // The editor reports a failed upload, so a file never gets two messages.
   const uploadImage = useCallback(
     (file: File) => uploadWhiteboardImage(whiteboardId, file),
+    [whiteboardId],
+  );
+  const uploadFile = useCallback(
+    (file: File) => uploadWhiteboardFile(whiteboardId, file),
+    [whiteboardId],
+  );
+  const linkPreview = useCallback(
+    (url: string) => getWhiteboardLinkPreview(whiteboardId, url),
     [whiteboardId],
   );
   const imageUrl = useCallback(
@@ -503,13 +538,16 @@ export default function WhiteboardScreen({
         whiteboardId={board.id}
         theme={theme}
         uploadImage={readOnly ? undefined : uploadImage}
+        uploadFile={readOnly ? undefined : uploadFile}
+        linkPreview={readOnly ? undefined : linkPreview}
         imageUrl={imageUrl}
         onReady={onEditorReady}
         initialElementId={elementId ?? null}
         presenting={presenting}
         onExitPresent={stopPresenting}
-        synced={collab.fallback || collab.hasSynced}
+        synced={collab.fallback || collab.hasSynced || collab.hasLocalCopy}
         aiEnabled={ai.available}
+        commentLayer={<CommentPinsLayer whiteboardId={board.id} />}
       />
     );
   };
@@ -517,13 +555,20 @@ export default function WhiteboardScreen({
   const header =
     board && !isNotFound ? (
       <div className="flex items-center gap-0.5">
+        <BoardPresenceStack
+          presence={collab.presence}
+          currentUserId={sessionUser?.id}
+        />
         <PageSyncBadge
           status={collab.status}
-          hasSynced={collab.hasSynced}
+          hasSynced={collab.hasSynced || collab.hasLocalCopy}
           saveError={collab.saveError}
           cantConnect={cantConnect}
           lastSavedAt={collab.lastSavedAt}
           onRetry={collab.retry}
+          pendingOffline={collab.pendingOffline}
+          storedOnDevice={collab.storedOnDevice}
+          offlineSyncedAt={collab.offlineSyncedAt}
         />
         {board.capabilities.canManage && !isArchived ? (
           <HeaderIconButton
@@ -551,6 +596,21 @@ export default function WhiteboardScreen({
             <Globe className="size-4" />
           </HeaderIconButton>
         )}
+        {!isArchived && (
+          <FavoriteButton
+            workspaceId={workspaceId}
+            entityType="whiteboard"
+            entityId={board.id}
+            placeholder={{
+              name: title,
+              icon: board.icon,
+              projectId: board.projectId,
+              projectName: features.project?.name ?? null,
+              feature: "whiteboards",
+            }}
+          />
+        )}
+        <WhiteboardComments whiteboardId={board.id} isArchived={isArchived} />
         <WhiteboardExportMenu editor={editor} title={title} theme={theme} />
         <BoardMoreMenu label={t("whiteboards:actions.more")}>
           <DropdownMenuItem
@@ -585,6 +645,10 @@ export default function WhiteboardScreen({
               {t("whiteboards:actions.importFile")}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={() => setVersionsOpen(true)}>
+            <Layers />
+            {t("whiteboards:versions.open")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setHistoryOpen(true)}>
             <History />
             {t("whiteboards:actions.history")}
@@ -604,6 +668,17 @@ export default function WhiteboardScreen({
       projectId={projectId}
       workspaceId={workspaceId}
       activeSection="whiteboards"
+      back={
+        <TopBarBack
+          label={t("whiteboards:screen.backToList")}
+          link={
+            <Link
+              to="/dashboard/workspace/$workspaceId/project/$projectId/whiteboards"
+              params={{ workspaceId, projectId }}
+            />
+          }
+        />
+      }
       extraCrumbs={
         isNotFound ? null : board ? (
           <span className="flex min-w-0 items-center gap-1.5 text-sm">
@@ -630,21 +705,6 @@ export default function WhiteboardScreen({
         ) : (
           <div className="flex h-full min-h-0 flex-col">
             <div className="flex h-11 shrink-0 items-center gap-1 border-border/80 border-b px-2 pointer-coarse:h-12">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("whiteboards:screen.backToList")}
-                title={t("whiteboards:screen.backToList")}
-                className="text-muted-foreground pointer-coarse:size-11"
-                render={
-                  <Link
-                    to="/dashboard/workspace/$workspaceId/project/$projectId/whiteboards"
-                    params={{ workspaceId, projectId }}
-                  />
-                }
-              >
-                <ChevronLeft className="size-4" />
-              </Button>
               {board ? (
                 <>
                   {board.capabilities.canEdit ? (
@@ -703,6 +763,13 @@ export default function WhiteboardScreen({
                 onRetry={collab.retry}
               />
             )}
+            {board?.canvasPageId && (
+              <PageCanvasBanner
+                workspaceId={workspaceId}
+                projectId={board.projectId}
+                pageId={board.canvasPageId}
+              />
+            )}
             <div
               ref={canvasRef}
               className={cn(
@@ -727,6 +794,16 @@ export default function WhiteboardScreen({
         )}
       </ProjectFeatureGate>
       {board && actions.dialogs}
+      {board && (
+        <WhiteboardVersionsDialog
+          board={board}
+          open={versionsOpen}
+          onOpenChange={setVersionsOpen}
+          // Through the API, so a board that can't sync can still go back.
+          canEdit={board.capabilities.canEdit}
+          getMember={memberOf}
+        />
+      )}
       {board && (
         <WhiteboardHistorySheet
           whiteboardId={board.id}

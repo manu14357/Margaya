@@ -1,15 +1,21 @@
-import { pathOpsToSvg, shapeOutline } from "@margaya/whiteboard";
+import {
+  buildElementDrawing,
+  createElement,
+  pathOpsToSvg,
+  shapeOutline,
+} from "@margaya/whiteboard";
 import { cn } from "@/lib/cn";
-import { defaultShapeSize } from "./shapes";
-import { isClassicShape, type ShapeChoice } from "./tools";
+import { defaultShapeSize, shapeSpec } from "./shapes";
+import { type ClassicShape, isClassicShape, type ShapeChoice } from "./tools";
 
 // Small outline icons for the shape library on a 24-unit grid, so they sit
 // next to the toolbar's other icons. Library shapes use the board's own
 // outlines, so an icon always looks like what it draws.
 
-const CLASSIC_PATHS: Record<"rectangle" | "ellipse" | "diamond", string> = {
-  rectangle:
-    "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+const CLASSIC_PATHS: Record<ClassicShape, string> = {
+  rectangle: "M3 5h18v14H3z",
+  roundedRectangle:
+    "M7 5h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z",
   ellipse: "M3 12a9 7 0 1 0 18 0a9 7 0 1 0-18 0z",
   diamond: "M12 3l9 9-9 9-9-9z",
 };
@@ -43,26 +49,81 @@ export function shapeIconPath(shape: ShapeChoice): string {
   return path;
 }
 
+/** Board units the hand-drawn icon is drawn at: small, so the wobble shows. */
+const SKETCH_BOX = 48;
+const sketchPaths = new Map<ShapeChoice, { d: string; viewBox: string }>();
+
+/**
+ * The hand-drawn look of a shape, drawn by the board's own renderer with a
+ * fixed seed, so the picker previews exactly what the sketchy style draws.
+ */
+export function sketchIconPath(shape: ShapeChoice): {
+  d: string;
+  viewBox: string;
+} {
+  const cached = sketchPaths.get(shape);
+  if (cached) return cached;
+  const size = defaultShapeSize(shape);
+  const scale = SKETCH_BOX / Math.max(size.width, size.height);
+  const width = Math.round(size.width * scale);
+  const height = Math.round(size.height * scale);
+  const { type, ...fields } = shapeSpec(shape, 10);
+  const element = createElement(type, {
+    ...fields,
+    width,
+    height,
+    sketch: 2,
+    seed: 7,
+    strokeWidth: 2,
+    fillColor: "transparent",
+  } as never);
+  const drawing = buildElementDrawing(element, {
+    theme: "light",
+    measure: () => 0,
+    background: "#ffffff",
+  });
+  const d = drawing.items
+    .map((item) =>
+      item.kind === "path" && item.stroke ? pathOpsToSvg(item.ops) : "",
+    )
+    .filter(Boolean)
+    .join(" ");
+  // Square view box centred on the shape, with room for the wobble.
+  const side = SKETCH_BOX + 8;
+  const result = {
+    d,
+    viewBox: `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`,
+  };
+  sketchPaths.set(shape, result);
+  return result;
+}
+
 export function ShapeIcon({
   shape,
   className,
+  sketchy = false,
 }: {
   shape: ShapeChoice;
   className?: string;
+  /** Show the hand-drawn look instead of the clean outline. */
+  sketchy?: boolean;
 }) {
+  const sketch = sketchy ? sketchIconPath(shape) : null;
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox={sketch ? sketch.viewBox : "0 0 24 24"}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      // The hand-drawn icon is drawn at twice the scale, so its line is too.
+      strokeWidth={sketch ? 4 : 1.75}
       strokeLinejoin="round"
       strokeLinecap="round"
       aria-hidden="true"
       className={cn("size-4 shrink-0", className)}
       data-shape={shape}
+      data-sketchy={sketchy ? "" : undefined}
     >
-      <path d={shapeIconPath(shape)} />
+      <path d={sketch ? sketch.d : shapeIconPath(shape)} />
     </svg>
   );
 }

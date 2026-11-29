@@ -36,11 +36,13 @@ import {
 import { type BoardController, unionBounds } from "./controller";
 import { pictureFrame, uncropped } from "./crop";
 import { measureText } from "./measure";
-import { defaultShapeSize, isSwappableShape } from "./shapes";
+import { freeCentre, revealPlaced } from "./media";
+import { fitRich } from "./rich-fit";
+import { defaultShapeSize, isSwappableShape, shapeSpec } from "./shapes";
 import type { CommandId } from "./shortcuts";
 import { escapeStep, openDialog, setSelection } from "./store";
 import { measureTextElement } from "./text-overlay";
-import { isClassicShape, type ShapeChoice } from "./tools";
+import type { ShapeChoice } from "./tools";
 import { nextZoomStep, visibleRect } from "./viewport";
 
 // Every command the toolbar, keyboard, context menu and panel can run. Each
@@ -294,11 +296,14 @@ export async function rehomeImages(
   );
 }
 
-/** Uploads an image and places it, scaled to a comfortable size. */
+/**
+ * Uploads an image and places it, scaled to a comfortable size, centred on
+ * `at` (null: in free space near the middle of the view).
+ */
 export async function insertImage(
   c: BoardController,
   file: File,
-  at: { x: number; y: number },
+  at: { x: number; y: number } | null,
 ): Promise<boolean> {
   if (!c.canWrite()) return false;
   const upload = c.options.uploadImage;
@@ -321,14 +326,18 @@ export async function insertImage(
     );
     const width = Math.max(8, (result.width || max) * scale);
     const height = Math.max(8, (result.height || max) * scale);
+    // Placed once the upload is in: only then is the image's size known.
+    const centre = at ?? freeCentre(c, { width, height });
     const element = c.newElement("image", {
-      x: at.x - width / 2,
-      y: at.y - height / 2,
+      x: centre.x - width / 2,
+      y: centre.y - height / 2,
       width,
       height,
       assetId: result.assetId,
     });
-    return c.insert([element]);
+    if (!c.insert([element])) return false;
+    if (!at) revealPlaced(c, [element]);
+    return true;
   } catch (error) {
     // The failure takes the place of the progress notice.
     uploaded?.();
@@ -480,7 +489,10 @@ export function copyStyle(c: BoardController): void {
 
 /** A text element sized to its words again, after its font changed. */
 export function refitText(element: BoardElement): BoardElement {
+  // Notes and formatted text size themselves to their formatted words.
+  if (element.type === "note") return fitRich(element, element.rich);
   if (element.type !== "text") return element;
+  if (element.rich) return fitRich(element, element.rich);
   return { ...element, ...measureTextElement(element, element.text) };
 }
 
@@ -560,16 +572,12 @@ export function withShape(
     updatedBy:
       options.userId !== undefined ? options.userId : element.updatedBy,
   };
-  if (choice === "rectangle")
-    return {
-      ...rest,
-      ...stamp,
-      type: "rectangle",
-      cornerRadius: cornerRadius ?? options.cornerRadius ?? 8,
-    } as BoardElement;
-  if (isClassicShape(choice))
-    return { ...rest, ...stamp, type: choice } as BoardElement;
-  return { ...rest, ...stamp, type: "shape", shape: choice } as BoardElement;
+  // A rounded rectangle keeps the corners it had, else takes the style's.
+  const spec = shapeSpec(
+    choice,
+    (cornerRadius ?? 0) > 0 ? cornerRadius : options.cornerRadius,
+  );
+  return { ...rest, ...stamp, ...spec } as BoardElement;
 }
 
 /** "Change shape": swaps the outline of the selected shapes. */
@@ -603,9 +611,8 @@ export function addShape(
     y: Math.round(centre.y - size.height / 2),
     ...size,
   };
-  const element = isClassicShape(choice)
-    ? c.newElement(choice, box)
-    : c.newElement("shape", { ...box, shape: choice });
+  const { type, ...fields } = shapeSpec(choice, c.state.style.cornerRadius);
+  const element = c.newElement(type, { ...box, ...fields });
   const ok = c.insert([element]);
   if (ok) c.update((state) => ({ ...state, shapeKind: choice }));
   return ok;
@@ -761,8 +768,12 @@ export function runCommand(
       const only = selected[0];
       if (selected.length === 1 && only && !only.locked && c.canWrite(true)) {
         if (only.type === "task") c.callbacks.openTask?.(only.taskId);
+        else if (only.type === "page")
+          c.callbacks.openPage?.(only.pageId, { elementId: only.id });
         else if (only.type === "image") c.startCrop(only.id);
-        else if (only.type !== "draw") context.editText?.(only.id);
+        else if (only.type === "bookmark") c.callbacks.openLink?.(only.url);
+        else if (only.type !== "draw" && only.type !== "attachment")
+          context.editText?.(only.id);
       }
       return;
     }

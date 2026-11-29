@@ -101,7 +101,8 @@ describe("canvas cursor", () => {
     controller.update((state) => ({ ...state, penStyle: "marker" }));
     const marker = canvas.style.cursor;
     expect(marker).not.toBe(pen);
-    controller.update((state) => patchStyle(state, { strokeColor: "#e03131" }));
+    // Each pen has its own ink: the marker's colour shows on its cursor.
+    controller.update((state) => patchStyle(state, { markerColor: "#e03131" }));
     const red = canvas.style.cursor;
     expect(red).not.toBe(marker);
     expect(decodeURIComponent(red)).toContain("#e03131");

@@ -153,3 +153,77 @@ export function sameViewport(a: Viewport, b: Viewport): boolean {
     a.zoom === b.zoom && a.scrollX === b.scrollX && a.scrollY === b.scrollY
   );
 }
+
+/**
+ * The smallest zoom a board opens at on a narrow screen, so notes and topics
+ * are readable (about 12px for 16px text). Wide screens show everything.
+ */
+export function readableZoomFloor(width: number): number {
+  return width > 0 && width < 1024 ? 0.75 : MIN_ZOOM;
+}
+
+/**
+ * The first view of a board: all of `box` when that is readable at this
+ * width, else the readable zoom centred on the item nearest the middle of
+ * the content (so the view lands on something, not on a gap between
+ * clusters).
+ */
+export function readableFit(
+  box: Rect,
+  items: readonly Rect[],
+  width: number,
+  height: number,
+): Viewport {
+  const fit = fitRect(box, width, height, {
+    maxZoom: 1,
+    padding: width < 640 ? 48 : undefined,
+  });
+  const floor = readableZoomFloor(width);
+  if (fit.zoom >= floor) return fit;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  let target: Rect = box;
+  let best = Number.POSITIVE_INFINITY;
+  for (const item of items) {
+    const distance = Math.hypot(
+      item.x + item.width / 2 - middle.x,
+      item.y + item.height / 2 - middle.y,
+    );
+    if (distance < best) {
+      best = distance;
+      target = item;
+    }
+  }
+  return centreOn(
+    target.x + target.width / 2,
+    target.y + target.height / 2,
+    floor,
+    { width, height },
+  );
+}
+
+/**
+ * Where an item placed by a click goes: centred on the click, then moved
+ * just enough to stay inside the shown area (`margin` from each side, in
+ * board units) when it fits there, so a note tapped near a phone's edge is
+ * not half off screen.
+ */
+export function keepInView(
+  rect: Rect,
+  visible: Rect,
+  margin: { x: number; y: number },
+): { x: number; y: number } {
+  const along = (
+    start: number,
+    size: number,
+    from: number,
+    span: number,
+    gap: number,
+  ) =>
+    size + gap * 2 > span
+      ? start
+      : Math.min(Math.max(start, from + gap), from + span - gap - size);
+  return {
+    x: along(rect.x, rect.width, visible.x, visible.width, margin.x),
+    y: along(rect.y, rect.height, visible.y, visible.height, margin.y),
+  };
+}

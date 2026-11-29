@@ -13,6 +13,7 @@ export const PANEL_PROPERTIES = [
   // Colour.
   "strokeColor",
   "stickyColor",
+  "noteColor",
   "fill",
   "fillStyle",
   // Outline.
@@ -20,6 +21,7 @@ export const PANEL_PROPERTIES = [
   "strokeStyle",
   "sketch",
   "corners",
+  "noteShadow",
   // Text.
   "font",
   "fontSize",
@@ -31,7 +33,10 @@ export const PANEL_PROPERTIES = [
   "opacity",
   // One element of a kind.
   "frameName",
+  "frameSize",
   "crop",
+  "attachment",
+  "bookmark",
 ] as const;
 export type PanelProperty = (typeof PANEL_PROPERTIES)[number];
 
@@ -77,13 +82,38 @@ const ELEMENT_PROPERTIES: Record<ElementType, Props> = {
   draw: ["penStyle", "strokeColor", "strokeWidth", "opacity"],
   image: ["crop", "opacity"],
   // A frame's fill is its background; its name labels it.
-  frame: ["fill", "frameName", "opacity"],
+  frame: ["fill", "frameName", "frameSize", "opacity"],
+  // A note's words take the text style; its card has a colour, corners and a
+  // shadow, and no outline.
+  note: [
+    "noteColor",
+    "strokeColor",
+    "font",
+    "fontSize",
+    "textAlign",
+    "corners",
+    "noteShadow",
+    "opacity",
+  ],
+  // File and link cards draw in the app's own colours.
+  attachment: ["attachment", "opacity"],
+  bookmark: ["bookmark", "opacity"],
   // A task card draws the task, in the app's own colours.
   task: ["opacity"],
+  // A mind map draws in its own style (see the mind map section).
+  mindmap: ["opacity"],
+  // A page card draws its page, in the app's own colours.
+  page: ["opacity"],
 };
 
 /** Properties that only make sense for one element at a time. */
-const SINGLE_ONLY: ReadonlySet<PanelProperty> = new Set(["frameName", "crop"]);
+const SINGLE_ONLY: ReadonlySet<PanelProperty> = new Set([
+  "frameName",
+  "frameSize",
+  "crop",
+  "attachment",
+  "bookmark",
+]);
 
 /** The properties one element supports. */
 export function elementProperties(
@@ -120,6 +150,13 @@ const TOOL_PROPERTIES: Record<ToolId, Props> = {
   sticky: ["stickyColor", "font", "fontSize", "opacity"],
   // A new frame keeps its own look; only the opacity carries over.
   frame: ["opacity"],
+  // Media opens a dialog. A new note starts as a plain card and a mind map
+  // with its own style; both are styled once they are there.
+  note: [],
+  media: [],
+  mindmap: [],
+  // Opens the page picker; a page card is drawn from its page.
+  pageCard: [],
 };
 
 function without(list: Props, ...drop: PanelProperty[]): Props {

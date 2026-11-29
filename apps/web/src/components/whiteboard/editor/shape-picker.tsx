@@ -26,10 +26,13 @@ export function ShapePicker({
   value,
   onPick,
   className,
+  sketchy = false,
 }: {
   value: ShapeChoice | null;
   onPick: (shape: ShapeChoice) => void;
   className?: string;
+  /** Show the shapes hand-drawn, as new shapes will be. */
+  sketchy?: boolean;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
@@ -115,7 +118,11 @@ export function ShapePicker({
                   onKeyDown={moveFocus}
                   className="relative inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground pointer-coarse:size-11 motion-reduce:transition-none"
                 >
-                  <ShapeIcon shape={shape} className="size-5" />
+                  <ShapeIcon
+                    shape={shape}
+                    className="size-5"
+                    sketchy={sketchy}
+                  />
                 </button>
               ))}
             </div>

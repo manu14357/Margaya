@@ -59,8 +59,22 @@ describe("element properties", () => {
     line: LINE_STYLE,
     draw: ["penStyle", "strokeColor", "strokeWidth", "opacity"],
     image: ["crop", "opacity"],
-    frame: ["fill", "frameName", "opacity"],
+    frame: ["fill", "frameName", "frameSize", "opacity"],
     task: ["opacity"],
+    mindmap: ["opacity"],
+    page: ["opacity"],
+    note: [
+      "noteColor",
+      "strokeColor",
+      "font",
+      "fontSize",
+      "textAlign",
+      "corners",
+      "noteShadow",
+      "opacity",
+    ],
+    attachment: ["attachment", "opacity"],
+    bookmark: ["bookmark", "opacity"],
   };
 
   it.each(ELEMENT_TYPES)("%s", (type) => {
@@ -105,6 +119,11 @@ describe("tool properties", () => {
     eraser: [],
     image: [],
     task: [],
+    // Media opens a dialog; new notes and mind maps are styled once placed.
+    note: [],
+    media: [],
+    mindmap: [],
+    pageCard: [],
     rectangle: [
       "strokeColor",
       "fill",
@@ -322,6 +341,7 @@ describe("groups and frames", () => {
       "fill",
       "opacity",
       "frameName",
+      "frameSize",
     ]);
     expect(sorted(selectionProperties([el("frame"), el("frame")]))).toEqual([
       "fill",

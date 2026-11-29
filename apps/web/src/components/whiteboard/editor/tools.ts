@@ -1,4 +1,4 @@
-import type { ShapeKind } from "@margaya/whiteboard";
+import type { LineRouting, ShapeKind } from "@margaya/whiteboard";
 
 // The tools and the small state machine that decides which tool is active
 // after each step. Pure, so the toolbar, the shortcuts and the tests agree.
@@ -20,8 +20,25 @@ export const TOOL_IDS = [
   "frame",
   "laser",
   "task",
+  // Rich-text notes, the media dialog and mind maps.
+  "note",
+  "media",
+  "mindmap",
+  // Opens the page picker and places a page card.
+  "pageCard",
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
+
+/** The connector tools; the dock's connector button stands for both. */
+export type ConnectorTool = "arrow" | "line";
+
+const ROUTING_CYCLE: readonly LineRouting[] = ["straight", "curved", "elbow"];
+
+/** The line type after `routing`, for C pressed with a connector in hand. */
+export function nextRouting(routing: LineRouting): LineRouting {
+  const index = ROUTING_CYCLE.indexOf(routing);
+  return ROUTING_CYCLE[(index + 1) % ROUTING_CYCLE.length] ?? "straight";
+}
 
 /** Tools that create a box-shaped element by dragging. */
 export const BOX_TOOLS = [
@@ -31,29 +48,36 @@ export const BOX_TOOLS = [
   "shape",
   "frame",
   "sticky",
+  "note",
 ] as const satisfies readonly ToolId[];
 export type BoxTool = (typeof BOX_TOOLS)[number];
 
 /**
- * Everything the shape picker offers: the three classic shapes, which keep
- * their own element types and tools, and the outlines of the `shape` type.
+ * Everything the shape picker offers: the classic shapes, which keep their
+ * own element types and tools (a rounded rectangle is a rectangle with
+ * corners), and the outlines of the `shape` type.
  */
-export type ShapeChoice = "rectangle" | "ellipse" | "diamond" | ShapeKind;
+export type ClassicShape =
+  | "rectangle"
+  | "roundedRectangle"
+  | "ellipse"
+  | "diamond";
+export type ShapeChoice = ClassicShape | ShapeKind;
 
 const CLASSIC_SHAPES: ReadonlySet<ToolId | ShapeChoice> = new Set([
   "rectangle",
+  "roundedRectangle",
   "ellipse",
   "diamond",
 ]);
 
-export function isClassicShape(
-  choice: ShapeChoice,
-): choice is "rectangle" | "ellipse" | "diamond" {
+export function isClassicShape(choice: ShapeChoice): choice is ClassicShape {
   return CLASSIC_SHAPES.has(choice);
 }
 
 /** The tool that draws a picked shape. */
 export function toolForShape(choice: ShapeChoice): BoxTool {
+  if (choice === "roundedRectangle") return "rectangle";
   return isClassicShape(choice) ? choice : "shape";
 }
 
@@ -87,7 +111,12 @@ const STICKY_TOOLS: ReadonlySet<ToolId> = new Set([
 ]);
 
 /** Tools that open a dialog instead of acting on the canvas. */
-const DIALOG_TOOLS: ReadonlySet<ToolId> = new Set(["image", "task"]);
+const DIALOG_TOOLS: ReadonlySet<ToolId> = new Set([
+  "image",
+  "task",
+  "media",
+  "pageCard",
+]);
 
 /** Single-key shortcuts, matched without modifiers (see shortcuts.ts). */
 export const TOOL_SHORTCUTS: Record<ToolId, readonly string[]> = {
@@ -107,6 +136,10 @@ export const TOOL_SHORTCUTS: Record<ToolId, readonly string[]> = {
   frame: ["f"],
   laser: ["k"],
   task: [],
+  note: ["n"],
+  media: [],
+  mindmap: [],
+  pageCard: [],
 };
 
 export type ToolState = {
@@ -155,10 +188,11 @@ export type ToolEvent =
 export function toolReducer(state: ToolState, event: ToolEvent): ToolState {
   switch (event.type) {
     case "pick": {
-      if (!isToolAllowed(event.tool, event.readOnly)) return state;
+      const tool = event.tool;
+      if (!isToolAllowed(tool, event.readOnly)) return state;
       // Dialog tools open their dialog; the canvas tool stays as it was.
-      if (isDialogTool(event.tool)) return state;
-      return { ...state, tool: event.tool, resumeTool: null };
+      if (isDialogTool(tool)) return state;
+      return { ...state, tool, resumeTool: null };
     }
     case "toggleLock":
       return { ...state, locked: !state.locked };

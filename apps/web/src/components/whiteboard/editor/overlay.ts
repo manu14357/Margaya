@@ -8,6 +8,7 @@ import type { BoardController } from "./controller";
 import { pictureFrame } from "./crop";
 import { rotateAround } from "./handles";
 import { type Interaction, isLinear } from "./interaction";
+import { paintMindMapOverlay } from "./mindmap-overlay";
 import { type ChromeColors, chromeColors, withAlpha } from "./theme-colors";
 import { toScreen } from "./viewport";
 
@@ -141,6 +142,9 @@ export function paintOverlay(
       }
     }
   }
+
+  // Mind map: the picked topic, fold buttons and the drop preview.
+  paintMindMapOverlay(ctx, c, project, viewport.zoom, colors);
 
   // Line point handles.
   if (line && state.editingTextId === null)
@@ -474,14 +478,29 @@ function paintCursor(
   ctx.restore();
 }
 
-/** Black or white text for a label on `color`. */
-function readableOn(color: string): string {
+const LABEL_DARK = "#111111";
+const LABEL_LIGHT = "#ffffff";
+
+/** The WCAG relative luminance of a six-digit hex colour (no #). */
+function luminance(hex: string): number {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+}
+
+/**
+ * Black or white text for a label on `color`: whichever contrasts more, so
+ * a name on a mid-tone tint (orange, blue) stays readable.
+ */
+export function readableOn(color: string): string {
   const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
-  if (!hex) return "#ffffff";
-  const r = Number.parseInt(hex.slice(0, 2), 16);
-  const g = Number.parseInt(hex.slice(2, 4), 16);
-  const b = Number.parseInt(hex.slice(4, 6), 16);
-  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#111111" : "#ffffff";
+  if (!hex) return LABEL_LIGHT;
+  const tint = luminance(hex);
+  const onLight = 1.05 / (tint + 0.05);
+  const onDark = (tint + 0.05) / (luminance(LABEL_DARK.slice(1)) + 0.05);
+  return onDark > onLight ? LABEL_DARK : LABEL_LIGHT;
 }
 
 function roundRect(

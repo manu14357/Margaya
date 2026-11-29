@@ -277,7 +277,14 @@ describe("PropertiesPanel", () => {
   it("shows a frame's background and name, and renames it", () => {
     const frame = el("frame");
     const { actions } = renderPanel({ select: [frame] });
-    expect(sections()).toEqual([FILL, OPACITY, FRAME_NAME, LAYERS, ACTIONS]);
+    expect(sections()).toEqual([
+      FILL,
+      OPACITY,
+      FRAME_NAME,
+      "whiteboardEditor:frame.size",
+      LAYERS,
+      ACTIONS,
+    ]);
     fireEvent.click(screen.getByRole("button", { name: key("renameFrame") }));
     expect(actions.onEditText).toHaveBeenCalledWith(frame.id);
   });

@@ -44,9 +44,15 @@ export type ContextMenuActions = {
 export function EditorContextMenu({
   controller: c,
   actions,
+  compact = false,
+  boundary,
 }: {
   controller: BoardController;
   actions: ContextMenuActions;
+  /** A phone-sized board: no key hints, no shortcuts dialog. */
+  compact?: boolean;
+  /** The board's box: the menu stays inside it (clear of the app's nav). */
+  boundary?: () => HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const menu = useEditorState((state) => state.contextMenu);
@@ -62,6 +68,14 @@ export function EditorContextMenu({
     .filter((e): e is BoardElement => Boolean(e));
   const info = describeSelection(selected, (id) => c.get(id));
   const only = selected.length === 1 ? selected[0] : undefined;
+  // Key hints only where there is a keyboard to press them on.
+  const keyHints =
+    !compact &&
+    !(
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(pointer: coarse)").matches &&
+      !window.matchMedia?.("(any-pointer: fine)").matches
+    );
   const mod = modifierLabel();
   // Key names follow the language, as in the shortcuts dialog.
   const shift = t("whiteboardEditor:help.keys.shift");
@@ -91,7 +105,7 @@ export function EditorContextMenu({
       variant={destructive ? "destructive" : "default"}
     >
       {label}
-      {shortcut && <MenuShortcut>{shortcut}</MenuShortcut>}
+      {shortcut && keyHints && <MenuShortcut>{shortcut}</MenuShortcut>}
     </MenuItem>
   );
 
@@ -126,6 +140,14 @@ export function EditorContextMenu({
         item(t("whiteboardEditor:tasks.openTask"), () => {
           close();
           c.callbacks.openTask?.(only.taskId);
+        }),
+      );
+    }
+    if (only?.type === "page") {
+      special.push(
+        item(t("whiteboardEditor:pages.openPage"), () => {
+          close();
+          c.callbacks.openPage?.(only.pageId, { elementId: only.id });
         }),
       );
     }
@@ -405,7 +427,10 @@ export function EditorContextMenu({
       );
     }
     groups.push(view);
-    groups.push([item(t("whiteboardEditor:commands.help"), run("help"), "?")]);
+    if (keyHints)
+      groups.push([
+        item(t("whiteboardEditor:commands.help"), run("help"), "?"),
+      ]);
   }
 
   return (
@@ -418,7 +443,9 @@ export function EditorContextMenu({
         side="bottom"
         align="start"
         sideOffset={2}
-        className="min-w-52"
+        collisionBoundary={boundary?.() ?? undefined}
+        collisionPadding={8}
+        className={keyHints ? "min-w-52" : "min-w-44"}
         aria-label={t("whiteboardEditor:contextMenu.label")}
       >
         {groups

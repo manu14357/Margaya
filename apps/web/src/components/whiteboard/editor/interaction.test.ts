@@ -753,3 +753,50 @@ describe("stylus", () => {
     expect(stroke?.type === "draw" && stroke.pressures).toEqual([0.12, 0.68]);
   });
 });
+
+describe("long press", () => {
+  const finger = (x: number, y: number) =>
+    event(x, y, {}, { pointerId: 30, pointerType: "touch" });
+
+  it("opens the menu when the finger stays put", () => {
+    vi.useFakeTimers();
+    try {
+      const { controller, interaction } = setup();
+      // Pen-only mode (remembered from another test) makes a finger pan.
+      controller.update((state) => ({ ...state, penOnly: false }));
+      clock += 1000;
+      interaction.pointerDown(finger(100, 100));
+      interaction.pointerMove(finger(103, 102));
+      vi.advanceTimersByTime(600);
+      expect(controller.state.contextMenu).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("never opens the menu in the middle of a slow drag", () => {
+    vi.useFakeTimers();
+    try {
+      const shape = createElement("rectangle", {
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+      });
+      const { controller, interaction } = setup([shape]);
+      controller.select([shape.id]);
+      controller.update((state) => ({ ...state, penOnly: false }));
+      clock += 1000;
+      // A marquee from empty space, dragged slowly past the press delay.
+      interaction.pointerDown(finger(300, 300));
+      for (let step = 1; step <= 6; step++) {
+        interaction.pointerMove(finger(300 + step * 20, 300 + step * 10));
+        vi.advanceTimersByTime(150);
+      }
+      expect(controller.state.contextMenu).toBeNull();
+      interaction.pointerUp(finger(420, 360));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

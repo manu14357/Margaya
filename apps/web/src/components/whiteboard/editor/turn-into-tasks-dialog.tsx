@@ -29,6 +29,13 @@ import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import { toast } from "@/lib/toast";
 import type { BoardController } from "./controller";
 import {
+  selectedMindMap,
+  setTopicTaskSource,
+  taskCardsBeside,
+  topicDrafts,
+  topicTaskSource,
+} from "./mindmap";
+import {
   createTasksForDrafts,
   draftsFor,
   replaceStickies,
@@ -57,20 +64,43 @@ export function TurnIntoTasksDialog({
   const [drafts, setDrafts] = useState<StickyDraft[]>([]);
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  // Topics of a mind map, when the dialog was opened from one: they stay on
+  // the map and the new task cards go beside it.
+  const [mapId, setMapId] = useState<string | null>(null);
 
-  // Snapshot the selected stickies when the dialog opens.
+  // Snapshot the selected stickies (or mind map topics) when it opens.
   useEffect(() => {
     if (!open) return;
-    const selected = c
-      .selectedElements()
-      .filter((element): element is StickyElement => element.type === "sticky");
     const first = columns[0]?.slug ?? "";
-    setStickies(selected);
     setStatus((current) =>
       columns.some((column) => column.slug === current) ? current : first,
     );
+    const source = topicTaskSource(c);
+    const map = selectedMindMap(c);
+    if (source && map && map.id === source.mapId) {
+      setMapId(map.id);
+      setStickies([]);
+      setDrafts(
+        topicDrafts(map, source.nodeId, source.branch).map((draft) => ({
+          stickyId: draft.nodeId,
+          title: draft.title,
+          description: draft.description,
+          status: first,
+        })),
+      );
+      return;
+    }
+    setMapId(null);
+    const selected = c
+      .selectedElements()
+      .filter((element): element is StickyElement => element.type === "sticky");
+    setStickies(selected);
     setDrafts(draftsFor(selected, first));
   }, [open, c, columns]);
+  // The topic choice is for one opening only.
+  useEffect(() => {
+    if (!open) setTopicTaskSource(c, null);
+  }, [open, c]);
 
   const valid = drafts.filter((draft) => draft.title.trim().length > 0);
 
@@ -83,6 +113,15 @@ export function TurnIntoTasksDialog({
         projectId,
         (input) => createTask(input),
       );
+      const map = mapId ? c.get(mapId) : undefined;
+      if (map?.type === "mindmap") {
+        const cards = taskCardsBeside(
+          c,
+          map,
+          done.map((entry) => entry.taskId),
+        );
+        if (cards.length > 0) c.insert(cards);
+      }
       const byId = new Map(stickies.map((sticky) => [sticky.id, sticky]));
       const created = done.flatMap(({ stickyId, taskId }) => {
         // The sticky may have moved meanwhile: replace it where it is now.
@@ -117,10 +156,14 @@ export function TurnIntoTasksDialog({
       <DialogPopup className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {t("whiteboardEditor:tasks.turnIntoTasksTitle")}
+            {mapId
+              ? t("whiteboardEditor:mindmap.branchToTasks")
+              : t("whiteboardEditor:tasks.turnIntoTasksTitle")}
           </DialogTitle>
           <DialogDescription>
-            {t("whiteboardEditor:tasks.turnIntoTasksDescription")}
+            {mapId
+              ? t("whiteboardEditor:mindmap.tasksDescription")
+              : t("whiteboardEditor:tasks.turnIntoTasksDescription")}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-4">

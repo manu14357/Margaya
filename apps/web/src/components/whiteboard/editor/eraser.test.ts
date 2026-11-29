@@ -280,7 +280,11 @@ describe("eraser", () => {
       eraserSize: 40,
       eraserMode: "whole",
     }));
-    expect(loadPrefs()).toMatchObject({ eraserSize: 40, eraserMode: "whole" });
+    // Kept per person: the setup signs in as "me".
+    expect(loadPrefs("me")).toMatchObject({
+      eraserSize: 40,
+      eraserMode: "whole",
+    });
     window.localStorage.setItem(
       "margaya-whiteboard-editor",
       JSON.stringify({ eraserSize: 500, eraserMode: "everything" }),

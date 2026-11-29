@@ -1,9 +1,12 @@
 import {
+  type AttachmentElement,
   assignFrames,
   type Binding,
   type BoardElement,
   elementBox,
   elementsInBox,
+  FRAME_PRESETS,
+  type FramePresetId,
   findBindTarget,
   focusFor,
   frameChildren,
@@ -11,6 +14,7 @@ import {
   type ImageElement,
   type LinearElement,
   type LocalPoint,
+  NOTE_FILL_COLOR,
   ordersBetween,
   resizeElements,
   rotateElements,
@@ -51,8 +55,17 @@ import {
   type SelectionFrame,
   snapAngle,
 } from "./handles";
+import {
+  createMindMapAt,
+  type DelegateGesture,
+  mindMapDoubleClick,
+  mindMapPress,
+  selectedMindMap,
+} from "./mindmap";
 import { isPenEraser, touchPolicy } from "./pen-input";
-import { defaultShapeSize, shapeChoiceOf } from "./shapes";
+import { inkOf } from "./pens";
+import { refitResized } from "./rich-fit";
+import { defaultShapeSize, shapeChoiceOf, shapeSpec } from "./shapes";
 import {
   applyToolEvent,
   type EditorState,
@@ -66,7 +79,14 @@ import {
   isBoxTool,
   isLinearTool,
 } from "./tools";
-import { panBy, toBoard, toScreen, type Viewport } from "./viewport";
+import {
+  keepInView,
+  panBy,
+  toBoard,
+  toScreen,
+  type Viewport,
+  visibleRect,
+} from "./viewport";
 
 // Pointer handling for the canvas: one gesture at a time, driven by Pointer
 // Events so mouse, pen and touch share the code. Every gesture previews its
@@ -173,6 +193,8 @@ type Gesture =
       last: P | null;
     }
   | { kind: "laser"; pointerId: number }
+  /** A gesture another module runs (dragging a mind map topic). */
+  | { kind: "delegate"; pointerId: number; handler: DelegateGesture }
   | {
       kind: "crop";
       pointerId: number;
@@ -187,6 +209,8 @@ type Gesture =
 const DRAG_THRESHOLD = 4;
 const DOUBLE_CLICK_MS = 400;
 const LONG_PRESS_MS = 550;
+/** How far a finger may wander (screen px) and still be a long press. */
+const LONG_PRESS_SLOP = 10;
 /** Screen pixels within which a line end binds to a shape. */
 const BIND_DISTANCE = 14;
 const BINDING_GAP = 6;
@@ -200,22 +224,43 @@ const TEXT_CAPABLE = new Set([
   "text",
   "arrow",
   "line",
+  "note",
 ]);
 
 /** Outlined shapes whose label a double click inside them edits. */
 const LABELLED_SHAPES = new Set(["rectangle", "ellipse", "diamond", "shape"]);
 
 const DEFAULT_SIZES: Record<
-  "sticky" | "frame",
+  "sticky" | "frame" | "note",
   { width: number; height: number }
 > = {
   sticky: { width: 200, height: 200 },
   frame: { width: 480, height: 320 },
+  note: { width: 320, height: 96 },
 };
+
+/** The size of a frame preset, or null for a custom (drawn) size. */
+export function framePresetSize(
+  id: FramePresetId | "custom",
+): { width: number; height: number } | null {
+  const preset = FRAME_PRESETS.find((entry) => entry.id === id);
+  return preset ? { width: preset.width, height: preset.height } : null;
+}
+
+/** A new note's look; its text colour stays legible on the default card. */
+const NEW_NOTE = {
+  fillColor: NOTE_FILL_COLOR,
+  fillStyle: "solid",
+  strokeColor: "#1e1e1e",
+  strokeWidth: 0,
+  sketch: 0,
+} as const;
 
 export type InteractionHooks = {
   /** Opens the text overlay for an element (new elements are previewed). */
   editText: (elementId: string, options?: { isNew?: boolean }) => void;
+  /** Downloads the file of a file card. */
+  openAttachment?: (element: AttachmentElement) => void;
   openTask: (taskId: string) => void;
   openLink: (url: string) => void;
 };
@@ -231,6 +276,8 @@ export class Interaction {
   private lastPenAt = Number.NEGATIVE_INFINITY;
   private lastDown: { time: number; x: number; y: number } | null = null;
   private longPress: ReturnType<typeof setTimeout> | null = null;
+  /** Where the pending long press started, in client pixels. */
+  private longPressAt: { x: number; y: number } | null = null;
   private modifiers = { shift: false, alt: false, mod: false };
   /** Board point of the pointer, for paste and the polyline preview. */
   pointer: P | null = null;
@@ -301,6 +348,8 @@ export class Interaction {
     if (selected.length === 0) return false;
     if (selected.some((element) => element.locked)) return false;
     if (selected.length === 1 && isLinear(selected[0])) return false;
+    // A mind map takes its size from its layout: it is never resized.
+    if (selected.some((element) => element.type === "mindmap")) return false;
     return true;
   }
 
@@ -433,6 +482,10 @@ export class Interaction {
     }
     if (!c.canWrite()) return;
     if (clearsSelection(tool)) c.select([]);
+    if (tool === "mindmap") {
+      if (createMindMapAt(c, point)) c.dispatchTool({ type: "created" });
+      return;
+    }
     if (isBoxTool(tool)) {
       this.createDown(event, tool, point);
       return;
@@ -477,6 +530,16 @@ export class Interaction {
       alt: event.altKey,
       mod: event.ctrlKey || event.metaKey,
     };
+    // Any drag (a topic, a handle, a marquee) is not a long press, however
+    // slowly the finger moves.
+    if (
+      this.longPressAt &&
+      Math.hypot(
+        event.clientX - this.longPressAt.x,
+        event.clientY - this.longPressAt.y,
+      ) >= LONG_PRESS_SLOP
+    )
+      this.cancelLongPress();
 
     if (event.pointerType === "touch" && this.touches.has(event.pointerId)) {
       this.touches.set(event.pointerId, screen);
@@ -567,6 +630,9 @@ export class Interaction {
         return;
       case "crop":
         this.moveCrop(gesture, point);
+        return;
+      case "delegate":
+        gesture.handler.move(point);
         return;
       case "pinch":
         return;
@@ -668,6 +734,10 @@ export class Interaction {
       case "laser":
         this.gesture = { kind: "none" };
         return;
+      case "delegate":
+        this.gesture = { kind: "none" };
+        gesture.handler.up(this.pointer ?? { x: 0, y: 0 });
+        return;
       case "pinch":
         return;
     }
@@ -728,6 +798,7 @@ export class Interaction {
       this.finishLine();
       return true;
     }
+    if (gesture.kind === "delegate") gesture.handler.cancel();
     this.gesture = { kind: "none" };
     this.c.cancelPreview();
     this.c.resetOverlay();
@@ -775,8 +846,10 @@ export class Interaction {
 
   private armLongPress(clientX: number, clientY: number, _point: P): void {
     this.cancelLongPress();
+    this.longPressAt = { x: clientX, y: clientY };
     this.longPress = setTimeout(() => {
       this.longPress = null;
+      this.longPressAt = null;
       this.contextMenu(clientX, clientY);
     }, LONG_PRESS_MS);
   }
@@ -784,6 +857,7 @@ export class Interaction {
   private cancelLongPress(): void {
     if (this.longPress) clearTimeout(this.longPress);
     this.longPress = null;
+    this.longPressAt = null;
   }
 
   // ----- hit testing -----------------------------------------------------
@@ -864,7 +938,8 @@ export class Interaction {
       tool,
       readOnly,
       penStyle,
-      strokeColor: style.strokeColor,
+      // The pen cursor shows the ink of the pen in hand.
+      strokeColor: inkOf(style, penStyle).color,
       highlighterColor: style.highlighterColor,
       theme,
       eraserRing: this.eraserRing,
@@ -902,8 +977,7 @@ export class Interaction {
       if (
         state.tool !== previous.tool ||
         state.penStyle !== previous.penStyle ||
-        state.style.strokeColor !== previous.style.strokeColor ||
-        state.style.highlighterColor !== previous.style.highlighterColor
+        state.style !== previous.style
       )
         this.refreshCursor();
     });
@@ -959,6 +1033,22 @@ export class Interaction {
     }
 
     const hit = this.hitAt(point, true);
+    // A mind map picks the topic pressed; dragging a topic moves it to
+    // another branch, while the root (or the space in a selected map)
+    // moves the whole map like any element.
+    const map = hit?.type === "mindmap" ? hit : hit ? null : selectedMindMap(c);
+    if (map && !event.shiftKey) {
+      const press = mindMapPress(c, map, point, this.tolerance());
+      if (press.gesture) {
+        this.gesture = {
+          kind: "delegate",
+          pointerId: event.pointerId,
+          handler: press.gesture,
+        };
+        return;
+      }
+      if (press.handled) return;
+    }
     // Inside the selection's box counts as pressing the selection, so an
     // unfilled shape can be dragged by its middle once selected.
     const frame = this.selectionFrame();
@@ -1212,15 +1302,18 @@ export class Interaction {
         fromCenter: this.modifiers.alt,
       },
     ).map((element) =>
-      // A text given a wrap width grows or shrinks to its wrapped lines.
-      gesture.originals.length === 1 &&
-      element.type === "text" &&
-      !element.autoSize
-        ? {
-            ...element,
-            height: measureTextElement(element, element.text).height,
-          }
-        : element,
+      // Notes and formatted text keep fitting their words.
+      element.type === "note" || (element.type === "text" && element.rich)
+        ? refitResized(element)
+        : // A text given a wrap width grows or shrinks to its wrapped lines.
+          gesture.originals.length === 1 &&
+            element.type === "text" &&
+            !element.autoSize
+          ? {
+              ...element,
+              height: measureTextElement(element, element.text).height,
+            }
+          : element,
     );
     c.setPreview(next);
     this.keepOutsideBindings(next);
@@ -1410,11 +1503,13 @@ export class Interaction {
     if (tool === "shape") {
       // The shape tool draws the library's last pick; a classic pick keeps
       // its own element type.
-      const kind = c.state.shapeKind;
-      base =
-        kind === "rectangle" || kind === "ellipse" || kind === "diamond"
-          ? c.newElement(kind, box)
-          : c.newElement("shape", { ...box, shape: kind });
+      const { type, ...fields } = shapeSpec(
+        c.state.shapeKind,
+        c.state.style.cornerRadius,
+      );
+      base = c.newElement(type, { ...box, ...fields });
+    } else if (tool === "note") {
+      base = c.newElement("note", { ...box, ...NEW_NOTE });
     } else {
       base = c.newElement(tool, box);
     }
@@ -1438,7 +1533,15 @@ export class Interaction {
       grid > 0 && !this.modifiers.mod ? snapToGrid(point, grid) : point;
     let w = to.x - gesture.origin.x;
     let h = to.y - gesture.origin.y;
-    if (this.modifiers.shift || gesture.tool === "sticky") {
+    const preset =
+      gesture.tool === "frame" ? framePresetSize(c.state.framePreset) : null;
+    if (preset) {
+      // A frame size preset keeps its proportions however it is drawn.
+      const ratio = preset.height / preset.width;
+      const across = Math.max(Math.abs(w), Math.abs(h) / ratio);
+      w = Math.sign(w || 1) * across;
+      h = Math.sign(h || 1) * across * ratio;
+    } else if (this.modifiers.shift || gesture.tool === "sticky") {
       const side = Math.max(Math.abs(w), Math.abs(h));
       w = Math.sign(w || 1) * side;
       h = Math.sign(h || 1) * side;
@@ -1466,19 +1569,36 @@ export class Interaction {
     this.gesture = { kind: "none" };
     let element = c.previewed(gesture.base.id) ?? gesture.base;
     if (!gesture.dragged || element.width < 2 || element.height < 2) {
+      // A click places a frame of the picked preset, centred on it.
       const size =
-        gesture.tool === "sticky" || gesture.tool === "frame"
+        (gesture.tool === "frame"
+          ? framePresetSize(c.state.framePreset)
+          : null) ??
+        (gesture.tool === "sticky" ||
+        gesture.tool === "frame" ||
+        gesture.tool === "note"
           ? DEFAULT_SIZES[gesture.tool]
-          : defaultShapeSize(shapeChoiceOf(gesture.base) ?? "rectangle");
-      element = {
-        ...gesture.base,
-        x: gesture.origin.x - size.width / 2,
-        y: gesture.origin.y - size.height / 2,
-        ...size,
-      } as BoardElement;
+          : defaultShapeSize(shapeChoiceOf(gesture.base) ?? "rectangle"));
+      const { width, height, viewport } = c.state;
+      // Clear of the board's edges and of the chrome over them (the zoom
+      // bar above, the dock below).
+      const at = keepInView(
+        {
+          x: gesture.origin.x - size.width / 2,
+          y: gesture.origin.y - size.height / 2,
+          ...size,
+        },
+        visibleRect(viewport, width, height),
+        { x: 12 / viewport.zoom, y: 64 / viewport.zoom },
+      );
+      element = { ...gesture.base, ...at, ...size } as BoardElement;
     }
     c.cancelPreview();
-    if (element.type === "sticky") {
+    // A note's height follows its words; only its width is drawn.
+    if (element.type === "note") {
+      element = { ...element, width: Math.max(120, element.width) };
+    }
+    if (element.type === "sticky" || element.type === "note") {
       // A note and its first words are one undo step: like a new text, it
       // is written when its editor closes. Until then it shows on top.
       if (!c.canWrite()) return;
@@ -1523,6 +1643,7 @@ export class Interaction {
       !hit.locked &&
       (hit.type === "text" ||
         hit.type === "sticky" ||
+        hit.type === "note" ||
         LABELLED_SHAPES.has(hit.type))
     )
       return hit;
@@ -2023,6 +2144,23 @@ export class Interaction {
     }
     if (hit?.type === "task") {
       this.hooks.openTask(hit.taskId);
+      return;
+    }
+    if (hit?.type === "page") {
+      c.callbacks.openPage?.(hit.pageId, { elementId: hit.id, point });
+      return;
+    }
+    if (
+      hit?.type === "mindmap" &&
+      mindMapDoubleClick(c, hit, point, this.tolerance())
+    )
+      return;
+    if (hit?.type === "attachment") {
+      this.hooks.openAttachment?.(hit);
+      return;
+    }
+    if (hit?.type === "bookmark") {
+      this.hooks.openLink(hit.url);
       return;
     }
     if (hit) {

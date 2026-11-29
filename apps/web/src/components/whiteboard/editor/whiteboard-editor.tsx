@@ -3,7 +3,13 @@
 // identity never changes, so compiler memoisation would freeze those reads.
 "use no memo";
 
-import { type TaskCardData, taskIdsOf } from "@margaya/whiteboard";
+import {
+  type AttachmentElement,
+  pageIdsOf,
+  pageNoteBlockAt,
+  type TaskCardData,
+  taskIdsOf,
+} from "@margaya/whiteboard";
 import { useNavigate } from "@tanstack/react-router";
 import { Palette } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -14,10 +20,14 @@ import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/cn";
+import { pagePath } from "@/lib/pages/page-paths";
 import { toast } from "@/lib/toast";
+import { isWhiteboardImageType } from "@/lib/whiteboards/upload-whiteboard-image";
 import { BoardAiDialog, type BoardAiMode } from "./board-ai-dialog";
 import { BoardAiMenu } from "./board-ai-menu";
+import { isCompactBoard } from "./board-layout";
 import { BottomBar, Collaborators, FollowFrame, Minimap } from "./chrome";
 import { readPasteEvent, writeClipboardText } from "./clipboard";
 import {
@@ -48,25 +58,44 @@ import {
 import { HelpDialog } from "./help-dialog";
 import { Interaction } from "./interaction";
 import { LinkDialog } from "./link-dialog";
-import { resetTextMeasurements } from "./measure";
+import { measureText, resetTextMeasurements } from "./measure";
+import {
+  downloadAttachment,
+  insertAttachments,
+  MAX_FILES_AT_ONCE,
+} from "./media";
+import { MediaDialog } from "./media-dialog";
+import {
+  mindMapKey,
+  pasteIntoMindMap,
+  pickNode,
+  setMindMapLabels,
+} from "./mindmap";
+import { MindMapNodeEditor } from "./mindmap-node-editor";
 import { paintOverlay } from "./overlay";
+import { pageCardMap, usePageCards } from "./page-cards";
+import { PagePickerDialog } from "./page-picker-dialog";
 import { PresentLayer } from "./present-layer";
 import { PropertiesPanel } from "./properties-panel";
+import { isRichEditable, RichTextOverlay } from "./rich-text-overlay";
 import { SearchDialog } from "./search-dialog";
 import { dependencyLinkOf } from "./selection-info";
 import { isWriteAction, resolveKey } from "./shortcuts";
-import { escapeStep, openDialog, pickShape } from "./store";
+import { escapeStep, openDialog, patchStyle, pickShape } from "./store";
 import { TaskPickerDialog } from "./task-picker-dialog";
 import { TextOverlay } from "./text-overlay";
 import { EditorToolbar } from "./toolbar";
-import { isDialogTool, type ShapeChoice, type ToolId } from "./tools";
+import {
+  isDialogTool,
+  nextRouting,
+  type ShapeChoice,
+  type ToolId,
+} from "./tools";
 import { TurnIntoTasksDialog } from "./turn-into-tasks-dialog";
 import type { WhiteboardEditorHandle, WhiteboardEditorProps } from "./types";
 import { EditorContext } from "./use-editor";
 import { useTaskCards } from "./use-task-cards";
-import { wheelZoomFactor, zoomAround } from "./viewport";
-
-const COMPACT_WIDTH = 640;
+import { toScreen, wheelZoomFactor, zoomAround } from "./viewport";
 
 const NOTICE_KEYS: Record<NoticeKind, string> = {
   readOnly: "whiteboardEditor:notices.readOnly",
@@ -174,6 +203,8 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
     whiteboardId,
     theme,
     uploadImage,
+    uploadFile,
+    linkPreview,
     imageUrl,
     onReady,
     initialElementId,
@@ -182,6 +213,9 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
     onExitPresent,
     synced = false,
     aiEnabled = false,
+    pageNotes,
+    onOpenPageNote,
+    commentLayer,
   } = props;
   // Present mode shows the board read-only, whatever the viewer may do.
   const readOnly = boardReadOnly || presenting;
@@ -213,6 +247,7 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
   const staticRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const attachmentRef = useRef<HTMLInputElement | null>(null);
   const coarseRef = useRef(false);
   const [editing, setEditing] = useState<{ id: string; isNew: boolean } | null>(
     null,
@@ -250,9 +285,22 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
     frameTitle,
   ]);
 
+  // New mind maps get their first words in the viewer's language.
+  useEffect(() => {
+    setMindMapLabels(c, {
+      root: t("whiteboardEditor:mindmap.rootDefault"),
+      topic: (index) => t("whiteboardEditor:mindmap.topicDefault", { index }),
+    });
+  }, [c, t]);
+
   const editText = useCallback(
     (id: string, options: { isNew?: boolean } = {}) => {
       if (c.readOnly) return;
+      // A mind map edits the words of its picked topic instead.
+      if (c.get(id)?.type === "mindmap") {
+        pickNode(c, id, c.state.mindMapNodeId, { edit: true });
+        return;
+      }
       c.update((state) => ({ ...state, editingTextId: id }));
       setEditing({ id, isNew: Boolean(options.isNew) });
     },
@@ -268,6 +316,58 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       });
     },
     [isPublic, navigate, workspaceId, projectId],
+  );
+
+  // A page card opens its page: in the app, or its own public link on a
+  // public board (cards there resolve only published pages).
+  const openPageNoteRef = useRef(onOpenPageNote);
+  openPageNoteRef.current = onOpenPageNote;
+  const openPage = useCallback(
+    (
+      pageId: string,
+      from?: { elementId: string; point?: { x: number; y: number } },
+    ) => {
+      // A page note on a page's canvas opens in place, at the block hit.
+      const element = from ? c.get(from.elementId) : undefined;
+      const openNote = openPageNoteRef.current;
+      if (openNote && element?.type === "page" && element.display === "note") {
+        const { viewport } = c.state;
+        const topLeft = toScreen(viewport, element.x, element.y);
+        openNote({
+          elementId: element.id,
+          pageId,
+          block: from?.point
+            ? pageNoteBlockAt(
+                element,
+                c.getPageCard(pageId),
+                measureText,
+                from.point.y - element.y,
+              )
+            : null,
+          rect: {
+            x: topLeft.x,
+            y: topLeft.y,
+            width: element.width * viewport.zoom,
+            height: element.height * viewport.zoom,
+          },
+        });
+        return;
+      }
+      const card = c.getPageCard(pageId);
+      if (!card || card.unavailable) return;
+      if (isPublic) {
+        if (card.publicToken)
+          window.open(
+            `/public-page/${encodeURIComponent(card.publicToken)}`,
+            "_blank",
+            "noopener,noreferrer",
+          );
+        return;
+      }
+      if (!card.projectId) return;
+      void navigate({ to: pagePath(workspaceId, card.projectId, pageId) });
+    },
+    [c, isPublic, navigate, workspaceId],
   );
 
   const openLink = useCallback(
@@ -289,8 +389,23 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
         editText: (id, options) => editTextRef.current(id, options),
         openTask: (taskId) => openTaskRef.current(taskId),
         openLink: (url) => openLinkRef.current(url),
+        openAttachment: (element) => openAttachmentRef.current(element),
       }),
   );
+  const openAttachment = useCallback(
+    (element: AttachmentElement) => {
+      if (!element.assetId) return;
+      void downloadAttachment(
+        c.options.imageUrl(element.assetId),
+        element.name,
+      ).then((ok) => {
+        if (!ok) toast.error(t("whiteboardEditor:media.downloadFailed"));
+      });
+    },
+    [c, t],
+  );
+  const openAttachmentRef = useRef(openAttachment);
+  openAttachmentRef.current = openAttachment;
   const editTextRef = useRef(editText);
   const openTaskRef = useRef(openTask);
   const openLinkRef = useRef(openLink);
@@ -346,11 +461,12 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
   useEffect(() => {
     c.callbacks = {
       openTask,
+      openPage,
       notice,
       openLink,
       dependencyArrowsRemoved: (links) => void askAboutDependencies(links),
     };
-  }, [c, openTask, notice, openLink, askAboutDependencies]);
+  }, [c, openTask, openPage, notice, openLink, askAboutDependencies]);
 
   // ----- task cards ---------------------------------------------------------
   const sceneVersion = useStore(c.store, (state) => state.sceneVersion);
@@ -371,6 +487,64 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       );
     }
   }, [c, isPublic, props.publicTasks]);
+
+  // ----- page cards ---------------------------------------------------------
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recomputed on scene changes
+  const pageIds = useMemo(() => pageIdsOf(c.scene.elements), [c, sceneVersion]);
+  const stablePageIds = useStableArray(pageIds);
+  const pageLabels = useMemo(
+    () => ({
+      untitled: t("pages:list.untitled"),
+      unavailable: t("whiteboardEditor:pages.unavailable"),
+    }),
+    [t],
+  );
+  // Pages shown as page notes need their content, not only an excerpt.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recomputed on scene changes
+  const noteIds = useMemo(
+    () =>
+      pageIdsOf(
+        c.scene.elements.filter(
+          (element) => element.type === "page" && element.display === "note",
+        ),
+      ),
+    [c, sceneVersion],
+  );
+  const stableNoteIds = useStableArray(noteIds);
+  const fetchedPageCards = usePageCards(whiteboardId, stablePageIds, {
+    enabled: !isPublic,
+    labels: pageLabels,
+    noteIds: stableNoteIds,
+  });
+  // Live content a page's canvas passes in wins over the stored copy.
+  const pageCards = useMemo(() => {
+    if (!pageNotes || pageNotes.size === 0) return fetchedPageCards;
+    const merged = new Map(fetchedPageCards);
+    for (const [pageId, note] of pageNotes) {
+      const card = merged.get(pageId);
+      if (card && !card.unavailable) merged.set(pageId, { ...card, ...note });
+    }
+    return merged;
+  }, [fetchedPageCards, pageNotes]);
+  useEffect(() => {
+    if (!isPublic) c.setPageCards(pageCards);
+  }, [c, isPublic, pageCards]);
+  const publicPages = props.publicPages;
+  useEffect(() => {
+    if (!isPublic) return;
+    c.setPageCards(
+      pageCardMap(
+        stablePageIds,
+        Object.entries(publicPages ?? {}).map(([pageId, page]) => ({
+          pageId,
+          projectId: null,
+          excerpt: "",
+          ...page,
+        })),
+        pageLabels,
+      ),
+    );
+  }, [c, isPublic, publicPages, stablePageIds, pageLabels]);
 
   // ----- canvases -----------------------------------------------------------
   useEffect(() => {
@@ -438,7 +612,7 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       done = true;
       if (initialElementId && c.scene.get(initialElementId))
         c.scrollToElement(initialElementId);
-      else c.zoomToFit();
+      else c.zoomToReadable();
     };
     place();
     const stopScene = c.scene.subscribe(place);
@@ -478,6 +652,10 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       if (isDialogTool(tool)) {
         if (!c.canWrite()) return;
         if (tool === "image") fileRef.current?.click();
+        else if (tool === "media")
+          c.update((state) => openDialog(state, "media"));
+        else if (tool === "pageCard")
+          c.update((state) => openDialog(state, "pagePicker"));
         else c.update((state) => openDialog(state, "taskPicker"));
         return;
       }
@@ -533,6 +711,11 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       // button, and arrows move through a toolbar or a segmented choice.
       // Arrows with Ctrl or Cmd (align, add a connected shape) are the board's.
       const onControl = event.target !== root && isControl(event.target);
+      // A selected mind map takes Tab, Enter, Delete, F2 and the arrows.
+      if (!onControl && mindMapKey(c, event)) {
+        event.preventDefault();
+        return;
+      }
       if (onControl && event.key === "Enter") return;
       if (
         onControl &&
@@ -568,6 +751,25 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
         case "cycle":
           cycleSelection(c, action.step);
           return;
+        case "connector": {
+          // C picks the last connector; with one in hand, C again cycles
+          // the line type of the next connectors.
+          const current = c.state.tool;
+          if (current === "arrow" || current === "line") {
+            c.update((state) =>
+              patchStyle(state, { routing: nextRouting(state.style.routing) }),
+            );
+            return;
+          }
+          pickTool(c.state.connectorTool);
+          return;
+        }
+        case "pen":
+          c.update((state) =>
+            c.readOnly ? state : { ...state, penStyle: action.penStyle },
+          );
+          pickTool("draw");
+          return;
         case "command":
           runCommand(c, action.command, {
             at: interaction.pointer,
@@ -601,7 +803,15 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
       if (!clipboardOwned(event)) return;
       event.preventDefault();
       if (!c.canWrite()) return;
-      void pasteContent(c, readPasteEvent(event), interaction.pointer);
+      const pasted = readPasteEvent(event);
+      // Text pasted into a picked mind map topic (or with the mind map
+      // tool) becomes topics; everything else pastes as usual.
+      if (
+        pasted.files.length === 0 &&
+        pasteIntoMindMap(c, pasted.text, interaction.pointer)
+      )
+        return;
+      void pasteContent(c, pasted, interaction.pointer);
     };
     // Capture: the board decides first, so a key it uses ("?", a tool
     // letter) is marked handled before the app's own shortcuts see it.
@@ -659,13 +869,21 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
     event.preventDefault();
     if (!c.canWrite()) return;
     const at = c.toBoard(event.clientX, event.clientY);
-    const files = Array.from(event.dataTransfer.files);
-    const board = files.find(isBoardFile);
+    const dropped = Array.from(event.dataTransfer.files);
+    const board = dropped.find(isBoardFile);
     if (board) {
       void importFile(c, board, at).catch(() => undefined);
       return;
     }
     const text = event.dataTransfer.getData("text/plain") || null;
+    // Files that are not pictures become file cards; pictures stay images.
+    const others = dropped.filter((file) => !isWhiteboardImageType(file.type));
+    let files = dropped;
+    if (others.length > 0 && uploadFile && !isPublic) {
+      void insertAttachments(c, others, at, uploadFile);
+      files = dropped.filter((file) => isWhiteboardImageType(file.type));
+      if (files.length === 0) return;
+    }
     const png = files.find((file) => file.type === "image/png");
     if (png) {
       // A PNG may carry a board; otherwise it is just an image, so there is
@@ -717,7 +935,8 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
   const width = useStore(c.store, (state) => state.width);
   const showMinimap = useStore(c.store, (state) => state.showMinimap);
   const tool = useStore(c.store, (state) => state.tool);
-  const compact = width > 0 && width < COMPACT_WIDTH;
+  const coarsePointer = useMediaQuery("(pointer: coarse)");
+  const compact = isCompactBoard(width, coarsePointer);
   const tasksEnabled = !isPublic && Boolean(projectId);
   const setDialog = (next: typeof dialog) => (open: boolean) =>
     c.update((state) => ({ ...state, dialog: open ? next : null }));
@@ -782,6 +1001,8 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
     },
     onEditLink: () => c.update((state) => openDialog(state, "link")),
     onEditText: (id: string) => editTextRef.current(id),
+    onDownloadFile: openAttachment,
+    onOpenLink: openLink,
     tasksEnabled,
     onAiGroup: aiOn ? () => openAi("group") : undefined,
     onAiSummarize: aiOn ? () => openAi("summarize") : undefined,
@@ -849,27 +1070,54 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
             }}
           />
           <FollowFrame />
-          {editing && (
-            <TextOverlay
-              key={editing.id}
-              controller={c}
-              elementId={editing.id}
-              isNew={editing.isNew}
-              onDone={finishEditing}
-            />
-          )}
+          {editing &&
+            (isRichEditable(c.get(editing.id)) ? (
+              <RichTextOverlay
+                key={editing.id}
+                controller={c}
+                elementId={editing.id}
+                isNew={editing.isNew}
+                onDone={finishEditing}
+              />
+            ) : (
+              <TextOverlay
+                key={editing.id}
+                controller={c}
+                elementId={editing.id}
+                isNew={editing.isNew}
+                onDone={finishEditing}
+              />
+            ))}
+
+          <MindMapNodeEditor
+            controller={c}
+            onKeyboardClose={() =>
+              rootRef.current?.focus({ preventScroll: true })
+            }
+          />
+          {!presenting && commentLayer}
 
           {presenting ? (
             <PresentLayer controller={c} onExit={() => onExitPresent?.()} />
           ) : (
             <>
-              <div
-                className={cn(
-                  "pointer-events-none absolute inset-x-0 z-20 flex justify-center px-2",
-                  compact ? "bottom-2" : "top-2",
+              {/* The bottom row: zoom and history at the start, the tool
+                  dock centred. Both sides grow alike and neither shrinks
+                  below its content, so the dock is centred when there is
+                  room and moves aside rather than overlap. On a phone the
+                  zoom bar goes to the top. */}
+              <div className="pointer-events-none absolute inset-x-2 bottom-2 z-20 flex items-end gap-2">
+                {!compact && (
+                  <div className="flex flex-1 basis-0 items-end">
+                    <BottomBar compact={false} />
+                  </div>
                 )}
-              >
-                <div className="pointer-events-auto">
+                <div
+                  className={cn(
+                    "pointer-events-auto",
+                    compact ? "mx-auto max-w-full" : "shrink-0",
+                  )}
+                >
                   <EditorToolbar
                     readOnly={readOnly}
                     compact={compact}
@@ -885,10 +1133,11 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
                     }
                   />
                 </div>
+                {!compact && <div className="flex-1 basis-0" />}
               </div>
 
               {!compact && (
-                <div className="pointer-events-none absolute top-16 left-2 z-20 flex max-h-[calc(100%-8rem)]">
+                <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-h-[calc(100%-5rem)]">
                   <PropertiesPanel
                     actions={panelActions}
                     className="pointer-events-auto"
@@ -896,35 +1145,28 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
                 </div>
               )}
 
-              <div
-                className={cn(
-                  "pointer-events-none absolute left-2 z-20 flex max-w-[calc(100%-1rem)] items-end gap-2",
-                  compact ? "top-2" : "bottom-2",
-                )}
-              >
-                <BottomBar
-                  compact={compact}
-                  extra={
-                    compact && !readOnly ? (
-                      <CompactStyleButton
-                        actions={panelActions}
-                        label={t("whiteboardEditor:panel.label")}
-                      />
-                    ) : null
-                  }
-                />
-              </div>
+              {compact && (
+                <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-w-[calc(100%-1rem)] items-end gap-2">
+                  <BottomBar
+                    compact
+                    extra={
+                      !readOnly ? (
+                        <CompactStyleButton
+                          actions={panelActions}
+                          label={t("whiteboardEditor:panel.label")}
+                        />
+                      ) : null
+                    }
+                  />
+                </div>
+              )}
 
               <div className="pointer-events-none absolute top-2 right-2 z-20">
                 {!compact && <Collaborators />}
               </div>
               {dependencies.items.length > 0 && (
-                <div
-                  className={cn(
-                    "pointer-events-none absolute inset-x-0 z-30 flex justify-center px-2",
-                    compact ? "bottom-16" : "bottom-14",
-                  )}
-                >
+                // Above the bottom row, which holds the dock.
+                <div className="pointer-events-none absolute inset-x-0 bottom-16 z-30 flex justify-center px-2">
                   <div className="pointer-events-auto">
                     <DependencyPrompt
                       items={dependencies.items}
@@ -935,7 +1177,8 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
                 </div>
               )}
               {showMinimap && !compact && (
-                <div className="pointer-events-none absolute right-2 bottom-2 z-20">
+                // Above the bottom row, which holds the dock.
+                <div className="pointer-events-none absolute right-2 bottom-16 z-20">
                   <Minimap controller={c} />
                 </div>
               )}
@@ -953,12 +1196,7 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
               const file = event.target.files?.[0];
               event.target.value = "";
               if (!file) return;
-              const { width: w, height: h, viewport } = c.state;
-              const centre = {
-                x: w / 2 / viewport.zoom - viewport.scrollX,
-                y: h / 2 / viewport.zoom - viewport.scrollY,
-              };
-              void insertImage(c, file, centre);
+              void insertImage(c, file, null);
             }}
           />
 
@@ -971,6 +1209,8 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
               onEditText: (id) => editTextRef.current(id),
               pointer: () => interaction.pointer,
             }}
+            compact={compact}
+            boundary={() => rootRef.current}
           />
           <HelpDialog
             open={dialog === "help"}
@@ -985,6 +1225,34 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
             open={dialog === "link"}
             onOpenChange={setDialog("link")}
             controller={c}
+          />
+          <MediaDialog
+            open={dialog === "media"}
+            onOpenChange={setDialog("media")}
+            controller={c}
+            imagesEnabled={Boolean(uploadImage) && !isPublic}
+            filesEnabled={Boolean(uploadFile) && !isPublic}
+            onPickImage={() => fileRef.current?.click()}
+            onPickFile={() => attachmentRef.current?.click()}
+            linkPreview={isPublic ? undefined : linkPreview}
+          />
+          <input
+            ref={attachmentRef}
+            type="file"
+            multiple
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            data-testid="whiteboard-attachment-input"
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []).slice(
+                0,
+                MAX_FILES_AT_ONCE,
+              );
+              event.target.value = "";
+              if (files.length === 0) return;
+              void insertAttachments(c, files, null, uploadFile);
+            }}
           />
           {aiOn && (
             <BoardAiDialog
@@ -1003,6 +1271,12 @@ export function WhiteboardEditor(props: WhiteboardEditorProps) {
                 tasks={taskSource.tasks}
                 projectSlug={taskSource.projectSlug}
                 isLoading={taskSource.isLoading}
+              />
+              <PagePickerDialog
+                open={dialog === "pagePicker"}
+                onOpenChange={setDialog("pagePicker")}
+                controller={c}
+                projectId={projectId}
               />
               <TurnIntoTasksDialog
                 open={dialog === "turnIntoTasks"}

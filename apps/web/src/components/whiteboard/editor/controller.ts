@@ -11,23 +11,29 @@ import {
   elementBounds,
   expandSelectionToGroups,
   frameChildren,
+  type HistoryEffect,
   ordersBetween,
   RenderCache,
   randomNonce,
   rebaseElement,
   renderScene,
+  richFragment,
+  richFromPlainText,
   sortByOrder,
   type TaskCardData,
   topOrder,
   updateBoundLines,
   updateElement,
+  upgradeElement,
   writeElements,
   writeSettings,
 } from "@margaya/whiteboard";
 import type { Awareness } from "y-protocols/awareness";
-import type * as Y from "yjs";
+import * as Y from "yjs";
 import { createImageCache, type ImageCache } from "./image-cache";
 import { measureText } from "./measure";
+import type { PageCard } from "./page-cards";
+import { inkOf } from "./pens";
 import {
   PresencePublisher,
   type RemotePresence,
@@ -53,6 +59,7 @@ import {
   clampZoom,
   fitRect,
   type Rect,
+  readableFit,
   toBoard,
   type Viewport,
   visibleRect,
@@ -82,6 +89,14 @@ export type NoticeKind =
 
 export type ControllerCallbacks = {
   openTask?: (taskId: string) => void;
+  /**
+   * Opens the page a page card links. `from` names the element (and the
+   * board point a double-click hit), so a page note can open in place.
+   */
+  openPage?: (
+    pageId: string,
+    from?: { elementId: string; point?: { x: number; y: number } },
+  ) => void;
   /**
    * Shows a notice. A progress notice ("uploading") returns a function that
    * takes it down once the work is done.
@@ -156,6 +171,22 @@ export class BoardController {
   private previewFlushTimer: ReturnType<typeof setTimeout> | null = null;
   /** Elements the preview flushed to the document while the gesture runs. */
   private previewWritten = false;
+  /**
+   * The element each previewed element was computed from: the gesture's
+   * start, or the board as it was at the last preview (see setPreview).
+   * Content inside mind maps and notes merges from it on write.
+   */
+  private previewFrom = new Map<string, BoardElement | undefined>();
+  /** What the preview last flushed, per element (undoing a cancelled gesture). */
+  private previewSent = new Map<string, BoardElement>();
+  /**
+   * Per element, this person's typing in its shared words (see trackWords),
+   * so undo takes back only their own letters.
+   */
+  private wordsUndo = new Map<
+    string,
+    { fragment: Y.XmlFragment; manager: Y.UndoManager }
+  >();
 
   private staticCanvas: HTMLCanvasElement | null = null;
   private overlayCanvas: HTMLCanvasElement | null = null;
@@ -167,6 +198,7 @@ export class BoardController {
   overlayPainter: ((ctx: CanvasRenderingContext2D) => boolean) | null = null;
   private presenceListeners = new Set<() => void>();
   private taskCards: ReadonlyMap<string, TaskCardData> = new Map();
+  private pageCards: ReadonlyMap<string, PageCard> = new Map();
   private presence: PresencePublisher;
   remote: RemotePresence[] = [];
   /** Bumped whenever `remote` changes, for React subscribers. */
@@ -184,7 +216,7 @@ export class BoardController {
   constructor(options: ControllerOptions) {
     this.options = options;
     this.history = new BoardHistory({ userId: options.user?.id ?? null });
-    this.store = createEditorStore(loadPrefs());
+    this.store = createEditorStore(loadPrefs(options.user?.id));
     this.scene = new BoardScene(options.doc);
     this.images = createImageCache(options.imageUrl, () =>
       this.requestRender(),
@@ -239,9 +271,12 @@ export class BoardController {
           state.showMinimap !== lastPrefs.showMinimap ||
           state.penOnly !== lastPrefs.penOnly ||
           state.eraserSize !== lastPrefs.eraserSize ||
-          state.eraserMode !== lastPrefs.eraserMode
+          state.eraserMode !== lastPrefs.eraserMode ||
+          state.shapeKind !== lastPrefs.shapeKind ||
+          state.penStyle !== lastPrefs.penStyle ||
+          state.connectorTool !== lastPrefs.connectorTool
         ) {
-          savePrefs(state);
+          savePrefs(state, this.options.user?.id);
         }
         lastPrefs = state;
         if (state.selectedIds !== lastSelection) {
@@ -380,6 +415,16 @@ export class BoardController {
     this.requestRender();
   }
 
+  getPageCard(pageId: string): PageCard | null {
+    return this.pageCards.get(pageId) ?? null;
+  }
+
+  setPageCards(cards: ReadonlyMap<string, PageCard>): void {
+    if (cards === this.pageCards) return;
+    this.pageCards = cards;
+    this.requestRender();
+  }
+
   // ----- writing --------------------------------------------------------
 
   /** Refuses (and says so) when the board is read-only. */
@@ -399,6 +444,14 @@ export class BoardController {
     options: {
       record?: boolean;
       before?: ReadonlyMap<string, BoardElement | undefined>;
+      /**
+       * What each element was computed from, when older than the board:
+       * mind map topics and formatted words then keep collaborators' edits
+       * made since (defaults to the board as it is now).
+       */
+      base?: ReadonlyMap<string, BoardElement | undefined>;
+      /** Undone and redone with this step (see trackWords). */
+      effect?: HistoryEffect;
     } = {},
   ): boolean {
     if (next.length === 0) return true;
@@ -417,9 +470,80 @@ export class BoardController {
         ),
       );
     }
-    writeElements(this.options.doc, stamped, LOCAL_ORIGIN);
-    if (options.record !== false) this.history.record(before, stamped);
+    const base = options.base;
+    writeElements(
+      this.options.doc,
+      stamped,
+      LOCAL_ORIGIN,
+      base ? { base: (id) => base.get(id) } : undefined,
+    );
+    if (options.record !== false)
+      this.history.record(before, stamped, options.effect);
     return true;
+  }
+
+  /**
+   * The shared document of a note's or formatted text's words, for editing
+   * them in place with collaborators. Boards saved before shared documents
+   * existed (and plain free text) are moved to one first. Null when the
+   * board is read-only or the element has no words to share.
+   */
+  richFragmentFor(id: string): Y.XmlFragment | null {
+    if (this.options.readOnly) return null;
+    const element = this.scene.get(id);
+    if (element?.type !== "note" && element?.type !== "text") return null;
+    if (element.type === "text" && element.rich === null) {
+      const rich = richFromPlainText(element.text);
+      this.commit([updateElement(element, { rich }, { userId: this.userId })], {
+        record: false,
+      });
+    } else {
+      this.options.doc.transact(
+        () => upgradeElement(this.options.doc, id),
+        LOCAL_ORIGIN,
+      );
+    }
+    return richFragment(this.options.doc, id);
+  }
+
+  /**
+   * Starts one editing session of an element's shared words: what this
+   * person types (transactions with `origin`, the editor binding's) is kept
+   * apart from what collaborators type at the same time. The returned
+   * function ends the session and gives the undo of exactly that typing,
+   * or undefined when nothing was typed.
+   */
+  trackWords(
+    id: string,
+    fragment: Y.XmlFragment,
+    origin: unknown,
+  ): () => HistoryEffect | undefined {
+    let entry = this.wordsUndo.get(id);
+    if (!entry || entry.fragment !== fragment) {
+      entry?.manager.destroy();
+      entry = {
+        fragment,
+        manager: new Y.UndoManager(fragment, {
+          trackedOrigins: new Set([origin]),
+          // One session is one step, however long the typing pauses.
+          captureTimeout: Number.MAX_SAFE_INTEGER,
+        }),
+      };
+      this.wordsUndo.set(id, entry);
+    }
+    const { manager } = entry;
+    manager.stopCapturing();
+    const start = manager.undoStack.length;
+    return () => {
+      manager.stopCapturing();
+      if (manager.undoStack.length <= start) return undefined;
+      return { undo: () => manager.undo(), redo: () => manager.redo() };
+    };
+  }
+
+  /** The shared document of an element's words, as it is now. */
+  currentRichFragment(id: string): Y.XmlFragment | null {
+    return richFragment(this.options.doc, id);
   }
 
   /** Adds new elements on top of the board, optionally selecting them. */
@@ -517,12 +641,11 @@ export class BoardController {
       base.fillColor = "transparent";
     }
     if (type === "draw") {
+      // Every pen remembers its own colour and width.
+      const ink = inkOf(style, this.state.penStyle);
       base.penStyle = this.state.penStyle;
-      // Highlighters remember their own colour and width.
-      if (this.state.penStyle === "highlighter") {
-        base.strokeColor = style.highlighterColor;
-        base.strokeWidth = style.highlighterWidth;
-      }
+      base.strokeColor = ink.color;
+      base.strokeWidth = ink.width;
     }
     return createElement(type, { ...base, ...props } as never, {
       userId: this.userId,
@@ -635,15 +758,20 @@ export class BoardController {
     // Undo inside crop mode takes back the whole session, so close it first.
     this.endCrop();
     const lookup = (id: string) => this.scene.getAny(id);
+    // Each write's base is the element as the step left it, so undoing a
+    // topic or note edit leaves collaborators' later edits in place.
+    const bases = new Map<string, BoardElement>();
     const changes =
       direction === "undo"
-        ? this.history.undo(lookup)
-        : this.history.redo(lookup);
+        ? this.history.undo(lookup, bases)
+        : this.history.redo(lookup, bases);
     if (changes.length === 0) return;
     const stamped = changes.map((element) =>
       rebaseElement(element, this.scene.getAny(element.id)),
     );
-    writeElements(this.options.doc, stamped, HISTORY_ORIGIN);
+    writeElements(this.options.doc, stamped, HISTORY_ORIGIN, {
+      base: (id) => bases.get(id),
+    });
     const live = stamped.filter((element) => !element.deleted).map((e) => e.id);
     this.update((state) =>
       setSelection({ ...state, editingTextId: null }, live),
@@ -728,11 +856,24 @@ export class BoardController {
    */
   setPreview(
     elements: readonly BoardElement[],
-    options: { live?: boolean } = {},
+    options: {
+      live?: boolean;
+      /**
+       * "current" when the elements were computed from the board as it is
+       * now (typing a topic), "start" (default) when from the gesture's
+       * start. Decides what a write merges from.
+       */
+      from?: "start" | "current";
+    } = {},
   ) {
     for (const element of elements) {
       if (!this.previewBase.has(element.id)) {
         this.previewBase.set(element.id, this.scene.getAny(element.id));
+      }
+      if (options.from === "current") {
+        this.previewFrom.set(element.id, this.scene.getAny(element.id));
+      } else if (!this.previewFrom.has(element.id)) {
+        this.previewFrom.set(element.id, this.previewBase.get(element.id));
       }
       // A fresh nonce per frame: the renderer caches drawings by version
       // and nonce, and a preview changes without a version bump. Only a
@@ -780,7 +921,13 @@ export class BoardController {
         this.scene.getAny(element.id),
       ),
     );
-    writeElements(this.options.doc, stamped, LOCAL_ORIGIN);
+    const from = this.previewFrom;
+    writeElements(this.options.doc, stamped, LOCAL_ORIGIN, {
+      base: (id) => from.get(id),
+    });
+    for (const element of stamped) this.previewSent.set(element.id, element);
+    // A later flush of the same elements merges from what this one wrote.
+    for (const element of stamped) from.set(element.id, element);
     this.previewWritten = true;
   }
 
@@ -792,15 +939,22 @@ export class BoardController {
     }
     const next = [...this.preview.values()];
     const before = this.previewBase;
+    const from = this.previewFrom;
     this.preview = new Map();
     this.previewBase = new Map();
+    this.previewFrom = new Map();
+    this.previewSent = new Map();
     this.previewWritten = false;
     if (next.length === 0) return true;
     const changed = next.filter((element) => {
       const original = before.get(element.id);
       return !original || original !== element;
     });
-    const ok = this.commit(changed, { before, record: options.record });
+    const ok = this.commit(changed, {
+      before,
+      base: from,
+      record: options.record,
+    });
     this.requestRender();
     return ok;
   }
@@ -817,10 +971,15 @@ export class BoardController {
         if (original)
           restore.push(rebaseElement({ ...original }, this.scene.getAny(id)));
       }
-      writeElements(this.options.doc, restore, LOCAL_ORIGIN);
+      const sent = this.previewSent;
+      writeElements(this.options.doc, restore, LOCAL_ORIGIN, {
+        base: (id) => sent.get(id),
+      });
     }
     this.preview = new Map();
     this.previewBase = new Map();
+    this.previewFrom = new Map();
+    this.previewSent = new Map();
     this.previewWritten = false;
     this.overlay = EMPTY_OVERLAY;
     this.requestRender();
@@ -898,6 +1057,25 @@ export class BoardController {
 
   zoomToFit(): void {
     this.zoomToElements(this.scene.elements, 1);
+  }
+
+  /** The view a board opens with: everything, at a readable zoom. */
+  zoomToReadable(): void {
+    const elements = this.scene.elements;
+    const box = unionBounds(elements);
+    const { width, height } = this.state;
+    if (!box || width === 0 || height === 0) {
+      this.zoomToElements(elements, 1);
+      return;
+    }
+    this.setViewport(
+      readableFit(
+        box,
+        elements.map((element) => elementBounds(element)),
+        width,
+        height,
+      ),
+    );
   }
 
   scrollToElement(id: string, select = true): void {
@@ -1064,6 +1242,7 @@ export class BoardController {
           ...visiblePattern(this.settings),
           resolveImage: (assetId: string) => this.images.get(assetId),
           resolveTask: (taskId: string) => this.getTaskCard(taskId),
+          resolvePage: (pageId: string) => this.getPageCard(pageId),
           frameTitle: this.options.frameTitle,
           measureText,
           cache: this.renderCache,
@@ -1095,6 +1274,8 @@ export class BoardController {
     this.cancelPreview();
     this.closeCropSession();
     this.presence.dispose();
+    for (const { manager } of this.wordsUndo.values()) manager.destroy();
+    this.wordsUndo.clear();
     this.detach();
     for (const dispose of this.disposers) dispose();
     this.disposers = [];

@@ -123,7 +123,7 @@ describe("WhiteboardEditor", () => {
   it("shows the tools and hands the screen an export handle", async () => {
     const { handle } = mount();
     expect(screen.getByTestId("whiteboard-tool-shape")).toBeTruthy();
-    expect(screen.getByTestId("whiteboard-tool-sticky")).toBeTruthy();
+    expect(screen.getByTestId("whiteboard-tool-note")).toBeTruthy();
     const file = await handle()?.exportFile();
     expect(file && parseBoardFile(file)?.elements).toHaveLength(1);
   });
@@ -163,6 +163,29 @@ describe("WhiteboardEditor", () => {
       fireEvent.keyDown(window, { key: "Escape" });
     });
     expect(editor.dataset.tool).toBe("select");
+  });
+
+  it("picks a connector with C, cycles its line type, and the highlighter with Shift+P", () => {
+    mount();
+    const editor = screen.getByTestId("whiteboard-editor");
+    const press = (init: Record<string, unknown>) =>
+      act(() => {
+        fireEvent.keyDown(window, init);
+      });
+    press({ key: "c", code: "KeyC" });
+    expect(editor.dataset.tool).toBe("arrow");
+    const connector = screen.getByTestId("whiteboard-tool-connector");
+    const icon = () => connector.querySelector("svg")?.outerHTML;
+    const straight = icon();
+    press({ key: "c", code: "KeyC" });
+    // Still the arrow, now curved: the button shows the line type.
+    expect(editor.dataset.tool).toBe("arrow");
+    expect(icon()).not.toBe(straight);
+    press({ key: "P", code: "KeyP", shiftKey: true });
+    expect(editor.dataset.tool).toBe("draw");
+    expect(
+      screen.getByTestId("whiteboard-tool-draw").getAttribute("aria-label"),
+    ).toBe("whiteboardEditor:pens.highlighter");
   });
 
   it("opens the shape library with Shift+S and draws the pick", () => {
@@ -348,7 +371,7 @@ describe("WhiteboardEditor", () => {
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
         DOMRect.fromRect({ width: 800, height: 600 }),
       );
-      return vi.spyOn(BoardController.prototype, "zoomToFit");
+      return vi.spyOn(BoardController.prototype, "zoomToReadable");
     }
 
     it("frames a board's content when it arrives", () => {
