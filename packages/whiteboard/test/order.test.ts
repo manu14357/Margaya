@@ -48,14 +48,17 @@ describe("orderBetween", () => {
   it("keeps keys short when appending at either end", () => {
     let top = orderBetween(null, null);
     let bottom = top;
+    // Plain comparisons in the loop and one assertion after it: 80,000
+    // expect() calls took over the 5s limit on a busy CI runner.
+    const misordered: number[] = [];
     for (let i = 0; i < 20_000; i++) {
       const nextTop = orderBetween(top, null);
       const nextBottom = orderBetween(null, bottom);
-      expect(nextTop > top).toBe(true);
-      expect(nextBottom < bottom).toBe(true);
+      if (!(nextTop > top) || !(nextBottom < bottom)) misordered.push(i);
       top = nextTop;
       bottom = nextBottom;
     }
+    expect(misordered).toEqual([]);
     expect(top.length).toBeLessThanOrEqual(5);
     expect(bottom.length).toBeLessThanOrEqual(5);
   });
@@ -63,16 +66,22 @@ describe("orderBetween", () => {
   it("stays sorted under random inserts", () => {
     const random = seededRandom(42);
     const keys = [orderBetween(null, null)];
+    const bad: string[] = [];
     for (let i = 0; i < 3_000; i++) {
       const at = Math.floor(random() * (keys.length + 1));
       const before = at > 0 ? keys[at - 1] : null;
       const after = at < keys.length ? keys[at] : null;
       const key = orderBetween(before, after);
-      expect(isValidOrder(key)).toBe(true);
-      if (before !== null) expect(key > before).toBe(true);
-      if (after !== null) expect(key < after).toBe(true);
+      if (
+        !isValidOrder(key) ||
+        (before !== null && !(key > before)) ||
+        (after !== null && !(key < after))
+      ) {
+        bad.push(`${before} < ${key} < ${after}`);
+      }
       keys.splice(at, 0, key);
     }
+    expect(bad).toEqual([]);
     expect([...keys].sort(compareOrder)).toEqual(keys);
     expect(new Set(keys).size).toBe(keys.length);
   });
