@@ -1,3 +1,40 @@
+### Features
+
+- **web:** add a back button to every screen that shows one item: [7af580a](https://github.com/manu14357/Margaya/commit/7af580a7d17356b84b78cfbf7153310f48f40a4a)
+- **web:** add mind maps, rich notes, pens, media and page cards to boards: [fdd760d](https://github.com/manu14357/Margaya/commit/fdd760da171b61ac2cc34c7a531128320a711978)
+- **web:** add page outline, canvas mode and version restore on phones: [d09d34e](https://github.com/manu14357/Margaya/commit/d09d34e544ff66302f24762e72e5a6a70d80b528)
+- **web:** add page tags, collections and journals: [3991569](https://github.com/manu14357/Margaya/commit/399156965fb9933ce9c8e5bc04ed8f3da657746c)
+- **web:** add AI actions to the editor and boards: [feea165](https://github.com/manu14357/Margaya/commit/feea1651dd01eb51b21414bc44e1f45745b1cef8)
+- **web:** add database blocks with table, kanban and calendar views: [263f9f3](https://github.com/manu14357/Margaya/commit/263f9f3f20af213ef9c330ed45173689e8e00b8c)
+- **web:** add synced pages, board embeds, bookmarks and date chips to pages: [97c9680](https://github.com/manu14357/Margaya/commit/97c968016c49c15acb51bb15e5ae003c5392ffcc)
+- **web:** add table tools, text colors, math and embeds to the editor: [a45b2d6](https://github.com/manu14357/Margaya/commit/a45b2d6dac1c2c41014e35c024f286f680ea9e70)
+- **web:** add threaded comments to pages and boards: [faaa3d3](https://github.com/manu14357/Margaya/commit/faaa3d307ed9eff1e9b9c4e1a4ed01796af8246d)
+- **web:** add live presence and offline editing for pages and boards: [00706d0](https://github.com/manu14357/Margaya/commit/00706d07c9a67af21b867b6f7cde074a0b693340)
+- **web:** add fetchers and query hooks for comments, tags, collections, canvas and versions: [02013e4](https://github.com/manu14357/Margaya/commit/02013e4065c16ffc4d7257a962c7e3722863260f)
+- **i18n:** add copy for pages, boards and navigation in all locales: [bb5bdbc](https://github.com/manu14357/Margaya/commit/bb5bdbcc8243480bdc22de0bce510de469e50120)
+- **api:** include boards in exports, MCP tools, webhooks and API key scopes: [efa53e1](https://github.com/manu14357/Margaya/commit/efa53e16217033739c33597a43922b1e2972f8bc)
+- **ai:** add board AI, mind map generation and editor block actions: [b9fca20](https://github.com/manu14357/Margaya/commit/b9fca208205795648ec6ea22074cf01e85f31f15)
+- **api:** keep new page blocks safe on public pages and in realtime: [d9eef23](https://github.com/manu14357/Margaya/commit/d9eef23d3c3584ec4686c328a25d59388e551f90)
+- **api:** add link previews, page cards and board search: [877a233](https://github.com/manu14357/Margaya/commit/877a23397d09f64875984987cead4d2193edc4d5)
+- **api:** add board version history, rich elements and collaboration checks: [969c8e1](https://github.com/manu14357/Margaya/commit/969c8e14d92dd57516c2f094bf4a7287fba45c06)
+- **api:** open a page as a canvas with a linked board: [b7bc74a](https://github.com/manu14357/Margaya/commit/b7bc74aae7e481fb8155b5c1dc3611c73c6cf799)
+- **api:** add page tags, collections and daily journals: [cd71d11](https://github.com/manu14357/Margaya/commit/cd71d114f69576da40b96ebc544ec29c76a85191)
+- **api:** add threaded, anchored comments on pages and boards: [a6ae1f9](https://github.com/manu14357/Margaya/commit/a6ae1f9da61d8ca14e2e73ed7898e3b3bd74d284)
+- **editor-schema:** add database, synced page, math, toggle and embed blocks: [a213180](https://github.com/manu14357/Margaya/commit/a2131802c8ca939101bfee210129c1021f519f36)
+- **whiteboard:** add mind maps, rich text notes, page cards and frame presets: [0f6e768](https://github.com/manu14357/Margaya/commit/0f6e768b308c98bbb93b0e07e1bb3340839b7d2b)
+- **db:** add tables for page and board collaboration: [fd9bf2e](https://github.com/manu14357/Margaya/commit/fd9bf2e5a401d1017a8f5fda08c6dfcdc8064ec1)
+
+### Bug Fixes
+
+- **web:** fix touch targets, dark mode and layout issues across the app: [6b2f221](https://github.com/manu14357/Margaya/commit/6b2f221140b5176cc1736c428beb0867bf61a341)
+- **web:** give auth, setup, device and public screens a way back: [257130d](https://github.com/manu14357/Margaya/commit/257130d4e2fec732db0f911213b9a4c14b7ef3c6)
+- **api:** revoke a page's public link when a move makes it private: [32bc467](https://github.com/manu14357/Margaya/commit/32bc4677b4139f62393249c7abffa4721992c3fa)
+
+### Documentation
+
+- update guides and screenshots for pages and boards: [26964f3](https://github.com/manu14357/Margaya/commit/26964f3c81010bf7420a8f7e91e7a570ffdac821)
+- **api:** regenerate the OpenAPI spec and add endpoint pages: [10c4053](https://github.com/manu14357/Margaya/commit/10c40536e6aa13075c8ee40ccf9eff3217219250)
+
 ### Bug Fixes
 
 - **desktop:** set the Dock badge once a window exists: [6f84202](https://github.com/manu14357/Margaya/commit/6f84202e82c4573ef6ab8b428d116e6fd599cc23)
