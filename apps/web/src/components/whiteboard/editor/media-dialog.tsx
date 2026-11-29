@@ -111,7 +111,7 @@ export function MediaDialog({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-auto flex-col gap-1 py-3"
+                    className="h-auto flex-col gap-1 py-3 sm:h-auto"
                     onClick={() => pick(onPickImage)}
                     data-testid="whiteboard-media-image"
                   >
@@ -123,7 +123,7 @@ export function MediaDialog({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-auto flex-col gap-1 py-3"
+                    className="h-auto flex-col gap-1 py-3 sm:h-auto"
                     onClick={() => pick(onPickFile)}
                     data-testid="whiteboard-media-file"
                   >

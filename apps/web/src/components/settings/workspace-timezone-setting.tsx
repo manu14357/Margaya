@@ -60,7 +60,9 @@ export default function WorkspaceTimezoneSetting({
             type="button"
             variant="link"
             size="sm"
-            className="h-auto self-start p-0 text-primary text-xs"
+            // The Button's sm: height, text size and nowrap would win over
+            // these: a long zone name ran out of the settings card.
+            className="h-auto self-start whitespace-normal p-0 text-start text-primary text-xs sm:h-auto sm:text-xs"
             disabled={isPending}
             onClick={() => save(suggestion)}
           >
