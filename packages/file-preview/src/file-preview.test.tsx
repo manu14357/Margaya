@@ -8,10 +8,19 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { strToU8, zipSync } from "fflate";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as XLSX from "xlsx";
 import { FilePreview } from "./file-preview";
 import { DEFAULT_LABELS } from "./labels";
+import { PreviewRendererRegistry } from "./registry";
 import type { PreviewSource } from "./types";
 
 // Heavy libraries that need a real browser (canvas, WebGL, workers) are
@@ -79,8 +88,20 @@ vi.mock("@aiden0z/pptx-renderer", () => {
   };
 });
 
-// Renderer chunks load on first use; a busy machine can take a while.
+// A busy machine can still take a moment to render.
 configure({ asyncUtilTimeout: 15_000 });
+
+// Transforming a renderer chunk and the libraries it imports on first use
+// took 20 s and more per test on a slow machine. Every chunk loads once
+// here, under the hook's own generous timeout, so the tests measure only
+// rendering.
+beforeAll(async () => {
+  await Promise.all([
+    ...Object.values(PreviewRendererRegistry).map((entry) => entry?.preload()),
+    import("marked"),
+    import("dompurify"),
+  ]);
+}, 180_000);
 
 const blobs: Blob[] = [];
 
@@ -509,10 +530,7 @@ describe("FilePreview", () => {
     render(
       <FilePreview source={sourceOf("locked.pdf", bytesOf("%PDF-1.7"))} />,
     );
-    // The first import of the PDF renderer resolves its asset globs.
-    await screen.findByText(DEFAULT_LABELS.passwordProtected, undefined, {
-      timeout: 20_000,
-    });
+    await screen.findByText(DEFAULT_LABELS.passwordProtected);
   });
 
   it("steps through slides with the buttons and the arrow keys", async () => {

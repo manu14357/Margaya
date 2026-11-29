@@ -125,6 +125,15 @@ function tool(page: Page, name: string): Locator {
     .getByRole("button", { name, exact: true });
 }
 
+/** Picks a tool from the dock's "More tools" menu. */
+async function moreTool(page: Page, name: string) {
+  await page
+    .getByRole("toolbar", { name: "Tools" })
+    .getByRole("button", { name: "More tools", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
 /** Picks a shape for the Shapes button from the shape library. */
 async function pickShape(page: Page, name: string) {
   await tool(page, "Shape library").click();
@@ -272,7 +281,7 @@ test("draw every kind of element, select, move, resize, undo, edit text and colo
   const board = await createBoard(api);
   const { at } = await openBoard(page, board.id);
 
-  await tool(page, "Rectangle").click();
+  await tool(page, "Rounded rectangle").click();
   await drag(page, at(350, 120), at(500, 220));
   await pickShape(page, "Ellipse");
   await drag(page, at(650, 120), at(800, 220));
@@ -282,7 +291,7 @@ test("draw every kind of element, select, move, resize, undo, edit text and colo
   await tool(page, "Text").click();
   await page.mouse.click(...at(350, 300));
   await typeText(page, "Hello board");
-  await tool(page, "Sticky note").click();
+  await moreTool(page, "Sticky note");
   await page.mouse.click(...at(700, 360));
   await typeText(page, "Sticky idea");
   await tool(page, "Pen").click();
@@ -441,7 +450,7 @@ test("two people see each other's cursor and edits live", async ({
   await expect.poll(() => overlayInk(page)).toBeGreaterThan(before);
 
   // The member's sticky shows up on the owner's board.
-  await tool(memberPage, "Sticky note").click();
+  await moreTool(memberPage, "Sticky note");
   await memberPage.mouse.click(...member.at(600, 300));
   await typeText(memberPage, "Live from Mia");
   await expectOnBoard(page, "Live from Mia");
@@ -475,7 +484,7 @@ test("a viewer sees the board read-only", async ({ api, pageAs }) => {
     viewer.getByText("You can view this board but not edit it."),
   ).toBeVisible();
   await expect(tool(viewer, "Select")).toBeVisible();
-  await expect(tool(viewer, "Rectangle")).toHaveCount(0);
+  await expect(tool(viewer, "Rounded rectangle")).toHaveCount(0);
   await expectOnBoard(viewer, "For viewers");
   // Keys that would draw or delete do nothing.
   await viewer.getByRole("application", { name: "Whiteboard canvas" }).focus();
@@ -495,7 +504,7 @@ test("a locked board blocks edits until it is unlocked", async ({
   await expect(
     page.getByText(/locked this board|This board is locked/).first(),
   ).toBeVisible();
-  await expect(tool(page, "Rectangle")).toHaveCount(0);
+  await expect(tool(page, "Rounded rectangle")).toHaveCount(0);
   // The server refuses writes too.
   const refused = await api.post(`/api/whiteboard/${board.id}/elements`, {
     data: {
@@ -507,8 +516,8 @@ test("a locked board blocks edits until it is unlocked", async ({
   expect(refused.status()).toBe(409);
 
   await page.getByRole("button", { name: "Unlock" }).first().click();
-  await expect(tool(page, "Rectangle")).toBeVisible();
-  await tool(page, "Rectangle").click();
+  await expect(tool(page, "Rounded rectangle")).toBeVisible();
+  await tool(page, "Rounded rectangle").click();
   await drag(page, at(400, 150), at(500, 250));
   await expect
     .poll(async () => (await boardContent(api, board.id)).length)
@@ -525,7 +534,7 @@ test("insert a task card and turn stickies into tasks", async ({
   const board = await createBoard(api);
   const { at } = await openBoard(page, board.id);
 
-  await tool(page, "Task card").click();
+  await moreTool(page, "Task card");
   const picker = page.getByRole("dialog", { name: "Add task cards" });
   await picker
     .getByRole("textbox", { name: "Search tasks by title or key" })
@@ -540,7 +549,7 @@ test("insert a task card and turn stickies into tasks", async ({
     .toBe(task.id);
 
   const stickyTitle = uniqueName("From a note");
-  await tool(page, "Sticky note").click();
+  await moreTool(page, "Sticky note");
   await page.mouse.click(...at(700, 400));
   await typeText(page, stickyTitle);
   await page
@@ -626,7 +635,7 @@ test("insert an image, crop it, and the crop survives a reload", async ({
   const { box } = await openBoard(page, board.id);
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    tool(page, "Image").click(),
+    tool(page, "Media").click(),
   ]);
   await chooser.setFiles({
     name: "green.png",
@@ -698,7 +707,7 @@ test("an arrow between two task cards becomes a dependency, and deleting it can 
   const board = await createBoard(api);
   const { box } = await openBoard(page, board.id);
 
-  await tool(page, "Task card").click();
+  await moreTool(page, "Task card");
   const picker = page.getByRole("dialog", { name: "Add task cards" });
   for (const task of [first, second]) {
     await picker
@@ -956,7 +965,7 @@ test.describe("publishing", () => {
       await expect(
         reader.getByRole("application", { name: "Whiteboard canvas" }),
       ).toBeVisible();
-      await expect(tool(reader, "Rectangle")).toHaveCount(0);
+      await expect(tool(reader, "Rounded rectangle")).toHaveCount(0);
       await expectOnBoard(reader, "Hello public");
       expect(problems).toEqual([]);
     } finally {

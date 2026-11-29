@@ -92,6 +92,15 @@ function tool(page: Page, name: string): Locator {
     .getByRole("button", { name, exact: true });
 }
 
+/** Picks a tool from the dock's "More tools" menu. */
+async function moreTool(page: Page, name: string) {
+  await page
+    .getByRole("toolbar", { name: "Tools" })
+    .getByRole("button", { name: "More tools", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
 function stylePanel(page: Page): Locator {
   return page.getByRole("region", { name: "Style" });
 }
@@ -152,7 +161,7 @@ async function dropFile(
 async function addImage(page: Page, api: APIRequestContext, boardId: string) {
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    tool(page, "Image").click(),
+    tool(page, "Media").click(),
   ]);
   await chooser.setFiles({
     name: "square.png",
@@ -502,7 +511,7 @@ test("going offline shows Offline at once, and offline edits arrive after reconn
   const board = await createBoard(api);
   const { box } = await openBoard(page, board.id);
   // A first edit, so the board has synced.
-  await tool(page, "Sticky note").click();
+  await moreTool(page, "Sticky note");
   await page.mouse.click(box.x + box.width / 2 - 200, box.y + box.height / 2);
   const editor = page.getByRole("textbox", { name: "Text", exact: true });
   await expect(editor).toBeFocused();
@@ -515,7 +524,7 @@ test("going offline shows Offline at once, and offline edits arrive after reconn
     await expect(page.getByText("Offline", { exact: true })).toBeVisible({
       timeout: 5_000,
     });
-    await tool(page, "Sticky note").click();
+    await moreTool(page, "Sticky note");
     await page.mouse.click(box.x + box.width / 2 + 200, box.y + box.height / 2);
     await expect(editor).toBeFocused();
     await page.keyboard.type("made offline");
