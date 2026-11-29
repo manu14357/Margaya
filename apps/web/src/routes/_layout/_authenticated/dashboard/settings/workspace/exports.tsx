@@ -26,6 +26,7 @@ function RouteComponent() {
     canManageWebhooks,
     canReadPages,
     canDeletePages,
+    canReadWhiteboards,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const { data: config } = useGetConfig();
@@ -33,10 +34,13 @@ function RouteComponent() {
   const [workspaceDialogOpen, setWorkspaceDialogOpen] = useState(false);
   // workspace:manage_settings; the API enforces it for every export route.
   const canManageSettings = !isCheckingPermissions && canManageWebhooks();
-  // A whole-workspace archive also holds pages; the API checks all of it
-  // (WORKSPACE_EXPORT_PERMISSIONS).
+  // A whole-workspace archive also holds pages and whiteboards; the API
+  // checks all of it (WORKSPACE_EXPORT_PERMISSIONS).
   const canExportWorkspace =
-    canManageSettings && canReadPages() && canDeletePages();
+    canManageSettings &&
+    canReadPages() &&
+    canDeletePages() &&
+    canReadWhiteboards();
   const retentionDays = config?.exportRetentionDays ?? DEFAULT_RETENTION_DAYS;
   const workspaceId = workspace?.id;
 

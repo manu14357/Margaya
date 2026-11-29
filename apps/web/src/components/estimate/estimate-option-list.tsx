@@ -72,7 +72,7 @@ export default function EstimateOptionList({
               {option.label}
             </span>
             {isSelected ? (
-              <Check className="ml-auto size-4" />
+              <Check className="ml-auto! size-4" />
             ) : shortcutsEnabled && index < 9 ? (
               <ShortcutNumber number={index + 1} />
             ) : null}

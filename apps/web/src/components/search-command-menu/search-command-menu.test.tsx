@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SearchCommandMenu from "./index";
 
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+const m = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  extra: [] as Array<Record<string, unknown>>,
+}));
+
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => m.navigate }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -28,13 +33,18 @@ vi.mock("@/hooks/queries/search/use-global-search", () => ({
                 projectSlug: "WEB",
                 taskNumber: 2,
               },
+              ...m.extra,
             ],
           }
         : undefined,
   }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  m.extra = [];
+  m.navigate.mockReset();
+});
 
 describe("SearchCommandMenu", () => {
   it("lists a task the server matched by its key", () => {
@@ -50,5 +60,37 @@ describe("SearchCommandMenu", () => {
     expect(
       screen.queryByText("navigation:commandPalette.empty"),
     ).not.toBeInTheDocument();
+  });
+
+  it("lists a whiteboard under its own group and opens the board", () => {
+    m.extra = [
+      {
+        id: "wb1",
+        title: "Launch map",
+        type: "whiteboard",
+        projectId: "p1",
+        projectName: "Apollo",
+        content: "Launch checklist on a sticky",
+      },
+    ];
+    render(<SearchCommandMenu open setOpen={vi.fn()} />);
+    fireEvent.change(
+      screen.getByPlaceholderText("navigation:search.inputPlaceholder"),
+      { target: { value: "launch" } },
+    );
+
+    expect(
+      screen.getByText("navigation:search.groups.whiteboard"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Launch checklist on a sticky"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("option", { name: "whiteboard: Launch map" }),
+    );
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
+      params: { workspaceId: "w1", projectId: "p1", whiteboardId: "wb1" },
+    });
   });
 });

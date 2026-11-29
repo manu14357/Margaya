@@ -31,4 +31,20 @@ describe("Slider", () => {
       "spacing-label",
     );
   });
+
+  it("shows the thumb in dark mode and gives it a 44px touch target", () => {
+    const { container } = render(
+      <Slider aria-label="Opacity" min={0} max={100} value={50} />,
+    );
+    const thumb = container.querySelector("[data-slot=slider-thumb]");
+    expect(thumb).toHaveClass(
+      "dark:bg-foreground",
+      "dark:border-primary",
+      "pointer-coarse:after:-inset-3.5",
+    );
+    expect(thumb).not.toHaveClass("dark:border-background");
+    expect(container.querySelector("[data-slot=slider-control]")).toHaveClass(
+      "pointer-coarse:data-[orientation=horizontal]:min-h-11",
+    );
+  });
 });

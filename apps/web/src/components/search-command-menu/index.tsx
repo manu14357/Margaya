@@ -8,6 +8,7 @@ import {
   IterationCw,
   Layers,
   MessageSquare,
+  PenTool,
   Search,
   Users,
   Zap,
@@ -53,6 +54,7 @@ type SearchResultItem = {
     | "comment"
     | "activity"
     | "page"
+    | "whiteboard"
     | PlanningResultType;
   projectName?: string;
   projectId?: string;
@@ -164,6 +166,18 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
           });
         }
         break;
+      case "whiteboard":
+        if (item.projectId && item.id && workspace?.id) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
+            params: {
+              workspaceId: workspace.id,
+              projectId: item.projectId,
+              whiteboardId: item.id,
+            },
+          });
+        }
+        break;
       case "comment":
       case "activity":
         if (item.projectId && item.taskId && workspace?.id) {
@@ -200,6 +214,8 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
         return Layers;
       case "intake":
         return Inbox;
+      case "whiteboard":
+        return PenTool;
       default:
         return FileText;
     }
@@ -231,6 +247,8 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
           return t("navigation:search.groups.activity");
         case "page":
           return t("navigation:search.groups.page");
+        case "whiteboard":
+          return t("navigation:search.groups.whiteboard");
         case "cycle":
           return t("navigation:projectNav.cycles");
         case "module":
@@ -313,7 +331,8 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                                     className="text-xs text-muted-foreground/80 line-clamp-2 mt-0.5"
                                   />
                                 </>
-                              ) : item.type === "page" ? (
+                              ) : item.type === "page" ||
+                                item.type === "whiteboard" ? (
                                 <>
                                   {item.projectName && (
                                     <div className="text-xs text-muted-foreground truncate mt-1">

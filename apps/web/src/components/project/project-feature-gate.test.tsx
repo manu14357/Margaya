@@ -77,6 +77,8 @@ describe("ProjectFeatureGate", () => {
       screen.getByText("common:featureDisabled.askAdmin"),
     ).toBeInTheDocument();
     expect(screen.queryByText("common:featureDisabled.manage")).toBeNull();
+    // Not "turn it on in project settings", which they can't.
+    expect(screen.queryByText("common:featureDisabled.description")).toBeNull();
   });
 
   it("renders the section when the feature is on", () => {

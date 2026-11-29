@@ -376,6 +376,8 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                 value={editableGroupOf(col)}
                 onChange={(group) => handleChangeGroup(col.id, group)}
                 disabled={!canEdit}
+                // Narrower on phones, so the column's name stays readable.
+                className="w-32 sm:w-40"
                 aria-label={t("settings:columnEditor.groupPickerAria", {
                   name: col.name,
                 })}
@@ -480,6 +482,7 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
             value={newColumnGroup}
             onChange={setNewColumnGroup}
             aria-label={t("settings:columnEditor.groupLabel")}
+            className="w-32 sm:w-40"
           />
           <Button
             variant="outline"

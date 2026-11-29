@@ -284,7 +284,9 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 // Compact panel rows: 30px, a soft fill on hover and a `secondary` fill plus
-// a 2px primary marker on the current row.
+// a 2px primary marker on the current row. On touch screens every row is
+// 44px tall, so stacked rows stay tappable (a caller's own `h-*` only sets
+// the mouse height).
 const sidebarMenuButtonVariants = cva(
   "peer/menu-button relative flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md px-2 text-left text-sidebar-foreground outline-hidden ring-sidebar-ring transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:left-0 data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-sidebar-primary data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0",
   {
@@ -294,9 +296,9 @@ const sidebarMenuButtonVariants = cva(
     },
     variants: {
       size: {
-        default: "h-7.5 text-[13px]",
-        lg: "h-10 text-sm",
-        sm: "h-7 text-xs",
+        default: "h-7.5 text-[13px] pointer-coarse:h-11",
+        lg: "h-10 text-sm pointer-coarse:h-11",
+        sm: "h-7 text-xs pointer-coarse:h-11",
       },
       variant: {
         default: "",

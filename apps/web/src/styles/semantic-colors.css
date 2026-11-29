@@ -142,3 +142,62 @@
   --weekend-tint: #0a0d0b;
   --dependency: #9ca3af;
 }
+
+/*
+ * Page text colours and background highlights: a fixed palette people pick
+ * for their own words. Text colours keep 4.5:1 on the page background; text
+ * on a highlight keeps the normal text colour.
+ */
+:root {
+  --content-text-gray: #6b7280;
+  --content-text-brown: #92400e;
+  --content-text-red: #b91c1c;
+  --content-text-orange: #c2410c;
+  --content-text-yellow: #a16207;
+  --content-text-green: #15803d;
+  --content-text-teal: #0f766e;
+  --content-text-blue: #1d4ed8;
+  --content-text-purple: #7e22ce;
+  --content-text-pink: #be185d;
+
+  --content-highlight-gray: #ececea;
+  --content-highlight-brown: #f3e8dc;
+  --content-highlight-red: #fde2e2;
+  --content-highlight-orange: #fde9d7;
+  --content-highlight-yellow: #fdf3c4;
+  --content-highlight-green: #dcf5e3;
+  --content-highlight-teal: #d5f3ef;
+  --content-highlight-blue: #dbeafe;
+  --content-highlight-purple: #ede0fb;
+  --content-highlight-pink: #fbe1ee;
+}
+
+.dark {
+  --content-text-gray: #a1a1aa;
+  --content-text-brown: #d6a77a;
+  --content-text-red: #f87171;
+  --content-text-orange: #fb923c;
+  --content-text-yellow: #facc15;
+  --content-text-green: #4ade80;
+  --content-text-teal: #2dd4bf;
+  --content-text-blue: #60a5fa;
+  --content-text-purple: #c084fc;
+  --content-text-pink: #f472b6;
+
+  --content-highlight-gray: #3a3a3c;
+  --content-highlight-brown: #3f2f22;
+  --content-highlight-red: #4c1d1d;
+  --content-highlight-orange: #4a2a12;
+  --content-highlight-yellow: #44390f;
+  --content-highlight-green: #173a24;
+  --content-highlight-teal: #133a37;
+  --content-highlight-blue: #1b2c4c;
+  --content-highlight-purple: #34204a;
+  --content-highlight-pink: #451d33;
+}
+
+.contrast:not(.dark) {
+  --content-text-gray: #4b5563;
+  --content-text-yellow: #854d0e;
+  --content-text-orange: #9a3412;
+}

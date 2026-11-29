@@ -37,7 +37,7 @@ function Slider({
     >
       {children}
       <SliderPrimitive.Control
-        className="flex touch-none select-none data-disabled:pointer-events-none data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:min-w-44 data-[orientation=vertical]:flex-col data-disabled:opacity-64"
+        className="flex touch-none select-none data-disabled:pointer-events-none data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:min-w-44 data-[orientation=vertical]:flex-col data-disabled:opacity-64 pointer-coarse:data-[orientation=horizontal]:min-h-11 pointer-coarse:data-[orientation=horizontal]:items-center"
         data-slot="slider-control"
       >
         <SliderPrimitive.Track
@@ -49,8 +49,11 @@ function Slider({
             data-slot="slider-indicator"
           />
           {Array.from({ length: _values.length }, (_, index) => (
+            // Dark mode: a page-coloured thumb with a page-coloured border
+            // vanished, so it takes the text colour and a primary edge. On
+            // touch it has a 44px hit area, and the control is 44px tall.
             <SliderPrimitive.Thumb
-              className="block size-5 shrink-0 select-none rounded-full border border-input bg-background not-dark:bg-clip-padding shadow-xs/5 outline-none transition-[box-shadow,scale] before:absolute before:inset-0 before:rounded-full before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24 data-dragging:scale-120 sm:size-4 dark:border-background dark:has-focus-visible:ring-ring/48 [:has(*:focus-visible),[data-dragging]]:shadow-none"
+              className="block size-5 shrink-0 select-none rounded-full border border-input bg-background not-dark:bg-clip-padding shadow-xs/5 outline-none transition-[box-shadow,scale] before:absolute before:inset-0 before:rounded-full before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24 data-dragging:scale-120 sm:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 dark:border-primary dark:bg-foreground dark:has-focus-visible:ring-ring/48 [:has(*:focus-visible),[data-dragging]]:shadow-none"
               data-slot="slider-thumb"
               // The thumb holds the focusable input, so the name belongs on it;
               // on the root it only names a group and the slider has none.

@@ -555,6 +555,12 @@ export function GanttTaskBar({
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute left-full ml-1.5 flex items-center gap-1.5 whitespace-nowrap rounded-sm bg-background/85 px-1 text-xs font-medium text-foreground",
+              // Where nothing hovers the link dot is always shown at the
+              // bar's end, so the title starts after it, not under it.
+              linkHandle &&
+                (isMobile
+                  ? "[@media(hover:none)]:ml-8"
+                  : "[@media(hover:none)]:ml-5"),
               closed && "text-muted-foreground",
               cancelled && "line-through",
             )}

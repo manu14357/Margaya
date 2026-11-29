@@ -368,7 +368,7 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
               onClick={() => setIsCreateProjectModalOpen(true)}
               onPointerEnter={preloadCreateProject}
               onFocus={preloadCreateProject}
-              className="flex size-6 items-center justify-center rounded-md text-sidebar-foreground outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="relative flex size-6 items-center justify-center rounded-md text-sidebar-foreground outline-hidden pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <Plus className="size-3.5" />
             </button>
@@ -453,7 +453,7 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
                               [project.id]: !expanded,
                             }))
                           }
-                          className="absolute top-1 left-1 flex size-5.5 items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                          className="absolute top-1 left-1 flex size-5.5 items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden pointer-coarse:top-[11px] pointer-coarse:after:absolute pointer-coarse:after:-inset-[11px] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                         >
                           <ChevronRight
                             className={cn(

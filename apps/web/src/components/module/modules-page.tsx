@@ -92,7 +92,9 @@ export default function ModulesPage({
         </>
       }
     >
-      <div className="relative w-44 shrink-0 sm:w-56">
+      {/* On phones the search gives way, so the Filter button beside it is
+          not cut off by the bar's scroller. */}
+      <div className="relative w-44 min-w-24 shrink sm:w-56 sm:shrink-0">
         <Search className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 text-muted-foreground" />
         <Input
           value={query}

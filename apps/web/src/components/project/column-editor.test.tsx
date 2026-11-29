@@ -39,10 +39,12 @@ vi.mock("./column-group-select", () => ({
     value: string;
     onChange: (group: string) => void;
     disabled?: boolean;
+    className?: string;
     "aria-label"?: string;
   }) => (
     <select
       aria-label={props["aria-label"]}
+      className={props.className}
       value={props.value}
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.target.value)}
@@ -110,6 +112,16 @@ describe("ColumnEditor", () => {
     expect(screen.queryByDisplayValue("Inbox")).toBeNull();
     // The group picker replaced the old "Done column" switch.
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("narrows the group pickers on phones so column names stay readable", () => {
+    render(<ColumnEditor projectId="project-1" />);
+    for (const picker of [
+      ...screen.getAllByLabelText("settings:columnEditor.groupPickerAria"),
+      screen.getByLabelText("settings:columnEditor.groupLabel"),
+    ]) {
+      expect(picker).toHaveClass("w-32", "sm:w-40");
+    }
   });
 
   it("saves a group change", () => {

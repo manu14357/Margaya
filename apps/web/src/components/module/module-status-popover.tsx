@@ -56,7 +56,7 @@ function ModuleStatusOptions({
             <Icon className={`size-4 ${meta.iconClassName}`} />
             <span className="text-sm">{t(meta.labelKey)}</span>
             {value === status ? (
-              <Check className="ml-auto size-4" />
+              <Check className="ml-auto! size-4" />
             ) : (
               <ShortcutNumber number={index + 1} />
             )}

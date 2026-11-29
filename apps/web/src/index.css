@@ -550,6 +550,27 @@ input:-webkit-autofill:active {
     display: none;
   }
 
+  .margaya-mermaid-preview[data-state="error"] {
+    text-align: start;
+  }
+
+  .margaya-mermaid-error-title {
+    margin: 0;
+    color: var(--destructive-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .margaya-mermaid-error-detail {
+    margin: 0.35rem 0 0;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .margaya-comment-editor-prose img.margaya-editor-image {
     display: block;
     max-width: min(100%, 44rem);

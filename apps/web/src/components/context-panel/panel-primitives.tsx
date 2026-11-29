@@ -12,9 +12,13 @@ import projectIcons from "@/constants/project-icons";
 import { cn } from "@/lib/cn";
 import { identityColor } from "@/lib/identity-color";
 
-/** The hover-revealed action button at a panel row's right edge. */
+/**
+ * The hover-revealed action button at a panel row's right edge. Touch screens
+ * can't hover, so there it stays visible, centred on the 44px row, with a
+ * 44px hit area.
+ */
 export const panelRowActionClass =
-  "absolute top-1 right-1 flex size-5.5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-opacity hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:opacity-100 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-popup-open:opacity-100 md:opacity-0 [&>svg]:size-4";
+  "absolute top-1 right-1 flex size-5.5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-opacity hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:opacity-100 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-popup-open:opacity-100 pointer-coarse:top-[11px] pointer-coarse:after:absolute pointer-coarse:after:-inset-[11px] md:pointer-fine:opacity-0 [&>svg]:size-4";
 
 /**
  * A project's icon on a small squircle tile, tinted with the project's stable

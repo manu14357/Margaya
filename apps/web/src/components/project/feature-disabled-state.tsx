@@ -30,6 +30,7 @@ export default function FeatureDisabledState({
   const definition = getProjectFeature(feature);
   const Icon = definition.icon;
   const title = t(definition.titleKey);
+  const canManage = canUpdateProjects();
 
   return (
     <Empty className="h-full">
@@ -40,12 +41,16 @@ export default function FeatureDisabledState({
         <EmptyTitle>
           {t("common:featureDisabled.title", { feature: title })}
         </EmptyTitle>
-        <EmptyDescription>
-          {t("common:featureDisabled.description")}
-        </EmptyDescription>
+        {/* "Turn it on in project settings" only for those who can; the
+            others are told to ask below. */}
+        {canManage && (
+          <EmptyDescription>
+            {t("common:featureDisabled.description")}
+          </EmptyDescription>
+        )}
       </EmptyHeader>
       <EmptyContent>
-        {canUpdateProjects() ? (
+        {canManage ? (
           <Button
             variant="outline"
             size="sm"

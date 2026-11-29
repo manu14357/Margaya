@@ -92,7 +92,7 @@ export default function CycleOwnerField({
             <span className="text-muted-foreground text-sm">
               {t("cycles:row.noOwner")}
             </span>
-            {!value && <Check className="ml-auto size-4" />}
+            {!value && <Check className="ml-auto! size-4" />}
           </Button>
           {members.map((member) => (
             <Button
@@ -109,7 +109,7 @@ export default function CycleOwnerField({
               />
               <span className="truncate text-sm">{member.user?.name}</span>
               {value === member.userId && (
-                <Check className="ml-auto size-4 shrink-0" />
+                <Check className="ml-auto! size-4 shrink-0" />
               )}
             </Button>
           ))}

@@ -110,6 +110,8 @@ export function resolveDestination(pathname: string): ShellDestination {
       return "analytics";
     case "whiteboards":
       return "whiteboards";
+    case "page-collections":
+      return "pages";
     case "members":
       return "settings";
     case "project":

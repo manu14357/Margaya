@@ -45,6 +45,7 @@ import {
   getNotificationTitle,
   getPageNotificationTarget,
   getProjectUpdateTarget,
+  getWhiteboardNotificationTarget,
   markdownToPlainText,
   pageNotificationSearch,
 } from "@/lib/notification-text";
@@ -170,6 +171,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             to: "/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId",
             params: { workspaceId: taskWorkspaceId, ...page },
             search: pageNotificationSearch(notification),
+          });
+          return;
+        }
+        const board = getWhiteboardNotificationTarget(notification);
+        if (board && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
+            params: { workspaceId: taskWorkspaceId, ...board },
           });
           return;
         }

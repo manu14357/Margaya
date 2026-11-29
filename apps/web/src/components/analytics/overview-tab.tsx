@@ -57,8 +57,12 @@ function OverviewTiles({
         label={t("analytics:kpi.members")}
         value={overview.members.total}
         detail={t("analytics:kpi.membersDetail", {
-          admins: roleCount(overview, ["owner", "admin"]),
-          viewers: roleCount(overview, ["viewer"]),
+          admins: t("analytics:kpi.adminCount", {
+            count: roleCount(overview, ["owner", "admin"]),
+          }),
+          viewers: t("analytics:kpi.viewerCount", {
+            count: roleCount(overview, ["viewer"]),
+          }),
         })}
       />
       <KpiTile

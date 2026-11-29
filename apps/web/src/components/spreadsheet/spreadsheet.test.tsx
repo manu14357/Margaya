@@ -308,6 +308,14 @@ describe("Spreadsheet", () => {
     expect(screen.queryByTestId("quick-add")).toBe(null);
   });
 
+  it("keeps the row checkboxes visible on touch screens, which can't hover", () => {
+    renderSpreadsheet();
+    const [select] = screen.getAllByRole("checkbox", {
+      name: /tasks:spreadsheet.selectTask/,
+    });
+    expect(select).toHaveClass("opacity-0", "pointer-coarse:opacity-100");
+  });
+
   it("shows a selected row as checked and selected", () => {
     renderSpreadsheet();
     const [select] = screen.getAllByRole("checkbox", {

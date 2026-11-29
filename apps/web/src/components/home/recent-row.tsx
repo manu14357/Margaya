@@ -118,7 +118,9 @@ export default function RecentRow({
         ? "var(--area-work)"
         : entity.type === "page"
           ? "var(--area-pages)"
-          : "var(--area-settings)";
+          : entity.type === "whiteboard"
+            ? "var(--area-whiteboards)"
+            : "var(--area-settings)";
   const showKey = entity.type === "task" || entity.type === "project";
   const ownerId = stringDetail(entity.details, "ownerId");
 

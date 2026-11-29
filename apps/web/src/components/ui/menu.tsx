@@ -42,6 +42,9 @@ function MenuPopup({
   alignOffset,
   side = "bottom",
   anchor,
+  collisionBoundary,
+  collisionPadding,
+  sticky,
   ...props
 }: MenuPrimitive.Popup.Props & {
   align?: MenuPrimitive.Positioner.Props["align"];
@@ -49,6 +52,9 @@ function MenuPopup({
   alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"];
   side?: MenuPrimitive.Positioner.Props["side"];
   anchor?: MenuPrimitive.Positioner.Props["anchor"];
+  collisionBoundary?: MenuPrimitive.Positioner.Props["collisionBoundary"];
+  collisionPadding?: MenuPrimitive.Positioner.Props["collisionPadding"];
+  sticky?: MenuPrimitive.Positioner.Props["sticky"];
 }) {
   return (
     <MenuPrimitive.Portal>
@@ -56,6 +62,9 @@ function MenuPopup({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
         className="z-(--z-overlay)"
         data-slot="menu-positioner"
         side={side}
@@ -290,6 +299,10 @@ function MenuSubPopup({
       align={align}
       alignOffset={alignOffset ?? defaultAlignOffset}
       className={className}
+      // On a phone neither side of the parent menu has room for a submenu;
+      // "sticky" lets it shift sideways (over the parent) to stay on screen
+      // instead of running past the edge. Wider screens still flip sides.
+      sticky
       data-slot="menu-sub-content"
       side="inline-end"
       sideOffset={sideOffset}

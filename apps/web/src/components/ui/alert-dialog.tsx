@@ -1,11 +1,13 @@
 "use client";
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { useCallback, useState } from "react";
 import {
   OVERLAY_BACKDROP_CLASS,
   OVERLAY_VIEWPORT_CLASS,
   overlayBackdropProps,
 } from "@/components/ui/overlay";
+import { useLiftToasts } from "@/hooks/use-lift-toasts";
 import { cn } from "@/lib/cn";
 
 const AlertDialogCreateHandle = AlertDialogPrimitive.createHandle;
@@ -58,6 +60,19 @@ function AlertDialogPopup({
 }: AlertDialogPrimitive.Popup.Props & {
   bottomStickOnMobile?: boolean;
 }) {
+  // On phones the confirmation is a sheet on the bottom edge, where toasts
+  // appear too: keep them above it so they never cover its buttons.
+  const [sheet, setSheet] = useState<HTMLElement | null>(null);
+  useLiftToasts(sheet);
+  const sheetRef = useCallback(
+    (element: HTMLElement | null) => {
+      const phone =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(max-width: 639.98px)").matches;
+      setSheet(bottomStickOnMobile && phone ? element : null);
+    },
+    [bottomStickOnMobile],
+  );
   return (
     <AlertDialogPortal>
       <AlertDialogBackdrop forceRender />
@@ -76,6 +91,7 @@ function AlertDialogPopup({
           )}
           data-slot="alert-dialog-popup"
           {...props}
+          ref={sheetRef}
         />
       </AlertDialogViewport>
     </AlertDialogPortal>

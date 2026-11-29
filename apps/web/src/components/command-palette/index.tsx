@@ -9,6 +9,7 @@ import {
   IterationCw,
   Layers,
   type LucideIcon,
+  PenTool,
   X,
 } from "lucide-react";
 import {
@@ -92,6 +93,7 @@ type SearchResult = {
     | "comment"
     | "activity"
     | "page"
+    | "whiteboard"
     | PlanningResultType;
   projectId?: string;
   projectName?: string;
@@ -807,6 +809,21 @@ function CommandPalette() {
               navigate({
                 to: "/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId",
                 params: { workspaceId, projectId, pageId: result.id },
+              }),
+          },
+        ];
+      }
+      if (result.type === "whiteboard" && mode === "all") {
+        return [
+          {
+            value: `whiteboard:${result.id}`,
+            label: result.title,
+            hint: result.projectName,
+            icon: <PenTool aria-hidden className="size-4 opacity-72" />,
+            onRun: () =>
+              navigate({
+                to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
+                params: { workspaceId, projectId, whiteboardId: result.id },
               }),
           },
         ];

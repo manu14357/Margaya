@@ -107,7 +107,7 @@ export default function TaskStatusPopover({
                   {getStatusDisplayLabel(status.value, status.label)}
                 </span>
                 {task.status === status.value ? (
-                  <Check className="ml-auto h-4 w-4" />
+                  <Check className="ml-auto! h-4 w-4" />
                 ) : (
                   <ShortcutNumber number={index + 1} />
                 )}

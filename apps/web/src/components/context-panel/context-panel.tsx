@@ -99,7 +99,11 @@ function DrawerDestinations() {
               strokeWidth={1.75}
               style={{ color: meta.color }}
             />
-            <span className="max-w-full truncate px-1">{t(meta.labelKey)}</span>
+            {/* Wraps like the rail: "Whiteboards" breaks at its soft
+                hyphen instead of being cut to "Whiteboa…" at phone width. */}
+            <span className="line-clamp-2 max-w-full hyphens-auto px-0.5 text-center leading-3 [overflow-wrap:anywhere]">
+              {t(meta.labelKey)}
+            </span>
           </button>
         );
       })}

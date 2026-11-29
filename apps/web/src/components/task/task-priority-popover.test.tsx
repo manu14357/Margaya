@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectScope } from "@/hooks/use-project-scope";
 import type Task from "@/types/task";
@@ -92,6 +98,20 @@ describe("TaskPriorityPopover in a project", () => {
     mocks.getMyProjectRights.mockResolvedValue([]);
     renderInProject("project-1");
     await waitFor(() => expect(trigger()).toHaveAttribute("aria-expanded"));
+  });
+
+  it("puts the current priority's check at the row's end, like the numbers", async () => {
+    mocks.getMyProjectRights.mockResolvedValue([]);
+    renderInProject("project-1");
+    await waitFor(() => expect(trigger()).toHaveAttribute("aria-expanded"));
+    fireEvent.click(trigger());
+    const check = await waitFor(() => {
+      const icon = document.querySelector("svg.lucide-check");
+      if (!icon) throw new Error("no check yet");
+      return icon;
+    });
+    // Button's own `[&_svg]:-mx-0.5` outranks a plain ml-auto.
+    expect(check).toHaveClass("ml-auto!");
   });
 
   it("offers the edit outside a project, whatever caps other projects", async () => {

@@ -110,7 +110,8 @@ function SpreadsheetRowBody({
                   checked={selected}
                   onCheckedChange={() => toggleSelection(row.id)}
                   className={cn(
-                    "opacity-0 focus-visible:opacity-100 group-hover:opacity-100",
+                    // Touch screens can't hover to reveal it.
+                    "opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100",
                     selected && "opacity-100",
                   )}
                 />

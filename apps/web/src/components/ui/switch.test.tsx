@@ -32,4 +32,14 @@ describe("Switch", () => {
     fireEvent.click(control);
     expect(control).not.toBeChecked();
   });
+
+  it("gives an off thumb a visible colour on the dark track", () => {
+    const { container } = render(<Switch aria-label="Milestone" />);
+    const thumb = container.querySelector("[data-slot=switch-thumb]");
+    expect(thumb).toHaveAttribute("data-unchecked");
+    expect(thumb).toHaveClass(
+      "bg-background",
+      "dark:data-unchecked:bg-muted-foreground",
+    );
+  });
 });

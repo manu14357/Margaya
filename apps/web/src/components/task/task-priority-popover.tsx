@@ -90,7 +90,7 @@ export default function TaskPriorityPopover({
                 {getPriorityLabel(priority.value)}
               </span>
               {task.priority === priority.value ? (
-                <Check className="ml-auto h-4 w-4" />
+                <Check className="ml-auto! h-4 w-4" />
               ) : (
                 <ShortcutNumber number={index + 1} />
               )}
