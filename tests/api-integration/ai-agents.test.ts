@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resetAiGatewayState,
   setAiProviderFactory,
@@ -103,6 +103,19 @@ async function agentScene(agent: Record<string, unknown> = {}) {
     },
   );
   return { s, bot, task };
+}
+
+/**
+ * Runs the agent work a comment queued. comment.created reaches the agent
+ * trigger without being awaited (publishEvent emits), so the request can
+ * return before the run is queued: wait for it, then drain.
+ */
+async function drainCommentRuns() {
+  await vi.waitFor(async () => {
+    const queued = await db.select({ id: aiRunTable.id }).from(aiRunTable);
+    expect(queued.length).toBeGreaterThan(0);
+  });
+  return drainAgentRuns();
 }
 
 async function taskRow(id: string) {
@@ -521,7 +534,7 @@ describe("triggers", () => {
     await s.ok(s.mia, "POST", `/comment/${task.id}`, {
       content: `<margaya-mention id="${bot.userId}">@Triage Bot</margaya-mention> please ${marker("add_comment", { task: task.id, body: "Looking now." })}`,
     });
-    expect(await drainAgentRuns()).toBe(1);
+    expect(await drainCommentRuns()).toBe(1);
     const [runRow] = await db.select().from(aiRunTable);
     expect(runRow).toMatchObject({
       trigger: "mention",
@@ -575,7 +588,7 @@ describe("comment threads", () => {
       content: `Why low? ${marker("add_comment", { task: task.id, body: "It affects few users.", replyTo: parent.id })}`,
       parentId: parent.id,
     });
-    expect(await drainAgentRuns()).toBe(1);
+    expect(await drainCommentRuns()).toBe(1);
     const [runRow] = await db.select().from(aiRunTable);
     expect(runRow).toMatchObject({
       trigger: "mention",
@@ -887,7 +900,7 @@ describe("answers nobody would see", () => {
     await s.ok(s.mia, "POST", `/comment/${task.id}`, {
       content: `<margaya-mention id="${bot.userId}">@Triage Bot</margaya-mention> why does this time out?`,
     });
-    expect(await drainAgentRuns()).toBe(1);
+    expect(await drainCommentRuns()).toBe(1);
     const [runRow] = await db.select().from(aiRunTable);
     expect(runRow?.status).toBe("succeeded");
     const fromBot = await db

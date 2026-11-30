@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { and, eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
 import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
@@ -509,6 +509,10 @@ describe("per-agent project scope", () => {
     await s.ok(s.mia, "POST", `/comment/${task.id}`, {
       content: `<margaya-mention id="${bot.userId}">@Atlas</margaya-mention> can you look?`,
     });
+    // comment.created reaches the agent trigger without being awaited.
+    await vi.waitFor(async () =>
+      expect(await db.select().from(aiRunTable)).toHaveLength(1),
+    );
     expect(await drainAgentRuns()).toBe(1);
     const [runRow] = await db.select().from(aiRunTable);
     expect(runRow).toMatchObject({
