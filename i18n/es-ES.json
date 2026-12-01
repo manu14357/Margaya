@@ -11546,6 +11546,8 @@
 			"sameEmail": "Esa ya es tu dirección de correo electrónico.",
 			"sendCode": "Enviar código",
 			"codeSent": "Si se puede usar {{email}}, hay un código en camino. Caduca en 5 minutos.",
+			"currentCode": "Código de la dirección actual",
+			"currentCodeSent": "Para confirmar la solicitud, se envió un código a la dirección actual, {{email}}. Caduca en 5 minutos.",
 			"code": "Código de verificación",
 			"confirm": "Cambiar correo",
 			"back": "Usar otra dirección",

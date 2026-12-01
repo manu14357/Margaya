@@ -11204,6 +11204,8 @@
 			"sameEmail": "Đó đã là địa chỉ email của bạn.",
 			"sendCode": "Gửi mã",
 			"codeSent": "Nếu {{email}} có thể sử dụng, mã đang được gửi đến đó. Mã sẽ hết hạn sau 5 phút.",
+			"currentCode": "Mã từ địa chỉ email hiện tại",
+			"currentCodeSent": "Để xác nhận, chúng tôi đã gửi mã đến địa chỉ hiện tại {{email}}. Mã sẽ hết hạn sau 5 phút.",
 			"code": "Mã xác minh",
 			"confirm": "Đổi email",
 			"back": "Dùng địa chỉ khác",

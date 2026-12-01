@@ -512,9 +512,11 @@ function createAuthInstance(
             });
           }
         },
-        // A signed-in user moves their account to a new address: a code goes
-        // to the new address, and the change happens only once it is entered.
-        changeEmail: { enabled: true },
+        // A signed-in user moves their account to a new address. First a code
+        // to the current address proves the request comes from its owner, not
+        // from someone holding a session; then a code goes to the new address,
+        // and the change happens only once it is entered.
+        changeEmail: { enabled: true, verifyCurrentEmail: true },
       }),
       organization({
         // `ac` is created with a narrow `statement` shape (project/task/label/

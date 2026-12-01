@@ -11374,6 +11374,8 @@
 			"sameEmail": "Das ist bereits deine E-Mail-Adresse.",
 			"sendCode": "Code senden",
 			"codeSent": "Falls {{email}} verwendet werden kann, ist ein Code dorthin unterwegs. Er läuft in 5 Minuten ab.",
+			"currentCode": "Code von der aktuellen Adresse",
+			"currentCodeSent": "Zur Bestätigung wurde ein Code an die aktuelle Adresse {{email}} gesendet. Er läuft in 5 Minuten ab.",
 			"code": "Bestätigungscode",
 			"confirm": "E-Mail ändern",
 			"back": "Andere Adresse verwenden",

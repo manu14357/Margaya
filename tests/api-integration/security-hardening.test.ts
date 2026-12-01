@@ -106,7 +106,7 @@ describe("password policy", () => {
 });
 
 describe("verified email change", () => {
-  it("changes the address only with the code sent to it, then signs out other sessions", async () => {
+  it("changes the address only with codes from the current and the new address, then signs out other sessions", async () => {
     const sendOtp = vi.spyOn(email, "sendOtpEmail");
     const notice = vi.spyOn(email, "sendEmailChangedEmail");
     const { cookie, user } = await signUpWithSession(app, "old@example.com");
@@ -116,10 +116,37 @@ describe("verified email change", () => {
     });
     const otherCookie = issuedCookies(other);
 
-    const request = await authPost(
+    // A session alone is not enough: the current address must confirm.
+    const withoutCurrent = await authPost(
       app,
       "/email-otp/request-email-change",
       { newEmail: "new@example.com" },
+      { cookie },
+    );
+    expect(withoutCurrent.status).toBe(400);
+
+    const sendCurrent = await authPost(
+      app,
+      "/email-otp/send-verification-otp",
+      { email: "old@example.com", type: "email-verification" },
+      { cookie },
+    );
+    expect(sendCurrent.status, await sendCurrent.clone().text()).toBe(200);
+    await vi.waitFor(() =>
+      expect(sendOtp).toHaveBeenCalledWith(
+        "old@example.com",
+        expect.any(String),
+        expect.objectContaining({ purpose: "email-verification" }),
+      ),
+    );
+    const currentOtp = (
+      sendOtp.mock.calls.at(-1)?.[2] as { otp: string } | undefined
+    )?.otp as string;
+
+    const request = await authPost(
+      app,
+      "/email-otp/request-email-change",
+      { newEmail: "new@example.com", otp: currentOtp },
       { cookie },
     );
     expect(request.status, await request.clone().text()).toBe(200);

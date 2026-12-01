@@ -18,7 +18,7 @@ import { authClient } from "@/lib/auth-client";
 import { isValidEmail } from "@/lib/instance-settings";
 import { toast } from "@/lib/toast";
 
-type Step = "address" | "code";
+type Step = "address" | "current" | "code";
 
 const CODE_ERRORS = new Set([
   "INVALID_OTP",
@@ -32,10 +32,11 @@ type ChangeEmailDialogProps = {
 };
 
 /**
- * Moves the account to a new address. A code goes to the new address, and
- * the email changes only once it is entered (Better Auth's email-code
- * change flow); the server then signs out other sessions and tells the old
- * address.
+ * Moves the account to a new address in three steps (Better Auth's email-code
+ * change flow with verifyCurrentEmail): a code to the current address proves
+ * the owner is asking, a code to the new address proves it works, and only
+ * then does the email change. The server then signs out other sessions and
+ * tells the old address.
  */
 export function ChangeEmailDialog({
   open,
@@ -48,6 +49,7 @@ export function ChangeEmailDialog({
   const [step, setStep] = useState<Step>("address");
   const [newEmail, setNewEmail] = useState("");
   const [code, setCode] = useState("");
+  const [currentCode, setCurrentCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -60,6 +62,7 @@ export function ChangeEmailDialog({
     setStep("address");
     setNewEmail("");
     setCode("");
+    setCurrentCode("");
     setError(null);
   };
 
@@ -78,14 +81,40 @@ export function ChangeEmailDialog({
     return failure?.message || t("accountSecurity:emailChange.error");
   };
 
+  // Step 1: a code to the current address, to prove the owner is asking.
+  const sendCurrentCode = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!validEmail || !current) return;
+    setIsPending(true);
+    setError(null);
+    try {
+      const { error: failure } = await authClient.emailOtp.sendVerificationOtp({
+        email: current,
+        type: "email-verification",
+      });
+      if (failure) {
+        setError(describe(failure));
+        return;
+      }
+      setStep("current");
+      setCurrentCode("");
+    } catch {
+      setError(t("accountSecurity:emailChange.error"));
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  // Step 2: that code unlocks sending a code to the new address.
   const sendCode = async (event: FormEvent) => {
     event.preventDefault();
-    if (!validEmail) return;
+    if (currentCode.length !== 6) return;
     setIsPending(true);
     setError(null);
     try {
       const { error: failure } = await authClient.emailOtp.requestEmailChange({
         newEmail: trimmed,
+        otp: currentCode,
       });
       if (failure) {
         setError(describe(failure));
@@ -125,8 +154,7 @@ export function ChangeEmailDialog({
     }
   };
 
-  const formId =
-    step === "address" ? "change-email-address" : "change-email-code";
+  const formId = `change-email-${step}`;
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -136,7 +164,11 @@ export function ChangeEmailDialog({
           <DialogDescription>
             {step === "address"
               ? t("accountSecurity:emailChange.description")
-              : t("accountSecurity:emailChange.codeSent", { email: trimmed })}
+              : step === "current"
+                ? t("accountSecurity:emailChange.currentCodeSent", {
+                    email: current,
+                  })
+                : t("accountSecurity:emailChange.codeSent", { email: trimmed })}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -144,7 +176,7 @@ export function ChangeEmailDialog({
             <form
               id={formId}
               className="space-y-1.5"
-              onSubmit={sendCode}
+              onSubmit={sendCurrentCode}
               noValidate
             >
               <Label htmlFor={emailId}>
@@ -169,6 +201,40 @@ export function ChangeEmailDialog({
                     : t("accountSecurity:emailChange.invalidEmail")}
                 </p>
               ) : null}
+            </form>
+          ) : step === "current" ? (
+            <form
+              id={formId}
+              className="space-y-1.5"
+              onSubmit={sendCode}
+              noValidate
+            >
+              <Label htmlFor={codeId}>
+                {t("accountSecurity:emailChange.currentCode")}
+              </Label>
+              <Input
+                id={codeId}
+                value={currentCode}
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                onChange={(event) =>
+                  setCurrentCode(
+                    event.target.value.replace(/\D/g, "").slice(0, 6),
+                  )
+                }
+              />
+              <button
+                type="button"
+                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                onClick={() => {
+                  setStep("address");
+                  setError(null);
+                }}
+              >
+                {t("accountSecurity:emailChange.back")}
+              </button>
             </form>
           ) : (
             <form
@@ -219,12 +285,18 @@ export function ChangeEmailDialog({
           <Button
             type="submit"
             form={formId}
-            disabled={step === "address" ? !validEmail : code.length !== 6}
+            disabled={
+              step === "address"
+                ? !validEmail
+                : step === "current"
+                  ? currentCode.length !== 6
+                  : code.length !== 6
+            }
             loading={isPending}
           >
-            {step === "address"
-              ? t("accountSecurity:emailChange.sendCode")
-              : t("accountSecurity:emailChange.confirm")}
+            {step === "code"
+              ? t("accountSecurity:emailChange.confirm")
+              : t("accountSecurity:emailChange.sendCode")}
           </Button>
         </DialogFooter>
       </DialogContent>

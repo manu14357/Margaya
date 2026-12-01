@@ -11374,6 +11374,8 @@
 			"sameEmail": "Bu artıq sizin e-poçt ünvanınızdır.",
 			"sendCode": "Kod göndər",
 			"codeSent": "{{email}} istifadə oluna bilərsə, ora kod göndərilir. Kodun müddəti 5 dəqiqəyə bitir.",
+			"currentCode": "Cari e-poçtunuza gələn kod",
+			"currentCodeSent": "Bunun siz olduğunuzu təsdiqləmək üçün cari ünvanınıza, {{email}}, kod göndərdik. Kodun müddəti 5 dəqiqəyə bitir.",
 			"code": "Təsdiq kodu",
 			"confirm": "E-poçtu dəyiş",
 			"back": "Başqa ünvan istifadə et",

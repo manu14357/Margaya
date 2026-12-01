@@ -11374,6 +11374,8 @@
 			"sameEmail": "Dat is al je e-mailadres.",
 			"sendCode": "Code versturen",
 			"codeSent": "Als {{email}} gebruikt kan worden, is er een code onderweg. Die verloopt over 5 minuten.",
+			"currentCode": "Code van het huidige adres",
+			"currentCodeSent": "Ter bevestiging is er een code gestuurd naar het huidige adres, {{email}}. Die verloopt over 5 minuten.",
 			"code": "Verificatiecode",
 			"confirm": "E-mailadres wijzigen",
 			"back": "Een ander adres gebruiken",

@@ -11532,6 +11532,8 @@
 			"sameEmail": "That's already your email address.",
 			"sendCode": "Send code",
 			"codeSent": "If {{email}} can be used, a code is on its way there. It expires in 5 minutes.",
+			"currentCode": "Code from your current email",
+			"currentCodeSent": "To confirm it's you, we sent a code to your current address, {{email}}. It expires in 5 minutes.",
 			"code": "Verification code",
 			"confirm": "Change email",
 			"back": "Use another address",

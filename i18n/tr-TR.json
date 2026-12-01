@@ -11374,6 +11374,8 @@
 			"sameEmail": "Bu zaten sizin e-posta adresiniz.",
 			"sendCode": "Kod gönder",
 			"codeSent": "{{email}} kullanılabiliyorsa, bu adrese bir kod gönderiliyor. Kodun süresi 5 dakika içinde dolar.",
+			"currentCode": "Mevcut adresinize gelen kod",
+			"currentCodeSent": "Onaylamak için mevcut adresinize, {{email}}, bir kod gönderdik. Kodun süresi 5 dakika içinde dolar.",
 			"code": "Doğrulama kodu",
 			"confirm": "E-postayı değiştir",
 			"back": "Başka bir adres kullan",

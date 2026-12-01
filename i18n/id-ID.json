@@ -11204,6 +11204,8 @@
 			"sameEmail": "Itu sudah alamat email Anda.",
 			"sendCode": "Kirim kode",
 			"codeSent": "Jika {{email}} dapat digunakan, kode sedang dikirim ke sana. Kode kedaluwarsa dalam 5 menit.",
+			"currentCode": "Kode dari email saat ini",
+			"currentCodeSent": "Untuk konfirmasi, kode telah dikirim ke alamat saat ini, {{email}}. Kode kedaluwarsa dalam 5 menit.",
 			"code": "Kode verifikasi",
 			"confirm": "Ubah email",
 			"back": "Gunakan alamat lain",

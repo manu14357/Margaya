@@ -11718,6 +11718,8 @@
 			"sameEmail": "To już jest Twój adres e-mail.",
 			"sendCode": "Wyślij kod",
 			"codeSent": "Jeśli można użyć adresu {{email}}, kod jest już w drodze. Wygaśnie za 5 minut.",
+			"currentCode": "Kod z obecnego adresu",
+			"currentCodeSent": "Aby potwierdzić prośbę, wysłaliśmy kod na obecny adres {{email}}. Wygaśnie za 5 minut.",
 			"code": "Kod weryfikacyjny",
 			"confirm": "Zmień e-mail",
 			"back": "Użyj innego adresu",

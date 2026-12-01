@@ -11546,6 +11546,8 @@
 			"sameEmail": "C'est déjà votre adresse e-mail.",
 			"sendCode": "Envoyer le code",
 			"codeSent": "Si {{email}} peut être utilisée, un code y est en route. Il expire dans 5 minutes.",
+			"currentCode": "Code de l'adresse actuelle",
+			"currentCodeSent": "Pour confirmer la demande, un code a été envoyé à l'adresse actuelle, {{email}}. Il expire dans 5 minutes.",
 			"code": "Code de vérification",
 			"confirm": "Changer d'e-mail",
 			"back": "Utiliser une autre adresse",

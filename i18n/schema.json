@@ -47558,6 +47558,12 @@
 						"codeSent": {
 							"type": "string"
 						},
+						"currentCode": {
+							"type": "string"
+						},
+						"currentCodeSent": {
+							"type": "string"
+						},
 						"code": {
 							"type": "string"
 						},
@@ -47593,6 +47599,8 @@
 						"sameEmail",
 						"sendCode",
 						"codeSent",
+						"currentCode",
+						"currentCodeSent",
 						"code",
 						"confirm",
 						"back",

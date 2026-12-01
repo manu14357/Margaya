@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
 import db from "../database";
 import { sessionTable } from "../database/schema";
+import { MCP_OAUTH_TOKEN_PREFIX } from "../utils/mcp-oauth-token";
 import {
   ClientMetadataError,
   isClientMetadataUrl,
@@ -145,17 +146,13 @@ export async function exchangeCode(
 
   if (stored.clientId !== clientId) return null;
   if (stored.redirectUri !== redirectUri) return null;
-  // The token request must name the resource the authorization named.
-  if (
-    resource !== undefined &&
-    stored.resource !== undefined &&
-    stored.resource !== resource
-  ) {
-    return null;
-  }
+  // The token request must name exactly the resource the authorization
+  // named: dropping it on one side must not skip the check.
+  if ((stored.resource ?? null) !== (resource ?? null)) return null;
   if (!verifyPkce(codeVerifier, stored.codeChallenge)) return null;
 
-  const sessionToken = randomUUID();
+  // Prefixed so the API can tell an MCP client's token from a sign-in.
+  const sessionToken = `${MCP_OAUTH_TOKEN_PREFIX}${randomUUID()}`;
   const expiresIn = 30 * 24 * 60 * 60;
 
   await db.insert(sessionTable).values({
@@ -163,6 +160,7 @@ export async function exchangeCode(
     token: sessionToken,
     userId: stored.userId,
     expiresAt: new Date(Date.now() + expiresIn * 1000),
+    userAgent: "Margaya MCP connection",
     createdAt: new Date(),
     updatedAt: new Date(),
   });

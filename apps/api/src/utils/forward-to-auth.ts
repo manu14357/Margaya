@@ -1,19 +1,48 @@
 import { auth } from "../auth";
 import { handleScimRequest } from "../identity/scim-http";
+import { isMcpOAuthToken } from "./mcp-oauth-token";
 import { verifyApiKey } from "./verify-api-key";
 
 /**
- * Scoped API keys (read-only, chosen areas or projects) are for the REST
- * API. Better Auth would turn them into a full session of their owner, so
- * they are refused on its routes (account, workspace and key management).
+ * API keys and MCP client tokens are made to be pasted into other tools, so a
+ * leaked one must not become the account. On Better Auth's routes (sign-in,
+ * account, email, two-factor, key and workspace management) they may only
+ * read who they belong to, which the MCP "who am I" tools need.
  */
-async function refuseScopedKey(key: string): Promise<Response | null> {
-  const verified = await verifyApiKey(key);
-  if (!verified?.key.scoped) return null;
-  return new Response("This API key is limited to the REST API", {
+const DELEGATED_CREDENTIAL_ROUTES = new Set([
+  "/api/auth/get-session",
+  "/api/auth/organization/list",
+]);
+
+function delegatedCredentialAllowed(request: Request): boolean {
+  return (
+    request.method === "GET" &&
+    DELEGATED_CREDENTIAL_ROUTES.has(new URL(request.url).pathname)
+  );
+}
+
+function refused(message: string): Response {
+  return new Response(message, {
     status: 403,
     headers: { "content-type": "text/plain; charset=UTF-8" },
   });
+}
+
+/**
+ * Refuses an API key outside the read-only routes above. Scoped keys (read
+ * only, chosen areas or projects) are for the REST API alone: Better Auth
+ * would turn them into a full session of their owner.
+ */
+async function refuseApiKey(
+  request: Request,
+  key: string,
+): Promise<Response | null> {
+  if (!delegatedCredentialAllowed(request)) {
+    return refused("API keys can't be used for account or sign-in actions");
+  }
+  const verified = await verifyApiKey(key);
+  if (!verified?.key.scoped) return null;
+  return refused("This API key is limited to the REST API");
 }
 
 /**
@@ -47,8 +76,8 @@ export async function forwardToAuth(request: Request): Promise<Response> {
 
   const apiKeyHeader = request.headers.get("x-api-key")?.trim();
   if (apiKeyHeader) {
-    const refused = await refuseScopedKey(apiKeyHeader);
-    if (refused) return refused;
+    const refusal = await refuseApiKey(request, apiKeyHeader);
+    if (refusal) return refusal;
   }
 
   const bearerToken = request.headers
@@ -61,11 +90,19 @@ export async function forwardToAuth(request: Request): Promise<Response> {
   // Preserve Better Auth bearer session tokens on auth routes.
   const session = await auth.api.getSession({ headers: request.headers });
   if (session?.session && session.user) {
+    if (
+      isMcpOAuthToken(session.session.token) &&
+      !delegatedCredentialAllowed(request)
+    ) {
+      return refused(
+        "MCP connections can't be used for account or sign-in actions",
+      );
+    }
     return auth.handler(request);
   }
 
-  const refused = await refuseScopedKey(bearerToken);
-  if (refused) return refused;
+  const refusal = await refuseApiKey(request, bearerToken);
+  if (refusal) return refusal;
 
   const headers = new Headers(request.headers);
   headers.set("x-api-key", bearerToken);
