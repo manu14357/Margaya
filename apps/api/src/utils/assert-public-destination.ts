@@ -1,5 +1,7 @@
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
-import net from "node:net";
+import net, { type LookupFunction } from "node:net";
+import { Agent, buildConnector } from "undici";
 
 function isDisallowedIpv4(ip: string): boolean {
   const parts = ip.split(".").map((part) => Number.parseInt(part, 10));
@@ -111,4 +113,80 @@ export async function assertPublicDestination(
   if (addresses.some((entry) => isDisallowedAddress(entry.address))) {
     throw new Error(`${label} destination resolves to a non-routable address`);
   }
+}
+
+/** A request blocked because its connection would reach a private address. */
+export class PrivateDestinationError extends Error {
+  constructor() {
+    super("Destination resolves to a non-routable address");
+    this.name = "PrivateDestinationError";
+  }
+}
+
+/**
+ * A DNS lookup that refuses private, loopback, link-local and metadata
+ * addresses. Used as the connection's own lookup, so the address checked is
+ * the address connected to: a name that answers differently the second time
+ * (DNS rebinding) cannot slip past an earlier check.
+ */
+export function createPublicOnlyLookup(makeError: () => Error): LookupFunction {
+  return (hostname, options, callback) => {
+    dnsLookup(
+      hostname,
+      { ...options, all: true, verbatim: true },
+      (error, found) => {
+        if (error) {
+          callback(error, "", 4);
+          return;
+        }
+        const addresses = found as unknown as LookupAddress[];
+        if (
+          addresses.length === 0 ||
+          addresses.some((entry) => isDisallowedAddress(entry.address))
+        ) {
+          callback(makeError() as NodeJS.ErrnoException, "", 4);
+          return;
+        }
+        if (options.all) {
+          (callback as unknown as (e: null, a: LookupAddress[]) => void)(
+            null,
+            addresses,
+          );
+          return;
+        }
+        const [first] = addresses as [LookupAddress];
+        callback(null, first.address, first.family);
+      },
+    );
+  };
+}
+
+const connectPublic = buildConnector({
+  lookup: createPublicOnlyLookup(() => new PrivateDestinationError()),
+} as buildConnector.BuildOptions);
+
+/**
+ * Every connection is checked where it is made: names through the lookup
+ * above, and IP literals (which never reach a lookup, as after a redirect to
+ * http://169.254.169.254/) here.
+ */
+const publicAgent = new Agent({
+  connect(options, callback) {
+    if (isDisallowedAddress(options.hostname)) {
+      callback(new PrivateDestinationError(), null);
+      return;
+    }
+    connectPublic(options, callback);
+  },
+});
+
+/**
+ * Adds the connection-time check to a fetch() init. Use it on every request
+ * to an address someone outside the server chose, right after
+ * assertPublicDestination (which stays for its early, friendly error). When
+ * the operator allows private destinations, the init is returned unchanged.
+ */
+export function withPublicDispatcher<T extends RequestInit>(init: T): T {
+  if (privateDestinationsAllowed()) return init;
+  return { ...init, dispatcher: publicAgent } as T;
 }

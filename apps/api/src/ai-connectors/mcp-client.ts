@@ -1,4 +1,7 @@
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../utils/assert-public-destination";
 import { withoutOutboundTelemetry } from "../utils/sensitive-outbound";
 
 // A minimal MCP client over Streamable HTTP (JSON-RPC 2.0 POSTed to one
@@ -262,13 +265,16 @@ export class McpConnection {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const response = await withoutOutboundTelemetry(() =>
-        fetch(this.endpoint.url, {
-          method: "POST",
-          headers: this.headers(),
-          body: JSON.stringify(body),
-          redirect: "error",
-          signal,
-        }),
+        fetch(
+          this.endpoint.url,
+          withPublicDispatcher({
+            method: "POST",
+            headers: this.headers(),
+            body: JSON.stringify(body),
+            redirect: "error",
+            signal,
+          }),
+        ),
       );
       if (!response.ok) {
         void response.body?.cancel().catch(() => {});

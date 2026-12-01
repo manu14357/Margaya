@@ -1,4 +1,7 @@
-import { assertPublicDestination } from "../../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../../utils/assert-public-destination";
 import { withoutOutboundTelemetry } from "../../utils/sensitive-outbound";
 import { MAX_RESPONSE_SNIPPET_BYTES } from "../types";
 
@@ -96,13 +99,16 @@ export async function postWebhook(
     let response: Response;
     try {
       response = await withoutOutboundTelemetry(() =>
-        fetch(url, {
-          method: "POST",
-          headers,
-          body,
-          redirect: "manual",
-          signal: controller.signal,
-        }),
+        fetch(
+          url,
+          withPublicDispatcher({
+            method: "POST",
+            headers,
+            body,
+            redirect: "manual",
+            signal: controller.signal,
+          }),
+        ),
       );
     } catch {
       throw new WebhookSendError(

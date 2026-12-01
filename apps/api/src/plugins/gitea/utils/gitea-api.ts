@@ -1,5 +1,8 @@
 import * as Sentry from "@sentry/node";
-import { assertPublicDestination } from "../../../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../../../utils/assert-public-destination";
 import type { GiteaConfig } from "../config";
 import { normalizeGiteaBaseUrl } from "../config";
 
@@ -102,17 +105,20 @@ export async function giteaFetch<T>(
       level: "info",
       data: { integration: "gitea" },
     });
-    const res = await fetch(url, {
-      ...init,
-      signal: controller.signal,
-      // Following redirects would let a public host bounce the request to an
-      // internal address after the destination check has already passed.
-      redirect: "manual",
-      headers: {
-        ...authHeaders(token),
-        ...init?.headers,
-      },
-    });
+    const res = await fetch(
+      url,
+      withPublicDispatcher({
+        ...init,
+        signal: controller.signal,
+        // Following redirects would let a public host bounce the request to
+        // an internal address after the destination check has already passed.
+        redirect: "manual",
+        headers: {
+          ...authHeaders(token),
+          ...init?.headers,
+        },
+      }),
+    );
 
     if (res.status >= 300 && res.status < 400) {
       throw new GiteaApiError(

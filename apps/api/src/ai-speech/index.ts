@@ -23,7 +23,10 @@ import {
   jsonResponse,
   z,
 } from "../openapi";
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../utils/assert-public-destination";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -137,7 +140,7 @@ async function callSpeechEndpoint(
   // Fish Audio picks its model (transcribe-1-pro, transcribe-1) from a
   // header; a form field would be ignored.
   if (fish && instance.speech.model) headers.model = instance.speech.model;
-  const response = await fetchImpl(url, {
+  const init: RequestInit = {
     method: "POST",
     headers,
     body: form,
@@ -145,7 +148,12 @@ async function callSpeechEndpoint(
       ? AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), options.signal])
       : AbortSignal.timeout(TIMEOUT_MS),
     redirect: "error",
-  });
+  };
+  // A public endpoint is checked again where the connection is made.
+  const response = await fetchImpl(
+    url,
+    local ? init : withPublicDispatcher(init),
+  );
   if (!response.ok) {
     // The service's own reason ({"message": "..."}), for admins testing only.
     const raw = await response.text().catch(() => "");

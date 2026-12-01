@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../utils/assert-public-destination";
 import { withoutOutboundTelemetry } from "../utils/sensitive-outbound";
 import { isValidRedirectUri } from "./redirect-uri";
 
@@ -129,13 +132,16 @@ async function fetchDocument(
   let response: Response;
   try {
     response = await withoutOutboundTelemetry(() =>
-      fetch(url, {
-        method: "GET",
-        headers: { accept: "application/json" },
-        // A redirect could point anywhere, including inside the network.
-        redirect: "error",
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      }),
+      fetch(
+        url,
+        withPublicDispatcher({
+          method: "GET",
+          headers: { accept: "application/json" },
+          // A redirect could point anywhere, including inside the network.
+          redirect: "error",
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        }),
+      ),
     );
   } catch {
     throw new ClientMetadataError("fetch failed");

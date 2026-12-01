@@ -1,4 +1,7 @@
-import { assertPublicDestination } from "../../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../../utils/assert-public-destination";
 import {
   AiError,
   BILLING_MESSAGE,
@@ -416,7 +419,7 @@ export function createOpenAiCompatibleProvider(
     }
     let response: Response;
     try {
-      response = await fetchImpl(url, {
+      const init: RequestInit = {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -427,7 +430,12 @@ export function createOpenAiCompatibleProvider(
         body: JSON.stringify(body),
         signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
         redirect: "error",
-      });
+      };
+      // A public endpoint is checked again where the connection is made.
+      response = await fetchImpl(
+        url,
+        options.allowPrivate ? init : withPublicDispatcher(init),
+      );
     } catch (error) {
       if (signal.aborted) throw error;
       throw new AiError("AI_PROVIDER_ERROR", "The AI endpoint is unreachable", {

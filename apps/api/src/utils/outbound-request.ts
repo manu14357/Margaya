@@ -1,4 +1,7 @@
-import { assertPublicDestination } from "./assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "./assert-public-destination";
 import { withoutOutboundTelemetry } from "./sensitive-outbound";
 
 type Failure = "timeout" | "http" | "network" | "response" | "destination";
@@ -80,13 +83,20 @@ export async function sendOutboundRequest(
     }
     // DNS validation may finish after the deadline. Never start a late request.
     controller.signal.throwIfAborted();
+    const requestInit: RequestInit = {
+      ...init,
+      method: "POST",
+      redirect: "error",
+      signal: controller.signal,
+    };
     const response = await withoutOutboundTelemetry(() =>
-      fetch(url, {
-        ...init,
-        method: "POST",
-        redirect: "error",
-        signal: controller.signal,
-      }),
+      fetch(
+        url,
+        // A public destination is checked again where the connection is made.
+        options.publicDestination
+          ? withPublicDispatcher(requestInit)
+          : requestInit,
+      ),
     );
     if (!response.ok || !options.readJson) {
       void response.body?.cancel().catch(() => {});

@@ -23,15 +23,19 @@ export async function postToMattermost(
   const timeoutId = setTimeout(() => controller.abort(), MATTERMOST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(message),
-      redirect: "error",
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      webhookUrl,
+      // Checked again where the connection is made (DNS rebinding).
+      withPublicDispatcher({
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(message),
+        redirect: "error",
+        signal: controller.signal,
+      }),
+    );
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -52,4 +56,5 @@ export async function postToMattermost(
   }
 }
 
+import { withPublicDispatcher } from "../../utils/assert-public-destination";
 import { assertPublicWebhookDestination } from "../generic-webhook/config";

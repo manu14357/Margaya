@@ -5,7 +5,10 @@ import {
   webSearchConfigured,
 } from "../ai/instance-config";
 import { loadWorkspaceAiPolicy } from "../ai/workspace-settings";
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  withPublicDispatcher,
+} from "../utils/assert-public-destination";
 import { createRateLimiter } from "../utils/rate-limit";
 
 // Web search for Ask and agents, through the search provider the instance
@@ -136,11 +139,14 @@ async function searxng(
   url.searchParams.set("safesearch", "1");
   // The operator's URL could point anywhere: the usual outbound guard.
   await assertPublicDestination(url.toString(), "Web search");
-  const response = await fetchImpl(url, {
-    headers: { accept: "application/json" },
-    signal,
-    redirect: "error",
-  });
+  const response = await fetchImpl(
+    url,
+    withPublicDispatcher({
+      headers: { accept: "application/json" },
+      signal,
+      redirect: "error",
+    }),
+  );
   if (!response.ok) throw new Error(`status ${response.status}`);
   const body = (await readJson(response)) as { results?: unknown };
   return list(body.results).map((row) => ({

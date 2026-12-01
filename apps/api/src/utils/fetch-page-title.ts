@@ -1,8 +1,9 @@
-import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import http, { type IncomingMessage } from "node:http";
 import https from "node:https";
-import type { LookupFunction } from "node:net";
-import { isDisallowedAddress } from "./assert-public-destination";
+import {
+  createPublicOnlyLookup,
+  isDisallowedAddress,
+} from "./assert-public-destination";
 import { withoutOutboundTelemetry } from "./sensitive-outbound";
 
 // Reads a public web page's <title> for link previews. Strict on purpose:
@@ -33,43 +34,13 @@ export class PageTitleError extends Error {
 }
 
 /**
- * A DNS lookup that refuses private, loopback, link-local and metadata
- * addresses. Used as the connection's own lookup, so a name that resolves
- * differently on the second ask (DNS rebinding) is checked again.
+ * The connection's own lookup refuses private, loopback, link-local and
+ * metadata addresses, so a name that resolves differently on the second ask
+ * (DNS rebinding) is checked again.
  */
-export const publicOnlyLookup: LookupFunction = (
-  hostname,
-  options,
-  callback,
-) => {
-  dnsLookup(
-    hostname,
-    { ...options, all: true, verbatim: true },
-    (error, found) => {
-      if (error) {
-        callback(error, "", 4);
-        return;
-      }
-      const addresses = found as unknown as LookupAddress[];
-      if (
-        addresses.length === 0 ||
-        addresses.some((entry) => isDisallowedAddress(entry.address))
-      ) {
-        callback(new PageTitleError("destination"), "", 4);
-        return;
-      }
-      if (options.all) {
-        (callback as unknown as (e: null, a: LookupAddress[]) => void)(
-          null,
-          addresses,
-        );
-        return;
-      }
-      const [first] = addresses as [LookupAddress];
-      callback(null, first.address, first.family);
-    },
-  );
-};
+export const publicOnlyLookup = createPublicOnlyLookup(
+  () => new PageTitleError("destination"),
+);
 
 /** Throws unless the URL may be fetched: http(s), standard port, no login. */
 export function assertFetchableUrl(url: URL) {
