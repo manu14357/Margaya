@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   success: vi.fn(),
   user: { id: "u1", name: "Mia Member", email: "mia@example.com" },
   hasSmtp: true,
+  sendVerificationOtp: vi.fn(),
   requestEmailChange: vi.fn(),
   changeEmail: vi.fn(),
 }));
@@ -53,6 +54,7 @@ vi.mock("@/hooks/queries/config/use-get-config", () => ({
 vi.mock("@/lib/auth-client", () => ({
   authClient: {
     emailOtp: {
+      sendVerificationOtp: m.sendVerificationOtp,
       requestEmailChange: m.requestEmailChange,
       changeEmail: m.changeEmail,
     },
@@ -90,7 +92,11 @@ describe("personal information autosave", () => {
 });
 
 describe("email change", () => {
-  it("confirms the new address with a code sent to it", async () => {
+  it("confirms the current address, then the new one, with codes sent to each", async () => {
+    m.sendVerificationOtp.mockResolvedValue({
+      data: { success: true },
+      error: null,
+    });
     m.requestEmailChange.mockResolvedValue({
       data: { success: true },
       error: null,
@@ -112,9 +118,27 @@ describe("email change", () => {
         name: "accountSecurity:emailChange.sendCode",
       }),
     );
+    // First a code to the current address, so a session alone can't move it.
+    await waitFor(() =>
+      expect(m.sendVerificationOtp).toHaveBeenCalledWith({
+        email: "mia@example.com",
+        type: "email-verification",
+      }),
+    );
+    expect(m.requestEmailChange).not.toHaveBeenCalled();
+    fireEvent.change(
+      await screen.findByLabelText("accountSecurity:emailChange.currentCode"),
+      { target: { value: "654321" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "accountSecurity:emailChange.sendCode",
+      }),
+    );
     await waitFor(() =>
       expect(m.requestEmailChange).toHaveBeenCalledWith({
         newEmail: "mia@new.example.com",
+        otp: "654321",
       }),
     );
 
