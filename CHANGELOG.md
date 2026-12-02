@@ -1,5 +1,12 @@
 ### Bug Fixes
 
+- **deps:** update dependencies that have security fixes: [712edbb](https://github.com/manu14357/Margaya/commit/712edbbfeb6bc6d1ed248ec8d004ac4b3ab1c0cc)
+- **web:** never load images in AI answers: [ff5a3bf](https://github.com/manu14357/Margaya/commit/ff5a3bf8b5569be575213fffc5b0af604df9e344)
+- **api:** cap every request body and limit MCP client registration: [0ff3914](https://github.com/manu14357/Margaya/commit/0ff3914c73ea750cbdcaa4cbcb0c8beda4d9d24e)
+- **api:** stop members from forging task history: [8b2e8ac](https://github.com/manu14357/Margaya/commit/8b2e8ac2972f9cd291812e241566966fbe39574d)
+
+### Bug Fixes
+
 - move undici to 7.30.2 and test the three-step email change: [9a7df90](https://github.com/manu14357/Margaya/commit/9a7df90489ddcb800abd1f1a06a78009b400447e)
 - **api:** match the undici range to the workspace override: [7b4be0e](https://github.com/manu14357/Margaya/commit/7b4be0e7a97e2f036c366c1924eef5a6dd733368)
 - **api:** check outgoing request addresses where the connection is made: [67f49cd](https://github.com/manu14357/Margaya/commit/67f49cda94d26594fecf6c0b646938e49763bba1)
