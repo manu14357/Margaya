@@ -49119,7 +49119,7 @@
           "Activity"
         ],
         "summary": "Create activity",
-        "description": "Record a system-generated event on a task. Most events are written by the server itself; this exists for importers and integrations.",
+        "description": "Record an importer or integration event on a task. The kinds Margaya writes itself (built-in changes, comments, intake events) and the agent and automation markers are refused, so the history can't be forged.",
         "requestBody": {
           "required": true,
           "content": {
@@ -49135,11 +49135,14 @@
                       "string",
                       "null"
                     ],
-                    "description": "Free-text body. Null for events whose meaning is in eventData."
+                    "maxLength": 10000,
+                    "description": "Free-text body, at most 10,000 characters. Null for events whose meaning is in eventData."
                   },
                   "type": {
                     "type": "string",
-                    "description": "The event kind, e.g. status_changed, assignee_changed or unassigned."
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The event kind, e.g. imported or integration_event. The kinds Margaya writes itself (created, status_changed, assignee_changed and the other built-in changes, comment, intake_*) are refused with 400."
                   },
                   "eventData": {
                     "type": [
@@ -49147,7 +49150,7 @@
                       "null"
                     ],
                     "additionalProperties": {},
-                    "description": "Type-specific payload stored alongside the event."
+                    "description": "Type-specific payload stored alongside the event, at most 16 KB. The keys via and automation are set by Margaya and are refused with 400."
                   }
                 },
                 "required": [
@@ -49171,7 +49174,7 @@
             }
           },
           "400": {
-            "description": "Invalid body, or comment activity submitted through the generic endpoint",
+            "description": "Invalid body, a comment or another built-in kind, or reserved eventData keys",
             "content": {
               "text/plain": {
                 "schema": {

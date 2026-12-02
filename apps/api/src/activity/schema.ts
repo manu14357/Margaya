@@ -21,16 +21,17 @@ export const myActivityQuery = z.object({
 
 export const createActivityBody = z.object({
   taskId: z.string(),
-  message: z.string().nullable().openapi({
+  message: z.string().max(10_000).nullable().openapi({
     description:
-      "Free-text body. Null for events whose meaning is in eventData.",
+      "Free-text body, at most 10,000 characters. Null for events whose meaning is in eventData.",
   }),
-  type: z.string().openapi({
+  type: z.string().min(1).max(64).openapi({
     description:
-      "The event kind, e.g. status_changed, assignee_changed or unassigned.",
+      "The event kind, e.g. imported or integration_event. The kinds Margaya writes itself (created, status_changed, assignee_changed and the other built-in changes, comment, intake_*) are refused with 400.",
   }),
   eventData: z.record(z.string(), z.unknown()).nullable().optional().openapi({
-    description: "Type-specific payload stored alongside the event.",
+    description:
+      "Type-specific payload stored alongside the event, at most 16 KB. The keys via and automation are set by Margaya and are refused with 400.",
   }),
 });
 

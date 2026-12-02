@@ -21,6 +21,7 @@ import deleteComment from "./controllers/delete-comment";
 import getActivities from "./controllers/get-activities";
 import getMyActivity from "./controllers/get-my-activity";
 import updateComment from "./controllers/update-comment";
+import { eventDataProblem, isReservedActivityType } from "./external-activity";
 import {
   activityListSchema,
   activitySchema,
@@ -105,7 +106,7 @@ const createActivityRoute = createRoute({
   tags: ["Activity"],
   summary: "Create activity",
   description:
-    "Record a system-generated event on a task. Most events are written by the server itself; this exists for importers and integrations.",
+    "Record an importer or integration event on a task. The kinds Margaya writes itself (built-in changes, comments, intake events) and the agent and automation markers are refused, so the history can't be forged.",
   middleware: [
     workspaceAccess.fromTaskId(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -120,7 +121,7 @@ const createActivityRoute = createRoute({
     200: jsonResponse("The created activity", activitySchema),
     400: {
       description:
-        "Invalid body, or comment activity submitted through the generic endpoint",
+        "Invalid body, a comment or another built-in kind, or reserved eventData keys",
       content: {
         "text/plain": { schema: z.string() },
         "application/json": { schema: z.object({ message: z.string() }) },
@@ -269,6 +270,20 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
           400,
         ),
       });
+    }
+    // Integrations add their own kinds; the built-in history and the agent
+    // and automation markers stay the server's, so the feed can't be forged.
+    if (isReservedActivityType(type)) {
+      throw new HTTPException(400, {
+        res: c.json(
+          { message: `${type} entries are written by Margaya itself` },
+          400,
+        ),
+      });
+    }
+    const problem = eventDataProblem(eventData);
+    if (problem) {
+      throw new HTTPException(400, { res: c.json({ message: problem }, 400) });
     }
     return c.json(
       await createActivity(taskId, type, c.get("userId"), message, eventData),

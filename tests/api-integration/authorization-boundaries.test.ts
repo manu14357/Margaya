@@ -188,7 +188,7 @@ describe("activity attribution", () => {
         taskId: task.id,
         userId: impersonated.user.id,
         message: `note-${randomUUID()}`,
-        type: "created",
+        type: "integration_event",
       }),
     });
 
