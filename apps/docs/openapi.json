@@ -51880,7 +51880,6 @@
                   "endpoint": {
                     "type": "string",
                     "maxLength": 2048,
-                    "format": "uri",
                     "description": "The push service URL the browser gave this device."
                   },
                   "keys": {

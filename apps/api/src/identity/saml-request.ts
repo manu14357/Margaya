@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import type { GenericEndpointContext } from "better-auth";
 import * as samlifyModule from "samlify";
+import { hookOutcome } from "../utils/hook-outcome";
 
 // A SAML response must answer a request this server made for this connection, so
 // an unsolicited response is refused, and one meant for elsewhere can't be used
@@ -208,7 +209,7 @@ function requestIdInRedirect(url: unknown): string | null {
 export function bindRequestToBrowser(
   ctx: CookieContext & Pick<GenericEndpointContext, "setCookie">,
 ) {
-  const returned = ctx.context.returned as { url?: unknown } | undefined;
+  const returned = hookOutcome(ctx).returned as { url?: unknown } | undefined;
   const id = requestIdInRedirect(returned?.url);
   if (!id) return;
   const cookie = requestCookie(ctx, id);

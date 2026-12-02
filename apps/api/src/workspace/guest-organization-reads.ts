@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import db from "../database";
 import { workspaceTable } from "../database/schema";
 import { isWorkspaceGuest } from "../project/visibility";
+import { hookOutcome } from "../utils/hook-outcome";
 
 // Better Auth answers these reads for any member of a workspace, and they hold
 // its member and invitation lists. A guest sees neither (project/visibility.ts),
@@ -42,7 +43,9 @@ async function requestedWorkspaceId(
  * or nothing to change when they are not a guest (or the read failed).
  */
 export async function narrowOrganizationReadForGuest(ctx: AuthContext) {
-  const returned = ctx.context.returned as Record<string, unknown> | undefined;
+  const returned = hookOutcome(ctx).returned as
+    | Record<string, unknown>
+    | undefined;
   if (!returned || returned instanceof Error) return;
 
   const session = await getSessionFromCtx(ctx, { disableRefresh: true }).catch(

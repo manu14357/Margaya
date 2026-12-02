@@ -7,6 +7,7 @@ import {
 import { APIError, createAuthEndpoint } from "better-auth/api";
 import { expireCookie, setSessionCookie } from "better-auth/cookies";
 import { z } from "zod";
+import { hookOutcome } from "./hook-outcome";
 
 // With the app and API on different sites, the session cookie is Partitioned
 // (get-default-cookie-attributes.ts), so the browser files it under the site of
@@ -98,7 +99,7 @@ export async function markCrossSiteSignIn(
 ) {
   if (!crossSiteInstall || !SIGN_IN_STARTS.has(ctx.path)) return;
   if (ctx.headers?.get("sec-fetch-site") !== "cross-site") return;
-  const returned = ctx.context.returned as { url?: unknown } | undefined;
+  const returned = hookOutcome(ctx).returned as { url?: unknown } | undefined;
   if (typeof returned?.url !== "string") return;
 
   const cookie = browserCookie(ctx);
@@ -135,7 +136,7 @@ export async function handOffSession(
   if (!endsOnTheApi(ctx.path)) return null;
   const browser = ctx.getCookie(browserCookie(ctx).name);
   const signedIn = ctx.context.newSession;
-  const headers = ctx.context.responseHeaders;
+  const headers = hookOutcome(ctx).responseHeaders;
   const location = headers?.get("location");
   if (!browser || !signedIn || !headers || !location) return null;
 

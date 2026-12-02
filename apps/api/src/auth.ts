@@ -462,6 +462,11 @@ function createAuthInstance(
       lastLoginMethod(),
       magicLink({
         disableSignUp: localSignUpDisabledAtStartup,
+        // Stored hashed so a sign-in link can never match another flow's
+        // verification row: with plain storage, an OAuth sign-in's state value
+        // was accepted as a link (GHSA-965c-763c-88jm, unpatched on 1.6).
+        // Global verification.storeIdentifier must stay plain for this to hold.
+        storeToken: "hashed",
         sendMagicLink: async ({ email, url }) => {
           try {
             const locale = await getUserLocale(email);
