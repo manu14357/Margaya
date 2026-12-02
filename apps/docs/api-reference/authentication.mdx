@@ -95,7 +95,9 @@ const response = await fetch('https://your-margaya-instance.com/api/task?workspa
 });
 ```
 
-You can also send the key in an `x-api-key` header instead of `Authorization`. The same key works on every `/api` route and on the MCP endpoint (`/api/mcp`). A key acts as its owner, with its owner's role in each workspace; a key created with stored permissions must also satisfy them, or the API answers 403 "Insufficient API key scope".
+You can also send the key in an `x-api-key` header instead of `Authorization`. The same key works on the REST routes under `/api` and on the MCP endpoint (`/api/mcp`). A key acts as its owner, with its owner's role in each workspace; a key created with stored permissions must also satisfy them, or the API answers 403 "Insufficient API key scope".
+
+On the account and sign-in routes under `/api/auth`, a key can only read who it belongs to (`GET /api/auth/get-session`) and that person's workspaces (`GET /api/auth/organization/list`). Everything else there needs a signed-in session and answers 403 to a key, including changing the email or password, deleting the account, creating API keys and inviting or managing workspace members. A key that leaks can therefore never take over the account or let someone else in. Tokens that MCP clients get when they connect follow the same rule.
 
 ## Rate limits
 

@@ -240,7 +240,8 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
       targetLabel: "CI deploys",
     });
 
-    // The key acts on a Better Auth route: the entry names the key.
+    // A key can't manage members on Better Auth's routes: a leaked one must
+    // never let someone else in. Nothing is invited, so nothing is recorded.
     const viaKey = await s.call(
       "/organization/invite-member",
       {
@@ -251,16 +252,11 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
       "",
       { "x-api-key": created.key },
     );
-    expect(viaKey.status, await viaKey.clone().text()).toBe(200);
+    expect(viaKey.status, await viaKey.clone().text()).toBe(403);
     const keyed = (await auditRows(s.workspaceId, "member.invited")).find(
       (row) => row.targetLabel === "keyed@example.com",
     );
-    expect(keyed).toMatchObject({
-      actorType: "api_key",
-      actorUserId: s.owner.id,
-      apiKeyId: created.id,
-      actorName: "CI deploys",
-    });
+    expect(keyed).toBeUndefined();
 
     await s.ok("/api-key/delete", { keyId: created.id }, s.owner.cookie);
     expect(await auditEntry(s.workspaceId, "api_key.revoked")).toMatchObject({
