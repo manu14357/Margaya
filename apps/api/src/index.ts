@@ -226,6 +226,7 @@ import { migrateNotificationPreferencesSchema } from "./utils/migrate-notificati
 import { migrateSessionColumn } from "./utils/migrate-session-column";
 import { migrateWorkspaceUserEmail } from "./utils/migrate-workspace-user-email";
 import { normalizeApiServerUrl } from "./utils/openapi-spec";
+import { requestBodyLimit } from "./utils/request-body-limit";
 import { securityHeaders } from "./utils/security-headers";
 import { seedDefaultWorkspaceRoles } from "./utils/seed-default-workspace-roles";
 import { applyServerTimeouts } from "./utils/server-timeouts";
@@ -401,6 +402,9 @@ export function createApp() {
   app.use(compress());
 
   const api = new OpenAPIHono<ApiVariables>();
+
+  // Before any route reads a body: one size ceiling for every request.
+  api.use("*", requestBodyLimit());
 
   // Liveness only: it stays OK while the database is down, so an orchestrator
   // doesn't restart a healthy process for a database problem. Readiness is
