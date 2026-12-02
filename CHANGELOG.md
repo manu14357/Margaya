@@ -1,3 +1,11 @@
+### Bug Fixes
+
+- move undici to 7.30.2 and test the three-step email change: [9a7df90](https://github.com/manu14357/Margaya/commit/9a7df90489ddcb800abd1f1a06a78009b400447e)
+- **api:** match the undici range to the workspace override: [7b4be0e](https://github.com/manu14357/Margaya/commit/7b4be0e7a97e2f036c366c1924eef5a6dd733368)
+- **api:** check outgoing request addresses where the connection is made: [67f49cd](https://github.com/manu14357/Margaya/commit/67f49cda94d26594fecf6c0b646938e49763bba1)
+- **api:** keep API keys and MCP tokens away from account actions: [35ce3f9](https://github.com/manu14357/Margaya/commit/35ce3f992c774367e428dbf9273b1876e99a4a81)
+- **web:** keep the media buttons and time zone link inside their boxes: [6784aac](https://github.com/manu14357/Margaya/commit/6784aacc99140303d69dc3b81037ec61563bc565)
+
 ### Features
 
 - **web:** add a back button to every screen that shows one item: [7af580a](https://github.com/manu14357/Margaya/commit/7af580a7d17356b84b78cfbf7153310f48f40a4a)
