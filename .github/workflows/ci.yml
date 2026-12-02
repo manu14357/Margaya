@@ -37,6 +37,41 @@ jobs:
       - name: Run Biome
         run: pnpm exec biome ci .
 
+  # Known security problems in dependencies, from the lockfile. A report for
+  # now: the vulnerable packages are being upgraded first, and then this step
+  # fails the build on high and critical problems.
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 10.32.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24.19.0
+
+      - name: Report known vulnerabilities
+        run: |
+          set -uo pipefail
+          if ! pnpm audit --audit-level=high > audit.txt 2>&1; then
+            echo "::warning title=Dependency audit::Dependencies have known high or critical security problems. See the job summary."
+          fi
+          {
+            echo "## Dependency audit"
+            echo
+            echo '```'
+            tail -n 3 audit.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   i18n:
     runs-on: ubuntu-24.04
     steps:

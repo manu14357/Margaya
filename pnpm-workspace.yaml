@@ -2,6 +2,9 @@ packages:
   - packages/**
   - apps/**
   - tests/e2e
+# A version must be out this many minutes (3 days) before it is installed:
+# hijacked npm releases in 2025 were caught and pulled within hours.
+minimumReleaseAge: 4320
 overrides:
   '@isaacs/brace-expansion': 5.0.1
   '@hono/node-server': '>=1.19.13'
@@ -29,7 +32,7 @@ overrides:
   sharp: '>=0.35.4'
   engine.io: '>=6.6.7'
   valibot: '>=1.4.2'
-  better-auth: 1.6.25
+  better-auth: 1.6.26
   undici: '>=7.30.2 <8'
   js-yaml: '>=4.3.2 <5'
   '@babel/core': '>=7.29.6 <8'

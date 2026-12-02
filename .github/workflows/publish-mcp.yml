@@ -9,9 +9,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+# Read-only by default: each job asks for what it needs.
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: publish-mcp
@@ -21,6 +21,10 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'mcp-v') }}
+    # npm provenance (OIDC) and the package's GitHub release.
+    permissions:
+      contents: write
+      id-token: write
 
     steps:
       - name: Checkout repository
