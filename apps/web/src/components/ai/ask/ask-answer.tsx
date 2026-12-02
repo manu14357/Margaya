@@ -9,6 +9,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown, { type Components } from "react-markdown";
+import { AI_IMAGE_AS_TEXT } from "@/components/ai/ai-markdown";
 import BarChart from "@/components/charts/bar-chart";
 import DonutChart from "@/components/charts/donut-chart";
 import LineChart from "@/components/charts/line-chart";
@@ -362,6 +363,8 @@ export function AskAnswer({
   }, [text, sources]);
   const components = useMemo<Components>(
     () => ({
+      // Answers draw on workspace text anyone may have written: never fetch.
+      img: AI_IMAGE_AS_TEXT,
       a: ({ node: _node, href, children, ...props }) => {
         if (href?.startsWith(CITE_HREF_PREFIX)) {
           const source = cited[Number(href.slice(CITE_HREF_PREFIX.length))];

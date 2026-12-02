@@ -6,10 +6,20 @@ import { remarkTaskListItems } from "@/lib/markdown-task-list";
 import { stripModelTokens } from "@/lib/model-tokens";
 import { resolveSafeLink } from "@/lib/safe-link";
 
+/**
+ * An image in AI text shows as its description, never loads. The answer can
+ * carry text someone planted in a task, page or inbound email, and a remote
+ * image would fetch as soon as it shows, sending whatever its address holds
+ * to another site with no click (the 2025 "EchoLeak" trick).
+ */
+export const AI_IMAGE_AS_TEXT: Components["img"] = ({ alt }) =>
+  alt ? <span>{alt}</span> : null;
+
 const NEW_TAB_LINKS: Components = {
   a: ({ node: _node, ...props }) => (
     <a {...props} target="_blank" rel="noopener noreferrer nofollow" />
   ),
+  img: AI_IMAGE_AS_TEXT,
 };
 
 /** A link that stays in the app, opens an http(s) page, or is plain text. */
@@ -49,17 +59,17 @@ const REMARK_PLUGINS = [remarkTaskListItems];
 
 const SAFE_LINKS: Components = {
   a: ({ href, children }) => <SafeLink href={href}>{children}</SafeLink>,
-  // No remote fetches from written text: an image is its description.
-  img: ({ alt }) => (alt ? <span>{alt}</span> : null),
+  img: AI_IMAGE_AS_TEXT,
 };
 
 /**
  * AI-written Markdown, rendered as plain formatting. Raw HTML in the answer
  * is never rendered (react-markdown's default), nor are a model's control
- * tokens, and links open in a new tab. Checklist items ("- [ ] …") show
+ * tokens, and links open in a new tab. Images never load:
+ * they show their description. Checklist items ("- [ ] …") show
  * as checkboxes, as they will once accepted into the editor.
  * With `safeLinks`, links into the app navigate in place, only http(s) links
- * leave it, any other link is plain text, and images show their alt text.
+ * leave it, and any other link is plain text.
  */
 export default function AiMarkdown({
   text,
