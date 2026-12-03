@@ -153,6 +153,7 @@ import {
   WORKSPACE_LOCKED_MESSAGE,
 } from "./workspace-deletion/lock";
 import { isWorkspaceDeletionDue } from "./workspace-deletion/service";
+import { publishSessionsEnded } from "./ws/credentials";
 import { publishProfileChanged } from "./ws/workspace-hints";
 
 config();
@@ -912,6 +913,13 @@ function createAuthInstance(
               ctx?.headers ?? ctx?.request?.headers,
             );
             if (ipAddress) return { data: { ...session, ipAddress } };
+          },
+        },
+        // Sign-out, revoked sessions, a changed password, a deleted account:
+        // the sockets the session opened close (ws/credentials.ts).
+        delete: {
+          after: async (session) => {
+            if (session?.userId) publishSessionsEnded(session.userId);
           },
         },
       },

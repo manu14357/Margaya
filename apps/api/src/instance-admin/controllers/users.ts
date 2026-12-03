@@ -41,6 +41,7 @@ import {
   passwordLockoutKey,
 } from "../../utils/sign-in-lockout";
 import { clearTwoFactor } from "../../utils/two-factor-reset";
+import { publishSessionsEnded } from "../../ws/credentials";
 import { recordInstanceAudit } from "../audit";
 import { settingsWriteLimiter } from "../limits";
 
@@ -233,6 +234,7 @@ export async function banInstanceUser(
       .where(eq(pushSubscriptionTable.userId, userId));
     return user;
   });
+  publishSessionsEnded(userId);
   await recordInstanceAudit({
     action: "user.banned",
     target: { type: "user", id: userId, label: target.email },
@@ -272,6 +274,7 @@ export async function revokeInstanceUserSessions(
     .delete(sessionTable)
     .where(eq(sessionTable.userId, userId))
     .returning({ id: sessionTable.id });
+  publishSessionsEnded(userId);
   await db
     .delete(pushSubscriptionTable)
     .where(eq(pushSubscriptionTable.userId, userId));
@@ -376,6 +379,7 @@ export async function resetInstanceUserPassword(
   // Like a reset the person finishes themselves: a wait after wrong
   // passwords ends, so the new password works right away.
   await clearSignInAttempts(passwordLockoutKey(user.email));
+  publishSessionsEnded(userId);
   await recordInstanceAudit({
     action: "user.password_set",
     target: { type: "user", id: userId, label: user.email },
