@@ -8,10 +8,11 @@ import {
   renderContext,
   resolveAiScopeFor,
 } from "../ai/context";
-import { type AiError, isAiError } from "../ai/errors";
+import { aiFailureRef, isAiError } from "../ai/errors";
 import { aiComplete } from "../ai/gateway";
 import { getAiInstanceConfig } from "../ai/instance-config";
 import { buildSystemPrompt, wrapUntrusted } from "../ai/prompt";
+import { redactLogArgs } from "../ai/redact";
 import type { ChatContent, ChatMessage } from "../ai/types";
 import { loadWorkspaceAiPolicy } from "../ai/workspace-settings";
 import { formatMemoryNotes, memoryNotesFor } from "../ai-memory-notes/load";
@@ -74,7 +75,6 @@ import {
   MAX_QUESTIONS,
   NothingToChange,
   offeredTools,
-  redactArgs,
   type ToolContext,
   type ToolDef,
   ToolError,
@@ -185,14 +185,6 @@ export function failureNote(code: string, error: unknown): string {
                   ? "I'm not set up to work in this project. An admin can add it to my projects in the agent settings."
                   : `The run stopped (${code}).`;
   return `I couldn't finish this. ${reason} Admins can check the run in the Agent Desk.`;
-}
-
-/**
- * A failed model call in words: Margaya's fixed message plus the scrubbed
- * excerpt of the provider's answer (AiError.detail), never prompt text.
- */
-export function aiFailureReason(error: AiError): string {
-  return error.detail ? `${error.message}. ${error.detail}` : error.message;
 }
 
 async function addStep(step: Step) {
@@ -650,7 +642,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
             seq,
             kind: "model",
             resultStatus: "error",
-            resultRef: { code: error.code, reason: aiFailureReason(error) },
+            resultRef: aiFailureRef(error),
           }).catch(() => {});
         }
         throw error;
@@ -720,7 +712,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
         const offered = toolByName.get(call.name);
         const def = offered ?? findTool(call.name);
         const risk = def?.risk ?? null;
-        const args = redactArgs(call.input);
+        const args = redactLogArgs(call.input);
         if (toolCalls > MAX_TOOL_CALLS) {
           await addStep({
             runId: run.id,

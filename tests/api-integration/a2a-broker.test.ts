@@ -135,6 +135,23 @@ describe("A2A agent card", () => {
     }
   });
 
+  it("builds its addresses from the server's own setting, not from request headers", async () => {
+    const { s } = await scene();
+    const honest = await s.app.request("/.well-known/agent-card.json");
+    const spoofed = await s.app.request("/.well-known/agent-card.json", {
+      headers: {
+        host: "attacker.example",
+        "x-forwarded-host": "attacker.example",
+        "x-forwarded-proto": "https",
+        forwarded: "host=attacker.example;proto=https",
+        origin: "https://attacker.example",
+      },
+    });
+    const text = await spoofed.text();
+    expect(text).not.toContain("attacker.example");
+    expect(JSON.parse(text)).toEqual(await honest.json());
+  });
+
   it("lists the caller's A2A workspaces as tenants on the extended card", async () => {
     const { s, slug } = await scene();
     const mia = await createApiKey(s.mia);
@@ -518,5 +535,41 @@ describe("A2A authorization", () => {
     const oz = await createApiKey(s.outsider);
     const foreign = await rpc(s, oz.headers, "GetTask", { id, tenant: slug });
     expect(foreign.error?.code).toBe(-32602);
+  });
+
+  it("answers someone else's task id exactly like one that does not exist", async () => {
+    const { s } = await scene();
+    const mia = await createApiKey(s.mia);
+    const sent = await send(
+      s,
+      mia.headers,
+      { skill: "create_task", project: "web" },
+      "Mine",
+    );
+    const id = sent.result?.task?.id ?? "";
+    expect(id).not.toBe("");
+
+    // Owen owns the workspace and may read the task in the app, but the
+    // A2A task is Mia's: knowing its id is not enough, for any method.
+    const owen = await createApiKey(s.owner);
+    for (const method of ["GetTask", "CancelTask", "SubscribeToTask"]) {
+      const others = await rpc(s, owen.headers, method, { id });
+      const missing = await rpc(s, owen.headers, method, {
+        id: "00000000-0000-4000-8000-000000000000",
+      });
+      expect(others.result, method).toBeUndefined();
+      expect(others.error, method).toEqual({
+        code: -32001,
+        message: "Task not found",
+      });
+      expect(others.error, method).toEqual(missing.error);
+    }
+    // A context id narrows the caller's own list and nothing else.
+    const contextId = sent.result?.task?.contextId ?? "";
+    const listed = await rpc(s, owen.headers, "ListTasks", { contextId });
+    expect(listed.result).toMatchObject({ tasks: [], totalSize: 0 });
+    expect(
+      (await rpc(s, mia.headers, "ListTasks", { contextId })).result?.tasks,
+    ).toHaveLength(1);
   });
 });

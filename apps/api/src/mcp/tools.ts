@@ -72,6 +72,38 @@ export function toMcpToolRegistrar(server: ShapeToolServer): McpToolRegistrar {
   };
 }
 
+// A tool answer is held in memory and handed to a model, so it has a
+// ceiling. Larger answers are refused rather than cut, since cut JSON
+// would read as a complete (and wrong) result.
+export const MAX_API_RESPONSE_BYTES = 8 * 1024 * 1024;
+
+/** The response body as text, or an error once it passes the ceiling. */
+async function readBounded(res: Response, path: string): Promise<string> {
+  const tooLarge = () =>
+    new Error(
+      `${path}: the answer is larger than ${MAX_API_RESPONSE_BYTES / (1024 * 1024)} MB; narrow the request (a filter, a smaller limit or one project)`,
+    );
+  if (Number(res.headers.get("content-length")) > MAX_API_RESPONSE_BYTES) {
+    void res.body?.cancel().catch(() => {});
+    throw tooLarge();
+  }
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_API_RESPONSE_BYTES) {
+      void reader.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 class ApiClient {
   constructor(
     private baseUrl: string,
@@ -92,7 +124,7 @@ class ApiClient {
       signal: AbortSignal.timeout(10_000),
     });
 
-    const text = await res.text();
+    const text = await readBounded(res, path);
     let body: unknown = null;
     if (text) {
       try {

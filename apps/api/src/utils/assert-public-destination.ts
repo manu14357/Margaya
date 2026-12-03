@@ -21,41 +21,78 @@ function isDisallowedIpv4(ip: string): boolean {
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168)
+    // 192.0.0.0/24: protocol assignments, never a public service.
+    (a === 192 && b === 0 && parts[2] === 0) ||
+    (a === 192 && b === 168) ||
+    // 198.18.0.0/15: benchmarking between a network's own devices.
+    (a === 198 && (b === 18 || b === 19)) ||
+    // Multicast, reserved and broadcast.
+    a >= 224
   );
 }
 
-// ::ffff:127.0.0.1 is an IPv4 destination wearing an IPv6 shape, and the URL
-// parser rewrites it to the hex form ::ffff:7f00:1, so both must be unwrapped.
-function mappedIpv4(ip: string): string | null {
-  const dotted = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (dotted?.[1]) return dotted[1];
-
-  const hex = ip.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-  if (!hex?.[1] || !hex[2]) return null;
-
-  const high = Number.parseInt(hex[1], 16);
-  const low = Number.parseInt(hex[2], 16);
-  return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+/** The eight 16-bit groups of an IPv6 address, or null when it is not one. */
+function ipv6Groups(ip: string): number[] | null {
+  // A zone id (fe80::1%eth0) names an interface, not another address.
+  let text = ip.toLowerCase().split("%")[0] ?? "";
+  // A dotted IPv4 tail (::ffff:127.0.0.1) is two groups.
+  const tail = text.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (tail) {
+    const bytes = tail.slice(1, 5).map(Number);
+    if (bytes.some((byte) => byte > 255)) return null;
+    const [a = 0, b = 0, c = 0, d = 0] = bytes;
+    const hex = `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+    text = text.slice(0, tail.index) + hex;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const read = (part: string) =>
+    part === ""
+      ? []
+      : part.split(":").map((group) => Number.parseInt(group, 16));
+  const head = read(halves[0] ?? "");
+  const rest = halves.length === 2 ? read(halves[1] ?? "") : [];
+  const missing = 8 - head.length - rest.length;
+  if (halves.length === 2 ? missing < 1 : missing !== 0) return null;
+  const groups = [...head, ...new Array<number>(missing).fill(0), ...rest];
+  return groups.some((group) => Number.isNaN(group) || group > 0xffff)
+    ? null
+    : groups;
 }
 
 function isDisallowedIpv6(ip: string): boolean {
-  const normalized = ip.toLowerCase();
+  const groups = ipv6Groups(ip);
+  if (!groups) return true;
+  const [first = 0, second = 0] = groups;
+  const ipv4At = (index: number) => {
+    const high = groups[index] ?? 0;
+    const low = groups[index + 1] ?? 0;
+    return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+  };
+  const zeroUpTo = (count: number) =>
+    groups.slice(0, count).every((group) => group === 0);
 
-  const mapped = mappedIpv4(normalized);
-  if (mapped) {
-    return isDisallowedIpv4(mapped);
+  // An IPv4 destination wearing an IPv6 shape goes where the IPv4 address
+  // goes: ::ffff:a.b.c.d, which the URL parser writes in hex.
+  if (zeroUpTo(5) && groups[5] === 0xffff) return isDisallowedIpv4(ipv4At(6));
+  // ::, ::1 and the retired IPv4-compatible form (::a.b.c.d).
+  if (zeroUpTo(6)) return true;
+  // NAT64 (64:ff9b::/96) and 6to4 (2002::/16) carry an IPv4 address too.
+  if (first === 0x64 && second === 0xff9b) {
+    return groups.slice(2, 6).some((group) => group !== 0)
+      ? true
+      : isDisallowedIpv4(ipv4At(6));
   }
+  if (first === 0x2002) return isDisallowedIpv4(ipv4At(1));
 
   return (
-    normalized === "::" ||
-    normalized === "::1" ||
-    normalized.startsWith("fe8") ||
-    normalized.startsWith("fe9") ||
-    normalized.startsWith("fea") ||
-    normalized.startsWith("feb") ||
-    normalized.startsWith("fc") ||
-    normalized.startsWith("fd")
+    // Unique local (fc00::/7), link-local (fe80::/10), site-local (fec0::/10).
+    (first & 0xfe00) === 0xfc00 ||
+    (first & 0xff80) === 0xfe80 ||
+    // Multicast.
+    (first & 0xff00) === 0xff00 ||
+    // Teredo tunnels (2001::/32) and documentation (2001:db8::/32).
+    (first === 0x2001 && (second === 0 || second === 0xdb8))
   );
 }
 

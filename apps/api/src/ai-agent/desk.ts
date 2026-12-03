@@ -14,7 +14,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { AiError } from "../ai/errors";
+import { AiError, aiFailureReason } from "../ai/errors";
 import { assertWithinBudget } from "../ai/usage";
 import { loadWorkspaceAiPolicy } from "../ai/workspace-settings";
 import db from "../database";
@@ -345,10 +345,7 @@ export async function getRun(input: {
         risk: step.risk,
         args: step.args,
         status: step.resultStatus,
-        reason:
-          typeof step.resultRef?.reason === "string"
-            ? (step.resultRef.reason as string)
-            : null,
+        reason: aiFailureReason(step.resultRef, input.canManage),
         change: step.change,
         otherProject: elsewhere[index] ?? null,
         text: step.outputText,

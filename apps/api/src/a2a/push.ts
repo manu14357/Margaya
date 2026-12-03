@@ -12,6 +12,7 @@ import {
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import { INTAKE_ITEM_UPDATED } from "../intake/events";
+import { canSeeProject } from "../project/visibility";
 import { assertPublicDestination } from "../utils/assert-public-destination";
 import {
   OutboundRequestError,
@@ -44,17 +45,21 @@ const RETRY_DELAYS_MS = [1_000, 4_000];
 
 const tenant = z.string().min(1).max(128).optional();
 
+// Both end up in request headers: printable ASCII only, so a value can
+// neither break a delivery nor carry a line break.
+const headerValue = /^[\x20-\x7e]+$/;
+
 const authentication = z.looseObject({
   scheme: z
     .string()
     .regex(/^[A-Za-z][A-Za-z0-9!#$%&'*+.^_`|~-]{0,31}$/, "Invalid scheme"),
-  credentials: z.string().min(1).max(4_096).optional(),
+  credentials: z.string().min(1).max(4_096).regex(headerValue).optional(),
 });
 
 const configFields = z.looseObject({
   id: z.string().min(1).max(128).optional(),
   url: z.string().min(1).max(2_048),
-  token: z.string().min(1).max(512).optional(),
+  token: z.string().min(1).max(512).regex(headerValue).optional(),
   authentication: authentication.optional(),
 });
 
@@ -282,25 +287,32 @@ export async function deletePushConfig(row: A2aRow, id: string) {
   return {};
 }
 
-/** The A2A state of the work behind a ref, read from the database. */
-async function currentState(
+/** The work behind a ref, read from the database: its A2A state and project. */
+async function currentWork(
   refKind: "intake" | "ai_run",
   refId: string,
-): Promise<TaskState | null> {
+): Promise<{ state: TaskState; projectId: string | null } | null> {
   if (refKind === "ai_run") {
     const [run] = await db
-      .select({ status: aiRunTable.status })
+      .select({ status: aiRunTable.status, projectId: aiRunTable.projectId })
       .from(aiRunTable)
       .where(eq(aiRunTable.id, refId))
       .limit(1);
-    return run ? runState(run.status) : null;
+    return run
+      ? { state: runState(run.status), projectId: run.projectId }
+      : null;
   }
   const [item] = await db
-    .select({ status: intakeItemTable.status })
+    .select({
+      status: intakeItemTable.status,
+      projectId: intakeItemTable.projectId,
+    })
     .from(intakeItemTable)
     .where(eq(intakeItemTable.id, refId))
     .limit(1);
-  return item ? intakeState(item.status) : null;
+  return item
+    ? { state: intakeState(item.status), projectId: item.projectId }
+    : null;
 }
 
 /** The StreamResponse body of a push: the new status, nothing else. */
@@ -376,8 +388,17 @@ async function deliver(
     .where(eq(a2aPushConfigTable.id, config.id));
 }
 
-/** Whether the config's person still reaches the workspace over A2A. */
-async function stillAllowed(config: ConfigRow): Promise<boolean> {
+/**
+ * Whether the config's person still reaches the workspace over A2A, and
+ * the project of the work (not, say, a restricted project they left).
+ */
+async function stillAllowed(
+  config: ConfigRow,
+  projectId: string | null,
+): Promise<boolean> {
+  if (projectId && !(await canSeeProject(config.userId, projectId))) {
+    return false;
+  }
   const [member] = await db
     .select({ id: workspaceUserTable.id })
     .from(workspaceUserTable)
@@ -418,11 +439,12 @@ export async function pushStateChange(
       ),
     );
   if (configs.length === 0) return;
-  const state = await currentState(refKind, refId);
-  if (!state) return;
+  const work = await currentWork(refKind, refId);
+  if (!work) return;
+  const { state, projectId } = work;
   await Promise.all(
     configs.map(async ({ config, task }) => {
-      if (!(await stillAllowed(config))) return;
+      if (!(await stillAllowed(config, projectId))) return;
       // Claim the state change; a concurrent event for the same state loses.
       const [claimed] = await db
         .update(a2aPushConfigTable)

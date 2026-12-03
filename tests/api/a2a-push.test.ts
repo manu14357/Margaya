@@ -27,6 +27,24 @@ describe("A2A push configs", () => {
       }),
     ).toMatchObject({ url: "https://h.example/y" });
     expect(() => parsePushConfig({})).toThrow("Invalid push config");
+    // Header values: nothing that could break or split a header.
+    for (const config of [
+      { token: "line\r\nx-injected: 1" },
+      { token: "tab\tseparated" },
+      { token: "snowman ☃" },
+      { authentication: { scheme: "Bearer", credentials: "a\nb" } },
+    ]) {
+      expect(() =>
+        parsePushConfig({ url: "https://h.example/x", ...config }),
+      ).toThrow("Invalid push config");
+    }
+    expect(
+      parsePushConfig({
+        url: "https://h.example/x",
+        token: "tok-123",
+        authentication: { scheme: "Bearer", credentials: "abc.def ghi=" },
+      }),
+    ).toMatchObject({ token: "tok-123" });
     expect(() =>
       parsePushConfig({
         url: "https://h.example/x",

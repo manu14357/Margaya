@@ -340,6 +340,43 @@ describe("A2A push configs and API key scope", () => {
     expect(await db.select().from(a2aPushConfigTable)).toHaveLength(0);
   });
 
+  it("another member reads every push config call as a missing task", async () => {
+    const s = await scene();
+    const url = await receiver();
+    const { taskId, configId } = await pendingTask(s, url);
+    // Ada is an admin: she can triage the request, but the A2A task and
+    // its push configs are Mia's.
+    const ada = await createApiKey(s.ada);
+    for (const [method, params] of [
+      ["ListTaskPushNotificationConfigs", { taskId }],
+      ["GetTaskPushNotificationConfig", { taskId, id: configId }],
+      ["CreateTaskPushNotificationConfig", { taskId, url }],
+      ["DeleteTaskPushNotificationConfig", { taskId, id: configId }],
+    ] as const) {
+      const refused = await rpc(s, ada.headers, method, params);
+      expect(refused.error, method).toEqual({
+        code: -32001,
+        message: "Task not found",
+      });
+    }
+    expect(await db.select().from(a2aPushConfigTable)).toHaveLength(1);
+  });
+
+  it("stops pushing once the person can no longer see the project", async () => {
+    const s = await scene();
+    const url = await receiver();
+    await pendingTask(s, url);
+    const [row] = await db.select().from(a2aTaskTable);
+    // The project becomes restricted without Mia in it.
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, s.web.project.id));
+    await s.ok(s.ada, "POST", `/intake/item/${row?.refId}/decline`, {});
+    await until(() => received.length > 0, 1_500);
+    expect(received).toHaveLength(0);
+  });
+
   it("a key that can't reach the task's project reads it as missing", async () => {
     const s = await scene();
     const url = await receiver();

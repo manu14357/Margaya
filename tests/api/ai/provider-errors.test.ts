@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import {
-  type AiError,
+  AiError,
+  aiFailureReason,
+  aiFailureRef,
   isBillingFailure,
   providerErrorDetail,
 } from "../../../apps/api/src/ai/errors";
@@ -183,5 +185,35 @@ describe("OpenAI-compatible error detail", () => {
     expect(error.code).toBe("AI_PROVIDER_ERROR");
     expect(error.message).toBe("The AI endpoint is unreachable");
     expect(error.detail).toBe("ECONNREFUSED");
+  });
+});
+
+describe("a failed model call in a run's history", () => {
+  const error = new AiError("AI_PROVIDER_ERROR", "The AI provider failed", {
+    detail: "HTTP 404: The deployment acme-eu-prod does not exist",
+  });
+
+  it("keeps the provider's words apart from the fixed message", () => {
+    expect(aiFailureRef(error)).toEqual({
+      code: "AI_PROVIDER_ERROR",
+      reason: "The AI provider failed",
+      detail: "HTTP 404: The deployment acme-eu-prod does not exist",
+    });
+    expect(
+      aiFailureRef(new AiError("AI_RATE_LIMITED", "Too many AI requests")),
+    ).toEqual({ code: "AI_RATE_LIMITED", reason: "Too many AI requests" });
+  });
+
+  it("shows the provider's words only to people who manage AI", () => {
+    const ref = aiFailureRef(error);
+    expect(aiFailureReason(ref, true)).toBe(
+      "The AI provider failed. HTTP 404: The deployment acme-eu-prod does not exist",
+    );
+    expect(aiFailureReason(ref, false)).toBe("The AI provider failed");
+    // Other steps keep a plain reason code.
+    expect(aiFailureReason({ reason: "NOT_ALLOWED" }, false)).toBe(
+      "NOT_ALLOWED",
+    );
+    expect(aiFailureReason(null, true)).toBeNull();
   });
 });

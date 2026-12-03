@@ -7,6 +7,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import { workspacePermissionChecker } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
@@ -38,6 +39,13 @@ import "./agent-tools";
 // behalf.
 
 const TAGS = ["AI connectors"];
+
+// A test opens a connection to an outside server: a few a minute is plenty.
+const connectorTestLimiter = createRateLimiter({
+  name: "ai-connector-test",
+  windowSeconds: 60,
+  max: 10,
+});
 const json = <T>(schema: T) => ({
   required: true,
   content: { "application/json": { schema } },
@@ -129,6 +137,7 @@ const testConnectorRoute = createRoute({
     200: jsonResponse("The outcome", connectorTestSchema),
     403: forbidden,
     404: errorResponse("Connector not found"),
+    429: errorResponse("Too many tests; retry after Retry-After seconds"),
   },
 });
 
@@ -165,11 +174,12 @@ const aiConnectors = apiRouter<BaseVariables & { workspaceId: string }>()
       200,
     ),
   )
-  .openapi(testConnectorRoute, async (c) =>
-    c.json(
+  .openapi(testConnectorRoute, async (c) => {
+    await enforceRateLimits([[connectorTestLimiter, c.get("userId")]]);
+    return c.json(
       await testConnector(await actorOf(c), c.req.valid("param").connectorId),
       200,
-    ),
-  );
+    );
+  });
 
 export default aiConnectors;

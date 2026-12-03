@@ -78,4 +78,22 @@ describe("signed Agent Card", () => {
     expect(other.kid).not.toBe(first.kid);
     expect(first.publicJwk).not.toHaveProperty("d");
   });
+
+  it("publishes the public half of the key and nothing else", () => {
+    vi.stubEnv("AUTH_SECRET", "a".repeat(40));
+    const published = agentCardJwks();
+    expect(published.keys).toHaveLength(1);
+    expect(Object.keys(published.keys[0] ?? {}).sort()).toEqual([
+      "alg",
+      "crv",
+      "kid",
+      "kty",
+      "use",
+      "x",
+    ]);
+    // Neither the private scalar nor the secret it is derived from.
+    const text = JSON.stringify(published);
+    expect(text).not.toContain('"d"');
+    expect(text).not.toContain("a".repeat(40));
+  });
 });

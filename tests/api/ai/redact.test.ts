@@ -3,6 +3,7 @@ import {
   createRedactor,
   passesLuhn,
   redactChatContent,
+  redactLogArgs,
 } from "../../../apps/api/src/ai/redact";
 
 describe("PII redaction", () => {
@@ -125,5 +126,38 @@ describe("PII redaction", () => {
       data: "AAAA",
     } as const;
     expect(redactChatContent(image, redactor)).toBe(image);
+  });
+
+  it("keeps step log arguments redacted at any depth, short and bounded", () => {
+    const deep = {
+      a: { b: { c: { d: { e: { f: { g: "ana@example.com" } } } } } },
+    };
+    const logged = redactLogArgs({
+      title: "x".repeat(300),
+      contact: { email: "ana@example.com", notes: ["call +49 30 1234 5678"] },
+      // Built at run time so secret scanners don't take the fake key for a
+      // real one.
+      headers: [
+        {
+          authorization: `Bearer ${["sk", "live", "abcdefghijklmnopqrstuvwx"].join("_")}`,
+        },
+      ],
+      many: Array.from({ length: 80 }, (_, i) => i),
+      deep,
+      count: 3,
+      none: null,
+    });
+    const text = JSON.stringify(logged);
+    expect(text).not.toContain("example.com");
+    expect(text).not.toContain("1234 5678");
+    expect(text).not.toContain("sk_live_");
+    expect(logged.title).toBe(`${"x".repeat(120)}… (300 characters)`);
+    expect(logged.contact).toEqual({
+      email: "[EMAIL_1]",
+      notes: ["call [PHONE_1]"],
+    });
+    expect(logged.many).toHaveLength(50);
+    expect(logged.count).toBe(3);
+    expect(logged.none).toBeNull();
   });
 });

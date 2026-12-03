@@ -166,6 +166,42 @@ function redactJson(value: unknown, redactor: Redactor): unknown {
   return value;
 }
 
+const LOG_TEXT_CHARS = 120;
+const LOG_ENTRIES = 50;
+const LOG_DEPTH = 6;
+
+/**
+ * Tool arguments as a step log keeps them: emails, phone and card numbers
+ * and secrets become placeholders at any depth, long text is cut, and wide
+ * or deep values are bounded.
+ */
+export function redactLogArgs(
+  args: Record<string, unknown>,
+): Record<string, unknown> {
+  const redactor = createRedactor();
+  const clean = (value: unknown, depth: number): unknown => {
+    if (typeof value === "string") {
+      const text = redactor.redact(value);
+      return text.length > LOG_TEXT_CHARS
+        ? `${text.slice(0, LOG_TEXT_CHARS)}… (${value.length} characters)`
+        : text;
+    }
+    if (value === null || typeof value !== "object") return value;
+    if (depth >= LOG_DEPTH) return "…";
+    if (Array.isArray(value)) {
+      return value
+        .slice(0, LOG_ENTRIES)
+        .map((entry) => clean(entry, depth + 1));
+    }
+    return Object.fromEntries(
+      Object.entries(value)
+        .slice(0, LOG_ENTRIES)
+        .map(([key, entry]) => [key, clean(entry, depth + 1)]),
+    );
+  };
+  return clean(args, 0) as Record<string, unknown>;
+}
+
 /**
  * One message block as the provider may see it. A tool call's input counts
  * too: the gateway restores the real values in it for the tool, and the

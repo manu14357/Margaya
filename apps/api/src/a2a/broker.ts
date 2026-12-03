@@ -785,8 +785,14 @@ export async function listTasks(ctx: BrokerContext, params: ListTasksParams) {
         tasks.push(task);
       }
     } catch (error) {
-      // Work the caller can no longer see is left out.
-      if (!(error instanceof A2aError)) throw error;
+      // Work the caller can no longer see is left out. Anything else (a
+      // rate limit, a failing API) must not read as a shorter list.
+      if (
+        !(error instanceof A2aError) ||
+        error.code !== A2A_ERRORS.taskNotFound
+      ) {
+        throw error;
+      }
     }
   }
   const last = page.at(-1);

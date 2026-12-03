@@ -77,7 +77,11 @@ const DESTRUCTIVE = new Set([
 ]);
 
 // Writes whose names do not start with a known write verb.
-const ADDITIVE = new Set(["add_whiteboard_sticky"]);
+const ADDITIVE = new Set(["add_whiteboard_sticky", "add_module_link"]);
+
+// Tools that may reach beyond this Margaya instance: an agent with web
+// access can search the web and call the workspace's outside connectors.
+const OPEN_WORLD = new Set(["run_agent"]);
 
 /** The annotations of a tool; unknown names are treated as destructive. */
 export function mcpToolAnnotations(name: string): McpToolAnnotations {
@@ -92,7 +96,7 @@ export function mcpToolAnnotations(name: string): McpToolAnnotations {
     destructiveHint: !readOnly && (DESTRUCTIVE.has(name) || !known),
     idempotentHint:
       readOnly || /^(set|update|delete|restore|remove)_/.test(name),
-    // Every tool acts on this Margaya instance only.
-    openWorldHint: false,
+    // Every other tool acts on this Margaya instance only.
+    openWorldHint: OPEN_WORLD.has(name),
   };
 }

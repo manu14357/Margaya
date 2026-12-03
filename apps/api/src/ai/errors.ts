@@ -133,3 +133,30 @@ export function isBillingFailure(status: number, body: string): boolean {
 
 export const BILLING_MESSAGE =
   "The AI provider account is out of credit or over its quota. Check the provider's billing";
+
+/**
+ * A failed model call as a run's history keeps it: Margaya's fixed message
+ * and, apart from it, the scrubbed excerpt of the provider's answer.
+ */
+export function aiFailureRef(error: AiError) {
+  return {
+    code: error.code,
+    reason: error.message,
+    ...(error.detail ? { detail: error.detail } : {}),
+  };
+}
+
+/**
+ * A stored step reason as its reader may see it. The provider's own words
+ * can name accounts, deployments or hosts, so only people who manage AI
+ * get them; everyone else reads the fixed message.
+ */
+export function aiFailureReason(
+  ref: Record<string, unknown> | null | undefined,
+  withDetail: boolean,
+): string | null {
+  if (typeof ref?.reason !== "string") return null;
+  return withDetail && typeof ref.detail === "string"
+    ? `${ref.reason}. ${ref.detail}`
+    : ref.reason;
+}

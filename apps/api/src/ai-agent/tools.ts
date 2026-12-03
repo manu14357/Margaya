@@ -12,7 +12,7 @@ import {
   renderContext,
 } from "../ai/context";
 import { wrapUntrusted } from "../ai/prompt";
-import { createRedactor } from "../ai/redact";
+
 import type { ChatTool } from "../ai/types";
 import db from "../database";
 import {
@@ -1289,29 +1289,6 @@ export function chatTools(defs: ToolDef[]): ChatTool[] {
     ) as Record<string, unknown>;
     return { name: def.name, description: def.description, inputSchema };
   });
-}
-
-/**
- * Step logs keep arguments short and redacted: emails, phone and card
- * numbers and secrets become placeholders, and long text is cut.
- */
-export function redactArgs(
-  args: Record<string, unknown>,
-): Record<string, unknown> {
-  const redactor = createRedactor();
-  const clean = (value: unknown): unknown => {
-    if (typeof value === "string") {
-      const text = redactor.redact(value);
-      return text.length > 120
-        ? `${text.slice(0, 120)}… (${value.length} characters)`
-        : text;
-    }
-    if (Array.isArray(value)) return value.slice(0, 50).map(clean);
-    return value;
-  };
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(args)) out[key] = clean(value);
-  return out;
 }
 
 export type { ToolDef };
