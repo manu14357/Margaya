@@ -41,6 +41,7 @@ import aiWriting from "./ai-writing";
 import analytics from "./analytics";
 import analyticsReport from "./analytics-report";
 import apiKeyRoutes from "./api-key";
+import { refuseMalformedApiKeys } from "./api-key/guard";
 import {
   flushApiRequestLog,
   recordApiKeyRequest,
@@ -170,6 +171,7 @@ import { initializeSemanticMemory } from "./ai-memory/lifecycle";
 import { initializeScheduler, shutdownScheduler } from "./scheduler";
 import search from "./search";
 import { runSearchIndexBackfill } from "./search/backfill";
+import { securityTxtRoutes } from "./security-txt";
 import slackApp from "./slack-app";
 import { setSlackApiFetch } from "./slack-app/acting-user";
 import { handleSlackEventsRoute } from "./slack-app/http";
@@ -246,7 +248,9 @@ import {
   removeConnection,
   removeUserConnection,
   shutdownWebSocketAdapter,
+  startConnectionRechecks,
 } from "./ws";
+import { socketCredentialOf } from "./ws/credentials";
 import {
   assertWebSocketOrigin,
   handleWebSocketMessage,
@@ -395,6 +399,7 @@ export function createApp() {
   app.use("*", securityHeaders());
   // After CORS, so a refused write still carries the CORS answer.
   app.use("/api/*", csrfGuard());
+  app.use("/api/*", refuseMalformedApiKeys());
 
   // Large boards return multi-MB JSON (board/task list responses embed
   // labels and external links per task); gzip cuts that by 85-95% since
@@ -1196,6 +1201,7 @@ export function createApp() {
   const aiBudgetApi = api.route("/ai/budget-status", aiBudget);
   const aiWhiteboardApi = api.route("/ai/whiteboard", whiteboardAi);
 
+  app.route("/", securityTxtRoutes());
   app.route("/", a2aWellKnownRoutes());
   app.route(
     "/",
@@ -1232,12 +1238,13 @@ export function createApp() {
       }
 
       const userId = c.get("userId");
+      const credential = socketCredentialOf(c);
       let conn: ReturnType<typeof addUserConnection> | null = null;
 
       return {
         onOpen(_evt, ws) {
           if (userId) {
-            conn = addUserConnection(userId, ws);
+            conn = addUserConnection(userId, ws, credential);
           }
         },
         onMessage: handleWebSocketMessage,
@@ -1294,12 +1301,19 @@ export function createApp() {
 
       const windowId = c.req.query("windowId");
       const initiatorId = windowId ? `${userId}:${windowId}` : userId;
+      const credential = socketCredentialOf(c);
       let conn: ReturnType<typeof addConnection> | null = null;
 
       return {
         onOpen(_evt, ws) {
           if (projectId) {
-            conn = addConnection(projectId, ws, userId, initiatorId);
+            conn = addConnection(
+              projectId,
+              ws,
+              userId,
+              initiatorId,
+              credential,
+            );
           }
         },
         onMessage: handleWebSocketMessage,
@@ -1504,6 +1518,7 @@ export async function runStartupTasks() {
   // Socket Mode connections to Slack (outbound; no public URL needed).
   startSlackSocketManager();
   await initializeWebSocketAdapter();
+  startConnectionRechecks();
 }
 
 export async function startServer(
