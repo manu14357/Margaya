@@ -27,6 +27,7 @@ import {
   flowAlertTable,
   githubIntegrationTable,
   homePreferenceTable,
+  importRunTable,
   instanceSettingTable,
   intakeEmailMessageTable,
   intakeEmailSettingsTable,
@@ -1166,6 +1167,21 @@ export const taskExportTableRelations = relations(
     }),
   }),
 );
+
+export const importRunTableRelations = relations(importRunTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [importRunTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+  project: one(projectTable, {
+    fields: [importRunTable.projectId],
+    references: [projectTable.id],
+  }),
+  requester: one(userTable, {
+    fields: [importRunTable.requestedBy],
+    references: [userTable.id],
+  }),
+}));
 
 export const taskExportFileTableRelations = relations(
   taskExportFileTable,

@@ -35,6 +35,11 @@ import type {
 import type { EstimateType } from "../estimate/types";
 import type { FeedbackFeature, FeedbackPageType } from "../feedback/constants";
 import type { GitHubImportState } from "../github-integration/import-state";
+import type {
+  ImportReport,
+  ImportRunKind,
+  ImportRunStatus,
+} from "../import-run/types";
 import type { ModuleStatus } from "../module/types";
 import type {
   PageAccess,
@@ -6183,5 +6188,61 @@ export const projectTemplateApplicationTable = pgTable(
   (table) => [
     index("project_template_application_templateId_idx").on(table.templateId),
     index("project_template_application_appliedBy_idx").on(table.appliedBy),
+  ],
+);
+
+// One row per import started from a project's import dialog (import-run/): a
+// dry run or a real one, its progress while it runs and its report afterwards.
+// The uploaded file and any access token live only in the running process.
+export const importRunTable = pgTable(
+  "import_run",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    requestedBy: text("requested_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    kind: text("kind").$type<ImportRunKind>().notNull(),
+    dryRun: boolean("dry_run").notNull().default(false),
+    status: text("status")
+      .$type<ImportRunStatus>()
+      .notNull()
+      .default("running"),
+    // The file name or the repository, as the requester named it.
+    source: text("source").notNull().default(""),
+    done: integer("done").notNull().default(0),
+    total: integer("total"),
+    report: jsonb("report").$type<ImportReport>(),
+    // A safe, user-facing reason; never raw exception text.
+    error: text("error"),
+    heartbeatAt: timestamp("heartbeat_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    completedAt: timestamp("completed_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+  },
+  (table) => [
+    index("import_run_project_idx").on(table.projectId, table.createdAt.desc()),
+    index("import_run_workspaceId_idx").on(table.workspaceId),
+    index("import_run_requestedBy_idx").on(table.requestedBy),
   ],
 );
