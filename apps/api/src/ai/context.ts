@@ -12,6 +12,7 @@ import {
 import { hiddenFromUserAndKey, PROJECT_NOT_FOUND } from "../project/visibility";
 import {
   projectsCappedAgainst,
+  projectsCappedForUser,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { AiError } from "./errors";
@@ -40,7 +41,10 @@ export type AiScope = {
   projectIds: ReadonlySet<string>;
   /** Of those, the restricted ones (their data is `restricted`). */
   restrictedProjectIds: ReadonlySet<string>;
-  /** Visible to the caller but kept out of AI (restricted, or AI off). */
+  /**
+   * Visible to the caller but kept out of AI (restricted, AI off, or a
+   * project role that withholds AI or a read the caller otherwise has).
+   */
   excludedProjectIds: ReadonlySet<string>;
   can: { readTasks: boolean; readPages: boolean; readWhiteboards?: boolean };
   /**
@@ -113,13 +117,32 @@ export async function resolveAiScopeFor(input: {
     hiddenFromUserAndKey(userId, workspaceId),
   ]);
   const hiddenSet = new Set(hidden);
+  const can = {
+    readTasks: input.can({ task: ["read"] }),
+    readPages: input.can({ page: ["read"] }),
+    readWhiteboards: input.can({ whiteboard: ["read"] }),
+  };
+  // In a restricted project the project role caps the workspace role. AI
+  // reads tasks and pages across a project, so a project whose role
+  // withholds AI, or one of those reads, is left out whole.
+  const capped = new Set(
+    await projectsCappedForUser(userId, workspaceId, [
+      { ai: ["use"] },
+      ...(can.readTasks ? [{ task: ["read"] }] : []),
+      ...(can.readPages ? [{ page: ["read"] }] : []),
+    ]),
+  );
   const projectIds = new Set<string>();
   const restrictedProjectIds = new Set<string>();
   const excludedProjectIds = new Set<string>();
   for (const project of projects) {
     if (hiddenSet.has(project.id)) continue;
     const restricted = project.visibility === "restricted";
-    if (!project.aiEnabled || (restricted && !includeRestricted)) {
+    if (
+      !project.aiEnabled ||
+      (restricted && !includeRestricted) ||
+      capped.has(project.id)
+    ) {
       excludedProjectIds.add(project.id);
       continue;
     }
@@ -132,11 +155,7 @@ export async function resolveAiScopeFor(input: {
     projectIds,
     restrictedProjectIds,
     excludedProjectIds,
-    can: {
-      readTasks: input.can({ task: ["read"] }),
-      readPages: input.can({ page: ["read"] }),
-      readWhiteboards: input.can({ whiteboard: ["read"] }),
-    },
+    can,
   };
 }
 
@@ -174,7 +193,7 @@ export function assertProjectInScope(scope: AiScope, projectId: string): void {
   if (scope.excludedProjectIds.has(projectId)) {
     throw new AiError(
       "AI_DISABLED",
-      "AI can't read this project: it has AI turned off, or it is restricted",
+      "AI can't read this project: it has AI turned off, it is restricted, or your role in it doesn't allow it",
     );
   }
   throw new HTTPException(404, { message: PROJECT_NOT_FOUND });

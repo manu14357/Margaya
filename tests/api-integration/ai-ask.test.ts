@@ -1,7 +1,13 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
-import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
+import {
+  resetAiGatewayState,
+  setAiProviderFactory,
+} from "../../apps/api/src/ai/gateway";
+import {
+  createFakeProvider,
+  setFakeResponder,
+} from "../../apps/api/src/ai/provider/fake";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
 import { saveWorkspaceAiSettings } from "../../apps/api/src/ai/workspace-settings";
 import db, { schema } from "../../apps/api/src/database";
@@ -36,7 +42,12 @@ type AskJson = {
   asOf: string;
 };
 
-const AI_ENV = ["MARGAYA_AI_ENABLED", "MARGAYA_AI_PROVIDER"] as const;
+const AI_ENV = [
+  "MARGAYA_AI_ENABLED",
+  "MARGAYA_AI_PROVIDER",
+  "MARGAYA_AI_LOCAL_BASE_URL",
+  "MARGAYA_AI_LOCAL_MODEL",
+] as const;
 
 let requests: ChatRequest[] = [];
 let answer: string | null = null;
@@ -66,6 +77,7 @@ beforeEach(async () => {
 afterEach(() => {
   for (const name of AI_ENV) delete process.env[name];
   setFakeResponder(null);
+  setAiProviderFactory(null);
 });
 
 function enableInstanceAi() {
@@ -301,6 +313,113 @@ describe("Ask keeps restricted projects out", () => {
       result.sources.every((source) => source.projectId === s.web.project.id),
     ).toBe(true);
     expect(sentText()).not.toContain("secret launch");
+  });
+});
+
+describe("Ask follows the caller's project role in a restricted project", () => {
+  /** A restricted Website project with Mia in it, readable by a local model. */
+  async function restrictedScene() {
+    process.env.MARGAYA_AI_LOCAL_BASE_URL = "http://local-model.test/v1";
+    process.env.MARGAYA_AI_LOCAL_MODEL = "local";
+    setAiProviderFactory(() => createFakeProvider());
+    const s = await aiScene();
+    await restrict(s.web.project.id, [s.mia.id]);
+    await saveWorkspaceAiSettings(
+      s.workspaceId,
+      { includeRestricted: true },
+      s.owner.id,
+    );
+    const setProjectRole = (role: string) =>
+      db
+        .update(projectMemberTable)
+        .set({ role })
+        .where(
+          and(
+            eq(projectMemberTable.projectId, s.web.project.id),
+            eq(projectMemberTable.userId, s.mia.id),
+          ),
+        );
+    const customRole = (role: string, permission: Record<string, string[]>) =>
+      db.insert(schema.workspaceRoleTable).values({
+        workspaceId: s.workspaceId,
+        role,
+        permission: JSON.stringify(permission),
+      });
+    return { s, setProjectRole, customRole };
+  }
+
+  it("leaves out a project whose role withholds AI or a read", async () => {
+    const { s, setProjectRole, customRole } = await restrictedScene();
+    const inside = await insertTask(s.web.project.id, "Zebracorn launch plan");
+    await insertPage(s, s.web.project.id, "Zebracorn notes", "zebracorn memo");
+    const open = await insertTask(s.api.project.id, "Zebracorn rollout");
+    await customRole("pages-only", {
+      project: ["read"],
+      page: ["read"],
+      ai: ["use"],
+    });
+    await customRole("tasks-only", {
+      project: ["read"],
+      task: ["read"],
+      ai: ["use"],
+    });
+
+    // As a project member, Mia's question reaches the project.
+    const asMember = await ask(s, s.mia, { question: "zebracorn" });
+    expect(asMember.sources.map((source) => source.id)).toContain(inside.id);
+
+    for (const role of ["viewer", "pages-only", "tasks-only"]) {
+      await setProjectRole(role);
+      requests = [];
+      const result = await ask(s, s.mia, { question: "zebracorn" });
+      expect(
+        result.sources.map((source) => source.id),
+        role,
+      ).toEqual([open.id]);
+      const sent = sentText();
+      expect(sent, role).not.toContain("launch plan");
+      expect(sent, role).not.toContain("zebracorn memo");
+
+      // Named outright, the project is refused before any model call.
+      requests = [];
+      const named = await s.as(s.mia)("POST", "/ai/ask?stream=false", {
+        workspaceId: s.workspaceId,
+        projectId: s.web.project.id,
+        question: "zebracorn",
+      });
+      expect(named.status, role).toBe(403);
+      expect(requests, role).toHaveLength(0);
+    }
+
+    await setProjectRole("member");
+    const again = await ask(s, s.mia, { question: "zebracorn" });
+    expect(again.sources.map((source) => source.id)).toContain(inside.id);
+  });
+
+  it("gives a cycle's forecast and risks only with analytics in its project", async () => {
+    const { s, setProjectRole, customRole } = await restrictedScene();
+    const cycle = await s.insertCycle({ name: "Cycle 12" });
+    const task = await insertTask(s.web.project.id, "Checkout page");
+    await db
+      .insert(schema.cycleTaskTable)
+      .values({ taskId: task.id, cycleId: cycle.id });
+    await customRole("no-analytics", {
+      project: ["read"],
+      task: ["read"],
+      page: ["read"],
+      cycle: ["read"],
+      ai: ["use"],
+    });
+
+    await ask(s, s.mia, { question: "Is cycle 12 at risk?" });
+    expect(sentText()).toContain('source=\\"facts:cycle Cycle 12\\"');
+
+    await setProjectRole("no-analytics");
+    requests = [];
+    const result = await ask(s, s.mia, { question: "Is cycle 12 at risk?" });
+    // The task is still hers to read; the computed facts are not.
+    expect(result.sources.map((source) => source.id)).toEqual([task.id]);
+    expect(sentText()).not.toContain("facts:cycle Cycle 12");
   });
 });
 

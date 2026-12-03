@@ -165,6 +165,18 @@ export async function projectsCappedAgainst(
   const userId = c.get("userId") as string | undefined;
   const workspaceId = c.get("workspaceId") as string | undefined;
   if (!userId || !workspaceId || (await isInstanceAdmin(c))) return [];
+  return projectsCappedForUser(userId, workspaceId, [permissions]);
+}
+
+/**
+ * The same for a person outside a request (AI scopes, background runs):
+ * the projects whose project role withholds any of `required`.
+ */
+export async function projectsCappedForUser(
+  userId: string,
+  workspaceId: string,
+  required: readonly PermissionMap[],
+): Promise<string[]> {
   const roles = await cappingProjectRoles(userId, workspaceId);
   const statements = new Map<string, Record<string, readonly string[]>>();
   const capped: string[] = [];
@@ -174,7 +186,10 @@ export async function projectsCappedAgainst(
       granted = await projectRoleStatements(workspaceId, projectRole);
       statements.set(projectRole, granted);
     }
-    if (!satisfies(granted, permissions)) capped.push(projectId);
+    const role = granted;
+    if (required.some((permissions) => !satisfies(role, permissions))) {
+      capped.push(projectId);
+    }
   }
   return capped;
 }

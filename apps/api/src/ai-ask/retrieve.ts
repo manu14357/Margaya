@@ -106,8 +106,11 @@ type Retrieval = {
   /** The project Ask was opened in: everything comes from it. */
   projectId: string | null;
   now: Date;
-  /** Forecasts and risks need analytics:read, as on the delivery routes. */
-  canReadAnalytics: boolean;
+  /**
+   * Forecasts and risks need analytics:read in the cycle's project, as on
+   * the delivery routes.
+   */
+  canReadAnalytics: (projectId: string) => boolean;
 };
 
 function taskKey(slug: string, number: number | null): string {
@@ -1040,7 +1043,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   if (facts) push(factsItem(scope, facts, projectIds));
   push(trend);
   for (const id of keyed) pushTask(id, true);
-  if (cycle && intents.has("risk") && input.canReadAnalytics) {
+  if (cycle && intents.has("risk") && input.canReadAnalytics(cycle.projectId)) {
     push(await deliveryFacts(scope, cycle, (id) => tasks.get(id)?.key ?? null));
   }
   // With "blocking", blocked tasks and their blockers lead.
