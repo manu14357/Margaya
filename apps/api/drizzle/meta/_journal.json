@@ -386,6 +386,13 @@
 			"when": 1796291037401,
 			"tag": "0054_ai_hold_cross_project_writes",
 			"breakpoints": true
+		},
+		{
+			"idx": 55,
+			"version": "7",
+			"when": 1796293537622,
+			"tag": "0055_ai_governance",
+			"breakpoints": true
 		}
 	]
 }

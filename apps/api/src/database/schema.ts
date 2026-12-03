@@ -4657,6 +4657,11 @@ export const instanceAuditLogTable = pgTable(
 // workspace. An own provider key is sealed with the secret box (purpose
 // "ai-workspace-key") and never returned; only its last four characters are
 // kept for display.
+/** workspace_ai_setting.data_routes: a stricter destination per data tier. */
+export type AiDataRoutes = Partial<
+  Record<"public" | "private" | "restricted", "local" | "blocked">
+>;
+
 export const workspaceAiSettingTable = pgTable(
   "workspace_ai_setting",
   {
@@ -4699,6 +4704,21 @@ export const workspaceAiSettingTable = pgTable(
     storeConversations: boolean("store_conversations").notNull().default(false),
     // Build mode may apply its plan without the Confirm step.
     allowAutopilot: boolean("allow_autopilot").notNull().default(false),
+    // Governance. Null leaves the instance's rules as they are: no
+    // narrowing (ai/allow-list.ts, ai/router.ts) and nothing cleaned up
+    // (ai/retention.ts).
+    allowedProviders: jsonb("allowed_providers").$type<string[]>(),
+    allowedModels: jsonb("allowed_models").$type<string[]>(),
+    dataRoutes: jsonb("data_routes").$type<AiDataRoutes>(),
+    runRetentionDays: integer("run_retention_days"),
+    promptRetentionDays: integer("prompt_retention_days"),
+    conversationRetentionDays: integer("conversation_retention_days"),
+    // Stored prompts of runs created before this are already cleared, so
+    // each clean-up pass only visits newer runs.
+    promptsClearedTo: timestamp("prompts_cleared_to", {
+      mode: "date",
+      withTimezone: true,
+    }),
     updatedBy: text("updated_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -4716,6 +4736,10 @@ export const workspaceAiSettingTable = pgTable(
     check(
       "workspace_ai_setting_caps_check",
       sql`(${table.monthlyCapMicros} is null or ${table.monthlyCapMicros} >= 0) and (${table.userDailyCapTokens} is null or ${table.userDailyCapTokens} >= 0)`,
+    ),
+    check(
+      "workspace_ai_setting_retention_check",
+      sql`(${table.runRetentionDays} is null or ${table.runRetentionDays} >= 1) and (${table.promptRetentionDays} is null or ${table.promptRetentionDays} >= 1) and (${table.conversationRetentionDays} is null or ${table.conversationRetentionDays} >= 1)`,
     ),
   ],
 );
