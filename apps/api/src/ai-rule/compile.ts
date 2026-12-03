@@ -1,5 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Context } from "hono";
+import {
+  assertProjectInScope,
+  projectDataTier,
+  resolveAiScope,
+} from "../ai/context";
 import { aiCompleteJson } from "../ai/gateway";
 import { buildSystemPrompt, neutralizeTags, wrapUntrusted } from "../ai/prompt";
 import { userLocale } from "../ai-translate/locale";
@@ -179,6 +184,10 @@ export async function compileRule(
   const userId = c.get("userId") as string;
   const workspaceId = c.get("workspaceId") as string;
   const { projectId } = input;
+  // The prompt names the project's columns, people, labels and fields, so
+  // it is the project's data: restricted when the project is.
+  const scope = await resolveAiScope(c);
+  assertProjectInScope(scope, projectId);
 
   const columns = await loadProjectColumns(projectId);
   const integrations = await connectedIntegrations(projectId);
@@ -214,6 +223,7 @@ export async function compileRule(
     feature: "rule_compiler",
     tier: "balanced",
     projectIds: [projectId],
+    dataTier: projectDataTier(scope, projectId),
     system: buildSystemPrompt({
       instructions: RULE_COMPILER_INSTRUCTIONS,
       locale,

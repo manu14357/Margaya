@@ -1,7 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
-import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
+import {
+  resetAiGatewayState,
+  setAiProviderFactory,
+} from "../../apps/api/src/ai/gateway";
+import {
+  createFakeProvider,
+  setFakeResponder,
+} from "../../apps/api/src/ai/provider/fake";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
 import db, { schema } from "../../apps/api/src/database";
 import { aiUsageTable } from "../../apps/api/src/database/schema";
@@ -40,7 +46,12 @@ type DryRun = {
   }[];
 };
 
-const AI_ENV = ["MARGAYA_AI_ENABLED", "MARGAYA_AI_PROVIDER"] as const;
+const AI_ENV = [
+  "MARGAYA_AI_ENABLED",
+  "MARGAYA_AI_PROVIDER",
+  "MARGAYA_AI_LOCAL_BASE_URL",
+  "MARGAYA_AI_LOCAL_MODEL",
+] as const;
 const DAY = 86_400_000;
 
 let lastPrompt = "";
@@ -55,6 +66,7 @@ beforeEach(async () => {
 afterEach(() => {
   for (const name of AI_ENV) delete process.env[name];
   setFakeResponder(null);
+  setAiProviderFactory(null);
 });
 
 function userText(request: ChatRequest): string {
@@ -310,6 +322,42 @@ describe("API integration: rule compiler", () => {
     expect((await dryRun(s.mia)).status).toBe(403);
     expect((await dryRun(s.vic)).status).toBe(403);
     expect((await dryRun(s.ada)).status).toBe(200);
+  });
+
+  it("treats a restricted project's prompt as restricted data", async () => {
+    const s = await aiRuleScene();
+    scriptAnswer(() => ({ rules: [], unsupported: [] }));
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, s.web.project.id));
+
+    // Not until the workspace lets AI read restricted projects.
+    const notIncluded = await compile(s, s.ada, "Archive old work");
+    expect(notIncluded.status).toBe(403);
+    expect(await notIncluded.json()).toMatchObject({ code: "AI_DISABLED" });
+
+    // Then only where restricted data may go: no local model, no call.
+    await s.ok(s.owner, "PATCH", "/ai/settings", {
+      workspaceId: s.workspaceId,
+      includeRestricted: true,
+    });
+    const blocked = await compile(s, s.ada, "Archive old work");
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ code: "AI_ROUTE_BLOCKED" });
+    expect(lastPrompt).toBe("");
+
+    process.env.MARGAYA_AI_LOCAL_BASE_URL = "http://local-model.test/v1";
+    process.env.MARGAYA_AI_LOCAL_MODEL = "local";
+    setAiProviderFactory(() => createFakeProvider());
+    const local = await compile(s, s.ada, "Archive old work");
+    expect(local.status, await local.clone().text()).toBe(200);
+    expect(lastPrompt).toContain("Archive old work");
+    const [usage] = await db
+      .select({ dataTier: aiUsageTable.dataTier })
+      .from(aiUsageTable)
+      .where(eq(aiUsageTable.feature, "rule_compiler"));
+    expect(usage?.dataTier).toBe("restricted");
   });
 
   it("is off with AI off, while the dry run keeps working", async () => {
