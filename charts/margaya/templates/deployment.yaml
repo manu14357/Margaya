@@ -7,6 +7,8 @@
 {{- else if .Values.margaya.env.clientUrl -}}
   {{- $corsOriginsValue = .Values.margaya.env.clientUrl | trim | trimSuffix "/" -}}
 {{- end }}
+{{- $readOnlyRoot := .Values.margaya.securityContext.readOnlyRootFilesystem -}}
+{{- $image := printf "%s:%s" .Values.margaya.image.repository (.Values.margaya.image.tag | default .Chart.AppVersion) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -38,11 +40,32 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       enableServiceLinks: {{ default false .Values.enableServiceLinks }}
+      {{- if $readOnlyRoot }}
+      # The container fills in the web app's settings at start, so the web app
+      # and nginx's settings are copied to writable folders first.
+      initContainers:
+        - name: web-files
+          securityContext:
+            {{- toYaml .Values.margaya.securityContext | nindent 12 }}
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ .Values.margaya.image.pullPolicy }}
+          command:
+            - sh
+            - -ec
+            - cp -R /usr/share/nginx/html/. /web/html/ && cp -R /etc/nginx/conf.d/. /web/nginx-conf/
+          resources:
+            {{- toYaml .Values.margaya.resources | nindent 12 }}
+          volumeMounts:
+            - name: web-html
+              mountPath: /web/html
+            - name: nginx-conf
+              mountPath: /web/nginx-conf
+      {{- end }}
       containers:
         - name: margaya
           securityContext:
             {{- toYaml .Values.margaya.securityContext | nindent 12 }}
-          image: "{{ .Values.margaya.image.repository }}:{{ .Values.margaya.image.tag | default .Chart.AppVersion }}"
+          image: {{ $image | quote }}
           imagePullPolicy: {{ .Values.margaya.image.pullPolicy }}
           ports:
             - name: margaya
@@ -214,13 +237,33 @@ spec:
             {{- toYaml .Values.margaya.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.margaya.resources | nindent 12 }}
-          {{- if include "margaya.localStorage.active" . }}
+          {{- if or $readOnlyRoot (include "margaya.localStorage.active" .) }}
           volumeMounts:
+            {{- if include "margaya.localStorage.active" . }}
             - name: uploads
               mountPath: {{ .Values.margaya.env.localStorage.path }}
+            {{- end }}
+            {{- if $readOnlyRoot }}
+            - name: web-html
+              mountPath: /usr/share/nginx/html
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+            - name: tmp
+              mountPath: /tmp
+            # nginx's pid file (/run/nginx.pid), cache, temporary files and logs.
+            - name: run
+              mountPath: /run
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-temp
+              mountPath: /var/lib/nginx/tmp
+            - name: nginx-logs
+              mountPath: /var/log/nginx
+            {{- end }}
           {{- end }}
-      {{- if include "margaya.localStorage.active" . }}
+      {{- if or $readOnlyRoot (include "margaya.localStorage.active" .) }}
       volumes:
+        {{- if include "margaya.localStorage.active" . }}
         - name: uploads
           {{- if .Values.margaya.env.localStorage.persistence.enabled }}
           persistentVolumeClaim:
@@ -228,6 +271,13 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- end }}
+        {{- if $readOnlyRoot }}
+        {{- range list "web-html" "nginx-conf" "tmp" "run" "nginx-cache" "nginx-temp" "nginx-logs" }}
+        - name: {{ . }}
+          emptyDir: {}
+        {{- end }}
+        {{- end }}
       {{- end }}
 
       {{- with .Values.nodeSelector }}

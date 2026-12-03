@@ -89,3 +89,8 @@ replicaCount or set podDisruptionBudget.maxUnavailable instead.
 Prometheus metrics are served on port {{ .Values.metrics.port }} (path /metrics) of each pod
 and on the Service's "metrics" port. Keep that port inside the cluster.
 {{- end }}
+{{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.extraEgress) (or .Values.margaya.env.database.external.enabled $hasRedis .Values.margaya.env.s3.endpoint) }}
+
+The network policy blocks private addresses. If the external database, Redis
+or S3 is on an internal address, allow it in networkPolicy.extraEgress.
+{{- end }}

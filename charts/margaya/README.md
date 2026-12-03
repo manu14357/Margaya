@@ -69,6 +69,11 @@ helm uninstall my-margaya
 | `replicaCount`           | Number of replicas (ignored if autoscaling is enabled)                                                             | `1`         |
 | `enableServiceLinks`     | Controls Pod's enableServiceLinks field                                                                            | `false`   |
 | `topologySpreadConstraints` | Controls Pod's topologySpreadConstraints field                                                                         | `[]`   |
+| `networkPolicy.enabled` | Create an egress NetworkPolicy for the Margaya pod (see [Network policy](#network-policy)) | `false` |
+| `networkPolicy.allowInternet` | Allow public internet addresses on any port, except `internalCidrs` and `internalCidrsV6` | `true` |
+| `networkPolicy.internalCidrs` | IPv4 ranges blocked from `allowInternet`: private, shared, link-local (cloud metadata) and loopback | see `values.yaml` |
+| `networkPolicy.internalCidrsV6` | IPv6 ranges blocked from `allowInternet` | `[fc00::/7, fe80::/10, ::1/128]` |
+| `networkPolicy.extraEgress` | Extra egress rules, added as written (external database, Redis, S3 or SMTP on internal addresses) | `[]` |
 ### Autoscaling parameters
 | Name                                | Description                                                                                                        | Value       |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
@@ -150,8 +155,8 @@ When CPU autoscaling is enabled, set `margaya.resources.requests.cpu`; Kubernete
 | `margaya.extraEnv`                  | Additional Kubernetes EnvVar entries appended to the Margaya container                                             | `[]`                            |
 | `margaya.extraEnvFrom`              | Additional Kubernetes EnvFromSource entries appended to the Margaya container                                      | `[]`                            |
 | `margaya.resources`                 | Resource requests and limits for the Margaya container (optional, disabled by default)                             | `{}`                            |
-| `podSecurityContext`                | Security context applied at the Pod level                                                                          | `{fsGroup: 1001}`               |
-| `securityContext`                   | Security context applied at the container level                                                                    | `{}`                            |
+| `podSecurityContext`                | Security context applied at the Pod level                                                                          | `{fsGroup: 1001, seccompProfile: {type: RuntimeDefault}}` |
+| `margaya.securityContext`           | Security context of the Margaya container: non-root user 1001, no privilege escalation, all capabilities dropped, RuntimeDefault seccomp and a read-only root file system (see [Pod security](#pod-security)) | see `values.yaml` |
 ### Ingress parameters
 | Name                                | Description                                                                                                        | Value                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
@@ -322,7 +327,7 @@ margaya:
         name: margaya-redis   # key redis-url, e.g. redis://:password@redis-master:6379
 ```
 
-Scheduled jobs need nothing extra: they coordinate through PostgreSQL, so any number of replicas runs each job once at a time. Sign-in and API key rate limits are counted per replica. Behind an ingress controller, also set `TRUSTED_PROXIES` through `extraEnv` (see `values.yaml`) so those limits count clients rather than the controller. For Redis Sentinel or Cluster, set `REDIS_SENTINELS` or `REDIS_CLUSTER_NODES` and their companions through `extraEnv` instead.
+Scheduled jobs need nothing extra: they coordinate through PostgreSQL, so any number of replicas runs each job once at a time. Sign-in and API key rate limits are counted per replica. Behind an ingress controller, also set `TRUSTED_PROXIES` through `extraEnv` (see `values.yaml`) to the controller's pod or node range, so those limits count clients rather than the controller. Until it is set, Margaya logs `Requests arrive through <address>, which isn't in TRUSTED_PROXIES` once per proxy address. Never use `0.0.0.0/0` or `::/0`: any client could then choose its own address, and Margaya warns about that at start. For Redis Sentinel or Cluster, set `REDIS_SENTINELS` or `REDIS_CLUSTER_NODES` and their companions through `extraEnv` instead.
 
 ### File uploads
 
@@ -503,7 +508,7 @@ Common causes:
 - Incorrect host, port, or database name in the URI
 
 ### PodSecurity warnings on install/upgrade
-On clusters with Pod Security Admission enabled, you may see warnings like `would violate PodSecurity "restricted:latest"`. The chart exposes `podSecurityContext` and `securityContext` to address these. See the [Security](#security) section for recommended values.
+On clusters with Pod Security Admission enabled, you may see warnings like `would violate PodSecurity "restricted:latest"`. The Margaya pod meets `restricted` by default; the bundled PostgreSQL doesn't. See [Pod security](#pod-security).
 ## Architecture
 This chart deploys the following components:
 1. **Margaya application**: Serves the web UI and API from the combined Margaya image
@@ -558,7 +563,7 @@ For production deployments, consider the following security recommendations:
 2. Enable TLS for ingress or Gateway API
 3. Enable and set resource limits to prevent resource exhaustion
 4. Use a dedicated storage class for the PostgreSQL database
-5. Consider using a network policy to restrict traffic between components
+5. Turn on `networkPolicy.enabled` so the pod can't reach internal services or cloud metadata (see [Network policy](#network-policy))
 6. Regularly update PostgreSQL and application images
 
 Cookie-authenticated writes are accepted only from `MARGAYA_CLIENT_URL`, `MARGAYA_API_URL` or a `CORS_ORIGINS` entry, so list every address people use to reach the web app. The API sends HSTS when `MARGAYA_API_URL` is `https://`; the bundled nginx sends it when the ingress passes `X-Forwarded-Proto: https`. An instance admin's API keys reach only the admin's own workspaces unless `ALLOW_INSTANCE_ADMIN_API_KEYS=true` is set through `extraEnv`.
@@ -568,20 +573,32 @@ If no instance admin can sign in, use the recovery CLI in the pod (see `ENVIRONM
 ```bash
 kubectl exec -it deploy/<release>-margaya -- node apps/api/dist/cli/admin.js promote-admin you@example.com
 ```
-### Pod Security Context
-On clusters with Pod Security Admission enforcement, set the following to satisfy the `restricted` policy:
-```yaml
-podSecurityContext:
-  runAsNonRoot: true
-  seccompProfile:
-    type: RuntimeDefault
+### Pod security
+The Margaya pod meets the Pod Security `restricted` policy by default: it runs as the image's user (uid 1001) with no privilege escalation, no Linux capabilities and the runtime's default seccomp profile, on a read-only root file system.
 
+The container writes a few files when it starts: it fills the web app's settings into its files and writes nginx's settings, pid file, temporary files and logs. With the read-only root, a `web-files` init container copies the web app and nginx's settings into writable `emptyDir` volumes, and `/tmp`, `/run`, `/var/cache/nginx`, `/var/lib/nginx/tmp` and `/var/log/nginx` are `emptyDir` volumes too. Uploads use their own volume as before. To use the image's own folders instead, set:
+```yaml
 margaya:
   securityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
+    readOnlyRootFilesystem: false
 ```
+The bundled PostgreSQL image starts as root, so it doesn't meet `restricted`; use an external database in namespaces that enforce it.
+
+### Network policy
+With `networkPolicy.enabled: true` the chart limits where the Margaya pod can connect (a network plugin that enforces policies is required). It allows DNS, the bundled PostgreSQL and public internet addresses, which sign-in providers, email, webhooks and AI need. It blocks private, shared, link-local and loopback ranges, so a webhook or integration URL can't reach services inside the cluster or the cloud metadata address. Allow anything internal Margaya must reach in `extraEgress`:
+```yaml
+networkPolicy:
+  enabled: true
+  extraEgress:
+    # An external PostgreSQL on an internal address.
+    - to:
+        - ipBlock:
+            cidr: 10.20.0.15/32
+      ports:
+        - port: 5432
+          protocol: TCP
+```
+Set `allowInternet: false` to allow only DNS, the bundled PostgreSQL and `extraEgress`.
 ### Registration Control
 By default, user registration is enabled. To disable new user registration:
 ```yaml

@@ -11,15 +11,51 @@ autoscaling:
   # targetMemoryUtilizationPercentage: 80
 # Pod configuration
 podAnnotations: {}
-# fsGroup lets the image's user (uid 1001) write to the uploads volume.
+# fsGroup lets the image's user (uid 1001) write to the uploads volume;
+# RuntimeDefault applies the container runtime's system-call filter.
 podSecurityContext:
   fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
 nodeSelector: {}
 tolerations: []
 affinity: {}
 topologySpreadConstraints: []
 imagePullSecrets: []
 enableServiceLinks: false
+# Optional egress NetworkPolicy for the Margaya pod (needs a network plugin
+# that enforces policies). It allows DNS, the bundled PostgreSQL and the
+# public internet (sign-in providers, email, webhooks, AI), and blocks
+# private, cluster and cloud metadata addresses, so a webhook or integration
+# URL can't reach internal services. List anything internal Margaya must
+# reach, such as an external database, Redis, S3 or SMTP relay, in
+# extraEgress.
+networkPolicy:
+  enabled: false
+  # Allow the public internet on any port. Set false to allow only DNS, the
+  # bundled PostgreSQL and extraEgress.
+  allowInternet: true
+  # Ranges treated as internal and blocked from allowInternet.
+  internalCidrs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 100.64.0.0/10
+    - 169.254.0.0/16
+    - 127.0.0.0/8
+  internalCidrsV6:
+    - fc00::/7
+    - fe80::/10
+    - ::1/128
+  # Extra egress rules, added as written. Example:
+  # extraEgress:
+  #   - to:
+  #       - ipBlock:
+  #           cidr: 10.20.0.15/32
+  #     ports:
+  #       - port: 5432
+  #         protocol: TCP
+  extraEgress: []
 # Service account configuration
 serviceAccount:
   create: true
@@ -78,7 +114,22 @@ margaya:
     # Defaults to Chart.appVersion when empty.
     tag: ""
     pullPolicy: IfNotPresent
-  securityContext: {}
+  # Runs as the image's own user with no way to gain privileges. With a
+  # read-only root file system, the chart mounts small writable folders where
+  # the container writes at start (the web app's settings, nginx's files and
+  # /tmp) and copies the web app into one of them. Set
+  # readOnlyRootFilesystem to false to use the image's own folders instead.
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
   service:
     type: ClusterIP
     port: 5173

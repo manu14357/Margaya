@@ -54,6 +54,10 @@ jobs:
             args: >-
               --set postgresql.auth.existingSecret=margaya-secrets
               --set margaya.env.authSecret=secure-auth-secret-at-least-32-characters
+          - name: network-policy
+            args: >-
+              --set networkPolicy.enabled=true
+              --set margaya.env.authSecret=secure-auth-secret-at-least-32-characters
 
     steps:
       - name: Checkout repository

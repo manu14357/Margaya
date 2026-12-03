@@ -1,0 +1,54 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "margaya.fullname" . }}
+  labels:
+    {{- include "margaya.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "margaya.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: margaya
+  policyTypes:
+    - Egress
+  egress:
+    # DNS, through the cluster's DNS service.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if .Values.postgresql.enabled }}
+    # The bundled PostgreSQL.
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "margaya.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: postgresql
+      ports:
+        - port: 5432
+          protocol: TCP
+    {{- end }}
+    {{- if .Values.networkPolicy.allowInternet }}
+    # The public internet, without internal and cloud metadata addresses.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            {{- with .Values.networkPolicy.internalCidrs }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+        - ipBlock:
+            cidr: ::/0
+            {{- with .Values.networkPolicy.internalCidrsV6 }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+    {{- end }}
+    {{- with .Values.networkPolicy.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
