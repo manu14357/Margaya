@@ -12033,7 +12033,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Açıq fonlarda tünd yazılı loqodan, tünd fonlarda isə açıq yazılı loqodan istifadə edin.",
-				"link": "Layihədən bəhs edəndə margaya.app saytına və ya GitHub repozitoriyasına keçid verin.",
+				"link": "Layihədən bəhs edəndə Margaya saytına və ya GitHub repozitoriyasına keçid verin.",
 				"name": "Mətnin içində adı böyük M hərfi ilə “Margaya” kimi yazın.",
 				"space": "Loqonun ətrafında ən azı ikonanın qulaqları qədər boş yer saxlayın."
 			},

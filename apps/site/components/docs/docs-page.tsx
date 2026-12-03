@@ -12,6 +12,7 @@ import {
   resolveDocLink,
 } from "@/lib/docs/source";
 import { siteLinks } from "@/lib/site-links";
+import { sitePath } from "@/lib/site-url";
 import {
   OperationEndpoint,
   OperationExamples,
@@ -69,7 +70,7 @@ function DocsFooter() {
     <footer className="docs-footer">
       <span>© {new Date().getFullYear()} Margaya</span>
       <span aria-hidden="true">·</span>
-      <a href="/">Home</a>
+      <a href={sitePath("/")}>Home</a>
       <span aria-hidden="true">·</span>
       <a
         href={
@@ -81,7 +82,7 @@ function DocsFooter() {
         AGPL-3.0 licence
       </a>
       <span aria-hidden="true">·</span>
-      <a href="/docs/platform/licensing">Licensing</a>
+      <a href={sitePath("/docs/platform/licensing")}>Licensing</a>
       <span aria-hidden="true">·</span>
       <a href={siteLinks.github} target="_blank" rel="noreferrer">
         GitHub
@@ -231,7 +232,7 @@ export function DocsPageView({ page }: { page: DocPage }) {
             {previous || next ? (
               <nav aria-label="Previous and next pages" className="docs-pager">
                 {previous ? (
-                  <a href={previous.href} className="docs-pager-link">
+                  <a href={sitePath(previous.href)} className="docs-pager-link">
                     <span className="docs-pager-label">
                       <ArrowLeft aria-hidden="true" className="size-3.5" />
                       Previous page
@@ -243,7 +244,7 @@ export function DocsPageView({ page }: { page: DocPage }) {
                 )}
                 {next ? (
                   <a
-                    href={next.href}
+                    href={sitePath(next.href)}
                     className="docs-pager-link sm:items-end sm:text-right"
                   >
                     <span className="docs-pager-label">

@@ -12208,7 +12208,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Utilisez le logotype sombre sur fond clair et le logotype clair sur fond sombre.",
-				"link": "Ajoutez un lien vers margaya.app ou le dépôt GitHub quand vous mentionnez le projet.",
+				"link": "Ajoutez un lien vers le site de Margaya ou le dépôt GitHub quand vous mentionnez le projet.",
 				"name": "Dans le texte courant, écrivez le nom « Margaya », avec un M majuscule.",
 				"space": "Laissez autour du logo un espace libre au moins aussi large que les oreilles de l'icône."
 			},

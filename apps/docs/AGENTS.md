@@ -8,6 +8,7 @@ Documentation content only: Mintlify-compatible MDX plus `docs.json`. There is n
 - Frontmatter is flat `key: value` lines. The site reads only `title` (required, or the build throws), `description`, `openapi` and `mode: landing`. Other Mintlify keys are ignored.
 - Folders named `drafts` and files ending in `.draft.mdx` are skipped unless `docs.json` lists them (`api-reference/endpoints/drafts/` only works because it is listed).
 - Links starting with `/` are relative to the docs root (`/core/functional/cycles`), as in Mintlify. Renames need a `redirects` entry in `docs.json`.
+- Link to a website page outside the docs with `site:/download` or `site:/free-forever`, never with a domain: the site can be published anywhere (`MARGAYA_SITE_URL`), and `site:` links follow it.
 - Only the components handled in `apps/site/lib/docs/markdown.ts` render: `Note`, `Info`, `Tip`, `Check`, `Warning`, `Danger`, `Steps`/`Step`, `Card`, `CardGroup`/`Columns`, `AccordionGroup`/`Accordion`, `Frame`, `Screenshot`, `Kbd`, `ButtonGroup`/`Button`, `CodeGroup`, `Tabs`/`Tab`. Anything else is dropped with a build warning.
 - Use the product terms from the root glossary (workspace, project, column, role).
 

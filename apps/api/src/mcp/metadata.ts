@@ -1,3 +1,5 @@
+import { docsUrl } from "../utils/docs-url";
+
 // OAuth discovery documents for the protected resources Margaya serves to
 // agents (the MCP endpoint and the A2A endpoint), and the resource indicator
 // check (RFC 8707) the authorization endpoints share.
@@ -45,7 +47,7 @@ export function protectedResourceMetadata(
     authorization_servers: [oauthIssuer(baseUrl)],
     bearer_methods_supported: ["header"],
     resource_name: resource === "mcp" ? "Margaya MCP" : "Margaya A2A",
-    resource_documentation: `https://margaya.app/docs/core/integrations/${resource}`,
+    resource_documentation: docsUrl(`/core/integrations/${resource}`),
   };
 }
 

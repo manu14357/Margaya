@@ -1,8 +1,7 @@
 import { getAllDocPages } from "@/lib/docs/source";
+import { SITE_URL as SITE } from "@/lib/site-url";
 
 export const dynamic = "force-static";
-
-const SITE = "https://margaya.app";
 
 export function GET() {
   const lastmod = new Date().toISOString();

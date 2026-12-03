@@ -12208,7 +12208,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Usa el logotipo oscuro sobre fondos claros y el claro sobre fondos oscuros.",
-				"link": "Enlaza a margaya.app o al repositorio de GitHub cuando menciones el proyecto.",
+				"link": "Enlaza al sitio web de Margaya o al repositorio de GitHub cuando menciones el proyecto.",
 				"name": "En el texto corrido, escribe el nombre como «Margaya», con M mayúscula.",
 				"space": "Deja alrededor del logotipo un margen libre al menos tan ancho como las orejas del icono."
 			},

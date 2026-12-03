@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { themeScript } from "@/lib/landing-theme";
+import { SITE_URL, sitePath, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const siteTitle =
@@ -15,7 +16,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://margaya.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: siteTitle,
     template: "%s | Margaya",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://margaya.app",
+    url: SITE_URL,
     siteName: "Margaya",
     title: siteTitle,
     description: siteDescription,
@@ -60,9 +61,9 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/apple-touch-icon.png",
+    icon: sitePath("/favicon.svg"),
+    shortcut: sitePath("/favicon.svg"),
+    apple: sitePath("/apple-touch-icon.png"),
   },
   category: "productivity",
   creator: "Margaya",
@@ -74,15 +75,15 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Margaya",
-    url: "https://margaya.app",
-    logo: "https://margaya.app/logo-512.png",
+    url: SITE_URL,
+    logo: siteUrl("/logo-512.png"),
     sameAs: ["https://github.com/manu14357/Margaya"],
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Margaya",
-    url: "https://margaya.app",
+    url: SITE_URL,
     inLanguage: "en",
   },
   {
@@ -92,8 +93,8 @@ const jsonLd = [
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Linux, macOS, Windows",
     description: siteDescription,
-    url: "https://margaya.app",
-    image: "https://margaya.app/og-image.png",
+    url: SITE_URL,
+    image: siteUrl("/og-image.png"),
     license: "https://github.com/manu14357/Margaya/blob/main/LICENSE",
   },
 ];

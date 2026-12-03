@@ -73,6 +73,8 @@ services:
     build:
       context: .
       dockerfile: apps/site/Dockerfile
+      args:
+        MARGAYA_SITE_URL: ${MARGAYA_PUBLIC_SITE_URL:-http://localhost:3001}
     ports:
       - "3001:3001"
     restart: unless-stopped

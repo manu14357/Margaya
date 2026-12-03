@@ -65,7 +65,7 @@ describe("site landing preferences", () => {
 
     await startLocale();
 
-    expect(fetchMock).toHaveBeenCalledWith("/landing-copy/de-DE.json");
+    expect(fetchMock).toHaveBeenCalledWith("/Margaya/landing-copy/de-DE.json");
     const state = getLocaleState();
     expect(state.locale).toBe("de-DE");
     expect(state.copy.home.nav.getStarted).toBe("Loslegen");
@@ -83,7 +83,7 @@ describe("site landing preferences", () => {
     resetLandingPrefs();
     localStorage.setItem(LOCALE_STORAGE_KEY, "ja-JP");
     await startLocale();
-    expect(fetchMock).toHaveBeenCalledWith("/landing-copy/ja-JP.json");
+    expect(fetchMock).toHaveBeenCalledWith("/Margaya/landing-copy/ja-JP.json");
     expect(getLocaleState().locale).toBe("ja-JP");
   });
 

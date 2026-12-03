@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import type { GuideShot } from "@/lib/guides";
+import { sitePath } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import { ScreenFrame } from "./screen-frame";
 
@@ -44,14 +45,14 @@ export function ProductShot({
         alt={shot.alt}
         className={cn(image, "dark:hidden")}
         height={light.height}
-        src={`/images/product/${shot.view}-light.png`}
+        src={sitePath(`/images/product/${shot.view}-light.png`)}
         width={light.width}
       />
       <Image
         alt={shot.alt}
         className={cn(image, "hidden dark:block")}
         height={dark.height}
-        src={`/images/product/${shot.view}-dark.png`}
+        src={sitePath(`/images/product/${shot.view}-dark.png`)}
         width={dark.width}
       />
     </ScreenFrame>

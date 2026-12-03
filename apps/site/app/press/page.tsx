@@ -28,6 +28,7 @@ import {
   pressUrl,
 } from "@/lib/press";
 import { pressScreenshots, pressWordmarkPngs } from "@/lib/press-assets";
+import { sitePath } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -153,7 +154,7 @@ export default function PressPage() {
             >
               <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
                 <a
-                  href={pressKitPath}
+                  href={sitePath(pressKitPath)}
                   download
                   className={cn(
                     "inline-flex h-12 items-center justify-center gap-3 rounded-lg border border-primary bg-primary px-5 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90",
@@ -283,7 +284,7 @@ export default function PressPage() {
                           )}
                         >
                           <Image
-                            src={logo.path}
+                            src={sitePath(logo.path)}
                             alt={copy.alt}
                             width={logo.width}
                             height={logo.height}
@@ -304,7 +305,7 @@ export default function PressPage() {
                           </code>
                           <div className="flex flex-wrap gap-2">
                             <a
-                              href={logo.path}
+                              href={sitePath(logo.path)}
                               download
                               aria-label={`${press.download}: ${copy.name}`}
                               className={ACTION}
@@ -319,7 +320,7 @@ export default function PressPage() {
                             />
                             {png ? (
                               <a
-                                href={png.path}
+                                href={sitePath(png.path)}
                                 download
                                 aria-label={`${press.downloadPng}: ${copy.name}`}
                                 className={ACTION}

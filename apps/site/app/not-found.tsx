@@ -7,13 +7,15 @@ import {
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
 import { featurePageList, featurePath } from "@/lib/features";
+import { GITHUB_URL } from "@/lib/legal/types";
 import { siteLinks } from "@/lib/site-links";
+import { sitePath } from "@/lib/site-url";
 
 // One <title> only: the layout's template turns this into "Page not found | Margaya".
 export const metadata: Metadata = {
   title: "Page not found",
   description:
-    "This address doesn't lead to a page on margaya.app. Find what you were looking for in the docs, the feature pages or the guides.",
+    "This address doesn't lead to a page on this website. Find what you were looking for in the docs, the feature pages or the guides.",
   robots: { index: false, follow: true },
 };
 
@@ -21,7 +23,7 @@ const links: FinderLink[] = [
   {
     label: "Home",
     hint: "What Margaya is, in one page",
-    href: "/",
+    href: sitePath("/"),
     group: "Site",
     keywords: "start landing overview",
   },
@@ -29,7 +31,7 @@ const links: FinderLink[] = [
     // The "Docs" feature is project pages; say so, next to the real docs.
     label: page.slug === "docs" ? "Pages" : page.copy.eyebrow,
     hint: page.copy.metaTitle,
-    href: featurePath(page.slug),
+    href: sitePath(featurePath(page.slug)),
     group: "Features",
   })),
   {
@@ -56,7 +58,7 @@ const links: FinderLink[] = [
   {
     label: "Guides",
     hint: "Step-by-step setups and how-tos",
-    href: "/guides",
+    href: sitePath("/guides"),
     group: "Site",
     keywords: "how to tutorial docker sso mcp",
   },
@@ -76,7 +78,7 @@ const shortcuts = [
     icon: House,
     label: "Home",
     body: "Start from the top.",
-    href: "/",
+    href: sitePath("/"),
   },
   {
     icon: BookOpen,
@@ -88,7 +90,7 @@ const shortcuts = [
     icon: LayoutGrid,
     label: "Features",
     body: "Planning, views, pages and more.",
-    href: featurePath("plan"),
+    href: sitePath(featurePath("plan")),
   },
 ];
 
@@ -145,7 +147,7 @@ export default function NotFound() {
             Followed a broken link from our site?{" "}
             <a
               className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
-              href="mailto:support@margaya.app"
+              href={`${GITHUB_URL}/issues`}
             >
               Let us know
             </a>{" "}

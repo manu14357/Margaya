@@ -1,4 +1,7 @@
-export const DEFAULT_PUBLIC_SITE_URL = "https://margaya.app";
+// Margaya has no domain of its own: this is the project's GitHub Pages
+// site. Keep it in step with DEFAULT_SITE_URL in apps/site/lib/site-url.ts;
+// a site test checks they match.
+export const DEFAULT_PUBLIC_SITE_URL = "https://manu14357.github.io/Margaya";
 
 /**
  * The public website, which also serves the documentation at /docs.

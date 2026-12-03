@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/site-url";
+
 export function JsonLd({ data }: { data: unknown }) {
   return (
     <script
@@ -28,7 +30,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `https://margaya.app${item.path}`,
+      item: siteUrl(item.path),
     })),
   };
 }

@@ -59,7 +59,7 @@ describe("SiteLandingProviders", () => {
     await waitFor(() =>
       expect(screen.getAllByText("Loslegen").length).toBeGreaterThan(0),
     );
-    expect(fetch).toHaveBeenCalledWith("/landing-copy/de-DE.json");
+    expect(fetch).toHaveBeenCalledWith("/Margaya/landing-copy/de-DE.json");
     expect(document.documentElement.lang).toBe("de-DE");
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("de-DE");
     expect(

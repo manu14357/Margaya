@@ -10,6 +10,7 @@ import {
   type LegalDocument,
   legalChrome,
 } from "@/lib/legal/types";
+import { sitePath } from "@/lib/site-url";
 
 const INLINE = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)|`(.+?)`/g;
 
@@ -32,7 +33,7 @@ function Inline({ text }: { text: string }) {
       parts.push(
         <a
           key={index}
-          href={href}
+          href={sitePath(href)}
           {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
           className="rounded-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-4 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -126,7 +127,7 @@ export function LegalPage({
                 <p>
                   {legalChrome.related}:{" "}
                   <a
-                    href={related.href}
+                    href={sitePath(related.href)}
                     className="rounded-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-4 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {related.label}

@@ -9,6 +9,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { SiteLandingProviders } from "@/components/landing/site-landing";
 import { siteLinks } from "@/lib/site-links";
+import { sitePath } from "@/lib/site-url";
 import { DocsSearch } from "./docs-search";
 
 export type DocsHeaderTab = { tab: string; href: string; active: boolean };
@@ -42,7 +43,7 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
         <div className="docs-header-inner">
           <div className="flex min-w-0 items-center gap-2">
             <a
-              href="/"
+              href={sitePath("/")}
               aria-label="Margaya home"
               className="docs-focus flex h-8 shrink-0 items-center rounded-sm"
             >
@@ -50,7 +51,7 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
             </a>
             <span aria-hidden="true" className="h-4 w-px bg-border" />
             <a
-              href="/docs"
+              href={sitePath("/docs")}
               className="docs-focus rounded-sm font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
             >
               Docs
@@ -60,7 +61,7 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
             {tabs.map((tab) => (
               <a
                 key={tab.tab}
-                href={tab.href}
+                href={sitePath(tab.href)}
                 aria-current={tab.active ? "page" : undefined}
                 className="docs-top-link"
               >
@@ -124,14 +125,14 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
               {tabs.map((tab) => (
                 <a
                   key={tab.tab}
-                  href={tab.href}
+                  href={sitePath(tab.href)}
                   aria-current={tab.active ? "page" : undefined}
                   className="docs-sheet-link"
                 >
                   {tab.tab}
                 </a>
               ))}
-              <a href="/" className="docs-sheet-link">
+              <a href={sitePath("/")} className="docs-sheet-link">
                 Margaya home
               </a>
             </nav>

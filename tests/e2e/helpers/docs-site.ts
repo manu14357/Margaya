@@ -6,8 +6,11 @@ import { REPO_ROOT } from "./env";
 // Helpers for the opt-in docs-site project: the public site (apps/site on
 // :3001) and the documentation sources it links to (apps/docs).
 
-/** Production origin that absolute metadata URLs (og:image, sitemap) use. */
-export const SITE_ORIGIN = "https://margaya.app";
+/**
+ * Origin that absolute metadata URLs (og:image, sitemap) use: `next dev`
+ * builds the site for its own address unless MARGAYA_SITE_URL says otherwise.
+ */
+export const SITE_ORIGIN = "http://localhost:3001";
 /** Path prefix the site links documentation under. */
 export const DOCS_PREFIX = "/docs";
 export const DOCS_DIR = path.join(REPO_ROOT, "apps", "docs");

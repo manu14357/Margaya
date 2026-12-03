@@ -1,3 +1,4 @@
+import { SITE_HOST } from "../site-url";
 import { COMMERCIAL_EMAIL, GITHUB_URL, type LegalDocument } from "./types";
 
 // English only, like the other long-form site pages. Keep every statement
@@ -26,7 +27,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "This policy covers this website, **margaya.app**, including the documentation, run by the Margaya maintainers (“we”). It also explains what the Margaya software does with data when you run it yourself.",
+          text: `This policy covers this website, **${SITE_HOST}**, including the documentation, run by the Margaya maintainers (“we”). It also explains what the Margaya software does with data when you run it yourself.`,
         },
         {
           type: "p",
@@ -59,7 +60,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "margaya.app is a static site. It sets no cookies and loads no analytics, advertising or tracking scripts. Fonts are served from the site itself, not from a third-party font service.",
+          text: "This website is a static site. It sets no cookies and loads no analytics, advertising or tracking scripts. Fonts are served from the site itself, not from a third-party font service.",
         },
         {
           type: "p",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuidePage } from "@/components/landing/guide-page";
 import { guideList, guidePath, guides } from "@/lib/guides";
+import { siteUrl } from "@/lib/site-url";
 
 // `output: "export"` can only serve the generated params; anything else is a 404.
 export const dynamicParams = false;
@@ -29,7 +30,7 @@ export async function generateMetadata({
       type: "article",
       title: `${data.title} | Margaya`,
       description: data.description,
-      url: `https://margaya.app${guidePath(data.slug)}`,
+      url: siteUrl(guidePath(data.slug)),
       modifiedTime: data.updatedOn,
       section: "Guides",
     },

@@ -12033,7 +12033,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Açık arka planlarda koyu yazı logosunu, koyu arka planlarda açık olanı kullanın.",
-				"link": "Projeden bahsederken margaya.app adresine veya GitHub deposuna bağlantı verin.",
+				"link": "Projeden bahsederken Margaya web sitesine veya GitHub deposuna bağlantı verin.",
 				"name": "Metin içinde adı büyük M ile “Margaya” olarak yazın.",
 				"space": "Logonun çevresinde en az simgenin kulakları genişliğinde boşluk bırakın."
 			},

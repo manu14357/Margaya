@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { sitePath } from "../site-url";
 import { findOperation } from "./openapi";
 
 // The documentation lives in apps/docs (Mintlify-compatible MDX plus docs.json)
@@ -295,6 +296,9 @@ export function getDocNeighbours(page: DocPage): {
  * same-page anchors are returned unchanged.
  */
 export function resolveDocLink(fromId: string, href: string): string {
+  // "site:/download" links a website page outside the docs, wherever the
+  // site is published, so the docs never name a domain.
+  if (href.startsWith("site:/")) return sitePath(href.slice("site:".length));
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) return href;
   if (href.startsWith("#")) return href;
   const hashAt = href.indexOf("#");
@@ -315,9 +319,11 @@ export function resolveDocLink(fromId: string, href: string): string {
   if (target === "" || target === ".") target = "index";
   target = redirects.get(target) ?? target;
   // Static files next to the docs, such as openapi.json.
-  if (/\.[a-z0-9]+$/i.test(target)) return `${DOCS_BASE}/${target}${hash}`;
+  if (/\.[a-z0-9]+$/i.test(target)) {
+    return sitePath(`${DOCS_BASE}/${target}${hash}`);
+  }
   if (!pages.has(target) && pages.has(`${target}/index`)) {
     target = `${target}/index`;
   }
-  return `${docsHref(target)}${hash}`;
+  return sitePath(`${docsHref(target)}${hash}`);
 }

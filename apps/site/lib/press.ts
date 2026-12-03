@@ -1,14 +1,14 @@
 import messages from "../../../i18n/en-US.json";
+import { siteUrl } from "./site-url";
 
 // The press page is English-only; its copy is the canonical locale's `press`.
 export const press = messages.press;
 
-const ORIGIN = "https://margaya.app";
 const REPOSITORY = "https://github.com/manu14357/Margaya";
 
 /** Press assets are linked by their permanent, absolute address. */
 export function pressUrl(path: string) {
-  return new URL(path, ORIGIN).toString();
+  return siteUrl(path);
 }
 
 export const pressKitPath = "/press/margaya-press-kit.zip";

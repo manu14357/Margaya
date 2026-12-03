@@ -1,8 +1,7 @@
+import { SITE_URL as SITE } from "@/lib/site-url";
 export const dynamic = "force-static";
 
 // /docs/sitemap.xml is served by app/docs/sitemap.xml/route.ts.
-
-const SITE = "https://margaya.app";
 
 export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

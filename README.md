@@ -14,9 +14,9 @@
 
 <div align="center">
   <h3>
-    <a href="https://margaya.app/docs/core">Quick Start</a>
+    <a href="https://manu14357.github.io/Margaya/docs/core">Quick Start</a>
     <span> | </span>
-    <a href="https://margaya.app">Website</a>
+    <a href="https://manu14357.github.io/Margaya">Website</a>
   </h3>
 </div>
 
@@ -125,7 +125,7 @@ Works with Claude, or with your own local model through any OpenAI-compatible se
 - An **instance admin** area for server-wide settings
 - **In-app feedback**: Send feedback any time, an optional, rarely shown survey, and charts for admins; it never leaves your server
 - A **health page**, opt-in **Prometheus metrics**, request IDs and an opt-in update notice for operators
-- **Signed releases:** signed images and Helm chart, build provenance and SBOMs you can [verify](https://margaya.app/docs/core/installation/verify-a-release)
+- **Signed releases:** signed images and Helm chart, build provenance and SBOMs you can [verify](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release)
 
 ### For everyone
 
@@ -233,9 +233,9 @@ volumes:
 
 Inside Docker Compose, Margaya reaches PostgreSQL at the hostname `postgres`, and the database is not exposed outside the Compose network. If you run the API on your host for development, add a loopback-only mapping (`127.0.0.1:5432:5432`) and set `DATABASE_URL` to match.
 
-**Upgrading an install whose compose file has no `uploads_data` volume?** Your uploaded files are inside the container, and recreating it deletes them. [Move them first](https://margaya.app/docs/core/installation/migration#move-uploads-onto-a-volume).
+**Upgrading an install whose compose file has no `uploads_data` volume?** Your uploaded files are inside the container, and recreating it deletes them. [Move them first](https://manu14357.github.io/Margaya/docs/core/installation/migration#move-uploads-onto-a-volume).
 
-Back up the database, uploads and secrets together. See [Backup and restore](https://margaya.app/docs/core/installation/backup-and-restore).
+Back up the database, uploads and secrets together. See [Backup and restore](https://manu14357.github.io/Margaya/docs/core/installation/backup-and-restore).
 
 ### What you need
 
@@ -249,13 +249,13 @@ Back up the database, uploads and secrets together. See [Backup and restore](htt
 - **Kubernetes:** use the [Helm chart](./charts/margaya/README.md).
 - **Separate API and web:** use the `ghcr.io/manu14357/api` and `ghcr.io/manu14357/web` images.
 
-See the [documentation](https://margaya.app/docs/core) for every environment variable, reverse proxy examples and troubleshooting.
+See the [documentation](https://manu14357.github.io/Margaya/docs/core) for every environment variable, reverse proxy examples and troubleshooting.
 
 ## MCP Server
 
 Every Margaya instance has a built-in MCP endpoint at `/api/mcp`, so AI tools like Claude and Cursor can manage your tasks, projects and labels. For stdio clients, use the [@margaya/mcp](https://www.npmjs.com/package/@margaya/mcp) package: `npx -y @margaya/mcp`.
 
-See the [MCP guide](https://margaya.app/docs/core/integrations/mcp).
+See the [MCP guide](https://manu14357.github.io/Margaya/docs/core/integrations/mcp).
 
 ## Development
 
@@ -274,7 +274,7 @@ You need Node.js 24 or newer and pnpm 10. See the [Environment Setup Guide](ENVI
 ## Community
 
 - **[GitHub Issues](https://github.com/manu14357/Margaya/issues)**: bug reports and feature requests
-- **[Documentation](https://margaya.app/docs/core)**: guides, API docs and tutorials
+- **[Documentation](https://manu14357.github.io/Margaya/docs/core)**: guides, API docs and tutorials
 
 ## Contributing
 
@@ -285,6 +285,6 @@ Bug reports, ideas, docs fixes and code are all welcome. See [CONTRIBUTING.md](C
 Margaya is dual-licensed.
 
 - **Open source:** [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Free to use, change and self-host. If you change Margaya and let people use it over a network, you must share your changes under the AGPL.
-- **Commercial:** to use Margaya without the AGPL's conditions (keep changes private, build it into a closed product, host it for customers without publishing source), you need a commercial license. See the [Licensing guide](https://margaya.app/docs/platform/licensing), [COMMERCIAL.md](COMMERCIAL.md), or email [manoharchoppa6@gmail.com](mailto:manoharchoppa6@gmail.com).
+- **Commercial:** to use Margaya without the AGPL's conditions (keep changes private, build it into a closed product, host it for customers without publishing source), you need a commercial license. See the [Licensing guide](https://manu14357.github.io/Margaya/docs/platform/licensing), [COMMERCIAL.md](COMMERCIAL.md), or email [manoharchoppa6@gmail.com](mailto:manoharchoppa6@gmail.com).
 
 The "Margaya" name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). Contributions are accepted under the [CLA](CLA.md). The `@margaya/mcp` package stays under the MIT License, and versions released before 2026-11-03 keep the MIT License they were published under.

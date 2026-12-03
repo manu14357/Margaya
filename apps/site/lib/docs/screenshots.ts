@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { sitePath } from "../site-url";
 import { escapeHtml } from "./highlight";
 
 // Product screenshots on docs pages. scripts/docs-shots/capture.mjs writes
@@ -89,7 +90,7 @@ export function screenshotHtml(
     return `<p class="docs-shot-missing" role="alert">Missing screenshot: ${escapeHtml(name ?? "")}</p>`;
   }
   const alt = escapeHtml(attributes.alt ?? "");
-  const image = `<img class="docs-shot-img" src="${escapeHtml(docsShotUrl(name as string, shot))}" alt="${alt}" width="${shot.width}" height="${shot.height}" loading="lazy" decoding="async" />`;
+  const image = `<img class="docs-shot-img" src="${escapeHtml(sitePath(docsShotUrl(name as string, shot)))}" alt="${alt}" width="${shot.width}" height="${shot.height}" loading="lazy" decoding="async" />`;
   const caption = attributes.caption
     ? `<figcaption>${escapeHtml(attributes.caption)}</figcaption>`
     : "";

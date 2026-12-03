@@ -298,7 +298,7 @@ margaya:
   # extraEnv entries are appended after chart-defined vars; duplicate names override.
   extraEnv: []
   # extraEnv:
-  #   # Public website and docs (<url>/docs) the app links to; default https://margaya.app
+  #   # Public website and docs (<url>/docs) the app links to; default https://manu14357.github.io/Margaya
   #   - name: MARGAYA_PUBLIC_SITE_URL
   #     value: "https://www.example.com"
   #   - name: CUSTOM_OAUTH_DISCOVERY_URL

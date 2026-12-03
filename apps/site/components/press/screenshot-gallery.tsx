@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/components/landing/copy-button";
 import type { PressScreenshot } from "@/lib/press";
+import { sitePath } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 export type GalleryCopy = {
@@ -62,7 +63,7 @@ function Actions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <a
-        href={asset.path}
+        href={sitePath(asset.path)}
         download={fileName(asset.path)}
         className={ACTION}
         aria-label={`${copy.download}: ${asset.title}`}
@@ -143,7 +144,7 @@ export function ScreenshotGallery({
               )}
             >
               <Image
-                src={asset.path}
+                src={sitePath(asset.path)}
                 alt=""
                 width={asset.width}
                 height={asset.height}
@@ -211,7 +212,7 @@ export function ScreenshotGallery({
             </div>
             <div className="relative bg-muted/40">
               <Image
-                src={current.path}
+                src={sitePath(current.path)}
                 alt={current.title}
                 width={current.width}
                 height={current.height}

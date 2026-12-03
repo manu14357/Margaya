@@ -40,7 +40,7 @@
 		"targets": ["nsis", "msi", "dmg", "app", "appimage", "deb", "rpm"],
 		"createUpdaterArtifacts": true,
 		"publisher": "Margaya",
-		"homepage": "https://margaya.app",
+		"homepage": "https://manu14357.github.io/Margaya",
 		"category": "Productivity",
 		"shortDescription": "Margaya Desktop",
 		"longDescription": "Margaya Desktop opens your Margaya servers in their own windows, with native notifications, a quick-add shortcut and sign-in through your browser.",

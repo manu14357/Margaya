@@ -2,7 +2,7 @@
 
 Margaya is open source under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). It is also available under a **commercial licence** for organisations that want to use it without the AGPL's conditions.
 
-This page is a plain-language summary; the [Licensing guide](https://margaya.app/docs/platform/licensing) has more detail and an FAQ. The [LICENSE](LICENSE) file and your commercial agreement are what apply.
+This page is a plain-language summary; the [Licensing guide](https://manu14357.github.io/Margaya/docs/platform/licensing) has more detail and an FAQ. The [LICENSE](LICENSE) file and your commercial agreement are what apply.
 
 ## Free under the AGPL
 

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { docsUrl } from "../utils/docs-url";
 import type { AskItem } from "./retrieve";
 
 // Margaya's own documentation (apps/docs/core) as Ask context, so "how do I
@@ -33,14 +34,6 @@ function docsDir(): string {
   // The API runs from apps/api (dev, tests and the images); the guides sit
   // next to it in apps/docs/core.
   return path.resolve(process.cwd(), "../docs/core");
-}
-
-/** The public docs site the citations link to. */
-function docsBaseUrl(): string {
-  return (process.env.MARGAYA_DOCS_URL ?? "https://margaya.app/docs").replace(
-    /\/+$/,
-    "",
-  );
 }
 
 // Words people use for what the guides call something else.
@@ -225,7 +218,7 @@ const HOW_TO =
  */
 export function docsItems(question: string): AskItem[] {
   if (!HOW_TO.test(question) && !/\bmargaya\b/i.test(question)) return [];
-  const base = docsBaseUrl();
+  const base = docsUrl();
   const hits = searchDocs(question);
   const items: AskItem[] = hits.map((section, index) => {
     const ref = `D:${index + 1}`;

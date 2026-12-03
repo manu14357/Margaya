@@ -6951,7 +6951,7 @@
 				"contrast": "Use the dark wordmark on light backgrounds and the light wordmark on dark ones.",
 				"space": "Leave clear space around the logo at least as wide as the icon's ears.",
 				"name": "Write the name as “Margaya”, with a capital M, in running text.",
-				"link": "Link to margaya.app or the GitHub repository when you mention the project."
+				"link": "Link to the Margaya website or the GitHub repository when you mention the project."
 			},
 			"dont": {
 				"distort": "Stretch, rotate, outline or add effects to the logo.",

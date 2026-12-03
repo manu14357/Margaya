@@ -21,8 +21,8 @@ import { Navbar } from "@/components/landing/navbar";
 import { Toc, TocDisclosure, type TocEntry } from "@/components/landing/toc";
 import type { Guide, GuideStep } from "@/lib/guides";
 import { countSteps, guidePath, guideTopics } from "@/lib/guides";
+import { SITE_URL as SITE, sitePath } from "@/lib/site-url";
 
-const SITE = "https://margaya.app";
 const LINK =
   "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4";
 
@@ -224,7 +224,7 @@ export function GuidePage({ data }: { data: Guide }) {
                 <li>
                   <a
                     className={`inline-flex items-center gap-1.5 ${LINK}`}
-                    href="/guides"
+                    href={sitePath("/guides")}
                   >
                     <ArrowLeft aria-hidden="true" className="size-3.5" />
                     Guides
@@ -234,7 +234,10 @@ export function GuidePage({ data }: { data: Guide }) {
                   <>
                     <li aria-hidden="true">/</li>
                     <li>
-                      <a className={LINK} href={`/guides#${topic.id}`}>
+                      <a
+                        className={LINK}
+                        href={sitePath(`/guides#${topic.id}`)}
+                      >
                         {topic.label}
                       </a>
                     </li>
@@ -346,7 +349,7 @@ export function GuidePage({ data }: { data: Guide }) {
                               {item.href ? (
                                 <a
                                   className="underline decoration-border underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
-                                  href={item.href}
+                                  href={sitePath(item.href)}
                                 >
                                   {item.name}
                                 </a>
@@ -425,7 +428,7 @@ export function GuidePage({ data }: { data: Guide }) {
                       <li key={link.href}>
                         <a
                           className="group flex h-full flex-col rounded-xl border border-border/80 p-5 transition-colors hover:border-foreground/25 hover:bg-card focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-                          href={link.href}
+                          href={sitePath(link.href)}
                         >
                           <span className="flex items-start justify-between gap-3 font-medium text-sm">
                             {link.label}

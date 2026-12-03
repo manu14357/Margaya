@@ -10,14 +10,13 @@ keywords:
   - task-management
   - productivity
   - collaboration
-home: https://margaya.app
+home: https://manu14357.github.io/Margaya
 sources:
   - https://github.com/manu14357/Margaya
 icon: https://raw.githubusercontent.com/manu14357/Margaya/main/apps/web/public/web-app-manifest-512x512.png
 maintainers:
   - name: Margaya Team
     url: https://github.com/manu14357
-    email: info@margaya.app
 annotations:
   artifacthub.io/license: AGPL-3.0-only
   artifacthub.io/containsSecurityUpdates: "false"

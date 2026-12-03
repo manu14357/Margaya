@@ -1,10 +1,10 @@
 import manifest from "../public/images/product/manifest.json";
+import { siteUrl } from "./site-url";
 
 // The product screenshots in press order (each view light, then dark), read
 // from the manifest that scripts/press/capture.mjs writes, so the press page
 // and the press kit zip never drift from the files on disk.
 
-const ORIGIN = "https://margaya.app";
 const DIRECTORY = "/images/product";
 
 export type PressScreenshotAsset = {
@@ -35,14 +35,14 @@ export const pressScreenshots: PressScreenshotAsset[] =
       width: shot.width,
       height: shot.height,
       format: "PNG",
-      href: new URL(path, ORIGIN).toString(),
+      href: siteUrl(path),
     };
   });
 
 /** The press kit archive that bundles logos, these screenshots and brand notes. */
 export const pressKitAsset = {
   path: "/press/margaya-press-kit.zip",
-  href: `${ORIGIN}/press/margaya-press-kit.zip`,
+  href: siteUrl("/press/margaya-press-kit.zip"),
 };
 
 /** Raster wordmarks rendered from the SVG logos (4x, transparent). */
@@ -52,13 +52,13 @@ export const pressWordmarkPngs = [
     surface: "light",
     width: 1800,
     height: 416,
-    href: `${ORIGIN}/press/logos/margaya-wordmark-dark.png`,
+    href: siteUrl("/press/logos/margaya-wordmark-dark.png"),
   },
   {
     path: "/press/logos/margaya-wordmark-light.png",
     surface: "dark",
     width: 1800,
     height: 416,
-    href: `${ORIGIN}/press/logos/margaya-wordmark-light.png`,
+    href: siteUrl("/press/logos/margaya-wordmark-light.png"),
   },
 ] as const;

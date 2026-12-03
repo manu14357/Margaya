@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseCodeMeta } from "./highlight";
-import { renderDocMarkdown } from "./markdown";
+import { renderDocMarkdown, renderInlineMarkdown } from "./markdown";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -150,7 +150,7 @@ describe("cards and frames", () => {
     expect(html).toContain('<div class="docs-card-group" data-cols="3">');
     expect(html).toContain('<span class="docs-card-icon"><svg');
     expect(html).toContain(
-      '<a class="docs-card-link" href="/core/index">Install</a>',
+      '<a class="docs-card-link" href="/Margaya/core/index">Install</a>',
     );
     expect(html).toContain("Get started");
   });
@@ -167,5 +167,21 @@ describe("cards and frames", () => {
     expect(render("Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>.")).toContain(
       "<p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>",
     );
+  });
+});
+
+// vitest.config.ts publishes the site under /Margaya.
+describe("links on a site with a base path", () => {
+  it("prefixes site links in API descriptions, not outside ones", () => {
+    const html = renderInlineMarkdown(
+      "See [Authentication](/docs/api-reference/authentication) or [RFC](https://example.com).",
+    );
+    expect(html).toContain('href="/Margaya/docs/api-reference/authentication"');
+    expect(html).toContain('href="https://example.com"');
+  });
+
+  it("prefixes site links in markdown rendered without a resolver", () => {
+    const { html } = renderDocMarkdown("[Download](/download)");
+    expect(html).toContain('href="/Margaya/download"');
   });
 });

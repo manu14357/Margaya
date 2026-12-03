@@ -26,7 +26,7 @@ describe("Ask documentation", () => {
       kind: "web",
       ref: "D:1",
       dataTier: "public",
-      url: "https://margaya.app/docs/core/functional/ai-setup",
+      url: "https://manu14357.github.io/Margaya/docs/core/functional/ai-setup",
     });
     expect(items[0]?.text).toContain("Margaya documentation: AI Setup");
     // The last item lists the guides, so "what's documented?" is answerable.

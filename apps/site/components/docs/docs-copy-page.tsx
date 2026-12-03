@@ -2,8 +2,7 @@
 
 import { ArrowUpRight, Check, ChevronDown, Copy, FileText } from "lucide-react";
 import { useId, useRef, useState } from "react";
-
-const SITE = "https://margaya.app";
+import { SITE_URL as SITE, sitePath } from "@/lib/site-url";
 
 // Assistants offered in the menu. Each link carries only a prompt with the
 // page's public Markdown URL; nothing is sent until the reader follows it.
@@ -46,7 +45,9 @@ export function DocsCopyPage({ markdownHref }: { markdownHref: string }) {
 
   const copy = async () => {
     menuRef.current?.hidePopover?.();
-    setState((await copyMarkdown(markdownHref)) ? "copied" : "failed");
+    setState(
+      (await copyMarkdown(sitePath(markdownHref))) ? "copied" : "failed",
+    );
     window.setTimeout(() => setState("idle"), 1500);
   };
 
@@ -97,7 +98,7 @@ export function DocsCopyPage({ markdownHref }: { markdownHref: string }) {
           Copy as Markdown
         </button>
         <a
-          href={markdownHref}
+          href={sitePath(markdownHref)}
           target="_blank"
           rel="noreferrer"
           className="docs-menu-item"

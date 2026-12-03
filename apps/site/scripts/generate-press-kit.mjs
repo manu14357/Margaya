@@ -19,6 +19,11 @@ const messages = JSON.parse(
   readFileSync(join(repo, "i18n/en-US.json"), "utf8"),
 );
 const press = messages.press;
+// The website's address, as in lib/site-url.ts (MARGAYA_SITE_URL or the
+// project's GitHub Pages site).
+const website = (
+  process.env.MARGAYA_SITE_URL?.trim() || "https://manu14357.github.io/Margaya"
+).replace(/\/+$/, "");
 
 const WORDMARK_PNGS = [
   ["logo-dark.svg", "press/logos/margaya-wordmark-dark.png"],
@@ -180,8 +185,8 @@ function buildReadme() {
 
 ${wrap(press.boilerplate.short.text)}
 
-Website     https://margaya.app
-Press page  https://margaya.app/press
+Website     ${website}
+Press page  ${website}/press
 GitHub      https://github.com/manu14357/Margaya
 Licence     ${press.facts.licence.value}
 

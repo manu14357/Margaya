@@ -6,6 +6,7 @@ import {
 } from "@margaya/landing";
 import { landing as englishCopy } from "./landing";
 import { applyTheme, isLandingTheme, THEME_STORAGE_KEY } from "./landing-theme";
+import { sitePath } from "./site-url";
 
 // The visitor's language and theme on the public site. The pages are
 // exported as English HTML (that is what search engines index); a chosen
@@ -77,7 +78,7 @@ function loadCopy(locale: string): Promise<LandingCopy> {
   if (locale === DEFAULT_LOCALE) return Promise.resolve(englishCopy);
   let pending = bundles.get(locale);
   if (!pending) {
-    pending = fetch(`/landing-copy/${locale}.json`)
+    pending = fetch(sitePath(`/landing-copy/${locale}.json`))
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<unknown>;

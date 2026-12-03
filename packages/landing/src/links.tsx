@@ -35,6 +35,11 @@ export type LandingLinks = {
    * Optional: a link that is not given is left out.
    */
   site?: Partial<Record<LandingSiteLink, string>>;
+  /**
+   * Put in front of the files both apps serve from `public/` (the logos),
+   * for a site published under a path such as "/Margaya". Default "".
+   */
+  assetBase?: string;
 };
 
 export type LandingSiteLink =
@@ -88,6 +93,11 @@ export function useLandingLinks(): LandingLinks {
     throw new Error("useLandingLinks must be used inside LandingLinksProvider");
   }
   return value.links;
+}
+
+/** A file from the host's `public/` folder, with the host's asset base. */
+export function useLandingAsset(path: string): string {
+  return `${useContext(LandingLinksContext)?.links.assetBase ?? ""}${path}`;
 }
 
 /**

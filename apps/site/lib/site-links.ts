@@ -1,36 +1,41 @@
 import type { LandingLinks } from "@margaya/landing";
 import { featurePath } from "@/lib/features";
+import { BASE_PATH, sitePath } from "@/lib/site-url";
 
 const GITHUB_URL = "https://github.com/manu14357/Margaya";
 
-/** Every href the shared landing components render on the public site. */
+/**
+ * Every href the shared landing components render on the public site, with
+ * the base path in front (see lib/site-url.ts).
+ */
 export const siteLinks: LandingLinks = {
-  home: "/",
+  home: sitePath("/"),
   // There is no hosted service, so "Get started" leads to the self-host
   // guide and the navbar leaves out Sign in.
-  signUp: "/docs/core/installation",
-  selfHost: "/docs/core/installation",
-  docs: "/docs/core",
-  apiReference: "/docs/api-reference/introduction",
+  signUp: sitePath("/docs/core/installation"),
+  selfHost: sitePath("/docs/core/installation"),
+  docs: sitePath("/docs/core"),
+  apiReference: sitePath("/docs/api-reference/introduction"),
   github: GITHUB_URL,
   features: {
-    plan: featurePath("plan"),
-    views: featurePath("views"),
-    ai: featurePath("ai"),
-    docs: featurePath("docs"),
-    automate: featurePath("automate"),
-    selfHost: featurePath("self-host"),
+    plan: sitePath(featurePath("plan")),
+    views: sitePath(featurePath("views")),
+    ai: sitePath(featurePath("ai")),
+    docs: sitePath(featurePath("docs")),
+    automate: sitePath(featurePath("automate")),
+    selfHost: sitePath(featurePath("self-host")),
   },
   site: {
-    download: "/download",
+    download: sitePath("/download"),
     changelog: `${GITHUB_URL}/releases`,
     roadmap: `${GITHUB_URL}/issues`,
-    guides: "/guides",
-    press: "/press",
-    privacy: "/privacy",
-    terms: "/terms",
-    freeForever: "/free-forever",
+    guides: sitePath("/guides"),
+    press: sitePath("/press"),
+    privacy: sitePath("/privacy"),
+    terms: sitePath("/terms"),
+    freeForever: sitePath("/free-forever"),
     license: `${GITHUB_URL}/blob/main/LICENSE`,
     commercial: `${GITHUB_URL}/blob/main/COMMERCIAL.md`,
   },
+  assetBase: BASE_PATH,
 };

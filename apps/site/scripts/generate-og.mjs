@@ -59,7 +59,7 @@ const html = `<!doctype html><html><head><style>
     border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 24px 60px -12px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.06); background: #fff; }
   .shot img { width: 100%; display: block; }
   </style></head><body>
-  <div class="top">${logo}<div class="url">margaya.app</div></div>
+  <div class="top">${logo}<div class="url">github.com/manu14357/Margaya</div></div>
   <h1>${escapeXml(hero.title)} <span>${escapeXml(hero.titleAccent)}</span></h1>
   <div class="shot"><img src="${board}" alt=""></div>
   </body></html>`;

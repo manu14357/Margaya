@@ -11,6 +11,7 @@ import {
   getFeaturePage,
   isFeatureSlug,
 } from "@/lib/features";
+import { siteUrl } from "@/lib/site-url";
 
 // `output: "export"` can only serve the generated params; anything else is a 404.
 export const dynamicParams = false;
@@ -40,7 +41,7 @@ export async function generateMetadata({
       siteName: "Margaya",
       title: `${copy.metaTitle} | Margaya`,
       description: copy.metaDescription,
-      url: `https://margaya.app${path}`,
+      url: siteUrl(path),
       images: [
         { url: "/og-image.png", width: 1200, height: 630, alt: "Margaya" },
       ],

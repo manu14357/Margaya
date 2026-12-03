@@ -1,9 +1,8 @@
 import { featurePageList, featurePath } from "@/lib/features";
 import { guideList, guidePath } from "@/lib/guides";
+import { SITE_URL as SITE } from "@/lib/site-url";
 
 export const dynamic = "force-static";
-
-const SITE = "https://margaya.app";
 
 export function GET() {
   const featureLinks = featurePageList

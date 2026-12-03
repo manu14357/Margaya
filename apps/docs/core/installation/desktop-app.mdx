@@ -98,7 +98,7 @@ The app uses the operating system's trusted certificates and can't trust a singl
 
 ## Deploy the MSI
 
-For company computers, use `Margaya_<version>_x64_en-US.msi` from the [download page](https://margaya.app/download) or the [GitHub release](https://github.com/manu14357/Margaya/releases). Check it against `SHA256SUMS.txt` on the release before you distribute it.
+For company computers, use `Margaya_<version>_x64_en-US.msi` from the [download page](site:/download) or the [GitHub release](https://github.com/manu14357/Margaya/releases). Check it against `SHA256SUMS.txt` on the release before you distribute it.
 
 <Screenshot src="desktop/download-page" alt="The Download page with the Windows tab of All downloads open, listing the installer and the MSI package for IT teams, each with its size, SHA-256 checksum and a Download button" caption="The MSI is listed under Windows, with its checksum." />
 
@@ -124,7 +124,7 @@ For macOS, distribute the `.dmg` (or the app inside it) with your device managem
 
 ## Deploy on Linux
 
-For managed Linux computers, use the `.deb` (Debian, Ubuntu, Linux Mint, Pop!_OS) or the `.rpm` (Fedora, RHEL-compatible, openSUSE) from the [download page](https://margaya.app/download) or the [GitHub release](https://github.com/manu14357/Margaya/releases), for x86_64 (`amd64`, `x86_64`) or ARM64 (`arm64`, `aarch64`). Check each file against `SHA256SUMS.txt` before you distribute it. The packages install the app as `/usr/bin/margaya-desktop` with its menu entry and icons, register the `com.margaya.desktop://` and `margaya://` links, add **Quick add**, **Search**, **Inbox** and **My tasks** to the app's menu in docks and launchers that show such actions, and depend on WebKitGTK 4.1 and the Ayatana AppIndicator library, which the package manager installs.
+For managed Linux computers, use the `.deb` (Debian, Ubuntu, Linux Mint, Pop!_OS) or the `.rpm` (Fedora, RHEL-compatible, openSUSE) from the [download page](site:/download) or the [GitHub release](https://github.com/manu14357/Margaya/releases), for x86_64 (`amd64`, `x86_64`) or ARM64 (`arm64`, `aarch64`). Check each file against `SHA256SUMS.txt` before you distribute it. The packages install the app as `/usr/bin/margaya-desktop` with its menu entry and icons, register the `com.margaya.desktop://` and `margaya://` links, add **Quick add**, **Search**, **Inbox** and **My tasks** to the app's menu in docks and launchers that show such actions, and depend on WebKitGTK 4.1 and the Ayatana AppIndicator library, which the package manager installs.
 
 Install them non-interactively, for example from Ansible, Salt, Puppet or a shell script:
 

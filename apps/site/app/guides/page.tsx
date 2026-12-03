@@ -7,8 +7,8 @@ import { breadcrumbJsonLd, JsonLd } from "@/components/landing/json-ld";
 import { Navbar } from "@/components/landing/navbar";
 import { PageIntro } from "@/components/landing/page-intro";
 import { countSteps, guideList, guidePath, guideTopics } from "@/lib/guides";
+import { SITE_URL as SITE, sitePath } from "@/lib/site-url";
 
-const SITE = "https://margaya.app";
 const DESCRIPTION =
   "Step-by-step guides to setting up Margaya, planning work, connecting AI agents, self-hosting with Docker or Helm, single sign-on and EU data residency.";
 
@@ -100,7 +100,7 @@ export default function Page() {
           <div className="mx-auto w-full max-w-6xl">
             <a
               className="group grid gap-8 overflow-hidden rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:p-10"
-              href={guidePath(lead.slug)}
+              href={sitePath(guidePath(lead.slug))}
             >
               <div>
                 <h2

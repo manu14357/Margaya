@@ -35,7 +35,7 @@ describe("resolvePublicSiteUrl", () => {
 describe("getDocsUrl", () => {
   it("serves the docs under /docs on the public site", () => {
     expect(getDocsUrl(DEFAULT_PUBLIC_SITE_URL)).toBe(
-      "https://margaya.app/docs",
+      "https://manu14357.github.io/Margaya/docs",
     );
     expect(getDocsUrl(resolvePublicSiteUrl("http://localhost:3001/"))).toBe(
       "http://localhost:3001/docs",

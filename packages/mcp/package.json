@@ -4,8 +4,8 @@
 	"mcpName": "io.github.manu14357/margaya",
 	"description": "Official MCP (Model Context Protocol) server for Margaya, the open source project management platform: manage tasks, projects, and labels from Claude, Cursor, and other MCP clients",
 	"license": "MIT",
-	"author": "Margaya (https://margaya.app)",
-	"homepage": "https://margaya.app/docs/core/integrations/mcp",
+	"author": "Margaya (https://manu14357.github.io/Margaya)",
+	"homepage": "https://manu14357.github.io/Margaya/docs/core/integrations/mcp",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/manu14357/Margaya/",

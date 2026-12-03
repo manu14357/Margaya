@@ -1,10 +1,10 @@
 # Margaya MCP server
 
-[`@margaya/mcp`](https://www.npmjs.com/package/@margaya/mcp) is the official MCP (Model Context Protocol) server for [Margaya](https://margaya.app), the open source project management platform. It is maintained in the [manu14357/Margaya](https://github.com/manu14357/Margaya) monorepo and published to npm by the Margaya team.
+[`@margaya/mcp`](https://www.npmjs.com/package/@margaya/mcp) is the official MCP (Model Context Protocol) server for [Margaya](https://manu14357.github.io/Margaya), the open source project management platform. It is maintained in the [manu14357/Margaya](https://github.com/manu14357/Margaya) monorepo and published to npm by the Margaya team.
 
 It runs over stdio, signs in with Margaya's device flow, and then calls the Margaya API with a bearer token. The package lives in `packages/mcp` in this monorepo and exposes the `margaya-mcp` CLI.
 
-> **Tip:** Every Margaya instance also ships a built-in HTTP MCP endpoint at `/api/mcp`. If your MCP client supports Streamable HTTP transport (e.g. Claude Code), you can connect directly without this package. See the [MCP docs](https://margaya.app/docs/core/integrations/mcp) for details.
+> **Tip:** Every Margaya instance also ships a built-in HTTP MCP endpoint at `/api/mcp`. If your MCP client supports Streamable HTTP transport (e.g. Claude Code), you can connect directly without this package. See the [MCP docs](https://manu14357.github.io/Margaya/docs/core/integrations/mcp) for details.
 
 ## Prerequisites
 

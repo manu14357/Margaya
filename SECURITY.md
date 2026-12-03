@@ -44,7 +44,7 @@ A release is supported from the day it ships until the next release replaces it.
 | Desktop app | The latest release | The app updates itself. Linux `.deb` and `.rpm` installs need the new package. |
 | MCP package (`@margaya/mcp`) | The latest published version | Update the package. |
 
-Database migrations run at startup and apply every step since your version, so an unsupported install can usually upgrade straight to the latest release. Read the release notes in between for breaking changes, and follow the [upgrade guide](https://margaya.app/docs/core/installation/migration).
+Database migrations run at startup and apply every step since your version, so an unsupported install can usually upgrade straight to the latest release. Read the release notes in between for breaking changes, and follow the [upgrade guide](https://manu14357.github.io/Margaya/docs/core/installation/migration).
 
 Security fixes are free of charge for every edition. A commercial agreement may add a longer support period or a patch SLA; when it does, the agreement states it.
 
@@ -71,7 +71,7 @@ Every release publishes:
 - Desktop installers with a `SHA256SUMS.txt` file and build provenance.
 - SBOMs (CycloneDX and SPDX) for the source dependencies and for each image, attached to the GitHub Release with their own checksum file.
 
-The [verify a release](https://margaya.app/docs/core/installation/verify-a-release) guide shows how to check each of these.
+The [verify a release](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release) guide shows how to check each of these.
 
 ## Scope
 

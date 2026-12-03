@@ -16,10 +16,11 @@ import {
   featureCopyKey,
   featureSlugs,
 } from "@/lib/features";
+import { sitePath } from "@/lib/site-url";
 import { featureScene } from "./feature-scenes";
 
 /** Where the AI page's second button leads: the AI setup guide. */
-const AI_GUIDE = "/docs/core/functional/ai-setup";
+const AI_GUIDE = sitePath("/docs/core/functional/ai-setup");
 
 function SceneSlot({
   page,

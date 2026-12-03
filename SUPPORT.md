@@ -6,7 +6,7 @@ Thanks for using Margaya. Pick the channel that fits your question so it reaches
 
 Ask questions, share setups and suggest ideas in [GitHub Discussions](https://github.com/manu14357/Margaya/discussions). Search there first: someone may already have answered it.
 
-The [documentation](https://margaya.app/docs/core) covers installation, configuration and every feature.
+The [documentation](https://manu14357.github.io/Margaya/docs/core) covers installation, configuration and every feature.
 
 ## Bugs and feature requests
 

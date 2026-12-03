@@ -2,6 +2,7 @@
 
 import { CornerDownLeft, Search } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import { sitePath } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 export type FinderLink = {
@@ -126,7 +127,7 @@ export function NotFoundFinder({ links }: { links: FinderLink[] }) {
             Try a shorter word, or{" "}
             <a
               className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
-              href="/docs/core"
+              href={sitePath("/docs/core")}
             >
               search the documentation
             </a>

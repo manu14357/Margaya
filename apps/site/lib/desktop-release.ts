@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import messages from "../../../i18n/en-US.json";
+import { sitePath } from "./site-url";
 
 // The download page is English-only; its copy is the canonical locale's
 // `download` namespace.
@@ -9,8 +10,8 @@ const REPOSITORY = "manu14357/Margaya";
 
 export const desktopLinks = {
   releases: `https://github.com/${REPOSITORY}/releases`,
-  guide: "/docs/core/functional/desktop-app",
-  admin: "/docs/core/installation/desktop-app",
+  guide: sitePath("/docs/core/functional/desktop-app"),
+  admin: sitePath("/docs/core/installation/desktop-app"),
 };
 
 export type DesktopFileKey =

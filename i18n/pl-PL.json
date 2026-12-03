@@ -12383,7 +12383,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Używaj ciemnego logotypu na jasnych tłach, a jasnego na ciemnych.",
-				"link": "Dodawaj link do margaya.app lub repozytorium na GitHubie, gdy wspominasz o projekcie.",
+				"link": "Dodawaj link do strony Margaya lub repozytorium na GitHubie, gdy wspominasz o projekcie.",
 				"name": "W tekście zapisuj nazwę jako „Margaya”, z wielką literą M.",
 				"space": "Zostaw wokół logo wolną przestrzeń co najmniej tak szeroką jak uszy ikony."
 			},

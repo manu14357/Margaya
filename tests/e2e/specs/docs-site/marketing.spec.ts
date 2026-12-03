@@ -109,9 +109,6 @@ test.describe("landing page", () => {
     await expect(
       footer.getByRole("link", { name: "Commercial licence", exact: true }),
     ).toHaveAttribute("href", `${GITHUB_URL}/blob/main/COMMERCIAL.md`);
-    await expect(
-      footer.getByRole("link", { name: "support@margaya.app" }),
-    ).toHaveAttribute("href", "mailto:support@margaya.app");
   });
 
   test("the Resources menu lists documentation, guides and the roadmap", async ({

@@ -1353,7 +1353,7 @@
 			"anchors": [
 				{
 					"anchor": "Website",
-					"href": "https://margaya.app",
+					"href": "https://manu14357.github.io/Margaya",
 					"icon": "globe"
 				},
 				{
@@ -1374,7 +1374,7 @@
 		"primary": {
 			"type": "button",
 			"label": "Open Margaya",
-			"href": "https://margaya.app"
+			"href": "https://manu14357.github.io/Margaya"
 		}
 	},
 	"contextual": {
@@ -1382,7 +1382,7 @@
 	},
 	"footer": {
 		"socials": {
-			"website": "https://margaya.app",
+			"website": "https://manu14357.github.io/Margaya",
 			"github": "https://github.com/manu14357/Margaya",
 			"x": "https://x.com/margaya"
 		}
@@ -1392,10 +1392,10 @@
 		"metatags": {
 			"og:site_name": "Margaya Docs",
 			"og:type": "website",
-			"og:image": "https://margaya.app/og-image.png",
+			"og:image": "https://manu14357.github.io/Margaya/og-image.png",
 			"twitter:card": "summary_large_image",
 			"twitter:site": "@margaya",
-			"twitter:image": "https://margaya.app/og-image.png"
+			"twitter:image": "https://manu14357.github.io/Margaya/og-image.png"
 		}
 	}
 }

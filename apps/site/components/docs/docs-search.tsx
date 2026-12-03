@@ -13,6 +13,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { DocsSearchEntry } from "@/lib/docs/search";
+import { sitePath } from "@/lib/site-url";
 
 const MAX_PAGES = 8;
 const MAX_SECTIONS_PER_PAGE = 3;
@@ -44,7 +45,7 @@ let indexRequest: Promise<DocsSearchEntry[]> | null = null;
 
 /** Fetches the prebuilt index once per page view; failures can be retried. */
 function loadIndex(): Promise<DocsSearchEntry[]> {
-  indexRequest ??= fetch("/docs/search-index.json")
+  indexRequest ??= fetch(sitePath("/docs/search-index.json"))
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json() as Promise<DocsSearchEntry[]>;
@@ -311,7 +312,7 @@ export function DocsSearch() {
       if (target) {
         event.preventDefault();
         choose(target);
-        window.location.assign(target.href);
+        window.location.assign(sitePath(target.href));
       }
     }
   };
@@ -428,7 +429,7 @@ export function DocsSearch() {
                   id={`${listId}-${index}`}
                   role="option"
                   aria-selected={selected}
-                  href={row.href}
+                  href={sitePath(row.href)}
                   onMouseMove={() => setActive(index)}
                   onClick={() => choose(row)}
                   className={`docs-search-row docs-search-row-${row.kind}`}

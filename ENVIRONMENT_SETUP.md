@@ -4,7 +4,7 @@ This guide will help you set up the Margaya development environment and troubles
 
 ## Quick Start
 
-1. **Create a `.env` file** in the root of the project with the required environment variables (see the [documentation](https://margaya.app/docs/core/installation/environment-variables) for the complete list).
+1. **Create a `.env` file** in the root of the project with the required environment variables (see the [documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables) for the complete list).
 
 2. **Start the development servers**:
    ```bash
@@ -50,7 +50,8 @@ For local development, the web app also supports:
 
 The public website (`apps/site`) is a Next.js static export that serves the landing pages and the documentation at `/docs`. Run it with `pnpm --filter @margaya/site dev` (port 3001), or in Docker with `docker compose -f compose.local.yml up -d --build site` (also on port 3001).
 
-- `MARGAYA_PUBLIC_SITE_URL` - **Optional**, on the **web container**. The public website the app links to (landing links, Help > Documentation, webhook signature docs); the documentation URL is this value plus `/docs`. Defaults to `https://margaya.app`. Like `MARGAYA_API_URL`, the production web image bakes the placeholder `MARGAYA_PUBLIC_SITE_URL` into the bundle and `apps/web/env.sh` swaps in the runtime value when the container starts; an unset, invalid or non-HTTP(S) value falls back to the default. `compose.local.yml` sets it to `http://localhost:3001`. In Helm, set it through `extraEnv`.
+- `MARGAYA_PUBLIC_SITE_URL` - **Optional**, on the **web container**. The public website the app links to (landing links, Help > Documentation, webhook signature docs); the documentation URL is this value plus `/docs`. Defaults to `https://manu14357.github.io/Margaya`. Like `MARGAYA_API_URL`, the production web image bakes the placeholder `MARGAYA_PUBLIC_SITE_URL` into the bundle and `apps/web/env.sh` swaps in the runtime value when the container starts; an unset, invalid or non-HTTP(S) value falls back to the default. `compose.local.yml` sets it to `http://localhost:3001`. In Helm, set it through `extraEnv`.
+- `MARGAYA_SITE_URL` - **Optional**, when **building the website** (`apps/site` or its image). The address the site will be published at, used for its links, sitemap and metadata. A path (`https://<owner>.github.io/Margaya`) goes in front of every link. Defaults to `https://manu14357.github.io/Margaya`; `next dev` uses `http://localhost:3001`.
 
 ### Optional Variables
 
@@ -224,7 +225,7 @@ All Sentry integration is opt-in; leave these unset for zero telemetry.
 
 #### Monitoring
 
-All off by default. See the [Monitoring](https://margaya.app/docs/core/installation/monitoring) docs page.
+All off by default. See the [Monitoring](https://manu14357.github.io/Margaya/docs/core/installation/monitoring) docs page.
 
 - `MARGAYA_METRICS_ENABLED` - `true` turns on Prometheus metrics. They are served only when a token or a separate port is also set.
 - `MARGAYA_METRICS_TOKEN` - At least 16 characters. Serves `GET /api/metrics` and asks for `Authorization: Bearer <token>` (on the metrics port too).
@@ -236,7 +237,7 @@ All off by default. See the [Monitoring](https://margaya.app/docs/core/installat
 
 Every response carries an `X-Request-Id` header. A safe ID sent by your proxy is kept; otherwise the API makes one. Log lines written for a request and unexpected 500 answers include it.
 
-For a complete list of all environment variables, their descriptions, and configuration options, see the [official documentation](https://margaya.app/docs/core/installation/environment-variables).
+For a complete list of all environment variables, their descriptions, and configuration options, see the [official documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables).
 
 ## Common Issues & Troubleshooting
 
@@ -357,6 +358,6 @@ If you're still experiencing issues:
 2. Review the API server logs
 3. Verify all environment variables are set correctly
 4. Ensure all services (PostgreSQL, API, Frontend) are running
-5. Consult the [official documentation](https://margaya.app/docs) for detailed guides and troubleshooting
+5. Consult the [official documentation](https://manu14357.github.io/Margaya/docs) for detailed guides and troubleshooting
 
-For the most up-to-date information on environment variables and configuration, always refer to the [official documentation](https://margaya.app/docs/core/installation/environment-variables).
+For the most up-to-date information on environment variables and configuration, always refer to the [official documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables).

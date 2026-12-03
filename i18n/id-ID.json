@@ -11860,7 +11860,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "Gunakan logo teks gelap di latar belakang terang dan logo teks terang di latar belakang gelap.",
-				"link": "Tautkan ke margaya.app atau repositori GitHub saat Anda menyebut proyek ini.",
+				"link": "Tautkan ke situs web Margaya atau repositori GitHub saat Anda menyebut proyek ini.",
 				"name": "Tulis namanya sebagai “Margaya”, dengan huruf M kapital, di dalam teks.",
 				"space": "Sisakan ruang kosong di sekitar logo, setidaknya selebar telinga ikon."
 			},

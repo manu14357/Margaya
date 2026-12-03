@@ -455,7 +455,9 @@ function createAuthInstance(
         ? [
             anonymous({
               generateName: async () => generateDemoName(),
-              emailDomainName: "margaya.app",
+              // A reserved name (RFC 2606) that no one can register, so a
+              // guest's placeholder address can never receive mail.
+              emailDomainName: "guest.invalid",
             }),
           ]
         : []),

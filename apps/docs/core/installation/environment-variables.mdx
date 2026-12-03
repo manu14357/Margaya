@@ -82,7 +82,9 @@ Name | Description |
 
 Name | Description | Default |
 --- | --- | --- |
-| `MARGAYA_PUBLIC_SITE_URL` | The public website the web app links to, such as its landing links, the Help menu and the webhook signature guide. The documentation is expected at this URL plus `/docs`. Set it on the web container (or the combined Margaya container) when you host the site yourself, for example with the `site` service in `compose.local.yml`. Unset, invalid or non-HTTP(S) values use the default. | `https://margaya.app` |
+| `MARGAYA_PUBLIC_SITE_URL` | The public website the web app links to, such as its landing links, the Help menu and the webhook signature guide. The documentation is expected at this URL plus `/docs`. Set it on the web container (or the combined Margaya container) when you host the site yourself, for example with the `site` service in `compose.local.yml`. Unset, invalid or non-HTTP(S) values use the default, the project's website on GitHub Pages. | `https://manu14357.github.io/Margaya` |
+
+When you build the website yourself (`apps/site`, or the `site` image), `MARGAYA_SITE_URL` sets the address it will be published at; its links, sitemap and page metadata use it. A path is allowed, such as `https://example.github.io/Margaya`, and every link then starts with that path. The `site` service in `compose.local.yml` passes `MARGAYA_PUBLIC_SITE_URL` to it, so the app and the site agree. The default is the project's GitHub Pages address, and `next dev` uses `http://localhost:3001`.
 
 ### Source code (AGPL)
 
@@ -276,7 +278,7 @@ Name | Description |
 | `MARGAYA_AI_WEB_SEARCH_PROVIDER`, `MARGAYA_AI_WEB_SEARCH_URL`, `MARGAYA_AI_WEB_SEARCH_API_KEY` | Web search: `off`, `searxng`, `brave` or `tavily`, with the SearXNG URL or the API key.
 | `MARGAYA_AI_SPEECH_FORMAT` (`openai`, the default, or `fish` for Fish Audio), `MARGAYA_AI_SPEECH_BASE_URL`, `MARGAYA_AI_SPEECH_MODEL`, `MARGAYA_AI_SPEECH_API_KEY` | A speech-to-text endpoint for voice input.
 | `MARGAYA_DOCS_DIR` | Where the API finds Margaya's guides, which Ask searches for questions about using Margaya. The images set it to `/app/apps/docs/core`; elsewhere it defaults to `../docs/core` from the API folder. Without the folder, Ask simply doesn't use the guides.
-| `MARGAYA_DOCS_URL` | The documentation site Ask's guide links point to. Default `https://margaya.app/docs`.
+| `MARGAYA_DOCS_URL` | The documentation site that Ask's guide links, the A2A agent card and the MCP and A2A OAuth metadata point to. Default `https://manu14357.github.io/Margaya/docs`.
 
 These are server-only and have no field in the panel:
 

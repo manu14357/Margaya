@@ -1,3 +1,4 @@
+import { siteUrl } from "../site-url";
 import { curlSample } from "./api-samples";
 import {
   findOperation,
@@ -83,7 +84,7 @@ function screenshotsAsImages(body: string): string {
     const shot = shots[name];
     if (!shot) return "";
     const caption = attribute(tag, "caption");
-    const image = `![${attribute(tag, "alt")}](${docsShotUrl(name, shot)})`;
+    const image = `![${attribute(tag, "alt")}](${siteUrl(docsShotUrl(name, shot))})`;
     return caption ? `${image}\n\n_${caption}_` : image;
   });
 }

@@ -29,6 +29,11 @@ COPY i18n ./i18n
 COPY apps/docs ./apps/docs
 COPY apps/site ./apps/site
 
+# Where the site will be published. Its links, sitemap and metadata use it.
+# nginx below serves the site at the root, so give an address without a path.
+ARG MARGAYA_SITE_URL=http://localhost:3001
+ENV MARGAYA_SITE_URL=$MARGAYA_SITE_URL
+
 # Build the static export into apps/site/out
 WORKDIR /app/apps/site
 RUN pnpm run build && find out -type f -name '*.map' -delete

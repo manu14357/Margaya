@@ -1,9 +1,8 @@
 import { docMarkdownHref } from "@/lib/docs/page-markdown";
 import { getDocsTabs, navGroupPages } from "@/lib/docs/source";
+import { SITE_URL as SITE } from "@/lib/site-url";
 
 export const dynamic = "force-static";
-
-const SITE = "https://margaya.app";
 
 /** The docs as an llms.txt index of Markdown pages, in sidebar order. */
 export function GET() {

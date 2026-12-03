@@ -127,8 +127,8 @@ describe("DocsSearch", () => {
 
     const options = await screen.findAllByRole("option");
     expect(options.map((option) => option.getAttribute("href"))).toEqual([
-      "/docs/core/installation/docker-compose",
-      "/docs/core/installation/docker-compose#start-the-stack",
+      "/Margaya/docs/core/installation/docker-compose",
+      "/Margaya/docs/core/installation/docker-compose#start-the-stack",
     ]);
     expect(options[0]?.getAttribute("aria-selected")).toBe("true");
     expect(options[0]?.querySelector("mark")?.textContent).toBe("Docker");

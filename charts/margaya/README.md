@@ -1,5 +1,5 @@
 # Margaya Helm Chart
-This Helm chart deploys [Margaya](https://margaya.app) - open source project management that works for you, not against you. Margaya is licensed under the [GNU AGPL-3.0](https://github.com/manu14357/Margaya/blob/main/LICENSE); a [commercial license](https://github.com/manu14357/Margaya/blob/main/COMMERCIAL.md) is available for use without the AGPL's conditions.
+This Helm chart deploys [Margaya](https://manu14357.github.io/Margaya) - open source project management that works for you, not against you. Margaya is licensed under the [GNU AGPL-3.0](https://github.com/manu14357/Margaya/blob/main/LICENSE); a [commercial license](https://github.com/manu14357/Margaya/blob/main/COMMERCIAL.md) is available for use without the AGPL's conditions.
 ## Introduction
 This chart bootstraps a Margaya deployment on a Kubernetes cluster using the Helm package manager. It deploys both the API backend and Web frontend components, along with a PostgreSQL database, with optional ingress or Gateway API resources.
 ## Prerequisites
@@ -49,7 +49,7 @@ To install the published chart with the release name `my-margaya`:
 ```bash
 helm install my-margaya oci://ghcr.io/manu14357/charts/margaya
 ```
-Each released chart is signed with keyless cosign and has SLSA build provenance. To check it before installing, see [Verify a release](https://margaya.app/docs/core/installation/verify-a-release).
+Each released chart is signed with keyless cosign and has SLSA build provenance. To check it before installing, see [Verify a release](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release).
 To install from a local checkout instead:
 ```bash
 helm install my-margaya ./charts/margaya
@@ -379,7 +379,7 @@ podDisruptionBudget:
   maxUnavailable: 1
 ```
 
-Each pod then serves Prometheus metrics on port `9464` at `/metrics`. Nothing routes that port through the ingress or gateway. The metric list is on the [Monitoring](https://margaya.app/docs/core/installation/monitoring) docs page. Labels name route templates and job names, never users, workspaces or other records.
+Each pod then serves Prometheus metrics on port `9464` at `/metrics`. Nothing routes that port through the ingress or gateway. The metric list is on the [Monitoring](https://manu14357.github.io/Margaya/docs/core/installation/monitoring) docs page. Labels name route templates and job names, never users, workspaces or other records.
 
 With one replica, `podDisruptionBudget.minAvailable: 1` blocks node drains until you scale up; `maxUnavailable: 1` doesn't.
 
@@ -457,7 +457,7 @@ kubectl delete pvc margaya-postgresql-data -n margaya-test --ignore-not-found
 ```
 To preserve data, rotate the password inside PostgreSQL first, then update the Helm values to match.
 ### Backup and Recovery
-A restore needs three things: the database, uploads (unless you use S3) and `AUTH_SECRET`. Without the same `AUTH_SECRET`, SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app can't be read. Keep a copy of it (and of `postgresql.auth.password`) outside the cluster. The steps are in [Backup and restore](https://margaya.app/docs/core/installation/backup-and-restore); on Kubernetes the commands look like this. Don't add `-t` to them: it corrupts the binary data.
+A restore needs three things: the database, uploads (unless you use S3) and `AUTH_SECRET`. Without the same `AUTH_SECRET`, SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app can't be read. Keep a copy of it (and of `postgresql.auth.password`) outside the cluster. The steps are in [Backup and restore](https://manu14357.github.io/Margaya/docs/core/installation/backup-and-restore); on Kubernetes the commands look like this. Don't add `-t` to them: it corrupts the binary data.
 
 ```bash
 # Database

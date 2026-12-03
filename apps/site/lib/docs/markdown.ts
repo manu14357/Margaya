@@ -1,4 +1,5 @@
 import { Marked, Renderer, type Tokens } from "marked";
+import { SITE_URL, sitePath } from "../site-url";
 import {
   type CodeTab,
   codeBlockHtml,
@@ -76,7 +77,7 @@ function createSlugger(reserved: Iterable<string> = []) {
 }
 
 function isExternal(href: string): boolean {
-  return /^https?:\/\//.test(href) && !href.startsWith("https://margaya.app");
+  return /^https?:\/\//.test(href) && !href.startsWith(SITE_URL);
 }
 
 function parseAttributes(source: string): Record<string, string> {
@@ -385,7 +386,7 @@ export function renderDocMarkdown(
 ): { html: string; headings: DocHeading[] } {
   const headings: DocHeading[] = [];
   const slug = createSlugger(options.reservedIds);
-  const resolveHref = options.resolveHref ?? ((href: string) => href);
+  const resolveHref = options.resolveHref ?? sitePath;
   const plain = options.highlight === false;
   const instance = new Marked({ gfm: true, breaks: false });
 
@@ -456,7 +457,16 @@ export function renderDocMarkdown(
   return { html: context.render(markdown), headings };
 }
 
-const inlineMarked = new Marked({ gfm: true });
+const inlineMarked = new Marked({
+  gfm: true,
+  // "/docs/..." links in API descriptions are site paths: give them the
+  // site's base path, as page links get through resolveHref.
+  walkTokens(token) {
+    if (token.type === "link" || token.type === "image") {
+      token.href = sitePath(token.href);
+    }
+  },
+});
 
 /** Inline markdown (code spans, emphasis, links) for short API descriptions. */
 export function renderInlineMarkdown(markdown: string): string {

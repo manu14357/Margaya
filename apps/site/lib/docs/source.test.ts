@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDocSource } from "./source";
+import { parseDocSource, resolveDocLink } from "./source";
 
 describe("parseDocSource", () => {
   it("reads plain and quoted frontmatter values", () => {
@@ -28,5 +28,22 @@ describe("parseDocSource", () => {
     );
 
     expect(frontmatter.title).toBe("Rock ''n roll");
+  });
+});
+
+// vitest.config.ts publishes the site under /Margaya, as GitHub Pages would.
+describe("resolveDocLink", () => {
+  it("puts the base path in front of website and docs links", () => {
+    expect(resolveDocLink("index", "site:/download")).toBe("/Margaya/download");
+    expect(resolveDocLink("index", "/docs/core#intro")).toBe(
+      "/Margaya/docs/core#intro",
+    );
+  });
+
+  it("leaves outside links and fragments alone", () => {
+    expect(resolveDocLink("index", "https://example.com/a")).toBe(
+      "https://example.com/a",
+    );
+    expect(resolveDocLink("index", "#top")).toBe("#top");
   });
 });

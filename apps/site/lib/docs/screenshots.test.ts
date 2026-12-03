@@ -25,7 +25,7 @@ describe("<Screenshot>", () => {
     expect(html).toContain('class="docs-shot"');
     expect(html).toContain("--shot-w:800px");
     expect(html).toContain(
-      'class="docs-shot-img" src="/images/docs/board/view-light.webp" alt="The board" width="800" height="500" loading="lazy"',
+      'class="docs-shot-img" src="/Margaya/images/docs/board/view-light.webp" alt="The board" width="800" height="500" loading="lazy"',
     );
     expect(html).not.toContain("-dark.");
     expect(html).toContain('aria-label="Enlarge image: The board"');
@@ -38,7 +38,7 @@ describe("<Screenshot>", () => {
       "test",
       MANIFEST,
     );
-    expect(html).toContain('src="/images/docs/admin/one-light.png"');
+    expect(html).toContain('src="/Margaya/images/docs/admin/one-light.png"');
     expect(html).not.toContain("<figcaption>");
   });
 

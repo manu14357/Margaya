@@ -1,3 +1,4 @@
+import { docsUrl } from "../utils/docs-url";
 import { A2A_PROTOCOL_VERSION, type Skill } from "./protocol";
 
 // Margaya's A2A Agent Card. The public card (/.well-known/agent-card.json)
@@ -5,8 +6,6 @@ import { A2A_PROTOCOL_VERSION, type Skill } from "./protocol";
 // workspace, project, person or internal id. The extended card, for an
 // authenticated caller, adds one interface per workspace the caller may
 // delegate into, each with its slug as the A2A tenant.
-
-const DOCS_URL = "https://margaya.app/docs/core/integrations/a2a";
 
 type SkillCard = {
   id: Skill;
@@ -91,7 +90,7 @@ export function buildAgentCard(input: {
       "Project management for teams and their agents. Hand Margaya work as tasks or triage requests, ask questions about the workspace, or delegate to a Margaya agent; every action runs with the caller's own permissions and is recorded in the audit log.",
     supportedInterfaces,
     version: agentVersion(),
-    documentationUrl: DOCS_URL,
+    documentationUrl: docsUrl("/core/integrations/a2a"),
     capabilities: {
       streaming: true,
       pushNotifications: true,

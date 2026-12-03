@@ -1,3 +1,4 @@
+import { SITE_HOST } from "../site-url";
 import { COMMERCIAL_EMAIL, GITHUB_URL, type LegalDocument } from "./types";
 
 // English only, like the other long-form site pages. Licence facts must match
@@ -6,7 +7,7 @@ export const termsOfService: LegalDocument = {
   path: "/terms",
   metaTitle: "Terms of service",
   metaDescription:
-    "The terms for using margaya.app, and how the Margaya software is licensed: the GNU AGPL-3.0, or a commercial licence for use without the AGPL's conditions.",
+    "The terms for using the Margaya website, and how the Margaya software is licensed: the GNU AGPL-3.0, or a commercial licence for use without the AGPL's conditions.",
   title: "Terms of service",
   intro:
     "The rules for using this website, and how the Margaya software is licensed. The software itself is covered by its licence, not by these terms.",
@@ -16,7 +17,7 @@ export const termsOfService: LegalDocument = {
     "Margaya is open source under the GNU AGPL-3.0, and you can use it free under that licence.",
     "If you modify Margaya and let people use it over a network, you must publish your changes under the AGPL.",
     "Using Margaya without the AGPL's conditions requires a commercial licence.",
-    "These terms apply to margaya.app. There is no hosted service: you run Margaya on your own servers.",
+    "These terms apply to the Margaya website. There is no hosted service: you run Margaya on your own servers.",
   ],
   sections: [
     {
@@ -25,7 +26,7 @@ export const termsOfService: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "These terms apply when you use this website, **margaya.app**, including the documentation, provided by the Margaya maintainers (“we”). By using the website, you accept them. If you accept on behalf of an organisation, you confirm that you are allowed to.",
+          text: `These terms apply when you use this website, **${SITE_HOST}**, including the documentation, provided by the Margaya maintainers (“we”). By using the website, you accept them. If you accept on behalf of an organisation, you confirm that you are allowed to.`,
         },
         {
           type: "p",

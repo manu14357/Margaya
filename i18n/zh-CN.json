@@ -11860,7 +11860,7 @@
 		"guidelines": {
 			"do": {
 				"contrast": "在浅色背景上使用深色文字标志，在深色背景上使用浅色文字标志。",
-				"link": "提及本项目时，请链接到 margaya.app 或 GitHub 仓库。",
+				"link": "提及本项目时，请链接到 Margaya 网站或 GitHub 仓库。",
 				"name": "在正文中将名称写作“Margaya”，首字母 M 大写。",
 				"space": "Logo 四周留出的空白至少与图标耳朵的宽度相当。"
 			},

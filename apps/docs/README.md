@@ -25,6 +25,13 @@ To preview the production build in Docker instead:
 docker compose -f compose.local.yml up -d --build site
 ```
 
+The site is built for the address in `MARGAYA_SITE_URL` (default: the
+project's GitHub Pages site; `next dev` uses `http://localhost:3001`). A path
+in that address, as on GitHub Pages without a custom domain
+(`https://<owner>.github.io/Margaya`), is put in front of every link. In the
+docs, link to website pages outside `/docs` with `site:/download`, never with
+a domain.
+
 ## Content structure
 
 - `index.mdx`: docs landing page

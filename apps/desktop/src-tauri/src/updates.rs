@@ -32,8 +32,10 @@ pub fn pubkey_configured(app: &AppHandle) -> bool {
         .is_some_and(|pubkey| !pubkey.trim().is_empty() && !pubkey.starts_with("TODO"))
 }
 
-/// Where people get a new package when the app can't update itself.
-pub const DOWNLOAD_PAGE: &str = "https://margaya.app/download";
+/// Where people get a new package when the app can't update itself: the
+/// project's own website. A site test keeps it on the same address as
+/// DEFAULT_SITE_URL in apps/site/lib/site-url.ts.
+pub const DOWNLOAD_PAGE: &str = "https://manu14357.github.io/Margaya/download";
 
 /// Whether this copy may replace itself: everywhere but a Linux system
 /// package (deb, rpm) or a Linux binary outside any bundle (a development

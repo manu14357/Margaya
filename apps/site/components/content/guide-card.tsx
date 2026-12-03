@@ -1,6 +1,7 @@
 import { ArrowRight, Clock } from "lucide-react";
 import type { Guide } from "@/lib/guides";
 import { countSteps, guidePath } from "@/lib/guides";
+import { sitePath } from "@/lib/site-url";
 
 /** One guide in the guides index: the question, what you'll get, and the effort. */
 export function GuideCard({ guide }: { guide: Guide }) {
@@ -9,7 +10,7 @@ export function GuideCard({ guide }: { guide: Guide }) {
   return (
     <a
       className="group flex h-full flex-col rounded-2xl border border-border/80 bg-card p-6 transition-colors hover:border-foreground/25 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-      href={guidePath(guide.slug)}
+      href={sitePath(guidePath(guide.slug))}
     >
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
         <span className="inline-flex items-center gap-1.5">

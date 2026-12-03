@@ -6,6 +6,7 @@ import {
   type NavTab,
   navGroupPages,
 } from "@/lib/docs/source";
+import { sitePath } from "@/lib/site-url";
 import { MethodBadge } from "./api-operation";
 
 // Tabs with more groups than this (the API reference) list only the current
@@ -17,7 +18,7 @@ function NavLink({ item, page }: { item: NavItem; page: DocPage }) {
   const external = /^https?:\/\//.test(item.href);
   return (
     <a
-      href={item.href}
+      href={sitePath(item.href)}
       aria-current={item.id === page.id ? "page" : undefined}
       className="docs-nav-link"
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
@@ -46,7 +47,7 @@ export function DocsSidebarNav({ tab, page }: { tab: NavTab; page: DocPage }) {
           return (
             <a
               key={group.group}
-              href={pages[0]?.href ?? tab.href}
+              href={sitePath(pages[0]?.href ?? tab.href)}
               className="docs-nav-group-link"
             >
               {group.group}

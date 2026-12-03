@@ -1,9 +1,13 @@
 import type { Translate } from "./i18n";
 import { isCommandError } from "./ipc";
 
-/** Where the launcher sends people whose company certificate isn't trusted. */
+/**
+ * Where the launcher sends people whose company certificate isn't trusted.
+ * The project's own docs site; a site test keeps it on the same address as
+ * DEFAULT_SITE_URL in apps/site/lib/site-url.ts.
+ */
 export const CERTIFICATE_HELP_URL =
-  "https://margaya.app/docs/core/functional/desktop-app#private-or-company-certificates";
+  "https://manu14357.github.io/Margaya/docs/core/functional/desktop-app#private-or-company-certificates";
 
 /** Turns a rejected command into one line of launcher copy. */
 export function errorMessage(t: Translate, error: unknown): string {
