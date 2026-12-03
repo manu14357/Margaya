@@ -49,6 +49,25 @@ describe("registerTools", () => {
     );
   });
 
+  it("says who the caller is without handing back the credential", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({
+        session: { id: "s1", userId: "u1", token: "secret-key" },
+        user: { id: "u1", name: "Mia" },
+      }),
+    };
+
+    registerTools(server as never, { client: client as never });
+    const result = await tools.get("whoami")?.handler({});
+
+    expect(JSON.parse(result?.content[0]?.text ?? "")).toEqual({
+      session: { id: "s1", userId: "u1" },
+      user: { id: "u1", name: "Mia" },
+    });
+    expect(JSON.stringify(result)).not.toContain("secret-key");
+  });
+
   it("posts query_tasks to the task query engine", async () => {
     const { server, tools } = createServerMock();
     const client = { json: vi.fn().mockResolvedValue({ totalCount: 0 }) };

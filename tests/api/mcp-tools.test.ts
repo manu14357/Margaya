@@ -56,6 +56,26 @@ function lastRequest() {
 }
 
 describe("MCP tool catalog", () => {
+  it("says who the caller is without handing back the credential", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        session: { id: "s1", userId: "u1", token: "test-token" },
+        user: { id: "u1", name: "Mia" },
+      }),
+    );
+    const result = await call("whoami");
+    expect(result.isError).toBeFalsy();
+    expect(JSON.parse(result.content[0]?.text ?? "")).toEqual({
+      session: { id: "s1", userId: "u1" },
+      user: { id: "u1", name: "Mia" },
+    });
+    expect(JSON.stringify(result)).not.toContain("test-token");
+
+    // Signed out, the API answers null; that passes through.
+    apiFetch.mockResolvedValueOnce(Response.json(null));
+    expect((await call("whoami")).content[0]?.text).toBe("null");
+  });
+
   it("resolves workspace members", async () => {
     await call("list_workspace_members", { workspaceId: "ws 1" });
 

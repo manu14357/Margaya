@@ -210,6 +210,23 @@ function withToolAnnotations(server: McpServer): McpServer {
   });
 }
 
+/**
+ * The session answer without the credential itself. For an API key the
+ * session's token is the key, and a tool result is read by the model: it
+ * needs to know who it works for, never what it signs in with.
+ */
+function withoutSessionToken(data: unknown): unknown {
+  if (!data || typeof data !== "object" || !("session" in data)) return data;
+  const { session, ...rest } = data as { session: unknown };
+  if (!session || typeof session !== "object") return data;
+  return {
+    ...rest,
+    session: Object.fromEntries(
+      Object.entries(session).filter(([key]) => key !== "token"),
+    ),
+  };
+}
+
 export function registerTools(
   mcpServer: McpServer,
   ctx: { client: MargayaClient },
@@ -226,7 +243,11 @@ export function registerTools(
       inputSchema: z.object({}),
     },
     async () =>
-      run(() => client.json("/api/auth/get-session", { method: "GET" })),
+      run(async () =>
+        withoutSessionToken(
+          await client.json("/api/auth/get-session", { method: "GET" }),
+        ),
+      ),
   );
 
   server.registerTool(

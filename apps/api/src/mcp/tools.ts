@@ -276,6 +276,23 @@ const templateLocaleSchema = z
     "BCP 47 language tag for the template text, e.g. de-DE; defaults to the caller's saved language",
   );
 
+/**
+ * The session answer without the credential itself. For an API key the
+ * session's token is the key, and a tool result is read by the model: it
+ * needs to know who it works for, never what it signs in with.
+ */
+function withoutSessionToken(data: unknown): unknown {
+  if (!data || typeof data !== "object" || !("session" in data)) return data;
+  const { session, ...rest } = data as { session: unknown };
+  if (!session || typeof session !== "object") return data;
+  return {
+    ...rest,
+    session: Object.fromEntries(
+      Object.entries(session).filter(([key]) => key !== "token"),
+    ),
+  };
+}
+
 /** A template's icon name, from GET /api/project-template/{id}. */
 async function templateIcon(
   template: Promise<Record<string, unknown>>,
@@ -317,7 +334,11 @@ export function registerMcpTools(
       inputSchema: z.object({}),
     },
     async () =>
-      run(() => client.json("/api/auth/get-session", { method: "GET" })),
+      run(async () =>
+        withoutSessionToken(
+          await client.json("/api/auth/get-session", { method: "GET" }),
+        ),
+      ),
   );
 
   registerTool(
