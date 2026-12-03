@@ -3,9 +3,11 @@ import { parseISO } from "date-fns";
 import {
   AtSign,
   CalendarDays,
+  Clock,
   CornerDownLeft,
   Maximize2,
   Plus,
+  Repeat,
   X,
 } from "lucide-react";
 import {
@@ -18,31 +20,37 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import CaptureTemplateButton from "@/components/project/task-templates/capture-template-button";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import CreateTaskModal, {
   type CreateTaskPrefill,
 } from "@/components/shared/modals/create-task-modal";
 import useCreateLabel from "@/hooks/mutations/label/use-create-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
+import { useSetTaskRecurrence } from "@/hooks/mutations/task-recurrence/use-task-recurrence-mutations";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import useProjectPeople from "@/hooks/queries/project/use-project-people";
 import { useAssigneePeople } from "@/hooks/use-task-assignees";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { captureAssignees } from "@/lib/default-assignee";
-import { formatDateMedium } from "@/lib/format";
+import { formatDate, formatDateMedium, formatDateTime } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
+import { recurrenceSummary } from "@/lib/recurrence";
 import { runCreateModalSlots } from "@/lib/task-property-slots";
 import { toast } from "@/lib/toast";
+import { useUserPreferencesStore } from "@/store/user-preferences";
 import {
   type CaptureLabel,
   type CaptureMember,
+  type CaptureResult,
   type CaptureToken,
   dueDateToIso,
   parseCapture,
 } from "./capture-parser";
 import useCaptureFocus from "./capture-store";
+import { useCaptureVocabulary } from "./capture-vocabulary";
 import DefaultAssigneeChip from "./default-assignee-chip";
 
 /**
@@ -121,11 +129,31 @@ function mergeLabels(
   return merged;
 }
 
+/** The text as typed, for people who turned the quick add's words off. */
+function plainCapture(text: string): CaptureResult {
+  return {
+    title: text.replace(/\s+/g, " ").trim(),
+    tokens: [],
+    assigneeIds: [],
+    labels: [],
+    priority: null,
+    dueDate: null,
+    dueTime: null,
+    repeat: null,
+  };
+}
+
 function TokenChip({
   token,
+  dueDay,
+  typedDay,
   onRemove,
 }: {
   token: CaptureToken;
+  /** The day the task will be due, typed or worked out. */
+  dueDay: string | null;
+  /** The text names a day itself, so its chip shows it. */
+  typedDay: boolean;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -148,6 +176,27 @@ function TokenChip({
   } else if (token.kind === "priority") {
     icon = getPriorityIcon(token.priority);
     text = getPriorityLabel(token.priority);
+  } else if (token.kind === "time") {
+    icon = <Clock className="size-3 text-muted-foreground" />;
+    const at = new Date(dueDateToIso(dueDay ?? "", token.time));
+    // A time alone means today or tomorrow: the chip says which.
+    text = typedDay
+      ? formatDate(at, { hour: "numeric", minute: "2-digit" })
+      : t("tasks:capture.due", { date: formatDateTime(at) });
+  } else if (token.kind === "repeat") {
+    icon = <Repeat className="size-3 text-muted-foreground" />;
+    const summary = recurrenceSummary(
+      { ...token.repeat, anchorDate: dueDay },
+      t,
+    );
+    // A repeat alone starts on its first day: the chip says when.
+    text =
+      typedDay || !dueDay
+        ? summary
+        : t("tasks:capture.repeatStarting", {
+            summary,
+            date: formatDateMedium(parseISO(dueDay)),
+          });
   } else {
     icon = <CalendarDays className="size-3 text-muted-foreground" />;
     text = t("tasks:capture.due", {
@@ -159,7 +208,7 @@ function TokenChip({
     <span
       data-token={token.kind}
       className={cn(
-        "inline-flex h-5 max-w-48 items-center gap-1 rounded-full border bg-background ps-1.5 pe-0.5 text-foreground text-xs",
+        "inline-flex h-5 max-w-64 items-center gap-1 rounded-full border bg-background ps-1.5 pe-0.5 text-foreground text-xs",
         token.kind === "label" && token.isNew
           ? "border-border border-dashed"
           : "border-border",
@@ -183,9 +232,10 @@ function TokenChip({
 
 /**
  * The one-line capture bar (DESIGN-SYSTEM §7.3): type a title with `@person`,
- * `#label`, `!priority` and date words; each match shows as a removable chip
- * and the rest stays the title. Enter creates and keeps the bar ready for the
- * next task, Ctrl Enter opens the full composer, Escape clears or leaves.
+ * `#label`, `!priority`, date and time words and "every …" repeats, in the
+ * UI language or in English; each match shows as a removable chip and the
+ * rest stays the title. Enter creates and keeps the bar ready for the next
+ * task, Ctrl Enter opens the full composer, Escape clears or leaves.
  */
 export default function CaptureBar({
   projectId,
@@ -220,10 +270,16 @@ export default function CaptureBar({
   const { defaultAssigneeUserId } = useProjectPeople(workspaceId, projectId);
   const { people } = useAssigneePeople(workspaceId);
   const { data: workspaceLabels } = useGetLabelsByWorkspace(workspaceId);
-  const { canCreateLabels } = useWorkspacePermission();
+  const { canCreateLabels, canUpdateTasks } = useWorkspacePermission();
   const allowNewLabels = canCreateLabels();
+  // A repeat is saved on the new task, which takes task:update.
+  const allowRepeats = canUpdateTasks();
+  const { user } = useAuth();
+  const vocabulary = useCaptureVocabulary();
+  const readsWords = useUserPreferencesStore((state) => state.quickAddWords);
   const { mutateAsync: createTask } = useCreateTask();
   const { mutateAsync: createLabel } = useCreateLabel();
+  const { mutateAsync: setRecurrence } = useSetTaskRecurrence();
 
   const labels = useMemo<CaptureLabel[]>(() => {
     const byName = new Map<string, CaptureLabel>();
@@ -238,16 +294,38 @@ export default function CaptureBar({
     return [...byName.values()];
   }, [workspaceLabels]);
 
+  const context = useMemo(
+    () => ({
+      members: people ?? EMPTY_MEMBERS,
+      labels,
+      allowNewLabels,
+      vocabulary,
+      times: true,
+      repeats: allowRepeats,
+      me: user?.id,
+    }),
+    [people, labels, allowNewLabels, vocabulary, allowRepeats, user?.id],
+  );
   const parsed = useMemo(
     () =>
-      parseCapture(text, {
-        members: people ?? EMPTY_MEMBERS,
-        labels,
-        allowNewLabels,
-        today: new Date(),
-        ignored,
-      }),
-    [text, people, labels, allowNewLabels, ignored],
+      readsWords
+        ? parseCapture(text, { ...context, today: new Date(), ignored })
+        : plainCapture(text),
+    [readsWords, text, context, ignored],
+  );
+  const repeatToken = parsed.tokens.find((token) => token.kind === "repeat");
+  // The full editor has no repeat picker, so a repeat's words go there as
+  // part of the title instead of being dropped.
+  const forComposer = useMemo(
+    () =>
+      repeatToken
+        ? parseCapture(text, {
+            ...context,
+            today: new Date(),
+            ignored: new Set(ignored).add(repeatToken.key),
+          })
+        : parsed,
+    [repeatToken, text, context, ignored, parsed],
   );
 
   // A group's assignee replaces the project default.
@@ -268,7 +346,12 @@ export default function CaptureBar({
     : [...new Set([...(target.assigneeIds ?? []), ...parsed.assigneeIds])];
   const labelsToAdd = mergeLabels(parsed.labels, target.labels);
   const priorityToSet = parsed.priority ?? target.priority;
-  const dueDay = parsed.dueDate ?? target.dueDate;
+  // A typed day or repeat wins over the group's day; a typed time alone
+  // (today or tomorrow) does not.
+  const typedDay = parsed.tokens.some(
+    (token) => token.kind === "due" || token.kind === "repeat",
+  );
+  const dueDay = typedDay ? parsed.dueDate : (target.dueDate ?? parsed.dueDate);
 
   // `C`, the shell's Create button and the list's group menus focus a bar.
   // Group bars (with a prefill) are not column bars, so they don't answer.
@@ -300,7 +383,7 @@ export default function CaptureBar({
   };
 
   const submit = async () => {
-    const { title } = parsed;
+    const { title, repeat, dueTime } = parsed;
     if (!title) return;
     const typed = text;
     const typedIgnored = ignored;
@@ -316,7 +399,7 @@ export default function CaptureBar({
         status,
         assigneeIds,
         priority: asPriority(priorityToSet),
-        dueDate: dueDay ? dueDateToIso(dueDay) : undefined,
+        dueDate: dueDay ? dueDateToIso(dueDay, dueTime) : undefined,
       });
       // The group's cycle, module and estimate go through the same steps as
       // the composer's pickers; each says so itself when it fails.
@@ -343,6 +426,13 @@ export default function CaptureBar({
           toast.error(t("tasks:capture.labelError", { name: label.name }));
         }
       }
+      if (repeat) {
+        try {
+          await setRecurrence({ taskId: task.id, projectId, body: repeat });
+        } catch {
+          toast.error(t("tasks:capture.repeatError"));
+        }
+      }
       onCreated?.({ id: task.id, projectId });
       toast.success(t("common:modals.createTask.successCreated"), {
         action: {
@@ -367,11 +457,16 @@ export default function CaptureBar({
     }
   };
 
+  const composerDay = repeatToken
+    ? (forComposer.dueDate ?? target.dueDate)
+    : dueDay;
   const composerPrefill: CreateTaskPrefill = {
-    title: parsed.title,
+    title: forComposer.title,
     priority: priorityToSet,
     assigneeIds,
-    dueDate: dueDay ? parseISO(dueDay) : undefined,
+    dueDate: composerDay
+      ? new Date(dueDateToIso(composerDay, forComposer.dueTime))
+      : undefined,
     labels: labelsToAdd,
   };
 
@@ -524,6 +619,12 @@ export default function CaptureBar({
                 <TokenChip
                   key={token.key}
                   token={token}
+                  dueDay={dueDay ?? null}
+                  typedDay={
+                    token.kind === "time"
+                      ? typedDay
+                      : parsed.tokens.some((entry) => entry.kind === "due")
+                  }
                   onRemove={() =>
                     setIgnored((previous) => new Set(previous).add(token.key))
                   }
@@ -532,7 +633,9 @@ export default function CaptureBar({
             </>
           ) : (
             <span className="text-muted-foreground text-xs">
-              {t("tasks:capture.hint")}
+              {readsWords
+                ? t("tasks:capture.hint")
+                : t("tasks:capture.hintPlain")}
             </span>
           )}
           {pending > 0 && (

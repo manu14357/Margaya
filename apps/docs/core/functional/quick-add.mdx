@@ -1,0 +1,79 @@
+---
+title: Add Tasks by Typing
+description: Type a task in plain words. Quick add picks out the due date and time, a repeat, people, labels and the priority.
+---
+
+The quick add bar turns one line of text into a finished task. Type `pay rent every 1st @me !high` and you get a task called "pay rent", assigned to you, with high priority, due on the next 1st and repeating every month.
+
+## Where to type
+
+The **Add task…** bar sits at the foot of every column on the board, of every group in list and spreadsheet views, on the timeline, and behind a day in the calendar. Click it, or press <Kbd>C</Kbd> on a board or list to jump to the first column's bar.
+
+Press <Kbd>Enter</Kbd> to create the task. The bar stays ready for the next one. <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> opens the full **New task** dialog with what you typed, and <Kbd>Esc</Kbd> clears the bar.
+
+## What it understands
+
+| You type | Examples | What it sets |
+| --- | --- | --- |
+| A day | `today`, `tomorrow`, `friday`, `next friday`, `next week`, `in 3 days`, `in 2 weeks` | The due date. `friday` is the coming Friday. `next friday` is the Friday of next week. |
+| A date | `12 Oct`, `Oct 12 2027`, `12th of October`, `12/25/2026`, `2026-12-25`, `by the 15th` | The due date. Without a year, it is the next time that day comes round. |
+| A time | `3pm`, `3:30pm`, `15:00`, `at 9:30` | The time on the due date. A time without a day means today, or tomorrow when that time has passed. |
+| A repeat | `every day`, `every monday`, `every mon and thu`, `every weekday`, `every 2 weeks`, `every 1st`, `every month on the 15th`, `every year` | A [repeat](/core/functional/repeating-tasks). The task is due on the first day of the repeat unless you also type a date. |
+| `@` and a name | `@me`, `@elena`, `@elena.marsh` | An assignee from the people who can see the project. A first name, a full name, or the first letters when only one person matches. |
+| `#` and a label | `#bug`, `#needs-design` | A label. A label that doesn't exist yet is offered as new when you may create labels. |
+| `!` and a priority | `!urgent`, `!high`, `!medium`, `!low`, or just `!h` | The priority. |
+
+The words `on`, `by`, `due`, `at`, `until` and `before` right in front of a date or time are taken out with it: `Send the invoice by friday` becomes "Send the invoice", due Friday.
+
+Only the first date, the first time, the first repeat and the first priority count. Anything it does not understand stays in the title.
+
+## Check and change the result
+
+Everything it found shows as a chip under the bar before you save. Click the **×** on a chip to undo it: those words then stay in the title as plain text.
+
+To keep one word as text from the start, put a backslash in front of it. `Plan \today's agenda \#1` creates "Plan today's agenda #1".
+
+## It prefers not to guess
+
+A task title should never lose words by accident, so quick add only acts on clear input:
+
+- A month needs a day: "Call May" stays a title, `May 5` is a date.
+- An all-number date needs a year or a word in front: `12/25/2026` and `due 12/25` are dates, "Fix 3/4 of the bugs" is not.
+- A day number alone needs a word in front: `by the 15th`.
+- The short forms `sat`, `sun` and `wed` are also everyday words, so they need `on`, `by`, `next` or `every` in front. `saturday` works alone.
+- `9:30` alone could be a score: write `at 9:30`, `9:30am` or `09:30`.
+- "Write the weekly report" does not repeat. Start a repeat with `every`.
+
+## In your language
+
+Quick add understands the language you use Margaya in, in all 20 of them, and English always works as well. Weekday and month names, the order of a date written in numbers, and the priority names follow your language.
+
+| Language | Example |
+| --- | --- |
+| German | `Miete zahlen jeden 1. @ich !hoch`, `Bericht am Freitag um 15 Uhr` |
+| French | `Payer le loyer chaque 1er @moi !haute`, `Rapport vendredi prochain à 15h` |
+| Spanish | `Pagar el alquiler cada día 1 @yo !alta`, `Informe el 12 de octubre` |
+| Portuguese | `Pagar o aluguel todo dia 1 @eu !alta`, `Relatório na sexta às 15h` |
+| Russian | `Аренда каждое 1-е @я !высокий`, `Отчёт в пятницу в 15:00` |
+| Hindi | `किराया हर महीने 1 तारीख को @मैं !उच्च`, `रिपोर्ट शुक्रवार को` |
+| Japanese | `家賃 毎月1日 @自分 !高`, `レポート 来週金曜日 午後3時` |
+| Chinese | `房租 每月1号 @我 !高`, `报告 下周五 下午3点` |
+| Korean | `월세 매월 1일`, `보고서 다음 주 금요일 오후 3시` |
+
+In Japanese, Chinese and Korean, put a space before and after the date, time or repeat. The phrase itself needs no spaces inside (`毎週月曜日`, `明天下午3点`), and a date word inside a longer word stays part of the title.
+
+## Good to know
+
+- **Repeats** need permission to edit tasks, because the repeat is saved on the new task. The next task is created when you complete this one; open the task's **Repeat** setting to change that or to add an end.
+- **Times** are saved with the due date. Lists and cards show the day; hover over **Due date** in the task to see the time.
+- The full **New task** dialog has no repeat setting, so when you open it from the bar, a repeat's words stay in the title.
+- Inside a group, the task also takes the group's values (its assignee, label, priority or day). What you type wins over the group's priority and day and adds to its people and labels.
+
+## Turn it off
+
+Go to **Settings** → **Account** → **Preferences** and turn off **Understand dates and people in quick add**. The bar then saves the title exactly as you type it. The setting follows your account to every device.
+
+## Related
+
+- The desktop app's own [quick add window](/core/functional/desktop-app-quick-add-and-search) reads due dates, priorities and assignees in English.
+- The Slack command `/margaya add` reads people, labels, priorities and dates the same way, but not times or repeats. See [Slack app](/core/integrations/slack-app).

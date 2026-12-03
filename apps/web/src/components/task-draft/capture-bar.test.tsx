@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useUserPreferencesStore } from "@/store/user-preferences";
 import CaptureBar from "./capture-bar";
 import { focusCapture } from "./capture-store";
 
@@ -19,7 +20,20 @@ const mocks = vi.hoisted(() => ({
   defaultAssigneeUserId: null as string | null,
   templates: [] as Array<Record<string, unknown>>,
   applyTemplate: vi.fn(),
+  setRecurrence: vi.fn(),
+  canUpdateTasks: true,
+  toastError: vi.fn(),
 }));
+
+vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
+  default: () => ({ user: { id: "u-ravi" } }),
+}));
+vi.mock(
+  "@/hooks/mutations/task-recurrence/use-task-recurrence-mutations",
+  () => ({
+    useSetTaskRecurrence: () => ({ mutateAsync: mocks.setRecurrence }),
+  }),
+);
 
 vi.mock("@/hooks/queries/task-template/use-task-templates", () => ({
   useTaskTemplates: () => ({ data: mocks.templates }),
@@ -44,7 +58,7 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 vi.mock("@/lib/toast", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: mocks.toastError },
 }));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
   default: () => ({ mutateAsync: mocks.createTask }),
@@ -74,7 +88,7 @@ vi.mock("@/hooks/queries/project/use-project-people", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateLabels: () => mocks.canCreateLabels,
-    canUpdateTasks: () => true,
+    canUpdateTasks: () => mocks.canUpdateTasks,
   }),
 }));
 vi.mock("@/components/shared/modals/create-task-modal", () => ({
@@ -88,8 +102,10 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   mocks.canCreateLabels = true;
+  mocks.canUpdateTasks = true;
   mocks.defaultAssigneeUserId = null;
   mocks.templates = [];
+  useUserPreferencesStore.setState({ quickAddWords: true });
 });
 
 function renderBar() {
@@ -156,6 +172,149 @@ describe("CaptureBar", () => {
       taskId: "t1",
       workspaceId: "w1",
     });
+  });
+
+  it("sends a typed time, repeat and @me with the new task", async () => {
+    mocks.createTask.mockResolvedValue({ id: "t1" });
+    mocks.setRecurrence.mockResolvedValue({});
+    const input = renderBar();
+
+    fireEvent.change(input, {
+      target: { value: "pay rent every 1st at 9am @me !high" },
+    });
+    const chips = document.querySelectorAll("[data-token]");
+    expect([...chips].map((chip) => chip.getAttribute("data-token"))).toEqual([
+      "repeat",
+      "time",
+      "assignee",
+      "priority",
+    ]);
+    // The repeat chip says what repeats and when it starts.
+    expect(chips[0]?.textContent).toContain("tasks:capture.repeatStarting");
+    expect(chips[0]?.textContent).toContain("tasks:recurrence.summary.monthly");
+    expect(screen.getByText("Ravi Iyer")).toBeTruthy();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(mocks.setRecurrence).toHaveBeenCalledTimes(1));
+
+    const request = mocks.createTask.mock.calls[0][0];
+    expect(request).toMatchObject({
+      title: "pay rent",
+      assigneeIds: ["u-ravi"],
+      priority: "high",
+    });
+    const due = new Date(request.dueDate);
+    expect([due.getDate(), due.getHours(), due.getMinutes()]).toEqual([
+      1, 9, 0,
+    ]);
+    expect(mocks.setRecurrence).toHaveBeenCalledWith({
+      taskId: "t1",
+      projectId: "p1",
+      body: { frequency: "monthly", interval: 1, monthDay: 1 },
+    });
+  });
+
+  it("keeps a removed repeat chip's words in the title and saves no repeat", async () => {
+    mocks.createTask.mockResolvedValue({ id: "t1" });
+    const input = renderBar();
+    fireEvent.change(input, { target: { value: "Review every monday" } });
+    expect(
+      document.querySelector('[data-token="repeat"]')?.textContent,
+    ).toContain("tasks:recurrence.summary.weekly");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /tasks:capture.removeToken/ }),
+    );
+    // Its "monday" does not turn into a due date.
+    expect(document.querySelectorAll("[data-token]")).toHaveLength(0);
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalled());
+    const request = mocks.createTask.mock.calls[0][0];
+    expect(request.title).toBe("Review every monday");
+    expect(request.dueDate).toBeUndefined();
+    expect(mocks.setRecurrence).not.toHaveBeenCalled();
+  });
+
+  it("removes a time chip on its own", () => {
+    const input = renderBar();
+    fireEvent.change(input, { target: { value: "Demo tomorrow 3pm" } });
+    expect(document.querySelectorAll("[data-token]")).toHaveLength(2);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: 'tasks:capture.removeToken {"token":"3pm"}',
+      }),
+    );
+    const chips = document.querySelectorAll("[data-token]");
+    expect([...chips].map((chip) => chip.getAttribute("data-token"))).toEqual([
+      "due",
+    ]);
+  });
+
+  it("says so when the task is created but the repeat is not", async () => {
+    mocks.createTask.mockResolvedValue({ id: "t1" });
+    mocks.setRecurrence.mockRejectedValue(new Error("nope"));
+    const input = renderBar();
+    fireEvent.change(input, { target: { value: "Water plants every day" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "tasks:capture.repeatError",
+      ),
+    );
+    expect(mocks.createTask).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not read repeats for someone who may not edit tasks", () => {
+    mocks.canUpdateTasks = false;
+    const input = renderBar();
+    fireEvent.change(input, { target: { value: "Water plants every day" } });
+    expect(document.querySelector('[data-token="repeat"]')).toBeNull();
+  });
+
+  it("keeps a backslashed word as plain text", async () => {
+    mocks.createTask.mockResolvedValue({ id: "t1" });
+    const input = renderBar();
+    fireEvent.change(input, { target: { value: "Plan \\today \\#bug" } });
+    expect(document.querySelectorAll("[data-token]")).toHaveLength(0);
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalled());
+    expect(mocks.createTask.mock.calls[0][0].title).toBe("Plan today #bug");
+  });
+
+  it("saves the text as typed when the preference is off", async () => {
+    useUserPreferencesStore.setState({ quickAddWords: false });
+    mocks.createTask.mockResolvedValue({ id: "t1" });
+    const input = renderBar();
+    fireEvent.change(input, {
+      target: { value: "Call @ana tomorrow !high #bug every day" },
+    });
+    expect(document.querySelectorAll("[data-token]")).toHaveLength(0);
+    expect(screen.getByText("tasks:capture.hintPlain")).toBeTruthy();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalled());
+    const request = mocks.createTask.mock.calls[0][0];
+    expect(request.title).toBe("Call @ana tomorrow !high #bug every day");
+    expect(request.dueDate).toBeUndefined();
+    expect(request.priority).toBe("no-priority");
+    expect(request.assigneeIds).toEqual([]);
+    expect(mocks.createLabel).not.toHaveBeenCalled();
+    expect(mocks.setRecurrence).not.toHaveBeenCalled();
+  });
+
+  it("hands a repeat's words to the full composer as part of the title", () => {
+    const input = renderBar();
+    fireEvent.change(input, {
+      target: { value: "Review every monday !low" },
+    });
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    const props = mocks.composer.mock.calls.at(-1)?.[0];
+    expect(props.prefill).toMatchObject({
+      title: "Review every monday",
+      priority: "low",
+    });
+    expect(props.prefill.dueDate).toBeUndefined();
   });
 
   it("keeps a removed chip's text in the title", async () => {

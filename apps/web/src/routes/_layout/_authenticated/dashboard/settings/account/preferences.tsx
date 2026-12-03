@@ -82,6 +82,8 @@ function RouteComponent() {
     resetDisplayPreferences,
     sidebarDefaultOpen,
     setSidebarDefaultOpen,
+    quickAddWords,
+    setQuickAddWords,
   } = useUserPreferencesStore();
 
   const viewLabels: Record<string, string> = {
@@ -259,6 +261,18 @@ function RouteComponent() {
               id="preference-sidebar-default"
               checked={sidebarDefaultOpen}
               onCheckedChange={setSidebarDefaultOpen}
+            />
+          </SettingsRow>
+
+          <SettingsRow
+            label={t("settings:preferencesPage.quickAddWords")}
+            description={t("settings:preferencesPage.quickAddWordsDescription")}
+            htmlFor="preference-quick-add-words"
+          >
+            <Switch
+              id="preference-quick-add-words"
+              checked={quickAddWords}
+              onCheckedChange={setQuickAddWords}
             />
           </SettingsRow>
 

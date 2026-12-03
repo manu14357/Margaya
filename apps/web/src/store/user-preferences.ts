@@ -95,6 +95,10 @@ type UserPreferencesStore = {
   pagesFormatToolbar: boolean;
   setPagesFormatToolbar: (show: boolean) => void;
 
+  /** Quick add reads dates, people, labels, priorities and repeats in the title. */
+  quickAddWords: boolean;
+  setQuickAddWords: (read: boolean) => void;
+
   /** Sounds for in-app notifications. */
   notificationSound: NotificationSoundSettings;
   setNotificationSound: (changes: Partial<NotificationSoundSettings>) => void;
@@ -133,6 +137,7 @@ export const DEFAULT_USER_PREFERENCES = {
   activityFilter: "all" as ActivityFilter,
   activitySort: "newest" as ActivitySort,
   pagesFormatToolbar: true,
+  quickAddWords: true,
   notificationSound: DEFAULT_NOTIFICATION_SOUND,
   quietDelivery: DEFAULT_QUIET_DELIVERY,
   focusUntil: null as string | null,
@@ -225,6 +230,9 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
       pagesFormatToolbar: true,
       setPagesFormatToolbar: (pagesFormatToolbar) =>
         set({ pagesFormatToolbar }),
+
+      quickAddWords: true,
+      setQuickAddWords: (quickAddWords) => set({ quickAddWords }),
 
       notificationSound: DEFAULT_USER_PREFERENCES.notificationSound,
       // A new object on every change, so the server sync sees it.

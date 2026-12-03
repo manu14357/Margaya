@@ -37,7 +37,7 @@ import {
   getDueDateStatus,
   isTaskCompleted,
 } from "@/lib/due-date-status";
-import { formatDateShort } from "@/lib/format";
+import { formatDateShort, formatDateTime } from "@/lib/format";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -344,7 +344,13 @@ export default function TaskPropertiesSidebar({
 
           <PropertyRow property="dueDate" label={t("tasks:dueDate.label")}>
             <TaskDueDatePopover task={task}>
-              <Button variant="ghost" size="sm" className={VALUE_BUTTON}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={VALUE_BUTTON}
+                // A due date may carry a time of day (quick add's "3pm").
+                title={task.dueDate ? formatDateTime(task.dueDate) : undefined}
+              >
                 <DueIcon
                   className={cn(
                     "size-3.5",
