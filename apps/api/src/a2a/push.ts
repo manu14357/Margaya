@@ -1,5 +1,6 @@
 import { and, count, eq, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
+import { areasOf } from "../api-key/scope";
 import db from "../database";
 import {
   a2aPushConfigTable,
@@ -17,6 +18,7 @@ import {
   sendOutboundRequest,
 } from "../utils/outbound-request";
 import { openSecret, sealSecret } from "../utils/secret-box";
+import { verifyApiKey } from "../utils/verify-api-key";
 import type { A2aRow, BrokerContext } from "./broker";
 import {
   A2A_ERRORS,
@@ -162,6 +164,36 @@ export function pushable(row: A2aRow): row is A2aRow & {
     !row.finalState &&
     (row.refKind === "intake" || row.refKind === "ai_run") &&
     Boolean(row.refId)
+  );
+}
+
+/**
+ * Adding or removing a push config is a change, so an API key needs the
+ * right that started the task: a read-only key, or one limited to areas
+ * without it, is refused the way the REST API refuses its writes.
+ */
+export async function assertMayChangePushConfigs(
+  token: string,
+  row: A2aRow,
+): Promise<void> {
+  const key = (await verifyApiKey(token))?.key;
+  const area =
+    row.refKind === "intake"
+      ? "intake"
+      : row.refKind === "task"
+        ? "task"
+        : "ai";
+  const mayWrite =
+    key &&
+    !key.readOnly &&
+    (!key.permissions || areasOf(key.permissions)[area] === "write");
+  if (mayWrite) return;
+  throw new A2aError(
+    A2A_ERRORS.invalidRequest,
+    key?.readOnly
+      ? "Forbidden: This API key is read-only"
+      : "Forbidden: Insufficient API key scope",
+    { httpStatus: 403 },
   );
 }
 

@@ -37,6 +37,7 @@ import {
   versionSupported,
 } from "./protocol";
 import {
+  assertMayChangePushConfigs,
   createPushConfig,
   createPushConfigParams,
   deletePushConfig,
@@ -172,6 +173,24 @@ function streamTask(
       await sse.writeSSE({ data: JSON.stringify(rpcError(id, failure)) });
     }
   });
+}
+
+/**
+ * The task a push config call names. Push configs are kept by this layer,
+ * so the API is asked first, with the caller's own credential, whether the
+ * work behind the task is still in its reach (key scope, key projects,
+ * restricted projects), and a credential that may only read changes nothing.
+ */
+async function pushTask(
+  ctx: BrokerContext,
+  token: string,
+  taskId: string,
+  change: boolean,
+) {
+  const row = await readA2aRow(ctx, taskId);
+  await describeTask(ctx, row, { includeArtifacts: false });
+  if (change && ctx.apiKeyId) await assertMayChangePushConfigs(token, row);
+  return row;
 }
 
 const a2a = apiRouter();
@@ -314,7 +333,7 @@ a2a.post("/a2a", async (c) => {
       }
       case "CreateTaskPushNotificationConfig": {
         const input = parseParams(createPushConfigParams, params);
-        const row = await readA2aRow(ctx, input.taskId);
+        const row = await pushTask(ctx, credential.token, input.taskId, true);
         return c.json(
           rpcResult(id, {
             ...(await createPushConfig(ctx, row, input.config)),
@@ -324,17 +343,17 @@ a2a.post("/a2a", async (c) => {
       }
       case "GetTaskPushNotificationConfig": {
         const input = parseParams(pushConfigIdParams, params);
-        const row = await readA2aRow(ctx, input.taskId);
+        const row = await pushTask(ctx, credential.token, input.taskId, false);
         return c.json(rpcResult(id, await getPushConfig(row, input.id)));
       }
       case "ListTaskPushNotificationConfigs": {
         const input = parseParams(listPushConfigParams, params);
-        const row = await readA2aRow(ctx, input.taskId);
+        const row = await pushTask(ctx, credential.token, input.taskId, false);
         return c.json(rpcResult(id, await listPushConfigs(row)));
       }
       case "DeleteTaskPushNotificationConfig": {
         const input = parseParams(pushConfigIdParams, params);
-        const row = await readA2aRow(ctx, input.taskId);
+        const row = await pushTask(ctx, credential.token, input.taskId, true);
         return c.json(rpcResult(id, await deletePushConfig(row, input.id)));
       }
       case "SubscribeToTask": {

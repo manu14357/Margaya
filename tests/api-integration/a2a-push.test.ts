@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resetA2aCaches } from "../../apps/api/src/a2a/broker";
 import { verifyAgentCard } from "../../apps/api/src/a2a/signing";
+import { encodeScope } from "../../apps/api/src/api-key/scope";
 import db, { schema } from "../../apps/api/src/database";
 import {
   a2aPushConfigTable,
@@ -244,6 +245,137 @@ describe("A2A push notifications", () => {
     });
     expect(bad.error?.code).toBe(-32602);
     expect(await db.select().from(a2aTaskTable)).toHaveLength(before.length);
+  });
+});
+
+describe("A2A push configs and API key scope", () => {
+  async function pendingTask(s: Scene, url: string) {
+    const mia = await createApiKey(s.mia);
+    const sent = await request(s, mia.headers, "Export invoices", {
+      configuration: { taskPushNotificationConfig: { url } },
+    });
+    const taskId = (sent.result?.task as { id: string } | undefined)?.id ?? "";
+    const [config] = await db.select().from(a2aPushConfigTable);
+    return { mia, taskId, configId: config?.id ?? "" };
+  }
+
+  it("a read-only key reads push configs but can't add or remove them", async () => {
+    const s = await scene();
+    const url = await receiver();
+    const { taskId, configId } = await pendingTask(s, url);
+    const readOnly = await createApiKey(
+      s.mia,
+      encodeScope({ access: "read" }) ?? undefined,
+    );
+
+    const listed = await rpc(
+      s,
+      readOnly.headers,
+      "ListTaskPushNotificationConfigs",
+      { taskId },
+    );
+    expect(listed.result?.configs).toHaveLength(1);
+
+    const created = await rpc(
+      s,
+      readOnly.headers,
+      "CreateTaskPushNotificationConfig",
+      { taskId, url },
+    );
+    expect(created.error).toEqual({
+      code: -32600,
+      message: "Forbidden: This API key is read-only",
+      data: { httpStatus: 403 },
+    });
+    const deleted = await rpc(
+      s,
+      readOnly.headers,
+      "DeleteTaskPushNotificationConfig",
+      { taskId, id: configId },
+    );
+    expect(deleted.error?.data).toEqual({ httpStatus: 403 });
+    expect(await db.select().from(a2aPushConfigTable)).toHaveLength(1);
+  });
+
+  it("a key limited to reading requests can't add or remove push configs", async () => {
+    const s = await scene();
+    const url = await receiver();
+    const { taskId, configId } = await pendingTask(s, url);
+    const limited = await createApiKey(
+      s.mia,
+      encodeScope({ access: "custom", areas: { intake: "read" } }) ?? undefined,
+    );
+
+    const got = await rpc(s, limited.headers, "GetTaskPushNotificationConfig", {
+      taskId,
+      id: configId,
+    });
+    expect(got.result?.id).toBe(configId);
+    for (const [method, params] of [
+      ["CreateTaskPushNotificationConfig", { taskId, url }],
+      ["DeleteTaskPushNotificationConfig", { taskId, id: configId }],
+    ] as const) {
+      const refused = await rpc(s, limited.headers, method, params);
+      expect(refused.error, method).toEqual({
+        code: -32600,
+        message: "Forbidden: Insufficient API key scope",
+        data: { httpStatus: 403 },
+      });
+    }
+    expect(await db.select().from(a2aPushConfigTable)).toHaveLength(1);
+
+    // With the write right, the same key may.
+    const writer = await createApiKey(
+      s.mia,
+      encodeScope({ access: "custom", areas: { intake: "write" } }) ??
+        undefined,
+    );
+    const removed = await rpc(
+      s,
+      writer.headers,
+      "DeleteTaskPushNotificationConfig",
+      { taskId, id: configId },
+    );
+    expect(removed.error).toBeUndefined();
+    expect(await db.select().from(a2aPushConfigTable)).toHaveLength(0);
+  });
+
+  it("a key that can't reach the task's project reads it as missing", async () => {
+    const s = await scene();
+    const url = await receiver();
+    const { taskId, configId } = await pendingTask(s, url);
+    // Mia's own keys: one for another project, one without the area.
+    const otherProject = await createApiKey(
+      s.mia,
+      encodeScope({ access: "full", projectIds: [s.api.project.id] }) ??
+        undefined,
+    );
+    const otherArea = await createApiKey(
+      s.mia,
+      encodeScope({ access: "custom", areas: { label: "write" } }) ?? undefined,
+    );
+
+    for (const key of [otherProject, otherArea]) {
+      for (const [method, params] of [
+        ["ListTaskPushNotificationConfigs", { taskId }],
+        ["GetTaskPushNotificationConfig", { taskId, id: configId }],
+        ["CreateTaskPushNotificationConfig", { taskId, url }],
+        ["DeleteTaskPushNotificationConfig", { taskId, id: configId }],
+      ] as const) {
+        const refused = await rpc(s, key.headers, method, params);
+        // Exactly what an id that does not exist answers.
+        const missing = await rpc(s, key.headers, method, {
+          ...params,
+          taskId: "does-not-exist",
+        });
+        expect(refused.error, method).toEqual({
+          code: -32001,
+          message: "Task not found",
+        });
+        expect(refused.error, method).toEqual(missing.error);
+      }
+    }
+    expect(await db.select().from(a2aPushConfigTable)).toHaveLength(1);
   });
 });
 
