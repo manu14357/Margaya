@@ -59,6 +59,16 @@ function assigneeIdsOf(planned: PlannedTask): string[] {
   return planned.assigneeId ? [planned.assigneeId] : [];
 }
 
+/**
+ * Extra rows of one task (its history, a link to where it came from),
+ * written in the task's transaction, so they exist before the task's events
+ * go out and never without the task.
+ */
+export type ImportedTaskExtra = (
+  tx: Transaction,
+  taskId: string,
+) => Promise<void>;
+
 export type ResolvedStatus = {
   status: string;
   columnId: string | null;
@@ -111,12 +121,14 @@ export async function createImportedTask({
   planned,
   status,
   extras,
+  extra,
 }: {
   target: ImportTarget;
   key: string;
   planned: PlannedTask;
   status: ResolvedStatus;
   extras: ImportExtrasPlan;
+  extra?: ImportedTaskExtra;
 }) {
   const source = target.source ?? JIRA_IMPORT_SOURCE;
   const assigneeIds = assigneeIdsOf(planned);
@@ -179,6 +191,7 @@ export async function createImportedTask({
       target.userId,
       source,
     );
+    await extra?.(tx, task.id);
     return { task, applied, comments };
   });
 
@@ -231,12 +244,14 @@ export async function updateImportedTask({
   planned,
   status,
   extras,
+  extra,
 }: {
   target: ImportTarget;
   taskId: string;
   planned: PlannedTask;
   status: ResolvedStatus;
   extras: ImportExtrasPlan;
+  extra?: ImportedTaskExtra;
 }): Promise<{ comments: number } | null> {
   const result = await db.transaction(async (tx) => {
     const [current] = await tx
@@ -306,6 +321,7 @@ export async function updateImportedTask({
       target.userId,
       target.source ?? JIRA_IMPORT_SOURCE,
     );
+    await extra?.(tx, taskId);
     return { task, applied, comments };
   });
   if (!result) return null;

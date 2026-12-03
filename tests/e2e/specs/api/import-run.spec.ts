@@ -114,3 +114,20 @@ test(
     ).toEqual([]);
   },
 );
+
+test(
+  "a GitHub issue import needs a connection or a token, and task rights",
+  covers("importGithubRepositoryIssues"),
+  async () => {
+    const send = (role: "owner" | "viewer", data: Record<string, unknown>) =>
+      world.as(role).post(`/api/import-run/github/${project.id}`, { data });
+
+    // Nothing to read from: the project has no connection and no token came.
+    await expectStatus(await send("owner", { dryRun: true }), 400);
+    // A token names its repository, and a repository needs a token.
+    await expectStatus(await send("owner", { token: "not-a-real-token" }), 400);
+    await expectStatus(await send("owner", { repository: "octo/site" }), 400);
+    // Viewers cannot create tasks, so they cannot import either.
+    await expectStatus(await send("viewer", { dryRun: true }), 403);
+  },
+);

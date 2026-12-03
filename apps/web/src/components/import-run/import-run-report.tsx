@@ -45,6 +45,8 @@ const DETAIL_KEYS: Record<string, string> = {
   relations: "settings:tasksImportExport.runs.details.relations",
   labels: "settings:tasksImportExport.runs.details.labels",
   milestones: "settings:tasksImportExport.runs.details.milestones",
+  pullRequestsSkipped:
+    "settings:tasksImportExport.runs.details.pullRequestsSkipped",
 };
 
 export function ImportRunReport({ run }: { run: ImportRun }) {

@@ -19,6 +19,7 @@ import {
 import { useStartPageImport } from "@/hooks/mutations/import-run/use-start-page-import";
 import { useImportRun } from "@/hooks/queries/import-run/use-import-run";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
+import { importErrorMessage } from "@/lib/import-run/error-message";
 import {
   MAX_PAGE_IMPORT_BYTES,
   MAX_PAGE_IMPORT_FILES,
@@ -43,18 +44,6 @@ type PageImportDialogProps = {
   onOpenChange: (open: boolean) => void;
   project: { id: string; workspaceId: string };
 };
-
-/** Error text from the API: its JSON message, else the raw text. */
-function messageOf(error: unknown, fallback: string) {
-  if (!(error instanceof Error) || !error.message) return fallback;
-  try {
-    const parsed = JSON.parse(error.message) as { message?: unknown };
-    if (typeof parsed.message === "string") return parsed.message;
-  } catch {
-    // Plain text.
-  }
-  return error.message;
-}
 
 /**
  * Import pages from a Markdown or HTML export: pick the files, check what
@@ -146,7 +135,10 @@ export function PageImportDialog({
     } catch (caught) {
       if (current !== token.current) return;
       setError(
-        messageOf(caught, t("settings:tasksImportExport.runs.startError")),
+        importErrorMessage(
+          caught,
+          t("settings:tasksImportExport.runs.startError"),
+        ),
       );
     } finally {
       if (current === token.current) setIsPacking(false);
@@ -166,7 +158,10 @@ export function PageImportDialog({
       setImportId(run.id);
     } catch (caught) {
       setError(
-        messageOf(caught, t("settings:tasksImportExport.runs.startError")),
+        importErrorMessage(
+          caught,
+          t("settings:tasksImportExport.runs.startError"),
+        ),
       );
     }
   };

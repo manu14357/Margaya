@@ -23,7 +23,14 @@ export type FakeIssue = {
   assignees: string[];
   author: string;
   html_url: string;
+  /** Read by the background import only. */
+  milestone?: string | null;
+  stateReason?: "COMPLETED" | "NOT_PLANNED" | null;
+  commentAuthors?: string[];
 };
+
+/** A GitHub user the background import can match to a member. */
+export type FakeUser = { id: number; name?: string; email?: string };
 
 export type FakePull = {
   number: number;
@@ -66,6 +73,14 @@ export function createFakeGithub() {
     repoLabels: new Set<string>(),
     nextNumber: 1,
     calls: [] as string[],
+    /** Profiles by login, for the background import's people. */
+    users: new Map<string, FakeUser>(),
+    /** The Authorization header of every request, in order. */
+    authorizations: [] as string[],
+    /** Answer every GraphQL request with 401, like a revoked token. */
+    unauthorized: false,
+    /** Answer this many GraphQL requests with 502 first. */
+    failures: 0,
   };
 
   const repoJson = () => ({
@@ -129,6 +144,98 @@ export function createFakeGithub() {
       login,
       avatarUrl: `https://avatars.example/${login}.png`,
     });
+    const person = (login: string) => ({
+      __typename: login.endsWith("[bot]") ? "Bot" : "User",
+      login,
+      databaseId: state.users.get(login)?.id ?? null,
+      name: state.users.get(login)?.name ?? null,
+      email: state.users.get(login)?.email ?? "",
+    });
+    const commentNodes = (issue: FakeIssue, from: number, size: number) =>
+      issue.comments.slice(from, from + size).map((body, index) => ({
+        body,
+        url: `${issue.html_url}#issuecomment-${from + index + 1}`,
+        createdAt: "2026-11-02T10:00:00Z",
+        author: person(issue.commentAuthors?.[from + index] ?? "a-reviewer"),
+      }));
+    const page = (total: number, end: number) => ({
+      hasNextPage: end < total,
+      endCursor: end < total ? String(end) : null,
+    });
+    if (query.includes("query ImportRunRepository(")) {
+      const found =
+        variables.owner === repo.owner && variables.repo === repo.name;
+      return {
+        repository: found
+          ? { databaseId: repo.id, nameWithOwner: `${repo.owner}/${repo.name}` }
+          : null,
+      };
+    }
+    if (query.includes("query ImportRunIssues(")) {
+      // 25 issues a page and 30 comments an issue, like the real query.
+      const states = (variables.states as string[]) ?? ["OPEN", "CLOSED"];
+      const all = [...state.issues.values()].filter((issue) =>
+        states.includes(issue.state.toUpperCase()),
+      );
+      const after = variables.cursor ? Number(variables.cursor) : 0;
+      return {
+        rateLimit: { remaining: 4990, resetAt: "2099-01-01T00:00:00Z" },
+        repository: {
+          databaseId: repo.id,
+          nameWithOwner: `${repo.owner}/${repo.name}`,
+          pullRequests: { totalCount: state.pulls.length },
+          issues: {
+            totalCount: all.length,
+            pageInfo: page(all.length, after + 25),
+            nodes: all.slice(after, after + 25).map((issue) => ({
+              number: issue.number,
+              title: issue.title,
+              body: issue.body,
+              url: issue.html_url,
+              state: issue.state.toUpperCase(),
+              stateReason:
+                issue.state === "closed"
+                  ? (issue.stateReason ?? "COMPLETED")
+                  : null,
+              createdAt: "2026-10-01T08:00:00Z",
+              updatedAt: "2026-10-05T08:00:00Z",
+              closedAt:
+                issue.state === "closed" ? "2026-10-04T08:00:00Z" : null,
+              author: person(issue.author),
+              milestone: issue.milestone ? { title: issue.milestone } : null,
+              labels: {
+                totalCount: issue.labels.length,
+                nodes: issue.labels.map((name) => ({ name })),
+              },
+              assignees: { nodes: issue.assignees.map(person) },
+              comments: {
+                totalCount: issue.comments.length,
+                pageInfo: page(issue.comments.length, 30),
+                nodes: commentNodes(issue, 0, 30),
+              },
+            })),
+          },
+        },
+      };
+    }
+    if (query.includes("query ImportRunIssueComments(")) {
+      const issue = state.issues.get(Number(variables.number));
+      const after = Number(variables.cursor ?? 0);
+      return {
+        rateLimit: { remaining: 4990, resetAt: "2099-01-01T00:00:00Z" },
+        repository: {
+          issue: issue
+            ? {
+                comments: {
+                  totalCount: issue.comments.length,
+                  pageInfo: page(issue.comments.length, after + 100),
+                  nodes: commentNodes(issue, after, 100),
+                },
+              }
+            : null,
+        },
+      };
+    }
     if (query.includes("query ImportIssues(")) {
       // One issue per page, like the real query (first: 1).
       const open = [...state.issues.values()].filter(
@@ -269,6 +376,11 @@ export function createFakeGithub() {
     }
     if (method === "GET" && path === repoPath) return json(200, repoJson());
     if (method === "POST" && path === "/graphql") {
+      if (state.unauthorized) return json(401, { message: "Bad credentials" });
+      if (state.failures > 0) {
+        state.failures -= 1;
+        return json(502, { message: "Server Error" });
+      }
       return json(200, {
         data: graphql(
           String(data.query ?? ""),
@@ -360,6 +472,10 @@ export function createFakeGithub() {
         const url = new URL(request ? request.url : String(input));
         if (url.hostname !== "api.github.com") return realFetch(input, init);
         const method = (init?.method ?? request?.method ?? "GET").toUpperCase();
+        state.authorizations.push(
+          new Headers(init?.headers ?? request?.headers).get("authorization") ??
+            "",
+        );
         const raw = init?.body ?? (request ? await request.text() : undefined);
         const body =
           typeof raw === "string" && raw.length > 0

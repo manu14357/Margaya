@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { GithubImportDialog } from "@/components/import-run/github-import-dialog";
 import { ImportHistory } from "@/components/import-run/import-history";
 import { PageImportDialog } from "@/components/import-run/page-import-dialog";
 import {
@@ -81,6 +82,7 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
   const [externalSource, setExternalSource] =
     useState<ExternalImportSource | null>(null);
   const [isPagesOpen, setIsPagesOpen] = useState(false);
+  const [isGithubOpen, setIsGithubOpen] = useState(false);
   const { canCreatePages } = useWorkspacePermission();
   const { isEnabled } = useProjectFeatures({
     projectId: project.id,
@@ -336,6 +338,23 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
                 </div>
               </div>
 
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
+                <p className="min-w-40 flex-1 text-sm text-muted-foreground">
+                  {t("settings:tasksImportExport.github.sourceHint")}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => {
+                    setIsImportOpen(false);
+                    setIsGithubOpen(true);
+                  }}
+                >
+                  {t("settings:tasksImportExport.github.source")}
+                </Button>
+              </div>
+
               {canCreatePages() && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
                   <p className="min-w-40 flex-1 text-sm text-muted-foreground">
@@ -390,6 +409,12 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
       <JiraImportDialog
         open={isJiraOpen}
         onOpenChange={setIsJiraOpen}
+        project={project}
+      />
+
+      <GithubImportDialog
+        open={isGithubOpen}
+        onOpenChange={setIsGithubOpen}
         project={project}
       />
 

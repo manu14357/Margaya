@@ -1,0 +1,90 @@
+---
+title: Import GitHub issues
+description: Bring a repository's issues into a project as tasks, with their comments, labels, people and milestones
+---
+
+The GitHub issue import reads the issues of one repository and creates a task for each. It keeps the comments with their authors and times, the labels, the people, and whether an issue is open or closed. Pull requests are left out.
+
+It is a one-time copy. To keep a repository and a project in step afterwards, use the [GitHub integration](/core/integrations/github/setup).
+
+## Where the issues are read from
+
+You choose one of two ways:
+
+- **The connected repository.** When the project is connected to a repository, the import reads through that connection. No token is needed.
+- **Another repository, with an access token.** Enter the repository as `owner/name` and a personal access token that can read its issues. A fine-grained token needs read access to **Issues** (and **Metadata**) of that repository; a classic token needs the `repo` scope for a private repository and no scope for a public one.
+
+<Note>
+The token is used for this import only. Margaya does not store it, does not write it to any log and never shows it again. It is held in memory until the import ends. You can delete the token on GitHub as soon as the import is done.
+</Note>
+
+## Import the issues
+
+1. Open **Settings** > **Projects**, pick your project and open **General**.
+2. Under **Import and export**, select **Import tasks**, then **GitHub issues**.
+3. Choose where to read from, and which issues: all, only open or only closed ones.
+4. Select **Check**. Margaya reads the repository and shows what an import would do, without writing anything: how many tasks it would create, how many issues were imported before, the comments and milestones it found, the people it could not match, and how many pull requests it leaves out.
+5. Choose the column for open issues, closed issues and issues closed as not planned. Margaya suggests one for each.
+6. Select **Import N issues**. A bar shows the progress. You can close the window: the import keeps running, and you get a message when it is done.
+7. Read the report, and select **Download report** to keep it as a file.
+
+You need the permission to create tasks. An import runs as you: the tasks are created by you, in a project you can reach.
+
+## What is imported
+
+| On GitHub | In Margaya |
+|---|---|
+| Title and body | The task's title and description. The body is Markdown and stays as written. |
+| Open or closed | The column you chose. A closed issue keeps the time it was closed. |
+| Closed as not planned | Its own column choice: a cancelled column when the project has one. |
+| Labels | Labels, created in the workspace when they are missing. At most 30 per issue. |
+| A `priority:` label written by the GitHub integration | The task's priority. |
+| A `status:` label written by the GitHub integration | The column with that name, when it exists. |
+| Assignees | Assignees, when they match a member (see below). |
+| Author | The task's creator, when they match a member. |
+| Created and updated times | Kept. |
+| Comments | Comments, each with its author's GitHub name and its original time. Comments written by bots are left out. At most 1,000 per issue. |
+| Milestone | A cycle with the milestone's name, created when it is missing. |
+| Pull requests | Not imported. The report says how many there are. |
+
+Pictures in an issue stay where they are, on GitHub: the description keeps the links, and Margaya downloads nothing.
+
+### People
+
+Margaya matches a GitHub person to a workspace member in this order:
+
+1. The GitHub account a member signed in with or connected.
+2. The public email address of the GitHub profile, when it is a member's email.
+3. The GitHub user name or profile name, when exactly one member has that name.
+
+Someone who matches nobody is not lost: the task stays unassigned and its description says who it was assigned to on GitHub and who opened it. The report lists these people.
+
+A token that may not read email addresses still works. The report then says that people were matched by account and name only.
+
+### Comments and milestones need more than creating tasks
+
+- **Comments** carry the name of the person who wrote them on GitHub. Importing them needs the **Manage workspace settings** permission. Without it the tasks are imported without comments, and the report says so.
+- **Milestones** become cycles when the project's Cycles feature is on and you may create cycles. Otherwise the description names the milestone.
+
+## Running it again
+
+Each task remembers the repository and the number of the issue it came from. When you run the import again, issues imported before are skipped, so only new issues are added. Turn on **Update tasks imported before** to refresh the title, description, column, labels and people of those tasks instead, and to add the comments written since. Updating needs the permission to edit tasks.
+
+Tasks that the GitHub integration already linked to an issue count as imported.
+
+## The connected repository
+
+When you import from the repository the project is connected to, each new task is linked to its issue, just like tasks the integration creates. Margaya opens no second issue for them.
+
+When the project is connected to a different repository than the one you import from, the integration does what it always does for a new task: it opens an issue for it in the connected repository. The check warns you about this before anything is written.
+
+## Limits
+
+- One import writes at most **5,000** tasks. For a larger repository, run it again: what was imported is skipped, and the import goes on from there.
+- GitHub limits how many requests a token may send in an hour. When a short wait is enough, the import waits. When the limit resets later than ten minutes from now, the import stops and tells you when to run it again. Nothing is imported twice.
+- One import per project runs at a time.
+- The import reads from github.com.
+
+## The report
+
+The report lists the number of tasks created, updated, skipped and failed, the comments, labels and milestones that came along, the people without a matching member, and every skipped or failed issue with its number and the reason. Recent imports and their reports stay available for 90 days under **Import tasks** > **Recent imports**, to the person who ran them.

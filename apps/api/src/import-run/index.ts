@@ -1,7 +1,12 @@
 import { and, desc, eq } from "drizzle-orm";
+import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import db from "../database";
 import { importRunTable } from "../database/schema";
+import { runGithubIssueImport } from "../github-issue-import/run";
+import { githubImportBody } from "../github-issue-import/schema";
+import { openGithubSource } from "../github-issue-import/source";
 import {
   apiRouter,
   type BaseVariables,
@@ -13,7 +18,10 @@ import { PAGE_IMPORT_LIMITS } from "../page-import/limits";
 import { runPageImport } from "../page-import/run";
 import { requireProjectFeature } from "../project/features";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { importProjectAccess, importRunAccess } from "./access";
 import { importRunListSchema, importRunSchema } from "./response";
 import { type ImportRunRow, startImportRun } from "./runs";
@@ -71,6 +79,50 @@ const importPagesRoute = createRoute({
     429: busy,
   },
 });
+
+const importGithubRoute = createRoute({
+  method: "post",
+  operationId: "importGithubRepositoryIssues",
+  path: "/github/{projectId}",
+  tags: TAGS,
+  summary: "Import the issues of a GitHub repository",
+  description:
+    "Reads a repository's issues (never its pull requests) through the project's GitHub connection, or with a personal access token sent in `token` for a repository named in `repository`. The token is used for this import only and is never stored, logged or returned. Each issue becomes a task: title, Markdown body, labels, created and closed times, open and closed mapped to columns through `statusMap`, assignees and the author matched to workspace members by their GitHub account, public email or name (unmatched people are named in the description), comments with their author and time, and milestones as cycles. Each task records its repository and issue number, so a re-run skips issues imported before, or updates them with mode `update`. Issues of the connected repository are linked to their tasks like the sync does. At most 5,000 tasks are written per run. GitHub's request limits are respected: a short wait is sat out, a long one ends the run with the time to try again. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. Needs task:create.",
+  middleware: [
+    project,
+    requireWorkspacePermission({ task: ["create"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: importProjectParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: githubImportBody } },
+    },
+  },
+  responses: {
+    202: jsonResponse("The import, running", importRunSchema),
+    400: errorResponse(
+      "No working GitHub connection, a token GitHub refuses, or a repository it can't read",
+    ),
+    403: errorResponse(
+      "Missing task:create, or mode update without task:update",
+    ),
+    404: errorResponse("No project with this id that the caller can reach"),
+    429: busy,
+    502: errorResponse("The connected repository could not be verified"),
+  },
+});
+
+async function taskImportPermissions(c: Context) {
+  const [update, comments, cycles] = await Promise.all([
+    hasWorkspacePermission(c, { task: ["update"] }),
+    // Comments carry their original author, like the file imports'.
+    hasWorkspacePermission(c, { workspace: ["manage_settings"] }),
+    hasWorkspacePermission(c, { cycle: ["create"] }),
+  ]);
+  return { update, comments, cycles };
+}
 
 const getImportRunRoute = createRoute({
   method: "get",
@@ -133,6 +185,38 @@ const importRun = apiRouter<Variables>()
       },
       (run) => runPageImport({ run, upload, target }),
       upload.dispose,
+    );
+    return c.json(toImportRun(row), 202);
+  })
+  .openapi(importGithubRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    const { token, repository, dryRun, options } = c.req.valid("json");
+    const permissions = await taskImportPermissions(c);
+    if (options.mode === "update" && !permissions.update) {
+      throw new HTTPException(403, {
+        message: "Updating existing tasks requires task:update permission",
+      });
+    }
+    const source = await openGithubSource(projectId, { token, repository });
+    const userId = c.get("userId");
+    const row = await startImportRun(
+      {
+        workspaceId: c.get("workspaceId"),
+        projectId,
+        userId,
+        kind: "github",
+        dryRun,
+        source: source.nameWithOwner,
+      },
+      (run) =>
+        runGithubIssueImport({
+          run,
+          projectId,
+          userId,
+          source,
+          options,
+          permissions,
+        }),
     );
     return c.json(toImportRun(row), 202);
   })

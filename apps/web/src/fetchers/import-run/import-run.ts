@@ -1,5 +1,5 @@
 import { client } from "@margaya/libs";
-import type { InferResponseType } from "hono/client";
+import type { InferRequestType, InferResponseType } from "hono/client";
 import { HttpError } from "@/lib/http-error";
 
 export type ImportRun = InferResponseType<
@@ -42,6 +42,26 @@ export async function startPageImport({
     },
     { init: { body: file } },
   );
+  return runOf(response);
+}
+
+export type GithubImportInput = InferRequestType<
+  (typeof client)["import-run"]["github"][":projectId"]["$post"]
+>["json"];
+
+/**
+ * Starts an import of a repository's issues: through the project's GitHub
+ * connection, or with a token for the repository named with it. The token
+ * goes to the server with this request only.
+ */
+export async function startGithubImport({
+  projectId,
+  ...json
+}: GithubImportInput & { projectId: string }) {
+  const response = await client["import-run"].github[":projectId"].$post({
+    param: { projectId },
+    json,
+  });
   return runOf(response);
 }
 
