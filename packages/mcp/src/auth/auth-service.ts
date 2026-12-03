@@ -1,4 +1,9 @@
 import open from "open";
+import {
+  fetchNoRedirect,
+  MAX_AUTH_RESPONSE_BYTES,
+  readBoundedJson,
+} from "../utils/http.js";
 import { pollDeviceAccessToken, requestDeviceCode } from "./device-flow.js";
 import {
   clearCredentials,
@@ -14,6 +19,15 @@ export type AuthServiceOptions = {
 };
 
 type TokenValidationResult = "valid" | "invalid" | "unknown";
+
+function isWebUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export class AuthService {
   readonly baseUrl: string;
@@ -45,20 +59,21 @@ export class AuthService {
     token: string,
   ): Promise<TokenValidationResult> {
     try {
-      const signal = AbortSignal.timeout(10_000);
-      const res = await fetch(`${this.baseUrl}/api/auth/get-session`, {
-        headers: { Authorization: `Bearer ${token}` },
-        signal,
-      });
+      const res = await fetchNoRedirect(
+        `${this.baseUrl}/api/auth/get-session`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
       if (res.status === 401) {
         return "invalid";
       }
       if (!res.ok) {
         return "unknown";
       }
-      const data = (await res.json().catch(() => null)) as {
-        user?: { id?: string };
-      } | null;
+      const data = (await readBoundedJson(
+        res,
+        MAX_AUTH_RESPONSE_BYTES,
+        "get-session",
+      )) as { user?: { id?: string } } | null;
       return data?.user?.id ? "valid" : "unknown";
     } catch {
       return "unknown";
@@ -105,6 +120,12 @@ export class AuthService {
 
       const code = await requestDeviceCode(this.baseUrl, this.clientId);
       const verifyUrl = code.verification_uri_complete || code.verification_uri;
+      // The address comes from the server: only a web page is ever opened.
+      if (!isWebUrl(verifyUrl)) {
+        throw new Error(
+          "The server sent a sign-in address that is not a web page; nothing was opened. Check MARGAYA_API_URL.",
+        );
+      }
       this.log(
         `Open ${verifyUrl} and approve this device. User code: ${code.user_code}`,
       );

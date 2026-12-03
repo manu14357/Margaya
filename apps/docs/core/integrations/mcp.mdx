@@ -239,10 +239,14 @@ Or set it via environment variable:
 
 | Variable | Description |
 | --- | --- |
-| `MARGAYA_API_URL` | Margaya API origin. Default: `http://localhost:1337`. Do not include `/api`. |
+| `MARGAYA_API_URL` | Margaya API origin. Default: `http://localhost:1337`. Must start with `https://` or `http://`. Do not include `/api`. |
+| `MARGAYA_API_KEY` | Optional. An API key to sign in with instead of the browser sign-in, for headless and Docker setups. |
 | `MARGAYA_MCP_CLIENT_ID` | Device auth client ID. Default: `margaya-mcp`. |
+| `MARGAYA_MCP_ALLOW_INSECURE_HTTP` | Set to `true` to silence the warning about plain `http://` to another machine. Only for a private network you trust. |
 
 If you override `MARGAYA_MCP_CLIENT_ID`, make sure it is included in [`DEVICE_AUTH_CLIENT_IDS`](/core/installation/environment-variables).
+
+The package reads its settings from these environment variables only, never from command-line arguments. It sends the key to `MARGAYA_API_URL` and nowhere else: it does not follow redirects, so if your server redirects (for example from `http` to `https`), set `MARGAYA_API_URL` to the final address. Use `https://` whenever the server is on another machine; with plain `http://` the package still starts, and warns in your MCP client's server log that the key travels unencrypted. The package opens no network port, and its tool list changes only with a new package version.
 
 ### Authentication flow
 

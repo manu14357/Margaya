@@ -1,3 +1,9 @@
+import {
+  fetchNoRedirect,
+  MAX_AUTH_RESPONSE_BYTES,
+  readBoundedJson,
+} from "../utils/http.js";
+
 export type DeviceCodeResponse = {
   device_code: string;
   user_code: string;
@@ -12,34 +18,30 @@ export type DeviceTokenErrorBody = {
   error_description?: string;
 };
 
-const REQUEST_TIMEOUT_MS = 10_000;
+/**
+ * What the server said went wrong, for an error message. Only its own
+ * error words are repeated: a body can also hold a device code or a token.
+ */
+function reasonIn(body: Record<string, unknown>): string {
+  const parts = [body.error, body.error_description, body.message].filter(
+    (part): part is string => typeof part === "string" && part.length > 0,
+  );
+  return parts.length > 0 ? parts.join(": ").slice(0, 300) : "no reason given";
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
 function isAbortError(err: unknown): boolean {
-  return err instanceof DOMException
-    ? err.name === "AbortError"
-    : err instanceof Error && err.name === "AbortError";
+  return (
+    err instanceof Error &&
+    (err.name === "AbortError" || err.name === "TimeoutError")
+  );
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object";
-}
-
-async function fetchWithTimeout(
-  input: string,
-  init: RequestInit,
-  timeoutMs = REQUEST_TIMEOUT_MS,
-): Promise<Response> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(input, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timeout);
-  }
 }
 
 export async function requestDeviceCode(
@@ -48,7 +50,7 @@ export async function requestDeviceCode(
 ): Promise<DeviceCodeResponse> {
   let res: Response;
   try {
-    res = await fetchWithTimeout(`${baseUrl}/api/auth/device/code`, {
+    res = await fetchNoRedirect(`${baseUrl}/api/auth/device/code`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ client_id: clientId }),
@@ -59,35 +61,28 @@ export async function requestDeviceCode(
     }
     throw err;
   }
-  const parsedBody: unknown = await res.json().catch(() => ({}));
+  const parsedBody =
+    (await readBoundedJson(res, MAX_AUTH_RESPONSE_BYTES, "device/code")) ?? {};
   if (!isObjectRecord(parsedBody)) {
-    throw new Error(
-      `device/code: unexpected response ${JSON.stringify(parsedBody)}`,
-    );
+    throw new Error("device/code: unexpected response");
   }
   const body = parsedBody;
   if (!res.ok) {
-    throw new Error(
-      `device/code failed (${res.status}): ${JSON.stringify(body)}`,
-    );
+    throw new Error(`device/code failed (${res.status}): ${reasonIn(body)}`);
   }
   if (typeof body.device_code !== "string") {
-    throw new Error(`device/code: unexpected response ${JSON.stringify(body)}`);
+    throw new Error("device/code: unexpected response");
   }
   if (
     typeof body.user_code !== "string" ||
     typeof body.verification_uri !== "string"
   ) {
-    throw new Error(
-      `device/code: missing user_code or verification_uri ${JSON.stringify(body)}`,
-    );
+    throw new Error("device/code: missing user_code or verification_uri");
   }
   const interval = toFiniteNumber(body.interval);
   const expiresIn = toFiniteNumber(body.expires_in);
   if (interval === undefined || expiresIn === undefined) {
-    throw new Error(
-      `device/code: invalid interval or expires_in ${JSON.stringify(body)}`,
-    );
+    throw new Error("device/code: invalid interval or expires_in");
   }
   return {
     ...body,
@@ -135,7 +130,7 @@ export async function pollDeviceAccessToken(
 
     let res: Response;
     try {
-      res = await fetchWithTimeout(`${baseUrl}/api/auth/device/token`, {
+      res = await fetchNoRedirect(`${baseUrl}/api/auth/device/token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -156,11 +151,11 @@ export async function pollDeviceAccessToken(
       throw new Error("Device authorization timed out waiting for approval.");
     }
 
-    const parsedBody: unknown = await res.json().catch(() => ({}));
+    const parsedBody =
+      (await readBoundedJson(res, MAX_AUTH_RESPONSE_BYTES, "device/token")) ??
+      {};
     if (!isObjectRecord(parsedBody)) {
-      throw new Error(
-        `device/token failed (${res.status}): ${JSON.stringify(parsedBody)}`,
-      );
+      throw new Error(`device/token failed (${res.status})`);
     }
     const body = parsedBody;
 
@@ -185,9 +180,7 @@ export async function pollDeviceAccessToken(
       throw new Error("Device code expired; start login again.");
     }
 
-    throw new Error(
-      `device/token failed (${res.status}): ${JSON.stringify(body)}`,
-    );
+    throw new Error(`device/token failed (${res.status}): ${reasonIn(body)}`);
   }
 
   throw new Error("Device authorization timed out waiting for approval.");

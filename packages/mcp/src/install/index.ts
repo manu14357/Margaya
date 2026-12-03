@@ -1,6 +1,7 @@
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { stdin as input, stdout as output } from "node:process";
+import { parseApiUrl } from "../config.js";
 import { type McpServerEntry, mergeMcpServerEntry } from "./merge-config.js";
 import { resolvePackageEntryPath } from "./resolve-entry.js";
 import {
@@ -219,6 +220,18 @@ export async function runInstall(argv: string[]): Promise<void> {
         return;
       }
       customPath = validation.path;
+    }
+  }
+
+  if (parsed.apiUrl) {
+    try {
+      parseApiUrl(parsed.apiUrl);
+    } catch (error) {
+      console.error(
+        `Invalid --api-url: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      process.exitCode = 1;
+      return;
     }
   }
 

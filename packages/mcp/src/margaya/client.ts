@@ -1,4 +1,9 @@
 import type { AuthService } from "../auth/auth-service.js";
+import {
+  fetchNoRedirect,
+  MAX_API_RESPONSE_BYTES,
+  readBounded,
+} from "../utils/http.js";
 
 export type Json =
   | null
@@ -30,11 +35,7 @@ export class MargayaClient {
     }
 
     const url = `${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
-    const timeoutSignal = AbortSignal.timeout(10_000);
-    const signal = init?.signal
-      ? AbortSignal.any([init.signal, timeoutSignal])
-      : timeoutSignal;
-    const res = await fetch(url, { ...init, headers, signal });
+    const res = await fetchNoRedirect(url, { ...init, headers });
 
     // With a static API key there is nothing to refresh, so surface the 401
     // instead of looping back into the interactive device flow.
@@ -48,7 +49,7 @@ export class MargayaClient {
 
   async json<T = Json>(path: string, init?: RequestInit): Promise<T> {
     const res = await this.authorizedFetch(path, init);
-    const text = await res.text();
+    const text = await readBounded(res, MAX_API_RESPONSE_BYTES, path);
     let body: unknown = null;
     if (text) {
       try {

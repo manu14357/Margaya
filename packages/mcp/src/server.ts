@@ -1,21 +1,23 @@
 import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { AuthService } from "./auth/auth-service.js";
+import { readServerConfig, type ServerConfig } from "./config.js";
 import { MargayaClient } from "./margaya/client.js";
 import { registerTools } from "./tools/register.js";
-import { normalizeBaseUrl } from "./utils/normalize-base-url.js";
 
 const require = createRequire(import.meta.url);
 const { version: packageVersion } = require("../package.json") as {
   version: string;
 };
 
-export function createMcpServer(): McpServer {
-  const baseUrl = normalizeBaseUrl(
-    process.env.MARGAYA_API_URL || "http://localhost:1337",
-  );
-  const clientId = process.env.MARGAYA_MCP_CLIENT_ID || "margaya-mcp";
-  const apiKey = process.env.MARGAYA_API_KEY || undefined;
+/**
+ * The stdio server. Its settings come from environment variables only
+ * (config.ts); pass `config` to build one for a test.
+ */
+export function createMcpServer(
+  config: ServerConfig = readServerConfig(),
+): McpServer {
+  const { baseUrl, clientId, apiKey } = config;
   const auth = new AuthService({ baseUrl, clientId, apiKey });
   const client = new MargayaClient({ baseUrl, auth });
   const server = new McpServer({

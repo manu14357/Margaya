@@ -6,12 +6,12 @@
 		"url": "https://github.com/manu14357/Margaya",
 		"source": "github"
 	},
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"packages": [
 		{
 			"registryType": "npm",
 			"identifier": "@margaya/mcp",
-			"version": "1.1.0",
+			"version": "1.2.0",
 			"transport": {
 				"type": "stdio"
 			},
@@ -29,6 +29,13 @@
 					"isRequired": false,
 					"format": "string",
 					"isSecret": true
+				},
+				{
+					"name": "MARGAYA_MCP_ALLOW_INSECURE_HTTP",
+					"description": "Set to true to silence the warning about plain http to another machine (a private network you trust)",
+					"isRequired": false,
+					"format": "boolean",
+					"isSecret": false
 				}
 			]
 		}

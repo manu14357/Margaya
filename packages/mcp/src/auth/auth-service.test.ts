@@ -141,4 +141,75 @@ describe("AuthService", () => {
       accessToken: "fresh-token",
     });
   });
+
+  it("uses the API key as it is: no saved sign-in, no request, no browser", async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const service = new AuthService({
+      baseUrl: "https://api.example.com",
+      clientId: "margaya-mcp",
+      apiKey: "the-api-key",
+    });
+
+    await expect(service.getAccessToken()).resolves.toBe("the-api-key");
+    await service.clearToken();
+    expect(loadCredentialsMock).not.toHaveBeenCalled();
+    expect(saveCredentialsMock).not.toHaveBeenCalled();
+    expect(clearCredentialsMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(openMock).not.toHaveBeenCalled();
+  });
+
+  it("never sends a sign-in saved for one server to another", async () => {
+    loadCredentialsMock.mockResolvedValue({
+      version: 1,
+      baseUrl: "https://other.example.net",
+      clientId: "margaya-mcp",
+      accessToken: "token-for-the-other-server",
+    });
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as typeof fetch;
+    requestDeviceCodeMock.mockResolvedValue({
+      device_code: "device-code",
+      user_code: "ABCD-EFGH",
+      verification_uri: "https://verify.example.com",
+      interval: 5,
+    });
+    pollDeviceAccessTokenMock.mockResolvedValue("fresh-token");
+
+    const service = new AuthService({
+      baseUrl: "https://api.example.com",
+      clientId: "margaya-mcp",
+    });
+
+    await expect(service.getAccessToken()).resolves.toBe("fresh-token");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("opens only a web page, whatever address the server sends", async () => {
+    loadCredentialsMock.mockResolvedValue(null);
+    for (const address of [
+      "file:///C:/Windows/System32/calc.exe",
+      "javascript:alert(1)",
+      "ms-settings:privacy",
+      "not a url",
+    ]) {
+      requestDeviceCodeMock.mockResolvedValue({
+        device_code: "device-code",
+        user_code: "ABCD-EFGH",
+        verification_uri: address,
+        interval: 5,
+      });
+      const service = new AuthService({
+        baseUrl: "https://api.example.com",
+        clientId: "margaya-mcp",
+      });
+      await expect(service.getAccessToken(), address).rejects.toThrow(
+        /not a web page/,
+      );
+    }
+    expect(openMock).not.toHaveBeenCalled();
+    expect(pollDeviceAccessTokenMock).not.toHaveBeenCalled();
+  });
 });

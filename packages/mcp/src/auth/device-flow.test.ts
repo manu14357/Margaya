@@ -51,6 +51,54 @@ describe("requestDeviceCode", () => {
       requestDeviceCode("https://api.example.com", "margaya-mcp"),
     ).rejects.toThrow(/unexpected response/);
   });
+
+  it("names the server's reason and never repeats the rest of the answer", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: "invalid_client",
+          error_description: "Unknown client",
+          device_code: "leaky-device-code",
+        }),
+        { status: 400 },
+      ),
+    ) as typeof fetch;
+
+    const error = await requestDeviceCode(
+      "https://api.example.com",
+      "margaya-mcp",
+    ).catch((e: unknown) => e as Error);
+
+    expect((error as Error).message).toBe(
+      "device/code failed (400): invalid_client: Unknown client",
+    );
+
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ device_code: "leaky-device-code" }), {
+        status: 200,
+      }),
+    ) as typeof fetch;
+    const incomplete = await requestDeviceCode(
+      "https://api.example.com",
+      "margaya-mcp",
+    ).catch((e: unknown) => e as Error);
+    expect((incomplete as Error).message).not.toContain("leaky-device-code");
+  });
+
+  it("does not follow a redirect", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(null, {
+        status: 308,
+        headers: { location: "https://elsewhere.example.net/device/code" },
+      }),
+    );
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await expect(
+      requestDeviceCode("https://api.example.com", "margaya-mcp"),
+    ).rejects.toThrow(/redirect/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("pollDeviceAccessToken", () => {

@@ -27,6 +27,10 @@ They may import `zod` only. A new tool also needs its read-only or destructive c
 - Imports use NodeNext-style `.js` extensions (`./auth/auth-service.js`).
 - Tools call documented public API routes. If a tool needs a new route, add it to the API first (skill `api-endpoint`), including OpenAPI metadata.
 - Never print or persist the API key or device token anywhere except the token store in `src/auth/token-store.ts`.
+- Settings come from environment variables only, read in `src/config.ts`. Do not add a command-line option or a file for a credential.
+- Every request goes through `src/utils/http.ts`: no redirects, a time limit and a size limit. Do not call `fetch` directly.
+- stdio only: no network listener and no HTTP transport. `src/stdio-only.test.ts` fails if one appears.
+- The tool list (names, descriptions, schemas, hints) is fixed per version and must not depend on anything a server sends. `src/tools/tool-list.test.ts` compares it with `tool-list.snapshot.json` and fails when it changes without a version bump; after bumping, run `pnpm --filter @margaya/mcp snapshot:tools`.
 - The user-facing guide is `apps/docs/core/integrations/mcp.mdx`; update it and `README.md` when tools or setup change.
 
 ## Versioning and publishing

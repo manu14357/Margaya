@@ -1,5 +1,6 @@
 import { stdin as input } from "node:process";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { ConfigError, readServerConfig } from "./config.js";
 import { runInstall } from "./install/index.js";
 import { createMcpServer } from "./server.js";
 
@@ -32,8 +33,19 @@ export async function runCli(): Promise<void> {
   await startMcpServer();
 }
 
+// stdout carries the protocol, so every word for a person goes to stderr.
 async function startMcpServer(): Promise<void> {
-  const server = createMcpServer();
+  let config: ReturnType<typeof readServerConfig>;
+  try {
+    config = readServerConfig();
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+    console.error(`[margaya-mcp] ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  for (const notice of config.notices) console.error(`[margaya-mcp] ${notice}`);
+  const server = createMcpServer(config);
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
