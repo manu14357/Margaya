@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import {
   and,
   asc,
@@ -34,6 +33,7 @@ import {
   isLastInstanceAdmin,
 } from "../../utils/instance-admins";
 import { nonAnonymousUser } from "../../utils/instance-bootstrap";
+import { hashPassword } from "../../utils/password-hash";
 import { checkNewPassword } from "../../utils/password-policy";
 import { enforceRateLimits } from "../../utils/rate-limit";
 import {
@@ -346,7 +346,7 @@ export async function resetInstanceUserPassword(
   if (violation) {
     throw new HTTPException(400, { message: violation.message });
   }
-  const hash = await bcrypt.hash(input.password, 10);
+  const hash = await hashPassword(input.password);
   await db.transaction(async (tx) => {
     const updated = await tx
       .update(accountTable)

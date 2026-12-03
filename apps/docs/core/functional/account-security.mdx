@@ -45,6 +45,8 @@ Every new password (at sign-up, when you reset or change it) must:
 
 A password you already have keeps working until you change it. A few unrelated words make a strong password that is easy to remember.
 
+Passwords can be up to 128 characters long, and every character counts. The server never stores the password itself, only a salted Argon2id hash of it. A password saved by an older version of Margaya was stored with bcrypt, which looked only at its first 72 bytes; it keeps working, and it is stored in the stronger form the next time you sign in with it.
+
 ## Change your email address
 
 You need email configured on the server. Guest accounts can't change their address.

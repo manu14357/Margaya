@@ -17,7 +17,6 @@ import {
   guest,
   owner,
 } from "@margaya/permissions";
-import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -118,6 +117,7 @@ import {
 import { isCloud } from "./utils/is-cloud";
 import { isDisposableEmail } from "./utils/is-disposable-email";
 import { isLocalSignInPath } from "./utils/is-local-sign-in-path";
+import { hashPassword } from "./utils/password-hash";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -140,6 +140,7 @@ import {
 } from "./utils/sign-in-lockout-hooks";
 import { enforceSignInPolicy, sessionTimingOf } from "./utils/sign-in-policy";
 import { enforceTwoFactorRequirement } from "./utils/two-factor-policy";
+import { verifyPassword } from "./utils/verify-password";
 import { authCaptchaPaths, verifyTurnstile } from "./utils/verify-turnstile";
 import { afterWorkspaceMemberRemoved } from "./utils/workspace-member-removed";
 import {
@@ -428,13 +429,11 @@ function createAuthInstance(
           console.error("Failed to send the password reset email", error);
         }
       },
+      // Argon2id for new and changed passwords; older bcrypt hashes keep
+      // verifying and are replaced on the next sign-in (password-hash.ts).
       password: {
-        hash: async (password) => {
-          return await bcrypt.hash(password, 10);
-        },
-        verify: async ({ hash, password }) => {
-          return await bcrypt.compare(password, hash);
-        },
+        hash: hashPassword,
+        verify: verifyPassword,
       },
     },
     socialProviders: {
