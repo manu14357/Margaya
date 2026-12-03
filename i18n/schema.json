@@ -3442,6 +3442,33 @@
 						"metadataHost": {
 							"type": "string"
 						},
+						"endpoint": {
+							"type": "string"
+						},
+						"endpointMcp": {
+							"type": "string"
+						},
+						"endpointA2a": {
+							"type": "string"
+						},
+						"unverified": {
+							"type": "string"
+						},
+						"readAccess": {
+							"type": "string"
+						},
+						"allowChanges": {
+							"type": "string"
+						},
+						"allowChangesHint": {
+							"type": "string"
+						},
+						"allowChangesRequested": {
+							"type": "string"
+						},
+						"manageHint": {
+							"type": "string"
+						},
 						"localRedirect": {
 							"type": "string"
 						},
@@ -3467,6 +3494,15 @@
 						"clientFallback",
 						"redirectUri",
 						"metadataHost",
+						"endpoint",
+						"endpointMcp",
+						"endpointA2a",
+						"unverified",
+						"readAccess",
+						"allowChanges",
+						"allowChangesHint",
+						"allowChangesRequested",
+						"manageHint",
 						"localRedirect",
 						"approve",
 						"deny"
@@ -5836,6 +5872,12 @@
 						"sidebarDefaultDescription": {
 							"type": "string"
 						},
+						"quickAddWords": {
+							"type": "string"
+						},
+						"quickAddWordsDescription": {
+							"type": "string"
+						},
 						"displayOptions": {
 							"type": "string"
 						},
@@ -5908,6 +5950,8 @@
 						"list",
 						"sidebarDefault",
 						"sidebarDefaultDescription",
+						"quickAddWords",
+						"quickAddWordsDescription",
 						"displayOptions",
 						"displayOptionsDescription",
 						"taskNumbers",
@@ -6255,6 +6299,58 @@
 						"accountLabel",
 						"accountHint",
 						"automatic",
+						"toastUpdated",
+						"toastError",
+						"loadError"
+					]
+				},
+				"workingDays": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"hint": {
+							"type": "string"
+						},
+						"holidaysLabel": {
+							"type": "string"
+						},
+						"holidaysHint": {
+							"type": "string"
+						},
+						"holidayDate": {
+							"type": "string"
+						},
+						"addHoliday": {
+							"type": "string"
+						},
+						"removeHoliday": {
+							"type": "string"
+						},
+						"noHolidays": {
+							"type": "string"
+						},
+						"toastUpdated": {
+							"type": "string"
+						},
+						"toastError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"label",
+						"hint",
+						"holidaysLabel",
+						"holidaysHint",
+						"holidayDate",
+						"addHoliday",
+						"removeHoliday",
+						"noHolidays",
 						"toastUpdated",
 						"toastError",
 						"loadError"
@@ -13758,6 +13854,861 @@
 						"importStopped": {
 							"type": "string"
 						},
+						"pages": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"source": {
+									"type": "string"
+								},
+								"sourceHint": {
+									"type": "string"
+								},
+								"featureOff": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"intro": {
+									"type": "string"
+								},
+								"limits": {
+									"type": "string"
+								},
+								"dropHint": {
+									"type": "string"
+								},
+								"chooseFiles": {
+									"type": "string"
+								},
+								"chooseFolder": {
+									"type": "string"
+								},
+								"sending": {
+									"type": "string"
+								},
+								"checking": {
+									"type": "string"
+								},
+								"importing": {
+									"type": "string"
+								},
+								"again": {
+									"type": "string"
+								},
+								"errorTooLarge": {
+									"type": "string"
+								},
+								"errorTooMany": {
+									"type": "string"
+								},
+								"errorNoPages": {
+									"type": "string"
+								},
+								"willCreate_one": {
+									"type": "string"
+								},
+								"willCreate_zero": {
+									"type": "string"
+								},
+								"willCreate_two": {
+									"type": "string"
+								},
+								"willCreate_few": {
+									"type": "string"
+								},
+								"willCreate_many": {
+									"type": "string"
+								},
+								"willCreate_other": {
+									"type": "string"
+								},
+								"created_one": {
+									"type": "string"
+								},
+								"created_zero": {
+									"type": "string"
+								},
+								"created_two": {
+									"type": "string"
+								},
+								"created_few": {
+									"type": "string"
+								},
+								"created_many": {
+									"type": "string"
+								},
+								"created_other": {
+									"type": "string"
+								},
+								"importAction_one": {
+									"type": "string"
+								},
+								"importAction_zero": {
+									"type": "string"
+								},
+								"importAction_two": {
+									"type": "string"
+								},
+								"importAction_few": {
+									"type": "string"
+								},
+								"importAction_many": {
+									"type": "string"
+								},
+								"importAction_other": {
+									"type": "string"
+								},
+								"openPages": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"source",
+								"sourceHint",
+								"featureOff",
+								"title",
+								"intro",
+								"limits",
+								"dropHint",
+								"chooseFiles",
+								"chooseFolder",
+								"sending",
+								"checking",
+								"importing",
+								"again",
+								"errorTooLarge",
+								"errorTooMany",
+								"errorNoPages",
+								"openPages"
+							]
+						},
+						"runs": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"progress": {
+									"type": "string"
+								},
+								"steps": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"check": {
+											"type": "string"
+										},
+										"import": {
+											"type": "string"
+										}
+									},
+									"required": ["check", "import"]
+								},
+								"failedUnknown": {
+									"type": "string"
+								},
+								"startError": {
+									"type": "string"
+								},
+								"background": {
+									"type": "string"
+								},
+								"tasks": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"willCreate_one": {
+											"type": "string"
+										},
+										"willCreate_zero": {
+											"type": "string"
+										},
+										"willCreate_two": {
+											"type": "string"
+										},
+										"willCreate_few": {
+											"type": "string"
+										},
+										"willCreate_many": {
+											"type": "string"
+										},
+										"willCreate_other": {
+											"type": "string"
+										},
+										"willUpdate_one": {
+											"type": "string"
+										},
+										"willUpdate_zero": {
+											"type": "string"
+										},
+										"willUpdate_two": {
+											"type": "string"
+										},
+										"willUpdate_few": {
+											"type": "string"
+										},
+										"willUpdate_many": {
+											"type": "string"
+										},
+										"willUpdate_other": {
+											"type": "string"
+										}
+									},
+									"required": []
+								},
+								"willSkip_one": {
+									"type": "string"
+								},
+								"willSkip_zero": {
+									"type": "string"
+								},
+								"willSkip_two": {
+									"type": "string"
+								},
+								"willSkip_few": {
+									"type": "string"
+								},
+								"willSkip_many": {
+									"type": "string"
+								},
+								"willSkip_other": {
+									"type": "string"
+								},
+								"skipped_one": {
+									"type": "string"
+								},
+								"skipped_zero": {
+									"type": "string"
+								},
+								"skipped_two": {
+									"type": "string"
+								},
+								"skipped_few": {
+									"type": "string"
+								},
+								"skipped_many": {
+									"type": "string"
+								},
+								"skipped_other": {
+									"type": "string"
+								},
+								"willFail_one": {
+									"type": "string"
+								},
+								"willFail_zero": {
+									"type": "string"
+								},
+								"willFail_two": {
+									"type": "string"
+								},
+								"willFail_few": {
+									"type": "string"
+								},
+								"willFail_many": {
+									"type": "string"
+								},
+								"willFail_other": {
+									"type": "string"
+								},
+								"details": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"pageLinks": {
+											"type": "string"
+										},
+										"pageLinks_zero": {
+											"type": "string"
+										},
+										"pageLinks_one": {
+											"type": "string"
+										},
+										"pageLinks_two": {
+											"type": "string"
+										},
+										"pageLinks_few": {
+											"type": "string"
+										},
+										"pageLinks_many": {
+											"type": "string"
+										},
+										"pageLinks_other": {
+											"type": "string"
+										},
+										"images": {
+											"type": "string"
+										},
+										"images_zero": {
+											"type": "string"
+										},
+										"images_one": {
+											"type": "string"
+										},
+										"images_two": {
+											"type": "string"
+										},
+										"images_few": {
+											"type": "string"
+										},
+										"images_many": {
+											"type": "string"
+										},
+										"images_other": {
+											"type": "string"
+										},
+										"attachments": {
+											"type": "string"
+										},
+										"attachments_zero": {
+											"type": "string"
+										},
+										"attachments_one": {
+											"type": "string"
+										},
+										"attachments_two": {
+											"type": "string"
+										},
+										"attachments_few": {
+											"type": "string"
+										},
+										"attachments_many": {
+											"type": "string"
+										},
+										"attachments_other": {
+											"type": "string"
+										},
+										"folders": {
+											"type": "string"
+										},
+										"folders_zero": {
+											"type": "string"
+										},
+										"folders_one": {
+											"type": "string"
+										},
+										"folders_two": {
+											"type": "string"
+										},
+										"folders_few": {
+											"type": "string"
+										},
+										"folders_many": {
+											"type": "string"
+										},
+										"folders_other": {
+											"type": "string"
+										},
+										"unusedFiles": {
+											"type": "string"
+										},
+										"unusedFiles_zero": {
+											"type": "string"
+										},
+										"unusedFiles_one": {
+											"type": "string"
+										},
+										"unusedFiles_two": {
+											"type": "string"
+										},
+										"unusedFiles_few": {
+											"type": "string"
+										},
+										"unusedFiles_many": {
+											"type": "string"
+										},
+										"unusedFiles_other": {
+											"type": "string"
+										},
+										"comments": {
+											"type": "string"
+										},
+										"comments_zero": {
+											"type": "string"
+										},
+										"comments_one": {
+											"type": "string"
+										},
+										"comments_two": {
+											"type": "string"
+										},
+										"comments_few": {
+											"type": "string"
+										},
+										"comments_many": {
+											"type": "string"
+										},
+										"comments_other": {
+											"type": "string"
+										},
+										"history": {
+											"type": "string"
+										},
+										"history_zero": {
+											"type": "string"
+										},
+										"history_one": {
+											"type": "string"
+										},
+										"history_two": {
+											"type": "string"
+										},
+										"history_few": {
+											"type": "string"
+										},
+										"history_many": {
+											"type": "string"
+										},
+										"history_other": {
+											"type": "string"
+										},
+										"relations": {
+											"type": "string"
+										},
+										"relations_zero": {
+											"type": "string"
+										},
+										"relations_one": {
+											"type": "string"
+										},
+										"relations_two": {
+											"type": "string"
+										},
+										"relations_few": {
+											"type": "string"
+										},
+										"relations_many": {
+											"type": "string"
+										},
+										"relations_other": {
+											"type": "string"
+										},
+										"labels": {
+											"type": "string"
+										},
+										"labels_zero": {
+											"type": "string"
+										},
+										"labels_one": {
+											"type": "string"
+										},
+										"labels_two": {
+											"type": "string"
+										},
+										"labels_few": {
+											"type": "string"
+										},
+										"labels_many": {
+											"type": "string"
+										},
+										"labels_other": {
+											"type": "string"
+										},
+										"milestones": {
+											"type": "string"
+										},
+										"milestones_zero": {
+											"type": "string"
+										},
+										"milestones_one": {
+											"type": "string"
+										},
+										"milestones_two": {
+											"type": "string"
+										},
+										"milestones_few": {
+											"type": "string"
+										},
+										"milestones_many": {
+											"type": "string"
+										},
+										"milestones_other": {
+											"type": "string"
+										},
+										"pullRequestsSkipped": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_zero": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_one": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_two": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_few": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_many": {
+											"type": "string"
+										},
+										"pullRequestsSkipped_other": {
+											"type": "string"
+										}
+									},
+									"required": []
+								},
+								"unmatched_one": {
+									"type": "string"
+								},
+								"unmatched_zero": {
+									"type": "string"
+								},
+								"unmatched_two": {
+									"type": "string"
+								},
+								"unmatched_few": {
+									"type": "string"
+								},
+								"unmatched_many": {
+									"type": "string"
+								},
+								"unmatched_other": {
+									"type": "string"
+								},
+								"notesTitle": {
+									"type": "string"
+								},
+								"notesTitle_zero": {
+									"type": "string"
+								},
+								"notesTitle_one": {
+									"type": "string"
+								},
+								"notesTitle_two": {
+									"type": "string"
+								},
+								"notesTitle_few": {
+									"type": "string"
+								},
+								"notesTitle_many": {
+									"type": "string"
+								},
+								"notesTitle_other": {
+									"type": "string"
+								},
+								"problemsTitle": {
+									"type": "string"
+								},
+								"problemsTitle_zero": {
+									"type": "string"
+								},
+								"problemsTitle_one": {
+									"type": "string"
+								},
+								"problemsTitle_two": {
+									"type": "string"
+								},
+								"problemsTitle_few": {
+									"type": "string"
+								},
+								"problemsTitle_many": {
+									"type": "string"
+								},
+								"problemsTitle_other": {
+									"type": "string"
+								},
+								"problem": {
+									"type": "string"
+								},
+								"truncated": {
+									"type": "string"
+								},
+								"downloadReport": {
+									"type": "string"
+								},
+								"toast": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"completed": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										}
+									},
+									"required": ["completed", "failed"]
+								},
+								"history": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"loading": {
+											"type": "string"
+										},
+										"error": {
+											"type": "string"
+										},
+										"running": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										},
+										"summary": {
+											"type": "string"
+										},
+										"downloadError": {
+											"type": "string"
+										},
+										"kind": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"pages": {
+													"type": "string"
+												},
+												"github": {
+													"type": "string"
+												},
+												"jira": {
+													"type": "string"
+												}
+											},
+											"required": ["pages", "github", "jira"]
+										}
+									},
+									"required": [
+										"title",
+										"loading",
+										"error",
+										"running",
+										"failed",
+										"summary",
+										"downloadError",
+										"kind"
+									]
+								}
+							},
+							"required": [
+								"progress",
+								"steps",
+								"failedUnknown",
+								"startError",
+								"background",
+								"tasks",
+								"details",
+								"problem",
+								"truncated",
+								"downloadReport",
+								"toast",
+								"history"
+							]
+						},
+						"github": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"source": {
+									"type": "string"
+								},
+								"sourceHint": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"intro": {
+									"type": "string"
+								},
+								"steps": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"source": {
+											"type": "string"
+										}
+									},
+									"required": ["source"]
+								},
+								"from": {
+									"type": "string"
+								},
+								"connected": {
+									"type": "string"
+								},
+								"other": {
+									"type": "string"
+								},
+								"repository": {
+									"type": "string"
+								},
+								"repositoryPlaceholder": {
+									"type": "string"
+								},
+								"repositoryInvalid": {
+									"type": "string"
+								},
+								"token": {
+									"type": "string"
+								},
+								"tokenHint": {
+									"type": "string"
+								},
+								"state": {
+									"type": "string"
+								},
+								"stateAll": {
+									"type": "string"
+								},
+								"stateOpen": {
+									"type": "string"
+								},
+								"stateClosed": {
+									"type": "string"
+								},
+								"comments": {
+									"type": "string"
+								},
+								"commentsHint": {
+									"type": "string"
+								},
+								"milestones": {
+									"type": "string"
+								},
+								"milestonesHint": {
+									"type": "string"
+								},
+								"update": {
+									"type": "string"
+								},
+								"updateHint": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								},
+								"checking": {
+									"type": "string"
+								},
+								"importing": {
+									"type": "string"
+								},
+								"statusesTitle": {
+									"type": "string"
+								},
+								"states": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"open": {
+											"type": "string"
+										},
+										"closed": {
+											"type": "string"
+										},
+										"notPlanned": {
+											"type": "string"
+										}
+									},
+									"required": ["open", "closed", "notPlanned"]
+								},
+								"nothing": {
+									"type": "string"
+								},
+								"importAction_one": {
+									"type": "string"
+								},
+								"importAction_zero": {
+									"type": "string"
+								},
+								"importAction_two": {
+									"type": "string"
+								},
+								"importAction_few": {
+									"type": "string"
+								},
+								"importAction_many": {
+									"type": "string"
+								},
+								"importAction_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"source",
+								"sourceHint",
+								"title",
+								"intro",
+								"steps",
+								"from",
+								"connected",
+								"other",
+								"repository",
+								"repositoryPlaceholder",
+								"repositoryInvalid",
+								"token",
+								"tokenHint",
+								"state",
+								"stateAll",
+								"stateOpen",
+								"stateClosed",
+								"comments",
+								"commentsHint",
+								"milestones",
+								"milestonesHint",
+								"update",
+								"updateHint",
+								"check",
+								"checking",
+								"importing",
+								"statusesTitle",
+								"states",
+								"nothing"
+							]
+						},
+						"jiraExport": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"source": {
+									"type": "string"
+								},
+								"sourceHint": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"intro": {
+									"type": "string"
+								},
+								"limits": {
+									"type": "string"
+								},
+								"dropHint": {
+									"type": "string"
+								},
+								"errorType": {
+									"type": "string"
+								},
+								"errorTooLarge": {
+									"type": "string"
+								},
+								"history": {
+									"type": "string"
+								},
+								"historyHint": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"source",
+								"sourceHint",
+								"title",
+								"intro",
+								"limits",
+								"dropHint",
+								"errorType",
+								"errorTooLarge",
+								"history",
+								"historyHint"
+							]
+						},
 						"external": {
 							"type": "object",
 							"additionalProperties": false,
@@ -15008,6 +15959,10 @@
 						"dropHintAny",
 						"unsupportedFile",
 						"importStopped",
+						"pages",
+						"runs",
+						"github",
+						"jiraExport",
 						"external",
 						"jira",
 						"csv"
@@ -15977,6 +16932,90 @@
 								"showFewer",
 								"desktopApp"
 							]
+						},
+						"connections": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"subtitle": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"loadError": {
+									"type": "string"
+								},
+								"unknownApp": {
+									"type": "string"
+								},
+								"unverified": {
+									"type": "string"
+								},
+								"publishedBy": {
+									"type": "string"
+								},
+								"readOnly": {
+									"type": "string"
+								},
+								"readWrite": {
+									"type": "string"
+								},
+								"viaMcp": {
+									"type": "string"
+								},
+								"viaA2a": {
+									"type": "string"
+								},
+								"lastUsed": {
+									"type": "string"
+								},
+								"neverUsed": {
+									"type": "string"
+								},
+								"connected": {
+									"type": "string"
+								},
+								"expires": {
+									"type": "string"
+								},
+								"disconnect": {
+									"type": "string"
+								},
+								"disconnectAria": {
+									"type": "string"
+								},
+								"disconnected": {
+									"type": "string"
+								},
+								"error": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"subtitle",
+								"empty",
+								"loadError",
+								"unknownApp",
+								"unverified",
+								"publishedBy",
+								"readOnly",
+								"readWrite",
+								"viaMcp",
+								"viaA2a",
+								"lastUsed",
+								"neverUsed",
+								"connected",
+								"expires",
+								"disconnect",
+								"disconnectAria",
+								"disconnected",
+								"error"
+							]
 						}
 					},
 					"required": [
@@ -15986,7 +17025,8 @@
 						"emailTitle",
 						"emailSubtitle",
 						"password",
-						"sessions"
+						"sessions",
+						"connections"
 					]
 				},
 				"trash": {
@@ -17329,6 +18369,7 @@
 				"developerPage",
 				"apiKey",
 				"timezone",
+				"workingDays",
 				"projectAccess",
 				"projectPeople",
 				"workspaceGeneral",
@@ -19789,6 +20830,18 @@
 				"importedFromSource": {
 					"type": "string"
 				},
+				"importedHistory": {
+					"type": "string"
+				},
+				"importedChange": {
+					"type": "string"
+				},
+				"importedChangeSet": {
+					"type": "string"
+				},
+				"importedChangeCleared": {
+					"type": "string"
+				},
 				"githubUser": {
 					"type": "string"
 				},
@@ -20879,6 +21932,10 @@
 				"created",
 				"importedFromJira",
 				"importedFromSource",
+				"importedHistory",
+				"importedChange",
+				"importedChangeSet",
+				"importedChangeCleared",
 				"githubUser",
 				"integrationActor",
 				"comment",
@@ -20995,6 +22052,141 @@
 						},
 						"monthDay": {
 							"type": "string"
+						},
+						"monthMode": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"day": {
+									"type": "string"
+								},
+								"weekday": {
+									"type": "string"
+								},
+								"weekdayName": {
+									"type": "string"
+								},
+								"week": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "day", "weekday", "weekdayName", "week"]
+						},
+						"nth": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"first": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"masculine": {
+											"type": "string"
+										},
+										"feminine": {
+											"type": "string"
+										},
+										"neuter": {
+											"type": "string"
+										}
+									},
+									"required": ["masculine", "feminine", "neuter"]
+								},
+								"second": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"masculine": {
+											"type": "string"
+										},
+										"feminine": {
+											"type": "string"
+										},
+										"neuter": {
+											"type": "string"
+										}
+									},
+									"required": ["masculine", "feminine", "neuter"]
+								},
+								"third": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"masculine": {
+											"type": "string"
+										},
+										"feminine": {
+											"type": "string"
+										},
+										"neuter": {
+											"type": "string"
+										}
+									},
+									"required": ["masculine", "feminine", "neuter"]
+								},
+								"fourth": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"masculine": {
+											"type": "string"
+										},
+										"feminine": {
+											"type": "string"
+										},
+										"neuter": {
+											"type": "string"
+										}
+									},
+									"required": ["masculine", "feminine", "neuter"]
+								},
+								"last": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"masculine": {
+											"type": "string"
+										},
+										"feminine": {
+											"type": "string"
+										},
+										"neuter": {
+											"type": "string"
+										}
+									},
+									"required": ["masculine", "feminine", "neuter"]
+								}
+							},
+							"required": ["first", "second", "third", "fourth", "last"]
+						},
+						"skipNonWorkingDays": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "hint"]
+						},
+						"resetSubtasks": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "hint"]
 						},
 						"trigger": {
 							"type": "object",
@@ -21120,6 +22312,42 @@
 								"yearly_other": {
 									"type": "string"
 								},
+								"monthlyNth_one": {
+									"type": "string"
+								},
+								"monthlyNth_zero": {
+									"type": "string"
+								},
+								"monthlyNth_two": {
+									"type": "string"
+								},
+								"monthlyNth_few": {
+									"type": "string"
+								},
+								"monthlyNth_many": {
+									"type": "string"
+								},
+								"monthlyNth_other": {
+									"type": "string"
+								},
+								"yearlyNth_one": {
+									"type": "string"
+								},
+								"yearlyNth_zero": {
+									"type": "string"
+								},
+								"yearlyNth_two": {
+									"type": "string"
+								},
+								"yearlyNth_few": {
+									"type": "string"
+								},
+								"yearlyNth_many": {
+									"type": "string"
+								},
+								"yearlyNth_other": {
+									"type": "string"
+								},
 								"until": {
 									"type": "string"
 								},
@@ -21227,6 +22455,10 @@
 						"interval",
 						"weekdays",
 						"monthDay",
+						"monthMode",
+						"nth",
+						"skipNonWorkingDays",
+						"resetSubtasks",
 						"trigger",
 						"ends",
 						"summary",
@@ -26434,6 +27666,9 @@
 						"hint": {
 							"type": "string"
 						},
+						"hintPlain": {
+							"type": "string"
+						},
 						"preview": {
 							"type": "string"
 						},
@@ -26441,6 +27676,9 @@
 							"type": "string"
 						},
 						"due": {
+							"type": "string"
+						},
+						"repeatStarting": {
 							"type": "string"
 						},
 						"removeToken": {
@@ -26467,6 +27705,9 @@
 						"labelError": {
 							"type": "string"
 						},
+						"repeatError": {
+							"type": "string"
+						},
 						"open": {
 							"type": "string"
 						},
@@ -26481,9 +27722,11 @@
 						"placeholder",
 						"ariaLabel",
 						"hint",
+						"hintPlain",
 						"preview",
 						"newLabel",
 						"due",
+						"repeatStarting",
 						"removeToken",
 						"defaultAssignee",
 						"removeDefaultAssignee",
@@ -26492,6 +27735,7 @@
 						"create",
 						"saving",
 						"labelError",
+						"repeatError",
 						"open",
 						"dueOn",
 						"notInView"
@@ -54628,6 +55872,223 @@
 						"storesPrompts"
 					]
 				},
+				"governance": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"navLabel": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"policyTitle": {
+							"type": "string"
+						},
+						"policyDescription": {
+							"type": "string"
+						},
+						"publicData": {
+							"type": "string"
+						},
+						"publicDataHint": {
+							"type": "string"
+						},
+						"redacted": {
+							"type": "string"
+						},
+						"notSent": {
+							"type": "string"
+						},
+						"allowed": {
+							"type": "string"
+						},
+						"embeddingsHint": {
+							"type": "string"
+						},
+						"blocked": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"instance": {
+									"type": "string"
+								},
+								"workspace": {
+									"type": "string"
+								},
+								"allow_list": {
+									"type": "string"
+								},
+								"no_local_model": {
+									"type": "string"
+								},
+								"not_configured": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"instance",
+								"workspace",
+								"allow_list",
+								"no_local_model",
+								"not_configured"
+							]
+						},
+						"routesTitle": {
+							"type": "string"
+						},
+						"routesDescription": {
+							"type": "string"
+						},
+						"followServer": {
+							"type": "string"
+						},
+						"moreInSettings": {
+							"type": "string"
+						},
+						"allowTitle": {
+							"type": "string"
+						},
+						"allowDescription": {
+							"type": "string"
+						},
+						"limitProviders": {
+							"type": "string"
+						},
+						"limitProvidersHint": {
+							"type": "string"
+						},
+						"limitModels": {
+							"type": "string"
+						},
+						"limitModelsHint": {
+							"type": "string"
+						},
+						"notOffered": {
+							"type": "string"
+						},
+						"nothingOffered": {
+							"type": "string"
+						},
+						"chooseOne": {
+							"type": "string"
+						},
+						"allowScope": {
+							"type": "string"
+						},
+						"retentionTitle": {
+							"type": "string"
+						},
+						"retentionDescription": {
+							"type": "string"
+						},
+						"runDays": {
+							"type": "string"
+						},
+						"runDaysHint": {
+							"type": "string"
+						},
+						"promptDays": {
+							"type": "string"
+						},
+						"promptDaysHint": {
+							"type": "string"
+						},
+						"promptDaysOff": {
+							"type": "string"
+						},
+						"conversationDays": {
+							"type": "string"
+						},
+						"conversationDaysHint": {
+							"type": "string"
+						},
+						"conversationDaysOff": {
+							"type": "string"
+						},
+						"daysUnit": {
+							"type": "string"
+						},
+						"keep": {
+							"type": "string"
+						},
+						"invalidDays": {
+							"type": "string"
+						},
+						"retentionLedger": {
+							"type": "string"
+						},
+						"exportTitle": {
+							"type": "string"
+						},
+						"exportDescription": {
+							"type": "string"
+						},
+						"exportFrom": {
+							"type": "string"
+						},
+						"exportTo": {
+							"type": "string"
+						},
+						"exportRangeInvalid": {
+							"type": "string"
+						},
+						"auditNote": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"navLabel",
+						"title",
+						"subtitle",
+						"policyTitle",
+						"policyDescription",
+						"publicData",
+						"publicDataHint",
+						"redacted",
+						"notSent",
+						"allowed",
+						"embeddingsHint",
+						"blocked",
+						"routesTitle",
+						"routesDescription",
+						"followServer",
+						"moreInSettings",
+						"allowTitle",
+						"allowDescription",
+						"limitProviders",
+						"limitProvidersHint",
+						"limitModels",
+						"limitModelsHint",
+						"notOffered",
+						"nothingOffered",
+						"chooseOne",
+						"allowScope",
+						"retentionTitle",
+						"retentionDescription",
+						"runDays",
+						"runDaysHint",
+						"promptDays",
+						"promptDaysHint",
+						"promptDaysOff",
+						"conversationDays",
+						"conversationDaysHint",
+						"conversationDaysOff",
+						"daysUnit",
+						"keep",
+						"invalidDays",
+						"retentionLedger",
+						"exportTitle",
+						"exportDescription",
+						"exportFrom",
+						"exportTo",
+						"exportRangeInvalid",
+						"auditNote"
+					]
+				},
 				"agents": {
 					"type": "object",
 					"additionalProperties": false,
@@ -57123,6 +58584,7 @@
 				"usage",
 				"instance",
 				"workspace",
+				"governance",
 				"agents",
 				"capture",
 				"codingAgent",

@@ -2283,7 +2283,8 @@
             "items": {
               "type": "string",
               "enum": [
-                "authorization_code"
+                "authorization_code",
+                "refresh_token"
               ]
             }
           },
@@ -2331,12 +2332,26 @@
           },
           "client_metadata_host": {
             "type": "string",
-            "description": "For a client identified by a metadata document URL: the host that published it. The client name comes from that document."
+            "description": "For a client identified by a metadata document URL: the host that published it. The client name comes from that document. Missing for a client that registered itself: nobody checked its name."
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "mcp",
+              "a2a"
+            ],
+            "description": "The endpoint the connection is for."
+          },
+          "write_requested": {
+            "type": "boolean",
+            "description": "Whether the client asked for write access. The person still chooses."
           }
         },
         "required": [
           "client_name",
-          "redirect_uri"
+          "redirect_uri",
+          "resource",
+          "write_requested"
         ]
       },
       "McpAuthorizationDecision": {
@@ -7925,7 +7940,60 @@
               "integer",
               "null"
             ],
-            "description": "Monthly and yearly: the day of the month."
+            "description": "Monthly and yearly: the day of the month. Null with monthWeek, or when the rule uses the day of the task's date."
+          },
+          "monthWeek": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  -1
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monthly and yearly: with monthWeekday, the 1st to 4th (1 to 4) or last (-1) such weekday of the month. Null when the rule goes by day number."
+          },
+          "monthWeekday": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The weekday monthWeek counts, 0 Sunday to 6 Saturday."
+          },
+          "skipNonWorkingDays": {
+            "type": "boolean",
+            "description": "An occurrence on a day the workspace does not work lands on the next working day."
+          },
+          "resetSubtasks": {
+            "type": "boolean",
+            "description": "The next instance gets an open copy of this one's sub-tasks."
           },
           "trigger": {
             "type": "string",
@@ -7963,7 +8031,7 @@
               "null"
             ],
             "format": "date",
-            "description": "The next instance's date: when the schedule creates it, or the date it gets if this one is completed today. Null once the series has ended."
+            "description": "The next instance's date, after any move to a working day: when the schedule creates it, or the date it gets if this one is completed today. Null once the series has ended."
           },
           "createdAt": {
             "type": "string",
@@ -7980,6 +8048,10 @@
           "interval",
           "weekdays",
           "monthDay",
+          "monthWeek",
+          "monthWeekday",
+          "skipNonWorkingDays",
+          "resetSubtasks",
           "trigger",
           "anchorDate",
           "endDate",
@@ -8025,7 +8097,56 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 31,
-            "description": "Monthly and yearly only: the day of the month, clamped to shorter months. Defaults to the day of the task's date."
+            "description": "Monthly and yearly only: the day of the month, clamped to shorter months. Defaults to the day of the task's date. Not together with monthWeek."
+          },
+          "monthWeek": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  -1
+                ]
+              }
+            ],
+            "description": "Monthly and yearly only, with monthWeekday: repeat on the 1st, 2nd, 3rd or 4th (1 to 4) or the last (-1) such weekday of the month, for example the 2nd Tuesday. A yearly repeat uses the month of the task's date."
+          },
+          "monthWeekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "The weekday monthWeek counts, 0 Sunday to 6 Saturday. Needs monthWeek."
+          },
+          "skipNonWorkingDays": {
+            "type": "boolean",
+            "description": "When an occurrence falls on a day the workspace does not work (outside its working days, or a holiday), the instance lands on the next working day; later occurrences keep the pattern's own dates. Defaults to false."
+          },
+          "resetSubtasks": {
+            "type": "boolean",
+            "description": "Give the next instance an open copy of this one's sub-tasks, with their dates moved the same way. Sub-tasks that repeat on their own, and sub-tasks of sub-tasks, are left out. Defaults to false."
           },
           "trigger": {
             "type": "string",
@@ -9113,12 +9234,38 @@
           "allowA2a": {
             "type": "boolean",
             "description": "Whether external agents may hand work to the workspace over A2A. Off by default."
+          },
+          "workingDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The working days of the week, 0 Sunday to 6 Saturday, in order. Monday to Friday by default.",
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "holidays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Holidays as YYYY-MM-DD dates in the workspace's time zone, in order.",
+            "example": [
+              "2027-01-01"
+            ]
           }
         },
         "required": [
           "timezone",
           "allowPublicPages",
-          "allowA2a"
+          "allowA2a",
+          "workingDays",
+          "holidays"
         ]
       },
       "WorkspaceDeletion": {
@@ -9599,6 +9746,10 @@
                 "type": "boolean",
                 "description": "Show the fixed formatting toolbar above editable pages."
               },
+              "quickAddWords": {
+                "type": "boolean",
+                "description": "Quick add reads dates, times, repeats, @people, #labels and !priorities in a new task's title and shows them as chips. On unless turned off; off saves the title exactly as typed."
+              },
               "myBriefEmail": {
                 "type": "boolean",
                 "description": "Add My brief (your blocked tasks and changes on tasks you follow) to the email digest. Off unless turned on; needs a daily or weekly digest."
@@ -9921,6 +10072,10 @@
             "type": "boolean",
             "description": "Show the fixed formatting toolbar above editable pages."
           },
+          "quickAddWords": {
+            "type": "boolean",
+            "description": "Quick add reads dates, times, repeats, @people, #labels and !priorities in a new task's title and shows them as chips. On unless turned off; off saves the title exactly as typed."
+          },
           "myBriefEmail": {
             "type": "boolean",
             "description": "Add My brief (your blocked tasks and changes on tasks you follow) to the email digest. Off unless turned on; needs a daily or weekly digest."
@@ -10220,13 +10375,21 @@
               "$ref": "#/components/schemas/UserSession"
             },
             "description": "Active sessions, most recently active first."
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectedApp"
+            },
+            "description": "Apps connected over MCP or A2A, newest first. Their tokens are never returned."
           }
         },
         "required": [
           "hasPassword",
           "twoFactorEnabled",
           "twoFactorRequired",
-          "sessions"
+          "sessions",
+          "connections"
         ]
       },
       "UserSession": {
@@ -10275,7 +10438,80 @@
           "current"
         ]
       },
+      "ConnectedApp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name the app gave for itself."
+          },
+          "clientHost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The host that published the app's metadata document. Null for an app that registered itself: nobody checked its name."
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "mcp",
+              "a2a"
+            ],
+            "description": "The endpoint the connection works at."
+          },
+          "write": {
+            "type": "boolean",
+            "description": "False for a read-only connection."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was approved."
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the app last used it, to the minute."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When it ends unless it is approved again."
+          }
+        },
+        "required": [
+          "id",
+          "clientName",
+          "clientHost",
+          "resource",
+          "write",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt"
+        ]
+      },
       "UserSessionRevoked": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "revoked"
+        ]
+      },
+      "ConnectedAppRevoked": {
         "type": "object",
         "properties": {
           "revoked": {
@@ -18535,6 +18771,398 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "ImportRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pages",
+              "github",
+              "jira"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "A dry run writes nothing: its report says what a real run would do."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "The file name or repository the import reads."
+          },
+          "done": {
+            "type": "number"
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Steps in all, once known. `done` counts up to it."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the run failed, in words safe to show."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ImportReport"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "projectId",
+          "kind",
+          "dryRun",
+          "status",
+          "source",
+          "done",
+          "total",
+          "error",
+          "createdAt",
+          "completedAt",
+          "report"
+        ]
+      },
+      "ImportReport": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Items the import looked at: pages, issues or files."
+          },
+          "created": {
+            "type": "number"
+          },
+          "updated": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          },
+          "failed": {
+            "type": "number"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "What came along, by name: pageLinks, images, attachments, folders and unusedFiles for pages; comments, history, attachments and relations for issues."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number",
+                  "description": "How many items it affects."
+                }
+              },
+              "required": [
+                "message",
+                "count"
+              ]
+            }
+          },
+          "unmatchedPeople": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "People of the source with no matching workspace member; their work stays unassigned and they are named in the text."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "description": "The path, issue number or issue key in the source."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "created",
+                    "updated",
+                    "skipped",
+                    "failed"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why the item was skipped or failed."
+                }
+              },
+              "required": [
+                "ref",
+                "name",
+                "outcome"
+              ]
+            },
+            "description": "Every skipped and failed item (at most 1,000) and the first 1,000 created or updated ones."
+          },
+          "itemsTruncated": {
+            "type": "boolean"
+          },
+          "mapping": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "statuses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "number"
+                    },
+                    "suggestedStatus": {
+                      "type": "string",
+                      "description": "Column slug, or `planned` for the backlog."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "category",
+                    "count",
+                    "suggestedStatus"
+                  ]
+                }
+              },
+              "priorities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    },
+                    "suggestedPriority": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "count",
+                    "suggestedPriority"
+                  ]
+                }
+              },
+              "available": {
+                "type": "object",
+                "properties": {
+                  "update": {
+                    "type": "boolean"
+                  },
+                  "comments": {
+                    "type": "boolean"
+                  },
+                  "cycles": {
+                    "type": "boolean"
+                  },
+                  "modules": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "update",
+                  "comments",
+                  "cycles",
+                  "modules"
+                ]
+              }
+            },
+            "required": [
+              "statuses",
+              "priorities",
+              "available"
+            ],
+            "description": "For issue imports: the statuses and priorities found, with a suggested match, and the options the caller may use. Null for page imports."
+          }
+        },
+        "required": [
+          "total",
+          "created",
+          "updated",
+          "skipped",
+          "failed",
+          "details",
+          "warnings",
+          "unmatchedPeople",
+          "items",
+          "itemsTruncated",
+          "mapping"
+        ],
+        "description": "Set when the run has finished; a failed run keeps what it did before it stopped."
+      },
+      "ImportRunSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pages",
+              "github",
+              "jira"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "A dry run writes nothing: its report says what a real run would do."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "The file name or repository the import reads."
+          },
+          "done": {
+            "type": "number"
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Steps in all, once known. `done` counts up to it."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the run failed, in words safe to show."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "counts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "created": {
+                "type": "number"
+              },
+              "updated": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "failed": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "total",
+              "created",
+              "updated",
+              "skipped",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "projectId",
+          "kind",
+          "dryRun",
+          "status",
+          "source",
+          "done",
+          "total",
+          "error",
+          "createdAt",
+          "completedAt",
+          "counts"
         ]
       },
       "ArchiveSummary": {
@@ -27233,6 +27861,74 @@
               "allowAutopilot": {
                 "type": "boolean"
               },
+              "allowedProviders": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The provider allow-list; null when the workspace has none."
+              },
+              "allowedModels": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "The model allow-list; null when the workspace has none."
+              },
+              "dataRoutes": {
+                "type": "object",
+                "properties": {
+                  "public": {
+                    "type": "string",
+                    "enum": [
+                      "local",
+                      "blocked"
+                    ]
+                  },
+                  "private": {
+                    "type": "string",
+                    "enum": [
+                      "local",
+                      "blocked"
+                    ]
+                  },
+                  "restricted": {
+                    "type": "string",
+                    "enum": [
+                      "local",
+                      "blocked"
+                    ]
+                  }
+                },
+                "description": "The workspace's stricter destination per kind of data; kinds left out follow the instance."
+              },
+              "runRetentionDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Days finished agent runs are kept; null keeps them."
+              },
+              "promptRetentionDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Days stored run prompts and model text are kept; null keeps them."
+              },
+              "conversationRetentionDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Days a stored Ask conversation is kept after its last change; null keeps them."
+              },
               "updatedAt": {
                 "type": [
                   "string",
@@ -27262,9 +27958,18 @@
               "webSearchEnabled",
               "storeConversations",
               "allowAutopilot",
+              "allowedProviders",
+              "allowedModels",
+              "dataRoutes",
+              "runRetentionDays",
+              "promptRetentionDays",
+              "conversationRetentionDays",
               "updatedAt",
               "updatedBy"
             ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/AiPolicy"
           },
           "semantic": {
             "$ref": "#/components/schemas/AiSemanticStatus"
@@ -27281,6 +27986,7 @@
         "required": [
           "instance",
           "workspace",
+          "policy",
           "semantic",
           "monthSpendMicros",
           "publicProjects"
@@ -27302,6 +28008,179 @@
         "required": [
           "id",
           "name"
+        ]
+      },
+      "AiPolicy": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "offered": {
+                  "type": "boolean",
+                  "description": "The instance can route this workspace's calls there. False: a name left on the list that is not offered now."
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "offered",
+                "allowed"
+              ]
+            },
+            "description": "The providers the instance offers this workspace (\"local\" is its own endpoint) and whether the allow-list lets each through."
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "anthropic",
+                    "openai_compatible",
+                    "fake",
+                    "local",
+                    null
+                  ]
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "fast",
+                      "balanced",
+                      "deep",
+                      "local",
+                      "embeddings"
+                    ]
+                  },
+                  "description": "What the instance uses the model for: a model tier, the local model or embeddings."
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "model",
+                "provider",
+                "uses",
+                "allowed"
+              ]
+            },
+            "description": "The models the instance offers this workspace and whether the allow-list lets each through."
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dataTier": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "private",
+                    "restricted"
+                  ]
+                },
+                "instanceTarget": {
+                  "type": "string",
+                  "enum": [
+                    "cloud",
+                    "local",
+                    "blocked"
+                  ],
+                  "description": "Where the instance alone lets this data go."
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "cloud",
+                    "local",
+                    "blocked"
+                  ],
+                  "description": "Where it may go after the workspace's local-only switch and data routes."
+                },
+                "provider": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "anthropic",
+                    "openai_compatible",
+                    "fake",
+                    "local",
+                    null
+                  ]
+                },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The model ordinary calls with this data use."
+                },
+                "redacted": {
+                  "type": "boolean",
+                  "description": "Personal data is replaced before the call."
+                },
+                "blockedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "instance",
+                    "workspace",
+                    "allow_list",
+                    "no_local_model",
+                    "not_configured",
+                    null
+                  ],
+                  "description": "Why data of this kind is not sent anywhere; null when it is."
+                }
+              },
+              "required": [
+                "dataTier",
+                "instanceTarget",
+                "target",
+                "provider",
+                "model",
+                "redacted",
+                "blockedBy"
+              ]
+            },
+            "description": "The effective policy: one entry per kind of data, computed with the rules the gateway enforces."
+          },
+          "embeddingsAllowed": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Ordinary workspace data may go to the embeddings endpoint under this policy; null when the instance has none."
+          }
+        },
+        "required": [
+          "providers",
+          "models",
+          "routes",
+          "embeddingsAllowed"
         ]
       },
       "AiSemanticStatus": {
@@ -27419,6 +28298,93 @@
           "allowAutopilot": {
             "type": "boolean",
             "description": "Let chat apply AI-proposed changes without a review step. Changes are still recorded and can be undone."
+          },
+          "allowedProviders": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "anthropic",
+                "openai_compatible",
+                "fake",
+                "local"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The providers AI calls may go to; \"local\" is the instance's own endpoint. A filter over what the instance offers, so it can only narrow: calls to any other provider are refused with AI_ROUTE_BLOCKED. null removes the list."
+          },
+          "allowedModels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The model names AI calls may use, as the settings list them. When a feature's usual model is not on the list, another listed model of the same provider is used; with none, the call is refused with AI_ROUTE_BLOCKED. null removes the list."
+          },
+          "dataRoutes": {
+            "type": "object",
+            "properties": {
+              "public": {
+                "type": "string",
+                "enum": [
+                  "local",
+                  "blocked"
+                ]
+              },
+              "private": {
+                "type": "string",
+                "enum": [
+                  "local",
+                  "blocked"
+                ]
+              },
+              "restricted": {
+                "type": "string",
+                "enum": [
+                  "local",
+                  "blocked"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "description": "A stricter destination per kind of data than the instance's: \"local\" (the local model only) or \"blocked\" (never sent). Kinds left out follow the instance. The stricter of instance and workspace always wins. Replaces the whole object; {} removes every route. \"local\" needs the instance's local model (409 otherwise)."
+          },
+          "runRetentionDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Delete finished agent runs, with their steps and approvals, this many days after they were queued. null keeps them. Changes of a deleted run can no longer be undone from the run."
+          },
+          "promptRetentionDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Clear the request text and the model's text that runs keep when the instance stores prompts, this many days after the run was queued; the run itself stays. null keeps them."
+          },
+          "conversationRetentionDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Delete stored Ask conversations this many days after their last change, pinned ones too. null keeps them."
           },
           "key": {
             "type": [
@@ -43713,11 +44679,22 @@
             "schema": {
               "type": "string",
               "maxLength": 2048,
-              "description": "Resource indicator (RFC 8707): the protected resource the token is for, such as https://margaya.example.com/api/mcp. A token request that repeats it must name the same resource."
+              "description": "Resource indicator (RFC 8707): the endpoint the tokens are for, such as https://margaya.example.com/api/mcp or https://margaya.example.com/api/a2a. Tokens work at that endpoint only; without it they are for the MCP endpoint. A token request must name the same resource."
             },
             "required": false,
-            "description": "Resource indicator (RFC 8707): the protected resource the token is for, such as https://margaya.example.com/api/mcp. A token request that repeats it must name the same resource.",
+            "description": "Resource indicator (RFC 8707): the endpoint the tokens are for, such as https://margaya.example.com/api/mcp or https://margaya.example.com/api/a2a. Tokens work at that endpoint only; without it they are for the MCP endpoint. A token request must name the same resource.",
             "name": "resource",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512,
+              "description": "Space-separated scopes: margaya:read (read what the person can read) and margaya:write (also make changes). Without margaya:write the connection is read-only, and the person decides on the consent page either way. Unknown scopes are ignored."
+            },
+            "required": false,
+            "description": "Space-separated scopes: margaya:read (read what the person can read) and margaya:write (also make changes). Without margaya:write the connection is read-only, and the person decides on the consent page either way. Unknown scopes are ignored.",
+            "name": "scope",
             "in": "query"
           }
         ],
@@ -43820,6 +44797,10 @@
                 "properties": {
                   "approved": {
                     "type": "boolean"
+                  },
+                  "write": {
+                    "type": "boolean",
+                    "description": "Whether the client may make changes. Left out or false, the connection is read-only."
                   }
                 },
                 "required": [
@@ -50055,7 +51036,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "No workspace access, or missing analytics:read or task:read permission",
+            "description": "No workspace access, missing analytics:read or task:read permission, or a named project whose project role lacks them",
             "content": {
               "text/plain": {
                 "schema": {
@@ -57597,7 +58578,7 @@
           "Tasks"
         ],
         "summary": "Make a task repeat",
-        "description": "Sets or replaces the task's repeat rule: daily, weekly on chosen weekdays, monthly on a day of the month, or yearly, every `interval` periods, with an optional end date or number of times. The pattern counts from the task's due date (else its start date, else today) in the workspace's time zone. The next instance copies the title, description, labels, assignees still in the workspace, priority and estimate, starts in the entry column, and has its dates moved to the next occurrence; the rule then moves to it. Needs task:update.",
+        "description": "Sets or replaces the task's repeat rule: daily, weekly on chosen weekdays, monthly on a day of the month or on a weekday of the month (the 2nd Tuesday, the last Friday), or yearly, every `interval` periods, with an optional end date or number of times. The pattern counts from the task's due date (else its start date, else today) in the workspace's time zone. The next instance copies the title, description, labels, assignees still in the workspace, priority and estimate, starts in the entry column, and has its dates moved to the next occurrence; the rule then moves to it. With skipNonWorkingDays an occurrence on a day the workspace does not work lands on the next working day; with resetSubtasks the next instance gets an open copy of the sub-tasks. Needs task:update.",
         "parameters": [
           {
             "schema": {
@@ -57630,7 +58611,7 @@
             }
           },
           "400": {
-            "description": "Invalid body: weekdays outside a weekly repeat, monthDay outside a monthly or yearly one, or both an end date and a count",
+            "description": "Invalid body: weekdays outside a weekly repeat, monthDay or monthWeek outside a monthly or yearly one, monthWeek without monthWeekday or together with monthDay, or both an end date and a count",
             "content": {
               "text/plain": {
                 "schema": {
@@ -58788,7 +59769,7 @@
           "Workspaces"
         ],
         "summary": "Get workspace settings",
-        "description": "Settings that live outside the workspace profile, currently its time zone. Any member can read them.",
+        "description": "Settings that live outside the workspace profile: its time zone, its working days and holidays, and what it allows. Any member can read them.",
         "parameters": [
           {
             "schema": {
@@ -58851,7 +59832,7 @@
           "Workspaces"
         ],
         "summary": "Update workspace settings",
-        "description": "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
+        "description": "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Also sets the working days and the holidays that repeating tasks skip when their rule says so; scheduled repeats pick up a change at once. Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
         "parameters": [
           {
             "schema": {
@@ -58883,6 +59864,35 @@
                   "allowA2a": {
                     "type": "boolean",
                     "description": "Let external agents hand work to the workspace over the A2A protocol, with a member's API key or OAuth token and that member's permissions. Off by default."
+                  },
+                  "workingDays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    },
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "description": "The working days of the week, 0 Sunday to 6 Saturday; at least one. Repeating tasks that skip non-working days move past every other day. Monday to Friday by default.",
+                    "example": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5
+                    ]
+                  },
+                  "holidays": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 500,
+                    "description": "The whole list of holidays as YYYY-MM-DD dates in the workspace's time zone; it replaces the stored list. Repeating tasks that skip non-working days move past them.",
+                    "example": [
+                      "2027-01-01"
+                    ]
                   }
                 }
               }
@@ -58901,7 +59911,7 @@
             }
           },
           "400": {
-            "description": "Invalid body or unknown time zone",
+            "description": "Invalid body, unknown time zone, no working day or a holiday that is not a real date",
             "content": {
               "text/plain": {
                 "schema": {
@@ -60453,10 +61463,10 @@
           "User"
         ],
         "summary": "Get account security",
-        "description": "Whether the signed-in user has a password, and their active sessions with device, IP and times. Session tokens are never returned. Requires a signed-in session; API keys are refused.",
+        "description": "Whether the signed-in user has a password, their active sessions with device, IP and times, and the apps connected over MCP or A2A. Tokens are never returned. Requires a signed-in session; API keys and connected apps are refused.",
         "responses": {
           "200": {
-            "description": "Password state and active sessions",
+            "description": "Password state, active sessions and connected apps",
             "content": {
               "application/json": {
                 "schema": {
@@ -60539,6 +61549,65 @@
           },
           "404": {
             "description": "No such session for this user",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/connections/{id}": {
+      "delete": {
+        "operationId": "revokeUserConnection",
+        "tags": [
+          "User"
+        ],
+        "summary": "Disconnect an app",
+        "description": "End one of the signed-in user's MCP or A2A connections. Its access and refresh tokens stop working at once; the app has to be approved again to reconnect. Only the caller's own connections can be ended; any other id answers 404.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "The connection id from GET /user/security."
+            },
+            "required": true,
+            "description": "The connection id from GET /user/security.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The app was disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppRevoked"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Called with an API key instead of a session",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such connection for this user",
             "content": {
               "text/plain": {
                 "schema": {
@@ -71518,6 +72587,544 @@
           },
           "410": {
             "description": "The export has expired",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import-run/pages/{projectId}": {
+      "post": {
+        "operationId": "importPages",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Import pages from a Markdown or HTML export",
+        "description": "Send a zip of Markdown (.md) and HTML (.html) files as the request body. Folders become the page tree: a folder's pages go under the file with the folder's name, or its index or readme file. Markdown and HTML are converted to the page format (headings, lists, task lists, tables, code blocks, quotes, links and inline marks); scripts, styles, frames and event handlers are dropped. Links between the files become page links. Pictures and other files of the zip that a page uses are stored as page files, within the upload size limit; pictures on other sites stay links and are never fetched. At most 25 MiB, 2,000 files, 200 MiB unpacked and 1,000 pages. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. Needs page:create and the project's Pages feature.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "`true` reads everything and writes nothing: the report says what a real run would create. Default false."
+            },
+            "required": false,
+            "description": "`true` reads everything and writes nothing: the report says what a real run would create. Default false.",
+            "name": "dryRun",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "The file's name, shown in the import history."
+            },
+            "required": false,
+            "description": "The file's name, shown in the import history.",
+            "name": "fileName",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/zip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The import, running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No file, or an empty one",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing page:create, or the Pages feature is off",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No project with this id that the caller can reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 25 MiB",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many imports are running on this server, or the caller has one running",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import-run/github/{projectId}": {
+      "post": {
+        "operationId": "importGithubRepositoryIssues",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Import the issues of a GitHub repository",
+        "description": "Reads a repository's issues (never its pull requests) through the project's GitHub connection, or with a personal access token sent in `token` for a repository named in `repository`. The token is used for this import only and is never stored, logged or returned. Each issue becomes a task: title, Markdown body, labels, created and closed times, open and closed mapped to columns through `statusMap`, assignees and the author matched to workspace members by their GitHub account, public email or name (unmatched people are named in the description), comments with their author and time, and milestones as cycles. Each task records its repository and issue number, so a re-run skips issues imported before, or updates them with mode `update`. Issues of the connected repository are linked to their tasks like the sync does. At most 5,000 tasks are written per run. GitHub's request limits are respected: a short wait is sat out, a long one ends the run with the time to try again. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. Needs task:create.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "A personal access token that can read the repository's issues. It is used for this import only: never stored, logged or returned. Leave it out to read through the project's GitHub connection."
+                  },
+                  "repository": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\\/[A-Za-z0-9._-]{1,100}$",
+                    "description": "`owner/name` of the repository to read. Required with `token`; left out, the connected repository is read.",
+                    "example": "octo-org/website"
+                  },
+                  "dryRun": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "`true` reads everything and writes nothing: the report says what a real run would create."
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "open",
+                          "closed"
+                        ],
+                        "default": "all",
+                        "description": "Which issues to read: all, only open or only closed ones."
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "skip",
+                          "update"
+                        ],
+                        "default": "skip",
+                        "description": "What to do with issues imported before (matched by repository and number): skip them, or update them (needs task:update)."
+                      },
+                      "importComments": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Import comments with their author and time. Needs workspace:manage_settings; skipped with a note otherwise."
+                      },
+                      "milestonesAsCycles": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Put the issues of a milestone into a cycle of the same name (created when missing). Needs the project's Cycles feature and cycle:create; otherwise the milestone is named in the description."
+                      },
+                      "statusMap": {
+                        "type": "object",
+                        "properties": {
+                          "open": {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          "closed": {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          "notPlanned": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "description": "Column slug (or `planned`) for open issues, closed issues and issues closed as not planned. States left out use the suggested match."
+                      }
+                    },
+                    "default": {
+                      "state": "all",
+                      "mode": "skip",
+                      "importComments": true,
+                      "milestonesAsCycles": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The import, running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No working GitHub connection, a token GitHub refuses, or a repository it can't read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing task:create, or mode update without task:update",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No project with this id that the caller can reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 64 KiB",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many imports are running on this server, or the caller has one running",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The connected repository could not be verified",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import-run/jira/{projectId}": {
+      "post": {
+        "operationId": "importJiraExport",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Import issues from a Jira JSON or XML export",
+        "description": "Send the export file as the request body: a JSON file of issues (with a `fields` object and a `changelog` each, or the flat layout with `comments`, `attachments` and `history` lists, alone or under `projects`), or the XML view of an issue list. Each issue becomes a task like the CSV import's: summary, description, status through `statusMap`, priority through `priorityMap`, assignee and reporter matched to members by email or name, labels, dates, estimate, sub-tasks, issue links, sprints and components. Comments keep their author and time. A JSON export's change history is written as activity marked as imported, each entry with its original author and time; the XML view carries no history. Attachments are listed by name and link in the description: the files are not fetched. The file is read in pieces and is never held in memory whole; an XML file with a document type declaration is refused, and no entity other than the five built-in ones is expanded. Each task records its issue key, so a re-run skips issues imported before, or updates them with mode `update`, and adds only the comments and history entries it has not written. At most 30 MiB per file and 5,000 tasks written per run. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. A dry run's report lists the file's statuses and priorities with a suggested match. Needs task:create.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "`true` reads everything and writes nothing: the report says what a real run would create, and lists the file's statuses and priorities with a suggested match. Default false."
+            },
+            "required": false,
+            "description": "`true` reads everything and writes nothing: the report says what a real run would create, and lists the file's statuses and priorities with a suggested match. Default false.",
+            "name": "dryRun",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "The file's name, shown in the import history."
+            },
+            "required": false,
+            "description": "The file's name, shown in the import history.",
+            "name": "fileName",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4000,
+              "description": "The import options as JSON text, at most 4,000 characters, for example `{\"mode\":\"update\",\"statusMap\":{\"In Review\":\"in-review\"}}`: `statusMap` (status name → column slug, or `planned`), `priorityMap` (priority name → a Margaya priority), `mode` (skip or update), `issueTypeAsLabel`, `importComments`, `importHistory`, `sprintsAsCycles` and `componentsAsModules`. Statuses and priorities left out use the suggested match, so only the changed ones need sending."
+            },
+            "required": false,
+            "description": "The import options as JSON text, at most 4,000 characters, for example `{\"mode\":\"update\",\"statusMap\":{\"In Review\":\"in-review\"}}`: `statusMap` (status name → column slug, or `planned`), `priorityMap` (priority name → a Margaya priority), `mode` (skip or update), `issueTypeAsLabel`, `importComments`, `importHistory`, `sprintsAsCycles` and `componentsAsModules`. Statuses and priorities left out use the suggested match, so only the changed ones need sending.",
+            "name": "options",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The import, running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No file, an empty one, or options that can't be read",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing task:create, or an option's permission",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No project with this id that the caller can reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 30 MiB",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many imports are running on this server, or the caller has one running",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import-run/project/{projectId}": {
+      "get": {
+        "operationId": "listImportRuns",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "List imports",
+        "description": "The caller's last 20 imports into a project, newest first, without their item lists. Page imports are listed with page:read, the others with task:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The caller's imports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportRunSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "404": {
+            "description": "No project with this id that the caller can reach",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/import-run/{id}": {
+      "get": {
+        "operationId": "getImportRun",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Get import",
+        "description": "One import the caller started: its status, progress and, once it has finished, its report (what was created, updated, skipped and failed, with reasons). Imports are kept for 90 days. Needs page:read for a page import and task:read for the others; 404 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRun"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "404": {
+            "description": "No import with this id, or it belongs to someone else",
             "content": {
               "text/plain": {
                 "schema": {
@@ -87067,7 +88674,7 @@
           "AI"
         ],
         "summary": "Get workspace AI settings",
-        "description": "The workspace's AI opt-in, caps and privacy choices, what the instance allows, and this month's spend. The own key is never returned, only whether one is set and its last four characters. Needs ai:manage.",
+        "description": "The workspace's AI opt-in, caps, privacy and governance choices, what the instance allows, and this month's spend. `policy` is the effective policy: the providers and models the instance offers the workspace, which of them its allow-list lets through, and where each kind of data goes. The own key is never returned, only whether one is set and its last four characters. Needs ai:manage.",
         "parameters": [
           {
             "schema": {
@@ -87113,7 +88720,7 @@
           "AI"
         ],
         "summary": "Update workspace AI settings",
-        "description": "Change any of the workspace's AI settings. An own provider key is sealed on the server and only accepted when the instance allows workspace keys; local-only needs the instance's local model. Recorded in the audit log (field names only). Needs ai:manage.",
+        "description": "Change any of the workspace's AI settings, including its governance: the provider and model allow-list, a stricter destination per kind of data, and how long runs, stored prompts and conversations are kept. A workspace can only narrow what the instance allows. An own provider key is sealed on the server and only accepted when the instance allows workspace keys; local-only and a local data route need the instance's local model. Recorded in the audit log (field names, and the new value of privacy and governance settings; never the key). Needs ai:manage.",
         "requestBody": {
           "required": true,
           "content": {
@@ -87159,7 +88766,7 @@
             }
           },
           "409": {
-            "description": "Workspace keys are not allowed, local-only mode has no local model, or semantic search has no embeddings endpoint or pgvector",
+            "description": "Workspace keys are not allowed, local-only mode or a local data route has no local model, or semantic search has no embeddings endpoint or pgvector",
             "content": {
               "text/plain": {
                 "schema": {
@@ -94213,6 +95820,16 @@
           },
           "404": {
             "description": "Connector not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many tests; retry after Retry-After seconds",
             "content": {
               "text/plain": {
                 "schema": {
