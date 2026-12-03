@@ -1,3 +1,4 @@
+import { HTTPException } from "hono/http-exception";
 import { parseProjectIdsParam } from "../analytics/schema";
 import {
   apiRouter,
@@ -11,6 +12,7 @@ import { requireProjectFeature } from "../project/features";
 import { requestHiddenProjectIds } from "../project/visibility";
 import {
   hasWorkspacePermission,
+  projectsCappedAgainst,
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -78,7 +80,7 @@ const getTimeReportRoute = createRoute({
       "Invalid query, an invalid date or range, not 1–100 comma-separated project ids, or an unknown time zone",
     ),
     403: errorResponse(
-      "No workspace access, or missing analytics:read or task:read permission",
+      "No workspace access, missing analytics:read or task:read permission, or a named project whose project role lacks them",
     ),
     404: errorResponse("A project id is not in the workspace"),
     503: errorResponse(
@@ -262,10 +264,27 @@ const timeEntry = apiRouter<Variables>()
   )
   .openapi(getTimeReportRoute, async (c) => {
     const { projectIds, timeZone, from, to } = c.req.valid("query");
+    const named = parseProjectIdsParam(projectIds);
+    // A project role caps the report like the other analytics: projects
+    // where it withholds the reads are left out, and naming one is refused.
+    const capped = await projectsCappedAgainst(c, {
+      analytics: ["read"],
+      task: ["read"],
+    });
+    if (named?.some((id) => capped.includes(id))) {
+      throw new HTTPException(403, {
+        message:
+          "Your project role in a named project doesn't allow this report",
+      });
+    }
     return c.json(
       await getTimeReport(
-        { workspaceId: c.get("workspaceId"), userId: c.get("userId") },
-        { projectIds: parseProjectIdsParam(projectIds), timeZone, from, to },
+        {
+          workspaceId: c.get("workspaceId"),
+          userId: c.get("userId"),
+          excludedProjectIds: capped,
+        },
+        { projectIds: named, timeZone, from, to },
       ),
       200,
     );

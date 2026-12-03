@@ -691,6 +691,35 @@ describe("time totals", () => {
     expect(seenByOwner.byProject).toHaveLength(2);
   });
 
+  it("leaves out a restricted project whose project role withholds analytics", async () => {
+    const { owner, member, beta, report } = await logged();
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, beta.id));
+    await db
+      .insert(projectMemberTable)
+      .values({ projectId: beta.id, userId: member.id, role: "viewer" });
+
+    const seen = await (await report(member)).json();
+    expect(seen.byProject).toHaveLength(1);
+    expect(seen.totalSeconds).toBe(3600 + 1800 + 7200);
+    expect((await report(member, `&projectIds=${beta.id}`)).status).toBe(403);
+
+    await db
+      .update(projectMemberTable)
+      .set({ role: "member" })
+      .where(
+        and(
+          eq(projectMemberTable.projectId, beta.id),
+          eq(projectMemberTable.userId, member.id),
+        ),
+      );
+    expect((await (await report(member)).json()).byProject).toHaveLength(2);
+    expect((await report(member, `&projectIds=${beta.id}`)).status).toBe(200);
+    expect((await (await report(owner)).json()).byProject).toHaveLength(2);
+  });
+
   it("needs analytics:read, which viewers don't have by default", async () => {
     const { viewer, report } = await logged();
 
