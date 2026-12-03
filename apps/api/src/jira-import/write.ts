@@ -109,7 +109,11 @@ async function insertComments(
       externalUserName: comment.author,
       externalSource: source.id,
       eventData: { [hashField]: comment.hash },
-      ...(comment.createdAt ? { createdAt: comment.createdAt } : {}),
+      // updated_at too: otherwise it is the import time and an old comment
+      // shows as edited.
+      ...(comment.createdAt
+        ? { createdAt: comment.createdAt, updatedAt: comment.createdAt }
+        : {}),
     })),
   );
   return fresh.length;

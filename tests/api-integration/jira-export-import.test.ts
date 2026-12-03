@@ -256,6 +256,10 @@ describe("API integration: JSON and XML export import", () => {
     expect(comments[0]?.createdAt.toISOString()).toBe(
       "2024-01-16T09:00:00.000Z",
     );
+    // Not the import time, which would mark the comment as edited.
+    expect(comments[0]?.updatedAt?.toISOString()).toBe(
+      "2024-01-16T09:00:00.000Z",
+    );
 
     // History is marked as imported: never a built-in change kind.
     const history = await historyOf(login?.id ?? "");
