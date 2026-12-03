@@ -9,6 +9,7 @@ import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import WorkspaceA2aSetting from "@/components/settings/workspace-a2a-setting";
 import WorkspacePublicPagesSetting from "@/components/settings/workspace-public-pages-setting";
 import WorkspaceTimezoneSetting from "@/components/settings/workspace-timezone-setting";
+import WorkspaceWorkingDaysSetting from "@/components/settings/workspace-working-days-setting";
 import {
   SettingsDangerZone,
   SettingsGroup,
@@ -398,6 +399,12 @@ function RouteComponent() {
               />
               {workspace?.id && (
                 <WorkspaceTimezoneSetting
+                  workspaceId={workspace.id}
+                  canEdit={canEdit}
+                />
+              )}
+              {workspace?.id && (
+                <WorkspaceWorkingDaysSetting
                   workspaceId={workspace.id}
                   canEdit={canEdit}
                 />

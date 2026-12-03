@@ -81,6 +81,15 @@ Pick a zone from the searchable list, or select **Use this device's time zone** 
 
 Existing workspaces start on **UTC**, which is exactly how Margaya behaved before time zones existed.
 
+## Working days and holidays
+
+Under the time zone, workspace admins choose the **Working days** of the week and add **Holidays** (they need the same permission as the other workspace settings; everyone in the workspace can see them).
+
+- **Working days**: click a day to turn it on or off. At least one day stays on. A new workspace works Monday to Friday.
+- **Holidays**: pick a date and select **Add**. Remove a holiday with the **x** next to it. Holidays are dates in the workspace's time zone, and you can keep up to 500 of them.
+
+Only [repeating tasks](/core/functional/repeating-tasks#skip-non-working-days) that have **Skip non-working days** ticked read these settings: a task that would fall on a day off lands on the next working day. Nothing else in the workspace changes, so due dates, cycles and reports work as before.
+
 ## Project lead and default assignee
 
 In **Settings -> Projects -> General -> People**, anyone who can manage projects can set:

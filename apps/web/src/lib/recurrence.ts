@@ -13,11 +13,24 @@ export const RECURRENCE_FREQUENCIES = [
 export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
 export type RecurrenceTrigger = "completion" | "schedule";
 
+/** Which of a month's weekdays: the 1st to 4th, or -1 for the last. */
+export const RECURRENCE_MONTH_WEEKS = [1, 2, 3, 4, -1] as const;
+export type RecurrenceMonthWeek = (typeof RECURRENCE_MONTH_WEEKS)[number];
+
+export function isRecurrenceMonthWeek(
+  value: unknown,
+): value is RecurrenceMonthWeek {
+  return RECURRENCE_MONTH_WEEKS.some((week) => week === value);
+}
+
 export type RecurrenceRuleLike = {
   frequency: RecurrenceFrequency | string;
   interval: number;
   weekdays?: number[] | null;
   monthDay?: number | null;
+  /** With monthWeekday: the 1st to 4th (1 to 4) or last (-1) such weekday. */
+  monthWeek?: number | null;
+  monthWeekday?: number | null;
   /** The current instance's date (YYYY-MM-DD); yearly repeats use its month. */
   anchorDate?: string | null;
   endDate?: string | null;
@@ -69,6 +82,65 @@ export function formatCalendarDate(value: string, language?: string): string {
   }).format(date);
 }
 
+const WEEK_KEYS: Record<number, string> = {
+  1: "first",
+  2: "second",
+  3: "third",
+  4: "fourth",
+  [-1]: "last",
+};
+
+// Where "2nd" and "last" agree with the weekday's grammatical gender: each
+// weekday's gender, Sunday first (m, f or n). Other languages use one form.
+const WEEKDAY_GENDERS: Record<string, string> = {
+  "el-GR": "ffffffn",
+  "it-IT": "fmmmmmm",
+  "mk-MK": "fmmfmmf",
+  "pl-PL": "fmmfmmf",
+  "pt-BR": "mfffffm",
+  "ru-RU": "nmmfmff",
+  "uk-UA": "fmmfmff",
+};
+const GENDER_KEYS: Record<string, string> = {
+  f: "feminine",
+  m: "masculine",
+  n: "neuter",
+};
+
+/** "2nd Tuesday" or "last Friday" in the UI language. */
+export function nthWeekdayLabel(
+  week: number,
+  weekday: number,
+  t: Translate,
+  language?: string,
+): string {
+  const locale = uiLanguage(language);
+  const gender = GENDER_KEYS[WEEKDAY_GENDERS[locale]?.[weekday] ?? "m"];
+  return t(`tasks:recurrence.nth.${WEEK_KEYS[week] ?? "first"}.${gender}`, {
+    weekday: weekdayNames(locale, "long")[weekday] ?? "",
+  });
+}
+
+/**
+ * A month's name as it reads after a day ("of October"); languages that
+ * write the month as a number there get its standalone name.
+ */
+function monthName(month: number, language: string): string {
+  const date = new Date(Date.UTC(2000, month, 15, 12));
+  const inDate = new Intl.DateTimeFormat(language, {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+    .formatToParts(date)
+    .find((part) => part.type === "month")?.value;
+  if (inDate && !/^\d+$/.test(inDate)) return inDate;
+  return new Intl.DateTimeFormat(language, {
+    month: "long",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 function list(items: string[], language: string): string {
   try {
     return new Intl.ListFormat(language, {
@@ -88,6 +160,10 @@ function patternSummary(
 ): string {
   const count = Math.max(1, rule.interval || 1);
   const anchor = rule.anchorDate ? calendarDate(rule.anchorDate) : null;
+  const nth =
+    rule.monthWeek != null && rule.monthWeekday != null
+      ? nthWeekdayLabel(rule.monthWeek, rule.monthWeekday, t, language)
+      : null;
   switch (rule.frequency) {
     case "weekly": {
       const names = weekdayNames(language);
@@ -104,11 +180,21 @@ function patternSummary(
       return t("tasks:recurrence.summary.weekly", { count, days });
     }
     case "monthly": {
+      if (nth) {
+        return t("tasks:recurrence.summary.monthlyNth", { count, day: nth });
+      }
       const day = rule.monthDay ?? anchor?.getUTCDate() ?? 1;
       return t("tasks:recurrence.summary.monthly", { count, day });
     }
     case "yearly": {
       const month = anchor ? anchor.getUTCMonth() : 0;
+      if (nth) {
+        return t("tasks:recurrence.summary.yearlyNth", {
+          count,
+          day: nth,
+          month: monthName(month, language),
+        });
+      }
       const day = rule.monthDay ?? anchor?.getUTCDate() ?? 1;
       const date = new Intl.DateTimeFormat(language, {
         month: "long",

@@ -66,6 +66,8 @@ describe("API integration: workspace time zone setting", () => {
       timezone: "UTC",
       allowPublicPages: false,
       allowA2a: false,
+      workingDays: [1, 2, 3, 4, 5],
+      holidays: [],
     });
 
     const saved = await s.request(
@@ -77,6 +79,8 @@ describe("API integration: workspace time zone setting", () => {
       timezone: "Europe/Berlin",
       allowPublicPages: false,
       allowA2a: false,
+      workingDays: [1, 2, 3, 4, 5],
+      holidays: [],
     });
   });
 

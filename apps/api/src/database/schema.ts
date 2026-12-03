@@ -248,6 +248,17 @@ export const workspaceTable = pgTable("workspace", {
   // IANA zone that defines "today" and day boundaries for server-side date
   // logic (cycles, automations, reminders). UTC keeps legacy behaviour.
   timezone: text("timezone").notNull().default("UTC"),
+  // The working week (0 Sunday to 6 Saturday) and the holidays, as
+  // workspace-local dates. Repeating tasks that skip non-working days move
+  // past them.
+  workingDays: integer("working_days")
+    .array()
+    .notNull()
+    .default(sql`'{1,2,3,4,5}'::integer[]`),
+  holidays: date("holidays", { mode: "string" })
+    .array()
+    .notNull()
+    .default(sql`'{}'::date[]`),
   // Pages may be published to a public link only while this is on.
   allowPublicPages: boolean("allow_public_pages").notNull().default(false),
   // External agents may hand work to the workspace over A2A only while this
@@ -3330,10 +3341,24 @@ export const taskRecurrenceTable = pgTable(
     weekdays: integer("weekdays").array(),
     // Monthly only: 1 to 31, clamped to the month's last day.
     monthDay: integer("month_day"),
+    // Monthly and yearly, set together instead of a day number: the 1st to
+    // 4th (1 to 4) or last (-1) `month_weekday` (0 Sunday to 6 Saturday).
+    monthWeek: integer("month_week"),
+    monthWeekday: integer("month_weekday"),
+    // An occurrence on a non-working day of the workspace lands on the next
+    // working day.
+    skipNonWorkingDays: boolean("skip_non_working_days")
+      .notNull()
+      .default(false),
+    // The next instance gets an open copy of this one's sub-tasks.
+    resetSubtasks: boolean("reset_subtasks").notNull().default(false),
     // completion | schedule
     trigger: text("trigger").notNull().default("completion"),
     // The current instance's occurrence date; the pattern counts from it.
     anchorDate: date("anchor_date", { mode: "string" }).notNull(),
+    // Days the current instance was moved past `anchor_date` to reach a
+    // working day, so the rhythm keeps counting from the occurrence itself.
+    movedDays: integer("moved_days").notNull().default(0),
     endDate: date("end_date", { mode: "string" }),
     maxOccurrences: integer("max_occurrences"),
     // Instances so far, the first task included.

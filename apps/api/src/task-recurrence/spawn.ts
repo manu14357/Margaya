@@ -5,13 +5,14 @@ import {
   labelTable,
   projectTable,
   taskRecurrenceTable,
+  taskRelationTable,
   taskTable,
   workspaceTable,
 } from "../database/schema";
 import { assertTaskEstimatePoint } from "../estimate/assert-task-estimate";
 import { shareProjectEstimates } from "../estimate/write";
 import { eventContext, publishEvent } from "../events";
-import { archivedTaskLanding } from "../task/archive";
+import { archivedTaskLanding, type StatusLanding } from "../task/archive";
 import type { Transaction } from "../task/assignee-writes";
 import { assigneesOfTask } from "../task/assignees";
 import {
@@ -22,12 +23,15 @@ import {
 import { isTaskClosed, taskColumnJoin, taskGroupOf } from "../task/scope";
 import { insertTaskActivity } from "../task-activity/insert-activity";
 import { formatTaskKey } from "../task-activity/task-snapshot";
+import { publishRelationEvent } from "../task-relation/events";
 import { filterAssignableUsers } from "../utils/assert-assignable-user";
 import { daySpan } from "../utils/calendar-date";
 import { resolveTimezone, todayInTimezone } from "../utils/zoned-date";
 import {
-  nextOnCompletion,
+  completionOccurrence,
   nextScheduledRun,
+  type Occurrence,
+  scheduledOccurrence,
   scheduledTarget,
   shiftInstantByDays,
   withinLimits,
@@ -38,7 +42,11 @@ import { patternOf } from "./rules";
 // transaction under the rule's row lock, and the rule moves to the new task
 // in that transaction: a second completion event, a retried job tick or a
 // second API instance finds the rule gone from the source task and creates
-// nothing (idempotent).
+// nothing (idempotent). Sub-tasks copied for the next instance are created
+// in the same transaction, so they follow the same guarantee.
+
+/** Sub-tasks copied per instance; more would hold the rule's lock too long. */
+export const MAX_RESET_SUBTASKS = 100;
 
 export type SpawnReason = "completion" | "schedule";
 
@@ -107,6 +115,123 @@ async function keptEstimate(
   }
 }
 
+/** The fields a copy takes from the task it repeats. */
+type CopySource = {
+  id: string;
+  title: string;
+  description: string | null;
+  priority: string;
+  startDate: Date | null;
+  dueDate: Date | null;
+  isMilestone: boolean;
+  estimatePointId: string | null;
+};
+
+type CopyContext = {
+  projectId: string;
+  workspaceId: string;
+  actorId: string | null;
+  landing: StatusLanding;
+  /** Whole days every date moves by. */
+  shift: number;
+  tz: string;
+  estimatesEnabled: boolean;
+};
+
+/**
+ * Inserts an open copy of `source` in the entry column, with its dates
+ * moved, its labels, and the assignees still in the workspace.
+ */
+async function insertCopy(
+  tx: Transaction,
+  source: CopySource,
+  { projectId, workspaceId, actorId, landing, shift, tz, ...rest }: CopyContext,
+) {
+  const assigneeIds = await assigneesOfTask(source.id, tx);
+  const assignable = await filterAssignableUsers(assigneeIds, workspaceId, tx);
+  const prepared: PreparedTaskCreate = {
+    projectId,
+    currentUserId: actorId ?? "",
+    title: source.title,
+    description: source.description ?? "",
+    status: landing.status,
+    column: landing.columnId
+      ? { id: landing.columnId, group: landing.group }
+      : undefined,
+    archived: false,
+    priority: source.priority,
+    startDate: source.startDate
+      ? shiftInstantByDays(source.startDate, shift, tz)
+      : null,
+    dueDate: source.dueDate
+      ? shiftInstantByDays(source.dueDate, shift, tz)
+      : null,
+    assigneeIds: assigneeIds.filter((id) => assignable.has(id)),
+    assigneeName: undefined,
+    customFields: [],
+    isMilestone: source.isMilestone,
+    estimatePointId: await keptEstimate(
+      tx,
+      projectId,
+      source.estimatePointId,
+      rest.estimatesEnabled,
+    ),
+  };
+  const task = await insertTaskInTransaction(tx, prepared);
+
+  const labels = await sourceLabels(tx, source.id, workspaceId);
+  if (labels.length > 0) {
+    await tx
+      .insert(labelTable)
+      .values(
+        labels.map((label) => ({
+          name: label.name,
+          color: label.color,
+          taskId: task.id,
+          workspaceId,
+        })),
+      )
+      .onConflictDoNothing({ target: [labelTable.taskId, labelTable.name] });
+  }
+  return { task, prepared };
+}
+
+/**
+ * The source's own sub-tasks to copy, oldest link first: live tasks of the
+ * same project. A sub-task that repeats on its own makes its own next
+ * instance, so it is left out.
+ */
+async function subtasksToCopy(
+  tx: Transaction,
+  source: { id: string; projectId: string },
+): Promise<CopySource[]> {
+  return tx
+    .select({
+      id: taskTable.id,
+      title: taskTable.title,
+      description: taskTable.description,
+      priority: taskTable.priority,
+      startDate: taskTable.startDate,
+      dueDate: taskTable.dueDate,
+      isMilestone: taskTable.isMilestone,
+      estimatePointId: taskTable.estimatePointId,
+    })
+    .from(taskRelationTable)
+    .innerJoin(taskTable, eq(taskTable.id, taskRelationTable.targetTaskId))
+    .leftJoin(taskRecurrenceTable, eq(taskRecurrenceTable.taskId, taskTable.id))
+    .where(
+      and(
+        eq(taskRelationTable.sourceTaskId, source.id),
+        eq(taskRelationTable.relationType, "subtask"),
+        eq(taskTable.projectId, source.projectId),
+        isNull(taskTable.deletedAt),
+        isNull(taskRecurrenceTable.id),
+      ),
+    )
+    .orderBy(asc(taskRelationTable.createdAt), asc(taskRelationTable.id))
+    .limit(MAX_RESET_SUBTASKS);
+}
+
 /**
  * Creates the next instance when the rule still sits on `sourceTaskId` and
  * the reason still holds (the task is completed, or the scheduled date has
@@ -152,6 +277,8 @@ export async function spawnNextInstance({
         projectDeletedAt: projectTable.deletedAt,
         workspaceId: projectTable.workspaceId,
         timezone: workspaceTable.timezone,
+        workingDays: workspaceTable.workingDays,
+        holidays: workspaceTable.holidays,
       })
       .from(taskTable)
       .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
@@ -175,8 +302,12 @@ export async function spawnNextInstance({
     const tz = resolveTimezone(source.timezone);
     const today = todayInTimezone(tz, now);
     const pattern = patternOf(rule);
+    const calendar = {
+      workingDays: source.workingDays,
+      holidays: source.holidays,
+    };
 
-    let target: string | null;
+    let target: Occurrence | null;
     if (reason === "completion") {
       const closed =
         acceptClosed &&
@@ -187,11 +318,20 @@ export async function spawnNextInstance({
           ),
         );
       if (!source.completedAt && !closed) return null;
-      target = nextOnCompletion(pattern, today);
+      target = completionOccurrence(pattern, today, calendar);
     } else {
       if (!rule.nextRunDate || rule.nextRunDate > today) return null;
-      target = scheduledTarget(pattern, rule.nextRunDate, today);
-      if (!withinLimits(pattern, target)) target = null;
+      const due = scheduledOccurrence(pattern, calendar);
+      if (due && due.landsOn > today) {
+        // The workspace's calendar changed since the run date was stored.
+        await tx
+          .update(taskRecurrenceTable)
+          .set({ nextRunDate: due.landsOn })
+          .where(eq(taskRecurrenceTable.id, rule.id));
+        return null;
+      }
+      target = due && scheduledTarget(pattern, due, today, calendar);
+      if (target && !withinLimits(pattern, target.landsOn)) target = null;
     }
     if (!target) {
       // The series has ended; the schedule stops looking at it.
@@ -204,75 +344,56 @@ export async function spawnNextInstance({
       return null;
     }
 
-    const shift = daySpan(rule.anchorDate, target);
-    const landing = await archivedTaskLanding(tx, source.projectId, "entry");
-    const assigneeIds = await assigneesOfTask(source.id, tx);
-    const assignable = await filterAssignableUsers(
-      assigneeIds,
-      source.workspaceId,
-      tx,
-    );
-    const prepared: PreparedTaskCreate = {
+    const movedDays = daySpan(target.date, target.landsOn);
+    const copy: CopyContext = {
       projectId: source.projectId,
-      currentUserId: actorId ?? "",
-      title: source.title,
-      description: source.description ?? "",
-      status: landing.status,
-      column: landing.columnId
-        ? { id: landing.columnId, group: landing.group }
-        : undefined,
-      archived: false,
-      priority: source.priority,
-      startDate: source.startDate
-        ? shiftInstantByDays(source.startDate, shift, tz)
-        : null,
-      dueDate: source.dueDate
-        ? shiftInstantByDays(source.dueDate, shift, tz)
-        : null,
-      assigneeIds: assigneeIds.filter((id) => assignable.has(id)),
-      assigneeName: undefined,
-      customFields: [],
-      isMilestone: source.isMilestone,
-      estimatePointId: await keptEstimate(
-        tx,
-        source.projectId,
-        source.estimatePointId,
-        source.estimatesEnabled,
-      ),
+      workspaceId: source.workspaceId,
+      actorId,
+      landing: await archivedTaskLanding(tx, source.projectId, "entry"),
+      // From the day this instance sits on to the day the next one lands on.
+      shift: daySpan(rule.anchorDate, target.date) + movedDays - rule.movedDays,
+      tz,
+      estimatesEnabled: source.estimatesEnabled,
     };
-    const task = await insertTaskInTransaction(tx, prepared);
+    const { task, prepared } = await insertCopy(tx, source, copy);
 
-    const labels = await sourceLabels(tx, source.id, source.workspaceId);
-    if (labels.length > 0) {
-      await tx
-        .insert(labelTable)
-        .values(
-          labels.map((label) => ({
-            name: label.name,
-            color: label.color,
-            taskId: task.id,
-            workspaceId: source.workspaceId,
-          })),
-        )
-        .onConflictDoNothing({ target: [labelTable.taskId, labelTable.name] });
+    const subtasks = [];
+    if (rule.resetSubtasks) {
+      for (const subtask of await subtasksToCopy(tx, source)) {
+        const created = await insertCopy(tx, subtask, copy);
+        const [relation] = await tx
+          .insert(taskRelationTable)
+          .values({
+            sourceTaskId: task.id,
+            targetTaskId: created.task.id,
+            relationType: "subtask",
+          })
+          .returning();
+        subtasks.push({ ...created, relation });
+      }
     }
 
     const moved = {
       ...pattern,
-      anchorDate: target,
+      anchorDate: target.date,
+      movedDays,
       occurrenceCount: rule.occurrenceCount + 1,
     };
     await tx
       .update(taskRecurrenceTable)
       .set({
         taskId: task.id,
-        anchorDate: target,
+        anchorDate: target.date,
+        movedDays,
         occurrenceCount: moved.occurrenceCount,
         nextRunDate:
-          rule.trigger === "schedule" ? nextScheduledRun(moved) : null,
+          rule.trigger === "schedule"
+            ? nextScheduledRun(moved, calendar)
+            : null,
       })
       .where(eq(taskRecurrenceTable.id, rule.id));
 
+    const date = target.landsOn;
     const sourceKey = formatTaskKey(source.slug, source.number);
     const taskKey = formatTaskKey(source.slug, task.number);
     await insertTaskActivity(
@@ -285,7 +406,7 @@ export async function spawnNextInstance({
           sourceTaskKey: sourceKey,
           sourceTaskTitle: source.title,
           projectId: source.projectId,
-          date: target,
+          date,
           reason,
         },
       },
@@ -301,22 +422,34 @@ export async function spawnNextInstance({
           nextTaskKey: taskKey,
           nextTaskTitle: task.title,
           projectId: source.projectId,
-          date: target,
+          date,
           reason,
         },
       },
       tx,
     );
 
-    return { task, prepared, source, key: taskKey, date: target };
+    return { task, prepared, source, subtasks, key: taskKey, date };
   });
 
   if (!spawned) return null;
-  const { task, prepared, source } = spawned;
+  const { task, prepared, source, subtasks } = spawned;
   // Outside the request's event context: the person who completed the task
   // did not create the next one, so their own board gets the hint too.
   await eventContext.exit(async () => {
     await publishTaskCreated(task, prepared, { source: "recurrence" });
+    for (const subtask of subtasks) {
+      await publishTaskCreated(subtask.task, subtask.prepared, {
+        source: "recurrence",
+      });
+      if (subtask.relation) {
+        await publishRelationEvent("task-relation.created", {
+          relation: subtask.relation,
+          userId: actorId ?? "",
+          origin: "copy",
+        });
+      }
+    }
     // The source's card loses its repeat icon.
     await publishEvent("task.recurrence_changed", {
       taskId: source.id,

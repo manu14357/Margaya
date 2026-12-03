@@ -1,4 +1,6 @@
 import { z } from "../openapi";
+import { MAX_WORKSPACE_HOLIDAYS } from "../task-recurrence/rule";
+import { isValidDateString } from "../utils/calendar-date";
 
 export const workspaceIdParam = z.object({ workspaceId: z.string() });
 
@@ -22,11 +24,36 @@ export const updateWorkspaceSettingsBody = z
       description:
         "Let external agents hand work to the workspace over the A2A protocol, with a member's API key or OAuth token and that member's permissions. Off by default.",
     }),
+    workingDays: z
+      .array(z.number().int().min(0).max(6))
+      .min(1)
+      .max(7)
+      .optional()
+      .openapi({
+        description:
+          "The working days of the week, 0 Sunday to 6 Saturday; at least one. Repeating tasks that skip non-working days move past every other day. Monday to Friday by default.",
+        example: [1, 2, 3, 4, 5],
+      }),
+    holidays: z
+      .array(
+        z.string().refine(isValidDateString, {
+          message: "Use real calendar dates in YYYY-MM-DD form",
+        }),
+      )
+      .max(MAX_WORKSPACE_HOLIDAYS)
+      .optional()
+      .openapi({
+        description:
+          "The whole list of holidays as YYYY-MM-DD dates in the workspace's time zone; it replaces the stored list. Repeating tasks that skip non-working days move past them.",
+        example: ["2027-01-01"],
+      }),
   })
   .refine(
     (body) =>
       body.timezone !== undefined ||
       body.allowPublicPages !== undefined ||
-      body.allowA2a !== undefined,
+      body.allowA2a !== undefined ||
+      body.workingDays !== undefined ||
+      body.holidays !== undefined,
     "Provide at least one setting to change",
   );

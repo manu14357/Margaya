@@ -63,6 +63,9 @@ export type CaptureRepeat = {
   weekdays?: number[];
   /** Monthly: 1 to 31. */
   monthDay?: number;
+  /** Monthly, with monthWeekday: the 1st to 4th (1 to 4) or last (-1) one. */
+  monthWeek?: 1 | 2 | 3 | 4 | -1;
+  monthWeekday?: number;
 };
 
 /**
@@ -76,6 +79,8 @@ export type CaptureVocabulary = {
   next: readonly string[];
   /** One term for "next week", where the language has it. */
   nextWeek?: readonly string[];
+  /** "last" before a weekday in a repeat ("every last friday"). */
+  last?: readonly string[];
   every: readonly string[];
   /** After the unit or weekday instead: "2週間ごと", "월요일마다". */
   everySuffix?: readonly string[];
@@ -197,6 +202,7 @@ const ENGLISH: CaptureVocabulary = {
   today: ["today"],
   tomorrow: ["tomorrow", "tmrw"],
   next: ["next"],
+  last: ["last"],
   every: ["every", "each"],
   inPrefix: ["in"],
   day: ["day", "days"],
@@ -293,6 +299,7 @@ type Role =
   | "tomorrow"
   | "next"
   | "nextWeek"
+  | "last"
   | "every"
   | "everySuffix"
   | "inPrefix"
@@ -362,6 +369,7 @@ const SIMPLE_ROLES: ReadonlyArray<[keyof CaptureVocabulary & string, Role]> = [
   ["tomorrow", "tomorrow"],
   ["next", "next"],
   ["nextWeek", "nextWeek"],
+  ["last", "last"],
   ["every", "every"],
   ["everySuffix", "everySuffix"],
   ["inPrefix", "inPrefix"],
@@ -608,6 +616,23 @@ function firstOccurrence(repeat: CaptureRepeat, today: Date): Date {
     for (let offset = 0; offset < 7; offset += 1) {
       const date = addDays(today, offset);
       if (repeat.weekdays.includes(date.getDay())) return date;
+    }
+  }
+  if (
+    repeat.frequency === "monthly" &&
+    repeat.monthWeek &&
+    repeat.monthWeekday !== undefined
+  ) {
+    for (let offset = 0; offset < 2; offset += 1) {
+      const month = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+      const last = daysInMonth(month.getFullYear(), month.getMonth());
+      const from = repeat.monthWeek < 0 ? last - 6 : repeat.monthWeek * 7 - 6;
+      const first = new Date(month.getFullYear(), month.getMonth(), from);
+      const date = addDays(
+        first,
+        (repeat.monthWeekday - first.getDay() + 7) % 7,
+      );
+      if (date.getTime() >= today.getTime()) return date;
     }
   }
   if (repeat.frequency === "monthly" && repeat.monthDay) {
@@ -1091,6 +1116,28 @@ function reader(
       repeat,
     });
 
+    /** "2nd tuesday" or "last friday": a weekday of the month. */
+    const weekdayOfMonth = (at: number) => {
+      const last = find(at, "last");
+      const nth = last ? null : ordinal(at);
+      const week = last ? -1 : nth?.value;
+      const length = last?.length ?? nth?.length ?? 0;
+      if (week !== -1 && week !== 1 && week !== 2 && week !== 3 && week !== 4) {
+        return null;
+      }
+      const weekday = find(at + length, "weekday");
+      if (!weekday) return null;
+      return {
+        repeat: {
+          frequency: "monthly",
+          interval: 1,
+          monthWeek: week,
+          monthWeekday: weekday.entry.value,
+        } satisfies CaptureRepeat,
+        length: length + weekday.length,
+      };
+    };
+
     for (const frequency of ["daily", "weekly", "monthly", "yearly"] as const) {
       const word = find(index, frequency);
       if (word) return repeats({ frequency, interval: 1 }, word.length);
@@ -1099,6 +1146,11 @@ function reader(
     const every = find(index, "every");
     if (every) {
       const start = index + every.length;
+      // "every 2nd tuesday", "every last friday"
+      const inMonth = weekdayOfMonth(start);
+      if (inMonth) {
+        return repeats(inMonth.repeat, start + inMonth.length - index);
+      }
       const dayWord = find(start, "dayOfMonth");
       if (dayWord) {
         const day =
@@ -1148,6 +1200,14 @@ function reader(
             after += skipped + list.length;
           }
         } else if (by.unit === "month") {
+          const on = weekdayOfMonth(after + skipped);
+          if (on) {
+            // "every month on the last friday"
+            return repeats(
+              { ...on.repeat, interval: repeat.interval },
+              after + skipped + on.length - index,
+            );
+          }
           const monthDay =
             ordinal(after + skipped) ??
             (skipped > 0 ? plainDay(after + skipped) : null);

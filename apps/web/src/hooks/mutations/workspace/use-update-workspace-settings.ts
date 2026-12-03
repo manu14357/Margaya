@@ -10,6 +10,11 @@ function useUpdateWorkspaceSettings() {
       queryClient.setQueryData(workspaceSettingsQueryKey(workspaceId), saved);
       // "Today" moved: cycle status and progress follow the new zone.
       void queryClient.invalidateQueries({ queryKey: ["cycles"] });
+      // Working days or holidays moved: a repeat's next date follows them.
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[0] === "task" && queryKey[2] === "recurrence",
+      });
     },
   });
 }

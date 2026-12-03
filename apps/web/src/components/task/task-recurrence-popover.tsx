@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Popover,
   PopoverContent,
@@ -23,8 +24,12 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import {
   isRecurrenceFrequency,
+  isRecurrenceMonthWeek,
+  nthWeekdayLabel,
   RECURRENCE_FREQUENCIES,
+  RECURRENCE_MONTH_WEEKS,
   type RecurrenceFrequency,
+  type RecurrenceMonthWeek,
   type RecurrenceTrigger,
   recurrenceSummary,
   weekdayNames,
@@ -37,6 +42,10 @@ type Rule = {
   interval: number;
   weekdays: number[];
   monthDay: number | null;
+  monthWeek?: number | null;
+  monthWeekday?: number | null;
+  skipNonWorkingDays?: boolean;
+  resetSubtasks?: boolean;
   trigger: string;
   anchorDate: string;
   endDate: string | null;
@@ -50,6 +59,12 @@ type Draft = {
   interval: number;
   weekdays: number[];
   monthDay: number;
+  /** Monthly and yearly: by day number, or by a weekday of the month. */
+  monthMode: "day" | "weekday";
+  monthWeek: RecurrenceMonthWeek;
+  monthWeekday: number;
+  skipNonWorkingDays: boolean;
+  resetSubtasks: boolean;
   trigger: RecurrenceTrigger;
   end: EndMode;
   endDate: string;
@@ -74,9 +89,17 @@ function taskDate(task: Task): Date {
   return value ? new Date(value) : new Date();
 }
 
+/** Which of its weekday the date is in its month; the 5th counts as the last. */
+function weekOfMonth(date: Date): RecurrenceMonthWeek {
+  const week = Math.ceil(date.getDate() / 7);
+  return isRecurrenceMonthWeek(week) ? week : -1;
+}
+
 function initialDraft(task: Task, rule: Rule | null | undefined): Draft {
   const date = taskDate(task);
   if (rule) {
+    const byWeekday =
+      isRecurrenceMonthWeek(rule.monthWeek) && rule.monthWeekday != null;
     return {
       frequency: isRecurrenceFrequency(rule.frequency)
         ? rule.frequency
@@ -84,6 +107,13 @@ function initialDraft(task: Task, rule: Rule | null | undefined): Draft {
       interval: rule.interval,
       weekdays: rule.weekdays.length > 0 ? rule.weekdays : [date.getDay()],
       monthDay: rule.monthDay ?? date.getDate(),
+      monthMode: byWeekday ? "weekday" : "day",
+      monthWeek: isRecurrenceMonthWeek(rule.monthWeek)
+        ? rule.monthWeek
+        : weekOfMonth(date),
+      monthWeekday: rule.monthWeekday ?? date.getDay(),
+      skipNonWorkingDays: rule.skipNonWorkingDays ?? false,
+      resetSubtasks: rule.resetSubtasks ?? false,
       trigger: rule.trigger === "schedule" ? "schedule" : "completion",
       end: rule.endDate ? "date" : rule.maxOccurrences ? "count" : "never",
       endDate: rule.endDate ?? "",
@@ -95,6 +125,11 @@ function initialDraft(task: Task, rule: Rule | null | undefined): Draft {
     interval: 1,
     weekdays: [date.getDay()],
     monthDay: date.getDate(),
+    monthMode: "day",
+    monthWeek: weekOfMonth(date),
+    monthWeekday: date.getDay(),
+    skipNonWorkingDays: false,
+    resetSubtasks: false,
     trigger: "completion",
     end: "never",
     endDate: "",
@@ -144,6 +179,8 @@ export default function TaskRecurrencePopover({
   const days = weekdayNames(i18n.language);
   const longDays = weekdayNames(i18n.language, "long");
   const target = { taskId: task.id, projectId: task.projectId };
+  const byMonth = draft.frequency === "monthly" || draft.frequency === "yearly";
+  const byWeekday = byMonth && draft.monthMode === "weekday";
 
   const preview = recurrenceSummary(
     {
@@ -151,6 +188,8 @@ export default function TaskRecurrencePopover({
       interval: draft.interval,
       weekdays: draft.weekdays,
       monthDay: draft.monthDay,
+      monthWeek: byWeekday ? draft.monthWeek : null,
+      monthWeekday: byWeekday ? draft.monthWeekday : null,
       anchorDate: rule?.anchorDate ?? format(taskDate(task), "yyyy-MM-dd"),
       endDate: draft.end === "date" ? draft.endDate || null : null,
       maxOccurrences: draft.end === "count" ? draft.count : null,
@@ -158,6 +197,23 @@ export default function TaskRecurrencePopover({
     t,
     i18n.language,
   );
+
+  // "2nd Tuesday": the ordinal agrees with the chosen weekday.
+  const nth = (week: number) =>
+    nthWeekdayLabel(week, draft.monthWeekday, t, i18n.language);
+
+  const options = [
+    {
+      option: "skipNonWorkingDays",
+      label: t("tasks:recurrence.skipNonWorkingDays.label"),
+      hint: t("tasks:recurrence.skipNonWorkingDays.hint"),
+    },
+    {
+      option: "resetSubtasks",
+      label: t("tasks:recurrence.resetSubtasks.label"),
+      hint: t("tasks:recurrence.resetSubtasks.hint"),
+    },
+  ] as const;
 
   const toggleWeekday = (day: number) => {
     const has = draft.weekdays.includes(day);
@@ -178,9 +234,13 @@ export default function TaskRecurrencePopover({
           frequency: draft.frequency,
           interval: draft.interval,
           ...(draft.frequency === "weekly" ? { weekdays: draft.weekdays } : {}),
-          ...(draft.frequency === "monthly" || draft.frequency === "yearly"
-            ? { monthDay: draft.monthDay }
-            : {}),
+          ...(byWeekday
+            ? { monthWeek: draft.monthWeek, monthWeekday: draft.monthWeekday }
+            : byMonth
+              ? { monthDay: draft.monthDay }
+              : {}),
+          skipNonWorkingDays: draft.skipNonWorkingDays,
+          resetSubtasks: draft.resetSubtasks,
           trigger: draft.trigger,
           endDate: draft.end === "date" && draft.endDate ? draft.endDate : null,
           maxOccurrences: draft.end === "count" ? draft.count : null,
@@ -303,24 +363,102 @@ export default function TaskRecurrencePopover({
             </fieldset>
           )}
 
-          {(draft.frequency === "monthly" || draft.frequency === "yearly") && (
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor={`${ids}-month-day`} className={LEGEND}>
-                {t("tasks:recurrence.monthDay")}
-              </label>
-              <input
-                id={`${ids}-month-day`}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={31}
-                value={draft.monthDay}
-                onChange={(event) =>
-                  update({ monthDay: clamp(Number(event.target.value), 1, 31) })
+          {byMonth && (
+            <fieldset className={FIELD}>
+              <legend className={cn(LEGEND, "mb-1.5")}>
+                {t("tasks:recurrence.monthMode.label")}
+              </legend>
+              <RadioGroup
+                className="gap-1.5"
+                value={draft.monthMode}
+                onValueChange={(value) =>
+                  update({ monthMode: value === "weekday" ? "weekday" : "day" })
                 }
-                className={NUMBER_INPUT}
-              />
-            </div>
+              >
+                <div className="flex min-h-7 items-center gap-2 text-xs">
+                  <Radio id={`${ids}-month-mode-day`} value="day" />
+                  <label htmlFor={`${ids}-month-mode-day`}>
+                    {t("tasks:recurrence.monthMode.day")}
+                  </label>
+                  <input
+                    id={`${ids}-month-day`}
+                    type="number"
+                    inputMode="numeric"
+                    aria-label={t("tasks:recurrence.monthDay")}
+                    min={1}
+                    max={31}
+                    disabled={draft.monthMode !== "day"}
+                    value={draft.monthDay}
+                    onChange={(event) =>
+                      update({
+                        monthDay: clamp(Number(event.target.value), 1, 31),
+                      })
+                    }
+                    className={cn(NUMBER_INPUT, "disabled:opacity-50")}
+                  />
+                </div>
+                <div className="flex min-h-7 flex-wrap items-center gap-2 text-xs">
+                  <Radio id={`${ids}-month-mode-weekday`} value="weekday" />
+                  <label htmlFor={`${ids}-month-mode-weekday`}>
+                    {t("tasks:recurrence.monthMode.weekday")}
+                  </label>
+                  {draft.monthMode === "weekday" && (
+                    <div className="flex w-full gap-2 ps-6">
+                      <Select
+                        value={String(draft.monthWeekday)}
+                        onValueChange={(value) =>
+                          update({ monthWeekday: clamp(Number(value), 0, 6) })
+                        }
+                      >
+                        <SelectTrigger
+                          size="sm"
+                          className="min-w-0 flex-1"
+                          aria-label={t(
+                            "tasks:recurrence.monthMode.weekdayName",
+                          )}
+                        >
+                          <SelectValue>
+                            {longDays[draft.monthWeekday]}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {longDays.map((name, day) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: weekdays are fixed.
+                            <SelectItem key={day} value={String(day)}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select
+                        value={String(draft.monthWeek)}
+                        onValueChange={(value) => {
+                          const week = Number(value);
+                          if (isRecurrenceMonthWeek(week)) {
+                            update({ monthWeek: week });
+                          }
+                        }}
+                      >
+                        <SelectTrigger
+                          size="sm"
+                          className="min-w-0 flex-1"
+                          aria-label={t("tasks:recurrence.monthMode.week")}
+                        >
+                          <SelectValue>{nth(draft.monthWeek)}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {RECURRENCE_MONTH_WEEKS.map((week) => (
+                            <SelectItem key={week} value={String(week)}>
+                              {nth(week)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </RadioGroup>
+            </fieldset>
           )}
 
           <fieldset className={FIELD}>
@@ -406,6 +544,31 @@ export default function TaskRecurrencePopover({
               </div>
             </RadioGroup>
           </fieldset>
+
+          <div className="flex flex-col gap-2">
+            {options.map(({ option, label, hint }) => (
+              <div key={option} className="flex items-start gap-2 text-xs">
+                <Checkbox
+                  id={`${ids}-${option}`}
+                  className="mt-0.5"
+                  checked={draft[option]}
+                  onCheckedChange={(checked) =>
+                    update({ [option]: checked === true })
+                  }
+                  aria-describedby={`${ids}-${option}-hint`}
+                />
+                <div className="flex flex-col gap-0.5">
+                  <label htmlFor={`${ids}-${option}`}>{label}</label>
+                  <span
+                    id={`${ids}-${option}-hint`}
+                    className="text-muted-foreground"
+                  >
+                    {hint}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <p className="text-muted-foreground text-xs" aria-live="polite">
             {preview}

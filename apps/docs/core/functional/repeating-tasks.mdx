@@ -12,13 +12,14 @@ A repeating task creates its next instance by itself: the weekly report, the mon
 3. Choose how often:
    - **Daily**, every day or every few days.
    - **Weekly**, on the weekdays you pick, every week or every few weeks.
-   - **Monthly**, on a day of the month. Shorter months use their last day, so the 31st becomes the 30th or the 28th.
-   - **Yearly**, on the same day each year.
+   - **Monthly**, on a **Day** of the month, or on **A weekday of the month** such as the 2nd Tuesday or the last Friday. With a day number, shorter months use their last day, so the 31st becomes the 30th or the 28th.
+   - **Yearly**, on the same day each year, or on a weekday of that month, such as the 2nd Tuesday of October.
 4. Choose when the next one is created:
    - **When this one is completed** (the default): completing the task creates the next one straight away.
    - **On its date, even if this one is still open**: the next one is created when its date begins, in the workspace's time zone, even if this one is still open.
 5. Under **Ends**, keep **Never**, or end the series **On** a date or **After** a number of times (the first task counts).
-6. Click **Save**.
+6. Tick **Skip non-working days** or **Start the sub-tasks again** if you want them (see below).
+7. Click **Save**.
 
 <Screenshot src="tasks/repeat-editor" alt="The Repeat this task popover set to Weekly on Monday, created when this one is completed, never ending, with Stop repeating and Save" caption="A weekly repeat, summarised as Every week on Mon." />
 
@@ -26,11 +27,36 @@ The pattern counts from the task's due date (or its start date, or today when it
 
 Setting or removing a repeat needs permission to update tasks.
 
-You can also start a repeat while you create the task: type `every monday` or `every 1st` in the quick add bar. See [Add tasks by typing](/core/functional/quick-add).
+You can also start a repeat while you create the task: type `every monday`, `every 1st` or `every 2nd tuesday` in the quick add bar. See [Add tasks by typing](/core/functional/quick-add).
+
+## A weekday of the month
+
+Choose **A weekday of the month**, then the weekday and which one in the month: the 1st, 2nd, 3rd, 4th or last. The line under the options reads it back, for example **Every month on the 2nd Tuesday**. A month always has a last Friday, so **last** is the safe choice for "the end of the month"; there is no 5th.
+
+## Skip non-working days
+
+With **Skip non-working days** ticked, a task that would fall on a day your workspace does not work lands on the next working day instead. A monthly task on the 15th moves to Monday the 17th when the 15th is a Saturday. The next month it is back on the 15th: only that one task moves, the pattern does not.
+
+A daily repeat with this option gives you one task per working day, never two on the same Monday.
+
+Workspace admins choose the working days and holidays in **Settings -> Workspace -> General** (see [Working days and holidays](/core/functional/personalize-your-workspace#working-days-and-holidays)). A new workspace works Monday to Friday and has no holidays. When the working days or holidays change, repeats that are created on their date follow at once.
+
+The option only moves tasks the repeat creates. It does not move the task you set the repeat on, and it does not change tasks that exist already.
+
+## Start the sub-tasks again
+
+With **Start the sub-tasks again** ticked, the next task gets a new copy of this task's sub-tasks: same titles, descriptions, labels, assignees, priorities and estimates, all open again in the first not-started column, with their dates moved by as many days as the task's own. The finished task keeps its sub-tasks as they were, so its history stays readable.
+
+Good to know:
+
+- Sub-tasks in the trash are not copied.
+- A sub-task that repeats on its own is not copied; it makes its own next task.
+- Sub-tasks of sub-tasks are not copied.
+- At most 100 sub-tasks are copied.
 
 ## What the next instance gets
 
-The new task copies the title, description, labels, assignees (those still in the workspace), priority and estimate. It starts in the project's first not-started column, and its start and due dates move forward to the next occurrence. Comments, attachments, sub-tasks, relations, cycles and modules are not copied.
+The new task copies the title, description, labels, assignees (those still in the workspace), priority and estimate. It starts in the project's first not-started column, and its start and due dates move forward to the next occurrence. Comments, attachments, relations, cycles and modules are not copied. Sub-tasks are copied only when you tick **Start the sub-tasks again**.
 
 The repeat moves to the new task: only the latest instance carries it, and only that one shows the repeat icon on boards and lists. Completing an earlier instance again never creates another task.
 
@@ -44,6 +70,6 @@ Open the task, click its repeat setting and click **Stop repeating**. Tasks crea
 
 ## Automations and the API
 
-- API: `GET`, `PUT` and `DELETE /api/task-recurrence/{taskId}`.
-- MCP: `get_task_recurrence`, `set_task_recurrence` and `remove_task_recurrence` (see [MCP](/core/integrations/mcp)).
+- API: `GET`, `PUT` and `DELETE /api/task-recurrence/{taskId}`. A weekday of the month is `monthWeek` (1 to 4, or -1 for the last) with `monthWeekday` (0 Sunday to 6 Saturday); the two options are `skipNonWorkingDays` and `resetSubtasks`. Working days and holidays are part of `GET` and `PATCH /api/workspace/{workspaceId}/settings`.
+- MCP: `get_task_recurrence`, `set_task_recurrence` and `remove_task_recurrence` (see [MCP](/core/integrations/mcp)). The MCP tool sets the frequency, the days and the end; set a weekday of the month and the two options in the app or over the API.
 - Webhooks and integrations see each new instance as a newly created task.

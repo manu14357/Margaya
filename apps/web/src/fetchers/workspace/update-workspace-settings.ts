@@ -9,6 +9,8 @@ async function updateWorkspaceSettings({
   timezone?: string;
   allowPublicPages?: boolean;
   allowA2a?: boolean;
+  workingDays?: number[];
+  holidays?: string[];
 }) {
   const response = await client.workspace[":workspaceId"].settings.$patch({
     param: { workspaceId },

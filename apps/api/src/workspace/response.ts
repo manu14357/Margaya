@@ -54,6 +54,16 @@ export const workspaceSettingsSchema = z
       description:
         "Whether external agents may hand work to the workspace over A2A. Off by default.",
     }),
+    workingDays: z.array(z.number().int()).openapi({
+      description:
+        "The working days of the week, 0 Sunday to 6 Saturday, in order. Monday to Friday by default.",
+      example: [1, 2, 3, 4, 5],
+    }),
+    holidays: z.array(z.string()).openapi({
+      description:
+        "Holidays as YYYY-MM-DD dates in the workspace's time zone, in order.",
+      example: ["2027-01-01"],
+    }),
   })
   .openapi("WorkspaceSettings");
 

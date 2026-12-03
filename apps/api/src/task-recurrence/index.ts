@@ -44,7 +44,7 @@ const setTaskRecurrenceRoute = createRoute({
   tags: ["Tasks"],
   summary: "Make a task repeat",
   description:
-    "Sets or replaces the task's repeat rule: daily, weekly on chosen weekdays, monthly on a day of the month, or yearly, every `interval` periods, with an optional end date or number of times. The pattern counts from the task's due date (else its start date, else today) in the workspace's time zone. The next instance copies the title, description, labels, assignees still in the workspace, priority and estimate, starts in the entry column, and has its dates moved to the next occurrence; the rule then moves to it. Needs task:update.",
+    "Sets or replaces the task's repeat rule: daily, weekly on chosen weekdays, monthly on a day of the month or on a weekday of the month (the 2nd Tuesday, the last Friday), or yearly, every `interval` periods, with an optional end date or number of times. The pattern counts from the task's due date (else its start date, else today) in the workspace's time zone. The next instance copies the title, description, labels, assignees still in the workspace, priority and estimate, starts in the entry column, and has its dates moved to the next occurrence; the rule then moves to it. With skipNonWorkingDays an occurrence on a day the workspace does not work lands on the next working day; with resetSubtasks the next instance gets an open copy of the sub-tasks. Needs task:update.",
   middleware: [
     workspaceAccess.fromTaskId("taskId", { notFoundMessage: "Task not found" }),
     requireWorkspacePermission({ task: ["update"] }),
@@ -60,7 +60,7 @@ const setTaskRecurrenceRoute = createRoute({
   responses: {
     200: jsonResponse("The saved repeat rule", taskRecurrenceResultSchema),
     400: errorResponse(
-      "Invalid body: weekdays outside a weekly repeat, monthDay outside a monthly or yearly one, or both an end date and a count",
+      "Invalid body: weekdays outside a weekly repeat, monthDay or monthWeek outside a monthly or yearly one, monthWeek without monthWeekday or together with monthDay, or both an end date and a count",
     ),
     403: errorResponse(
       "No workspace access, or missing task:update permission",

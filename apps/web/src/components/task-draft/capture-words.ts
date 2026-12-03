@@ -33,6 +33,7 @@ export const CAPTURE_WORDS: Record<
   "az-AZ": {
     today: ["bu gün", "bugün"],
     tomorrow: ["sabah"],
+    last: ["son", "sonuncu"],
     next: ["gələn", "növbəti"],
     nextWeek: ["gələn həftə"],
     every: ["hər"],
@@ -67,6 +68,7 @@ export const CAPTURE_WORDS: Record<
   "de-DE": {
     today: ["heute"],
     tomorrow: ["morgen"],
+    last: ["letzten", "letzte", "letzter"],
     next: ["nächsten", "nächste", "nächster", "nächstes", "kommenden"],
     every: ["jeden", "jede", "jedes", "alle"],
     inPrefix: ["in"],
@@ -86,6 +88,7 @@ export const CAPTURE_WORDS: Record<
   "el-GR": {
     today: ["σήμερα"],
     tomorrow: ["αύριο"],
+    last: ["τελευταία", "τελευταίο", "τελευταίος"],
     next: ["επόμενη", "επόμενο", "επόμενος", "ερχόμενη", "ερχόμενο"],
     every: ["κάθε"],
     inPrefix: ["σε"],
@@ -103,6 +106,7 @@ export const CAPTURE_WORDS: Record<
   "es-ES": {
     today: ["hoy"],
     tomorrow: ["mañana"],
+    last: ["último", "última"],
     next: ["próximo", "próxima", "que viene"],
     every: ["cada", "todos los", "todas las"],
     inPrefix: ["en", "dentro de"],
@@ -122,6 +126,7 @@ export const CAPTURE_WORDS: Record<
   "fr-FR": {
     today: ["aujourd'hui"],
     tomorrow: ["demain"],
+    last: ["dernier", "dernière"],
     next: ["prochain", "prochaine"],
     every: ["chaque", "tous les", "toutes les"],
     inPrefix: ["dans"],
@@ -150,6 +155,7 @@ export const CAPTURE_WORDS: Record<
   "hi-IN": {
     today: ["आज"],
     tomorrow: ["कल"],
+    last: ["आखिरी", "आख़िरी", "अंतिम"],
     next: ["अगले", "अगला", "अगली"],
     every: ["हर", "प्रत्येक", "प्रति"],
     inPrefix: NONE,
@@ -190,6 +196,7 @@ export const CAPTURE_WORDS: Record<
   "it-IT": {
     today: ["oggi"],
     tomorrow: ["domani"],
+    last: ["ultimo", "ultima"],
     next: ["prossimo", "prossima"],
     every: ["ogni", "tutti i", "tutte le"],
     inPrefix: ["tra", "fra", "in"],
@@ -275,6 +282,7 @@ export const CAPTURE_WORDS: Record<
   "mk-MK": {
     today: ["денес"],
     tomorrow: ["утре"],
+    last: ["последен", "последна", "последниот", "последната"],
     next: ["следниот", "следната", "следното", "идниот", "идната"],
     every: ["секој", "секоја", "секое", "секои"],
     inPrefix: ["за"],
@@ -294,6 +302,7 @@ export const CAPTURE_WORDS: Record<
   "nl-NL": {
     today: ["vandaag"],
     tomorrow: ["morgen"],
+    last: ["laatste"],
     next: ["volgende", "aanstaande", "komende"],
     every: ["elke", "iedere", "elk", "ieder", "om de"],
     inPrefix: ["over", "in"],
@@ -313,6 +322,7 @@ export const CAPTURE_WORDS: Record<
   "pl-PL": {
     today: ["dziś", "dzisiaj"],
     tomorrow: ["jutro"],
+    last: ["ostatni", "ostatnia", "ostatnią", "ostatnie"],
     next: [
       "następny",
       "następna",
@@ -342,6 +352,7 @@ export const CAPTURE_WORDS: Record<
   "pt-BR": {
     today: ["hoje"],
     tomorrow: ["amanhã"],
+    last: ["último", "última"],
     next: ["próximo", "próxima", "que vem"],
     every: ["todo", "toda", "todos os", "todas as", "cada"],
     inPrefix: ["em", "daqui a"],
@@ -370,6 +381,7 @@ export const CAPTURE_WORDS: Record<
   "ru-RU": {
     today: ["сегодня"],
     tomorrow: ["завтра"],
+    last: ["последний", "последняя", "последнюю", "последнее"],
     next: ["следующий", "следующая", "следующее", "следующую", "следующей"],
     every: ["каждый", "каждая", "каждое", "каждую", "каждые", "каждого"],
     inPrefix: ["через"],
@@ -401,6 +413,7 @@ export const CAPTURE_WORDS: Record<
   "tr-TR": {
     today: ["bugün"],
     tomorrow: ["yarın"],
+    last: ["son"],
     next: ["gelecek", "önümüzdeki"],
     nextWeek: ["haftaya"],
     every: ["her"],
@@ -435,6 +448,7 @@ export const CAPTURE_WORDS: Record<
   "uk-UA": {
     today: ["сьогодні"],
     tomorrow: ["завтра"],
+    last: ["останній", "остання", "останню", "останнє"],
     next: ["наступний", "наступна", "наступне", "наступну", "наступної"],
     every: ["кожен", "кожний", "кожна", "кожне", "кожну", "кожні", "кожного"],
     inPrefix: ["через", "за"],

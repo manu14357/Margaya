@@ -64,6 +64,15 @@ const monthlyOn = (monthDay: number): CaptureRepeat => ({
   interval: 1,
   monthDay,
 });
+const nth = (
+  monthWeek: CaptureRepeat["monthWeek"],
+  monthWeekday: number,
+): CaptureRepeat => ({
+  frequency: "monthly",
+  interval: 1,
+  monthWeek,
+  monthWeekday,
+});
 const daily: CaptureRepeat = { frequency: "daily", interval: 1 };
 const fortnightly: CaptureRepeat = { frequency: "weekly", interval: 2 };
 const NOTHING: Expected = { due: null, time: null, repeat: null };
@@ -97,6 +106,8 @@ const TABLES: Record<string, Row[]> = {
     ["Backup alle 2 Wochen", { title: "Backup", repeat: fortnightly }],
     ["Bericht jeden Monat am 15.", { title: "Bericht", repeat: monthlyOn(15) }],
     ["Sport jeden Tag", { title: "Sport", repeat: daily }],
+    ["Treffen jeden 2. Dienstag", { title: "Treffen", repeat: nth(2, 2) }],
+    ["Bericht jeden letzten Freitag", { title: "Bericht", repeat: nth(-1, 5) }],
     ["Sport !dringend", { title: "Sport", priority: "urgent" }],
     // English still works.
     ["Bericht tomorrow", { title: "Bericht", due: "2026-10-08" }],
@@ -113,6 +124,7 @@ const TABLES: Record<string, Row[]> = {
     ["Réunion à 17h", { title: "Réunion", time: "17:00" }],
     ["Réunion 17h30", { title: "Réunion", time: "17:30" }],
     ["Loyer chaque 1er", { title: "Loyer", repeat: monthlyOn(1) }],
+    ["Bilan chaque dernier vendredi", { title: "Bilan", repeat: nth(-1, 5) }],
     ["Sport tous les lundis", { title: "Sport", repeat: weekly(1) }],
     ["Sauvegarde toutes les 2 semaines", { repeat: fortnightly }],
     ["Sport tous les jours", { title: "Sport", repeat: daily }],

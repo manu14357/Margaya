@@ -143,6 +143,8 @@ async function scene({ timezone = "UTC" } = {}) {
   };
 }
 
+type Scene = Awaited<ReturnType<typeof scene>>;
+
 describe("task recurrence", () => {
   beforeEach(async () => {
     await resetTestDatabase();
@@ -562,6 +564,378 @@ describe("task recurrence", () => {
         (await runTaskRecurrence(new Date("2026-10-20T12:00:00.000Z"))).created,
       ).toBe(0);
       expect(await s.projectTasks()).toHaveLength(1);
+    });
+  });
+
+  describe("a weekday of the month", () => {
+    it("accepts a week only with its weekday, in a monthly or yearly repeat", async () => {
+      const s = await scene();
+      const task = await s.createTask({
+        dueDate: new Date("2026-10-13T00:00:00.000Z"),
+      });
+      for (const body of [
+        { frequency: "monthly", monthWeek: 2 },
+        { frequency: "monthly", monthWeekday: 2 },
+        { frequency: "weekly", monthWeek: 2, monthWeekday: 2 },
+        { frequency: "monthly", monthWeek: 2, monthWeekday: 2, monthDay: 13 },
+        { frequency: "monthly", monthWeek: 5, monthWeekday: 2 },
+        { frequency: "monthly", monthWeek: 0, monthWeekday: 2 },
+        { frequency: "monthly", monthWeek: 2, monthWeekday: 7 },
+      ]) {
+        const response = await s.as(
+          s.owner,
+          "PUT",
+          `/task-recurrence/${task.id}`,
+          body,
+        );
+        expect(response.status, JSON.stringify(body)).toBe(400);
+      }
+
+      const saved = await s.setRule(task.id, {
+        frequency: "monthly",
+        monthWeek: -1,
+        monthWeekday: 5,
+      });
+      expect(saved.recurrence).toMatchObject({
+        monthWeek: -1,
+        monthWeekday: 5,
+        monthDay: null,
+        skipNonWorkingDays: false,
+        resetSubtasks: false,
+      });
+
+      // A day number again clears the weekday of the month.
+      const byDay = await s.setRule(task.id, {
+        frequency: "monthly",
+        monthDay: 13,
+      });
+      expect(byDay.recurrence).toMatchObject({
+        monthWeek: null,
+        monthWeekday: null,
+        monthDay: 13,
+      });
+    });
+
+    it("creates the next instance once, on the month's 2nd Tuesday", async () => {
+      const s = await scene();
+      const task = await s.createTask({
+        dueDate: new Date("2026-10-13T09:00:00.000Z"),
+      });
+      await s.setRule(task.id, {
+        frequency: "monthly",
+        monthWeek: 2,
+        monthWeekday: 2,
+        trigger: "schedule",
+      });
+      expect(await s.ruleOf(task.id)).toMatchObject({
+        nextRunDate: "2026-11-10",
+      });
+
+      expect(
+        (await runTaskRecurrence(new Date("2026-11-09T23:00:00.000Z"))).created,
+      ).toBe(0);
+      expect(
+        (await runTaskRecurrence(new Date("2026-11-10T00:05:00.000Z"))).created,
+      ).toBe(1);
+      expect(
+        (await runTaskRecurrence(new Date("2026-11-10T00:20:00.000Z"))).created,
+      ).toBe(0);
+
+      const tasks = await s.projectTasks();
+      expect(tasks).toHaveLength(2);
+      expect(tasks[1]?.dueDate?.toISOString()).toBe("2026-11-10T09:00:00.000Z");
+      expect(await s.ruleOf(tasks[1]?.id ?? "")).toMatchObject({
+        monthWeek: 2,
+        monthWeekday: 2,
+        anchorDate: "2026-11-10",
+        nextRunDate: "2026-12-08",
+      });
+    });
+  });
+
+  describe("skipping non-working days", () => {
+    const settings = (s: Scene, user: { id: string }, body?: unknown) =>
+      s.as(
+        user,
+        body === undefined ? "GET" : "PATCH",
+        `/workspace/${s.workspaceId}/settings`,
+        body,
+      );
+
+    // Friday 2026-10-23: the daily repeat's next day is a Saturday.
+    async function fridayScene(trigger: "schedule" | "completion") {
+      const s = await scene();
+      const task = await s.createTask({
+        dueDate: new Date("2026-10-23T09:00:00.000Z"),
+      });
+      const saved = await s.setRule(task.id, {
+        frequency: "daily",
+        trigger,
+        skipNonWorkingDays: true,
+      });
+      return { s, task, saved };
+    }
+
+    it("creates the weekend's instance once, on Monday", async () => {
+      const { s, task, saved } = await fridayScene("schedule");
+      expect(saved.recurrence).toMatchObject({
+        skipNonWorkingDays: true,
+        nextDate: "2026-10-26",
+      });
+      expect(await s.ruleOf(task.id)).toMatchObject({
+        nextRunDate: "2026-10-26",
+        movedDays: 0,
+      });
+
+      for (const weekend of [
+        "2026-10-24T12:00:00.000Z",
+        "2026-10-25T12:00:00.000Z",
+      ]) {
+        expect((await runTaskRecurrence(new Date(weekend))).created).toBe(0);
+      }
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-26T00:05:00.000Z"))).created,
+      ).toBe(1);
+      // Sunday's and Monday's own occurrences land on the same Monday.
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-26T00:20:00.000Z"))).created,
+      ).toBe(0);
+
+      const tasks = await s.projectTasks();
+      expect(tasks).toHaveLength(2);
+      expect(tasks[1]?.dueDate?.toISOString()).toBe("2026-10-26T09:00:00.000Z");
+      expect(await s.ruleOf(tasks[1]?.id ?? "")).toMatchObject({
+        anchorDate: "2026-10-24",
+        movedDays: 2,
+        nextRunDate: "2026-10-27",
+      });
+
+      // Tuesday's instance moves one day from Monday's, not three.
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-27T00:05:00.000Z"))).created,
+      ).toBe(1);
+      const [, , third] = await s.projectTasks();
+      expect(third?.dueDate?.toISOString()).toBe("2026-10-27T09:00:00.000Z");
+      expect(await s.ruleOf(third?.id ?? "")).toMatchObject({
+        anchorDate: "2026-10-27",
+        movedDays: 0,
+      });
+    });
+
+    it("moves a completed task's next instance past the weekend", async () => {
+      const { s, task } = await fridayScene("completion");
+      await s.complete(task.id);
+      const spawned = await spawnNextInstance({
+        ruleId: (await s.ruleOf(task.id))?.id ?? "",
+        sourceTaskId: task.id,
+        reason: "completion",
+        actorId: s.owner.id,
+        now: new Date("2026-10-23T15:00:00.000Z"),
+      });
+      expect(spawned?.date).toBe("2026-10-26");
+      const [, next] = await s.projectTasks();
+      expect(next?.dueDate?.toISOString()).toBe("2026-10-26T09:00:00.000Z");
+    });
+
+    it("keeps the workspace's working days and holidays behind its settings permission", async () => {
+      const { s, task } = await fridayScene("schedule");
+      const admin = await addWorkspaceMember(s.workspaceId, "admin");
+
+      const read = await settings(s, s.viewer);
+      expect(read.status).toBe(200);
+      expect(await read.json()).toMatchObject({
+        workingDays: [1, 2, 3, 4, 5],
+        holidays: [],
+      });
+
+      const holidays = { holidays: ["2026-10-27", "2026-10-26", "2026-10-26"] };
+      expect((await settings(s, s.viewer, holidays)).status).toBe(403);
+      expect((await settings(s, s.teammate, holidays)).status).toBe(403);
+      expect((await settings(s, s.outsider, holidays)).status).toBe(403);
+      for (const body of [
+        { workingDays: [] },
+        { workingDays: [7] },
+        { holidays: ["2026-02-30"] },
+        { holidays: ["tomorrow"] },
+      ]) {
+        expect(
+          (await settings(s, admin, body)).status,
+          JSON.stringify(body),
+        ).toBe(400);
+      }
+
+      // Monday and Tuesday off: the scheduled repeat follows at once.
+      const saved = await settings(s, admin, holidays);
+      expect(saved.status, await saved.clone().text()).toBe(200);
+      expect(await saved.json()).toMatchObject({
+        workingDays: [1, 2, 3, 4, 5],
+        holidays: ["2026-10-26", "2026-10-27"],
+      });
+      expect(await s.ruleOf(task.id)).toMatchObject({
+        nextRunDate: "2026-10-28",
+      });
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-27T12:00:00.000Z"))).created,
+      ).toBe(0);
+
+      // A Sunday-to-Thursday week with no holidays: Saturday lands on Sunday.
+      const week = await settings(s, admin, {
+        workingDays: [4, 0, 1, 2, 3],
+        holidays: [],
+      });
+      expect(await week.json()).toMatchObject({
+        workingDays: [0, 1, 2, 3, 4],
+        holidays: [],
+      });
+      expect(await s.ruleOf(task.id)).toMatchObject({
+        nextRunDate: "2026-10-25",
+      });
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-25T00:05:00.000Z"))).created,
+      ).toBe(1);
+      const [, next] = await s.projectTasks();
+      expect(next?.dueDate?.toISOString()).toBe("2026-10-25T09:00:00.000Z");
+    });
+
+    it("waits when a holiday lands on a run date the job already saw", async () => {
+      const { s, task } = await fridayScene("schedule");
+      // Written straight to the table: no refresh of the stored run date.
+      await db
+        .update(schema.workspaceTable)
+        .set({ holidays: ["2026-10-26"] })
+        .where(eq(schema.workspaceTable.id, s.workspaceId));
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-26T00:05:00.000Z"))).created,
+      ).toBe(0);
+      expect(await s.ruleOf(task.id)).toMatchObject({
+        nextRunDate: "2026-10-27",
+      });
+      expect(
+        (await runTaskRecurrence(new Date("2026-10-27T00:05:00.000Z"))).created,
+      ).toBe(1);
+    });
+  });
+
+  describe("starting the sub-tasks again", () => {
+    async function subtaskScene(resetSubtasks: boolean) {
+      const s = await scene();
+      const due = new Date("2026-10-20T09:00:00.000Z");
+      const parent = await s.createTask({ dueDate: due });
+      const child = async (
+        overrides: Partial<typeof schema.taskTable.$inferInsert>,
+      ) => {
+        const task = await s.createTask(overrides);
+        await db.insert(schema.taskRelationTable).values({
+          sourceTaskId: parent.id,
+          targetTaskId: task.id,
+          relationType: "subtask",
+        });
+        return task;
+      };
+      const done = await child({
+        title: "Fill the can",
+        dueDate: new Date("2026-10-21T09:00:00.000Z"),
+        status: "done",
+        columnId: s.columns.done.id,
+        completedAt: new Date(),
+      });
+      await assignTask(done.id, [s.teammate.id]);
+      await db.insert(schema.labelTable).values({
+        name: "chores",
+        color: "#22aa55",
+        taskId: done.id,
+        workspaceId: s.workspaceId,
+      });
+      await child({ title: "Check the soil" });
+      const repeating = await child({ title: "Order fertiliser" });
+      await s.setRule(repeating.id, { frequency: "monthly" });
+      await child({ title: "Old step", deletedAt: new Date() });
+
+      await s.setRule(parent.id, { frequency: "weekly", resetSubtasks });
+      await s.complete(parent.id);
+      const ruleId = (await s.ruleOf(parent.id))?.id ?? "";
+      const subtasksOf = (taskId: string) =>
+        db
+          .select({ task: schema.taskTable })
+          .from(schema.taskRelationTable)
+          .innerJoin(
+            schema.taskTable,
+            eq(schema.taskTable.id, schema.taskRelationTable.targetTaskId),
+          )
+          .where(eq(schema.taskRelationTable.sourceTaskId, taskId))
+          .orderBy(asc(schema.taskTable.number));
+      return { s, parent, done, ruleId, subtasksOf };
+    }
+
+    it("gives the next instance an open copy of the sub-tasks, once", async () => {
+      const { s, parent, done, ruleId, subtasksOf } = await subtaskScene(true);
+      const before = (await s.projectTasks()).length;
+      const args = {
+        ruleId,
+        sourceTaskId: parent.id,
+        reason: "completion" as const,
+        actorId: s.owner.id,
+        now: new Date("2026-10-20T15:00:00.000Z"),
+      };
+      const spawned = await spawnNextInstance(args);
+      expect(spawned?.date).toBe("2026-10-27");
+      // A second completion event finds the rule gone from the source.
+      expect(await spawnNextInstance(args)).toBeNull();
+      // The new parent and two sub-tasks; nothing for the repeating or the
+      // deleted one.
+      expect(await s.projectTasks()).toHaveLength(before + 3);
+
+      const copies = await subtasksOf(spawned?.task.id ?? "");
+      expect(copies.map((row) => row.task.title)).toEqual([
+        "Fill the can",
+        "Check the soil",
+      ]);
+      for (const { task } of copies) {
+        expect(task).toMatchObject({
+          status: "to-do",
+          completedAt: null,
+          deletedAt: null,
+        });
+      }
+      // One week later, like the parent.
+      expect(copies[0]?.task.dueDate?.toISOString()).toBe(
+        "2026-10-28T09:00:00.000Z",
+      );
+      expect(copies[1]?.task.dueDate).toBeNull();
+
+      const copyId = copies[0]?.task.id ?? "";
+      const assignees = await db
+        .select({ userId: schema.taskAssigneeTable.userId })
+        .from(schema.taskAssigneeTable)
+        .where(eq(schema.taskAssigneeTable.taskId, copyId));
+      expect(assignees.map((row) => row.userId)).toEqual([s.teammate.id]);
+      const labels = await db
+        .select({ name: schema.labelTable.name })
+        .from(schema.labelTable)
+        .where(eq(schema.labelTable.taskId, copyId));
+      expect(labels.map((row) => row.name)).toEqual(["chores"]);
+
+      // The finished instance keeps its own sub-tasks as they were.
+      const kept = await subtasksOf(parent.id);
+      expect(kept).toHaveLength(4);
+      expect(kept[0]?.task).toMatchObject({ id: done.id, status: "done" });
+      expect(await s.ruleOf(spawned?.task.id ?? "")).toMatchObject({
+        resetSubtasks: true,
+      });
+    });
+
+    it("copies no sub-task unless the rule asks for it", async () => {
+      const { s, parent, ruleId, subtasksOf } = await subtaskScene(false);
+      const before = (await s.projectTasks()).length;
+      const spawned = await spawnNextInstance({
+        ruleId,
+        sourceTaskId: parent.id,
+        reason: "completion",
+        actorId: s.owner.id,
+        now: new Date("2026-10-20T15:00:00.000Z"),
+      });
+      expect(await s.projectTasks()).toHaveLength(before + 1);
+      expect(await subtasksOf(spawned?.task.id ?? "")).toHaveLength(0);
     });
   });
 });

@@ -429,6 +429,9 @@ export function renderTaskDetailActivity(
               )
             : null,
           monthDay: typeof data.monthDay === "number" ? data.monthDay : null,
+          monthWeek: typeof data.monthWeek === "number" ? data.monthWeek : null,
+          monthWeekday:
+            typeof data.monthWeekday === "number" ? data.monthWeekday : null,
           endDate: text(data.endDate),
           maxOccurrences:
             typeof data.maxOccurrences === "number"

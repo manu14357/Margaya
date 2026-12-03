@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { pageTable, workspaceTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { refreshScheduledRuns } from "../../task-recurrence/calendar";
 import {
   isValidTimezone,
   normalizeTimezone,
@@ -17,6 +18,8 @@ export async function getWorkspaceSettings(workspaceId: string) {
       timezone: workspaceTable.timezone,
       allowPublicPages: workspaceTable.allowPublicPages,
       allowA2a: workspaceTable.allowA2a,
+      workingDays: workspaceTable.workingDays,
+      holidays: workspaceTable.holidays,
     })
     .from(workspaceTable)
     .where(eq(workspaceTable.id, workspaceId))
@@ -26,7 +29,13 @@ export async function getWorkspaceSettings(workspaceId: string) {
     timezone: resolveTimezone(row.timezone),
     allowPublicPages: row.allowPublicPages,
     allowA2a: row.allowA2a,
+    workingDays: row.workingDays,
+    holidays: row.holidays,
   };
+}
+
+function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
 export async function updateWorkspaceSettings({
@@ -35,12 +44,16 @@ export async function updateWorkspaceSettings({
   timezone,
   allowPublicPages,
   allowA2a,
+  workingDays,
+  holidays,
 }: {
   workspaceId: string;
   userId: string;
   timezone?: string;
   allowPublicPages?: boolean;
   allowA2a?: boolean;
+  workingDays?: number[];
+  holidays?: string[];
 }) {
   if (timezone !== undefined && !isValidTimezone(timezone)) {
     throw new HTTPException(400, { message: INVALID_TIMEZONE });
@@ -51,10 +64,20 @@ export async function updateWorkspaceSettings({
       timezone === undefined ? before.timezone : normalizeTimezone(timezone),
     allowPublicPages: allowPublicPages ?? before.allowPublicPages,
     allowA2a: allowA2a ?? before.allowA2a,
+    workingDays: workingDays
+      ? [...new Set(workingDays)].sort((a, b) => a - b)
+      : before.workingDays,
+    holidays: holidays ? [...new Set(holidays)].sort() : before.holidays,
   };
-  const changed = (
-    ["timezone", "allowPublicPages", "allowA2a"] as const
-  ).filter((key) => before[key] !== next[key]);
+  const calendarChanged = (["workingDays", "holidays"] as const).filter(
+    (key) => !sameList<number | string>(before[key], next[key]),
+  );
+  const changed = [
+    ...(["timezone", "allowPublicPages", "allowA2a"] as const).filter(
+      (key) => before[key] !== next[key],
+    ),
+    ...calendarChanged,
+  ];
   if (changed.length === 0) return before;
 
   const revokedPageIds = await db.transaction(async (tx) => {
@@ -77,6 +100,10 @@ export async function updateWorkspaceSettings({
       .returning({ id: pageTable.id });
     return revoked.map((row) => row.id);
   });
+
+  // A scheduled repeat that skips non-working days is created on the day
+  // its occurrence lands on, which the calendar just moved.
+  if (calendarChanged.length > 0) await refreshScheduledRuns(workspaceId);
 
   await publishEvent("workspace.settings_updated", {
     workspaceId,

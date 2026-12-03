@@ -20,8 +20,10 @@ import {
   nextOnCompletion,
   nextScheduledRun,
   type RecurrenceFrequency,
+  type RecurrenceMonthWeek,
   type RecurrencePattern,
   type RecurrenceTrigger,
+  type WorkCalendar,
 } from "./rule";
 import type { SetTaskRecurrenceInput } from "./schema";
 
@@ -36,6 +38,8 @@ export async function loadRecurrenceTask(taskId: string, reader: Reader = db) {
       projectId: taskTable.projectId,
       workspaceId: projectTable.workspaceId,
       timezone: workspaceTable.timezone,
+      workingDays: workspaceTable.workingDays,
+      holidays: workspaceTable.holidays,
       startDate: taskTable.startDate,
       dueDate: taskTable.dueDate,
       deletedAt: taskTable.deletedAt,
@@ -57,6 +61,10 @@ export function patternOf(rule: TaskRecurrenceRow): RecurrencePattern {
     interval: rule.interval,
     weekdays: rule.weekdays,
     monthDay: rule.monthDay,
+    monthWeek: rule.monthWeek,
+    monthWeekday: rule.monthWeekday,
+    skipNonWorkingDays: rule.skipNonWorkingDays,
+    movedDays: rule.movedDays,
     anchorDate: rule.anchorDate,
     endDate: rule.endDate,
     maxOccurrences: rule.maxOccurrences,
@@ -64,8 +72,15 @@ export function patternOf(rule: TaskRecurrenceRow): RecurrencePattern {
   };
 }
 
-/** The API shape of a rule; `today` is the workspace's calendar date. */
-export function presentRecurrence(rule: TaskRecurrenceRow, today: string) {
+/**
+ * The API shape of a rule; `today` is the workspace's calendar date and
+ * `calendar` its working days and holidays.
+ */
+export function presentRecurrence(
+  rule: TaskRecurrenceRow,
+  today: string,
+  calendar: WorkCalendar,
+) {
   const trigger = rule.trigger as RecurrenceTrigger;
   return {
     taskId: rule.taskId,
@@ -73,6 +88,10 @@ export function presentRecurrence(rule: TaskRecurrenceRow, today: string) {
     interval: rule.interval,
     weekdays: rule.weekdays ?? [],
     monthDay: rule.monthDay,
+    monthWeek: rule.monthWeek as RecurrenceMonthWeek | null,
+    monthWeekday: rule.monthWeekday,
+    skipNonWorkingDays: rule.skipNonWorkingDays,
+    resetSubtasks: rule.resetSubtasks,
     trigger,
     anchorDate: rule.anchorDate,
     endDate: rule.endDate,
@@ -81,7 +100,7 @@ export function presentRecurrence(rule: TaskRecurrenceRow, today: string) {
     nextDate:
       trigger === "schedule"
         ? rule.nextRunDate
-        : nextOnCompletion(patternOf(rule), today),
+        : nextOnCompletion(patternOf(rule), today, calendar),
     createdAt: rule.createdAt,
     updatedAt: rule.updatedAt,
   };
@@ -94,6 +113,10 @@ function ruleSummary(rule: TaskRecurrenceRow) {
     interval: rule.interval,
     weekdays: rule.weekdays ?? [],
     monthDay: rule.monthDay,
+    monthWeek: rule.monthWeek,
+    monthWeekday: rule.monthWeekday,
+    skipNonWorkingDays: rule.skipNonWorkingDays,
+    resetSubtasks: rule.resetSubtasks,
     trigger: rule.trigger,
     endDate: rule.endDate,
     maxOccurrences: rule.maxOccurrences,
@@ -117,7 +140,7 @@ export async function getTaskRecurrence(taskId: string, now = new Date()) {
     .limit(1);
   return {
     recurrence: rule
-      ? presentRecurrence(rule, todayInTimezone(task.timezone, now))
+      ? presentRecurrence(rule, todayInTimezone(task.timezone, now), task)
       : null,
   };
 }
@@ -156,6 +179,8 @@ export async function setTaskRecurrence({
       .from(taskRecurrenceTable)
       .where(eq(taskRecurrenceTable.taskId, taskId))
       .for("update");
+    const byMonth =
+      input.frequency === "monthly" || input.frequency === "yearly";
     const values = {
       frequency: input.frequency,
       interval: input.interval ?? 1,
@@ -163,18 +188,21 @@ export async function setTaskRecurrence({
         input.frequency === "weekly" && input.weekdays
           ? [...new Set(input.weekdays)].sort((a, b) => a - b)
           : null,
-      monthDay:
-        input.frequency === "monthly" || input.frequency === "yearly"
-          ? (input.monthDay ?? null)
-          : null,
+      monthDay: byMonth ? (input.monthDay ?? null) : null,
+      monthWeek: byMonth ? (input.monthWeek ?? null) : null,
+      monthWeekday: byMonth ? (input.monthWeekday ?? null) : null,
+      skipNonWorkingDays: input.skipNonWorkingDays ?? false,
+      resetSubtasks: input.resetSubtasks ?? false,
       trigger,
       anchorDate,
+      // The task sits on its own date again; nothing moved it.
+      movedDays: 0,
       endDate: input.endDate ?? null,
       maxOccurrences: input.maxOccurrences ?? null,
       occurrenceCount: existing?.occurrenceCount ?? 1,
     };
     const nextRunDate =
-      trigger === "schedule" ? nextScheduledRun(values) : null;
+      trigger === "schedule" ? nextScheduledRun(values, task) : null;
 
     const [rule] = existing
       ? await tx
@@ -207,7 +235,7 @@ export async function setTaskRecurrence({
     userId,
     action: updated ? "updated" : "set",
   });
-  return { recurrence: presentRecurrence(rule, today) };
+  return { recurrence: presentRecurrence(rule, today, task) };
 }
 
 /** Stops the repeat: no further instances. Removing nothing is a no-op. */

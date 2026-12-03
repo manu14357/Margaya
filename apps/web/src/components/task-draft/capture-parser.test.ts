@@ -411,6 +411,32 @@ describe("parseCapture", () => {
         "2026-11-01",
       ],
       [
+        "every 2nd tuesday",
+        { frequency: "monthly", interval: 1, monthWeek: 2, monthWeekday: 2 },
+        "2026-10-13",
+      ],
+      [
+        "every last friday",
+        { frequency: "monthly", interval: 1, monthWeek: -1, monthWeekday: 5 },
+        "2026-10-30",
+      ],
+      [
+        // October's first Monday has passed.
+        "every 1st monday",
+        { frequency: "monthly", interval: 1, monthWeek: 1, monthWeekday: 1 },
+        "2026-11-02",
+      ],
+      [
+        "every month on the last friday",
+        { frequency: "monthly", interval: 1, monthWeek: -1, monthWeekday: 5 },
+        "2026-10-30",
+      ],
+      [
+        "every 2 months on the 2nd tuesday",
+        { frequency: "monthly", interval: 2, monthWeek: 2, monthWeekday: 2 },
+        "2026-10-13",
+      ],
+      [
         "every 15th",
         { frequency: "monthly", interval: 1, monthDay: 15 },
         "2026-10-15",
