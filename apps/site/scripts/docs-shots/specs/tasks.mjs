@@ -722,13 +722,55 @@ const repeatEditor = {
   prepare: async (page) => {
     const trigger = page.getByRole("button", { name: /Every week on Mon/ });
     await trigger.first().click();
-    await page.getByText("Repeat this task").waitFor();
-    await clipAround(
-      repeatEditor,
-      [trigger, page.locator("[data-slot=popover-popup]")],
-      2,
-    );
+    const popup = page.locator("[data-slot=popover-popup]");
+    await popup.getByText("Repeat this task").waitFor();
+    // Shows the monthly weekday mode without saving it; the task keeps
+    // repeating weekly.
+    await popup.getByRole("combobox").first().click();
+    await page.getByRole("option", { name: "Monthly", exact: true }).click();
+    await popup.getByText("A weekday of the month").click();
+    await popup.getByText("Skip non-working days").waitFor();
+    await clipAround(repeatEditor, [popup], 2);
   },
+};
+
+// Typed only: the task is never created. The list view's bar is wide
+// enough for the whole line; the layout switch stays out of the account.
+const quickAddChips = {
+  name: "tasks/quick-add-chips",
+  url: (seed) => board(seed, webId(seed)),
+  ready: "Annual billing toggle",
+  prepare: async (page) => {
+    await page.route("**/api/user/preferences", (route) =>
+      route.request().method() === "GET"
+        ? route.continue()
+        : route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              preferences: { theme: "light", viewMode: "list" },
+            }),
+          }),
+    );
+    await page
+      .getByRole("main")
+      .getByRole("tab", { name: "List", exact: true })
+      .click();
+    const name = "Add task to To Do";
+    const opener = page.getByLabel(name, { exact: true }).first();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.click();
+    const input = page.getByRole("textbox", { name, exact: true });
+    await input.pressSequentially(
+      "Call the print shop @jonas tomorrow 3pm !high",
+    );
+    const bar = page.locator("[data-capture-bar]", { has: input });
+    await bar.locator("[data-token=priority]").waitFor();
+    await clipAround(quickAddChips, [bar], 4);
+  },
+  // A narrower window keeps the bar about as wide as the docs column.
+  viewport: { width: 1100, height: 900 },
+  keepPointer: true,
 };
 
 const publishMenu = {
@@ -1074,6 +1116,9 @@ export default [
 
   // repeating-tasks
   repeatEditor,
+
+  // quick-add
+  quickAddChips,
 
   // publish-a-project-board
   publishMenu,

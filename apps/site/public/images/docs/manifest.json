@@ -3,7 +3,7 @@
 	"shots": {
 		"account/api-key-create": {
 			"width": 512,
-			"height": 1195,
+			"height": 1268,
 			"format": "webp"
 		},
 		"account/api-key-requests": {
@@ -24,6 +24,11 @@
 		"account/calendar-feeds": {
 			"width": 744,
 			"height": 269,
+			"format": "webp"
+		},
+		"account/connected-apps": {
+			"width": 1104,
+			"height": 209,
 			"format": "webp"
 		},
 		"account/customize-sidebar": {
@@ -91,6 +96,11 @@
 			"height": 444,
 			"format": "webp"
 		},
+		"account/sign-in-locked": {
+			"width": 433,
+			"height": 466,
+			"format": "webp"
+		},
 		"account/two-factor-required": {
 			"width": 433,
 			"height": 428,
@@ -99,6 +109,11 @@
 		"account/two-factor-setup": {
 			"width": 744,
 			"height": 319,
+			"format": "webp"
+		},
+		"account/working-days": {
+			"width": 718,
+			"height": 212,
 			"format": "webp"
 		},
 		"account/workspace-rules": {
@@ -249,6 +264,16 @@
 		"ai/editor-ai-preview": {
 			"width": 699,
 			"height": 231,
+			"format": "webp"
+		},
+		"ai/governance": {
+			"width": 768,
+			"height": 372,
+			"format": "webp"
+		},
+		"ai/governance-retention": {
+			"width": 752,
+			"height": 379,
 			"format": "webp"
 		},
 		"ai/instance-provider": {
@@ -416,6 +441,11 @@
 			"height": 532,
 			"format": "webp"
 		},
+		"data/github-issues-import": {
+			"width": 672,
+			"height": 707,
+			"format": "webp"
+		},
 		"data/import-dialog": {
 			"width": 448,
 			"height": 756,
@@ -444,6 +474,11 @@
 		"data/new-export-dialog": {
 			"width": 512,
 			"height": 463,
+			"format": "webp"
+		},
+		"data/page-import": {
+			"width": 672,
+			"height": 300,
 			"format": "webp"
 		},
 		"data/previous-exports": {
@@ -833,7 +868,7 @@
 		},
 		"mcp/consent": {
 			"width": 433,
-			"height": 530,
+			"height": 856,
 			"format": "webp"
 		},
 		"mcp/create-api-key": {
@@ -1086,9 +1121,14 @@
 			"height": 270,
 			"format": "webp"
 		},
+		"tasks/quick-add-chips": {
+			"width": 784,
+			"height": 75,
+			"format": "webp"
+		},
 		"tasks/repeat-editor": {
 			"width": 325,
-			"height": 485,
+			"height": 631,
 			"format": "webp"
 		},
 		"tasks/restricted-access": {

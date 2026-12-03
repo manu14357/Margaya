@@ -145,7 +145,10 @@ async function mcpConsentUrl(page) {
   const request = page.context().request;
   const redirectUri = "http://127.0.0.1:33418/callback";
   const registered = await request.post(`${API}/api/mcp/register`, {
-    data: { client_name: "Cursor", redirect_uris: [redirectUri] },
+    data: {
+      client_name: "Studio North assistant",
+      redirect_uris: [redirectUri],
+    },
     headers: { Origin: CLIENT },
   });
   if (!registered.ok()) {
@@ -797,7 +800,7 @@ const shots = [
     url: "/dashboard/settings/account/developer",
     ready: "Create API key",
     prepare: async (page) => {
-      await goto(page, await mcpConsentUrl(page), "Cursor");
+      await goto(page, await mcpConsentUrl(page), "Studio North assistant");
       // The card from its title to the buttons; its height depends on how
       // many warnings it shows.
       await page.getByRole("button", { name: "Deny" }).evaluate((deny) => {

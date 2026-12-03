@@ -10,8 +10,12 @@
  * below; only the CSV result shot really imports, into a throwaway project
  * of the owner account's own workspace, never into Studio North. The quiet
  * hours shot turns quiet hours on for the press account, and the calendar
- * shots keep one "My tasks" calendar link for it.
+ * shots keep one "My tasks" calendar link for it. The connected apps shot
+ * approves two fictional OAuth apps for it once, through the real consent
+ * flow.
  */
+
+import { createHash, randomBytes } from "node:crypto";
 
 process.env.PRESS_API_URL ??= "http://127.0.0.1:1337";
 process.env.PRESS_CLIENT_URL ??= "http://localhost:5173";
@@ -776,6 +780,25 @@ const file = (name, mimeType, content) => ({
   buffer: Buffer.from(content, "utf8"),
 });
 
+/** A small Markdown and HTML export for the page import check. */
+const PAGE_FILES = [
+  file(
+    "Launch plan.md",
+    "text/markdown",
+    "# Launch plan\n\nSee the [release checklist](Release checklist.html) and the [brand voice](Brand voice.md).\n\n## Milestones\n\n- Beta for newsletter readers\n- Public launch\n",
+  ),
+  file(
+    "Brand voice.md",
+    "text/markdown",
+    "# Brand voice\n\nWarm, plain and short. We write for busy people.\n",
+  ),
+  file(
+    "Release checklist.html",
+    "text/html",
+    "<h1>Release checklist</h1><ul><li>Freeze the copy</li><li>Check the redirects</li><li>Send the launch email</li></ul>",
+  ),
+];
+
 // ---------------------------------------------------------------------------
 // Helpers for prepare().
 
@@ -882,6 +905,71 @@ async function ensureMyTasksFeed(page, seed) {
       headers: { Origin: CLIENT_URL },
     });
     if (!created.ok()) throw new Error(`Calendar link: ${created.status()}`);
+  }
+}
+
+/** Fictional apps for the Connected apps list: one over MCP, one over A2A. */
+const CONNECTED_APPS = [
+  { name: "Planning assistant", resource: "mcp", write: true },
+  { name: "Weekly digest agent", resource: "a2a", write: false },
+];
+
+/**
+ * Connects the apps above to the press account once: each registers, is
+ * approved and swaps its code for tokens, as a real client would. The
+ * connections end on their own; nothing ever uses them.
+ */
+async function ensureConnectedApps(page) {
+  const request = page.context().request;
+  const headers = { Origin: CLIENT_URL };
+  const security = await request.get(`${API_URL}/api/user/security`);
+  const connected = (await security.json()).connections ?? [];
+  for (const app of CONNECTED_APPS) {
+    if (connected.some((c) => c.clientName === app.name)) continue;
+    const redirectUri = "http://127.0.0.1:33418/callback";
+    const registered = await request.post(`${API_URL}/api/mcp/register`, {
+      data: { client_name: app.name, redirect_uris: [redirectUri] },
+      headers,
+    });
+    if (!registered.ok()) throw new Error(`Register: ${registered.status()}`);
+    const { client_id } = await registered.json();
+    const verifier = randomBytes(32).toString("base64url");
+    const resource = `${API_URL}/api/${app.resource}`;
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id,
+      redirect_uri: redirectUri,
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+      state: "docs",
+      resource,
+    });
+    const started = await request.get(
+      `${API_URL}/api/mcp/authorize?${params}`,
+      { maxRedirects: 0 },
+    );
+    const location = started.headers().location;
+    if (!location) throw new Error(`Authorize: ${started.status()}`);
+    const requestId = new URL(location).searchParams.get("request_id");
+    const decided = await request.post(
+      `${API_URL}/api/mcp/authorize/request/${encodeURIComponent(requestId)}`,
+      { data: { approved: true, write: app.write }, headers },
+    );
+    if (!decided.ok()) throw new Error(`Approve: ${decided.status()}`);
+    const code = new URL((await decided.json()).redirect).searchParams.get(
+      "code",
+    );
+    const token = await request.post(`${API_URL}/api/mcp/token`, {
+      form: {
+        grant_type: "authorization_code",
+        code,
+        code_verifier: verifier,
+        redirect_uri: redirectUri,
+        client_id,
+        resource,
+      },
+    });
+    if (!token.ok()) throw new Error(`Token: ${token.status()}`);
   }
 }
 
@@ -1012,6 +1100,51 @@ export default [
     },
     clip: { selector: DIALOG, pad: 0 },
     viewport: { width: 1440, height: 1800 },
+  }),
+  shot({
+    // Checking the files writes no pages; the run stays a dry run.
+    name: "data/page-import",
+    url: settingsProject,
+    ready: "Import and export",
+    prepare: async (page) => {
+      await openImport(page);
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Pages (Markdown or HTML)" })
+        .click();
+      await page.getByRole("dialog").getByText("Import pages").waitFor();
+      // The last file input takes a folder; the first takes files.
+      await page
+        .locator(`${DIALOG} input[type=file]:not([webkitdirectory])`)
+        .first()
+        .setInputFiles(PAGE_FILES);
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^Import \d+ pages?$/ })
+        .waitFor({ timeout: 60_000 });
+    },
+    clip: { selector: DIALOG, pad: 0 },
+    viewport: TALL,
+  }),
+  shot({
+    name: "data/github-issues-import",
+    url: settingsProject,
+    ready: "Import and export",
+    prepare: async (page) => {
+      await openImport(page);
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "GitHub issues" })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByText("Import GitHub issues").waitFor();
+      // Only filled in for the picture; Check is never pressed.
+      await dialog
+        .getByLabel("Repository", { exact: true })
+        .fill("studio-north/website");
+    },
+    clip: { selector: DIALOG, pad: 0 },
+    viewport: TALL,
   }),
   shot({
     name: "data/trello-upload",
@@ -1352,6 +1485,83 @@ export default [
     },
     prepare: (page) => reveal(page, section("Active sessions")),
     clip: { selector: section("Active sessions"), pad: 12 },
+    viewport: TALL,
+  }),
+  shot({
+    name: "account/connected-apps",
+    url: "/dashboard/settings/account/security",
+    ready: "Connected apps",
+    before: ensureConnectedApps,
+    prepare: async (page) => {
+      await page.getByText("Weekly digest agent").waitFor();
+      await reveal(page, section("Connected apps"));
+    },
+    clip: { selector: section("Connected apps"), pad: 12 },
+    viewport: TALL,
+  }),
+  shot({
+    name: "account/sign-in-locked",
+    url: "/auth/sign-in",
+    // Signed out, and the server's answer to too many wrong passwords is
+    // played back, so no demo account is really locked.
+    before: async (page) => {
+      await page.context().clearCookies();
+      await page.route("**/api/auth/sign-in/email", (route) =>
+        route.fulfill({
+          status: 429,
+          headers: { "Retry-After": "540" },
+          json: {
+            code: "SIGN_IN_LOCKED",
+            message: "Too many failed attempts. Try again in 9 minutes.",
+            retryAfter: 540,
+          },
+        }),
+      );
+    },
+    ready: "Sign in",
+    prepare: async (page) => {
+      await page.getByLabel("Email").fill(DEMO_USERS.press.email);
+      await page.getByLabel("Password", { exact: true }).fill("not-the-one");
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.getByText("Too many failed attempts").waitFor();
+    },
+    clip: { selector: "main .max-w-sm", pad: 24 },
+  }),
+  shot({
+    name: "account/working-days",
+    url: "/dashboard/settings/workspace/general",
+    ready: "Working days",
+    // A few fictional days off, kept on the workspace once added.
+    before: async (page, seed) => {
+      const request = page.context().request;
+      const path = `${API_URL}/api/workspace/${seed.workspace.id}/settings`;
+      const saved = await request.patch(path, {
+        data: { holidays: ["2026-12-24", "2026-12-25", "2026-12-31"] },
+        headers: { Origin: CLIENT_URL },
+      });
+      if (!saved.ok()) throw new Error(`Holidays: ${saved.status()}`);
+    },
+    async prepare(page) {
+      const days = page.locator(
+        '[data-slot=settings-row]:has([role=group][aria-label="Working days"])',
+      );
+      const holidays = page.locator(
+        "[data-slot=settings-row]:has(#workspace-holiday-date)",
+      );
+      await holidays.getByText("Dec 31, 2026").waitFor();
+      await days.scrollIntoViewIfNeeded();
+      const top = await days.boundingBox();
+      const bottom = await holidays.boundingBox();
+      // The two rows only, inside the lines that part them from the rows
+      // around them.
+      const y = Math.ceil(top.y) + 1;
+      this.clip = {
+        x: Math.floor(top.x),
+        y,
+        width: Math.ceil(top.width),
+        height: Math.floor(bottom.y + bottom.height) - 1 - y,
+      };
+    },
     viewport: TALL,
   }),
   shot({

@@ -21,6 +21,8 @@ Each row names the provider and the model, and says **Personal data replaced** w
 
 When the server has an embeddings service, a **Semantic search** row says whether workspace text may go to it.
 
+<Screenshot src="ai/governance" alt="The AI governance page with its What is in effect section: published content and other workspace data go to the cloud provider's balanced model, with personal data replaced for workspace data, and restricted projects go to the server's local model" caption="What is in effect, after the server's rules and the workspace's choices." />
+
 ## Where data may go
 
 For each kind of data, pick one of:
@@ -64,6 +66,8 @@ Nothing is deleted until you set a period. Enter a number of days (1 to 3650), o
 | **Chat history** | Ask conversations kept on the server that nobody changed for this long, pinned ones too. Applies only when the workspace keeps chat history on the server. |
 
 A clean-up runs every hour on the server and removes what is older, in small batches, so a large backlog can take a few passes. The usage ledger (counts and cost, no text) is always kept. Deleted data cannot be brought back.
+
+<Screenshot src="ai/governance-retention" alt="The How long AI data is kept section with Agent runs set to 90 days, Stored prompts and answers set to 30 days, Chat history left empty to keep it, a note that the usage record is always kept, and a Save button" caption="Leave a field empty to keep that data." />
 
 ## Export usage
 

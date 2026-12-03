@@ -96,6 +96,8 @@ Select **Sign out** on a session you don't recognize, or **Sign out all other se
 - **Read only** or **Can make changes**;
 - the endpoint it uses, when it was last used, when you connected it and when the connection ends.
 
+<Screenshot src="account/connected-apps" alt="The Connected apps section listing Weekly digest agent, read only and unverified, through A2A, and Planning assistant, which can make changes and is unverified, through MCP, each with when it was last used, connected and ends, and a Disconnect button" caption="Every app you let into your account, and what it may do." />
+
 Select **Disconnect** on an app you no longer use or don't recognize. It loses access at once and must be approved again to reconnect. Signing out sessions or changing your password does not disconnect apps; do that here.
 
 ## Two-factor authentication
@@ -139,15 +141,15 @@ Create keys under **Settings -> Account -> API keys** with **Create API key**, t
 
 - **Full access**: everything you can do, in every workspace you belong to. Keys made before scoping work this way.
 - **Read-only**: it can read, and every request that would change something is refused (403).
-- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log). Areas you leave at **None** are refused.
+- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI). Areas you leave at **None** are refused.
 
-<Screenshot src="account/api-key-create" alt="The Create API key dialog with a name, the expiration, Custom access with Read or Write per area, and the Limit to specific projects option" caption="A custom key gets only the areas you choose." />
+<Screenshot src="account/api-key-create" alt="The Create API key dialog with a name, the expiration, Custom access with None, Read or Write for each area from Projects to AI, and the Limit to specific projects option" caption="A custom key gets only the areas you choose." />
 
 Select **Limit to specific projects** to pick projects from the current workspace. Other projects then look missing to the key (404), and workspace-wide requests such as search are refused; the project list shows only its projects. A key never does more than your own role allows, and limited keys can't manage your account or other keys.
 
 The key itself is shown once, right after you create it. It starts with `mgy_` and ends in a checksum, so tools that scan for leaked secrets can recognise it; see [Key format](/api-reference/authentication#key-format). The list shows only the first ten characters of each key. The **Scope** column shows each key's access, next to when it expires and was last used.
 
-<Screenshot src="account/api-keys" alt="The API keys list with a read-only key Weekly report and a custom key CI pipeline limited to Website relaunch" caption="Your API keys and what each one may do." />
+<Screenshot src="account/api-keys" alt="The API keys list with a read-only key Weekly report and a custom key CI pipeline limited to Website relaunch, each shown by its first ten characters starting with mgy_" caption="Your API keys and what each one may do." />
 
 The activity icon on a key opens its **request log**: the time, method, route (such as `/api/task/:id`), status and duration of recent requests. Request contents are never stored. Entries are kept 14 days by default.
 
@@ -169,6 +171,8 @@ The **only owner** of a workspace can't leave it. Transfer ownership to another 
 To slow down password guessing, the server limits how often one address can try to sign in, create accounts, request codes or reset a password. When you hit a limit you'll see **Too many requests**; wait a minute and try again. See [Environment variables](/core/installation/environment-variables#sign-in-rate-limiting) for self-hosting details.
 
 The server also counts wrong passwords for each account, wherever they come from. After five wrong passwords in a row, password sign-in for that account stops for a minute, and the sign-in screen says **Too many failed attempts** with the time left. Each further wrong password doubles the wait, up to 15 minutes. Signing in with the right password once the wait is over clears the count, and so does an hour without attempts. Wrong authenticator and recovery codes are counted the same way, separately from passwords.
+
+<Screenshot src="account/sign-in-locked" alt="The sign-in form with the password field marked in red and the message Too many failed attempts. Try again in 9 minutes." caption="The wait is shown under the password field." />
 
 If someone else's guesses keep you out of your account, you don't have to wait:
 

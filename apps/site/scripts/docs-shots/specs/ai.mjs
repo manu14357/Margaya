@@ -786,6 +786,103 @@ const workspaceUsage = {
   },
 };
 
+/**
+ * The governance page reads the real settings, with the server's provider
+ * and models swapped for the ones the other AI shots show: a cloud provider
+ * for ordinary data and the server's local model for restricted projects.
+ * Prompts and chats are kept, and two retention periods are filled in.
+ */
+const governanceBefore = async (page) => {
+  await aiOn(page);
+  await patchJson(page, "/ai/settings", (body) => ({
+    ...body,
+    instance: {
+      ...body.instance,
+      provider: "anthropic",
+      localAvailable: true,
+      storePrompts: true,
+    },
+    workspace: {
+      ...body.workspace,
+      storeConversations: true,
+      runRetentionDays: 90,
+      promptRetentionDays: 30,
+      conversationRetentionDays: null,
+    },
+    policy: {
+      providers: [
+        { id: "anthropic", offered: true, allowed: true },
+        { id: "local", offered: true, allowed: true },
+      ],
+      models: [
+        { model: "claude-haiku-5-5", provider: "anthropic", uses: ["fast"] },
+        {
+          model: "claude-sonnet-5-5",
+          provider: "anthropic",
+          uses: ["balanced"],
+        },
+        { model: "claude-opus-5-5", provider: "anthropic", uses: ["deep"] },
+        { model: "llama3.3", provider: "local", uses: ["local"] },
+      ].map((entry) => ({ ...entry, allowed: true })),
+      routes: [
+        ["public", "cloud", "anthropic", "claude-sonnet-5-5", false],
+        ["private", "cloud", "anthropic", "claude-sonnet-5-5", true],
+        ["restricted", "local", "local", "llama3.3", false],
+      ].map(([dataTier, target, provider, model, redacted]) => ({
+        dataTier,
+        instanceTarget: target,
+        target,
+        provider,
+        model,
+        redacted,
+        blockedBy: null,
+      })),
+      embeddingsAllowed: null,
+    },
+  }));
+};
+
+/** The section titled `title` on a settings page. */
+const settingsSection = (page, title) =>
+  page
+    .locator(
+      `xpath=//*[self::h2 or self::h3][normalize-space()="${title}"]/ancestor::section[1]`,
+    )
+    .first();
+
+const governance = {
+  name: "ai/governance",
+  url: "/dashboard/settings/workspace/ai-governance",
+  ready: "What is in effect",
+  viewport: VERY_TALL,
+  before: governanceBefore,
+  async prepare(page) {
+    await clipAround(
+      this,
+      [
+        page.getByRole("heading", { name: "AI governance" }),
+        settingsSection(page, "What is in effect"),
+      ],
+      24,
+    );
+  },
+};
+
+const governanceRetention = {
+  name: "ai/governance-retention",
+  url: "/dashboard/settings/workspace/ai-governance",
+  ready: "How long AI data is kept",
+  viewport: VERY_TALL,
+  before: governanceBefore,
+  async prepare(page) {
+    await clipAround(
+      this,
+      [settingsSection(page, "How long AI data is kept")],
+      16,
+    );
+  },
+};
+
 const INSTANCE_AI = {
   "ai.enabled": true,
   "ai.provider": "anthropic",
@@ -2442,6 +2539,8 @@ export default [
   a2aToggle,
   workspaceAi,
   workspaceUsage,
+  governance,
+  governanceRetention,
   instanceAi,
   askAnswer,
   editorMenu,
