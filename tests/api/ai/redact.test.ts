@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRedactor, passesLuhn } from "../../../apps/api/src/ai/redact";
+import {
+  createRedactor,
+  passesLuhn,
+  redactChatContent,
+} from "../../../apps/api/src/ai/redact";
 
 describe("PII redaction", () => {
   it("replaces emails, phones, cards, IBANs and tokens, and restores them", () => {
@@ -57,5 +61,69 @@ describe("PII redaction", () => {
       stream.flush(),
     ].join("");
     expect(out).toBe("Write to ana@example.com today [unrelated");
+  });
+
+  it("redacts a replayed tool call's input, in every nested string", () => {
+    const redactor = createRedactor();
+    // The same person was named earlier in the conversation.
+    const text = redactChatContent(
+      { type: "text", text: "Assign it to ana@example.com" },
+      redactor,
+    );
+    const call = redactChatContent(
+      {
+        type: "tool_use",
+        id: "call-1",
+        name: "update_task",
+        input: {
+          taskId: "task-1",
+          note: "Ask ana@example.com or +49 30 1234 5678",
+          watchers: [{ email: "ben@example.com" }],
+          points: 3,
+          done: false,
+          parent: null,
+        },
+      },
+      redactor,
+    );
+    expect(text).toEqual({ type: "text", text: "Assign it to [EMAIL_1]" });
+    expect(call).toEqual({
+      type: "tool_use",
+      id: "call-1",
+      name: "update_task",
+      input: {
+        taskId: "task-1",
+        note: "Ask [EMAIL_1] or [PHONE_1]",
+        watchers: [{ email: "[EMAIL_2]" }],
+        points: 3,
+        done: false,
+        parent: null,
+      },
+    });
+    expect(JSON.stringify(call)).not.toContain("example.com");
+  });
+
+  it("redacts tool results and leaves images alone", () => {
+    const redactor = createRedactor();
+    expect(
+      redactChatContent(
+        {
+          type: "tool_result",
+          toolUseId: "call-1",
+          content: "ana@example.com",
+        },
+        redactor,
+      ),
+    ).toEqual({
+      type: "tool_result",
+      toolUseId: "call-1",
+      content: "[EMAIL_1]",
+    });
+    const image = {
+      type: "image",
+      mediaType: "image/png",
+      data: "AAAA",
+    } as const;
+    expect(redactChatContent(image, redactor)).toBe(image);
   });
 });

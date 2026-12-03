@@ -4,6 +4,8 @@
 // model can still refer to it. The answer is restored before the user sees
 // it, so redaction is invisible except to the provider.
 
+import type { ChatContent } from "./types";
+
 export type RedactionKind = "EMAIL" | "PHONE" | "CARD" | "IBAN" | "SECRET";
 
 type Rule = {
@@ -145,4 +147,42 @@ export function createRedactor(): Redactor {
       };
     },
   };
+}
+
+/** Redacts every string inside a JSON value and keeps its shape. */
+function redactJson(value: unknown, redactor: Redactor): unknown {
+  if (typeof value === "string") return redactor.redact(value);
+  if (Array.isArray(value)) {
+    return value.map((entry) => redactJson(entry, redactor));
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [
+        key,
+        redactJson(entry, redactor),
+      ]),
+    );
+  }
+  return value;
+}
+
+/**
+ * One message block as the provider may see it. A tool call's input counts
+ * too: the gateway restores the real values in it for the tool, and the
+ * call is sent back with the next turn.
+ */
+export function redactChatContent(
+  block: ChatContent,
+  redactor: Redactor,
+): ChatContent {
+  if (block.type === "text") {
+    return { ...block, text: redactor.redact(block.text) };
+  }
+  if (block.type === "tool_result") {
+    return { ...block, content: redactor.redact(block.content) };
+  }
+  if (block.type === "tool_use") {
+    return { ...block, input: redactJson(block.input, redactor) };
+  }
+  return block;
 }

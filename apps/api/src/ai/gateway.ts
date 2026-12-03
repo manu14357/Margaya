@@ -16,7 +16,7 @@ import { costMicros } from "./pricing";
 import { createAnthropicProvider } from "./provider/anthropic";
 import { createFakeProvider } from "./provider/fake";
 import { createOpenAiCompatibleProvider } from "./provider/openai-compatible";
-import { createRedactor, type Redactor } from "./redact";
+import { createRedactor, type Redactor, redactChatContent } from "./redact";
 import { type AiDestination, dataTierOf, routeAiCall } from "./router";
 import {
   type AiProvider,
@@ -327,14 +327,8 @@ async function prepare(input: AiCallInput): Promise<Prepared> {
     const redactor = route.redact ? createRedactor() : null;
     const redactText = (text: string) =>
       redactor ? redactor.redact(text) : text;
-    const redactContent = (block: ChatContent): ChatContent => {
-      if (block.type === "text")
-        return { ...block, text: redactText(block.text) };
-      if (block.type === "tool_result") {
-        return { ...block, content: redactText(block.content) };
-      }
-      return block;
-    };
+    const redactContent = (block: ChatContent): ChatContent =>
+      redactor ? redactChatContent(block, redactor) : block;
     const [stable = "", ...volatile] = input.system;
     const request: ChatRequest = {
       model: route.destination.model,
