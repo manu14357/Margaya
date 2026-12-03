@@ -1,0 +1,83 @@
+---
+title: Import pages
+description: Bring documents into a project's pages from a Markdown or HTML export, with their folders, links and pictures
+---
+
+The page import reads a folder of Markdown and HTML files and creates one page per file in a project. Folders become the page tree, links between the files become page links, and the pictures and files the pages use are stored with them. It works from the files alone: Margaya never connects to the tool the export came from.
+
+## What you can import
+
+- A `.zip` file of a Markdown or HTML export, as most tools produce it.
+- Markdown (`.md`, `.markdown`) and HTML (`.html`, `.htm`) files you pick yourself, with their pictures.
+- A whole folder from your computer.
+
+One import holds at most **25 MB**, **2,000 files** and **1,000 pages**, and at most 200 MB once unpacked. A project holds 5,000 pages. Import a large export in parts, one folder after the other.
+
+## Import the files
+
+1. Open **Settings** > **Projects**, pick your project and open **General**.
+2. Under **Import and export**, select **Import tasks**, then **Pages (Markdown or HTML)**.
+3. Drop the `.zip` file, or select **Choose files** or **Choose a folder**.
+4. **Check**: Margaya reads the files and shows what an import would do, without writing anything: how many pages it would create, the links, pictures and attached files it found, and everything it would skip, with the reason.
+5. Select **Import N pages**. A bar shows the progress. You can close the window: the import keeps running, and you get a message when it is done.
+6. Read the report, and select **Download report** to keep it as a file.
+
+The button is only there when you may create pages, and it is turned off while the project's Pages feature is off.
+
+## How the page tree is built
+
+| In the export | In Margaya |
+|---|---|
+| A Markdown or HTML file | A page. |
+| A folder next to a file with the same name (`Guide.md` and `Guide/`) | The folder's pages become sub-pages of that page. |
+| A folder with an `index` or `readme` file | That file becomes the page for the folder; the other files become its sub-pages. |
+| Any other folder | An empty page with the folder's name, holding the folder's pages. |
+| A single folder around everything | Left out, so the pages start at the top. |
+| Pages nested deeper than 5 levels | Moved up to the fifth level; the report says how many. |
+
+The page title is the `title:` of a Markdown file's front matter, else the `<title>` of an HTML file, else the first top-level heading, else the file name. A heading that repeats the title is not repeated in the page. An id at the end of a file name (32 hex characters or a UUID) is left out of the title.
+
+## What is converted
+
+| In the files | In the page |
+|---|---|
+| Headings, paragraphs, bold, italic, underline, strikethrough, inline code | The same. |
+| Bullet, numbered and nested lists | The same; a numbered list keeps its first number. |
+| Task lists (`- [x]`, checkboxes) | Task lists, checked or not. |
+| Tables | Tables, with the header row. |
+| Code blocks | Code blocks, with their language. |
+| Quotes and horizontal rules | The same. |
+| A link to another file of the import | A link to that page. |
+| A link to a website, or an email or phone link | The same link. |
+| A picture that is in the import | Stored with the page and shown in it. |
+| Another file that is in the import and a page links to (a PDF, for example) | Stored with the page as an attached file. |
+| A picture on another website | A link to it. Margaya does not fetch it. |
+| A link to a file that is not in the import | Plain text. |
+
+Files a page does not link to are not imported; the report counts them.
+
+## What is removed
+
+HTML is cleaned before it becomes a page. Scripts, styles, frames, embedded objects, forms and every attribute Margaya does not know (such as `onclick` or `style`) are dropped. Links that are not web, email or phone addresses (`javascript:`, `data:`, `file:` and others) lose their address and keep their words. HTML written inside a Markdown file stays as text.
+
+Inside the archive, files with unsafe names (a path that points outside the archive, an absolute path), symbolic links, encrypted files and files over 25 MB are skipped and listed in the report. Split, encrypted and zip64 archives are refused.
+
+## Files and pictures
+
+Pictures and attached files are stored through the same upload settings as files you add to a page by hand. A file over the [upload size limit](/core/installation/environment-variables) is left out, and when file uploads are turned off, the pages are imported without their files. The report says so in both cases.
+
+## Running it again
+
+Pages have no id that ties them to a file, so importing the same export again **creates the pages again**. Check the report of the first import before you run a second one, and delete the pages you do not want.
+
+If one page can't be read, the others are still imported and the report names the page and the reason. Its sub-pages move up one level.
+
+## Limits and permissions
+
+- Importing needs permission to create pages, and the project's Pages feature must be on.
+- Imported pages are public in the project and belong to the person who imported them, who can make them private afterwards.
+- The import runs as you: it can only write to a project you can open.
+- Each of your imports is listed under **Recent imports** in the import window for 90 days, with its report. Only you see your imports.
+- A server runs two imports at a time. If it is busy, wait a moment and try again.
+
+For scripts, the import is available through the API: send the zip as the body of `POST /import-run/pages/{projectId}` (add `?dryRun=true` to check only), then read the result with `GET /import-run/{id}`.

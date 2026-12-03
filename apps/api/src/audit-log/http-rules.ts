@@ -637,6 +637,24 @@ const transferRules: HttpRule[] = [
     },
   },
   {
+    // Answers 202 with the run; a dry run writes nothing and is not logged.
+    method: "POST",
+    path: /^\/api\/import-run\/(pages|github|jira)\/([^/]+)$/,
+    after: async ({ c, match, response }) => {
+      if (response.dryRun !== false) return null;
+      const project = await projectLabel(match[2]);
+      const workspaceId =
+        (c.get("workspaceId") as string | undefined) ?? project?.workspaceId;
+      if (!workspaceId) return null;
+      return {
+        workspaceId,
+        action: "import.run",
+        target: { type: "project", id: match[2], label: project?.name },
+        metadata: { source: match[1], importId: str(response.id) },
+      };
+    },
+  },
+  {
     method: "POST",
     path: /^\/api\/(github|gitea)-integration\/import-issues$/,
     readBody: true,

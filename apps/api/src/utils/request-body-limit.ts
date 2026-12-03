@@ -15,6 +15,7 @@ export const DEFAULT_MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 const LARGE_MAX_REQUEST_BYTES = 32 * 1024 * 1024;
 const LARGE_PATHS = [
   "/api/external-import/",
+  "/api/import-run/",
   "/api/jira-import/",
   "/api/task/import/",
   "/api/ai/ask",

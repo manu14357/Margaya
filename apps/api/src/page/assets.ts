@@ -10,6 +10,7 @@ import {
   createPageAssetUploadUrl,
   InvalidUploadedAssetError,
   isImageContentType,
+  putPrivateObject,
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
 } from "../storage/s3";
@@ -131,6 +132,44 @@ export async function finalizePageAssetUpload(
     throw new HTTPException(500, { message: "Failed to save the file" });
 
   return { id: asset.id, url: `${apiBaseUrl}/asset/${asset.id}` };
+}
+
+/**
+ * Stores a file the server already holds (an import) for a page, under the
+ * same key rules and size limit as a browser upload. Returns the values of
+ * its asset row, which the caller inserts in the transaction that creates
+ * the page: until then the key is on record as pending, so the hourly sweep
+ * removes the object if that never happens.
+ */
+export async function storeImportedPageFile(
+  page: UploadPage,
+  input: { filename: string; contentType: string; bytes: Uint8Array },
+  userId: string,
+) {
+  const size = input.bytes.byteLength;
+  const upload = await createPageAssetUpload(page, {
+    filename: input.filename,
+    contentType: input.contentType,
+    size,
+  });
+  try {
+    await putPrivateObject(upload.key, input.bytes, input.contentType);
+  } catch {
+    throw new HTTPException(503, { message: "The file could not be stored" });
+  }
+  return {
+    workspaceId: page.workspaceId,
+    projectId: projectOf(page),
+    taskId: null,
+    pageId: page.id,
+    objectKey: upload.key,
+    filename: input.filename,
+    mimeType: input.contentType,
+    size,
+    kind: isImageContentType(input.contentType) ? "image" : "attachment",
+    surface: "page",
+    createdBy: userId,
+  };
 }
 
 /** Assets of a page, read before the page is deleted (the FK nulls `pageId`). */

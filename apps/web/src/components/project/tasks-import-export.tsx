@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportHistory } from "@/components/import-run/import-history";
+import { PageImportDialog } from "@/components/import-run/page-import-dialog";
 import {
   CsvImportDialog,
   isCsvFile,
@@ -34,6 +36,8 @@ import type { ExternalImportSource } from "@/fetchers/external-import/external-i
 import useExportTasks from "@/hooks/mutations/task/use-export-tasks";
 import useImportTasks from "@/hooks/mutations/task/use-import-tasks";
 import { useCreateTaskExport } from "@/hooks/mutations/task-export/use-create-task-export";
+import { useProjectFeatures } from "@/hooks/use-project-features";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { saveFile } from "@/lib/save-file";
 import { JSON_IMPORT_BATCH_SIZE } from "@/lib/task-import/batch";
 import { toast } from "@/lib/toast";
@@ -76,6 +80,13 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
   const [isJiraOpen, setIsJiraOpen] = useState(false);
   const [externalSource, setExternalSource] =
     useState<ExternalImportSource | null>(null);
+  const [isPagesOpen, setIsPagesOpen] = useState(false);
+  const { canCreatePages } = useWorkspacePermission();
+  const { isEnabled } = useProjectFeatures({
+    projectId: project.id,
+    workspaceId: project.workspaceId,
+  });
+  const pagesOn = isEnabled("pages");
 
   const { mutateAsync: exportTasksMutation, isPending: isExporting } =
     useExportTasks();
@@ -325,6 +336,34 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
                 </div>
               </div>
 
+              {canCreatePages() && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
+                  <p className="min-w-40 flex-1 text-sm text-muted-foreground">
+                    {pagesOn
+                      ? t("settings:tasksImportExport.pages.sourceHint")
+                      : t("settings:tasksImportExport.pages.featureOff")}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    disabled={!pagesOn}
+                    onClick={() => {
+                      setIsImportOpen(false);
+                      setIsPagesOpen(true);
+                    }}
+                  >
+                    {t("settings:tasksImportExport.pages.source")}
+                  </Button>
+                </div>
+              )}
+
+              {isImportOpen && (
+                <div className="mb-4">
+                  <ImportHistory projectId={project.id} />
+                </div>
+              )}
+
               <div className="flex justify-end gap-2">
                 <DialogClose
                   render={
@@ -351,6 +390,12 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
       <JiraImportDialog
         open={isJiraOpen}
         onOpenChange={setIsJiraOpen}
+        project={project}
+      />
+
+      <PageImportDialog
+        open={isPagesOpen}
+        onOpenChange={setIsPagesOpen}
         project={project}
       />
 

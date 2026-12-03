@@ -11,6 +11,8 @@ import {
   runAutomationRunRetention,
 } from "../automation-rule/jobs";
 import { runFlowAlerts } from "../delivery/flow-alert-job";
+import { sweepImportRuns } from "../import-run/runs";
+import { sweepAbandonedImportUploads } from "../import-run/upload";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
 import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
@@ -224,6 +226,17 @@ export function initializeScheduler(): void {
     new Cron(
       "47 * * * *",
       withCheckIn("task-export-cleanup", () => runExportCleanup()),
+    ),
+  );
+  // Fails imports whose instance stopped mid-run and removes upload folders
+  // a crash left in the temp directory.
+  jobs.push(
+    new Cron(
+      "*/5 * * * *",
+      withCheckIn("import-run-sweep", async () => {
+        await sweepAbandonedImportUploads();
+        return sweepImportRuns();
+      }),
     ),
   );
   // Returns crashed webhook claims and sends retries that fell due; safe on

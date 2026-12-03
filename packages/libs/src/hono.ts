@@ -13,8 +13,10 @@ export const client = hc<AppType>(apiUrl, {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
     // A form upload (FormData) needs the browser's multipart Content-Type,
     // boundary included; forcing JSON would leave the server an empty form.
+    // A file sent as the raw body (Blob) keeps its own type the same way.
     const isForm =
-      typeof FormData !== "undefined" && init?.body instanceof FormData;
+      (typeof FormData !== "undefined" && init?.body instanceof FormData) ||
+      (typeof Blob !== "undefined" && init?.body instanceof Blob);
     return fetch(input, {
       ...init,
       headers: {

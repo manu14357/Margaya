@@ -34,6 +34,18 @@ describe("typed client", () => {
     expect(calls[0]?.headers["X-Margaya-Window-Id"]).toBeTruthy();
   });
 
+  it("leaves the type of a file sent as the raw body alone", async () => {
+    const calls = captureFetch();
+    const file = new Blob(["zip"], { type: "application/zip" });
+    await client["import-run"].pages[":projectId"].$post(
+      { param: { projectId: "p1" }, query: { dryRun: "true" } },
+      { init: { body: file } },
+    );
+    expect(calls[0]?.body).toBe(file);
+    expect(calls[0]?.headers["Content-Type"]).toBeUndefined();
+    expect(calls[0]?.headers["X-Margaya-Window-Id"]).toBeTruthy();
+  });
+
   it("still sends JSON bodies as JSON", async () => {
     const calls = captureFetch();
     await client.ai.feedback.$post({

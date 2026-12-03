@@ -13,7 +13,7 @@ The web app's only request layer: the typed Hono client (`client`), the per-tab 
 - Web requests go through `client` from a fetcher in `apps/web/src/fetchers/`. Do not add `fetch` wrappers, axios instances or another client here or in the web app.
 - The Hono client cannot read Server-Sent Events. AI streaming uses `streamAi`; callers pass it the same API base URL (ending in `/api`) and `windowId` that `client` uses, and it sends credentials. Do not add a second streaming helper.
 - Every request sends `X-Margaya-Window-Id: windowId`. The API combines it with the user id as the event initiator so a tab can skip echoes of its own realtime events. Keep the header on any new request path.
-- `client` adds `Content-Type: application/json` except for `FormData` bodies; uploads depend on that exception.
+- `client` adds `Content-Type: application/json` except for `FormData` and `Blob` bodies; uploads depend on that exception.
 - The base URL comes from `VITE_API_URL` through `resolveApiBaseUrl`, which appends `/api` unless it is already there. Both bundled same-origin and separately hosted API deployments depend on this; keep the tests in `src/api-url.test.ts` passing.
 - Code here runs in the browser bundle. Keep it free of Node-only APIs and secrets.
 

@@ -11,6 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { linkDesktopSession } from "@/lib/desktop";
 import { handleFeedbackUserMessage } from "@/lib/feedback-realtime";
 import { handleHomeUserMessage } from "@/lib/home-realtime";
+import { handleImportRunUserMessage } from "@/lib/import-run/realtime";
 import {
   playForNotification,
   syncDesktopSoundMute,
@@ -215,6 +216,9 @@ export function useUserWebSocket() {
           handleHomeUserMessage(queryClient, message, windowId);
           // My exports: the history refreshes; ready or failed ones toast.
           handleTaskExportUserMessage(queryClient, message);
+          // My imports: the run refreshes; a finished one refreshes what it
+          // wrote and toasts in the tab that started it.
+          handleImportRunUserMessage(queryClient, message);
           // Agent runs and approvals (Agent Desk, approval cards).
           handleAgentUserMessage(queryClient, message);
           // Instance admins: the Feedback page's summary and list.
