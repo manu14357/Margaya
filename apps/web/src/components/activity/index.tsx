@@ -658,7 +658,9 @@ function renderActivityContent({
     );
   }
 
-  if (activity.type === "created") {
+  // Imports, project copies and templates write "create" rows; they read the
+  // same as "created" rather than as the raw type name.
+  if (activity.type === "created" || activity.type === "create") {
     if (eventData) {
       return (
         <span className="text-sm text-muted-foreground">

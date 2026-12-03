@@ -126,4 +126,25 @@ describe("import activity entries", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("reads an imported task's create row as created, not as the raw type", () => {
+    render(
+      <Timeline>
+        <Activity
+          step={1}
+          activity={{
+            id: "activity-3",
+            type: "create",
+            content: null,
+            eventData: {},
+            createdAt: "2026-03-01T10:00:00.000Z",
+            userId: "user-1",
+            taskId: "task-1",
+          }}
+        />
+      </Timeline>,
+    );
+    expect(screen.getByText("activity:created")).toBeInTheDocument();
+    expect(screen.queryByText("Create")).toBeNull();
+  });
 });
