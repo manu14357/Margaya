@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { and, eq, exists, gt, isNull, or, sql } from "drizzle-orm";
+import { isMalformedApiKey } from "../api-key/format";
 import { decodeScope } from "../api-key/scope";
 import db, { schema } from "../database";
 
@@ -38,6 +39,8 @@ function parsePermissions(raw: string | null): Record<string, string[]> | null {
 }
 
 export async function verifyApiKey(key: string) {
+  // A wrong checksum can't match a stored key: no lookup.
+  if (isMalformedApiKey(key)) return null;
   const hashedKey = await hashApiKey(key);
 
   const [apiKey] = await db

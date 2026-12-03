@@ -1,5 +1,5 @@
 import { APIError } from "better-auth/api";
-import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { recordAudit } from "../audit-log/record";
 import { workspacesOf } from "../audit-log/snapshots";
@@ -84,7 +84,9 @@ export async function listApiKeys(userId: string) {
       and(
         ownedBy(userId),
         // A Slack action's key lives for one action (slack-app/acting-user.ts).
-        or(isNull(apikeyTable.prefix), ne(apikeyTable.prefix, "mgslack_")),
+        // It is told by how the key itself starts, which only the server
+        // decides, so every key a person made is listed.
+        sql`left(${apikeyTable.start}, 8) is distinct from 'mgslack_'`,
       ),
     )
     .orderBy(desc(apikeyTable.createdAt), desc(apikeyTable.id));

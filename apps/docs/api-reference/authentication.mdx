@@ -101,6 +101,30 @@ On the account and sign-in routes under `/api/auth`, a key can only read who it 
 
 Tokens that MCP and A2A clients get when they connect (`mgyo_...`) are not API keys: they work only at `/api/mcp` or `/api/a2a`, and every other route, including the ones above, refuses them. See [Connections, tokens and scopes](/core/integrations/mcp#connections-tokens-and-scopes).
 
+## Key format
+
+An API key is 74 characters long and always has the same shape:
+
+```text
+mgy_ + 64 random characters + 6 checksum characters
+```
+
+- It starts with `mgy_`, so a key is easy to recognise in a log, a config file or a code review.
+- Every character after the prefix is a digit or a letter (`0-9`, `A-Z`, `a-z`).
+- The last six characters are a checksum of the 64 random ones: their CRC-32 (the one zlib and PNG use), written as a base-62 number with the digits `0-9`, `A-Z`, `a-z` in that order, and padded on the left with `0` to six characters.
+
+Secret scanners can find keys with this pattern, and then confirm a match by computing the checksum, without sending anything to a Margaya instance:
+
+```text
+\bmgy_[0-9A-Za-z]{70}\b
+```
+
+A key that starts with `mgy_` but is cut off, has other characters or has a wrong checksum is answered with 401 at once, before Margaya looks anything up. A mistyped key therefore fails the same way on every route.
+
+Keys created before this format are 64 letters with no prefix. They keep working until they expire or you revoke them. To get a key that scanners can recognise, create a new one and revoke the old one.
+
+The API keys list shows the first ten characters of a key (`mgy_` and six more), never the key itself.
+
 ## Rate limits
 
 Each API key may make a limited number of requests per minute: 600 by default, set by the instance's `API_KEY_RATE_LIMIT_PER_MINUTE` (`0` turns the limit off). Every response to an API-key request carries:

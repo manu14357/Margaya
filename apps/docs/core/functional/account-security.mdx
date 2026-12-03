@@ -145,7 +145,7 @@ Create keys under **Settings -> Account -> API keys** with **Create API key**, t
 
 Select **Limit to specific projects** to pick projects from the current workspace. Other projects then look missing to the key (404), and workspace-wide requests such as search are refused; the project list shows only its projects. A key never does more than your own role allows, and limited keys can't manage your account or other keys.
 
-The key itself is shown once, right after you create it. The **Scope** column shows each key's access, next to when it expires and was last used.
+The key itself is shown once, right after you create it. It starts with `mgy_` and ends in a checksum, so tools that scan for leaked secrets can recognise it; see [Key format](/api-reference/authentication#key-format). The list shows only the first ten characters of each key. The **Scope** column shows each key's access, next to when it expires and was last used.
 
 <Screenshot src="account/api-keys" alt="The API keys list with a read-only key Weekly report and a custom key CI pipeline limited to Website relaunch" caption="Your API keys and what each one may do." />
 

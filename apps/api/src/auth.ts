@@ -47,6 +47,7 @@ import {
   refuseAgentMember,
   refuseAgentSession,
 } from "./ai-agent/guards";
+import { apiKeyFormatOptions } from "./api-key/format";
 import { auditContext, requestActor } from "./audit-log/context";
 import {
   findBillableWorkspaces,
@@ -827,6 +828,7 @@ function createAuthInstance(
       }),
       bearer(),
       apiKey({
+        ...apiKeyFormatOptions,
         enableSessionForAPIKeys: true,
         apiKeyHeaders: "x-api-key",
         rateLimit: {

@@ -73,6 +73,22 @@ Every release publishes:
 
 The [verify a release](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release) guide shows how to check each of these.
 
+## API key format
+
+Every API key has the same shape, so that a leaked key can be recognised by people and by secret scanners:
+
+```text
+mgy_ + 64 random characters + 6 checksum characters
+```
+
+- 74 characters in all. Every character after the `mgy_` prefix is one of `0-9`, `A-Z`, `a-z`.
+- Pattern for scanners: `\bmgy_[0-9A-Za-z]{70}\b`
+- The last six characters are a checksum of the 64 random ones: their CRC-32 (the one zlib and PNG use), written as a base-62 number with the digits `0-9`, `A-Z`, `a-z` in that order, and padded on the left with `0` to six characters. A scanner can check it offline, so a random string that only looks like a key is not reported.
+
+Keys created before this format are 64 letters with no prefix; they keep working and cannot be recognised this way. The [API authentication guide](https://manu14357.github.io/Margaya/docs/api-reference/authentication) describes the format in full.
+
+Margaya is self-hosted, so the project cannot revoke anyone's key. If you find a key in a public place, tell its owner or the operator of the instance it belongs to. The owner revokes it under **Settings** > **Account** > **API keys**.
+
 ## Scope
 
 In scope: the API (`apps/api`), the web app (`apps/web`), the MCP server (`packages/mcp`), the Helm chart, and the published Docker images.
