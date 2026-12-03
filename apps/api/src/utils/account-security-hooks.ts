@@ -98,6 +98,13 @@ async function removePushDevices(userId: string) {
 // after hook runs, so the before hook finds them (same context object).
 const passwordResetUser = new WeakMap<object, string>();
 
+/** The address of the account the request's password reset is for. */
+export async function passwordResetEmail(
+  context: object,
+): Promise<string | null> {
+  return emailOfUser(passwordResetUser.get(context));
+}
+
 /** The account whose every other session a successful request has just ended. */
 function userWhoseSessionsEnded(ctx: AfterHookContext): string | null {
   const body = ctx.body ?? {};

@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
-import { isBannedError } from "@/lib/sign-in-error";
+import { isBannedError, lockedMinutes } from "@/lib/sign-in-error";
 
 type TwoFactorChallengeProps = {
   onSuccess: () => void;
@@ -30,6 +30,30 @@ export function TwoFactorChallenge({
   const codeId = useId();
   const trustId = useId();
 
+  const challengeError = (error: {
+    code?: string;
+    retryAfter?: unknown;
+  }): string => {
+    if (isBannedError(error)) return t("auth:signIn.errors.banned_user");
+    const minutes = lockedMinutes(error);
+    if (minutes !== null) {
+      return t("accountSecurity:platform.challenge.locked", { count: minutes });
+    }
+    switch (error.code) {
+      // Better Auth's own lock after ten wrong codes in a row; it gives no
+      // time, and lasts 15 minutes.
+      case "ACCOUNT_TEMPORARILY_LOCKED":
+        return t("accountSecurity:platform.challenge.locked", { count: 15 });
+      // The half-finished sign-in ran out (10 minutes) or used up its five
+      // tries: no code can finish it any more.
+      case "INVALID_TWO_FACTOR_COOKIE":
+      case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE":
+        return t("accountSecurity:platform.challenge.expired");
+      default:
+        return t("accountSecurity:platform.challenge.invalid");
+    }
+  };
+
   const submit = async () => {
     setBusy(true);
     setError(null);
@@ -45,11 +69,7 @@ export function TwoFactorChallenge({
               trustDevice,
             });
       if (result.error) {
-        setError(
-          isBannedError(result.error)
-            ? t("auth:signIn.errors.banned_user")
-            : t("accountSecurity:platform.challenge.invalid"),
-        );
+        setError(challengeError(result.error));
         return;
       }
       onSuccess();

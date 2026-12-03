@@ -614,7 +614,8 @@
 			"signedInSuccess": "サインインしました",
 			"signingIn": "サインイン中...",
 			"signIn": "サインイン",
-			"forgotPassword": "パスワードをお忘れですか？"
+			"forgotPassword": "パスワードをお忘れですか？",
+			"locked_other": "失敗した試行が多すぎます。{{count}} 分後にもう一度お試しください。"
 		},
 		"signUpForm": {
 			"fullName": "氏名",
@@ -11118,6 +11119,8 @@
 				"recoveryHint": "回復コードを 1 つ入力してください。各コードは 1 回だけ使えます。",
 				"recoveryCode": "回復コード",
 				"invalid": "コードが正しくありません。もう一度お試しください。",
+				"locked_other": "間違ったコードの入力が多すぎます。{{count}} 分後にもう一度お試しください。",
+				"expired": "このサインイン手順は期限切れです。戻ってもう一度サインインしてください。",
 				"trustDevice": "このデバイスを 30 日間信頼する",
 				"useRecovery": "回復コードを使う",
 				"useApp": "認証アプリを使う",

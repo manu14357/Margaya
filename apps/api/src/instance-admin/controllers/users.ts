@@ -36,6 +36,10 @@ import {
 import { nonAnonymousUser } from "../../utils/instance-bootstrap";
 import { checkNewPassword } from "../../utils/password-policy";
 import { enforceRateLimits } from "../../utils/rate-limit";
+import {
+  clearSignInAttempts,
+  passwordLockoutKey,
+} from "../../utils/sign-in-lockout";
 import { clearTwoFactor } from "../../utils/two-factor-reset";
 import { recordInstanceAudit } from "../audit";
 import { settingsWriteLimiter } from "../limits";
@@ -369,6 +373,9 @@ export async function resetInstanceUserPassword(
       .delete(pushSubscriptionTable)
       .where(eq(pushSubscriptionTable.userId, userId));
   });
+  // Like a reset the person finishes themselves: a wait after wrong
+  // passwords ends, so the new password works right away.
+  await clearSignInAttempts(passwordLockoutKey(user.email));
   await recordInstanceAudit({
     action: "user.password_set",
     target: { type: "user", id: userId, label: user.email },

@@ -638,7 +638,11 @@
 			"signedInSuccess": "Pomyślnie zalogowano",
 			"signingIn": "Logowanie...",
 			"signIn": "Zaloguj się",
-			"forgotPassword": "Nie pamiętasz hasła?"
+			"forgotPassword": "Nie pamiętasz hasła?",
+			"locked_one": "Zbyt wiele nieudanych prób. Spróbuj ponownie za {{count}} minutę.",
+			"locked_few": "Zbyt wiele nieudanych prób. Spróbuj ponownie za {{count}} minuty.",
+			"locked_many": "Zbyt wiele nieudanych prób. Spróbuj ponownie za {{count}} minut.",
+			"locked_other": "Zbyt wiele nieudanych prób. Spróbuj ponownie za {{count}} minuty."
 		},
 		"signUpForm": {
 			"fullName": "Imię i nazwisko",
@@ -11632,6 +11636,11 @@
 				"recoveryHint": "Wpisz jeden z kodów odzyskiwania. Każdy kod działa jeden raz.",
 				"recoveryCode": "Kod odzyskiwania",
 				"invalid": "Ten kod jest nieprawidłowy. Spróbuj ponownie.",
+				"locked_one": "Zbyt wiele błędnych kodów. Spróbuj ponownie za {{count}} minutę.",
+				"locked_few": "Zbyt wiele błędnych kodów. Spróbuj ponownie za {{count}} minuty.",
+				"locked_many": "Zbyt wiele błędnych kodów. Spróbuj ponownie za {{count}} minut.",
+				"locked_other": "Zbyt wiele błędnych kodów. Spróbuj ponownie za {{count}} minuty.",
+				"expired": "Ten krok logowania wygasł. Wróć i zaloguj się ponownie.",
 				"trustDevice": "Ufaj temu urządzeniu przez 30 dni",
 				"useRecovery": "Użyj kodu odzyskiwania",
 				"useApp": "Użyj aplikacji uwierzytelniającej",

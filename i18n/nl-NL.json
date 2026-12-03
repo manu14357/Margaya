@@ -622,7 +622,9 @@
 			"signedInSuccess": "Succesvol ingelogd",
 			"signingIn": "Inloggen...",
 			"signIn": "Inloggen",
-			"forgotPassword": "Wachtwoord vergeten?"
+			"forgotPassword": "Wachtwoord vergeten?",
+			"locked_one": "Te veel mislukte pogingen. Probeer het over {{count}} minuut opnieuw.",
+			"locked_other": "Te veel mislukte pogingen. Probeer het over {{count}} minuten opnieuw."
 		},
 		"signUpForm": {
 			"fullName": "Volledige naam",
@@ -11288,6 +11290,9 @@
 				"recoveryHint": "Voer een van je herstelcodes in. Elke code werkt één keer.",
 				"recoveryCode": "Herstelcode",
 				"invalid": "Die code klopt niet. Probeer het opnieuw.",
+				"locked_one": "Te veel onjuiste codes. Probeer het over {{count}} minuut opnieuw.",
+				"locked_other": "Te veel onjuiste codes. Probeer het over {{count}} minuten opnieuw.",
+				"expired": "Deze aanmeldstap is verlopen. Ga terug en meld je opnieuw aan.",
 				"trustDevice": "Dit apparaat 30 dagen vertrouwen",
 				"useRecovery": "Een herstelcode gebruiken",
 				"useApp": "Je authenticator-app gebruiken",

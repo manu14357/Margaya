@@ -630,7 +630,10 @@
 			"signedInSuccess": "Login realizado com sucesso",
 			"signingIn": "Entrando...",
 			"signIn": "Entrar",
-			"forgotPassword": "Esqueceu a senha?"
+			"forgotPassword": "Esqueceu a senha?",
+			"locked_one": "Muitas tentativas sem sucesso. Tente novamente em {{count}} minuto.",
+			"locked_many": "Muitas tentativas sem sucesso. Tente novamente em {{count}} minutos.",
+			"locked_other": "Muitas tentativas sem sucesso. Tente novamente em {{count}} minutos."
 		},
 		"signUpForm": {
 			"fullName": "Nome completo",
@@ -11460,6 +11463,10 @@
 				"recoveryHint": "Digite um dos seus códigos de recuperação. Cada código funciona uma vez.",
 				"recoveryCode": "Código de recuperação",
 				"invalid": "Esse código não está certo. Tente novamente.",
+				"locked_one": "Muitos códigos incorretos. Tente novamente em {{count}} minuto.",
+				"locked_many": "Muitos códigos incorretos. Tente novamente em {{count}} minutos.",
+				"locked_other": "Muitos códigos incorretos. Tente novamente em {{count}} minutos.",
+				"expired": "Esta etapa do login expirou. Volte e entre novamente.",
 				"trustDevice": "Confiar neste dispositivo por 30 dias",
 				"useRecovery": "Usar um código de recuperação",
 				"useApp": "Usar o app autenticador",

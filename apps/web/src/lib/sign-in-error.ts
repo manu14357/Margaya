@@ -1,6 +1,9 @@
 import type { TFunction } from "i18next";
 
-type AuthError = { code?: string; message?: string } | null | undefined;
+type AuthError =
+  | { code?: string; message?: string; retryAfter?: unknown }
+  | null
+  | undefined;
 
 /**
  * Better Auth refuses a banned account wherever a session would start: the
@@ -20,4 +23,15 @@ export function signInErrorMessage(
 ): string {
   if (isBannedError(error)) return t("auth:signIn.errors.banned_user");
   return error?.message || fallback;
+}
+
+/**
+ * The whole minutes left to wait when the server refused a sign-in attempt
+ * because of too many wrong passwords or codes for the account, else null.
+ * The answer carries the wait in seconds (retryAfter).
+ */
+export function lockedMinutes(error: AuthError): number | null {
+  if (error?.code !== "SIGN_IN_LOCKED") return null;
+  const seconds = Number(error.retryAfter);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds / 60) : 1;
 }

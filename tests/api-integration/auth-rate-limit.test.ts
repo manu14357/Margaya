@@ -19,8 +19,10 @@ describe("auth rate limiting (on by default)", () => {
     // every attempt here lands in Better Auth's shared bucket.
     const statuses: number[] = [];
     for (let attempt = 0; attempt < 12; attempt++) {
+      // A new address each time: the per-account lockout would otherwise
+      // answer first (sign-in-lockout.test.ts covers it).
       const response = await authPost(app, "/sign-in/email", {
-        email: "burst@example.com",
+        email: `burst-${attempt}@example.com`,
         password: "wrong password every time",
       });
       statuses.push(response.status);

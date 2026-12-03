@@ -201,13 +201,17 @@ Name | Description | Default |
 
 Name | Description | Default |
 --- | --- | --- |
-| `AUTH_RATE_LIMIT_ENABLED` | Per client IP limits on the sign-in endpoints: password sign-in (10 per minute), email codes (5 sends and 10 checks per minute), magic links, password reset requests (3 per minute), password changes (5 per minute), and new accounts and guest sessions (3 per minute each, see below). Other auth requests share a looser limit of 100 per 10 seconds; reading the session is never limited. An address over a limit gets HTTP 429 until its window passes. Set to `false` only for test environments that sign in many times from one address. | `true` |
+| `AUTH_RATE_LIMIT_ENABLED` | Per client IP limits on the sign-in endpoints: password sign-in (10 per minute), email codes (5 sends and 10 checks per minute), magic links, password reset requests (3 per minute), password changes (5 per minute), and new accounts and guest sessions (3 per minute each, see below). Other auth requests share a looser limit of 100 per 10 seconds; reading the session is never limited. An address over a limit gets HTTP 429 until its window passes. The same switch controls the per-account lockout described below. Set to `false` only for test environments that sign in many times from one address. | `true` |
 | `AUTH_RATE_LIMIT_SIGN_UP_MAX` | New accounts one client IP may create per minute through password sign-up. A whole number from 1 to 600; any other value keeps the default and logs a warning. | `3` |
 | `AUTH_RATE_LIMIT_GUEST_MAX` | Guest sessions one client IP may start per minute. Same range as above. | `3` |
 
 <Note>
-  The counts are kept in memory by each API instance: they reset when the server restarts, and with several replicas each counts on its own (Redis is not used). Behind a reverse proxy, set `TRUSTED_PROXIES` so that each client is counted by its own address; otherwise every request appears to come from the proxy and shares one limit, and three sign-ups a minute is then the limit for the whole server. Raise `AUTH_RATE_LIMIT_SIGN_UP_MAX` or `AUTH_RATE_LIMIT_GUEST_MAX` when many people really do sign up from one address, such as an office or a classroom behind one router. `MARGAYA_CLOUD=true` adds a stricter limit on invitations.
+  The per-address counts are kept in memory by each API instance: they reset when the server restarts, and with several replicas each counts on its own (Redis is not used for them). Behind a reverse proxy, set `TRUSTED_PROXIES` so that each client is counted by its own address; otherwise every request appears to come from the proxy and shares one limit, and three sign-ups a minute is then the limit for the whole server. Raise `AUTH_RATE_LIMIT_SIGN_UP_MAX` or `AUTH_RATE_LIMIT_GUEST_MAX` when many people really do sign up from one address, such as an office or a classroom behind one router. `MARGAYA_CLOUD=true` adds a stricter limit on invitations.
 </Note>
+
+Besides the limits per address, Margaya counts wrong passwords per account, so guesses spread over many addresses are stopped too. After five wrong passwords in a row for one email address, password sign-in for it is refused with HTTP 429, the code `SIGN_IN_LOCKED` and a `Retry-After` header: for one minute at first, then twice as long after each further wrong password, up to 15 minutes. A correct sign-in or a completed password reset clears the count, and it is forgotten after an hour without attempts. Wrong authenticator and recovery codes are counted the same way per account. Addresses without an account are counted too, so the answer never shows whether an account exists. Password reset, email links and codes, OAuth and SAML sign-in are never refused by it.
+
+With `REDIS_URL` (or Sentinel or Cluster) set, these per-account counts are kept in Redis and shared by every API instance. Without Redis each instance counts in memory on its own and a restart clears the counts.
 
 ### Notifications
 
@@ -353,14 +357,14 @@ Name | Description |
 
 Margaya supports Redis for horizontal scaling of WebSocket broadcasts. When any Redis mode is configured, multiple API instances can relay real-time updates via Redis Pub/Sub. When none are set, an in-memory adapter is used (single-instance only). Valkey works as a drop-in replacement.
 
-Redis carries three kinds of live traffic between instances: project updates (boards, lists, cycles, pages), user updates (inbox, notifications, favorites, drafts, exports, and workspace-wide changes such as a member's profile, the workspace's name and logo, the project list, labels and workspace views) and page co-editing (Yjs edits and presence). Run Redis whenever more than one API instance serves traffic; without it, a change made through one instance only reaches people connected to that same instance. Nothing is stored in Redis, so it needs no persistence or backups.
+Redis carries three kinds of live traffic between instances: project updates (boards, lists, cycles, pages), user updates (inbox, notifications, favorites, drafts, exports, and workspace-wide changes such as a member's profile, the workspace's name and logo, the project list, labels and workspace views) and page co-editing (Yjs edits and presence). Run Redis whenever more than one API instance serves traffic; without it, a change made through one instance only reaches people connected to that same instance. Nothing lasting is stored in Redis (only short-lived counters, such as the per-account sign-in lockout), so it needs no persistence or backups.
 
 Redis is not used for the rest, which works the same with one or many instances:
 
 - **Scheduled jobs** coordinate through a lease row in PostgreSQL. Two instances never run the same job at the same time, and each job claims its rows, so a reminder, digest or purge is never applied twice. An hourly or daily job keeps its lease for half its interval after it finishes, so an instance whose clock fires a little later skips that hour instead of running it again.
 - **Startup migrations** take a PostgreSQL advisory lock, so instances that start together migrate one at a time; the others wait and then find nothing left to do.
 - **Instance settings** saved in the admin panel reach other instances within 10 seconds through PostgreSQL.
-- **Sign-in and API key rate limits** are counted in memory by each instance, so with several instances each one allows the full limit.
+- **Sign-in and API key rate limits** per address are counted in memory by each instance, so with several instances each one allows the full limit. The [per-account sign-in lockout](#sign-in-rate-limiting) is the exception: with Redis its counts are shared.
 
 Three deployment modes are supported: **Standalone**, **Sentinel**, and **Cluster**. Only one mode should be configured at a time. If multiple are set, the priority is: Cluster > Sentinel > Standalone.
 

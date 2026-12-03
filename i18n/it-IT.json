@@ -630,7 +630,10 @@
 			"signedInSuccess": "Accesso effettuato con successo",
 			"signingIn": "Accesso in corso...",
 			"signIn": "Accedi",
-			"forgotPassword": "Password dimenticata?"
+			"forgotPassword": "Password dimenticata?",
+			"locked_one": "Troppi tentativi non riusciti. Riprova tra {{count}} minuto.",
+			"locked_many": "Troppi tentativi non riusciti. Riprova tra {{count}} minuti.",
+			"locked_other": "Troppi tentativi non riusciti. Riprova tra {{count}} minuti."
 		},
 		"signUpForm": {
 			"fullName": "Nome completo",
@@ -11460,6 +11463,10 @@
 				"recoveryHint": "Inserisci uno dei tuoi codici di recupero. Ogni codice funziona una volta.",
 				"recoveryCode": "Codice di recupero",
 				"invalid": "Il codice non è corretto. Riprova.",
+				"locked_one": "Troppi codici errati. Riprova tra {{count}} minuto.",
+				"locked_many": "Troppi codici errati. Riprova tra {{count}} minuti.",
+				"locked_other": "Troppi codici errati. Riprova tra {{count}} minuti.",
+				"expired": "Questo passaggio di accesso è scaduto. Torna indietro e accedi di nuovo.",
 				"trustDevice": "Considera attendibile questo dispositivo per 30 giorni",
 				"useRecovery": "Usa un codice di recupero",
 				"useApp": "Usa la tua app di autenticazione",

@@ -614,7 +614,8 @@
 			"signedInSuccess": "登录成功",
 			"signingIn": "正在登录...",
 			"signIn": "登录",
-			"forgotPassword": "忘记密码？"
+			"forgotPassword": "忘记密码？",
+			"locked_other": "失败尝试次数过多，请在 {{count}} 分钟后重试。"
 		},
 		"signUpForm": {
 			"fullName": "姓名",
@@ -11118,6 +11119,8 @@
 				"recoveryHint": "输入你的一个恢复码。每个恢复码只能使用一次。",
 				"recoveryCode": "恢复码",
 				"invalid": "验证码不正确，请重试。",
+				"locked_other": "验证码错误次数过多，请在 {{count}} 分钟后重试。",
+				"expired": "此登录步骤已过期，请返回并重新登录。",
 				"trustDevice": "信任此设备 30 天",
 				"useRecovery": "使用恢复码",
 				"useApp": "使用身份验证器应用",

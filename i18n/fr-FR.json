@@ -630,7 +630,10 @@
 			"signedInSuccess": "Connexion réussie",
 			"signingIn": "Connexion en cours...",
 			"signIn": "Se connecter",
-			"forgotPassword": "Mot de passe oublié ?"
+			"forgotPassword": "Mot de passe oublié ?",
+			"locked_one": "Trop de tentatives échouées. Réessayez dans {{count}} minute.",
+			"locked_many": "Trop de tentatives échouées. Réessayez dans {{count}} de minutes.",
+			"locked_other": "Trop de tentatives échouées. Réessayez dans {{count}} minutes."
 		},
 		"signUpForm": {
 			"fullName": "Nom complet",
@@ -11460,6 +11463,10 @@
 				"recoveryHint": "Saisissez l'un de vos codes de récupération. Chaque code ne sert qu'une fois.",
 				"recoveryCode": "Code de récupération",
 				"invalid": "Ce code est incorrect. Réessayez.",
+				"locked_one": "Trop de codes incorrects. Réessayez dans {{count}} minute.",
+				"locked_many": "Trop de codes incorrects. Réessayez dans {{count}} de minutes.",
+				"locked_other": "Trop de codes incorrects. Réessayez dans {{count}} minutes.",
+				"expired": "Cette étape de connexion a expiré. Revenez en arrière et reconnectez-vous.",
 				"trustDevice": "Faire confiance à cet appareil pendant 30 jours",
 				"useRecovery": "Utiliser un code de récupération",
 				"useApp": "Utiliser votre application d'authentification",

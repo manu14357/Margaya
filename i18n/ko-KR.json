@@ -614,7 +614,8 @@
 			"signedInSuccess": "로그인되었습니다",
 			"signingIn": "로그인하는 중...",
 			"signIn": "로그인",
-			"forgotPassword": "비밀번호를 잊으셨나요?"
+			"forgotPassword": "비밀번호를 잊으셨나요?",
+			"locked_other": "실패한 시도가 너무 많습니다. {{count}}분 후에 다시 시도하세요."
 		},
 		"signUpForm": {
 			"fullName": "이름",
@@ -11118,6 +11119,8 @@
 				"recoveryHint": "복구 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다.",
 				"recoveryCode": "복구 코드",
 				"invalid": "코드가 올바르지 않습니다. 다시 시도하세요.",
+				"locked_other": "잘못된 코드를 너무 많이 입력했습니다. {{count}}분 후에 다시 시도하세요.",
+				"expired": "이 로그인 단계가 만료되었습니다. 돌아가서 다시 로그인하세요.",
 				"trustDevice": "이 기기를 30일 동안 신뢰",
 				"useRecovery": "복구 코드 사용",
 				"useApp": "인증 앱 사용",

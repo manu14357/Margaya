@@ -622,7 +622,9 @@
 			"signedInSuccess": "Erfolgreich angemeldet",
 			"signingIn": "Anmeldung läuft ...",
 			"signIn": "Anmelden",
-			"forgotPassword": "Passwort vergessen?"
+			"forgotPassword": "Passwort vergessen?",
+			"locked_one": "Zu viele fehlgeschlagene Versuche. Versuche es in {{count}} Minute erneut.",
+			"locked_other": "Zu viele fehlgeschlagene Versuche. Versuche es in {{count}} Minuten erneut."
 		},
 		"signUpForm": {
 			"fullName": "Vollständiger Name",
@@ -11288,6 +11290,9 @@
 				"recoveryHint": "Gib einen deiner Wiederherstellungscodes ein. Jeder Code funktioniert einmal.",
 				"recoveryCode": "Wiederherstellungscode",
 				"invalid": "Dieser Code stimmt nicht. Versuche es erneut.",
+				"locked_one": "Zu viele falsche Codes. Versuche es in {{count}} Minute erneut.",
+				"locked_other": "Zu viele falsche Codes. Versuche es in {{count}} Minuten erneut.",
+				"expired": "Dieser Anmeldeschritt ist abgelaufen. Geh zurück und melde dich erneut an.",
 				"trustDevice": "Diesem Gerät 30 Tage vertrauen",
 				"useRecovery": "Wiederherstellungscode verwenden",
 				"useApp": "Authenticator-App verwenden",

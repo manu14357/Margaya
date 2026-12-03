@@ -622,7 +622,9 @@
 			"signedInSuccess": "Başarıyla giriş yapıldı",
 			"signingIn": "Giriş yapılıyor...",
 			"signIn": "Giriş yap",
-			"forgotPassword": "Parolanızı mı unuttunuz?"
+			"forgotPassword": "Parolanızı mı unuttunuz?",
+			"locked_one": "Çok fazla başarısız deneme yapıldı. {{count}} dakika sonra tekrar deneyin.",
+			"locked_other": "Çok fazla başarısız deneme yapıldı. {{count}} dakika sonra tekrar deneyin."
 		},
 		"signUpForm": {
 			"fullName": "Ad soyad",
@@ -11288,6 +11290,9 @@
 				"recoveryHint": "Kurtarma kodlarınızdan birini girin. Her kod bir kez çalışır.",
 				"recoveryCode": "Kurtarma kodu",
 				"invalid": "Bu kod doğru değil. Tekrar deneyin.",
+				"locked_one": "Çok fazla yanlış kod girildi. {{count}} dakika sonra tekrar deneyin.",
+				"locked_other": "Çok fazla yanlış kod girildi. {{count}} dakika sonra tekrar deneyin.",
+				"expired": "Bu oturum açma adımının süresi doldu. Geri dönüp yeniden oturum açın.",
 				"trustDevice": "Bu cihaza 30 gün güven",
 				"useRecovery": "Kurtarma kodu kullan",
 				"useApp": "Doğrulayıcı uygulamanızı kullanın",

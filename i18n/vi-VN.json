@@ -614,7 +614,8 @@
 			"signedInSuccess": "Đăng nhập thành công",
 			"signingIn": "Đang đăng nhập...",
 			"signIn": "Đăng nhập",
-			"forgotPassword": "Quên mật khẩu?"
+			"forgotPassword": "Quên mật khẩu?",
+			"locked_other": "Quá nhiều lần thử không thành công. Hãy thử lại sau {{count}} phút."
 		},
 		"signUpForm": {
 			"fullName": "Họ và tên",
@@ -11118,6 +11119,8 @@
 				"recoveryHint": "Nhập một trong các mã khôi phục. Mỗi mã chỉ dùng được một lần.",
 				"recoveryCode": "Mã khôi phục",
 				"invalid": "Mã không đúng. Hãy thử lại.",
+				"locked_other": "Quá nhiều mã không đúng. Hãy thử lại sau {{count}} phút.",
+				"expired": "Bước đăng nhập này đã hết hạn. Hãy quay lại và đăng nhập lại.",
 				"trustDevice": "Tin cậy thiết bị này trong 30 ngày",
 				"useRecovery": "Dùng mã khôi phục",
 				"useApp": "Dùng ứng dụng xác thực",

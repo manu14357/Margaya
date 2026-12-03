@@ -622,7 +622,9 @@
 			"signedInSuccess": "Uğurla daxil olundu",
 			"signingIn": "Daxil olunur...",
 			"signIn": "Daxil ol",
-			"forgotPassword": "Parolu unutmusunuz?"
+			"forgotPassword": "Parolu unutmusunuz?",
+			"locked_one": "Həddən çox uğursuz cəhd. {{count}} dəqiqədən sonra yenidən cəhd edin.",
+			"locked_other": "Həddən çox uğursuz cəhd. {{count}} dəqiqədən sonra yenidən cəhd edin."
 		},
 		"signUpForm": {
 			"fullName": "Ad və soyad",
@@ -11288,6 +11290,9 @@
 				"recoveryHint": "Bərpa kodlarınızdan birini daxil edin. Hər kod bir dəfə işləyir.",
 				"recoveryCode": "Bərpa kodu",
 				"invalid": "Bu kod düzgün deyil. Yenidən cəhd edin.",
+				"locked_one": "Həddən çox səhv kod. {{count}} dəqiqədən sonra yenidən cəhd edin.",
+				"locked_other": "Həddən çox səhv kod. {{count}} dəqiqədən sonra yenidən cəhd edin.",
+				"expired": "Bu giriş addımının vaxtı bitib. Geri qayıdıb yenidən daxil olun.",
 				"trustDevice": "Bu cihaza 30 gün etibar et",
 				"useRecovery": "Bərpa kodundan istifadə et",
 				"useApp": "Autentifikator tətbiqindən istifadə et",

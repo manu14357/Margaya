@@ -630,7 +630,10 @@
 			"signedInSuccess": "¡Has iniciado sesión correctamente!",
 			"signingIn": "Iniciando sesión...",
 			"signIn": "Iniciar sesión",
-			"forgotPassword": "¿Has olvidado tu contraseña?"
+			"forgotPassword": "¿Has olvidado tu contraseña?",
+			"locked_one": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minuto.",
+			"locked_many": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minutos.",
+			"locked_other": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minutos."
 		},
 		"signUpForm": {
 			"fullName": "Nombre completo",
@@ -11460,6 +11463,10 @@
 				"recoveryHint": "Introduce uno de tus códigos de recuperación. Cada código funciona una sola vez.",
 				"recoveryCode": "Código de recuperación",
 				"invalid": "Ese código no es correcto. Inténtalo de nuevo.",
+				"locked_one": "Demasiados códigos incorrectos. Inténtalo de nuevo en {{count}} minuto.",
+				"locked_many": "Demasiados códigos incorrectos. Inténtalo de nuevo en {{count}} minutos.",
+				"locked_other": "Demasiados códigos incorrectos. Inténtalo de nuevo en {{count}} minutos.",
+				"expired": "Este paso del inicio de sesión ha caducado. Vuelve atrás e inicia sesión de nuevo.",
 				"trustDevice": "Confiar en este dispositivo durante 30 días",
 				"useRecovery": "Usar un código de recuperación",
 				"useApp": "Usar tu aplicación de autenticación",

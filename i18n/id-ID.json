@@ -614,7 +614,8 @@
 			"signedInSuccess": "Berhasil masuk",
 			"signingIn": "Sedang masuk...",
 			"signIn": "Masuk",
-			"forgotPassword": "Lupa kata sandi?"
+			"forgotPassword": "Lupa kata sandi?",
+			"locked_other": "Terlalu banyak percobaan gagal. Coba lagi dalam {{count}} menit."
 		},
 		"signUpForm": {
 			"fullName": "Nama lengkap",
@@ -11118,6 +11119,8 @@
 				"recoveryHint": "Masukkan salah satu kode pemulihan Anda. Setiap kode berlaku sekali.",
 				"recoveryCode": "Kode pemulihan",
 				"invalid": "Kode itu salah. Coba lagi.",
+				"locked_other": "Terlalu banyak kode yang salah. Coba lagi dalam {{count}} menit.",
+				"expired": "Langkah masuk ini sudah kedaluwarsa. Kembali dan masuk lagi.",
 				"trustDevice": "Percayai perangkat ini selama 30 hari",
 				"useRecovery": "Gunakan kode pemulihan",
 				"useApp": "Gunakan aplikasi autentikator",

@@ -155,3 +155,12 @@ The **only owner** of a workspace can't leave it. Transfer ownership to another 
 ## Sign-in limits
 
 To slow down password guessing, the server limits how often one address can try to sign in, create accounts, request codes or reset a password. When you hit a limit you'll see **Too many requests**; wait a minute and try again. See [Environment variables](/core/installation/environment-variables#sign-in-rate-limiting) for self-hosting details.
+
+The server also counts wrong passwords for each account, wherever they come from. After five wrong passwords in a row, password sign-in for that account stops for a minute, and the sign-in screen says **Too many failed attempts** with the time left. Each further wrong password doubles the wait, up to 15 minutes. Signing in with the right password once the wait is over clears the count, and so does an hour without attempts. Wrong authenticator and recovery codes are counted the same way, separately from passwords.
+
+If someone else's guesses keep you out of your account, you don't have to wait:
+
+- [Reset your password](#forgot-your-password). A finished reset ends the wait at once.
+- Sign in another way: an email code or link, GitHub, Google, Discord or single sign-on are never held back by wrong passwords.
+
+During a wait even the right password is refused, so wait for the time shown rather than trying again and again. The answer is the same for an address that has no account.

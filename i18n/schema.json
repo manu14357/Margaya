@@ -2529,6 +2529,24 @@
 						},
 						"forgotPassword": {
 							"type": "string"
+						},
+						"locked_one": {
+							"type": "string"
+						},
+						"locked_zero": {
+							"type": "string"
+						},
+						"locked_two": {
+							"type": "string"
+						},
+						"locked_few": {
+							"type": "string"
+						},
+						"locked_many": {
+							"type": "string"
+						},
+						"locked_other": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -47214,6 +47232,27 @@
 								"invalid": {
 									"type": "string"
 								},
+								"locked_one": {
+									"type": "string"
+								},
+								"locked_zero": {
+									"type": "string"
+								},
+								"locked_two": {
+									"type": "string"
+								},
+								"locked_few": {
+									"type": "string"
+								},
+								"locked_many": {
+									"type": "string"
+								},
+								"locked_other": {
+									"type": "string"
+								},
+								"expired": {
+									"type": "string"
+								},
 								"trustDevice": {
 									"type": "string"
 								},
@@ -47236,6 +47275,7 @@
 								"recoveryHint",
 								"recoveryCode",
 								"invalid",
+								"expired",
 								"trustDevice",
 								"useRecovery",
 								"useApp",

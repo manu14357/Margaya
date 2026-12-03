@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { signInErrorMessage } from "@/lib/sign-in-error";
+import { lockedMinutes, signInErrorMessage } from "@/lib/sign-in-error";
 import { toast } from "@/lib/toast";
 import { TwoFactorChallenge } from "./two-factor-challenge";
 
@@ -63,6 +63,14 @@ export function SignInForm({
       });
 
       if (result.error) {
+        // Stays under the field while the person waits, unlike a toast.
+        const minutes = lockedMinutes(result.error);
+        if (minutes !== null) {
+          form.setError("password", {
+            message: t("auth:signInForm.locked", { count: minutes }),
+          });
+          return;
+        }
         toast.error(
           signInErrorMessage(
             result.error,

@@ -133,6 +133,11 @@ import {
   roleCeilingError,
   splitRoles,
 } from "./utils/role-ceiling";
+import {
+  afterSignInLockout,
+  enforceSignInLockout,
+  type LockoutBeforeContext,
+} from "./utils/sign-in-lockout-hooks";
 import { enforceSignInPolicy, sessionTimingOf } from "./utils/sign-in-policy";
 import { enforceTwoFactorRequirement } from "./utils/two-factor-policy";
 import { authCaptchaPaths, verifyTurnstile } from "./utils/verify-turnstile";
@@ -1066,6 +1071,17 @@ function createAuthInstance(
           });
         }
 
+        // Before the policy below, which checks a password in one case.
+        await enforceSignInLockout(
+          ctx as unknown as LockoutBeforeContext,
+          async () =>
+            Boolean(
+              await getSessionFromCtx(ctx, { disableRefresh: true }).catch(
+                () => null,
+              ),
+            ),
+        );
+
         // The required provider, allowed domains for invitations, and no
         // email link or code sign-in for accounts with two-factor on. A
         // Response answers like a success without doing anything.
@@ -1276,6 +1292,7 @@ function createAuthInstance(
             );
           },
         );
+        await afterSignInLockout(ctx);
 
         // Leaving runs the same follow-up as an admin removing the member;
         // Better Auth calls afterRemoveMember only for the latter.

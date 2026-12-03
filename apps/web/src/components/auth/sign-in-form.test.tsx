@@ -23,7 +23,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    // A count shows after the key, so tests can read the wait.
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key}:${options.count}`,
+  }),
 }));
 vi.mock("@/lib/auth-client", () => ({
   authClient: {
@@ -140,5 +144,109 @@ describe("a banned account", () => {
         "accountSecurity:platform.challenge.invalid",
       ),
     );
+  });
+});
+
+// The server refuses further attempts for an account for a while after too
+// many wrong passwords or codes, and says how long (retryAfter, in seconds).
+describe("an account that has to wait", () => {
+  const locked = (retryAfter?: number) => ({
+    data: null,
+    error: {
+      code: "SIGN_IN_LOCKED",
+      message: "Too many failed attempts. Try again in 2 minutes.",
+      status: 429,
+      retryAfter,
+    },
+  });
+
+  it("is told how long under the password field, not in a toast", async () => {
+    auth.signInEmail.mockResolvedValue(locked(95));
+    render(<SignInForm onSuccess={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("auth:forms.email"), {
+      target: { value: "ada@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("auth:forms.password"), {
+      target: { value: "a wrong guess" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signInForm.signIn" }),
+    );
+
+    expect(
+      await screen.findByText("auth:signInForm.locked:2"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("auth:forms.password")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("is told how long at the two-factor step", async () => {
+    auth.verifyTotp
+      .mockResolvedValueOnce(locked(60))
+      .mockResolvedValueOnce(locked())
+      .mockResolvedValueOnce({
+        data: null,
+        error: { code: "ACCOUNT_TEMPORARILY_LOCKED", message: "Locked" },
+      });
+    render(<TwoFactorChallenge onSuccess={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.change(
+      screen.getByLabelText("accountSecurity:platform.twoFactor.code"),
+      { target: { value: "123456" } },
+    );
+    const verify = screen.getByRole("button", {
+      name: "accountSecurity:platform.twoFactor.verify",
+    });
+
+    fireEvent.click(verify);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "accountSecurity:platform.challenge.locked:1",
+    );
+    // No wait in the answer: at least a minute.
+    fireEvent.click(verify);
+    await waitFor(() => expect(auth.verifyTotp).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "accountSecurity:platform.challenge.locked:1",
+    );
+    // Better Auth's own lock gives no time; it lasts 15 minutes.
+    fireEvent.click(verify);
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "accountSecurity:platform.challenge.locked:15",
+      ),
+    );
+  });
+
+  it("is sent back to sign-in once the code step can no longer finish", async () => {
+    for (const code of [
+      "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE",
+      "INVALID_TWO_FACTOR_COOKIE",
+    ]) {
+      auth.verifyTotp.mockResolvedValueOnce({
+        data: null,
+        error: { code, message: "English from the server" },
+      });
+      render(<TwoFactorChallenge onSuccess={vi.fn()} onBack={vi.fn()} />);
+      fireEvent.change(
+        screen.getByLabelText("accountSecurity:platform.twoFactor.code"),
+        { target: { value: "123456" } },
+      );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "accountSecurity:platform.twoFactor.verify",
+        }),
+      );
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "accountSecurity:platform.challenge.expired",
+      );
+      expect(
+        screen.getByRole("button", {
+          name: "accountSecurity:platform.challenge.back",
+        }),
+      ).toBeInTheDocument();
+      cleanup();
+    }
   });
 });
