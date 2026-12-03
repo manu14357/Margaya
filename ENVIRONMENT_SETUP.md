@@ -157,7 +157,9 @@ When SMTP is configured, the sign-in screen also offers "Forgot password?" (whil
 
 #### Sign-in rate limiting
 
-- `AUTH_RATE_LIMIT_ENABLED` - Per-IP limits on sign-in, email codes, magic links, password reset and password change (default: `true`). Set to `false` only for test environments. The counts live in memory in each API instance and reset on restart; with several API replicas each counts separately. Behind a reverse proxy, set `TRUSTED_PROXIES` so clients are counted by their own address rather than the proxy's. Margaya logs a warning when requests come through a private address that `TRUSTED_PROXIES` doesn't list.
+- `AUTH_RATE_LIMIT_ENABLED` - Per-IP limits on sign-in, sign-up, guest sessions, email codes, magic links, password reset and password change (default: `true`). Set to `false` only for test environments. The counts live in memory in each API instance and reset on restart; with several API replicas each counts separately. Behind a reverse proxy, set `TRUSTED_PROXIES` so clients are counted by their own address rather than the proxy's. Margaya logs a warning when requests come through a private address that `TRUSTED_PROXIES` doesn't list.
+- `AUTH_RATE_LIMIT_SIGN_UP_MAX` - New accounts one client IP may create per minute through password sign-up (default: `3`). A whole number from 1 to 600; any other value keeps the default and logs a warning.
+- `AUTH_RATE_LIMIT_GUEST_MAX` - Guest sessions one client IP may start per minute (default: `3`). Same range. Raise either one when many people sign up from one address, such as an office or a classroom behind one router.
 
 #### Security hardening
 
@@ -208,7 +210,7 @@ Commands: `list-admins`, `promote-admin <email>`, `demote-admin <email>` (never 
 
 Hosted multi-tenant instances should enable the cloud abuse gates. Self-hosted instances can leave these unset.
 
-- `MARGAYA_CLOUD` - Set to `true` to enable cloud-only protections: disposable-email signup block, Turnstile captcha enforcement, guest-account invite block, and tightened rate limits on `/sign-up/email` and `/organization/invite-member`.
+- `MARGAYA_CLOUD` - Set to `true` to enable cloud-only protections: disposable-email signup block, Turnstile captcha enforcement, guest-account invite block, and a tightened rate limit on `/organization/invite-member`.
 - `TURNSTILE_SECRET_KEY` - Cloudflare Turnstile secret key (API container, server-side verification). When unset, captcha verification is skipped.
 - `MARGAYA_TURNSTILE_SITE_KEY` - Cloudflare Turnstile site key, on the **web container**. The production web image bakes the literal placeholder `MARGAYA_TURNSTILE_SITE_KEY` into the bundle; `apps/web/env.sh` swaps it for the runtime value when the container starts.
 - `VITE_TURNSTILE_SITE_KEY` - Local dev only. Set in `apps/web/.env` when running `pnpm dev`; Vite reads this at build/dev time. Not used in the production image.

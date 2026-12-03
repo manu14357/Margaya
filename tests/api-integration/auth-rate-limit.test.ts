@@ -30,6 +30,22 @@ describe("auth rate limiting (on by default)", () => {
     expect(statuses.slice(10)).toEqual([429, 429]);
   });
 
+  it("answers 429 to a burst of sign-ups on a self-hosted install", async () => {
+    const { app } = createApp();
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const response = await authPost(app, "/sign-up/email", {
+        name: `Burst ${attempt}`,
+        email: `sign-up-burst-${attempt}@example.com`,
+        password: "correct horse battery staple",
+      });
+      statuses.push(response.status);
+    }
+
+    expect(process.env.MARGAYA_CLOUD).not.toBe("true");
+    expect(statuses).toEqual([200, 200, 200, 429, 429]);
+  });
+
   it("does not limit reading the session", async () => {
     const { app } = createApp();
     for (let attempt = 0; attempt < 110; attempt++) {

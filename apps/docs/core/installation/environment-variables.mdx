@@ -201,10 +201,12 @@ Name | Description | Default |
 
 Name | Description | Default |
 --- | --- | --- |
-| `AUTH_RATE_LIMIT_ENABLED` | Per client IP limits on the sign-in endpoints: password sign-in (10 per minute), email codes (5 sends and 10 checks per minute), magic links, password reset requests (3 per minute) and password changes (5 per minute). Other auth requests share a looser limit of 100 per 10 seconds; reading the session is never limited. An address over a limit gets HTTP 429 until its window passes. Set to `false` only for test environments that sign in many times from one address. | `true` |
+| `AUTH_RATE_LIMIT_ENABLED` | Per client IP limits on the sign-in endpoints: password sign-in (10 per minute), email codes (5 sends and 10 checks per minute), magic links, password reset requests (3 per minute), password changes (5 per minute), and new accounts and guest sessions (3 per minute each, see below). Other auth requests share a looser limit of 100 per 10 seconds; reading the session is never limited. An address over a limit gets HTTP 429 until its window passes. Set to `false` only for test environments that sign in many times from one address. | `true` |
+| `AUTH_RATE_LIMIT_SIGN_UP_MAX` | New accounts one client IP may create per minute through password sign-up. A whole number from 1 to 600; any other value keeps the default and logs a warning. | `3` |
+| `AUTH_RATE_LIMIT_GUEST_MAX` | Guest sessions one client IP may start per minute. Same range as above. | `3` |
 
 <Note>
-  The counts are kept in memory by each API instance: they reset when the server restarts, and with several replicas each counts on its own (Redis is not used). Behind a reverse proxy, set `TRUSTED_PROXIES` so that each client is counted by its own address; otherwise every request appears to come from the proxy and shares one limit. `MARGAYA_CLOUD=true` adds stricter limits on sign-up and invitations.
+  The counts are kept in memory by each API instance: they reset when the server restarts, and with several replicas each counts on its own (Redis is not used). Behind a reverse proxy, set `TRUSTED_PROXIES` so that each client is counted by its own address; otherwise every request appears to come from the proxy and shares one limit, and three sign-ups a minute is then the limit for the whole server. Raise `AUTH_RATE_LIMIT_SIGN_UP_MAX` or `AUTH_RATE_LIMIT_GUEST_MAX` when many people really do sign up from one address, such as an office or a classroom behind one router. `MARGAYA_CLOUD=true` adds a stricter limit on invitations.
 </Note>
 
 ### Notifications

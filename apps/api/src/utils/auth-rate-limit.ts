@@ -31,11 +31,59 @@ const credentialRules: Record<string, RateLimitRule> = {
   "/desktop/token": { window: 60, max: 10 },
 };
 
-// The stricter sign-up and invite limits answer abuse seen on the hosted
-// service; self-hosted instances keep Better Auth's defaults for these.
+const DEFAULT_SIGN_UP_MAX = 3;
+const DEFAULT_GUEST_MAX = 3;
+// The general limit (100 per 10 seconds) taken over a minute; a higher value
+// would make these paths looser than every other one.
+const ACCOUNT_CREATION_MAX_CEILING = 600;
+
+/**
+ * A per-minute limit from the environment: a whole number from 1 to 600.
+ * Anything else keeps the default, with a warning.
+ */
+export function accountCreationMax(
+  name: string,
+  value: string | undefined,
+  fallback: number,
+): number {
+  const raw = value?.trim();
+  if (!raw) return fallback;
+  const max = Number(raw);
+  if (/^\d+$/.test(raw) && max >= 1 && max <= ACCOUNT_CREATION_MAX_CEILING) {
+    return max;
+  }
+  console.warn(
+    `${name} must be a whole number from 1 to ${ACCOUNT_CREATION_MAX_CEILING}; using ${fallback}.`,
+  );
+  return fallback;
+}
+
+// New accounts and guest sessions: each one writes a user row, so an open
+// install is as exposed to floods of them as the hosted service is.
+function accountCreationRules(): Record<string, RateLimitRule> {
+  return {
+    "/sign-up/email": {
+      window: 60,
+      max: accountCreationMax(
+        "AUTH_RATE_LIMIT_SIGN_UP_MAX",
+        process.env.AUTH_RATE_LIMIT_SIGN_UP_MAX,
+        DEFAULT_SIGN_UP_MAX,
+      ),
+    },
+    "/sign-in/anonymous": {
+      window: 60,
+      max: accountCreationMax(
+        "AUTH_RATE_LIMIT_GUEST_MAX",
+        process.env.AUTH_RATE_LIMIT_GUEST_MAX,
+        DEFAULT_GUEST_MAX,
+      ),
+    },
+  };
+}
+
+// Answers invitation abuse seen on the hosted service. A self-hosted admin
+// inviting a whole team at once keeps the general limit.
 const cloudOnlyRules: Record<string, RateLimitRule> = {
-  "/sign-up/email": { window: 60, max: 3 },
-  "/sign-in/anonymous": { window: 60, max: 3 },
   "/organization/invite-member": { window: 60, max: 5 },
 };
 
@@ -57,6 +105,7 @@ export function authRateLimitConfig() {
       // caller's own role, so there is nothing to guess.
       "/organization/has-permission": false as const,
       ...credentialRules,
+      ...accountCreationRules(),
       ...(isCloud() ? cloudOnlyRules : {}),
     },
   };
