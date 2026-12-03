@@ -1541,6 +1541,19 @@
 			"toastError": "Failed to update the time zone",
 			"loadError": "Couldn't load the time zone. Reload the page to try again."
 		},
+		"workingDays": {
+			"label": "Working days",
+			"hint": "Repeating tasks that skip non-working days move to the next working day.",
+			"holidaysLabel": "Holidays",
+			"holidaysHint": "Days off for the whole workspace, such as public holidays.",
+			"holidayDate": "Holiday date",
+			"addHoliday": "Add",
+			"removeHoliday": "Remove {{date}}",
+			"noHolidays": "No holidays added",
+			"toastUpdated": "Working days updated",
+			"toastError": "Failed to update the working days",
+			"loadError": "Couldn't load the working days. Reload the page to try again."
+		},
 		"projectAccess": {
 			"title": "Access",
 			"subtitle": "Who can see and work in this project.",
@@ -5123,6 +5136,48 @@
 			"interval": "Every",
 			"weekdays": "On these days",
 			"monthDay": "Day of the month",
+			"monthMode": {
+				"label": "On",
+				"day": "Day",
+				"weekday": "A weekday of the month",
+				"weekdayName": "Weekday",
+				"week": "Which one in the month"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1st {{weekday}}",
+					"feminine": "1st {{weekday}}",
+					"neuter": "1st {{weekday}}"
+				},
+				"second": {
+					"masculine": "2nd {{weekday}}",
+					"feminine": "2nd {{weekday}}",
+					"neuter": "2nd {{weekday}}"
+				},
+				"third": {
+					"masculine": "3rd {{weekday}}",
+					"feminine": "3rd {{weekday}}",
+					"neuter": "3rd {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4th {{weekday}}",
+					"feminine": "4th {{weekday}}",
+					"neuter": "4th {{weekday}}"
+				},
+				"last": {
+					"masculine": "last {{weekday}}",
+					"feminine": "last {{weekday}}",
+					"neuter": "last {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Skip non-working days",
+				"hint": "If it falls on a weekend or a holiday, it moves to the next working day."
+			},
+			"resetSubtasks": {
+				"label": "Start the sub-tasks again",
+				"hint": "The next task gets a new, open copy of this task's sub-tasks."
+			},
 			"trigger": {
 				"label": "Create the next one",
 				"completion": "When this one is completed",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Every {{count}} months on day {{day}}",
 				"yearly_one": "Every year on {{date}}",
 				"yearly_other": "Every {{count}} years on {{date}}",
+				"monthlyNth_one": "Every month on the {{day}}",
+				"monthlyNth_other": "Every {{count}} months on the {{day}}",
+				"yearlyNth_one": "Every year on the {{day}} of {{month}}",
+				"yearlyNth_other": "Every {{count}} years on the {{day}} of {{month}}",
 				"until": "{{summary}}, until {{date}}",
 				"times_one": "{{summary}}, {{count}} time",
 				"times_other": "{{summary}}, {{count}} times"

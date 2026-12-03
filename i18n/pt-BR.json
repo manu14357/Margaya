@@ -3757,6 +3757,19 @@
 			"workspaceHint": "Define o que é \"hoje\" para ciclos, automações e análises. Os espaços de trabalho existentes começam em UTC.",
 			"workspaceLabel": "Fuso horário"
 		},
+		"workingDays": {
+			"label": "Dias úteis",
+			"hint": "As tarefas que se repetem e pulam dias não úteis passam para o próximo dia útil.",
+			"holidaysLabel": "Feriados",
+			"holidaysHint": "Dias de folga para todo o espaço de trabalho, como feriados nacionais.",
+			"holidayDate": "Data do feriado",
+			"addHoliday": "Adicionar",
+			"removeHoliday": "Remover {{date}}",
+			"noHolidays": "Nenhum feriado adicionado",
+			"toastUpdated": "Dias úteis atualizados",
+			"toastError": "Falha ao atualizar os dias úteis",
+			"loadError": "Não foi possível carregar os dias úteis. Recarregue a página para tentar novamente."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Exclusão agendada",
 			"pendingDescription": "Este espaço de trabalho será excluído em {{date}}. Até lá, ele fica somente leitura e você ainda pode abrir e exportar o conteúdo.",
@@ -5211,6 +5224,48 @@
 			"interval": "A cada",
 			"weekdays": "Nestes dias",
 			"monthDay": "Dia do mês",
+			"monthMode": {
+				"label": "Quando",
+				"day": "Dia",
+				"weekday": "Um dia da semana no mês",
+				"weekdayName": "Dia da semana",
+				"week": "Qual do mês"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1º {{weekday}}",
+					"feminine": "1ª {{weekday}}",
+					"neuter": "1º {{weekday}}"
+				},
+				"second": {
+					"masculine": "2º {{weekday}}",
+					"feminine": "2ª {{weekday}}",
+					"neuter": "2º {{weekday}}"
+				},
+				"third": {
+					"masculine": "3º {{weekday}}",
+					"feminine": "3ª {{weekday}}",
+					"neuter": "3º {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4º {{weekday}}",
+					"feminine": "4ª {{weekday}}",
+					"neuter": "4º {{weekday}}"
+				},
+				"last": {
+					"masculine": "último {{weekday}}",
+					"feminine": "última {{weekday}}",
+					"neuter": "último {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Pular dias não úteis",
+				"hint": "Se cair em um fim de semana ou feriado, passa para o próximo dia útil."
+			},
+			"resetSubtasks": {
+				"label": "Reiniciar as subtarefas",
+				"hint": "A próxima tarefa recebe uma cópia nova e aberta das subtarefas desta tarefa."
+			},
 			"trigger": {
 				"label": "Criar a próxima",
 				"completion": "Quando esta for concluída",
@@ -5237,6 +5292,12 @@
 				"yearly_one": "Todo ano em {{date}}",
 				"yearly_many": "A cada {{count}} anos em {{date}}",
 				"yearly_other": "A cada {{count}} anos em {{date}}",
+				"monthlyNth_one": "Todo mês: {{day}}",
+				"monthlyNth_many": "A cada {{count}} meses: {{day}}",
+				"monthlyNth_other": "A cada {{count}} meses: {{day}}",
+				"yearlyNth_one": "Todo ano: {{day}} de {{month}}",
+				"yearlyNth_many": "A cada {{count}} anos: {{day}} de {{month}}",
+				"yearlyNth_other": "A cada {{count}} anos: {{day}} de {{month}}",
 				"until": "{{summary}}, até {{date}}",
 				"times_one": "{{summary}}, {{count}} vez",
 				"times_many": "{{summary}}, {{count}} vezes",

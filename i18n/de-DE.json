@@ -3686,6 +3686,19 @@
 			"workspaceHint": "Legt fest, was „heute“ für Zyklen, Automatisierungen und Analysen bedeutet. Bestehende Workspaces starten mit UTC.",
 			"workspaceLabel": "Zeitzone"
 		},
+		"workingDays": {
+			"label": "Arbeitstage",
+			"hint": "Wiederkehrende Aufgaben, die arbeitsfreie Tage überspringen, rücken auf den nächsten Arbeitstag.",
+			"holidaysLabel": "Feiertage",
+			"holidaysHint": "Freie Tage für den gesamten Workspace, zum Beispiel gesetzliche Feiertage.",
+			"holidayDate": "Datum des Feiertags",
+			"addHoliday": "Hinzufügen",
+			"removeHoliday": "{{date}} entfernen",
+			"noHolidays": "Keine Feiertage hinzugefügt",
+			"toastUpdated": "Arbeitstage aktualisiert",
+			"toastError": "Arbeitstage konnten nicht aktualisiert werden",
+			"loadError": "Die Arbeitstage konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Zur Löschung vorgemerkt",
 			"pendingDescription": "Dieser Workspace wird am {{date}} gelöscht. Bis dahin ist er schreibgeschützt; du kannst seine Inhalte weiterhin öffnen und exportieren.",
@@ -5123,6 +5136,48 @@
 			"interval": "Alle",
 			"weekdays": "An diesen Tagen",
 			"monthDay": "Tag des Monats",
+			"monthMode": {
+				"label": "Wann",
+				"day": "Tag",
+				"weekday": "Ein Wochentag im Monat",
+				"weekdayName": "Wochentag",
+				"week": "Welcher im Monat"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1. {{weekday}}",
+					"feminine": "1. {{weekday}}",
+					"neuter": "1. {{weekday}}"
+				},
+				"second": {
+					"masculine": "2. {{weekday}}",
+					"feminine": "2. {{weekday}}",
+					"neuter": "2. {{weekday}}"
+				},
+				"third": {
+					"masculine": "3. {{weekday}}",
+					"feminine": "3. {{weekday}}",
+					"neuter": "3. {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4. {{weekday}}",
+					"feminine": "4. {{weekday}}",
+					"neuter": "4. {{weekday}}"
+				},
+				"last": {
+					"masculine": "letzter {{weekday}}",
+					"feminine": "letzter {{weekday}}",
+					"neuter": "letzter {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Arbeitsfreie Tage überspringen",
+				"hint": "Fällt der Termin auf ein Wochenende oder einen Feiertag, rückt er auf den nächsten Arbeitstag."
+			},
+			"resetSubtasks": {
+				"label": "Teilaufgaben neu starten",
+				"hint": "Die nächste Aufgabe erhält eine neue, offene Kopie der Teilaufgaben dieser Aufgabe."
+			},
 			"trigger": {
 				"label": "Nächste Aufgabe erstellen",
 				"completion": "Wenn diese erledigt ist",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Alle {{count}} Monate am {{day}}.",
 				"yearly_one": "Jedes Jahr am {{date}}",
 				"yearly_other": "Alle {{count}} Jahre am {{date}}",
+				"monthlyNth_one": "Jeden Monat: {{day}}",
+				"monthlyNth_other": "Alle {{count}} Monate: {{day}}",
+				"yearlyNth_one": "Jedes Jahr: {{day}} im {{month}}",
+				"yearlyNth_other": "Alle {{count}} Jahre: {{day}} im {{month}}",
 				"until": "{{summary}}, bis {{date}}",
 				"times_one": "{{summary}}, {{count}}-mal",
 				"times_other": "{{summary}}, {{count}}-mal"

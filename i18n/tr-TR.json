@@ -3686,6 +3686,19 @@
 			"workspaceHint": "Döngüler, otomasyonlar ve analizler için \"bugün\"ü belirler. Mevcut çalışma alanları UTC ile başlar.",
 			"workspaceLabel": "Saat dilimi"
 		},
+		"workingDays": {
+			"label": "Çalışma günleri",
+			"hint": "Çalışılmayan günleri atlayan tekrarlanan görevler sonraki çalışma gününe kayar.",
+			"holidaysLabel": "Tatiller",
+			"holidaysHint": "Resmî tatiller gibi, tüm çalışma alanı için geçerli tatil günleri.",
+			"holidayDate": "Tatil tarihi",
+			"addHoliday": "Ekle",
+			"removeHoliday": "{{date}} tarihini kaldır",
+			"noHolidays": "Tatil eklenmedi",
+			"toastUpdated": "Çalışma günleri güncellendi",
+			"toastError": "Çalışma günleri güncellenemedi",
+			"loadError": "Çalışma günleri yüklenemedi. Tekrar denemek için sayfayı yenileyin."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Silinmesi planlandı",
 			"pendingDescription": "Bu çalışma alanı {{date}} tarihinde silinecek. O zamana kadar salt okunurdur; içeriğini açmaya ve dışa aktarmaya devam edebilirsiniz.",
@@ -5123,6 +5136,48 @@
 			"interval": "Aralık",
 			"weekdays": "Bu günlerde",
 			"monthDay": "Ayın günü",
+			"monthMode": {
+				"label": "Ne zaman",
+				"day": "Gün",
+				"weekday": "Ayın bir hafta günü",
+				"weekdayName": "Haftanın günü",
+				"week": "Ayın kaçıncısı"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1. {{weekday}}",
+					"feminine": "1. {{weekday}}",
+					"neuter": "1. {{weekday}}"
+				},
+				"second": {
+					"masculine": "2. {{weekday}}",
+					"feminine": "2. {{weekday}}",
+					"neuter": "2. {{weekday}}"
+				},
+				"third": {
+					"masculine": "3. {{weekday}}",
+					"feminine": "3. {{weekday}}",
+					"neuter": "3. {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4. {{weekday}}",
+					"feminine": "4. {{weekday}}",
+					"neuter": "4. {{weekday}}"
+				},
+				"last": {
+					"masculine": "son {{weekday}}",
+					"feminine": "son {{weekday}}",
+					"neuter": "son {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Çalışılmayan günleri atla",
+				"hint": "Hafta sonuna veya tatile denk gelirse sonraki çalışma gününe kayar."
+			},
+			"resetSubtasks": {
+				"label": "Alt görevleri yeniden başlat",
+				"hint": "Sonraki görev, bu görevin alt görevlerinin yeni ve açık bir kopyasını alır."
+			},
 			"trigger": {
 				"label": "Sonrakini oluştur",
 				"completion": "Bu tamamlandığında",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Her {{count}} ayda bir, ayın {{day}}. günü",
 				"yearly_one": "Her yıl {{date}}",
 				"yearly_other": "Her {{count}} yılda bir, {{date}}",
+				"monthlyNth_one": "Her ayın {{day}} günü",
+				"monthlyNth_other": "Her {{count}} ayda bir, ayın {{day}} günü",
+				"yearlyNth_one": "Her yıl {{month}} ayının {{day}} günü",
+				"yearlyNth_other": "Her {{count}} yılda bir, {{month}} ayının {{day}} günü",
 				"until": "{{summary}}, {{date}} tarihine kadar",
 				"times_one": "{{summary}}, {{count}} kez",
 				"times_other": "{{summary}}, {{count}} kez"

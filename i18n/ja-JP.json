@@ -3615,6 +3615,19 @@
 			"workspaceHint": "サイクル、自動化、分析における「今日」を決めます。既存のワークスペースは UTC で始まります。",
 			"workspaceLabel": "タイムゾーン"
 		},
+		"workingDays": {
+			"label": "稼働日",
+			"hint": "非稼働日をスキップする繰り返しタスクは、次の稼働日に移動します。",
+			"holidaysLabel": "休日",
+			"holidaysHint": "祝日など、ワークスペース全体の休みの日です。",
+			"holidayDate": "休日の日付",
+			"addHoliday": "追加",
+			"removeHoliday": "{{date}} を削除",
+			"noHolidays": "休日は追加されていません",
+			"toastUpdated": "稼働日を更新しました",
+			"toastError": "稼働日の更新に失敗しました",
+			"loadError": "稼働日を読み込めませんでした。ページを再読み込みしてもう一度お試しください。"
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "削除予定",
 			"pendingDescription": "このワークスペースは {{date}} に削除されます。それまでは読み取り専用ですが、内容を開いたりエクスポートしたりできます。",
@@ -5037,6 +5050,48 @@
 			"interval": "間隔",
 			"weekdays": "曜日",
 			"monthDay": "日付（月内）",
+			"monthMode": {
+				"label": "繰り返す日",
+				"day": "日付",
+				"weekday": "月内の曜日",
+				"weekdayName": "曜日",
+				"week": "月内の何番目か"
+			},
+			"nth": {
+				"first": {
+					"masculine": "第1{{weekday}}",
+					"feminine": "第1{{weekday}}",
+					"neuter": "第1{{weekday}}"
+				},
+				"second": {
+					"masculine": "第2{{weekday}}",
+					"feminine": "第2{{weekday}}",
+					"neuter": "第2{{weekday}}"
+				},
+				"third": {
+					"masculine": "第3{{weekday}}",
+					"feminine": "第3{{weekday}}",
+					"neuter": "第3{{weekday}}"
+				},
+				"fourth": {
+					"masculine": "第4{{weekday}}",
+					"feminine": "第4{{weekday}}",
+					"neuter": "第4{{weekday}}"
+				},
+				"last": {
+					"masculine": "最終{{weekday}}",
+					"feminine": "最終{{weekday}}",
+					"neuter": "最終{{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "非稼働日をスキップ",
+				"hint": "週末や休日に当たる場合は、次の稼働日に移動します。"
+			},
+			"resetSubtasks": {
+				"label": "サブタスクを最初からやり直す",
+				"hint": "次のタスクには、このタスクのサブタスクの新しい未完了のコピーが作成されます。"
+			},
 			"trigger": {
 				"label": "次のタスクを作成するタイミング",
 				"completion": "このタスクの完了時",
@@ -5055,6 +5110,8 @@
 				"weekly_other": "{{count}} 週間ごとの {{days}}",
 				"monthly_other": "{{count}} か月ごとの {{day}} 日",
 				"yearly_other": "{{count}} 年ごとの {{date}}",
+				"monthlyNth_other": "{{count}} か月ごとの {{day}}",
+				"yearlyNth_other": "{{count}} 年ごとの {{month}}の{{day}}",
 				"until": "{{summary}}、{{date}} まで",
 				"times_other": "{{summary}}、{{count}} 回"
 			},

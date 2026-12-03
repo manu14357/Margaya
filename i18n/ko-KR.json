@@ -3615,6 +3615,19 @@
 			"workspaceHint": "사이클, 자동화, 분석에서 '오늘'의 기준이 됩니다. 기존 워크스페이스는 UTC로 시작합니다.",
 			"workspaceLabel": "시간대"
 		},
+		"workingDays": {
+			"label": "근무일",
+			"hint": "휴무일을 건너뛰는 반복 작업은 다음 근무일로 옮겨집니다.",
+			"holidaysLabel": "휴일",
+			"holidaysHint": "공휴일처럼 워크스페이스 전체가 쉬는 날입니다.",
+			"holidayDate": "휴일 날짜",
+			"addHoliday": "추가",
+			"removeHoliday": "{{date}} 제거",
+			"noHolidays": "추가된 휴일이 없습니다",
+			"toastUpdated": "근무일이 업데이트되었습니다",
+			"toastError": "근무일을 업데이트하지 못했습니다",
+			"loadError": "근무일을 불러오지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "삭제 예약됨",
 			"pendingDescription": "이 워크스페이스는 {{date}}에 삭제됩니다. 그때까지는 읽기 전용이지만, 내용을 계속 열고 내보낼 수 있습니다.",
@@ -5037,6 +5050,48 @@
 			"interval": "간격",
 			"weekdays": "반복 요일",
 			"monthDay": "날짜(월 기준)",
+			"monthMode": {
+				"label": "반복 날짜",
+				"day": "날짜",
+				"weekday": "매월 특정 요일",
+				"weekdayName": "요일",
+				"week": "월 중 몇 번째"
+			},
+			"nth": {
+				"first": {
+					"masculine": "첫 번째 {{weekday}}",
+					"feminine": "첫 번째 {{weekday}}",
+					"neuter": "첫 번째 {{weekday}}"
+				},
+				"second": {
+					"masculine": "두 번째 {{weekday}}",
+					"feminine": "두 번째 {{weekday}}",
+					"neuter": "두 번째 {{weekday}}"
+				},
+				"third": {
+					"masculine": "세 번째 {{weekday}}",
+					"feminine": "세 번째 {{weekday}}",
+					"neuter": "세 번째 {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "네 번째 {{weekday}}",
+					"feminine": "네 번째 {{weekday}}",
+					"neuter": "네 번째 {{weekday}}"
+				},
+				"last": {
+					"masculine": "마지막 {{weekday}}",
+					"feminine": "마지막 {{weekday}}",
+					"neuter": "마지막 {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "휴무일 건너뛰기",
+				"hint": "주말이나 휴일과 겹치면 다음 근무일로 옮겨집니다."
+			},
+			"resetSubtasks": {
+				"label": "하위 작업 다시 시작",
+				"hint": "다음 작업에 이 작업의 하위 작업이 열린 상태로 새로 복사됩니다."
+			},
 			"trigger": {
 				"label": "다음 작업 생성 시점",
 				"completion": "이 작업이 완료되면",
@@ -5055,6 +5110,8 @@
 				"weekly_other": "{{count}}주마다 {{days}}",
 				"monthly_other": "{{count}}개월마다 {{day}}일",
 				"yearly_other": "{{count}}년마다 {{date}}",
+				"monthlyNth_other": "{{count}}개월마다 {{day}}",
+				"yearlyNth_other": "{{count}}년마다 {{month}} {{day}}",
 				"until": "{{summary}}, {{date}}까지",
 				"times_other": "{{summary}}, {{count}}회"
 			},

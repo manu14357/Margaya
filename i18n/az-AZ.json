@@ -3686,6 +3686,19 @@
 			"workspaceHint": "Dövrlər, avtomatlaşdırmalar və analitika üçün \"bu günü\" müəyyən edir. Mövcud iş sahələri UTC ilə başlayır.",
 			"workspaceLabel": "Saat qurşağı"
 		},
+		"workingDays": {
+			"label": "İş günləri",
+			"hint": "Qeyri-iş günlərini ötürən təkrarlanan tapşırıqlar növbəti iş gününə keçir.",
+			"holidaysLabel": "Bayram günləri",
+			"holidaysHint": "Bütün iş sahəsi üçün istirahət günləri, məsələn, rəsmi bayramlar.",
+			"holidayDate": "Bayram tarixi",
+			"addHoliday": "Əlavə et",
+			"removeHoliday": "{{date}} tarixini sil",
+			"noHolidays": "Bayram günü əlavə edilməyib",
+			"toastUpdated": "İş günləri yeniləndi",
+			"toastError": "İş günlərini yeniləmək alınmadı",
+			"loadError": "İş günlərini yükləmək mümkün olmadı. Yenidən cəhd etmək üçün səhifəni yeniləyin."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Silinmə planlaşdırılıb",
 			"pendingDescription": "Bu iş sahəsi {{date}} tarixində silinəcək. O vaxta qədər yalnız oxunuş üçündür, lakin məzmununu açmaq və ixrac etmək hələ də mümkündür.",
@@ -5123,6 +5136,48 @@
 			"interval": "Aralıq",
 			"weekdays": "Bu günlərdə",
 			"monthDay": "Ayın günü",
+			"monthMode": {
+				"label": "Nə vaxt",
+				"day": "Gün",
+				"weekday": "Ayın həftə günü",
+				"weekdayName": "Həftənin günü",
+				"week": "Ayda neçənci"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1-ci {{weekday}}",
+					"feminine": "1-ci {{weekday}}",
+					"neuter": "1-ci {{weekday}}"
+				},
+				"second": {
+					"masculine": "2-ci {{weekday}}",
+					"feminine": "2-ci {{weekday}}",
+					"neuter": "2-ci {{weekday}}"
+				},
+				"third": {
+					"masculine": "3-cü {{weekday}}",
+					"feminine": "3-cü {{weekday}}",
+					"neuter": "3-cü {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4-cü {{weekday}}",
+					"feminine": "4-cü {{weekday}}",
+					"neuter": "4-cü {{weekday}}"
+				},
+				"last": {
+					"masculine": "sonuncu {{weekday}}",
+					"feminine": "sonuncu {{weekday}}",
+					"neuter": "sonuncu {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Qeyri-iş günlərini ötür",
+				"hint": "Həftə sonuna və ya bayrama düşərsə, növbəti iş gününə keçir."
+			},
+			"resetSubtasks": {
+				"label": "Alt tapşırıqları yenidən başlat",
+				"hint": "Növbəti tapşırıq bu tapşırığın alt tapşırıqlarının yeni, açıq surətini alır."
+			},
 			"trigger": {
 				"label": "Növbətini yarat",
 				"completion": "Bu tamamlananda",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Hər {{count}} aydan bir, ayın {{day}}-i",
 				"yearly_one": "Hər il {{date}}",
 				"yearly_other": "Hər {{count}} ildən bir, {{date}}",
+				"monthlyNth_one": "Hər ay: {{day}}",
+				"monthlyNth_other": "Hər {{count}} aydan bir: {{day}}",
+				"yearlyNth_one": "Hər il {{month}} ayında: {{day}}",
+				"yearlyNth_other": "Hər {{count}} ildən bir, {{month}} ayında: {{day}}",
 				"until": "{{summary}}, {{date}} tarixinədək",
 				"times_one": "{{summary}}, {{count}} dəfə",
 				"times_other": "{{summary}}, {{count}} dəfə"

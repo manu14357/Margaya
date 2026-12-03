@@ -3587,6 +3587,19 @@
 			"workspaceHint": "साइकल, ऑटोमेशन और एनालिटिक्स के लिए \"आज\" तय करता है। मौजूदा वर्कस्पेस UTC से शुरू होते हैं।",
 			"workspaceLabel": "समय क्षेत्र"
 		},
+		"workingDays": {
+			"label": "कामकाजी दिन",
+			"hint": "गैर-कामकाजी दिन छोड़ने वाले दोहराए जाने वाले कार्य अगले कामकाजी दिन पर चले जाते हैं।",
+			"holidaysLabel": "छुट्टियाँ",
+			"holidaysHint": "पूरे वर्कस्पेस के लिए छुट्टी के दिन, जैसे सार्वजनिक छुट्टियाँ।",
+			"holidayDate": "छुट्टी की तारीख",
+			"addHoliday": "जोड़ें",
+			"removeHoliday": "{{date}} निकालें",
+			"noHolidays": "कोई छुट्टी नहीं जोड़ी गई",
+			"toastUpdated": "कामकाजी दिन अपडेट किए गए",
+			"toastError": "कामकाजी दिन अपडेट करने में विफल",
+			"loadError": "कामकाजी दिन लोड नहीं हो सके। फिर से कोशिश करने के लिए पेज रीलोड करें।"
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "हटाना निर्धारित है",
 			"pendingDescription": "यह वर्कस्पेस {{date}} को हटा दिया जाएगा। तब तक यह केवल पढ़ने के लिए है, लेकिन आप अब भी इसकी सामग्री खोल और एक्सपोर्ट कर सकते हैं।",
@@ -5123,6 +5136,48 @@
 			"interval": "हर",
 			"weekdays": "इन दिनों पर",
 			"monthDay": "महीने का दिन",
+			"monthMode": {
+				"label": "कब",
+				"day": "दिन",
+				"weekday": "महीने में सप्ताह का कोई दिन",
+				"weekdayName": "सप्ताह का दिन",
+				"week": "महीने में कौन-सा"
+			},
+			"nth": {
+				"first": {
+					"masculine": "पहला {{weekday}}",
+					"feminine": "पहला {{weekday}}",
+					"neuter": "पहला {{weekday}}"
+				},
+				"second": {
+					"masculine": "दूसरा {{weekday}}",
+					"feminine": "दूसरा {{weekday}}",
+					"neuter": "दूसरा {{weekday}}"
+				},
+				"third": {
+					"masculine": "तीसरा {{weekday}}",
+					"feminine": "तीसरा {{weekday}}",
+					"neuter": "तीसरा {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "चौथा {{weekday}}",
+					"feminine": "चौथा {{weekday}}",
+					"neuter": "चौथा {{weekday}}"
+				},
+				"last": {
+					"masculine": "आख़िरी {{weekday}}",
+					"feminine": "आख़िरी {{weekday}}",
+					"neuter": "आख़िरी {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "गैर-कामकाजी दिन छोड़ें",
+				"hint": "अगर यह सप्ताहांत या छुट्टी के दिन पड़ता है, तो यह अगले कामकाजी दिन पर चला जाता है।"
+			},
+			"resetSubtasks": {
+				"label": "उप-कार्य फिर से शुरू करें",
+				"hint": "अगले कार्य को इस कार्य के उप-कार्यों की एक नई, खुली कॉपी मिलती है।"
+			},
 			"trigger": {
 				"label": "अगला कार्य बनाएँ",
 				"completion": "जब यह पूरा हो जाए",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "हर {{count}} महीने में, {{day}} तारीख को",
 				"yearly_one": "हर साल {{date}} को",
 				"yearly_other": "हर {{count}} साल में, {{date}} को",
+				"monthlyNth_one": "हर महीने: {{day}}",
+				"monthlyNth_other": "हर {{count}} महीने में: {{day}}",
+				"yearlyNth_one": "हर साल: {{month}} का {{day}}",
+				"yearlyNth_other": "हर {{count}} साल में: {{month}} का {{day}}",
 				"until": "{{summary}}, {{date}} तक",
 				"times_one": "{{summary}}, {{count}} बार",
 				"times_other": "{{summary}}, {{count}} बार"

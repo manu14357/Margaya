@@ -3686,6 +3686,19 @@
 			"workspaceHint": "Καθορίζει τι σημαίνει «σήμερα» για κύκλους, αυτοματισμούς και analytics. Οι υπάρχοντες χώροι εργασίας ξεκινούν με UTC.",
 			"workspaceLabel": "Ζώνη ώρας"
 		},
+		"workingDays": {
+			"label": "Εργάσιμες ημέρες",
+			"hint": "Οι επαναλαμβανόμενες εργασίες που παραλείπουν τις μη εργάσιμες ημέρες μεταφέρονται στην επόμενη εργάσιμη ημέρα.",
+			"holidaysLabel": "Αργίες",
+			"holidaysHint": "Ημέρες αργίας για όλο τον χώρο εργασίας, όπως οι επίσημες αργίες.",
+			"holidayDate": "Ημερομηνία αργίας",
+			"addHoliday": "Προσθήκη",
+			"removeHoliday": "Αφαίρεση {{date}}",
+			"noHolidays": "Δεν έχουν προστεθεί αργίες",
+			"toastUpdated": "Οι εργάσιμες ημέρες ενημερώθηκαν",
+			"toastError": "Αποτυχία ενημέρωσης των εργάσιμων ημερών",
+			"loadError": "Δεν ήταν δυνατή η φόρτωση των εργάσιμων ημερών. Ανανεώστε τη σελίδα για να δοκιμάσετε ξανά."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Προγραμματισμένη διαγραφή",
 			"pendingDescription": "Αυτός ο χώρος εργασίας θα διαγραφεί στις {{date}}. Μέχρι τότε είναι μόνο για ανάγνωση, αλλά μπορείτε ακόμη να ανοίγετε και να εξάγετε το περιεχόμενό του.",
@@ -5123,6 +5136,48 @@
 			"interval": "Κάθε",
 			"weekdays": "Αυτές τις ημέρες",
 			"monthDay": "Ημέρα του μήνα",
+			"monthMode": {
+				"label": "Πότε",
+				"day": "Ημέρα",
+				"weekday": "Μια ημέρα της εβδομάδας μέσα στον μήνα",
+				"weekdayName": "Ημέρα της εβδομάδας",
+				"week": "Ποια μέσα στον μήνα"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1ος {{weekday}}",
+					"feminine": "1η {{weekday}}",
+					"neuter": "1ο {{weekday}}"
+				},
+				"second": {
+					"masculine": "2ος {{weekday}}",
+					"feminine": "2η {{weekday}}",
+					"neuter": "2ο {{weekday}}"
+				},
+				"third": {
+					"masculine": "3ος {{weekday}}",
+					"feminine": "3η {{weekday}}",
+					"neuter": "3ο {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4ος {{weekday}}",
+					"feminine": "4η {{weekday}}",
+					"neuter": "4ο {{weekday}}"
+				},
+				"last": {
+					"masculine": "τελευταίος {{weekday}}",
+					"feminine": "τελευταία {{weekday}}",
+					"neuter": "τελευταίο {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Παράλειψη μη εργάσιμων ημερών",
+				"hint": "Αν πέσει σε Σαββατοκύριακο ή αργία, μεταφέρεται στην επόμενη εργάσιμη ημέρα."
+			},
+			"resetSubtasks": {
+				"label": "Επανεκκίνηση των υποεργασιών",
+				"hint": "Η επόμενη εργασία παίρνει ένα νέο, ανοιχτό αντίγραφο των υποεργασιών αυτής της εργασίας."
+			},
 			"trigger": {
 				"label": "Δημιουργία της επόμενης",
 				"completion": "Όταν ολοκληρωθεί αυτή",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Κάθε {{count}} μήνες στις {{day}}",
 				"yearly_one": "Κάθε χρόνο στις {{date}}",
 				"yearly_other": "Κάθε {{count}} χρόνια στις {{date}}",
+				"monthlyNth_one": "Κάθε μήνα: {{day}}",
+				"monthlyNth_other": "Κάθε {{count}} μήνες: {{day}}",
+				"yearlyNth_one": "Κάθε χρόνο: {{day}} {{month}}",
+				"yearlyNth_other": "Κάθε {{count}} χρόνια: {{day}} {{month}}",
 				"until": "{{summary}}, έως {{date}}",
 				"times_one": "{{summary}}, {{count}} φορά",
 				"times_other": "{{summary}}, {{count}} φορές"

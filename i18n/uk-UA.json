@@ -3828,6 +3828,19 @@
 			"workspaceHint": "Визначає, що вважається «сьогодні» для циклів, автоматизацій та аналітики. Наявні робочі простори спочатку використовують UTC.",
 			"workspaceLabel": "Часовий пояс"
 		},
+		"workingDays": {
+			"label": "Робочі дні",
+			"hint": "Повторювані завдання, які пропускають неробочі дні, переносяться на наступний робочий день.",
+			"holidaysLabel": "Свята",
+			"holidaysHint": "Вихідні дні для всього робочого простору, наприклад державні свята.",
+			"holidayDate": "Дата свята",
+			"addHoliday": "Додати",
+			"removeHoliday": "Вилучити {{date}}",
+			"noHolidays": "Свята не додано",
+			"toastUpdated": "Робочі дні оновлено",
+			"toastError": "Не вдалося оновити робочі дні",
+			"loadError": "Не вдалося завантажити робочі дні. Перезавантажте сторінку, щоб спробувати ще раз."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Видалення заплановано",
 			"pendingDescription": "Цей робочий простір буде видалено {{date}}. До того часу він доступний лише для читання, але його вміст досі можна відкривати й експортувати.",
@@ -5299,6 +5312,48 @@
 			"interval": "Кожні",
 			"weekdays": "У ці дні",
 			"monthDay": "День місяця",
+			"monthMode": {
+				"label": "Коли",
+				"day": "День",
+				"weekday": "День тижня в місяці",
+				"weekdayName": "День тижня",
+				"week": "Який за рахунком у місяці"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1-й {{weekday}}",
+					"feminine": "1-ша {{weekday}}",
+					"neuter": "1-ше {{weekday}}"
+				},
+				"second": {
+					"masculine": "2-й {{weekday}}",
+					"feminine": "2-га {{weekday}}",
+					"neuter": "2-ге {{weekday}}"
+				},
+				"third": {
+					"masculine": "3-й {{weekday}}",
+					"feminine": "3-тя {{weekday}}",
+					"neuter": "3-тє {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4-й {{weekday}}",
+					"feminine": "4-та {{weekday}}",
+					"neuter": "4-те {{weekday}}"
+				},
+				"last": {
+					"masculine": "останній {{weekday}}",
+					"feminine": "остання {{weekday}}",
+					"neuter": "останнє {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Пропускати неробочі дні",
+				"hint": "Якщо дата припадає на вихідний або свято, вона переноситься на наступний робочий день."
+			},
+			"resetSubtasks": {
+				"label": "Починати підзавдання заново",
+				"hint": "Наступне завдання отримує нову відкриту копію підзавдань цього завдання."
+			},
 			"trigger": {
 				"label": "Створювати наступне",
 				"completion": "Коли це буде виконано",
@@ -5329,6 +5384,14 @@
 				"yearly_few": "Кожні {{count}} роки, {{date}}",
 				"yearly_many": "Кожні {{count}} років, {{date}}",
 				"yearly_other": "Кожні {{count}} року, {{date}}",
+				"monthlyNth_one": "Щомісяця: {{day}}",
+				"monthlyNth_few": "Кожні {{count}} місяці: {{day}}",
+				"monthlyNth_many": "Кожні {{count}} місяців: {{day}}",
+				"monthlyNth_other": "Кожні {{count}} місяця: {{day}}",
+				"yearlyNth_one": "Щороку: {{day}} {{month}}",
+				"yearlyNth_few": "Кожні {{count}} роки: {{day}} {{month}}",
+				"yearlyNth_many": "Кожні {{count}} років: {{day}} {{month}}",
+				"yearlyNth_other": "Кожні {{count}} року: {{day}} {{month}}",
 				"until": "{{summary}}, до {{date}}",
 				"times_one": "{{summary}}, {{count}} раз",
 				"times_few": "{{summary}}, {{count}} рази",

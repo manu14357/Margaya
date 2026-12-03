@@ -5175,6 +5175,19 @@
 			"workspaceHint": "Określa, co oznacza „dzisiaj” dla cykli, automatyzacji i analityki. Istniejące obszary robocze zaczynają od UTC.",
 			"workspaceLabel": "Strefa czasowa"
 		},
+		"workingDays": {
+			"label": "Dni robocze",
+			"hint": "Powtarzane zadania, które pomijają dni wolne od pracy, przechodzą na następny dzień roboczy.",
+			"holidaysLabel": "Święta",
+			"holidaysHint": "Dni wolne dla całego obszaru roboczego, na przykład święta państwowe.",
+			"holidayDate": "Data święta",
+			"addHoliday": "Dodaj",
+			"removeHoliday": "Usuń {{date}}",
+			"noHolidays": "Nie dodano żadnych świąt",
+			"toastUpdated": "Dni robocze zaktualizowane",
+			"toastError": "Nie udało się zaktualizować dni roboczych",
+			"loadError": "Nie udało się wczytać dni roboczych. Odśwież stronę, aby spróbować ponownie."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Zaplanowano usunięcie",
 			"pendingDescription": "Ten obszar roboczy zostanie usunięty {{date}}. Do tego czasu jest tylko do odczytu, ale nadal można otwierać i eksportować jego zawartość.",
@@ -5746,6 +5759,48 @@
 			"interval": "Co",
 			"weekdays": "W te dni",
 			"monthDay": "Dzień miesiąca",
+			"monthMode": {
+				"label": "Kiedy",
+				"day": "Dzień",
+				"weekday": "Dzień tygodnia w miesiącu",
+				"weekdayName": "Dzień tygodnia",
+				"week": "Który w miesiącu"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1. {{weekday}}",
+					"feminine": "1. {{weekday}}",
+					"neuter": "1. {{weekday}}"
+				},
+				"second": {
+					"masculine": "2. {{weekday}}",
+					"feminine": "2. {{weekday}}",
+					"neuter": "2. {{weekday}}"
+				},
+				"third": {
+					"masculine": "3. {{weekday}}",
+					"feminine": "3. {{weekday}}",
+					"neuter": "3. {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4. {{weekday}}",
+					"feminine": "4. {{weekday}}",
+					"neuter": "4. {{weekday}}"
+				},
+				"last": {
+					"masculine": "ostatni {{weekday}}",
+					"feminine": "ostatnia {{weekday}}",
+					"neuter": "ostatnie {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Pomijaj dni wolne od pracy",
+				"hint": "Jeśli termin wypada w weekend lub święto, przechodzi na następny dzień roboczy."
+			},
+			"resetSubtasks": {
+				"label": "Zaczynaj podzadania od nowa",
+				"hint": "Następne zadanie dostaje nową, otwartą kopię podzadań tego zadania."
+			},
 			"trigger": {
 				"label": "Utwórz następne",
 				"completion": "Po ukończeniu tego",
@@ -5776,6 +5831,14 @@
 				"yearly_few": "Co {{count}} lata, {{date}}",
 				"yearly_many": "Co {{count}} lat, {{date}}",
 				"yearly_other": "Co {{count}} roku, {{date}}",
+				"monthlyNth_one": "Co miesiąc: {{day}}",
+				"monthlyNth_few": "Co {{count}} miesiące: {{day}}",
+				"monthlyNth_many": "Co {{count}} miesięcy: {{day}}",
+				"monthlyNth_other": "Co {{count}} miesiąca: {{day}}",
+				"yearlyNth_one": "Co rok: {{day}} {{month}}",
+				"yearlyNth_few": "Co {{count}} lata: {{day}} {{month}}",
+				"yearlyNth_many": "Co {{count}} lat: {{day}} {{month}}",
+				"yearlyNth_other": "Co {{count}} roku: {{day}} {{month}}",
 				"until": "{{summary}}, do {{date}}",
 				"times_one": "{{summary}}, {{count}} raz",
 				"times_few": "{{summary}}, {{count}} razy",

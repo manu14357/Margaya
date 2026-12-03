@@ -3587,6 +3587,19 @@
 			"workspaceHint": "Одредува што е „денес“ за циклуси, автоматизации и аналитика. Постоечките работни простори почнуваат со UTC.",
 			"workspaceLabel": "Временска зона"
 		},
+		"workingDays": {
+			"label": "Работни денови",
+			"hint": "Задачите што се повторуваат и ги прескокнуваат неработните денови се поместуваат на следниот работен ден.",
+			"holidaysLabel": "Празници",
+			"holidaysHint": "Слободни денови за целиот работен простор, како државните празници.",
+			"holidayDate": "Датум на празникот",
+			"addHoliday": "Додади",
+			"removeHoliday": "Отстрани {{date}}",
+			"noHolidays": "Нема додадени празници",
+			"toastUpdated": "Работните денови се ажурирани",
+			"toastError": "Не успеа ажурирањето на работните денови",
+			"loadError": "Не успеавме да ги вчитаме работните денови. Освежи ја страницата за да се обидеш повторно."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Бришењето е закажано",
 			"pendingDescription": "Овој работен простор ќе биде избришан на {{date}}. Дотогаш е само за читање, но неговата содржина сè уште може да се отвора и извезува.",
@@ -5123,6 +5136,48 @@
 			"interval": "Секои",
 			"weekdays": "Во овие денови",
 			"monthDay": "Ден во месецот",
+			"monthMode": {
+				"label": "Кога",
+				"day": "Ден",
+				"weekday": "Ден од неделата во месецот",
+				"weekdayName": "Ден од неделата",
+				"week": "Кој по ред во месецот"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1-ви {{weekday}}",
+					"feminine": "1-ва {{weekday}}",
+					"neuter": "1-во {{weekday}}"
+				},
+				"second": {
+					"masculine": "2-ри {{weekday}}",
+					"feminine": "2-ра {{weekday}}",
+					"neuter": "2-ро {{weekday}}"
+				},
+				"third": {
+					"masculine": "3-ти {{weekday}}",
+					"feminine": "3-та {{weekday}}",
+					"neuter": "3-то {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4-ти {{weekday}}",
+					"feminine": "4-та {{weekday}}",
+					"neuter": "4-то {{weekday}}"
+				},
+				"last": {
+					"masculine": "последен {{weekday}}",
+					"feminine": "последна {{weekday}}",
+					"neuter": "последно {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Прескокнувај ги неработните денови",
+				"hint": "Ако се падне во викенд или на празник, се поместува на следниот работен ден."
+			},
+			"resetSubtasks": {
+				"label": "Започнувај ги подзадачите одново",
+				"hint": "Следната задача добива нова, отворена копија од подзадачите на оваа задача."
+			},
 			"trigger": {
 				"label": "Создај ја следната",
 				"completion": "Кога оваа ќе се заврши",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Секои {{count}} месеци на {{day}}-ти",
 				"yearly_one": "Секоја година на {{date}}",
 				"yearly_other": "Секои {{count}} години на {{date}}",
+				"monthlyNth_one": "Секој месец: {{day}}",
+				"monthlyNth_other": "Секои {{count}} месеци: {{day}}",
+				"yearlyNth_one": "Секоја година: {{day}} во {{month}}",
+				"yearlyNth_other": "Секои {{count}} години: {{day}} во {{month}}",
 				"until": "{{summary}}, до {{date}}",
 				"times_one": "{{summary}}, {{count}} пат",
 				"times_other": "{{summary}}, {{count}} пати"

@@ -3686,6 +3686,19 @@
 			"workspaceHint": "Bepaalt wat \"vandaag\" is voor cyclussen, automatiseringen en analyses. Bestaande werkruimtes starten op UTC.",
 			"workspaceLabel": "Tijdzone"
 		},
+		"workingDays": {
+			"label": "Werkdagen",
+			"hint": "Herhalende taken die niet-werkdagen overslaan, schuiven door naar de volgende werkdag.",
+			"holidaysLabel": "Feestdagen",
+			"holidaysHint": "Vrije dagen voor de hele werkruimte, zoals officiële feestdagen.",
+			"holidayDate": "Datum van feestdag",
+			"addHoliday": "Toevoegen",
+			"removeHoliday": "{{date}} verwijderen",
+			"noHolidays": "Geen feestdagen toegevoegd",
+			"toastUpdated": "Werkdagen bijgewerkt",
+			"toastError": "Kan de werkdagen niet bijwerken",
+			"loadError": "Kan de werkdagen niet laden. Laad de pagina opnieuw om het nog eens te proberen."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Verwijdering gepland",
 			"pendingDescription": "Deze werkruimte wordt op {{date}} verwijderd. Tot dan is ze alleen-lezen en kun je de inhoud nog openen en exporteren.",
@@ -5123,6 +5136,48 @@
 			"interval": "Elke",
 			"weekdays": "Op deze dagen",
 			"monthDay": "Dag van de maand",
+			"monthMode": {
+				"label": "Op",
+				"day": "Dag",
+				"weekday": "Een weekdag van de maand",
+				"weekdayName": "Weekdag",
+				"week": "Welke in de maand"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1e {{weekday}}",
+					"feminine": "1e {{weekday}}",
+					"neuter": "1e {{weekday}}"
+				},
+				"second": {
+					"masculine": "2e {{weekday}}",
+					"feminine": "2e {{weekday}}",
+					"neuter": "2e {{weekday}}"
+				},
+				"third": {
+					"masculine": "3e {{weekday}}",
+					"feminine": "3e {{weekday}}",
+					"neuter": "3e {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4e {{weekday}}",
+					"feminine": "4e {{weekday}}",
+					"neuter": "4e {{weekday}}"
+				},
+				"last": {
+					"masculine": "laatste {{weekday}}",
+					"feminine": "laatste {{weekday}}",
+					"neuter": "laatste {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Niet-werkdagen overslaan",
+				"hint": "Valt het in een weekend of op een feestdag, dan schuift het door naar de volgende werkdag."
+			},
+			"resetSubtasks": {
+				"label": "Subtaken opnieuw starten",
+				"hint": "De volgende taak krijgt een nieuwe, open kopie van de subtaken van deze taak."
+			},
 			"trigger": {
 				"label": "Volgende aanmaken",
 				"completion": "Als deze is voltooid",
@@ -5145,6 +5200,10 @@
 				"monthly_other": "Elke {{count}} maanden op dag {{day}}",
 				"yearly_one": "Elk jaar op {{date}}",
 				"yearly_other": "Elke {{count}} jaar op {{date}}",
+				"monthlyNth_one": "Elke maand op de {{day}}",
+				"monthlyNth_other": "Elke {{count}} maanden op de {{day}}",
+				"yearlyNth_one": "Elk jaar op de {{day}} van {{month}}",
+				"yearlyNth_other": "Elke {{count}} jaar op de {{day}} van {{month}}",
 				"until": "{{summary}}, tot {{date}}",
 				"times_one": "{{summary}}, {{count}} keer",
 				"times_other": "{{summary}}, {{count}} keer"

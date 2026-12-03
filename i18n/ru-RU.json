@@ -3836,6 +3836,19 @@
 			"workspaceHint": "Определяет, что считается «сегодня» для циклов, автоматизаций и аналитики. Существующие рабочие области изначально используют UTC.",
 			"workspaceLabel": "Часовой пояс"
 		},
+		"workingDays": {
+			"label": "Рабочие дни",
+			"hint": "Повторяющиеся задачи, которые пропускают нерабочие дни, переносятся на следующий рабочий день.",
+			"holidaysLabel": "Праздники",
+			"holidaysHint": "Выходные дни для всей рабочей области, например государственные праздники.",
+			"holidayDate": "Дата праздника",
+			"addHoliday": "Добавить",
+			"removeHoliday": "Удалить {{date}}",
+			"noHolidays": "Праздники не добавлены",
+			"toastUpdated": "Рабочие дни обновлены",
+			"toastError": "Не удалось обновить рабочие дни",
+			"loadError": "Не удалось загрузить рабочие дни. Перезагрузите страницу, чтобы повторить попытку."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Удаление запланировано",
 			"pendingDescription": "Эта рабочая область будет удалена {{date}}. До этого она доступна только для чтения, но её содержимое по-прежнему можно открывать и экспортировать.",
@@ -5307,6 +5320,48 @@
 			"interval": "Каждые",
 			"weekdays": "В эти дни",
 			"monthDay": "День месяца",
+			"monthMode": {
+				"label": "Когда",
+				"day": "День",
+				"weekday": "День недели в месяце",
+				"weekdayName": "День недели",
+				"week": "Какой по счёту в месяце"
+			},
+			"nth": {
+				"first": {
+					"masculine": "1-й {{weekday}}",
+					"feminine": "1-я {{weekday}}",
+					"neuter": "1-е {{weekday}}"
+				},
+				"second": {
+					"masculine": "2-й {{weekday}}",
+					"feminine": "2-я {{weekday}}",
+					"neuter": "2-е {{weekday}}"
+				},
+				"third": {
+					"masculine": "3-й {{weekday}}",
+					"feminine": "3-я {{weekday}}",
+					"neuter": "3-е {{weekday}}"
+				},
+				"fourth": {
+					"masculine": "4-й {{weekday}}",
+					"feminine": "4-я {{weekday}}",
+					"neuter": "4-е {{weekday}}"
+				},
+				"last": {
+					"masculine": "последний {{weekday}}",
+					"feminine": "последняя {{weekday}}",
+					"neuter": "последнее {{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Пропускать нерабочие дни",
+				"hint": "Если дата выпадает на выходной или праздник, она переносится на следующий рабочий день."
+			},
+			"resetSubtasks": {
+				"label": "Начинать подзадачи заново",
+				"hint": "Следующая задача получает новую открытую копию подзадач этой задачи."
+			},
 			"trigger": {
 				"label": "Создавать следующую",
 				"completion": "Когда эта будет выполнена",
@@ -5337,6 +5392,14 @@
 				"yearly_few": "Каждые {{count}} года, {{date}}",
 				"yearly_many": "Каждые {{count}} лет, {{date}}",
 				"yearly_other": "Каждые {{count}} года, {{date}}",
+				"monthlyNth_one": "Каждый месяц: {{day}}",
+				"monthlyNth_few": "Каждые {{count}} месяца: {{day}}",
+				"monthlyNth_many": "Каждые {{count}} месяцев: {{day}}",
+				"monthlyNth_other": "Каждые {{count}} месяца: {{day}}",
+				"yearlyNth_one": "Каждый год: {{day}} {{month}}",
+				"yearlyNth_few": "Каждые {{count}} года: {{day}} {{month}}",
+				"yearlyNth_many": "Каждые {{count}} лет: {{day}} {{month}}",
+				"yearlyNth_other": "Каждые {{count}} года: {{day}} {{month}}",
 				"until": "{{summary}}, до {{date}}",
 				"times_one": "{{summary}}, {{count}} раз",
 				"times_few": "{{summary}}, {{count}} раза",

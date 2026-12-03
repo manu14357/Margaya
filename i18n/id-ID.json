@@ -3516,6 +3516,19 @@
 			"workspaceHint": "Menentukan \"hari ini\" untuk siklus, otomasi, dan analitik. Ruang kerja yang sudah ada dimulai dengan UTC.",
 			"workspaceLabel": "Zona waktu"
 		},
+		"workingDays": {
+			"label": "Hari kerja",
+			"hint": "Tugas berulang yang melewati hari non-kerja dipindahkan ke hari kerja berikutnya.",
+			"holidaysLabel": "Hari libur",
+			"holidaysHint": "Hari libur untuk seluruh ruang kerja, seperti hari libur nasional.",
+			"holidayDate": "Tanggal hari libur",
+			"addHoliday": "Tambah",
+			"removeHoliday": "Hapus {{date}}",
+			"noHolidays": "Belum ada hari libur yang ditambahkan",
+			"toastUpdated": "Hari kerja diperbarui",
+			"toastError": "Gagal memperbarui hari kerja",
+			"loadError": "Tidak dapat memuat hari kerja. Muat ulang halaman untuk mencoba lagi."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Penghapusan dijadwalkan",
 			"pendingDescription": "Ruang kerja ini akan dihapus pada {{date}}. Sampai saat itu ruang kerja hanya bisa dibaca, dan Anda masih bisa membuka serta mengekspor isinya.",
@@ -5037,6 +5050,48 @@
 			"interval": "Setiap",
 			"weekdays": "Pada hari-hari ini",
 			"monthDay": "Tanggal dalam bulan",
+			"monthMode": {
+				"label": "Pada",
+				"day": "Tanggal",
+				"weekday": "Hari tertentu dalam bulan",
+				"weekdayName": "Hari",
+				"week": "Yang keberapa dalam bulan"
+			},
+			"nth": {
+				"first": {
+					"masculine": "{{weekday}} pertama",
+					"feminine": "{{weekday}} pertama",
+					"neuter": "{{weekday}} pertama"
+				},
+				"second": {
+					"masculine": "{{weekday}} kedua",
+					"feminine": "{{weekday}} kedua",
+					"neuter": "{{weekday}} kedua"
+				},
+				"third": {
+					"masculine": "{{weekday}} ketiga",
+					"feminine": "{{weekday}} ketiga",
+					"neuter": "{{weekday}} ketiga"
+				},
+				"fourth": {
+					"masculine": "{{weekday}} keempat",
+					"feminine": "{{weekday}} keempat",
+					"neuter": "{{weekday}} keempat"
+				},
+				"last": {
+					"masculine": "{{weekday}} terakhir",
+					"feminine": "{{weekday}} terakhir",
+					"neuter": "{{weekday}} terakhir"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Lewati hari non-kerja",
+				"hint": "Jika jatuh pada akhir pekan atau hari libur, tugas dipindahkan ke hari kerja berikutnya."
+			},
+			"resetSubtasks": {
+				"label": "Mulai ulang subtugas",
+				"hint": "Tugas berikutnya mendapat salinan baru yang terbuka dari subtugas tugas ini."
+			},
 			"trigger": {
 				"label": "Buat yang berikutnya",
 				"completion": "Saat tugas ini selesai",
@@ -5055,6 +5110,8 @@
 				"weekly_other": "Setiap {{count}} minggu pada {{days}}",
 				"monthly_other": "Setiap {{count}} bulan pada tanggal {{day}}",
 				"yearly_other": "Setiap {{count}} tahun pada {{date}}",
+				"monthlyNth_other": "Setiap {{count}} bulan pada {{day}}",
+				"yearlyNth_other": "Setiap {{count}} tahun pada {{day}} bulan {{month}}",
 				"until": "{{summary}}, hingga {{date}}",
 				"times_other": "{{summary}}, {{count}} kali"
 			},

@@ -3516,6 +3516,19 @@
 			"workspaceHint": "Xác định “hôm nay” cho chu kỳ, tự động hóa và phân tích. Các không gian làm việc hiện có bắt đầu với UTC.",
 			"workspaceLabel": "Múi giờ"
 		},
+		"workingDays": {
+			"label": "Ngày làm việc",
+			"hint": "Các công việc lặp lại có bỏ qua ngày không làm việc sẽ chuyển sang ngày làm việc tiếp theo.",
+			"holidaysLabel": "Ngày nghỉ lễ",
+			"holidaysHint": "Ngày nghỉ của cả không gian làm việc, chẳng hạn như ngày lễ.",
+			"holidayDate": "Ngày tháng của ngày nghỉ lễ",
+			"addHoliday": "Thêm",
+			"removeHoliday": "Gỡ bỏ {{date}}",
+			"noHolidays": "Chưa thêm ngày nghỉ lễ nào",
+			"toastUpdated": "Đã cập nhật ngày làm việc",
+			"toastError": "Không thể cập nhật ngày làm việc",
+			"loadError": "Không thể tải ngày làm việc. Hãy tải lại trang để thử lại."
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "Đã lên lịch xóa",
 			"pendingDescription": "Không gian làm việc này sẽ bị xóa vào {{date}}. Trước thời điểm đó, nó ở chế độ chỉ đọc, nhưng bạn vẫn có thể mở và xuất nội dung.",
@@ -5037,6 +5050,48 @@
 			"interval": "Mỗi",
 			"weekdays": "Vào các ngày",
 			"monthDay": "Ngày trong tháng",
+			"monthMode": {
+				"label": "Vào",
+				"day": "Ngày",
+				"weekday": "Một ngày trong tuần của tháng",
+				"weekdayName": "Ngày trong tuần",
+				"week": "Lần thứ mấy trong tháng"
+			},
+			"nth": {
+				"first": {
+					"masculine": "{{weekday}} đầu tiên",
+					"feminine": "{{weekday}} đầu tiên",
+					"neuter": "{{weekday}} đầu tiên"
+				},
+				"second": {
+					"masculine": "{{weekday}} thứ hai",
+					"feminine": "{{weekday}} thứ hai",
+					"neuter": "{{weekday}} thứ hai"
+				},
+				"third": {
+					"masculine": "{{weekday}} thứ ba",
+					"feminine": "{{weekday}} thứ ba",
+					"neuter": "{{weekday}} thứ ba"
+				},
+				"fourth": {
+					"masculine": "{{weekday}} thứ tư",
+					"feminine": "{{weekday}} thứ tư",
+					"neuter": "{{weekday}} thứ tư"
+				},
+				"last": {
+					"masculine": "{{weekday}} cuối cùng",
+					"feminine": "{{weekday}} cuối cùng",
+					"neuter": "{{weekday}} cuối cùng"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "Bỏ qua ngày không làm việc",
+				"hint": "Nếu rơi vào cuối tuần hoặc ngày nghỉ lễ, công việc sẽ chuyển sang ngày làm việc tiếp theo."
+			},
+			"resetSubtasks": {
+				"label": "Bắt đầu lại các công việc con",
+				"hint": "Công việc tiếp theo nhận một bản sao mới, đang mở của các công việc con của công việc này."
+			},
 			"trigger": {
 				"label": "Tạo công việc tiếp theo",
 				"completion": "Khi công việc này hoàn thành",
@@ -5055,6 +5110,8 @@
 				"weekly_other": "Mỗi {{count}} tuần vào {{days}}",
 				"monthly_other": "Mỗi {{count}} tháng vào ngày {{day}}",
 				"yearly_other": "Mỗi {{count}} năm vào {{date}}",
+				"monthlyNth_other": "Mỗi {{count}} tháng vào {{day}}",
+				"yearlyNth_other": "Mỗi {{count}} năm vào {{day}} của {{month}}",
 				"until": "{{summary}}, đến {{date}}",
 				"times_other": "{{summary}}, {{count}} lần"
 			},

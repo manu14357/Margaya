@@ -3615,6 +3615,19 @@
 			"workspaceHint": "用于确定迭代、自动化和分析中的“今天”。现有工作区默认使用 UTC。",
 			"workspaceLabel": "时区"
 		},
+		"workingDays": {
+			"label": "工作日",
+			"hint": "跳过非工作日的重复任务会顺延到下一个工作日。",
+			"holidaysLabel": "节假日",
+			"holidaysHint": "整个工作区的休息日，例如法定节假日。",
+			"holidayDate": "节假日日期",
+			"addHoliday": "添加",
+			"removeHoliday": "移除 {{date}}",
+			"noHolidays": "尚未添加节假日",
+			"toastUpdated": "工作日已更新",
+			"toastError": "更新工作日失败",
+			"loadError": "无法加载工作日，请刷新页面重试。"
+		},
 		"workspaceDeletion": {
 			"pendingTitle": "已计划删除",
 			"pendingDescription": "此工作区将于 {{date}} 删除。在此之前它为只读，但你仍可打开和导出其内容。",
@@ -5037,6 +5050,48 @@
 			"interval": "间隔",
 			"weekdays": "重复日",
 			"monthDay": "每月的日期",
+			"monthMode": {
+				"label": "重复于",
+				"day": "日期",
+				"weekday": "每月的某个星期几",
+				"weekdayName": "星期几",
+				"week": "当月第几个"
+			},
+			"nth": {
+				"first": {
+					"masculine": "第1个{{weekday}}",
+					"feminine": "第1个{{weekday}}",
+					"neuter": "第1个{{weekday}}"
+				},
+				"second": {
+					"masculine": "第2个{{weekday}}",
+					"feminine": "第2个{{weekday}}",
+					"neuter": "第2个{{weekday}}"
+				},
+				"third": {
+					"masculine": "第3个{{weekday}}",
+					"feminine": "第3个{{weekday}}",
+					"neuter": "第3个{{weekday}}"
+				},
+				"fourth": {
+					"masculine": "第4个{{weekday}}",
+					"feminine": "第4个{{weekday}}",
+					"neuter": "第4个{{weekday}}"
+				},
+				"last": {
+					"masculine": "最后一个{{weekday}}",
+					"feminine": "最后一个{{weekday}}",
+					"neuter": "最后一个{{weekday}}"
+				}
+			},
+			"skipNonWorkingDays": {
+				"label": "跳过非工作日",
+				"hint": "如果落在周末或节假日，则顺延到下一个工作日。"
+			},
+			"resetSubtasks": {
+				"label": "重新开始子任务",
+				"hint": "下一个任务会获得此任务子任务的全新未完成副本。"
+			},
 			"trigger": {
 				"label": "何时创建下一个",
 				"completion": "此任务完成时",
@@ -5055,6 +5110,8 @@
 				"weekly_other": "每 {{count}} 周的{{days}}",
 				"monthly_other": "每 {{count}} 个月的 {{day}} 日",
 				"yearly_other": "每 {{count}} 年的{{date}}",
+				"monthlyNth_other": "每 {{count}} 个月的{{day}}",
+				"yearlyNth_other": "每 {{count}} 年的{{month}}{{day}}",
 				"until": "{{summary}}，直到 {{date}}",
 				"times_other": "{{summary}}，共 {{count}} 次"
 			},
