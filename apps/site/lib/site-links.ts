@@ -29,6 +29,7 @@ export const siteLinks: LandingLinks = {
     press: "/press",
     privacy: "/privacy",
     terms: "/terms",
+    freeForever: "/free-forever",
     license: `${GITHUB_URL}/blob/main/LICENSE`,
     commercial: `${GITHUB_URL}/blob/main/COMMERCIAL.md`,
   },

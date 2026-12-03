@@ -34190,6 +34190,9 @@
 										"terms": {
 											"type": "string"
 										},
+										"freeForever": {
+											"type": "string"
+										},
 										"licence": {
 											"type": "string"
 										},
@@ -34204,6 +34207,7 @@
 										"title",
 										"privacy",
 										"terms",
+										"freeForever",
 										"licence",
 										"commercial",
 										"github"

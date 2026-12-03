@@ -111,7 +111,7 @@ export function LegalPage({
         <section className="px-4 pt-16 pb-12 sm:px-6 md:pt-24 md:pb-16">
           <div className="mx-auto w-full max-w-6xl">
             <PageIntro
-              eyebrow={legalChrome.eyebrow}
+              eyebrow={document.eyebrow ?? legalChrome.eyebrow}
               title={document.title}
               description={document.intro}
             >
@@ -169,7 +169,7 @@ export function LegalPage({
               </section>
               <p className="mt-4 flex gap-3 rounded-xl border border-border border-dashed px-4 py-3 text-muted-foreground text-sm leading-relaxed">
                 <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {legalChrome.notice}
+                {document.notice ?? legalChrome.notice}
               </p>
 
               {document.sections.map((section, index) => (

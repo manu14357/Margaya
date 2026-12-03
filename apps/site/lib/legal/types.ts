@@ -24,6 +24,10 @@ export type LegalDocument = {
   summaryTitle: string;
   summary: string[];
   sections: LegalSection[];
+  /** Overrides legalChrome.eyebrow, for a page that isn't a legal text. */
+  eyebrow?: string;
+  /** Overrides legalChrome.notice, shown under the short version. */
+  notice?: string;
 };
 
 export const GITHUB_URL = "https://github.com/manu14357/Margaya";

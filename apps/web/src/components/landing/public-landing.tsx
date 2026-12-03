@@ -44,6 +44,7 @@ const LINKS: LandingLinks = {
     press: `${PUBLIC_SITE_URL}/press`,
     privacy: `${PUBLIC_SITE_URL}/privacy`,
     terms: `${PUBLIC_SITE_URL}/terms`,
+    freeForever: `${PUBLIC_SITE_URL}/free-forever`,
     license: `${GITHUB_REPOSITORY_URL}/blob/main/LICENSE`,
     commercial: `${GITHUB_REPOSITORY_URL}/blob/main/COMMERCIAL.md`,
   },

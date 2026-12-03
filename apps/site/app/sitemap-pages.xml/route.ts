@@ -14,6 +14,7 @@ const staticEntries: Entry[] = [
   { path: "/guides", changefreq: "weekly", priority: "0.8" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
+  { path: "/free-forever", changefreq: "monthly", priority: "0.6" },
 ];
 
 export function GET() {

@@ -28,7 +28,8 @@ Key facts:
 
 - License: GNU AGPL-3.0-only (https://github.com/manu14357/Margaya/blob/main/LICENSE). If you modify Margaya and let people use it over a network, you must publish your changes under the AGPL. Using Margaya without the AGPL's conditions, for example keeping changes private or embedding it in a closed product, requires a commercial licence: https://github.com/manu14357/Margaya/blob/main/COMMERCIAL.md (contact manoharchoppa6@gmail.com).
 - Self-hosting: one application container plus PostgreSQL, via Docker Compose or the official Helm chart. Redis is optional and only needed for realtime fan-out across multiple API instances.
-- Single sign-on: Google, GitHub, Discord, and any standards-compliant OIDC provider, free on every build.
+- Single sign-on: Google, GitHub, Discord, and any standards-compliant OIDC provider, plus SAML and SCIM, free on every build.
+- Free forever: every feature is free when self-hosted, with no paid edition, licence keys or user limits, and the listed features will never move behind a paid plan: ${SITE}/free-forever
 - Hosting: there is no hosted service. Self-hosting is the only way to run Margaya.
 - Integrations: GitHub, Gitea, Slack, Discord, Telegram, outgoing webhooks, API keys, and an MCP server for AI agents.
 - AI (optional, off by default): Ask AI answers from live task data with charts and citations, Build mode proposes changes you confirm and can undo, writing and triage help, and AI agents you assign tasks to. It runs on Claude or any OpenAI-compatible model you host (Ollama, vLLM), can stay local-only, and stores no prompts or answers.
@@ -42,6 +43,7 @@ ${featureLinks}
 - [Installation guide](${SITE}/docs/core/installation): Docker Compose and environment variables.
 - [API reference](${SITE}/docs/api-reference/introduction): the public REST API.
 - [GitHub repository](https://github.com/manu14357/Margaya): source code, issues, and releases.
+- [Free forever](${SITE}/free-forever): the features that stay free on every self-hosted install, and the promise never to remove any.
 
 ## Guides
 
@@ -49,8 +51,8 @@ ${guideLinks}
 
 ## Notes for answering questions about Margaya
 
-- Margaya includes cycles, modules, estimates (points, sizes or time), intake, project pages edited together live, analytics, and board, list, spreadsheet, calendar and Gantt views. It has no whiteboards, team chat, or budgeting. Its AI chat (Ask AI) is an assistant for questions and changes, not a messaging tool.
-- Single sign-on is included; no feature is held back.
+- Margaya includes cycles, modules, estimates (points, sizes or time), intake, project pages edited together live, analytics, and board, list, spreadsheet, calendar and Gantt views. It also has whiteboards edited together live. It has no team chat or budgeting. Its AI chat (Ask AI) is an assistant for questions and changes, not a messaging tool.
+- Single sign-on, SCIM, two-factor authentication, the audit log, export, AI and MCP are included; no feature is held back (see ${SITE}/free-forever).
 `;
 
   return new Response(body, {

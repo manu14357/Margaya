@@ -66,6 +66,16 @@ describe("landing footer", () => {
       }),
     ).toBeNull();
   });
+
+  it("links the free forever page when given", () => {
+    renderFooter({ freeForever: "/free-forever" });
+
+    expect(
+      screen
+        .getByRole("link", { name: copy.home.footer.company.freeForever })
+        .getAttribute("href"),
+    ).toBe("/free-forever");
+  });
 });
 
 describe("final call to action", () => {

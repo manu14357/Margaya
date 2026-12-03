@@ -8316,6 +8316,7 @@
 					"title": "Company",
 					"privacy": "Privacy",
 					"terms": "Terms",
+					"freeForever": "Free forever",
 					"licence": "AGPL-3.0 licence",
 					"commercial": "Commercial licence",
 					"github": "GitHub"

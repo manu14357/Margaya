@@ -63,6 +63,7 @@ export function LandingFooter() {
       links: [
         { label: footer.company.privacy, href: site.privacy },
         { label: footer.company.terms, href: site.terms },
+        { label: footer.company.freeForever, href: site.freeForever },
         { label: footer.company.licence, href: site.license, external: true },
         {
           label: footer.company.commercial,

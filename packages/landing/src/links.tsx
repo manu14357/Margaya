@@ -45,6 +45,7 @@ export type LandingSiteLink =
   | "press"
   | "privacy"
   | "terms"
+  | "freeForever"
   | "license"
   | "commercial";
 
