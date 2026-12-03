@@ -76,6 +76,10 @@ describe("A2A Agent Card", () => {
     ).toMatchObject({
       authorizationUrl: `${BASE}/api/mcp/authorize`,
       tokenUrl: `${BASE}/api/mcp/token`,
+      scopes: {
+        "margaya:read": expect.any(String),
+        "margaya:write": expect.any(String),
+      },
       pkceRequired: true,
     });
     expect(card.securityRequirements).toContainEqual({

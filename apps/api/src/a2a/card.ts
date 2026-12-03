@@ -1,3 +1,4 @@
+import { MCP_SCOPE_READ, MCP_SCOPE_WRITE } from "../mcp/scopes";
 import { docsUrl } from "../utils/docs-url";
 import { A2A_PROTOCOL_VERSION, type Skill } from "./protocol";
 
@@ -117,7 +118,10 @@ export function buildAgentCard(input: {
             authorizationCode: {
               authorizationUrl: `${input.baseUrl}/api/mcp/authorize`,
               tokenUrl: `${input.baseUrl}/api/mcp/token`,
-              scopes: {},
+              scopes: {
+                [MCP_SCOPE_READ]: "Read what the person can read.",
+                [MCP_SCOPE_WRITE]: "Also make changes as the person.",
+              },
               pkceRequired: true,
             },
           },
