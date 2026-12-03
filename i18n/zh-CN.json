@@ -2584,6 +2584,132 @@
 			"dropHintAny": "将 JSON 或 CSV 文件拖放到此处",
 			"importAcceptHint": "请上传 Margaya JSON 导出文件或 CSV 文件。",
 			"importStopped": "导入已中止：{{message}}",
+			"pages": {
+				"source": "页面（Markdown 或 HTML）",
+				"sourceHint": "你的文档是 Markdown 或 HTML 文件？可以将它们连同文件夹、链接和图片一起导入为页面。",
+				"featureOff": "此项目已关闭页面功能，因此无法导入页面。",
+				"title": "导入页面",
+				"intro": "将 Markdown 或 HTML 导出内容以 .zip 文件上传，或选择文件或文件夹。文件夹会变成子页面，文件之间的链接会变成页面链接，导出中的图片会随页面一起保存。",
+				"limits": "每次最多 25 MB、2,000 个文件和 1,000 个页面。其他网站上的图片仍保留为链接。脚本和样式会被移除。",
+				"dropHint": "将 .zip 文件或 Markdown 和 HTML 文件拖放到此处",
+				"chooseFiles": "选择文件",
+				"chooseFolder": "选择文件夹",
+				"sending": "正在发送文件…",
+				"checking": "正在检查导出文件…",
+				"importing": "正在导入页面…",
+				"again": "尚未导入任何内容。同一份导出文件导入两次会创建两份页面。",
+				"errorTooLarge": "文件总大小超过 {{max}} MB。",
+				"errorTooMany": "文件数量超过 {{max}} 个。请分成较小的部分导入。",
+				"errorNoPages": "请选择一个 .zip 文件，或至少一个 Markdown (.md) 或 HTML (.html) 文件。",
+				"willCreate_other": "将创建 {{count}} 个页面",
+				"created_other": "已创建 {{count}} 个页面",
+				"importAction_other": "导入 {{count}} 个页面",
+				"openPages": "打开页面"
+			},
+			"runs": {
+				"progress": "{{done}} / {{total}}",
+				"steps": {
+					"check": "检查",
+					"import": "导入"
+				},
+				"failedUnknown": "导入失败。",
+				"startError": "无法开始导入，请重试。",
+				"background": "你可以关闭此窗口。导入会继续进行，完成后你会收到消息。",
+				"tasks": {
+					"willCreate_other": "将创建 {{count}} 个任务",
+					"willUpdate_other": "将更新 {{count}} 个任务"
+				},
+				"willSkip_other": "将跳过 {{count}} 个条目",
+				"skipped_other": "已跳过 {{count}} 个条目",
+				"willFail_other": "{{count}} 个条目无法导入",
+				"details": {
+					"pageLinks": "页面间链接：{{count}}",
+					"images": "图片：{{count}}",
+					"attachments": "附件：{{count}}",
+					"folders": "由文件夹生成的页面：{{count}}",
+					"unusedFiles": "未被任何页面使用的文件：{{count}}",
+					"comments": "评论：{{count}}",
+					"history": "历史记录：{{count}}",
+					"relations": "关联：{{count}}",
+					"labels": "标签：{{count}}",
+					"milestones": "里程碑：{{count}}",
+					"pullRequestsSkipped": "未导入的拉取请求：{{count}}"
+				},
+				"unmatched_other": "{{count}} 人不是工作区成员：",
+				"notesTitle": "注意事项（{{count}}）",
+				"problemsTitle": "已跳过和失败（{{count}}）",
+				"problem": "{{ref}}：{{reason}}",
+				"truncated": "仅列出前面的部分条目。上方的数量是完整的。",
+				"downloadReport": "下载报告",
+				"toast": {
+					"completed": "导入已完成",
+					"failed": "导入失败：{{reason}}"
+				},
+				"history": {
+					"title": "最近的导入",
+					"loading": "正在加载最近的导入…",
+					"error": "无法加载最近的导入。",
+					"running": "运行中",
+					"failed": "失败",
+					"summary": "已导入 {{created}} 个，已跳过 {{skipped}} 个，失败 {{failed}} 个",
+					"downloadError": "无法下载报告。",
+					"kind": {
+						"pages": "页面",
+						"github": "GitHub Issues",
+						"jira": "Jira"
+					}
+				}
+			},
+			"github": {
+				"source": "GitHub Issues",
+				"sourceHint": "将仓库的 Issue 连同评论、标签和人员一起导入为任务。",
+				"title": "导入 GitHub Issues",
+				"intro": "每个 Issue 会成为一个任务。拉取请求不会导入。再次运行导入时，会跳过之前导入过的 Issue。",
+				"steps": {
+					"source": "仓库"
+				},
+				"from": "读取来源",
+				"connected": "已连接的仓库 {{repository}}",
+				"other": "其他仓库（使用访问令牌）",
+				"repository": "仓库",
+				"repositoryPlaceholder": "所有者/名称",
+				"repositoryInvalid": "请按“所有者/名称”的格式填写仓库。",
+				"token": "访问令牌",
+				"tokenHint": "可读取该仓库 Issue 的个人访问令牌。仅用于本次导入，不会保存。",
+				"state": "要导入的 Issue",
+				"stateAll": "全部 Issue",
+				"stateOpen": "打开的 Issue",
+				"stateClosed": "已关闭的 Issue",
+				"comments": "导入评论",
+				"commentsHint": "包含作者和时间。需要“管理工作区设置”权限。",
+				"milestones": "将里程碑作为迭代",
+				"milestonesHint": "里程碑中的 Issue 会进入同名迭代。",
+				"update": "更新之前导入过的任务",
+				"updateHint": "否则会跳过之前导入过的 Issue。",
+				"check": "检查",
+				"checking": "正在读取仓库…",
+				"importing": "正在导入 Issue…",
+				"statusesTitle": "Issue 的去向",
+				"states": {
+					"open": "打开",
+					"closed": "已关闭",
+					"notPlanned": "已关闭（未计划）"
+				},
+				"nothing": "没有可导入的新内容。",
+				"importAction_other": "导入 {{count}} 个 Issue"
+			},
+			"jiraExport": {
+				"source": "Jira（JSON 或 XML 导出）",
+				"sourceHint": "想把评论和变更历史一并带过来？导入 Jira 的 JSON 或 XML 导出文件。",
+				"title": "导入 Jira 导出文件",
+				"intro": "选择问题的 JSON 或 XML 导出文件。JSON 导出包含评论和变更历史；问题列表的 XML 视图包含评论。系统会先检查文件，在你选择导入之前不会写入任何内容。",
+				"limits": "每个文件最大 30 MB，每次导入最多 5,000 个任务。附件保留在 Jira 中，其名称和链接会添加到描述中。",
+				"dropHint": "将 .json 或 .xml 导出文件拖放到这里",
+				"errorType": "请选择 .json 或 .xml 文件。",
+				"errorTooLarge": "文件超过 {{max}} MB。请减少每个文件导出的问题数量。",
+				"history": "导入变更历史",
+				"historyHint": "每项变更都会作为导入内容添加到任务的活动中，并保留原作者和时间。需要“管理工作区设置”权限。"
+			},
 			"external": {
 				"sourceHint": "从其他工具迁移？导入其导出文件，包含状态、标签、人员、日期和子任务。",
 				"sources": {
@@ -4764,6 +4890,10 @@
 		"created": "创建了此任务",
 		"importedFromJira": "从 Jira {{key}} 导入了此任务",
 		"importedFromSource": "从 {{source}} {{key}} 导入了此任务",
+		"importedHistory": "导入了历史记录：{{change}}",
+		"importedChange": "{{author}} 将 {{field}} 从 {{from}} 改为 {{to}}",
+		"importedChangeSet": "{{author}} 将 {{field}} 设为 {{to}}",
+		"importedChangeCleared": "{{author}} 清除了 {{field}}（原值为 {{from}}）",
 		"githubUser": "GitHub 用户",
 		"integrationActor": {
 			"viaGithub": "通过 GitHub",

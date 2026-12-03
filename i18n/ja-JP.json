@@ -2546,6 +2546,132 @@
 			"dropHintAny": "JSONまたはCSVファイルをここにドラッグ&ドロップ",
 			"importAcceptHint": "MargayaのJSONエクスポートまたはCSVファイルをアップロードしてください。",
 			"importStopped": "インポートを中断しました: {{message}}",
+			"pages": {
+				"source": "ページ（Markdown または HTML）",
+				"sourceHint": "ドキュメントを Markdown や HTML ファイルでお持ちですか？フォルダー、リンク、画像ごとページとしてインポートできます。",
+				"featureOff": "このプロジェクトではページがオフになっているため、ページをインポートできません。",
+				"title": "ページをインポート",
+				"intro": "Markdown または HTML のエクスポートを .zip ファイルでアップロードするか、ファイルまたはフォルダーを選択してください。フォルダーはサブページになり、ファイル間のリンクはページリンクになり、エクスポート内の画像はページと一緒に保存されます。",
+				"limits": "一度に最大 25 MB、2,000 ファイル、1,000 ページまで。他のウェブサイト上の画像はリンクのままです。スクリプトとスタイルは削除されます。",
+				"dropHint": ".zip ファイル、または Markdown と HTML のファイルをここにドラッグ＆ドロップ",
+				"chooseFiles": "ファイルを選択",
+				"chooseFolder": "フォルダーを選択",
+				"sending": "ファイルを送信しています…",
+				"checking": "エクスポートを確認しています…",
+				"importing": "ページをインポートしています…",
+				"again": "まだ何もインポートされていません。同じエクスポートを 2 回インポートすると、ページが 2 回作成されます。",
+				"errorTooLarge": "ファイルの合計サイズが {{max}} MB を超えています。",
+				"errorTooMany": "ファイルが {{max}} 個を超えています。小分けにしてインポートしてください。",
+				"errorNoPages": ".zip ファイル、または Markdown (.md) か HTML (.html) のファイルを 1 つ以上選択してください。",
+				"willCreate_other": "{{count}} 件のページを作成します",
+				"created_other": "{{count}} 件のページを作成しました",
+				"importAction_other": "{{count}} 件のページをインポート",
+				"openPages": "ページを開く"
+			},
+			"runs": {
+				"progress": "{{done}} / {{total}}",
+				"steps": {
+					"check": "確認",
+					"import": "インポート"
+				},
+				"failedUnknown": "インポートに失敗しました。",
+				"startError": "インポートを開始できませんでした。もう一度お試しください。",
+				"background": "このウィンドウは閉じてかまいません。インポートは続行され、完了するとメッセージが届きます。",
+				"tasks": {
+					"willCreate_other": "{{count}} 件のタスクを作成します",
+					"willUpdate_other": "{{count}} 件のタスクを更新します"
+				},
+				"willSkip_other": "{{count}} 件の項目をスキップします",
+				"skipped_other": "{{count}} 件の項目をスキップしました",
+				"willFail_other": "{{count}} 件の項目はインポートできません",
+				"details": {
+					"pageLinks": "ページ間のリンク: {{count}}",
+					"images": "画像: {{count}}",
+					"attachments": "添付ファイル: {{count}}",
+					"folders": "フォルダーから作成されたページ: {{count}}",
+					"unusedFiles": "どのページでも使われていないファイル: {{count}}",
+					"comments": "コメント: {{count}}",
+					"history": "履歴エントリ: {{count}}",
+					"relations": "関連: {{count}}",
+					"labels": "ラベル: {{count}}",
+					"milestones": "マイルストーン: {{count}}",
+					"pullRequestsSkipped": "対象外のプルリクエスト: {{count}}"
+				},
+				"unmatched_other": "{{count}} 人はワークスペースのメンバーではありません:",
+				"notesTitle": "注意事項（{{count}}）",
+				"problemsTitle": "スキップと失敗（{{count}}）",
+				"problem": "{{ref}}: {{reason}}",
+				"truncated": "最初の項目のみ表示しています。上記の件数は全体の数です。",
+				"downloadReport": "レポートをダウンロード",
+				"toast": {
+					"completed": "インポートが完了しました",
+					"failed": "インポートに失敗しました: {{reason}}"
+				},
+				"history": {
+					"title": "最近のインポート",
+					"loading": "最近のインポートを読み込み中…",
+					"error": "最近のインポートを読み込めませんでした。",
+					"running": "実行中",
+					"failed": "失敗",
+					"summary": "インポート {{created}} 件、スキップ {{skipped}} 件、失敗 {{failed}} 件",
+					"downloadError": "レポートをダウンロードできませんでした。",
+					"kind": {
+						"pages": "ページ",
+						"github": "GitHub の Issue",
+						"jira": "Jira"
+					}
+				}
+			},
+			"github": {
+				"source": "GitHub の Issue",
+				"sourceHint": "リポジトリの Issue を、コメント、ラベル、ユーザーとともにタスクとして取り込みます。",
+				"title": "GitHub の Issue をインポート",
+				"intro": "Issue は 1 件ずつタスクになります。プルリクエストは対象外です。もう一度インポートを実行すると、インポート済みの Issue はスキップされます。",
+				"steps": {
+					"source": "リポジトリ"
+				},
+				"from": "読み込み元",
+				"connected": "接続済みのリポジトリ（{{repository}}）",
+				"other": "別のリポジトリ（アクセストークンを使用）",
+				"repository": "リポジトリ",
+				"repositoryPlaceholder": "オーナー/名前",
+				"repositoryInvalid": "リポジトリは「オーナー/名前」の形式で入力してください。",
+				"token": "アクセストークン",
+				"tokenHint": "リポジトリの Issue を読み取れるパーソナルアクセストークンです。このインポートにのみ使用され、保存されることはありません。",
+				"state": "インポートする Issue",
+				"stateAll": "すべての Issue",
+				"stateOpen": "オープンの Issue",
+				"stateClosed": "クローズ済みの Issue",
+				"comments": "コメントをインポート",
+				"commentsHint": "作成者と日時も取り込みます。「ワークスペース設定の管理」権限が必要です。",
+				"milestones": "マイルストーンをサイクルにする",
+				"milestonesHint": "マイルストーンの Issue は、同じ名前のサイクルに入ります。",
+				"update": "インポート済みのタスクを更新",
+				"updateHint": "オフの場合、インポート済みの Issue はスキップされます。",
+				"check": "確認",
+				"checking": "リポジトリを読み込んでいます…",
+				"importing": "Issue をインポートしています…",
+				"statusesTitle": "Issue の取り込み先",
+				"states": {
+					"open": "オープン",
+					"closed": "クローズ",
+					"notPlanned": "計画外としてクローズ"
+				},
+				"nothing": "新しくインポートするものはありません。",
+				"importAction_other": "{{count}} 件の Issue をインポート"
+			},
+			"jiraExport": {
+				"source": "Jira（JSON または XML エクスポート）",
+				"sourceHint": "コメントや変更履歴も一緒に取り込みますか？Jira の JSON または XML エクスポートをインポートできます。",
+				"title": "Jira のエクスポートをインポート",
+				"intro": "課題の JSON または XML エクスポートを選択してください。JSON エクスポートではコメントと変更履歴が、課題一覧の XML ビューではコメントが取り込まれます。最初にファイルがチェックされ、インポートを選択するまで何も書き込まれません。",
+				"limits": "1ファイルあたり最大 30 MB、1回のインポートでタスク 5,000 件まで。添付ファイルは Jira に残り、その名前とリンクが説明に追加されます。",
+				"dropHint": ".json または .xml のエクスポートをここにドラッグ＆ドロップ",
+				"errorType": ".json または .xml ファイルを選択してください。",
+				"errorTooLarge": "ファイルが {{max}} MB を超えています。1ファイルあたりの課題数を減らしてエクスポートしてください。",
+				"history": "変更履歴をインポート",
+				"historyHint": "各変更は、元の作成者と日時とともに、インポートされたものとしてタスクのアクティビティに追加されます。「ワークスペース設定の管理」権限が必要です。"
+			},
 			"external": {
 				"sourceHint": "他のツールから移行しますか？ステータス、ラベル、ユーザー、日付、サブタスクを含むエクスポートをインポートできます。",
 				"sources": {
@@ -4764,6 +4890,10 @@
 		"created": "がこのタスクを作成しました",
 		"importedFromJira": "がこのタスクを Jira {{key}} からインポートしました",
 		"importedFromSource": "がこのタスクを {{source}} {{key}} からインポートしました",
+		"importedHistory": "が履歴をインポートしました: {{change}}",
+		"importedChange": "{{author}} が {{field}} を {{from}} から {{to}} に変更しました",
+		"importedChangeSet": "{{author}} が {{field}} を {{to}} に設定しました",
+		"importedChangeCleared": "{{author}} が {{field}} をクリアしました（以前の値: {{from}}）",
 		"githubUser": "GitHub ユーザー",
 		"integrationActor": {
 			"viaGithub": "GitHub 経由",

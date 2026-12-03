@@ -158,6 +158,8 @@
 									"core/functional/import-from-trello",
 									"core/functional/import-from-linear",
 									"core/functional/import-from-asana",
+									"core/functional/import-github-issues",
+									"core/functional/import-pages",
 									"core/functional/export-tasks",
 									"core/functional/export-workspace",
 									"core/functional/archives",
@@ -628,6 +630,16 @@
 							"api-reference/endpoints/exports/getTaskExport",
 							"api-reference/endpoints/exports/downloadTaskExport",
 							"api-reference/endpoints/exports/deleteTaskExport"
+						]
+					},
+					{
+						"group": "Imports",
+						"pages": [
+							"api-reference/endpoints/imports/importPages",
+							"api-reference/endpoints/imports/importGithubRepositoryIssues",
+							"api-reference/endpoints/imports/importJiraExport",
+							"api-reference/endpoints/imports/getImportRun",
+							"api-reference/endpoints/imports/listImportRuns"
 						]
 					},
 					{

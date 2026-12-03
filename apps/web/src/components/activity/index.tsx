@@ -84,6 +84,19 @@ export type CommentAuthor = {
   isGuest: boolean;
 };
 
+/** A change in an imported issue's history: the field and its two values. */
+function importedChangeOf(eventData: Record<string, unknown> | null) {
+  const history = eventData?.history;
+  if (!history || typeof history !== "object") return null;
+  const { field, from, to } = history as Record<string, unknown>;
+  if (typeof field !== "string" || !field) return null;
+  return {
+    field,
+    from: typeof from === "string" ? from : "",
+    to: typeof to === "string" ? to : "",
+  };
+}
+
 /** Tools the generic importers bring tasks from, by activity source id. */
 const IMPORT_SOURCE_NAMES: Record<string, string> = {
   trello: "Trello",
@@ -595,6 +608,25 @@ function renderActivityContent({
         {activity.type === "archived"
           ? t("activity:archived")
           : t("activity:unarchived")}
+      </span>
+    );
+  }
+
+  // A change from the history of an imported issue: who made it there,
+  // said as imported, never as a change made here.
+  const importedChange =
+    activity.type === "imported" ? importedChangeOf(eventData) : null;
+  if (importedChange) {
+    const author =
+      activity.externalUserName?.trim() || t("common:people.someone");
+    const change = !importedChange.from
+      ? t("activity:importedChangeSet", { author, ...importedChange })
+      : !importedChange.to
+        ? t("activity:importedChangeCleared", { author, ...importedChange })
+        : t("activity:importedChange", { author, ...importedChange });
+    return (
+      <span className="text-sm text-muted-foreground">
+        {t("activity:importedHistory", { change })}
       </span>
     );
   }

@@ -7,6 +7,13 @@ import { importRunTable } from "../database/schema";
 import { runGithubIssueImport } from "../github-issue-import/run";
 import { githubImportBody } from "../github-issue-import/schema";
 import { openGithubSource } from "../github-issue-import/source";
+import { EXPORT_FILE_BYTES } from "../jira-export-import/read";
+import { runJiraExportImport } from "../jira-export-import/run";
+import {
+  jiraExportQuery,
+  readJiraExportOptions,
+} from "../jira-export-import/schema";
+import { assertJiraOptionsAllowed } from "../jira-import/run";
 import {
   apiRouter,
   type BaseVariables,
@@ -127,14 +134,47 @@ const importGithubRoute = createRoute({
 });
 
 async function taskImportPermissions(c: Context) {
-  const [update, comments, cycles] = await Promise.all([
+  const [update, comments, cycles, modules] = await Promise.all([
     hasWorkspacePermission(c, { task: ["update"] }),
-    // Comments carry their original author, like the file imports'.
+    // Comments and history carry their original author, like the file
+    // imports' comments.
     hasWorkspacePermission(c, { workspace: ["manage_settings"] }),
     hasWorkspacePermission(c, { cycle: ["create"] }),
+    hasWorkspacePermission(c, { module: ["create"] }),
   ]);
-  return { update, comments, cycles };
+  return { update, comments, cycles, modules };
 }
+
+const importJiraRoute = createRoute({
+  method: "post",
+  operationId: "importJiraExport",
+  path: "/jira/{projectId}",
+  tags: TAGS,
+  summary: "Import issues from a Jira JSON or XML export",
+  description:
+    "Send the export file as the request body: a JSON file of issues (with a `fields` object and a `changelog` each, or the flat layout with `comments`, `attachments` and `history` lists, alone or under `projects`), or the XML view of an issue list. Each issue becomes a task like the CSV import's: summary, description, status through `statusMap`, priority through `priorityMap`, assignee and reporter matched to members by email or name, labels, dates, estimate, sub-tasks, issue links, sprints and components. Comments keep their author and time. A JSON export's change history is written as activity marked as imported, each entry with its original author and time; the XML view carries no history. Attachments are listed by name and link in the description: the files are not fetched. The file is read in pieces and is never held in memory whole; an XML file with a document type declaration is refused, and no entity other than the five built-in ones is expanded. Each task records its issue key, so a re-run skips issues imported before, or updates them with mode `update`, and adds only the comments and history entries it has not written. At most 30 MiB per file and 5,000 tasks written per run. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. A dry run's report lists the file's statuses and priorities with a suggested match. Needs task:create.",
+  middleware: [
+    project,
+    requireWorkspacePermission({ task: ["create"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: importProjectParam,
+    query: jiraExportQuery,
+    body: {
+      required: true,
+      content: { "application/octet-stream": { schema: binaryBody } },
+    },
+  },
+  responses: {
+    202: jsonResponse("The import, running", importRunSchema),
+    400: errorResponse("No file, an empty one, or options that can't be read"),
+    403: errorResponse("Missing task:create, or an option's permission"),
+    404: errorResponse("No project with this id that the caller can reach"),
+    413: errorResponse("The file is larger than 30 MiB"),
+    429: busy,
+  },
+});
 
 const getImportRunRoute = createRoute({
   method: "get",
@@ -231,6 +271,42 @@ const importRun = apiRouter<Variables>()
           permissions,
         }),
       undefined,
+      importAccessGuard(c, { task: ["create"] }),
+    );
+    return c.json(toImportRun(row), 202);
+  })
+  .openapi(importJiraRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    const query = c.req.valid("query");
+    const options = readJiraExportOptions(query.options);
+    if (!options) {
+      throw new HTTPException(400, {
+        message: "The import options can't be read",
+      });
+    }
+    const permissions = await taskImportPermissions(c);
+    assertJiraOptionsAllowed(options, permissions);
+    const upload = await receiveUpload(c, EXPORT_FILE_BYTES);
+    const userId = c.get("userId");
+    const row = await startImportRun(
+      {
+        workspaceId: c.get("workspaceId"),
+        projectId,
+        userId,
+        kind: "jira",
+        dryRun: query.dryRun === "true",
+        source: query.fileName ?? "",
+      },
+      (run) =>
+        runJiraExportImport({
+          run,
+          upload,
+          projectId,
+          userId,
+          options,
+          permissions,
+        }),
+      upload.dispose,
       importAccessGuard(c, { task: ["create"] }),
     );
     return c.json(toImportRun(row), 202);

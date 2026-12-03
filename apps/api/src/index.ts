@@ -168,6 +168,7 @@ import "./recent-visit/subscribers";
 import "./workspace/members-realtime";
 import "./ws/workspace-hints";
 import { initializeSemanticMemory } from "./ai-memory/lifecycle";
+import importRun from "./import-run";
 import { initializeScheduler, shutdownScheduler } from "./scheduler";
 import search from "./search";
 import { runSearchIndexBackfill } from "./search/backfill";
@@ -1155,6 +1156,7 @@ export function createApp() {
   const analyticsReportApi = api.route("/analytics-report", analyticsReport);
   const taskDraftApi = api.route("/task-draft", taskDraft);
   const taskExportApi = api.route("/task-export", taskExport);
+  const importRunApi = api.route("/import-run", importRun);
   const archiveApi = api.route("/archive", archive);
   const trashApi = api.route("/trash", trash);
   const projectAutomationApi = api.route(
@@ -1409,6 +1411,7 @@ export function createApp() {
     analyticsReportApi,
     taskDraftApi,
     taskExportApi,
+    importRunApi,
     archiveApi,
     trashApi,
     projectAutomationApi,
@@ -1660,6 +1663,7 @@ const {
   analyticsReportApi,
   taskDraftApi,
   taskExportApi,
+  importRunApi,
   archiveApi,
   trashApi,
   projectAutomationApi,
@@ -1769,6 +1773,7 @@ export type AppType =
   | typeof analyticsReportApi
   | typeof taskDraftApi
   | typeof taskExportApi
+  | typeof importRunApi
   | typeof archiveApi
   | typeof trashApi
   | typeof projectAutomationApi

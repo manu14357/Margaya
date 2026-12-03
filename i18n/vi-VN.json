@@ -2447,6 +2447,132 @@
 			"dropHintAny": "Kéo và thả tệp JSON hoặc CSV vào đây",
 			"importAcceptHint": "Tải lên bản xuất JSON của Margaya hoặc tệp CSV.",
 			"importStopped": "Đã dừng nhập: {{message}}",
+			"pages": {
+				"source": "Trang (Markdown hoặc HTML)",
+				"sourceHint": "Tài liệu của bạn đang ở dạng tệp Markdown hoặc HTML? Hãy nhập chúng thành trang, kèm theo thư mục, liên kết và hình ảnh.",
+				"featureOff": "Tính năng Trang đang tắt cho dự án này nên không thể nhập trang.",
+				"title": "Nhập trang",
+				"intro": "Tải lên bản xuất Markdown hoặc HTML dưới dạng tệp .zip, hoặc chọn các tệp hay một thư mục. Thư mục trở thành trang con, liên kết giữa các tệp trở thành liên kết trang, và hình ảnh trong bản xuất được lưu cùng với các trang.",
+				"limits": "Tối đa 25 MB, 2.000 tệp và 1.000 trang mỗi lần. Hình ảnh trên các trang web khác vẫn là liên kết. Tập lệnh và kiểu định dạng sẽ bị loại bỏ.",
+				"dropHint": "Kéo và thả tệp .zip hoặc các tệp Markdown và HTML vào đây",
+				"chooseFiles": "Chọn các tệp",
+				"chooseFolder": "Chọn thư mục",
+				"sending": "Đang gửi các tệp…",
+				"checking": "Đang kiểm tra bản xuất…",
+				"importing": "Đang nhập trang…",
+				"again": "Chưa có gì được nhập. Nhập cùng một bản xuất hai lần sẽ tạo các trang hai lần.",
+				"errorTooLarge": "Tổng dung lượng các tệp lớn hơn {{max}} MB.",
+				"errorTooMany": "Có nhiều hơn {{max}} tệp. Hãy nhập theo từng phần nhỏ hơn.",
+				"errorNoPages": "Hãy chọn một tệp .zip, hoặc ít nhất một tệp Markdown (.md) hoặc HTML (.html).",
+				"willCreate_other": "{{count}} trang sẽ được tạo",
+				"created_other": "Đã tạo {{count}} trang",
+				"importAction_other": "Nhập {{count}} trang",
+				"openPages": "Mở trang"
+			},
+			"runs": {
+				"progress": "{{done}} / {{total}}",
+				"steps": {
+					"check": "Kiểm tra",
+					"import": "Nhập"
+				},
+				"failedUnknown": "Nhập không thành công.",
+				"startError": "Không thể bắt đầu nhập. Hãy thử lại.",
+				"background": "Bạn có thể đóng cửa sổ này. Quá trình nhập vẫn tiếp tục chạy và bạn sẽ nhận được thông báo khi hoàn tất.",
+				"tasks": {
+					"willCreate_other": "{{count}} công việc sẽ được tạo",
+					"willUpdate_other": "{{count}} công việc sẽ được cập nhật"
+				},
+				"willSkip_other": "{{count}} mục sẽ bị bỏ qua",
+				"skipped_other": "Đã bỏ qua {{count}} mục",
+				"willFail_other": "{{count}} mục không thể nhập",
+				"details": {
+					"pageLinks": "Liên kết giữa các trang: {{count}}",
+					"images": "Hình ảnh: {{count}}",
+					"attachments": "Tệp đính kèm: {{count}}",
+					"folders": "Trang tạo từ thư mục: {{count}}",
+					"unusedFiles": "Tệp không được trang nào sử dụng: {{count}}",
+					"comments": "Bình luận: {{count}}",
+					"history": "Mục lịch sử: {{count}}",
+					"relations": "Liên kết giữa các công việc: {{count}}",
+					"labels": "Nhãn: {{count}}",
+					"milestones": "Cột mốc: {{count}}",
+					"pullRequestsSkipped": "Pull request không được nhập: {{count}}"
+				},
+				"unmatched_other": "{{count}} người không phải thành viên không gian làm việc:",
+				"notesTitle": "Ghi chú ({{count}})",
+				"problemsTitle": "Bị bỏ qua và thất bại ({{count}})",
+				"problem": "{{ref}}: {{reason}}",
+				"truncated": "Chỉ liệt kê các mục đầu tiên. Số lượng ở trên là đầy đủ.",
+				"downloadReport": "Tải báo cáo xuống",
+				"toast": {
+					"completed": "Đã nhập xong",
+					"failed": "Nhập không thành công: {{reason}}"
+				},
+				"history": {
+					"title": "Các lần nhập gần đây",
+					"loading": "Đang tải các lần nhập gần đây…",
+					"error": "Không thể tải các lần nhập gần đây.",
+					"running": "Đang chạy",
+					"failed": "Thất bại",
+					"summary": "{{created}} đã nhập, {{skipped}} bị bỏ qua, {{failed}} thất bại",
+					"downloadError": "Không thể tải báo cáo xuống.",
+					"kind": {
+						"pages": "Trang",
+						"github": "Issue GitHub",
+						"jira": "Jira"
+					}
+				}
+			},
+			"github": {
+				"source": "Issue GitHub",
+				"sourceHint": "Đưa các issue của một kho lưu trữ vào thành công việc, kèm bình luận, nhãn và người dùng.",
+				"title": "Nhập issue GitHub",
+				"intro": "Mỗi issue trở thành một công việc. Pull request không được nhập. Chạy lại lần nhập sẽ bỏ qua các issue đã nhập trước đó.",
+				"steps": {
+					"source": "Kho lưu trữ"
+				},
+				"from": "Đọc từ",
+				"connected": "Kho lưu trữ đã kết nối, {{repository}}",
+				"other": "Kho lưu trữ khác, dùng token truy cập",
+				"repository": "Kho lưu trữ",
+				"repositoryPlaceholder": "chủ sở hữu/tên",
+				"repositoryInvalid": "Hãy viết kho lưu trữ theo dạng chủ sở hữu/tên.",
+				"token": "Token truy cập",
+				"tokenHint": "Token truy cập cá nhân có thể đọc các issue của kho lưu trữ. Token chỉ được dùng cho lần nhập này và không bao giờ được lưu.",
+				"state": "Issue cần nhập",
+				"stateAll": "Tất cả issue",
+				"stateOpen": "Issue đang mở",
+				"stateClosed": "Issue đã đóng",
+				"comments": "Nhập bình luận",
+				"commentsHint": "Kèm tác giả và thời gian. Cần quyền Quản lý cài đặt không gian làm việc.",
+				"milestones": "Cột mốc thành chu kỳ",
+				"milestonesHint": "Các issue của một cột mốc được đưa vào chu kỳ cùng tên.",
+				"update": "Cập nhật công việc đã nhập trước đó",
+				"updateHint": "Nếu không, các issue đã nhập trước đó sẽ bị bỏ qua.",
+				"check": "Kiểm tra",
+				"checking": "Đang đọc kho lưu trữ…",
+				"importing": "Đang nhập issue…",
+				"statusesTitle": "Issue sẽ vào đâu",
+				"states": {
+					"open": "Đang mở",
+					"closed": "Đã đóng",
+					"notPlanned": "Đã đóng vì không lên kế hoạch"
+				},
+				"nothing": "Không có gì mới để nhập.",
+				"importAction_other": "Nhập {{count}} issue"
+			},
+			"jiraExport": {
+				"source": "Jira (bản xuất JSON hoặc XML)",
+				"sourceHint": "Muốn mang theo cả bình luận và lịch sử thay đổi? Nhập bản xuất JSON hoặc XML của Jira.",
+				"title": "Nhập bản xuất Jira",
+				"intro": "Chọn một bản xuất JSON hoặc XML chứa các issue của bạn. Bản xuất JSON mang theo bình luận và lịch sử thay đổi; chế độ xem XML của một danh sách issue mang theo bình luận. Tệp được kiểm tra trước, và không có gì được ghi cho đến khi bạn chọn nhập.",
+				"limits": "Tối đa 30 MB mỗi tệp và 5.000 công việc mỗi lần nhập. Tệp đính kèm vẫn ở trên Jira; tên và liên kết của chúng được thêm vào mô tả.",
+				"dropHint": "Kéo và thả bản xuất .json hoặc .xml vào đây",
+				"errorType": "Hãy chọn một tệp .json hoặc .xml.",
+				"errorTooLarge": "Tệp lớn hơn {{max}} MB. Hãy xuất ít issue hơn trong mỗi tệp.",
+				"history": "Nhập lịch sử thay đổi",
+				"historyHint": "Mỗi thay đổi được thêm vào hoạt động của công việc dưới dạng đã nhập, kèm tác giả và thời gian gốc. Cần quyền Quản lý cài đặt không gian làm việc."
+			},
 			"external": {
 				"sourceHint": "Chuyển từ công cụ khác sang? Nhập bản xuất của công cụ đó cùng trạng thái, nhãn, người dùng, ngày và công việc con.",
 				"sources": {
@@ -4764,6 +4890,10 @@
 		"created": "đã tạo công việc này",
 		"importedFromJira": "đã nhập công việc này từ Jira {{key}}",
 		"importedFromSource": "đã nhập công việc này từ {{source}} {{key}}",
+		"importedHistory": "đã nhập lịch sử: {{change}}",
+		"importedChange": "{{author}} đã thay đổi {{field}} từ {{from}} sang {{to}}",
+		"importedChangeSet": "{{author}} đã đặt {{field}} thành {{to}}",
+		"importedChangeCleared": "{{author}} đã xóa {{field}}, trước đó là {{from}}",
 		"githubUser": "Người dùng GitHub",
 		"integrationActor": {
 			"viaGithub": "qua GitHub",

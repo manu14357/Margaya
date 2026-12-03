@@ -1,9 +1,14 @@
 ---
 title: Import from Jira
-description: Move a Jira project into Margaya from Jira's CSV export, with statuses, people, sub-tasks, links and comments
+description: Move a Jira project into Margaya from Jira's CSV, JSON or XML export, with statuses, people, sub-tasks, links, comments and change history
 ---
 
-The Jira import reads the CSV file Jira exports and creates one task per issue in a Margaya project. It works from the file alone: Margaya never connects to your Jira site, and no Jira account or API token is needed.
+The Jira import reads a file Jira exports and creates one task per issue in a Margaya project. It works from the file alone: Margaya never connects to your Jira site, and no Jira account or API token is needed.
+
+There are two ways in:
+
+- the **CSV export**, described first, for issues with their comments, sub-tasks and links;
+- a **JSON or XML export**, described [further down](#import-a-json-or-xml-export), which also brings each issue's change history and runs in the background.
 
 ## Export your issues from Jira
 
@@ -72,11 +77,57 @@ Each imported task remembers its Jira issue key, so the same file, or a newer ex
 - new issues are created, and their sub-task and link relations to earlier issues are added;
 - comments that were already imported are not added twice.
 
+## Import a JSON or XML export
+
+Use this when the comments and the history of your issues should come along with their original authors and times.
+
+### Which files work
+
+- **JSON**: a file of issues as Jira's search and issue API write them, each with a `fields` object and, when asked for, a `changelog`; or the JSON import file layout with `projects`, `issues`, `links` and `users`, where each issue has its own `comments`, `attachments` and `history` lists.
+- **XML**: the XML view of an issue list (**Export** > **XML** in the issue search). It carries comments and attachment names, and no change history.
+
+A site backup archive is not read.
+
+### Import the file
+
+1. Open **Settings** > **Projects**, pick your project and open **General**.
+2. Under **Import and export**, select **Import tasks**, then **Jira (JSON or XML export)**.
+3. Choose the file, and decide whether to import comments, the change history and the issue type as a label, and whether issues imported before are updated.
+4. Select **Check**. Margaya reads the whole file and writes nothing. The check shows how many tasks would be created, updated and skipped, the comments, history entries, attachments and relations found, the people who match no workspace member, and every issue that can't be imported with its reason.
+5. Pick the column for each status and the priority for each Jira priority. Where the project has cycles or modules turned on, choose whether sprints become cycles and components become modules.
+6. Select **Import N issues**. The import runs in the background: you can close the window and get a message when it is done. The report can be downloaded, and stays under **Recent imports** for 90 days.
+
+### What comes along
+
+Fields are mapped like the CSV import's (see [How fields are mapped](#how-fields-are-mapped)), with these differences:
+
+| Jira | Margaya |
+|---|---|
+| Comments | Comments with their author's name and original time. They notify nobody. |
+| Change history (JSON only) | One activity line per changed field, shown as **imported history** with the person who made the change in Jira, the old and the new value, and the original time. The lines are marked as imported: they never read as changes made in Margaya, and they start no automation or notification. |
+| Attachments | Not downloaded. Their names, and their links where the export has web addresses, are listed at the end of the description, and counted in the report. |
+| Description and comments in XML | Jira writes them as HTML there. They are reduced to Markdown: headings, lists, quotes, code, emphasis and links to web addresses stay; scripts, styles, frames and pictures are dropped. |
+| People | Matched to workspace members by email, or else by exact name. The JSON import file's `users` list is used to find a person's email and name. People who match nobody are listed in the report; comments and history keep their names as text. |
+
+Importing comments and history writes other people's names into the project, so both need the **Manage workspace settings** permission. Without it the tasks are imported and the report says that comments and history were left out.
+
+### Running it again
+
+Each task remembers its issue key. A second run of the same file, or of a newer export, skips the issues imported before, or updates them when you choose so, and adds only the comments and history entries that are not there yet.
+
+### Limits and safety
+
+- At most **30 MB** per file. An import writes at most **5,000 tasks**: run a larger file again to continue, and what was imported is skipped.
+- At most 1,000 comments and 1,000 history entries per issue are imported, and 200 attachments listed; the report says when an issue had more.
+- The file is read in pieces and is never loaded whole. An XML file that declares a document type is refused, so no entity is expanded and nothing outside the file is ever fetched.
+- One import per person and per project runs at a time. If you lose access to the project while an import runs, it stops and keeps the report of what it wrote.
+
 ## Limits and permissions
 
-- At most 5 MB and 5,000 issues per file; one Jira import per project runs at a time.
+- CSV: at most 5 MB and 5,000 issues per file. JSON and XML: see [Limits and safety](#limits-and-safety).
+- One Jira import per project runs at a time.
 - Importing needs permission to create tasks in the project, like the other imports.
-- Each issue is imported on its own: a row that fails is listed in the summary and the others still import.
-- Only the CSV export is supported. Jira's XML export is not.
+- Each issue is imported on its own: an issue that fails is listed in the summary and the others still import.
 
-For scripts, the import is available through the API as `POST /jira-import/{projectId}/preview` and `POST /jira-import/{projectId}`.
+For scripts, the CSV import is available through the API as `POST /jira-import/{projectId}/preview` and `POST /jira-import/{projectId}`, and the JSON and XML import as [`POST /import-run/jira/{projectId}`](/api-reference/endpoints/imports/importJiraExport).
+   

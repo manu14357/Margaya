@@ -88,7 +88,7 @@ function resolveStatus(
   };
 }
 
-function assertAllowed(
+export function assertJiraOptionsAllowed(
   options: JiraImportOptions,
   permissions: JiraPermissions,
 ) {
@@ -118,7 +118,7 @@ export async function runJiraImport({
   userId: string;
   permissions: JiraPermissions;
 }) {
-  assertAllowed(options, permissions);
+  assertJiraOptionsAllowed(options, permissions);
   const project = await loadJiraProject(projectId);
   const { issues } = parseJiraExport(content, timeZone);
   return withJiraImportLock(project.id, () =>

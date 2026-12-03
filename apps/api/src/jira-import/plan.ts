@@ -211,7 +211,9 @@ export type PlannedRelation = {
   relationType: "subtask" | "blocks" | "related" | "duplicate";
 };
 
-export function planRelations(issues: readonly JiraIssue[]): PlannedRelation[] {
+export function planRelations(
+  issues: readonly Pick<JiraIssue, "key" | "id" | "parent" | "links">[],
+): PlannedRelation[] {
   const keyById = new Map<string, string>();
   const keys = new Set<string>();
   for (const issue of issues) {

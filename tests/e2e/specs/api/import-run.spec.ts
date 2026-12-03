@@ -131,3 +131,72 @@ test(
     await expectStatus(await send("viewer", { dryRun: true }), 403);
   },
 );
+
+test(
+  "a JSON export of issues is checked and imported with its history",
+  covers("importJiraExport"),
+  async () => {
+    const owner = world.as("owner");
+    const file = JSON.stringify({
+      issues: [
+        {
+          key: "E2E-1",
+          fields: {
+            summary: "Imported from an export",
+            status: { name: "To Do" },
+            created: "2024-01-15T10:00:00.000+0000",
+          },
+          changelog: {
+            histories: [
+              {
+                author: { displayName: "Someone Else" },
+                created: "2024-01-16T10:00:00.000+0000",
+                items: [
+                  { field: "status", fromString: "Open", toString: "To Do" },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const send = (ctx: typeof owner, dryRun: boolean, body = file) =>
+      ctx.post(
+        `/api/import-run/jira/${project.id}?dryRun=${dryRun}&fileName=issues.json`,
+        { data: body, headers: { "Content-Type": "application/octet-stream" } },
+      );
+    const finished = (id: string) =>
+      eventually(
+        async () => {
+          const run = await expectJson<Run>(
+            await owner.get(`/api/import-run/${id}`),
+          );
+          return run.status === "running" ? null : run;
+        },
+        { what: "the import to finish" },
+      );
+
+    await expectStatus(await send(world.as("viewer"), true), 403);
+
+    const check = await expectJson<Run>(await send(owner, true), 202);
+    expect(await finished(check.id)).toMatchObject({
+      kind: "jira",
+      dryRun: true,
+      status: "completed",
+      report: { created: 1, failed: 0 },
+    });
+
+    const started = await expectJson<Run>(await send(owner, false), 202);
+    expect(await finished(started.id)).toMatchObject({
+      status: "completed",
+      report: { created: 1, details: { history: 1 } },
+    });
+
+    // An XML file with a document type is refused, whatever it declares.
+    const refused = await expectJson<Run>(
+      await send(owner, true, '<!DOCTYPE rss [<!ENTITY a "b">]><rss/>'),
+      202,
+    );
+    expect(await finished(refused.id)).toMatchObject({ status: "failed" });
+  },
+);

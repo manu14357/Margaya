@@ -65,6 +65,56 @@ export async function startGithubImport({
   return runOf(response);
 }
 
+export type JiraExportImportOptions = {
+  statusMap?: Record<string, string>;
+  priorityMap?: Record<
+    string,
+    "no-priority" | "low" | "medium" | "high" | "urgent"
+  >;
+  mode?: "skip" | "update";
+  issueTypeAsLabel?: boolean;
+  importComments?: boolean;
+  importHistory?: boolean;
+  sprintsAsCycles?: boolean;
+  componentsAsModules?: boolean;
+};
+
+/**
+ * Starts an import of a JSON or XML export of issues. The file is the raw
+ * request body, sent as plain bytes whatever its type; the options travel
+ * in the address as JSON text.
+ */
+export async function startJiraExportImport({
+  projectId,
+  file,
+  fileName,
+  dryRun,
+  options,
+}: {
+  projectId: string;
+  file: Blob;
+  fileName: string;
+  dryRun: boolean;
+  options: JiraExportImportOptions;
+}) {
+  const response = await client["import-run"].jira[":projectId"].$post(
+    {
+      param: { projectId },
+      query: {
+        dryRun: dryRun ? "true" : "false",
+        fileName,
+        options: JSON.stringify(options),
+      },
+    },
+    {
+      init: {
+        body: new Blob([file], { type: "application/octet-stream" }),
+      },
+    },
+  );
+  return runOf(response);
+}
+
 export async function getImportRun(id: string) {
   const response = await client["import-run"][":id"].$get({ param: { id } });
   return runOf(response);

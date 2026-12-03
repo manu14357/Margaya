@@ -2092,6 +2092,132 @@
 			"dropHintAny": "Seret dan lepas file JSON atau CSV di sini",
 			"importAcceptHint": "Unggah ekspor JSON Margaya atau file CSV.",
 			"importStopped": "Impor dihentikan: {{message}}",
+			"pages": {
+				"source": "Halaman (Markdown atau HTML)",
+				"sourceHint": "Dokumen Anda berupa file Markdown atau HTML? Impor sebagai halaman, lengkap dengan folder, tautan, dan gambarnya.",
+				"featureOff": "Halaman dinonaktifkan untuk proyek ini, jadi halaman tidak dapat diimpor.",
+				"title": "Impor halaman",
+				"intro": "Unggah ekspor Markdown atau HTML sebagai file .zip, atau pilih file atau folder. Folder menjadi subhalaman, tautan antarfile menjadi tautan halaman, dan gambar dalam ekspor disimpan bersama halaman.",
+				"limits": "Maksimal 25 MB, 2.000 file, dan 1.000 halaman sekaligus. Gambar di situs web lain tetap berupa tautan. Skrip dan gaya dihapus.",
+				"dropHint": "Seret dan lepas file .zip atau file Markdown dan HTML di sini",
+				"chooseFiles": "Pilih beberapa file",
+				"chooseFolder": "Pilih folder",
+				"sending": "Mengirim file…",
+				"checking": "Memeriksa ekspor…",
+				"importing": "Mengimpor halaman…",
+				"again": "Belum ada yang diimpor. Mengimpor ekspor yang sama dua kali akan membuat halamannya dua kali.",
+				"errorTooLarge": "Ukuran total file lebih dari {{max}} MB.",
+				"errorTooMany": "Jumlahnya lebih dari {{max}} file. Impor dalam bagian yang lebih kecil.",
+				"errorNoPages": "Pilih file .zip, atau setidaknya satu file Markdown (.md) atau HTML (.html).",
+				"willCreate_other": "{{count}} halaman akan dibuat",
+				"created_other": "{{count}} halaman dibuat",
+				"importAction_other": "Impor {{count}} halaman",
+				"openPages": "Buka halaman"
+			},
+			"runs": {
+				"progress": "{{done}} dari {{total}}",
+				"steps": {
+					"check": "Periksa",
+					"import": "Impor"
+				},
+				"failedUnknown": "Impor gagal.",
+				"startError": "Gagal memulai impor. Coba lagi.",
+				"background": "Anda dapat menutup jendela ini. Impor tetap berjalan, dan Anda akan mendapat pesan setelah selesai.",
+				"tasks": {
+					"willCreate_other": "{{count}} tugas akan dibuat",
+					"willUpdate_other": "{{count}} tugas akan diperbarui"
+				},
+				"willSkip_other": "{{count}} item akan dilewati",
+				"skipped_other": "{{count}} item dilewati",
+				"willFail_other": "{{count}} item tidak dapat diimpor",
+				"details": {
+					"pageLinks": "Tautan antarhalaman: {{count}}",
+					"images": "Gambar: {{count}}",
+					"attachments": "File terlampir: {{count}}",
+					"folders": "Halaman yang dibuat dari folder: {{count}}",
+					"unusedFiles": "File yang tidak dipakai halaman mana pun: {{count}}",
+					"comments": "Komentar: {{count}}",
+					"history": "Entri riwayat: {{count}}",
+					"relations": "Relasi: {{count}}",
+					"labels": "Label: {{count}}",
+					"milestones": "Tonggak: {{count}}",
+					"pullRequestsSkipped": "Pull request yang tidak disertakan: {{count}}"
+				},
+				"unmatched_other": "{{count}} orang bukan anggota ruang kerja:",
+				"notesTitle": "Catatan ({{count}})",
+				"problemsTitle": "Dilewati dan gagal ({{count}})",
+				"problem": "{{ref}}: {{reason}}",
+				"truncated": "Hanya item pertama yang ditampilkan. Jumlah di atas sudah lengkap.",
+				"downloadReport": "Unduh laporan",
+				"toast": {
+					"completed": "Impor selesai",
+					"failed": "Impor gagal: {{reason}}"
+				},
+				"history": {
+					"title": "Impor terbaru",
+					"loading": "Memuat impor terbaru…",
+					"error": "Impor terbaru tidak dapat dimuat.",
+					"running": "Berjalan",
+					"failed": "Gagal",
+					"summary": "{{created}} diimpor, {{skipped}} dilewati, {{failed}} gagal",
+					"downloadError": "Laporan tidak dapat diunduh.",
+					"kind": {
+						"pages": "Halaman",
+						"github": "Issue GitHub",
+						"jira": "Jira"
+					}
+				}
+			},
+			"github": {
+				"source": "Issue GitHub",
+				"sourceHint": "Bawa masuk issue sebuah repositori sebagai tugas, lengkap dengan komentar, label, dan orangnya.",
+				"title": "Impor issue GitHub",
+				"intro": "Setiap issue menjadi satu tugas. Pull request tidak disertakan. Menjalankan impor lagi akan melewati issue yang sudah pernah diimpor.",
+				"steps": {
+					"source": "Repositori"
+				},
+				"from": "Baca dari",
+				"connected": "Repositori yang terhubung, {{repository}}",
+				"other": "Repositori lain, dengan token akses",
+				"repository": "Repositori",
+				"repositoryPlaceholder": "pemilik/nama",
+				"repositoryInvalid": "Tulis repositori sebagai pemilik/nama.",
+				"token": "Token akses",
+				"tokenHint": "Token akses pribadi yang dapat membaca issue repositori. Token ini hanya dipakai untuk impor ini dan tidak pernah disimpan.",
+				"state": "Issue yang diimpor",
+				"stateAll": "Semua issue",
+				"stateOpen": "Issue terbuka",
+				"stateClosed": "Issue tertutup",
+				"comments": "Impor komentar",
+				"commentsHint": "Beserta penulis dan waktunya. Memerlukan izin Kelola pengaturan ruang kerja.",
+				"milestones": "Tonggak sebagai siklus",
+				"milestonesHint": "Issue dalam sebuah tonggak masuk ke siklus dengan nama yang sama.",
+				"update": "Perbarui tugas yang sudah pernah diimpor",
+				"updateHint": "Jika tidak, issue yang sudah pernah diimpor akan dilewati.",
+				"check": "Periksa",
+				"checking": "Membaca repositori…",
+				"importing": "Mengimpor issue…",
+				"statusesTitle": "Ke mana issue masuk",
+				"states": {
+					"open": "Terbuka",
+					"closed": "Tertutup",
+					"notPlanned": "Ditutup karena tidak direncanakan"
+				},
+				"nothing": "Tidak ada hal baru untuk diimpor.",
+				"importAction_other": "Impor {{count}} issue"
+			},
+			"jiraExport": {
+				"source": "Jira (ekspor JSON atau XML)",
+				"sourceHint": "Ingin membawa serta komentar dan riwayat perubahan? Impor ekspor JSON atau XML dari Jira.",
+				"title": "Impor ekspor Jira",
+				"intro": "Pilih ekspor JSON atau XML dari issue Anda. Ekspor JSON membawa komentar dan riwayat perubahan; tampilan XML dari daftar issue membawa komentar. File diperiksa lebih dulu, dan tidak ada yang ditulis sampai Anda memilih untuk mengimpor.",
+				"limits": "Maksimal 30 MB per file dan 5.000 tugas per impor. Lampiran tetap di Jira; nama dan tautannya ditambahkan ke deskripsi.",
+				"dropHint": "Seret dan lepas ekspor .json atau .xml di sini",
+				"errorType": "Pilih file .json atau .xml.",
+				"errorTooLarge": "File ini lebih besar dari {{max}} MB. Ekspor lebih sedikit issue per file.",
+				"history": "Impor riwayat perubahan",
+				"historyHint": "Setiap perubahan ditambahkan ke aktivitas tugas sebagai hasil impor, beserta penulis dan waktu aslinya. Memerlukan izin Kelola pengaturan ruang kerja."
+			},
 			"external": {
 				"sourceHint": "Pindah dari alat lain? Impor ekspornya beserta status, label, orang, tanggal, dan subtugas.",
 				"sources": {
@@ -4764,6 +4890,10 @@
 		"created": "membuat tugas ini",
 		"importedFromJira": "mengimpor tugas ini dari Jira {{key}}",
 		"importedFromSource": "mengimpor tugas ini dari {{source}} {{key}}",
+		"importedHistory": "mengimpor riwayat: {{change}}",
+		"importedChange": "{{author}} mengubah {{field}} dari {{from}} menjadi {{to}}",
+		"importedChangeSet": "{{author}} mengatur {{field}} ke {{to}}",
+		"importedChangeCleared": "{{author}} mengosongkan {{field}}, yang sebelumnya {{from}}",
 		"githubUser": "Pengguna GitHub",
 		"integrationActor": {
 			"viaGithub": "melalui GitHub",
