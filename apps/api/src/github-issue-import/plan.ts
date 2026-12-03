@@ -39,7 +39,14 @@ export type GithubPlanContext = {
   repository: string;
   columns: readonly ImportColumn[];
   options: GithubImportOptions;
-  matchPerson: (person: GithubPerson) => ImportMember | null;
+  /** Who a task is assigned to: any match will do. */
+  matchAssignee: (person: GithubPerson) => ImportMember | null;
+  /**
+   * Who a task says it was created by: only a match GitHub vouches for.
+   * A profile name is free text, and must not put words in a member's
+   * mouth.
+   */
+  matchAuthor: (person: GithubPerson) => ImportMember | null;
   commentsAllowed: boolean;
   /** Milestones become cycles: the option, the feature and the right. */
   cycles: boolean;
@@ -119,13 +126,13 @@ export function planIssue(
   const assigneeIds: string[] = [];
   const unmatched: string[] = [];
   for (const person of issue.assignees.nodes) {
-    const member = context.matchPerson(person);
+    const member = context.matchAssignee(person);
     if (!member) unmatched.push(`@${person.login}`);
     else if (!assigneeIds.includes(member.id)) assigneeIds.push(member.id);
   }
   const reporter =
     issue.author && !isBot(issue.author)
-      ? context.matchPerson(issue.author)
+      ? context.matchAuthor(issue.author)
       : null;
 
   // What has no place on the task stays readable in its description.
@@ -217,24 +224,30 @@ export function planIssue(
   };
 }
 
+const EMAIL = /^[^\s<>@]+@[^\s<>@]+$/;
+
 /**
- * Matches a GitHub person to a member: the GitHub account a member signed
- * in or connected with, then a public email, then the login or profile name
- * as a unique member name.
+ * Matches a GitHub person to a member. `verified` takes what GitHub vouches
+ * for: the GitHub account a member signed in or connected with, then the
+ * profile's public email (GitHub only shows an address its owner has
+ * confirmed). `any` also takes the login or the profile name as a unique
+ * member name.
  */
 export function createPersonMatcher(
   matchMember: (value: string) => ImportMember | null,
   byGithubId: ReadonlyMap<string, ImportMember>,
 ) {
-  return (person: GithubPerson): ImportMember | null => {
+  const verified = (person: GithubPerson): ImportMember | null => {
     const linked = person.databaseId
       ? byGithubId.get(String(person.databaseId))
       : undefined;
     if (linked) return linked;
-    return (
-      (person.email ? matchMember(person.email) : null) ??
-      matchMember(person.login) ??
-      (person.name ? matchMember(person.name) : null)
-    );
+    const email = person.email?.trim() ?? "";
+    return EMAIL.test(email) ? matchMember(email) : null;
   };
+  const any = (person: GithubPerson): ImportMember | null =>
+    verified(person) ??
+    matchMember(person.login) ??
+    (person.name ? matchMember(person.name) : null);
+  return { verified, any };
 }

@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
@@ -17,12 +17,17 @@ import {
 import { PAGE_IMPORT_LIMITS } from "../page-import/limits";
 import { runPageImport } from "../page-import/run";
 import { requireProjectFeature } from "../project/features";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
-import { importProjectAccess, importRunAccess } from "./access";
+import {
+  importAccessGuard,
+  importProjectAccess,
+  importRunAccess,
+} from "./access";
 import { importRunListSchema, importRunSchema } from "./response";
 import { type ImportRunRow, startImportRun } from "./runs";
 import {
@@ -32,6 +37,7 @@ import {
   importRunParam,
 } from "./schema";
 import { toImportRun, toImportRunSummary } from "./serialize";
+import { IMPORT_RUN_KINDS } from "./types";
 import "./subscribers";
 import { receiveUpload } from "./upload";
 
@@ -42,11 +48,15 @@ import { receiveUpload } from "./upload";
 
 const TAGS = ["Imports"];
 const HISTORY_LIMIT = 20;
+/** Options, a repository name and a token: nothing large. */
+const GITHUB_BODY_BYTES = 64 * 1024;
 const project = importProjectAccess();
 const runNotFound = errorResponse(
   "No import with this id, or it belongs to someone else",
 );
-const busy = errorResponse("Too many imports are running on this server");
+const busy = errorResponse(
+  "Too many imports are running on this server, or the caller has one running",
+);
 
 const importPagesRoute = createRoute({
   method: "post",
@@ -89,6 +99,7 @@ const importGithubRoute = createRoute({
   description:
     "Reads a repository's issues (never its pull requests) through the project's GitHub connection, or with a personal access token sent in `token` for a repository named in `repository`. The token is used for this import only and is never stored, logged or returned. Each issue becomes a task: title, Markdown body, labels, created and closed times, open and closed mapped to columns through `statusMap`, assignees and the author matched to workspace members by their GitHub account, public email or name (unmatched people are named in the description), comments with their author and time, and milestones as cycles. Each task records its repository and issue number, so a re-run skips issues imported before, or updates them with mode `update`. Issues of the connected repository are linked to their tasks like the sync does. At most 5,000 tasks are written per run. GitHub's request limits are respected: a short wait is sat out, a long one ends the run with the time to try again. Answers at once with a run: read it with getImportRun, or wait for IMPORT_UPDATED on the user socket. Needs task:create.",
   middleware: [
+    boundedRequestBody(GITHUB_BODY_BYTES),
     project,
     requireWorkspacePermission({ task: ["create"] }),
     requireEntitlement,
@@ -109,6 +120,7 @@ const importGithubRoute = createRoute({
       "Missing task:create, or mode update without task:update",
     ),
     404: errorResponse("No project with this id that the caller can reach"),
+    413: errorResponse("The request body is larger than 64 KiB"),
     429: busy,
     502: errorResponse("The connected repository could not be verified"),
   },
@@ -131,7 +143,7 @@ const getImportRunRoute = createRoute({
   tags: TAGS,
   summary: "Get import",
   description:
-    "One import the caller started: its status, progress and, once it has finished, its report (what was created, updated, skipped and failed, with reasons). Imports are kept for 90 days.",
+    "One import the caller started: its status, progress and, once it has finished, its report (what was created, updated, skipped and failed, with reasons). Imports are kept for 90 days. Needs page:read for a page import and task:read for the others; 404 otherwise.",
   middleware: [importRunAccess()] as const,
   request: { params: importRunParam },
   responses: {
@@ -147,7 +159,7 @@ const listImportRunsRoute = createRoute({
   tags: TAGS,
   summary: "List imports",
   description:
-    "The caller's last 20 imports into a project, newest first, without their item lists.",
+    "The caller's last 20 imports into a project, newest first, without their item lists. Page imports are listed with page:read, the others with task:read.",
   middleware: [project] as const,
   request: { params: importProjectParam },
   responses: {
@@ -185,6 +197,7 @@ const importRun = apiRouter<Variables>()
       },
       (run) => runPageImport({ run, upload, target }),
       upload.dispose,
+      importAccessGuard(c, { page: ["create"] }),
     );
     return c.json(toImportRun(row), 202);
   })
@@ -217,22 +230,36 @@ const importRun = apiRouter<Variables>()
           options,
           permissions,
         }),
+      undefined,
+      importAccessGuard(c, { task: ["create"] }),
     );
     return c.json(toImportRun(row), 202);
   })
   .openapi(listImportRunsRoute, async (c) => {
     const { projectId } = c.req.valid("param");
-    const rows = await db
-      .select()
-      .from(importRunTable)
-      .where(
-        and(
-          eq(importRunTable.projectId, projectId),
-          eq(importRunTable.requestedBy, c.get("userId")),
-        ),
-      )
-      .orderBy(desc(importRunTable.createdAt))
-      .limit(HISTORY_LIMIT);
+    // A run names pages or tasks: each kind takes the right to read them.
+    const [pages, tasks] = await Promise.all([
+      hasWorkspacePermission(c, { page: ["read"] }),
+      hasWorkspacePermission(c, { task: ["read"] }),
+    ]);
+    const kinds = IMPORT_RUN_KINDS.filter((kind) =>
+      kind === "pages" ? pages : tasks,
+    );
+    const rows =
+      kinds.length === 0
+        ? []
+        : await db
+            .select()
+            .from(importRunTable)
+            .where(
+              and(
+                eq(importRunTable.projectId, projectId),
+                eq(importRunTable.requestedBy, c.get("userId")),
+                inArray(importRunTable.kind, kinds),
+              ),
+            )
+            .orderBy(desc(importRunTable.createdAt))
+            .limit(HISTORY_LIMIT);
     return c.json(rows.map(toImportRunSummary), 200);
   })
   .openapi(getImportRunRoute, (c) =>

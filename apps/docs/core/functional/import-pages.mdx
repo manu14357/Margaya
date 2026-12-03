@@ -78,6 +78,7 @@ If one page can't be read, the others are still imported and the report names th
 - Imported pages are public in the project and belong to the person who imported them, who can make them private afterwards.
 - The import runs as you: it can only write to a project you can open.
 - Each of your imports is listed under **Recent imports** in the import window for 90 days, with its report. Only you see your imports.
-- A server runs two imports at a time. If it is busy, wait a moment and try again.
+- A server runs two imports at a time, and each person one. If it is busy, wait a moment and try again.
+- When you lose access to the project or the right to create pages while an import runs, it stops. The pages created until then stay, and the report says how far it got.
 
 For scripts, the import is available through the API: send the zip as the body of `POST /import-run/pages/{projectId}` (add `?dryRun=true` to check only), then read the result with `GET /import-run/{id}`.

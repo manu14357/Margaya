@@ -38,6 +38,9 @@ if (process.env.SENTRY_DSN) {
       nodeProfilingIntegration(),
       Sentry.httpIntegration({
         ignoreOutgoingRequests: isSensitiveOutboundRequest,
+        // Import requests carry whole files and access tokens: their
+        // bodies are never attached to an error report.
+        ignoreIncomingRequestBody: (url) => url.startsWith("/api/import-run/"),
       }),
       Sentry.nativeNodeFetchIntegration({
         ignoreOutgoingRequests: isSensitiveOutboundRequest,

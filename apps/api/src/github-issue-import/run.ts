@@ -72,18 +72,23 @@ async function loadGithubAccounts(members: readonly ImportMember[]) {
   return byGithubId;
 }
 
-/** Issue number → task, for issues the connection already links. */
+type LinkedTask = { taskId: string; projectId: string };
+
+/**
+ * Issue number → the task the connection already links it to. The task may
+ * have been moved to another project since: it still stands for the issue.
+ */
 async function loadLinkedTasks(
   integrationId: string,
-  projectId: string,
   numbers: readonly number[],
 ) {
-  const linked = new Map<number, string>();
+  const linked = new Map<number, LinkedTask>();
   if (numbers.length === 0) return linked;
   const rows = await db
     .select({
       externalId: externalLinkTable.externalId,
       taskId: externalLinkTable.taskId,
+      projectId: taskTable.projectId,
     })
     .from(externalLinkTable)
     .innerJoin(taskTable, eq(taskTable.id, externalLinkTable.taskId))
@@ -91,11 +96,15 @@ async function loadLinkedTasks(
       and(
         eq(externalLinkTable.integrationId, integrationId),
         eq(externalLinkTable.resourceType, "issue"),
-        eq(taskTable.projectId, projectId),
         inArray(externalLinkTable.externalId, numbers.map(String)),
       ),
     );
-  for (const row of rows) linked.set(Number(row.externalId), row.taskId);
+  for (const row of rows) {
+    linked.set(Number(row.externalId), {
+      taskId: row.taskId,
+      projectId: row.projectId,
+    });
+  }
   return linked;
 }
 
@@ -171,7 +180,7 @@ export async function runGithubIssueImport({
         dryRun: run.dryRun,
         report,
       });
-      const matchPerson = createPersonMatcher(
+      const people = createPersonMatcher(
         createMemberMatcher(writer.members),
         await loadGithubAccounts(writer.members),
       );
@@ -205,11 +214,12 @@ export async function runGithubIssueImport({
             );
           }
         }
+        await run.checkAccess();
         const numbers = page.issues.map((issue) => issue.number);
         const [linked, imported] = await Promise.all([
           source.linkIntegrationId
-            ? loadLinkedTasks(source.linkIntegrationId, project.id, numbers)
-            : new Map<number, string>(),
+            ? loadLinkedTasks(source.linkIntegrationId, numbers)
+            : new Map<number, LinkedTask>(),
           writer.imported(
             numbers.map((number) => issueKey(source.nameWithOwner, number)),
           ),
@@ -219,8 +229,14 @@ export async function runGithubIssueImport({
         for (const issue of page.issues) {
           states[stateOf(issue)] += 1;
           const key = issueKey(source.nameWithOwner, issue.number);
-          const knownTaskId = imported.get(key) ?? linked.get(issue.number);
-          const written = !knownTaskId || options.mode === "update";
+          const link = linked.get(issue.number);
+          // A task of another project is not this import's to touch, and a
+          // second task for its issue would make the sync open a new issue.
+          const elsewhere = Boolean(link && link.projectId !== project.id);
+          const knownTaskId =
+            imported.get(key) ?? (elsewhere ? undefined : link?.taskId);
+          const written =
+            !elsewhere && (!knownTaskId || options.mode === "update");
 
           let more: GithubComment[] = [];
           if (written && wantComments && issue.comments.pageInfo.hasNextPage) {
@@ -245,7 +261,8 @@ export async function runGithubIssueImport({
               repository: source.nameWithOwner,
               columns: writer.columns,
               options,
-              matchPerson,
+              matchAssignee: people.any,
+              matchAuthor: people.verified,
               commentsAllowed: permissions.comments,
               cycles,
               linked: Boolean(source.linkIntegrationId),
@@ -265,6 +282,9 @@ export async function runGithubIssueImport({
           items.push({
             ...item,
             knownTaskId,
+            skipReason: elsewhere
+              ? "Its task was moved to another project"
+              : undefined,
             extra: source.linkIntegrationId
               ? linkToIssue(source.linkIntegrationId, issue)
               : undefined,

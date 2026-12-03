@@ -22,6 +22,11 @@ const ada = { id: "u-ada", name: "Ada Lovelace", email: "ada@example.com" };
 const ben = { id: "u-ben", name: "ben-k", email: "ben@example.com" };
 const cara = { id: "u-cara", name: "Cara", email: "cara@example.com" };
 
+const people = createPersonMatcher(
+  createMemberMatcher([ada, ben, cara]),
+  new Map([["4242", cara]]),
+);
+
 function context(
   overrides: Partial<GithubPlanContext> = {},
 ): GithubPlanContext {
@@ -34,10 +39,8 @@ function context(
       importComments: true,
       milestonesAsCycles: true,
     },
-    matchPerson: createPersonMatcher(
-      createMemberMatcher([ada, ben, cara]),
-      new Map([["4242", cara]]),
-    ),
+    matchAssignee: people.any,
+    matchAuthor: people.verified,
     commentsAllowed: true,
     cycles: true,
     linked: false,
@@ -171,6 +174,35 @@ describe("planIssue", () => {
     );
     expect(item.planned.description).not.toContain("Opened on GitHub");
     expect(warnings.list()).toHaveLength(1);
+  });
+
+  it("names a member as the creator only on GitHub's word", () => {
+    const plan = (author: Parameters<typeof issue>[0]) =>
+      planIssue(issue(author), [], context(), new WarningLog()).planned;
+    // A connected account and a public email are GitHub's word.
+    expect(
+      plan({ author: { login: "whoever", databaseId: 4242 } }).reporterId,
+    ).toBe("u-cara");
+    expect(
+      plan({ author: { login: "whoever", email: "ben@example.com" } })
+        .reporterId,
+    ).toBe("u-ben");
+    // A login or a profile name anyone can pick is not.
+    for (const author of [
+      { login: "ben-k" },
+      { login: "x", name: "Ada Lovelace" },
+      { login: "x", name: "Mallory <ada@example.com>" },
+      { login: "x", email: "Mallory <ada@example.com>" },
+    ]) {
+      const planned = plan({ author });
+      expect(planned.reporterId, JSON.stringify(author)).toBeNull();
+      expect(planned.description).toContain("Opened on GitHub by @");
+    }
+    // The same names still assign: assigning claims nothing.
+    expect(
+      plan({ assignees: { nodes: [{ login: "x", name: "Ada Lovelace" }] } })
+        .assigneeIds,
+    ).toEqual(["u-ada"]);
   });
 
   it("turns a milestone into a cycle, or names it when cycles are out", () => {

@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { importRunTable, projectTable } from "../database/schema";
 import { hiddenProjectIds } from "../project/visibility";
+import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 
 export const IMPORT_RUN_NOT_FOUND = "Import not found";
@@ -32,6 +33,14 @@ export function importRunAccess(idKey = "id") {
     if (!row || row.requestedBy !== userId) {
       throw new HTTPException(404, { message: IMPORT_RUN_NOT_FOUND });
     }
+    const [project] = await db
+      .select({ deletedAt: projectTable.deletedAt })
+      .from(projectTable)
+      .where(eq(projectTable.id, row.projectId))
+      .limit(1);
+    if (!project || project.deletedAt) {
+      throw new HTTPException(404, { message: IMPORT_RUN_NOT_FOUND });
+    }
     try {
       await validateWorkspaceAccess(
         userId,
@@ -50,6 +59,18 @@ export function importRunAccess(idKey = "id") {
       throw new HTTPException(404, { message: IMPORT_RUN_NOT_FOUND });
     }
     c.set("workspaceId", row.workspaceId);
+    // Known before the permission check, so a restricted project's role
+    // limits apply to it.
+    c.set("projectId", row.projectId);
+    // The report names pages or tasks: reading it takes the right to read
+    // those, which an API key limited to other areas does not have.
+    const allowed = await hasWorkspacePermission(
+      c,
+      row.kind === "pages" ? { page: ["read"] } : { task: ["read"] },
+    );
+    if (!allowed) {
+      throw new HTTPException(404, { message: IMPORT_RUN_NOT_FOUND });
+    }
     c.set("importRun", row);
     return next();
   };
@@ -100,5 +121,37 @@ export function importProjectAccess(idKey = "projectId") {
     c.set("workspaceId", project.workspaceId);
     c.set("projectId", projectId);
     return next();
+  };
+}
+
+/**
+ * Asked again while a run goes on: is the requester still a member who
+ * reaches the project and holds `required`? The run stops when not, so
+ * someone removed or downgraded mid-run writes nothing more.
+ */
+export function importAccessGuard(
+  c: Context,
+  required: Parameters<typeof hasWorkspacePermission>[1],
+) {
+  const userId = c.get("userId") as string;
+  const workspaceId = c.get("workspaceId") as string;
+  const projectId = c.get("projectId") as string;
+  const apiKeyId = (c.get("apiKey") as { id?: string } | undefined)?.id;
+  return async () => {
+    await validateWorkspaceAccess(userId, workspaceId, apiKeyId, projectId);
+    const [project] = await db
+      .select({ deletedAt: projectTable.deletedAt })
+      .from(projectTable)
+      .where(eq(projectTable.id, projectId))
+      .limit(1);
+    const hidden = await hiddenProjectIds(userId, workspaceId);
+    if (
+      !project ||
+      project.deletedAt ||
+      hidden.includes(projectId) ||
+      !(await hasWorkspacePermission(c, required))
+    ) {
+      throw new HTTPException(403, { message: "Forbidden" });
+    }
   };
 }

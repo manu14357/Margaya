@@ -60,6 +60,8 @@ export type TaskImportItem = {
   unmatched: readonly string[];
   /** A task that already stands for the item, found another way. */
   knownTaskId?: string;
+  /** Leave the item alone whatever the mode, and say why in the report. */
+  skipReason?: string;
   /** What comes along, for the report: "history", "attachments"… */
   details?: Record<string, number>;
   extra?: ImportedTaskExtra;
@@ -161,6 +163,10 @@ export class TaskImportWriter {
     const todo: Array<{ item: TaskImportItem; existingId?: string }> = [];
     for (const item of items) {
       const title = item.planned.title || item.ref;
+      if (item.skipReason) {
+        report.add("skipped", item.ref, title, item.skipReason);
+        continue;
+      }
       if (item.key && this.taskByKey.has(item.key)) {
         report.add("failed", item.ref, title, "Appears twice in the source");
         continue;

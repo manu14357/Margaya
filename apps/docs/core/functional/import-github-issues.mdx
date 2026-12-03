@@ -41,7 +41,7 @@ You need the permission to create tasks. An import runs as you: the tasks are cr
 | A `priority:` label written by the GitHub integration | The task's priority. |
 | A `status:` label written by the GitHub integration | The column with that name, when it exists. |
 | Assignees | Assignees, when they match a member (see below). |
-| Author | The task's creator, when they match a member. |
+| Author | The task's creator, when GitHub vouches for the match (see below). Otherwise you are the creator and the description names the author. |
 | Created and updated times | Kept. |
 | Comments | Comments, each with its author's GitHub name and its original time. Comments written by bots are left out. At most 1,000 per issue. |
 | Milestone | A cycle with the milestone's name, created when it is missing. |
@@ -56,6 +56,8 @@ Margaya matches a GitHub person to a workspace member in this order:
 1. The GitHub account a member signed in with or connected.
 2. The public email address of the GitHub profile, when it is a member's email.
 3. The GitHub user name or profile name, when exactly one member has that name.
+
+The task's creator is only taken from the first two. A profile name is free text that anyone can choose, so it can assign a task but never says who wrote it.
 
 Someone who matches nobody is not lost: the task stays unassigned and its description says who it was assigned to on GitHub and who opened it. The report lists these people.
 
@@ -82,7 +84,8 @@ When the project is connected to a different repository than the one you import 
 
 - One import writes at most **5,000** tasks. For a larger repository, run it again: what was imported is skipped, and the import goes on from there.
 - GitHub limits how many requests a token may send in an hour. When a short wait is enough, the import waits. When the limit resets later than ten minutes from now, the import stops and tells you when to run it again. Nothing is imported twice.
-- One import per project runs at a time.
+- One import per project runs at a time, and each person runs one import at a time.
+- When you lose access to the project or the right to create tasks while an import runs, it stops. What it wrote until then stays, and the report says how far it got.
 - The import reads from github.com.
 
 ## The report

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, isNotNull } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import {
   afterEach,
   beforeAll,
@@ -10,10 +11,17 @@ import {
   vi,
 } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
-import { importRunsIdle } from "../../apps/api/src/import-run/runs";
+import { ImportReportBuilder } from "../../apps/api/src/import-run/report";
+import {
+  IMPORT_ACCESS_LOST,
+  IMPORT_ALREADY_RUNNING,
+  importRunsIdle,
+  startImportRun,
+} from "../../apps/api/src/import-run/runs";
 import type { ImportReport } from "../../apps/api/src/import-run/types";
 import { refreshInstanceSettings } from "../../apps/api/src/instance-settings/snapshot";
 import { initializePlugins } from "../../apps/api/src/plugins";
+import { createApiKey } from "./helpers/api-keys";
 import { auditRows } from "./helpers/audit-log";
 import { mockAnonymousSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -481,6 +489,42 @@ describe("API integration: GitHub issue import", () => {
     expect(await tasksOf()).toHaveLength(4);
   });
 
+  it("leaves an issue alone whose task was moved to another project", async () => {
+    await connect();
+    github.openIssue({ title: "Stays linked" });
+    const first = await importAs(s.owner, {});
+    expect(first.report).toMatchObject({ created: 1 });
+    const [task] = await tasksOf();
+    const other = await s.project2();
+    await db
+      .update(schema.taskTable)
+      .set({ projectId: other.id })
+      .where(eq(schema.taskTable.id, task?.id ?? ""));
+
+    const again = await importAs(s.owner, { options: { mode: "update" } });
+    expect(again.report).toMatchObject({ created: 0, updated: 0, skipped: 1 });
+    expect(again.report?.items[0]).toMatchObject({
+      ref: "#1",
+      outcome: "skipped",
+      reason: "Its task was moved to another project",
+    });
+    expect(await tasksOf()).toEqual([]);
+    expect(await tasksOf(other.id)).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(issuesOpenedByMargaya()).toBe(0);
+  });
+
+  it("names a member as creator only when GitHub vouches for the match", async () => {
+    // Anyone can call their GitHub profile like a member.
+    github.state.users.set("mallory", { id: 800, name: s.cara.name });
+    github.openIssue({ title: "Not Cara's words", author: "mallory" });
+    const run = await importAs(s.owner, withToken());
+    expect(run.report).toMatchObject({ created: 1 });
+    const [task] = await tasksOf();
+    expect(task?.createdBy).toBe(s.owner.id);
+    expect(task?.description).toContain("_Opened on GitHub by @mallory._");
+  });
+
   describe("authorization and refusals", () => {
     it("needs a session", async () => {
       mockAnonymousSession();
@@ -558,6 +602,91 @@ describe("API integration: GitHub issue import", () => {
       const run = await importAs(s.ben, withToken({ dryRun: true }));
       const other = await s.call(s.owner, `/../import-run/${run.id}`);
       expect(other.status).toBe(404);
+    });
+
+    it("hides runs from a key that may not read tasks, and of a trashed project", async () => {
+      seedRepository();
+      const run = await importAs(s.owner, withToken({ dryRun: true }));
+      const full = await createApiKey(s.owner);
+      const labelsOnly = await createApiKey(s.owner, { label: ["read"] });
+      const read = (headers: Record<string, string>, path: string) => {
+        mockAnonymousSession();
+        return s.app.request(`/api/import-run/${path}`, { headers });
+      };
+      expect((await read(full.headers, run.id)).status).toBe(200);
+      const listed = await read(full.headers, `project/${s.project.id}`);
+      expect(((await listed.json()) as unknown[]).length).toBe(1);
+
+      const hidden = await read(labelsOnly.headers, run.id);
+      expect(hidden.status).toBe(404);
+      const none = await read(labelsOnly.headers, `project/${s.project.id}`);
+      expect(none.status).toBe(200);
+      expect(await none.json()).toEqual([]);
+
+      await db
+        .update(schema.projectTable)
+        .set({ deletedAt: new Date() })
+        .where(eq(schema.projectTable.id, s.project.id));
+      const trashed = await s.call(s.owner, `/../import-run/${run.id}`);
+      expect(trashed.status).toBe(404);
+    });
+
+    it("runs one import per person at a time", async () => {
+      seedRepository();
+      const [first, second] = await Promise.all([
+        send(s.owner, withToken({ dryRun: true })),
+        send(s.owner, withToken({ dryRun: true })),
+      ]);
+      expect([first.status, second.status].sort()).toEqual([202, 429]);
+      const refused = first.status === 429 ? first : second;
+      expect(await refused.text()).toBe(IMPORT_ALREADY_RUNNING);
+      await importRunsIdle();
+      // Someone else is not held up by it, and the first person can go on.
+      expect((await send(s.owner, withToken({ dryRun: true }))).status).toBe(
+        202,
+      );
+    });
+
+    it("stops a run once its requester may no longer import", async () => {
+      let allowed = true;
+      let now = Date.now();
+      vi.spyOn(Date, "now").mockImplementation(() => now);
+      const row = await startImportRun(
+        {
+          workspaceId: s.workspaceId,
+          projectId: s.project.id,
+          userId: s.ben.id,
+          kind: "github",
+          dryRun: false,
+          source: REPOSITORY,
+        },
+        async (run) => {
+          const report = new ImportReportBuilder();
+          run.keepReport(() => report.build());
+          for (const ref of ["#1", "#2", "#3"]) {
+            await run.checkAccess();
+            report.add("created", ref, `Issue ${ref}`);
+            now += 20_000;
+            if (ref === "#2") allowed = false;
+          }
+          return report.build();
+        },
+        undefined,
+        async () => {
+          if (!allowed) throw new HTTPException(403, { message: "Forbidden" });
+        },
+      );
+      await importRunsIdle();
+      vi.restoreAllMocks();
+      github.install();
+      const read = await s.call(s.ben, `/../import-run/${row.id}`);
+      const run = (await read.json()) as RunJson;
+      expect(run).toMatchObject({
+        status: "failed",
+        error: IMPORT_ACCESS_LOST,
+      });
+      // What was written before the rights went away stays in the report.
+      expect(run.report).toMatchObject({ created: 2 });
     });
   });
 });

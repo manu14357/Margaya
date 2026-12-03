@@ -1,3 +1,4 @@
+import { AsyncResource } from "node:async_hooks";
 import * as Sentry from "@sentry/node";
 import { and, eq, lt } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -27,14 +28,25 @@ export const IMPORT_INTERRUPTED =
   "The import stopped before it finished. Check what was imported, then run it again.";
 export const IMPORTS_BUSY =
   "Too many imports are running. Try again in a moment.";
+export const IMPORT_ALREADY_RUNNING =
+  "You already have an import running. Start the next one when it is finished.";
+export const IMPORT_ACCESS_LOST =
+  "You can no longer import into this project, so the import stopped.";
 
 /** Runs in flight per API instance; each holds one parsed file at most. */
 export const MAX_ACTIVE_IMPORT_RUNS = 2;
 const PROGRESS_INTERVAL_MS = 1500;
 const HEARTBEAT_MS = 30_000;
+const ACCESS_CHECK_INTERVAL_MS = 15_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const active = new Set<Promise<void>>();
+/** One run per person at a time: nobody holds every slot of an instance. */
+const activeUsers = new Set<string>();
+// Created outside any request: a run goes on in this context, not in the
+// one of the request that started it, so nothing of that request (its
+// body, its headers) is attached to what the run reports or logs.
+const background = new AsyncResource("import-run");
 
 export type ImportRunHandle = {
   id: string;
@@ -46,7 +58,16 @@ export type ImportRunHandle = {
    * says what it did up to then.
    */
   keepReport(build: () => ImportReport): void;
+  /**
+   * Stops the run (with a failure the requester can read) once they may no
+   * longer import into the project. Asks at most every 15 seconds; call it
+   * between items.
+   */
+  checkAccess(): Promise<void>;
 };
+
+/** Throws when the requester may no longer do what the run does. */
+export type ImportAccessGuard = () => Promise<void>;
 
 export type ImportRunInput = {
   workspaceId: string;
@@ -58,9 +79,9 @@ export type ImportRunInput = {
   source: string;
 };
 
-function busy() {
+function busy(message = IMPORTS_BUSY) {
   return new HTTPException(429, {
-    res: new Response(IMPORTS_BUSY, {
+    res: new Response(message, {
       status: 429,
       headers: { "Retry-After": "5" },
     }),
@@ -80,7 +101,9 @@ async function execute(
   row: ImportRunRow,
   work: (run: ImportRunHandle) => Promise<ImportReport>,
   dispose: () => Promise<void>,
+  guard: ImportAccessGuard | undefined,
 ) {
+  let accessCheckedAt = Date.now();
   let latest = { done: 0, total: null as number | null };
   let writtenAt = 0;
   let writing = false;
@@ -118,6 +141,19 @@ async function execute(
       },
       keepReport(build) {
         reportSoFar = build;
+      },
+      async checkAccess() {
+        if (!guard) return;
+        if (Date.now() - accessCheckedAt < ACCESS_CHECK_INTERVAL_MS) return;
+        accessCheckedAt = Date.now();
+        try {
+          await guard();
+        } catch (error) {
+          if (error instanceof HTTPException && error.status < 500) {
+            throw new ImportFailure(IMPORT_ACCESS_LOST);
+          }
+          throw error;
+        }
       },
     });
     clearInterval(heartbeat);
@@ -175,16 +211,24 @@ async function execute(
 /**
  * Records a run and starts it in this process without waiting for it.
  * `dispose` (temp files) runs exactly once: after the work ends, or at once
- * when the run can't start. 429 while this instance is at its limit.
+ * when the run can't start. 429 while this instance is at its limit, or
+ * while the person has another run going. `guard` is asked again while the
+ * run goes on: rights taken away mid-run stop it.
  */
 export async function startImportRun(
   input: ImportRunInput,
   work: (run: ImportRunHandle) => Promise<ImportReport>,
   dispose: () => Promise<void> = async () => {},
+  guard?: ImportAccessGuard,
 ): Promise<ImportRunRow> {
   let row: ImportRunRow | undefined;
+  let reserved = false;
   try {
+    if (activeUsers.has(input.userId)) throw busy(IMPORT_ALREADY_RUNNING);
     if (active.size >= MAX_ACTIVE_IMPORT_RUNS) throw busy();
+    // Taken before the first await: two requests at once can't both pass.
+    activeUsers.add(input.userId);
+    reserved = true;
     [row] = await db
       .insert(importRunTable)
       .values({
@@ -198,12 +242,19 @@ export async function startImportRun(
       .returning();
     if (!row) throw new Error("Failed to record the import");
   } catch (error) {
+    if (reserved) activeUsers.delete(input.userId);
     await dispose().catch(() => undefined);
     throw error;
   }
-  const task = execute(row, work, dispose);
+  const started = row;
+  const task = background.runInAsyncScope(() =>
+    execute(started, work, dispose, guard),
+  );
   active.add(task);
-  void task.finally(() => active.delete(task));
+  void task.finally(() => {
+    active.delete(task);
+    activeUsers.delete(input.userId);
+  });
   return row;
 }
 

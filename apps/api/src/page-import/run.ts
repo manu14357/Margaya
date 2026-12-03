@@ -386,6 +386,7 @@ export async function runPageImport({
         report.add("failed", page.ref, page.title, error.message);
       }
       run.progress(total + index + 1);
+      await run.checkAccess();
     }
 
     const unused = [...plan.files.keys()].filter(
