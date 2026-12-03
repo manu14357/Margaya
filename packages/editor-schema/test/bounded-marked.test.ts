@@ -36,9 +36,18 @@ describe("bounded block tokenizers", () => {
   });
 
   it("parses many short paragraphs in linear time", () => {
-    const started = Date.now();
-    const json = markdownToJson(Array(20000).fill("a").join("\n\n"));
-    expect(json.content).toHaveLength(20000);
-    expect(Date.now() - started).toBeLessThan(5000);
+    const parse = (count: number) => {
+      const started = performance.now();
+      const json = markdownToJson(Array(count).fill("a").join("\n\n"));
+      expect(json.content).toHaveLength(count);
+      return performance.now() - started;
+    };
+    parse(1000); // warm up
+    const small = parse(5000);
+    const large = parse(20000);
+    // Four times the input takes about four times as long when parsing is
+    // linear and sixteen times when it is quadratic. A ratio holds on a slow,
+    // busy CI machine, where a fixed time limit failed at random.
+    expect(large / Math.max(small, 1)).toBeLessThan(10);
   });
 });
