@@ -57,6 +57,7 @@ The public website (`apps/site`) is a Next.js static export that serves the land
 
 Margaya supports many optional configuration options including:
 - `MARGAYA_INTERNAL_API_URL` - API origin used only for server-side requests from the built-in HTTP MCP endpoint. Defaults to `http://127.0.0.1:1337`; override it only if the API is not reachable there from its own process.
+- `MARGAYA_SECURITY_CONTACT` - Your own contact in `/.well-known/security.txt`, the file every instance serves so people know where to report a security problem: an `https://` page, a `mailto:` address or a `tel:` number, several separated by commas. Unset, the file points to the Margaya project's private vulnerability reporting on GitHub and to its security policy. With your own contact the `Policy` line is left out. Set it on the API.
 - SSO providers (GitHub OAuth via `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET`, Google, Discord, Custom OAuth/OIDC)
 - GitHub repository integration (GitHub App: `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`, optional `GITHUB_APP_NAME`), separate from GitHub SSO
 - SMTP configuration for email

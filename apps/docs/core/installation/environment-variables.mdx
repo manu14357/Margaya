@@ -92,6 +92,16 @@ Name | Description | Default |
 --- | --- | --- |
 | `MARGAYA_SOURCE_URL` | Where people using your instance can get its source code; the Help menu's **Source code** link opens it. Margaya is licensed under the AGPL-3.0: if you run a changed version for others over a network, point this at a public repository with your changes (or get a commercial licence; see [Licensing](/platform/licensing)). Set it on the API. Unset, invalid or non-HTTP(S) values use the default. | `https://github.com/manu14357/Margaya` |
 
+### Security contact
+
+Every instance answers `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)), without sign-in, so that someone who finds a security problem knows where to report it. By default it points to the Margaya project's private vulnerability reporting on GitHub and to the project's [security policy](https://github.com/manu14357/Margaya/blob/main/SECURITY.md). Its `Expires` date is worked out on every request and is always about six months ahead, so it never goes out of date.
+
+Name | Description | Default |
+--- | --- | --- |
+| `MARGAYA_SECURITY_CONTACT` | Your own contact for security reports about your instance: an `https://` page, a `mailto:` address or a `tel:` number. Give several separated by commas, the one you prefer first. They replace the project's contact, and the `Policy` line is left out, because the project's policy is not a promise you made. Set it on the API. Values that are not one of these three kinds are ignored. | The project's reporting page |
+
+The bundled image and the Helm chart pass `/.well-known/security.txt` on to the API. If you run the web app and the API as separate images, the API answers it at its own address; add a rule to your proxy if you want it at the web address too. Problems in Margaya itself are still best reported to the project.
+
 ### MCP
 
 Name | Description | Default |

@@ -1,28 +1,94 @@
 # Security Policy
 
+This page says how to report a security problem in Margaya, what happens next, and what we promise people who look for problems in good faith.
+
+Every Margaya install serves the short, machine-readable version of this page at `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)), and so does the project website.
+
 ## Reporting a vulnerability
 
-Please report security issues privately. Do not open a public issue, and do not include details in a pull request.
+Report security problems privately. Do not open a public issue, and do not put details in a pull request or a discussion.
 
-Use [GitHub's private vulnerability reporting](https://github.com/manu14357/Margaya/security/advisories/new), which notifies the maintainers directly and keeps the discussion private until a fix ships. If you cannot use it, open a [GitHub Discussion](https://github.com/manu14357/Margaya/discussions) or an [issue](https://github.com/manu14357/Margaya/issues) asking the maintainer for a private contact, without any details of the vulnerability.
+Use [GitHub's private vulnerability reporting](https://github.com/manu14357/Margaya/security/advisories/new). It tells the maintainers directly and keeps the conversation private until a fix is released. You need a GitHub account; the project has no security mailbox.
 
-Helpful things to include, as far as you have them:
+If you cannot use it, open a [GitHub Discussion](https://github.com/manu14357/Margaya/discussions) or an [issue](https://github.com/manu14357/Margaya/issues) that asks the maintainer for a private contact, with no details of the problem.
 
-- the affected version or commit
-- the endpoint, file, or flow involved
-- what an attacker gains, and the minimum privilege they need to do it
-- a proof of concept, if you have one
+If the problem is in one particular Margaya instance, for example a weak setting or a leaked key, and not in Margaya's code, report it to the people who run that instance. Its own `/.well-known/security.txt` says where, if they have set a contact.
+
+## What to include
+
+As far as you have it:
+
+- the version or commit you tested, and how Margaya was installed (Docker image, Helm chart, desktop app, from source)
+- the endpoint, screen, file or flow involved
+- the steps to reproduce it, or a proof of concept
+- what an attacker gains, and what they need first: no account, a member account, an admin account, an API key
+- any settings that differ from the defaults
+- whether you want to be named in the advisory, and how
+
+Please write in English. One report per problem is easiest to follow.
 
 ## What to expect
 
-- An acknowledgement within 3 days.
-- An assessment of severity and scope, and whether we can reproduce it, within 7 days.
-- A fix released as soon as it is ready. Anything exploitable against a running instance is prioritised over other work.
-- Credit in the advisory, unless you would rather stay anonymous.
+Margaya is maintained by a small volunteer team, so these are targets we work to, not a paid service level:
 
-We publish a [GitHub Security Advisory](https://github.com/manu14357/Margaya/security/advisories) for issues that affect self-hosted instances, so operators can see whether they are affected and what to do about it, including any credentials worth rotating.
+| Step | Target |
+| ---- | ------ |
+| We confirm we received your report | within 5 days |
+| We tell you whether we can reproduce it, and how severe we think it is | within 14 days |
+| We send you an update while the fix is in progress | at least every 14 days |
+| A fix for a critical or high severity problem is released | within 30 days |
+| A fix for other problems is released | within 90 days |
 
-Please give us a chance to ship a fix before disclosing publicly. If you have a deadline in mind, say so in your report and we will work to it.
+Anything that can be used against a running instance comes before other work. If we will miss a target, we tell you and say why.
+
+You get credit in the advisory, unless you would rather stay anonymous. Margaya has no bug bounty and cannot pay for reports.
+
+## Coordinated disclosure
+
+- Please keep the details private until a fix is released, or until 90 days after your report, whichever comes first. If we need longer, we ask you and explain. If you have a deadline of your own, say so in the report and we work to it.
+- When the fix ships, we publish a [GitHub Security Advisory](https://github.com/manu14357/Margaya/security/advisories) with the affected and fixed versions, the severity, and what operators should do, including any credentials worth changing. We ask for a CVE ID where one applies.
+- After the advisory is public you are free to publish your own write-up. Telling us the date helps us point operators to it.
+
+## Safe harbour
+
+We want people to look for security problems in Margaya. If you act in good faith and follow this policy:
+
+- We consider your research authorised, and we will not take legal action against you or ask anyone else to.
+- If someone else takes action against you for research that followed this policy, we will say publicly that you acted within it.
+- We will not ask you to keep a problem secret after it is fixed and published.
+
+Good faith means:
+
+- You test only on an install you own or have clear permission to test. Margaya has no hosted service: run your own copy for testing. Other people's instances belong to their operators, and this policy cannot give permission for them.
+- You do not read, change or delete data that is not yours. If you come across some, stop, and tell us without keeping a copy.
+- You do not disrupt a service: no denial of service, no spam, no social engineering of maintainers or users, no physical attacks.
+- You use a problem only as far as needed to show that it exists.
+- You give us a fair chance to fix it before you make it public, as described above.
+
+This promise is made by the Margaya maintainers for Margaya's own code and project resources. It cannot bind anyone else, such as the operator of an instance or a hosting provider. If you are not sure whether something is covered, ask first through the reporting link.
+
+## Scope
+
+In scope:
+
+- the API (`apps/api`), including sign-in, permissions, API keys, webhooks, WebSockets and the built-in MCP and A2A endpoints
+- the web app (`apps/web`)
+- the desktop app (`apps/desktop`) and its updater
+- the MCP package (`packages/mcp`)
+- the Helm chart and the published Docker images
+- the release pipeline in this repository: a way to change a released image, chart, installer or package
+
+Out of scope:
+
+- findings that need a host or database that is already compromised
+- things an instance admin or workspace owner can do with the rights they already have
+- denial of service through sheer request volume
+- missing hardening headers or best-practice settings with no shown impact
+- reports from automated scanners with no proof that the problem can be used
+- vulnerabilities in third-party dependencies with no working path through Margaya. For these, a pull request that bumps the dependency is welcome and can be public.
+- instances run by other people, and services Margaya connects to but does not make
+
+Self-hosted deployments are configured by their operator. Reports that depend on an insecure configuration are useful when Margaya's own defaults or documentation lead operators there; please say which default you followed.
 
 ## Supported versions
 
@@ -88,11 +154,3 @@ mgy_ + 64 random characters + 6 checksum characters
 Keys created before this format are 64 letters with no prefix; they keep working and cannot be recognised this way. The [API authentication guide](https://manu14357.github.io/Margaya/docs/api-reference/authentication) describes the format in full.
 
 Margaya is self-hosted, so the project cannot revoke anyone's key. If you find a key in a public place, tell its owner or the operator of the instance it belongs to. The owner revokes it under **Settings** > **Account** > **API keys**.
-
-## Scope
-
-In scope: the API (`apps/api`), the web app (`apps/web`), the MCP server (`packages/mcp`), the Helm chart, and the published Docker images.
-
-Out of scope: findings that require an already-compromised host or database, denial of service through sheer request volume, missing hardening headers with no demonstrated impact, and vulnerabilities in third-party dependencies without a working path through Margaya. For dependency advisories, a pull request bumping the dependency is welcome and can be public.
-
-Self-hosted deployments are configured by their operator. Reports that depend on an insecure configuration are useful when Margaya's own defaults or documentation lead operators there; please say which default you followed.
