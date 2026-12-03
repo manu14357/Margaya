@@ -16,6 +16,7 @@ import {
   PROJECT_ACCESS_REVOKED_CLOSE_CODE,
   removeConnection,
 } from "../../apps/api/src/ws";
+import { CREDENTIAL_ENDED_CLOSE_CODE } from "../../apps/api/src/ws/credentials";
 import { createApiKey } from "./helpers/api-keys";
 import { auditRows } from "./helpers/audit-log";
 import { createProjectFixture } from "./helpers/fixtures";
@@ -321,12 +322,22 @@ describe("what a later invitation would bring back", () => {
 });
 
 describe("open sockets", () => {
-  it("closes the removed person's project socket and keeps the others'", async () => {
-    const socket = (closed: number[]) =>
-      ({
-        send: () => {},
-        close: (code: number) => closed.push(code),
-      }) as unknown as WSContext;
+  const socket = (closed: number[]) =>
+    ({
+      send: () => {},
+      close: (code: number) => closed.push(code),
+    }) as unknown as WSContext;
+
+  /** The session a socket of `userId` would have opened with. */
+  async function credentialOf(userId: string) {
+    const [session] = await db
+      .select({ id: schema.sessionTable.id })
+      .from(schema.sessionTable)
+      .where(eq(schema.sessionTable.userId, userId));
+    return { userId, sessionId: session?.id ?? null, apiKeyId: null };
+  }
+
+  async function openSockets() {
     const closed: number[] = [];
     const ownerClosed: number[] = [];
     const conn = addConnection(
@@ -334,23 +345,53 @@ describe("open sockets", () => {
       socket(closed),
       person.user.id,
       person.user.id,
+      await credentialOf(person.user.id),
     );
     const ownerConn = addConnection(
       projectId,
       socket(ownerClosed),
       owner.user.id,
       owner.user.id,
+      await credentialOf(owner.user.id),
     );
+    return {
+      closed,
+      ownerClosed,
+      forget() {
+        removeConnection(projectId, conn);
+        removeConnection(projectId, ownerConn);
+      },
+    };
+  }
+
+  it("closes the removed person's project socket and keeps the others'", async () => {
+    // Still in another workspace, so the session stays and only the
+    // project is out of reach.
+    const otherWorkspace = await createWorkspace("Other Co", owner.cookie);
+    await join(otherWorkspace, person.user.id);
+    const sockets = await openSockets();
     try {
       await remove(workspaceId, person.user.id);
       // Broadcasts are batched for 100 ms, then re-checked.
       await expect
-        .poll(() => closed, { timeout: 3000 })
-        .toContain(PROJECT_ACCESS_REVOKED_CLOSE_CODE);
-      expect(ownerClosed).toEqual([]);
+        .poll(() => sockets.closed, { timeout: 3000 })
+        .toEqual([PROJECT_ACCESS_REVOKED_CLOSE_CODE]);
+      expect(sockets.ownerClosed).toEqual([]);
     } finally {
-      removeConnection(projectId, conn);
-      removeConnection(projectId, ownerConn);
+      sockets.forget();
+    }
+  });
+
+  it("closes it as signed out when the removal ends their sessions", async () => {
+    const sockets = await openSockets();
+    try {
+      await remove(workspaceId, person.user.id);
+      await expect
+        .poll(() => sockets.closed, { timeout: 3000 })
+        .toEqual([CREDENTIAL_ENDED_CLOSE_CODE]);
+      expect(sockets.ownerClosed).toEqual([]);
+    } finally {
+      sockets.forget();
     }
   });
 });

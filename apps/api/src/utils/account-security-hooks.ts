@@ -13,6 +13,7 @@ import {
   isAdminMutationPath,
 } from "../instance-admin/auth-admin-paths";
 import { hasRecentAuth, reauthRequiredBody } from "../instance-admin/reauth";
+import { publishSessionsEnded } from "../ws/credentials";
 import { instanceAdminApiKeysAllowed } from "./admin-api-keys";
 import { checkNewPassword } from "./password-policy";
 
@@ -292,6 +293,7 @@ export async function afterAccountSecurityRules(
               ne(sessionTable.id, next.session.id),
             ),
           );
+        publishSessionsEnded(next.user.id);
         await removePushDevices(next.user.id);
         await notifyEmailChanged({
           previousEmail: before,

@@ -17,6 +17,10 @@ import {
 } from "@/lib/notification-sound/notify";
 import { installAudioUnlock } from "@/lib/notification-sound/player";
 import { onWake, reconnectDelay } from "@/lib/realtime-reconnect";
+import {
+  SESSION_ENDED_CLOSE_CODE,
+  stillSignedIn,
+} from "@/lib/realtime-session";
 import { onSignOut } from "@/lib/sign-out";
 import { handleTaskExportUserMessage } from "@/lib/task-export/realtime";
 import { invalidateTaskQueries } from "@/lib/task-query/cache";
@@ -226,13 +230,25 @@ export function useUserWebSocket() {
         }
       };
 
-      ws.onclose = () => {
+      ws.onclose = (event) => {
         if (disposed || activeSocket !== ws) return;
         clearPing();
         activeSocket = null;
         dropped = true;
-        retryTimeout = setTimeout(connect, reconnectDelay(retries));
-        retries += 1;
+        const reconnect = () => {
+          if (disposed) return;
+          retryTimeout = setTimeout(connect, reconnectDelay(retries));
+          retries += 1;
+        };
+        // The session this socket opened with ended: reconnect only if this
+        // tab is still signed in (a signed-out tab goes to the sign-in page).
+        if (event.code === SESSION_ENDED_CLOSE_CODE) {
+          void stillSignedIn().then((signedIn) => {
+            if (signedIn) reconnect();
+          });
+          return;
+        }
+        reconnect();
       };
     }
 

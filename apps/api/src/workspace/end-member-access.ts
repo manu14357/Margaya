@@ -13,6 +13,7 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import { recordInstanceAudit } from "../instance-admin/audit";
+import { publishSessionsEnded } from "../ws/credentials";
 
 // Sessions and API keys belong to an account, not to a workspace, and every
 // request re-checks membership, so a removed person loses the workspace at
@@ -160,6 +161,7 @@ export async function endMemberAccess({
     }
     return { revoked: toDelete, sessionsEnded: ended, email: owner?.email };
   });
+  if (sessionsEnded > 0 || revoked.size > 0) publishSessionsEnded(userId);
 
   await recordAudit(
     [...revoked].map(([id, name]) => ({

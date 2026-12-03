@@ -2,9 +2,10 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUserWebSocket } from "./use-user-websocket";
 
-const { client, auth } = vi.hoisted(() => ({
+const { client, auth, stillSignedIn } = vi.hoisted(() => ({
   client: { invalidateQueries: vi.fn() },
   auth: { userId: "user-a" as string | null },
+  stillSignedIn: vi.fn(async () => true),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => client }));
 vi.mock("@/lib/auth-client", () => ({
@@ -15,12 +16,20 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 vi.mock("@margaya/libs", () => ({ windowId: "local-test" }));
+vi.mock("@/lib/realtime-session", () => ({
+  SESSION_ENDED_CLOSE_CODE: 4401,
+  stillSignedIn,
+}));
+
+// Browsers always pass a CloseEvent; 1006 is a dropped connection.
+const ABNORMAL_CLOSE = { code: 1006 };
+const SESSION_ENDED = { code: 4401 };
 class TestSocket {
   static OPEN = 1;
   static instances: TestSocket[] = [];
   readyState = 0;
   onopen: (() => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((event: { code: number }) => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
   send = vi.fn();
   close = vi.fn(() => {
@@ -42,6 +51,7 @@ describe("user WebSocket lifecycle", () => {
     TestSocket.instances = [];
     auth.userId = "user-a";
     client.invalidateQueries.mockClear();
+    stillSignedIn.mockReset().mockResolvedValue(true);
   });
   afterEach(() => {
     cleanup();
@@ -58,7 +68,7 @@ describe("user WebSocket lifecycle", () => {
     const current = TestSocket.instances[1];
     act(() => {
       current.open();
-      old.onclose?.();
+      old.onclose?.(ABNORMAL_CLOSE);
       old.onopen?.();
       old.onmessage?.({
         data: JSON.stringify({ type: "NOTIFICATION_CREATED" }),
@@ -79,7 +89,7 @@ describe("user WebSocket lifecycle", () => {
       queryKey: ["notifications"],
     });
     unmount();
-    act(() => current.onclose?.());
+    act(() => current.onclose?.(ABNORMAL_CLOSE));
     expect(current.close).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -87,7 +97,7 @@ describe("user WebSocket lifecycle", () => {
     const { rerender, unmount } = renderHook(useUserWebSocket);
     const old = TestSocket.instances[0];
     act(() => {
-      old.onclose?.();
+      old.onclose?.(ABNORMAL_CLOSE);
       old.onmessage?.({
         data: JSON.stringify({ type: "NOTIFICATION_CREATED" }),
       });
@@ -110,8 +120,8 @@ describe("user WebSocket lifecycle", () => {
     for (let retry = 0; retry < 8; retry++) {
       act(() => {
         const current = TestSocket.instances.at(-1);
-        current?.onclose?.();
-        current?.onclose?.();
+        current?.onclose?.(ABNORMAL_CLOSE);
+        current?.onclose?.(ABNORMAL_CLOSE);
         vi.advanceTimersByTime(Math.min(1000 * 2 ** retry, 30_000));
       });
       expect(TestSocket.instances).toHaveLength(retry + 2);
@@ -125,7 +135,7 @@ describe("user WebSocket lifecycle", () => {
     act(() => TestSocket.instances[0]?.open());
     expect(client.invalidateQueries).not.toHaveBeenCalled();
     act(() => {
-      TestSocket.instances[0]?.onclose?.();
+      TestSocket.instances[0]?.onclose?.(ABNORMAL_CLOSE);
       vi.advanceTimersByTime(1000);
     });
     act(() => TestSocket.instances[1]?.open());
@@ -136,13 +146,59 @@ describe("user WebSocket lifecycle", () => {
   it("reconnects at once when the tab becomes visible during a backoff", () => {
     const { unmount } = renderHook(useUserWebSocket);
     act(() => {
-      TestSocket.instances[0]?.onclose?.();
+      TestSocket.instances[0]?.onclose?.(ABNORMAL_CLOSE);
       document.dispatchEvent(new Event("visibilitychange"));
     });
     expect(TestSocket.instances).toHaveLength(2);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+  it("stays closed when its session ended and the tab is signed out", async () => {
+    stillSignedIn.mockResolvedValue(false);
+    const { unmount } = renderHook(useUserWebSocket);
+    act(() => TestSocket.instances[0]?.open());
+    await act(async () => {
+      TestSocket.instances[0]?.onclose?.(SESSION_ENDED);
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(stillSignedIn).toHaveBeenCalledOnce();
+    expect(TestSocket.instances).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+    unmount();
+  });
+
+  it("reconnects after its session ended when the tab is still signed in", async () => {
+    const { unmount } = renderHook(useUserWebSocket);
+    act(() => TestSocket.instances[0]?.open());
+    await act(async () => {
+      TestSocket.instances[0]?.onclose?.(SESSION_ENDED);
+      // Nothing reconnects before the server has answered.
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(TestSocket.instances).toHaveLength(2);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("does not reconnect when the hook stopped while the session was read", async () => {
+    let answer: (signedIn: boolean) => void = () => {};
+    stillSignedIn.mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { unmount } = renderHook(useUserWebSocket);
+    act(() => TestSocket.instances[0]?.onclose?.(SESSION_ENDED));
+    unmount();
+    await act(async () => {
+      answer(true);
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(TestSocket.instances).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("refetches the workspace's favorites on FAVORITES_UPDATED", () => {
     const { unmount } = renderHook(useUserWebSocket);
     const socket = TestSocket.instances[0];

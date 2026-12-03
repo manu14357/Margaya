@@ -23,6 +23,10 @@ import {
   markProjectSocketLive,
 } from "@/lib/project-realtime";
 import { onWake, reconnectDelay } from "@/lib/realtime-reconnect";
+import {
+  SESSION_ENDED_CLOSE_CODE,
+  stillSignedIn,
+} from "@/lib/realtime-session";
 import { onSignOut } from "@/lib/sign-out";
 import { invalidateTaskQueries } from "@/lib/task-query/cache";
 import { handleWhiteboardHint } from "@/lib/whiteboards/whiteboard-realtime";
@@ -611,8 +615,20 @@ export function useProjectWebSocket(projectId: string) {
           });
           return;
         }
-        retryTimeout = setTimeout(connect, reconnectDelay(retries));
-        retries += 1;
+        const reconnect = () => {
+          if (disposed) return;
+          retryTimeout = setTimeout(connect, reconnectDelay(retries));
+          retries += 1;
+        };
+        // The session this socket opened with ended: reconnect only if this
+        // tab is still signed in (a signed-out tab goes to the sign-in page).
+        if (event.code === SESSION_ENDED_CLOSE_CODE) {
+          void stillSignedIn().then((signedIn) => {
+            if (signedIn) reconnect();
+          });
+          return;
+        }
+        reconnect();
       };
     }
     function dispose() {

@@ -6,9 +6,10 @@ import {
   useProjectWebSocket,
 } from "./use-project-websocket";
 
-const { client, auth } = vi.hoisted(() => ({
+const { client, auth, stillSignedIn } = vi.hoisted(() => ({
   client: { invalidateQueries: vi.fn(), removeQueries: vi.fn() },
   auth: { userId: "user-a" as string | null },
+  stillSignedIn: vi.fn(async () => true),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => client }));
 vi.mock("@/lib/auth-client", () => ({
@@ -19,6 +20,10 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 vi.mock("@margaya/libs", () => ({ windowId: "local-test" }));
+vi.mock("@/lib/realtime-session", () => ({
+  SESSION_ENDED_CLOSE_CODE: 4401,
+  stillSignedIn,
+}));
 
 // Browsers always pass a CloseEvent; 1006 is a dropped connection.
 const ABNORMAL_CLOSE = { code: 1006 };
@@ -180,6 +185,32 @@ describe("project WebSocket lifecycle", () => {
     expect(client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["projects"],
     });
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("stays closed when its session ended and the tab is signed out", async () => {
+    stillSignedIn.mockResolvedValueOnce(false);
+    const { unmount } = renderHook(() => useProjectWebSocket("project-a"));
+    await act(async () => {
+      TestSocket.instances[0].onclose?.({ code: 4401 });
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(TestSocket.instances).toHaveLength(1);
+    // Unlike a revoked project, nothing is refetched: the tab is leaving.
+    expect(client.invalidateQueries).not.toHaveBeenCalled();
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("reconnects after its session ended when the tab is still signed in", async () => {
+    stillSignedIn.mockResolvedValueOnce(true);
+    const { unmount } = renderHook(() => useProjectWebSocket("project-a"));
+    await act(async () => {
+      TestSocket.instances[0].onclose?.({ code: 4401 });
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(TestSocket.instances).toHaveLength(2);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });

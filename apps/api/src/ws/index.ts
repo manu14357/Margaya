@@ -16,6 +16,13 @@ import type {
   UserBroadcast,
   UserBroadcastMessage,
 } from "./broadcast-adapter";
+import {
+  CREDENTIAL_ENDED_CLOSE_CODE,
+  CREDENTIAL_ENDED_REASON,
+  liveCredentialCheck,
+  SESSIONS_ENDED_EVENT,
+  type SocketCredential,
+} from "./credentials";
 import { HintThrottle } from "./hint-throttle";
 import { InMemoryBroadcastAdapter } from "./in-memory-broadcast-adapter";
 import { originWindowId } from "./origin-window";
@@ -27,10 +34,13 @@ type ProjectConnection = {
   ws: WSContext;
   userId: string;
   initiatorId: string;
+  /** What the handshake accepted; a socket without one fails every re-check. */
+  credential?: SocketCredential;
 };
 
 type UserConnection = {
   ws: WSContext;
+  credential?: SocketCredential;
 };
 
 /**
@@ -39,11 +49,15 @@ type UserConnection = {
  */
 const userConnections = new Map<string, Set<UserConnection>>();
 
-export function addUserConnection(userId: string, ws: WSContext) {
+export function addUserConnection(
+  userId: string,
+  ws: WSContext,
+  credential?: SocketCredential,
+) {
   if (!userConnections.has(userId)) {
     userConnections.set(userId, new Set());
   }
-  const conn: UserConnection = { ws };
+  const conn: UserConnection = { ws, credential };
   userConnections.get(userId)?.add(conn);
   return conn;
 }
@@ -145,6 +159,12 @@ export async function initializeWebSocketAdapter() {
       if (msg.origin === INSTANCE_ID) {
         return;
       }
+      if (msg.message.type === CREDENTIAL_RECHECK) {
+        void closeEndedConnections(msg.userId).catch((err) => {
+          console.error("Could not re-check a user's connections:", err);
+        });
+        return;
+      }
       deliverToLocalUserConnections(msg.userId, msg.message);
     });
     // Rooms loaded before the adapter existed.
@@ -161,6 +181,7 @@ export async function initializeWebSocketAdapter() {
 }
 
 export async function shutdownWebSocketAdapter() {
+  stopConnectionRechecks();
   const pendingQueues = [...projectBroadcastQueues.entries()];
 
   for (const timeout of projectBroadcastTimeouts.values()) {
@@ -236,9 +257,15 @@ export const PROJECT_ACCESS_CHANGED = "PROJECT_ACCESS_CHANGED";
 /** Close code for a project socket whose access was revoked. */
 export const PROJECT_ACCESS_REVOKED_CLOSE_CODE = 4404;
 
-async function recheckProjectConnections(
+/**
+ * Closes this instance's sockets on the project whose user can no longer
+ * see it. `unreadable` says what a failed lookup means: an access change
+ * fails closed (the client reconnects through the normal access check), the
+ * periodic re-check keeps the socket for its next round.
+ */
+async function closeConnectionsWithoutAccess(
   projectId: string,
-  message: ProjectBroadcastMessage,
+  unreadable: "close" | "keep",
 ) {
   const connections = projectConnections.get(projectId);
   if (!connections) return;
@@ -246,9 +273,9 @@ async function recheckProjectConnections(
   for (const conn of [...connections]) {
     let verdict = verdicts.get(conn.userId);
     if (!verdict) {
-      // Fails closed: a socket that cannot be re-checked is dropped and the
-      // client reconnects through the normal access check.
-      verdict = mayStayConnected(conn.userId, projectId).catch(() => false);
+      verdict = mayStayConnected(conn.userId, projectId).catch(
+        () => unreadable === "keep",
+      );
       verdicts.set(conn.userId, verdict);
     }
     if (await verdict) continue;
@@ -265,7 +292,135 @@ async function recheckProjectConnections(
   if (connections.size === 0) {
     projectConnections.delete(projectId);
   }
+}
+
+async function recheckProjectConnections(
+  projectId: string,
+  message: ProjectBroadcastMessage,
+) {
+  await closeConnectionsWithoutAccess(projectId, "close");
   deliverToLocalConnections(projectId, message, undefined, true);
+}
+
+/**
+ * Sent between instances on the user channel when someone's sessions or
+ * keys ended. It never reaches a socket: each instance answers it by
+ * re-reading the credentials of that person's connections.
+ */
+const CREDENTIAL_RECHECK = "CREDENTIAL_RECHECK";
+
+type OpenConnection = {
+  conn: ProjectConnection | UserConnection;
+  forget: () => void;
+};
+
+/** This instance's project and user sockets: one person's, or everyone's. */
+function openConnections(userId?: string): OpenConnection[] {
+  const open: OpenConnection[] = [];
+  for (const [id, connections] of userConnections) {
+    if (userId && id !== userId) continue;
+    for (const conn of connections) {
+      open.push({ conn, forget: () => removeUserConnection(id, conn) });
+    }
+  }
+  for (const [projectId, connections] of projectConnections) {
+    for (const conn of connections) {
+      if (userId && conn.userId !== userId) continue;
+      open.push({ conn, forget: () => removeConnection(projectId, conn) });
+    }
+  }
+  return open;
+}
+
+/**
+ * Closes the sockets whose session or API key no longer holds. Nothing is
+ * read when there is no socket to check. A failed lookup throws and closes
+ * nothing: the periodic re-check reads again within a minute.
+ */
+async function closeEndedConnections(userId?: string) {
+  const open = openConnections(userId);
+  if (open.length === 0) return;
+  const live = await liveCredentialCheck(
+    open.flatMap(({ conn }) => conn.credential ?? []),
+  );
+  for (const { conn, forget } of open) {
+    if (live(conn.credential)) continue;
+    forget();
+    try {
+      conn.ws.close(CREDENTIAL_ENDED_CLOSE_CODE, CREDENTIAL_ENDED_REASON);
+    } catch {
+      // Already closed.
+    }
+  }
+}
+
+/**
+ * Someone's sessions or keys ended on this instance: its own sockets are
+ * checked now, and the other instances are told to check theirs (in memory
+ * there are none; with Redis the message crosses the user channel).
+ */
+async function recheckCredentialsEverywhere(userId: string) {
+  void adapter
+    ?.publishToUser({
+      userId,
+      message: { type: CREDENTIAL_RECHECK },
+      origin: INSTANCE_ID,
+    })
+    .catch((err) => {
+      console.error("Failed to publish a credential re-check:", err);
+    });
+  await closeEndedConnections(userId);
+}
+
+subscribeToEvent<{ userId?: string }>(SESSIONS_ENDED_EVENT, async (data) => {
+  if (data.userId) await recheckCredentialsEverywhere(data.userId);
+});
+
+// The backstop for whatever the events above miss (an expired session, a key
+// revoked or a row removed outside this process, a lost Redis message):
+// credentials are re-read every minute, two queries per round whatever the
+// number of sockets, and project access every fifth round, as often as the
+// page sockets do (COLLAB_LIMITS.revalidateMs).
+export const CREDENTIAL_RECHECK_MS = 60_000;
+export const ACCESS_RECHECK_ROUNDS = 5;
+
+let recheckTimer: ReturnType<typeof setInterval> | null = null;
+let recheckRound = 0;
+let recheckRunning = false;
+
+/** One round of the periodic re-check. Exported for tests. */
+export async function recheckConnections() {
+  if (recheckRunning) return;
+  recheckRunning = true;
+  try {
+    recheckRound += 1;
+    await closeEndedConnections();
+    if (recheckRound % ACCESS_RECHECK_ROUNDS !== 0) return;
+    for (const projectId of [...projectConnections.keys()]) {
+      await closeConnectionsWithoutAccess(projectId, "keep");
+    }
+  } catch (err) {
+    // The database was out of reach: nobody is dropped for that, and the
+    // next round reads again.
+    console.error("Could not re-check open WebSocket connections:", err);
+  } finally {
+    recheckRunning = false;
+  }
+}
+
+export function startConnectionRechecks() {
+  if (recheckTimer) return;
+  recheckTimer = setInterval(
+    () => void recheckConnections(),
+    CREDENTIAL_RECHECK_MS,
+  );
+  recheckTimer.unref();
+}
+
+function stopConnectionRechecks() {
+  if (recheckTimer) clearInterval(recheckTimer);
+  recheckTimer = null;
+  recheckRound = 0;
 }
 
 function deliverToLocalConnections(
@@ -300,11 +455,12 @@ export function addConnection(
   ws: WSContext,
   userId: string,
   initiatorId: string,
+  credential?: SocketCredential,
 ) {
   if (!projectConnections.has(projectId)) {
     projectConnections.set(projectId, new Set());
   }
-  const conn: ProjectConnection = { ws, userId, initiatorId };
+  const conn: ProjectConnection = { ws, userId, initiatorId, credential };
   projectConnections.get(projectId)?.add(conn);
   return conn;
 }

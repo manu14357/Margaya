@@ -7,6 +7,7 @@ import {
   userTable,
   verificationTable,
 } from "../database/schema";
+import { publishSessionsEnded } from "../ws/credentials";
 
 /**
  * Clears an account's two-factor for someone who lost their authenticator and
@@ -17,7 +18,7 @@ import {
  * half-finished set-up is still cleared, but the account stays signed in.
  */
 export async function clearTwoFactor(userId: string): Promise<boolean> {
-  return db.transaction(async (tx) => {
+  const cleared = await db.transaction(async (tx) => {
     const turnedOff = await tx
       .update(userTable)
       .set({ twoFactorEnabled: false })
@@ -41,4 +42,6 @@ export async function clearTwoFactor(userId: string): Promise<boolean> {
       .where(eq(pushSubscriptionTable.userId, userId));
     return true;
   });
+  if (cleared) publishSessionsEnded(userId);
+  return cleared;
 }
