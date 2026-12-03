@@ -189,7 +189,7 @@ Name | Description | Default |
 
 Name | Description | Default |
 --- | --- | --- |
-| `TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of trusted reverse proxies. Margaya first checks the actual TCP peer, then walks `X-Forwarded-For` right to left only through trusted hops. Defaults trust the bundled loopback nginx only. For a separate Docker/ingress proxy, explicitly add its IP or dedicated proxy subnet; avoid shared private-network ranges. Use `none` for direct API access without trusted proxies. Invalid entries prevent startup. `CF-Connecting-IP` and client-supplied `X-Margaya-Client-IP` are never used. | `127.0.0.0/8, ::1/128` |
+| `TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of trusted reverse proxies. Margaya first checks the actual TCP peer, then walks `X-Forwarded-For` right to left only through trusted hops. Defaults trust the bundled loopback nginx only. For a separate Docker/ingress proxy, explicitly add its IP or dedicated proxy subnet; avoid shared private-network ranges. Use `none` for direct API access without trusted proxies. Invalid entries prevent startup. When requests arrive through a private address that isn't listed, Margaya logs a warning naming it, once per address; a range that trusts every address (`0.0.0.0/0`, `::/0`) logs a warning at start. Per-IP limits count an IPv6 client by its /64 network. `CF-Connecting-IP` and client-supplied `X-Margaya-Client-IP` are never used. | `127.0.0.0/8, ::1/128` |
 
 <Warning>
   Only list addresses you control. Any host in this range can set `X-Forwarded-For` and have it believed, so do not include a range that clients can reach Margaya from directly. The client IP is used for rate limiting and session records.

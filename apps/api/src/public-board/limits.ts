@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { ipRateLimitKey } from "../utils/client-ip";
 import { createRateLimiter, type RateLimiter } from "../utils/rate-limit";
 import type { ParticipationAction } from "./participation";
 
@@ -30,9 +31,13 @@ export const PUBLIC_LIMITS = {
   boardRequests: limiter("board-requests", HOUR, 100),
 } satisfies Record<string, RateLimiter>;
 
-/** The client IP the client-IP middleware resolved, or one shared bucket. */
+/**
+ * The client the client-IP middleware resolved, as a rate-limit key (an IPv6
+ * client by its /64), or one shared bucket.
+ */
 export function clientIp(c: Context): string {
-  return c.req.header("x-margaya-client-ip")?.trim() || "unknown";
+  const ip = c.req.header("x-margaya-client-ip")?.trim();
+  return ip ? ipRateLimitKey(ip) : "unknown";
 }
 
 type Subjects = {

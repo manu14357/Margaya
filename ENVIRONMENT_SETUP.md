@@ -156,7 +156,7 @@ When SMTP is configured, the sign-in screen also offers "Forgot password?" (whil
 
 #### Sign-in rate limiting
 
-- `AUTH_RATE_LIMIT_ENABLED` - Per-IP limits on sign-in, email codes, magic links, password reset and password change (default: `true`). Set to `false` only for test environments. The counts live in memory in each API instance and reset on restart; with several API replicas each counts separately. Behind a reverse proxy, set `TRUSTED_PROXIES` so clients are counted by their own address rather than the proxy's.
+- `AUTH_RATE_LIMIT_ENABLED` - Per-IP limits on sign-in, email codes, magic links, password reset and password change (default: `true`). Set to `false` only for test environments. The counts live in memory in each API instance and reset on restart; with several API replicas each counts separately. Behind a reverse proxy, set `TRUSTED_PROXIES` so clients are counted by their own address rather than the proxy's. Margaya logs a warning when requests come through a private address that `TRUSTED_PROXIES` doesn't list.
 
 #### Security hardening
 
