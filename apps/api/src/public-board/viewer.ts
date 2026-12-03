@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from "hono";
 import { auth } from "../auth";
 import { eventContext } from "../events";
+import { isMcpCredential } from "../utils/mcp-oauth-token";
 import { verifyApiKey } from "../utils/verify-api-key";
 import type { PublicViewer } from "./types";
 
@@ -52,6 +53,8 @@ export async function resolvePublicViewer(
   if (authorization && /^Bearer\b/i.test(authorization)) {
     const token = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
     if (!token) return { ...VISITOR, malformedAuth: true };
+    // An MCP or A2A connection is a delegated credential, like a key.
+    if (isMcpCredential(token)) return { ...VISITOR, apiKey: true };
     user = await sessionUser(new Headers({ authorization: `Bearer ${token}` }));
     if (!user) {
       const apiKey = await verifyApiKey(token);

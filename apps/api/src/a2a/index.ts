@@ -2,7 +2,11 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { getAiInstanceConfig } from "../ai/instance-config";
-import { authenticateMcpRequest } from "../mcp";
+import {
+  authenticateMcpRequest,
+  insufficientScopeResponse,
+  unauthorizedResponse,
+} from "../mcp";
 import { publicApiOrigin } from "../mcp/metadata";
 import { apiRouter } from "../openapi";
 import { boundedRequestBody } from "../utils/bounded-request-body";
@@ -50,10 +54,11 @@ import { AGENT_CARD_JWKS_PATH, agentCardJwks, signAgentCard } from "./signing";
 
 // Margaya as an A2A server (A2A 1.0, JSON-RPC binding). Off until a
 // workspace turns it on; the card is not served before any workspace does.
-// Authentication is the MCP endpoint's (an API key or an OAuth access
-// token), and every action is an in-process call to the API's own routes
-// with that credential (api.ts), so scopes, permissions, restricted
-// projects and the audit log apply exactly as they do anywhere else.
+// Authentication is the MCP endpoint's (an API key, or an OAuth access
+// token issued for this endpoint: one for /api/mcp is refused), and every
+// action is an in-process call to the API's own routes with that caller's
+// credential (api.ts), so scopes, permissions, restricted projects and the
+// audit log apply exactly as they do anywhere else.
 
 /** How long a stream stays open waiting for a task to finish. */
 const STREAM_WINDOW_MS = 2 * 60 * 1000;
@@ -64,6 +69,17 @@ const PUSH_METHODS = new Set([
   "GetTaskPushNotificationConfig",
   "ListTaskPushNotificationConfigs",
   "DeleteTaskPushNotificationConfig",
+]);
+
+// Methods a read-only OAuth connection may call. Anything else, known or
+// not, needs write access.
+const READ_METHODS = new Set([
+  "GetExtendedAgentCard",
+  "GetTask",
+  "ListTasks",
+  "SubscribeToTask",
+  "GetTaskPushNotificationConfig",
+  "ListTaskPushNotificationConfigs",
 ]);
 
 type RpcId = string | number | null;
@@ -201,15 +217,8 @@ a2a.get(AGENT_CARD_JWKS_PATH, agentCardKeys);
 a2a.use("/a2a", boundedRequestBody(MAX_BODY_BYTES));
 
 a2a.post("/a2a", async (c) => {
-  const credential = await authenticateMcpRequest(c.req.raw);
-  if (!credential) {
-    const metadataUrl = `${publicApiOrigin()}/api/.well-known/oauth-protected-resource/api/a2a`;
-    c.header("WWW-Authenticate", `Bearer resource_metadata="${metadataUrl}"`);
-    return c.json(
-      { error: "invalid_token", error_description: "Missing or invalid token" },
-      401,
-    );
-  }
+  const credential = await authenticateMcpRequest(c.req.raw, "a2a");
+  if (!credential) return unauthorizedResponse(c.req.raw, "a2a");
 
   let body: unknown;
   try {
@@ -230,6 +239,14 @@ a2a.post("/a2a", async (c) => {
   }
   const { method, params } = envelope.data;
   const id = envelope.data.id ?? null;
+
+  if (
+    credential.connection &&
+    !credential.connection.write &&
+    !READ_METHODS.has(method)
+  ) {
+    return insufficientScopeResponse("a2a");
+  }
 
   c.header("A2A-Version", A2A_PROTOCOL_VERSION);
   try {

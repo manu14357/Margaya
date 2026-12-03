@@ -7,10 +7,12 @@ export function useMcpAuthorizationDecision() {
     mutationFn: ({
       requestId,
       approved,
+      write,
     }: {
       requestId: string;
       approved: boolean;
-    }) => submitMcpAuthorizationDecision(requestId, approved),
+      write?: boolean;
+    }) => submitMcpAuthorizationDecision(requestId, approved, write),
     onError: (error) => toast.error(error.message),
   });
 }

@@ -4,8 +4,10 @@ import { isMcpOAuthToken } from "./mcp-oauth-token";
 
 /**
  * Sensitive account operations cannot inherit the owner's privileges from an
- * API key, or from the token an MCP client was given: both are made to be
- * pasted into other tools, so they never reach account or key management.
+ * API key, or from an MCP or A2A connection: both are made to be handed to
+ * other tools, so they never reach account or key management. A connection
+ * arrives as a scoped key (utils/authenticate-api-request.ts); a legacy
+ * connection token is a session and is told apart by its prefix.
  */
 export async function requireUserSession(c: Context, next: Next) {
   const session = c.get("session") as { token?: string } | null;

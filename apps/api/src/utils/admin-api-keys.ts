@@ -7,6 +7,12 @@ import { auditContext } from "../audit-log/context";
 // in the workspaces its owner belongs to.
 
 export function instanceAdminApiKeysAllowed(): boolean {
+  // The opt-in is for keys an admin made on purpose. An MCP or A2A
+  // connection (mcp/tokens.ts) never carries instance-wide power.
+  const apiKey = auditContext.getStore()?.c?.get("apiKey") as
+    | { mcpGrantId?: string }
+    | undefined;
+  if (apiKey?.mcpGrantId) return false;
   return process.env.ALLOW_INSTANCE_ADMIN_API_KEYS === "true";
 }
 

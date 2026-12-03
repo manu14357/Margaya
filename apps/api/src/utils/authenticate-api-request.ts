@@ -5,8 +5,19 @@ import { HTTPException } from "hono/http-exception";
 import { resolveAgentVia } from "../ai-agent/attribution";
 import { readOnlyKeyAllows } from "../api-key/scope";
 import { auth } from "../auth";
+import { MCP_READ_ONLY_PERMISSIONS } from "../mcp/scopes";
+import {
+  findLegacyMcpSession,
+  type McpAccess,
+  verifyMcpCallToken,
+} from "../mcp/tokens";
 import { enforceApiKeyRateLimit } from "./api-key-rate-limit";
 import { touchApiKeyLastUsed } from "./api-key-usage";
+import {
+  isMcpCallToken,
+  isMcpClientToken,
+  isMcpOAuthToken,
+} from "./mcp-oauth-token";
 import {
   keyOwnerMustSetUpTwoFactor,
   mustSetUpTwoFactor,
@@ -76,7 +87,7 @@ type VerifiedApiKey = NonNullable<
 
 /**
  * Rate-limits an API-key request (429 over the limit) and records that the
- * key was used. Session and MCP OAuth callers never come through here.
+ * key was used. Session and MCP connection callers never come through here.
  */
 async function admitApiKey(c: Context, keyId: string, ownerId: string) {
   await enforceApiKeyRateLimit(c, keyId);
@@ -119,9 +130,71 @@ async function useApiKey(c: Context, key: VerifiedApiKey) {
   }
 }
 
+/**
+ * The limits of an MCP or A2A connection, in the shape of a scoped API key
+ * so every scope check applies to it unchanged (api-key/scope.ts): read-only
+ * unless the person allowed changes, never more than their role. It has no
+ * key row, hence the empty id.
+ */
+function mcpConnectionKey(access: McpAccess) {
+  return {
+    id: "",
+    userId: access.userId,
+    enabled: true,
+    permissions: access.write ? null : MCP_READ_ONLY_PERMISSIONS,
+    projectIds: null,
+    readOnly: !access.write,
+    agentRun: null,
+    mcpGrantId: access.grantId,
+  };
+}
+
+/**
+ * A call the MCP or A2A handler makes for a connection (mcp/tokens.ts).
+ * Never a session: no user or session is set, so account routes refuse it.
+ */
+async function useMcpCallToken(c: Context, token: string) {
+  const access =
+    // A connection has no sockets of its own.
+    c.req.header("upgrade")?.toLowerCase() === "websocket"
+      ? null
+      : await verifyMcpCallToken(token);
+  if (!access) throw new HTTPException(401, { message: "Unauthorized" });
+  if (await keyOwnerMustSetUpTwoFactor(access.userId)) {
+    throw twoFactorRequiredError();
+  }
+  c.set("userId", access.userId);
+  c.set("userEmail", "");
+  c.set("user", null);
+  c.set("session", null);
+  c.set("apiKey", mcpConnectionKey(access));
+  attachUserToScope(access.userId);
+  if (!access.write && !readOnlyKeyAllows(c.req.method, c.req.path)) {
+    throw new HTTPException(403, { message: "This connection is read-only" });
+  }
+}
+
+/**
+ * The session of a Bearer token. A legacy connection token is read without
+ * Better Auth, which would renew it on use.
+ */
+async function bearerSession(c: Context, token: string) {
+  if (isMcpOAuthToken(token)) return findLegacyMcpSession(token);
+  return getSessionFromBearerOnlyHeaders(c);
+}
+
 export async function authenticateApiRequest(c: Context): Promise<void> {
   const { token, malformed } = parseBearerToken(c.req.header("Authorization"));
   if (malformed) {
+    throw new HTTPException(401, { message: "Unauthorized" });
+  }
+
+  if (isMcpCallToken(token)) {
+    await useMcpCallToken(c, token as string);
+    return;
+  }
+  // An access or refresh token is for its own endpoint, not for the API.
+  if (isMcpClientToken(token)) {
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
@@ -141,7 +214,7 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
       await useApiKey(c, apiKeyResult.key);
       return;
     }
-    const sessionResult = await getSessionFromBearerOnlyHeaders(c);
+    const sessionResult = await bearerSession(c, token);
     if (sessionResult?.user && sessionResult.session) {
       await assertTwoFactorPolicy(c, sessionResult.user);
       c.set("user", sessionResult.user);
@@ -179,6 +252,22 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
+  if (isMcpCallToken(token)) {
+    const access = await verifyMcpCallToken(token as string);
+    if (!access) throw new HTTPException(401, { message: "Unauthorized" });
+    if (await keyOwnerMustSetUpTwoFactor(access.userId)) {
+      throw twoFactorRequiredError();
+    }
+    // On the request, so the workspace check sees a connection, not a
+    // signed-in person (utils/admin-api-keys.ts).
+    const key = mcpConnectionKey(access);
+    c.set("apiKey", key);
+    return { userId: access.userId, keyPermissions: key.permissions };
+  }
+  if (isMcpClientToken(token)) {
+    throw new HTTPException(401, { message: "Unauthorized" });
+  }
+
   const apiKeyHeader = c.req.header("x-api-key")?.trim();
   if (!token && apiKeyHeader) {
     const apiKeyResult = await verifyApiKey(apiKeyHeader);
@@ -205,7 +294,7 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
         keyProjectIds: apiKeyResult.key.projectIds,
       };
     }
-    const sessionResult = await getSessionFromBearerOnlyHeaders(c);
+    const sessionResult = await bearerSession(c, token);
     if (sessionResult?.user?.id) {
       await assertTwoFactorPolicy(c, sessionResult.user);
       return { userId: sessionResult.user.id };

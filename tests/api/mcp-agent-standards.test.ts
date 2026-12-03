@@ -187,6 +187,7 @@ describe("Client ID Metadata Documents", () => {
       ),
     );
     await expect(resolveClientMetadata(url)).rejects.toThrow("too large");
+    clearClientMetadataCache();
     vi.stubGlobal(
       "fetch",
       vi.fn(
@@ -195,6 +196,24 @@ describe("Client ID Metadata Documents", () => {
       ),
     );
     await expect(resolveClientMetadata(url)).rejects.toThrow("not JSON");
+  });
+
+  it("does not fetch a URL again right after it failed", async () => {
+    vi.stubEnv("MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS", "true");
+    const fetchMock = vi.fn(async () => new Response("no", { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(resolveClientMetadata(url)).rejects.toThrow("HTTP 404");
+    await expect(resolveClientMetadata(url)).rejects.toThrow("HTTP 404");
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now() + 61_000);
+      await expect(resolveClientMetadata(url)).rejects.toThrow("HTTP 404");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("is advertised next to dynamic registration", () => {

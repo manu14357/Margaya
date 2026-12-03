@@ -87,6 +87,10 @@ startup_timeout_sec = 20
 tool_timeout_sec = 60
 ```
 
+`MARGAYA_MCP_TOKEN` holds an [API key](/core/integrations/mcp#use-an-api-key-instead).
+OAuth access tokens last one hour and are renewed by the client itself, so
+they don't fit a fixed variable.
+
 Keep the token in the environment, not in `config.toml`. Then start a new Codex
 session, inspect `/mcp`, list Margaya tools, call `whoami`, and perform one
 explicitly approved effectful call on test data. Capture traffic only with

@@ -85,9 +85,23 @@ const documentSchema = z.looseObject({
 
 type CacheEntry = { client: MetadataClient; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
+// Authorization needs no sign-in, so a URL that just failed is not fetched
+// again straight away: nobody can make this server hammer another one.
+const FAILURE_TTL_MS = 60 * 1000;
+const failures = new Map<string, { reason: string; expiresAt: number }>();
 
 export function clearClientMetadataCache(): void {
   cache.clear();
+  failures.clear();
+}
+
+function remember<T>(store: Map<string, T>, url: string, entry: T): void {
+  if (store.size >= MAX_CACHED) {
+    const oldest = store.keys().next().value;
+    if (oldest !== undefined) store.delete(oldest);
+  }
+  store.delete(url);
+  store.set(url, entry);
 }
 
 /** How long to keep a document: its Cache-Control max-age, within bounds. */
@@ -200,16 +214,29 @@ export async function resolveClientMetadata(
   if (!isClientMetadataUrl(url)) throw new ClientMetadataError("invalid URL");
   const cached = cache.get(url);
   if (cached && cached.expiresAt > Date.now()) return cached.client;
-  const { body, cacheControl } = await fetchDocument(url);
-  const client: MetadataClient = {
-    ...parseClientMetadata(url, body),
-    issuedAt: Math.floor(Date.now() / 1000),
-  };
-  if (cache.size >= MAX_CACHED) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
+  const failed = failures.get(url);
+  if (failed && failed.expiresAt > Date.now()) {
+    throw new ClientMetadataError(failed.reason);
   }
-  cache.delete(url);
-  cache.set(url, { client, expiresAt: Date.now() + cacheTtlMs(cacheControl) });
-  return client;
+  try {
+    const { body, cacheControl } = await fetchDocument(url);
+    const client: MetadataClient = {
+      ...parseClientMetadata(url, body),
+      issuedAt: Math.floor(Date.now() / 1000),
+    };
+    failures.delete(url);
+    remember(cache, url, {
+      client,
+      expiresAt: Date.now() + cacheTtlMs(cacheControl),
+    });
+    return client;
+  } catch (error) {
+    if (error instanceof ClientMetadataError) {
+      remember(failures, url, {
+        reason: error.reason,
+        expiresAt: Date.now() + FAILURE_TTL_MS,
+      });
+    }
+    throw error;
+  }
 }

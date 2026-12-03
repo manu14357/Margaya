@@ -9,6 +9,8 @@ export type AccountSecurity = InferResponseType<
 
 export type UserSession = AccountSecurity["sessions"][number];
 
+export type ConnectedApp = AccountSecurity["connections"][number];
+
 async function getAccountSecurity() {
   const response = await client.user.security.$get();
 

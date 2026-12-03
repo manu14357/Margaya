@@ -62,7 +62,7 @@ test(
     expect(client).toMatchObject({
       redirect_uris: [REDIRECT_URI],
       token_endpoint_auth_method: "none",
-      grant_types: ["authorization_code"],
+      grant_types: ["authorization_code", "refresh_token"],
     });
 
     // Unsafe redirect URIs are refused with an OAuth error body.
@@ -99,10 +99,14 @@ test(
     const details = await expectJson<{
       client_name: string;
       redirect_uri: string;
+      resource: string;
+      write_requested: boolean;
     }>(await anonymous.get(`/api/mcp/authorize/request/${requestId}`));
     expect(details).toEqual({
       client_name: "E2E client",
       redirect_uri: REDIRECT_URI,
+      resource: "mcp",
+      write_requested: false,
     });
 
     // Deciding needs a signed-in user on the web app's origin.
@@ -183,6 +187,8 @@ test(
       access_token: string;
       token_type: string;
       expires_in: number;
+      refresh_token: string;
+      scope: string;
     }>(
       await anonymous.post("/api/mcp/token", {
         form: {
@@ -195,7 +201,33 @@ test(
       }),
     );
     expect(token.token_type).toBe("bearer");
-    expect(token.access_token).toBeTruthy();
+    expect(token.access_token).toMatch(/^mgyo_/);
+    expect(token.expires_in).toBe(3600);
+    // Nobody ticked "allow changes": the connection is read-only.
+    expect(token.scope).toBe("margaya:read");
+
+    // A refresh token works once and returns a new pair.
+    const refreshWith = (refreshToken: string) =>
+      anonymous.post("/api/mcp/token", {
+        form: {
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+          client_id: client.client_id,
+        },
+      });
+    const refreshed = await expectJson<{
+      access_token: string;
+      refresh_token: string;
+    }>(await refreshWith(token.refresh_token));
+    expect(refreshed.refresh_token).not.toBe(token.refresh_token);
+    expect(refreshed.access_token).not.toBe(token.access_token);
+    // Using the old one again ends the connection, new tokens included.
+    const reused = await expectJson<{ error: string }>(
+      await refreshWith(token.refresh_token),
+      400,
+    );
+    expect(reused.error).toBe("invalid_grant");
+    await expectStatus(await refreshWith(refreshed.refresh_token), 400);
     expect(verifier).not.toBe(fresh.verifier);
 
     await expectStatus(
@@ -223,6 +255,7 @@ test("discovery metadata and the 401 challenge", async () => {
   const resource = await expectJson<{
     resource: string;
     authorization_servers: string[];
+    scopes_supported: string[];
     bearer_methods_supported: string[];
     resource_name: string;
     resource_documentation: string;
@@ -230,6 +263,7 @@ test("discovery metadata and the 401 challenge", async () => {
   expect(resource).toEqual({
     resource: `${E2E_API_URL}/api/mcp`,
     authorization_servers: [`${E2E_API_URL}/api`],
+    scopes_supported: ["margaya:read", "margaya:write"],
     bearer_methods_supported: ["header"],
     resource_name: "Margaya MCP",
     resource_documentation: expect.stringMatching(
@@ -238,9 +272,16 @@ test("discovery metadata and the 401 challenge", async () => {
   });
   const server = await expectJson<{
     token_endpoint: string;
+    revocation_endpoint: string;
+    grant_types_supported: string[];
     code_challenge_methods_supported: string[];
   }>(await anonymous.get("/.well-known/oauth-authorization-server/api"));
   expect(server.token_endpoint).toBe(`${E2E_API_URL}/api/mcp/token`);
+  expect(server.revocation_endpoint).toBe(`${E2E_API_URL}/api/mcp/revoke`);
+  expect(server.grant_types_supported).toEqual([
+    "authorization_code",
+    "refresh_token",
+  ]);
   expect(server.code_challenge_methods_supported).toEqual(["S256"]);
 
   const unauthorized = await anonymous.post("/api/mcp", {
@@ -251,7 +292,87 @@ test("discovery metadata and the 401 challenge", async () => {
   expect(unauthorized.headers()["www-authenticate"]).toContain(
     "resource_metadata=",
   );
+  expect(unauthorized.headers()["www-authenticate"]).toContain(
+    'scope="margaya:read"',
+  );
 });
+
+test(
+  "a connection is read-only by default, is listed for its person and can be disconnected",
+  covers("revokeUserConnection"),
+  async () => {
+    const anonymous = world.as("anonymous");
+    const owner = world.as("owner");
+    const token = await mcpOAuthToken(anonymous, owner, REDIRECT_URI, false);
+    const authorization = { Authorization: `Bearer ${token}` };
+
+    // The token is for /api/mcp only: the REST API does not take it.
+    await expectStatus(
+      await anonymous.get("/api/user/security", { headers: authorization }),
+      401,
+    );
+
+    const mcp = new McpHttpClient(anonymous, authorization);
+    try {
+      await mcp.initialize();
+      expect((await mcp.listTools()).length).toBeGreaterThan(0);
+      // A change is answered with a challenge that asks for write access.
+      const write = await mcp.post({
+        jsonrpc: "2.0",
+        id: 50,
+        method: "tools/call",
+        params: {
+          name: "create_task",
+          arguments: {
+            projectId: project.id,
+            title: "Read-only via MCP",
+            description: "",
+            priority: "low",
+            status: "to-do",
+          },
+        },
+      });
+      expect(write.status()).toBe(403);
+      expect(write.headers()["www-authenticate"]).toContain(
+        'error="insufficient_scope"',
+      );
+
+      const security = await expectJson<{
+        connections: {
+          id: string;
+          clientName: string | null;
+          resource: string;
+          write: boolean;
+        }[];
+      }>(await owner.get("/api/user/security"));
+      const connection = security.connections.find(
+        (entry) => entry.clientName === "Margaya e2e" && !entry.write,
+      );
+      expect(connection).toMatchObject({ resource: "mcp", write: false });
+
+      // Only its own person can end it.
+      await expectStatus(
+        await world
+          .as("member")
+          .delete(`/api/user/connections/${connection?.id}`),
+        404,
+      );
+      const revoked = await expectJson<{ revoked: boolean }>(
+        await owner.delete(`/api/user/connections/${connection?.id}`),
+      );
+      expect(revoked).toEqual({ revoked: true });
+
+      const after = await mcp.post({
+        jsonrpc: "2.0",
+        id: 51,
+        method: "tools/list",
+      });
+      expect(after.status()).toBe(401);
+    } finally {
+      await mcp.close();
+    }
+  },
+);
 
 test("MCP tools: initialize, list, create_task, query_tasks and set_task_assignees", async () => {
   const token = await mcpOAuthToken(world.as("anonymous"), world.as("owner"));

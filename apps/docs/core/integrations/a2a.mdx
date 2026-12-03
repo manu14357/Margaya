@@ -39,13 +39,23 @@ these:
   the access the agent needs, for example **Custom** with write access to tasks
   and intake, limited to the projects it should reach.
 - **An OAuth access token**, from the same authorization server the
-  [MCP endpoint](/core/integrations/mcp) uses. The discovery document is at
-  `/.well-known/oauth-protected-resource/api/a2a`.
+  [MCP endpoint](/core/integrations/mcp#connections-tokens-and-scopes) uses.
+  The discovery document is at
+  `/.well-known/oauth-protected-resource/api/a2a`, and a request without a
+  valid token answers `401` with a `WWW-Authenticate` header that points to it.
+  Ask for the token with `resource` set to the A2A endpoint's URL
+  (`https://your-margaya-instance.com/api/a2a`): a token issued for the MCP
+  endpoint is refused here, and an A2A token is refused there. The token lasts
+  1 hour and is renewed with its refresh token.
 
 Every request is an ordinary call to Margaya's API with that credential. The
 agent can't do anything its person couldn't do:
 
 - Read-only keys can't create anything.
+- OAuth connections are read-only unless the person ticked **Also let it make
+  changes** when approving. A read-only connection can read the agent card,
+  tasks and push settings; sending a message or changing anything answers
+  `403` with an `insufficient_scope` challenge that asks for `margaya:write`.
 - Restricted projects the person isn't a member of can't be targeted.
 - Project-scoped keys stay inside their projects.
 - Viewers can't create tasks.

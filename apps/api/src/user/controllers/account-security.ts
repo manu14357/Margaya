@@ -2,12 +2,15 @@ import { and, desc, eq, gt } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { accountTable, sessionTable, userTable } from "../../database/schema";
+import { listMcpConnections, revokeMcpConnection } from "../../mcp/tokens";
 import { compactIpAddress } from "../../utils/client-ip";
 import { twoFactorApplies } from "../../utils/two-factor-policy";
+import { publishSessionsEnded } from "../../ws/credentials";
 
 /**
- * The signed-in user's password state and active sessions. Session tokens
- * never leave the server: a session is named by its id only.
+ * The signed-in user's password state, active sessions and connected apps.
+ * Tokens never leave the server: a session or connection is named by its id
+ * only.
  */
 export async function getAccountSecurity(
   userId: string,
@@ -67,7 +70,22 @@ export async function getAccountSecurity(
       expiresAt: session.expiresAt.toISOString(),
       current: session.id === currentSessionId,
     })),
+    connections: await listMcpConnections(userId),
   };
+}
+
+/**
+ * Ends one of the user's MCP or A2A connections: its access and refresh
+ * tokens stop working at once. Unknown or foreign ids are 404.
+ */
+export async function revokeUserConnection(
+  userId: string,
+  connectionId: string,
+) {
+  if (!(await revokeMcpConnection(userId, connectionId))) {
+    throw new HTTPException(404, { message: "Connection not found" });
+  }
+  return { revoked: true as const };
 }
 
 /** Signs out one of the user's other sessions. Unknown or foreign ids are 404. */
@@ -90,6 +108,7 @@ export async function revokeUserSession(
   if (deleted.length === 0) {
     throw new HTTPException(404, { message: "Session not found" });
   }
+  publishSessionsEnded(userId);
 
   return { revoked: true as const };
 }

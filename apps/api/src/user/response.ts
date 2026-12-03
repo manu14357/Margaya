@@ -41,6 +41,32 @@ export const userSessionSchema = z
   })
   .openapi("UserSession");
 
+export const connectedAppSchema = z
+  .object({
+    id: z.string(),
+    clientName: z.string().nullable().openapi({
+      description: "The name the app gave for itself.",
+    }),
+    clientHost: z.string().nullable().openapi({
+      description:
+        "The host that published the app's metadata document. Null for an app that registered itself: nobody checked its name.",
+    }),
+    resource: z.enum(["mcp", "a2a"]).openapi({
+      description: "The endpoint the connection works at.",
+    }),
+    write: z.boolean().openapi({
+      description: "False for a read-only connection.",
+    }),
+    createdAt: z.string().openapi({ description: "When it was approved." }),
+    lastUsedAt: z.string().nullable().openapi({
+      description: "When the app last used it, to the minute.",
+    }),
+    expiresAt: z.string().openapi({
+      description: "When it ends unless it is approved again.",
+    }),
+  })
+  .openapi("ConnectedApp");
+
 export const accountSecuritySchema = z
   .object({
     hasPassword: z.boolean().openapi({
@@ -58,12 +84,20 @@ export const accountSecuritySchema = z
     sessions: z.array(userSessionSchema).openapi({
       description: "Active sessions, most recently active first.",
     }),
+    connections: z.array(connectedAppSchema).openapi({
+      description:
+        "Apps connected over MCP or A2A, newest first. Their tokens are never returned.",
+    }),
   })
   .openapi("AccountSecurity");
 
 export const sessionRevokedSchema = z
   .object({ revoked: z.literal(true) })
   .openapi("UserSessionRevoked");
+
+export const connectionRevokedSchema = z
+  .object({ revoked: z.literal(true) })
+  .openapi("ConnectedAppRevoked");
 
 export const userTimezoneSchema = z
   .object({

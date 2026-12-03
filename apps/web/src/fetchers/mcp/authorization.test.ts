@@ -20,11 +20,15 @@ describe("MCP consent fetchers", () => {
       Response.json({
         client_name: "Editor",
         redirect_uri: "http://127.0.0.1:3000/cb",
+        resource: "a2a",
+        write_requested: true,
       }),
     );
     await expect(getMcpAuthorizationRequest("a/b c")).resolves.toEqual({
       clientName: "Editor",
       redirectUri: "http://127.0.0.1:3000/cb",
+      resource: "a2a",
+      writeRequested: true,
     });
     expect(route.$get).toHaveBeenCalledWith({
       param: { requestId: "a%2Fb%20c" },
@@ -49,7 +53,23 @@ describe("MCP consent fetchers", () => {
     );
     expect(route.$post).toHaveBeenCalledWith({
       param: { requestId: "r1" },
-      json: { approved: true },
+      json: { approved: true, write: false },
+    });
+  });
+
+  it("asks for write access only with an approval", async () => {
+    route.$post.mockImplementation(async () =>
+      Response.json({ redirect: "http://127.0.0.1:3000/cb" }),
+    );
+    await submitMcpAuthorizationDecision("r1", true, true);
+    expect(route.$post).toHaveBeenLastCalledWith({
+      param: { requestId: "r1" },
+      json: { approved: true, write: true },
+    });
+    await submitMcpAuthorizationDecision("r1", false, true);
+    expect(route.$post).toHaveBeenLastCalledWith({
+      param: { requestId: "r1" },
+      json: { approved: false, write: false },
     });
   });
 

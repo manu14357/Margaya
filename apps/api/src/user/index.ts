@@ -10,6 +10,7 @@ import { requireUserSession } from "../utils/require-user-session";
 import { MAX_AVATAR_BYTES, MAX_AVATAR_REQUEST_BYTES } from "./avatar";
 import {
   getAccountSecurity,
+  revokeUserConnection,
   revokeUserSession,
 } from "./controllers/account-security";
 import deleteAvatar from "./controllers/delete-avatar";
@@ -30,9 +31,10 @@ import {
   accountSecuritySchema,
   avatarDeletedSchema,
   avatarSchema,
+  connectionRevokedSchema,
   sessionRevokedSchema,
 } from "./response";
-import { sessionParam, uploadAvatarBody } from "./schema";
+import { connectionParam, sessionParam, uploadAvatarBody } from "./schema";
 import {
   getUserTimezoneRoute,
   updateUserTimezoneRoute,
@@ -84,14 +86,31 @@ const getAccountSecurityRoute = createRoute({
   tags: ["User"],
   summary: "Get account security",
   description:
-    "Whether the signed-in user has a password, and their active sessions with device, IP and times. Session tokens are never returned. Requires a signed-in session; API keys are refused.",
+    "Whether the signed-in user has a password, their active sessions with device, IP and times, and the apps connected over MCP or A2A. Tokens are never returned. Requires a signed-in session; API keys and connected apps are refused.",
   middleware: [requireUserSession] as const,
   responses: {
     200: jsonResponse(
-      "Password state and active sessions",
+      "Password state, active sessions and connected apps",
       accountSecuritySchema,
     ),
     403: errorResponse("Called with an API key instead of a session"),
+  },
+});
+
+const revokeConnectionRoute = createRoute({
+  method: "delete",
+  operationId: "revokeUserConnection",
+  path: "/connections/{id}",
+  tags: ["User"],
+  summary: "Disconnect an app",
+  description:
+    "End one of the signed-in user's MCP or A2A connections. Its access and refresh tokens stop working at once; the app has to be approved again to reconnect. Only the caller's own connections can be ended; any other id answers 404.",
+  middleware: [requireUserSession] as const,
+  request: { params: connectionParam },
+  responses: {
+    200: jsonResponse("The app was disconnected", connectionRevokedSchema),
+    403: errorResponse("Called with an API key instead of a session"),
+    404: errorResponse("No such connection for this user"),
   },
 });
 
@@ -162,6 +181,12 @@ const user = apiRouter()
         c.get("session")?.id ?? "",
         c.req.valid("param").id,
       ),
+      200,
+    ),
+  )
+  .openapi(revokeConnectionRoute, async (c) =>
+    c.json(
+      await revokeUserConnection(c.get("userId"), c.req.valid("param").id),
       200,
     ),
   );

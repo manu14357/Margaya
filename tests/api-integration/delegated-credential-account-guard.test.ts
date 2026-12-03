@@ -138,25 +138,31 @@ describe("leaked full-access API key", () => {
 });
 
 describe("leaked MCP connection token", () => {
-  it("works on the REST API, but never on account actions or key creation", async () => {
+  it("works at its own endpoint only: never on account actions, keys or the REST API", async () => {
     const owner = await signUpWithSession(app, "owner@example.com");
     const token = await mcpToken(owner.user.id);
-    expect(token.startsWith("mcpat_")).toBe(true);
+    expect(token.startsWith("mgyo_")).toBe(true);
     const headers = { Authorization: `Bearer ${token}` };
 
     await expectAccountActionsRefused(headers);
-
-    // Margaya's own account routes refuse it too.
-    const restKey = await post("/api/api-key", headers, { name: "persist" });
-    expect(restKey.status).toBe(403);
-    const security = await app.request("/api/user/security", { headers });
-    expect(security.status).toBe(403);
-
-    // What the MCP tools need keeps working.
+    // It is not a sign-in: the session routes refuse it as well.
     const session = await app.request("/api/auth/get-session", { headers });
-    expect(session.status).toBe(200);
+    expect(session.status).toBe(403);
+
+    // Margaya's own routes do not know it: it is for /api/mcp only.
+    const restKey = await post("/api/api-key", headers, { name: "persist" });
+    expect(restKey.status).toBe(401);
+    const security = await app.request("/api/user/security", { headers });
+    expect(security.status).toBe(401);
     const notifications = await app.request("/api/notification", { headers });
-    expect(notifications.status).toBe(200);
+    expect(notifications.status).toBe(401);
+
+    // No session row stands behind it.
+    const sessions = await db
+      .select({ token: schema.sessionTable.token })
+      .from(schema.sessionTable)
+      .where(eq(schema.sessionTable.userId, owner.user.id));
+    expect(sessions.some((row) => row.token === token)).toBe(false);
 
     await expectAccountUnchanged(owner.user.id, "owner@example.com");
   });
@@ -194,6 +200,9 @@ describe("leaked MCP connection token", () => {
         REDIRECT_URI,
         RESOURCE,
       ),
-    ).resolves.toMatchObject({ accessToken: expect.stringMatching(/^mcpat_/) });
+    ).resolves.toMatchObject({
+      accessToken: expect.stringMatching(/^mgyo_/),
+      refreshToken: expect.stringMatching(/^mgyr_/),
+    });
   });
 });

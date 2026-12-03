@@ -144,12 +144,14 @@ export function pkcePair() {
 /**
  * Run the MCP OAuth 2.1 flow as the signed-in user of `ctx`: register a
  * public client, authorize with PKCE, approve on the consent endpoint and
- * exchange the code. Returns the bearer token.
+ * exchange the code. Returns the access token. The person allows changes
+ * unless `write` is false (a connection is read-only by default).
  */
 export async function mcpOAuthToken(
   anonymous: APIRequestContext,
   signedIn: APIRequestContext,
   redirectUri = "http://127.0.0.1:9/callback",
+  write = true,
 ): Promise<string> {
   const client = await expectJson<{ client_id: string }>(
     await anonymous.post("/api/mcp/register", {
@@ -172,7 +174,7 @@ export async function mcpOAuthToken(
   const requestId = consentUrl.searchParams.get("request_id") ?? "";
   const decision = await expectJson<{ redirect: string }>(
     await signedIn.post(`/api/mcp/authorize/request/${requestId}`, {
-      data: { approved: true },
+      data: { approved: true, write },
     }),
   );
   const code = new URL(decision.redirect).searchParams.get("code") ?? "";

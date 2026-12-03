@@ -1,16 +1,27 @@
 import { auth } from "../auth";
 import { handleScimRequest } from "../identity/scim-http";
-import { isMcpOAuthToken } from "./mcp-oauth-token";
+import {
+  connectionIdentity,
+  connectionWorkspaces,
+} from "../mcp/connection-reads";
+import { findLegacyMcpSession, verifyMcpCallToken } from "../mcp/tokens";
+import {
+  isMcpCallToken,
+  isMcpClientToken,
+  isMcpCredential,
+} from "./mcp-oauth-token";
 import { verifyApiKey } from "./verify-api-key";
 
+const GET_SESSION_ROUTE = "/api/auth/get-session";
+
 /**
- * API keys and MCP client tokens are made to be pasted into other tools, so a
+ * API keys and MCP connections are made to be handed to other tools, so a
  * leaked one must not become the account. On Better Auth's routes (sign-in,
  * account, email, two-factor, key and workspace management) they may only
  * read who they belong to, which the MCP "who am I" tools need.
  */
 const DELEGATED_CREDENTIAL_ROUTES = new Set([
-  "/api/auth/get-session",
+  GET_SESSION_ROUTE,
   "/api/auth/organization/list",
 ]);
 
@@ -46,6 +57,36 @@ async function refuseApiKey(
 }
 
 /**
+ * An MCP or A2A connection on an auth route. It never reaches Better Auth,
+ * which would treat a token as a session: the two reads above are answered
+ * here, for the handlers' call token (or a legacy connection token), and
+ * everything else is refused. A client's own access or refresh token is
+ * refused on every route.
+ */
+async function answerMcpConnection(
+  request: Request,
+  token: string,
+): Promise<Response> {
+  if (isMcpClientToken(token) || !delegatedCredentialAllowed(request)) {
+    return refused(
+      "MCP connections can't be used for account or sign-in actions",
+    );
+  }
+  const userId = isMcpCallToken(token)
+    ? (await verifyMcpCallToken(token))?.userId
+    : (await findLegacyMcpSession(token))?.user.id;
+  const body = !userId
+    ? null
+    : new URL(request.url).pathname === GET_SESSION_ROUTE
+      ? await connectionIdentity(userId)
+      : await connectionWorkspaces(userId);
+  if (!body) {
+    return Response.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  return Response.json(body, { headers: { "cache-control": "no-store" } });
+}
+
+/**
  * A SCIM DELETE has no body, but identity providers may send their content type
  * on every call. Better Auth parses whatever a JSON content type announces, so
  * the empty stream would answer 400 and the person would never be removed.
@@ -74,15 +115,20 @@ export async function forwardToAuth(request: Request): Promise<Response> {
     );
   }
 
+  const bearerToken = request.headers
+    .get("authorization")
+    ?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  // Before anything else, so no other header on the request changes it.
+  if (bearerToken && isMcpCredential(bearerToken)) {
+    return answerMcpConnection(request, bearerToken);
+  }
+
   const apiKeyHeader = request.headers.get("x-api-key")?.trim();
   if (apiKeyHeader) {
     const refusal = await refuseApiKey(request, apiKeyHeader);
     if (refusal) return refusal;
   }
 
-  const bearerToken = request.headers
-    .get("authorization")
-    ?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!bearerToken || apiKeyHeader) {
     return auth.handler(request);
   }
@@ -90,14 +136,6 @@ export async function forwardToAuth(request: Request): Promise<Response> {
   // Preserve Better Auth bearer session tokens on auth routes.
   const session = await auth.api.getSession({ headers: request.headers });
   if (session?.session && session.user) {
-    if (
-      isMcpOAuthToken(session.session.token) &&
-      !delegatedCredentialAllowed(request)
-    ) {
-      return refused(
-        "MCP connections can't be used for account or sign-in actions",
-      );
-    }
     return auth.handler(request);
   }
 

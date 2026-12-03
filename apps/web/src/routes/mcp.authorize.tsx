@@ -3,12 +3,14 @@ import {
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import { AuthLayout } from "@/components/auth/layout";
 import PageTitle from "@/components/page-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { GoHomeButton } from "@/components/ui/error-display";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMcpAuthorizationDecision } from "@/hooks/mutations/mcp/use-authorization-decision";
@@ -32,6 +34,9 @@ function McpAuthorizePage() {
   const requestId = search.request_id ?? "";
   const request = useMcpAuthorizationRequest(requestId);
   const decision = useMcpAuthorizationDecision();
+  // Never ticked for the person, whatever the app asked for.
+  const [allowChanges, setAllowChanges] = useState(false);
+  const allowChangesId = useId();
   const { data: session, isPending: isSessionPending } =
     authClient.useSession();
   const pageTitle = <PageTitle title={t("auth:mcp.title")} />;
@@ -100,7 +105,7 @@ function McpAuthorizePage() {
 
   const submitDecision = (approved: boolean) => {
     decision.mutate(
-      { requestId, approved },
+      { requestId, approved, write: allowChanges },
       {
         onSuccess: (redirect) => window.location.assign(redirect),
       },
@@ -133,6 +138,16 @@ function McpAuthorizePage() {
             )}
             <div className="space-y-1 p-3">
               <dt className="text-xs font-medium text-muted-foreground">
+                {t("auth:mcp.endpoint")}
+              </dt>
+              <dd className="text-sm text-foreground">
+                {request.data?.resource === "a2a"
+                  ? t("auth:mcp.endpointA2a")
+                  : t("auth:mcp.endpointMcp")}
+              </dd>
+            </div>
+            <div className="space-y-1 p-3">
+              <dt className="text-xs font-medium text-muted-foreground">
                 {t("auth:mcp.redirectUri")}
               </dt>
               <dd className="break-all font-mono text-xs text-foreground">
@@ -140,6 +155,35 @@ function McpAuthorizePage() {
               </dd>
             </div>
           </dl>
+          {!request.data?.metadataHost && (
+            <Alert variant="warning">
+              <AlertDescription>{t("auth:mcp.unverified")}</AlertDescription>
+            </Alert>
+          )}
+          <div className="space-y-3 rounded-lg border border-border bg-card p-3">
+            <p className="text-sm text-foreground">
+              {t("auth:mcp.readAccess")}
+            </p>
+            <label htmlFor={allowChangesId} className="flex items-start gap-3">
+              <Checkbox
+                id={allowChangesId}
+                checked={allowChanges}
+                onCheckedChange={(value) => setAllowChanges(Boolean(value))}
+                disabled={decision.isPending}
+                className="mt-0.5"
+              />
+              <span className="space-y-0.5">
+                <span className="block text-sm font-medium">
+                  {t("auth:mcp.allowChanges")}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {request.data?.writeRequested
+                    ? t("auth:mcp.allowChangesRequested")
+                    : t("auth:mcp.allowChangesHint")}
+                </span>
+              </span>
+            </label>
+          </div>
           <Alert variant="warning">
             <AlertDescription>{t("auth:mcp.warning")}</AlertDescription>
           </Alert>
@@ -168,6 +212,9 @@ function McpAuthorizePage() {
               {t("auth:mcp.deny")}
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">
+            {t("auth:mcp.manageHint")}
+          </p>
         </div>
       </AuthLayout>
     </>

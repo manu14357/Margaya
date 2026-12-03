@@ -2,7 +2,8 @@ import { HTTPException } from "hono/http-exception";
 import { auth } from "../../auth";
 import { publishEvent } from "../../events";
 import type { z } from "../../openapi";
-import { oauthIssuer } from "../metadata";
+import { isMcpCredential } from "../../utils/mcp-oauth-token";
+import { oauthIssuer, resourceAudience } from "../metadata";
 import {
   consumeAuthorizationRequest,
   createAuthCode,
@@ -16,6 +17,7 @@ import type {
   authorizationQuerySchema,
   clientRegistrationSchema,
 } from "../schemas";
+import { scopeAllowsWrite } from "../scopes";
 
 const clientUrl = process.env.MARGAYA_CLIENT_URL || "http://localhost:5173";
 
@@ -69,9 +71,27 @@ export async function registerMcpClient(input: ClientRegistrationInput) {
     redirect_uris: client.redirectUris,
     client_name: client.clientName,
     token_endpoint_auth_method: "none" as const,
-    grant_types: ["authorization_code" as const],
+    grant_types: ["authorization_code" as const, "refresh_token" as const],
     response_types: ["code" as const],
   };
+}
+
+/**
+ * The person approving a connection, from their own sign-in only. An API
+ * key or another connection's token must not approve one: it would trade a
+ * limited credential for a wider one.
+ */
+async function consentingUserId(headers: Headers): Promise<string | null> {
+  const bearer = headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (isMcpCredential(bearer)) return null;
+  const own = new Headers(headers);
+  // Better Auth answers an API key with a session of its owner.
+  own.delete("x-api-key");
+  const session = await auth.api.getSession({ headers: own });
+  if (!session?.user?.id || isMcpCredential(session.session?.token)) {
+    return null;
+  }
+  return session.user.id;
 }
 
 export async function beginMcpAuthorization(
@@ -89,6 +109,7 @@ export async function beginMcpAuthorization(
     redirectUri: input.redirect_uri,
     state: input.state,
     resource: input.resource,
+    writeRequested: scopeAllowsWrite(input.scope),
   });
   const consentUrl = new URL("/mcp/authorize", clientUrl);
   consentUrl.searchParams.set("request_id", requestId);
@@ -108,6 +129,8 @@ export async function getMcpAuthorizationRequest(requestId: string) {
     ...(client.metadataHost
       ? { client_metadata_host: client.metadataHost }
       : {}),
+    resource: resourceAudience(request.resource),
+    write_requested: request.writeRequested === true,
   };
 }
 
@@ -121,8 +144,8 @@ export async function decideMcpAuthorizationRequest(params: {
     throwOAuthError(403, "invalid_origin");
   }
 
-  const session = await auth.api.getSession({ headers: params.headers });
-  if (!session?.user?.id) throwOAuthError(401, "unauthorized");
+  const userId = await consentingUserId(params.headers);
+  if (!userId) throwOAuthError(401, "unauthorized");
 
   const request = await getAuthorizationRequest(params.requestId);
   if (!request) throwOAuthError(404, "invalid_or_expired_request");
@@ -141,16 +164,21 @@ export async function decideMcpAuthorizationRequest(params: {
   const code = await createAuthCode(
     {
       clientId: request.clientId,
-      userId: session.user.id,
+      userId,
       codeChallenge: request.codeChallenge,
       redirectUri: request.redirectUri,
       resource: request.resource,
+      audience: resourceAudience(request.resource),
+      // The person's choice, whatever the client asked for.
+      write: params.decision.write === true,
+      clientName: client.clientName,
+      clientHost: client.metadataHost,
     },
     params.requestId,
   );
   await publishEvent("mcp.authorization_code_issued", {
     clientId: request.clientId,
-    userId: session.user.id,
+    userId,
     redirectUri: request.redirectUri,
   });
   return buildAuthorizationRedirect(request, { code });

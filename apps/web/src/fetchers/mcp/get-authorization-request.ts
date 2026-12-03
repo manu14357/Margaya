@@ -5,6 +5,10 @@ export type McpAuthorizationRequest = {
   redirectUri: string;
   /** Set when the client is identified by a metadata document URL. */
   metadataHost?: string;
+  /** The endpoint the connection will work at. */
+  resource: "mcp" | "a2a";
+  /** The client asked to make changes; the person still decides. */
+  writeRequested: boolean;
 };
 
 export async function getMcpAuthorizationRequest(
@@ -25,5 +29,7 @@ export async function getMcpAuthorizationRequest(
     ...(body.client_metadata_host
       ? { metadataHost: body.client_metadata_host }
       : {}),
+    resource: body.resource,
+    writeRequested: body.write_requested,
   };
 }

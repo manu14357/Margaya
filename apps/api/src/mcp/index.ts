@@ -5,11 +5,17 @@ import {
   isJsonContentType,
   isLegacyRequest,
 } from "@modelcontextprotocol/server";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../auth";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
+import {
+  isMcpCredential,
+  isMcpOAuthToken,
+  MCP_ACCESS_TOKEN_PREFIX,
+} from "../utils/mcp-oauth-token";
 import { verifyApiKey } from "../utils/verify-api-key";
+import { mcpToolAnnotations } from "./annotations";
 import {
   beginMcpAuthorization,
   decideMcpAuthorizationRequest,
@@ -18,9 +24,11 @@ import {
 } from "./controllers/oauth-consent";
 import {
   authorizationServerMetadata,
+  bearerChallenge,
   isMargayaResource,
   protectedResourceMetadata,
   publicApiOrigin,
+  resourceAudience,
 } from "./metadata";
 import { createModernMcpHandler } from "./modern";
 import { exchangeCode } from "./oauth";
@@ -36,6 +44,15 @@ import {
   oauthErrorSchema,
 } from "./schemas";
 import { handleTaskRequest, TASK_METHODS } from "./tasks";
+import {
+  findLegacyMcpSession,
+  type IssuedTokens,
+  type McpResource,
+  mintMcpCallToken,
+  refreshMcpGrant,
+  revokeMcpToken,
+  verifyMcpAccessToken,
+} from "./tokens";
 import { registerMcpTools, toMcpToolRegistrar } from "./tools";
 
 const publicApiUrl = publicApiOrigin();
@@ -48,12 +65,19 @@ const internalApiUrl = (
 type McpSession = {
   transport: WebStandardStreamableHTTPServerTransport;
   userId: string;
-  // The credential the session's tools call the API with; another credential
-  // of the same user (say, a narrower API key) must not borrow it.
-  token: string;
+  // The credential the session was opened with; another credential of the
+  // same user (say, a narrower API key) must not borrow it.
+  owner: string;
+  // Set for an OAuth connection, whose call token is made once per session.
+  expiresAt?: number;
 };
 
 const sessions = new Map<string, McpSession>();
+
+// How long a handshake-era session of an OAuth connection lasts. Its tools
+// keep one call token, which works only while the client keeps a live
+// access token, so this is a ceiling, not the session's real lifetime.
+const CONNECTION_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 function createMcpServerForUser(token: string): LegacyMcpServer {
   const server = new LegacyMcpServer({
@@ -66,18 +90,25 @@ function createMcpServerForUser(token: string): LegacyMcpServer {
 
 export type McpCredential = {
   userId: string;
+  /** What the tools call the API with; never an OAuth access token. */
   token: string;
   apiKeyId?: string;
+  /** Set for an OAuth connection: its grant and whether it may write. */
+  connection?: { grantId: string; write: boolean };
 };
 
 /**
- * Resolves the caller the way the REST API does: an API key (as
- * `Authorization: Bearer <key>` or `x-api-key`) or a bearer session token
- * (OAuth access tokens are sessions). The tools call the REST API with the
- * same credential, so an API key keeps exactly its own permissions there.
+ * Resolves the caller of the MCP or A2A endpoint:
+ * - an OAuth access token issued for this endpoint (mcp/tokens.ts). The
+ *   tools then call the API with a short-lived call token of the same
+ *   connection, so the access token itself is never accepted by the API;
+ * - an API key (as `Authorization: Bearer <key>` or `x-api-key`), which the
+ *   tools use as it is, so it keeps exactly its own permissions;
+ * - a bearer session token, including a legacy connection token.
  */
 export async function authenticateMcpRequest(
   req: Request,
+  resource: McpResource,
 ): Promise<McpCredential | null> {
   const authHeader = req.headers.get("authorization");
   const bearer = authHeader?.match(/^Bearer\s+(\S+)$/i)?.[1];
@@ -87,6 +118,27 @@ export async function authenticateMcpRequest(
 
   const token = bearer ?? apiKeyHeader;
   if (!token) return null;
+
+  if (isMcpCredential(token)) {
+    // Tokens travel in the Authorization header only.
+    if (!bearer) return null;
+    if (bearer.startsWith(MCP_ACCESS_TOKEN_PREFIX)) {
+      const access = await verifyMcpAccessToken(bearer, resource);
+      if (!access) return null;
+      const connection = { grantId: access.grantId, write: access.write };
+      return {
+        userId: access.userId,
+        token: mintMcpCallToken(connection),
+        connection,
+      };
+    }
+    if (isMcpOAuthToken(bearer)) {
+      const legacy = await findLegacyMcpSession(bearer);
+      return legacy ? { userId: legacy.user.id, token: bearer } : null;
+    }
+    // A refresh token, or a call token, which no client ever holds.
+    return null;
+  }
 
   const apiKey = await verifyApiKey(token);
   if (apiKey?.valid && apiKey.key.userId) {
@@ -100,6 +152,78 @@ export async function authenticateMcpRequest(
 
   if (!session?.user?.id) return null;
   return { userId: session.user.id, token: bearer };
+}
+
+/** The 401 of the MCP and A2A endpoints, with where and what to ask for. */
+export function unauthorizedResponse(
+  req: Request,
+  resource: McpResource,
+): Response {
+  const presented =
+    req.headers.has("authorization") || req.headers.has("x-api-key");
+  return Response.json(
+    {
+      error: "invalid_token",
+      error_description: "Missing or invalid token",
+    },
+    {
+      status: 401,
+      headers: {
+        "WWW-Authenticate": bearerChallenge(
+          resource,
+          presented ? "invalid_token" : undefined,
+        ),
+      },
+    },
+  );
+}
+
+/**
+ * The 403 a read-only connection gets for a write: the client asks for
+ * write access and the person approves it again (step-up).
+ */
+export function insufficientScopeResponse(resource: McpResource): Response {
+  return Response.json(
+    {
+      error: "insufficient_scope",
+      error_description:
+        "This connection is read-only. Ask for write access to make changes.",
+    },
+    {
+      status: 403,
+      headers: {
+        "WWW-Authenticate": bearerChallenge(resource, "insufficient_scope"),
+      },
+    },
+  );
+}
+
+const WRITE_TASK_METHODS = new Set(["tasks/update", "tasks/cancel"]);
+
+/** Whether an MCP request would change something: a write tool or task method. */
+async function requestWrites(req: Request): Promise<boolean> {
+  if (req.method !== "POST") return false;
+  let body: unknown;
+  try {
+    body = await req.clone().json();
+  } catch {
+    return false;
+  }
+  return (Array.isArray(body) ? body : [body]).some((message) => {
+    if (!message || typeof message !== "object") return false;
+    const { method, params } = message as {
+      method?: unknown;
+      params?: { name?: unknown };
+    };
+    if (typeof method !== "string") return false;
+    if (WRITE_TASK_METHODS.has(method)) return true;
+    return (
+      method === "tools/call" &&
+      // An unknown tool counts as a write, as in the annotations.
+      !mcpToolAnnotations(typeof params?.name === "string" ? params.name : "")
+        .readOnlyHint
+    );
+  });
 }
 
 /** A JSON-RPC request for a Tasks-extension method, or null. */
@@ -131,6 +255,7 @@ for (const path of [
   "/mcp/authorize",
   "/mcp/authorize/request/*",
   "/mcp/token",
+  "/mcp/revoke",
 ]) {
   mcp.use(path, oauthRequestBounds);
 }
@@ -288,29 +413,35 @@ const mcpOAuthRoutes = mcp
   );
 
 mcp.all("/mcp", async (c) => {
-  const authResult = await authenticateMcpRequest(c.req.raw);
-  if (!authResult) {
-    const prmUrl = `${publicApiUrl}/api/.well-known/oauth-protected-resource/api/mcp`;
-    c.header("WWW-Authenticate", `Bearer resource_metadata="${prmUrl}"`);
-    return c.json(
-      {
-        error: "invalid_token",
-        error_description: "Missing or invalid token",
-      },
-      401,
-    );
+  const authResult = await authenticateMcpRequest(c.req.raw, "mcp");
+  if (!authResult) return unauthorizedResponse(c.req.raw, "mcp");
+
+  const { connection } = authResult;
+  // Checked here as well as by the API, so the client gets a challenge it
+  // can act on instead of a failed tool call.
+  if (connection && !connection.write && (await requestWrites(c.req.raw))) {
+    return insufficientScopeResponse("mcp");
   }
+  // A connection's session follows its grant across refreshed access tokens.
+  const owner = connection
+    ? `grant:${connection.grantId}:${connection.write ? "write" : "read"}`
+    : authResult.token;
 
   const sessionId = c.req.header("mcp-session-id");
 
   if (sessionId) {
     const existing = sessions.get(sessionId);
+    if (existing?.expiresAt && existing.expiresAt <= Date.now()) {
+      sessions.delete(sessionId);
+      void existing.transport.close().catch(() => {});
+      return c.json({ error: "Session not found" }, 404);
+    }
     // A mismatched owner is reported as missing rather than forbidden so the
     // response cannot confirm that someone else's session id is valid.
     if (
       existing &&
       existing.userId === authResult.userId &&
-      existing.token === authResult.token
+      existing.owner === owner
     ) {
       return existing.transport.handleRequest(c.req.raw);
     }
@@ -348,7 +479,11 @@ mcp.all("/mcp", async (c) => {
     }
   };
 
-  const server = createMcpServerForUser(authResult.token);
+  const server = createMcpServerForUser(
+    connection
+      ? mintMcpCallToken(connection, CONNECTION_SESSION_TTL_MS)
+      : authResult.token,
+  );
   await server.connect(transport);
   const response = await transport.handleRequest(c.req.raw);
 
@@ -356,80 +491,126 @@ mcp.all("/mcp", async (c) => {
     sessions.set(transport.sessionId, {
       transport,
       userId: authResult.userId,
-      token: authResult.token,
+      owner,
+      ...(connection
+        ? { expiresAt: Date.now() + CONNECTION_SESSION_TTL_MS }
+        : {}),
     });
   }
 
   return response;
 });
 
-mcp.post("/mcp/token", async (c) => {
-  const contentType = c.req.header("content-type") || "";
-  let params: Record<string, unknown>;
-
+/** The body of a token or revocation request: form-encoded, or JSON. */
+async function oauthParams(
+  c: Context,
+): Promise<Record<string, unknown> | null> {
   try {
-    if (contentType.includes("application/x-www-form-urlencoded")) {
-      params = Object.fromEntries(new URLSearchParams(await c.req.text()));
-    } else {
-      const input: unknown = await c.req.json();
-      if (!input || typeof input !== "object" || Array.isArray(input))
-        return c.json({ error: "invalid_request" }, 400);
-      params = input as Record<string, unknown>;
+    if (
+      (c.req.header("content-type") || "").includes(
+        "application/x-www-form-urlencoded",
+      )
+    ) {
+      return Object.fromEntries(new URLSearchParams(await c.req.text()));
     }
+    const input: unknown = await c.req.json();
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return null;
+    }
+    return input as Record<string, unknown>;
   } catch {
-    return c.json({ error: "invalid_request" }, 400);
+    return null;
   }
+}
 
-  const { grant_type, code, client_id, code_verifier, redirect_uri, resource } =
-    params;
+function isText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= max;
+}
 
-  if (grant_type !== "authorization_code") {
-    return c.json({ error: "unsupported_grant_type" }, 400);
+// RFC 6749 section 5.1: token responses are never cached.
+const NO_STORE = { "Cache-Control": "no-store", Pragma: "no-cache" };
+
+function tokenResponse(tokens: IssuedTokens) {
+  return {
+    access_token: tokens.accessToken,
+    token_type: "bearer",
+    expires_in: tokens.expiresIn,
+    refresh_token: tokens.refreshToken,
+    scope: tokens.scope,
+  };
+}
+
+mcp.post("/mcp/token", async (c) => {
+  const params = await oauthParams(c);
+  if (!params) return c.json({ error: "invalid_request" }, 400, NO_STORE);
+
+  const { grant_type, client_id, resource } = params;
+  // Metadata document clients use their document's URL as the id.
+  if (!isText(client_id, 2048)) {
+    return c.json({ error: "invalid_request" }, 400, NO_STORE);
   }
-  if (
-    typeof code !== "string" ||
-    !code ||
-    code.length > 128 ||
-    typeof client_id !== "string" ||
-    !client_id ||
-    // Metadata document clients use their document's URL as the id.
-    client_id.length > 2048 ||
-    typeof code_verifier !== "string" ||
-    !code_verifier ||
-    code_verifier.length > 128 ||
-    typeof redirect_uri !== "string" ||
-    !redirect_uri ||
-    redirect_uri.length > 2048
-  ) {
-    return c.json({ error: "invalid_request" }, 400);
-  }
-
   // RFC 8707: a named resource must be one of Margaya's.
   if (
     resource !== undefined &&
-    (typeof resource !== "string" ||
-      resource.length > 2048 ||
-      !isMargayaResource(resource))
+    (!isText(resource, 2048) || !isMargayaResource(resource))
   ) {
-    return c.json({ error: "invalid_target" }, 400);
+    return c.json({ error: "invalid_target" }, 400, NO_STORE);
   }
 
-  const result = await exchangeCode(
+  if (grant_type === "refresh_token") {
+    const { refresh_token, scope } = params;
+    if (
+      !isText(refresh_token, 256) ||
+      (scope !== undefined && !isText(scope, 512))
+    ) {
+      return c.json({ error: "invalid_request" }, 400, NO_STORE);
+    }
+    const result = await refreshMcpGrant({
+      refreshToken: refresh_token,
+      clientId: client_id,
+      scope,
+      resource: resource === undefined ? undefined : resourceAudience(resource),
+    });
+    if (!result.ok) return c.json({ error: result.error }, 400, NO_STORE);
+    return c.json(tokenResponse(result), 200, NO_STORE);
+  }
+
+  if (grant_type !== "authorization_code") {
+    return c.json({ error: "unsupported_grant_type" }, 400, NO_STORE);
+  }
+  const { code, code_verifier, redirect_uri } = params;
+  if (
+    !isText(code, 128) ||
+    !isText(code_verifier, 128) ||
+    !isText(redirect_uri, 2048)
+  ) {
+    return c.json({ error: "invalid_request" }, 400, NO_STORE);
+  }
+
+  const tokens = await exchangeCode(
     code,
     client_id,
     code_verifier,
     redirect_uri,
     resource,
   );
-  if (!result) {
-    return c.json({ error: "invalid_grant" }, 400);
-  }
+  if (!tokens) return c.json({ error: "invalid_grant" }, 400, NO_STORE);
+  return c.json(tokenResponse(tokens), 200, NO_STORE);
+});
 
-  return c.json({
-    access_token: result.accessToken,
-    token_type: "bearer",
-    expires_in: result.expiresIn,
-  });
+// RFC 7009. Revoking either token of a connection ends the connection. An
+// unknown token, or one of another client, answers 200 as well.
+mcp.post("/mcp/revoke", async (c) => {
+  const params = await oauthParams(c);
+  if (
+    !params ||
+    !isText(params.token, 256) ||
+    !isText(params.client_id, 2048)
+  ) {
+    return c.json({ error: "invalid_request" }, 400, NO_STORE);
+  }
+  await revokeMcpToken(params.token, params.client_id);
+  return c.body(null, 200, NO_STORE);
 });
 
 for (const resource of ["mcp", "a2a"] as const) {
@@ -447,6 +628,12 @@ export type McpOAuthRoutes = typeof mcpOAuthRoutes;
 
 export function mcpWellKnownRoutes(baseUrl: string) {
   const wellKnown = new Hono();
+
+  // A client that finds no path-specific document falls back to this one
+  // (RFC 9728); it describes the MCP endpoint, the one such clients are for.
+  wellKnown.get("/.well-known/oauth-protected-resource", (c) =>
+    c.json(protectedResourceMetadata(baseUrl, "mcp")),
+  );
 
   for (const resource of ["mcp", "a2a"] as const) {
     wellKnown.get(

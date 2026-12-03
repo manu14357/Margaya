@@ -13,8 +13,9 @@ A tool is a thin adapter over an **existing REST route**. It never touches contr
 
 ## Auth (nothing to add per tool)
 
-- HTTP: `authenticateMcpRequest()` in `apps/api/src/mcp/index.ts` accepts an API key (`Authorization: Bearer <key>` or `x-api-key`, checked with `verifyApiKey`) or a bearer session token. OAuth access tokens issued by the MCP OAuth flow (`apps/api/src/mcp/oauth.ts`, `oauth-store.ts`) are sessions. The tools receive that token and send it on every API call.
-- A scoped API key keeps its own limits (`full` / `read` / `custom` areas and project list, `apps/api/src/api-key/scope.ts`). The REST middleware enforces them, so a read-only key gets an error from write tools. There are no separate MCP scopes to maintain.
+- HTTP: `authenticateMcpRequest(req, resource)` in `apps/api/src/mcp/index.ts` accepts an API key (`Authorization: Bearer <key>` or `x-api-key`, checked with `verifyApiKey`), a browser session, or an OAuth access token of a connection (`mgyo_...`, `apps/api/src/mcp/tokens.ts`). A connection token is not a session and is valid only at the endpoint it was issued for (`/api/mcp` or `/api/a2a`); the REST API refuses it. For a connection the handler therefore gives the tools a short-lived signed call token (`mintMcpCallToken`) instead of the client's token, and `authenticateApiRequest` accepts only that. The tools send whatever token they receive on every API call; they must never return it.
+- A connection is read-only (`margaya:read`) unless the person allowed changes on the consent page (`margaya:write`, `apps/api/src/mcp/scopes.ts`). The MCP handler answers a write tool with a 403 `insufficient_scope` challenge before the tool runs; it decides "write" from the tool's `readOnlyHint` in `mcp/annotations.ts`, so a new tool without an accurate annotation is treated as a write. The REST middleware enforces the same limit again on the call token, as for a read-only key.
+- A scoped API key keeps its own limits (`full` / `read` / `custom` areas and project list, `apps/api/src/api-key/scope.ts`). The REST middleware enforces them, so a read-only key gets an error from write tools. There are no per-tool MCP scopes to maintain.
 - stdio: device flow (`packages/mcp/src/auth/device-flow.ts`) or the `MARGAYA_API_KEY` environment variable (see `packages/mcp/README.md`).
 
 ## 1. Register the tool (HTTP)

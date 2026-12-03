@@ -7,8 +7,6 @@ const redirectUriSchema = z
   .max(2048)
   .refine(isValidRedirectUri, "Invalid redirect URI");
 
-// Clients such as Claude also ask for refresh_token. The server never issues
-// one, so the grant is accepted here and omitted from the registration response.
 export const clientRegistrationSchema = z.object({
   redirect_uris: z.array(redirectUriSchema).min(1).max(10),
   application_type: z.enum(["native", "web"]).optional().openapi({
@@ -50,8 +48,12 @@ export const authorizationQuerySchema = z.object({
     .optional()
     .openapi({
       description:
-        "Resource indicator (RFC 8707): the protected resource the token is for, such as https://margaya.example.com/api/mcp. A token request that repeats it must name the same resource.",
+        "Resource indicator (RFC 8707): the endpoint the tokens are for, such as https://margaya.example.com/api/mcp or https://margaya.example.com/api/a2a. Tokens work at that endpoint only; without it they are for the MCP endpoint. A token request must name the same resource.",
     }),
+  scope: z.string().max(512).optional().openapi({
+    description:
+      "Space-separated scopes: margaya:read (read what the person can read) and margaya:write (also make changes). Without margaya:write the connection is read-only, and the person decides on the consent page either way. Unknown scopes are ignored.",
+  }),
 });
 
 export const authorizationRequestParamSchema = z.object({
@@ -60,6 +62,10 @@ export const authorizationRequestParamSchema = z.object({
 
 export const authorizationDecisionSchema = z.object({
   approved: z.boolean(),
+  write: z.boolean().optional().openapi({
+    description:
+      "Whether the client may make changes. Left out or false, the connection is read-only.",
+  }),
 });
 
 export const oauthErrorSchema = z
@@ -73,7 +79,7 @@ export const clientRegistrationResponseSchema = z
     redirect_uris: z.array(z.string()),
     client_name: z.string().optional(),
     token_endpoint_auth_method: z.literal("none"),
-    grant_types: z.array(z.literal("authorization_code")),
+    grant_types: z.array(z.enum(["authorization_code", "refresh_token"])),
     response_types: z.array(z.literal("code")),
   })
   .openapi("McpClientRegistration");
@@ -84,7 +90,14 @@ export const authorizationRequestResponseSchema = z
     redirect_uri: z.string(),
     client_metadata_host: z.string().optional().openapi({
       description:
-        "For a client identified by a metadata document URL: the host that published it. The client name comes from that document.",
+        "For a client identified by a metadata document URL: the host that published it. The client name comes from that document. Missing for a client that registered itself: nobody checked its name.",
+    }),
+    resource: z.enum(["mcp", "a2a"]).openapi({
+      description: "The endpoint the connection is for.",
+    }),
+    write_requested: z.boolean().openapi({
+      description:
+        "Whether the client asked for write access. The person still chooses.",
     }),
   })
   .openapi("McpAuthorizationRequest");

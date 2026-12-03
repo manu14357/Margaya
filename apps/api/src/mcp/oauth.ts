@@ -1,14 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { createId } from "@paralleldrive/cuid2";
-import db from "../database";
-import { sessionTable } from "../database/schema";
-import { MCP_OAUTH_TOKEN_PREFIX } from "../utils/mcp-oauth-token";
 import {
   ClientMetadataError,
   isClientMetadataUrl,
   resolveClientMetadata,
 } from "./client-metadata";
+import { resourceAudience } from "./metadata";
 import { consumeState, getState, putState } from "./oauth-store";
+import { createMcpGrant, type IssuedTokens, type McpResource } from "./tokens";
 
 type RegisteredClient = {
   clientId: string;
@@ -24,7 +22,14 @@ type AuthCode = {
   userId: string;
   codeChallenge: string;
   redirectUri: string;
+  /** The resource indicator as the client sent it; the token request must repeat it. */
   resource?: string;
+  /** The endpoint the tokens are for. */
+  audience?: McpResource;
+  /** Whether the person allowed changes; read-only otherwise. */
+  write?: boolean;
+  clientName?: string;
+  clientHost?: string;
 };
 
 export type AuthorizationRequest = {
@@ -33,6 +38,8 @@ export type AuthorizationRequest = {
   redirectUri: string;
   state?: string;
   resource?: string;
+  /** Whether the client asked for write access. The person still decides. */
+  writeRequested?: boolean;
 };
 
 // Clients re-register on invalid_client, so the TTL only bounds table growth.
@@ -140,7 +147,7 @@ export async function exchangeCode(
   codeVerifier: string,
   redirectUri: string,
   resource?: string,
-): Promise<{ accessToken: string; expiresIn: number } | null> {
+): Promise<IssuedTokens | null> {
   const stored = await consumeState<AuthCode>("code", code);
   if (!stored) return null;
 
@@ -151,19 +158,13 @@ export async function exchangeCode(
   if ((stored.resource ?? null) !== (resource ?? null)) return null;
   if (!verifyPkce(codeVerifier, stored.codeChallenge)) return null;
 
-  // Prefixed so the API can tell an MCP client's token from a sign-in.
-  const sessionToken = `${MCP_OAUTH_TOKEN_PREFIX}${randomUUID()}`;
-  const expiresIn = 30 * 24 * 60 * 60;
-
-  await db.insert(sessionTable).values({
-    id: createId(),
-    token: sessionToken,
+  return createMcpGrant({
     userId: stored.userId,
-    expiresAt: new Date(Date.now() + expiresIn * 1000),
-    userAgent: "Margaya MCP connection",
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    clientId: stored.clientId,
+    clientName: stored.clientName,
+    clientHost: stored.clientHost,
+    resource: stored.audience ?? resourceAudience(stored.resource),
+    // A code from before scopes existed carries none: read-only.
+    write: stored.write === true,
   });
-
-  return { accessToken: sessionToken, expiresIn };
 }

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ActiveSessionsSection } from "@/components/account/active-sessions-section";
 import { ChangePasswordSection } from "@/components/account/change-password-section";
+import { ConnectedAppsSection } from "@/components/account/connected-apps-section";
 import {
   EmailVerificationPrompt,
   useNeedsEmailVerification,
@@ -67,6 +68,12 @@ function SecurityPage() {
 
       <ActiveSessionsSection
         sessions={data?.sessions}
+        isLoading={isLoading}
+        isError={isError}
+      />
+
+      <ConnectedAppsSection
+        connections={data?.connections}
         isLoading={isLoading}
         isError={isError}
       />

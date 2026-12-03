@@ -49,7 +49,7 @@ const activeRequests = { registration: 0, authorization: 0, token: 0 };
 export const oauthRequestBounds: MiddlewareHandler = async (c, next) => {
   const group = c.req.path.endsWith("/register")
     ? "registration"
-    : c.req.path.endsWith("/token")
+    : c.req.path.endsWith("/token") || c.req.path.endsWith("/revoke")
       ? "token"
       : "authorization";
   if (activeRequests[group] >= OAUTH_MAX_IN_FLIGHT) {
