@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/node";
 import { Cron } from "croner";
+import { runAiRetention } from "../ai/retention";
 import { enableAgentRunner, maintainAgentRuns } from "../ai-agent/runner";
 import { runAgentSchedules } from "../ai-agent/schedules";
 import { runEmbeddingIndexer } from "../ai-memory/indexer";
@@ -264,6 +265,15 @@ export function initializeScheduler(): void {
       ),
     ),
   );
+  // AI runs, stored prompts and conversations older than the periods a
+  // workspace set in its AI governance settings, on one instance at a time.
+  // Without any period each pass is one settings read. Minute 57 is free.
+  jobs.push(
+    new Cron(
+      "57 * * * *",
+      withCheckIn("ai-retention", () => runAiRetention()),
+    ),
+  );
   // Opt-in flow anomaly alerts: each opted-in project once per workspace
   // day, on one instance at a time. Minute 43 is free.
   jobs.push(
@@ -338,7 +348,7 @@ export function initializeScheduler(): void {
     ),
   );
   console.log(
-    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit and API request log retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep, the search index backfill and the MCP token clean-up hourly)",
+    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit, API request log and AI retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep, the search index backfill and the MCP token clean-up hourly)",
   );
 }
 
