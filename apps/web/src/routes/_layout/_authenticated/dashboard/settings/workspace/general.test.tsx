@@ -65,6 +65,9 @@ vi.mock("@/hooks/mutations/workspace/use-transfer-workspace-ownership", () => ({
 vi.mock("@/components/settings/workspace-timezone-setting", () => ({
   default: () => null,
 }));
+vi.mock("@/components/settings/workspace-working-days-setting", () => ({
+  default: () => null,
+}));
 vi.mock("@/components/settings/workspace-public-pages-setting", () => ({
   default: () => null,
 }));
