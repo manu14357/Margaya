@@ -134,7 +134,7 @@ On the first tool call that needs Margaya, the server:
 
 ### Non-interactive (API key)
 
-For headless or sandboxed environments where opening a browser is impractical, set `MARGAYA_API_KEY` to a key created under Settings → Account → Developer. The server sends it as a Bearer token on every request and skips the device flow entirely, so no token is cached to disk.
+For headless or sandboxed environments where opening a browser is impractical, set `MARGAYA_API_KEY` to a key created under Settings → Account → Developer. The server sends it as a Bearer token on every request and skips the device flow entirely, so no token is cached to disk. Keys start with `mgy_`; keys created before that prefix existed keep working.
 
 ## Tools
 
