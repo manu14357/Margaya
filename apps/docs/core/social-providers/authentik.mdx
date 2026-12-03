@@ -1,0 +1,116 @@
+---
+title: authentik
+description: Let people sign in to Margaya with authentik, step by step.
+---
+
+This guide connects Margaya to [authentik](https://goauthentik.io) through OpenID Connect, so people sign in to Margaya with their authentik account. It was written for authentik 2026.8. Older versions differ in the places noted below.
+
+The examples use these addresses. Replace them with your own:
+
+- Margaya: `https://margaya.example.com`
+- authentik: `https://authentik.example.com`
+- The application slug in authentik: `margaya`
+
+<Note>
+If your Margaya API has its own address (`MARGAYA_API_URL`), the callback URL starts with the API's address, not the app's. Margaya shows the exact callback URL in **Settings** > **Instance** > **Authentication** > **Custom OAuth / OIDC**; copy it from there.
+</Note>
+
+## 1. Create the application in authentik
+
+1. In the authentik admin interface, go to **Applications** > **Applications** and select **New Application**.
+2. Enter a **Name**, such as `Margaya`, and the **Slug** `margaya`.
+3. For the provider type, choose **OAuth2/OIDC**.
+4. Configure the provider:
+   - **Client Type:** **Confidential**.
+   - **Redirect URIs/Origins:** add two rows, both **Strict**:
+     - type **Authorization**: `https://margaya.example.com/api/auth/oauth2/callback/custom`
+     - type **Post Logout**: `https://margaya.example.com/auth/sign-in`
+   - **Signing Key:** choose a certificate, such as the self-signed one authentik creates. Without one, authentik signs tokens with the client secret instead.
+   - Leave the scopes at their defaults: `openid`, `email` and `profile`.
+5. Copy the **Client ID** and **Client Secret**.
+6. Optionally, add bindings that limit who can use the application (see [Limit who can sign in](#limit-who-can-sign-in)), then select **Create Application**.
+
+## 2. Send a verified email address
+
+Margaya links a sign-in to an existing account only when the provider says the email address is verified (the `email_verified` claim). On an invite-only server, it also matches invitations by email only for verified addresses.
+
+Since authentik 2025.10, the default `email` mapping sends `email_verified: false`, because authentik doesn't check addresses on its own. If your addresses are trustworthy, for example because people can't change their own email, replace the mapping:
+
+1. Go to **Customization** > **Property Mappings**, select **New Property Mapping** and choose **Scope Mapping**.
+2. Name it, set **Scope name** to `email`, and use this expression:
+
+   ```python
+   return {
+       "email": request.user.email,
+       "email_verified": True,
+   }
+   ```
+
+   If you record verification yourself, return that instead, for example `request.user.attributes.get("email_verified", False)`.
+3. Edit the Margaya provider. Under **Advanced protocol settings** > **Scopes**, remove the default email mapping and select your new one. Don't select both.
+
+Without this step, sign-in still works for people who are new to Margaya. People who already have a Margaya account with the same email see an `account_not_linked` error instead.
+
+## 3. Add authentik to Margaya
+
+<Tabs>
+<Tab title="In the app">
+
+As an [instance admin](/core/installation/instance-admin), open **Settings** > **Instance** > **Authentication** and select **Configure** next to **Custom OAuth / OIDC**. Fill in:
+
+| Field | Value |
+| --- | --- |
+| **Client ID** | the client ID from authentik |
+| **Client secret** | the client secret from authentik |
+| **Button label** | `Continue with authentik` |
+| **Discovery URL** | `https://authentik.example.com/application/o/margaya/.well-known/openid-configuration` |
+| **Scopes** | `openid,profile,email` |
+| **Use PKCE** | on |
+| **Logout URL** | `https://authentik.example.com/application/o/margaya/end-session/` |
+
+Select **Save**. No restart is needed.
+
+</Tab>
+<Tab title="Environment variables">
+
+Add these to your `.env` and restart Margaya. The provider is then read-only in the app.
+
+```bash
+CUSTOM_OAUTH_CLIENT_ID=your-client-id
+CUSTOM_OAUTH_CLIENT_SECRET=your-client-secret
+CUSTOM_OAUTH_DISCOVERY_URL=https://authentik.example.com/application/o/margaya/.well-known/openid-configuration
+CUSTOM_OAUTH_SCOPES=openid,profile,email
+CUSTOM_OAUTH_LOGOUT_URL=https://authentik.example.com/application/o/margaya/end-session/
+```
+
+</Tab>
+</Tabs>
+
+## 4. Try it
+
+Open Margaya in a private window and select **Continue with authentik**. After you sign in to authentik, you're back in Margaya and signed in.
+
+When you sign out of Margaya, it sends you through authentik's sign-out endpoint, which runs the provider's **Invalidation flow** and then returns you to Margaya's sign-in page. Whether that also ends your authentik session depends on that flow. Returning to Margaya needs authentik 2026.5 or later and the **Post Logout** redirect URI from step 1; on older versions, people stay on authentik's page.
+
+## Sign in only with authentik
+
+Once sign-in works, you can make authentik the only way in:
+
+- **Sign in automatically** (or `CUSTOM_OAUTH_AUTO_LOGIN=true`) skips Margaya's sign-in page and goes straight to authentik.
+- **Required sign-in provider** under **Sign-in policy** (or `REQUIRED_SIGN_IN_PROVIDER=custom`) refuses every other way of signing in. Instance admins keep password sign-in as a way back in.
+
+People with an existing Margaya account need a verified email on both sides first; see [Account linking](/core/social-providers/custom-oauth#account-linking).
+
+## Limit who can sign in
+
+With no bindings, every authentik user can sign in to Margaya. To limit it, open the application, go to **Policy / Group / User Bindings**, select **Create or bind**, and bind the group (or users) that should have access.
+
+To limit which email domains can create Margaya accounts, use **Allowed email domains** in Margaya's [sign-in policy](/core/installation/instance-admin#sign-in-policy).
+
+## Troubleshooting
+
+- **"Invalid redirect URI was used"**: the **Authorization** redirect URI in authentik must match Margaya's callback URL exactly, including `https` and with no trailing slash.
+- **`account_not_linked`**: authentik sent `email_verified: false`, or the Margaya account's own email isn't verified yet. See [step 2](#2-send-a-verified-email-address).
+- **Sign-out leaves people on authentik's page**: add the **Post Logout** redirect URI, or upgrade to authentik 2026.5 or later. The provider also needs an **Invalidation flow**.
+- **Sign-in stopped working after renaming the application**: the slug is part of the discovery and logout URLs. Update both in Margaya.
+- **Margaya can't reach authentik**: the Margaya server itself must reach `authentik.example.com`, not only your browser. Check DNS and networking from the Margaya container.

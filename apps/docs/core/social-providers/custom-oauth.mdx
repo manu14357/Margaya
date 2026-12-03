@@ -7,6 +7,10 @@ description: Configure Margaya with your custom OpenID Connect (OIDC) provider.
 
 Margaya supports custom OAuth 2.0 and OpenID Connect (OIDC) providers, allowing you to integrate with any standards-compliant identity provider such as Keycloak, Auth0, Okta, Azure AD, or self-hosted solutions like Pocket ID.
 
+<Tip>
+Step-by-step guides cover four common self-hosted identity providers: [authentik](/core/social-providers/authentik), [Authelia](/core/social-providers/authelia), [Keycloak](/core/social-providers/keycloak) and [Pocket ID](/core/social-providers/pocket-id).
+</Tip>
+
 ## Configuration
 
 You can configure a custom OAuth/OIDC provider in the app, as an instance admin (see [step 2](#2-configure-it-in-the-app)), or with the following environment variables in your `.env` file. Environment variables take precedence and make the provider read-only in the app.
@@ -103,7 +107,7 @@ CUSTOM_OAUTH_AUTHORIZATION_URL=https://4c6332d2.demo.pocket-id.org/authorize
 CUSTOM_OAUTH_TOKEN_URL=https://4c6332d2.demo.pocket-id.org/api/oidc/token
 CUSTOM_OAUTH_USER_INFO_URL=https://4c6332d2.demo.pocket-id.org/api/oidc/userinfo
 CUSTOM_OAUTH_DISCOVERY_URL=https://4c6332d2.demo.pocket-id.org/.well-known/openid-configuration
-CUSTOM_OAUTH_SCOPES=profile,email
+CUSTOM_OAUTH_SCOPES=openid,profile,email
 ```
 
 ### Keycloak

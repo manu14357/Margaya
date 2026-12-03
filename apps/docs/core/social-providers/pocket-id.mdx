@@ -1,0 +1,99 @@
+---
+title: Pocket ID
+description: Let people sign in to Margaya with Pocket ID and their passkeys, step by step.
+---
+
+This guide connects Margaya to [Pocket ID](https://pocket-id.org) through OpenID Connect, so people sign in to Margaya with the passkeys they use for Pocket ID. It was written for Pocket ID 2.19.
+
+The examples use these addresses. Replace them with your own:
+
+- Margaya: `https://margaya.example.com`
+- Pocket ID: `https://id.example.com`
+
+<Note>
+If your Margaya API has its own address (`MARGAYA_API_URL`), the callback URL starts with the API's address, not the app's. Margaya shows the exact callback URL in **Settings** > **Instance** > **Authentication** > **Custom OAuth / OIDC**; copy it from there.
+</Note>
+
+## 1. Create the client in Pocket ID
+
+1. In Pocket ID, go to **Administration** > **OIDC Clients** and select **Add OIDC Client**.
+2. Enter the **Name** `Margaya`, keep the client type **Confidential Client**, and add the **Callback URL** `https://margaya.example.com/api/auth/oauth2/callback/custom`.
+3. Save. Copy the **Client ID** and the **Client secret**. The secret is shown only once; if you lose it, add a new one under **Credentials**.
+4. Open the client again and, under **General**:
+   - add the **Logout Callback URL** `https://margaya.example.com/auth/sign-in`,
+   - turn on **PKCE**,
+   - turn on **Skip Consent Screen** if you don't want people to confirm access the first time. On the consent screen, people can untick sharing their email address, and Margaya can't sign them in without it.
+5. Under **Access** > **Allowed User Groups**, choose **All Users** or the groups that may sign in. New clients allow no one until you choose.
+
+## 2. Send a verified email address
+
+Margaya links a sign-in to an existing account only when the provider says the email address is verified (the `email_verified` claim). On an invite-only server, it also matches invitations by email only for verified addresses.
+
+Pocket ID sends each user's own verified state, and new users start unverified unless you change that. Any of these marks addresses as verified:
+
+- Turn on **Emails verified by default** under **Application Configuration** > **Email**. It applies to people added or changing their email after you turn it on.
+- Mark existing users as verified in their user settings.
+- Let people verify their address from the email Pocket ID sends.
+
+Users synced from LDAP are always verified. Without verified addresses, sign-in still works for people who are new to Margaya; people who already have a Margaya account with the same email see an `account_not_linked` error instead.
+
+## 3. Add Pocket ID to Margaya
+
+<Tabs>
+<Tab title="In the app">
+
+As an [instance admin](/core/installation/instance-admin), open **Settings** > **Instance** > **Authentication** and select **Configure** next to **Custom OAuth / OIDC**. Fill in:
+
+| Field | Value |
+| --- | --- |
+| **Client ID** | the client ID from Pocket ID |
+| **Client secret** | the client secret from Pocket ID |
+| **Button label** | `Continue with Pocket ID` |
+| **Discovery URL** | `https://id.example.com/.well-known/openid-configuration` |
+| **Scopes** | `openid,profile,email` |
+| **Use PKCE** | on |
+| **Logout URL** | `https://id.example.com/api/oidc/end-session` |
+
+Select **Save**. No restart is needed.
+
+</Tab>
+<Tab title="Environment variables">
+
+Add these to your `.env` and restart Margaya. The provider is then read-only in the app.
+
+```bash
+CUSTOM_OAUTH_CLIENT_ID=your-client-id
+CUSTOM_OAUTH_CLIENT_SECRET=your-client-secret
+CUSTOM_OAUTH_DISCOVERY_URL=https://id.example.com/.well-known/openid-configuration
+CUSTOM_OAUTH_SCOPES=openid,profile,email
+CUSTOM_OAUTH_LOGOUT_URL=https://id.example.com/api/oidc/end-session
+```
+
+</Tab>
+</Tabs>
+
+## 4. Try it
+
+Open Margaya in a private window and select **Continue with Pocket ID**. Sign in with your passkey; you're then back in Margaya and signed in. When you sign out of Margaya, Pocket ID signs you out too and sends you back to Margaya's sign-in page.
+
+## Sign in only with Pocket ID
+
+Once sign-in works, you can make Pocket ID the only way in:
+
+- **Sign in automatically** (or `CUSTOM_OAUTH_AUTO_LOGIN=true`) skips Margaya's sign-in page and goes straight to Pocket ID.
+- **Required sign-in provider** under **Sign-in policy** (or `REQUIRED_SIGN_IN_PROVIDER=custom`) refuses every other way of signing in. Instance admins keep password sign-in as a way back in.
+
+People with an existing Margaya account need a verified email on both sides first; see [Account linking](/core/social-providers/custom-oauth#account-linking).
+
+## Limit who can sign in
+
+Choose the groups under the client's **Access** > **Allowed User Groups**. People outside them see "You are not allowed to access this service" in Pocket ID. To limit which email domains can create Margaya accounts, use **Allowed email domains** in Margaya's [sign-in policy](/core/installation/instance-admin#sign-in-policy).
+
+## Troubleshooting
+
+- **"You are not allowed to access this service"**: the client has no allowed groups yet, or the person isn't in one. See step 1.
+- **Redirect error from Pocket ID**: the **Callback URL** must match Margaya's callback URL exactly.
+- **Sign-out stays on Pocket ID's page**: add the **Logout Callback URL** from step 1.
+- **`account_not_linked`**: the email isn't verified in Pocket ID, or the Margaya account's own email isn't verified yet. See [step 2](#2-send-a-verified-email-address).
+- **Sign-in fails after the consent screen**: the person unticked their email address. Turn on **Skip Consent Screen**, or ask them to allow it.
+- **Margaya can't reach Pocket ID**: the Margaya server itself must reach `id.example.com`, not only your browser. Check DNS and networking from the Margaya container.

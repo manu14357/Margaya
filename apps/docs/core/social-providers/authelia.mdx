@@ -1,0 +1,149 @@
+---
+title: Authelia
+description: Let people sign in to Margaya with Authelia, step by step.
+---
+
+This guide connects Margaya to [Authelia](https://www.authelia.com) through OpenID Connect, so people sign in to Margaya with their Authelia account. It was written for Authelia 4.39. Authelia's OpenID Connect provider must already be set up (its `identity_providers.oidc` section, with an HMAC secret and a signing key).
+
+The examples use these addresses. Replace them with your own:
+
+- Margaya: `https://margaya.example.com`
+- Authelia: `https://auth.example.com`
+
+<Note>
+If your Margaya API has its own address (`MARGAYA_API_URL`), the callback URL starts with the API's address, not the app's. Margaya shows the exact callback URL in **Settings** > **Instance** > **Authentication** > **Custom OAuth / OIDC**; copy it from there.
+</Note>
+
+## 1. Create a client secret
+
+Authelia stores only a hash of the client secret. Generate a random secret and its hash:
+
+```bash
+docker run --rm authelia/authelia:latest authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986
+```
+
+The output has a **Random Password**, which goes into Margaya, and a **Digest**, which goes into Authelia's configuration.
+
+## 2. Register Margaya as a client
+
+Add Margaya under `identity_providers.oidc.clients` in Authelia's configuration:
+
+```yaml
+identity_providers:
+  oidc:
+    clients:
+      - client_id: 'margaya'
+        client_name: 'Margaya'
+        client_secret: '$pbkdf2-sha512$310000$...'  # the Digest from step 1
+        public: false
+        authorization_policy: 'two_factor'
+        redirect_uris:
+          - 'https://margaya.example.com/api/auth/oauth2/callback/custom'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+        response_types:
+          - 'code'
+        grant_types:
+          - 'authorization_code'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        token_endpoint_auth_method: 'client_secret_post'
+        userinfo_signed_response_alg: 'none'
+```
+
+Restart Authelia to load it.
+
+<Warning>
+Keep `token_endpoint_auth_method: 'client_secret_post'`. Margaya sends the client secret in the request body, and Authelia refuses any method the client isn't registered for. Without this line, Authelia expects `client_secret_basic` and sign-in fails with `invalid_client`.
+</Warning>
+
+Authelia sends the name and email address from its user info endpoint rather than in the ID token, and always marks the email as verified. Margaya reads both, so there's nothing more to set up for the email address.
+
+## 3. Add Authelia to Margaya
+
+<Tabs>
+<Tab title="In the app">
+
+As an [instance admin](/core/installation/instance-admin), open **Settings** > **Instance** > **Authentication** and select **Configure** next to **Custom OAuth / OIDC**. Fill in:
+
+| Field | Value |
+| --- | --- |
+| **Client ID** | `margaya` |
+| **Client secret** | the **Random Password** from step 1 |
+| **Button label** | `Continue with Authelia` |
+| **Discovery URL** | `https://auth.example.com/.well-known/openid-configuration` |
+| **Scopes** | `openid,profile,email` |
+| **Use PKCE** | on |
+| **Logout URL** | `https://auth.example.com/logout` (see [Signing out](#signing-out)) |
+
+Select **Save**. No restart is needed.
+
+</Tab>
+<Tab title="Environment variables">
+
+Add these to your `.env` and restart Margaya. The provider is then read-only in the app.
+
+```bash
+CUSTOM_OAUTH_CLIENT_ID=margaya
+CUSTOM_OAUTH_CLIENT_SECRET=the-random-password-from-step-1
+CUSTOM_OAUTH_DISCOVERY_URL=https://auth.example.com/.well-known/openid-configuration
+CUSTOM_OAUTH_SCOPES=openid,profile,email
+CUSTOM_OAUTH_LOGOUT_URL=https://auth.example.com/logout
+```
+
+</Tab>
+</Tabs>
+
+Keep **Use PKCE** on: the client above requires it, and Authelia refuses sign-in without it. If you turn PKCE off in Margaya, remove `require_pkce` and `pkce_challenge_method` from the client too.
+
+## 4. Try it
+
+Open Margaya in a private window and select **Continue with Authelia**. Sign in to Authelia and allow access if it asks. You're then back in Margaya and signed in.
+
+## Signing out
+
+Authelia doesn't support sign-out requests from applications (OpenID Connect RP-initiated logout), so Margaya can't sign people out of Authelia and bring them back on its own. You have three options for the **Logout URL**:
+
+- **Leave it empty.** Signing out of Margaya ends only the Margaya session; the Authelia session stays.
+- **`https://auth.example.com/logout`.** Signing out of Margaya also signs people out of Authelia, and they stay on Authelia's sign-in page.
+- **`https://auth.example.com/logout?rd=https%3A%2F%2Fmargaya.example.com%2Fauth%2Fsign-in`.** As above, then Authelia sends people back to Margaya's sign-in page. Authelia redirects only to addresses under its own session cookie domain, so this works when Margaya is on that domain too.
+
+## Sign in only with Authelia
+
+Once sign-in works, you can make Authelia the only way in:
+
+- **Sign in automatically** (or `CUSTOM_OAUTH_AUTO_LOGIN=true`) skips Margaya's sign-in page and goes straight to Authelia.
+- **Required sign-in provider** under **Sign-in policy** (or `REQUIRED_SIGN_IN_PROVIDER=custom`) refuses every other way of signing in. Instance admins keep password sign-in as a way back in.
+
+People with an existing Margaya account need a verified email in Margaya first; see [Account linking](/core/social-providers/custom-oauth#account-linking).
+
+## Limit who can sign in
+
+Authelia's `access_control` rules don't apply to OpenID Connect clients. Use an authorization policy instead, and point the client at it:
+
+```yaml
+identity_providers:
+  oidc:
+    authorization_policies:
+      margaya:
+        default_policy: 'deny'
+        rules:
+          - policy: 'two_factor'
+            subject: 'group:margaya-users'
+    clients:
+      - client_id: 'margaya'
+        authorization_policy: 'margaya'
+        # ...the rest of the client from step 2
+```
+
+People outside the group get an `access_denied` error from Authelia. To limit which email domains can create Margaya accounts, use **Allowed email domains** in Margaya's [sign-in policy](/core/installation/instance-admin#sign-in-policy).
+
+## Troubleshooting
+
+- **`invalid_client`**: check `token_endpoint_auth_method: 'client_secret_post'`, and that Margaya has the random password, not the digest.
+- **Redirect URI error**: the redirect URI in Authelia must match Margaya's callback URL exactly, including `https` and letter case.
+- **The discovery document shows the wrong address**: your reverse proxy must pass `Host` and `X-Forwarded-Proto` to Authelia.
+- **You allow access but don't come back signed in**: the Margaya server itself must reach `auth.example.com`, not only your browser. Check DNS and networking from the Margaya container.
+- **Slow sign-in or timeouts**: the secret hash is slow on purpose. Very slow hardware may need a lower hash cost.

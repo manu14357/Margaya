@@ -1,0 +1,110 @@
+---
+title: Keycloak
+description: Let people sign in to Margaya with Keycloak, step by step.
+---
+
+This guide connects Margaya to [Keycloak](https://www.keycloak.org) through OpenID Connect, so people sign in to Margaya with their Keycloak account. It was written for Keycloak 26.
+
+The examples use these names. Replace them with your own:
+
+- Margaya: `https://margaya.example.com`
+- Keycloak: `https://keycloak.example.com`
+- The realm: `company`. Use a realm for your people, not `master`.
+
+Keycloak versions before 17 put `/auth` in front of `/realms` in every URL below.
+
+<Note>
+If your Margaya API has its own address (`MARGAYA_API_URL`), the callback URL starts with the API's address, not the app's. Margaya shows the exact callback URL in **Settings** > **Instance** > **Authentication** > **Custom OAuth / OIDC**; copy it from there.
+</Note>
+
+## 1. Create the client in Keycloak
+
+1. In the Keycloak admin console, choose the `company` realm, go to **Clients** and select **Create client**.
+2. **General settings:** keep **Client type** as **OpenID Connect**, enter the **Client ID** `margaya` and the **Name** `Margaya`.
+3. **Capability config:**
+   - turn on **Client authentication**,
+   - keep **Standard flow** on, and turn off the other flows you don't need,
+   - turn on **Require PKCE** with **PKCE Method** `S256`.
+4. **Login settings:**
+   - **Valid redirect URIs:** `https://margaya.example.com/api/auth/oauth2/callback/custom`
+   - **Valid post logout redirect URIs:** `https://margaya.example.com/auth/sign-in`. Enter it in full: `+` copies the redirect URIs, which don't include the sign-in page.
+5. Save, open the **Credentials** tab and copy the **Client Secret**. Keep **Client Authenticator** as **Client Id and Secret**.
+
+## 2. Send a verified email address
+
+Margaya links a sign-in to an existing account only when the provider says the email address is verified (the `email_verified` claim). On an invite-only server, it also matches invitations by email only for verified addresses.
+
+Keycloak sends each user's **Email verified** setting. Make sure it's on for the people who use Margaya:
+
+- For users you create yourself, turn on **Email verified** in the user's details.
+- To have people verify their own address, turn on **Verify email** under **Realm settings** > **Login**. It needs email set up in Keycloak.
+- For users from LDAP or Active Directory, turn on **Trust Email** in the user federation provider's settings. It applies when users are imported.
+
+Without a verified email, sign-in still works for people who are new to Margaya. People who already have a Margaya account with the same email see an `account_not_linked` error instead.
+
+## 3. Add Keycloak to Margaya
+
+<Tabs>
+<Tab title="In the app">
+
+As an [instance admin](/core/installation/instance-admin), open **Settings** > **Instance** > **Authentication** and select **Configure** next to **Custom OAuth / OIDC**. Fill in:
+
+| Field | Value |
+| --- | --- |
+| **Client ID** | `margaya` |
+| **Client secret** | the client secret from the **Credentials** tab |
+| **Button label** | `Continue with Keycloak` |
+| **Discovery URL** | `https://keycloak.example.com/realms/company/.well-known/openid-configuration` |
+| **Scopes** | `openid,profile,email` |
+| **Use PKCE** | on |
+| **Logout URL** | `https://keycloak.example.com/realms/company/protocol/openid-connect/logout` |
+
+Select **Save**. No restart is needed.
+
+</Tab>
+<Tab title="Environment variables">
+
+Add these to your `.env` and restart Margaya. The provider is then read-only in the app.
+
+```bash
+CUSTOM_OAUTH_CLIENT_ID=margaya
+CUSTOM_OAUTH_CLIENT_SECRET=your-client-secret
+CUSTOM_OAUTH_DISCOVERY_URL=https://keycloak.example.com/realms/company/.well-known/openid-configuration
+CUSTOM_OAUTH_SCOPES=openid,profile,email
+CUSTOM_OAUTH_LOGOUT_URL=https://keycloak.example.com/realms/company/protocol/openid-connect/logout
+```
+
+</Tab>
+</Tabs>
+
+## 4. Try it
+
+Open Margaya in a private window and select **Continue with Keycloak**. After you sign in to Keycloak, you're back in Margaya and signed in. When you sign out of Margaya, Keycloak signs you out too and sends you back to Margaya's sign-in page. If the client's **Logout confirmation** setting is on, Keycloak first shows its own page with a link back.
+
+## Sign in only with Keycloak
+
+Once sign-in works, you can make Keycloak the only way in:
+
+- **Sign in automatically** (or `CUSTOM_OAUTH_AUTO_LOGIN=true`) skips Margaya's sign-in page and goes straight to Keycloak.
+- **Required sign-in provider** under **Sign-in policy** (or `REQUIRED_SIGN_IN_PROVIDER=custom`) refuses every other way of signing in. Instance admins keep password sign-in as a way back in.
+
+People with an existing Margaya account need a verified email on both sides first; see [Account linking](/core/social-providers/custom-oauth#account-linking).
+
+## Limit who can sign in
+
+Keycloak lets everyone in the realm sign in to every client. To allow only some people:
+
+1. Give them a client role, such as `access` on the `margaya` client, directly or through a group.
+2. Under **Authentication**, duplicate the **browser** flow. In the copy, add a conditional sub-flow with a **Condition - user role** for that role, with **Negate output** on, followed by **Deny access**.
+3. In the `margaya` client, under **Advanced** > **Authentication flow overrides**, set **Browser Flow** to your copy.
+
+To limit which email domains can create Margaya accounts, use **Allowed email domains** in Margaya's [sign-in policy](/core/installation/instance-admin#sign-in-policy).
+
+## Troubleshooting
+
+- **"Invalid parameter: redirect_uri"**: **Valid redirect URIs** must contain Margaya's callback URL exactly, including `https`.
+- **"Invalid redirect uri" when signing out**: add `https://margaya.example.com/auth/sign-in` to **Valid post logout redirect URIs**.
+- **`invalid_client`**: turn on **Client authentication**, check the secret, and make sure the client's allowed authentication methods include sending the secret in the request body (`client_secret_post`).
+- **`account_not_linked`**: the user's **Email verified** is off in Keycloak, or the Margaya account's own email isn't verified yet. See [step 2](#2-send-a-verified-email-address).
+- **"Client not found"**: check the realm in the discovery URL and the client ID.
+- **Margaya can't reach Keycloak**: the Margaya server itself must reach `keycloak.example.com`, not only your browser. Check DNS and networking from the Margaya container. Keycloak's own hostname setting must match the address people use.

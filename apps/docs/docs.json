@@ -232,6 +232,10 @@
 							"core/social-providers/google",
 							"core/social-providers/discord",
 							"core/social-providers/custom-oauth",
+							"core/social-providers/authentik",
+							"core/social-providers/authelia",
+							"core/social-providers/keycloak",
+							"core/social-providers/pocket-id",
 							"core/social-providers/saml-and-scim"
 						]
 					},
