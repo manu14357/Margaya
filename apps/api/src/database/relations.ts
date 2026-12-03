@@ -36,6 +36,8 @@ import {
   integrationTable,
   invitationTable,
   labelTable,
+  mcpOauthGrantTable,
+  mcpOauthTokenTable,
   moduleLinkTable,
   moduleMemberTable,
   moduleTable,
@@ -1491,6 +1493,27 @@ export const pageViewPreferenceTableRelations = relations(
     user: one(userTable, {
       fields: [pageViewPreferenceTable.userId],
       references: [userTable.id],
+    }),
+  }),
+);
+
+export const mcpOauthGrantTableRelations = relations(
+  mcpOauthGrantTable,
+  ({ one, many }) => ({
+    user: one(userTable, {
+      fields: [mcpOauthGrantTable.userId],
+      references: [userTable.id],
+    }),
+    tokens: many(mcpOauthTokenTable),
+  }),
+);
+
+export const mcpOauthTokenTableRelations = relations(
+  mcpOauthTokenTable,
+  ({ one }) => ({
+    grant: one(mcpOauthGrantTable, {
+      fields: [mcpOauthTokenTable.grantId],
+      references: [mcpOauthGrantTable.id],
     }),
   }),
 );

@@ -13,6 +13,8 @@ import { runFlowAlerts } from "../delivery/flow-alert-job";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
 import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
+import { deleteExpiredStates } from "../mcp/oauth-store";
+import { runMcpOauthCleanup } from "../mcp/tokens";
 import { sendNotificationDigests } from "../notification-email/digest-job";
 import { flushNotificationEmails } from "../notification-email/flush";
 import { releaseHeldDeliveries } from "../notification-preferences/quiet-release";
@@ -323,8 +325,20 @@ export function initializeScheduler(): void {
       withCheckIn("ai-embedding-index", () => runEmbeddingIndexer()),
     ),
   );
+  // Expired MCP and A2A tokens, connections nobody can use any more, and
+  // leftover authorization state. Deletes only; safe on every instance.
+  // Minute 27 is free.
+  jobs.push(
+    new Cron(
+      "27 * * * *",
+      withCheckIn("mcp-oauth-cleanup", async () => {
+        await deleteExpiredStates();
+        await runMcpOauthCleanup();
+      }),
+    ),
+  );
   console.log(
-    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit and API request log retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep and the search index backfill hourly)",
+    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit and API request log retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep, the search index backfill and the MCP token clean-up hourly)",
   );
 }
 

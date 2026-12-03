@@ -18,6 +18,12 @@ export const sessionParam = z.object({
   }),
 });
 
+export const connectionParam = z.object({
+  id: z.string().min(1).max(255).openapi({
+    description: "The connection id from GET /user/security.",
+  }),
+});
+
 export const updateUserTimezoneBody = z.object({
   timezone: z.string().min(1).max(64).nullable().openapi({
     description:

@@ -1305,7 +1305,8 @@
 							"api-reference/endpoints/user/getUserTimezone",
 							"api-reference/endpoints/user/updateUserTimezone",
 							"api-reference/endpoints/user/getAccountSecurity",
-							"api-reference/endpoints/user/revokeUserSession"
+							"api-reference/endpoints/user/revokeUserSession",
+							"api-reference/endpoints/user/revokeUserConnection"
 						]
 					},
 					{

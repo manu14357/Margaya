@@ -1841,6 +1841,87 @@ export const mcpOauthStateTable = pgTable(
   ],
 );
 
+// One approval of an MCP or A2A client by a person (mcp/tokens.ts): the family
+// its access and refresh tokens belong to. Deleting the row revokes them all.
+export const mcpOauthGrantTable = pgTable(
+  "mcp_oauth_grant",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // A registered client's id, or the URL of its metadata document.
+    clientId: text("client_id").notNull(),
+    clientName: text("client_name"),
+    // The host that published the client's metadata document; null for a
+    // client that registered itself, whose name nobody checked.
+    clientHost: text("client_host"),
+    // The audience: tokens of this grant work at this endpoint only.
+    resource: text("resource").$type<"mcp" | "a2a">().notNull(),
+    scope: text("scope").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    lastUsedAt: timestamp("last_used_at", { mode: "date", withTimezone: true }),
+    // The grant ends here however often it is refreshed.
+    expiresAt: timestamp("expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+  },
+  (table) => [
+    check(
+      "mcp_oauth_grant_resource_check",
+      sql`${table.resource} in ('mcp', 'a2a')`,
+    ),
+    index("mcp_oauth_grant_user_id_idx").on(table.userId),
+    index("mcp_oauth_grant_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
+// Access and refresh tokens of a grant, stored as SHA-256 hashes only. A
+// refresh token is used once: `usedAt` marks it, and seeing it again revokes
+// the grant.
+export const mcpOauthTokenTable = pgTable(
+  "mcp_oauth_token",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    grantId: text("grant_id")
+      .notNull()
+      .references(() => mcpOauthGrantTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind").$type<"access" | "refresh">().notNull(),
+    tokenHash: text("token_hash").notNull(),
+    scope: text("scope").notNull(),
+    expiresAt: timestamp("expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+    usedAt: timestamp("used_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "mcp_oauth_token_kind_check",
+      sql`${table.kind} in ('access', 'refresh')`,
+    ),
+    uniqueIndex("mcp_oauth_token_token_hash_uidx").on(table.tokenHash),
+    index("mcp_oauth_token_grant_id_idx").on(table.grantId),
+    index("mcp_oauth_token_expires_at_idx").on(table.expiresAt),
+  ],
+);
+
 // Auth-schema compatible aliases in schema.ts
 export const user = userTable;
 export const session = sessionTable;

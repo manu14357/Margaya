@@ -1061,7 +1061,8 @@ export function createApp() {
         Sentry.setUser(null);
         // The per-key request log (api-key/request-log.ts): metadata only.
         const apiKey = c.get("apiKey");
-        if (apiKey) {
+        // An MCP connection is shaped like a key but has no key row.
+        if (apiKey?.id) {
           recordApiKeyRequest({
             apiKeyId: apiKey.id,
             method: c.req.method,

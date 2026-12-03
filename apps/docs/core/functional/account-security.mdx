@@ -88,6 +88,16 @@ Select **Sign out** on a session you don't recognize, or **Sign out all other se
 
 **Sign out all other sessions** also ends [push notifications](/core/functional/account-notifications#push-notifications) on those devices. **Sign out** on a single session doesn't, because a session can't be matched to its push device: if you lost the device, also select **Remove** for it under **Your other devices** in your notification settings.
 
+## Connected apps
+
+**Connected apps** lists the apps and AI assistants you let into your account over [MCP](/core/integrations/mcp) or [A2A](/core/integrations/a2a). Each row shows:
+
+- the app's name, and an **Unverified** badge when nobody checked who made it (otherwise the host that published it);
+- **Read only** or **Can make changes**;
+- the endpoint it uses, when it was last used, when you connected it and when the connection ends.
+
+Select **Disconnect** on an app you no longer use or don't recognize. It loses access at once and must be approved again to reconnect. Signing out sessions or changing your password does not disconnect apps; do that here.
+
 ## Two-factor authentication
 
 If you sign in with a password, you can ask for a second step: a 6-digit code from an authenticator app (any app that supports TOTP, such as 1Password, Bitwarden, Google Authenticator or Authy).
