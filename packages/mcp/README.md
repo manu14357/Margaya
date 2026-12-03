@@ -21,11 +21,34 @@ DEVICE_AUTH_CLIENT_IDS=margaya-cli,margaya-mcp,your-client-id
 
 ## Environment
 
+The server reads its settings from environment variables and from nowhere else: not from command-line arguments, and not from a config file. Your MCP client sets them in the `env` block of the server entry.
+
 | Variable | Description |
 |----------|-------------|
-| `MARGAYA_API_URL` | Margaya API origin (default `http://localhost:1337`). Do not include `/api`. |
+| `MARGAYA_API_URL` | Address of your Margaya API (default `http://localhost:1337`). Must start with `https://` or `http://`. Do not include `/api`, a user name or a password. |
+| `MARGAYA_API_KEY` | **Optional.** A Margaya API key (create one under Settings → Account → Developer). When set, the server signs in with it and skips the browser sign-in. Use this for headless and Docker setups. |
 | `MARGAYA_MCP_CLIENT_ID` | Device-flow client id (default `margaya-mcp`). Must match `DEVICE_AUTH_CLIENT_IDS` on the server. |
-| `MARGAYA_API_KEY` | **Optional.** A Margaya API key (create one under Settings → Account → Developer). When set, the server authenticates with it as a Bearer token and skips the interactive device flow. Use this for headless/Docker setups. |
+| `MARGAYA_MCP_ALLOW_INSECURE_HTTP` | Set to `true` to silence the warning about plain `http://` to another machine. Only for a private network you trust. |
+| `XDG_CONFIG_HOME` | Where the browser sign-in is saved (default `~/.config`). Not used with `MARGAYA_API_KEY`. |
+
+When a setting is missing or wrong, the server says so on `stderr` (your MCP client's server log) and names the variable:
+
+- No `MARGAYA_API_URL`: it says it is using `http://localhost:1337`.
+- No `MARGAYA_API_KEY`: it says the first tool call will ask you to sign in in the browser.
+- An address that is not `http` or `https`, or one with a user name or password in it: it refuses to start.
+- Plain `http://` to another machine: it starts and warns that the key travels unencrypted.
+
+## Security notes
+
+- **The key stays in the environment.** It is never printed, logged or written to disk. `stdout` carries only the MCP protocol; everything meant for a person goes to `stderr`, and no message repeats a key or a token.
+- **The key goes to one address.** Every request goes to `MARGAYA_API_URL`. Redirects are not followed, so the key cannot be carried to another server. If the server redirects (for example from `http` to `https`), the tool call fails and names where the server pointed: set `MARGAYA_API_URL` to that address.
+- **Use https.** With plain `http://` anyone on the network path can read the key. `http://localhost` is fine. For a private network you trust, set `MARGAYA_MCP_ALLOW_INSECURE_HTTP=true` to silence the warning.
+- **No open ports.** The server talks to its MCP client over stdin and stdout only. It does not listen on the network.
+- **The tool list is fixed per version.** Tool names, descriptions and input schemas are part of the package, never built from what a server sends. They change only with a new package version, so you can pin a version and know what your client was shown.
+- **Bounded requests.** A request times out after 10 seconds, and an answer larger than 8 MB is refused with a hint to narrow the request.
+- **Least privilege.** The server can do what the key or signed-in person can do and nothing more. For an assistant that should only read, create a read-only API key; you can also limit a key to chosen projects.
+- **The browser sign-in is saved** at `~/.config/margaya-mcp/credentials.json` (mode `0600`), tied to the server address it was made for, and is sent only to that address. Delete the file to sign out. With `MARGAYA_API_KEY` nothing is saved.
+- **Releases are signed by the build.** The package is published from this repository's GitHub workflow with npm provenance. Check it with `npm audit signatures`, or look for the provenance badge on the npm page.
 
 ## Install
 
@@ -156,6 +179,6 @@ changes and answer the agent's questions in Margaya. (The HTTP endpoint at
 
 ## Releasing
 
-Bump `version` in `packages/mcp/package.json` and merge to `main`. The [publish workflow](../../.github/workflows/publish-mcp.yml) runs the package tests, publishes the new version to npm, and creates a `mcp-v<version>` GitHub release. Nothing is published while the version stays the same, so tool changes reach npm only once the version is bumped.
+Bump `version` in `packages/mcp/package.json` and `packages/mcp/server.json`, run `pnpm --filter @margaya/mcp snapshot:tools` if the tool list changed (a test fails when the list changes without a new version), and merge to `main`. The [publish workflow](../../.github/workflows/publish-mcp.yml) runs the package tests, publishes the new version to npm, and creates a `mcp-v<version>` GitHub release. Nothing is published while the version stays the same, so tool changes reach npm only once the version is bumped.
 
 Publishing a GitHub release manually also works: tag it `mcp-v<version>` with the tag version matching `packages/mcp/package.json` on the tagged commit.
