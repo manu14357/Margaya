@@ -1,10 +1,10 @@
-import bcrypt from "bcryptjs";
 import { and, eq, gt } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { accountTable, verificationTable } from "../database/schema";
 import { enforceRateLimits } from "../utils/rate-limit";
+import { verifyPassword } from "../utils/verify-password";
 import { recordInstanceAudit } from "./audit";
 import { reauthLimiter } from "./limits";
 
@@ -98,7 +98,7 @@ export async function confirmAdminPassword({
       message: "This account has no password. Sign in again instead.",
     });
   }
-  if (!(await bcrypt.compare(password, credential.password))) {
+  if (!(await verifyPassword({ hash: credential.password, password }))) {
     throw new HTTPException(403, {
       res: new Response(
         JSON.stringify({

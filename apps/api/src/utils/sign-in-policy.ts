@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import { APIError } from "better-auth/api";
 import { and, eq, sql } from "drizzle-orm";
 import db, { schema } from "../database";
@@ -6,6 +5,7 @@ import type { OAuthProviderId } from "../instance-settings/resolve";
 import { getInstanceSettings } from "../instance-settings/snapshot";
 import { emailDomainAllowed } from "./email-domains";
 import { hasRegisteredUsers } from "./instance-bootstrap";
+import { verifyPassword } from "./verify-password";
 
 // The instance sign-in policy, run in Better Auth's before hook:
 // - a required provider: everyone signs in through it, except instance
@@ -87,7 +87,7 @@ async function passwordMatches(userId: string, password: unknown) {
     )
     .limit(1);
   return credential?.password
-    ? bcrypt.compare(password, credential.password)
+    ? verifyPassword({ hash: credential.password, password })
     : false;
 }
 

@@ -27,7 +27,16 @@ describe("auth rate limit settings", () => {
       max: 10,
     });
     expect(selfHosted.customRules["/request-password-reset"]).toBeDefined();
-    expect(selfHosted.customRules["/change-password"]).toBeDefined();
+    for (const path of [
+      "/change-password",
+      "/verify-password",
+      "/delete-user",
+    ]) {
+      expect(selfHosted.customRules[path], path).toEqual({
+        window: 60,
+        max: 5,
+      });
+    }
     expect(selfHosted.customRules["/get-session"]).toBe(false);
     expect(selfHosted.customRules["/organization/has-permission"]).toBe(false);
     expect(selfHosted.customRules["/sign-up/email"]).toEqual({

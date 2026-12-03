@@ -1,5 +1,4 @@
 import { randomBytes } from "node:crypto";
-import bcrypt from "bcryptjs";
 import { and, asc, eq, sql } from "drizzle-orm";
 import db, { getDatabasePool } from "../database";
 import {
@@ -18,6 +17,7 @@ import {
   INSTANCE_ADMIN_LOCK_ID,
 } from "../utils/instance-admins";
 import { nonAnonymousUser } from "../utils/instance-bootstrap";
+import { hashPassword } from "../utils/password-hash";
 import { checkNewPassword } from "../utils/password-policy";
 import { clearTwoFactor } from "../utils/two-factor-reset";
 
@@ -169,7 +169,7 @@ async function resetPassword(email: string | undefined) {
   const violation = checkNewPassword(password, { email: user.email });
   if (violation) throw new CliError(violation.message);
 
-  const hash = await bcrypt.hash(password, 10);
+  const hash = await hashPassword(password);
   await db.transaction(async (tx) => {
     const [credential] = await tx
       .select({ id: accountTable.id })
