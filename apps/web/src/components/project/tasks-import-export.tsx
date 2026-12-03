@@ -256,14 +256,16 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
 
       <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
         <DialogPopup className="w-full max-w-md">
-          <div className="bg-card rounded-lg shadow-xl border border-border">
+          {/* The list of sources is taller than short screens: the body scrolls
+              so the last sources, the history and Cancel stay reachable. */}
+          <div className="flex min-h-0 flex-col bg-card rounded-lg shadow-xl border border-border">
             <div className="flex items-center justify-between p-4 border-b border-border">
               <DialogTitle className="text-lg font-semibold text-foreground">
                 {t("settings:tasksImportExport.dialogTitle")}
               </DialogTitle>
             </div>
 
-            <div className="p-4">
+            <div className="min-h-0 overflow-y-auto p-4">
               <p className="text-sm text-muted-foreground mb-2">
                 {t("settings:tasksImportExport.importAcceptHint")}
               </p>
