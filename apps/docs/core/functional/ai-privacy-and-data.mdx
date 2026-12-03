@@ -26,7 +26,7 @@ Every request is classified by the most sensitive data in it:
 | **Private** | Any other workspace content, such as tasks, comments and pages. Attached images always count as at least private. |
 | **Public** | Only published content, or no workspace content at all. |
 
-An instance admin decides where each tier may go: restricted data is **Never sent**, **Local model only** (the default) or **Cloud provider allowed**; other workspace data is **Local model only** or **Cloud provider allowed** (the default). **Local-only mode** on the instance, or **Local model only** in a workspace, sends every request to the local model. A workspace can be stricter than the server, never looser. A request whose only allowed destination is missing is refused rather than sent elsewhere.
+An instance admin decides where each tier may go: restricted data is **Never sent**, **Local model only** (the default) or **Cloud provider allowed**; other workspace data is **Local model only** or **Cloud provider allowed** (the default). **Local-only mode** on the instance, or **Local model only** in a workspace, sends every request to the local model. A workspace can be stricter than the server, never looser: a workspace admin can also pick a stricter destination per tier and limit the providers and models, under [AI Governance](/core/functional/ai-governance). A request whose only allowed destination is missing is refused rather than sent elsewhere.
 
 Embeddings for semantic search and speech to text follow the same idea: an endpoint on your own network counts as local, any other as cloud, so a workspace that may only use local models never sends text or recordings to a cloud endpoint.
 
@@ -60,6 +60,8 @@ With **Redact personal data** on (for the server, or for one workspace), emails,
 | **AI content labels** | On a task description, comment or page that AI wrote: how it was written (the feature or agent), the model when known, who accepted it or whom the agent worked for, when, and the last person who changed it since. No prompt or answer text. Deleted with the item. | Everyone who can see the item. See [AI transparency](/core/functional/ai-overview#ai-transparency). |
 
 Anything you choose to save, such as a summary saved as a page or comment, an applied suggestion or a created task, becomes ordinary workspace content.
+
+Agent runs, their stored prompts and answers, and chat history on the server are kept until someone deletes them, unless a workspace admin sets a period under [AI Governance](/core/functional/ai-governance#how-long-ai-data-is-kept). An hourly clean-up then removes what is older.
 
 ## Keep prompts and answers
 

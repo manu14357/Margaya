@@ -1,6 +1,10 @@
 import { eq } from "drizzle-orm";
 import db from "../database";
-import { userTable, workspaceAiSettingTable } from "../database/schema";
+import {
+  type AiDataRoutes,
+  userTable,
+  workspaceAiSettingTable,
+} from "../database/schema";
 import { openSecret, sealSecret } from "../utils/secret-box";
 
 // A workspace's AI opt-in and policy (workspace_ai_setting). No row means
@@ -36,6 +40,18 @@ export type WorkspaceAiPolicy = {
   storeConversations: boolean;
   /** Chat may apply AI changes without a review step. */
   allowAutopilot: boolean;
+  /** Providers calls may go to (ai/allow-list.ts); null: any. */
+  allowedProviders: string[] | null;
+  /** Models calls may use; null: any. */
+  allowedModels: string[] | null;
+  /** A stricter destination per data tier than the instance's. */
+  dataRoutes: AiDataRoutes;
+  /** Days finished agent runs are kept (ai/retention.ts); null: for good. */
+  runRetentionDays: number | null;
+  /** Days stored run prompts and model text are kept; null: for good. */
+  promptRetentionDays: number | null;
+  /** Days an untouched Ask conversation is kept; null: for good. */
+  conversationRetentionDays: number | null;
   updatedAt: Date | null;
   updatedBy: { id: string; name: string } | null;
 };
@@ -58,6 +74,12 @@ export const DEFAULT_WORKSPACE_AI_POLICY: WorkspaceAiPolicy = {
   webSearchEnabled: false,
   storeConversations: false,
   allowAutopilot: false,
+  allowedProviders: null,
+  allowedModels: null,
+  dataRoutes: {},
+  runRetentionDays: null,
+  promptRetentionDays: null,
+  conversationRetentionDays: null,
   updatedAt: null,
   updatedBy: null,
 };
@@ -112,6 +134,12 @@ export async function loadWorkspaceAi(
       webSearchEnabled: s.webSearchEnabled,
       storeConversations: s.storeConversations,
       allowAutopilot: s.allowAutopilot,
+      allowedProviders: s.allowedProviders ?? null,
+      allowedModels: s.allowedModels ?? null,
+      dataRoutes: s.dataRoutes ?? {},
+      runRetentionDays: s.runRetentionDays,
+      promptRetentionDays: s.promptRetentionDays,
+      conversationRetentionDays: s.conversationRetentionDays,
       updatedAt: s.updatedAt,
       updatedBy:
         s.updatedBy && row.updatedByName !== null
@@ -142,6 +170,12 @@ export type WorkspaceAiPatch = {
   webSearchEnabled?: boolean;
   storeConversations?: boolean;
   allowAutopilot?: boolean;
+  allowedProviders?: string[] | null;
+  allowedModels?: string[] | null;
+  dataRoutes?: AiDataRoutes;
+  runRetentionDays?: number | null;
+  promptRetentionDays?: number | null;
+  conversationRetentionDays?: number | null;
   /** A new own key with its provider, or null to remove the key. */
   key?: { provider: WorkspaceKeyProvider; apiKey: string } | null;
 };

@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isDisallowedAddress } from "../utils/assert-public-destination";
+import { ALLOW_LIST_BLOCKED, destinationAllowed } from "./allow-list";
 import type { AiInstanceConfig } from "./instance-config";
 import { type AiDestination, allowedTarget } from "./router";
 import type { DataTier } from "./types";
@@ -90,9 +91,16 @@ export function embeddingRoute(input: {
   destination: AiDestination;
   dataTier: DataTier;
   instance: AiInstanceConfig;
-  workspace: Pick<WorkspaceAiPolicy, "localOnly" | "redactPii">;
+  workspace: Pick<WorkspaceAiPolicy, "localOnly" | "redactPii"> &
+    Partial<
+      Pick<
+        WorkspaceAiPolicy,
+        "dataRoutes" | "allowedProviders" | "allowedModels"
+      >
+    >;
 }): EmbeddingRoute {
   const { destination, dataTier, instance, workspace } = input;
+  if (!destinationAllowed(workspace, destination)) return ALLOW_LIST_BLOCKED;
   const target = allowedTarget(dataTier, instance, workspace);
   if (target === "blocked") {
     return {

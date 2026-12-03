@@ -19,6 +19,7 @@ import {
   NotebookPen,
   Plug,
   Ruler,
+  Scale,
   ScrollText,
   ServerCog,
   Settings,
@@ -361,6 +362,12 @@ export function useSettingsNav() {
                   label: t("settings:nav.aiSettings"),
                   icon: Sparkles,
                   to: "/dashboard/settings/workspace/ai",
+                },
+                {
+                  id: "ai-governance",
+                  label: t("ai:governance.navLabel"),
+                  icon: Scale,
+                  to: "/dashboard/settings/workspace/ai-governance",
                 },
                 {
                   id: "agents",

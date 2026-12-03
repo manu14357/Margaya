@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { ALLOW_LIST_PROVIDERS } from "./allow-list";
 
 // Request schemas of the AI routes (ai/index.ts).
 
@@ -15,6 +16,18 @@ export const aiWorkspaceQuery = z.object({ workspaceId });
 
 const MAX_CAP_MICROS = 1_000_000_000_000; // one million dollars
 const MAX_DAILY_TOKENS = 1_000_000_000;
+const MAX_MODEL_NAME = 200;
+const MAX_ALLOWED_MODELS = 50;
+export const MAX_RETENTION_DAYS = 3650;
+
+const dataRoute = z.enum(["local", "blocked"]);
+const retentionDays = z
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_RETENTION_DAYS)
+  .nullable()
+  .optional();
 
 export const updateAiSettingsBody = z
   .strictObject({
@@ -81,6 +94,49 @@ export const updateAiSettingsBody = z
     allowAutopilot: z.boolean().optional().openapi({
       description:
         "Let chat apply AI-proposed changes without a review step. Changes are still recorded and can be undone.",
+    }),
+    allowedProviders: z
+      .array(z.enum(ALLOW_LIST_PROVIDERS))
+      .min(1)
+      .max(ALLOW_LIST_PROVIDERS.length)
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          'The providers AI calls may go to; "local" is the instance\'s own endpoint. A filter over what the instance offers, so it can only narrow: calls to any other provider are refused with AI_ROUTE_BLOCKED. null removes the list.',
+      }),
+    allowedModels: z
+      .array(z.string().trim().min(1).max(MAX_MODEL_NAME))
+      .min(1)
+      .max(MAX_ALLOWED_MODELS)
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "The model names AI calls may use, as the settings list them. When a feature's usual model is not on the list, another listed model of the same provider is used; with none, the call is refused with AI_ROUTE_BLOCKED. null removes the list.",
+      }),
+    dataRoutes: z
+      .strictObject({
+        public: dataRoute.optional(),
+        private: dataRoute.optional(),
+        restricted: dataRoute.optional(),
+      })
+      .optional()
+      .openapi({
+        description:
+          'A stricter destination per kind of data than the instance\'s: "local" (the local model only) or "blocked" (never sent). Kinds left out follow the instance. The stricter of instance and workspace always wins. Replaces the whole object; {} removes every route. "local" needs the instance\'s local model (409 otherwise).',
+      }),
+    runRetentionDays: retentionDays.openapi({
+      description:
+        "Delete finished agent runs, with their steps and approvals, this many days after they were queued. null keeps them. Changes of a deleted run can no longer be undone from the run.",
+    }),
+    promptRetentionDays: retentionDays.openapi({
+      description:
+        "Clear the request text and the model's text that runs keep when the instance stores prompts, this many days after the run was queued; the run itself stays. null keeps them.",
+    }),
+    conversationRetentionDays: retentionDays.openapi({
+      description:
+        "Delete stored Ask conversations this many days after their last change, pinned ones too. null keeps them.",
     }),
     key: z
       .object({

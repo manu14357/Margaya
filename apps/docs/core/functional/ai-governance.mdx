@@ -1,0 +1,82 @@
+---
+title: AI Governance
+description: One page for workspace admins to see and control which AI providers and models may be used, where each kind of data may go, how long AI data is kept, and to export usage
+---
+
+**AI governance** gives a workspace admin one place to see what the workspace's AI rules come to, and to tighten them. Open **Settings** > **Workspace** > **AI governance**. You need the **Manage AI** permission; the page is listed once an instance admin has allowed AI on the server.
+
+Everything on this page is enforced on the server, for every AI feature and every agent. A workspace can only make the server's rules **stricter**, never looser. For the switches that turn AI on and set limits, see [AI Setup](/core/functional/ai-setup); for what AI stores, see [AI Privacy and Data](/core/functional/ai-privacy-and-data).
+
+## What is in effect
+
+The first section is read-only. For each kind of data it shows where a request goes right now, after the server's rules and the workspace's choices:
+
+| Kind of data | What it is |
+|---|---|
+| **Published content** | Content that is already public, and requests without workspace data. |
+| **Other workspace data** | Tasks, pages and comments from open projects. |
+| **Restricted projects** | Data from restricted projects, when the workspace lets AI read them. |
+
+Each row names the provider and the model, and says **Personal data replaced** when redaction applies. When nothing of that kind is sent, the row says **Not sent** and why: the server never sends it, the workspace never sends it, the provider or model is not on the workspace's list, the data may only go to a local model and the server has none, or no provider is set up.
+
+When the server has an embeddings service, a **Semantic search** row says whether workspace text may go to it.
+
+## Where data may go
+
+For each kind of data, pick one of:
+
+- **Follow the server**: keep what the instance admin set. The current value is shown in brackets.
+- **Local model only**: send this data only to the server's local model. Needs a local model on the server.
+- **Never sent**: no AI feature may send this data to any model. Requests that contain it are refused.
+
+Only choices stricter than the server's are offered. If the server already keeps restricted projects on a local model, you can make them **Never sent**, but not open them to a cloud provider.
+
+**Local-only mode**, **Redact personal data** and **Include restricted projects** stay in **AI settings**. The strictest rule always wins.
+
+These choices pick where AI model requests go. Speech-to-text is not a model request: only **Local-only mode** keeps recordings away from a speech service in the cloud. See [AI Privacy and Data](/core/functional/ai-privacy-and-data#what-is-never-stored).
+
+## Providers and models
+
+By default the workspace may use every provider and model the server offers. To narrow that:
+
+1. Turn on **Limit providers** and tick the providers the workspace may use. **Local model** is the server's own endpoint.
+2. Turn on **Limit models** and tick the models the workspace may use. Each model shows its provider and what the server uses it for (fast, balanced or deep work, or semantic search).
+3. Select **Save**.
+
+A list only takes choices away. A name on the list that the server does not offer has no effect, and is marked **Not offered by this server** so you can remove it.
+
+- When a feature's usual model is not ticked, another ticked model of the same provider is used. So a list without the deep model keeps agents working on the balanced one.
+- When no allowed provider or model is left for a request, the request is refused and people see that the data can't be sent under the workspace's privacy settings. The **What is in effect** section then says **Not sent**.
+- A model the instance admin adds later stays off until you tick it.
+
+<Note>
+The lists cover every model call and semantic search. Speech-to-text and web search use their own services and are not covered: turn web search off under **AI settings**, and ask your instance admin about the speech service.
+</Note>
+
+## How long AI data is kept
+
+Nothing is deleted until you set a period. Enter a number of days (1 to 3650), or leave a field empty to keep the data:
+
+| Setting | What is removed |
+|---|---|
+| **Agent runs** | Finished agent runs older than the period, with their steps and approvals. Runs that are still working or waiting for a person stay. After a run is deleted, its changes can no longer be undone from the run; the changes themselves stay. |
+| **Stored prompts and answers** | The request text and the model's text that runs keep when the server has **Keep prompts and answers** on. The run, its changes and its summary stay. |
+| **Chat history** | Ask conversations kept on the server that nobody changed for this long, pinned ones too. Applies only when the workspace keeps chat history on the server. |
+
+A clean-up runs every hour on the server and removes what is older, in small batches, so a large backlog can take a few passes. The usage ledger (counts and cost, no text) is always kept. Deleted data cannot be brought back.
+
+## Export usage
+
+Choose a start and an end date (at most 366 days) and select **Export CSV**. The file has one row per day, feature, provider, model and person, with the number of calls, input and output tokens and the cost in US dollars by list price, at most 50,000 rows. It holds counts only, **never prompts or answers**.
+
+Only people with **Manage AI** can export, and only their own workspace's usage. The same export is available through the API: see [exportAiUsage](/api-reference/endpoints/ai/exportAiUsage). The usage charts are under **AI settings** > **Usage**.
+
+## Audit
+
+Every change on this page is recorded in the [audit log](/core/functional/audit-log) with the new value: the lists, the data routes and the retention periods.
+
+## Troubleshooting
+
+- **AI stopped working after I saved a list.** Look at **What is in effect**: a row that says the provider or model is not on the list tells you which kind of data is blocked. Tick the provider and a model it uses, or turn the limit off.
+- **Local model only can't be chosen.** The server has no local model. An instance admin sets one up under **Settings** > **Instance** > **AI**.
+- **Old runs are still there.** The clean-up runs once an hour and never removes runs that are still working or waiting for approval.

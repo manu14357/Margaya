@@ -65,6 +65,7 @@ import { Route as LayoutAuthenticatedDashboardSettingsInstanceUsersRouteImport }
 import { Route as LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/instance/workspaces'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/agents'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai'
+import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai-governance'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai-memory'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai-skills'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/audit-log'
@@ -435,6 +436,12 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute =
   LayoutAuthenticatedDashboardSettingsWorkspaceAiRouteImport.update({
     id: '/ai',
     path: '/ai',
+    getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
+  } as any)
+const LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute =
+  LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRouteImport.update({
+    id: '/ai-governance',
+    path: '/ai-governance',
     getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
   } as any)
 const LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute =
@@ -940,6 +947,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
   '/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
+  '/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
   '/dashboard/settings/workspace/ai-memory': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute
   '/dashboard/settings/workspace/ai-skills': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute
   '/dashboard/settings/workspace/audit-log': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRoute
@@ -1051,6 +1059,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
   '/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
+  '/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
   '/dashboard/settings/workspace/ai-memory': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute
   '/dashboard/settings/workspace/ai-skills': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute
   '/dashboard/settings/workspace/audit-log': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRoute
@@ -1169,6 +1178,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
   '/_layout/_authenticated/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/_layout/_authenticated/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
+  '/_layout/_authenticated/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
   '/_layout/_authenticated/dashboard/settings/workspace/ai-memory': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute
   '/_layout/_authenticated/dashboard/settings/workspace/ai-skills': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute
   '/_layout/_authenticated/dashboard/settings/workspace/audit-log': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRoute
@@ -1286,6 +1296,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/instance/workspaces'
     | '/dashboard/settings/workspace/agents'
     | '/dashboard/settings/workspace/ai'
+    | '/dashboard/settings/workspace/ai-governance'
     | '/dashboard/settings/workspace/ai-memory'
     | '/dashboard/settings/workspace/ai-skills'
     | '/dashboard/settings/workspace/audit-log'
@@ -1397,6 +1408,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/instance/workspaces'
     | '/dashboard/settings/workspace/agents'
     | '/dashboard/settings/workspace/ai'
+    | '/dashboard/settings/workspace/ai-governance'
     | '/dashboard/settings/workspace/ai-memory'
     | '/dashboard/settings/workspace/ai-skills'
     | '/dashboard/settings/workspace/audit-log'
@@ -1514,6 +1526,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/instance/workspaces'
     | '/_layout/_authenticated/dashboard/settings/workspace/agents'
     | '/_layout/_authenticated/dashboard/settings/workspace/ai'
+    | '/_layout/_authenticated/dashboard/settings/workspace/ai-governance'
     | '/_layout/_authenticated/dashboard/settings/workspace/ai-memory'
     | '/_layout/_authenticated/dashboard/settings/workspace/ai-skills'
     | '/_layout/_authenticated/dashboard/settings/workspace/audit-log'
@@ -1984,6 +1997,13 @@ declare module '@tanstack/react-router' {
       path: '/ai'
       fullPath: '/dashboard/settings/workspace/ai'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
+    }
+    '/_layout/_authenticated/dashboard/settings/workspace/ai-governance': {
+      id: '/_layout/_authenticated/dashboard/settings/workspace/ai-governance'
+      path: '/ai-governance'
+      fullPath: '/dashboard/settings/workspace/ai-governance'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
     }
     '/_layout/_authenticated/dashboard/settings/workspace/ai-memory': {
@@ -2519,6 +2539,7 @@ const LayoutAuthenticatedDashboardSettingsProjectsRouteWithChildren =
 interface LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren {
   LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
+  LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAuditLogRoute
@@ -2539,6 +2560,8 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren: LayoutAuthenti
       LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute,
+    LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute:
+      LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceAiMemoryRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceAiSkillsRoute:

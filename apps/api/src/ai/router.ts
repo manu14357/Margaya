@@ -1,4 +1,9 @@
 import {
+  ALLOW_LIST_BLOCKED,
+  destinationAllowed,
+  modelAllowed,
+} from "./allow-list";
+import {
   type AiInstanceConfig,
   hasLocalEndpoint,
   modelForTier,
@@ -13,7 +18,9 @@ import type { WorkspaceAiPolicy } from "./workspace-settings";
 // only published content or no workspace data `public`. The instance sets a
 // destination per tier (restricted: blocked, local or cloud; private: local
 // or cloud); local-only mode (instance or workspace) sends everything to the
-// local endpoint. A workspace can only tighten what the instance allows.
+// local endpoint. A workspace can only tighten what the instance allows: go
+// local-only, pick a stricter destination per tier (data routes) or limit
+// the providers and models (ai/allow-list.ts).
 
 export type AiDestination = {
   /** "local": the operator's own endpoint; "cloud": the configured provider. */
@@ -55,22 +62,52 @@ export function dataTierOf(
   return result;
 }
 
-/** Where data of this tier may go under the instance and workspace policy. */
-export function allowedTarget(
+export type RouteTarget = "local" | "cloud" | "blocked";
+
+const STRICTNESS: Record<RouteTarget, number> = {
+  cloud: 0,
+  local: 1,
+  blocked: 2,
+};
+
+/** Where the instance alone lets data of this tier go. */
+export function instanceTarget(
   dataTier: DataTier,
   instance: AiInstanceConfig,
-  workspace: Pick<WorkspaceAiPolicy, "localOnly">,
-): "local" | "cloud" | "blocked" {
+): RouteTarget {
   if (dataTier === "restricted" && instance.route.restricted === "blocked") {
     return "blocked";
   }
-  if (instance.localOnly || workspace.localOnly) return "local";
+  if (instance.localOnly) return "local";
   if (dataTier === "restricted") {
     return instance.route.restricted === "cloud" ? "cloud" : "local";
   }
   if (dataTier === "private") return instance.route.private;
   return "cloud";
 }
+
+/** Where data of this tier may go under the instance and workspace policy. */
+export function allowedTarget(
+  dataTier: DataTier,
+  instance: AiInstanceConfig,
+  workspace: Pick<WorkspaceAiPolicy, "localOnly"> &
+    Partial<Pick<WorkspaceAiPolicy, "dataRoutes">>,
+): RouteTarget {
+  // The stricter of the two wins, so a workspace never loosens the instance.
+  let target = instanceTarget(dataTier, instance);
+  const own = [
+    workspace.localOnly ? ("local" as const) : null,
+    workspace.dataRoutes?.[dataTier] ?? null,
+  ];
+  for (const candidate of own) {
+    if (candidate && STRICTNESS[candidate] > STRICTNESS[target]) {
+      target = candidate;
+    }
+  }
+  return target;
+}
+
+const FALLBACK_TIERS: readonly ModelTier[] = ["balanced", "fast", "deep"];
 
 const NO_MODELS: Record<ModelTier, string> = {
   fast: "",
@@ -139,7 +176,10 @@ export function routeAiCall(input: {
     return {
       ok: false,
       code: "AI_ROUTE_BLOCKED",
-      message: "Data from restricted projects may not be sent to AI models",
+      message:
+        instanceTarget(dataTier, instance) === "blocked"
+          ? "Data from restricted projects may not be sent to AI models"
+          : "The workspace's AI policy does not allow sending this data to AI models",
     };
   }
 
@@ -158,27 +198,38 @@ export function routeAiCall(input: {
               "This data may only go to a local model, and none is set up",
           };
     }
-    return {
-      ok: true,
-      redact: false,
-      destination: {
-        kind: "local",
-        provider: "openai_compatible",
-        model: instance.local.model,
-        apiKey: instance.local.apiKey,
-        baseUrl: instance.local.baseUrl,
-        allowPrivate: true,
-        workspaceKey: false,
-      },
+    const local: AiDestination = {
+      kind: "local",
+      provider: "openai_compatible",
+      model: instance.local.model,
+      apiKey: instance.local.apiKey,
+      baseUrl: instance.local.baseUrl,
+      allowPrivate: true,
+      workspaceKey: false,
     };
+    if (!destinationAllowed(workspace, local)) return ALLOW_LIST_BLOCKED;
+    return { ok: true, redact: false, destination: local };
   }
 
   const workspaceKey =
     instance.allowWorkspaceKeys && input.workspaceApiKey && workspace.provider
       ? { provider: workspace.provider, apiKey: input.workspaceApiKey }
       : null;
-  const destination = cloudDestination(instance, workspaceKey, tier);
+  let destination = cloudDestination(instance, workspaceKey, tier);
   if ("code" in destination) return { ok: false, ...destination };
+  if (!modelAllowed(workspace, destination.model)) {
+    // The tier's model is not on the workspace's list: use another tier's
+    // model that is, so a list without the deep or the fast model keeps
+    // every feature working.
+    for (const other of FALLBACK_TIERS) {
+      const next = cloudDestination(instance, workspaceKey, other);
+      if (!("code" in next) && modelAllowed(workspace, next.model)) {
+        destination = next;
+        break;
+      }
+    }
+  }
+  if (!destinationAllowed(workspace, destination)) return ALLOW_LIST_BLOCKED;
   return {
     ok: true,
     destination,

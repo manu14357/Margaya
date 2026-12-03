@@ -1,7 +1,90 @@
 import { nullableResponseTimestamp, z } from "../openapi";
-import { MODEL_TIERS } from "./types";
+import { ALLOW_LIST_PROVIDERS } from "./allow-list";
+import { DATA_TIERS, MODEL_TIERS } from "./types";
 
 // Response schemas of the AI routes (ai/index.ts).
+
+const routeTarget = z.enum(["cloud", "local", "blocked"]);
+const stricterRoute = z.enum(["local", "blocked"]);
+
+const aiPolicySchema = z
+  .object({
+    providers: z
+      .array(
+        z.object({
+          id: z.string(),
+          offered: z.boolean().openapi({
+            description:
+              "The instance can route this workspace's calls there. False: a name left on the list that is not offered now.",
+          }),
+          allowed: z.boolean(),
+        }),
+      )
+      .openapi({
+        description:
+          'The providers the instance offers this workspace ("local" is its own endpoint) and whether the allow-list lets each through.',
+      }),
+    models: z
+      .array(
+        z.object({
+          model: z.string(),
+          provider: z.enum(ALLOW_LIST_PROVIDERS).nullable(),
+          uses: z
+            .array(z.enum([...MODEL_TIERS, "local", "embeddings"]))
+            .openapi({
+              description:
+                "What the instance uses the model for: a model tier, the local model or embeddings.",
+            }),
+          allowed: z.boolean(),
+        }),
+      )
+      .openapi({
+        description:
+          "The models the instance offers this workspace and whether the allow-list lets each through.",
+      }),
+    routes: z
+      .array(
+        z.object({
+          dataTier: z.enum(DATA_TIERS),
+          instanceTarget: routeTarget.openapi({
+            description: "Where the instance alone lets this data go.",
+          }),
+          target: routeTarget.openapi({
+            description:
+              "Where it may go after the workspace's local-only switch and data routes.",
+          }),
+          provider: z.enum(ALLOW_LIST_PROVIDERS).nullable(),
+          model: z.string().nullable().openapi({
+            description: "The model ordinary calls with this data use.",
+          }),
+          redacted: z.boolean().openapi({
+            description: "Personal data is replaced before the call.",
+          }),
+          blockedBy: z
+            .enum([
+              "instance",
+              "workspace",
+              "allow_list",
+              "no_local_model",
+              "not_configured",
+            ])
+            .nullable()
+            .openapi({
+              description:
+                "Why data of this kind is not sent anywhere; null when it is.",
+            }),
+        }),
+      )
+      .openapi({
+        description:
+          "The effective policy: one entry per kind of data, computed with the rules the gateway enforces.",
+      }),
+    embeddingsAllowed: z.boolean().nullable().openapi({
+      description:
+        "Ordinary workspace data may go to the embeddings endpoint under this policy; null when the instance has none.",
+    }),
+  })
+  .openapi("AiPolicy");
 
 export const aiAvailabilitySchema = z
   .object({
@@ -141,9 +224,38 @@ export const aiSettingsSchema = z
       webSearchEnabled: z.boolean(),
       storeConversations: z.boolean(),
       allowAutopilot: z.boolean(),
+      allowedProviders: z.array(z.string()).nullable().openapi({
+        description:
+          "The provider allow-list; null when the workspace has none.",
+      }),
+      allowedModels: z.array(z.string()).nullable().openapi({
+        description: "The model allow-list; null when the workspace has none.",
+      }),
+      dataRoutes: z
+        .object({
+          public: stricterRoute.optional(),
+          private: stricterRoute.optional(),
+          restricted: stricterRoute.optional(),
+        })
+        .openapi({
+          description:
+            "The workspace's stricter destination per kind of data; kinds left out follow the instance.",
+        }),
+      runRetentionDays: z.number().int().nullable().openapi({
+        description: "Days finished agent runs are kept; null keeps them.",
+      }),
+      promptRetentionDays: z.number().int().nullable().openapi({
+        description:
+          "Days stored run prompts and model text are kept; null keeps them.",
+      }),
+      conversationRetentionDays: z.number().int().nullable().openapi({
+        description:
+          "Days a stored Ask conversation is kept after its last change; null keeps them.",
+      }),
       updatedAt: nullableResponseTimestamp,
       updatedBy: author,
     }),
+    policy: aiPolicySchema,
     semantic: aiSemanticStatusSchema,
     monthSpendMicros: z.number().int().openapi({
       description: "This UTC month's spend so far, by list price.",

@@ -70,7 +70,7 @@ Under **Privacy**, choose where each kind may go:
 | Restricted projects | Never sent, local model only, or cloud provider allowed | Local model only |
 | Other workspace data | Local model only, or cloud provider allowed | Cloud provider allowed |
 
-If the only allowed destination is a local model and none is set up, the request is refused. Workspaces can be stricter (local-only, PII redaction) but never looser than the server.
+If the only allowed destination is a local model and none is set up, the request is refused. Workspaces can be stricter (local-only, PII redaction, a stricter destination per kind of data, or a list of allowed providers and models) but never looser than the server. Workspace admins see what applies to them, and tighten it, under [AI Governance](/core/functional/ai-governance).
 
 **Redact personal data** replaces emails, phone numbers, card and IBAN numbers and credential-looking tokens with placeholders such as `[EMAIL_1]` before a request goes to a cloud provider. The answer shows the real values again, so people never see the placeholders.
 
@@ -158,7 +158,7 @@ How the index stays current:
 
 Every AI request is recorded in the AI usage ledger: the feature, the person, the model, the tokens used and the cost by list price. **Prompts and answers are never stored**, only these counts.
 
-- Workspace admins see usage by feature, person, model and day under **Settings** > **Workspace** > **AI settings** > **Usage**, with the thumbs up and down people gave per feature, and can export it as CSV (one row per day, feature, model and person).
+- Workspace admins see usage by feature, person, model and day under **Settings** > **Workspace** > **AI settings** > **Usage**, with the thumbs up and down people gave per feature, and can export it as CSV (one row per day, feature, model and person). **AI governance** exports any date range of up to 366 days.
 - Instance admins see the total across workspaces under **Settings** > **Instance** > **AI**.
 
 <Screenshot src="ai/usage" alt="The Usage section for this month: 569 calls, 1.7M tokens and 6.42 US dollars, a calls-per-day chart, and breakdowns by feature, person and model" caption="Usage keeps counts and costs, never prompts or answers." />

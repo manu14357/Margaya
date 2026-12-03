@@ -90,7 +90,7 @@ const getSettingsRoute = createRoute({
   tags: TAGS,
   summary: "Get workspace AI settings",
   description:
-    "The workspace's AI opt-in, caps and privacy choices, what the instance allows, and this month's spend. The own key is never returned, only whether one is set and its last four characters. Needs ai:manage.",
+    "The workspace's AI opt-in, caps, privacy and governance choices, what the instance allows, and this month's spend. `policy` is the effective policy: the providers and models the instance offers the workspace, which of them its allow-list lets through, and where each kind of data goes. The own key is never returned, only whether one is set and its last four characters. Needs ai:manage.",
   middleware: [workspaceAccess.fromQuery(), requireAiManage] as const,
   request: { query: aiWorkspaceQuery },
   responses: {
@@ -106,7 +106,7 @@ const updateSettingsRoute = createRoute({
   tags: TAGS,
   summary: "Update workspace AI settings",
   description:
-    "Change any of the workspace's AI settings. An own provider key is sealed on the server and only accepted when the instance allows workspace keys; local-only needs the instance's local model. Recorded in the audit log (field names only). Needs ai:manage.",
+    "Change any of the workspace's AI settings, including its governance: the provider and model allow-list, a stricter destination per kind of data, and how long runs, stored prompts and conversations are kept. A workspace can only narrow what the instance allows. An own provider key is sealed on the server and only accepted when the instance allows workspace keys; local-only and a local data route need the instance's local model. Recorded in the audit log (field names, and the new value of privacy and governance settings; never the key). Needs ai:manage.",
   middleware: [workspaceAccess.fromBody(), requireAiManage] as const,
   request: { body: json(updateAiSettingsBody) },
   responses: {
@@ -114,7 +114,7 @@ const updateSettingsRoute = createRoute({
     400: errorResponse("Invalid value"),
     403: forbidden,
     409: errorResponse(
-      "Workspace keys are not allowed, local-only mode has no local model, or semantic search has no embeddings endpoint or pgvector",
+      "Workspace keys are not allowed, local-only mode or a local data route has no local model, or semantic search has no embeddings endpoint or pgvector",
     ),
   },
 });

@@ -10,6 +10,8 @@ import db from "../../database";
 import { projectTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { instanceAiConfigured } from "../access";
+import { resolveEmbeddingDestination } from "../embedding-endpoint";
+import { aiPolicyView } from "../governance";
 import {
   getAiInstanceConfig,
   hasLocalEndpoint,
@@ -23,6 +25,16 @@ import {
 } from "../workspace-settings";
 
 // Workspace AI settings (ai:manage). The own key is write-only.
+
+/** Recorded in the audit log with their new value. */
+const GOVERNANCE_FIELDS = [
+  "allowedProviders",
+  "allowedModels",
+  "dataRoutes",
+  "runRetentionDays",
+  "promptRetentionDays",
+  "conversationRetentionDays",
+] as const satisfies readonly (keyof WorkspaceAiPatch)[];
 
 /** Live projects with a public board: what a cross-project write could reach. */
 async function publicProjectCount(workspaceId: string): Promise<number> {
@@ -41,13 +53,19 @@ async function publicProjectCount(workspaceId: string): Promise<number> {
 
 export async function getWorkspaceAiSettings(workspaceId: string) {
   const instance = getAiInstanceConfig();
-  const [{ policy }, monthSpendMicros, semantic, publicProjects] =
-    await Promise.all([
-      loadWorkspaceAi(workspaceId),
-      workspaceMonthSpendMicros(workspaceId),
-      workspaceSemanticStatus(workspaceId),
-      publicProjectCount(workspaceId),
-    ]);
+  const [
+    { policy, apiKey },
+    monthSpendMicros,
+    semantic,
+    publicProjects,
+    embeddings,
+  ] = await Promise.all([
+    loadWorkspaceAi(workspaceId),
+    workspaceMonthSpendMicros(workspaceId),
+    workspaceSemanticStatus(workspaceId),
+    publicProjectCount(workspaceId),
+    resolveEmbeddingDestination(instance),
+  ]);
   return {
     instance: {
       enabled: instance.enabled,
@@ -81,9 +99,21 @@ export async function getWorkspaceAiSettings(workspaceId: string) {
       webSearchEnabled: policy.webSearchEnabled,
       storeConversations: policy.storeConversations,
       allowAutopilot: policy.allowAutopilot,
+      allowedProviders: policy.allowedProviders,
+      allowedModels: policy.allowedModels,
+      dataRoutes: policy.dataRoutes,
+      runRetentionDays: policy.runRetentionDays,
+      promptRetentionDays: policy.promptRetentionDays,
+      conversationRetentionDays: policy.conversationRetentionDays,
       updatedAt: policy.updatedAt,
       updatedBy: policy.updatedBy,
     },
+    policy: aiPolicyView({
+      instance,
+      workspace: policy,
+      workspaceApiKey: apiKey,
+      embeddings,
+    }),
     semantic,
     monthSpendMicros,
     publicProjects,
@@ -104,6 +134,14 @@ export async function updateWorkspaceAiSettings(
   if (patch.localOnly && !hasLocalEndpoint(instance)) {
     throw new HTTPException(409, {
       message: "This server has no local model for local-only mode",
+    });
+  }
+  if (
+    Object.values(patch.dataRoutes ?? {}).includes("local") &&
+    !hasLocalEndpoint(instance)
+  ) {
+    throw new HTTPException(409, {
+      message: "This server has no local model to send this data to",
     });
   }
   if (patch.embeddingsEnabled) {
@@ -128,6 +166,9 @@ export async function updateWorkspaceAiSettings(
       patch.embeddingsEnabled !== undefined ||
       patch.includeRestricted !== undefined ||
       patch.localOnly !== undefined ||
+      patch.dataRoutes !== undefined ||
+      patch.allowedProviders !== undefined ||
+      patch.allowedModels !== undefined ||
       patch.enabled
     ) {
       await semanticSettingsChanged(workspaceId, patch.embeddingsEnabled);
@@ -161,6 +202,12 @@ export async function updateWorkspaceAiSettings(
         ...(patch.holdCrossProjectWrites !== undefined
           ? { holdCrossProjectWrites: patch.holdCrossProjectWrites }
           : {}),
+        // Governance: what may be used, where data goes, how long it stays.
+        ...Object.fromEntries(
+          GOVERNANCE_FIELDS.flatMap((field) =>
+            patch[field] !== undefined ? [[field, patch[field]]] : [],
+          ),
+        ),
         ...(patch.key !== undefined
           ? { key: patch.key ? "set" : "removed" }
           : {}),
