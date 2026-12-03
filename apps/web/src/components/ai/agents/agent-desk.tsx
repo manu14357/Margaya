@@ -705,7 +705,11 @@ function ChangeItem({
           )}
         </span>
       </div>
-      <ChangePreview change={step.change} links={step.links} />
+      <ChangePreview
+        change={step.change}
+        links={step.links}
+        otherProject={step.otherProject}
+      />
     </li>
   );
 }

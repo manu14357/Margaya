@@ -54390,6 +54390,36 @@
 						"approvalHint": {
 							"type": "string"
 						},
+						"holdCrossProject": {
+							"type": "string"
+						},
+						"holdCrossProjectHint": {
+							"type": "string"
+						},
+						"holdCrossProjectCovered": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_zero": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_one": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_two": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_few": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_many": {
+							"type": "string"
+						},
+						"holdCrossProjectPublic_other": {
+							"type": "string"
+						},
 						"semanticSearch": {
 							"type": "string"
 						},
@@ -54557,6 +54587,9 @@
 						"redactPiiForced",
 						"approval",
 						"approvalHint",
+						"holdCrossProject",
+						"holdCrossProjectHint",
+						"holdCrossProjectCovered",
 						"semanticSearch",
 						"semanticSearchHint",
 						"semanticUnavailable",
@@ -55065,6 +55098,12 @@
 								"expiresAt": {
 									"type": "string"
 								},
+								"otherProject": {
+									"type": "string"
+								},
+								"otherProjectUnnamed": {
+									"type": "string"
+								},
 								"before": {
 									"type": "string"
 								},
@@ -55184,6 +55223,8 @@
 								"undone",
 								"undoError",
 								"expiresAt",
+								"otherProject",
+								"otherProjectUnnamed",
 								"before",
 								"after",
 								"openPage",

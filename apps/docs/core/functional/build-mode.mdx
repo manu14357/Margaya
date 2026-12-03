@@ -91,6 +91,8 @@ Workspace admins can turn on **Allow Autopilot** in the workspace's AI settings,
 
 Autopilot never applies a plan that has a question, a card that can't be applied, or a deletion: those plans wait for your review as usual. Autopilot is also off whenever the workspace requires approval for AI changes.
 
+When the workspace has **Ask before changes in another project** turned on, Autopilot applies a plan only when every change stays in the project the chat is open in. A plan that touches another project, creates a project or a label, or comes from a chat that isn't open in a project waits for **Confirm**.
+
 ## Privacy
 
 The AI sees only what you can see, in projects with AI turned on. It gets the names and ids of projects, columns, cycles, modules, labels, members and agents so it can point at the right things, plus any items you mention and the workspace's, project's and your own memory notes. Planning is counted under **Build in chat** in AI usage. Your request isn't stored.

@@ -4677,6 +4677,11 @@ export const workspaceAiSettingTable = pgTable(
     requireApprovalForWrites: boolean("require_approval_for_writes")
       .notNull()
       .default(false),
+    // An agent's change outside the project its run started in waits for
+    // approval (ai-agent/cross-project.ts).
+    holdCrossProjectWrites: boolean("hold_cross_project_writes")
+      .notNull()
+      .default(false),
     // Restricted projects stay out of AI context unless this is on.
     includeRestricted: boolean("include_restricted").notNull().default(false),
     // Every call goes to the instance's local endpoint.

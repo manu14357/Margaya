@@ -54,7 +54,7 @@ export const planResponseSchema = z
         applied: z.boolean(),
         reason: z.enum(["AUTOPILOT_OFF", "NEEDS_REVIEW"]).optional().openapi({
           description:
-            "Why it was not applied: the workspace doesn't allow Autopilot, or the plan has problems, a destructive action or a question.",
+            "Why it was not applied: the workspace doesn't allow Autopilot, or the plan has problems, a destructive action or a question, or the workspace holds changes that reach another project and the plan leaves the chat's project.",
         }),
       })
       .optional()

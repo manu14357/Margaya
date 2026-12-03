@@ -47,6 +47,10 @@ export const updateAiSettingsBody = z
     requireApprovalForWrites: z.boolean().optional().openapi({
       description: "AI changes always wait for a person's approval.",
     }),
+    holdCrossProjectWrites: z.boolean().optional().openapi({
+      description:
+        "An agent's change that reaches a project other than the one its run started in waits for a person's approval, and chat Autopilot leaves such plans for review. Rights are unchanged; this only adds the approval step.",
+    }),
     includeRestricted: z.boolean().optional().openapi({
       description:
         "Let AI read restricted projects (for people who can see them). Their data then only goes where the instance allows restricted data.",

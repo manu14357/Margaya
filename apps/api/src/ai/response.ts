@@ -127,6 +127,10 @@ export const aiSettingsSchema = z
       monthlyCapMicros: z.number().int().nullable(),
       userDailyCapTokens: z.number().int().nullable(),
       requireApprovalForWrites: z.boolean(),
+      holdCrossProjectWrites: z.boolean().openapi({
+        description:
+          "Agent changes outside the project a run started in wait for approval.",
+      }),
       includeRestricted: z.boolean(),
       localOnly: z.boolean(),
       redactPii: z.boolean(),
@@ -143,6 +147,10 @@ export const aiSettingsSchema = z
     semantic: aiSemanticStatusSchema,
     monthSpendMicros: z.number().int().openapi({
       description: "This UTC month's spend so far, by list price.",
+    }),
+    publicProjects: z.number().int().openapi({
+      description:
+        "How many of the workspace's projects have a public board. Holding changes that reach another project is recommended when this is above zero.",
     }),
   })
   .openapi("AiSettings");

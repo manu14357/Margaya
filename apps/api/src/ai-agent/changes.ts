@@ -42,6 +42,8 @@ export type Change =
       op: "link_tasks";
       targetTaskId: string;
       targetLabel: string;
+      /** The other task's project (absent on changes planned before it was kept). */
+      targetProjectId?: string;
       relationType: string;
     })
   | (TaskRef & { op: "delete_task" })

@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, TriangleAlert } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import AiMarkdown from "@/components/ai/ai-markdown";
@@ -59,10 +59,13 @@ function AppLink({
 export function ChangePreview({
   change,
   links,
+  otherProject,
 }: {
   change: Record<string, unknown> | null;
   /** Where the touched task and the created item live, once applied. */
   links?: ChangeLinks | null;
+  /** Set when the change reaches a project the run didn't start in. */
+  otherProject?: { name: string | null } | null;
 }) {
   const { t } = useTranslation();
   const openKey = OPEN_KEYS[String(change?.op ?? "")];
@@ -74,6 +77,18 @@ export function ChangePreview({
   const empty = t("ai:agents.change.empty");
   return (
     <div className="flex flex-col gap-1.5 text-xs">
+      {otherProject && (
+        <p className="flex items-start gap-1.5 rounded-md border border-border bg-background px-2 py-1.5 font-medium text-warning-foreground">
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">
+            {otherProject.name
+              ? t("ai:agents.change.otherProject", {
+                  project: otherProject.name,
+                })
+              : t("ai:agents.change.otherProjectUnnamed")}
+          </span>
+        </p>
+      )}
       {(taskLabel || (openKey && links?.createdUrl)) && (
         <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           {taskLabel &&

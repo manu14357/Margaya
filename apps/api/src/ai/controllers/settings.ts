@@ -1,3 +1,4 @@
+import { and, count, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
   prepareSemanticSearch,
@@ -5,6 +6,8 @@ import {
   workspaceSemanticStatus,
 } from "../../ai-memory/lifecycle";
 import { recordAudit } from "../../audit-log/record";
+import db from "../../database";
+import { projectTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { instanceAiConfigured } from "../access";
 import {
@@ -21,13 +24,30 @@ import {
 
 // Workspace AI settings (ai:manage). The own key is write-only.
 
+/** Live projects with a public board: what a cross-project write could reach. */
+async function publicProjectCount(workspaceId: string): Promise<number> {
+  const [row] = await db
+    .select({ value: count() })
+    .from(projectTable)
+    .where(
+      and(
+        eq(projectTable.workspaceId, workspaceId),
+        eq(projectTable.isPublic, true),
+        isNull(projectTable.deletedAt),
+      ),
+    );
+  return row?.value ?? 0;
+}
+
 export async function getWorkspaceAiSettings(workspaceId: string) {
   const instance = getAiInstanceConfig();
-  const [{ policy }, monthSpendMicros, semantic] = await Promise.all([
-    loadWorkspaceAi(workspaceId),
-    workspaceMonthSpendMicros(workspaceId),
-    workspaceSemanticStatus(workspaceId),
-  ]);
+  const [{ policy }, monthSpendMicros, semantic, publicProjects] =
+    await Promise.all([
+      loadWorkspaceAi(workspaceId),
+      workspaceMonthSpendMicros(workspaceId),
+      workspaceSemanticStatus(workspaceId),
+      publicProjectCount(workspaceId),
+    ]);
   return {
     instance: {
       enabled: instance.enabled,
@@ -52,6 +72,7 @@ export async function getWorkspaceAiSettings(workspaceId: string) {
       monthlyCapMicros: policy.monthlyCapMicros,
       userDailyCapTokens: policy.userDailyCapTokens,
       requireApprovalForWrites: policy.requireApprovalForWrites,
+      holdCrossProjectWrites: policy.holdCrossProjectWrites,
       includeRestricted: policy.includeRestricted,
       localOnly: policy.localOnly,
       redactPii: policy.redactPii,
@@ -65,6 +86,7 @@ export async function getWorkspaceAiSettings(workspaceId: string) {
     },
     semantic,
     monthSpendMicros,
+    publicProjects,
   };
 }
 
@@ -132,6 +154,12 @@ export async function updateWorkspaceAiSettings(
           : {}),
         ...(patch.allowAutopilot !== undefined
           ? { allowAutopilot: patch.allowAutopilot }
+          : {}),
+        ...(patch.requireApprovalForWrites !== undefined
+          ? { requireApprovalForWrites: patch.requireApprovalForWrites }
+          : {}),
+        ...(patch.holdCrossProjectWrites !== undefined
+          ? { holdCrossProjectWrites: patch.holdCrossProjectWrites }
           : {}),
         ...(patch.key !== undefined
           ? { key: patch.key ? "set" : "removed" }

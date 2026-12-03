@@ -95,6 +95,7 @@ Open **Settings** > **Workspace** > **AI settings** (needs **Manage AI**).
   - **Local model only** sends every request to the server's local model.
   - **Redact personal data** works as described above.
   - **Approve AI changes** makes every change AI suggests wait for a person's approval.
+  - **Ask before changes in another project** makes an agent's change wait for approval when it reaches outside the project the agent was started in, and makes Autopilot leave such plans for review. Off by default. Turn it on when some projects have a public board or outside guests. See [Changes in another project](/core/functional/ai-agents#changes-in-another-project).
 - **Own API key**: when the server allows it, a workspace can use its own provider key and pay for its own usage. The key is stored encrypted and only its last four characters are shown.
 - **Test connection** sends one tiny request the way this workspace's requests go.
 

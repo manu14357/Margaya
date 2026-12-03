@@ -141,7 +141,7 @@ To run an agent at all, the person needs the **Use AI** permission.
 
 ## Untrusted content
 
-Task descriptions, comments, pages and search results can be written by anyone, including people outside the workspace. Agents treat them as data inside clearly marked blocks and never follow instructions found there. Combined with the rights cap, the approval step for destructive changes and outside actions, and outside tools only for agents you give web access, this keeps an injected instruction from leaking private data or making large changes unnoticed.
+Task descriptions, comments, pages and search results can be written by anyone, including people outside the workspace. Agents treat them as data inside clearly marked blocks and never follow instructions found there. Combined with the rights cap, the approval step for destructive changes and outside actions, and outside tools only for agents you give web access, this keeps an injected instruction from leaking private data or making large changes unnoticed. To also stop an agent from writing into a project other than the one it was started in without a person looking, see [Changes in another project](#changes-in-another-project).
 
 ## Review, approve and undo
 
@@ -149,6 +149,34 @@ Every change a run makes is part of its **change set**: what it changed, with th
 
 - **Applied right away, with Undo.** By default, ordinary changes (comments, field updates, status changes, tasks and sub-tasks, cycles, modules, custom fields, links, pages) apply at once. **Undo** reverts one change: old values come back (including the previous cycle, modules and custom field value), a comment or link the agent created is removed, a task it created is archived, a sub-task it created moves to the trash, a page it created is archived, a page it edited gets its old title and content back, a trashed task is restored. Undoing a sub-task needs permission to delete tasks. Cycle and module changes need the cycle or module permission and the feature turned on in the project. A page edit can be undone only while nobody has changed the page since; after that, restore an earlier version from the page's history.
 - **Waiting for approval.** Destructive changes always wait. In **Settings → Workspace → AI settings**, **Approve AI changes** makes every agent change wait. A waiting change appears in the inbox of the person who asked, with a before/after preview and **Approve** or **Reject**. Approving applies it with your current rights; rejecting discards it. Approvals expire after 24 hours.
+
+### Changes in another project
+
+An agent may read and change every project that both it and the person who asked can reach. So text in a task could try to steer it into copying what it read into a different project, for example one with a public board. Agents treat such text as data, not instructions, but you can add a hard stop: turn on **Ask before changes in another project** in **Settings → Workspace → AI settings**, under **Privacy**. It is off by default.
+
+With it on, a change that reaches outside the run's own project waits for approval like a destructive one. Changes inside the run's own project still apply at once. Rights don't change: approving and undoing work as described above.
+
+A run's own project is the one it started in:
+
+| The run started from | Its own project |
+| --- | --- |
+| A mention, a reply under the agent's comment, an assignment, **Run agent** (also through MCP or A2A), an automation rule | The task's project |
+| A new intake request | The request's project |
+| A schedule | The project chosen for the schedule |
+| A follow-up to an earlier run | The earlier run's project |
+
+Every run starts in exactly one project. If that project is deleted before the run starts, the run stops without changing anything.
+
+What waits:
+
+- A comment, a field, status, cycle, module or custom field change, a new task, sub-task or page, or a page edit, in any other project.
+- A link between two tasks when either task is in another project, because the link shows on both.
+
+What doesn't wait: text written in the run's own project that only mentions a person or names a task or page elsewhere. The text stays where it was written. Agents have no tools that move or copy items between projects, or that change workspace-level things such as labels, members or roles.
+
+The approval card says plainly that the change is in another project and names it. In chat, [Autopilot](/core/functional/build-mode#autopilot) follows the same rule.
+
+If the workspace has projects with a public board, the setting shows how many, as a reminder that this is where copied text could become public.
 
 Once nothing in a run waits any more, the run ends: it **succeeded** if it changed something, it is **cancelled** if you rejected everything it proposed, and it **failed** if its proposals expired. Its summary gets a line saying what was approved, rejected or expired.
 

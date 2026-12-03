@@ -71,7 +71,11 @@ export function ApprovalCard({
             : t(STEP_STATUS_KEYS[step.status] ?? step.status)}
         </span>
       </header>
-      <ChangePreview change={step.change} links={step.links} />
+      <ChangePreview
+        change={step.change}
+        links={step.links}
+        otherProject={step.otherProject}
+      />
       <div className="flex flex-wrap items-center gap-2">
         {step.approval.canDecide && (
           <>

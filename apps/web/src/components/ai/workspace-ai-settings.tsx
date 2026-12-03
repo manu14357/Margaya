@@ -315,6 +315,26 @@ function WorkspaceAiForm({
             workspace.requireApprovalForWrites,
             (next) => void save({ requireApprovalForWrites: next }),
           )}
+          {switchRow(
+            "ai-workspace-cross-project",
+            t("ai:workspace.holdCrossProject"),
+            t("ai:workspace.holdCrossProjectHint"),
+            workspace.holdCrossProjectWrites ||
+              workspace.requireApprovalForWrites,
+            (next) => void save({ holdCrossProjectWrites: next }),
+            {
+              // Approving every AI change already covers these.
+              disabled: workspace.requireApprovalForWrites,
+              note: workspace.requireApprovalForWrites
+                ? t("ai:workspace.holdCrossProjectCovered")
+                : !workspace.holdCrossProjectWrites &&
+                    settings.publicProjects > 0
+                  ? t("ai:workspace.holdCrossProjectPublic", {
+                      count: settings.publicProjects,
+                    })
+                  : undefined,
+            },
+          )}
         </SettingsGroup>
       </SettingsSection>
 

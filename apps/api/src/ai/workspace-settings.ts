@@ -22,6 +22,8 @@ export type WorkspaceAiPolicy = {
   monthlyCapMicros: number | null;
   userDailyCapTokens: number | null;
   requireApprovalForWrites: boolean;
+  /** AI changes outside the project they started in wait for approval. */
+  holdCrossProjectWrites: boolean;
   includeRestricted: boolean;
   localOnly: boolean;
   redactPii: boolean;
@@ -47,6 +49,7 @@ export const DEFAULT_WORKSPACE_AI_POLICY: WorkspaceAiPolicy = {
   monthlyCapMicros: null,
   userDailyCapTokens: null,
   requireApprovalForWrites: false,
+  holdCrossProjectWrites: false,
   includeRestricted: false,
   localOnly: false,
   redactPii: false,
@@ -100,6 +103,7 @@ export async function loadWorkspaceAi(
       monthlyCapMicros: s.monthlyCapMicros,
       userDailyCapTokens: s.userDailyCapTokens,
       requireApprovalForWrites: s.requireApprovalForWrites,
+      holdCrossProjectWrites: s.holdCrossProjectWrites,
       includeRestricted: s.includeRestricted,
       localOnly: s.localOnly,
       redactPii: s.redactPii,
@@ -129,6 +133,7 @@ export type WorkspaceAiPatch = {
   monthlyCapMicros?: number | null;
   userDailyCapTokens?: number | null;
   requireApprovalForWrites?: boolean;
+  holdCrossProjectWrites?: boolean;
   includeRestricted?: boolean;
   localOnly?: boolean;
   redactPii?: boolean;

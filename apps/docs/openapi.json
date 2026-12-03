@@ -27204,6 +27204,10 @@
               "requireApprovalForWrites": {
                 "type": "boolean"
               },
+              "holdCrossProjectWrites": {
+                "type": "boolean",
+                "description": "Agent changes outside the project a run started in wait for approval."
+              },
               "includeRestricted": {
                 "type": "boolean"
               },
@@ -27249,6 +27253,7 @@
               "monthlyCapMicros",
               "userDailyCapTokens",
               "requireApprovalForWrites",
+              "holdCrossProjectWrites",
               "includeRestricted",
               "localOnly",
               "redactPii",
@@ -27267,13 +27272,18 @@
           "monthSpendMicros": {
             "type": "integer",
             "description": "This UTC month's spend so far, by list price."
+          },
+          "publicProjects": {
+            "type": "integer",
+            "description": "How many of the workspace's projects have a public board. Holding changes that reach another project is recommended when this is above zero."
           }
         },
         "required": [
           "instance",
           "workspace",
           "semantic",
-          "monthSpendMicros"
+          "monthSpendMicros",
+          "publicProjects"
         ]
       },
       "AiSettingsAuthor": {
@@ -27373,6 +27383,10 @@
           "requireApprovalForWrites": {
             "type": "boolean",
             "description": "AI changes always wait for a person's approval."
+          },
+          "holdCrossProjectWrites": {
+            "type": "boolean",
+            "description": "An agent's change that reaches a project other than the one its run started in waits for a person's approval, and chat Autopilot leaves such plans for review. Rights are unchanged; this only adds the approval step."
           },
           "includeRestricted": {
             "type": "boolean",
@@ -34831,6 +34845,9 @@
             "additionalProperties": {},
             "description": "The change-set entry of a write: op, the task, and before and after values."
           },
+          "otherProject": {
+            "$ref": "#/components/schemas/AgentChangeOtherProject"
+          },
           "text": {
             "type": [
               "string",
@@ -34934,6 +34951,7 @@
           "status",
           "reason",
           "change",
+          "otherProject",
           "text",
           "links",
           "tokenIn",
@@ -34945,6 +34963,25 @@
           "approval",
           "createdAt"
         ]
+      },
+      "AgentChangeOtherProject": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when the caller can't see that project."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "description": "Set when the change reaches a project other than the one the run started in (for a task link, also when the other task is elsewhere); null when it stays in the run's project or there is no change."
       },
       "AgentChangeUndone": {
         "type": "object",
@@ -34986,6 +35023,9 @@
             ],
             "additionalProperties": {}
           },
+          "otherProject": {
+            "$ref": "#/components/schemas/AgentChangeOtherProject"
+          },
           "agent": {
             "type": [
               "object",
@@ -35023,6 +35063,7 @@
           "stepId",
           "toolName",
           "change",
+          "otherProject",
           "agent",
           "createdAt",
           "expiresAt"
@@ -36023,7 +36064,7 @@
                   "AUTOPILOT_OFF",
                   "NEEDS_REVIEW"
                 ],
-                "description": "Why it was not applied: the workspace doesn't allow Autopilot, or the plan has problems, a destructive action or a question."
+                "description": "Why it was not applied: the workspace doesn't allow Autopilot, or the plan has problems, a destructive action or a question, or the workspace holds changes that reach another project and the plan leaves the chat's project."
               }
             },
             "required": [

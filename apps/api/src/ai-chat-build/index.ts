@@ -18,6 +18,7 @@ import {
   z,
 } from "../openapi";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { planStaysInProject } from "./cross-project";
 import { applyActions, undoAction } from "./executor";
 import { type PlanOutcome, planBuild, planScope } from "./planner";
 import {
@@ -125,7 +126,7 @@ const undoRoute = createRoute({
 });
 
 /** Autopilot needs the workspace switch, and no approval rule for AI writes. */
-async function autopilotAllowed(workspaceId: string): Promise<boolean> {
+async function autopilotPolicy(workspaceId: string) {
   const [[row], policy] = await Promise.all([
     db
       .select({ allowAutopilot: workspaceAiSettingTable.allowAutopilot })
@@ -134,7 +135,22 @@ async function autopilotAllowed(workspaceId: string): Promise<boolean> {
       .limit(1),
     loadWorkspaceAiPolicy(workspaceId),
   ]);
-  return Boolean(row?.allowAutopilot) && !policy.requireApprovalForWrites;
+  return {
+    allowed: Boolean(row?.allowAutopilot) && !policy.requireApprovalForWrites,
+    holdCrossProjectWrites: policy.holdCrossProjectWrites,
+  };
+}
+
+/** Every action stays in the project the chat is about (none: never). */
+async function staysInChatProject(
+  c: Context,
+  body: PlanBody,
+  plan: PlanOutcome,
+) {
+  const { facts } = await planScope(c, {
+    taskRefs: mentionedTaskRefs(plan.actions),
+  });
+  return planStaysInProject(plan.actions, facts, body.projectId);
 }
 
 async function applyChecked(
@@ -163,7 +179,8 @@ async function applyChecked(
 /** The plan, applied at once when Autopilot was asked for and allowed. */
 async function withAutopilot(c: Context, body: PlanBody, plan: PlanOutcome) {
   if (!body.autopilot) return plan;
-  if (!(await autopilotAllowed(c.get("workspaceId")))) {
+  const policy = await autopilotPolicy(c.get("workspaceId"));
+  if (!policy.allowed) {
     return {
       ...plan,
       autopilot: { applied: false, reason: "AUTOPILOT_OFF" as const },
@@ -175,7 +192,13 @@ async function withAutopilot(c: Context, body: PlanBody, plan: PlanOutcome) {
       (action: ChatBuildAction) =>
         !action.problem && action.risk !== "destructive",
     );
-  if (!clean) {
+  // Where the workspace holds changes that reach another project, a person
+  // reviews any plan that leaves the chat's project.
+  const leavesHome =
+    clean &&
+    policy.holdCrossProjectWrites &&
+    !(await staysInChatProject(c, body, plan));
+  if (!clean || leavesHome) {
     return {
       ...plan,
       autopilot: { applied: false, reason: "NEEDS_REVIEW" as const },

@@ -1181,6 +1181,7 @@ export const AGENT_TOOLS: ToolDef[] = [
         taskLabel: taskLabel(source),
         targetTaskId: target.id,
         targetLabel: taskLabel(target),
+        targetProjectId: target.projectId,
         relationType: args.relation,
       };
     },

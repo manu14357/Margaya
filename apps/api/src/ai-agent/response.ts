@@ -144,6 +144,18 @@ export const agentRunSchema = z
 
 export const agentRunListSchema = z.array(agentRunSchema);
 
+const otherProjectSchema = z
+  .object({
+    name: z.string().nullable().openapi({
+      description: "Null when the caller can't see that project.",
+    }),
+  })
+  .nullable()
+  .openapi("AgentChangeOtherProject", {
+    description:
+      "Set when the change reaches a project other than the one the run started in (for a task link, also when the other task is elsewhere); null when it stays in the run's project or there is no change.",
+  });
+
 export const agentRunStepSchema = z
   .object({
     id: z.string(),
@@ -169,6 +181,7 @@ export const agentRunStepSchema = z
       description:
         "The change-set entry of a write: op, the task, and before and after values.",
     }),
+    otherProject: otherProjectSchema,
     text: z.string().nullable().openapi({
       description:
         "What the model wrote in a model step; null unless the instance stores prompts (ai.retention.storePrompts).",
@@ -211,6 +224,7 @@ export const agentApprovalSchema = z
     stepId: z.string(),
     toolName: z.string(),
     change: z.record(z.string(), z.unknown()).nullable(),
+    otherProject: otherProjectSchema,
     agent: z
       .object({ id: z.string(), userId: z.string(), name: z.string() })
       .nullable(),

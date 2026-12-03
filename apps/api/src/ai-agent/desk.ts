@@ -29,6 +29,7 @@ import {
 } from "../database/schema";
 import { jsonHttpError } from "../estimate/write";
 import { canSeeProject, hiddenProjectIds } from "../project/visibility";
+import { otherProjects } from "./cross-project";
 import { publishRunUpdated } from "./events";
 import { agentMonthSpendMicros } from "./identity";
 import { retainedInput } from "./run-state";
@@ -320,13 +321,21 @@ export async function getRun(input: {
   ]);
   const mayUndo = row.principalUserId === input.userId || input.canManage;
   const approvalByStep = new Map(approvals.map((a) => [a.stepId, a]));
+  const elsewhere = await otherProjects({
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    entries: steps.map((step) => ({
+      change: step.change,
+      homeProjectId: row.projectId,
+    })),
+  });
   return {
     ...serializeRun(
       row,
       extra.get(row.id) ?? { pending: 0, applied: 0 },
       input.userId,
     ),
-    steps: steps.map((step) => {
+    steps: steps.map((step, index) => {
       const approval = approvalByStep.get(step.id);
       return {
         id: step.id,
@@ -341,6 +350,7 @@ export async function getRun(input: {
             ? (step.resultRef.reason as string)
             : null,
         change: step.change,
+        otherProject: elsewhere[index] ?? null,
         text: step.outputText,
         links: changeLinks(input.workspaceId, step.change, step.resultRef),
         tokenIn: step.tokenIn,
@@ -402,12 +412,21 @@ export async function listMyApprovals(workspaceId: string, userId: string) {
     )
     .orderBy(desc(aiApprovalTable.createdAt))
     .limit(100);
-  return rows.map((row) => ({
+  const elsewhere = await otherProjects({
+    workspaceId,
+    userId,
+    entries: rows.map((row) => ({
+      change: row.change,
+      homeProjectId: row.projectId,
+    })),
+  });
+  return rows.map((row, index) => ({
     id: row.id,
     runId: row.runId,
     stepId: row.stepId,
     toolName: row.toolName,
     change: row.change,
+    otherProject: elsewhere[index] ?? null,
     agent: row.agentId
       ? {
           id: row.agentId,

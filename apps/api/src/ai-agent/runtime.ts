@@ -39,6 +39,7 @@ import {
   mintRunKey,
   revokeRunKey,
 } from "./credential";
+import { projectsOutsideHome } from "./cross-project";
 import { type AgentRow, agentMonthSpendMicros, getAgent } from "./identity";
 import { pagePath, scrubAgentText } from "./known-entities";
 import { outsideTools } from "./outside";
@@ -860,10 +861,16 @@ export async function executeRun(run: AiRunRow): Promise<void> {
             continue;
           }
           const change = (await def.plan?.(ctx, parsed.data)) as Change;
+          // Text in a task can steer an agent to copy what it reads into
+          // another project: where the workspace asks, such a change waits.
+          const leavesHome =
+            policy.holdCrossProjectWrites &&
+            projectsOutsideHome(change, run.projectId).length > 0;
           const needsApproval =
             def.risk === "destructive" ||
             def.alwaysApprove === true ||
-            holdWrites;
+            holdWrites ||
+            leavesHome;
           if (needsApproval) {
             const step = await addStep({
               runId: run.id,
@@ -887,7 +894,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
             results.push({
               type: "tool_result",
               toolUseId: call.id,
-              content: `Waiting for ${principal?.name ?? "the person who asked you"} to approve: ${describeChange(change)}. It is NOT applied yet; don't retry it.`,
+              content: `Waiting for ${principal?.name ?? "the person who asked you"} to approve: ${describeChange(change)}.${leavesHome ? " It reaches another project than the one you work in, so a person checks it first." : ""} It is NOT applied yet; don't retry it.`,
             });
             continue;
           }
