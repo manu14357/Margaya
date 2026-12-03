@@ -114,6 +114,10 @@ export const userPreferencesShape = {
   pagesFormatToolbar: z.boolean().openapi({
     description: "Show the fixed formatting toolbar above editable pages.",
   }),
+  quickAddWords: z.boolean().openapi({
+    description:
+      "Quick add reads dates, times, repeats, @people, #labels and !priorities in a new task's title and shows them as chips. On unless turned off; off saves the title exactly as typed.",
+  }),
   myBriefEmail: z.boolean().openapi({
     description:
       "Add My brief (your blocked tasks and changes on tasks you follow) to the email digest. Off unless turned on; needs a daily or weekly digest.",

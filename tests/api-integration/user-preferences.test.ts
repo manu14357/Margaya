@@ -41,13 +41,14 @@ describe("API integration: user preferences", () => {
 
     const second = await s.ann(
       "/user/preferences",
-      json("PATCH", { pagesFormatToolbar: false }),
+      json("PATCH", { pagesFormatToolbar: false, quickAddWords: false }),
     );
     expect(await second.json()).toEqual({
       preferences: {
         theme: "dark-contrast",
         weekStartsOn: 1,
         pagesFormatToolbar: false,
+        quickAddWords: false,
       },
     });
 

@@ -78,6 +78,7 @@
 								"group": "Tasks and boards",
 								"pages": [
 									"core/functional/plan-and-execute-tasks",
+									"core/functional/quick-add",
 									"core/functional/multiple-assignees",
 									"core/functional/bulk-edit-tasks",
 									"core/functional/custom-fields",
