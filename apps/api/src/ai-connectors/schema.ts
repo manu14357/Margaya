@@ -81,7 +81,8 @@ export const updateConnectorBody = z
     authType: fields.authType.optional(),
     headerName: fields.headerName,
     secret: fields.secret.openapi({
-      description: "A new secret; null removes it. Left out keeps it.",
+      description:
+        "A new secret; null removes it. Left out keeps it, unless url moves to another host: then send the secret again.",
     }),
     enabled: fields.enabled,
   })

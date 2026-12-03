@@ -175,11 +175,26 @@ export async function updateConnector(
   const current = await loadManaged(actor, connectorId);
   const values: Partial<typeof aiConnectorTable.$inferInsert> = {};
   if (patch.name !== undefined) values.name = patch.name.trim();
+  const authType = patch.authType ?? current.authType;
+  const moved =
+    patch.url !== undefined &&
+    new URL(patch.url).origin !== new URL(current.url).origin;
   if (patch.url !== undefined && patch.url !== current.url) {
     await assertDestination(patch.url);
+    // A stored secret only ever goes to the host it was entered for.
+    if (
+      moved &&
+      authType === "header" &&
+      current.secret &&
+      patch.secret === undefined
+    ) {
+      throw new HTTPException(400, {
+        message:
+          "secret: enter the secret again when the connector moves to another host",
+      });
+    }
     values.url = patch.url;
   }
-  const authType = patch.authType ?? current.authType;
   if (patch.authType !== undefined) values.authType = patch.authType;
   if (authType === "none") {
     values.headerName = null;
@@ -206,7 +221,11 @@ export async function updateConnector(
     action: "ai.connector_updated",
     target: { type: "ai_connector", id: row.id, label: row.name },
     // Field names only: never the secret.
-    metadata: { fields: Object.keys(patch), shared: row.userId === null },
+    metadata: {
+      fields: Object.keys(patch),
+      shared: row.userId === null,
+      ...(moved ? { hostChanged: true } : {}),
+    },
   });
   return serializeConnector(row, actor);
 }

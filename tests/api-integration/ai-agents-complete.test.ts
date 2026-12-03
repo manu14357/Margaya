@@ -837,6 +837,75 @@ describe("MCP connectors", () => {
     }
   });
 
+  it("sends a stored secret only to the host it was entered for", async () => {
+    const { s } = await agentScene();
+    process.env.MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS = "true";
+    const first = await mcpServer("tok-abcdefgh1234");
+    const second = await mcpServer("tok-abcdefgh1234");
+    const patch = (user: Scene["mia"], id: unknown, body: object) =>
+      s.as(user)("PATCH", `/ai/connectors/${id}`, {
+        workspaceId: s.workspaceId,
+        ...body,
+      });
+    try {
+      const connector = await s.ok<{ id: string }>(
+        s.owner,
+        "POST",
+        "/ai/connectors",
+        {
+          workspaceId: s.workspaceId,
+          name: "Tracker",
+          url: first.url,
+          authType: "header",
+          secret: "Bearer tok-abcdefgh1234",
+          shared: true,
+        },
+      );
+
+      // Another admin may change the connector, but not carry the secret
+      // somewhere else without knowing it.
+      const moved = await patch(s.ada, connector.id, { url: second.url });
+      expect(moved.status).toBe(400);
+      expect(await moved.text()).toContain("secret");
+      const [kept] = await db.select().from(aiConnectorTable);
+      expect(kept?.url).toBe(first.url);
+      await s.ok(s.ada, "POST", `/ai/connectors/${connector.id}/test`, {
+        workspaceId: s.workspaceId,
+      });
+      expect(second.calls).toHaveLength(0);
+
+      // The same host keeps it; a new host with a new secret is fine.
+      const samehost = await patch(s.ada, connector.id, {
+        url: `${first.url}?team=7`,
+      });
+      expect(samehost.status).toBe(200);
+      expect(await samehost.json()).toMatchObject({ hasSecret: true });
+      const withSecret = await patch(s.ada, connector.id, {
+        url: second.url,
+        secret: "Bearer other-token-5678",
+      });
+      expect(withSecret.status).toBe(200);
+      expect(await withSecret.json()).toMatchObject({ secretLast4: "5678" });
+      await s.ok(s.ada, "POST", `/ai/connectors/${connector.id}/test`, {
+        workspaceId: s.workspaceId,
+      });
+      expect(second.calls.length).toBeGreaterThan(0);
+      for (const call of second.calls) {
+        expect(call.auth).toBe("Bearer other-token-5678");
+      }
+      // Dropping the header drops the secret, so the address may move.
+      const noAuth = await patch(s.ada, connector.id, {
+        url: first.url,
+        authType: "none",
+      });
+      expect(noAuth.status).toBe(200);
+      expect(await noAuth.json()).toMatchObject({ hasSecret: false });
+    } finally {
+      await first.close();
+      await second.close();
+    }
+  });
+
   it("gives agents with web access read tools, and holds write tools for approval", async () => {
     const { s, bot, task } = await agentScene({ webAccess: true });
     process.env.MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS = "true";

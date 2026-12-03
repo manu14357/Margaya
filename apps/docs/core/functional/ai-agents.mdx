@@ -127,7 +127,7 @@ Connectors let agents with **Web access** use outside services that offer an [MC
 In **Settings → Workspace → Agents**, under **Connectors**, choose **Add connector** and enter a name, the server's URL and, if it needs one, a header with a secret (for example `Authorization: Bearer …`). **Test** connects and lists the server's tools.
 
 - **Shared** connectors serve the whole workspace and need **Manage AI**. **Personal** connectors are yours: agents use them only in runs on your behalf.
-- Secrets are stored encrypted and never shown again, only their last four characters.
+- Secrets are stored encrypted and never shown again, only their last four characters. A secret stays with the host it was entered for: if you change a connector's URL to another host, enter the secret again.
 - The URL must lead to a public address (the same safety check as webhooks), redirects aren't followed, and answers are limited in size and time.
 - The agent sees each tool as `connector_<name>__<tool>`. Tools the server marks as read-only run right away; their answers are treated as untrusted data. Every other tool is an action in that service: it waits for your approval and can't be undone.
 
