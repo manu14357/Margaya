@@ -1,0 +1,142 @@
+import type {
+  InspectionAnswerValues,
+  InspectionItem,
+  InspectionOutcome,
+  InspectionSection,
+} from "./types";
+
+// Pure rules of an inspection: what each answer means, the score, the
+// outcome and what still blocks completion. No database here, so the web
+// and the tests can reason about the same rules.
+
+/** pass / fail for graded items, answered for text and photo, or none. */
+export type ItemState = "pass" | "fail" | "na" | "answered" | "unanswered";
+
+export function itemsOf(sections: readonly InspectionSection[]) {
+  return sections.flatMap((section) => section.items);
+}
+
+export function isGraded(item: Pick<InspectionItem, "kind">) {
+  return item.kind === "pass_fail" || item.kind === "number";
+}
+
+/** Whether a number is inside the item's limits (inclusive). */
+export function withinLimits(
+  item: Pick<InspectionItem, "min" | "max">,
+  value: number,
+): boolean {
+  if (item.min !== null && value < item.min) return false;
+  if (item.max !== null && value > item.max) return false;
+  return true;
+}
+
+export function itemState(
+  item: InspectionItem,
+  answer: Partial<InspectionAnswerValues> | undefined,
+): ItemState {
+  if (!answer) return "unanswered";
+  switch (item.kind) {
+    case "pass_fail":
+      return answer.result ?? "unanswered";
+    case "number": {
+      if (answer.result === "na") return "na";
+      const value = answer.numberValue;
+      if (value === null || value === undefined || !Number.isFinite(value)) {
+        return "unanswered";
+      }
+      return withinLimits(item, value) ? "pass" : "fail";
+    }
+    case "text":
+      return answer.textValue?.trim() ? "answered" : "unanswered";
+    case "photo":
+      return (answer.photoIds?.length ?? 0) > 0 ? "answered" : "unanswered";
+  }
+}
+
+export type RunScore = {
+  /** 0-100, or null when no graded item was answered pass or fail. */
+  score: number | null;
+  outcome: InspectionOutcome;
+  criticalFailed: boolean;
+  failedCount: number;
+  failedItemIds: string[];
+};
+
+/**
+ * Score: the weight of passed graded items over the weight of passed and
+ * failed ones (N/A and unanswered items count for neither). The run fails
+ * when a critical item fails, or when the score is below the pass mark.
+ */
+export function scoreRun(
+  sections: readonly InspectionSection[],
+  answers: ReadonlyMap<string, Partial<InspectionAnswerValues>>,
+  passScore: number,
+): RunScore {
+  let earned = 0;
+  let possible = 0;
+  let criticalFailed = false;
+  const failedItemIds: string[] = [];
+  for (const item of itemsOf(sections)) {
+    if (!isGraded(item)) continue;
+    const state = itemState(item, answers.get(item.id));
+    if (state === "pass") {
+      earned += item.weight;
+      possible += item.weight;
+    } else if (state === "fail") {
+      possible += item.weight;
+      failedItemIds.push(item.id);
+      if (item.critical) criticalFailed = true;
+    }
+  }
+  const score = possible > 0 ? Math.round((earned / possible) * 100) : null;
+  // With every graded item weighted 0 the score is unknown: any failure
+  // fails the run, as it would at a pass mark of 100.
+  const belowMark =
+    score === null ? failedItemIds.length > 0 : score < passScore;
+  return {
+    score,
+    outcome: criticalFailed || belowMark ? "fail" : "pass",
+    criticalFailed,
+    failedCount: failedItemIds.length,
+    failedItemIds,
+  };
+}
+
+export type Blocker = {
+  itemId: string;
+  reason: "required" | "photo_required";
+};
+
+/** What keeps the run from completing: missing answers and missing photos. */
+export function completionBlockers(
+  sections: readonly InspectionSection[],
+  answers: ReadonlyMap<string, Partial<InspectionAnswerValues>>,
+): Blocker[] {
+  const blockers: Blocker[] = [];
+  for (const item of itemsOf(sections)) {
+    const answer = answers.get(item.id);
+    const state = itemState(item, answer);
+    if (item.required && state === "unanswered") {
+      blockers.push({ itemId: item.id, reason: "required" });
+    } else if (
+      item.photoOnFail &&
+      state === "fail" &&
+      (answer?.photoIds?.length ?? 0) === 0
+    ) {
+      blockers.push({ itemId: item.id, reason: "photo_required" });
+    }
+  }
+  return blockers;
+}
+
+/** Answered items over all items, for a progress bar. */
+export function runProgress(
+  sections: readonly InspectionSection[],
+  answers: ReadonlyMap<string, Partial<InspectionAnswerValues>>,
+) {
+  const items = itemsOf(sections);
+  const answered = items.filter(
+    (item) => itemState(item, answers.get(item.id)) !== "unanswered",
+  ).length;
+  return { answered, total: items.length };
+}

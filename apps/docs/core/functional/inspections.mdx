@@ -1,0 +1,147 @@
+---
+title: Inspections
+description: Fill in checklists on tasks with pass or fail answers, measured values and photos, sign them off, and open follow-up tasks for what failed
+---
+
+Inspections are checklists people fill in on a task: a daily machine check, a safety walk, a goods-in check. Each inspection records who did it, when, every answer and photo, a score and a pass or fail result. Failed items can open follow-up tasks, in this project or another one.
+
+Inspections stay out of the way until a project turns them on, and a task only shows them once one is added.
+
+## Turn on inspections
+
+1. Go to **Settings**.
+2. Open **Projects** and select your project.
+3. Open the **Features** tab.
+4. Turn on **Inspections**.
+
+The project gets an **Inspections** tab, and its settings get an **Inspections** page for checklists. A project template can also turn the feature on when it creates a project.
+
+<Screenshot src="inspections/checklists" alt="The Inspections page of a project's settings with a New checklist button and two checklists, Forklift pre-shift check and Press safety walk, each with its number of items, version and follow-up setting" caption="A project's checklists, in its settings." />
+
+## Build a checklist
+
+Creating and editing checklists needs permission to edit the project (**project:update**).
+
+1. In the project's settings, open **Inspections** and click **New checklist**.
+2. Give it a name and, if you like, a description.
+3. Add items, grouped into sections. Each item has a check (the question) and an answer type:
+   - **Pass / fail / N/A**: one tap per answer.
+   - **Number with limits**: a measured value. Set the lowest and highest accepted values and a unit; a value outside them fails the item.
+   - **Text**: a free answer, such as a meter reading or a batch number.
+   - **Photo**: one or more photos.
+4. Set each item's options:
+   - **Required**: it must be answered before the inspection can be completed.
+   - **Photo on fail**: a failed answer needs at least one photo.
+   - **Critical**: failing this item fails the whole inspection, whatever the score.
+   - **Weight**: the item's share of the score. 0 keeps it out of the score.
+   - **Help text**: shown under the check.
+5. Under **Results and follow-ups**, set the **Pass mark** and choose what happens with failed items (see [Follow-up tasks](#follow-up-tasks)).
+6. Click **Save checklist**.
+
+<Screenshot src="inspections/checklist-editor" alt="The Edit checklist dialog for Forklift pre-shift check: the name, a description, the Walk-around section and its first items, each with a check, an answer type, help text and the Required, Photo on fail, Critical and Weight options" caption="Each item has a check, an answer type and its options." />
+
+### Versions
+
+Changing a checklist's items starts a new version. An inspection keeps the version it was started with, so editing a checklist never changes past results. Changing only the name or the follow-up settings does not start a new version.
+
+**Archive** a checklist that is no longer used: new inspections can't use it, and its past results stay. Only a checklist that was never used can be deleted.
+
+## Add an inspection to a task
+
+1. Open the task. With the feature on, it has an **Inspections** panel.
+2. Click **+**, pick a checklist and click **Start now**, or **Add for later** to leave it for someone else.
+
+If your workspace keeps an [asset and location register](/core/functional/assets-and-locations), you can also pick the **Asset** the inspection is done on. When the task links to exactly one asset or location, it's picked for you. The asset shows on the inspection, in the project's list and in the CSV export, and the asset's page lists the inspection.
+
+A task can hold several inspections, from the same or different checklists. Adding and doing inspections needs permission to edit tasks (**task:update**).
+
+<Screenshot src="inspections/task-panel" alt="A task's sheet with Assets set to FL-03 in its properties and an Inspections panel listing Forklift pre-shift check, done by Theo Okafor, marked Failed · 83%" caption="The task's Inspections panel lists every inspection on it." />
+
+### Repeating tasks
+
+When a [repeating task](/core/functional/repeating-tasks) is completed and its next occurrence is created, every checklist on it carries over as a fresh inspection that has not been started, with the same asset or location. Each occurrence gets its own results.
+
+Some [project templates](/core/functional/templates/catalog#daily-equipment-and-safety-checks), such as **Daily equipment and safety checks**, start the project with checklists and repeating tasks that already carry them, so the first check is waiting from day one.
+
+## Do an inspection
+
+The inspection screen is made for a phone on the floor: large buttons, one tap per answer, and it works on narrow screens and with a keyboard.
+
+1. Open the inspection from the task or the project's **Inspections** tab.
+2. Optionally note the **Asset or location** in your own words, or pick one from the register, then click **Start inspection**. You become the person doing it; only you can answer it.
+3. Answer each item. **Pass**, **Fail** and **N/A** save as soon as you tap them. A number saves when you leave the field or press Enter, and its accepted range is shown under it.
+4. Add a comment to any item, or a photo. On a phone, **Add photo** opens the camera. Photos are stored as attachments of the task.
+5. When a failed item needs a photo, the screen asks for one with **Take a photo**.
+
+The progress bar shows how many items are answered. Items that still block completion are marked, and **Finish** takes you to the first one.
+
+<Screenshot src="inspections/run-phone" alt="An inspection on a phone: the progress bar at 3 of 7, an item answered Pass, and a failed item with the comment Drip under the mast cylinder and a Take a photo button, with Finish at the bottom" caption="On a phone: one tap per answer, and a failed item asks for its photo." />
+
+### Sign off
+
+When everything required is answered, click **Finish**. The sign-off records your name, the time and a short statement, which you can edit. Click **Sign off and finish**.
+
+The inspection is then complete and its answers are read-only.
+
+<Screenshot src="inspections/sign-off" alt="The Sign off dialog with the statement I carried out this inspection and the answers are accurate, and the Sign off and finish button" caption="The sign-off records your name, the time and the statement." />
+
+### Score and result
+
+- The score is the weight of passed items divided by the weight of passed and failed items, from 0 to 100%. N/A, text and photo items don't count.
+- The inspection passes when the score reaches the checklist's pass mark. With the default pass mark of 100%, any failed item fails it.
+- A failed **critical** item fails the inspection whatever the score.
+
+## Correct a completed inspection
+
+A completed inspection can't be edited, but an answer can be corrected:
+
+1. Click **Correct** on the item.
+2. Change the answer or comment and give a reason.
+3. Click **Save correction**.
+
+The correction is kept under **Corrections** with who made it, when, the reason and the old and new answer, and the score and result are recalculated. The task's activity shows it too. The person who did the inspection and anyone who can edit the project can correct it.
+
+<Screenshot src="inspections/completed-run" alt="A completed Forklift pre-shift check marked Failed · 83%, signed off by Theo Okafor, with the asset FL-03 and each item's answer and a Correct button" caption="A completed inspection: the sign-off, every answer, and Correct on each item." />
+
+## Follow-up tasks
+
+A checklist's **Follow-up tasks for failed items** setting decides what happens when an item fails:
+
+- **No follow-up tasks**.
+- **One tap on each failed item**: a failed item has an **Open follow-up task** button.
+- **Open one for every failed item**: completing the inspection opens a task for each failed item.
+
+A follow-up task:
+
+- is titled after the item and the checklist, and is urgent when the item is critical;
+- links back to the inspection and the failed item, with the comment and photos;
+- goes to the checklist's **Follow-up project**, or this project. With one tap you can also pick another project in the workspace;
+- gets the checklist's **Default assignee** and is due after **Due after (days)**, when those are set.
+
+Opening a follow-up task needs permission to create tasks in the target project. A follow-up task in a project you can't see shows as "A follow-up task exists in a project you can't see". The follow-up task's own **Inspections** panel shows which inspection it came from.
+
+## Review results
+
+The project's **Inspections** tab lists every inspection, newest first. Filter by date, checklist, result, status and who did it. The totals above the list show how many inspections match, how many were completed and failed, and the fail rate.
+
+Click **Export CSV** to download the filtered inspections with their score, result, failed items and corrections.
+
+<Screenshot src="inspections/results-list" alt="A project's Inspections tab with filters for dates, checklist, result, status and who did it, totals of 5 inspections, 3 completed, 2 failed and a 67% fail rate, and the list of inspections with their results" caption="Filter the results; the totals follow the filters." />
+
+Completed inspections also show on the task's **Inspections** panel and in its activity.
+
+## Permissions
+
+| Action | Permission |
+| --- | --- |
+| See checklists and results | **project:read** and **task:read** |
+| Create, edit, archive and delete checklists | **project:update** |
+| Add, start, answer and complete inspections | **task:update** |
+| Open follow-up tasks | **task:update**, and **task:create** in the target project |
+| Correct a completed inspection | the person who did it, or **project:update** |
+
+Restricted projects stay hidden: their checklists and inspections are not found for people who can't see the project.
+
+## Use inspections from the API and MCP
+
+All of this is available through the [API](/api-reference/endpoints/inspections/listProjectInspections). The [MCP server](/core/integrations/mcp) has tools to list checklists and inspections, read one, and record a whole inspection in one call.
