@@ -1165,6 +1165,8 @@ describe("CreateTaskModal task templates", () => {
     column: { id: "col-doing", name: "Doing", slug: "doing" },
     estimatePointId: null,
     subtasks: ["Reproduce", "Fix"],
+    recurrence: null,
+    customFieldValues: {},
   };
 
   beforeEach(() => {
