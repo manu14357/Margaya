@@ -149,6 +149,33 @@ export async function clearSignInAttempts(key: string): Promise<void> {
   }
 }
 
+/**
+ * Gives back the one attempt an earlier beginSignInAttempt counted for the
+ * key, and lifts the wait that attempt started. For a counter several people
+ * share (a shared device): one person's success must not wipe out what
+ * others got wrong, but it must not count against them either.
+ */
+export async function forgiveSignInAttempt(key: string): Promise<void> {
+  const entry = memory.get(key);
+  if (entry) {
+    entry.attempts = Math.max(0, entry.attempts - 1);
+    entry.lockedUntil = 0;
+  }
+  if (!isRedisConfigured()) return;
+  try {
+    const client = getRedisPub();
+    const countKey = `${REDIS_PREFIX}${key}:n`;
+    // While a wait runs no attempt goes ahead, so a wait now is the one
+    // this attempt started.
+    if ((await client.decr(countKey)) < 0) await client.del(countKey);
+    await client.del(`${REDIS_PREFIX}${key}:wait`);
+  } catch (error) {
+    console.error("Sign-in lockout: Redis unavailable", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 /** Test hooks for the memory store. */
 export function resetSignInLockoutMemory() {
   memory.clear();

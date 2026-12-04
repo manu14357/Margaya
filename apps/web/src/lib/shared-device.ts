@@ -1,0 +1,148 @@
+import { useSyncExternalStore } from "react";
+
+// Shared devices: a tablet enrolled in one workspace, where people unlock as
+// themselves with a PIN. The API decides everything (the device cookie is
+// HttpOnly and a device session is limited server-side); this file only
+// recognises the state so the app can send people to the lock screen.
+
+export const SHARED_DEVICE_PATH = "/shared-device";
+export const SHARED_DEVICE_SETUP_PATH = "/shared-device/setup";
+
+// Better Auth's own session tokens are letters and digits only; the API
+// gives sessions opened on a shared device this prefix.
+const DEVICE_SESSION_TOKEN_PREFIX = "mgys_";
+
+// A hint, not a credential: it only picks the lock screen over the sign-in
+// page when no one is unlocked. The device cookie is what the API checks.
+const DEVICE_BROWSER_KEY = "margaya:shared-device";
+
+type MaybeSession =
+  | { session?: { token?: string | null } | null }
+  | null
+  | undefined;
+
+/** Whether this session was opened on a shared device's lock screen. */
+export function isSharedDeviceSession(session: MaybeSession): boolean {
+  const token = session?.session?.token;
+  return (
+    typeof token === "string" && token.startsWith(DEVICE_SESSION_TOKEN_PREFIX)
+  );
+}
+
+export function isSharedDeviceBrowser(): boolean {
+  try {
+    return window.localStorage.getItem(DEVICE_BROWSER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markSharedDeviceBrowser(): void {
+  try {
+    window.localStorage.setItem(DEVICE_BROWSER_KEY, "1");
+  } catch {
+    // Private mode: the lock screen is still at /shared-device.
+  }
+}
+
+export function forgetSharedDeviceBrowser(): void {
+  try {
+    window.localStorage.removeItem(DEVICE_BROWSER_KEY);
+  } catch {
+    // Nothing stored.
+  }
+}
+
+/** The device an activity was recorded on, from its event data, or null. */
+export function sharedDeviceOf(
+  eventData: unknown,
+): { id: string; name: string } | null {
+  if (!eventData || typeof eventData !== "object") return null;
+  const device = (eventData as { sharedDevice?: unknown }).sharedDevice;
+  if (!device || typeof device !== "object") return null;
+  const { id, name } = device as Record<string, unknown>;
+  return typeof id === "string" && typeof name === "string"
+    ? { id, name }
+    : null;
+}
+
+/** Milliseconds left before an idle device locks; 0 or less means now. */
+export function idleRemainingMs(
+  lastActivityAt: number,
+  now: number,
+  idleMinutes: number,
+): number {
+  return lastActivityAt + idleMinutes * 60_000 - now;
+}
+
+/** Where a person lands after unlocking a device. */
+export function sharedDeviceLandingPath(input: {
+  workspaceId: string;
+  projectId: string | null;
+}): string {
+  const workspace = `/dashboard/workspace/${encodeURIComponent(input.workspaceId)}`;
+  return input.projectId
+    ? `${workspace}/project/${encodeURIComponent(input.projectId)}/board`
+    : `${workspace}/projects`;
+}
+
+// Device mode: set from the session on every navigation (the authenticated
+// layout's beforeLoad), read by the shell to show only task work. The API
+// refuses everything else anyway; this keeps the screen free of panels and
+// buttons that could only fail.
+let deviceMode = false;
+const modeListeners = new Set<() => void>();
+
+export function setSharedDeviceMode(on: boolean): void {
+  if (deviceMode === on) return;
+  deviceMode = on;
+  for (const listener of [...modeListeners]) listener();
+}
+
+export function isSharedDeviceMode(): boolean {
+  return deviceMode;
+}
+
+function subscribeMode(listener: () => void) {
+  modeListeners.add(listener);
+  return () => {
+    modeListeners.delete(listener);
+  };
+}
+
+/** Whether this tab is a person unlocked on a shared device. */
+export function useSharedDeviceMode(): boolean {
+  return useSyncExternalStore(
+    subscribeMode,
+    () => deviceMode,
+    () => false,
+  );
+}
+
+// The project pages a device shows: its task views, tasks and inspection
+// runs. Pages, whiteboards, intake, cycles, modules, analytics, updates and
+// archives call routes a device session can't use.
+const DEVICE_PROJECT_PAGE =
+  /^(?:|board|backlog|calendar|gantt|spreadsheet|views(?:\/.*)?|task\/[^/]+|inspections(?:\/[^/]+)?)$/;
+
+/**
+ * Whether a device session may open this app path: the device workspace's
+ * project list, search, asset pages (read-only there), and its projects'
+ * task views, tasks and inspection runs.
+ */
+export function sharedDevicePathAllowed(
+  pathname: string,
+  workspaceId: string,
+): boolean {
+  const prefix = `/dashboard/workspace/${workspaceId}/`;
+  if (!pathname.startsWith(prefix)) return false;
+  const rest = pathname.slice(prefix.length).replace(/\/$/, "");
+  if (rest === "projects" || rest === "search") return true;
+  // Workspace task views: All tasks and saved views.
+  if (rest === "views" || rest.startsWith("views/")) return true;
+  if (/^task\/[^/]+$/.test(rest)) return true;
+  // The asset register, where a machine's QR label leads.
+  if (/^assets(?:\/[^/]+)?$/.test(rest)) return true;
+  const project = /^project\/[^/]+(?:\/(.*))?$/.exec(rest);
+  return project ? DEVICE_PROJECT_PAGE.test(project[1] ?? "") : false;
+}

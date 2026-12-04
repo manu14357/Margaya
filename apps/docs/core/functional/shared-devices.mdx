@@ -1,0 +1,128 @@
+---
+title: Shared Devices
+description: Let several people use one tablet or computer at a line, dock or desk, each unlocking it as themselves with a personal PIN
+---
+
+A shared device is a tablet or computer that stays set up for one workspace while several people take turns on it: a tablet at a production line, a computer at a loading dock, a kiosk at a front desk. Nobody signs in with a password on it. Each person picks their name on the lock screen and types their own PIN, and everything they do (tasks they create or move, comments, time they log) is recorded under **their** name, never under the device. The task history also notes **via shared device** and the device's name.
+
+When the person is done they select **Switch person**, or the device locks itself after a few idle minutes, and the next person unlocks it as themselves.
+
+## What a shared device can do
+
+An unlocked device is for the day-to-day work on tasks, and nothing more:
+
+- open the projects of the workspace the person can see, and their boards, lists and views;
+- create, update and assign tasks, move them between columns, comment, react, add attachments, links and relations, and log time;
+- run [inspections](/core/functional/inspections) on tasks: start a checklist, answer its items with photos, sign it off, amend it, open follow-up tasks, and discard a run that isn't signed off yet;
+- open the asset register and an asset's page, for example from the QR label on a machine, to read it;
+- search the workspace.
+
+It can't reach anything else, whatever the person's role is:
+
+- no account or security settings, API keys, connected apps or sign-in changes;
+- no workspace, project, role, member, billing or integration settings, and no other admin action;
+- no other workspace, even ones the person belongs to;
+- no deleting (apart from discarding an unfinished inspection), no pages or whiteboards, no intake, no exports or imports, and no changes to labels, cycles, modules or views;
+- no editing of checklists or assets, and no linking of assets to tasks;
+- no projects outside the device's project limit, if it has one.
+
+The person's own role still applies on top: a viewer who unlocks a device can still only read. [Restricted projects](/core/functional/restricted-projects) the person isn't a member of stay hidden on a device as everywhere else.
+
+## Set up shared devices
+
+You need permission to manage workspace settings (owners and admins have it).
+
+<Steps>
+  <Step title="Turn shared devices on">
+    Go to **Settings** → **Workspace** → **Shared devices** and turn on **Allow shared devices**. Choose how long a device may sit unused before it locks (**Lock after**, 2 minutes unless you change it, up to 60), and whether to **Ask members to set a PIN**.
+  </Step>
+  <Step title="Add a device">
+    Select **Add device**. Give it a name people recognise (for example *Line 3 tablet*), optionally where it is (*Dock 2*), and optionally limit it to some projects. Select **Add device**.
+  </Step>
+  <Step title="Open the setup link on the device">
+    Copy the setup link from the dialog and open it in the browser on the device itself, then select **Set up this device**. The device shows its lock screen from now on.
+  </Step>
+</Steps>
+
+<Warning>
+  Whoever is signed in on that browser is signed out when the setup link is used: it turns the browser into the shared device. Don't open it on your own computer.
+</Warning>
+
+About the setup link:
+
+- It works **once**, for **15 minutes**, and is shown only in that dialog. Margaya keeps only a hash of it. If it expires or gets lost, select **New setup link** on the device's row.
+- The device keeps working until a new setup link is used. Using it signs out whoever is unlocked on the device and replaces the device's credential, so the old browser stops being that device.
+- Adding a device and making a setup link need a recent sign-in: if you signed in more than an hour ago, sign in again first. They can't be done with an API key, an MCP connection or an external agent.
+
+The device keeps its credential in a cookie that scripts on the page can't read. Clearing the browser's cookies removes it; the device then needs a new setup link.
+
+## Set your PIN
+
+Each person who will use shared devices sets a PIN once, from their own computer or phone.
+
+<Steps>
+  <Step title="Open your security settings">
+    Go to **Settings** → **Account** → **Security** and find **Shared device PIN**.
+  </Step>
+  <Step title="Choose a PIN">
+    Select **Set PIN**, type 6 to 8 digits twice, and select **Save PIN**.
+  </Step>
+  <Step title="Optionally add your badge">
+    If your workplace uses badges with a barcode or QR code, select **Add badge** and scan your badge into the field (or type the code printed on it).
+  </Step>
+</Steps>
+
+- Easily guessed PINs, such as one digit repeated (`111111`), a run (`123456`, `987654`) or a repeated pair (`121212`), are refused.
+- Your PIN works only on shared devices of workspaces you belong to. It can't be used to sign in anywhere else.
+- Changing or removing your PIN signs you out of every shared device at once. Removing it also removes your badge code.
+- A badge only **picks your name** on the lock screen. Your PIN is always needed too: a badge alone never unlocks a device.
+- When a workspace asks members to set a PIN, your security settings say so. Nobody is blocked from the rest of Margaya without one.
+
+Only people who set a PIN appear on a device's lock screen, by name only (no email address or picture).
+
+## Use a shared device
+
+1. On the lock screen, select your name, or scan your badge into **Scan your badge** and select **Find me**. With many people, type part of your name in **Find your name**.
+2. Type your PIN with the keypad (or a keyboard) and select **Unlock**.
+3. The device opens on the workspace's projects, or straight on the board when the device is limited to one project. A bar at the top shows who is unlocked and on which device.
+4. When you are done, select **Switch person**. The device locks and shows the lock screen for the next person.
+
+If you leave without switching, the device locks itself after the idle time the admin chose (shown in the bar in the last 30 seconds). It also locks after 12 hours whatever happens.
+
+<Note>
+  If your account must set up [two-factor authentication](/core/functional/account-security#two-factor-authentication) and hasn't yet, you can't unlock a shared device until you set it up on your own device.
+</Note>
+
+## Wrong PINs and lockout
+
+Wrong PINs are counted for each person and for each device, the same way as wrong passwords at sign-in: after 5 wrong PINs in a row, that person (or the whole device) has to wait a minute, and each further wrong PIN doubles the wait, up to 15 minutes. The lock screen shows the time left. Your right PIN clears your own count; it doesn't clear the device's count of other people's wrong PINs.
+
+There is also a daily limit: after 15 wrong PINs for one person in a day (on all devices together), or 60 on one device, that person or device has to wait until a day after the first of those wrong PINs. If you are the one kept out, choose a new PIN under **Settings** → **Account** → **Security**; that starts your count again.
+
+The lock screen answers the same way whether a name exists or not, and the checks take the same time, so it never reveals who has a PIN.
+
+## Manage devices
+
+**Settings** → **Workspace** → **Shared devices** lists every device with:
+
+- its name, location and project limit;
+- **Set up**, **Waiting for setup** (a setup link is open) or **Not set up**;
+- when it was last used, and how many people are unlocked on it now.
+
+Each row has **New setup link**, **Edit** and **Revoke**:
+
+- **Edit** changes the name, location or project limit. Changing the project limit signs out whoever is unlocked on the device.
+- **Revoke** removes the device. Anyone unlocked on it is signed out at once and its live updates stop; the lock screen then says the browser isn't a shared device. To use it again, add it as a new device.
+
+Turning off **Allow shared devices** locks every device of the workspace at once. Removing someone from the workspace also signs them out of its shared devices right away.
+
+## Activity and audit log
+
+- Task history shows the person who did each change, with **via shared device** and the device's name.
+- The workspace [audit log](/core/functional/audit-log) records **Shared devices** events: a device added, edited, given a new setup link or revoked, the settings changed, each unlock (under the person's name), each lockout after too many wrong PINs, and every 10 wrong PINs in a day on a device or for a person, so an admin can spot someone guessing before any limit is reached.
+
+PINs and badge codes are never written to logs, activity or the audit log.
+
+## For self-hosters
+
+Shared devices need no extra service: they work on a single instance with or without Redis. PINs are stored as salted Argon2id hashes, the same way as passwords; device credentials and setup links are stored only as hashes; badge codes are stored as a keyed hash using the server's `AUTH_SECRET`, so changing that secret means people set their badge codes again.

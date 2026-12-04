@@ -70,6 +70,7 @@ vi.mock("../../../apps/api/src/redis", () => ({
 const {
   beginSignInAttempt,
   clearSignInAttempts,
+  forgiveSignInAttempt,
   LOCKOUT_FIRST_WAIT_MS,
   LOCKOUT_FORGET_MS,
   LOCKOUT_FREE_ATTEMPTS,
@@ -218,6 +219,18 @@ for (const store of ["memory", "redis"] as const) {
       expect(await attempts("k", 1, start + 2 * LOCKOUT_FORGET_MS)).toEqual([
         MINUTE - 1,
       ]);
+    });
+
+    it("gives back a forgiven attempt without forgetting the others", async () => {
+      // Four wrong, then someone else's success: it doesn't count, and the
+      // four still do.
+      await attempts("k", 5, start);
+      await forgiveSignInAttempt("k");
+      expect(await attempts("k", 1, start + 1)).toEqual([0]);
+      expect(await attempts("k", 1, start + 2)).toEqual([MINUTE - 1]);
+      // A success that started a wait lifts it again.
+      await forgiveSignInAttempt("k");
+      expect(await attempts("k", 1, start + 3)).toEqual([0]);
     });
 
     it("counts each key on its own", async () => {
