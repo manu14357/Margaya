@@ -34,6 +34,8 @@ export const CATEGORIES: readonly CategoryDef[] = [
   category("legal", "ScrollText"),
   category("sales", "Target"),
   category("operations", "Cog"),
+  category("manufacturing", "Factory"),
+  category("warehouse-logistics", "Warehouse"),
   category("facilities", "Building2"),
   category("analytics", "PieChart"),
   category("nonprofit", "Heart"),

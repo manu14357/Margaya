@@ -1,3 +1,5 @@
+import { CUSTOM_FIELD_TYPES } from "../custom-field/field-types";
+import { INSPECTION_FOLLOW_UP_MODES } from "../inspection/types";
 import { z } from "../openapi";
 
 // Response schemas of the template routes and the `template` part of the
@@ -11,17 +13,30 @@ export const appliedTemplateSchema = z
       description: "The locale the template's text was written in.",
     }),
     sampleTaskCount: z.number().int(),
+    recurringTaskCount: z.number().int().openapi({
+      description: "Repeating tasks the template installed.",
+    }),
+    anchorDate: z.string().nullable().openapi({
+      format: "date",
+      description:
+        "The date example and repeating task dates counted from, for a template that asks for one; otherwise null.",
+    }),
     skipped: z
       .array(
         z.object({
-          kind: z.enum(["label", "pageTemplate", "automationRule"]),
+          kind: z.enum([
+            "label",
+            "pageTemplate",
+            "automationRule",
+            "recurringTask",
+          ]),
           key: z.string(),
           reason: z.enum(["permission", "limit", "deleting"]),
         }),
       )
       .openapi({
         description:
-          "Parts not created: labels without label:create (and rules that name them), labels being deleted, page templates beyond the workspace limit.",
+          "Parts not created: labels without label:create (and rules that name them), labels being deleted, page templates beyond the workspace limit, repeating tasks without task:create.",
       }),
   })
   .openapi("AppliedProjectTemplate");
@@ -37,7 +52,21 @@ const countsSchema = z.object({
   whiteboards: z.number().int(),
   modules: z.number().int(),
   sampleTasks: z.number().int(),
+  recurringTasks: z.number().int(),
 });
+
+const repeatSchema = z
+  .object({
+    frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
+    interval: z.number().int(),
+    weekdays: z.array(z.number().int()).nullable(),
+    monthDay: z.number().int().nullable(),
+    monthWeek: z.number().int().nullable(),
+    monthWeekday: z.number().int().nullable(),
+    skipNonWorkingDays: z.boolean(),
+    trigger: z.enum(["completion", "schedule"]),
+  })
+  .openapi("ProjectTemplateRepeat");
 
 export const projectTemplateSummarySchema = z
   .object({
@@ -95,13 +124,19 @@ export const projectTemplatePreviewSchema = projectTemplateSummarySchema
           "cancelled",
           "triage",
         ]),
+        requiresApproval: z.boolean().openapi({
+          description: "Tasks enter only with an approved approval record.",
+        }),
+        locksTasks: z.boolean().openapi({
+          description: "Tasks in this closed column are read-only.",
+        }),
       }),
     ),
     labels: z.array(z.object({ name: z.string(), color: z.string() })),
     customFields: z.array(
       z.object({
         name: z.string(),
-        type: z.enum(["text", "number", "date", "dropdown", "boolean"]),
+        type: z.enum(CUSTOM_FIELD_TYPES),
         required: z.boolean(),
         options: z.array(z.string()).nullable(),
       }),
@@ -115,6 +150,9 @@ export const projectTemplatePreviewSchema = projectTemplateSummarySchema
       .nullable(),
     modules: z.array(z.string()),
     taskTemplates: z.array(z.string()),
+    repeatingTaskTemplates: z.array(z.string()).openapi({
+      description: "Task templates whose tasks repeat when used.",
+    }),
     views: z.array(z.object({ name: z.string(), layout: z.string() })),
     automations: z.array(
       z.object({
@@ -132,6 +170,49 @@ export const projectTemplatePreviewSchema = projectTemplateSummarySchema
     intakeForm: z.boolean().openapi({
       description: "Whether a request form is set up (always created off).",
     }),
+    anchorDate: z
+      .object({
+        label: z.string(),
+        hint: z.string().nullable(),
+        defaultInDays: z.number().int(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "A date the template asks for at creation (e.g. a launch date); example and repeating task dates count from it. Null when it has none.",
+      }),
+    recurringTasks: z
+      .array(
+        z.object({
+          title: z.string(),
+          status: z.string(),
+          dueInDays: z.number().int().openapi({
+            description:
+              "The first instance's due date, in days from the anchor date (else today).",
+          }),
+          repeat: repeatSchema,
+        }),
+      )
+      .openapi({
+        description:
+          "Repeating tasks the project starts with (unless left out), whether or not example tasks are added.",
+      }),
+    inspectionChecklists: z
+      .array(
+        z.object({
+          name: z.string(),
+          itemCount: z.number().int(),
+          followUpMode: z.enum(INSPECTION_FOLLOW_UP_MODES),
+          runsOn: z.array(z.string()).openapi({
+            description:
+              "Titles of the repeating tasks whose every occurrence gets a fresh run of it.",
+          }),
+        }),
+      )
+      .openapi({
+        description:
+          "Inspection checklists the project starts with (inspections on).",
+      }),
     pages: z.array(z.string()),
     whiteboards: z.array(z.string()),
     sampleTasks: z.array(

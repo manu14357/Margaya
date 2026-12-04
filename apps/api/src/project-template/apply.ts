@@ -4,7 +4,16 @@ import { createId } from "@paralleldrive/cuid2";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import * as Y from "yjs";
-import { automationRuleDefinitionSchema } from "../automation-rule/vocabulary";
+import { nextTimerRun } from "../automation-rule/schedule";
+import {
+  automationRuleDefinitionSchema,
+  isTimedTrigger,
+} from "../automation-rule/vocabulary";
+import {
+  formulaFromFieldKeys,
+  parseFormulaDefinition,
+} from "../custom-field/formula";
+import { refreshFormulaValues } from "../custom-field/formula-values";
 import {
   activityTable,
   automationRuleTable,
@@ -15,6 +24,9 @@ import {
   cycleTaskTable,
   estimatePointTable,
   estimateTable,
+  inspectionChecklistTable,
+  inspectionChecklistVersionTable,
+  inspectionRunTable,
   intakeFormTable,
   labelTable,
   moduleTable,
@@ -32,14 +44,17 @@ import {
   taskTable,
   taskTemplateTable,
   whiteboardTable,
+  workspaceTable,
 } from "../database/schema";
 import { arrangePoints } from "../estimate/positions";
+import { normalizeSections } from "../inspection/definition";
+import { createChecklistBody } from "../inspection/schema";
 import { buildPageContent } from "../page/content";
 import { PAGE_TEMPLATE_LIMIT } from "../page/templates";
 import { generateLinkToken } from "../publication/token";
 import type { Transaction } from "../task/assignee-writes";
 import { shiftDate } from "../utils/calendar-date";
-import { startOfLocalDayUtc } from "../utils/zoned-date";
+import { resolveTimezone, startOfLocalDayUtc } from "../utils/zoned-date";
 import {
   assertViewDisplay,
   assertViewDisplayProperties,
@@ -49,6 +64,7 @@ import { DEFAULT_BOARD_SETTINGS, encodeBoardState } from "../whiteboard/board";
 import { projectionsOf } from "../whiteboard/persistence";
 import {
   type BuiltPage,
+  buildInspectionChecklists,
   buildIntakeForm,
   buildPages,
   buildPageTemplates,
@@ -57,7 +73,9 @@ import {
   buildTaskTemplates,
   buildView,
   placeholderRefs,
+  planRecurringTasks,
   planSampleData,
+  type SamplePlan,
   type TemplateRefs,
   whiteboardLabels,
 } from "./build";
@@ -67,9 +85,10 @@ import type { AppliedTemplate } from "./types";
 // ResolvedTemplate -> rows, inside the create-project transaction. One
 // multi-row insert per kind, in dependency order, with ids generated here so
 // references never depend on RETURNING order. No events: the caller
-// publishes project.created (and label.changed) after commit, and sample
-// tasks get one "create" history row each instead of task.created, which
-// would fire the template's own rules and notify assignees.
+// publishes project.created (and label.changed) after commit, and sample and
+// recurring tasks get one "create" history row each instead of
+// task.created, which would fire the template's own rules and notify
+// assignees.
 
 export type PreparedTemplate = {
   resolved: ResolvedTemplate;
@@ -123,6 +142,15 @@ export function prepareTemplate(resolved: ResolvedTemplate): PreparedTemplate {
     }
   }
 
+  for (const checklist of buildInspectionChecklists(resolved)) {
+    const parsed = createChecklistBody.safeParse(checklist.body);
+    if (!parsed.success) {
+      definitionBug(
+        `checklist "${checklist.key}": ${parsed.error.issues[0]?.message}`,
+      );
+    }
+  }
+
   const pages = buildPages(resolved).map((page) => ({
     ...page,
     ...buildPageContent(markdownToJson(page.markdown)),
@@ -157,6 +185,15 @@ export type ApplyInput = {
   canCreateLabels: boolean;
   /** Write the sample tasks (the route checked task:create). */
   sampleData: boolean;
+  /** Write the recurring tasks (asked for, and task:create holds). */
+  recurringTasks: boolean;
+  /** Why recurring tasks were left out when they were asked for. */
+  recurringSkipReason?: "permission";
+  /**
+   * The creator's date for a template with an anchor date (validated
+   * YYYY-MM-DD); omitted = today plus the template's default.
+   */
+  anchorDate?: string;
   /** The workspace's local date and zone, for sample dates. */
   today: string;
   timeZone: string;
@@ -167,8 +204,23 @@ export type ApplyInput = {
 export type ApplyResult = {
   applied: AppliedTemplate;
   sampleTaskIds: string[];
+  /** Top-level recurring tasks (their sub-tasks are not listed). */
+  recurringTaskIds: string[];
+  /** Every task written, sub-tasks included: the project's last number. */
+  taskCount: number;
   labelsInserted: boolean;
 };
+
+/** The date sample and recurring dates count from; null without an anchor. */
+export function anchorDateFor(
+  resolved: ResolvedTemplate,
+  today: string,
+  requested: string | undefined,
+): string | null {
+  const anchor = resolved.definition.anchorDate;
+  if (!anchor) return null;
+  return requested ?? shiftDate(today, anchor.defaultInDays);
+}
 
 export async function applyTemplate(
   tx: Transaction,
@@ -197,6 +249,8 @@ export async function applyTemplate(
         color: column.color,
         group: column.group,
         isFinal: column.isFinal,
+        requiresApproval: column.requiresApproval,
+        locksTasks: column.locksTasks,
       };
     }),
   );
@@ -269,6 +323,30 @@ export async function applyTemplate(
         };
       }),
     );
+    // Formulas name fields by template key; they read the new field ids.
+    for (const field of resolved.fields) {
+      const id = fieldIds.get(field.key);
+      if (!id || !field.formulaExpression) continue;
+      const expression = formulaFromFieldKeys(field.formulaExpression, (key) =>
+        fieldIds.get(key),
+      );
+      if (!expression) continue;
+      // The definition was validated; parsing again derives its result.
+      const typeOf = new Map(
+        resolved.fields.map((f) => [fieldIds.get(f.key), f.type] as const),
+      );
+      const { definition: formula } = parseFormulaDefinition(
+        { expression },
+        (fieldId) => {
+          const type = typeOf.get(fieldId);
+          return type ? { type } : undefined;
+        },
+      );
+      await tx
+        .update(customFieldDefinitionTable)
+        .set({ formula })
+        .where(eq(customFieldDefinitionTable.id, id));
+    }
   }
 
   // 4. Estimate system (active) and its points.
@@ -380,6 +458,14 @@ export async function applyTemplate(
     return [built];
   });
   if (rules.length > 0) {
+    // Timed rules (schedules, escalations) start with their first slot.
+    const [zone] = rules.some((rule) => isTimedTrigger(rule.trigger.type))
+      ? await tx
+          .select({ timezone: workspaceTable.timezone })
+          .from(workspaceTable)
+          .where(eq(workspaceTable.id, workspaceId))
+          .limit(1)
+      : [];
     await tx.insert(automationRuleTable).values(
       rules.map((rule) => ({
         projectId,
@@ -391,6 +477,13 @@ export async function applyTemplate(
         actions: rule.actions,
         createdBy: userId,
         updatedBy: userId,
+        nextRunAt: rule.enabled
+          ? nextTimerRun(
+              rule.trigger,
+              resolveTimezone(zone?.timezone),
+              new Date(),
+            )
+          : null,
       })),
     );
   }
@@ -501,17 +594,102 @@ export async function applyTemplate(
     );
   }
 
+  // 13b. Inspection checklists (version 1 each).
+  const checklistIds = new Map<string, string>();
+  const checklists = buildInspectionChecklists(resolved);
+  if (checklists.length > 0) {
+    const versions = checklists.map((checklist) => {
+      const id = createId();
+      checklistIds.set(checklist.key, id);
+      return {
+        checklistId: id,
+        version: 1,
+        sections: normalizeSections(checklist.body.sections),
+        createdBy: userId,
+      };
+    });
+    await tx.insert(inspectionChecklistTable).values(
+      checklists.map((checklist) => ({
+        id: checklistIds.get(checklist.key) as string,
+        workspaceId,
+        projectId,
+        name: checklist.body.name,
+        description: checklist.body.description,
+        passScore: checklist.body.passScore,
+        followUpMode: checklist.body.followUpMode,
+        followUpDueDays: checklist.body.followUpDueDays,
+        createdBy: userId,
+      })),
+    );
+    await tx.insert(inspectionChecklistVersionTable).values(versions);
+  }
+
   // 14. Sample data.
-  const sampleTaskIds = input.sampleData
-    ? await writeSampleData(tx, {
+  const anchorDate = anchorDateFor(resolved, input.today, input.anchorDate);
+  const samplePlan: SamplePlan = input.sampleData
+    ? planSampleData(resolved, input.today, {
+        maxTasks: input.maxSampleTasks,
+        anchor: anchorDate,
+      })
+    : { tasks: [], relations: [], cycles: [] };
+  const sampleTaskIds = await writeSampleData(tx, {
+    input,
+    plan: samplePlan,
+    refs,
+    columnGroups,
+    labelIds,
+    fieldIds,
+    moduleIds,
+  });
+
+  // 15. Recurring tasks: real tasks, numbered after the examples.
+  const recurringDefs = definition.recurringTasks ?? [];
+  if (recurringDefs.length > 0 && !input.recurringTasks) {
+    if (input.recurringSkipReason) {
+      for (const task of recurringDefs) {
+        skipped.push({
+          kind: "recurringTask",
+          key: task.key,
+          reason: input.recurringSkipReason,
+        });
+      }
+    }
+  }
+  const recurring = input.recurringTasks
+    ? await writeRecurringTasks(tx, {
         input,
+        anchor: anchorDate ?? input.today,
+        samplePlan,
         refs,
-        columnGroups,
         labelIds,
         fieldIds,
-        moduleIds,
       })
-    : [];
+    : { ids: [], taskCount: 0, byKey: new Map<string, string>() };
+  const recurringTaskIds = recurring.ids;
+
+  // Each recurring task's first instance waits with a pending run of its
+  // checklists; the recurrence carries them to every next instance.
+  const runRows = (definition.recurringTasks ?? []).flatMap((task) => {
+    const taskId = recurring.byKey.get(task.key);
+    if (!taskId) return [];
+    return [...new Set(task.inspections ?? [])].flatMap((key) => {
+      const checklistId = checklistIds.get(key);
+      return checklistId
+        ? [{ workspaceId, projectId, taskId, checklistId, createdBy: userId }]
+        : [];
+    });
+  });
+  if (runRows.length > 0) await tx.insert(inspectionRunTable).values(runRows);
+  const taskCount = samplePlan.tasks.length + recurring.taskCount;
+  if (taskCount > 0) {
+    await tx
+      .update(projectTable)
+      .set({ lastTaskNumber: taskCount })
+      .where(eq(projectTable.id, projectId));
+  }
+
+  // Sample and repeating tasks are written directly; their formulas follow.
+  if (taskCount > 0) await refreshFormulaValues({ projectId }, tx);
 
   await tx.insert(projectTemplateApplicationTable).values({
     projectId,
@@ -528,9 +706,13 @@ export async function applyTemplate(
       version: definition.version,
       locale: resolved.locale,
       sampleTaskCount: sampleTaskIds.length,
+      recurringTaskCount: recurringTaskIds.length,
+      anchorDate,
       skipped,
     },
     sampleTaskIds,
+    recurringTaskIds,
+    taskCount,
     labelsInserted,
   };
 }
@@ -539,6 +721,7 @@ async function writeSampleData(
   tx: Transaction,
   {
     input,
+    plan,
     refs,
     columnGroups,
     labelIds,
@@ -546,6 +729,7 @@ async function writeSampleData(
     moduleIds,
   }: {
     input: ApplyInput;
+    plan: SamplePlan;
     refs: TemplateRefs;
     columnGroups: Map<string, string>;
     labelIds: Map<string, string>;
@@ -555,9 +739,6 @@ async function writeSampleData(
 ): Promise<string[]> {
   const { projectId, workspaceId, userId, prepared, timeZone } = input;
   const { resolved } = prepared;
-  const plan = planSampleData(resolved, input.today, {
-    maxTasks: input.maxSampleTasks,
-  });
   if (plan.tasks.length === 0) return [];
   const now = new Date();
   const instant = (date: string | null) =>
@@ -608,11 +789,6 @@ async function writeSampleData(
         : null,
     })),
   );
-  await tx
-    .update(projectTable)
-    .set({ lastTaskNumber: plan.tasks.length })
-    .where(eq(projectTable.id, projectId));
-
   const assigned = plan.tasks.filter((task) => task.assignCreator);
   if (assigned.length > 0) {
     await tx.insert(taskAssigneeTable).values(
@@ -713,4 +889,220 @@ async function writeSampleData(
   );
 
   return plan.tasks.map((task) => idOf(task.key));
+}
+
+/**
+ * The template's recurring tasks (and their sub-tasks) with their repeat
+ * rules. Their labels are task copies of the workspace labels, as for any
+ * task; a label that was skipped is left off.
+ */
+async function writeRecurringTasks(
+  tx: Transaction,
+  {
+    input,
+    anchor,
+    samplePlan,
+    refs,
+    labelIds,
+    fieldIds,
+  }: {
+    input: ApplyInput;
+    anchor: string;
+    samplePlan: SamplePlan;
+    refs: TemplateRefs;
+    labelIds: Map<string, string>;
+    fieldIds: Map<string, string>;
+  },
+): Promise<{ ids: string[]; taskCount: number; byKey: Map<string, string> }> {
+  const { projectId, workspaceId, userId, prepared, timeZone } = input;
+  const { resolved } = prepared;
+  const needsCalendar = (resolved.definition.recurringTasks ?? []).some(
+    (task) => task.recurrence.skipNonWorkingDays,
+  );
+  const [calendar] = needsCalendar
+    ? await tx
+        .select({
+          workingDays: workspaceTable.workingDays,
+          holidays: workspaceTable.holidays,
+        })
+        .from(workspaceTable)
+        .where(eq(workspaceTable.id, workspaceId))
+        .limit(1)
+    : [];
+  const planned = planRecurringTasks(resolved, anchor, {
+    today: input.today,
+    calendar: calendar
+      ? {
+          workingDays: calendar.workingDays ?? [1, 2, 3, 4, 5],
+          holidays: calendar.holidays ?? [],
+        }
+      : undefined,
+  });
+  if (planned.length === 0) return { ids: [], taskCount: 0, byKey: new Map() };
+
+  // After the examples, in numbers and in each column's order.
+  const positions = new Map<string, number>();
+  for (const task of samplePlan.tasks) {
+    positions.set(task.columnKey, (positions.get(task.columnKey) ?? 0) + 1);
+  }
+  const nextPosition = (column: string) => {
+    const position = positions.get(column) ?? 0;
+    positions.set(column, position + 1);
+    return position;
+  };
+  let number = samplePlan.tasks.length;
+  const slugOf = new Map(
+    resolved.columns.map((column) => [column.key, column.slug]),
+  );
+  const instant = (date: string | null) =>
+    date ? startOfLocalDayUtc(date, timeZone) : null;
+
+  type Row = {
+    id: string;
+    number: number;
+    position: number;
+    title: string;
+    description: string | null;
+    columnKey: string;
+    priority: string;
+    startDate: string | null;
+    dueDate: string | null;
+    assignCreator: boolean;
+    parentId: string | null;
+  };
+  const rows: Row[] = [];
+  const parents = new Map<string, string>();
+  for (const task of planned) {
+    const id = createId();
+    parents.set(task.key, id);
+    rows.push({
+      id,
+      number: ++number,
+      position: nextPosition(task.columnKey),
+      title: task.title,
+      description: task.description,
+      columnKey: task.columnKey,
+      priority: task.priority,
+      startDate: task.startDate,
+      dueDate: task.dueDate,
+      assignCreator: task.assignCreator,
+      parentId: null,
+    });
+    for (const title of task.subtasks) {
+      rows.push({
+        id: createId(),
+        number: ++number,
+        position: nextPosition(task.columnKey),
+        title,
+        description: null,
+        columnKey: task.columnKey,
+        priority: "no-priority",
+        startDate: null,
+        dueDate: null,
+        assignCreator: task.assignCreator,
+        parentId: id,
+      });
+    }
+  }
+
+  await tx.insert(taskTable).values(
+    rows.map((row) => ({
+      id: row.id,
+      projectId,
+      number: row.number,
+      position: row.position,
+      title: row.title,
+      description: row.description,
+      status: slugOf.get(row.columnKey) ?? "",
+      columnId: refs.columnId(row.columnKey),
+      priority: row.priority,
+      startDate: instant(row.startDate),
+      dueDate: instant(row.dueDate),
+      userId: row.assignCreator ? userId : null,
+      createdBy: userId,
+    })),
+  );
+  const assigned = rows.filter((row) => row.assignCreator);
+  if (assigned.length > 0) {
+    await tx
+      .insert(taskAssigneeTable)
+      .values(assigned.map((row) => ({ taskId: row.id, userId, position: 0 })));
+  }
+  const subtaskRows = rows.filter((row) => row.parentId);
+  if (subtaskRows.length > 0) {
+    await tx.insert(taskRelationTable).values(
+      subtaskRows.map((row) => ({
+        sourceTaskId: row.parentId as string,
+        targetTaskId: row.id,
+        relationType: "subtask",
+      })),
+    );
+  }
+
+  const labelsByKey = new Map(
+    resolved.labels.map((label) => [label.key, label]),
+  );
+  const labelRows = planned.flatMap((task) =>
+    task.labelKeys.flatMap((key) => {
+      const label = labelsByKey.get(key);
+      return label && labelIds.has(key)
+        ? [
+            {
+              taskId: parents.get(task.key) as string,
+              name: label.name,
+              color: label.color,
+              workspaceId,
+            },
+          ]
+        : [];
+    }),
+  );
+  if (labelRows.length > 0) await tx.insert(labelTable).values(labelRows);
+
+  const valueRows = planned.flatMap((task) =>
+    Object.entries(task.fieldValues).flatMap(([fieldKey, value]) => {
+      const fieldId = fieldIds.get(fieldKey);
+      return fieldId
+        ? [{ taskId: parents.get(task.key) as string, fieldId, value }]
+        : [];
+    }),
+  );
+  if (valueRows.length > 0) {
+    await tx.insert(customFieldValueTable).values(valueRows);
+  }
+
+  await tx.insert(taskRecurrenceTable).values(
+    planned.map((task) => ({
+      taskId: parents.get(task.key) as string,
+      frequency: task.recurrence.frequency,
+      interval: task.recurrence.interval,
+      weekdays: task.recurrence.weekdays,
+      monthDay: task.recurrence.monthDay,
+      monthWeek: task.recurrence.monthWeek,
+      monthWeekday: task.recurrence.monthWeekday,
+      skipNonWorkingDays: task.recurrence.skipNonWorkingDays,
+      resetSubtasks: task.recurrence.resetSubtasks,
+      trigger: task.recurrence.trigger,
+      anchorDate: task.recurrence.anchorDate,
+      endDate: task.recurrence.endDate,
+      nextRunDate: task.recurrence.nextRunDate,
+      createdBy: userId,
+    })),
+  );
+
+  await tx.insert(activityTable).values(
+    rows.map((row) => ({
+      taskId: row.id,
+      type: "create",
+      userId,
+      content: null,
+      eventData: { templateId: resolved.definition.id, recurring: true },
+    })),
+  );
+
+  return {
+    ids: planned.map((task) => parents.get(task.key) as string),
+    taskCount: rows.length,
+    byKey: parents,
+  };
 }

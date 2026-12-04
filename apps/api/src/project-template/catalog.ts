@@ -52,6 +52,7 @@ function counts(template: ProjectTemplate) {
       (total, task) => total + 1 + (task.subtasks?.length ?? 0),
       0,
     ),
+    recurringTasks: template.recurringTasks?.length ?? 0,
   };
 }
 
@@ -121,6 +122,8 @@ function buildPreview(template: ProjectTemplate, locale: AppLocale) {
     statuses: resolved.columns.map((column) => ({
       name: column.name,
       group: column.group,
+      requiresApproval: column.requiresApproval,
+      locksTasks: column.locksTasks,
     })),
     labels: resolved.labels.map((label) => ({
       name: label.name,
@@ -141,6 +144,9 @@ function buildPreview(template: ProjectTemplate, locale: AppLocale) {
       : null,
     modules: (template.modules ?? []).map((module) => t(module.name)),
     taskTemplates: (template.taskTemplates ?? []).map((item) => t(item.name)),
+    repeatingTaskTemplates: (template.taskTemplates ?? [])
+      .filter((item) => item.recurrence)
+      .map((item) => t(item.name)),
     views: (template.views ?? []).map((view) => {
       const built = buildView(resolved, view, refs);
       return { name: built.name, layout: built.display.layout };
@@ -165,6 +171,49 @@ function buildPreview(template: ProjectTemplate, locale: AppLocale) {
       flowAlerts: template.scheduledAutomations?.flowAlerts?.enabled ?? false,
     },
     intakeForm: Boolean(template.intakeForm),
+    anchorDate: template.anchorDate
+      ? {
+          label: t(template.anchorDate.label).trim(),
+          hint: template.anchorDate.hint ? t(template.anchorDate.hint) : null,
+          defaultInDays: template.anchorDate.defaultInDays,
+        }
+      : null,
+    recurringTasks: (template.recurringTasks ?? []).map((task) => {
+      const rule = task.recurrence;
+      const byMonth =
+        rule.frequency === "monthly" || rule.frequency === "yearly";
+      return {
+        title: t(task.title).trim(),
+        status: columnName(task.column ?? resolved.entryColumnKey ?? ""),
+        dueInDays: task.dueInDays,
+        repeat: {
+          frequency: rule.frequency,
+          interval: rule.interval ?? 1,
+          weekdays:
+            rule.frequency === "weekly" && rule.weekdays
+              ? [...rule.weekdays]
+              : null,
+          monthDay: byMonth ? (rule.monthDay ?? null) : null,
+          monthWeek: byMonth ? (rule.monthWeek ?? null) : null,
+          monthWeekday: byMonth ? (rule.monthWeekday ?? null) : null,
+          skipNonWorkingDays: rule.skipNonWorkingDays ?? false,
+          trigger: rule.trigger ?? "completion",
+        },
+      };
+    }),
+    inspectionChecklists: (template.inspectionChecklists ?? []).map(
+      (checklist) => ({
+        name: t(checklist.name).trim(),
+        itemCount: checklist.sections.reduce(
+          (total, section) => total + section.items.length,
+          0,
+        ),
+        followUpMode: checklist.followUpMode ?? "manual",
+        runsOn: (template.recurringTasks ?? [])
+          .filter((task) => task.inspections?.includes(checklist.key))
+          .map((task) => t(task.title).trim()),
+      }),
+    ),
     pages: (template.pages ?? []).map((page) => t(page.title)),
     whiteboards: (template.whiteboards ?? []).map((board) => t(board.title)),
     sampleTasks: (template.sample?.tasks ?? []).map((task) => ({

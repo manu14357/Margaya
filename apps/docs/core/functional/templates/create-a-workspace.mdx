@@ -58,7 +58,7 @@ An optional single choice that only orders the template recommendations. It neve
 | **HR** | Human resources |
 | **Personal** | Personal |
 
-**More kinds of work** shows nine more: **Sales**, **Customer support** (Customer service), **Finance**, **Design**, **Operations**, **Legal**, **Facilities**, **Analytics** and **Nonprofit**.
+**More kinds of work** shows eleven more: **Sales**, **Customer support** (Customer service), **Finance**, **Design**, **Operations**, **Legal**, **Manufacturing**, **Warehouse and logistics**, **Facilities**, **Analytics** and **Nonprofit**.
 
 The answer orders **Recommended for you** in step 2 and the **Recommended** category of the project gallery in that workspace. Choosing **Personal** also changes the invite step's hint, since you may be working alone.
 
@@ -81,6 +81,8 @@ A starter set creates up to five projects in one step, each from a [template](/c
 | **Agency or services** | Client projects, incoming requests and internal work for teams serving several customers. | Client projects `CLI` ([Project management](/core/functional/templates/catalog#project-management)); Requests `REQ` ([Design request desk](/core/functional/templates/catalog#design-request-desk)); Internal `INT` ([Task tracking](/core/functional/templates/catalog#task-tracking)) |
 | **Nonprofit** | Programs, grants and community work for mission-driven teams. | Programs `PROG` ([Nonprofit programs](/core/functional/templates/catalog#nonprofit-programs)); Grants `GRANT` ([Grant tracker](/core/functional/templates/catalog#grant-tracker)); Community `COM` ([Community management](/core/functional/templates/catalog#community-management)) |
 | **Operations** | Requests, process improvements, purchasing and document reviews for business operations. | Requests `REQ` ([General service desk](/core/functional/templates/catalog#general-service-desk)); Improvements `IMP` ([Process control](/core/functional/templates/catalog#process-control)); Purchasing `BUY` ([Procurement](/core/functional/templates/catalog#procurement)); Documents `DOC` ([Document review](/core/functional/templates/catalog#document-review)) |
+| **Plant quality and operations** | Corrective actions, nonconformances, engineering changes, maintenance and safety for a plant. | Corrective actions `CAPA` ([Corrective actions (8D)](/core/functional/templates/catalog#corrective-actions-8d)); Nonconformances `NCR` ([Nonconformance and material review](/core/functional/templates/catalog#nonconformance-and-material-review)); Engineering changes `ECO` ([Engineering changes](/core/functional/templates/catalog#engineering-changes)); Maintenance `MNT` ([Maintenance requests and planned maintenance](/core/functional/templates/catalog#maintenance-requests-and-planned-maintenance)); Safety `EHS` ([Safety incidents and near misses](/core/functional/templates/catalog#safety-incidents-and-near-misses)), restricted |
+| **Warehouse and 3PL** | Receiving problems and claims, client onboarding, maintenance, safety and audits for a warehouse or logistics provider. | Receiving problems `OSD` ([Receiving exceptions and freight claims](/core/functional/templates/catalog#receiving-exceptions-and-freight-claims)); Client onboarding `ONB` ([3PL client onboarding](/core/functional/templates/catalog#3pl-client-onboarding)); Maintenance `MNT` ([Maintenance requests and planned maintenance](/core/functional/templates/catalog#maintenance-requests-and-planned-maintenance)); Safety `EHS` ([Safety incidents and near misses](/core/functional/templates/catalog#safety-incidents-and-near-misses)), restricted; Audits `AUD` ([Audits and findings](/core/functional/templates/catalog#audits-and-findings)) |
 | **Just me** | One light plan for one person. | My plan `ME` ([Personal planner](/core/functional/templates/catalog#personal-planner)) |
 
 How starter sets work:
@@ -89,6 +91,7 @@ How starter sets work:
 - All the projects are created together: if one can't be created, none are.
 - Projects in a set share the workspace's labels, so a label two templates both use is created once.
 - **Add example tasks** under the set adds up to four example tasks per project. It is off by default.
+- Repeating tasks a template sets up (such as the planned maintenance rounds) are added whether or not you add example tasks, as long as you may create tasks. Dates count from today; a template that asks for a date, such as a launch date, uses its default there.
 - The workspace's time zone is set to your browser's time zone at the same time, so example due dates land on the right days.
 
 ## Add another workspace

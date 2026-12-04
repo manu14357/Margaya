@@ -115,6 +115,20 @@ export const WORKSPACE_STARTERS: readonly WorkspaceStarter[] = [
     ["procurement", "BUY"],
     ["document-review", "DOC"],
   ]),
+  starter("plant-operations", "Factory", [
+    ["corrective-actions", "CAPA"],
+    ["nonconformance", "NCR"],
+    ["engineering-change", "ECO"],
+    ["maintenance", "MNT"],
+    ["safety-incidents", "EHS", true],
+  ]),
+  starter("warehouse-3pl", "Warehouse", [
+    ["receiving-exceptions", "OSD"],
+    ["logistics-client-onboarding", "ONB"],
+    ["maintenance", "MNT"],
+    ["safety-incidents", "EHS", true],
+    ["audits-findings", "AUD"],
+  ]),
   starter("just-me", "User", [["personal-planner", "ME"]]),
 ];
 
@@ -170,6 +184,7 @@ export async function applyStarter({
   locale,
   sampleData,
   canCreateLabels,
+  canCreateTasks = true,
   timezone,
 }: {
   workspaceId: string;
@@ -178,6 +193,8 @@ export async function applyStarter({
   locale: AppLocale;
   sampleData: boolean;
   canCreateLabels: boolean;
+  /** task:create: repeating tasks are installed (else left out, reported). */
+  canCreateTasks?: boolean;
   /** Set the workspace's zone first (the route checked manage_settings). */
   timezone?: string;
 }): Promise<CreatedProject[]> {
@@ -249,6 +266,12 @@ export async function applyStarter({
               prepared: plan.prepared,
               canCreateLabels,
               sampleData,
+              recurringTasks:
+                canCreateTasks &&
+                (plan.definition.recurringTasks?.length ?? 0) > 0,
+              ...(!canCreateTasks
+                ? { recurringSkipReason: "permission" as const }
+                : {}),
               maxSampleTasks: STARTER_SAMPLE_TASKS,
             },
           },

@@ -39,6 +39,11 @@ import { withoutTriage } from "@/lib/column-groups";
 import { formatEstimateValue } from "@/lib/estimate/format";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
+import {
+  isRecurrenceFrequency,
+  RECURRENCE_FREQUENCIES,
+  recurrenceSummary,
+} from "@/lib/recurrence";
 import { formatAssigneeSummary, resolveAssignees } from "@/lib/task-assignees";
 import {
   EMPTY_TEMPLATE_FORM,
@@ -342,6 +347,40 @@ function TemplateForm({
               </Select>
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <Label id={`${id}-repeat`}>{t("tasks:recurrence.label")}</Label>
+            <Select
+              value={form.recurrence?.frequency ?? NONE}
+              onValueChange={(value) => {
+                if (!isRecurrenceFrequency(value)) {
+                  set("recurrence", null);
+                  return;
+                }
+                // Another frequency starts a plain rule; the same keeps it.
+                if (form.recurrence?.frequency === value) return;
+                set("recurrence", { frequency: value, interval: 1 });
+              }}
+            >
+              <SelectTrigger aria-labelledby={`${id}-repeat`}>
+                <SelectValue>
+                  {form.recurrence
+                    ? recurrenceSummary({ interval: 1, ...form.recurrence }, t)
+                    : t("tasks:recurrence.none")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>
+                  {t("tasks:recurrence.none")}
+                </SelectItem>
+                {RECURRENCE_FREQUENCIES.map((frequency) => (
+                  <SelectItem key={frequency} value={frequency}>
+                    {t(`tasks:recurrence.frequency.${frequency}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <SubtaskChecklistEditor

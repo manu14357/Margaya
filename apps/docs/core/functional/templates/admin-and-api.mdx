@@ -61,9 +61,11 @@ POST /api/project
 }
 ```
 
-The response is the project with a `template` block: `id`, `version`, `locale`, `sampleTaskCount`, and `skipped`, which lists any label, page template or automation rule that wasn't created and why (`permission`, `limit` or `deleting`). `GET /api/project/{id}` also returns `hasSampleData`, whether the project still has example tasks.
+Two more `template` options: `anchorDate` (`YYYY-MM-DD`) sets the date a template asks for, such as a launch date, which its example and repeating task dates count from (only for templates whose preview has an `anchorDate`; it defaults to the template's own offset from today), and `recurringTasks: false` leaves out the template's repeating tasks, which are otherwise added with or without `sampleData`.
 
-`template` and `fromProjectId` can't be combined (`400`). An unknown template answers `404`, and `sampleData: true` without **task:create** answers `403`.
+The response is the project with a `template` block: `id`, `version`, `locale`, `sampleTaskCount`, `recurringTaskCount`, `anchorDate` (the date used, or `null`), and `skipped`, which lists any label, page template, automation rule or repeating task that wasn't created and why (`permission`, `limit` or `deleting`). Repeating tasks are skipped with `permission` when the caller can't create tasks. `GET /api/project/{id}` also returns `hasSampleData`, whether the project still has example tasks.
+
+`template` and `fromProjectId` can't be combined (`400`). An unknown template answers `404`, `sampleData: true` without **task:create** answers `403`, and an `anchorDate` for a template without one, or more than ten years from today, answers `400`.
 
 Reference pages: [listProjectTemplates](/api-reference/endpoints/project-templates/listProjectTemplates), [getProjectTemplate](/api-reference/endpoints/project-templates/getProjectTemplate), [listWorkspaceStarters](/api-reference/endpoints/project-templates/listWorkspaceStarters), [removeProjectSampleData](/api-reference/endpoints/project-templates/removeProjectSampleData), [applyWorkspaceStarter](/api-reference/endpoints/workspaces/applyWorkspaceStarter) and [createProject](/api-reference/endpoints/projects/createProject).
 

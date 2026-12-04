@@ -1,4 +1,11 @@
-import { Check, Lock } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarClock,
+  Check,
+  ClipboardCheck,
+  Lock,
+  Repeat,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { TemplateArt } from "@/components/project-templates/template-art";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +16,7 @@ import type {
 } from "@/fetchers/project-template/project-templates";
 import { cn } from "@/lib/cn";
 import { COLUMN_GROUP_META, type ColumnGroup } from "@/lib/column-groups";
+import { recurrenceSummary } from "@/lib/recurrence";
 import {
   DEFAULT_PROJECT_FEATURES,
   PROJECT_FEATURES,
@@ -17,13 +25,18 @@ import {
 
 const EXAMPLE_ROWS = 4;
 
-const FIELD_TYPE_KEYS = {
+const FIELD_TYPE_KEYS: Record<string, string> = {
   text: "common:modals.createProject.preview.fieldTypes.text",
   number: "common:modals.createProject.preview.fieldTypes.number",
   date: "common:modals.createProject.preview.fieldTypes.date",
   dropdown: "common:modals.createProject.preview.fieldTypes.dropdown",
   boolean: "common:modals.createProject.preview.fieldTypes.boolean",
-} as const;
+  multi_select: "common:modals.createProject.preview.fieldTypes.multi_select",
+  person: "common:modals.createProject.preview.fieldTypes.person",
+  url: "common:modals.createProject.preview.fieldTypes.url",
+  datetime: "common:modals.createProject.preview.fieldTypes.datetime",
+  formula: "common:modals.createProject.preview.fieldTypes.formula",
+};
 
 const DEFAULT_STATUS_KEYS = [
   {
@@ -64,7 +77,12 @@ function Section({
 function StatusList({
   statuses,
 }: {
-  statuses: readonly { name: string; group: ColumnGroup }[];
+  statuses: readonly {
+    name: string;
+    group: ColumnGroup;
+    requiresApproval?: boolean;
+    locksTasks?: boolean;
+  }[];
 }) {
   const { t } = useTranslation();
   return (
@@ -85,6 +103,20 @@ function StatusList({
             />
             <span className="text-foreground">{status.name}</span>
             <span className="sr-only">({t(meta.labelKey)})</span>
+            {status.requiresApproval && (
+              <BadgeCheck
+                className="size-3 shrink-0 text-muted-foreground"
+                aria-label={t(
+                  "common:modals.createProject.preview.needsApproval",
+                )}
+              />
+            )}
+            {status.locksTasks && (
+              <Lock
+                className="size-3 shrink-0 text-muted-foreground"
+                aria-label={t("common:modals.createProject.preview.locksTasks")}
+              />
+            )}
           </li>
         );
       })}
@@ -153,7 +185,7 @@ export function TemplatePreviewPanel({
   /** Shown when labels will be skipped (no label:create). */
   labelNote?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const categoryNames = preview.categories
     .map((id) => categories.find((category) => category.id === id)?.name)
     .filter((name): name is string => Boolean(name));
@@ -220,7 +252,9 @@ export function TemplatePreviewPanel({
                 {field.name}
                 <span className="text-muted-foreground">
                   {" · "}
-                  {t(FIELD_TYPE_KEYS[field.type])}
+                  {FIELD_TYPE_KEYS[field.type]
+                    ? t(FIELD_TYPE_KEYS[field.type] as string)
+                    : field.type}
                 </span>
               </li>
             ))}
@@ -238,6 +272,97 @@ export function TemplatePreviewPanel({
 
       {labelNote && preview.labels.length > 0 && (
         <p className="text-muted-foreground text-xs">{labelNote}</p>
+      )}
+
+      {preview.anchorDate && (
+        <p className="flex items-start gap-1.5 text-muted-foreground text-xs">
+          <CalendarClock className="mt-0.5 size-3 shrink-0" aria-hidden />
+          {t("common:modals.createProject.preview.anchor", {
+            label: preview.anchorDate.label,
+          })}
+        </p>
+      )}
+
+      {(preview.recurringTasks.length > 0 ||
+        preview.repeatingTaskTemplates.length > 0) && (
+        <Section title={t("common:modals.createProject.preview.repeating")}>
+          {preview.recurringTasks.length > 0 && (
+            <>
+              <p className="text-muted-foreground text-xs">
+                {t("common:modals.createProject.preview.repeatingNote")}
+              </p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {preview.recurringTasks.map((task, index) => (
+                  <li
+                    // biome-ignore lint/suspicious/noArrayIndexKey: static preview rows
+                    key={index}
+                    className="flex items-center gap-2 px-2.5 py-1.5 text-[13px]"
+                  >
+                    <Repeat
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate text-foreground">
+                      {task.title}
+                    </span>
+                    <span className="shrink-0 text-muted-foreground text-xs">
+                      {recurrenceSummary(task.repeat, t, i18n.language)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {preview.repeatingTaskTemplates.length > 0 && (
+            <p className="text-muted-foreground text-xs">
+              {t("common:modals.createProject.preview.repeatingTemplates", {
+                list: preview.repeatingTaskTemplates.join(", "),
+              })}
+            </p>
+          )}
+        </Section>
+      )}
+
+      {(preview.inspectionChecklists?.length ?? 0) > 0 && (
+        <Section title={t("common:modals.createProject.preview.inspections")}>
+          <p className="text-muted-foreground text-xs">
+            {t("common:modals.createProject.preview.inspectionsNote")}
+          </p>
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {preview.inspectionChecklists.map((checklist, index) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: static preview rows
+                key={index}
+                className="flex items-start gap-2 px-2.5 py-1.5 text-[13px]"
+              >
+                <ClipboardCheck
+                  className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-foreground">
+                    {checklist.name}
+                  </span>
+                  {checklist.runsOn.length > 0 && (
+                    <span className="block truncate text-muted-foreground text-xs">
+                      {t(
+                        "common:modals.createProject.preview.inspectionRunsOn",
+                        {
+                          list: checklist.runsOn.join(", "),
+                        },
+                      )}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-muted-foreground text-xs">
+                  {t("common:modals.createProject.preview.inspectionItems", {
+                    count: checklist.itemCount,
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
       )}
 
       <Section title={t("common:modals.createProject.preview.examples")}>

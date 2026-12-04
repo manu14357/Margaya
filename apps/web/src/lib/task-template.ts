@@ -3,6 +3,7 @@ import type {
   TaskTemplate,
   UpdateTaskTemplateInput,
 } from "@/types/task-template";
+import { RECURRENCE_FREQUENCIES, recurrenceSummary } from "./recurrence";
 
 // Pure helpers for task templates: the title pattern (the same rule the API
 // applies), the settings form and filling the create-task form.
@@ -36,6 +37,10 @@ export type TemplateFormValues = {
   assigneeIds: string[];
   estimatePointId: string | null;
   subtasks: string[];
+  /** Field values by field id, kept as the template has them. */
+  customFieldValues: Record<string, string>;
+  /** The repeat rule new tasks get; null makes them once. */
+  recurrence: TaskTemplate["recurrence"];
 };
 
 export const EMPTY_TEMPLATE_FORM: TemplateFormValues = {
@@ -48,6 +53,8 @@ export const EMPTY_TEMPLATE_FORM: TemplateFormValues = {
   assigneeIds: [],
   estimatePointId: null,
   subtasks: [],
+  customFieldValues: {},
+  recurrence: null,
 };
 
 export function templateToForm(template: TaskTemplate): TemplateFormValues {
@@ -61,6 +68,8 @@ export function templateToForm(template: TaskTemplate): TemplateFormValues {
     assigneeIds: [...template.assigneeIds],
     estimatePointId: template.estimatePointId,
     subtasks: [...template.subtasks],
+    customFieldValues: { ...template.customFieldValues },
+    recurrence: template.recurrence,
   };
 }
 
@@ -92,7 +101,34 @@ export function formToTemplateBody(
     assigneeIds: [...new Set(form.assigneeIds)],
     estimatePointId: form.estimatePointId,
     subtasks: form.subtasks.map((title) => title.trim()).filter(Boolean),
+    customFieldValues: form.customFieldValues,
+    recurrence: form.recurrence,
   };
+}
+
+type TemplateRecurrence = NonNullable<TaskTemplate["recurrence"]>;
+type Translate = Parameters<typeof recurrenceSummary>[1];
+
+/** "Every week on Mon" for a template's repeat rule. */
+export function templateRepeatSummary(
+  rule: TemplateRecurrence,
+  t: Translate,
+): string {
+  return recurrenceSummary({ ...rule, interval: rule.interval ?? 1 }, t);
+}
+
+/**
+ * The template's rule after picking a frequency in the simple select: the
+ * same frequency keeps the rule's details, another one starts plain.
+ */
+export function withRepeatFrequency(
+  rule: TaskTemplate["recurrence"],
+  frequency: string | null,
+): TaskTemplate["recurrence"] {
+  const next = RECURRENCE_FREQUENCIES.find((value) => value === frequency);
+  if (!next) return null;
+  if (rule?.frequency === next) return rule;
+  return { frequency: next, interval: 1 };
 }
 
 /** Moves the item at `index` one place up (-1) or down (+1). */

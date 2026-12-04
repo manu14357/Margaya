@@ -5,6 +5,26 @@ import type { EmailLocale } from "./resolve-locale";
 
 const messages = {
 	en: {
+		"intakeReporter": {
+			"preview": "An update on your report",
+			"subjects": {
+				"accepted": "Your report was accepted",
+				"done": "Your report is done",
+				"closed": "Your report was closed",
+				"declined": "Your report was declined",
+				"duplicate": "Someone already reported this"
+			},
+			"bodies": {
+				"accepted": "The team accepted the report you sent on {{date}} and will work on it.",
+				"done": "The work on the report you sent on {{date}} is done. Thank you for reporting it.",
+				"closed": "The report you sent on {{date}} was closed without further work.",
+				"declined": "The team looked at the report you sent on {{date}} and decided not to act on it.",
+				"duplicate": "The report you sent on {{date}} was already reported by someone else. The team handles it there."
+			},
+			"noteLabel": "Note from the team",
+			"cta": "See the status",
+			"footer": "You get this email because you asked for updates when you sent this report. You get one email for each change, and none for other reports."
+		},
 		"otp": {
 			"preview": "Your Margaya verification code",
 			"title": "Your verification code",
@@ -157,6 +177,26 @@ const messages = {
 		}
 	},
 	az: {
+		"intakeReporter": {
+			"preview": "Bildirişinizlə bağlı yenilik",
+			"subjects": {
+				"accepted": "Bildirişiniz qəbul edildi",
+				"done": "Bildirişiniz üzrə iş tamamlandı",
+				"closed": "Bildirişiniz bağlandı",
+				"declined": "Bildirişiniz rədd edildi",
+				"duplicate": "Bunu artıq başqası bildirib"
+			},
+			"bodies": {
+				"accepted": "Komanda {{date}} tarixində göndərdiyiniz bildirişi qəbul etdi və onun üzərində işləyəcək.",
+				"done": "{{date}} tarixində göndərdiyiniz bildiriş üzrə iş tamamlandı. Bildirdiyiniz üçün təşəkkür edirik.",
+				"closed": "{{date}} tarixində göndərdiyiniz bildiriş əlavə iş görülmədən bağlandı.",
+				"declined": "Komanda {{date}} tarixində göndərdiyiniz bildirişə baxdı və bununla bağlı tədbir görməməyi qərara aldı.",
+				"duplicate": "{{date}} tarixində göndərdiyiniz bildirişi artıq başqası bildirmişdi. Komanda onu orada həll edir."
+			},
+			"noteLabel": "Komandadan qeyd",
+			"cta": "Vəziyyətə bax",
+			"footer": "Bu bildirişi göndərəndə yeniləmələr istədiyiniz üçün bu e-poçtu alırsınız. Hər dəyişiklik üçün bir e-poçt alırsınız, digər bildirişlər üçün isə heç biri."
+		},
 		"otp": {
 			"preview": "Margaya təsdiq kodunuz",
 			"title": "Təsdiq kodunuz",
@@ -309,6 +349,26 @@ const messages = {
 		}
 	},
 	de: {
+		"intakeReporter": {
+			"preview": "Neuigkeiten zu deiner Meldung",
+			"subjects": {
+				"accepted": "Deine Meldung wurde angenommen",
+				"done": "Deine Meldung ist erledigt",
+				"closed": "Deine Meldung wurde geschlossen",
+				"declined": "Deine Meldung wurde abgelehnt",
+				"duplicate": "Das wurde bereits gemeldet"
+			},
+			"bodies": {
+				"accepted": "Das Team hat die Meldung, die du am {{date}} gesendet hast, angenommen und wird daran arbeiten.",
+				"done": "Die Arbeit an der Meldung, die du am {{date}} gesendet hast, ist erledigt. Danke für deine Meldung.",
+				"closed": "Die Meldung, die du am {{date}} gesendet hast, wurde ohne weitere Arbeit geschlossen.",
+				"declined": "Das Team hat sich die Meldung, die du am {{date}} gesendet hast, angesehen und entschieden, nichts zu unternehmen.",
+				"duplicate": "Die Meldung, die du am {{date}} gesendet hast, wurde bereits von jemand anderem gemeldet. Das Team bearbeitet es dort."
+			},
+			"noteLabel": "Hinweis vom Team",
+			"cta": "Status ansehen",
+			"footer": "Du erhältst diese E-Mail, weil du beim Senden dieser Meldung um Updates gebeten hast. Du bekommst eine E-Mail pro Änderung und keine zu anderen Meldungen."
+		},
 		"otp": {
 			"preview": "Dein Margaya Bestätigungscode",
 			"title": "Dein Bestätigungscode",
@@ -461,6 +521,26 @@ const messages = {
 		}
 	},
 	el: {
+		"intakeReporter": {
+			"preview": "Ενημέρωση για την αναφορά σας",
+			"subjects": {
+				"accepted": "Η αναφορά σας έγινε δεκτή",
+				"done": "Η αναφορά σας ολοκληρώθηκε",
+				"closed": "Η αναφορά σας έκλεισε",
+				"declined": "Η αναφορά σας απορρίφθηκε",
+				"duplicate": "Κάποιος το έχει ήδη αναφέρει"
+			},
+			"bodies": {
+				"accepted": "Η ομάδα αποδέχτηκε την αναφορά που στείλατε στις {{date}} και θα εργαστεί σε αυτήν.",
+				"done": "Η εργασία για την αναφορά που στείλατε στις {{date}} ολοκληρώθηκε. Σας ευχαριστούμε για την αναφορά.",
+				"closed": "Η αναφορά που στείλατε στις {{date}} έκλεισε χωρίς περαιτέρω εργασία.",
+				"declined": "Η ομάδα εξέτασε την αναφορά που στείλατε στις {{date}} και αποφάσισε να μην ενεργήσει.",
+				"duplicate": "Την αναφορά που στείλατε στις {{date}} την είχε ήδη κάνει κάποιος άλλος. Η ομάδα τη χειρίζεται εκεί."
+			},
+			"noteLabel": "Σημείωση από την ομάδα",
+			"cta": "Δείτε την κατάσταση",
+			"footer": "Λαμβάνετε αυτό το email επειδή ζητήσατε ενημερώσεις όταν στείλατε αυτή την αναφορά. Λαμβάνετε ένα email για κάθε αλλαγή και κανένα για άλλες αναφορές."
+		},
 		"otp": {
 			"preview": "Ο κωδικός επαλήθευσής σας για το Margaya",
 			"title": "Ο κωδικός επαλήθευσής σας",
@@ -613,6 +693,26 @@ const messages = {
 		}
 	},
 	es: {
+		"intakeReporter": {
+			"preview": "Novedades sobre tu aviso",
+			"subjects": {
+				"accepted": "Tu aviso se ha aceptado",
+				"done": "Tu aviso está resuelto",
+				"closed": "Tu aviso se ha cerrado",
+				"declined": "Tu aviso se ha rechazado",
+				"duplicate": "Alguien ya lo había notificado"
+			},
+			"bodies": {
+				"accepted": "El equipo ha aceptado el aviso que enviaste el {{date}} y va a trabajar en él.",
+				"done": "El trabajo sobre el aviso que enviaste el {{date}} está hecho. Gracias por avisar.",
+				"closed": "El aviso que enviaste el {{date}} se ha cerrado sin más trabajo.",
+				"declined": "El equipo ha revisado el aviso que enviaste el {{date}} y ha decidido no actuar.",
+				"duplicate": "Otra persona ya había notificado lo que enviaste el {{date}}. El equipo lo gestiona allí."
+			},
+			"noteLabel": "Nota del equipo",
+			"cta": "Ver el estado",
+			"footer": "Recibes este correo porque pediste avisos al enviar este aviso. Recibes un correo por cada cambio y ninguno por otros avisos."
+		},
 		"otp": {
 			"preview": "Tu código de verificación de Margaya",
 			"title": "Tu código de verificación",
@@ -775,6 +875,26 @@ const messages = {
 		}
 	},
 	fr: {
+		"intakeReporter": {
+			"preview": "Du nouveau sur votre signalement",
+			"subjects": {
+				"accepted": "Votre signalement a été accepté",
+				"done": "Votre signalement est traité",
+				"closed": "Votre signalement a été clôturé",
+				"declined": "Votre signalement a été refusé",
+				"duplicate": "Quelqu'un l'a déjà signalé"
+			},
+			"bodies": {
+				"accepted": "L'équipe a accepté le signalement que vous avez envoyé le {{date}} et va s'en occuper.",
+				"done": "Le travail sur le signalement que vous avez envoyé le {{date}} est terminé. Merci de l'avoir signalé.",
+				"closed": "Le signalement que vous avez envoyé le {{date}} a été clôturé sans autre travail.",
+				"declined": "L'équipe a examiné le signalement que vous avez envoyé le {{date}} et a décidé de ne pas y donner suite.",
+				"duplicate": "Le signalement que vous avez envoyé le {{date}} avait déjà été fait par quelqu'un d'autre. L'équipe le traite à cet endroit."
+			},
+			"noteLabel": "Note de l'équipe",
+			"cta": "Voir le statut",
+			"footer": "Vous recevez cet e-mail parce que vous avez demandé un suivi en envoyant ce signalement. Vous recevez un e-mail par changement, et aucun pour d'autres signalements."
+		},
 		"otp": {
 			"preview": "Votre code de vérification Margaya",
 			"title": "Votre code de vérification",
@@ -937,6 +1057,26 @@ const messages = {
 		}
 	},
 	hi: {
+		"intakeReporter": {
+			"preview": "आपकी रिपोर्ट पर एक अपडेट",
+			"subjects": {
+				"accepted": "आपकी रिपोर्ट स्वीकार की गई",
+				"done": "आपकी रिपोर्ट पर काम पूरा हुआ",
+				"closed": "आपकी रिपोर्ट बंद की गई",
+				"declined": "आपकी रिपोर्ट अस्वीकार की गई",
+				"duplicate": "किसी ने इसे पहले ही रिपोर्ट किया है"
+			},
+			"bodies": {
+				"accepted": "टीम ने {{date}} को भेजी गई आपकी रिपोर्ट स्वीकार कर ली है और उस पर काम करेगी।",
+				"done": "{{date}} को भेजी गई आपकी रिपोर्ट पर काम पूरा हो गया है। रिपोर्ट करने के लिए धन्यवाद।",
+				"closed": "{{date}} को भेजी गई आपकी रिपोर्ट बिना किसी और काम के बंद कर दी गई।",
+				"declined": "टीम ने {{date}} को भेजी गई आपकी रिपोर्ट देखी और उस पर कार्रवाई न करने का फ़ैसला किया।",
+				"duplicate": "{{date}} को भेजी गई आपकी रिपोर्ट किसी और ने पहले ही रिपोर्ट की थी। टीम उसे वहीं संभाल रही है।"
+			},
+			"noteLabel": "टीम की ओर से नोट",
+			"cta": "स्थिति देखें",
+			"footer": "आपको यह ईमेल इसलिए मिल रहा है क्योंकि आपने यह रिपोर्ट भेजते समय अपडेट माँगे थे। आपको हर बदलाव के लिए एक ईमेल मिलता है, और अन्य रिपोर्टों के लिए कोई नहीं।"
+		},
 		"otp": {
 			"preview": "आपका Margaya सत्यापन कोड",
 			"title": "आपका सत्यापन कोड",
@@ -1089,6 +1229,26 @@ const messages = {
 		}
 	},
 	id: {
+		"intakeReporter": {
+			"preview": "Pembaruan tentang laporan Anda",
+			"subjects": {
+				"accepted": "Laporan Anda diterima",
+				"done": "Laporan Anda sudah selesai",
+				"closed": "Laporan Anda ditutup",
+				"declined": "Laporan Anda ditolak",
+				"duplicate": "Seseorang sudah melaporkan ini"
+			},
+			"bodies": {
+				"accepted": "Tim menerima laporan yang Anda kirim pada {{date}} dan akan mengerjakannya.",
+				"done": "Pekerjaan untuk laporan yang Anda kirim pada {{date}} sudah selesai. Terima kasih telah melaporkannya.",
+				"closed": "Laporan yang Anda kirim pada {{date}} ditutup tanpa pekerjaan lebih lanjut.",
+				"declined": "Tim telah melihat laporan yang Anda kirim pada {{date}} dan memutuskan untuk tidak menindaklanjutinya.",
+				"duplicate": "Laporan yang Anda kirim pada {{date}} sudah dilaporkan orang lain. Tim menanganinya di sana."
+			},
+			"noteLabel": "Catatan dari tim",
+			"cta": "Lihat status",
+			"footer": "Anda menerima email ini karena meminta pembaruan saat mengirim laporan ini. Anda mendapat satu email untuk setiap perubahan, dan tidak ada untuk laporan lain."
+		},
 		"otp": {
 			"preview": "Kode verifikasi Margaya Anda",
 			"title": "Kode verifikasi Anda",
@@ -1231,6 +1391,26 @@ const messages = {
 		}
 	},
 	it: {
+		"intakeReporter": {
+			"preview": "Un aggiornamento sulla tua segnalazione",
+			"subjects": {
+				"accepted": "La tua segnalazione è stata accettata",
+				"done": "La tua segnalazione è stata completata",
+				"closed": "La tua segnalazione è stata chiusa",
+				"declined": "La tua segnalazione è stata rifiutata",
+				"duplicate": "Qualcuno l'aveva già segnalato"
+			},
+			"bodies": {
+				"accepted": "Il team ha accettato la segnalazione che hai inviato il {{date}} e ci lavorerà.",
+				"done": "Il lavoro sulla segnalazione che hai inviato il {{date}} è completato. Grazie per averla inviata.",
+				"closed": "La segnalazione che hai inviato il {{date}} è stata chiusa senza ulteriori interventi.",
+				"declined": "Il team ha esaminato la segnalazione che hai inviato il {{date}} e ha deciso di non procedere.",
+				"duplicate": "La segnalazione che hai inviato il {{date}} era già stata fatta da qualcun altro. Il team la gestisce lì."
+			},
+			"noteLabel": "Nota del team",
+			"cta": "Vedi lo stato",
+			"footer": "Ricevi questa email perché hai chiesto aggiornamenti quando hai inviato questa segnalazione. Ricevi un'email per ogni modifica e nessuna per altre segnalazioni."
+		},
 		"otp": {
 			"preview": "Il tuo codice di verifica Margaya",
 			"title": "Il tuo codice di verifica",
@@ -1393,6 +1573,26 @@ const messages = {
 		}
 	},
 	ja: {
+		"intakeReporter": {
+			"preview": "ご報告いただいた件の最新情報",
+			"subjects": {
+				"accepted": "ご報告が承認されました",
+				"done": "ご報告の対応が完了しました",
+				"closed": "ご報告がクローズされました",
+				"declined": "ご報告が却下されました",
+				"duplicate": "同じ内容がすでに報告されています"
+			},
+			"bodies": {
+				"accepted": "{{date}} にお送りいただいた報告をチームが承認しました。対応を進めます。",
+				"done": "{{date}} にお送りいただいた報告の対応が完了しました。ご報告ありがとうございました。",
+				"closed": "{{date}} にお送りいただいた報告は、これ以上の対応はせずにクローズされました。",
+				"declined": "{{date}} にお送りいただいた報告をチームが確認し、対応しないことにしました。",
+				"duplicate": "{{date}} にお送りいただいた報告は、すでに別の方から報告されていました。チームはそちらで対応します。"
+			},
+			"noteLabel": "チームからのメモ",
+			"cta": "ステータスを見る",
+			"footer": "このメールは、報告の送信時に更新通知を希望されたためお送りしています。変更ごとに1通お送りし、ほかの報告についてはお送りしません。"
+		},
 		"otp": {
 			"preview": "Margaya の確認コード",
 			"title": "確認コード",
@@ -1535,6 +1735,26 @@ const messages = {
 		}
 	},
 	ko: {
+		"intakeReporter": {
+			"preview": "신고하신 내용에 대한 업데이트",
+			"subjects": {
+				"accepted": "신고가 수락되었습니다",
+				"done": "신고하신 건이 완료되었습니다",
+				"closed": "신고가 종료되었습니다",
+				"declined": "신고가 거절되었습니다",
+				"duplicate": "다른 사람이 이미 신고했습니다"
+			},
+			"bodies": {
+				"accepted": "{{date}}에 보내 주신 신고를 팀이 수락했으며 처리할 예정입니다.",
+				"done": "{{date}}에 보내 주신 신고에 대한 작업이 완료되었습니다. 알려 주셔서 감사합니다.",
+				"closed": "{{date}}에 보내 주신 신고는 추가 작업 없이 종료되었습니다.",
+				"declined": "{{date}}에 보내 주신 신고를 팀이 검토했으며 처리하지 않기로 결정했습니다.",
+				"duplicate": "{{date}}에 보내 주신 신고는 이미 다른 사람이 신고했습니다. 팀은 그 신고에서 처리합니다."
+			},
+			"noteLabel": "팀의 메모",
+			"cta": "상태 보기",
+			"footer": "이 신고를 보낼 때 업데이트를 요청하셨기 때문에 이 이메일을 받으셨습니다. 변경이 있을 때마다 한 통씩 보내 드리며, 다른 신고에 대해서는 보내지 않습니다."
+		},
 		"otp": {
 			"preview": "Margaya 인증 코드",
 			"title": "인증 코드",
@@ -1677,6 +1897,26 @@ const messages = {
 		}
 	},
 	mk: {
+		"intakeReporter": {
+			"preview": "Ново за твојата пријава",
+			"subjects": {
+				"accepted": "Твојата пријава е прифатена",
+				"done": "Твојата пријава е завршена",
+				"closed": "Твојата пријава е затворена",
+				"declined": "Твојата пријава е одбиена",
+				"duplicate": "Некој веќе го пријавил ова"
+			},
+			"bodies": {
+				"accepted": "Тимот ја прифати пријавата што ја испрати на {{date}} и ќе работи на неа.",
+				"done": "Работата на пријавата што ја испрати на {{date}} е завршена. Ти благодариме што пријави.",
+				"closed": "Пријавата што ја испрати на {{date}} е затворена без понатамошна работа.",
+				"declined": "Тимот ја погледна пријавата што ја испрати на {{date}} и одлучи да не презема ништо.",
+				"duplicate": "За она што го пријави на {{date}} веќе пријавил некој друг. Тимот се занимава со него таму."
+			},
+			"noteLabel": "Белешка од тимот",
+			"cta": "Види го статусот",
+			"footer": "Ја добиваш оваа е-пошта бидејќи побара известувања кога ја испрати оваа пријава. Добиваш по една е-пошта за секоја промена, а ниедна за други пријави."
+		},
 		"otp": {
 			"preview": "Твојот код за потврда за Margaya",
 			"title": "Твојот код за потврда",
@@ -1829,6 +2069,26 @@ const messages = {
 		}
 	},
 	nl: {
+		"intakeReporter": {
+			"preview": "Een update over je melding",
+			"subjects": {
+				"accepted": "Je melding is geaccepteerd",
+				"done": "Je melding is afgehandeld",
+				"closed": "Je melding is gesloten",
+				"declined": "Je melding is afgewezen",
+				"duplicate": "Iemand heeft dit al gemeld"
+			},
+			"bodies": {
+				"accepted": "Het team heeft de melding die je op {{date}} stuurde geaccepteerd en gaat ermee aan de slag.",
+				"done": "Het werk aan de melding die je op {{date}} stuurde is af. Bedankt voor je melding.",
+				"closed": "De melding die je op {{date}} stuurde is gesloten zonder verder werk.",
+				"declined": "Het team heeft de melding die je op {{date}} stuurde bekeken en besloten er niets mee te doen.",
+				"duplicate": "De melding die je op {{date}} stuurde, was al door iemand anders gedaan. Het team handelt het daar af."
+			},
+			"noteLabel": "Notitie van het team",
+			"cta": "Status bekijken",
+			"footer": "Je krijgt deze e-mail omdat je om updates vroeg toen je deze melding stuurde. Je krijgt één e-mail per wijziging en geen voor andere meldingen."
+		},
 		"otp": {
 			"preview": "Je Margaya-verificatiecode",
 			"title": "Je verificatiecode",
@@ -1981,6 +2241,26 @@ const messages = {
 		}
 	},
 	pl: {
+		"intakeReporter": {
+			"preview": "Aktualizacja Twojego zgłoszenia",
+			"subjects": {
+				"accepted": "Twoje zgłoszenie zostało przyjęte",
+				"done": "Twoje zgłoszenie zostało załatwione",
+				"closed": "Twoje zgłoszenie zostało zamknięte",
+				"declined": "Twoje zgłoszenie zostało odrzucone",
+				"duplicate": "Ktoś już to zgłosił"
+			},
+			"bodies": {
+				"accepted": "Zespół przyjął zgłoszenie wysłane {{date}} i zajmie się nim.",
+				"done": "Praca nad zgłoszeniem wysłanym {{date}} została wykonana. Dziękujemy za zgłoszenie.",
+				"closed": "Zgłoszenie wysłane {{date}} zostało zamknięte bez dalszych prac.",
+				"declined": "Zespół przejrzał zgłoszenie wysłane {{date}} i postanowił nie podejmować działań.",
+				"duplicate": "Zgłoszenie wysłane {{date}} zostało już wcześniej zgłoszone przez kogoś innego. Zespół zajmuje się nim tam."
+			},
+			"noteLabel": "Uwaga od zespołu",
+			"cta": "Zobacz status",
+			"footer": "Otrzymujesz tę wiadomość, ponieważ przy wysyłaniu zgłoszenia poprosiłeś(-aś) o powiadomienia. Dostajesz jeden e-mail na każdą zmianę i żadnych dotyczących innych zgłoszeń."
+		},
 		"otp": {
 			"preview": "Twój kod weryfikacyjny Margaya",
 			"title": "Twój kod weryfikacyjny",
@@ -2153,6 +2433,26 @@ const messages = {
 		}
 	},
 	pt: {
+		"intakeReporter": {
+			"preview": "Uma atualização sobre o seu relato",
+			"subjects": {
+				"accepted": "Seu relato foi aceito",
+				"done": "Seu relato foi concluído",
+				"closed": "Seu relato foi fechado",
+				"declined": "Seu relato foi recusado",
+				"duplicate": "Alguém já relatou isso"
+			},
+			"bodies": {
+				"accepted": "A equipe aceitou o relato que você enviou em {{date}} e vai trabalhar nele.",
+				"done": "O trabalho no relato que você enviou em {{date}} foi concluído. Obrigado por relatar.",
+				"closed": "O relato que você enviou em {{date}} foi fechado sem mais trabalho.",
+				"declined": "A equipe analisou o relato que você enviou em {{date}} e decidiu não agir sobre ele.",
+				"duplicate": "O relato que você enviou em {{date}} já tinha sido feito por outra pessoa. A equipe trata do assunto por lá."
+			},
+			"noteLabel": "Nota da equipe",
+			"cta": "Ver o status",
+			"footer": "Você recebe este e-mail porque pediu atualizações ao enviar este relato. Você recebe um e-mail a cada alteração e nenhum sobre outros relatos."
+		},
 		"otp": {
 			"preview": "Seu código de verificação do Margaya",
 			"title": "Seu código de verificação",
@@ -2315,6 +2615,26 @@ const messages = {
 		}
 	},
 	ru: {
+		"intakeReporter": {
+			"preview": "Новости по вашей заявке",
+			"subjects": {
+				"accepted": "Ваша заявка принята",
+				"done": "Ваша заявка выполнена",
+				"closed": "Ваша заявка закрыта",
+				"declined": "Ваша заявка отклонена",
+				"duplicate": "Об этом уже сообщили"
+			},
+			"bodies": {
+				"accepted": "Команда приняла заявку, отправленную вами {{date}}, и возьмётся за неё.",
+				"done": "Работа по заявке, отправленной вами {{date}}, выполнена. Спасибо, что сообщили.",
+				"closed": "Заявка, отправленная вами {{date}}, закрыта без дальнейшей работы.",
+				"declined": "Команда рассмотрела заявку, отправленную вами {{date}}, и решила не браться за неё.",
+				"duplicate": "О том, что вы сообщили {{date}}, уже сообщил кто-то другой. Команда занимается этим в той заявке."
+			},
+			"noteLabel": "Примечание от команды",
+			"cta": "Посмотреть статус",
+			"footer": "Вы получили это письмо, потому что при отправке заявки попросили присылать обновления. Вы получаете одно письмо на каждое изменение и ни одного по другим заявкам."
+		},
 		"otp": {
 			"preview": "Ваш код подтверждения Margaya",
 			"title": "Ваш код подтверждения",
@@ -2487,6 +2807,26 @@ const messages = {
 		}
 	},
 	tr: {
+		"intakeReporter": {
+			"preview": "Bildiriminizle ilgili bir güncelleme",
+			"subjects": {
+				"accepted": "Bildiriminiz kabul edildi",
+				"done": "Bildiriminiz tamamlandı",
+				"closed": "Bildiriminiz kapatıldı",
+				"declined": "Bildiriminiz reddedildi",
+				"duplicate": "Bunu daha önce başka biri bildirdi"
+			},
+			"bodies": {
+				"accepted": "Ekip, {{date}} tarihinde gönderdiğiniz bildirimi kabul etti ve üzerinde çalışacak.",
+				"done": "{{date}} tarihinde gönderdiğiniz bildirimle ilgili iş tamamlandı. Bildirdiğiniz için teşekkürler.",
+				"closed": "{{date}} tarihinde gönderdiğiniz bildirim, başka bir işlem yapılmadan kapatıldı.",
+				"declined": "Ekip, {{date}} tarihinde gönderdiğiniz bildirimi inceledi ve bu konuda işlem yapmamaya karar verdi.",
+				"duplicate": "{{date}} tarihinde gönderdiğiniz bildirimi daha önce başka biri bildirmişti. Ekip onu orada ele alıyor."
+			},
+			"noteLabel": "Ekipten not",
+			"cta": "Durumu görüntüle",
+			"footer": "Bu bildirimi gönderirken güncelleme istediğiniz için bu e-postayı alıyorsunuz. Her değişiklik için bir e-posta alırsınız; diğer bildirimler için almazsınız."
+		},
 		"otp": {
 			"preview": "Margaya doğrulama kodunuz",
 			"title": "Doğrulama kodunuz",
@@ -2639,6 +2979,26 @@ const messages = {
 		}
 	},
 	uk: {
+		"intakeReporter": {
+			"preview": "Оновлення щодо вашого звернення",
+			"subjects": {
+				"accepted": "Ваше звернення прийнято",
+				"done": "Ваше звернення виконано",
+				"closed": "Ваше звернення закрито",
+				"declined": "Ваше звернення відхилено",
+				"duplicate": "Про це вже хтось повідомив"
+			},
+			"bodies": {
+				"accepted": "Команда прийняла звернення, яке ви надіслали {{date}}, і працюватиме над ним.",
+				"done": "Роботу за зверненням, яке ви надіслали {{date}}, виконано. Дякуємо, що повідомили.",
+				"closed": "Звернення, яке ви надіслали {{date}}, закрито без подальшої роботи.",
+				"declined": "Команда розглянула звернення, яке ви надіслали {{date}}, і вирішила не вживати заходів.",
+				"duplicate": "Про те, що ви повідомили {{date}}, уже повідомив хтось інший. Команда опрацьовує те звернення."
+			},
+			"noteLabel": "Примітка від команди",
+			"cta": "Переглянути статус",
+			"footer": "Ви отримали цей лист, бо попросили повідомляти вас про зміни, коли надсилали це звернення. Ви отримуєте один лист на кожну зміну й жодного щодо інших звернень."
+		},
 		"otp": {
 			"preview": "Ваш код підтвердження Margaya",
 			"title": "Ваш код підтвердження",
@@ -2811,6 +3171,26 @@ const messages = {
 		}
 	},
 	vi: {
+		"intakeReporter": {
+			"preview": "Cập nhật về báo cáo của bạn",
+			"subjects": {
+				"accepted": "Báo cáo của bạn đã được chấp nhận",
+				"done": "Báo cáo của bạn đã được xử lý xong",
+				"closed": "Báo cáo của bạn đã được đóng",
+				"declined": "Báo cáo của bạn đã bị từ chối",
+				"duplicate": "Đã có người báo việc này"
+			},
+			"bodies": {
+				"accepted": "Nhóm đã chấp nhận báo cáo bạn gửi ngày {{date}} và sẽ xử lý.",
+				"done": "Công việc cho báo cáo bạn gửi ngày {{date}} đã xong. Cảm ơn bạn đã báo.",
+				"closed": "Báo cáo bạn gửi ngày {{date}} đã được đóng mà không xử lý thêm.",
+				"declined": "Nhóm đã xem báo cáo bạn gửi ngày {{date}} và quyết định không xử lý.",
+				"duplicate": "Báo cáo bạn gửi ngày {{date}} đã được người khác báo trước. Nhóm sẽ xử lý ở báo cáo đó."
+			},
+			"noteLabel": "Ghi chú từ nhóm",
+			"cta": "Xem trạng thái",
+			"footer": "Bạn nhận email này vì đã yêu cầu nhận cập nhật khi gửi báo cáo này. Bạn nhận một email cho mỗi thay đổi, và không nhận email nào cho các báo cáo khác."
+		},
 		"otp": {
 			"preview": "Mã xác minh Margaya của bạn",
 			"title": "Mã xác minh của bạn",
@@ -2953,6 +3333,26 @@ const messages = {
 		}
 	},
 	zh: {
+		"intakeReporter": {
+			"preview": "你的报告有新进展",
+			"subjects": {
+				"accepted": "你的报告已被接受",
+				"done": "你的报告已处理完成",
+				"closed": "你的报告已关闭",
+				"declined": "你的报告未被采纳",
+				"duplicate": "已有人报告过此问题"
+			},
+			"bodies": {
+				"accepted": "团队已接受你于 {{date}} 提交的报告，并将进行处理。",
+				"done": "你于 {{date}} 提交的报告已处理完成。感谢你的报告。",
+				"closed": "你于 {{date}} 提交的报告已关闭，不再进一步处理。",
+				"declined": "团队查看了你于 {{date}} 提交的报告，决定不予处理。",
+				"duplicate": "你于 {{date}} 提交的报告已有其他人报告过，团队会在那边处理。"
+			},
+			"noteLabel": "团队留言",
+			"cta": "查看状态",
+			"footer": "你收到此邮件，是因为你在提交此报告时选择了接收进度通知。每次变更你会收到一封邮件，其他报告不会发送邮件。"
+		},
 		"otp": {
 			"preview": "你的 Margaya 验证码",
 			"title": "你的验证码",
@@ -3198,6 +3598,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} commented",
 					"content": "{{commenterName}} commented on {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Approval requested",
+					"content": "{{actorName}} asked you to approve {{taskTitle}}",
+					"contentWithReason": "{{actorName}} asked you to approve {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Approval granted",
+					"titleRejected": "Approval rejected",
+					"titleChangesRequested": "Changes requested",
+					"contentApproved": "Your approval request for {{taskTitle}} was approved",
+					"contentRejected": "Your approval request for {{taskTitle}} was rejected",
+					"contentChangesRequested": "Changes were requested on {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3348,6 +3761,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} şərh yazdı",
 					"content": "{{commenterName}} {{whiteboardTitle}} ağ lövhəsinə şərh yazdı: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Təsdiq istənildi",
+					"content": "{{actorName}} sizdən {{taskTitle}} tapşırığını təsdiqləməyi xahiş etdi",
+					"contentWithReason": "{{actorName}} sizdən {{taskTitle}} tapşırığını təsdiqləməyi xahiş etdi: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Təsdiq verildi",
+					"titleRejected": "Təsdiq rədd edildi",
+					"titleChangesRequested": "Dəyişiklik istənildi",
+					"contentApproved": "{{taskTitle}} üçün təsdiq sorğunuz təsdiqləndi",
+					"contentRejected": "{{taskTitle}} üçün təsdiq sorğunuz rədd edildi",
+					"contentChangesRequested": "{{taskTitle}} üzrə dəyişiklik istənildi"
 				}
 			},
 			"reminderLeadTime": {
@@ -3498,6 +3924,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} hat kommentiert",
 					"content": "{{commenterName}} hat {{whiteboardTitle}} kommentiert: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Freigabe angefordert",
+					"content": "{{actorName}} bittet dich, {{taskTitle}} freizugeben",
+					"contentWithReason": "{{actorName}} bittet dich, {{taskTitle}} freizugeben: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Freigabe erteilt",
+					"titleRejected": "Freigabe abgelehnt",
+					"titleChangesRequested": "Änderungen angefordert",
+					"contentApproved": "Deine Freigabeanfrage für {{taskTitle}} wurde genehmigt",
+					"contentRejected": "Deine Freigabeanfrage für {{taskTitle}} wurde abgelehnt",
+					"contentChangesRequested": "Für {{taskTitle}} wurden Änderungen angefordert"
 				}
 			},
 			"reminderLeadTime": {
@@ -3648,6 +4087,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "Ο/Η {{commenterName}} σχολίασε",
 					"content": "Ο/Η {{commenterName}} σχολίασε τον λευκό πίνακα {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Ζητήθηκε έγκριση",
+					"content": "Ο/Η {{actorName}} σάς ζήτησε να εγκρίνετε την εργασία {{taskTitle}}",
+					"contentWithReason": "Ο/Η {{actorName}} σάς ζήτησε να εγκρίνετε την εργασία {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Η έγκριση δόθηκε",
+					"titleRejected": "Η έγκριση απορρίφθηκε",
+					"titleChangesRequested": "Ζητήθηκαν αλλαγές",
+					"contentApproved": "Το αίτημα έγκρισής σας για {{taskTitle}} εγκρίθηκε",
+					"contentRejected": "Το αίτημα έγκρισής σας για {{taskTitle}} απορρίφθηκε",
+					"contentChangesRequested": "Ζητήθηκαν αλλαγές στην εργασία {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3800,6 +4252,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} ha comentado",
 					"content": "{{commenterName}} ha comentado en {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Aprobación solicitada",
+					"content": "{{actorName}} te ha pedido que apruebes {{taskTitle}}",
+					"contentWithReason": "{{actorName}} te ha pedido que apruebes {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Aprobación concedida",
+					"titleRejected": "Aprobación rechazada",
+					"titleChangesRequested": "Cambios solicitados",
+					"contentApproved": "Tu solicitud de aprobación de {{taskTitle}} se ha aprobado",
+					"contentRejected": "Tu solicitud de aprobación de {{taskTitle}} se ha rechazado",
+					"contentChangesRequested": "Se han pedido cambios en {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3955,6 +4420,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} a commenté",
 					"content": "{{commenterName}} a commenté {{whiteboardTitle}} : {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Approbation demandée",
+					"content": "{{actorName}} vous demande d'approuver {{taskTitle}}",
+					"contentWithReason": "{{actorName}} vous demande d'approuver {{taskTitle}} : {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Approbation accordée",
+					"titleRejected": "Approbation refusée",
+					"titleChangesRequested": "Modifications demandées",
+					"contentApproved": "Votre demande d'approbation pour {{taskTitle}} a été approuvée",
+					"contentRejected": "Votre demande d'approbation pour {{taskTitle}} a été refusée",
+					"contentChangesRequested": "Des modifications ont été demandées sur {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4108,6 +4586,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} ने टिप्पणी की",
 					"content": "{{commenterName}} ने {{whiteboardTitle}} पर टिप्पणी की: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "स्वीकृति का अनुरोध",
+					"content": "{{actorName}} ने आपसे {{taskTitle}} को स्वीकृत करने को कहा",
+					"contentWithReason": "{{actorName}} ने आपसे {{taskTitle}} को स्वीकृत करने को कहा: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "स्वीकृति दी गई",
+					"titleRejected": "स्वीकृति अस्वीकार हुई",
+					"titleChangesRequested": "बदलाव माँगे गए",
+					"contentApproved": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध स्वीकृत हुआ",
+					"contentRejected": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध अस्वीकार हुआ",
+					"contentChangesRequested": "{{taskTitle}} में बदलाव माँगे गए"
 				}
 			},
 			"reminderLeadTime": {
@@ -4256,6 +4747,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} berkomentar",
 					"content": "{{commenterName}} berkomentar di {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Permintaan persetujuan",
+					"content": "{{actorName}} meminta Anda menyetujui {{taskTitle}}",
+					"contentWithReason": "{{actorName}} meminta Anda menyetujui {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Persetujuan diberikan",
+					"titleRejected": "Persetujuan ditolak",
+					"titleChangesRequested": "Perubahan diminta",
+					"contentApproved": "Permintaan persetujuan Anda untuk {{taskTitle}} disetujui",
+					"contentRejected": "Permintaan persetujuan Anda untuk {{taskTitle}} ditolak",
+					"contentChangesRequested": "Perubahan diminta pada {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4405,6 +4909,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} ha commentato",
 					"content": "{{commenterName}} ha commentato {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Approvazione richiesta",
+					"content": "{{actorName}} ti ha chiesto di approvare {{taskTitle}}",
+					"contentWithReason": "{{actorName}} ti ha chiesto di approvare {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Approvazione concessa",
+					"titleRejected": "Approvazione rifiutata",
+					"titleChangesRequested": "Modifiche richieste",
+					"contentApproved": "La tua richiesta di approvazione per {{taskTitle}} è stata approvata",
+					"contentRejected": "La tua richiesta di approvazione per {{taskTitle}} è stata rifiutata",
+					"contentChangesRequested": "Sono state richieste modifiche a {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4556,6 +5073,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} さんがコメントしました",
 					"content": "{{commenterName}} さんが「{{whiteboardTitle}}」にコメントしました: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "承認の依頼",
+					"content": "{{actorName}} が {{taskTitle}} の承認を依頼しました",
+					"contentWithReason": "{{actorName}} が {{taskTitle}} の承認を依頼しました: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "承認されました",
+					"titleRejected": "承認が却下されました",
+					"titleChangesRequested": "修正の依頼",
+					"contentApproved": "{{taskTitle}} の承認依頼が承認されました",
+					"contentRejected": "{{taskTitle}} の承認依頼が却下されました",
+					"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
 				}
 			},
 			"reminderLeadTime": {
@@ -4701,6 +5231,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}}님이 댓글을 남겼습니다",
 					"content": "{{commenterName}}님이 {{whiteboardTitle}}에 댓글을 남겼습니다: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "승인 요청",
+					"content": "{{actorName}}님이 {{taskTitle}} 승인을 요청했습니다",
+					"contentWithReason": "{{actorName}}님이 {{taskTitle}} 승인을 요청했습니다: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "승인됨",
+					"titleRejected": "승인 거절됨",
+					"titleChangesRequested": "수정 요청됨",
+					"contentApproved": "{{taskTitle}}에 대한 승인 요청이 승인되었습니다",
+					"contentRejected": "{{taskTitle}}에 대한 승인 요청이 거절되었습니다",
+					"contentChangesRequested": "{{taskTitle}}에 수정이 요청되었습니다"
 				}
 			},
 			"reminderLeadTime": {
@@ -4848,6 +5391,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} коментираше",
 					"content": "{{commenterName}} коментираше на {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Побарано одобрување",
+					"content": "{{actorName}} побара од тебе да одобриш {{taskTitle}}",
+					"contentWithReason": "{{actorName}} побара од тебе да одобриш {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Одобрувањето е дадено",
+					"titleRejected": "Одобрувањето е одбиено",
+					"titleChangesRequested": "Побарани се промени",
+					"contentApproved": "Твоето барање за одобрување на {{taskTitle}} е одобрено",
+					"contentRejected": "Твоето барање за одобрување на {{taskTitle}} е одбиено",
+					"contentChangesRequested": "Побарани се промени на {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4998,6 +5554,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} heeft gereageerd",
 					"content": "{{commenterName}} heeft gereageerd op {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Goedkeuring gevraagd",
+					"content": "{{actorName}} vroeg je om {{taskTitle}} goed te keuren",
+					"contentWithReason": "{{actorName}} vroeg je om {{taskTitle}} goed te keuren: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Goedkeuring verleend",
+					"titleRejected": "Goedkeuring afgewezen",
+					"titleChangesRequested": "Wijzigingen gevraagd",
+					"contentApproved": "Je goedkeuringsverzoek voor {{taskTitle}} is goedgekeurd",
+					"contentRejected": "Je goedkeuringsverzoek voor {{taskTitle}} is afgewezen",
+					"contentChangesRequested": "Er zijn wijzigingen gevraagd voor {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5152,6 +5721,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} dodał komentarz",
 					"content": "{{commenterName}} skomentował tablicę {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Prośba o zatwierdzenie",
+					"content": "{{actorName}} prosi Cię o zatwierdzenie zadania {{taskTitle}}",
+					"contentWithReason": "{{actorName}} prosi Cię o zatwierdzenie zadania {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Zatwierdzono",
+					"titleRejected": "Odrzucono zatwierdzenie",
+					"titleChangesRequested": "Poproszono o zmiany",
+					"contentApproved": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została zatwierdzona",
+					"contentRejected": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została odrzucona",
+					"contentChangesRequested": "Poproszono o zmiany w zadaniu {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5310,6 +5892,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} comentou",
 					"content": "{{commenterName}} comentou em {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Aprovação solicitada",
+					"content": "{{actorName}} pediu que você aprove {{taskTitle}}",
+					"contentWithReason": "{{actorName}} pediu que você aprove {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Aprovação concedida",
+					"titleRejected": "Aprovação rejeitada",
+					"titleChangesRequested": "Alterações solicitadas",
+					"contentApproved": "Seu pedido de aprovação para {{taskTitle}} foi aprovado",
+					"contentRejected": "Seu pedido de aprovação para {{taskTitle}} foi rejeitado",
+					"contentChangesRequested": "Foram solicitadas alterações em {{taskTitle}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5467,6 +6062,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} оставил комментарий",
 					"content": "{{commenterName}} прокомментировал доску «{{whiteboardTitle}}»: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Запрос на утверждение",
+					"content": "{{actorName}} просит вас утвердить «{{taskTitle}}»",
+					"contentWithReason": "{{actorName}} просит вас утвердить «{{taskTitle}}»: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Утверждено",
+					"titleRejected": "Утверждение отклонено",
+					"titleChangesRequested": "Запрошены изменения",
+					"contentApproved": "Ваш запрос на утверждение «{{taskTitle}}» одобрен",
+					"contentRejected": "Ваш запрос на утверждение «{{taskTitle}}» отклонён",
+					"contentChangesRequested": "По «{{taskTitle}}» запрошены изменения"
 				}
 			},
 			"reminderLeadTime": {
@@ -5623,6 +6231,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} yorum yaptı",
 					"content": "{{commenterName}}, {{whiteboardTitle}} beyaz tahtasına yorum yaptı: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Onay istendi",
+					"content": "{{actorName}}, {{taskTitle}} için onayınızı istedi",
+					"contentWithReason": "{{actorName}}, {{taskTitle}} için onayınızı istedi: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Onay verildi",
+					"titleRejected": "Onay reddedildi",
+					"titleChangesRequested": "Değişiklik istendi",
+					"contentApproved": "{{taskTitle}} için onay isteğiniz onaylandı",
+					"contentRejected": "{{taskTitle}} için onay isteğiniz reddedildi",
+					"contentChangesRequested": "{{taskTitle}} üzerinde değişiklik istendi"
 				}
 			},
 			"reminderLeadTime": {
@@ -5777,6 +6398,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} залишив коментар",
 					"content": "{{commenterName}} прокоментував дошку «{{whiteboardTitle}}»: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Запит на погодження",
+					"content": "{{actorName}} просить вас погодити {{taskTitle}}",
+					"contentWithReason": "{{actorName}} просить вас погодити {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Погодження надано",
+					"titleRejected": "Погодження відхилено",
+					"titleChangesRequested": "Запитано зміни",
+					"contentApproved": "Ваш запит на погодження {{taskTitle}} схвалено",
+					"contentRejected": "Ваш запит на погодження {{taskTitle}} відхилено",
+					"contentChangesRequested": "Щодо {{taskTitle}} запитано зміни"
 				}
 			},
 			"reminderLeadTime": {
@@ -5931,6 +6565,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} đã bình luận",
 					"content": "{{commenterName}} đã bình luận về {{whiteboardTitle}}: {{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "Yêu cầu phê duyệt",
+					"content": "{{actorName}} đã nhờ bạn phê duyệt {{taskTitle}}",
+					"contentWithReason": "{{actorName}} đã nhờ bạn phê duyệt {{taskTitle}}: {{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "Đã được phê duyệt",
+					"titleRejected": "Phê duyệt bị từ chối",
+					"titleChangesRequested": "Yêu cầu chỉnh sửa",
+					"contentApproved": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã được chấp thuận",
+					"contentRejected": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã bị từ chối",
+					"contentChangesRequested": "{{taskTitle}} được yêu cầu chỉnh sửa"
 				}
 			},
 			"reminderLeadTime": {
@@ -6076,6 +6723,19 @@ const notificationTexts = {
 				"whiteboard_comment": {
 					"title": "{{commenterName}} 发表了评论",
 					"content": "{{commenterName}} 评论了 {{whiteboardTitle}}：{{commentPreview}}"
+				},
+				"task_approval_requested": {
+					"title": "审批请求",
+					"content": "{{actorName}} 请你审批 {{taskTitle}}",
+					"contentWithReason": "{{actorName}} 请你审批 {{taskTitle}}：{{reason}}"
+				},
+				"task_approval_resolved": {
+					"titleApproved": "审批已通过",
+					"titleRejected": "审批被拒绝",
+					"titleChangesRequested": "要求修改",
+					"contentApproved": "你对 {{taskTitle}} 的审批请求已通过",
+					"contentRejected": "你对 {{taskTitle}} 的审批请求被拒绝",
+					"contentChangesRequested": "{{taskTitle}} 被要求修改"
 				}
 			},
 			"reminderLeadTime": {

@@ -67,6 +67,12 @@ export type TemplateApplyOptions = {
   canCreateLabels: boolean;
   /** Write the sample tasks (task:create was checked). */
   sampleData: boolean;
+  /** Write the recurring tasks (asked for, and task:create holds). */
+  recurringTasks: boolean;
+  /** Set when recurring tasks were asked for but may not be written. */
+  recurringSkipReason?: "permission";
+  /** The creator's anchor date (YYYY-MM-DD) for a template that has one. */
+  anchorDate?: string;
   /** Keep only the first sample tasks (workspace starters). */
   maxSampleTasks?: number;
 };
@@ -199,6 +205,9 @@ export async function createProjectInTransaction(
       prepared: template.prepared,
       canCreateLabels: template.canCreateLabels,
       sampleData: template.sampleData,
+      recurringTasks: template.recurringTasks,
+      recurringSkipReason: template.recurringSkipReason,
+      anchorDate: template.anchorDate,
       maxSampleTasks: template.maxSampleTasks,
       today: clock.today,
       timeZone: clock.timeZone,
@@ -206,7 +215,7 @@ export async function createProjectInTransaction(
     return {
       project: {
         ...createdProject,
-        lastTaskNumber: result.sampleTaskIds.length,
+        lastTaskNumber: result.taskCount,
         template: result.applied,
       },
       labelsInserted: result.labelsInserted,

@@ -3,7 +3,7 @@ title: Task Templates
 description: Start recurring kinds of work from a project template, and start new projects from an existing one
 ---
 
-A task template is a starting point for a new task: a title pattern, a description, a status, a priority, labels, assignees, an estimate and an optional sub-task checklist. Templates are optional. A project without templates looks and works exactly as before.
+A task template is a starting point for a new task: a title pattern, a description, a status, a priority, labels, assignees, an estimate, an optional sub-task checklist and an optional repeat. Templates are optional. A project without templates looks and works exactly as before.
 
 ## Manage templates
 
@@ -38,6 +38,10 @@ If a label is deleted, a member leaves the workspace, a column is removed or the
 **In quick add:** type a title in the quick add bar, open the template menu at the end of the bar and pick a template. The task is created right away in that column, with the template's values and sub-tasks.
 
 Creating a task from a template needs permission to create tasks. Its sub-tasks also need permission to update tasks; without it, the checklist is left out.
+
+**Repeat:** pick **Repeats** in the template to make every task created from it [repeat](/core/functional/repeating-tasks) daily, weekly, monthly or yearly, counted from the task's due date. Templates from the built-in project templates can carry a fuller rule, for example monthly on working days with the checklist restarted each time; the dialog shows it and keeps it unless you pick another frequency. The create dialog shows "Repeats …" under the template's sub-tasks. Making the task repeat needs permission to update tasks: in the create dialog the task is then made once, and `POST /task-template/{id}/apply` refuses with 403.
+
+**Field values:** templates from the built-in project templates can also fill [custom fields](/core/functional/custom-fields), such as a defect type. The values are kept when you edit the template, and a value whose field was deleted or no longer fits it is left out.
 
 ## Start a project from an existing one
 

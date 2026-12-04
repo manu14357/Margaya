@@ -8,9 +8,22 @@
 // Type-only imports: the catalog route and tests import this cheaply.
 
 import type { BoardTemplateId } from "@margaya/whiteboard";
-import type { NOTIFY_ROLES } from "../automation-rule/vocabulary";
+import type {
+  ACKNOWLEDGE_WHEN,
+  APPROVAL_OUTCOMES,
+  CREATE_TASK_LINKS,
+  CUSTOM_FIELD_OPS,
+  NOTIFY_ROLES,
+  NUMBER_OPS,
+  SCHEDULE_REPEATS,
+  TIME_UNITS,
+} from "../automation-rule/vocabulary";
 import type { CreatableColumnGroup } from "../column/groups";
 import type { EstimateType } from "../estimate/types";
+import type {
+  InspectionFollowUpMode,
+  InspectionItemKind,
+} from "../inspection/types";
 import type { ModuleStatus } from "../module/types";
 import type { ProjectFeature } from "../project/features";
 import type { VALID_PRIORITIES } from "../task/validate-task-fields";
@@ -36,7 +49,7 @@ export type TextKey = `projectTemplates:${string}`;
 /** Stable forever; kebab-case; never reused after retirement. */
 export type TemplateId = string;
 
-/** The 17 gallery categories (plans/.../03-templates/categories/*.md). */
+/** The gallery categories (plans/.../03-templates/categories/*.md). */
 export const CATEGORY_IDS = [
   "software-development",
   "service-management",
@@ -51,6 +64,8 @@ export const CATEGORY_IDS = [
   "legal",
   "sales",
   "operations",
+  "manufacturing",
+  "warehouse-logistics",
   "facilities",
   "analytics",
   "nonprofit",
@@ -126,8 +141,33 @@ export type ProjectTemplate = {
   pages?: readonly PageDef[];
   pageTemplates?: readonly PageTemplateDef[];
   whiteboards?: readonly WhiteboardDef[];
+  /** Pass/fail checklists (needs inspections on); recurring tasks run them. */
+  inspectionChecklists?: readonly InspectionChecklistDef[];
+  /**
+   * A date the create flow asks for (a launch, a go-live, a peak start).
+   * Sample and recurring task dates count from it instead of from today.
+   */
+  anchorDate?: AnchorDateDef;
+  /**
+   * Real repeating tasks (maintenance rounds, weekly reviews), written with
+   * task:create whether or not example tasks are asked for. The request may
+   * leave them out (`template.recurringTasks: false`).
+   */
+  recurringTasks?: readonly RecurringTaskDef[];
   /** Written only with `template.sampleData: true` and task:create. */
   sample?: SampleDataDef;
+};
+
+// ---------------------------------------------------------------------------
+// Anchor date (asked for at creation)
+
+export type AnchorDateDef = {
+  /** The question, e.g. "Launch date". At most 60 characters. */
+  label: TextKey;
+  /** One line under the date input. At most 200 characters. */
+  hint?: TextKey;
+  /** The suggested date, in days from today: 0-730. */
+  defaultInDays: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -140,6 +180,14 @@ export type ProjectTemplate = {
  */
 export type ProjectFeatureFlags = Partial<Record<ProjectFeature, boolean>>;
 
+/**
+ * Switches added after the gallery was written: a template may leave them
+ * out (off) and states them only to turn them on (inspection checklists).
+ */
+export const OPTIONAL_TEMPLATE_FEATURES = ["inspections"] as const;
+export type OptionalTemplateFeature =
+  (typeof OPTIONAL_TEMPLATE_FEATURES)[number];
+
 export type ProjectSetup = {
   /** project.description (plain text). */
   description?: TextKey;
@@ -149,7 +197,8 @@ export type ProjectSetup = {
    * what the story needs is on. The checker also enforces pairings (views
    * need views, an intake form needs intake, an estimate needs estimates...).
    */
-  features: Record<ProjectFeature, boolean>;
+  features: Record<Exclude<ProjectFeature, OptionalTemplateFeature>, boolean> &
+    Partial<Record<OptionalTemplateFeature, boolean>>;
   /** project.leadUserId. */
   lead?: PersonToken;
   /** project.defaultAssigneeUserId (new tasks without assignees get it). */
@@ -170,6 +219,14 @@ export type ColumnDef = {
   /** A name from the column icon picker; omitted = the group's icon. */
   icon?: string;
   color?: string;
+  /**
+   * Tasks enter only with a current approved approval record (column
+   * `requires_approval`). Never the entry column, and nothing the template
+   * writes or moves lands in it.
+   */
+  requiresApproval?: boolean;
+  /** Completed or cancelled columns only: their tasks are read-only. */
+  locksTasks?: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -212,6 +269,30 @@ export type CustomFieldDef =
       options: readonly { key: string; label: TextKey }[];
       /** An option key; resolved to that option's text. */
       defaultOption?: string;
+    })
+  | (FieldBase & {
+      type: "multi_select";
+      /** 1-200 options, as for a dropdown. */
+      options: readonly { key: string; label: TextKey }[];
+      /** Option keys; resolved to their texts. */
+      defaultOptions?: readonly string[];
+    })
+  /** Members who can see the project; never required, no default. */
+  | (FieldBase & { type: "person" })
+  | (FieldBase & {
+      type: "url";
+      /** An http or https address; not translated. */
+      defaultValue?: string;
+    })
+  /** A date and time; no default in a template. */
+  | (FieldBase & { type: "datetime" })
+  | (FieldBase & {
+      type: "formula";
+      /**
+       * The expression tree of custom-field/formula.ts, naming fields of
+       * this template as `{ type: "field", fieldKey }`. Never required.
+       */
+      expression: Record<string, unknown>;
     });
 
 // ---------------------------------------------------------------------------
@@ -265,6 +346,10 @@ export type TaskTemplateDef = {
   estimateValue?: string;
   /** At most 50 sub-task titles, each 1-500 characters. */
   subtasks?: readonly TextKey[];
+  /** Field values every task made from it starts with (as sample tasks). */
+  customFields?: Readonly<Record<FieldKey, string>>;
+  /** Tasks made from it repeat (needs task:update when used). */
+  recurrence?: TemplateRecurrence;
 };
 
 // ---------------------------------------------------------------------------
@@ -397,6 +482,7 @@ export type ViewDef = {
 
 /** May use only {{task.title}}, {{task.key}}, {{task.status}},
  *  {{task.priority}}, {{task.dueDate}}, {{project.name}}, {{rule.name}},
+ *  {{change.field}}, {{change.from}}, {{change.to}}, {{today}},
  *  kept verbatim in every locale. */
 export type TemplateText = TextKey;
 
@@ -414,7 +500,41 @@ export type TemplateTrigger =
   | { type: "comment_added" }
   /** Without people: any assignee. */
   | { type: "assignee_added" | "assignee_removed" }
-  | { type: "moved_to_module"; modules?: readonly ModuleKey[] };
+  | { type: "moved_to_module"; modules?: readonly ModuleKey[] }
+  | {
+      type: "custom_field_changed";
+      /** Resolved to fieldId; left out: any field. */
+      fieldKey?: FieldKey;
+      /** Dropdown or multi-select option key (multi-select: when it is
+       *  added), "true"/"false", or a number as text. */
+      to?: string;
+      /** A number field only. */
+      crosses?: { op: (typeof NUMBER_OPS)[number]; value: number };
+    }
+  | {
+      /** In the workspace's time zone. */
+      type: "schedule";
+      repeat: (typeof SCHEDULE_REPEATS)[number];
+      /** HH:MM, daily/weekdays/weekly. */
+      time?: string;
+      /** weekly: 0 = Sunday. */
+      days?: readonly number[];
+      /** hours: 1,2,3,4,6,8,12; minutes: 5,10,15,20,30. */
+      every?: number;
+      /** project: once a run, create_task only. */
+      target?: "tasks" | "project";
+    }
+  | {
+      type: "not_started_within";
+      /** 1-10080. */
+      minutes: number;
+      until?: (typeof ACKNOWLEDGE_WHEN)[number];
+    }
+  | {
+      type: "approval_resolved";
+      /** Left out: any outcome. */
+      outcomes?: readonly (typeof APPROVAL_OUTCOMES)[number][];
+    };
 // moved_to_cycle is excluded: templates create no lasting cycles.
 
 export type TemplateCondition =
@@ -438,9 +558,22 @@ export type TemplateCondition =
       field: "custom_field";
       /** Resolved to fieldId. */
       fieldKey: FieldKey;
-      op: "equals" | "not_equals";
-      /** Dropdown option key, "true"/"false", or a number as text. */
-      value: string;
+      /** Each operator fits some field types (automation-rule/
+       *  field-compare.ts). before/after take absolute dates, so templates
+       *  use within_next/within_last instead. */
+      op: Exclude<(typeof CUSTOM_FIELD_OPS)[number], "before" | "after">;
+      /** Dropdown option key, "true"/"false", or a number as text; the
+       *  lower bound for between; not used by empty/not_empty. */
+      value?: string;
+      /** between: the upper bound, a number as text. */
+      to?: string;
+      /** contains_any/all/none: multi-select option keys (never people). */
+      values?: readonly string[];
+      /** within_next/within_last: 1-3650 units. */
+      amount?: number;
+      unit?: (typeof TIME_UNITS)[number];
+      /** The value before the change (custom_field_changed rules only). */
+      previous?: boolean;
     };
 
 export type TemplateConditionGroup = {
@@ -473,8 +606,24 @@ export type TemplateAction =
       roles: readonly (typeof NOTIFY_ROLES)[number][];
       /** At most 500. */
       message?: TemplateText;
+    }
+  /** In the template's own project only; nobody assigned. */
+  | {
+      type: "create_task";
+      /** At most 200. */
+      title: TemplateText;
+      /** At most 5000. */
+      description?: TemplateText;
+      /** Left out: the first open column. */
+      column?: ColumnKey;
+      priority?: Priority;
+      /** 0-365. */
+      dueInDays?: number;
+      labels?: readonly LabelKey[];
+      link?: (typeof CREATE_TASK_LINKS)[number];
     };
-// run_agent and move_to_cycle are excluded; notify.userIds is excluded.
+// run_agent and move_to_cycle are excluded; notify.userIds and
+// notify.workspaceRoles are excluded; create_task stays in the project.
 
 export type AutomationRuleDef = {
   /** 1-120. */
@@ -592,9 +741,60 @@ export type WhiteboardDef = {
 };
 
 // ---------------------------------------------------------------------------
+// Inspection checklists (createChecklistBody; needs inspections on)
+
+export type InspectionItemDef = {
+  /** The item's stable id: [a-z][a-z0-9-]*, unique in its checklist
+   *  (section keys included). */
+  key: string;
+  kind: InspectionItemKind;
+  /** At most 300. */
+  label: TextKey;
+  /** At most 1000. */
+  help?: TextKey;
+  required?: boolean;
+  /** pass_fail and number only. */
+  photoOnFail?: boolean;
+  critical?: boolean;
+  /** 0-100, default 1; pass_fail and number only. */
+  weight?: number;
+  /** number only: the accepted range (inclusive). */
+  min?: number;
+  max?: number;
+  /** number only; at most 20 characters. */
+  unit?: TextKey;
+};
+
+export type InspectionSectionDef = {
+  key: string;
+  /** At most 200. */
+  title?: TextKey;
+  items: readonly InspectionItemDef[];
+};
+
+export type InspectionChecklistDef = {
+  key: string;
+  /** 1-200; unique in the template. */
+  name: TextKey;
+  /** At most 5000. */
+  description?: TextKey;
+  /** 0-100, default 100 (any failed item fails the inspection). */
+  passScore?: number;
+  /** Default "manual". Follow-ups land in the project's entry column. */
+  followUpMode?: InspectionFollowUpMode;
+  /** 0-365. */
+  followUpDueDays?: number;
+  /** At most 30 sections and 200 items. */
+  sections: readonly InspectionSectionDef[];
+};
+// followUpProjectId and followUpAssigneeId are excluded: a template knows
+// no other project and no person but the creator.
+
+// ---------------------------------------------------------------------------
 // Sample data (only with template.sampleData and task:create)
 
-export type SampleRecurrence = {
+/** A repeat rule as setTaskRecurrenceBody takes it, without an end. */
+export type TemplateRecurrence = {
   frequency: "daily" | "weekly" | "monthly" | "yearly";
   /** 1-365, default 1. */
   interval?: number;
@@ -602,8 +802,58 @@ export type SampleRecurrence = {
   weekdays?: readonly (0 | 1 | 2 | 3 | 4 | 5 | 6)[];
   /** Monthly or yearly, 1-31. */
   monthDay?: number;
+  /** Monthly or yearly with monthWeekday: the 1st-4th or last (-1). */
+  monthWeek?: 1 | 2 | 3 | 4 | -1;
+  monthWeekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** An occurrence on a non-working day lands on the next working day. */
+  skipNonWorkingDays?: boolean;
+  /** The next instance gets an open copy of the sub-tasks. */
+  resetSubtasks?: boolean;
   /** Default "completion". */
   trigger?: "completion" | "schedule";
+};
+
+export type SampleRecurrence = TemplateRecurrence;
+
+/**
+ * A real task with a repeat rule that the template installs (not an example:
+ * "remove example tasks" leaves it). Its first instance is due `dueInDays`
+ * after the anchor date (or today).
+ */
+export type RecurringTaskDef = {
+  key: string;
+  /** 1-500 characters. */
+  title: TextKey;
+  /** Markdown. */
+  description?: TextKey;
+  /** An open column; omitted = the entry column. */
+  column?: ColumnKey;
+  /** Default "no-priority". */
+  priority?: Priority;
+  labels?: readonly LabelKey[];
+  /** Omitted: unassigned. */
+  assignee?: PersonToken;
+  /**
+   * What startInDays and dueInDays count from: the anchor date (default; today
+   * without one) or today, e.g. a weekly meeting that runs until the anchor.
+   */
+  countFrom?: "anchor" | "today";
+  /** -365..365 days; at most dueInDays. */
+  startInDays?: number;
+  dueInDays: number;
+  customFields?: Readonly<Record<FieldKey, string>>;
+  /** At most 20; with `recurrence.resetSubtasks` each instance restarts them. */
+  subtasks?: readonly TextKey[];
+  /**
+   * Keys of `inspectionChecklists`: the first instance starts with a pending
+   * run of each, and every next instance gets a fresh one.
+   */
+  inspections?: readonly string[];
+  recurrence: TemplateRecurrence & {
+    /** The series ends this many days after the anchor, else today
+     *  (-365..3650, after the first due date). */
+    endInDays?: number;
+  };
 };
 
 export type SampleTaskDef = {
@@ -618,7 +868,8 @@ export type SampleTaskDef = {
   labels?: readonly LabelKey[];
   /** Omitted: unassigned (the default assignee does not apply to samples). */
   assignee?: PersonToken;
-  /** Days from today in the workspace time zone; start <= due. -365..365. */
+  /** Days from the anchor date (else today) in the workspace time zone;
+   *  start <= due. -365..365. */
   startInDays?: number;
   dueInDays?: number;
   isMilestone?: boolean;
@@ -677,7 +928,11 @@ export type WorkspaceStarter = {
 // ---------------------------------------------------------------------------
 // The applied result returned by POST /project
 
-export type SkippedKind = "label" | "pageTemplate" | "automationRule";
+export type SkippedKind =
+  | "label"
+  | "pageTemplate"
+  | "automationRule"
+  | "recurringTask";
 export type SkipReason = "permission" | "limit" | "deleting";
 
 export type AppliedTemplate = {
@@ -685,5 +940,8 @@ export type AppliedTemplate = {
   version: number;
   locale: string;
   sampleTaskCount: number;
+  recurringTaskCount: number;
+  /** The date sample and recurring task dates counted from; null without one. */
+  anchorDate: string | null;
   skipped: { kind: SkippedKind; key: string; reason: SkipReason }[];
 };

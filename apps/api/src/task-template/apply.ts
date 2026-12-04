@@ -1,18 +1,53 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
-import { columnTable, projectTable } from "../database/schema";
+import {
+  columnTable,
+  customFieldDefinitionTable,
+  projectTable,
+} from "../database/schema";
 import createLabel from "../label/controllers/create-label";
 import { projectDefaultAssignee } from "../project/people";
 import createTask from "../task/controllers/create-task";
 import { entryColumn } from "../task/scope";
+import { validateCustomFieldValue } from "../task/validate-task-fields";
+import { setTaskRecurrence } from "../task-recurrence/rules";
 import { applyTitlePattern, getTemplate, templateScope } from "./templates";
+
+/** The template's field values that still fit their field (options change). */
+async function currentFieldValues(
+  projectId: string,
+  values: Record<string, string>,
+) {
+  if (Object.keys(values).length === 0) return [];
+  const fields = await db
+    .select({
+      id: customFieldDefinitionTable.id,
+      name: customFieldDefinitionTable.name,
+      type: customFieldDefinitionTable.type,
+      options: customFieldDefinitionTable.options,
+    })
+    .from(customFieldDefinitionTable)
+    .where(eq(customFieldDefinitionTable.projectId, projectId));
+  return fields.flatMap((field) => {
+    const value = values[field.id];
+    if (value === undefined || value.trim() === "") return [];
+    const problem = validateCustomFieldValue(
+      value,
+      field.type as "number" | "boolean" | "date" | "dropdown",
+      field.name,
+      field.options,
+    );
+    return problem ? [] : [{ fieldId: field.id, value }];
+  });
+}
 
 /**
  * Creates a task from a template: its title pattern, description, column,
- * priority, assignees and estimate, then its labels and sub-tasks. The task
- * and each sub-task go through the regular create, so events, activity and
- * notifications are the same as for a task created by hand.
+ * priority, assignees, estimate and field values, then its labels, sub-tasks
+ * and repeat rule. The task and each sub-task go through the regular create,
+ * so events, activity and notifications are the same as for a task created
+ * by hand.
  */
 export async function applyTemplate({
   templateId,
@@ -25,7 +60,7 @@ export async function applyTemplate({
   title?: string;
   status?: string;
   userId: string;
-  /** task:update, which linking sub-tasks under the new task needs. */
+  /** task:update, which sub-tasks and a repeat rule on the new task need. */
   canLinkSubtasks: boolean;
 }) {
   const scope = await templateScope(templateId);
@@ -34,6 +69,11 @@ export async function applyTemplate({
   if (template.subtasks.length > 0 && !canLinkSubtasks) {
     throw new HTTPException(403, {
       message: "Creating sub-tasks needs the task:update permission",
+    });
+  }
+  if (template.recurrence && !canLinkSubtasks) {
+    throw new HTTPException(403, {
+      message: "A repeating task needs the task:update permission",
     });
   }
 
@@ -79,6 +119,10 @@ export async function applyTemplate({
     estimatePointId: project?.estimatesEnabled
       ? template.estimatePointId
       : null,
+    customFields: await currentFieldValues(
+      scope.projectId,
+      template.customFieldValues,
+    ),
   });
 
   for (const label of template.labels) {
@@ -102,6 +146,14 @@ export async function applyTemplate({
       parentId: task.id,
     });
     subtaskIds.push(subtask.id);
+  }
+
+  if (template.recurrence) {
+    await setTaskRecurrence({
+      taskId: task.id,
+      userId,
+      input: template.recurrence,
+    });
   }
 
   return { ...task, subtaskIds };

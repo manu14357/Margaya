@@ -3,7 +3,7 @@ title: Template Catalog
 description: Every built-in project template by category, with its statuses, views, fields and features
 ---
 
-Margaya has 52 built-in project templates: **Blank project** and 51 templates for a particular kind of work. Pick one when you [create a project](/core/functional/templates/create-a-project). This page lists them by gallery category, with what each one sets up.
+Margaya has 71 built-in project templates: **Blank project** and 70 templates for a particular kind of work. Pick one when you [create a project](/core/functional/templates/create-a-project). This page lists them by gallery category, with what each one sets up.
 
 ## Before you pick
 
@@ -11,7 +11,7 @@ Margaya has 52 built-in project templates: **Blank project** and 51 templates fo
 - **Text comes in your language.** Status names, views, fields, pages and example tasks are written in the language you use Margaya in when you create the project. Switching language later doesn't rename them.
 - **Labels are workspace-wide.** [Labels](/core/functional/manage-workspace-labels) belong to the whole workspace, so a template reuses a label that already has the same name. Labels that don't exist yet are created only if you may create labels (Members, Admins and Owners can); otherwise they are skipped and the dialog tells you.
 - **Request forms start switched off.** Templates marked "a request form (switched off)" prepare a [public request form](/core/functional/intake#share-a-public-request-form) with a heading, text and fields, but nobody can open it until someone with the **project:share** permission turns on **Open the form**.
-- **Some templates start restricted.** **HR service desk**, **Recruitment**, **Employee reviews**, **Finance service desk**, **Legal request desk** and **IP infringement** preselect **Restricted** under **Privacy**, because they hold people's or confidential details. You can switch to **Open** before you create the project. See [Restricted projects](/core/functional/restricted-projects).
+- **Some templates start restricted.** **HR service desk**, **Recruitment**, **Employee reviews**, **Finance service desk**, **Legal request desk**, **IP infringement** and **Safety incidents and near misses** preselect **Restricted** under **Privacy**, because they hold people's, health or confidential details. You can switch to **Open** before you create the project. See [Restricted projects](/core/functional/restricted-projects).
 - **Only the features a template needs are on.** "Features on" lists the switches a template turns on; the rest start off. Turn any of them on or off in **Set up**, or later under [project features](/core/functional/project-features-and-column-groups). The **AI** switch only applies when AI is turned on for the instance and the workspace.
 - **Example tasks are optional.** They are added only when you turn on **Add example tasks**, and you can [remove them in one go](/core/functional/templates/create-a-project#remove-the-example-tasks).
 
@@ -365,6 +365,8 @@ Learn Margaya by doing, in eight short stops.
 - **Features on:** Cycles, Modules, Views, Pages, Whiteboards, Estimates
 - **Also:** 1 automation rule, 1 task template, 9 example tasks, suggested key `TOUR`
 
+Also in Product management: [Engineering changes](#engineering-changes), [Product launch (stage-gate, APQP)](#product-launch-stage-gate-apqp).
+
 ## Marketing
 
 Plan, produce and ship marketing work, from a single post to a full launch.
@@ -490,13 +492,13 @@ Alerts, incidents and changes, handled the same way every time.
 - **Features on:** Views, Pages, Intake
 - **Also:** a request form (switched off), 4 automation rules, 3 task templates, 6 example tasks, suggested key `OPS`
 
-Also in IT: [General service desk](#general-service-desk), [IT service desk](#it-service-desk), [IT service management](#it-service-management).
+Also in IT: [General service desk](#general-service-desk), [IT service desk](#it-service-desk), [IT service management](#it-service-management), [Warehouse system go-live](#warehouse-system-go-live).
 
 ## Customer service
 
 Answer customers, route bugs and ideas to the right team, and close the loop.
 
-Templates in Customer service, described under their main category: [Customer support](#customer-support), [Kanban flow](#kanban-flow), [Project management](#project-management), [Scrum sprints](#scrum-sprints), [Task tracking](#task-tracking).
+Templates in Customer service, described under their main category: [Customer support](#customer-support), [Kanban flow](#kanban-flow), [Project management](#project-management), [Scrum sprints](#scrum-sprints), [Task tracking](#task-tracking), [Customer complaints and supplier corrective actions](#customer-complaints-and-supplier-corrective-actions), [Returns and RMA cases](#returns-and-rma-cases).
 
 ## Human resources
 
@@ -651,11 +653,13 @@ Improve a process in small tested steps, then keep the gains with regular checks
 
 - **Statuses:** Ideas, Plan, Do, Check, Act, Standardized, Dropped
 - **Views:** Improvement cycle (board), Results (spreadsheet), Control checks (list)
-- **Fields:** Measure, Baseline, Target, Result
+- **Fields:** Measure, Baseline, Target, Result, Kind (improvement, kaizen event or idea)
 - **Labels:** Quality, Safety, Cost, Speed, Control check
-- **Pages:** Standard work, Improvement log
-- **Features on:** Views, Pages
-- **Also:** 2 automation rules, 2 task templates, 6 example tasks, suggested key `PDCA`
+- **Pages:** Standard work, Improvement log, Kaizen events and ideas
+- **Features on:** Views, Pages, Intake
+- **Also:** an idea form (switched off), 4 automation rules, 3 task templates, 6 example tasks, suggested key `PDCA`
+
+For a kaizen event, use the **Kaizen event** task template: its checklist runs from the charter two weeks ahead to the report-out. Moving the event to **Standardized** adds a 30-day follow-up and a 90-day sustain check as linked control checks. Turn on the request form, **Suggest an improvement**, to collect ideas from anyone; each one lands in **Ideas** with a due date a week out.
 
 ### Procurement
 
@@ -669,13 +673,330 @@ From "we need this" to paid in full, with every purchase approved, ordered, rece
 - **Features on:** Views, Pages, Intake
 - **Also:** a request form (switched off), 3 automation rules, 2 task templates, 7 example tasks, suggested key `PUR`
 
-Also in Operations: [Requests for engineering](#requests-for-engineering), [IT assets](#it-assets), [IT operations](#it-operations), [RFP process](#rfp-process).
+Also in Operations: [Requests for engineering](#requests-for-engineering), [IT assets](#it-assets), [IT operations](#it-operations), [RFP process](#rfp-process), [Audits and findings](#audits-and-findings), [Receiving exceptions and freight claims](#receiving-exceptions-and-freight-claims), [3PL client onboarding](#3pl-client-onboarding), [Corrective actions (8D)](#corrective-actions-8d), [Tier meetings and shift handover](#tier-meetings-and-shift-handover), [Plant shutdown and turnaround](#plant-shutdown-and-turnaround), [Cycle counts and variance investigations](#cycle-counts-and-variance-investigations), [Peak season readiness](#peak-season-readiness), [New site launch or relocation](#new-site-launch-or-relocation).
+
+## Manufacturing
+
+Quality, maintenance, engineering changes and product launches for plants.
+
+### Corrective actions (8D)
+
+Contain a problem, find its root cause and prove the fix works before you close it.
+
+- **Statuses:** Raised, Containment, Root cause, Corrective action, Prevent recurrence, Effectiveness check, Closed, Not needed
+- **Views:** Corrective action board (board), Overdue (list), By source (spreadsheet), Effectiveness checks (calendar)
+- **Fields:** Source, Severity, Root cause category, Effectiveness, Reference
+- **Labels:** Customer 8D, Supplier, Repeat, Safety
+- **Pages:** How we run an 8D, Root-cause tools; page template 8D report
+- **Whiteboards:** Cause map (a [fishbone](/core/functional/whiteboards/create-and-organize#start-from-a-template))
+- **Repeating tasks:** Monthly corrective action review, Quarterly nonconformance trend review
+- **Features on:** Views, Pages, Whiteboards
+- **Also:** 5 automation rules, 2 task templates (**8D investigation** lists every discipline as a sub-task), 6 example tasks, suggested key `CAPA`
+
+A **Customer 8D** gets a one-day containment deadline. Moving a case to **Prevent recurrence** adds sub-tasks to update the process FMEA, control plan and work instruction; moving it to **Effectiveness check** sets a due date 30 days out. A case moved to **Closed** while **Effectiveness** isn't **Effective** goes back to **Root cause** with a comment.
+
+### Nonconformance and material review
+
+Report, contain and decide what to do with parts that don't meet the requirement.
+
+- **Statuses:** Reported, Contained, Material review, Disposition in progress, Closed, Void
+- **Views:** Nonconformance board (board), Material review queue (list), Defects by type (spreadsheet), Held stock (spreadsheet)
+- **Fields:** Part and lot, Defect type, Severity, Disposition, Quantity held
+- **Labels:** Incoming, Customer return, Repeat, Safety
+- **Pages:** How to report and tag nonconforming material, Who may approve which disposition
+- **Repeating tasks:** Weekly material review meeting
+- **Features on:** Views, Pages, Intake
+- **Also:** a request form (switched off), 5 automation rules, 2 task templates, 5 example tasks, suggested key `NCR`
+
+A **Critical** report becomes urgent, due the next day, with a sub-task to quarantine all suspect stock. A **Use as is** or **Repair** disposition adds a sub-task to record the engineering approval, **Return to supplier** adds one to ask the supplier for a corrective action, and the **Repeat** label asks you to open a case in your corrective actions project.
+
+### Engineering changes
+
+Take a change from request through the change board to the day it cuts in.
+
+- **Statuses:** Deferred, Requested, Classifying, Impact review, Change board, Implementing, Released, In effect, Rejected
+- **Views:** Change board (board), Waiting for the board (list), Cut-in calendar (calendar), Change log (spreadsheet)
+- **Fields:** Reason for change, Change class, Effectivity, Old stock, Affected items
+- **Labels:** Emergency, Temporary deviation, Customer approval, Safety
+- **Pages:** Change classification guide, Change board charter and approval matrix, Change notice distribution list
+- **Whiteboards:** Our change process (a flowchart)
+- **Repeating tasks:** Weekly change board meeting
+- **Features on:** Views, Pages, Whiteboards, Intake
+- **Also:** a request form (switched off), 6 automation rules, 2 task templates, 5 example tasks, suggested key `ECO`
+
+Set each change's due date to the day it cuts in. A **Major** or **Customer must be told** change gets a sub-task to record the board decision, moving a change to **Implementing** adds a sub-task for each thing it touches (drawing, bill of materials, routing, work instruction, control plan, suppliers, old stock, training), and **Released** posts the change notice as a comment. Released revisions and bills of materials stay in your own engineering systems.
+
+### Product launch (stage-gate, APQP)
+
+Plan a new product from first idea to start of production, gate by gate.
+
+- **Asks for:** the launch date (start of production); by default about nine months out. Example tasks are planned back from it.
+- **Statuses:** Not started, In progress, Customer review, Approved, Not applicable
+- **Modules:** Preparation, 1 Plan and define, 2 Product design, 3 Process design, 4 Product and process validation, 5 Launch and feedback
+- **Views:** Launch timeline (Gantt), Deliverables by phase (spreadsheet), In customer review (list), Gate calendar (calendar)
+- **Fields:** Deliverable, Part and revision, Gate decision, PPAP level, Evidence link
+- **Labels:** Gate, Customer approval, Safety characteristic
+- **Pages:** Launch charter, Gate criteria, Lessons learned; page template Gate review minutes
+- **Repeating tasks:** Weekly launch team meeting, until a month after the launch date
+- **Features on:** Modules, Views, Pages, Updates (weekly reminder on Fridays)
+- **Also:** 4 automation rules, 3 task templates (the part approval package and first article inspection checklists, and a gate review), 15 example tasks, suggested key `NPI`
+
+Gates are milestones, and each gate's deliverables finish before it. Moving a deliverable to **Customer review** sets its answer due in 10 days, and a gate decided **Go with conditions** gets a sub-task to track each condition.
+
+### Maintenance requests and planned maintenance
+
+Breakdowns, repair requests and planned maintenance rounds on one board.
+
+- **Statuses:** Requested, Scheduled, In progress, Waiting on parts or contractor, Done, Won't fix
+- **Views:** My work (list), Line down now (board), Planned maintenance (calendar), Asset history (spreadsheet)
+- **Fields:** Asset or area, Problem type, Production stopped, Downtime minutes, Parts used
+- **Labels:** Breakdown, Planned, Safety, Contractor
+- **Pages:** Priorities and response targets, Planned maintenance register, Lockout comes first
+- **Repeating tasks:** Clean, inspect and lubricate round (every working day), Weekly compressor check, Monthly battery charger check, Quarterly dock leveller service, Yearly rack inspection. Each one moves off non-working days and restarts its checklist.
+- **Features on:** Views, Pages, Intake, Time tracking
+- **Also:** a request form (switched off), 5 automation rules, 3 task templates (**Planned maintenance job** repeats monthly), 5 example tasks, suggested key `MNT`
+
+**Production stopped** or the **Safety** label makes a job urgent and due today, and a breakdown that stopped production gets a sub-task to write a short 5 Whys. Technicians log their time on each job. A task on this board is never a permit to work: the **Lockout comes first** page says so. Move to a maintenance management system when you need spare-parts stock, meter-based maintenance or a formal asset history.
+
+### Safety incidents and near misses
+
+Blame-free reports of incidents, near misses and hazards, investigated and closed with checked actions. Starts **Restricted**.
+
+- **Statuses:** Reported, Acknowledged, Investigating, Actions in progress, Verifying, Closed, Not an incident
+- **Views:** Open investigations (board), Actions due this week (list), Near misses this month (list), By area (spreadsheet)
+- **Fields:** Event type, Potential severity, Area, Recordable (your team's decision), Root cause category
+- **Labels:** Near miss, Serious potential, Contractor, Report to regulator
+- **Pages:** How to report, What counts as serious, Investigation guide, Toolbox talk topics
+- **Whiteboards:** Cause analysis (a [fishbone](/core/functional/whiteboards/create-and-organize#start-from-a-template))
+- **Repeating tasks:** Weekly safety walk (its checklist restarts each week), Weekly toolbox talk, Monthly safety review
+- **Features on:** Views, Pages, Whiteboards, Intake
+- **Also:** a request form (switched off), 5 automation rules, 2 task templates, 7 example tasks, suggested key `EHS`
+
+The request form, **Report a near miss or hazard**, leaves name and email optional so reports can be anonymous, and asks only where it happened, never about injuries. Because a project has no per-field privacy, keep medical details out of tasks, comments and views; the **How to report** page says so. Margaya does not decide whether an event is recordable or must be reported, and it files nothing: adding **Report to regulator** makes the task urgent and adds a sub-task to check the reporting deadline that applies to you.
+
+### Audits and findings
+
+Your audit program on a calendar, and every finding followed until its fix is checked.
+
+- **Statuses:** Scheduled, Preparing, Auditing, Findings open, Verifying, Closed, Cancelled
+- **Views:** Audit calendar (calendar), Open findings (board), Findings by standard (spreadsheet), Overdue findings (list)
+- **Fields:** Standard, Audit type, Grade, Clause, Fix verified
+- **Labels:** Audit, Finding, Customer audit, Repeat finding
+- **Pages:** Audit program, Management review agenda; page templates Audit checklist and Audit report
+- **Repeating tasks:** Monthly layered process audit, Yearly management review, Yearly certification audit, Yearly customs and security risk reassessment
+- **Features on:** Views, Pages
+- **Also:** 5 automation rules, 2 task templates, 7 example tasks, suggested key `AUD`
+
+Audits and findings are tasks told apart by the **Audit** and **Finding** labels. A finding moved to **Closed** while **Fix verified** is off goes straight back to **Verifying** with a comment asking for evidence. A major finding becomes urgent with a due date 30 days out.
+
+### Tier meetings and shift handover
+
+Short daily meetings at each level, with problems moving up until someone can solve them.
+
+- **Statuses:** Raised, Scheduled, In progress, Waiting for help, Done, Not needed
+- **Views:** Tier board (board), Escalated (list), By category (spreadsheet), Meetings (list), My work (list)
+- **Fields:** Category (safety, quality, delivery, cost, people), Line or area, Help needed from, Countermeasure
+- **Labels:** Tier 1, Tier 2, Tier 3, Safety, Repeat
+- **Pages:** How our tier meetings work, Safety, quality, delivery, cost and people measures; page template Shift handover
+- **Repeating tasks:** Tier 1 meeting, Tier 2 meeting and Tier 3 meeting (every working day, each with the same agenda checklist that restarts), Weekly review of escalations and repeat problems
+- **Features on:** Views, Pages
+- **Also:** 7 automation rules, 2 task templates, 6 example tasks, suggested key `TIER`
+
+Raise each problem with the **Tier 1** label. If nobody starts it within a shift (8 hours) it moves to **Tier 2**, and if it is still not started after a day it moves to **Tier 3**; the lead is told each time. An urgent problem that nobody picks up within an hour alerts the lead and its owner, and a **Safety** problem becomes urgent and due today. Every weekday at 14:00 a **Shift handover** task opens; change the time to your shift change, or copy the rule for each shift. A template can't create a [wallboard](/core/functional/wallboards) or an AI agent, so the first page says where to set up a wall screen for the Tier board and the **Shift handover** agent for draft notes.
+
+### Customer complaints and supplier corrective actions
+
+Log, contain and answer customer complaints, and ask suppliers to fix what they caused.
+
+- **Statuses:** Received, Acknowledged, Investigating, Containment, Response sent, Closed, Not valid
+- **Views:** Complaint board (board), Response dates (calendar), By complaint type (spreadsheet), Supplier caused (list)
+- **Fields:** Customer, Part and lot, Complaint type, Customer reference, Charge-back amount
+- **Labels:** Supplier cause, Customer 8D, Safety, Repeat
+- **Pages:** How we handle complaints, Supplier corrective action requests; page template Complaint response
+- **Repeating tasks:** Weekly complaint review, Monthly complaint trend review
+- **Features on:** Views, Pages, Intake
+- **Also:** a request form for sales and customer service (switched off), 8 automation rules, 2 task templates, 7 example tasks, suggested key `CMP`
+
+Response dates come from the customer or your contract, so Margaya never calculates them: set each complaint's due date to its response date. A complaint from the form gets an acknowledgement sub-task due the next day, **Safety** makes it urgent, and **Customer 8D** adds a one-day containment sub-task. Adding **Supplier cause** opens a linked supplier corrective action request in this project; to open it in your [corrective actions project](#corrective-actions-8d) instead, edit that rule and pick the other project in its **Create task** action. **Repeat** asks for an 8D there.
+
+### Plant shutdown and turnaround
+
+Plan a shutdown, turnaround or equipment installation back from the day the plant stops.
+
+- **Asks for:** the shutdown start date; by default about eight months out. Example tasks are planned back from it, and the daily progress check runs for three weeks from it.
+- **Statuses:** Proposed, Approved, In progress, Waiting on material, Done, Deferred
+- **Modules:** Scope and work packages, Long-lead procurement, Contractors and mobilisation, Pre-shutdown, Execution, Start-up and commissioning, Post-shutdown review
+- **Views:** Shutdown plan (Gantt), Work packages (spreadsheet), Late additions (list), Punch list (board), Critical path (list)
+- **Fields:** Work type, Discipline, Equipment or tag, Estimated hours, Permit needed
+- **Labels:** Late addition, Critical path, Long lead, Punch item
+- **Pages:** Shutdown charter, Scope freeze and late additions, Permits and isolations; page template Daily shutdown report
+- **Repeating tasks:** Weekly shutdown planning meeting (until the shutdown starts), Daily shutdown progress check (for three weeks from the start)
+- **Features on:** Modules, Views, Pages
+- **Also:** 5 automation rules, 3 task templates (**Work package**, **Punch-list item** and **Acceptance test (FAT or SAT)**), 13 example tasks, suggested key `TAR`
+
+The **Scope freeze** milestone closes the scope; work added after it gets the **Late addition** label, which tells the lead and adds a sub-task to get it approved. A **Long lead** item gets a sub-task to confirm delivery before the start, and finishing a job marked **Permit needed** adds a sub-task to confirm the permit was handed back. A task on this board never authorises work: permits and isolations stay in your permit system, and the **Permits and isolations** page says so.
+
+### Calibration register
+
+Every gauge and instrument, when it is next due, and what to do when one fails.
+
+- **Statuses:** In service, Out for calibration, Quarantined, Retired
+- **Views:** Register (spreadsheet), Due in 60 days (list), Calendar (calendar), Out of tolerance (board)
+- **Fields:** Gauge ID and location, Last calibrated, Interval (days), Next due (helper), Result
+- **Labels:** External lab, Customer-owned, Impact assessment, Measurement study
+- **Pages:** About this register, How we calibrate, When a gauge is out of tolerance
+- **Repeating tasks:** Monthly calibration review, Yearly review of calibration intervals
+- **Features on:** Views, Pages
+- **Also:** 4 automation rules, 2 task templates, 7 example tasks, suggested key `CAL`
+
+Each open task is one gauge in service, and its due date is the next calibration, set by its owner. **Next due (helper)** is a [formula field](/core/functional/custom-fields) that adds the interval to the last calibration date so you can compare; it decides nothing. Setting **Result** to **Out of tolerance** quarantines the gauge, makes it urgent, tells the lead and opens an **Impact assessment** task for the product it measured. An overdue gauge gets a comment not to use it. Move to dedicated calibration software when you have many gauges or the records themselves are inspected.
+
+Also in Manufacturing: [Daily equipment and safety checks](#daily-equipment-and-safety-checks).
+
+<Note>
+The quality, maintenance, safety, calibration and audit templates help you coordinate the work and keep a history of who changed what. Margaya is not a validated system and does not on its own make records compliant with 21 CFR Part 11, EU GMP Annex 11 or similar rules. Keep regulated records in your system of record, or validate Margaya for your intended use.
+</Note>
+
+## Warehouse and logistics
+
+Receiving problems, client onboarding, maintenance and go-lives for warehouses and logistics teams.
+
+### Receiving exceptions and freight claims
+
+Overages, shortages and damage at the dock, held, checked and claimed before the deadline you set.
+
+- **Statuses:** Logged, Checking, Notified, Waiting on carrier or supplier, Claim filed, Resolved, Not claimable
+- **Views:** Exceptions board (board), Claim deadlines (calendar), By exception type (spreadsheet), In quarantine (list)
+- **Fields:** Exception type, References (PO, ASN, bill of lading), Carrier, Value at risk, Disposition
+- **Labels:** Concealed damage, Carrier fault, Supplier fault, Chargeback
+- **Pages:** Receiving exceptions procedure, Freight claim checklist, Photo standard; page template Claim letter
+- **Repeating tasks:** Weekly exceptions review, Monthly carrier and supplier scorecard
+- **Features on:** Views, Pages, Intake
+- **Also:** a request form (switched off), 4 automation rules, 2 task templates, 7 example tasks, suggested key `OSD`
+
+Claim and notice windows come from your carrier or supplier agreement, so Margaya never calculates them. Set each case's due date to its deadline: your [due-date reminders](/core/functional/account-notifications) and the **Claim deadlines** calendar warn you before it, and a rule tells the owner and the lead once it passes. A report from the dock form gets the four dock checks (note it on the receipt, photograph, move to hold, recount) as sub-tasks.
+
+### 3PL client onboarding
+
+Launch a new warehouse client: procedures, integrations, labels, test orders, go-live and hypercare.
+
+- **Asks for:** the go-live date. Example tasks are planned back from it over about ten weeks, and the daily hypercare check starts the day after.
+- **Statuses:** To do, In progress, Waiting on client, Done, Not needed
+- **Modules:** Kickoff and requirements, Procedures and billing, Systems and integrations, Labels and compliance, Inventory and test orders, Go-live and hypercare
+- **Views:** Launch plan (Gantt), Waiting on client (list), Integration test matrix (spreadsheet), Go-live checklist (list)
+- **Fields:** Integration, Test result, Owner side, Trading partner
+- **Labels:** Client action, Blocker, Go-live critical
+- **Pages:** Go-live runbook, Data contract and integration spec, Escalation matrix; page template Client procedure
+- **Repeating tasks:** Hypercare check, every working day for two weeks after go-live
+- **Features on:** Modules, Views, Pages, Intake, Updates (weekly reminder on Fridays)
+- **Also:** a request form for new item set-ups (switched off), 4 automation rules, 3 task templates, 20 example tasks, suggested key `ONB`
+
+Create one project per client. Client staff can join as [guests](/core/functional/guest-access) limited to their project. In the example tasks, every go-live critical task blocks the **Go/no-go decision** milestone.
+
+### Warehouse system go-live
+
+Take a warehouse or transport system live: test, convert, train, cut over and support the first weeks.
+
+- **Asks for:** the go-live date. Example tasks are planned back from it, and the daily hypercare stand-up starts the day after.
+- **Statuses:** To do, In progress, Blocked, Retest, Done, Won't do
+- **Modules:** Design, Build and integrations, Testing, Data conversion, Training, Cutover, Hypercare
+- **Views:** Plan (Gantt), Test execution (spreadsheet), Defects (board), Cutover runbook (spreadsheet), Hypercare (board)
+- **Fields:** Process area, Test result, Severity, Step number, Rollback point
+- **Labels:** Test case, Defect, Cutover step, Risk, Decision
+- **Pages:** Go/no-go criteria, Rollback triggers and decision owner, Cutover runbook, Training plan by role
+- **Repeating tasks:** Weekly steering meeting, Hypercare stand-up (every working day for four weeks after go-live)
+- **Features on:** Modules, Views, Pages
+- **Also:** 5 automation rules, 3 task templates, 18 example tasks, suggested key `LIVE`
+
+Test cases, defects, cutover steps, risks and decisions share one project, told apart by labels. A test moved to **Done** with the result **Fail** goes back to **Retest**, and a new S1 defect becomes urgent, due the next day, and notifies the lead. The system itself is configured in its own tools.
+
+### Daily equipment and safety checks
+
+Pre-shift truck checks, clean-inspect-lubricate rounds and rack and safety walks, with a repair for every failed item.
+
+- **Statuses:** Scheduled, In progress, Out of service, Done, Not needed
+- **Views:** Today's checks (list), Out of service (board), By equipment (spreadsheet)
+- **Fields:** Equipment or area, Equipment type, Repaired by
+- **Labels:** Daily check, Failed check, Safety
+- **Inspection checklists:** Forklift pre-shift check (21 items), Rack inspection walk (8), Clean, inspect, lubricate (8), Area safety walk (8)
+- **Pages:** How daily checks work, Equipment list
+- **Repeating tasks:** Forklift pre-shift checks and Clean, inspect, lubricate round (every working day), Weekly rack inspection walk (Mondays), Weekly area safety walk (Fridays), Yearly expert rack inspection
+- **Features on:** Views, Pages, [Inspections](/core/functional/inspections)
+- **Also:** 5 automation rules, 1 task template, 4 example tasks, suggested key `CHK`
+
+Each repeating check comes with a fresh [inspection](/core/functional/inspections) of its checklist every time it comes round. For trucks, add one inspection per truck to the day's task and type the truck number as the location. A failed truck or rack item opens a repair task straight away (on the other checklists, tap **Open follow-up task**); the repair moves to **Out of service**, a critical item makes it urgent and due today, and the lead is told if nobody picks it up within four hours. A repair moved to **Done** without **Repaired by** goes back to **Out of service**. To send repairs to your [maintenance project](#maintenance-requests-and-planned-maintenance) instead, set it as each checklist's follow-up project. The checklists follow public sample daily checklists for powered trucks; your own rules decide what a check must cover, and Margaya only schedules and records them.
+
+### Cycle counts and variance investigations
+
+A counting schedule by ABC class, and an investigation for every count outside tolerance.
+
+- **Statuses:** Scheduled, Counting, Recount, Investigating, Reconciled, Cancelled
+- **Views:** Count schedule (calendar), Open investigations (board), Variances (spreadsheet), My work (list)
+- **Fields:** Count class, Zone or locations, Expected quantity, Counted quantity, Variance %
+- **Labels:** Investigation, Adjustment to approve, Repeat
+- **Pages:** Count procedure, Count frequency and tolerances, What stays in the warehouse system
+- **Repeating tasks:** A items count wave (weekly), B items count wave (monthly), C items count wave (quarterly), each with a blind count and recount checklist that restarts; Weekly variance review; Monthly inventory accuracy report
+- **Features on:** Views, Pages
+- **Also:** 6 automation rules, 2 task templates, 7 example tasks, suggested key `CYC`
+
+Enter **Variance %** as (counted - expected) / expected x 100. When it goes above +2% or below -2%, the count becomes high priority and a linked **Investigate count variance** task opens; at 10% or more either way it becomes urgent and the lead is told. Change the thresholds in the project's automation rules to match your tolerances. Closing an investigation adds a sub-task to confirm the approved adjustment is posted. Stock balances, count capture and adjustments stay in your warehouse management system; this project holds the schedule and the investigations.
+
+### Peak season readiness
+
+Get labour, equipment, systems, space and carriers ready for peak, counting back from the day it starts.
+
+- **Asks for:** the date peak starts; by default about four months out. Example tasks are planned back from it.
+- **Statuses:** Not started, In progress, Blocked, Done, Not needed
+- **Modules:** Forecast and capacity, Labour and hiring, Equipment and maintenance, Systems and change freeze, Layout and slotting, Carriers and pickups, Contingency and dry run, Peak operations, Post-peak review
+- **Views:** Readiness plan (Gantt), By workstream (spreadsheet), Red and amber (list), Peak critical (board)
+- **Fields:** Readiness (green, amber, red), Headcount, Cost
+- **Labels:** Peak critical, Agency and temps, Risk
+- **Pages:** Peak plan, Readiness criteria, Contingency plans; page template Post-peak review
+- **Repeating tasks:** Weekly readiness review (until peak starts), Daily volume against capacity and Daily staffing fill rate (every day for six weeks from the peak start)
+- **Features on:** Modules, Views, Pages, Updates (weekly reminder on Fridays)
+- **Also:** 4 automation rules, 2 task templates (**Temp onboarding** lists induction, protective equipment, site tour, scanner training, a buddy and check-ins), 17 example tasks, suggested key `PEAK`
+
+The example plan runs from the volume forecast about 120 days out, through the labour plan, carriers and equipment servicing about 60 days out and the system change freeze at 45 days, to the dry run three weeks before and a readiness sign-off milestone a week before, which the peak critical tasks block. A task rated **Red** becomes high priority and the lead is told. Truck training in the onboarding checklist applies only to people who will drive trucks.
+
+### New site launch or relocation
+
+Open a new warehouse or move to a new building, planned back from the go-live date.
+
+- **Asks for:** the go-live date (first day of operation); by default about six months out. Example tasks are planned back from it, and the daily ramp-up check starts the day after.
+- **Statuses:** To do, In progress, Waiting, Blocked, Done, Not needed
+- **Modules:** Design and layout, Permits and approvals, Build-out, Systems, Hiring and training, Inventory transfer, Move and go-live, Ramp-up and close-out
+- **Views:** Launch plan (Gantt), By workstream (board), Permits (spreadsheet), Go-live critical (list), Risks and decisions (list)
+- **Fields:** Workstream, Permit status, Go-live critical, Budget, Vendor or contractor
+- **Labels:** Vendor, Move weekend, Risk, Decision
+- **Pages:** Launch charter, Communication plan, Contingency plan
+- **Repeating tasks:** Weekly launch steering meeting (until go-live), Daily ramp-up check (every working day for four weeks after go-live)
+- **Features on:** Modules, Views, Pages
+- **Also:** 4 automation rules, 3 task templates (**Move weekend runbook**, **Day-one readiness** and **Permit or approval**), 20 example tasks, suggested key `SITE`
+
+A permit set to **Rejected** becomes urgent, gets a comment and tells the lead, and ticking **Go-live critical** raises a task to high priority. In the example tasks, the go/no-go decision finishes before the move weekend, which finishes before go-live. Stock, orders and location records stay in your warehouse system.
+
+### Returns and RMA cases
+
+Return requests from RMA to credit, with the credit approved before it is given.
+
+- **Statuses:** RMA requested, RMA issued, In transit, Received, Inspected, Disposition decided, Credit approved (needs approval), Closed (locks tasks), Declined, Not received
+- **Views:** Returns board (board), Waiting to arrive (list), By reason (spreadsheet), Credits to approve (list)
+- **Fields:** Return reason, Grade, Disposition, Credit amount, RMA and order numbers
+- **Labels:** Our error, Carrier damage, Return to vendor, High value
+- **Pages:** Returns procedure, Grading guide, Disposition matrix
+- **Repeating tasks:** Weekly returns review, Monthly returns report
+- **Features on:** Views, Pages, Intake
+- **Also:** a request form (switched off), 7 automation rules, 2 task templates, 8 example tasks, suggested key `RMA`
+
+**Credit approved** [needs approval](/core/functional/approvals#require-approval-before-a-column): a case moves there only once someone has approved it in its **Approval** row, and **Closed** makes cases read-only. Moving a case to **RMA issued** sets its due date 30 days out; change it to the expiry you gave the customer, and an RMA that expires before the return arrives gets a comment. **Wrong item shipped** opens a mis-ship investigation, **Defective** adds a sub-task to check with supplier quality, and a credit of 1,000 or more gets the **High value** label. To let customers add photos, set **Photos and PDFs** on the [request form](/core/functional/intake#let-reporters-add-photos) before you turn it on.
+
+Also in Warehouse and logistics: [Nonconformance and material review](#nonconformance-and-material-review), [Maintenance requests and planned maintenance](#maintenance-requests-and-planned-maintenance), [Safety incidents and near misses](#safety-incidents-and-near-misses), [Audits and findings](#audits-and-findings), [Tier meetings and shift handover](#tier-meetings-and-shift-handover).
 
 ## Facilities
 
 Repairs, moves and room setups for the places people work.
 
-Templates in Facilities, described under their main category: [Facilities service desk](#facilities-service-desk), [IT assets](#it-assets).
+Templates in Facilities, described under their main category: [Facilities service desk](#facilities-service-desk), [IT assets](#it-assets), [Maintenance requests and planned maintenance](#maintenance-requests-and-planned-maintenance), [Safety incidents and near misses](#safety-incidents-and-near-misses), [Daily equipment and safety checks](#daily-equipment-and-safety-checks), [New site launch or relocation](#new-site-launch-or-relocation).
 
 ## Analytics
 

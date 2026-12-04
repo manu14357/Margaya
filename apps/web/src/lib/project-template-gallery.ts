@@ -49,6 +49,11 @@ export const CATEGORY_GROUPS = [
     categories: ["marketing", "sales", "nonprofit"],
   },
   {
+    id: "industry",
+    labelKey: "common:modals.createProject.choose.groups.industry",
+    categories: ["manufacturing", "warehouse-logistics"],
+  },
+  {
     id: "everyday",
     labelKey: "common:modals.createProject.choose.groups.everyday",
     categories: ["work-management", "operations", "personal"],
@@ -89,6 +94,12 @@ export const FEATURED_BY_CATEGORY: Record<string, readonly string[]> = {
     "content-calendar",
   ],
   operations: ["process-control", "procurement", "general-service-desk"],
+  manufacturing: ["corrective-actions", "maintenance", "safety-incidents"],
+  "warehouse-logistics": [
+    "receiving-exceptions",
+    "logistics-client-onboarding",
+    "warehouse-go-live",
+  ],
   personal: ["personal-planner", "task-tracking", "project-management"],
 };
 
@@ -164,6 +175,16 @@ export const MORE_INTENT_CHIPS = [
     labelKey: "auth:onboarding.intent.operations",
   },
   { id: "legal", category: "legal", labelKey: "auth:onboarding.intent.legal" },
+  {
+    id: "manufacturing",
+    category: "manufacturing",
+    labelKey: "auth:onboarding.intent.manufacturing",
+  },
+  {
+    id: "warehouse",
+    category: "warehouse-logistics",
+    labelKey: "auth:onboarding.intent.warehouse",
+  },
   {
     id: "facilities",
     category: "facilities",

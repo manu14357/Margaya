@@ -4,6 +4,7 @@ import {
   buildTaskTemplates,
   buildView,
   placeholderRefs,
+  planRecurringTasks,
   planSampleData,
 } from "../../../apps/api/src/project-template/build";
 import { resolveTemplate } from "../../../apps/api/src/project-template/resolve";
@@ -334,5 +335,121 @@ describe("planSampleData", () => {
     const plan = planSampleData(resolved, "2026-03-30", { maxTasks: 2 });
     expect(plan.tasks.map((task) => task.key)).toEqual(["a", "b"]);
     expect(plan.relations).toEqual([{ from: "a", to: "b", type: "blocks" }]);
+  });
+});
+
+describe("anchor dates and repeating tasks", () => {
+  const anchored: ProjectTemplate = {
+    ...desk,
+    taskTemplates: [
+      {
+        ...(desk.taskTemplates?.[0] as NonNullable<
+          ProjectTemplate["taskTemplates"]
+        >[number]),
+        customFields: { impact: "many" },
+        recurrence: { frequency: "weekly", weekdays: [1], trigger: "schedule" },
+      },
+    ],
+    anchorDate: { label: t("a"), defaultInDays: 30 },
+    recurringTasks: [
+      {
+        key: "round",
+        title: t("b"),
+        labels: ["vip"],
+        dueInDays: -3,
+        customFields: { impact: "many" },
+        subtasks: [t("a1")],
+        recurrence: {
+          frequency: "monthly",
+          monthDay: 1,
+          trigger: "schedule",
+          endInDays: 60,
+        },
+      },
+      {
+        key: "meeting",
+        title: t("c"),
+        column: "doing",
+        countFrom: "today",
+        startInDays: 0,
+        dueInDays: 2,
+        recurrence: { frequency: "weekly", weekdays: [5, 1, 5] },
+      },
+    ],
+  };
+  const resolvedAnchored = resolveTemplate(anchored, "en-US", source);
+
+  it("counts example task dates from the anchor and cycles from today", () => {
+    const plan = planSampleData(resolvedAnchored, "2026-03-30", {
+      anchor: "2026-06-01",
+    });
+    expect(plan.tasks[0]?.dueDate).toBe("2026-06-04");
+    expect(plan.cycles[0]?.startDate).toBe("2026-03-28");
+  });
+
+  it("plans repeating tasks from the anchor, or from today when asked", () => {
+    const [round, meeting] = planRecurringTasks(
+      resolvedAnchored,
+      "2026-06-01",
+      { today: "2026-03-30" },
+    );
+    expect(round).toMatchObject({
+      key: "round",
+      title: "b text",
+      columnKey: "new",
+      labelKeys: ["vip"],
+      dueDate: "2026-05-29",
+      fieldValues: { impact: "many text" },
+      subtasks: ["a1 text"],
+      recurrence: {
+        frequency: "monthly",
+        monthDay: 1,
+        trigger: "schedule",
+        anchorDate: "2026-05-29",
+        endDate: "2026-07-31",
+        nextRunDate: "2026-06-01",
+      },
+    });
+    expect(meeting).toMatchObject({
+      columnKey: "doing",
+      startDate: "2026-03-30",
+      dueDate: "2026-04-01",
+      recurrence: {
+        frequency: "weekly",
+        weekdays: [1, 5],
+        trigger: "completion",
+        endDate: null,
+        nextRunDate: null,
+      },
+    });
+  });
+
+  it("moves a first instance that would be overdue to today", () => {
+    // The anchor is tomorrow: the round (3 days before it) would be overdue.
+    const [round] = planRecurringTasks(resolvedAnchored, "2026-03-31", {
+      today: "2026-03-30",
+    });
+    expect(round?.dueDate).toBe("2026-03-30");
+    expect(round?.recurrence.anchorDate).toBe("2026-03-30");
+    expect(round?.recurrence.endDate).toBe("2026-05-30");
+    // An end already passed still leaves this one instance.
+    const [old] = planRecurringTasks(resolvedAnchored, "2025-01-01", {
+      today: "2026-03-30",
+    });
+    expect(old?.dueDate).toBe("2026-03-30");
+    expect(old?.recurrence.endDate).toBe("2026-03-30");
+  });
+
+  it("gives task templates their field values and repeat rule", () => {
+    const [row] = buildTaskTemplates(
+      resolvedAnchored,
+      placeholderRefs(new Set()),
+    );
+    expect(row?.customFieldValues).toEqual({ "field-impact": "many text" });
+    expect(row?.recurrence).toEqual({
+      frequency: "weekly",
+      weekdays: [1],
+      trigger: "schedule",
+    });
   });
 });

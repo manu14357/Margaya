@@ -6,13 +6,18 @@ import type {
   AutomationRuleDefinition,
   AutomationTrigger,
 } from "../automation-rule/vocabulary";
+import { readListInput } from "../custom-field/field-types";
+import type {
+  InspectionFollowUpMode,
+  InspectionItemKind,
+} from "../inspection/types";
 import type {
   FilterNode,
   GroupByKey,
   OrderByField,
 } from "../task-query/schema";
-import { nextScheduledRun } from "../task-recurrence/rule";
-import { shiftDate } from "../utils/calendar-date";
+import { nextScheduledRun, type WorkCalendar } from "../task-recurrence/rule";
+import { daySpan, shiftDate } from "../utils/calendar-date";
 import {
   defaultViewDisplay,
   defaultViewDisplayProperties,
@@ -43,6 +48,7 @@ import type {
   TemplateFilterNode,
   TemplateGroupBy,
   TemplateOrderField,
+  TemplateRecurrence,
   ViewDef,
 } from "./types";
 
@@ -93,10 +99,62 @@ function fieldValue(
   const field = resolved.fields.find((item) => item.key === fieldKey);
   if (!field) return value;
   if (field.type === "dropdown") return field.optionText[value] ?? value;
+  if (field.type === "multi_select") {
+    const keys = readListInput(value) ?? [];
+    return JSON.stringify(keys.map((key) => field.optionText[key] ?? key));
+  }
   if (field.type === "text" && value.startsWith("projectTemplates:")) {
     return resolved.t(value);
   }
   return value;
+}
+
+/** One option's text for a rule (a multi-select element, not a list). */
+function optionValue(
+  resolved: ResolvedTemplate,
+  fieldKey: FieldKey,
+  value: string,
+): string {
+  const field = resolved.fields.find((item) => item.key === fieldKey);
+  return field?.type === "multi_select"
+    ? (field.optionText[value] ?? value)
+    : fieldValue(resolved, fieldKey, value);
+}
+
+// ---------------------------------------------------------------------------
+// Repeat rules
+
+/** A definition's repeat rule as PUT /task-recurrence takes it. */
+export function recurrenceInput(rule: TemplateRecurrence) {
+  return {
+    frequency: rule.frequency,
+    ...(rule.interval !== undefined ? { interval: rule.interval } : {}),
+    ...(rule.weekdays ? { weekdays: [...rule.weekdays] } : {}),
+    ...(rule.monthDay !== undefined ? { monthDay: rule.monthDay } : {}),
+    ...(rule.monthWeek !== undefined ? { monthWeek: rule.monthWeek } : {}),
+    ...(rule.monthWeekday !== undefined
+      ? { monthWeekday: rule.monthWeekday }
+      : {}),
+    ...(rule.skipNonWorkingDays !== undefined
+      ? { skipNonWorkingDays: rule.skipNonWorkingDays }
+      : {}),
+    ...(rule.resetSubtasks !== undefined
+      ? { resetSubtasks: rule.resetSubtasks }
+      : {}),
+    ...(rule.trigger !== undefined ? { trigger: rule.trigger } : {}),
+  };
+}
+
+/** Field key -> value map in stored form (dropdown keys become their text). */
+function fieldValuesOf(
+  resolved: ResolvedTemplate,
+  values: Readonly<Record<FieldKey, string>> | undefined,
+): Record<FieldKey, string> {
+  const out: Record<FieldKey, string> = {};
+  for (const [fieldKey, value] of Object.entries(values ?? {})) {
+    out[fieldKey] = fieldValue(resolved, fieldKey, value);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -122,6 +180,14 @@ export function buildTaskTemplates(
         ? refs.pointId(template.estimateValue)
         : null,
     subtasks: (template.subtasks ?? []).map((key) => t(key).trim()),
+    customFieldValues: Object.fromEntries(
+      Object.entries(fieldValuesOf(resolved, template.customFields)).map(
+        ([key, value]) => [refs.fieldId(key), value],
+      ),
+    ),
+    recurrence: template.recurrence
+      ? recurrenceInput(template.recurrence)
+      : null,
     position: index,
   }));
 }
@@ -284,6 +350,7 @@ export function ruleLabelKeys(rule: AutomationRuleDef): LabelKey[] {
     if (action.type === "add_label" || action.type === "remove_label") {
       keys.push(action.label);
     }
+    if (action.type === "create_task") keys.push(...(action.labels ?? []));
   }
   return keys;
 }
@@ -323,7 +390,20 @@ function buildCondition(
         field: "custom_field",
         fieldId: refs.fieldId(condition.fieldKey),
         op: condition.op,
-        value: fieldValue(resolved, condition.fieldKey, condition.value),
+        ...(condition.value !== undefined
+          ? { value: fieldValue(resolved, condition.fieldKey, condition.value) }
+          : {}),
+        ...(condition.to !== undefined ? { to: condition.to } : {}),
+        ...(condition.values
+          ? {
+              values: condition.values.map((key) =>
+                optionValue(resolved, condition.fieldKey, key),
+              ),
+            }
+          : {}),
+        ...(condition.amount !== undefined ? { amount: condition.amount } : {}),
+        ...(condition.unit ? { unit: condition.unit } : {}),
+        ...(condition.previous ? { previous: true } : {}),
       };
     case "estimate":
       return condition.value === undefined
@@ -375,6 +455,38 @@ function buildTrigger(
       return trigger.fromIntake === undefined
         ? { type: "task_created" }
         : { type: "task_created", fromIntake: trigger.fromIntake };
+    case "custom_field_changed":
+      return {
+        type: "custom_field_changed",
+        ...(trigger.fieldKey
+          ? { fieldId: refs.fieldId(trigger.fieldKey) }
+          : {}),
+        ...(trigger.fieldKey && trigger.to !== undefined
+          ? { to: optionValue(resolved, trigger.fieldKey, trigger.to) }
+          : trigger.to !== undefined
+            ? { to: trigger.to }
+            : {}),
+        ...(trigger.crosses ? { crosses: { ...trigger.crosses } } : {}),
+      };
+    case "schedule":
+      return {
+        type: "schedule",
+        repeat: trigger.repeat,
+        ...(trigger.time !== undefined ? { time: trigger.time } : {}),
+        ...(trigger.days ? { days: [...trigger.days] } : {}),
+        ...(trigger.every !== undefined ? { every: trigger.every } : {}),
+        ...(trigger.target ? { target: trigger.target } : {}),
+      };
+    case "not_started_within":
+      return {
+        type: "not_started_within",
+        minutes: trigger.minutes,
+        ...(trigger.until ? { until: trigger.until } : {}),
+      };
+    case "approval_resolved":
+      return trigger.outcomes
+        ? { type: "approval_resolved", outcomes: [...trigger.outcomes] }
+        : { type: "approval_resolved" };
     default:
       return { type: trigger.type };
   }
@@ -411,6 +523,21 @@ function buildAction(
         type: "notify",
         roles: [...action.roles],
         ...(action.message ? { message: t(action.message) } : {}),
+      };
+    case "create_task":
+      return {
+        type: "create_task",
+        title: t(action.title),
+        ...(action.description ? { description: t(action.description) } : {}),
+        ...(action.column ? { columnId: refs.columnId(action.column) } : {}),
+        ...(action.priority ? { priority: action.priority } : {}),
+        ...(action.dueInDays !== undefined
+          ? { dueInDays: action.dueInDays }
+          : {}),
+        ...(action.labels?.length
+          ? { labels: action.labels.map((key) => labelName(resolved, key)) }
+          : {}),
+        ...(action.link ? { link: action.link } : {}),
       };
   }
 }
@@ -634,14 +761,15 @@ export type SamplePlan = {
 
 /**
  * The sample tasks to write, numbered 1..n in definition order (sub-tasks
- * right after their parent), with dates counted from `today` (the
- * workspace's local date). `maxTasks` (workspace starters) keeps only the
- * first top-level tasks, without sub-tasks or relations to dropped tasks.
+ * right after their parent), with dates counted from `anchor` (the date the
+ * creator chose), else `today` (the workspace's local date); cycles always
+ * count from today. `maxTasks` (workspace starters) keeps only the first
+ * top-level tasks, without sub-tasks or relations to dropped tasks.
  */
 export function planSampleData(
   resolved: ResolvedTemplate,
   today: string,
-  { maxTasks }: { maxTasks?: number } = {},
+  { maxTasks, anchor }: { maxTasks?: number; anchor?: string | null } = {},
 ): SamplePlan {
   const sample = resolved.definition.sample;
   if (!sample) return { tasks: [], relations: [], cycles: [] };
@@ -657,8 +785,9 @@ export function planSampleData(
     positions.set(column, position + 1);
     return position;
   };
+  const from = anchor ?? today;
   const date = (offset: number | undefined) =>
-    offset === undefined ? null : shiftDate(today, offset);
+    offset === undefined ? null : shiftDate(from, offset);
   const defaultValues: Record<string, string> = {};
   for (const field of resolved.fields) {
     if (field.defaultValue !== null && field.defaultValue.trim() !== "") {
@@ -767,4 +896,199 @@ export function planSampleData(
       endDate: shiftDate(today, cycle.startInDays + cycle.lengthDays - 1),
     })),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Recurring tasks
+
+export type PlannedRecurringTask = {
+  key: string;
+  title: string;
+  description: string | null;
+  columnKey: ColumnKey;
+  priority: Priority;
+  labelKeys: LabelKey[];
+  assignCreator: boolean;
+  startDate: string | null;
+  dueDate: string;
+  /** Field key -> stored value, field defaults included. */
+  fieldValues: Record<FieldKey, string>;
+  subtasks: string[];
+  /** Checklist keys whose pending runs the first instance starts with. */
+  inspections: string[];
+  recurrence: {
+    frequency: TemplateRecurrence["frequency"];
+    interval: number;
+    weekdays: number[] | null;
+    monthDay: number | null;
+    monthWeek: number | null;
+    monthWeekday: number | null;
+    skipNonWorkingDays: boolean;
+    resetSubtasks: boolean;
+    trigger: "completion" | "schedule";
+    anchorDate: string;
+    endDate: string | null;
+    nextRunDate: string | null;
+  };
+};
+
+/**
+ * The template's recurring tasks with dates counted from `anchor` (the
+ * chosen date, else today) or, for `countFrom: "today"`, from `today`; an
+ * end always counts from the anchor. Each repeat rule anchors on its task's
+ * due date, as PUT /task-recurrence does; `calendar` moves scheduled runs
+ * off non-working days when a rule asks for it. A first instance that would
+ * fall before today (a near anchor date) moves to today, so a new project
+ * never starts with overdue repeating work.
+ */
+export function planRecurringTasks(
+  resolved: ResolvedTemplate,
+  anchor: string,
+  {
+    today = anchor,
+    calendar,
+  }: { today?: string; calendar?: WorkCalendar } = {},
+): PlannedRecurringTask[] {
+  const { t } = resolved;
+  const defaults: Record<string, string> = {};
+  for (const field of resolved.fields) {
+    if (field.defaultValue !== null && field.defaultValue.trim() !== "") {
+      defaults[field.key] = field.defaultValue;
+    }
+  }
+  return (resolved.definition.recurringTasks ?? []).map((task) => {
+    const rule = task.recurrence;
+    const counted = task.countFrom === "today" ? today : anchor;
+    const planned = shiftDate(counted, task.dueInDays);
+    // Both dates move together, keeping the task's length.
+    const from =
+      planned < today ? shiftDate(counted, daySpan(planned, today)) : counted;
+    const dueDate = shiftDate(from, task.dueInDays);
+    // An end already passed (an old anchor) still makes this one instance.
+    const endDate =
+      rule.endInDays !== undefined ? shiftDate(anchor, rule.endInDays) : null;
+    const byMonth = rule.frequency === "monthly" || rule.frequency === "yearly";
+    const trigger = rule.trigger ?? "completion";
+    const pattern = {
+      frequency: rule.frequency,
+      interval: rule.interval ?? 1,
+      weekdays:
+        rule.frequency === "weekly" && rule.weekdays
+          ? [...new Set(rule.weekdays)].sort((a, b) => a - b)
+          : null,
+      monthDay: byMonth ? (rule.monthDay ?? null) : null,
+      monthWeek: byMonth ? (rule.monthWeek ?? null) : null,
+      monthWeekday: byMonth ? (rule.monthWeekday ?? null) : null,
+      skipNonWorkingDays: rule.skipNonWorkingDays ?? false,
+      resetSubtasks: rule.resetSubtasks ?? false,
+      anchorDate: dueDate,
+      endDate: endDate === null || endDate >= dueDate ? endDate : dueDate,
+    };
+    return {
+      key: task.key,
+      title: t(task.title).trim(),
+      description: task.description ? t(task.description) : null,
+      columnKey: task.column ?? resolved.entryColumnKey ?? "",
+      priority: task.priority ?? "no-priority",
+      labelKeys: [...(task.labels ?? [])],
+      assignCreator: task.assignee === "creator",
+      startDate:
+        task.startInDays !== undefined
+          ? shiftDate(from, task.startInDays)
+          : null,
+      dueDate,
+      fieldValues: {
+        ...defaults,
+        ...fieldValuesOf(resolved, task.customFields),
+      },
+      subtasks: (task.subtasks ?? []).map((key) => t(key).trim()),
+      inspections: [...new Set(task.inspections ?? [])],
+      recurrence: {
+        ...pattern,
+        trigger,
+        nextRunDate:
+          trigger === "schedule"
+            ? nextScheduledRun(
+                {
+                  ...pattern,
+                  movedDays: 0,
+                  maxOccurrences: null,
+                  occurrenceCount: 1,
+                },
+                calendar,
+              )
+            : null,
+      },
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Inspection checklists
+
+/** A checklist as POST /inspection/project/{id}/checklists takes it. */
+export type BuiltChecklist = {
+  key: string;
+  body: {
+    name: string;
+    description: string | null;
+    passScore: number;
+    followUpMode: InspectionFollowUpMode;
+    followUpDueDays: number | null;
+    sections: {
+      id: string;
+      title?: string;
+      items: {
+        id: string;
+        kind: InspectionItemKind;
+        label: string;
+        help: string | null;
+        required: boolean;
+        photoOnFail?: boolean;
+        critical?: boolean;
+        weight?: number;
+        min?: number | null;
+        max?: number | null;
+        unit?: string | null;
+      }[];
+    }[];
+  };
+};
+
+/** The template's checklists in the creator's locale; keys become ids. */
+export function buildInspectionChecklists(
+  resolved: ResolvedTemplate,
+): BuiltChecklist[] {
+  const { t } = resolved;
+  return (resolved.definition.inspectionChecklists ?? []).map((checklist) => ({
+    key: checklist.key,
+    body: {
+      name: t(checklist.name).trim(),
+      description: checklist.description
+        ? t(checklist.description).trim() || null
+        : null,
+      passScore: checklist.passScore ?? 100,
+      followUpMode: checklist.followUpMode ?? "manual",
+      followUpDueDays: checklist.followUpDueDays ?? null,
+      sections: checklist.sections.map((section) => ({
+        id: section.key,
+        ...(section.title ? { title: t(section.title).trim() } : {}),
+        items: section.items.map((item) => ({
+          id: item.key,
+          kind: item.kind,
+          label: t(item.label).trim(),
+          help: item.help ? t(item.help).trim() || null : null,
+          required: item.required ?? false,
+          ...(item.photoOnFail !== undefined
+            ? { photoOnFail: item.photoOnFail }
+            : {}),
+          ...(item.critical !== undefined ? { critical: item.critical } : {}),
+          ...(item.weight !== undefined ? { weight: item.weight } : {}),
+          ...(item.min !== undefined ? { min: item.min } : {}),
+          ...(item.max !== undefined ? { max: item.max } : {}),
+          ...(item.unit ? { unit: t(item.unit).trim() || null } : {}),
+        })),
+      })),
+    },
+  }));
 }

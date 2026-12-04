@@ -1,8 +1,24 @@
 import { markdownToJson } from "@margaya/editor-schema";
 import { BOARD_TEMPLATE_IDS } from "@margaya/whiteboard";
+import { fieldFamily, OPS_BY_FAMILY } from "../automation-rule/field-compare";
+import { actionTexts } from "../automation-rule/references";
+import { scheduleIssues } from "../automation-rule/schedule";
 import { createAutomationRuleBody } from "../automation-rule/schema";
-import { unknownTemplateVariables } from "../automation-rule/vocabulary";
+import {
+  NUMBER_OPS,
+  unknownTemplateVariables,
+} from "../automation-rule/vocabulary";
 import { createColumnBody } from "../column/schema";
+import {
+  normalizeDateTime,
+  normalizeUrl,
+  readListInput,
+} from "../custom-field/field-types";
+import {
+  FormulaError,
+  formulaFromFieldKeys,
+  parseFormulaDefinition,
+} from "../custom-field/formula";
 import {
   createCustomFieldBody,
   updateCustomFieldBody,
@@ -10,6 +26,16 @@ import {
 import { createCycleBody } from "../cycle/schema";
 import { createEstimateBody } from "../estimate/schema";
 import { validateEstimateValues } from "../estimate/validate-points";
+import { normalizeSections } from "../inspection/definition";
+import {
+  createChecklistBody,
+  MAX_ITEMS,
+  MAX_SECTIONS,
+} from "../inspection/schema";
+import {
+  INSPECTION_FOLLOW_UP_MODES,
+  INSPECTION_ITEM_KINDS,
+} from "../inspection/types";
 import {
   MAX_FORM_CONFIRMATION,
   MAX_FORM_CUSTOM_FIELDS,
@@ -39,6 +65,7 @@ import {
 } from "../view/validate";
 import { createWhiteboardBody } from "../whiteboard/schema";
 import {
+  buildInspectionChecklists,
   buildIntakeForm,
   buildPages,
   buildPageTemplates,
@@ -46,7 +73,9 @@ import {
   buildTaskTemplates,
   buildView,
   placeholderRefs,
+  planRecurringTasks,
   planSampleData,
+  recurrenceInput,
   ruleLabelKeys,
   sectionsMarkdown,
 } from "./build";
@@ -55,11 +84,13 @@ import { APP_LOCALES, type TextSource } from "./text";
 import {
   CATEGORY_IDS,
   LABEL_COLORS,
+  OPTIONAL_TEMPLATE_FEATURES,
   type ProjectTemplate,
   type TemplateCondition,
   type TemplateFilterNode,
   type TemplateGroupBy,
   type TemplateOrderField,
+  type TemplateRecurrence,
 } from "./types";
 
 // The template checker: every rule a definition must pass before it ships,
@@ -84,6 +115,12 @@ const MAX_SAMPLE_CYCLES = 2;
 const MAX_TASK_TEMPLATES = 50;
 const MAX_RULES = 100;
 const MAX_LABEL_NAME = 50;
+const MAX_RECURRING_TASKS = 10;
+const MAX_RECURRING_SUBTASKS = 20;
+const MAX_ANCHOR_DEFAULT_DAYS = 730;
+const MAX_ANCHOR_LABEL = 60;
+const MAX_ANCHOR_HINT = 200;
+const MAX_END_IN_DAYS = 3650;
 const DISCOURAGED_ORDER_FIELDS = new Set(["voteScore", "archivedAt"]);
 const COMMON_PREFIX = "projectTemplates:common.";
 
@@ -244,6 +281,10 @@ function checkStructure(
   // Features: all ten stated.
   const features = definition.project.features as Record<string, unknown>;
   for (const feature of PROJECT_FEATURE_KEYS) {
+    const optional = (OPTIONAL_TEMPLATE_FEATURES as readonly string[]).includes(
+      feature,
+    );
+    if (optional && features[feature] === undefined) continue;
     if (typeof features[feature] !== "boolean") {
       error(
         "project.features",
@@ -276,6 +317,11 @@ function checkStructure(
   needs(Boolean(definition.pageTemplates?.length), "pages", "page templates");
   needs(Boolean(definition.whiteboards?.length), "whiteboards", "whiteboards");
   needs(Boolean(definition.sample?.cycles?.length), "cycles", "sample cycles");
+  needs(
+    Boolean(definition.inspectionChecklists?.length),
+    "inspections",
+    "inspection checklists",
+  );
   needs(
     Boolean(definition.scheduledAutomations?.cycleRollover?.enabled),
     "cycles",
@@ -321,10 +367,65 @@ function checkStructure(
     (definition.customFields ?? []).map((field) => [field.key, field]),
   );
   const estimateValues = new Set(definition.estimate?.values ?? []);
+  // How a field's values compare in rules; a formula by its result.
+  const familyOf = (key: string) => {
+    const field = fieldDef.get(key);
+    if (!field) return null;
+    if (field.type !== "formula") return fieldFamily(field.type);
+    try {
+      const { definition: parsed } = parseFormulaDefinition(
+        { expression: formulaFromFieldKeys(field.expression, (k) => k) },
+        (k) => {
+          const input = fieldDef.get(k);
+          return input ? { type: input.type } : undefined;
+        },
+      );
+      return fieldFamily("formula", parsed.result);
+    } catch {
+      return null;
+    }
+  };
   const ref = (path: string, kind: string, set: Set<string>, key: string) => {
     if (!set.has(key)) error(path, `unknown ${kind} "${key}"`);
   };
   const priorities = VALID_PRIORITIES as readonly string[];
+  const checkFieldValues = (
+    path: string,
+    values: Readonly<Record<string, string>> | undefined,
+  ) => {
+    for (const [fieldKey, value] of Object.entries(values ?? {})) {
+      const field = fieldDef.get(fieldKey);
+      if (!field) {
+        error(path, `unknown custom field "${fieldKey}"`);
+        continue;
+      }
+      const bad =
+        (field.type === "dropdown" &&
+          !field.options.some((o) => o.key === value)) ||
+        (field.type === "multi_select" &&
+          !(readListInput(value) ?? [""]).every((key) =>
+            field.options.some((o) => o.key === key),
+          )) ||
+        field.type === "person" ||
+        field.type === "formula" ||
+        (field.type === "url" && !normalizeUrl(value)) ||
+        (field.type === "datetime" && !normalizeDateTime(value)) ||
+        (field.type === "boolean" && value !== "true" && value !== "false") ||
+        (field.type === "number" &&
+          (value.trim() === "" || !Number.isFinite(Number(value)))) ||
+        (field.type === "date" && !isValidDateString(value)) ||
+        (field.type === "text" && !value.startsWith("projectTemplates:"));
+      if (bad)
+        error(
+          path,
+          `invalid value "${value}" for ${field.type} field ${fieldKey}`,
+        );
+    }
+  };
+  const checkRecurrence = (path: string, rule: TemplateRecurrence) => {
+    const parsed = setTaskRecurrenceBody.safeParse(recurrenceInput(rule));
+    if (!parsed.success) error(path, zodMessage(parsed.error));
+  };
 
   // Columns.
   const groups = definition.columns.map((column) => column.group);
@@ -346,7 +447,47 @@ function checkStructure(
       ...(column.color ? { color: column.color } : {}),
     });
     if (!parsed.success) error(`columns[${index}]`, zodMessage(parsed.error));
+    if (
+      column.locksTasks &&
+      column.group !== "completed" &&
+      column.group !== "cancelled"
+    ) {
+      error(
+        `columns[${index}]`,
+        "only completed or cancelled columns can lock their tasks",
+      );
+    }
   });
+  // Nothing a template writes or moves may need an approval record it
+  // can't have, and nothing it writes may start locked.
+  const approvalColumns = new Set(
+    definition.columns
+      .filter((column) => column.requiresApproval)
+      .map((column) => column.key),
+  );
+  const lockingColumns = new Set(
+    definition.columns
+      .filter(
+        (column) =>
+          column.locksTasks &&
+          (column.group === "completed" || column.group === "cancelled"),
+      )
+      .map((column) => column.key),
+  );
+  const entryKey = definition.columns.find(
+    (column) =>
+      column.group === "backlog" ||
+      column.group === "unstarted" ||
+      column.group === "started",
+  )?.key;
+  if (entryKey && approvalColumns.has(entryKey)) {
+    error("columns", "the entry column can't require approval");
+  }
+  const notApproval = (path: string, key: string | undefined) => {
+    if (key && approvalColumns.has(key)) {
+      error(path, `"${key}" requires approval; nothing may be put there`);
+    }
+  };
 
   // Labels.
   if ((definition.labels?.length ?? 0) > 5) {
@@ -365,9 +506,59 @@ function checkStructure(
   if ((definition.customFields?.length ?? 0) > 5) {
     warn("customFields", "keep to 0-5 custom fields");
   }
+  const templateFields = definition.customFields ?? [];
   (definition.customFields ?? []).forEach((field, index) => {
     const path = `customFields[${index}]`;
-    if (field.type === "dropdown") {
+    if (field.type === "multi_select") {
+      if (field.options.length < 1 || field.options.length > 200) {
+        error(path, "a multi-select needs 1-200 options");
+      }
+      const optionKeys = keysOf(
+        `${path}.options`,
+        field.options.map((o) => o.key),
+      );
+      for (const key of field.defaultOptions ?? []) {
+        if (!optionKeys.has(key)) {
+          error(path, `defaultOptions "${key}" is not an option key`);
+        }
+      }
+      if (field.required && !field.defaultOptions?.length) {
+        error(path, "a required field needs defaultOptions");
+      }
+    } else if (field.type === "person" || field.type === "datetime") {
+      if (field.required)
+        error(path, `a ${field.type} field can't be required`);
+    } else if (field.type === "formula") {
+      if (field.required) error(path, "a formula field can't be required");
+      try {
+        parseFormulaDefinition(
+          {
+            expression: formulaFromFieldKeys(field.expression, (key) => key),
+          },
+          (key) => {
+            const input = templateFields.find((f) => f.key === key);
+            return input ? { type: input.type } : undefined;
+          },
+        );
+      } catch (caught) {
+        error(
+          path,
+          caught instanceof FormulaError
+            ? caught.message
+            : "the formula names an unknown field key",
+        );
+      }
+    } else if (field.type === "url") {
+      if (field.required && field.defaultValue === undefined) {
+        error(path, "a required field needs a defaultValue");
+      }
+      if (
+        field.defaultValue !== undefined &&
+        !normalizeUrl(field.defaultValue)
+      ) {
+        error(path, "defaultValue must be an http or https address");
+      }
+    } else if (field.type === "dropdown") {
       if (field.options.length < 1 || field.options.length > 200) {
         error(path, "a dropdown needs 1-200 options");
       }
@@ -443,6 +634,7 @@ function checkStructure(
   templates.forEach((template, index) => {
     const path = `taskTemplates[${index}]`;
     if (template.column) ref(path, "column", columns, template.column);
+    notApproval(path, template.column);
     for (const label of template.labels ?? [])
       ref(path, "label", labels, label);
     if (
@@ -457,7 +649,184 @@ function checkStructure(
     if (template.priority && !priorities.includes(template.priority)) {
       error(path, `unknown priority "${template.priority}"`);
     }
+    checkFieldValues(path, template.customFields);
+    if (template.recurrence) {
+      checkRecurrence(`${path}.recurrence`, template.recurrence);
+    }
   });
+
+  // Inspection checklists.
+  const checklistDefs = definition.inspectionChecklists ?? [];
+  const checklistKeys = keysOf(
+    "inspectionChecklists",
+    checklistDefs.map((checklist) => checklist.key),
+  );
+  checklistDefs.forEach((checklist, index) => {
+    const path = `inspectionChecklists[${index}]`;
+    if (
+      checklist.passScore !== undefined &&
+      (!Number.isInteger(checklist.passScore) ||
+        checklist.passScore < 0 ||
+        checklist.passScore > 100)
+    ) {
+      error(path, "passScore must be a whole number from 0 to 100");
+    }
+    if (
+      checklist.followUpMode !== undefined &&
+      !(INSPECTION_FOLLOW_UP_MODES as readonly string[]).includes(
+        checklist.followUpMode,
+      )
+    ) {
+      error(path, `unknown followUpMode "${checklist.followUpMode}"`);
+    }
+    if (
+      checklist.followUpDueDays !== undefined &&
+      (!Number.isInteger(checklist.followUpDueDays) ||
+        checklist.followUpDueDays < 0 ||
+        checklist.followUpDueDays > 365)
+    ) {
+      error(path, "followUpDueDays must be a whole number from 0 to 365");
+    }
+    if (
+      checklist.sections.length < 1 ||
+      checklist.sections.length > MAX_SECTIONS
+    ) {
+      error(path, `1-${MAX_SECTIONS} sections`);
+    }
+    // Section and item keys become the stored ids: one namespace.
+    keysOf(
+      `${path}.sections`,
+      checklist.sections.flatMap((section) => [
+        section.key,
+        ...section.items.map((item) => item.key),
+      ]),
+    );
+    const items = checklist.sections.flatMap((section) => section.items);
+    if (items.length < 1 || items.length > MAX_ITEMS) {
+      error(path, `1-${MAX_ITEMS} items`);
+    }
+    for (const item of items) {
+      const at = `${path}.${item.key}`;
+      if (!(INSPECTION_ITEM_KINDS as readonly string[]).includes(item.kind)) {
+        error(at, `unknown kind "${item.kind}"`);
+        continue;
+      }
+      const graded = item.kind === "pass_fail" || item.kind === "number";
+      if (
+        !graded &&
+        (item.photoOnFail !== undefined ||
+          item.critical !== undefined ||
+          item.weight !== undefined)
+      ) {
+        error(at, "photoOnFail, critical and weight need a graded item");
+      }
+      if (
+        item.kind !== "number" &&
+        (item.min !== undefined ||
+          item.max !== undefined ||
+          item.unit !== undefined)
+      ) {
+        error(at, "min, max and unit need a number item");
+      }
+      if (
+        item.min !== undefined &&
+        item.max !== undefined &&
+        item.min > item.max
+      ) {
+        error(at, "min is above max");
+      }
+      if (
+        item.weight !== undefined &&
+        (!Number.isInteger(item.weight) || item.weight < 0 || item.weight > 100)
+      ) {
+        error(at, "weight must be a whole number from 0 to 100");
+      }
+    }
+  });
+  if (checklistDefs.length > 0 && !recurringHasInspections(definition)) {
+    warn(
+      "inspectionChecklists",
+      "no recurring task runs a checklist; people must start each run by hand",
+    );
+  }
+
+  // Anchor date.
+  const anchor = definition.anchorDate;
+  if (
+    anchor &&
+    (!Number.isInteger(anchor.defaultInDays) ||
+      anchor.defaultInDays < 0 ||
+      anchor.defaultInDays > MAX_ANCHOR_DEFAULT_DAYS)
+  ) {
+    error(
+      "anchorDate.defaultInDays",
+      `a whole number from 0 to ${MAX_ANCHOR_DEFAULT_DAYS}`,
+    );
+  }
+
+  // Recurring tasks.
+  const recurringTasks = definition.recurringTasks ?? [];
+  if (recurringTasks.length > MAX_RECURRING_TASKS) {
+    error("recurringTasks", `at most ${MAX_RECURRING_TASKS}`);
+  }
+  keysOf(
+    "recurringTasks",
+    recurringTasks.map((task) => task.key),
+  );
+  recurringTasks.forEach((task, index) => {
+    const path = `recurringTasks[${index}]`;
+    if (task.column) {
+      ref(path, "column", columns, task.column);
+      const group = columnGroup.get(task.column);
+      if (group === "completed" || group === "cancelled") {
+        error(path, "a recurring task starts in an open column");
+      }
+      notApproval(path, task.column);
+    }
+    for (const key of task.inspections ?? []) {
+      ref(path, "inspection checklist", checklistKeys, key);
+    }
+    if (duplicates(task.inspections ?? []).length > 0) {
+      error(path, "a checklist is listed twice");
+    }
+    for (const label of task.labels ?? []) ref(path, "label", labels, label);
+    if (task.priority && !priorities.includes(task.priority)) {
+      error(path, `unknown priority "${task.priority}"`);
+    }
+    for (const offset of [task.startInDays, task.dueInDays]) {
+      if (
+        offset !== undefined &&
+        (!Number.isInteger(offset) || Math.abs(offset) > 365)
+      ) {
+        error(path, "day offsets are whole numbers within 365");
+      }
+    }
+    if (task.startInDays !== undefined && task.startInDays > task.dueInDays) {
+      error(path, "starts after it is due");
+    }
+    checkFieldValues(path, task.customFields);
+    if ((task.subtasks?.length ?? 0) > MAX_RECURRING_SUBTASKS) {
+      error(path, `at most ${MAX_RECURRING_SUBTASKS} sub-tasks`);
+    }
+    checkRecurrence(`${path}.recurrence`, task.recurrence);
+    const end = task.recurrence.endInDays;
+    if (
+      end !== undefined &&
+      (!Number.isInteger(end) ||
+        end < -365 ||
+        end > MAX_END_IN_DAYS ||
+        // Counted from the same date as the first due date, it must follow it.
+        (task.countFrom !== "today" && end <= task.dueInDays))
+    ) {
+      error(
+        `${path}.recurrence.endInDays`,
+        `a whole number from -365 to ${MAX_END_IN_DAYS}, after the first due date`,
+      );
+    }
+  });
+  if (recurringTasks.length > 0 && !resolvedEntryOpen(definition)) {
+    error("recurringTasks", "needs an open column to start in");
+  }
 
   // Views.
   const checkGroupKey = (
@@ -543,6 +912,55 @@ function checkStructure(
         ref(path, "module", modules, key);
       if (!on("modules")) error(path, 'moved_to_module needs "modules" on');
     }
+    if (trigger.type === "custom_field_changed") {
+      if (trigger.fieldKey) {
+        ref(path, "custom field", fields, trigger.fieldKey);
+        const field = fieldDef.get(trigger.fieldKey);
+        if (
+          trigger.to !== undefined &&
+          (field?.type === "dropdown" || field?.type === "multi_select") &&
+          !field.options.some((option) => option.key === trigger.to)
+        ) {
+          error(
+            path,
+            `"${trigger.to}" is not an option key of ${trigger.fieldKey}`,
+          );
+        }
+        if (
+          trigger.crosses &&
+          field &&
+          familyOf(trigger.fieldKey) !== "number"
+        ) {
+          error(path, "a threshold needs a number field");
+        }
+      } else if (trigger.crosses) {
+        error(path, "a threshold needs fieldKey");
+      }
+    }
+    if (trigger.type === "schedule") {
+      for (const issue of scheduleIssues(
+        { ...trigger, days: trigger.days ? [...trigger.days] : undefined },
+        "trigger",
+      )) {
+        error(path, issue);
+      }
+      if (trigger.target === "project") {
+        if (rule.conditions?.conditions.length) {
+          error(path, "a schedule that runs once takes no conditions");
+        }
+        if (rule.actions.some((action) => action.type !== "create_task")) {
+          error(path, "a schedule that runs once can only create tasks");
+        }
+      }
+    }
+    if (
+      trigger.type === "not_started_within" &&
+      (!Number.isInteger(trigger.minutes) ||
+        trigger.minutes < 1 ||
+        trigger.minutes > 10_080)
+    ) {
+      error(path, "minutes must be a whole number from 1 to 10080");
+    }
     for (const key of ruleLabelKeys(rule)) ref(path, "label", labels, key);
     for (const condition of ruleConditions(rule)) {
       if (condition.field === "status") {
@@ -551,7 +969,59 @@ function checkStructure(
       if (condition.field === "custom_field") {
         ref(path, "custom field", fields, condition.fieldKey);
         const field = fieldDef.get(condition.fieldKey);
+        const ordered =
+          condition.op === "between" ||
+          (NUMBER_OPS as readonly string[]).includes(condition.op);
+        const family = field ? familyOf(condition.fieldKey) : null;
+        if (family && !OPS_BY_FAMILY[family].includes(condition.op)) {
+          error(path, `${condition.op} doesn't fit a ${field?.type} field`);
+        }
         if (
+          condition.op === "contains_any" ||
+          condition.op === "contains_all" ||
+          condition.op === "contains_none"
+        ) {
+          if (field?.type !== "multi_select" || !condition.values?.length) {
+            error(path, `${condition.op} needs multi-select option keys`);
+          } else {
+            for (const key of condition.values) {
+              if (!field.options.some((option) => option.key === key)) {
+                error(
+                  path,
+                  `"${key}" is not an option key of ${condition.fieldKey}`,
+                );
+              }
+            }
+          }
+        }
+        if (condition.op === "within_next" || condition.op === "within_last") {
+          if (
+            !Number.isInteger(condition.amount) ||
+            (condition.amount ?? 0) < 1 ||
+            (condition.amount ?? 0) > 3650 ||
+            !condition.unit
+          ) {
+            error(
+              path,
+              `${condition.op} needs an amount from 1 to 3650 and a unit`,
+            );
+          } else if (condition.unit === "hours" && family !== "datetime") {
+            error(path, "hours need a date-time field");
+          }
+        }
+        if (
+          ordered &&
+          (!Number.isFinite(Number(condition.value ?? "x")) ||
+            (condition.op === "between" &&
+              !Number.isFinite(Number(condition.to ?? "x"))))
+        ) {
+          error(path, `${condition.op} needs numbers to compare with`);
+        }
+        if (condition.previous && trigger.type !== "custom_field_changed") {
+          error(path, "previous needs the custom_field_changed trigger");
+        }
+        if (
+          (condition.op === "equals" || condition.op === "not_equals") &&
           field?.type === "dropdown" &&
           !field.options.some((option) => option.key === condition.value)
         ) {
@@ -566,8 +1036,10 @@ function checkStructure(
       }
     }
     for (const action of rule.actions) {
-      if (action.type === "set_status")
+      if (action.type === "set_status") {
         ref(path, "column", columns, action.column);
+        notApproval(path, action.column);
+      }
       if (action.type === "move_to_module") {
         ref(path, "module", modules, action.module);
       }
@@ -581,6 +1053,19 @@ function checkStructure(
           action.offsetDays > 365)
       ) {
         error(path, "offsetDays must be a whole number from 0 to 365");
+      }
+      if (action.type === "create_task") {
+        // Template columns are never triage, so any of them will do.
+        if (action.column) ref(path, "column", columns, action.column);
+        notApproval(path, action.column);
+        if (
+          action.dueInDays !== undefined &&
+          (!Number.isInteger(action.dueInDays) ||
+            action.dueInDays < 0 ||
+            action.dueInDays > 365)
+        ) {
+          error(path, "dueInDays must be a whole number from 0 to 365");
+        }
       }
     }
   });
@@ -606,6 +1091,7 @@ function checkStructure(
         `"${column}" is not a cancelled column`,
       );
     }
+    notApproval("scheduledAutomations.autoClose", column);
   }
 
   // Request form.
@@ -727,6 +1213,13 @@ function checkStructure(
     sample.tasks.forEach((task, index) => {
       const path = `sample.tasks[${index}]`;
       ref(path, "column", columns, task.column);
+      notApproval(path, task.column);
+      if (lockingColumns.has(task.column)) {
+        error(
+          path,
+          `"${task.column}" locks its tasks; examples must stay removable`,
+        );
+      }
       for (const label of task.labels ?? []) ref(path, "label", labels, label);
       if (task.priority && !priorities.includes(task.priority)) {
         error(path, `unknown priority "${task.priority}"`);
@@ -772,26 +1265,7 @@ function checkStructure(
       ) {
         error(path, `cycle ${task.cycle} is not an index of sample.cycles`);
       }
-      for (const [fieldKey, value] of Object.entries(task.customFields ?? {})) {
-        const field = fieldDef.get(fieldKey);
-        if (!field) {
-          error(path, `unknown custom field "${fieldKey}"`);
-          continue;
-        }
-        const bad =
-          (field.type === "dropdown" &&
-            !field.options.some((o) => o.key === value)) ||
-          (field.type === "boolean" && value !== "true" && value !== "false") ||
-          (field.type === "number" &&
-            (value.trim() === "" || !Number.isFinite(Number(value)))) ||
-          (field.type === "date" && !isValidDateString(value)) ||
-          (field.type === "text" && !value.startsWith("projectTemplates:"));
-        if (bad)
-          error(
-            path,
-            `invalid value "${value}" for ${field.type} field ${fieldKey}`,
-          );
-      }
+      checkFieldValues(path, task.customFields);
       for (const relation of task.relations ?? []) {
         ref(path, "sample task", samples, relation.to);
         if (relation.to === task.key)
@@ -802,14 +1276,7 @@ function checkStructure(
       }
       if (task.recurrence) {
         recurring += 1;
-        const parsed = setTaskRecurrenceBody.safeParse({
-          ...task.recurrence,
-          weekdays: task.recurrence.weekdays
-            ? [...task.recurrence.weekdays]
-            : undefined,
-        });
-        if (!parsed.success)
-          error(`${path}.recurrence`, zodMessage(parsed.error));
+        checkRecurrence(`${path}.recurrence`, task.recurrence);
       }
     });
     if (recurring > 3)
@@ -833,6 +1300,23 @@ function checkStructure(
       }
     }
   }
+}
+
+/** Whether a recurring task names at least one checklist. */
+function recurringHasInspections(definition: ProjectTemplate): boolean {
+  return (definition.recurringTasks ?? []).some(
+    (task) => (task.inspections?.length ?? 0) > 0,
+  );
+}
+
+/** Whether the template has an open column a task can start in. */
+function resolvedEntryOpen(definition: ProjectTemplate): boolean {
+  return definition.columns.some(
+    (column) =>
+      column.group === "backlog" ||
+      column.group === "unstarted" ||
+      column.group === "started",
+  );
 }
 
 function checkLocale(
@@ -1008,15 +1492,7 @@ function checkLocale(
     const parsed = createAutomationRuleBody.safeParse(built);
     if (!parsed.success) fail(path, zodMessage(parsed.error));
     for (const action of built.actions) {
-      const texts =
-        action.type === "add_comment"
-          ? [action.template]
-          : action.type === "create_subtask"
-            ? [action.title]
-            : action.type === "notify" && action.message
-              ? [action.message]
-              : [];
-      for (const text of texts) {
+      for (const text of actionTexts(action)) {
         const unknown = unknownTemplateVariables(text);
         if (unknown.length > 0) {
           fail(
@@ -1091,6 +1567,49 @@ function checkLocale(
     if (!parsed.success)
       fail(`whiteboards[${index}]`, zodMessage(parsed.error));
   });
+
+  // Inspection checklists: the real request schema and normalizer.
+  const checklistNames: string[] = [];
+  buildInspectionChecklists(resolved).forEach((checklist, index) => {
+    const path = `inspectionChecklists[${index}]`;
+    checklistNames.push(checklist.body.name);
+    const parsed = createChecklistBody.safeParse(checklist.body);
+    if (!parsed.success) {
+      fail(path, zodMessage(parsed.error));
+      return;
+    }
+    try {
+      normalizeSections(parsed.data.sections);
+    } catch (caught) {
+      fail(path, errorMessage(caught));
+    }
+  });
+  for (const name of caseless(checklistNames)) {
+    fail("inspectionChecklists", `two checklists named "${name}"`);
+  }
+
+  // Anchor date.
+  if (definition.anchorDate) {
+    const label = t(definition.anchorDate.label).trim();
+    if (!label || label.length > MAX_ANCHOR_LABEL) {
+      fail("anchorDate.label", `must be 1-${MAX_ANCHOR_LABEL} characters`);
+    }
+    const hint = definition.anchorDate.hint
+      ? t(definition.anchorDate.hint)
+      : "";
+    if (hint.length > MAX_ANCHOR_HINT) {
+      fail("anchorDate.hint", `longer than ${MAX_ANCHOR_HINT}`);
+    }
+  }
+
+  // Recurring tasks.
+  for (const task of planRecurringTasks(resolved, "2026-01-15")) {
+    for (const title of [task.title, ...task.subtasks]) {
+      if (!title || title.length > 500) {
+        fail(`recurringTasks.${task.key}`, "titles must be 1-500 characters");
+      }
+    }
+  }
 
   // Sample data.
   const plan = planSampleData(resolved, "2026-01-15");

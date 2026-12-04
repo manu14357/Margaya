@@ -8,13 +8,17 @@ import type { TFunction } from "i18next";
 import {
   CalendarRange,
   Columns3,
+  Columns4,
+  Fish,
   GitBranch,
+  Grid2x2,
   Lightbulb,
   type LucideIcon,
   Map as MapIcon,
   RefreshCcw,
   Square,
   Target,
+  Workflow,
 } from "lucide-react";
 
 export type WhiteboardTemplateId = (typeof BOARD_TEMPLATE_IDS)[number];
@@ -66,6 +70,26 @@ const TEMPLATE_COPY: Record<WhiteboardTemplateId, TemplateCopy> = {
     icon: Columns3,
     nameKey: "whiteboards:templates.names.kanban",
     descriptionKey: "whiteboards:templates.descriptions.kanban",
+  },
+  fishbone: {
+    icon: Fish,
+    nameKey: "whiteboards:templates.names.fishbone",
+    descriptionKey: "whiteboards:templates.descriptions.fishbone",
+  },
+  sipoc: {
+    icon: Columns4,
+    nameKey: "whiteboards:templates.names.sipoc",
+    descriptionKey: "whiteboards:templates.descriptions.sipoc",
+  },
+  "value-stream-map": {
+    icon: Workflow,
+    nameKey: "whiteboards:templates.names.valueStreamMap",
+    descriptionKey: "whiteboards:templates.descriptions.valueStreamMap",
+  },
+  "5s-area-map": {
+    icon: Grid2x2,
+    nameKey: "whiteboards:templates.names.fiveSAreaMap",
+    descriptionKey: "whiteboards:templates.descriptions.fiveSAreaMap",
   },
 };
 

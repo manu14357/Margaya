@@ -217,6 +217,74 @@ export function Tick({
   );
 }
 
+/** A filled circle with a cross: the failed twin of <Tick>. */
+export function Cross({
+  x,
+  y,
+  r = 9,
+  tone = "accent-7",
+}: {
+  x: number;
+  y: number;
+  r?: number;
+  tone?: ArtTone;
+}) {
+  const arm = r * 0.34;
+  return (
+    <g>
+      <circle
+        cx={x}
+        cy={y}
+        fill={paint(tone)}
+        r={r}
+        stroke={paint("surface")}
+        strokeWidth="2"
+      />
+      <path
+        d={`M${x - arm} ${y - arm}L${x + arm} ${y + arm}M${x + arm} ${y - arm}L${x - arm} ${y + arm}`}
+        stroke={paintOn(tone)}
+        strokeWidth={Math.max(2, r * 0.24)}
+      />
+    </g>
+  );
+}
+
+/** A pennant on a pole: a go-live, a milestone, an exception raised. */
+export function Flag({
+  x,
+  y,
+  h = 30,
+  tone = "accent",
+}: {
+  /** The foot of the pole. */
+  x: number;
+  y: number;
+  h?: number;
+  tone?: ArtTone;
+}) {
+  const top = y - h;
+  const size = h * 0.42;
+  return (
+    <g>
+      <path
+        d={`M${x} ${top}L${x + size * 1.5} ${top + size / 2}L${x} ${top + size}Z`}
+        fill={paint(tone)}
+        stroke={paint("surface")}
+        strokeWidth="2"
+      />
+      <line
+        stroke={paint("ink")}
+        strokeWidth="3"
+        x1={x}
+        x2={x}
+        y1={top - 2}
+        y2={y}
+      />
+      <circle cx={x} cy={y} fill={paint("ink")} r="3.5" />
+    </g>
+  );
+}
+
 /** A person as a soft disc with a head and shoulders. No faces. */
 export function Avatar({
   x,

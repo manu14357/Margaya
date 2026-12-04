@@ -16,6 +16,10 @@ export const BOARD_TEMPLATE_IDS = [
   "roadmap",
   "flowchart",
   "kanban",
+  "fishbone",
+  "sipoc",
+  "value-stream-map",
+  "5s-area-map",
 ] as const;
 export type BoardTemplateId = (typeof BOARD_TEMPLATE_IDS)[number];
 
@@ -52,6 +56,45 @@ export const TEMPLATE_LABEL_KEYS: Record<BoardTemplateId, string[]> = {
     "flowchart.end",
   ],
   kanban: ["kanban.todo", "kanban.doing", "kanban.done"],
+  fishbone: [
+    "fishbone.title",
+    "fishbone.problem",
+    "fishbone.machine",
+    "fishbone.method",
+    "fishbone.material",
+    "fishbone.people",
+    "fishbone.measurement",
+    "fishbone.environment",
+  ],
+  sipoc: [
+    "sipoc.title",
+    "sipoc.suppliers",
+    "sipoc.inputs",
+    "sipoc.process",
+    "sipoc.outputs",
+    "sipoc.customers",
+  ],
+  "value-stream-map": [
+    "valueStreamMap.title",
+    "valueStreamMap.supplier",
+    "valueStreamMap.customer",
+    "valueStreamMap.control",
+    "valueStreamMap.process",
+    "valueStreamMap.inventory",
+    "valueStreamMap.data",
+    "valueStreamMap.leadTime",
+    "valueStreamMap.processTime",
+  ],
+  "5s-area-map": [
+    "fiveSAreaMap.title",
+    "fiveSAreaMap.area",
+    "fiveSAreaMap.zone",
+    "fiveSAreaMap.sort",
+    "fiveSAreaMap.setInOrder",
+    "fiveSAreaMap.shine",
+    "fiveSAreaMap.standardize",
+    "fiveSAreaMap.sustain",
+  ],
 };
 
 export function isBoardTemplateId(value: unknown): value is BoardTemplateId {
@@ -324,6 +367,231 @@ const BUILDERS: Record<BoardTemplateId, (b: Builder) => void> = {
   },
   kanban: (b) => {
     columns(b, ["kanban.todo", "kanban.doing", "kanban.done"], 0, 480, 800, 3);
+  },
+  // Ishikawa diagram: the problem at the head, six cause categories (the
+  // "6M") as bones, three above the spine and three below, each with a
+  // note for causes.
+  fishbone: (b) => {
+    title(b, "fishbone.title", 0, -100);
+    const spineY = 400;
+    b.add("arrow", {
+      x: 0,
+      y: spineY,
+      strokeWidth: 4,
+      points: [
+        [0, 0],
+        [1300, 0],
+      ],
+    });
+    b.add("rectangle", {
+      x: 1320,
+      y: spineY - 70,
+      width: 280,
+      height: 140,
+      fillColor: "#ffe3e3",
+      fontSize: 24,
+      text: b.label("fishbone.problem"),
+    });
+    const bones: [string, number, "top" | "bottom"][] = [
+      ["fishbone.machine", 250, "top"],
+      ["fishbone.method", 650, "top"],
+      ["fishbone.material", 1050, "top"],
+      ["fishbone.people", 250, "bottom"],
+      ["fishbone.measurement", 650, "bottom"],
+      ["fishbone.environment", 1050, "bottom"],
+    ];
+    bones.forEach(([key, x, side], i) => {
+      const top = side === "top";
+      b.add("rectangle", {
+        x: x - 300,
+        y: top ? spineY - 360 : spineY + 300,
+        width: 200,
+        height: 60,
+        fillColor: "#e7f5ff",
+        text: b.label(key),
+      });
+      b.add("line", {
+        x: x - 200,
+        y: top ? spineY - 300 : spineY,
+        strokeWidth: 2,
+        points: top
+          ? [
+              [0, 0],
+              [200, 300],
+            ]
+          : [
+              [200, 0],
+              [0, 300],
+            ],
+      });
+      b.add("sticky", {
+        x: x - 420,
+        y: top ? spineY - 260 : spineY + 140,
+        width: 160,
+        height: 120,
+        fillColor: STICKY_COLORS[i % STICKY_COLORS.length],
+      });
+    });
+  },
+  // Suppliers, inputs, process, outputs, customers: five columns, read left
+  // to right.
+  sipoc: (b) => {
+    title(b, "sipoc.title", 0, -100);
+    const keys = [
+      "sipoc.suppliers",
+      "sipoc.inputs",
+      "sipoc.process",
+      "sipoc.outputs",
+      "sipoc.customers",
+    ];
+    keys.forEach((key, i) => {
+      const frame = b.add("frame", {
+        x: i * 300,
+        y: 0,
+        width: 260,
+        height: 760,
+        name: b.label(key),
+      });
+      for (let j = 0; j < 3; j++) {
+        b.add("sticky", {
+          x: frame.x + 30,
+          y: frame.y + 20 + j * 245,
+          fillColor: STICKY_COLORS[i % STICKY_COLORS.length],
+          frameId: frame.id,
+        });
+      }
+    });
+  },
+  // Material flow along the bottom (supplier, processes with inventory
+  // between them, customer), information flow from production control
+  // along the top, and a lead time line underneath.
+  "value-stream-map": (b) => {
+    title(b, "valueStreamMap.title", 0, -120);
+    const box = (key: string, x: number, y: number, fill: string) =>
+      b.add("rectangle", {
+        x,
+        y,
+        width: 220,
+        height: 120,
+        fillColor: fill,
+        text: b.label(key),
+      });
+    const supplier = box("valueStreamMap.supplier", 0, 0, "#f1f3f5");
+    const customer = box("valueStreamMap.customer", 1700, 0, "#f1f3f5");
+    const control = b.add("rectangle", {
+      x: 750,
+      y: 0,
+      width: 300,
+      height: 100,
+      fillColor: "#e7f5ff",
+      text: b.label("valueStreamMap.control"),
+    });
+    const link = (
+      from: BoardElement,
+      to: BoardElement,
+      strokeStyle: "solid" | "dashed" = "solid",
+    ) =>
+      b.add("arrow", {
+        strokeStyle,
+        startBinding: { elementId: from.id, focus: [0.5, 0.5], gap: 6 },
+        endBinding: { elementId: to.id, focus: [0.5, 0.5], gap: 6 },
+      });
+    link(control, supplier, "dashed");
+    link(control, customer, "dashed");
+    const processes: BoardElement[] = [];
+    for (let i = 0; i < 4; i++) {
+      const x = 100 + i * 400;
+      processes.push(box("valueStreamMap.process", x, 300, "#d3f9d8"));
+      b.add("rectangle", {
+        x,
+        y: 440,
+        width: 220,
+        height: 90,
+        fontSize: 14,
+        text: b.label("valueStreamMap.data"),
+      });
+    }
+    link(supplier, processes[0]);
+    for (let i = 0; i < processes.length - 1; i++) {
+      const inventory = b.add("shape", {
+        shape: "triangle",
+        x: 100 + i * 400 + 245,
+        y: 320,
+        width: 130,
+        height: 100,
+        fillColor: "#fff3bf",
+        fontSize: 14,
+        text: b.label("valueStreamMap.inventory"),
+      });
+      link(processes[i], inventory);
+      link(inventory, processes[i + 1]);
+    }
+    link(processes[processes.length - 1], customer);
+    b.add("line", {
+      x: 0,
+      y: 620,
+      strokeStyle: "dashed",
+      points: [
+        [0, 0],
+        [1920, 0],
+      ],
+    });
+    b.add("text", {
+      x: 0,
+      y: 640,
+      width: 400,
+      height: 30,
+      fontSize: 20,
+      text: b.label("valueStreamMap.leadTime"),
+    });
+    b.add("text", {
+      x: 0,
+      y: 680,
+      width: 400,
+      height: 30,
+      fontSize: 20,
+      text: b.label("valueStreamMap.processTime"),
+    });
+  },
+  // A floor plan with four zones to rename and redraw, and one note per S
+  // beside it for what each walk finds.
+  "5s-area-map": (b) => {
+    title(b, "fiveSAreaMap.title", 0, -100);
+    const area = b.add("frame", {
+      x: 0,
+      y: 0,
+      width: 1000,
+      height: 720,
+      name: b.label("fiveSAreaMap.area"),
+    });
+    for (let i = 0; i < 4; i++) {
+      b.add("rectangle", {
+        x: area.x + 40 + (i % 2) * 480,
+        y: area.y + 60 + Math.floor(i / 2) * 320,
+        width: 440,
+        height: 280,
+        strokeStyle: "dashed",
+        text: b.label("fiveSAreaMap.zone"),
+        frameId: area.id,
+      });
+    }
+    const steps = [
+      "fiveSAreaMap.sort",
+      "fiveSAreaMap.setInOrder",
+      "fiveSAreaMap.shine",
+      "fiveSAreaMap.standardize",
+      "fiveSAreaMap.sustain",
+    ];
+    steps.forEach((key, i) => {
+      b.add("sticky", {
+        x: 1080,
+        y: i * 148,
+        width: 420,
+        height: 128,
+        fillColor: STICKY_COLORS[i % STICKY_COLORS.length],
+        text: b.label(key),
+      });
+    });
   },
 };
 

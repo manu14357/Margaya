@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
+import { taskRecurrenceTable } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { json } from "./helpers/cycles";
@@ -235,6 +236,84 @@ describe("API integration: task templates", () => {
     // A status override wins over the template's column.
     const todo = await apply(s.member, { title: "Two", status: "to-do" });
     expect(((await todo.json()) as { status: string }).status).toBe("to-do");
+  });
+
+  it("keeps field values and a repeat rule, and applies both", async () => {
+    const s = await templateScene();
+    const [points] = await db
+      .insert(schema.customFieldDefinitionTable)
+      .values({ projectId: s.project.id, name: "Points", type: "number" })
+      .returning();
+    if (!points) throw new Error("field");
+
+    const bad = await s.as(s.admin.user, "POST", "/task-template", {
+      projectId: s.project.id,
+      name: "Bad",
+      customFieldValues: { [points.id]: "many" },
+    });
+    expect(bad.status).toBe(400);
+    const foreign = await s.as(s.admin.user, "POST", "/task-template", {
+      projectId: s.project.id,
+      name: "Foreign",
+      customFieldValues: { "no-such-field": "1" },
+    });
+    expect(foreign.status).toBe(400);
+
+    const template = (await s.createAsAdmin({
+      name: "Weekly check",
+      customFieldValues: { [points.id]: "3" },
+      recurrence: { frequency: "weekly", weekdays: [1], resetSubtasks: true },
+      subtasks: ["Look"],
+    })) as TemplateJson & {
+      customFieldValues: Record<string, string>;
+      recurrence: { frequency: string } | null;
+    };
+    expect(template.customFieldValues).toEqual({ [points.id]: "3" });
+    expect(template.recurrence).toMatchObject({
+      frequency: "weekly",
+      weekdays: [1],
+      resetSubtasks: true,
+    });
+
+    const response = await s.as(
+      s.member,
+      "POST",
+      `/task-template/${template.id}/apply`,
+      { title: "Check" },
+    );
+    expect(response.status, await response.clone().text()).toBe(200);
+    const task = (await response.json()) as { id: string };
+    const values = await db
+      .select({ value: schema.customFieldValueTable.value })
+      .from(schema.customFieldValueTable)
+      .where(eq(schema.customFieldValueTable.taskId, task.id));
+    expect(values.map((row) => row.value)).toEqual(["3"]);
+    const [rule] = await db
+      .select()
+      .from(taskRecurrenceTable)
+      .where(eq(taskRecurrenceTable.taskId, task.id));
+    expect(rule).toMatchObject({
+      frequency: "weekly",
+      weekdays: [1],
+      resetSubtasks: true,
+    });
+
+    // A field deleted later is left out of the template on read.
+    await db
+      .delete(schema.customFieldDefinitionTable)
+      .where(eq(schema.customFieldDefinitionTable.id, points.id));
+    const list = await s.as(
+      s.member,
+      "GET",
+      `/task-template/project/${s.project.id}`,
+    );
+    const rows = (await list.json()) as {
+      id: string;
+      customFieldValues: Record<string, string>;
+    }[];
+    expect(
+      rows.find((row) => row.id === template.id)?.customFieldValues,
+    ).toEqual({});
   });
 
   it("drops stale references on read", async () => {

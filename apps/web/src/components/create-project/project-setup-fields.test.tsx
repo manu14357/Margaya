@@ -25,6 +25,8 @@ const suggestion = (change: Partial<Suggestion> = {}): Suggestion => ({
   features: { ...DEFAULT_PROJECT_FEATURES, intake: true, cycles: false },
   visibility: "restricted",
   sampleTaskCount: 6,
+  recurringTaskCount: 0,
+  anchor: null,
   hasLabels: true,
   templateId: "hr-service-desk",
   ...change,
@@ -167,6 +169,37 @@ describe("ProjectSetupFields", () => {
     expect(
       screen.getByText("common:modals.createProject.includeTemplates"),
     ).toBeInTheDocument();
+  });
+
+  it("offers repeating tasks on by default and the template's anchor date", () => {
+    const hint = suggestion({
+      recurringTaskCount: 2,
+      anchor: { label: "Launch date", hint: null, defaultDate: "2026-10-12" },
+    });
+    const { unmount } = render(<Harness hint={hint} />);
+    const repeating = screen.getByRole("switch", {
+      name: "common:modals.createProject.setup.repeating",
+    });
+    expect(repeating).toBeChecked();
+    fireEvent.click(repeating);
+    expect(repeating).not.toBeChecked();
+    const date = screen.getByLabelText("Launch date");
+    expect(date).toHaveValue("2026-10-12");
+    fireEvent.change(date, { target: { value: "2027-01-04" } });
+    expect(date).toHaveValue("2027-01-04");
+    expect(
+      screen.getByText("common:modals.createProject.setup.anchorHint"),
+    ).toBeInTheDocument();
+    unmount();
+
+    // Without task:create no task is added, so neither is offered.
+    render(
+      <Harness hint={hint} caps={capabilities({ canCreateTasks: false })} />,
+    );
+    expect(
+      screen.queryByText("common:modals.createProject.setup.repeating"),
+    ).toBeNull();
+    expect(screen.queryByLabelText("Launch date")).toBeNull();
   });
 
   it("notes skipped labels without label:create", () => {

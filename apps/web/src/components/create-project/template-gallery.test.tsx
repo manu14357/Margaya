@@ -33,6 +33,7 @@ const counts = {
   whiteboards: 0,
   modules: 0,
   sampleTasks: 0,
+  recurringTasks: 0,
 };
 
 function template(

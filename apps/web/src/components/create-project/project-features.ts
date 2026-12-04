@@ -57,6 +57,12 @@ export const PROJECT_FEATURES = [
     descriptionKey: "settings:projectFeatures.items.updates.description",
   },
   {
+    key: "inspections",
+    field: "inspectionsEnabled",
+    titleKey: "settings:projectFeatures.items.inspections.title",
+    descriptionKey: "settings:projectFeatures.items.inspections.description",
+  },
+  {
     key: "ai",
     field: "aiEnabled",
     titleKey: "settings:projectFeatures.items.ai.title",
@@ -78,6 +84,7 @@ export const DEFAULT_PROJECT_FEATURES: Record<ProjectFeatureKey, boolean> = {
   estimates: false,
   timeTracking: true,
   updates: false,
+  inspections: false,
   ai: true,
 };
 

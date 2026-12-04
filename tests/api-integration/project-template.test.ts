@@ -100,6 +100,8 @@ describe("creating a project from a template", () => {
       version: 1,
       locale: "en-US",
       sampleTaskCount: 0,
+      recurringTaskCount: 0,
+      anchorDate: null,
       skipped: [],
     });
     expect(project).toMatchObject({
@@ -654,7 +656,7 @@ describe("catalog routes", () => {
       }[];
     };
     expect(catalog.locale).toBe("fr-FR");
-    expect(catalog.categories).toHaveLength(17);
+    expect(catalog.categories).toHaveLength(19);
     const kanban = catalog.templates.find((t) => t.id === "kanban");
     expect(kanban?.counts.sampleTasks).toBe(9);
 

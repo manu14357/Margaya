@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   BLANK_TEMPLATE_ID,
+  CATEGORY_GROUPS,
+  FEATURED_BY_CATEGORY,
   GUIDED_TOUR_TEMPLATE_ID,
+  INTENT_CHIPS,
   isValidProjectKey,
   isValidProjectName,
   MAX_RECOMMENDED,
+  MORE_INTENT_CHIPS,
   normalizeSearch,
   recommendedTemplates,
   searchTemplates,
@@ -135,5 +139,24 @@ describe("validation", () => {
 
   it("normalizes search text", () => {
     expect(normalizeSearch("  Évènement ")).toBe("evenement");
+  });
+});
+
+describe("plant and warehouse categories", () => {
+  it("are grouped, featured and offered as intent chips", () => {
+    const grouped = CATEGORY_GROUPS.flatMap((group) => [...group.categories]);
+    expect(grouped).toEqual(
+      expect.arrayContaining(["manufacturing", "warehouse-logistics"]),
+    );
+    expect(FEATURED_BY_CATEGORY.manufacturing).toContain("corrective-actions");
+    expect(FEATURED_BY_CATEGORY["warehouse-logistics"]).toContain(
+      "receiving-exceptions",
+    );
+    const chips = [...INTENT_CHIPS, ...MORE_INTENT_CHIPS].map(
+      (chip) => chip.category,
+    );
+    expect(chips).toEqual(
+      expect.arrayContaining(["manufacturing", "warehouse-logistics"]),
+    );
   });
 });

@@ -46,6 +46,10 @@ export type SetupForm = {
   visibility: Visibility | null;
   copyTaskTemplates: boolean;
   copyOpenTasks: boolean;
+  /** The template's anchor date (e.g. a launch date); null keeps its default. */
+  anchorDate: string | null;
+  /** Add the template's repeating tasks (on unless turned off). */
+  recurringTasks: boolean;
 };
 
 export const EMPTY_FORM: SetupForm = {
@@ -60,6 +64,8 @@ export const EMPTY_FORM: SetupForm = {
   visibility: null,
   copyTaskTemplates: false,
   copyOpenTasks: false,
+  anchorDate: null,
+  recurringTasks: true,
 };
 
 export type FlowStep = "choose" | "setup";
@@ -184,6 +190,10 @@ export type Suggestion = {
   features: Record<ProjectFeatureKey, boolean>;
   visibility: Visibility;
   sampleTaskCount: number;
+  /** Repeating tasks the template adds, with or without example tasks. */
+  recurringTaskCount: number;
+  /** A date the template asks for, with its default (YYYY-MM-DD). */
+  anchor: { label: string; hint: string | null; defaultDate: string } | null;
   hasLabels: boolean;
   /** The blank template id when the catalog has one. */
   templateId: string | null;
@@ -200,11 +210,13 @@ export function suggestionFor({
   templates,
   preview,
   projects,
+  today = new Date(),
 }: {
   source: CreateSource;
   templates: readonly ProjectTemplateSummary[];
   preview?: ProjectTemplatePreview | null;
   projects: readonly SourceProject[];
+  today?: Date;
 }): Suggestion {
   if (source.kind === "project") {
     const project = projects.find((item) => item.id === source.id);
@@ -217,6 +229,8 @@ export function suggestionFor({
         : { ...DEFAULT_PROJECT_FEATURES },
       visibility: "open",
       sampleTaskCount: 0,
+      recurringTaskCount: 0,
+      anchor: null,
       hasLabels: false,
       templateId: null,
     };
@@ -238,6 +252,8 @@ export function suggestionFor({
       features: { ...DEFAULT_PROJECT_FEATURES },
       visibility: "open",
       sampleTaskCount: 0,
+      recurringTaskCount: 0,
+      anchor: null,
       hasLabels: false,
       templateId: null,
     };
@@ -254,9 +270,25 @@ export function suggestionFor({
       : { ...DEFAULT_PROJECT_FEATURES },
     visibility: summary.suggestedVisibility,
     sampleTaskCount: summary.counts.sampleTasks,
+    recurringTaskCount: summary.counts.recurringTasks ?? 0,
+    anchor: usablePreview?.anchorDate
+      ? {
+          label: usablePreview.anchorDate.label,
+          hint: usablePreview.anchorDate.hint,
+          defaultDate: addDays(today, usablePreview.anchorDate.defaultInDays),
+        }
+      : null,
     hasLabels: summary.counts.labels > 0,
     templateId: summary.id,
   };
+}
+
+/** A local calendar date `days` after `date`, as YYYY-MM-DD. */
+export function addDays(date: Date, days: number): string {
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  next.setDate(next.getDate() + days);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
 }
 
 /** The values the form shows: what the person changed, else the suggestion. */
@@ -344,6 +376,12 @@ export function buildCreateRequest({
         locale,
         ...(sampleData && suggestion.sampleTaskCount > 0
           ? { sampleData: true }
+          : {}),
+        ...(suggestion.anchor && form.anchorDate
+          ? { anchorDate: form.anchorDate }
+          : {}),
+        ...(suggestion.recurringTaskCount > 0 && form.recurringTasks === false
+          ? { recurringTasks: false }
           : {}),
       },
     };

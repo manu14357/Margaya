@@ -44,6 +44,7 @@ export const DEFAULT_FEATURES: Record<ProjectFeature, boolean> = {
   timeTracking: true,
   ai: true,
   updates: false,
+  inspections: false,
 };
 
 export type ResolvedColumn = {
@@ -55,6 +56,8 @@ export type ResolvedColumn = {
   color: string | null;
   position: number;
   isFinal: boolean;
+  requiresApproval: boolean;
+  locksTasks: boolean;
 };
 
 export type ResolvedLabel = { key: LabelKey; name: string; color: LabelColor };
@@ -70,6 +73,8 @@ export type ResolvedField = {
   /** Dropdown option key -> text. */
   optionText: Record<string, string>;
   position: number;
+  /** Formula fields: the expression, naming fields by template key. */
+  formulaExpression?: Record<string, unknown>;
 };
 
 export type ResolvedEstimate = {
@@ -189,6 +194,8 @@ export function resolveTemplate(
         color: column.color ?? null,
         position,
         isFinal: column.group === "completed" || column.group === "cancelled",
+        requiresApproval: column.requiresApproval ?? false,
+        locksTasks: column.locksTasks ?? false,
       };
     },
   );
@@ -211,6 +218,20 @@ export function resolveTemplate(
           field.defaultOption !== undefined
             ? (optionText[field.defaultOption] ?? null)
             : null;
+      } else if (field.type === "multi_select") {
+        for (const option of field.options) {
+          optionText[option.key] = t(option.label).trim();
+        }
+        const chosen = (field.defaultOptions ?? []).flatMap(
+          (key) => optionText[key] ?? [],
+        );
+        defaultValue = chosen.length > 0 ? JSON.stringify(chosen) : null;
+      } else if (
+        field.type === "person" ||
+        field.type === "datetime" ||
+        field.type === "formula"
+      ) {
+        defaultValue = null;
       } else if (field.type === "text") {
         defaultValue =
           field.defaultValue !== undefined ? t(field.defaultValue) : null;
@@ -224,11 +245,14 @@ export function resolveTemplate(
         required: field.required ?? false,
         defaultValue,
         options:
-          field.type === "dropdown"
+          field.type === "dropdown" || field.type === "multi_select"
             ? field.options.map((option) => optionText[option.key] ?? "")
             : null,
         optionText,
         position: position + 1,
+        ...(field.type === "formula"
+          ? { formulaExpression: field.expression }
+          : {}),
       };
     },
   );

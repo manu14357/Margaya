@@ -97,7 +97,7 @@ const createTemplateRoute = createRoute({
   tags: TAGS,
   summary: "Create a task template",
   description:
-    "Adds a template at the end of the project's list. Labels must be workspace labels, assignees workspace members, the column a non-triage column of the project and the estimate a value of its active system. Publishes project.task_templates_updated.",
+    "Adds a template at the end of the project's list. Labels must be workspace labels, assignees workspace members, the column a non-triage column of the project, the estimate a value of its active system and each field value a valid value of one of the project's custom fields. Publishes project.task_templates_updated.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ project: ["update"] }),
@@ -169,7 +169,7 @@ const applyTemplateRoute = createRoute({
   tags: TAGS,
   summary: "Create a task from a template",
   description:
-    "Creates a task with the template's defaults: the title pattern with the typed title merged in, description, column (or `status`), priority, assignees (or the project's default assignee), estimate (while estimates are on) and labels, then its sub-tasks under it. Each goes through the regular task create, with the same events.",
+    "Creates a task with the template's defaults: the title pattern with the typed title merged in, description, column (or `status`), priority, assignees (or the project's default assignee), estimate (while estimates are on), field values (those still valid for their field) and labels, then its sub-tasks under it and its repeat rule. Each goes through the regular task create, with the same events.",
   middleware: [
     templateAccess,
     requireWorkspacePermission({ task: ["create"] }),
@@ -185,7 +185,7 @@ const applyTemplateRoute = createRoute({
       "Invalid body, an empty title, or a status that is not a column of the project",
     ),
     403: errorResponse(
-      "No workspace access, missing task:create, or missing task:update for a template with sub-tasks",
+      "No workspace access, missing task:create, or missing task:update for a template with sub-tasks or a repeat rule",
     ),
     404: errorResponse(TEMPLATE_NOT_FOUND),
   },

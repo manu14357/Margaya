@@ -3,6 +3,7 @@ import {
   ChartColumn,
   CodeXml,
   Coins,
+  Factory,
   HandHeart,
   Handshake,
   Headset,
@@ -17,6 +18,7 @@ import {
   Settings2,
   User,
   Users,
+  Warehouse,
 } from "lucide-react";
 
 /**
@@ -32,6 +34,7 @@ export const categoryIcons = {
   "human-resources": Users,
   it: Monitor,
   legal: Scale,
+  manufacturing: Factory,
   marketing: Megaphone,
   nonprofit: HandHeart,
   operations: Settings2,
@@ -40,6 +43,7 @@ export const categoryIcons = {
   sales: Handshake,
   "service-management": LifeBuoy,
   "software-development": CodeXml,
+  "warehouse-logistics": Warehouse,
   "work-management": ListChecks,
 } as const satisfies Record<string, LucideIcon>;
 

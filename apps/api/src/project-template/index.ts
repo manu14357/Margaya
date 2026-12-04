@@ -91,7 +91,7 @@ const getRoute = createRoute({
   tags: TAGS,
   summary: "Get project template",
   description:
-    "What a template creates, resolved in the requested language: statuses with their groups, labels, fields, views, rules, pages, feature switches, whether it sets up a request form, and its example tasks.",
+    "What a template creates, resolved in the requested language: statuses with their groups, labels, fields, views, rules, pages, feature switches, whether it sets up a request form, the date it asks for (if any), the repeating tasks it installs, and its example tasks.",
   request: { params: templateParam, query: templateLocaleQuery },
   responses: {
     200: jsonResponse("The template preview", projectTemplatePreviewSchema),
@@ -190,7 +190,7 @@ export const applyStarterRoute = createRoute({
   tags: TAGS,
   summary: "Apply a workspace starter",
   description:
-    "Creates every project of a starter (GET /project-template/starters) in one step, only in a workspace without projects: any project counts, including restricted projects the caller cannot see, so a workspace with one answers 409. Labels are shared between the projects. Needs project:create; the statuses, views, rules, pages and modules each template writes are part of creating its project. New workspace labels need label:create (without it only existing ones are used), example tasks need task:create and a time zone needs workspace:manage_settings.",
+    "Creates every project of a starter (GET /project-template/starters) in one step, only in a workspace without projects: any project counts, including restricted projects the caller cannot see, so a workspace with one answers 409. Labels are shared between the projects. Needs project:create; the statuses, views, rules, pages and modules each template writes are part of creating its project. New workspace labels need label:create (without it only existing ones are used), example tasks need task:create, repeating tasks a template installs are left out without task:create, and a time zone needs workspace:manage_settings. Templates that ask for a date use their suggested one.",
   middleware: [
     workspaceAccess.fromParam("workspaceId"),
     requireWorkspacePermission({ project: ["create"] }),

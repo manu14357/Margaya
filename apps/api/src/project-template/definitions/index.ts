@@ -3,19 +3,26 @@
 
 import type { ProjectTemplate } from "../types";
 import templateAnalyticsRequestDesk from "./analytics-request-desk";
+import templateAuditsFindings from "./audits-findings";
 import templateBlank from "./blank";
 import templateBudgetPlanning from "./budget-planning";
 import templateBugTracking from "./bug-tracking";
+import templateCalibrationRegister from "./calibration-register";
 import templateCampaignManagement from "./campaign-management";
 import templateCommunityManagement from "./community-management";
 import templateContentCalendar from "./content-calendar";
+import templateCorrectiveActions from "./corrective-actions";
 import templateCrossTeamPlanning from "./cross-team-planning";
+import templateCustomerComplaints from "./customer-complaints";
 import templateCustomerSupport from "./customer-support";
+import templateCycleCounts from "./cycle-counts";
+import templateDailyEquipmentChecks from "./daily-equipment-checks";
 import templateDesignRequestDesk from "./design-request-desk";
 import templateDevelopmentRequests from "./development-requests";
 import templateDocumentReview from "./document-review";
 import templateEmailCampaign from "./email-campaign";
 import templateEmployeeReviews from "./employee-reviews";
+import templateEngineeringChange from "./engineering-change";
 import templateEventPlanning from "./event-planning";
 import templateFacilitiesServiceDesk from "./facilities-service-desk";
 import templateFinanceServiceDesk from "./finance-service-desk";
@@ -32,44 +39,63 @@ import templateItServiceManagement from "./it-service-management";
 import templateKanban from "./kanban";
 import templateLeadTracking from "./lead-tracking";
 import templateLegalRequestDesk from "./legal-request-desk";
+import templateLogisticsClientOnboarding from "./logistics-client-onboarding";
+import templateMaintenance from "./maintenance";
 import templateMarketingAssets from "./marketing-assets";
 import templateMarketingRequestDesk from "./marketing-request-desk";
+import templateNonconformance from "./nonconformance";
 import templateNonprofitPrograms from "./nonprofit-programs";
 import templateOutcomeTree from "./outcome-tree";
+import templatePeakSeasonReadiness from "./peak-season-readiness";
 import templatePersonalPlanner from "./personal-planner";
+import templatePlantShutdown from "./plant-shutdown";
 import templatePolicyManagement from "./policy-management";
 import templatePortfolioRoadmap from "./portfolio-roadmap";
 import templatePrioritization from "./prioritization";
 import templateProcessControl from "./process-control";
 import templateProcurement from "./procurement";
 import templateProductDiscovery from "./product-discovery";
+import templateProductLaunch from "./product-launch";
 import templateProductRoadmap from "./product-roadmap";
 import templateProjectManagement from "./project-management";
+import templateReceivingExceptions from "./receiving-exceptions";
 import templateRecruitment from "./recruitment";
+import templateReturnsRma from "./returns-rma";
 import templateRfpProcess from "./rfp-process";
+import templateSafetyIncidents from "./safety-incidents";
 import templateSalesPipeline from "./sales-pipeline";
 import templateSalesSupportDesk from "./sales-support-desk";
 import templateSamplePlayground from "./sample-playground";
 import templateScrum from "./scrum";
+import templateSiteLaunch from "./site-launch";
 import templateTaskTracking from "./task-tracking";
+import templateTierMeetings from "./tier-meetings";
 import templateTopLevelPlanning from "./top-level-planning";
 import templateUxDesign from "./ux-design";
+import templateWarehouseGoLive from "./warehouse-go-live";
 
 export const TEMPLATE_DEFINITIONS: readonly ProjectTemplate[] = [
   templateAnalyticsRequestDesk,
+  templateAuditsFindings,
   templateBlank,
   templateBudgetPlanning,
   templateBugTracking,
+  templateCalibrationRegister,
   templateCampaignManagement,
   templateCommunityManagement,
   templateContentCalendar,
+  templateCorrectiveActions,
   templateCrossTeamPlanning,
+  templateCustomerComplaints,
   templateCustomerSupport,
+  templateCycleCounts,
+  templateDailyEquipmentChecks,
   templateDesignRequestDesk,
   templateDevelopmentRequests,
   templateDocumentReview,
   templateEmailCampaign,
   templateEmployeeReviews,
+  templateEngineeringChange,
   templateEventPlanning,
   templateFacilitiesServiceDesk,
   templateFinanceServiceDesk,
@@ -86,26 +112,38 @@ export const TEMPLATE_DEFINITIONS: readonly ProjectTemplate[] = [
   templateKanban,
   templateLeadTracking,
   templateLegalRequestDesk,
+  templateLogisticsClientOnboarding,
+  templateMaintenance,
   templateMarketingAssets,
   templateMarketingRequestDesk,
+  templateNonconformance,
   templateNonprofitPrograms,
   templateOutcomeTree,
+  templatePeakSeasonReadiness,
   templatePersonalPlanner,
+  templatePlantShutdown,
   templatePolicyManagement,
   templatePortfolioRoadmap,
   templatePrioritization,
   templateProcessControl,
   templateProcurement,
   templateProductDiscovery,
+  templateProductLaunch,
   templateProductRoadmap,
   templateProjectManagement,
+  templateReceivingExceptions,
   templateRecruitment,
+  templateReturnsRma,
   templateRfpProcess,
+  templateSafetyIncidents,
   templateSalesPipeline,
   templateSalesSupportDesk,
   templateSamplePlayground,
   templateScrum,
+  templateSiteLaunch,
   templateTaskTracking,
+  templateTierMeetings,
   templateTopLevelPlanning,
   templateUxDesign,
+  templateWarehouseGoLive,
 ];

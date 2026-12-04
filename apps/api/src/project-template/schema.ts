@@ -1,5 +1,6 @@
 import { z } from "../openapi";
 import { PROJECT_FEATURE_KEYS, type ProjectFeature } from "../project/features";
+import { isValidDateString } from "../utils/calendar-date";
 import { CATEGORY_IDS } from "./types";
 
 // Request schemas of the template routes, plus the `template` and `features`
@@ -19,6 +20,21 @@ export const createFromTemplateInput = z
       description:
         "Also add the template's example tasks (needs task:create). Default false.",
     }),
+    recurringTasks: z.boolean().optional().openapi({
+      description:
+        "Add the template's repeating tasks, such as maintenance rounds or weekly reviews (they are real tasks, not examples). Default true; they are left out, and listed in `skipped`, without task:create.",
+    }),
+    anchorDate: z
+      .string()
+      .refine(isValidDateString, {
+        message: "Use a real calendar date in YYYY-MM-DD form",
+      })
+      .optional()
+      .openapi({
+        format: "date",
+        description:
+          "For a template that asks for a date (a launch or go-live date, see `anchorDate` in its preview): example and repeating task dates count from it. Defaults to today plus the template's suggestion. Not for templates without one.",
+      }),
     locale,
   })
   .openapi("CreateProjectTemplateInput", {
@@ -34,7 +50,7 @@ export const projectFeaturesInput = z
   )
   .openapi("ProjectFeaturesInput", {
     description:
-      "Feature switches by name (cycles, modules, views, pages, whiteboards, intake, estimates, timeTracking, ai, updates). They win over the template's or source project's; omitted ones keep the default.",
+      "Feature switches by name (cycles, modules, views, pages, whiteboards, intake, estimates, timeTracking, ai, updates, inspections). They win over the template's or source project's; omitted ones keep the default.",
   });
 
 export const templateCatalogQuery = z.object({

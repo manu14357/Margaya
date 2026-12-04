@@ -1,4 +1,5 @@
 import { responseTimestamp, z } from "../openapi";
+import { setTaskRecurrenceBody } from "../task-recurrence/schema";
 
 export const taskTemplateSchema = z
   .object({
@@ -18,6 +19,13 @@ export const taskTemplateSchema = z
     assigneeIds: z.array(z.string()),
     estimatePointId: z.string().nullable(),
     subtasks: z.array(z.string()),
+    customFieldValues: z.record(z.string(), z.string()).openapi({
+      description:
+        "Custom field id -> value a new task starts with (fields deleted since are left out).",
+    }),
+    recurrence: setTaskRecurrenceBody.nullable().openapi({
+      description: "The repeat rule each new task gets, or null.",
+    }),
     position: z.number().int(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,

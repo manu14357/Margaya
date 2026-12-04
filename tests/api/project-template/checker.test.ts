@@ -257,4 +257,187 @@ describe("the checker catches broken definitions", () => {
     expect(errors).toContain("blocks relations form a loop");
     expect(errors).toContain("weekdays only applies to a weekly repeat");
   });
+
+  it("anchor dates, repeating tasks and template defaults", () => {
+    const tls = "projectTemplates:content.kanban.samples.tls";
+    const broken = {
+      ...base,
+      anchorDate: { label: tls, defaultInDays: 900 },
+      taskTemplates: [
+        {
+          key: "t",
+          name: tls,
+          customFields: { nope: "x" },
+          recurrence: { frequency: "weekly", interval: 0 },
+        },
+      ],
+      recurringTasks: [
+        {
+          key: "r",
+          title: tls,
+          column: "done",
+          dueInDays: 10,
+          recurrence: { frequency: "monthly", endInDays: 5 },
+        },
+        {
+          key: "r",
+          title: tls,
+          column: "nowhere",
+          dueInDays: 400,
+          subtasks: Array.from({ length: 21 }, () => tls),
+          recurrence: { frequency: "daily" },
+        },
+      ],
+    } as unknown as ProjectTemplate;
+    const errors = errorsOf(broken, templateTextSource(), english).join("\n");
+    expect(errors).toContain("anchorDate.defaultInDays");
+    expect(errors).toContain('unknown custom field "nope"');
+    expect(errors).toContain("taskTemplates[0].recurrence");
+    expect(errors).toContain("a recurring task starts in an open column");
+    expect(errors).toContain("recurringTasks[0].recurrence.endInDays");
+    expect(errors).toContain('unknown column "nowhere"');
+    expect(errors).toContain("day offsets are whole numbers within 365");
+    expect(errors).toContain("at most 20 sub-tasks");
+    expect(errors).toMatch(/recurringTasks.*"r"/);
+
+    // A countFrom "today" task may end before its first due date counts.
+    const fine = {
+      ...base,
+      anchorDate: { label: tls, defaultInDays: 30 },
+      recurringTasks: [
+        {
+          key: "m",
+          title: tls,
+          countFrom: "today",
+          dueInDays: 40,
+          recurrence: { frequency: "weekly", weekdays: [1], endInDays: 10 },
+        },
+      ],
+    } as unknown as ProjectTemplate;
+    expect(errorsOf(fine, templateTextSource(), english)).toEqual([]);
+  });
+});
+
+describe("inspection checklists and column approval settings", () => {
+  const checks = listTemplates().find(
+    (template) => template.id === "daily-equipment-checks",
+  );
+  if (!checks) throw new Error("daily-equipment-checks is not registered");
+  const english = ["en-US"] as const;
+  const errors = (definition: unknown) =>
+    errorsOf(definition as ProjectTemplate, templateTextSource(), english).join(
+      "\n",
+    );
+
+  it("accepts the shipped checklists in en-US", () => {
+    expect(errorsOf(checks, templateTextSource(), english)).toEqual([]);
+  });
+
+  it("needs inspections on and known, unique checklist keys", () => {
+    const first = checks.inspectionChecklists?.[0];
+    if (!first) throw new Error("no checklist");
+    const firstItem = first.sections[0]?.items[0];
+    if (!firstItem) throw new Error("no item");
+    const broken = {
+      ...checks,
+      project: {
+        ...checks.project,
+        features: { ...checks.project.features, inspections: false },
+      },
+      inspectionChecklists: [
+        {
+          ...first,
+          passScore: 120,
+          followUpDueDays: -1,
+          sections: [
+            {
+              key: "dup",
+              items: [
+                { ...firstItem, key: "dup" },
+                {
+                  key: "text-item",
+                  kind: "text",
+                  label: firstItem.label,
+                  critical: true,
+                  min: 1,
+                },
+                {
+                  key: "range",
+                  kind: "number",
+                  label: firstItem.label,
+                  min: 5,
+                  max: 1,
+                },
+              ],
+            },
+          ],
+        },
+        { ...first },
+      ],
+      recurringTasks: [
+        {
+          ...checks.recurringTasks?.[0],
+          inspections: ["nowhere", "forklift", "forklift"],
+        },
+      ],
+    };
+    const found = errors(broken);
+    expect(found).toContain('inspection checklists needs "inspections" on');
+    expect(found).toContain('key "forklift" is used twice');
+    expect(found).toContain("passScore must be a whole number from 0 to 100");
+    expect(found).toContain("followUpDueDays must be a whole number");
+    expect(found).toContain('key "dup" is used twice');
+    expect(found).toContain(
+      "photoOnFail, critical and weight need a graded item",
+    );
+    expect(found).toContain("min, max and unit need a number item");
+    expect(found).toContain("min is above max");
+    expect(found).toContain('unknown inspection checklist "nowhere"');
+    expect(found).toContain("a checklist is listed twice");
+  });
+
+  it("keeps template-written tasks out of approval and locking columns", () => {
+    const broken = {
+      ...checks,
+      columns: checks.columns.map((column) =>
+        column.key === "scheduled"
+          ? { ...column, requiresApproval: true, locksTasks: true }
+          : column.key === "done"
+            ? { ...column, requiresApproval: true, locksTasks: true }
+            : column,
+      ),
+      automationRules: [
+        {
+          name: checks.automationRules?.[0]?.name,
+          trigger: { type: "task_created" },
+          actions: [{ type: "set_status", column: "done" }],
+        },
+      ],
+    };
+    const found = errors(broken);
+    expect(found).toContain(
+      "only completed or cancelled columns can lock their tasks",
+    );
+    expect(found).toContain("the entry column can't require approval");
+    expect(found).toContain(
+      '"done" requires approval; nothing may be put there',
+    );
+    expect(found).toContain(
+      '"done" locks its tasks; examples must stay removable',
+    );
+    expect(found).toContain(
+      '"scheduled" requires approval; nothing may be put there',
+    );
+
+    // A closed column may lock, and an approval column nothing lands in is fine.
+    const fine = {
+      ...checks,
+      columns: checks.columns.map((column) =>
+        column.key === "not-needed"
+          ? { ...column, requiresApproval: true, locksTasks: true }
+          : column,
+      ),
+    };
+    expect(errors(fine)).toBe("");
+  });
 });

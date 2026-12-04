@@ -189,8 +189,9 @@ describe("resolveTemplate", () => {
       cyclesEnabled: false,
       viewsEnabled: true,
       estimatesEnabled: false,
+      inspectionsEnabled: false,
     });
-    expect(Object.keys(fields)).toHaveLength(10);
+    expect(Object.keys(fields)).toHaveLength(11);
   });
 
   it("resolves the registered kanban template in German", () => {

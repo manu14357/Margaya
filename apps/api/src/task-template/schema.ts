@@ -1,9 +1,11 @@
 import { z } from "../openapi";
 import { VALID_PRIORITIES } from "../task/validate-task-fields";
+import { setTaskRecurrenceBody } from "../task-recurrence/schema";
 
 export const MAX_TEMPLATES_PER_PROJECT = 50;
 export const MAX_TEMPLATE_SUBTASKS = 50;
 export const MAX_TEMPLATE_REFERENCES = 20;
+export const MAX_TEMPLATE_FIELD_VALUES = 50;
 
 export const templateParam = z.object({ id: z.string() });
 
@@ -44,6 +46,20 @@ const templateFields = {
       description:
         "Sub-task titles, created under the new task in this order (needs task:update to use).",
     }),
+  customFieldValues: z
+    .record(z.string().min(1).max(128), z.string().max(10_000))
+    .refine(
+      (values) => Object.keys(values).length <= MAX_TEMPLATE_FIELD_VALUES,
+      { message: `At most ${MAX_TEMPLATE_FIELD_VALUES} field values` },
+    )
+    .openapi({
+      description:
+        "Custom field id -> value the new task starts with, written as the task create takes it. Fields of this project only.",
+    }),
+  recurrence: setTaskRecurrenceBody.nullable().openapi({
+    description:
+      "A repeat rule put on each new task (as PUT /task-recurrence/{taskId} takes it), or null for none. Using a template with one needs task:update.",
+  }),
 };
 
 export const createTemplateBody = z
@@ -58,6 +74,8 @@ export const createTemplateBody = z
     assigneeIds: templateFields.assigneeIds.optional(),
     estimatePointId: templateFields.estimatePointId.optional(),
     subtasks: templateFields.subtasks.optional(),
+    customFieldValues: templateFields.customFieldValues.optional(),
+    recurrence: templateFields.recurrence.optional(),
   })
   .strict()
   .openapi("CreateTaskTemplateBody");
@@ -73,6 +91,8 @@ export const updateTemplateBody = z
     assigneeIds: templateFields.assigneeIds.optional(),
     estimatePointId: templateFields.estimatePointId.optional(),
     subtasks: templateFields.subtasks.optional(),
+    customFieldValues: templateFields.customFieldValues.optional(),
+    recurrence: templateFields.recurrence.optional(),
   })
   .strict()
   .openapi("UpdateTaskTemplateBody", {

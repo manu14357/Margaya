@@ -31,7 +31,7 @@ Outside search results, the tiles start with **Blank project**, then **Start fro
 | --- | --- |
 | **Recommended** | Up to six picks: templates for what you said you'd track first when you created the workspace, the template you used last, and a few general ones such as **Kanban flow**, **Project management** and **General service desk**. |
 | **All templates** | Every template. Below the grid, **Or explore a guided tour project** selects **Guided tour**, a practice project that walks you through Margaya in eight stops. |
-| **Product and tech**, **Service and support**, **Growth**, **Everyday work** | The 17 team categories, such as **Software development**, **Human resources** or **Personal**. A category's most useful templates come first. |
+| **Product and tech**, **Service and support**, **Growth**, **Plants and warehouses**, **Everyday work** | The 19 team categories, such as **Software development**, **Human resources**, **Manufacturing** or **Personal**. A category's most useful templates come first. |
 | **From your workspace** | The workspace's projects, to copy one's setup. Shown only when the workspace has projects that aren't archived. |
 
 The gallery remembers the category and template you used last in this workspace and selects them the next time you open it.
@@ -39,6 +39,13 @@ The gallery remembers the category and template you used last in this workspace 
 ### The preview
 
 The preview lists what the selected template creates: its **Statuses**, **Views** and **Fields**, the features it turns on under **Included**, and its **Example tasks**. **Good for** names its categories. A template that suggests a restricted project says so: "Starts restricted, so its details stay with the people you add."
+
+Some templates also show:
+
+- **Repeating tasks**: tasks the project starts with that repeat on a schedule, such as the planned maintenance rounds of **Maintenance requests and planned maintenance**, each with how often it repeats. They are added even when you leave **Add example tasks** off. A line under them names any task templates whose tasks repeat.
+- "Asks for a date when you create it": the template plans its dates from a date you choose in **Set up**, such as the launch date of **Product launch (stage-gate, APQP)**.
+- **Inspection checklists**: the pass/fail [checklists](/core/functional/inspections) the project starts with, such as the forklift pre-shift check of **Daily equipment and safety checks**, each with its number of items and the repeating tasks it runs on. Every time one of those tasks comes round, it gets a fresh inspection to fill in, and failed items can open follow-up tasks. The checklists are created even without example tasks; the repeating tasks that run them follow **Add repeating tasks**.
+- A check mark or a lock on a status: the column [needs an approval](/core/functional/approvals#require-approval-before-a-column) before a task can enter it, or [locks closed tasks](/core/functional/approvals#lock-closed-tasks), as **Credit approved** and **Closed** do in **Returns and RMA cases**.
 
 <Screenshot src="templates/preview" alt="The Bug tracker tile selected in the Software development category, with its preview beside it: the statuses Needs info, Confirmed, Fixing, Verifying, Fixed and Closed without fix, the views Open by severity, Regressions, Verify queue and Fixed recently, the fields Severity, Environment and Found in version, Views, Pages and Intake under Included, and four example tasks from BUG-1 to BUG-4 with 2 more" caption="The preview of Bug tracker: everything the project starts with." />
 
@@ -65,7 +72,9 @@ Only the name is required. Everything else has a sensible default from your choi
 | **Project name** | Up to 80 characters. A template suggests its own name; Blank asks you for one. The button beside the name picks the project's icon. |
 | **Task IDs** | Shows the prefix of the project's task IDs, for example `BUG-1`. Click **Change** to edit the **Task ID prefix**: 1 to 8 letters or digits, unique in the workspace. Each template suggests a key, and Margaya suggests one from the name you type. |
 | **Add example tasks** | Adds the template's example tasks, which show how the project is meant to work. Off by default. Shown only for templates that have example tasks, and only when you may create tasks. |
-| **Features that stay on** | The project's feature switches, preset by the template: **Cycles**, **Modules**, **Views**, **Pages**, **Whiteboards**, **Intake**, **Estimates**, **Time tracking**, **Updates** and, when AI is turned on for the instance and the workspace, **AI**. The collapsed row lists what is on. |
+| **Add repeating tasks** | Adds the template's [repeating tasks](/core/functional/repeating-tasks). On by default, and independent of **Add example tasks**. Shown only for templates that have them, and only when you may create tasks. |
+| *The template's date*, for example **Launch date** | Shown only for templates that ask for a date. Example and repeating task dates count from it (a weekly meeting may count from today instead). It starts at the template's default, such as about nine months from today for a launch. A repeating task whose first date would already have passed starts today. |
+| **Features that stay on** | The project's feature switches, preset by the template: **Cycles**, **Modules**, **Views**, **Pages**, **Whiteboards**, **Intake**, **Estimates**, **Time tracking**, **Updates**, **Inspections** and, when AI is turned on for the instance and the workspace, **AI**. The collapsed row lists what is on. |
 | **Privacy** | **Open**: everyone in the workspace can find it, with their role's rights. **Restricted**: only people you add, plus workspace Owners and Admins. A template for private work preselects **Restricted** and says "This template suggests a restricted project. You can change it." See [Restricted projects](/core/functional/restricted-projects). |
 
 <Screenshot src="templates/restricted-suggestion" alt="Set up your project for HR service desk with the task ID prefix HR, Privacy set to Restricted and the note This template suggests a restricted project. You can change it." caption="HR service desk starts as a restricted project, and says so." />

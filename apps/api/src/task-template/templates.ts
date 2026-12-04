@@ -13,6 +13,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   columnTable,
+  customFieldDefinitionTable,
   estimatePointTable,
   estimateTable,
   labelTable,
@@ -21,6 +22,7 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { validateCustomFieldValue } from "../task/validate-task-fields";
 import { MAX_TEMPLATES_PER_PROJECT, type TemplateInput } from "./schema";
 
 // Task templates: per-project defaults for new tasks. Writes validate every
@@ -182,6 +184,21 @@ export async function readTemplates(
         ).map((point) => `${point.id}@${point.projectId}`),
   );
 
+  const projectIds = [...new Set(rows.map((row) => row.template.projectId))];
+  const liveFields = new Set(
+    rows.some((row) => Object.keys(row.template.customFieldValues).length > 0)
+      ? (
+          await reader
+            .select({
+              id: customFieldDefinitionTable.id,
+              projectId: customFieldDefinitionTable.projectId,
+            })
+            .from(customFieldDefinitionTable)
+            .where(inArray(customFieldDefinitionTable.projectId, projectIds))
+        ).map((field) => `${field.id}@${field.projectId}`)
+      : [],
+  );
+
   return rows.map(({ template, column }) =>
     toTemplate(template, {
       column:
@@ -198,6 +215,11 @@ export async function readTemplates(
         activePoints.has(`${template.estimatePointId}@${template.projectId}`)
           ? template.estimatePointId
           : null,
+      customFieldValues: Object.fromEntries(
+        Object.entries(template.customFieldValues).filter(([fieldId]) =>
+          liveFields.has(`${fieldId}@${template.projectId}`),
+        ),
+      ),
     }),
   );
 }
@@ -209,6 +231,7 @@ function toTemplate(
     labels: { id: string; name: string; color: string }[];
     assigneeIds: string[];
     estimatePointId: string | null;
+    customFieldValues: Record<string, string>;
   },
 ) {
   return {
@@ -224,6 +247,8 @@ function toTemplate(
     assigneeIds: live.assigneeIds,
     estimatePointId: live.estimatePointId,
     subtasks: row.subtasks,
+    customFieldValues: live.customFieldValues,
+    recurrence: row.recurrence ?? null,
     position: row.position,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -293,6 +318,41 @@ async function assertReferences(projectId: string, input: TemplateInput) {
     throw new HTTPException(400, {
       message: "The estimate must be a value of the project's active system",
     });
+  }
+  const values = Object.entries(input.customFieldValues ?? {});
+  if (values.length > 0) {
+    const fields = new Map(
+      (
+        await db
+          .select({
+            id: customFieldDefinitionTable.id,
+            name: customFieldDefinitionTable.name,
+            type: customFieldDefinitionTable.type,
+            options: customFieldDefinitionTable.options,
+          })
+          .from(customFieldDefinitionTable)
+          .where(eq(customFieldDefinitionTable.projectId, projectId))
+      ).map((field) => [field.id, field]),
+    );
+    for (const [fieldId, value] of values) {
+      const field = fields.get(fieldId);
+      if (!field) {
+        throw new HTTPException(400, {
+          message:
+            "Every field value must be for a custom field of this project",
+        });
+      }
+      const problem =
+        field.type === "text"
+          ? null
+          : validateCustomFieldValue(
+              value,
+              field.type as "number" | "boolean" | "date" | "dropdown",
+              field.name,
+              field.options,
+            );
+      if (problem) throw new HTTPException(400, { message: problem });
+    }
   }
   return project;
 }
@@ -372,6 +432,8 @@ export async function createTemplate(
         assigneeIds: unique(input.assigneeIds) ?? [],
         estimatePointId: input.estimatePointId ?? null,
         subtasks: input.subtasks ?? [],
+        customFieldValues: input.customFieldValues ?? {},
+        recurrence: input.recurrence ?? null,
         position: top === null ? 0 : top + 1,
         createdBy: userId,
       })

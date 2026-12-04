@@ -8,6 +8,17 @@ const sources = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 
+// The API's template definitions, one file per template id. Only the keys are
+// used: the lazy glob never loads the modules.
+const templateDefinitions = import.meta.glob([
+  "../../../../api/src/project-template/definitions/*.ts",
+  "!../../../../api/src/project-template/definitions/index.ts",
+  "!../../../../api/src/project-template/definitions/*.test.ts",
+]);
+const definedTemplateIds = Object.keys(templateDefinitions).map((path) =>
+  path.slice(path.lastIndexOf("/") + 1, -".ts".length),
+);
+
 const THEMES = ["", "dark", "contrast", "dark contrast"];
 
 afterEach(cleanup);
@@ -26,6 +37,13 @@ describe("template art registry", () => {
     expect(templateArtIds).not.toContain("primitives");
     for (const id of templateArtIds)
       expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("has art for every template the API defines", () => {
+    expect(definedTemplateIds.length).toBeGreaterThan(0);
+    expect(
+      definedTemplateIds.filter((id) => !templateArtIds.includes(id)),
+    ).toEqual([]);
   });
 
   it.each(templateArtIds)(

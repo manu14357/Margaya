@@ -74,6 +74,9 @@ export function ProjectSetupFields({
     source.kind !== "project" &&
     suggestion.sampleTaskCount > 0 &&
     capabilities.canCreateTasks;
+  const fromTemplate = source.kind !== "project" && capabilities.canCreateTasks;
+  const showRepeating = fromTemplate && suggestion.recurringTaskCount > 0;
+  const anchor = fromTemplate ? suggestion.anchor : null;
   const features = PROJECT_FEATURES.filter(
     (feature) => feature.key !== "ai" || capabilities.aiAvailable,
   );
@@ -339,6 +342,52 @@ export function ProjectSetupFields({
               })}
             </p>
           </div>
+        </div>
+      )}
+
+      {showRepeating && (
+        <div className="flex items-start gap-3">
+          <Switch
+            id={`${id}-repeating`}
+            checked={form.recurringTasks !== false}
+            onCheckedChange={(checked) => onChange({ recurringTasks: checked })}
+            aria-describedby={`${id}-repeating-hint`}
+            disabled={disabled}
+            className="mt-0.5"
+          />
+          <div className="min-w-0">
+            <Label htmlFor={`${id}-repeating`}>
+              {t("common:modals.createProject.setup.repeating")}
+            </Label>
+            <p
+              id={`${id}-repeating-hint`}
+              className="text-muted-foreground text-xs"
+            >
+              {t("common:modals.createProject.setup.repeatingHint", {
+                count: suggestion.recurringTaskCount,
+              })}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {anchor && (
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-anchor`}>{anchor.label}</Label>
+          <Input
+            id={`${id}-anchor`}
+            type="date"
+            value={form.anchorDate ?? anchor.defaultDate}
+            onChange={(event) =>
+              onChange({ anchorDate: event.target.value || null })
+            }
+            aria-describedby={`${id}-anchor-hint`}
+            disabled={disabled}
+            className="w-44"
+          />
+          <p id={`${id}-anchor-hint`} className="text-muted-foreground text-xs">
+            {anchor.hint ?? t("common:modals.createProject.setup.anchorHint")}
+          </p>
         </div>
       )}
 

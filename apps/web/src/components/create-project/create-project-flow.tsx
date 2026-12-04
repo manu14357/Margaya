@@ -95,6 +95,8 @@ function isEdited(state: FlowState) {
     form.iconEdited ||
     form.visibility !== null ||
     form.sampleData !== null ||
+    Boolean(form.anchorDate) ||
+    form.recurringTasks === false ||
     Object.keys(form.features).length > 0
   );
 }

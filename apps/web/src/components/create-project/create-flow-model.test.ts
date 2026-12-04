@@ -21,6 +21,7 @@ const counts = {
   whiteboards: 0,
   modules: 0,
   sampleTasks: 6,
+  recurringTasks: 0,
 };
 
 const desk = {
@@ -48,6 +49,7 @@ const preview = {
   estimate: null,
   modules: [],
   taskTemplates: [],
+  repeatingTaskTemplates: [],
   views: [],
   automations: [],
   scheduledAutomations: {
@@ -57,6 +59,9 @@ const preview = {
     flowAlerts: false,
   },
   intakeForm: true,
+  anchorDate: null,
+  recurringTasks: [],
+  inspectionChecklists: [],
   pages: [],
   whiteboards: [],
   sampleTasks: [],
@@ -145,6 +150,74 @@ describe("buildCreateRequest", () => {
       features: { cycles: true },
       template: { id: desk.id, locale: "de-DE", sampleData: true },
     });
+  });
+
+  it("sends a chosen anchor date and a turned-off repeat, nothing by default", () => {
+    const launch = {
+      ...desk,
+      id: "product-launch",
+      counts: { ...counts, recurringTasks: 1 },
+    };
+    const launchPreview = {
+      ...preview,
+      ...launch,
+      anchorDate: { label: "Launch date", hint: null, defaultInDays: 270 },
+    };
+    const launchSuggestion = suggestionFor({
+      source: { kind: "template", id: launch.id },
+      templates: [launch],
+      preview: launchPreview,
+      projects: [],
+      today: new Date(2026, 0, 15),
+    });
+    expect(launchSuggestion.recurringTaskCount).toBe(1);
+    expect(launchSuggestion.anchor).toEqual({
+      label: "Launch date",
+      hint: null,
+      defaultDate: "2026-10-12",
+    });
+    const base = {
+      workspaceId: "ws",
+      source: { kind: "template", id: launch.id } as const,
+      suggestion: launchSuggestion,
+      sampleData: false,
+      locale: "en-US",
+      canCopyOpenTasks: false,
+    };
+    expect(buildCreateRequest({ ...base, form: EMPTY_FORM })).toMatchObject({
+      template: { id: launch.id, locale: "en-US" },
+    });
+    expect(
+      buildCreateRequest({ ...base, form: EMPTY_FORM }).template,
+    ).not.toHaveProperty("anchorDate");
+    expect(
+      buildCreateRequest({
+        ...base,
+        form: {
+          ...EMPTY_FORM,
+          anchorDate: "2027-03-01",
+          recurringTasks: false,
+        },
+      }).template,
+    ).toEqual({
+      id: launch.id,
+      locale: "en-US",
+      anchorDate: "2027-03-01",
+      recurringTasks: false,
+    });
+  });
+
+  it("ignores an anchor date for a template that has none", () => {
+    const request = buildCreateRequest({
+      workspaceId: "ws",
+      source: { kind: "template", id: desk.id },
+      form: { ...EMPTY_FORM, anchorDate: "2027-03-01", recurringTasks: false },
+      suggestion,
+      sampleData: false,
+      locale: "en-US",
+      canCopyOpenTasks: false,
+    });
+    expect(request.template).toEqual({ id: desk.id, locale: "en-US" });
   });
 
   it("copies from a project without a template", () => {

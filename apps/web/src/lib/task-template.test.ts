@@ -74,7 +74,27 @@ describe("formToTemplateBody", () => {
       assigneeIds: ["u1", "u2"],
       estimatePointId: null,
       subtasks: ["Reproduce", "Fix"],
+      customFieldValues: {},
+      recurrence: null,
     });
+  });
+
+  it("keeps the template's field values and repeat rule", () => {
+    const recurrence = {
+      frequency: "monthly" as const,
+      interval: 1,
+      monthDay: null,
+      skipNonWorkingDays: true,
+      resetSubtasks: true,
+    };
+    const body = formToTemplateBody({
+      ...EMPTY_TEMPLATE_FORM,
+      name: "Planned job",
+      customFieldValues: { f1: "Mechanical" },
+      recurrence: recurrence as never,
+    });
+    expect(body.customFieldValues).toEqual({ f1: "Mechanical" });
+    expect(body.recurrence).toEqual(recurrence);
   });
 });
 

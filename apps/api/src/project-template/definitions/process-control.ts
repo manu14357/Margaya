@@ -1,10 +1,14 @@
 import type { ProjectTemplate } from "../types";
 
 // plans/create-flow-and-templates/03-templates/catalog/process-control.md
+// Version 2 (research report "Manufacturing and warehouse templates"): kaizen
+// events as a task template, 30- and 90-day sustain checks opened when an
+// event is standardized, and an idea form, instead of a separate kaizen
+// template.
 
 const template: ProjectTemplate = {
   id: "process-control",
-  version: 1,
+  version: 2,
   categories: ["operations", "work-management"],
   icon: "Cog",
   name: "projectTemplates:catalog.process-control.name",
@@ -20,7 +24,7 @@ const template: ProjectTemplate = {
       views: true,
       pages: true,
       whiteboards: false,
-      intake: false,
+      intake: true,
       estimates: false,
       timeTracking: false,
       ai: false,
@@ -116,6 +120,26 @@ const template: ProjectTemplate = {
       name: "projectTemplates:common.fields.result",
       type: "number",
     },
+    {
+      key: "kind",
+      name: "projectTemplates:content.process-control.fields.kind",
+      type: "dropdown",
+      options: [
+        {
+          key: "improvement",
+          label: "projectTemplates:content.process-control.options.improvement",
+        },
+        {
+          key: "kaizen",
+          label: "projectTemplates:content.process-control.options.kaizen",
+        },
+        {
+          key: "idea",
+          label: "projectTemplates:content.process-control.options.idea",
+        },
+      ],
+      defaultOption: "improvement",
+    },
   ],
 
   views: [
@@ -187,6 +211,26 @@ const template: ProjectTemplate = {
       priority: "medium",
       labels: ["control-check"],
     },
+    {
+      name: "projectTemplates:content.process-control.taskTemplates.kaizen.name",
+      titlePattern:
+        "projectTemplates:content.process-control.taskTemplates.kaizen.titlePattern",
+      description:
+        "projectTemplates:content.process-control.taskTemplates.kaizen.description",
+      column: "plan",
+      priority: "medium",
+      customFields: { kind: "kaizen" },
+      subtasks: [
+        "projectTemplates:content.process-control.subtasks.charter",
+        "projectTemplates:content.process-control.subtasks.baseline",
+        "projectTemplates:content.process-control.subtasks.team",
+        "projectTemplates:content.process-control.subtasks.observe",
+        "projectTemplates:content.process-control.subtasks.tryChanges",
+        "projectTemplates:content.process-control.subtasks.standardWork",
+        "projectTemplates:content.process-control.subtasks.reportOut",
+        "projectTemplates:content.process-control.subtasks.openItems",
+      ],
+    },
   ],
 
   automationRules: [
@@ -213,7 +257,70 @@ const template: ProjectTemplate = {
         },
       ],
     },
+    {
+      name: "projectTemplates:content.process-control.rules.kaizenSustain",
+      trigger: { type: "status_changed", to: ["standardized"] },
+      conditions: {
+        op: "and",
+        conditions: [
+          {
+            field: "custom_field",
+            fieldKey: "kind",
+            op: "equals",
+            value: "kaizen",
+          },
+        ],
+      },
+      actions: [
+        {
+          type: "create_task",
+          title:
+            "projectTemplates:content.process-control.rules.thirtyDayTitle",
+          description:
+            "projectTemplates:content.process-control.rules.sustainDescription",
+          column: "plan",
+          priority: "medium",
+          dueInDays: 30,
+          labels: ["control-check"],
+          link: "related",
+        },
+        {
+          type: "create_task",
+          title:
+            "projectTemplates:content.process-control.rules.ninetyDayTitle",
+          description:
+            "projectTemplates:content.process-control.rules.sustainDescription",
+          column: "plan",
+          priority: "medium",
+          dueInDays: 90,
+          labels: ["control-check"],
+          link: "related",
+        },
+      ],
+    },
+    {
+      name: "projectTemplates:content.process-control.rules.ideaReceived",
+      trigger: { type: "task_created", fromIntake: true },
+      actions: [
+        { type: "set_due_date", offsetDays: 7 },
+        {
+          type: "add_comment",
+          template:
+            "projectTemplates:content.process-control.rules.ideaComment",
+        },
+      ],
+    },
   ],
+
+  intakeForm: {
+    title: "projectTemplates:content.process-control.form.title",
+    intro: "projectTemplates:content.process-control.form.intro",
+    descriptionField: "required",
+    emailField: "optional",
+    nameField: "optional",
+    confirmationMessage:
+      "projectTemplates:content.process-control.form.confirmation",
+  },
 
   pages: [
     {
@@ -261,6 +368,36 @@ const template: ProjectTemplate = {
         },
         { heading: "projectTemplates:common.pages.results", starter: "-" },
         { heading: "projectTemplates:common.pages.decisions", starter: "-" },
+      ],
+    },
+    {
+      key: "kaizen",
+      title: "projectTemplates:content.process-control.pages.kaizen.title",
+      logo: { kind: "icon", value: "Lightbulb" },
+      sections: [
+        {
+          heading:
+            "projectTemplates:content.process-control.pages.kaizen.before",
+          starter:
+            "projectTemplates:content.process-control.pages.kaizen.beforeStarter",
+        },
+        {
+          heading: "projectTemplates:content.process-control.pages.kaizen.week",
+          starter:
+            "projectTemplates:content.process-control.pages.kaizen.weekStarter",
+        },
+        {
+          heading:
+            "projectTemplates:content.process-control.pages.kaizen.after",
+          starter:
+            "projectTemplates:content.process-control.pages.kaizen.afterStarter",
+        },
+        {
+          heading:
+            "projectTemplates:content.process-control.pages.kaizen.ideas",
+          starter:
+            "projectTemplates:content.process-control.pages.kaizen.ideasStarter",
+        },
       ],
     },
   ],
