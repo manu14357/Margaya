@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { readBodyHead } from "../../utils/read-body-head";
 
 type DiscordEmbedField = {
   name: string;
@@ -54,11 +55,14 @@ export async function postToDiscord(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(message),
+      // The URL is pinned to Discord's webhook host; a redirect could lead
+      // anywhere.
+      redirect: "error",
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
+      const errorText = await readBodyHead(response);
       throw new Error(
         `Discord webhook request failed (${response.status}): ${errorText}`,
       );

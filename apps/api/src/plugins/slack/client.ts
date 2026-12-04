@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { readBodyHead } from "../../utils/read-body-head";
 
 export type SlackTextObject = {
   type: "mrkdwn" | "plain_text";
@@ -43,11 +44,13 @@ export async function postToSlack(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(message),
+      // The URL is pinned to hooks.slack.com; a redirect could lead anywhere.
+      redirect: "error",
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
+      const errorText = await readBodyHead(response);
       throw new Error(
         `Slack webhook request failed (${response.status}): ${errorText}`,
       );
