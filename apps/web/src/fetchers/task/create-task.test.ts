@@ -40,19 +40,23 @@ describe("createTask", () => {
         "no-priority",
       );
 
-      expect(mocks.post).toHaveBeenCalledWith({
-        json: {
-          title: "Unassigned task",
-          description: "",
-          assigneeIds: [],
-          status: "to-do",
-          startDate: undefined,
-          dueDate: undefined,
-          priority: "no-priority",
-          customFields: undefined,
+      expect(mocks.post).toHaveBeenCalledWith(
+        {
+          json: {
+            title: "Unassigned task",
+            description: "",
+            assigneeIds: [],
+            status: "to-do",
+            startDate: undefined,
+            dueDate: undefined,
+            priority: "no-priority",
+            customFields: undefined,
+          },
+          param: { projectId: "project-1" },
         },
-        param: { projectId: "project-1" },
-      });
+        // No idempotency key: no request options.
+        undefined,
+      );
     },
   );
 
@@ -72,6 +76,7 @@ describe("createTask", () => {
       expect.objectContaining({
         json: expect.objectContaining({ assigneeIds: ["user-2", "user-1"] }),
       }),
+      undefined,
     );
     expect(mocks.post.mock.calls[0]?.[0].json).not.toHaveProperty("userId");
   });
