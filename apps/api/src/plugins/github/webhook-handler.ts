@@ -1,4 +1,5 @@
 import type { App } from "octokit";
+import { claimGithubDelivery } from "./delivery-dedupe";
 import { getGithubApp, onGithubAppCreated } from "./utils/github-app";
 import { handleIssueClosed } from "./webhooks/issue-closed";
 import { handleIssueCommentCreated } from "./webhooks/issue-comment-created";
@@ -12,12 +13,20 @@ import { handlePullRequestOpened } from "./webhooks/pull-request-opened";
 import { handlePullRequestReady } from "./webhooks/pull-request-ready";
 import { handlePush } from "./webhooks/push";
 
+export type GitHubWebhookResult =
+  | { success: true; duplicate: boolean }
+  | { success: false };
+
+/**
+ * Verifies and handles one delivery. Failures carry no detail: the reason
+ * goes to the server log only, never back to the caller.
+ */
 export async function handleGitHubWebhook(
   body: string,
   signature: string,
   eventName: string,
   deliveryId: string,
-): Promise<{ success: boolean; error?: string }> {
+): Promise<GitHubWebhookResult> {
   console.log(
     `[GitHub Webhook] Received event: ${eventName}, delivery: ${deliveryId}`,
   );
@@ -26,12 +35,46 @@ export async function handleGitHubWebhook(
 
   if (!githubApp) {
     console.error("[GitHub Webhook] GitHub App not configured");
-    return { success: false, error: "GitHub integration not configured" };
+    return { success: false };
+  }
+
+  // Verified before anything is stored, so unsigned requests cannot claim
+  // delivery ids and turn the real deliveries away as duplicates.
+  const verified = await githubApp.webhooks
+    .verify(body, signature)
+    .catch(() => false);
+  if (!verified) {
+    console.error(
+      `[GitHub Webhook] Signature does not match for delivery ${deliveryId}`,
+    );
+    return { success: false };
+  }
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    console.error(`[GitHub Webhook] Invalid JSON in delivery ${deliveryId}`);
+    return { success: false };
+  }
+
+  const claim = await claimGithubDelivery(deliveryId).catch(
+    (error: unknown) => {
+      console.error("[GitHub Webhook] Could not claim the delivery:", error);
+      return undefined;
+    },
+  );
+  if (claim === undefined) return { success: false };
+  if (claim === null) {
+    console.log(
+      `[GitHub Webhook] Delivery ${deliveryId} was already handled; skipped`,
+    );
+    return { success: true, duplicate: true };
   }
 
   try {
-    console.log(`[GitHub Webhook] Verifying and processing ${eventName}...`);
-    await githubApp.webhooks.verifyAndReceive({
+    console.log(`[GitHub Webhook] Processing ${eventName}...`);
+    await githubApp.webhooks.receive({
       id: deliveryId,
       name: eventName as
         | "issues"
@@ -39,19 +82,15 @@ export async function handleGitHubWebhook(
         | "push"
         | "label"
         | "issue_comment",
-      signature,
-      payload: body,
-    });
-
+      payload,
+    } as Parameters<typeof githubApp.webhooks.receive>[0]);
+    await claim.done();
     console.log(`[GitHub Webhook] Successfully processed ${eventName}`);
-    return { success: true };
+    return { success: true, duplicate: false };
   } catch (error) {
-    console.error("[GitHub Webhook] Verification/processing failed:", error);
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Webhook verification failed",
-    };
+    await claim.release();
+    console.error("[GitHub Webhook] Processing failed:", error);
+    return { success: false };
   }
 }
 

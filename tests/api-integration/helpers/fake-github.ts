@@ -509,6 +509,7 @@ export function signedWebhook(
   event: string,
   payload: unknown,
   secret = WEBHOOK_SECRET,
+  deliveryId: string = crypto.randomUUID(),
 ) {
   const body = JSON.stringify(payload);
   const signature = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
@@ -517,7 +518,7 @@ export function signedWebhook(
     headers: {
       "content-type": "application/json",
       "x-github-event": event,
-      "x-github-delivery": crypto.randomUUID(),
+      "x-github-delivery": deliveryId,
       "x-hub-signature-256": signature,
     },
     body,

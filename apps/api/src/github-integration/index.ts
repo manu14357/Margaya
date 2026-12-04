@@ -417,10 +417,11 @@ export async function handleGithubWebhookRoute(c: Context) {
   );
 
   if (!result.success) {
-    return c.json({ error: result.error }, 400);
+    return c.json({ error: "Webhook rejected" }, 400);
   }
 
-  return c.json({ status: "success" });
+  // A redelivery is acknowledged, so GitHub marks it delivered, but not run.
+  return c.json({ status: result.duplicate ? "duplicate" : "success" });
 }
 
 export default githubIntegration;

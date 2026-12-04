@@ -169,8 +169,8 @@ Make sure your private key doesn't have any extra characters or missing newlines
 **Problem**: Webhooks reach Margaya but signature verification fails.
 
 **Symptoms**:
-- "Invalid signature" errors in logs
-- Webhook events rejected with 400 status
+- "Signature does not match" errors in the Margaya server logs
+- Webhook events rejected with 400 status and the body `{"error":"Webhook rejected"}`. The response never says why, so check the server logs for the reason.
 
 **Solutions**:
 1. **Verify Webhook Secret**
@@ -318,6 +318,7 @@ Use GitHub's built-in tools to diagnose issues:
    - In your GitHub App settings, check the "Advanced" tab
    - Review recent webhook deliveries and their status codes
    - Look for failed deliveries or error responses
+   - **Redeliver** a failed delivery to run it again. Margaya remembers each delivery it handled for four days, so redelivering one that already succeeded answers `{"status":"duplicate"}` and changes nothing
 
 3. **Repository Integration Status**
    - Go to your repository's Settings → Integrations & services

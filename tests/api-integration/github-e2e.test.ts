@@ -587,6 +587,72 @@ describe("GitHub end to end: GitHub to Margaya", () => {
     expect(elsewhere.status).toBe(200);
     expect(await taskForIssue(issue.number)).toBeNull();
   });
+
+  it("answers a refused delivery with a generic error", async () => {
+    const issue = github.openIssue({ title: "Forged again" });
+    const forged = await app.request(
+      "/api/github-integration/webhook",
+      signedWebhook(
+        "issues",
+        {
+          ...github.source(),
+          action: "opened",
+          issue: github.issueJson(issue),
+        },
+        "not-the-secret",
+      ),
+    );
+    expect(forged.status).toBe(400);
+    expect(await forged.json()).toEqual({ error: "Webhook rejected" });
+  });
+
+  it("acknowledges a redelivery without handling it twice", async () => {
+    const issue = github.openIssue({ title: "Redelivered" });
+    await webhook("issues", {
+      action: "opened",
+      issue: github.issueJson(issue),
+    });
+    const linked = await taskForIssue(issue.number);
+    const deliveryId = randomUUID();
+    const comment = {
+      ...github.source(),
+      action: "created",
+      issue: github.issueJson(issue),
+      comment: {
+        id: 4242,
+        body: "Only once, please",
+        html_url: `${issue.html_url}#issuecomment-4242`,
+        user: {
+          login: "a-reviewer",
+          avatar_url: "https://avatars.example/x.png",
+        },
+      },
+    };
+    const send = (secret?: string) =>
+      app.request(
+        "/api/github-integration/webhook",
+        signedWebhook("issue_comment", comment, secret, deliveryId),
+      );
+
+    // A forged request with the id claims nothing.
+    expect((await send("not-the-secret")).status).toBe(400);
+
+    const first = await send();
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({ status: "success" });
+
+    const again = await send();
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ status: "duplicate" });
+
+    const comments = await db.query.activityTable.findMany({
+      where: and(
+        eq(schema.activityTable.taskId, linked?.id ?? ""),
+        eq(schema.activityTable.externalSource, "github"),
+      ),
+    });
+    expect(comments.map((row) => row.content)).toEqual(["Only once, please"]);
+  });
 });
 
 describe("GitHub end to end: import and disconnect", () => {
