@@ -1,3 +1,59 @@
+### Features
+
+- **api:** import issues from a tracker json or xml export: [bd6cde3](https://github.com/manu14357/Margaya/commit/bd6cde304306e7f482346299224dd62b6fc819c4)
+- **i18n:** add the repeat options and working days texts: [67dbb5b](https://github.com/manu14357/Margaya/commit/67dbb5b1caa2e550a356bf50358fb8827c517f22)
+- **api:** accept the quick add words preference and add its texts: [b6a88f3](https://github.com/manu14357/Margaya/commit/b6a88f39cfbcabe84bbe732c761614ffe0c3ebad)
+- **api:** import the issues of a github repository as tasks: [7211a9a](https://github.com/manu14357/Margaya/commit/7211a9a9c9f85ff849571863e9adc7500744a1ff)
+- **api:** wire the api key guard, security.txt and live connection checks: [6a7df01](https://github.com/manu14357/Margaya/commit/6a7df016e14f68a9874dfae787dec956a15e0ee9)
+- **tasks:** add weekday-of-month repeats, skipping days off and sub-task restart: [442c5d6](https://github.com/manu14357/Margaya/commit/442c5d67194fd10c8a7e172d3e6e8e78bd24c6e8)
+- **api:** import pages from markdown and html export folders: [252be12](https://github.com/manu14357/Margaya/commit/252be12d658cce7dd558e8b19155f57818643de9)
+- **api:** serve security.txt and publish a disclosure policy: [ecce5d7](https://github.com/manu14357/Margaya/commit/ecce5d7aa60a67b4d1ced7da2df7ce08aeb875c9)
+- **ai:** schedule ai retention and add the governance texts and guide link: [838fa18](https://github.com/manu14357/Margaya/commit/838fa18c1a4ba151d9ee811ea04985ea4a83160c)
+- **i18n:** add the connected apps and connection consent texts: [343b1fb](https://github.com/manu14357/Margaya/commit/343b1fbff11e901dce48df9bb2f6a1b4c710d593)
+- **api:** give api keys a recognisable prefix and a checksum: [19ba343](https://github.com/manu14357/Margaya/commit/19ba3437d8443183c7141463efc5268e207ffb21)
+- **ai:** add an ai governance page for workspace admins: [0c1ca77](https://github.com/manu14357/Margaya/commit/0c1ca77f003db7987afa85f4c4db6795ab2e38f3)
+- **db:** store mcp and a2a connections and their tokens: [40b85e1](https://github.com/manu14357/Margaya/commit/40b85e1296ad8bcdb71d5723e45416163d6802b3)
+- **db:** add a table for project import runs: [df61533](https://github.com/manu14357/Margaya/commit/df615332eb3e1e7f93723e8de5ea949525794d64)
+- **db:** add workspace ai governance settings: [973cb98](https://github.com/manu14357/Margaya/commit/973cb9896c8b8145f931fb7cfd9d92ea3f254172)
+- **mcp:** harden the stdio package and pin its tool list per version: [6a0e8a1](https://github.com/manu14357/Margaya/commit/6a0e8a14e5ab1dcfcc3a63287194836dbc2f0e28)
+- **mcp:** give mcp and a2a connections their own short-lived tokens: [963960f](https://github.com/manu14357/Margaya/commit/963960fcc35d19160c9c57655f8188fca4a7dba3)
+- **api:** hash passwords with argon2id in every sign-up, reset and admin path: [00c9c95](https://github.com/manu14357/Margaya/commit/00c9c95a8a0c34d95594d7458ad5cf2271727552)
+- **api:** list the oauth scopes on the a2a agent card: [fd57777](https://github.com/manu14357/Margaya/commit/fd57777a7aa0cc2b0612fc5b20156e90c0f6c73c)
+- **api:** store passwords with argon2id and upgrade old hashes on sign-in: [5ee923e](https://github.com/manu14357/Margaya/commit/5ee923e98da9ccec4c042c8fbb322d9d0ce5af19)
+- **web:** read dates, times, repeats and people typed into quick add: [274bb52](https://github.com/manu14357/Margaya/commit/274bb5251c7049af01efeec556d137dd8f789542)
+- **ai:** add an option to hold agent changes that reach another project: [b536822](https://github.com/manu14357/Margaya/commit/b536822e38eccd381c04c8ba2d33c85ab6e8106b)
+- **api:** make an account wait after repeated wrong passwords or codes: [62c399f](https://github.com/manu14357/Margaya/commit/62c399fb7e7194336461437f7132dbf527328266)
+- **site:** make the website address configurable: [5ae90d2](https://github.com/manu14357/Margaya/commit/5ae90d2870b3364a83839972a1c755cb20ad8dbc)
+- **site:** add a free forever page that lists what stays free: [6420562](https://github.com/manu14357/Margaya/commit/64205628386119d27988e7423fd6eb8fa1825be4)
+- **chart:** lock down the pod by default and add an optional network policy: [3247723](https://github.com/manu14357/Margaya/commit/324772368222053e31f87c549e0964b5cde14b30)
+
+### Bug Fixes
+
+- **api:** keep an imported comment's update time at its original time: [662152f](https://github.com/manu14357/Margaya/commit/662152f070a4374e588b85afa1d1b190103654af)
+- **web:** show imported and copied tasks as created in their history: [a848687](https://github.com/manu14357/Margaya/commit/a8486870b7ab722d2b4cca6e07ef789fba54ea7d)
+- **web:** let the import dialog scroll on short screens: [0ffa11e](https://github.com/manu14357/Margaya/commit/0ffa11ed6ae737f6cfbacdc502d28cba0e44856e)
+- **api:** apply project roles to the time report: [1d44d36](https://github.com/manu14357/Margaya/commit/1d44d366f312ca0d43ec5daabbe05f6f93b9a648)
+- **api:** tighten who may read and run imports: [503d732](https://github.com/manu14357/Margaya/commit/503d73286ce0fde2f79876039c43a28fe868b96e)
+- **ws:** run the connection recheck when sessions end: [f38e807](https://github.com/manu14357/Margaya/commit/f38e807a0320890a948e4870375184d946ec9d35)
+- **ai:** tighten mcp, a2a and ai data path checks: [3dcc33d](https://github.com/manu14357/Margaya/commit/3dcc33d330aa820fe9f413551d64d8f79592503f)
+- **ws:** recheck access on open live connections: [fb7cebc](https://github.com/manu14357/Margaya/commit/fb7cebc6cf0d6ebe94c03c48b99e00aeac33cfd1)
+- **ai:** apply project roles when building the ai scope: [e4eed55](https://github.com/manu14357/Margaya/commit/e4eed556ff6fee9de3203c72e77999eef375fc4f)
+- **mcp:** leave the session token out of the whoami tool: [9cdba32](https://github.com/manu14357/Margaya/commit/9cdba325c8f4041bfa323b6ad833f65d225b8bc5)
+- **ai:** redact tool call inputs sent back to the provider: [6b0d0e8](https://github.com/manu14357/Margaya/commit/6b0d0e81c01e2b546777d7a97a41a50ad9e65a86)
+- **ai:** classify rule compiler prompts by the project's data tier: [91c687a](https://github.com/manu14357/Margaya/commit/91c687a45599ef1ab016db6e1e582220f7151815)
+- **ai:** ask for a connector's secret again when its host changes: [e9f547d](https://github.com/manu14357/Margaya/commit/e9f547d92353c079a5b60f78b02e40fe6191e44f)
+- **api:** check a2a push config calls with the caller's credential: [32862bf](https://github.com/manu14357/Margaya/commit/32862bf991f40a793e3b37b635d2b7f6bbd274c6)
+- **api:** apply the sign-up and guest session limits on every install: [3be54c9](https://github.com/manu14357/Margaya/commit/3be54c96370f46e24733fe048863000486a9e2a9)
+- **api:** warn about untrusted proxies and count ipv6 clients by /64: [ffae758](https://github.com/manu14357/Margaya/commit/ffae758d895495906caa3bdddb42cce03d539af4)
+
+### Documentation
+
+- refresh and add screenshots for the new account, ai, repeat and import screens: [eea006e](https://github.com/manu14357/Margaya/commit/eea006e3e6d3c18819abf1562de68400d851122c)
+- **api:** regenerate the openapi description and the i18n schema: [6738ebf](https://github.com/manu14357/Margaya/commit/6738ebff39cc94880f97bfda2148cf0a1f2fc2e7)
+- **mcp:** note the api key prefix in the stdio readme: [38b05e3](https://github.com/manu14357/Margaya/commit/38b05e33bd7e35a4ab58e3c084abe85063a4dd68)
+- **mcp:** explain the stdio server settings, security notes and releases: [07ccd74](https://github.com/manu14357/Margaya/commit/07ccd74a4bf421e659e78cb1e4bb3cc4f0b6b199)
+- add sign-in guides for authentik, authelia, keycloak and pocket id: [3933c75](https://github.com/manu14357/Margaya/commit/3933c75ed25ca060eeaee24c808d061155fddf9c)
+
 ### Bug Fixes
 
 - **deps:** update dependencies that have security fixes: [712edbb](https://github.com/manu14357/Margaya/commit/712edbbfeb6bc6d1ed248ec8d004ac4b3ab1c0cc)
