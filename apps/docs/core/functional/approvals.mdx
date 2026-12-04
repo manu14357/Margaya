@@ -1,0 +1,122 @@
+---
+title: Approvals and locked tasks
+description: Ask named people to approve a task, require an approval before tasks move into a column, and make closed tasks read-only until someone reopens them
+---
+
+An approval record asks one or more named people to approve a task. Each person approves, rejects or requests changes, with an optional comment. Margaya keeps who decided, when, what they decided and what the task looked like at that moment, so later edits show as **Changed since approval**.
+
+Approvals sit beside a task's status: asking for or giving an approval never moves the task. A project can connect the two with two column settings: **Needs approval** (a task can only move into the column once it is approved) and **Locks tasks** (tasks in a done or cancelled column are read-only until someone reopens them).
+
+Nothing changes for a project until someone requests an approval or turns one of these settings on.
+
+<Note>
+Margaya helps you coordinate this work and keeps a history of who changed what. It is not a validated system and does not on its own make records compliant with 21 CFR Part 11, EU GMP Annex 11 or similar rules. Keep regulated records in your system of record, or validate Margaya for your intended use.
+</Note>
+
+## Request approval
+
+You need permission to edit tasks (**task:update**).
+
+1. Open the task.
+2. In its properties, click **Request approval** (the **Approval** row).
+3. Pick the approvers: up to 20 people who can see the project and are allowed to change its tasks (**task:update**, within their project role in a restricted project). People who can only view the project aren't offered. You can't pick yourself, and AI agents can't be approvers.
+4. With more than one approver, choose **Who must approve**: **All of them**, or **Any 1 of them**, **Any 2 of them** and so on.
+5. Turn on **In order** if each person should decide only after the one before. The numbers next to the names show the order, which is the order you picked them in.
+6. Write a **Reason**: what the approvers should check.
+7. Click **Request approval**.
+
+A task has one open request at a time. The person who asked, or anyone who can edit the project, can withdraw it with **Cancel request**. Once a request is decided it stays as it is; **Request approval again** starts a new record, and earlier ones stay listed under **Earlier requests**.
+
+<Screenshot src="approvals/request-dialog" alt="The Approval record dialog with the Request approval form: two approvers picked, Any 1 of them, In order turned off, and a reason" caption="Pick the approvers, how many must approve, and why." />
+
+## Approve, reject or request changes
+
+Approvers are notified in the app, and by push and email if they use them. The notification follows their **Task assignments** setting under [Notifications](/core/functional/account-notifications). With **In order**, only the person whose turn it is gets notified; the next one is notified when they decide.
+
+1. Open the task from the notification, or from **Your work** > **Approvals**, which lists what is waiting for you.
+2. Open the **Approval** row in the task's properties.
+3. Add a comment if you like, then click **Approve**, **Reject** or **Request changes**.
+
+Only the named approver can decide, and only once, and only while they are still allowed to change the project's tasks. If the task's title, description, custom fields or attachments change while you have it open, your decision is refused and the record reloads, so you can check the current version before deciding again. The request closes as soon as its outcome is certain:
+
+- **Approved** when enough people approve (everyone, or the number chosen).
+- **Rejected** when it can no longer get enough approvals and someone rejected it.
+- **Changes requested** when it can no longer get enough approvals and someone asked for changes.
+
+The person who asked is notified of the outcome (it follows their **Task status changes** setting). Every request, decision, outcome and withdrawal is also written to the task's activity.
+
+<Screenshot src="approvals/panel" alt="An approval record with two approvers: one approved with a comment and the time, the other marked Your turn with Approve, Reject and Request changes buttons" caption="Each decision keeps who, when, the comment and the task's column at that moment." />
+
+## Changed since approval
+
+When an approver decides, Margaya notes the task's title, description, custom field values and attachments. If any of them change afterwards, the record shows what changed, and an approved task shows **Changed since approval** on its card and in its properties. Status, assignees, dates and labels don't count as changes, and neither do formula fields, which are worked out from other values.
+
+To approve the new version, request approval again.
+
+## Card badges
+
+Board cards and list rows show the task's latest approval:
+
+- **Awaiting approval**, or **Awaiting your approval** when it is your turn
+- **Approved**
+- **Changed since approval**
+- **Approval rejected** or **Changes requested**
+- **Locked** for a task in a column that locks its tasks
+
+<Screenshot src="approvals/card-badges" alt="Three board cards showing Awaiting your approval, Approved and Changed since approval badges, and a fourth card in Done with a Locked badge" caption="Approval state at a glance on the board." />
+
+## Require approval before a column
+
+1. Open **Settings** > **Projects** > [your project] > **Workflow**.
+2. In **Approvals and locking**, turn on **Needs approval** for the column.
+
+You need permission to edit the project (**project:update**).
+
+From then on a task can move into that column only when its latest approval record (withdrawn ones aside) is approved and the task hasn't changed since. Otherwise the move is refused with a message saying why. This holds everywhere a task can move: dragging on the board, the list and spreadsheet, the task's status, bulk edit, accepting an [intake](/core/functional/intake) request, the API, MCP tools and automation rules. A task also can't be created straight into such a column. Copies, imports (CSV, other trackers, GitHub and Gitea issues) and inspection follow-up tasks that would land in such a column start in the project's first to-do column instead.
+
+Integrations that move tasks (for example when a pull request is merged) skip a move the column refuses, and a project's automatic closing of stale tasks pauses while its cancelled column needs approval.
+
+<Screenshot src="approvals/settings" alt="The Approvals and locking section of a project's Workflow settings: a table of columns with Needs approval and Locks tasks switches, Locks tasks only on Done and Cancelled" caption="Per column: require approval, and lock closed tasks." />
+
+## Lock closed tasks
+
+In the same section, turn on **Locks tasks** for a done or cancelled column. Open columns can't lock tasks.
+
+A task in a locking column is read-only: its title, description, priority, dates, milestone, assignees, labels, estimate, custom fields, attachments, links, relations, subtasks, cycle and module membership, logged time, repeat and approvals can't change, no inspection on it can be started, answered, completed, amended or deleted, it can't be moved to another column and it can't be deleted. A relation or a parent link is refused when either task is locked. Edits and label changes that come in from a linked GitHub or Gitea issue are skipped, and an import that would update a locked task reports that row as failed. Comments are still allowed, so people can keep discussing it, and so is subscribing to it, archiving it, reordering it within the column, stopping a running timer and removing a repeat.
+
+### Reopen a locked task
+
+Reopening needs the **Reopen locked tasks** permission (`locked_task:reopen`). Workspace **Owners** and **Admins** have it; it can be granted to a custom role under **Settings** > **Workspace** > **Roles**.
+
+1. Open the task and its **Approval** row.
+2. Click **Reopen task**.
+3. Pick the open column to move it to, and write why.
+4. Click **Reopen task**.
+
+The reason is kept in the task's activity. If the column you pick needs approval, the task still needs an approved record to move there.
+
+<Screenshot src="approvals/locked-task-reopen" alt="A locked task's Approval record dialog with the Locked in Done notice and the Reopen form: Move it to To do, and a reason" caption="Reopening asks for a column and a reason." />
+
+### Columns with these settings
+
+A column that requires approval or locks its tasks can't be deleted, and a locking column can't be moved out of the done and cancelled groups: turn the settings off first. When another column is deleted, its archived tasks never move into a column that requires approval. Every change to these settings is recorded in the workspace [audit log](/core/functional/audit-log).
+
+## Your work: Approvals
+
+**Your work** > **Approvals** lists **Waiting for me** (requests you still have to decide, with a note when an earlier approver goes first) and **Requested by me** (your open requests). Tasks in projects you can't see never appear.
+
+<Screenshot src="approvals/my-work-tab" alt="The Approvals tab of Your work with Waiting for me selected and two tasks waiting, each with its reason, project and progress" caption="Everything waiting for your decision in one list." />
+
+## API and MCP
+
+The [Approvals endpoints](/api-reference/endpoints/task-approvals/getTaskApprovals) read a task's records, request approval, record a decision, withdraw a request, reopen a locked task, and read or change a project's settings. `GET /api/task-approval/mine?workspaceId=…&filter=awaiting` lists what waits for you.
+
+- A decision is always made as the signed-in person, or as the owner of the API key. It counts only if that person is a named approver whose turn it is.
+- API keys limited to chosen scopes need the task **update** scope to decide, and **Write** for **Locked tasks** to reopen.
+- AI agents can't decide approvals: requests from an agent run or an MCP client connected through OAuth (including older connection tokens) are refused.
+- Send the `fingerprint` from the read back as `expectedFingerprint` with a decision; the decision is refused with 409 when the task changed since.
+- `GET /api/task-approval/project/{projectId}/approvers` lists who may be named as an approver.
+
+MCP clients get `get_task_approvals` and `request_task_approval`. There is no MCP tool to approve or reject.
+
+[Webhooks](/core/functional/webhooks) send `task.approval_requested`, `task.approval_decided`, `task.approval_resolved`, `task.approval_cancelled` and `task.reopened`.
