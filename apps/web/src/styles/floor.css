@@ -1,0 +1,45 @@
+/*
+ * The floor layout: a density, not a separate set of screens. src/index.css
+ * already makes every pointer-coarse rule apply under data-density="floor";
+ * these rules only scale the tokens on top of that.
+ *
+ * Type and spacing are rem-based, so one root size grows text, paddings and
+ * the 44px (2.75rem) touch hit areas together: 2.75rem at 18px is 49.5px, so
+ * every target the primitives give a coarse pointer is at least 48px.
+ * Breakpoints are rem-based too, but media queries resolve rem against the
+ * browser default, not this size, so layouts switch at the same widths.
+ */
+html[data-density="floor"] {
+  font-size: 112.5%;
+}
+
+/* Inputs size their touch height in px; keep them at the 48px floor. */
+[data-density="floor"] [data-slot="input"],
+[data-density="floor"] [data-slot="select-trigger"] {
+  min-height: 48px;
+}
+
+/* Rows in menus, selects and comboboxes. */
+[data-density="floor"] :is([data-slot="select-item"], [data-slot="menu-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="combobox-item"], [data-slot="autocomplete-item"], [data-slot="command-item"]) {
+  min-height: 48px;
+}
+
+/* Checkboxes grow a little and get a 48px hit area around the box. */
+[data-density="floor"] [data-slot="checkbox"] {
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+[data-density="floor"] [data-slot="checkbox"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+
+/* The few hover-only controls without a touch fallback stay visible. */
+[data-density="floor"] .opacity-0:is(.group-hover\:opacity-100, .group-focus-within\:opacity-100) {
+  opacity: 1;
+}

@@ -342,6 +342,27 @@ describe("calendar feeds", () => {
     expect(rows).toHaveLength(0);
   });
 
+  it("stops serving while the owner is banned", async () => {
+    const s = await seed();
+    const created = (await (
+      await createWorkspaceFeed(s.member, s.workspace.id, "my_tasks")
+    ).json()) as Created;
+    expect((await fetchFeed(created.url)).status).toBe(200);
+
+    const ban = (values: { banned: boolean; banExpires: Date | null }) =>
+      db
+        .update(schema.userTable)
+        .set(values)
+        .where(eq(schema.userTable.id, s.member.id));
+    await ban({ banned: true, banExpires: null });
+    expect((await fetchFeed(created.url)).status).toBe(404);
+    await ban({ banned: true, banExpires: soon(1) });
+    expect((await fetchFeed(created.url)).status).toBe(404);
+    // A ban that has run out no longer counts.
+    await ban({ banned: true, banExpires: soon(-1) });
+    expect((await fetchFeed(created.url)).status).toBe(200);
+  });
+
   it("answers 404 for unknown or malformed tokens", async () => {
     mockAnonymousSession();
     expect(

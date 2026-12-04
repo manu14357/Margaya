@@ -18,8 +18,9 @@ import { isValidTimezone, resolveTimezone } from "../utils/zoned-date";
 
 // What a feed's owner may see right now. A feed URL carries no session, so
 // every fetch answers the same questions a signed-in read would: still a
-// member of the workspace, a role that reads tasks, and which projects are
-// hidden (restricted, guest-only or capped by a project role).
+// member of the workspace, not banned from the instance, a role that reads
+// tasks, and which projects are hidden (restricted, guest-only or capped by
+// a project role).
 
 type Statements = Record<string, readonly string[]>;
 
@@ -42,7 +43,7 @@ export type FeedAccess = {
   cycleHiddenProjectIds: string[];
 };
 
-/** Null when the owner is no longer a member or may not read tasks. */
+/** Null when the owner is no longer a member, is banned or may not read tasks. */
 export async function loadFeedAccess(
   userId: string,
   workspaceId: string,
@@ -51,6 +52,8 @@ export async function loadFeedAccess(
     .select({
       role: workspaceUserTable.role,
       userTimezone: userTable.timezone,
+      banned: userTable.banned,
+      banExpires: userTable.banExpires,
       workspaceTimezone: workspaceTable.timezone,
       workspaceName: workspaceTable.name,
     })
@@ -68,6 +71,13 @@ export async function loadFeedAccess(
     )
     .limit(1);
   if (!member) return null;
+  // A ban ends sessions; links that act for the person stop with it.
+  if (
+    member.banned === true &&
+    (!member.banExpires || member.banExpires.getTime() > Date.now())
+  ) {
+    return null;
+  }
 
   const statements =
     (await customRoleStatements(workspaceId, member.role)) ??

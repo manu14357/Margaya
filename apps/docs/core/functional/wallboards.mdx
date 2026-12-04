@@ -1,0 +1,127 @@
+---
+title: Wallboards
+description: Show a project's board, shared views and key numbers full screen on a wall TV, with a read-only screen link that needs no sign-in
+---
+
+A wallboard is a full-screen, read-only display of one project for a screen on the wall: at a line, in a warehouse, in a control room or next to the team's desks. It cycles through the project board and shared views, shows big number tiles above them, and keeps itself up to date. Nobody has to touch it.
+
+The screen opens from a private **screen link**. The link needs no sign-in and works for that one wallboard only.
+
+<Screenshot src="wallboard/screen-board-dark" alt="A dark wallboard named Line 2 shift board, with the clock and Updated time at the top right, four number tiles (Units today, Scrap, Overdue tasks, Safety days) and the project board below with its columns and task cards" caption="A wallboard on a wall screen: number tiles above, the current slide below." />
+
+## Who can set up wallboards
+
+Managing wallboards needs the **wallboard:manage** permission, which **Admin** and **Owner** have. Sending tile values from a script needs **wallboard:push**, which they also have. You can give either to a custom role under **Settings** → **Workspace** → **Roles**.
+
+## Create a wallboard
+
+<Steps>
+  <Step title="Open the project's settings">
+    Go to **Settings**, open **Projects**, select the project and open the **Wallboards** tab.
+  </Step>
+  <Step title="Start a new wallboard">
+    Click **New wallboard** and give it a name, such as *Line 2 shift board*. Pick a **Dark** or **Light** theme and choose whether to show the clock.
+  </Step>
+  <Step title="Choose the slides">
+    Each slide is the **Project board** or a shared view of the project, shown for the number of seconds you set (10 to 600). Use the arrows to change the order. A wallboard holds up to 12 slides.
+  </Step>
+  <Step title="Add number tiles">
+    Add up to 8 tiles. See [Number tiles](#number-tiles).
+  </Step>
+  <Step title="Create it and copy the screen link">
+    Click **Create wallboard**. Margaya shows the screen link once: copy it now.
+  </Step>
+</Steps>
+
+<Screenshot src="wallboard/editor-dialog" alt="The New wallboard dialog with the name, theme and clock switch, two slides (Project board for 30 seconds and the shared view Line down now for 45 seconds), and two tiles: a typed Units today tile with a target and thresholds, and an Overdue tasks tile" caption="Slides on top, number tiles below." />
+
+<Screenshot src="wallboard/link-dialog" alt="The Screen link dialog with the link, a Copy link button, a warning that the link is shown only once and works like a key, and Open screen and Done buttons" caption="The screen link is shown only once." />
+
+A wallboard needs at least one slide or one tile. A project holds up to 20 wallboards.
+
+### Slides
+
+- **Project board** shows the project's columns and the tasks in them. It works even when views are turned off for the project.
+- **Shared views** show the view the way it is saved: its filters, grouping and the fields it shows. Board views show as a board, list and table views as a list, and calendar views as the next 14 days. Only views shared with the workspace can be slides, so a private view never reaches a wall. If a view is made private or deleted later, the screen skips it.
+- Each group shows up to 15 tasks and how many more there are. Screens show task titles, keys and the fields the view shows, never descriptions, comments or attachments.
+
+## Number tiles
+
+A tile shows one big number with its label, and optionally a unit and a target. There are four kinds:
+
+| Tile | The number |
+| --- | --- |
+| **Typed or sent by a script** | A value you type in the editor, or one a script sends. See [Send values from a script](#send-values-from-a-script). |
+| **Tasks in a column** | How many tasks are in the column you pick. |
+| **Overdue tasks** | Open tasks of the project whose due date has passed. |
+| **Open tasks with a label** | Open tasks of the project with the label you name, such as *safety*. |
+
+To colour a tile, set **Good when the value is** to **High** or **Low**, and the **Watch at** and **Act at** values:
+
+- With **High**, the tile shows **Act now** at or below **Act at**, **Watch** at or below **Watch at**, and **On target** above both.
+- With **Low**, it is the other way round: **Act now** at or above **Act at**.
+- Without thresholds the tile stays neutral.
+
+The colour is always written out too, so the tile reads the same for everyone, whatever their colour vision.
+
+<Screenshot src="wallboard/screen-tiles" alt="Four tiles on a wallboard: Units today 120 pcs with Target 150 and Watch, Scrap 4 pcs with On target, Overdue tasks 2 with Act now, and Safety days 128 days without a state" caption="Tiles show their state in words as well as colour." />
+
+## Put it on a screen
+
+Open the screen link in the browser of the wall screen, a TV stick or a small computer next to it, and switch the browser to full screen. Nobody needs to sign in.
+
+- The screen moves to the next slide on its own, reloads its numbers every 30 seconds, and reloads each slide while it shows.
+- The top of the screen shows the wallboard and project names, the clock (in the time zone of the person the screen reads as) and when it last updated.
+- If the network drops, the screen keeps showing the last data with an **Offline** badge, and catches up on its own when the network is back.
+- Text is sized for reading from across a room, and grows with the screen.
+
+<Screenshot src="wallboard/screen-calendar-light" alt="A light wallboard named Maintenance calendar showing the shared calendar view Planned maintenance: the next 14 days in two rows, today outlined, and the planned rounds on the days they are due" caption="A calendar view as a slide, in the light theme." />
+
+<Screenshot src="wallboard/screen-offline" alt="A wallboard with an Offline – showing the last update badge next to the clock" caption="The screen keeps the last data while it is offline." />
+
+## What the screen can see
+
+A wallboard reads the project with the rights of the person who **last saved it**: who created it, last edited it, or last made a new link. The list in settings shows whose rights each wallboard uses.
+
+- The screen never shows more than that person can see. If they lose access to the project, leave the workspace or lose the right to read tasks, the screen shows "This screen link no longer works" until someone else saves the wallboard again.
+- [Restricted projects](/core/functional/restricted-projects) stay restricted: the screen only works if the person it reads as can see the project.
+- Archiving or deleting the project stops the screen.
+- The screen link opens this wallboard and nothing else. It gives no access to the rest of Margaya or its API, and the screen shows no task links, comments or attachments.
+
+Wallboards are separate from [public boards](/core/functional/publish-a-project-board): a wallboard is not public, is not listed anywhere, and doesn't let anyone vote, comment or send requests.
+
+## Manage the screen link
+
+Anyone with the screen link can see the wallboard. Treat it like a key.
+
+- The link is stored only as a fingerprint, so Margaya can't show it again. The settings list shows its first characters and when a screen last used it.
+- **New screen link** replaces the link. The old one stops working at once, and screens using it need the new one.
+- **Turn off the screen link** stops it without making a new one. Make a new link when you need the screen back.
+- **Delete** removes the wallboard, its tiles and its link.
+
+<Screenshot src="wallboard/settings-list" alt="The Wallboards tab of a project's settings, listing two wallboards with their slide and tile counts, whose rights each shows, when the link was last used, and Edit, New screen link, Turn off and Delete buttons" caption="Each wallboard shows whose rights it reads with and when its link was last used." />
+
+## Send values from a script
+
+A script, such as one that reads a machine counter or a warehouse system, can set a **Typed or sent by a script** tile.
+
+1. Create an API key under **Settings** → **Account** → **API keys** with **Custom** access and **Write** for **Wallboards**. Nothing else is needed. The key belongs to a person with the **wallboard:push** permission.
+2. Find the wallboard and tile ids with `GET /api/wallboard/project/{projectId}` using a key with access to the project, or from the editor's request in your browser.
+3. Send the value:
+
+```bash
+curl -X PUT "https://margaya.example.com/api/wallboard/WALLBOARD_ID/tiles/TILE_ID/value" \
+  -H "Authorization: Bearer $MARGAYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"value": 128}'
+```
+
+Send `{"value": null}` to clear it. Screens show the new value within about 30 seconds. Only typed tiles take values: the counted tiles answer 409, and a tile of another wallboard answers 404.
+
+A key can't create wallboards or screen links: that needs you signed in. Editing a wallboard keeps a value a script sent unless you change the value in the editor.
+
+See the [Wallboards API reference](/api-reference/endpoints/wallboards/setWallboardTileValue).
+
+## Activity and audit
+
+Creating, editing and deleting wallboards, and making or turning off screen links, are recorded in the [audit log](/core/functional/audit-log) as project settings changes. Values sent by scripts are not, since a script may send one every few seconds.
