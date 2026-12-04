@@ -178,6 +178,7 @@ async function loadCancelledColumn(project: QueuedProject) {
       id: columnTable.id,
       slug: columnTable.slug,
       group: columnTable.group,
+      requiresApproval: columnTable.requiresApproval,
     })
     .from(columnTable)
     .where(
@@ -187,7 +188,11 @@ async function loadCancelledColumn(project: QueuedProject) {
       ),
     )
     .limit(1);
-  return column?.group === "cancelled" ? column : null;
+  // A column that requires approval (task-approval/) takes only approved
+  // tasks, so auto-close pauses rather than bypass it.
+  return column?.group === "cancelled" && !column.requiresApproval
+    ? column
+    : null;
 }
 
 async function closeBatch(

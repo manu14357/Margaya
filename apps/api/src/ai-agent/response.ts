@@ -267,6 +267,10 @@ export const agentTemplateSchema = z
     suggestedSchedule: z
       .object({ cron: z.string(), prompt: z.string() })
       .nullable(),
+    preferLocalModel: z.boolean().openapi({
+      description:
+        "Whether the form preselects the local model route when the workspace offers one.",
+    }),
   })
   .openapi("AgentTemplate");
 

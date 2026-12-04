@@ -305,7 +305,7 @@ const templatesRoute = createRoute({
   tags: TAGS,
   summary: "List agent templates",
   description:
-    "Ready-made agents (Triage, Standup, Spec writer, Delivery risk, Customer feedback): instructions, role, model tier, suggested triggers and, for some, a suggested schedule. Picking one only fills the new-agent form. Needs ai:manage.",
+    "Ready-made agents (Triage, Standup, Spec writer, Delivery risk, Customer feedback, Shift handover): instructions, role, model tier, suggested triggers, whether to prefer the local model route and, for some, a suggested schedule. Picking one only fills the new-agent form. Needs ai:manage.",
   middleware: [workspaceAccess.fromQuery(), requireAiManage] as const,
   request: { query: agentWorkspaceQuery },
   responses: {

@@ -14,10 +14,20 @@ import type {
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { LabelInput, MultiPicker, SinglePicker } from "./pickers";
 import {
+  ApprovalTriggerFields,
+  CreateTaskFields,
+  CustomFieldValueInputs,
+  FieldChangeTriggerFields,
+  NotStartedTriggerFields,
+  ScheduleTriggerFields,
+} from "./rule-extra-fields";
+import {
   ACTION_TYPES,
   type ActionType,
   CONDITION_FIELDS,
   type ConditionField,
+  customFieldOps,
+  draftIssues,
   emptyAction,
   emptyCondition,
   emptyTrigger,
@@ -28,6 +38,7 @@ import {
   TEMPLATE_VARIABLES,
   TRIGGER_TYPES,
   type TriggerType,
+  withCustomFieldOp,
 } from "./rule-model";
 import type { Option, RuleOptions } from "./use-rule-options";
 
@@ -217,6 +228,35 @@ function TriggerRow({
           onChange={(moduleIds) => set({ moduleIds })}
         />
       )}
+      {trigger.type === "custom_field_changed" && (
+        <FieldChangeTriggerFields
+          trigger={trigger}
+          options={options}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
+      {trigger.type === "schedule" && (
+        <ScheduleTriggerFields
+          trigger={trigger}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
+      {trigger.type === "not_started_within" && (
+        <NotStartedTriggerFields
+          trigger={trigger}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
+      {trigger.type === "approval_resolved" && (
+        <ApprovalTriggerFields
+          trigger={trigger}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
     </Row>
   );
 }
@@ -225,12 +265,14 @@ function ConditionRow({
   condition,
   options,
   disabled,
+  changeTrigger,
   onChange,
   onRemove,
 }: {
   condition: AutomationCondition;
   options: RuleOptions;
   disabled?: boolean;
+  changeTrigger: boolean;
   onChange: (condition: AutomationCondition) => void;
   onRemove: () => void;
 }) {
@@ -240,7 +282,15 @@ function ConditionRow({
     id: field,
     name: t(`${K}.conditions.${field}`),
   }));
-  const ops: Option[] = OPS_OF[condition.field].map((op) => ({
+  const customField =
+    condition.field === "custom_field"
+      ? options.fields.find((field) => field.id === condition.fieldId)
+      : undefined;
+  const opIds =
+    condition.field === "custom_field"
+      ? customFieldOps(customField)
+      : OPS_OF[condition.field];
+  const ops: Option[] = opIds.map((op) => ({
     id: op,
     name: t(`${K}.ops.${op}`),
   }));
@@ -268,7 +318,21 @@ function ConditionRow({
           label={t(`${K}.conditions.custom_field`)}
           disabled={disabled}
           className="h-8 w-36 text-sm"
-          onChange={(fieldId) => set({ fieldId })}
+          onChange={(fieldId) => {
+            const next = options.fields.find((field) => field.id === fieldId);
+            // A comparison the new field can't make starts over.
+            const allowed = customFieldOps(next).includes(condition.op);
+            onChange(
+              allowed
+                ? ({ ...condition, fieldId } as AutomationCondition)
+                : withCustomFieldOp(
+                    { ...condition, fieldId },
+                    customFieldOps(next).find(
+                      (op) => op !== "empty" && op !== "not_empty",
+                    ) ?? "equals",
+                  ),
+            );
+          }}
         />
       )}
       <SinglePicker
@@ -277,7 +341,11 @@ function ConditionRow({
         label={t(`${K}.editor.operator`)}
         disabled={disabled}
         className="h-8 w-36 text-sm"
-        onChange={(op) => set({ op })}
+        onChange={(op) =>
+          condition.field === "custom_field"
+            ? onChange(withCustomFieldOp(condition, op))
+            : set({ op })
+        }
       />
       {condition.field === "status" && (
         <MultiPicker
@@ -335,14 +403,24 @@ function ConditionRow({
             }
           />
         )}
-      {(condition.field === "title" || condition.field === "custom_field") && (
+      {condition.field === "title" && (
         <Input
           value={condition.value}
-          maxLength={condition.field === "title" ? 200 : 500}
+          maxLength={200}
           disabled={disabled}
           aria-label={t(`${K}.editor.value`)}
           className="h-8 w-44 text-sm"
           onChange={(event) => set({ value: event.target.value })}
+        />
+      )}
+      {condition.field === "custom_field" && (
+        <CustomFieldValueInputs
+          condition={condition}
+          field={customField}
+          people={options.people}
+          changeTrigger={changeTrigger}
+          disabled={disabled}
+          onChange={onChange}
         />
       )}
     </Row>
@@ -364,6 +442,12 @@ function ActionRow({
 }) {
   const { t } = useTranslation();
   const { priorities, columns, roles } = useLists(options);
+  const workspaceRoles: Option[] = (options.workspaceRoles ?? []).map(
+    (role) => ({
+      id: role,
+      name: t(`team:roles.${role}`, { defaultValue: role }),
+    }),
+  );
   const types: Option[] = ACTION_TYPES.map((type) => ({
     id: type,
     name: t(`${K}.actions.${type}`),
@@ -542,6 +626,15 @@ function ActionRow({
             disabled={disabled}
             onChange={(userIds) => set({ userIds })}
           />
+          <MultiPicker
+            values={action.workspaceRoles ?? []}
+            options={workspaceRoles}
+            label={t(`${K}.editor.workspaceRoles`)}
+            disabled={disabled}
+            onChange={(values) =>
+              set({ workspaceRoles: values.length ? values : undefined })
+            }
+          />
           <Input
             value={action.message ?? ""}
             maxLength={500}
@@ -555,6 +648,16 @@ function ActionRow({
           />
         </>
       )}
+      {action.type === "create_task" && (
+        <CreateTaskFields
+          action={action}
+          projectId={options.projectId ?? ""}
+          options={options}
+          disabled={disabled}
+          variables={variables}
+          onChange={onChange}
+        />
+      )}
     </Row>
   );
 }
@@ -564,12 +667,14 @@ function ConditionGroup({
   options,
   disabled,
   nested,
+  changeTrigger,
   onChange,
 }: {
   group: AutomationConditions;
   options: RuleOptions;
   disabled?: boolean;
   nested?: boolean;
+  changeTrigger: boolean;
   onChange: (group: AutomationConditions | null) => void;
 }) {
   const { t } = useTranslation();
@@ -609,6 +714,7 @@ function ConditionGroup({
             condition={item as AutomationCondition}
             options={options}
             disabled={disabled}
+            changeTrigger={changeTrigger}
             onChange={(condition) => replace(index, condition)}
             onRemove={() => replace(index, null)}
           />
@@ -619,6 +725,7 @@ function ConditionGroup({
             group={item as AutomationConditions}
             options={options}
             disabled={disabled}
+            changeTrigger={changeTrigger}
             nested
             onChange={(next) => replace(index, next as GroupItem | null)}
           />
@@ -670,6 +777,7 @@ export default function AutomationRuleEditor({
 }) {
   const { t } = useTranslation();
   const set = (patch: Partial<RuleDraft>) => onChange({ ...draft, ...patch });
+  const issues = draftIssues(draft);
 
   return (
     <div className="space-y-4">
@@ -696,6 +804,7 @@ export default function AutomationRuleEditor({
             group={draft.conditions}
             options={options}
             disabled={disabled}
+            changeTrigger={draft.trigger.type === "custom_field_changed"}
             onChange={(conditions) => set({ conditions })}
           />
         ) : (
@@ -761,6 +870,17 @@ export default function AutomationRuleEditor({
           {t(`${K}.editor.addAction`)}
         </Button>
       </Step>
+      {issues.length > 0 && (
+        <ul
+          className="list-disc space-y-0.5 ps-5 text-muted-foreground text-xs"
+          aria-live="polite"
+          aria-label={t(`${K}.issues.title`)}
+        >
+          {issues.map((issue) => (
+            <li key={issue}>{t(`${K}.issues.${issue}`)}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

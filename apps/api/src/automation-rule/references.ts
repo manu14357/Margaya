@@ -1,4 +1,6 @@
+import { builtInRoles } from "@margaya/permissions";
 import { and, eq, inArray } from "drizzle-orm";
+import { normalizeDateTime } from "../custom-field/field-types";
 import db from "../database";
 import {
   agentTable,
@@ -6,13 +8,26 @@ import {
   cycleTable,
   moduleTable,
   projectTable,
+  workspaceRoleTable,
   workspaceUserTable,
 } from "../database/schema";
 import { canSeeProject } from "../project/visibility";
+import { isValidDateString } from "../utils/calendar-date";
 import { loadColumns } from "./facts";
+import {
+  type FieldFamily,
+  fieldFamily,
+  OPS_BY_FAMILY,
+  orderedValue,
+} from "./field-compare";
+import { scheduleIssues } from "./schedule";
 import {
   type AutomationConditionGroup,
   type AutomationRuleDefinition,
+  type CustomFieldOp,
+  LIST_OPS,
+  NUMBER_OPS,
+  TIME_OPS,
   unknownTemplateVariables,
 } from "./vocabulary";
 
@@ -20,7 +35,10 @@ import {
 // modules, custom fields) and people of its workspace; people an action
 // assigns or notifies must also see the project, so a restricted project's
 // rule never reaches outsiders. Checked on save and by the compiler; the
-// engine checks people again when it runs.
+// engine checks people again when it runs. A create_task action may name
+// another project of the workspace; its column and people are checked
+// against that project, and whether the saver may create tasks there is
+// checked by the save (controllers.ts) and again by every run.
 
 type Refs = {
   columns: Map<string, string>;
@@ -29,8 +47,49 @@ type Refs = {
   cycles: Map<string, string>;
   modules: Map<string, string>;
   fields: Map<string, string>;
+  /** How conditions and the trigger use fields: checked against each type. */
+  fieldUses: FieldUse[];
   agents: Map<string, string>;
+  workspaceRoles: Map<string, string>;
 };
+
+type FieldUse = {
+  fieldId: string;
+  path: string;
+  /** A condition's operator, or "crosses" for a trigger threshold. */
+  op: CustomFieldOp | "crosses";
+  unit?: "hours" | "days";
+  value?: string;
+};
+
+const has = (list: readonly string[], op: string) => list.includes(op);
+
+/** Problems with how one use fits its field's family. */
+function fieldUseIssues(use: FieldUse, family: FieldFamily): string[] {
+  if (use.op === "crosses") {
+    return family === "number"
+      ? []
+      : [`${use.path}: a threshold needs a number field`];
+  }
+  if (!OPS_BY_FAMILY[family].includes(use.op)) {
+    return [`${use.path}.op: not available for this field's type`];
+  }
+  if (use.unit === "hours" && family !== "datetime") {
+    return [`${use.path}.unit: hours need a date-time field`];
+  }
+  if ((use.op === "before" || use.op === "after") && use.value) {
+    const wantsDay = family === "date";
+    const ok = wantsDay
+      ? isValidDateString(use.value)
+      : normalizeDateTime(use.value) !== null;
+    if (!ok) {
+      return [
+        `${use.path}.value: ${wantsDay ? "enter a date (YYYY-MM-DD)" : "enter a date and time with an offset"}`,
+      ];
+    }
+  }
+  return [];
+}
 
 function add(
   map: Map<string, string>,
@@ -45,7 +104,7 @@ function add(
 function collectConditions(
   group: AutomationConditionGroup,
   path: string,
-  refs: Refs,
+  refs: Refs & { changeTrigger: boolean },
   issues: string[],
 ) {
   for (const [index, item] of group.conditions.entries()) {
@@ -75,11 +134,50 @@ function collectConditions(
           issues.push(`${at}.value: enter the points to compare with`);
         }
         break;
-      case "custom_field":
+      case "custom_field": {
         if (!refs.fields.has(item.fieldId)) {
           refs.fields.set(item.fieldId, `${at}.fieldId`);
         }
+        refs.fieldUses.push({
+          fieldId: item.fieldId,
+          path: at,
+          op: item.op,
+          unit: item.unit,
+          value: item.value,
+        });
+        const ordered = item.op === "between" || has(NUMBER_OPS, item.op);
+        if (has(LIST_OPS, item.op)) {
+          if (!item.values?.length) {
+            issues.push(`${at}.values: choose at least one value`);
+          }
+        } else if (item.op === "within_next" || item.op === "within_last") {
+          if (!item.amount || !item.unit) {
+            issues.push(`${at}.amount: enter how many hours or days`);
+          }
+        } else if (has(TIME_OPS, item.op)) {
+          if (!item.value) issues.push(`${at}.value: enter a date`);
+        } else if (item.op === "contains" || item.op === "not_contains") {
+          if (!item.value) issues.push(`${at}.value: enter some text`);
+        } else if (ordered) {
+          if (orderedValue(item.value) === null) {
+            issues.push(`${at}.value: enter a number`);
+          }
+          if (item.op === "between" && orderedValue(item.to) === null) {
+            issues.push(`${at}.to: enter a number`);
+          }
+        } else if (
+          (item.op === "equals" || item.op === "not_equals") &&
+          item.value === undefined
+        ) {
+          issues.push(`${at}.value: enter a value`);
+        }
+        if (item.previous && !refs.changeTrigger) {
+          issues.push(
+            `${at}.previous: only with the "custom field changed" trigger`,
+          );
+        }
         break;
+      }
       default:
         break;
     }
@@ -94,7 +192,9 @@ function collect(rule: AutomationRuleDefinition, issues: string[]): Refs {
     cycles: new Map(),
     modules: new Map(),
     fields: new Map(),
+    fieldUses: [],
     agents: new Map(),
+    workspaceRoles: new Map(),
   };
   const { trigger } = rule;
   switch (trigger.type) {
@@ -112,11 +212,47 @@ function collect(rule: AutomationRuleDefinition, issues: string[]): Refs {
     case "moved_to_module":
       add(refs.modules, trigger.moduleIds, "trigger.moduleIds");
       break;
+    case "custom_field_changed":
+      if (trigger.fieldId) {
+        refs.fields.set(trigger.fieldId, "trigger.fieldId");
+        if (trigger.crosses) {
+          refs.fieldUses.push({
+            fieldId: trigger.fieldId,
+            path: "trigger.crosses",
+            op: "crosses",
+          });
+        }
+      } else if (trigger.crosses) {
+        issues.push("trigger.fieldId: a threshold needs a number field");
+      }
+      break;
+    case "schedule":
+      issues.push(...scheduleIssues(trigger));
+      if (trigger.target === "project") {
+        if (rule.conditions?.conditions.length) {
+          issues.push(
+            "conditions: a schedule that runs once has no task to check",
+          );
+        }
+        for (const [index, action] of rule.actions.entries()) {
+          if (action.type !== "create_task") {
+            issues.push(
+              `actions.${index}: a schedule that runs once can only create tasks`,
+            );
+          }
+        }
+      }
+      break;
     default:
       break;
   }
   if (rule.conditions) {
-    collectConditions(rule.conditions, "conditions", refs, issues);
+    collectConditions(
+      rule.conditions,
+      "conditions",
+      { ...refs, changeTrigger: trigger.type === "custom_field_changed" },
+      issues,
+    );
   }
   for (const [index, action] of rule.actions.entries()) {
     const at = `actions.${index}`;
@@ -130,7 +266,18 @@ function collect(rule: AutomationRuleDefinition, issues: string[]): Refs {
         break;
       case "notify":
         add(refs.actionUsers, action.userIds, `${at}.userIds`);
-        if (!action.userIds?.length && !action.roles?.length) {
+        for (const [roleIndex, role] of (
+          action.workspaceRoles ?? []
+        ).entries()) {
+          if (!refs.workspaceRoles.has(role)) {
+            refs.workspaceRoles.set(role, `${at}.workspaceRoles.${roleIndex}`);
+          }
+        }
+        if (
+          !action.userIds?.length &&
+          !action.roles?.length &&
+          !action.workspaceRoles?.length
+        ) {
           issues.push(`${at}: choose people or roles to notify`);
         }
         break;
@@ -148,16 +295,7 @@ function collect(rule: AutomationRuleDefinition, issues: string[]): Refs {
       default:
         break;
     }
-    const texts =
-      action.type === "add_comment"
-        ? [action.template]
-        : action.type === "create_subtask"
-          ? [action.title]
-          : action.type === "notify" && action.message
-            ? [action.message]
-            : action.type === "run_agent"
-              ? [action.prompt]
-              : [];
+    const texts = actionTexts(action);
     for (const text of texts) {
       const unknown = unknownTemplateVariables(text);
       if (unknown.length > 0) {
@@ -168,6 +306,28 @@ function collect(rule: AutomationRuleDefinition, issues: string[]): Refs {
     }
   }
   return refs;
+}
+
+/** The template texts an action carries. */
+export function actionTexts(
+  action: AutomationRuleDefinition["actions"][number],
+): string[] {
+  switch (action.type) {
+    case "add_comment":
+      return [action.template];
+    case "create_subtask":
+      return [action.title];
+    case "notify":
+      return action.message ? [action.message] : [];
+    case "run_agent":
+      return [action.prompt];
+    case "create_task":
+      return action.description
+        ? [action.title, action.description]
+        : [action.title];
+    default:
+      return [];
+  }
 }
 
 async function existing(
@@ -257,21 +417,58 @@ export async function ruleReferenceIssues(
     if (!modules.has(id)) issues.push(`${path}: not a module of this project`);
   }
 
-  const fields = await existing([...refs.fields.keys()], (ids) =>
-    db
-      .select({ id: customFieldDefinitionTable.id })
-      .from(customFieldDefinitionTable)
-      .where(
-        and(
-          eq(customFieldDefinitionTable.projectId, projectId),
-          inArray(customFieldDefinitionTable.id, ids),
-        ),
-      ),
+  const fieldIds = [...refs.fields.keys()];
+  const fields = new Map(
+    fieldIds.length === 0
+      ? []
+      : (
+          await db
+            .select({
+              id: customFieldDefinitionTable.id,
+              type: customFieldDefinitionTable.type,
+              formula: customFieldDefinitionTable.formula,
+            })
+            .from(customFieldDefinitionTable)
+            .where(
+              and(
+                eq(customFieldDefinitionTable.projectId, projectId),
+                inArray(customFieldDefinitionTable.id, fieldIds),
+              ),
+            )
+        ).map((row) => [
+          row.id,
+          fieldFamily(row.type, row.formula?.result ?? null),
+        ]),
   );
   for (const [id, path] of refs.fields) {
     if (!fields.has(id))
       issues.push(`${path}: not a custom field of this project`);
   }
+  // Each operator fits some field types (field-compare.ts).
+  for (const use of refs.fieldUses) {
+    const family = fields.get(use.fieldId);
+    if (family) issues.push(...fieldUseIssues(use, family));
+  }
+
+  if (refs.workspaceRoles.size > 0) {
+    const custom = new Set(
+      (
+        await db
+          .select({ role: workspaceRoleTable.role })
+          .from(workspaceRoleTable)
+          .where(eq(workspaceRoleTable.workspaceId, project.workspaceId))
+      ).map((row) => row.role),
+    );
+    for (const [role, path] of refs.workspaceRoles) {
+      if (!(role in builtInRoles) && !custom.has(role)) {
+        issues.push(`${path}: not a role of this workspace`);
+      }
+    }
+  }
+
+  issues.push(
+    ...(await createTaskIssues(project.workspaceId, projectId, rule, columns)),
+  );
 
   if (refs.agents.size > 0) {
     const agents = await db
@@ -293,5 +490,82 @@ export async function ruleReferenceIssues(
     }
   }
 
+  return issues;
+}
+
+/**
+ * create_task: the target project is a live project of the same workspace,
+ * the column one of its own (not triage), the people members who see it.
+ */
+async function createTaskIssues(
+  workspaceId: string,
+  projectId: string,
+  rule: AutomationRuleDefinition,
+  homeColumns: Awaited<ReturnType<typeof loadColumns>>,
+): Promise<string[]> {
+  const issues: string[] = [];
+  for (const [index, action] of rule.actions.entries()) {
+    if (action.type !== "create_task") continue;
+    const at = `actions.${index}`;
+    const targetId = action.projectId ?? projectId;
+    if (targetId !== projectId) {
+      const [target] = await db
+        .select({
+          workspaceId: projectTable.workspaceId,
+          archivedAt: projectTable.archivedAt,
+          deletedAt: projectTable.deletedAt,
+        })
+        .from(projectTable)
+        .where(eq(projectTable.id, targetId))
+        .limit(1);
+      if (
+        !target ||
+        target.workspaceId !== workspaceId ||
+        target.archivedAt ||
+        target.deletedAt
+      ) {
+        issues.push(`${at}.projectId: project not found`);
+        continue;
+      }
+    }
+    const columns =
+      targetId === projectId ? homeColumns : await loadColumns(targetId);
+    if (action.columnId) {
+      const column = columns.find((entry) => entry.id === action.columnId);
+      if (!column) {
+        issues.push(`${at}.columnId: not a column of the target project`);
+      } else if (column.group === "triage") {
+        issues.push(`${at}.columnId: tasks can't be created into triage`);
+      }
+    } else if (
+      !columns.some((entry) => entry.group !== "triage" && !entry.isFinal)
+    ) {
+      issues.push(`${at}.columnId: the target project has no open column`);
+    }
+    const people = [...new Set(action.assigneeIds ?? [])];
+    if (people.length > 0) {
+      const members = new Set(
+        (
+          await db
+            .select({ id: workspaceUserTable.userId })
+            .from(workspaceUserTable)
+            .where(
+              and(
+                eq(workspaceUserTable.workspaceId, workspaceId),
+                inArray(workspaceUserTable.userId, people),
+              ),
+            )
+        ).map((row) => row.id),
+      );
+      for (const [personIndex, userId] of people.entries()) {
+        const path = `${at}.assigneeIds.${personIndex}`;
+        if (!members.has(userId)) {
+          issues.push(`${path}: not a member of this workspace`);
+        } else if (!(await canSeeProject(userId, targetId))) {
+          issues.push(`${path}: this person can't see the target project`);
+        }
+      }
+    }
+  }
   return issues;
 }

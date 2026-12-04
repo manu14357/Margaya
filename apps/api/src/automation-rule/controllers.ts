@@ -8,11 +8,16 @@ import {
   automationRunTable,
   projectTable,
   taskTable,
+  workspaceTable,
 } from "../database/schema";
-import type { z } from "../openapi";
+import type { ApiKey, z } from "../openapi";
+import { canSeeProject } from "../project/visibility";
 import { formatTaskKey } from "../task-activity/task-snapshot";
+import { resolveTimezone } from "../utils/zoned-date";
+import { mayCreateTasksIn } from "./actions";
 import { forgetAutomationRules } from "./engine";
 import { ruleReferenceIssues } from "./references";
+import { nextTimerRun } from "./schedule";
 import type {
   createAutomationRuleBody,
   updateAutomationRuleBody,
@@ -60,13 +65,31 @@ function toRule(row: Row) {
 
 async function projectInfo(projectId: string) {
   const [project] = await db
-    .select({ workspaceId: projectTable.workspaceId, name: projectTable.name })
+    .select({
+      workspaceId: projectTable.workspaceId,
+      name: projectTable.name,
+      timezone: workspaceTable.timezone,
+    })
     .from(projectTable)
+    .innerJoin(workspaceTable, eq(workspaceTable.id, projectTable.workspaceId))
     .where(eq(projectTable.id, projectId))
     .limit(1);
   if (!project) throw new HTTPException(404, { message: "Project not found" });
   return project;
 }
+
+/** When the timer job first looks at a rule; null for untimed or off rules. */
+function firstTimerRun(
+  rule: AutomationRuleDefinition,
+  enabled: boolean,
+  timezone: string | null,
+): Date | null {
+  if (!enabled) return null;
+  return nextTimerRun(rule.trigger, resolveTimezone(timezone), new Date());
+}
+
+/** The API key a request uses, as far as a rule's save needs it. */
+export type SaverKey = Pick<ApiKey, "permissions" | "projectIds"> | null;
 
 async function loadRule(projectId: string, ruleId: string): Promise<Row> {
   const [row] = await db
@@ -83,15 +106,51 @@ async function loadRule(projectId: string, ruleId: string): Promise<Row> {
   return row;
 }
 
+/**
+ * "Create task" acts for whoever saves the rule: they (and the API key they
+ * use) must be able to create tasks in the target project. A project they
+ * can't see answers like one that does not exist.
+ */
+async function assertMayCreateTasks(
+  projectId: string,
+  rule: AutomationRuleDefinition,
+  saver: { workspaceId: string; userId: string; key?: SaverKey },
+) {
+  for (const [index, action] of rule.actions.entries()) {
+    if (action.type !== "create_task") continue;
+    const targetId = action.projectId ?? projectId;
+    const notFound = new HTTPException(400, {
+      message: `actions.${index}.projectId: project not found`,
+    });
+    if (saver.key?.projectIds && !saver.key.projectIds.includes(targetId)) {
+      throw notFound;
+    }
+    if (!(await canSeeProject(saver.userId, targetId))) throw notFound;
+    const keyAllows =
+      !saver.key?.permissions ||
+      (saver.key.permissions.task ?? []).includes("create");
+    if (
+      !keyAllows ||
+      !(await mayCreateTasksIn(saver.workspaceId, saver.userId, targetId))
+    ) {
+      throw new HTTPException(403, {
+        message:
+          "Create task acts for you, so you need permission to create tasks in that project",
+      });
+    }
+  }
+}
+
 async function assertValid(
   projectId: string,
   rule: AutomationRuleDefinition,
-  saver?: { workspaceId: string; userId: string },
+  saver?: { workspaceId: string; userId: string; key?: SaverKey },
 ) {
   const issues = await ruleReferenceIssues(projectId, rule);
   if (issues.length > 0) {
     throw new HTTPException(400, { message: issues.join("; ") });
   }
+  if (saver) await assertMayCreateTasks(projectId, rule, saver);
   // A "Run agent" action acts for whoever saves the rule.
   if (saver && rule.actions.some((action) => action.type === "run_agent")) {
     const rights = await memberStatements(saver.workspaceId, saver.userId);
@@ -133,12 +192,14 @@ export async function createAutomationRule(input: {
   projectId: string;
   userId: string;
   body: z.infer<typeof createAutomationRuleBody>;
+  key?: SaverKey;
 }) {
   const { projectId, userId, body } = input;
   const project = await projectInfo(projectId);
   await assertValid(projectId, body, {
     workspaceId: project.workspaceId,
     userId,
+    key: input.key ?? null,
   });
   const existing = await db
     .select({ id: automationRuleTable.id })
@@ -162,6 +223,7 @@ export async function createAutomationRule(input: {
       actions: body.actions,
       createdBy: userId,
       updatedBy: userId,
+      nextRunAt: firstTimerRun(body, body.enabled, project.timezone),
     })
     .returning();
   if (!row) throw new HTTPException(500, { message: "Failed to save rule" });
@@ -178,10 +240,12 @@ export async function updateAutomationRule(input: {
   ruleId: string;
   userId: string;
   patch: z.infer<typeof updateAutomationRuleBody>;
+  key?: SaverKey;
 }) {
   const { projectId, ruleId, userId, patch } = input;
   const project = await projectInfo(projectId);
-  const current = toRule(await loadRule(projectId, ruleId));
+  const stored = await loadRule(projectId, ruleId);
+  const current = toRule(stored);
   const next: AutomationRuleDefinition = {
     name: patch.name ?? current.name,
     trigger: patch.trigger ?? current.trigger,
@@ -194,22 +258,30 @@ export async function updateAutomationRule(input: {
     patch.conditions !== undefined ||
     patch.actions !== undefined;
   // Turning a rule off always works, even when what it names is gone.
-  if (definitionChanged || patch.enabled === true) {
+  // The rule's actions run as whoever last saved a checked change, so only
+  // a checked save takes the rule over: renaming or turning it off leaves
+  // it acting for the same person.
+  const checked = definitionChanged || patch.enabled === true;
+  if (checked) {
     await assertValid(projectId, next, {
       workspaceId: project.workspaceId,
       userId,
+      key: input.key ?? null,
     });
   }
+  const enabled = patch.enabled ?? current.enabled;
   const [row] = await db
     .update(automationRuleTable)
     .set({
       name: next.name,
-      enabled: patch.enabled ?? current.enabled,
+      enabled,
       triggerType: next.trigger.type,
       trigger: next.trigger,
       conditions: next.conditions ?? null,
       actions: next.actions,
-      updatedBy: userId,
+      updatedBy: checked ? userId : stored.updatedBy,
+      // A save starts timed rules afresh (a new schedule's next slot).
+      nextRunAt: firstTimerRun(next, enabled, project.timezone),
     })
     .where(eq(automationRuleTable.id, ruleId))
     .returning();

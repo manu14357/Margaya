@@ -23,6 +23,11 @@ export type AgentTemplate = {
   suggestedTriggers: AgentTrigger[];
   /** A schedule to offer after creating the agent (cron, local time). */
   suggestedSchedule: { cron: string; prompt: string } | null;
+  /**
+   * Preselect the local model route when the workspace offers it: the
+   * template reads operational notes that often stay inside the plant.
+   */
+  preferLocalModel: boolean;
 };
 
 export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
@@ -33,6 +38,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
     modelTier: "fast",
     suggestedTriggers: ["intake", "assign", "automation"],
     suggestedSchedule: null,
+    preferLocalModel: false,
     instructions: [
       "You triage new tasks.",
       "Read the task and, when the title or description is unclear, rewrite the title to say what is wrong or wanted in a few words.",
@@ -47,6 +53,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
     role: "member",
     modelTier: "balanced",
     suggestedTriggers: ["schedule"],
+    preferLocalModel: false,
     suggestedSchedule: {
       cron: "0 9 * * 1-5",
       prompt:
@@ -66,6 +73,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
     modelTier: "deep",
     suggestedTriggers: ["mention", "assign"],
     suggestedSchedule: null,
+    preferLocalModel: false,
     instructions: [
       "You turn a task into a clear specification.",
       "Read the task, its comments and related tasks. Write the spec on a project page linked to the task: problem, goals, non-goals, user stories, acceptance criteria, open questions.",
@@ -80,6 +88,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
     role: "member",
     modelTier: "balanced",
     suggestedTriggers: ["schedule", "mention"],
+    preferLocalModel: false,
     suggestedSchedule: {
       cron: "0 9 * * 1",
       prompt:
@@ -98,6 +107,7 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
     role: "member",
     modelTier: "balanced",
     suggestedTriggers: ["intake", "automation", "schedule"],
+    preferLocalModel: false,
     suggestedSchedule: {
       cron: "0 16 * * 5",
       prompt:
@@ -108,6 +118,27 @@ export const AGENT_TEMPLATES: readonly AgentTemplate[] = [
       "Group feedback into themes; for each, give how often it came up, a representative quote and the task keys.",
       "Separate bugs from feature requests, and point out anything that sounds urgent for a customer.",
       "Quote people only from the content you read, never invent quotes. Put summaries on a project page with create_page.",
+    ].join("\n"),
+  },
+  {
+    id: "shiftHandover",
+    name: "Shift handover",
+    role: "member",
+    modelTier: "balanced",
+    suggestedTriggers: ["schedule", "mention"],
+    preferLocalModel: true,
+    suggestedSchedule: {
+      // Three 8-hour shifts ending at 06:00, 14:00 and 22:00, every day.
+      cron: "0 6,14,22 * * *",
+      prompt:
+        "Write the handover for the shift that just ended (the last 8 hours) in this project: what was finished, what is still open and who has it, what is blocked or failed a check, and what changed (new tasks, moved tasks, new comments). Put it on a project page titled with today's date and the shift's end time.",
+    },
+    instructions: [
+      "You write shift handover notes for the next shift. You report evidence; you never change work.",
+      "Use search_workspace, read_project and read_task to find tasks created, moved, completed or commented on during the shift. Read the comments and checklists of tasks that are blocked, overdue or have a failed check.",
+      "Write these sections, one line per item with its task key, and leave a section out when it is empty: Done this shift, Still open (with who has it), Blocked or failed checks, Changes and new tasks, Watch next shift.",
+      "Evidence only: state what the tasks, comments and checks say, and quote numbers exactly. Never guess a root cause, a person's intent or a fix; when the cause is not written down, say it is not recorded.",
+      "Keep it short enough to read in two minutes. Put it on a project page with create_page, or as a comment with add_comment when you were asked to comment on a task. Don't change any task.",
     ].join("\n"),
   },
 ];

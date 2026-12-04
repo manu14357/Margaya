@@ -9,6 +9,7 @@ import { runAuditLogRetention } from "../audit-log/retention";
 import {
   runAutomationDueDates,
   runAutomationRunRetention,
+  runAutomationTimers,
 } from "../automation-rule/jobs";
 import { runFlowAlerts } from "../delivery/flow-alert-job";
 import { sweepImportRuns } from "../import-run/runs";
@@ -26,6 +27,7 @@ import { runCycleRollover } from "../project-automation/cycle-rollover";
 import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
 import { runSearchIndexBackfill } from "../search/backfill";
+import { sweepIdleDeviceSessions } from "../shared-device/session";
 import { sweepAbandonedUploads } from "../storage/upload-sweep";
 import { runExportCleanup } from "../task-export/cleanup";
 import { recoverExports } from "../task-export/runner";
@@ -189,6 +191,14 @@ export function initializeScheduler(): void {
       withCheckIn("automation-due-dates", () => runAutomationDueDates()),
     ),
   );
+  // Timed automation rules (schedules, "not started within N minutes"):
+  // one instance a minute (lease), each rule claimed with a compare-and-set.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("automation-timers", () => runAutomationTimers()),
+    ),
+  );
   jobs.push(
     new Cron(
       "47 3 * * *",
@@ -348,6 +358,15 @@ export function initializeScheduler(): void {
       withCheckIn("ai-embedding-index", () => runEmbeddingIndexer()),
     ),
   );
+  // Shared devices left alone: people still unlocked past the idle time or
+  // their shift are locked and their sockets close. Deletes only; safe on
+  // every instance.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("shared-device-idle-lock", () => sweepIdleDeviceSessions()),
+    ),
+  );
   // Expired MCP and A2A tokens, connections nobody can use any more, and
   // leftover authorization state. Deletes only; safe on every instance.
   // Minute 27 is free.
@@ -361,7 +380,7 @@ export function initializeScheduler(): void {
     ),
   );
   console.log(
-    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit, API request log and AI retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep, the search index backfill and the MCP token clean-up hourly)",
+    "⏰ Scheduler started (snoozed notifications, batched notification emails, quiet-time releases, export recovery, timed automation rules and the webhook sweep every minute, reminders and intake snooze wake-ups every 5 minutes, notification digests and scheduled repeating tasks every 15 minutes, seat reconciliation, trial reminders, project automations, cycle rollover, flow alerts, project update reminders, export cleanup, webhook retention, audit log, instance audit, API request log and AI retention, the trash purge, the workspace deletion purge, the abandoned-upload sweep, the search index backfill and the MCP token clean-up hourly)",
   );
 }
 

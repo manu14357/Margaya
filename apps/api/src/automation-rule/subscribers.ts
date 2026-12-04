@@ -111,6 +111,65 @@ subscribeToEvent<Base & { newCycleId?: string | null }>(
   },
 );
 
+function fieldChanged(
+  at: { taskId: string; projectId: string },
+  fieldId: string | null,
+  oldValue: unknown,
+  newValue: unknown,
+) {
+  if (!fieldId || typeof newValue !== "string") return;
+  const from = typeof oldValue === "string" ? oldValue : null;
+  if ((from ?? "") === newValue) return;
+  enqueueTrigger({
+    ...at,
+    type: "custom_field_changed",
+    fieldId,
+    from,
+    to: newValue === "" ? null : newValue,
+  });
+}
+
+// One task's field set by a person (the values a new task starts with fire
+// nothing). Setting the same value again is no change.
+subscribeToEvent<
+  Base & { fieldId?: string; oldValue?: string | null; newValue?: string }
+>("task.custom_field_changed", async (data) => {
+  const at = ids(data);
+  if (at) fieldChanged(at, str(data.fieldId), data.oldValue, data.newValue);
+});
+
+// Bulk edits, and formula values that followed a change to their task's
+// inputs (custom-field/formula-values.ts).
+subscribeToEvent<{ projectId?: string; changes?: unknown }>(
+  "custom_field.task_values_changed",
+  async (data) => {
+    const projectId = str(data.projectId);
+    if (!projectId || !Array.isArray(data.changes)) return;
+    for (const change of data.changes as Record<string, unknown>[]) {
+      const taskId = str(change?.taskId);
+      if (!taskId) continue;
+      fieldChanged(
+        { taskId, projectId },
+        str(change.fieldId),
+        change.from,
+        change.to,
+      );
+    }
+  },
+);
+
+// An approval request ended: approved, rejected or changes requested.
+subscribeToEvent<Base & { outcome?: string }>(
+  "task.approval_resolved",
+  async (data) => {
+    const at = ids(data);
+    const outcome = str(data.outcome);
+    if (at && outcome) {
+      enqueueTrigger({ ...at, type: "approval_resolved", outcome });
+    }
+  },
+);
+
 subscribeToEvent<{
   projectId?: string;
   moduleId?: string;

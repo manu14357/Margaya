@@ -39,6 +39,7 @@ Instead of a blank agent, pick a template. It fills in the name, instructions, r
 | **Spec writer** | Turns a task into a specification page and asks you about missing essentials. | Mention or assign it. |
 | **Delivery risk** | Reports overdue, blocked and unowned urgent work on a page, without changing anything. | A schedule every Monday at 9:00. |
 | **Customer feedback** | Groups feedback into themes with quotes and task keys. | An automation, or a weekly schedule. |
+| **Shift handover** | Writes an evidence-only handover note for the next shift: done, still open, blocked or failed checks, and changes. Never changes work. | A schedule at the end of each shift (06:00, 14:00 and 22:00). See [Shift handover](#shift-handover). |
 
 When a template suggests a schedule, Margaya offers to create it right after the agent.
 
@@ -81,6 +82,30 @@ Run an agent on a timetable, for example a standup summary every weekday morning
 4. Write what the agent should do on each run and save.
 
 Each schedule shows its next run. Schedules run at most every 15 minutes, and an agent has at most 20. A scheduled run acts for **the person who last saved the schedule**, capped at their rights. If that person leaves the workspace or loses **Use AI**, or the project is no longer within the agent's projects, the schedule turns itself off and the audit log says why. While the agent or AI is off, scheduled runs are skipped. If the server was down at the scheduled time, the missed run happens once when it is back.
+
+## Shift handover
+
+Plants, warehouses and other teams that work in shifts can let an agent write the handover note, so the next shift starts from the same facts. The **Shift handover** template sets this up.
+
+1. In **Settings → Workspace → Agents**, choose **New agent** and pick **Shift handover**. When the server has a local model, **Where it runs** is set to **Local model only**, so shift notes need not leave your network. You can change any field.
+2. Under **Projects**, choose **Only these projects** and pick the line, area or site projects it should cover.
+3. Save. Margaya offers a schedule right away: three runs a day, at 06:00, 14:00 and 22:00. Change the times to match your shifts, pick the project and the time zone, and save the schedule. Add one schedule per project.
+
+Each run reads the project's tasks that were created, moved, finished or commented on during the shift, and the comments and checklists of tasks that are blocked, overdue or failed a check. It puts a short page in the project, titled with the date and the shift's end time, with these sections (an empty one is left out):
+
+- **Done this shift**
+- **Still open**, with who has each task
+- **Blocked or failed checks**
+- **Changes and new tasks**
+- **Watch next shift**
+
+Each line names its task key. The note reports only what the tasks, comments and checks say. It never guesses a root cause, a person's intent or a fix. When a cause isn't written down, the note says so. The agent doesn't change any task. To get the note as a comment on a shift task instead of a page, mention the agent on that task or schedule it on the task.
+
+Nothing runs unless AI is on for the server, the workspace and the project. Runs follow the same data rules as every other AI feature, including where each kind of data may be sent: see [AI privacy and data](/core/functional/ai-privacy-and-data). A scheduled run acts for the person who saved the schedule, so the note never shows tasks that person can't see. Turn the agent off, or delete its schedules, to stop the notes.
+
+<Note>
+The handover note helps people talk at shift change. It doesn't replace your site's own handover, permit or quality records.
+</Note>
 
 ## New intake requests
 

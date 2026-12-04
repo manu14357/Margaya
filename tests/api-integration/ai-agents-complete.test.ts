@@ -24,10 +24,13 @@ import {
   aiRunTable,
   aiSkillTable,
   auditLogTable,
+  automationRuleTable,
+  automationRunTable,
   notificationTable,
   pageTable,
 } from "../../apps/api/src/database/schema";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
+import { defaultRolePayloads } from "../../packages/permissions/src";
 import { resetTestDatabase } from "./helpers/database";
 import { draftScene } from "./helpers/drafts";
 
@@ -132,7 +135,7 @@ const errorCode = async (response: Response) =>
   ((await response.json()) as { code?: string }).code;
 
 describe("agent templates", () => {
-  it("lists five templates for managers only", async () => {
+  it("lists six templates for managers only", async () => {
     const { s } = await agentScene();
     const templates = await s.ok<{ id: string; suggestedSchedule: unknown }[]>(
       s.owner,
@@ -145,6 +148,7 @@ describe("agent templates", () => {
       "specWriter",
       "deliveryRisk",
       "feedback",
+      "shiftHandover",
     ]);
     const denied = await s.as(s.mia)(
       "GET",
@@ -373,6 +377,83 @@ describe("the Run agent automation action", () => {
       },
     );
     expect(response.status).toBe(403);
+  });
+});
+
+describe("who a Run agent rule acts for", () => {
+  it("keeps the owner on a rename, re-checks a new saver, and stops when the owner loses ai:use", async () => {
+    const { s, bot, task } = await agentScene();
+    // In this workspace "viewer" may manage rules but not use AI.
+    const { ai: _ai, ...adminWithoutAi } = defaultRolePayloads.admin;
+    await db.insert(schema.workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "viewer",
+      permission: JSON.stringify(adminWithoutAi),
+    });
+    const base = `/automation-rule/${s.web.project.id}`;
+    const rule = await s.ok<{ id: string }>(s.ada, "POST", base, {
+      name: "Agent looks at moved work",
+      trigger: { type: "status_changed" },
+      actions: [{ type: "run_agent", agentId: bot.id, prompt: "Look" }],
+    });
+    const owner = async () => {
+      const [row] = await db
+        .select({
+          createdBy: automationRuleTable.createdBy,
+          updatedBy: automationRuleTable.updatedBy,
+        })
+        .from(automationRuleTable)
+        .where(eq(automationRuleTable.id, rule.id));
+      return row?.updatedBy ?? row?.createdBy;
+    };
+    const patch = (body: Record<string, unknown>) =>
+      s.as(s.vic)("PATCH", `${base}/${rule.id}`, body);
+
+    // Renaming or turning it off leaves it acting for Ada.
+    expect((await patch({ name: "Renamed by Vic" })).status).toBe(200);
+    expect(await owner()).toBe(s.ada.id);
+    expect((await patch({ enabled: false })).status).toBe(200);
+    expect(await owner()).toBe(s.ada.id);
+    // Taking it over needs ai:use from the new saver.
+    expect((await patch({ enabled: true })).status).toBe(403);
+    expect(
+      (
+        await patch({
+          actions: [{ type: "run_agent", agentId: bot.id, prompt: "Mine" }],
+        })
+      ).status,
+    ).toBe(403);
+    expect(await owner()).toBe(s.ada.id);
+    await s.ok(s.ada, "PATCH", `${base}/${rule.id}`, { enabled: true });
+
+    await s.ok(s.mia, "PUT", `/task/status/${task.id}`, {
+      status: "in-progress",
+    });
+    for (let round = 0; round < 4; round++) await settleAutomationRuns();
+    const runs = await db.select().from(aiRunTable);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.principalUserId).toBe(s.ada.id);
+
+    // Ada loses ai:use: the rule queues nothing and says why.
+    await db
+      .update(schema.workspaceUserTable)
+      .set({ role: "viewer" })
+      .where(eq(schema.workspaceUserTable.userId, s.ada.id));
+    await s.ok(s.mia, "PUT", `/task/status/${task.id}`, { status: "to-do" });
+    for (let round = 0; round < 4; round++) await settleAutomationRuns();
+    expect(await db.select().from(aiRunTable)).toHaveLength(1);
+    const ruleRuns = await db
+      .select({
+        outcome: automationRunTable.outcome,
+        actions: automationRunTable.actions,
+      })
+      .from(automationRunTable)
+      .where(eq(automationRunTable.ruleId, rule.id));
+    expect(
+      ruleRuns.flatMap((run) =>
+        (run.actions as { error?: string }[]).map((action) => action.error),
+      ),
+    ).toContain("AI_USE_DENIED");
   });
 });
 

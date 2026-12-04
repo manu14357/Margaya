@@ -12,8 +12,8 @@ import {
   renderContext,
 } from "../ai/context";
 import { wrapUntrusted } from "../ai/prompt";
-
 import type { ChatTool } from "../ai/types";
+import { readListInput } from "../custom-field/field-types";
 import db from "../database";
 import {
   activityTable,
@@ -31,7 +31,11 @@ import {
 } from "../database/schema";
 import { pageRoomHooks } from "../page/content";
 import { searchWorkspace } from "../search/search-workspace";
-import { VALID_PRIORITIES } from "../task/validate-task-fields";
+import {
+  normalizeCustomFieldValue,
+  VALID_PRIORITIES,
+  validateCustomFieldValue,
+} from "../task/validate-task-fields";
 import { RELATION_INPUT_NAMES } from "../task-relation/types";
 import {
   type Change,
@@ -403,6 +407,46 @@ function normalizeFieldValue(
         );
       }
       return match;
+    }
+    case "formula":
+      throw new ToolError("This field is calculated and can't be set");
+    case "multi_select": {
+      // A JSON list, or options separated by commas.
+      const options = fieldOptions(field.options);
+      const asked =
+        readListInput(trimmed) ??
+        trimmed
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      const chosen = asked.map((item) =>
+        options.find((option) => sameName(option, item)),
+      );
+      if (chosen.some((item) => item === undefined)) {
+        throw new ToolError(
+          "Not one of the field's options. read_project lists them.",
+        );
+      }
+      return normalizeCustomFieldValue(
+        JSON.stringify(chosen),
+        "multi_select",
+        options,
+      );
+    }
+    case "person":
+    case "url":
+    case "datetime": {
+      const error = validateCustomFieldValue(trimmed, field.type, field.name);
+      if (error) {
+        throw new ToolError(
+          field.type === "person"
+            ? 'The field takes a JSON list of user ids, such as ["<user id>"]'
+            : field.type === "url"
+              ? "The field takes an http or https address"
+              : "The field takes a date and time in ISO 8601 with an offset",
+        );
+      }
+      return normalizeCustomFieldValue(trimmed, field.type);
     }
     default:
       return trimmed;
@@ -939,7 +983,7 @@ export const AGENT_TOOLS: ToolDef[] = [
   tool({
     name: "set_custom_field",
     description:
-      "Set a custom field of a task (by field id or name), or pass null to clear it. Values: text; a number; true or false; a date as YYYY-MM-DD; or one of a dropdown's options. read_project lists the fields.",
+      "Set a custom field of a task (by field id or name), or pass null to clear it. Values: text; a number; true or false; a date as YYYY-MM-DD; one of a dropdown's options; a multi-select's options separated by commas; a JSON list of user ids for a person field; an http or https address; a date and time in ISO 8601 with an offset. Formula fields are calculated and can't be set. read_project lists the fields.",
     risk: "write",
     requires: { task: ["update"] },
     schema: z

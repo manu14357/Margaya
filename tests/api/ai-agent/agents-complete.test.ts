@@ -115,13 +115,14 @@ describe("agent schedule cron", () => {
 });
 
 describe("agent templates", () => {
-  it("has the five templates with usable defaults", () => {
+  it("has the six templates with usable defaults", () => {
     expect(AGENT_TEMPLATES.map((t) => t.id)).toEqual([
       "triage",
       "standup",
       "specWriter",
       "deliveryRisk",
       "feedback",
+      "shiftHandover",
     ]);
     for (const template of AGENT_TEMPLATES) {
       expect(template.name.length).toBeGreaterThan(2);
@@ -143,6 +144,18 @@ describe("agent templates", () => {
   it("suggests a weekday schedule for the standup summarizer", () => {
     const standup = AGENT_TEMPLATES.find((t) => t.id === "standup");
     expect(standup?.suggestedSchedule?.cron).toBe("0 9 * * 1-5");
+  });
+
+  it("makes the shift handover an evidence-only, scheduled, local-first reporter", () => {
+    const handover = AGENT_TEMPLATES.find((t) => t.id === "shiftHandover");
+    expect(handover?.suggestedSchedule?.cron).toBe("0 6,14,22 * * *");
+    expect(handover?.preferLocalModel).toBe(true);
+    expect(handover?.instructions).toMatch(/Never guess a root cause/);
+    expect(handover?.instructions).toMatch(/Don't change any task/);
+    // Only this template prefers the local route.
+    expect(
+      AGENT_TEMPLATES.filter((t) => t.preferLocalModel).map((t) => t.id),
+    ).toEqual(["shiftHandover"]);
   });
 });
 

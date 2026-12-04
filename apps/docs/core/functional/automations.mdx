@@ -1,11 +1,11 @@
 ---
 title: Automate Your Workflow
-description: Build "When, If, Then" rules that react to task changes, and let a project archive closed tasks, close stale ones and roll unfinished cycle work over on a schedule
+description: Build "When, If, Then" rules that react to task changes, run on a schedule or escalate work nobody picked up, and let a project archive closed tasks, close stale ones and roll unfinished cycle work over
 ---
 
 A project has two kinds of automation:
 
-- **Automations** react to changes on tasks: "when a bug moves to In review, assign Priya and add the needs-qa label".
+- **Automations** react to changes on tasks, run on a schedule or escalate work nobody picked up: "when a bug moves to In review, assign Priya and add the needs-qa label".
 - **Scheduled automations** tidy up tasks nobody has touched for a while and carry unfinished cycle work forward. Margaya checks them every hour.
 
 Neither uses AI to run. Every rule is off until you create or turn it on.
@@ -14,7 +14,7 @@ Neither uses AI to run. Every rule is off until you create or turn it on.
 
 An automation rule has three parts:
 
-- **When**: the trigger, one change to a task of this project.
+- **When**: the trigger: one change to a task of this project, a schedule, or a task nobody picked up in time.
 - **If**: optional conditions the task must meet at that moment.
 - **Then**: one to ten actions, run in order on that task.
 
@@ -33,8 +33,42 @@ To set them up, open **Settings**, then **Projects**, select your project and op
 - The due date passes. Margaya checks every hour and fires once per task and due date, for open tasks whose due date passed in the last two days. Tasks in completed, cancelled or triage columns are left out.
 - A comment is added.
 - The task moves into a cycle or is added to a module.
+- A custom field changes, optionally only one field. Narrow it further to a new value (for example "Status of the part" becomes "Rejected"; for a multi-select or people field, when that option or person is added), or, for a number field or a number formula, to the value crossing a limit: "Temperature goes above 8" fires when the value moves from 8 or less to more than 8, not on every change while it stays above. Changes to one task's field and bulk edits of many tasks both count. A formula's value counts as changed when a change to its task (a field it reads, a date, the status) moves it; recalculating every task after the formula itself or the workspace calendar changes fires nothing.
+- An approval is decided: a task's [approval request](/core/functional/approvals) is approved, rejected or sent back for changes, optionally only some of these outcomes.
+- On a schedule. See [Schedules](#schedules).
+- A task isn't started in time. See [Escalate work nobody picked up](#escalate-work-nobody-picked-up).
 
 A rule fires whoever made the change: a person, an integration, the API or another rule.
+
+### Schedules
+
+A schedule trigger runs the rule at set times instead of after a change:
+
+- **Every day** or **Every weekday** (Monday to Friday) at a time.
+- **On chosen days** of the week at a time.
+- **Every few hours**: every 1, 2, 3, 4, 6, 8 or 12 hours, on the hour.
+- **Every few minutes**: every 5, 10, 15, 20 or 30 minutes. Five minutes is the shortest.
+
+Times use the workspace's time zone (**Settings -> Workspace -> General**) unless you enter another time zone, such as `Europe/Berlin`, on the rule.
+
+Choose what each run acts on with **Run for**:
+
+- **Each open task that matches**: the actions run on every open task of the project that meets the conditions, at most 500 per run. Tasks in completed or cancelled columns are left out. For example, every weekday at 8:00, set the priority of unassigned urgent tasks to high and notify the project lead.
+- **Once, without a task**: the run happens once and can only create tasks, for example a shift handover checklist every day at 6:00 and 18:00. Conditions don't apply here.
+
+Each time slot runs once, even when several API instances are running. If the server was down at that time, the rule runs once when it is back and then waits for the next slot.
+
+### Escalate work nobody picked up
+
+The trigger **A task isn't started in time** fires for a task that nobody picked up within a number of minutes (1 minute to 7 days) after it was created. Choose what counts as picked up:
+
+- **It's started**: the task moved out of the triage, backlog and unstarted columns.
+- **Someone is assigned**.
+- **It's started or assigned**: either one is enough.
+
+Margaya checks every minute and fires once per task, for tasks whose time runs out after you saved the rule. Completed, cancelled, archived and deleted tasks are left out. Pair it with **Notify** to reach the next level (chosen people, a workspace role or the project lead) and with **Set priority** to raise the task, for example "a safety request not started within 15 minutes: set urgent and notify the shift leads". Add another rule with a longer time for a second level.
+
+The check uses an indexed query and works in batches, and each rule is claimed by one instance at a time, so it stays cheap on large projects and needs no extra services.
 
 ### Conditions
 
@@ -47,7 +81,16 @@ Choose **All of these** or **Any of these**, then add conditions:
 - **Due date** is set or not set.
 - **Estimate** is set, not set, at least or at most a number of points.
 - **Title** contains or doesn't contain some text (case doesn't matter).
-- **Custom field** equals or doesn't equal a value.
+- **Custom field**: the choices depend on the field's type, and every field can check that it is empty or not empty.
+  - Text, web address, dropdown and yes/no fields: equals or doesn't equal a value. Text and web address fields can also contain or not contain some text (case doesn't matter).
+  - Number fields and number formulas: equals, more than, less than, at least, at most or between two numbers (both ends included). A field without a value never meets a number comparison.
+  - Multi-select and people fields: contains any of, contains all of or contains none of the options or people you pick. Each option is checked on its own.
+  - Date fields and date formulas: before or after a date, or within the next or last number of days (today counts, in the workspace's time zone).
+  - Date and time fields: before or after a moment, or within the next or last number of hours or days.
+
+  When an option of a dropdown or multi-select is renamed, conditions and triggers that name it follow the new name.
+
+With the trigger **A custom field changes**, a custom field condition can check the **previous** value instead of the new one, for example "the previous value is less than 100" to act only on a jump.
 
 Use **Add group** to mix the two, for example "a bug, and either urgent or unassigned". Conditions check the task as it is right after the trigger. A rule without conditions runs every time its trigger happens.
 
@@ -61,10 +104,11 @@ Use **Add group** to mix the two, for example "a bug, and either urgent or unass
 - **Add comment**.
 - **Move to cycle** or **Add to module**.
 - **Create subtask**: a new task under this one, in the first open column.
-- **Notify**: the assignees, the creator, the project lead or chosen people, with an optional message.
-- **Run agent**: start an [AI agent](/core/functional/ai-agents) on the task with your instructions, for example "Triage {{task.key}}: set a priority and look for duplicates". The run acts for the person who last saved the rule, capped at their rights, so saving a rule with this action needs the **Use AI** permission. It never starts for a change an agent made, so agents can't trigger each other through rules. This turns rules into event triggers for agents, with all of the rule's filters.
+- **Notify**: the assignees, the creator, the project lead, chosen people or everyone with a workspace role, with an optional message. Only people who can see the project are notified, and a role reaches at most 50 people.
+- **Create task**: a new task in this project or another project of the workspace, with a title, an optional description, column, priority, assignees, labels and a due date a number of days ahead. It can be linked to the task that triggered the rule as related, blocking or blocked by. See [Create tasks in another project](#create-tasks-in-another-project).
+- **Run agent**: start an [AI agent](/core/functional/ai-agents) on the task with your instructions, for example "Triage {{task.key}}: set a priority and look for duplicates". The run acts for the person who last saved the rule's trigger, filters or actions (or turned it on), capped at their rights, so those saves need the **Use AI** permission. Renaming a rule or turning it off keeps it acting for the same person. If that person loses **Use AI**, the action fails in the run history until someone who has it saves the rule again. It never starts for a change an agent made, so agents can't trigger each other through rules. This turns rules into event triggers for agents, with all of the rule's filters.
 
-Comments, subtask titles, messages and agent instructions can use variables: `{{task.title}}`, `{{task.key}}`, `{{task.status}}`, `{{task.priority}}`, `{{task.dueDate}}`, `{{project.name}}` and `{{rule.name}}`.
+Comments, subtask and task titles, task descriptions, messages and agent instructions can use variables: `{{task.title}}`, `{{task.key}}`, `{{task.status}}`, `{{task.priority}}`, `{{task.dueDate}}`, `{{project.name}}`, `{{rule.name}}` and `{{today}}` (the date the rule runs, in the workspace's time zone). With the trigger **A custom field changes**, `{{change.field}}`, `{{change.from}}` and `{{change.to}}` give the field's name and its old and new value. Variables about a task are empty in a schedule run without a task.
 
 Each action works exactly like the same change made by a person: it shows in the task's history, updates open boards live and sends the usual notifications. The history shows **Automation** as the actor, with the rule's name. The workspace audit log records each run that changed something, with **Automation** as the actor and the rule's id.
 
@@ -78,6 +122,17 @@ Start from a template and adjust it:
 - **Label bugs from intake**: requests accepted from intake that mention a bug or an error get the bug label.
 - **Escalate overdue tasks**: when a due date passes, the priority goes to urgent and the assignees are told.
 
+### Create tasks in another project
+
+The **Create task** action can create a task in any project of the same workspace that you can see. Margaya checks rights twice:
+
+- When you save the rule, you need permission to create tasks in the target project, and you must be able to see it when it is restricted. API keys also need the task create scope and access to that project.
+- Every run checks again that the person who last saved the rule can still create tasks there. If they can't, for example because they left the project, the action fails in the run history with "the person who saved this rule can no longer create tasks in that project" and nothing is created. Saving the rule again makes you its owner.
+
+Restricted projects you can't see aren't offered and are refused as not found. A rule never creates tasks in another workspace. Assignees must be able to see the target project. Without a column the task goes into the target's first open column.
+
+Tasks a rule creates count as changes by that rule: they don't trigger the same rule again, and a chain of rules stops after three, so two projects that create tasks in each other can't loop.
+
 ### Run history
 
 Choose **Run history** to see the latest runs: the rule, the task, the outcome and any action that failed. A run is listed when a rule's trigger and conditions matched.
@@ -86,6 +141,8 @@ Choose **Run history** to see the latest runs: the rule, the task, the outcome a
 - **Partly done** or **Failed**: some or all actions failed, for example because a cycle has ended. The other actions still ran.
 - **Skipped**: the loop guard or the rate limit stopped the rule.
 
+A schedule run without a task lists the first task it created.
+
 Runs are kept for 30 days. Self-hosted instances can change this with `AUTOMATION_RUN_RETENTION_DAYS` (0 keeps them).
 
 <Screenshot src="tasks/automation-run-history" alt="The run history: one Partly done run of Pull urgent work into the sprint whose Move to cycle action failed, and four Done runs, each with the rule, the task key and title, and when it ran" caption="Every run, newest first." />
@@ -93,9 +150,11 @@ Runs are kept for 30 days. Self-hosted instances can change this with `AUTOMATIO
 ### Safety
 
 - **No loops**: changes made by a rule never trigger that same rule again. A chain of rules triggering each other stops after three rules. A task takes at most 20 runs a minute.
-- **Your project only**: a rule only acts on tasks of its own project. It can only name that project's columns, cycles, modules and custom fields, and people of the workspace.
+- **Your project only**: a rule only acts on tasks of its own project. It can only name that project's columns, cycles, modules and custom fields, and people of the workspace. **Create task** is the one action that can reach another project of the same workspace, and only with the rights described above.
 - **Restricted projects**: a rule can't assign or notify anyone who can't see the project.
 - **Never in the way**: rules run after the change that triggered them is saved. If a rule fails, the original change stands.
+
+Project templates can include rules with these triggers (including approvals), field conditions and **Create task**. A template can't compare a date with a fixed day, only with a window such as "within the next 2 days". In a template, **Create task** always stays in the new project and names no people, and **Notify** can only reach the assignees, the creator or the project lead.
 
 Anyone who can see the project can see its rules and runs. Creating, editing, turning on or off and deleting rules needs permission to update projects. These actions are recorded in the audit log. External agents can list rules and turn them on or off through MCP with the same permission.
 

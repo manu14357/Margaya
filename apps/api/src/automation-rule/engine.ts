@@ -1,10 +1,12 @@
-import { and, count, eq, gte, ne, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { auditContext } from "../audit-log/context";
 import { recordAudit } from "../audit-log/record";
+import { isListFieldType, parseListValue } from "../custom-field/field-types";
 import db from "../database";
 import {
   automationRuleTable,
   automationRunTable,
+  customFieldDefinitionTable,
   userTable,
 } from "../database/schema";
 import { eventContext } from "../events";
@@ -16,11 +18,19 @@ import {
 } from "./context";
 import {
   conditionsHold,
+  type FieldChange,
+  pickedUp,
   type RuleRefs,
   type TriggerEvent,
   triggerMatches,
 } from "./evaluate";
-import { loadColumns, loadTaskFacts } from "./facts";
+import {
+  type LoadedTask,
+  loadColumns,
+  loadProjectFacts,
+  loadTaskFacts,
+  type ProjectColumn,
+} from "./facts";
 import {
   type AutomationRuleDefinition,
   automationRuleDefinitionSchema,
@@ -36,6 +46,9 @@ import {
 // chain of rules. A rule never re-triggers itself through its own chain,
 // chains stop at MAX_DEPTH rules, and each task takes at most
 // TASK_RATE_LIMIT runs a minute (across instances, counted in the run log).
+// A task a create_task action makes fires task_created inside the same
+// store, so the chain (and its depth) carries over to the new task and its
+// project: a rule's created task never triggers that rule again.
 
 export const MAX_DEPTH = 3;
 export const TASK_RATE_LIMIT = 20;
@@ -152,7 +165,7 @@ async function recentRuns(taskId: string): Promise<number> {
 
 async function logRun(input: {
   rule: EngineRule;
-  taskId: string;
+  taskId: string | null;
   triggerType: string;
   outcome: RunOutcome;
   error?: string | null;
@@ -193,14 +206,59 @@ async function logRun(input: {
   return true;
 }
 
+/** The custom field change an event describes, with the field's name. */
+async function fieldChangeOf(event: TriggerEvent): Promise<FieldChange | null> {
+  if (event.type !== "custom_field_changed") return null;
+  const [field] = await db
+    .select({
+      name: customFieldDefinitionTable.name,
+      type: customFieldDefinitionTable.type,
+    })
+    .from(customFieldDefinitionTable)
+    .where(eq(customFieldDefinitionTable.id, event.fieldId))
+    .limit(1);
+  const change: FieldChange = {
+    fieldId: event.fieldId,
+    fieldName: field?.name ?? "",
+    from: event.from,
+    to: event.to,
+  };
+  if (field && isListFieldType(field.type)) {
+    // Lists read as "A, B"; people by their names.
+    const from = parseListValue(event.from);
+    const to = parseListValue(event.to);
+    const names =
+      field.type === "person" && from.length + to.length > 0
+        ? new Map(
+            (
+              await db
+                .select({ id: userTable.id, name: userTable.name })
+                .from(userTable)
+                .where(inArray(userTable.id, [...new Set([...from, ...to])]))
+            ).map((row) => [row.id, row.name]),
+          )
+        : null;
+    const text = (items: string[]) =>
+      items.map((item) => names?.get(item) ?? item).join(", ");
+    change.fromText = text(from);
+    change.toText = text(to);
+  }
+  return change;
+}
+
 /** Runs one rule's actions on one task as "Automation". */
 async function execute(
   rule: EngineRule,
   event: TriggerEvent,
   store: AutomationStore,
   dedupeKey: string | undefined,
+  change: FieldChange | null,
 ): Promise<void> {
-  const task = await loadTaskFacts(event.taskId);
+  const load = async (): Promise<LoadedTask | null> => {
+    const loaded = await loadTaskFacts(event.taskId);
+    return loaded ? { ...loaded, change } : null;
+  };
+  const task = await load();
   if (!task) return;
   const columns = await loadColumns(task.projectId);
   const results = await runActions(
@@ -213,7 +271,7 @@ async function execute(
       ruleOwnerId: rule.ownerId,
       causedByAgent: store.causedByAgent === true,
     },
-    () => loadTaskFacts(event.taskId),
+    load,
   );
   const outcome = outcomeOf(results);
   const logged = await logRun({
@@ -270,16 +328,17 @@ export async function handleTrigger(
   initiatorId: string | null = null,
 ): Promise<void> {
   const rules = (await enabledRules(event.projectId)).filter(
-    (rule) => rule.definition.trigger.type === event.type,
+    (rule) =>
+      rule.definition.trigger.type === event.type &&
+      // A timed event belongs to the one rule the timer job fired.
+      (!("ruleId" in event) || event.ruleId === rule.id),
   );
   if (rules.length === 0) return;
 
   const depth = parent ? parent.depth + 1 : 0;
   const chain = parent?.chain ?? [];
   const columns = await loadColumns(event.projectId);
-  const refs: RuleRefs = {
-    columnSlugs: new Map(columns.map((column) => [column.id, column.slug])),
-  };
+  const refs = ruleRefs(columns);
   const matching = rules.filter(
     (rule) =>
       // Actions caused by a rule never trigger that rule again.
@@ -288,7 +347,9 @@ export async function handleTrigger(
   );
   if (matching.length === 0) return;
 
-  const task = await loadTaskFacts(event.taskId);
+  const loaded = await loadTaskFacts(event.taskId);
+  const change = await fieldChangeOf(event);
+  const task = loaded ? { ...loaded, change } : null;
   // A rule only touches live tasks of its own project.
   if (
     !task ||
@@ -302,6 +363,14 @@ export async function handleTrigger(
 
   let causedByAgent: boolean | undefined;
   for (const rule of matching) {
+    const trigger = rule.definition.trigger;
+    // Picked up in the meantime: nothing to escalate.
+    if (
+      trigger.type === "not_started_within" &&
+      pickedUp(trigger.until, task, refs)
+    ) {
+      continue;
+    }
     if (!conditionsHold(rule.definition.conditions, task, refs)) continue;
     if (depth >= MAX_DEPTH) {
       await logRun({
@@ -342,7 +411,7 @@ export async function handleTrigger(
       eventContext.run({ initiatorId: "automation" }, () =>
         automationContext.run(store, async () => {
           try {
-            await execute(rule, event, store, dedupeKey);
+            await execute(rule, event, store, dedupeKey, change);
           } catch (error) {
             console.error(`Automation rule ${rule.id} failed:`, error);
             await logRun({
@@ -358,4 +427,106 @@ export async function handleTrigger(
       ),
     );
   }
+}
+
+/** Column ids to slugs and status slugs to groups, for rule checks. */
+export function ruleRefs(
+  columns: readonly ProjectColumn[],
+  now: Date = new Date(),
+): RuleRefs {
+  return {
+    columnSlugs: new Map(columns.map((column) => [column.id, column.slug])),
+    columnGroups: new Map(columns.map((column) => [column.slug, column.group])),
+    now,
+  };
+}
+
+/**
+ * A scheduled run without a task (schedule target "project"): the actions
+ * run once as "Automation"; only create_task can act. The run log points at
+ * the first task it created. The caller claims the slot; dedupeKey keeps a
+ * slot from logging twice.
+ */
+export async function runRuleWithoutTask(
+  rule: EngineRule,
+  dedupeKey: string,
+  now: Date = new Date(),
+): Promise<void> {
+  const project = await loadProjectFacts(rule.projectId);
+  if (!project || project.archivedAt || project.deletedAt) return;
+  const store: AutomationStore = {
+    ruleId: rule.id,
+    ruleName: rule.name,
+    projectId: rule.projectId,
+    depth: 0,
+    chain: [rule.id],
+    causedByAgent: false,
+  };
+  await auditContext.exit(() =>
+    eventContext.run({ initiatorId: "automation" }, () =>
+      automationContext.run(store, async () => {
+        const created: string[] = [];
+        try {
+          const results = await runActions(
+            rule.definition.actions,
+            {
+              task: null,
+              project,
+              columns: await loadColumns(project.id),
+              ruleName: rule.name,
+              ruleId: rule.id,
+              ruleOwnerId: rule.ownerId,
+              causedByAgent: false,
+              onCreated: (taskId) => created.push(taskId),
+            },
+            async () => null,
+            now,
+          );
+          const outcome = outcomeOf(results);
+          const logged = await logRun({
+            rule,
+            taskId: created[0] ?? null,
+            triggerType: "schedule",
+            outcome,
+            error: results.find((result) => result.error)?.error ?? null,
+            actions: results,
+            depth: 0,
+            dedupeKey,
+          });
+          if (logged && created.length > 0) {
+            await recordAudit({
+              workspaceId: project.workspaceId,
+              action: "automation.rule_ran",
+              target: {
+                type: "automation_rule",
+                id: rule.id,
+                label: rule.name,
+              },
+              metadata: {
+                ruleId: rule.id,
+                ruleName: rule.name,
+                projectId: project.id,
+                outcome,
+                createdTaskIds: created,
+                actions: results.map(
+                  (result) => `${result.type}:${result.status}`,
+                ),
+              },
+            });
+          }
+        } catch (error) {
+          console.error(`Automation rule ${rule.id} failed:`, error);
+          await logRun({
+            rule,
+            taskId: created[0] ?? null,
+            triggerType: "schedule",
+            outcome: "failed",
+            error: "INTERNAL_ERROR",
+            depth: 0,
+            dedupeKey,
+          }).catch(() => undefined);
+        }
+      }),
+    ),
+  );
 }

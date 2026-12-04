@@ -1,5 +1,10 @@
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import createComment from "../activity/controllers/create-comment";
+import {
+  memberStatements,
+  principalProjectAllows,
+  satisfies,
+} from "../ai-agent/rights";
 import { enqueueAutomationRun } from "../ai-agent/triggers";
 import setTaskCycle from "../cycle/controllers/set-task-cycle";
 import db from "../database";
@@ -7,7 +12,9 @@ import {
   cycleTaskTable,
   labelTable,
   moduleTable,
+  projectTable,
   userTable,
+  workspaceUserTable,
 } from "../database/schema";
 import createLabel from "../label/controllers/create-label";
 import unassignLabelFromTask from "../label/controllers/unassign-label-from-task";
@@ -19,10 +26,17 @@ import { updateTaskAssigneesController } from "../task/controllers/update-task-a
 import updateTaskDueDate from "../task/controllers/update-task-due-date";
 import updateTaskPriority from "../task/controllers/update-task-priority";
 import updateTaskStatus from "../task/controllers/update-task-status";
+import createTaskRelation from "../task-relation/controllers/create-task-relation";
+import { splitRoles } from "../utils/role-ceiling";
 import { startOfLocalDayUtc, todayInTimezone } from "../utils/zoned-date";
 import { AUTOMATION_ACTOR } from "./context";
 import { renderTemplate } from "./evaluate";
-import type { LoadedTask, ProjectColumn } from "./facts";
+import {
+  type LoadedTask,
+  loadColumns,
+  type ProjectColumn,
+  type ProjectFacts,
+} from "./facts";
 import type { AutomationAction } from "./vocabulary";
 
 // Each action goes through the existing controller a person's change would
@@ -37,7 +51,13 @@ export type ActionResult = {
 };
 
 export type ActionContext = {
-  task: LoadedTask;
+  /** Null for a scheduled run without a task (create_task only). */
+  task: LoadedTask | null;
+  /** The rule's project; taken from the task when left out. */
+  project?: Pick<
+    ProjectFacts,
+    "id" | "workspaceId" | "name" | "slug" | "timezone"
+  >;
   columns: readonly ProjectColumn[];
   ruleName: string;
   ruleId?: string;
@@ -45,26 +65,92 @@ export type ActionContext = {
   ruleOwnerId?: string | null;
   /** An agent's change started this chain: run_agent does nothing. */
   causedByAgent?: boolean;
+  /** Told the id of every task create_task makes. */
+  onCreated?: (taskId: string) => void;
 };
+
+/** At most this many people a notify reaches through workspace roles. */
+export const MAX_ROLE_RECIPIENTS = 50;
 
 /** Neutral grey, used when a new label name has no colour yet. */
 const DEFAULT_LABEL_COLOR = "#94a3b8";
 
 class ActionError extends Error {}
 
+function projectOf(ctx: ActionContext) {
+  if (ctx.project) return ctx.project;
+  if (!ctx.task) throw new ActionError("NO_TASK");
+  return {
+    id: ctx.task.projectId,
+    workspaceId: ctx.task.workspaceId,
+    name: ctx.task.projectName,
+    slug: ctx.task.projectSlug,
+    timezone: ctx.task.timezone,
+  };
+}
+
 function statusName(ctx: ActionContext): string {
-  return (
-    ctx.columns.find((column) => column.slug === ctx.task.status)?.name ??
-    ctx.task.status
+  const status = ctx.task?.status ?? "";
+  return ctx.columns.find((column) => column.slug === status)?.name ?? status;
+}
+
+function fill(
+  ctx: ActionContext,
+  text: string,
+  escapeValues = true,
+  now: Date = new Date(),
+): string {
+  const project = projectOf(ctx);
+  return renderTemplate(
+    text,
+    {
+      task: ctx.task,
+      statusName: statusName(ctx),
+      ruleName: ctx.ruleName,
+      projectName: project.name,
+      today: todayInTimezone(project.timezone, now),
+    },
+    { escape: escapeValues },
   );
 }
 
-function fill(ctx: ActionContext, text: string, escapeValues = true): string {
-  return renderTemplate(
-    text,
-    { task: ctx.task, statusName: statusName(ctx), ruleName: ctx.ruleName },
-    { escape: escapeValues },
-  );
+/**
+ * Whether a person may create tasks in a project: a workspace role with
+ * task:create, they see the project, and a restricted project's role (if
+ * any) grants it too.
+ */
+export async function mayCreateTasksIn(
+  workspaceId: string,
+  userId: string,
+  projectId: string,
+): Promise<boolean> {
+  const rights = await memberStatements(workspaceId, userId);
+  if (!rights || !satisfies(rights, { task: ["create"] })) return false;
+  return principalProjectAllows(workspaceId, userId, projectId, {
+    task: ["create"],
+  });
+}
+
+/** Members holding one of the workspace roles, at most MAX_ROLE_RECIPIENTS. */
+async function membersWithRoles(
+  workspaceId: string,
+  roles: readonly string[],
+): Promise<string[]> {
+  if (roles.length === 0) return [];
+  const wanted = new Set(roles.map((role) => role.toLowerCase()));
+  const members = await db
+    .select({
+      userId: workspaceUserTable.userId,
+      role: workspaceUserTable.role,
+    })
+    .from(workspaceUserTable)
+    .where(eq(workspaceUserTable.workspaceId, workspaceId));
+  return members
+    .filter((member) =>
+      splitRoles(member.role).some((role) => wanted.has(role.toLowerCase())),
+    )
+    .map((member) => member.userId)
+    .slice(0, MAX_ROLE_RECIPIENTS);
 }
 
 /** People who are still members and see the project (restricted ones too). */
@@ -90,13 +176,133 @@ function addDays(day: string, days: number): string {
     .slice(0, 10);
 }
 
+const RELATION_OF_LINK = {
+  related: "related",
+  blocks: "blocks",
+  blocked_by: "blocked_by",
+} as const;
+
+async function labelColor(workspaceId: string, name: string) {
+  const [known] = await db
+    .select({ color: labelTable.color })
+    .from(labelTable)
+    .where(
+      and(eq(labelTable.workspaceId, workspaceId), eq(labelTable.name, name)),
+    )
+    .orderBy(labelTable.createdAt)
+    .limit(1);
+  return known?.color ?? DEFAULT_LABEL_COLOR;
+}
+
+/**
+ * create_task: a new task in this project or another live project of the
+ * same workspace, through the ordinary create path (events, activity,
+ * realtime, notifications). The rule's owner must still be allowed to
+ * create tasks there on every run. Returns an error code for a link that
+ * could not be made; the task itself stays.
+ */
+async function createLinkedTask(
+  action: Extract<AutomationAction, { type: "create_task" }>,
+  ctx: ActionContext,
+  now: Date,
+): Promise<string | undefined> {
+  const home = projectOf(ctx);
+  const targetId = action.projectId ?? home.id;
+  const [target] = await db
+    .select({
+      id: projectTable.id,
+      workspaceId: projectTable.workspaceId,
+      archivedAt: projectTable.archivedAt,
+      deletedAt: projectTable.deletedAt,
+    })
+    .from(projectTable)
+    .where(eq(projectTable.id, targetId))
+    .limit(1);
+  // Never another workspace; a gone or archived project reads as missing.
+  if (
+    !target ||
+    target.workspaceId !== home.workspaceId ||
+    target.archivedAt ||
+    target.deletedAt
+  ) {
+    throw new ActionError("PROJECT_NOT_FOUND");
+  }
+  if (!ctx.ruleOwnerId) throw new ActionError("NO_RULE_OWNER");
+  if (!(await mayCreateTasksIn(home.workspaceId, ctx.ruleOwnerId, target.id))) {
+    throw new ActionError("NOT_ALLOWED");
+  }
+
+  const columns =
+    target.id === home.id ? ctx.columns : await loadColumns(target.id);
+  const column = action.columnId
+    ? columns.find((entry) => entry.id === action.columnId)
+    : columns.find((entry) => entry.group !== "triage" && !entry.isFinal);
+  if (!column || column.group === "triage") {
+    throw new ActionError("COLUMN_NOT_FOUND");
+  }
+
+  const assigneeIds = action.assigneeIds?.length
+    ? await reachable(action.assigneeIds, target.id)
+    : [];
+  const title =
+    fill(ctx, action.title, false, now).trim().slice(0, 200) || ctx.ruleName;
+  const dueDate =
+    action.dueInDays === undefined
+      ? undefined
+      : startOfLocalDayUtc(
+          addDays(todayInTimezone(home.timezone, now), action.dueInDays),
+          home.timezone,
+        );
+  const created = await createTask({
+    projectId: target.id,
+    currentUserId: AUTOMATION_ACTOR,
+    title,
+    status: column.slug,
+    assigneeIds,
+    ...(action.description
+      ? { description: fill(ctx, action.description, true, now) }
+      : {}),
+    ...(action.priority ? { priority: action.priority } : {}),
+    ...(dueDate ? { dueDate } : {}),
+  });
+  ctx.onCreated?.(created.id);
+
+  for (const name of new Set(action.labels ?? [])) {
+    await createLabel(
+      name,
+      await labelColor(home.workspaceId, name),
+      created.id,
+      home.workspaceId,
+      AUTOMATION_ACTOR,
+    );
+  }
+
+  const link = action.link ?? "related";
+  if (ctx.task && link !== "none") {
+    try {
+      await createTaskRelation({
+        sourceTaskId: created.id,
+        targetTaskId: ctx.task.id,
+        relationType: RELATION_OF_LINK[link],
+        userId: AUTOMATION_ACTOR,
+        workspaceId: home.workspaceId,
+      });
+    } catch {
+      // For example a source task still in triage, which takes no links.
+      return "LINK_FAILED";
+    }
+  }
+  return undefined;
+}
+
 /** Runs one action on the context's task. Throws on failure. */
 async function apply(
   action: AutomationAction,
   ctx: ActionContext,
   now: Date,
 ): Promise<ActionStatus> {
-  const { task } = ctx;
+  if (!ctx.task) throw new ActionError("NO_TASK");
+  const task = ctx.task;
   switch (action.type) {
     case "set_status": {
       const column = ctx.columns.find((entry) => entry.id === action.columnId);
@@ -140,20 +346,9 @@ async function apply(
     }
     case "add_label": {
       if (task.labels.includes(action.label)) return "unchanged";
-      const [known] = await db
-        .select({ color: labelTable.color })
-        .from(labelTable)
-        .where(
-          and(
-            eq(labelTable.workspaceId, task.workspaceId),
-            eq(labelTable.name, action.label),
-          ),
-        )
-        .orderBy(labelTable.createdAt)
-        .limit(1);
       await createLabel(
         action.label,
-        known?.color ?? DEFAULT_LABEL_COLOR,
+        await labelColor(task.workspaceId, action.label),
         task.id,
         task.workspaceId,
         AUTOMATION_ACTOR,
@@ -281,8 +476,12 @@ async function apply(
         throw new ActionError("AGENT_UNAVAILABLE");
       }
       if (run === "AI_DISABLED") throw new ActionError("AI_DISABLED");
+      if (run === "AI_USE_DENIED") throw new ActionError("AI_USE_DENIED");
       return "applied";
     }
+    case "create_task":
+      // Handled before a task is required (runActions).
+      throw new ActionError("NO_TASK");
     case "notify": {
       const roles = new Set(action.roles ?? []);
       const candidates = [
@@ -290,6 +489,10 @@ async function apply(
         ...(roles.has("assignees") ? task.assigneeIds : []),
         ...(roles.has("creator") && task.createdBy ? [task.createdBy] : []),
         ...(roles.has("lead") && task.leadId ? [task.leadId] : []),
+        ...(await membersWithRoles(
+          task.workspaceId,
+          action.workspaceRoles ?? [],
+        )),
       ];
       // Agents read no inbox; they are never notified.
       const humans = candidates.length
@@ -308,7 +511,9 @@ async function apply(
         task.projectId,
       );
       if (userIds.length === 0) return "unchanged";
-      const message = action.message ? fill(ctx, action.message, false) : null;
+      const message = action.message
+        ? fill(ctx, action.message, false, now)
+        : null;
       await writeTaskNotifications({
         userIds,
         type: "automation_notice",
@@ -349,12 +554,24 @@ export async function runActions(
   let current = ctx;
   for (const action of actions) {
     try {
+      if (action.type === "create_task") {
+        const linkError = await createLinkedTask(action, current, now);
+        results.push({
+          type: action.type,
+          status: "applied",
+          ...(linkError ? { error: linkError } : {}),
+        });
+        continue;
+      }
       const status = await apply(action, current, now);
       results.push({ type: action.type, status });
-      if (status === "applied") {
+      if (status === "applied" && current.task) {
         const task = await reload();
         if (!task) break;
-        current = { ...current, task };
+        current = {
+          ...current,
+          task: { ...task, change: current.task.change },
+        };
       }
     } catch (error) {
       results.push({

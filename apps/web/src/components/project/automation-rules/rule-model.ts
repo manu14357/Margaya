@@ -29,6 +29,10 @@ export const TRIGGER_TYPES = [
   "comment_added",
   "moved_to_cycle",
   "moved_to_module",
+  "custom_field_changed",
+  "schedule",
+  "not_started_within",
+  "approval_resolved",
 ] as const satisfies readonly AutomationTrigger["type"][];
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -58,6 +62,7 @@ export const ACTION_TYPES = [
   "create_subtask",
   "notify",
   "run_agent",
+  "create_task",
 ] as const satisfies readonly AutomationAction["type"][];
 export type ActionType = (typeof ACTION_TYPES)[number];
 
@@ -79,6 +84,140 @@ export const TEMPLATE_VARIABLES = [
   "task.dueDate",
   "project.name",
   "rule.name",
+  "change.field",
+  "change.from",
+  "change.to",
+  "today",
+] as const;
+
+/** Number comparisons (custom number fields and thresholds). */
+export const NUMBER_OPS = ["gt", "gte", "lt", "lte"] as const;
+export type NumberOp = (typeof NUMBER_OPS)[number];
+
+export const LIST_OPS = [
+  "contains_any",
+  "contains_all",
+  "contains_none",
+] as const;
+export const TIME_OPS = [
+  "before",
+  "after",
+  "within_next",
+  "within_last",
+] as const;
+export const TIME_UNITS = ["hours", "days"] as const;
+export const APPROVAL_OUTCOMES = [
+  "approved",
+  "rejected",
+  "changes_requested",
+] as const;
+
+/** How a field's values compare (mirrors the API's field-compare.ts). */
+export type FieldFamily =
+  | "number"
+  | "date"
+  | "datetime"
+  | "list"
+  | "text"
+  | "choice"
+  | "other";
+
+type FieldLike = { type?: string; formulaResult?: string } | undefined;
+
+export function fieldFamily(field: FieldLike): FieldFamily {
+  switch (field?.type) {
+    case "number":
+      return "number";
+    case "formula":
+      return field.formulaResult === "date" ? "date" : "number";
+    case "date":
+      return "date";
+    case "datetime":
+      return "datetime";
+    case "multi_select":
+    case "person":
+      return "list";
+    case "text":
+    case "url":
+      return "text";
+    case "dropdown":
+    case "boolean":
+      return "choice";
+    default:
+      return "other";
+  }
+}
+
+const PRESENCE_OPS = ["empty", "not_empty"] as const;
+const EQUALITY_OPS = ["equals", "not_equals", ...PRESENCE_OPS] as const;
+const NUMBER_FIELD_OPS = [
+  "equals",
+  "not_equals",
+  ...NUMBER_OPS,
+  "between",
+  "empty",
+  "not_empty",
+] as const;
+
+/** The operators a condition on a field of this family offers. */
+const OPS_BY_FAMILY: Record<FieldFamily, readonly string[]> = {
+  number: NUMBER_FIELD_OPS,
+  date: [...EQUALITY_OPS, ...TIME_OPS],
+  datetime: [...PRESENCE_OPS, ...TIME_OPS],
+  list: [...PRESENCE_OPS, ...LIST_OPS],
+  text: [...EQUALITY_OPS, "contains", "not_contains"],
+  choice: EQUALITY_OPS,
+  other: EQUALITY_OPS,
+};
+
+/** Field types whose values compare in order (numbers, number formulas). */
+export function isOrderedFieldType(field: FieldLike): boolean {
+  return fieldFamily(field) === "number";
+}
+
+export function customFieldOps(field: FieldLike): readonly string[] {
+  return OPS_BY_FAMILY[fieldFamily(field)];
+}
+
+export function isOrderedOp(op: string): boolean {
+  return op === "between" || (NUMBER_OPS as readonly string[]).includes(op);
+}
+
+export function isListOp(op: string): boolean {
+  return (LIST_OPS as readonly string[]).includes(op);
+}
+
+export function isRelativeTimeOp(op: string): boolean {
+  return op === "within_next" || op === "within_last";
+}
+
+/** What kind of value input an operator takes. */
+function valueKind(op: string) {
+  if (op === "empty" || op === "not_empty") return "none";
+  if (isOrderedOp(op)) return "number";
+  if (isListOp(op)) return "list";
+  if (isRelativeTimeOp(op)) return "window";
+  if (op === "before" || op === "after") return "moment";
+  return "text";
+}
+
+export const SCHEDULE_REPEATS = [
+  "daily",
+  "weekdays",
+  "weekly",
+  "hours",
+  "minutes",
+] as const;
+export const SCHEDULE_HOUR_STEPS = [1, 2, 3, 4, 6, 8, 12] as const;
+export const SCHEDULE_MINUTE_STEPS = [5, 10, 15, 20, 30] as const;
+/** Sunday first, as the API counts them (0-6). */
+export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+export const ACKNOWLEDGE_WHEN = ["started", "assigned", "either"] as const;
+export const CREATE_TASK_LINKS = [
+  "related",
+  "blocks",
+  "blocked_by",
+  "none",
 ] as const;
 
 export const OPS_OF: Record<ConditionField, readonly string[]> = {
@@ -89,11 +228,18 @@ export const OPS_OF: Record<ConditionField, readonly string[]> = {
   due_date: ["set", "not_set"],
   estimate: ["set", "not_set", "gte", "lte"],
   title: ["contains", "not_contains"],
-  custom_field: ["equals", "not_equals"],
+  custom_field: NUMBER_FIELD_OPS,
 };
 
 export function emptyTrigger(type: TriggerType): AutomationTrigger {
-  return { type } as AutomationTrigger;
+  switch (type) {
+    case "schedule":
+      return { type, repeat: "daily", time: "09:00" };
+    case "not_started_within":
+      return { type, minutes: 15 };
+    default:
+      return { type } as AutomationTrigger;
+  }
 }
 
 export function emptyCondition(field: ConditionField): AutomationCondition {
@@ -114,6 +260,49 @@ export function emptyCondition(field: ConditionField): AutomationCondition {
       return { field, op: "contains", value: "" };
     case "custom_field":
       return { field, fieldId: "", op: "equals", value: "" };
+  }
+}
+
+/** A custom field condition moved to another operator. */
+export function withCustomFieldOp(
+  condition: Extract<AutomationCondition, { field: "custom_field" }>,
+  op: string,
+): AutomationCondition {
+  const {
+    value: _value,
+    to: _to,
+    values: _values,
+    amount: _amount,
+    unit: _unit,
+    ...rest
+  } = condition;
+  const kind = valueKind(op);
+  const same = kind === valueKind(condition.op);
+  switch (kind) {
+    case "none":
+      return { ...rest, op } as AutomationCondition;
+    case "list":
+      return {
+        ...rest,
+        op,
+        values: same ? (condition.values ?? []) : [],
+      } as AutomationCondition;
+    case "window":
+      return {
+        ...rest,
+        op,
+        amount: same ? (condition.amount ?? 1) : 1,
+        unit: same ? (condition.unit ?? "days") : "days",
+      } as AutomationCondition;
+    default:
+      return {
+        ...rest,
+        op,
+        value: same ? (condition.value ?? "") : "",
+        ...(op === "between"
+          ? { to: condition.op === "between" ? (condition.to ?? "") : "" }
+          : {}),
+      } as AutomationCondition;
   }
 }
 
@@ -144,6 +333,8 @@ export function emptyAction(type: ActionType): AutomationAction {
       return { type, roles: ["assignees"] };
     case "run_agent":
       return { type, agentId: "", prompt: "" };
+    case "create_task":
+      return { type, title: "" };
   }
 }
 
@@ -228,6 +419,72 @@ export function draftToInput(draft: RuleDraft): AutomationRuleInput {
   } as AutomationRuleInput;
 }
 
+const isNumber = (value: string | undefined) =>
+  value !== undefined && value.trim() !== "" && Number.isFinite(Number(value));
+
+/**
+ * What still keeps the draft from saving, as i18n key suffixes under
+ * `settings:automationRules.issues`; empty when it can be saved.
+ */
+export function draftIssues(draft: RuleDraft): string[] {
+  const issues = new Set<string>();
+  if (!draft.name.trim()) issues.add("name");
+  const trigger = draft.trigger;
+  if (trigger.type === "schedule") {
+    if (
+      (trigger.repeat === "hours" || trigger.repeat === "minutes") &&
+      trigger.every === undefined
+    ) {
+      issues.add("scheduleEvery");
+    }
+    if (trigger.repeat === "weekly" && !trigger.days?.length) {
+      issues.add("scheduleDays");
+    }
+    if (trigger.target === "project") {
+      if (draft.actions.some((action) => action.type !== "create_task")) {
+        issues.add("projectScheduleActions");
+      }
+      if (draft.conditions?.conditions.length) {
+        issues.add("projectScheduleConditions");
+      }
+    }
+  }
+  if (
+    trigger.type === "not_started_within" &&
+    (!Number.isInteger(trigger.minutes) ||
+      trigger.minutes < 1 ||
+      trigger.minutes > 10_080)
+  ) {
+    issues.add("minutes");
+  }
+  if (trigger.type === "custom_field_changed" && trigger.crosses) {
+    if (!trigger.fieldId) issues.add("thresholdField");
+    if (!Number.isFinite(trigger.crosses.value)) issues.add("numberNeeded");
+  }
+  const walk = (items: NonNullable<RuleDraft["conditions"]>["conditions"]) => {
+    for (const item of items) {
+      if (!("field" in item)) {
+        walk(item.conditions as typeof items);
+        continue;
+      }
+      if (
+        item.field === "custom_field" &&
+        item.fieldId &&
+        isOrderedOp(item.op) &&
+        (!isNumber(item.value) || (item.op === "between" && !isNumber(item.to)))
+      ) {
+        issues.add("numberNeeded");
+      }
+    }
+  };
+  walk(draft.conditions?.conditions ?? []);
+  if (!draftComplete(draft)) {
+    issues.add("incomplete");
+  }
+  if (issues.size > 1) issues.delete("incomplete");
+  return [...issues];
+}
+
 /** Whether the draft has every required value filled in. */
 export function draftComplete(draft: RuleDraft): boolean {
   if (!draft.name.trim() || draft.actions.length === 0) return false;
@@ -253,7 +510,24 @@ export function draftComplete(draft: RuleDraft): boolean {
       case "title":
         return item.value.trim().length > 0;
       case "custom_field":
-        return Boolean(item.fieldId);
+        if (!item.fieldId) return false;
+        if (item.op === "empty" || item.op === "not_empty") return true;
+        if (isListOp(item.op)) return (item.values?.length ?? 0) > 0;
+        if (isRelativeTimeOp(item.op)) {
+          return Boolean(item.amount && item.amount >= 1 && item.unit);
+        }
+        if (item.op === "before" || item.op === "after") {
+          return Boolean(item.value);
+        }
+        if (item.op === "contains" || item.op === "not_contains") {
+          return Boolean(item.value?.trim());
+        }
+        if (isOrderedOp(item.op)) {
+          return (
+            isNumber(item.value) && (item.op !== "between" || isNumber(item.to))
+          );
+        }
+        return item.value !== undefined;
       default:
         return true;
     }
@@ -277,13 +551,27 @@ export function draftComplete(draft: RuleDraft): boolean {
         return Boolean(action.moduleId);
       case "notify":
         return (
-          (action.userIds?.length ?? 0) > 0 || (action.roles?.length ?? 0) > 0
+          (action.userIds?.length ?? 0) > 0 ||
+          (action.roles?.length ?? 0) > 0 ||
+          (action.workspaceRoles?.length ?? 0) > 0
         );
       case "run_agent":
         return Boolean(action.agentId) && action.prompt.trim().length > 0;
+      case "create_task":
+        return action.title.trim().length > 0;
       default:
         return true;
     }
   });
-  return conditionsOk && actionsOk;
+  const trigger = draft.trigger;
+  const triggerOk =
+    trigger.type === "schedule"
+      ? (trigger.repeat !== "hours" && trigger.repeat !== "minutes") ||
+        trigger.every !== undefined
+      : trigger.type === "not_started_within"
+        ? Number.isInteger(trigger.minutes) &&
+          trigger.minutes >= 1 &&
+          trigger.minutes <= 10_080
+        : true;
+  return conditionsOk && actionsOk && triggerOk;
 }

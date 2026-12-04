@@ -32,10 +32,16 @@ const OUTCOME_TONE = {
 const KNOWN_ERRORS = new Set([
   "LOOP_DEPTH",
   "RATE_LIMITED",
-  // Run agent: the agent is off or gone, the rule has no owner, AI is off.
+  // Run agent: the agent is off or gone, the rule has no owner, AI is off,
+  // the rule's owner may no longer use AI.
   "AGENT_UNAVAILABLE",
   "NO_RULE_OWNER",
   "AI_DISABLED",
+  "AI_USE_DENIED",
+  // Create task: the saver lost the right, the project is gone, no link.
+  "NOT_ALLOWED",
+  "PROJECT_NOT_FOUND",
+  "LINK_FAILED",
 ]);
 
 function RunRow({ run }: { run: AutomationRun }) {

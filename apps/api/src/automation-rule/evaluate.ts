@@ -1,3 +1,8 @@
+import {
+  changedTo,
+  crossedThreshold,
+  customFieldMatches,
+} from "./field-compare";
 import type {
   AutomationCondition,
   AutomationConditionGroup,
@@ -17,7 +22,27 @@ export type TriggerEvent = { projectId: string; taskId: string } & (
   | { type: "due_date_set" | "due_date_passed" | "comment_added" }
   | { type: "moved_to_cycle"; cycleId: string }
   | { type: "moved_to_module"; moduleId: string }
+  | {
+      type: "custom_field_changed";
+      fieldId: string;
+      from: string | null;
+      to: string | null;
+    }
+  | { type: "approval_resolved"; outcome: string }
+  /** Timed triggers name the one rule the timer job fires. */
+  | { type: "schedule" | "not_started_within"; ruleId: string }
 );
+
+/** A custom field change, as conditions and templates see it. */
+export type FieldChange = {
+  fieldId: string;
+  fieldName: string;
+  from: string | null;
+  to: string | null;
+  /** How templates show the values (lists joined, people by name). */
+  fromText?: string;
+  toText?: string;
+};
 
 /** One task as conditions and templates see it. */
 export type TaskFacts = {
@@ -40,10 +65,47 @@ export type TaskFacts = {
   projectSlug: string;
   projectName: string;
   leadId: string | null;
+  /** Set while a custom_field_changed rule runs. */
+  change?: FieldChange | null;
+  /** The workspace's time zone, for relative date conditions. */
+  timezone?: string;
 };
 
-/** Column id to slug, so ids in rules compare with task statuses. */
-export type RuleRefs = { columnSlugs: ReadonlyMap<string, string> };
+/**
+ * Column id to slug, so ids in rules compare with task statuses, and
+ * status slug to its column group.
+ */
+export type RuleRefs = {
+  columnSlugs: ReadonlyMap<string, string>;
+  columnGroups?: ReadonlyMap<string, string>;
+  /** The clock for relative date conditions (within_next/within_last). */
+  now?: Date;
+};
+
+/** Column groups where work has not started yet. */
+const NOT_STARTED_GROUPS = new Set(["triage", "backlog", "unstarted"]);
+
+/**
+ * Whether someone picked the task up, for not_started_within: it left its
+ * not-started columns, someone is assigned, or either.
+ */
+export function pickedUp(
+  until: "started" | "assigned" | "either" | undefined,
+  task: Pick<TaskFacts, "status" | "assigneeIds">,
+  refs: RuleRefs,
+): boolean {
+  const group = refs.columnGroups?.get(task.status);
+  const started = group !== undefined && !NOT_STARTED_GROUPS.has(group);
+  const assigned = task.assigneeIds.length > 0;
+  switch (until ?? "started") {
+    case "assigned":
+      return assigned;
+    case "either":
+      return started || assigned;
+    default:
+      return started;
+  }
+}
 
 const sameLabel = (a: string, b: string) =>
   a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
@@ -113,6 +175,30 @@ export function triggerMatches(
         trigger.type === "moved_to_module" &&
         inList(trigger.moduleIds, event.moduleId)
       );
+    case "approval_resolved":
+      return (
+        trigger.type === "approval_resolved" &&
+        inList(trigger.outcomes, event.outcome)
+      );
+    case "custom_field_changed": {
+      if (trigger.type !== "custom_field_changed") return false;
+      if (trigger.fieldId && trigger.fieldId !== event.fieldId) return false;
+      if (
+        trigger.to !== undefined &&
+        !changedTo(event.from, event.to, trigger.to)
+      ) {
+        return false;
+      }
+      return (
+        !trigger.crosses ||
+        crossedThreshold(
+          event.from,
+          event.to,
+          trigger.crosses.op,
+          trigger.crosses.value,
+        )
+      );
+    }
     default:
       return true;
   }
@@ -171,9 +257,19 @@ function conditionHolds(
       return condition.op === "contains" ? hit : !hit;
     }
     case "custom_field": {
-      const value = task.customFields[condition.fieldId] ?? "";
-      const hit = value === condition.value;
-      return condition.op === "equals" ? hit : !hit;
+      // The value before the change, when this field is the one that
+      // changed; any other field did not change, so now is before.
+      const stored =
+        condition.previous && task.change?.fieldId === condition.fieldId
+          ? task.change.from
+          : task.customFields[condition.fieldId];
+      return customFieldMatches(
+        stored,
+        condition,
+        refs.now
+          ? { now: refs.now, timeZone: task.timezone ?? "UTC" }
+          : undefined,
+      );
     }
   }
 }
@@ -216,28 +312,43 @@ function escapeValue(value: string): string {
 }
 
 export type TemplateValues = {
-  task: TaskFacts;
+  /** Null for a scheduled run without a task: task variables go empty. */
+  task: TaskFacts | null;
   statusName: string;
   ruleName: string;
+  /** The project's name when there is no task. */
+  projectName?: string;
+  /** The day the rule runs (YYYY-MM-DD, workspace time zone). */
+  today?: string;
 };
 
 /** A template with its {{variables}} filled in; unknown ones go empty. */
 export function renderTemplate(
   text: string,
-  { task, statusName, ruleName }: TemplateValues,
+  { task, statusName, ruleName, projectName, today }: TemplateValues,
   options: { escape?: boolean } = {},
 ): string {
-  // The same key format as formatTaskKey (task-activity/task-snapshot.ts).
-  const key = `${task.projectSlug.toUpperCase()}-${task.number ?? 0}`;
   const values: Record<string, string> = {
-    "task.title": task.title,
-    "task.key": key,
-    "task.status": statusName,
-    "task.priority": task.priority,
-    "task.dueDate": task.dueDate ? task.dueDate.toISOString().slice(0, 10) : "",
-    "project.name": task.projectName,
+    "project.name": task?.projectName ?? projectName ?? "",
     "rule.name": ruleName,
+    today: today ?? "",
   };
+  if (task) {
+    // The same key format as formatTaskKey (task-activity/task-snapshot.ts).
+    values["task.title"] = task.title;
+    values["task.key"] =
+      `${task.projectSlug.toUpperCase()}-${task.number ?? 0}`;
+    values["task.status"] = statusName;
+    values["task.priority"] = task.priority;
+    values["task.dueDate"] = task.dueDate
+      ? task.dueDate.toISOString().slice(0, 10)
+      : "";
+    if (task.change) {
+      values["change.field"] = task.change.fieldName;
+      values["change.from"] = task.change.fromText ?? task.change.from ?? "";
+      values["change.to"] = task.change.toText ?? task.change.to ?? "";
+    }
+  }
   const shouldEscape = options.escape ?? true;
   return text.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (_match, name: string) => {
     const value = values[name] ?? "";

@@ -49,7 +49,7 @@ const manage = [
 ] as const;
 
 const RULE_DESCRIPTION =
-  "A rule runs when its trigger happens to a task of the project (task created, status changed, assignee or label added or removed, priority changed, due date set or passed, comment added, moved into a cycle or module) and the task meets its conditions (AND/OR groups of status, labels, priority, assignee, due date, estimate, title and custom field checks). Its actions (set status, assign, unassign, add or remove a label, set priority, set a due date relative to the run, add a comment, move to a cycle or module, create a subtask, notify people) go through the same code as a person's change and act as the system actor Automation. No model runs. Actions caused by a rule never trigger that rule again, chains stop after 3 rules and a task takes at most 20 runs a minute.";
+  "A rule runs when its trigger happens to a task of the project (task created, status changed, assignee or label added or removed, priority changed, due date set or passed, comment added, moved into a cycle or module, a custom field changed), on a schedule (daily, weekdays or weekly at a time, or every few hours or minutes, in the workspace's time zone), or when an open task was not picked up within some minutes of its creation (checked every minute), and the task meets its conditions (AND/OR groups of status, labels, priority, assignee, due date, estimate, title and custom field checks, including number comparisons and empty checks). Its actions (set status, assign, unassign, add or remove a label, set priority, set a due date relative to the run, add a comment, move to a cycle or module, create a subtask, create a task in this or another project of the workspace, notify people or workspace roles) go through the same code as a person's change and act as the system actor Automation. No model runs. Actions caused by a rule never trigger that rule again, chains stop after 3 rules and a task takes at most 20 runs a minute.";
 
 const listRoute = createRoute({
   method: "get",
@@ -73,7 +73,7 @@ const createRuleRoute = createRoute({
   path: "/{projectId}",
   tags: TAGS,
   summary: "Create an automation rule",
-  description: `Columns, cycles, modules and custom fields must belong to the project, people to the workspace, and people an action assigns or notifies must see the project. At most 100 rules per project. ${RULE_DESCRIPTION}`,
+  description: `Columns, cycles, modules and custom fields must belong to the project, people to the workspace, and people an action assigns or notifies must see the project. A Create task action acts for whoever saves the rule: they (and their API key) must be able to create tasks in the target project, which must be in the same workspace; every run checks the rule's saver again. At most 100 rules per project. ${RULE_DESCRIPTION}`,
   middleware: [...manage] as const,
   request: {
     params: automationProjectParam,
@@ -88,7 +88,7 @@ const createRuleRoute = createRoute({
       "Invalid rule, or it names something outside the project",
     ),
     403: errorResponse(
-      "No workspace access, missing project:update, or a Run agent action without ai:use",
+      "No workspace access, missing project:update, a Run agent action without ai:use, or a Create task action without task:create in its project",
     ),
     404: errorResponse("Project not found"),
   },
@@ -101,7 +101,7 @@ const updateRuleRoute = createRoute({
   tags: TAGS,
   summary: "Update or toggle an automation rule",
   description:
-    "Change a rule's name, trigger, conditions or actions, or turn it on or off with `enabled`. Turning a rule off always works; anything else checks the rule again.",
+    "Change a rule's name, trigger, conditions or actions, or turn it on or off with `enabled`. Turning a rule off always works; anything else checks the rule again, including Create task rights for the person saving it.",
   middleware: [...manage] as const,
   request: {
     params: automationRuleParam,
@@ -116,7 +116,7 @@ const updateRuleRoute = createRoute({
       "Invalid rule, or it names something outside the project",
     ),
     403: errorResponse(
-      "No workspace access, missing project:update, or a Run agent action without ai:use",
+      "No workspace access, missing project:update, a Run agent action without ai:use, or a Create task action without task:create in its project",
     ),
     404: errorResponse("Project or rule not found"),
   },
@@ -176,6 +176,7 @@ const automationRule = apiRouter<BaseVariables & { workspaceId: string }>()
         projectId: c.req.valid("param").projectId,
         userId: c.get("userId"),
         body: c.req.valid("json"),
+        key: c.get("apiKey") ?? null,
       }),
       200,
     ),
@@ -188,6 +189,7 @@ const automationRule = apiRouter<BaseVariables & { workspaceId: string }>()
         ruleId,
         userId: c.get("userId"),
         patch: c.req.valid("json"),
+        key: c.get("apiKey") ?? null,
       }),
       200,
     );

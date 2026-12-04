@@ -15,6 +15,7 @@ import {
 } from "../intake/events";
 import { parseMentionIds } from "../utils/parse-mentions";
 import { onIntakeItemCreated } from "./intake-trigger";
+import { memberStatements, satisfies } from "./rights";
 import { enqueueRun } from "./runner";
 
 // Event subscribers that only enqueue (report 02, G9): an @mention of an
@@ -180,7 +181,7 @@ export async function enqueueAutomationRun(input: {
   principalUserId: string;
   ruleId: string | null;
   prompt: string;
-}): Promise<"QUEUED" | "AGENT_UNAVAILABLE" | "AI_DISABLED"> {
+}): Promise<"QUEUED" | "AGENT_UNAVAILABLE" | "AI_DISABLED" | "AI_USE_DENIED"> {
   const source = await taskSource(input.projectId);
   if (!source || !(await aiOn(source))) return "AI_DISABLED";
   const [agent] = await db
@@ -197,6 +198,13 @@ export async function enqueueAutomationRun(input: {
   if (!agent || !(await isHuman(input.principalUserId))) {
     return "AGENT_UNAVAILABLE";
   }
+  // The rule's owner may have lost ai:use since saving it; the run would
+  // stop on it anyway, so queue nothing and say why in the rule's history.
+  const rights = await memberStatements(
+    input.workspaceId,
+    input.principalUserId,
+  );
+  if (!rights || !satisfies(rights, { ai: ["use"] })) return "AI_USE_DENIED";
   await enqueueRun({
     workspaceId: input.workspaceId,
     projectId: input.projectId,

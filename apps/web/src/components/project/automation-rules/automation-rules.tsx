@@ -17,7 +17,7 @@ import { toast } from "@/lib/toast";
 import AutomationRuleEditor from "./automation-rule-editor";
 import AutomationRunHistory from "./automation-run-history";
 import {
-  draftComplete,
+  draftIssues,
   draftToInput,
   emptyDraft,
   type RuleDraft,
@@ -163,7 +163,7 @@ export default function AutomationRules({ projectId }: { projectId: string }) {
     });
 
   const save = async () => {
-    if (!editing || !draftComplete(editing.draft)) return;
+    if (!editing || draftIssues(editing.draft).length > 0) return;
     try {
       const input = draftToInput(editing.draft);
       if (editing.ruleId) {
@@ -236,7 +236,7 @@ export default function AutomationRules({ projectId }: { projectId: string }) {
             </Button>
             <Button
               size="sm"
-              disabled={saving || !draftComplete(editing.draft)}
+              disabled={saving || draftIssues(editing.draft).length > 0}
               onClick={() => void save()}
             >
               {saving && <Spinner className="size-3.5" />}
