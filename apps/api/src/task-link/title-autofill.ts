@@ -3,6 +3,7 @@ import db from "../database";
 import { taskLinkTable } from "../database/schema";
 import { fetchPageTitle } from "../utils/fetch-page-title";
 import { MAX_LINK_TITLE_LENGTH } from "../utils/link-url";
+import { createRateLimiter } from "../utils/rate-limit";
 import { publishLinkEvent } from "./write";
 
 /**
@@ -68,8 +69,33 @@ export async function fillLinkTitle(input: {
   }
 }
 
-/** Starts the fill without holding up the request that added the link. */
-export function scheduleLinkTitle(input: Parameters<typeof fillLinkTitle>[0]) {
-  if (!linkTitleAutofill.enabled) return null;
-  return fillLinkTitle(input);
+/**
+ * Page reads one person may start per minute. Each link add asks the server
+ * to fetch an outside page, so the count keeps one account from turning it
+ * into a crawler. Counted in memory per API instance (shared through Redis
+ * when it is configured).
+ */
+export const LINK_TITLE_FETCHES_PER_MINUTE = 20;
+
+const titleFetchLimiter = createRateLimiter({
+  name: "task-link-title",
+  windowSeconds: 60,
+  max: LINK_TITLE_FETCHES_PER_MINUTE,
+});
+
+/**
+ * Starts the fill without holding up the request that added the link. Over
+ * the per-person limit the link is kept as it is, without a fetched title.
+ */
+export async function scheduleLinkTitle(
+  input: Parameters<typeof fillLinkTitle>[0],
+): Promise<void> {
+  if (!linkTitleAutofill.enabled) return;
+  try {
+    const decision = await titleFetchLimiter.consume(input.userId);
+    if (decision && !decision.allowed) return;
+  } catch {
+    return;
+  }
+  await fillLinkTitle(input);
 }
