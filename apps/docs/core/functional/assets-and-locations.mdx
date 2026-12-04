@@ -1,0 +1,137 @@
+---
+title: Assets and Locations
+description: Keep a register of the machines, vehicles, sites, areas and lines your work happens at, link tasks and inspections to them, and print QR labels that report a problem
+---
+
+**Assets & locations** is a workspace register: a list of the things and places your tasks point at. A press, a forklift, a dock door, a cold store, a line, a building. Each entry has a code you can print on a label, and its page shows the work linked to it.
+
+It is a register, not a maintenance or inventory system. It holds no quantities, costs, meter readings or spare parts, and it doesn't plan maintenance. If you keep those records in another system, put that system's ID in the **External ID** field and link to it.
+
+## What an entry holds
+
+| Field | What it is |
+| --- | --- |
+| **Kind** | **Asset** (a thing, such as a machine or vehicle) or **Location** (a place, such as a site, area, line or zone) |
+| **Name** | What people on site call it, such as Press 4 |
+| **Code** | A short, unique code in the workspace, such as PR-04. It's printed on labels. Letters, digits and `. _ - /`; case doesn't matter when codes are compared |
+| **Inside location** | The location that holds it. Locations nest up to 5 levels deep, such as Site > Area > Line |
+| **Status** | **In service**, **Out of service** or **Retired** |
+| **Properties** | Up to 20 name and value pairs, such as Manufacturer or Serial number |
+| **External ID** and **External link** | Its ID and page in another system |
+| **Projects** | Leave empty to offer it in every project, or limit it to some projects |
+| **Notes** | Free text |
+
+## Open the register
+
+In the sidebar, open **Projects** and click **Assets & locations**. Everyone in the workspace with **asset:read** sees it, which by default is every member except guests.
+
+The register has two views:
+
+- **List** shows every entry with its code, kind, status, location and number of open tasks. Search by name, code or external ID, and filter by kind and status.
+- **Locations** shows the location tree, with assets under the place that holds them.
+
+Click an entry to open its page.
+
+<Screenshot src="assets/register-list" alt="The Assets & locations register in List view: assets and locations with their codes, where they are, their status and the number of open tasks, with search, kind and status filters" caption="The register's List view." />
+
+<Screenshot src="assets/locations-tree" alt="The Locations view of the register: Leeds plant holds Assembly hall and Warehouse, Assembly hall holds Line 2 with Conveyor C12, Press 4 and Press 5, and Warehouse holds the dock doors, the cold store and two forklifts" caption="The Locations view nests assets under the place that holds them." />
+
+## Add an asset or location
+
+1. Click **Add**.
+2. Choose the **Kind**, then enter a **Name** and a **Code**.
+3. Optionally pick the location it's **Inside**, a **Status**, **Properties**, an **External ID** and link, the **Projects** that may use it, and **Notes**.
+4. Click **Add**.
+
+Only a location can hold other entries. Deleting a location moves what it held to the top level. Deleting an entry removes its links from tasks and inspections; the tasks and inspections stay.
+
+## Import and export CSV
+
+Click **Import CSV**, then choose a file or paste the text. The columns are:
+
+| Column | Required | Notes |
+| --- | --- | --- |
+| `code` | Yes | A row with a code that already exists updates that entry |
+| `name` | Yes | |
+| `kind` | No | `asset` (the default) or `location` |
+| `parent_code` | No | The code of the location that holds it, in the file or already in the register |
+| `status` | No | `in_service` (the default), `out_of_service` or `retired` |
+| `external_ref` | No | External ID |
+| `external_url` | No | External link, `http` or `https` |
+| `notes` | No | |
+
+Click **Check file** first. Margaya lists every problem with its row number, such as a duplicate code, an unknown parent or a loop. **Import** writes the file only when every row is fine; otherwise nothing changes. A file holds up to 2,000 rows and 1 MB. Columns that aren't in the file keep their current values on updated entries.
+
+**Export CSV** downloads the whole register in the same columns, plus the properties.
+
+<Screenshot src="assets/import-check" alt="The Import from CSV dialog with three pasted rows, checked: Ready: 2 to add, 1 to update, and the Import button" caption="Check file shows what the import would add and update before anything changes." />
+
+## Link tasks to assets and locations
+
+A task can link to up to 20 assets and locations.
+
+1. Open the task.
+2. In its properties, click **Add asset**.
+3. Search by name or code and click an entry to link it. Click a linked entry again to unlink it.
+
+Only entries offered in the task's project appear, and retired entries are left out. Linking and unlinking shows in the task's activity. Linking needs **task:update** and **asset:update**.
+
+<Screenshot src="assets/task-asset-picker" alt="A task's properties with Assets set to FL-03 and the picker open: a search box, FL-03 Forklift FL-03 under Linked, and other entries under Available in this project, Press 5 marked Out of service" caption="Link and unlink entries from the task's Assets property." />
+
+### Filter and group views by asset
+
+In a list or board, open **Filter** and choose **Asset or location** to show only tasks linked to some entries, or tasks with **No asset**. Under **Display**, choose **Group by** > **Asset or location** to see a group per entry. A task linked to two entries shows in both groups. Groups by asset can't be reordered by dragging.
+
+Both need **asset:read**, so guests and API keys without the **Assets and locations** area don't get them. Public boards don't offer the asset filter or grouping.
+
+## The asset page
+
+An entry's page shows:
+
+- its fields, the locations that hold it and the entries inside it
+- **Open tasks** and **Done tasks** linked to it
+- **Inspections** done on it, or on tasks linked to it
+- **Requests** sent from its labels or linked to it, for people who can see intake requests
+
+Tasks in [restricted projects](/core/functional/restricted-projects) you can't see never appear, and they aren't counted.
+
+<Screenshot src="assets/asset-page" alt="The page of Forklift FL-03: its place Leeds plant > Warehouse, status In service, external ID, properties such as Make and Serial number, 2 open tasks, a failed inspection and 1 done task" caption="An asset's page gathers the work linked to it." /> The same goes for the projects an entry is offered in: a restricted project you can't see isn't listed, and saving the entry keeps it.
+
+## Labels and QR codes
+
+Select entries in the list and click **Print labels**, or click **Label** on an entry's page. Choose what the code opens:
+
+- **Open the item's page** is for people who are signed in to the workspace.
+- **Report a problem** opens a project's [request form](/core/functional/intake#share-a-public-request-form) with the entry filled in. Anyone with the label can send a request, without signing in. The request arrives in the project's intake already linked to the entry, and stays linked when it's accepted as a task.
+
+For **Report a problem**, pick the project whose form receives the reports. This needs the project's **Intake** feature and permission to share the project (**project:share**). Margaya makes one [prefilled link](/core/functional/qr-codes-and-labels#prefilled-links-for-machines-rooms-and-areas) per entry and reuses it the next time. If the form is turned off, you're told to turn it on before hanging the labels.
+
+<Screenshot src="assets/labels-dialog" alt="The Print labels dialog for 3 items with Report a problem chosen and the project Plant maintenance picked" caption="Report a problem labels open a project's request form with the entry filled in." />
+
+Then choose a label sheet and print, as described in [QR codes and labels](/core/functional/qr-codes-and-labels#print-label-sheets).
+
+## Inspections
+
+When you add or start an [inspection](/core/functional/inspections), you can pick the asset or location it's done on. If the task links to exactly one entry, that entry is picked for you. The inspection screen and the project's inspection list show it, the CSV export includes it, and a repeating task's next inspection keeps it. The entry's page lists the inspection. Picking, changing or clearing the entry needs **asset:update**. People without **asset:read** see the inspection and its free-text location, without the entry.
+
+## Permissions
+
+| Action | Permission | Default roles |
+| --- | --- | --- |
+| See the register and asset pages | **asset:read** | Viewer, member, admin, owner |
+| Add entries and import new ones | **asset:create** | Member, admin, owner |
+| Edit entries, update them by import, link them to tasks | **asset:update** | Member, admin, owner |
+| Delete entries | **asset:delete** | Admin, owner |
+| Print report-a-problem labels | **asset:read** and **project:share** | Admin, owner |
+
+Custom roles can change these in **Settings** > **Workspace** > **Roles**. An API key with limited areas needs the **Assets and locations** area.
+
+## API and MCP
+
+Everything here is available through the [API](/api-reference/endpoints/assets-and-locations/listAssets). The [MCP server](/core/integrations/mcp) has read-only tools to list the register, read an entry and list the work linked to it: `list_assets`, `get_asset` and `list_asset_tasks`.
+
+## Next
+
+- [QR codes and labels](/core/functional/qr-codes-and-labels)
+- [Inspections](/core/functional/inspections)
+- [Review requests with Intake](/core/functional/intake)
