@@ -27,6 +27,7 @@ vi.mock("../../../apps/api/src/database", () => {
 vi.mock("../../../apps/api/src/events", () => ({ publishEvent: m.publish }));
 vi.mock("../../../apps/api/src/notification/resource-access", () => ({
   notificationResourceAccess: () => undefined,
+  sharedDeviceNotificationScope: () => undefined,
 }));
 
 const { default: updateNotificationState } = await import(
