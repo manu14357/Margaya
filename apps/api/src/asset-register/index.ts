@@ -244,7 +244,7 @@ const setTaskItemsRoute = createRoute({
 
 const getItemRoute = createRoute({
   method: "get",
-  operationId: "getAsset",
+  operationId: "getRegisterAsset",
   path: "/{id}",
   tags: TAGS,
   summary: "Get an asset or location",

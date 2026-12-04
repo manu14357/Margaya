@@ -85400,7 +85400,7 @@
     },
     "/asset-register/{id}": {
       "get": {
-        "operationId": "getAsset",
+        "operationId": "getRegisterAsset",
         "tags": [
           "Assets and locations"
         ],

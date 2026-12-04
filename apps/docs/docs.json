@@ -769,7 +769,7 @@
 						"pages": [
 							"api-reference/endpoints/assets-and-locations/listAssets",
 							"api-reference/endpoints/assets-and-locations/createAsset",
-							"api-reference/endpoints/assets-and-locations/getAsset",
+							"api-reference/endpoints/assets-and-locations/getRegisterAsset",
 							"api-reference/endpoints/assets-and-locations/updateAsset",
 							"api-reference/endpoints/assets-and-locations/deleteAsset",
 							"api-reference/endpoints/assets-and-locations/getAssetHistory",
