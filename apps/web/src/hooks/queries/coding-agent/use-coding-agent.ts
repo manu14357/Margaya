@@ -8,6 +8,7 @@ import {
   sendToCodingAgent,
   updateCodingAgentProfile,
 } from "@/fetchers/coding-agent/coding-agent";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 export const codingAgentKeys = {
   profiles: (workspaceId: string) =>
@@ -16,21 +17,26 @@ export const codingAgentKeys = {
   task: (taskId: string) => ["coding-agent", "task", taskId] as const,
 };
 
-/** Handoffs, repositories and enabled profiles of a task. */
+/**
+ * Handoffs, repositories and enabled profiles of a task. Not on a shared
+ * device, where the API refuses coding agents: nothing of them shows.
+ */
 export function useTaskCodingAgents(taskId: string | undefined) {
+  const onDevice = useSharedDeviceMode();
   return useQuery({
     queryKey: codingAgentKeys.task(taskId ?? ""),
     queryFn: () => getTaskCodingAgents(taskId ?? ""),
-    enabled: Boolean(taskId),
+    enabled: Boolean(taskId) && !onDevice,
     staleTime: 30_000,
   });
 }
 
 export function useCodingAgentProfiles(workspaceId: string) {
+  const onDevice = useSharedDeviceMode();
   return useQuery({
     queryKey: codingAgentKeys.profiles(workspaceId),
     queryFn: () => getCodingAgentProfiles(workspaceId),
-    enabled: Boolean(workspaceId),
+    enabled: Boolean(workspaceId) && !onDevice,
   });
 }
 

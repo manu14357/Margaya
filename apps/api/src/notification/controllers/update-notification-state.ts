@@ -3,7 +3,10 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { notificationTable } from "../../database/schema";
 import { publishEvent } from "../../events";
-import { notificationResourceAccess } from "../resource-access";
+import {
+  notificationResourceAccess,
+  sharedDeviceNotificationScope,
+} from "../resource-access";
 import {
   assertSnoozeWindow,
   type NotificationStateAction,
@@ -19,6 +22,7 @@ function ownRow(id: string, userId: string) {
       notificationTable.resourceId,
       notificationTable.resourceType,
     ),
+    sharedDeviceNotificationScope(),
   );
 }
 

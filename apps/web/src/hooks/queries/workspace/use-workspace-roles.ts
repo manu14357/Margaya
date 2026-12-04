@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { AUTH_READ, authClient } from "@/lib/auth-client";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 export type WorkspaceRole = {
   id: string;
@@ -29,9 +30,12 @@ function parsePermission(raw: unknown): Record<string, string[]> {
 }
 
 function useWorkspaceRoles(workspaceId: string | undefined) {
+  // A shared device never lists roles (the API refuses it there); callers
+  // fall back to the built-in roles.
+  const onDevice = useSharedDeviceMode();
   return useQuery<WorkspaceRole[]>({
     queryKey: ["workspace-roles", workspaceId],
-    enabled: !!workspaceId,
+    enabled: !!workspaceId && !onDevice,
     queryFn: async () => {
       if (!workspaceId) return [];
       const result = await authClient.organization.listRoles({

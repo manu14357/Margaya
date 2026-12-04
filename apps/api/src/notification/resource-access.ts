@@ -1,6 +1,7 @@
-import { and, eq, type SQLWrapper, sql } from "drizzle-orm";
+import { and, eq, inArray, type SQL, type SQLWrapper, sql } from "drizzle-orm";
+import { currentRequestApiKey } from "../api-key/scope";
 import db from "../database";
-import { userTable } from "../database/schema";
+import { notificationTable, userTable } from "../database/schema";
 import { projectVisibleSql } from "../project/visibility";
 
 // Membership, rather than public visibility or global admin privileges, defines
@@ -70,6 +71,25 @@ export function notificationResourceAccess(
         )
     ))
   )`;
+}
+
+/**
+ * On a shared device (shared-device/scope.ts) the person's notifications
+ * narrow to tasks of the device's workspace, and of its projects when it is
+ * limited to some: no account notices, pages or other workspaces, which a
+ * floor tablet can't open. Undefined for any other caller.
+ */
+export function sharedDeviceNotificationScope(): SQL | undefined {
+  const key = currentRequestApiKey();
+  const device = key?.sharedDevice;
+  if (!device) return undefined;
+  const projectIds = key.projectIds?.length ? key.projectIds : null;
+  return sql`(${notificationTable.resourceType} = 'task' AND ${notificationTable.resourceId} IN (
+    SELECT device_task.id FROM task AS device_task
+    JOIN project AS device_project ON device_project.id = device_task.project_id
+    WHERE device_project.workspace_id = ${device.workspaceId}
+      ${projectIds ? sql`AND ${inArray(sql`device_project.id`, projectIds)}` : sql``}
+  ))`;
 }
 
 export async function canReceiveResourceNotification(

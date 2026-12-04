@@ -18,7 +18,10 @@ import {
   taskTable,
 } from "../database/schema";
 import { hasAnyAssignee } from "../task/assignees";
-import { notificationResourceAccess } from "./resource-access";
+import {
+  notificationResourceAccess,
+  sharedDeviceNotificationScope,
+} from "./resource-access";
 
 // Inbox query building (B10 §3.8): the view, tab and type predicates, the
 // order of each view and its keyset cursor. The type predicates read the
@@ -187,7 +190,8 @@ export type InboxFilter = {
 
 /**
  * The caller's rows of the workspace (and resource-less rows, which show
- * in every workspace) that the access predicate still allows.
+ * in every workspace) that the access predicate still allows; on a shared
+ * device, only its tasks' rows.
  */
 export function inboxScopeCondition(userId: string, workspaceId: string): SQL {
   return and(
@@ -201,6 +205,7 @@ export function inboxScopeCondition(userId: string, workspaceId: string): SQL {
       notificationTable.resourceId,
       notificationTable.resourceType,
     ),
+    sharedDeviceNotificationScope(),
   ) as SQL;
 }
 

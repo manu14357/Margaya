@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inboxNotification } from "@/components/inbox/inbox-test-fixtures";
+import { setSharedDeviceMode } from "@/lib/shared-device";
 import NotificationDropdown from "./notification-dropdown";
 
 const api = vi.hoisted(() => ({
@@ -44,6 +45,7 @@ vi.mock("react-i18next", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  setSharedDeviceMode(false);
 });
 
 function renderDropdown() {
@@ -230,5 +232,29 @@ describe("NotificationDropdown", () => {
     expect(
       await screen.findByText("notifications:inbox.dropdown.emptyTitle"),
     ).toBeInTheDocument();
+  });
+
+  it("on a shared device, lists and marks read but offers no Inbox page or clearing", async () => {
+    setSharedDeviceMode(true);
+    api.getInbox.mockResolvedValue({
+      items: [inboxNotification()],
+      nextCursor: null,
+    });
+    api.getCounts.mockResolvedValue({ unread: 1, unreadMentions: 0 });
+    renderDropdown();
+
+    await screen.findByText("1");
+    fireEvent.click(
+      screen.getByRole("button", { name: /navigation:notifications/ }),
+    );
+    await screen.findByText("common:actions.markAllRead");
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "notifications:inbox.dropdown.openInbox",
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("menuitem", { name: "notifications:clearAll" }),
+    ).toBeNull();
   });
 });

@@ -49,6 +49,7 @@ import {
   markdownToPlainText,
   pageNotificationSearch,
 } from "@/lib/notification-text";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import type { InboxNotification } from "@/types/notification";
 
 // The text builders moved to lib/notification-text; re-exported for older
@@ -99,6 +100,9 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
     const navigate = useNavigate();
     const { data: workspace } = useActiveWorkspace();
     const workspaceId = workspace?.id;
+    // A shared device shows the person's task notifications here, without
+    // the Inbox page or clearing (the API refuses both there).
+    const onDevice = useSharedDeviceMode();
     const { data } = useInboxNotifications({
       workspaceId,
       tab: "all",
@@ -134,7 +138,8 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
 
         const taskWorkspaceId = notification.workspaceId ?? workspaceId;
         const intake = getIntakeNotificationTarget(notification);
-        if (intake && taskWorkspaceId) {
+        // A device opens tasks only (its inbox holds nothing else).
+        if (intake && taskWorkspaceId && !onDevice) {
           navigate({
             to: "/dashboard/workspace/$workspaceId/project/$projectId/intake",
             params: {
@@ -183,7 +188,7 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           return;
         }
         const runId = agentRunTarget(notification);
-        if (runId && taskWorkspaceId) {
+        if (runId && taskWorkspaceId && !onDevice) {
           navigate({
             to: "/dashboard/workspace/$workspaceId/agents",
             params: { workspaceId: taskWorkspaceId },
@@ -199,17 +204,17 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           });
         }
       },
-      [navigate, updateState, workspaceId],
+      [navigate, onDevice, updateState, workspaceId],
     );
 
     const openInbox = useCallback(() => {
-      if (!workspaceId) return;
+      if (!workspaceId || onDevice) return;
       setIsOpen(false);
       navigate({
         to: "/dashboard/workspace/$workspaceId/inbox",
         params: { workspaceId },
       });
-    }, [navigate, workspaceId]);
+    }, [navigate, onDevice, workspaceId]);
 
     useImperativeHandle(ref, () => ({
       toggle: () => setIsOpen(!isOpen),
@@ -349,7 +354,7 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
                   })
                 )}
               </div>
-              {workspaceId && (
+              {workspaceId && !onDevice && (
                 <div className="flex flex-col border-border/50 border-t p-1">
                   <DropdownMenuItem
                     onClick={openInbox}

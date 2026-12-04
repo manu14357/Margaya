@@ -8,6 +8,7 @@ import {
   getAgents,
   getAgentTemplates,
 } from "@/fetchers/ai/agents";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 type AgentRunFilter = {
   agentId?: string;
@@ -42,13 +43,16 @@ export function useAgentTemplates(workspaceId: string, enabled = true) {
 
 /**
  * The workspace's agents. Cheap and long-cached: every member reads it to
- * mark agents and keep them out of human-only pickers.
+ * mark agents and keep them out of human-only pickers. Not on a shared
+ * device, which has no AI (the API refuses it there); approver pickers are
+ * people only on the server anyway.
  */
 export function useAgents(workspaceId: string | undefined) {
+  const onDevice = useSharedDeviceMode();
   return useQuery({
     queryKey: agentKeys.list(workspaceId ?? ""),
     queryFn: () => getAgents(workspaceId ?? ""),
-    enabled: Boolean(workspaceId),
+    enabled: Boolean(workspaceId) && !onDevice,
     staleTime: 5 * 60_000,
   });
 }

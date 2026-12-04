@@ -73,6 +73,93 @@ describe("what a shared device may call", () => {
     expect(SHARED_DEVICE_PERMISSIONS.asset).toEqual(["read"]);
   });
 
+  it("works with a task's approvals, but leaves reopening and settings alone", () => {
+    for (const [method, path] of [
+      ["GET", "/api/task-approval/task/t1"],
+      ["POST", "/api/task-approval/task/t1"],
+      ["POST", "/api/task-approval/task/t1/decision"],
+      ["POST", "/api/task-approval/task/t1/cancel"],
+      ["GET", "/api/task-approval/project/p1/summary"],
+      ["GET", "/api/task-approval/project/p1/settings"],
+      ["GET", "/api/task-approval/project/p1/approvers"],
+      ["GET", "/api/task-approval/mine"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(true);
+    }
+    for (const [method, path] of [
+      ["POST", "/api/task-approval/task/t1/reopen"],
+      ["PUT", "/api/task-approval/project/p1/settings"],
+      ["DELETE", "/api/task-approval/task/t1"],
+      ["POST", "/api/task-approval/project/p1/summary"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+  });
+
+  it("shows a task's repeat rule, issue links and request, not their settings", () => {
+    expect(allowed("GET", "/api/task-recurrence/t1")).toBe(true);
+    expect(allowed("PUT", "/api/task-recurrence/t1")).toBe(true);
+    expect(allowed("DELETE", "/api/task-recurrence/t1")).toBe(true);
+    expect(allowed("GET", "/api/external-link/task/t1")).toBe(true);
+    expect(allowed("GET", "/api/intake/task/t1")).toBe(true);
+    expect(SHARED_DEVICE_PERMISSIONS.intake).toEqual(["read"]);
+    for (const [method, path] of [
+      ["POST", "/api/external-link/task/t1"],
+      ["PATCH", "/api/intake/task/t1"],
+      ["GET", "/api/intake/project/p1"],
+      ["GET", "/api/intake/item/i1"],
+      ["POST", "/api/intake/item/i1/accept"],
+      ["GET", "/api/github-integration/project/p1"],
+      ["GET", "/api/gitea-integration/project/p1"],
+      ["GET", "/api/publication/project/p1"],
+      ["GET", "/api/coding-agent/task/t1"],
+      ["GET", "/api/ai/agents"],
+      ["GET", "/api/feedback/config"],
+      ["POST", "/api/feedback/survey/check"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+  });
+
+  it("reads and triages the person's notifications in its workspace only", () => {
+    const inWorkspace = { workspaceId: "w1" };
+    const notification = (
+      method: string,
+      path: string,
+      query: { workspaceId?: string } = inWorkspace,
+    ) => sharedDeviceRouteAllowed(method, path, device, query);
+    expect(notification("GET", "/api/notification/inbox")).toBe(true);
+    expect(notification("GET", "/api/notification/counts")).toBe(true);
+    expect(notification("PATCH", "/api/notification/read-all")).toBe(true);
+    for (const action of [
+      "read",
+      "unread",
+      "archive",
+      "unarchive",
+      "snooze",
+      "unsnooze",
+    ]) {
+      expect(notification("PATCH", `/api/notification/n1/${action}`)).toBe(
+        true,
+      );
+    }
+    // Another workspace, or none named.
+    const elsewhere = { workspaceId: "w2" };
+    expect(notification("GET", "/api/notification/inbox", elsewhere)).toBe(
+      false,
+    );
+    expect(notification("GET", "/api/notification/counts", {})).toBe(false);
+    expect(notification("PATCH", "/api/notification/read-all", {})).toBe(false);
+    // Not the list across workspaces, creating, clearing or desktop alerts.
+    expect(notification("GET", "/api/notification")).toBe(false);
+    expect(notification("GET", "/api/notification/")).toBe(false);
+    expect(notification("POST", "/api/notification")).toBe(false);
+    expect(notification("DELETE", "/api/notification/clear-all")).toBe(false);
+    expect(notification("GET", "/api/notification/n1/desktop")).toBe(false);
+    expect(notification("GET", "/api/notification/n1/read")).toBe(false);
+    expect(notification("POST", "/api/notification/inbox")).toBe(false);
+  });
+
   it("reads only its own workspace's people and permissions", () => {
     expect(allowed("GET", "/api/workspace/w1/members")).toBe(true);
     expect(allowed("GET", "/api/workspace/w1/permissions")).toBe(true);
@@ -172,6 +259,10 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/asset-register/a1/history")).toBe(true);
     expect(read("/api/view/built-in")).toBe(true);
     expect(read("/api/view", "p1")).toBe(true);
+    expect(read("/api/project/access/mine")).toBe(true);
+    expect(read("/api/task-approval/mine")).toBe(true);
+    expect(read("/api/notification/inbox")).toBe(true);
+    expect(read("/api/notification/counts")).toBe(true);
   });
 
   it("refuses the rest, and every write", () => {
@@ -179,8 +270,8 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/view", "p2")).toBe(false);
     expect(read("/api/task/by-key/w1/LIN-1")).toBe(false);
     expect(read("/api/time-entry/report")).toBe(false);
-    expect(read("/api/project/access/mine")).toBe(false);
     expect(read("/api/custom-field/filter-values")).toBe(false);
+    expect(read("/api/task-approval/mine", undefined, "POST")).toBe(false);
     expect(read("/api/label/workspace/w1", undefined, "POST")).toBe(false);
     expect(read("/api/project", undefined, "OPTIONS")).toBe(false);
   });

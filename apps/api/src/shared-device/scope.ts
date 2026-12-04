@@ -7,6 +7,9 @@
 export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   project: ["read"],
   task: ["create", "read", "update", "assign"],
+  // Only to show the request a task came from: the intake queue itself and
+  // triage stay off the device's routes.
+  intake: ["read"],
   label: ["read"],
   workspace: ["read"],
   cycle: ["read"],
@@ -75,11 +78,51 @@ function inspectionAllowed(path: string, safe: boolean) {
 const ASSET_REGISTER = /^\/api\/asset-register(\/|$)/;
 const ASSET_EXPORT = /\/export$/;
 
+// A task's other panels: its repeat rule, its links to connected issue
+// trackers (never the integration's settings) and the request it came from.
+const TASK_PANEL_READS = /^\/api\/(?:external-link\/task|intake\/task)\/[^/]+$/;
+const TASK_RECURRENCE = /^\/api\/task-recurrence\/[^/]+$/;
+
+// Approvals: reading them, asking for one, withdrawing one's own request and
+// deciding as a named approver. The decision stays the unlocked person's own
+// act (task-approval/index.ts). Not reopening a locked task or changing the
+// project's approval settings.
+const TASK_APPROVAL = /^\/api\/task-approval(\/|$)/;
+const TASK_APPROVAL_ACTION =
+  /^\/api\/task-approval\/task\/[^/]+(?:\/(?:decision|cancel))?$/;
+
+// The unlocked person's own notifications, read and triaged in the device's
+// workspace; the inbox narrows them to its tasks
+// (notification/resource-access.ts).
+// Not the list across workspaces, deleting, or desktop alerts.
+const NOTIFICATION_INBOX = /^\/api\/notification\/(?:inbox|counts)$/;
+const NOTIFICATION_READ_ALL = "/api/notification/read-all";
+const NOTIFICATION_STATE =
+  /^\/api\/notification\/[^/]+\/(?:read|unread|archive|unarchive|snooze|unsnooze)$/;
+
+function taskApprovalAllowed(upper: string, path: string, safe: boolean) {
+  if (safe) return true;
+  return upper === "POST" && TASK_APPROVAL_ACTION.test(path);
+}
+
+function notificationAllowed(
+  upper: string,
+  path: string,
+  workspaceId: string | null | undefined,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  const inDevice = workspaceId === device.workspaceId;
+  if (NOTIFICATION_INBOX.test(path)) return upper === "GET" && inDevice;
+  if (path === NOTIFICATION_READ_ALL) return upper === "PATCH" && inDevice;
+  return NOTIFICATION_STATE.test(path) && upper === "PATCH";
+}
+
 /** Whether a device session may make this request at all. */
 export function sharedDeviceRouteAllowed(
   method: string,
   path: string,
   device: Pick<SharedDeviceRef, "workspaceId">,
+  query: { workspaceId?: string | null } = {},
 ): boolean {
   const upper = method.toUpperCase();
   const safe = SAFE.has(upper);
@@ -89,6 +132,12 @@ export function sharedDeviceRouteAllowed(
   if (WORK_AREA.test(path)) return !BULK_TRANSFER.test(path);
   if (INSPECTION.test(path)) return inspectionAllowed(path, safe);
   if (ASSET_REGISTER.test(path)) return safe && !ASSET_EXPORT.test(path);
+  if (TASK_PANEL_READS.test(path)) return safe;
+  if (TASK_RECURRENCE.test(path)) return true;
+  if (TASK_APPROVAL.test(path)) return taskApprovalAllowed(upper, path, safe);
+  if (path.startsWith("/api/notification/")) {
+    return notificationAllowed(upper, path, query.workspaceId, device);
+  }
   // The device's own workspace: who is in it and what the person may do.
   const workspace =
     /^\/api\/workspace\/([^/]+)\/(members|permissions)(\/|$)/.exec(path);
@@ -105,6 +154,10 @@ export function sharedDeviceRouteAllowed(
 // refused, so a read that doesn't narrow fails closed.
 const PROJECT_LIMITED_WORKSPACE_READS = [
   /^\/api\/project\/?$/,
+  /^\/api\/project\/access\/mine$/,
+  /^\/api\/task-approval\/mine$/,
+  // Narrowed to the device's tasks (notification/resource-access.ts).
+  /^\/api\/notification\/(?:inbox|counts)$/,
   /^\/api\/workspace\/[^/]+\/(?:members(?:\/[^/]+)?|permissions)$/,
   /^\/api\/label\/workspace\/[^/]+$/,
   /^\/api\/time-entry\/running$/,

@@ -41,6 +41,7 @@ import {
   isWorkspaceGuest,
   PROJECT_NOT_FOUND,
   projectPeople,
+  requestHiddenProjectIds,
 } from "./visibility";
 
 /**
@@ -257,7 +258,14 @@ const removeMemberRoute = createRoute({
 const projectAccessRoutes = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getRightsRoute, async (c) => {
     const workspaceId = c.get("workspaceId");
-    const roles = await cappingProjectRoles(c.get("userId"), workspaceId);
+    // A shared device limited to projects hears only of those.
+    const [capping, hidden] = await Promise.all([
+      cappingProjectRoles(c.get("userId"), workspaceId),
+      requestHiddenProjectIds(c),
+    ]);
+    const roles = capping.filter(
+      ({ projectId }) => !hidden.includes(projectId),
+    );
     const byRole = new Map<string, Record<string, string[]>>();
     for (const { projectRole } of roles) {
       if (byRole.has(projectRole)) continue;

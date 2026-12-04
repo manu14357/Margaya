@@ -289,7 +289,11 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     isDeviceSessionToken(sessionResult.session.token)
   ) {
     const device = await useSharedDeviceSession(c, sessionResult.session);
-    if (!sharedDeviceRouteAllowed(c.req.method, c.req.path, device)) {
+    if (
+      !sharedDeviceRouteAllowed(c.req.method, c.req.path, device, {
+        workspaceId: c.req.query("workspaceId"),
+      })
+    ) {
       throw new HTTPException(403, {
         message: "Not available on a shared device",
       });

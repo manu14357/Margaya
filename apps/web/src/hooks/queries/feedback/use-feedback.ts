@@ -8,6 +8,7 @@ import {
   getFeedbackConfig,
   listOwnFeedback,
 } from "@/fetchers/feedback/feedback";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 // One prefix for everything feedback: ["feedback"] refreshes it all, and the
 // FEEDBACK_UPDATED user-socket hint refreshes the admin views.
@@ -22,12 +23,17 @@ export const feedbackKeys = {
     ["feedback", "admin", "list", filters] as const,
 };
 
-/** Whether Send feedback and the survey are on; refreshed every few minutes. */
+/**
+ * Whether Send feedback and the survey are on; refreshed every few minutes.
+ * Never on a shared device: feedback is an account's own, and the API
+ * refuses it there, so Send feedback and the survey stay away.
+ */
 export function useFeedbackConfig(enabled = true) {
+  const onDevice = useSharedDeviceMode();
   return useQuery({
     queryKey: feedbackKeys.config(),
     queryFn: getFeedbackConfig,
-    enabled,
+    enabled: enabled && !onDevice,
     staleTime: 5 * 60 * 1000,
   });
 }

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
   auditLogTable,
+  projectMemberTable,
   sharedDeviceSessionTable,
   sharedDeviceTable,
   userDevicePinTable,
@@ -275,6 +276,43 @@ async function deviceSessions(userId: string) {
     .from(sharedDeviceSessionTable)
     .where(eq(sharedDeviceSessionTable.userId, userId));
 }
+
+async function insertTask(projectId: string, title: string) {
+  const [task] = await db
+    .insert(schema.taskTable)
+    .values({
+      projectId,
+      title,
+      status: "to-do",
+      number: await claimTaskNumber(projectId),
+      createdBy: owner.id,
+    })
+    .returning();
+  if (!task) throw new Error("no task");
+  return task;
+}
+
+async function notify(
+  userId: string,
+  title: string,
+  resource: { taskId: string; workspaceId: string } | null,
+) {
+  const [row] = await db
+    .insert(schema.notificationTable)
+    .values({
+      userId,
+      title,
+      type: "task_assigned",
+      resourceId: resource?.taskId ?? null,
+      resourceType: resource ? "task" : null,
+      workspaceId: resource?.workspaceId ?? null,
+    })
+    .returning();
+  if (!row) throw new Error("no notification");
+  return row;
+}
+
+type Inbox = { items: Array<{ id: string; title: string | null }> };
 
 describe("API integration: shared devices", () => {
   beforeEach(async () => {
@@ -1304,5 +1342,236 @@ describe("API integration: shared devices", () => {
       },
     );
     expect(bearer.status).toBe(200);
+  });
+
+  it("works with a task's approvals and panels, but not its settings or integrations", async () => {
+    const { browser } = await unlockedWorker();
+    const cookie = browser.header;
+    const task = await insertTask(lineProject, "Torque check");
+
+    // The owner asks the worker, who decides on the device as themself.
+    const asked = await request(
+      `/api/task-approval/task/${task.id}`,
+      ownerCookie,
+      {
+        method: "POST",
+        body: { approverIds: [worker.id], reason: "Sign off the torque" },
+      },
+    );
+    expect(asked.status).toBe(200);
+    const read = await request(`/api/task-approval/task/${task.id}`, cookie);
+    expect(read.status).toBe(200);
+    const view = (await read.json()) as {
+      current: { id: string } | null;
+      can: { decide: boolean; reopen: boolean };
+    };
+    expect(view.can.decide).toBe(true);
+    const decided = await request(
+      `/api/task-approval/task/${task.id}/decision`,
+      cookie,
+      {
+        method: "POST",
+        body: { requestId: view.current?.id, decision: "approved" },
+      },
+    );
+    expect(decided.status).toBe(200);
+    expect(
+      (
+        await request(
+          `/api/task-approval/project/${lineProject}/summary`,
+          cookie,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await request(
+          `/api/task-approval/mine?workspaceId=${workspaceId}`,
+          cookie,
+        )
+      ).status,
+    ).toBe(200);
+
+    // A task's other panels.
+    for (const path of [
+      `/api/task-recurrence/${task.id}`,
+      `/api/external-link/task/${task.id}`,
+      `/api/project/access/mine?workspaceId=${workspaceId}`,
+    ]) {
+      expect((await request(path, cookie)).status, path).toBe(200);
+    }
+    // The request a task came from: this one came from none.
+    const origin = await request(`/api/intake/task/${task.id}`, cookie);
+    expect(await origin.text()).not.toMatch(/shared device/i);
+
+    // Settings, reopening, integrations, publishing, billing, AI, feedback
+    // and the roles list stay off the device.
+    for (const [method, path, body] of [
+      ["POST", `/api/task-approval/task/${task.id}/reopen`, { reason: "x" }],
+      [
+        "PUT",
+        `/api/task-approval/project/${lineProject}/settings`,
+        { columns: [] },
+      ],
+      ["GET", `/api/billing/${workspaceId}`],
+      ["GET", `/api/github-integration/project/${lineProject}`],
+      ["GET", `/api/gitea-integration/project/${lineProject}`],
+      ["GET", `/api/publication/project/${lineProject}`],
+      ["GET", `/api/coding-agent/task/${task.id}`],
+      ["GET", `/api/ai/agents?workspaceId=${workspaceId}`],
+      ["GET", "/api/feedback/config"],
+      ["GET", `/api/intake/project/${lineProject}`],
+      [
+        "GET",
+        `/api/auth/organization/list-roles?organizationId=${workspaceId}`,
+      ],
+    ] as const) {
+      const response = await request(path, cookie, { method, body });
+      expect(response.status, `${method} ${path}`).toBe(403);
+      expect(await response.text()).toMatch(/shared device/i);
+    }
+  });
+
+  it("shows the person's own task notifications of the device's workspace only", async () => {
+    const { browser } = await unlockedWorker();
+    const cookie = browser.header;
+    const lineTask = await insertTask(lineProject, "Line task");
+    const elsewhereTask = await insertTask(otherProject, "Elsewhere task");
+    const mine = await notify(worker.id, "Line for Wanda", {
+      taskId: lineTask.id,
+      workspaceId,
+    });
+    const elsewhere = await notify(worker.id, "Office for Wanda", {
+      taskId: elsewhereTask.id,
+      workspaceId: otherWorkspaceId,
+    });
+    await notify(worker.id, "Account notice", null);
+    await notify(owner.id, "Line for the owner", {
+      taskId: lineTask.id,
+      workspaceId,
+    });
+
+    const inboxPath = `/api/notification/inbox?workspaceId=${workspaceId}`;
+    const atDesk = (await (
+      await request(inboxPath, workerCookie)
+    ).json()) as Inbox;
+    expect(atDesk.items.map((item) => item.title).sort()).toEqual([
+      "Account notice",
+      "Line for Wanda",
+    ]);
+    const onDevice = await request(inboxPath, cookie);
+    expect(onDevice.status).toBe(200);
+    expect(
+      ((await onDevice.json()) as Inbox).items.map((item) => item.title),
+    ).toEqual(["Line for Wanda"]);
+    const counts = await request(
+      `/api/notification/counts?workspaceId=${workspaceId}`,
+      cookie,
+    );
+    expect(counts.status).toBe(200);
+    expect(((await counts.json()) as { unread: number }).unread).toBe(1);
+
+    // Their own notification of another workspace is out of reach.
+    expect(
+      (
+        await request(
+          `/api/notification/inbox?workspaceId=${otherWorkspaceId}`,
+          cookie,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(`/api/notification/${elsewhere.id}/read`, cookie, {
+          method: "PATCH",
+        })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await request(`/api/notification/${mine.id}/read`, cookie, {
+          method: "PATCH",
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await request(
+          `/api/notification/read-all?workspaceId=${workspaceId}`,
+          cookie,
+          { method: "PATCH" },
+        )
+      ).status,
+    ).toBe(200);
+    const [stillUnread] = await db
+      .select({ isRead: schema.notificationTable.isRead })
+      .from(schema.notificationTable)
+      .where(eq(schema.notificationTable.id, elsewhere.id));
+    expect(stillUnread?.isRead).toBe(false);
+
+    // No list across workspaces, no clearing, no desktop alerts.
+    for (const [method, path] of [
+      ["GET", "/api/notification"],
+      ["DELETE", `/api/notification/clear-all?workspaceId=${workspaceId}`],
+      ["GET", `/api/notification/${mine.id}/desktop`],
+    ] as const) {
+      expect(
+        (await request(path, cookie, { method })).status,
+        `${method} ${path}`,
+      ).toBe(403);
+    }
+  });
+
+  it("narrows notifications and workspace reads to a limited device's projects", async () => {
+    const { browser } = await unlockedWorker({
+      name: "Line tablet",
+      projectIds: [lineProject],
+    });
+    const cookie = browser.header;
+    const lineTask = await insertTask(lineProject, "Line task");
+    const dockTask = await insertTask(dockProject, "Dock task");
+    await notify(worker.id, "Line for Wanda", {
+      taskId: lineTask.id,
+      workspaceId,
+    });
+    await notify(worker.id, "Dock for Wanda", {
+      taskId: dockTask.id,
+      workspaceId,
+    });
+
+    const inbox = await request(
+      `/api/notification/inbox?workspaceId=${workspaceId}`,
+      cookie,
+    );
+    expect(
+      ((await inbox.json()) as Inbox).items.map((item) => item.title),
+    ).toEqual(["Line for Wanda"]);
+
+    // Workspace-wide reads that narrow to the device's projects.
+    await db
+      .insert(projectMemberTable)
+      .values([
+        { projectId: restrictedProject, userId: worker.id, role: "member" },
+      ]);
+    const rights = await request(
+      `/api/project/access/mine?workspaceId=${workspaceId}`,
+      cookie,
+    );
+    expect(rights.status).toBe(200);
+    expect(
+      ((await rights.json()) as { projects: Array<{ projectId: string }> })
+        .projects,
+    ).toEqual([]);
+    expect(
+      (
+        await request(
+          `/api/task-approval/mine?workspaceId=${workspaceId}`,
+          cookie,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await request(`/api/task-approval/task/${dockTask.id}`, cookie)).status,
+    ).toBe(404);
   });
 });
