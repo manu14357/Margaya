@@ -9,6 +9,16 @@ export const customFieldDefinitionSchema = z
     required: z.boolean(),
     defaultValue: z.string().nullable(),
     options: z.unknown().nullable(),
+    formula: z
+      .object({
+        result: z.enum(["number", "date"]),
+        expression: z.record(z.string(), z.unknown()),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Formula fields: the expression tree and what it yields (a number, or a date as YYYY-MM-DD). Null for every other type.",
+      }),
     position: z.number(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,

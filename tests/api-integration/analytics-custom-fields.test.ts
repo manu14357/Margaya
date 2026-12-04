@@ -226,17 +226,17 @@ describe("API integration: analytics custom fields", () => {
     await s.fails(
       chart({ xAxis: dimension(notes) }),
       400,
-      "Only dropdown custom fields can be a dimension",
+      "Only dropdown and multi-select custom fields can be a dimension",
     );
     await s.fails(
       chart({ xAxis: "priority", segment: dimension(budget) }),
       400,
-      "Only dropdown custom fields can be a dimension",
+      "Only dropdown and multi-select custom fields can be a dimension",
     );
     await s.fails(
       chart({ xAxis: "priority", metric: dimension(tier) }),
       400,
-      "Only number custom fields can be summed",
+      "Only number custom fields and number formulas can be summed",
     );
     await s.fails(
       chart({ xAxis: dimension(tier), segment: dimension(tier) }),

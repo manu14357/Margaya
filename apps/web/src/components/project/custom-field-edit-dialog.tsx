@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -21,6 +26,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import useUpdateCustomField from "@/hooks/mutations/custom-field/use-update-custom-field";
+import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
+import {
+  draftOf,
+  emptyDraft,
+  expressionOfDraft,
+  type FormulaDraft,
+  formulaInputs,
+  readFormula,
+} from "@/lib/custom-field/formula";
+import {
+  allowsDefault,
+  datetimeFromLocalInput,
+  datetimeToLocalInput,
+  encodeMultiValue,
+  hasOptions,
+  parseMultiValue,
+} from "@/lib/custom-field/values";
 import { customFieldValueLabel } from "@/lib/task-query/custom-field-value";
 import { toast } from "@/lib/toast";
 import {
@@ -32,6 +54,8 @@ import {
   rowsFromOptions,
 } from "./custom-field-edit";
 import type { CustomFieldDefinition } from "./custom-field-editor";
+import CustomFieldValuePicker from "./custom-field-value-picker";
+import FormulaBuilder, { formulaSummary } from "./formula-builder";
 
 const NO_DEFAULT = "__none__";
 
@@ -40,7 +64,10 @@ type CustomFieldEditDialogProps = {
   onClose: () => void;
 };
 
-/** Rename a field, edit its dropdown options and change its default value. */
+/**
+ * Rename a field, edit its options, change its default value, or rewrite a
+ * formula (which recomputes every task).
+ */
 export default function CustomFieldEditDialog({
   field,
   onClose,
@@ -52,7 +79,35 @@ export default function CustomFieldEditDialog({
     field.projectId,
   );
 
-  const isDropdown = field.type === "dropdown";
+  const isDropdown = hasOptions(field.type);
+  const isFormula = field.type === "formula";
+  const { data: projectFields } = useGetCustomFieldsByProject(
+    isFormula ? field.projectId : "",
+  );
+  const formulaFields = useMemo(
+    () =>
+      ((projectFields ?? []) as CustomFieldDefinition[])
+        .filter((candidate) => candidate.id !== field.id)
+        .map(({ id, name: fieldName, type }) => ({
+          id,
+          name: fieldName,
+          type,
+        })),
+    [projectFields, field.id],
+  );
+  const savedFormula = readFormula(field);
+  // Until edited, the saved formula shows as a draft (once the fields it
+  // names have loaded) and is not sent again.
+  const [editedDraft, setFormulaDraft] = useState<FormulaDraft | null>(null);
+  const formulaDraft =
+    editedDraft ??
+    (savedFormula
+      ? draftOf(savedFormula.expression, formulaFields)
+      : emptyDraft("addDays"));
+  const formulaParse =
+    isFormula && editedDraft
+      ? expressionOfDraft(editedDraft, formulaInputs(formulaFields).numbers)
+      : null;
   const [name, setName] = useState(field.name);
   const [rows, setRows] = useState<OptionRow[]>(() =>
     rowsFromOptions(field.options ?? []),
@@ -83,22 +138,39 @@ export default function CustomFieldEditDialog({
   };
 
   const duplicates = isDropdown && hasDuplicateOptions(rows);
-  const finalDefault = isDropdown
-    ? defaultAfterEdit(rows, defaultValue)
-    : defaultValue.trim();
+  const optionTexts = rows.map((row) => row.value.trim()).filter(Boolean);
+  const finalDefault =
+    field.type === "multi_select"
+      ? // Each chosen option follows its rename, or goes with its removal.
+        encodeMultiValue(
+          parseMultiValue(defaultValue).flatMap((entry) => {
+            const next = defaultAfterEdit(rows, entry);
+            return next ? [next] : [];
+          }),
+          optionTexts,
+        )
+      : isDropdown
+        ? defaultAfterEdit(rows, defaultValue)
+        : defaultValue.trim();
   const canSave =
     Boolean(name.trim()) &&
     !isPending &&
     (!isDropdown || optionsAreValid(rows)) &&
-    (!field.required || Boolean(finalDefault));
+    (!field.required || Boolean(finalDefault)) &&
+    (!formulaParse || formulaParse.ok);
 
   const handleSave = async () => {
     try {
       await updateField({
         id: field.id,
         name: name.trim(),
-        defaultValue: finalDefault || null,
+        ...(allowsDefault(field.type)
+          ? { defaultValue: finalDefault || null }
+          : {}),
         ...(isDropdown ? buildFieldEdit(rows) : {}),
+        ...(formulaParse?.ok
+          ? { formula: { expression: formulaParse.expression } }
+          : {}),
       });
       toast.success(t("settings:customFields.updateSuccess"));
       onClose();
@@ -112,9 +184,7 @@ export default function CustomFieldEditDialog({
   };
 
   const defaultLabelId = `${ids}-default`;
-  const defaultChoices = isDropdown
-    ? rows.map((row) => row.value.trim()).filter(Boolean)
-    : ["true", "false"];
+  const defaultChoices = isDropdown ? optionTexts : ["true", "false"];
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
@@ -195,58 +265,146 @@ export default function CustomFieldEditDialog({
               </fieldset>
             )}
 
-            <div className="grid gap-1.5">
-              <Label id={defaultLabelId} htmlFor={`${ids}-default-input`}>
-                {t("settings:customFields.defaultLabel")}
-              </Label>
-              {isDropdown || field.type === "boolean" ? (
-                <Select
-                  value={
-                    defaultChoices.includes(finalDefault)
-                      ? finalDefault
-                      : NO_DEFAULT
+            {isFormula &&
+              (formulaDraft ? (
+                <FormulaBuilder
+                  fields={formulaFields}
+                  draft={formulaDraft}
+                  onDraftChange={setFormulaDraft}
+                  error={
+                    formulaParse && !formulaParse.ok ? formulaParse.error : null
                   }
-                  onValueChange={(value) =>
-                    setDefaultValue(
-                      value === NO_DEFAULT ? "" : (value as string),
-                    )
-                  }
-                >
-                  <SelectTrigger aria-labelledby={defaultLabelId}>
-                    <SelectValue>
-                      {finalDefault
-                        ? customFieldValueLabel(field.type, finalDefault, t)
-                        : t("settings:customFields.noDefault")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {!field.required && (
-                      <SelectItem value={NO_DEFAULT}>
-                        {t("settings:customFields.noDefault")}
-                      </SelectItem>
-                    )}
-                    {defaultChoices.map((choice) => (
-                      <SelectItem key={choice} value={choice}>
-                        {customFieldValueLabel(field.type, choice, t)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input
-                  id={`${ids}-default-input`}
-                  value={defaultValue}
-                  type={
-                    field.type === "number"
-                      ? "number"
-                      : field.type === "date"
-                        ? "date"
-                        : "text"
-                  }
-                  onChange={(event) => setDefaultValue(event.target.value)}
                 />
-              )}
-            </div>
+              ) : (
+                <div className="grid gap-1.5">
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">
+                      {t("settings:customFields.formula.label")}:{" "}
+                    </span>
+                    <span className="font-mono">
+                      {savedFormula
+                        ? formulaSummary(
+                            savedFormula.expression,
+                            formulaFields,
+                            t,
+                          )
+                        : ""}
+                    </span>
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-fit"
+                    onClick={() => setFormulaDraft(emptyDraft("calculation"))}
+                  >
+                    {t("settings:customFields.formula.replace")}
+                  </Button>
+                </div>
+              ))}
+
+            {allowsDefault(field.type) && (
+              <div className="grid gap-1.5">
+                <Label id={defaultLabelId} htmlFor={`${ids}-default-input`}>
+                  {t("settings:customFields.defaultLabel")}
+                </Label>
+                {field.type === "multi_select" ? (
+                  <Popover>
+                    <PopoverTrigger
+                      render={
+                        <Button
+                          id={`${ids}-default-input`}
+                          type="button"
+                          variant="outline"
+                          className="w-full justify-start truncate font-normal"
+                        >
+                          <span className="truncate">
+                            {finalDefault
+                              ? customFieldValueLabel(
+                                  field.type,
+                                  finalDefault,
+                                  t,
+                                )
+                              : t("settings:customFields.noDefault")}
+                          </span>
+                        </Button>
+                      }
+                    />
+                    <PopoverContent align="start" className="w-64 p-0">
+                      <CustomFieldValuePicker
+                        field={{
+                          type: field.type,
+                          required: field.required,
+                          options: defaultChoices,
+                        }}
+                        value={finalDefault}
+                        onSelect={setDefaultValue}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                ) : isDropdown || field.type === "boolean" ? (
+                  <Select
+                    value={
+                      defaultChoices.includes(finalDefault)
+                        ? finalDefault
+                        : NO_DEFAULT
+                    }
+                    onValueChange={(value) =>
+                      setDefaultValue(
+                        value === NO_DEFAULT ? "" : (value as string),
+                      )
+                    }
+                  >
+                    <SelectTrigger aria-labelledby={defaultLabelId}>
+                      <SelectValue>
+                        {finalDefault
+                          ? customFieldValueLabel(field.type, finalDefault, t)
+                          : t("settings:customFields.noDefault")}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {!field.required && (
+                        <SelectItem value={NO_DEFAULT}>
+                          {t("settings:customFields.noDefault")}
+                        </SelectItem>
+                      )}
+                      {defaultChoices.map((choice) => (
+                        <SelectItem key={choice} value={choice}>
+                          {customFieldValueLabel(field.type, choice, t)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    id={`${ids}-default-input`}
+                    value={
+                      field.type === "datetime"
+                        ? datetimeToLocalInput(defaultValue)
+                        : defaultValue
+                    }
+                    type={
+                      field.type === "number"
+                        ? "number"
+                        : field.type === "date"
+                          ? "date"
+                          : field.type === "datetime"
+                            ? "datetime-local"
+                            : field.type === "url"
+                              ? "url"
+                              : "text"
+                    }
+                    onChange={(event) =>
+                      setDefaultValue(
+                        field.type === "datetime"
+                          ? datetimeFromLocalInput(event.target.value)
+                          : event.target.value,
+                      )
+                    }
+                  />
+                )}
+              </div>
+            )}
           </form>
         </DialogPanel>
         <DialogFooter>

@@ -1,6 +1,6 @@
 ---
 title: Add Custom Fields to Tasks
-description: Give a project's tasks extra text, number, date, dropdown and boolean fields, then filter, group, sort, chart and edit them in bulk
+description: Give a project's tasks extra fields (text, numbers, dates and times, dropdowns, multi-selects, people, links and calculated formulas), then filter, group, sort, chart and edit them in bulk
 ---
 
 Custom fields hold what the built-in task properties don't, such as a customer, a budget or a release train. Each field belongs to one project, and every task in that project can have a value for it.
@@ -12,7 +12,7 @@ Adding a field needs **project:update**, which Admins and Owners have by default
 1. Go to **Settings**, open **Projects** and select a project.
 2. Open the **Workflow** tab and find **Custom fields**.
 3. Pick the field's type with the button at the start of the row, and type a name in **Field name**.
-4. For a dropdown, list its choices in **Options separated by commas**.
+4. For a dropdown or multi-select, list its choices in **Options separated by commas**. For a formula, build it below the row (see [Formula fields](#formula-fields)).
 5. Optionally set a **Default value** or tick **Required**.
 6. Click **Add**.
 
@@ -25,8 +25,34 @@ Adding a field needs **project:update**, which Admins and Owners have by default
 | **Date** | One day, picked from a calendar |
 | **Dropdown** | One of the options you list |
 | **Boolean** | **True** or **False** |
+| **Multi-select** | Any number of the options you list |
+| **Person** | One or more members who can see the project |
+| **Link** | A web address starting with `http://` or `https://` |
+| **Date and time** | A day and a time of day |
+| **Formula** | A value Margaya calculates from other fields or the task's dates |
 
-A required field must have a default value. A new task takes that default if you don't choose a value, and the value can't be cleared later. In the **New task** dialog, every field with a default starts filled in with it.
+A required field must have a default value. Person and formula fields have no default, so they can't be required.
+
+## Multi-select, person, link and date-time fields
+
+- **Multi-select** works like a dropdown with more than one choice: tick as many options as apply. Its options are added, renamed and removed exactly like a dropdown's.
+- **Person** offers the members who can see the project, so a restricted project only offers its own members. If someone leaves the workspace or loses access, tasks keep them and show **Former member** until someone removes them. They can't be chosen again.
+- **Link** opens in a new tab. Only `http://` and `https://` addresses are accepted, so a link can never run a script.
+- **Date and time** is shown in your own time zone, and stored as one moment, so everyone sees the same moment in their own time.
+
+## Formula fields
+
+A formula field fills itself in. Nobody types its value: Margaya calculates it for every task as soon as you add the field, and again whenever one of the values it reads changes. A formula can be:
+
+- **Date plus days:** a date field or a task date (**Start date**, **Due date**, **Created date** or **Completed date**) plus a number of **Calendar days** or **Business days**, for example a claim deadline 14 days after delivery. Use a negative number to count back.
+- **Days between dates:** the days from one date to another, in calendar or business days, for example how long a request waited.
+- **Calculation:** number fields and numbers with `+`, `-`, `*`, `/` and parentheses, such as `[Quantity] * [Unit cost] + 10`. Put field names in square brackets.
+
+Business days follow the workspace's working days and holidays in **Workspace settings**, and task dates are read in the workspace's time zone. Changing either recalculates the formulas that use them.
+
+A formula is left empty when a value it needs is empty, or when it would divide by zero. A formula can't use another formula field, and a field that a formula uses can't be deleted until the formula stops using it. Formula values can be filtered, grouped, sorted, exported and charted like any other value, but never typed in.
+
+<Note>Formulas count days; they don't know the rules of your contracts. A deadline you calculate is the date you set it up to give, so check it against the terms that apply to you.</Note> A new task takes that default if you don't choose a value, and the value can't be cleared later. In the **New task** dialog, every field with a default starts filled in with it.
 
 ## Edit a field
 
@@ -34,7 +60,9 @@ Click the pencil on a field to open **Edit custom field**. You can change its **
 
 <Screenshot src="tasks/custom-field-edit" alt="The Edit custom field dialog for Seniority, with its name, the options Junior, Mid-level, Senior and Lead, each with a remove button, Add option, and the Default picker" caption="Rename a field, edit its options or change its default." />
 
-Here is what editing a dropdown does to the values tasks already have:
+For a formula field, **Edit custom field** shows the formula, and saving a new one recalculates every task.
+
+Here is what editing a dropdown or multi-select does to the values tasks already have:
 
 - **Renaming an option** updates every task using it, along with the default value, saved view filters, automation conditions and drafts.
 - **Removing an option** changes no task. Tasks that have it keep it until someone changes it, and lists still group and sort by it. It can't be chosen again, and the **Filter** menu no longer lists it, though a filter that already uses it keeps working. In the task's dropdown it's marked as a removed option.
@@ -52,7 +80,7 @@ The trash button deletes a field straight away, without asking first. Every task
 
 - **On a task:** open the task and expand **Custom fields**. A required field is marked with a red asterisk.
 - **While creating a task:** the **New task** dialog lists the project's fields under **Custom fields**.
-- **In a spreadsheet:** choose the fields under **Display** > **Columns**, then click a cell. Text and numbers edit in place: **Enter** or clicking away saves, and **Escape** cancels. Dropdowns, booleans and dates open a picker, where **Clear value** empties a field that isn't required.
+- **In a spreadsheet:** choose the fields under **Display** > **Columns**, then click a cell. Text, numbers and links edit in place: **Enter** or clicking away saves, and **Escape** cancels. Dropdowns, multi-selects, people, booleans, dates and date-times open a picker, where **Clear value** empties a field that isn't required. A multi-select or person picker stays open while you tick several. Formula cells are read-only.
 - **On many tasks:** select them and choose **Custom field** in the bulk toolbar. See [Edit many tasks at once](/core/functional/bulk-edit-tasks#set-a-custom-field-on-many-tasks).
 
 Board cards show a small chip with how many values a task has. Hover it to read them.
@@ -61,9 +89,9 @@ Board cards show a small chip with how many values a task has. Hover it to read 
 
 In a project's task lists:
 
-- **Filter** lists each field, on the project's **Calendar** and **Gantt** too. Dropdowns offer their current options, booleans offer **True** and **False**, and other types offer the values tasks already use.
-- **Display** > **Group by** and **Sub-group by** list each field in the **List** and **Board** layouts. Tasks with no value go in a **No value** group at the end. Cards can't be dragged between these groups, so change the value on the task instead.
-- **Display** > **Order by** lists each field. Numbers sort by value, dropdowns follow the order of their options with removed options after them, and text and dates sort alphabetically and by date.
+- **Filter** lists each field, on the project's **Calendar** and **Gantt** too. Dropdowns and multi-selects offer their current options, person fields offer the project's people, booleans offer **True** and **False**, and other types offer the values tasks already use. A multi-select or person filter matches a task that has any one of the chosen values.
+- **Display** > **Group by** and **Sub-group by** list each field except links and date-times in the **List** and **Board** layouts. A task with several options or people appears in the group of each one. Tasks with no value go in a **No value** group at the end. Cards can't be dragged between these groups, so change the value on the task instead.
+- **Display** > **Order by** lists each field. Numbers and number formulas sort by value, dropdowns and multi-selects follow the order of their options with removed options after them, person fields sort by the first person's name, and text, links, dates and date-times sort alphabetically and by date.
 
 <Screenshot src="tasks/custom-field-group" alt="A list of the Hiring project's tasks grouped by Seniority, with Junior, Mid-level, Senior and Lead groups in the order of the field's options and a No value group last" caption="Group a list by a dropdown, with tasks without a value last." />
 
@@ -83,7 +111,7 @@ The choice is kept per project in your browser, and Calendar and Gantt share it,
 
 ## Chart fields in Analytics
 
-With one project in scope, Analytics charts its custom fields: a dropdown can be the **X-axis**, the **Segment** or the **Breakdown** rows, so you can count open, created and completed tasks per option, and a number can be summed as the **Metric**. See [Chart custom fields](/core/functional/analytics#chart-custom-fields).
+With one project in scope, Analytics charts its custom fields: a dropdown or multi-select can be the **X-axis**, the **Segment** or the **Breakdown** rows, so you can count open, created and completed tasks per option, and a number or a formula that gives a number can be summed as the **Metric**. A task with several options counts once under each of them. See [Chart custom fields](/core/functional/analytics#chart-custom-fields).
 
 <Screenshot src="analytics/custom-field-chart" alt="The Custom chart card of the Hiring project with Seniority as the X-axis and Group as the segment: bars for Junior, Mid-level, Senior, Lead and No value split into Not started, Started and Completed, above a table with each option's tasks, group counts and progress" caption="Open and completed tasks per Seniority option." />
 
@@ -92,11 +120,13 @@ With one project in scope, Analytics charts its custom fields: a dropdown can be
 - **They stay inside one project.** **All tasks**, workspace views and **Your work** span projects, so they can't filter, group, sort or show custom fields. Saving a workspace view that groups or sorts by one is refused.
 - **Backlog, cycle and module pages** can't group or sort by them.
 - **Calendar and Gantt** show one field at a time, and a workspace view's Gantt shows none.
-- **Analytics** charts only dropdowns and sums only numbers, and only with one project in scope. It doesn't average numbers.
+- **Analytics** charts only dropdowns and multi-selects and sums only numbers and number formulas, and only with one project in scope. It doesn't average numbers, and it can't chart people.
+- **Request forms** can ask for text, number, date, dropdown, boolean, multi-select, link and date-and-time fields. Person and formula fields are never shown on a public form.
+- **Activity** doesn't record custom field changes.
 
 ## Move a task with custom fields
 
-Moving a task to another project keeps a value only if that project has a field with the same name and type. Case doesn't matter in the name, and a dropdown must also offer the value. Every other value on the task is removed. See [Move tasks to another project](/core/functional/bulk-edit-tasks#move-tasks-to-another-project).
+Moving a task to another project keeps a value only if that project has a field with the same name and type. Case doesn't matter in the name, and a dropdown or multi-select must also offer the values. Formulas are calculated again from the new project's fields. Every other value on the task is removed. See [Move tasks to another project](/core/functional/bulk-edit-tasks#move-tasks-to-another-project).
 
 ## Permissions
 
@@ -110,7 +140,7 @@ Setting values needs **task:update**, and changing the fields themselves needs *
 
 ## Use the API
 
-`PATCH /api/custom-field/{id}` edits a field and `PUT /api/custom-field/value/bulk` sets one field on many tasks. See the **Custom Fields** section of the API reference.
+`PATCH /api/custom-field/{id}` edits a field and `PUT /api/custom-field/value/bulk` sets one field on many tasks. Values are text: a multi-select or person value is a JSON array such as `["Red","Blue"]` or `["<user id>"]`, a date-time is ISO 8601 with a time zone offset, and a link is an `http` or `https` address. A formula is a small JSON tree sent in `formula` when the field is created or edited; the API reference describes its parts. Exports keep each stored value, and CSV and Excel cells list multi-select options and people's names separated by commas. See the **Custom Fields** section of the API reference, and the `list_custom_fields` and `set_custom_field_value` tools of the [MCP server](/core/integrations/mcp).
 
 ## Next
 

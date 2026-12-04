@@ -1,5 +1,9 @@
 import { HTTPException } from "hono/http-exception";
-import { validateCustomFieldValue } from "../task/validate-task-fields";
+import {
+  normalizeCustomFieldValue,
+  validateCustomFieldValue,
+} from "../task/validate-task-fields";
+import { isOptionFieldType, parseListValue } from "./field-types";
 
 // What editing a field definition may change, and what it does to values
 // already saved. Pure, so the rules are unit-tested without a database.
@@ -21,6 +25,8 @@ export type CustomFieldEdit = {
   options?: string[];
   renamedOptions?: OptionRename[];
   defaultValue?: string | null;
+  /** Formula fields: checked against the project by the caller. */
+  formula?: Record<string, unknown>;
 };
 
 type EditableField = {
@@ -54,8 +60,8 @@ function planOptions(
   options: string[],
   renamed: OptionRename[],
 ): { options: string[]; renames: Map<string, string> } {
-  if (field.type !== "dropdown") {
-    badRequest("Only dropdown fields have options");
+  if (!isOptionFieldType(field.type)) {
+    badRequest("Only dropdown and multi-select fields have options");
   }
   const next = options.map((option) => option.trim());
   if (next.length === 0 || next.some((option) => option.length === 0)) {
@@ -100,7 +106,7 @@ function planDefault(
     edit.defaultValue !== undefined
       ? edit.defaultValue
       : stored !== null
-        ? (renames.get(stored) ?? stored)
+        ? renameValue(stored, renames)
         : null;
   const value = raw?.trim() ? raw.trim() : null;
 
@@ -110,8 +116,25 @@ function planDefault(
     }
     return null;
   }
+  if (field.type === "person" || field.type === "formula") {
+    badRequest("This field type can't have a default value");
+  }
   if (field.type === "dropdown" && !options.includes(value)) {
     badRequest("Default value must be one of the dropdown options");
+  }
+  if (
+    field.type === "multi_select" ||
+    field.type === "url" ||
+    field.type === "datetime"
+  ) {
+    const error = validateCustomFieldValue(
+      value,
+      field.type,
+      field.name,
+      options,
+    );
+    if (error) badRequest(error);
+    return normalizeCustomFieldValue(value, field.type, options) || null;
   }
   if (field.type === "number" || field.type === "date") {
     const error = validateCustomFieldValue(value, field.type, field.name);
@@ -147,6 +170,25 @@ export function planCustomFieldEdit(
     changes.defaultValue = planDefault(field, edit, options, renames);
   }
   return { changes, renames };
+}
+
+/**
+ * A stored value with renamed options: a dropdown's whole value, or each
+ * element of a multi-select's JSON list (merged when two meet).
+ */
+export function renameValue(
+  value: string,
+  renames: ReadonlyMap<string, string>,
+): string {
+  const whole = renames.get(value);
+  if (whole !== undefined) return whole;
+  const items = parseListValue(value);
+  if (items.length === 0 || !items.some((item) => renames.has(item))) {
+    return value;
+  }
+  return JSON.stringify([
+    ...new Set(items.map((item) => renames.get(item) ?? item)),
+  ]);
 }
 
 /** The filter tree with a field's renamed options; null when nothing changed. */
@@ -200,12 +242,44 @@ export function renameInRuleConditions(
       return node;
     }
     const next = renames.get(record.value as string);
-    if (next === undefined) return node;
+    // contains_any/all/none name options one by one.
+    const values = Array.isArray(record.values)
+      ? record.values.map((item) =>
+          typeof item === "string" ? (renames.get(item) ?? item) : item,
+        )
+      : undefined;
+    const original = (record.values ?? []) as unknown[];
+    const valuesChanged =
+      values?.some((item, index) => item !== original[index]) ?? false;
+    if (next === undefined && !valuesChanged) return node;
     changed = true;
-    return { ...record, value: next };
+    return {
+      ...record,
+      ...(next !== undefined ? { value: next } : {}),
+      ...(valuesChanged ? { values: [...new Set(values)] } : {}),
+    };
   };
   const result = visit(conditions);
   return changed ? (result as Record<string, unknown>) : null;
+}
+
+/**
+ * A rule trigger with a field's renamed option ("custom field changed to"
+ * names one option); null when nothing changed.
+ */
+export function renameInRuleTrigger(
+  trigger: unknown,
+  fieldId: string,
+  renames: ReadonlyMap<string, string>,
+): Record<string, unknown> | null {
+  if (!trigger || typeof trigger !== "object") return null;
+  const record = trigger as Record<string, unknown>;
+  if (record.type !== "custom_field_changed" || record.fieldId !== fieldId) {
+    return null;
+  }
+  const next =
+    typeof record.to === "string" ? renames.get(record.to) : undefined;
+  return next === undefined ? null : { ...record, to: next };
 }
 
 /** Draft values with a field's renames; null when nothing changed. */
@@ -217,8 +291,8 @@ export function renameInDraftValues(
   let changed = false;
   const result = values.map((entry) => {
     if (entry.fieldId !== fieldId) return entry;
-    const next = renames.get(entry.value);
-    if (next === undefined) return entry;
+    const next = renameValue(entry.value, renames);
+    if (next === entry.value) return entry;
     changed = true;
     return { ...entry, value: next };
   });

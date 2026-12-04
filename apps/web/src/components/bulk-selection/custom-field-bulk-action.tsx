@@ -1,7 +1,9 @@
 import { ChevronLeft, SquarePen } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import CustomFieldValuePicker from "@/components/project/custom-field-value-picker";
+import CustomFieldValuePicker, {
+  pickerStaysOpen,
+} from "@/components/project/custom-field-value-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +14,7 @@ import {
 import useBulkSetCustomFieldValue from "@/hooks/mutations/custom-field/use-bulk-set-custom-field-value";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { isEditableType } from "@/lib/custom-field/values";
 import type { TaskPropertySlotProps } from "@/lib/task-property-slots";
 import { toast } from "@/lib/toast";
 
@@ -40,7 +43,10 @@ export default function CustomFieldBulkAction({
   const { data: fields } = useGetCustomFieldsByProject(projectId);
   const bulkSet = useBulkSetCustomFieldValue(projectId);
 
-  const list = (fields ?? []) as Field[];
+  // A formula is computed, so it is never offered for a bulk edit.
+  const list = ((fields ?? []) as Field[]).filter((candidate) =>
+    isEditableType(candidate.type),
+  );
   if (isCheckingPermissions || !canUpdateTasks() || list.length === 0) {
     return null;
   }
@@ -74,7 +80,10 @@ export default function CustomFieldBulkAction({
     }
   };
 
-  const isTyped = field?.type === "text" || field?.type === "number";
+  const isTyped =
+    field?.type === "text" || field?.type === "number" || field?.type === "url";
+  // Several options or people are toggled first, then applied together.
+  const isMulti = pickerStaysOpen(field?.type);
 
   return (
     <Popover open={open} onOpenChange={reset}>
@@ -86,7 +95,11 @@ export default function CustomFieldBulkAction({
       </PopoverTrigger>
       <PopoverContent
         align="center"
-        className={field?.type === "date" ? "w-auto p-0" : "w-56 p-0"}
+        className={
+          field?.type === "date" || field?.type === "datetime"
+            ? "w-auto p-0"
+            : "w-56 p-0"
+        }
       >
         {!field ? (
           <div className="max-h-64 overflow-y-auto py-1">
@@ -127,7 +140,13 @@ export default function CustomFieldBulkAction({
                 <Input
                   autoFocus
                   value={typed}
-                  type={field.type === "number" ? "number" : "text"}
+                  type={
+                    field.type === "number"
+                      ? "number"
+                      : field.type === "url"
+                        ? "url"
+                        : "text"
+                  }
                   placeholder={t("tasks:customFieldValue.placeholder")}
                   aria-label={t("tasks:customFieldValue.placeholder")}
                   onChange={(event) => setTyped(event.target.value)}
@@ -140,10 +159,30 @@ export default function CustomFieldBulkAction({
                   {t("tasks:customFieldBulk.apply")}
                 </Button>
               </form>
+            ) : isMulti ? (
+              <div>
+                <CustomFieldValuePicker
+                  field={field}
+                  value={typed}
+                  projectId={projectId}
+                  onSelect={setTyped}
+                />
+                <div className="border-border border-t p-2">
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    disabled={field.required && !typed}
+                    onClick={() => void apply(field, typed)}
+                  >
+                    {t("tasks:customFieldBulk.apply")}
+                  </Button>
+                </div>
+              </div>
             ) : (
               <CustomFieldValuePicker
                 field={field}
                 value=""
+                projectId={projectId}
                 onSelect={(value) => void apply(field, value)}
               />
             )}

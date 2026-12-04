@@ -17,6 +17,7 @@ import getCustomFieldsByProject from "./controllers/get-custom-fields-by-project
 import reorderCustomFields from "./controllers/reorder-custom-field";
 import setCustomFieldValue from "./controllers/set-custom-field-value";
 import updateCustomField from "./controllers/update-custom-field";
+import "./subscribers";
 import {
   bulkSetCustomFieldValueResponseSchema,
   customFieldDefinitionListSchema,
@@ -132,7 +133,8 @@ const createCustomFieldRoute = createRoute({
   path: "/",
   tags: ["Custom Fields"],
   summary: "Create custom field",
-  description: "Create a custom field definition for a project.",
+  description:
+    "Create a custom field definition for a project: text, number, date, dropdown, boolean, multi_select, person, url, datetime or formula. A formula field is computed for every task at once and whenever an input changes.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ project: ["update"] }),
@@ -258,7 +260,7 @@ const updateCustomFieldRoute = createRoute({
   tags: ["Custom Fields"],
   summary: "Update custom field",
   description:
-    "Rename a custom field, edit a dropdown's options or change the default value. The type and required flag can't change. Renaming an option moves every stored copy to the new text; removing one leaves tasks holding it untouched, and they keep the value until someone changes it.",
+    "Rename a custom field, edit a dropdown's or multi-select's options, change the default value or replace a formula. The type and required flag can't change. Renaming an option moves every stored copy to the new text; removing one leaves tasks holding it untouched, and they keep the value until someone changes it.",
   middleware: [
     workspaceAccess.fromCustomField("id", {
       notFoundMessage: "Custom field not found",
@@ -275,7 +277,7 @@ const updateCustomFieldRoute = createRoute({
   responses: {
     200: jsonResponse("The updated custom field", customFieldDefinitionSchema),
     400: errorResponse(
-      "Invalid body, options that are empty or repeated, a rename that doesn't fit the options, or an invalid default value",
+      "Invalid body, options that are empty or repeated, a rename that doesn't fit the options, an invalid default value or an invalid formula",
     ),
     403: errorResponse(
       "No workspace access, or missing project:update permission",
@@ -290,7 +292,8 @@ const deleteCustomFieldRoute = createRoute({
   path: "/{id}",
   tags: ["Custom Fields"],
   summary: "Delete custom field",
-  description: "Delete a custom field definition by ID.",
+  description:
+    "Delete a custom field definition by ID. A field a formula reads can't be deleted until that formula stops using it (400).",
   middleware: [
     workspaceAccess.fromCustomField("id"),
     requireWorkspacePermission({ project: ["update"] }),
@@ -298,6 +301,7 @@ const deleteCustomFieldRoute = createRoute({
   request: { params: customFieldIdParam },
   responses: {
     200: jsonResponse("The deleted custom field", customFieldDefinitionSchema),
+    400: errorResponse("A formula field still reads this field"),
     403: errorResponse(
       "No workspace access, or missing project:update permission",
     ),
@@ -325,7 +329,7 @@ const customField = apiRouter()
     ),
   )
   .openapi(createCustomFieldRoute, async (c) => {
-    const { projectId, name, type, required, defaultValue, options } =
+    const { projectId, name, type, required, defaultValue, options, formula } =
       c.req.valid("json");
 
     return c.json(
@@ -336,6 +340,7 @@ const customField = apiRouter()
         required,
         defaultValue,
         options,
+        formula,
       ),
       200,
     );

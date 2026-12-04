@@ -1,6 +1,12 @@
 import { type ReactElement, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CustomFieldValuePicker from "@/components/project/custom-field-value-picker";
+import CustomFieldValue, {
+  SafeLink,
+  usePersonName,
+} from "@/components/custom-field/custom-field-value";
+import CustomFieldValuePicker, {
+  pickerStaysOpen,
+} from "@/components/project/custom-field-value-picker";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -8,6 +14,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import useSetCustomFieldValue from "@/hooks/mutations/custom-field/use-set-custom-field-value";
+import { safeLinkHref } from "@/lib/custom-field/values";
 import {
   customFieldOptions,
   customFieldValueLabel,
@@ -52,7 +59,13 @@ function InlineValueEditor({
       autoFocus
       aria-label={label}
       value={draft}
-      type={field.type === "number" ? "number" : "text"}
+      type={
+        field.type === "number"
+          ? "number"
+          : field.type === "url"
+            ? "url"
+            : "text"
+      }
       className="h-8 rounded-none border-0 px-2 text-sm"
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
@@ -67,31 +80,38 @@ function InlineValueEditor({
   );
 }
 
-/** Closed value lists and dates pick from a popover. */
+/**
+ * Closed value lists, people and dates pick from a popover. Multi-select and
+ * person pickers save each toggle and stay open.
+ */
 function PickerEditor({
   field,
   value,
+  projectId,
   trigger,
   onSave,
 }: {
   field: Field;
   value: string;
+  projectId: string;
   trigger: ReactElement;
   onSave: (next: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const wide = field.type === "date" || field.type === "datetime";
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
       <PopoverContent
         align="start"
-        className={field.type === "date" ? "w-auto p-0" : "w-56 p-0"}
+        className={wide ? "w-auto p-0" : "w-56 p-0"}
       >
         <CustomFieldValuePicker
           field={{ ...field, options: customFieldOptions(field.options) }}
           value={value}
+          projectId={projectId}
           onSelect={(next) => {
-            setOpen(false);
+            if (!pickerStaysOpen(field.type)) setOpen(false);
             onSave(next);
           }}
         />
@@ -124,12 +144,20 @@ export default function CustomFieldCell({
   // biome-ignore lint/correctness/useExhaustiveDependencies: stored is the trigger
   useEffect(() => setPending(null), [stored]);
   const value = pending ?? stored;
-  const display = customFieldValueLabel(field?.type, value, t);
+  const personName = usePersonName(
+    field?.type === "person" ? row.projectId : null,
+  );
+  const display = customFieldValueLabel(field?.type, value, t, personName);
 
-  if (!field || !canEdit) {
+  // A formula is computed by the server, so it never edits in place.
+  if (!field || !canEdit || field.type === "formula") {
     return (
       <Plain>
-        <span className="truncate">{display}</span>
+        <CustomFieldValue
+          type={field?.type}
+          value={value}
+          projectId={row.projectId}
+        />
       </Plain>
     );
   }
@@ -165,6 +193,29 @@ export default function CustomFieldCell({
     );
   }
 
+  if (field.type === "url") {
+    // The address edits in place; the icon beside it opens it.
+    return (
+      <div className="flex min-w-0 items-center">
+        <div className="min-w-0 flex-1">
+          <InlineValueEditor
+            field={field}
+            value={value}
+            display={display}
+            onSave={save}
+          />
+        </div>
+        {safeLinkHref(value) && (
+          <SafeLink value={value} className="shrink-0 px-1.5">
+            <span className="sr-only">
+              {t("tasks:customFieldValue.openLink", { name: field.name })}
+            </span>
+          </SafeLink>
+        )}
+      </div>
+    );
+  }
+
   return (
     <LazyEditor
       display={
@@ -181,6 +232,7 @@ export default function CustomFieldCell({
         <PickerEditor
           field={field}
           value={value}
+          projectId={row.projectId}
           trigger={trigger}
           onSave={save}
         />

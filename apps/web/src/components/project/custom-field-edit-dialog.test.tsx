@@ -16,6 +16,17 @@ vi.mock("react-i18next", async (importOriginal) => ({
 vi.mock("@/hooks/mutations/custom-field/use-update-custom-field", () => ({
   default: () => ({ mutateAsync, isPending: false }),
 }));
+vi.mock(
+  "@/hooks/queries/custom-field/use-get-custom-fields-by-project",
+  () => ({
+    default: () => ({
+      data: [
+        { id: "qty", name: "Quantity", type: "number" },
+        { id: "cost", name: "Unit cost", type: "number" },
+      ],
+    }),
+  }),
+);
 vi.mock("@/lib/toast", () => ({
   toast: { success: toastSuccess, error: toastError },
 }));
@@ -163,5 +174,106 @@ describe("CustomFieldEditDialog", () => {
 
     await vi.waitFor(() => expect(toastError).toHaveBeenCalledWith("Nope"));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("renames a multi-select option inside its default", async () => {
+    const onClose = vi.fn();
+    render(
+      <CustomFieldEditDialog
+        field={{
+          ...dropdown,
+          type: "multi_select",
+          options: ["Alpha", "Beta", "Gamma"],
+          defaultValue: '["Beta","Gamma"]',
+        }}
+        onClose={onClose}
+      />,
+    );
+    const [, beta, gamma] = optionInputs();
+    fireEvent.change(beta as HTMLElement, { target: { value: "Bravo" } });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `settings:customFields.removeOption: ${(gamma as HTMLInputElement).value}`,
+      }),
+    );
+    save();
+
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith({
+      id: "f1",
+      name: "Stage",
+      defaultValue: '["Bravo"]',
+      options: ["Alpha", "Bravo"],
+      renamedOptions: [{ from: "Beta", to: "Bravo" }],
+    });
+  });
+
+  it("offers no default for a person field", async () => {
+    const onClose = vi.fn();
+    render(
+      <CustomFieldEditDialog
+        field={{
+          ...dropdown,
+          type: "person",
+          options: null,
+          defaultValue: null,
+        }}
+        onClose={onClose}
+      />,
+    );
+    expect(screen.queryByText("settings:customFields.defaultLabel")).toBeNull();
+    save();
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith({ id: "f1", name: "Stage" });
+  });
+
+  it("rewrites a formula, and leaves it alone when untouched", async () => {
+    const formulaField: CustomFieldDefinition = {
+      ...dropdown,
+      type: "formula",
+      options: null,
+      defaultValue: null,
+      formula: {
+        result: "number",
+        expression: {
+          type: "arithmetic",
+          op: "multiply",
+          left: { type: "field", fieldId: "qty" },
+          right: { type: "field", fieldId: "cost" },
+        },
+      },
+    };
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <CustomFieldEditDialog field={formulaField} onClose={onClose} />,
+    );
+    const input = screen.getByLabelText(
+      "settings:customFields.formula.expression",
+    );
+    expect(input).toHaveValue("[Quantity] * [Unit cost]");
+    save();
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenLastCalledWith({ id: "f1", name: "Stage" });
+    unmount();
+
+    render(<CustomFieldEditDialog field={formulaField} onClose={onClose} />);
+    fireEvent.change(
+      screen.getByLabelText("settings:customFields.formula.expression"),
+      { target: { value: "[Quantity] - 1" } },
+    );
+    save();
+    await vi.waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(2));
+    expect(mutateAsync).toHaveBeenLastCalledWith({
+      id: "f1",
+      name: "Stage",
+      formula: {
+        expression: {
+          type: "arithmetic",
+          op: "subtract",
+          left: { type: "field", fieldId: "qty" },
+          right: { type: "number", value: 1 },
+        },
+      },
+    });
   });
 });

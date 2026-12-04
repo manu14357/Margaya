@@ -1,16 +1,21 @@
 import { format, isValid, parseISO } from "date-fns";
 import {
+  CalendarClock,
   CalendarIcon,
   CheckSquare,
   GripVertical,
   Hash,
+  Link2,
   List,
+  ListChecks,
   Pencil,
   Plus,
+  Sigma,
   Trash2,
   Type,
+  UserRound,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -37,12 +42,27 @@ import useCreateCustomField from "@/hooks/mutations/custom-field/use-create-cust
 import useDeleteCustomField from "@/hooks/mutations/custom-field/use-delete-custom-field";
 import { useReorderCustomFields } from "@/hooks/mutations/custom-field/use-reorder-custom-field";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
+import {
+  emptyDraft,
+  expressionOfDraft,
+  type FormulaDraft,
+  formulaInputs,
+  readFormula,
+} from "@/lib/custom-field/formula";
+import {
+  allowsDefault,
+  type CustomFieldType,
+  datetimeFromLocalInput,
+  datetimeToLocalInput,
+  hasOptions,
+} from "@/lib/custom-field/values";
 import { formatDateMedium } from "@/lib/format";
+import { customFieldValueLabel } from "@/lib/task-query/custom-field-value";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import CustomFieldEditDialog from "./custom-field-edit-dialog";
-
-type CustomFieldType = "text" | "number" | "date" | "dropdown" | "boolean";
+import CustomFieldValuePicker from "./custom-field-value-picker";
+import FormulaBuilder, { formulaSummary } from "./formula-builder";
 
 export type CustomFieldDefinition = {
   id: string;
@@ -52,6 +72,8 @@ export type CustomFieldDefinition = {
   required: boolean;
   defaultValue: string | null;
   options: string[] | null;
+  /** A formula field's definition; null for every other type. */
+  formula?: unknown;
   position: number;
   createdAt: string;
   updatedAt: string;
@@ -64,9 +86,32 @@ const CUSTOM_FIELD_TYPES: Array<{
   { value: "text", icon: Type },
   { value: "number", icon: Hash },
   { value: "date", icon: CalendarIcon },
+  { value: "datetime", icon: CalendarClock },
   { value: "dropdown", icon: List },
+  { value: "multi_select", icon: ListChecks },
   { value: "boolean", icon: CheckSquare },
+  { value: "person", icon: UserRound },
+  { value: "url", icon: Link2 },
+  { value: "formula", icon: Sigma },
 ];
+
+/** The settings copy of each type, as static keys. */
+export const CUSTOM_FIELD_TYPE_LABELS: Record<string, string> = {
+  text: "settings:customFields.types.text",
+  number: "settings:customFields.types.number",
+  date: "settings:customFields.types.date",
+  datetime: "settings:customFields.types.datetime",
+  dropdown: "settings:customFields.types.dropdown",
+  multi_select: "settings:customFields.types.multi_select",
+  boolean: "settings:customFields.types.boolean",
+  person: "settings:customFields.types.person",
+  url: "settings:customFields.types.url",
+  formula: "settings:customFields.types.formula",
+};
+
+function typeLabelKey(type: string): string {
+  return CUSTOM_FIELD_TYPE_LABELS[type] ?? "settings:customFields.types.text";
+}
 
 type CustomFieldEditorProps = {
   projectId: string;
@@ -94,6 +139,9 @@ export default function CustomFieldEditor({
   const [required, setRequired] = useState(false);
   const [defaultValue, setDefaultValue] = useState("");
   const [optionsText, setOptionsText] = useState("");
+  const [formulaDraft, setFormulaDraft] = useState<FormulaDraft>(() =>
+    emptyDraft("addDays"),
+  );
   const [deletingFieldId, setDeletingFieldId] = useState<string | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
   const editingField = customFields.find(
@@ -118,25 +166,42 @@ export default function CustomFieldEditor({
     setPendingFields(null);
   }, []);
 
+  const formulaFields = useMemo(
+    () =>
+      customFields.map(({ id, name: fieldName, type: fieldType }) => ({
+        id,
+        name: fieldName,
+        type: fieldType,
+      })),
+    [customFields],
+  );
+  const formulaParse =
+    type === "formula"
+      ? expressionOfDraft(formulaDraft, formulaInputs(formulaFields).numbers)
+      : null;
+
   async function handleCreate() {
     try {
       if (!name.trim()) return;
+      if (formulaParse && !formulaParse.ok) return;
 
-      const options =
-        type === "dropdown"
-          ? optionsText
-              .split(",")
-              .map((v) => v.trim())
-              .filter(Boolean)
-          : undefined;
+      const options = hasOptions(type)
+        ? optionsText
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+        : undefined;
 
       await createCustomField({
         projectId,
         name: name.trim(),
         type,
-        required,
-        defaultValue: defaultValue || undefined,
+        required: allowsDefault(type) ? required : false,
+        defaultValue: (allowsDefault(type) && defaultValue) || undefined,
         options,
+        ...(formulaParse?.ok
+          ? { formula: { expression: formulaParse.expression } }
+          : {}),
       });
 
       setName("");
@@ -144,6 +209,7 @@ export default function CustomFieldEditor({
       setRequired(false);
       setDefaultValue("");
       setOptionsText("");
+      setFormulaDraft(emptyDraft("addDays"));
 
       toast.success(t("settings:customFields.createSuccess"));
     } catch (error) {
@@ -278,7 +344,10 @@ export default function CustomFieldEditor({
   };
 
   const hasExtraInput =
-    type === "dropdown" || type === "date" || type === "boolean";
+    hasOptions(type) ||
+    type === "date" ||
+    type === "datetime" ||
+    type === "boolean";
 
   const dropdownOptions = optionsText
     .split(",")
@@ -335,14 +404,27 @@ export default function CustomFieldEditor({
                       {field.name}
                     </span>
                     <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                      {t(`settings:customFields.types.${field.type}`)}
+                      {t(typeLabelKey(field.type))}
                     </span>
+                    {field.type === "formula" &&
+                      (() => {
+                        const formula = readFormula(field);
+                        return formula ? (
+                          <span className="truncate font-mono text-xs text-muted-foreground">
+                            {formulaSummary(
+                              formula.expression,
+                              formulaFields,
+                              t,
+                            )}
+                          </span>
+                        ) : null;
+                      })()}
                     {field.required && (
                       <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                         {t("settings:customFields.required")}
                       </span>
                     )}
-                    {field.type === "dropdown" && field.options?.length ? (
+                    {hasOptions(field.type) && field.options?.length ? (
                       <HoverCard>
                         <HoverCardTrigger asChild>
                           <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground cursor-pointer hover:bg-muted/80 transition-colors">
@@ -380,7 +462,11 @@ export default function CustomFieldEditor({
                       <span className="truncate text-xs text-muted-foreground">
                         {t("settings:customFields.defaultLabel")}:{" "}
                         <span className="text-foreground">
-                          {field.defaultValue}
+                          {customFieldValueLabel(
+                            field.type,
+                            field.defaultValue,
+                            t,
+                          )}
                         </span>
                       </span>
                     )}
@@ -417,7 +503,7 @@ export default function CustomFieldEditor({
         )}
       </div>
 
-      <div className="flex items-center gap-2 w-full">
+      <div className="flex flex-wrap items-center gap-2 w-full">
         <Popover>
           <PopoverTrigger asChild>
             <Button
@@ -426,6 +512,7 @@ export default function CustomFieldEditor({
               size="sm"
               className="h-8 w-8 p-0 shrink-0"
               title={t("settings:customFields.typePlaceholder")}
+              aria-label={`${t("settings:customFields.typePlaceholder")}: ${t(typeLabelKey(type))}`}
             >
               <CurrentIcon className="h-4 w-4" />
             </Button>
@@ -440,7 +527,11 @@ export default function CustomFieldEditor({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setType(item.value)}
+                    onClick={() => {
+                      setType(item.value);
+                      setDefaultValue("");
+                      if (!allowsDefault(item.value)) setRequired(false);
+                    }}
                     className={cn(
                       "w-full justify-start gap-2 text-sm rounded-sm",
                       type === item.value &&
@@ -462,16 +553,19 @@ export default function CustomFieldEditor({
           placeholder={t("settings:customFields.namePlaceholder")}
           className={cn(
             "h-8 text-sm",
-            hasExtraInput ? "w-32 flex-[2_0_0]" : "flex-1",
+            // The minimum width lets the row wrap on a phone instead of
+            // squeezing the name to a few letters.
+            hasExtraInput ? "w-32 min-w-32 flex-[2_0_0]" : "min-w-32 flex-1",
           )}
         />
 
-        {type === "dropdown" && (
+        {hasOptions(type) && (
           <Input
             value={optionsText}
+            aria-label={t("settings:customFields.optionsPlaceholder")}
             onChange={(e) => setOptionsText(e.target.value)}
             placeholder={t("settings:customFields.optionsPlaceholder")}
-            className="h-8 text-sm w-48 flex-[2_0_0]"
+            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
           />
         )}
 
@@ -481,7 +575,7 @@ export default function CustomFieldEditor({
               <Button
                 variant="outline"
                 className={cn(
-                  "h-8 w-48 flex-[2_0_0] justify-start bg-background text-left text-sm font-normal",
+                  "h-8 w-48 min-w-32 flex-[2_0_0] justify-start bg-background text-left text-sm font-normal",
                   !defaultValue && "text-muted-foreground",
                 )}
               >
@@ -513,7 +607,7 @@ export default function CustomFieldEditor({
             value={defaultValue ?? "false"}
             onValueChange={(value) => setDefaultValue(value as string)}
           >
-            <SelectTrigger className="h-8 w-48 flex-[2_0_0] text-sm">
+            <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm">
               <SelectValue
                 placeholder={t("settings:customFields.defaultValuePlaceholder")}
               />
@@ -531,7 +625,7 @@ export default function CustomFieldEditor({
             onValueChange={(value) => setDefaultValue(value as string)}
             disabled={dropdownOptions.length === 0}
           >
-            <SelectTrigger className="h-8 w-48 flex-[2_0_0] text-sm disabled:opacity-50">
+            <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm disabled:opacity-50">
               <SelectValue
                 placeholder={
                   dropdownOptions.length === 0
@@ -554,26 +648,78 @@ export default function CustomFieldEditor({
               ))}
             </SelectContent>
           </Select>
-        ) : type === "number" ? (
+        ) : type === "multi_select" ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={dropdownOptions.length === 0}
+                className={cn(
+                  "h-8 w-48 min-w-32 flex-[2_0_0] justify-start truncate bg-background text-left text-sm font-normal",
+                  !defaultValue && "text-muted-foreground",
+                )}
+              >
+                <span className="truncate">
+                  {defaultValue
+                    ? customFieldValueLabel(type, defaultValue, t)
+                    : t("settings:customFields.defaultValuePlaceholder")}
+                </span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-56 p-0" align="start">
+              <CustomFieldValuePicker
+                field={{
+                  type,
+                  required: false,
+                  options: dropdownOptions,
+                }}
+                value={defaultValue}
+                onSelect={setDefaultValue}
+              />
+            </PopoverContent>
+          </Popover>
+        ) : type === "datetime" ? (
+          <Input
+            type="datetime-local"
+            value={datetimeToLocalInput(defaultValue)}
+            aria-label={t("settings:customFields.defaultValuePlaceholder")}
+            onChange={(e) =>
+              setDefaultValue(datetimeFromLocalInput(e.target.value))
+            }
+            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
+          />
+        ) : !allowsDefault(type) ? null : type === "number" ? (
           <Input
             value={defaultValue}
             type="number"
             onChange={(e) => setDefaultValue(e.target.value)}
             placeholder={t("settings:customFields.defaultValuePlaceholder")}
-            className="h-8 text-sm w-48 flex-[2_0_0]"
+            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
           />
         ) : (
           type !== "date" && (
             <Input
               value={defaultValue}
+              type={type === "url" ? "url" : "text"}
               onChange={(e) => setDefaultValue(e.target.value)}
-              placeholder={t("settings:customFields.defaultValuePlaceholder")}
-              className="h-8 text-sm w-48 flex-[2_0_0]"
+              placeholder={
+                type === "url"
+                  ? "https://"
+                  : t("settings:customFields.defaultValuePlaceholder")
+              }
+              aria-label={t("settings:customFields.defaultValuePlaceholder")}
+              className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
             />
           )
         )}
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div
+          className={cn(
+            "flex items-center gap-2 shrink-0",
+            !allowsDefault(type) && "hidden",
+          )}
+        >
           <Checkbox
             id="required-field"
             checked={required}
@@ -596,8 +742,9 @@ export default function CustomFieldEditor({
           disabled={
             !name.trim() ||
             savingField ||
-            (type === "dropdown" && !optionsText.trim()) ||
-            (required && !defaultValue)
+            (hasOptions(type) && !optionsText.trim()) ||
+            (required && !defaultValue) ||
+            Boolean(formulaParse && !formulaParse.ok)
           }
           className="h-8 gap-1 shrink-0"
         >
@@ -605,6 +752,15 @@ export default function CustomFieldEditor({
           {t("settings:customFields.addButton")}
         </Button>
       </div>
+
+      {type === "formula" && (
+        <FormulaBuilder
+          fields={formulaFields}
+          draft={formulaDraft}
+          onDraftChange={setFormulaDraft}
+          error={formulaParse && !formulaParse.ok ? formulaParse.error : null}
+        />
+      )}
 
       {editingField && (
         <CustomFieldEditDialog
