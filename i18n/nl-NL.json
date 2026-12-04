@@ -25128,6 +25128,7 @@
 			"deleteDescription": "Taken verliezen hun koppeling ermee en items erin gaan naar het hoogste niveau. De taken zelf blijven bewaard."
 		},
 		"picker": {
+			"rowLabel": "Bedrijfsmiddelen",
 			"label": "Bedrijfsmiddelen en locaties",
 			"add": "Bedrijfsmiddel toevoegen",
 			"chip": "Bedrijfsmiddel",

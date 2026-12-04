@@ -25128,6 +25128,7 @@
 			"deleteDescription": "Tapşırıqlar onunla əlaqəni itirir, içindəki elementlər isə ən yuxarı səviyyəyə köçür. Tapşırıqların özləri saxlanılır."
 		},
 		"picker": {
+			"rowLabel": "Aktivlər",
 			"label": "Aktivlər və yerlər",
 			"add": "Aktiv əlavə et",
 			"chip": "Aktiv",

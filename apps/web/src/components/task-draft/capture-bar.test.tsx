@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   setRecurrence: vi.fn(),
   canUpdateTasks: true,
   toastError: vi.fn(),
+  toastSuccess: vi.fn(),
 }));
 
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
@@ -58,7 +59,7 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 vi.mock("@/lib/toast", () => ({
-  toast: { success: vi.fn(), error: mocks.toastError },
+  toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
   default: () => ({ mutateAsync: mocks.createTask }),
@@ -121,6 +122,28 @@ function renderBar() {
 }
 
 describe("CaptureBar", () => {
+  it("leaves labels and repeats to the outbox for a task created offline", async () => {
+    // A queued task has a local outbox id until it syncs.
+    mocks.createTask.mockResolvedValue({ id: "outbox:q1" });
+    const input = renderBar();
+
+    fireEvent.change(input, {
+      target: { value: "Count stock #bug every monday" },
+    });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith("offline:queued.task"),
+    );
+
+    expect(mocks.createTask.mock.calls[0][0]).toMatchObject({
+      offlineLabels: [{ name: "Bug", color: "red" }],
+      workspaceId: "w1",
+    });
+    expect(mocks.createLabel).not.toHaveBeenCalled();
+    expect(mocks.setRecurrence).not.toHaveBeenCalled();
+    expect(mocks.runSlots).not.toHaveBeenCalled();
+  });
+
   it("shows the parsed tokens as chips and creates the task on Enter", async () => {
     mocks.createTask.mockResolvedValue({ id: "t1" });
     mocks.createLabel.mockResolvedValue({});

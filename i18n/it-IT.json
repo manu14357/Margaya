@@ -25421,6 +25421,7 @@
 			"deleteDescription": "Le attività perdono il collegamento e gli elementi al suo interno passano al livello principale. Le attività vengono conservate."
 		},
 		"picker": {
+			"rowLabel": "Asset",
 			"label": "Asset e ubicazioni",
 			"add": "Aggiungi asset",
 			"chip": "Asset",

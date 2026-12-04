@@ -614,6 +614,7 @@ function ActionRow({
             values={action.roles ?? []}
             options={roles}
             label={t(`${K}.editor.roles`)}
+            showLabel
             disabled={disabled}
             onChange={(values) =>
               set({ roles: values as (typeof NOTIFY_ROLES)[number][] })
@@ -623,6 +624,7 @@ function ActionRow({
             values={action.userIds ?? []}
             options={options.people}
             label={t(`${K}.editor.people`)}
+            showLabel
             disabled={disabled}
             onChange={(userIds) => set({ userIds })}
           />
@@ -630,6 +632,7 @@ function ActionRow({
             values={action.workspaceRoles ?? []}
             options={workspaceRoles}
             label={t(`${K}.editor.workspaceRoles`)}
+            showLabel
             disabled={disabled}
             onChange={(values) =>
               set({ workspaceRoles: values.length ? values : undefined })

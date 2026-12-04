@@ -25421,6 +25421,7 @@
 			"deleteDescription": "Les tâches perdent leur lien vers cet élément et les éléments qu'il contient passent au niveau supérieur. Les tâches elles-mêmes sont conservées."
 		},
 		"picker": {
+			"rowLabel": "Équipements",
 			"label": "Équipements et emplacements",
 			"add": "Ajouter un équipement",
 			"chip": "Équipement",

@@ -25714,6 +25714,7 @@
 			"deleteDescription": "Zadania stracą powiązanie z tą pozycją, a pozycje w jej wnętrzu przejdą na najwyższy poziom. Same zadania zostaną zachowane."
 		},
 		"picker": {
+			"rowLabel": "Zasoby",
 			"label": "Zasoby i lokalizacje",
 			"add": "Dodaj zasób",
 			"chip": "Zasób",

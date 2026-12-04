@@ -691,12 +691,30 @@ async function prefetchProject(
       queryFn: () => getActiveWorkspaceUsers({ workspaceId }),
       staleTime,
     }),
-    client.prefetchQuery({
-      queryKey: ["inspections", "checklists", projectId, false],
-      queryFn: () => listChecklists(projectId),
-      staleTime,
-    }),
+    // Inspection routes answer 403 while the feature is off, so skip them
+    // for a project the cache already knows has it off.
+    inspectionsOff(client, workspaceId, projectId)
+      ? Promise.resolve()
+      : client.prefetchQuery({
+          queryKey: ["inspections", "checklists", projectId, false],
+          queryFn: () => listChecklists(projectId),
+          staleTime,
+        }),
   ]);
+}
+
+function inspectionsOff(
+  client: QueryClient,
+  workspaceId: string,
+  projectId: string,
+) {
+  type Features = { id?: string; inspectionsEnabled?: boolean | null };
+  const project =
+    client.getQueryData<Features>(["projects", workspaceId, projectId]) ??
+    client
+      .getQueryData<Features[]>(["projects", workspaceId])
+      ?.find?.((candidate) => candidate.id === projectId);
+  return project?.inspectionsEnabled === false;
 }
 
 /**

@@ -25128,6 +25128,7 @@
 			"deleteDescription": "Görevler ona olan bağlantılarını kaybeder ve içindeki öğeler en üst seviyeye taşınır. Görevlerin kendisi korunur."
 		},
 		"picker": {
+			"rowLabel": "Varlıklar",
 			"label": "Varlıklar ve konumlar",
 			"add": "Varlık ekle",
 			"chip": "Varlık",

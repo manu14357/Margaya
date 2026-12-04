@@ -64,6 +64,7 @@ export function MultiPicker({
   options,
   label,
   emptyLabel,
+  showLabel,
   disabled,
   onChange,
 }: {
@@ -72,6 +73,8 @@ export function MultiPicker({
   label: string;
   /** Shown when nothing is chosen (e.g. "Any"). */
   emptyLabel?: string;
+  /** Shows the label before the chips, for rows of pickers. */
+  showLabel?: boolean;
   disabled?: boolean;
   onChange: (values: string[]) => void;
 }) {
@@ -81,6 +84,9 @@ export function MultiPicker({
     options.find((option) => option.id === id)?.name ?? id;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
+      {showLabel && (
+        <span className="text-muted-foreground text-xs">{label}</span>
+      )}
       {values.length === 0 && emptyLabel && (
         <span className="text-muted-foreground text-xs">{emptyLabel}</span>
       )}

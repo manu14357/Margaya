@@ -24838,6 +24838,7 @@
 			"deleteDescription": "Các công việc mất liên kết với nó và các mục bên trong sẽ chuyển lên cấp cao nhất. Bản thân công việc vẫn được giữ."
 		},
 		"picker": {
+			"rowLabel": "Tài sản",
 			"label": "Tài sản và vị trí",
 			"add": "Thêm tài sản",
 			"chip": "Tài sản",

@@ -25421,6 +25421,7 @@
 			"deleteDescription": "As tarefas perdem o vínculo com ele e os itens dentro dele passam para o nível superior. As tarefas em si são mantidas."
 		},
 		"picker": {
+			"rowLabel": "Ativos",
 			"label": "Ativos e locais",
 			"add": "Adicionar ativo",
 			"chip": "Ativo",

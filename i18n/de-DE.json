@@ -25128,6 +25128,7 @@
 			"deleteDescription": "Aufgaben verlieren ihre Verknüpfung dazu, und enthaltene Einträge wandern auf die oberste Ebene. Die Aufgaben selbst bleiben erhalten."
 		},
 		"picker": {
+			"rowLabel": "Anlagen",
 			"label": "Anlagen und Standorte",
 			"add": "Anlage hinzufügen",
 			"chip": "Anlage",
