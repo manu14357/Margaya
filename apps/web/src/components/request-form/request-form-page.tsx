@@ -1,8 +1,7 @@
-import { CheckCircle2, Link2Off } from "lucide-react";
+import { CheckCircle2, Link2Off, Lock, MapPin } from "lucide-react";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
-import { MargayaBranding } from "@/components/public-project/margaya-branding";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { GoHomeButton } from "@/components/ui/error-display";
@@ -20,26 +19,33 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PublicIntakeForm } from "@/fetchers/intake-sources/intake-sources";
 import { useSubmitPublicIntakeForm } from "@/hooks/mutations/intake-sources/use-intake-source-mutations";
 import { usePublicIntakeForm } from "@/hooks/queries/intake-sources/use-intake-sources";
+import {
+  datetimeFromLocalInput,
+  datetimeToLocalInput,
+  parseMultiValue,
+  safeLinkHref,
+  toggleMultiValue,
+} from "@/lib/custom-field/values";
 import { HttpError } from "@/lib/http-error";
-import { missingRequestFields } from "@/lib/request-form";
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-dvh w-full flex-col bg-background">
-      <main className="flex flex-1 justify-center px-4 py-10">
-        <div className="w-full max-w-xl">{children}</div>
-      </main>
-      <footer className="flex justify-center px-4 py-4 text-muted-foreground text-xs">
-        <MargayaBranding />
-      </footer>
-    </div>
-  );
-}
+import {
+  missingRequestFields,
+  prefilledCustomValues,
+} from "@/lib/request-form";
+import { FormFilesField } from "./form-files-field";
+import { Shell } from "./public-form-shell";
+import { StatusLinkCard } from "./status-link-card";
 
 /** The public request form (#8): no sign-in, no workspace data. */
-export default function RequestFormPage({ token }: { token: string }) {
+export default function RequestFormPage({
+  token,
+  preset,
+}: {
+  token: string;
+  /** A prefilled link's id, from a QR label. */
+  preset?: string;
+}) {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = usePublicIntakeForm(token);
+  const { data, isLoading, isError } = usePublicIntakeForm(token, preset);
 
   if (isLoading) {
     return (
@@ -79,7 +85,7 @@ export default function RequestFormPage({ token }: { token: string }) {
 
   return (
     <Shell>
-      <RequestForm token={token} form={data} />
+      <RequestForm token={token} presetId={preset} form={data} />
     </Shell>
   );
 }
@@ -91,16 +97,39 @@ type Values = {
   name: string;
   custom: Record<string, string>;
   website: string;
+  wantsUpdates: boolean;
+  updatesEmail: string;
 };
+
+type Sent = {
+  message: string;
+  statusPath: string | null;
+  filesMissing: boolean;
+};
+
+function blankValues(form: PublicIntakeForm): Values {
+  return {
+    title: "",
+    description: "",
+    email: "",
+    name: "",
+    custom: prefilledCustomValues(form.preset),
+    website: "",
+    wantsUpdates: false,
+    updatesEmail: "",
+  };
+}
 
 function RequestForm({
   token,
+  presetId,
   form,
 }: {
   token: string;
+  presetId?: string;
   form: PublicIntakeForm;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const submit = useSubmitPublicIntakeForm(token);
   const shownAt = useRef(Date.now());
   const ids = {
@@ -110,18 +139,15 @@ function RequestForm({
     name: useId(),
     website: useId(),
     error: useId(),
+    updates: useId(),
+    updatesEmail: useId(),
   };
-  const [values, setValues] = useState<Values>({
-    title: "",
-    description: "",
-    email: "",
-    name: "",
-    custom: {},
-    website: "",
-  });
+  const [values, setValues] = useState<Values>(() => blankValues(form));
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<string | null>(null);
+  const [sent, setSent] = useState<Sent | null>(null);
   const heading = form.title ?? t("intake:publicForm.defaultTitle");
+  const locked = new Set(form.preset?.lockedFieldIds ?? []);
 
   const setCustom = (id: string, value: string) =>
     setValues((current) => ({
@@ -131,27 +157,53 @@ function RequestForm({
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const missing = missingRequestFields(form, values);
+    const missing = missingRequestFields(form, {
+      ...values,
+      fileCount: files.length,
+    });
     if (missing.length > 0) {
-      setError(t("intake:publicForm.missing"));
+      setError(
+        missing.includes("photos")
+          ? t("intake:publicForm.photoMissing")
+          : missing.includes("updatesEmail")
+            ? t("intake:publicForm.updatesEmailMissing")
+            : t("intake:publicForm.missing"),
+      );
       return;
     }
     setError(null);
     try {
       const result = await submit.mutateAsync({
-        title: values.title,
-        description: values.description || undefined,
-        email: values.email || undefined,
-        name: values.name || undefined,
-        customFields: values.custom,
-        website: values.website || undefined,
-        elapsedMs: Date.now() - shownAt.current,
+        submission: {
+          title: values.title,
+          description: values.description || undefined,
+          email: values.email || undefined,
+          name: values.name || undefined,
+          customFields: values.custom,
+          website: values.website || undefined,
+          elapsedMs: Date.now() - shownAt.current,
+          preset: form.preset ? presetId : undefined,
+          wantsUpdates: values.wantsUpdates || undefined,
+          updatesEmail:
+            values.wantsUpdates && form.fields.email === "off"
+              ? values.updatesEmail
+              : undefined,
+          locale: i18n.language,
+        },
+        files,
       });
-      setSent(result.confirmationMessage ?? t("intake:publicForm.sentBody"));
+      setSent({
+        message: result.confirmationMessage ?? t("intake:publicForm.sentBody"),
+        statusPath: result.statusPath,
+        filesMissing: result.filesSaved < files.length,
+      });
     } catch (caught) {
       if (caught instanceof HttpError && caught.status === 429) {
         setError(t("intake:publicForm.tooMany"));
-      } else if (caught instanceof HttpError && caught.status === 400) {
+      } else if (
+        caught instanceof HttpError &&
+        (caught.status === 400 || caught.status === 413)
+      ) {
         setError(caught.message || t("intake:publicForm.failed"));
       } else {
         setError(t("intake:publicForm.failed"));
@@ -174,20 +226,20 @@ function RequestForm({
           className="whitespace-pre-line text-muted-foreground text-sm"
           role="status"
         >
-          {sent}
+          {sent.message}
         </p>
+        {sent.filesMissing && (
+          <p className="text-sm" role="alert">
+            {t("intake:publicForm.filesPartial")}
+          </p>
+        )}
+        {sent.statusPath && <StatusLinkCard path={sent.statusPath} />}
         <Button
           variant="outline"
           size="sm"
           onClick={() => {
-            setValues({
-              title: "",
-              description: "",
-              email: "",
-              name: "",
-              custom: {},
-              website: "",
-            });
+            setValues(blankValues(form));
+            setFiles([]);
             shownAt.current = Date.now();
             setSent(null);
           }}
@@ -205,6 +257,12 @@ function RequestForm({
       <PageTitle title={heading} />
       <div className="space-y-1.5">
         <h1 className="font-heading font-semibold text-2xl">{heading}</h1>
+        {form.preset && (
+          <p className="flex items-center gap-1.5 font-medium text-sm">
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
+            {t("intake:publicForm.presetFor", { name: form.preset.name })}
+          </p>
+        )}
         {form.intro && (
           <p className="whitespace-pre-line text-muted-foreground text-sm">
             {form.intro}
@@ -254,9 +312,20 @@ function RequestForm({
           key={field.id}
           field={field}
           value={values.custom[field.id] ?? ""}
+          locked={locked.has(field.id)}
           onChange={(value) => setCustom(field.id, value)}
         />
       ))}
+
+      {form.photos.mode !== "off" && (
+        <FormFilesField
+          files={files}
+          onChange={setFiles}
+          required={form.photos.mode === "required"}
+          maxFiles={form.photos.maxFiles}
+          maxBytes={form.photos.maxFileBytes}
+        />
+      )}
 
       {form.fields.name !== "off" && (
         <div className="space-y-1.5">
@@ -300,6 +369,52 @@ function RequestForm({
         </div>
       )}
 
+      {form.reporterUpdates && (
+        <div className="space-y-2">
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id={ids.updates}
+              className="mt-0.5"
+              checked={values.wantsUpdates}
+              aria-describedby={`${ids.updates}-hint`}
+              onCheckedChange={(checked) =>
+                setValues((v) => ({ ...v, wantsUpdates: checked === true }))
+              }
+            />
+            <div className="space-y-0.5">
+              <Label htmlFor={ids.updates}>
+                {t("intake:publicForm.updatesLabel")}
+              </Label>
+              <p
+                id={`${ids.updates}-hint`}
+                className="text-muted-foreground text-xs"
+              >
+                {t("intake:publicForm.updatesHint")}
+              </p>
+            </div>
+          </div>
+          {values.wantsUpdates && form.fields.email === "off" && (
+            <div className="space-y-1.5 pl-6">
+              <Label htmlFor={ids.updatesEmail}>
+                {t("intake:publicForm.updatesEmailLabel")}
+                <span aria-hidden="true"> *</span>
+              </Label>
+              <Input
+                id={ids.updatesEmail}
+                type="email"
+                autoComplete="email"
+                maxLength={320}
+                required
+                value={values.updatesEmail}
+                onChange={(event) =>
+                  setValues((v) => ({ ...v, updatesEmail: event.target.value }))
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {/* A spam trap: hidden from people and assistive tech, bots fill it. */}
       <div
         aria-hidden="true"
@@ -340,10 +455,13 @@ function RequestForm({
 function CustomFieldInput({
   field,
   value,
+  locked,
   onChange,
 }: {
   field: PublicIntakeForm["customFields"][number];
   value: string;
+  /** Set by a prefilled link: shown, not editable. */
+  locked: boolean;
   onChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
@@ -355,6 +473,31 @@ function CustomFieldInput({
     </Label>
   );
 
+  if (locked) {
+    return (
+      <div className="space-y-1.5">
+        {label}
+        <div className="flex items-center gap-2">
+          <Input
+            id={id}
+            readOnly
+            aria-readonly="true"
+            aria-describedby={`${id}-locked`}
+            value={value}
+            className="bg-muted"
+          />
+          <Lock
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </div>
+        <p id={`${id}-locked`} className="text-muted-foreground text-xs">
+          {t("intake:publicForm.lockedHint")}
+        </p>
+      </div>
+    );
+  }
+
   if (field.type === "boolean") {
     return (
       <div className="flex items-center gap-2">
@@ -364,6 +507,81 @@ function CustomFieldInput({
           onCheckedChange={(checked) => onChange(checked ? "true" : "")}
         />
         {label}
+      </div>
+    );
+  }
+
+  const type: string = field.type;
+
+  if (type === "multi_select") {
+    const options = field.options ?? [];
+    const chosen = parseMultiValue(value);
+    return (
+      <fieldset className="space-y-1.5">
+        <legend className="mb-1.5 font-medium text-sm">
+          {field.name}
+          {field.required && <span aria-hidden="true"> *</span>}
+        </legend>
+        {options.map((option) => {
+          const optionId = `${id}-${options.indexOf(option)}`;
+          return (
+            <div key={option} className="flex items-center gap-2">
+              <Checkbox
+                id={optionId}
+                checked={chosen.includes(option)}
+                onCheckedChange={() =>
+                  onChange(toggleMultiValue(value, option, options))
+                }
+              />
+              <Label htmlFor={optionId} className="font-normal">
+                {option}
+              </Label>
+            </div>
+          );
+        })}
+      </fieldset>
+    );
+  }
+
+  if (type === "datetime") {
+    return (
+      <div className="space-y-1.5">
+        {label}
+        <Input
+          id={id}
+          type="datetime-local"
+          required={field.required}
+          value={datetimeToLocalInput(value)}
+          onChange={(event) =>
+            onChange(datetimeFromLocalInput(event.target.value))
+          }
+        />
+      </div>
+    );
+  }
+
+  if (type === "url") {
+    const invalid = Boolean(value.trim()) && !safeLinkHref(value);
+    return (
+      <div className="space-y-1.5">
+        {label}
+        <Input
+          id={id}
+          type="url"
+          inputMode="url"
+          maxLength={2048}
+          required={field.required}
+          placeholder="https://"
+          aria-invalid={invalid}
+          aria-describedby={invalid ? `${id}-hint` : undefined}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {invalid && (
+          <p id={`${id}-hint`} className="text-destructive text-xs">
+            {t("intake:publicForm.invalidLink")}
+          </p>
+        )}
       </div>
     );
   }

@@ -94,6 +94,15 @@ const note = z.string().max(MAX_INTAKE_NOTE).optional().openapi({
 
 export const declineIntakeBody = z.object({ note });
 
+export const reporterNoteBody = z
+  .object({
+    note: z.string().max(1_000).openapi({
+      description:
+        "Shown to the reporter on their status link and in status emails, at most 1,000 characters. Blank clears it.",
+    }),
+  })
+  .strict();
+
 export const snoozeIntakeBody = z.object({
   until: z.string().max(64).openapi({
     description:

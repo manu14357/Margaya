@@ -64,6 +64,9 @@ const itemSelection = {
   submitterImage: submitter.image,
   submitterEmail: intakeItemTable.submitterEmail,
   submitterExternalName: intakeItemTable.submitterName,
+  hasStatusLink: sql<boolean>`${intakeItemTable.statusToken} is not null`,
+  reporterUpdates: sql<boolean>`${intakeItemTable.reporterEmail} is not null`,
+  reporterNote: intakeItemTable.reporterNote,
   triagerId: triager.id,
   triagerName: triager.name,
   triagerImage: triager.image,
@@ -134,6 +137,10 @@ export function toIntakeItem(row: ItemRow) {
             name: row.submitterExternalName,
           }
         : null,
+    // The address stays private; triagers only see that updates are on.
+    reporter: row.hasStatusLink
+      ? { updates: Boolean(row.reporterUpdates), note: row.reporterNote }
+      : null,
     triagedBy: person(row.triagerId, row.triagerName, row.triagerImage),
     triagedAt: row.triagedAt,
     duplicateOf: row.duplicateId

@@ -34,6 +34,7 @@ import IntakeDetailHeader from "./intake-detail-header";
 import IntakeEmptyState from "./intake-empty-state";
 import IntakeOutcomeBanner from "./intake-outcome-banner";
 import IntakeProperties from "./intake-properties";
+import IntakeReporterPanel from "./intake-reporter-panel";
 import IntakeRequestMeta from "./intake-request-meta";
 
 /** What the triage queue's keys ask of the open request. */
@@ -255,6 +256,7 @@ export default function IntakeDetail({
                 />
               ) : null}
               <IntakeRequestMeta item={item} />
+              <IntakeReporterPanel item={item} canTriage={canTriage} />
               {/* Files filed with the request land here. */}
               <TaskAttachments taskId={item.taskId} />
               {task && (status === "pending" || status === "snoozed") && (

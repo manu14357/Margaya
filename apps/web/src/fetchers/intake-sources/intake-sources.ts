@@ -30,6 +30,25 @@ export type PublicIntakeFormSubmission = InferRequestType<
   (typeof client)["public-form"][":token"]["$post"]
 >["json"];
 
+export type IntakeFormPreset = InferResponseType<
+  ReturnType<typeof formRoute>["presets"]["$post"],
+  200
+>;
+export type IntakeFormPresetInput = InferRequestType<
+  ReturnType<typeof formRoute>["presets"]["$post"]
+>["json"];
+export type IntakeFormPresetPatch = InferRequestType<
+  ReturnType<typeof formRoute>["presets"][":presetId"]["$patch"]
+>["json"];
+export type PublicIntakeFormResult = InferResponseType<
+  (typeof client)["public-form"][":token"]["$post"],
+  200
+>;
+export type ReporterStatus = InferResponseType<
+  (typeof client)["public-form"]["status"][":statusToken"]["$get"],
+  200
+>;
+
 async function assertOk(response: {
   ok: boolean;
   status: number;
@@ -114,10 +133,11 @@ export async function rotateIntakeFormLink(
 
 export async function getPublicIntakeForm(
   token: string,
+  preset?: string,
   signal?: AbortSignal,
 ): Promise<PublicIntakeForm> {
   const response = await client["public-form"][":token"].$get(
-    { param: { token } },
+    { param: { token }, query: preset ? { preset } : {} },
     { init: { signal } },
   );
   await assertOk(response);
@@ -135,5 +155,93 @@ export async function submitPublicIntakeForm(
   if (!response.ok) {
     throw new HttpError(response.status, await response.text());
   }
+  return response.json();
+}
+
+/**
+ * Sends a submission with photos as multipart/form-data. The typed client
+ * can't build repeated file parts, so this one request uses fetch with the
+ * client's own URL.
+ */
+export async function submitPublicIntakeFormWithFiles(
+  token: string,
+  submission: PublicIntakeFormSubmission,
+  files: File[],
+): Promise<PublicIntakeFormResult> {
+  const body = new FormData();
+  body.set("payload", JSON.stringify(submission));
+  for (const file of files) body.append("files", file, file.name);
+  const url = client["public-form"][":token"]["with-files"].$url({
+    param: { token },
+  });
+  const response = await fetch(url, {
+    method: "POST",
+    body,
+    credentials: "omit",
+  });
+  if (!response.ok) {
+    throw new HttpError(response.status, await response.text());
+  }
+  return (await response.json()) as PublicIntakeFormResult;
+}
+
+export async function getReporterStatus(
+  statusToken: string,
+  signal?: AbortSignal,
+): Promise<ReporterStatus> {
+  const response = await client["public-form"].status[":statusToken"].$get(
+    { param: { statusToken } },
+    { init: { signal } },
+  );
+  await assertOk(response);
+  return (await response.json()) as ReporterStatus;
+}
+
+export async function listIntakeFormPresets(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<IntakeFormPreset[]> {
+  const response = await formRoute().presets.$get(
+    { param: { projectId } },
+    { init: { signal } },
+  );
+  await assertOk(response);
+  const body = (await response.json()) as { presets: IntakeFormPreset[] };
+  return body.presets;
+}
+
+export async function createIntakeFormPreset(
+  projectId: string,
+  input: IntakeFormPresetInput,
+): Promise<IntakeFormPreset> {
+  const response = await formRoute().presets.$post({
+    param: { projectId },
+    json: input,
+  });
+  await assertOk(response);
+  return (await response.json()) as IntakeFormPreset;
+}
+
+export async function updateIntakeFormPreset(
+  projectId: string,
+  presetId: string,
+  patch: IntakeFormPresetPatch,
+): Promise<IntakeFormPreset> {
+  const response = await formRoute().presets[":presetId"].$patch({
+    param: { projectId, presetId },
+    json: patch,
+  });
+  await assertOk(response);
+  return (await response.json()) as IntakeFormPreset;
+}
+
+export async function deleteIntakeFormPreset(
+  projectId: string,
+  presetId: string,
+) {
+  const response = await formRoute().presets[":presetId"].$delete({
+    param: { projectId, presetId },
+  });
+  await assertOk(response);
   return response.json();
 }

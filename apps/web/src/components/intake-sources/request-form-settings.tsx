@@ -1,6 +1,7 @@
-import { Info, RefreshCw } from "lucide-react";
+import { Info, QrCode, RefreshCw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QrCodeDialog } from "@/components/qr/qr-code-dialog";
 import {
   SettingsGroup,
   SettingsGroupMessage,
@@ -26,9 +27,11 @@ import type { IntakeFormSettings } from "@/fetchers/intake-sources/intake-source
 import { useIntakeFormMutations } from "@/hooks/mutations/intake-sources/use-intake-source-mutations";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import { useIntakeFormSettings } from "@/hooks/queries/intake-sources/use-intake-sources";
+import { INTAKE_FIELD_TYPES } from "@/lib/custom-field/values";
 import { requestFormUrl } from "@/lib/intake-sources";
 import { toast } from "@/lib/toast";
 import CopyField from "./copy-field";
+import RequestFormPresets from "./request-form-presets";
 
 type FieldMode = IntakeFormSettings["emailField"];
 
@@ -40,6 +43,7 @@ type Draft = {
   nameField: FieldMode;
   customFieldIds: string[];
   confirmationMessage: string;
+  photoField: FieldMode;
 };
 
 function draftOf(settings: IntakeFormSettings): Draft {
@@ -51,6 +55,7 @@ function draftOf(settings: IntakeFormSettings): Draft {
     nameField: settings.nameField,
     customFieldIds: settings.customFieldIds,
     confirmationMessage: settings.confirmationMessage ?? "",
+    photoField: settings.photoField,
   };
 }
 
@@ -125,7 +130,10 @@ export default function RequestFormSettings({
           </SettingsGroupMessage>
         </SettingsGroup>
       ) : (
-        <RequestFormEditor projectId={projectId} settings={data} />
+        <div className="space-y-8">
+          <RequestFormEditor projectId={projectId} settings={data} />
+          <RequestFormPresets projectId={projectId} settings={data} />
+        </div>
       )}
     </SettingsSection>
   );
@@ -148,9 +156,15 @@ function RequestFormEditor({
     email: useId(),
     name: useId(),
     confirmation: useId(),
+    photos: useId(),
   };
+  const [qrOpen, setQrOpen] = useState(false);
   const { update, rotate } = useIntakeFormMutations(projectId);
-  const { data: customFields } = useGetCustomFieldsByProject(projectId);
+  const { data: projectFields } = useGetCustomFieldsByProject(projectId);
+  // People and formulas never go on a public form.
+  const customFields = projectFields?.filter((field) =>
+    INTAKE_FIELD_TYPES.includes(field.type),
+  );
   const [draft, setDraft] = useState(() => draftOf(settings));
 
   useEffect(() => setDraft(draftOf(settings)), [settings]);
@@ -220,6 +234,10 @@ function RequestFormEditor({
           >
             <div className="flex flex-wrap items-center gap-2">
               <CopyField id={ids.link} value={url} openable />
+              <Button size="sm" variant="ghost" onClick={() => setQrOpen(true)}>
+                <QrCode className="size-3.5" />
+                {t("settings:projectIntake.form.formQr")}
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -241,9 +259,25 @@ function RequestFormEditor({
                 {t("settings:projectIntake.form.rotate")}
               </Button>
             </div>
+            <p className="mt-1 text-muted-foreground text-xs">
+              {t("settings:projectIntake.form.rotateWarning")}
+            </p>
           </SettingsRow>
         )}
       </SettingsGroup>
+      <QrCodeDialog
+        open={qrOpen}
+        onOpenChange={setQrOpen}
+        target={
+          settings.path
+            ? {
+                kind: "intake-form",
+                path: settings.path,
+                title: settings.title ?? t("intake:publicForm.defaultTitle"),
+              }
+            : null
+        }
+      />
 
       <SettingsGroup>
         <SettingsRow
@@ -311,6 +345,26 @@ function RequestFormEditor({
           />
         </SettingsRow>
         <SettingsRow
+          label={t("settings:projectIntake.form.photoField")}
+          description={
+            settings.filesAvailable
+              ? t("settings:projectIntake.form.photoFieldHint")
+              : t("settings:projectIntake.form.filesUnavailable")
+          }
+          htmlFor={ids.photos}
+        >
+          <ModeSelect
+            id={ids.photos}
+            value={draft.photoField}
+            onChange={(photoField) => setDraft((d) => ({ ...d, photoField }))}
+          />
+        </SettingsRow>
+        <SettingsGroupMessage>
+          {settings.reporterEmailAvailable
+            ? t("settings:projectIntake.form.reporterEmailsOn")
+            : t("settings:projectIntake.form.reporterEmailsOff")}
+        </SettingsGroupMessage>
+        <SettingsRow
           label={t("settings:projectIntake.form.customFields")}
           description={t("settings:projectIntake.form.customFieldsHint")}
           stacked
@@ -372,6 +426,7 @@ function RequestFormEditor({
                 nameField: draft.nameField,
                 customFieldIds: draft.customFieldIds,
                 confirmationMessage: draft.confirmationMessage,
+                photoField: draft.photoField,
               },
               t("settings:projectIntake.saved"),
             )

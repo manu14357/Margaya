@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../apps/api/src/database", () => ({ default: {} }));
 
-const { formCustomFieldValues, looksAutomated, publicFormPath } = await import(
-  "../../../apps/api/src/intake-form/service"
-);
+const {
+  formCustomFieldValues,
+  looksAutomated,
+  publicFormPath,
+  updatesAddressKey,
+} = await import("../../../apps/api/src/intake-form/service");
 
 describe("spam guard", () => {
   it("drops honeypot and too-fast submissions", () => {
@@ -69,5 +72,15 @@ describe("custom field values", () => {
 
   it("builds the public path", () => {
     expect(publicFormPath("tok")).toBe("/request-form/tok");
+  });
+});
+
+describe("status-email limit per address", () => {
+  it("counts an address under a hash, never the address itself", () => {
+    const key = updatesAddressKey("pat@example.test");
+    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    expect(key).not.toContain("pat");
+    expect(updatesAddressKey("pat@example.test")).toBe(key);
+    expect(updatesAddressKey("kim@example.test")).not.toBe(key);
   });
 });

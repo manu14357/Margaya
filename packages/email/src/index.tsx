@@ -8,6 +8,7 @@ export { OTP_EXPIRY_SECONDS } from "./otp-expiry";
 export {
   type EmailResult,
   sendEmailChangedEmail,
+  sendIntakeReporterEmail,
   sendMagicLinkEmail,
   sendNotificationBatchEmail,
   sendNotificationDigestEmail,
@@ -25,6 +26,11 @@ export {
   setSmtpConfigProvider,
 } from "./smtp-config";
 export { emailCopy, fill, notificationCopy, plural } from "./templates/copy";
+export type { IntakeReporterEmailProps } from "./templates/intake-reporter";
+export {
+  type IntakeReporterState,
+  intakeReporterSubject,
+} from "./templates/intake-reporter-copy";
 export type {
   EmailMessages,
   NotificationTexts,

@@ -1,0 +1,39 @@
+/* Printing QR label sheets: only the sheet prints, at its real size in
+   millimetres, black on white, with the app and any open dialog hidden. The
+   sheet is mounted under <body> only while printing. */
+[data-slot="qr-label-sheet"] {
+  display: none;
+}
+
+@media print {
+  html:has(body > [data-slot="qr-label-sheet"]),
+  body:has(> [data-slot="qr-label-sheet"]) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+    color-scheme: light;
+  }
+
+  body:has(> [data-slot="qr-label-sheet"])
+    > *:not([data-slot="qr-label-sheet"]) {
+    display: none !important;
+  }
+
+  [data-slot="qr-label-sheet"] {
+    display: block;
+    color: black;
+    background: white;
+  }
+
+  [data-slot="qr-label-page"] {
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  [data-slot="qr-label-page"]:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

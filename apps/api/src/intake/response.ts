@@ -73,6 +73,22 @@ export const intakeItemSchema = z
         description:
           "The sender of an email or request-form submission, who has no account. Null for requests filed by members or public board visitors.",
       }),
+    reporter: z
+      .object({
+        updates: z.boolean().openapi({
+          description:
+            "Whether the reporter asked for status emails. The address itself is not shown.",
+        }),
+        note: z.string().nullable().openapi({
+          description:
+            "The note for the reporter, shown on their status link (not in status emails).",
+        }),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Set for request-form submissions, whose reporter has a private status link.",
+      }),
     triagedBy: intakePersonSchema.nullable().openapi({
       description: "Who made the latest triage decision.",
     }),

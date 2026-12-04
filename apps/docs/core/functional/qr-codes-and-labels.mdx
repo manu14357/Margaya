@@ -1,0 +1,91 @@
+---
+title: QR Codes and Labels
+description: Make QR codes for request forms, tasks and saved views, download them as PNG or SVG, and print them on label sheets
+---
+
+A QR code opens a Margaya link from a phone camera. Stick one on a machine, a door or a workstation, and people can report a problem or open the right task without typing anything.
+
+Margaya draws every code in your browser. The link isn't sent to any other service, and a code works for as long as its link does.
+
+## What a code can open
+
+| Code for | Who can open it | Where to find it |
+| --- | --- | --- |
+| A project's [request form](/core/functional/intake#share-a-public-request-form) | Anyone, without signing in | **Settings** > **Projects** > your project > **Intake sources** > **Request form** > **QR code** |
+| A [prefilled form link](#prefilled-links-for-machines-rooms-and-areas) | Anyone, without signing in | **Intake sources** > **QR codes and prefilled links** |
+| A task | People who can see the task | The task's **More actions** menu > **QR code** |
+| A saved [view](/core/functional/views) | People who can see the view | The view's menu in the views list > **QR code** |
+| An [asset or location](/core/functional/assets-and-locations) | People in the workspace who can see the register | **Assets & locations** > select entries > **Print labels**, or **Label** on an entry's page |
+| An asset's **Report a problem** form | Anyone, without signing in | The same **Print labels** dialog > **Report a problem** |
+
+A code for a task or a view carries only its link. Someone who scans it without access is asked to sign in, or sees that the page doesn't exist, as with any other link. Restricted projects stay hidden.
+
+## Show, copy and download a code
+
+Choose **QR code** from one of the menus above. The dialog shows the code, its link with **Copy link**, and:
+
+- **PNG** downloads an image about 1000 pixels wide, for documents and chat.
+- **SVG** downloads a vector file that stays sharp at any print size.
+- **Print label** opens the label sheet for this one code.
+
+<Screenshot src="qr/task-qr-dialog" alt="The QR code dialog of the task Pre-shift check: Forklift FL-03, with the code, the task key MNT-1, the link with a copy button, PNG and SVG downloads and Print label" caption="A task's QR code, ready to download or print." />
+
+## Prefilled links for machines, rooms and areas
+
+A prefilled link opens your request form with some fields already filled in, for example the machine or the area. Print one QR label per machine, and every report says where it came from.
+
+1. Go to **Settings**, open **Projects**, select your project and open **Intake sources**.
+2. Make sure the **Request form** is saved and asks for the custom fields you want to fill in, such as **Machine** or **Area**.
+3. Under **QR codes and prefilled links**, click **Add prefilled link**.
+4. Enter a **Name**, such as Press 4. It's printed under the code and shown on the form as "Reporting for Press 4".
+5. Fill in the fields. Tick **Lock** next to a field the reporter shouldn't change. Leave a field empty to let the reporter fill it in.
+6. Click **Save**.
+
+The server checks every prefilled value against the form, when you save the link and again on every request. A locked field always keeps its value, whatever the reporter's browser sends. If you later remove a field from the form, or remove one of a dropdown's options, the link simply stops filling in that field.
+
+A prefilled link only fills in fields. It doesn't skip any of the form's rules: required fields, bot checks and rate limits still apply.
+
+For machines and places in the [asset and location register](/core/functional/assets-and-locations#labels-and-qr-codes), **Print labels** > **Report a problem** makes these links for you, one per entry, and links every request to its entry.
+
+Each prefilled link has its own **QR code**, **Edit** and **Delete** buttons. Deleting it makes its printed labels open the plain form.
+
+<Warning>
+**New link** on the request form replaces the form's link, so every printed label for this form, prefilled or not, stops working. Print new labels afterwards.
+</Warning>
+
+## Print label sheets
+
+**Print labels** under **QR codes and prefilled links** prints the plain form and any of your prefilled links. **Print label** in a QR code dialog prints that one code.
+
+1. Tick the codes to print.
+2. Choose a **Label sheet**:
+   - A4, 21 labels (63.5 × 38.1 mm)
+   - A4, 8 labels (99.1 × 67.7 mm)
+   - A4, 12 square labels (60 × 60 mm)
+   - US Letter, 10 labels (4 × 2 in)
+   - US Letter, 6 labels (4 × 3⅓ in)
+   - A4, one large code
+3. Set **Copies of each**, up to 50.
+4. On a sheet you've used before, set **Skip used labels** to start after the labels that are gone.
+5. Click **Print**, and in your browser's print dialog print at 100% scale, with "fit to page" off.
+
+Each label has the code with its name under it, and a task's key on a second line. One print run holds up to 500 labels; print more in another run.
+
+<Screenshot src="qr/label-sheet-dialog" alt="The Print QR labels dialog with three codes ticked, the A4, 21 labels sheet, Copies of each 1, Skip used labels 0, and 3 labels · 1 sheet" caption="Pick the codes, the label sheet and how many of each." />
+
+<Screenshot src="qr/printed-sheet" alt="The top of a printed A4 label sheet: six QR labels in two rows, each with an asset name such as Forklift FL-03 and its code under it" caption="The printed sheet: a code per label, with its name and code under it." />
+
+Codes are printed black on white with medium error correction, so a label that is a little scratched or dirty still scans. Keep codes at least 15 mm wide.
+
+## Tips
+
+- Name prefilled links the way people on site say them, such as "Press 4" or "Cold store door", not by internal codes.
+- Laminate labels in wet or dusty places, and keep a spare sheet to replace damaged ones.
+- Turn on [photos and status updates](/core/functional/intake#let-reporters-add-photos) on the request form, so a scan becomes a complete report.
+
+## Next
+
+- [Review requests with Intake](/core/functional/intake)
+- [Use views](/core/functional/views)
+- [Keep a register of assets and locations](/core/functional/assets-and-locations)
+- [Plan and execute tasks](/core/functional/plan-and-execute-tasks)

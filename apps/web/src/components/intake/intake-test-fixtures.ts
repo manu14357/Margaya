@@ -17,6 +17,7 @@ export function intakeItem(
     resolutionNote: null,
     submittedBy: { id: "user-ana", name: "Ana", image: null },
     externalSubmitter: null,
+    reporter: null,
     triagedBy: null,
     triagedAt: null,
     duplicateOf: null,

@@ -44,3 +44,60 @@ describe("missingRequestFields", () => {
     ).toEqual([]);
   });
 });
+
+describe("missingRequestFields with photos and updates", () => {
+  const plain = {
+    fields: {
+      description: "optional" as const,
+      email: "off" as const,
+      name: "off" as const,
+    },
+    customFields: [],
+  };
+  const values = {
+    title: "Leak at press 4",
+    description: "",
+    email: "",
+    name: "",
+    custom: {},
+  };
+
+  it("asks for a photo only when the form requires one", () => {
+    expect(
+      missingRequestFields({ ...plain, photos: { mode: "required" } }, values),
+    ).toEqual(["photos"]);
+    expect(
+      missingRequestFields(
+        { ...plain, photos: { mode: "required" } },
+        { ...values, fileCount: 1 },
+      ),
+    ).toEqual([]);
+    expect(
+      missingRequestFields({ ...plain, photos: { mode: "optional" } }, values),
+    ).toEqual([]);
+  });
+
+  it("needs an address for updates: its own field when the form has no email", () => {
+    expect(
+      missingRequestFields(plain, { ...values, wantsUpdates: true }),
+    ).toEqual(["updatesEmail"]);
+    expect(
+      missingRequestFields(plain, {
+        ...values,
+        wantsUpdates: true,
+        updatesEmail: "lead@example.com",
+      }),
+    ).toEqual([]);
+    const withEmail = {
+      ...plain,
+      fields: { ...plain.fields, email: "optional" as const },
+    };
+    expect(
+      missingRequestFields(withEmail, {
+        ...values,
+        wantsUpdates: true,
+        updatesEmail: "ignored@example.com",
+      }),
+    ).toEqual(["updatesEmail"]);
+  });
+});

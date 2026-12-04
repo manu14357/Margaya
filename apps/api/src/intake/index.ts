@@ -9,6 +9,7 @@ import {
   getIntakeSummary,
   listIntakeItems,
 } from "./controllers/read-intake";
+import { setIntakeReporterNote } from "./controllers/set-reporter-note";
 import {
   declineIntakeItem,
   markIntakeItemDuplicate,
@@ -28,6 +29,7 @@ import {
   listIntakeItemsRoute,
   markIntakeItemDuplicateRoute,
   reopenIntakeItemRoute,
+  setIntakeReporterNoteRoute,
   snoozeIntakeItemRoute,
   unsnoozeIntakeItemRoute,
   updateIntakeItemRoute,
@@ -122,6 +124,17 @@ const intake = apiRouter<IntakeVariables>()
   .openapi(declineIntakeItemRoute, async (c) =>
     c.json(
       await declineIntakeItem({
+        itemId: c.req.valid("param").id,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        note: c.req.valid("json").note,
+      }),
+      200,
+    ),
+  )
+  .openapi(setIntakeReporterNoteRoute, async (c) =>
+    c.json(
+      await setIntakeReporterNote({
         itemId: c.req.valid("param").id,
         workspaceId: c.get("workspaceId"),
         userId: c.get("userId"),

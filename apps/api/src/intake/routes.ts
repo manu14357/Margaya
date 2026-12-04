@@ -26,6 +26,7 @@ import {
   intakeItemParam,
   listIntakeQuery,
   projectIdParam,
+  reporterNoteBody,
   snoozeIntakeBody,
   taskIdParam,
   updateIntakeBody,
@@ -199,6 +200,24 @@ export const acceptIntakeItemRoute = createRoute({
     403: errorResponse(TRIAGE_FORBIDDEN),
     404: errorResponse("Request not found"),
     409: errorResponse("The request was already accepted or is closed"),
+  },
+});
+
+export const setIntakeReporterNoteRoute = createRoute({
+  method: "put",
+  operationId: "setIntakeReporterNote",
+  path: "/item/{id}/reporter-note",
+  tags: TAGS,
+  summary: "Set the note for the reporter",
+  description:
+    "A short note for the person who sent a request-form report: their private status link shows it. Status emails don't include it (nobody confirms the reporter's address), they link to the status page. Saving it sends no email. Only for requests that have a status link (request-form submissions).",
+  middleware: [...triageMiddleware] as const,
+  request: { params: intakeItemParam, body: jsonBody(reporterNoteBody) },
+  responses: {
+    200: jsonResponse("The request", intakeItemSchema),
+    400: errorResponse("Invalid body, or the request has no status link"),
+    403: errorResponse(TRIAGE_FORBIDDEN),
+    404: errorResponse("Request not found"),
   },
 });
 

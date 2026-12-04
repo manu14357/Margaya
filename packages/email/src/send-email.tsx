@@ -6,6 +6,9 @@ import { getSmtpFrom, getSmtpTransport } from "./smtp-transport";
 import EmailChangedEmail, {
   type EmailChangedEmailProps,
 } from "./templates/email-changed";
+import IntakeReporterEmail, {
+  type IntakeReporterEmailProps,
+} from "./templates/intake-reporter";
 import type { MagicLinkEmailProps } from "./templates/magic-link";
 import MagicLinkEmail from "./templates/magic-link";
 import NotificationEmail, {
@@ -221,3 +224,11 @@ export const sendTrialReminderEmail = async (
     console.error("Error sending trial reminder email", error);
   }
 };
+
+/** A request-form reporter's status update. Throws on SMTP failure. */
+export const sendIntakeReporterEmail = (
+  to: string,
+  subject: string,
+  data: IntakeReporterEmailProps,
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, IntakeReporterEmail(data));

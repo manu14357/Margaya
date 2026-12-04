@@ -97,6 +97,29 @@ Submissions land in Intake as pending requests marked "via Form". The form keeps
 
 Managing intake sources needs the **project:share** permission, the same one that publishes a public board.
 
+**QR code** next to the form link shows the form as a code to print or download. Under **QR codes and prefilled links** you can also make one link per machine, room or area that opens the form with fields already filled in, and lock the ones reporters shouldn't change. See [QR codes and labels](/core/functional/qr-codes-and-labels).
+
+### Let reporters add photos
+
+Set **Photos and PDFs** to **Optional** or **Required** to let people attach up to 5 photos or PDFs to a request, 10 MB each (less when your server's upload limit is lower). On a phone, **Take photo** opens the camera straight away; **Choose files** picks existing photos or PDFs. The files are attached to the request's task when it's sent.
+
+To keep the form safe:
+
+- The server checks each file by its content, not its name. Only JPEG, PNG, GIF, WebP, HEIC, HEIF, AVIF and PDF files are accepted; anything else, SVG included, is refused.
+- JPEG photos are redrawn in the reporter's browser before sending, which removes the camera's location and other metadata.
+- Requests with files are limited to 5 an hour per network and 200 a day per form, on top of the form's usual limits.
+- Files can only be added while sending a new request. They are never listed publicly, and nobody outside the workspace can open them.
+
+The setting is unavailable when your server has no file storage. A required photo makes the form refuse requests without one.
+
+### Let reporters follow their request
+
+After sending, every reporter gets a private **status link**. It shows only the request's status (Received, Accepted, Done, Closed, Declined or Already reported), a note from the team, and when it was sent and last changed. It never shows the title, the description, the task, the project or any names. The link is long and random, so it can't be guessed; anyone who has it can see the status.
+
+Reporters can also tick **Email me when this is done**. They then get one email each time the request is accepted, declined, marked as already reported, done (its task reaches a completed column) or closed (its task is cancelled or deleted), in the language they used on the form. If the form doesn't ask for an email address, they enter one for the updates only; it isn't shown to anyone in the workspace. Nobody confirms these addresses, so the emails carry only the new status and the status link, and one address can ask for updates on at most 10 requests a day. Status emails need email to be set up on your server; without it, reporters still get the status link and the settings say so.
+
+When you review a form request, **Reporter updates** shows whether the reporter asked for emails. **Note for the reporter** adds a short note to their status link. It isn't put in status emails; the reporter reads it by opening the link. Keep private details out of it. Without a note, the reason you give when you decline or mark a duplicate is shown instead. Writing the note needs **triage**.
+
 ## Review the queue
 
 The **Open** tab lists requests waiting for a decision; **Closed** lists accepted, declined and duplicate ones. Search by title, **Filter** by status, priority, source (in app, API, public board, email or form) or who submitted it, and **Sort** by submission date, last activity or task key. Requests that came from outside the app show their source in the list.

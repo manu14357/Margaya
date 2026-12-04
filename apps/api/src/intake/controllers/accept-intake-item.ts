@@ -18,6 +18,7 @@ import {
   PLANNED_STATUS,
   type TaskGroup,
 } from "../../task/scope";
+import { assertStatusWriteAllowed } from "../../task-approval/guards";
 import { publishIntakeItemUpdated } from "../events";
 import { assertTransition } from "../status";
 import { lockIntakeItem, requireIntakeItem, triageUpdate } from "./shared";
@@ -90,6 +91,11 @@ export async function acceptIntakeItem({
   status: string;
 }) {
   const target = await resolveTarget(projectId, status);
+  // A column that requires approval takes the task only once it is approved.
+  if (target.columnId) {
+    const pending = await requireIntakeItem(itemId);
+    await assertStatusWriteAllowed([pending.taskId], target.slug);
+  }
 
   const { previousStatus, task } = await db.transaction(async (tx) => {
     const locked = await lockIntakeItem(tx, itemId);

@@ -35,6 +35,7 @@ export async function submitIntakeItem({
   source,
   submitter,
   customFieldValues = [],
+  reporter,
 }: {
   projectId: string;
   submittedBy: string | null;
@@ -46,6 +47,12 @@ export async function submitIntakeItem({
   submitter?: { email: string | null; name: string | null };
   /** Validated values from a request form; they win over the defaults. */
   customFieldValues?: { fieldId: string; value: string }[];
+  /** A request-form reporter's status link and, if asked for, email updates. */
+  reporter?: {
+    statusToken: string;
+    email: string | null;
+    locale: string | null;
+  };
 }): Promise<IntakeItemResponse> {
   const [project] = await db
     .select({
@@ -141,6 +148,9 @@ export async function submitIntakeItem({
         submittedBy,
         submitterEmail: submitter?.email ?? null,
         submitterName: submitter?.name ?? null,
+        statusToken: reporter?.statusToken ?? null,
+        reporterEmail: reporter?.email ?? null,
+        reporterLocale: reporter?.locale ?? null,
       })
       .returning({ id: intakeItemTable.id });
     if (!item) throw new HTTPException(500, { message: "Failed to submit" });
