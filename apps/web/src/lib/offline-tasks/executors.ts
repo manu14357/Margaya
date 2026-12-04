@@ -1,0 +1,254 @@
+import { client } from "@margaya/libs";
+import createTaskAttachmentUpload from "@/fetchers/task-attachment/create-task-attachment-upload";
+import { HttpError } from "@/lib/http-error";
+import { StorageUploadError } from "@/lib/upload-task-attachment";
+import type { SendContext } from "./outbox";
+import type { OutboxItem } from "./store";
+
+// How each kind of queued change reaches the API: the same routes the app
+// uses online, with the change's idempotency key, so a replay after a lost
+// answer returns the first answer instead of running again.
+
+export const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+export type TaskCreatePayload = {
+  projectId: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: "no-priority" | "low" | "medium" | "high" | "urgent";
+  assigneeIds: string[];
+  dueDate?: string;
+  startDate?: string;
+  customFields?: { fieldId: string; value: string }[];
+  parentId?: string;
+  workspaceId?: string;
+  /** Put on the task once it exists, by name (created when missing). */
+  labels?: { name: string; color: string }[];
+};
+
+export type TaskStatusPayload = { taskId: string; status: string };
+
+export type CommentPayload = {
+  taskId: string;
+  comment: string;
+  parentId?: string;
+  visibility?: "internal" | "public";
+};
+
+export type AttachmentPayload = {
+  taskId: string;
+  filename: string;
+  contentType: string;
+  size: number;
+};
+
+export type InspectionStartPayload = {
+  runId: string;
+  location?: string | null;
+  assetId?: string | null;
+};
+
+export type InspectionAnswerPayload = {
+  runId: string;
+  itemId: string;
+  answer: {
+    result?: "pass" | "fail" | "na" | null;
+    numberValue?: number | null;
+    textValue?: string | null;
+    photoIds?: string[];
+    comment?: string | null;
+  };
+};
+
+export type InspectionCompletePayload = { runId: string; statement: string };
+
+async function ok<T>(response: {
+  ok: boolean;
+  status: number;
+  text: () => Promise<string>;
+  json: () => Promise<T>;
+}): Promise<T> {
+  if (!response.ok) {
+    throw new HttpError(response.status, await response.text());
+  }
+  return response.json();
+}
+
+function headers(key: string) {
+  return key ? { headers: { [IDEMPOTENCY_HEADER]: key } } : undefined;
+}
+
+async function createTask(item: OutboxItem, context: SendContext) {
+  const payload = context.resolve(item.payload as TaskCreatePayload);
+  const task = await ok(
+    await client.task[":projectId"].$post(
+      {
+        param: { projectId: payload.projectId },
+        json: {
+          title: payload.title,
+          description: payload.description,
+          assigneeIds: payload.assigneeIds,
+          status: payload.status,
+          priority: payload.priority,
+          dueDate: payload.dueDate,
+          startDate: payload.startDate,
+          customFields: payload.customFields,
+          parentId: payload.parentId,
+        },
+      },
+      headers(item.idempotencyKey),
+    ),
+  );
+  // Labels go on one by one, each with its own key: a retry after a failed
+  // label replays the create (same task) and only redoes what is missing.
+  for (const [index, label] of (payload.labels ?? []).entries()) {
+    await ok(
+      await client.label.$post(
+        {
+          json: {
+            name: label.name,
+            color: label.color,
+            taskId: task.id,
+            workspaceId: payload.workspaceId ?? item.workspaceId ?? "",
+          },
+        },
+        headers(item.idempotencyKey && `${item.idempotencyKey}:label:${index}`),
+      ),
+    );
+  }
+  return task;
+}
+
+async function uploadAttachment(item: OutboxItem, context: SendContext) {
+  const payload = context.resolve(item.payload as AttachmentPayload);
+  let key = item.progress?.key as string | undefined;
+  if (!key) {
+    const blob = await context.getBlob(item.id);
+    if (!blob) {
+      throw new HttpError(410, "The photo is no longer stored on this device.");
+    }
+    const upload = await createTaskAttachmentUpload(payload.taskId, {
+      filename: payload.filename,
+      contentType: payload.contentType,
+      size: payload.size,
+    });
+    const response = await fetch(upload.uploadUrl, {
+      method: "PUT",
+      headers: upload.headers,
+      body: blob,
+    });
+    if (!response.ok) throw new StorageUploadError(response.status);
+    key = upload.key;
+    // The bytes are stored: a retry goes straight to finalizing them.
+    await context.saveProgress({ key });
+  }
+  // Finalizing the same key twice returns the same attachment.
+  return ok(
+    await client["task-attachment"][":taskId"].finalize.$post(
+      {
+        param: { taskId: payload.taskId },
+        json: {
+          key,
+          filename: payload.filename,
+          contentType: payload.contentType,
+          size: payload.size,
+        },
+      },
+      headers(item.idempotencyKey),
+    ),
+  );
+}
+
+/** Sends one queued change and resolves with the server's answer. */
+export async function sendOutboxItem(
+  item: OutboxItem,
+  context: SendContext,
+): Promise<unknown> {
+  switch (item.kind) {
+    case "task.create":
+      return createTask(item, context);
+    case "task.status": {
+      const payload = context.resolve(item.payload as TaskStatusPayload);
+      return ok(
+        await client.task.status[":id"].$put(
+          { param: { id: payload.taskId }, json: { status: payload.status } },
+          headers(item.idempotencyKey),
+        ),
+      );
+    }
+    case "comment.create": {
+      const payload = context.resolve(item.payload as CommentPayload);
+      if (payload.visibility === "public") {
+        return ok(
+          await client.comment[":taskId"].$post(
+            {
+              param: { taskId: payload.taskId },
+              json: {
+                content: payload.comment,
+                visibility: "public",
+                parentId: payload.parentId,
+              },
+            },
+            headers(item.idempotencyKey),
+          ),
+        );
+      }
+      return ok(
+        await client.activity.comment.$post(
+          {
+            json: {
+              taskId: payload.taskId,
+              comment: payload.comment,
+              parentId: payload.parentId,
+            },
+          },
+          headers(item.idempotencyKey),
+        ),
+      );
+    }
+    case "attachment.upload":
+      return uploadAttachment(item, context);
+    case "inspection.start": {
+      const payload = context.resolve(item.payload as InspectionStartPayload);
+      return ok(
+        await client.inspection.run[":runId"].start.$post(
+          {
+            param: { runId: payload.runId },
+            json: {
+              location: payload.location ?? null,
+              assetId: payload.assetId ?? null,
+            },
+          },
+          headers(item.idempotencyKey),
+        ),
+      );
+    }
+    case "inspection.answer": {
+      const payload = context.resolve(item.payload as InspectionAnswerPayload);
+      return ok(
+        await client.inspection.run[":runId"].items[":itemId"].$put(
+          {
+            param: { runId: payload.runId, itemId: payload.itemId },
+            json: payload.answer,
+          },
+          headers(item.idempotencyKey),
+        ),
+      );
+    }
+    case "inspection.complete": {
+      const payload = context.resolve(
+        item.payload as InspectionCompletePayload,
+      );
+      return ok(
+        await client.inspection.run[":runId"].complete.$post(
+          {
+            param: { runId: payload.runId },
+            json: { statement: payload.statement },
+          },
+          headers(item.idempotencyKey),
+        ),
+      );
+    }
+  }
+}

@@ -1,0 +1,106 @@
+---
+title: Work Offline
+description: Keep working on tasks and inspections where the connection drops, such as freezers, yards and dead zones, and let your changes sync when you're back online
+---
+
+Margaya keeps working when the connection drops. Projects you keep available offline stay on your device, and the changes you make without a connection wait on the device until the server can be reached again. Then they are sent in the order you made them, and anything the server refuses is shown to you instead of being lost.
+
+This is for short gaps in the network: a walk through a freezer, a yard or a corner of the plant without Wi-Fi. Keep Margaya open in its tab or [desktop app](/core/functional/desktop-app) window while you're offline. See [Limits](#limits).
+
+<Screenshot src="offline/indicator" alt="The top of a project board with a grey bar that says You're offline, Changes are saved on this device and sync when you're back online, a count of 2 and a View changes button; on the board, two new cards marked Waiting to sync" caption="While you're offline, a bar at the top of the page says so and counts the changes waiting on this device." />
+
+## Keep a project available offline
+
+Open the project's **More** menu (**⋯** next to it in the **Projects** list) and select **Keep available offline**, or select the cloud button next to the project's name at the top of its board. A cloud mark next to the project in the list shows it is kept. Select **Stop keeping offline** to undo it.
+
+<Screenshot src="offline/keep-offline-menu" alt="The Projects list in the side panel with the More menu of the Returns project open: View project, Share project, Subscribe in calendar, Add to favorites, Keep available offline, Project settings, Publish, Archives and Delete project" caption="Keep a project available offline from its menu in the Projects list." />
+
+While you're online, Margaya stores the project's board on your device: its tasks and columns, labels, custom fields and people, the tasks, comments and attachments you open, and its inspection checklists and the inspection runs you open. The copy is refreshed every time you look at it online. Once you keep one project offline, the three projects you opened most recently are kept too.
+
+The device keeps up to 10 projects you chose plus the 3 most recent, at most 8 MB of data per project and 32 MB in all; the oldest data goes first when it is full. A copy not refreshed for two weeks is deleted.
+
+## What you can do offline
+
+In a project kept available offline you can read its board, lists and the tasks you opened, and you can:
+
+- create a task, with its title, description, column, priority, dates, assignees, labels and custom fields;
+- comment on a task;
+- move a task to another column, or check off a sub-task;
+- add photos and files to a task;
+- start an inspection, answer its items (pass, fail, N/A, numbers, text and photos) and sign it off.
+
+Everything else (settings, deleting, imports, pages and whiteboards) needs a connection. Pages and whiteboards have their own offline copies; see [Pages](/core/functional/pages#offline) and [Collaborate on a board](/core/functional/whiteboards/collaborate#work-offline).
+
+A task you create offline appears on its board right away, marked **Waiting to sync**, and gets its number once it reaches the server. Changes waiting for a task are listed under its comment box, with their state.
+
+<Screenshot src="offline/task-waiting-badge" alt="A task's comment box with Waiting on this device under it: a comment and a photo, each marked Waiting to sync" caption="Under the comment box, a task lists its changes still waiting on this device." />
+
+## How syncing works
+
+Each change waits on your device in the order you made it. When the connection is back, Margaya sends them one by one, as you:
+
+- Changes to the same task or inspection go in the order you made them. A change that depends on another one waits for it: a comment on a task you created offline is sent once the task exists, and a photo in an inspection answer is uploaded before the answer.
+- Each change carries a one-off key. If the connection drops after the server received a change but before your device heard back, sending it again does not create a second task or comment; the server answers with the first result.
+- If the server is busy or briefly down, Margaya tries again after a short wait, then longer ones.
+
+Select **View changes** in the offline bar to open **Changes on this device**. It lists every change with its state:
+
+| State | What it means |
+| --- | --- |
+| **Waiting to sync** | On your device, to be sent when the server can be reached. |
+| **Syncing** | Being sent now. |
+| **Synced** | The server has it. Synced changes leave the list after a couple of minutes. |
+| **Needs attention** | The server refused it. The reason is shown under it. |
+
+Select **Sync now** to send waiting changes straight away.
+
+<Screenshot src="offline/outbox-panel" alt="The Changes on this device panel with Sync now: a status change marked Needs attention with the server's reason that Credit approved requires an approved approval record, and Discard and Retry buttons; a comment on the same task marked Waiting to sync, which waits for the earlier change; and a photo marked Synced" caption="Changes on this device: each change with its state, and the server's reason when it refused one." />
+
+## When a change needs attention
+
+The server checks every change when it arrives, exactly as if you had made it online. Margaya never overwrites newer work silently. A change is refused, and marked **Needs attention**, when for example:
+
+- the task was moved into a column that needs an [approval](/core/functional/approvals) first, or the task is locked;
+- you no longer have access to the project, or the task was deleted;
+- an inspection can't be signed off yet because a required item or photo is missing, or someone else completed it.
+
+Fix the cause if you can (for example, get the approval), then select **Retry**: the change is sent again with the same key. Or select **Discard** to delete it from your device. If other waiting changes depend on it, such as comments on a task that couldn't be created, they are discarded with it, and Margaya says how many before you confirm. Later changes to the same task wait until you retry or discard the one that needs attention; photos and files upload on their own and don't wait.
+
+If your session ends while changes are waiting, the bar asks you to sign in again; your changes are sent once you have.
+
+## What is deleted and when
+
+Offline data belongs to you and stays only on your device. It is deleted:
+
+- when you **sign out**. Margaya first tries to send what is waiting; if changes still haven't synced, it warns you before signing out, because they are deleted with the rest;
+- when you delete your account;
+- when someone else signs in on the same browser: your copies and waiting changes are deleted before their session starts, and are never sent with their account. Other tabs still open with your session stop keeping and sending changes as soon as you sign out or someone else signs in in any tab;
+- when you lose access to a project or are removed from a workspace: Margaya deletes that project's copy the next time it hears this from the server, at the latest the next time Margaya opens online;
+- when you select **Stop keeping offline** for a project, or its data is older than two weeks.
+
+On a [shared device](/core/functional/shared-devices), nothing is stored offline: each person's session there keeps no copies and no waiting changes, and a device that locks or switches people wipes any offline data. People on a shared device need a connection to save their work.
+
+Offline data isn't encrypted on the device, like the browser's own cache. Use device encryption and a screen lock on devices that leave the building.
+
+## In the desktop app
+
+Server windows of the [desktop app](/core/functional/desktop-app) work offline the same way as the browser: changes wait in that server's storage on the computer and sync when the server answers again. If a window has to reload while the server is unreachable, the app shows its own offline screen with read-only [saved copies](/core/functional/desktop-app#read-saved-copies-offline); your waiting changes stay on the computer and are sent the next time the server window opens online.
+
+## Limits
+
+- Keep the tab or window open while you're offline. If the browser closes or reloads the page without a connection, Margaya can't start until it can reach the server again. Waiting changes are kept on the device and sent then.
+- Only projects you kept available offline, or opened recently, can be read offline, and only the tasks, comments and inspections that were loaded while you were online.
+- Photos waiting on a device may take up to 150 MB; after that, sync before adding more.
+- A waiting change is checked against the server's rules only when it arrives, so the board you see offline may differ from what others see until you sync.
+
+## For administrators and developers
+
+Waiting changes are replayed through the normal API with an `Idempotency-Key` header: a key of 8 to 200 letters, digits, `-`, `_`, `.` or `:`. Only the routes the offline queue uses honour it:
+
+- `POST /api/task/{projectId}` (create a task) and `PUT /api/task/status/{id}` (move a task)
+- `POST /api/label` (a label on a new task)
+- `POST /api/activity/comment` and `POST /api/comment/{taskId}` (comment)
+- `POST /api/task-attachment/{taskId}/finalize` (attach a photo or file)
+- `POST /api/inspection/run/{runId}/start`, `PUT /api/inspection/run/{runId}/items/{itemId}` and `POST /api/inspection/run/{runId}/complete` (inspections)
+
+On every other route the header is ignored: the request runs normally and nothing is stored. The first successful answer to a key is kept for 24 hours and returned for repeats, marked with `Idempotent-Replayed: true`; a refused request keeps nothing, so the same key can be retried. A repeat still has to pass the route's access checks, so someone who lost access since gets the usual refusal, not the stored answer. Keys belong to one credential of one user: a person's sign-in, one API key or one connection each have their own. A key reused with another path, query or body is refused with `422`, and a repeat sent while the first request still runs gets `409`. Each user keeps at most 500 answers; the oldest give way. Nothing else needs to be set up: there is no extra service, and single-instance installations work as they are.
