@@ -22,6 +22,13 @@ export type ApiKey = {
     onBehalfOfName: string | null;
     runId: string;
   } | null;
+  /** Set for a person's session on a shared device (shared-device/scope.ts). */
+  sharedDevice?: {
+    id: string;
+    name: string;
+    workspaceId: string;
+    projectIds: string[] | null;
+  } | null;
 };
 
 export type BaseVariables = {

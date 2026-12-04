@@ -214,6 +214,15 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
     memberUserId: data.memberUserId ?? null,
     role: data.role ?? null,
   })),
+  // Approval and locking settings of the project's columns; nothing is
+  // recorded when a save changed nothing.
+  "project.approval_settings_changed": async (data) =>
+    Array.isArray(data.columns) && data.columns.length > 0
+      ? project("project.settings_changed", (event) => ({
+          changed: ["approvals"],
+          columns: event.columns,
+        }))(data)
+      : null,
   "project.features_updated": project("project.feature_toggled", (data) => ({
     enabled: list(data.enabled),
     disabled: list(data.disabled),
@@ -232,6 +241,12 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
       templateId: data.templateId ?? null,
     }),
   ),
+  "project.wallboards_updated": project("project.settings_changed", (data) => ({
+    changed: ["wallboards"],
+    action: data.action ?? null,
+    wallboardId: data.wallboardId ?? null,
+    wallboardName: data.wallboardName ?? null,
+  })),
   "publication.published": project("public_board.published"),
   "publication.unpublished": project("public_board.unpublished"),
   "publication.link_rotated": project("public_board.link_rotated"),

@@ -4,6 +4,7 @@ import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { TRIAGE_TASK_MESSAGE } from "../../intake/guards";
+import { assertStatusWriteAllowed } from "../../task-approval/guards";
 import { archivedAtAfterStatusWrite, publishArchiveChange } from "../archive";
 import { withAssigneeIds } from "../assignees";
 import { boardDescription, descriptionDeferred } from "../description-pages";
@@ -59,6 +60,9 @@ async function updateTaskPosition({
       throw new HTTPException(409, { message: TRIAGE_TASK_MESSAGE });
     }
     await assertValidTaskStatus(nextStatus, existingTask.projectId);
+    // A drag out of a locked column, or into one that requires approval
+    // (task-approval/guards.ts). Reordering within a column stays allowed.
+    await assertStatusWriteAllowed([id], nextStatus);
   }
 
   const column =

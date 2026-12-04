@@ -6,6 +6,7 @@ import {
   estimateTable,
   labelTable,
   moduleTable,
+  registerItemTable,
   userTable,
   workspaceUserTable,
 } from "../database/schema";
@@ -79,7 +80,7 @@ async function domainEntries(
     // Only closed value lists have empty groups to show.
     const field = context.displayFields?.get(customFieldIdOfKey(key));
     const values =
-      field?.type === "dropdown"
+      field?.type === "dropdown" || field?.type === "multi_select"
         ? field.options
         : field?.type === "boolean"
           ? ["false", "true"]
@@ -191,6 +192,26 @@ async function domainEntries(
           ),
         );
       store.addPoints(rows);
+      return plain(rows.map((row) => row.id));
+    }
+    case "asset": {
+      if (context.publicContext) return [];
+      const rows = await tx
+        .select({
+          id: registerItemTable.id,
+          kind: registerItemTable.kind,
+          name: registerItemTable.name,
+          code: registerItemTable.code,
+        })
+        .from(registerItemTable)
+        .where(eq(registerItemTable.workspaceId, context.workspaceId))
+        .orderBy(
+          asc(registerItemTable.kind),
+          asc(sql`lower(${registerItemTable.name})`),
+          asc(registerItemTable.id),
+        )
+        .limit(MAX_EMPTY_DOMAIN);
+      store.addAssets(rows);
       return plain(rows.map((row) => row.id));
     }
   }

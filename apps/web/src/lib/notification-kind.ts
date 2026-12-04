@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Pencil,
   Redo2,
+  ShieldCheck,
   Timer,
   UserRoundPlus,
 } from "lucide-react";
@@ -60,6 +61,11 @@ const KINDS: Record<string, NotificationKind> = {
   ai_agent_reply: { icon: Bot, color: "var(--area-work)" },
   automation_notice: { icon: Bot, color: "var(--area-settings)" },
   ai_budget_warning: { icon: Gauge, color: "var(--status-started-fg)" },
+  task_approval_requested: { icon: ShieldCheck, color: "var(--area-work)" },
+  task_approval_resolved: {
+    icon: ShieldCheck,
+    color: "var(--status-completed-fg)",
+  },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

@@ -15,6 +15,7 @@ Margaya includes account and workspace preferences that improve clarity without 
 The **Appearance** section holds:
 
 - **Theme**: **Light**, **Dark**, **System**, or the **High contrast light** and **High contrast dark** themes, which use stronger text, borders and focus rings. Margaya starts in the light theme until you pick another one.
+- **Floor layout** and **Use floor layout on this device** (see [below](#use-the-floor-layout)).
 - **Language** of the interface.
 - **Time zone** (see [below](#set-your-time-zone)).
 - **First day of week** for calendars and weekly ranges: Sunday, Monday or Saturday.
@@ -26,7 +27,24 @@ The **Appearance** section holds:
 
 <Screenshot src="account/preferences-theme" alt="The Theme list open with Light, Dark, System, High contrast light and High contrast dark" caption="Five themes, including two high contrast ones." />
 
-Your theme, week start, display toggles, calendar and timeline choices, task activity order, the pages formatting toolbar and your sidebar layout are saved to your account, so they follow you to every browser you sign in on. Each browser also keeps a copy, so the app opens with your choices before it reaches the server.
+Your theme, floor layout, week start, display toggles, calendar and timeline choices, task activity order, the pages formatting toolbar and your sidebar layout are saved to your account, so they follow you to every browser you sign in on. Each browser also keeps a copy, so the app opens with your choices before it reaches the server.
+
+## Use the floor layout
+
+The floor layout is for touch screens on a shop floor, a warehouse or a line, and for gloved hands. It changes the size of things, not the screens: everything works the way it does in the standard layout.
+
+- Text and spacing are larger, and buttons, menu rows, inputs, checkboxes and switches get touch targets of at least 48 pixels.
+- Controls that normally appear only when you hover (row actions, copy and remove buttons) stay visible, and the layout follows what Margaya shows on a phone or tablet at every screen size.
+- A task shows four large quick actions above its other actions: **Status** (opens the column picker), **Assign to me**, **Comment** (jumps to the comment box) and **Add photo** (opens the camera on a phone or tablet, or a file picker, and adds the photo to the task's attachments). Each one appears only if your role allows it; **Assign to me** needs the right to assign tasks.
+
+There are two switches in **Account -> Preferences**:
+
+- **Floor layout** is saved to your account, like your theme, so it follows you to every browser you sign in on.
+- **Use floor layout on this device** stays in this browser only. Turn it on for a shared tablet or kiosk: everyone who signs in there gets the floor layout, whatever their own setting, and signing out does not turn it off. While it is on, the account switch has no effect on that device.
+
+<Screenshot src="account/floor-layout-switches" alt="The Floor layout and Use floor layout on this device switches in Preferences, each with its description, both off" caption="One switch follows your account, the other stays in this browser." />
+
+<Screenshot src="account/floor-layout-task" alt="A task on a tablet in the floor layout: larger text and rows, and four large buttons under its properties: Status: Requested, Assign to me, Comment and Add photo" caption="A task in the floor layout, with its four quick actions." />
 
 ## Customize the sidebar
 

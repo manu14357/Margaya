@@ -231,6 +231,8 @@ describe("project WebSocket lifecycle", () => {
     expect(client.invalidateQueries.mock.calls.map(([arg]) => arg)).toEqual([
       // A deleted column's archived tasks move to another column.
       { queryKey: ["archives"] },
+      // Approval settings list the columns by name.
+      { queryKey: ["task-approval", "settings", "project-a"] },
       { queryKey: ["columns", "project-a"] },
       { queryKey: ["projects"] },
       // Task query results follow the project's changes (B4).
@@ -294,12 +296,15 @@ describe("project WebSocket lifecycle", () => {
     });
     expect(client.invalidateQueries).not.toHaveBeenCalled();
     runBatchedRefreshes();
-    // Board cards and backlog rows read the project's values; a burst of
-    // edits refreshes them once.
-    expect(client.invalidateQueries.mock.calls.map(([arg]) => arg)).toEqual([
-      { queryKey: ["custom-field-values", "project-a"] },
-      { queryKey: ["custom-field-filter-values", "project-a"] },
-    ]);
+    // A burst of edits refreshes once.
+    // Board cards and backlog rows read the project's values, an open task
+    // its own, and lists sort or group by them (formulas recompute late).
+    expect(client.invalidateQueries.mock.calls.map(([arg]) => arg)).toEqual(
+      expect.arrayContaining([
+        { queryKey: ["custom-field-values"] },
+        { queryKey: ["custom-field-filter-values", "project-a"] },
+      ]),
+    );
     unmount();
   });
 

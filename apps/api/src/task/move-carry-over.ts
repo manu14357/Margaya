@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { parseListValue } from "../custom-field/field-types";
 import {
   customFieldDefinitionTable,
   customFieldValueTable,
@@ -14,8 +15,15 @@ function acceptsValue(
   field: { type: string; options: unknown },
   value: string | null,
 ) {
-  if (field.type !== "dropdown" || !value) return true;
-  return !Array.isArray(field.options) || field.options.includes(value);
+  // A formula is recomputed from the destination's own fields instead.
+  if (field.type === "formula") return false;
+  if (!value) return true;
+  const options = Array.isArray(field.options) ? field.options : null;
+  if (field.type === "multi_select") {
+    return !options || parseListValue(value).every((v) => options.includes(v));
+  }
+  if (field.type !== "dropdown") return true;
+  return !options || options.includes(value);
 }
 
 /**

@@ -27,7 +27,11 @@ import TaskTriageEntry from "@/components/ai/triage/task-triage-entry";
 import ArchivedTaskBanner from "@/components/archives/archived-task-banner";
 import { CodingHandoffTimeline } from "@/components/coding-agent/coding-handoff-timeline";
 import { SendToCodingAgentButton } from "@/components/coding-agent/send-to-coding-agent";
+import CustomFieldInput, {
+  EXTRA_INPUT_TYPES,
+} from "@/components/custom-field/custom-field-input";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
+import { TaskInspections } from "@/components/inspection/task-inspections";
 import IntakeTaskBanner from "@/components/intake/intake-task-banner";
 import { TaskPageReferences } from "@/components/page/task-page-references";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
@@ -70,9 +74,11 @@ import {
 import useTaskReactions from "@/hooks/queries/reaction/use-task-reactions";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
+import { useDensity } from "@/hooks/use-density";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { provenanceOf } from "@/lib/ai/provenance";
 import { cn } from "@/lib/cn";
+import type { CustomFieldType } from "@/lib/custom-field/values";
 import { formatDateMedium } from "@/lib/format";
 import { publicCommentsOpen } from "@/lib/publication/settings";
 import { formatTaskKey } from "@/lib/task-key";
@@ -86,13 +92,12 @@ import TaskAttachments, {
 } from "./task-attachments";
 import TaskDescription from "./task-description";
 import TaskDetailActionBar from "./task-detail-action-bar";
+import TaskFloorActions from "./task-floor-actions";
 import TaskKeyCopyButton from "./task-key-copy-button";
 import TaskLinks, { type TaskLinksHandle } from "./task-links";
 import TaskRelations, { type TaskRelationsHandle } from "./task-relations";
 import TaskSubtasks, { type TaskSubtasksHandle } from "./task-subtasks";
 import TaskTitle from "./task-title";
-
-type CustomFieldType = "text" | "number" | "date" | "dropdown" | "boolean";
 
 type CustomFieldDefinition = {
   id: string;
@@ -212,6 +217,17 @@ export default function TaskDetailsContent({
   const relationsRef = useRef<TaskRelationsHandle>(null);
   const linksRef = useRef<TaskLinksHandle>(null);
   const attachmentsRef = useRef<TaskAttachmentsHandle>(null);
+  const commentRef = useRef<HTMLDivElement>(null);
+  const floor = useDensity() === "floor";
+
+  const focusComment = () => {
+    const root = commentRef.current;
+    if (!root) return;
+    root.scrollIntoView({ block: "center", behavior: "smooth" });
+    root
+      .querySelector<HTMLElement>('[contenteditable="true"], textarea')
+      ?.focus({ preventScroll: true });
+  };
 
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
 
@@ -362,6 +378,15 @@ export default function TaskDetailsContent({
         />
       )}
 
+      {floor && task && (
+        <TaskFloorActions
+          task={task}
+          workspaceId={workspaceId}
+          onComment={focusComment}
+          onPhotos={(files) => attachmentsRef.current?.addFiles(files)}
+        />
+      )}
+
       <TaskDetailActionBar
         onAddSubtask={() => subtasksRef.current?.openCreate()}
         onAddRelation={() => relationsRef.current?.openAdd()}
@@ -440,7 +465,21 @@ export default function TaskDetailsContent({
                           )}
                         </label>
 
-                        {field.type === "dropdown" ? (
+                        {EXTRA_INPUT_TYPES.includes(field.type) ? (
+                          <CustomFieldInput
+                            inputId={`custom-field-${field.id}`}
+                            field={field}
+                            value={val}
+                            projectId={projectId}
+                            disabled={!canEdit}
+                            onChange={(next) =>
+                              handleLocalChange(field.id, next)
+                            }
+                            onCommit={(next) =>
+                              void handleSaveField(field.id, next)
+                            }
+                          />
+                        ) : field.type === "dropdown" ? (
                           <Select
                             value={val}
                             onValueChange={(newVal) => {
@@ -663,6 +702,12 @@ export default function TaskDetailsContent({
 
         <TaskAttachments ref={attachmentsRef} taskId={taskId} />
 
+        <TaskInspections
+          taskId={taskId}
+          projectId={task?.projectId ?? projectId}
+          workspaceId={workspaceId}
+        />
+
         <TaskPageReferences
           taskId={taskId}
           projectId={task?.projectId ?? projectId}
@@ -709,11 +754,13 @@ export default function TaskDetailsContent({
         {/* Commenting takes task:update in the task's project, as the API
             checks it: a viewer there reads the thread without a composer. */}
         {user?.id && canEdit && (
-          <CommentInput
-            taskId={taskId}
-            projectId={task?.projectId}
-            publicCommentsOpen={publicBoard?.open ?? false}
-          />
+          <div ref={commentRef}>
+            <CommentInput
+              taskId={taskId}
+              projectId={task?.projectId}
+              publicCommentsOpen={publicBoard?.open ?? false}
+            />
+          </div>
         )}
 
         {activities.length > 0 ? (

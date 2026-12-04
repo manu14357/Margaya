@@ -8,6 +8,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { newTaskLanding } from "../../../task/landing";
 import {
   completedAtForInsert,
   PLANNED_STATUS,
@@ -111,6 +112,12 @@ export async function handleIssueOpened(payload: IssueOpenedPayload) {
           eq(columnTable.slug, targetStatus),
         ),
       });
+      // A column that requires approval takes no new task (task/landing.ts).
+      const landing = await newTaskLanding(tx, projectId, {
+        status: targetStatus,
+        columnId: targetColumn?.id ?? null,
+        group: taskGroupOf(targetStatus, targetColumn),
+      });
       const number = await claimTaskNumber(projectId, tx);
       const [task] = await tx
         .insert(taskTable)
@@ -119,12 +126,9 @@ export async function handleIssueOpened(payload: IssueOpenedPayload) {
           userId: null,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: targetStatus,
-          columnId: targetColumn?.id ?? null,
-          completedAt: completedAtForInsert(
-            taskGroupOf(targetStatus, targetColumn),
-            new Date(),
-          ),
+          status: landing.status,
+          columnId: landing.columnId,
+          completedAt: completedAtForInsert(landing.group, new Date()),
           archivedAt: archived ? new Date() : null,
           priority: priority ?? "low",
           number,

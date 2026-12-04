@@ -10,6 +10,7 @@ import CalendarFeedSettings from "@/components/calendar-feed/calendar-feed-setti
 import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { YourFeedbackSection } from "@/components/feedback/your-feedback-section";
 import AccountTimezoneSetting from "@/components/settings/account-timezone-setting";
+import FloorLayoutSettings from "@/components/settings/floor-layout-settings";
 import {
   SettingsGroup,
   SettingsPage,
@@ -138,6 +139,8 @@ function RouteComponent() {
               </SelectContent>
             </Select>
           </SettingsRow>
+
+          <FloorLayoutSettings />
 
           <SettingsRow
             label={t("settings:preferencesPage.language")}

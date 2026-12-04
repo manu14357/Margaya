@@ -50,7 +50,7 @@ export function builderAvailabilityOf(
   return {
     dimensions: availableDimensions(availability),
     pointsAvailable,
-    numberFieldIds: fieldsOfType(availability, "number").map(
+    numberFieldIds: fieldsOfType(availability, "metric").map(
       (field) => field.id,
     ),
     fieldsPending: fieldsPending(availability),

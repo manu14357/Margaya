@@ -91,12 +91,23 @@ function satisfies(
   return true;
 }
 
+/** A shared device's session reaches its own workspace only. */
+function outsideSharedDevice(c: Context, workspaceId: string): boolean {
+  const apiKey = c.get("apiKey") as
+    | { sharedDevice?: { workspaceId: string } | null }
+    | undefined;
+  return Boolean(
+    apiKey?.sharedDevice && apiKey.sharedDevice.workspaceId !== workspaceId,
+  );
+}
+
 export async function hasWorkspacePermission(
   c: Context,
   permissions: PermissionMap,
 ) {
   const workspaceId = c.get("workspaceId");
   if (!workspaceId) return false;
+  if (outsideSharedDevice(c, workspaceId)) return false;
 
   const apiKey = c.get("apiKey") as
     | { permissions?: Record<string, string[]> | null }
@@ -232,6 +243,7 @@ export async function workspacePermissionChecker(
 ): Promise<(permissions: PermissionMap) => boolean> {
   const workspaceId = c.get("workspaceId");
   if (!workspaceId) return () => false;
+  if (outsideSharedDevice(c, workspaceId)) return () => false;
 
   const apiKey = c.get("apiKey") as
     | { permissions?: Record<string, string[]> | null }

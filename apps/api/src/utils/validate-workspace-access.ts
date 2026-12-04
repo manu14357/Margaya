@@ -9,6 +9,7 @@ import { auditContext } from "../audit-log/context";
 import db, { schema } from "../database";
 import { guestWorkspaceRouteAllowed } from "../project/guest-routes";
 import { PROJECT_NOT_FOUND, projectReach } from "../project/visibility";
+import { projectLimitedDeviceReadAllowed } from "../shared-device/scope";
 import { assertWorkspaceNotLocked } from "../workspace-deletion/lock";
 import {
   currentRequestUsesApiKey,
@@ -35,8 +36,19 @@ async function assertApiKeyProjectScope(
     return;
   }
   const c = auditContext.getStore()?.c;
+  const device = currentRequestApiKey()?.sharedDevice;
   const allowed =
-    c && projectScopedWorkspaceRouteAllowed(c.req.method, c.req.path);
+    c &&
+    (projectScopedWorkspaceRouteAllowed(c.req.method, c.req.path) ||
+      // A shared device limited to projects still reads its workspace (who
+      // is in it, its labels); only reads that narrow to its projects.
+      (device &&
+        projectLimitedDeviceReadAllowed(
+          c.req.method,
+          c.req.path,
+          { projectId: c.req.query("projectId") },
+          { projectIds },
+        )));
   if (allowed) {
     const [inWorkspace] = await db
       .select({ id: schema.projectTable.id })
@@ -80,6 +92,12 @@ export async function validateWorkspaceAccess(
   /** A bulk request's projects; the caller checks each is visible. */
   bulkProjectIds?: readonly string[],
 ): Promise<void> {
+  // A person unlocked on a shared device reaches its workspace only.
+  const device = currentRequestApiKey()?.sharedDevice;
+  if (device && device.workspaceId !== workspaceId) {
+    throw new HTTPException(404, { message: "Not found" });
+  }
+
   await assertApiKeyProjectScope(workspaceId, projectId);
 
   if (apiKeyId) {

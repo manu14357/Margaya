@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import {
   normalizeAssigneeIds,
   patchTarget,
@@ -27,6 +28,8 @@ export async function writeTaskAssignees({
   currentUserId: string;
   target: (current: string[]) => readonly string[];
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const { change, task } = await db.transaction(async (tx) => {
     const change = await changeTaskAssignees(tx, taskId, target);
     const [task] = await tx

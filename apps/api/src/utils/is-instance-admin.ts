@@ -9,9 +9,15 @@ import { instanceAdminApiKeysAllowed } from "./admin-api-keys";
  * unless ALLOW_INSTANCE_ADMIN_API_KEYS=true (see admin-api-keys.ts).
  */
 export async function isInstanceAdmin(c: Context): Promise<boolean> {
-  const apiKey = c.get("apiKey") as { mcpGrantId?: string } | undefined;
-  // An MCP or A2A connection never has it, whatever the opt-in says.
-  if (apiKey && (apiKey.mcpGrantId || !instanceAdminApiKeysAllowed())) {
+  const apiKey = c.get("apiKey") as
+    | { mcpGrantId?: string; sharedDevice?: unknown }
+    | undefined;
+  // An MCP or A2A connection, or a shared device, never has it, whatever
+  // the opt-in says.
+  if (
+    apiKey &&
+    (apiKey.mcpGrantId || apiKey.sharedDevice || !instanceAdminApiKeysAllowed())
+  ) {
     return false;
   }
   const user = c.get("user") as { role?: string | null } | null | undefined;

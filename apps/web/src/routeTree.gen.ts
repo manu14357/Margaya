@@ -31,6 +31,10 @@ import { Route as PublicPageTokenRouteImport } from './routes/public-page.$token
 import { Route as PublicProjectTokenRouteImport } from './routes/public-project.$token'
 import { Route as PublicWhiteboardTokenRouteImport } from './routes/public-whiteboard.$token'
 import { Route as RequestFormTokenRouteImport } from './routes/request-form.$token'
+import { Route as RequestStatusTokenRouteImport } from './routes/request-status.$token'
+import { Route as SharedDeviceIndexRouteImport } from './routes/shared-device/index'
+import { Route as SharedDeviceSetupRouteImport } from './routes/shared-device/setup'
+import { Route as WallboardTokenRouteImport } from './routes/wallboard.$token'
 import { Route as LayoutAuthenticatedDashboardRouteImport } from './routes/_layout/_authenticated/dashboard'
 import { Route as LayoutAuthenticatedInvitationsRouteImport } from './routes/_layout/_authenticated/invitations'
 import { Route as LayoutAuthenticatedOnboardingRouteImport } from './routes/_layout/_authenticated/onboarding'
@@ -74,6 +78,7 @@ import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceExportsRouteImpor
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/general'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/labels'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceRolesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/roles'
+import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/shared-devices'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceSlackRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/slack'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceTrashRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/trash'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/index'
@@ -92,13 +97,17 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRou
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/estimates'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/features'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/general'
+import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/inspections'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/intake'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/integrations'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/trash'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/visibility'
+import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/wallboards'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/webhooks/index'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
@@ -115,6 +124,8 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProject
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId'
@@ -232,6 +243,26 @@ const PublicWhiteboardTokenRoute = PublicWhiteboardTokenRouteImport.update({
 const RequestFormTokenRoute = RequestFormTokenRouteImport.update({
   id: '/request-form/$token',
   path: '/request-form/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestStatusTokenRoute = RequestStatusTokenRouteImport.update({
+  id: '/request-status/$token',
+  path: '/request-status/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedDeviceIndexRoute = SharedDeviceIndexRouteImport.update({
+  id: '/shared-device/',
+  path: '/shared-device/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedDeviceSetupRoute = SharedDeviceSetupRouteImport.update({
+  id: '/shared-device/setup',
+  path: '/shared-device/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WallboardTokenRoute = WallboardTokenRouteImport.update({
+  id: '/wallboard/$token',
+  path: '/wallboard/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LayoutAuthenticatedDashboardRoute =
@@ -492,6 +523,12 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute =
     path: '/roles',
     getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
   } as any)
+const LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute =
+  LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRouteImport.update({
+    id: '/shared-devices',
+    path: '/shared-devices',
+    getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
+  } as any)
 const LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute =
   LayoutAuthenticatedDashboardSettingsWorkspaceSlackRouteImport.update({
     id: '/slack',
@@ -609,6 +646,14 @@ const LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute =
       getParentRoute: () => LayoutAuthenticatedDashboardSettingsProjectsRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute =
+  LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRouteImport.update(
+    {
+      id: '/$projectId/inspections',
+      path: '/$projectId/inspections',
+      getParentRoute: () => LayoutAuthenticatedDashboardSettingsProjectsRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute =
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRouteImport.update(
     {
@@ -639,6 +684,14 @@ const LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute =
       getParentRoute: () => LayoutAuthenticatedDashboardSettingsProjectsRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute =
+  LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRouteImport.update(
+    {
+      id: '/$projectId/wallboards',
+      path: '/$projectId/wallboards',
+      getParentRoute: () => LayoutAuthenticatedDashboardSettingsProjectsRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute =
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRouteImport.update(
     {
@@ -659,6 +712,24 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute =
       id: '/webhooks/$webhookId',
       path: '/webhooks/$webhookId',
       getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRouteImport.update(
+    {
+      id: '/assets/',
+      path: '/assets/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRouteImport.update(
+    {
+      id: '/assets/$assetId',
+      path: '/assets/$assetId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute =
@@ -802,6 +873,24 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycl
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRouteImport.update(
+    {
+      id: '/project/$projectId/inspections/',
+      path: '/project/$projectId/inspections/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRouteImport.update(
+    {
+      id: '/project/$projectId/inspections/$runId',
+      path: '/project/$projectId/inspections/$runId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRouteImport.update(
     {
@@ -913,7 +1002,11 @@ export interface FileRoutesByFullPath {
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
+  '/request-status/$token': typeof RequestStatusTokenRoute
+  '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/wallboard/$token': typeof WallboardTokenRoute
   '/device/': typeof DeviceIndexRoute
+  '/shared-device/': typeof SharedDeviceIndexRoute
   '/dashboard': typeof LayoutAuthenticatedDashboardRouteWithChildren
   '/invitations': typeof LayoutAuthenticatedInvitationsRoute
   '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
@@ -956,6 +1049,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/workspace/general': typeof LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRoute
   '/dashboard/settings/workspace/labels': typeof LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute
   '/dashboard/settings/workspace/roles': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute
+  '/dashboard/settings/workspace/shared-devices': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute
   '/dashboard/settings/workspace/slack': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute
   '/dashboard/settings/workspace/trash': typeof LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute
   '/dashboard/workspace/$workspaceId/agents': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAgentsRoute
@@ -975,17 +1069,21 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/projects/$projectId/estimates': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRoute
   '/dashboard/settings/projects/$projectId/features': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute
   '/dashboard/settings/projects/$projectId/general': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute
+  '/dashboard/settings/projects/$projectId/inspections': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute
   '/dashboard/settings/projects/$projectId/intake': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute
   '/dashboard/settings/projects/$projectId/integrations': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute
   '/dashboard/settings/projects/$projectId/trash': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute
   '/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
+  '/dashboard/settings/projects/$projectId/wallboards': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/dashboard/settings/workspace/webhooks/': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
+  '/dashboard/workspace/$workspaceId/assets/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/archives': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdArchivesRoute
@@ -997,12 +1095,14 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute
+  '/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
+  '/dashboard/workspace/$workspaceId/project/$projectId/inspections/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/intake/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/modules/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/pages/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
@@ -1028,7 +1128,11 @@ export interface FileRoutesByTo {
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
+  '/request-status/$token': typeof RequestStatusTokenRoute
+  '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/wallboard/$token': typeof WallboardTokenRoute
   '/device': typeof DeviceIndexRoute
+  '/shared-device': typeof SharedDeviceIndexRoute
   '/invitations': typeof LayoutAuthenticatedInvitationsRoute
   '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
   '/profile-setup': typeof LayoutAuthenticatedProfileSetupRoute
@@ -1068,6 +1172,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/workspace/general': typeof LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRoute
   '/dashboard/settings/workspace/labels': typeof LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute
   '/dashboard/settings/workspace/roles': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute
+  '/dashboard/settings/workspace/shared-devices': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute
   '/dashboard/settings/workspace/slack': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute
   '/dashboard/settings/workspace/trash': typeof LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute
   '/dashboard/workspace/$workspaceId/agents': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAgentsRoute
@@ -1087,17 +1192,21 @@ export interface FileRoutesByTo {
   '/dashboard/settings/projects/$projectId/estimates': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRoute
   '/dashboard/settings/projects/$projectId/features': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute
   '/dashboard/settings/projects/$projectId/general': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute
+  '/dashboard/settings/projects/$projectId/inspections': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute
   '/dashboard/settings/projects/$projectId/intake': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute
   '/dashboard/settings/projects/$projectId/integrations': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute
   '/dashboard/settings/projects/$projectId/trash': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute
   '/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
+  '/dashboard/settings/projects/$projectId/wallboards': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/dashboard/settings/workspace/webhooks': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
+  '/dashboard/workspace/$workspaceId/assets': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/dashboard/workspace/$workspaceId/views': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/archives': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdArchivesRoute
@@ -1109,12 +1218,14 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
   '/dashboard/workspace/$workspaceId/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute
+  '/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
+  '/dashboard/workspace/$workspaceId/project/$projectId/inspections': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/intake': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/modules': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/pages': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
@@ -1144,7 +1255,11 @@ export interface FileRoutesById {
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
+  '/request-status/$token': typeof RequestStatusTokenRoute
+  '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/wallboard/$token': typeof WallboardTokenRoute
   '/device/': typeof DeviceIndexRoute
+  '/shared-device/': typeof SharedDeviceIndexRoute
   '/_layout/_authenticated/dashboard': typeof LayoutAuthenticatedDashboardRouteWithChildren
   '/_layout/_authenticated/invitations': typeof LayoutAuthenticatedInvitationsRoute
   '/_layout/_authenticated/onboarding': typeof LayoutAuthenticatedOnboardingRoute
@@ -1187,6 +1302,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/workspace/general': typeof LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRoute
   '/_layout/_authenticated/dashboard/settings/workspace/labels': typeof LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute
   '/_layout/_authenticated/dashboard/settings/workspace/roles': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute
+  '/_layout/_authenticated/dashboard/settings/workspace/shared-devices': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute
   '/_layout/_authenticated/dashboard/settings/workspace/slack': typeof LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute
   '/_layout/_authenticated/dashboard/settings/workspace/trash': typeof LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/agents': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAgentsRoute
@@ -1206,17 +1322,21 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/estimates': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/features': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/general': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute
+  '/_layout/_authenticated/dashboard/settings/projects/$projectId/inspections': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/intake': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/integrations': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/trash': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/visibility': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
+  '/_layout/_authenticated/dashboard/settings/projects/$projectId/wallboards': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/_layout/_authenticated/dashboard/settings/workspace/webhooks/': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/archives': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdArchivesRoute
@@ -1228,12 +1348,14 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId_': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
@@ -1262,7 +1384,11 @@ export interface FileRouteTypes {
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
+    | '/request-status/$token'
+    | '/shared-device/setup'
+    | '/wallboard/$token'
     | '/device/'
+    | '/shared-device/'
     | '/dashboard'
     | '/invitations'
     | '/onboarding'
@@ -1305,6 +1431,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/workspace/general'
     | '/dashboard/settings/workspace/labels'
     | '/dashboard/settings/workspace/roles'
+    | '/dashboard/settings/workspace/shared-devices'
     | '/dashboard/settings/workspace/slack'
     | '/dashboard/settings/workspace/trash'
     | '/dashboard/workspace/$workspaceId/agents'
@@ -1324,17 +1451,21 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/estimates'
     | '/dashboard/settings/projects/$projectId/features'
     | '/dashboard/settings/projects/$projectId/general'
+    | '/dashboard/settings/projects/$projectId/inspections'
     | '/dashboard/settings/projects/$projectId/intake'
     | '/dashboard/settings/projects/$projectId/integrations'
     | '/dashboard/settings/projects/$projectId/trash'
     | '/dashboard/settings/projects/$projectId/visibility'
+    | '/dashboard/settings/projects/$projectId/wallboards'
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/dashboard/workspace/$workspaceId/assets/$assetId'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
     | '/dashboard/settings/workspace/webhooks/'
+    | '/dashboard/workspace/$workspaceId/assets/'
     | '/dashboard/workspace/$workspaceId/views/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/analytics'
     | '/dashboard/workspace/$workspaceId/project/$projectId/archives'
@@ -1346,12 +1477,14 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/updates'
     | '/dashboard/workspace/$workspaceId/project/$projectId/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId'
+    | '/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles/'
+    | '/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/intake/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/modules/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages/'
@@ -1377,7 +1510,11 @@ export interface FileRouteTypes {
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
+    | '/request-status/$token'
+    | '/shared-device/setup'
+    | '/wallboard/$token'
     | '/device'
+    | '/shared-device'
     | '/invitations'
     | '/onboarding'
     | '/profile-setup'
@@ -1417,6 +1554,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/workspace/general'
     | '/dashboard/settings/workspace/labels'
     | '/dashboard/settings/workspace/roles'
+    | '/dashboard/settings/workspace/shared-devices'
     | '/dashboard/settings/workspace/slack'
     | '/dashboard/settings/workspace/trash'
     | '/dashboard/workspace/$workspaceId/agents'
@@ -1436,17 +1574,21 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/estimates'
     | '/dashboard/settings/projects/$projectId/features'
     | '/dashboard/settings/projects/$projectId/general'
+    | '/dashboard/settings/projects/$projectId/inspections'
     | '/dashboard/settings/projects/$projectId/intake'
     | '/dashboard/settings/projects/$projectId/integrations'
     | '/dashboard/settings/projects/$projectId/trash'
     | '/dashboard/settings/projects/$projectId/visibility'
+    | '/dashboard/settings/projects/$projectId/wallboards'
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/dashboard/workspace/$workspaceId/assets/$assetId'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
     | '/dashboard/settings/workspace/webhooks'
+    | '/dashboard/workspace/$workspaceId/assets'
     | '/dashboard/workspace/$workspaceId/views'
     | '/dashboard/workspace/$workspaceId/project/$projectId/analytics'
     | '/dashboard/workspace/$workspaceId/project/$projectId/archives'
@@ -1458,12 +1600,14 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/updates'
     | '/dashboard/workspace/$workspaceId/project/$projectId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId'
+    | '/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles'
+    | '/dashboard/workspace/$workspaceId/project/$projectId/inspections'
     | '/dashboard/workspace/$workspaceId/project/$projectId/intake'
     | '/dashboard/workspace/$workspaceId/project/$projectId/modules'
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages'
@@ -1492,7 +1636,11 @@ export interface FileRouteTypes {
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
+    | '/request-status/$token'
+    | '/shared-device/setup'
+    | '/wallboard/$token'
     | '/device/'
+    | '/shared-device/'
     | '/_layout/_authenticated/dashboard'
     | '/_layout/_authenticated/invitations'
     | '/_layout/_authenticated/onboarding'
@@ -1535,6 +1683,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/workspace/general'
     | '/_layout/_authenticated/dashboard/settings/workspace/labels'
     | '/_layout/_authenticated/dashboard/settings/workspace/roles'
+    | '/_layout/_authenticated/dashboard/settings/workspace/shared-devices'
     | '/_layout/_authenticated/dashboard/settings/workspace/slack'
     | '/_layout/_authenticated/dashboard/settings/workspace/trash'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/agents'
@@ -1554,17 +1703,21 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/estimates'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/features'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/general'
+    | '/_layout/_authenticated/dashboard/settings/projects/$projectId/inspections'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/intake'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/integrations'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/trash'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/visibility'
+    | '/_layout/_authenticated/dashboard/settings/projects/$projectId/wallboards'
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
     | '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
     | '/_layout/_authenticated/dashboard/settings/workspace/webhooks/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/analytics'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/archives'
@@ -1576,12 +1729,14 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/$moduleId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/$pageId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId_'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/modules/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/'
@@ -1602,6 +1757,10 @@ export interface RootRouteChildren {
   PublicProjectTokenRoute: typeof PublicProjectTokenRoute
   PublicWhiteboardTokenRoute: typeof PublicWhiteboardTokenRoute
   RequestFormTokenRoute: typeof RequestFormTokenRoute
+  RequestStatusTokenRoute: typeof RequestStatusTokenRoute
+  SharedDeviceSetupRoute: typeof SharedDeviceSetupRoute
+  WallboardTokenRoute: typeof WallboardTokenRoute
+  SharedDeviceIndexRoute: typeof SharedDeviceIndexRoute
   InvitationAcceptInviteIdRoute: typeof InvitationAcceptInviteIdRoute
 }
 
@@ -1759,6 +1918,34 @@ declare module '@tanstack/react-router' {
       path: '/request-form/$token'
       fullPath: '/request-form/$token'
       preLoaderRoute: typeof RequestFormTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request-status/$token': {
+      id: '/request-status/$token'
+      path: '/request-status/$token'
+      fullPath: '/request-status/$token'
+      preLoaderRoute: typeof RequestStatusTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared-device/': {
+      id: '/shared-device/'
+      path: '/shared-device'
+      fullPath: '/shared-device/'
+      preLoaderRoute: typeof SharedDeviceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared-device/setup': {
+      id: '/shared-device/setup'
+      path: '/shared-device/setup'
+      fullPath: '/shared-device/setup'
+      preLoaderRoute: typeof SharedDeviceSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallboard/$token': {
+      id: '/wallboard/$token'
+      path: '/wallboard/$token'
+      fullPath: '/wallboard/$token'
+      preLoaderRoute: typeof WallboardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_layout/_authenticated/dashboard': {
@@ -2062,6 +2249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRolesRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
     }
+    '/_layout/_authenticated/dashboard/settings/workspace/shared-devices': {
+      id: '/_layout/_authenticated/dashboard/settings/workspace/shared-devices'
+      path: '/shared-devices'
+      fullPath: '/dashboard/settings/workspace/shared-devices'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
+    }
     '/_layout/_authenticated/dashboard/settings/workspace/slack': {
       id: '/_layout/_authenticated/dashboard/settings/workspace/slack'
       path: '/slack'
@@ -2188,6 +2382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsRoute
     }
+    '/_layout/_authenticated/dashboard/settings/projects/$projectId/inspections': {
+      id: '/_layout/_authenticated/dashboard/settings/projects/$projectId/inspections'
+      path: '/$projectId/inspections'
+      fullPath: '/dashboard/settings/projects/$projectId/inspections'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsRoute
+    }
     '/_layout/_authenticated/dashboard/settings/projects/$projectId/intake': {
       id: '/_layout/_authenticated/dashboard/settings/projects/$projectId/intake'
       path: '/$projectId/intake'
@@ -2216,6 +2417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsRoute
     }
+    '/_layout/_authenticated/dashboard/settings/projects/$projectId/wallboards': {
+      id: '/_layout/_authenticated/dashboard/settings/projects/$projectId/wallboards'
+      path: '/$projectId/wallboards'
+      fullPath: '/dashboard/settings/projects/$projectId/wallboards'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsRoute
+    }
     '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow': {
       id: '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
       path: '/$projectId/workflow'
@@ -2236,6 +2444,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/settings/workspace/webhooks/$webhookId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/'
+      path: '/assets'
+      fullPath: '/dashboard/workspace/$workspaceId/assets/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId'
+      path: '/assets/$assetId'
+      fullPath: '/dashboard/workspace/$workspaceId/assets/$assetId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
@@ -2347,6 +2569,20 @@ declare module '@tanstack/react-router' {
       path: '/project/$projectId/cycles/$cycleId'
       fullPath: '/dashboard/workspace/$workspaceId/project/$projectId/cycles/$cycleId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
+      path: '/project/$projectId/inspections'
+      fullPath: '/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
+      path: '/project/$projectId/inspections/$runId'
+      fullPath: '/dashboard/workspace/$workspaceId/project/$projectId/inspections/$runId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/': {
@@ -2504,10 +2740,12 @@ interface LayoutAuthenticatedDashboardSettingsProjectsRouteChildren {
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdEstimatesRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute
+  LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute
+  LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute
   LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
 }
 
@@ -2519,6 +2757,8 @@ const LayoutAuthenticatedDashboardSettingsProjectsRouteChildren: LayoutAuthentic
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdFeaturesRoute,
     LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute:
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdGeneralRoute,
+    LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute:
+      LayoutAuthenticatedDashboardSettingsProjectsProjectIdInspectionsRoute,
     LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute:
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntakeRoute,
     LayoutAuthenticatedDashboardSettingsProjectsProjectIdIntegrationsRoute:
@@ -2527,6 +2767,8 @@ const LayoutAuthenticatedDashboardSettingsProjectsRouteChildren: LayoutAuthentic
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdTrashRoute,
     LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute:
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdVisibilityRoute,
+    LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute:
+      LayoutAuthenticatedDashboardSettingsProjectsProjectIdWallboardsRoute,
     LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute:
       LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute,
   }
@@ -2548,6 +2790,7 @@ interface LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren {
   LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceGeneralRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute
+  LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
@@ -2578,6 +2821,8 @@ const LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren: LayoutAuthenti
       LayoutAuthenticatedDashboardSettingsWorkspaceLabelsRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceRolesRoute,
+    LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute:
+      LayoutAuthenticatedDashboardSettingsWorkspaceSharedDevicesRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceSlackRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceTrashRoute:
@@ -2631,10 +2876,12 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdStickiesRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdStickiesRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdArchivesRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdArchivesRoute
@@ -2646,12 +2893,14 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
@@ -2687,6 +2936,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute:
@@ -2695,6 +2946,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute:
@@ -2717,6 +2970,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesCycleIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsRunIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesModuleIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesPageIdRoute:
@@ -2729,6 +2984,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdModulesIndexRoute:
@@ -2850,6 +3107,10 @@ const rootRouteChildren: RootRouteChildren = {
   PublicProjectTokenRoute: PublicProjectTokenRoute,
   PublicWhiteboardTokenRoute: PublicWhiteboardTokenRoute,
   RequestFormTokenRoute: RequestFormTokenRoute,
+  RequestStatusTokenRoute: RequestStatusTokenRoute,
+  SharedDeviceSetupRoute: SharedDeviceSetupRoute,
+  WallboardTokenRoute: WallboardTokenRoute,
+  SharedDeviceIndexRoute: SharedDeviceIndexRoute,
   InvitationAcceptInviteIdRoute: InvitationAcceptInviteIdRoute,
 }
 export const routeTree = rootRouteImport

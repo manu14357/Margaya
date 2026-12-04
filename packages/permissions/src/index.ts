@@ -32,6 +32,18 @@ export const statement = {
   // use: AI features (only while AI is on for the instance, workspace and
   // project); manage: the workspace's AI settings, keys, caps and usage.
   ai: ["use", "manage"],
+  // reopen: move a task out of a column whose project locks closed tasks
+  // (approval records and lock-on-close), with a recorded reason. Owners and
+  // admins only by default.
+  locked_task: ["reopen"],
+  // Project wallboards for wall screens. manage: create, edit and delete
+  // them and issue, rotate or revoke their screen links; push: set a manual
+  // number tile's value (for scripts). Owners and admins only by default.
+  wallboard: ["manage", "push"],
+  // The workspace's asset and location register: read the register and the
+  // asset links on tasks; create and update items and link them to tasks;
+  // delete items (admins and owners by default).
+  asset: ["create", "read", "update", "delete"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -48,6 +60,7 @@ export const viewer = ac.newRole({
   intake: ["create", "read"],
   page: ["read"],
   whiteboard: ["read"],
+  asset: ["read"],
 });
 
 export const member = ac.newRole({
@@ -64,6 +77,7 @@ export const member = ac.newRole({
   page: ["create", "read", "update"],
   whiteboard: ["create", "read", "update"],
   ai: ["use"],
+  asset: ["create", "read", "update"],
 });
 
 export const admin = ac.newRole({
@@ -81,6 +95,9 @@ export const admin = ac.newRole({
   whiteboard: ["create", "read", "update", "delete"],
   audit_log: ["read"],
   ai: ["use", "manage"],
+  locked_task: ["reopen"],
+  wallboard: ["manage", "push"],
+  asset: ["create", "read", "update", "delete"],
 });
 
 export const owner = ac.newRole({
@@ -98,6 +115,9 @@ export const owner = ac.newRole({
   whiteboard: ["create", "read", "update", "delete"],
   audit_log: ["read"],
   ai: ["use", "manage"],
+  locked_task: ["reopen"],
+  wallboard: ["manage", "push"],
+  asset: ["create", "read", "update", "delete"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in

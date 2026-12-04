@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import db from "../../database";
 import { cycleTaskTable } from "../../database/schema";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import { visibleProjectTasks } from "./add-cycle-tasks";
 import {
   type CycleChange,
@@ -24,6 +25,10 @@ async function removeCycleTasks({
   const { cycle, result, changes } = await db.transaction(async (tx) => {
     const cycle = await lockCycle(tx, cycleId);
     const found = await visibleProjectTasks(tx, cycle.projectId, ids);
+    await assertTasksUnlocked(
+      found.map((task) => task.id),
+      tx,
+    );
     const byId = new Map(found.map((task) => [task.id, task]));
 
     const result = {

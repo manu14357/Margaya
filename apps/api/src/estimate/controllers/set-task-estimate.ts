@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable } from "../../database/schema";
 import { withAssigneeIds } from "../../task/assignees";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { applyTaskEstimate, publishEstimateChanges } from "../task-estimate";
 import { estimateWrite } from "../write";
 
@@ -31,6 +32,8 @@ async function setTaskEstimate({
   userId: string;
 }) {
   const { projectId } = await loadTask(taskId);
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const changes = await estimateWrite((tx) =>
     applyTaskEstimate(tx, {
       projectId,

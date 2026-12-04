@@ -5,6 +5,7 @@ import AskPanel from "@/components/ai/ask/lazy-ask-panel";
 import CommandPalette from "@/components/command-palette";
 import SearchCommandMenu from "@/components/search-command-menu";
 import CopyTaskDialogHost from "@/components/task/copy-task-dialog-host";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 // layout for the main app
 export const Route = createFileRoute("/_layout")({
@@ -13,12 +14,18 @@ export const Route = createFileRoute("/_layout")({
 
 function RouteComponent() {
   const [searchOpen, setSearchOpen] = useState(false);
+  // No AI on a shared device: the API refuses it there.
+  const onDevice = useSharedDeviceMode();
   return (
     <>
       <Outlet />
       <CommandPalette />
-      <AskPanel />
-      <AskHotkey />
+      {onDevice ? null : (
+        <>
+          <AskPanel />
+          <AskHotkey />
+        </>
+      )}
       <CopyTaskDialogHost />
       <SearchCommandMenu open={searchOpen} setOpen={setSearchOpen} />
     </>

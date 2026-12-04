@@ -5,6 +5,7 @@ import {
   connectionWorkspaces,
 } from "../mcp/connection-reads";
 import { findLegacyMcpSession, verifyMcpCallToken } from "../mcp/tokens";
+import { gateSharedDeviceAuthRequest } from "../shared-device/auth-gate";
 import {
   isMcpCallToken,
   isMcpClientToken,
@@ -114,6 +115,13 @@ export async function forwardToAuth(request: Request): Promise<Response> {
       auth.handler(scimRequest),
     );
   }
+
+  // A person unlocked on a shared device reaches only a few account reads
+  // (shared-device/auth-gate.ts).
+  const deviceAnswer = await gateSharedDeviceAuthRequest(request, (forwarded) =>
+    auth.handler(forwarded),
+  );
+  if (deviceAnswer) return deviceAnswer;
 
   const bearerToken = request.headers
     .get("authorization")

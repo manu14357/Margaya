@@ -6,6 +6,7 @@ import {
   Blocks,
   Bot,
   Building2,
+  ClipboardCheck,
   Code,
   CreditCard,
   FileDown,
@@ -16,6 +17,8 @@ import {
   KeyRound,
   Mail,
   MessageSquareHeart,
+  MonitorPlay,
+  MonitorSmartphone,
   NotebookPen,
   Plug,
   Ruler,
@@ -79,8 +82,10 @@ const PROJECT_SEGMENTS = [
   "workflow",
   "estimates",
   "intake",
+  "inspections",
   "integrations",
   "visibility",
+  "wallboards",
   "trash",
 ] as const;
 
@@ -136,8 +141,13 @@ export function useSettingsNav() {
   // Instance admins only; the API re-checks the role on every call.
   const isInstanceAdmin = session?.user?.role === "admin";
   const { data: workspace } = useActiveWorkspace();
-  const { canManageWebhooks, canReadAuditLog, isCheckingPermissions, isGuest } =
-    useWorkspacePermission();
+  const {
+    canManageWebhooks,
+    canManageWallboards,
+    canReadAuditLog,
+    isCheckingPermissions,
+    isGuest,
+  } = useWorkspacePermission();
   const { data: config } = useGetConfig();
   // AI settings show only once the instance has AI on, to ai:manage holders.
   const ai = useAiAvailability();
@@ -307,6 +317,12 @@ export function useSettingsNav() {
                     icon: Plug,
                     to: "/dashboard/settings/workspace/slack",
                   },
+                  {
+                    id: "shared-devices",
+                    label: t("settings:sharedDevices.title"),
+                    icon: MonitorSmartphone,
+                    to: "/dashboard/settings/workspace/shared-devices",
+                  },
                 ]
               : []),
             ...(config?.billingEnabled
@@ -402,27 +418,42 @@ export function useSettingsNav() {
       general: t("settings:projectGeneral.title"),
       features: t("settings:projectFeatures.title"),
       visibility: t("settings:projectPublish.title"),
+      wallboards: t("wallboard:settings.title"),
       integrations: t("settings:projectIntegrations.title"),
       workflow: t("settings:projectWorkflow.title"),
       estimates: t("settings:projectEstimates.title"),
       intake: t("settings:projectIntake.title"),
+      inspections: t("inspections:settings.title"),
       trash: t("settings:trash.projectTitle"),
     };
     const icons: Record<(typeof PROJECT_SEGMENTS)[number], LucideIcon> = {
       general: Settings,
       features: Blocks,
       visibility: Globe,
+      wallboards: MonitorPlay,
       integrations: Plug,
       workflow: GitBranch,
       estimates: Ruler,
       intake: Inbox,
+      inspections: ClipboardCheck,
       trash: Trash2,
     };
     groups = [
       {
         id: "project",
         label: areaLabel,
-        items: PROJECT_SEGMENTS.map((id) => ({
+        // Checklists show only while the project's Inspections feature is
+        // on, so the page stays out of the way until someone uses it.
+        // Wallboards show only to people who may manage them.
+        items: PROJECT_SEGMENTS.filter(
+          (id) =>
+            (id !== "inspections" ||
+              project?.inspectionsEnabled === true ||
+              segment === id) &&
+            (id !== "wallboards" ||
+              (!isCheckingPermissions && canManageWallboards()) ||
+              segment === id),
+        ).map((id) => ({
           id,
           label: labels[id],
           icon: icons[id],

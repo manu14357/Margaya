@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import updateTaskPosition from "@/fetchers/task/update-task-position";
+import { blockedWriteMessage } from "@/lib/task-approval/errors";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import type { ProjectWithTasks } from "@/types/project";
@@ -50,7 +51,7 @@ export function useUpdateTaskPosition() {
       }
       queryClient.invalidateQueries({ queryKey: ["task", id] });
     },
-    onError: (_, { projectId }, context) => {
+    onError: (error, { projectId }, context) => {
       board.onFailed(context);
       // The board draws the store's optimistic copy, and a refetch that finds
       // nothing new does not replace it, so the card has to be put back here.
@@ -62,7 +63,10 @@ export function useUpdateTaskPosition() {
       if (saved && project?.id === projectId) setProject(saved);
 
       toast.dismiss(failureToastRef.current);
-      failureToastRef.current = toast.error(t("tasks:update.error"));
+      // A locked task or a column that needs an approval says why.
+      failureToastRef.current = toast.error(
+        blockedWriteMessage(error) ?? t("tasks:update.error"),
+      );
     },
   });
 }

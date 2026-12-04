@@ -1,10 +1,11 @@
-import { and, eq, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
-import { columnTable, taskTable } from "../database/schema";
+import { taskTable } from "../database/schema";
 import { publishEvent } from "../events";
 import { assertTasksNotInTriage } from "../intake/guards";
 import { withAssigneeIds } from "./assignees";
+import { landingColumns, openToNewTasks } from "./landing";
 import {
   completedColumn,
   entryColumn,
@@ -43,28 +44,18 @@ export type StatusLanding = {
 
 /**
  * Where a new task written with the legacy `archived` status lands: the
- * entry column (create), or the first completed column first (imports),
- * else `planned` when the project has no open column.
+ * entry column (create, inspection follow-ups), or the first completed
+ * column first (imports), else `planned` when the project has no open
+ * column. Columns that require approval are skipped (task/landing.ts).
  */
 export async function archivedTaskLanding(
   reader: Reader,
   projectId: string,
   prefer: "entry" | "completed",
 ): Promise<StatusLanding> {
-  const columns = await reader
-    .select({
-      id: columnTable.id,
-      slug: columnTable.slug,
-      position: columnTable.position,
-      group: columnTable.group,
-    })
-    .from(columnTable)
-    .where(
-      and(
-        eq(columnTable.projectId, projectId),
-        ne(columnTable.group, "triage"),
-      ),
-    );
+  const columns = (await landingColumns(reader, projectId)).filter(
+    openToNewTasks,
+  );
   const column =
     (prefer === "completed" ? completedColumn(columns) : null) ??
     entryColumn(columns);

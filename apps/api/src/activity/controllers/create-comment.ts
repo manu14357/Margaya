@@ -15,6 +15,7 @@ import {
 import { publishEvent } from "../../events";
 import { syncMentions } from "../../mention/sync";
 import { notifyTaskEvent } from "../../notification/recipients";
+import { withSharedDeviceVia } from "../../shared-device/attribution";
 import { subscribeUsers } from "../../subscription/service";
 import { plainTextPreview } from "../../utils/plain-text-preview";
 
@@ -176,7 +177,7 @@ async function createComment(
       parentId,
       // An agent's comment says who it acted for (AI-generated marker); an
       // automation rule's comment carries the "Automation" marker.
-      eventData: withAutomationMarker(withAgentVia(null)),
+      eventData: withAutomationMarker(withAgentVia(withSharedDeviceVia(null))),
       aiProvenance,
       ...(external
         ? {

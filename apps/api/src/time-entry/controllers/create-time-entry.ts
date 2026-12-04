@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable, timeEntryTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { resolveDuration } from "../duration";
 import { stopRunningEntries } from "../timer";
 
@@ -23,6 +24,9 @@ async function createTimeEntry({
   /** A project-limited API key's projects: other timers are out of its reach. */
   stopWithinProjects?: readonly string[] | null;
 }) {
+  // No new time on a locked (closed) task; stopping a running timer stays
+  // possible through the stop route.
+  if (taskId) await assertTaskUnlocked(taskId);
   const duration = resolveDuration(startTime, endTime);
 
   const { createdTimeEntry, stoppedEntries } = await db.transaction(

@@ -1,6 +1,14 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { usePreferencesSync } from "@/hooks/use-preferences-sync";
 import { routeSession } from "@/lib/route-session";
+import {
+  isSharedDeviceBrowser,
+  isSharedDeviceSession,
+  SHARED_DEVICE_PATH,
+  setSharedDeviceMode,
+  sharedDeviceLandingPath,
+  sharedDevicePathAllowed,
+} from "@/lib/shared-device";
 import { needsTwoFactorSetup } from "@/lib/two-factor-required";
 
 // protects all child routes, must be logged in
@@ -20,6 +28,8 @@ export const Route = createFileRoute("/_layout/_authenticated")({
       // children decide whether to skip active-organization mutations.
     }
     if (!session && !sessionError) {
+      // A shared device with no one unlocked shows its lock screen.
+      if (isSharedDeviceBrowser()) throw redirect({ to: SHARED_DEVICE_PATH });
       throw redirect({
         to: "/auth/sign-in",
         search: {
@@ -30,8 +40,28 @@ export const Route = createFileRoute("/_layout/_authenticated")({
         },
       });
     }
+    const onDevice = isSharedDeviceSession(session);
+    if (!sessionError) setSharedDeviceMode(onDevice);
+    // A shared device shows task work in its workspace only; anything else
+    // (home, inbox, settings, pages, other workspaces) would only fail.
+    const deviceWorkspaceId = session?.session.activeOrganizationId ?? "";
+    if (
+      onDevice &&
+      deviceWorkspaceId &&
+      !sharedDevicePathAllowed(location.pathname, deviceWorkspaceId)
+    ) {
+      throw redirect({
+        href: sharedDeviceLandingPath({
+          workspaceId: deviceWorkspaceId,
+          projectId: null,
+        }),
+        replace: true,
+      });
+    }
     if (
       session &&
+      // Unlocking already refused accounts that must set up two-factor.
+      !onDevice &&
       !session.user.twoFactorEnabled &&
       (await needsTwoFactorSetup(context.queryClient))
     ) {
@@ -47,6 +77,7 @@ export const Route = createFileRoute("/_layout/_authenticated")({
 
 function AuthenticatedLayout() {
   const { session } = Route.useRouteContext();
-  usePreferencesSync(Boolean(session));
+  // A device's preferences stay on the device; the API refuses the sync.
+  usePreferencesSync(Boolean(session) && !isSharedDeviceSession(session));
   return <Outlet />;
 }

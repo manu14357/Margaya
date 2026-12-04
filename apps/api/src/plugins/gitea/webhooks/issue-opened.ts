@@ -4,6 +4,7 @@ import db from "../../../database";
 import { columnTable, projectTable, taskTable } from "../../../database/schema";
 import { publishEvent } from "../../../events";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { newTaskLanding } from "../../../task/landing";
 import {
   completedAtForInsert,
   PLANNED_STATUS,
@@ -117,18 +118,21 @@ export async function handleGiteaIssueOpened(
         eq(columnTable.slug, resolvedStatus),
       ),
     });
+    // A column that requires approval takes no new task (task/landing.ts).
+    const landing = await newTaskLanding(db, projectId, {
+      status: resolvedStatus,
+      columnId: targetColumn?.id ?? null,
+      group: taskGroupOf(resolvedStatus, targetColumn),
+    });
 
     const taskValues: typeof taskTable.$inferInsert = {
       projectId,
       userId: null,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
-      status: resolvedStatus,
-      columnId: targetColumn?.id ?? null,
-      completedAt: completedAtForInsert(
-        taskGroupOf(resolvedStatus, targetColumn),
-        new Date(),
-      ),
+      status: landing.status,
+      columnId: landing.columnId,
+      completedAt: completedAtForInsert(landing.group, new Date()),
       archivedAt: archived ? new Date() : null,
       priority: priority ?? "low",
       number: nextTaskNumber,

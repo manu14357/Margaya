@@ -12,6 +12,7 @@ import {
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
 } from "../../storage/s3";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import {
   normalizeAttachmentContentType,
   sanitizeAttachmentFilename,
@@ -89,6 +90,8 @@ async function finalizeAttachment({
   size: number;
   apiBaseUrl: string;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const name = sanitizeAttachmentFilename(filename);
   const type = normalizeAttachmentContentType(contentType);
   try {

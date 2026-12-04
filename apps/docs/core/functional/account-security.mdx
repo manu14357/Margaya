@@ -141,7 +141,7 @@ Create keys under **Settings -> Account -> API keys** with **Create API key**, t
 
 - **Full access**: everything you can do, in every workspace you belong to. Keys made before scoping work this way.
 - **Read-only**: it can read, and every request that would change something is refused (403).
-- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI). Areas you leave at **None** are refused.
+- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI, wallboards, assets and locations, locked tasks). Areas you leave at **None** are refused. **Wallboards** is write-only: it lets a script send [wallboard](/core/functional/wallboards#send-values-from-a-script) tile values. **Locked tasks** is write-only too: it lets the key [reopen locked tasks](/core/functional/approvals#reopen-a-locked-task), when its owner may.
 
 <Screenshot src="account/api-key-create" alt="The Create API key dialog with a name, the expiration, Custom access with None, Read or Write for each area from Projects to AI, and the Limit to specific projects option" caption="A custom key gets only the areas you choose." />
 
@@ -154,6 +154,17 @@ The key itself is shown once, right after you create it. It starts with `mgy_` a
 The activity icon on a key opens its **request log**: the time, method, route (such as `/api/task/:id`), status and duration of recent requests. Request contents are never stored. Entries are kept 14 days by default.
 
 <Screenshot src="account/api-key-requests" alt="The request log of the Weekly report key with the time, method and route, status and duration of each request" caption="The request log shows what a key did, never the request contents." />
+
+## Shared device PIN
+
+If your workspace uses [shared devices](/core/functional/shared-devices) (a tablet or computer that several people use at a line, dock or desk), you unlock them as yourself with a personal PIN. Set it under **Shared device PIN**: 6 to 8 digits, typed twice. Easily guessed PINs such as `111111`, `123456` or `121212` are refused. You can also add your badge code, which picks your name on a device's lock screen; your PIN is still needed every time.
+
+- The PIN only unlocks shared devices of workspaces you belong to. It never signs you in anywhere else, and it doesn't replace your password or two-factor authentication.
+- It is stored like your password: only a salted Argon2id hash, never the PIN itself, and it is never written to logs.
+- A session on a shared device can only do routine task work in that one workspace. It can't open these security settings, API keys or any admin page.
+- Wrong PINs are limited like wrong passwords: after 5 in a row you wait a minute, then longer with each further wrong PIN, up to 15 minutes. After 15 wrong PINs in a day you wait until the next day, or choose a new PIN here to start again.
+- Changing or removing your PIN signs you out of every shared device at once. So does leaving or being removed from the workspace.
+- Sessions on shared devices also show under [Active sessions](#active-sessions); signing one out there locks that device.
 
 ## Leave a workspace
 

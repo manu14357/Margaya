@@ -1,10 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
-import { and, asc, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   assetTable,
-  columnTable,
   customFieldDefinitionTable,
   customFieldValueTable,
   labelTable,
@@ -18,6 +17,7 @@ import { canSeeProject } from "../../project/visibility";
 import { setTaskAssignees } from "../../task/assignee-writes";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { landingColumns, openToNewTasks } from "../../task/landing";
 import { completedAtForInsert } from "../../task/scope";
 import { formatTaskKey } from "../../task-activity/task-snapshot";
 import { publishRelationEvent } from "../../task-relation/events";
@@ -130,21 +130,11 @@ async function copyTask({
   if (!copyTitle)
     throw new HTTPException(400, { message: "Title is required" });
 
-  const targetColumns = await db
-    .select({
-      id: columnTable.id,
-      slug: columnTable.slug,
-      position: columnTable.position,
-      group: columnTable.group,
-    })
-    .from(columnTable)
-    .where(
-      and(
-        eq(columnTable.projectId, target.id),
-        ne(columnTable.group, "triage"),
-      ),
-    )
-    .orderBy(asc(columnTable.position));
+  // A copy has no approval record, so a column that requires one is left
+  // out: the copy starts in the entry column instead (task/landing.ts).
+  const targetColumns = (await landingColumns(db, target.id)).filter(
+    openToNewTasks,
+  );
   const status = resolveCopyStatus(source.task.status, targetColumns);
   if (!status) {
     throw new HTTPException(400, {

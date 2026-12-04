@@ -36,6 +36,7 @@ import { captureAssignees } from "@/lib/default-assignee";
 import { formatDate, formatDateMedium, formatDateTime } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
+import { isQueuedTask } from "@/lib/offline-tasks/optimistic";
 import { getPriorityIcon } from "@/lib/priority";
 import { recurrenceSummary } from "@/lib/recurrence";
 import { runCreateModalSlots } from "@/lib/task-property-slots";
@@ -400,7 +401,17 @@ export default function CaptureBar({
         assigneeIds,
         priority: asPriority(priorityToSet),
         dueDate: dueDay ? dueDateToIso(dueDay, dueTime) : undefined,
+        // Offline, the outbox puts these on once the task syncs.
+        offlineLabels: labelsToAdd.map(({ name, color }) => ({ name, color })),
+        workspaceId,
       });
+      // Created offline: it waits in the outbox, already on its board. The
+      // steps below need the real task, so they are left out.
+      if (isQueuedTask(task)) {
+        onCreated?.({ id: task.id, projectId });
+        toast.success(t("offline:queued.task"));
+        return;
+      }
       // The group's cycle, module and estimate go through the same steps as
       // the composer's pickers; each says so itself when it fails.
       const groupValues: Record<string, unknown> = {

@@ -23,6 +23,7 @@ import {
   dimensionLabel,
   isAnalyticsDimension,
   isDateDimension,
+  isFieldOfKind,
 } from "@/lib/analytics/dimensions";
 import { metricLabel } from "@/lib/analytics/labels";
 import type { AnalyticsDimension, AnalyticsMetric } from "@/types/analytics";
@@ -98,7 +99,7 @@ export default function BuilderControls({
     "taskCount",
     ...(pointsAvailable ? (["estimatePoints"] as const) : []),
     ...fields
-      .filter((field) => field.type === "number")
+      .filter((field) => isFieldOfKind(field, "metric"))
       .map((field) => customFieldDimension(field.id)),
   ];
 

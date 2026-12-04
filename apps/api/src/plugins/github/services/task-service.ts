@@ -15,6 +15,7 @@ import {
   parseStatusInput,
   taskGroupOf,
 } from "../../../task/scope";
+import { assertStatusMoveAllowed } from "../../../task-approval/guards";
 import { workspacesPendingDeletion } from "../../../workspace-deletion/lock";
 import { type GitHubConfig, hasVerifiedGitHubBinding } from "../config";
 
@@ -84,6 +85,26 @@ export async function updateTaskStatus(
   } else if (!NON_COLUMN_STATUSES.has(newStatus)) {
     console.warn(
       `[GitHub] Skipping status update for task ${taskId}: column "${newStatus}" not found in project ${task.projectId}`,
+    );
+    return { applied: false };
+  }
+
+  // Locked tasks and columns that require approval (task-approval/guards.ts)
+  // hold for integrations too: the event is skipped, not forced through.
+  try {
+    await assertStatusMoveAllowed({
+      tasks: [{ id: task.id, columnId: task.columnId }],
+      target: column
+        ? {
+            id: column.id,
+            name: column.name,
+            requiresApproval: column.requiresApproval,
+          }
+        : null,
+    });
+  } catch {
+    console.warn(
+      `[GitHub] Skipping status update for task ${taskId}: the task is locked or "${newStatus}" requires approval`,
     );
     return { applied: false };
   }

@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { type JSX, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { usePersonName } from "@/components/custom-field/custom-field-value";
 import {
   Select,
   SelectContent,
@@ -43,6 +44,7 @@ export function useScheduleField(projectId: string) {
   const { data: values } = useGetCustomFieldValuesByProject(
     field ? projectId : "",
   );
+  const personName = usePersonName(field?.type === "person" ? projectId : null);
   const display = useMemo<ScheduleFieldDisplay | null>(() => {
     if (!field) return null;
     const byTask = new Map<string, string>();
@@ -50,11 +52,11 @@ export function useScheduleField(projectId: string) {
       if (entry.fieldId !== field.id || !entry.value) continue;
       byTask.set(
         entry.taskId,
-        customFieldValueLabel(field.type, entry.value, t),
+        customFieldValueLabel(field.type, entry.value, t, personName),
       );
     }
     return { name: field.name, values: byTask };
-  }, [field, values, t]);
+  }, [field, values, t, personName]);
 
   return {
     fields,

@@ -30,6 +30,13 @@ export const API_KEY_AREAS = [
   // AI features (use) and AI settings (manage); write-only: AI calls are
   // POSTs, so a read-only key never reaches them.
   "ai",
+  // Wallboards: write-only. A script pushes number tile values with it;
+  // creating screen links needs a signed-in session anyway.
+  "wallboard",
+  // The asset and location register.
+  "asset",
+  // Reopening locked (closed) tasks; write-only, reopening is a POST.
+  "locked_task",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 
@@ -158,6 +165,8 @@ export type RequestApiKey = {
   permissions: Record<string, string[]> | null;
   projectIds?: string[] | null;
   readOnly?: boolean;
+  /** Set for a person's session on a shared device (shared-device/scope.ts). */
+  sharedDevice?: { id: string; name: string; workspaceId: string } | null;
 };
 
 /** The API key of the request in flight, read from the request store. */

@@ -48,7 +48,7 @@ function requests() {
 describe("MCP planning tools (cycles, modules, intake)", () => {
   it("registers all 33 tools, identical to the stdio package's file", () => {
     for (const name of PLANNING_TOOL_NAMES) expect(tools.has(name)).toBe(true);
-    expect(PLANNING_TOOL_NAMES).toHaveLength(47);
+    expect(PLANNING_TOOL_NAMES).toHaveLength(52);
 
     const root = resolve(__dirname, "../..");
     expect(
@@ -321,5 +321,52 @@ describe("MCP planning tools (cycles, modules, intake)", () => {
         },
       },
     ]);
+  });
+
+  it("records an inspection and lists a project's failed ones", async () => {
+    await call("record_inspection", {
+      taskId: "t 1",
+      checklistId: "c1",
+      answers: [
+        { itemId: "horn", result: "fail", comment: "No sound" },
+        { itemId: "hours", numberValue: 12 },
+      ],
+      statement: "I performed this inspection.",
+    });
+    await call("list_inspections", {
+      projectId: "p1",
+      outcome: "fail",
+      from: "2026-12-01",
+    });
+    expect(requests()).toEqual([
+      {
+        url: "http://api.test/api/inspection/task/t%201/record",
+        method: "POST",
+        body: {
+          checklistId: "c1",
+          answers: [
+            { itemId: "horn", result: "fail", comment: "No sound" },
+            { itemId: "hours", numberValue: 12 },
+          ],
+          statement: "I performed this inspection.",
+        },
+      },
+      {
+        url: "http://api.test/api/inspection/project/p1/runs?from=2026-12-01&outcome=fail",
+        method: "GET",
+        body: undefined,
+      },
+    ]);
+  });
+
+  it("refuses an inspection answer with an unknown result before calling the API", async () => {
+    const result = await call("record_inspection", {
+      taskId: "t1",
+      checklistId: "c1",
+      answers: [{ itemId: "horn", result: "maybe" }],
+      statement: "Done",
+    });
+    expect(result.isError).toBe(true);
+    expect(apiFetch).not.toHaveBeenCalled();
   });
 });

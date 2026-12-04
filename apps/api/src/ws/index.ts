@@ -41,7 +41,30 @@ type ProjectConnection = {
 type UserConnection = {
   ws: WSContext;
   credential?: SocketCredential;
+  /**
+   * A shared device's socket: the one workspace it may hear about. Hints of
+   * the person's other workspaces never reach the device.
+   */
+  workspaceId?: string;
 };
+
+// Hints without a workspace that a shared device's socket still gets: they
+// concern only the person's own settings. Every other hint without a
+// workspace (notifications from anywhere, subscriptions, feedback, ...) is
+// dropped there, since it can't be told apart from another workspace's.
+const DEVICE_UNSCOPED_HINTS = new Set(["PREFERENCES_UPDATED"]);
+
+/** Whether a user hint may reach the connection. */
+export function userHintReaches(
+  conn: Pick<UserConnection, "workspaceId">,
+  userId: string,
+  message: UserBroadcastMessage,
+): boolean {
+  if (!conn.workspaceId) return true;
+  if ("workspaceId" in message) return message.workspaceId === conn.workspaceId;
+  if (message.type === "USER_PROFILE_UPDATED") return message.userId === userId;
+  return DEVICE_UNSCOPED_HINTS.has(message.type);
+}
 
 /**
  * User-scoped connections: tracks WebSocket connections keyed by userId.
@@ -53,11 +76,16 @@ export function addUserConnection(
   userId: string,
   ws: WSContext,
   credential?: SocketCredential,
+  options: { workspaceId?: string } = {},
 ) {
   if (!userConnections.has(userId)) {
     userConnections.set(userId, new Set());
   }
-  const conn: UserConnection = { ws, credential };
+  const conn: UserConnection = {
+    ws,
+    credential,
+    ...(options.workspaceId ? { workspaceId: options.workspaceId } : {}),
+  };
   userConnections.get(userId)?.add(conn);
   return conn;
 }
@@ -108,6 +136,7 @@ function deliverToLocalUserConnections(
 
   const payload = JSON.stringify(message);
   for (const conn of connections) {
+    if (!userHintReaches(conn, userId, message)) continue;
     try {
       conn.ws.send(payload);
     } catch {
@@ -556,6 +585,8 @@ const taskUpdateEvents = [
   "task.cycle_changed",
   "task.estimate_changed",
   "task.custom_field_changed",
+  // Asset and location links (asset-register/): cards show them.
+  "task.assets_changed",
   "task.recurrence_changed",
   "task.label_assigned",
   "task.label_unassigned",
@@ -623,6 +654,40 @@ subscribeToEvent<{
     initiatorId,
   );
 });
+
+// Approval records (task-approval/): the task's approval panel and the
+// board's badges refetch. Settings changes refetch the project's settings.
+for (const eventName of [
+  "task.approval_requested",
+  "task.approval_decided",
+  "task.approval_cancelled",
+  "task.reopened",
+]) {
+  subscribeToEvent<{
+    projectId?: string;
+    taskId?: string;
+    initiatorId?: string;
+  }>(eventName, async ({ projectId, taskId, initiatorId }) => {
+    if (!projectId || !taskId) return;
+    broadcastToProject(
+      projectId,
+      { type: "TASK_APPROVALS_UPDATED", projectId, taskId },
+      initiatorId,
+    );
+  });
+}
+
+subscribeToEvent<{ projectId?: string; initiatorId?: string }>(
+  "project.approval_settings_changed",
+  async ({ projectId, initiatorId }) => {
+    if (!projectId) return;
+    broadcastToProject(
+      projectId,
+      { type: "APPROVAL_SETTINGS_UPDATED", projectId, taskId: "" },
+      initiatorId,
+    );
+  },
+);
 
 // Column and project-setting events carry no taskId, so the generic task loop
 // below skips them. Messages are refetch hints only, never entity data.
@@ -801,6 +866,28 @@ for (const eventName of [
       );
     },
   );
+}
+
+// Inspections (inspection/): one hint for any change to a project's
+// checklists or runs; clients refetch. A follow-up opened in another
+// project reaches that board through its own task.created hint.
+for (const eventName of [
+  "inspection.changed",
+  "inspection.checklists_changed",
+  "inspection.follow_up_created",
+]) {
+  subscribeToEvent<{
+    projectId?: string;
+    taskId?: string;
+    initiatorId?: string;
+  }>(eventName, async ({ projectId, taskId, initiatorId }) => {
+    if (!projectId) return;
+    broadcastToProject(
+      projectId,
+      { type: "INSPECTIONS_CHANGED", projectId, taskId: taskId ?? "" },
+      initiatorId,
+    );
+  });
 }
 
 // Page hints (B5). They carry ids only, so private titles never travel over

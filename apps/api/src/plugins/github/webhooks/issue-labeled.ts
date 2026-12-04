@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import db from "../../../database";
 import { labelTable, taskTable } from "../../../database/schema";
 import { publishEvent } from "../../../events";
+import { lockedTaskIds } from "../../../task-approval/guards";
 import { findExternalLink } from "../services/link-manager";
 import {
   findAllIntegrationsByRepo,
@@ -45,6 +46,15 @@ export async function handleIssueLabeled(payload: IssueLabeledPayload) {
     );
 
     if (!existingLink) {
+      continue;
+    }
+
+    // A locked task keeps its priority, status and labels until it is
+    // reopened (task-approval/guards.ts).
+    if ((await lockedTaskIds([existingLink.taskId])).size > 0) {
+      console.warn(
+        `[GitHub] Skipping label change on issue #${issue.number}: task ${existingLink.taskId} is locked`,
+      );
       continue;
     }
 

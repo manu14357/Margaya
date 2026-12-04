@@ -13,6 +13,7 @@ import {
   updateTaskEstimateHandler,
   updateTaskEstimateRoute,
 } from "../estimate/task-estimate-route";
+import { idempotent } from "../idempotency/middleware";
 import { requireTaskUpdateOrOpenRequester } from "../intake/requester-upload";
 import {
   apiRouter,
@@ -34,6 +35,7 @@ import {
   verifyTaskAssetUpload,
 } from "../storage/s3";
 import { recordPendingUpload } from "../storage/upload-sweep";
+import { assertTaskUnlocked } from "../task-approval/guards";
 import {
   getDescriptionVersionHandler,
   getDescriptionVersionRoute,
@@ -203,6 +205,7 @@ const createTaskRoute = createRoute({
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ task: ["create"] }),
     requireEntitlement,
+    idempotent(),
   ] as const,
   request: {
     params: projectIdParam,
@@ -419,6 +422,7 @@ const updateTaskStatusRoute = createRoute({
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
     requireEntitlement,
+    idempotent(),
   ] as const,
   request: {
     params: taskParam,
@@ -1204,6 +1208,8 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(createTaskImageUploadRoute, async (c) => {
     const { id } = c.req.valid("param");
     const { filename, contentType, size, surface } = c.req.valid("json");
+    // Comments stay open on locked tasks; their descriptions do not.
+    if (surface !== "comment") await assertTaskUnlocked(id);
 
     try {
       validateTaskAssetUploadInput(contentType, size);
@@ -1260,6 +1266,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(finalizeTaskImageUploadRoute, async (c) => {
     const { id } = c.req.valid("param");
     const { key, filename, contentType, size, surface } = c.req.valid("json");
+    if (surface !== "comment") await assertTaskUnlocked(id);
     const userId = c.get("userId");
 
     try {

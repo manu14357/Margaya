@@ -270,6 +270,7 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Search: `search`
 - Projects: `list_projects`, `get_project`, `create_project`, `update_project`, `list_project_columns`, `list_project_templates`, `create_project_from_template`
 - Tasks: `list_tasks`, `get_task`, `create_task`, `update_task`, `delete_task` (moves the task to the [trash](/core/functional/trash-and-restore)), `restore_task`, `move_task`, `update_task_status`, `update_task_assignee`, `update_task_due_date`, `list_task_activity`
+- Custom fields: `list_custom_fields`, `set_custom_field_value` (formula fields are calculated and can't be set; see [Custom fields](/core/functional/custom-fields))
 - Time entries: `list_task_time_entries`, `get_time_entry`, `create_time_entry`, `update_time_entry`
 - Comments: `list_task_comments`, `create_task_comment`
 - Labels: `list_workspace_labels`, `create_label`, `attach_label_to_task`, `detach_label_from_task`, `delete_label`
@@ -283,6 +284,9 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Repeating tasks: `get_task_recurrence`, `set_task_recurrence`, `remove_task_recurrence` (see [Repeating tasks](/core/functional/repeating-tasks))
 - Automations: `list_automation_rules`, `set_automation_rule_enabled` (turning a rule on or off needs permission to update projects; see [Automate your workflow](/core/functional/automations))
 - Project updates: `list_project_updates`, `get_project_update`, `draft_project_update`, `create_project_update` (needs the project's Updates feature on; see [Project updates](/core/functional/project-updates))
+- Inspections: `list_inspection_checklists`, `list_inspections`, `list_task_inspections`, `get_inspection`, `record_inspection` (needs the project's Inspections feature on; see [Inspections](/core/functional/inspections))
+- Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks` (see [Assets and locations](/core/functional/assets-and-locations))
+- Approvals: `get_task_approvals`, `request_task_approval` (see [Approvals and locked tasks](/core/functional/approvals)). There is no tool to approve or reject: a decision is made by the named approver themself, in the app or through the API with their own session or API key.
 - Agents: `list_agents`, `run_agent`, `get_agent_run` (needs AI to be on for the workspace; see [AI agents](/core/functional/ai-agents))
 
 `list_project_columns` is worth calling first when setting a status: the column
@@ -294,7 +298,9 @@ tools expect. There is no `delete_time_entry` tool yet.
 language. Pass a template's `id` to `create_project_from_template` with a name
 and a key (its `suggestedKey` is a good default); the project's statuses,
 labels, fields, views, rules and pages are created in the same step. Example
-tasks are added only with `sampleData: true` and need `task:create`.
+tasks are added only with `sampleData: true` and need `task:create`. Repeating tasks a template sets up are added either way unless you pass
+`recurringTasks: false`, and a template that asks for a date (its preview has
+an `anchorDate`, such as a launch date) takes `anchorDate` as `YYYY-MM-DD`.
 
 The cycle, module, page, whiteboard and intake tools are thin wrappers over the same API routes,
 so they follow the same rules: a project with the feature turned off answers

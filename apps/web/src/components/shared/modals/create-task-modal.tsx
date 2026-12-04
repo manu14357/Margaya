@@ -8,6 +8,7 @@ import {
   LayoutTemplate,
   ListTree,
   Plus,
+  Repeat,
   Search,
   Tag,
   Trash2,
@@ -18,6 +19,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AiTaskWriter } from "@/components/ai/ai-task-writer";
 import LiveLabelSuggestions from "@/components/ai/triage/live-label-suggestions";
+import CustomFieldInput, {
+  EXTRA_INPUT_TYPES,
+} from "@/components/custom-field/custom-field-input";
 import TemplateMenu from "@/components/project/task-templates/template-menu";
 import AssigneeAvatarStack from "@/components/task/assignee-avatar-stack";
 import AssigneeMultiSelect from "@/components/task/assignee-multi-select";
@@ -83,6 +87,7 @@ import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useCreateTaskDraft } from "@/hooks/mutations/task-draft/use-create-task-draft";
 import { useUpdateTaskDraft } from "@/hooks/mutations/task-draft/use-update-task-draft";
+import { useSetTaskRecurrence } from "@/hooks/mutations/task-recurrence/use-task-recurrence-mutations";
 import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
 import useSetTaskParent from "@/hooks/mutations/task-relation/use-set-task-parent";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
@@ -99,9 +104,14 @@ import { useAssigneePeople } from "@/hooks/use-task-assignees";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { getEntryColumn } from "@/lib/column-groups";
+import {
+  type CustomFieldType,
+  isEditableType,
+} from "@/lib/custom-field/values";
 import { prefillAssignees } from "@/lib/default-assignee";
 import { formatDateMedium } from "@/lib/format";
 import { resolveLabelColor } from "@/lib/label-color";
+import { isQueuedTask } from "@/lib/offline-tasks/optimistic";
 import { getPriorityIcon } from "@/lib/priority";
 import {
   assigneesOfTask,
@@ -125,6 +135,7 @@ import {
 import {
   type AppliedTemplateTrace,
   fillFormFromTemplate,
+  templateRepeatSummary,
 } from "@/lib/task-template";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
@@ -185,8 +196,6 @@ type Label = {
 };
 
 type PopoverStep = "select" | "color";
-
-type CustomFieldType = "text" | "number" | "date" | "dropdown" | "boolean";
 
 type CustomFieldDefinition = {
   id: string;
@@ -390,6 +399,9 @@ function CreateTaskModalContent({
   // sub-tasks are created under the new task after it is saved.
   const [templateStatus, setTemplateStatus] = useState<string | null>(null);
   const [templateSubtasks, setTemplateSubtasks] = useState<string[]>([]);
+  // Its repeat rule, set on the new task after it is saved.
+  const [templateRecurrence, setTemplateRecurrence] =
+    useState<TaskTemplate["recurrence"]>(null);
   const [appliedTemplate, setAppliedTemplate] = useState<{
     name: string;
     trace: AppliedTemplateTrace;
@@ -397,6 +409,7 @@ function CreateTaskModalContent({
   const clearTemplate = () => {
     setTemplateStatus(null);
     setTemplateSubtasks([]);
+    setTemplateRecurrence(null);
     setAppliedTemplate(null);
   };
 
@@ -481,12 +494,17 @@ function CreateTaskModalContent({
   const { mutateAsync: deleteTask } = useDeleteTask();
   const { mutateAsync: setTaskParent } = useSetTaskParent();
   const { mutateAsync: createTaskRelation } = useCreateTaskRelation();
+  const { mutateAsync: setTaskRecurrence } = useSetTaskRecurrence();
 
   const { data: rawCustomFields } = useGetCustomFieldsByProject(
     resolvedProjectId,
   ) as { data: CustomFieldDefinition[] | undefined };
 
-  const customFields = useMemo(() => rawCustomFields ?? [], [rawCustomFields]);
+  // A formula is computed after the task exists, so the form leaves it out.
+  const customFields = useMemo(
+    () => (rawCustomFields ?? []).filter((field) => isEditableType(field.type)),
+    [rawCustomFields],
+  );
 
   const { mutateAsync: setCustomFieldValue } = useSetCustomFieldValue();
 
@@ -929,8 +947,22 @@ function CreateTaskModalContent({
                 })),
               // Created and linked in one transaction.
               parentId: parent?.id,
+              // Offline, the outbox puts these on once the task syncs.
+              offlineLabels: labels.map(({ name, color }) => ({
+                name,
+                color,
+              })),
+              workspaceId: workspace.id,
             }),
           );
+
+      // Created offline: it waits in the outbox, already on its board. The
+      // extras below need the real task, so they are left for later.
+      if (isQueuedTask(savedTask)) {
+        toast.success(t("offline:queued.task"));
+        closeAndReset();
+        return;
+      }
 
       // The upload task exists already, so its parent is set afterwards.
       if (currentUpload && parent) {
@@ -1000,6 +1032,17 @@ function CreateTaskModalContent({
       }
       if (failedSubtasks > 0) {
         toast.error(t("templates:use.subtaskError", { count: failedSubtasks }));
+      }
+      if (!currentUpload && canPickParent && templateRecurrence) {
+        try {
+          await setTaskRecurrence({
+            taskId: savedTask.id,
+            projectId: savedTask.projectId,
+            body: templateRecurrence,
+          });
+        } catch {
+          toast.error(t("templates:use.repeatError"));
+        }
       }
 
       uploadTaskRef.current = null;
@@ -1117,6 +1160,14 @@ function CreateTaskModalContent({
       setSlotValues((previous) => ({ ...previous, estimate: pointId }));
     }
     setTemplateSubtasks(canPickParent ? fill.subtasks : []);
+    // Repeating needs task:update; without it the task is made once.
+    setTemplateRecurrence(canPickParent ? template.recurrence : null);
+    if (Object.keys(template.customFieldValues).length > 0) {
+      setCustomFieldValues((current) => ({
+        ...current,
+        ...template.customFieldValues,
+      }));
+    }
     setAppliedTemplate({ name: template.name, trace: fill.trace });
   };
 
@@ -1228,6 +1279,18 @@ function CreateTaskModalContent({
 
   const renderCustomFieldInput = (field: CustomFieldDefinition) => {
     const value = customFieldValues[field.id] ?? "";
+
+    if (EXTRA_INPUT_TYPES.includes(field.type)) {
+      return (
+        <CustomFieldInput
+          inputId={`custom-field_${field.id}`}
+          field={field}
+          value={value}
+          projectId={resolvedProjectId}
+          onChange={(next) => handleCustomFieldChange(field.id, next)}
+        />
+      );
+    }
 
     switch (field.type) {
       case "dropdown": {
@@ -1545,6 +1608,15 @@ function CreateTaskModalContent({
                   ))}
                 </ul>
               </section>
+            )}
+
+            {templateRecurrence && (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Repeat aria-hidden className="w-3.5 h-3.5" />
+                {t("templates:use.repeats", {
+                  summary: templateRepeatSummary(templateRecurrence, t),
+                })}
+              </p>
             )}
 
             <div className="flex flex-wrap items-center gap-2 py-2">

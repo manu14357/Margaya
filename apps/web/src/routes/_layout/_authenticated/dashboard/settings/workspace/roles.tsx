@@ -73,7 +73,10 @@ const RESOURCE_LABELS: Record<string, string> = {
   page: "Pages",
   whiteboard: "Whiteboards",
   audit_log: "Audit log",
+  locked_task: "Locked tasks",
   ai: "AI",
+  wallboard: "Wallboards",
+  asset: "Assets and locations",
   workspace: "Workspace",
 };
 
@@ -253,10 +256,44 @@ const PERMISSION_LABELS: Record<
     description:
       "Turn AI on or off for the workspace and change its key, limits and privacy, and see AI usage.",
   },
+  "locked_task:reopen": {
+    label: "Reopen locked tasks",
+    description:
+      "Move a task out of a closed column that locks its tasks, giving a reason that is kept in the task's history.",
+  },
   "audit_log:read": {
     label: "View audit log",
     description:
       "See and export the workspace audit log: who changed members, roles, keys, webhooks, integrations and settings.",
+  },
+  "wallboard:manage": {
+    label: "Manage wallboards",
+    description:
+      "Create, edit and delete project wallboards, and create, replace or turn off their screen links.",
+  },
+  "wallboard:push": {
+    label: "Update wallboard numbers",
+    description:
+      "Set the value of a wallboard's number tiles, for example from a script through an API key.",
+  },
+  "asset:read": {
+    label: "View assets and locations",
+    description:
+      "See the asset and location register and the assets linked to tasks they can see.",
+  },
+  "asset:create": {
+    label: "Add assets and locations",
+    description: "Add items to the register, one at a time or from a CSV file.",
+  },
+  "asset:update": {
+    label: "Edit assets and locations",
+    description:
+      "Edit items, change their status and link them to tasks they can edit.",
+  },
+  "asset:delete": {
+    label: "Delete assets and locations",
+    description:
+      "Delete items from the register. Linked tasks stay; only the link goes.",
   },
   "analytics:read": {
     label: "View analytics",

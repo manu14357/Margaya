@@ -6,6 +6,7 @@ import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { syncMentions } from "../../mention/sync";
 import { deleteOrphanedAssets } from "../../storage/cleanup-assets";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { recordDescriptionVersion } from "../../task-description-version/track";
 import { withAssigneeIds } from "../assignees";
 
@@ -24,6 +25,8 @@ async function updateTaskDescription({
   /** A restore: always a new history version, never merged into one. */
   forceNewVersion?: boolean;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(id);
   const existingTask = await db.query.taskTable.findFirst({
     where: eq(taskTable.id, id),
   });

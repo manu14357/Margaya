@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
 import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
+import { clearOfflineTasks } from "@/lib/offline-tasks/runtime";
 
 export const SESSION_TOO_OLD = "SESSION_TOO_OLD";
 
@@ -19,8 +20,9 @@ function useDeleteAccount() {
       }
 
       // The account and its sessions are gone: so is the desktop sign-in,
-      // and the offline copies of its pages and boards.
+      // and the offline copies of its pages, boards and tasks.
       void clearOfflineDocs();
+      void clearOfflineTasks();
       notifyDesktopSignedOut();
       return data;
     },

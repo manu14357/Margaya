@@ -3,9 +3,10 @@ import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskAttachmentsQueryKey } from "@/hooks/queries/task-attachment/use-get-task-attachments";
 import { HttpError } from "@/lib/http-error";
+import { uploadOrQueueAttachment } from "@/lib/offline-tasks/attachments";
+import { OfflineStorageFullError } from "@/lib/offline-tasks/runtime";
 import { toast } from "@/lib/toast";
 import { MAX_FILES_PER_UPLOAD, uploadFailureMessage } from "@/lib/upload-files";
-import { uploadTaskAttachment } from "@/lib/upload-task-attachment";
 
 /** Files taken from one pick or drop; the rest are dropped with a notice. */
 export const MAX_FILES_PER_BATCH = MAX_FILES_PER_UPLOAD;
@@ -33,9 +34,19 @@ export function useUploadTaskAttachments(taskId: string) {
           current.filter((upload) => !ids.includes(upload.id)),
         );
       let attached = 0;
+      let queued = 0;
       for (const [index, entry] of entries.entries()) {
         try {
-          await uploadTaskAttachment({ taskId, file: entry.file });
+          // Offline, the file waits on this device and uploads later.
+          const result = await uploadOrQueueAttachment({
+            taskId,
+            file: entry.file,
+          });
+          if (result.queued) {
+            queued += 1;
+            drop([entry.id]);
+            continue;
+          }
           attached += 1;
           // The listed row replaces the pending one without a gap.
           await queryClient.invalidateQueries({
@@ -46,6 +57,11 @@ export function useUploadTaskAttachments(taskId: string) {
           });
           drop([entry.id]);
         } catch (error) {
+          if (error instanceof OfflineStorageFullError) {
+            toast.error(t("offline:queued.storageFull"));
+            drop(entries.slice(index).map((rest) => rest.id));
+            break;
+          }
           if (error instanceof HttpError && error.status === 503) {
             toast.error(t("tasks:attachments.toast.notConfigured"));
             drop(entries.slice(index).map((rest) => rest.id));
@@ -55,6 +71,9 @@ export function useUploadTaskAttachments(taskId: string) {
           toast.error(uploadFailureMessage(error, entry.filename, t));
           drop([entry.id]);
         }
+      }
+      if (queued > 0) {
+        toast.success(t("offline:queued.files", { count: queued }));
       }
       if (attached > 0) {
         toast.success(

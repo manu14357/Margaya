@@ -179,6 +179,19 @@ export const taskQueryMetaSchema = z
         options: z.unknown().nullable(),
       }),
     ),
+    assets: z
+      .array(
+        z.object({
+          id: z.string(),
+          kind: z.enum(["asset", "location"]),
+          name: z.string(),
+          code: z.string(),
+        }),
+      )
+      .optional()
+      .openapi({
+        description: "Assets and locations named by `asset` group keys.",
+      }),
   })
   .openapi("TaskQueryMeta", {
     description:

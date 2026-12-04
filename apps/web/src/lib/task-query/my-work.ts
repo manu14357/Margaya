@@ -9,10 +9,11 @@ export const MY_WORK_TABS = [
   "assigned",
   "created",
   "subscribed",
+  "approvals",
   "summary",
 ] as const;
 export type MyWorkTab = (typeof MY_WORK_TABS)[number];
-export type MyWorkListTab = Exclude<MyWorkTab, "summary">;
+export type MyWorkListTab = Exclude<MyWorkTab, "summary" | "approvals">;
 
 /** The tab the page opens on; its URL carries no `tab`. */
 export const DEFAULT_MY_WORK_TAB: MyWorkTab = "assigned";

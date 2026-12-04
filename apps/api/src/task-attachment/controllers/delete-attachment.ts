@@ -4,6 +4,7 @@ import db from "../../database";
 import { assetTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { deleteS3Keys } from "../../storage/cleanup-assets";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { ATTACHMENT_NOT_FOUND, isTaskAttachment } from "../queries";
 
 /**
@@ -22,6 +23,8 @@ async function deleteAttachment({
   userId: string;
   canDeleteTasks: () => Promise<boolean>;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const [asset] = await db
     .select()
     .from(assetTable)

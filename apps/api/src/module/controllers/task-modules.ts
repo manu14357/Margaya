@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { moduleTable, moduleTaskTable, taskTable } from "../../database/schema";
 import { inTriageColumnSql } from "../../task/scope";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { linkModuleJoin, linkTaskJoin } from "../queries";
 import {
   type ModuleActivity,
@@ -92,6 +93,7 @@ export async function setTaskModules({
   if (toAdd.length === 0 && toRemove.length === 0) {
     throw new HTTPException(400, { message: "Nothing to change" });
   }
+  await assertTaskUnlocked(taskId);
   const removing = new Set(toRemove);
   if (toAdd.some((id) => removing.has(id))) {
     throw new HTTPException(400, {

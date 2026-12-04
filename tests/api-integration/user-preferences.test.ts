@@ -70,6 +70,27 @@ describe("API integration: user preferences", () => {
     }
   });
 
+  it("keeps the floor layout density and rejects unknown densities", async () => {
+    const s = await scene();
+    const saved = await s.ann(
+      "/user/preferences",
+      json("PATCH", { density: "floor" }),
+    );
+    expect(await saved.json()).toEqual({ preferences: { density: "floor" } });
+    // Another user's preferences are untouched.
+    expect(await (await s.bo("/user/preferences")).json()).toEqual({
+      preferences: null,
+    });
+    const refused = await s.ann(
+      "/user/preferences",
+      json("PATCH", { density: "compact" }),
+    );
+    expect(refused.status).toBe(400);
+    expect(await (await s.ann("/user/preferences")).json()).toEqual({
+      preferences: { density: "floor" },
+    });
+  });
+
   it("drops stored values a reader does not understand", async () => {
     const s = await scene();
     await db

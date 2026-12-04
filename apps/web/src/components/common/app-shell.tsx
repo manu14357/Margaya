@@ -16,6 +16,8 @@ import { useDesktopShellFrame } from "@/components/desktop/desktop-title-bar";
 import { FeedbackHost } from "@/components/feedback/feedback-host";
 import { UpdateBanner } from "@/components/instance-admin/update-notice";
 import { FocusCustomDialog } from "@/components/notification/focus-custom-dialog";
+import { OfflineIndicator } from "@/components/offline/offline-indicator";
+import { SharedDeviceBar } from "@/components/shared-device/shared-device-bar";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import WorkspaceDeletionBanner from "@/components/workspace/workspace-deletion-banner";
 import { isProjectFeatureEnabled } from "@/constants/project-features";
@@ -25,7 +27,9 @@ import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useAppDocumentLock } from "@/hooks/use-app-document-lock";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useOfflineTaskSession } from "@/hooks/use-offline-task-session";
 import { useUserWebSocket } from "@/hooks/use-user-websocket";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
 /**
@@ -46,6 +50,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // User-scoped WebSocket (notifications, exports, Home): the shell is
   // mounted for the whole authenticated dashboard, so it owns the socket.
   useUserWebSocket();
+  // Kept projects and the outbox of changes made offline.
+  useOfflineTaskSession();
   // In the desktop app's frameless window, the top bar is the title bar.
   useDesktopShellFrame();
   // The shell fills the window and scrolls inside its panes; the document
@@ -69,6 +75,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
   const { data: projects } = useGetProjects({ workspaceId });
+  const onDevice = useSharedDeviceMode();
   const { isMobile, open, setOpen, setOpenMobile, toggleSidebar } =
     useSidebar();
   const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
@@ -157,8 +164,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
         {/* Clear of the desktop app's window buttons (0 in a browser). */}
         <div className="pe-(--desktop-controls-width,0px)">
           {isDemoMode && <DemoAlert />}
-          {workspaceId && <WorkspaceDeletionBanner workspaceId={workspaceId} />}
+          {workspaceId && !onDevice && (
+            <WorkspaceDeletionBanner workspaceId={workspaceId} />
+          )}
           <UpdateBanner />
+          <SharedDeviceBar />
+          <OfflineIndicator />
         </div>
         <main
           ref={setMainColumn}

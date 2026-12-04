@@ -11,12 +11,13 @@ import {
   projectTable,
   taskRelationTable,
   taskTable,
+  userTable,
 } from "../database/schema";
 import { voteScoreSql, voteUpsSql } from "../publication/votes";
 import { smallestAssigneeNameSql } from "../task/assignees";
 import { taskGroupSql, visibleTaskConditionOf } from "../task/scope";
 import { featureOn, type QueryContext, textArray } from "./context";
-import { customFieldValueSql } from "./keys/custom-field";
+import { customFieldListSql, customFieldValueSql } from "./keys/custom-field";
 import {
   type BuiltInOrderField,
   customFieldIdOfKey,
@@ -97,6 +98,7 @@ const orderModule = alias(moduleTable, "order_module");
 const orderPoint = alias(estimatePointTable, "order_point");
 const orderRelation = alias(taskRelationTable, "order_relation");
 const subTask = alias(taskTable, "order_sub_task");
+const orderUser = alias(userTable, "order_person");
 
 /** Visible sub-tasks of the outer task (for ordering and hydration). */
 export const subTaskCountSql = sql<number>`(
@@ -116,9 +118,26 @@ const SAFE_NUMERIC = "^-?[0-9]{1,100}([.][0-9]{1,100})?([eE][-+]?[0-9]{1,3})?$";
 function customFieldOrderKeys(fieldId: string, context: QueryContext): SQL[] {
   const value = customFieldValueSql(fieldId);
   const field = context.displayFields?.get(fieldId);
-  if (field?.type === "number") {
+  if (
+    field?.type === "number" ||
+    (field?.type === "formula" && field.formulaResult === "number")
+  ) {
     return [
       sql`(case when ${value} ~ ${SAFE_NUMERIC} then (${value})::numeric end)`,
+    ];
+  }
+  if (field?.type === "person") {
+    // By the first person's name, then the rest of the list.
+    return [
+      sql`(select lower(${orderUser.name}) from ${userTable} as ${sql.identifier("order_person")} where ${orderUser.id} = (${customFieldListSql(fieldId)})[1])`,
+      sql`lower(${value})`,
+    ];
+  }
+  if (field?.type === "multi_select") {
+    // By the first option's place, then the rest of the list.
+    return [
+      sql`array_position(${textArray(field.options)}, (${customFieldListSql(fieldId)})[1])`,
+      sql`lower(${value})`,
     ];
   }
   if (field?.type === "dropdown") {

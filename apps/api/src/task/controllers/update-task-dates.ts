@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskReminderSentTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { validateDateRange } from "../../utils/validate-dates";
 import { withAssigneeIds } from "../assignees";
 import { boardDescription, descriptionDeferred } from "../description-pages";
@@ -35,6 +36,8 @@ async function updateTaskDates({
   dueDate: Date | null | undefined;
   currentUserId: string;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(id);
   const { before, task } = await db.transaction(async (tx) => {
     const [before] = await tx
       .select(returnedColumns)

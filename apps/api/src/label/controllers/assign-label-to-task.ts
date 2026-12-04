@@ -17,10 +17,13 @@ import {
   syncLabelToGitHub,
 } from "../../plugins/github/utils/sync-label-to-github";
 import { canSeeProject } from "../../project/visibility";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 
 type LabelRow = typeof labelTableType.$inferSelect;
 
 async function assignLabelToTask(id: string, taskId: string, userId: string) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const label = await db.query.labelTable.findFirst({
     where: (label, { eq }) => eq(label.id, id),
   });

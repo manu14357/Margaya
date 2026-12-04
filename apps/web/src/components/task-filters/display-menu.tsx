@@ -72,6 +72,7 @@ export const GROUP_LABEL_KEYS: Record<BuiltInGroupByKey, string> = {
   module: "tasks:display.groups.module",
   estimate: "tasks:display.groups.estimate",
   project: "tasks:display.groups.project",
+  asset: "tasks:display.groups.asset",
 };
 
 /** The label key of a group-by key; custom fields read generically here. */

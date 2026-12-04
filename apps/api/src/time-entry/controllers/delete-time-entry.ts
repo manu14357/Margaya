@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 
 /**
@@ -19,7 +20,7 @@ async function deleteTimeEntry({
   mayDeleteOthers: () => Promise<boolean>;
 }) {
   const [entry] = await db
-    .select({ userId: timeEntryTable.userId })
+    .select({ userId: timeEntryTable.userId, taskId: timeEntryTable.taskId })
     .from(timeEntryTable)
     .where(eq(timeEntryTable.id, timeEntryId))
     .limit(1);
@@ -30,6 +31,8 @@ async function deleteTimeEntry({
       message: "Only the person who logged this time can delete it",
     });
   }
+
+  if (entry.taskId) await assertTaskUnlocked(entry.taskId);
 
   const [deleted] = await db
     .delete(timeEntryTable)

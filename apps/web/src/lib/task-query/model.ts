@@ -93,6 +93,7 @@ export const SET_FILTER_KEYS = [
   "customField",
   "subscriber",
   "mention",
+  "asset",
 ] as const;
 export type SetFilterKey = (typeof SET_FILTER_KEYS)[number];
 
@@ -155,6 +156,7 @@ export const GROUP_BY_KEYS = [
   "module",
   "estimate",
   "project",
+  "asset",
 ] as const;
 export type BuiltInGroupByKey = (typeof GROUP_BY_KEYS)[number];
 export type GroupByKey = BuiltInGroupByKey | CustomFieldDisplayKey;

@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { formatDateMedium, formatRelativeTime } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
+import { sharedDeviceOf } from "@/lib/shared-device";
 import type { PublicAuthorKind } from "@/types/publication";
 import type { ReactionGroup } from "@/types/reaction";
 import type { CommentPublicBoard } from "../publication/comment-public-actions";
@@ -715,6 +716,18 @@ function AgentViaLine({ eventData }: { eventData: unknown }) {
   );
 }
 
+/** "via shared device Line 3 tablet": the device a person acted on. */
+function SharedDeviceLine({ eventData }: { eventData: unknown }) {
+  const { t } = useTranslation();
+  const device = sharedDeviceOf(eventData);
+  if (!device) return null;
+  return (
+    <span className="text-muted-foreground text-xs">
+      {t("activity:viaSharedDevice", { name: device.name })}
+    </span>
+  );
+}
+
 /**
  * One row of the feed: its icon tile in a narrow column, the row's content
  * beside it. With `rail`, a thin line runs through the column and joins
@@ -875,9 +888,10 @@ function CommentActivityCard({
       parentVisibility={parentVisibility}
       variant={variant}
       badges={
-        via || aiProvenance ? (
+        via || aiProvenance || sharedDeviceOf(activity.eventData) ? (
           <>
             {via ? <AgentViaLine eventData={activity.eventData} /> : null}
+            <SharedDeviceLine eventData={activity.eventData} />
             <AiContentLabel provenance={aiProvenance} />
           </>
         ) : null
@@ -1049,7 +1063,9 @@ function HistoryActivity({
   const isSystemRow =
     activity.type === INTAKE_SNOOZE_ENDED ||
     (!activity.userId &&
-      (activity.type === "recurred_from" || activity.type === "recurred_to"));
+      (activity.type === "recurred_from" ||
+        activity.type === "recurred_to" ||
+        activity.type === "approval_resolved"));
   // Scheduled automations act as "Automation", with a bot for an avatar.
   const automation = automationOf(activity);
   // An integration webhook (a push or a pull request moving the task) acts
@@ -1132,6 +1148,11 @@ function HistoryActivity({
             })
           )}{" "}
           {viaLine && <>{viaLine} </>}
+          {sharedDeviceOf(activity.eventData) && (
+            <>
+              <SharedDeviceLine eventData={activity.eventData} />{" "}
+            </>
+          )}
           {integration?.login && (
             <span className="text-muted-foreground text-xs">
               {integration.source === "github"

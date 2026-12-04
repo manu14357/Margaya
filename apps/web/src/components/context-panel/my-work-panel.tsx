@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   PenLine,
+  ShieldCheck,
   UserRoundCheck,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,7 @@ const TAB_ICONS: Record<MyWorkTab, LucideIcon> = {
   assigned: UserRoundCheck,
   created: PenLine,
   subscribed: Bell,
+  approvals: ShieldCheck,
 };
 
 /**

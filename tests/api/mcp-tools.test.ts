@@ -496,6 +496,25 @@ describe("project template tools", () => {
     });
   });
 
+  it("passes an anchor date and turned-off repeating tasks through", async () => {
+    await call("create_project_from_template", {
+      workspaceId: "ws1",
+      templateId: "product-launch",
+      name: "Launch",
+      slug: "NPI",
+      icon: "Rocket",
+      anchorDate: "2027-09-01",
+      recurringTasks: false,
+    });
+    expect(lastRequest().body).toMatchObject({
+      template: {
+        id: "product-launch",
+        recurringTasks: false,
+        anchorDate: "2027-09-01",
+      },
+    });
+  });
+
   it("uses the template's icon when none is given", async () => {
     apiFetch.mockResolvedValueOnce(
       Response.json({ id: "bug tracker", icon: "Bug" }),
@@ -556,6 +575,13 @@ describe("project template tools", () => {
         name: "X",
         slug: "X",
         features: { gantt: true },
+      },
+      {
+        workspaceId: "ws1",
+        templateId: "product-launch",
+        name: "X",
+        slug: "X",
+        anchorDate: "1 Sept 2027",
       },
     ]) {
       const result = await call("create_project_from_template", args);

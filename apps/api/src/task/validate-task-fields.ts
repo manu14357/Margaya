@@ -1,14 +1,79 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  MAX_PEOPLE,
+  MAX_SELECTED_OPTIONS,
+  normalizeDateTime,
+  normalizeUrl,
+  orderByOptions,
+  parseListValue,
+  readListInput,
+} from "../custom-field/field-types";
+import { assertPeopleAllowed } from "../custom-field/people";
 import db from "../database";
 import { columnTable, customFieldDefinitionTable } from "../database/schema";
 
+function optionList(options: unknown): string[] {
+  if (typeof options === "string") {
+    try {
+      const parsed: unknown = JSON.parse(options);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(options) ? options : [];
+}
+
+/**
+ * Why a non-empty value doesn't fit a field of `type`, or null when it does.
+ * Person values are checked for shape here; whether each person may be
+ * chosen needs the database (custom-field/people.ts).
+ */
 export function validateCustomFieldValue(
   value: string,
-  type: "number" | "boolean" | "date" | "dropdown",
+  type: string,
   fieldName: string,
   options?: unknown,
 ): string | null {
+  if (type === "formula") {
+    return `Custom field "${fieldName}" is calculated and can't be set.`;
+  }
+
+  if (type === "url") {
+    return normalizeUrl(value.trim())
+      ? null
+      : `Custom field "${fieldName}" expects a web address starting with http:// or https://.`;
+  }
+
+  if (type === "datetime") {
+    return normalizeDateTime(value.trim())
+      ? null
+      : `Custom field "${fieldName}" expects a date and time in ISO 8601 format with a time zone offset, got "${value}".`;
+  }
+
+  if (type === "multi_select" || type === "person") {
+    const items = readListInput(value.trim());
+    if (!items) {
+      return `Custom field "${fieldName}" expects a JSON array of ${type === "person" ? "user ids" : "options"}.`;
+    }
+    if (type === "person") {
+      if (items.length > MAX_PEOPLE || items.some((id) => id.length > 64)) {
+        return `Custom field "${fieldName}" accepts at most ${MAX_PEOPLE} people.`;
+      }
+      return null;
+    }
+    const known = optionList(options);
+    if (items.length > MAX_SELECTED_OPTIONS) {
+      return `Custom field "${fieldName}" accepts at most ${MAX_SELECTED_OPTIONS} options.`;
+    }
+    const unknown = items.find((item) => !known.includes(item));
+    if (unknown !== undefined) {
+      return `Custom field "${fieldName}" expects options from: ${known.join(", ")}, got "${unknown}".`;
+    }
+    return null;
+  }
+
   if (type === "number") {
     const num = Number(value);
     if (!Number.isFinite(num)) {
@@ -73,6 +138,41 @@ export function validateCustomFieldValue(
   return null;
 }
 
+/**
+ * A valid value as it is stored: list values in a canonical order, web
+ * addresses and date-times normalised, everything else trimmed.
+ */
+export function normalizeCustomFieldValue(
+  value: string,
+  type: string,
+  options?: unknown,
+): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  switch (type) {
+    case "multi_select": {
+      const items = readListInput(trimmed) ?? [];
+      return items.length === 0
+        ? ""
+        : JSON.stringify(orderByOptions(items, optionList(options)));
+    }
+    case "person": {
+      const items = readListInput(trimmed) ?? [];
+      return items.length === 0 ? "" : JSON.stringify(items);
+    }
+    case "url":
+      return normalizeUrl(trimmed) ?? trimmed;
+    case "datetime":
+      return normalizeDateTime(trimmed) ?? trimmed;
+    default:
+      return trimmed;
+  }
+}
+
+/**
+ * 400 unless every given value fits its field and every required field is
+ * satisfied. Normalises the given values in place, as they are stored.
+ */
 export async function assertRequiredCustomFields(
   projectId: string,
   customFields: { fieldId: string; value: string }[] = [],
@@ -106,7 +206,7 @@ export async function assertRequiredCustomFields(
 
     const error = validateCustomFieldValue(
       cf.value,
-      def.type as "number" | "boolean" | "date" | "dropdown",
+      def.type,
       def.name,
       def.options,
     );
@@ -114,7 +214,15 @@ export async function assertRequiredCustomFields(
     if (error) {
       throw new HTTPException(400, { message: error });
     }
+    cf.value = normalizeCustomFieldValue(cf.value, def.type, def.options);
   }
+
+  const people = customFields.flatMap((cf) =>
+    allFields.find((f) => f.id === cf.fieldId)?.type === "person"
+      ? parseListValue(cf.value)
+      : [],
+  );
+  if (people.length > 0) await assertPeopleAllowed(projectId, people);
 
   const providedIds = new Set(
     customFields.filter((f) => f.value.trim() !== "").map((f) => f.fieldId),

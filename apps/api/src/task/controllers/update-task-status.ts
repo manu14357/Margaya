@@ -4,6 +4,7 @@ import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { assertTasksNotInTriage } from "../../intake/guards";
+import { assertStatusWriteAllowed } from "../../task-approval/guards";
 import { archivedAtStamp, publishArchiveChange } from "../archive";
 import { withAssigneeIds } from "../assignees";
 import { completedAtAssignment, parseStatusInput, taskGroupOf } from "../scope";
@@ -16,10 +17,13 @@ async function updateTaskStatus({
   id,
   status,
   currentUserId,
+  allowLockedExit = false,
 }: {
   id: string;
   status: string;
   currentUserId: string;
+  /** Only the reopen route (task-approval/) may move a locked task out. */
+  allowLockedExit?: boolean;
 }) {
   const existingTask = await db.query.taskTable.findFirst({
     where: eq(taskTable.id, id),
@@ -36,6 +40,11 @@ async function updateTaskStatus({
   await assertValidTaskStatus(status, existingTask.projectId);
 
   const input = parseStatusInput(status);
+  if (!input.archive) {
+    // Locked tasks stay put; columns that require approval take only
+    // approved tasks (task-approval/guards.ts).
+    await assertStatusWriteAllowed([id], status, { allowLockedExit });
+  }
   if (input.archive) {
     const [archivedTask] = await db
       .update(taskTable)

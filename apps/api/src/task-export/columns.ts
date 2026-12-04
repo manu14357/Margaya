@@ -140,10 +140,15 @@ export function exportHeader(customColumns: readonly string[]): string[] {
 
 /** A custom-field value as a cell: numbers and booleans keep their type. */
 export function customFieldCell(
-  field: { type: string; value: string } | undefined,
+  field: { type: string; value: string; items?: string[] } | undefined,
 ): CellValue {
   if (!field) return null;
-  if (field.type === "number" && field.value.trim() !== "") {
+  // Lists read as their options or people's names, comma-separated.
+  if (field.items) return field.items.join(", ");
+  const numeric =
+    field.type === "number" ||
+    (field.type === "formula" && !/^\d{4}-\d{2}-\d{2}$/.test(field.value));
+  if (numeric && field.value.trim() !== "") {
     const number = Number(field.value);
     if (Number.isFinite(number)) return number;
   }

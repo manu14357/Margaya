@@ -77,8 +77,34 @@ export async function sendNotificationDigestEmail(
   return { success: true };
 }
 
+let smtpConfigured = false;
+
+/** Tests that check outgoing mail turn SMTP "on"; it is off by default. */
+export function setSmtpConfiguredForTests(configured: boolean): void {
+  smtpConfigured = configured;
+}
+
 export function isSmtpConfigured(): boolean {
-  return false;
+  return smtpConfigured;
+}
+
+export { intakeReporterSubject } from "../../../packages/email/src/templates/intake-reporter-copy";
+
+/** Every reporter status email "sent" in this run, oldest first. */
+export const sentIntakeReporterEmails: Array<{
+  to: string;
+  subject: string;
+  data: Record<string, unknown>;
+}> = [];
+
+export async function sendIntakeReporterEmail(
+  to: string,
+  subject: string,
+  data: Record<string, unknown>,
+): Promise<EmailResult> {
+  if (!smtpConfigured) return { success: false, reason: "SMTP_NOT_CONFIGURED" };
+  sentIntakeReporterEmails.push({ to, subject, data });
+  return { success: true };
 }
 
 export { classifySmtpError } from "../../../packages/email/src/classify-smtp-error";

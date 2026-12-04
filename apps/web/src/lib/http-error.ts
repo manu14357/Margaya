@@ -1,3 +1,4 @@
+import { isSharedDeviceBrowser, SHARED_DEVICE_PATH } from "./shared-device";
 import { isSigningOut } from "./sign-out";
 
 export class HttpError extends Error {
@@ -24,6 +25,13 @@ export function handleUnauthorized(): void {
   if (isSigningOut()) return;
   const { pathname, search, hash } = window.location;
   if (pathname.startsWith("/auth/")) return;
+  // The lock and setup screens expect 401s. A shared device goes back to
+  // its lock screen, never to the sign-in page.
+  if (pathname.startsWith(SHARED_DEVICE_PATH)) return;
+  if (isSharedDeviceBrowser()) {
+    window.location.replace(SHARED_DEVICE_PATH);
+    return;
+  }
   const currentPath = pathname + search + hash;
   const target = currentPath
     ? `/auth/sign-in?redirect=${encodeURIComponent(currentPath)}`

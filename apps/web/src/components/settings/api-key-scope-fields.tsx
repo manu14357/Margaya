@@ -25,6 +25,9 @@ export const API_KEY_AREAS = [
   "workspace",
   "audit_log",
   "ai",
+  "wallboard",
+  "asset",
+  "locked_task",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -44,12 +47,20 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   workspace: "settings:workspaceRoles.resources.workspace",
   audit_log: "settings:workspaceRoles.resources.audit_log",
   ai: "settings:workspaceRoles.resources.ai",
+  wallboard: "settings:workspaceRoles.resources.wallboard",
+  asset: "settings:workspaceRoles.resources.asset",
+  locked_task: "settings:workspaceRoles.resources.locked_task",
 };
 
 // Areas whose only action is reading.
 const READ_ONLY_AREAS = new Set<ApiKeyArea>(["analytics", "audit_log"]);
-// Areas with no read action: AI calls are writes (POSTs).
-const WRITE_ONLY_AREAS = new Set<ApiKeyArea>(["ai"]);
+// Areas with no read action: AI calls are writes (POSTs), and wallboard
+// keys only push tile values.
+const WRITE_ONLY_AREAS = new Set<ApiKeyArea>([
+  "ai",
+  "wallboard",
+  "locked_task",
+]);
 
 const ACCESS: ApiKeyAccess[] = ["full", "read", "custom"];
 

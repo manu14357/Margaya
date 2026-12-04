@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleUnauthorized } from "./http-error";
+import {
+  forgetSharedDeviceBrowser,
+  markSharedDeviceBrowser,
+} from "./shared-device";
 import { beginSignOut, endSignOut } from "./sign-out";
 
 function stubLocation(path: string) {
@@ -16,6 +20,7 @@ function stubLocation(path: string) {
 
 afterEach(() => {
   endSignOut();
+  forgetSharedDeviceBrowser();
   vi.unstubAllGlobals();
 });
 
@@ -39,5 +44,21 @@ describe("handleUnauthorized", () => {
     beginSignOut();
     handleUnauthorized();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("sends a shared device to its lock screen, not to sign-in", () => {
+    markSharedDeviceBrowser();
+    const replace = stubLocation("/dashboard/workspace/w1/projects");
+    handleUnauthorized();
+    expect(replace).toHaveBeenCalledWith("/shared-device");
+  });
+
+  it("stays on the lock and setup screens, which expect 401s", () => {
+    const replace = stubLocation("/shared-device");
+    handleUnauthorized();
+    const replaceOnSetup = stubLocation("/shared-device/setup");
+    handleUnauthorized();
+    expect(replace).not.toHaveBeenCalled();
+    expect(replaceOnSetup).not.toHaveBeenCalled();
   });
 });

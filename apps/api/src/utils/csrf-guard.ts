@@ -35,7 +35,10 @@ import { isTrustedOrigin } from "./trusted-origins";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-|__Host-)?[\w.-]*session_token=/;
+// The session, or a shared device's own credential (shared-device/), which
+// is just as ambient: a forged unlock or badge lookup must not get through.
+const SESSION_COOKIE =
+  /(?:^|;\s*)(?:__Secure-|__Host-)?[\w.-]*(?:session_token|shared_device)=/;
 
 const EXEMPT_PREFIXES = [
   "/api/auth/callback/",

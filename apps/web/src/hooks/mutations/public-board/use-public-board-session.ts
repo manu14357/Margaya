@@ -3,6 +3,7 @@ import { publicBoardKeys } from "@/hooks/queries/public-board/public-board-keys"
 import { authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
 import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
+import { clearOfflineTasks } from "@/lib/offline-tasks/runtime";
 
 /**
  * Continue as a guest in place (no navigation) and sign out from the
@@ -50,6 +51,7 @@ export function usePublicBoardSession(token: string) {
       // Same session as the app's: the desktop app signs out too, and the
       // offline copies of pages and boards go.
       void clearOfflineDocs();
+      void clearOfflineTasks();
       notifyDesktopSignedOut();
     },
     onSuccess: () => void refresh(),

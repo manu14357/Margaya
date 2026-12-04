@@ -25,6 +25,7 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { GUEST_DESTINATIONS } from "@/lib/guest-access";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { visibleRailItems } from "@/lib/sidebar-layout";
 import { showWhiteboardsDestination } from "@/lib/whiteboards/workspace-whiteboards";
 import { useUserPreferencesStore } from "@/store/user-preferences";
@@ -45,6 +46,8 @@ export function useRailDestinations(): ShellDestination[] {
     workspaceId: workspace?.id ?? "",
   });
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
+  // A shared device shows task work only (lib/shared-device.ts).
+  const onDevice = useSharedDeviceMode();
   // Shown once the permission check settles, so it never flashes.
   const showAnalytics = !isCheckingPermissions && canReadAnalytics();
   // Whiteboards also wait for a project that has them on.
@@ -54,6 +57,7 @@ export function useRailDestinations(): ShellDestination[] {
     canRead: canReadWhiteboards(),
     projects,
   });
+  if (onDevice) return ["projects"];
   return visibleRailItems(sidebarLayout).filter((item) => {
     if (isGuest) {
       return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(item);
@@ -161,6 +165,9 @@ export function AppRail() {
   const shell = useShell();
   const destinations = useRailDestinations();
   const inbox = useInboxBadge();
+  // On a shared device: no workspace switching, creating, help, settings or
+  // account menu; the device bar holds the person and Switch person.
+  const onDevice = useSharedDeviceMode();
   // Desktop app, frameless window: the rail's empty space moves the window,
   // the avatar moves to the top bar, and on macOS the traffic lights sit in
   // a top row of their own, as wide as they need.
@@ -186,9 +193,11 @@ export function AppRail() {
       }
       data-slot="app-rail"
     >
-      <div className="mb-2">
-        <WorkspaceSwitcher />
-      </div>
+      {!onDevice && (
+        <div className="mb-2">
+          <WorkspaceSwitcher />
+        </div>
+      )}
 
       {destinations.map((id) => (
         <RailItem
@@ -206,6 +215,29 @@ export function AppRail() {
 
       <span className="flex-1" />
 
+      {onDevice ? null : (
+        <RailFooter
+          active={destination === "settings"}
+          onSettings={() => selectDestination("settings")}
+          showUserMenu={!titleBar}
+        />
+      )}
+    </nav>
+  );
+}
+
+function RailFooter({
+  active,
+  onSettings,
+  showUserMenu,
+}: {
+  active: boolean;
+  onSettings: () => void;
+  showUserMenu: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
       <CreateMenu
         trigger={
           <button
@@ -228,12 +260,8 @@ export function AppRail() {
           </RailIconButton>
         }
       />
-      <RailItem
-        destination="settings"
-        active={destination === "settings"}
-        onSelect={() => selectDestination("settings")}
-      />
-      {!titleBar && (
+      <RailItem destination="settings" active={active} onSelect={onSettings} />
+      {showUserMenu && (
         <UserMenu
           trigger={
             <button
@@ -246,6 +274,6 @@ export function AppRail() {
           }
         />
       )}
-    </nav>
+    </>
   );
 }

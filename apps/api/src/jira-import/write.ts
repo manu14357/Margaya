@@ -20,11 +20,16 @@ import {
   type ImportExtrasPlan,
   publishImportExtras,
 } from "../task/import-extras";
+import { newTaskLanding } from "../task/landing";
 import {
   completedAtAssignment,
   completedAtForInsert,
   type TaskGroup,
 } from "../task/scope";
+import {
+  assertStatusWriteAllowed,
+  assertTaskUnlocked,
+} from "../task-approval/guards";
 import { IMPORTED_ACTIVITY, JIRA_SOURCE } from "./context";
 import type { PlannedComment, PlannedTask } from "./plan";
 
@@ -138,6 +143,8 @@ export async function createImportedTask({
   const assigneeIds = assigneeIdsOf(planned);
   const now = new Date();
   const result = await db.transaction(async (tx) => {
+    // A column that requires approval takes no new task (task/landing.ts).
+    const landing = await newTaskLanding(tx, target.projectId, status);
     const number = await claimTaskNumber(target.projectId, tx);
     const estimatePointId = await checkImportEstimate(
       tx,
@@ -151,10 +158,10 @@ export async function createImportedTask({
         userId: assigneeIds[0] ?? null,
         title: planned.title,
         description: planned.description,
-        status: status.status,
-        columnId: status.columnId,
+        status: landing.status,
+        columnId: landing.columnId,
         completedAt: completedAtForInsert(
-          status.group,
+          landing.group,
           planned.resolvedAt ?? now,
         ),
         // The reporter, when they're a member; else whoever imports.
@@ -257,6 +264,10 @@ export async function updateImportedTask({
   extras: ImportExtrasPlan;
   extra?: ImportedTaskExtra;
 }): Promise<{ comments: number } | null> {
+  // Lock-on-close and required approvals hold for re-imports too: the row
+  // fails with the reason (task-approval/guards.ts).
+  await assertTaskUnlocked(taskId);
+  await assertStatusWriteAllowed([taskId], status.status);
   const result = await db.transaction(async (tx) => {
     const [current] = await tx
       .select({

@@ -113,7 +113,7 @@ importers:
         version: 3.1106.0
       '@better-auth/api-key':
         specifier: 1.6.35
-        version: 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(1c69e135e8e33480f446dc8dc69baa5b))(better-call@1.4.0(zod@4.6.7))
+        version: 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(855b756afe2f219d8040d54a01bfb634))(better-call@1.4.0(zod@4.6.7))
       '@better-auth/drizzle-adapter':
         specifier: 1.6.35
         version: 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@electric-sql/pglite@0.3.15)(@opentelemetry/api@1.9.1)(@prisma/client@7.4.2(prisma@7.4.2(@types/node@26.1.2)(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2))(typescript@7.0.2))(@types/pg@8.21.0)(kysely@0.29.4)(mysql2@3.24.4(@types/node@26.1.2))(pg@8.22.0)(postgres@3.4.7)(prisma@7.4.2(@types/node@26.1.2)(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2)))
@@ -173,7 +173,7 @@ importers:
         version: 3.0.3
       better-auth:
         specifier: 1.6.35
-        version: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+        version: 1.6.35(855b756afe2f219d8040d54a01bfb634)
       creem:
         specifier: ^1.6.0
         version: 1.6.0
@@ -386,7 +386,7 @@ importers:
         version: 1.7.0(@date-fns/tz@1.4.1)(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@better-auth/api-key':
         specifier: 1.6.35
-        version: 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(1c69e135e8e33480f446dc8dc69baa5b))(better-call@1.4.0(zod@4.6.7))
+        version: 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(855b756afe2f219d8040d54a01bfb634))(better-call@1.4.0(zod@4.6.7))
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -563,7 +563,7 @@ importers:
         version: 1.0.0
       better-auth:
         specifier: 1.6.35
-        version: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+        version: 1.6.35(855b756afe2f219d8040d54a01bfb634)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -663,6 +663,9 @@ importers:
       turndown-plugin-gfm:
         specifier: ^1.0.2
         version: 1.0.2
+      uqr:
+        specifier: ^0.1.3
+        version: 0.1.3
       y-protocols:
         specifier: 1.0.7
         version: 1.0.7(yjs@13.6.33)
@@ -1019,7 +1022,7 @@ importers:
     dependencies:
       better-auth:
         specifier: 1.6.35
-        version: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+        version: 1.6.35(855b756afe2f219d8040d54a01bfb634)
     devDependencies:
       '@margaya/typescript-config':
         specifier: workspace:*
@@ -9288,6 +9291,9 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
+  uqr@0.1.3:
+    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
+
   url-join@5.0.0:
     resolution: {integrity: sha512-n2huDr9h9yzd6exQVnH/jU5mr+Pfx08LRXXZhkLLetAMESRj+anQsTAh940iMrIetKAmry9coFuZQ2jY8/p3WA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -10167,11 +10173,11 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@better-auth/api-key@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(1c69e135e8e33480f446dc8dc69baa5b))(better-call@1.4.0(zod@4.6.7))':
+  '@better-auth/api-key@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(better-auth@1.6.35(855b756afe2f219d8040d54a01bfb634))(better-call@1.4.0(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2)
       '@better-auth/utils': 0.4.2
-      better-auth: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+      better-auth: 1.6.35(855b756afe2f219d8040d54a01bfb634)
       better-call: 1.4.0(zod@4.6.7)
       zod: 4.6.7
 
@@ -10227,7 +10233,7 @@ snapshots:
     dependencies:
       '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2)
       '@better-auth/utils': 0.4.2
-      better-auth: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+      better-auth: 1.6.35(855b756afe2f219d8040d54a01bfb634)
       better-call: 1.4.0(zod@4.6.7)
       zod: 4.6.7
 
@@ -10236,7 +10242,7 @@ snapshots:
       '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.1
-      better-auth: 1.6.35(1c69e135e8e33480f446dc8dc69baa5b)
+      better-auth: 1.6.35(855b756afe2f219d8040d54a01bfb634)
       better-call: 1.4.0(zod@4.6.7)
       fast-xml-parser: 5.12.0
       jose: 6.2.8
@@ -13946,7 +13952,7 @@ snapshots:
 
   before-after-hook@4.0.0: {}
 
-  better-auth@1.6.35(1c69e135e8e33480f446dc8dc69baa5b):
+  better-auth@1.6.35(855b756afe2f219d8040d54a01bfb634):
     dependencies:
       '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2)
       '@better-auth/drizzle-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.2.8)(kysely@0.29.4)(nanostores@1.4.2))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@electric-sql/pglite@0.3.15)(@opentelemetry/api@1.9.1)(@prisma/client@7.4.2(prisma@7.4.2(@types/node@26.1.2)(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2))(typescript@7.0.2))(@types/pg@8.21.0)(kysely@0.29.4)(mysql2@3.24.4(@types/node@26.1.2))(pg@8.22.0)(postgres@3.4.7)(prisma@7.4.2(@types/node@26.1.2)(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2)))
@@ -18039,6 +18045,8 @@ snapshots:
       browserslist: 4.29.6
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  uqr@0.1.3: {}
 
   url-join@5.0.0: {}
 

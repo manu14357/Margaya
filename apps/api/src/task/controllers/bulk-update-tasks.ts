@@ -21,6 +21,10 @@ import {
 import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gitea";
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
 import { assertProjectFeatureEnabled } from "../../project/features";
+import {
+  assertStatusWriteAllowed,
+  assertTasksUnlocked,
+} from "../../task-approval/guards";
 import { trashTasks } from "../../trash/task-trash";
 import { publishArchiveChange } from "../archive";
 import {
@@ -157,6 +161,18 @@ async function bulkUpdateTasks({
     effectiveOperation === "move"
   ) {
     await assertTasksNotInTriage(foundIds, TRIAGE_TASKS_MESSAGE);
+  }
+
+  // Locked (closed) tasks change only by being reopened; archiving them is
+  // housekeeping and stays allowed. A status change also passes the approval
+  // gate (task-approval/guards.ts).
+  if (effectiveOperation === "updateStatus" && value) {
+    await assertStatusWriteAllowed(foundIds, value);
+  } else if (
+    effectiveOperation !== "archive" &&
+    effectiveOperation !== "unarchive"
+  ) {
+    await assertTasksUnlocked(foundIds);
   }
 
   switch (effectiveOperation) {

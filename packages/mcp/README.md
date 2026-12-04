@@ -152,6 +152,9 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Intake: `list_intake_items`, `get_intake_item`, `submit_intake_item`, `update_intake_item`, `triage_intake_item`, `delete_intake_item`
 - Project updates: `list_project_updates`, `get_project_update`, `draft_project_update`, `create_project_update`
 - Whiteboards: `list_whiteboards`, `get_whiteboard`, `add_whiteboard_sticky`
+- Inspections: `list_inspection_checklists`, `list_inspections`, `list_task_inspections`, `get_inspection`, `record_inspection`
+- Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks`
+- Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`
 
 Call `list_project_columns` before setting a status: the column slugs it

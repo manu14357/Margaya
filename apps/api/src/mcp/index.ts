@@ -9,6 +9,7 @@ import { type Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../auth";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
+import { isDeviceSessionToken } from "../shared-device/tokens";
 import {
   isMcpCredential,
   isMcpOAuthToken,
@@ -118,6 +119,8 @@ export async function authenticateMcpRequest(
 
   const token = bearer ?? apiKeyHeader;
   if (!token) return null;
+  // A shared device's session stays on its device (shared-device/).
+  if (isDeviceSessionToken(token)) return null;
 
   if (isMcpCredential(token)) {
     // Tokens travel in the Authorization header only.

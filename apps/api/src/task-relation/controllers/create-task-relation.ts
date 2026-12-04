@@ -11,6 +11,7 @@ import {
   notHiddenProject,
 } from "../../project/visibility";
 import { liveTaskCondition } from "../../task/scope";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import {
   assertNotInTriage,
   assertParentRules,
@@ -223,6 +224,8 @@ async function createTaskRelation({
   );
   if (!found.has(sourceTaskId)) throw notFound(sourceTaskId);
   if (!found.has(targetTaskId)) throw notFound(targetTaskId);
+  // A locked task's relations are part of its closed record.
+  await assertTasksUnlocked([sourceTaskId, targetTaskId]);
 
   const { relation, snapshots } = await db.transaction(async (tx) => {
     await lockRelationGraph(tx, workspaceId);

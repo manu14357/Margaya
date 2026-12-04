@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import db from "../../../database";
 import { taskTable } from "../../../database/schema";
+import { lockedTaskIds } from "../../../task-approval/guards";
 import { findExternalLink, updateExternalLink } from "../services/link-manager";
 import { findAllIntegrationsByRepo } from "../services/task-service";
 import { formatTaskDescriptionFromIssue } from "../utils/format";
@@ -78,6 +79,14 @@ export async function handleIssueEdited(payload: IssueEditedPayload) {
 
     if (!task) {
       console.error(`Task ${externalLink.taskId} not found`);
+      continue;
+    }
+
+    // A locked task stays as it was closed (task-approval/guards.ts).
+    if ((await lockedTaskIds([task.id])).size > 0) {
+      console.warn(
+        `[GitHub] Skipping edit of issue #${issue.number}: task ${task.id} is locked`,
+      );
       continue;
     }
 

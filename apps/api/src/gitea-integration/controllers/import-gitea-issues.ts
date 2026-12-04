@@ -34,12 +34,14 @@ import {
   archivedTaskLanding,
 } from "../../task/archive";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { newTaskLanding } from "../../task/landing";
 import {
   completedAtAssignment,
   completedAtForInsert,
   parseStatusInput,
   taskGroupOf,
 } from "../../task/scope";
+import { lockedTaskIds, statusWriteAllowed } from "../../task-approval/guards";
 
 type ImportResult = {
   imported: number;
@@ -232,6 +234,10 @@ async function importSingleIssue(
   const status = extractIssueStatus(adaptedLabels);
 
   if (existingLink) {
+    // A locked task stays as it was closed (task-approval/guards.ts).
+    if ((await lockedTaskIds([existingLink.taskId])).size > 0) {
+      return "skipped";
+    }
     const updateData: Record<string, unknown> = {
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
@@ -241,7 +247,12 @@ async function importSingleIssue(
     if (status && parseStatusInput(status).archive) {
       // The legacy status:archived label archives the task in its column.
       updateData.archivedAt = archivedAtStamp(new Date());
-    } else if (status) {
+    } else if (
+      status &&
+      // A move the column refuses (approval) keeps the task's column; the
+      // rest of the update still applies.
+      (await statusWriteAllowed([existingLink.taskId], status))
+    ) {
       const column = await findStatusColumn(projectId, status);
       updateData.status = status;
       updateData.columnId = column?.id ?? null;
@@ -273,12 +284,18 @@ async function importSingleIssue(
     status && parseStatusInput(status).archive
       ? await archivedTaskLanding(db, projectId, "completed")
       : null;
-  const initialStatus = archivedLanding?.status ?? (status || "to-do");
-  const initialColumn = archivedLanding
+  const requestedStatus = archivedLanding?.status ?? (status || "to-do");
+  const requestedColumn = archivedLanding
     ? archivedLanding.columnId
       ? { id: archivedLanding.columnId, group: archivedLanding.group }
       : undefined
-    : await findStatusColumn(projectId, initialStatus);
+    : await findStatusColumn(projectId, requestedStatus);
+  // A column that requires approval takes no new task (task/landing.ts).
+  const landing = await newTaskLanding(db, projectId, {
+    status: requestedStatus,
+    columnId: requestedColumn?.id ?? null,
+    group: taskGroupOf(requestedStatus, requestedColumn),
+  });
 
   const createdTask = await db.transaction(async (tx) => {
     const nextNumber = await claimTaskNumber(projectId, tx);
@@ -288,12 +305,9 @@ async function importSingleIssue(
       userId: null,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
-      status: initialStatus,
-      columnId: initialColumn?.id ?? null,
-      completedAt: completedAtForInsert(
-        taskGroupOf(initialStatus, initialColumn),
-        new Date(),
-      ),
+      status: landing.status,
+      columnId: landing.columnId,
+      completedAt: completedAtForInsert(landing.group, new Date()),
       archivedAt: archivedLanding ? new Date() : null,
       priority: priority ?? "low",
       number: nextNumber,

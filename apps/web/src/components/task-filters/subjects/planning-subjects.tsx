@@ -16,7 +16,9 @@ import getModules from "@/fetchers/module/get-modules";
 import { cycleQueryKeys } from "@/hooks/queries/cycle/cycle-query-keys";
 import { estimateQueryKeys } from "@/hooks/queries/estimate/estimate-query-keys";
 import { moduleQueryKeys } from "@/hooks/queries/module/module-query-keys";
+import useProjectAudience from "@/hooks/queries/project/use-project-audience";
 import { formatEstimateValue } from "@/lib/estimate/format";
+import { customFieldValueLabel } from "@/lib/task-query/custom-field-value";
 import { CURRENT_CYCLE_VALUE, NONE_VALUE } from "@/lib/task-query/model";
 import type {
   FilterOption,
@@ -226,18 +228,31 @@ function useCustomFieldSubjects(
       },
     ],
   });
+  const { data: people } = useProjectAudience(projectId || null);
   const fieldList = fields?.data as CustomField[] | undefined;
   const usedList = used?.data as
     | Array<{ fieldId: string; values: string[] }>
     | undefined;
   return useMemo(() => {
     if (!projectId || !fieldList) return [];
+    const personName = (id: string) =>
+      people?.find((person) => person.id === id)?.name;
     return fieldList.map((field) => {
       let values: string[] = [];
-      if (field.type === "dropdown" && Array.isArray(field.options)) {
+      if (
+        (field.type === "dropdown" || field.type === "multi_select") &&
+        Array.isArray(field.options)
+      ) {
         values = field.options.filter(
           (option): option is string => typeof option === "string",
         );
+      } else if (field.type === "person") {
+        // Anyone who can see the project, plus people still on tasks.
+        const used =
+          usedList?.find((entry) => entry.fieldId === field.id)?.values ?? [];
+        values = [
+          ...new Set([...(people ?? []).map((person) => person.id), ...used]),
+        ];
       } else if (field.type === "boolean") {
         values = ["true", "false"];
       } else {
@@ -262,12 +277,12 @@ function useCustomFieldSubjects(
                       ? "tasks:filters.values.true"
                       : "tasks:filters.values.false",
                   )
-                : value,
+                : customFieldValueLabel(field.type, value, t, personName),
           })),
         ],
       };
     });
-  }, [projectId, fieldList, usedList, t]);
+  }, [projectId, fieldList, usedList, people, t]);
 }
 
 registerFilterSubject({

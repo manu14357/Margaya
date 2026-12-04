@@ -5,12 +5,14 @@ import {
   LockOpen,
   MoreHorizontal,
   Pencil,
+  QrCode,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTopBarOverflowHost } from "@/components/common/header/top-bar-overflow";
 import FavoriteButton from "@/components/favorite/favorite-button";
+import { QrCodeDialog } from "@/components/qr/qr-code-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -65,7 +67,7 @@ export default function ViewRowActions({
   const { canCreateViews, isCheckingPermissions } = useWorkspacePermission();
   const duplicate = useDuplicateView();
   const setLock = useSetViewLock();
-  const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "delete" | "qr" | null>(null);
 
   const entries = viewMenuItems({
     canEdit: view.canEdit,
@@ -180,18 +182,25 @@ export default function ViewRowActions({
           {entries.map((entry) => {
             const Icon = ICONS[entry.item];
             return (
-              <DropdownMenuItem
-                key={entry.item}
-                disabled={entry.disabled}
-                title={entry.reasonKey ? t(entry.reasonKey) : undefined}
-                onClick={() => run(entry.item)}
-                className={
-                  entry.item === "delete" ? "text-destructive" : undefined
-                }
-              >
-                <Icon />
-                {labels[entry.item]}
-              </DropdownMenuItem>
+              <Fragment key={entry.item}>
+                <DropdownMenuItem
+                  disabled={entry.disabled}
+                  title={entry.reasonKey ? t(entry.reasonKey) : undefined}
+                  onClick={() => run(entry.item)}
+                  className={
+                    entry.item === "delete" ? "text-destructive" : undefined
+                  }
+                >
+                  <Icon />
+                  {labels[entry.item]}
+                </DropdownMenuItem>
+                {entry.item === "copyLink" && (
+                  <DropdownMenuItem onClick={() => setDialog("qr")}>
+                    <QrCode />
+                    {t("common:qr.action")}
+                  </DropdownMenuItem>
+                )}
+              </Fragment>
             );
           })}
         </DropdownMenuContent>
@@ -202,6 +211,15 @@ export default function ViewRowActions({
         workspaceId={view.workspaceId}
         projectId={view.projectId}
         view={view}
+      />
+      <QrCodeDialog
+        open={dialog === "qr"}
+        onOpenChange={(open) => setDialog(open ? "qr" : null)}
+        target={{
+          kind: "view",
+          path: viewPath(view.workspaceId, view.id, view.projectId),
+          title: view.name,
+        }}
       />
       <DeleteViewDialog
         view={view}

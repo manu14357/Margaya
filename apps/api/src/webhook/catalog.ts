@@ -630,6 +630,74 @@ const ENTRIES: Record<string, EntryInput> = {
       }),
     },
   },
+  // Approval records and reopening locked tasks (task-approval/). The
+  // approver ids are member ids, as assignees are.
+  "task.approval_requested": {
+    entity: "task",
+    sources: {
+      "task.approval_requested": taskSource({
+        changes: (p) => ({
+          approval: {
+            requestId: value(p, "requestId"),
+            approverIds: list(p, "approverIds"),
+            requiredCount: value(p, "requiredCount"),
+            ordered: value(p, "ordered"),
+            reason: value(p, "reason"),
+          },
+        }),
+      }),
+    },
+  },
+  "task.approval_decided": {
+    entity: "task",
+    sources: {
+      "task.approval_decided": taskSource({
+        changes: (p) => ({
+          approval: {
+            requestId: value(p, "requestId"),
+            decision: value(p, "decision"),
+            comment: value(p, "comment"),
+            status: value(p, "status"),
+          },
+        }),
+      }),
+    },
+  },
+  "task.approval_resolved": {
+    entity: "task",
+    sources: {
+      "task.approval_resolved": taskSource({
+        changes: (p) => ({
+          approval: {
+            requestId: value(p, "requestId"),
+            outcome: value(p, "outcome"),
+          },
+        }),
+      }),
+    },
+  },
+  "task.approval_cancelled": {
+    entity: "task",
+    sources: {
+      "task.approval_cancelled": taskSource({
+        changes: (p) => ({ approval: { requestId: value(p, "requestId") } }),
+      }),
+    },
+  },
+  "task.reopened": {
+    entity: "task",
+    sources: {
+      "task.reopened": taskSource({
+        changes: (p) => ({
+          reopen: {
+            reason: value(p, "reason"),
+            from: value(p, "fromColumnName"),
+            to: value(p, "toColumnName"),
+          },
+        }),
+      }),
+    },
+  },
   "task.automation_applied": {
     entity: "project",
     sources: {
@@ -1000,6 +1068,8 @@ const ENTRIES: Record<string, EntryInput> = {
  */
 export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "task-relation.refresh": "UI refresh hint, not a change",
+  "project.approval_settings_changed":
+    "project approval and locking settings; recorded in the audit log",
   "ai.settings_updated": "workspace AI settings; recorded in the audit log",
   "ai.approval_requested":
     "internal agent approval, delivered to the inbox of the person asked",
@@ -1067,6 +1137,8 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "custom_field.updated": "custom fields stay inside the workspace",
   "custom_field.deleted": "custom fields stay inside the workspace",
   "custom_field.values_changed": "custom fields stay inside the workspace",
+  "custom_field.task_values_changed":
+    "custom fields stay inside the workspace; feeds automation rules",
   "custom_field.reordered": "ordering only",
   "whiteboard.created":
     "whiteboards stay inside the workspace; not yet a public event",
@@ -1090,6 +1162,20 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "workspace.updated": "workspace configuration",
   "entity_reference.removed": "UI refresh hint for favorites and recent visits",
   "task.custom_field_changed": "custom fields stay inside the workspace",
+  "asset.changed":
+    "the asset and location register stays inside the workspace; not yet a public event",
+  "task.assets_changed":
+    "asset links stay inside the workspace; not yet a public event",
+  "inspection.changed": "UI refresh hint for inspection runs",
+  "inspection.checklists_changed":
+    "UI refresh hint for a project's inspection checklists",
+  "inspection.completed":
+    "inspection results stay inside the workspace; not yet a public event",
+  "inspection.amended":
+    "inspection corrections stay inside the workspace; not yet a public event",
+  "inspection.follow_up_created":
+    "the follow-up task has its own task.created event",
+  "project.wallboards_updated": "wallboard settings; recorded in the audit log",
   "favorite.changed": "personal data",
   "sticky.changed": "personal data",
   "quick_link.changed": "personal data",

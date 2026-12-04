@@ -172,7 +172,7 @@ describe("recipient policy", () => {
     expect(preferenceKeyForType("info")).toBeNull();
   });
 
-  it("marks only assignment, mention and intake outcome kinds as direct", () => {
+  it("marks only assignment, mention, intake outcome and approval kinds as direct", () => {
     expect(
       Object.keys(TASK_EVENT_POLICY).filter((kind) =>
         isDirectKind(kind as keyof typeof TASK_EVENT_POLICY),
@@ -183,7 +183,18 @@ describe("recipient policy", () => {
       "intakeAccepted",
       "intakeDeclined",
       "intakeDuplicate",
+      "approvalRequested",
+      "approvalResolved",
     ]);
+  });
+
+  it("maps approval requests to assignments and outcomes to status changes", () => {
+    expect(preferenceKeyForType("task_approval_requested")).toBe(
+      "taskAssignmentEnabled",
+    );
+    expect(preferenceKeyForType("task_approval_resolved")).toBe(
+      "taskStatusChangeEnabled",
+    );
   });
 
   it("maps intake outcomes to the status-change switch", () => {

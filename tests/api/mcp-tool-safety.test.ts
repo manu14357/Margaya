@@ -74,7 +74,7 @@ function sample(schema: JsonSchema, key = ""): unknown {
     case "string": {
       if (schema.format === "date-time") return "2099-01-01T00:00:00.000Z";
       if (/color/i.test(key) || schema.pattern?.includes("#")) return "#ff6600";
-      if (/date/i.test(key)) return "2099-01-01";
+      if (/date|^(from|to)$/i.test(key)) return "2099-01-01";
       if (/^(locale|timeZone)$/.test(key)) {
         return key === "locale" ? "en-US" : "UTC";
       }

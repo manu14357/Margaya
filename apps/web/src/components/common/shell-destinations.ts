@@ -119,6 +119,7 @@ export function resolveDestination(pathname: string): ShellDestination {
       return third === "whiteboards" ? "whiteboards" : "projects";
     case "projects":
     case "views":
+    case "assets":
     case "archives":
     case "search":
       return "projects";

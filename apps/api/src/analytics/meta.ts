@@ -93,6 +93,7 @@ export class ChartMeta {
       cycles: store.cycles,
       modules: store.modules,
       points: store.points,
+      assets: store.assets,
       estimates: this.estimates,
     };
   }

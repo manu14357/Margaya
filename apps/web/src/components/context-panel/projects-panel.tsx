@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { Archive, Layers, Rows3, Search } from "lucide-react";
+import { Archive, Layers, MapPin, Rows3, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,6 +8,8 @@ import {
 } from "@/components/context-panel/panel-primitives";
 import { NavFavorites } from "@/components/favorite/nav-favorites";
 import { NavProjects } from "@/components/nav-projects";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { visiblePanelSections } from "@/lib/sidebar-layout";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
@@ -21,6 +23,9 @@ export function ProjectsPanel({ workspaceId }: { workspaceId: string }) {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const [filter, setFilter] = useState("");
+  // Archives are not reachable from a shared device.
+  const onDevice = useSharedDeviceMode();
+  const { canReadAssets } = useWorkspacePermission();
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
   const visible = visiblePanelSections(sidebarLayout);
   // A filter always searches the projects, even when the user hid them.
@@ -75,12 +80,22 @@ export function ProjectsPanel({ workspaceId }: { workspaceId: string }) {
               }
               onSelect={() => navigate({ to: `${base}/views` })}
             />
-            <PanelLink
-              label={t("navigation:projectList.archives")}
-              icon={Archive}
-              active={pathname.startsWith(`${base}/archives`)}
-              onSelect={() => navigate({ to: `${base}/archives` })}
-            />
+            {canReadAssets() ? (
+              <PanelLink
+                label={t("assets:nav")}
+                icon={MapPin}
+                active={pathname.startsWith(`${base}/assets`)}
+                onSelect={() => navigate({ to: `${base}/assets` })}
+              />
+            ) : null}
+            {onDevice ? null : (
+              <PanelLink
+                label={t("navigation:projectList.archives")}
+                icon={Archive}
+                active={pathname.startsWith(`${base}/archives`)}
+                onSelect={() => navigate({ to: `${base}/archives` })}
+              />
+            )}
           </PanelSection>
         );
       })}

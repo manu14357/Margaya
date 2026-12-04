@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import {
   Calendar,
+  ClipboardCheck,
   CopyPlus,
   FileText,
   Link as LinkIcon,
   ListTree,
+  MapPin,
   Paperclip,
   Repeat,
+  ShieldCheck,
   Tag,
   Waypoints,
 } from "lucide-react";
@@ -92,6 +95,18 @@ export function getTaskDetailActivityIcon(type: string): ReactNode {
     case "recurred_from":
     case "recurred_to":
       return <Repeat className={iconClass} />;
+    case "inspection_completed":
+    case "inspection_amended":
+      return <ClipboardCheck className={iconClass} />;
+    case "asset_linked":
+    case "asset_unlinked":
+      return <MapPin className={iconClass} />;
+    case "approval_requested":
+    case "approval_decided":
+    case "approval_resolved":
+    case "approval_cancelled":
+    case "reopened":
+      return <ShieldCheck className={iconClass} />;
     default:
       return null;
   }
@@ -492,7 +507,103 @@ export function renderTaskDetailActivity(
         context,
       );
     }
+    case "inspection_completed": {
+      const checklist = text(data.checklistName) ?? "…";
+      const score = typeof data.score === "number" ? data.score : null;
+      if (data.outcome === "fail") {
+        return line(
+          score === null
+            ? t("activity:inspectionFailed", { checklist })
+            : t("activity:inspectionFailedScore", { checklist, score }),
+        );
+      }
+      return line(
+        score === null
+          ? t("activity:inspectionPassed", { checklist })
+          : t("activity:inspectionPassedScore", { checklist, score }),
+      );
+    }
+    case "asset_linked":
+    case "asset_unlinked": {
+      const values = {
+        code: text(data.code) ?? "…",
+        name: text(data.name) ?? "…",
+      };
+      return line(
+        activity.type === "asset_linked"
+          ? t("activity:assetLinked", values)
+          : t("activity:assetUnlinked", values),
+      );
+    }
+    case "inspection_amended":
+      return line(
+        t("activity:inspectionAmended", {
+          checklist: text(data.checklistName) ?? "…",
+          item: text(data.itemLabel) ?? "…",
+          reason: text(data.reason) ?? "",
+        }),
+      );
+    case "approval_requested":
+    case "approval_decided":
+    case "approval_resolved":
+    case "approval_cancelled":
+    case "reopened":
+      return line(approvalActivitySentence(activity.type, data, t));
     default:
       return null;
+  }
+}
+
+const APPROVAL_DECISION_KEYS: Record<string, string> = {
+  approved: "activity:approvalApproved",
+  rejected: "activity:approvalRejected",
+  changes_requested: "activity:approvalChangesRequested",
+};
+
+const APPROVAL_OUTCOME_KEYS: Record<string, string> = {
+  approved: "activity:approvalResolvedApproved",
+  rejected: "activity:approvalResolvedRejected",
+  changes_requested: "activity:approvalResolvedChangesRequested",
+};
+
+/** The sentence of an approval record or reopen entry. */
+export function approvalActivitySentence(
+  type: string,
+  data: Record<string, unknown>,
+  t: Translate,
+): string {
+  const reason = text(data.reason) ?? "";
+  switch (type) {
+    case "approval_requested": {
+      const count =
+        typeof data.approverCount === "number" ? data.approverCount : 1;
+      const required =
+        typeof data.requiredCount === "number" ? data.requiredCount : count;
+      return required < count
+        ? t("activity:approvalRequestedAny", { total: count, required, reason })
+        : t("activity:approvalRequested", { count, reason });
+    }
+    case "approval_decided": {
+      const decision = text(data.decision) ?? "";
+      const key = Object.hasOwn(APPROVAL_DECISION_KEYS, decision)
+        ? APPROVAL_DECISION_KEYS[decision]
+        : "activity:approvalApproved";
+      const comment = text(data.comment);
+      return comment ? `${t(key)}: ${comment}` : t(key);
+    }
+    case "approval_resolved": {
+      const outcome = text(data.outcome) ?? "";
+      return Object.hasOwn(APPROVAL_OUTCOME_KEYS, outcome)
+        ? t(APPROVAL_OUTCOME_KEYS[outcome])
+        : "";
+    }
+    case "approval_cancelled":
+      return t("activity:approvalCancelled");
+    default:
+      return t("activity:reopened", {
+        from: text(data.fromColumnName) ?? "…",
+        to: text(data.toColumnName) ?? "…",
+        reason,
+      });
   }
 }

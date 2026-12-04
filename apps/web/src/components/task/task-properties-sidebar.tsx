@@ -177,6 +177,7 @@ export default function TaskPropertiesSidebar({
   // id. A slot without one spans the whole row instead.
   const slotLabels: Record<string, string> = {
     parent: t("tasks:parent.label"),
+    assets: t("assets:picker.rowLabel"),
     cycle: t("cycles:picker.label"),
     module: t("modules:picker.label"),
     estimate: t("tasks:estimate.label"),

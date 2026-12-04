@@ -14,7 +14,6 @@ import {
 } from "../../task-query/schema";
 import {
   type AnalyticsDimension,
-  dimensionInfo,
   dimensionKeySql,
   isDateDimension,
   NONE_KEY,
@@ -139,16 +138,23 @@ function assertChartFields(
   dimensions: readonly AnalyticsDimension[],
   metric: ChartMetric,
 ) {
-  const typeOf = (key: string) => {
+  const fieldOf = (key: string) => {
     const field = context.displayFields?.get(key);
     if (!field) badRequest(UNKNOWN_CUSTOM_FIELD);
-    return field.type;
+    return field;
   };
   for (const fieldId of chartFieldIds(dimensions)) {
-    if (typeOf(fieldId) !== "dropdown") badRequest(FIELD_NOT_A_DIMENSION);
+    const { type } = fieldOf(fieldId);
+    if (type !== "dropdown" && type !== "multi_select") {
+      badRequest(FIELD_NOT_A_DIMENSION);
+    }
   }
   for (const fieldId of chartFieldIds([metric])) {
-    if (typeOf(fieldId) !== "number") badRequest(FIELD_NOT_SUMMABLE);
+    const field = fieldOf(fieldId);
+    const summable =
+      field.type === "number" ||
+      (field.type === "formula" && field.formulaResult === "number");
+    if (!summable) badRequest(FIELD_NOT_SUMMABLE);
   }
 }
 
@@ -189,11 +195,15 @@ export async function queryAnalyticsChart(
     }
     const pointsProjectIds = await loadPointsProjectIds(tx, context);
 
+    const xKey = dimensionKeySql(xAxis, context, dateBucket);
+    const segmentKey = segment
+      ? dimensionKeySql(segment, context, dateBucket)
+      : null;
     const aggregate = await aggregateChart(tx, {
       condition: taskSetCondition(context, request),
       weight: weightSql(metric, context),
-      x: dimensionKeySql(xAxis, context, dateBucket),
-      segment: segment ? dimensionKeySql(segment, context, dateBucket) : null,
+      x: xKey,
+      segment: segmentKey,
     });
 
     const meta = new ChartMeta(tx, context);
@@ -225,8 +235,9 @@ export async function queryAnalyticsChart(
       segments: shaped.segments,
       truncated: shaped.truncated,
       multiValued: {
-        x: dimensionInfo(xAxis).many,
-        segment: segment ? dimensionInfo(segment).many : false,
+        // A multi-select field is many-valued, unlike a dropdown.
+        x: xKey.many,
+        segment: segmentKey?.many ?? false,
       },
       pointsProjectIds,
       meta: meta.build([

@@ -1,6 +1,8 @@
 import type { MiddlewareHandler } from "hono";
 import { auth } from "../auth";
 import { eventContext } from "../events";
+import { carriesDeviceSessionToken } from "../shared-device/session";
+import { isDeviceSessionToken } from "../shared-device/tokens";
 import { isMcpCredential } from "../utils/mcp-oauth-token";
 import { verifyApiKey } from "../utils/verify-api-key";
 import type { PublicViewer } from "./types";
@@ -31,6 +33,9 @@ const VISITOR: PublicViewer = {
 async function sessionUser(headers: Headers): Promise<SessionUser | null> {
   try {
     const session = await auth.api.getSession({ headers });
+    // However its cookie was written, a shared device's session stays a
+    // visitor here.
+    if (isDeviceSessionToken(session?.session?.token)) return null;
     return (session?.user as SessionUser | undefined) ?? null;
   } catch {
     return null;
@@ -47,6 +52,9 @@ export async function resolvePublicViewer(
   headers: Headers,
 ): Promise<PublicViewer> {
   if (headers.get("x-api-key")) return { ...VISITOR, apiKey: true };
+  // A shared device's session stays in its workspace: public pages see a
+  // visitor, and it is never read (or extended) here.
+  if (carriesDeviceSessionToken(headers)) return VISITOR;
 
   const authorization = headers.get("authorization");
   let user: SessionUser | null;

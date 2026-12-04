@@ -7,6 +7,7 @@ import {
   getInstanceAiUsage,
 } from "@/fetchers/ai/ai";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { isSharedDeviceMode } from "@/lib/shared-device";
 
 export const aiKeys = {
   all: ["ai"] as const,
@@ -41,7 +42,8 @@ export function useAiAvailability(projectId?: string | null) {
   const query = useQuery({
     queryKey: aiKeys.availability(workspaceId, projectId ?? null),
     queryFn: () => getAiAvailability(workspaceId, projectId ?? undefined),
-    enabled: Boolean(workspaceId),
+    // AI is not available on a shared device; the API refuses it there.
+    enabled: Boolean(workspaceId) && !isSharedDeviceMode(),
     staleTime: 60_000,
     retry: false,
   });

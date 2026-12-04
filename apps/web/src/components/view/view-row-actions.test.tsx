@@ -80,6 +80,7 @@ describe("ViewRowActions", () => {
       "views:actions.edit",
       "views:actions.duplicate",
       "views:actions.copyLink",
+      "common:qr.action",
       "views:lock.lock",
       "views:actions.delete",
     ]);
@@ -88,7 +89,11 @@ describe("ViewRowActions", () => {
   it("offers only duplicate and link to other members", async () => {
     expect(
       await openMenu(makeView({ canEdit: false, canDelete: false })),
-    ).toEqual(["views:actions.duplicate", "views:actions.copyLink"]);
+    ).toEqual([
+      "views:actions.duplicate",
+      "views:actions.copyLink",
+      "common:qr.action",
+    ]);
   });
 
   it("disables edit and delete while locked, and offers unlock", async () => {

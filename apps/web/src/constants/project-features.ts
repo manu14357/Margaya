@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Boxes,
+  ClipboardCheck,
   FileText,
   Inbox,
   IterationCw,
@@ -28,6 +29,7 @@ export const PROJECT_FEATURE_KEYS = [
   "timeTracking",
   "ai",
   "updates",
+  "inspections",
 ] as const;
 
 export type ProjectFeatureKey = (typeof PROJECT_FEATURE_KEYS)[number];
@@ -42,7 +44,8 @@ export type ProjectFeatureField =
   | "estimatesEnabled"
   | "timeTrackingEnabled"
   | "aiEnabled"
-  | "updatesEnabled";
+  | "updatesEnabled"
+  | "inspectionsEnabled";
 
 export type ProjectFeatureFlags = Record<ProjectFeatureField, boolean>;
 
@@ -135,6 +138,14 @@ export const PROJECT_FEATURES: readonly ProjectFeatureDefinition[] = [
     titleKey: "settings:projectFeatures.items.updates.title",
     descriptionKey: "settings:projectFeatures.items.updates.description",
     icon: Megaphone,
+    isAvailable: true,
+  },
+  {
+    key: "inspections",
+    field: "inspectionsEnabled",
+    titleKey: "settings:projectFeatures.items.inspections.title",
+    descriptionKey: "settings:projectFeatures.items.inspections.description",
+    icon: ClipboardCheck,
     isAvailable: true,
   },
 ];

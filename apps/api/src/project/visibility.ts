@@ -389,12 +389,15 @@ export async function hiddenProjectIdsAnywhere(
   );
 }
 
-/** The hidden projects for the request's user and workspace. */
+/**
+ * The hidden projects for the request's user and workspace, and those outside
+ * the request's project-limited API key or shared device.
+ */
 export function requestHiddenProjectIds(c: Context): Promise<string[]> {
   const userId = c.get("userId") as string | undefined;
   const workspaceId = c.get("workspaceId") as string | undefined;
   if (!userId || !workspaceId) return Promise.resolve([]);
-  return hiddenProjectIds(userId, workspaceId);
+  return hiddenFromUserAndKey(userId, workspaceId);
 }
 
 /**

@@ -414,6 +414,90 @@
 			"when": 1796295996674,
 			"tag": "0058_repeat_options",
 			"breakpoints": true
+		},
+		{
+			"idx": 59,
+			"version": "7",
+			"when": 1796363025347,
+			"tag": "0059_task_template_defaults",
+			"breakpoints": true
+		},
+		{
+			"idx": 60,
+			"version": "7",
+			"when": 1796363085801,
+			"tag": "0060_intake_qr_reporter",
+			"breakpoints": true
+		},
+		{
+			"idx": 61,
+			"version": "7",
+			"when": 1796363152634,
+			"tag": "0061_task_approvals",
+			"breakpoints": true
+		},
+		{
+			"idx": 62,
+			"version": "7",
+			"when": 1796363207855,
+			"tag": "0062_automation_timers",
+			"breakpoints": true
+		},
+		{
+			"idx": 63,
+			"version": "7",
+			"when": 1796363282534,
+			"tag": "0063_inspections",
+			"breakpoints": true
+		},
+		{
+			"idx": 64,
+			"version": "7",
+			"when": 1796363325951,
+			"tag": "0064_shared_devices",
+			"breakpoints": true
+		},
+		{
+			"idx": 65,
+			"version": "7",
+			"when": 1796365006416,
+			"tag": "0065_wallboards",
+			"breakpoints": true
+		},
+		{
+			"idx": 66,
+			"version": "7",
+			"when": 1796365046114,
+			"tag": "0066_custom_field_formula",
+			"breakpoints": true
+		},
+		{
+			"idx": 67,
+			"version": "7",
+			"when": 1796367549785,
+			"tag": "0067_asset_register",
+			"breakpoints": true
+		},
+		{
+			"idx": 68,
+			"version": "7",
+			"when": 1796371813102,
+			"tag": "0068_inspection_run_asset",
+			"breakpoints": true
+		},
+		{
+			"idx": 69,
+			"version": "7",
+			"when": 1796372305443,
+			"tag": "0069_idempotency_keys",
+			"breakpoints": true
+		},
+		{
+			"idx": 70,
+			"version": "7",
+			"when": 1796375460571,
+			"tag": "0070_frontline_hardening",
+			"breakpoints": true
 		}
 	]
 }

@@ -4,6 +4,10 @@ import { projectTable, taskTable } from "../../database/schema";
 import { shareProjectEstimates } from "../../estimate/write";
 import { publishEvent } from "../../events";
 import {
+  approvalColumnsOf,
+  assertStatusMoveAllowed,
+} from "../../task-approval/guards";
+import {
   carryCustomFieldValues,
   dropLabelsFromOtherWorkspaces,
 } from "../move-carry-over";
@@ -42,6 +46,34 @@ async function bulkMoveTasks({
     userId,
   );
   const columns = await loadDestinationColumns(destinationProjectId);
+  // Columns that require approval take only approved tasks; the bulk route
+  // has already refused locked ones (task-approval/guards.ts).
+  const gatedColumns = await approvalColumnsOf(destinationProjectId);
+  if (gatedColumns.size > 0) {
+    const current = await db
+      .select({ id: taskTable.id, status: taskTable.status })
+      .from(taskTable)
+      .where(
+        inArray(
+          taskTable.id,
+          tasks.map((task) => task.id),
+        ),
+      );
+    for (const task of current) {
+      const column = chooseDestinationColumn(columns, task.status);
+      const gated = gatedColumns.get(column.id);
+      if (!gated) continue;
+      await assertStatusMoveAllowed({
+        tasks: current
+          .filter(
+            (other) =>
+              chooseDestinationColumn(columns, other.status).id === column.id,
+          )
+          .map((other) => ({ id: other.id, columnId: null })),
+        target: gated,
+      });
+    }
+  }
 
   const sourceProjectIds = [
     ...new Set(tasks.map((task) => task.projectId)),

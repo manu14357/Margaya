@@ -1,5 +1,43 @@
 {
 	"common": {
+		"qr": {
+			"action": "二维码",
+			"title": "二维码",
+			"description": "用手机相机扫描即可打开此链接。查看所打开的内容仍需相应权限；其他人会被要求登录。",
+			"formDescription": "任何人扫描后都可直接打开表单，无需登录。",
+			"codeAlt": "{{title}} 的二维码",
+			"copyLink": "复制链接",
+			"linkCopied": "链接已复制",
+			"downloadPng": "PNG 图片",
+			"downloadSvg": "SVG 图片",
+			"downloadHint": "下载",
+			"downloadFailed": "无法生成图片",
+			"printLabel": "打印标签",
+			"sheet": {
+				"title": "打印二维码标签",
+				"description": "选择要打印的码、标签纸规格以及每个码的份数。请按 100% 比例打印（不要选择“适合页面”）。",
+				"codes": "二维码",
+				"selectAll": "全选",
+				"selectNone": "全不选",
+				"empty": "暂时没有可打印的内容。",
+				"sheet": "标签纸",
+				"copies": "每个的份数",
+				"skip": "跳过已用标签",
+				"skipHint": "在用过的标签纸上，从这么多个标签之后开始打印。",
+				"labelCount_other": "{{count}} 个标签",
+				"sheetCount_other": "{{count}} 张",
+				"tooMany": "只会打印前 500 个标签。其余的请分批另行打印。",
+				"print": "打印",
+				"sizes": {
+					"a4-3x7": "A4，21 个标签（63.5 × 38.1 mm）",
+					"a4-2x4": "A4，8 个标签（99.1 × 67.7 mm）",
+					"a4-3x4-square": "A4，12 个方形标签（60 × 60 mm）",
+					"letter-2x5": "US Letter，10 个标签（4 × 2 英寸）",
+					"letter-2x3": "US Letter，6 个标签（4 × 3⅓ 英寸）",
+					"a4-1": "A4，一个大码"
+				}
+			}
+		},
 		"appName": "Margaya",
 		"actions": {
 			"cancel": "取消",
@@ -96,7 +134,8 @@
 						"product": "产品与技术",
 						"service": "服务与支持",
 						"growth": "增长",
-						"everyday": "日常工作"
+						"everyday": "日常工作",
+						"industry": "工厂与仓库"
 					},
 					"blankName": "空白项目",
 					"blankNote": "待办、进行中、审核中和已完成。其余的以后再添加。",
@@ -130,8 +169,23 @@
 						"number": "数字",
 						"date": "日期",
 						"dropdown": "下拉列表",
-						"boolean": "是或否"
-					}
+						"boolean": "是或否",
+						"multi_select": "多选",
+						"person": "人员",
+						"url": "链接",
+						"datetime": "日期和时间",
+						"formula": "公式"
+					},
+					"anchor": "创建时会要求填写一个日期（{{label}}）。任务日期以此为起点计算。",
+					"repeating": "重复任务",
+					"repeatingNote": "创建项目时就会添加，即使不添加示例任务也是如此。你可以在下一步中关闭它们。",
+					"repeatingTemplates": "重复的任务模板：{{list}}",
+					"inspections": "检查清单",
+					"inspectionsNote": "每次重复检查到期时，都会生成一份新的检查表待填写。不合格项可以创建跟进任务。",
+					"inspectionRunsOn": "适用于：{{list}}",
+					"inspectionItems_other": "{{count}} 项",
+					"needsApproval": "任务需经审批通过才能进入",
+					"locksTasks": "此处已关闭的任务为只读"
 				},
 				"blank": {
 					"statuses": {
@@ -171,7 +225,10 @@
 					"change": "更改",
 					"statusCount_other": "{{count}} 个状态",
 					"exampleCount_other": "{{count}} 个示例任务",
-					"create": "创建项目"
+					"create": "创建项目",
+					"repeating": "添加重复任务",
+					"repeatingHint_other": "{{count}} 个按计划重复的任务。即使不添加示例任务也会添加它们。",
+					"anchorHint": "示例任务和重复任务的日期以此日期为起点计算。"
 				},
 				"status": {
 					"creating": "正在创建 {{name}}…",
@@ -720,7 +777,9 @@
 				"legal": "法务",
 				"facilities": "设施管理",
 				"analytics": "数据分析",
-				"nonprofit": "非营利"
+				"nonprofit": "非营利",
+				"manufacturing": "制造",
+				"warehouse": "仓储与物流"
 			},
 			"waiting": {
 				"title": "等待邀请",
@@ -1421,6 +1480,11 @@
 			"sidebarDefaultDescription": "启动时保持侧边栏展开",
 			"quickAddWords": "在快速添加中识别日期和成员",
 			"quickAddWordsDescription": "添加任务时，“明天 下午3点”“每周一”、@姓名、#标签 和 !高 这样的词会变成标签块，而不是标题文字。关闭后，标题会按输入的原样保存。",
+			"floorLayout": "现场布局",
+			"floorLayoutDescription": "为触摸屏和戴手套操作提供更大的文字和按钮。原本只在悬停时显示的按钮会一直可见，任务会显示大号的“状态”“分配给我”“评论”和“照片”按钮。此设置跟随你的账号同步到所有设备。",
+			"floorLayoutDeviceOn": "此设备始终使用现场布局，因此该设置在这里不起作用。",
+			"floorLayoutDevice": "在此设备上使用现场布局",
+			"floorLayoutDeviceDescription": "适用于共享平板和自助终端：此浏览器会为所有在其上登录的人保持现场布局，直到你在这里将其关闭。",
 			"displayOptions": "显示选项",
 			"displayOptionsDescription": "选择任务视图中显示的信息",
 			"taskNumbers": "任务编号",
@@ -1601,7 +1665,10 @@
 				"page": "页面",
 				"whiteboard": "白板",
 				"audit_log": "审计日志",
-				"ai": "AI"
+				"ai": "AI",
+				"wallboard": "看板大屏",
+				"locked_task": "已锁定的任务",
+				"asset": "资产与位置"
 			},
 			"permissions": {
 				"project": {
@@ -1860,6 +1927,40 @@
 					"manage": {
 						"label": "管理 AI",
 						"description": "可以为工作区开启或关闭 AI，更改其密钥、限额和隐私设置，并查看 AI 用量。"
+					}
+				},
+				"wallboard": {
+					"manage": {
+						"label": "管理看板大屏",
+						"description": "创建、编辑和删除项目看板大屏，并创建、更换或关闭其屏幕链接。"
+					},
+					"push": {
+						"label": "更新看板大屏数值",
+						"description": "设置看板大屏数字磁贴的值，例如通过 API 密钥由脚本写入。"
+					}
+				},
+				"locked_task": {
+					"reopen": {
+						"label": "重新打开已锁定的任务",
+						"description": "将任务移出会锁定任务的已关闭列，并填写原因，原因会保留在任务历史中。"
+					}
+				},
+				"asset": {
+					"read": {
+						"label": "查看资产与位置",
+						"description": "查看资产与位置台账，以及其可见任务所关联的资产。"
+					},
+					"create": {
+						"label": "添加资产与位置",
+						"description": "向台账中添加条目，可逐个添加或通过 CSV 文件导入。"
+					},
+					"update": {
+						"label": "编辑资产与位置",
+						"description": "编辑条目、更改其状态，并将其关联到可编辑的任务。"
+					},
+					"delete": {
+						"label": "删除资产与位置",
+						"description": "从台账中删除条目。关联的任务会保留，只移除关联关系。"
 					}
 				}
 			},
@@ -2879,10 +2980,65 @@
 			"deleteError": "删除自定义字段失败。",
 			"types": {
 				"boolean": "布尔值",
+				"multi_select": "多选",
+				"person": "人员",
+				"url": "链接",
+				"datetime": "日期和时间",
+				"formula": "公式",
 				"date": "日期",
 				"dropdown": "下拉列表",
 				"number": "数字",
 				"text": "文本"
+			},
+			"formula": {
+				"label": "公式",
+				"mode": "公式类型",
+				"modes": {
+					"addDays": "日期加天数",
+					"daysBetween": "日期间隔天数",
+					"calculation": "计算"
+				},
+				"dateSource": "日期",
+				"chooseDate": "选择日期",
+				"days": "要加的天数",
+				"from": "起始",
+				"to": "结束",
+				"unit": "计数方式",
+				"units": {
+					"days": "日历日",
+					"businessDays": "工作日"
+				},
+				"taskDates": {
+					"startDate": "开始日期",
+					"dueDate": "截止日期",
+					"createdAt": "创建日期",
+					"completedAt": "完成日期"
+				},
+				"expression": "计算式",
+				"expressionPlaceholder": "[数量] * [单价] + 10",
+				"expressionHint": "可使用方括号中的数字字段、数字、+ − × ÷ 和括号。",
+				"insertField": "插入 {{name}}",
+				"noNumberFields": "先添加一个数字字段，才能在计算中使用它。",
+				"deletedField": "已删除的字段",
+				"readOnlyHint": "任务会显示结果，并在输入变化时自动更新；结果无法手动编辑。工作日遵循工作区的工作日和节假日设置。",
+				"replace": "替换公式",
+				"errors": {
+					"empty": "请输入计算式。",
+					"tooComplex": "此计算式过长，请缩短。",
+					"unexpected": "计算式中出现意外的“{{token}}”。",
+					"unknownField": "没有名为“{{name}}”的数字字段。",
+					"unclosedField": "某个字段名缺少右方括号 ]。",
+					"missingParen": "有括号未闭合。",
+					"badNumber": "“{{token}}”不是数字。",
+					"incomplete": "请完成公式后再保存。"
+				},
+				"summary": {
+					"addDays_other": "{{date}} + {{count}} 天",
+					"addBusinessDays_other": "{{date}} + {{count}} 个工作日",
+					"daysBetween": "从 {{from}} 到 {{to}} 的天数",
+					"businessDaysBetween": "从 {{from}} 到 {{to}} 的工作日数",
+					"custom": "自定义公式"
+				}
 			},
 			"editButton": "编辑",
 			"editTitle": "编辑自定义字段",
@@ -2940,6 +3096,10 @@
 				"updates": {
 					"title": "进展更新",
 					"description": "发布带日期和健康状况的进展更新，草稿根据实时项目数据生成。"
+				},
+				"inspections": {
+					"title": "检查",
+					"description": "在任务上填写的检查清单，包含合格或不合格结果、照片和签核。不合格项可以创建跟进任务。"
 				},
 				"whiteboards": {
 					"title": "白板",
@@ -3881,7 +4041,14 @@
 				"agentIntakeTriggerUpdated": "更改了智能体的收集箱触发器",
 				"agentIntakeTriggerDisabled": "关闭了智能体的收集箱触发器",
 				"memberProvisioned": "通过预配添加了成员",
-				"memberInvitationProjectsChanged": "更改了待处理邀请的项目"
+				"memberInvitationProjectsChanged": "更改了待处理邀请的项目",
+				"sharedDeviceEnrolled": "添加了共享设备",
+				"sharedDeviceRelinked": "为共享设备生成了新的设置链接",
+				"sharedDeviceUpdated": "更改了共享设备",
+				"sharedDeviceRevoked": "吊销了共享设备",
+				"sharedDeviceSettingsChanged": "更改了共享设备设置",
+				"sharedDeviceUnlocked": "解锁了共享设备",
+				"sharedDeviceLockedOut": "共享设备上 PIN 输错次数过多"
 			},
 			"actor": {
 				"apiKey": "API 密钥",
@@ -3907,7 +4074,8 @@
 				"agent": "智能体",
 				"codingAgent": "编码智能体",
 				"a2a": "外部智能体（A2A）",
-				"automation": "自动化"
+				"automation": "自动化",
+				"sharedDevice": "共享设备"
 			},
 			"columns": {
 				"action": "操作",
@@ -4078,7 +4246,11 @@
 				"due_date_passed": "截止日期已过",
 				"comment_added": "添加评论",
 				"moved_to_cycle": "任务移入迭代",
-				"moved_to_module": "任务添加到模块"
+				"moved_to_module": "任务添加到模块",
+				"custom_field_changed": "自定义字段变更",
+				"schedule": "按计划",
+				"not_started_within": "任务未按时开始",
+				"approval_resolved": "审批有了结果"
 			},
 			"conditions": {
 				"status": "状态",
@@ -4102,7 +4274,17 @@
 				"gte": "至少为",
 				"lte": "至多为",
 				"equals": "等于",
-				"not_equals": "不等于"
+				"not_equals": "不等于",
+				"gt": "大于",
+				"lt": "小于",
+				"between": "介于",
+				"contains_any": "包含任一",
+				"contains_all": "包含全部",
+				"contains_none": "不包含任何",
+				"before": "早于",
+				"after": "晚于",
+				"within_next": "在未来",
+				"within_last": "在过去"
 			},
 			"actions": {
 				"set_status": "设置状态",
@@ -4117,7 +4299,8 @@
 				"move_to_module": "添加到模块",
 				"create_subtask": "创建子任务",
 				"notify": "通知",
-				"run_agent": "运行智能体"
+				"run_agent": "运行智能体",
+				"create_task": "创建任务"
 			},
 			"roles": {
 				"assignees": "负责人",
@@ -4135,7 +4318,11 @@
 				"RATE_LIMITED": "已停止：此任务一分钟内运行的自动化过多。",
 				"AGENT_UNAVAILABLE": "运行智能体：智能体已关闭或已被删除。",
 				"NO_RULE_OWNER": "运行智能体：此规则已无所有者，请重新保存。",
-				"AI_DISABLED": "运行智能体：此项目已关闭 AI。"
+				"AI_DISABLED": "运行智能体：此项目已关闭 AI。",
+				"AI_USE_DENIED": "运行智能体：保存此规则的人已无法使用 AI。请由有权限的人重新保存规则。",
+				"NOT_ALLOWED": "创建任务：保存此规则的人已无法在该项目中创建任务。请重新保存规则。",
+				"PROJECT_NOT_FOUND": "创建任务：目标项目已归档、已删除或无法访问。",
+				"LINK_FAILED": "创建任务：任务已创建，但无法关联到原任务。"
 			},
 			"history": {
 				"title": "运行历史",
@@ -4190,7 +4377,120 @@
 				"agent": "智能体",
 				"agentPrompt": "智能体应该做什么？",
 				"agentPromptPlaceholder": "例如：对此任务进行分诊并建议优先级。",
-				"agentHint": "智能体代表保存此规则的人行事，权限不超过此人。智能体所做的更改永远不会触发它。"
+				"agentHint": "智能体代表保存此规则的人行事，权限不超过此人。智能体所做的更改永远不会触发它。",
+				"anyField": "任意字段",
+				"anyValue": "任意新值",
+				"crosses": "仅在越过时",
+				"threshold": "阈值",
+				"newValue": "新值",
+				"newValueAny": "任意新值",
+				"fieldChangeHint": "当有人设置某个任务的字段时运行。条件可以检查变更前的值。",
+				"lowest": "最小值",
+				"highest": "最大值",
+				"and": "和",
+				"previous": "变更前",
+				"workspaceRoles": "工作区角色",
+				"moment": "日期和时间",
+				"day": "日期",
+				"values": "值",
+				"amount": "数量",
+				"unit": "单位",
+				"units": {
+					"hours": "小时",
+					"days": "天"
+				}
+			},
+			"schedule": {
+				"repeatLabel": "重复",
+				"repeat": {
+					"daily": "每天",
+					"weekdays": "每个工作日",
+					"weekly": "在选定的日子",
+					"hours": "每隔几小时",
+					"minutes": "每隔几分钟"
+				},
+				"every": "频率",
+				"everyHours_other": "每 {{count}} 小时",
+				"everyMinutes_other": "每 {{count}} 分钟",
+				"time": "时间",
+				"days": "日期",
+				"weekday": {
+					"0": "星期日",
+					"1": "星期一",
+					"2": "星期二",
+					"3": "星期三",
+					"4": "星期四",
+					"5": "星期五",
+					"6": "星期六"
+				},
+				"weekdayShort": {
+					"0": "周日",
+					"1": "周一",
+					"2": "周二",
+					"3": "周三",
+					"4": "周四",
+					"5": "周五",
+					"6": "周六"
+				},
+				"targetLabel": "运行对象",
+				"target": {
+					"tasks": "每个符合条件的未完成任务",
+					"project": "运行一次，不针对任务"
+				},
+				"timezone": "时区",
+				"timezonePlaceholder": "工作区时区",
+				"tasksHint": "每次运行都会作用于本项目中所有满足条件的未完成任务，每次最多 500 个。",
+				"projectHint": "每次运行只执行一次，且只能创建任务，例如交接班任务。"
+			},
+			"approval": {
+				"label": "结果",
+				"any": "任意结果",
+				"approved": "已批准",
+				"rejected": "已拒绝",
+				"changes_requested": "要求修改"
+			},
+			"escalation": {
+				"minutes": "分钟（自创建起）",
+				"untilLabel": "视为已接手的条件",
+				"until": {
+					"started": "已开始",
+					"assigned": "已指派负责人",
+					"either": "已开始或已指派"
+				},
+				"hint": "每分钟检查一次。对于保存规则后创建的任务，若无人按时接手，每个未完成任务只触发一次。"
+			},
+			"createTask": {
+				"project": "项目",
+				"thisProject": "本项目",
+				"firstOpenColumn": "第一个未完成状态",
+				"defaultPriority": "默认优先级",
+				"title": "任务标题",
+				"titlePlaceholder": "新任务的标题",
+				"description": "任务描述",
+				"descriptionPlaceholder": "描述（可选）",
+				"assignees": "分配给",
+				"nobody": "无人",
+				"dueInDays": "天后到期（可选）",
+				"linkLabel": "关联到原任务",
+				"link": {
+					"related": "与其相关",
+					"blocks": "阻塞它",
+					"blocked_by": "被它阻塞",
+					"none": "不关联"
+				},
+				"otherHint": "任务会以你的身份创建：你需要拥有在该项目中创建任务的权限，并且每次运行都会重新检查。"
+			},
+			"issues": {
+				"title": "保存前请处理",
+				"name": "请为规则命名。",
+				"incomplete": "请补全或移除未完成的条件和操作。",
+				"numberNeeded": "请输入要比较的数字。",
+				"scheduleEvery": "请选择计划的运行频率。",
+				"scheduleDays": "请至少选择一天。",
+				"projectScheduleActions": "只运行一次的计划只能创建任务。",
+				"projectScheduleConditions": "只运行一次的计划没有可检查的任务，请移除其条件。",
+				"thresholdField": "请为阈值选择一个数字字段。",
+				"minutes": "请输入 1 到 10080 之间的分钟数。"
 			}
 		},
 		"continueInBrowser": {
@@ -4260,6 +4560,42 @@
 				"testOk_other": "已连接。有 {{count}} 封未读邮件。"
 			},
 			"form": {
+				"photoField": "照片和 PDF",
+				"photoFieldHint": "每个请求最多 5 个，每个 10 MB。在手机上，提交人可以直接拍照。",
+				"filesUnavailable": "此服务器没有文件存储，因此表单无法接收照片。",
+				"reporterEmailsOn": "提交人可以选择在请求被接受、拒绝、完成或关闭时收到邮件。每位提交人还会获得一个私密的状态链接。",
+				"reporterEmailsOff": "此服务器未配置邮件，因此提交人无法收到状态邮件。他们仍会获得私密的状态链接。",
+				"rotateWarning": "生成新链接后，此表单所有已打印的二维码标签也会失效。",
+				"formQr": "二维码",
+				"presets": {
+					"title": "二维码与预填链接",
+					"description": "为每台机器、每个房间或区域创建一个链接，打开时表单字段已预先填好，然后将其打印成二维码标签。",
+					"add": "添加预填链接",
+					"empty": "还没有预填链接。",
+					"needsSave": "请先保存表单，再添加预填链接。",
+					"loadError": "无法加载预填链接。",
+					"newTitle": "新建预填链接",
+					"editTitle": "编辑预填链接",
+					"name": "名称",
+					"nameHint": "打印在码下方并显示在表单上，例如“4 号冲压机”。",
+					"fields": "预填字段",
+					"fieldsHint": "字段留空即可让提交人自行填写。",
+					"noFields": "在上方表单中添加自定义字段后即可预填。",
+					"lock": "锁定",
+					"lockHint": "提交人无法更改已锁定的字段。",
+					"locked": "已锁定",
+					"lockedCount_other": "{{count}} 个已锁定",
+					"valuesCount_other": "已填写 {{count}} 个字段",
+					"noValues": "未填写任何内容",
+					"save": "保存",
+					"saved": "预填链接已保存",
+					"deleted": "预填链接已删除",
+					"edit": "编辑 {{name}}",
+					"delete": "删除 {{name}}",
+					"qr": "{{name}} 的二维码",
+					"printLabels": "打印标签",
+					"plainForm": "未预填任何内容的表单"
+				},
 				"title": "请求表单",
 				"description": "一个公开页面，任何拥有链接的人都可以提交请求。它只显示你在这里选择的文字和字段，绝不会显示你的工作区或任务。",
 				"enabled": "开放表单",
@@ -4291,6 +4627,184 @@
 		"table": {
 			"actions": "操作",
 			"actionsFor": "{{name}} 的操作"
+		},
+		"sharedDevices": {
+			"title": "共享设备",
+			"pageTitle": "共享设备 · 工作区设置",
+			"subtitle": "产线、码头或工位上多人共用的平板和电脑。每个人用自己的 PIN 解锁设备，因此他们的所有操作仍以本人名义记录。",
+			"noAccess": "只有可管理工作区设置的人才能设置共享设备。",
+			"loadError": "无法加载共享设备。",
+			"rules": {
+				"title": "规则",
+				"description": "这些规则适用于此工作区中的所有共享设备。",
+				"enabled": "允许共享设备",
+				"enabledDescription": "关闭后会立即锁定所有设备。设备的设置会保留，以便你重新开启时使用。",
+				"pinRequired": "要求成员设置 PIN",
+				"pinRequiredDescription": "会在成员的安全设置中提醒他们。只有设置了 PIN 的人才能解锁设备。",
+				"idle": "锁定时间",
+				"idleDescription": "设备在无人操作达到这么长时间后会自动锁定。",
+				"minutes_other": "{{count}} 分钟"
+			},
+			"devices": {
+				"title": "设备",
+				"description": "在设备本机上打开一次性链接来完成设置。吊销设备会将其锁定，并立即让所有人退出登录。",
+				"add": "添加设备",
+				"emptyTitle": "还没有共享设备",
+				"emptyDescription": "添加设备后，在大家共用的平板或电脑上打开其设置链接。",
+				"allProjects": "此人可见的所有项目",
+				"projects": "仅限 {{names}}",
+				"hiddenProject": "一个你无法查看的项目",
+				"lastUsed": "上次使用：{{when}}",
+				"neverUsed": "尚未使用",
+				"activeSessions_other": "当前有 {{count}} 人已解锁",
+				"offNote": "共享设备已关闭，因此这些设备会保持锁定。"
+			},
+			"status": {
+				"enrolled": "已设置",
+				"waiting": "等待设置",
+				"notSetUp": "未设置"
+			},
+			"actions": {
+				"link": "新的设置链接",
+				"linkFor": "为 {{name}} 生成新的设置链接",
+				"edit": "编辑",
+				"editFor": "编辑 {{name}}",
+				"revoke": "吊销",
+				"revokeFor": "吊销 {{name}}"
+			},
+			"revokeConfirm": {
+				"title": "吊销 {{name}}？",
+				"description": "设备将被移除，在其上已解锁的人会立即退出登录。如需再次使用，请将其作为新设备添加。",
+				"confirm": "吊销设备"
+			},
+			"dialog": {
+				"addTitle": "添加共享设备",
+				"addDescription": "你会获得一个一次性设置链接，需在设备上打开。链接 15 分钟内有效。",
+				"editTitle": "编辑共享设备",
+				"editDescription": "更改项目会让在此设备上已解锁的人退出登录。",
+				"name": "名称",
+				"namePlaceholder": "3 号线平板",
+				"location": "位置",
+				"locationPlaceholder": "2 号码头",
+				"projects": "项目",
+				"limit": "将此设备限制为部分项目",
+				"noProjects": "此工作区还没有项目。",
+				"projectsHint": "每个人只能看到他们本来就能看到的项目；限制会在此设备上进一步缩小范围。",
+				"create": "添加设备",
+				"save": "保存"
+			},
+			"link": {
+				"title": "设置链接",
+				"label": "在设备上打开此链接",
+				"copy": "复制",
+				"copiedButton": "已复制",
+				"copied": "设置链接已复制",
+				"copyError": "无法复制链接",
+				"expires": "仅可使用一次，有效期至 {{time}}。现在只有你能看到它；它不会被保存。",
+				"step1": "在共享设备上，用大家将使用的浏览器打开此链接。",
+				"step2": "确认设置。设备随后会显示锁定屏幕。",
+				"step3": "成员使用他们在安全设置中设置的 PIN 解锁。",
+				"warning": "使用此链接时，该浏览器上已登录的任何人都会被退出登录。请勿在你自己的电脑上打开。",
+				"done": "完成"
+			},
+			"toast": {
+				"saved": "共享设备已更新",
+				"revoked": "设备已吊销",
+				"error": "无法更新共享设备"
+			}
+		},
+		"sharedDevicePin": {
+			"title": "共享设备 PIN",
+			"description": "在工作场所以你本人的身份解锁共享平板或电脑。你的 PIN 仅在你所属工作区的共享设备上有效，不能用于在其他任何地方登录。",
+			"loadError": "无法加载你的 PIN 设置。",
+			"pin": "PIN 码",
+			"pinDescription": "只有你知道的 6 到 8 位数字。",
+			"set": "已设置",
+			"notSet": "未设置",
+			"updated": "更改于 {{date}}",
+			"requiredBy": "{{names}} 要求成员设置 PIN。",
+			"setPin": "设置 PIN",
+			"change": "更改",
+			"remove": "移除",
+			"newPin": "新 PIN",
+			"confirmPin": "再输入一次",
+			"rules": "请使用 6 到 8 位数字。不允许使用 111111、123456 或 121212 等容易猜到的组合。更改 PIN 会让你退出所有共享设备。",
+			"savePin": "保存 PIN",
+			"badge": "工牌码",
+			"badgeDescription": "在共享设备上扫描你的工牌即可选中你的名字。仍然需要输入 PIN。",
+			"setBadge": "添加工牌",
+			"badgeCode": "你的工牌内容",
+			"badgeHint": "将工牌扫描到此字段，或输入工牌上印的编码。",
+			"saveBadge": "保存工牌",
+			"errors": {
+				"format": "请使用 6 到 8 位数字。",
+				"mismatch": "两次输入的 PIN 不一致。",
+				"weak": "此 PIN 太容易被猜到，请换一个。",
+				"tooMany": "更改次数过多。请稍等一分钟后重试。"
+			},
+			"removePinConfirm": {
+				"title": "移除你的 PIN？",
+				"description": "在设置新的 PIN 之前，你将无法解锁共享设备。你的工牌码也会一并移除。"
+			},
+			"removeBadgeConfirm": {
+				"title": "移除你的工牌码？",
+				"description": "你的名字仍会显示在锁定屏幕上，你需要手动选择。"
+			},
+			"toast": {
+				"pinSaved": "PIN 已保存",
+				"pinRemoved": "PIN 已移除",
+				"badgeSaved": "工牌码已保存",
+				"badgeRemoved": "工牌码已移除",
+				"error": "无法保存你的更改"
+			}
+		},
+		"sharedDeviceBar": {
+			"on": "在 {{device}} 上",
+			"lock": "切换人员",
+			"lockLabel": "切换人员并锁定此设备",
+			"lockingSoon_other": "{{count}} 秒后锁定"
+		},
+		"sharedDeviceSetup": {
+			"title": "设置共享设备",
+			"subtitle": "将此浏览器变为你工作区的共享设备。",
+			"explain": "大家会用自己的 PIN 以本人身份解锁此设备。两次使用之间不会有人保持登录。",
+			"signOutNote": "当前在此浏览器上登录的人都会被退出登录。",
+			"confirm": "设置此设备",
+			"invalid": "此设置链接无效、已被使用或已过期。请向工作区管理员索取新链接。"
+		},
+		"sharedDeviceLock": {
+			"title": "共享设备",
+			"whoIsThis": "谁在使用此设备？",
+			"badgeLabel": "扫描你的工牌",
+			"badgeFind": "查找我",
+			"badgeUnknown": "此工牌未关联到这里的任何人。请改为选择你的名字。",
+			"search": "查找你的名字",
+			"peopleLabel": "人员",
+			"noPeople": "目前还没有人能解锁此设备。成员可在“账户设置 → 安全”中设置 PIN。",
+			"enterPin": "输入你的 PIN",
+			"backspace": "删除最后一位",
+			"clear": "清除",
+			"unlock": "解锁",
+			"notMe": "不是我",
+			"tooManyTries": "尝试次数过多。请稍候再试。",
+			"loadError": "无法连接服务器。请检查网络连接后重新加载。",
+			"turnedOff": "此工作区已关闭共享设备。请联系工作区管理员。",
+			"notEnrolledTitle": "此浏览器不是共享设备",
+			"notEnrolledDescription": "工作区管理员可在工作区设置中通过一次性链接来设置共享设备。",
+			"signIn": "改为登录",
+			"forget": "从此浏览器中移除此设备",
+			"forgetConfirm": {
+				"title": "从此浏览器中移除此设备？",
+				"description": "锁定屏幕将消失。若要再次将此浏览器用作共享设备，需由管理员生成新的设置链接。",
+				"confirm": "移除"
+			},
+			"errors": {
+				"wrongPin": "PIN 不正确，请重试。",
+				"lockedOut_other": "PIN 输错次数过多。请在 {{count}} 分钟后重试。",
+				"lockedOutHours_other": "PIN 输错次数过多。请在 {{count}} 小时后重试。",
+				"twoFactor": "你的账户需要双重身份验证。请先在你自己的设备上进行设置。",
+				"generic": "无法解锁，请重试。"
+			}
 		}
 	},
 	"navigation": {
@@ -4510,6 +5024,7 @@
 			"cycles": "迭代",
 			"intake": "收集箱",
 			"updates": "进展更新",
+			"inspections": "检查",
 			"label": "项目分区",
 			"modules": "模块",
 			"pages": "页面",
@@ -4702,6 +5217,19 @@
 			"whiteboard_comment": {
 				"title": "{{commenterName}} 发表了评论",
 				"content": "{{commenterName}} 评论了 {{whiteboardTitle}}：{{commentPreview}}"
+			},
+			"task_approval_requested": {
+				"title": "审批请求",
+				"content": "{{actorName}} 请你审批 {{taskTitle}}",
+				"contentWithReason": "{{actorName}} 请你审批 {{taskTitle}}：{{reason}}"
+			},
+			"task_approval_resolved": {
+				"titleApproved": "审批已通过",
+				"titleRejected": "审批被拒绝",
+				"titleChangesRequested": "要求修改",
+				"contentApproved": "你对 {{taskTitle}} 的审批请求已通过",
+				"contentRejected": "你对 {{taskTitle}} 的审批请求被拒绝",
+				"contentChangesRequested": "{{taskTitle}} 被要求修改"
 			}
 		},
 		"inbox": {
@@ -4833,7 +5361,11 @@
 				"whiteboard_mention": "在白板中提到了你",
 				"whiteboard_mention_titled": "在 {{whiteboardTitle}} 中提到了你",
 				"whiteboard_comment": "评论了白板",
-				"whiteboard_comment_titled": "评论了 {{whiteboardTitle}}"
+				"whiteboard_comment_titled": "评论了 {{whiteboardTitle}}",
+				"task_approval_requested": "请你审批",
+				"task_approval_approved": "批准了你的请求",
+				"task_approval_rejected": "拒绝了你的请求",
+				"task_approval_changes_requested": "要求修改"
 			},
 			"viewing": {
 				"archived": "正在查看已归档的通知",
@@ -4864,6 +5396,11 @@
 		}
 	},
 	"activity": {
+		"inspectionPassed": "完成了 {{checklist}} 检查：合格",
+		"inspectionPassedScore": "完成了 {{checklist}} 检查：合格（{{score}}%）",
+		"inspectionFailed": "完成了 {{checklist}} 检查：不合格",
+		"inspectionFailedScore": "完成了 {{checklist}} 检查：不合格（{{score}}%）",
+		"inspectionAmended": "更正了 {{checklist}} 检查中的“{{item}}”：{{reason}}",
 		"feed": {
 			"all": "全部活动",
 			"comments": "评论",
@@ -5162,7 +5699,20 @@
 		"movedCycleToHidden": "将任务从迭代 {{from}} 移动到其他迭代",
 		"movedCycleBetweenHidden": "在迭代之间移动了任务",
 		"addedToHiddenModule": "将任务添加到某个模块",
-		"removedFromHiddenModule": "将任务从某个模块中移除"
+		"removedFromHiddenModule": "将任务从某个模块中移除",
+		"approvalRequested_other": "请 {{count}} 人审批：{{reason}}",
+		"approvalRequestedAny": "请 {{total}} 人中的任意 {{required}} 人审批：{{reason}}",
+		"approvalApproved": "批准了",
+		"approvalRejected": "拒绝了审批请求",
+		"approvalChangesRequested": "要求修改",
+		"approvalResolvedApproved": "审批记录已通过",
+		"approvalResolvedRejected": "审批记录被拒绝",
+		"approvalResolvedChangesRequested": "审批记录被退回修改",
+		"approvalCancelled": "取消了审批请求",
+		"reopened": "将任务从 {{from}} 重新打开到 {{to}}：{{reason}}",
+		"viaSharedDevice": "通过共享设备 {{name}}",
+		"assetLinked": "关联了 {{code}} · {{name}}",
+		"assetUnlinked": "取消关联 {{code}} · {{name}}"
 	},
 	"tasks": {
 		"recurrence": {
@@ -6122,6 +6672,14 @@
 			"addSubtask": "添加子任务",
 			"attachFile": "附加文件"
 		},
+		"floorActions": {
+			"label": "快捷操作",
+			"status": "状态：{{status}}",
+			"assignToMe": "分配给我",
+			"assignedToYou": "已分配给你",
+			"comment": "评论",
+			"photo": "添加照片"
+		},
 		"taskKey": {
 			"clipboardError": "无法复制到剪贴板",
 			"copied": "已复制 {{key}}",
@@ -6351,7 +6909,8 @@
 				"module": "模块",
 				"estimate": "预估",
 				"project": "项目",
-				"customField": "自定义字段"
+				"customField": "自定义字段",
+				"asset": "资产或位置"
 			},
 			"none": "无",
 			"order": {
@@ -6459,6 +7018,17 @@
 			"clear": "清除值",
 			"edit": "编辑 {{name}}",
 			"removedOption": "{{value}}（已移除的选项）",
+			"formerMember": "前成员",
+			"noPeople": "暂时没有可选择的人",
+			"choosePeople": "选择人员",
+			"chooseOptions": "选择选项",
+			"pickDateTime": "选择日期和时间",
+			"time": "时间",
+			"apply": "应用",
+			"openLink": "打开 {{name}} 链接",
+			"urlPlaceholder": "https://example.com",
+			"calculated": "自动计算",
+			"noValue": "无值",
 			"saveError": "无法保存此字段。",
 			"placeholder": "新值",
 			"true": "是",
@@ -9054,6 +9624,7 @@
 			"assigned": "已分配",
 			"created": "已创建",
 			"subscribed": "已订阅",
+			"approvals": "审批",
 			"summary": "概览"
 		},
 		"title": "我的工作",
@@ -9469,6 +10040,41 @@
 			"searchPlaceholder": "搜索请求"
 		},
 		"newRequest": "新建请求",
+		"reporterStatus": {
+			"pageTitle": "请求状态",
+			"heading": "你的请求",
+			"notFoundTitle": "此状态链接无效",
+			"notFoundBody": "该请求可能已被删除，或者链接复制不完整。",
+			"states": {
+				"received": "已收到",
+				"accepted": "已接受",
+				"done": "已完成",
+				"closed": "已关闭",
+				"declined": "已拒绝",
+				"duplicate": "已有人报告"
+			},
+			"bodies": {
+				"received": "团队尚未查看。",
+				"accepted": "团队已接受并正在处理。",
+				"done": "工作已完成。感谢你的报告。",
+				"closed": "已关闭，不再进一步处理。",
+				"declined": "团队决定不予处理。",
+				"duplicate": "已有人报告过此问题，团队会在那边处理。"
+			},
+			"note": "团队留言",
+			"submitted": "提交于 {{date}}",
+			"updated": "最后更新 {{date}}"
+		},
+		"reporter": {
+			"title": "提交人通知",
+			"updatesOn": "当此请求被接受、拒绝、完成或关闭时，提交人会收到邮件。",
+			"updatesOff": "提交人未要求接收邮件。他们可以通过私密状态链接查看进度。",
+			"note": "给提交人的留言",
+			"noteHintLinkOnly": "仅显示在提交人的状态链接中，不会出现在状态邮件里。请勿包含私密信息。",
+			"save": "保存留言",
+			"saved": "留言已保存",
+			"saveError": "无法保存留言"
+		},
 		"pageTitle": "收集箱 · {{project}}",
 		"reopen": {
 			"error": "无法重新打开请求",
@@ -9550,6 +10156,27 @@
 			"queueLabel": "分诊队列"
 		},
 		"publicForm": {
+			"photosLabel": "照片",
+			"photosHint": "最多 {{count}} 张照片或 PDF，每个 {{size}} MB。",
+			"takePhoto": "拍照",
+			"chooseFiles": "选择文件",
+			"removeFile": "移除 {{name}}",
+			"photoMissing": "请添加照片。",
+			"tooManyFiles": "最多可添加 {{count}} 个文件。",
+			"fileTooLarge": "{{name}} 超过 {{size}} MB。",
+			"fileType": "{{name}} 不是照片或 PDF。",
+			"filesPartial": "你的请求已发送，但部分文件未能保存。",
+			"lockedHint": "已由你打开的链接填写",
+			"presetFor": "为 {{name}} 报告",
+			"updatesLabel": "处理完成时给我发邮件",
+			"updatesHint": "当团队接受、拒绝或完成此请求时，我们会给你发邮件。",
+			"updatesEmailLabel": "接收通知的邮箱",
+			"updatesEmailMissing": "请填写邮箱地址以接收通知。",
+			"statusLinkTitle": "你的状态链接",
+			"statusLinkHint": "请保存此链接以查看请求进度。任何拥有此链接的人都能看到状态。",
+			"copyStatusLink": "复制链接",
+			"statusLinkCopied": "链接已复制",
+			"openStatus": "查看状态",
 			"defaultTitle": "提交请求",
 			"titleLabel": "标题",
 			"descriptionLabel": "描述",
@@ -9566,7 +10193,8 @@
 			"sentBody": "谢谢。你的请求已收到，将会被审核。",
 			"another": "再提交一个请求",
 			"notFoundTitle": "表单不可用",
-			"notFoundBody": "此表单不存在或已关闭。请向分享链接的人确认。"
+			"notFoundBody": "此表单不存在或已关闭。请向分享链接的人确认。",
+			"invalidLink": "请输入以 http:// 或 https:// 开头的链接。"
 		}
 	},
 	"stickies": {
@@ -11019,7 +11647,11 @@
 				"userStoryMap": "用户故事地图",
 				"roadmap": "路线图",
 				"flowchart": "流程图",
-				"kanban": "看板草图"
+				"kanban": "看板草图",
+				"fishbone": "鱼骨图（因果分析）",
+				"sipoc": "SIPOC 图",
+				"valueStreamMap": "价值流图",
+				"fiveSAreaMap": "5S 区域图"
 			},
 			"descriptions": {
 				"blank": "一块空白画布。",
@@ -11029,7 +11661,11 @@
 				"userStoryMap": "顶部是活动，下方按版本排列故事。",
 				"roadmap": "现在、接下来和以后，并排展示。",
 				"flowchart": "开始、判断以及中间的步骤。",
-				"kanban": "用于便利贴的待办、进行中和已完成列。"
+				"kanban": "用于便利贴的待办、进行中和已完成列。",
+				"fishbone": "一个问题以及六类需排查的原因：机器、方法、材料、人员、测量和环境。",
+				"sipoc": "供应商、输入、过程、输出和客户五栏。",
+				"valueStreamMap": "从供应商经各道工序到客户的物料流，包含库存和交付周期。",
+				"fiveSAreaMap": "一张划分区域的平面图，每个 S 配一张便签：整理、整顿、清扫、清洁、素养。"
 			},
 			"labels": {
 				"brainstorm": {
@@ -11074,6 +11710,45 @@
 					"todo": "待办",
 					"doing": "进行中",
 					"done": "已完成"
+				},
+				"fishbone": {
+					"title": "因果分析",
+					"problem": "问题",
+					"machine": "机器",
+					"method": "方法",
+					"material": "材料",
+					"people": "人员",
+					"measurement": "测量",
+					"environment": "环境"
+				},
+				"sipoc": {
+					"title": "SIPOC 图",
+					"suppliers": "供应商",
+					"inputs": "输入",
+					"process": "过程",
+					"outputs": "输出",
+					"customers": "客户"
+				},
+				"valueStreamMap": {
+					"title": "价值流图",
+					"supplier": "供应商",
+					"customer": "客户",
+					"control": "生产控制",
+					"process": "工序",
+					"inventory": "库存",
+					"data": "周期时间、换型时间、开动率",
+					"leadTime": "交付周期：",
+					"processTime": "加工时间："
+				},
+				"fiveSAreaMap": {
+					"title": "5S 区域图",
+					"area": "区域",
+					"zone": "分区",
+					"sort": "整理",
+					"setInOrder": "整顿",
+					"shine": "清扫",
+					"standardize": "清洁",
+					"sustain": "素养"
 				}
 			}
 		},
@@ -12204,6 +12879,8 @@
 			"quickAdd": "从模板创建",
 			"removeSubtask": "移除子任务 {{title}}",
 			"subtaskError_other": "任务已创建，但有 {{count}} 个子任务未能添加",
+			"repeats": "重复：{{summary}}",
+			"repeatError": "任务已创建，但无法设置为重复",
 			"subtasksTitle_other": "来自模板的 {{count}} 个子任务"
 		}
 	},
@@ -13645,6 +14322,10 @@
 					"name": "客户反馈",
 					"description": "将客户反馈按主题归类并附上示例。"
 				},
+				"shiftHandover": {
+					"name": "交接班",
+					"description": "在每个班次结束时撰写仅基于事实的交接记录：已完成、未完成、受阻以及未通过的检查。"
+				},
 				"triggers": {
 					"mention": "提及",
 					"assign": "分配",
@@ -13868,6 +14549,222 @@
 			"loadError": "无法加载笔记。",
 			"adminsOnly": "只有 AI 管理员可以在此添加笔记。",
 			"noAccess": "你需要在此工作区使用 AI 的权限。"
+		}
+	},
+	"inspections": {
+		"outcome": {
+			"pass": "合格",
+			"fail": "不合格",
+			"withScore": "{{outcome}} · {{score}}%"
+		},
+		"status": {
+			"pending": "未开始",
+			"inProgress": "进行中",
+			"completed": "已完成"
+		},
+		"result": {
+			"pass": "合格",
+			"fail": "不合格",
+			"na": "不适用"
+		},
+		"kind": {
+			"pass_fail": "合格 / 不合格 / 不适用",
+			"number": "带限值的数字",
+			"text": "文本",
+			"photo": "照片"
+		},
+		"followUpMode": {
+			"off": "不创建跟进任务",
+			"manual": "每个不合格项一键创建",
+			"auto": "为每个不合格项自动创建"
+		},
+		"task": {
+			"title": "检查",
+			"add": "添加检查",
+			"checklist": "检查清单",
+			"startNow": "立即开始",
+			"addForLater": "稍后再做",
+			"addError": "无法添加检查。",
+			"noChecklists": "此项目还没有检查清单。请在项目设置中创建。",
+			"empty": "此任务没有检查。",
+			"followUpOf": "针对 {{task}} 上 {{checklist}} 中的不合格项“{{item}}”创建"
+		},
+		"run": {
+			"performer": "执行人",
+			"started": "开始时间",
+			"finished": "完成时间",
+			"location": "资产或位置",
+			"locationOptional": "资产或位置（可选）",
+			"version": "检查清单版本",
+			"notStarted": "此检查尚未开始。",
+			"startHint": "开始后，你将成为此次检查的执行人。",
+			"start": "开始检查",
+			"startError": "无法开始检查。",
+			"someoneElse": "{{name}} 正在执行此检查。你可以在这里跟进查看。",
+			"deletedUser": "已移除的用户",
+			"progressLabel": "进度",
+			"progress": "{{answered}} / {{total}}",
+			"required": "必填",
+			"critical": "关键",
+			"notAnswered": "未作答",
+			"numberPlaceholder": "输入数值",
+			"limitRange": "允许范围：{{min}} 至 {{max}}{{unit}}",
+			"limitMin": "允许范围：至少 {{min}}{{unit}}",
+			"limitMax": "允许范围：至多 {{max}}{{unit}}",
+			"addPhoto": "添加照片",
+			"takePhotoOfFailure": "拍照",
+			"photoRequiredPrompt": "此不合格项需要先添加照片才能完成。",
+			"photoAlt": "照片 {{number}}",
+			"removePhoto": "移除照片 {{number}}",
+			"photoCount_other": "{{count}} 张照片",
+			"photoError": "无法添加照片。",
+			"addComment": "添加备注",
+			"comment": "备注",
+			"answerError": "无法保存答案。",
+			"blockerRequired": "请回答此项以完成检查。",
+			"blockerPhoto": "请添加不合格的照片以完成检查。",
+			"blockersLeft_other": "还有 {{count}} 项需要处理。",
+			"blockersToast_other": "有 {{count}} 项需要先作答或添加照片。",
+			"readyToFinish": "所有必答项都已作答。",
+			"finish": "完成",
+			"completedPass": "检查合格并已签核。",
+			"completedFail": "检查不合格并已签核。",
+			"completeError": "无法完成检查。",
+			"discard": "放弃检查",
+			"discardTitle": "放弃此检查？",
+			"discardDescription": "其答案会被删除。照片会保留在任务附件中。",
+			"discardError": "无法放弃检查。",
+			"notFound": "此检查不存在，或你无权查看。",
+			"loadError": "无法加载检查。"
+		},
+		"signOff": {
+			"title": "签核",
+			"description": "签核会记录你的姓名、时间以及下方的声明。之后答案将变为只读；更正会作为修订记录保留。",
+			"defaultStatement": "我已执行此次检查，所填答案准确无误。",
+			"statementLabel": "声明",
+			"failedItems_other": "{{count}} 项不合格。",
+			"recordedNote": "将以你的姓名和当前时间记录。",
+			"confirm": "签核并完成",
+			"signedBy": "由 {{name}} 于 {{date}} 签核"
+		},
+		"amend": {
+			"open": "更正",
+			"title": "更正答案",
+			"value": "值",
+			"reason": "更正原因",
+			"reasonPlaceholder": "例如：输错了数值",
+			"confirm": "保存更正",
+			"saved": "更正已保存。",
+			"error": "无法保存更正。",
+			"historyTitle": "更正记录",
+			"removedItem": "已不在检查清单中的项",
+			"change": "{{before}} → {{after}}",
+			"outcomeChange": "检查结果现为：{{outcome}}",
+			"byLine": "{{name}}，{{date}}：{{reason}}"
+		},
+		"followUp": {
+			"open": "创建跟进任务",
+			"title": "创建跟进任务",
+			"description": "为“{{item}}”创建一个任务，关联回此次检查并附带其照片。",
+			"project": "项目",
+			"defaultProject": "检查清单设定的跟进项目",
+			"confirm": "创建任务",
+			"created": "已创建 {{key}}。",
+			"error": "无法创建跟进任务。",
+			"link": "跟进 {{key}}",
+			"hidden": "在你无法查看的项目中存在一个跟进任务。"
+		},
+		"list": {
+			"title": "检查",
+			"documentTitle": "检查 · {{project}}",
+			"manageChecklists": "检查清单",
+			"all": "全部",
+			"from": "从",
+			"to": "到",
+			"checklist": "检查清单",
+			"outcome": "结果",
+			"status": "状态",
+			"performer": "执行人",
+			"clearFilters": "清除筛选",
+			"exportCsv": "导出 CSV",
+			"exportError": "无法导出检查。",
+			"total": "检查数",
+			"completed": "已完成",
+			"failed": "不合格",
+			"failRate": "不合格率",
+			"amended": "已更正",
+			"loadMore": "加载更多",
+			"loadError": "无法加载检查。",
+			"emptyTitle": "还没有检查",
+			"emptyDescription": "可在任务的“检查”面板中添加。重复任务每次都会生成一份新的检查。",
+			"emptyFiltered": "没有符合这些筛选条件的检查。"
+		},
+		"settings": {
+			"title": "检查",
+			"pageTitle": "检查清单",
+			"subtitle": "大家在任务上填写的检查清单。修改检查项会生成新版本，因此过去的结果会保留其记录时所用的检查项。",
+			"newChecklist": "新建检查清单",
+			"emptyTitle": "还没有检查清单",
+			"emptyDescription": "先创建检查清单，再从任务的“检查”面板将其添加到任务。",
+			"loadError": "无法加载检查清单。",
+			"retry": "重试",
+			"archivedBadge": "已归档",
+			"summary_other": "{{count}} 项 · 版本 {{version}} · {{mode}}",
+			"edit": "编辑 {{name}}",
+			"archive": "归档 {{name}}",
+			"restore": "恢复 {{name}}",
+			"archived": "检查清单已归档。新的检查将无法使用它。",
+			"restored": "检查清单已恢复。",
+			"delete": "删除 {{name}}",
+			"deleteTitle": "删除 {{name}}？",
+			"deleteDescription": "只有从未使用过的检查清单才能删除。已使用的检查清单请改为归档，以保留其结果。",
+			"deleted": "检查清单已删除。",
+			"deleteError": "无法删除检查清单。"
+		},
+		"builder": {
+			"createTitle": "新建检查清单",
+			"createDescription": "将检查项分组到各个部分。检查项将按此顺序作答。",
+			"editTitle": "编辑检查清单",
+			"editDescription": "修改检查项会生成新版本。已开始的检查会保留其原版本。",
+			"name": "名称",
+			"description": "描述",
+			"sectionTitle": "第 {{number}} 部分",
+			"sectionPlaceholder": "部分标题（可选）",
+			"removeSection": "移除第 {{number}} 部分",
+			"addSection": "添加部分",
+			"addItem": "添加检查项",
+			"itemNumber": "第 {{number}} 项",
+			"itemLabel": "检查内容",
+			"itemKind": "答案类型",
+			"itemHelp": "帮助说明（可选）",
+			"min": "最低允许值",
+			"max": "最高允许值",
+			"unit": "单位",
+			"required": "必填",
+			"photoOnFail": "不合格时需拍照",
+			"critical": "关键项（不合格则整个检查不合格）",
+			"weight": "权重",
+			"moveUp": "上移 {{name}}",
+			"moveDown": "下移 {{name}}",
+			"removeItem": "移除 {{name}}",
+			"resultsHeading": "结果与跟进",
+			"passScore": "合格分数线（%）",
+			"passScoreHint": "得分为合格项权重占所有评分项权重的比例。100 表示任何一项不合格都会导致检查不合格。",
+			"followUpMode": "不合格项的跟进任务",
+			"followUpProject": "跟进项目",
+			"thisProject": "本项目",
+			"otherProject": "其他项目",
+			"followUpAssignee": "默认负责人",
+			"noAssignee": "无人",
+			"followUpDueDays": "到期天数",
+			"followUpDueDaysHint": "留空则不设截止日期。",
+			"save": "保存检查清单",
+			"saved": "检查清单已保存。",
+			"saveError": "无法保存检查清单。",
+			"errorName": "请为检查清单命名。",
+			"errorNoItems": "请至少添加一个检查项。",
+			"errorLabel": "每个检查项都需要填写检查内容。",
+			"errorLimits": "最低允许值高于最高允许值。"
 		}
 	},
 	"projectUpdates": {
@@ -14105,6 +15002,26 @@
 		}
 	},
 	"emails": {
+		"intakeReporter": {
+			"preview": "你的报告有新进展",
+			"subjects": {
+				"accepted": "你的报告已被接受",
+				"done": "你的报告已处理完成",
+				"closed": "你的报告已关闭",
+				"declined": "你的报告未被采纳",
+				"duplicate": "已有人报告过此问题"
+			},
+			"bodies": {
+				"accepted": "团队已接受你于 {{date}} 提交的报告，并将进行处理。",
+				"done": "你于 {{date}} 提交的报告已处理完成。感谢你的报告。",
+				"closed": "你于 {{date}} 提交的报告已关闭，不再进一步处理。",
+				"declined": "团队查看了你于 {{date}} 提交的报告，决定不予处理。",
+				"duplicate": "你于 {{date}} 提交的报告已有其他人报告过，团队会在那边处理。"
+			},
+			"noteLabel": "团队留言",
+			"cta": "查看状态",
+			"footer": "你收到此邮件，是因为你在提交此报告时选择了接收进度通知。每次变更你会收到一封邮件，其他报告不会发送邮件。"
+		},
 		"otp": {
 			"preview": "你的 Margaya 验证码",
 			"title": "你的验证码",
@@ -15443,6 +16360,14 @@
 				"name": "运营",
 				"description": "让流程、采购和服务平稳运转。"
 			},
+			"manufacturing": {
+				"name": "制造",
+				"description": "面向工厂的质量、维修保养、工程变更和产品上市。"
+			},
+			"warehouse-logistics": {
+				"name": "仓储与物流",
+				"description": "面向仓库和物流团队的收货问题、客户导入、维修保养和系统上线。"
+			},
 			"personal": {
 				"name": "个人",
 				"description": "为个人或小团体准备的轻量配置。"
@@ -15525,7 +16450,9 @@
 				"waiting": "等待中",
 				"needsDesign": "需要设计",
 				"risk": "风险",
-				"decision": "决策"
+				"decision": "决策",
+				"repeat": "重复",
+				"customerApproval": "客户批准"
 			},
 			"fields": {
 				"requestType": "请求类型",
@@ -15588,7 +16515,10 @@
 				"emergency": "紧急",
 				"event": "活动",
 				"outbound": "主动外联",
-				"contractReview": "合同审查"
+				"contractReview": "合同审查",
+				"critical": "关键",
+				"major": "严重",
+				"minor": "轻微"
 			},
 			"views": {
 				"unassigned": "未指派",
@@ -15640,7 +16570,9 @@
 				"whatToChangeNextTime": "下次要改进的地方",
 				"nextSteps": "后续步骤",
 				"openQuestions": "待解决问题",
-				"steps": "步骤"
+				"steps": "步骤",
+				"aboutThisProject": "此项目的用途",
+				"coordinationDisclaimer": "Margaya 帮助你协调这项工作，并保留谁更改了什么的历史记录。它不是经过验证的系统，本身也不会使记录符合 21 CFR Part 11、EU GMP Annex 11 或类似规定。请将受监管的记录保存在你的正式记录系统中，或针对你的预期用途对 Margaya 进行验证。"
 			}
 		},
 		"starters": {
@@ -15755,6 +16687,28 @@
 				"projects": {
 					"personal-planner": "我的计划"
 				}
+			},
+			"plant-operations": {
+				"name": "工厂质量与运营",
+				"description": "面向工厂的纠正措施、不合格品、工程变更、维修保养和安全。",
+				"projects": {
+					"corrective-actions": "纠正措施",
+					"nonconformance": "不合格品",
+					"engineering-change": "工程变更",
+					"maintenance": "维修保养",
+					"safety-incidents": "安全"
+				}
+			},
+			"warehouse-3pl": {
+				"name": "仓储与 3PL",
+				"description": "面向仓库或物流服务商的收货问题与索赔、客户导入、维修保养、安全和审核。",
+				"projects": {
+					"receiving-exceptions": "收货问题",
+					"logistics-client-onboarding": "客户导入",
+					"maintenance": "维修保养",
+					"safety-incidents": "安全",
+					"audits-findings": "审核"
+				}
 			}
 		},
 		"catalog": {
@@ -15762,6 +16716,11 @@
 				"name": "数据分析需求台",
 				"pitch": "与决策挂钩的问题，按正确顺序回答。",
 				"description": "为数据团队设立的需求入口，接收来自整个组织的问题、报表、数据提取和数字核对请求。每个请求都写明它服务于哪项决策以及何时做出决策，让价值和工作量并排可见。交付前的同事复核和共享的指标定义，让答案值得信赖。"
+			},
+			"audits-findings": {
+				"name": "审核与发现项",
+				"pitch": "在日历上安排审核计划，并跟进每个发现项，直到其整改效果得到验证。",
+				"description": "在同一个日历上规划内部审核、供应商审核、客户审核和认证审核，并跟踪每个发现项，从审核一直到效果已验证的纠正措施。在有人勾选“整改已验证”之前，发现项无法关闭。定期分层审核、年度管理评审和年度安全风险重新评估都已为你设置好。Margaya 负责协调工作；它不会让任何人自动达到合规或获得认证。"
 			},
 			"blank": {
 				"name": "空白项目",
@@ -15908,6 +16867,11 @@
 				"pitch": "合同与法律问题，提交时信息就已齐全。",
 				"description": "通过一个表单接收合同审查、保密协议和法律问题，表单会询问合同相对方、金额和真正的截止日期。标准协议走快速通道，异常条款由资深人员审阅，“相对方处理中”状态则表明正在等待对方。合同手册、签署规则和简短的问答能在简单问题变成请求之前就给出答案。"
 			},
+			"logistics-client-onboarding": {
+				"name": "3PL 客户导入",
+				"pitch": "上线一个新的仓储客户：作业流程、系统对接、标签、测试订单、上线和上线后保障。",
+				"description": "从你选定的上线日期倒推规划新客户的启动：启动会与需求、作业流程与计费、EDI 及其他系统对接、标签、首批收货和测试订单、上线/不上线决策，然后是前两周每天的上线后保障检查。客户员工可以以访客身份加入。订单、库存和计费仍保留在你的仓储和财务系统中；本项目负责协调上线工作。"
+			},
 			"marketing-assets": {
 				"name": "营销物料需求",
 				"pitch": "所有图片、横幅和幻灯片需求都用一个表单提交，设计团队也只需规划一个队列。",
@@ -15951,7 +16915,7 @@
 			"process-control": {
 				"name": "过程控制",
 				"pitch": "以经过测试的小步骤改进流程，再通过定期检查巩固成果。",
-				"description": "每项改进都经过计划、执行、检查和处理四个阶段，测试开始前先写下基线和目标。结果与目标并排显示，采纳的变更写入标准作业，定期的控制检查确保成果得以保持。"
+				"description": "每项改进都经过计划、执行、检查和处理四个阶段，测试开始前先写下基线和目标。结果与目标并排显示，采纳的变更写入标准作业，定期的控制检查确保成果得以保持。改善活动配有现成的检查清单，并自动添加 30 天和 90 天保持检查；想法表单让任何人都能提出改进建议。"
 			},
 			"procurement": {
 				"name": "采购管理",
@@ -15973,6 +16937,11 @@
 				"pitch": "以清晰的阶段、负责人和里程碑，带领项目从构想走到收尾。",
 				"description": "适用于有开始、有结束，并需要几位相关人员审批的项目。工作经历四个阶段，里程碑和风险在时间线上一目了然，每周的进展更新让其他人随时了解情况。简短的项目简报在一开始就确定范围，收尾记录则留下团队的经验。"
 			},
+			"receiving-exceptions": {
+				"name": "收货异常与货运索赔",
+				"pitch": "码头上的多收、短收和破损：在你设定的期限前完成扣留、核查和索赔。",
+				"description": "记录码头上的每一项收货差异，扣留货物，通知承运商或供应商，并跟进每个案例直至获得赔付、退货或核销。你根据与承运商或供应商的协议，将每项索赔期限设为任务的截止日期，Margaya 会在到期前提醒相关人员。库存余额和收货记录仍保留在你的仓储系统中；本项目跟踪与之相关的异常。"
+			},
 			"recruitment": {
 				"name": "招聘",
 				"pitch": "以公平、结构化的流程，并尽量少用个人数据，推动候选人从投递走到录用。",
@@ -15982,6 +16951,11 @@
 				"name": "招标（RFP）流程",
 				"pitch": "从初稿到签署中标，公平地完成一次招标，每个问题的答复都发给每一位投标方。",
 				"description": "从需求说明到确定中标方的竞争性采购。评审标准和权重在开启任何建议书之前确定，供应商的每个问题都同时答复给所有投标方，每位评审人在评审小组开会前独立打分。"
+			},
+			"safety-incidents": {
+				"name": "安全事件与未遂事件",
+				"pitch": "不追责地报告事件、未遂事件和隐患，经调查后以已验证的措施关闭。",
+				"description": "任何人都可以通过表单报告未遂事件或隐患，无需署名。每份报告在关闭前都要经过确认、调查、整改和核查，严重的报告会立即送达负责人。项目一开始即为受限访问，表单从不询问伤害情况，页面会说明如何避免在共享视图中出现健康信息。Margaya 不会判定某一事件是否需要记录或必须上报；它会提醒你核对适用于你的期限。"
 			},
 			"sales-pipeline": {
 				"name": "销售管道",
@@ -16017,6 +16991,81 @@
 				"name": "UX 设计",
 				"pitch": "把每个设计问题从调研推进到清晰的交接，一次一个阶段。",
 				"description": "一个设计工作流，让每个问题依次经过调研、定义、设计、测试和交接。现成的模板让测试轮次和交接更快完成，白板用来放用户旅程图和草图，每次交接都以面向工程团队的讲解收尾。"
+			},
+			"warehouse-go-live": {
+				"name": "仓储系统上线",
+				"pitch": "让仓储或运输系统上线：测试、数据转换、培训、切换，并支持最初几周。",
+				"description": "从你选定的上线日期倒推规划仓储或运输系统的实施：设计、构建与系统对接、测试、数据转换、培训、切换以及上线后保障。测试用例、缺陷、切换步骤、风险和决策都集中在一个项目中，通过标签区分；未通过的测试无法标记为完成。系统本身在其自有工具中配置；本项目负责协调围绕它的工作。"
+			},
+			"corrective-actions": {
+				"name": "纠正措施（8D）",
+				"pitch": "遏制问题，找出根本原因，并在关闭前证明整改有效。",
+				"description": "每个问题都成为一个案例，依次经过遏制、根本原因、整改和预防，最后进行有效性验证。8D 模板将每个步骤列为子任务，客户 8D 有一天的遏制期限，在整改确认之前关闭的案例会退回到根本原因阶段。月度评审和季度趋势评审会自动重复。"
+			},
+			"nonconformance": {
+				"name": "不合格品与物料评审",
+				"pitch": "报告和遏制不符合要求的零件，并决定如何处置。",
+				"description": "任何人都可以通过请求表单报告不良零件，无需在项目中占用席位。每份报告从遏制进入物料评审，再到处置决定。严重缺陷有一天的期限并附带隔离子任务，照用和返修决定需要写明工程批准，每周的物料评审会议会自动重复。"
+			},
+			"engineering-change": {
+				"name": "工程变更",
+				"pitch": "推动一项变更从申请、经变更委员会审批，直到切入生效之日。",
+				"description": "每项变更申请都会被分类、进行影响评审并由变更委员会决定，然后实施并发布，同时通知所有制造、采购或存储该零件的人。生效信息记录变更从何时、从哪个序列号或批次开始切入，截止日期即切入日；重大变更或需通知客户的变更始终会记录委员会的决定。"
+			},
+			"product-launch": {
+				"name": "产品上市（阶段关口、APQP）",
+				"pitch": "逐个关口地规划新产品，从最初的构想到开始量产。",
+				"description": "从准备到上市及反馈的各个阶段是模块，关口是里程碑，每项交付物（设计和过程 FMEA、控制计划、测量系统分析、生产件批准文件即 PPAP、首件检验）都有自己的状态。创建时选择上市日期，示例计划会从该日期倒推。任务模板包含 PPAP 和首件检验清单，每周团队会议会一直重复到上市后一个月。"
+			},
+			"maintenance": {
+				"name": "维修请求与计划保养",
+				"pitch": "故障、维修请求和计划保养巡检集中在一个看板上。",
+				"description": "任何人都可以通过请求表单报告机器或建筑问题。产线停机或安全问题会变为紧急并当天到期，技术员记录工时，故障以简短的 5 Why 分析收尾。计划巡检（工作日的清洁-检查-润滑巡检、每周空压机检查、每月充电器检查、每季度装卸平台调节板保养和每年货架检查）从第一天起就会重复，跳过非工作日并重新开始其检查清单。"
+			},
+			"tier-meetings": {
+				"name": "分层会议与交接班",
+				"pitch": "每个层级的简短每日会议，问题逐级上报，直到有人能解决。",
+				"description": "每个工作日，产线或区域的第 1 层、部门的第 2 层和场地领导的第 3 层分别开会。问题在第 1 层看板上提出，并按安全、质量、交付、成本和人员分类。一个班次内无人接手的问题会升到第 2 层，一天后再升到第 3 层；紧急问题等待一小时就会提醒负责人。每个工作日下午都会创建一个交接班任务，并附有记录用的页面模板。"
+			},
+			"plant-shutdown": {
+				"name": "工厂停机与大修",
+				"pitch": "从工厂停机之日倒推，规划停机、大修或设备安装。",
+				"description": "从你选定的开始日期倒推，规划计划停机、大修或资本性安装：范围和工作包、范围冻结、长周期备件、承包商、停机前几周、停机本身、开车以及回顾。冻结后新增的工作会标记为后期追加并需要批准，调试测试和尾项清单与之位于同一时间线上。此看板规划需许可的工作；作业许可和隔离仍保留在你的许可系统中。"
+			},
+			"cycle-counts": {
+				"name": "循环盘点与差异调查",
+				"pitch": "按 ABC 分类的盘点计划，并对每个超出容差的盘点进行调查。",
+				"description": "盘点批次按分类重复：A 类物料每周、B 类每月、C 类每季度，每次都有盲盘和复盘检查清单。填写预期数量、实盘数量和差异；任一方向超过 2% 的差异会创建一个关联的调查任务，超过 10% 的会变为紧急并提醒负责人。每周差异评审和每月准确率报告让盘点计划保持真实可靠。盘点结果和调整仍在你的仓储系统中过账。"
+			},
+			"site-launch": {
+				"name": "新场地启用或搬迁",
+				"pitch": "开设新仓库或搬入新建筑，从上线日期倒推规划。",
+				"description": "从你选定的上线日期倒推规划新场地、配送中心或搬迁：设计与布局、许可证、装修建设、系统、招聘与培训、库存转移、搬迁周末、上线以及爬坡至正常业务量。许可证状态和上线关键标记会显示哪些事项可能阻碍启用，搬迁周末和第一天各有一份就绪检查清单。库存、订单和库位仍保留在你的仓储系统中。"
+			},
+			"peak-season-readiness": {
+				"name": "旺季准备",
+				"pitch": "从旺季开始之日倒推，备好人力、设备、系统、空间和承运商。",
+				"description": "选择旺季开始的日期，每条工作线都会从该日期倒推安排：约提前四个月进行业务量预测，约提前两个月完成人力计划和劳务派遣合同、承运商运力和设备保养，然后是系统变更冻结、提前三周的演练和提前一周的就绪签核。每个任务都带有红、黄、绿就绪状态，红色会提醒负责人；旺季期间，每日业务量评审和人员配置检查会重复六周。旺季后的回顾为全年收尾。"
+			},
+			"calibration-register": {
+				"name": "校准台账",
+				"pitch": "每个量具和仪器、下次到期时间，以及不合格时该怎么做。",
+				"description": "每个在用的量具或仪器对应一个任务。其截止日期即下次校准日期，由负责人设定；“下次到期”辅助字段会把校准周期加到上次校准日期上，方便你对比。发现超差的量具会被隔离，并为其测量过的产品创建影响评估；逾期的量具会收到“禁止使用”的评论；每月评审显示接下来到期的项目。量具数量很多时应使用专门的校准软件；页面会说明何时改用。"
+			},
+			"customer-complaints": {
+				"name": "客户投诉与供应商纠正措施",
+				"pitch": "记录、遏制并答复客户投诉，并要求供应商整改其造成的问题。",
+				"description": "销售或客服通过请求表单或任务记录投诉。每条投诉都在一天内确认，然后进行调查、遏制，并在客户要求的日期前答复，你可将该日期设为截止日期。安全类投诉会变为紧急，客户 8D 请求会生成一个一天的遏制子任务，供应商造成的投诉会创建供应商纠正措施要求，重复投诉会要求在你的纠正措施项目中开展 8D。每周和每月评审用于发现趋势。"
+			},
+			"returns-rma": {
+				"name": "退货与 RMA 案例",
+				"pitch": "退货请求从 RMA 到退款，退款发放前须经批准。",
+				"description": "客服通过表单接收退货请求，每个案例依次经过“已申请 RMA”“已签发”“运输中”“已收货”“已检验”和“已确定处置”。只有当有人在任务上批准后，退款才能标记为已批准；已关闭的案例变为只读。发错货会创建错发调查，缺陷品会要求进行供应商质量检查，RMA 过期而退货仍未到达时会被标记。单件收货和库存仍保留在你的仓储系统中。"
+			},
+			"daily-equipment-checks": {
+				"name": "每日设备与安全检查",
+				"pitch": "班前叉车点检、清洁-检查-润滑巡检以及货架和安全巡查，每个不合格项都有对应的维修。",
+				"description": "每项重复检查都有自己的检查清单：每个工作日的叉车班前点检、清洁-检查-润滑巡检、每周货架巡查和每周区域安全巡查。每次检查到期都会生成一份新的检查，可填写合格、不合格或不适用，并附照片。叉车或货架的不合格项会立即创建维修任务，设备显示为停用，在有人记录由谁修复之前，维修任务无法关闭。"
 			}
 		},
 		"content": {
@@ -16121,6 +17170,149 @@
 					"surveyListDescription": "等待请求人确认要包含哪些客户，以及他们的同意是否涵盖本次调研。",
 					"revenueMismatch": "董事会报告中的收入与财务数据不一致",
 					"revenueMismatchDescription": "董事会报告中的季度收入低于财务的数字。在董事会开会前找出两个数字在哪里出现分歧。"
+				}
+			},
+			"audits-findings": {
+				"projectDescription": "审核计划以及每次审核提出的发现项。审核和发现项通过标签区分。发现项只有在整改得到验证后才能关闭。",
+				"statuses": {
+					"preparing": "准备中",
+					"auditing": "审核中",
+					"findingsOpen": "发现项未关闭",
+					"verifying": "验证中"
+				},
+				"labels": {
+					"audit": "审核",
+					"finding": "发现项",
+					"customerAudit": "客户审核",
+					"repeatFinding": "重复发现项"
+				},
+				"fields": {
+					"standard": "标准",
+					"auditType": "审核类型",
+					"grade": "等级",
+					"clause": "条款",
+					"fixVerified": "整改已验证"
+				},
+				"options": {
+					"standard": {
+						"iso9001": "ISO 9001",
+						"iatf16949": "IATF 16949",
+						"iso13485": "ISO 13485",
+						"as9100": "AS9100",
+						"iso14001": "ISO 14001",
+						"iso45001": "ISO 45001",
+						"customs": "海关与安全",
+						"gdp": "药品经营质量管理规范（GDP）",
+						"customer": "客户要求"
+					},
+					"auditType": {
+						"internal": "内部",
+						"layered": "分层过程审核",
+						"supplier": "供应商",
+						"customer": "客户",
+						"certification": "认证",
+						"regulator": "监管机构"
+					},
+					"grade": {
+						"major": "严重",
+						"minor": "轻微",
+						"observation": "观察项",
+						"improvement": "改进机会"
+					}
+				},
+				"views": {
+					"auditCalendar": "审核日历",
+					"openFindings": "未关闭的发现项",
+					"findingsByStandard": "按标准查看发现项",
+					"overdueFindings": "逾期的发现项"
+				},
+				"taskTemplates": {
+					"audit": {
+						"name": "审核",
+						"titlePattern": "审核：{title}",
+						"description": "设置标准、审核类型和日期。将每个发现项作为单独的任务添加，并打上“发现项”标签。"
+					},
+					"finding": {
+						"name": "发现项",
+						"titlePattern": "发现项：{title}",
+						"description": "**要求：** \n**发现的情况：** \n**证据：** \n\n设置等级和条款。只有在确认纠正措施有效后，才能勾选“整改已验证”。"
+					}
+				},
+				"subtasks": {
+					"scope": "商定范围、日期和审核员",
+					"checklist": "根据页面模板准备检查清单",
+					"opening": "召开首次会议",
+					"report": "撰写并分发审核报告",
+					"containment": "遏制问题",
+					"rootCause": "找出根本原因",
+					"evidence": "附上整改有效的证据",
+					"correctiveAction": "根本原因与纠正措施（关联纠正措施任务）"
+				},
+				"rules": {
+					"major": "严重发现项：紧急，30 天内到期",
+					"verifying": "验证中：索取证据",
+					"verifyingComment": "关闭此发现项前，请附上整改有效的证据，然后勾选“整改已验证”。",
+					"closeGuard": "发现项只有在整改得到验证后才能关闭",
+					"closeGuardComment": "在纠正措施得到验证之前，此发现项无法关闭。请附上证据，勾选“整改已验证”，然后再关闭。",
+					"repeat": "重复发现项：通知负责人",
+					"repeatMessage": "重复发现项：{{task.title}}",
+					"late": "已逾期：通知负责人和主管",
+					"lateMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。"
+				},
+				"pages": {
+					"program": {
+						"title": "审核方案",
+						"about": "关于此项目",
+						"aboutStarter": "Margaya 帮助你协调这项工作，并保留谁更改了什么的历史记录。它不是经过验证的系统，本身也不会使记录符合 21 CFR Part 11、EU GMP Annex 11 或类似规定。请将受监管的记录保存在你的正式记录系统中，或针对你的预期用途对 Margaya 进行验证。",
+						"howItWorks": "运作方式",
+						"howItWorksStarter": "每次审核都是审核日历上一个带“审核”标签的任务。每个发现项都是一个带“发现项”标签的任务。发现项在整改落实后进入“验证中”，只有在有人勾选“整改已验证”后才能关闭。",
+						"thisYear": "今年的审核",
+						"thisYearStarter": "列出每次计划中的审核，包括标准、范围、月份和审核组长。",
+						"grades": "等级",
+						"gradesStarter": "严重：某项要求完全未满足，或问题可能流到客户。轻微：单次疏漏。观察项：值得关注的风险。改进机会：一个想法。"
+					},
+					"managementReview": {
+						"title": "管理评审议程",
+						"inputs": "输入",
+						"inputsStarter": "审核结果、未关闭和重复的发现项、客户反馈、过程绩效、风险以及上次评审中措施的状态。",
+						"actions": "措施"
+					},
+					"checklist": {
+						"title": "审核检查表",
+						"scopeStarter": "涵盖的区域、过程、标准和条款。",
+						"questions": "问题",
+						"evidence": "查看的证据",
+						"evidenceStarter": "记录、样品和访谈的人员。"
+					},
+					"report": {
+						"title": "审核报告",
+						"summary": "摘要",
+						"summaryStarter": "范围、日期、审核员和总体结果。",
+						"findings": "发现项",
+						"findingsStarter": "每个发现项及其等级和条款，并关联到对应任务。",
+						"strengths": "优势"
+					}
+				},
+				"recurring": {
+					"layeredAudit": "每月分层过程审核",
+					"layeredAuditDescription": "对现场某一过程的简短检查。凡是与标准作业不符的情况，都添加一个“发现项”任务。",
+					"managementReview": "年度管理评审",
+					"managementReviewDescription": "使用管理评审议程页面，并在那里记录决定和措施。",
+					"certification": "年度认证审核",
+					"certificationDescription": "设置与认证机构商定的日期，并提前一个月将此任务移到“准备中”。",
+					"securityReassessment": "年度海关与安全风险重新评估",
+					"securityReassessmentDescription": "评审你的供应链安全风险并保留证据。如果你的场地未参加海关安全计划，可跳过此项。"
+				},
+				"samples": {
+					"internalAudit": "内部审核：收货与存储",
+					"customerAudit": "客户对包装线的审核",
+					"supplierAudit": "供应商审核：包装材料供应商",
+					"calibration": "两台秤缺少校准记录",
+					"calibrationDescription": "包装线上的两台秤没有最近一次校准的记录。",
+					"calibrationClause": "7.1.5",
+					"trainingRecords": "程序变更后培训记录未更新",
+					"trainingClause": "7.2",
+					"sealLog": "夜班未签署挂车封条记录"
 				}
 			},
 			"budget-planning": {
@@ -18781,6 +19973,170 @@
 					"resellerAgreement": "北部地区经销商协议"
 				}
 			},
+			"logistics-client-onboarding": {
+				"projectDescription": "新客户导入，从启动会到上线后保障结束。每个模块是启动工作的一部分；上线/不上线决策要等所有上线关键任务完成。",
+				"anchor": {
+					"label": "上线日期",
+					"hint": "任务从此日期倒推安排，上线后保障检查从次日开始。"
+				},
+				"statuses": {
+					"waitingOnClient": "等待客户",
+					"notNeeded": "不需要"
+				},
+				"labels": {
+					"clientAction": "客户待办",
+					"blocker": "阻塞项",
+					"goLiveCritical": "上线关键"
+				},
+				"fields": {
+					"integration": "对接方式",
+					"ownerSide": "负责方",
+					"tradingPartner": "贸易伙伴"
+				},
+				"options": {
+					"integration": {
+						"edi": "EDI",
+						"api": "API",
+						"file": "文件传输",
+						"portal": "门户",
+						"manual": "手动"
+					},
+					"testStatus": {
+						"notStarted": "未开始",
+						"testing": "测试中",
+						"certified": "已认证",
+						"failed": "未通过"
+					},
+					"ownerSide": {
+						"us": "我方团队",
+						"client": "客户",
+						"carrier": "承运商",
+						"integrator": "集成商"
+					}
+				},
+				"modules": {
+					"kickoff": "启动与需求",
+					"procedures": "作业流程与计费",
+					"systems": "系统与对接",
+					"labels": "标签与规范要求",
+					"inventory": "库存与测试订单",
+					"goLive": "上线与上线后保障",
+					"goLiveDescription": "上线/不上线决策、上线当天以及之后的每日检查。"
+				},
+				"views": {
+					"launchPlan": "启动计划",
+					"waitingOnClient": "等待客户",
+					"waitingOnClientDescription": "客户仍欠我们的所有事项，按截止日期从早到晚排列。",
+					"testMatrix": "对接测试矩阵",
+					"testMatrixDescription": "每个对接及其贸易伙伴、测试状态和负责人。",
+					"goLiveChecklist": "上线检查清单",
+					"goLiveChecklistDescription": "上线关键任务。上线/不上线决策要等它们全部完成。"
+				},
+				"taskTemplates": {
+					"integrationTest": {
+						"name": "对接测试",
+						"titlePattern": "测试：{title}",
+						"description": "设置对接方式、贸易伙伴以及由谁负责修复。合作方书面确认后，测试才算完成。"
+					},
+					"procedure": {
+						"name": "客户作业流程",
+						"titlePattern": "流程：{title}",
+						"description": "根据客户作业流程页面模板编写流程，然后获取客户签核。"
+					},
+					"newItem": {
+						"name": "新物料建档",
+						"titlePattern": "新物料：{title}",
+						"description": "**物料编号：** \n**描述：** \n**每箱数量：** \n**批次、有效期或序列号规则：** "
+					}
+				},
+				"subtasks": {
+					"agreeSpec": "商定报文规范",
+					"sendTestMessages": "收发测试报文",
+					"fixErrors": "修复发现的错误",
+					"partnerSignOff": "获取合作方确认",
+					"draftProcedure": "起草流程",
+					"clientReview": "客户评审与签核",
+					"trainTeam": "向现场团队讲解",
+					"hypercareContacts": "确认上线后保障联系人和每日检查时间"
+				},
+				"rules": {
+					"waitingOnClient": "等待客户：3 天后催办",
+					"waitingComment": "正在等待客户。截止日期已设为 3 天后；届时如仍未收到，请催办。",
+					"blocker": "阻塞项：通知负责人",
+					"blockerMessage": "启动阻塞项：{{task.title}}",
+					"late": "已逾期：通知负责人和主管",
+					"lateMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。请检查它是否影响上线日期。",
+					"hypercare": "上线模块：确认上线后保障联系人"
+				},
+				"form": {
+					"title": "申请新物料建档",
+					"intro": "请在新物料（SKU）发往仓库之前让我们为其建档。请提供物料编号、描述、每箱数量、尺寸和重量，以及任何批次、有效期或序列号规则。",
+					"confirmation": "谢谢。物料建档完成并可收货时，我们会通知你。"
+				},
+				"pages": {
+					"runbook": {
+						"title": "上线作业手册",
+						"boundary": "此项目的用途",
+						"boundaryStarter": "本项目规划并跟踪启动工作。订单、库存、收货和计费保存在你的仓储和财务系统中。",
+						"goNoGo": "上线/不上线标准",
+						"goNoGoStarter": "所有上线关键任务都已完成，测试订单正确发货，标签已被承运商接受，客户已签核作业流程。",
+						"goLiveDay": "上线当天",
+						"hypercare": "上线后保障",
+						"hypercareStarter": "前两周每天进行简短检查：订单接收和发货、库存事件、标签、追踪以及待解决问题。"
+					},
+					"dataContract": {
+						"title": "数据约定与对接规范",
+						"flows": "数据流",
+						"flowsStarter": "针对每个数据流（订单、发货确认、收货、库存、退货、发票）：由谁发送、格式、频率以及由谁修复错误。",
+						"partners": "贸易伙伴",
+						"testing": "测试与签核",
+						"testingStarter": "至少在上线前一周完成测试，并保留每个合作方的书面确认。"
+					},
+					"escalation": {
+						"title": "升级矩阵",
+						"whoStarter": "各方的姓名、角色、电话和工作时间：我方团队、客户、承运商和集成商。",
+						"whenStarter": "错过发货截止时间、对接失败或库存不符，须当天升级。"
+					},
+					"clientProcedure": {
+						"title": "客户作业流程",
+						"exceptions": "异常处理",
+						"exceptionsStarter": "出现不符时该怎么做，以及由谁决定。",
+						"signedOff": "签核",
+						"signedOffStarter": "客户联系人和签核日期。"
+					}
+				},
+				"recurring": {
+					"hypercareCheck": "上线后保障检查",
+					"hypercareCheckDescription": "订单是否按时接收和发货、库存事件、标签、追踪以及待解决问题。需要修复的事项请记为新任务。"
+				},
+				"samples": {
+					"kickoff": "内部及客户启动会",
+					"questionnaire": "需求问卷",
+					"questionnaireDescription": "订单概况、销售渠道、物料数量、特殊处理、增值服务、服务水平和计费。",
+					"rateCard": "商定费率表和计费代码",
+					"sops": "编写客户作业流程",
+					"sopReceiving": "收货与上架流程",
+					"sopReturns": "退货流程",
+					"sopSignOff": "客户签核作业流程",
+					"dataContract": "商定数据约定",
+					"ediOrders": "测试 EDI 订单报文",
+					"ediConfirmations": "测试 EDI 发货确认",
+					"partnerStore": "零售合作伙伴",
+					"inventoryFeed": "测试向网店推送的库存数据",
+					"partnerShop": "客户网店",
+					"carrierAccounts": "设置承运商账户和标签",
+					"labels": "箱标和托盘标签已获批准",
+					"labelsDescription": "查阅零售商的发运指南，并为每个承运商打印测试标签。",
+					"itemMaster": "从客户处获取物料主数据",
+					"firstReceipts": "首批入库收货",
+					"testOrders": "发运测试订单",
+					"training": "培训现场团队",
+					"goNoGo": "上线/不上线决策",
+					"goNoGoDescription": "对照上线作业手册中的上线/不上线标准进行检查。每个上线关键任务都会阻塞此决策。",
+					"goLive": "正式上线",
+					"review": "与客户进行 30 天回顾"
+				}
+			},
 			"marketing-assets": {
 				"projectDescription": "图片、横幅、幻灯片及其他营销物料的需求。新需求通过表单提交，在待筛选中等待设计负责人接受。",
 				"statuses": {
@@ -19415,7 +20771,8 @@
 				},
 				"fields": {
 					"measure": "衡量指标",
-					"baseline": "基线"
+					"baseline": "基线",
+					"kind": "类型"
 				},
 				"views": {
 					"improvementCycle": "改进循环",
@@ -19432,6 +20789,11 @@
 					"controlCheck": {
 						"name": "控制检查",
 						"description": "**样本量**\n\n\n**测量方法**\n\n\n**可接受范围**\n\n\n**结果超出范围时**\n\n- [ ] 停下来并控制住问题\n- [ ] 通知流程负责人\n- [ ] 如果再次发生，创建一项改进"
+					},
+					"kaizen": {
+						"name": "改善活动",
+						"titlePattern": "改善：{title}",
+						"description": "一次短期、聚焦的改善活动，通常为三到五天。至少提前两周写好章程：问题、区域、目标和团队。当你把活动移到 **已标准化** 时，会自动添加 30 天跟进和 90 天保持检查。"
 					}
 				},
 				"pages": {
@@ -19448,13 +20810,30 @@
 					"improvementLog": {
 						"title": "改进日志",
 						"changesTried": "尝试过的变更"
+					},
+					"kaizen": {
+						"title": "改善活动与想法",
+						"before": "活动之前",
+						"beforeStarter": "选择一个区域和一个要改善的指标。提前两周写好章程，收集基线数据，并预留团队时间。使用 **改善活动** 任务模板。",
+						"week": "活动期间",
+						"weekStarter": "先到现场观察，然后以小步方式尝试改变。最后进行成果汇报，展示改善前后的结果，并列出每个未完成事项及其负责人。",
+						"after": "活动之后",
+						"afterStarter": "将活动移到 **已标准化** 会添加 30 天跟进和 90 天保持检查。只有当新指标保持住时才关闭它们。",
+						"ideas": "来自每个人的想法",
+						"ideasStarter": "开启请求表单，让任何人都能提出改善建议。新想法会进入 **想法**，并在一周内得到答复。"
 					}
 				},
 				"rules": {
 					"checkDue": "设置检查日期",
 					"checkComment": "继续之前，请记录“结果”并与“目标”进行比较。",
 					"standardize": "将采纳的变更写入标准作业",
-					"standardizeSubtask": "更新标准作业页面并向团队说明"
+					"standardizeSubtask": "更新标准作业页面并向团队说明",
+					"kaizenSustain": "改善活动后添加保持检查",
+					"thirtyDayTitle": "30 天跟进：{{task.title}}",
+					"ninetyDayTitle": "90 天保持检查：{{task.title}}",
+					"sustainDescription": "再次测量并与目标比较。如果改善效果下滑，找出原因并计划下一步改变。",
+					"ideaReceived": "一周内答复新想法",
+					"ideaComment": "感谢你的想法。我们会在一周内查看，并告诉你下一步会怎样。"
 				},
 				"samples": {
 					"mislabelled": "减少包装环节贴错标签的包裹",
@@ -19467,6 +20846,26 @@
 					"twoBin": "为小零件试行双箱系统",
 					"spotCheck": "每周标签准确性抽检",
 					"spotCheckDescription": "随机检查 100 个包裹。如果贴错标签的超过 2 个，请按照标准作业页面上的应对计划处理。"
+				},
+				"options": {
+					"improvement": "改进",
+					"kaizen": "改善活动",
+					"idea": "想法"
+				},
+				"subtasks": {
+					"charter": "撰写并分享章程（提前两周）",
+					"baseline": "收集基线数据（交付周期、节拍时间、缺陷）",
+					"team": "确认团队、发起人、会议室和现场时间",
+					"observe": "第 1 天：培训团队并观察流程",
+					"tryChanges": "第 2 至 3 天：找出原因并尝试改变",
+					"standardWork": "第 4 天：编写新的标准作业",
+					"reportOut": "第 5 天：汇报改善前后的结果",
+					"openItems": "为每个未完成事项指定负责人和 30 天内的日期"
+				},
+				"form": {
+					"title": "提出改进建议",
+					"intro": "告诉我们什么在浪费时间、导致错误或让工作不安全，以及你想尝试什么。你不必留下姓名。",
+					"confirmation": "谢谢。我们会在一周内查看每个想法。"
 				}
 			},
 			"procurement": {
@@ -19773,6 +21172,154 @@
 					"lessons": "经验总结会"
 				}
 			},
+			"receiving-exceptions": {
+				"projectDescription": "收货异常与货运索赔。每个任务对应一项差异：实际到货、预期到货、货物扣留位置以及下一步处理。请根据协议将索赔期限设为截止日期。",
+				"statuses": {
+					"logged": "已登记",
+					"checking": "核查中",
+					"notified": "已通知",
+					"waiting": "等待承运商或供应商",
+					"claimFiled": "已提交索赔",
+					"notClaimable": "无法索赔"
+				},
+				"labels": {
+					"concealedDamage": "隐蔽损坏",
+					"carrierFault": "承运商责任",
+					"supplierFault": "供应商责任",
+					"chargeback": "扣款"
+				},
+				"fields": {
+					"exceptionType": "异常类型",
+					"references": "参考单号（采购订单、ASN、提单）",
+					"carrier": "承运商",
+					"valueAtRisk": "风险金额",
+					"disposition": "处置"
+				},
+				"options": {
+					"exceptionType": {
+						"overage": "多收",
+						"shortage": "短收",
+						"damage": "破损",
+						"wrongItem": "错货",
+						"noAsn": "无预先发货通知",
+						"label": "标签问题",
+						"temperature": "温度偏离"
+					},
+					"disposition": {
+						"pending": "待定",
+						"accept": "接收入库",
+						"return": "退回供应商",
+						"scrap": "报废",
+						"rework": "返工",
+						"hold": "扣留待检"
+					}
+				},
+				"views": {
+					"board": "异常看板",
+					"claimDeadlines": "索赔期限",
+					"claimDeadlinesDescription": "按截止日期排列的未结案例。请将每个截止日期设为承运商或供应商协议中的索赔或通知期限。",
+					"byType": "按异常类型",
+					"quarantine": "隔离中",
+					"quarantineDescription": "仍待决定或扣留待检的货物。"
+				},
+				"taskTemplates": {
+					"exception": {
+						"name": "收货异常",
+						"titlePattern": "异常：{title}",
+						"description": "**预期：** \n**实收：** \n**扣留位置：** \n\n请将截止日期设为承运商或供应商协议中的通知或索赔期限。"
+					},
+					"claim": {
+						"name": "货运索赔",
+						"titlePattern": "索赔：{title}",
+						"description": "索赔须为书面形式，注明具体货件，说明承运商应承担责任，并提出具体金额。请将截止日期设为承运商协议中的提交期限。"
+					}
+				},
+				"subtasks": {
+					"noteReceipt": "在送货回单上注明",
+					"photograph": "拍摄托盘、标签和破损情况",
+					"hold": "将货物移至扣留区",
+					"recount": "由第二人复点",
+					"gatherPapers": "附上提单、装箱单和发票",
+					"writeClaim": "撰写并发送注明金额的索赔",
+					"recordRecovery": "记录追回的金额"
+				},
+				"rules": {
+					"fromDock": "码头上报：启动检查清单",
+					"setDeadlineComment": "请将此任务的截止日期设为承运商或供应商协议中的通知或索赔期限。Margaya 不会计算该期限；它会在你设定的日期之前提醒相关人员。",
+					"fromDockMessage": "新的收货异常：{{task.title}}",
+					"concealed": "隐蔽损坏：今天就处理",
+					"concealedComment": "隐蔽损坏的通知期很短：请今天就查阅承运商协议，并将截止日期设为其期限。",
+					"claimFiled": "已提交索赔：30 天后跟进",
+					"claimFiledComment": "索赔已提交。如果承运商在新的截止日期前仍未确认收到，请跟进。",
+					"late": "已过期限：通知负责人和主管",
+					"lateMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。请今天核对索赔期限。"
+				},
+				"form": {
+					"title": "报告收货问题",
+					"intro": "供码头人员使用：告诉我们到了什么货、出了什么问题。请在司机离开前在送货回单上注明问题，并将货物留在扣留区。",
+					"confirmation": "谢谢。收货团队已收到你的报告，并将跟进处理。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "收货异常处理流程",
+						"boundary": "此项目的用途",
+						"boundaryStarter": "本项目跟踪异常、证据和索赔。收货记录、库存余额和调整保留在你的仓储系统中，赔付款项保留在你的财务系统中。",
+						"atTheDock": "在码头",
+						"deadlines": "期限",
+						"deadlinesStarter": "通知期和索赔期来自承运商或供应商协议，并因国家和运输方式而异。一旦知道期限，请立即将其填入任务的截止日期。"
+					},
+					"claimChecklist": {
+						"title": "货运索赔检查清单",
+						"valid": "索赔需要包含的内容",
+						"validStarter": "书面索赔需注明货件、说明承运商应承担责任，并提出具体金额。仅提及存在问题的说明通常是不够的。",
+						"attach": "附件",
+						"afterFiling": "提交之后",
+						"afterFilingStarter": "在任务中记录索赔编号，如未获确认请跟进，并记录实际赔付金额。"
+					},
+					"photoStandard": {
+						"title": "拍照标准",
+						"shots": "需要拍摄的照片",
+						"shotsStarter": "从两侧拍摄整个托盘，每个标签的特写，破损处的特写，以及挂车或集装箱编号。",
+						"tips": "提示",
+						"tipsStarter": "在移动或打开任何东西之前先拍照，并在当天将照片附到任务中。"
+					},
+					"claimLetter": {
+						"title": "索赔函",
+						"shipment": "货件",
+						"shipmentStarter": "提单、PRO 或追踪号码、发货日期和交货日期。",
+						"whatHappened": "事情经过",
+						"liability": "责任",
+						"liabilityStarter": "我们认为承运商应对上述灭失或损坏承担责任。",
+						"amount": "索赔金额",
+						"amountStarter": "我们索赔的金额为：",
+						"attachments": "附件"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "每周异常评审",
+					"weeklyReviewDescription": "与收货和库存控制人员一起过一遍看板：超过截止日期的案例、仍在扣留的货物，以及等待承运商处理的索赔。",
+					"scorecard": "每月承运商与供应商记分卡",
+					"scorecardDescription": "按承运商和供应商统计本月的异常（“按异常类型”视图会有帮助），记下屡次出问题的对象，并商定由谁与他们沟通。"
+				},
+				"samples": {
+					"crushed": "入库托盘上有两箱被压坏",
+					"crushedDescription": "司机已在注明破损的单据上签字。照片已附上。正在等待承运商查验。",
+					"crushedReferences": "采购订单 45120，提单 778201",
+					"carrierA": "Northline Freight",
+					"carrierB": "Coastway Logistics",
+					"short": "与预先发货通知相比短少 3 箱",
+					"shortReferences": "采购订单 45133，ASN 90217",
+					"concealed": "拆包时发现水渍损坏",
+					"concealedDescription": "在码头时看不到损坏。拆托盘准备上架时才发现。",
+					"concealedReferences": "采购订单 45098，提单 771930",
+					"claim": "一托盘玻璃器皿跌落的索赔",
+					"claimReferences": "采购订单 44987，提单 769455",
+					"overage": "多收了两托盘",
+					"overageReferences": "采购订单 45140，ASN 90231",
+					"labels": "到货纸箱没有条码标签",
+					"labelsReferences": "采购订单 45011"
+				}
+			},
 			"recruitment": {
 				"projectDescription": "招聘流程：每位候选人一张卡片，以编号和岗位命名。简历、联系方式和其他个人数据请保存在人力资源系统中。",
 				"statuses": {
@@ -19944,6 +21491,164 @@
 					"consensus": "评审小组共识会议",
 					"award": "中标通知与未中标通知",
 					"awardDescription": "向选定的供应商发送中标通知，并向其他每位投标方发送简短、礼貌的未中标通知。"
+				}
+			},
+			"safety-incidents": {
+				"projectDescription": "安全事件、未遂事件和隐患。报告不追责。请勿在任务、评论和视图中填写医疗信息。",
+				"statuses": {
+					"reported": "已报告",
+					"acknowledged": "已确认",
+					"investigating": "调查中",
+					"actions": "措施进行中",
+					"verifying": "验证中",
+					"notAnIncident": "不属于事件"
+				},
+				"labels": {
+					"nearMiss": "未遂事件",
+					"seriousPotential": "潜在严重",
+					"contractor": "承包商",
+					"reportToRegulator": "需上报监管机构"
+				},
+				"fields": {
+					"eventType": "事件类型",
+					"potentialSeverity": "潜在严重程度",
+					"area": "区域",
+					"recordable": "需记录（由你的团队判定）",
+					"rootCause": "根本原因类别"
+				},
+				"options": {
+					"eventType": {
+						"nearMiss": "未遂事件",
+						"unsafeCondition": "不安全状态",
+						"unsafeAct": "不安全行为",
+						"firstAid": "急救",
+						"medical": "医疗处理",
+						"lostTime": "误工",
+						"property": "财产损失",
+						"vehicle": "车辆与行人",
+						"spill": "泄漏或排放",
+						"fire": "火灾或疏散"
+					},
+					"potentialSeverity": {
+						"serious": "严重"
+					},
+					"rootCause": {
+						"equipment": "设备",
+						"procedure": "程序",
+						"training": "培训",
+						"environment": "环境",
+						"behavior": "行为",
+						"design": "设计"
+					}
+				},
+				"views": {
+					"openInvestigations": "进行中的调查",
+					"actionsThisWeek": "本周到期的措施",
+					"nearMissesThisMonth": "本月未遂事件",
+					"nearMissesDescription": "未遂事件报告越多是好兆头：说明大家信任这个流程。",
+					"byArea": "按区域"
+				},
+				"taskTemplates": {
+					"investigation": {
+						"name": "事件调查",
+						"titlePattern": "调查：{title}",
+						"description": "**发生了什么：** \n**地点和时间：** \n**可能造成的后果：** \n\n记录事实，而非追责。请勿在此任务中填写医疗信息。"
+					},
+					"action": {
+						"name": "纠正措施",
+						"titlePattern": "措施：{title}",
+						"description": "要改变什么、由谁执行、何时完成。请关联它所整改的事件。"
+					}
+				},
+				"subtasks": {
+					"facts": "确保区域安全并收集事实",
+					"talk": "与相关人员和目击者交谈",
+					"causes": "找出根本原因",
+					"actions": "商定纠正措施及负责人和日期",
+					"verify": "检查措施是否有效",
+					"checkDeadline": "核对法定上报期限，如有需要则上报",
+					"shareLesson": "在下次班前安全会上分享经验教训"
+				},
+				"rules": {
+					"fromForm": "通过表单报告：一天内确认",
+					"fromFormComment": "通过表单报告。请在一个工作日内确认，如报告人留下了联系方式，请向其致谢。",
+					"fromFormMessage": "新的安全报告：{{task.title}}",
+					"serious": "潜在严重：紧急，通知负责人",
+					"seriousMessage": "潜在严重的安全事件：{{task.title}}",
+					"regulator": "上报监管机构：核对期限",
+					"regulatorComment": "Margaya 不会判定此事件是否必须上报，也不会提交报告。请核对适用于你的规定和期限，然后将此任务的截止日期设为该期限。",
+					"verifying": "验证中：分享经验教训",
+					"late": "已逾期：通知负责人和主管",
+					"lateMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。"
+				},
+				"form": {
+					"title": "报告未遂事件或隐患",
+					"intro": "告诉我们发生了什么或可能出什么问题。报告不会让任何人受到责备，你的姓名和邮箱均为可选项。请不要在这里填写任何人的伤情或医疗信息。如果有人受伤或处于危险中，请先寻求帮助。",
+					"confirmation": "感谢你的报告。我们会在一个工作日内查看。"
+				},
+				"pages": {
+					"howToReport": {
+						"title": "如何报告",
+						"about": "关于此项目",
+						"aboutStarter": "Margaya 帮助你协调这项工作，并保留谁更改了什么的历史记录。它不是经过验证的系统，本身也不会使记录符合 21 CFR Part 11、EU GMP Annex 11 或类似规定。请将受监管的记录保存在你的正式记录系统中，或针对你的预期用途对 Margaya 进行验证。",
+						"how": "如何报告",
+						"howStarter": "使用表单，或告诉你的主管，由主管在这里添加任务。除了受伤，也请报告未遂事件和隐患。",
+						"noBlame": "不追责",
+						"noBlameStarter": "我们从设备、程序、培训和设计中寻找原因，而不是找人追责。没有人会因为报告而受罚，报告也可以匿名。",
+						"privacy": "不要填写健康信息",
+						"privacyStarter": "不要在任务、评论、附件或视图中填写伤情、医疗信息或治疗情况。请将其保存在访问受控的职业健康或人事记录中。"
+					},
+					"serious": {
+						"title": "哪些算严重",
+						"whatCounts": "潜在严重",
+						"whatCountsStarter": "任何可能造成改变人生的伤害或死亡的情况，即使没有人受伤：例如车辆靠近行人、货物坠落或高处坠落。",
+						"authorities": "向主管部门报告",
+						"authoritiesStarter": "Margaya 不会判定某一事件是否需要记录或必须上报，也不会提交报告。这由你的组织根据适用于你的规定来决定。添加“需上报监管机构”标签即可收到核对期限的提醒。"
+					},
+					"investigation": {
+						"title": "调查指南",
+						"facts": "事实优先",
+						"factsStarter": "先确保区域安全，然后记录发生了什么、在哪里、何时以及可能造成的后果。拍摄现场照片，而不是拍人。",
+						"causes": "原因",
+						"causesStarter": "不断追问为什么，直到找到可以整改的原因。原因分析白板可帮助团队审视每一类原因。",
+						"actions": "措施",
+						"actionsStarter": "每项措施都有负责人和日期。只有在有人确认措施有效后才能关闭事件。"
+					},
+					"toolboxTalks": {
+						"title": "班前安全会主题",
+						"upcoming": "即将讨论的主题",
+						"lessons": "已分享的经验教训",
+						"lessonsStarter": "日期、主题以及其来源事件。"
+					}
+				},
+				"boards": {
+					"causeAnalysis": "原因分析"
+				},
+				"recurring": {
+					"safetyWalk": "每周安全巡查",
+					"safetyWalkDescription": "巡视现场，每发现一个隐患就添加一个任务。",
+					"walkAisles": "通道和走道畅通",
+					"walkExits": "安全出口和灭火器无遮挡",
+					"walkDocks": "装卸平台搭板、车辆限位器和轮挡",
+					"walkRacks": "货架无损坏",
+					"toolboxTalk": "每周班前安全会",
+					"toolboxTalkDescription": "在班次开始时进行的简短讲话。从班前安全会主题页面中选择一个主题，事后在那里记下。",
+					"monthlyReview": "每月安全评审",
+					"monthlyReviewDescription": "按区域评审本月的报告和未遂事件、未完成的措施以及反复出现的问题。"
+				},
+				"samples": {
+					"dockNearMiss": "叉车在 4 号装卸门倒车时离行人很近",
+					"dockNearMissDescription": "无人受伤。装卸门处的人行通道标线已磨损。",
+					"areaDock": "装卸门",
+					"trailerCreep": "装货时挂车从装卸平台滑离",
+					"fireExit": "托盘堵住了安全出口",
+					"areaPacking": "包装区",
+					"contractor": "屋顶承包商未系安全带作业",
+					"areaRoof": "屋顶",
+					"spill": "充电站电池酸液泄漏",
+					"areaCharging": "充电站",
+					"hazard": "12 号通道地板盖板松动",
+					"areaAisle": "12 号通道"
 				}
 			},
 			"sales-pipeline": {
@@ -20516,7 +22221,2721 @@
 					"contrastFixes": "修复商品卡片的颜色对比度",
 					"savedLists": "重新设计已保存的清单"
 				}
+			},
+			"warehouse-go-live": {
+				"projectDescription": "仓储或运输系统的实施与上线。通过标签区分测试用例、缺陷、切换步骤、风险和决策。",
+				"anchor": {
+					"label": "上线日期",
+					"hint": "各阶段从此日期倒推安排；每日上线后保障站会从次日开始。"
+				},
+				"statuses": {
+					"retest": "待重测"
+				},
+				"labels": {
+					"testCase": "测试用例",
+					"defect": "缺陷",
+					"cutoverStep": "切换步骤"
+				},
+				"fields": {
+					"processArea": "流程领域",
+					"stepNumber": "步骤编号",
+					"rollbackPoint": "回退点"
+				},
+				"options": {
+					"processArea": {
+						"receiving": "收货",
+						"putaway": "上架",
+						"replenishment": "补货",
+						"picking": "拣货",
+						"packing": "包装",
+						"shipping": "发运",
+						"returns": "退货",
+						"counting": "盘点",
+						"integrations": "系统对接",
+						"printers": "标签与打印机"
+					},
+					"testResult": {
+						"notRun": "未执行",
+						"pass": "通过",
+						"fail": "未通过",
+						"blocked": "受阻"
+					},
+					"severity": {
+						"s1": "S1 - 作业停止",
+						"s2": "S2 - 重大，无临时方案",
+						"s3": "S3 - 有临时方案",
+						"s4": "S4 - 轻微"
+					}
+				},
+				"modules": {
+					"design": "设计",
+					"build": "构建与系统对接",
+					"testing": "测试",
+					"conversion": "数据转换",
+					"training": "培训",
+					"cutover": "切换",
+					"cutoverDescription": "从数据冻结到第一个正式运行班次的有序步骤，并标出回退点。",
+					"hypercare": "上线后保障",
+					"hypercareDescription": "上线后最初几周发现的问题。"
+				},
+				"views": {
+					"plan": "计划",
+					"testExecution": "测试执行",
+					"testExecutionDescription": "按流程领域列出每个测试用例及其最新结果。",
+					"defects": "缺陷",
+					"cutoverRunbook": "切换作业手册",
+					"cutoverRunbookDescription": "按步骤顺序排列的切换步骤，包含时间和回退点。",
+					"hypercare": "上线后保障"
+				},
+				"taskTemplates": {
+					"testCase": {
+						"name": "测试用例",
+						"titlePattern": "测试：{title}",
+						"description": "**步骤：** \n1. \n\n**预期结果：** \n\n设置流程领域，并在每次执行后设置测试结果。"
+					},
+					"defect": {
+						"name": "缺陷",
+						"titlePattern": "缺陷：{title}",
+						"description": "**发生了什么：** \n**应有的结果：** \n\n设置严重程度和流程领域。"
+					},
+					"cutoverStep": {
+						"name": "切换步骤",
+						"titlePattern": "步骤：{title}",
+						"description": "设置步骤编号、计划开始时间和执行人。如果在此步骤之后切换仍可撤回，请勾选“回退点”。"
+					}
+				},
+				"subtasks": {
+					"stepsToReproduce": "写出复现步骤"
+				},
+				"rules": {
+					"s1": "S1 缺陷：紧急，明天到期，通知负责人",
+					"s1Message": "已记录 S1 缺陷：{{task.title}}",
+					"s2": "S2 缺陷：高优先级，3 天内到期",
+					"failedTest": "未通过的测试退回“待重测”",
+					"failedTestComment": "未通过的测试不能标记为完成。请先修复缺陷、重新执行测试，并将结果设为“通过”。",
+					"defect": "缺陷：索取复现步骤",
+					"late": "已逾期：通知负责人和主管",
+					"lateMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。请检查它是否会推迟上线日期。"
+				},
+				"pages": {
+					"goNoGo": {
+						"title": "上线/不上线标准",
+						"boundary": "此项目的用途",
+						"boundaryStarter": "本项目负责协调实施工作。系统本身在其自有工具中配置，库存、订单和货件也保留在其中。",
+						"criteria": "标准",
+						"whoDecides": "由谁决定",
+						"whoDecidesStarter": "写明负责上线/不上线决策的人员以及他们开会的时间。"
+					},
+					"rollback": {
+						"title": "回退触发条件与决策人",
+						"triggers": "触发条件",
+						"triggersStarter": "在上线前写下哪些情况会导致回退：例如货件错过截止时间、库存与 ERP 不符或对接失败。",
+						"owner": "决策人",
+						"ownerStarter": "由一位指定人员决定是否回退，并为每个班次指定一名后备人员。",
+						"steps": "如何回退"
+					},
+					"cutover": {
+						"title": "切换作业手册",
+						"freeze": "冻结日期",
+						"freezeStarter": "主数据和配置可以变更的最后一天。",
+						"itSteps": "系统步骤",
+						"itStepsStarter": "迁移数据，检查每个对接、打印机和扫描枪，然后确认系统已就绪。",
+						"opsSteps": "运营步骤",
+						"opsStepsStarter": "在旧系统中完成最后的交易、最终盘点、导入库存并与 ERP 对账，向每个班次做好交代。",
+						"communication": "沟通",
+						"communicationStarter": "告诉承运商、客户和顾客有哪些变化以及何时发生。"
+					},
+					"training": {
+						"title": "按角色的培训计划",
+						"byRole": "按角色",
+						"byRoleStarter": "针对每个角色：需要学什么、何时学以及由谁培训。安排多轮培训，而不是临近上线才集中一次。",
+						"superUsers": "关键用户",
+						"superUsersStarter": "在上线和上线后保障期间，每个班次至少有一名经过培训的关键用户。"
+					}
+				},
+				"recurring": {
+					"steering": "每周指导委员会会议",
+					"steeringDescription": "对照计划的进展、按严重程度统计的未关闭缺陷、风险以及需要做出的决策。",
+					"standUp": "上线后保障站会",
+					"standUpDescription": "按领域列出未解决的上线后保障问题、发货量与计划对比，以及今天需要决策的事项。"
+				},
+				"samples": {
+					"workshops": "流程设计研讨会",
+					"processMaps": "绘制收货、拣货和发运流程图",
+					"erpInterface": "构建 ERP 接口",
+					"printers": "设置标签打印机和扫描枪",
+					"testReceiving": "根据预先发货通知收货",
+					"testPicking": "拣选多行订单",
+					"testShipping": "发运并打印承运商标签",
+					"defect": "拣货单打印了两次",
+					"defectDescription": "在测试多行订单时发现。复现步骤见子任务。",
+					"mockConversion": "模拟数据转换",
+					"mockConversionDescription": "将物料、库位和库存导入测试系统，并核对总数。",
+					"superUsers": "培训关键用户",
+					"floorTraining": "培训每个班次",
+					"risk": "冷冻库通道的扫描信号覆盖",
+					"decision": "先从一个区域开始，再推广到其余区域",
+					"decisionDescription": "以低业务量分阶段启动，让大家在满负荷运行前先学会使用。",
+					"freeze": "冻结主数据和配置",
+					"goNoGo": "上线/不上线决策",
+					"goNoGoDescription": "查看上线/不上线标准页面。未关闭的 S1 和 S2 缺陷会阻塞此决策。",
+					"finalCount": "在旧系统中进行最终库存盘点",
+					"reconcile": "导入库存并与 ERP 对账",
+					"goLive": "正式上线"
+				}
+			},
+			"corrective-actions": {
+				"projectDescription": "每个需要长期解决的问题对应一个案例：客户投诉、重复出现的不合格、审核发现项和供应商问题。请在“参考”中关联不合格报告、投诉或零件编号。",
+				"statuses": {
+					"raised": "已提出",
+					"containment": "遏制",
+					"rootCause": "根本原因",
+					"correctiveAction": "纠正措施",
+					"preventRecurrence": "防止再发",
+					"effectivenessCheck": "有效性验证",
+					"notNeeded": "不需要"
+				},
+				"labels": {
+					"customer8d": "客户 8D"
+				},
+				"fields": {
+					"causeCategory": "根本原因类别",
+					"effectiveness": "有效性",
+					"reference": "参考"
+				},
+				"options": {
+					"source": {
+						"nonconformance": "不合格",
+						"complaint": "客户投诉",
+						"internalAudit": "内部审核",
+						"externalAudit": "外部审核",
+						"trend": "趋势"
+					},
+					"cause": {
+						"people": "人员",
+						"machine": "机器",
+						"method": "方法",
+						"material": "材料",
+						"measurement": "测量",
+						"environment": "环境"
+					},
+					"effectiveness": {
+						"notChecked": "未验证",
+						"effective": "有效",
+						"notEffective": "无效"
+					}
+				},
+				"views": {
+					"board": "纠正措施看板",
+					"bySource": "按来源",
+					"bySourceDescription": "按来源对每个案例分组，以发现反复出现的来源。",
+					"effectivenessChecks": "有效性验证",
+					"effectivenessChecksDescription": "等待证明整改有效的案例，按验证到期日显示。"
+				},
+				"taskTemplates": {
+					"eightD": {
+						"name": "8D 调查",
+						"titlePattern": "8D：{title}",
+						"description": "**一句话描述问题**\n\n\n**什么、哪里、何时、多少**\n\n\n**已采取的遏制措施**\n\n- [ ] 已找到并扣留可疑库存\n- [ ] 如客户受影响，已通知客户\n\n**根本原因**\n\n\n**整改措施及其有效性证明**\n\n\n**为防止再发所做的改变**\n\n"
+					},
+					"quick": {
+						"name": "快速纠正措施",
+						"description": "适用于原因明显、影响有限的小问题。如果原因不明、涉及客户或以前发生过，请使用 8D 调查。"
+					}
+				},
+				"subtasks": {
+					"d0": "D0：计划与应急响应",
+					"d1": "D1：组建团队",
+					"d2": "D2：用数据描述问题",
+					"d3": "D3：遏制问题",
+					"d4": "D4：找出根本原因",
+					"d5": "D5：选择整改措施并证明其有效",
+					"d6": "D6：实施整改措施",
+					"d7": "D7：改进体系以防止再发",
+					"d8": "D8：感谢团队",
+					"contain": "遏制问题",
+					"findCause": "找出原因",
+					"fix": "进行整改",
+					"checkItWorked": "检查整改是否有效"
+				},
+				"rules": {
+					"customer8d": "客户 8D：一天内完成遏制",
+					"confirmContainment": "向客户确认遏制措施",
+					"customer8dMessage": "{{task.key}} 是客户 8D。遏制措施明天到期。",
+					"preventRecurrence": "防止再发：更新文件",
+					"updatePfmea": "更新过程 FMEA",
+					"updateControlPlan": "更新控制计划",
+					"updateInstruction": "更新作业指导书并重新培训",
+					"checkSimilar": "检查类似产品和产线",
+					"effectivenessCheck": "30 天后进行有效性验证",
+					"effectivenessComment": "有效性验证于 {{task.dueDate}} 到期。请附上表明问题未再出现的数据，然后设置“有效性”。",
+					"noCloseWithoutCheck": "整改确认前不得关闭",
+					"reopenedComment": "已重新打开：有效性未确认。数据表明整改有效后，请将“有效性”设为“有效”。",
+					"overdue": "案例逾期时通知负责人和主管",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"pages": {
+					"howWeRun": {
+						"title": "我们如何开展 8D",
+						"whenToOpen": "何时立案",
+						"whenToOpenStarter": "需要长期解决的客户投诉、重复出现的不合格、审核发现项、安全问题和供应商问题。原因明显的一次性问题可以使用快速纠正措施。",
+						"stages": "各个阶段",
+						"stagesStarter": "已提出 → 遏制（D0–D3）→ 根本原因（D4）→ 纠正措施（D5–D6）→ 防止再发（D7）→ 有效性验证 → 已关闭（D8）。",
+						"closing": "关闭案例",
+						"closingStarter": "只有当“有效性”为“有效”且已附上数据时才能关闭。未满足条件就关闭的案例会退回到“根本原因”。"
+					},
+					"tools": {
+						"title": "根本原因分析工具",
+						"fiveWhys": "5 Why 分析",
+						"fiveWhysStarter": "问问题为什么会发生，再问那又为什么会发生，直到找到可以整改的原因。为每个答案写下证据。",
+						"isIsNot": "是 / 不是分析",
+						"isIsNotStarter": "什么、哪里、何时、多少：问题是什么，以及它可能是但实际不是什么。两者的差异会指向原因。",
+						"causeMap": "原因图",
+						"causeMapStarter": "使用“原因图”白板，按人员、机器、方法、材料、测量和环境收集可能的原因。"
+					}
+				},
+				"pageTemplates": {
+					"report": {
+						"name": "8D 报告",
+						"problemStarter": "什么、哪里、何时、多少，以及是如何发现的："
+					}
+				},
+				"boards": {
+					"causeMap": "原因图"
+				},
+				"recurring": {
+					"monthlyReview": "每月纠正措施评审",
+					"monthlyReviewDescription": "- [ ] 逐一查看未结案例及其截止日期\n- [ ] 检查到期的有效性验证\n- [ ] 升级处理停滞的案例",
+					"trendReview": "每季度不合格趋势评审",
+					"trendReviewDescription": "- [ ] 查看反复出现的来源和根本原因类别\n- [ ] 对需要长期解决的趋势立案"
+				},
+				"samples": {
+					"harness": "线束 4471 上的连接器松动",
+					"harnessDescription": "客户在来料检验时发现三条线束的连接器松动。在遏制措施确认之前，扣留批次 4471-22 至 4471-24 的所有线束。",
+					"harnessReference": "投诉 2026-118，零件 4471-B",
+					"burrs": "2 号线机加工支架有毛刺",
+					"burrsReference": "不合格报告 0412",
+					"coating": "供应商涂层厚度低于图纸要求",
+					"misprints": "包装时标签打印错误，本季度第三次",
+					"misprintsDescription": "标签模板已经修复过两次。这一次要改变标签模板的审批方式，使问题不再出现。",
+					"torque": "夹具螺栓未使用经校准的扳手检查",
+					"scratches": "运输后面板有划痕"
+				}
+			},
+			"nonconformance": {
+				"projectDescription": "每个不合格零件、批次或交货对应一个任务。库存数量和过账保留在你的 ERP 或 WMS 中；本项目跟踪处置决定以及由谁做出。",
+				"statuses": {
+					"reported": "已报告",
+					"contained": "已遏制",
+					"materialReview": "物料评审",
+					"disposition": "处置中",
+					"void": "作废"
+				},
+				"labels": {
+					"incoming": "来料",
+					"customerReturn": "客户退货"
+				},
+				"fields": {
+					"partAndLot": "零件和批次",
+					"defectType": "缺陷类型",
+					"disposition": "处置",
+					"quantityHeld": "扣留数量"
+				},
+				"options": {
+					"defect": {
+						"dimensional": "尺寸",
+						"cosmetic": "外观",
+						"material": "材料",
+						"functional": "功能",
+						"documentation": "文件",
+						"packaging": "包装"
+					},
+					"disposition": {
+						"notDecided": "未决定",
+						"useAsIs": "照用（让步接收）",
+						"rework": "返工",
+						"repair": "返修",
+						"returnToSupplier": "退回供应商",
+						"scrap": "报废",
+						"regrade": "降级"
+					}
+				},
+				"views": {
+					"board": "不合格看板",
+					"materialReview": "物料评审队列",
+					"materialReviewDescription": "等待物料评审会议的报告，最严重的排在最前。",
+					"defectsByType": "按类型统计缺陷",
+					"defectsByTypeDescription": "按缺陷类型对每份报告分组。如需帕累托图，请在“分析”中对“缺陷类型”作图。",
+					"heldStock": "扣留库存",
+					"heldStockDescription": "未结报告及其被扣留的零件、批次和数量。"
+				},
+				"taskTemplates": {
+					"report": {
+						"name": "不合格报告",
+						"titlePattern": "不合格报告：{title}",
+						"description": "**问题是什么**\n\n\n**要求（图纸、规范或标准）**\n\n\n**在哪里发现**\n\n\n**遏制**\n\n- [ ] 可疑库存已贴标识并移至扣留区\n- [ ] 已检查在制品和成品库存"
+					},
+					"incoming": {
+						"name": "来料问题",
+						"titlePattern": "来料：{title}",
+						"description": "适用于来料检验不合格的交货。请注明采购订单和送货单。"
+					}
+				},
+				"subtasks": {
+					"holdLot": "扣留该批次并贴上标识",
+					"tellPurchasing": "通知采购部门",
+					"askSupplier": "要求供应商回复"
+				},
+				"rules": {
+					"critical": "严重缺陷：一天内隔离",
+					"quarantine": "隔离并标识所有可疑库存",
+					"criticalMessage": "严重不合格 {{task.key}}：{{task.title}}",
+					"engineeringApproval": "照用或返修需要记录批准",
+					"recordApproval": "已记录工程批准（姓名、日期、理由）",
+					"approvalMessage": "{{task.key}} 的处置需要工程批准。",
+					"supplierReturn": "退回供应商：要求其采取纠正措施",
+					"supplierRequest": "发出供应商纠正措施要求",
+					"repeat": "重复问题：创建纠正措施",
+					"repeatComment": "此问题以前发生过。请在纠正措施项目中立案，并在此关联。",
+					"repeatMessage": "{{task.key}} 是重复出现的不合格。",
+					"overdue": "报告逾期时通知负责人",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"form": {
+					"title": "报告不合格零件",
+					"intro": "发现不符合要求的零件、材料或交货？请先贴上标识，移至扣留区，然后在这里告诉我们。你不需要账户。",
+					"confirmation": "谢谢。质量部门会在一个工作日内查看你的报告。"
+				},
+				"pages": {
+					"howToReport": {
+						"title": "如何报告和标识不合格物料",
+						"tagIt": "1. 停止并贴标识",
+						"tagItStarter": "在零件、料箱或托盘上挂扣留标签，并移至扣留区。在处置决定允许之前，绝不能让已标识的库存回到流程中。",
+						"reportIt": "2. 报告",
+						"reportItStarter": "使用请求表单：零件和批次、问题是什么、在哪里发现、扣留了多少。照片很有帮助；请将其附到任务中。",
+						"nextStarter": "质量部门进行遏制，物料评审决定如何处理，然后执行处置并关闭。"
+					},
+					"dispositions": {
+						"title": "谁可以批准哪种处置",
+						"matrix": "批准矩阵",
+						"matrixStarter": "按图纸返工：质量 · 返修、照用或降级：工程和质量 · 退回供应商：质量和采购 · 报废：质量，超出你的权限额度时还需财务",
+						"recording": "记录决定",
+						"recordingStarter": "关闭报告前，在批准子任务中写明批准人、时间和理由。"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "每周物料评审会议",
+					"weeklyReviewDescription": "- [ ] 逐一查看物料评审队列\n- [ ] 为每份报告决定处置方式\n- [ ] 检查扣留超过一周的库存"
+				},
+				"samples": {
+					"bore": "壳体内孔直径超差",
+					"boreDescription": "在第 30 道工序后的过程检验中发现。量具已检查，处于校准有效期内。",
+					"borePart": "壳体 2210-C，批次 26-0412",
+					"resin": "到货时树脂袋破损受潮",
+					"resinPart": "树脂 PA66，批次 7781",
+					"paint": "盖板上有流漆",
+					"paintPart": "盖板 118，批次 26-0398",
+					"return": "客户退货：开关按下没有咔嗒声",
+					"returnPart": "开关组件 55-A，批次 26-0350",
+					"cert": "棒料缺少材质证明",
+					"certPart": "棒料 42CrMo4，炉号 9921"
+				}
+			},
+			"engineering-change": {
+				"projectDescription": "每项工程变更对应一个任务，从申请直到生效之日。已发放的版本和物料清单保留在你的 PLM 或 ERP 中；本项目跟踪决策、工作以及已通知的人员。",
+				"statuses": {
+					"deferred": "已推迟",
+					"classifying": "分类中",
+					"impactReview": "影响评审",
+					"changeBoard": "变更委员会",
+					"implementing": "实施中",
+					"released": "已发放",
+					"effective": "已生效",
+					"rejected": "已驳回"
+				},
+				"labels": {
+					"temporaryDeviation": "临时偏离"
+				},
+				"fields": {
+					"reason": "变更原因",
+					"changeClass": "变更等级",
+					"effectivity": "生效方式",
+					"oldStock": "旧库存",
+					"affectedItems": "受影响物料"
+				},
+				"options": {
+					"reason": {
+						"quality": "质量问题",
+						"customer": "客户要求",
+						"regulatory": "法规",
+						"obsolescence": "供应商原因或零件停产",
+						"improvement": "设计改进"
+					},
+					"changeClass": {
+						"customerNotifiable": "必须通知客户"
+					},
+					"effectivity": {
+						"onDate": "在指定日期",
+						"fromSerial": "从某个序列号起",
+						"fromLot": "从某个批次起",
+						"useUpOldStock": "旧库存用完时",
+						"immediately": "立即"
+					},
+					"oldStock": {
+						"useUp": "用完",
+						"rework": "返工",
+						"scrap": "报废",
+						"returnToSupplier": "退回供应商"
+					}
+				},
+				"views": {
+					"board": "变更看板",
+					"waitingForBoard": "等待委员会审议",
+					"waitingForBoardDescription": "列入下一次变更委员会议程的变更，按等级分组。",
+					"cutInCalendar": "切入日历",
+					"cutInCalendarDescription": "正在实施或已发放的变更，显示在其切入日。",
+					"changeLog": "变更日志",
+					"changeLogDescription": "每项变更及其原因、等级、生效方式和受影响物料。"
+				},
+				"taskTemplates": {
+					"request": {
+						"name": "工程变更申请",
+						"titlePattern": "变更：{title}",
+						"description": "**需要改变什么**\n\n\n**原因**\n\n\n**受影响物料（零件编号，原版本 → 新版本）**\n\n\n**影响**\n\n- [ ] 成本\n- [ ] 工装和夹具\n- [ ] 现有库存和在途订单\n- [ ] 供应商\n- [ ] 需要客户批准\n- [ ] 安全和法规"
+					},
+					"deviation": {
+						"name": "临时偏离",
+						"titlePattern": "偏离：{title}",
+						"description": "在一定时间或数量范围内，允许不按图纸生产。请写明涵盖的数量、批次或截止日期，以及为何可以接受。"
+					}
+				},
+				"rules": {
+					"classify": "新申请：进行分类",
+					"classifyTask": "对变更进行分类，并决定是否需要委员会评审",
+					"boardDecision": "重大变更需要记录委员会决定",
+					"recordDecision": "记录委员会的决定及批准人",
+					"boardMessage": "{{task.key}} 已列入变更委员会议程。",
+					"implementation": "实施中：更新变更涉及的所有内容",
+					"updateDrawing": "更新图纸",
+					"updateBom": "更新物料清单",
+					"updateRouting": "更新工艺路线",
+					"updateInstruction": "更新作业指导书",
+					"updateControlPlan": "更新控制计划和过程 FMEA",
+					"tellSuppliers": "通知受影响的供应商",
+					"markOldStock": "标识或移走旧库存",
+					"trainOperators": "培训操作员",
+					"customerApproval": "发放前需要客户批准",
+					"attachApproval": "发放前附上客户批准",
+					"released": "已发放：发送变更通知",
+					"noticeComment": "变更通知：自 {{task.dueDate}} 起，生产、采购、质量和仓库按新版本生产、采购和存储。",
+					"noticeMessage": "{{task.key}} {{task.title}} 已发放。",
+					"emergency": "紧急变更需优先处理"
+				},
+				"form": {
+					"title": "申请工程变更",
+					"intro": "请描述需要改变什么、原因以及涉及哪些零件编号。工程部门会在一周内对每项申请进行分类。",
+					"confirmation": "谢谢。工程部门会对你的申请进行分类，并告知后续安排。"
+				},
+				"pages": {
+					"classification": {
+						"title": "变更分类指南",
+						"minor": "轻微",
+						"minorStarter": "对装配、外形、功能、安全或客户均无影响。由工程部门批准，无需委员会。",
+						"major": "重大",
+						"majorStarter": "影响装配、外形或功能、成本、工装、库存或供应商。由变更委员会决定。",
+						"customer": "必须通知客户",
+						"customerStarter": "客户协议中规定需经其批准的任何变更。发放前须取得书面批准。",
+						"effectivity": "选择生效方式",
+						"effectivityStarter": "说明变更何时切入：在指定日期、从某个序列号或批次起、旧库存用完时，或立即。将任务的截止日期设为切入日。"
+					},
+					"charter": {
+						"title": "变更委员会章程与批准矩阵",
+						"members": "成员",
+						"membersStarter": "工程、质量、生产、采购和计划。每个部门指定一名代理人。",
+						"matrix": "谁批准什么",
+						"matrixStarter": "轻微：工程 · 重大：变更委员会 · 必须通知客户：变更委员会和客户 · 紧急：工程和质量立即批准，委员会在下次会议确认",
+						"meeting": "会议",
+						"meetingStarter": "每周一次，以“等待委员会审议”视图作为议程。"
+					},
+					"distribution": {
+						"title": "变更通知分发名单",
+						"who": "谁会收到变更通知",
+						"whoStarter": "生产 · 采购 · 质量 · 仓库 · 计划 · 客户服务 · 受影响的供应商"
+					}
+				},
+				"boards": {
+					"process": "我们的变更流程"
+				},
+				"recurring": {
+					"boardMeeting": "每周变更委员会会议",
+					"boardMeetingDescription": "- [ ] 逐一查看“等待委员会审议”视图\n- [ ] 记录每项决定及批准人\n- [ ] 检查本周切入的变更"
+				},
+				"samples": {
+					"bracket": "加厚支架壁厚以防开裂",
+					"bracketDescription": "市场退货显示折弯处有裂纹。建议：壁厚从 2.0 mm 增加到 2.5 mm，并使用新的折弯模具。",
+					"bracketItems": "BR-2201 C 版 → D 版",
+					"fastener": "更换侧盖上已停产的紧固件",
+					"fastenerItems": "FS-0880 → FS-0912",
+					"label": "客户要求的新标签版式",
+					"guard": "在传动皮带上加装防护罩",
+					"packaging": "壳体改用可回收周转箱"
+				}
+			},
+			"product-launch": {
+				"projectDescription": "每次产品上市对应一个项目。阶段是模块，关口是时间线上的里程碑，每项交付物都是一个关联了证据的任务。",
+				"anchor": {
+					"label": "上市日期",
+					"hint": "开始量产的日期。示例计划中的关口和交付物从该日期倒推。"
+				},
+				"modules": {
+					"preparation": "准备",
+					"plan": "1 计划和确定项目",
+					"design": "2 产品设计",
+					"process": "3 过程设计",
+					"validation": "4 产品和过程确认",
+					"launch": "5 上市与反馈"
+				},
+				"statuses": {
+					"customerReview": "客户审核中",
+					"notApplicable": "不适用"
+				},
+				"labels": {
+					"gate": "关口",
+					"safetyCharacteristic": "安全特性"
+				},
+				"fields": {
+					"deliverable": "交付物",
+					"partRevision": "零件和版本",
+					"gateDecision": "关口决策",
+					"ppapLevel": "PPAP 等级",
+					"evidence": "证据链接"
+				},
+				"options": {
+					"deliverable": {
+						"dfmea": "设计 FMEA",
+						"designVerification": "设计验证",
+						"specialCharacteristics": "特殊特性",
+						"processFlow": "过程流程图",
+						"pfmea": "过程 FMEA",
+						"controlPlan": "控制计划",
+						"msa": "测量系统分析",
+						"capability": "能力研究",
+						"packaging": "包装",
+						"ppap": "生产件批准文件（PPAP）",
+						"firstArticle": "首件检验",
+						"runAtRate": "按节拍生产验证"
+					},
+					"gate": {
+						"pending": "待定",
+						"go": "通过",
+						"goConditions": "有条件通过",
+						"recycle": "返回重做",
+						"stop": "终止"
+					},
+					"level": {
+						"one": "等级 1",
+						"two": "等级 2",
+						"three": "等级 3",
+						"four": "等级 4",
+						"five": "等级 5"
+					}
+				},
+				"views": {
+					"timeline": "上市时间线",
+					"timelineDescription": "按阶段在时间线上显示关口和交付物。",
+					"byPhase": "按阶段查看交付物",
+					"byPhaseDescription": "按阶段列出每项交付物及其零件版本和证据链接。",
+					"inCustomerReview": "客户审核中",
+					"gateCalendar": "关口日历",
+					"gateCalendarDescription": "即将进行的关口评审。"
+				},
+				"taskTemplates": {
+					"ppap": {
+						"name": "生产件批准文件（PPAP）",
+						"titlePattern": "零件批准：{title}",
+						"description": "每个要素一个子任务。客户不要求的要素按“不需要”关闭，并在每个子任务中关联证据。请先确认提交等级和客户自身的要求。"
+					},
+					"firstArticle": {
+						"name": "首件检验",
+						"titlePattern": "首件：{title}",
+						"description": "对照图纸的每一项要求检验第一个量产零件并记录结果。在“证据链接”中关联标注气泡的图纸和填好的表格。"
+					},
+					"gateReview": {
+						"name": "关口评审",
+						"titlePattern": "关口评审：{title}",
+						"description": "**本关口的标准**\n\n- [ ] 本关口前到期的交付物已获批准\n- [ ] 未关闭的风险都有负责人\n- [ ] 预算和进度仍然可行\n- [ ] 已满足客户要求\n\n**决策**：通过、有条件通过、返回重做或终止。设置“关口决策”并撰写会议纪要。"
+					}
+				},
+				"ppap": {
+					"designRecords": "设计记录",
+					"changeDocuments": "工程变更文件",
+					"customerApproval": "客户工程批准",
+					"dfmea": "设计 FMEA",
+					"processFlow": "过程流程图",
+					"pfmea": "过程 FMEA",
+					"controlPlan": "控制计划",
+					"msa": "测量系统分析研究",
+					"dimensional": "尺寸结果",
+					"materialTests": "材料和性能试验结果",
+					"initialStudies": "初始过程研究",
+					"labDocs": "合格实验室文件",
+					"appearance": "外观批准",
+					"sampleParts": "生产件样品",
+					"masterSample": "标准样品",
+					"checkingAids": "检具",
+					"customerRequirements": "客户特殊要求",
+					"warrant": "零件提交保证书"
+				},
+				"firstArticle": {
+					"balloon": "在图纸上标注气泡",
+					"partAccountability": "零件编号核对",
+					"productAccountability": "产品核对：材料、特殊过程和试验",
+					"characteristics": "特性核对：测量每一项要求",
+					"certificates": "收集材料和特殊过程证书",
+					"functionalTests": "进行功能测试",
+					"dispositions": "处置任何不合格特性"
+				},
+				"rules": {
+					"customerReview": "客户审核：10 天内答复",
+					"customerReviewComment": "已发送给客户。其答复截止日期为 {{task.dueDate}}。",
+					"late": "交付物逾期时通知负责人和主管",
+					"lateMessage": "{{task.key}} {{task.title}} 已逾期，可能会推迟上市。",
+					"conditions": "有条件通过：跟踪每个条件",
+					"trackConditions": "将每个条件作为单独的任务跟踪",
+					"gateMinutes": "关口需要会议纪要",
+					"writeMinutes": "撰写关口会议纪要"
+				},
+				"pages": {
+					"charter": {
+						"title": "上市章程",
+						"customer": "客户及其要求",
+						"customerStarter": "客户是谁、零件编号、产量以及任何客户特殊要求。",
+						"timelineStarter": "上市日期、各关口日期以及客户自己的里程碑。"
+					},
+					"gates": {
+						"title": "关口标准",
+						"g0": "关口 0：上市获批",
+						"g0Starter": "商业论证、团队和进度计划已达成一致。",
+						"g1": "关口 1：计划和概念获批",
+						"g1Starter": "需求、目标和初始物料清单已达成一致。",
+						"g2": "关口 2：设计冻结",
+						"g2Starter": "设计 FMEA 已完成，特殊特性已达成一致，图纸已发放。",
+						"g3": "关口 3：过程就绪",
+						"g3Starter": "过程流程图、过程 FMEA 和试生产控制计划已完成，工装已订购。",
+						"g4": "关口 4：准备上市",
+						"g4Starter": "零件已获批准，按节拍生产验证已通过，量产控制计划已到位。",
+						"g5": "关口 5：上市回顾",
+						"g5Starter": "已回顾量产最初几个月的情况，未解决的问题已关闭，经验教训已记录。"
+					},
+					"lessons": {
+						"title": "经验教训"
+					}
+				},
+				"pageTemplates": {
+					"minutes": {
+						"name": "关口评审会议纪要",
+						"attendees": "与会人员",
+						"criteria": "已检查的标准",
+						"decision": "决策",
+						"decisionStarter": "通过 · 有条件通过 · 返回重做 · 终止",
+						"conditions": "条件和负责人"
+					}
+				},
+				"recurring": {
+					"teamMeeting": "每周上市团队会议",
+					"teamMeetingDescription": "- [ ] 逐一查看逾期和有风险的交付物\n- [ ] 检查下一个关口的标准\n- [ ] 商定每周进展通报"
+				},
+				"samples": {
+					"g0": "关口 0：上市获批",
+					"charter": "撰写上市章程和进度计划",
+					"g1": "关口 1：计划和概念获批",
+					"dfmea": "壳体的设计 FMEA",
+					"housingRevision": "壳体 3300，A 版",
+					"special": "与客户商定特殊特性",
+					"g2": "关口 2：设计冻结",
+					"pfmea": "注塑和装配的过程 FMEA",
+					"controlPlan": "试生产控制计划",
+					"g3": "关口 3：过程就绪",
+					"msa": "关键尺寸的量具研究",
+					"firstArticle": "T1 模具零件的首件检验",
+					"ppap": "向客户提交生产件批准文件",
+					"runAtRate": "在生产线上进行按节拍生产验证",
+					"g4": "关口 4：准备上市",
+					"g5": "关口 5：上市回顾"
+				}
+			},
+			"maintenance": {
+				"projectDescription": "每项工作对应一个任务：一次故障、一个维修请求或一轮计划保养。当这个看板不再够用时，资产履历、备件库存和基于计数器的保养应放到专门的维护系统中。",
+				"statuses": {
+					"waitingOnParts": "等待备件或承包商",
+					"wontFix": "不予修复"
+				},
+				"labels": {
+					"breakdown": "故障",
+					"planned": "计划性",
+					"contractor": "承包商"
+				},
+				"fields": {
+					"assetOrArea": "资产或区域",
+					"problemType": "问题类型",
+					"productionStopped": "生产已停止",
+					"downtimeMinutes": "停机分钟数",
+					"partsUsed": "使用的备件"
+				},
+				"options": {
+					"problem": {
+						"mechanical": "机械",
+						"electrical": "电气",
+						"fluidPower": "液压或气动",
+						"controls": "控制系统",
+						"battery": "电池或充电器",
+						"door": "门或装卸平台调节板",
+						"building": "建筑与公用设施"
+					}
+				},
+				"views": {
+					"lineDown": "当前停线",
+					"lineDownDescription": "仍未完成的紧急工作：停线和安全问题。",
+					"planned": "计划保养",
+					"plannedDescription": "按到期日显示的计划巡检和工作。",
+					"assetHistory": "资产履历",
+					"assetHistoryDescription": "按资产或区域列出每项工作，包括问题类型、停机时间和使用的备件。"
+				},
+				"taskTemplates": {
+					"breakdown": {
+						"name": "故障维修",
+						"titlePattern": "故障：{title}",
+						"description": "**资产或区域**\n\n\n**发生了什么**\n\n\n**生产是否已停止？** 设置“生产已停止”，并在恢复运行后记录停机分钟数。"
+					},
+					"plannedJob": {
+						"name": "计划保养工作",
+						"titlePattern": "计划：{title}",
+						"description": "一项从到期日起每月在工作日重复的工作，每次都会重新开始其检查清单。如需调整频率，请修改任务上的重复设置。"
+					},
+					"truckDefect": {
+						"name": "叉车点检不合格",
+						"titlePattern": "叉车缺陷：{title}",
+						"description": "每日叉车点检发现问题。请停用该叉车并挂牌，直到有资质的人员修好为止。\n\n- [ ] 叉车已挂牌停用\n- [ ] 已修复\n- [ ] 恢复使用前已检查"
+					}
+				},
+				"subtasks": {
+					"makeSafe": "确保安全并上锁",
+					"diagnose": "查找故障",
+					"repair": "维修",
+					"testAndHandBack": "测试并交还生产",
+					"recordPartsAndDowntime": "记录使用的备件和停机分钟数",
+					"isolate": "隔离能源并上锁",
+					"doTheJob": "执行工作",
+					"recordFindings": "记录发现的情况和使用的备件",
+					"clean": "清洁",
+					"inspect": "检查磨损、泄漏和松动部件",
+					"lubricate": "润滑",
+					"reportProblems": "将发现的任何问题作为新请求上报"
+				},
+				"rules": {
+					"productionStopped": "生产已停止：紧急，当天到期",
+					"productionStoppedMessage": "生产已停止：{{task.key}} {{task.title}}",
+					"safety": "安全问题：紧急，当天到期",
+					"safetyMessage": "已报告安全问题：{{task.key}} {{task.title}}",
+					"high": "高优先级：两天内到期",
+					"fiveWhys": "故障以 5 Why 分析收尾",
+					"writeFiveWhys": "如果生产停止，请写一份简短的 5 Why 分析",
+					"overdue": "工作逾期时通知技术员",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"form": {
+					"title": "报告机器或建筑问题",
+					"intro": "告诉我们是哪台机器或哪个区域、出了什么问题，以及生产是否已停止。你不需要账户。遇到紧急情况，请先确保安全并致电维修主管。",
+					"confirmation": "谢谢。维修部门已收到你的报告。停线和安全问题会立即处理。"
+				},
+				"pages": {
+					"priorities": {
+						"title": "优先级与响应目标",
+						"targets": "响应目标",
+						"targetsStarter": "生产停止或安全问题：当天，紧急 · 高：两天内 · 中：一周内 · 低：在计划工作允许时",
+						"reporting": "如何报告问题",
+						"reportingStarter": "使用请求表单，或使用“故障维修”模板添加任务。请按现场标识的名称写明资产或区域。",
+						"whenToMove": "何时改用维护管理系统",
+						"whenToMoveStarter": "此看板适合中小型场地。当很多技术员需要离线工作，或你需要备件库存和成本、基于计数器或状态的保养，或需要将完整资产履历作为正式记录保存时，请改用维护管理系统。"
+					},
+					"register": {
+						"title": "计划保养台账",
+						"howToUse": "使用方法",
+						"howToUseStarter": "每项计划工作一行。看板上的重复任务负责提醒；此页面让你一眼看清整个计划。",
+						"list": "计划工作",
+						"listStarter": "| 资产 | 任务 | 频率 | 上次完成 | 下次到期 | 执行人 |\n| --- | --- | --- | --- | --- | --- |\n| 1 号线 | 清洁、检查、润滑 | 每个工作日 | | | |\n| 空压机 | 空压机检查 | 每周 | | | |\n| 电池充电器 | 充电器检查 | 每月 | | | |\n| 装卸平台调节板 | 保养 | 每 3 个月 | | | |\n| 货架 | 货架检查 | 每年 | | | |"
+					},
+					"lockout": {
+						"title": "上锁挂牌优先",
+						"notAPermit": "此看板不是作业许可",
+						"notAPermitStarter": "此看板上的任务绝不代表可以在带电设备上作业，也不是作业许可证。每项工作都必须遵守你所在场地的上锁挂牌和作业许可程序。",
+						"beforeWork": "开始任何工作之前",
+						"beforeWorkStarter": "- [ ] 通知区域负责人\n- [ ] 隔离并锁定每一个能量源\n- [ ] 尝试启动以确认已断电\n- [ ] 工作完成后才装回防护罩并取下你的锁"
+					}
+				},
+				"recurring": {
+					"cilRound": "清洁、检查和润滑巡检",
+					"cilRoundDescription": "每个工作日的日常巡检。逐项勾选；发现的任何问题都作为新请求上报。",
+					"compressor": "每周空压机检查",
+					"compressorDescription": "- [ ] 排放冷凝水\n- [ ] 检查油位\n- [ ] 听是否有泄漏\n- [ ] 记录运行小时数",
+					"compressorAsset": "空压机",
+					"chargers": "每月电池充电器检查",
+					"chargersDescription": "- [ ] 检查电缆和插头是否损坏\n- [ ] 检查充电区是否畅通且通风\n- [ ] 记录任何充不进电的电池",
+					"chargersAsset": "电池充电区",
+					"dockLevellers": "每季度装卸平台调节板保养",
+					"dockLevellersDescription": "预约承包商，如果你具备资质也可以自行完成。在任务中记录工作内容和备件。",
+					"dockLevellersAsset": "装卸平台调节板",
+					"racking": "每年货架检查",
+					"rackingDescription": "由有能力的人员对托盘货架进行全面检查。将损坏的立柱和横梁作为紧急安全请求上报。",
+					"rackingAsset": "托盘货架"
+				},
+				"samples": {
+					"press": "4 号冲压机液压失压",
+					"pressDescription": "冲压机在循环中途停止。一个软管接头在漏油。",
+					"pressAsset": "4 号冲压机",
+					"forklift": "07 号叉车刹车发软",
+					"forkliftAsset": "07 号叉车",
+					"door": "12 号装卸门关不严",
+					"doorAsset": "12 号装卸门",
+					"lights": "C 通道上方有两盏灯不亮",
+					"lightsAsset": "C 通道",
+					"conveyor": "2 号线输送机电机跳闸",
+					"conveyorAsset": "2 号线输送机",
+					"conveyorParts": "电机接触器，1 个"
+				}
+			},
+			"tier-meetings": {
+				"projectDescription": "每个在层级会议上提出的问题对应一个任务，另加每日会议本身。生产和仓库数据保留在你自己的系统中；此看板记录行动项及其负责人。",
+				"statuses": {
+					"raised": "已提出",
+					"waitingForHelp": "等待支援",
+					"notNeeded": "无需处理"
+				},
+				"labels": {
+					"tier1": "一级",
+					"tier2": "二级",
+					"tier3": "三级"
+				},
+				"fields": {
+					"category": "类别",
+					"lineOrArea": "产线或区域",
+					"helpFrom": "需要谁支援",
+					"countermeasure": "对策"
+				},
+				"options": {
+					"category": {
+						"safety": "安全",
+						"quality": "质量",
+						"delivery": "交付",
+						"cost": "成本",
+						"people": "人员"
+					},
+					"help": {
+						"maintenance": "维护",
+						"quality": "质量",
+						"engineering": "工程",
+						"planning": "计划",
+						"warehouse": "仓库"
+					}
+				},
+				"views": {
+					"tierBoard": "层级看板",
+					"tierBoardDescription": "未解决的问题按层级分列，最紧急的在前。",
+					"escalated": "已升级",
+					"escalatedDescription": "已升级到二级或三级的未解决问题，最早的在前。",
+					"bySqdcp": "按类别",
+					"bySqdcpDescription": "所有问题按安全、质量、交付、成本和人员分组，并显示其区域、可提供支援的人和对策。",
+					"meetings": "会议",
+					"meetingsDescription": "每日层级会议、交接班和每周评审，按日期排列。"
+				},
+				"taskTemplates": {
+					"issue": {
+						"name": "层级会议上提出的问题",
+						"titlePattern": "{title}",
+						"description": "**问题是什么？**\n\n\n**在哪里？** 设置“产线或区域”和“类别”。\n\n**我们需要什么？** 如果本层级无法解决，请设置“需要谁支援”。\n\n**对策：** 问题解决后写下所采取的措施。"
+					},
+					"handover": {
+						"name": "交接班",
+						"titlePattern": "交接班：{title}",
+						"description": "在用“交接班”模板创建的页面上写下交接内容，在此处链接它，并在离开前与下一班班长一起过一遍。"
+					}
+				},
+				"subtasks": {
+					"safety": "安全：自上次会议以来的事故、未遂事件和隐患",
+					"quality": "质量：缺陷、扣留和投诉",
+					"delivery": "交付：产量或订单与计划对比",
+					"cost": "成本：报废、停机和加班",
+					"people": "人员：出勤、顶岗和培训",
+					"actions": "评审未完成的行动项并提出新问题"
+				},
+				"rules": {
+					"dueTomorrow": "新问题的截止日期为第二天",
+					"toTier2": "一个班次内无人处理：升至二级",
+					"toTier2Comment": "一个班次内无人开始处理，因此已升至二级。",
+					"toTier2Message": "{{task.key}} {{task.title}} 已升至二级：一个班次内无人处理。",
+					"toTier3": "一天内无人处理：升至三级",
+					"toTier3Comment": "一天内无人开始处理，因此已升至三级。",
+					"toTier3Message": "{{task.key}} {{task.title}} 已升至三级：一天内无人处理。",
+					"urgentNotPickedUp": "紧急问题等待一小时后提醒班组长",
+					"urgentNotPickedUpMessage": "{{task.key}} {{task.title}} 是紧急问题，已经一小时无人处理。",
+					"safety": "安全问题：紧急，今天截止",
+					"safetyMessage": "有人提出了安全问题：{{task.key}} {{task.title}}",
+					"handover": "每个工作日 14:00 创建交接班",
+					"handoverTitle": "交接班 {{today}}",
+					"handoverDescription": "在用“交接班”模板创建的页面上写下即将结束班次的交接内容，然后与下一班班长一起过一遍。请将此规则的时间改为你的换班时间，并为每个班次复制一份。",
+					"overdue": "行动项逾期时通知负责人和班组长",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"pages": {
+					"howWeMeet": {
+						"title": "我们的层级会议如何运作",
+						"tiers": "层级与时间",
+						"tiersStarter": "一级：每条产线或每个区域，班次开始时，10 分钟 · 二级：部门或价值流，在一级之后，15 分钟 · 三级：工厂领导，上午过半时，15 分钟 · 每周评审：重复问题和升级事项。小型工厂可以只用两个层级。",
+						"escalation": "问题如何逐级上升",
+						"escalationStarter": "用“一级”标签提出问题。如果一个班次内无人开始处理，它会升至二级，一天后升至三级；每次都会通知班组长。等待一小时的紧急问题会提醒班组长和负责人。请在项目的自动化规则中修改分钟数，使其符合你自己的升级时限。",
+						"screens": "墙面屏幕与交接记录",
+						"screensStarter": "要在会议点的屏幕上显示层级看板，请在“看板大屏”下为此项目创建一个看板大屏，并添加“层级看板”和“已升级”视图。要起草交接记录，管理员可以把“交接班”AI 智能体添加到此项目；它只汇报已记录的内容，并在分享前由人工检查。"
+					},
+					"measures": {
+						"title": "安全、质量、交付、成本和人员指标",
+						"howToUse": "使用方法",
+						"howToUseStarter": "为每个层级的每个类别商定一到两个指标，并注明目标和数据来源。在每次会议开始时宣读这些指标；红色指标背后的问题会成为任务。",
+						"list": "指标",
+						"listStarter": "| 类别 | 指标 | 目标 | 来源 | 层级 |\n| --- | --- | --- | --- | --- |\n| 安全 | 距上次工伤的天数 | | | 1 |\n| 质量 | 本班次的缺陷或扣留 | | | 1 |\n| 交付 | 产量或订单与计划对比 | | | 1 |\n| 成本 | 报废和停机分钟数 | | | 2 |\n| 人员 | 出勤和顶岗 | | | 2 |"
+					}
+				},
+				"pageTemplates": {
+					"handover": {
+						"name": "交接班",
+						"output": "产量与计划对比",
+						"safety": "安全：事故、未遂事件和隐患",
+						"quality": "质量扣留与缺陷",
+						"equipment": "停机或运行不良的设备",
+						"openIssues": "留给下一班的未解决问题",
+						"staffing": "人员缺口与顶岗",
+						"notes": "给下一班的备注"
+					}
+				},
+				"recurring": {
+					"tier1": "一级会议",
+					"tier1Description": "班次开始时在产线或区域看板前开十分钟会。先过一遍指标，再看未解决的问题；用“一级”标签提出新问题。",
+					"tier2": "二级会议",
+					"tier2Description": "部门或价值流负责人评审一级无法解决的问题，并指定负责人和支援。",
+					"tier3": "三级会议",
+					"tier3Description": "工厂领导评审升至三级的问题，并清除阻碍。",
+					"weeklyReview": "升级事项与重复问题的每周评审",
+					"weeklyReviewDescription": "查看“按类别”视图：哪些问题反复出现，哪些升了一级以及原因，哪些对策有效。"
+				},
+				"samples": {
+					"guard": "3 号输送机的防护罩松动",
+					"guardDescription": "在班次开始时发现。在维修人员重新装好防护罩之前，输送机运行时该区域用胶带隔离。",
+					"guardArea": "3 号输送机",
+					"guardCountermeasure": "区域已用胶带隔离；防护罩待重新安装并检查",
+					"labels": "两托成品贴错标签",
+					"labelsArea": "2 号包装线",
+					"shortShipped": "早班波次少了 40 个订单行",
+					"shortShippedDescription": "波次释放前没有把库存补到拣货位。",
+					"shortShippedArea": "A 拣货区",
+					"scrap": "冲压线报废率连续三天高于目标",
+					"scrapArea": "冲压线",
+					"cover": "夜班没有受过培训的前移式叉车顶岗人员",
+					"coverArea": "夜班",
+					"scanner": "班次开始时扫描枪电池未充电",
+					"scannerArea": "发货区",
+					"scannerCountermeasure": "已在班末例行工作中加入充电检查"
+				}
+			},
+			"plant-shutdown": {
+				"projectDescription": "规划并执行工厂停机检修、大修或设备安装。每个任务是一个工作包、里程碑、测试或尾项清单条目。",
+				"anchor": {
+					"label": "停机开始日期",
+					"hint": "计划从此日期倒推；每日进度检查从该日起持续三周。"
+				},
+				"statuses": {
+					"waitingOnMaterial": "等待物料",
+					"deferred": "已推迟"
+				},
+				"labels": {
+					"lateAddition": "后期追加",
+					"criticalPath": "关键路径",
+					"longLead": "长周期采购",
+					"punchItem": "尾项"
+				},
+				"fields": {
+					"workType": "工作类型",
+					"discipline": "专业",
+					"equipment": "设备或位号",
+					"estimatedHours": "预计工时",
+					"permitNeeded": "需要作业许可"
+				},
+				"options": {
+					"workType": {
+						"inspection": "检查",
+						"repair": "维修",
+						"replacement": "更换",
+						"tieIn": "项目碰头连接",
+						"statutory": "法定检验",
+						"cleaning": "清洁",
+						"commissioning": "调试测试"
+					},
+					"discipline": {
+						"mechanical": "机械",
+						"electrical": "电气",
+						"controls": "仪表与控制",
+						"civil": "土建与结构",
+						"process": "工艺"
+					}
+				},
+				"modules": {
+					"scope": "范围与工作包",
+					"scopeDescription": "收集、检查并批准工作内容。范围冻结里程碑结束此阶段。",
+					"procurement": "长周期采购",
+					"mobilisation": "承包商与动员",
+					"preShutdown": "停机前",
+					"execution": "执行",
+					"startup": "开车与调试",
+					"startupDescription": "验收测试、调试和尾项清单，直到工厂重新运行。",
+					"review": "停机后评审"
+				},
+				"views": {
+					"plan": "停机计划",
+					"workPackages": "工作包",
+					"workPackagesDescription": "每项作业及其设备、专业、工时以及是否需要作业许可。",
+					"lateAdditions": "后期追加",
+					"lateAdditionsDescription": "范围冻结后追加的工作及其各自进展。",
+					"punchList": "尾项清单",
+					"punchListDescription": "未关闭的尾项。A 类必须在开车前整改。",
+					"criticalPath": "关键路径"
+				},
+				"taskTemplates": {
+					"workPackage": {
+						"name": "工作包",
+						"titlePattern": "工作包：{title}",
+						"description": "一台设备上的一项作业。填写设备或位号、工作类型、专业和预计工时；如果该工作需要作业许可或隔离，请勾选“需要作业许可”。"
+					},
+					"punchItem": {
+						"name": "尾项",
+						"titlePattern": "尾项：{title}",
+						"description": "测试或调试期间发现、仍需整改的问题。标题以其类别开头：\n\n- **A**：必须在开车前整改\n- **B**：必须在移交前整改\n- **C**：可以稍后整改"
+					},
+					"acceptanceTest": {
+						"name": "验收测试（FAT 或 SAT）",
+						"titlePattern": "测试：{title}",
+						"description": "工厂验收测试或现场验收测试，或一次调试检查。附上测试规程并记录结果。发现的每个问题都会成为一个尾项。"
+					}
+				},
+				"subtasks": {
+					"scopeAndMethod": "编写范围和方法",
+					"materials": "列出零件和物料",
+					"permitsAndIsolations": "列出所需的作业许可和隔离",
+					"hoursAndCrew": "估算工时和人员",
+					"approvedForScope": "已批准纳入停机范围",
+					"protocol": "商定测试规程",
+					"dryRun": "空载试运行",
+					"materialRun": "带料运行",
+					"recordResults": "记录结果",
+					"punchItemsLogged": "把每个问题记录为尾项"
+				},
+				"rules": {
+					"lateAddition": "后期追加：申请批准并通知负责人",
+					"lateAdditionSubtask": "为此后期追加获取批准",
+					"lateAdditionMessage": "范围冻结后的后期追加：{{task.title}}",
+					"longLead": "长周期采购：检查交货日期",
+					"longLeadSubtask": "确认交货日期早于停机开始",
+					"criticalPath": "关键路径：高优先级",
+					"criticalPathComment": "这项作业在关键路径上：这里的延误会推迟开车。请尽早检查其零件、人员和作业许可。",
+					"permitHandBack": "许可作业完成：确认交还",
+					"permitHandBackSubtask": "确认作业许可已交还并在许可系统中关闭",
+					"overdue": "逾期：通知负责人和班组长",
+					"overdueMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。请检查它是否会影响停机计划。"
+				},
+				"pages": {
+					"charter": {
+						"title": "停机章程",
+						"aboutStarter": "此项目规划并跟踪停机工作：范围、零件、承包商、停机本身、开车和评审。它规划需要许可的作业，但从不取代作业许可或隔离系统。",
+						"dates": "关键日期",
+						"datesStarter": "范围冻结、长周期零件最晚订购日、承包商进场、停机开始和计划开车日期。"
+					},
+					"scopeFreeze": {
+						"title": "范围冻结与后期追加",
+						"why": "为什么要冻结范围",
+						"whyStarter": "范围冻结太晚或不严格，会减少规划时间，并使零件和承包商成本更高。冻结日期之后，新工作只有经批准才能加入。",
+						"lateAdditions": "冻结后如何追加工作",
+						"lateAdditionsStarter": "创建工作包，添加“后期追加”标签，并在订购任何东西之前获得批准。每次后期追加都会通知负责人。"
+					},
+					"permits": {
+						"title": "作业许可与隔离",
+						"notAPermit": "此看板不是作业许可",
+						"notAPermitStarter": "这里的任务从不授权作业。作业许可和隔离记录保留在你的许可系统中，并在作业现场展示，只有其中指定的人员才能签发、暂停或交还。",
+						"planning": "此看板的用途",
+						"planningStarter": "使用“需要作业许可”查看哪些作业需要许可，以便许可签发人规划工作量，并检查同一区域内相互冲突的作业。"
+					}
+				},
+				"pageTemplates": {
+					"dailyReport": {
+						"name": "每日停机报告",
+						"safety": "安全",
+						"progress": "进度与计划对比",
+						"issues": "问题与后期追加",
+						"tomorrow": "明日计划"
+					}
+				},
+				"recurring": {
+					"planningMeeting": "每周停机规划会议",
+					"planningMeetingDescription": "范围变更、长周期零件、承包商准备情况和未关闭的风险。持续到停机开始。",
+					"dailyProgress": "每日停机进度检查",
+					"dailyProgressDescription": "已完成作业与计划对比、安全事件、新发现、后期追加和关键路径。从停机开始起每天进行，持续三周。"
+				},
+				"samples": {
+					"requests": "收集各区域的工作请求",
+					"pumpSeals": "更换锅炉给水泵密封",
+					"pumpSealsDescription": "自上次运行以来密封一直泄漏。该泵在关键路径上，因为没有它锅炉无法重启。",
+					"pumpSealsEquipment": "P-204 锅炉给水泵",
+					"exchanger": "打开并检查换热器 E-101",
+					"exchangerEquipment": "换热器 E-101",
+					"scopeFreeze": "范围冻结",
+					"scopeFreezeDescription": "此日期之后，新工作需作为后期追加获得批准。",
+					"valves": "订购替换用的控制阀",
+					"contractors": "授予脚手架和清洁合同",
+					"induction": "开展承包商安全入场培训",
+					"staging": "预置脚手架、零件和工具",
+					"lateGrating": "更换 2 号平台上开裂的格栅",
+					"lateGratingDescription": "在停机前巡查时发现，当时范围已冻结。",
+					"start": "停机开始",
+					"guard": "A：重新安装 3 号输送机驱动装置的防护罩",
+					"guardDescription": "在现场验收测试中发现。A 类：必须在开车前整改。",
+					"guardEquipment": "3 号输送机",
+					"startup": "开车",
+					"review": "停机后评审与经验教训"
+				}
+			},
+			"cycle-counts": {
+				"projectDescription": "每个盘点波次和每个差异调查各对应一个任务。库存余额、盘点录入和已过账的调整保留在你的仓库管理系统中；此项目记录计划、人们报告的差异以及调查结果。",
+				"statuses": {
+					"counting": "盘点中",
+					"recount": "复盘",
+					"investigating": "调查中",
+					"reconciled": "已核对"
+				},
+				"labels": {
+					"investigation": "调查",
+					"adjustment": "待批准的调整"
+				},
+				"fields": {
+					"countClass": "盘点类别",
+					"zone": "区域或库位",
+					"expected": "预期数量",
+					"counted": "实盘数量",
+					"variance": "差异 %"
+				},
+				"options": {
+					"class": {
+						"a": "A 类物料",
+						"b": "B 类物料",
+						"c": "C 类物料",
+						"location": "库位盘点",
+						"exception": "异常盘点"
+					}
+				},
+				"views": {
+					"schedule": "盘点计划",
+					"scheduleDescription": "盘点波次显示在其到期当天。",
+					"investigations": "未结调查",
+					"investigationsDescription": "仍未结束的差异调查，最紧急的在前。",
+					"variances": "差异",
+					"variancesDescription": "所有已填写差异的盘点，按类别分组，并显示预期数量和实盘数量。"
+				},
+				"taskTemplates": {
+					"wave": {
+						"name": "盘点波次",
+						"titlePattern": "盘点：{title}",
+						"description": "**区域或库位：**\n\n**盘点类别：**\n\n盲盘（不看系统数量），然后填写预期数量、实盘数量和差异 %：(实盘 - 预期) / 预期 x 100。超出容差的差异会开启一项调查。"
+					},
+					"investigation": {
+						"name": "差异调查",
+						"titlePattern": "调查：{title}",
+						"description": "**哪次盘点？** 链接对应的盘点波次。\n\n**我们检查了什么**\n\n\n**根本原因**\n\n\n**调整：** 由谁批准，以及何时在仓库系统中过账。"
+					}
+				},
+				"subtasks": {
+					"freeze": "停止被盘点库位的移库作业",
+					"blindCount": "盲盘，不看系统数量",
+					"recordCounts": "填写预期数量、实盘数量和差异 %",
+					"recount": "对超出容差的库位由第二名盘点员复盘",
+					"checkReceipts": "检查近期收货和上架",
+					"checkPicks": "检查近期拣货和发运",
+					"checkUnits": "检查计量单位和包装规格",
+					"checkDamage": "检查尚未登记的损坏、退货和报废",
+					"rootCause": "记录根本原因和纠正方法"
+				},
+				"rules": {
+					"over": "差异高于 +2%：开启调查",
+					"under": "差异低于 -2%：开启调查",
+					"investigateTitle": "调查盘点差异：{{task.title}}",
+					"investigateDescription": "{{task.key}} {{task.title}} 超出容差（差异 {{change.to}}%）。请在过账调整之前找出原因。",
+					"large": "差异达到 10% 或以上：紧急，通知班组长",
+					"largeMessage": "{{task.key}} {{task.title}} 盘点差异较大：{{change.to}}%。",
+					"recount": "要求盲复盘",
+					"recountComment": "在做任何调整之前，由第二名盘点员在不看系统数量的情况下复盘。",
+					"closeInvestigation": "关闭调查即确认调整",
+					"confirmPosted": "确认已批准的调整已在仓库系统中过账",
+					"overdue": "盘点逾期时通知盘点员和班组长",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "盘点程序",
+						"aboutStarter": "此项目安排盘点并跟踪差异调查。盘点数据的录入和调整的过账都在仓库系统中进行。",
+						"steps": "1. 停止被盘点库位的移库作业。\n2. 盲盘，不看系统数量。\n3. 在盘点任务上填写预期数量、实盘数量和差异 %。\n4. 对超出容差的项目由第二名盘点员复盘。\n5. 在批准并过账任何调整之前先进行调查。",
+						"variance": "差异 %",
+						"varianceStarter": "差异 % = (实盘 - 预期) / 预期 x 100，由盘点员或库存负责人填写。任一方向超过 2% 时，会开启一项关联调查；达到 10% 或以上时，该盘点变为紧急并通知负责人。请在项目的自动化规则中修改阈值，以符合你的容差表。"
+					},
+					"tolerances": {
+						"title": "盘点频率与容差",
+						"howOften": "各类别的盘点频率",
+						"howOftenStarter": "A 类物料：每周 · B 类物料：每月 · C 类物料：每季度。快速流转和高价值物料要更频繁地盘点，并为负库存或零库存增加异常盘点。",
+						"table": "容差表",
+						"tableStarter": "| 类别 | 盘点频率 | 容差 | 调整由谁批准 |\n| --- | --- | --- | --- |\n| A | 每周 | | |\n| B | 每月 | | |\n| C | 每季度 | | |"
+					},
+					"system": {
+						"title": "哪些内容保留在仓库系统中",
+						"stays": "保留在仓库系统中",
+						"staysStarter": "库存余额、盘点录入、已过账的调整和库存估值。Margaya 不是库存的记录系统。",
+						"here": "保留在这里",
+						"hereStarter": "盘点计划、人们报告的差异、调查及其根本原因，以及每项调整由谁批准。如果某个任务开始保存比仓库系统更受信任的数量，请把这些数据移回去。"
+					}
+				},
+				"recurring": {
+					"aWave": "A 类物料盘点波次",
+					"bWave": "B 类物料盘点波次",
+					"cWave": "C 类物料盘点波次",
+					"waveDescription": "为此波次设置“区域或库位”。盲盘，填写数量和差异，并对超出容差的项目复盘。检查清单每次都会重新开始。",
+					"review": "每周差异评审",
+					"reviewDescription": "查看“差异”和“未结调查”视图：哪些仍未结束，哪些原因反复出现，哪些纠正方法有效。",
+					"accuracy": "每月库存准确率报告",
+					"accuracyDescription": "根据仓库系统报告库存记录准确率，并列出本月调查中发现的主要原因。"
+				},
+				"samples": {
+					"aisle12": "A 类物料盘点：12 号通道",
+					"aisle12Zone": "12 号通道，第 1-3 层",
+					"bulk": "B 类物料盘点：散货仓",
+					"bulkDescription": "实盘 1,164，预期 1,200。在调查关闭前由第二名盘点员复盘。",
+					"bulkZone": "B 散货仓",
+					"bulkInvestigation": "调查盘点差异：散货仓",
+					"negative": "异常盘点：负库存库位",
+					"negativeZone": "每日异常报告中列出的库位",
+					"mezzanine": "C 类物料盘点：夹层",
+					"mezzanineZone": "夹层货架",
+					"fastMovers": "A 类物料盘点：快速流转物料",
+					"fastMoversZone": "前置拣货位",
+					"uom": "调查盘点差异：整箱被登记为单件",
+					"uomDescription": "根本原因：一笔收货按箱而非按件登记。调整已批准并过账；收货检查清单已更新。"
+				}
+			},
+			"site-launch": {
+				"projectDescription": "新站点启动或搬迁到新建筑，从布局规划到上线后的产能爬坡。",
+				"anchor": {
+					"label": "上线日期",
+					"hint": "新站点运营的第一天。计划从该日倒推；每日爬坡检查在其后持续四周。"
+				},
+				"statuses": {
+					"notNeeded": "无需处理"
+				},
+				"labels": {
+					"vendor": "供应商",
+					"moveWeekend": "搬迁周末"
+				},
+				"fields": {
+					"workstream": "工作流",
+					"permitStatus": "许可状态",
+					"goLiveCritical": "上线关键",
+					"budget": "预算",
+					"vendor": "供应商或承包商"
+				},
+				"options": {
+					"workstream": {
+						"site": "场地与租约",
+						"layout": "设计与布局",
+						"permits": "许可证",
+						"buildOut": "装修建设",
+						"systems": "系统",
+						"people": "人员与培训",
+						"inventory": "库存转移",
+						"customers": "客户与承运商"
+					},
+					"permit": {
+						"notStarted": "未开始",
+						"rejected": "已驳回"
+					}
+				},
+				"modules": {
+					"design": "设计与布局",
+					"permits": "许可与审批",
+					"buildOut": "装修建设",
+					"systems": "系统",
+					"people": "招聘与培训",
+					"inventory": "库存转移",
+					"move": "搬迁与上线",
+					"moveDescription": "上线/不上线决策、搬迁周末和运营第一天。",
+					"rampUp": "爬坡与收尾",
+					"rampUpDescription": "直到站点以正常业务量运行的几周，然后总结经验教训。"
+				},
+				"views": {
+					"plan": "启动计划",
+					"byWorkstream": "按工作流",
+					"permits": "许可证",
+					"permitsDescription": "所有许可和审批及其状态。",
+					"goLiveCritical": "上线关键",
+					"goLiveCriticalDescription": "站点上线前必须完成的未完成工作。"
+				},
+				"taskTemplates": {
+					"moveWeekend": {
+						"name": "搬迁周末执行手册",
+						"titlePattern": "搬迁：{title}",
+						"description": "一次搬迁的步骤，按顺序排列。在周末之前设定截止时间和每一步的负责人。"
+					},
+					"dayOne": {
+						"name": "首日准备就绪",
+						"titlePattern": "首日：{title}",
+						"description": "在新站点第一个班次之前要完成的检查。"
+					},
+					"permit": {
+						"name": "许可或审批",
+						"titlePattern": "许可：{title}",
+						"description": "一项许可或审批。保持“许可状态”为最新，并附上图纸和证书。"
+					}
+				},
+				"subtasks": {
+					"lastInbound": "旧站点最后一次入库收货",
+					"lastOutbound": "旧站点最后一次出库发运",
+					"finalCount": "旧站点最终库存盘点",
+					"labelPallets": "为托盘贴上新库位标签",
+					"loadAndUnload": "装车、运输和卸货",
+					"recount": "在新站点收货时复盘",
+					"systemsUp": "系统已启动并打印了测试标签",
+					"firstOrders": "首批订单已拣货并发运",
+					"signage": "安全标识和地面标线已到位",
+					"exitsAndFirstAid": "消防出口畅通，急救和洗眼设施就绪",
+					"trucksInspected": "叉车和其他车辆已检查",
+					"printersAndScanners": "打印机和扫描枪已测试",
+					"wifi": "已在每条通道和每个月台检查 Wi-Fi",
+					"contactsPosted": "已张贴紧急联系人",
+					"drawings": "准备图纸和文件",
+					"submit": "提交申请",
+					"inspection": "预约并通过检查",
+					"certificateFiled": "附上证书"
+				},
+				"rules": {
+					"permitRejected": "许可被驳回：紧急，通知负责人",
+					"permitRejectedComment": "此许可被驳回。请查明原因，商定修改内容，并检查上线日期是否仍然可行。",
+					"permitRejectedMessage": "许可被驳回：{{task.title}}",
+					"critical": "上线关键：高优先级",
+					"risk": "风险：要求制定缓解措施",
+					"riskSubtask": "写下缓解措施及其负责人",
+					"overdue": "逾期：通知负责人和项目负责人",
+					"overdueMessage": "{{task.title}} 已超过截止日期（{{task.dueDate}}）。请检查它是否会推迟上线日期。"
+				},
+				"pages": {
+					"charter": {
+						"title": "启动章程",
+						"aboutStarter": "此项目规划并跟踪新站点的启动。库存、订单和库位记录保留在你的仓库系统中；此项目跟踪围绕它们的工作。",
+						"success": "成功是什么样子",
+						"successStarter": "例如：里程碑按时完成、预算、达到目标业务量所需天数、搬迁后的库存准确率，以及搬迁期间按时发运的订单。"
+					},
+					"communication": {
+						"title": "沟通计划",
+						"who": "谁需要知道",
+						"whoStarter": "客户、承运商、供应商、员工、房东和当地主管部门。记下每一方需要了解什么以及截止时间。",
+						"when": "信息与日期"
+					},
+					"contingency": {
+						"title": "应急计划",
+						"whatIf": "如果……怎么办",
+						"whatIfStarter": "许可延迟、货架延迟、系统未就绪或搬迁超时。针对每种情况，写下触发条件、决定以及由谁决定。"
+					}
+				},
+				"recurring": {
+					"steering": "每周启动指导会议",
+					"steeringDescription": "里程碑、许可、预算、风险和需要做出的决定。持续到上线。",
+					"rampUp": "每日爬坡检查",
+					"rampUpDescription": "已发运订单与计划对比、积压、库存准确率、人员配置和未解决问题。上线后每个工作日进行，持续四周。"
+				},
+				"samples": {
+					"siteVisit": "与运营和设施部门一起走访新站点",
+					"layout": "批准货架和月台布局",
+					"occupancy": "仓库用途的使用许可",
+					"sprinkler": "货架布局的消防和喷淋审批",
+					"racking": "安装货架",
+					"rackingVendor": "货架安装商",
+					"docks": "安装月台调节板和车辆止退装置",
+					"network": "网络和 Wi-Fi 勘测",
+					"wmsSetup": "在仓库系统中设置新站点",
+					"wmsSetupDescription": "库位、打印机、扫描枪和集成。库位记录保存在仓库系统本身中。",
+					"hiring": "招聘班组长和第一个班次的人员",
+					"training": "为新团队开展安全入场培训和系统培训",
+					"transferPlan": "编写库存转移计划",
+					"notice": "告知客户和承运商搬迁事宜",
+					"risk": "喷淋审批可能延迟",
+					"goNoGo": "上线/不上线决策",
+					"moveWeekend": "搬迁周末",
+					"goLive": "上线：运营第一天",
+					"rampReview": "爬坡评审：是否达到目标业务量？",
+					"lessons": "经验教训与收尾"
+				}
+			},
+			"peak-season-readiness": {
+				"projectDescription": "每项准备行动对应一个任务，按工作流分组，并从旺季开始日倒推日期。预测、排班和订单保留在各自的系统中；此项目跟踪谁在准备什么、何时完成。",
+				"anchor": {
+					"label": "旺季开始",
+					"hint": "旺季业务量的第一天。任务日期从该日倒推；你之后可以调整。"
+				},
+				"statuses": {
+					"notNeeded": "无需处理"
+				},
+				"labels": {
+					"peakCritical": "旺季关键",
+					"agency": "劳务机构与临时工"
+				},
+				"fields": {
+					"readiness": "准备度",
+					"headcount": "人数"
+				},
+				"options": {
+					"readiness": {
+						"green": "绿色：按计划进行",
+						"amber": "琥珀色：有风险",
+						"red": "红色：将会错过"
+					}
+				},
+				"modules": {
+					"forecast": "预测与产能",
+					"labour": "劳动力与招聘",
+					"equipment": "设备与维护",
+					"systems": "系统与变更冻结",
+					"layout": "布局与储位规划",
+					"carriers": "承运商与提货",
+					"contingency": "应急与演练",
+					"peak": "旺季运营",
+					"review": "旺季后评审"
+				},
+				"views": {
+					"plan": "准备计划",
+					"planDescription": "所有工作流在时间线上排列，直到旺季开始。",
+					"byWorkstream": "按工作流",
+					"byWorkstreamDescription": "按工作流分组的任务，并显示准备度、人数和成本。",
+					"redAmber": "红色与琥珀色",
+					"redAmberDescription": "被评为红色或琥珀色的未完成任务，让准备度评审从它们开始。",
+					"critical": "旺季关键",
+					"criticalDescription": "旺季开始前必须完成的未完成任务。"
+				},
+				"taskTemplates": {
+					"tempOnboarding": {
+						"name": "临时工入职",
+						"titlePattern": "入职：{title}",
+						"description": "每位新员工或每个小组对应一个任务。车辆培训只适用于将要驾驶车辆的人员；请查阅当地规定，了解培训必须涵盖的内容。"
+					},
+					"hiringWave": {
+						"name": "招聘批次",
+						"titlePattern": "招聘批次：{title}",
+						"description": "**开始日期：**\n\n**劳务机构：**\n\n将“人数”设为此批次应招到的人数。"
+					}
+				},
+				"subtasks": {
+					"paperwork": "劳务机构文件和工作资格核查已完成",
+					"induction": "安全入场培训",
+					"ppe": "已发放安全鞋、反光背心和其他防护装备",
+					"siteTour": "参观现场、紧急出口和急救点",
+					"truckTraining": "车辆培训和考核（仅限将要驾驶车辆的人员）",
+					"scanner": "扫描枪和应用培训",
+					"buddy": "已为第一周指定带教伙伴",
+					"day3": "第 3 天回访",
+					"week1": "第 1 周回访和效率评审",
+					"confirmNumbers": "与劳务机构确认人数和开始日期",
+					"bookInduction": "预约入场培训场次和培训师",
+					"rosterBuddies": "为第一周排定带教伙伴",
+					"checkFillRate": "核对实际到岗人数与预约人数"
+				},
+				"rules": {
+					"red": "准备度为红色：高优先级，通知负责人",
+					"redComment": "已评为红色：写下恢复正轨所需的条件以及完成时间。",
+					"redMessage": "{{task.key}} {{task.title}} 的旺季准备度被评为红色。",
+					"blocked": "任务受阻时通知负责人",
+					"blockedMessage": "{{task.key}} {{task.title}} 已受阻。",
+					"critical": "旺季关键任务为高优先级",
+					"overdue": "任务逾期时通知负责人和项目负责人",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"pages": {
+					"plan": {
+						"title": "旺季计划",
+						"aboutStarter": "旺季前必须准备好的一切，从旺季开始日倒推日期，每个任务一位负责人。",
+						"dates": "关键日期",
+						"datesStarter": "预测达成一致：约提前 4 个月 · 劳动力计划和劳务机构合同：提前 3 个月 · 承运商、设备保养和第一批招聘：提前 2 个月 · 系统变更冻结：提前 45 天 · 演练：提前 3 周 · 准备度签核：提前 1 周 · 旺季后评审：旺季结束后 2 周",
+						"forecast": "预测与假设",
+						"forecastStarter": "预期日业务量、高峰日、订单结构及其背后的假设。链接来源预测，而不是复制其中的数字。"
+					},
+					"readiness": {
+						"title": "准备度标准",
+						"rag": "如何评定准备度",
+						"ragStarter": "绿色：按期推进 · 琥珀色：有风险，但有恢复计划 · 红色：没有帮助将错过日期。在每周准备度评审时为每个未完成任务评级。",
+						"criteria": "签核标准",
+						"criteriaStarter": "- [ ] 每个班次的人数已预约，并配有带教伙伴\n- [ ] 所有车辆、充电器和输送机已完成保养\n- [ ] 承运商运力和提货时间已确认\n- [ ] 系统已完成负载测试，变更冻结已生效\n- [ ] 溢出空间和额外包装台已就绪\n- [ ] 应急计划已达成一致\n- [ ] 演练已完成，发现的问题已解决"
+					},
+					"contingency": {
+						"title": "应急计划",
+						"outage": "系统或电力中断",
+						"outageStarter": "订单如何继续流转，由谁决定切换到备用方案，以及之后如何补上工作。",
+						"absence": "缺勤率高或新员工迟到岗",
+						"absenceStarter": "哪些工作先停，谁可以调动，以及找哪家劳务机构增加人手。",
+						"weather": "天气与承运商延误",
+						"weatherStarter": "截单时间、客户通知以及哪些承运商能承接额外业务量。"
+					}
+				},
+				"pageTemplates": {
+					"review": {
+						"name": "旺季后评审",
+						"numbers": "旺季数据",
+						"numbersStarter": "预测与实际业务量对比 · 人员到岗率 · 每工时件数 · 准时发运 · 订单准确率 · 加班"
+					}
+				},
+				"recurring": {
+					"readinessReview": "每周准备度评审",
+					"readinessReviewDescription": "先看“红色与琥珀色”视图，再看旺季关键任务。为每个未完成任务评级，并商定本周推进的事项。旺季开始时结束。",
+					"volume": "每日业务量与产能对比",
+					"volumeDescription": "将今天的订单和积压与产能计划对比，并决定加班、增加班次或调整截单时间。从旺季开始起每天进行，持续六周；如果你的旺季更长，请在任务上修改结束日期。",
+					"fillRate": "每日人员到岗率",
+					"fillRateDescription": "按班次统计预约人数和实际到岗人数。在下一班次之前把缺口告知劳务机构。"
+				},
+				"samples": {
+					"forecast": "与客户和销售商定旺季业务量预测",
+					"forecastDescription": "日业务量、高峰日和订单结构，并把假设写在“旺季计划”页面上。",
+					"capacity": "产能计划：班次、空间和设备",
+					"labourPlan": "劳动力计划和劳务机构合同已签订",
+					"hiring": "第一批招聘开始",
+					"onboarding": "分批安排临时工入职",
+					"carriers": "确认承运商运力和提货时间表",
+					"equipment": "保养所有车辆、充电器和输送机",
+					"rentals": "预订额外的租赁车辆和备用扫描枪",
+					"loadTest": "按旺季业务量对系统进行负载测试",
+					"freeze": "系统变更冻结开始",
+					"freezeDescription": "旺季结束前不做任何系统变更，除非负责人同意紧急修复。",
+					"reslot": "旺季前重新规划快速流转物料的储位",
+					"overflow": "设置溢出空间和额外包装台",
+					"contingency": "编写应急计划：停机、缺勤、天气",
+					"dryRun": "按旺季业务量进行演练",
+					"dryRunDescription": "按预测的旺季业务量运行一个班次，并把发现的每个问题转成任务。",
+					"signOff": "旺季准备度签核",
+					"signOffDescription": "对照“准备度标准”页面上的签核标准进行检查。所有旺季关键任务都应完成。",
+					"warRoom": "启用旺季作战室",
+					"postPeak": "旺季后评审与经验教训",
+					"postPeakDescription": "在用“旺季后评审”模板创建的页面上撰写，并附上季节性员工的离职反馈。"
+				}
+			},
+			"calibration-register": {
+				"projectDescription": "量具和仪器登记册，包括其校准到期日以及超差后续处理。",
+				"statuses": {
+					"inService": "在用",
+					"outForCalibration": "送校中",
+					"quarantined": "已隔离"
+				},
+				"labels": {
+					"externalLab": "外部实验室",
+					"customerOwned": "客户所有",
+					"impactAssessment": "影响评估",
+					"measurementStudy": "测量系统研究"
+				},
+				"fields": {
+					"gauge": "量具编号和位置",
+					"lastCalibrated": "上次校准",
+					"interval": "周期（天）",
+					"nextDue": "下次到期（辅助）"
+				},
+				"options": {
+					"result": {
+						"inTolerance": "在容差内",
+						"outOfTolerance": "超出容差",
+						"adjusted": "已调整"
+					}
+				},
+				"views": {
+					"register": "登记册",
+					"registerDescription": "每个量具及其上次校准、周期、“下次到期”辅助字段和结果。",
+					"dueSoon": "60 天内到期",
+					"dueSoonDescription": "未来 60 天内到期或已逾期的量具。",
+					"outOfTolerance": "超出容差",
+					"outOfToleranceDescription": "已隔离的量具和未完成的影响评估。"
+				},
+				"taskTemplates": {
+					"gauge": {
+						"name": "量具或仪器",
+						"description": "一个量具或仪器。以该量具命名，填写其编号、位置和周期，并将截止日期设为下次校准日期。每次校准后，填写日期和结果并附上证书。"
+					},
+					"impact": {
+						"name": "影响评估",
+						"titlePattern": "影响评估：{title}",
+						"description": "发现某个量具超出容差。请决定自上次合格校准以来它所测量的产品如何处理。"
+					}
+				},
+				"subtasks": {
+					"listProduct": "列出自上次合格校准以来测量过的产品和批次",
+					"decideRecheck": "决定复检、扣留还是放行",
+					"tellCustomers": "决定是否必须通知客户",
+					"recordDecision": "记录决定以及由谁做出"
+				},
+				"rules": {
+					"outOfTolerance": "超出容差：隔离并开启影响评估",
+					"impactTitle": "影响评估：用 {{task.title}} 测量的产品",
+					"impactDescription": "{{task.key}} 在 {{today}} 被发现超出容差。请检查自上次合格校准以来它测量过的产品，并决定如何处理。",
+					"outOfToleranceMessage": "{{task.title}} 超出容差，已被隔离。已开启一项影响评估。",
+					"recorded": "已记录校准：恢复在用",
+					"recordedComment": "已记录校准。请将截止日期设为下次校准日期；“下次到期”辅助字段显示上次校准日期加上周期。",
+					"retired": "结果为停用：移到“已停用”",
+					"overdue": "逾期：禁止使用，通知负责人和主管",
+					"overdueComment": "此量具已超过校准到期日。在完成校准之前不要使用。",
+					"overdueMessage": "{{task.title}} 已超过校准到期日（{{task.dueDate}}）。"
+				},
+				"pages": {
+					"about": {
+						"title": "关于此登记册",
+						"howItWorks": "运作方式",
+						"howItWorksStarter": "每个未关闭的任务代表一个在用的量具或仪器。其截止日期是下次校准日期，由负责人设定。结果和证书保存在任务上。",
+						"nextDue": "“下次到期”辅助字段",
+						"nextDueStarter": "“下次到期”将“周期（天）”加到“上次校准”上。它只是根据人们填写的日期提供参考的辅助字段，不做任何决定。你在任务上设置的截止日期才是提醒和视图所使用的日期。",
+						"whenToMove": "何时改用校准软件",
+						"whenToMoveStarter": "当你有数百个量具、需要测量不确定度或研究记录，或者客户或审核员要直接检查校准记录时，就应改用。请将这些记录保存在你的正式记录系统中。"
+					},
+					"procedure": {
+						"title": "我们如何校准",
+						"records": "要记录什么",
+						"recordsStarter": "日期、结果（在容差内、超出容差或已调整）、校准人和证书。"
+					},
+					"outOfTolerance": {
+						"title": "量具超出容差时",
+						"first": "首先",
+						"firstStarter": "停止使用该量具并挂上标签。将“结果”设为“超出容差”会把它移到“已隔离”，并开启一项影响评估。",
+						"impact": "影响评估",
+						"impactStarter": "列出该量具自上次合格校准以来测量过的内容，决定这些产品是复检、扣留还是放行，并记录由谁决定。"
+					}
+				},
+				"recurring": {
+					"monthlyReview": "每月校准评审",
+					"monthlyReviewDescription": "打开“60 天内到期”：预约下个月到期的校准，催促送到实验室的量具，并关闭影响评估。",
+					"intervalReview": "每年评审校准周期",
+					"intervalReviewDescription": "查看每个量具的结果。缩短被发现超差的量具的周期，并考虑延长始终在容差内的量具的周期。"
+				},
+				"samples": {
+					"micrometer": "外径千分尺 0-25 mm",
+					"micrometerGauge": "M-12，质量实验室",
+					"torque": "扭矩扳手 20-100 Nm",
+					"torqueGauge": "TW-04，1 号装配线",
+					"pressure": "液压机上的压力表",
+					"pressureDescription": "上次检查时读数偏高 6%。在更换前处于隔离状态。",
+					"pressureGauge": "PG-31，4 号压机",
+					"impact": "影响评估：用 PG-31 压制的零件",
+					"cmm": "三坐标测量机测头",
+					"cmmGauge": "CMM-1，质量实验室",
+					"plug": "客户的螺纹塞规",
+					"plugGauge": "TPG-7，来料区",
+					"caliper": "旧的带表卡尺",
+					"caliperGauge": "卡尺 C-09"
+				}
+			},
+			"customer-complaints": {
+				"projectDescription": "每条客户投诉对应一个任务，每个供应商纠正措施要求也对应一个任务。订单、退款和受控质量记录保留在各自的系统中；此项目跟踪答复过程以及每一步的负责人。",
+				"statuses": {
+					"received": "已收到",
+					"acknowledged": "已确认受理",
+					"investigating": "调查中",
+					"containment": "遏制",
+					"responseSent": "已发送答复",
+					"notValid": "无效"
+				},
+				"labels": {
+					"supplierCause": "供应商原因",
+					"customer8d": "客户 8D"
+				},
+				"fields": {
+					"customer": "客户",
+					"partAndLot": "零件和批次",
+					"complaintType": "投诉类型",
+					"customerReference": "客户参考号",
+					"chargeBack": "索赔扣款金额"
+				},
+				"options": {
+					"type": {
+						"defect": "质量缺陷",
+						"wrongItem": "物品或数量错误",
+						"damage": "运输中损坏",
+						"late": "延迟交货",
+						"labelling": "包装或标签",
+						"documents": "文件或证书"
+					}
+				},
+				"views": {
+					"board": "投诉看板",
+					"boardDescription": "按状态显示未结投诉和供应商要求，答复日期最早的在前。",
+					"responseDates": "答复日期",
+					"responseDatesDescription": "未结投诉显示在其答复到期的日期。",
+					"byType": "按投诉类型",
+					"byTypeDescription": "所有投诉按类型分组，并显示客户、零件、参考号和索赔扣款。",
+					"supplier": "供应商造成",
+					"supplierDescription": "由供应商造成的未结投诉及其对应的供应商要求。"
+				},
+				"taskTemplates": {
+					"complaint": {
+						"name": "客户投诉",
+						"titlePattern": "投诉：{title}",
+						"description": "**客户报告的内容**\n\n\n**受影响数量：**\n\n**客户要求的答复日期：** 将其设为截止日期。\n\n链接照片、送货单和客户自己的参考号。"
+					},
+					"scar": {
+						"name": "供应商纠正措施要求",
+						"titlePattern": "供应商要求：{title}",
+						"description": "**供应商：**\n\n**来源投诉：** 链接投诉任务。\n\n**我们需要供应商提供：** 遏制其库存、根本原因以及带日期的纠正措施计划。"
+					}
+				},
+				"subtasks": {
+					"acknowledge": "向客户确认已受理投诉",
+					"contain": "遏制本方和客户处的可疑库存",
+					"investigate": "找出根本原因",
+					"respond": "向客户发送答复",
+					"scarIssued": "向供应商发送要求",
+					"scarAcknowledged": "供应商已确认收到要求",
+					"scarContainment": "供应商已确认遏制",
+					"scarPlan": "已收到并接受根本原因和行动计划",
+					"scarVerified": "已在后续交货中验证整改"
+				},
+				"rules": {
+					"received": "来自表单的投诉须在一天内确认受理",
+					"acknowledgeSubtask": "向客户确认已受理投诉",
+					"acknowledged": "确认受理后询问答复日期",
+					"acknowledgedComment": "将截止日期设为与客户商定的答复日期。",
+					"safety": "安全类投诉：紧急，通知负责人",
+					"safetyMessage": "安全类投诉：{{task.key}} {{task.title}}",
+					"customer8d": "客户 8D 请求：紧急，一天内遏制",
+					"containWithinADay": "一天内向客户确认遏制措施",
+					"supplier": "供应商原因：开启供应商纠正措施要求",
+					"scarTitle": "供应商纠正措施要求：{{task.title}}",
+					"scarDescription": "由 {{task.key}} 开启。将要求发送给供应商，并在这里跟踪其遏制、根本原因和行动计划。",
+					"repeat": "重复投诉：建议开展 8D",
+					"repeatComment": "此投诉以前发生过。请在你的纠正措施项目中开启一个 8D，并在这里链接它。",
+					"repeatMessage": "重复投诉：{{task.key}} {{task.title}}",
+					"responseSent": "答复后两周进行跟进",
+					"responseSentComment": "答复已发送。如果客户尚未确认接受，请跟进。",
+					"overdue": "答复逾期时通知负责人和主管",
+					"overdueMessage": "{{task.key}} {{task.title}} 已超过截止日期。"
+				},
+				"form": {
+					"title": "登记客户投诉",
+					"intro": "供销售和客服使用：告诉我们谁投诉了、涉及哪个零件或订单，以及他们报告了什么。如有照片或客户的消息，请附上。",
+					"confirmation": "谢谢。质量部门已收到投诉，并将在一个工作日内向客户确认受理。"
+				},
+				"pages": {
+					"handling": {
+						"title": "我们如何处理投诉",
+						"steps": "1. 登记投诉，并在一天内向客户确认受理。\n2. 遏制本方、在途和客户处的可疑库存。\n3. 调查并找出根本原因。\n4. 在与客户商定的日期前发送答复。\n5. 客户接受答复后关闭。",
+						"dates": "答复日期",
+						"datesStarter": "答复日期来自客户或你的合同，因此 Margaya 从不计算它们。将每条投诉的截止日期设为其答复日期；截止日期提醒和“答复日期”日历会在到期前提醒你。",
+						"linking": "关联纠正措施",
+						"linkingStarter": "重复或严重的投诉需要在你的纠正措施项目中开展 8D：在那里开启并将其链接到投诉。“供应商原因”标签的规则会在此项目中创建要求。若要改为在纠正措施项目中创建，请打开此项目的自动化规则，编辑该规则，并在其“创建任务”操作中选择另一个项目。"
+					},
+					"scar": {
+						"title": "供应商纠正措施要求",
+						"when": "何时要求供应商",
+						"whenStarter": "当根本原因在于供应商交付的物料或工作时。给投诉添加“供应商原因”标签，就会开启一个与之关联的要求任务。",
+						"steps": "1. 发送要求，附上证据和你需要答复的日期。\n2. 让供应商遏制其库存和在途物品。\n3. 接受其根本原因和行动计划，或将其退回。\n4. 在关闭要求之前检查后续交货。",
+						"guests": "与供应商协作",
+						"guestsStarter": "供应商联系人可以作为访客加入，仅限于你添加他们的项目。不要让访客看到内部成本和其他客户的投诉。"
+					}
+				},
+				"pageTemplates": {
+					"response": {
+						"name": "投诉答复",
+						"complaint": "投诉内容",
+						"complaintStarter": "客户、参考号、零件和批次、数量以及报告的内容。",
+						"containment": "我们遏制了什么",
+						"rootCause": "根本原因",
+						"actions": "纠正措施和日期"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "每周投诉评审",
+					"weeklyReviewDescription": "查看“投诉看板”：本周到期的答复、等待供应商的投诉以及没有负责人的事项。",
+					"trendReview": "每月投诉趋势评审",
+					"trendReviewDescription": "使用“按投诉类型”视图找出反复出现的类型、客户和零件，并决定哪些需要 8D。"
+				},
+				"samples": {
+					"burrs": "机加工壳体有毛刺，40 件被拒收",
+					"burrsDescription": "客户要求 8D：一天内遏制，十个工作日内给出根本原因。",
+					"burrsCustomer": "Northfield 泵业",
+					"burrsPart": "壳体 H-220，批次 2411",
+					"burrsReference": "QN-5531",
+					"wrongColour": "订单 88213 发错了颜色的盖子",
+					"wrongColourCustomer": "Lakeside 食品",
+					"crushed": "交货时纸箱被压坏，12 箱",
+					"crushedCustomer": "城市五金",
+					"coating": "喷漆支架再次出现涂层剥落",
+					"coatingDescription": "与上季度的问题相同。喷漆由外部供应商完成。",
+					"coatingPart": "支架 B-14，批次 2398 和 2402",
+					"coatingScar": "供应商纠正措施要求：支架涂层剥落",
+					"certificate": "货物中缺少材质证书",
+					"late": "订单晚交三天"
+				}
+			},
+			"returns-rma": {
+				"projectDescription": "从申请到退款的退货和 RMA 案例。收货和库存保存在仓库系统中。",
+				"statuses": {
+					"requested": "已申请 RMA",
+					"issued": "已签发 RMA",
+					"inTransit": "运输中",
+					"received": "已收货",
+					"inspected": "已检验",
+					"dispositionDecided": "已确定处置",
+					"creditApproved": "退款已批准",
+					"notReceived": "未收到"
+				},
+				"labels": {
+					"ourError": "我方错误",
+					"carrierDamage": "承运商损坏",
+					"vendorReturn": "退回供应商",
+					"highValue": "高价值"
+				},
+				"fields": {
+					"reason": "退货原因",
+					"grade": "等级",
+					"disposition": "处置",
+					"creditAmount": "退款金额",
+					"references": "RMA 和订单号"
+				},
+				"options": {
+					"reason": {
+						"damaged": "运输中损坏",
+						"defective": "有缺陷",
+						"wrongItem": "发错货",
+						"notNeeded": "不再需要",
+						"warranty": "保修",
+						"recall": "召回"
+					},
+					"grade": {
+						"a": "A：如新",
+						"b": "B：良好",
+						"c": "C：可修复",
+						"d": "D：不可转售"
+					},
+					"disposition": {
+						"pending": "未决定",
+						"restock": "重新入库",
+						"openBox": "作为开箱品出售",
+						"refurbish": "翻新",
+						"returnToVendor": "退回供应商",
+						"liquidate": "清仓处理",
+						"recycle": "回收",
+						"scrap": "报废"
+					}
+				},
+				"views": {
+					"board": "退货看板",
+					"waitingToArrive": "等待到货",
+					"waitingToArriveDescription": "已签发或在途的 RMA，按过期日期排列。",
+					"byReason": "按原因",
+					"byReasonDescription": "所有案例按退货原因分组，并显示等级、处置和退款。",
+					"creditsToApprove": "待批准的退款",
+					"creditsToApproveDescription": "已确定处置、正在等待退款批准的案例。"
+				},
+				"taskTemplates": {
+					"returnCase": {
+						"name": "退货案例",
+						"titlePattern": "退货：{title}",
+						"description": "一次退货。填写原因以及 RMA 和订单号，物品到达后为其评定等级。"
+					},
+					"vendorReturn": {
+						"name": "退回供应商",
+						"titlePattern": "退回供应商：{title}",
+						"description": "要退回供应商的物品。在“RMA 和订单号”中记录供应商的退货编号。"
+					}
+				},
+				"subtasks": {
+					"checkOrder": "核对订单，批准或拒绝退货",
+					"issueRma": "签发 RMA 编号和退货说明",
+					"receiveAndCount": "接收并清点物品",
+					"inspectAndGrade": "检验物品、评定等级并拍照",
+					"decideDisposition": "确定处置方式",
+					"requestCreditApproval": "申请退款批准",
+					"askVendorRa": "向供应商索取退货编号",
+					"pickAndStage": "拣出物品并备货",
+					"ship": "寄回",
+					"creditReceived": "确认供应商的退款"
+				},
+				"rules": {
+					"fromForm": "来自表单：2 天内到期，核对订单",
+					"issued": "已签发 RMA：截止日期即过期日期",
+					"issuedComment": "RMA 已签发。截止日期现为 30 天后：请将其改为你告知客户的过期日期。",
+					"defective": "有缺陷：与供应商质量部门核实",
+					"defectiveSubtask": "与供应商质量部门核实这是否为已知缺陷",
+					"wrongItem": "发错货：开启错发调查",
+					"misShipTitle": "错发调查：{{task.title}}",
+					"misShipDescription": "{{task.key}} 因发错货而被退回。请找出拣货或包装哪里出错，以及如何预防。",
+					"creditApproval": "已确定处置：申请退款批准",
+					"creditApprovalComment": "在此案例移到“退款已批准”之前，请在任务属性的“审批”行中申请批准，并等待批准通过。",
+					"highValue": "退款达到 1,000 或以上：高价值",
+					"expired": "RMA 已过期：通知负责人",
+					"expiredComment": "RMA 已过期，但退货仍未到达。请将案例移到“未收到”，或与客户商定新日期并修改截止日期。",
+					"expiredMessage": "RMA 已过期，退货仍未到达：{{task.title}}"
+				},
+				"form": {
+					"title": "申请退货",
+					"intro": "告诉我们订单号、你想退回哪些物品、数量以及原因。我们会回复 RMA 编号和退货说明。",
+					"confirmation": "谢谢。我们会核对你的订单，并在两个工作日内回复。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "退货程序",
+						"aboutStarter": "此项目跟踪从申请到退款的退货案例。收货、库存和退款在你的仓库和财务系统中过账；此项目跟踪围绕它们的决定和证据。",
+						"flow": "退货如何流转",
+						"flowStarter": "已申请 RMA、已签发 RMA、运输中、已收货、已检验、已确定处置、退款已批准、已关闭。“已拒绝”和“未收到”会提前结束案例。",
+						"credit": "批准退款",
+						"creditStarter": "“退款已批准”只接受具有已批准审批记录的案例。确定处置后，在任务属性的“审批”行中申请批准并选择审批人。批准后，将案例移到“退款已批准”。已关闭的案例为只读。",
+						"photos": "客户提供的照片",
+						"photosStarter": "要让客户添加损坏照片，请在开启表单之前，在请求表单设置中将“照片和 PDF”设为“可选”。"
+					},
+					"grading": {
+						"title": "等级评定指南",
+						"grades": "等级",
+						"gradesStarter": "A：如新，封条完好。B：良好，已拆封但未使用。C：可修复。D：不可转售。",
+						"photos": "需要拍摄的照片",
+						"photosStarter": "外箱和标签、物品本身、任何损坏的特写以及序列号。"
+					},
+					"disposition": {
+						"title": "处置矩阵",
+						"matrix": "每个等级如何处理",
+						"matrixStarter": "针对每个等级和原因，写下通常的处置方式（重新入库、作为开箱品出售、翻新、退回供应商、清仓处理、回收或报废），以及何时应先询问再决定。"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "每周退货评审",
+					"weeklyReviewDescription": "已过期的 RMA、等待处置的案例以及等待批准的退款。",
+					"monthlyReport": "每月退货报告",
+					"monthlyReportDescription": "按原因统计的退货、我方错误、从收货到退款的天数以及收回的价值。"
+				},
+				"samples": {
+					"cracked": "两个开裂的展示柜",
+					"crackedRefs": "订单 55120",
+					"pumps": "六台泵在启动时故障",
+					"pumpsRefs": "RMA 2087，订单 54877",
+					"wrongColour": "发错颜色：40 块面板",
+					"wrongColourRefs": "RMA 2091，订单 55003",
+					"misShip": "错发调查：面板颜色错误",
+					"chairs": "办公椅在运输中被压坏",
+					"chairsRefs": "RMA 2079，订单 54610",
+					"monitors": "十二台未拆封的显示器",
+					"monitorsDescription": "封条完好，重新入库。正在等待退款批准。",
+					"monitorsRefs": "RMA 2072，订单 54502",
+					"vendor": "将召回的充电器退回供应商",
+					"neverSent": "从未寄到的备用线缆退货"
+				}
+			},
+			"daily-equipment-checks": {
+				"projectDescription": "每日和每周的设备与安全检查，以及检查中发现的维修。",
+				"statuses": {
+					"outOfService": "停用",
+					"notNeeded": "无需处理"
+				},
+				"labels": {
+					"check": "每日检查",
+					"failed": "检查不合格"
+				},
+				"fields": {
+					"asset": "设备或区域",
+					"assetType": "设备类型",
+					"repairedBy": "维修人"
+				},
+				"options": {
+					"truck": "叉车或机动车辆",
+					"palletJack": "托盘搬运车",
+					"racking": "货架",
+					"machine": "生产设备",
+					"dock": "月台设备",
+					"building": "建筑和出口"
+				},
+				"checklists": {
+					"forklift": {
+						"name": "叉车班前点检",
+						"description": "在使用车辆之前进行，每天一次或每个班次之前。将车号填为位置。任何问题都必须由合格人员修复后，车辆才能再次使用。",
+						"motorOff": "目视检查，发动机关闭",
+						"leaks": "无液体泄漏（机油、液压油、电池液、燃油）",
+						"tyres": "轮胎状况良好，充气轮胎气压充足",
+						"forks": "货叉、定位销和叉根无损坏",
+						"forksHelp": "检查叉根处是否有裂纹、弯曲和磨损。货叉损坏即判定整个检查不合格。",
+						"backrest": "挡货架已安装且牢固",
+						"mast": "液压软管、门架链条和链条挡块状况良好",
+						"guards": "护顶架和防夹手护罩已安装",
+						"plates": "额定载荷铭牌和安全警示清晰可读",
+						"power": "电池或气瓶固定牢靠并准备就绪",
+						"powerHelp": "电池：已充电，电缆和接头无损坏，必要时已补水。燃气：气瓶固定牢靠，无燃气气味。",
+						"fluids": "机油、液压油、制动液和冷却液液位正确",
+						"restraint": "安全带或驾驶员约束装置有效",
+						"motorOn": "运行检查，发动机开启",
+						"brakes": "行车制动能平稳停车",
+						"parkingBrake": "驻车制动有效",
+						"steering": "转向正常，无旷量或卡滞",
+						"drive": "前进和倒退行驶控制正常",
+						"hydraulics": "起升、下降和倾斜控制平稳",
+						"attachments": "属具工作正常且牢固",
+						"attachmentsHelp": "车辆没有属具时，回答“不适用”。",
+						"hornLights": "喇叭、灯光和行驶警报正常",
+						"noises": "无异常噪音",
+						"noisesHelp": "一旦出现新的噪音立即报告；不要等到它变得更糟。",
+						"gauges": "仪表和警示灯正常",
+						"record": "记录",
+						"hours": "小时计读数",
+						"hoursUnit": "小时",
+						"notes": "下一位驾驶员需要知道的事项"
+					},
+					"racking": {
+						"name": "货架巡查",
+						"description": "每周巡查一次货架。在有资质的人员评估之前，卸空并封闭受损的货位。",
+						"structure": "立柱和横梁",
+						"uprights": "立柱笔直，无凹痕、裂口或弯曲",
+						"beams": "横梁笔直，无裂纹或下弯",
+						"locks": "横梁安全锁已安装",
+						"baseplates": "底板和地脚锚栓已安装",
+						"loads": "载荷和通道",
+						"loadSigns": "载荷标识齐全且清晰可读",
+						"overloads": "无超载、外伸或摆放不当的托盘",
+						"decking": "层板和托盘支撑已安装",
+						"aisles": "通道和货物之间的间隙畅通"
+					},
+					"cil": {
+						"name": "清洁、检查、润滑",
+						"description": "操作员对机器进行的简短每日保养巡检。在这里发现的小问题，修起来比故障停机便宜。",
+						"clean": "清洁",
+						"cleanMachine": "机器清洁，无灰尘、切屑或产品堆积",
+						"cleanSensors": "传感器、镜头和防护罩清洁",
+						"inspect": "检查",
+						"inspectLeaks": "无机油、空气或冷却液泄漏",
+						"inspectWear": "无松动螺栓、磨损皮带或损坏软管",
+						"inspectRunning": "无异常噪音、发热或振动",
+						"inspectGuards": "防护罩和安全联锁有效",
+						"lubricate": "润滑",
+						"lubePoints": "润滑点已完成",
+						"lubePointsHelp": "按照机器的润滑图表进行；不要给图表上没有的点加注润滑脂。",
+						"oilLevels": "油位在刻度线之间"
+					},
+					"safetyWalk": {
+						"name": "区域安全巡查",
+						"description": "每周巡查一个区域。小问题当场解决，其余的开启跟进。",
+						"exits": "紧急出口和疏散路线畅通并有标识",
+						"fire": "灭火器在位、未被遮挡且近期已检查",
+						"walkways": "人行通道有标线且畅通",
+						"dock": "正在使用月台板、车轮挡块或挂车止退装置",
+						"housekeeping": "无溢洒、散落的缠绕膜或绊倒隐患",
+						"lighting": "照明正常",
+						"ppe": "人员佩戴该区域要求的防护装备",
+						"charging": "电池充电区通风良好，并配有洗眼设施"
+					}
+				},
+				"views": {
+					"today": "今日检查",
+					"todayDescription": "今天到期或已错过且仍未完成的检查。",
+					"outOfService": "停用",
+					"outOfServiceDescription": "检查不合格且尚未修复的设备。",
+					"byAsset": "按设备",
+					"byAssetDescription": "所有检查和维修，按设备或区域排序。"
+				},
+				"taskTemplates": {
+					"repair": {
+						"name": "检查不合格后的维修",
+						"titlePattern": "维修：{title}",
+						"description": "在设备修复、测试完毕并有人在 **维修人** 中记录由谁修复之前，禁止使用该设备。"
+					}
+				},
+				"subtasks": {
+					"tagOut": "挂上停用标签并通知班长",
+					"qualifiedRepair": "由合格人员维修",
+					"testAfterRepair": "在恢复使用前进行测试",
+					"recordRepair": "记录维修人和维修内容"
+				},
+				"rules": {
+					"failedCheck": "检查不合格即生成维修任务",
+					"failedCheckComment": "有一项检查不合格。在合格人员修复之前禁止使用此设备，修复后填写“维修人”。",
+					"failedCheckMessage": "有一项检查不合格：{{task.title}}。在修复之前处于停用状态。",
+					"critical": "严重故障今天截止",
+					"notPickedUp": "升级无人处理的维修",
+					"notPickedUpMessage": "此维修已 4 小时无人处理：{{task.title}}",
+					"whoRepaired": "关闭前记录维修人",
+					"whoRepairedComment": "在恢复使用之前填写“维修人”。已移回“停用”。",
+					"missed": "通知相关人员错过的检查",
+					"missedMessage": "此检查未按时完成：{{task.title}}"
+				},
+				"pages": {
+					"how": {
+						"title": "每日检查如何运作",
+						"everyShift": "每天或每个班次",
+						"everyShiftStarter": "在 **今日检查** 中打开该检查并开始检查表。对于叉车检查，将车号填为位置；每辆车在同一任务中再添加一份检查。回答每一项，为不合格项添加照片，然后签核。",
+						"whenItFails": "某项不合格时",
+						"whenItFailsStarter": "叉车或货架的不合格项会立即开启维修任务；对于其他检查，在不合格项上点按 **创建跟进任务**。维修显示在 **停用** 中。在合格人员修复、测试并填写 **维修人** 之前，不要使用该设备。维修 4 小时内无人处理时，会通知项目负责人。",
+						"maintenance": "将维修发送到你的维护项目",
+						"maintenanceStarter": "如果你有维护请求项目，请打开此项目的设置，然后进入 **检查**，编辑每个检查清单，并将该项目选为其 **跟进项目**。之后不合格项就会在那里开启维修任务。",
+						"scan": "扫码开始",
+						"scanStarter": "从每个检查任务的 **更多操作** 菜单中打印其二维码，并贴在车辆、机器或货架端部，让人们用手机打开正确的检查。如果你维护着资产和位置登记册，请在每份检查上选择对应资产。"
+					},
+					"equipment": {
+						"title": "设备清单",
+						"howToUse": "如何使用此清单",
+						"howToUseStarter": "列出你要检查的设备，让新同事知道每项检查涵盖什么。如果你有维护系统，请把完整的资产履历保存在其中。",
+						"list": "设备",
+						"listStarter": "| 设备 | 编号或位置 | 检查 | 频率 | 负责人 |\n| --- | --- | --- | --- | --- |\n| 叉车 | 07 | 叉车班前点检 | 每个班次 |  |"
+					}
+				},
+				"recurring": {
+					"forklift": "叉车班前点检",
+					"forkliftDescription": "每辆车在使用前进行一次检查。为每辆车在此任务中添加一份检查，并将车号填为位置。",
+					"cil": "清洁-检查-润滑巡检",
+					"cilDescription": "操作员的每日保养巡检。如果你负责多台机器，每台机器添加一份检查。",
+					"racking": "每周货架巡查",
+					"rackingDescription": "走遍每条通道。卸空并封闭任何受损的货位。",
+					"safetyWalk": "每周区域安全巡查",
+					"safetyWalkDescription": "每周巡查一个区域，并在整个厂区轮换。",
+					"expertRack": "每年专家货架检查",
+					"expertRackDescription": "预约有资质的人员检查所有货架，并在此附上其报告。"
+				},
+				"samples": {
+					"leak": "液压泄漏（叉车班前点检）",
+					"leakDescription": "由检查不合格开启的维修示例。检查的答案和照片会链接在这里。",
+					"leakAsset": "叉车 07",
+					"upright": "立柱弯曲（货架巡查）",
+					"uprightAsset": "C 通道，14 号货位",
+					"chock": "挂车止退装置无法啮合（区域安全巡查）",
+					"chockAsset": "3 号月台门",
+					"chockRepairedBy": "月台门承包商",
+					"guard": "防护联锁失效（清洁、检查、润滑）",
+					"guardAsset": "4 号压机"
+				}
 			}
+		}
+	},
+	"approvals": {
+		"badge": {
+			"awaiting": "待审批",
+			"awaitingYou": "等待你审批",
+			"approved": "已批准",
+			"changed": "批准后已更改",
+			"rejected": "审批被拒绝",
+			"changesRequested": "要求修改",
+			"locked": "已锁定",
+			"lockedHint": "此任务已关闭并锁定。如需更改，请重新打开。"
+		},
+		"property": {
+			"label": "审批",
+			"none": "请求审批"
+		},
+		"status": {
+			"pending": "待审批",
+			"approved": "已批准",
+			"rejected": "已拒绝",
+			"changes_requested": "要求修改",
+			"cancelled": "已取消"
+		},
+		"decision": {
+			"approved": "已批准",
+			"rejected": "已拒绝",
+			"changes_requested": "要求修改"
+		},
+		"parts": {
+			"title": "标题",
+			"description": "描述",
+			"fields": "字段",
+			"attachments": "附件"
+		},
+		"record": {
+			"label": "审批记录",
+			"ruleAll": "每个人都必须批准",
+			"ruleAny": "{{total}} 人中任意 {{required}} 人批准即可",
+			"ordered": "按顺序",
+			"progress": "已批准 {{approved}} / {{required}}",
+			"requestedBy": "由 {{name}} 于 {{date}} 请求",
+			"yourTurn": "轮到你了",
+			"waiting": "等待中",
+			"notYet": "正在等待前一位审批人",
+			"noDecision": "未作决定",
+			"decidedIn": "{{date}}，当时任务处于 {{column}}",
+			"changedSinceDecision": "此决定之后已更改：{{parts}}"
+		},
+		"decide": {
+			"comment": "评论（可选）",
+			"approve": "批准",
+			"reject": "拒绝",
+			"requestChanges": "要求修改",
+			"success": "你的决定已记录",
+			"error": "无法记录你的决定"
+		},
+		"cancel": {
+			"action": "取消请求",
+			"success": "审批请求已取消",
+			"error": "无法取消审批请求"
+		},
+		"request": {
+			"title": "请求审批",
+			"approvers": "审批人",
+			"approversEditorsHint": "最多选择 {{max}} 位可以修改此项目任务的人员。你不能批准自己的申请。",
+			"searchPlaceholder": "搜索人员",
+			"noPeople": "此项目中没有其他人可以审批。",
+			"orderPosition": "第 {{position}} 位决定",
+			"required": "谁必须批准",
+			"all": "所有人",
+			"anyOf": "其中任意 {{required}} 人",
+			"ordered": "按顺序：每个人在前一位之后决定",
+			"reason": "原因",
+			"reasonPlaceholder": "审批人应检查什么？",
+			"submit": "请求审批",
+			"success": "已请求审批",
+			"error": "无法请求审批",
+			"again": "重新请求审批"
+		},
+		"reopen": {
+			"column": "移至",
+			"reason": "为什么要重新打开？",
+			"reasonPlaceholder": "原因会保留在任务历史中。",
+			"submit": "重新打开任务",
+			"success": "任务已重新打开",
+			"error": "无法重新打开任务"
+		},
+		"dialog": {
+			"title": "审批记录",
+			"description": "请指定的人员审批此任务。每个决定都会连同决定人、时间以及当时任务的内容一起保留。",
+			"empty": "还没有人被要求审批此任务。",
+			"note": "之后对标题、描述、字段或附件的编辑会显示为“批准后已更改”。"
+		},
+		"lock": {
+			"title": "已在 {{column}} 中锁定",
+			"description": "在重新打开之前，其字段、描述、附件和审批都无法更改。仍可发表评论。",
+			"reopen": "重新打开任务",
+			"noPermission": "只有获准重新打开已锁定任务的人才能重新打开它。"
+		},
+		"changed": {
+			"description": "此任务在批准后已更改（{{parts}}）。在将其移入需要审批的列之前，请重新请求审批。"
+		},
+		"history": {
+			"title_other": "{{count}} 个较早的请求"
+		},
+		"settings": {
+			"title": "审批与锁定",
+			"description": "要求任务在移入某列之前具有审批记录，并让已完成或已取消列中的任务变为只读。",
+			"column": "列",
+			"requiresApproval": "需要审批",
+			"locksTasks": "锁定任务",
+			"requiresApprovalFor": "任务需要审批记录才能移入 {{column}}",
+			"locksTasksFor": "锁定 {{column}} 中的任务",
+			"lockOpenHint": "只有已完成和已取消的列可以锁定任务。",
+			"hint": "移入需要审批的列会被拒绝，直到任务最新的审批记录已获批准且此后任务未被更改。已锁定的任务只能由拥有“重新打开已锁定的任务”权限的人重新打开。",
+			"readOnly": "只有可以编辑此项目的人才能更改这些设置。",
+			"saved": "审批设置已保存",
+			"error": "无法保存审批设置"
+		},
+		"mine": {
+			"filterLabel": "显示审批",
+			"awaiting": "等待我审批",
+			"requested": "我发起的请求",
+			"emptyAwaiting": "没有等待你审批的事项。",
+			"emptyRequested": "你没有未完成的审批请求。",
+			"requestedBy": "由 {{name}} 请求"
+		}
+	},
+	"wallboard": {
+		"screen": {
+			"status": {
+				"good": "达标",
+				"warn": "需关注",
+				"alert": "立即处理"
+			},
+			"tiles": "数字",
+			"target": "目标 {{value}}",
+			"priority": {
+				"urgent": "紧急",
+				"high": "高",
+				"medium": "中",
+				"low": "低",
+				"none": "无优先级"
+			},
+			"backlog": "待办池",
+			"columnGroup": {
+				"backlog": "待办池",
+				"unstarted": "待办",
+				"started": "进行中",
+				"completed": "已完成",
+				"cancelled": "已取消"
+			},
+			"allTasks": "所有任务",
+			"noValue": "无",
+			"overdue": "自 {{date}} 起逾期",
+			"more_other": "还有 {{count}} 项",
+			"columns": {
+				"key": "编号",
+				"status": "状态",
+				"priority": "优先级",
+				"assignee": "负责人",
+				"labels": "标签",
+				"startDate": "开始",
+				"dueDate": "截止",
+				"title": "任务"
+			},
+			"empty": "目前这里没有可显示的内容。",
+			"goneTitle": "此屏幕链接已失效",
+			"goneBody": "该链接已被关闭、替换或删除，或者项目已不可用。请向项目管理员索取新链接。",
+			"connecting": "正在重新连接…",
+			"loading": "加载中…",
+			"projectBoard": "项目看板",
+			"offline": "离线 – 显示最近一次更新",
+			"updated": "更新于 {{time}}",
+			"slidePosition": "第 {{current}} 张，共 {{total}} 张"
+		},
+		"editor": {
+			"newTitle": "新建看板大屏",
+			"editTitle": "编辑看板大屏",
+			"hint": "用于墙面屏幕的全屏只读显示。它会轮播各张幻灯片，并在下方显示数字。",
+			"name": "名称",
+			"namePlaceholder": "2 号线班次看板",
+			"theme": "主题",
+			"themeDark": "深色",
+			"themeLight": "浅色",
+			"showClock": "显示时钟",
+			"slides": "幻灯片",
+			"slidesHint": "每张幻灯片是项目看板或一个共享视图，按你设置的时间显示。",
+			"slideShows": "第 {{number}} 张幻灯片显示",
+			"dwell": "显示秒数",
+			"projectBoard": "项目看板",
+			"moveUp": "上移",
+			"moveDown": "下移",
+			"removeSlide": "移除幻灯片",
+			"addSlide": "添加幻灯片",
+			"tiles": "数字磁贴",
+			"tilesHint": "显示在幻灯片上方的大号数字：可以是你输入或脚本发送的值，也可以是 Margaya 自动更新的计数。",
+			"addTile": "添加磁贴",
+			"tileNumber": "磁贴 {{number}}",
+			"removeTile": "移除磁贴",
+			"tileLabel": "标题",
+			"tileLabelPlaceholder": "今日产量",
+			"tileKind": "数值",
+			"tileKinds": {
+				"manual": "手动输入或由脚本发送",
+				"column": "某列中的任务",
+				"overdue": "逾期任务",
+				"label": "带某标签的未完成任务"
+			},
+			"tileValue": "当前值",
+			"tileColumn": "列",
+			"tileLabelName": "标签名称",
+			"tileUnit": "单位",
+			"tileUnitPlaceholder": "件",
+			"tileTarget": "目标",
+			"goodWhen": "数值为以下情况时为良好",
+			"goodWhenAbove": "高",
+			"goodWhenBelow": "低",
+			"warnAt": "关注阈值",
+			"alertAt": "处理阈值",
+			"problems": {
+				"name": "请为看板大屏命名。",
+				"nothingToShow": "请至少添加一张幻灯片或一个磁贴。",
+				"dwell": "每张幻灯片的显示时间须在 10 到 600 秒之间。",
+				"tileLabel": "请为每个磁贴设置标题。",
+				"tileColumn": "请为每个列磁贴选择一列。",
+				"tileLabelName": "请为每个标签磁贴输入标签名称。",
+				"tileNumber": "数字必须是普通数字，例如 42 或 3.5。"
+			},
+			"cancel": "取消",
+			"save": "保存",
+			"create": "创建看板大屏"
+		},
+		"toast": {
+			"saved": "看板大屏已保存",
+			"created": "看板大屏已创建",
+			"saveError": "无法保存看板大屏",
+			"copied": "屏幕链接已复制",
+			"copyError": "无法复制链接。请选中后手动复制。",
+			"linkOff": "屏幕链接已关闭",
+			"deleted": "看板大屏已删除"
+		},
+		"link": {
+			"title": "屏幕链接",
+			"label": "在墙面屏幕上打开此地址",
+			"copy": "复制链接",
+			"once": "此链接只显示一次。任何拥有此链接的人都能查看此看板大屏，请像对待钥匙一样保管。",
+			"howTo": "在屏幕的浏览器中打开并切换到全屏。它会自动刷新，无需登录。",
+			"open": "打开屏幕",
+			"done": "完成"
+		},
+		"settings": {
+			"title": "看板大屏",
+			"subtitle": "用于墙面屏幕的此项目全屏只读显示。",
+			"noPermission": "只有工作区管理员和所有者才能管理看板大屏。",
+			"listTitle": "看板大屏",
+			"listHint": "每个看板大屏显示的是最后保存它的人可以看到的内容。",
+			"new": "新建看板大屏",
+			"summary": "幻灯片：{{slides}} · 磁贴：{{tiles}}",
+			"readsAs": "显示 {{name}} 可以看到的内容",
+			"linkSeen": "链接 {{start}}… 上次使用 {{time}}",
+			"linkNeverSeen": "链接 {{start}}… 尚未使用",
+			"linkOff": "没有屏幕链接",
+			"noOwner": "重新保存即可重新启用",
+			"edit": "编辑",
+			"newLink": "新的屏幕链接",
+			"revokeLink": "关闭屏幕链接",
+			"delete": "删除 {{name}}",
+			"loadError": "无法加载看板大屏。",
+			"retry": "重试",
+			"emptyTitle": "还没有看板大屏",
+			"emptyBody": "创建一个，即可在墙面屏幕上显示此项目的看板和关键数字。"
+		},
+		"confirm": {
+			"newLinkTitle": "生成新的屏幕链接？",
+			"newLinkBody": "当前链接会立即失效。使用它的屏幕需要换用新链接。",
+			"newLinkAction": "生成新链接",
+			"revokeTitle": "关闭屏幕链接？",
+			"revokeBody": "使用它的屏幕会立即停止显示看板大屏。你之后可以再生成新链接。",
+			"revokeAction": "关闭",
+			"deleteTitle": "删除此看板大屏？",
+			"deleteBody": "其屏幕链接将失效，磁贴和数值也会被移除。此操作无法撤销。",
+			"deleteAction": "删除"
+		}
+	},
+	"assets": {
+		"nav": "资产与位置",
+		"title": "资产与位置",
+		"subtitle": "你的任务所指向的机器、车辆和场所的台账。它不是维护系统或库存系统。",
+		"kind": {
+			"asset": "资产",
+			"location": "位置"
+		},
+		"status": {
+			"in_service": "在用",
+			"out_of_service": "停用",
+			"retired": "已报废"
+		},
+		"actions": {
+			"add": "添加",
+			"import": "导入 CSV",
+			"export": "导出 CSV",
+			"printLabels_other": "打印 {{count}} 个标签"
+		},
+		"view": {
+			"label": "视图",
+			"list": "列表",
+			"tree": "位置"
+		},
+		"list": {
+			"search": "按名称、编码或外部 ID 搜索",
+			"select": "选择 {{name}}",
+			"openTasks_other": "{{count}} 个未完成任务",
+			"loadError": "无法加载台账。",
+			"retry": "重试",
+			"noResults": "没有符合这些筛选条件的内容。",
+			"clearFilters": "清除筛选",
+			"truncated": "仅显示前面的条目。请搜索或筛选以缩小列表范围。"
+		},
+		"tree": {
+			"label": "位置树",
+			"expand": "展开 {{name}}",
+			"collapse": "折叠 {{name}}"
+		},
+		"filters": {
+			"kind": "类型",
+			"status": "状态",
+			"allKinds": "所有类型",
+			"allStatuses": "所有状态"
+		},
+		"empty": {
+			"title": "还没有资产或位置",
+			"description": "添加开展工作的场地、区域、产线和机器，或从 CSV 文件导入。之后任务就可以关联它们。"
+		},
+		"toast": {
+			"exportError": "导出失败。",
+			"saved": "已保存。",
+			"added": "已添加到台账。",
+			"saveError": "无法保存。",
+			"deleted": "已删除。",
+			"deleteError": "无法删除。"
+		},
+		"form": {
+			"addTitle": "添加资产或位置",
+			"editTitle": "编辑 {{name}}",
+			"description": "编码在工作区内唯一，并会打印在标签上。",
+			"kind": "类型",
+			"status": "状态",
+			"name": "名称",
+			"namePlaceholder": "4 号冲压机",
+			"code": "编码",
+			"codePlaceholder": "PR-04",
+			"codeHint": "字母、数字以及 . _ - /",
+			"parent": "所在位置",
+			"noParent": "顶层",
+			"externalRef": "外部 ID",
+			"externalRefPlaceholder": "在其他系统中的 ID",
+			"externalUrl": "外部链接",
+			"properties": "属性",
+			"propertyName": "属性名",
+			"propertyValue": "值",
+			"removeProperty": "移除属性",
+			"addProperty": "添加属性",
+			"projects": "项目",
+			"projectsHint": "全部不勾选即可在所有项目中提供。",
+			"notes": "备注",
+			"save": "保存",
+			"add": "添加"
+		},
+		"import": {
+			"title": "从 CSV 导入",
+			"description": "编码为新的行会被添加；编码已存在的行会更新对应条目。只有每一行都没有问题时才会写入。",
+			"file": "CSV 文件",
+			"paste": "或粘贴 CSV",
+			"columns": "列：code、name、kind、parent_code、status、external_ref、external_url、notes。",
+			"ready": "就绪：将添加 {{created}} 条，更新 {{updated}} 条。",
+			"problems_other": "有 {{count}} 个问题需要修复：",
+			"row": "第 {{row}} 行：",
+			"apply": "导入",
+			"check": "检查文件",
+			"done": "已导入：添加 {{created}} 条，更新 {{updated}} 条。",
+			"failed": "导入失败。",
+			"tooLarge": "文件大于 1 MB。"
+		},
+		"labels": {
+			"title": "打印标签",
+			"description_other": "{{count}} 个条目的二维码标签。",
+			"kind": "标签类型",
+			"page": "打开条目页面",
+			"pageHint": "供已登录此工作区的人使用。",
+			"report": "报告问题",
+			"reportHint": "打开某个项目的请求表单，并预先填好该条目。任何拿到标签的人都可以提交请求。",
+			"project": "项目",
+			"chooseProject": "选择项目",
+			"projectHint": "其请求表单会接收报告。你需要具备分享该项目的权限。",
+			"formOff": "该项目的请求表单已关闭。请在张贴标签前将其开启。",
+			"failed": "无法准备标签。",
+			"next": "下一步"
+		},
+		"detail": {
+			"back": "资产与位置",
+			"notFound": "此资产或位置不存在，或你无权查看。",
+			"label": "标签",
+			"edit": "编辑",
+			"delete": "删除",
+			"path": "位置",
+			"externalRef": "外部 ID",
+			"registerNote": "这是一条台账记录，不是维护或库存记录。",
+			"properties": "属性",
+			"notes": "备注",
+			"inside": "内含",
+			"historyError": "无法加载关联的工作。",
+			"openTasks_other": "{{count}} 个未完成任务",
+			"noOpenTasks": "没有未完成的任务。",
+			"inspections": "检查",
+			"noInspections": "还没有检查。",
+			"passed": "合格",
+			"failed": "不合格",
+			"notFinished": "未完成",
+			"requests": "请求",
+			"doneTasks_other": "{{count}} 个已完成任务",
+			"noDoneTasks": "没有已完成的任务。",
+			"deleteTitle": "删除 {{name}}？",
+			"deleteDescription": "任务将失去与它的关联，其中包含的条目会移到顶层。任务本身会保留。"
+		},
+		"picker": {
+			"label": "资产与位置",
+			"add": "添加资产",
+			"chip": "资产",
+			"count_other": "{{count}} 个资产",
+			"search": "搜索资产与位置",
+			"linked": "已关联",
+			"available": "本项目可用",
+			"none": "没有可关联的内容。",
+			"loadError": "无法加载台账。",
+			"unlink": "取消关联 {{name}}",
+			"open": "打开 {{name}}",
+			"full_other": "一个任务最多关联 {{count}} 个条目。",
+			"error": "无法更改任务的资产。"
+		},
+		"select": {
+			"none": "无资产"
+		},
+		"inspection": {
+			"asset": "资产",
+			"assetOptional": "台账中的资产或位置（可选）"
+		},
+		"filter": {
+			"label": "资产或位置",
+			"none": "无资产",
+			"assets": "资产",
+			"locations": "位置"
+		},
+		"group": {
+			"none": "无资产"
+		}
+	},
+	"offline": {
+		"indicator": {
+			"offline": "你已离线",
+			"unreachable": "无法连接到服务器",
+			"online": "已恢复在线",
+			"offlineHint": "更改会保存在此设备上，并在你恢复在线后同步。",
+			"waiting_other": "{{count}} 项更改等待同步",
+			"syncing_other": "正在同步 {{count}} 项更改",
+			"attention_other": "{{count}} 项更改需要处理",
+			"count_other": "{{count}} 项更改尚未同步",
+			"signIn": "你的会话已结束。请重新登录以同步你的更改。",
+			"open": "查看更改"
+		},
+		"outbox": {
+			"title": "此设备上的更改",
+			"description": "离线时所做的更改会在这里等待，并按你做出的顺序发送。",
+			"empty": "没有等待中的更改。一切都已同步。",
+			"syncNow": "立即同步",
+			"retry": "重试",
+			"discard": "放弃",
+			"discardTitle": "放弃此更改？",
+			"discardBody": "它尚未到达服务器，将从此设备中删除。",
+			"discardDependents_other": "后续有 {{count}} 项更改依赖于它，也将一并放弃。",
+			"discardConfirm": "放弃",
+			"cancel": "取消",
+			"waitingFor": "正在等待先前的更改同步完成。",
+			"serverSaid": "服务器返回：{{reason}}",
+			"noAnswer": "无法连接到服务器。",
+			"states": {
+				"waiting": "等待同步",
+				"syncing": "同步中",
+				"synced": "已同步",
+				"attention": "需要处理"
+			},
+			"kinds": {
+				"taskCreate": "新任务",
+				"taskStatus": "状态变更",
+				"commentCreate": "评论",
+				"attachmentUpload": "照片或文件",
+				"inspectionStart": "已开始检查",
+				"inspectionAnswer": "检查答案",
+				"inspectionComplete": "检查已签核"
+			}
+		},
+		"taskChanges": {
+			"title": "在此设备上等待"
+		},
+		"keep": {
+			"start": "保持离线可用",
+			"stop": "停止离线保存",
+			"marker": "离线可用",
+			"started": "{{name}} 已在此设备上保持离线可用。",
+			"stopped": "{{name}} 不再在此设备上离线保存。"
+		},
+		"queued": {
+			"task": "已保存在此设备上。任务会在你恢复在线后创建。",
+			"comment": "已保存在此设备上。评论会在你恢复在线后发布。",
+			"photo": "照片已保存在此设备上。会在你恢复在线后上传。",
+			"files_other": "{{count}} 个文件已保存在此设备上。会在你恢复在线后上传。",
+			"inspectionComplete": "签核已保存在此设备上。它会在你恢复在线后发送，届时服务器会检查答案。",
+			"storageFull": "此设备没有空间保存更多照片。请先同步你的更改，然后重试。"
+		},
+		"signOut": {
+			"title": "在更改未同步时退出登录？",
+			"body_other": "离线时所做的 {{count}} 项更改尚未到达服务器。退出登录会将它们从此设备中删除。",
+			"cancel": "保持登录",
+			"confirm": "退出并删除"
 		}
 	}
 }

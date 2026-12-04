@@ -46,6 +46,10 @@ import {
 } from "@/components/context-panel/panel-primitives";
 import FavoriteButton from "@/components/favorite/favorite-button";
 import {
+  KeepOfflineButton,
+  KeptOfflineMarker,
+} from "@/components/offline/keep-offline-button";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -440,6 +444,14 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
                             )}
                           />
                         )}
+                        <KeptOfflineMarker
+                          projectId={project.id}
+                          className={
+                            project.visibility === "restricted"
+                              ? undefined
+                              : "ms-auto"
+                          }
+                        />
                       </SidebarMenuButton>
                       {sections.length > 1 && (
                         <button
@@ -543,6 +555,14 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
                               name: project.name,
                               icon: project.icon,
                               key: project.slug,
+                            }}
+                          />
+                          <KeepOfflineButton
+                            variant="menu-item"
+                            project={{
+                              projectId: project.id,
+                              workspaceId: workspace.id,
+                              name: project.name,
                             }}
                           />
                           <DropdownMenuItem

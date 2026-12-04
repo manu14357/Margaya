@@ -21,6 +21,9 @@ function useProjectRights(workspaceId: string | null | undefined) {
     queryFn: () => getMyProjectRights(workspaceId ?? ""),
     enabled: Boolean(workspaceId),
     staleTime: 5 * 60 * 1000,
+    // Every board card asks for this; a refused read (a shared device
+    // limited to some projects gets 403) must not refetch once per card.
+    retryOnMount: false,
     select: byProject,
   });
 }

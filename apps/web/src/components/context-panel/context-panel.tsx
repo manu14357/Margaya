@@ -42,6 +42,7 @@ import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { shortcuts } from "@/constants/shortcuts";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { cn } from "@/lib/cn";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 function DestinationBody({
   destination,
@@ -75,6 +76,7 @@ function DrawerDestinations() {
   const { t } = useTranslation();
   const shell = useShell();
   const destinations = useRailDestinations();
+  const onDevice = useSharedDeviceMode();
   if (!shell) return null;
 
   return (
@@ -82,31 +84,33 @@ function DrawerDestinations() {
       aria-label={t("navigation:shell.primary")}
       className="grid grid-cols-4 gap-1 border-b px-2 py-2 min-[520px]:hidden"
     >
-      {[...destinations, "settings" as const].map((id) => {
-        const meta = DESTINATION_META[id];
-        const Icon = meta.icon;
-        const active = shell.destination === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-current={active ? "page" : undefined}
-            onClick={() => shell.selectDestination(id)}
-            className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md font-medium text-[11px] text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground"
-          >
-            <Icon
-              className="size-4.5"
-              strokeWidth={1.75}
-              style={{ color: meta.color }}
-            />
-            {/* Wraps like the rail: "Whiteboards" breaks at its soft
+      {(onDevice ? destinations : [...destinations, "settings" as const]).map(
+        (id) => {
+          const meta = DESTINATION_META[id];
+          const Icon = meta.icon;
+          const active = shell.destination === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => shell.selectDestination(id)}
+              className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md font-medium text-[11px] text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground"
+            >
+              <Icon
+                className="size-4.5"
+                strokeWidth={1.75}
+                style={{ color: meta.color }}
+              />
+              {/* Wraps like the rail: "Whiteboards" breaks at its soft
                 hyphen instead of being cut to "Whiteboa…" at phone width. */}
-            <span className="line-clamp-2 max-w-full hyphens-auto px-0.5 text-center leading-3 [overflow-wrap:anywhere]">
-              {t(meta.labelKey)}
-            </span>
-          </button>
-        );
-      })}
+              <span className="line-clamp-2 max-w-full hyphens-auto px-0.5 text-center leading-3 [overflow-wrap:anywhere]">
+                {t(meta.labelKey)}
+              </span>
+            </button>
+          );
+        },
+      )}
     </nav>
   );
 }
@@ -126,6 +130,8 @@ function PanelContents({
   const slotRef = useRef<HTMLDivElement>(null);
   // Part of the desktop app's title bar line (a no-op in a browser).
   const dragRegion = useDesktopDragRegion();
+  // A shared device: no workspace switching, account or help menus.
+  const onDevice = useSharedDeviceMode();
 
   // Ref callbacks would re-run on every render; report the slot once.
   useEffect(() => {
@@ -138,7 +144,7 @@ function PanelContents({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {drawer && (
+      {drawer && !onDevice && (
         <div className="border-b p-2 ps-[calc(--spacing(2)+var(--sheet-start-inset,0px))] min-[520px]:hidden">
           <WorkspaceSwitcher variant="row" />
         </div>
@@ -203,7 +209,7 @@ function PanelContents({
 
       <div className="flex shrink-0 flex-col gap-2 p-2 empty:hidden">
         <TrialCard />
-        {drawer && (
+        {drawer && !onDevice && (
           <div className="flex items-center justify-between min-[520px]:hidden">
             <UserMenu
               side="top"

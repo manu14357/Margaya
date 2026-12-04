@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { hardDeleteLiveTask } from "../../trash/hard-delete";
 import { trashTask } from "../../trash/task-trash";
 import { withAssigneeIds } from "../assignees";
@@ -15,6 +16,8 @@ import { inTriageColumnSql } from "../scope";
  * holds board tasks.
  */
 async function deleteTask(taskId: string, currentUserId: string) {
+  // A locked (closed) task is kept until someone reopens it.
+  await assertTaskUnlocked(taskId);
   const [task] = await db
     .select({ inTriage: inTriageColumnSql })
     .from(taskTable)

@@ -48,6 +48,7 @@ import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
+import { blockedWriteMessage } from "@/lib/task-approval/errors";
 import { TaskPropertySlotOutlet } from "@/lib/task-property-slots";
 import { toast } from "@/lib/toast";
 import useBulkSelectionStore from "@/store/bulk-selection";
@@ -222,8 +223,9 @@ function BulkToolbar({ projectId }: BulkToolbarProps = {}) {
         toast.success(t("tasks:bulk.updateSuccess", { count: selectedCount }));
         clearSelection();
         setIsActionsOpen(false);
-      } catch (_error) {
-        toast.error(t("tasks:bulk.updateError"));
+      } catch (error) {
+        // A locked task or a column that needs an approval says why.
+        toast.error(blockedWriteMessage(error) ?? t("tasks:bulk.updateError"));
       }
     },
     [bulkChangeStatus, selectedTaskIds, selectedCount, clearSelection, t],

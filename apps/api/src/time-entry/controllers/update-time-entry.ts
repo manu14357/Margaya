@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 import { resolveDuration } from "../duration";
 
@@ -31,6 +32,10 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
     throw new HTTPException(403, {
       message: "Only the person who logged this time can change it",
     });
+  }
+
+  if (existingTimeEntry.taskId) {
+    await assertTaskUnlocked(existingTimeEntry.taskId);
   }
 
   const effectiveEndTime = endTime ?? existingTimeEntry.endTime;

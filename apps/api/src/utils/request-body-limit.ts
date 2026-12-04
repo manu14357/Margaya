@@ -21,6 +21,8 @@ const LARGE_PATHS = [
   "/api/ai/ask",
   "/api/ai/capture/",
   "/api/ai/speech/",
+  // Request-form photos: the route caps the body at 24 MB.
+  "/api/public-form/",
 ];
 
 /** Git hosts' webhooks, read before their signature is checked. */

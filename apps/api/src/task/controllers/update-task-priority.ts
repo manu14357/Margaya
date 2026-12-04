@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { withAssigneeIds } from "../assignees";
 
 async function updateTaskPriority({
@@ -14,6 +15,8 @@ async function updateTaskPriority({
   priority: string;
   currentUserId: string;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(id);
   const existingTask = await db.query.taskTable.findFirst({
     where: eq(taskTable.id, id),
   });

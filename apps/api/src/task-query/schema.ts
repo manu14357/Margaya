@@ -23,6 +23,8 @@ export const GROUP_BY_KEYS = [
   "module",
   "estimate",
   "project",
+  // Linked assets and locations (asset-register/); not on public boards.
+  "asset",
 ] as const;
 
 // A custom field groups or sorts as `customField:<field id>`. A field id in
@@ -142,7 +144,7 @@ export const filterConditionSchema = z
   .object({
     key: z.string().min(1).max(64).openapi({
       description:
-        "status, group, priority, assignee, createdBy, label, cycle, module, estimate, project, parent, blocked, customField, startDate, dueDate, createdAt, updatedAt or completedAt.",
+        "status, group, priority, assignee, createdBy, label, cycle, module, estimate, project, parent, blocked, customField, asset, startDate, dueDate, createdAt, updatedAt or completedAt.",
     }),
     operator: z.string().min(1).max(32).openapi({
       description:
@@ -150,7 +152,7 @@ export const filterConditionSchema = z
     }),
     values: z.array(z.string()).optional().openapi({
       description:
-        "Set keys: ids or tokens, OR-ed; `none` means no value and `me` the caller (assignee, createdBy). Label values are workspace label ids or `name:<label name>`; cycle values may be `current`; blocked takes `true` (an open task with an open blocker, not on public boards) or `false`. Date `in`: presets today, yesterday, tomorrow, thisWeek, lastWeek, nextWeek, thisMonth, lastMonth, nextMonth, past, future, none. At most 100 values of at most 128 characters.",
+        "Set keys: ids or tokens, OR-ed; `none` means no value and `me` the caller (assignee, createdBy). Label values are workspace label ids or `name:<label name>`; cycle values may be `current`; asset values are asset or location ids (not on public boards); blocked takes `true` (an open task with an open blocker, not on public boards) or `false`. Date `in`: presets today, yesterday, tomorrow, thisWeek, lastWeek, nextWeek, thisMonth, lastMonth, nextMonth, past, future, none. At most 100 values of at most 128 characters.",
     }),
     date: z
       .string()

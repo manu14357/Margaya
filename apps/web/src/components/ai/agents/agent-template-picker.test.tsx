@@ -12,6 +12,7 @@ const STANDUP: AgentTemplate = {
   modelTier: "fast",
   suggestedTriggers: ["schedule"],
   suggestedSchedule: { cron: "0 9 * * 1-5", prompt: "Write the standup." },
+  preferLocalModel: false,
 };
 const TRIAGE: AgentTemplate = {
   id: "triage",
@@ -21,9 +22,23 @@ const TRIAGE: AgentTemplate = {
   modelTier: "deep",
   suggestedTriggers: ["assign", "automation"],
   suggestedSchedule: null,
+  preferLocalModel: false,
+};
+const HANDOVER: AgentTemplate = {
+  id: "shiftHandover",
+  name: "Shift handover",
+  instructions: "You write shift handover notes for the next shift.",
+  role: "member",
+  modelTier: "balanced",
+  suggestedTriggers: ["schedule", "mention"],
+  suggestedSchedule: { cron: "0 6,14,22 * * *", prompt: "Write the handover." },
+  preferLocalModel: true,
 };
 
-const m = vi.hoisted(() => ({ create: vi.fn() }));
+const m = vi.hoisted(() => ({
+  create: vi.fn(),
+  destination: "cloud" as "cloud" | "local",
+}));
 
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
@@ -34,7 +49,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/queries/ai/use-agents", () => ({
   useAgents: () => ({ data: [], isLoading: false }),
-  useAgentTemplates: () => ({ data: [TRIAGE, STANDUP] }),
+  useAgentTemplates: () => ({ data: [TRIAGE, STANDUP, HANDOVER] }),
 }));
 vi.mock("@/hooks/mutations/ai/use-agent-mutations", () => ({
   useCreateAgent: () => ({ isPending: false, mutateAsync: m.create }),
@@ -42,7 +57,7 @@ vi.mock("@/hooks/mutations/ai/use-agent-mutations", () => ({
   useDeleteAgent: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 vi.mock("@/hooks/queries/ai/use-ai", () => ({
-  useAiAvailability: () => ({ data: { destination: "cloud" } }),
+  useAiAvailability: () => ({ data: { destination: m.destination } }),
 }));
 vi.mock("@/hooks/queries/workspace/use-grantable-roles", () => ({
   default: () => ({ roles: ["viewer", "member"] }),
@@ -57,7 +72,10 @@ vi.mock("@/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  m.destination = "cloud";
+});
 
 describe("draftFromTemplate", () => {
   it("takes the translated name and the template's settings", () => {
@@ -104,6 +122,40 @@ describe("the new-agent form", () => {
     expect(
       screen.getAllByText("ai:agents.templates.triggers.schedule").length,
     ).toBeGreaterThan(0);
+  });
+
+  it("preselects the local model for the shift handover when it is offered", () => {
+    m.destination = "local";
+    render(<AgentDialog workspaceId="ws-1" agent={null} onClose={vi.fn()} />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /ai:agents\.templates\.shiftHandover\.name/,
+      }),
+    );
+    expect(
+      screen.getByLabelText("ai:agents.fields.provider"),
+    ).toHaveTextContent("ai:agents.fields.providerLocal");
+    // A template that doesn't prefer it goes back to the default route.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /ai:agents\.templates\.standup\.name/,
+      }),
+    );
+    expect(
+      screen.getByLabelText("ai:agents.fields.provider"),
+    ).toHaveTextContent("ai:agents.fields.providerDefault");
+  });
+
+  it("keeps the default route when no local model is offered", () => {
+    render(<AgentDialog workspaceId="ws-1" agent={null} onClose={vi.fn()} />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /ai:agents\.templates\.shiftHandover\.name/,
+      }),
+    );
+    expect(
+      screen.getByLabelText("ai:agents.fields.provider"),
+    ).toHaveTextContent("ai:agents.fields.providerDefault");
   });
 
   it("starts blank and shows no picker when editing", () => {

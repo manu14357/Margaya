@@ -18,6 +18,7 @@ export const PROJECT_FEATURE_KEYS = [
   "timeTracking",
   "ai",
   "updates",
+  "inspections",
 ] as const;
 
 export type ProjectFeature = (typeof PROJECT_FEATURE_KEYS)[number];
@@ -33,6 +34,7 @@ export const PROJECT_FEATURES = {
   timeTracking: { field: "timeTrackingEnabled", label: "Time tracking" },
   ai: { field: "aiEnabled", label: "AI" },
   updates: { field: "updatesEnabled", label: "Updates" },
+  inspections: { field: "inspectionsEnabled", label: "Inspections" },
 } as const satisfies Record<
   ProjectFeature,
   { field: keyof typeof projectTable.$inferSelect; label: string }

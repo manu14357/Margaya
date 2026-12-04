@@ -13,6 +13,7 @@ const TEMPLATE_IDS = [
   "specWriter",
   "deliveryRisk",
   "feedback",
+  "shiftHandover",
 ] as const;
 
 export const BLANK_TEMPLATE = "blank";

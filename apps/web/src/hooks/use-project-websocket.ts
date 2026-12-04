@@ -7,11 +7,14 @@ import { invalidateEstimateQueries } from "@/hooks/mutations/estimate/invalidate
 import { invalidateIntakeQueries } from "@/hooks/mutations/intake/invalidate-intake-queries";
 import { invalidatePlanningProgress } from "@/hooks/mutations/task/invalidate-planning-progress";
 import { archiveQueryKeys } from "@/hooks/queries/archive/archive-query-keys";
+import { assetKeys } from "@/hooks/queries/asset-register/use-assets";
 import { commentThreadQueryKeys } from "@/hooks/queries/comment-thread/comment-thread-query-keys";
+import { inspectionKeys } from "@/hooks/queries/inspection/inspection-query-keys";
 import { intakeQueryKeys } from "@/hooks/queries/intake/intake-query-keys";
 import { moduleQueryKeys } from "@/hooks/queries/module/module-query-keys";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
 import { projectUpdateKeys } from "@/hooks/queries/project-update/use-project-updates";
+import { taskApprovalKeys } from "@/hooks/queries/task-approval/task-approval-query-keys";
 import { descriptionVersionKeys } from "@/hooks/queries/task-description-version/keys";
 import { trashQueryKeys } from "@/hooks/queries/trash/trash-query-keys";
 import { whiteboardQueryKeys } from "@/hooks/queries/whiteboard/whiteboard-query-keys";
@@ -28,6 +31,7 @@ import {
   stillSignedIn,
 } from "@/lib/realtime-session";
 import { onSignOut } from "@/lib/sign-out";
+import { handleApprovalHint } from "@/lib/task-approval/realtime";
 import { invalidateTaskQueries } from "@/lib/task-query/cache";
 import { handleWhiteboardHint } from "@/lib/whiteboards/whiteboard-realtime";
 
@@ -52,6 +56,9 @@ const TASK_QUERY_HINTS = new Set([
   "ESTIMATE_TASKS_REMAPPED",
   "TASKS_CHANGED",
   "CUSTOM_FIELDS_UPDATED",
+  // Lists sort, filter and group by values, and a formula is recomputed after
+  // the edit that its TASK_UPDATED already announced.
+  "CUSTOM_FIELD_VALUES_UPDATED",
 ]);
 
 /** Messages that change archived counts or lists (B11 Archives). */
@@ -103,6 +110,8 @@ function catchUpProject(
     pageQueryKeys.list(projectId),
     pageQueryKeys.taskReferences(),
     projectUpdateKeys.project(projectId),
+    inspectionKeys.all,
+    taskApprovalKeys.all,
     whiteboardQueryKeys.projectLists(projectId),
     whiteboardQueryKeys.taskBoards(),
     whiteboardQueryKeys.activities(),
@@ -250,6 +259,10 @@ export function useProjectWebSocket(projectId: string) {
             queryClient.invalidateQueries({ queryKey: ["favorites"] });
             return;
           }
+          // Approval records and locks; task edits also refresh the
+          // "changed since approval" badges, then carry on below.
+          if (handleApprovalHint(queryClient, message, refreshes.schedule))
+            return;
           // Pages changed (lists, trees, headers, favorites); open editors
           // get content over their own page socket.
           if (handlePageHint(queryClient, message)) return;
@@ -283,6 +296,17 @@ export function useProjectWebSocket(projectId: string) {
             }
             return;
           }
+          // A checklist or an inspection of the project changed: the
+          // inspection screens refetch, and the task's history gains rows.
+          if (message.type === "INSPECTIONS_CHANGED") {
+            queryClient.invalidateQueries({ queryKey: inspectionKeys.all });
+            if (message.taskId) {
+              queryClient.invalidateQueries({
+                queryKey: ["activities", message.taskId],
+              });
+            }
+            return;
+          }
           // Settings, automations, or the archive state: favorites and
           // recents hide archived projects, and board cards show the
           // project's key.
@@ -310,8 +334,10 @@ export function useProjectWebSocket(projectId: string) {
           if (message.type === "CUSTOM_FIELD_VALUES_UPDATED") {
             refreshes.schedule(`custom-field-values:${message.projectId}`, () =>
               Promise.all([
+                // Every values query: the project's (cards, rows) and an open
+                // task's, whose formulas may have been recomputed.
                 queryClient.invalidateQueries({
-                  queryKey: ["custom-field-values", message.projectId],
+                  queryKey: ["custom-field-values"],
                 }),
                 queryClient.invalidateQueries({
                   queryKey: ["custom-field-filter-values", message.projectId],
@@ -555,6 +581,10 @@ export function useProjectWebSocket(projectId: string) {
             if (message.taskId && message.type === "TASK_UPDATED") {
               queryClient.invalidateQueries({
                 queryKey: descriptionVersionKeys.list(message.taskId),
+              });
+              // Linked assets and locations (task.assets_changed).
+              queryClient.invalidateQueries({
+                queryKey: assetKeys.task(message.taskId),
               });
             }
 

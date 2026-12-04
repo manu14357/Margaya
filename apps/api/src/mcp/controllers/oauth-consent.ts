@@ -2,6 +2,8 @@ import { HTTPException } from "hono/http-exception";
 import { auth } from "../../auth";
 import { publishEvent } from "../../events";
 import type { z } from "../../openapi";
+import { carriesDeviceSessionToken } from "../../shared-device/session";
+import { isDeviceSessionToken } from "../../shared-device/tokens";
 import { isMcpCredential } from "../../utils/mcp-oauth-token";
 import { oauthIssuer, resourceAudience } from "../metadata";
 import {
@@ -83,12 +85,19 @@ export async function registerMcpClient(input: ClientRegistrationInput) {
  */
 async function consentingUserId(headers: Headers): Promise<string | null> {
   const bearer = headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (isMcpCredential(bearer)) return null;
+  if (isMcpCredential(bearer) || carriesDeviceSessionToken(headers)) {
+    return null;
+  }
   const own = new Headers(headers);
   // Better Auth answers an API key with a session of its owner.
   own.delete("x-api-key");
   const session = await auth.api.getSession({ headers: own });
-  if (!session?.user?.id || isMcpCredential(session.session?.token)) {
+  if (
+    !session?.user?.id ||
+    isMcpCredential(session.session?.token) ||
+    // Nor can a person unlocked on a shared device.
+    isDeviceSessionToken(session.session?.token)
+  ) {
     return null;
   }
   return session.user.id;

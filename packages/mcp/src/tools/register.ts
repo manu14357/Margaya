@@ -90,7 +90,7 @@ const queryTasksSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      "A condition { key, operator, values?, date?, from?, to?, amount?, unit?, fieldId? } or a group { op: 'and' | 'or', children }. Keys: status, group, priority, assignee, createdBy, label, cycle, module, estimate, project, parent, customField, startDate, dueDate, createdAt, updatedAt, completedAt.",
+      "A condition { key, operator, values?, date?, from?, to?, amount?, unit?, fieldId? } or a group { op: 'and' | 'or', children }. Keys: status, group, priority, assignee, createdBy, label, cycle, module, estimate, project, parent, customField (a multi-select or person field matches any one of its values), startDate, dueDate, createdAt, updatedAt, completedAt.",
     ),
   archived: z.enum(["exclude", "include", "only"]).optional(),
   search: z.string().max(256).optional(),
@@ -144,6 +144,7 @@ const PROJECT_FEATURE_KEYS = [
   "timeTracking",
   "ai",
   "updates",
+  "inspections",
 ] as const;
 
 // The project template routes' limits.
@@ -351,7 +352,7 @@ export function registerTools(
     "create_project_from_template",
     {
       description:
-        "Create a project from a built-in template (see list_project_templates). Its statuses, labels, custom fields, views, automation rules, pages and more are created in the same step, in the caller's language. Needs project:create; new workspace labels need label:create (they are skipped without it) and example tasks need task:create. Returns the project with a template block listing anything skipped.",
+        "Create a project from a built-in template (see list_project_templates). Its statuses, labels, custom fields, views, automation rules, pages and more are created in the same step, in the caller's language. Needs project:create; new workspace labels need label:create (they are skipped without it) and example tasks need task:create. Some templates add repeating tasks (with or without example tasks; skipped without task:create) or ask for a date such as a launch date (anchorDate). Returns the project with a template block: example and repeating task counts, the anchor date used and anything skipped.",
       inputSchema: z.object({
         workspaceId: nonEmptyString.describe("Workspace ID"),
         templateId: templateIdSchema.describe(
@@ -368,6 +369,19 @@ export function registerTools(
           .boolean()
           .optional()
           .describe("Also add the template's example tasks. Default false."),
+        recurringTasks: z
+          .boolean()
+          .optional()
+          .describe(
+            "Add the template's repeating tasks (its preview lists them under recurringTasks). Default true; false leaves them out.",
+          ),
+        anchorDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+          .optional()
+          .describe(
+            "YYYY-MM-DD. Only for templates whose preview has an anchorDate (e.g. a launch date): example and repeating task dates count from it. Defaults to the template's own offset from today.",
+          ),
         visibility: z
           .enum(["open", "restricted"])
           .optional()
@@ -413,6 +427,10 @@ export function registerTools(
               ...(args.sampleData !== undefined
                 ? { sampleData: args.sampleData }
                 : {}),
+              ...(args.recurringTasks !== undefined
+                ? { recurringTasks: args.recurringTasks }
+                : {}),
+              ...(args.anchorDate ? { anchorDate: args.anchorDate } : {}),
               ...(args.locale ? { locale: args.locale } : {}),
             },
             ...(args.features ? { features: args.features } : {}),
@@ -572,6 +590,53 @@ export function registerTools(
   );
 
   server.registerTool(
+    "get_task_approvals",
+    {
+      description:
+        "Get a task's approval records: every request (newest first) with its reason, required count, order, status (pending, approved, rejected, changes_requested, cancelled) and each approver's decision, comment and time, plus which parts of the task changed since approval and whether the task is locked. An approval record is not an electronic signature.",
+      inputSchema: z.object({ taskId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/task-approval/task/${encodeURIComponent(args.taskId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "request_task_approval",
+    {
+      description:
+        "Ask named people to approve a task, with a reason. requiredCount makes it any N of the approvers (default all); ordered makes them decide one after another. Approvers must be people who can see the project and change its tasks, not the requester. Deciding is left to the approvers themselves and can't be done through MCP.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        approverIds: z.array(nonEmptyString).min(1).max(20),
+        reason: z.string().trim().min(1).max(2000),
+        requiredCount: z.number().int().min(1).max(20).optional(),
+        ordered: z.boolean().optional(),
+      }),
+    },
+    async (args) => {
+      const body: Record<string, unknown> = {
+        approverIds: args.approverIds,
+        reason: args.reason,
+      };
+      if (args.requiredCount !== undefined) {
+        body.requiredCount = args.requiredCount;
+      }
+      if (args.ordered !== undefined) body.ordered = args.ordered;
+      return run(() =>
+        client.json(
+          `/api/task-approval/task/${encodeURIComponent(args.taskId)}`,
+          { method: "POST", body: JSON.stringify(body) },
+        ),
+      );
+    },
+  );
+
+  server.registerTool(
     "create_task",
     {
       description:
@@ -665,6 +730,46 @@ export function registerTools(
         });
       });
     },
+  );
+
+  server.registerTool(
+    "list_custom_fields",
+    {
+      description:
+        "List a project's custom fields: id, name, type (text, number, date, dropdown, boolean, multi_select, person, url, datetime, formula), options, default value and, for formulas, the expression. Values are read with query_tasks (include customFields).",
+      inputSchema: z.object({ projectId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/custom-field/project/${encodeURIComponent(args.projectId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "set_custom_field_value",
+    {
+      description:
+        'Set or clear ("") one custom field value on a task. Multi-select takes a JSON array of options (["Red","Blue"]), person a JSON array of user ids of members who can see the project, datetime ISO 8601 with an offset, url an http or https address. Formula fields are calculated and refuse any value.',
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        fieldId: nonEmptyString,
+        value: z.string().max(10000),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json("/api/custom-field/value", {
+          method: "PUT",
+          body: JSON.stringify({
+            taskId: args.taskId,
+            fieldId: args.fieldId,
+            value: args.value,
+          }),
+        }),
+      ),
   );
 
   server.registerTool(
@@ -790,6 +895,76 @@ export function registerTools(
       run(() =>
         client.json(
           `/api/label/workspace/${encodeURIComponent(args.workspaceId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  server.registerTool(
+    "list_assets",
+    {
+      description:
+        "List the workspace's asset and location register (machines, vehicles, sites, areas, lines). A register tasks link to, not a maintenance or inventory system. Each item has its code, kind, status, parent location and its count of open linked tasks.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z
+          .string()
+          .max(200)
+          .optional()
+          .describe("Matches name, code or external id"),
+        kind: z.enum(["asset", "location"]).optional(),
+        status: z.enum(["in_service", "out_of_service", "retired"]).optional(),
+        parentId: z
+          .string()
+          .max(64)
+          .optional()
+          .describe(
+            "Items directly inside this location; none for the top level",
+          ),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.status) qs.set("status", args.status);
+      if (args.parentId) qs.set("parentId", args.parentId);
+      const query = qs.toString();
+      return run(() =>
+        client.json(
+          `/api/asset-register/workspace/${encodeURIComponent(args.workspaceId)}${query ? `?${query}` : ""}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  server.registerTool(
+    "get_asset",
+    {
+      description:
+        "Get one asset or location by ID: its fields, the locations holding it and the items inside it.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/asset-register/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "list_asset_tasks",
+    {
+      description:
+        "List what is linked to an asset or location: its tasks (open first, with open or done state), the inspections run on them and its intake requests, from projects you can see.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/asset-register/${encodeURIComponent(args.id)}/history`,
           { method: "GET" },
         ),
       ),

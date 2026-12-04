@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import db from "../../../database";
 import { labelTable, taskTable } from "../../../database/schema";
 import { publishEvent } from "../../../events";
+import { lockedTaskIds } from "../../../task-approval/guards";
 import { findExternalLink } from "../../github/services/link-manager";
 import { updateTaskStatus } from "../../github/services/task-service";
 import {
@@ -140,6 +141,15 @@ export async function handleGiteaIssueLabeled(
       );
 
       if (!existingLink) {
+        continue;
+      }
+
+      // A locked task keeps its priority, status and labels until it is
+      // reopened (task-approval/guards.ts).
+      if ((await lockedTaskIds([existingLink.taskId])).size > 0) {
+        console.warn(
+          `[Gitea] Skipping label change on issue #${issue.number}: task ${existingLink.taskId} is locked`,
+        );
         continue;
       }
 

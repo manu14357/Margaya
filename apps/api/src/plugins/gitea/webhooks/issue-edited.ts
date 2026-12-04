@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import db from "../../../database";
 import { taskTable } from "../../../database/schema";
+import { lockedTaskIds } from "../../../task-approval/guards";
 import {
   findExternalLink,
   updateExternalLink,
@@ -71,6 +72,14 @@ export async function handleGiteaIssueEdited(
     });
 
     if (!task) {
+      continue;
+    }
+
+    // A locked task stays as it was closed (task-approval/guards.ts).
+    if ((await lockedTaskIds([task.id])).size > 0) {
+      console.warn(
+        `[Gitea] Skipping edit of issue #${issue.number}: task ${task.id} is locked`,
+      );
       continue;
     }
 

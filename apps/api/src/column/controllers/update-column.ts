@@ -5,10 +5,14 @@ import { columnTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
   type ColumnGroup,
+  isClosedGroup,
   isCompletedGroup,
   resolveColumnGroupForUpdate,
   TRIAGE_MANAGED_MESSAGE,
 } from "../groups";
+
+export const LOCKING_COLUMN_GROUP_MESSAGE =
+  "This column locks its tasks. Turn off locking for it in the project's approval settings before moving it out of the done and cancelled groups.";
 
 type ColumnUpdate = {
   name?: string;
@@ -35,6 +39,16 @@ async function updateColumn(id: string, data: ColumnUpdate, userId: string) {
     group: data.group,
     isFinal: data.isFinal,
   });
+
+  // Moving a locking column out of the done and cancelled groups would
+  // unlock its tasks without a reopen: turning locking off comes first.
+  if (
+    existing.locksTasks &&
+    isClosedGroup(existing.group) &&
+    !isClosedGroup(group)
+  ) {
+    throw new HTTPException(409, { message: LOCKING_COLUMN_GROUP_MESSAGE });
+  }
 
   const changes: Partial<
     Pick<

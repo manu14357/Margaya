@@ -10,6 +10,7 @@ import ScheduledAutomations from "@/components/project/scheduled-automations/sch
 import TaskTemplates from "@/components/project/task-templates/task-templates";
 import WorkflowEditor from "@/components/project/workflow-editor";
 import { SettingsPage, SettingsSection } from "@/components/settings-layout";
+import ApprovalSettings from "@/components/task-approval/approval-settings";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow",
@@ -33,6 +34,13 @@ function RouteComponent() {
         actions={<SortColumnsByGroupButton projectId={projectId} />}
       >
         <ColumnEditor projectId={projectId} />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("approvals:settings.title")}
+        description={t("approvals:settings.description")}
+      >
+        <ApprovalSettings projectId={projectId} />
       </SettingsSection>
 
       <SettingsSection

@@ -12,7 +12,9 @@ export type TaskEventKind =
   | "timeEntry"
   | "intakeAccepted"
   | "intakeDeclined"
-  | "intakeDuplicate";
+  | "intakeDuplicate"
+  | "approvalRequested"
+  | "approvalResolved";
 
 /** Why a user is a candidate, strongest first. */
 export type RecipientReason = "direct" | "mention" | "assignee" | "subscriber";
@@ -43,6 +45,10 @@ export const TASK_EVENT_POLICY: Record<TaskEventKind, KindPolicy> = {
   intakeAccepted: { type: "intake_accepted", audience: "direct" },
   intakeDeclined: { type: "intake_declined", audience: "direct" },
   intakeDuplicate: { type: "intake_duplicate", audience: "direct" },
+  // Approval records (task-approval/): the approvers whose turn it is, and
+  // the requester once the request is decided.
+  approvalRequested: { type: "task_approval_requested", audience: "direct" },
+  approvalResolved: { type: "task_approval_resolved", audience: "direct" },
 };
 
 /**
@@ -55,6 +61,8 @@ export function preferenceKeyForType(
   switch (type) {
     case "task_assignee_changed":
     case "task_created":
+    // Being asked to approve is a request to act, like an assignment.
+    case "task_approval_requested":
       return "taskAssignmentEnabled";
     case "task_comment":
     case "task_mention":
@@ -69,6 +77,7 @@ export function preferenceKeyForType(
     case "intake_accepted":
     case "intake_declined":
     case "intake_duplicate":
+    case "task_approval_resolved":
       return "taskStatusChangeEnabled";
     case "task_updated":
     case "page_updated":

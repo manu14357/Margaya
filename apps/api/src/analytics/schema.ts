@@ -26,8 +26,9 @@ export const STATUS_NEEDS_ONE_PROJECT =
 export const ANALYTICS_TIMEOUT =
   "Analytics took too long; narrow the filters and try again";
 export const FIELD_NOT_A_DIMENSION =
-  "Only dropdown custom fields can be a dimension";
-export const FIELD_NOT_SUMMABLE = "Only number custom fields can be summed";
+  "Only dropdown and multi-select custom fields can be a dimension";
+export const FIELD_NOT_SUMMABLE =
+  "Only number custom fields and number formulas can be summed";
 
 const projectIdsSchema = z
   .array(z.string().min(1).max(MAX_PROJECT_ID_LENGTH))
@@ -60,7 +61,7 @@ export const analyticsDimensionSchema = z
   .union([z.enum(ANALYTICS_DIMENSIONS), customFieldDisplayKeySchema])
   .openapi("AnalyticsDimension", {
     description:
-      "status (one project only), group, priority, assignee, createdBy, label, cycle, module, estimate, project, customField:<field id> of a dropdown field in a scope project (keys value:<option>; other projects' tasks have none), or a date: createdAt, completedAt, startDate, dueDate (x-axis only).",
+      "status (one project only), group, priority, assignee, createdBy, label, cycle, module, estimate, project, customField:<field id> of a dropdown or multi-select field in a scope project (keys value:<option>; a multi-select task counts under each of its options; other projects' tasks have none), or a date: createdAt, completedAt, startDate, dueDate (x-axis only).",
   });
 
 export const analyticsMetricSchema = z

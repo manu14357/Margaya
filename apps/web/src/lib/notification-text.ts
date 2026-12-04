@@ -40,6 +40,8 @@ const ACTOR_TYPES = new Set([
   "ai_agent_reply",
   "project_update_posted",
   "project_update_comment",
+  "task_approval_requested",
+  "task_approval_resolved",
 ]);
 
 /** Notifications about a page; they open the page. */
@@ -73,7 +75,42 @@ const TITLE_KEYS: Record<string, string> = {
   ai_approval_requested: "ai:agents.inbox.title",
   ai_agent_reply: "ai:agents.reply.title",
   ai_budget_warning: "ai:budget.notice.title",
+  task_approval_requested: "notifications:events.task_approval_requested.title",
 };
+
+/** Approval record outcomes, for the requester's notification. */
+const APPROVAL_OUTCOME_KEYS: Record<
+  string,
+  { title: string; content: string; verb: string }
+> = {
+  approved: {
+    title: "notifications:events.task_approval_resolved.titleApproved",
+    content: "notifications:events.task_approval_resolved.contentApproved",
+    verb: "notifications:inbox.verbs.task_approval_approved",
+  },
+  rejected: {
+    title: "notifications:events.task_approval_resolved.titleRejected",
+    content: "notifications:events.task_approval_resolved.contentRejected",
+    verb: "notifications:inbox.verbs.task_approval_rejected",
+  },
+  changes_requested: {
+    title: "notifications:events.task_approval_resolved.titleChangesRequested",
+    content:
+      "notifications:events.task_approval_resolved.contentChangesRequested",
+    verb: "notifications:inbox.verbs.task_approval_changes_requested",
+  },
+};
+
+function approvalOutcomeKeys(
+  type: string,
+  eventData: Record<string, unknown> | null,
+) {
+  if (type !== "task_approval_resolved") return undefined;
+  const outcome = stringField(eventData, "outcome");
+  return outcome && Object.hasOwn(APPROVAL_OUTCOME_KEYS, outcome)
+    ? APPROVAL_OUTCOME_KEYS[outcome]
+    : undefined;
+}
 
 const CONTENT_KEYS: Record<string, string> = {
   project_update_reminder: "projectUpdates:notifications.reminder.content",
@@ -100,6 +137,7 @@ const VERB_KEYS: Record<string, string> = {
   intake_duplicate: "notifications:inbox.verbs.intake_duplicate",
   ai_approval_requested: "ai:agents.inbox.verb",
   ai_agent_reply: "ai:agents.reply.verb",
+  task_approval_requested: "notifications:inbox.verbs.task_approval_requested",
 };
 
 export function getEventDataRecord(
@@ -172,7 +210,8 @@ export function getNotificationTitle(
     ? "ai:agents.needsInput.notificationTitle"
     : isCommentReply(notification.type, eventData)
       ? "notifications:events.task_comment.titleReply"
-      : TITLE_KEYS[notification.type];
+      : (approvalOutcomeKeys(notification.type, eventData)?.title ??
+        TITLE_KEYS[notification.type]);
   if (eventData && key) {
     return t(key, {
       ...eventData,
@@ -236,6 +275,17 @@ export function getNotificationContent(
   const contentKey = CONTENT_KEYS[notification.type];
   if (contentKey) return t(contentKey, options);
   switch (notification.type) {
+    case "task_approval_requested":
+      return stringField(eventData, "reason")
+        ? t(
+            "notifications:events.task_approval_requested.contentWithReason",
+            options,
+          )
+        : t("notifications:events.task_approval_requested.content", options);
+    case "task_approval_resolved": {
+      const keys = approvalOutcomeKeys(notification.type, eventData);
+      return keys ? t(keys.content, options) : fallback;
+    }
     case "task_status_changed":
       return t("notifications:events.task_status_changed.content", {
         ...options,
@@ -493,6 +543,10 @@ export function getNotificationVerb(
   const verbKey = VERB_KEYS[notification.type];
   if (verbKey) return t(verbKey);
   switch (notification.type) {
+    case "task_approval_resolved": {
+      const keys = approvalOutcomeKeys(notification.type, eventData);
+      return keys ? t(keys.verb) : getNotificationTitle(notification, t);
+    }
     case "task_status_changed":
       return t("notifications:inbox.verbs.task_status_changed", {
         oldStatus: getStatusLabel(String(eventData.oldStatus ?? "")),

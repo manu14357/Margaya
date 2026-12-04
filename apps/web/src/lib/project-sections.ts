@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { SquareKanban } from "lucide-react";
 import type { ProjectFeatureKey } from "@/constants/project-features";
+import { isSharedDeviceMode } from "@/lib/shared-device";
 
 /**
  * Project sections: the tabs under the project header (Tasks, Cycles,
@@ -38,6 +39,7 @@ export const PROJECT_SECTION_ORDER = [
   "whiteboards",
   "intake",
   "updates",
+  "inspections",
   "analytics",
 ] as const;
 
@@ -114,12 +116,21 @@ export function getVisibleProjectSections(
   hasCapability: (capability: ProjectSectionCapability) => boolean = () =>
     false,
 ): ProjectSection[] {
+  // A shared device shows task work only (see sharedDevicePathAllowed).
+  const onDevice = isSharedDeviceMode();
   return sections.filter(
     (section) =>
+      (!onDevice || SHARED_DEVICE_SECTIONS.has(section.id)) &&
       (section.feature === null || isFeatureEnabled(section.feature)) &&
       (!section.requires || hasCapability(section.requires)),
   );
 }
+
+const SHARED_DEVICE_SECTIONS: ReadonlySet<string> = new Set([
+  "tasks",
+  "views",
+  "inspections",
+]);
 
 /** The strip is worth showing only when there is more than Tasks. */
 export function shouldShowSectionStrip(

@@ -59,6 +59,7 @@ import {
   type PlanningResultType,
   planningResultPath,
 } from "@/lib/search-result-path";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import { useAskCommands } from "../ai/ask/use-ask-commands";
 import { useBuildWithAiCommand } from "../ai-build/use-build-with-ai-command";
@@ -66,6 +67,7 @@ import { useFeedbackCommand } from "../feedback/use-feedback-command";
 import { usePageCommands } from "../page/use-page-commands";
 import CreateProjectModal from "../shared/modals/create-project-modal";
 import { useWhiteboardCommands } from "../whiteboard/use-whiteboard-commands";
+import { limitPaletteToDevice } from "./device-palette";
 import { EntityCommandsSource } from "./entity-commands";
 import {
   isPalettePrefix,
@@ -189,6 +191,7 @@ function CommandPalette() {
     isCheckingPermissions,
   } = useWorkspacePermission();
   const canNewProject = !isCheckingPermissions && canCreateProjects();
+  const onDevice = useSharedDeviceMode();
   const canNewRequest =
     Boolean(projectIdFromRoute) &&
     !isCheckingPermissions &&
@@ -283,7 +286,9 @@ function CommandPalette() {
             params: { workspaceId },
           });
         },
-        [shortcuts.project.create]: () => openCreateProject(),
+        [shortcuts.project.create]: () => {
+          if (!onDevice) openCreateProject();
+        },
       },
       [shortcuts.task.prefix]: {
         [shortcuts.task.create]: () => setIsCreateTaskOpen(true),
@@ -995,9 +1000,16 @@ function CommandPalette() {
     query,
   ]);
 
+  // A shared device lists only what it can open or run.
+  const paletteGroups = useMemo(
+    () => (onDevice ? limitPaletteToDevice(visibleGroups) : visibleGroups),
+    [onDevice, visibleGroups],
+  );
+
   const shortcutHandlers = useMemo(() => {
     const handlers = new Map<string, () => void>();
-    for (const group of groupedItems) {
+    const groups = onDevice ? limitPaletteToDevice(groupedItems) : groupedItems;
+    for (const group of groups) {
       for (const item of group.items) {
         if (!item.shortcut) continue;
         handlers.set(
@@ -1007,7 +1019,7 @@ function CommandPalette() {
       }
     }
     return handlers;
-  }, [groupedItems]);
+  }, [groupedItems, onDevice]);
 
   // An item's shortcut, typed into an otherwise empty field, runs it
   // ("gh" goes Home). Prefix characters and longer text are a search.
@@ -1085,7 +1097,7 @@ function CommandPalette() {
           finalFocus={skipFocusReturn ? false : openerRef}
         >
           <Command
-            items={visibleGroups}
+            items={paletteGroups}
             filter={null}
             value={query}
             onValueChange={(value, details) => {
@@ -1151,7 +1163,7 @@ function CommandPalette() {
                         }}
                       </CommandCollection>
                     </CommandGroup>
-                    {groupIndex < visibleGroups.length - 1 && (
+                    {groupIndex < paletteGroups.length - 1 && (
                       <CommandSeparator />
                     )}
                   </Fragment>

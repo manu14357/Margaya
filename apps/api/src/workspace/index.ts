@@ -9,6 +9,7 @@ import {
 import { applyStarterRoute } from "../project-template";
 import { requestLocale } from "../project-template/create";
 import { applyStarter } from "../project-template/starters";
+import { orSharedDevice } from "../shared-device/access";
 import { requireUserSession } from "../utils/require-user-session";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -83,7 +84,9 @@ const getMyWorkspacePermissionsRoute = createRoute({
   description:
     "Your role in the workspace and every permission you hold there, in one response, resolved by the same rules the API uses to authorize each request (custom roles included). Clients use it to show only the actions the API will accept; the API still checks every request. Needs a signed-in session (API keys are refused) and membership of the workspace.",
   middleware: [
-    requireUserSession,
+    // A person unlocked on a shared device reads theirs there, within the
+    // device's ceiling (shared-device/scope.ts).
+    orSharedDevice(requireUserSession),
     workspaceAccess.fromParam("workspaceId"),
   ] as const,
   request: { params: workspaceIdParam },
@@ -160,6 +163,7 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
       locale: await requestLocale(c, body.locale),
       sampleData,
       canCreateLabels: await hasWorkspacePermission(c, { label: ["create"] }),
+      canCreateTasks: await hasWorkspacePermission(c, { task: ["create"] }),
       timezone: body.timezone,
     });
     return c.json({ projects }, 200);

@@ -26,6 +26,11 @@ import {
   publishModuleDetachments,
 } from "../../module/controllers/membership";
 import { canSeeProject } from "../../project/visibility";
+import {
+  assertStatusMoveAllowed,
+  assertTaskUnlocked,
+  targetColumnBySlug,
+} from "../../task-approval/guards";
 import { withAssigneeIds } from "../assignees";
 import {
   carryCustomFieldValues,
@@ -310,6 +315,14 @@ async function moveTask({
     existingTask.status,
     destinationStatus,
   );
+
+  // A locked task stays in its project; a destination column that requires
+  // approval takes only approved tasks (task-approval/guards.ts).
+  await assertTaskUnlocked(taskId);
+  await assertStatusMoveAllowed({
+    tasks: [{ id: taskId, columnId: existingTask.columnId }],
+    target: await targetColumnBySlug(destinationProjectId, resolvedColumn.slug),
+  });
 
   const { move, droppedLabels } = await db.transaction(async (tx) => {
     // Waits out a remap of the source project's estimates, then locks the

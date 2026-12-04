@@ -1,5 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import { activitySchema } from "../activity/response";
+import { idempotent } from "../idempotency/middleware";
 import {
   apiRouter,
   createRoute,
@@ -75,6 +76,7 @@ const createTaskCommentRoute = createRoute({
   middleware: [
     workspaceAccess.fromTaskId(),
     requireWorkspacePermission({ task: ["update"] }),
+    idempotent(),
   ] as const,
   request: {
     params: taskIdParam,

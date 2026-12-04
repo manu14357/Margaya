@@ -94,7 +94,11 @@
 									"core/functional/automations",
 									"core/functional/task-templates",
 									"core/functional/repeating-tasks",
-									"core/functional/publish-a-project-board"
+									"core/functional/publish-a-project-board",
+									"core/functional/wallboards",
+									"core/functional/qr-codes-and-labels",
+									"core/functional/assets-and-locations",
+									"core/functional/work-offline"
 								]
 							},
 							{
@@ -108,7 +112,9 @@
 									"core/functional/intake",
 									"core/functional/analytics",
 									"core/functional/forecast-and-risk",
-									"core/functional/project-updates"
+									"core/functional/project-updates",
+									"core/functional/inspections",
+									"core/functional/approvals"
 								]
 							},
 							{
@@ -173,6 +179,7 @@
 								"pages": [
 									"core/functional/manage-your-account",
 									"core/functional/account-security",
+									"core/functional/shared-devices",
 									"core/functional/account-notifications",
 									"core/functional/feedback",
 									"core/functional/personalize-your-workspace"
@@ -444,7 +451,8 @@
 							"api-reference/endpoints/intake/snoozeIntakeItem",
 							"api-reference/endpoints/intake/unsnoozeIntakeItem",
 							"api-reference/endpoints/intake/markIntakeItemDuplicate",
-							"api-reference/endpoints/intake/reopenIntakeItem"
+							"api-reference/endpoints/intake/reopenIntakeItem",
+							"api-reference/endpoints/intake/setIntakeReporterNote"
 						]
 					},
 					{
@@ -464,7 +472,13 @@
 							"api-reference/endpoints/request-forms/updateIntakeFormSettings",
 							"api-reference/endpoints/request-forms/rotateIntakeFormLink",
 							"api-reference/endpoints/request-forms/getPublicIntakeForm",
-							"api-reference/endpoints/request-forms/submitPublicIntakeForm"
+							"api-reference/endpoints/request-forms/submitPublicIntakeForm",
+							"api-reference/endpoints/request-forms/submitPublicIntakeFormWithFiles",
+							"api-reference/endpoints/request-forms/getPublicIntakeReporterStatus",
+							"api-reference/endpoints/request-forms/listIntakeFormPresets",
+							"api-reference/endpoints/request-forms/createIntakeFormPreset",
+							"api-reference/endpoints/request-forms/updateIntakeFormPreset",
+							"api-reference/endpoints/request-forms/deleteIntakeFormPreset"
 						]
 					},
 					{
@@ -726,6 +740,59 @@
 							"api-reference/endpoints/project-templates/getProjectTemplate",
 							"api-reference/endpoints/project-templates/listWorkspaceStarters",
 							"api-reference/endpoints/project-templates/removeProjectSampleData"
+						]
+					},
+					{
+						"group": "Inspections",
+						"pages": [
+							"api-reference/endpoints/inspections/listInspectionChecklists",
+							"api-reference/endpoints/inspections/createInspectionChecklist",
+							"api-reference/endpoints/inspections/getInspectionChecklist",
+							"api-reference/endpoints/inspections/updateInspectionChecklist",
+							"api-reference/endpoints/inspections/deleteInspectionChecklist",
+							"api-reference/endpoints/inspections/listTaskInspections",
+							"api-reference/endpoints/inspections/createInspection",
+							"api-reference/endpoints/inspections/recordInspection",
+							"api-reference/endpoints/inspections/getInspection",
+							"api-reference/endpoints/inspections/startInspection",
+							"api-reference/endpoints/inspections/answerInspectionItem",
+							"api-reference/endpoints/inspections/completeInspection",
+							"api-reference/endpoints/inspections/amendInspection",
+							"api-reference/endpoints/inspections/deleteInspection",
+							"api-reference/endpoints/inspections/createInspectionFollowUp",
+							"api-reference/endpoints/inspections/listProjectInspections",
+							"api-reference/endpoints/inspections/exportProjectInspections"
+						]
+					},
+					{
+						"group": "Assets and locations",
+						"pages": [
+							"api-reference/endpoints/assets-and-locations/listAssets",
+							"api-reference/endpoints/assets-and-locations/createAsset",
+							"api-reference/endpoints/assets-and-locations/getAsset",
+							"api-reference/endpoints/assets-and-locations/updateAsset",
+							"api-reference/endpoints/assets-and-locations/deleteAsset",
+							"api-reference/endpoints/assets-and-locations/getAssetHistory",
+							"api-reference/endpoints/assets-and-locations/getTaskAssets",
+							"api-reference/endpoints/assets-and-locations/setTaskAssets",
+							"api-reference/endpoints/assets-and-locations/importAssets",
+							"api-reference/endpoints/assets-and-locations/exportAssets",
+							"api-reference/endpoints/assets-and-locations/createAssetReportLinks"
+						]
+					},
+					{
+						"group": "Approvals",
+						"pages": [
+							"api-reference/endpoints/task-approvals/getTaskApprovals",
+							"api-reference/endpoints/task-approvals/requestTaskApproval",
+							"api-reference/endpoints/task-approvals/decideTaskApproval",
+							"api-reference/endpoints/task-approvals/cancelTaskApproval",
+							"api-reference/endpoints/task-approvals/reopenLockedTask",
+							"api-reference/endpoints/task-approvals/getProjectApprovalSummary",
+							"api-reference/endpoints/task-approvals/getApprovalCandidates",
+							"api-reference/endpoints/task-approvals/getApprovalSettings",
+							"api-reference/endpoints/task-approvals/updateApprovalSettings",
+							"api-reference/endpoints/task-approvals/getMyApprovals"
 						]
 					},
 					{
@@ -1075,6 +1142,39 @@
 							"api-reference/endpoints/calendar-feeds/createProjectCalendarFeed",
 							"api-reference/endpoints/calendar-feeds/revokeCalendarFeed",
 							"api-reference/endpoints/calendar-feeds/getCalendarFeed"
+						]
+					},
+					{
+						"group": "Wallboards",
+						"pages": [
+							"api-reference/endpoints/wallboards/listWallboards",
+							"api-reference/endpoints/wallboards/createWallboard",
+							"api-reference/endpoints/wallboards/updateWallboard",
+							"api-reference/endpoints/wallboards/deleteWallboard",
+							"api-reference/endpoints/wallboards/rotateWallboardLink",
+							"api-reference/endpoints/wallboards/revokeWallboardLink",
+							"api-reference/endpoints/wallboards/setWallboardTileValue",
+							"api-reference/endpoints/wallboards/getWallboardScreen",
+							"api-reference/endpoints/wallboards/getWallboardScreenSlide"
+						]
+					},
+					{
+						"group": "Shared devices",
+						"pages": [
+							"api-reference/endpoints/shared-devices/listSharedDevices",
+							"api-reference/endpoints/shared-devices/updateSharedDeviceSettings",
+							"api-reference/endpoints/shared-devices/enrollSharedDevice",
+							"api-reference/endpoints/shared-devices/updateSharedDevice",
+							"api-reference/endpoints/shared-devices/createSharedDeviceSetupLink",
+							"api-reference/endpoints/shared-devices/revokeSharedDevice",
+							"api-reference/endpoints/shared-devices/getSharedDevicePin",
+							"api-reference/endpoints/shared-devices/setSharedDevicePin",
+							"api-reference/endpoints/shared-devices/removeSharedDevicePin",
+							"api-reference/endpoints/shared-devices/setSharedDeviceBadge",
+							"api-reference/endpoints/shared-devices/removeSharedDeviceBadge",
+							"api-reference/endpoints/shared-devices/getSharedDeviceSession",
+							"api-reference/endpoints/shared-devices/getSharedDeviceLockScreen",
+							"api-reference/endpoints/shared-devices/findSharedDeviceBadge"
 						]
 					},
 					{

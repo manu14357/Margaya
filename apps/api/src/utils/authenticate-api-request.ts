@@ -11,6 +11,16 @@ import {
   type McpAccess,
   verifyMcpCallToken,
 } from "../mcp/tokens";
+import {
+  type SharedDeviceRef,
+  sharedDeviceKey,
+  sharedDeviceRouteAllowed,
+} from "../shared-device/scope";
+import {
+  carriesDeviceSessionToken,
+  resolveSharedDeviceSession,
+} from "../shared-device/session";
+import { isDeviceSessionToken } from "../shared-device/tokens";
 import { enforceApiKeyRateLimit } from "./api-key-rate-limit";
 import { touchApiKeyLastUsed } from "./api-key-usage";
 import {
@@ -24,6 +34,25 @@ import {
   twoFactorRequiredError,
 } from "./two-factor-policy";
 import { verifyApiKey } from "./verify-api-key";
+
+/**
+ * A person's session on a shared device: bound to the device's cookie, kept
+ * in the device's workspace and to routine work (shared-device/scope.ts).
+ * Throws when the session must not be used; it has been ended then.
+ */
+async function useSharedDeviceSession(
+  c: Context,
+  session: { id: string; userId: string },
+): Promise<SharedDeviceRef> {
+  const device = await resolveSharedDeviceSession({
+    sessionId: session.id,
+    userId: session.userId,
+    headers: c.req.raw.headers,
+  });
+  if (!device) throw new HTTPException(401, { message: "Unauthorized" });
+  c.set("apiKey", sharedDeviceKey(session.userId, device));
+  return device;
+}
 
 // User is tagged on Sentry's isolation scope; the per-request isolation
 // scope is forked by Sentry.withIsolationScope in the api.use("*", ...)
@@ -42,7 +71,14 @@ function isAuthRejection(error: unknown) {
 
 async function getSession(headers: Headers) {
   try {
-    return await auth.api.getSession({ headers });
+    // A shared device's session is never extended by use; its own limits
+    // apply (shared-device/session.ts).
+    return await auth.api.getSession({
+      headers,
+      ...(carriesDeviceSessionToken(headers)
+        ? { query: { disableRefresh: true } }
+        : {}),
+    });
   } catch (error) {
     if (isAuthRejection(error)) {
       return null;
@@ -208,6 +244,11 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     return;
   }
 
+  // A shared device's session is a cookie of its browser, never a token.
+  if (isDeviceSessionToken(token)) {
+    throw new HTTPException(401, { message: "Unauthorized" });
+  }
+
   if (token) {
     const apiKeyResult = await verifyApiKey(token);
     if (apiKeyResult?.valid && apiKeyResult.key) {
@@ -215,6 +256,11 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
       return;
     }
     const sessionResult = await bearerSession(c, token);
+    // Decided on the session Better Auth resolved: an encoded token reads
+    // differently above.
+    if (isDeviceSessionToken(sessionResult?.session?.token)) {
+      throw new HTTPException(401, { message: "Unauthorized" });
+    }
     if (sessionResult?.user && sessionResult.session) {
       await assertTwoFactorPolicy(c, sessionResult.user);
       c.set("user", sessionResult.user);
@@ -238,6 +284,17 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
   }
 
   await assertTwoFactorPolicy(c, sessionResult.user);
+  if (
+    sessionResult.session &&
+    isDeviceSessionToken(sessionResult.session.token)
+  ) {
+    const device = await useSharedDeviceSession(c, sessionResult.session);
+    if (!sharedDeviceRouteAllowed(c.req.method, c.req.path, device)) {
+      throw new HTTPException(403, {
+        message: "Not available on a shared device",
+      });
+    }
+  }
   attachUserToScope(sessionResult.user.id);
 }
 
@@ -246,9 +303,11 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
   apiKeyId?: string;
   keyPermissions?: Record<string, string[]> | null;
   keyProjectIds?: string[] | null;
+  /** Set for a shared device's session: the only workspace it reaches. */
+  sharedDeviceWorkspaceId?: string;
 }> {
   const { token, malformed } = parseBearerToken(c.req.header("Authorization"));
-  if (malformed) {
+  if (malformed || isDeviceSessionToken(token)) {
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
@@ -295,6 +354,9 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
       };
     }
     const sessionResult = await bearerSession(c, token);
+    if (isDeviceSessionToken(sessionResult?.session?.token)) {
+      throw new HTTPException(401, { message: "Unauthorized" });
+    }
     if (sessionResult?.user?.id) {
       await assertTwoFactorPolicy(c, sessionResult.user);
       return { userId: sessionResult.user.id };
@@ -308,5 +370,18 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
   }
 
   await assertTwoFactorPolicy(c, sessionResult.user);
+  if (
+    sessionResult.session &&
+    isDeviceSessionToken(sessionResult.session.token)
+  ) {
+    const device = await useSharedDeviceSession(c, sessionResult.session);
+    const key = sharedDeviceKey(sessionResult.user.id, device);
+    return {
+      userId: sessionResult.user.id,
+      keyPermissions: key.permissions,
+      keyProjectIds: key.projectIds,
+      sharedDeviceWorkspaceId: device.workspaceId,
+    };
+  }
   return { userId: sessionResult.user.id };
 }

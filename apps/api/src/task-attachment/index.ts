@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
+import { idempotent } from "../idempotency/middleware";
 import {
   apiRouter,
   type BaseVariables,
@@ -98,7 +99,7 @@ const finalizeAttachmentRoute = createRoute({
   summary: "Finalize attachment upload",
   description:
     "Step 3 of 3: check the uploaded object and record it as an attachment. Repeating the call with the same key returns the same attachment.",
-  middleware: [...writeAttachments] as const,
+  middleware: [...writeAttachments, idempotent()] as const,
   request: { params: taskIdParam, body: jsonBody(finalizeAttachmentBody) },
   responses: {
     200: jsonResponse("The attachment", taskAttachmentSchema),

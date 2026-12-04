@@ -24,6 +24,7 @@ import {
 import useCreateComment from "@/hooks/mutations/comment/use-create-comment";
 import { getModifierKeyText } from "@/hooks/use-keyboard-shortcuts";
 import { getInitials } from "@/lib/get-initials";
+import { isQueuedComment } from "@/lib/offline-tasks/optimistic";
 import { toast } from "@/lib/toast";
 import type { CommentVisibility } from "@/types/publication";
 
@@ -227,14 +228,20 @@ function ReplyComposer({
   const handleSubmit = useCallback(async () => {
     if (!content.trim() || isPending) return;
     try {
-      await createComment({
+      const created = await createComment({
         taskId,
         comment: content,
         parentId,
         ...(publicReplies && visibility === "public" ? { visibility } : {}),
       });
-      await queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
-      toast.success(t("activity:comment.thread.added"));
+      if (isQueuedComment(created)) {
+        toast.success(t("offline:queued.comment"));
+      } else {
+        await queryClient.invalidateQueries({
+          queryKey: ["activities", taskId],
+        });
+        toast.success(t("activity:comment.thread.added"));
+      }
       setContent("");
       onDone();
     } catch {

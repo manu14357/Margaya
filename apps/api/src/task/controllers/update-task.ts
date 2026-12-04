@@ -11,6 +11,10 @@ import { publishEvent } from "../../events";
 import { TRIAGE_TASK_MESSAGE } from "../../intake/guards";
 import { syncMentions } from "../../mention/sync";
 import { deleteOrphanedAssets } from "../../storage/cleanup-assets";
+import {
+  assertStatusWriteAllowed,
+  assertTaskUnlocked,
+} from "../../task-approval/guards";
 import { recordDescriptionVersion } from "../../task-description-version/track";
 import {
   archivedAtAfterStatusWrite,
@@ -84,6 +88,13 @@ async function updateTask(
     throw new HTTPException(400, {
       message: "Use the task move endpoint to move tasks between projects",
     });
+  }
+
+  // A full update rewrites every field, so a locked task refuses it; a
+  // status change also passes the approval gate (task-approval/guards.ts).
+  await assertTaskUnlocked(id);
+  if (!parseStatusInput(status).archive && status !== existingTask.status) {
+    await assertStatusWriteAllowed([id], status);
   }
 
   // An intake request leaves triage only by being accepted (B7). Echoing

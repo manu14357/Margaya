@@ -104,4 +104,41 @@ describe("broadcastToUser", () => {
     removeUserConnection("user-1", conn);
     await initializeWebSocketAdapter();
   });
+
+  it("tells a shared device only of its own workspace", async () => {
+    const device = makeFakeWs();
+    const desktop = makeFakeWs();
+    const deviceConn = addUserConnection("user-1", device, undefined, {
+      workspaceId: "w1",
+    });
+    const desktopConn = addUserConnection("user-1", desktop);
+
+    for (const message of [
+      { type: "LABELS_UPDATED", workspaceId: "w2" },
+      { type: "NOTIFICATIONS_UPDATED", workspaceId: null },
+      { type: "NOTIFICATION_CREATED", notificationId: "n1" },
+      { type: "SUBSCRIPTION_UPDATED", taskId: "t1" },
+      { type: "USER_PROFILE_UPDATED", userId: "someone-else" },
+      { type: "LABELS_UPDATED", workspaceId: "w1" },
+      { type: "PREFERENCES_UPDATED" },
+      { type: "USER_PROFILE_UPDATED", userId: "user-1" },
+    ]) {
+      broadcastToUser("user-1", message);
+    }
+
+    await vi.waitFor(() => expect(sendMock(desktop)).toHaveBeenCalledTimes(8), {
+      timeout: 300,
+    });
+    const heard = sendMock(device).mock.calls.map((call) =>
+      JSON.parse(call[0] as string),
+    );
+    expect(heard).toEqual([
+      { type: "LABELS_UPDATED", workspaceId: "w1" },
+      { type: "PREFERENCES_UPDATED" },
+      { type: "USER_PROFILE_UPDATED", userId: "user-1" },
+    ]);
+
+    removeUserConnection("user-1", deviceConn);
+    removeUserConnection("user-1", desktopConn);
+  });
 });

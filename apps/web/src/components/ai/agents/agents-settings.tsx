@@ -378,6 +378,12 @@ export function AgentDialog({
     setInstructions(draft.instructions);
     setRole(draft.role);
     setTier(draft.modelTier);
+    // Only offered when the workspace routes to a local model.
+    setProvider(
+      next.preferLocalModel && ai.data?.destination === "local"
+        ? "local"
+        : DEFAULT_PROVIDER,
+    );
   };
   const pending = create.isPending || update.isPending;
   // Agents never hold owner or admin.

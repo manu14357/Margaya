@@ -24,6 +24,8 @@ const RESERVED_TYPES = new Set([
   "deleted",
   "recurred_to",
   "recurred_from",
+  // Lock-on-close (task-approval/): reopening a locked task.
+  "reopened",
 ]);
 
 /** eventData keys the server sets to attribute a change; never from a client. */
@@ -32,7 +34,12 @@ const RESERVED_EVENT_KEYS = ["via", "automation"] as const;
 export const MAX_EVENT_DATA_BYTES = 16 * 1024;
 
 export function isReservedActivityType(type: string): boolean {
-  return RESERVED_TYPES.has(type) || type.startsWith("intake_");
+  // Approval records (task-approval/) are history only the server writes.
+  return (
+    RESERVED_TYPES.has(type) ||
+    type.startsWith("intake_") ||
+    type.startsWith("approval_")
+  );
 }
 
 /** Why the client's eventData can't be stored, or null when it can. */

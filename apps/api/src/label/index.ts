@@ -1,3 +1,4 @@
+import { idempotent } from "../idempotency/middleware";
 import {
   apiRouter,
   createRoute,
@@ -75,6 +76,7 @@ const createLabelRoute = createRoute({
     workspaceAccess.fromBody(),
     includeBodyTaskProject(),
     requireWorkspacePermission({ label: ["create"] }),
+    idempotent(),
   ] as const,
   request: {
     body: {

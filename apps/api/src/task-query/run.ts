@@ -13,6 +13,7 @@ import {
   type GroupKeyExpression,
   groupKeyExpression,
   NONE_GROUP,
+  personGroupUserIds,
   sortGroupKeys,
   USER_GROUP_KEYS,
 } from "./group";
@@ -272,9 +273,12 @@ async function loadGroupMeta(
   values: Iterable<string>,
 ): Promise<void> {
   const keys = groupKeysOf(key, values);
+  const people = personGroupUserIds(key, keys, store.context);
+  if (people.length > 0) await store.loadUsers(people);
   if (key === "assignee" || key === "createdBy") await store.loadUsers(keys);
   else if (key === "cycle") await store.loadCycles(keys);
   else if (key === "module") await store.loadModules(keys);
+  else if (key === "asset") await store.loadAssets(keys);
   else if (key === "estimate") await store.loadPoints(keys);
   else if (key === "label") await store.loadLabels(keys, LABEL_NAME_PREFIX);
 }
@@ -640,6 +644,7 @@ export function emptyMeta(): TaskQueryMeta {
     modules: [],
     estimatePoints: [],
     customFields: [],
+    assets: [],
   };
 }
 

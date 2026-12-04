@@ -1,6 +1,7 @@
 import { CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { AssetKindIcon } from "@/components/asset-register/asset-badges";
 import { CycleStatusIcon } from "@/components/cycle/cycle-status";
 import { ModuleStatusIcon } from "@/components/module/module-status";
 import { UnassignedCircle } from "@/components/task-filters/filter-primitives";
@@ -60,6 +61,7 @@ const NONE_LABEL_KEYS: Partial<Record<BuiltInGroupByKey, string>> = {
   cycle: "tasks:groups.noCycle",
   module: "tasks:groups.noModule",
   estimate: "tasks:groups.noEstimate",
+  asset: "assets:group.none",
 };
 
 /** How a group key reads in headers: its name and icon (B4 §6.6). */
@@ -85,14 +87,19 @@ export function useGroupPresentation() {
       const field = meta.customFields.find(
         (candidate) => candidate.id === fieldId,
       );
+      const value = key.startsWith(CUSTOM_FIELD_VALUE_PREFIX)
+        ? key.slice(CUSTOM_FIELD_VALUE_PREFIX.length)
+        : key;
+      if (field?.type === "person") {
+        // A person group is one user; someone who left reads as a former member.
+        const user = meta.users.find((candidate) => candidate.id === value);
+        return {
+          label: user?.name ?? t("tasks:customFieldValue.formerMember"),
+          icon: <MemberAvatar name={user?.name} image={user?.image} />,
+        };
+      }
       return {
-        label: customFieldValueLabel(
-          field?.type,
-          key.startsWith(CUSTOM_FIELD_VALUE_PREFIX)
-            ? key.slice(CUSTOM_FIELD_VALUE_PREFIX.length)
-            : key,
-          t,
-        ),
+        label: customFieldValueLabel(field?.type, value, t),
         icon: null,
       };
     }
@@ -197,6 +204,13 @@ export function useGroupPresentation() {
         return {
           label: point ? formatEstimateValue(point.type, point.value) : key,
           icon: null,
+        };
+      }
+      case "asset": {
+        const asset = meta.assets?.find((candidate) => candidate.id === key);
+        return {
+          label: asset ? `${asset.code} · ${asset.name}` : key,
+          icon: asset ? <AssetKindIcon kind={asset.kind} /> : null,
         };
       }
       case "project": {

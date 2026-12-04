@@ -1,3 +1,4 @@
+import { assetKey } from "./asset";
 import { assigneeKey } from "./assignee";
 import { blockedKey } from "./blocked";
 import { createdByKey } from "./created-by";
@@ -30,6 +31,7 @@ for (const descriptor of [
   parentKey,
   blockedKey,
   customFieldKey,
+  assetKey,
   ...dateKeys,
 ]) {
   if (!filterKeyRegistry.has(descriptor.key)) {

@@ -8,6 +8,8 @@ import {
   labelTable,
   moduleTable,
   moduleTaskTable,
+  registerItemTable,
+  taskRegisterItemTable,
   taskTable,
 } from "../database/schema";
 import { MODULE_STATUSES, type ModuleStatus } from "../module/types";
@@ -15,7 +17,7 @@ import { assigneesOfTaskSql } from "../task/assignees";
 import { PLANNED_STATUS, taskGroupSql } from "../task/scope";
 import { VALID_PRIORITIES } from "../task/validate-task-fields";
 import { featureOn, type QueryContext } from "./context";
-import { customFieldValueSql } from "./keys/custom-field";
+import { customFieldListSql, customFieldValueSql } from "./keys/custom-field";
 import { LABEL_NAME_PREFIX } from "./keys/label";
 import {
   customFieldIdOfKey,
@@ -36,14 +38,37 @@ export const CUSTOM_FIELD_VALUE_PREFIX = "value:";
 
 export type GroupKeyExpression = { many: boolean; sql: SQL };
 
-/** Keys whose groups are users; a public board cannot group by them. */
-export const USER_GROUP_KEYS: readonly GroupByKey[] = ["assignee", "createdBy"];
+/** User ids of a person field's groups (`value:<user id>`); [] otherwise. */
+export function personGroupUserIds(
+  key: GroupByKey | null,
+  values: Iterable<string>,
+  context: QueryContext,
+): string[] {
+  if (!key || !isCustomFieldDisplayKey(key)) return [];
+  const field = context.displayFields?.get(customFieldIdOfKey(key));
+  if (field?.type !== "person") return [];
+  return [...values]
+    .filter((value) => value.startsWith(CUSTOM_FIELD_VALUE_PREFIX))
+    .map((value) => value.slice(CUSTOM_FIELD_VALUE_PREFIX.length));
+}
+
+/**
+ * Keys a public board cannot group by: users, and the workspace's private
+ * asset register.
+ */
+export const USER_GROUP_KEYS: readonly GroupByKey[] = [
+  "assignee",
+  "createdBy",
+  "asset",
+];
 
 const groupLabel = alias(labelTable, "group_label");
 const groupMembership = alias(cycleTaskTable, "group_cycle_task");
 const groupCycle = alias(cycleTable, "group_cycle");
 const groupLink = alias(moduleTaskTable, "group_module_task");
 const groupModule = alias(moduleTable, "group_module");
+const groupAssetLink = alias(taskRegisterItemTable, "group_asset_link");
+const groupAsset = alias(registerItemTable, "group_asset");
 
 const EMPTY_KEYS = sql`'{}'::text[]`;
 
@@ -53,6 +78,15 @@ export function groupKeyExpression(
   context: QueryContext,
 ): GroupKeyExpression {
   if (isCustomFieldDisplayKey(key)) {
+    const fieldId = customFieldIdOfKey(key);
+    const type = context.displayFields?.get(fieldId)?.type;
+    // A multi-select or person field puts a task in a group per element.
+    if (type === "multi_select" || type === "person") {
+      return {
+        many: true,
+        sql: sql`(select coalesce(array_agg(${sql.raw(`'${CUSTOM_FIELD_VALUE_PREFIX}'`)} || element), ${EMPTY_KEYS}) from unnest(${customFieldListSql(fieldId)}) as element)`,
+      };
+    }
     return {
       many: false,
       sql: sql`coalesce(${sql.raw(`'${CUSTOM_FIELD_VALUE_PREFIX}'`)} || ${customFieldValueSql(customFieldIdOfKey(key))}, ${NONE_GROUP}::text)`,
@@ -113,6 +147,18 @@ export function groupKeyExpression(
           where ${groupLink.taskId} = ${taskTable.id}
         ), ${EMPTY_KEYS}) else ${EMPTY_KEYS} end)`,
       };
+    case "asset":
+      return {
+        many: true,
+        sql: sql`coalesce((
+          select array_agg(${groupAssetLink.registerItemId})
+          from ${taskRegisterItemTable} as ${sql.identifier("group_asset_link")}
+          inner join ${registerItemTable} as ${sql.identifier("group_asset")}
+            on ${groupAsset.id} = ${groupAssetLink.registerItemId}
+            and ${groupAsset.workspaceId} = ${context.workspaceId}
+          where ${groupAssetLink.taskId} = ${taskTable.id}
+        ), ${EMPTY_KEYS})`,
+      };
   }
 }
 
@@ -136,6 +182,13 @@ export type ModuleGroupMeta = {
   status: ModuleStatus;
 };
 
+export type AssetGroupMeta = {
+  id: string;
+  kind: "asset" | "location";
+  name: string;
+  code: string;
+};
+
 export type PointGroupMeta = {
   id: string;
   projectId: string;
@@ -149,6 +202,7 @@ export type GroupLookup = {
   cycles: ReadonlyMap<string, CycleGroupMeta>;
   modules: ReadonlyMap<string, ModuleGroupMeta>;
   points: ReadonlyMap<string, PointGroupMeta>;
+  assets: ReadonlyMap<string, AssetGroupMeta>;
 };
 
 const PRIORITY_ORDER: readonly string[] = [...VALID_PRIORITIES].reverse();
@@ -197,11 +251,18 @@ function customFieldTuple(
     ? key.slice(CUSTOM_FIELD_VALUE_PREFIX.length)
     : key;
   const field = lookup.context.displayFields?.get(fieldId);
-  if (field?.type === "dropdown") {
+  if (field?.type === "dropdown" || field?.type === "multi_select") {
     const index = field.options.indexOf(value);
     return index < 0 ? [1, lower(value), value] : [0, index, value];
   }
-  if (field?.type === "number") {
+  if (field?.type === "person") {
+    const user = lookup.users.get(value);
+    return user ? [0, lower(user.name), user.name, value] : [1, value];
+  }
+  if (
+    field?.type === "number" ||
+    (field?.type === "formula" && field.formulaResult === "number")
+  ) {
     const parsed = Number(value);
     return Number.isNaN(parsed) ? [1, value] : [0, parsed, value];
   }
@@ -264,6 +325,12 @@ function sortTuple(
         (project) => project.id === value,
       );
       return [0, index < 0 ? Number.MAX_SAFE_INTEGER : index, value];
+    }
+    case "asset": {
+      const found = lookup.assets.get(value);
+      return found
+        ? [0, found.kind === "location" ? 0 : 1, lower(found.name), value]
+        : [1, value];
     }
   }
 }

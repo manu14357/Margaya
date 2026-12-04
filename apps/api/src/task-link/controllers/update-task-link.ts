@@ -2,6 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskLinkTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { getTaskLink, LINK_NOT_FOUND } from "../serialize";
 import {
   DUPLICATE_LINK,
@@ -29,6 +30,7 @@ async function updateTaskLink({
   url?: string;
   title?: string | null;
 }) {
+  await assertTaskUnlocked(taskId);
   if (url === undefined && title === undefined) {
     throw new HTTPException(400, { message: "Provide a URL or a title" });
   }

@@ -1,5 +1,7 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { remapFormulaFields } from "../custom-field/formula";
+import { refreshFormulaValues } from "../custom-field/formula-values";
 import {
   activityTable,
   columnTable,
@@ -81,6 +83,7 @@ export async function copiedProjectFields(
     estimatesEnabled: source.estimatesEnabled,
     timeTrackingEnabled: source.timeTrackingEnabled,
     updatesEnabled: source.updatesEnabled,
+    inspectionsEnabled: source.inspectionsEnabled,
     leadUserId: member(source.leadUserId),
     defaultAssigneeUserId: member(source.defaultAssigneeUserId),
   };
@@ -168,6 +171,15 @@ export async function copyProjectSetup(
       .returning({ id: customFieldDefinitionTable.id });
     if (created) fieldMap.set(field.id, created.id);
   }
+  // Formulas read fields by id, so a copy reads the copied fields.
+  for (const field of fields) {
+    const copied = fieldMap.get(field.id);
+    if (!copied || field.type !== "formula") continue;
+    await tx
+      .update(customFieldDefinitionTable)
+      .set({ formula: remapFormulaFields(field.formula, fieldMap) })
+      .where(eq(customFieldDefinitionTable.id, copied));
+  }
 
   // Estimate systems and their values.
   const estimates = await tx
@@ -251,6 +263,16 @@ export async function copyProjectSetup(
             ? (pointMap.get(template.estimatePointId) ?? null)
             : null,
           subtasks: template.subtasks,
+          // Field values follow their copied fields; others are dropped.
+          customFieldValues: Object.fromEntries(
+            Object.entries(template.customFieldValues).flatMap(
+              ([fieldId, value]) => {
+                const copied = fieldMap.get(fieldId);
+                return copied ? [[copied, value]] : [];
+              },
+            ),
+          ),
+          recurrence: template.recurrence,
           position: template.position,
           createdBy: userId,
         })),
@@ -268,6 +290,10 @@ export async function copyProjectSetup(
         pointMap,
       })
     : 0;
+  // Copied tasks' dates may have moved; their formulas follow.
+  if (copiedTaskCount > 0) {
+    await refreshFormulaValues({ projectId: targetId }, tx);
+  }
   return { copiedTaskCount };
 }
 

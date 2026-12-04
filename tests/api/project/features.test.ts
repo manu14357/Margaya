@@ -20,6 +20,7 @@ describe("project feature catalog", () => {
       "timeTrackingEnabled",
       "aiEnabled",
       "updatesEnabled",
+      "inspectionsEnabled",
     ]);
     for (const feature of PROJECT_FEATURE_KEYS) {
       expect(projectTable[projectFeatureField(feature)]).toBeDefined();
@@ -55,6 +56,8 @@ describe("project feature catalog", () => {
       ai: true,
       // Status updates are opt-in, so existing projects look unchanged.
       updates: false,
+      // Inspection checklists are opt-in too.
+      inspections: false,
     });
   });
 });

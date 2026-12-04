@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { withAssigneeIds } from "../assignees";
 import { liveTaskCondition } from "../scope";
 
@@ -19,6 +20,8 @@ async function updateTaskMilestone({
   isMilestone: boolean;
   currentUserId: string;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(id);
   const [existingTask] = await db
     .select()
     .from(taskTable)

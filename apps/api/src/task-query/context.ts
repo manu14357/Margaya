@@ -79,7 +79,13 @@ export type QueryContext = {
   guestHiddenProjectIds?: readonly string[];
 };
 
-export type DisplayField = { name: string; type: string; options: string[] };
+export type DisplayField = {
+  name: string;
+  type: string;
+  options: string[];
+  /** Formula fields: what the formula yields. */
+  formulaResult?: "number" | "date";
+};
 
 export const PROJECT_NOT_FOUND = "Project not found";
 export const UNKNOWN_TIME_ZONE = "Unknown time zone";
@@ -211,6 +217,7 @@ async function loadDisplayFields(
       name: customFieldDefinitionTable.name,
       type: customFieldDefinitionTable.type,
       options: customFieldDefinitionTable.options,
+      formula: customFieldDefinitionTable.formula,
     })
     .from(customFieldDefinitionTable)
     .where(
@@ -220,10 +227,13 @@ async function loadDisplayFields(
       ),
     );
   for (const row of rows) {
+    const result = (row.formula as { result?: unknown } | null)?.result;
     fields.set(row.id, {
       name: row.name,
       type: row.type,
       options: Array.isArray(row.options) ? (row.options as string[]) : [],
+      formulaResult:
+        result === "number" || result === "date" ? result : undefined,
     });
   }
   return fields;

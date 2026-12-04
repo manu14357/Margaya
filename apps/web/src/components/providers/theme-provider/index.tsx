@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useDensity } from "@/hooks/use-density";
+import { applyDensity } from "@/lib/density";
 import { type Theme, useUserPreferencesStore } from "@/store/user-preferences";
 
 /**
@@ -32,6 +34,11 @@ function applyTheme(theme: Theme, prefersDark: boolean) {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { theme } = useUserPreferencesStore();
+  const density = useDensity();
+
+  useEffect(() => {
+    applyDensity(density);
+  }, [density]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");

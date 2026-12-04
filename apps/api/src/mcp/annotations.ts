@@ -21,6 +21,9 @@ const READ_ONLY = new Set([
   "get_task",
   "list_task_comments",
   "list_workspace_labels",
+  "list_assets",
+  "get_asset",
+  "list_asset_tasks",
   "get_task_relations",
   "list_workspace_members",
   "search",
@@ -48,8 +51,14 @@ const READ_ONLY = new Set([
   "draft_project_update",
   "list_whiteboards",
   "get_whiteboard",
+  "list_inspection_checklists",
+  "list_inspections",
+  "list_task_inspections",
+  "get_inspection",
   "list_agents",
   "get_agent_run",
+  "get_task_approvals",
+  "list_custom_fields",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage
@@ -77,7 +86,12 @@ const DESTRUCTIVE = new Set([
 ]);
 
 // Writes whose names do not start with a known write verb.
-const ADDITIVE = new Set(["add_whiteboard_sticky", "add_module_link"]);
+const ADDITIVE = new Set([
+  "add_whiteboard_sticky",
+  "add_module_link",
+  "record_inspection",
+  "request_task_approval",
+]);
 
 // Tools that may reach beyond this Margaya instance: an agent with web
 // access can search the web and call the workspace's outside connectors.

@@ -1,5 +1,6 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSharedDeviceMode } from "@/lib/shared-device";
 import { useRailDestinations } from "./app-rail";
 
 const m = vi.hoisted(() => ({
@@ -51,7 +52,10 @@ beforeEach(() => {
   m.layout = null;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setSharedDeviceMode(false);
+});
 
 describe("useRailDestinations", () => {
   it("places Whiteboards right after Pages", () => {
@@ -92,5 +96,10 @@ describe("useRailDestinations", () => {
     m.layout = { railHidden: ["whiteboards"] };
     expect(rail()).not.toContain("whiteboards");
     expect(rail()).toContain("pages");
+  });
+
+  it("shows only Projects on a shared device", () => {
+    setSharedDeviceMode(true);
+    expect(rail()).toEqual(["projects"]);
   });
 });

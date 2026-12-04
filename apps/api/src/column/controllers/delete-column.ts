@@ -11,6 +11,9 @@ import {
 } from "../../task/scope";
 import { TRIAGE_MANAGED_MESSAGE } from "../groups";
 
+export const GUARDED_COLUMN_DELETE_MESSAGE =
+  "This column requires approval or locks its tasks. Turn those settings off in the project's approval settings before deleting it.";
+
 async function deleteColumn(id: string, userId: string) {
   const existing = await db.query.columnTable.findFirst({
     where: eq(columnTable.id, id),
@@ -22,6 +25,12 @@ async function deleteColumn(id: string, userId: string) {
 
   if (existing.group === "triage") {
     throw new HTTPException(400, { message: TRIAGE_MANAGED_MESSAGE });
+  }
+
+  // Deleting it would move its archived tasks to a column without the same
+  // rules (unlocking them, or skipping the approval): settings come first.
+  if (existing.locksTasks || existing.requiresApproval) {
+    throw new HTTPException(409, { message: GUARDED_COLUMN_DELETE_MESSAGE });
   }
 
   await db.transaction(async (tx) => {
@@ -64,6 +73,9 @@ async function deleteColumn(id: string, userId: string) {
           eq(columnTable.projectId, existing.projectId),
           ne(columnTable.id, id),
           ne(columnTable.group, "triage"),
+          // Never into a column that requires approval: the tasks never
+          // went through it.
+          eq(columnTable.requiresApproval, false),
         ),
       );
     const target =

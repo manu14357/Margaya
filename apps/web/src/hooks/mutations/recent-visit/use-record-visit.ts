@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import recordRecentVisit, {
   type RecordRecentVisitRequest,
 } from "@/fetchers/recent-visit/record-recent-visit";
+import { isSharedDeviceMode } from "@/lib/shared-device";
 
 export const RECORD_VISIT_THROTTLE_MS = 60_000;
 
@@ -46,6 +47,8 @@ export function useRecordVisit({
 }) {
   useEffect(() => {
     if (!workspaceId || !entityId) return;
+    // Recent items are personal; a shared device keeps none.
+    if (isSharedDeviceMode()) return;
     if (archived === true || archived === null) return;
 
     const key = `${workspaceId}:${entityType}:${entityId}`;

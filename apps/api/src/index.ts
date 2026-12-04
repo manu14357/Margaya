@@ -48,6 +48,7 @@ import {
   routeTemplateOf,
 } from "./api-key/request-log";
 import archive from "./archive";
+import assetRegister from "./asset-register";
 import auditLog, { auditCapture } from "./audit-log";
 import { auth } from "./auth";
 import { organizationRoutes } from "./auth-openapi";
@@ -84,6 +85,7 @@ import identity from "./identity";
 import { REPOST_SCRIPT, REPOST_SCRIPT_PATH } from "./identity/saml-request";
 import insight from "./insight";
 import insightAi from "./insight/ai";
+import inspection from "./inspection";
 import getInstanceStatus from "./instance/controllers/get-instance-status";
 import instanceAdmin from "./instance-admin";
 import {
@@ -160,6 +162,7 @@ import quickLink from "./quick-link";
 import reaction from "./reaction";
 import recentVisit from "./recent-visit";
 import trash from "./trash";
+import wallboard, { wallboardScreen } from "./wallboard";
 import whiteboard from "./whiteboard";
 import { shutdownWhiteboardRooms } from "./whiteboard/collab/rooms";
 import { whiteboardCollabWebSocket } from "./whiteboard/collab/ws-route";
@@ -173,6 +176,7 @@ import { initializeScheduler, shutdownScheduler } from "./scheduler";
 import search from "./search";
 import { runSearchIndexBackfill } from "./search/backfill";
 import { securityTxtRoutes } from "./security-txt";
+import sharedDevice, { sharedDeviceLockScreen } from "./shared-device";
 import slackApp from "./slack-app";
 import { setSlackApiFetch } from "./slack-app/acting-user";
 import { handleSlackEventsRoute } from "./slack-app/http";
@@ -188,6 +192,7 @@ import subscription from "./subscription";
 import task from "./task";
 import { boardSchema, descriptionPageSchema } from "./task/response";
 import { descriptionPageQuery, listTasksQuery } from "./task/schema";
+import taskApproval from "./task-approval";
 import taskAttachment from "./task-attachment";
 import taskCopy from "./task-copy";
 import taskDraft from "./task-draft";
@@ -667,6 +672,13 @@ export function createApp() {
   const publicWhiteboardApi = api.route("/public-whiteboard", publicWhiteboard);
   // Calendar apps fetch feeds without a session; the URL token authenticates.
   api.route("/calendar-feed", calendarFeedPublic);
+  // Wall screens fetch with the screen link's token, never a session.
+  const wallboardScreenApi = api.route("/wallboard-screen", wallboardScreen);
+  // A shared device's lock screen; its device cookie authenticates.
+  const sharedDeviceLockScreenApi = api.route(
+    "/shared-device/device",
+    sharedDeviceLockScreen,
+  );
 
   api.post("/github-integration/webhook", handleGithubWebhookRoute);
 
@@ -1131,6 +1143,7 @@ export function createApp() {
   const externalImportApi = api.route("/external-import", externalImport);
   const externalLinkApi = api.route("/external-link", externalLink);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
+  const taskApprovalApi = api.route("/task-approval", taskApproval);
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
@@ -1139,6 +1152,8 @@ export function createApp() {
   const recentVisitApi = api.route("/recent-visit", recentVisit);
   const cycleApi = api.route("/cycle", cycle);
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
+  const wallboardApi = api.route("/wallboard", wallboard);
+  const sharedDeviceApi = api.route("/shared-device", sharedDevice);
   const moduleApi = api.route("/module", moduleRouter);
   const estimateApi = api.route("/estimate", estimate);
   const intakeApi = api.route("/intake", intake);
@@ -1164,6 +1179,8 @@ export function createApp() {
     projectAutomation,
   );
   const projectUpdateApi = api.route("/project-update", projectUpdate);
+  const inspectionApi = api.route("/inspection", inspection);
+  const assetRegisterApi = api.route("/asset-register", assetRegister);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1241,12 +1258,18 @@ export function createApp() {
 
       const userId = c.get("userId");
       const credential = socketCredentialOf(c);
+      // A shared device hears only of its own workspace.
+      const deviceWorkspaceId = (
+        c.get("apiKey") as { sharedDevice?: { workspaceId: string } } | null
+      )?.sharedDevice?.workspaceId;
       let conn: ReturnType<typeof addUserConnection> | null = null;
 
       return {
         onOpen(_evt, ws) {
           if (userId) {
-            conn = addUserConnection(userId, ws, credential);
+            conn = addUserConnection(userId, ws, credential, {
+              workspaceId: deviceWorkspaceId,
+            });
           }
         },
         onMessage: handleWebSocketMessage,
@@ -1388,10 +1411,15 @@ export function createApp() {
     timeEntryApi,
     userApi,
     workflowRuleApi,
+    taskApprovalApi,
     workspaceApi,
     customFieldApi,
     cycleApi,
     calendarFeedApi,
+    wallboardApi,
+    wallboardScreenApi,
+    sharedDeviceApi,
+    sharedDeviceLockScreenApi,
     moduleApi,
     estimateApi,
     intakeApi,
@@ -1416,6 +1444,8 @@ export function createApp() {
     trashApi,
     projectAutomationApi,
     projectUpdateApi,
+    inspectionApi,
+    assetRegisterApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -1640,10 +1670,15 @@ const {
   timeEntryApi,
   userApi,
   workflowRuleApi,
+  taskApprovalApi,
   workspaceApi,
   customFieldApi,
   cycleApi,
   calendarFeedApi,
+  wallboardApi,
+  wallboardScreenApi,
+  sharedDeviceApi,
+  sharedDeviceLockScreenApi,
   moduleApi,
   estimateApi,
   intakeApi,
@@ -1668,6 +1703,8 @@ const {
   trashApi,
   projectAutomationApi,
   projectUpdateApi,
+  inspectionApi,
+  assetRegisterApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -1746,6 +1783,7 @@ export type AppType =
   | typeof externalImportApi
   | typeof externalLinkApi
   | typeof workflowRuleApi
+  | typeof taskApprovalApi
   | typeof invitationApi
   | typeof workspaceApi
   | typeof customFieldApi
@@ -1754,6 +1792,10 @@ export type AppType =
   | typeof recentVisitApi
   | typeof cycleApi
   | typeof calendarFeedApi
+  | typeof wallboardApi
+  | typeof wallboardScreenApi
+  | typeof sharedDeviceApi
+  | typeof sharedDeviceLockScreenApi
   | typeof moduleApi
   | typeof estimateApi
   | typeof intakeApi
@@ -1778,6 +1820,8 @@ export type AppType =
   | typeof trashApi
   | typeof projectAutomationApi
   | typeof projectUpdateApi
+  | typeof inspectionApi
+  | typeof assetRegisterApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi

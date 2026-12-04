@@ -10,6 +10,7 @@ import {
   hiddenForCurrentRequest,
   notHiddenProject,
 } from "../../project/visibility";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import { publishRelationEvent } from "../events";
 
 async function deleteTaskRelation(
@@ -30,6 +31,23 @@ async function deleteTaskRelation(
         ),
       ),
     );
+
+  const [existing] = await db
+    .select({
+      sourceTaskId: taskRelationTable.sourceTaskId,
+      targetTaskId: taskRelationTable.targetTaskId,
+    })
+    .from(taskRelationTable)
+    .where(
+      and(
+        eq(taskRelationTable.id, id),
+        inArray(taskRelationTable.sourceTaskId, workspaceTasks),
+        inArray(taskRelationTable.targetTaskId, workspaceTasks),
+      ),
+    );
+  if (existing) {
+    await assertTasksUnlocked([existing.sourceTaskId, existing.targetTaskId]);
+  }
 
   // Check both endpoints in the delete statement itself. Legacy cross-tenant
   // rows and tasks the caller can't reach must not bypass the same boundary

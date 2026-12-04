@@ -11,6 +11,7 @@ const GUEST_WORKSPACE_ROUTES: readonly RegExp[] = [
   /^GET \/api\/search$/,
   /^GET \/api\/notification\/(inbox|counts)$/,
   /^GET \/api\/activity\/mine$/,
+  /^GET \/api\/task-approval\/mine$/,
   /^GET \/api\/project-update\/workspace\/[^/]+\/latest$/,
   /^GET \/api\/time-entry\/running$/,
   // Answers 404 for a task in a hidden project.

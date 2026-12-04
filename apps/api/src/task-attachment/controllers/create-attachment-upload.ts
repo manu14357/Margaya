@@ -5,6 +5,7 @@ import {
   validateTaskAssetUploadInput,
 } from "../../storage/s3";
 import { recordPendingUpload } from "../../storage/upload-sweep";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import {
   normalizeAttachmentContentType,
   sanitizeAttachmentFilename,
@@ -29,6 +30,8 @@ async function createAttachmentUpload({
   contentType: string;
   size: number;
 }) {
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(taskId);
   const name = sanitizeAttachmentFilename(filename);
   const type = normalizeAttachmentContentType(contentType);
   try {

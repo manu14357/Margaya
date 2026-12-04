@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Cycle, module, page, intake, task template, task repeat and whiteboard tools (B13 K27). This file is kept byte-identical
+// Cycle, module, page, intake, task template, task repeat, whiteboard and inspection tools (B13 K27). This file is kept byte-identical
 // in apps/api/src/mcp/planning-tools.ts (the HTTP MCP server) and
 // packages/mcp/src/tools/planning-tools.ts (the stdio package); it depends on
 // zod only, and each catalog adapts its own registrar, client and results.
@@ -1455,6 +1455,124 @@ function registerWhiteboardTools<Result>({
   );
 }
 
+const inspectionResultSchema = z.enum(["pass", "fail", "na"]);
+
+function registerInspectionTools<Result>({
+  register,
+  client,
+  run,
+}: PlanningToolAdapters<Result>) {
+  register(
+    "list_inspection_checklists",
+    {
+      description:
+        "List a project's inspection checklists (needs the project's Inspections feature on), with their sections and items: id, kind (pass_fail, number, text, photo), label, required, critical, photoOnFail, weight and number limits. Use the item ids with record_inspection.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        includeArchived: z.boolean().optional(),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          withQuery(
+            `/api/inspection/project/${id(args.projectId)}/checklists`,
+            {
+              includeArchived: args.includeArchived ? "true" : undefined,
+            },
+          ),
+        ),
+      ),
+  );
+
+  register(
+    "list_inspections",
+    {
+      description:
+        "List a project's inspections, newest first, with score, outcome (pass or fail), performer and totals (completed, failed, fail rate) for the filters. Dates are YYYY-MM-DD (UTC, by creation day).",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        from: dateOnlySchema.optional(),
+        to: dateOnlySchema.optional(),
+        checklistId: optionalNonEmptyString,
+        outcome: z.enum(["pass", "fail"]).optional(),
+        status: z.enum(["pending", "in_progress", "completed"]).optional(),
+        performerId: optionalNonEmptyString,
+        limit: z.number().int().min(1).max(100).optional(),
+        cursor: optionalNonEmptyString,
+      }),
+    },
+    async ({ projectId, ...filters }) =>
+      run(() =>
+        client.json(
+          withQuery(`/api/inspection/project/${id(projectId)}/runs`, filters),
+        ),
+      ),
+  );
+
+  register(
+    "list_task_inspections",
+    {
+      description:
+        "List the inspections recorded or waiting on a task, and the inspection item it follows up when it was opened from a failed check.",
+      inputSchema: z.object({ taskId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() => client.json(`/api/inspection/task/${id(args.taskId)}`)),
+  );
+
+  register(
+    "get_inspection",
+    {
+      description:
+        "Get one inspection: its checklist items, every answer (pass, fail, N/A, values, comments, photos), follow-up tasks, amendments, the performer's sign-off, score and outcome.",
+      inputSchema: z.object({ runId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() => client.json(`/api/inspection/run/${id(args.runId)}`)),
+  );
+
+  register(
+    "record_inspection",
+    {
+      description:
+        "Record a completed inspection on a task, as the caller: the answers to a checklist of the task's project and the caller's sign-off statement. pass_fail items take result pass, fail or na; number items take numberValue (outside the item's limits it fails) or result na; text items take textValue. Every required item needs an answer; items that need a photo on failure cannot be recorded here without photoIds of the task's attachments. A failed critical item fails the inspection; with automatic follow-ups, failed items open tasks. Nothing is stored when an answer is invalid.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        checklistId: nonEmptyString,
+        location: z.string().trim().max(200).optional(),
+        answers: z
+          .array(
+            z.object({
+              itemId: nonEmptyString,
+              result: inspectionResultSchema.optional(),
+              numberValue: z.number().finite().optional(),
+              textValue: z.string().max(5000).optional(),
+              comment: z.string().max(2000).optional(),
+              photoIds: z.array(nonEmptyString).max(10).optional(),
+            }),
+          )
+          .max(200),
+        statement: z
+          .string()
+          .trim()
+          .min(1)
+          .max(500)
+          .describe(
+            'The sign-off, for example "I performed this inspection." Recorded with who and when.',
+          ),
+      }),
+    },
+    async ({ taskId, ...body }) =>
+      run(() =>
+        client.json(
+          `/api/inspection/task/${id(taskId)}/record`,
+          jsonBody("POST", defined(body)),
+        ),
+      ),
+  );
+}
+
 /** The tools this module registers, in order (for tests and docs). */
 export const PLANNING_TOOL_NAMES = [
   "list_cycles",
@@ -1504,12 +1622,17 @@ export const PLANNING_TOOL_NAMES = [
   "list_whiteboards",
   "get_whiteboard",
   "add_whiteboard_sticky",
+  "list_inspection_checklists",
+  "list_inspections",
+  "list_task_inspections",
+  "get_inspection",
+  "record_inspection",
 ] as const;
 
 /**
  * Registers the cycle (9), module (11), page (7), intake (6), task
- * template (2), task repeat (3), automation rule (2), project update (4)
- * and whiteboard (3) tools.
+ * template (2), task repeat (3), automation rule (2), project update (4),
+ * whiteboard (3) and inspection (5) tools.
  */
 export function registerPlanningTools<Result>(
   adapters: PlanningToolAdapters<Result>,
@@ -1523,4 +1646,5 @@ export function registerPlanningTools<Result>(
   registerAutomationTools(adapters);
   registerProjectUpdateTools(adapters);
   registerWhiteboardTools(adapters);
+  registerInspectionTools(adapters);
 }

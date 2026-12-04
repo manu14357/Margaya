@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { DEFAULT_DENSITY, type Density, isDensity } from "@/lib/density";
 import {
   DEFAULT_NOTIFICATION_SOUND,
   type NotificationSoundSettings,
@@ -99,6 +100,10 @@ type UserPreferencesStore = {
   quickAddWords: boolean;
   setQuickAddWords: (read: boolean) => void;
 
+  /** The account's layout density; a device switch can force "floor". */
+  density: Density;
+  setDensity: (density: Density) => void;
+
   /** Sounds for in-app notifications. */
   notificationSound: NotificationSoundSettings;
   setNotificationSound: (changes: Partial<NotificationSoundSettings>) => void;
@@ -138,6 +143,7 @@ export const DEFAULT_USER_PREFERENCES = {
   activitySort: "newest" as ActivitySort,
   pagesFormatToolbar: true,
   quickAddWords: true,
+  density: DEFAULT_DENSITY as Density,
   notificationSound: DEFAULT_NOTIFICATION_SOUND,
   quietDelivery: DEFAULT_QUIET_DELIVERY,
   focusUntil: null as string | null,
@@ -234,6 +240,9 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
       quickAddWords: true,
       setQuickAddWords: (quickAddWords) => set({ quickAddWords }),
 
+      density: DEFAULT_USER_PREFERENCES.density,
+      setDensity: (density) => set({ density }),
+
       notificationSound: DEFAULT_USER_PREFERENCES.notificationSound,
       // A new object on every change, so the server sync sees it.
       setNotificationSound: (changes) =>
@@ -275,6 +284,9 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
         }
         if (state && !ACTIVITY_SORTS.includes(state.activitySort)) {
           state.setActivitySort("newest");
+        }
+        if (state && !isDensity(state.density)) {
+          state.setDensity(DEFAULT_DENSITY);
         }
         if (state) {
           state.setNotificationSound(

@@ -4,9 +4,12 @@ import {
   Ellipsis,
   Hash,
   Link as LinkIcon,
+  QrCode,
 } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTopBarOverflowHost } from "@/components/common/header/top-bar-overflow";
+import { QrCodeDialog } from "@/components/qr/qr-code-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -74,112 +77,151 @@ export default function TaskActionsMenu({
   // In a crowded top bar this menu also holds what the bar's own "More"
   // would, so the page shows one "…" rather than two side by side.
   const overflow = useTopBarOverflowHost();
+  const [qrOpen, setQrOpen] = useState(false);
+  const taskUrl = shareableTaskUrl({
+    workspaceId,
+    projectId: ownProjectId,
+    taskId,
+    slug,
+    number: task?.number,
+  });
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size={triggerSize}
-            className="text-foreground"
-            aria-label={t("tasks:actions.moreActions")}
-            title={t("tasks:actions.moreActions")}
-          />
-        }
-      >
-        <Ellipsis className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        {overflow && overflow.length > 0 && (
-          <>
-            {overflow.map((item) => (
-              <DropdownMenuItem
-                key={item.id}
-                className="gap-2"
-                onClick={item.onSelect}
-              >
-                {item.icon}
-                {item.label}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-          </>
-        )}
-        {extraItems.some((item) => !item.destructive) && (
-          <>
-            {extraItems.filter((item) => !item.destructive).map(extraItem)}
-            <DropdownMenuSeparator />
-          </>
-        )}
-        {canOpenInNewWindow() && (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size={triggerSize}
+              className="text-foreground"
+              aria-label={t("tasks:actions.moreActions")}
+              title={t("tasks:actions.moreActions")}
+            />
+          }
+        >
+          <Ellipsis className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          {overflow && overflow.length > 0 && (
+            <>
+              {overflow.map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  className="gap-2"
+                  onClick={item.onSelect}
+                >
+                  {item.icon}
+                  {item.label}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {extraItems.some((item) => !item.destructive) && (
+            <>
+              {extraItems.filter((item) => !item.destructive).map(extraItem)}
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {canOpenInNewWindow() && (
+            <DropdownMenuItem
+              className="gap-2"
+              onClick={() =>
+                openInNewWindow(
+                  taskPagePath({
+                    workspaceId,
+                    projectId: ownProjectId,
+                    taskId,
+                  }),
+                )
+              }
+            >
+              <AppWindow className="size-4" />
+              {t("common:actions.openInNewWindow")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             className="gap-2"
             onClick={() =>
-              openInNewWindow(
-                taskPagePath({ workspaceId, projectId: ownProjectId, taskId }),
+              void copyTaskLink(
+                shareableTaskUrl({
+                  workspaceId,
+                  projectId: ownProjectId,
+                  taskId,
+                  slug,
+                  number: task?.number,
+                }),
+                t,
               )
             }
           >
-            <AppWindow className="size-4" />
-            {t("common:actions.openInNewWindow")}
+            <LinkIcon className="size-4" />
+            {t("tasks:actions.copyLink")}
           </DropdownMenuItem>
-        )}
-        <DropdownMenuItem
-          className="gap-2"
-          onClick={() =>
-            void copyTaskLink(
-              shareableTaskUrl({
-                workspaceId,
-                projectId: ownProjectId,
-                taskId,
-                slug,
-                number: task?.number,
-              }),
-              t,
-            )
-          }
-        >
-          <LinkIcon className="size-4" />
-          {t("tasks:actions.copyLink")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="gap-2"
-          disabled={!slug || task?.number == null}
-          onClick={() => {
-            if (slug && task)
-              void copyTaskKey(formatTaskKey(slug, task.number), t);
-          }}
-        >
-          <Hash className="size-4" />
-          {t("tasks:actions.copyKey")}
-        </DropdownMenuItem>
-        {canCreateTasks() && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="gap-2"
-              disabled={!task}
-              onClick={() =>
-                openCopyDialog({
-                  taskId,
-                  projectId: ownProjectId,
-                  workspaceId,
-                })
+          <DropdownMenuItem
+            className="gap-2"
+            disabled={!slug || task?.number == null}
+            onClick={() => {
+              if (slug && task)
+                void copyTaskKey(formatTaskKey(slug, task.number), t);
+            }}
+          >
+            <Hash className="size-4" />
+            {t("tasks:actions.copyKey")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="gap-2"
+            disabled={!task}
+            onClick={() => setQrOpen(true)}
+          >
+            <QrCode className="size-4" />
+            {t("common:qr.action")}
+          </DropdownMenuItem>
+          {canCreateTasks() && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="gap-2"
+                disabled={!task}
+                onClick={() =>
+                  openCopyDialog({
+                    taskId,
+                    projectId: ownProjectId,
+                    workspaceId,
+                  })
+                }
+              >
+                <CopyPlus className="size-4" />
+                {t("tasks:actions.makeCopy")}
+              </DropdownMenuItem>
+            </>
+          )}
+          {extraItems.some((item) => item.destructive) && (
+            <>
+              <DropdownMenuSeparator />
+              {extraItems.filter((item) => item.destructive).map(extraItem)}
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <QrCodeDialog
+        open={qrOpen}
+        onOpenChange={setQrOpen}
+        target={
+          task
+            ? {
+                kind: "task",
+                url: taskUrl,
+                title: task.title,
+                taskKey:
+                  slug && task.number != null
+                    ? formatTaskKey(slug, task.number)
+                    : null,
               }
-            >
-              <CopyPlus className="size-4" />
-              {t("tasks:actions.makeCopy")}
-            </DropdownMenuItem>
-          </>
-        )}
-        {extraItems.some((item) => item.destructive) && (
-          <>
-            <DropdownMenuSeparator />
-            {extraItems.filter((item) => item.destructive).map(extraItem)}
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            : null
+        }
+      />
+    </>
   );
 }

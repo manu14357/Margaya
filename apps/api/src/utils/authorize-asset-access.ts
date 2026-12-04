@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { auditContext, requestStore } from "../audit-log/context";
 import { resolveAssetBearerOrCookie } from "./authenticate-api-request";
 import { validateWorkspaceAccess } from "./validate-workspace-access";
 
@@ -46,8 +47,13 @@ export async function authorizeAssetAccess(
     return;
   }
 
-  const { userId, apiKeyId, keyPermissions, keyProjectIds } =
-    await resolveAssetBearerOrCookie(c);
+  const {
+    userId,
+    apiKeyId,
+    keyPermissions,
+    keyProjectIds,
+    sharedDeviceWorkspaceId,
+  } = await resolveAssetBearerOrCookie(c);
 
   // This route runs before the API's own authentication, so the key isn't on
   // the request and nothing further down applies its limits.
@@ -56,17 +62,26 @@ export async function authorizeAssetAccess(
   const area = asset.surface === "page" ? "page" : "task";
   if (
     outsideKey ||
-    (keyPermissions && !keyPermissions[area]?.includes("read"))
+    (keyPermissions && !keyPermissions[area]?.includes("read")) ||
+    // A shared device reaches its own workspace only.
+    (sharedDeviceWorkspaceId && sharedDeviceWorkspaceId !== asset.workspaceId)
   ) {
     throw new HTTPException(403, { message: "No access to this asset" });
   }
 
-  await validateWorkspaceAccess(
-    userId,
-    asset.workspaceId,
-    apiKeyId,
-    asset.projectId,
-  );
+  const check = () =>
+    validateWorkspaceAccess(
+      userId,
+      asset.workspaceId,
+      apiKeyId,
+      asset.projectId,
+    );
+  // This route runs outside the request store, which is where the workspace
+  // check reads a device session's limits (no instance-admin reach, its
+  // projects only), so it gets one of its own.
+  await (sharedDeviceWorkspaceId
+    ? auditContext.run(requestStore(c), check)
+    : check());
 
   // A private page's files are its owner's only, like the page itself.
   if (asset.pageAccess === "private" && asset.pageOwnerId !== userId) {

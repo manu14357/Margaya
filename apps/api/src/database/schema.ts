@@ -25,6 +25,11 @@ import type {
   BriefScopeType,
   BriefSnapshot,
 } from "../ai-brief/types";
+import type {
+  RegisterItemKind,
+  RegisterItemProperty,
+  RegisterItemStatus,
+} from "../asset-register/types";
 import type { ColumnGroup } from "../column/groups";
 import type { CommentThreadAnchor } from "../comment-thread/types";
 import type { CycleProgressSnapshot } from "../cycle/types";
@@ -40,6 +45,14 @@ import type {
   ImportRunKind,
   ImportRunStatus,
 } from "../import-run/types";
+import type {
+  InspectionAnswerValues,
+  InspectionFollowUpMode,
+  InspectionOutcome,
+  InspectionResult,
+  InspectionRunStatus,
+  InspectionSection,
+} from "../inspection/types";
 import type { ModuleStatus } from "../module/types";
 import type {
   PageAccess,
@@ -64,6 +77,12 @@ import type {
   ViewDisplayProperties,
   ViewFilters,
 } from "../view/types";
+import type {
+  WallboardGoodWhen,
+  WallboardSlide,
+  WallboardTheme,
+  WallboardTileKind,
+} from "../wallboard/types";
 import type {
   WebhookAttempt,
   WebhookDeliveryStatus,
@@ -472,6 +491,9 @@ export const projectTable = pgTable(
     // Project status updates (project-update/): opt-in, off for every
     // existing project.
     updatesEnabled: boolean("updates_enabled").notNull().default(false),
+    // Inspection checklists (inspection/): opt-in, off for every existing
+    // project.
+    inspectionsEnabled: boolean("inspections_enabled").notNull().default(false),
     // Triage Copilot (ai-triage/): apply suggested labels at once, each
     // application audited. Off: people accept every suggestion themselves.
     aiTriageAutoApplyLabels: boolean("ai_triage_auto_apply_labels")
@@ -596,6 +618,12 @@ export const columnTable = pgTable(
     // API-maintained mirror of "closed" (group completed or cancelled), kept
     // for existing readers such as reminders and integrations.
     isFinal: boolean("is_final").default(false).notNull(),
+    // Approval records (task-approval/): a task enters this column only with
+    // a current approved approval record.
+    requiresApproval: boolean("requires_approval").default(false).notNull(),
+    // Lock-on-close: tasks in this column are read-only until reopened.
+    // Applies only while the column is in a closed group.
+    locksTasks: boolean("locks_tasks").default(false).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
@@ -1799,6 +1827,111 @@ export const calendarFeedTable = pgTable(
   ],
 );
 
+// Shared devices (shared-device/): a tablet at a line or dock stays enrolled
+// in one workspace, and people unlock it as themselves with a personal PIN.
+// Off for a workspace until an admin turns it on.
+export const sharedDeviceSettingsTable = pgTable("shared_device_settings", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspaceTable.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  // Members are asked to set a PIN; nobody is ever blocked for not having one.
+  pinRequired: boolean("pin_required").notNull().default(false),
+  // A device locks itself after this many idle minutes.
+  idleMinutes: integer("idle_minutes").notNull().default(2),
+  updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const sharedDeviceTable = pgTable(
+  "shared_device",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    location: text("location"),
+    // Null: every project the person who unlocks can see.
+    projectIds: jsonb("project_ids").$type<string[]>(),
+    // SHA-256 of the device credential, set once the setup link is used.
+    secretHash: text("secret_hash").unique(),
+    // SHA-256 of the one-time setup code, cleared when it is used.
+    setupCodeHash: text("setup_code_hash").unique(),
+    setupExpiresAt: timestamp("setup_expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    enrolledAt: timestamp("enrolled_at", { mode: "date", withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("shared_device_workspaceId_idx").on(table.workspaceId)],
+);
+
+// The person sessions opened on a shared device. The session row itself is
+// Better Auth's; this ties it to the device, its workspace and its limits.
+export const sharedDeviceSessionTable = pgTable(
+  "shared_device_session",
+  {
+    sessionId: text("session_id")
+      .primaryKey()
+      .references(() => sessionTable.id, { onDelete: "cascade" }),
+    deviceId: text("device_id")
+      .notNull()
+      .references(() => sharedDeviceTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    lastSeenAt: timestamp("last_seen_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp("expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("shared_device_session_deviceId_idx").on(table.deviceId),
+    index("shared_device_session_userId_idx").on(table.userId),
+  ],
+);
+
+// A person's shared-device PIN (Argon2id, like passwords) and optional badge
+// code (an HMAC, so badges can be looked up without being stored).
+export const userDevicePinTable = pgTable(
+  "user_device_pin",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    pinHash: text("pin_hash").notNull(),
+    badgeCodeHash: text("badge_code_hash"),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("user_device_pin_badgeCodeHash_idx").on(table.badgeCodeHash),
+  ],
+);
+
 export const deviceCodeTable = pgTable(
   "device_code",
   {
@@ -2043,10 +2176,16 @@ export const customFieldDefinitionTable = pgTable(
         onUpdate: "cascade",
       }),
     name: text("name").notNull(),
-    type: text("type").notNull(), // 'text' | 'number' | 'date' | 'dropdown' | 'boolean'
+    // CUSTOM_FIELD_TYPES in custom-field/field-types.ts.
+    type: text("type").notNull(),
     required: boolean("required").default(false).notNull(),
     defaultValue: text("default_value"),
     options: jsonb("options"),
+    // Formula fields only: the expression tree (custom-field/formula.ts).
+    formula: jsonb("formula").$type<{
+      result: "number" | "date";
+      expression: Record<string, unknown>;
+    }>(),
     position: integer("position").default(0).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
@@ -2883,6 +3022,17 @@ export const intakeItemTable = pgTable(
     // Only triagers see it (intake:read), never the public form.
     submitterEmail: text("submitter_email"),
     submitterName: text("submitter_name"),
+    // A request-form reporter's private status link (/request-status/<token>):
+    // it shows the status and reporterNote, nothing else.
+    statusToken: text("status_token"),
+    // Where status emails go; set only when the reporter asked for them. Kept
+    // apart from submitterEmail, which the form's admin chose to collect.
+    reporterEmail: text("reporter_email"),
+    reporterLocale: text("reporter_locale"),
+    // A short note triagers write for the reporter (public on the status page).
+    reporterNote: text("reporter_note"),
+    // The last state a status email went out for, so none is sent twice.
+    reporterNotified: text("reporter_notified"),
     triagedBy: text("triaged_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -2898,6 +3048,7 @@ export const intakeItemTable = pgTable(
   },
   (table) => [
     unique("intake_item_task_unique").on(table.taskId),
+    unique("intake_item_status_token_unique").on(table.statusToken),
     index("intake_item_project_status_created_idx").on(
       table.projectId,
       table.status,
@@ -3051,6 +3202,11 @@ export const intakeFormTable = pgTable(
       .notNull()
       .default([]),
     confirmationMessage: text("confirmation_message"),
+    // Photos and PDFs on the public form: off, optional or required.
+    photoField: text("photo_field")
+      .$type<"off" | "optional" | "required">()
+      .notNull()
+      .default("off"),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -3066,6 +3222,60 @@ export const intakeFormTable = pgTable(
       "intake_form_field_modes_check",
       sql`${table.descriptionField} in ('off', 'optional', 'required') and ${table.emailField} in ('off', 'optional', 'required') and ${table.nameField} in ('off', 'optional', 'required')`,
     ),
+    check(
+      "intake_form_photo_field_check",
+      sql`${table.photoField} in ('off', 'optional', 'required')`,
+    ),
+  ],
+);
+
+// Prefilled request-form links (QR labels): values for some of the form's
+// custom fields, optionally locked. Reached as /request-form/<form token>
+// ?preset=<id>; rotating the form link retires every preset link with it.
+export const intakeFormPresetTable = pgTable(
+  "intake_form_preset",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The label's title line, shown on the form as well (e.g. "Press 4").
+    name: text("name").notNull(),
+    values: jsonb("values")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    lockedFieldIds: jsonb("locked_field_ids")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // A "report a problem" label's asset: a request sent through this link
+    // is linked to it (asset-register/). Null for an ordinary prefilled link.
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("intake_form_preset_project_idx").on(table.projectId, table.name),
+    index("intake_form_preset_created_by_idx").on(table.createdBy),
+    index("intake_form_preset_registerItemId_idx").on(table.registerItemId),
   ],
 );
 
@@ -3290,6 +3500,25 @@ export const taskTemplateTable = pgTable(
     ),
     // Sub-task titles, created under the new task in this order.
     subtasks: jsonb("subtasks").$type<string[]>().notNull().default([]),
+    // Custom field id -> value the new task starts with.
+    customFieldValues: jsonb("custom_field_values")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    // A repeat rule (setTaskRecurrenceBody) put on each new task; null = none.
+    recurrence: jsonb("recurrence").$type<{
+      frequency: "daily" | "weekly" | "monthly" | "yearly";
+      interval?: number;
+      weekdays?: number[];
+      monthDay?: number;
+      monthWeek?: 1 | 2 | 3 | 4 | -1;
+      monthWeekday?: number;
+      skipNonWorkingDays?: boolean;
+      resetSubtasks?: boolean;
+      trigger?: "completion" | "schedule";
+      endDate?: string | null;
+      maxOccurrences?: number | null;
+    } | null>(),
     position: integer("position").notNull().default(0),
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
@@ -4131,6 +4360,129 @@ export const taskDescriptionVersionTable = pgTable(
       table.savedAt,
     ),
     index("task_description_version_authorId_idx").on(table.authorId),
+  ],
+);
+
+// Approval records (task-approval/): a request asks named people to approve
+// a task. Decisions live on the approver rows. A request is never edited
+// after it resolves; asking again makes a new one, so the history stays.
+// `fingerprint` is the task's state when it was requested (task-approval/
+// fingerprint.ts).
+export const taskApprovalRequestTable = pgTable(
+  "task_approval_request",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    requestedBy: text("requested_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    reason: text("reason").notNull(),
+    // How many approvals make it approved; the approver count means "all".
+    requiredCount: integer("required_count").notNull(),
+    // Approvers decide one after another, in `position` order.
+    ordered: boolean("ordered").notNull().default(false),
+    status: text("status")
+      .$type<
+        "pending" | "approved" | "rejected" | "changes_requested" | "cancelled"
+      >()
+      .notNull()
+      .default("pending"),
+    fingerprint: jsonb("fingerprint").$type<Record<string, string>>().notNull(),
+    // The fingerprint when it became approved: later edits read as
+    // "changed since approval".
+    approvedFingerprint: jsonb("approved_fingerprint").$type<
+      Record<string, string>
+    >(),
+    resolvedAt: timestamp("resolved_at", { mode: "date" }),
+    cancelledBy: text("cancelled_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("task_approval_request_task_created_idx").on(
+      table.taskId,
+      table.createdAt,
+    ),
+    // One open request per task.
+    uniqueIndex("task_approval_request_task_pending_unique")
+      .on(table.taskId)
+      .where(sql`${table.status} = 'pending'`),
+    index("task_approval_request_requestedBy_idx").on(table.requestedBy),
+    check(
+      "task_approval_request_status_check",
+      sql`${table.status} in ('pending', 'approved', 'rejected', 'changes_requested', 'cancelled')`,
+    ),
+    check(
+      "task_approval_request_required_count_check",
+      sql`${table.requiredCount} >= 1`,
+    ),
+  ],
+);
+
+export const taskApprovalApproverTable = pgTable(
+  "task_approval_approver",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => taskApprovalRequestTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Set null keeps the record when the account is deleted; `userName`
+    // still says who it was.
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    userName: text("user_name").notNull(),
+    position: integer("position").notNull(),
+    decision: text("decision").$type<
+      "approved" | "rejected" | "changes_requested"
+    >(),
+    comment: text("comment"),
+    decidedAt: timestamp("decided_at", { mode: "date" }),
+    // The task's state when this person decided.
+    fingerprint: jsonb("fingerprint").$type<Record<string, string>>(),
+    // The column the task was in when this person decided.
+    statusName: text("status_name"),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("task_approval_approver_request_idx").on(
+      table.requestId,
+      table.position,
+    ),
+    // Keeps "set null" on account deletion from scanning the table.
+    index("task_approval_approver_userId_idx").on(table.userId),
+    // "Awaiting my approval".
+    index("task_approval_approver_user_open_idx")
+      .on(table.userId)
+      .where(sql`${table.decision} is null`),
+    unique("task_approval_approver_request_user_unique").on(
+      table.requestId,
+      table.userId,
+    ),
+    check(
+      "task_approval_approver_decision_check",
+      sql`${table.decision} is null or ${table.decision} in ('approved', 'rejected', 'changes_requested')`,
+    ),
   ],
 );
 
@@ -5664,6 +6016,10 @@ export const automationRuleTable = pgTable(
     failureCount: integer("failure_count").notNull().default(0),
     lastRunAt: timestamp("last_run_at", { mode: "date", withTimezone: true }),
     lastOutcome: text("last_outcome"),
+    // Timed rules (schedule, not_started_within): when the per-minute timer
+    // job next looks at the rule. Null for every other trigger and while
+    // the rule is off. Claimed with a compare-and-set (automation-rule/jobs.ts).
+    nextRunAt: timestamp("next_run_at", { mode: "date", withTimezone: true }),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -5678,6 +6034,9 @@ export const automationRuleTable = pgTable(
       table.enabled,
       table.triggerType,
     ),
+    index("automation_rule_next_run_idx")
+      .on(table.nextRunAt)
+      .where(sql`${table.nextRunAt} is not null`),
   ],
 );
 
@@ -6350,5 +6709,497 @@ export const importRunTable = pgTable(
     index("import_run_project_idx").on(table.projectId, table.createdAt.desc()),
     index("import_run_workspaceId_idx").on(table.workspaceId),
     index("import_run_requestedBy_idx").on(table.requestedBy),
+  ],
+);
+
+// Inspection checklists (inspection/): reusable per-project definitions.
+// Their items live in immutable versions, so editing a checklist never
+// rewrites the runs recorded against an older version.
+export const inspectionChecklistTable = pgTable(
+  "inspection_checklist",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    description: text("description"),
+    // The newest version number; runs started from now on use it.
+    currentVersion: integer("current_version").notNull().default(1),
+    // Below this score (0-100) an inspection fails; 100 fails on any failed
+    // item. A failed critical item fails it whatever the score.
+    passScore: integer("pass_score").notNull().default(100),
+    followUpMode: text("follow_up_mode")
+      .$type<InspectionFollowUpMode>()
+      .notNull()
+      .default("manual"),
+    // Where follow-up tasks go; null means the inspection's own project.
+    followUpProjectId: text("follow_up_project_id").references(
+      () => projectTable.id,
+      { onDelete: "set null" },
+    ),
+    followUpAssigneeId: text("follow_up_assignee_id").references(
+      () => userTable.id,
+      { onDelete: "set null" },
+    ),
+    // Due this many days after the follow-up opens; null leaves no due date.
+    followUpDueDays: integer("follow_up_due_days"),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("inspection_checklist_projectId_idx").on(table.projectId),
+    index("inspection_checklist_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+export const inspectionChecklistVersionTable = pgTable(
+  "inspection_checklist_version",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    checklistId: text("checklist_id")
+      .notNull()
+      .references(() => inspectionChecklistTable.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    sections: jsonb("sections").$type<InspectionSection[]>().notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    unique("inspection_checklist_version_unique").on(
+      table.checklistId,
+      table.version,
+    ),
+  ],
+);
+
+// One inspection of a task: pending (scheduled, not started), in progress
+// (answers being recorded by its performer) or completed (read-only; later
+// corrections are amendments).
+export const inspectionRunTable = pgTable(
+  "inspection_run",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, { onDelete: "cascade" }),
+    checklistId: text("checklist_id")
+      .notNull()
+      .references(() => inspectionChecklistTable.id, { onDelete: "cascade" }),
+    // Set when the run starts: the version it answers.
+    versionId: text("version_id").references(
+      () => inspectionChecklistVersionTable.id,
+      { onDelete: "cascade" },
+    ),
+    status: text("status")
+      .$type<InspectionRunStatus>()
+      .notNull()
+      .default("pending"),
+    // Free-text asset or location ("Truck 7", "Dock 3").
+    location: text("location"),
+    // The register's asset or location inspected, when one was picked.
+    assetId: text("asset_id").references(() => registerItemTable.id, {
+      onDelete: "set null",
+    }),
+    performedBy: text("performed_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    startedAt: timestamp("started_at", { mode: "date", withTimezone: true }),
+    completedAt: timestamp("completed_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    score: integer("score"),
+    outcome: text("outcome").$type<InspectionOutcome>(),
+    criticalFailed: boolean("critical_failed").notNull().default(false),
+    failedCount: integer("failed_count").notNull().default(0),
+    // The performer's completion sign-off: who, when and what they stated.
+    signOffBy: text("sign_off_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    signOffAt: timestamp("sign_off_at", { mode: "date", withTimezone: true }),
+    signOffStatement: text("sign_off_statement"),
+    amendedAt: timestamp("amended_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("inspection_run_taskId_idx").on(table.taskId),
+    index("inspection_run_checklistId_idx").on(table.checklistId),
+    index("inspection_run_project_created_idx").on(
+      table.projectId,
+      table.createdAt.desc(),
+    ),
+    index("inspection_run_performedBy_idx").on(table.performedBy),
+    index("inspection_run_assetId_idx").on(table.assetId),
+    index("inspection_run_signOffBy_idx").on(table.signOffBy),
+    index("inspection_run_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+export const inspectionAnswerTable = pgTable(
+  "inspection_answer",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => inspectionRunTable.id, { onDelete: "cascade" }),
+    // The item's id inside the run's checklist version.
+    itemId: text("item_id").notNull(),
+    result: text("result").$type<InspectionResult>(),
+    numberValue: doublePrecision("number_value"),
+    textValue: text("text_value"),
+    // Task attachment (asset) ids on the run's task.
+    photoIds: jsonb("photo_ids").$type<string[]>().notNull().default([]),
+    comment: text("comment"),
+    followUpTaskId: text("follow_up_task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+    }),
+    answeredBy: text("answered_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("inspection_answer_run_item_unique").on(table.runId, table.itemId),
+    index("inspection_answer_followUpTaskId_idx")
+      .on(table.followUpTaskId)
+      .where(sql`${table.followUpTaskId} is not null`),
+    index("inspection_answer_answeredBy_idx").on(table.answeredBy),
+  ],
+);
+
+// A correction to a completed run: the answer before and after, why, and
+// the score and outcome it moved. Never edited or deleted.
+export const inspectionAmendmentTable = pgTable(
+  "inspection_amendment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => inspectionRunTable.id, { onDelete: "cascade" }),
+    itemId: text("item_id").notNull(),
+    before: jsonb("before").$type<InspectionAnswerValues>().notNull(),
+    after: jsonb("after").$type<InspectionAnswerValues>().notNull(),
+    reason: text("reason").notNull(),
+    scoreBefore: integer("score_before"),
+    scoreAfter: integer("score_after"),
+    outcomeBefore: text("outcome_before").$type<InspectionOutcome>(),
+    outcomeAfter: text("outcome_after").$type<InspectionOutcome>(),
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("inspection_amendment_runId_idx").on(table.runId, table.createdAt),
+    index("inspection_amendment_userId_idx").on(table.userId),
+  ],
+);
+
+// Wallboards (wallboard/): a read-only, rotating display of one project for
+// a wall screen. The screen link is a random token; only its hash is kept.
+// The display reads with the rights of `ownerId` (whoever last saved the
+// wallboard), re-checked on every request, so it never shows what that
+// person can't see; without an owner it shows nothing.
+export const wallboardTable = pgTable(
+  "wallboard",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    theme: text("theme").$type<WallboardTheme>().notNull().default("dark"),
+    showClock: boolean("show_clock").notNull().default(true),
+    slides: jsonb("slides").$type<WallboardSlide[]>().notNull().default([]),
+    ownerId: text("owner_id").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    // Null while the screen link is turned off.
+    tokenHash: text("token_hash").unique(),
+    // The token's first characters, to tell links apart; never enough to use.
+    tokenStart: text("token_start"),
+    tokenCreatedAt: timestamp("token_created_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    lastSeenAt: timestamp("last_seen_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("wallboard_projectId_idx").on(table.projectId),
+    index("wallboard_workspaceId_idx").on(table.workspaceId),
+    index("wallboard_ownerId_idx").on(table.ownerId),
+    check("wallboard_theme_check", sql`${table.theme} in ('dark', 'light')`),
+  ],
+);
+
+// A wallboard's number tiles, in position order. Manual tiles hold a value
+// set in the app or pushed by a script; the others are counted on display.
+export const wallboardTileTable = pgTable(
+  "wallboard_tile",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    wallboardId: text("wallboard_id")
+      .notNull()
+      .references(() => wallboardTable.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    label: text("label").notNull(),
+    kind: text("kind").$type<WallboardTileKind>().notNull(),
+    // kind "column": the column counted; a deleted column counts nothing.
+    columnId: text("column_id").references(() => columnTable.id, {
+      onDelete: "set null",
+    }),
+    // kind "label": the label name counted.
+    labelName: text("label_name"),
+    value: doublePrecision("value"),
+    valueUpdatedAt: timestamp("value_updated_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    unit: text("unit").notNull().default(""),
+    target: doublePrecision("target"),
+    goodWhen: text("good_when")
+      .$type<WallboardGoodWhen>()
+      .notNull()
+      .default("above"),
+    warnAt: doublePrecision("warn_at"),
+    alertAt: doublePrecision("alert_at"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("wallboard_tile_wallboardId_idx").on(
+      table.wallboardId,
+      table.position,
+    ),
+    index("wallboard_tile_columnId_idx").on(table.columnId),
+    check(
+      "wallboard_tile_kind_check",
+      sql`${table.kind} in ('manual', 'column', 'overdue', 'label')`,
+    ),
+    check(
+      "wallboard_tile_good_when_check",
+      sql`${table.goodWhen} in ('above', 'below')`,
+    ),
+  ],
+);
+
+// The asset and location register (asset-register/): a workspace list of
+// the machines, vehicles, sites, areas and lines that tasks point at. It is a
+// register, not a maintenance or inventory system: no quantities, costs,
+// meters or parts. Locations nest (site > area > line); an asset sits in a
+// location. Named "register item" because `asset` is an uploaded file here.
+export const registerItemTable = pgTable(
+  "register_item",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind").$type<RegisterItemKind>().notNull().default("asset"),
+    name: text("name").notNull(),
+    // Unique per workspace, ignoring case; printed on labels.
+    code: text("code").notNull(),
+    // A location of the same workspace; deleting it leaves its children at
+    // the top level.
+    parentId: text("parent_id"),
+    status: text("status")
+      .$type<RegisterItemStatus>()
+      .notNull()
+      .default("in_service"),
+    properties: jsonb("properties")
+      .$type<RegisterItemProperty[]>()
+      .notNull()
+      .default([]),
+    notes: text("notes"),
+    // The item's id in the system of record (ERP, CMMS, WMS) and a link to it.
+    externalRef: text("external_ref"),
+    externalUrl: text("external_url"),
+    // Projects whose task pickers offer it; empty means every project.
+    projectIds: jsonb("project_ids").$type<string[]>().notNull().default([]),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("register_item_workspace_code_unique").on(
+      table.workspaceId,
+      sql`lower(${table.code})`,
+    ),
+    index("register_item_workspace_name_idx").on(
+      table.workspaceId,
+      table.kind,
+      table.name,
+    ),
+    index("register_item_parentId_idx").on(table.parentId),
+    index("register_item_createdBy_idx").on(table.createdBy),
+    foreignKey({
+      name: "register_item_parent_id_register_item_id_fk",
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+    check(
+      "register_item_kind_check",
+      sql`${table.kind} in ('asset', 'location')`,
+    ),
+    check(
+      "register_item_status_check",
+      sql`${table.status} in ('in_service', 'out_of_service', 'retired')`,
+    ),
+  ],
+);
+
+// A task's links to register items. Inspection runs and intake requests are
+// tasks too, so they reach an asset through these links.
+export const taskRegisterItemTable = pgTable(
+  "task_register_item",
+  {
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    registerItemId: text("register_item_id")
+      .notNull()
+      .references(() => registerItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.registerItemId] }),
+    index("task_register_item_registerItemId_idx").on(table.registerItemId),
+    index("task_register_item_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// Idempotency keys of retried writes, such as the web app's offline outbox
+// replaying queued changes: the first successful answer to a key is kept for
+// a day, so a request sent again returns it instead of running twice. Keys
+// belong to one user and are never shared.
+export const idempotencyKeyTable = pgTable(
+  "idempotency_key",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    // Method and path, so a key reused for another request is refused.
+    fingerprint: text("fingerprint").notNull(),
+    // Null while the first request still runs.
+    responseStatus: integer("response_status"),
+    responseBody: text("response_body"),
+    responseType: text("response_type"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp("expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.key] }),
+    index("idempotency_key_expiresAt_idx").on(table.expiresAt),
   ],
 );

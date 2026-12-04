@@ -27,6 +27,7 @@ import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar
 import { openFeedbackDialog } from "@/components/feedback/feedback-dialog-store";
 import { useFeedbackAvailable } from "@/components/feedback/feedback-host";
 import { FocusSubmenu } from "@/components/notification/focus-mode";
+import { useSignOutGuard } from "@/components/offline/sign-out-warning";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ThemeToggleDropdown } from "@/components/theme-toggle-dropdown";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -251,6 +252,8 @@ export function UserMenu({ trigger, side = "right" }: ShellMenuProps) {
   const inDesktopApp = isDesktopApp();
   const showServers = getDesktopShowServers();
 
+  const signOutGuard = useSignOutGuard();
+
   if (!user) return null;
 
   const handleSignOut = async () => {
@@ -268,82 +271,88 @@ export function UserMenu({ trigger, side = "right" }: ShellMenuProps) {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent
-        side={side}
-        align="end"
-        sideOffset={8}
-        className="w-60"
-      >
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <ShellUserAvatar size="size-7" />
-          <div className="grid min-w-0 flex-1 text-sm leading-tight">
-            <span className="truncate font-medium">
-              {user.name || t("navigation:userMenu.unnamedUser")}
-            </span>
-            {user.email && (
-              <span className="truncate text-muted-foreground text-xs">
-                {user.email}
-              </span>
-            )}
-          </div>
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() =>
-            navigate({ to: "/dashboard/settings/account/information" })
-          }
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={trigger} />
+        <DropdownMenuContent
+          side={side}
+          align="end"
+          sideOffset={8}
+          className="w-60"
         >
-          <Settings />
-          {t("navigation:userMenu.settings")}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => openCustomizeSidebar(true)}>
-          <PanelsLeftRight />
-          {t("navigation:customize.open")}
-        </DropdownMenuItem>
-        {!inDesktopApp && (
-          <DropdownMenuItem
-            render={
-              <a
-                href={DESKTOP_DOWNLOAD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <MonitorDown />
-            {t("navigation:userMenu.getDesktopApp")}
-          </DropdownMenuItem>
-        )}
-        {showServers && (
-          <DropdownMenuItem onClick={showServers}>
-            <ServerCog />
-            {t("navigation:userMenu.switchServer")}
-          </DropdownMenuItem>
-        )}
-        {isInstanceAdmin && (
+          <div className="flex items-center gap-2 px-2 py-1.5">
+            <ShellUserAvatar size="size-7" />
+            <div className="grid min-w-0 flex-1 text-sm leading-tight">
+              <span className="truncate font-medium">
+                {user.name || t("navigation:userMenu.unnamedUser")}
+              </span>
+              {user.email && (
+                <span className="truncate text-muted-foreground text-xs">
+                  {user.email}
+                </span>
+              )}
+            </div>
+          </div>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() =>
-              navigate({ to: "/dashboard/settings/instance/general" })
+              navigate({ to: "/dashboard/settings/account/information" })
             }
           >
-            <ShieldCheck />
-            {t("navigation:userMenu.instanceSettings")}
+            <Settings />
+            {t("navigation:userMenu.settings")}
           </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <FocusSubmenu />
-        <DropdownMenuSeparator />
-        <ThemeToggleDropdown />
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut} disabled={isPending}>
-          <LogOut />
-          {isPending
-            ? t("navigation:userMenu.signingOut")
-            : t("navigation:userMenu.logOut")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuItem onClick={() => openCustomizeSidebar(true)}>
+            <PanelsLeftRight />
+            {t("navigation:customize.open")}
+          </DropdownMenuItem>
+          {!inDesktopApp && (
+            <DropdownMenuItem
+              render={
+                <a
+                  href={DESKTOP_DOWNLOAD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <MonitorDown />
+              {t("navigation:userMenu.getDesktopApp")}
+            </DropdownMenuItem>
+          )}
+          {showServers && (
+            <DropdownMenuItem onClick={showServers}>
+              <ServerCog />
+              {t("navigation:userMenu.switchServer")}
+            </DropdownMenuItem>
+          )}
+          {isInstanceAdmin && (
+            <DropdownMenuItem
+              onClick={() =>
+                navigate({ to: "/dashboard/settings/instance/general" })
+              }
+            >
+              <ShieldCheck />
+              {t("navigation:userMenu.instanceSettings")}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <FocusSubmenu />
+          <DropdownMenuSeparator />
+          <ThemeToggleDropdown />
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => signOutGuard.guard(() => void handleSignOut())}
+            disabled={isPending}
+          >
+            <LogOut />
+            {isPending
+              ? t("navigation:userMenu.signingOut")
+              : t("navigation:userMenu.logOut")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {signOutGuard.dialog}
+    </>
   );
 }

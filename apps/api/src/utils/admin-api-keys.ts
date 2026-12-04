@@ -10,9 +10,10 @@ export function instanceAdminApiKeysAllowed(): boolean {
   // The opt-in is for keys an admin made on purpose. An MCP or A2A
   // connection (mcp/tokens.ts) never carries instance-wide power.
   const apiKey = auditContext.getStore()?.c?.get("apiKey") as
-    | { mcpGrantId?: string }
+    | { mcpGrantId?: string; sharedDevice?: unknown }
     | undefined;
-  if (apiKey?.mcpGrantId) return false;
+  // Nor does a person's session on a shared device.
+  if (apiKey?.mcpGrantId || apiKey?.sharedDevice) return false;
   return process.env.ALLOW_INSTANCE_ADMIN_API_KEYS === "true";
 }
 

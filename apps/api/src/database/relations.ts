@@ -31,6 +31,7 @@ import {
   instanceSettingTable,
   intakeEmailMessageTable,
   intakeEmailSettingsTable,
+  intakeFormPresetTable,
   intakeFormTable,
   intakeItemTable,
   integrationTable,
@@ -62,15 +63,19 @@ import {
   quickLinkTable,
   reactionTable,
   recentVisitTable,
+  registerItemTable,
   savedViewTable,
   sessionTable,
   stickyTable,
+  taskApprovalApproverTable,
+  taskApprovalRequestTable,
   taskAssigneeTable,
   taskDraftTable,
   taskExportFileTable,
   taskExportTable,
   taskLinkTable,
   taskMentionTable,
+  taskRegisterItemTable,
   taskRelationTable,
   taskReminderSentTable,
   taskSubscriberTable,
@@ -87,6 +92,8 @@ import {
   userNotificationWorkspaceRuleTable,
   userTable,
   verificationTable,
+  wallboardTable,
+  wallboardTileTable,
   webhookDeliveryTable,
   whiteboardActivityTable,
   whiteboardAssetTable,
@@ -802,6 +809,35 @@ export const taskSubscriberTableRelations = relations(
   }),
 );
 
+export const taskApprovalRequestTableRelations = relations(
+  taskApprovalRequestTable,
+  ({ one, many }) => ({
+    task: one(taskTable, {
+      fields: [taskApprovalRequestTable.taskId],
+      references: [taskTable.id],
+    }),
+    requester: one(userTable, {
+      fields: [taskApprovalRequestTable.requestedBy],
+      references: [userTable.id],
+    }),
+    approvers: many(taskApprovalApproverTable),
+  }),
+);
+
+export const taskApprovalApproverTableRelations = relations(
+  taskApprovalApproverTable,
+  ({ one }) => ({
+    request: one(taskApprovalRequestTable, {
+      fields: [taskApprovalApproverTable.requestId],
+      references: [taskApprovalRequestTable.id],
+    }),
+    user: one(userTable, {
+      fields: [taskApprovalApproverTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
 export const taskMentionTableRelations = relations(
   taskMentionTable,
   ({ one }) => ({
@@ -883,6 +919,16 @@ export const intakeFormTableRelations = relations(
   ({ one }) => ({
     project: one(projectTable, {
       fields: [intakeFormTable.projectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+
+export const intakeFormPresetTableRelations = relations(
+  intakeFormPresetTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [intakeFormPresetTable.projectId],
       references: [projectTable.id],
     }),
   }),
@@ -1514,6 +1560,70 @@ export const mcpOauthTokenTableRelations = relations(
     grant: one(mcpOauthGrantTable, {
       fields: [mcpOauthTokenTable.grantId],
       references: [mcpOauthGrantTable.id],
+    }),
+  }),
+);
+
+export const wallboardTableRelations = relations(
+  wallboardTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wallboardTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [wallboardTable.projectId],
+      references: [projectTable.id],
+    }),
+    owner: one(userTable, {
+      fields: [wallboardTable.ownerId],
+      references: [userTable.id],
+    }),
+    tiles: many(wallboardTileTable),
+  }),
+);
+
+export const wallboardTileTableRelations = relations(
+  wallboardTileTable,
+  ({ one }) => ({
+    wallboard: one(wallboardTable, {
+      fields: [wallboardTileTable.wallboardId],
+      references: [wallboardTable.id],
+    }),
+    column: one(columnTable, {
+      fields: [wallboardTileTable.columnId],
+      references: [columnTable.id],
+    }),
+  }),
+);
+
+export const registerItemTableRelations = relations(
+  registerItemTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [registerItemTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    parent: one(registerItemTable, {
+      fields: [registerItemTable.parentId],
+      references: [registerItemTable.id],
+      relationName: "register_item_parent",
+    }),
+    children: many(registerItemTable, { relationName: "register_item_parent" }),
+    taskLinks: many(taskRegisterItemTable),
+  }),
+);
+
+export const taskRegisterItemTableRelations = relations(
+  taskRegisterItemTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskRegisterItemTable.taskId],
+      references: [taskTable.id],
+    }),
+    item: one(registerItemTable, {
+      fields: [taskRegisterItemTable.registerItemId],
+      references: [registerItemTable.id],
     }),
   }),
 );

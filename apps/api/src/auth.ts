@@ -84,6 +84,7 @@ import type {
 import { getInstanceSettings } from "./instance-settings/snapshot";
 import { applyInvitationProjects } from "./invitation/projects";
 import { clearMemberProjectRoles } from "./project/people";
+import { sharedDeviceAuth } from "./shared-device/auth-plugin";
 import { purgeWorkspaceExports } from "./task-export/storage";
 import deleteAccountData from "./user/controllers/delete-account-data";
 import {
@@ -884,6 +885,7 @@ function createAuthInstance(
       }),
       authHandoff(),
       desktopSignIn(),
+      sharedDeviceAuth(),
       openAPI(),
     ],
     session: {

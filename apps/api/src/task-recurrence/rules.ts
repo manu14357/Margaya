@@ -11,6 +11,7 @@ import { publishEvent } from "../events";
 import type { Transaction } from "../task/assignee-writes";
 import { inTriageColumnSql } from "../task/scope";
 import { insertTaskActivity } from "../task-activity/insert-activity";
+import { assertTaskUnlocked } from "../task-approval/guards";
 import {
   localDateString,
   resolveTimezone,
@@ -162,6 +163,8 @@ export async function setTaskRecurrence({
   now?: Date;
 }) {
   const task = await requireLiveTask(taskId);
+  // A locked task can't start repeating; removing a repeat stays allowed.
+  await assertTaskUnlocked(taskId);
   if (task.inTriage) {
     throw new HTTPException(409, {
       message: "A task waiting in intake can't repeat",

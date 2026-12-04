@@ -72,6 +72,12 @@ vi.mock(
 );
 
 // Restricted-project visibility has its own query; these tests cover the label logic.
+// Label edits on a closed, locked task are refused; these tests cover the
+// label logic, so the lock check is stubbed.
+vi.mock("../../../apps/api/src/task-approval/guards", () => ({
+  assertTaskUnlocked: vi.fn(async () => undefined),
+}));
+
 vi.mock("../../../apps/api/src/project/visibility", () => ({
   canSeeProject: (...args: unknown[]) => mockCanSeeProject(...args),
 }));

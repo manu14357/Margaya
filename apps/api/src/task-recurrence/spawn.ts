@@ -12,6 +12,7 @@ import {
 import { assertTaskEstimatePoint } from "../estimate/assert-task-estimate";
 import { shareProjectEstimates } from "../estimate/write";
 import { eventContext, publishEvent } from "../events";
+import { carryInspectionsToNextInstance } from "../inspection/recurrence";
 import { archivedTaskLanding, type StatusLanding } from "../task/archive";
 import type { Transaction } from "../task/assignee-writes";
 import { assigneesOfTask } from "../task/assignees";
@@ -356,11 +357,18 @@ export async function spawnNextInstance({
       estimatesEnabled: source.estimatesEnabled,
     };
     const { task, prepared } = await insertCopy(tx, source, copy);
+    await carryInspectionsToNextInstance(tx, source.id, task, actorId);
 
     const subtasks = [];
     if (rule.resetSubtasks) {
       for (const subtask of await subtasksToCopy(tx, source)) {
         const created = await insertCopy(tx, subtask, copy);
+        await carryInspectionsToNextInstance(
+          tx,
+          subtask.id,
+          created.task,
+          actorId,
+        );
         const [relation] = await tx
           .insert(taskRelationTable)
           .values({

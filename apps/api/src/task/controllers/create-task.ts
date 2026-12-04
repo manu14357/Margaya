@@ -18,6 +18,7 @@ import {
   formatTaskKey,
   type TaskSnapshot,
 } from "../../task-activity/task-snapshot";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import {
   assertNotInTriage,
   type LockedRelationTask,
@@ -203,6 +204,14 @@ export async function prepareTaskCreate({
         ),
       });
 
+  // A new task has no approval record, so it cannot start in a column that
+  // requires one (task-approval/guards.ts).
+  if (column && "requiresApproval" in column && column.requiresApproval) {
+    throw new HTTPException(409, {
+      message: `"${column.name}" requires an approved approval record. Create the task in another column and request approval.`,
+    });
+  }
+
   return {
     projectId,
     currentUserId,
@@ -340,6 +349,8 @@ async function lockParentForCreate(
     throw new HTTPException(400, { message: SAME_PROJECT_PARENT_MESSAGE });
   }
   assertNotInTriage(parent);
+  // A locked task gains no subtasks.
+  await assertTaskUnlocked(parentId, tx);
   return parent;
 }
 

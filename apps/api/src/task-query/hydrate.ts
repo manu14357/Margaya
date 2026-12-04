@@ -14,6 +14,7 @@ import {
   labelTable,
   moduleTable,
   moduleTaskTable,
+  registerItemTable,
   taskRelationTable,
   taskTable,
   userTable,
@@ -28,6 +29,7 @@ import { formatTaskKey } from "../task-activity/task-snapshot";
 import { isRecurringSql } from "../task-recurrence/queries";
 import { type QueryContext, textArray } from "./context";
 import type {
+  AssetGroupMeta,
   CycleGroupMeta,
   GroupLookup,
   ModuleGroupMeta,
@@ -349,7 +351,9 @@ export class MetaStore implements GroupLookup {
   readonly modules = new Map<string, ModuleGroupMeta>();
   readonly points = new Map<string, PointGroupMeta & EstimatePointMeta>();
   readonly labels = new Map<string, LabelMeta>();
+  readonly assets = new Map<string, AssetGroupMeta>();
   private readonly loaded = {
+    assets: new Set<string>(),
     users: new Set<string>(),
     cycles: new Set<string>(),
     modules: new Set<string>(),
@@ -468,6 +472,36 @@ export class MetaStore implements GroupLookup {
     for (const row of rows) {
       this.loaded.points.add(row.id);
       this.points.set(row.id, row);
+    }
+  }
+
+  /** Register items of this workspace; never on a public board. */
+  async loadAssets(ids: Iterable<string>): Promise<void> {
+    const wanted = missing(this.loaded.assets, ids);
+    if (wanted.length === 0 || this.context.publicContext) return;
+    for (const id of wanted) this.loaded.assets.add(id);
+    this.addAssets(
+      await this.tx
+        .select({
+          id: registerItemTable.id,
+          kind: registerItemTable.kind,
+          name: registerItemTable.name,
+          code: registerItemTable.code,
+        })
+        .from(registerItemTable)
+        .where(
+          and(
+            sql`${registerItemTable.id} = any(${textArray(wanted)})`,
+            eq(registerItemTable.workspaceId, this.context.workspaceId),
+          ),
+        ),
+    );
+  }
+
+  addAssets(rows: AssetGroupMeta[]): void {
+    for (const row of rows) {
+      this.loaded.assets.add(row.id);
+      this.assets.set(row.id, row);
     }
   }
 

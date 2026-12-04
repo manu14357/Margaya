@@ -61,6 +61,13 @@ const CAPABILITIES = {
   // AI features, and the workspace's AI settings and usage.
   useAi: { ai: ["use"] },
   manageAi: { ai: ["manage"] },
+  // A project's wallboards and their screen links.
+  manageWallboards: { wallboard: ["manage"] },
+  // The asset and location register.
+  readAssets: { asset: ["read"] },
+  createAssets: { asset: ["create"] },
+  updateAssets: { asset: ["update"] },
+  deleteAssets: { asset: ["delete"] },
   inviteUsers: { invitation: ["create"] },
   // Change a pending invitation's role (re-issuing it, in effect).
   manageInvitations: { invitation: ["create", "cancel"] },
@@ -233,6 +240,11 @@ export function useWorkspacePermission() {
       canReadAuditLog: () => can.readAuditLog,
       canUseAi: () => can.useAi,
       canManageAi: () => can.manageAi,
+      canManageWallboards: () => can.manageWallboards,
+      canReadAssets: () => can.readAssets,
+      canCreateAssets: () => can.createAssets,
+      canUpdateAssets: () => can.updateAssets,
+      canDeleteAssets: () => can.deleteAssets,
       canInviteUsers: () => can.inviteUsers,
       canManageInvitations: () => can.manageInvitations,
       canManageTeam: () => can.manageTeam,

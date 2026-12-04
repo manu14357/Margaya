@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import db from "../../database";
 import { cycleTable, cycleTaskTable, taskTable } from "../../database/schema";
 import { visibleTaskCondition } from "../../task/scope";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import { projectToday } from "../../utils/timezone";
 import type { Transaction } from "../queries";
 import {
@@ -60,6 +61,10 @@ async function addCycleTasks({
     assertCanReceiveTasks(cycle, await projectToday(cycle.projectId, tx));
 
     const found = await visibleProjectTasks(tx, cycle.projectId, ids);
+    await assertTasksUnlocked(
+      found.map((task) => task.id),
+      tx,
+    );
     const byId = new Map(found.map((task) => [task.id, task]));
 
     const result = {

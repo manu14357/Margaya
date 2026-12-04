@@ -27,6 +27,12 @@ vi.mock("../../../apps/api/src/database", () => {
     },
   };
 });
+// These tests cover same-value writes; the approval and lock checks are
+// stubbed (task-approval tests cover them).
+vi.mock("../../../apps/api/src/task-approval/guards", () => ({
+  assertTaskUnlocked: vi.fn(async () => undefined),
+  assertStatusWriteAllowed: vi.fn(async () => undefined),
+}));
 vi.mock("../../../apps/api/src/events", () => ({ publishEvent: m.publish }));
 vi.mock("../../../apps/api/src/task/assignees", () => ({
   withAssigneeIds: async (task: unknown) => task,

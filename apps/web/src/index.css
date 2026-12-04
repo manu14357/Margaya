@@ -16,6 +16,29 @@ input:-webkit-autofill:active {
 
 @custom-variant dark (&:is(.dark *));
 
+/* The floor layout (data-density="floor" on <html>, see src/lib/density.ts)
+   lays the app out as on a touch screen whatever the pointer: every
+   pointer-coarse rule (44px hit areas, controls that hover would reveal,
+   phone-sized buttons at every width) applies, and mouse-only pointer-fine
+   rules do not. styles/floor.css adds the larger type on top. The order of
+   these variants among the others is unchanged. */
+@custom-variant pointer-coarse {
+  @media (pointer: coarse) {
+    @slot;
+  }
+  &:where([data-density="floor"] *) {
+    @slot;
+  }
+}
+@custom-variant pointer-fine {
+  @media (pointer: fine) {
+    &:where(:not([data-density="floor"] *)) {
+      @slot;
+    }
+  }
+}
+@custom-variant floor (&:where([data-density="floor"] *));
+
 /* Reduced motion: keep opacity feedback, drop movement (scale/translate) and
    container morphs. Tailwind v4 scale/translate utilities use the standalone
    CSS properties, so forcing them here neutralizes entrance/exit movement

@@ -628,6 +628,14 @@ describe("registerTools", () => {
     expect(() =>
       schema?.parse({ ...base, features: { gantt: true } }),
     ).toThrow();
+    expect(() =>
+      schema?.parse({
+        ...base,
+        anchorDate: "2027-09-01",
+        recurringTasks: false,
+      }),
+    ).not.toThrow();
+    expect(() => schema?.parse({ ...base, anchorDate: "Sept 1" })).toThrow();
   });
 
   it("marks the template listing read-only and the create as non-destructive", () => {

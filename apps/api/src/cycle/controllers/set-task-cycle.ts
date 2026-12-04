@@ -9,6 +9,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { inTriageColumnSql } from "../../task/scope";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { projectToday } from "../../utils/timezone";
 import {
   type CycleChange,
@@ -64,6 +65,7 @@ async function setTaskCycle({
   userId: string;
 }) {
   const task = await loadTask(taskId);
+  await assertTaskUnlocked(taskId);
 
   if (cycleId === null) {
     const change = await db.transaction((tx) =>

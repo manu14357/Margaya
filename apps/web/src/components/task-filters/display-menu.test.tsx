@@ -16,6 +16,13 @@ import { useDisplayConfig } from "./use-display-config";
 const projects = vi.hoisted(() => ({
   list: [] as Array<Record<string, unknown>>,
 }));
+const rights = vi.hoisted(() => ({ readAssets: true }));
+
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canReadAssets: () => rights.readAssets,
+  }),
+}));
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -39,6 +46,7 @@ afterEach(() => {
   cleanup();
   document.body.innerHTML = "";
   projects.list = [];
+  rights.readAssets = true;
 });
 
 const config: DisplayMenuConfig = {
@@ -98,6 +106,21 @@ describe("DisplayMenu", () => {
 });
 
 describe("useDisplayConfig", () => {
+  it("offers asset groups only to people who read the register", () => {
+    projects.list = [{ id: "p1" }];
+    const options = () =>
+      renderHook(() =>
+        useDisplayConfig({
+          workspaceId: "w1",
+          scope: { kind: "project", projectId: "p1" },
+          layout: "board",
+        }),
+      ).result.current.groupByOptions;
+    expect(options()).toContain("asset");
+    rights.readAssets = false;
+    expect(options()).not.toContain("asset");
+  });
+
   it("offers status only for one project and project only for the workspace", () => {
     projects.list = [
       { id: "p1", cyclesEnabled: false, modulesEnabled: true },

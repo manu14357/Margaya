@@ -2,6 +2,7 @@ import { and, count, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskLinkTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { getTaskLink } from "../serialize";
 import { scheduleLinkTitle } from "../title-autofill";
 import {
@@ -25,6 +26,7 @@ async function createTaskLink({
   url: string;
   title?: string | null;
 }) {
+  await assertTaskUnlocked(taskId);
   const normalizedUrl = requireLinkUrl(url);
   const normalizedTitle = requireLinkTitle(title);
 

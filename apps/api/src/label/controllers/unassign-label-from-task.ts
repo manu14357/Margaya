@@ -4,6 +4,7 @@ import db from "../../database";
 import { labelTable, projectTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 
 async function unassignLabelFromTask(id: string, userId: string) {
   const label = await db.query.labelTable.findFirst({
@@ -21,6 +22,8 @@ async function unassignLabelFromTask(id: string, userId: string) {
       message: "Label is not assigned to a task",
     });
   }
+  // Closed tasks in a locking column are read-only (task-approval/).
+  await assertTaskUnlocked(label.taskId);
 
   const [task] = await db
     .select({

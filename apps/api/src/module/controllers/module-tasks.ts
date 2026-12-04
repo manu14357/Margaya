@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import db from "../../database";
 import { moduleTaskTable } from "../../database/schema";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import { visibleProjectTaskIds } from "../queries";
 import {
   type ModuleActivity,
@@ -50,6 +51,7 @@ export async function addModuleTasks({
     assertNotArchived(found);
 
     const valid = await visibleProjectTaskIds(tx, found.projectId, ids);
+    await assertTasksUnlocked([...valid], tx);
     const result = emptyChange(moduleId);
     result.ignored = ids.filter((id) => !valid.has(id));
     const candidates = ids.filter((id) => valid.has(id));
@@ -111,6 +113,7 @@ export async function removeModuleTasks({
     assertNotArchived(found);
 
     const valid = await visibleProjectTaskIds(tx, found.projectId, ids);
+    await assertTasksUnlocked([...valid], tx);
     const result = emptyChange(moduleId);
     result.ignored = ids.filter((id) => !valid.has(id));
     const candidates = ids.filter((id) => valid.has(id));

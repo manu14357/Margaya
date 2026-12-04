@@ -9,6 +9,7 @@ import {
   CommentAiPreview,
   useCommentAi,
 } from "@/components/editor/ai/comment-ai";
+import { QueuedTaskChanges } from "@/components/offline/queued-task-changes";
 import CommentVisibilitySwitch from "@/components/publication/comment-visibility-switch";
 import { Button } from "@/components/ui/button";
 import { KbdSequence } from "@/components/ui/kbd";
@@ -24,6 +25,7 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { getModifierKeyText } from "@/hooks/use-keyboard-shortcuts";
 import { cn } from "@/lib/cn";
 import { focusReplyComposer, isReplyHash } from "@/lib/focus-reply-composer";
+import { isQueuedComment } from "@/lib/offline-tasks/optimistic";
 import { toast } from "@/lib/toast";
 import type { CommentVisibility } from "@/types/publication";
 
@@ -84,7 +86,7 @@ export default function CommentInput({
     }
 
     try {
-      await createComment({
+      const created = await createComment({
         taskId,
         comment: content,
         ...(publicCommentsOpen && visibility === "public"
@@ -99,6 +101,11 @@ export default function CommentInput({
       setContent("");
       // Every comment starts internal again.
       setVisibility("internal");
+      if (isQueuedComment(created)) {
+        // Offline: it waits in the outbox, listed under this box.
+        toast.success(t("offline:queued.comment"));
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
 
       toast.success(t("activity:comment.added"));
@@ -188,6 +195,7 @@ export default function CommentInput({
         </div>
       </div>
       {showAi && <CommentAiPreview ai={commentAi} />}
+      <QueuedTaskChanges taskId={taskId} />
     </div>
   );
 }

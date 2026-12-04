@@ -124,6 +124,9 @@ export const updateProjectFeaturesBody = z
     updatesEnabled: featureFlag(
       "Project status updates: a timeline of health and progress posts.",
     ),
+    inspectionsEnabled: featureFlag(
+      "Inspection checklists: pass/fail checks recorded on tasks, with follow-up tasks for failed items.",
+    ),
   })
   .openapi({
     minProperties: 1,

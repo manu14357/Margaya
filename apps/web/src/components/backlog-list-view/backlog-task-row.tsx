@@ -10,6 +10,7 @@ import {
 import { type CSSProperties, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import CustomFieldValue from "@/components/custom-field/custom-field-value";
 import { RecurringIndicator } from "@/components/task/recurring-indicator";
 import {
   AlertDialog,
@@ -311,9 +312,12 @@ export default function BacklogTaskRow({
                         <span className="font-medium text-muted-foreground truncate">
                           {field.fieldName}
                         </span>
-                        <span className="text-foreground truncate max-w-24">
-                          {field.value}
-                        </span>
+                        <CustomFieldValue
+                          type={field.fieldType}
+                          value={field.value ?? ""}
+                          projectId={task.projectId}
+                          className="text-foreground max-w-24"
+                        />
                       </div>
                     ))}
                   </div>

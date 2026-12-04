@@ -61,6 +61,7 @@ import useGetFavorites, {
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { getEntityIcon, getEntityPath } from "@/lib/entity-links";
 import { moveFavorite } from "@/lib/favorites";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 
 const OPEN_STORAGE_KEY = "margaya:sidebar:favorites-open";
@@ -129,6 +130,11 @@ function FavoriteLabel({ favorite }: { favorite: Favorite }) {
 }
 
 export function NavFavorites() {
+  // Favorites are personal lists a shared device can't keep.
+  return useSharedDeviceMode() ? null : <FavoritesSection />;
+}
+
+function FavoritesSection() {
   const { t } = useTranslation();
   const isMobile = useOptionalSidebar()?.isMobile ?? false;
   const navigate = useNavigate();

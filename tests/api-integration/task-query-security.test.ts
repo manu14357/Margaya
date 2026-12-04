@@ -3,7 +3,10 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import db, { getDatabase, schema } from "../../apps/api/src/database";
-import { projectMemberTable } from "../../apps/api/src/database/schema";
+import {
+  projectMemberTable,
+  registerItemTable,
+} from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { runTaskQuery } from "../../apps/api/src/task-query";
 import { addPerson } from "./helpers/assignees";
@@ -185,6 +188,97 @@ describe("API integration: task query access and boundaries", () => {
     const writerOnly = await call(await keyFor({ project: ["read"] }));
     expect(writerOnly.status).toBe(403);
     expect(await writerOnly.text()).toBe("Insufficient API key scope");
+  });
+
+  it("needs asset:read to group or filter by asset", async () => {
+    const s = await queryScene();
+    const [press] = await db
+      .insert(registerItemTable)
+      .values({ workspaceId: s.workspaceId, name: "Press 4", code: "PR-04" })
+      .returning();
+    if (!press) throw new Error("item");
+    await s.createTask();
+    const guest = await addPerson(s.workspaceId, "Gus", "guest");
+    await db.insert(projectMemberTable).values({
+      projectId: s.project.id,
+      userId: guest.id,
+      role: "viewer",
+    });
+    const inWeb = { scope: { projectIds: [s.project.id] } };
+    const grouped = {
+      ...inWeb,
+      display: { groupBy: "asset", showEmptyGroups: true },
+    };
+    const subGrouped = {
+      ...inWeb,
+      display: { groupBy: "priority", subGroupBy: "asset" },
+    };
+    const filtered = {
+      ...inWeb,
+      mode: "ids",
+      filters: {
+        op: "or",
+        children: [
+          { key: "priority", operator: "in", values: ["high"] },
+          { key: "asset", operator: "in", values: [press.id] },
+        ],
+      },
+    };
+
+    // Members read the register: the empty group names the item.
+    const owner = await s.query(grouped);
+    expect(owner.groups.map((group) => group.key)).toContain(press.id);
+    expect(
+      (owner.meta as { assets?: { code: string }[] }).assets?.map(
+        (asset) => asset.code,
+      ),
+    ).toEqual(["PR-04"]);
+    expect((await s.query(grouped, s.viewer)).groups).not.toHaveLength(0);
+
+    // A guest has no asset right: refused, whatever names the key.
+    for (const body of [grouped, subGrouped, filtered]) {
+      const refused = await s.request(body, guest);
+      expect(refused.status).toBe(403);
+      expect(await refused.text()).toBe("Insufficient permissions");
+    }
+    expect((await s.query({ ...inWeb, mode: "ids" }, guest)).ids).toHaveLength(
+      1,
+    );
+
+    // An API key scoped to tasks only can't list the register either.
+    mockAnonymousSession();
+    const keyFor = async (permissions: Record<string, string[]>) => {
+      const key = `margaya_test_${randomUUID()}`;
+      await db.insert(schema.apikeyTable).values({
+        referenceId: s.owner.id,
+        userId: s.owner.id,
+        key: createHash("sha256").update(key).digest("base64url"),
+        name: "reader",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        permissions: JSON.stringify(permissions),
+        enabled: true,
+      });
+      return key;
+    };
+    const { app } = createApp();
+    const call = (key: string, body: Record<string, unknown>) =>
+      app.request("/api/task-query", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ workspaceId: s.workspaceId, ...body }),
+      });
+    const taskOnly = await keyFor({ task: ["read"] });
+    for (const body of [grouped, filtered]) {
+      expect((await call(taskOnly, body)).status).toBe(403);
+    }
+    expect((await call(taskOnly, { ...inWeb, mode: "ids" })).status).toBe(200);
+    const withAssets = await keyFor({ task: ["read"], asset: ["read"] });
+    const allowed = await call(withAssets, grouped);
+    expect(allowed.status, await allowed.clone().text()).toBe(200);
   });
 
   it("maps the statement timeout to 503", async () => {

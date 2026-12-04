@@ -22,6 +22,20 @@ export const AUDIT_ACTION_KEYS = {
   "role.deleted": "settings:workspaceAuditLog.actions.roleDeleted",
   "api_key.created": "settings:workspaceAuditLog.actions.apiKeyCreated",
   "api_key.revoked": "settings:workspaceAuditLog.actions.apiKeyRevoked",
+  "shared_device.enrolled":
+    "settings:workspaceAuditLog.actions.sharedDeviceEnrolled",
+  "shared_device.relinked":
+    "settings:workspaceAuditLog.actions.sharedDeviceRelinked",
+  "shared_device.updated":
+    "settings:workspaceAuditLog.actions.sharedDeviceUpdated",
+  "shared_device.revoked":
+    "settings:workspaceAuditLog.actions.sharedDeviceRevoked",
+  "shared_device.settings_changed":
+    "settings:workspaceAuditLog.actions.sharedDeviceSettingsChanged",
+  "shared_device.unlocked":
+    "settings:workspaceAuditLog.actions.sharedDeviceUnlocked",
+  "shared_device.locked_out":
+    "settings:workspaceAuditLog.actions.sharedDeviceLockedOut",
   "webhook.created": "settings:workspaceAuditLog.actions.webhookCreated",
   "webhook.updated": "settings:workspaceAuditLog.actions.webhookUpdated",
   "webhook.deleted": "settings:workspaceAuditLog.actions.webhookDeleted",
@@ -145,6 +159,7 @@ export const AUDIT_CATEGORY_KEYS = {
   member: "settings:workspaceAuditLog.categories.member",
   role: "settings:workspaceAuditLog.categories.role",
   api_key: "settings:workspaceAuditLog.categories.apiKey",
+  shared_device: "settings:workspaceAuditLog.categories.sharedDevice",
   webhook: "settings:workspaceAuditLog.categories.webhook",
   integration: "settings:workspaceAuditLog.categories.integration",
   workspace: "settings:workspaceAuditLog.categories.workspace",

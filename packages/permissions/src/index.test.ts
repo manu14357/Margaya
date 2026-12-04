@@ -334,3 +334,48 @@ describe("AI permissions", () => {
     expect(defaultRolePayloads.viewer).not.toHaveProperty("ai");
   });
 });
+
+describe("locked task permission", () => {
+  it("lets owners and admins reopen locked tasks, nobody else by default", () => {
+    expect(statement.locked_task).toEqual(["reopen"]);
+    expect(owner.statements.locked_task).toEqual(["reopen"]);
+    expect(admin.statements.locked_task).toEqual(["reopen"]);
+    expect(member.statements).not.toHaveProperty("locked_task");
+    expect(viewer.statements).not.toHaveProperty("locked_task");
+    expect(guest.statements).not.toHaveProperty("locked_task");
+    expect(defaultRolePayloads.admin.locked_task).toEqual(["reopen"]);
+    expect(defaultRolePayloads.member).not.toHaveProperty("locked_task");
+  });
+});
+
+describe("wallboard permission", () => {
+  it("lets owners and admins manage wallboards and push tile values", () => {
+    expect(statement.wallboard).toEqual(["manage", "push"]);
+    expect(owner.statements.wallboard).toEqual(["manage", "push"]);
+    expect(admin.statements.wallboard).toEqual(["manage", "push"]);
+    expect(member.statements).not.toHaveProperty("wallboard");
+    expect(viewer.statements).not.toHaveProperty("wallboard");
+    expect(guest.statements).not.toHaveProperty("wallboard");
+    expect(defaultRolePayloads.admin.wallboard).toEqual(["manage", "push"]);
+    expect(defaultRolePayloads.member).not.toHaveProperty("wallboard");
+  });
+});
+
+describe("asset permission", () => {
+  it("lets everyone read the register, members edit it and admins delete", () => {
+    const all = ["create", "read", "update", "delete"];
+    expect(statement.asset).toEqual(all);
+    expect(owner.statements.asset).toEqual(all);
+    expect(admin.statements.asset).toEqual(all);
+    expect(member.statements.asset).toEqual(["create", "read", "update"]);
+    expect(viewer.statements.asset).toEqual(["read"]);
+    // The register is workspace-wide; guests only reach their projects.
+    expect(guest.statements).not.toHaveProperty("asset");
+    expect(defaultRolePayloads.member.asset).toEqual([
+      "create",
+      "read",
+      "update",
+    ]);
+    expect(defaultRolePayloads.viewer.asset).toEqual(["read"]);
+  });
+});

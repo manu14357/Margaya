@@ -183,6 +183,7 @@ export async function loadProjectDocument(projectId: string) {
           required: customFieldDefinitionTable.required,
           defaultValue: customFieldDefinitionTable.defaultValue,
           options: customFieldDefinitionTable.options,
+          formula: customFieldDefinitionTable.formula,
           position: customFieldDefinitionTable.position,
         })
         .from(customFieldDefinitionTable)

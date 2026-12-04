@@ -11,6 +11,7 @@ import "@/styles/editor-blocks.css";
 import "@/styles/semantic-colors.css";
 import "@/styles/template-art.css";
 import "@/styles/desktop.css";
+import "@/styles/floor.css";
 import "./feature-registrations";
 import "./lib/zod-locale";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";

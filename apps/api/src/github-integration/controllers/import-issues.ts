@@ -29,6 +29,7 @@ import {
   archivedTaskLanding,
 } from "../../task/archive";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { newTaskLanding } from "../../task/landing";
 import {
   completedAtAssignment,
   completedAtForInsert,
@@ -37,6 +38,7 @@ import {
   type TaskGroup,
   taskGroupOf,
 } from "../../task/scope";
+import { lockedTaskIds, statusWriteAllowed } from "../../task-approval/guards";
 import { withGithubImportLock } from "../import-lock";
 import {
   commentsPageSchema,
@@ -123,6 +125,18 @@ async function resolveImportedStatus(
     columnId: first?.id ?? null,
     group: taskGroupOf(status, first),
     archive: false,
+  };
+}
+/** A new task's status: never a column that requires approval. */
+async function newImportedStatus(
+  tx: Transaction,
+  projectId: string,
+  requested: string | null,
+): Promise<ImportedStatus> {
+  const resolved = await resolveImportedStatus(tx, projectId, requested);
+  return {
+    ...(await newTaskLanding(tx, projectId, resolved)),
+    archive: resolved.archive,
   };
 }
 // Status writes carry completedAt in the same statement (see task/scope.ts).
@@ -414,8 +428,18 @@ async function applyPage(
       page.pageInfo.hasNextPage && labels.length
         ? Math.max(0, current.labelsRemaining - labels.length)
         : 0;
-    const priority = current.prioritySeen ? null : extractIssuePriority(labels);
-    const status = current.statusSeen ? null : extractIssueStatus(labels);
+    // A task locked since the import started keeps its priority, status
+    // and labels.
+    const locked = (await lockedTaskIds([task.id], tx)).size > 0;
+    const priority =
+      current.prioritySeen || locked ? null : extractIssuePriority(labels);
+    const labelStatus =
+      current.statusSeen || locked ? null : extractIssueStatus(labels);
+    // A move the column refuses (approval) keeps the task's column.
+    const status =
+      labelStatus && (await statusWriteAllowed([task.id], labelStatus))
+        ? labelStatus
+        : null;
     if (priority || status)
       await tx
         .update(taskTable)
@@ -441,7 +465,7 @@ async function applyPage(
     current.statusSeen ||= labels.some((label) =>
       label.name.startsWith("status:"),
     );
-    await importLabels(tx, labels, task.id, project.workspaceId);
+    if (!locked) await importLabels(tx, labels, task.id, project.workspaceId);
     nextIssuePart(state);
   } else if (state.phase === "comments") {
     const parsed = commentsPageSchema.safeParse(payload);
@@ -504,13 +528,24 @@ async function importIssue(
       ),
     });
     if (!task) return null;
+    // A locked task stays as it was closed: the issue is skipped.
+    if ((await lockedTaskIds([task.id], tx)).size > 0) return null;
+    // A move the column refuses (approval) keeps the task's column; the
+    // rest of the update still applies.
+    const allowedStatus =
+      status && (await statusWriteAllowed([task.id], status)) ? status : null;
     const [updated] = await tx
       .update(taskTable)
       .set({
         title: issue.title,
         description: formatTaskDescriptionFromIssue(issue.body, task.id),
         ...importedStatusUpdate(
-          await resolveImportedStatus(tx, projectId, status, task.status),
+          await resolveImportedStatus(
+            tx,
+            projectId,
+            allowedStatus,
+            task.status,
+          ),
         ),
         ...(priority ? { priority } : {}),
       })
@@ -526,9 +561,7 @@ async function importIssue(
       userId: null,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
-      ...importedStatusInsert(
-        await resolveImportedStatus(tx, projectId, status),
-      ),
+      ...importedStatusInsert(await newImportedStatus(tx, projectId, status)),
       priority: priority ?? "low",
       number,
     })

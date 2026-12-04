@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
     | { id: string; label: string; onSelect: () => void }[],
 }));
 
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/components/common/header/top-bar-overflow", () => ({

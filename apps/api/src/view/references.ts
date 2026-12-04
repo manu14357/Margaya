@@ -11,6 +11,7 @@ import {
   labelTable,
   moduleTable,
   projectTable,
+  registerItemTable,
   taskTable,
 } from "../database/schema";
 import { ME_TOKEN, NONE_TOKEN } from "../task-query/compile";
@@ -39,6 +40,7 @@ const REFERENCE_NOUNS: Record<string, string> = {
   project: "project",
   parent: "parent task",
   customField: "custom field",
+  asset: "asset or location",
 };
 
 const USER_KEYS = ["assignee", "createdBy", "subscriber", "mention"];
@@ -188,6 +190,18 @@ async function existingIds(
           .select({ id: projectTable.id })
           .from(projectTable)
           .where(and(inArray(projectTable.id, ids), inWorkspace)),
+      );
+    case "asset":
+      return found(
+        await db
+          .select({ id: registerItemTable.id })
+          .from(registerItemTable)
+          .where(
+            and(
+              inArray(registerItemTable.id, ids),
+              eq(registerItemTable.workspaceId, scope.workspaceId),
+            ),
+          ),
       );
     case "parent":
       return found(

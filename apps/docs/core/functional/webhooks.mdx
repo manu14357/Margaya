@@ -31,7 +31,7 @@ Subscribe with `*` (every event, including events added later), a family such as
 | --- | --- |
 | Projects | `project.created`, `project.updated`, `project.archived`, `project.deleted` (moved to the trash), `project.restored`, `project.purged`, and the public board: `project.published`, `project.unpublished`, `project.publication_updated`, `project.public_link_rotated` |
 | Statuses | `column.created`, `column.updated`, `column.deleted` |
-| Tasks | `task.created`, `task.status_changed`, `task.assignee_changed`, `task.label_added`, `task.moved`, `task.vote_changed`, `task.deleted` (moved to the trash), `task.restored`, `task.purged` and more |
+| Tasks | `task.created`, `task.status_changed`, `task.assignee_changed`, `task.label_added`, `task.moved`, `task.vote_changed`, `task.deleted` (moved to the trash), `task.restored`, `task.purged`, [approval records](/core/functional/approvals) (`task.approval_requested`, `task.approval_decided`, `task.approval_resolved`, `task.approval_cancelled`, `task.reopened`) and more |
 | Comments, Reactions | `comment.created`, `reaction.added` |
 | Time tracking | `time_entry.created` |
 | Cycles, Modules | `cycle.tasks_changed`, `module.updated` |

@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { isProjectFeatureEnabled } from "@/constants/project-features";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { isGroupableType } from "@/lib/custom-field/values";
 import {
   customFieldKey,
   DISPLAY_PROPERTY_KEYS,
@@ -45,6 +47,9 @@ export function useDisplayConfig({
   classicOnly = false,
 }: Options): DisplayMenuConfig {
   const { data: projects } = useGetProjects({ workspaceId });
+  // Asset groups name register items: only for people who read the register.
+  const { canReadAssets } = useWorkspacePermission();
+  const readsAssets = canReadAssets();
   const projectId = scope.kind === "project" ? scope.projectId : "";
   // Classic-only pages keep their fixed options; everything else in a project
   // can group or sort by its fields.
@@ -79,13 +84,20 @@ export function useDisplayConfig({
       (key !== "module" && key !== "modules" ? true : hasModules) &&
       (key !== "estimate" || hasEstimates);
 
-    const fields =
+    const projectFields =
       scope.kind === "project" && !classicOnly
-        ? ((customFields ?? []) as Array<{ id: string; name: string }>).map(
-            (field) => ({ id: field.id, name: field.name }),
-          )
+        ? (customFields ?? []).map((field) => ({
+            id: field.id,
+            name: field.name,
+            type: field.type as string,
+          }))
         : [];
+    const fields = projectFields.map(({ id, name }) => ({ id, name }));
     const fieldKeys = fields.map((field) => customFieldKey(field.id));
+    // Every field sorts; a link or a date and time has no useful groups.
+    const groupFieldKeys = projectFields
+      .filter((field) => isGroupableType(field.type))
+      .map((field) => customFieldKey(field.id));
 
     const groupByOptions: GroupByKey[] =
       layout === "spreadsheet" || classicOnly
@@ -95,9 +107,10 @@ export function useDisplayConfig({
               (key) =>
                 featureOk(key) &&
                 (key !== "status" || scope.kind === "project") &&
-                (key !== "project" || scope.kind === "workspace"),
+                (key !== "project" || scope.kind === "workspace") &&
+                (key !== "asset" || readsAssets),
             ),
-            ...(layout === "list" || layout === "board" ? fieldKeys : []),
+            ...(layout === "list" || layout === "board" ? groupFieldKeys : []),
           ];
 
     const orderOptions: OrderByField[] = [
@@ -133,5 +146,5 @@ export function useDisplayConfig({
           : undefined,
       displayFields: fields,
     };
-  }, [projects, scope, layout, classicOnly, customFields]);
+  }, [projects, scope, layout, classicOnly, customFields, readsAssets]);
 }

@@ -13,6 +13,7 @@ import type {
 } from "@/hooks/mutations/favorite/use-toggle-favorite";
 import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 import { cn } from "@/lib/cn";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 
 type FavoriteButtonProps = {
   workspaceId: string;
@@ -26,7 +27,12 @@ type FavoriteButtonProps = {
 };
 
 /** A star that adds the entity to, or removes it from, the user's favorites. */
-export default function FavoriteButton({
+/** Favorites are personal lists a shared device can't keep: none there. */
+export default function FavoriteButton(props: FavoriteButtonProps) {
+  return useSharedDeviceMode() ? null : <FavoriteToggleButton {...props} />;
+}
+
+function FavoriteToggleButton({
   workspaceId,
   entityType,
   entityId,

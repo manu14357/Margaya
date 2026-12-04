@@ -20,6 +20,7 @@ import {
   isProjectFeatureEnabled,
   type ProjectFeatureField,
 } from "@/constants/project-features";
+import { formulaResultOf } from "@/lib/custom-field/formula";
 import type { AnalyticsDimension } from "@/types/analytics";
 
 // The web's dimension catalog (B8 §2A.1): how each dimension reads, draws
@@ -70,7 +71,29 @@ export function fieldIdOfDimension(dimension: CustomFieldDimension): string {
 }
 
 /** A custom field of the project in scope, as analytics offers it. */
-export type AnalyticsField = { id: string; name: string; type: string };
+export type AnalyticsField = {
+  id: string;
+  name: string;
+  type: string;
+  /** A formula field's definition; its result says whether it sums. */
+  formula?: unknown;
+};
+
+export type FieldKind = "dimension" | "metric";
+
+/**
+ * Dropdown and multi-select fields are dimensions (a multi-select task
+ * counts under each option); number fields and number formulas sum.
+ */
+export function isFieldOfKind(field: AnalyticsField, kind: FieldKind): boolean {
+  if (kind === "dimension") {
+    return field.type === "dropdown" || field.type === "multi_select";
+  }
+  return (
+    field.type === "number" ||
+    (field.type === "formula" && formulaResultOf(field) === "number")
+  );
+}
 
 export const DATE_DIMENSIONS = [
   "createdAt",
@@ -276,14 +299,14 @@ export function fieldsPending(availability: DimensionAvailability): boolean {
   return availability.projectCount === 1 && !availability.customFields;
 }
 
-/** The scope's fields of one type, in the project's order. */
+/** The scope's dimension or summable fields, in the project's order. */
 export function fieldsOfType(
   availability: DimensionAvailability,
-  type: "dropdown" | "number",
+  kind: FieldKind,
 ): AnalyticsField[] {
   if (availability.projectCount !== 1) return [];
-  return (availability.customFields ?? []).filter(
-    (field) => field.type === type,
+  return (availability.customFields ?? []).filter((field) =>
+    isFieldOfKind(field, kind),
   );
 }
 
@@ -299,18 +322,18 @@ export function isDimensionAvailable(
   if (info.feature && !availability.features[info.feature]) return false;
   if (isCustomFieldDimension(dimension)) {
     const id = fieldIdOfDimension(dimension);
-    return fieldsOfType(availability, "dropdown").some(
+    return fieldsOfType(availability, "dimension").some(
       (field) => field.id === id,
     );
   }
   return true;
 }
 
-/** The scope's dropdown fields, as dimensions. */
+/** The scope's dropdown and multi-select fields, as dimensions. */
 export function customFieldDimensions(
   availability: DimensionAvailability,
 ): CustomFieldDimension[] {
-  return fieldsOfType(availability, "dropdown").map((field) =>
+  return fieldsOfType(availability, "dimension").map((field) =>
     customFieldDimension(field.id),
   );
 }

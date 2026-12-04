@@ -32,6 +32,11 @@ const credentialRules: Record<string, RateLimitRule> = {
   "/desktop/sign-in": { window: 60, max: 10 },
   "/desktop/authorize": { window: 60, max: 10 },
   "/desktop/token": { window: 60, max: 10 },
+  // Shared devices (shared-device/auth-plugin.ts): a line of people switching
+  // on one tablet stays well under these; PIN guessing is also locked out per
+  // person and per device.
+  "/shared-device/unlock": { window: 60, max: 30 },
+  "/shared-device/redeem": { window: 60, max: 10 },
 };
 
 const DEFAULT_SIGN_UP_MAX = 3;

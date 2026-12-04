@@ -1,3 +1,4 @@
+import { HTTPException } from "hono/http-exception";
 import {
   apiRouter,
   type BaseVariables,
@@ -6,15 +7,40 @@ import {
   jsonResponse,
 } from "../openapi";
 import { boundedRequestBody } from "../utils/bounded-request-body";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import "./keys";
 import { taskQueryResultSchema } from "./response";
 import { runTaskQuery } from "./run";
-import { MAX_TASK_QUERY_BODY_BYTES, taskQueryRequestSchema } from "./schema";
+import {
+  MAX_TASK_QUERY_BODY_BYTES,
+  type TaskQueryRequest,
+  taskQueryRequestSchema,
+} from "./schema";
+import { filterConditions } from "./validate";
 
 // One stateless endpoint answers every task list: board and list filters,
 // spreadsheets, saved views, workspace pages and "Your work" (B4 K1).
+
+/**
+ * Grouping or filtering by asset names register items (groups, empty groups
+ * and meta carry their names and codes), so it needs asset:read on top of
+ * task:read: guests, narrower custom roles and API keys scoped without the
+ * asset area cannot list the register through task queries.
+ */
+export function usesAssetKey(request: TaskQueryRequest): boolean {
+  const display = request.display;
+  return (
+    display?.groupBy === "asset" ||
+    display?.subGroupBy === "asset" ||
+    filterConditions(request.filters).some(
+      (condition) => condition.key === "asset",
+    )
+  );
+}
 
 const queryTasksRoute = createRoute({
   method: "post",
@@ -43,7 +69,9 @@ const queryTasksRoute = createRoute({
     400: errorResponse(
       "Invalid body, an unsupported filter or operator, filters too complex, an invalid date or time zone, an unknown custom field, a grouping the scope cannot use, or a stale cursor",
     ),
-    403: errorResponse("No workspace access, or missing task:read permission"),
+    403: errorResponse(
+      "No workspace access, missing task:read permission, or asset grouping or filters without asset:read",
+    ),
     404: errorResponse("A scope project is not in the workspace"),
     413: errorResponse("The body is larger than 32 KB"),
     503: errorResponse("The query took too long; narrow the filters"),
@@ -53,7 +81,14 @@ const queryTasksRoute = createRoute({
 const taskQuery = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
   queryTasksRoute,
   async (c) => {
-    const result = await runTaskQuery(c.req.valid("json"), {
+    const request = c.req.valid("json");
+    if (
+      usesAssetKey(request) &&
+      !(await hasWorkspacePermission(c, { asset: ["read"] }))
+    ) {
+      throw new HTTPException(403, { message: "Insufficient permissions" });
+    }
+    const result = await runTaskQuery(request, {
       workspaceId: c.get("workspaceId"),
       userId: c.get("userId"),
     });

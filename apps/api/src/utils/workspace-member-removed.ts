@@ -1,4 +1,5 @@
 import { syncWorkspaceSeats } from "../billing/controllers/sync-seats";
+import { endSharedDeviceSessions } from "../shared-device/session";
 import { endMemberAccess } from "../workspace/end-member-access";
 import { publishMembersChanged } from "../workspace/members-realtime";
 
@@ -20,6 +21,10 @@ export async function afterWorkspaceMemberRemoved(
         console.error("Ending access after member removal failed:", error);
       },
     );
+    // Unlocked on one of the workspace's shared devices: locked at once.
+    await endSharedDeviceSessions({ workspaceId, userId }).catch((error) => {
+      console.error("Ending shared-device sessions failed:", error);
+    });
   }
   void publishMembersChanged({ workspaceId, userId, accessEnded: true });
   void syncWorkspaceSeats(workspaceId).catch((error) => {

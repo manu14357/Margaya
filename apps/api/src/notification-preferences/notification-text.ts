@@ -119,6 +119,17 @@ function titleTemplate(
       return typeof data.parentCommentId === "string"
         ? texts.notifications.events.task_comment.titleReply
         : texts.notifications.events.task_comment.title;
+    case "task_approval_resolved": {
+      const event = (
+        texts.notifications.events as unknown as Record<
+          string,
+          Strings | undefined
+        >
+      ).task_approval_resolved;
+      if (data.outcome === "approved") return event?.titleApproved;
+      if (data.outcome === "rejected") return event?.titleRejected;
+      return event?.titleChangesRequested;
+    }
     default:
       return (
         texts.notifications.events as unknown as Record<
@@ -182,6 +193,33 @@ function intakeBody(
       : fillAll(events.intake_declined.content, withKeys);
   }
   return fillAll(events.intake_duplicate.content, withKeys);
+}
+
+/** Approval records (task-approval/), read loosely like page events. */
+function approvalBody(
+  texts: NotificationTexts,
+  type: string,
+  data: Record<string, unknown>,
+  values: Values,
+) {
+  const event = (
+    texts.notifications.events as unknown as Record<string, Strings | undefined>
+  )[type];
+  if (type === "task_approval_requested") {
+    return stringField(data, "reason")
+      ? fillAll(event?.contentWithReason, values)
+      : fillAll(event?.content, values);
+  }
+  switch (data.outcome) {
+    case "approved":
+      return fillAll(event?.contentApproved, values);
+    case "rejected":
+      return fillAll(event?.contentRejected, values);
+    case "changes_requested":
+      return fillAll(event?.contentChangesRequested, values);
+    default:
+      return null;
+  }
 }
 
 function bodyText(
@@ -254,6 +292,9 @@ function bodyText(
     }
     case "task_updated":
       return taskUpdatedBody(texts, lang, data, values);
+    case "task_approval_requested":
+    case "task_approval_resolved":
+      return approvalBody(texts, type, data, values);
     case "intake_accepted":
     case "intake_declined":
     case "intake_duplicate":

@@ -13,6 +13,8 @@ import {
 import { type CSSProperties, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import CustomFieldValue from "@/components/custom-field/custom-field-value";
+import { QueuedTaskBadge } from "@/components/offline/queued-task-badge";
 import { RecurringIndicator } from "@/components/task/recurring-indicator";
 import {
   AlertDialog,
@@ -313,11 +315,12 @@ function TaskCard({
               />
             )}
 
-            {showTaskNumbers && (
+            {showTaskNumbers && task.number !== null && (
               <div className="mb-1 font-mono text-[11px] text-muted-foreground leading-4">
                 {projectSlug}-{task.number}
               </div>
             )}
+            <QueuedTaskBadge task={task} />
 
             <div
               className={cn(
@@ -388,9 +391,12 @@ function TaskCard({
                             <span className="font-medium text-muted-foreground truncate">
                               {field.fieldName}
                             </span>
-                            <span className="text-foreground truncate max-w-24">
-                              {field.value}
-                            </span>
+                            <CustomFieldValue
+                              type={field.fieldType}
+                              value={field.value ?? ""}
+                              projectId={task.projectId}
+                              className="text-foreground max-w-24"
+                            />
                           </div>
                         ))}
                       </div>

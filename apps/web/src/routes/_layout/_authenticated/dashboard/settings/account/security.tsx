@@ -15,6 +15,7 @@ import {
   SettingsRow,
   SettingsSection,
 } from "@/components/settings-layout";
+import { SharedDevicePinSection } from "@/components/shared-device/shared-device-pin-section";
 import { Badge } from "@/components/ui/badge";
 import useAccountSecurity from "@/hooks/queries/user/use-account-security";
 
@@ -65,6 +66,8 @@ function SecurityPage() {
       {data?.hasPassword ? (
         <TwoFactorSection enabled={data.twoFactorEnabled} />
       ) : null}
+
+      <SharedDevicePinSection />
 
       <ActiveSessionsSection
         sessions={data?.sessions}

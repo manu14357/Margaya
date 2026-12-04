@@ -16,6 +16,7 @@ import {
   loadTaskSnapshots,
   type TaskSnapshot,
 } from "../../task-activity/task-snapshot";
+import { assertTasksUnlocked } from "../../task-approval/guards";
 import {
   assertParentRules,
   lockRelationGraph,
@@ -84,6 +85,8 @@ async function setTaskParent({
   ) {
     throw new HTTPException(404, { message: PARENT_NOT_FOUND });
   }
+  // The task and its new parent: a locked task's subtasks are part of it.
+  await assertTasksUnlocked(parentTaskId ? [taskId, parentTaskId] : [taskId]);
 
   const change = await db.transaction(async (tx): Promise<ParentChange> => {
     await lockRelationGraph(tx, workspaceId);

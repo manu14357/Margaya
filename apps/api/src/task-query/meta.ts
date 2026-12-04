@@ -1,7 +1,7 @@
 import type { ColumnGroup } from "../column/groups";
 import type { CycleStatus } from "../cycle/types";
 import type { ModuleStatus } from "../module/types";
-import { NONE_GROUP } from "./group";
+import { NONE_GROUP, personGroupUserIds } from "./group";
 import type {
   CustomFieldMeta,
   EstimatePointMeta,
@@ -52,6 +52,13 @@ export type ModuleMeta = {
   status: ModuleStatus;
 };
 
+export type AssetMeta = {
+  id: string;
+  kind: "asset" | "location";
+  name: string;
+  code: string;
+};
+
 export type TaskQueryMeta = {
   users: UserMeta[];
   projects: ProjectMeta[];
@@ -61,6 +68,8 @@ export type TaskQueryMeta = {
   modules: ModuleMeta[];
   estimatePoints: EstimatePointMeta[];
   customFields: CustomFieldMeta[];
+  /** Group headers of `asset` groups. */
+  assets: AssetMeta[];
 };
 
 type GroupLike = { key: string; subGroups?: { key: string }[] };
@@ -108,8 +117,16 @@ export async function buildMeta(
   const { context } = store;
 
   const userIds = new Set<string>([...keys("assignee"), ...keys("createdBy")]);
+  // A person field's groups are users too, so their names come along.
+  for (const key of [groupBy, subGroupBy]) {
+    if (!key || !isCustomFieldDisplayKey(key)) continue;
+    for (const id of personGroupUserIds(key, keys(key), context)) {
+      userIds.add(id);
+    }
+  }
   const cycleIds = new Set(keys("cycle"));
   const moduleIds = new Set(keys("module"));
+  const assetIds = new Set(keys("asset"));
   const pointIds = new Set(keys("estimate"));
   const projectIds = new Set<string>(keys("project"));
   if (groupBy === "status" || subGroupBy === "status") {
@@ -128,6 +145,7 @@ export async function buildMeta(
   await store.loadUsers(userIds);
   await store.loadCycles(cycleIds);
   await store.loadModules(moduleIds);
+  await store.loadAssets(assetIds);
   await store.loadPoints(pointIds);
   const labelKeys = [...keys("label")];
   await store.loadLabels(labelKeys, LABEL_NAME_PREFIX);
@@ -209,6 +227,12 @@ export async function buildMeta(
           : [];
       })
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id)),
+    assets: [...assetIds]
+      .flatMap((id) => {
+        const found = store.assets.get(id);
+        return found ? [found] : [];
+      })
+      .sort(byName),
     // Group headers need the field's name and type too.
     customFields:
       includeCustomFields ||

@@ -50,6 +50,7 @@ describe("theme-init.js", () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.className = "";
+    delete document.documentElement.dataset.density;
   });
 
   afterEach(() => {
@@ -82,6 +83,36 @@ describe("theme-init.js", () => {
       </ThemeProvider>,
     );
     expect(htmlClasses()).toEqual(before);
+  });
+
+  it("applies the floor layout from the account or the device switch", async () => {
+    prefersDark(false);
+    vi.resetModules();
+    const { useUserPreferencesStore } = await import(
+      "@/store/user-preferences"
+    );
+    const { useDeviceDensityStore } = await import("@/store/device-density");
+
+    useUserPreferencesStore.getState().setDensity("floor");
+    runScript();
+    expect(document.documentElement.dataset.density).toBe("floor");
+
+    useUserPreferencesStore.getState().setDensity("standard");
+    runScript();
+    expect(document.documentElement.hasAttribute("data-density")).toBe(false);
+
+    useDeviceDensityStore.getState().setFloor(true);
+    runScript();
+    expect(document.documentElement.dataset.density).toBe("floor");
+
+    // The provider then keeps exactly what the script set.
+    const { ThemeProvider } = await import("./index");
+    render(
+      <ThemeProvider>
+        <span />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.dataset.density).toBe("floor");
   });
 
   it("falls back to light without a saved or valid theme", () => {

@@ -35,6 +35,7 @@ vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canManageWebhooks: () => true,
+    canManageWallboards: () => true,
     canReadAuditLog: () => true,
     isCheckingPermissions: false,
     isGuest: false,

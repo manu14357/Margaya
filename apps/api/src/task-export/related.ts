@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { type AiProvenance, commentAiProvenance } from "../ai/provenance";
+import { parseListValue } from "../custom-field/field-types";
 import db from "../database";
 import {
   activityTable,
@@ -44,7 +45,17 @@ export type ExportRelation = {
   task: string;
   direction: "outgoing" | "incoming";
 };
-export type ExportFieldValue = { name: string; type: string; value: string };
+export type ExportFieldValue = {
+  name: string;
+  type: string;
+  /** The stored text (a JSON list for multi-select and person fields). */
+  value: string;
+  /** Multi-select options, or person names, for readable cells. */
+  items?: string[];
+};
+
+/** A person who is no longer a user reads as this in exports. */
+export const FORMER_MEMBER = "Former member";
 
 function group<K, V>(rows: Iterable<[K, V]>): Map<K, V[]> {
   const out = new Map<K, V[]>();
@@ -395,10 +406,33 @@ export async function loadFieldValues(taskIds: string[]) {
       asc(customFieldDefinitionTable.position),
       asc(customFieldDefinitionTable.id),
     );
+  const personIds = new Set(
+    rows.flatMap((row) =>
+      row.type === "person" ? parseListValue(row.value) : [],
+    ),
+  );
+  const names = new Map<string, string>();
+  if (personIds.size > 0) {
+    const users = await db
+      .select({ id: userTable.id, name: userTable.name })
+      .from(userTable)
+      .where(sql`${userTable.id} = any(${textArray([...personIds])})`);
+    for (const user of users) names.set(user.id, user.name);
+  }
   return group<string, ExportFieldValue>(
-    rows.map((row) => [
-      row.taskId,
-      { name: row.name, type: row.type, value: row.value },
-    ]),
+    rows.map((row) => {
+      const value: ExportFieldValue = {
+        name: row.name,
+        type: row.type,
+        value: row.value,
+      };
+      if (row.type === "multi_select") value.items = parseListValue(row.value);
+      if (row.type === "person") {
+        value.items = parseListValue(row.value).map(
+          (id) => names.get(id) ?? FORMER_MEMBER,
+        );
+      }
+      return [row.taskId, value];
+    }),
   );
 }

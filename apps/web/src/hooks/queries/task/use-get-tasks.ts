@@ -3,6 +3,8 @@ import { useCallback, useSyncExternalStore } from "react";
 import getTasks from "@/fetchers/task/get-tasks";
 import { boardQueryKey, withLocalBoardEdits } from "@/lib/board-cache";
 import { HttpError, isUnauthorizedError } from "@/lib/http-error";
+import { withQueuedTasks } from "@/lib/offline-tasks/optimistic";
+import { getOfflineTasksState } from "@/lib/offline-tasks/runtime";
 import {
   isProjectSocketLive,
   subscribeToProjectSockets,
@@ -44,7 +46,12 @@ export function useGetTasks(
       const board = await getTasks(projectId, signal);
       // A load takes many requests; edits this tab saved meanwhile may be
       // missing from it, and no realtime echo of them will come.
-      return withLocalBoardEdits(projectId, board, startedAt);
+      // Tasks created offline stay on the board until they have synced.
+      return withQueuedTasks(
+        projectId,
+        withLocalBoardEdits(projectId, board, startedAt),
+        getOfflineTasksState().items,
+      );
     },
     refetchInterval: (query) => {
       if (

@@ -1,5 +1,43 @@
 {
 	"common": {
+		"qr": {
+			"action": "QRコード",
+			"title": "QRコード",
+			"description": "スマートフォンのカメラでスキャンすると、このリンクが開きます。開いた先を見るにはアクセス権が必要で、権限のない人はサインインを求められます。",
+			"formDescription": "スキャンした人は誰でも、サインインせずにフォームを開けます。",
+			"codeAlt": "{{title}} のQRコード",
+			"copyLink": "リンクをコピー",
+			"linkCopied": "リンクをコピーしました",
+			"downloadPng": "PNG",
+			"downloadSvg": "SVG",
+			"downloadHint": "ダウンロード",
+			"downloadFailed": "画像を作成できませんでした",
+			"printLabel": "ラベルを印刷",
+			"sheet": {
+				"title": "QRラベルを印刷",
+				"description": "印刷するコード、ラベルシート、各枚数を選んでください。100%の倍率で印刷してください（「ページに合わせる」は使わないでください）。",
+				"codes": "コード",
+				"selectAll": "すべて選択",
+				"selectNone": "選択を解除",
+				"empty": "まだ印刷するものがありません。",
+				"sheet": "ラベルシート",
+				"copies": "各コードの枚数",
+				"skip": "使用済みのラベルを飛ばす",
+				"skipHint": "以前に使ったシートで、この枚数のラベルの後から印刷を始めます。",
+				"labelCount_other": "ラベル {{count}} 枚",
+				"sheetCount_other": "シート {{count}} 枚",
+				"tooMany": "印刷されるのは最初の500枚のラベルだけです。残りは別の回で印刷してください。",
+				"print": "印刷",
+				"sizes": {
+					"a4-3x7": "A4、21面（63.5 × 38.1 mm）",
+					"a4-2x4": "A4、8面（99.1 × 67.7 mm）",
+					"a4-3x4-square": "A4、正方形12面（60 × 60 mm）",
+					"letter-2x5": "USレター、10面（4 × 2 インチ）",
+					"letter-2x3": "USレター、6面（4 × 3⅓ インチ）",
+					"a4-1": "A4、大きなコード1つ"
+				}
+			}
+		},
 		"appName": "Margaya",
 		"actions": {
 			"cancel": "キャンセル",
@@ -96,7 +134,8 @@
 						"product": "プロダクトと技術",
 						"service": "サービスとサポート",
 						"growth": "グロース",
-						"everyday": "日常業務"
+						"everyday": "日常業務",
+						"industry": "工場・倉庫"
 					},
 					"blankName": "空のプロジェクト",
 					"blankNote": "未着手、進行中、確認中、完了。ほかは後から追加できます。",
@@ -130,8 +169,23 @@
 						"number": "数値",
 						"date": "日付",
 						"dropdown": "ドロップダウン",
-						"boolean": "はい/いいえ"
-					}
+						"boolean": "はい/いいえ",
+						"multi_select": "複数選択",
+						"person": "メンバー",
+						"url": "リンク",
+						"datetime": "日時",
+						"formula": "数式"
+					},
+					"anchor": "作成時に日付を入力します（{{label}}）。タスクの日付はこの日付から数えられます。",
+					"repeating": "繰り返しタスク",
+					"repeatingNote": "サンプルタスクがなくても、プロジェクトの作成時に追加されます。次の手順でオフにできます。",
+					"repeatingTemplates": "繰り返すタスクテンプレート: {{list}}",
+					"inspections": "点検チェックリスト",
+					"inspectionsNote": "繰り返しの点検が巡ってくるたびに、記入用の新しい点検が作られます。不合格の項目からフォローアップタスクを作成できます。",
+					"inspectionRunsOn": "実施対象: {{list}}",
+					"inspectionItems_other": "{{count}} 項目",
+					"needsApproval": "このカラムに入るには、タスクの承認が必要です",
+					"locksTasks": "ここで完了したタスクは読み取り専用になります"
 				},
 				"blank": {
 					"statuses": {
@@ -171,7 +225,10 @@
 					"change": "変更",
 					"statusCount_other": "{{count}} 個のステータス",
 					"exampleCount_other": "{{count}} 件のサンプルタスク",
-					"create": "プロジェクトを作成"
+					"create": "プロジェクトを作成",
+					"repeating": "繰り返しタスクを追加",
+					"repeatingHint_other": "スケジュールに沿って繰り返すタスク {{count}} 件。サンプルタスクがなくても追加されます。",
+					"anchorHint": "サンプルタスクと繰り返しタスクの日付は、この日付から数えられます。"
 				},
 				"status": {
 					"creating": "{{name}} を作成中…",
@@ -720,7 +777,9 @@
 				"legal": "法務",
 				"facilities": "施設管理",
 				"analytics": "アナリティクス",
-				"nonprofit": "非営利"
+				"nonprofit": "非営利",
+				"manufacturing": "製造",
+				"warehouse": "倉庫・物流"
 			},
 			"waiting": {
 				"title": "招待を待っています",
@@ -1421,6 +1480,11 @@
 			"sidebarDefaultDescription": "起動時にサイドバーを展開した状態に保ちます",
 			"quickAddWords": "クイック追加で日付やメンバーを読み取る",
 			"quickAddWordsDescription": "タスクを追加するとき、「明日 午後3時」「毎週月曜日」、@名前、#ラベル、!高 などの言葉がタイトルの文字ではなくチップになります。オフにすると、入力したとおりのタイトルで保存されます。",
+			"floorLayout": "現場レイアウト",
+			"floorLayoutDescription": "タッチスクリーンや手袋をした手でも使いやすいよう、文字とボタンを大きくします。ホバー時にのみ表示されるボタンも常に表示され、タスクには大きな「ステータス」「自分に割り当て」「コメント」「写真」ボタンが表示されます。アカウントに保存され、すべてのデバイスに適用されます。",
+			"floorLayoutDeviceOn": "このデバイスは常に現場レイアウトを使用するため、ここではこの設定は反映されません。",
+			"floorLayoutDevice": "このデバイスで現場レイアウトを使用",
+			"floorLayoutDeviceDescription": "共有タブレットやキオスク向け: ここでオフにするまで、このブラウザーではサインインするすべての人に現場レイアウトが使われます。",
 			"displayOptions": "表示オプション",
 			"displayOptionsDescription": "タスクビューに表示する情報を選択します",
 			"taskNumbers": "タスク番号",
@@ -1601,7 +1665,10 @@
 				"page": "ページ",
 				"whiteboard": "ホワイトボード",
 				"audit_log": "監査ログ",
-				"ai": "AI"
+				"ai": "AI",
+				"wallboard": "ウォールボード",
+				"locked_task": "ロックされたタスク",
+				"asset": "資産とロケーション"
 			},
 			"permissions": {
 				"project": {
@@ -1860,6 +1927,40 @@
 					"manage": {
 						"label": "AI を管理",
 						"description": "ワークスペースの AI のオン・オフ、キー、上限、プライバシーの変更、AI の使用状況の確認ができます。"
+					}
+				},
+				"wallboard": {
+					"manage": {
+						"label": "ウォールボードを管理",
+						"description": "プロジェクトのウォールボードの作成・編集・削除と、画面リンクの作成・差し替え・無効化を行えます。"
+					},
+					"push": {
+						"label": "ウォールボードの数値を更新",
+						"description": "ウォールボードの数値タイルの値を設定します。たとえば、APIキーを使ったスクリプトから設定できます。"
+					}
+				},
+				"locked_task": {
+					"reopen": {
+						"label": "ロックされたタスクを再オープン",
+						"description": "タスクをロックする完了カラムからタスクを移動します。理由の入力が必要で、タスクの履歴に残ります。"
+					}
+				},
+				"asset": {
+					"read": {
+						"label": "資産とロケーションを表示",
+						"description": "資産・ロケーション台帳と、閲覧できるタスクに紐づいた資産を表示できます。"
+					},
+					"create": {
+						"label": "資産とロケーションを追加",
+						"description": "台帳に項目を1件ずつ、またはCSVファイルから追加できます。"
+					},
+					"update": {
+						"label": "資産とロケーションを編集",
+						"description": "項目の編集、ステータスの変更、編集できるタスクへの紐づけを行えます。"
+					},
+					"delete": {
+						"label": "資産とロケーションを削除",
+						"description": "台帳から項目を削除できます。紐づいたタスクは残り、紐づけだけが外れます。"
 					}
 				}
 			},
@@ -2879,10 +2980,65 @@
 			"deleteError": "カスタムフィールドの削除に失敗しました。",
 			"types": {
 				"boolean": "真偽値",
+				"multi_select": "複数選択",
+				"person": "メンバー",
+				"url": "リンク",
+				"datetime": "日時",
+				"formula": "数式",
 				"date": "日付",
 				"dropdown": "ドロップダウン",
 				"number": "数値",
 				"text": "テキスト"
+			},
+			"formula": {
+				"label": "数式",
+				"mode": "数式の種類",
+				"modes": {
+					"addDays": "日付＋日数",
+					"daysBetween": "日付間の日数",
+					"calculation": "計算"
+				},
+				"dateSource": "日付",
+				"chooseDate": "日付を選択",
+				"days": "加算する日数",
+				"from": "開始",
+				"to": "終了",
+				"unit": "数え方",
+				"units": {
+					"days": "暦日",
+					"businessDays": "営業日"
+				},
+				"taskDates": {
+					"startDate": "開始日",
+					"dueDate": "期限",
+					"createdAt": "作成日",
+					"completedAt": "完了日"
+				},
+				"expression": "計算式",
+				"expressionPlaceholder": "[数量] * [単価] + 10",
+				"expressionHint": "角かっこで囲んだ数値フィールド、数値、+ − × ÷、かっこを使えます。",
+				"insertField": "{{name}} を挿入",
+				"noNumberFields": "計算に使うには数値フィールドを追加してください。",
+				"deletedField": "削除されたフィールド",
+				"readOnlyHint": "タスクには結果が表示され、入力が変わると更新されます。手動では編集できません。営業日はワークスペースの稼働日と休日に従います。",
+				"replace": "数式を置き換え",
+				"errors": {
+					"empty": "計算式を入力してください。",
+					"tooComplex": "この計算式は長すぎます。短くしてください。",
+					"unexpected": "計算式に予期しない「{{token}}」があります。",
+					"unknownField": "「{{name}}」という数値フィールドはありません。",
+					"unclosedField": "フィールド名の閉じ ] がありません。",
+					"missingParen": "閉じられていないかっこがあります。",
+					"badNumber": "「{{token}}」は数値ではありません。",
+					"incomplete": "保存するには数式を完成させてください。"
+				},
+				"summary": {
+					"addDays_other": "{{date}} + {{count}} 日",
+					"addBusinessDays_other": "{{date}} + {{count}} 営業日",
+					"daysBetween": "{{from}} から {{to}} までの日数",
+					"businessDaysBetween": "{{from}} から {{to}} までの営業日数",
+					"custom": "カスタム数式"
+				}
 			},
 			"editButton": "編集",
 			"editTitle": "カスタムフィールドを編集",
@@ -2940,6 +3096,10 @@
 				"updates": {
 					"title": "進捗報告",
 					"description": "最新のプロジェクトデータから下書きを作成し、状況を添えた日付付きの進捗報告を投稿します。"
+				},
+				"inspections": {
+					"title": "点検",
+					"description": "タスク上で記入するチェックリストで、合否の結果、写真、サインオフを記録します。不合格の項目からフォローアップタスクを作成できます。"
 				},
 				"whiteboards": {
 					"title": "ホワイトボード",
@@ -3881,7 +4041,14 @@
 				"agentIntakeTriggerUpdated": "エージェントの受付トリガーを変更しました",
 				"agentIntakeTriggerDisabled": "エージェントの受付トリガーをオフにしました",
 				"memberProvisioned": "プロビジョニングでメンバーを追加しました",
-				"memberInvitationProjectsChanged": "保留中の招待のプロジェクトを変更しました"
+				"memberInvitationProjectsChanged": "保留中の招待のプロジェクトを変更しました",
+				"sharedDeviceEnrolled": "共有デバイスを追加しました",
+				"sharedDeviceRelinked": "共有デバイスの新しいセットアップリンクを作成しました",
+				"sharedDeviceUpdated": "共有デバイスを変更しました",
+				"sharedDeviceRevoked": "共有デバイスを取り消しました",
+				"sharedDeviceSettingsChanged": "共有デバイスの設定を変更しました",
+				"sharedDeviceUnlocked": "共有デバイスのロックを解除しました",
+				"sharedDeviceLockedOut": "共有デバイスでPINの入力ミスが多すぎました"
 			},
 			"actor": {
 				"apiKey": "API キー",
@@ -3907,7 +4074,8 @@
 				"agent": "エージェント",
 				"codingAgent": "コーディングエージェント",
 				"a2a": "外部エージェント（A2A）",
-				"automation": "自動化"
+				"automation": "自動化",
+				"sharedDevice": "共有デバイス"
 			},
 			"columns": {
 				"action": "操作",
@@ -4078,7 +4246,11 @@
 				"due_date_passed": "期限の超過",
 				"comment_added": "コメントの追加",
 				"moved_to_cycle": "サイクルへの移動",
-				"moved_to_module": "モジュールへの追加"
+				"moved_to_module": "モジュールへの追加",
+				"custom_field_changed": "カスタムフィールドの変更",
+				"schedule": "スケジュール",
+				"not_started_within": "期限内に着手されないタスク",
+				"approval_resolved": "承認の決定"
 			},
 			"conditions": {
 				"status": "ステータス",
@@ -4102,7 +4274,17 @@
 				"gte": "が次の値以上",
 				"lte": "が次の値以下",
 				"equals": "が次と等しい",
-				"not_equals": "が次と等しくない"
+				"not_equals": "が次と等しくない",
+				"gt": "が次の値より大きい",
+				"lt": "が次の値より小さい",
+				"between": "が次の範囲内",
+				"contains_any": "が次のいずれかを含む",
+				"contains_all": "が次のすべてを含む",
+				"contains_none": "が次のいずれも含まない",
+				"before": "が次より前",
+				"after": "が次より後",
+				"within_next": "が今後の次の期間内",
+				"within_last": "が過去の次の期間内"
 			},
 			"actions": {
 				"set_status": "ステータスを設定",
@@ -4117,7 +4299,8 @@
 				"move_to_module": "モジュールに追加",
 				"create_subtask": "サブタスクを作成",
 				"notify": "通知",
-				"run_agent": "エージェントを実行"
+				"run_agent": "エージェントを実行",
+				"create_task": "タスクを作成"
 			},
 			"roles": {
 				"assignees": "担当者",
@@ -4135,7 +4318,11 @@
 				"RATE_LIMITED": "停止しました: このタスクで 1 分間に実行された自動化が多すぎます。",
 				"AGENT_UNAVAILABLE": "エージェントを実行: エージェントがオフか削除されています。",
 				"NO_RULE_OWNER": "エージェントを実行: このルールの所有者がいません。もう一度保存してください。",
-				"AI_DISABLED": "エージェントを実行: このプロジェクトでは AI がオフです。"
+				"AI_DISABLED": "エージェントを実行: このプロジェクトでは AI がオフです。",
+				"AI_USE_DENIED": "エージェントを実行: このルールを保存した人は AI を使えなくなりました。AI を使える人がもう一度保存してください。",
+				"NOT_ALLOWED": "タスクを作成: このルールを保存した人は、そのプロジェクトでタスクを作成できなくなりました。もう一度保存してください。",
+				"PROJECT_NOT_FOUND": "タスクを作成: 対象のプロジェクトはアーカイブ済み、削除済み、またはアクセスできません。",
+				"LINK_FAILED": "タスクを作成: タスクは作成されましたが、元のタスクに関連付けられませんでした。"
 			},
 			"history": {
 				"title": "実行履歴",
@@ -4190,7 +4377,120 @@
 				"agent": "エージェント",
 				"agentPrompt": "エージェントに何をさせますか？",
 				"agentPromptPlaceholder": "例: このタスクをトリアージして優先度を提案して。",
-				"agentHint": "エージェントはこのルールを保存した人の代わりに、その人の権限の範囲内で動作します。エージェントが行った変更では実行されません。"
+				"agentHint": "エージェントはこのルールを保存した人の代わりに、その人の権限の範囲内で動作します。エージェントが行った変更では実行されません。",
+				"anyField": "任意のフィールド",
+				"anyValue": "任意の新しい値",
+				"crosses": "しきい値をまたいだときのみ",
+				"threshold": "しきい値",
+				"newValue": "新しい値",
+				"newValueAny": "任意の新しい値",
+				"fieldChangeHint": "誰かが1つのタスクのフィールドを設定したときに実行されます。条件では変更前の値を確認できます。",
+				"lowest": "最小値",
+				"highest": "最大値",
+				"and": "と",
+				"previous": "変更前",
+				"workspaceRoles": "ワークスペースのロール",
+				"moment": "日時",
+				"day": "日付",
+				"values": "値",
+				"amount": "数",
+				"unit": "単位",
+				"units": {
+					"hours": "時間",
+					"days": "日"
+				}
+			},
+			"schedule": {
+				"repeatLabel": "繰り返し",
+				"repeat": {
+					"daily": "毎日",
+					"weekdays": "平日の毎日",
+					"weekly": "選んだ曜日",
+					"hours": "数時間ごと",
+					"minutes": "数分ごと"
+				},
+				"every": "頻度",
+				"everyHours_other": "{{count}} 時間ごと",
+				"everyMinutes_other": "{{count}} 分ごと",
+				"time": "時刻",
+				"days": "曜日",
+				"weekday": {
+					"0": "日曜日",
+					"1": "月曜日",
+					"2": "火曜日",
+					"3": "水曜日",
+					"4": "木曜日",
+					"5": "金曜日",
+					"6": "土曜日"
+				},
+				"weekdayShort": {
+					"0": "日",
+					"1": "月",
+					"2": "火",
+					"3": "水",
+					"4": "木",
+					"5": "金",
+					"6": "土"
+				},
+				"targetLabel": "実行対象",
+				"target": {
+					"tasks": "条件に一致する未完了のタスクごと",
+					"project": "1回のみ（タスクなし）"
+				},
+				"timezone": "タイムゾーン",
+				"timezonePlaceholder": "ワークスペースのタイムゾーン",
+				"tasksHint": "各実行は、条件を満たすこのプロジェクトのすべての未完了タスクに対して動作します。1回の実行につき最大500件です。",
+				"projectHint": "各実行は1回だけ行われ、タスクの作成のみができます。たとえばシフトの引き継ぎに使えます。"
+			},
+			"approval": {
+				"label": "結果",
+				"any": "任意の結果",
+				"approved": "承認",
+				"rejected": "却下",
+				"changes_requested": "修正の依頼"
+			},
+			"escalation": {
+				"minutes": "分（作成から）",
+				"untilLabel": "着手とみなす条件",
+				"until": {
+					"started": "着手された",
+					"assigned": "担当者が割り当てられた",
+					"either": "着手または担当者が割り当てられた"
+				},
+				"hint": "1分ごとに確認します。ルールの保存後に作成されたタスクのうち、期限内に誰も着手しなかった未完了のタスクごとに1回実行されます。"
+			},
+			"createTask": {
+				"project": "プロジェクト",
+				"thisProject": "このプロジェクト",
+				"firstOpenColumn": "最初の未完了ステータス",
+				"defaultPriority": "デフォルトの優先度",
+				"title": "タスクのタイトル",
+				"titlePlaceholder": "新しいタスクのタイトル",
+				"description": "タスクの説明",
+				"descriptionPlaceholder": "説明（任意）",
+				"assignees": "割り当て先",
+				"nobody": "なし",
+				"dueInDays": "期限までの日数（任意）",
+				"linkLabel": "元のタスクとのリンク",
+				"link": {
+					"related": "関連している",
+					"blocks": "元のタスクをブロックする",
+					"blocked_by": "元のタスクにブロックされている",
+					"none": "リンクなし"
+				},
+				"otherHint": "タスクはあなたの代わりに作成されます。そのプロジェクトでタスクを作成する権限が必要で、実行のたびに再確認されます。"
+			},
+			"issues": {
+				"title": "保存する前に",
+				"name": "ルールに名前を付けてください。",
+				"incomplete": "未完成の条件とアクションを完成させるか、削除してください。",
+				"numberNeeded": "比較する数値を入力してください。",
+				"scheduleEvery": "スケジュールの実行頻度を選んでください。",
+				"scheduleDays": "曜日を1つ以上選んでください。",
+				"projectScheduleActions": "1回のみ実行するスケジュールでは、タスクの作成しかできません。",
+				"projectScheduleConditions": "1回のみ実行するスケジュールには確認するタスクがないため、条件を削除してください。",
+				"thresholdField": "しきい値に使う数値フィールドを選んでください。",
+				"minutes": "1〜10080の分数を入力してください。"
 			}
 		},
 		"continueInBrowser": {
@@ -4260,6 +4560,42 @@
 				"testOk_other": "接続しました。未読メッセージは {{count}} 件です。"
 			},
 			"form": {
+				"photoField": "写真とPDF",
+				"photoFieldHint": "1件のリクエストにつき最大5件、各10 MBまで。スマートフォンでは、その場で写真を撮影できます。",
+				"filesUnavailable": "このサーバーにはファイルストレージがないため、フォームで写真を受け付けられません。",
+				"reporterEmailsOn": "報告者は、リクエストが承認・却下・完了・クローズされたときにメールを受け取るよう選べます。すべての報告者には、専用のステータスリンクも届きます。",
+				"reporterEmailsOff": "このサーバーではメールが設定されていないため、報告者はステータスのメールを受け取れません。専用のステータスリンクは引き続き届きます。",
+				"rotateWarning": "新しいリンクを作ると、このフォームの印刷済みQRラベルもすべて使えなくなります。",
+				"formQr": "QRコード",
+				"presets": {
+					"title": "QRコードと入力済みリンク",
+					"description": "機械、部屋、エリアごとに、項目があらかじめ入力された状態でフォームが開くリンクを作成し、QRラベルとして印刷できます。",
+					"add": "入力済みリンクを追加",
+					"empty": "入力済みリンクはまだありません。",
+					"needsSave": "入力済みリンクを追加するには、先にフォームを保存してください。",
+					"loadError": "入力済みリンクを読み込めませんでした。",
+					"newTitle": "新しい入力済みリンク",
+					"editTitle": "入力済みリンクを編集",
+					"name": "名前",
+					"nameHint": "コードの下に印刷され、フォームにも表示されます。例: プレス4号機",
+					"fields": "入力済みの項目",
+					"fieldsHint": "報告者に入力してもらう項目は空のままにしてください。",
+					"noFields": "入力済みにするには、上のフォームにカスタムフィールドを追加してください。",
+					"lock": "ロック",
+					"lockHint": "ロックされた項目は報告者が変更できません。",
+					"locked": "ロック済み",
+					"lockedCount_other": "{{count}} 件ロック済み",
+					"valuesCount_other": "{{count}} 項目を入力済み",
+					"noValues": "入力なし",
+					"save": "保存",
+					"saved": "入力済みリンクを保存しました",
+					"deleted": "入力済みリンクを削除しました",
+					"edit": "{{name}} を編集",
+					"delete": "{{name}} を削除",
+					"qr": "{{name}} のQRコード",
+					"printLabels": "ラベルを印刷",
+					"plainForm": "フォーム（入力なし）"
+				},
 				"title": "リクエストフォーム",
 				"description": "リンクを知っている人なら誰でもリクエストを送信できる公開ページです。ここで選んだテキストとフィールドだけが表示され、ワークスペースやタスクが表示されることはありません。",
 				"enabled": "フォームを公開",
@@ -4291,6 +4627,184 @@
 		"table": {
 			"actions": "操作",
 			"actionsFor": "{{name}} の操作"
+		},
+		"sharedDevices": {
+			"title": "共有デバイス",
+			"pageTitle": "共有デバイス · ワークスペース設定",
+			"subtitle": "ライン、ドック、受付などで複数の人が使うタブレットやパソコンです。各自が自分のPINでデバイスのロックを解除するため、行った操作はすべて本人の名前で記録されます。",
+			"noAccess": "共有デバイスを設定できるのは、ワークスペース設定を管理できる人だけです。",
+			"loadError": "共有デバイスを読み込めませんでした。",
+			"rules": {
+				"title": "ルール",
+				"description": "このワークスペースのすべての共有デバイスに適用されます。",
+				"enabled": "共有デバイスを許可",
+				"enabledDescription": "オフにすると、すべてのデバイスが一斉にロックされます。デバイスの設定は残るため、再びオンにすればそのまま使えます。",
+				"pinRequired": "メンバーにPINの設定を求める",
+				"pinRequiredDescription": "メンバーのセキュリティ設定でリマインドします。デバイスのロックを解除できるのは、PINを設定した人だけです。",
+				"idle": "自動ロックまでの時間",
+				"idleDescription": "この時間だれも操作しないと、デバイスが自動的にロックされます。",
+				"minutes_other": "{{count}} 分"
+			},
+			"devices": {
+				"title": "デバイス",
+				"description": "デバイス上で開く1回限りのリンクでデバイスを設定します。デバイスを取り消すと、ロックされ、全員が即座にサインアウトされます。",
+				"add": "デバイスを追加",
+				"emptyTitle": "共有デバイスはまだありません",
+				"emptyDescription": "デバイスを追加し、みんなで使うタブレットやパソコンでセットアップリンクを開いてください。",
+				"allProjects": "その人が閲覧できるすべてのプロジェクト",
+				"projects": "{{names}} のみ",
+				"hiddenProject": "閲覧できないプロジェクト",
+				"lastUsed": "最終使用 {{when}}",
+				"neverUsed": "未使用",
+				"activeSessions_other": "現在 {{count}} 人がロック解除中",
+				"offNote": "共有デバイスがオフになっているため、これらのデバイスはロックされたままです。"
+			},
+			"status": {
+				"enrolled": "設定済み",
+				"waiting": "セットアップ待ち",
+				"notSetUp": "未設定"
+			},
+			"actions": {
+				"link": "新しいセットアップリンク",
+				"linkFor": "{{name}} の新しいセットアップリンク",
+				"edit": "編集",
+				"editFor": "{{name}} を編集",
+				"revoke": "取り消す",
+				"revokeFor": "{{name}} を取り消す"
+			},
+			"revokeConfirm": {
+				"title": "{{name}} を取り消しますか？",
+				"description": "デバイスが削除され、ロック解除中の人はすぐにサインアウトされます。再び使うには、新しいデバイスとして追加してください。",
+				"confirm": "デバイスを取り消す"
+			},
+			"dialog": {
+				"addTitle": "共有デバイスを追加",
+				"addDescription": "デバイス上で開く1回限りのセットアップリンクが発行されます。有効期間は15分です。",
+				"editTitle": "共有デバイスを編集",
+				"editDescription": "プロジェクトを変更すると、デバイスでロック解除中の人はサインアウトされます。",
+				"name": "名前",
+				"namePlaceholder": "ライン3のタブレット",
+				"location": "場所",
+				"locationPlaceholder": "ドック2",
+				"projects": "プロジェクト",
+				"limit": "このデバイスで使えるプロジェクトを限定する",
+				"noProjects": "このワークスペースにはまだプロジェクトがありません。",
+				"projectsHint": "表示されるのは、もともと閲覧できるプロジェクトだけです。制限を設けると、このデバイスではさらに絞り込まれます。",
+				"create": "デバイスを追加",
+				"save": "保存"
+			},
+			"link": {
+				"title": "セットアップリンク",
+				"label": "このリンクをデバイスで開いてください",
+				"copy": "コピー",
+				"copiedButton": "コピーしました",
+				"copied": "セットアップリンクをコピーしました",
+				"copyError": "リンクをコピーできませんでした",
+				"expires": "{{time}} まで1回だけ使えます。今これを見られるのはあなただけで、保存はされません。",
+				"step1": "共有デバイスで、みんなが使うブラウザーでリンクを開きます。",
+				"step2": "セットアップを確定します。その後、デバイスにロック画面が表示されます。",
+				"step3": "メンバーは、セキュリティ設定で設定したPINでロックを解除します。",
+				"warning": "リンクを使うと、そのブラウザーでサインインしている人はサインアウトされます。自分のパソコンでは開かないでください。",
+				"done": "完了"
+			},
+			"toast": {
+				"saved": "共有デバイスを更新しました",
+				"revoked": "デバイスを取り消しました",
+				"error": "共有デバイスを更新できませんでした"
+			}
+		},
+		"sharedDevicePin": {
+			"title": "共有デバイスのPIN",
+			"description": "職場の共有タブレットやパソコンを、自分としてロック解除できます。PINは所属するワークスペースの共有デバイスでのみ有効で、ほかの場所でのサインインには使えません。",
+			"loadError": "PINの設定を読み込めませんでした。",
+			"pin": "PIN",
+			"pinDescription": "自分だけが知っている6〜8桁の数字。",
+			"set": "設定済み",
+			"notSet": "未設定",
+			"updated": "{{date}} に変更",
+			"requiredBy": "{{names}} はメンバーにPINの設定を求めています。",
+			"setPin": "PINを設定",
+			"change": "変更",
+			"remove": "削除",
+			"newPin": "新しいPIN",
+			"confirmPin": "もう一度入力",
+			"rules": "6〜8桁の数字を使ってください。111111、123456、121212 のような推測しやすいものは使えません。PINを変更すると、共有デバイスからサインアウトされます。",
+			"savePin": "PINを保存",
+			"badge": "社員証コード",
+			"badgeDescription": "共有デバイスで社員証をスキャンすると、自分の名前が選ばれます。PINの入力は引き続き必要です。",
+			"setBadge": "社員証を追加",
+			"badgeCode": "社員証に含まれる内容",
+			"badgeHint": "このフィールドで社員証をスキャンするか、社員証に印字されたコードを入力してください。",
+			"saveBadge": "社員証を保存",
+			"errors": {
+				"format": "6〜8桁の数字を使ってください。",
+				"mismatch": "2つのPINが一致しません。",
+				"weak": "そのPINは推測されやすすぎます。別のものをお試しください。",
+				"tooMany": "変更が多すぎます。1分待ってから、もう一度お試しください。"
+			},
+			"removePinConfirm": {
+				"title": "PINを削除しますか？",
+				"description": "新しいPINを設定するまで、共有デバイスのロックを解除できなくなります。社員証コードも削除されます。"
+			},
+			"removeBadgeConfirm": {
+				"title": "社員証コードを削除しますか？",
+				"description": "ロック画面には名前が残るので、手動で選んでください。"
+			},
+			"toast": {
+				"pinSaved": "PINを保存しました",
+				"pinRemoved": "PINを削除しました",
+				"badgeSaved": "社員証コードを保存しました",
+				"badgeRemoved": "社員証コードを削除しました",
+				"error": "変更を保存できませんでした"
+			}
+		},
+		"sharedDeviceBar": {
+			"on": "{{device}} で使用中",
+			"lock": "利用者を切り替え",
+			"lockLabel": "利用者を切り替えてこのデバイスをロック",
+			"lockingSoon_other": "{{count}} 秒後にロック"
+		},
+		"sharedDeviceSetup": {
+			"title": "共有デバイスを設定",
+			"subtitle": "このブラウザーをワークスペースの共有デバイスにします。",
+			"explain": "各自が自分のPINで、自分としてこのデバイスのロックを解除します。使用の合間にサインインしたままになる人はいません。",
+			"signOutNote": "現在このブラウザーでサインインしている人はサインアウトされます。",
+			"confirm": "このデバイスを設定",
+			"invalid": "このセットアップリンクは無効か、使用済みか、期限切れです。ワークスペース管理者に新しいリンクを依頼してください。"
+		},
+		"sharedDeviceLock": {
+			"title": "共有デバイス",
+			"whoIsThis": "デバイスを使うのはどなたですか？",
+			"badgeLabel": "社員証をスキャン",
+			"badgeFind": "自分を探す",
+			"badgeUnknown": "その社員証はここのだれにも紐づいていません。代わりに名前を選んでください。",
+			"search": "名前を検索",
+			"peopleLabel": "メンバー",
+			"noPeople": "まだだれもこのデバイスのロックを解除できません。メンバーは「アカウント設定 → セキュリティ」でPINを設定します。",
+			"enterPin": "PINを入力",
+			"backspace": "最後の桁を削除",
+			"clear": "クリア",
+			"unlock": "ロック解除",
+			"notMe": "自分ではない",
+			"tooManyTries": "試行回数が多すぎます。少し待ってから、もう一度お試しください。",
+			"loadError": "サーバーに接続できませんでした。接続を確認して再読み込みしてください。",
+			"turnedOff": "このワークスペースでは共有デバイスがオフになっています。ワークスペース管理者に問い合わせてください。",
+			"notEnrolledTitle": "このブラウザーは共有デバイスではありません",
+			"notEnrolledDescription": "共有デバイスは、ワークスペース管理者がワークスペース設定から1回限りのリンクで設定します。",
+			"signIn": "通常どおりサインイン",
+			"forget": "このブラウザーからこのデバイスを削除",
+			"forgetConfirm": {
+				"title": "このブラウザーからこのデバイスを削除しますか？",
+				"description": "ロック画面が表示されなくなります。このブラウザーを再び共有デバイスとして使うには、管理者が新しいセットアップリンクを作成します。",
+				"confirm": "削除"
+			},
+			"errors": {
+				"wrongPin": "PINが一致しません。もう一度お試しください。",
+				"lockedOut_other": "PINの入力ミスが多すぎます。{{count}} 分後にもう一度お試しください。",
+				"lockedOutHours_other": "PINの入力ミスが多すぎます。{{count}} 時間後にもう一度お試しください。",
+				"twoFactor": "このアカウントには2要素認証が必要です。まず自分のデバイスで設定してください。",
+				"generic": "ロックを解除できませんでした。もう一度お試しください。"
+			}
 		}
 	},
 	"navigation": {
@@ -4510,6 +5024,7 @@
 			"cycles": "サイクル",
 			"intake": "受付",
 			"updates": "進捗報告",
+			"inspections": "点検",
 			"label": "プロジェクトセクション",
 			"modules": "モジュール",
 			"pages": "ページ",
@@ -4702,6 +5217,19 @@
 			"whiteboard_comment": {
 				"title": "{{commenterName}} さんがコメントしました",
 				"content": "{{commenterName}} さんが「{{whiteboardTitle}}」にコメントしました: {{commentPreview}}"
+			},
+			"task_approval_requested": {
+				"title": "承認の依頼",
+				"content": "{{actorName}} が {{taskTitle}} の承認を依頼しました",
+				"contentWithReason": "{{actorName}} が {{taskTitle}} の承認を依頼しました: {{reason}}"
+			},
+			"task_approval_resolved": {
+				"titleApproved": "承認されました",
+				"titleRejected": "承認が却下されました",
+				"titleChangesRequested": "修正の依頼",
+				"contentApproved": "{{taskTitle}} の承認依頼が承認されました",
+				"contentRejected": "{{taskTitle}} の承認依頼が却下されました",
+				"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
 			}
 		},
 		"inbox": {
@@ -4833,7 +5361,11 @@
 				"whiteboard_mention": "がホワイトボードであなたをメンションしました",
 				"whiteboard_mention_titled": "が「{{whiteboardTitle}}」であなたをメンションしました",
 				"whiteboard_comment": "がホワイトボードにコメントしました",
-				"whiteboard_comment_titled": "が「{{whiteboardTitle}}」にコメントしました"
+				"whiteboard_comment_titled": "が「{{whiteboardTitle}}」にコメントしました",
+				"task_approval_requested": "があなたに承認を依頼しました",
+				"task_approval_approved": "があなたの依頼を承認しました",
+				"task_approval_rejected": "があなたの依頼を却下しました",
+				"task_approval_changes_requested": "が修正を依頼しました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -4864,6 +5396,11 @@
 		}
 	},
 	"activity": {
+		"inspectionPassed": "が点検「{{checklist}}」を完了しました: 合格",
+		"inspectionPassedScore": "が点検「{{checklist}}」を完了しました: 合格（{{score}}%）",
+		"inspectionFailed": "が点検「{{checklist}}」を完了しました: 不合格",
+		"inspectionFailedScore": "が点検「{{checklist}}」を完了しました: 不合格（{{score}}%）",
+		"inspectionAmended": "が点検「{{checklist}}」の「{{item}}」を訂正しました: {{reason}}",
 		"feed": {
 			"all": "すべてのアクティビティ",
 			"comments": "コメント",
@@ -5162,7 +5699,20 @@
 		"movedCycleToHidden": "がタスクをサイクル「{{from}}」から別のサイクルに移動しました",
 		"movedCycleBetweenHidden": "がタスクをサイクル間で移動しました",
 		"addedToHiddenModule": "がタスクをモジュールに追加しました",
-		"removedFromHiddenModule": "がタスクをモジュールから削除しました"
+		"removedFromHiddenModule": "がタスクをモジュールから削除しました",
+		"approvalRequested_other": "が {{count}} 人に承認を依頼しました: {{reason}}",
+		"approvalRequestedAny": "が {{total}} 人のうち任意の {{required}} 人に承認を依頼しました: {{reason}}",
+		"approvalApproved": "が承認しました",
+		"approvalRejected": "が承認依頼を却下しました",
+		"approvalChangesRequested": "が修正を依頼しました",
+		"approvalResolvedApproved": "承認記録が承認されました",
+		"approvalResolvedRejected": "承認記録が却下されました",
+		"approvalResolvedChangesRequested": "承認記録が修正のため差し戻されました",
+		"approvalCancelled": "が承認依頼をキャンセルしました",
+		"reopened": "がタスクを {{from}} から {{to}} に再オープンしました: {{reason}}",
+		"viaSharedDevice": "共有デバイス「{{name}}」経由",
+		"assetLinked": "が {{code}} · {{name}} を紐づけました",
+		"assetUnlinked": "が {{code}} · {{name}} の紐づけを解除しました"
 	},
 	"tasks": {
 		"recurrence": {
@@ -6122,6 +6672,14 @@
 			"addSubtask": "サブタスクを追加",
 			"attachFile": "ファイルを添付"
 		},
+		"floorActions": {
+			"label": "クイック操作",
+			"status": "ステータス: {{status}}",
+			"assignToMe": "自分に割り当て",
+			"assignedToYou": "あなたに割り当て済み",
+			"comment": "コメント",
+			"photo": "写真を追加"
+		},
 		"taskKey": {
 			"clipboardError": "クリップボードにコピーできませんでした",
 			"copied": "{{key}} をコピーしました",
@@ -6351,7 +6909,8 @@
 				"module": "モジュール",
 				"estimate": "見積もり",
 				"project": "プロジェクト",
-				"customField": "カスタムフィールド"
+				"customField": "カスタムフィールド",
+				"asset": "資産またはロケーション"
 			},
 			"none": "なし",
 			"order": {
@@ -6459,6 +7018,17 @@
 			"clear": "値をクリア",
 			"edit": "{{name}} を編集",
 			"removedOption": "{{value}}（削除された選択肢）",
+			"formerMember": "元メンバー",
+			"noPeople": "まだ選択できる人がいません",
+			"choosePeople": "メンバーを選択",
+			"chooseOptions": "オプションを選択",
+			"pickDateTime": "日時を選択",
+			"time": "時刻",
+			"apply": "適用",
+			"openLink": "{{name}} のリンクを開く",
+			"urlPlaceholder": "https://example.com",
+			"calculated": "自動計算",
+			"noValue": "値なし",
 			"saveError": "このフィールドを保存できませんでした。",
 			"placeholder": "新しい値",
 			"true": "はい",
@@ -9054,6 +9624,7 @@
 			"assigned": "担当",
 			"created": "作成",
 			"subscribed": "サブスクライブ中",
+			"approvals": "承認",
 			"summary": "サマリー"
 		},
 		"title": "自分の作業",
@@ -9469,6 +10040,41 @@
 			"searchPlaceholder": "リクエストを検索"
 		},
 		"newRequest": "新しいリクエスト",
+		"reporterStatus": {
+			"pageTitle": "リクエストのステータス",
+			"heading": "あなたのリクエスト",
+			"notFoundTitle": "このステータスリンクは使えません",
+			"notFoundBody": "リクエストが削除されたか、リンクが途中までしかコピーされていない可能性があります。",
+			"states": {
+				"received": "受付済み",
+				"accepted": "承認済み",
+				"done": "完了",
+				"closed": "クローズ",
+				"declined": "却下",
+				"duplicate": "報告済み"
+			},
+			"bodies": {
+				"received": "チームはまだ確認していません。",
+				"accepted": "チームが承認し、対応を進めています。",
+				"done": "対応が完了しました。ご報告ありがとうございました。",
+				"closed": "これ以上の対応はせずにクローズされました。",
+				"declined": "チームは対応しないことにしました。",
+				"duplicate": "同じ内容がすでに報告されています。チームはそちらで対応します。"
+			},
+			"note": "チームからのメモ",
+			"submitted": "{{date}} に送信",
+			"updated": "最終更新 {{date}}"
+		},
+		"reporter": {
+			"title": "報告者への更新通知",
+			"updatesOn": "このリクエストが承認・却下・完了・クローズされると、報告者にメールが届きます。",
+			"updatesOff": "報告者はメールを希望していません。専用のステータスリンクで確認できます。",
+			"note": "報告者へのメモ",
+			"noteHintLinkOnly": "報告者のステータスリンクにのみ表示され、ステータスメールには含まれません。非公開の情報は書かないでください。",
+			"save": "メモを保存",
+			"saved": "メモを保存しました",
+			"saveError": "メモを保存できませんでした"
+		},
 		"pageTitle": "受付 · {{project}}",
 		"reopen": {
 			"error": "リクエストを再オープンできませんでした",
@@ -9550,6 +10156,27 @@
 			"queueLabel": "仕分けキュー"
 		},
 		"publicForm": {
+			"photosLabel": "写真",
+			"photosHint": "写真またはPDFを最大 {{count}} 件、各 {{size}} MB まで。",
+			"takePhoto": "写真を撮る",
+			"chooseFiles": "ファイルを選択",
+			"removeFile": "{{name}} を削除",
+			"photoMissing": "写真を追加してください。",
+			"tooManyFiles": "追加できるファイルは最大 {{count}} 件です。",
+			"fileTooLarge": "{{name}} は {{size}} MB を超えています。",
+			"fileType": "{{name}} は写真でもPDFでもありません。",
+			"filesPartial": "リクエストは送信されましたが、一部のファイルを保存できませんでした。",
+			"lockedHint": "開いたリンクで入力済み",
+			"presetFor": "{{name}} についての報告",
+			"updatesLabel": "完了したらメールで知らせる",
+			"updatesHint": "チームが承認、却下、または完了したときにメールでお知らせします。",
+			"updatesEmailLabel": "更新通知を受け取るメールアドレス",
+			"updatesEmailMissing": "更新通知を受け取るには、メールアドレスを入力してください。",
+			"statusLinkTitle": "あなたのステータスリンク",
+			"statusLinkHint": "リクエストの状況を確認するため、このリンクを保管してください。リンクを知っている人はだれでもステータスを見られます。",
+			"copyStatusLink": "リンクをコピー",
+			"statusLinkCopied": "リンクをコピーしました",
+			"openStatus": "ステータスを確認",
 			"defaultTitle": "リクエストを送信",
 			"titleLabel": "タイトル",
 			"descriptionLabel": "説明",
@@ -9566,7 +10193,8 @@
 			"sentBody": "ありがとうございます。リクエストを受け付けました。内容を確認します。",
 			"another": "別のリクエストを送信",
 			"notFoundTitle": "フォームを利用できません",
-			"notFoundBody": "このフォームは存在しないか、受付を終了しています。リンクを共有した人に確認してください。"
+			"notFoundBody": "このフォームは存在しないか、受付を終了しています。リンクを共有した人に確認してください。",
+			"invalidLink": "http:// または https:// で始まるリンクを入力してください。"
 		}
 	},
 	"stickies": {
@@ -11019,7 +11647,11 @@
 				"userStoryMap": "ユーザーストーリーマップ",
 				"roadmap": "ロードマップ",
 				"flowchart": "フローチャート",
-				"kanban": "かんばんスケッチ"
+				"kanban": "かんばんスケッチ",
+				"fishbone": "フィッシュボーン（特性要因図）",
+				"sipoc": "SIPOC",
+				"valueStreamMap": "バリューストリームマップ",
+				"fiveSAreaMap": "5Sエリアマップ"
 			},
 			"descriptions": {
 				"blank": "何もないキャンバス。",
@@ -11029,7 +11661,11 @@
 				"userStoryMap": "上段にアクティビティ、その下にリリースごとのストーリー。",
 				"roadmap": "今、次、その後を並べて表示。",
 				"flowchart": "開始、判断、そしてその間のステップ。",
-				"kanban": "付箋用の「未着手」「進行中」「完了」の列。"
+				"kanban": "付箋用の「未着手」「進行中」「完了」の列。",
+				"fishbone": "問題と、調べるべき6種類の要因: 機械、方法、材料、人、測定、環境。",
+				"sipoc": "供給者、インプット、プロセス、アウトプット、顧客を5列で整理します。",
+				"valueStreamMap": "供給者から顧客まで、各工程を通る材料の流れを、在庫とリードタイムとともに示します。",
+				"fiveSAreaMap": "ゾーンを描いたフロア図と、各Sのメモ: 整理、整頓、清掃、清潔、しつけ。"
 			},
 			"labels": {
 				"brainstorm": {
@@ -11074,6 +11710,45 @@
 					"todo": "未着手",
 					"doing": "進行中",
 					"done": "完了"
+				},
+				"fishbone": {
+					"title": "特性要因図",
+					"problem": "問題",
+					"machine": "機械",
+					"method": "方法",
+					"material": "材料",
+					"people": "人",
+					"measurement": "測定",
+					"environment": "環境"
+				},
+				"sipoc": {
+					"title": "SIPOC",
+					"suppliers": "供給者",
+					"inputs": "インプット",
+					"process": "プロセス",
+					"outputs": "アウトプット",
+					"customers": "顧客"
+				},
+				"valueStreamMap": {
+					"title": "バリューストリームマップ",
+					"supplier": "供給者",
+					"customer": "顧客",
+					"control": "生産管理",
+					"process": "工程",
+					"inventory": "在庫",
+					"data": "サイクルタイム、段取り替え、稼働率",
+					"leadTime": "リードタイム:",
+					"processTime": "加工時間:"
+				},
+				"fiveSAreaMap": {
+					"title": "5Sエリアマップ",
+					"area": "エリア",
+					"zone": "ゾーン",
+					"sort": "整理",
+					"setInOrder": "整頓",
+					"shine": "清掃",
+					"standardize": "清潔",
+					"sustain": "しつけ"
 				}
 			}
 		},
@@ -12204,6 +12879,8 @@
 			"quickAdd": "テンプレートから作成",
 			"removeSubtask": "サブタスク「{{title}}」を削除",
 			"subtaskError_other": "タスクは作成されましたが、サブタスク{{count}}件を追加できませんでした",
+			"repeats": "繰り返し: {{summary}}",
+			"repeatError": "タスクは作成されましたが、繰り返し設定ができませんでした",
 			"subtasksTitle_other": "テンプレートのサブタスク {{count}}件"
 		}
 	},
@@ -13645,6 +14322,10 @@
 					"name": "顧客フィードバック",
 					"description": "顧客のフィードバックを例とともにテーマ別にまとめます。"
 				},
+				"shiftHandover": {
+					"name": "シフトの引き継ぎ",
+					"description": "各シフトの終わりに、事実に基づく引き継ぎメモを作成します: 完了、未完了、ブロック中、不合格の点検。"
+				},
 				"triggers": {
 					"mention": "メンション",
 					"assign": "割り当て",
@@ -13868,6 +14549,222 @@
 			"loadError": "メモを読み込めませんでした。",
 			"adminsOnly": "ここにメモを追加できるのは AI 管理者だけです。",
 			"noAccess": "このワークスペースで AI を使用するには権限が必要です。"
+		}
+	},
+	"inspections": {
+		"outcome": {
+			"pass": "合格",
+			"fail": "不合格",
+			"withScore": "{{outcome}} · {{score}}%"
+		},
+		"status": {
+			"pending": "未着手",
+			"inProgress": "進行中",
+			"completed": "完了"
+		},
+		"result": {
+			"pass": "合格",
+			"fail": "不合格",
+			"na": "該当なし"
+		},
+		"kind": {
+			"pass_fail": "合格 / 不合格 / 該当なし",
+			"number": "許容範囲付きの数値",
+			"text": "テキスト",
+			"photo": "写真"
+		},
+		"followUpMode": {
+			"off": "フォローアップタスクなし",
+			"manual": "不合格の項目ごとにワンタップで作成",
+			"auto": "不合格の項目ごとに自動で作成"
+		},
+		"task": {
+			"title": "点検",
+			"add": "点検を追加",
+			"checklist": "チェックリスト",
+			"startNow": "今すぐ開始",
+			"addForLater": "後で実施するために追加",
+			"addError": "点検を追加できませんでした。",
+			"noChecklists": "このプロジェクトにはまだチェックリストがありません。プロジェクトの設定で作成してください。",
+			"empty": "このタスクには点検がありません。",
+			"followUpOf": "{{task}} の {{checklist}} で不合格だった項目「{{item}}」に対して作成"
+		},
+		"run": {
+			"performer": "実施者",
+			"started": "開始",
+			"finished": "終了",
+			"location": "資産またはロケーション",
+			"locationOptional": "資産またはロケーション（任意）",
+			"version": "チェックリストのバージョン",
+			"notStarted": "この点検はまだ開始されていません。",
+			"startHint": "開始すると、あなたがこの点検の実施者になります。",
+			"start": "点検を開始",
+			"startError": "点検を開始できませんでした。",
+			"someoneElse": "{{name}} がこの点検を実施しています。ここで進行状況を確認できます。",
+			"deletedUser": "削除されたユーザー",
+			"progressLabel": "進捗",
+			"progress": "{{answered}} / {{total}}",
+			"required": "必須",
+			"critical": "重要",
+			"notAnswered": "未回答",
+			"numberPlaceholder": "値を入力",
+			"limitRange": "許容範囲: {{min}}〜{{max}}{{unit}}",
+			"limitMin": "許容範囲: {{min}}{{unit}} 以上",
+			"limitMax": "許容範囲: {{max}}{{unit}} 以下",
+			"addPhoto": "写真を追加",
+			"takePhotoOfFailure": "写真を撮る",
+			"photoRequiredPrompt": "不合格の項目は、終了する前に写真が必要です。",
+			"photoAlt": "写真 {{number}}",
+			"removePhoto": "写真 {{number}} を削除",
+			"photoCount_other": "写真 {{count}} 枚",
+			"photoError": "写真を追加できませんでした。",
+			"addComment": "コメントを追加",
+			"comment": "コメント",
+			"answerError": "回答を保存できませんでした。",
+			"blockerRequired": "終了するには、この項目に回答してください。",
+			"blockerPhoto": "終了するには、不合格箇所の写真を追加してください。",
+			"blockersLeft_other": "まだ対応が必要な項目が {{count}} 件あります。",
+			"blockersToast_other": "先に回答または写真が必要な項目が {{count}} 件あります。",
+			"readyToFinish": "必要な項目はすべて回答済みです。",
+			"finish": "終了",
+			"completedPass": "点検は合格し、サインオフされました。",
+			"completedFail": "点検は不合格となり、サインオフされました。",
+			"completeError": "点検を完了できませんでした。",
+			"discard": "点検を破棄",
+			"discardTitle": "この点検を破棄しますか？",
+			"discardDescription": "回答は削除されます。写真はタスクの添付ファイルに残ります。",
+			"discardError": "点検を破棄できませんでした。",
+			"notFound": "この点検は存在しないか、閲覧する権限がありません。",
+			"loadError": "点検を読み込めませんでした。"
+		},
+		"signOff": {
+			"title": "サインオフ",
+			"description": "サインオフすると、あなたの名前、日時、下記の宣言文が記録されます。その後、回答は読み取り専用になり、訂正は修正履歴として残ります。",
+			"defaultStatement": "私はこの点検を実施し、回答は正確です。",
+			"statementLabel": "宣言文",
+			"failedItems_other": "{{count}} 件の項目が不合格です。",
+			"recordedNote": "あなたの名前と現在の日時で記録されます。",
+			"confirm": "サインオフして終了",
+			"signedBy": "{{name}} が {{date}} にサインオフ"
+		},
+		"amend": {
+			"open": "訂正",
+			"title": "回答を訂正",
+			"value": "値",
+			"reason": "訂正の理由",
+			"reasonPlaceholder": "例: 入力した値が間違っていた",
+			"confirm": "訂正を保存",
+			"saved": "訂正を保存しました。",
+			"error": "訂正を保存できませんでした。",
+			"historyTitle": "訂正履歴",
+			"removedItem": "チェックリストにもう存在しない項目",
+			"change": "{{before}} → {{after}}",
+			"outcomeChange": "点検の結果は現在: {{outcome}}",
+			"byLine": "{{name}}（{{date}}）: {{reason}}"
+		},
+		"followUp": {
+			"open": "フォローアップタスクを作成",
+			"title": "フォローアップタスクを作成",
+			"description": "「{{item}}」のタスクです。この点検にリンクされ、写真も含まれます。",
+			"project": "プロジェクト",
+			"defaultProject": "チェックリストのフォローアップ用プロジェクト",
+			"confirm": "タスクを作成",
+			"created": "{{key}} を作成しました。",
+			"error": "フォローアップタスクを作成できませんでした。",
+			"link": "フォローアップ {{key}}",
+			"hidden": "閲覧できないプロジェクトにフォローアップタスクがあります。"
+		},
+		"list": {
+			"title": "点検",
+			"documentTitle": "点検 · {{project}}",
+			"manageChecklists": "チェックリスト",
+			"all": "すべて",
+			"from": "開始日",
+			"to": "終了日",
+			"checklist": "チェックリスト",
+			"outcome": "結果",
+			"status": "ステータス",
+			"performer": "実施者",
+			"clearFilters": "フィルターをクリア",
+			"exportCsv": "CSVをエクスポート",
+			"exportError": "点検をエクスポートできませんでした。",
+			"total": "点検",
+			"completed": "完了",
+			"failed": "不合格",
+			"failRate": "不合格率",
+			"amended": "訂正あり",
+			"loadMore": "さらに読み込む",
+			"loadError": "点検を読み込めませんでした。",
+			"emptyTitle": "点検はまだありません",
+			"emptyDescription": "タスクの「点検」パネルから追加してください。繰り返しタスクには毎回新しい点検が作られます。",
+			"emptyFiltered": "このフィルターに一致する点検はありません。"
+		},
+		"settings": {
+			"title": "点検",
+			"pageTitle": "点検チェックリスト",
+			"subtitle": "タスク上で記入するチェックリストです。項目を変更すると新しいバージョンになり、過去の結果は記録時の項目のまま残ります。",
+			"newChecklist": "新しいチェックリスト",
+			"emptyTitle": "チェックリストはまだありません",
+			"emptyDescription": "チェックリストを作成し、タスクの「点検」パネルからタスクに追加してください。",
+			"loadError": "チェックリストを読み込めませんでした。",
+			"retry": "再試行",
+			"archivedBadge": "アーカイブ済み",
+			"summary_other": "{{count}} 項目 · バージョン {{version}} · {{mode}}",
+			"edit": "{{name}} を編集",
+			"archive": "{{name}} をアーカイブ",
+			"restore": "{{name}} を復元",
+			"archived": "チェックリストをアーカイブしました。新しい点検では使えません。",
+			"restored": "チェックリストを復元しました。",
+			"delete": "{{name}} を削除",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"deleteDescription": "削除できるのは一度も使われていないチェックリストだけです。使用済みのチェックリストは、結果を残せるアーカイブを使ってください。",
+			"deleted": "チェックリストを削除しました。",
+			"deleteError": "チェックリストを削除できませんでした。"
+		},
+		"builder": {
+			"createTitle": "新しいチェックリスト",
+			"createDescription": "点検項目をセクションに分けます。項目はこの順番で回答されます。",
+			"editTitle": "チェックリストを編集",
+			"editDescription": "項目を変更すると新しいバージョンになります。開始済みの点検は元のバージョンのままです。",
+			"name": "名前",
+			"description": "説明",
+			"sectionTitle": "セクション {{number}}",
+			"sectionPlaceholder": "セクションのタイトル（任意）",
+			"removeSection": "セクション {{number}} を削除",
+			"addSection": "セクションを追加",
+			"addItem": "項目を追加",
+			"itemNumber": "項目 {{number}}",
+			"itemLabel": "点検内容",
+			"itemKind": "回答の種類",
+			"itemHelp": "ヘルプテキスト（任意）",
+			"min": "許容下限",
+			"max": "許容上限",
+			"unit": "単位",
+			"required": "必須",
+			"photoOnFail": "不合格時に写真",
+			"critical": "重要（点検全体が不合格になる）",
+			"weight": "重み",
+			"moveUp": "{{name}} を上へ移動",
+			"moveDown": "{{name}} を下へ移動",
+			"removeItem": "{{name}} を削除",
+			"resultsHeading": "結果とフォローアップ",
+			"passScore": "合格ライン（%）",
+			"passScoreHint": "スコアは、採点対象のすべての項目の重みに対する合格項目の重みの割合です。100にすると、1つでも不合格があれば点検は不合格になります。",
+			"followUpMode": "不合格項目のフォローアップタスク",
+			"followUpProject": "フォローアップ用プロジェクト",
+			"thisProject": "このプロジェクト",
+			"otherProject": "別のプロジェクト",
+			"followUpAssignee": "デフォルトの担当者",
+			"noAssignee": "なし",
+			"followUpDueDays": "期限（日後）",
+			"followUpDueDaysHint": "期限を設けない場合は空欄にしてください。",
+			"save": "チェックリストを保存",
+			"saved": "チェックリストを保存しました。",
+			"saveError": "チェックリストを保存できませんでした。",
+			"errorName": "チェックリストに名前を付けてください。",
+			"errorNoItems": "項目を1つ以上追加してください。",
+			"errorLabel": "すべての項目に点検内容が必要です。",
+			"errorLimits": "許容下限が許容上限を上回っています。"
 		}
 	},
 	"projectUpdates": {
@@ -14105,6 +15002,26 @@
 		}
 	},
 	"emails": {
+		"intakeReporter": {
+			"preview": "ご報告いただいた件の最新情報",
+			"subjects": {
+				"accepted": "ご報告が承認されました",
+				"done": "ご報告の対応が完了しました",
+				"closed": "ご報告がクローズされました",
+				"declined": "ご報告が却下されました",
+				"duplicate": "同じ内容がすでに報告されています"
+			},
+			"bodies": {
+				"accepted": "{{date}} にお送りいただいた報告をチームが承認しました。対応を進めます。",
+				"done": "{{date}} にお送りいただいた報告の対応が完了しました。ご報告ありがとうございました。",
+				"closed": "{{date}} にお送りいただいた報告は、これ以上の対応はせずにクローズされました。",
+				"declined": "{{date}} にお送りいただいた報告をチームが確認し、対応しないことにしました。",
+				"duplicate": "{{date}} にお送りいただいた報告は、すでに別の方から報告されていました。チームはそちらで対応します。"
+			},
+			"noteLabel": "チームからのメモ",
+			"cta": "ステータスを見る",
+			"footer": "このメールは、報告の送信時に更新通知を希望されたためお送りしています。変更ごとに1通お送りし、ほかの報告についてはお送りしません。"
+		},
 		"otp": {
 			"preview": "Margaya の確認コード",
 			"title": "確認コード",
@@ -15443,6 +16360,14 @@
 				"name": "オペレーション",
 				"description": "プロセス、購買、サービスを滞りなく回します。"
 			},
+			"manufacturing": {
+				"name": "製造",
+				"description": "工場向けの品質、保全、設計変更、製品立ち上げ。"
+			},
+			"warehouse-logistics": {
+				"name": "倉庫・物流",
+				"description": "倉庫や物流チーム向けの入荷時の問題、荷主のオンボーディング、保全、本稼働。"
+			},
 			"personal": {
 				"name": "個人",
 				"description": "ひとりや少人数向けの軽いセットアップ。"
@@ -15525,7 +16450,9 @@
 				"waiting": "待機中",
 				"needsDesign": "デザインが必要",
 				"risk": "リスク",
-				"decision": "意思決定"
+				"decision": "意思決定",
+				"repeat": "再発",
+				"customerApproval": "顧客承認"
 			},
 			"fields": {
 				"requestType": "依頼の種類",
@@ -15588,7 +16515,10 @@
 				"emergency": "緊急",
 				"event": "イベント",
 				"outbound": "アウトバウンド",
-				"contractReview": "契約書レビュー"
+				"contractReview": "契約書レビュー",
+				"critical": "重大",
+				"major": "重要",
+				"minor": "軽微"
 			},
 			"views": {
 				"unassigned": "未割り当て",
@@ -15640,7 +16570,9 @@
 				"whatToChangeNextTime": "次回変えること",
 				"nextSteps": "次のステップ",
 				"openQuestions": "未解決の質問",
-				"steps": "手順"
+				"steps": "手順",
+				"aboutThisProject": "このプロジェクトの目的",
+				"coordinationDisclaimer": "Margaya はこの作業の調整を支援し、だれが何を変更したかの履歴を残します。バリデーション済みのシステムではなく、それだけで記録を 21 CFR Part 11、EU GMP Annex 11 などの規則に適合させるものではありません。規制対象の記録は正式な記録システムで管理するか、想定する用途に合わせて Margaya をバリデートしてください。"
 			}
 		},
 		"starters": {
@@ -15755,6 +16687,28 @@
 				"projects": {
 					"personal-planner": "マイプラン"
 				}
+			},
+			"plant-operations": {
+				"name": "工場の品質と運営",
+				"description": "工場向けの是正処置、不適合、設計変更、保全、安全。",
+				"projects": {
+					"corrective-actions": "是正処置",
+					"nonconformance": "不適合",
+					"engineering-change": "設計変更",
+					"maintenance": "保全",
+					"safety-incidents": "安全"
+				}
+			},
+			"warehouse-3pl": {
+				"name": "倉庫と3PL",
+				"description": "倉庫や物流事業者向けの入荷時の問題とクレーム、荷主のオンボーディング、保全、安全、監査。",
+				"projects": {
+					"receiving-exceptions": "入荷時の問題",
+					"logistics-client-onboarding": "荷主のオンボーディング",
+					"maintenance": "保全",
+					"safety-incidents": "安全",
+					"audits-findings": "監査"
+				}
 			}
 		},
 		"catalog": {
@@ -15762,6 +16716,11 @@
 				"name": "分析依頼デスク",
 				"pitch": "意思決定に結びついた質問に、正しい順番で答えます。",
 				"description": "組織全体から届く質問、レポート、データ抽出、数値確認を受け付けるデータチーム向けの窓口です。各依頼はどの意思決定に使われ、いつ決まるのかを示すため、価値と工数を並べて比べられます。納品前の相互チェックと共有の指標定義で、回答の信頼性を保ちます。"
+			},
+			"audits-findings": {
+				"name": "監査と指摘事項",
+				"pitch": "監査計画をカレンダーで管理し、すべての指摘事項を是正の確認まで追跡します。",
+				"description": "内部監査、サプライヤー監査、顧客監査、認証監査を1つのカレンダーで計画し、各指摘事項を監査から、効果が確認された是正処置まで追跡します。「是正確認済み」にチェックが入るまで、指摘事項はクローズできません。定期的な階層別監査、年次のマネジメントレビュー、年次のセキュリティリスク再評価もあらかじめ設定されています。Margaya は作業を調整するもので、誰かを適合させたり認証を与えたりするものではありません。"
 			},
 			"blank": {
 				"name": "空のプロジェクト",
@@ -15908,6 +16867,11 @@
 				"pitch": "契約と法務の質問を、届いた時点で情報がそろった状態に。",
 				"description": "契約書レビュー、秘密保持契約、法務の質問を、相手方・金額・本当の期限を尋ねる 1 つのフォームで受け付けます。標準的な契約は早い流れで進み、異例の条項は経験のある担当者が確認し、「相手方対応中」のステータスで相手側を待っていることがわかります。契約ガイド、署名ルール、短い Q&A が、簡単な質問を依頼になる前に解決します。"
 			},
+			"logistics-client-onboarding": {
+				"name": "3PL荷主のオンボーディング",
+				"pitch": "新しい倉庫荷主の立ち上げ: 手順、システム連携、ラベル、テスト出荷、本稼働、ハイパーケア。",
+				"description": "新しい荷主の立ち上げを、選んだ本稼働日から逆算して計画します。キックオフと要件、作業手順と請求、EDIなどのシステム連携、ラベル、初回入荷とテスト出荷、Go/No-Goの判断、そして最初の2週間の毎日のハイパーケア確認まで。荷主の担当者はゲストとして参加できます。受注、在庫、請求は倉庫と会計のシステムに残り、このプロジェクトは立ち上げを調整します。"
+			},
 			"marketing-assets": {
 				"name": "マーケティング素材の依頼",
 				"pitch": "グラフィック、バナー、スライドの依頼はすべてひとつのフォームで。デザインチームが本当に計画できるキューもひとつに。",
@@ -15973,6 +16937,11 @@
 				"pitch": "明確なフェーズ、担当者、マイルストーンで、プロジェクトを構想から完了まで進めます。",
 				"description": "始まりと終わりがあり、承認すべき人が数人いるプロジェクト向けです。作業は 4 つのフェーズを進み、マイルストーンとリスクはタイムラインで一目でわかり、毎週の進捗報告で関係者全員に状況を伝えます。短いプロジェクト概要で最初に範囲を決め、完了メモにチームの学びを残します。"
 			},
+			"receiving-exceptions": {
+				"name": "入荷異常と運送クレーム",
+				"pitch": "ドックでの過剰・不足・破損を、保留・確認し、設定した期限までにクレームします。",
+				"description": "ドックで見つかったすべての入荷差異を記録し、在庫を保留し、運送会社またはサプライヤーに通知して、各案件をクレジット、返品、または償却まで追跡します。運送会社やサプライヤーとの契約に基づく各クレーム期限をタスクの期限として設定すると、Margaya が期限前に関係者にリマインドします。在庫残高と入荷記録は倉庫システムに残り、このプロジェクトはその周辺の異常を追跡します。"
+			},
 			"recruitment": {
 				"name": "採用",
 				"pitch": "公正で構造化されたプロセスと最小限の個人データで、応募から採用まで候補者を進めます。",
@@ -15982,6 +16951,11 @@
 				"name": "提案依頼（RFP）",
 				"pitch": "最初の草案から署名済みの採択まで、公正な提案依頼を進め、すべての質問への回答を全応募者に届けます。",
 				"description": "要件整理から採択までの競争調達です。評価基準と配点は提案書を開封する前に確定し、仕入先からの質問への回答は全応募者に同時に共有し、各評価者は審査会の前に単独で採点します。"
+			},
+			"safety-incidents": {
+				"name": "安全インシデントとヒヤリハット",
+				"pitch": "インシデント、ヒヤリハット、危険源を責めない形で報告し、調査し、確認済みの対策でクローズします。",
+				"description": "ヒヤリハットや危険源は、だれでもフォームから匿名で報告できます。各報告は受領、調査、対策、確認を経てクローズされ、重大なものはすぐにリーダーに届きます。プロジェクトは制限付きで始まり、フォームではけがについて尋ねず、共有ビューに健康情報を載せない方法をページで説明しています。Margaya は、事象が記録対象か報告義務があるかを判断しません。適用される期限を確認するようリマインドします。"
 			},
 			"sales-pipeline": {
 				"name": "営業パイプライン",
@@ -16017,6 +16991,81 @@
 				"name": "UXデザイン",
 				"pitch": "デザインの課題を、調査からきれいな引き渡しまで、一段階ずつ進めます。",
 				"description": "課題ごとに調査、定義、デザイン、テスト、引き渡しを進めるデザインのワークフローです。用意されたテンプレートでテストの実施と引き渡しを素早く行え、ホワイトボードにはジャーニーマップやスケッチを置けます。引き渡しの最後には必ずエンジニアへの説明があります。"
+			},
+			"warehouse-go-live": {
+				"name": "倉庫システムの本稼働",
+				"pitch": "倉庫システムや輸送システムを本稼働させます: テスト、データ移行、教育、切り替え、最初の数週間のサポート。",
+				"description": "選んだ本稼働日から逆算して、倉庫システムや輸送システムの導入を計画します: 設計、構築とシステム連携、テスト、データ移行、教育、切り替え、ハイパーケア。テストケース、不具合、切り替え手順、リスク、決定事項は1つのプロジェクトにまとめ、ラベルで区別します。不合格のテストは完了にできません。システム自体の設定はそのシステムのツールで行い、このプロジェクトは周辺の作業を調整します。"
+			},
+			"corrective-actions": {
+				"name": "是正処置（8D）",
+				"pitch": "問題を封じ込め、根本原因を突き止め、クローズする前に対策の効果を証明します。",
+				"description": "各問題は案件となり、封じ込めから根本原因、対策と再発防止を経て、有効性の確認へと進みます。8Dテンプレートは各ディシプリンをサブタスクとして並べ、顧客からの8Dには1日の封じ込め期限が付きます。対策が確認される前にクローズされた案件は根本原因に戻ります。月次レビューと四半期の傾向レビューは自動で繰り返されます。"
+			},
+			"nonconformance": {
+				"name": "不適合と材料審査",
+				"pitch": "要求を満たさない部品を報告・封じ込めし、処置を決めます。",
+				"description": "プロジェクトのメンバーでなくても、だれでもリクエストフォームから不良部品を報告できます。各報告は封じ込めから材料審査、処置の決定へと進みます。重大な欠陥には1日の期限と隔離のサブタスクが付き、特別採用や手直しの決定には技術部門の承認を記録するよう求めます。週次の材料審査会議は自動で繰り返されます。"
+			},
+			"engineering-change": {
+				"name": "設計変更",
+				"pitch": "変更を、依頼から変更審査会を経て、切り替え日まで進めます。",
+				"description": "各変更依頼は分類され、影響を審査されて変更審査会で決定されたのち、実施・リリースされ、その部品を製造・購買・保管するすべての人に通知されます。適用時期には、いつ、どのシリアルまたはロットから変更が適用されるかを記録し、期限は切り替え日になります。重大な変更や顧客への通知が必要な変更には、必ず審査会の決定が記録されます。"
+			},
+			"product-launch": {
+				"name": "製品立ち上げ（ステージゲート、APQP）",
+				"pitch": "新製品を最初のアイデアから量産開始まで、ゲートごとに計画します。",
+				"description": "準備から立ち上げ、フィードバックまでの各フェーズはモジュール、ゲートはマイルストーンになり、各成果物（設計FMEAと工程FMEA、コントロールプラン、測定システム解析、生産部品承認パッケージ（PPAP）、初品検査）はそれぞれステータスを持ちます。作成時に立ち上げ日を選ぶと、サンプル計画はそこから逆算されます。タスクテンプレートにはPPAPと初品検査のチェックリストがあり、週次のチーム会議は立ち上げの1か月後まで繰り返されます。"
+			},
+			"maintenance": {
+				"name": "保全依頼と計画保全",
+				"pitch": "故障、修理依頼、計画保全の巡回を1つのボードで。",
+				"description": "機械や建物の問題は、だれでもリクエストフォームから報告できます。ラインの停止や安全上の問題は緊急として当日期限になり、技術者は作業時間を記録し、故障は簡単な「なぜなぜ5回」で締めくくります。計画巡回（平日の清掃・点検・給油、週次のコンプレッサー点検、月次の充電器点検、四半期のドックレベラー整備、年次のラック点検）は初日から繰り返され、非稼働日をスキップし、チェックリストを毎回リセットします。"
+			},
+			"tier-meetings": {
+				"name": "階層別ミーティングとシフト引き継ぎ",
+				"pitch": "各階層での短い毎日のミーティング。問題はだれかが解決できるところまで上へ上がっていきます。",
+				"description": "ラインやゾーンのティア1、部門のティア2、拠点のリーダー層のティア3が、毎稼働日にミーティングを行います。問題はティア1のボードに挙げられ、安全、品質、納期、コスト、人で分類されます。1シフト以内にだれも着手しない問題はティア2へ、さらに1日たつとティア3へ上がり、1時間待たされた緊急の問題はリーダーに通知されます。平日の午後には毎日シフト引き継ぎのタスクが作成され、メモ用のページテンプレートが用意されています。"
+			},
+			"plant-shutdown": {
+				"name": "工場の停止工事とターンアラウンド",
+				"pitch": "停止工事、ターンアラウンド、設備の据え付けを、工場が止まる日から逆算して計画します。",
+				"description": "計画停止、ターンアラウンド、設備投資の据え付けを、選んだ開始日から逆算して計画します: 範囲と作業パッケージ、範囲の凍結、長納期部品、協力会社、事前の数週間、停止工事そのもの、立ち上げ、振り返り。凍結後に追加された作業は追加作業として表示され、承認が必要です。試運転の試験とパンチリストの項目も同じタイムライン上に並びます。このボードは許可された作業を計画するもので、作業許可と縁切りは作業許可システムで管理します。"
+			},
+			"cycle-counts": {
+				"name": "循環棚卸と差異調査",
+				"pitch": "ABC区分による棚卸スケジュールと、許容範囲外のすべての棚卸に対する調査。",
+				"description": "棚卸の波は区分ごとに繰り返されます: A品目は毎週、B品目は毎月、C品目は四半期ごとで、それぞれにブラインドカウントと再カウントのチェックリストがあります。予定数量、実数量、差異を入力すると、どちらの方向でも2%を超える差異はリンクされた調査タスクを作成し、10%を超えるものは緊急になりリーダーに通知されます。週次の差異レビューと月次の精度レポートで運用を正しく保ちます。棚卸と調整の計上は引き続き倉庫システムで行います。"
+			},
+			"site-launch": {
+				"name": "新拠点の立ち上げ・移転",
+				"pitch": "新しい倉庫の開設や新しい建物への移転を、本稼働日から逆算して計画します。",
+				"description": "新拠点、物流センターの開設、または移転を、選んだ本稼働日から逆算して計画します: 設計とレイアウト、許認可、内装工事、システム、採用と教育、在庫移管、移転の週末、本稼働、通常物量への立ち上げ。許認可のステータスと本稼働必須のフラグで、立ち上げを止める可能性があるものがわかり、移転の週末と初日にはそれぞれ準備チェックリストがあります。在庫、受注、ロケーションは倉庫システムに残ります。"
+			},
+			"peak-season-readiness": {
+				"name": "繁忙期の準備",
+				"pitch": "人員、設備、システム、スペース、運送会社を、繁忙期の開始日から逆算して準備します。",
+				"description": "繁忙期の開始日を選ぶと、すべての作業の流れがそこから逆算して計画されます: 約4か月前の物量予測、要員計画と派遣契約、約2か月前の運送会社のキャパシティと設備整備、システム変更の凍結、3週間前のリハーサル、1週間前の準備完了の承認。各タスクには赤・黄・緑の準備状況があり、赤はリーダーに通知されます。繁忙期中は毎日の物量レビューと人員確認が6週間繰り返されます。繁忙期後のレビューで1年を締めくくります。"
+			},
+			"calibration-register": {
+				"name": "校正台帳",
+				"pitch": "すべてのゲージと計測器、次回の期限、不合格時の対応。",
+				"description": "使用中のゲージや計測器ごとに1つのタスクを持ちます。期限は所有者が設定する次回の校正日で、「次回期限」の補助欄が前回の校正日に間隔を加算するので比較できます。許容範囲外と判明したゲージは隔離され、それで測定した製品の影響評価が作成されます。期限切れのゲージには使用禁止のコメントが付き、月次レビューで次に期限が来るものを確認します。大量のゲージは専用の校正ソフトウェアで管理すべきで、移行の目安はページに記載しています。"
+			},
+			"customer-complaints": {
+				"name": "顧客苦情とサプライヤー是正処置",
+				"pitch": "顧客苦情を記録・封じ込め・回答し、サプライヤーが原因のものは是正を求めます。",
+				"description": "営業やカスタマーサービスが、リクエストフォームまたはタスクで苦情を記録します。各苦情は1日以内に受領され、調査・封じ込めを経て、顧客が求めた日（期限として設定）までに回答されます。安全に関わる苦情は緊急になり、顧客からの8D要求には1日の封じ込めサブタスクが付き、サプライヤーが原因の苦情はサプライヤー是正処置要求を作成し、再発した苦情は是正処置プロジェクトで8Dを求めます。週次と月次のレビューで傾向を確認します。"
+			},
+			"returns-rma": {
+				"name": "返品とRMA案件",
+				"pitch": "返品依頼をRMAからクレジットまで。クレジットは発行前に承認されます。",
+				"description": "カスタマーサービスがフォームで返品依頼を受け付け、各案件はRMA依頼から発行、輸送中、受領、検査、処置決定へと進みます。クレジットは、だれかがタスク上で承認して初めて承認済みにでき、クローズした案件は読み取り専用になります。誤出荷は誤出荷調査を作成し、不良品はサプライヤーの品質確認を求め、返品が届かないまま期限切れになったRMAにはフラグが付きます。個品単位の入荷と在庫は倉庫システムに残ります。"
+			},
+			"daily-equipment-checks": {
+				"name": "毎日の設備・安全点検",
+				"pitch": "始業前の車両点検、清掃・点検・給油の巡回、ラックと安全の巡視。不合格の項目にはすべて修理を。",
+				"description": "繰り返しの点検にはそれぞれチェックリストが付いています: 毎稼働日のフォークリフト始業前点検、清掃・点検・給油の巡回、週次のラック巡視、週次のエリア安全巡視。点検が巡ってくるたびに、合格・不合格・該当なしの回答と写真を記録する新しい点検が作られます。車両やラックの項目が不合格になるとすぐに修理タスクが作成され、設備は使用停止と表示され、修理者が記録されるまで修理はクローズできません。"
 			}
 		},
 		"content": {
@@ -16121,6 +17170,149 @@
 					"surveyListDescription": "対象に含める顧客と、その同意がアンケートに及ぶかについて、依頼者の確認を待っています。",
 					"revenueMismatch": "取締役会資料の売上が経理の数値と合わない",
 					"revenueMismatchDescription": "取締役会資料の四半期売上が経理の数値より低くなっています。会議の前に、2 つの数値がどこで食い違うかを突き止めてください。"
+				}
+			},
+			"audits-findings": {
+				"projectDescription": "監査計画と、各監査で挙がった指摘事項です。監査と指摘事項はラベルで区別します。指摘事項は是正が確認されて初めてクローズされます。",
+				"statuses": {
+					"preparing": "準備中",
+					"auditing": "監査中",
+					"findingsOpen": "指摘対応中",
+					"verifying": "確認中"
+				},
+				"labels": {
+					"audit": "監査",
+					"finding": "指摘事項",
+					"customerAudit": "顧客監査",
+					"repeatFinding": "再発指摘"
+				},
+				"fields": {
+					"standard": "規格",
+					"auditType": "監査の種類",
+					"grade": "等級",
+					"clause": "条項",
+					"fixVerified": "是正確認済み"
+				},
+				"options": {
+					"standard": {
+						"iso9001": "ISO 9001",
+						"iatf16949": "IATF 16949",
+						"iso13485": "ISO 13485",
+						"as9100": "AS9100",
+						"iso14001": "ISO 14001",
+						"iso45001": "ISO 45001",
+						"customs": "税関とセキュリティ",
+						"gdp": "GDP（適正流通基準）",
+						"customer": "顧客要求事項"
+					},
+					"auditType": {
+						"internal": "内部",
+						"layered": "階層別工程監査",
+						"supplier": "サプライヤー",
+						"customer": "顧客",
+						"certification": "認証",
+						"regulator": "規制当局"
+					},
+					"grade": {
+						"major": "重大",
+						"minor": "軽微",
+						"observation": "観察事項",
+						"improvement": "改善の機会"
+					}
+				},
+				"views": {
+					"auditCalendar": "監査カレンダー",
+					"openFindings": "未解決の指摘事項",
+					"findingsByStandard": "規格別の指摘事項",
+					"overdueFindings": "期限切れの指摘事項"
+				},
+				"taskTemplates": {
+					"audit": {
+						"name": "監査",
+						"titlePattern": "監査: {title}",
+						"description": "規格、監査の種類、日程を設定します。各指摘事項は「指摘事項」ラベルを付けた個別のタスクとして追加してください。"
+					},
+					"finding": {
+						"name": "指摘事項",
+						"titlePattern": "指摘事項: {title}",
+						"description": "**要求事項:** \n**確認された内容:** \n**証拠:** \n\n等級と条項を設定してください。「是正確認済み」には、是正処置が機能したことを確認してからチェックを入れてください。"
+					}
+				},
+				"subtasks": {
+					"scope": "範囲、日程、監査員を合意する",
+					"checklist": "ページテンプレートからチェックリストを準備する",
+					"opening": "オープニングミーティングを行う",
+					"report": "監査報告書を作成して共有する",
+					"containment": "問題を封じ込める",
+					"rootCause": "根本原因を突き止める",
+					"evidence": "是正が機能している証拠を添付する",
+					"correctiveAction": "根本原因と是正処置（是正処置タスクをリンクする）"
+				},
+				"rules": {
+					"major": "重大な指摘事項: 緊急、30日以内が期限",
+					"verifying": "確認中: 証拠を求める",
+					"verifyingComment": "この指摘事項をクローズする前に是正が機能している証拠を添付し、「是正確認済み」にチェックを入れてください。",
+					"closeGuard": "指摘事項は是正が確認されて初めてクローズ",
+					"closeGuardComment": "この指摘事項は、是正処置が確認されるまでクローズできません。証拠を添付し、「是正確認済み」にチェックを入れてからクローズしてください。",
+					"repeat": "再発指摘: リーダーに通知",
+					"repeatMessage": "再発指摘: {{task.title}}",
+					"late": "期限切れ: 担当者とリーダーに通知",
+					"lateMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。"
+				},
+				"pages": {
+					"program": {
+						"title": "監査プログラム",
+						"about": "このプロジェクトについて",
+						"aboutStarter": "Margaya はこの作業の調整を支援し、だれが何を変更したかの履歴を残します。バリデーション済みのシステムではなく、それだけで記録を 21 CFR Part 11、EU GMP Annex 11 などの規則に適合させるものではありません。規制対象の記録は正式な記録システムで管理するか、想定する用途に合わせて Margaya をバリデートしてください。",
+						"howItWorks": "しくみ",
+						"howItWorksStarter": "各監査は、監査カレンダー上の「監査」ラベル付きタスクです。各指摘事項は「指摘事項」ラベル付きのタスクです。指摘事項は是正が実施されると「確認中」に移り、だれかが「是正確認済み」にチェックを入れて初めてクローズされます。",
+						"thisYear": "今年の監査",
+						"thisYearStarter": "計画している各監査を、規格、範囲、実施月、主任監査員とともに記載してください。",
+						"grades": "等級",
+						"gradesStarter": "重大: 要求事項がまったく満たされていない、または問題が顧客に届く可能性がある。軽微: 単発の不備。観察事項: 注視すべきリスク。改善の機会: アイデア。"
+					},
+					"managementReview": {
+						"title": "マネジメントレビューの議題",
+						"inputs": "インプット",
+						"inputsStarter": "監査結果、未解決の指摘事項と再発指摘、顧客からのフィードバック、プロセスの実績、リスク、前回のレビューでの処置の状況。",
+						"actions": "処置"
+					},
+					"checklist": {
+						"title": "監査チェックリスト",
+						"scopeStarter": "対象のエリア、プロセス、規格、条項。",
+						"questions": "質問",
+						"evidence": "確認した証拠",
+						"evidenceStarter": "記録、サンプル、インタビューした人。"
+					},
+					"report": {
+						"title": "監査報告書",
+						"summary": "概要",
+						"summaryStarter": "範囲、日程、監査員、全体の結果。",
+						"findings": "指摘事項",
+						"findingsStarter": "各指摘事項を等級と条項とともに記載し、そのタスクにリンクします。",
+						"strengths": "強み"
+					}
+				},
+				"recurring": {
+					"layeredAudit": "月次の階層別工程監査",
+					"layeredAuditDescription": "現場で1つの工程を手短に確認します。標準作業と異なる点があれば「指摘事項」タスクを追加してください。",
+					"managementReview": "年次のマネジメントレビュー",
+					"managementReviewDescription": "マネジメントレビューの議題ページを使い、決定事項と処置をそこに記録してください。",
+					"certification": "年次の認証監査",
+					"certificationDescription": "認証機関と合意した日付を設定し、その1か月前にこのタスクを「準備中」に移動してください。",
+					"securityReassessment": "年次の税関・セキュリティリスク再評価",
+					"securityReassessmentDescription": "サプライチェーンのセキュリティリスクを見直し、証拠を保管してください。拠点が税関のセキュリティプログラムに参加していない場合はスキップしてください。"
+				},
+				"samples": {
+					"internalAudit": "内部監査: 入荷と保管",
+					"customerAudit": "梱包ラインの顧客監査",
+					"supplierAudit": "サプライヤー監査: 包装資材サプライヤー",
+					"calibration": "はかり2台の校正記録がない",
+					"calibrationDescription": "梱包ラインのはかり2台に、前回の校正の記録がありませんでした。",
+					"calibrationClause": "7.1.5",
+					"trainingRecords": "手順変更後に教育記録が更新されていない",
+					"trainingClause": "7.2",
+					"sealLog": "夜勤でトレーラーの封印記録に署名がない"
 				}
 			},
 			"budget-planning": {
@@ -18781,6 +19973,170 @@
 					"resellerAgreement": "北部地域の販売代理店契約"
 				}
 			},
+			"logistics-client-onboarding": {
+				"projectDescription": "新しい荷主のオンボーディングを、キックオフからハイパーケアの終了まで管理します。各モジュールは立ち上げの一部で、Go/No-Goの判断は本稼働に不可欠なすべてのタスクの完了を待ちます。",
+				"anchor": {
+					"label": "本稼働日",
+					"hint": "タスクはこの日付から逆算して計画され、ハイパーケアの確認は翌日から始まります。"
+				},
+				"statuses": {
+					"waitingOnClient": "荷主の対応待ち",
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"clientAction": "荷主の対応",
+					"blocker": "阻害要因",
+					"goLiveCritical": "本稼働に必須"
+				},
+				"fields": {
+					"integration": "システム連携",
+					"ownerSide": "担当側",
+					"tradingPartner": "取引先"
+				},
+				"options": {
+					"integration": {
+						"edi": "EDI",
+						"api": "API",
+						"file": "ファイル転送",
+						"portal": "ポータル",
+						"manual": "手動"
+					},
+					"testStatus": {
+						"notStarted": "未着手",
+						"testing": "テスト中",
+						"certified": "認定済み",
+						"failed": "不合格"
+					},
+					"ownerSide": {
+						"us": "自社チーム",
+						"client": "荷主",
+						"carrier": "運送会社",
+						"integrator": "インテグレーター"
+					}
+				},
+				"modules": {
+					"kickoff": "キックオフと要件",
+					"procedures": "作業手順と請求",
+					"systems": "システムと連携",
+					"labels": "ラベルとコンプライアンス",
+					"inventory": "在庫とテスト出荷",
+					"goLive": "本稼働とハイパーケア",
+					"goLiveDescription": "Go/No-Goの判断、本稼働日、その後の毎日の確認。"
+				},
+				"views": {
+					"launchPlan": "立ち上げ計画",
+					"waitingOnClient": "荷主の対応待ち",
+					"waitingOnClientDescription": "荷主からまだ受け取っていないすべてのもの。期限の古い順。",
+					"testMatrix": "連携テストマトリクス",
+					"testMatrixDescription": "すべての連携と、その取引先、テストのステータス、担当。",
+					"goLiveChecklist": "本稼働チェックリスト",
+					"goLiveChecklistDescription": "本稼働に必須のタスク。Go/No-Goの判断はこれらすべての完了を待ちます。"
+				},
+				"taskTemplates": {
+					"integrationTest": {
+						"name": "連携テスト",
+						"titlePattern": "テスト: {title}",
+						"description": "連携、取引先、修正の担当を設定します。テストは、取引先が書面で確認した時点で完了です。"
+					},
+					"procedure": {
+						"name": "荷主の作業手順",
+						"titlePattern": "手順: {title}",
+						"description": "荷主作業手順のページテンプレートから手順を作成し、荷主の承認を得てください。"
+					},
+					"newItem": {
+						"name": "新規品目の設定",
+						"titlePattern": "新規品目: {title}",
+						"description": "**品目番号:** \n**説明:** \n**ケース入数:** \n**ロット、使用期限、シリアルのルール:** "
+					}
+				},
+				"subtasks": {
+					"agreeSpec": "メッセージ仕様を合意する",
+					"sendTestMessages": "テストメッセージを送受信する",
+					"fixErrors": "見つかったエラーを修正する",
+					"partnerSignOff": "取引先の確認を得る",
+					"draftProcedure": "手順の草案を作成する",
+					"clientReview": "荷主のレビューと承認",
+					"trainTeam": "現場チームに説明する",
+					"hypercareContacts": "ハイパーケアの連絡先と毎日の確認時刻を確定する"
+				},
+				"rules": {
+					"waitingOnClient": "荷主の対応待ち: 3日後に催促",
+					"waitingComment": "荷主の対応待ちです。期限を3日後に変更しました。それまでに何も届かなければ催促してください。",
+					"blocker": "阻害要因: リーダーに通知",
+					"blockerMessage": "立ち上げの阻害要因: {{task.title}}",
+					"late": "期限切れ: 担当者とリーダーに通知",
+					"lateMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。本稼働日に影響しないか確認してください。",
+					"hypercare": "本稼働モジュール: ハイパーケアの連絡先を確定"
+				},
+				"form": {
+					"title": "新規品目の設定を依頼",
+					"intro": "倉庫に出荷される前に、新しい品目（SKU）の設定を依頼してください。品目番号、説明、ケース入数、寸法と重量、ロット・使用期限・シリアルのルールを記入してください。",
+					"confirmation": "ありがとうございます。品目の設定が完了し、入荷できる状態になったらお知らせします。"
+				},
+				"pages": {
+					"runbook": {
+						"title": "本稼働ランブック",
+						"boundary": "このプロジェクトの目的",
+						"boundaryStarter": "このプロジェクトは立ち上げを計画・追跡します。受注、在庫、入荷、請求は倉庫と会計のシステムで管理します。",
+						"goNoGo": "Go/No-Goの基準",
+						"goNoGoStarter": "本稼働に必須のタスクがすべて完了し、テスト出荷が正しく行われ、ラベルが運送会社に受け入れられ、荷主が作業手順を承認していること。",
+						"goLiveDay": "本稼働日",
+						"hypercare": "ハイパーケア",
+						"hypercareStarter": "最初の2週間の毎日の短い確認: 受注と出荷、在庫の動き、ラベル、追跡、未解決の質問。"
+					},
+					"dataContract": {
+						"title": "データ契約と連携仕様",
+						"flows": "データフロー",
+						"flowsStarter": "各フロー（受注、出荷確定、入荷、在庫、返品、請求書）について、送信者、形式、頻度、エラーの修正担当を記載します。",
+						"partners": "取引先",
+						"testing": "テストと承認",
+						"testingStarter": "本稼働の少なくとも1週間前にテストを終え、各取引先の書面での確認を保管してください。"
+					},
+					"escalation": {
+						"title": "エスカレーション表",
+						"whoStarter": "各担当側（自社チーム、荷主、運送会社、インテグレーター）の氏名、役割、電話番号、対応時間。",
+						"whenStarter": "出荷締め切りの遅れ、連携の失敗、在庫の不一致は当日中にエスカレーションしてください。"
+					},
+					"clientProcedure": {
+						"title": "荷主の作業手順",
+						"exceptions": "例外",
+						"exceptionsStarter": "一致しないことがあったときの対応と、判断する人。",
+						"signedOff": "承認済み",
+						"signedOffStarter": "荷主の担当者と承認日。"
+					}
+				},
+				"recurring": {
+					"hypercareCheck": "ハイパーケア確認",
+					"hypercareCheckDescription": "受注と出荷が期限どおりか、在庫の動き、ラベル、追跡、未解決の質問。修正が必要なものは新しいタスクとして記録してください。"
+				},
+				"samples": {
+					"kickoff": "社内と荷主とのキックオフ",
+					"questionnaire": "要件ヒアリングシート",
+					"questionnaireDescription": "受注プロファイル、販売チャネル、品目数、特別な取り扱い、流通加工、サービスレベル、請求。",
+					"rateCard": "料金表と請求コードを合意する",
+					"sops": "荷主の作業手順を作成する",
+					"sopReceiving": "入荷と格納の手順",
+					"sopReturns": "返品の手順",
+					"sopSignOff": "荷主が作業手順を承認する",
+					"dataContract": "データ契約を合意する",
+					"ediOrders": "EDIの受注メッセージをテストする",
+					"ediConfirmations": "EDIの出荷確定をテストする",
+					"partnerStore": "小売の取引先",
+					"inventoryFeed": "ネットショップへの在庫連携をテストする",
+					"partnerShop": "荷主のネットショップ",
+					"carrierAccounts": "運送会社のアカウントとラベルを設定する",
+					"labels": "ケースとパレットのラベルの承認",
+					"labelsDescription": "小売業者のルーティングガイドを確認し、運送会社ごとにテストラベルを印刷してください。",
+					"itemMaster": "荷主から品目マスターを受け取る",
+					"firstReceipts": "初回入荷",
+					"testOrders": "テスト出荷を行う",
+					"training": "現場チームを教育する",
+					"goNoGo": "Go/No-Goの判断",
+					"goNoGoDescription": "本稼働ランブックのGo/No-Go基準を確認してください。本稼働に必須のタスクはすべて、この判断をブロックします。",
+					"goLive": "本稼働",
+					"review": "荷主との30日レビュー"
+				}
+			},
 			"marketing-assets": {
 				"projectDescription": "グラフィック、バナー、スライドなどのマーケティング素材の依頼です。新しい依頼はフォームから届き、デザインリードが受け付けるまでトリアージで待機します。",
 				"statuses": {
@@ -19415,7 +20771,8 @@
 				},
 				"fields": {
 					"measure": "測定項目",
-					"baseline": "ベースライン"
+					"baseline": "ベースライン",
+					"kind": "種類"
 				},
 				"views": {
 					"improvementCycle": "改善サイクル",
@@ -19432,6 +20789,11 @@
 					"controlCheck": {
 						"name": "管理チェック",
 						"description": "**サンプル数**\n\n\n**測定方法**\n\n\n**許容範囲**\n\n\n**結果が範囲外のとき**\n\n- [ ] 作業を止めて問題を封じ込める\n- [ ] プロセスの責任者に伝える\n- [ ] 再発したら改善を起票する"
+					},
+					"kaizen": {
+						"name": "改善イベント（カイゼン）",
+						"titlePattern": "カイゼン: {title}",
+						"description": "通常3〜5日間の、短く集中した改善イベントです。少なくとも2週間前に憲章を書いてください: 問題、エリア、目標、チーム。イベントを **標準化済み** に移動すると、30日後のフォローアップと90日後の定着確認が自動で追加されます。"
 					}
 				},
 				"pages": {
@@ -19448,13 +20810,30 @@
 					"improvementLog": {
 						"title": "改善ログ",
 						"changesTried": "試した変更"
+					},
+					"kaizen": {
+						"title": "カイゼンイベントとアイデア",
+						"before": "イベントの前",
+						"beforeStarter": "エリアと改善する指標を1つ選びます。2週間前に憲章を書き、ベースラインデータを集め、チームの時間を確保してください。**改善イベント（カイゼン）** のタスクテンプレートを使います。",
+						"week": "イベント中",
+						"weekStarter": "まず現場で観察し、それから小さなステップで変更を試します。最後に、前後の結果を示し、すべての未完了項目を担当者付きで挙げる報告会を行います。",
+						"after": "イベントの後",
+						"afterStarter": "イベントを **標準化済み** に移動すると、30日後のフォローアップと90日後の定着確認が追加されます。新しい指標が維持されているときにだけクローズしてください。",
+						"ideas": "みんなからのアイデア",
+						"ideasStarter": "リクエストフォームをオンにすると、だれでも改善を提案できます。新しいアイデアは **アイデア** に入り、1週間以内に回答されます。"
 					}
 				},
 				"rules": {
 					"checkDue": "評価の期限を設定",
 					"checkComment": "次に進む前に「結果」を記録し、「目標」と比較してください。",
 					"standardize": "採用した変更を標準作業に反映",
-					"standardizeSubtask": "標準作業のページを更新し、チームに周知する"
+					"standardizeSubtask": "標準作業のページを更新し、チームに周知する",
+					"kaizenSustain": "カイゼンイベント後に定着確認を追加",
+					"thirtyDayTitle": "30日後のフォローアップ: {{task.title}}",
+					"ninetyDayTitle": "90日後の定着確認: {{task.title}}",
+					"sustainDescription": "もう一度測定し、目標と比較します。改善効果が後退していれば、原因を突き止めて次の変更を計画してください。",
+					"ideaReceived": "新しいアイデアには1週間以内に回答",
+					"ideaComment": "アイデアをありがとうございます。1週間以内に確認し、今後の流れをお知らせします。"
 				},
 				"samples": {
 					"mislabelled": "梱包での誤ラベル出荷を減らす",
@@ -19467,6 +20846,26 @@
 					"twoBin": "小物部品にツービン方式を試す",
 					"spotCheck": "ラベル精度の週次抜き取りチェック",
 					"spotCheckDescription": "無作為に100個を確認します。誤ラベルが2個を超えたら、標準作業ページの対応計画に従ってください。"
+				},
+				"options": {
+					"improvement": "改善",
+					"kaizen": "改善イベント（カイゼン）",
+					"idea": "アイデア"
+				},
+				"subtasks": {
+					"charter": "憲章を書いて共有する（2週間前）",
+					"baseline": "ベースラインデータを集める（リードタイム、サイクルタイム、不良）",
+					"team": "チーム、スポンサー、部屋、現場での時間を確定する",
+					"observe": "1日目: チームを教育し、プロセスを観察する",
+					"tryChanges": "2〜3日目: 原因を見つけ、変更を試す",
+					"standardWork": "4日目: 新しい標準作業を書く",
+					"reportOut": "5日目: 前後の結果で報告会を行う",
+					"openItems": "すべての未完了項目に担当者と30日以内の期日を設定する"
+				},
+				"form": {
+					"title": "改善を提案",
+					"intro": "時間の無駄、ミスの原因、危険な作業になっていることと、試してみたいことを教えてください。名前は書かなくてもかまいません。",
+					"confirmation": "ありがとうございます。すべてのアイデアを1週間以内に確認します。"
 				}
 			},
 			"procurement": {
@@ -19773,6 +21172,154 @@
 					"lessons": "振り返り会"
 				}
 			},
+			"receiving-exceptions": {
+				"projectDescription": "入荷異常と運送クレームです。各タスクは1件の差異で、何が届き、何が予定されていたか、在庫をどこで保留しているか、次に何をするかを記録します。契約に基づくクレーム期限を期限として設定してください。",
+				"statuses": {
+					"logged": "記録済み",
+					"checking": "確認中",
+					"notified": "通知済み",
+					"waiting": "運送会社・サプライヤー待ち",
+					"claimFiled": "クレーム申請済み",
+					"notClaimable": "クレーム対象外"
+				},
+				"labels": {
+					"concealedDamage": "隠れた破損",
+					"carrierFault": "運送会社の責任",
+					"supplierFault": "サプライヤーの責任",
+					"chargeback": "チャージバック"
+				},
+				"fields": {
+					"exceptionType": "異常の種類",
+					"references": "参照番号（発注書、ASN、船荷証券）",
+					"carrier": "運送会社",
+					"valueAtRisk": "リスクのある金額",
+					"disposition": "処置"
+				},
+				"options": {
+					"exceptionType": {
+						"overage": "過剰",
+						"shortage": "不足",
+						"damage": "破損",
+						"wrongItem": "誤品",
+						"noAsn": "事前出荷通知なし",
+						"label": "ラベルの問題",
+						"temperature": "温度逸脱"
+					},
+					"disposition": {
+						"pending": "保留中",
+						"accept": "在庫として受け入れる",
+						"return": "仕入先に返品",
+						"scrap": "廃棄",
+						"rework": "手直し",
+						"hold": "検査のため保留"
+					}
+				},
+				"views": {
+					"board": "異常ボード",
+					"claimDeadlines": "クレーム期限",
+					"claimDeadlinesDescription": "期限順の未解決の案件。各期限は、運送会社やサプライヤーとの契約にあるクレームまたは通知の期限に設定してください。",
+					"byType": "異常の種類別",
+					"quarantine": "隔離中",
+					"quarantineDescription": "判断待ちの在庫、または検査のため保留中の在庫。"
+				},
+				"taskTemplates": {
+					"exception": {
+						"name": "入荷異常",
+						"titlePattern": "異常: {title}",
+						"description": "**予定:** \n**入荷:** \n**保留場所:** \n\n期限は、運送会社またはサプライヤーとの契約にある通知またはクレームの期限に設定してください。"
+					},
+					"claim": {
+						"name": "運送クレーム",
+						"titlePattern": "クレーム: {title}",
+						"description": "クレームは書面で行い、貨物を特定し、運送会社に責任があることを述べ、具体的な金額を請求します。期限は、運送会社との契約にある申請期限に設定してください。"
+					}
+				},
+				"subtasks": {
+					"noteReceipt": "受領書に記載する",
+					"photograph": "パレット、ラベル、破損を撮影する",
+					"hold": "在庫を保留場所に移動する",
+					"recount": "別の人による再カウント",
+					"gatherPapers": "船荷証券、梱包明細、請求書を添付する",
+					"writeClaim": "金額を記載したクレームを作成して送る",
+					"recordRecovery": "回収できた内容を記録する"
+				},
+				"rules": {
+					"fromDock": "ドックからの報告: チェックリストを開始",
+					"setDeadlineComment": "このタスクの期限を、運送会社またはサプライヤーとの契約にある通知またはクレームの期限に設定してください。Margaya は期限を計算しません。設定した日付の前に関係者にリマインドします。",
+					"fromDockMessage": "新しい入荷異常: {{task.title}}",
+					"concealed": "隠れた破損: 今日中に対応",
+					"concealedComment": "隠れた破損の通知期間は短いため、今日中に運送会社との契約を確認し、その期限を期限に設定してください。",
+					"claimFiled": "クレーム申請済み: 30日後にフォローアップ",
+					"claimFiledComment": "クレームを申請しました。新しい期限までに運送会社から受領の連絡がなければ、フォローアップしてください。",
+					"late": "期限超過: 担当者とリーダーに通知",
+					"lateMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎました。今日中にクレーム期限を確認してください。"
+				},
+				"form": {
+					"title": "入荷時の問題を報告",
+					"intro": "ドック担当者向け: 何が届き、何が問題だったかを教えてください。ドライバーが出発する前に受領書に問題を記載し、在庫は保留場所に置いてください。",
+					"confirmation": "ありがとうございます。入荷チームが報告を受け取り、対応します。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "入荷異常の手順",
+						"boundary": "このプロジェクトの目的",
+						"boundaryStarter": "このプロジェクトは異常、証拠、クレームを追跡します。入荷、在庫残高、調整は倉庫システムに、クレジットは会計システムに残ります。",
+						"atTheDock": "ドックで",
+						"deadlines": "期限",
+						"deadlinesStarter": "通知とクレームの期間は、運送会社またはサプライヤーとの契約で決まり、国や輸送手段によって異なります。わかり次第、タスクの期限に設定してください。"
+					},
+					"claimChecklist": {
+						"title": "運送クレームのチェックリスト",
+						"valid": "クレームに必要なもの",
+						"validStarter": "貨物を特定し、運送会社に責任があることを述べ、具体的な金額を請求する書面のクレーム。問題に触れただけのメモでは、通常は不十分です。",
+						"attach": "添付するもの",
+						"afterFiling": "申請後",
+						"afterFilingStarter": "タスクにクレーム番号を記録し、受領の連絡がなければフォローアップし、支払われた金額を記録してください。"
+					},
+					"photoStandard": {
+						"title": "写真の基準",
+						"shots": "撮影するもの",
+						"shotsStarter": "パレット全体を2方向から、各ラベルの接写、破損箇所の接写、トレーラーまたはコンテナの番号。",
+						"tips": "ヒント",
+						"tipsStarter": "何かを動かしたり開けたりする前に撮影し、当日中にタスクに添付してください。"
+					},
+					"claimLetter": {
+						"title": "クレームレター",
+						"shipment": "貨物",
+						"shipmentStarter": "船荷証券、PROまたは追跡番号、出荷日、配達日。",
+						"whatHappened": "発生した内容",
+						"liability": "責任",
+						"liabilityStarter": "上記の紛失または破損について、運送会社に責任があると考えます。",
+						"amount": "請求額",
+						"amountStarter": "請求する金額: ",
+						"attachments": "添付資料"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "週次の異常レビュー",
+					"weeklyReviewDescription": "入荷担当と在庫管理担当でボードを確認します: 期限を過ぎた案件、保留中の在庫、運送会社の対応待ちのクレーム。",
+					"scorecard": "月次の運送会社・サプライヤー評価",
+					"scorecardDescription": "今月の異常を運送会社とサプライヤーごとに数え（「異常の種類別」ビューが役立ちます）、繰り返し発生している相手を記録し、だれが話をするかを決めてください。"
+				},
+				"samples": {
+					"crushed": "入荷パレットのケース2個がつぶれていた",
+					"crushedDescription": "ドライバーは破損を記載したうえで署名しました。写真を添付済みです。運送会社の検査待ちです。",
+					"crushedReferences": "PO 45120、BOL 778201",
+					"carrierA": "ノースライン・フレイト",
+					"carrierB": "コーストウェイ・ロジスティクス",
+					"short": "事前出荷通知より3ケース不足",
+					"shortReferences": "PO 45133、ASN 90217",
+					"concealed": "開梱時に水濡れ破損を発見",
+					"concealedDescription": "ドックでは破損が見えませんでした。格納のためにパレットを崩したときに見つかりました。",
+					"concealedReferences": "PO 45098、BOL 771930",
+					"claim": "落下したガラス製品のパレットのクレーム",
+					"claimReferences": "PO 44987、BOL 769455",
+					"overage": "パレットが2枚多く入荷",
+					"overageReferences": "PO 45140、ASN 90231",
+					"labels": "バーコードラベルのないケースが入荷",
+					"labelsReferences": "発注書 45011"
+				}
+			},
 			"recruitment": {
 				"projectDescription": "採用パイプライン: 候補者 1 人につき 1 枚のカードを、参照コードと職種で命名します。履歴書、連絡先、その他の個人データは人事システムで管理してください。",
 				"statuses": {
@@ -19944,6 +21491,164 @@
 					"consensus": "審査会の合意会議",
 					"award": "採択通知と不採択通知",
 					"awardDescription": "選ばれた仕入先に採択通知を、ほかの各応募者に簡潔で丁寧な不採択通知を送ります。"
+				}
+			},
+			"safety-incidents": {
+				"projectDescription": "安全インシデント、ヒヤリハット、危険源です。報告は責任追及をしません。医療情報はタスク、コメント、ビューに入れないでください。",
+				"statuses": {
+					"reported": "報告済み",
+					"acknowledged": "受領済み",
+					"investigating": "調査中",
+					"actions": "対策実施中",
+					"verifying": "確認中",
+					"notAnIncident": "インシデント対象外"
+				},
+				"labels": {
+					"nearMiss": "ヒヤリハット",
+					"seriousPotential": "重大な可能性",
+					"contractor": "協力会社",
+					"reportToRegulator": "規制当局に報告"
+				},
+				"fields": {
+					"eventType": "事象の種類",
+					"potentialSeverity": "潜在的な重大度",
+					"area": "エリア",
+					"recordable": "記録対象（チームの判断）",
+					"rootCause": "根本原因の分類"
+				},
+				"options": {
+					"eventType": {
+						"nearMiss": "ヒヤリハット",
+						"unsafeCondition": "不安全な状態",
+						"unsafeAct": "不安全な行動",
+						"firstAid": "応急手当",
+						"medical": "医療処置",
+						"lostTime": "休業",
+						"property": "物的損害",
+						"vehicle": "車両と歩行者",
+						"spill": "漏えい・流出",
+						"fire": "火災・避難"
+					},
+					"potentialSeverity": {
+						"serious": "重大"
+					},
+					"rootCause": {
+						"equipment": "設備",
+						"procedure": "手順",
+						"training": "教育",
+						"environment": "環境",
+						"behavior": "行動",
+						"design": "設計"
+					}
+				},
+				"views": {
+					"openInvestigations": "調査中の案件",
+					"actionsThisWeek": "今週期限の対策",
+					"nearMissesThisMonth": "今月のヒヤリハット",
+					"nearMissesDescription": "ヒヤリハットの報告が多いのは良い兆候です。みんながプロセスを信頼しているということです。",
+					"byArea": "エリア別"
+				},
+				"taskTemplates": {
+					"investigation": {
+						"name": "インシデント調査",
+						"titlePattern": "調査: {title}",
+						"description": "**発生した内容:** \n**場所と日時:** \n**起こり得たこと:** \n\n責任追及ではなく事実を記録してください。医療情報はこのタスクに入れないでください。"
+					},
+					"action": {
+						"name": "是正処置",
+						"titlePattern": "対策: {title}",
+						"description": "何を変えるのか、だれがいつまでに行うのか。対象のインシデントをリンクしてください。"
+					}
+				},
+				"subtasks": {
+					"facts": "現場を安全にし、事実を集める",
+					"talk": "関係者と目撃者から話を聞く",
+					"causes": "根本原因を突き止める",
+					"actions": "担当者と期日を決めて是正処置を合意する",
+					"verify": "対策が効果を上げたか確認する",
+					"checkDeadline": "法定の報告期限を確認し、必要なら報告する",
+					"shareLesson": "次回のツールボックスミーティングで教訓を共有する"
+				},
+				"rules": {
+					"fromForm": "フォームから報告: 1日以内に受領",
+					"fromFormComment": "フォームから報告されました。1営業日以内に受領し、報告者が連絡先を残している場合はお礼を伝えてください。",
+					"fromFormMessage": "新しい安全報告: {{task.title}}",
+					"serious": "重大な可能性: 緊急、リーダーに通知",
+					"seriousMessage": "重大な可能性のある安全事象: {{task.title}}",
+					"regulator": "規制当局に報告: 期限を確認",
+					"regulatorComment": "Margaya は、この事象を報告する必要があるかどうかを判断せず、報告書の提出も行いません。適用される規則と期限を確認し、このタスクの期限をその期限に設定してください。",
+					"verifying": "確認中: 教訓を共有",
+					"late": "期限切れ: 担当者とリーダーに通知",
+					"lateMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。"
+				},
+				"form": {
+					"title": "ヒヤリハットや危険源を報告",
+					"intro": "何が起きたか、何がうまくいかない可能性があるかを教えてください。報告しただれも責められることはなく、名前とメールアドレスは任意です。だれかのけがや医療情報はここに書かないでください。けが人や危険にさらされている人がいる場合は、まず助けを求めてください。",
+					"confirmation": "ご報告ありがとうございます。1営業日以内に確認します。"
+				},
+				"pages": {
+					"howToReport": {
+						"title": "報告のしかた",
+						"about": "このプロジェクトについて",
+						"aboutStarter": "Margaya はこの作業の調整を支援し、だれが何を変更したかの履歴を残します。バリデーション済みのシステムではなく、それだけで記録を 21 CFR Part 11、EU GMP Annex 11 などの規則に適合させるものではありません。規制対象の記録は正式な記録システムで管理するか、想定する用途に合わせて Margaya をバリデートしてください。",
+						"how": "報告のしかた",
+						"howStarter": "フォームを使うか、監督者に伝えてください。監督者がここにタスクを追加します。けがだけでなく、ヒヤリハットや危険源も報告してください。",
+						"noBlame": "責任追及をしない",
+						"noBlameStarter": "責任を負わせる人を探すのではなく、設備、手順、教育、設計に原因を探します。報告したことでだれも罰せられることはなく、匿名で報告することもできます。",
+						"privacy": "健康情報を入れない",
+						"privacyStarter": "けが、医療情報、治療の内容をタスク、コメント、添付ファイル、ビューに入れないでください。アクセスが管理されている産業保健や人事の記録で保管してください。"
+					},
+					"serious": {
+						"title": "重大とみなすもの",
+						"whatCounts": "重大な可能性",
+						"whatCountsStarter": "だれもけがをしなかったとしても、人生を変えるようなけがや死亡につながり得たもの。たとえば、歩行者のすぐ近くを通る車両、荷物の落下、高所からの墜落など。",
+						"authorities": "当局への報告",
+						"authoritiesStarter": "Margaya は、事象が記録対象か報告義務があるかを判断せず、報告書の提出も行いません。それは適用される規則に基づいて組織が判断します。「規制当局に報告」ラベルを付けると、期限を確認するリマインダーが届きます。"
+					},
+					"investigation": {
+						"title": "調査ガイド",
+						"facts": "まず事実を",
+						"factsStarter": "現場を安全にしてから、何が、どこで、いつ起き、何が起こり得たかを記録します。人ではなく現場の写真を撮ってください。",
+						"causes": "原因",
+						"causesStarter": "修正できる原因にたどり着くまで「なぜ」を繰り返します。原因分析のホワイトボードを使うと、チームであらゆる種類の原因を検討できます。",
+						"actions": "対策",
+						"actionsStarter": "各対策には担当者と期日があります。対策が効果を上げたことをだれかが確認してから、インシデントをクローズしてください。"
+					},
+					"toolboxTalks": {
+						"title": "ツールボックスミーティングの話題",
+						"upcoming": "今後の話題",
+						"lessons": "共有した教訓",
+						"lessonsStarter": "日付、話題、きっかけとなったインシデント。"
+					}
+				},
+				"boards": {
+					"causeAnalysis": "原因分析"
+				},
+				"recurring": {
+					"safetyWalk": "週次の安全巡視",
+					"safetyWalkDescription": "現場を巡回し、見つけた危険源ごとにタスクを追加してください。",
+					"walkAisles": "通路と歩行路に障害物がない",
+					"walkExits": "非常口と消火器の前に障害物がない",
+					"walkDocks": "ドックプレート、車両固定装置、輪止め",
+					"walkRacks": "ラックに損傷がない",
+					"toolboxTalk": "週次のツールボックスミーティング",
+					"toolboxTalkDescription": "シフト開始時の短いミーティングです。ツールボックスミーティングの話題ページから話題を選び、終わったらそこに記録してください。",
+					"monthlyReview": "月次の安全レビュー",
+					"monthlyReviewDescription": "今月の報告とヒヤリハットをエリア別に、未完了の対策、繰り返し起きていることとあわせて見直します。"
+				},
+				"samples": {
+					"dockNearMiss": "4番ドックでフォークリフトが歩行者の近くで後退した",
+					"dockNearMissDescription": "けが人はいません。ドック扉の歩行路の表示がすり減っています。",
+					"areaDock": "ドック扉",
+					"trailerCreep": "荷積み中にトレーラーがドックから離れた",
+					"fireExit": "パレットが非常口をふさいでいる",
+					"areaPacking": "梱包エリア",
+					"contractor": "屋根工事の協力会社が安全帯なしで作業",
+					"areaRoof": "屋根",
+					"spill": "充電ステーションでバッテリー液が漏れた",
+					"areaCharging": "充電ステーション",
+					"hazard": "12番通路の床板がゆるんでいる",
+					"areaAisle": "12番通路"
 				}
 			},
 			"sales-pipeline": {
@@ -20516,7 +22221,2721 @@
 					"contrastFixes": "商品カードの色のコントラストを修正",
 					"savedLists": "保存リストのリデザイン"
 				}
+			},
+			"warehouse-go-live": {
+				"projectDescription": "倉庫システムまたは輸送システムの導入と本稼働です。テストケース、不具合、切り替え手順、リスク、決定事項はラベルで区別します。",
+				"anchor": {
+					"label": "本稼働日",
+					"hint": "各フェーズはこの日付から逆算して計画され、毎日のハイパーケア朝会は翌日から始まります。"
+				},
+				"statuses": {
+					"retest": "再テスト"
+				},
+				"labels": {
+					"testCase": "テストケース",
+					"defect": "不具合",
+					"cutoverStep": "切り替え手順"
+				},
+				"fields": {
+					"processArea": "業務エリア",
+					"stepNumber": "手順番号",
+					"rollbackPoint": "ロールバックポイント"
+				},
+				"options": {
+					"processArea": {
+						"receiving": "入荷",
+						"putaway": "格納",
+						"replenishment": "補充",
+						"picking": "ピッキング",
+						"packing": "梱包",
+						"shipping": "出荷",
+						"returns": "返品",
+						"counting": "棚卸",
+						"integrations": "システム連携",
+						"printers": "ラベルとプリンター"
+					},
+					"testResult": {
+						"notRun": "未実施",
+						"pass": "合格",
+						"fail": "不合格",
+						"blocked": "ブロック中"
+					},
+					"severity": {
+						"s1": "S1 - 業務停止",
+						"s2": "S2 - 重大、回避策なし",
+						"s3": "S3 - 回避策あり",
+						"s4": "S4 - 軽微"
+					}
+				},
+				"modules": {
+					"design": "設計",
+					"build": "構築と連携",
+					"testing": "テスト",
+					"conversion": "データ移行",
+					"training": "教育",
+					"cutover": "切り替え",
+					"cutoverDescription": "データ凍結から最初の本番シフトまでの順序立てた手順。ロールバックポイントを明示します。",
+					"hypercare": "ハイパーケア",
+					"hypercareDescription": "本稼働後の最初の数週間に見つかった問題。"
+				},
+				"views": {
+					"plan": "計画",
+					"testExecution": "テスト実施",
+					"testExecutionDescription": "すべてのテストケースを業務エリア別に、最新の結果とともに表示します。",
+					"defects": "不具合",
+					"cutoverRunbook": "切り替えランブック",
+					"cutoverRunbookDescription": "切り替え手順を手順番号順に、時刻とロールバックポイントとともに表示します。",
+					"hypercare": "ハイパーケア"
+				},
+				"taskTemplates": {
+					"testCase": {
+						"name": "テストケース",
+						"titlePattern": "テスト: {title}",
+						"description": "**手順:** \n1. \n\n**期待される結果:** \n\n業務エリアを設定し、実施するたびにテスト結果を設定してください。"
+					},
+					"defect": {
+						"name": "不具合",
+						"titlePattern": "不具合: {title}",
+						"description": "**発生した内容:** \n**本来の動作:** \n\n重大度と業務エリアを設定してください。"
+					},
+					"cutoverStep": {
+						"name": "切り替え手順",
+						"titlePattern": "手順: {title}",
+						"description": "手順番号、開始予定、担当者を設定してください。この手順の後でもまだ切り替えを元に戻せる場合は、「ロールバックポイント」にチェックを入れてください。"
+					}
+				},
+				"subtasks": {
+					"stepsToReproduce": "再現手順を書く"
+				},
+				"rules": {
+					"s1": "S1の不具合: 緊急、明日が期限、リーダーに通知",
+					"s1Message": "S1の不具合が記録されました: {{task.title}}",
+					"s2": "S2の不具合: 高、3日後が期限",
+					"failedTest": "不合格のテストは「再テスト」に戻る",
+					"failedTestComment": "不合格のテストは完了にできません。不具合を修正し、テストを再実施して、先に結果を「合格」にしてください。",
+					"defect": "不具合: 再現手順を求める",
+					"late": "期限切れ: 担当者とリーダーに通知",
+					"lateMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。本稼働日がずれないか確認してください。"
+				},
+				"pages": {
+					"goNoGo": {
+						"title": "Go/No-Goの基準",
+						"boundary": "このプロジェクトの目的",
+						"boundaryStarter": "このプロジェクトは導入作業を調整します。システム自体はそのシステムのツールで設定し、在庫、受注、出荷はそのシステムに残ります。",
+						"criteria": "基準",
+						"whoDecides": "判断する人",
+						"whoDecidesStarter": "Go/No-Goを判断する人と、集まるタイミングを記載してください。"
+					},
+					"rollback": {
+						"title": "ロールバックの判断基準と判断者",
+						"triggers": "判断基準",
+						"triggersStarter": "本稼働の前に、ロールバックする条件を書き出しておきます。たとえば、出荷が締め切りに間に合わない、ERPとの在庫不一致、連携の失敗など。",
+						"owner": "判断者",
+						"ownerStarter": "ロールバックは指名された1人が判断し、シフトごとに指名された代理を置きます。",
+						"steps": "ロールバックの方法"
+					},
+					"cutover": {
+						"title": "切り替えランブック",
+						"freeze": "凍結日",
+						"freezeStarter": "マスターデータと設定を変更できる最終日。",
+						"itSteps": "システムの手順",
+						"itStepsStarter": "データを移行し、すべての連携、プリンター、スキャナーを確認してから、システムの準備完了を確認します。",
+						"opsSteps": "現場の手順",
+						"opsStepsStarter": "旧システムでの最終取引、最終棚卸、在庫の取り込みとERPとの照合、全シフトへの説明。",
+						"communication": "連絡",
+						"communicationStarter": "運送会社、荷主、顧客に、何がいつ変わるかを伝えます。"
+					},
+					"training": {
+						"title": "役割別の教育計画",
+						"byRole": "役割別",
+						"byRoleStarter": "役割ごとに、何を、いつ学び、だれが教えるか。直前に1回だけではなく、複数回に分けて計画してください。",
+						"superUsers": "スーパーユーザー",
+						"superUsersStarter": "本稼働とハイパーケアの期間中、すべてのシフトに教育を受けたスーパーユーザーを少なくとも1人配置します。"
+					}
+				},
+				"recurring": {
+					"steering": "週次のステアリング会議",
+					"steeringDescription": "計画に対する進捗、重大度別の未解決の不具合、リスク、必要な決定事項。",
+					"standUp": "ハイパーケア朝会",
+					"standUpDescription": "エリア別の未解決のハイパーケア課題、計画に対する出荷実績、今日中に判断が必要なこと。"
+				},
+				"samples": {
+					"workshops": "業務プロセス設計ワークショップ",
+					"processMaps": "入荷、ピッキング、出荷のフローを図にする",
+					"erpInterface": "ERPインターフェースを構築する",
+					"printers": "ラベルプリンターとスキャナーを設定する",
+					"testReceiving": "事前出荷通知に基づいて入荷する",
+					"testPicking": "複数明細の注文をピッキングする",
+					"testShipping": "出荷して運送会社のラベルを印刷する",
+					"defect": "ピッキングリストが2回印刷される",
+					"defectDescription": "複数明細の注文のテスト中に発見。再現手順はサブタスクにあります。",
+					"mockConversion": "データ移行のリハーサル",
+					"mockConversionDescription": "品目、ロケーション、在庫をテストシステムに取り込み、合計を照合します。",
+					"superUsers": "スーパーユーザーを教育する",
+					"floorTraining": "全シフトを教育する",
+					"risk": "冷凍通路でのスキャナーの電波カバー範囲",
+					"decision": "1つのゾーンから始め、その後ほかを追加する",
+					"decisionDescription": "少量から段階的に始めることで、全面稼働の前に習熟できます。",
+					"freeze": "マスターデータと設定を凍結する",
+					"goNoGo": "Go/No-Goの判断",
+					"goNoGoDescription": "Go/No-Goの基準ページを確認してください。未解決のS1とS2の不具合は、この判断をブロックします。",
+					"finalCount": "旧システムでの最終棚卸",
+					"reconcile": "在庫を取り込みERPと照合する",
+					"goLive": "本稼働"
+				}
+			},
+			"corrective-actions": {
+				"projectDescription": "恒久的な対策が必要な問題ごとに1件の案件: 顧客からの苦情、繰り返す不適合、監査の指摘事項、サプライヤーの問題。「参照」には不適合、苦情、または部品番号をリンクしてください。",
+				"statuses": {
+					"raised": "起票",
+					"containment": "封じ込め",
+					"rootCause": "根本原因",
+					"correctiveAction": "是正処置",
+					"preventRecurrence": "再発防止",
+					"effectivenessCheck": "有効性確認",
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"customer8d": "顧客8D"
+				},
+				"fields": {
+					"causeCategory": "根本原因の分類",
+					"effectiveness": "有効性",
+					"reference": "参照"
+				},
+				"options": {
+					"source": {
+						"nonconformance": "不適合",
+						"complaint": "顧客からの苦情",
+						"internalAudit": "内部監査",
+						"externalAudit": "外部監査",
+						"trend": "傾向"
+					},
+					"cause": {
+						"people": "人",
+						"machine": "機械",
+						"method": "方法",
+						"material": "材料",
+						"measurement": "測定",
+						"environment": "環境"
+					},
+					"effectiveness": {
+						"notChecked": "未確認",
+						"effective": "有効",
+						"notEffective": "効果なし"
+					}
+				},
+				"views": {
+					"board": "是正処置ボード",
+					"bySource": "発生源別",
+					"bySourceDescription": "すべての案件を発生源ごとにまとめ、繰り返し現れる発生源を見つけます。",
+					"effectivenessChecks": "有効性確認",
+					"effectivenessChecksDescription": "対策の効果の証明を待っている案件を、確認の期日に表示します。"
+				},
+				"taskTemplates": {
+					"eightD": {
+						"name": "8D調査",
+						"titlePattern": "8D: {title}",
+						"description": "**問題を一文で**\n\n\n**何が、どこで、いつ、どれだけ**\n\n\n**実施済みの封じ込め**\n\n- [ ] 疑わしい在庫を見つけて保留した\n- [ ] 影響がある場合は顧客に伝えた\n\n**根本原因**\n\n\n**対策と、その効果を証明した方法**\n\n\n**再発しないように変えること**\n\n"
+					},
+					"quick": {
+						"name": "簡易是正処置",
+						"description": "原因が明らかで、範囲が限られた小さな問題向けです。原因が不明な場合、顧客が関係する場合、または以前にも発生した場合は8D調査を使ってください。"
+					}
+				},
+				"subtasks": {
+					"d0": "D0: 計画と緊急対応",
+					"d1": "D1: チームを編成する",
+					"d2": "D2: データで問題を記述する",
+					"d3": "D3: 問題を封じ込める",
+					"d4": "D4: 根本原因を突き止める",
+					"d5": "D5: 対策を選び、効果を証明する",
+					"d6": "D6: 対策を実施する",
+					"d7": "D7: 再発しないように仕組みを変える",
+					"d8": "D8: チームをねぎらう",
+					"contain": "問題を封じ込める",
+					"findCause": "原因を突き止める",
+					"fix": "修正する",
+					"checkItWorked": "対策の効果を確認する"
+				},
+				"rules": {
+					"customer8d": "顧客8D: 1日以内に封じ込め",
+					"confirmContainment": "封じ込めを顧客に確認する",
+					"customer8dMessage": "{{task.key}} は顧客8Dです。封じ込めの期限は明日です。",
+					"preventRecurrence": "再発防止: 文書を更新",
+					"updatePfmea": "工程FMEAを更新する",
+					"updateControlPlan": "コントロールプランを更新する",
+					"updateInstruction": "作業指示書を更新し、再教育する",
+					"checkSimilar": "類似の製品とラインを確認する",
+					"effectivenessCheck": "30日後に有効性確認",
+					"effectivenessComment": "有効性確認の期限は {{task.dueDate}} です。問題が再発していないことを示すデータを添付してから、「有効性」を設定してください。",
+					"noCloseWithoutCheck": "対策が確認される前にクローズしない",
+					"reopenedComment": "再オープンしました: 有効性が確認されていません。データで対策の効果が示されたら、「有効性」を「有効」に設定してください。",
+					"overdue": "案件が遅れたら担当者とリーダーに通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"pages": {
+					"howWeRun": {
+						"title": "8Dの進め方",
+						"whenToOpen": "案件を起票するとき",
+						"whenToOpenStarter": "顧客からの苦情、繰り返す不適合、監査の指摘事項、安全上の問題、サプライヤーの問題で、恒久的な対策が必要なもの。原因が明らかな単発の問題には簡易是正処置を使えます。",
+						"stages": "各段階",
+						"stagesStarter": "起票 → 封じ込め（D0〜D3） → 根本原因（D4） → 是正処置（D5〜D6） → 再発防止（D7） → 有効性確認 → クローズ済み（D8）。",
+						"closing": "案件のクローズ",
+						"closingStarter": "「有効性」が「有効」になり、データが添付されたときにだけクローズしてください。それがないままクローズされた案件は「根本原因」に戻ります。"
+					},
+					"tools": {
+						"title": "根本原因分析のツール",
+						"fiveWhys": "なぜなぜ5回",
+						"fiveWhysStarter": "問題がなぜ起きたかを問い、さらにそれがなぜ起きたかを問い、修正できる原因にたどり着くまで続けます。各回答の根拠を書き残してください。",
+						"isIsNot": "Is / Is not 分析",
+						"isIsNotStarter": "何が、どこで、いつ、どれだけ: 問題であるものと、問題であり得るがそうではないもの。その違いが原因を指し示します。",
+						"causeMap": "原因マップ",
+						"causeMapStarter": "「原因マップ」ホワイトボードを使って、人、機械、方法、材料、測定、環境の観点から考えられる原因を集めます。"
+					}
+				},
+				"pageTemplates": {
+					"report": {
+						"name": "8Dレポート",
+						"problemStarter": "何が、どこで、いつ、どれだけ、どのように見つかったか:"
+					}
+				},
+				"boards": {
+					"causeMap": "原因マップ"
+				},
+				"recurring": {
+					"monthlyReview": "月次の是正処置レビュー",
+					"monthlyReviewDescription": "- [ ] 未完了の案件とその期限を確認する\n- [ ] 期限が来た有効性確認をチェックする\n- [ ] 止まっている案件をエスカレーションする",
+					"trendReview": "四半期の不適合傾向レビュー",
+					"trendReviewDescription": "- [ ] 繰り返し現れる発生源と根本原因の分類を確認する\n- [ ] 恒久的な対策が必要な傾向には案件を起票する"
+				},
+				"samples": {
+					"harness": "ワイヤーハーネス4471のコネクターのゆるみ",
+					"harnessDescription": "顧客が受入検査で、コネクターがゆるんだハーネスを3本見つけました。封じ込めが確認されるまで、ロット4471-22〜4471-24のハーネスをすべて保留してください。",
+					"harnessReference": "苦情 2026-118、部品 4471-B",
+					"burrs": "ライン2の機械加工ブラケットにバリ",
+					"burrsReference": "NCR 0412",
+					"coating": "サプライヤーのコーティングが図面の許容値より薄い",
+					"misprints": "梱包でのラベル誤印刷、今四半期で3回目",
+					"misprintsDescription": "ラベルのテンプレートは2回修正されました。今回は、問題が再発しないようにラベルテンプレートの承認方法を変えてください。",
+					"torque": "治具のボルトが校正済みのレンチで確認されていない",
+					"scratches": "出荷後のパネルの傷"
+				}
+			},
+			"nonconformance": {
+				"projectDescription": "不適合の部品、ロット、納入ごとに1件のタスク。在庫数量と計上はERPやWMSに残り、このプロジェクトは決定内容とその決定者を追跡します。",
+				"statuses": {
+					"reported": "報告済み",
+					"contained": "封じ込め済み",
+					"materialReview": "材料審査",
+					"disposition": "処置決定中",
+					"void": "無効"
+				},
+				"labels": {
+					"incoming": "受入",
+					"customerReturn": "顧客返品"
+				},
+				"fields": {
+					"partAndLot": "部品とロット",
+					"defectType": "欠陥の種類",
+					"disposition": "処置",
+					"quantityHeld": "保留数量"
+				},
+				"options": {
+					"defect": {
+						"dimensional": "寸法",
+						"cosmetic": "外観",
+						"material": "材料",
+						"functional": "機能",
+						"documentation": "文書",
+						"packaging": "梱包"
+					},
+					"disposition": {
+						"notDecided": "未決定",
+						"useAsIs": "特別採用",
+						"rework": "手直し",
+						"repair": "修理",
+						"returnToSupplier": "サプライヤーに返品",
+						"scrap": "廃棄",
+						"regrade": "格下げ"
+					}
+				},
+				"views": {
+					"board": "不適合ボード",
+					"materialReview": "材料審査の待ち行列",
+					"materialReviewDescription": "材料審査会議を待っている報告。重大なものから表示します。",
+					"defectsByType": "種類別の欠陥",
+					"defectsByTypeDescription": "すべての報告を欠陥の種類ごとにまとめます。パレート図にするには、アナリティクスで「欠陥の種類」をグラフにしてください。",
+					"heldStock": "保留在庫",
+					"heldStockDescription": "保留中の部品、ロット、数量のある未完了の報告。"
+				},
+				"taskTemplates": {
+					"report": {
+						"name": "不適合報告",
+						"titlePattern": "NCR: {title}",
+						"description": "**何が問題か**\n\n\n**要求事項（図面、仕様書、または規格）**\n\n\n**発見場所**\n\n\n**封じ込め**\n\n- [ ] 疑わしい在庫にタグを付けて保留エリアに移動した\n- [ ] 仕掛品と完成品在庫を確認した"
+					},
+					"incoming": {
+						"name": "受入材料の問題",
+						"titlePattern": "受入: {title}",
+						"description": "受入検査に不合格となった納入品向けです。発注書と納品書を記録してください。"
+					}
+				},
+				"subtasks": {
+					"holdLot": "ロットを保留してタグを付ける",
+					"tellPurchasing": "購買部門に伝える",
+					"askSupplier": "サプライヤーに回答を求める"
+				},
+				"rules": {
+					"critical": "重大な欠陥: 1日以内に隔離",
+					"quarantine": "疑わしい在庫をすべて隔離し、タグを付ける",
+					"criticalMessage": "重大な不適合 {{task.key}}: {{task.title}}",
+					"engineeringApproval": "特別採用または修理には承認の記録が必要",
+					"recordApproval": "技術部門の承認を記録した（氏名、日付、理由）",
+					"approvalMessage": "{{task.key}} の処置には技術部門の承認が必要です。",
+					"supplierReturn": "サプライヤーに返品: 是正処置を求める",
+					"supplierRequest": "サプライヤーへの是正処置要求を発行する",
+					"repeat": "問題の再発: 是正処置を起票",
+					"repeatComment": "この問題は以前にも発生しています。是正処置プロジェクトで案件を起票し、ここにリンクしてください。",
+					"repeatMessage": "{{task.key}} は繰り返し発生している不適合です。",
+					"overdue": "報告が遅れたら担当者に通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"form": {
+					"title": "不適合部品を報告",
+					"intro": "要求を満たさない部品、材料、納入品を見つけましたか？タグを付けて保留エリアに移動してから、ここで知らせてください。アカウントは不要です。",
+					"confirmation": "ありがとうございます。品質部門が1営業日以内に報告を確認します。"
+				},
+				"pages": {
+					"howToReport": {
+						"title": "不適合材料の報告とタグ付けの方法",
+						"tagIt": "1. 止めてタグを付ける",
+						"tagItStarter": "部品、容器、またはパレットに保留タグを付け、保留エリアに移動します。処置で許可されるまで、タグ付きの在庫を工程の流れに戻さないでください。",
+						"reportIt": "2. 報告する",
+						"reportItStarter": "リクエストフォームを使ってください: 部品とロット、何が問題か、どこで見つけたか、保留数量。写真があると役立つので、タスクに添付してください。",
+						"nextStarter": "品質部門が封じ込め、材料審査で処置を決め、その処置を実施してクローズします。"
+					},
+					"dispositions": {
+						"title": "どの処置をだれが承認できるか",
+						"matrix": "承認マトリクス",
+						"matrixStarter": "図面どおりへの手直し: 品質 · 修理、特別採用、格下げ: 技術と品質 · サプライヤーに返品: 品質と購買 · 廃棄: 品質、上限を超える場合は経理も",
+						"recording": "決定の記録",
+						"recordingStarter": "報告をクローズする前に、承認したのはだれか、いつ、なぜかを承認のサブタスクに書いてください。"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "週次の材料審査会議",
+					"weeklyReviewDescription": "- [ ] 材料審査の待ち行列を確認する\n- [ ] 各報告の処置を決める\n- [ ] 1週間以上待っている保留在庫を確認する"
+				},
+				"samples": {
+					"bore": "ハウジングの穴径が大きすぎる",
+					"boreDescription": "工程30の後の工程内検査で発見。ゲージは確認済みで、校正期限内です。",
+					"borePart": "ハウジング 2210-C、ロット 26-0412",
+					"resin": "納入時に樹脂袋が破損し濡れていた",
+					"resinPart": "樹脂 PA66、ロット 7781",
+					"paint": "カバーパネルの塗装のたれ",
+					"paintPart": "カバー 118、ロット 26-0398",
+					"return": "顧客返品: スイッチがクリックしない",
+					"returnPart": "スイッチアセンブリ 55-A、ロット 26-0350",
+					"cert": "棒材のミルシートがない",
+					"certPart": "棒材 42CrMo4、ヒート 9921"
+				}
+			},
+			"engineering-change": {
+				"projectDescription": "設計変更ごとに1件のタスクで、依頼から適用日まで管理します。リリース済みの改訂版と部品表はPLMやERPに残り、このプロジェクトは決定、作業、通知した相手を追跡します。",
+				"statuses": {
+					"deferred": "延期",
+					"classifying": "分類中",
+					"impactReview": "影響審査",
+					"changeBoard": "変更審査会",
+					"implementing": "実施中",
+					"released": "リリース済み",
+					"effective": "適用中",
+					"rejected": "不採用"
+				},
+				"labels": {
+					"temporaryDeviation": "一時的な逸脱"
+				},
+				"fields": {
+					"reason": "変更理由",
+					"changeClass": "変更区分",
+					"effectivity": "適用時期",
+					"oldStock": "旧在庫",
+					"affectedItems": "対象品目"
+				},
+				"options": {
+					"reason": {
+						"quality": "品質問題",
+						"customer": "顧客からの依頼",
+						"regulatory": "規制",
+						"obsolescence": "サプライヤーまたは廃番部品",
+						"improvement": "設計改善"
+					},
+					"changeClass": {
+						"customerNotifiable": "顧客への通知が必要"
+					},
+					"effectivity": {
+						"onDate": "指定日",
+						"fromSerial": "シリアル番号から",
+						"fromLot": "ロットから",
+						"useUpOldStock": "旧在庫を使い切ったら",
+						"immediately": "即時"
+					},
+					"oldStock": {
+						"useUp": "使い切る",
+						"rework": "手直し",
+						"scrap": "廃棄",
+						"returnToSupplier": "サプライヤーに返品"
+					}
+				},
+				"views": {
+					"board": "変更審査ボード",
+					"waitingForBoard": "審査会待ち",
+					"waitingForBoardDescription": "次回の変更審査会の議題に載っている変更を、区分ごとにまとめます。",
+					"cutInCalendar": "切り替えカレンダー",
+					"cutInCalendarDescription": "実施中またはリリース済みの変更を、切り替え日に表示します。",
+					"changeLog": "変更履歴",
+					"changeLogDescription": "すべての変更を、理由、区分、適用時期、対象品目とともに表示します。"
+				},
+				"taskTemplates": {
+					"request": {
+						"name": "設計変更依頼",
+						"titlePattern": "変更: {title}",
+						"description": "**変更内容**\n\n\n**理由**\n\n\n**対象品目（部品番号、変更前の版 → 変更後の版）**\n\n\n**影響**\n\n- [ ] コスト\n- [ ] 金型と治具\n- [ ] 手持ち在庫と発注残\n- [ ] サプライヤー\n- [ ] 顧客の承認が必要\n- [ ] 安全と規制"
+					},
+					"deviation": {
+						"name": "一時的な逸脱",
+						"titlePattern": "逸脱: {title}",
+						"description": "期間または数量を限定して、図面と異なる製造を認めるものです。対象となる数量、ロット、または終了日と、許容できる理由を記載してください。"
+					}
+				},
+				"rules": {
+					"classify": "新しい依頼: 分類する",
+					"classifyTask": "変更を分類し、審査会での審査が必要かを判断する",
+					"boardDecision": "重大な変更には審査会の決定の記録が必要",
+					"recordDecision": "審査会の決定と承認者を記録する",
+					"boardMessage": "{{task.key}} は変更審査会の議題に載っています。",
+					"implementation": "実施中: 変更が影響するものをすべて更新",
+					"updateDrawing": "図面を更新する",
+					"updateBom": "部品表を更新する",
+					"updateRouting": "工程順序を更新する",
+					"updateInstruction": "作業指示書を更新する",
+					"updateControlPlan": "コントロールプランと工程FMEAを更新する",
+					"tellSuppliers": "影響を受けるサプライヤーに伝える",
+					"markOldStock": "旧在庫に表示するか移動する",
+					"trainOperators": "作業者を教育する",
+					"customerApproval": "リリース前に顧客の承認が必要",
+					"attachApproval": "リリース前に顧客の承認を添付する",
+					"released": "リリース済み: 変更通知を送る",
+					"noticeComment": "変更通知: {{task.dueDate}} から、製造、購買、品質、倉庫は新しい版で製造、購買、保管します。",
+					"noticeMessage": "{{task.key}} {{task.title}} がリリースされました。",
+					"emergency": "緊急の変更は急ぎで対応"
+				},
+				"form": {
+					"title": "設計変更を依頼",
+					"intro": "何を、なぜ変更すべきか、どの部品番号に影響するかを記載してください。技術部門がすべての依頼を1週間以内に分類します。",
+					"confirmation": "ありがとうございます。技術部門が依頼を分類し、今後の流れをお知らせします。"
+				},
+				"pages": {
+					"classification": {
+						"title": "変更区分のガイド",
+						"minor": "軽微",
+						"minorStarter": "はめ合い、形状、機能、安全、顧客に影響しない。審査会を経ずに技術部門が承認します。",
+						"major": "重大",
+						"majorStarter": "はめ合い、形状、機能、コスト、金型、在庫、サプライヤーに影響する。変更審査会が決定します。",
+						"customer": "顧客への通知が必要",
+						"customerStarter": "顧客との契約で顧客の承認が必要とされているもの。リリース前に書面で得てください。",
+						"effectivity": "適用時期の選び方",
+						"effectivityStarter": "変更がいつ適用されるかを示します: 指定日、シリアル番号またはロットから、旧在庫を使い切ったら、または即時。タスクの期限を切り替え日に設定してください。"
+					},
+					"charter": {
+						"title": "変更審査会の規程と承認マトリクス",
+						"members": "メンバー",
+						"membersStarter": "技術、品質、製造、購買、生産計画。それぞれに代理を指名してください。",
+						"matrix": "だれが何を承認するか",
+						"matrixStarter": "軽微: 技術部門 · 重大: 変更審査会 · 顧客への通知が必要: 変更審査会と顧客 · 緊急: 技術部門と品質部門がすぐに、審査会は次回の会議で",
+						"meeting": "会議",
+						"meetingStarter": "毎週、「審査会待ち」ビューを議題として使います。"
+					},
+					"distribution": {
+						"title": "変更通知の配布先リスト",
+						"who": "変更通知を受け取る人",
+						"whoStarter": "製造 · 購買 · 品質 · 倉庫 · 生産計画 · カスタマーサービス · 影響を受けるサプライヤー"
+					}
+				},
+				"boards": {
+					"process": "変更プロセス"
+				},
+				"recurring": {
+					"boardMeeting": "週次の変更審査会",
+					"boardMeetingDescription": "- [ ] 「審査会待ち」ビューを確認する\n- [ ] 各決定と承認者を記録する\n- [ ] 今週切り替わる変更を確認する"
+				},
+				"samples": {
+					"bracket": "割れを防ぐためにブラケットの肉厚を増やす",
+					"bracketDescription": "市場からの返品で曲げ部に割れが見つかっています。提案: 肉厚を2.0 mmから2.5 mmに変更し、新しい曲げ型を使う。",
+					"bracketItems": "BR-2201 版C → 版D",
+					"fastener": "サイドカバーの廃番ファスナーを置き換える",
+					"fastenerItems": "FS-0880 → FS-0912",
+					"label": "顧客から依頼された新しいラベルレイアウト",
+					"guard": "駆動ベルトにガードを追加する",
+					"packaging": "ハウジング用に通い箱へ切り替える"
+				}
+			},
+			"product-launch": {
+				"projectDescription": "製品立ち上げごとに1つのプロジェクト。フェーズはモジュール、ゲートはタイムライン上のマイルストーンで、すべての成果物は証拠をリンクしたタスクです。",
+				"anchor": {
+					"label": "立ち上げ日",
+					"hint": "量産の開始日です。サンプル計画のゲートと成果物は、この日付から逆算されます。"
+				},
+				"modules": {
+					"preparation": "準備",
+					"plan": "1 計画と定義",
+					"design": "2 製品設計",
+					"process": "3 工程設計",
+					"validation": "4 製品と工程の妥当性確認",
+					"launch": "5 立ち上げとフィードバック"
+				},
+				"statuses": {
+					"customerReview": "顧客レビュー中",
+					"notApplicable": "対象外"
+				},
+				"labels": {
+					"gate": "ゲート",
+					"safetyCharacteristic": "安全特性"
+				},
+				"fields": {
+					"deliverable": "成果物",
+					"partRevision": "部品と版",
+					"gateDecision": "ゲートの判定",
+					"ppapLevel": "PPAPレベル",
+					"evidence": "証拠のリンク"
+				},
+				"options": {
+					"deliverable": {
+						"dfmea": "設計FMEA",
+						"designVerification": "設計検証",
+						"specialCharacteristics": "特殊特性",
+						"processFlow": "工程フロー",
+						"pfmea": "工程FMEA",
+						"controlPlan": "コントロールプラン",
+						"msa": "測定システム解析",
+						"capability": "工程能力調査",
+						"packaging": "梱包",
+						"ppap": "部品承認パッケージ（PPAP）",
+						"firstArticle": "初品検査",
+						"runAtRate": "量産レート確認"
+					},
+					"gate": {
+						"pending": "保留中",
+						"go": "通過",
+						"goConditions": "条件付き通過",
+						"recycle": "やり直し",
+						"stop": "中止"
+					},
+					"level": {
+						"one": "レベル1",
+						"two": "レベル2",
+						"three": "レベル3",
+						"four": "レベル4",
+						"five": "レベル5"
+					}
+				},
+				"views": {
+					"timeline": "立ち上げタイムライン",
+					"timelineDescription": "ゲートと成果物をフェーズごとにタイムライン上に表示します。",
+					"byPhase": "フェーズ別の成果物",
+					"byPhaseDescription": "すべての成果物を、部品の版と証拠のリンクとともにフェーズごとに表示します。",
+					"inCustomerReview": "顧客レビュー中",
+					"gateCalendar": "ゲートカレンダー",
+					"gateCalendarDescription": "今後のゲートレビュー。"
+				},
+				"taskTemplates": {
+					"ppap": {
+						"name": "部品承認パッケージ（PPAP）",
+						"titlePattern": "部品承認: {title}",
+						"description": "要素ごとに1つのサブタスクがあります。顧客が求めていないものは不要としてクローズし、それぞれに証拠をリンクしてください。最初に提出レベルと顧客独自の要求事項を確認してください。"
+					},
+					"firstArticle": {
+						"name": "初品検査",
+						"titlePattern": "初品: {title}",
+						"description": "最初の量産部品を図面のすべての要求事項に照らして検査し、結果を記録します。バルーン付き図面と記入済みの様式を「証拠のリンク」にリンクしてください。"
+					},
+					"gateReview": {
+						"name": "ゲートレビュー",
+						"titlePattern": "ゲートレビュー: {title}",
+						"description": "**このゲートの基準**\n\n- [ ] このゲートまでに期限が来る成果物が承認されている\n- [ ] 未解決のリスクに担当者がいる\n- [ ] 予算とスケジュールがまだ守られている\n- [ ] 顧客の要求事項を満たしている\n\n**判定**: 通過、条件付き通過、やり直し、または中止。「ゲートの判定」を設定し、議事録を書いてください。"
+					}
+				},
+				"ppap": {
+					"designRecords": "設計記録",
+					"changeDocuments": "設計変更文書",
+					"customerApproval": "顧客の技術承認",
+					"dfmea": "設計FMEA",
+					"processFlow": "工程フロー図",
+					"pfmea": "工程FMEA",
+					"controlPlan": "コントロールプラン",
+					"msa": "測定システム解析の調査",
+					"dimensional": "寸法測定結果",
+					"materialTests": "材料試験と性能試験の結果",
+					"initialStudies": "初期工程調査",
+					"labDocs": "認定試験所の文書",
+					"appearance": "外観承認",
+					"sampleParts": "量産試作部品",
+					"masterSample": "限度見本",
+					"checkingAids": "検査治具",
+					"customerRequirements": "顧客固有の要求事項",
+					"warrant": "部品提出保証書"
+				},
+				"firstArticle": {
+					"balloon": "図面にバルーンを付ける",
+					"partAccountability": "部品番号の説明責任",
+					"productAccountability": "製品の説明責任: 材料、特殊工程、試験",
+					"characteristics": "特性の説明責任: すべての要求事項を測定する",
+					"certificates": "材料と特殊工程の証明書を集める",
+					"functionalTests": "機能試験を実施する",
+					"dispositions": "不適合の特性があれば処置を決める"
+				},
+				"rules": {
+					"customerReview": "顧客レビュー: 10日以内に回答期限",
+					"customerReviewComment": "顧客に送付しました。回答期限は {{task.dueDate}} です。",
+					"late": "成果物が遅れたら担当者とリーダーに通知",
+					"lateMessage": "{{task.key}} {{task.title}} が遅れており、立ち上げ日がずれる可能性があります。",
+					"conditions": "条件付き通過: 各条件を追跡",
+					"trackConditions": "各条件を個別のタスクとして追跡する",
+					"gateMinutes": "ゲートには議事録を残す",
+					"writeMinutes": "ゲートの議事録を書く"
+				},
+				"pages": {
+					"charter": {
+						"title": "立ち上げ憲章",
+						"customer": "顧客とその要求事項",
+						"customerStarter": "顧客がだれか、部品番号、数量、顧客固有の要求事項。",
+						"timelineStarter": "立ち上げ日、ゲートの日程、顧客独自のマイルストーン。"
+					},
+					"gates": {
+						"title": "ゲートの基準",
+						"g0": "ゲート0: 立ち上げ承認",
+						"g0Starter": "事業計画、チーム、日程計画が合意されている。",
+						"g1": "ゲート1: 計画とコンセプトの承認",
+						"g1Starter": "要求事項、目標、暫定部品表が合意されている。",
+						"g2": "ゲート2: 設計凍結",
+						"g2Starter": "設計FMEAが完了し、特殊特性が合意され、図面がリリースされている。",
+						"g3": "ゲート3: 工程準備完了",
+						"g3Starter": "工程フロー、工程FMEA、量産試作コントロールプランが完了し、金型が発注されている。",
+						"g4": "ゲート4: 立ち上げ準備完了",
+						"g4Starter": "部品承認が得られ、量産レート確認に合格し、量産コントロールプランが整っている。",
+						"g5": "ゲート5: 立ち上げレビュー",
+						"g5Starter": "量産開始後の数か月を振り返り、未解決の問題をクローズし、教訓を書き残している。"
+					},
+					"lessons": {
+						"title": "教訓"
+					}
+				},
+				"pageTemplates": {
+					"minutes": {
+						"name": "ゲートレビュー議事録",
+						"attendees": "出席者",
+						"criteria": "確認した基準",
+						"decision": "判定",
+						"decisionStarter": "通過 · 条件付き通過 · やり直し · 中止",
+						"conditions": "条件と担当者"
+					}
+				},
+				"recurring": {
+					"teamMeeting": "週次の立ち上げチーム会議",
+					"teamMeetingDescription": "- [ ] 遅れている成果物とリスクのある成果物を確認する\n- [ ] 次のゲートの基準を確認する\n- [ ] 週次の報告内容を合意する"
+				},
+				"samples": {
+					"g0": "ゲート0: 立ち上げ承認",
+					"charter": "立ち上げ憲章と日程計画を作成する",
+					"g1": "ゲート1: 計画とコンセプトの承認",
+					"dfmea": "ハウジングの設計FMEA",
+					"housingRevision": "ハウジング 3300、版A",
+					"special": "顧客と特殊特性を合意する",
+					"g2": "ゲート2: 設計凍結",
+					"pfmea": "成形と組立の工程FMEA",
+					"controlPlan": "量産試作コントロールプラン",
+					"g3": "ゲート3: 工程準備完了",
+					"msa": "重要寸法のゲージ調査",
+					"firstArticle": "金型T1部品の初品検査",
+					"ppap": "顧客への部品承認パッケージ",
+					"runAtRate": "量産ラインでの量産レート確認",
+					"g4": "ゲート4: 立ち上げ準備完了",
+					"g5": "ゲート5: 立ち上げレビュー"
+				}
+			},
+			"maintenance": {
+				"projectDescription": "1件の作業ごとに1つのタスク: 故障、修理依頼、または計画保全の巡回。このボードで足りなくなったら、設備履歴、予備品在庫、メーターに基づく保全は保全システムで管理してください。",
+				"statuses": {
+					"waitingOnParts": "部品・業者待ち",
+					"wontFix": "対応しない"
+				},
+				"labels": {
+					"breakdown": "故障",
+					"planned": "計画",
+					"contractor": "外部業者"
+				},
+				"fields": {
+					"assetOrArea": "設備またはエリア",
+					"problemType": "問題の種類",
+					"productionStopped": "生産停止",
+					"downtimeMinutes": "停止時間（分）",
+					"partsUsed": "使用部品"
+				},
+				"options": {
+					"problem": {
+						"mechanical": "機械",
+						"electrical": "電気",
+						"fluidPower": "油圧・空圧",
+						"controls": "制御",
+						"battery": "バッテリー・充電器",
+						"door": "扉・ドックレベラー",
+						"building": "建物と設備"
+					}
+				},
+				"views": {
+					"lineDown": "現在停止中のライン",
+					"lineDownDescription": "まだ未完了の緊急作業: 停止したラインと安全上の問題。",
+					"planned": "計画保全",
+					"plannedDescription": "計画巡回と作業を期日に表示します。",
+					"assetHistory": "設備履歴",
+					"assetHistoryDescription": "すべての作業を設備またはエリア別に、問題の種類、停止時間、使用部品とともに表示します。"
+				},
+				"taskTemplates": {
+					"breakdown": {
+						"name": "故障修理",
+						"titlePattern": "故障: {title}",
+						"description": "**設備またはエリア**\n\n\n**発生した内容**\n\n\n**生産は停止していますか？** 「生産停止」を設定し、再稼働したら停止時間（分）を記録してください。"
+					},
+					"plannedJob": {
+						"name": "計画保全作業",
+						"titlePattern": "計画: {title}",
+						"description": "期限日から毎月、稼働日に繰り返す作業で、毎回チェックリストがリセットされます。頻度を変える場合は、タスクの繰り返し設定を変更してください。"
+					},
+					"truckDefect": {
+						"name": "車両点検の不合格",
+						"titlePattern": "車両の不具合: {title}",
+						"description": "毎日の車両点検で問題が見つかりました。資格を持つ人が修理するまで、車両を使用停止にしてタグを付けてください。\n\n- [ ] 車両に使用停止のタグを付けた\n- [ ] 修理した\n- [ ] 再使用前に確認した"
+					}
+				},
+				"subtasks": {
+					"makeSafe": "安全を確保してロックアウトする",
+					"diagnose": "故障箇所を見つける",
+					"repair": "修理",
+					"testAndHandBack": "テストして生産に引き渡す",
+					"recordPartsAndDowntime": "使用部品と停止時間（分）を記録する",
+					"isolate": "遮断してロックアウトする",
+					"doTheJob": "作業を行う",
+					"recordFindings": "見つかったことと使用部品を記録する",
+					"clean": "清掃",
+					"inspect": "摩耗、漏れ、ゆるみを点検する",
+					"lubricate": "給油",
+					"reportProblems": "見つかったことは新しい依頼として報告する"
+				},
+				"rules": {
+					"productionStopped": "生産停止: 緊急、本日期限",
+					"productionStoppedMessage": "生産停止: {{task.key}} {{task.title}}",
+					"safety": "安全上の問題: 緊急、本日期限",
+					"safetyMessage": "安全上の問題が報告されました: {{task.key}} {{task.title}}",
+					"high": "優先度高: 2日以内が期限",
+					"fiveWhys": "故障はなぜなぜ5回で締めくくる",
+					"writeFiveWhys": "生産が停止した場合は、簡単ななぜなぜ5回を書く",
+					"overdue": "作業が遅れたら技術者に通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"form": {
+					"title": "機械や建物の問題を報告",
+					"intro": "どの機械やエリアで、何が問題か、生産が停止しているかを教えてください。アカウントは不要です。緊急時は、まず安全を確保して保全リーダーに電話してください。",
+					"confirmation": "ありがとうございます。保全チームが報告を受け取りました。停止したラインと安全上の問題はすぐに確認します。"
+				},
+				"pages": {
+					"priorities": {
+						"title": "優先度と対応目標",
+						"targets": "対応目標",
+						"targetsStarter": "生産停止または安全上の問題: 当日、緊急 · 高: 2日以内 · 中: 1週間以内 · 低: 計画作業の合間に",
+						"reporting": "問題の報告方法",
+						"reportingStarter": "リクエストフォームを使うか、「故障修理」テンプレートでタスクを追加してください。設備やエリアは、現場の表示どおりの名前で記載してください。",
+						"whenToMove": "保全システムに移行するタイミング",
+						"whenToMoveStarter": "このボードは小規模から中規模の拠点に向いています。多くの技術者がオフラインで作業する場合や、予備品の在庫とコスト、メーターや状態に基づく保全、正式な記録として保管する完全な設備履歴が必要な場合は、保全管理システムに移行してください。"
+					},
+					"register": {
+						"title": "計画保全台帳",
+						"howToUse": "使い方",
+						"howToUseStarter": "計画作業ごとに1行。リマインドはボード上の繰り返しタスクが行い、このページでは計画全体をひと目で確認できます。",
+						"list": "計画作業",
+						"listStarter": "| 設備 | 作業 | 頻度 | 前回実施 | 次回期限 | 実施者 |\n| --- | --- | --- | --- | --- | --- |\n| ライン1 | 清掃・点検・給油 | 稼働日ごと | | | |\n| エアコンプレッサー | コンプレッサー点検 | 毎週 | | | |\n| バッテリー充電器 | 充電器点検 | 毎月 | | | |\n| ドックレベラー | 整備 | 3か月ごと | | | |\n| ラック | ラック点検 | 毎年 | | | |"
+					},
+					"lockout": {
+						"title": "まずロックアウト",
+						"notAPermit": "このボードは作業許可ではありません",
+						"notAPermitStarter": "このボード上のタスクが、通電中の設備での作業を許可することはなく、作業許可証にもなりません。すべての作業で、拠点のロックアウトと作業許可の手順に従ってください。",
+						"beforeWork": "作業を始める前に",
+						"beforeWorkStarter": "- [ ] エリアの責任者に伝える\n- [ ] すべてのエネルギー源を遮断してロックアウトする\n- [ ] 起動を試みて停止していることを確かめる\n- [ ] 作業が完了してから、ガードを戻し自分のロックを外す"
+					}
+				},
+				"recurring": {
+					"cilRound": "清掃・点検・給油の巡回",
+					"cilRoundDescription": "稼働日ごとの毎日の巡回です。各手順にチェックを入れ、見つかったことは新しい依頼として報告してください。",
+					"compressor": "週次のコンプレッサー点検",
+					"compressorDescription": "- [ ] ドレンを抜く\n- [ ] オイル量を確認する\n- [ ] 漏れの音がないか確認する\n- [ ] 稼働時間を記録する",
+					"compressorAsset": "エアコンプレッサー",
+					"chargers": "月次のバッテリー充電器点検",
+					"chargersDescription": "- [ ] ケーブルとプラグに損傷がないか確認する\n- [ ] 充電エリアに障害物がなく換気されているか確認する\n- [ ] 充電が持たないバッテリーを記録する",
+					"chargersAsset": "バッテリー充電エリア",
+					"dockLevellers": "四半期のドックレベラー整備",
+					"dockLevellersDescription": "業者を手配するか、資格があれば社内で行ってください。作業と部品をタスクに記録してください。",
+					"dockLevellersAsset": "ドックレベラー",
+					"racking": "年次のラック点検",
+					"rackingDescription": "有資格者によるパレットラックの全面点検です。損傷した支柱や梁は、緊急の安全依頼として報告してください。",
+					"rackingAsset": "パレットラック"
+				},
+				"samples": {
+					"press": "プレス4号機の油圧が低下",
+					"pressDescription": "プレスがサイクルの途中で停止しました。ホース継手から油が漏れています。",
+					"pressAsset": "プレス4号機",
+					"forklift": "フォークリフト07のブレーキが甘い",
+					"forkliftAsset": "フォークリフト07",
+					"door": "12番ドック扉が完全に閉まらない",
+					"doorAsset": "12番ドック扉",
+					"lights": "C通路の上の照明が2灯切れている",
+					"lightsAsset": "C通路",
+					"conveyor": "ライン2のコンベヤーモーターがトリップ",
+					"conveyorAsset": "ライン2のコンベヤー",
+					"conveyorParts": "モーター用コンタクター 1個"
+				}
+			},
+			"tier-meetings": {
+				"projectDescription": "階層別ミーティングで挙げられた問題ごとに1つのタスクと、毎日のミーティングそのもの。生産と倉庫の数値は各システムに残り、このボードは対策とその担当者を管理します。",
+				"statuses": {
+					"raised": "起票",
+					"waitingForHelp": "支援待ち",
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"tier1": "ティア1",
+					"tier2": "ティア2",
+					"tier3": "ティア3"
+				},
+				"fields": {
+					"category": "分類",
+					"lineOrArea": "ラインまたはエリア",
+					"helpFrom": "支援が必要な部門",
+					"countermeasure": "対策"
+				},
+				"options": {
+					"category": {
+						"safety": "安全",
+						"quality": "品質",
+						"delivery": "納期",
+						"cost": "コスト",
+						"people": "人"
+					},
+					"help": {
+						"maintenance": "保全",
+						"quality": "品質",
+						"engineering": "技術",
+						"planning": "生産計画",
+						"warehouse": "倉庫"
+					}
+				},
+				"views": {
+					"tierBoard": "ティアボード",
+					"tierBoardDescription": "未解決の問題をティアごとの列に、緊急のものから表示します。",
+					"escalated": "エスカレーション済み",
+					"escalatedDescription": "ティア2またはティア3に上がった未解決の問題を、古い順に表示します。",
+					"bySqdcp": "分類別",
+					"bySqdcpDescription": "すべての問題を安全、品質、納期、コスト、人でまとめ、エリア、支援できる部門、対策とともに表示します。",
+					"meetings": "ミーティング",
+					"meetingsDescription": "毎日の階層別ミーティング、シフト引き継ぎ、週次レビューを日付順に表示します。"
+				},
+				"taskTemplates": {
+					"issue": {
+						"name": "階層別ミーティングで挙げられた問題",
+						"titlePattern": "{title}",
+						"description": "**何が問題か？**\n\n\n**場所は？** 「ラインまたはエリア」と「分類」を設定してください。\n\n**何が必要か？** このティアで解決できない場合は「支援が必要な部門」を設定してください。\n\n**対策:** 解決したら、実施したことを書いてください。"
+					},
+					"handover": {
+						"name": "シフト引き継ぎ",
+						"titlePattern": "シフト引き継ぎ: {title}",
+						"description": "「シフト引き継ぎ」テンプレートから作ったページに引き継ぎを書き、ここにリンクして、退勤前に次のシフトリーダーに説明してください。"
+					}
+				},
+				"subtasks": {
+					"safety": "安全: 前回のミーティング以降のインシデント、ヒヤリハット、危険源",
+					"quality": "品質: 不良、保留、苦情",
+					"delivery": "納期: 計画に対する生産量または受注",
+					"cost": "コスト: 廃棄、停止時間、残業",
+					"people": "人: 出勤、代替要員、教育",
+					"actions": "未完了の対策を確認し、新しい問題を挙げる"
+				},
+				"rules": {
+					"dueTomorrow": "新しい問題の期限は翌日",
+					"toTier2": "1シフト以内に着手されない: ティア2へ移動",
+					"toTier2Comment": "1シフト以内にだれも着手しなかったため、ティア2に移動しました。",
+					"toTier2Message": "{{task.key}} {{task.title}} はティア2に移動しました: 1シフト以内にだれも着手しませんでした。",
+					"toTier3": "1日以内に着手されない: ティア3へ移動",
+					"toTier3Comment": "1日以内にだれも着手しなかったため、ティア3に移動しました。",
+					"toTier3Message": "{{task.key}} {{task.title}} はティア3に移動しました: 1日以内にだれも着手しませんでした。",
+					"urgentNotPickedUp": "1時間待たされた緊急の問題はリーダーに通知",
+					"urgentNotPickedUpMessage": "{{task.key}} {{task.title}} は緊急ですが、1時間だれも着手していません。",
+					"safety": "安全上の問題: 緊急、本日期限",
+					"safetyMessage": "安全上の問題が挙げられました: {{task.key}} {{task.title}}",
+					"handover": "平日の毎日14:00にシフト引き継ぎを作成",
+					"handoverTitle": "シフト引き継ぎ {{today}}",
+					"handoverDescription": "終了するシフトの引き継ぎを「シフト引き継ぎ」テンプレートから作ったページに書き、次のシフトリーダーに説明してください。このルールの時刻はシフト交代の時刻に合わせて変更し、シフトごとにコピーしてください。",
+					"overdue": "対策が遅れたら担当者とリーダーに通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"pages": {
+					"howWeMeet": {
+						"title": "階層別ミーティングの進め方",
+						"tiers": "ティアと時間",
+						"tiersStarter": "ティア1: 各ラインまたはゾーン、シフト開始時、10分 · ティア2: 部門またはバリューストリーム、ティア1の後、15分 · ティア3: 拠点のリーダー、午前中、15分 · 週次レビュー: 再発した問題とエスカレーション。小規模な拠点では2階層でもかまいません。",
+						"escalation": "問題が上がっていくしくみ",
+						"escalationStarter": "問題は「ティア1」ラベルを付けて挙げます。1シフト以内にだれも着手しなければティア2へ、1日たつとティア3へ移動し、そのたびにリーダーに通知されます。1時間待たされた緊急の問題は、リーダーと担当者に通知されます。エスカレーションまでの時間に合わせて、プロジェクトの自動化ルールの分数を変更してください。",
+						"screens": "壁掛けスクリーンと引き継ぎメモ",
+						"screensStarter": "ミーティング場所のスクリーンにティアボードを表示するには、「ウォールボード」でこのプロジェクトのウォールボードを作成し、「ティアボード」と「エスカレーション済み」のビューを追加してください。引き継ぎメモの下書きには、管理者がこのプロジェクトに「シフトの引き継ぎ」AIエージェントを追加できます。エージェントは記録された内容だけを報告し、共有する前に人が確認します。"
+					},
+					"measures": {
+						"title": "安全、品質、納期、コスト、人の指標",
+						"howToUse": "使い方",
+						"howToUseStarter": "ティアごとに各分類の指標を1〜2個、目標と数値の出どころとともに合意します。各ミーティングの冒頭で読み上げ、赤の指標の背後にある問題をタスクにします。",
+						"list": "指標",
+						"listStarter": "| 分類 | 指標 | 目標 | 出どころ | ティア |\n| --- | --- | --- | --- | --- |\n| 安全 | 前回のけがからの日数 | | | 1 |\n| 品質 | 今シフトの不良または保留 | | | 1 |\n| 納期 | 計画に対する生産量または受注 | | | 1 |\n| コスト | 廃棄と停止時間（分） | | | 2 |\n| 人 | 出勤と代替要員 | | | 2 |"
+					}
+				},
+				"pageTemplates": {
+					"handover": {
+						"name": "シフト引き継ぎ",
+						"output": "計画に対する生産量",
+						"safety": "安全: インシデント、ヒヤリハット、危険源",
+						"quality": "品質の保留と不良",
+						"equipment": "停止中または不調の設備",
+						"openIssues": "次のシフトへの未解決の問題",
+						"staffing": "人員の不足と代替",
+						"notes": "次のシフトへのメモ"
+					}
+				},
+				"recurring": {
+					"tier1": "ティア1ミーティング",
+					"tier1Description": "シフト開始時に、ラインまたはゾーンのボードの前で10分。指標を確認してから未解決の問題を確認し、新しい問題は「ティア1」ラベルを付けて挙げます。",
+					"tier2": "ティア2ミーティング",
+					"tier2Description": "部門またはバリューストリームのリーダーが、ティア1で解決できなかったことを確認し、担当者と支援を割り当てます。",
+					"tier3": "ティア3ミーティング",
+					"tier3Description": "拠点のリーダーがティア3にエスカレーションされた問題を確認し、障害を取り除きます。",
+					"weeklyReview": "エスカレーションと再発問題の週次レビュー",
+					"weeklyReviewDescription": "「分類別」ビューを見ます: 繰り返し起きていること、ティアが上がったものとその理由、効果のあった対策。"
+				},
+				"samples": {
+					"guard": "コンベヤー3のガードがゆるんでいる",
+					"guardDescription": "シフト開始時に発見。保全がガードを取り付け直すまで、エリアをテープで区切ってコンベヤーを稼働させています。",
+					"guardArea": "コンベヤー3",
+					"guardCountermeasure": "エリアをテープで区切った。ガードを取り付け直して確認予定",
+					"labels": "完成品パレット2枚に誤ったラベル",
+					"labelsArea": "梱包ライン2",
+					"shortShipped": "朝のウェーブで受注明細が40行不足",
+					"shortShippedDescription": "ウェーブのリリース前に、ピッキング棚への補充が行われていませんでした。",
+					"shortShippedArea": "ピッキングゾーンA",
+					"scrap": "プレスラインの廃棄率が3日連続で目標超過",
+					"scrapArea": "プレスライン",
+					"cover": "夜勤でリーチトラックの訓練済み代替要員がいない",
+					"coverArea": "夜勤",
+					"scanner": "シフト開始時にスキャナーのバッテリーが充電されていない",
+					"scannerArea": "出荷",
+					"scannerCountermeasure": "シフト終了時の作業に充電確認を追加"
+				}
+			},
+			"plant-shutdown": {
+				"projectDescription": "工場の停止工事、ターンアラウンド、設備の据え付けの計画と実行。各タスクは作業パッケージ、マイルストーン、試験、またはパンチリスト項目です。",
+				"anchor": {
+					"label": "停止工事の開始日",
+					"hint": "計画はこの日付から逆算されます。毎日の進捗確認は、この日から3週間行われます。"
+				},
+				"statuses": {
+					"waitingOnMaterial": "資材待ち",
+					"deferred": "延期"
+				},
+				"labels": {
+					"lateAddition": "追加作業",
+					"criticalPath": "クリティカルパス",
+					"longLead": "長納期",
+					"punchItem": "パンチ項目"
+				},
+				"fields": {
+					"workType": "作業の種類",
+					"discipline": "専門分野",
+					"equipment": "設備またはタグ",
+					"estimatedHours": "見積工数（時間）",
+					"permitNeeded": "作業許可が必要"
+				},
+				"options": {
+					"workType": {
+						"inspection": "点検",
+						"repair": "修理",
+						"replacement": "交換",
+						"tieIn": "プロジェクトの取り合い",
+						"statutory": "法定点検",
+						"cleaning": "清掃",
+						"commissioning": "試運転試験"
+					},
+					"discipline": {
+						"mechanical": "機械",
+						"electrical": "電気",
+						"controls": "計装と制御",
+						"civil": "土木・建築",
+						"process": "プロセス"
+					}
+				},
+				"modules": {
+					"scope": "範囲と作業パッケージ",
+					"scopeDescription": "作業を集め、確認し、承認します。範囲凍結のマイルストーンでこのフェーズを締めくくります。",
+					"procurement": "長納期品の調達",
+					"mobilisation": "協力会社と動員",
+					"preShutdown": "停止前",
+					"execution": "実行",
+					"startup": "立ち上げと試運転",
+					"startupDescription": "工場が再び稼働するまでの受入試験、試運転、パンチリスト。",
+					"review": "停止工事後の振り返り"
+				},
+				"views": {
+					"plan": "停止工事の計画",
+					"workPackages": "作業パッケージ",
+					"workPackagesDescription": "すべての作業を、設備、専門分野、工数、作業許可の要否とともに表示します。",
+					"lateAdditions": "追加作業",
+					"lateAdditionsDescription": "範囲凍結後に追加された作業と、それぞれの状況。",
+					"punchList": "パンチリスト",
+					"punchListDescription": "未完了のパンチリスト項目。カテゴリーAは立ち上げ前に修正が必要です。",
+					"criticalPath": "クリティカルパス"
+				},
+				"taskTemplates": {
+					"workPackage": {
+						"name": "作業パッケージ",
+						"titlePattern": "作業パッケージ: {title}",
+						"description": "1つの設備に対する1つの作業です。設備またはタグ、作業の種類、専門分野、見積工数を入力し、作業許可や縁切りが必要な場合は「作業許可が必要」にチェックを入れてください。"
+					},
+					"punchItem": {
+						"name": "パンチリスト項目",
+						"titlePattern": "パンチ: {title}",
+						"description": "試験や試運転で見つかった、まだ修正が必要なもの。タイトルの先頭にカテゴリーを付けてください:\n\n- **A**: 立ち上げ前に修正が必要\n- **B**: 引き渡し前に修正が必要\n- **C**: 後で修正してよい"
+					},
+					"acceptanceTest": {
+						"name": "受入試験（FATまたはSAT）",
+						"titlePattern": "試験: {title}",
+						"description": "工場受入試験、現地受入試験、または試運転確認です。試験手順書を添付し、結果を記録してください。見つかった問題はすべてパンチリスト項目にします。"
+					}
+				},
+				"subtasks": {
+					"scopeAndMethod": "範囲と方法を書く",
+					"materials": "部品と資材を挙げる",
+					"permitsAndIsolations": "必要な作業許可と縁切りを挙げる",
+					"hoursAndCrew": "工数と作業員を見積もる",
+					"approvedForScope": "停止工事の範囲として承認済み",
+					"protocol": "試験手順を合意する",
+					"dryRun": "空運転",
+					"materialRun": "材料を使った運転",
+					"recordResults": "結果を記録する",
+					"punchItemsLogged": "すべての問題をパンチリスト項目として記録する"
+				},
+				"rules": {
+					"lateAddition": "追加作業: 承認を求め、リーダーに通知",
+					"lateAdditionSubtask": "この追加作業の承認を得る",
+					"lateAdditionMessage": "範囲凍結後の追加作業: {{task.title}}",
+					"longLead": "長納期: 納期を確認",
+					"longLeadSubtask": "納期が停止工事の開始前であることを確認する",
+					"criticalPath": "クリティカルパス: 優先度高",
+					"criticalPathComment": "この作業はクリティカルパス上にあります。ここで遅れると立ち上げがずれます。部品、作業員、作業許可を早めに確認してください。",
+					"permitHandBack": "作業許可の作業完了: 返却を確認",
+					"permitHandBackSubtask": "作業許可が返却され、作業許可システムでクローズされたことを確認する",
+					"overdue": "期限切れ: 担当者とリーダーに通知",
+					"overdueMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。停止工事の計画がずれないか確認してください。"
+				},
+				"pages": {
+					"charter": {
+						"title": "停止工事憲章",
+						"aboutStarter": "このプロジェクトは停止工事の作業を計画・追跡します: 範囲、部品、協力会社、停止工事そのもの、立ち上げ、振り返り。許可された作業を計画しますが、作業許可や縁切りのシステムに代わるものではありません。",
+						"dates": "主要な日程",
+						"datesStarter": "範囲凍結、長納期部品の最終発注日、協力会社の到着、停止工事の開始、立ち上げ予定日。"
+					},
+					"scopeFreeze": {
+						"title": "範囲凍結と追加作業",
+						"why": "範囲を凍結する理由",
+						"whyStarter": "範囲の凍結が遅かったり甘かったりすると、計画の時間が減り、部品や協力会社のコストが上がります。凍結日以降、新しい作業は承認を得たうえでのみ追加されます。",
+						"lateAdditions": "凍結後に作業を追加する方法",
+						"lateAdditionsStarter": "作業パッケージを作成し、「追加作業」ラベルを付け、何かを発注する前に承認を得てください。追加作業はすべてリーダーに通知されます。"
+					},
+					"permits": {
+						"title": "作業許可と縁切り",
+						"notAPermit": "このボードは作業許可ではありません",
+						"notAPermitStarter": "ここにあるタスクが作業を許可することはありません。作業許可と縁切りの記録は作業許可システムに残って作業現場に掲示され、そこに記載された人だけが発行、中断、返却を行えます。",
+						"planning": "このボードの目的",
+						"planningStarter": "「作業許可が必要」を使うと、どの作業に作業許可が必要かがわかるため、許可発行者が負荷を計画し、同じエリアで重なる作業を確認できます。"
+					}
+				},
+				"pageTemplates": {
+					"dailyReport": {
+						"name": "停止工事日報",
+						"safety": "安全",
+						"progress": "計画に対する進捗",
+						"issues": "課題と追加作業",
+						"tomorrow": "明日の計画"
+					}
+				},
+				"recurring": {
+					"planningMeeting": "週次の停止工事計画会議",
+					"planningMeetingDescription": "範囲の変更、長納期部品、協力会社の準備状況、未解決のリスク。停止工事が始まるまで続きます。",
+					"dailyProgress": "毎日の停止工事進捗確認",
+					"dailyProgressDescription": "計画に対して完了した作業、安全上の事象、新たな発見、追加作業、クリティカルパス。停止工事の開始から3週間、毎日行います。"
+				},
+				"samples": {
+					"requests": "すべてのエリアから作業依頼を集める",
+					"pumpSeals": "ボイラー給水ポンプのシールを交換する",
+					"pumpSealsDescription": "前回の運転からシールが漏れています。ボイラーはこのポンプなしでは再起動できないため、クリティカルパス上にあります。",
+					"pumpSealsEquipment": "P-204 ボイラー給水ポンプ",
+					"exchanger": "熱交換器 E-101 を開放点検する",
+					"exchangerEquipment": "熱交換器 E-101",
+					"scopeFreeze": "範囲凍結",
+					"scopeFreezeDescription": "この日以降、新しい作業は追加作業として承認が必要です。",
+					"valves": "交換用の制御弁を発注する",
+					"contractors": "足場と清掃の契約を発注する",
+					"induction": "協力会社の安全教育を行う",
+					"staging": "足場、部品、工具を事前配置する",
+					"lateGrating": "2番プラットフォームの割れたグレーチングを交換する",
+					"lateGratingDescription": "範囲凍結後の停止前巡視で発見。",
+					"start": "停止工事開始",
+					"guard": "A: コンベヤー3の駆動部のガードを取り付け直す",
+					"guardDescription": "現地受入試験で発見。カテゴリーA: 立ち上げ前に修正が必要です。",
+					"guardEquipment": "コンベヤー3",
+					"startup": "立ち上げ",
+					"review": "停止工事後の振り返りと教訓"
+				}
+			},
+			"cycle-counts": {
+				"projectDescription": "棚卸の波ごとに1つ、差異調査ごとに1つのタスク。在庫残高、棚卸の入力、計上された調整は倉庫管理システムに残り、このプロジェクトはスケジュール、報告された差異、判明した内容を管理します。",
+				"statuses": {
+					"counting": "棚卸中",
+					"recount": "再カウント",
+					"investigating": "調査中",
+					"reconciled": "照合済み"
+				},
+				"labels": {
+					"investigation": "調査",
+					"adjustment": "承認待ちの調整"
+				},
+				"fields": {
+					"countClass": "棚卸区分",
+					"zone": "ゾーンまたはロケーション",
+					"expected": "予定数量",
+					"counted": "実数量",
+					"variance": "差異 %"
+				},
+				"options": {
+					"class": {
+						"a": "A品目",
+						"b": "B品目",
+						"c": "C品目",
+						"location": "ロケーション棚卸",
+						"exception": "例外棚卸"
+					}
+				},
+				"views": {
+					"schedule": "棚卸スケジュール",
+					"scheduleDescription": "棚卸の波を期日に表示します。",
+					"investigations": "未解決の調査",
+					"investigationsDescription": "まだ未完了の差異調査を、緊急のものから表示します。",
+					"variances": "差異",
+					"variancesDescription": "差異が入力されたすべての棚卸を区分ごとに、予定数量と実数量とともに表示します。"
+				},
+				"taskTemplates": {
+					"wave": {
+						"name": "棚卸の波",
+						"titlePattern": "棚卸: {title}",
+						"description": "**ゾーンまたはロケーション:**\n\n**棚卸区分:**\n\nブラインドで（システム数量を見ずに）数えてから、予定数量、実数量、差異 % を入力してください: (実数量 - 予定数量) / 予定数量 × 100。許容範囲を超える差異は調査を作成します。"
+					},
+					"investigation": {
+						"name": "差異調査",
+						"titlePattern": "調査: {title}",
+						"description": "**どの棚卸か？** 棚卸の波をリンクしてください。\n\n**確認したこと**\n\n\n**根本原因**\n\n\n**調整:** だれが承認し、いつ倉庫システムに計上したか。"
+					}
+				},
+				"subtasks": {
+					"freeze": "棚卸中のロケーションの移動を止める",
+					"blindCount": "システム数量を見ずにブラインドで数える",
+					"recordCounts": "予定数量、実数量、差異 % を入力する",
+					"recount": "許容範囲外のロケーションを別の人が再カウントする",
+					"checkReceipts": "最近の入荷と格納を確認する",
+					"checkPicks": "最近のピッキングと出荷を確認する",
+					"checkUnits": "単位と入数を確認する",
+					"checkDamage": "未計上の破損、返品、廃棄を確認する",
+					"rootCause": "根本原因と対策を記録する"
+				},
+				"rules": {
+					"over": "差異が+2%超: 調査を作成",
+					"under": "差異が-2%未満: 調査を作成",
+					"investigateTitle": "棚卸差異を調査: {{task.title}}",
+					"investigateDescription": "{{task.key}} {{task.title}} が許容範囲外になりました（差異 {{change.to}}%）。調整を計上する前に原因を突き止めてください。",
+					"large": "差異10%以上: 緊急、リーダーに通知",
+					"largeMessage": "{{task.key}} {{task.title}} で大きな棚卸差異: {{change.to}}%。",
+					"recount": "ブラインドでの再カウントを依頼",
+					"recountComment": "何かを調整する前に、別の人がシステム数量を見ずに再カウントしてください。",
+					"closeInvestigation": "調査のクローズで調整を確定",
+					"confirmPosted": "承認された調整が倉庫システムに計上されたことを確認する",
+					"overdue": "棚卸が遅れたら担当者とリーダーに通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "棚卸手順",
+						"aboutStarter": "このプロジェクトは棚卸のスケジュールを立て、差異調査を追跡します。棚卸の入力と調整の計上は倉庫システムで行います。",
+						"steps": "1. 棚卸中のロケーションの移動を止めます。\n2. システム数量を見ずにブラインドで数えます。\n3. 棚卸タスクに予定数量、実数量、差異 % を入力します。\n4. 許容範囲外のものは別の人が再カウントします。\n5. 調整を承認・計上する前に調査します。",
+						"variance": "差異 %",
+						"varianceStarter": "差異 % = (実数量 - 予定数量) / 予定数量 × 100。棚卸担当者または在庫リーダーが入力します。どちらの方向でも2%を超えるとリンクされた調査が作成され、10%以上になると棚卸は緊急になりリーダーに通知されます。許容範囲表に合わせて、プロジェクトの自動化ルールのしきい値を変更してください。"
+					},
+					"tolerances": {
+						"title": "棚卸頻度と許容範囲",
+						"howOften": "各区分の棚卸頻度",
+						"howOftenStarter": "A品目: 毎週 · B品目: 毎月 · C品目: 四半期ごと。動きの速い品目や高額品はより頻繁に数え、マイナス在庫やゼロ在庫には例外棚卸を追加してください。",
+						"table": "許容範囲表",
+						"tableStarter": "| 区分 | 棚卸頻度 | 許容範囲 | 調整の承認者 |\n| --- | --- | --- | --- |\n| A | 毎週 | | |\n| B | 毎月 | | |\n| C | 四半期ごと | | |"
+					},
+					"system": {
+						"title": "倉庫システムに残るもの",
+						"stays": "倉庫システムで管理するもの",
+						"staysStarter": "在庫残高、棚卸の入力、計上された調整、在庫評価。Margaya は在庫の正式な記録ではありません。",
+						"here": "ここで管理するもの",
+						"hereStarter": "棚卸スケジュール、報告された差異、根本原因を含む調査、各調整の承認者。倉庫システムより信頼される数量をタスクで持ち始めたら、そのデータは倉庫システムに戻してください。"
+					}
+				},
+				"recurring": {
+					"aWave": "A品目の棚卸の波",
+					"bWave": "B品目の棚卸の波",
+					"cWave": "C品目の棚卸の波",
+					"waveDescription": "この波の「ゾーンまたはロケーション」を設定してください。ブラインドで数え、数量と差異を入力し、許容範囲外のものは再カウントします。チェックリストは毎回リセットされます。",
+					"review": "週次の差異レビュー",
+					"reviewDescription": "「差異」と「未解決の調査」のビューを確認します: まだ未完了のもの、繰り返す原因、効果のあった対策。",
+					"accuracy": "月次の在庫精度レポート",
+					"accuracyDescription": "倉庫システムから在庫記録の精度を報告し、今月の調査で判明した主な原因を添えます。"
+				},
+				"samples": {
+					"aisle12": "A品目の棚卸: 12番通路",
+					"aisle12Zone": "12番通路、1〜3段",
+					"bulk": "B品目の棚卸: バルク保管エリア",
+					"bulkDescription": "予定1,200に対して実数1,164。調査をクローズする前に、別の人が再カウントしてください。",
+					"bulkZone": "バルク保管エリアB",
+					"bulkInvestigation": "棚卸差異を調査: バルク保管エリア",
+					"negative": "例外棚卸: マイナス在庫のロケーション",
+					"negativeZone": "日次の例外レポートに載っているロケーション",
+					"mezzanine": "C品目の棚卸: 中二階",
+					"mezzanineZone": "中二階の棚",
+					"fastMovers": "A品目の棚卸: 高回転品",
+					"fastMoversZone": "前方ピッキング棚",
+					"uom": "棚卸差異を調査: ケース入数が単品として計上されていた",
+					"uomDescription": "根本原因: 入荷が単品ではなくケースで計上されていた。調整は承認・計上済み。入荷チェックリストを更新。"
+				}
+			},
+			"site-launch": {
+				"projectDescription": "新拠点の立ち上げまたは新しい建物への移転を、レイアウトから本稼働後の立ち上げまで管理します。",
+				"anchor": {
+					"label": "本稼働日",
+					"hint": "新拠点での稼働初日です。計画はこの日から逆算され、毎日の立ち上げ確認はその後4週間行われます。"
+				},
+				"statuses": {
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"vendor": "業者",
+					"moveWeekend": "移転の週末"
+				},
+				"fields": {
+					"workstream": "作業の流れ",
+					"permitStatus": "許認可のステータス",
+					"goLiveCritical": "本稼働に必須",
+					"budget": "予算",
+					"vendor": "業者または施工会社"
+				},
+				"options": {
+					"workstream": {
+						"site": "用地と賃貸借",
+						"layout": "設計とレイアウト",
+						"permits": "許認可",
+						"buildOut": "内装工事",
+						"systems": "システム",
+						"people": "人と教育",
+						"inventory": "在庫移管",
+						"customers": "顧客と運送会社"
+					},
+					"permit": {
+						"notStarted": "未着手",
+						"rejected": "却下"
+					}
+				},
+				"modules": {
+					"design": "設計とレイアウト",
+					"permits": "許認可と承認",
+					"buildOut": "内装工事",
+					"systems": "システム",
+					"people": "採用と教育",
+					"inventory": "在庫移管",
+					"move": "移転と本稼働",
+					"moveDescription": "Go/No-Goの判断、移転の週末、稼働初日。",
+					"rampUp": "立ち上げと完了",
+					"rampUpDescription": "拠点が通常の物量で稼働するまでの数週間と、その後の教訓。"
+				},
+				"views": {
+					"plan": "立ち上げ計画",
+					"byWorkstream": "作業の流れ別",
+					"permits": "許認可",
+					"permitsDescription": "すべての許認可と承認を、そのステータスとともに表示します。",
+					"goLiveCritical": "本稼働に必須",
+					"goLiveCriticalDescription": "拠点を本稼働させる前に完了が必要な未完了の作業。"
+				},
+				"taskTemplates": {
+					"moveWeekend": {
+						"name": "移転週末のランブック",
+						"titlePattern": "移転: {title}",
+						"description": "1回の移転の手順を順番に並べたものです。週末までに締め切り時刻と各手順の担当者を決めてください。"
+					},
+					"dayOne": {
+						"name": "初日の準備",
+						"titlePattern": "初日: {title}",
+						"description": "新拠点での最初のシフトまでに終える確認事項。"
+					},
+					"permit": {
+						"name": "許認可または承認",
+						"titlePattern": "許認可: {title}",
+						"description": "1件の許認可または承認です。「許認可のステータス」を最新に保ち、図面と証明書を添付してください。"
+					}
+				},
+				"subtasks": {
+					"lastInbound": "旧拠点での最終入荷",
+					"lastOutbound": "旧拠点からの最終出荷",
+					"finalCount": "旧拠点での最終棚卸",
+					"labelPallets": "パレットに新しいロケーションのラベルを貼る",
+					"loadAndUnload": "積み込み、移動、荷下ろし",
+					"recount": "新拠点での受け入れ時に再カウントする",
+					"systemsUp": "システムが稼働し、テストラベルを印刷した",
+					"firstOrders": "最初の受注をピッキングして出荷した",
+					"signage": "安全標識と床の表示が整っている",
+					"exitsAndFirstAid": "非常口に障害物がなく、救急箱と洗眼器が準備されている",
+					"trucksInspected": "フォークリフトなどの車両を点検した",
+					"printersAndScanners": "プリンターとスキャナーをテストした",
+					"wifi": "すべての通路とドックでWi-Fiを確認した",
+					"contactsPosted": "緊急連絡先を掲示した",
+					"drawings": "図面と書類を準備する",
+					"submit": "申請を提出する",
+					"inspection": "検査を予約して合格する",
+					"certificateFiled": "証明書を添付する"
+				},
+				"rules": {
+					"permitRejected": "許認可の却下: 緊急、リーダーに通知",
+					"permitRejectedComment": "この許認可は却下されました。理由を確認し、変更内容を合意して、本稼働日を維持できるか確認してください。",
+					"permitRejectedMessage": "許認可が却下されました: {{task.title}}",
+					"critical": "本稼働に必須: 優先度高",
+					"risk": "リスク: 軽減策を求める",
+					"riskSubtask": "軽減策とその担当者を書く",
+					"overdue": "期限切れ: 担当者とリーダーに通知",
+					"overdueMessage": "{{task.title}} は期限（{{task.dueDate}}）を過ぎています。本稼働日がずれないか確認してください。"
+				},
+				"pages": {
+					"charter": {
+						"title": "立ち上げ憲章",
+						"aboutStarter": "このプロジェクトは新拠点の立ち上げを計画・追跡します。在庫、受注、ロケーションの記録は倉庫システムに残り、このプロジェクトはその周辺の作業を追跡します。",
+						"success": "成功の姿",
+						"successStarter": "例: 期限どおりのマイルストーン、予算、目標物量に達するまでの日数、移転後の在庫精度、移転中の定時出荷。"
+					},
+					"communication": {
+						"title": "コミュニケーション計画",
+						"who": "知らせるべき相手",
+						"whoStarter": "顧客、運送会社、サプライヤー、従業員、家主、地元の行政機関。それぞれに何をいつまでに伝えるかを書いてください。",
+						"when": "メッセージと日程"
+					},
+					"contingency": {
+						"title": "緊急時対応計画",
+						"whatIf": "もしも",
+						"whatIfStarter": "許認可が遅れる、ラックが遅れる、システムが間に合わない、移転が予定を超える。それぞれについて、きっかけ、決定、決定する人を書いてください。"
+					}
+				},
+				"recurring": {
+					"steering": "週次の立ち上げステアリング会議",
+					"steeringDescription": "マイルストーン、許認可、予算、リスク、必要な決定事項。本稼働まで続きます。",
+					"rampUp": "毎日の立ち上げ確認",
+					"rampUpDescription": "計画に対する出荷、受注残、在庫精度、人員、未解決の課題。本稼働後4週間、毎稼働日に行います。"
+				},
+				"samples": {
+					"siteVisit": "運営と施設の担当者で新拠点を見て回る",
+					"layout": "ラックとドックのレイアウトを承認する",
+					"occupancy": "倉庫用途の使用許可",
+					"sprinkler": "ラックレイアウトに対する消防・スプリンクラーの承認",
+					"racking": "ラックを設置する",
+					"rackingVendor": "ラック設置業者",
+					"docks": "ドックレベラーと車両固定装置を設置する",
+					"network": "ネットワークとWi-Fiの調査",
+					"wmsSetup": "倉庫システムに新拠点を設定する",
+					"wmsSetupDescription": "ロケーション、プリンター、スキャナー、連携。ロケーションの記録は倉庫システム自体で管理します。",
+					"hiring": "チームリーダーと最初のシフトの人員を採用する",
+					"training": "新しいチームの安全教育とシステム教育",
+					"transferPlan": "在庫移管計画を書く",
+					"notice": "顧客と運送会社に移転を知らせる",
+					"risk": "スプリンクラーの承認が遅れる可能性がある",
+					"goNoGo": "Go/No-Goの判断",
+					"moveWeekend": "移転の週末",
+					"goLive": "本稼働: 稼働初日",
+					"rampReview": "立ち上げレビュー: 目標物量に達しているか？",
+					"lessons": "教訓と完了処理"
+				}
+			},
+			"peak-season-readiness": {
+				"projectDescription": "準備アクションごとに1つのタスクを、作業の流れでまとめ、繁忙期の開始日から逆算して日付を設定します。予測、勤務表、受注はそれぞれのシステムに残り、このプロジェクトはだれが何をいつまでに準備するかを追跡します。",
+				"anchor": {
+					"label": "繁忙期の開始日",
+					"hint": "繁忙期の物量が始まる初日です。タスクの日付はこの日から逆算されます。後から移動できます。"
+				},
+				"statuses": {
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"peakCritical": "繁忙期に必須",
+					"agency": "派遣・臨時スタッフ"
+				},
+				"fields": {
+					"readiness": "準備状況",
+					"headcount": "人数"
+				},
+				"options": {
+					"readiness": {
+						"green": "緑: 順調",
+						"amber": "黄: リスクあり",
+						"red": "赤: 間に合わない"
+					}
+				},
+				"modules": {
+					"forecast": "予測とキャパシティ",
+					"labour": "人員と採用",
+					"equipment": "設備と保全",
+					"systems": "システムと変更凍結",
+					"layout": "レイアウトとロケーション割り当て",
+					"carriers": "運送会社と集荷",
+					"contingency": "緊急時対応とリハーサル",
+					"peak": "繁忙期の運営",
+					"review": "繁忙期後のレビュー"
+				},
+				"views": {
+					"plan": "準備計画",
+					"planDescription": "すべての作業の流れを、繁忙期の開始までタイムラインに表示します。",
+					"byWorkstream": "作業の流れ別",
+					"byWorkstreamDescription": "タスクを作業の流れごとにまとめ、準備状況、人数、コストとともに表示します。",
+					"redAmber": "赤と黄",
+					"redAmberDescription": "赤または黄と評価された未完了のタスク。準備レビューはここから始めます。",
+					"critical": "繁忙期に必須",
+					"criticalDescription": "繁忙期の開始前に完了が必要な未完了のタスク。"
+				},
+				"taskTemplates": {
+					"tempOnboarding": {
+						"name": "臨時スタッフの受け入れ",
+						"titlePattern": "受け入れ: {title}",
+						"description": "新しく入る人ごと、または少人数のグループごとに1つのタスク。車両の教育は車両を運転する人だけが対象です。教育内容については地域の規則を確認してください。"
+					},
+					"hiringWave": {
+						"name": "採用の波",
+						"titlePattern": "採用の波: {title}",
+						"description": "**開始日:**\n\n**派遣会社:**\n\n「人数」に、この波で迎える人数を設定してください。"
+					}
+				},
+				"subtasks": {
+					"paperwork": "派遣会社の書類と就労資格の確認が完了",
+					"induction": "安全教育",
+					"ppe": "安全靴、ベスト、その他の保護具を支給",
+					"siteTour": "施設見学、非常口、救急ポイント",
+					"truckTraining": "車両の教育と評価（車両を運転する人のみ）",
+					"scanner": "スキャナーとアプリの教育",
+					"buddy": "最初の1週間のバディを割り当て",
+					"day3": "3日目の面談",
+					"week1": "1週目の面談と生産性の確認",
+					"confirmNumbers": "人数と開始日を派遣会社と確認する",
+					"bookInduction": "安全教育の回と講師を予約する",
+					"rosterBuddies": "最初の1週間のバディを割り当てる",
+					"checkFillRate": "予約した人数に対して何人が来たかを確認する"
+				},
+				"rules": {
+					"red": "準備状況が赤: 優先度高、リーダーに通知",
+					"redComment": "赤と評価されました: 計画に戻すために何がいつまでに必要かを書いてください。",
+					"redMessage": "{{task.key}} {{task.title}} は繁忙期に向けて赤と評価されています。",
+					"blocked": "タスクがブロックされたらリーダーに通知",
+					"blockedMessage": "{{task.key}} {{task.title}} がブロックされています。",
+					"critical": "繁忙期に必須のタスクは優先度高",
+					"overdue": "タスクが遅れたら担当者とリーダーに通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"pages": {
+					"plan": {
+						"title": "繁忙期計画",
+						"aboutStarter": "繁忙期の前に準備すべきすべてのことを、開始日から逆算した日付と、タスクごとに1人の担当者で管理します。",
+						"dates": "主要な日程",
+						"datesStarter": "予測の合意: 約4か月前 · 要員計画と派遣契約: 3か月前 · 運送会社、設備整備、最初の採用の波: 2か月前 · システム変更凍結: 45日前 · リハーサル: 3週間前 · 準備完了の承認: 1週間前 · 繁忙期後のレビュー: 繁忙期終了の2週間後",
+						"forecast": "予測と前提",
+						"forecastStarter": "想定される1日の物量、ピーク日、受注プロファイルと、その前提。数値をコピーせず、元の予測にリンクしてください。"
+					},
+					"readiness": {
+						"title": "準備完了の基準",
+						"rag": "準備状況の評価方法",
+						"ragStarter": "緑: 期日に向けて順調 · 黄: リスクがあるが挽回策あり · 赤: 支援がなければ期日に間に合わない。週次の準備レビューで、未完了のタスクをすべて評価してください。",
+						"criteria": "承認の基準",
+						"criteriaStarter": "- [ ] すべてのシフトの人数をバディ付きで確保した\n- [ ] すべての車両、充電器、コンベヤーを整備した\n- [ ] 運送会社のキャパシティと集荷時刻を確認した\n- [ ] システムの負荷テストを行い、変更凍結を実施した\n- [ ] 予備スペースと追加の梱包ステーションを用意した\n- [ ] 緊急時対応計画を合意した\n- [ ] リハーサルを行い、見つかった問題を修正した"
+					},
+					"contingency": {
+						"title": "緊急時対応計画",
+						"outage": "システム障害または停電",
+						"outageStarter": "受注をどう流し続けるか、代替手段への切り替えをだれが判断するか、その後どう取り戻すか。",
+						"absence": "欠勤の多発や入社の遅れ",
+						"absenceStarter": "どの作業から止めるか、だれを異動できるか、追加の人員をどの派遣会社に頼むか。",
+						"weather": "天候と運送会社の遅延",
+						"weatherStarter": "締め切り時刻、顧客へのメッセージ、追加の物量を受けられる運送会社。"
+					}
+				},
+				"pageTemplates": {
+					"review": {
+						"name": "繁忙期後のレビュー",
+						"numbers": "数字で見る繁忙期",
+						"numbersStarter": "予測と実際の物量 · 人員充足率 · 労働時間あたりの処理数 · 定時出荷 · 受注精度 · 残業"
+					}
+				},
+				"recurring": {
+					"readinessReview": "週次の準備レビュー",
+					"readinessReviewDescription": "まず「赤と黄」ビューを確認し、次に繁忙期に必須のタスクを確認します。未完了のタスクをすべて評価し、今週動かすものを合意します。繁忙期の開始で終了します。",
+					"volume": "キャパシティに対する毎日の物量",
+					"volumeDescription": "今日の受注と受注残をキャパシティ計画と比較し、残業、追加シフト、締め切り時刻の変更を決めます。繁忙期の開始から6週間毎日行います。繁忙期が長い場合はタスクの終了日を変更してください。",
+					"fillRate": "毎日の人員充足率",
+					"fillRateDescription": "シフトごとに、予約した人数と実際に来た人数。次のシフトまでに不足を派遣会社に伝えてください。"
+				},
+				"samples": {
+					"forecast": "荷主や営業と繁忙期の物量予測を合意する",
+					"forecastDescription": "1日の物量、ピーク日、受注プロファイルを、前提とともに「繁忙期計画」ページに書きます。",
+					"capacity": "キャパシティ計画: シフト、スペース、設備",
+					"labourPlan": "要員計画と派遣契約の締結",
+					"hiring": "最初の採用の波が開始",
+					"onboarding": "臨時スタッフを波ごとに受け入れる",
+					"carriers": "運送会社のキャパシティと集荷スケジュールを確認する",
+					"equipment": "すべての車両、充電器、コンベヤーを整備する",
+					"rentals": "追加のレンタル車両と予備のスキャナーを手配する",
+					"loadTest": "繁忙期の物量でシステムの負荷テストを行う",
+					"freeze": "システム変更凍結の開始",
+					"freezeDescription": "リーダーが緊急修正に同意しない限り、繁忙期が終わるまでシステムを変更しません。",
+					"reslot": "繁忙期前に高回転品のロケーションを見直す",
+					"overflow": "予備スペースと追加の梱包ステーションを設ける",
+					"contingency": "緊急時対応計画を書く: 障害、欠勤、天候",
+					"dryRun": "繁忙期の物量でのリハーサル",
+					"dryRunDescription": "予測した繁忙期の物量で1シフトを運用し、見つかった問題をすべてタスクにします。",
+					"signOff": "繁忙期の準備完了の承認",
+					"signOffDescription": "「準備完了の基準」ページの承認基準を確認してください。繁忙期に必須のタスクはすべて完了しているはずです。",
+					"warRoom": "繁忙期の対策本部を開設する",
+					"postPeak": "繁忙期後のレビューと教訓",
+					"postPeakDescription": "「繁忙期後のレビュー」テンプレートから作ったページに、季節スタッフの退職時フィードバックとともに書いてください。"
+				}
+			},
+			"calibration-register": {
+				"projectDescription": "ゲージと計測器の台帳、その校正期限、許容範囲外のフォローアップ。",
+				"statuses": {
+					"inService": "使用中",
+					"outForCalibration": "校正に出している",
+					"quarantined": "隔離中"
+				},
+				"labels": {
+					"externalLab": "外部の校正機関",
+					"customerOwned": "顧客所有",
+					"impactAssessment": "影響評価",
+					"measurementStudy": "測定システム調査"
+				},
+				"fields": {
+					"gauge": "ゲージIDと保管場所",
+					"lastCalibrated": "前回の校正日",
+					"interval": "間隔（日）",
+					"nextDue": "次回期限（補助）"
+				},
+				"options": {
+					"result": {
+						"inTolerance": "許容範囲内",
+						"outOfTolerance": "許容範囲外",
+						"adjusted": "調整済み"
+					}
+				},
+				"views": {
+					"register": "台帳",
+					"registerDescription": "すべてのゲージを、前回の校正、間隔、「次回期限」の補助欄、結果とともに表示します。",
+					"dueSoon": "60日以内に期限",
+					"dueSoonDescription": "今後60日以内に期限が来る、またはすでに期限切れのゲージ。",
+					"outOfTolerance": "許容範囲外",
+					"outOfToleranceDescription": "隔離中のゲージと未完了の影響評価。"
+				},
+				"taskTemplates": {
+					"gauge": {
+						"name": "ゲージまたは計測器",
+						"description": "1つのゲージまたは計測器です。ゲージの名前を付け、IDと保管場所、間隔を入力し、期限を次回の校正日に設定してください。校正のたびに日付と結果を入力し、証明書を添付してください。"
+					},
+					"impact": {
+						"name": "影響評価",
+						"titlePattern": "影響評価: {title}",
+						"description": "ゲージが許容範囲外と判明しました。前回の正常な校正以降にそのゲージで測定した製品をどうするか決めてください。"
+					}
+				},
+				"subtasks": {
+					"listProduct": "前回の正常な校正以降に測定した製品とロットを挙げる",
+					"decideRecheck": "再検査、保留、出荷のどれにするか決める",
+					"tellCustomers": "顧客に知らせる必要があるか決める",
+					"recordDecision": "決定と決定者を記録する"
+				},
+				"rules": {
+					"outOfTolerance": "許容範囲外: 隔離して影響評価を作成",
+					"impactTitle": "影響評価: {{task.title}} で測定した製品",
+					"impactDescription": "{{task.key}} は {{today}} に許容範囲外と判明しました。前回の正常な校正以降に測定した製品を確認し、対応を決めてください。",
+					"outOfToleranceMessage": "{{task.title}} は許容範囲外のため隔離されました。影響評価が作成されました。",
+					"recorded": "校正を記録: 使用再開",
+					"recordedComment": "校正が記録されました。期限を次回の校正日に設定してください。「次回期限」の補助欄には、前回の校正日に間隔を加えた日付が表示されます。",
+					"retired": "結果が廃止: 「廃止」に移動",
+					"overdue": "期限切れ: 使用禁止、担当者とリーダーに通知",
+					"overdueComment": "このゲージは校正期限を過ぎています。校正されるまで使用しないでください。",
+					"overdueMessage": "{{task.title}} は校正期限（{{task.dueDate}}）を過ぎています。"
+				},
+				"pages": {
+					"about": {
+						"title": "この台帳について",
+						"howItWorks": "しくみ",
+						"howItWorksStarter": "未完了の各タスクは、使用中の1つのゲージまたは計測器です。期限は所有者が設定する次回の校正日です。結果と証明書はタスクに保存されます。",
+						"nextDue": "「次回期限」の補助欄",
+						"nextDueStarter": "「次回期限」は「前回の校正日」に「間隔（日）」を加算します。入力された日付から計算する補助にすぎず、何かを決定するものではありません。リマインダーやビューで使われるのは、タスクに設定した期限です。",
+						"whenToMove": "校正ソフトウェアに移行するタイミング",
+						"whenToMoveStarter": "ゲージが数百個ある場合、測定の不確かさや調査記録が必要な場合、または顧客や監査員が校正記録そのものを確認する場合は移行してください。それらの記録は正式な記録システムで管理してください。"
+					},
+					"procedure": {
+						"title": "校正の進め方",
+						"records": "記録すること",
+						"recordsStarter": "日付、結果（許容範囲内、許容範囲外、調整済み）、校正者、証明書。"
+					},
+					"outOfTolerance": {
+						"title": "ゲージが許容範囲外のとき",
+						"first": "まず",
+						"firstStarter": "ゲージの使用を止めてタグを付けます。「結果」を「許容範囲外」に設定すると「隔離中」に移動し、影響評価が作成されます。",
+						"impact": "影響評価",
+						"impactStarter": "前回の正常な校正以降にそのゲージで測定したものを挙げ、その製品を再検査、保留、出荷のどれにするか決め、決定者を記録します。"
+					}
+				},
+				"recurring": {
+					"monthlyReview": "月次の校正レビュー",
+					"monthlyReviewDescription": "「60日以内に期限」を開き、来月期限が来るものを手配し、校正機関に出しているゲージを催促し、影響評価をクローズします。",
+					"intervalReview": "校正間隔の年次レビュー",
+					"intervalReviewDescription": "各ゲージの結果を確認します。許容範囲外になったゲージは間隔を短くし、常に許容範囲内のゲージは間隔を延ばすことを検討してください。"
+				},
+				"samples": {
+					"micrometer": "外側マイクロメーター 0〜25 mm",
+					"micrometerGauge": "M-12、品質ラボ",
+					"torque": "トルクレンチ 20〜100 N·m",
+					"torqueGauge": "TW-04、組立ライン1",
+					"pressure": "油圧プレスの圧力計",
+					"pressureDescription": "前回の確認で6%高く表示。交換まで隔離中。",
+					"pressureGauge": "PG-31、プレス4号機",
+					"impact": "影響評価: PG-31でプレスした部品",
+					"cmm": "三次元測定機のプローブ",
+					"cmmGauge": "CMM-1、品質ラボ",
+					"plug": "顧客のねじプラグゲージ",
+					"plugGauge": "TPG-7、受入",
+					"caliper": "古いダイヤルノギス",
+					"caliperGauge": "C-09（ノギス）"
+				}
+			},
+			"customer-complaints": {
+				"projectDescription": "顧客苦情ごとに1つ、サプライヤー是正処置要求ごとに1つのタスク。受注、クレジット、管理された品質記録はそれぞれのシステムに残り、このプロジェクトは対応と各ステップの担当者を追跡します。",
+				"statuses": {
+					"received": "受付済み",
+					"acknowledged": "受領済み",
+					"investigating": "調査中",
+					"containment": "封じ込め",
+					"responseSent": "回答送付済み",
+					"notValid": "無効"
+				},
+				"labels": {
+					"supplierCause": "サプライヤー起因",
+					"customer8d": "顧客8D"
+				},
+				"fields": {
+					"customer": "顧客",
+					"partAndLot": "部品とロット",
+					"complaintType": "苦情の種類",
+					"customerReference": "顧客の参照番号",
+					"chargeBack": "チャージバック金額"
+				},
+				"options": {
+					"type": {
+						"defect": "品質不良",
+						"wrongItem": "誤品または数量違い",
+						"damage": "輸送中の破損",
+						"late": "納期遅延",
+						"labelling": "包装または表示",
+						"documents": "書類または証明書"
+					}
+				},
+				"views": {
+					"board": "苦情ボード",
+					"boardDescription": "未解決の苦情とサプライヤー要求をステータス別に、回答期限の早い順に表示します。",
+					"responseDates": "回答期限",
+					"responseDatesDescription": "未解決の苦情を回答期限の日に表示します。",
+					"byType": "苦情の種類別",
+					"byTypeDescription": "すべての苦情を種類ごとにまとめ、顧客、部品、参照番号、チャージバックとともに表示します。",
+					"supplier": "サプライヤー起因",
+					"supplierDescription": "サプライヤーが原因の未解決の苦情と、そのサプライヤー要求。"
+				},
+				"taskTemplates": {
+					"complaint": {
+						"name": "顧客苦情",
+						"titlePattern": "苦情: {title}",
+						"description": "**顧客が報告した内容**\n\n\n**影響を受けた数量:**\n\n**顧客が求めた回答期限:** 期限として設定してください。\n\n写真、納品書、顧客側の参照番号をリンクしてください。"
+					},
+					"scar": {
+						"name": "サプライヤー是正処置要求",
+						"titlePattern": "サプライヤー要求: {title}",
+						"description": "**サプライヤー:**\n\n**元の苦情:** 苦情タスクをリンクしてください。\n\n**サプライヤーに求めること:** 自社在庫の封じ込め、根本原因、是正処置計画を日付とともに。"
+					}
+				},
+				"subtasks": {
+					"acknowledge": "顧客に苦情の受領を伝える",
+					"contain": "自社と顧客先の疑わしい在庫を封じ込める",
+					"investigate": "根本原因を突き止める",
+					"respond": "顧客に回答を送る",
+					"scarIssued": "サプライヤーに要求を送る",
+					"scarAcknowledged": "サプライヤーが要求を受領した",
+					"scarContainment": "サプライヤーが封じ込めを確認した",
+					"scarPlan": "根本原因と対策計画を受け取り、受け入れた",
+					"scarVerified": "次回以降の納入で対策を確認した"
+				},
+				"rules": {
+					"received": "フォームからの苦情は1日以内に受領",
+					"acknowledgeSubtask": "顧客に苦情の受領を伝える",
+					"acknowledged": "受領したら回答期限を確認",
+					"acknowledgedComment": "期限を顧客と合意した回答期限に設定してください。",
+					"safety": "安全に関わる苦情: 緊急、リーダーに通知",
+					"safetyMessage": "安全に関わる苦情: {{task.key}} {{task.title}}",
+					"customer8d": "顧客の8D要求: 緊急、1日以内に封じ込め",
+					"containWithinADay": "1日以内に顧客に封じ込めを確認する",
+					"supplier": "サプライヤー起因: サプライヤー是正処置要求を作成",
+					"scarTitle": "サプライヤー是正処置要求: {{task.title}}",
+					"scarDescription": "{{task.key}} から作成されました。サプライヤーに要求を送り、封じ込め、根本原因、対策計画をここで追跡してください。",
+					"repeat": "再発した苦情: 8Dを提案",
+					"repeatComment": "この苦情は以前にも発生しています。是正処置プロジェクトで8Dを起票し、ここにリンクしてください。",
+					"repeatMessage": "再発した苦情: {{task.key}} {{task.title}}",
+					"responseSent": "回答の2週間後にフォローアップ",
+					"responseSentComment": "回答を送付しました。顧客が受け入れを確認していなければフォローアップしてください。",
+					"overdue": "回答が遅れたら担当者とリーダーに通知",
+					"overdueMessage": "{{task.key}} {{task.title}} は期限を過ぎています。"
+				},
+				"form": {
+					"title": "顧客苦情を記録",
+					"intro": "営業・カスタマーサービス向け: だれが、どの部品や受注について、何を報告したかを教えてください。写真や顧客からのメッセージがあれば添付してください。",
+					"confirmation": "ありがとうございます。品質部門が苦情を受け取り、1営業日以内に顧客へ受領を伝えます。"
+				},
+				"pages": {
+					"handling": {
+						"title": "苦情対応の進め方",
+						"steps": "1. 苦情を記録し、1日以内に顧客へ受領を伝えます。\n2. 自社、輸送中、顧客先の疑わしい在庫を封じ込めます。\n3. 調査して根本原因を突き止めます。\n4. 顧客と合意した日までに回答を送ります。\n5. 顧客が回答を受け入れたらクローズします。",
+						"dates": "回答期限",
+						"datesStarter": "回答期限は顧客や契約で決まるため、Margaya が計算することはありません。各苦情の期限を回答期限に設定してください。期限のリマインダーと「回答期限」カレンダーが、過ぎる前に知らせます。",
+						"linking": "是正処置との連携",
+						"linkingStarter": "再発した苦情や重大な苦情には、是正処置プロジェクトでの8Dが必要です。そちらで起票して苦情にリンクしてください。「サプライヤー起因」ラベルのルールは、このプロジェクトに要求を作成します。代わりに是正処置プロジェクトに作成するには、このプロジェクトの自動化ルールを開いてそのルールを編集し、「タスクを作成」アクションでもう一方のプロジェクトを選んでください。"
+					},
+					"scar": {
+						"title": "サプライヤー是正処置要求",
+						"when": "サプライヤーに求めるとき",
+						"whenStarter": "根本原因がサプライヤーの納入した材料や作業にある場合です。苦情に「サプライヤー起因」ラベルを付けると、リンクされた要求タスクが作成されます。",
+						"steps": "1. 証拠と回答が必要な日付を添えて要求を送ります。\n2. サプライヤーに自社在庫と輸送中のものを封じ込めてもらいます。\n3. 根本原因と対策計画を受け入れるか、差し戻します。\n4. 要求をクローズする前に、次回以降の納入を確認します。",
+						"guests": "サプライヤーとの協業",
+						"guestsStarter": "サプライヤーの担当者は、追加したプロジェクトに限定されたゲストとして参加できます。社内コストや他の顧客の苦情は、ゲストが見られるところに入れないでください。"
+					}
+				},
+				"pageTemplates": {
+					"response": {
+						"name": "苦情への回答",
+						"complaint": "苦情内容",
+						"complaintStarter": "顧客、参照番号、部品とロット、数量、報告された内容。",
+						"containment": "封じ込めた内容",
+						"rootCause": "根本原因",
+						"actions": "是正処置と日程"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "週次の苦情レビュー",
+					"weeklyReviewDescription": "「苦情ボード」を確認します: 今週回答期限のもの、サプライヤー待ちの苦情、担当者がいないもの。",
+					"trendReview": "月次の苦情傾向レビュー",
+					"trendReviewDescription": "「苦情の種類別」ビューで繰り返し現れる種類、顧客、部品を見つけ、どれに8Dが必要かを決めます。"
+				},
+				"samples": {
+					"burrs": "機械加工ハウジングにバリ、40個不合格",
+					"burrsDescription": "顧客は8Dを求めています: 1日以内の封じ込めと、10営業日以内の根本原因。",
+					"burrsCustomer": "ノースフィールド・ポンプ",
+					"burrsPart": "ハウジング H-220、ロット 2411",
+					"burrsReference": "QN-5531（顧客番号）",
+					"wrongColour": "受注88213で違う色のキャップを出荷",
+					"wrongColourCustomer": "レイクサイド・フーズ",
+					"crushed": "納品時にケースがつぶれていた、12ケース",
+					"crushedCustomer": "シティ・ハードウェア",
+					"coating": "塗装ブラケットの塗膜はがれが再発",
+					"coatingDescription": "前四半期と同じ問題です。塗装は外部のサプライヤーが行っています。",
+					"coatingPart": "ブラケット B-14、ロット 2398 と 2402",
+					"coatingScar": "サプライヤー是正処置要求: ブラケットの塗膜はがれ",
+					"certificate": "出荷品にミルシートがない",
+					"late": "受注が3日遅れて納品"
+				}
+			},
+			"returns-rma": {
+				"projectDescription": "返品とRMA案件を依頼からクレジットまで管理します。入荷と在庫は倉庫システムで管理します。",
+				"statuses": {
+					"requested": "RMA依頼",
+					"issued": "RMA発行済み",
+					"inTransit": "輸送中",
+					"received": "受領済み",
+					"inspected": "検査済み",
+					"dispositionDecided": "処置決定済み",
+					"creditApproved": "クレジット承認済み",
+					"notReceived": "未着"
+				},
+				"labels": {
+					"ourError": "当社のミス",
+					"carrierDamage": "運送中の破損",
+					"vendorReturn": "仕入先への返品",
+					"highValue": "高額"
+				},
+				"fields": {
+					"reason": "返品理由",
+					"grade": "等級",
+					"disposition": "処置",
+					"creditAmount": "クレジット金額",
+					"references": "RMA番号と受注番号"
+				},
+				"options": {
+					"reason": {
+						"damaged": "輸送中の破損",
+						"defective": "不良",
+						"wrongItem": "誤出荷",
+						"notNeeded": "不要になった",
+						"warranty": "保証",
+						"recall": "リコール"
+					},
+					"grade": {
+						"a": "A: 新品同様",
+						"b": "B: 良好",
+						"c": "C: 修理可能",
+						"d": "D: 再販不可"
+					},
+					"disposition": {
+						"pending": "未決定",
+						"restock": "在庫に戻す",
+						"openBox": "開封品として販売",
+						"refurbish": "再生",
+						"returnToVendor": "仕入先に返品",
+						"liquidate": "処分販売",
+						"recycle": "リサイクル",
+						"scrap": "廃棄"
+					}
+				},
+				"views": {
+					"board": "返品ボード",
+					"waitingToArrive": "到着待ち",
+					"waitingToArriveDescription": "発行済みまたは輸送中のRMAを、有効期限順に表示します。",
+					"byReason": "理由別",
+					"byReasonDescription": "すべての案件を返品理由ごとにまとめ、等級、処置、クレジットとともに表示します。",
+					"creditsToApprove": "承認待ちのクレジット",
+					"creditsToApproveDescription": "処置が決まり、クレジットの承認を待っている案件。"
+				},
+				"taskTemplates": {
+					"returnCase": {
+						"name": "返品案件",
+						"titlePattern": "返品: {title}",
+						"description": "1件の返品です。理由、RMA番号と受注番号を入力し、品物が届いたら等級を付けてください。"
+					},
+					"vendorReturn": {
+						"name": "仕入先への返品",
+						"titlePattern": "仕入先への返品: {title}",
+						"description": "サプライヤーに戻す品物です。サプライヤーの返品番号を「RMA番号と受注番号」に記録してください。"
+					}
+				},
+				"subtasks": {
+					"checkOrder": "受注を確認し、返品を承認または却下する",
+					"issueRma": "RMA番号と返品方法の案内を発行する",
+					"receiveAndCount": "品物を受け取って数える",
+					"inspectAndGrade": "品物を検査し、等級を付け、撮影する",
+					"decideDisposition": "処置を決める",
+					"requestCreditApproval": "クレジットの承認を依頼する",
+					"askVendorRa": "サプライヤーに返品番号を依頼する",
+					"pickAndStage": "品物をピッキングして準備する",
+					"ship": "返送する",
+					"creditReceived": "サプライヤーのクレジットを確認する"
+				},
+				"rules": {
+					"fromForm": "フォームから: 2日以内が期限、受注を確認",
+					"issued": "RMA発行済み: 期限を有効期限に",
+					"issuedComment": "RMAを発行しました。期限は30日後になりました。顧客に伝えた有効期限に変更してください。",
+					"defective": "不良: サプライヤー品質に確認",
+					"defectiveSubtask": "既知の不良かどうか、サプライヤー品質に確認する",
+					"wrongItem": "誤出荷: 誤出荷調査を作成",
+					"misShipTitle": "誤出荷調査: {{task.title}}",
+					"misShipDescription": "{{task.key}} は誤った品物が出荷されたため返品されました。ピッキングや梱包のどこで誤ったか、どう防ぐかを突き止めてください。",
+					"creditApproval": "処置決定済み: クレジットの承認を依頼",
+					"creditApprovalComment": "この案件を「クレジット承認済み」に移動する前に、タスクのプロパティの「承認」行で承認を依頼し、承認されるまで待ってください。",
+					"highValue": "クレジット1,000以上: 高額",
+					"expired": "RMA期限切れ: 担当者に通知",
+					"expiredComment": "RMAの有効期限が切れましたが、返品が届いていません。案件を「未着」に移動するか、顧客と新しい日付を合意して期限を変更してください。",
+					"expiredMessage": "返品が届かないままRMAの有効期限が切れました: {{task.title}}"
+				},
+				"form": {
+					"title": "返品を依頼",
+					"intro": "受注番号、返品したい品物、数量、理由を教えてください。RMA番号と返品方法をご案内します。",
+					"confirmation": "ありがとうございます。ご注文を確認し、2営業日以内にご連絡します。"
+				},
+				"pages": {
+					"procedure": {
+						"title": "返品手順",
+						"aboutStarter": "このプロジェクトは返品案件を依頼からクレジットまで追跡します。入荷、在庫、返金は倉庫と会計のシステムに計上され、このプロジェクトはその周辺の決定と証拠を追跡します。",
+						"flow": "返品の流れ",
+						"flowStarter": "RMA依頼、RMA発行済み、輸送中、受領済み、検査済み、処置決定済み、クレジット承認済み、クローズ済み。「却下」と「未着」で案件は早期に終了します。",
+						"credit": "クレジットの承認",
+						"creditStarter": "「クレジット承認済み」に入れるのは、承認済みの承認記録がある案件だけです。処置が決まったら、タスクのプロパティの「承認」行で承認を依頼し、承認者を選びます。承認されたら案件を「クレジット承認済み」に移動します。クローズした案件は読み取り専用になります。",
+						"photos": "顧客からの写真",
+						"photosStarter": "顧客が破損の写真を追加できるようにするには、フォームをオンにする前に、リクエストフォームの設定で「写真とPDF」を任意に設定してください。"
+					},
+					"grading": {
+						"title": "等級付けガイド",
+						"grades": "等級",
+						"gradesStarter": "A: 新品同様、封印が無傷。B: 良好、開封済みだが未使用。C: 修理可能。D: 再販不可。",
+						"photos": "撮影するもの",
+						"photosStarter": "外箱とラベル、品物、破損箇所の接写、シリアル番号。"
+					},
+					"disposition": {
+						"title": "処置マトリクス",
+						"matrix": "各等級の扱い",
+						"matrixStarter": "等級と理由ごとに、通常の処置（在庫に戻す、開封品、再生、仕入先に返品、処分販売、リサイクル、廃棄）と、判断前に相談すべき場合を書いてください。"
+					}
+				},
+				"recurring": {
+					"weeklyReview": "週次の返品レビュー",
+					"weeklyReviewDescription": "期限切れのRMA、処置待ちの案件、承認待ちのクレジット。",
+					"monthlyReport": "月次の返品レポート",
+					"monthlyReportDescription": "理由別の返品、当社のミス、受領からクレジットまでの日数、回収できた内容。"
+				},
+				"samples": {
+					"cracked": "ディスプレイケース2台にひび",
+					"crackedRefs": "受注 55120",
+					"pumps": "ポンプ6台が起動時に故障",
+					"pumpsRefs": "RMA 2087、受注 54877",
+					"wrongColour": "違う色を出荷: パネル40枚",
+					"wrongColourRefs": "RMA 2091、受注 55003",
+					"misShip": "誤出荷調査: 色違いのパネル",
+					"chairs": "オフィスチェアが輸送中につぶれた",
+					"chairsRefs": "RMA 2079、受注 54610",
+					"monitors": "未開封のモニター12台",
+					"monitorsDescription": "封印は無傷で、在庫に戻しました。クレジットの承認待ちです。",
+					"monitorsRefs": "RMA 2072、受注 54502",
+					"vendor": "リコール対象の充電器をサプライヤーに返品",
+					"neverSent": "届かなかった予備ケーブルの返品"
+				}
+			},
+			"daily-equipment-checks": {
+				"projectDescription": "毎日・毎週の設備と安全の点検と、それで見つかった修理。",
+				"statuses": {
+					"outOfService": "使用停止",
+					"notNeeded": "不要"
+				},
+				"labels": {
+					"check": "毎日の点検",
+					"failed": "点検不合格"
+				},
+				"fields": {
+					"asset": "設備またはエリア",
+					"assetType": "設備の種類",
+					"repairedBy": "修理者"
+				},
+				"options": {
+					"truck": "フォークリフトまたは動力車両",
+					"palletJack": "ハンドリフト",
+					"racking": "ラック",
+					"machine": "生産設備",
+					"dock": "ドック設備",
+					"building": "建物と出口"
+				},
+				"checklists": {
+					"forklift": {
+						"name": "フォークリフト始業前点検",
+						"description": "車両を使う前に、1日1回または各シフトの前に行います。場所には車両番号を入力してください。問題があれば、車両を再び使う前に有資格者が直す必要があります。",
+						"motorOff": "目視点検（エンジン停止）",
+						"leaks": "液漏れがない（オイル、作動油、バッテリー液、燃料）",
+						"tyres": "タイヤの状態が良く、空気入りタイヤは空気圧が適正",
+						"forks": "フォーク、固定ピン、ヒール部に損傷がない",
+						"forksHelp": "ヒール部の亀裂、曲がり、摩耗を確認してください。フォークが損傷していれば点検全体が不合格です。",
+						"backrest": "バックレストが取り付けられ固定されている",
+						"mast": "油圧ホース、マストチェーン、チェーンストッパーの状態が良い",
+						"guards": "ヘッドガードと指はさみ防止ガードが付いている",
+						"plates": "荷重表示プレートと安全警告が読める",
+						"power": "バッテリーまたはガスボンベが固定され使用可能",
+						"powerHelp": "バッテリー: 充電済み、ケーブルとコネクターに損傷なし、必要に応じて補水済み。ガス: ボンベが固定され、ガス臭がない。",
+						"fluids": "エンジンオイル、作動油、ブレーキ液、冷却水の量が適正",
+						"restraint": "シートベルトまたはオペレーター拘束装置が機能する",
+						"motorOn": "作動点検（エンジン始動）",
+						"brakes": "常用ブレーキで車両がスムーズに止まる",
+						"parkingBrake": "駐車ブレーキが効く",
+						"steering": "ステアリングに遊びや引っかかりがない",
+						"drive": "前進・後進の操作が機能する",
+						"hydraulics": "上昇、下降、チルトの操作がスムーズ",
+						"attachments": "アタッチメントが機能し固定されている",
+						"attachmentsHelp": "アタッチメントがない場合は「該当なし」と回答してください。",
+						"hornLights": "ホーン、ライト、走行警報が機能する",
+						"noises": "異音がない",
+						"noisesHelp": "新しい音に気づいたらすぐに報告してください。悪化するのを待たないでください。",
+						"gauges": "計器と警告灯が機能する",
+						"record": "記録",
+						"hours": "アワーメーターの値",
+						"hoursUnit": "時間",
+						"notes": "次の運転者に伝えること"
+					},
+					"racking": {
+						"name": "ラック点検巡視",
+						"description": "毎週のラック巡視です。損傷した区画は、有資格者が評価するまで荷を下ろして閉鎖してください。",
+						"structure": "支柱と梁",
+						"uprights": "支柱がまっすぐで、へこみ、裂け、曲がりがない",
+						"beams": "梁がまっすぐで、亀裂やたわみがない",
+						"locks": "梁の安全ロックが付いている",
+						"baseplates": "ベースプレートと床アンカーが付いている",
+						"loads": "荷物と通路",
+						"loadSigns": "荷重表示があり読める",
+						"overloads": "過積載、はみ出し、置き方の悪いパレットがない",
+						"decking": "棚板とパレット受けが付いている",
+						"aisles": "通路と荷物間のすき間がふさがれていない"
+					},
+					"cil": {
+						"name": "清掃・点検・給油",
+						"description": "オペレーターが毎日行う機械の短い手入れです。ここで見つかる小さな問題は、故障より安く直せます。",
+						"clean": "清掃",
+						"cleanMachine": "機械が清潔で、ほこり、切粉、製品がたまっていない",
+						"cleanSensors": "センサー、レンズ、ガードが清潔",
+						"inspect": "点検",
+						"inspectLeaks": "油、エア、冷却液の漏れがない",
+						"inspectWear": "ボルトのゆるみ、ベルトの摩耗、ホースの損傷がない",
+						"inspectRunning": "異音、発熱、振動がない",
+						"inspectGuards": "ガードと安全インターロックが機能する",
+						"lubricate": "給油",
+						"lubePoints": "給油箇所を実施済み",
+						"lubePointsHelp": "機械の給油表に従ってください。表にない箇所にグリスを足さないでください。",
+						"oilLevels": "油面が規定範囲内"
+					},
+					"safetyWalk": {
+						"name": "エリア安全巡視",
+						"description": "1つのエリアの毎週の巡視です。小さなことはその場で直し、残りはフォローアップを作成してください。",
+						"exits": "非常口と避難経路がふさがれておらず表示されている",
+						"fire": "消火器が所定の場所にあり、ふさがれておらず、最近点検されている",
+						"walkways": "歩行者通路が表示され、ふさがれていない",
+						"dock": "ドックプレート、輪止め、トレーラー固定装置を使用している",
+						"housekeeping": "こぼれ、散らばったラップ、つまずく危険がない",
+						"lighting": "照明が機能する",
+						"ppe": "エリアで必要な保護具を着用している",
+						"charging": "バッテリー充電エリアが換気され、洗眼器がある"
+					}
+				},
+				"views": {
+					"today": "今日の点検",
+					"todayDescription": "今日期限、または実施漏れで未完了の点検。",
+					"outOfService": "使用停止",
+					"outOfServiceDescription": "点検が不合格で、まだ修理されていない設備。",
+					"byAsset": "設備別",
+					"byAssetDescription": "すべての点検と修理を、設備またはエリア順に並べます。"
+				},
+				"taskTemplates": {
+					"repair": {
+						"name": "点検不合格後の修理",
+						"titlePattern": "修理: {title}",
+						"description": "修理、試験が済み、だれかが **修理者** に修理した人を記録するまで、設備を使用しないでください。"
+					}
+				},
+				"subtasks": {
+					"tagOut": "使用停止の札を付け、シフトリーダーに伝える",
+					"qualifiedRepair": "有資格者が修理する",
+					"testAfterRepair": "再び使う前に試験する",
+					"recordRepair": "修理した人と作業内容を記録する"
+				},
+				"rules": {
+					"failedCheck": "点検不合格は修理タスクになる",
+					"failedCheckComment": "点検が不合格になりました。有資格者が修理するまでこの設備を使用せず、修理後に「修理者」を入力してください。",
+					"failedCheckMessage": "点検が不合格になりました: {{task.title}}。修理されるまで使用停止です。",
+					"critical": "重大な不合格は今日が期限",
+					"notPickedUp": "だれも着手しない修理をエスカレーション",
+					"notPickedUpMessage": "この修理に4時間だれも着手していません: {{task.title}}",
+					"whoRepaired": "クローズ前に修理者を記録する",
+					"whoRepairedComment": "使用を再開する前に「修理者」を入力してください。「使用停止」に戻しました。",
+					"missed": "実施漏れの点検を知らせる",
+					"missedMessage": "この点検は期限内に行われませんでした: {{task.title}}"
+				},
+				"pages": {
+					"how": {
+						"title": "毎日の点検の進め方",
+						"everyShift": "毎日または各シフト",
+						"everyShiftStarter": "**今日の点検** で点検タスクを開き、点検を開始します。フォークリフト点検では、場所に車両番号を入力し、車両ごとに同じタスクへ点検を1件ずつ追加してください。すべての項目に回答し、不合格の項目には写真を追加してから、サインオフします。",
+						"whenItFails": "項目が不合格のとき",
+						"whenItFailsStarter": "車両またはラックの項目が不合格になると、すぐに修理タスクが作成されます。その他の点検では、不合格の項目で **フォローアップタスクを作成** をタップしてください。修理は **使用停止** に表示されます。有資格者が修理と試験を行い、**修理者** を入力するまで設備を使用しないでください。4時間以内にだれも修理に着手しないと、プロジェクトリーダーに通知されます。",
+						"maintenance": "修理を保全プロジェクトに送る",
+						"maintenanceStarter": "保全依頼のプロジェクトを運用している場合は、このプロジェクトの設定から **点検** を開き、各チェックリストを編集して、そのプロジェクトを **フォローアップ用プロジェクト** に選んでください。不合格の項目の修理タスクはそちらに作成されます。",
+						"scan": "スキャンして開始",
+						"scanStarter": "各点検タスクのQRコードを **その他の操作** メニューから印刷し、車両、機械、ラックの端に貼ってください。これで、スマートフォンから正しい点検を開けます。資産とロケーションの台帳を使っている場合は、点検ごとに資産を選んでください。"
+					},
+					"equipment": {
+						"title": "設備一覧",
+						"howToUse": "この一覧の使い方",
+						"howToUseStarter": "点検する設備を書き出し、各点検の対象が新しい人にもわかるようにします。保全システムがあれば、資産の履歴全体はそちらで管理してください。",
+						"list": "設備",
+						"listStarter": "| 設備 | 番号または場所 | 点検 | 頻度 | 担当者 |\n| --- | --- | --- | --- | --- |\n| フォークリフト | 07 | フォークリフト始業前点検 | 各シフト |  |"
+					}
+				},
+				"recurring": {
+					"forklift": "フォークリフト始業前点検",
+					"forkliftDescription": "使用前に車両ごとに1件の点検を行います。車両ごとにこのタスクへ点検を追加し、場所に車両番号を入力してください。",
+					"cil": "清掃・点検・給油の巡回",
+					"cilDescription": "オペレーターが毎日行う手入れの巡回です。複数の機械を担当している場合は、機械ごとに点検を1件追加してください。",
+					"racking": "毎週のラック点検巡視",
+					"rackingDescription": "すべての通路を回ります。損傷した区画は荷を下ろして閉鎖してください。",
+					"safetyWalk": "毎週のエリア安全巡視",
+					"safetyWalkDescription": "毎週1つのエリアを巡視し、拠点内を順番に回ります。",
+					"expertRack": "年1回の専門家によるラック点検",
+					"expertRackDescription": "有資格者にすべてのラックの点検を依頼し、その報告書をここに添付してください。"
+				},
+				"samples": {
+					"leak": "作動油漏れ（フォークリフト始業前点検）",
+					"leakDescription": "点検不合格から作成された修理の例です。点検の回答と写真がここにリンクされます。",
+					"leakAsset": "フォークリフト 07",
+					"upright": "曲がった支柱（ラック点検巡視）",
+					"uprightAsset": "通路C、区画14",
+					"chock": "トレーラー固定装置がかからない（エリア安全巡視）",
+					"chockAsset": "ドック扉3",
+					"chockRepairedBy": "ドック扉の業者",
+					"guard": "ガードのインターロックが機能しない（清掃・点検・給油）",
+					"guardAsset": "プレス機4"
+				}
 			}
+		}
+	},
+	"approvals": {
+		"badge": {
+			"awaiting": "承認待ち",
+			"awaitingYou": "あなたの承認待ち",
+			"approved": "承認済み",
+			"changed": "承認後に変更あり",
+			"rejected": "承認却下",
+			"changesRequested": "修正の依頼あり",
+			"locked": "ロック中",
+			"lockedHint": "このタスクは完了しロックされています。変更するには再オープンしてください。"
+		},
+		"property": {
+			"label": "承認",
+			"none": "承認を依頼"
+		},
+		"status": {
+			"pending": "承認待ち",
+			"approved": "承認済み",
+			"rejected": "却下",
+			"changes_requested": "修正の依頼あり",
+			"cancelled": "キャンセル済み"
+		},
+		"decision": {
+			"approved": "承認",
+			"rejected": "却下",
+			"changes_requested": "修正を依頼"
+		},
+		"parts": {
+			"title": "タイトル",
+			"description": "説明",
+			"fields": "フィールド",
+			"attachments": "添付ファイル"
+		},
+		"record": {
+			"label": "承認記録",
+			"ruleAll": "全員の承認が必要",
+			"ruleAny": "{{total}} 人のうち任意の {{required}} 人の承認が必要",
+			"ordered": "順番どおり",
+			"progress": "{{required}} 人中 {{approved}} 人が承認",
+			"requestedBy": "{{name}} が {{date}} に依頼",
+			"yourTurn": "あなたの番です",
+			"waiting": "待機中",
+			"notYet": "前の承認者を待っています",
+			"noDecision": "決定なし",
+			"decidedIn": "{{date}}、タスクが {{column}} にあったとき",
+			"changedSinceDecision": "この決定後に変更あり: {{parts}}"
+		},
+		"decide": {
+			"comment": "コメント（任意）",
+			"approve": "承認",
+			"reject": "却下",
+			"requestChanges": "修正を依頼",
+			"success": "あなたの決定を記録しました",
+			"error": "決定を記録できませんでした"
+		},
+		"cancel": {
+			"action": "依頼をキャンセル",
+			"success": "承認依頼をキャンセルしました",
+			"error": "承認依頼をキャンセルできませんでした"
+		},
+		"request": {
+			"title": "承認を依頼",
+			"approvers": "承認者",
+			"approversEditorsHint": "このプロジェクトのタスクを変更できる人を最大 {{max}} 人まで選んでください。自分の依頼を自分で承認することはできません。",
+			"searchPlaceholder": "メンバーを検索",
+			"noPeople": "このプロジェクトには承認できるほかのメンバーがいません。",
+			"orderPosition": "{{position}} 番目に判断",
+			"required": "承認が必要な人",
+			"all": "全員",
+			"anyOf": "うち任意の {{required}} 人",
+			"ordered": "順番どおり: 前の人の後に各自が判断",
+			"reason": "理由",
+			"reasonPlaceholder": "承認者に何を確認してほしいですか？",
+			"submit": "承認を依頼",
+			"success": "承認を依頼しました",
+			"error": "承認を依頼できませんでした",
+			"again": "もう一度承認を依頼"
+		},
+		"reopen": {
+			"column": "移動先",
+			"reason": "再オープンする理由は？",
+			"reasonPlaceholder": "理由はタスクの履歴に残ります。",
+			"submit": "タスクを再オープン",
+			"success": "タスクを再オープンしました",
+			"error": "タスクを再オープンできませんでした"
+		},
+		"dialog": {
+			"title": "承認記録",
+			"description": "指名した人にこのタスクの承認を依頼します。各決定は、だれが、いつ行ったか、その時点のタスクの内容とともに保存されます。",
+			"empty": "このタスクの承認を依頼された人はいません。",
+			"note": "後でタイトル、説明、フィールド、添付ファイルを編集すると、「承認後に変更あり」と表示されます。"
+		},
+		"lock": {
+			"title": "{{column}} でロック中",
+			"description": "再オープンされるまで、フィールド、説明、添付ファイル、承認は変更できません。コメントは引き続き追加できます。",
+			"reopen": "タスクを再オープン",
+			"noPermission": "再オープンできるのは、ロックされたタスクの再オープンを許可された人だけです。"
+		},
+		"changed": {
+			"description": "このタスクは承認後に変更されました（{{parts}}）。承認が必要なカラムに移動する前に、もう一度承認を依頼してください。"
+		},
+		"history": {
+			"title_other": "以前の依頼 {{count}} 件"
+		},
+		"settings": {
+			"title": "承認とロック",
+			"description": "カラムに移動する前に承認記録を必須にし、完了またはキャンセルのカラムにあるタスクを読み取り専用にします。",
+			"column": "カラム",
+			"requiresApproval": "承認が必要",
+			"locksTasks": "タスクをロック",
+			"requiresApprovalFor": "{{column}} に移動するには承認記録が必要",
+			"locksTasksFor": "{{column}} のタスクをロック",
+			"lockOpenHint": "タスクをロックできるのは、完了とキャンセルのカラムだけです。",
+			"hint": "承認が必要なカラムへの移動は、タスクの最新の承認記録が承認され、その後タスクが変更されていない場合にのみ許可されます。ロックされたタスクを再オープンできるのは、「ロックされたタスクを再オープン」の権限を持つ人だけです。",
+			"readOnly": "これらの設定を変更できるのは、このプロジェクトを編集できる人だけです。",
+			"saved": "承認の設定を保存しました",
+			"error": "承認の設定を保存できませんでした"
+		},
+		"mine": {
+			"filterLabel": "承認を表示",
+			"awaiting": "自分の対応待ち",
+			"requested": "自分が依頼したもの",
+			"emptyAwaiting": "あなたの承認を待っているものはありません。",
+			"emptyRequested": "未完了の承認依頼はありません。",
+			"requestedBy": "{{name}} が依頼"
+		}
+	},
+	"wallboard": {
+		"screen": {
+			"status": {
+				"good": "目標どおり",
+				"warn": "注意",
+				"alert": "要対応"
+			},
+			"tiles": "数値",
+			"target": "目標 {{value}}",
+			"priority": {
+				"urgent": "緊急",
+				"high": "高",
+				"medium": "中",
+				"low": "低",
+				"none": "優先度なし"
+			},
+			"backlog": "バックログ",
+			"columnGroup": {
+				"backlog": "バックログ",
+				"unstarted": "未着手",
+				"started": "進行中",
+				"completed": "完了",
+				"cancelled": "キャンセル済み"
+			},
+			"allTasks": "すべてのタスク",
+			"noValue": "なし",
+			"overdue": "{{date}} から期限超過",
+			"more_other": "ほか {{count}} 件",
+			"columns": {
+				"key": "キー",
+				"status": "ステータス",
+				"priority": "優先度",
+				"assignee": "担当者",
+				"labels": "ラベル",
+				"startDate": "開始",
+				"dueDate": "期限",
+				"title": "タスク"
+			},
+			"empty": "現在表示するものはありません。",
+			"goneTitle": "この画面リンクは使えなくなりました",
+			"goneBody": "リンクが無効化、差し替え、または削除されたか、プロジェクトが利用できなくなりました。プロジェクト管理者に新しいリンクを依頼してください。",
+			"connecting": "再接続中…",
+			"loading": "読み込み中…",
+			"projectBoard": "プロジェクトボード",
+			"offline": "オフライン – 最後の更新を表示中",
+			"updated": "{{time}} に更新",
+			"slidePosition": "スライド {{current}} / {{total}}"
+		},
+		"editor": {
+			"newTitle": "新しいウォールボード",
+			"editTitle": "ウォールボードを編集",
+			"hint": "壁掛けスクリーン用の、全画面表示で読み取り専用のディスプレイです。スライドを順番に切り替え、その下に数値を表示します。",
+			"name": "名前",
+			"namePlaceholder": "ライン2のシフトボード",
+			"theme": "テーマ",
+			"themeDark": "ダーク",
+			"themeLight": "ライト",
+			"showClock": "時計を表示",
+			"slides": "スライド",
+			"slidesHint": "各スライドはプロジェクトボードまたは共有ビューで、設定した時間だけ表示されます。",
+			"slideShows": "スライド {{number}} の表示内容",
+			"dwell": "表示秒数",
+			"projectBoard": "プロジェクトボード",
+			"moveUp": "上へ移動",
+			"moveDown": "下へ移動",
+			"removeSlide": "スライドを削除",
+			"addSlide": "スライドを追加",
+			"tiles": "数値タイル",
+			"tilesHint": "スライドの上に表示する大きな数値: 入力した値やスクリプトから送られる値、または Margaya が自動で更新する件数。",
+			"addTile": "タイルを追加",
+			"tileNumber": "タイル {{number}}",
+			"removeTile": "タイルを削除",
+			"tileLabel": "ラベル",
+			"tileLabelPlaceholder": "本日の生産数",
+			"tileKind": "値",
+			"tileKinds": {
+				"manual": "手入力またはスクリプトから送信",
+				"column": "カラム内のタスク",
+				"overdue": "期限超過のタスク",
+				"label": "ラベル付きの未完了タスク"
+			},
+			"tileValue": "現在の値",
+			"tileColumn": "カラム",
+			"tileLabelName": "ラベル名",
+			"tileUnit": "単位",
+			"tileUnitPlaceholder": "個",
+			"tileTarget": "目標",
+			"goodWhen": "良好とみなす値",
+			"goodWhenAbove": "高い",
+			"goodWhenBelow": "低い",
+			"warnAt": "注意の基準値",
+			"alertAt": "要対応の基準値",
+			"problems": {
+				"name": "ウォールボードに名前を付けてください。",
+				"nothingToShow": "スライドまたはタイルを1つ以上追加してください。",
+				"dwell": "各スライドの表示時間は10〜600秒です。",
+				"tileLabel": "すべてのタイルにラベルを付けてください。",
+				"tileColumn": "カラムタイルごとにカラムを選んでください。",
+				"tileLabelName": "ラベルタイルごとにラベル名を入力してください。",
+				"tileNumber": "数値は 42 や 3.5 のような単純な数値にしてください。"
+			},
+			"cancel": "キャンセル",
+			"save": "保存",
+			"create": "ウォールボードを作成"
+		},
+		"toast": {
+			"saved": "ウォールボードを保存しました",
+			"created": "ウォールボードを作成しました",
+			"saveError": "ウォールボードを保存できませんでした",
+			"copied": "画面リンクをコピーしました",
+			"copyError": "リンクをコピーできませんでした。選択して手動でコピーしてください。",
+			"linkOff": "画面リンクを無効にしました",
+			"deleted": "ウォールボードを削除しました"
+		},
+		"link": {
+			"title": "画面リンク",
+			"label": "壁掛けスクリーンでこのアドレスを開いてください",
+			"copy": "リンクをコピー",
+			"once": "このリンクは一度しか表示されません。リンクを知っている人はだれでもこのウォールボードを見られるため、鍵のように扱ってください。",
+			"howTo": "スクリーンのブラウザーで開き、全画面表示に切り替えてください。自動で更新され、サインインは不要です。",
+			"open": "画面を開く",
+			"done": "完了"
+		},
+		"settings": {
+			"title": "ウォールボード",
+			"subtitle": "壁掛けスクリーン向けの、このプロジェクトの全画面・読み取り専用の表示です。",
+			"noPermission": "ウォールボードを管理できるのは、ワークスペースの管理者とオーナーだけです。",
+			"listTitle": "ウォールボード",
+			"listHint": "各ウォールボードには、最後に保存した人が閲覧できる内容が表示されます。",
+			"new": "新しいウォールボード",
+			"summary": "スライド: {{slides}} · タイル: {{tiles}}",
+			"readsAs": "{{name}} が閲覧できる内容を表示",
+			"linkSeen": "リンク {{start}}… 最終使用 {{time}}",
+			"linkNeverSeen": "リンク {{start}}… 未使用",
+			"linkOff": "画面リンクなし",
+			"noOwner": "再び有効にするにはもう一度保存してください",
+			"edit": "編集",
+			"newLink": "新しい画面リンク",
+			"revokeLink": "画面リンクを無効にする",
+			"delete": "{{name}} を削除",
+			"loadError": "ウォールボードを読み込めませんでした。",
+			"retry": "再試行",
+			"emptyTitle": "ウォールボードはまだありません",
+			"emptyBody": "作成すると、このプロジェクトのボードと主要な数値を壁掛けスクリーンに表示できます。"
+		},
+		"confirm": {
+			"newLinkTitle": "新しい画面リンクを作成しますか？",
+			"newLinkBody": "現在のリンクはすぐに使えなくなります。そのリンクを使っている画面には新しいリンクが必要です。",
+			"newLinkAction": "新しいリンクを作成",
+			"revokeTitle": "画面リンクを無効にしますか？",
+			"revokeBody": "このリンクを使っている画面では、すぐにウォールボードが表示されなくなります。新しいリンクは後で作成できます。",
+			"revokeAction": "無効にする",
+			"deleteTitle": "このウォールボードを削除しますか？",
+			"deleteBody": "画面リンクは使えなくなり、タイルとその値は削除されます。この操作は元に戻せません。",
+			"deleteAction": "削除"
+		}
+	},
+	"assets": {
+		"nav": "資産とロケーション",
+		"title": "資産とロケーション",
+		"subtitle": "タスクが参照する機械、車両、場所の台帳です。保全システムや在庫システムではありません。",
+		"kind": {
+			"asset": "資産",
+			"location": "ロケーション"
+		},
+		"status": {
+			"in_service": "稼働中",
+			"out_of_service": "停止中",
+			"retired": "廃止"
+		},
+		"actions": {
+			"add": "追加",
+			"import": "CSVをインポート",
+			"export": "CSVをエクスポート",
+			"printLabels_other": "ラベルを {{count}} 枚印刷"
+		},
+		"view": {
+			"label": "表示",
+			"list": "リスト",
+			"tree": "ロケーション"
+		},
+		"list": {
+			"search": "名前、コード、外部IDで検索",
+			"select": "{{name}} を選択",
+			"openTasks_other": "未完了のタスク {{count}} 件",
+			"loadError": "台帳を読み込めませんでした。",
+			"retry": "再試行",
+			"noResults": "このフィルターに一致するものはありません。",
+			"clearFilters": "フィルターをクリア",
+			"truncated": "最初の項目のみ表示しています。検索またはフィルターで絞り込んでください。"
+		},
+		"tree": {
+			"label": "ロケーションツリー",
+			"expand": "{{name}} を展開",
+			"collapse": "{{name}} を折りたたむ"
+		},
+		"filters": {
+			"kind": "種類",
+			"status": "ステータス",
+			"allKinds": "すべての種類",
+			"allStatuses": "すべてのステータス"
+		},
+		"empty": {
+			"title": "資産やロケーションはまだありません",
+			"description": "作業が行われる拠点、エリア、ライン、機械を追加するか、CSVファイルからインポートしてください。その後、タスクからリンクできます。"
+		},
+		"toast": {
+			"exportError": "エクスポートに失敗しました。",
+			"saved": "保存しました。",
+			"added": "台帳に追加しました。",
+			"saveError": "保存できませんでした。",
+			"deleted": "削除しました。",
+			"deleteError": "削除できませんでした。"
+		},
+		"form": {
+			"addTitle": "資産またはロケーションを追加",
+			"editTitle": "{{name}} を編集",
+			"description": "コードはワークスペース内で一意で、ラベルに印刷されます。",
+			"kind": "種類",
+			"status": "ステータス",
+			"name": "名前",
+			"namePlaceholder": "プレス4号機",
+			"code": "コード",
+			"codePlaceholder": "PR-04",
+			"codeHint": "英字、数字、. _ - /",
+			"parent": "所属ロケーション",
+			"noParent": "最上位",
+			"externalRef": "外部ID",
+			"externalRefPlaceholder": "ほかのシステムでのID",
+			"externalUrl": "外部リンク",
+			"properties": "プロパティ",
+			"propertyName": "プロパティ",
+			"propertyValue": "値",
+			"removeProperty": "プロパティを削除",
+			"addProperty": "プロパティを追加",
+			"projects": "プロジェクト",
+			"projectsHint": "すべてのプロジェクトで使えるようにするには、すべてのチェックを外したままにしてください。",
+			"notes": "メモ",
+			"save": "保存",
+			"add": "追加"
+		},
+		"import": {
+			"title": "CSVからインポート",
+			"description": "新しいコードの行は追加され、既存のコードの行はその項目を更新します。すべての行に問題がなくなるまで、何も書き込まれません。",
+			"file": "CSVファイル",
+			"paste": "またはCSVを貼り付け",
+			"columns": "列: code, name, kind, parent_code, status, external_ref, external_url, notes。",
+			"ready": "準備完了: 追加 {{created}} 件、更新 {{updated}} 件。",
+			"problems_other": "修正が必要な問題が {{count}} 件あります:",
+			"row": "{{row}} 行目:",
+			"apply": "インポート",
+			"check": "ファイルを確認",
+			"done": "インポート完了: 追加 {{created}} 件、更新 {{updated}} 件。",
+			"failed": "インポートに失敗しました。",
+			"tooLarge": "ファイルが1 MBを超えています。"
+		},
+		"labels": {
+			"title": "ラベルを印刷",
+			"description_other": "{{count}} 件の項目のQRラベル。",
+			"kind": "ラベルの種類",
+			"page": "項目のページを開く",
+			"pageHint": "このワークスペースにサインインしている人向け。",
+			"report": "問題を報告",
+			"reportHint": "項目が入力された状態でプロジェクトのリクエストフォームを開きます。ラベルを持っている人ならだれでもリクエストを送信できます。",
+			"project": "プロジェクト",
+			"chooseProject": "プロジェクトを選択",
+			"projectHint": "そのプロジェクトのリクエストフォームで報告を受け付けます。プロジェクトを共有できる権限が必要です。",
+			"formOff": "プロジェクトのリクエストフォームがオフになっています。ラベルを掲示する前にオンにしてください。",
+			"failed": "ラベルを準備できませんでした。",
+			"next": "次へ"
+		},
+		"detail": {
+			"back": "資産とロケーション",
+			"notFound": "この資産またはロケーションは存在しないか、閲覧する権限がありません。",
+			"label": "ラベル",
+			"edit": "編集",
+			"delete": "削除",
+			"path": "ロケーション",
+			"externalRef": "外部ID",
+			"registerNote": "これは台帳の登録内容で、保全記録や在庫記録ではありません。",
+			"properties": "プロパティ",
+			"notes": "メモ",
+			"inside": "内部の項目",
+			"historyError": "リンクされた作業を読み込めませんでした。",
+			"openTasks_other": "未完了のタスク {{count}} 件",
+			"noOpenTasks": "未完了のタスクはありません。",
+			"inspections": "点検",
+			"noInspections": "点検はまだありません。",
+			"passed": "合格",
+			"failed": "不合格",
+			"notFinished": "未完了",
+			"requests": "リクエスト",
+			"doneTasks_other": "完了したタスク {{count}} 件",
+			"noDoneTasks": "完了したタスクはありません。",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"deleteDescription": "タスクからのリンクは外れ、内部の項目は最上位に移動します。タスク自体は残ります。"
+		},
+		"picker": {
+			"label": "資産とロケーション",
+			"add": "資産を追加",
+			"chip": "資産",
+			"count_other": "資産 {{count}} 件",
+			"search": "資産とロケーションを検索",
+			"linked": "リンク済み",
+			"available": "このプロジェクトで使用可能",
+			"none": "リンクできるものはありません。",
+			"loadError": "台帳を読み込めませんでした。",
+			"unlink": "{{name}} のリンクを解除",
+			"open": "{{name}} を開く",
+			"full_other": "1つのタスクにリンクできるのは最大 {{count}} 件です。",
+			"error": "タスクの資産を変更できませんでした。"
+		},
+		"select": {
+			"none": "資産なし"
+		},
+		"inspection": {
+			"asset": "資産",
+			"assetOptional": "台帳の資産またはロケーション（任意）"
+		},
+		"filter": {
+			"label": "資産またはロケーション",
+			"none": "資産なし",
+			"assets": "資産",
+			"locations": "ロケーション"
+		},
+		"group": {
+			"none": "資産なし"
+		}
+	},
+	"offline": {
+		"indicator": {
+			"offline": "オフラインです",
+			"unreachable": "サーバーに接続できません",
+			"online": "オンラインに戻りました",
+			"offlineHint": "変更はこのデバイスに保存され、オンラインに戻ると同期されます。",
+			"waiting_other": "{{count}}件の変更が同期待ちです",
+			"syncing_other": "{{count}}件の変更を同期中",
+			"attention_other": "{{count}}件の変更に対応が必要です",
+			"count_other": "{{count}}件の変更が未同期です",
+			"signIn": "セッションが終了しました。変更を同期するには、もう一度サインインしてください。",
+			"open": "変更を表示"
+		},
+		"outbox": {
+			"title": "このデバイス上の変更",
+			"description": "オフライン中の変更はここで待機し、行った順に送信されます。",
+			"empty": "待機中のものはありません。すべて同期済みです。",
+			"syncNow": "今すぐ同期",
+			"retry": "再試行",
+			"discard": "破棄",
+			"discardTitle": "この変更を破棄しますか？",
+			"discardBody": "この変更はサーバーに届いておらず、このデバイスから削除されます。",
+			"discardDependents_other": "これに依存する後続の変更{{count}}件も破棄されます。",
+			"discardConfirm": "破棄",
+			"cancel": "キャンセル",
+			"waitingFor": "先に以前の変更が同期されるのを待っています。",
+			"serverSaid": "サーバーの応答: {{reason}}",
+			"noAnswer": "サーバーに接続できませんでした。",
+			"states": {
+				"waiting": "同期待ち",
+				"syncing": "同期中",
+				"synced": "同期済み",
+				"attention": "対応が必要"
+			},
+			"kinds": {
+				"taskCreate": "新しいタスク",
+				"taskStatus": "ステータス変更",
+				"commentCreate": "コメント",
+				"attachmentUpload": "写真またはファイル",
+				"inspectionStart": "点検を開始",
+				"inspectionAnswer": "点検の回答",
+				"inspectionComplete": "点検をサインオフ"
+			}
+		},
+		"taskChanges": {
+			"title": "このデバイスで待機中"
+		},
+		"keep": {
+			"start": "オフラインでも使えるようにする",
+			"stop": "オフライン保存をやめる",
+			"marker": "オフラインで利用可能",
+			"started": "{{name}} をこのデバイスでオフラインでも使えるようにしました。",
+			"stopped": "{{name}} をこのデバイスでオフライン保存しないようにしました。"
+		},
+		"queued": {
+			"task": "このデバイスに保存しました。オンラインに戻るとタスクが作成されます。",
+			"comment": "このデバイスに保存しました。オンラインに戻るとコメントが投稿されます。",
+			"photo": "写真をこのデバイスに保存しました。オンラインに戻るとアップロードされます。",
+			"files_other": "{{count}}件のファイルをこのデバイスに保存しました。オンラインに戻るとアップロードされます。",
+			"inspectionComplete": "サインオフをこのデバイスに保存しました。オンラインに戻ると送信され、その時点でサーバーが回答を確認します。",
+			"storageFull": "このデバイスには写真を保存する空き容量がありません。先に変更を同期してから、もう一度お試しください。"
+		},
+		"signOut": {
+			"title": "未同期の変更があるままサインアウトしますか？",
+			"body_other": "オフライン中に行った{{count}}件の変更がサーバーに届いていません。サインアウトすると、このデバイスから削除されます。",
+			"cancel": "サインインしたままにする",
+			"confirm": "サインアウトして削除"
 		}
 	}
 }

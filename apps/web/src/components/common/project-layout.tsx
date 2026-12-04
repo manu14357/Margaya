@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { AiSummaryButton } from "@/components/ai/ai-summary";
 import ProjectArchivedNotice from "@/components/archives/project-archived-notice";
 import ProjectCrumbSelect from "@/components/common/header/project-crumb-select";
@@ -12,6 +12,7 @@ import {
 import { ProjectTile } from "@/components/context-panel/panel-primitives";
 import ProjectFirstSteps from "@/components/create-project/project-first-steps";
 import FavoriteButton from "@/components/favorite/favorite-button";
+import { KeepOfflineButton } from "@/components/offline/keep-offline-button";
 import ProjectLeadBadge from "@/components/project/project-lead-badge";
 import ProjectPublicBadge from "@/components/publication/project-public-badge";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
@@ -26,6 +27,7 @@ import { useProjectSections } from "@/hooks/use-project-sections";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
+import { noteProjectOpened } from "@/lib/offline-tasks/runtime";
 import {
   type ProjectSection,
   type ProjectSectionId,
@@ -122,6 +124,13 @@ export default function ProjectLayout({
     entityId: projectId,
     archived: visitArchiveState(project),
   });
+
+  // Recently opened projects stay available offline once any project is.
+  const projectName = project?.name;
+  useEffect(() => {
+    if (projectName)
+      noteProjectOpened({ projectId, workspaceId, name: projectName });
+  }, [projectId, projectName, workspaceId]);
 
   const resolvedView = activeView ?? viewFromPath(location.pathname);
 
@@ -229,6 +238,9 @@ export default function ProjectLayout({
                       icon: project.icon,
                       key: project.slug,
                     }}
+                  />
+                  <KeepOfflineButton
+                    project={{ projectId, workspaceId, name: project.name }}
                   />
                   <ProjectPublicBadge
                     projectId={projectId}

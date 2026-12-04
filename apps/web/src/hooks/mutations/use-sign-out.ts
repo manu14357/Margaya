@@ -5,6 +5,10 @@ import { releasePushOnSignOut } from "@/hooks/mutations/notification-preferences
 import { AUTH_BASE_URL, authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
 import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
+import {
+  clearOfflineTasks,
+  syncBeforeSignOut,
+} from "@/lib/offline-tasks/runtime";
 import { beginSignOut, endSignOut } from "@/lib/sign-out";
 
 // Instance-wide data the sign-in page reads; it does not belong to the user.
@@ -90,6 +94,9 @@ function useSignOut(idpLogoutUrl?: string | null) {
         // Before anything else, as the page may go at any step and its beacon
         // ends the session; the server half needs that session.
         await releasePushOnSignOut();
+        // Changes made offline get one last chance to reach the server
+        // while the session still works; what can't go is wiped below.
+        await syncBeforeSignOut();
 
         let idToken: string | null = null;
 
@@ -130,8 +137,9 @@ function useSignOut(idpLogoutUrl?: string | null) {
               !PUBLIC_QUERY_ROOTS.has(String(query.queryKey[0])),
           });
           authClient.$store.notify("$sessionSignal");
-          // Offline copies of pages and boards stay with the person.
+          // Offline copies of pages, boards and tasks stay with the person.
           void clearOfflineDocs();
+          void clearOfflineTasks();
           // The desktop app signs this server out too (a no-op elsewhere).
           notifyDesktopSignedOut();
 

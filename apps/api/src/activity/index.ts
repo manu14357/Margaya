@@ -1,5 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import { subscribeToEvent } from "../events";
+import { idempotent } from "../idempotency/middleware";
 import {
   apiRouter,
   type BaseVariables,
@@ -145,6 +146,7 @@ const createCommentRoute = createRoute({
   middleware: [
     workspaceAccess.fromTaskId(),
     requireWorkspacePermission({ task: ["update"] }),
+    idempotent(),
   ] as const,
   request: {
     body: {

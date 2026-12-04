@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { columnTable, projectTable, taskTable } from "../../database/schema";
+import { projectTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
   filterAssignableUsers,
@@ -21,6 +21,7 @@ import {
   publishImportExtras,
   resolveImportStatus,
 } from "../import-extras";
+import { landingColumns, landingOutsideApproval } from "../landing";
 import { completedAtForInsert, parseStatusInput, taskGroupOf } from "../scope";
 import {
   coercePriority,
@@ -90,6 +91,9 @@ async function importTasks(
   // D7: the legacy "archived" status lands in the first completed column
   // (else the entry column, else planned), archived; read once per import.
   let archivedLanding: StatusLanding | null = null;
+  // Read once: where each status lands. A column that requires approval
+  // takes no new task, so those rows start in the entry column instead.
+  const columns = await landingColumns(db, projectId);
 
   const results = [];
 
@@ -127,19 +131,22 @@ async function importTasks(
       if (parseStatusInput(status).archive && !archivedLanding) {
         archivedLanding = await archivedTaskLanding(db, projectId, "completed");
       }
-      const landing = parseStatusInput(status).archive ? archivedLanding : null;
-      const finalStatus = landing?.status ?? status;
-      const archivedAt = requestedArchivedAt ?? (landing ? new Date() : null);
-      const column = landing
-        ? landing.columnId
-          ? { id: landing.columnId, group: landing.group }
-          : undefined
-        : await db.query.columnTable.findFirst({
-            where: and(
-              eq(columnTable.projectId, projectId),
-              eq(columnTable.slug, status),
-            ),
-          });
+      const archivedTo = parseStatusInput(status).archive
+        ? archivedLanding
+        : null;
+      const archivedAt =
+        requestedArchivedAt ?? (archivedTo ? new Date() : null);
+      const named = columns.find((candidate) => candidate.slug === status);
+      const landing =
+        archivedTo ??
+        landingOutsideApproval(
+          {
+            status,
+            columnId: named?.id ?? null,
+            group: taskGroupOf(status, named),
+          },
+          columns,
+        );
 
       const created = await db.transaction(async (tx) => {
         const taskNumber = await claimTaskNumber(projectId, tx);
@@ -155,12 +162,9 @@ async function importTasks(
             projectId,
             userId: assigneeIds[0] ?? null,
             title: taskData.title,
-            status: finalStatus,
-            columnId: column?.id ?? null,
-            completedAt: completedAtForInsert(
-              taskGroupOf(finalStatus, column),
-              new Date(),
-            ),
+            status: landing.status,
+            columnId: landing.columnId,
+            completedAt: completedAtForInsert(landing.group, new Date()),
             archivedAt,
             createdBy: currentUserId || null,
             startDate: taskData.startDate ? new Date(taskData.startDate) : null,

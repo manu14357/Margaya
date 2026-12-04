@@ -68,6 +68,10 @@ export function taskDetailActivitySummary(
       return `added the label ${text(data.name)}`;
     case "label_removed":
       return `removed the label ${text(data.name)}`;
+    case "asset_linked":
+      return `linked ${text(data.code)} ${text(data.name)}`;
+    case "asset_unlinked":
+      return `unlinked ${text(data.code)} ${text(data.name)}`;
     case "description_changed":
       return "updated the description";
     case "relation_added": {

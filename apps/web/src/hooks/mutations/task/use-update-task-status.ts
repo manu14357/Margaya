@@ -4,7 +4,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import updateTaskStatus from "@/fetchers/task/update-task-status";
+import { taskApprovalKeys } from "@/hooks/queries/task-approval/task-approval-query-keys";
 import { scheduleBoardRefresh } from "@/lib/board-cache";
+import { sendOrQueue } from "@/lib/offline-tasks/runtime";
 import type Task from "@/types/task";
 import { boardTaskEdit } from "./board-task-edit";
 import { invalidatePlanningProgress } from "./invalidate-planning-progress";
@@ -23,6 +25,8 @@ export function invalidateAfterStatusChange(
   queryClient.invalidateQueries({ queryKey: ["projects"] });
   queryClient.invalidateQueries({ queryKey: ["activities", task.id] });
   queryClient.invalidateQueries({ queryKey: ["task-relations"] });
+  // Moving into or out of a locking column changes the task's lock.
+  queryClient.invalidateQueries({ queryKey: taskApprovalKeys.task(task.id) });
   invalidatePlanningProgress(queryClient, task.projectId);
 }
 
@@ -38,8 +42,25 @@ export function useUpdateTaskStatus() {
   }));
 
   return useMutation({
-    mutationFn: (task: Task) => updateTaskStatus(task.id, task),
+    mutationFn: async (task: Task) => {
+      const outcome = await sendOrQueue({
+        change: {
+          kind: "task.status",
+          projectId: task.projectId,
+          taskId: task.id,
+          summary: task.title,
+          payload: { taskId: task.id, status: task.status },
+        },
+        direct: () => updateTaskStatus(task.id, task),
+      });
+      // Queued offline: the board already shows the move.
+      return outcome.queued
+        ? (task as unknown as Awaited<ReturnType<typeof updateTaskStatus>>)
+        : outcome.data;
+    },
     meta: { refreshTaskQueries: true },
+    // Runs offline too: the move is queued.
+    networkMode: "always",
     onMutate: board.onMutate,
     onSuccess: (data, variables, context) => {
       board.onSaved(data, context);

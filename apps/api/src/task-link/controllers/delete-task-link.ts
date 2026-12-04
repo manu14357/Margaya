@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskLinkTable, taskTable } from "../../database/schema";
+import { assertTaskUnlocked } from "../../task-approval/guards";
 import { LINK_NOT_FOUND } from "../serialize";
 import { publishLinkEvent } from "../write";
 
@@ -14,6 +15,7 @@ async function deleteTaskLink({
   linkId: string;
   userId: string;
 }) {
+  await assertTaskUnlocked(taskId);
   const [link] = await db
     .delete(taskLinkTable)
     .where(and(eq(taskLinkTable.id, linkId), eq(taskLinkTable.taskId, taskId)))

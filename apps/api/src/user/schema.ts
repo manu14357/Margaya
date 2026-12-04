@@ -118,6 +118,10 @@ export const userPreferencesShape = {
     description:
       "Quick add reads dates, times, repeats, @people, #labels and !priorities in a new task's title and shows them as chips. On unless turned off; off saves the title exactly as typed.",
   }),
+  density: z.enum(["standard", "floor"]).openapi({
+    description:
+      "Layout density. `floor` is the touch-dense floor layout for gloved or shared-device use: larger text, hit targets of at least 48 px, hover-only controls shown and large quick actions on a task. A device can also turn it on for everyone who signs in there; that switch stays on the device.",
+  }),
   myBriefEmail: z.boolean().openapi({
     description:
       "Add My brief (your blocked tasks and changes on tasks you follow) to the email digest. Off unless turned on; needs a daily or weekly digest.",
