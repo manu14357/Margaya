@@ -60,6 +60,7 @@ import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -128,6 +129,7 @@ function RouteComponent() {
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const { workspaceId } = Route.useParams();
   const navigate = useNavigate();
+  const onDevice = useSharedDeviceMode();
   const { data: projects, isLoading } = useGetProjects({
     workspaceId,
   });
@@ -236,24 +238,27 @@ function RouteComponent() {
 
   const headerActions = (
     <>
-      <TopBarCollapsible
-        item={{
-          id: "archives",
-          label: t("workspace:archives.open"),
-          icon: <Archive aria-hidden />,
-          onSelect: openArchives,
-        }}
-      >
-        <Button
-          variant="ghost"
-          size="xs"
-          className="gap-1"
-          onClick={openArchives}
+      {/* A shared device only works open projects; archives stay away. */}
+      {!onDevice && (
+        <TopBarCollapsible
+          item={{
+            id: "archives",
+            label: t("workspace:archives.open"),
+            icon: <Archive aria-hidden />,
+            onSelect: openArchives,
+          }}
         >
-          <Archive className="w-3 h-3" />
-          {t("workspace:archives.open")}
-        </Button>
-      </TopBarCollapsible>
+          <Button
+            variant="ghost"
+            size="xs"
+            className="gap-1"
+            onClick={openArchives}
+          >
+            <Archive className="w-3 h-3" />
+            {t("workspace:archives.open")}
+          </Button>
+        </TopBarCollapsible>
+      )}
       {canCreate && (
         <Button
           variant="outline"

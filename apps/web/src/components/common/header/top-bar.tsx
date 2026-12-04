@@ -122,15 +122,17 @@ export function TopBar({
           data-density={density}
         >
           {/*
-          Full: both sides grow equally so the command field sits in the
-          middle, and from lg up neither side shrinks below its content.
+          Full: from lg up both sides grow equally so the command field sits
+          in the middle, and neither shrinks below its content. Narrower,
+          the actions keep their width and the place takes the rest, down to
+          a readable minimum before the bar turns compact.
           Compact: the place takes what is left and truncates.
         */}
           <div
             className={cn(
               "flex min-w-0 flex-1 items-center gap-1.5",
               full
-                ? "lg:min-w-fit"
+                ? "min-w-40 lg:min-w-fit"
                 : // The place keeps a little room and clips (its switchers
                   // truncate) instead of sliding under the actions. On touch
                   // the padding is wide enough not to clip 44px hit areas.
@@ -175,7 +177,9 @@ export function TopBar({
             className={cn(
               "flex items-center gap-1.5",
               full
-                ? "shrink-0 justify-end md:min-w-0 md:flex-1 lg:min-w-fit"
+                ? // Never shrinks: packed at the end, its buttons (and the
+                  // bell's badge) would slide under the command field.
+                  "shrink-0 justify-end lg:min-w-fit lg:flex-1"
                 : // Last resort on the narrowest windows: the actions scroll
                   // sideways (from the start, so none is out of reach) rather
                   // than slide under the window buttons. On touch the padding

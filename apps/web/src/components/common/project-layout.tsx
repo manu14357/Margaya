@@ -12,7 +12,10 @@ import {
 import { ProjectTile } from "@/components/context-panel/panel-primitives";
 import ProjectFirstSteps from "@/components/create-project/project-first-steps";
 import FavoriteButton from "@/components/favorite/favorite-button";
-import { KeepOfflineButton } from "@/components/offline/keep-offline-button";
+import {
+  KeepOfflineButton,
+  KeptOfflineMarker,
+} from "@/components/offline/keep-offline-button";
 import ProjectLeadBadge from "@/components/project/project-lead-badge";
 import ProjectPublicBadge from "@/components/publication/project-public-badge";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
@@ -261,6 +264,11 @@ export default function ProjectLayout({
                   )}
                 </span>
               </TopBarRoomy>
+            )}
+            {/* On phones the keep-offline button steps out (the project's
+                menu has it); the mark still says the project is kept. */}
+            {project && !extraCrumbs && (
+              <KeptOfflineMarker projectId={projectId} className="sm:hidden" />
             )}
             {/* The item's place shows at every width. The crumbs' switchers
                 shrink and truncate with an ellipsis (buttons do not shrink by

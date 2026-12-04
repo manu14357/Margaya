@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import { Lock, SquareArrowOutUpRight, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DesktopTaskOfflineSnapshot } from "@/components/desktop/desktop-offline-snapshot";
@@ -18,6 +18,8 @@ import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { ProjectScope } from "@/hooks/use-project-scope";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { lockSharedDevice } from "@/lib/lock-shared-device";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import TaskActionsMenu from "./task-actions-menu";
 import TaskDeleteButton from "./task-delete-button";
 import TaskDetailsContent from "./task-details-content";
@@ -207,6 +209,7 @@ function TaskSheetHeader({
   const canDelete = !isCheckingPermissions && canDeleteTasks();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const subscription = useTaskSubscriptionToggle(taskId);
+  const onDevice = useSharedDeviceMode();
 
   const openFullPageLabel = t("tasks:detail.openInFullPage");
   const deleteLabel = t("tasks:delete.action");
@@ -276,6 +279,18 @@ function TaskSheetHeader({
           </span>
         ),
         priority: 1,
+      });
+    }
+    if (onDevice) {
+      // On a phone the sheet covers the shell's shared-device bar, so the
+      // next person can always switch from here too.
+      headerActions.push({
+        id: "switch-person",
+        group: "device",
+        label: t("settings:sharedDeviceBar.lock"),
+        icon: <Lock className="size-4" />,
+        onSelect: () => void lockSharedDevice(),
+        pinned: true,
       });
     }
     headerActions.push({

@@ -25,10 +25,12 @@ export default function ReopenForm({
   taskId,
   projectId,
   onDone,
+  onCancel,
 }: {
   taskId: string;
   projectId: string;
   onDone?: () => void;
+  onCancel?: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -96,7 +98,18 @@ export default function ReopenForm({
           rows={2}
         />
       </div>
-      <div className="flex justify-end">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={reopen.isPending}
+            onClick={onCancel}
+            className="max-sm:w-full"
+          >
+            {t("common:actions.cancel")}
+          </Button>
+        )}
         <Button
           type="submit"
           disabled={!target || !reason.trim()}

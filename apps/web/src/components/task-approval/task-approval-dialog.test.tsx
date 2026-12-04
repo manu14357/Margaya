@@ -223,6 +223,28 @@ describe("TaskApprovalDialog", () => {
     );
   });
 
+  it("lets the reopen form be cancelled", () => {
+    state.data = approvals({
+      locked: true,
+      lockedColumnName: "Done",
+      can: { ...can, request: false, reopen: true },
+    });
+    renderDialog();
+    fireEvent.click(
+      screen.getByRole("button", { name: "approvals:lock.reopen" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "common:actions.cancel" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "approvals:reopen.submit" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "approvals:lock.reopen" }),
+    ).toBeInTheDocument();
+    expect(state.reopen).not.toHaveBeenCalled();
+  });
+
   it("explains who may reopen when the viewer may not", () => {
     state.data = approvals({
       locked: true,

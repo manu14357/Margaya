@@ -12,7 +12,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   SettingsEmptyState,
@@ -50,6 +50,11 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { Wallboard } from "@/fetchers/wallboard/wallboards";
 import {
   useCreateWallboard,
@@ -483,12 +488,17 @@ export function WallboardDialog({
                         }
                       />
                     </div>
-                    <div className="flex w-28 flex-col gap-1.5">
-                      <Label htmlFor={`${id}-dwell-${index}`}>
+                    {/* One-line label, so both fields' inputs line up. */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label
+                        htmlFor={`${id}-dwell-${index}`}
+                        className="whitespace-nowrap"
+                      >
                         {t("wallboard:editor.dwell")}
                       </Label>
                       <Input
                         id={`${id}-dwell-${index}`}
+                        className="w-28"
                         inputMode="numeric"
                         value={slide.dwellSeconds}
                         onChange={(event) =>
@@ -711,6 +721,35 @@ export function WallboardLinkDialog({
   );
 }
 
+/** An icon button of a wallboard row: a short tooltip, a named label. */
+function RowAction({
+  tooltip,
+  label,
+  onClick,
+  children,
+}: {
+  tooltip: string;
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          onClick={onClick}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function WallboardRow({
   wallboard,
   locale,
@@ -763,42 +802,40 @@ function WallboardRow({
         <Badge variant="warning">{t("wallboard:settings.noOwner")}</Badge>
       )}
       <div className="flex gap-1">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("wallboard:settings.edit", { name: wallboard.name })}
+        <RowAction
+          tooltip={t("wallboard:settings.edit")}
+          label={t("wallboard:settings.editNamed", { name: wallboard.name })}
           onClick={onEdit}
         >
           <Pencil aria-hidden />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("wallboard:settings.newLink", { name: wallboard.name })}
+        </RowAction>
+        <RowAction
+          tooltip={t("wallboard:settings.newLink")}
+          label={t("wallboard:settings.newLinkNamed", {
+            name: wallboard.name,
+          })}
           onClick={onNewLink}
         >
           <Link2 aria-hidden />
-        </Button>
+        </RowAction>
         {wallboard.link.active && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("wallboard:settings.revokeLink", {
+          <RowAction
+            tooltip={t("wallboard:settings.revokeLink")}
+            label={t("wallboard:settings.revokeLinkNamed", {
               name: wallboard.name,
             })}
             onClick={onRevoke}
           >
             <Link2Off aria-hidden />
-          </Button>
+          </RowAction>
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("wallboard:settings.delete", { name: wallboard.name })}
+        <RowAction
+          tooltip={t("wallboard:settings.deleteShort")}
+          label={t("wallboard:settings.delete", { name: wallboard.name })}
           onClick={onDelete}
         >
           <Trash2 aria-hidden />
-        </Button>
+        </RowAction>
       </div>
     </li>
   );

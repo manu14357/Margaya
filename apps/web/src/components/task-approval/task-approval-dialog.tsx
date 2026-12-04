@@ -96,6 +96,7 @@ export default function TaskApprovalDialog({
                             taskId={taskId}
                             projectId={projectId}
                             onDone={() => setReopening(false)}
+                            onCancel={() => setReopening(false)}
                           />
                         </div>
                       ) : (

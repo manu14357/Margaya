@@ -109,6 +109,10 @@ describe("OfflineIndicator", () => {
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("offline:indicator.");
     expect(status).toHaveTextContent("offline:indicator.offlineHint");
+    // One line on phones: the hint is only read out there.
+    expect(
+      within(status).getByText(/offline:indicator\.offlineHint/),
+    ).toHaveClass("max-sm:sr-only");
     expect(
       within(status).getByLabelText("offline:indicator.count:2"),
     ).toHaveTextContent("2");

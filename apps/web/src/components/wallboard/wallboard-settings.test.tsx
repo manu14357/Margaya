@@ -7,17 +7,19 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Wallboard } from "@/fetchers/wallboard/wallboards";
-import { WallboardDialog } from "./wallboard-settings";
+import WallboardSettings, { WallboardDialog } from "./wallboard-settings";
 
 const m = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
+  wallboards: [] as unknown[],
 }));
 
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: { name?: string }) =>
+      options?.name ? `${key}:${options.name}` : key,
     i18n: { language: "en-US" },
   }),
 }));
@@ -29,7 +31,7 @@ vi.mock("@/hooks/mutations/wallboard/use-wallboard-mutations", () => ({
   useRevokeWallboardLink: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 vi.mock("@/hooks/queries/wallboard/use-wallboards", () => ({
-  useWallboards: () => ({ data: [], isLoading: false }),
+  useWallboards: () => ({ data: m.wallboards, isLoading: false }),
 }));
 vi.mock("@/hooks/queries/view/use-get-views", () => ({
   useGetViews: () => ({
@@ -73,6 +75,7 @@ afterEach(() => {
   cleanup();
   m.create.mockReset();
   m.update.mockReset();
+  m.wallboards = [];
 });
 
 describe("the wallboard dialog", () => {
@@ -166,5 +169,31 @@ describe("the wallboard dialog", () => {
     ]);
     expect(json.tiles[0]).toMatchObject({ id: "tile-1", target: 150 });
     expect(json.tiles[0]).not.toHaveProperty("value");
+  });
+});
+
+describe("the wallboard list", () => {
+  it("names the wallboard in every row's icon buttons", () => {
+    const link = { active: true, tokenStart: "mgwb_ab", lastSeenAt: null };
+    m.wallboards = [
+      { ...EXISTING, link, owner: { name: "Ana" } },
+      { ...EXISTING, id: "wb-2", name: "Dock", link, owner: { name: "Ana" } },
+    ];
+    render(<WallboardSettings projectId="p-1" workspaceId="w-1" />);
+
+    for (const name of ["Line 2", "Dock"]) {
+      for (const key of [
+        "editNamed",
+        "newLinkNamed",
+        "revokeLinkNamed",
+        "delete",
+      ]) {
+        expect(
+          screen.getByRole("button", {
+            name: `wallboard:settings.${key}:${name}`,
+          }),
+        ).toBeInTheDocument();
+      }
+    }
   });
 });

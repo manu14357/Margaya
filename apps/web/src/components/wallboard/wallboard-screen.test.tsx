@@ -204,6 +204,17 @@ describe("WallboardScreen", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("gives board columns a readable minimum width that scrolls", () => {
+    render(<WallboardScreen token="mgwb_x" />);
+    const columns = document.querySelector<HTMLElement>(
+      '[data-slot="wallboard-columns"]',
+    );
+    expect(columns?.className).toContain("overflow-x-auto");
+    expect(columns?.style.gridTemplateColumns).toBe(
+      "repeat(1, minmax(var(--wallboard-column), 1fr))",
+    );
+  });
+
   it("applies the wallboard's theme to the page and restores it", () => {
     document.documentElement.classList.add("light");
     const { unmount } = render(<WallboardScreen token="mgwb_x" />);

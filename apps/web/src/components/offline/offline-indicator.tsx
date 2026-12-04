@@ -60,16 +60,23 @@ export function OfflineIndicator() {
         aria-live="polite"
         data-slot="offline-indicator"
         className={cn(
-          "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2",
+          // One line on phones: there the hint is for screen readers only,
+          // and the panel holds the details.
+          "flex items-center gap-x-2 gap-y-2 rounded-lg border px-3 py-1.5 sm:flex-wrap sm:gap-x-3 sm:py-2",
           attention > 0
             ? "border-warning/40 bg-warning/8"
             : "border-border bg-muted/60",
         )}
       >
         {icon}
-        <p className="min-w-0 flex-1 text-sm">
+        <p className="min-w-0 flex-1 text-sm max-sm:truncate">
           <span className="font-medium">{title}</span>
-          {hint && <span className="text-muted-foreground"> · {hint}</span>}
+          {hint && (
+            <span className="text-muted-foreground max-sm:sr-only">
+              {" "}
+              · {hint}
+            </span>
+          )}
         </p>
         {unsynced > 0 && (
           <Badge
@@ -81,7 +88,7 @@ export function OfflineIndicator() {
         )}
         <Button
           variant="outline"
-          className="h-11 min-w-32"
+          className="h-11 shrink-0 px-3 sm:min-w-32"
           onClick={() => setOpen(true)}
         >
           {t("offline:indicator.open")}

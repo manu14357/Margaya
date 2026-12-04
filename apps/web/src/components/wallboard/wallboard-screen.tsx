@@ -1,5 +1,11 @@
 import { CloudOff, MonitorX } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
 import type {
@@ -119,10 +125,13 @@ function Tiles({
   if (tiles.length === 0) return null;
   return (
     <ul
-      className="grid gap-[1vw]"
-      style={{
-        gridTemplateColumns: `repeat(${Math.min(tiles.length, 4)}, minmax(0, 1fr))`,
-      }}
+      // Two tiles a row on phones; up to four side by side from sm up.
+      className="grid grid-cols-2 gap-2 sm:grid-cols-(--wallboard-tiles) lg:gap-[1vw]"
+      style={
+        {
+          "--wallboard-tiles": `repeat(${Math.min(tiles.length, 4)}, minmax(0, 1fr))`,
+        } as CSSProperties
+      }
       aria-label={t("wallboard:screen.tiles")}
     >
       {tiles.map((tile, position) => (
@@ -299,15 +308,18 @@ function BoardSlide({
   const label = useGroupLabel(content.groupBy);
   return (
     <div
-      className="grid h-full min-h-0 gap-[1vw]"
+      // Below lg the columns keep a readable width and scroll sideways;
+      // a wall screen fits them all.
+      className="grid h-full min-h-0 gap-2 overflow-x-auto overscroll-x-contain [--wallboard-column:15rem] lg:gap-[1vw] lg:overflow-x-hidden lg:[--wallboard-column:0px]"
       style={{
-        gridTemplateColumns: `repeat(${Math.max(content.groups.length, 1)}, minmax(0, 1fr))`,
+        gridTemplateColumns: `repeat(${Math.max(content.groups.length, 1)}, minmax(var(--wallboard-column), 1fr))`,
       }}
+      data-slot="wallboard-columns"
     >
       {content.groups.map((group) => (
         <section
           key={group.key}
-          className="flex min-h-0 flex-col gap-[0.5vw] overflow-hidden rounded-xl bg-muted/50 p-[0.6vw]"
+          className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-xl bg-muted/50 p-2 lg:gap-[0.5vw] lg:p-[0.6vw]"
         >
           <h3 className="flex items-baseline justify-between gap-2 font-semibold">
             <span className="truncate">{label(group)}</span>
@@ -386,8 +398,8 @@ function ListSlide({
     }
   };
   return (
-    <div className="h-full min-h-0 overflow-hidden">
-      <table className="w-full table-fixed border-collapse">
+    <div className="h-full min-h-0 overflow-x-auto overflow-y-hidden lg:overflow-x-hidden">
+      <table className="w-full min-w-[40rem] table-fixed border-collapse lg:min-w-0">
         <thead>
           <tr className="text-left text-[0.8em] text-muted-foreground">
             <th className="w-[40%] py-[0.3vw] font-medium">
@@ -459,7 +471,7 @@ function CalendarSlide({
     byDay.set(day, [...(byDay.get(day) ?? []), task]);
   }
   return (
-    <ol className="grid h-full min-h-0 grid-cols-7 grid-rows-2 gap-[0.6vw]">
+    <ol className="grid h-full min-h-0 min-w-[48rem] grid-cols-7 grid-rows-2 gap-2 lg:min-w-0 lg:gap-[0.6vw]">
       {days.map((day) => (
         <li
           key={day}
@@ -515,7 +527,9 @@ function SlideBody({
   }
   if (content.layout === "calendar") {
     return (
-      <CalendarSlide content={content} timeZone={timeZone} locale={locale} />
+      <div className="h-full min-h-0 overflow-x-auto overflow-y-hidden lg:overflow-x-hidden">
+        <CalendarSlide content={content} timeZone={timeZone} locale={locale} />
+      </div>
     );
   }
   return <ListSlide content={content} timeZone={timeZone} locale={locale} />;
@@ -586,12 +600,12 @@ export default function WallboardScreen({ token }: { token: string }) {
     <main
       className={cn(
         data.theme === "dark" && "dark",
-        "flex h-dvh w-full min-w-0 flex-col gap-[1vw] overflow-hidden bg-background p-[1.5vw] text-foreground text-[clamp(14px,1.25vw,40px)]",
+        "flex h-dvh w-full min-w-0 flex-col gap-3 overflow-hidden bg-background p-3 text-foreground lg:gap-[1vw] lg:p-[1.5vw] text-[clamp(14px,1.25vw,40px)]",
       )}
       data-testid="wallboard-screen"
     >
       <PageTitle title={data.name} />
-      <header className="flex items-center gap-[1.5vw]">
+      <header className="flex items-center gap-3 lg:gap-[1.5vw]">
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-semibold text-[clamp(20px,2.2vw,72px)] leading-tight">
             {data.name}

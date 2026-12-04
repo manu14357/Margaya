@@ -154,13 +154,22 @@ export function useSettingsNav() {
   const showAiSettings = Boolean(ai.data?.instanceEnabled && ai.canManage);
   // Skills and memory notes are for everyone who uses AI (ai:use).
   const showAiLibrary = Boolean(ai.data?.instanceEnabled && ai.canUse);
-  const { data: projects } = useGetProjects({
+  const { data: projects, isFetching: isFetchingProjects } = useGetProjects({
     workspaceId: workspace?.id ?? "",
   });
 
   const area = settingsAreaFromPath(pathname);
   const { projectId, segment } = projectSettingsFromPath(pathname);
-  const project = projects?.find((candidate) => candidate.id === projectId);
+  const found = projects?.find((candidate) => candidate.id === projectId);
+  // While the list reloads (after a save, or while the workspace resolves)
+  // the picker keeps the project it showed instead of "Select project".
+  const shownProject = useRef(found);
+  if (found) shownProject.current = found;
+  const project =
+    found ??
+    (shownProject.current?.id === projectId && (!projects || isFetchingProjects)
+      ? shownProject.current
+      : undefined);
 
   const areas: NavItem[] = [
     {

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   pathname: "/dashboard/settings/account/preferences",
   role: "user" as string,
-  projects: [] as Array<{ id: string; name: string; icon: string }>,
+  projects: [] as Array<{ id: string; name: string; icon: string }> | undefined,
+  fetching: false,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -52,7 +53,7 @@ vi.mock("@/hooks/queries/ai/use-ai", () => ({
   }),
 }));
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
-  default: () => ({ data: m.projects }),
+  default: () => ({ data: m.projects, isFetching: m.fetching }),
 }));
 
 import { SettingsInlineNav } from "./settings-nav";
@@ -62,6 +63,7 @@ beforeEach(() => {
   m.pathname = "/dashboard/settings/account/preferences";
   m.role = "user";
   m.projects = [{ id: "p1", name: "Website", icon: "Folder" }];
+  m.fetching = false;
 });
 
 function pageTabs() {
@@ -107,5 +109,32 @@ describe("settings navigation with the side panel closed", () => {
     expect(
       within(pageTabs()).getByRole("link", { current: "page" }),
     ).toHaveAttribute("href", "/dashboard/settings/projects/p1/integrations");
+  });
+
+  it("keeps showing the project while the list reloads", () => {
+    m.pathname = "/dashboard/settings/projects/p1/general";
+    m.projects = [{ id: "p1", name: "Line 2", icon: "Folder" }];
+    const { rerender } = render(<SettingsInlineNav />);
+    const picker = () =>
+      screen.getByRole("combobox", {
+        name: "navigation:projectSettings.projectLabel",
+      });
+    expect(picker()).toHaveTextContent("Line 2");
+
+    m.projects = undefined;
+    m.fetching = true;
+    rerender(<SettingsInlineNav />);
+    expect(picker()).toHaveTextContent("Line 2");
+    expect(picker()).not.toHaveTextContent(
+      "settings:projectSwitcher.selectProject",
+    );
+
+    // Once loaded without it (deleted), the picker stops showing it.
+    m.projects = [{ id: "p2", name: "Line 3", icon: "Folder" }];
+    m.fetching = false;
+    rerender(<SettingsInlineNav />);
+    expect(picker()).toHaveTextContent(
+      "settings:projectSwitcher.selectProject",
+    );
   });
 });

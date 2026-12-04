@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { qrFileName, qrPngBlob, qrSvgMarkup } from "@/lib/qr/qr-code";
-import { type QrTarget, qrLabelOf } from "@/lib/qr/targets";
+import { type QrLabel, type QrTarget, qrLabelOf } from "@/lib/qr/targets";
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
 import { LabelSheetDialog } from "./label-sheet-dialog";
@@ -34,9 +34,27 @@ export function QrCodeDialog({
 }) {
   const { t } = useTranslation();
   const [printOpen, setPrintOpen] = useState(false);
+  // The label sheet replaces this dialog, and keeps its code after the
+  // caller lets go of the target.
+  const [printLabels, setPrintLabels] = useState<QrLabel[]>([]);
   const label = target ? qrLabelOf(target, "single") : null;
 
-  if (!target || !label?.url) return null;
+  const labelSheet =
+    printLabels.length > 0 ? (
+      <LabelSheetDialog
+        labels={printLabels}
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+      />
+    ) : null;
+
+  if (!target || !label?.url) return labelSheet;
+
+  const openLabelSheet = () => {
+    setPrintLabels([label]);
+    setPrintOpen(true);
+    onOpenChange(false);
+  };
 
   const download = async (kind: "png" | "svg") => {
     try {
@@ -113,18 +131,14 @@ export function QrCodeDialog({
                 {t("common:qr.downloadSvg")}
               </Button>
             </div>
-            <Button size="sm" onClick={() => setPrintOpen(true)}>
+            <Button size="sm" onClick={openLabelSheet}>
               <Printer className="size-4" />
               {t("common:qr.printLabel")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <LabelSheetDialog
-        labels={[label]}
-        open={printOpen}
-        onOpenChange={setPrintOpen}
-      />
+      {labelSheet}
     </>
   );
 }

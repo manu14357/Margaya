@@ -121,18 +121,29 @@ describe("QrCodeDialog", () => {
     expect(mocks.saveFile).not.toHaveBeenCalled();
   });
 
-  it("opens the label sheet with this one code", async () => {
-    render(
+  it("replaces itself with the label sheet for this one code", async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
       <QrCodeDialog
         open
-        onOpenChange={() => {}}
+        onOpenChange={onOpenChange}
         target={{ kind: "view", path: "/v", title: "Dock 2" }}
       />,
     );
 
     fireEvent.click(screen.getByText("common:qr.printLabel"));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(await screen.findByText("common:qr.sheet.title")).toBeTruthy();
     expect(screen.getAllByText("Dock 2").length).toBeGreaterThan(0);
+
+    // A caller that drops the target on close keeps the sheet open.
+    rerender(
+      <QrCodeDialog open={false} onOpenChange={onOpenChange} target={null} />,
+    );
+    expect(screen.getByText("common:qr.sheet.title")).toBeTruthy();
+    expect(
+      screen.queryByRole("img", { name: "common:qr.codeAlt:Dock 2" }),
+    ).toBeNull();
   });
 
   it("renders nothing without a target", () => {
