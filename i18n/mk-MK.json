@@ -5902,6 +5902,8 @@
 				"daily_other": "Секои {{count}} дена",
 				"weekly_one": "Секоја недела: {{days}}",
 				"weekly_other": "Секои {{count}} недели: {{days}}",
+				"weeklyAnyDay_one": "Секоја недела",
+				"weeklyAnyDay_other": "Секои {{count}} недели",
 				"monthly_one": "Секој месец на {{day}}-ти",
 				"monthly_other": "Секои {{count}} месеци на {{day}}-ти",
 				"yearly_one": "Секоја година на {{date}}",

@@ -173,6 +173,11 @@ function patternSummary(
           : anchor
             ? [anchor.getUTCDay()]
             : [];
+      // A template's weekly rule without days repeats on the weekday the
+      // project is created, which a preview can't name yet.
+      if (chosen.length === 0) {
+        return t("tasks:recurrence.summary.weeklyAnyDay", { count });
+      }
       const days = list(
         [...chosen].sort((a, b) => a - b).map((day) => names[day] ?? ""),
         language,

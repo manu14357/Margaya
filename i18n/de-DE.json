@@ -5902,6 +5902,8 @@
 				"daily_other": "Alle {{count}} Tage",
 				"weekly_one": "Jede Woche am {{days}}",
 				"weekly_other": "Alle {{count}} Wochen am {{days}}",
+				"weeklyAnyDay_one": "Jede Woche",
+				"weeklyAnyDay_other": "Alle {{count}} Wochen",
 				"monthly_one": "Jeden Monat am {{day}}.",
 				"monthly_other": "Alle {{count}} Monate am {{day}}.",
 				"yearly_one": "Jedes Jahr am {{date}}",

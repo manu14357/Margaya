@@ -340,7 +340,7 @@ function ConditionRow({
         options={ops}
         label={t(`${K}.editor.operator`)}
         disabled={disabled}
-        className="h-8 w-36 text-sm"
+        className="h-8 w-44 text-sm"
         onChange={(op) =>
           condition.field === "custom_field"
             ? onChange(withCustomFieldOp(condition, op))

@@ -5788,6 +5788,7 @@
 			"summary": {
 				"daily_other": "Setiap {{count}} hari",
 				"weekly_other": "Setiap {{count}} minggu pada {{days}}",
+				"weeklyAnyDay_other": "Setiap {{count}} minggu",
 				"monthly_other": "Setiap {{count}} bulan pada tanggal {{day}}",
 				"yearly_other": "Setiap {{count}} tahun pada {{date}}",
 				"monthlyNth_other": "Setiap {{count}} bulan pada {{day}}",

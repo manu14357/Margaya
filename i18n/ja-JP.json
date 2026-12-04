@@ -5788,6 +5788,7 @@
 			"summary": {
 				"daily_other": "{{count}} 日ごと",
 				"weekly_other": "{{count}} 週間ごとの {{days}}",
+				"weeklyAnyDay_other": "{{count}} 週間ごと",
 				"monthly_other": "{{count}} か月ごとの {{day}} 日",
 				"yearly_other": "{{count}} 年ごとの {{date}}",
 				"monthlyNth_other": "{{count}} か月ごとの {{day}}",

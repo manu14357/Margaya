@@ -5788,6 +5788,7 @@
 			"summary": {
 				"daily_other": "{{count}}일마다",
 				"weekly_other": "{{count}}주마다 {{days}}",
+				"weeklyAnyDay_other": "{{count}}주마다",
 				"monthly_other": "{{count}}개월마다 {{day}}일",
 				"yearly_other": "{{count}}년마다 {{date}}",
 				"monthlyNth_other": "{{count}}개월마다 {{day}}",

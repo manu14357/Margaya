@@ -5902,6 +5902,8 @@
 				"daily_other": "Her {{count}} günde bir",
 				"weekly_one": "Her hafta: {{days}}",
 				"weekly_other": "Her {{count}} haftada bir: {{days}}",
+				"weeklyAnyDay_one": "Her hafta",
+				"weeklyAnyDay_other": "Her {{count}} haftada bir",
 				"monthly_one": "Her ayın {{day}}. günü",
 				"monthly_other": "Her {{count}} ayda bir, ayın {{day}}. günü",
 				"yearly_one": "Her yıl {{date}}",

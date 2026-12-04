@@ -5788,6 +5788,7 @@
 			"summary": {
 				"daily_other": "每 {{count}} 天",
 				"weekly_other": "每 {{count}} 周的{{days}}",
+				"weeklyAnyDay_other": "每 {{count}} 周",
 				"monthly_other": "每 {{count}} 个月的 {{day}} 日",
 				"yearly_other": "每 {{count}} 年的{{date}}",
 				"monthlyNth_other": "每 {{count}} 个月的{{day}}",

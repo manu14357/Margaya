@@ -5902,6 +5902,8 @@
 				"daily_other": "Elke {{count}} dagen",
 				"weekly_one": "Elke week op {{days}}",
 				"weekly_other": "Elke {{count}} weken op {{days}}",
+				"weeklyAnyDay_one": "Elke week",
+				"weeklyAnyDay_other": "Elke {{count}} weken",
 				"monthly_one": "Elke maand op dag {{day}}",
 				"monthly_other": "Elke {{count}} maanden op dag {{day}}",
 				"yearly_one": "Elk jaar op {{date}}",

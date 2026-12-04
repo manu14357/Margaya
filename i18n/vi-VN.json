@@ -5788,6 +5788,7 @@
 			"summary": {
 				"daily_other": "Mỗi {{count}} ngày",
 				"weekly_other": "Mỗi {{count}} tuần vào {{days}}",
+				"weeklyAnyDay_other": "Mỗi {{count}} tuần",
 				"monthly_other": "Mỗi {{count}} tháng vào ngày {{day}}",
 				"yearly_other": "Mỗi {{count}} năm vào {{date}}",
 				"monthlyNth_other": "Mỗi {{count}} tháng vào {{day}}",

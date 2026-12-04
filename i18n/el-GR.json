@@ -5902,6 +5902,8 @@
 				"daily_other": "Κάθε {{count}} ημέρες",
 				"weekly_one": "Κάθε εβδομάδα: {{days}}",
 				"weekly_other": "Κάθε {{count}} εβδομάδες: {{days}}",
+				"weeklyAnyDay_one": "Κάθε εβδομάδα",
+				"weeklyAnyDay_other": "Κάθε {{count}} εβδομάδες",
 				"monthly_one": "Κάθε μήνα στις {{day}}",
 				"monthly_other": "Κάθε {{count}} μήνες στις {{day}}",
 				"yearly_one": "Κάθε χρόνο στις {{date}}",

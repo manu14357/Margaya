@@ -5902,6 +5902,8 @@
 				"daily_other": "Hər {{count}} gündən bir",
 				"weekly_one": "Hər həftə: {{days}}",
 				"weekly_other": "Hər {{count}} həftədən bir: {{days}}",
+				"weeklyAnyDay_one": "Hər həftə",
+				"weeklyAnyDay_other": "Hər {{count}} həftədən bir",
 				"monthly_one": "Hər ayın {{day}}-i",
 				"monthly_other": "Hər {{count}} aydan bir, ayın {{day}}-i",
 				"yearly_one": "Hər il {{date}}",

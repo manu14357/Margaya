@@ -5902,6 +5902,8 @@
 				"daily_other": "हर {{count}} दिन में",
 				"weekly_one": "हर हफ़्ते: {{days}}",
 				"weekly_other": "हर {{count}} हफ़्ते में: {{days}}",
+				"weeklyAnyDay_one": "हर हफ़्ते",
+				"weeklyAnyDay_other": "हर {{count}} हफ़्ते",
 				"monthly_one": "हर महीने की {{day}} तारीख को",
 				"monthly_other": "हर {{count}} महीने में, {{day}} तारीख को",
 				"yearly_one": "हर साल {{date}} को",

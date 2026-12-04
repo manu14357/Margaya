@@ -35,6 +35,12 @@ describe("recurrenceSummary", () => {
     ).toContain('"day":20');
   });
 
+  it("leaves the day out of a weekly rule with no day yet", () => {
+    expect(
+      recurrenceSummary({ frequency: "weekly", interval: 1 }, t, "en-US"),
+    ).toBe('tasks:recurrence.summary.weeklyAnyDay {"count":1}');
+  });
+
   it("adds the end date or the count", () => {
     expect(
       recurrenceSummary(

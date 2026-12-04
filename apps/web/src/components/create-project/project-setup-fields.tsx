@@ -373,7 +373,9 @@ export function ProjectSetupFields({
 
       {anchor && (
         <div className="space-y-1.5">
-          <Label htmlFor={`${id}-anchor`}>{anchor.label}</Label>
+          <Label htmlFor={`${id}-anchor`} className="flex">
+            {anchor.label}
+          </Label>
           <Input
             id={`${id}-anchor`}
             type="date"
