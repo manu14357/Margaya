@@ -17,7 +17,7 @@ Creating a project needs the **project:create** permission, which Owners, Admins
 
 The **Choose** step shows a gallery of templates, with a preview of the selected one beside it.
 
-<Screenshot src="templates/gallery" alt="The Create a project dialog on Step 1 of 2, Choose, with Search templates at the top, the categories on the left with Software development selected, tiles for Blank project, Start from an existing project, Scrum sprints, Kanban flow, Bug tracker and Shared team plan, and the preview of Blank project on the right" caption="Choose: Blank project comes first, then the templates of the selected category." />
+<Screenshot src="templates/gallery" alt="The Create a project dialog on Step 1 of 2, Choose, with Search templates at the top, the categories on the left grouped under Product and tech, Service and support, Growth, Plants and warehouses and Everyday work with Manufacturing selected, tiles for Blank project, Start from an existing project and manufacturing templates such as Corrective actions (8D), Maintenance requests and planned maintenance, Safety incidents and near misses and Daily equipment and safety checks, each with its own picture, and the preview of Blank project on the right" caption="Choose: Blank project comes first, then the templates of the selected category." />
 
 1. Pick a category on the left, or type in **Search templates** to search every category. Search matches template names, descriptions and category names.
 2. Click a tile to select it. The preview on the right shows what you'll get.
@@ -49,6 +49,10 @@ Some templates also show:
 
 <Screenshot src="templates/preview" alt="The Bug tracker tile selected in the Software development category, with its preview beside it: the statuses Needs info, Confirmed, Fixing, Verifying, Fixed and Closed without fix, the views Open by severity, Regressions, Verify queue and Fixed recently, the fields Severity, Environment and Found in version, Views, Pages and Intake under Included, and four example tasks from BUG-1 to BUG-4 with 2 more" caption="The preview of Bug tracker: everything the project starts with." />
 
+<Screenshot src="templates/preview-inspections" alt="Daily equipment and safety checks selected, with its preview scrolled to Repeating tasks, such as Forklift pre-shift checks every day and Weekly rack inspection every week on Monday, and Inspection checklists: Forklift pre-shift check with 21 items, Rack inspection walk, Clean, inspect, lubricate and Area safety walk with 8 items each, each naming the repeating task it runs on" caption="Inspection checklists in the preview of Daily equipment and safety checks." />
+
+<Screenshot src="templates/preview-approvals" alt="Returns and RMA cases selected in Warehouse and logistics, with its preview listing the statuses from RMA requested to Not received; Credit approved has a check mark and Closed a lock" caption="A check mark means the status needs an approval; a lock means closed tasks there become read-only." />
+
 ### Start blank
 
 **Blank project** creates three statuses (To do, In progress, Done) and nothing else: no labels, fields, views or pages, and every feature off. Turn on what you need later.
@@ -76,6 +80,8 @@ Only the name is required. Everything else has a sensible default from your choi
 | *The template's date*, for example **Launch date** | Shown only for templates that ask for a date. Example and repeating task dates count from it (a weekly meeting may count from today instead). It starts at the template's default, such as about nine months from today for a launch. A repeating task whose first date would already have passed starts today. |
 | **Features that stay on** | The project's feature switches, preset by the template: **Cycles**, **Modules**, **Views**, **Pages**, **Whiteboards**, **Intake**, **Estimates**, **Time tracking**, **Updates**, **Inspections** and, when AI is turned on for the instance and the workspace, **AI**. The collapsed row lists what is on. |
 | **Privacy** | **Open**: everyone in the workspace can find it, with their role's rights. **Restricted**: only people you add, plus workspace Owners and Admins. A template for private work preselects **Restricted** and says "This template suggests a restricted project. You can change it." See [Restricted projects](/core/functional/restricted-projects). |
+
+<Screenshot src="templates/setup-anchor-date" alt="Set up your project for Plant shutdown and turnaround with Task IDs TAR-1, Add example tasks off with 13 tasks, Add repeating tasks on with 2 tasks, the Shutdown start date field with its hint The plan counts back from this date, Features that stay on listing Modules, Views and Pages, and Privacy set to Open" caption="A template that plans back from a date asks for it in Set up." />
 
 <Screenshot src="templates/restricted-suggestion" alt="Set up your project for HR service desk with the task ID prefix HR, Privacy set to Restricted and the note This template suggests a restricted project. You can change it." caption="HR service desk starts as a restricted project, and says so." />
 

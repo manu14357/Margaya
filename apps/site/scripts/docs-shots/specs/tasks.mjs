@@ -574,7 +574,7 @@ const RULE_NAMES = {
   escalation: "Escalate interviews nobody picked up",
   createTask: "Open the weekly hiring review",
   listCondition: "Ask Priya to join leadership interviews",
-  approval: "Tell the owner when an offer is approved",
+  approval: "Follow up when an offer is rejected",
 };
 
 let hiringExtras;
@@ -692,7 +692,7 @@ async function seedHiringExtras() {
           {
             field: "custom_field",
             fieldId: fieldId.Skills,
-            op: "contains_any",
+            op: "contains_all",
             values: ["Leadership", "Research"],
           },
           {
@@ -720,20 +720,22 @@ async function seedHiringExtras() {
     },
     {
       name: RULE_NAMES.approval,
-      trigger: { type: "approval_resolved", outcomes: ["approved"] },
+      trigger: { type: "approval_resolved", outcomes: ["rejected"] },
       conditions: {
         op: "and",
         conditions: [{ field: "title", op: "contains", value: "offer" }],
       },
       actions: [
+        { type: "set_priority", priority: "high" },
         {
           type: "add_comment",
-          template: "Approved, so {{task.key}} can go out to the candidate.",
+          template:
+            "The offer was rejected. Agree a new one before {{task.key}} goes out.",
         },
         {
           type: "notify",
-          roles: ["assignees"],
-          message: "The offer in {{task.title}} is approved.",
+          roles: ["assignees", "lead"],
+          message: "The offer in {{task.title}} was rejected.",
         },
       ],
     },
@@ -743,11 +745,17 @@ async function seedHiringExtras() {
     ? existing
     : (existing?.rules ?? []);
   for (const rule of rules) {
-    if (existingList.some((r) => r.name === rule.name)) continue;
-    await press.call("POST", `/automation-rule/${projectId}`, {
-      ...rule,
-      enabled: false,
-    });
+    const found = existingList.find((r) => r.name === rule.name);
+    // Rules from an earlier run are brought up to date, still off.
+    await (found
+      ? press.call("PATCH", `/automation-rule/${projectId}/${found.id}`, {
+          ...rule,
+          enabled: false,
+        })
+      : press.call("POST", `/automation-rule/${projectId}`, {
+          ...rule,
+          enabled: false,
+        }));
   }
   return { taskId };
 }
@@ -1347,6 +1355,26 @@ export default [
   },
 
   // automations
+  ruleEditorShot(
+    "tasks/automations-schedule-escalation",
+    RULE_NAMES.escalation,
+    "minutes after it was created",
+  ),
+  ruleEditorShot(
+    "tasks/automations-create-task",
+    RULE_NAMES.createTask,
+    "Once, without a task",
+  ),
+  ruleEditorShot(
+    "tasks/automations-list-condition",
+    RULE_NAMES.listCondition,
+    "contains all of",
+  ),
+  ruleEditorShot(
+    "tasks/automations-approval-trigger",
+    RULE_NAMES.approval,
+    "Rejected",
+  ),
   {
     name: "tasks/scheduled-automations",
     url: (seed) => settings(webId(seed), "workflow"),

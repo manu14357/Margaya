@@ -119,6 +119,26 @@ async function selectTemplate(dialog, category, template) {
     .waitFor({ state: "visible", timeout: 60_000 });
 }
 
+// The dialog is at most 680px tall and its panes scroll; a taller dialog
+// shows more of the gallery and the preview in one picture.
+const TALL_VIEWPORT = { width: 1440, height: 1200 };
+
+/** Makes the dialog taller and scrolls the category list back to the top. */
+async function tallDialog(page, dialog) {
+  await page.addStyleTag({
+    content: "[role=dialog] { height: 1110px !important; }",
+  });
+  await dialog
+    .getByRole("tablist")
+    .first()
+    .evaluate((list) => {
+      for (let node = list; node; node = node.parentElement) {
+        node.scrollTop = 0;
+        if (node.getAttribute("role") === "dialog") break;
+      }
+    });
+}
+
 /** First-run setup, step 1, filled in. */
 async function fillOnboardingName(page) {
   await page
@@ -145,14 +165,12 @@ const shots = [
     name: "templates/gallery",
     url: (seed) => `${ws(seed)}/projects`,
     ready: "Website relaunch",
+    viewport: TALL_VIEWPORT,
     prepare: async (page) => {
       const dialog = await openCreateProject(page);
+      await dialog.getByRole("tab", { name: "Manufacturing" }).first().click();
       await dialog
-        .getByRole("tab", { name: "Software development" })
-        .first()
-        .click();
-      await dialog
-        .getByRole("radio", { name: /^Scrum sprints/ })
+        .getByRole("radio", { name: /^Corrective actions/ })
         .first()
         .waitFor({ state: "visible" });
       await dialog
@@ -160,6 +178,7 @@ const shots = [
         .getByText("Statuses")
         .first()
         .waitFor({ state: "visible", timeout: 60_000 });
+      await tallDialog(page, dialog);
     },
     clip: DIALOG,
   },
@@ -180,6 +199,40 @@ const shots = [
     clip: DIALOG,
   },
   {
+    name: "templates/preview-inspections",
+    url: (seed) => `${ws(seed)}/projects`,
+    ready: "Website relaunch",
+    viewport: TALL_VIEWPORT,
+    prepare: async (page) => {
+      const dialog = await openCreateProject(page);
+      const template = "Daily equipment and safety checks";
+      await selectTemplate(dialog, "Manufacturing", template);
+      await tallDialog(page, dialog);
+      await dialog
+        .getByRole("region", { name: `Preview: ${template}` })
+        .getByText("Inspection checklists", { exact: true })
+        .scrollIntoViewIfNeeded();
+    },
+    clip: DIALOG,
+  },
+  {
+    name: "templates/preview-approvals",
+    url: (seed) => `${ws(seed)}/projects`,
+    ready: "Website relaunch",
+    viewport: TALL_VIEWPORT,
+    prepare: async (page) => {
+      const dialog = await openCreateProject(page);
+      const template = "Returns and RMA cases";
+      await selectTemplate(dialog, "Warehouse and logistics", template);
+      await tallDialog(page, dialog);
+      await dialog
+        .getByRole("region", { name: `Preview: ${template}` })
+        .getByText("Credit approved", { exact: true })
+        .scrollIntoViewIfNeeded();
+    },
+    clip: DIALOG,
+  },
+  {
     name: "templates/setup",
     url: (seed) => `${ws(seed)}/projects`,
     ready: "Website relaunch",
@@ -189,6 +242,24 @@ const shots = [
       await dialog.getByRole("button", { name: "Use template" }).click();
       await dialog
         .getByRole("heading", { name: /Set up your project/ })
+        .waitFor({ state: "visible" });
+    },
+    clip: DIALOG,
+  },
+  {
+    name: "templates/setup-anchor-date",
+    url: (seed) => `${ws(seed)}/projects`,
+    ready: "Website relaunch",
+    prepare: async (page) => {
+      const dialog = await openCreateProject(page);
+      await selectTemplate(
+        dialog,
+        "Manufacturing",
+        "Plant shutdown and turnaround",
+      );
+      await dialog.getByRole("button", { name: "Use template" }).click();
+      await dialog
+        .getByLabel("Shutdown start date")
         .waitFor({ state: "visible" });
     },
     clip: DIALOG,
@@ -305,7 +376,8 @@ const shots = [
         .waitFor({ state: "visible" });
       await starter.first().scrollIntoViewIfNeeded();
     },
-    clip: { x: 316, y: 90, width: 808, height: 806 },
+    viewport: { width: 1440, height: 1000 },
+    clip: { x: 316, y: 90, width: 808, height: 850 },
   },
 
   // --------------------------------------------------- Add workspace dialog

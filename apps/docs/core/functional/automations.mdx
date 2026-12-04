@@ -40,6 +40,8 @@ To set them up, open **Settings**, then **Projects**, select your project and op
 
 A rule fires whoever made the change: a person, an integration, the API or another rule.
 
+<Screenshot src="tasks/automations-approval-trigger" alt="The rule Follow up when an offer is rejected: When an approval is decided with the outcome Rejected, If the title contains offer, Then set the priority to High, add a comment and notify the assignees and the project lead" caption="An approval trigger can react to only some outcomes." />
+
 ### Schedules
 
 A schedule trigger runs the rule at set times instead of after a change:
@@ -58,6 +60,8 @@ Choose what each run acts on with **Run for**:
 
 Each time slot runs once, even when several API instances are running. If the server was down at that time, the rule runs once when it is back and then waits for the next slot.
 
+<Screenshot src="tasks/automations-create-task" alt="The rule Open the weekly hiring review: When on a schedule, on chosen days with Monday ticked at 08:30, run once without a task; Then create a task in this project in To Do with medium priority, the title Hiring review with the date, a description, assigned to Priya Raman and due in 2 days" caption="A schedule that runs once and creates a task every Monday." />
+
 ### Escalate work nobody picked up
 
 The trigger **A task isn't started in time** fires for a task that nobody picked up within a number of minutes (1 minute to 7 days) after it was created. Choose what counts as picked up:
@@ -69,6 +73,8 @@ The trigger **A task isn't started in time** fires for a task that nobody picked
 Margaya checks every minute and fires once per task, for tasks whose time runs out after you saved the rule. Completed, cancelled, archived and deleted tasks are left out. Pair it with **Notify** to reach the next level (chosen people, a workspace role or the project lead) and with **Set priority** to raise the task, for example "a safety request not started within 15 minutes: set urgent and notify the shift leads". Add another rule with a longer time for a second level.
 
 The check uses an indexed query and works in batches, and each rule is claimed by one instance at a time, so it stays cheap on large projects and needs no extra services.
+
+<Screenshot src="tasks/automations-schedule-escalation" alt="The rule Escalate interviews nobody picked up: When a task isn't started in time, 30 minutes after it was created, picked up when someone is assigned; Then set the priority to Urgent and notify the project lead and workspace admins with a message" caption="Escalation: raise the task and tell the next level after 30 minutes." />
 
 ### Conditions
 
@@ -93,6 +99,8 @@ Choose **All of these** or **Any of these**, then add conditions:
 With the trigger **A custom field changes**, a custom field condition can check the **previous** value instead of the new one, for example "the previous value is less than 100" to act only on a jump.
 
 Use **Add group** to mix the two, for example "a bug, and either urgent or unassigned". Conditions check the task as it is right after the trigger. A rule without conditions runs every time its trigger happens.
+
+<Screenshot src="tasks/automations-list-condition" alt="The rule Ask Priya to join leadership interviews: When the Skills field changes, If Skills contains all of Leadership and Research, Interviewers contains none of Priya Raman and Final interview is within the next 48 hours, Then notify Priya Raman" caption="Multi-select, people and date-time fields have their own comparisons." />
 
 ### Actions
 

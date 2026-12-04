@@ -1186,6 +1186,26 @@
 			"height": 246,
 			"format": "webp"
 		},
+		"tasks/automations-approval-trigger": {
+			"width": 744,
+			"height": 840,
+			"format": "webp"
+		},
+		"tasks/automations-create-task": {
+			"width": 744,
+			"height": 742,
+			"format": "webp"
+		},
+		"tasks/automations-list-condition": {
+			"width": 744,
+			"height": 768,
+			"format": "webp"
+		},
+		"tasks/automations-schedule-escalation": {
+			"width": 744,
+			"height": 596,
+			"format": "webp"
+		},
 		"tasks/board-filter": {
 			"width": 248,
 			"height": 813,
@@ -1378,7 +1398,7 @@
 		},
 		"templates/gallery": {
 			"width": 1024,
-			"height": 680,
+			"height": 1111,
 			"format": "webp"
 		},
 		"templates/onboarding-first-project": {
@@ -1396,12 +1416,27 @@
 			"height": 1111,
 			"format": "webp"
 		},
+		"templates/preview-approvals": {
+			"width": 1024,
+			"height": 1111,
+			"format": "webp"
+		},
+		"templates/preview-inspections": {
+			"width": 1024,
+			"height": 1111,
+			"format": "webp"
+		},
 		"templates/restricted-suggestion": {
 			"width": 1024,
 			"height": 680,
 			"format": "webp"
 		},
 		"templates/setup": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/setup-anchor-date": {
 			"width": 1024,
 			"height": 680,
 			"format": "webp"
@@ -1413,7 +1448,7 @@
 		},
 		"templates/workspace-starters": {
 			"width": 808,
-			"height": 806,
+			"height": 850,
 			"format": "webp"
 		},
 		"views/calendar-layout": {
