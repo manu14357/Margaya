@@ -89,7 +89,7 @@ A request form is a public page where anyone with the link can send a request, w
 3. Choose whether **Description**, **Email address** and **Name** are optional, required or hidden, and tick any **Custom fields** the form should ask for. Their names and options become public. Click **Save**.
 4. Turn on **Open the form** and share the **Form link**.
 
-<Screenshot src="intake/intake-sources-form" alt="The Request form section of Intake sources with Open the form on, the Form link with Copy, Open and New link, the heading Report a problem with the Mobile app, an introduction, Description and Name optional, Email address required, no custom fields, and a confirmation message" caption="Choose what the form shows and asks, then share the link." />
+<Screenshot src="intake/intake-sources-form" alt="The Request form section of Intake sources with Open the form on, the Form link with Copy, Open, QR code and New link, the heading Report a problem with the Mobile app, an introduction, Description and Name optional, Email address required, Photos and PDFs hidden, no custom fields, and a confirmation message" caption="Choose what the form shows and asks, then share the link." />
 
 <Screenshot src="intake/public-request-form" alt="The public request form Report a problem with the Mobile app, with its introduction, a filled-in Title, an empty Description and Your name, a filled-in Your email marked required, and Send request" caption="What people see when they open the form link." />
 
@@ -98,6 +98,8 @@ Submissions land in Intake as pending requests marked "via Form". The form keeps
 Managing intake sources needs the **project:share** permission, the same one that publishes a public board.
 
 **QR code** next to the form link shows the form as a code to print or download. Under **QR codes and prefilled links** you can also make one link per machine, room or area that opens the form with fields already filled in, and lock the ones reporters shouldn't change. See [QR codes and labels](/core/functional/qr-codes-and-labels).
+
+<Screenshot src="intake/form-presets" alt="QR codes and prefilled links with Add prefilled link and Print labels above four links: Kitchen with 1 field filled in and 1 locked, Meeting room 2 with 2 fields filled in and 2 locked, Print room with 2 fields filled in and 1 locked, and Workshop with 1 field filled in, each with QR code, edit and delete buttons" caption="One prefilled link per room, each with its own QR code." />
 
 ### Let reporters add photos
 
@@ -112,9 +114,13 @@ To keep the form safe:
 
 The setting is unavailable when your server has no file storage. A required photo makes the form refuse requests without one.
 
+<Screenshot src="intake/public-form-photos" alt="The request form Report a problem in the studio on a phone, opened from the Print room link: Reporting for Print room, Room locked to Print room, Equipment filled in as Large-format printer, a title, and under Photos the Take photo and Choose files buttons with two photos and a PDF attached" caption="A reporter who scanned the Print room label adds two photos and a PDF." />
+
 ### Let reporters follow their request
 
 After sending, every reporter gets a private **status link**. It shows only the request's status (Received, Accepted, Done, Closed, Declined or Already reported), a note from the team, and when it was sent and last changed. It never shows the title, the description, the task, the project or any names. The link is long and random, so it can't be guessed; anyone who has it can see the status.
+
+<Screenshot src="intake/reporter-status" alt="The status page Your request showing Accepted, The team accepted it and is working on it, a Note from the team saying a plumber is booked for Thursday morning, and the dates it was sent and last changed" caption="The reporter's status link: the status and the team's note, nothing else." />
 
 Reporters can also tick **Email me when this is done**. They then get one email each time the request is accepted, declined, marked as already reported, done (its task reaches a completed column) or closed (its task is cancelled or deleted), in the language they used on the form. If the form doesn't ask for an email address, they enter one for the updates only; it isn't shown to anyone in the workspace. Nobody confirms these addresses, so the emails carry only the new status and the status link, and one address can ask for updates on at most 10 requests a day. Status emails need email to be set up on your server; without it, reporters still get the status link and the settings say so.
 

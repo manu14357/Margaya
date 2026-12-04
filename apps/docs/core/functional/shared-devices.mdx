@@ -48,6 +48,8 @@ You need permission to manage workspace settings (owners and admins have it).
   Whoever is signed in on that browser is signed out when the setup link is used: it turns the browser into the shared device. Don't open it on your own computer.
 </Warning>
 
+<Screenshot src="shared-devices/setup-link" alt="The Setup link dialog for Dock 2 computer: the link with a Copy button, Works once until a time 15 minutes away, three steps for setting the device up, and the warning that anyone signed in on that browser is signed out" caption="The setup link works once and only for 15 minutes." />
+
 About the setup link:
 
 - It works **once**, for **15 minutes**, and is shown only in that dialog. Margaya keeps only a hash of it. If it expires or gets lost, select **New setup link** on the device's row.
@@ -55,6 +57,8 @@ About the setup link:
 - Adding a device and making a setup link need a recent sign-in: if you signed in more than an hour ago, sign in again first. They can't be done with an API key, an MCP connection or an external agent.
 
 The device keeps its credential in a cookie that scripts on the page can't read. Clearing the browser's cookies removes it; the device then needs a new setup link.
+
+<Screenshot src="shared-devices/settings" alt="Settings, Workspace, Shared devices: Allow shared devices and Ask members to set a PIN turned on, Lock after 5 minutes, and two devices: Line 2 tablet, Set up, limited to Line 2 maintenance with 1 person unlocked now, and Dock 2 computer, Waiting for setup, each with New setup link, Edit and Revoke" caption="The workspace rules on top, the devices below." />
 
 ## Set your PIN
 
@@ -86,6 +90,12 @@ Only people who set a PIN appear on a device's lock screen, by name only (no ema
 2. Type your PIN with the keypad (or a keyboard) and select **Unlock**.
 3. The device opens on the workspace's projects, or straight on the board when the device is limited to one project. A bar at the top shows who is unlocked and on which device.
 4. When you are done, select **Switch person**. The device locks and shows the lock screen for the next person.
+
+<Screenshot src="shared-devices/lock-screen" alt="A tablet lock screen for Line 2 tablet in Studio North: Who's using the device?, a Scan your badge field with Find me, and the names of five people who set a PIN" caption="The lock screen: scan your badge or pick your name." />
+
+<Screenshot src="shared-devices/pin-step" alt="The PIN step for Priya Raman: three dots in the PIN field, a keypad with the digits 0 to 9, a delete key and Clear, the Unlock button and Not me" caption="A large keypad, for touch screens and gloves." />
+
+<Screenshot src="shared-devices/person-bar" alt="The Line 2 maintenance board on the tablet with a bar at the top reading Priya Raman on Line 2 tablet and a Switch person button" caption="The bar shows who is unlocked; Switch person locks the device for the next person." />
 
 If you leave without switching, the device locks itself after the idle time the admin chose (shown in the bar in the last 30 seconds). It also locks after 12 hours whatever happens.
 

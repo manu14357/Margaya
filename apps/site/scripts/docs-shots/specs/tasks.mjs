@@ -553,6 +553,229 @@ const settings = (projectId, page) =>
 const webId = (seed) => seed.projects.web.id;
 const pricing = (seed) => `?taskId=${seed.projects.web.tasks.pricing.id}`;
 
+/*
+ * Multi-select, person, link, date-time and formula fields and four automation
+ * rules on Hiring. Made the first time a shot needs them, not on import, so
+ * other sections that import this file don't seed them.
+ */
+const NEW_FIELDS = [
+  {
+    name: "Skills",
+    type: "multi_select",
+    options: ["Figma", "React", "SQL", "Research", "Leadership"],
+  },
+  { name: "Interviewers", type: "person" },
+  { name: "Portfolio", type: "url" },
+  { name: "Final interview", type: "datetime" },
+];
+const FORMULA_FIELD = "Interview hours";
+const FIELDS_TASK = "Portfolio review for the product designer";
+const RULE_NAMES = {
+  escalation: "Escalate interviews nobody picked up",
+  createTask: "Open the weekly hiring review",
+  listCondition: "Ask Priya to join leadership interviews",
+  approval: "Tell the owner when an offer is approved",
+};
+
+let hiringExtras;
+function ensureHiringExtras() {
+  hiringExtras ??= seedHiringExtras();
+  return hiringExtras;
+}
+
+async function seedHiringExtras() {
+  const press = await signIn(DEMO_USERS.press);
+  const priya = await signIn(DEMO_USERS.priya);
+  const sofia = await signIn(DEMO_USERS.sofia);
+  await press.call("POST", "/auth/organization/set-active", {
+    organizationId: demo.workspaceId,
+  });
+  const projectId = demo.hiring.id;
+
+  const fields = await press.get(`/custom-field/project/${projectId}`);
+  const fieldId = {};
+  for (const field of fields) fieldId[field.name] = field.id;
+  for (const field of NEW_FIELDS) {
+    fieldId[field.name] ??= (
+      await press.call("POST", "/custom-field", {
+        projectId,
+        required: false,
+        ...field,
+      })
+    ).id;
+  }
+  fieldId[FORMULA_FIELD] ??= (
+    await press.call("POST", "/custom-field", {
+      projectId,
+      name: FORMULA_FIELD,
+      type: "formula",
+      required: false,
+      formula: {
+        expression: {
+          type: "arithmetic",
+          op: "multiply",
+          left: { type: "field", fieldId: fieldId["Interview rounds"] },
+          right: { type: "number", value: 1.5 },
+        },
+      },
+    })
+  ).id;
+
+  const taskId = demo.hiring.tasks[FIELDS_TASK].id;
+  const values = {
+    Skills: JSON.stringify(["Figma", "Research"]),
+    Interviewers: JSON.stringify([priya.id, sofia.id]),
+    Portfolio: "https://portfolio.studionorth.example/amara-lee",
+    "Final interview": day(5, 9).toISOString(),
+  };
+  const current = await press.get(`/custom-field/task/${taskId}`);
+  const currentList = Array.isArray(current)
+    ? current
+    : (current?.values ?? []);
+  for (const [name, value] of Object.entries(values)) {
+    const now = currentList.find((v) => v.fieldId === fieldId[name])?.value;
+    // A date-time from an earlier run stays, so reruns don't shift it.
+    if (now && (now === value || name === "Final interview")) continue;
+    await press.call("PUT", "/custom-field/value", {
+      taskId,
+      fieldId: fieldId[name],
+      value,
+    });
+  }
+
+  // Off, so they never run on the demo data; the editor looks the same.
+  const columns = await press.get(`/column/${projectId}`);
+  const rules = [
+    {
+      name: RULE_NAMES.escalation,
+      trigger: { type: "not_started_within", minutes: 30, until: "assigned" },
+      conditions: null,
+      actions: [
+        { type: "set_priority", priority: "urgent" },
+        {
+          type: "notify",
+          roles: ["lead"],
+          workspaceRoles: ["admin"],
+          message: "{{task.key}} has waited 30 minutes without an owner.",
+        },
+      ],
+    },
+    {
+      name: RULE_NAMES.createTask,
+      trigger: {
+        type: "schedule",
+        repeat: "weekly",
+        days: [1],
+        time: "08:30",
+        target: "project",
+      },
+      conditions: null,
+      actions: [
+        {
+          type: "create_task",
+          title: "Hiring review for {{today}}",
+          description:
+            "Go through the open roles, candidates waiting on feedback and offers that are out.",
+          columnId: columns.find((c) => c.name === "To Do")?.id,
+          priority: "medium",
+          assigneeIds: [priya.id],
+          dueInDays: 2,
+        },
+      ],
+    },
+    {
+      name: RULE_NAMES.listCondition,
+      trigger: { type: "custom_field_changed", fieldId: fieldId.Skills },
+      conditions: {
+        op: "and",
+        conditions: [
+          {
+            field: "custom_field",
+            fieldId: fieldId.Skills,
+            op: "contains_any",
+            values: ["Leadership", "Research"],
+          },
+          {
+            field: "custom_field",
+            fieldId: fieldId.Interviewers,
+            op: "contains_none",
+            values: [priya.id],
+          },
+          {
+            field: "custom_field",
+            fieldId: fieldId["Final interview"],
+            op: "within_next",
+            amount: 48,
+            unit: "hours",
+          },
+        ],
+      },
+      actions: [
+        {
+          type: "notify",
+          userIds: [priya.id],
+          message: "{{task.title}} now asks for {{change.to}}. Can you join?",
+        },
+      ],
+    },
+    {
+      name: RULE_NAMES.approval,
+      trigger: { type: "approval_resolved", outcomes: ["approved"] },
+      conditions: {
+        op: "and",
+        conditions: [{ field: "title", op: "contains", value: "offer" }],
+      },
+      actions: [
+        {
+          type: "add_comment",
+          template: "Approved, so {{task.key}} can go out to the candidate.",
+        },
+        {
+          type: "notify",
+          roles: ["assignees"],
+          message: "The offer in {{task.title}} is approved.",
+        },
+      ],
+    },
+  ];
+  const existing = await press.get(`/automation-rule/${projectId}`);
+  const existingList = Array.isArray(existing)
+    ? existing
+    : (existing?.rules ?? []);
+  for (const rule of rules) {
+    if (existingList.some((r) => r.name === rule.name)) continue;
+    await press.call("POST", `/automation-rule/${projectId}`, {
+      ...rule,
+      enabled: false,
+    });
+  }
+  return { taskId };
+}
+
+/** Opens a Hiring rule in the editor and crops to it. */
+const ruleEditorShot = (name, ruleName, ready) => {
+  const shot = {
+    name,
+    url: () => settings(demo.hiring.id, "workflow"),
+    before: () => ensureHiringExtras(),
+    ready: ruleName,
+    viewport: { width: 1440, height: 3000 },
+    prepare: async (page) => {
+      await page.getByRole("button", { name: `Edit ${ruleName}` }).click();
+      const save = page.getByRole("button", { name: "Save rule" });
+      await save.waitFor();
+      await page.getByText(ready).first().waitFor();
+      const editor = page
+        .locator("div")
+        .filter({ has: save })
+        .filter({ hasText: "WHEN" })
+        .last();
+      await clipAround(shot, [editor], 12);
+    },
+  };
+  return shot;
+};
+
 /** A settings section, found by its heading, with some page around it. */
 const section = (title, pad = 16) => ({
   selector: `xpath=//h2[normalize-space()="${title}"]/ancestor::section[1]`,
@@ -796,6 +1019,57 @@ const publishMenu = {
   keepPointer: true,
 };
 
+const newTypesShot = {
+  name: "tasks/custom-field-new-types",
+  url: (seed) =>
+    `${ws(seed)}/project/${demo.hiring.id}/task/${demo.hiring.tasks[FIELDS_TASK].id}`,
+  before: () => ensureHiringExtras(),
+  ready: FIELDS_TASK,
+  viewport: { width: 1440, height: 1100 },
+  prepare: async (page) => {
+    const hours = page.getByText(FORMULA_FIELD, { exact: true });
+    if (!(await hours.first().isVisible())) {
+      await page.getByText("Custom fields", { exact: true }).first().click();
+    }
+    await hours.first().waitFor();
+    await page.getByText("Priya Raman, Sofia Duarte").waitFor();
+    const card = page
+      .locator("div")
+      .filter({ has: page.getByText("Custom fields", { exact: true }) })
+      .filter({ has: hours })
+      .last();
+    await clipAround(newTypesShot, [card], 8);
+  },
+};
+
+// Typed only: the field is never added.
+const formulaShot = {
+  name: "tasks/custom-field-formula",
+  url: () => settings(demo.hiring.id, "workflow"),
+  before: () => ensureHiringExtras(),
+  ready: FORMULA_FIELD,
+  viewport: { width: 1440, height: 3000 },
+  prepare: async (page) => {
+    const fields = page.locator(section("Custom fields").selector);
+    await fields.getByRole("button", { name: /^Select field type/ }).click();
+    await page.getByRole("button", { name: "Formula", exact: true }).click();
+    await fields.getByPlaceholder("Field name").fill("Offer deadline");
+    await fields
+      .getByRole("button", { name: "Date plus days", exact: true })
+      .click();
+    await fields.getByRole("combobox").first().click();
+    await page.getByRole("option", { name: "Target start" }).click();
+    await fields.getByLabel("Days to add").fill("10");
+    const add = fields.getByRole("button", { name: "Add", exact: true });
+    const panel = fields.getByText("Formula", { exact: true }).last();
+    await clipAround(
+      formulaShot,
+      [add, panel.locator("xpath=ancestor::*[self::fieldset or self::div][2]")],
+      12,
+    );
+  },
+};
+
 export default [
   // plan-and-execute-tasks
   {
@@ -910,6 +1184,8 @@ export default [
     viewport: { width: 1440, height: 680 },
     clip: { selector: "main", pad: 0 },
   },
+  newTypesShot,
+  formulaShot,
   fieldCalendar,
   fieldChart,
 

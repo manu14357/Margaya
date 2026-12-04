@@ -56,6 +56,16 @@
 			"height": 245,
 			"format": "webp"
 		},
+		"account/floor-layout-switches": {
+			"width": 736,
+			"height": 176,
+			"format": "webp"
+		},
+		"account/floor-layout-task": {
+			"width": 820,
+			"height": 1180,
+			"format": "webp"
+		},
 		"account/information": {
 			"width": 768,
 			"height": 538,
@@ -364,6 +374,66 @@
 		"analytics/workload": {
 			"width": 1080,
 			"height": 350,
+			"format": "webp"
+		},
+		"approvals/card-badges": {
+			"width": 1128,
+			"height": 400,
+			"format": "webp"
+		},
+		"approvals/locked-task-reopen": {
+			"width": 576,
+			"height": 535,
+			"format": "webp"
+		},
+		"approvals/my-work-tab": {
+			"width": 1128,
+			"height": 400,
+			"format": "webp"
+		},
+		"approvals/panel": {
+			"width": 576,
+			"height": 627,
+			"format": "webp"
+		},
+		"approvals/request-dialog": {
+			"width": 576,
+			"height": 690,
+			"format": "webp"
+		},
+		"approvals/settings": {
+			"width": 752,
+			"height": 398,
+			"format": "webp"
+		},
+		"assets/asset-page": {
+			"width": 1128,
+			"height": 700,
+			"format": "webp"
+		},
+		"assets/import-check": {
+			"width": 576,
+			"height": 452,
+			"format": "webp"
+		},
+		"assets/labels-dialog": {
+			"width": 448,
+			"height": 392,
+			"format": "webp"
+		},
+		"assets/locations-tree": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"assets/register-list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"assets/task-asset-picker": {
+			"width": 560,
+			"height": 650,
 			"format": "webp"
 		},
 		"backlog/backlog-view": {
@@ -776,6 +846,41 @@
 			"height": 540,
 			"format": "webp"
 		},
+		"inspections/checklist-editor": {
+			"width": 768,
+			"height": 968,
+			"format": "webp"
+		},
+		"inspections/checklists": {
+			"width": 1128,
+			"height": 340,
+			"format": "webp"
+		},
+		"inspections/completed-run": {
+			"width": 1440,
+			"height": 1100,
+			"format": "webp"
+		},
+		"inspections/results-list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inspections/run-phone": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"inspections/sign-off": {
+			"width": 448,
+			"height": 364,
+			"format": "webp"
+		},
+		"inspections/task-panel": {
+			"width": 560,
+			"height": 900,
+			"format": "webp"
+		},
 		"install/sign-up": {
 			"width": 470,
 			"height": 560,
@@ -784,6 +889,11 @@
 		"intake/accept-request": {
 			"width": 480,
 			"height": 264,
+			"format": "webp"
+		},
+		"intake/form-presets": {
+			"width": 744,
+			"height": 347,
 			"format": "webp"
 		},
 		"intake/intake-queue": {
@@ -798,7 +908,7 @@
 		},
 		"intake/intake-sources-form": {
 			"width": 744,
-			"height": 939,
+			"height": 1148,
 			"format": "webp"
 		},
 		"intake/new-request-dialog": {
@@ -806,9 +916,19 @@
 			"height": 512,
 			"format": "webp"
 		},
+		"intake/public-form-photos": {
+			"width": 390,
+			"height": 987,
+			"format": "webp"
+		},
 		"intake/public-request-form": {
 			"width": 640,
 			"height": 568,
+			"format": "webp"
+		},
+		"intake/reporter-status": {
+			"width": 640,
+			"height": 314,
 			"format": "webp"
 		},
 		"integrations/a2a-toggle": {
@@ -894,6 +1014,26 @@
 		"modules/new-module-dialog": {
 			"width": 544,
 			"height": 636,
+			"format": "webp"
+		},
+		"offline/indicator": {
+			"width": 1128,
+			"height": 520,
+			"format": "webp"
+		},
+		"offline/keep-offline-menu": {
+			"width": 440,
+			"height": 560,
+			"format": "webp"
+		},
+		"offline/outbox-panel": {
+			"width": 448,
+			"height": 600,
+			"format": "webp"
+		},
+		"offline/task-waiting-badge": {
+			"width": 551,
+			"height": 268,
 			"format": "webp"
 		},
 		"pages/canvas": {
@@ -986,6 +1126,46 @@
 			"height": 620,
 			"format": "webp"
 		},
+		"qr/label-sheet-dialog": {
+			"width": 512,
+			"height": 592,
+			"format": "webp"
+		},
+		"qr/printed-sheet": {
+			"width": 794,
+			"height": 340,
+			"format": "webp"
+		},
+		"qr/task-qr-dialog": {
+			"width": 384,
+			"height": 540,
+			"format": "webp"
+		},
+		"shared-devices/lock-screen": {
+			"width": 1180,
+			"height": 820,
+			"format": "webp"
+		},
+		"shared-devices/person-bar": {
+			"width": 1180,
+			"height": 420,
+			"format": "webp"
+		},
+		"shared-devices/pin-step": {
+			"width": 1180,
+			"height": 820,
+			"format": "webp"
+		},
+		"shared-devices/settings": {
+			"width": 1440,
+			"height": 610,
+			"format": "webp"
+		},
+		"shared-devices/setup-link": {
+			"width": 512,
+			"height": 422,
+			"format": "webp"
+		},
 		"tasks/assignee-picker": {
 			"width": 536,
 			"height": 372,
@@ -1051,9 +1231,19 @@
 			"height": 600,
 			"format": "webp"
 		},
+		"tasks/custom-field-formula": {
+			"width": 744,
+			"height": 707,
+			"format": "webp"
+		},
 		"tasks/custom-field-group": {
 			"width": 1128,
 			"height": 680,
+			"format": "webp"
+		},
+		"tasks/custom-field-new-types": {
+			"width": 737,
+			"height": 450,
 			"format": "webp"
 		},
 		"tasks/custom-fields": {
@@ -1279,6 +1469,41 @@
 		"views/workspace-timeline": {
 			"width": 1128,
 			"height": 1208,
+			"format": "webp"
+		},
+		"wallboard/editor-dialog": {
+			"width": 672,
+			"height": 1379,
+			"format": "webp"
+		},
+		"wallboard/link-dialog": {
+			"width": 512,
+			"height": 372,
+			"format": "webp"
+		},
+		"wallboard/screen-board-dark": {
+			"width": 1600,
+			"height": 900,
+			"format": "webp"
+		},
+		"wallboard/screen-calendar-light": {
+			"width": 1600,
+			"height": 900,
+			"format": "webp"
+		},
+		"wallboard/screen-offline": {
+			"width": 800,
+			"height": 108,
+			"format": "webp"
+		},
+		"wallboard/screen-tiles": {
+			"width": 1576,
+			"height": 185,
+			"format": "webp"
+		},
+		"wallboard/settings-list": {
+			"width": 1440,
+			"height": 560,
 			"format": "webp"
 		},
 		"whiteboards/ai-brainstorm": {

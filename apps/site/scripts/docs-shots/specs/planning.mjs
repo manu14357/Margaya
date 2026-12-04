@@ -14,6 +14,10 @@
  * where real data would change the press user's inbox or other shots.
  */
 
+import { readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
 process.env.PRESS_API_URL ??= "http://127.0.0.1:1337";
 process.env.PRESS_CLIENT_URL ??= "http://localhost:5173";
 const { DEMO_USERS, DEMO_WORKSPACE, signIn } = await import(
@@ -492,6 +496,291 @@ async function ensurePlanningDemo() {
 
 export const demo = await ensurePlanningDemo();
 
+/**
+ * A request form with photos, prefilled links and a reporter's status page,
+ * on a small project of its own so the Mobile app form keeps its shots.
+ * Created by the first intake/public-form-photos, intake/reporter-status or
+ * intake/form-presets shot and reused afterwards.
+ */
+const FACILITIES = {
+  name: "Studio facilities",
+  slug: "FAC",
+  icon: "Building2",
+};
+const FACILITIES_FIELDS = [
+  {
+    name: "Room",
+    type: "dropdown",
+    options: [
+      "Front desk",
+      "Kitchen",
+      "Meeting room 2",
+      "Print room",
+      "Workshop",
+    ],
+  },
+  { name: "Equipment", type: "text" },
+];
+const FACILITIES_FORM = {
+  enabled: true,
+  title: "Report a problem in the studio",
+  intro:
+    "Something broken, leaking or not working? Tell the facilities team, and add a photo if you can.",
+  descriptionField: "optional",
+  emailField: "optional",
+  nameField: "optional",
+  photoField: "optional",
+  confirmationMessage:
+    "Thanks! The facilities team looks at new reports every morning.",
+};
+/** [name, values by field name, locked field names] */
+const FACILITIES_PRESETS = [
+  [
+    "Print room",
+    { Room: "Print room", Equipment: "Large-format printer" },
+    ["Room"],
+  ],
+  ["Kitchen", { Room: "Kitchen" }, ["Room"]],
+  [
+    "Meeting room 2",
+    { Room: "Meeting room 2", Equipment: "Screen and camera" },
+    ["Room", "Equipment"],
+  ],
+  ["Workshop", { Room: "Workshop" }, []],
+];
+const STATUS_REQUEST = {
+  title: "The kitchen tap keeps dripping",
+  description: "It drips even when it's turned off all the way.",
+  room: "Kitchen",
+  note: "A plumber is booked for Thursday morning. Please use the tap on the left until then.",
+};
+// The status link is shown once, when a request is sent, so the shots keep
+// it here between runs (per API, as the link only exists there).
+const STATUS_CACHE = path.join(
+  os.tmpdir(),
+  "margaya-docs-shots-reporter-status.json",
+);
+
+let facilities;
+async function facilitiesDemo() {
+  if (facilities) return facilities;
+  const press = await signIn(DEMO_USERS.press);
+  await press.call("POST", "/auth/organization/set-active", {
+    organizationId: demo.workspaceId,
+  });
+  const projects = await press.get("/project", {
+    workspaceId: demo.workspaceId,
+  });
+  let project = projects.find((p) => p.slug === FACILITIES.slug);
+  project ??= await press.call("POST", "/project", {
+    ...FACILITIES,
+    workspaceId: demo.workspaceId,
+  });
+  if (!project.intakeEnabled) {
+    await press.call("PATCH", `/project/${project.id}/features`, {
+      intakeEnabled: true,
+    });
+  }
+  const existing = await press.get(`/custom-field/project/${project.id}`);
+  const fieldIds = {};
+  for (const field of FACILITIES_FIELDS) {
+    const found =
+      existing.find((f) => f.name === field.name) ??
+      (await press.call("POST", "/custom-field", {
+        projectId: project.id,
+        required: false,
+        ...field,
+      }));
+    fieldIds[field.name] = found.id;
+  }
+  await press.call("PUT", `/intake-form/project/${project.id}`, {
+    ...FACILITIES_FORM,
+    customFieldIds: Object.values(fieldIds),
+  });
+  const form = await press.get(`/intake-form/project/${project.id}`);
+  const byName = (record) =>
+    Object.fromEntries(
+      Object.entries(record).map(([name, value]) => [fieldIds[name], value]),
+    );
+  const presets = asList(
+    await press.get(`/intake-form/project/${project.id}/presets`),
+    "presets",
+  );
+  const presetIds = {};
+  for (const [name, values, locked] of FACILITIES_PRESETS) {
+    const preset =
+      presets.find((p) => p.name === name) ??
+      (await press.call("POST", `/intake-form/project/${project.id}/presets`, {
+        name,
+        values: byName(values),
+        lockedFieldIds: locked.map((field) => fieldIds[field]),
+      }));
+    presetIds[name] = preset.id;
+  }
+  facilities = {
+    id: project.id,
+    formPath: form.path,
+    presetIds,
+    statusPath: await ensureReporterStatus(
+      press,
+      project.id,
+      form.path,
+      fieldIds,
+    ),
+  };
+  return facilities;
+}
+
+/** One accepted request with a note, and its reporter's status link. */
+async function ensureReporterStatus(press, projectId, formPath, fieldIds) {
+  let cached = null;
+  try {
+    cached = JSON.parse(readFileSync(STATUS_CACHE, "utf8"));
+  } catch {}
+  if (
+    cached?.api === process.env.PRESS_API_URL &&
+    cached.projectId === projectId
+  ) {
+    const item = await press.request("GET", `/intake/item/${cached.itemId}`);
+    if (item.ok) return cached.statusPath;
+  }
+  // Without the link, start over: remove earlier copies and send it again.
+  const open = await press.get(`/intake/project/${projectId}`, {
+    tab: "closed",
+    search: STATUS_REQUEST.title,
+  });
+  const pending = await press.get(`/intake/project/${projectId}`, {
+    search: STATUS_REQUEST.title,
+  });
+  for (const item of [...asList(open, "items"), ...asList(pending, "items")]) {
+    await press.call("DELETE", `/intake/item/${item.id}`);
+  }
+  const token = formPath.split("/").pop();
+  const sent = await fetch(
+    `${process.env.PRESS_API_URL}/api/public-form/${token}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: process.env.PRESS_CLIENT_URL,
+      },
+      body: JSON.stringify({
+        title: STATUS_REQUEST.title,
+        description: STATUS_REQUEST.description,
+        customFields: { [fieldIds.Room]: STATUS_REQUEST.room },
+        elapsedMs: 40_000,
+        locale: "en-US",
+      }),
+    },
+  );
+  if (!sent.ok) {
+    throw new Error(
+      `sending the request failed: ${sent.status} ${await sent.text()}`,
+    );
+  }
+  const { statusPath } = await sent.json();
+  const [item] = asList(
+    await press.get(`/intake/project/${projectId}`, {
+      search: STATUS_REQUEST.title,
+    }),
+    "items",
+  );
+  if (!item) throw new Error("the sent request is not in Intake");
+  await press.call("POST", `/intake/item/${item.id}/accept`, {
+    status: "to-do",
+  });
+  await press.call("PUT", `/intake/item/${item.id}/reporter-note`, {
+    note: STATUS_REQUEST.note,
+  });
+  writeFileSync(
+    STATUS_CACHE,
+    JSON.stringify({
+      api: process.env.PRESS_API_URL,
+      projectId,
+      itemId: item.id,
+      statusPath,
+    }),
+  );
+  return statusPath;
+}
+
+/**
+ * Two photos and a PDF, drawn in the page, for the form's file picker. They
+ * are only picked, never sent.
+ */
+async function reportFiles(page) {
+  const photos = await page.evaluate(() => {
+    const draw = (paint) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 480;
+      const g = canvas.getContext("2d");
+      paint(g);
+      return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+    };
+    const printer = draw((g) => {
+      const wall = g.createLinearGradient(0, 0, 0, 480);
+      wall.addColorStop(0, "#e7e2d8");
+      wall.addColorStop(1, "#cfc8bb");
+      g.fillStyle = wall;
+      g.fillRect(0, 0, 640, 480);
+      g.fillStyle = "#8f8a80";
+      g.fillRect(0, 380, 640, 100);
+      g.fillStyle = "#3d4248";
+      g.fillRect(90, 170, 460, 220);
+      g.fillStyle = "#585e66";
+      g.fillRect(110, 190, 420, 40);
+      g.fillStyle = "#1f2226";
+      g.fillRect(150, 290, 340, 14);
+      g.fillStyle = "#fbfaf7";
+      g.beginPath();
+      g.moveTo(170, 300);
+      g.lineTo(470, 296);
+      g.lineTo(450, 360);
+      g.lineTo(330, 340);
+      g.lineTo(190, 372);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "#e0453a";
+      g.beginPath();
+      g.arc(500, 210, 9, 0, Math.PI * 2);
+      g.fill();
+    });
+    const panel = draw((g) => {
+      g.fillStyle = "#4a5058";
+      g.fillRect(0, 0, 640, 480);
+      g.fillStyle = "#2f3338";
+      g.fillRect(60, 60, 520, 360);
+      g.fillStyle = "#9fd3c7";
+      g.fillRect(110, 110, 300, 120);
+      g.fillStyle = "#1d3b35";
+      g.font = "bold 44px sans-serif";
+      g.fillText("E-04", 180, 190);
+      g.fillStyle = "#f2c94c";
+      g.fillRect(430, 120, 100, 100);
+      g.fillStyle = "#bfc4ca";
+      for (let i = 0; i < 4; i += 1) g.fillRect(120 + i * 110, 290, 80, 60);
+    });
+    return { printer, panel };
+  });
+  const pdf = Buffer.from(
+    "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+  );
+  return [
+    {
+      name: "printer-jam.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(photos.printer, "base64"),
+    },
+    {
+      name: "error-panel.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(photos.panel, "base64"),
+    },
+    { name: "service-log.pdf", mimeType: "application/pdf", buffer: pdf },
+  ];
+}
+
 // The app sidebars take the first 312 CSS pixels at the default 1440 width.
 const CONTENT = 312;
 
@@ -566,6 +855,11 @@ const click = (page, name, options = {}) =>
     .click();
 
 const dialog = { selector: "[role=dialog]", pad: 16 };
+const PRESETS_SECTION = {
+  selector:
+    'xpath=//h2[normalize-space()="QR codes and prefilled links"]/ancestor::section[1]',
+  pad: 12,
+};
 
 /**
  * Tabs and buttons that depend on permissions appear after the page goes quiet
@@ -976,8 +1270,38 @@ export default [
           }
         }
       });
+      // Down to Save: the prefilled links below have their own shot.
+      const form = page
+        .locator('section:has(h2:text-is("Request form"))')
+        .first();
+      const section = await form.boundingBox();
+      const save = await form
+        .getByRole("button", { name: "Save", exact: true })
+        .first()
+        .boundingBox();
+      await page.evaluate(
+        ([left, top, width, height]) => {
+          const box = document.createElement("div");
+          box.setAttribute("data-docs-shot-box", "");
+          Object.assign(box.style, {
+            position: "fixed",
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            pointerEvents: "none",
+          });
+          document.body.append(box);
+        },
+        [
+          section.x,
+          section.y,
+          section.width,
+          save.y + save.height + 18 - section.y,
+        ],
+      );
     },
-    clip: { selector: 'section:has(h2:text-is("Request form"))', pad: 12 },
+    clip: { selector: "[data-docs-shot-box]", pad: 12 },
     viewport: { width: 1440, height: 2000 },
   },
   {
@@ -1003,6 +1327,66 @@ export default [
     },
     clip: { selector: "[data-docs-shot-box]", pad: 32 },
     viewport: { width: 1440, height: 1000 },
+  },
+  {
+    name: "intake/form-presets",
+    url: () => `/dashboard/settings/projects/${facilities.id}/intake`,
+    before: async () => {
+      await facilitiesDemo();
+    },
+    ready: "Forwarding address",
+    prepare: async (page) => {
+      await page.getByText("Meeting room 2", { exact: true }).first().waitFor();
+      await page.locator(PRESETS_SECTION.selector).scrollIntoViewIfNeeded();
+    },
+    clip: PRESETS_SECTION,
+    viewport: { width: 1440, height: 1000 },
+  },
+  {
+    name: "intake/public-form-photos",
+    // On a phone, as a reporter who scanned the Print room label.
+    url: () =>
+      `${facilities.formPath}?preset=${facilities.presetIds["Print room"]}`,
+    before: async () => {
+      await facilitiesDemo();
+    },
+    ready: "Report a problem in the studio",
+    viewport: { width: 390, height: 1400 },
+    // Filled for the picture and never sent.
+    prepare: async (page) => {
+      await page
+        .getByLabel("Title")
+        .fill("The large-format printer jams on every print");
+      await page
+        .locator('input[type="file"][multiple]')
+        .setInputFiles(await reportFiles(page));
+      await page
+        .getByRole("button", { name: /^Remove/ })
+        .nth(2)
+        .waitFor();
+      await markUnion(page, [
+        page.getByRole("heading", { name: "Report a problem in the studio" }),
+        page.getByRole("button", { name: "Send request" }),
+      ]);
+    },
+    clip: { selector: "[data-docs-shot-box]", pad: 16 },
+  },
+  {
+    name: "intake/reporter-status",
+    url: () => facilities.statusPath,
+    before: async () => {
+      await facilitiesDemo();
+    },
+    ready: "A plumber is booked",
+    viewport: { width: 1440, height: 900 },
+    prepare: async (page) => {
+      await markUnion(page, [
+        page.getByRole("heading", { name: "Your request" }),
+        page.getByText("A plumber is booked", { exact: false }),
+        page.getByText(/^Sent /),
+      ]);
+    },
+    clip: { selector: "[data-docs-shot-box]", pad: 32 },
   },
 
   // Project updates

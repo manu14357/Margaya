@@ -40,6 +40,8 @@ A required field must have a default value. Person and formula fields have no de
 - **Link** opens in a new tab. Only `http://` and `https://` addresses are accepted, so a link can never run a script.
 - **Date and time** is shown in your own time zone, and stored as one moment, so everyone sees the same moment in their own time.
 
+<Screenshot src="tasks/custom-field-new-types" alt="The Custom fields section of a Hiring task: Skills set to Figma and Research, Interviewers set to Priya Raman and Sofia Duarte, a Portfolio link with an open button, Final interview on Dec 9 at 2:30 PM, and Interview hours showing 3 marked Calculated" caption="Multi-select, person, link, date-and-time and formula values on a task." />
+
 ## Formula fields
 
 A formula field fills itself in. Nobody types its value: Margaya calculates it for every task as soon as you add the field, and again whenever one of the values it reads changes. A formula can be:
@@ -49,6 +51,8 @@ A formula field fills itself in. Nobody types its value: Margaya calculates it f
 - **Calculation:** number fields and numbers with `+`, `-`, `*`, `/` and parentheses, such as `[Quantity] * [Unit cost] + 10`. Put field names in square brackets.
 
 Business days follow the workspace's working days and holidays in **Workspace settings**, and task dates are read in the workspace's time zone. Changing either recalculates the formulas that use them.
+
+<Screenshot src="tasks/custom-field-formula" alt="The Custom fields list with a formula field Interview hours reading [Interview rounds] * 1.5, and below it a new formula Offer deadline with Date plus days selected: Target start plus 10 Calendar days" caption="Build a formula below the new field's row: pick the kind, then its inputs." />
 
 A formula is left empty when a value it needs is empty, or when it would divide by zero. A formula can't use another formula field, and a field that a formula uses can't be deleted until the formula stops using it. Formula values can be filtered, grouped, sorted, exported and charted like any other value, but never typed in.
 
