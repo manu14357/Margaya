@@ -112,7 +112,10 @@ describe("whiteboards migration on existing data", () => {
         permission: JSON.stringify(permission),
       })),
     );
-    const resources = Object.keys(legacy.member ?? {}).filter(
+    // Every resource some default role holds, so only whiteboard is new.
+    const resources = [
+      ...new Set(Object.values(legacy).flatMap((role) => Object.keys(role))),
+    ].filter(
       (resource) =>
         ![
           "organization",

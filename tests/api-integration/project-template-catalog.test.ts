@@ -35,7 +35,7 @@ describe("every built-in template", () => {
       "../../apps/api/src/project-template/starters"
     );
     const starters = availableStarters();
-    expect(starters.length).toBe(12);
+    expect(starters.length).toBe(14);
     const { app } = createApp();
     for (const starter of starters) {
       const fresh = await createWorkspaceMember({ role: "owner" });

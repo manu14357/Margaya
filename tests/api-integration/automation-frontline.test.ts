@@ -162,7 +162,9 @@ describe("API integration: frontline automation rules", () => {
       actions: [{ type: "set_priority", priority: "high" }],
     });
     expect(wrongType.status).toBe(400);
-    expect(await wrongType.text()).toContain("number field");
+    expect(await wrongType.text()).toContain(
+      "not available for this field's type",
+    );
 
     const rule = await s.createRule({
       name: "Torque over tolerance",

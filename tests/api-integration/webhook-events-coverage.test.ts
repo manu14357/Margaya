@@ -173,6 +173,33 @@ async function scene() {
     "publication.updated": { ...onProject, changes: ["allowComments"] },
     "publication.link_rotated": onProject,
     "task.vote_changed": { ...onTask, value: 1, up: 2, down: 0 },
+    "task.approval_requested": {
+      ...onTask,
+      requestId: "req-1",
+      approverIds: [],
+      requiredCount: 1,
+      ordered: false,
+      reason: "Sign-off before shipping",
+    },
+    "task.approval_decided": {
+      ...onTask,
+      requestId: "req-1",
+      decision: "approved",
+      comment: "Looks good",
+      status: "approved",
+    },
+    "task.approval_resolved": {
+      ...onTask,
+      requestId: "req-1",
+      outcome: "approved",
+    },
+    "task.approval_cancelled": { ...onTask, requestId: "req-1" },
+    "task.reopened": {
+      ...onTask,
+      reason: "Torque out of range",
+      fromColumnName: "Done",
+      toColumnName: "Doing",
+    },
     "column.created": {
       projectId,
       columnId: s.web.columns.todo.id,
@@ -426,6 +453,12 @@ describe("every mapped internal event", () => {
     expect(results.get("task.moved")?.changes).toEqual({
       project: { old: s.api.project.id, new: projectId },
       status: { old: "to-do", new: "to-do" },
+    });
+    expect(results.get("task.approval_decided")?.changes).toMatchObject({
+      approval: { requestId: "req-1", decision: "approved" },
+    });
+    expect(results.get("task.reopened")?.changes).toMatchObject({
+      reopen: { reason: "Torque out of range", from: "Done", to: "Doing" },
     });
     expect(results.get("task.label_created")?.changes).toEqual({
       label: { name: "bug", color: "#ff0000" },
