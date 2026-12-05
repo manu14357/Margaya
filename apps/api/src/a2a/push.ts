@@ -13,7 +13,10 @@ import {
 import { subscribeToEvent } from "../events";
 import { INTAKE_ITEM_UPDATED } from "../intake/events";
 import { canSeeProject } from "../project/visibility";
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  DisallowedPortError,
+} from "../utils/assert-public-destination";
 import {
   OutboundRequestError,
   sendOutboundRequest,
@@ -141,10 +144,12 @@ export async function assertPushUrl(value: string): Promise<void> {
   }
   try {
     await assertPublicDestination(value, "Push notification");
-  } catch {
+  } catch (error) {
     throw new A2aError(
       A2A_ERRORS.invalidParams,
-      "The push URL must reach a public address",
+      error instanceof DisallowedPortError
+        ? error.message
+        : "The push URL must reach a public address",
     );
   }
 }
@@ -374,7 +379,7 @@ async function deliver(
       // A refused destination will not get better by retrying.
       if (
         error instanceof OutboundRequestError &&
-        error.reason === "destination"
+        (error.reason === "destination" || error.reason === "port")
       ) {
         break;
       }

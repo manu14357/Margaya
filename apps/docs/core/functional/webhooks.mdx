@@ -136,6 +136,7 @@ The **Settings** tab changes the name, URL and events, has an **Active** switch 
 
 - At most **20** webhooks per workspace, and one per URL.
 - Endpoints that resolve to private, loopback or link-local addresses are refused, when the webhook is saved and again before every attempt. Self-hosted instances that must reach internal receivers can set `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`.
+- Endpoints use port 80 or 443. An endpoint on another port is refused when it is saved, and a webhook saved earlier with one fails its deliveries with **Destination not allowed**. Instance admins can allow more ports with `MARGAYA_OUTBOUND_ALLOWED_PORTS` (for example `8443`).
 
 ## Use the API
 

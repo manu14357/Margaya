@@ -1,5 +1,6 @@
 import {
   assertPublicDestination,
+  DisallowedPortError,
   withPublicDispatcher,
 } from "../../utils/assert-public-destination";
 import {
@@ -410,10 +411,12 @@ export function createOpenAiCompatibleProvider(
     if (!options.allowPrivate) {
       try {
         await assertPublicDestination(url, "AI endpoint");
-      } catch {
+      } catch (error) {
         throw new AiError(
           "AI_NOT_CONFIGURED",
-          "The AI endpoint must be a public address",
+          error instanceof DisallowedPortError
+            ? error.message
+            : "The AI endpoint must be a public address",
         );
       }
     }

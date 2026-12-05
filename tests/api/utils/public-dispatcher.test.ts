@@ -75,17 +75,37 @@ afterAll(async () => {
 
 describe("connection-time destination check", () => {
   it("stops a rebinding name that passed the up-front check", async () => {
-    const url = `http://rebind.test:${port}/latest/meta-data`;
-    // The old guard alone is fooled: the name looks public.
-    await expect(
-      assertPublicDestination(url, "Webhook"),
-    ).resolves.toBeUndefined();
+    // The test server's port, so only the address decides.
+    vi.stubEnv("MARGAYA_OUTBOUND_ALLOWED_PORTS", String(port));
+    try {
+      const url = `http://rebind.test:${port}/latest/meta-data`;
+      // The old guard alone is fooled: the name looks public.
+      await expect(
+        assertPublicDestination(url, "Webhook"),
+      ).resolves.toBeUndefined();
 
-    hits = 0;
-    expect(
-      await blockedBy(fetch(url, withPublicDispatcher({ method: "GET" }))),
-    ).toBe("PrivateDestinationError");
-    expect(hits).toBe(0);
+      hits = 0;
+      expect(
+        await blockedBy(fetch(url, withPublicDispatcher({ method: "GET" }))),
+      ).toBe("PrivateDestinationError");
+      expect(hits).toBe(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("stops a port outside the allowed ones where the connection is made", async () => {
+    vi.stubEnv("MARGAYA_OUTBOUND_ALLOWED_PORTS", "");
+    try {
+      // A redirect to another port never passes assertPublicDestination.
+      expect(
+        await blockedBy(
+          fetch("http://93.184.216.34:6379/", withPublicDispatcher({})),
+        ),
+      ).toBe("DisallowedPortError");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("stops a raw private IP, as after a redirect", async () => {

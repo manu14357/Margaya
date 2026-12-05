@@ -184,6 +184,31 @@ describe("POST /webhook", () => {
     }
   });
 
+  it("accepts only ports 80 and 443 unless the instance allows more", async () => {
+    delete process.env.MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS;
+    const s = await webhookScene();
+    const url = "https://93.184.216.34:8443/hook";
+    const refused = await s.as(s.ada)("POST", "/webhook", {
+      workspaceId: s.workspaceId,
+      url,
+    });
+    expect(refused.status).toBe(400);
+    expect(await refused.text()).toBe(
+      "This URL uses port 8443; webhooks can only use ports 80, 443",
+    );
+
+    process.env.MARGAYA_OUTBOUND_ALLOWED_PORTS = "8443";
+    try {
+      const allowed = await s.as(s.ada)("POST", "/webhook", {
+        workspaceId: s.workspaceId,
+        url,
+      });
+      expect(allowed.status).toBe(200);
+    } finally {
+      delete process.env.MARGAYA_OUTBOUND_ALLOWED_PORTS;
+    }
+  });
+
   it("refuses this instance's own API and web hosts", async () => {
     const s = await webhookScene();
     for (const url of [

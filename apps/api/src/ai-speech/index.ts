@@ -25,6 +25,7 @@ import {
 } from "../openapi";
 import {
   assertPublicDestination,
+  DisallowedPortError,
   withPublicDispatcher,
 } from "../utils/assert-public-destination";
 import { boundedRequestBody } from "../utils/bounded-request-body";
@@ -114,10 +115,12 @@ async function callSpeechEndpoint(
   if (!local) {
     try {
       await assertPublicDestination(url, "Speech endpoint");
-    } catch {
+    } catch (error) {
       throw new AiError(
         "AI_NOT_CONFIGURED",
-        "The speech endpoint must be a public address",
+        error instanceof DisallowedPortError
+          ? error.message
+          : "The speech endpoint must be a public address",
       );
     }
   }

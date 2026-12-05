@@ -42,7 +42,7 @@ API keys are stored encrypted, using a key derived from `AUTH_SECRET`, and are n
 
 ## Run a local model
 
-A **local model** is an OpenAI-compatible server on your own network, such as Ollama or vLLM. Enter its base URL (for example `http://ollama:11434/v1`) and the model name under **Local model**. Private network addresses are only allowed here; cloud endpoints must be public addresses.
+A **local model** is an OpenAI-compatible server on your own network, such as Ollama or vLLM. Enter its base URL (for example `http://ollama:11434/v1`) and the model name under **Local model**. Private network addresses and any port are only allowed here; cloud endpoints must be public addresses on port 80 or 443, unless the port is listed in `MARGAYA_OUTBOUND_ALLOWED_PORTS`.
 
 The Docker Compose files include an optional `ollama` service. It never starts unless you ask for it:
 
@@ -109,7 +109,7 @@ These instance settings live under **Settings** > **Instance** > **AI**, in the 
 
 - **Show reasoning** sends a reasoning model's thinking text to the person who asked. Off by default: people then only see how long the model thought. Reasoning is never stored or logged either way.
 - **Thinking on local models**: by default Margaya asks local reasoning models (Qwen, DeepSeek R1, models on Ollama) not to think, which keeps answers fast. Set it to **On** to let them think; Margaya still adds extra room for their reasoning tokens.
-- **Search provider**: **SearXNG** (enter your SearXNG base URL; its JSON output must be enabled), **Brave Search** or **Tavily** (enter the API key). Only a person's question is sent to the provider, never workspace content. A SearXNG URL must be a public address like other outbound calls; for one on your own network set `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`.
+- **Search provider**: **SearXNG** (enter your SearXNG base URL; its JSON output must be enabled), **Brave Search** or **Tavily** (enter the API key). Only a person's question is sent to the provider, never workspace content. A SearXNG URL must be a public address on port 80 or 443 like other outbound calls; for one on your own network set `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`, and for a public one on another port list the port in `MARGAYA_OUTBOUND_ALLOWED_PORTS`.
 - **Speech to text**: choose the **API format**. **OpenAI-compatible** posts to `<endpoint>/audio/transcriptions` with a model, for example a local Whisper server, `https://api.openai.com/v1` with `whisper-1`, or `https://api.groq.com/openai/v1` with `whisper-large-v3`. **Fish Audio** posts to the endpoint exactly as entered, `https://api.fish.audio/v1/asr`; its model (`transcribe-1-pro` or `transcribe-1`) is optional and sent as a header. Fish Audio answers 402 when the account has no API credit left. **Test speech to text** sends one second of silence and shows the URL it called when something is wrong. An endpoint on your own network counts as local. Only **Local only** (on the instance or a workspace) keeps recordings off a cloud endpoint; the private-data route chooses the model, not the speech service, so a local model and a cloud speech service such as Groq can be combined. Transcriptions appear in usage as **Speech to text**.
 
 Each workspace then decides under **Settings** > **Workspace** > **AI settings**, in the **Ask AI chat** section:

@@ -3,31 +3,57 @@ import { lookup } from "node:dns/promises";
 import net, { type LookupFunction } from "node:net";
 import { Agent, buildConnector } from "undici";
 
-function isDisallowedIpv4(ip: string): boolean {
-  const parts = ip.split(".").map((part) => Number.parseInt(part, 10));
-  if (parts.length !== 4 || parts.some(Number.isNaN)) {
-    return true;
+// Outbound requests go only to public unicast addresses. It is an allow
+// rule on purpose: a special range nobody listed is refused, not reached.
+
+/** The 32-bit value of a dotted IPv4 address, or null when it is not one. */
+function ipv4Value(ip: string): number | null {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return null;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const byte = Number(part);
+    if (byte > 255) return null;
+    value = value * 256 + byte;
   }
+  return value;
+}
 
-  const [a, b] = parts as [number, number, number, number];
+function ipv4Block(base: string, bits: number) {
+  const start = ipv4Value(base) ?? 0;
+  return { start, end: start + 2 ** (32 - bits) - 1 };
+}
 
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    // 100.64.0.0/10, RFC 6598. Several hosted Kubernetes offerings put pod
-    // and service networks in here, where it reaches the same neighbours
-    // 10/8 does on a plain VPC.
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    // 192.0.0.0/24: protocol assignments, never a public service.
-    (a === 192 && b === 0 && parts[2] === 0) ||
-    (a === 192 && b === 168) ||
-    // 198.18.0.0/15: benchmarking between a network's own devices.
-    (a === 198 && (b === 18 || b === 19)) ||
-    // Multicast, reserved and broadcast.
-    a >= 224
+// Every IPv4 range that is not public unicast: IANA's special-purpose
+// registry, multicast and the reserved class E. The few globally reachable
+// anycast services inside these blocks never receive webhooks.
+const NON_PUBLIC_IPV4 = [
+  ipv4Block("0.0.0.0", 8), // "this network"
+  ipv4Block("10.0.0.0", 8),
+  // 100.64.0.0/10, RFC 6598. Several hosted Kubernetes offerings put pod
+  // and service networks in here, where it reaches the same neighbours
+  // 10/8 does on a plain VPC.
+  ipv4Block("100.64.0.0", 10),
+  ipv4Block("127.0.0.0", 8),
+  ipv4Block("169.254.0.0", 16), // link-local, cloud metadata
+  ipv4Block("172.16.0.0", 12),
+  ipv4Block("192.0.0.0", 24), // protocol assignments
+  ipv4Block("192.0.2.0", 24), // documentation
+  ipv4Block("192.88.99.0", 24), // retired 6to4 relay anycast
+  ipv4Block("192.168.0.0", 16),
+  ipv4Block("198.18.0.0", 15), // benchmarking between a network's own devices
+  ipv4Block("198.51.100.0", 24), // documentation
+  ipv4Block("203.0.113.0", 24), // documentation
+  ipv4Block("224.0.0.0", 4), // multicast
+  ipv4Block("240.0.0.0", 4), // reserved, and the broadcast 255.255.255.255
+];
+
+function isPublicIpv4(ip: string): boolean {
+  const value = ipv4Value(ip);
+  if (value === null) return false;
+  return !NON_PUBLIC_IPV4.some(
+    (block) => value >= block.start && value <= block.end,
   );
 }
 
@@ -60,42 +86,57 @@ function ipv6Groups(ip: string): number[] | null {
     : groups;
 }
 
-function isDisallowedIpv6(ip: string): boolean {
+function isPublicIpv6(ip: string): boolean {
   const groups = ipv6Groups(ip);
-  if (!groups) return true;
+  if (!groups) return false;
   const [first = 0, second = 0] = groups;
   const ipv4At = (index: number) => {
     const high = groups[index] ?? 0;
     const low = groups[index + 1] ?? 0;
     return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
   };
-  const zeroUpTo = (count: number) =>
-    groups.slice(0, count).every((group) => group === 0);
+  const zeroFrom = (from: number, to: number) =>
+    groups.slice(from, to).every((group) => group === 0);
 
   // An IPv4 destination wearing an IPv6 shape goes where the IPv4 address
-  // goes: ::ffff:a.b.c.d, which the URL parser writes in hex.
-  if (zeroUpTo(5) && groups[5] === 0xffff) return isDisallowedIpv4(ipv4At(6));
-  // ::, ::1 and the retired IPv4-compatible form (::a.b.c.d).
-  if (zeroUpTo(6)) return true;
-  // NAT64 (64:ff9b::/96) and 6to4 (2002::/16) carry an IPv4 address too.
-  if (first === 0x64 && second === 0xff9b) {
-    return groups.slice(2, 6).some((group) => group !== 0)
-      ? true
-      : isDisallowedIpv4(ipv4At(6));
+  // goes: IPv4-mapped ::ffff:a.b.c.d (the URL parser writes it in hex) and
+  // NAT64's well-known prefix 64:ff9b::/96, which IPv6-only networks with
+  // DNS64 use to reach public IPv4 hosts.
+  if (zeroFrom(0, 5) && groups[5] === 0xffff) return isPublicIpv4(ipv4At(6));
+  if (first === 0x64 && second === 0xff9b && zeroFrom(2, 6)) {
+    return isPublicIpv4(ipv4At(6));
   }
-  if (first === 0x2002) return isDisallowedIpv4(ipv4At(1));
+  // 6to4 (2002::/16) carries the IPv4 address in its second and third groups.
+  if (first === 0x2002) return isPublicIpv4(ipv4At(1));
 
-  return (
-    // Unique local (fc00::/7), link-local (fe80::/10), site-local (fec0::/10).
-    (first & 0xfe00) === 0xfc00 ||
-    (first & 0xff80) === 0xfe80 ||
-    // Multicast.
-    (first & 0xff00) === 0xff00 ||
-    // Teredo tunnels (2001::/32) and documentation (2001:db8::/32).
-    (first === 0x2001 && (second === 0 || second === 0xdb8))
+  // Only global unicast (2000::/3) is public. That leaves out ::/8 (the
+  // unspecified address, loopback and the retired IPv4-compatible ::a.b.c.d),
+  // local-use NAT64 (64:ff9b:1::/48), discard (100::/64), unique local
+  // (fc00::/7), link-local (fe80::/10), site-local (fec0::/10) and multicast.
+  if ((first & 0xe000) !== 0x2000) return false;
+  return !(
+    // IETF protocol assignments (2001::/23): Teredo, benchmarking, ORCHID.
+    (
+      (first === 0x2001 && second < 0x200) ||
+      // Documentation: 2001:db8::/32 and 3fff::/20.
+      (first === 0x2001 && second === 0xdb8) ||
+      (first === 0x3fff && second < 0x1000)
+    )
   );
 }
 
+/** Whether an IP literal is a public unicast address. */
+export function isPublicUnicastAddress(ip: string): boolean {
+  const version = net.isIP(ip);
+  if (version === 4) return isPublicIpv4(ip);
+  if (version === 6) return isPublicIpv6(ip);
+  return false;
+}
+
+/**
+ * Whether a host must not be connected to: "localhost", or an IP literal
+ * that is not public unicast. Other names are checked once resolved.
+ */
 export function isDisallowedAddress(address: string): boolean {
   // URL.hostname keeps the brackets on IPv6 literals, and net.isIP rejects
   // those, which would let http://[::1] slip past the checks below.
@@ -105,16 +146,11 @@ export function isDisallowedAddress(address: string): boolean {
     return true;
   }
 
-  const version = net.isIP(bare);
-  if (version === 4) {
-    return isDisallowedIpv4(bare);
+  if (net.isIP(bare) === 0) {
+    return false;
   }
 
-  if (version === 6) {
-    return isDisallowedIpv6(bare);
-  }
-
-  return false;
+  return !isPublicUnicastAddress(bare);
 }
 
 function privateDestinationsAllowed(): boolean {
@@ -122,6 +158,44 @@ function privateDestinationsAllowed(): boolean {
     process.env.MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS === "true" ||
     process.env.MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS === "1"
   );
+}
+
+const DEFAULT_PORTS: Record<string, number> = { "http:": 80, "https:": 443 };
+
+/**
+ * The ports outbound destinations may use: 80 and 443, plus the
+ * comma-separated MARGAYA_OUTBOUND_ALLOWED_PORTS (read on every call).
+ * Entries that are not a port number are ignored.
+ */
+export function allowedOutboundPorts(): number[] {
+  const ports = new Set([80, 443]);
+  for (const entry of (process.env.MARGAYA_OUTBOUND_ALLOWED_PORTS ?? "").split(
+    ",",
+  )) {
+    const text = entry.trim();
+    if (!/^\d{1,5}$/.test(text)) continue;
+    const port = Number(text);
+    if (port >= 1 && port <= 65_535) ports.add(port);
+  }
+  return [...ports].sort((a, b) => a - b);
+}
+
+/** A destination on a port this instance does not connect to. */
+export class DisallowedPortError extends Error {
+  constructor(
+    label: string,
+    readonly port: number,
+  ) {
+    super(
+      `${label} URL uses port ${port}; this server only connects to ports ${allowedOutboundPorts().join(", ")}`,
+    );
+    this.name = "DisallowedPortError";
+  }
+}
+
+function portOf(protocol: string, port: string | number | undefined) {
+  const explicit = Number(port);
+  return explicit > 0 ? explicit : (DEFAULT_PORTS[protocol] ?? 0);
 }
 
 export async function assertPublicDestination(
@@ -134,12 +208,19 @@ export async function assertPublicDestination(
     throw new Error(`${label} URL must use http or https`);
   }
 
+  // The operator who allows private destinations trusts every receiver, so
+  // the port rule is lifted with the rest.
   if (privateDestinationsAllowed()) {
     return;
   }
 
   if (isDisallowedAddress(url.hostname)) {
     throw new Error(`${label} destination resolves to a non-routable address`);
+  }
+
+  const port = portOf(url.protocol, url.port);
+  if (!allowedOutboundPorts().includes(port)) {
+    throw new DisallowedPortError(label, port);
   }
 
   const addresses = await lookup(url.hostname, { all: true, verbatim: true });
@@ -161,10 +242,11 @@ export class PrivateDestinationError extends Error {
 }
 
 /**
- * A DNS lookup that refuses private, loopback, link-local and metadata
- * addresses. Used as the connection's own lookup, so the address checked is
- * the address connected to: a name that answers differently the second time
- * (DNS rebinding) cannot slip past an earlier check.
+ * A DNS lookup that refuses every answer that is not public unicast
+ * (private, loopback, link-local, metadata, reserved, multicast). Used as
+ * the connection's own lookup, so the address checked is the address
+ * connected to: a name that answers differently the second time (DNS
+ * rebinding) cannot slip past an earlier check.
  */
 export function createPublicOnlyLookup(makeError: () => Error): LookupFunction {
   return (hostname, options, callback) => {
@@ -205,12 +287,17 @@ const connectPublic = buildConnector({
 /**
  * Every connection is checked where it is made: names through the lookup
  * above, and IP literals (which never reach a lookup, as after a redirect to
- * http://169.254.169.254/) here.
+ * http://169.254.169.254/) and the port here.
  */
 const publicAgent = new Agent({
   connect(options, callback) {
     if (isDisallowedAddress(options.hostname)) {
       callback(new PrivateDestinationError(), null);
+      return;
+    }
+    const port = portOf(options.protocol, options.port);
+    if (!allowedOutboundPorts().includes(port)) {
+      callback(new DisallowedPortError("Destination", port), null);
       return;
     }
     connectPublic(options, callback);

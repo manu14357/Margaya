@@ -1,5 +1,9 @@
 import { HTTPException } from "hono/http-exception";
 import { assertPublicWebhookDestination } from "../plugins/generic-webhook/config";
+import {
+  allowedOutboundPorts,
+  DisallowedPortError,
+} from "../utils/assert-public-destination";
 
 // Endpoint URLs (B13a §3.3). The path and query stay verbatim: receivers
 // often carry tokens there. The resolved address is never echoed back.
@@ -103,7 +107,12 @@ export async function assertWebhookUrlAllowed(raw: string): Promise<string> {
   }
   try {
     await assertPublicWebhookDestination(normalized);
-  } catch {
+  } catch (error) {
+    if (error instanceof DisallowedPortError) {
+      throw new HTTPException(400, {
+        message: `This URL uses port ${error.port}; webhooks can only use ports ${allowedOutboundPorts().join(", ")}`,
+      });
+    }
     throw new HTTPException(400, { message: WEBHOOK_URL_PRIVATE });
   }
   return normalized;

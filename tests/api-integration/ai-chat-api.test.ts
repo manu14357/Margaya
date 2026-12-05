@@ -938,7 +938,8 @@ describe("Speech to text", () => {
       route: { ...getAiInstanceConfig().route, private: "local" as const },
       speech: { format: "openai" as const, baseUrl, model: "m", apiKey: "" },
     });
-    const cloud = "https://203.0.113.5/v1";
+    // A public address: documentation ranges count as non-public, so local.
+    const cloud = "https://93.184.216.34/v1";
     expect(
       await speechDestinationAllowed(at(cloud, false), { localOnly: false }),
     ).toEqual({ ok: true, local: false });

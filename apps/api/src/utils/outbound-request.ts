@@ -1,10 +1,17 @@
 import {
   assertPublicDestination,
+  DisallowedPortError,
   withPublicDispatcher,
 } from "./assert-public-destination";
 import { withoutOutboundTelemetry } from "./sensitive-outbound";
 
-type Failure = "timeout" | "http" | "network" | "response" | "destination";
+type Failure =
+  | "timeout"
+  | "http"
+  | "network"
+  | "response"
+  | "destination"
+  | "port";
 
 // Never attach the original error/cause: it can include credential-bearing
 // URLs, authorization headers or untrusted response bodies.
@@ -77,8 +84,10 @@ export async function sendOutboundRequest(
     if (options.publicDestination) {
       try {
         await assertPublicDestination(url, "Notification");
-      } catch {
-        throw new OutboundRequestError("destination");
+      } catch (error) {
+        throw new OutboundRequestError(
+          error instanceof DisallowedPortError ? "port" : "destination",
+        );
       }
     }
     // DNS validation may finish after the deadline. Never start a late request.

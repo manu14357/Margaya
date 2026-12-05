@@ -409,6 +409,10 @@ margaya:
   #   # read-only. Any variable set here always locks its own setting.
   #   - name: MARGAYA_LOCK_INSTANCE_SETTINGS
   #     value: "true"
+  #   # Extra ports (besides 80 and 443) that webhooks, integrations, AI
+  #   # connectors and cloud AI endpoints may connect to, comma-separated.
+  #   - name: MARGAYA_OUTBOUND_ALLOWED_PORTS
+  #     value: "8443"
   extraEnvFrom: []
   # extraEnvFrom:
   #   - secretRef:

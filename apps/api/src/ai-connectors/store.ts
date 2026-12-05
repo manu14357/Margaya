@@ -3,7 +3,10 @@ import { HTTPException } from "hono/http-exception";
 import { recordAudit } from "../audit-log/record";
 import db from "../database";
 import { aiConnectorTable } from "../database/schema";
-import { assertPublicDestination } from "../utils/assert-public-destination";
+import {
+  assertPublicDestination,
+  DisallowedPortError,
+} from "../utils/assert-public-destination";
 import {
   openSecret,
   SecretUnreadableError,
@@ -104,7 +107,10 @@ async function loadManaged(actor: Actor, connectorId: string) {
 async function assertDestination(url: string) {
   try {
     await assertPublicDestination(url, "Connector");
-  } catch {
+  } catch (error) {
+    if (error instanceof DisallowedPortError) {
+      throw new HTTPException(400, { message: `url: ${error.message}` });
+    }
     throw new HTTPException(400, {
       message: "url: the connector must be reachable at a public address",
     });
