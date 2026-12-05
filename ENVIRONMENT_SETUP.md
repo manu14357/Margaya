@@ -25,6 +25,7 @@ For development, you'll need at minimum:
 
 - `MARGAYA_CLIENT_URL` - The URL of the web application (e.g., `http://localhost:5173`)
 - `MARGAYA_API_URL` - The URL of the API (e.g., `http://localhost:1337`)
+- `MARGAYA_LISTEN_HOST` - **Optional.** The address the API listens on, such as `127.0.0.1`. Default: every interface (what containers need). See "Configure CORS Origins" below for how it affects development mode.
 - `AUTH_SECRET` - **Required.** Secret key for JWT token generation (**must be at least 32 characters long**; use a long, random value in production). The API refuses to start without it, because an unset secret would fall back to a publicly known default and make every session cookie forgeable. The bundled image's entrypoint generates one if you do not set it and saves it as `.auth-secret` in the uploads volume (`MARGAYA_STORAGE_DIR`); it warns at startup if that folder is not writable or not on a mounted volume, because the secret is then lost. Generate one with `openssl rand -hex 32`. Keep it stable: changing it signs everyone out and makes SMTP passwords, OAuth client secrets, AI keys and workspace webhook signing secrets saved in the app unreadable, so enter or rotate those again afterwards.
 - `DEVICE_AUTH_CLIENT_IDS` - **Optional.** Comma-separated list of allowed device-flow OAuth client IDs. When unset, Margaya implicitly allows `margaya-cli`, `margaya-mcp` and `margaya-desktop` by default (no extra configuration for the CLI, MCP or Margaya Desktop). Override only when you need additional trusted clients, and keep the defaults you use in the list, for example `margaya-cli,margaya-mcp,margaya-desktop,my-client`.
 - `DESKTOP_SIGN_IN_ENABLED` - **Optional.** Set to `false` to turn Margaya Desktop off for this server: `/api/config` reports it as off, the app refuses to connect, and the `/api/auth/desktop/*` sign-in routes answer 404. Default `true`.
@@ -267,7 +268,7 @@ For a complete list of all environment variables, their descriptions, and config
      ```
      CORS_ORIGINS=http://localhost:5173,https://yourdomain.com
      ```
-   - In development, unconfigured HTTP CORS may reflect origins. WebSocket connections always require an allowed origin (`MARGAYA_CLIENT_URL`, `MARGAYA_API_URL`, or an explicit `CORS_ORIGINS` entry).
+   - In development with neither `CORS_ORIGINS` nor `MARGAYA_CLIENT_URL` set, the API accepts requests with cookies from any origin only when it listens on a loopback address (`MARGAYA_LISTEN_HOST=127.0.0.1`, `::1` or `localhost`). By default it listens on every interface, and then only `http://localhost:5173` is allowed, so a development server reachable from the network never lets another site read a signed-in user's data. WebSocket connections always require an allowed origin (`MARGAYA_CLIENT_URL`, `MARGAYA_API_URL`, or an explicit `CORS_ORIGINS` entry).
    - **Note:** `CORS_ORIGINS` should match `MARGAYA_CLIENT_URL` for proper authentication
 
 3. **Check Protocol Consistency:**

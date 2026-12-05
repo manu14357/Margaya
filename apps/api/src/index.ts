@@ -226,6 +226,7 @@ import {
 import { backfillRolePermissions } from "./utils/backfill-role-permissions";
 import { getInvitationDetails } from "./utils/check-registration-allowed";
 import { clientIpMiddleware } from "./utils/client-ip";
+import { corsPolicy, listenHost } from "./utils/cors-policy";
 import { csrfGuard } from "./utils/csrf-guard";
 import { isDatabaseReady } from "./utils/database-ready";
 import { forwardToAuth } from "./utils/forward-to-auth";
@@ -360,22 +361,8 @@ export function createApp() {
   nodeWs.wss.options.maxPayload = MAX_WEBSOCKET_FRAME_BYTES;
   nodeWs.wss.options.perMessageDeflate = false;
   const { upgradeWebSocket, injectWebSocket } = nodeWs;
-  const corsOriginSource = [
-    process.env.CORS_ORIGINS,
-    process.env.MARGAYA_CLIENT_URL,
-  ].find((value) => value?.trim());
-  const corsOrigins = corsOriginSource
-    ?.split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-
-  const reflectUnconfiguredOrigins = process.env.NODE_ENV !== "production";
-
-  if (!corsOrigins && !reflectUnconfiguredOrigins) {
-    console.warn(
-      "[cors] Neither CORS_ORIGINS nor MARGAYA_CLIENT_URL is set, so cross-origin requests are refused. Same-origin deployments (the bundled image) are unaffected; set MARGAYA_CLIENT_URL if the web app is served from another origin.",
-    );
-  }
+  const allowedCors = corsPolicy();
+  if (allowedCors.warning) console.warn(allowedCors.warning);
 
   app.use(
     "*",
@@ -386,19 +373,7 @@ export function createApp() {
       // X-Margaya-Window-Id); browsers may reuse a preflight this long (some
       // cap it at 2 hours).
       maxAge: 7200,
-      origin: (origin) => {
-        // Reflecting an arbitrary origin alongside credentials lets any site
-        // read authenticated responses, so it stays a development convenience.
-        if (!corsOrigins) {
-          return reflectUnconfiguredOrigins ? origin || "*" : null;
-        }
-
-        if (!origin) {
-          return null;
-        }
-
-        return corsOrigins.includes(origin) ? origin : null;
-      },
+      origin: (origin) => allowedCors.allow(origin),
     }),
   );
 
@@ -1574,6 +1549,8 @@ export async function startServer(
     {
       fetch: app.fetch,
       port,
+      // Unset: every interface. Development CORS reads the same value.
+      hostname: listenHost(),
     },
     () => {
       console.log(

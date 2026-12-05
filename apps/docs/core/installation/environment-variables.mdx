@@ -162,6 +162,12 @@ API key or Bearer token, MCP, OAuth callbacks and signed webhooks are not checke
 If people reach the web app at an address you have not listed, add it to
 `CORS_ORIGINS`.
 
+listed in `CORS_ORIGINS` (or, without it, `MARGAYA_CLIENT_URL`). With neither set, a
+production server refuses every cross-origin request. A development server
+(`NODE_ENV` other than `production`) accepts any origin only while it listens on a
+loopback address (`MARGAYA_LISTEN_HOST` set to `127.0.0.1`, `::1` or `localhost`);
+listening on every interface, the default, it allows only `http://localhost:5173`.
+
 The API sends a deny-all content security policy, `X-Frame-Options: DENY` and, when
 `MARGAYA_API_URL` starts with `https://`, `Strict-Transport-Security`. The one exception
 is an attached PDF shown inline: it may be framed by the API's own origin and the
@@ -197,6 +203,7 @@ Name | Description | Default |
 <Warning>
   Before enabling SSO-only access with `DISABLE_LOGIN_FORM=true` or `CUSTOM_OAUTH_AUTO_LOGIN=true` on an existing installation, make sure existing local accounts have verified email addresses. OAuth/OIDC identities cannot be linked to an unverified local account, and affected users will receive `error=account_not_linked`. Keep the login form available until those users have signed in with an email OTP or magic link. If SSO-only access is already enabled, temporarily set both options to `false`, restart Margaya, and let affected users complete an email sign-in before restoring the SSO-only settings.
 </Warning>
+
 
 ### Proxies
 
