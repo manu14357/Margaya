@@ -108,7 +108,10 @@ import { mapCustomOAuthProfileToUser } from "./utils/custom-oauth-profile";
 import { desktopSignIn } from "./utils/desktop-sign-in";
 import { getDeviceAuthClientIds } from "./utils/device-auth-client-ids";
 import { generateDemoName } from "./utils/generate-demo-name";
-import { getDefaultCookieAttributes } from "./utils/get-default-cookie-attributes";
+import {
+  getAuthCookieOptions,
+  getDefaultCookieAttributes,
+} from "./utils/get-default-cookie-attributes";
 import { getInvitationEmailSubject } from "./utils/get-invitation-email-subject";
 import { getWorkspaceInvitationEmailCopy } from "./utils/get-workspace-invitation-email-copy";
 import { isLastInstanceAdmin } from "./utils/instance-admins";
@@ -204,6 +207,20 @@ const crossSiteInstall = getDefaultCookieAttributes({
   apiUrl,
   clientUrl,
 }).partitioned;
+
+// Cookie names and attributes, read once at startup (see
+// utils/get-default-cookie-attributes.ts for AUTH_COOKIE_HOST_PREFIX).
+const { hostPrefixIgnored, ...authCookieOptions } = getAuthCookieOptions({
+  apiUrl,
+  clientUrl,
+  cookieDomain: process.env.COOKIE_DOMAIN,
+  hostPrefix: process.env.AUTH_COOKIE_HOST_PREFIX,
+});
+if (hostPrefixIgnored) {
+  console.warn(
+    `AUTH_COOKIE_HOST_PREFIX is ignored because ${hostPrefixIgnored}; the session cookie keeps its usual name.`,
+  );
+}
 
 const trustedOrigins = [clientUrl];
 try {
@@ -1383,11 +1400,7 @@ function createAuthInstance(
         ipAddressHeaders: ["x-margaya-client-ip"],
         trustedProxies: [],
       },
-      defaultCookieAttributes: getDefaultCookieAttributes({
-        apiUrl,
-        clientUrl,
-        cookieDomain: process.env.COOKIE_DOMAIN,
-      }),
+      ...authCookieOptions,
     },
   });
 }

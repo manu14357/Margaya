@@ -81,6 +81,7 @@ process.env.MARGAYA_LOCAL_STORAGE = "false";
 // Requests from app.request() carry no client IP, so every test would share
 // one bucket per path. auth-rate-limit.test.ts turns it back on.
 process.env.AUTH_RATE_LIMIT_ENABLED = "false";
+process.env.AUTH_COOKIE_HOST_PREFIX = "";
 process.env.SMTP_HOST = "";
 process.env.SMTP_PORT = "";
 process.env.SMTP_SECURE = "";
