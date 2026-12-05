@@ -1131,7 +1131,12 @@
 						"pages": [
 							"api-reference/endpoints/api-keys/listApiKeys",
 							"api-reference/endpoints/api-keys/createScopedApiKey",
-							"api-reference/endpoints/api-keys/listApiKeyRequests"
+							"api-reference/endpoints/api-keys/listApiKeyRequests",
+							"api-reference/endpoints/api-keys/authCreateApiKey",
+							"api-reference/endpoints/api-keys/authGetApiKey",
+							"api-reference/endpoints/api-keys/authUpdateApiKey",
+							"api-reference/endpoints/api-keys/authDeleteApiKey",
+							"api-reference/endpoints/api-keys/authListApiKeys"
 						]
 					},
 					{
@@ -1174,7 +1179,10 @@
 							"api-reference/endpoints/shared-devices/removeSharedDeviceBadge",
 							"api-reference/endpoints/shared-devices/getSharedDeviceSession",
 							"api-reference/endpoints/shared-devices/getSharedDeviceLockScreen",
-							"api-reference/endpoints/shared-devices/findSharedDeviceBadge"
+							"api-reference/endpoints/shared-devices/findSharedDeviceBadge",
+							"api-reference/endpoints/shared-devices/authRedeemSharedDeviceLink",
+							"api-reference/endpoints/shared-devices/authUnlockSharedDevice",
+							"api-reference/endpoints/shared-devices/authForgetSharedDevice"
 						]
 					},
 					{
@@ -1376,7 +1384,22 @@
 							"api-reference/endpoints/instance-admin/listInstanceFeedback",
 							"api-reference/endpoints/instance-admin/exportInstanceFeedback",
 							"api-reference/endpoints/instance-admin/deleteInstanceFeedback",
-							"api-reference/endpoints/instance-admin/purgeInstanceFeedback"
+							"api-reference/endpoints/instance-admin/purgeInstanceFeedback",
+							"api-reference/endpoints/instance-admin/authAdminSetRole",
+							"api-reference/endpoints/instance-admin/authAdminGetUser",
+							"api-reference/endpoints/instance-admin/authAdminCreateUser",
+							"api-reference/endpoints/instance-admin/authAdminUpdateUser",
+							"api-reference/endpoints/instance-admin/authAdminListUsers",
+							"api-reference/endpoints/instance-admin/authAdminListUserSessions",
+							"api-reference/endpoints/instance-admin/authAdminBanUser",
+							"api-reference/endpoints/instance-admin/authAdminUnbanUser",
+							"api-reference/endpoints/instance-admin/authAdminImpersonateUser",
+							"api-reference/endpoints/instance-admin/authAdminStopImpersonating",
+							"api-reference/endpoints/instance-admin/authAdminRevokeUserSession",
+							"api-reference/endpoints/instance-admin/authAdminRevokeUserSessions",
+							"api-reference/endpoints/instance-admin/authAdminRemoveUser",
+							"api-reference/endpoints/instance-admin/authAdminSetUserPassword",
+							"api-reference/endpoints/instance-admin/authAdminHasPermission"
 						]
 					},
 					{
@@ -1405,7 +1428,98 @@
 							"api-reference/endpoints/authentication/startDesktopSignIn",
 							"api-reference/endpoints/authentication/authorizeDesktopSignIn",
 							"api-reference/endpoints/authentication/exchangeDesktopSignInCode",
-							"api-reference/endpoints/authentication/signOutDesktop"
+							"api-reference/endpoints/authentication/signOutDesktop",
+							"api-reference/endpoints/authentication/authSignInEmail",
+							"api-reference/endpoints/authentication/authSignUpEmail",
+							"api-reference/endpoints/authentication/authSignInSocial",
+							"api-reference/endpoints/authentication/authSocialCallback",
+							"api-reference/endpoints/authentication/authSocialCallbackPost",
+							"api-reference/endpoints/authentication/authSignInOAuth2",
+							"api-reference/endpoints/authentication/authOAuth2Callback",
+							"api-reference/endpoints/authentication/authLinkOAuth2Account",
+							"api-reference/endpoints/authentication/authSignInAnonymous",
+							"api-reference/endpoints/authentication/authDeleteAnonymousUser",
+							"api-reference/endpoints/authentication/authSignInMagicLink",
+							"api-reference/endpoints/authentication/authVerifyMagicLink",
+							"api-reference/endpoints/authentication/authSendEmailOtp",
+							"api-reference/endpoints/authentication/authCheckEmailOtp",
+							"api-reference/endpoints/authentication/authVerifyEmailWithOtp",
+							"api-reference/endpoints/authentication/authSignInEmailOtp",
+							"api-reference/endpoints/authentication/authRequestPasswordResetOtp",
+							"api-reference/endpoints/authentication/authForgetPasswordOtp",
+							"api-reference/endpoints/authentication/authResetPasswordOtp",
+							"api-reference/endpoints/authentication/authRequestEmailChangeOtp",
+							"api-reference/endpoints/authentication/authChangeEmailOtp",
+							"api-reference/endpoints/authentication/authSignOut",
+							"api-reference/endpoints/authentication/authRedeemSignInHandoff",
+							"api-reference/endpoints/authentication/authRequestDeviceCode",
+							"api-reference/endpoints/authentication/authExchangeDeviceCode",
+							"api-reference/endpoints/authentication/authApproveDevice",
+							"api-reference/endpoints/authentication/authDenyDevice",
+							"api-reference/endpoints/authentication/authGetSessionPost",
+							"api-reference/endpoints/authentication/authUpdateSession",
+							"api-reference/endpoints/authentication/authListSessions",
+							"api-reference/endpoints/authentication/authRevokeSession",
+							"api-reference/endpoints/authentication/authRevokeSessions",
+							"api-reference/endpoints/authentication/authRevokeOtherSessions",
+							"api-reference/endpoints/authentication/authUpdateUser",
+							"api-reference/endpoints/authentication/authDeleteUser",
+							"api-reference/endpoints/authentication/authDeleteUserCallback",
+							"api-reference/endpoints/authentication/authChangePassword",
+							"api-reference/endpoints/authentication/authVerifyPassword",
+							"api-reference/endpoints/authentication/authRequestPasswordReset",
+							"api-reference/endpoints/authentication/authOpenPasswordReset",
+							"api-reference/endpoints/authentication/authResetPassword",
+							"api-reference/endpoints/authentication/authChangeEmail",
+							"api-reference/endpoints/authentication/authSendVerificationEmail",
+							"api-reference/endpoints/authentication/authVerifyEmail",
+							"api-reference/endpoints/authentication/authListAccounts",
+							"api-reference/endpoints/authentication/authLinkSocialAccount",
+							"api-reference/endpoints/authentication/authUnlinkAccount",
+							"api-reference/endpoints/authentication/authRefreshProviderToken",
+							"api-reference/endpoints/authentication/authGetProviderAccessToken",
+							"api-reference/endpoints/authentication/authGetAccountInfo",
+							"api-reference/endpoints/authentication/authServiceOk",
+							"api-reference/endpoints/authentication/authErrorPage",
+							"api-reference/endpoints/authentication/authReference",
+							"api-reference/endpoints/authentication/authOpenApiSchema"
+						]
+					},
+					{
+						"group": "Two-factor authentication",
+						"pages": [
+							"api-reference/endpoints/two-factor/authGetTotpUri",
+							"api-reference/endpoints/two-factor/authEnableTwoFactor",
+							"api-reference/endpoints/two-factor/authDisableTwoFactor",
+							"api-reference/endpoints/two-factor/authGenerateBackupCodes",
+							"api-reference/endpoints/two-factor/authVerifyTotp",
+							"api-reference/endpoints/two-factor/authSendTwoFactorOtp",
+							"api-reference/endpoints/two-factor/authVerifyTwoFactorOtp",
+							"api-reference/endpoints/two-factor/authVerifyBackupCode"
+						]
+					},
+					{
+						"group": "Single sign-on",
+						"pages": [
+							"api-reference/endpoints/single-sign-on/authSignInSso",
+							"api-reference/endpoints/single-sign-on/authSamlAssertionConsumer",
+							"api-reference/endpoints/single-sign-on/authSamlMetadata"
+						]
+					},
+					{
+						"group": "SCIM provisioning",
+						"pages": [
+							"api-reference/endpoints/scim/authScimListUsers",
+							"api-reference/endpoints/scim/authScimCreateUser",
+							"api-reference/endpoints/scim/authScimGetUser",
+							"api-reference/endpoints/scim/authScimReplaceUser",
+							"api-reference/endpoints/scim/authScimPatchUser",
+							"api-reference/endpoints/scim/authScimDeleteUser",
+							"api-reference/endpoints/scim/authScimServiceProviderConfig",
+							"api-reference/endpoints/scim/authScimListSchemas",
+							"api-reference/endpoints/scim/authScimGetSchema",
+							"api-reference/endpoints/scim/authScimListResourceTypes",
+							"api-reference/endpoints/scim/authScimGetResourceType"
 						]
 					},
 					{

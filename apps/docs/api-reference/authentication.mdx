@@ -101,6 +101,16 @@ On the account and sign-in routes under `/api/auth`, a key can only read who it 
 
 Tokens that MCP and A2A clients get when they connect (`mgyo_...`) are not API keys: they work only at `/api/mcp` or `/api/a2a`, and every other route, including the ones above, refuses them. See [Connections, tokens and scopes](/core/integrations/mcp#connections-tokens-and-scopes).
 
+## Sign-in and account routes
+
+The routes under `/api/auth` handle sign-in, sign-up, sessions, passwords, email addresses, two-factor authentication, API keys, guest sessions, device authorization, SAML single sign-on, SCIM provisioning and shared devices. They are listed in this reference with the rest of the API, grouped under **Authentication**, **Two-factor authentication**, **API keys**, **Instance Admin**, **Single sign-on**, **SCIM provisioning**, **Shared devices** and **Organization Management** (workspaces).
+
+- Routes marked as working without authentication (sign-in, sign-up, password reset, email links and codes, callbacks) are the ones a signed-out browser uses. The others need a signed-in session.
+- API keys and MCP tokens are refused on all of them except the two reads described above.
+- The SCIM routes under `/api/auth/scim/v2` authenticate with the workspace's SCIM token instead.
+- Request and response bodies of these routes are documented by the server itself: open `/api/auth/reference` on your instance for an interactive reference, or fetch `/api/auth/open-api/generate-schema` for its OpenAPI document.
+- Single sign-on and SCIM connections are set up by instance admins in the app, so only the SAML sign-in, assertion and metadata routes and the SCIM `v2` routes are open; the other `/api/auth/sso/*` and `/api/auth/scim/*` routes answer 404.
+
 ## Key format
 
 An API key is 74 characters long and always has the same shape:

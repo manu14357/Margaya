@@ -1,4 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { auth } from "../../apps/api/src/auth";
+import { AUTH_ROUTES } from "../../apps/api/src/auth-route-inventory";
+import { isClosedIdentityPath } from "../../apps/api/src/identity/saml-policy";
 import { createApp } from "../../apps/api/src/index";
 
 type Operation = {
@@ -77,6 +80,50 @@ describe("Margaya API OpenAPI spec", () => {
     ]) {
       expect(keys.has(op), `missing operation ${op}`).toBe(true);
     }
+  });
+
+  describe("the /api/auth inventory", () => {
+    // The OpenAPI plugin's own reference page and document.
+    const SERVED_OUTSIDE_SCHEMA = new Set([
+      "GET /auth/reference",
+      "GET /auth/open-api/generate-schema",
+    ]);
+    let served: Set<string>;
+
+    beforeAll(async () => {
+      const api = auth.api as unknown as {
+        generateOpenAPISchema: () => Promise<{
+          paths: Record<string, Record<string, unknown>>;
+        }>;
+      };
+      const generated = await api.generateOpenAPISchema();
+      served = new Set();
+      for (const [path, item] of Object.entries(generated.paths)) {
+        if (isClosedIdentityPath(path)) continue;
+        for (const method of Object.keys(item)) {
+          if (HTTP_METHODS.includes(method)) {
+            served.add(`${method.toUpperCase()} /auth${path}`);
+          }
+        }
+      }
+    });
+
+    it("documents every route the sign-in service answers", () => {
+      const keys = new Set(
+        operations(spec).map(
+          ([method, path]) => `${method.toUpperCase()} ${path}`,
+        ),
+      );
+      const missing = [...served].filter((key) => !keys.has(key));
+      expect(missing).toEqual([]);
+    });
+
+    it("lists only routes the sign-in service answers", () => {
+      const stale = AUTH_ROUTES.map(
+        (route) => `${route.method.toUpperCase()} ${route.path}`,
+      ).filter((key) => !served.has(key) && !SERVED_OUTSIDE_SCHEMA.has(key));
+      expect(stale).toEqual([]);
+    });
   });
 
   it("gives every operation a unique operationId and a summary", () => {

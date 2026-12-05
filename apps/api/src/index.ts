@@ -52,6 +52,7 @@ import assetRegister from "./asset-register";
 import auditLog, { auditCapture } from "./audit-log";
 import { auth } from "./auth";
 import { organizationRoutes } from "./auth-openapi";
+import { authRouteInventory } from "./auth-route-inventory";
 import automationRule from "./automation-rule";
 import billing from "./billing";
 import calendarFeed, { calendarFeedPublic } from "./calendar-feed";
@@ -889,6 +890,7 @@ export function createApp() {
     description: "API key or session token (Bearer)",
   });
   organizationRoutes(api.openAPIRegistry);
+  authRouteInventory(api.openAPIRegistry);
   desktopSignInRoutes(api.openAPIRegistry);
 
   api.get("/openapi", (c) => {
