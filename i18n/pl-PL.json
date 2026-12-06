@@ -5604,6 +5604,13 @@
 			"toastOff": "A2A jest wyłączone. Zewnętrzni agenci nie mogą już przekazywać pracy do tego obszaru roboczego.",
 			"toastError": "Nie udało się zmienić ustawienia. Spróbuj ponownie."
 		},
+		"workspaceMemberEmails": {
+			"label": "Pokazuj e-maile członków tylko administratorom",
+			"description": "Adresy e-mail innych członków widzą tylko osoby, które mogą zarządzać członkami. Pozostali widzą imiona i awatary, własny e-mail i żadnych oczekujących zaproszeń.",
+			"toastAdmins": "E-maile członków są teraz widoczne tylko dla administratorów",
+			"toastEveryone": "E-maile członków znów są widoczne dla wszystkich w obszarze roboczym",
+			"toastError": "Nie udało się zmienić ustawienia. Spróbuj ponownie."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Utworzono tablicę",

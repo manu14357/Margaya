@@ -4040,6 +4040,13 @@
 			"toastOff": "A2A ist deaktiviert. Externe Agenten können diesem Workspace keine Arbeit mehr übergeben.",
 			"toastError": "Die Einstellung konnte nicht geändert werden. Versuche es erneut."
 		},
+		"workspaceMemberEmails": {
+			"label": "Mitglieder-E-Mails nur Admins zeigen",
+			"description": "Nur wer Mitglieder verwalten darf, sieht die E-Mail-Adressen anderer Mitglieder. Alle anderen sehen Namen und Avatare, ihre eigene E-Mail-Adresse und keine offenen Einladungen.",
+			"toastAdmins": "Mitglieder-E-Mails sind jetzt nur für Admins sichtbar",
+			"toastEveryone": "Mitglieder-E-Mails sind wieder für alle im Workspace sichtbar",
+			"toastError": "Die Einstellung konnte nicht geändert werden. Versuche es erneut."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Hat ein Whiteboard erstellt",

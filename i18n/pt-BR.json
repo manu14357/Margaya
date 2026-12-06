@@ -4127,6 +4127,13 @@
 			"toastOff": "O A2A está desativado. Agentes externos não podem mais entregar trabalho a este espaço de trabalho.",
 			"toastError": "Não foi possível alterar a configuração. Tente novamente."
 		},
+		"workspaceMemberEmails": {
+			"label": "Mostrar os e-mails dos membros só para administradores",
+			"description": "Só quem pode gerenciar membros vê os endereços de e-mail dos outros membros. Os demais veem nomes e avatares, o próprio e-mail e nenhum convite pendente.",
+			"toastAdmins": "Os e-mails dos membros agora só são visíveis para administradores",
+			"toastEveryone": "Os e-mails dos membros voltaram a ser visíveis para todos no workspace",
+			"toastError": "Não foi possível alterar a configuração. Tente novamente."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Criou um quadro branco",

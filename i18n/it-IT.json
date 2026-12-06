@@ -4127,6 +4127,13 @@
 			"toastOff": "A2A è disattivato. Gli agenti esterni non possono più affidare lavoro a questo workspace.",
 			"toastError": "Impossibile modificare l'impostazione. Riprova."
 		},
+		"workspaceMemberEmails": {
+			"label": "Mostra le email dei membri solo agli amministratori",
+			"description": "Solo chi può gestire i membri vede gli indirizzi email degli altri membri. Tutti gli altri vedono nomi e avatar, la propria email e nessun invito in sospeso.",
+			"toastAdmins": "Le email dei membri ora sono visibili solo agli amministratori",
+			"toastEveryone": "Le email dei membri sono di nuovo visibili a tutti nello spazio di lavoro",
+			"toastError": "Impossibile modificare l'impostazione. Riprova."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Ha creato una lavagna",

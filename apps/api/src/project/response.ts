@@ -117,7 +117,10 @@ export const projectMemberSchema = z
     }),
     addedAt: responseTimestamp,
     name: z.string(),
-    email: z.string(),
+    email: z.string().optional().openapi({
+      description:
+        "Left out when the workspace shows member emails to admins only and the caller lacks member:update; always present for the caller's own row.",
+    }),
     image: z.string().nullable(),
   })
   .openapi("ProjectMember");

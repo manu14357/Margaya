@@ -1,10 +1,14 @@
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { MEMBER_EMAIL_VISIBILITIES } from "./member-emails";
 
 export const workspaceMemberSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    email: z.string(),
+    email: z.string().optional().openapi({
+      description:
+        "Left out when the workspace shows emails to admins only and the caller lacks member:update; always present for the caller's own row.",
+    }),
     image: z.string().nullable(),
     role: z.string().openapi({
       description:
@@ -23,7 +27,10 @@ export const workspaceMemberProfileSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    email: z.string(),
+    email: z.string().optional().openapi({
+      description:
+        "Left out when the workspace shows emails to admins only and the caller lacks member:update; always present for the caller's own row.",
+    }),
     image: z.string().nullable(),
     role: z.string().openapi({
       description:
@@ -63,6 +70,10 @@ export const workspaceSettingsSchema = z
       description:
         "Holidays as YYYY-MM-DD dates in the workspace's time zone, in order.",
       example: ["2027-01-01"],
+    }),
+    memberEmailVisibility: z.enum(MEMBER_EMAIL_VISIBILITIES).openapi({
+      description:
+        "Who sees other members' email addresses: everyone in the workspace (the default), or admins only (those whose role grants member:update). Everyone always sees their own.",
     }),
   })
   .openapi("WorkspaceSettings");

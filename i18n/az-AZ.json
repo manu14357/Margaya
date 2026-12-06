@@ -4040,6 +4040,13 @@
 			"toastOff": "A2A deaktivdir. Xarici agentlər artıq bu iş sahəsinə iş təhvil verə bilməz.",
 			"toastError": "Ayarı dəyişmək mümkün olmadı. Yenidən cəhd edin."
 		},
+		"workspaceMemberEmails": {
+			"label": "Üzv e-poçtlarını yalnız adminlərə göstər",
+			"description": "Digər üzvlərin e-poçt ünvanlarını yalnız üzvləri idarə edə bilən şəxslər görür. Qalanlar adları və avatarları, öz e-poçtlarını görür, gözləyən dəvətləri isə görmür.",
+			"toastAdmins": "Üzv e-poçtları indi yalnız adminlərə görünür",
+			"toastEveryone": "Üzv e-poçtları yenidən iş sahəsindəki hər kəsə görünür",
+			"toastError": "Ayarı dəyişmək mümkün olmadı. Yenidən cəhd edin."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Ağ lövhə yaratdı",

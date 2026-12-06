@@ -11,6 +11,7 @@ async function updateWorkspaceSettings({
   allowA2a?: boolean;
   workingDays?: number[];
   holidays?: string[];
+  memberEmailVisibility?: "everyone" | "admins";
 }) {
   const response = await client.workspace[":workspaceId"].settings.$patch({
     param: { workspaceId },

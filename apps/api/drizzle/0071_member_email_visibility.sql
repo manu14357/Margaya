@@ -1,0 +1,1 @@
+ALTER TABLE "workspace" ADD COLUMN "member_email_visibility" text DEFAULT 'everyone' NOT NULL;

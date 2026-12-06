@@ -9456,6 +9456,34 @@
 						"toastError"
 					]
 				},
+				"workspaceMemberEmails": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"toastAdmins": {
+							"type": "string"
+						},
+						"toastEveryone": {
+							"type": "string"
+						},
+						"toastError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"label",
+						"description",
+						"toastAdmins",
+						"toastEveryone",
+						"toastError"
+					]
+				},
 				"workspaceAuditLog": {
 					"type": "object",
 					"additionalProperties": false,
@@ -21430,6 +21458,7 @@
 				"workspaceDeletion",
 				"workspacePublicPages",
 				"workspaceA2a",
+				"workspaceMemberEmails",
 				"workspaceAuditLog",
 				"workspaceWebhooks",
 				"projectGeneral",

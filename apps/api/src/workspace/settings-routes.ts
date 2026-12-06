@@ -29,7 +29,7 @@ export const updateWorkspaceSettingsRoute = createRoute({
   tags: ["Workspaces"],
   summary: "Update workspace settings",
   description:
-    "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Also sets the working days and the holidays that repeating tasks skip when their rule says so; scheduled repeats pick up a change at once. Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
+    "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Also sets the working days and the holidays that repeating tasks skip when their rule says so; scheduled repeats pick up a change at once, and who sees other members' email addresses (memberEmailVisibility). Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
   middleware: [
     workspaceAccess.fromParam("workspaceId"),
     requireWorkspacePermission({ workspace: ["update", "manage_settings"] }),

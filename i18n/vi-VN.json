@@ -3854,6 +3854,13 @@
 			"toastOff": "Đã tắt A2A. Các tác tử bên ngoài không thể giao việc cho không gian làm việc này nữa.",
 			"toastError": "Không thể thay đổi cài đặt. Hãy thử lại."
 		},
+		"workspaceMemberEmails": {
+			"label": "Chỉ hiển thị email thành viên cho quản trị viên",
+			"description": "Chỉ những người có thể quản lý thành viên mới thấy địa chỉ email của các thành viên khác. Những người còn lại thấy tên và ảnh đại diện, email của chính họ và không thấy lời mời đang chờ.",
+			"toastAdmins": "Email thành viên giờ chỉ hiển thị với quản trị viên",
+			"toastEveryone": "Email thành viên lại hiển thị với mọi người trong không gian làm việc",
+			"toastError": "Không thể thay đổi cài đặt. Hãy thử lại."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Đã tạo một bảng trắng",

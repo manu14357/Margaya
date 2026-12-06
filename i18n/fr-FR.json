@@ -4127,6 +4127,13 @@
 			"toastOff": "A2A est désactivé. Les agents externes ne peuvent plus confier de travail à cet espace de travail.",
 			"toastError": "Impossible de modifier le paramètre. Réessayez."
 		},
+		"workspaceMemberEmails": {
+			"label": "Afficher les e-mails des membres aux administrateurs uniquement",
+			"description": "Seules les personnes qui peuvent gérer les membres voient les adresses e-mail des autres membres. Les autres voient les noms et avatars, leur propre e-mail et aucune invitation en attente.",
+			"toastAdmins": "Les e-mails des membres ne sont plus visibles que par les administrateurs",
+			"toastEveryone": "Les e-mails des membres sont de nouveau visibles par tout l'espace de travail",
+			"toastError": "Impossible de modifier le paramètre. Réessayez."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "A créé un tableau blanc",

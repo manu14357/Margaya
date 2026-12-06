@@ -9,6 +9,10 @@ import {
   normalizeTimezone,
   resolveTimezone,
 } from "../../utils/timezone";
+import {
+  type MemberEmailVisibility,
+  memberEmailVisibilityOf,
+} from "../member-emails";
 
 export const INVALID_TIMEZONE = "Unknown time zone";
 
@@ -20,6 +24,7 @@ export async function getWorkspaceSettings(workspaceId: string) {
       allowA2a: workspaceTable.allowA2a,
       workingDays: workspaceTable.workingDays,
       holidays: workspaceTable.holidays,
+      memberEmailVisibility: workspaceTable.memberEmailVisibility,
     })
     .from(workspaceTable)
     .where(eq(workspaceTable.id, workspaceId))
@@ -31,6 +36,7 @@ export async function getWorkspaceSettings(workspaceId: string) {
     allowA2a: row.allowA2a,
     workingDays: row.workingDays,
     holidays: row.holidays,
+    memberEmailVisibility: memberEmailVisibilityOf(row.memberEmailVisibility),
   };
 }
 
@@ -46,6 +52,7 @@ export async function updateWorkspaceSettings({
   allowA2a,
   workingDays,
   holidays,
+  memberEmailVisibility,
 }: {
   workspaceId: string;
   userId: string;
@@ -54,6 +61,7 @@ export async function updateWorkspaceSettings({
   allowA2a?: boolean;
   workingDays?: number[];
   holidays?: string[];
+  memberEmailVisibility?: MemberEmailVisibility;
 }) {
   if (timezone !== undefined && !isValidTimezone(timezone)) {
     throw new HTTPException(400, { message: INVALID_TIMEZONE });
@@ -68,14 +76,21 @@ export async function updateWorkspaceSettings({
       ? [...new Set(workingDays)].sort((a, b) => a - b)
       : before.workingDays,
     holidays: holidays ? [...new Set(holidays)].sort() : before.holidays,
+    memberEmailVisibility:
+      memberEmailVisibility ?? before.memberEmailVisibility,
   };
   const calendarChanged = (["workingDays", "holidays"] as const).filter(
     (key) => !sameList<number | string>(before[key], next[key]),
   );
   const changed = [
-    ...(["timezone", "allowPublicPages", "allowA2a"] as const).filter(
-      (key) => before[key] !== next[key],
-    ),
+    ...(
+      [
+        "timezone",
+        "allowPublicPages",
+        "allowA2a",
+        "memberEmailVisibility",
+      ] as const
+    ).filter((key) => before[key] !== next[key]),
     ...calendarChanged,
   ];
   if (changed.length === 0) return before;

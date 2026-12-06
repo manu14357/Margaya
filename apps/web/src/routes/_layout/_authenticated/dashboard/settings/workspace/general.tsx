@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import WorkspaceA2aSetting from "@/components/settings/workspace-a2a-setting";
+import WorkspaceMemberEmailsSetting from "@/components/settings/workspace-member-emails-setting";
 import WorkspacePublicPagesSetting from "@/components/settings/workspace-public-pages-setting";
 import WorkspaceTimezoneSetting from "@/components/settings/workspace-timezone-setting";
 import WorkspaceWorkingDaysSetting from "@/components/settings/workspace-working-days-setting";
@@ -411,6 +412,12 @@ function RouteComponent() {
               )}
               {workspace?.id && (
                 <WorkspacePublicPagesSetting
+                  workspaceId={workspace.id}
+                  canEdit={canEdit}
+                />
+              )}
+              {workspace?.id && (
+                <WorkspaceMemberEmailsSetting
                   workspaceId={workspace.id}
                   canEdit={canEdit}
                 />

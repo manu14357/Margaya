@@ -1,8 +1,27 @@
 import { z } from "../openapi";
 import { MAX_WORKSPACE_HOLIDAYS } from "../task-recurrence/rule";
 import { isValidDateString } from "../utils/calendar-date";
+import { MAX_MEMBERS_PAGE } from "./controllers/get-workspace-members";
+import { MEMBER_EMAIL_VISIBILITIES } from "./member-emails";
 
 export const workspaceIdParam = z.object({ workspaceId: z.string() });
+
+export const workspaceMembersQuery = z.object({
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_MEMBERS_PAGE)
+    .optional()
+    .openapi({
+      description: `Page size, 1 to ${MAX_MEMBERS_PAGE}. Without limit and cursor every member is returned.`,
+      example: 100,
+    }),
+  cursor: z.string().min(1).max(64).optional().openapi({
+    description:
+      "The id of the last member of the previous page. With a cursor alone the page holds 100 members.",
+  }),
+});
 
 export const workspaceMemberParam = z.object({
   workspaceId: z.string(),
@@ -34,6 +53,13 @@ export const updateWorkspaceSettingsBody = z
           "The working days of the week, 0 Sunday to 6 Saturday; at least one. Repeating tasks that skip non-working days move past every other day. Monday to Friday by default.",
         example: [1, 2, 3, 4, 5],
       }),
+    memberEmailVisibility: z
+      .enum(MEMBER_EMAIL_VISIBILITIES)
+      .optional()
+      .openapi({
+        description:
+          "Who sees other members' email addresses: everyone in the workspace (the default), or admins only, meaning those whose role grants member:update. Everyone always sees their own.",
+      }),
     holidays: z
       .array(
         z.string().refine(isValidDateString, {
@@ -54,6 +80,7 @@ export const updateWorkspaceSettingsBody = z
       body.allowPublicPages !== undefined ||
       body.allowA2a !== undefined ||
       body.workingDays !== undefined ||
-      body.holidays !== undefined,
+      body.holidays !== undefined ||
+      body.memberEmailVisibility !== undefined,
     "Provide at least one setting to change",
   );

@@ -283,6 +283,11 @@ export const workspaceTable = pgTable("workspace", {
   // External agents may hand work to the workspace over A2A only while this
   // is on.
   allowA2a: boolean("allow_a2a").notNull().default(false),
+  // Who sees other members' email addresses: "everyone" in the workspace, or
+  // "admins" (those who may manage members, workspace/member-emails.ts).
+  memberEmailVisibility: text("member_email_visibility")
+    .notNull()
+    .default("everyone"),
   // Set while a deletion is pending: the workspace is read-only, and the
   // purge job deletes it once `deletionDueAt` has passed. Null otherwise.
   deletionScheduledAt: timestamp("deletion_scheduled_at", { mode: "date" }),

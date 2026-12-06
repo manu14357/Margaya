@@ -30,12 +30,17 @@ import {
   getWorkspaceDeletionRoute,
   scheduleWorkspaceDeletionRoute,
 } from "./deletion-routes";
+import { canSeeMemberEmails } from "./member-emails";
 import {
   workspaceMemberListSchema,
   workspaceMemberProfileSchema,
   workspacePermissionsSchema,
 } from "./response";
-import { workspaceIdParam, workspaceMemberParam } from "./schema";
+import {
+  workspaceIdParam,
+  workspaceMemberParam,
+  workspaceMembersQuery,
+} from "./schema";
 import {
   getWorkspaceSettingsRoute,
   updateWorkspaceSettingsRoute,
@@ -47,12 +52,15 @@ const getWorkspaceMembersRoute = createRoute({
   path: "/{workspaceId}/members",
   tags: ["Workspaces"],
   summary: "Get workspace members",
-  description: "Get all members of a workspace, with their role.",
+  description:
+    "Get the members of a workspace, with their role. Without limit or cursor every member is returned, unordered. With them the list is one page, ordered by name then id: when a page holds limit members, pass the last one's id as cursor for the next. Other members' emails are left out when the workspace shows them to admins only (memberEmailVisibility) and the caller lacks member:update; your own is always present.",
   middleware: [workspaceAccess.fromParam("workspaceId")] as const,
-  request: { params: workspaceIdParam },
+  request: { params: workspaceIdParam, query: workspaceMembersQuery },
   responses: {
     200: jsonResponse("List of workspace members", workspaceMemberListSchema),
-    400: errorResponse("Workspace ID could not be determined"),
+    400: errorResponse(
+      "Workspace ID could not be determined, an invalid limit, or a cursor that is not a member of the workspace",
+    ),
     403: errorResponse("No access to the workspace"),
   },
 });
@@ -64,7 +72,7 @@ const getWorkspaceMemberRoute = createRoute({
   tags: ["Workspaces"],
   summary: "Get a workspace member",
   description:
-    "One member's profile header: name, email, avatar, role and when they joined. Only members of the workspace may read it, and only for current members.",
+    "One member's profile header: name, email, avatar, role and when they joined. Only members of the workspace may read it, and only for current members. The email follows the members list: left out when the workspace shows emails to admins only and the caller lacks member:update, unless it is the caller's own.",
   middleware: [workspaceAccess.fromParam("workspaceId")] as const,
   request: { params: workspaceMemberParam },
   responses: {
@@ -172,13 +180,21 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
     c.json(await getMyWorkspacePermissionsCtrl(c), 200),
   )
   .openapi(getWorkspaceMembersRoute, async (c) =>
-    c.json(await getWorkspaceMembersCtrl(c.get("workspaceId")), 200),
+    c.json(
+      await getWorkspaceMembersCtrl(
+        c.get("workspaceId"),
+        { userId: c.get("userId"), seesEmails: await canSeeMemberEmails(c) },
+        c.req.valid("query"),
+      ),
+      200,
+    ),
   )
   .openapi(getWorkspaceMemberRoute, async (c) =>
     c.json(
       await getWorkspaceMemberCtrl(
         c.get("workspaceId"),
         c.req.valid("param").userId,
+        { userId: c.get("userId"), seesEmails: await canSeeMemberEmails(c) },
       ),
       200,
     ),

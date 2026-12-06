@@ -79,7 +79,9 @@ export default function MemberProfileHeader({
           )}
         </div>
         <div className="flex flex-wrap gap-x-3 text-muted-foreground text-xs">
-          <span className="truncate">{member.email}</span>
+          {member.email ? (
+            <span className="truncate">{member.email}</span>
+          ) : null}
           <span>
             {t("team:profile.joined", {
               date: formatDateMedium(member.joinedAt),

@@ -16,6 +16,12 @@ const copyToClipboard = vi.fn();
 const success = vi.fn();
 const error = vi.fn();
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: React.ReactNode }) => (
+    <a href="/">{children}</a>
+  ),
+}));
+
 vi.mock("@/lib/copy-to-clipboard", () => ({
   copyToClipboard: (text: string) => copyToClipboard(text),
 }));
@@ -33,9 +39,11 @@ vi.mock("@/lib/toast", () => ({
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 
-vi.mock("@/lib/format", () => ({
+vi.mock("@/lib/format", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   formatDateMedium: () => "Sep 1, 2026",
 }));
 
@@ -258,5 +266,27 @@ describe("MembersTable pending invitation role", () => {
         name: "team:membersTable.ariaInvitationRole",
       }),
     ).toBeNull();
+  });
+});
+
+describe("MembersTable without member emails", () => {
+  it("lists members whose email the workspace hides from the viewer", () => {
+    const member = (id: string, name: string) =>
+      ({
+        id: `membership-${id}`,
+        userId: id,
+        role: "member",
+        createdAt: "2026-09-01T00:00:00.000Z",
+        user: { id, name, image: null },
+      }) as unknown as WorkspaceUser;
+    render(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[]}
+        users={[member("u1", "Ada"), member("u2", "Ben")]}
+      />,
+    );
+    expect(screen.getByText("Ada")).toBeVisible();
+    expect(screen.getByText("Ben")).toBeVisible();
   });
 });

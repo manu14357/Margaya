@@ -68,6 +68,7 @@ describe("API integration: workspace time zone setting", () => {
       allowA2a: false,
       workingDays: [1, 2, 3, 4, 5],
       holidays: [],
+      memberEmailVisibility: "everyone",
     });
 
     const saved = await s.request(
@@ -81,6 +82,7 @@ describe("API integration: workspace time zone setting", () => {
       allowA2a: false,
       workingDays: [1, 2, 3, 4, 5],
       holidays: [],
+      memberEmailVisibility: "everyone",
     });
   });
 

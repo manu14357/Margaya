@@ -498,6 +498,13 @@
 			"when": 1796375460571,
 			"tag": "0070_frontline_hardening",
 			"breakpoints": true
+		},
+		{
+			"idx": 71,
+			"version": "7",
+			"when": 1796636971625,
+			"tag": "0071_member_email_visibility",
+			"breakpoints": true
 		}
 	]
 }

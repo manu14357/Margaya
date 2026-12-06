@@ -19,6 +19,16 @@ In your workspace:
 6. Track active and pending members in the members table. To change what a pending invitation grants, pick a new role on its row.
 7. Click a member's name to open their [profile](/core/functional/member-profiles): their workload, assigned tasks and recent activity.
 
+### Who sees member emails
+
+By default everyone in the workspace sees every member's email address. To keep addresses to the people who manage members, open **Settings** > **Workspace** > **General** and turn on **Show member emails to admins only**. Changing it needs the right to manage workspace settings (Owners and Admins by default).
+
+While it is on:
+
+- Only people whose role can manage members (the **member: update** permission; Owners and Admins by default) see other members' emails, in the members table, on profiles, in project access lists and through the API.
+- Everyone else sees names and avatars and their own email, and the members table no longer lists pending invitations for them.
+- The members list API (`GET /api/workspace/{workspaceId}/members`) and the other member reads leave the `email` field out of the rows they may not see.
+
 ### Remove a member
 
 In the members table, select the remove button on the person's row, then **Remove member**. You can't remove yourself this way, and removing members is for Owners and Admins by default.

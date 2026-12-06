@@ -4040,6 +4040,13 @@
 			"toastOff": "A2A kapalı. Harici ajanlar artık bu çalışma alanına iş devredemez.",
 			"toastError": "Ayar değiştirilemedi. Tekrar deneyin."
 		},
+		"workspaceMemberEmails": {
+			"label": "Üye e-postalarını yalnızca yöneticilere göster",
+			"description": "Diğer üyelerin e-posta adreslerini yalnızca üyeleri yönetebilen kişiler görür. Diğer herkes adları ve avatarları, kendi e-postasını görür, bekleyen davetleri görmez.",
+			"toastAdmins": "Üye e-postaları artık yalnızca yöneticilere görünüyor",
+			"toastEveryone": "Üye e-postaları yeniden çalışma alanındaki herkese görünüyor",
+			"toastError": "Ayar değiştirilemedi. Tekrar deneyin."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Bir beyaz tahta oluşturdu",

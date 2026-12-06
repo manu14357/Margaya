@@ -4040,6 +4040,13 @@
 			"toastOff": "A2A staat uit. Externe agents kunnen geen werk meer overdragen aan deze werkruimte.",
 			"toastError": "De instelling kon niet worden gewijzigd. Probeer het opnieuw."
 		},
+		"workspaceMemberEmails": {
+			"label": "E-mailadressen van leden alleen aan beheerders tonen",
+			"description": "Alleen wie leden mag beheren, ziet de e-mailadressen van andere leden. Alle anderen zien namen en avatars, hun eigen e-mailadres en geen openstaande uitnodigingen.",
+			"toastAdmins": "E-mailadressen van leden zijn nu alleen zichtbaar voor beheerders",
+			"toastEveryone": "E-mailadressen van leden zijn weer zichtbaar voor iedereen in de workspace",
+			"toastError": "De instelling kon niet worden gewijzigd. Probeer het opnieuw."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Heeft een tekenbord gemaakt",

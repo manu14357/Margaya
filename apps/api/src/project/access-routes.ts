@@ -17,6 +17,10 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
+  canSeeMemberEmails,
+  withVisibleEmail,
+} from "../workspace/member-emails";
+import {
   addProjectMember,
   getProjectAccess,
   removeProjectMember,
@@ -72,8 +76,16 @@ async function assertCanManage(c: Context, projectId: string) {
 }
 
 async function accessResponse(c: Context, projectId: string) {
+  const access = await getProjectAccess(projectId);
+  const viewer = {
+    userId: c.get("userId") as string | undefined,
+    seesEmails: await canSeeMemberEmails(c),
+  };
   return {
-    ...(await getProjectAccess(projectId)),
+    ...access,
+    members: access.members.map((member) =>
+      withVisibleEmail(member, member.userId, viewer),
+    ),
     canManage: await canManageProjectAccess(c, projectId),
   };
 }

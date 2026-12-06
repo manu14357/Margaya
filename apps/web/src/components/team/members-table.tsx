@@ -196,7 +196,8 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
     try {
       await deleteWorkspaceUser({
         workspaceId,
-        userId: memberToDelete.user.email,
+        // The membership id when the email is hidden from this viewer.
+        userId: memberToDelete.user.email || memberToDelete.id,
       });
       toast.success(t("team:membersTable.removeSuccess"));
     } catch (error) {
@@ -257,9 +258,11 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
             const isSelf = currentUser?.id === member.userId;
             const showRoleSelect =
               canChangeRoles && !isSelf && member.role !== "owner";
-            const tone = toneFor(member.user.email);
+            // The email is left out when the workspace shows emails to
+            // admins only, so it can't be the row's identity.
+            const tone = toneFor(member.user.email || member.userId);
             return (
-              <SettingsTableRow key={member.user.email}>
+              <SettingsTableRow key={member.userId}>
                 <SettingsTableCell kind="primary" className="ps-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar className={cn("size-8 shrink-0", tone)}>
@@ -286,11 +289,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           </span>
                         ) : null}
                       </div>
-                      <TruncatedText
-                        text={member.user.email}
-                        middle
-                        className="text-muted-foreground text-xs"
-                      />
+                      {member.user.email ? (
+                        <TruncatedText
+                          text={member.user.email}
+                          middle
+                          className="text-muted-foreground text-xs"
+                        />
+                      ) : null}
                       {member.createdAt ? (
                         <SettingsTableMeta hideAbove="md">
                           <span>

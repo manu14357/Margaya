@@ -3953,6 +3953,13 @@
 			"toastOff": "已关闭 A2A。外部智能体无法再向此工作区移交工作。",
 			"toastError": "无法更改设置，请重试。"
 		},
+		"workspaceMemberEmails": {
+			"label": "仅向管理员显示成员邮箱",
+			"description": "只有能管理成员的人才能看到其他成员的邮箱地址。其他人只能看到姓名和头像以及自己的邮箱，也看不到待处理的邀请。",
+			"toastAdmins": "成员邮箱现在仅对管理员可见",
+			"toastEveryone": "成员邮箱已重新对工作区中的所有人可见",
+			"toastError": "无法更改设置，请重试。"
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "创建了白板",

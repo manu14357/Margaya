@@ -2234,6 +2234,13 @@
 			"toastOff": "A2A is off. External agents can no longer hand work to this workspace.",
 			"toastError": "Couldn't change the setting. Try again."
 		},
+		"workspaceMemberEmails": {
+			"label": "Show member emails to admins only",
+			"description": "Only people who can manage members see other members' email addresses. Everyone else sees names and avatars, their own email and no pending invitations.",
+			"toastAdmins": "Member emails are now visible to admins only",
+			"toastEveryone": "Member emails are visible to everyone in the workspace again",
+			"toastError": "Couldn't change the setting. Try again."
+		},
 		"workspaceAuditLog": {
 			"title": "Audit log",
 			"pageTitle": "Audit log",

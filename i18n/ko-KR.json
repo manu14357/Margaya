@@ -3953,6 +3953,13 @@
 			"toastOff": "A2A가 꺼졌습니다. 이제 외부 에이전트가 이 워크스페이스에 작업을 맡길 수 없습니다.",
 			"toastError": "설정을 변경하지 못했습니다. 다시 시도하세요."
 		},
+		"workspaceMemberEmails": {
+			"label": "멤버 이메일을 관리자에게만 표시",
+			"description": "멤버를 관리할 수 있는 사람만 다른 멤버의 이메일 주소를 볼 수 있습니다. 그 밖의 사람은 이름과 아바타, 자신의 이메일만 보며 대기 중인 초대는 보지 못합니다.",
+			"toastAdmins": "이제 멤버 이메일은 관리자에게만 표시됩니다",
+			"toastEveryone": "멤버 이메일이 다시 워크스페이스의 모든 사람에게 표시됩니다",
+			"toastError": "설정을 변경하지 못했습니다. 다시 시도하세요."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "화이트보드를 만듦",

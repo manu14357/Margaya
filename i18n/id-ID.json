@@ -3854,6 +3854,13 @@
 			"toastOff": "A2A dinonaktifkan. Agen eksternal tidak dapat lagi menyerahkan pekerjaan ke ruang kerja ini.",
 			"toastError": "Tidak dapat mengubah pengaturan. Coba lagi."
 		},
+		"workspaceMemberEmails": {
+			"label": "Tampilkan email anggota hanya untuk admin",
+			"description": "Hanya orang yang dapat mengelola anggota yang melihat alamat email anggota lain. Yang lain melihat nama dan avatar, email mereka sendiri, dan tidak melihat undangan yang tertunda.",
+			"toastAdmins": "Email anggota sekarang hanya terlihat oleh admin",
+			"toastEveryone": "Email anggota kembali terlihat oleh semua orang di workspace",
+			"toastError": "Tidak dapat mengubah pengaturan. Coba lagi."
+		},
 		"workspaceAuditLog": {
 			"actions": {
 				"whiteboardCreated": "Membuat papan tulis",
