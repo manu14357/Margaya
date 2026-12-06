@@ -150,6 +150,7 @@ import projectTemplate from "./project-template";
 import projectUpdate from "./project-update";
 import publicBoard from "./public-board";
 import { perIpLimit, publicResponseHeaders } from "./public-board/gate";
+import { publicBoardInstanceState } from "./public-board/instance-state";
 import {
   legacyProjectDescription,
   legacyPublicProject,
@@ -215,8 +216,10 @@ import {
   pdfPreviewPolicy,
 } from "./utils/asset-response";
 import {
+  assetBoardShowsComments,
   assetGone,
   assetInTrash,
+  assetOnPublicBoard,
   assetPublicHolder,
 } from "./utils/asset-trash";
 import { authenticateApiRequest } from "./utils/authenticate-api-request";
@@ -710,7 +713,7 @@ export function createApp() {
       tags: ["Assets"],
       summary: "Download asset",
       description:
-        "Download an uploaded asset. Readable without signing in only when it is a description image of a public project (task attachments never are) and not in the trash, or in the trash while a live task of a public project (its description or a public comment) or a published page still shows it; images, PDFs, audio and video are served inline with their own type, plain-text files (text, CSV, Markdown, JSON) inline as text/plain, and everything else (HTML, SVG and scripts included) as an application/octet-stream attachment. An inline PDF may be framed by this server's web app, for its file preview; nothing else may be framed. Add ?download=1 to always download.",
+        "Download an uploaded asset. Readable without signing in only when its public board shows it: a description image of a task the board shows (not archived, not in triage, in the backlog only when the board shows the backlog), or a file of a public comment on one while the board shows comments (task attachments never are), and not in the trash, or in the trash while such a task (its description or a public comment) or a published page still shows it; images, PDFs, audio and video are served inline with their own type, plain-text files (text, CSV, Markdown, JSON) inline as text/plain, and everything else (HTML, SVG and scripts included) as an application/octet-stream attachment. An inline PDF may be framed by this server's web app, for its file preview; nothing else may be framed. Add ?download=1 to always download.",
       security: [],
       request: {
         params: z.object({ id: z.string() }),
@@ -748,7 +751,8 @@ export function createApp() {
           surface: schema.assetTable.surface,
           workspaceId: schema.assetTable.workspaceId,
           projectId: schema.assetTable.projectId,
-          isPublic: schema.projectTable.isPublic,
+          // On its live public board, not merely in a public project.
+          isPublic: assetOnPublicBoard,
           pageAccess: schema.pageTable.access,
           pageOwnerId: schema.pageTable.ownerId,
           inTrash: assetInTrash,
@@ -756,13 +760,14 @@ export function createApp() {
           publicHolder: assetPublicHolder,
           // B12 §3.13: comment uploads are not linked to their comment
           // row, so a public comment is found by its reference to the asset.
+          // Only while the board shows comments.
           inPublicComment: sql<boolean>`exists (
             select 1 from ${schema.activityTable}
             where ${schema.activityTable.taskId} = ${schema.assetTable.taskId}
               and ${schema.activityTable.type} = 'comment'
               and ${schema.activityTable.visibility} = 'public'
               and ${schema.activityTable.content} like '%/api/asset/' || ${schema.assetTable.id} || '%'
-          )`,
+          ) and ${assetBoardShowsComments}`,
         })
         .from(schema.assetTable)
         .innerJoin(
@@ -782,6 +787,10 @@ export function createApp() {
 
       if (!asset) {
         throw new HTTPException(404, { message: "Asset not found" });
+      }
+      // With public boards switched off no board shows the file.
+      if (asset.isPublic && !(await publicBoardInstanceState()).publicBoards) {
+        asset.isPublic = false;
       }
 
       try {

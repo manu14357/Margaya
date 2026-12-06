@@ -11,6 +11,7 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { setProjectPublic } from "./helpers/publication";
 
 const { readObject } = vi.hoisted(() => ({
   readObject: vi.fn(async () => ({
@@ -23,6 +24,15 @@ vi.mock("../../apps/api/src/storage/s3", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPrivateObject: readObject,
 }));
+
+// A published board that shows public comments, whose files are public.
+async function publishWithComments(projectId: string) {
+  await setProjectPublic(projectId, true);
+  await db
+    .update(schema.projectPublicationTable)
+    .set({ commentsEnabled: true })
+    .where(eq(schema.projectPublicationTable.projectId, projectId));
+}
 
 describe("API integration: public project asset visibility", () => {
   beforeEach(async () => {
@@ -151,10 +161,7 @@ describe("API integration: public project asset visibility", () => {
     const { project } = await createProjectFixture({
       workspaceId: member.workspace.id,
     });
-    await db
-      .update(schema.projectTable)
-      .set({ isPublic: true })
-      .where(eq(schema.projectTable.id, project.id));
+    await publishWithComments(project.id);
     const [task] = await db
       .insert(schema.taskTable)
       .values({ projectId: project.id, title: "T", number: 1 })
@@ -226,10 +233,7 @@ describe("API integration: public project asset visibility", () => {
       workspaceId: w,
       slug: "closed",
     });
-    await db
-      .update(schema.projectTable)
-      .set({ isPublic: true })
-      .where(eq(schema.projectTable.id, project.id));
+    await publishWithComments(project.id);
     let number = 0;
     const taskIn = async (projectId: string, description = "") => {
       number += 1;
