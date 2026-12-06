@@ -5,6 +5,18 @@ import type { ColumnGroup } from "../column/groups";
 
 export const PLANNED = "planned";
 
+/**
+ * The value a name from the file maps to, or undefined. Own keys only: a
+ * status or priority named like an object method ("constructor") must not
+ * pick up an inherited value.
+ */
+export function mappedValue<T>(
+  map: Record<string, T> | undefined,
+  name: string,
+): T | undefined {
+  return map && Object.hasOwn(map, name) ? map[name] : undefined;
+}
+
 export type ImportColumn = { slug: string; name: string; group: ColumnGroup };
 
 function normalize(value: string) {
@@ -74,7 +86,9 @@ export function suggestStatus(
   const bySlug = columns.find((column) => column.slug === name);
   if (bySlug) return bySlug.slug;
   const groups =
-    STATUS_GROUPS[name] ?? CATEGORY_GROUPS[normalize(category)] ?? [];
+    mappedValue(STATUS_GROUPS, name) ??
+    mappedValue(CATEGORY_GROUPS, normalize(category)) ??
+    [];
   for (const group of groups) {
     const column = columns.find((candidate) => candidate.group === group);
     if (column) return column.slug;
@@ -107,7 +121,7 @@ const PRIORITY_NAMES: Record<string, MargayaPriority> = {
 };
 
 export function suggestPriority(priority: string): MargayaPriority {
-  return PRIORITY_NAMES[normalize(priority)] ?? "no-priority";
+  return mappedValue(PRIORITY_NAMES, normalize(priority)) ?? "no-priority";
 }
 
 export type ImportMember = { id: string; name: string; email: string };

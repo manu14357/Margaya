@@ -1,6 +1,8 @@
 import { z } from "../openapi";
 import { INBOX_TABS, INBOX_VIEWS, parseInboxTypes } from "./inbox";
 
+export const MAX_NOTIFICATION_EVENT_BYTES = 16 * 1024;
+
 export const notificationParam = z.object({ id: z.string() });
 
 export const desktopNotificationQuery = z.object({
@@ -17,7 +19,21 @@ export const createNotificationBody = z.object({
     description: "Stored as the notification's content.",
   }),
   type: z.string(),
-  eventData: z.record(z.string(), z.unknown()).nullable().optional(),
+  // Stored as one JSON value on the caller's own notification; bounded like
+  // an activity's eventData.
+  eventData: z
+    .record(z.string(), z.unknown())
+    .refine(
+      (value) =>
+        Buffer.byteLength(JSON.stringify(value)) <=
+        MAX_NOTIFICATION_EVENT_BYTES,
+      `eventData must be at most ${MAX_NOTIFICATION_EVENT_BYTES} bytes`,
+    )
+    .nullable()
+    .optional()
+    .openapi({
+      description: `Type-specific payload the client renders from, at most ${MAX_NOTIFICATION_EVENT_BYTES / 1024} KB.`,
+    }),
   relatedEntityId: z.string().optional().openapi({
     description:
       "Stored as resourceId: the task or workspace being pointed at.",

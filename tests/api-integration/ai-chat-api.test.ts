@@ -710,6 +710,55 @@ describe("AI conversations on the server", () => {
     );
     expect(hidden.status).toBe(403);
   });
+
+  it("keeps the fields a turn carries, within a bounded number", async () => {
+    const s = await aiScene();
+    await s.ok(s.ada, "PATCH", "/ai/settings", {
+      workspaceId: s.workspaceId,
+      storeConversations: true,
+    });
+    // What the web app saves for a settled turn.
+    const saved = {
+      ...turns[0],
+      sources: [
+        {
+          ref: "T:WEB-1",
+          kind: "task",
+          id: "task-1",
+          title: "Ship it",
+          url: "/dashboard/workspace/w/project/p/task/t",
+          projectId: null,
+          updatedAt: null,
+        },
+      ],
+      noResults: false,
+      status: "done",
+      errorKey: null,
+      followUps: ["And next week?"],
+      context: null,
+      reasoningMs: null,
+      meta: null,
+    };
+    const kept = await s.ok<{ turns: unknown[] }>(
+      s.mia,
+      "PUT",
+      "/ai/conversations/conv-dddd-4",
+      { workspaceId: s.workspaceId, title: "Fields", turns: [saved] },
+    );
+    expect(kept.turns).toEqual([saved]);
+
+    const many = Object.fromEntries(
+      Array.from({ length: 33 }, (_, index) => [`extra${index}`, index]),
+    );
+    const put = (turn: Record<string, unknown>) =>
+      s.as(s.mia)("PUT", "/ai/conversations/conv-eeee-5", {
+        workspaceId: s.workspaceId,
+        title: "Too many",
+        turns: [turn],
+      });
+    expect((await put({ ...turns[0], ...many })).status).toBe(400);
+    expect((await put({ ...turns[0], sources: [many] })).status).toBe(400);
+  });
 });
 
 describe("AI settings and availability", () => {

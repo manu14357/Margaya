@@ -51,17 +51,31 @@ async function requireHistoryOn(c: Context, next: Next) {
   return next();
 }
 
+// A turn is the client's own record (status, follow-ups, answer meta ...),
+// stored as one JSON value and only ever read back by its owner, so its shape
+// stays open; the key counts bound it next to the conversation's byte cap.
+const MAX_TURN_KEYS = 32;
+
+const fewKeys = (value: object) => Object.keys(value).length <= MAX_TURN_KEYS;
+
 const turnSchema = z
   .looseObject({
     question: z.string().max(4_000),
     answer: z.string().max(60_000),
-    sources: z.array(z.record(z.string(), z.unknown())).max(100).optional(),
+    sources: z
+      .array(
+        z
+          .record(z.string().max(64), z.unknown())
+          .refine(fewKeys, `At most ${MAX_TURN_KEYS} fields per source`),
+      )
+      .max(100)
+      .optional(),
     citations: z.array(z.string().max(200)).max(200).optional(),
     createdAt: z.string().max(40).optional(),
   })
+  .refine(fewKeys, `At most ${MAX_TURN_KEYS} fields per turn`)
   .openapi("AiConversationTurn", {
-    description:
-      "One question and its answer, stored as sent (other fields are kept too). Never include reasoning.",
+    description: `One question and its answer, stored as sent (other fields are kept too, at most ${MAX_TURN_KEYS} per turn and per source). Never include reasoning.`,
   });
 
 const summarySchema = z

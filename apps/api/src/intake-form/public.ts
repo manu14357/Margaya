@@ -23,6 +23,7 @@ import { readReporterStatus } from "./reporter";
 import {
   FIELD_MODES,
   FIELD_TYPES,
+  MAX_FORM_CUSTOM_FIELDS,
   resolvePublicForm,
   submitPublicForm,
   toPublicForm,
@@ -129,8 +130,14 @@ const submissionBody = z
     description: z.string().max(30_000).optional(),
     email: z.string().max(320).optional(),
     name: z.string().max(500).optional(),
+    // Only the form's own fields are read (formCustomFieldValues); a form
+    // has at most this many.
     customFields: z
       .record(z.string().max(64), z.string().max(2_000))
+      .refine(
+        (values) => Object.keys(values).length <= MAX_FORM_CUSTOM_FIELDS,
+        `At most ${MAX_FORM_CUSTOM_FIELDS} fields`,
+      )
       .optional(),
     website: z.string().max(2_000).optional().openapi({
       description:

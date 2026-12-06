@@ -8,6 +8,22 @@ export const JIRA_IMPORT_BODY_BYTES = 16 * 1024 * 1024;
 
 export const jiraProjectParam = z.object({ projectId: z.string() });
 
+/** Mapping entries per request: more than any export's statuses or priorities. */
+export const MAX_MAPPING_ENTRIES = 1_000;
+
+/**
+ * A name from the file → the user's choice. Names are as long as the
+ * export's own; only names the file uses are ever read.
+ */
+export function mappingRecord<T extends z.ZodType>(value: T) {
+  return z
+    .record(z.string().max(1_000), value)
+    .refine(
+      (map) => Object.keys(map).length <= MAX_MAPPING_ENTRIES,
+      `At most ${MAX_MAPPING_ENTRIES} entries`,
+    );
+}
+
 const fileFields = {
   content: z.string().min(1).openapi({
     description:
@@ -23,17 +39,14 @@ const fileFields = {
 export const jiraPreviewBody = z.object(fileFields);
 
 export const jiraImportOptions = z.object({
-  statusMap: z.record(z.string(), z.string()).optional().openapi({
+  statusMap: mappingRecord(z.string().max(128)).optional().openapi({
     description:
       "Jira status name → column slug (or `planned`). Statuses left out use the suggested match.",
   }),
-  priorityMap: z
-    .record(z.string(), z.enum(MARGAYA_PRIORITIES))
-    .optional()
-    .openapi({
-      description:
-        "Jira priority name → Margaya priority. Priorities left out use the suggested match.",
-    }),
+  priorityMap: mappingRecord(z.enum(MARGAYA_PRIORITIES)).optional().openapi({
+    description:
+      "Jira priority name → Margaya priority. Priorities left out use the suggested match.",
+  }),
   mode: z.enum(["skip", "update"]).default("skip").openapi({
     description:
       "What to do with issues imported before (matched by issue key): skip them, or update them (needs task:update).",

@@ -3,6 +3,7 @@ import {
   type ImportColumn,
   type ImportMember,
   type MargayaPriority,
+  mappedValue,
   PLANNED,
   suggestPriority,
   suggestStatus,
@@ -71,7 +72,7 @@ export function attachmentNote(issue: JiraIssue): string {
 }
 
 export function statusFor(issue: JiraIssue, context: PlanContext): string {
-  const chosen = context.options.statusMap?.[issue.status];
+  const chosen = mappedValue(context.options.statusMap, issue.status);
   if (chosen) return chosen;
   return issue.status
     ? suggestStatus(issue.status, issue.statusCategory, context.columns)
@@ -83,7 +84,8 @@ export function priorityFor(
   options: JiraImportOptions,
 ): MargayaPriority {
   return (
-    options.priorityMap?.[issue.priority] ?? suggestPriority(issue.priority)
+    mappedValue(options.priorityMap, issue.priority) ??
+    suggestPriority(issue.priority)
   );
 }
 

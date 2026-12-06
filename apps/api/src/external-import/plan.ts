@@ -1,6 +1,7 @@
 import {
   type ImportColumn,
   type ImportMember,
+  mappedValue,
   PLANNED,
   suggestPriority,
   suggestStatus,
@@ -53,7 +54,7 @@ export function statusFor(
   item: ExternalItem,
   context: ExternalPlanContext,
 ): string {
-  const chosen = context.options.statusMap?.[item.status];
+  const chosen = mappedValue(context.options.statusMap, item.status);
   if (chosen) return chosen;
   return item.status
     ? suggestStatus(item.status, item.statusCategory, context.columns)
@@ -111,7 +112,8 @@ export function planItem(
     description,
     status: statusFor(item, context),
     priority:
-      options.priorityMap?.[item.priority] ?? suggestPriority(item.priority),
+      mappedValue(options.priorityMap, item.priority) ??
+      suggestPriority(item.priority),
     assigneeId: assigneeIds[0] ?? null,
     assigneeIds,
     reporterId: item.creator

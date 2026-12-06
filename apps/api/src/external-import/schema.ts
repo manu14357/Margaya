@@ -1,4 +1,5 @@
 import { MARGAYA_PRIORITIES } from "../jira-import/mapping";
+import { mappingRecord } from "../jira-import/schema";
 import { z } from "../openapi";
 import { EXTERNAL_SOURCES } from "./types";
 
@@ -29,17 +30,14 @@ const fileFields = {
 export const externalPreviewBody = z.object(fileFields);
 
 export const externalImportOptions = z.object({
-  statusMap: z.record(z.string(), z.string()).optional().openapi({
+  statusMap: mappingRecord(z.string().max(128)).optional().openapi({
     description:
       "Status (Trello list, Linear status, Asana section) → column slug (or `planned`). Statuses left out use the suggested match.",
   }),
-  priorityMap: z
-    .record(z.string(), z.enum(MARGAYA_PRIORITIES))
-    .optional()
-    .openapi({
-      description:
-        "Source priority → Margaya priority. Priorities left out use the suggested match.",
-    }),
+  priorityMap: mappingRecord(z.enum(MARGAYA_PRIORITIES)).optional().openapi({
+    description:
+      "Source priority → Margaya priority. Priorities left out use the suggested match.",
+  }),
   mode: z.enum(["skip", "update"]).default("skip").openapi({
     description:
       "What to do with items imported before (matched by their id): skip them, or update them (needs task:update).",
