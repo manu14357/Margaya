@@ -230,6 +230,15 @@ import { clientIpMiddleware } from "./utils/client-ip";
 import { corsPolicy, listenHost } from "./utils/cors-policy";
 import { csrfGuard } from "./utils/csrf-guard";
 import { isDatabaseReady } from "./utils/database-ready";
+import {
+  downloadHostGuard,
+  downloadOrigin,
+  isDownloadHostRequest,
+  releaseObjectBody,
+  showsAsPage,
+  signedAssetUrl,
+  verifyAssetSignature,
+} from "./utils/download-origin";
 import { forwardToAuth } from "./utils/forward-to-auth";
 import { migrateApiKeyReferenceId } from "./utils/migrate-apikey-reference-id";
 import { migrateNotificationPreferencesSchema } from "./utils/migrate-notification-preferences-schema";
@@ -379,6 +388,8 @@ export function createApp() {
   );
 
   app.use("*", securityHeaders());
+  // The optional download origin answers signed file links only.
+  app.use("*", downloadHostGuard());
   // After CORS, so a refused write still carries the CORS answer.
   app.use("/api/*", csrfGuard());
   app.use("/api/*", refuseMalformedApiKeys());
@@ -715,6 +726,10 @@ export function createApp() {
           description: "The requested asset binary stream",
           content: { "*/*": { schema: { type: "string", format: "binary" } } },
         },
+        302: {
+          description:
+            "Only when the instance sets MARGAYA_DOWNLOAD_URL: a file that would be shown inline, requested as a page (a browser tab or frame, or without a Sec-Fetch-Dest header), redirects to a signed link on the download address that is valid for 5 to 10 minutes. Requests from scripts (fetch) and image, audio and video elements get the file here",
+        },
         304: { description: "Not modified" },
         404: {
           description:
@@ -796,9 +811,28 @@ export function createApp() {
         // An inline PDF may be framed by the web app's file preview; every
         // other response keeps the API's deny-all policy.
         const framable = inline && contentType === PDF_TYPE;
+        // A file opened as a page moves to the optional download origin;
+        // reads by the web app stay here (utils/download-origin.ts).
+        const filesOrigin = downloadOrigin();
+        if (
+          filesOrigin &&
+          inline &&
+          showsAsPage(c.req.header("sec-fetch-dest"))
+        ) {
+          releaseObjectBody(object.body);
+          return new Response(null, {
+            status: 302,
+            headers: {
+              Location: signedAssetUrl(filesOrigin, asset.id),
+              "Cache-Control": "no-store",
+              Vary: "Sec-Fetch-Dest",
+            },
+          });
+        }
 
         return new Response(object.body as BodyInit, {
           headers: {
+            ...(filesOrigin ? { Vary: "Sec-Fetch-Dest" } : {}),
             "Cache-Control": isPublicAsset(asset)
               ? "public, max-age=300"
               : "private, max-age=120",
@@ -815,6 +849,92 @@ export function createApp() {
                   "X-Frame-Options": "SAMEORIGIN",
                 }
               : {}),
+            ETag: object.etag || "",
+            "Last-Modified": object.lastModified?.toUTCString() || "",
+          },
+        });
+      } catch (error) {
+        console.error("Failed to stream asset:", error);
+        throw new HTTPException(404, { message: "Asset object not found" });
+      }
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      operationId: "getSignedAssetFile",
+      path: "/asset/{id}/inline",
+      tags: ["Assets"],
+      summary: "Open a file on the download address",
+      description:
+        "Serves one file from a signed link that GET /asset/{id} redirects to when the instance sets MARGAYA_DOWNLOAD_URL. The link itself is the credential: it names one file and expires after 5 to 10 minutes, and no cookie or key is read. Files are shown inline with the same types as GET /asset/{id} when the link is opened on the download address, and only downloaded anywhere else. On the download address, every other route answers 404.",
+      security: [],
+      request: {
+        params: z.object({ id: z.string() }),
+        query: z.object({
+          expires: z.string().optional().openapi({
+            description: "Expiry of the link, in seconds since the epoch.",
+          }),
+          signature: z.string().optional().openapi({
+            description: "The server's signature over the file and expiry.",
+          }),
+        }),
+      },
+      responses: {
+        200: {
+          description: "The file",
+          content: { "*/*": { schema: { type: "string", format: "binary" } } },
+        },
+        404: {
+          description:
+            "No download address is set, the link is invalid or expired, or the file is gone",
+        },
+      },
+    }),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const { expires, signature } = c.req.valid("query");
+      const filesOrigin = downloadOrigin();
+      if (!filesOrigin || !verifyAssetSignature(id, expires, signature)) {
+        throw new HTTPException(404, { message: "Link expired or invalid" });
+      }
+      const [asset] = await db
+        .select({
+          objectKey: schema.assetTable.objectKey,
+          mimeType: schema.assetTable.mimeType,
+          filename: schema.assetTable.filename,
+        })
+        .from(schema.assetTable)
+        .where(eq(schema.assetTable.id, id))
+        .limit(1);
+      if (!asset) {
+        throw new HTTPException(404, { message: "Asset not found" });
+      }
+
+      try {
+        const object = await getPrivateObject(asset.objectKey);
+        const storedContentType =
+          (object.contentType || asset.mimeType)
+            .toLowerCase()
+            .split(";")[0]
+            ?.trim() ?? "";
+        // Anywhere but the download origin a signed link only downloads, so
+        // it can never show a file on the app's own origin.
+        const { inline, contentType } = assetResponseType(
+          storedContentType,
+          !isDownloadHostRequest(c, filesOrigin),
+        );
+        return new Response(object.body as BodyInit, {
+          headers: {
+            "Cache-Control": "private, max-age=300",
+            "Content-Disposition": buildContentDisposition(
+              asset.filename,
+              inline,
+            ),
+            "Content-Length": object.contentLength?.toString() || "",
+            "Content-Type": contentType,
+            "X-Content-Type-Options": "nosniff",
             ETag: object.etag || "",
             "Last-Modified": object.lastModified?.toUTCString() || "",
           },

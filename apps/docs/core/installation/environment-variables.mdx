@@ -162,6 +162,7 @@ API key or Bearer token, MCP, OAuth callbacks and signed webhooks are not checke
 If people reach the web app at an address you have not listed, add it to
 `CORS_ORIGINS`.
 
+Other sites may read API responses with the signed-in session only when they are
 listed in `CORS_ORIGINS` (or, without it, `MARGAYA_CLIENT_URL`). With neither set, a
 production server refuses every cross-origin request. A development server
 (`NODE_ENV` other than `production`) accepts any origin only while it listens on a
@@ -204,6 +205,24 @@ Name | Description | Default |
   Before enabling SSO-only access with `DISABLE_LOGIN_FORM=true` or `CUSTOM_OAUTH_AUTO_LOGIN=true` on an existing installation, make sure existing local accounts have verified email addresses. OAuth/OIDC identities cannot be linked to an unverified local account, and affected users will receive `error=account_not_linked`. Keep the login form available until those users have signed in with an email OTP or magic link. If SSO-only access is already enabled, temporarily set both options to `false`, restart Margaya, and let affected users complete an email sign-in before restoring the SSO-only settings.
 </Warning>
 
+#### Separate download address
+
+Files a browser can show by itself (PDFs, images, audio, video and plain text) open
+from the app's own address by default. To open them from a separate address, so an
+uploaded file can never act as part of the app, set `MARGAYA_DOWNLOAD_URL`, for example
+`https://files.example-usercontent.com`, and point that host at the same Margaya
+server. Use a host outside `COOKIE_DOMAIN`, ideally on a domain of its own, route only
+`/api/asset/` on it to Margaya, and pass the original `Host` header.
+
+When someone opens a file in a browser tab or frame, the API checks their access as
+usual and redirects to a signed link on the download address. The link works for that
+one file for 5 to 10 minutes and needs no cookie, so it works the same in Margaya
+Desktop, with API keys and with a separately hosted web app. The web app's previews,
+images and players keep reading files from the API address, and **Download** links
+are unchanged. On the download address the API answers nothing but these links and
+the health checks; a link opened on any other address only downloads the file. The
+setting is ignored, with a warning at startup, when its host is the app's or the API's
+host or falls inside `COOKIE_DOMAIN`.
 
 ### Proxies
 

@@ -1541,6 +1541,7 @@
 						"group": "Assets",
 						"pages": [
 							"api-reference/endpoints/assets/getAsset",
+							"api-reference/endpoints/assets/getSignedAssetFile",
 							"api-reference/endpoints/assets/uploadStorageObject"
 						]
 					},

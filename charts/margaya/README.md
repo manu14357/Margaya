@@ -573,6 +573,30 @@ If no instance admin can sign in, use the recovery CLI in the pod (see `ENVIRONM
 ```bash
 kubectl exec -it deploy/<release>-margaya -- node apps/api/dist/cli/admin.js promote-admin you@example.com
 ```
+### Separate download address (optional)
+PDFs, images and other files a browser can show open from the app's own address by default. To open them from a separate address instead, so an uploaded file can never act as part of the app, point a second host at the same service and set `MARGAYA_DOWNLOAD_URL` through `extraEnv`. Use a host outside `COOKIE_DOMAIN`, ideally on a domain of its own, and send only `/api/asset/` on it to Margaya: the API answers nothing else there.
+```yaml
+margaya:
+  extraEnv:
+    - name: MARGAYA_DOWNLOAD_URL
+      value: https://files.margaya-usercontent.example.com
+ingress:
+  hosts:
+    - host: margaya.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: margaya
+          port: 5173
+    - host: files.margaya-usercontent.example.com
+      paths:
+        - path: /api/asset/
+          pathType: Prefix
+          service: margaya
+          port: 5173
+```
+The ingress must pass the original `Host` header (ingress controllers do by default); without it, files on the download address only download.
+
 ### Pod security
 The Margaya pod meets the Pod Security `restricted` policy by default: it runs as the image's user (uid 1001) with no privilege escalation, no Linux capabilities and the runtime's default seccomp profile, on a read-only root file system.
 
