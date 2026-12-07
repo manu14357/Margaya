@@ -3,6 +3,7 @@ import {
   assertPublicDestination,
   withPublicDispatcher,
 } from "../../../utils/assert-public-destination";
+import { readBodyHead } from "../../../utils/read-body-head";
 import type { GiteaConfig } from "../config";
 import { normalizeGiteaBaseUrl } from "../config";
 
@@ -128,17 +129,20 @@ export async function giteaFetch<T>(
       );
     }
 
-    const text = await res.text();
-    clearTimeout(timeoutId);
-
     if (!res.ok) {
+      // Only the head of an error body: enough for a reason, never a flood.
+      const detail = await readBodyHead(res);
+      clearTimeout(timeoutId);
       throw new GiteaApiError(
         `Gitea API error ${res.status}`,
         res.status,
         "HTTP_ERROR",
-        text,
+        detail,
       );
     }
+
+    const text = await res.text();
+    clearTimeout(timeoutId);
 
     if (res.status === 204 || text === "") {
       return undefined;

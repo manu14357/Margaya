@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postToDiscord } from "../../../apps/api/src/plugins/discord/client";
+import {
+  GiteaApiError,
+  giteaFetch,
+} from "../../../apps/api/src/plugins/gitea/utils/gitea-api";
+import { postToMattermost } from "../../../apps/api/src/plugins/mattermost/client";
 import { postToSlack } from "../../../apps/api/src/plugins/slack/client";
 import { readBodyHead } from "../../../apps/api/src/utils/read-body-head";
 
@@ -7,6 +12,8 @@ const slackUrl = ["https://hooks.slack.com/services", "T0", "B0", "x"].join(
   "/",
 );
 const discordUrl = ["https://discord.com/api/webhooks", "1", "t"].join("/");
+// A public address literal, so the destination check needs no DNS.
+const mattermostUrl = "https://93.184.216.34/hooks/abc";
 
 /** A body that never ends, counting how many bytes were pulled from it. */
 function endlessBody() {
@@ -35,6 +42,11 @@ describe.each([
     discordUrl,
     (url: string) => postToDiscord(url, { content: "hi" }),
   ],
+  [
+    "Mattermost",
+    mattermostUrl,
+    (url: string) => postToMattermost(url, { text: "hi" }),
+  ],
 ] as const)("%s client", (name, url, post) => {
   it("refuses to follow redirects", async () => {
     const fetchSpy = vi
@@ -60,6 +72,24 @@ describe.each([
       new RegExp(`^${name} webhook request failed \\(500\\): x+$`),
     );
     expect(error?.message.length).toBeLessThan(5 * 1024);
+    expect(state.pulled).toBeLessThanOrEqual(8 * 1024);
+    expect(state.cancelled).toBe(true);
+  });
+});
+
+describe("Gitea client", () => {
+  it("keeps only the head of an error body", async () => {
+    const { body, state } = endlessBody();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(body, { status: 502 }),
+    );
+    const error = await giteaFetch("https://93.184.216.34", "t", "/user").then(
+      () => null,
+      (failure: unknown) => failure,
+    );
+    expect(error).toBeInstanceOf(GiteaApiError);
+    expect((error as GiteaApiError).status).toBe(502);
+    expect((error as GiteaApiError).body?.length).toBeLessThanOrEqual(4 * 1024);
     expect(state.pulled).toBeLessThanOrEqual(8 * 1024);
     expect(state.cancelled).toBe(true);
   });

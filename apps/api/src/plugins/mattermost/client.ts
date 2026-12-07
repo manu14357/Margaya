@@ -38,7 +38,7 @@ export async function postToMattermost(
     );
 
     if (!response.ok) {
-      const errorText = await response.text();
+      const errorText = await readBodyHead(response);
       throw new Error(
         `Mattermost webhook request failed (${response.status}): ${errorText}`,
       );
@@ -57,4 +57,5 @@ export async function postToMattermost(
 }
 
 import { withPublicDispatcher } from "../../utils/assert-public-destination";
+import { readBodyHead } from "../../utils/read-body-head";
 import { assertPublicWebhookDestination } from "../generic-webhook/config";
