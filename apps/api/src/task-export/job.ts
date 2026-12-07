@@ -6,6 +6,10 @@ import { hiddenProjectIds } from "../project/visibility";
 import { sanitizePathSegment } from "../storage/s3";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 import {
+  userCanSeeMemberEmails,
+  withVisibleEmail,
+} from "../workspace/member-emails";
+import {
   countExportTasks,
   type ExportProject,
   type ExportTask,
@@ -70,6 +74,11 @@ type Unit = {
   customColumns: string[];
   /** Projects hidden from the requester: relations into them are left out. */
   hidden: readonly string[];
+  /**
+   * False when the workspace shows member emails only to admins and the
+   * requester is not one: other assignees' emails are left out.
+   */
+  seesEmails: boolean;
 };
 
 /** Counts encoded bytes and stops the export at the uncompressed cap. */
@@ -123,7 +132,21 @@ async function* unitTasks(
       row.includeArchived,
       unit.hidden,
     )) {
-      yield* page;
+      if (unit.seesEmails) {
+        yield* page;
+        continue;
+      }
+      for (const task of page) {
+        yield {
+          ...task,
+          assignees: task.assignees.map((user) =>
+            withVisibleEmail(user, user.id, {
+              userId: row.requestedBy ?? undefined,
+              seesEmails: false,
+            }),
+          ),
+        };
+      }
     }
   }
 }
@@ -187,6 +210,10 @@ export async function buildExport(
   // Deleting the workspace also deletes this row; nothing left to report.
   if (!workspace) throw new ExportFailure(EXPORT_FAILED);
 
+  const seesEmails = row.requestedBy
+    ? await userCanSeeMemberEmails(row.requestedBy, row.workspaceId)
+    : false;
+
   const split = row.splitByProject && projects.length > 1;
   const groups = split ? projects.map((project) => [project]) : [projects];
   const units: Unit[] = [];
@@ -197,6 +224,7 @@ export async function buildExport(
         await loadCustomFieldDefinitions(unitProjects),
       ),
       hidden: [...hidden],
+      seesEmails,
     });
   }
 

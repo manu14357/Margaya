@@ -28,6 +28,7 @@ While it is on:
 - Only people whose role can manage members (the **member: update** permission; Owners and Admins by default) see other members' emails, in the members table, on profiles, in project access lists and through the API.
 - Everyone else sees names and avatars and their own email, and the members table no longer lists pending invitations for them.
 - The members list API (`GET /api/workspace/{workspaceId}/members`) and the other member reads leave the `email` field out of the rows they may not see.
+- Task exports (CSV, Excel and JSON) they start list only their own address under **Assignee emails**. A full workspace export, which needs the right to manage workspace settings, still includes every address.
 
 ### Remove a member
 

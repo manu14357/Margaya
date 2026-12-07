@@ -68,7 +68,7 @@ const FIXED_COLUMNS: readonly Column[] = [
   { header: "Assignees", value: (task) => names(task.assignees) },
   {
     header: "Assignee emails",
-    value: (task) => task.assignees.map((user) => user.email),
+    value: (task) => task.assignees.flatMap((user) => user.email ?? []),
   },
   { header: "Subscribers", value: (task) => names(task.subscribers) },
   { header: "Created by", value: (task) => task.createdBy?.name ?? null },

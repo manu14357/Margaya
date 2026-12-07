@@ -29,7 +29,8 @@ import { MAX_EXPORT_COMMENTS } from "./types";
 // Batch loaders for one page of exported tasks: a fixed number of
 // statements per page whatever its size, each id list one array parameter.
 
-export type ExportUser = { id: string; name: string; email: string };
+/** `email` is left out when the workspace hides it from the requester. */
+export type ExportUser = { id: string; name: string; email?: string };
 export type ExportComment = {
   id: string;
   /** The comment this one replies to, when it is a reply. */

@@ -308,6 +308,36 @@ describe("CSV export", () => {
   });
 });
 
+describe("member email visibility", () => {
+  it("leaves out other assignees' emails when only admins may see them", async () => {
+    const s = await richScene();
+    await db
+      .update(schema.workspaceTable)
+      .set({ memberEmailVisibility: "admins" })
+      .where(eq(schema.workspaceTable.id, s.workspaceId));
+
+    const emailsIn = async (user: typeof s.mia) => {
+      const row = await s.runExport(user, { format: "csv" });
+      const [header, ...rows] = parseCsv(
+        (await s.download(user, row.id)).toString("utf8").slice(1),
+      );
+      return rows[1]?.[header?.indexOf("Assignee emails") ?? -1];
+    };
+    // A member sees only their own address; an admin still sees both.
+    expect(await emailsIn(s.mia)).toBe(s.mia.email);
+    expect(await emailsIn(s.ada)).toBe(`${s.ada.email}, ${s.mia.email}`);
+
+    const row = await s.runExport(s.mia, { format: "json" });
+    const document = JSON.parse(
+      (await s.download(s.mia, row.id)).toString("utf8"),
+    );
+    expect(document.tasks[1].assignees).toEqual([
+      { id: s.ada.id, name: "Ada" },
+      { id: s.mia.id, name: "Mia", email: s.mia.email },
+    ]);
+  });
+});
+
 describe("JSON export", () => {
   it("writes the v1 document with nested values", async () => {
     const s = await richScene();
