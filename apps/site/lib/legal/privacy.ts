@@ -12,7 +12,7 @@ export const privacyPolicy: LegalDocument = {
   title: "Privacy policy",
   intro:
     "How this website and the Margaya software handle personal data. Written to be read, not skimmed past.",
-  updated: "2026-11-03",
+  updated: "2026-12-07",
   summaryTitle: "The short version",
   summary: [
     "Self-hosting means your data stays on your servers. The maintainers receive none of it.",
@@ -114,7 +114,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "This website sets no cookies. A Margaya instance uses cookies only to sign you in: a session cookie (`better-auth.session_token`, sent with a `__Secure-` prefix over HTTPS) and short-lived cookies that protect sign-in flows such as “Sign in with GitHub”. They are essential and are set by the instance you sign in to, not by us.",
+          text: "This website sets no cookies. A Margaya instance uses cookies only to sign you in: a session cookie (`better-auth.session_token`, sent with a `__Secure-` prefix over HTTPS, or `__Host-` where the administrator turns that on) and short-lived cookies that protect sign-in flows such as “Sign in with GitHub”. They are essential and are set by the instance you sign in to, not by us.",
         },
         {
           type: "p",
