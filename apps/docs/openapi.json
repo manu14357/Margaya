@@ -3513,7 +3513,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "Left out when the workspace shows member emails to admins only and the caller lacks member:update; always present for the caller's own row."
           },
           "image": {
             "type": [
@@ -3527,7 +3528,6 @@
           "role",
           "addedAt",
           "name",
-          "email",
           "image"
         ]
       },
@@ -10687,6 +10687,14 @@
             "example": [
               "2027-01-01"
             ]
+          },
+          "memberEmailVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "admins"
+            ],
+            "description": "Who sees other members' email addresses: everyone in the workspace (the default), or admins only (those whose role grants member:update). Everyone always sees their own."
           }
         },
         "required": [
@@ -10694,7 +10702,8 @@
           "allowPublicPages",
           "allowA2a",
           "workingDays",
-          "holidays"
+          "holidays",
+          "memberEmailVisibility"
         ]
       },
       "WorkspaceDeletion": {
@@ -10853,7 +10862,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "Left out when the workspace shows emails to admins only and the caller lacks member:update; always present for the caller's own row."
           },
           "image": {
             "type": [
@@ -10877,7 +10887,6 @@
         "required": [
           "id",
           "name",
-          "email",
           "image",
           "role",
           "kind"
@@ -10893,7 +10902,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "Left out when the workspace shows emails to admins only and the caller lacks member:update; always present for the caller's own row."
           },
           "image": {
             "type": [
@@ -10922,7 +10932,6 @@
         "required": [
           "id",
           "name",
-          "email",
           "image",
           "role",
           "joinedAt",
@@ -34316,7 +34325,7 @@
           "answer"
         ],
         "additionalProperties": {},
-        "description": "One question and its answer, stored as sent (other fields are kept too). Never include reasoning."
+        "description": "One question and its answer, stored as sent (other fields are kept too, at most 32 per turn and per source). Never include reasoning."
       },
       "PutAiConversation": {
         "type": "object",
@@ -48070,6 +48079,20 @@
             "description": "Current session details, or null when unauthenticated"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authGetSessionPost",
+        "summary": "Get session (POST)",
+        "description": "The POST variant of GET /auth/get-session: the current session and user, or null when not signed in.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
       }
     },
     "/asset/{id}": {
@@ -48079,7 +48102,7 @@
           "Assets"
         ],
         "summary": "Download asset",
-        "description": "Download an uploaded asset. Readable without signing in only when it is a description image of a public project (task attachments never are) and not in the trash, or in the trash while a live task of a public project (its description or a public comment) or a published page still shows it; images, PDFs, audio and video are served inline with their own type, plain-text files (text, CSV, Markdown, JSON) inline as text/plain, and everything else (HTML, SVG and scripts included) as an application/octet-stream attachment. An inline PDF may be framed by this server's web app, for its file preview; nothing else may be framed. Add ?download=1 to always download.",
+        "description": "Download an uploaded asset. Readable without signing in only when its public board shows it: a description image of a task the board shows (not archived, not in triage, in the backlog only when the board shows the backlog), or a file of a public comment on one while the board shows comments (task attachments never are), and not in the trash, or in the trash while such a task (its description or a public comment) or a published page still shows it; images, PDFs, audio and video are served inline with their own type, plain-text files (text, CSV, Markdown, JSON) inline as text/plain, and everything else (HTML, SVG and scripts included) as an application/octet-stream attachment. An inline PDF may be framed by this server's web app, for its file preview; nothing else may be framed. Add ?download=1 to always download.",
         "security": [],
         "parameters": [
           {
@@ -48113,11 +48136,71 @@
               }
             }
           },
+          "302": {
+            "description": "Only when the instance sets MARGAYA_DOWNLOAD_URL: a file that would be shown inline, requested as a page (a browser tab or frame, or without a Sec-Fetch-Dest header), redirects to a signed link on the download address that is valid for 5 to 10 minutes. Requests from scripts (fetch) and image, audio and video elements get the file here"
+          },
           "304": {
             "description": "Not modified"
           },
           "404": {
             "description": "Asset not found, or the caller has no access to it (another workspace's file, a private page's file, a file outside an API key's projects or permissions, or a file of a task, page or project in the trash that no live page, task description or comment links)"
+          }
+        }
+      }
+    },
+    "/asset/{id}/inline": {
+      "get": {
+        "operationId": "getSignedAssetFile",
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Open a file on the download address",
+        "description": "Serves one file from a signed link that GET /asset/{id} redirects to when the instance sets MARGAYA_DOWNLOAD_URL. The link itself is the credential: it names one file and expires after 5 to 10 minutes, and no cookie or key is read. Files are shown inline with the same types as GET /asset/{id} when the link is opened on the download address, and only downloaded anywhere else. On the download address, every other route answers 404.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Expiry of the link, in seconds since the epoch."
+            },
+            "required": false,
+            "description": "Expiry of the link, in seconds since the epoch.",
+            "name": "expires",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The server's signature over the file and expiry."
+            },
+            "required": false,
+            "description": "The server's signature over the file and expiry.",
+            "name": "signature",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No download address is set, the link is invalid or expired, or the file is gone"
           }
         }
       }
@@ -49586,6 +49669,1658 @@
           },
           "401": {
             "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInEmail",
+        "summary": "Sign in with email and password",
+        "description": "Sign in with an email address and password and set the session cookie. Accounts with two-factor authentication get a twoFactorRedirect answer instead and finish with a code. Refused while local sign-in is off or another sign-in provider is required (instance admins keep password sign-in). Wrong passwords count toward a per-account lockout.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sign-up/email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignUpEmail",
+        "summary": "Sign up with email and password",
+        "description": "Create an account with an email address and password. Subject to the instance's registration policy (DISABLE_REGISTRATION, DISABLE_PASSWORD_REGISTRATION, allowed email domains, invitations) and the password rules.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/social": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInSocial",
+        "summary": "Start a social sign-in",
+        "description": "Start a sign-in with a configured provider (github, google or discord) and answer with the provider's authorization URL.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/callback/{id}": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSocialCallback",
+        "summary": "Social sign-in callback",
+        "description": "Where a social provider returns the browser after sign-in. Ends with a redirect to the web app.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSocialCallbackPost",
+        "summary": "Social sign-in callback (form post)",
+        "description": "The form-post variant of the social sign-in callback, for providers that return with a POST.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/oauth2": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInOAuth2",
+        "summary": "Start a custom OAuth or OIDC sign-in",
+        "description": "Start a sign-in with the instance's custom OAuth or OIDC provider and answer with its authorization URL.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/oauth2/callback/{providerId}": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authOAuth2Callback",
+        "summary": "Custom OAuth or OIDC callback",
+        "description": "Where the custom OAuth or OIDC provider returns the browser after sign-in. Ends with a redirect to the web app.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/oauth2/link": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authLinkOAuth2Account",
+        "summary": "Link a custom OAuth account",
+        "description": "Link the custom OAuth or OIDC provider's account to the signed-in user. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/anonymous": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInAnonymous",
+        "summary": "Start a guest session",
+        "description": "Sign in as a guest without an account. Off when DISABLE_GUEST_ACCESS is set, before initial setup, or when registration or the login form is off; limited per IP.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/delete-anonymous-user": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authDeleteAnonymousUser",
+        "summary": "Delete a guest account",
+        "description": "Delete the signed-in guest account and its session. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/magic-link": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInMagicLink",
+        "summary": "Send a sign-in link",
+        "description": "Email a one-time sign-in link. Needs SMTP; not sent to accounts with two-factor authentication or while two-factor is required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/magic-link/verify": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authVerifyMagicLink",
+        "summary": "Open a sign-in link",
+        "description": "Where an emailed sign-in link lands: signs in and redirects to the web app.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/send-verification-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSendEmailOtp",
+        "summary": "Send an email code",
+        "description": "Email a one-time code for signing in, verifying an address or resetting a password. Needs SMTP; limited per IP.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/check-verification-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authCheckEmailOtp",
+        "summary": "Check an email code",
+        "description": "Check whether an emailed code is valid without using it.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/verify-email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authVerifyEmailWithOtp",
+        "summary": "Verify an email address with a code",
+        "description": "Mark an email address as verified with an emailed code.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/email-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignInEmailOtp",
+        "summary": "Sign in with an email code",
+        "description": "Sign in with an emailed one-time code. The default sign-in when SMTP is configured, unless DISABLE_EMAIL_OTP_SIGN_IN is set.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/request-password-reset": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRequestPasswordResetOtp",
+        "summary": "Request a password reset code",
+        "description": "Email a one-time code for resetting the password.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/forget-password/email-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authForgetPasswordOtp",
+        "summary": "Request a password reset code (old path)",
+        "description": "The older path of POST /auth/email-otp/request-password-reset, kept for existing clients.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/reset-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authResetPasswordOtp",
+        "summary": "Reset the password with a code",
+        "description": "Set a new password with an emailed reset code. Other sessions are signed out.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/request-email-change": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRequestEmailChangeOtp",
+        "summary": "Request an email change code",
+        "description": "Email a code to the new address before changing the account's email. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/email-otp/change-email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authChangeEmailOtp",
+        "summary": "Change the email with a code",
+        "description": "Change the account's email once the code sent to the new address is entered. The old address gets a notice and other sessions are signed out. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/sign-out": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSignOut",
+        "summary": "Sign out",
+        "description": "End the current session and clear its cookies.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/handoff/redeem": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRedeemSignInHandoff",
+        "summary": "Finish a cross-site sign-in",
+        "description": "With the web app and API on different sites, a SAML or OAuth sign-in ends by sending the browser to the web app with a one-time code; the web app redeems it here for its session.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/device/code": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRequestDeviceCode",
+        "summary": "Request a device code",
+        "description": "Start the device authorization flow (RFC 8628) for an allowed client ID (DEVICE_AUTH_CLIENT_IDS) and get a device code and a user code.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/device/token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authExchangeDeviceCode",
+        "summary": "Exchange a device code",
+        "description": "Poll with the device code until the user approves; then answers with a bearer access token.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/device/approve": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authApproveDevice",
+        "summary": "Approve a device",
+        "description": "Approve a pending device authorization by its user code. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/device/deny": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authDenyDevice",
+        "summary": "Deny a device",
+        "description": "Deny a pending device authorization by its user code. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/update-session": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authUpdateSession",
+        "summary": "Update the session",
+        "description": "Update fields of the current session. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/list-sessions": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authListSessions",
+        "summary": "List sessions",
+        "description": "List the signed-in user's active sessions. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/revoke-session": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRevokeSession",
+        "summary": "Revoke a session",
+        "description": "Sign out one of the user's sessions by its token. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/revoke-sessions": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRevokeSessions",
+        "summary": "Revoke all sessions",
+        "description": "Sign out every session of the user, this one included. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/revoke-other-sessions": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRevokeOtherSessions",
+        "summary": "Revoke other sessions",
+        "description": "Sign out every session of the user except this one. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/update-user": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authUpdateUser",
+        "summary": "Update the profile",
+        "description": "Update the signed-in user's name, image or preferences. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/delete-user": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authDeleteUser",
+        "summary": "Delete the account",
+        "description": "Delete the signed-in user's account and its data. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/delete-user/callback": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authDeleteUserCallback",
+        "summary": "Confirm account deletion",
+        "description": "Where an emailed account deletion link lands: deletes the account its token names.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authChangePassword",
+        "summary": "Change the password",
+        "description": "Change the password with the current one; can sign out other sessions. Limited per IP. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/verify-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authVerifyPassword",
+        "summary": "Confirm the password",
+        "description": "Check the signed-in user's password before a sensitive action. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/request-password-reset": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRequestPasswordReset",
+        "summary": "Request a password reset link",
+        "description": "Email a password reset link. Needs SMTP; answers the same whether or not the address has an account.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/reset-password/{token}": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authOpenPasswordReset",
+        "summary": "Open a password reset link",
+        "description": "Where an emailed reset link lands: checks the token and redirects to the web app's reset page with it.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authResetPassword",
+        "summary": "Reset the password",
+        "description": "Set a new password with a reset token. Other sessions are signed out and a lockout on the address is cleared.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/change-email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authChangeEmail",
+        "summary": "Change the email",
+        "description": "Start an email change by link; the current address confirms it first. The web app uses the code flow (POST /auth/email-otp/request-email-change) instead. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/send-verification-email": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authSendVerificationEmail",
+        "summary": "Send a verification email",
+        "description": "Email a link that verifies the address. Needs SMTP.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authVerifyEmail",
+        "summary": "Open a verification link",
+        "description": "Where an emailed verification link lands: marks the address verified and redirects to the web app.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/list-accounts": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authListAccounts",
+        "summary": "List linked accounts",
+        "description": "List the sign-in methods linked to the user (password, social and OAuth providers). Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/link-social": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authLinkSocialAccount",
+        "summary": "Link a social account",
+        "description": "Link a social provider's account to the signed-in user. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/unlink-account": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authUnlinkAccount",
+        "summary": "Unlink an account",
+        "description": "Remove a linked sign-in method; the last one can't be removed. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authRefreshProviderToken",
+        "summary": "Refresh a provider token",
+        "description": "Refresh the access token of a linked provider account. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/get-access-token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authGetProviderAccessToken",
+        "summary": "Get a provider access token",
+        "description": "Get a valid access token of a linked provider account, refreshing it when needed. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/account-info": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authGetAccountInfo",
+        "summary": "Get provider account info",
+        "description": "The profile a linked provider reports for the user. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/ok": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authServiceOk",
+        "summary": "Check the sign-in service",
+        "description": "Answers { ok: true } while the sign-in service is running.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/error": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authErrorPage",
+        "summary": "Sign-in error page",
+        "description": "A plain page that shows a sign-in error code, for flows that end without the web app.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/reference": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authReference",
+        "summary": "Sign-in service reference",
+        "description": "An interactive HTML reference of the /api/auth routes, with their request and response bodies.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/open-api/generate-schema": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "authOpenApiSchema",
+        "summary": "Sign-in service OpenAPI document",
+        "description": "The OpenAPI document of the /api/auth routes, with their request and response bodies, as the reference page shows them.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/get-totp-uri": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authGetTotpUri",
+        "summary": "Get the authenticator URI",
+        "description": "The otpauth:// URI (and QR content) for an authenticator app. Needs the password. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/enable": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authEnableTwoFactor",
+        "summary": "Turn on two-factor authentication",
+        "description": "Start two-factor setup with the password: answers with the authenticator URI and 10 recovery codes. It is on once a first code is verified. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/disable": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authDisableTwoFactor",
+        "summary": "Turn off two-factor authentication",
+        "description": "Turn two-factor authentication off with the password. Refused while the instance requires two-factor (REQUIRE_TWO_FACTOR). Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/generate-backup-codes": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authGenerateBackupCodes",
+        "summary": "Replace recovery codes",
+        "description": "Replace the 10 recovery codes with new ones. Needs the password. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/verify-totp": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authVerifyTotp",
+        "summary": "Verify an authenticator code",
+        "description": "Finish a password sign-in (or two-factor setup) with an authenticator code; can trust the device for 30 days. Wrong codes count toward the account lockout.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/send-otp": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authSendTwoFactorOtp",
+        "summary": "Send a two-factor code by email",
+        "description": "Email a second-step code during sign-in. Needs SMTP.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/verify-otp": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authVerifyTwoFactorOtp",
+        "summary": "Verify an emailed two-factor code",
+        "description": "Finish a password sign-in with an emailed second-step code.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/two-factor/verify-backup-code": {
+      "post": {
+        "tags": [
+          "Two-factor authentication"
+        ],
+        "operationId": "authVerifyBackupCode",
+        "summary": "Use a recovery code",
+        "description": "Finish a password sign-in with a one-time recovery code. Wrong codes count toward the account lockout.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/api-key/create": {
+      "post": {
+        "tags": [
+          "API keys"
+        ],
+        "operationId": "authCreateApiKey",
+        "summary": "Create an API key",
+        "description": "Create an API key for the signed-in user, optionally read-only or limited to permission areas and projects, with an expiry. The key is shown once. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/api-key/get": {
+      "get": {
+        "tags": [
+          "API keys"
+        ],
+        "operationId": "authGetApiKey",
+        "summary": "Get an API key",
+        "description": "One of the user's API keys by ID, without the key itself. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/api-key/update": {
+      "post": {
+        "tags": [
+          "API keys"
+        ],
+        "operationId": "authUpdateApiKey",
+        "summary": "Update an API key",
+        "description": "Rename, enable or disable one of the user's API keys. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/api-key/delete": {
+      "post": {
+        "tags": [
+          "API keys"
+        ],
+        "operationId": "authDeleteApiKey",
+        "summary": "Revoke an API key",
+        "description": "Delete one of the user's API keys; it stops working at once. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/api-key/list": {
+      "get": {
+        "tags": [
+          "API keys"
+        ],
+        "operationId": "authListApiKeys",
+        "summary": "List API keys",
+        "description": "The signed-in user's API keys, without the keys themselves. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/set-role": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminSetRole",
+        "summary": "Set a user's instance role",
+        "description": "Make a user an instance admin or remove the role; the last instance admin can't be demoted. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/get-user": {
+      "get": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminGetUser",
+        "summary": "Get a user",
+        "description": "One account. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/create-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminCreateUser",
+        "summary": "Create a user",
+        "description": "Create an account with a password. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/update-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminUpdateUser",
+        "summary": "Update a user",
+        "description": "Change an account's details. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/list-users": {
+      "get": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminListUsers",
+        "summary": "List users",
+        "description": "Every account, with search, filters and paging. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/list-user-sessions": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminListUserSessions",
+        "summary": "List a user's sessions",
+        "description": "A user's active sessions. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/ban-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminBanUser",
+        "summary": "Ban a user",
+        "description": "Block an account from signing in and end its sessions and API keys. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/unban-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminUnbanUser",
+        "summary": "Unban a user",
+        "description": "Let a banned account sign in again. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/impersonate-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminImpersonateUser",
+        "summary": "Impersonate a user",
+        "description": "Start a session as another user, for support. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/stop-impersonating": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminStopImpersonating",
+        "summary": "Stop impersonating",
+        "description": "End an impersonation session and return to the admin's own. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/revoke-user-session": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminRevokeUserSession",
+        "summary": "Revoke a user's session",
+        "description": "Sign out one of a user's sessions. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/revoke-user-sessions": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminRevokeUserSessions",
+        "summary": "Revoke a user's sessions",
+        "description": "Sign out every session of a user. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/remove-user": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminRemoveUser",
+        "summary": "Delete a user",
+        "description": "Delete an account with its sessions and sign-in methods. Cannot be undone. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/set-user-password": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminSetUserPassword",
+        "summary": "Set a user's password",
+        "description": "Set a new password for an account, within the password rules. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/admin/has-permission": {
+      "post": {
+        "tags": [
+          "Instance admin"
+        ],
+        "operationId": "authAdminHasPermission",
+        "summary": "Check an admin permission",
+        "description": "Whether the caller (or a user) holds an instance-admin permission. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/sign-in/sso": {
+      "post": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "operationId": "authSignInSso",
+        "summary": "Start a single sign-on",
+        "description": "Start a sign-in with a SAML provider that an instance admin set up, found by email domain or provider ID, and answer with the provider's URL. Refused while another sign-in provider is required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sso/saml2/sp/acs/{providerId}": {
+      "post": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "operationId": "authSamlAssertionConsumer",
+        "summary": "SAML assertion consumer service",
+        "description": "Receives a SAML response. Only responses to a sign-in started here are accepted (no unsolicited sign-ins), with timestamps required and deprecated algorithms refused.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/sso/saml2/sp/metadata": {
+      "get": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "operationId": "authSamlMetadata",
+        "summary": "SAML service provider metadata",
+        "description": "The service provider metadata XML to give a SAML identity provider.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/Users": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimListUsers",
+        "summary": "List SCIM users",
+        "description": "The users provisioned into the token's workspace (RFC 7644). Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimCreateUser",
+        "summary": "Provision a SCIM user",
+        "description": "Create (or link) a user and add them to the token's workspace. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/Users/{userId}": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimGetUser",
+        "summary": "Get a SCIM user",
+        "description": "One provisioned user. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimReplaceUser",
+        "summary": "Replace a SCIM user",
+        "description": "Replace a provisioned user's attributes. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimPatchUser",
+        "summary": "Update a SCIM user",
+        "description": "Change attributes of a provisioned user, such as deactivating them. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimDeleteUser",
+        "summary": "Deprovision a SCIM user",
+        "description": "Remove a provisioned user from the token's workspace. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/ServiceProviderConfig": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimServiceProviderConfig",
+        "summary": "SCIM service provider config",
+        "description": "What this SCIM server supports. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/Schemas": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimListSchemas",
+        "summary": "List SCIM schemas",
+        "description": "The SCIM schemas this server supports. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/Schemas/{schemaId}": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimGetSchema",
+        "summary": "Get a SCIM schema",
+        "description": "One supported SCIM schema. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/ResourceTypes": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimListResourceTypes",
+        "summary": "List SCIM resource types",
+        "description": "The SCIM resource types this server supports. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/scim/v2/ResourceTypes/{resourceTypeId}": {
+      "get": {
+        "tags": [
+          "SCIM provisioning"
+        ],
+        "operationId": "authScimGetResourceType",
+        "summary": "Get a SCIM resource type",
+        "description": "One supported SCIM resource type. Authenticates with the workspace's SCIM token as a bearer token, not a session or API key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/shared-device/redeem": {
+      "post": {
+        "tags": [
+          "Shared devices"
+        ],
+        "operationId": "authRedeemSharedDeviceLink",
+        "summary": "Set up a shared device",
+        "description": "Redeem a shared device's one-time setup code and set the device cookie in this browser.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/shared-device/unlock": {
+      "post": {
+        "tags": [
+          "Shared devices"
+        ],
+        "operationId": "authUnlockSharedDevice",
+        "summary": "Unlock a shared device",
+        "description": "Start a person's session on a shared device with their PIN. Needs the device cookie; wrong PINs are limited.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
+          }
+        }
+      }
+    },
+    "/auth/shared-device/forget": {
+      "post": {
+        "tags": [
+          "Shared devices"
+        ],
+        "operationId": "authForgetSharedDevice",
+        "summary": "Forget a shared device",
+        "description": "Drop the shared device cookie from this browser.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Answered by the sign-in service; see /api/auth/reference for the body"
           }
         }
       }
@@ -57583,7 +59318,8 @@
                       "object",
                       "null"
                     ],
-                    "additionalProperties": {}
+                    "additionalProperties": {},
+                    "description": "Type-specific payload the client renders from, at most 16 KB."
                   },
                   "relatedEntityId": {
                     "type": "string",
@@ -64316,7 +66052,8 @@
                       "statusMap": {
                         "type": "object",
                         "additionalProperties": {
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 128
                         },
                         "description": "Jira status name → column slug (or `planned`). Statuses left out use the suggested match."
                       },
@@ -64620,7 +66357,8 @@
                       "statusMap": {
                         "type": "object",
                         "additionalProperties": {
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 128
                         },
                         "description": "Status (Trello list, Linear status, Asana section) → column slug (or `planned`). Statuses left out use the suggested match."
                       },
@@ -66035,7 +67773,7 @@
           "Workspaces"
         ],
         "summary": "Update workspace settings",
-        "description": "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Also sets the working days and the holidays that repeating tasks skip when their rule says so; scheduled repeats pick up a change at once. Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
+        "description": "Set the workspace time zone. Cycle status, cycle day boundaries, project automations and the analytics default zone follow it from the next request; date-only fields keep their stored dates. Also sets the working days and the holidays that repeating tasks skip when their rule says so; scheduled repeats pick up a change at once, and who sees other members' email addresses (memberEmailVisibility). Needs workspace:update and workspace:manage_settings, like the rest of the workspace settings.",
         "parameters": [
           {
             "schema": {
@@ -66085,6 +67823,14 @@
                       4,
                       5
                     ]
+                  },
+                  "memberEmailVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "everyone",
+                      "admins"
+                    ],
+                    "description": "Who sees other members' email addresses: everyone in the workspace (the default), or admins only, meaning those whose role grants member:update. Everyone always sees their own."
                   },
                   "holidays": {
                     "type": "array",
@@ -66465,7 +68211,7 @@
           "Workspaces"
         ],
         "summary": "Get workspace members",
-        "description": "Get all members of a workspace, with their role.",
+        "description": "Get the members of a workspace, with their role. Without limit or cursor every member is returned, unordered. With them the list is one page, ordered by name then id: when a page holds limit members, pass the last one's id as cursor for the next. Other members' emails are left out when the workspace shows them to admins only (memberEmailVisibility) and the caller lacks member:update; your own is always present.",
         "parameters": [
           {
             "schema": {
@@ -66474,6 +68220,31 @@
             "required": true,
             "name": "workspaceId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "description": "Page size, 1 to 500. Without limit and cursor every member is returned.",
+              "example": 100
+            },
+            "required": false,
+            "description": "Page size, 1 to 500. Without limit and cursor every member is returned.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "The id of the last member of the previous page. With a cursor alone the page holds 100 members."
+            },
+            "required": false,
+            "description": "The id of the last member of the previous page. With a cursor alone the page holds 100 members.",
+            "name": "cursor",
+            "in": "query"
           }
         ],
         "responses": {
@@ -66491,7 +68262,7 @@
             }
           },
           "400": {
-            "description": "Workspace ID could not be determined",
+            "description": "Workspace ID could not be determined, an invalid limit, or a cursor that is not a member of the workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -66523,7 +68294,7 @@
           "Workspaces"
         ],
         "summary": "Get a workspace member",
-        "description": "One member's profile header: name, email, avatar, role and when they joined. Only members of the workspace may read it, and only for current members.",
+        "description": "One member's profile header: name, email, avatar, role and when they joined. Only members of the workspace may read it, and only for current members. The email follows the members list: left out when the workspace shows emails to admins only and the caller lacks member:update, unless it is the caller's own.",
         "parameters": [
           {
             "schema": {
