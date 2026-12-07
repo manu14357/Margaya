@@ -71,6 +71,9 @@ vi.mock("@/components/settings/workspace-working-days-setting", () => ({
 vi.mock("@/components/settings/workspace-public-pages-setting", () => ({
   default: () => null,
 }));
+vi.mock("@/components/settings/workspace-member-emails-setting", () => ({
+  default: () => null,
+}));
 vi.mock("@/components/settings/workspace-a2a-setting", () => ({
   default: () => null,
 }));
