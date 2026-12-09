@@ -1,5 +1,49 @@
 ### Features
 
+- **workspace:** let admins hide member emails and page the members list: [1e58eb0](https://github.com/manu14357/Margaya/commit/1e58eb08a2a8e0739e73c0b21fb22cf3a438fb38)
+- **api:** open browser-shown files from an optional separate address: [a4876eb](https://github.com/manu14357/Margaya/commit/a4876ebe00f3a2b5779fef5b8c9063d51e39c9de)
+- **auth:** offer __Host- session cookies with AUTH_COOKIE_HOST_PREFIX: [648878e](https://github.com/manu14357/Margaya/commit/648878e99774a91ba7fca97c19fc9812d2e6c3cc)
+- **web:** capture tasks offline and sync them safely: [68ff9c7](https://github.com/manu14357/Margaya/commit/68ff9c7127ece97938584c47779ebb29281667be)
+- **automation:** add timed rules, task creation and new conditions and triggers: [39c1525](https://github.com/manu14357/Margaya/commit/39c15250dc71aa879c2736f24bf9dd7bcf264415)
+- **custom-field:** add multi-select, person, URL, date-time and formula fields: [9debd7c](https://github.com/manu14357/Margaya/commit/9debd7ca60adf32f4e47176234f1fe67fd624a29)
+- **asset-register:** add an asset and location register: [e6c8726](https://github.com/manu14357/Margaya/commit/e6c8726d87bf2bbcafd474f6aa842a75c3c400a3)
+- **intake:** add QR labels, form photos and reporter status links: [6a1b037](https://github.com/manu14357/Margaya/commit/6a1b037d28cbfa6a4083ca4cb459bd6125d56de0)
+- **shared-device:** let people switch on shared devices with a PIN: [34cf2d8](https://github.com/manu14357/Margaya/commit/34cf2d8e8cac4f434365a9e8b79a79046b9efac4)
+- **wallboard:** add wall screens and the floor layout: [cc25611](https://github.com/manu14357/Margaya/commit/cc25611a9d7e9c65a626a1f9803f22b7a2f9d448)
+- **task-approval:** add task approvals and lock-on-close columns: [57d15e6](https://github.com/manu14357/Margaya/commit/57d15e6438b25489e91894668370738f20c9f84d)
+- **inspection:** add inspection checklists with runs, sign-off and follow-ups: [8804aa1](https://github.com/manu14357/Margaya/commit/8804aa1b809d885f7e698835ad6a812a29fce7c9)
+- **project-template:** add manufacturing and warehouse templates: [f57cd73](https://github.com/manu14357/Margaya/commit/f57cd73636f783a6b36216b5d4d0c0c62d59489b)
+- **api:** add the data model and shared wiring for frontline features: [8440024](https://github.com/manu14357/Margaya/commit/844002458462b2205ed8997c8fc8d01484ca7e6a)
+
+### Bug Fixes
+
+- **task-export:** keep hidden member emails out of task exports: [64bf84b](https://github.com/manu14357/Margaya/commit/64bf84b65dc039ee1e62751c8f71bb4cdf3a4882)
+- **plugins:** cap error bodies in the Mattermost and Gitea clients too: [83dd1a0](https://github.com/manu14357/Margaya/commit/83dd1a03e35966a4207e0ecd82250426670b2501)
+- **api:** bound the free-form objects that requests may carry: [b32f474](https://github.com/manu14357/Margaya/commit/b32f474f617c165aa9b24214c96c4cd6df1e3289)
+- **api:** serve public files only while their live board shows them: [8ebadce](https://github.com/manu14357/Margaya/commit/8ebadce9622a948ab0d1d1c7fffda9f9e76a51ad)
+- **api:** stop reflecting any origin from a networked development server: [50afd1b](https://github.com/manu14357/Margaya/commit/50afd1b9f4b1a1fdd6c1902283fcd8800b998ce4)
+- **api:** reach only public addresses on ports 80 and 443 when sending out: [38411fa](https://github.com/manu14357/Margaya/commit/38411fa6f7d1e78c7755095ef898c1e13cbbd416)
+- **task-link:** limit how often one person can start title lookups: [b8cc17d](https://github.com/manu14357/Margaya/commit/b8cc17d1b3586624af81d8dd9997b4389ce7b189)
+- **plugins:** refuse redirects and cap error bodies in chat clients: [21167af](https://github.com/manu14357/Margaya/commit/21167afa88bd47833902b1e8a3d87bf122e04364)
+- **github:** answer webhook errors plainly and skip redeliveries: [97b5800](https://github.com/manu14357/Margaya/commit/97b58003cb6664a5485f9c2e02aa07ccf286d975)
+- **api:** give the asset register read its own operation id: [294ec6c](https://github.com/manu14357/Margaya/commit/294ec6c9cbf9e1081a7bbe04685c4cef9c235d58)
+- **deps:** update dompurify to 3.5.0 for the nested form bypass: [4672818](https://github.com/manu14357/Margaya/commit/4672818a9b52f27fa1971ba27162df1c5444eb69)
+- **libs:** name the api client type so it still compiles: [f129562](https://github.com/manu14357/Margaya/commit/f129562b15b233ed1aa1a80994e2e98f9d449821)
+- **shared-device:** allow the safe reads a floor tablet needs: [d6c6f28](https://github.com/manu14357/Margaya/commit/d6c6f280939cface8a9bb0c4d088aa40651fc710)
+- **web:** name weekly template repeats without days in previews: [83c043d](https://github.com/manu14357/Margaya/commit/83c043d19a369f3e3adbeba1009c46f4230de386)
+- **web:** tidy frontline screens on phones, tablets and shared devices: [8976c14](https://github.com/manu14357/Margaya/commit/8976c141e8cc241b6865fd5b97a64f67413c8371)
+- **web:** label the rule pickers and skip checklists without inspections: [45a631d](https://github.com/manu14357/Margaya/commit/45a631d230793b7fbb67d68f2f7dcf50631dfbdb)
+
+### Documentation
+
+- **site:** name the __Host- session cookie in the privacy policy: [19e8f4a](https://github.com/manu14357/Margaya/commit/19e8f4a69d3de8b06f17e72bd858787b18ddb62e)
+- **api:** regenerate the API reference for the security fixes: [34d910e](https://github.com/manu14357/Margaya/commit/34d910e6f322b721a2ff35b205d3b7c5979f71d1)
+- **api:** list the sign-in and account routes in the API reference: [3b5e433](https://github.com/manu14357/Margaya/commit/3b5e43366d3a7fdf1b84080422d11cdc4df21c13)
+- show automation rules and template previews in screenshots: [660cf59](https://github.com/manu14357/Margaya/commit/660cf594b8c2661e766e8700d62cf03d0077f47e)
+- add screenshots for the frontline features: [12c4799](https://github.com/manu14357/Margaya/commit/12c47996f9942a94099844055d9bdeb9c028b519)
+
+### Features
+
 - **api:** import issues from a tracker json or xml export: [bd6cde3](https://github.com/manu14357/Margaya/commit/bd6cde304306e7f482346299224dd62b6fc819c4)
 - **i18n:** add the repeat options and working days texts: [67dbb5b](https://github.com/manu14357/Margaya/commit/67dbb5b1caa2e550a356bf50358fb8827c517f22)
 - **api:** accept the quick add words preference and add its texts: [b6a88f3](https://github.com/manu14357/Margaya/commit/b6a88f39cfbcabe84bbe732c761614ffe0c3ebad)
