@@ -88,6 +88,56 @@ vi.mock("@aiden0z/pptx-renderer", () => {
   };
 });
 
+// The test DOM has no WebGL: a renderer that draws nothing, remembers the
+// scene and hands out a PNG.
+const gl = vi.hoisted(() => ({ scene: null as unknown }));
+vi.mock("three", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("three")>();
+  class WebGLRenderer {
+    domElement: HTMLCanvasElement;
+    outputColorSpace = "";
+    constructor(parameters: { canvas?: HTMLCanvasElement } = {}) {
+      this.domElement = parameters.canvas ?? document.createElement("canvas");
+      this.domElement.toBlob = (done: BlobCallback) =>
+        done(new Blob(["png"], { type: "image/png" }));
+    }
+    setPixelRatio() {}
+    setSize() {}
+    setClearColor() {}
+    render(scene: unknown) {
+      gl.scene = scene;
+    }
+    dispose() {}
+    forceContextLoss() {}
+  }
+  return { ...actual, WebGLRenderer };
+});
+
+// The kernel needs a real worker; the renderer gets its result directly.
+const cad = vi.hoisted(() => ({
+  result: null as unknown,
+  fail: false,
+  waiting: false,
+  release: () => {},
+}));
+vi.mock("./renderers/model-cad", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./renderers/model-cad")>();
+  return {
+    ...actual,
+    readCadModel: vi.fn(
+      () =>
+        new Promise((resolve, reject) => {
+          cad.waiting = true;
+          cad.release = () => {
+            cad.waiting = false;
+            if (cad.fail) reject(new Error("not a STEP file"));
+            else resolve(cad.result);
+          };
+        }),
+    ),
+  };
+});
+
 // A busy machine can still take a moment to render.
 configure({ asyncUtilTimeout: 15_000 });
 
@@ -202,6 +252,217 @@ describe("FilePreview", () => {
       screen.getByText("This file is too large to preview here (limit 30 MB)."),
     ).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses a CAD file over 80 MB, below the mesh formats' limit", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const onDownload = vi.fn();
+    render(
+      <FilePreview
+        source={{
+          name: "gearbox.step",
+          size: 81 * 1024 * 1024,
+          url: "https://x.test/g",
+        }}
+        onDownload={onDownload}
+      />,
+    );
+    expect(
+      screen.getByText("This file is too large to preview here (limit 80 MB)."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: DEFAULT_LABELS.download }),
+    ).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("offers Use as thumbnail on 3D models only when the host takes one", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const stl =
+      "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t";
+    const onCaptureThumbnail = vi.fn();
+    const { unmount } = render(
+      <FilePreview
+        source={sourceOf("part.stl", bytesOf(stl))}
+        onCaptureThumbnail={onCaptureThumbnail}
+      />,
+    );
+    const button = await screen.findByRole("button", {
+      name: DEFAULT_LABELS.useAsThumbnail,
+    });
+    await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+    // Mesh files carry no unit; they are read as millimetres.
+    expect(document.querySelector(".mfp-model-size-value")?.textContent).toBe(
+      "1 × 1 × 0 mm",
+    );
+    fireEvent.click(button);
+    await waitFor(() => expect(onCaptureThumbnail).toHaveBeenCalledOnce());
+    const image = onCaptureThumbnail.mock.calls[0]?.[0] as Blob;
+    expect(image.type).toBe("image/png");
+    unmount();
+
+    render(<FilePreview source={sourceOf("part.stl", bytesOf(stl))} />);
+    const save = await screen.findByRole("button", {
+      name: DEFAULT_LABELS.saveImage,
+    });
+    await waitFor(() => expect(save.hasAttribute("disabled")).toBe(false));
+    expect(
+      screen.queryByRole("button", { name: DEFAULT_LABELS.useAsThumbnail }),
+    ).toBeNull();
+  });
+
+  it("reads a CAD file into parts that can be hidden, with its size in mm or inches", async () => {
+    const { convertCadResult } = await import(
+      "./renderers/model-cad-worker-source"
+    );
+    const body = (x: number, name: string) => ({
+      name,
+      attributes: {
+        position: { array: [x, 0, 0, x + 2, 0, 0, x + 2, 3, 0, x, 3, 4] },
+      },
+      index: { array: [0, 1, 2, 0, 2, 3] },
+    });
+    cad.fail = false;
+    cad.result = convertCadResult({
+      success: true,
+      root: {
+        name: "",
+        children: [
+          { name: "Plate", meshes: [0] },
+          { name: "", meshes: [1] },
+        ],
+      },
+      meshes: [body(0, "plate body"), body(20, "rod body")],
+    });
+    render(
+      <FilePreview
+        source={sourceOf("bracket.step", bytesOf("ISO-10303-21;"))}
+      />,
+    );
+    await screen.findByText(DEFAULT_LABELS.readingCad);
+    await waitFor(() => expect(cad.waiting).toBe(true));
+    act(() => cad.release());
+
+    const size = await waitFor(() => {
+      const element = document.querySelector(".mfp-model-size-value");
+      if (!element) throw new Error("no size yet");
+      return element;
+    });
+    expect(size.textContent).toBe("22 × 3 × 4 mm");
+    fireEvent.click(
+      screen.getByRole("button", { name: DEFAULT_LABELS.inches }),
+    );
+    expect(size.textContent).toBe("0.866 × 0.118 × 0.157 in");
+
+    const partsButton = screen.getByRole("button", {
+      name: DEFAULT_LABELS.parts,
+    });
+    fireEvent.click(partsButton);
+    expect(screen.getByText("Parts: 2")).toBeTruthy();
+    const plate = screen.getByRole("checkbox", {
+      name: "Show or hide Plate",
+    }) as HTMLInputElement;
+    expect(
+      screen.getByRole("checkbox", { name: "Show or hide rod body" }),
+    ).toBeTruthy();
+    const showAll = screen.getByRole("button", {
+      name: DEFAULT_LABELS.showAllParts,
+    });
+    expect(showAll.hasAttribute("disabled")).toBe(true);
+
+    const meshNamed = (name: string) =>
+      (
+        gl.scene as { getObjectByName: (n: string) => { visible: boolean } }
+      ).getObjectByName(name);
+    fireEvent.click(plate);
+    expect(plate.checked).toBe(false);
+    expect(meshNamed("plate body").visible).toBe(false);
+    expect(meshNamed("rod body").visible).toBe(true);
+    fireEvent.click(showAll);
+    expect(plate.checked).toBe(true);
+    expect(meshNamed("plate body").visible).toBe(true);
+
+    // Escape closes the panel, back to its button, and goes no further.
+    const escapeKey = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      plate.dispatchEvent(escapeKey);
+    });
+    expect(escapeKey.defaultPrevented).toBe(true);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(document.activeElement).toBe(partsButton);
+  });
+
+  it("shows the host's converted model instead of the file, even past the file's limit", async () => {
+    const glb = new Uint8Array([1, 2, 3]);
+    const fetchMock = vi.fn(async () => new Response(glb));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <FilePreview
+        source={{
+          name: "gearbox.step",
+          size: 120 * 1024 * 1024,
+          url: "https://x.test/g",
+          credentials: "include",
+          webModel: { url: "https://x.test/g/model" },
+        }}
+      />,
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://x.test/g/model",
+      expect.objectContaining({ credentials: "include" }),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/too large/)).toBeNull();
+  });
+
+  it("falls back to the file when the converted model is gone", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/model")
+        ? new Response(null, { status: 404 })
+        : new Response(bytesOf("ISO-10303-21;") as BlobPart),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <FilePreview
+        source={{
+          name: "bracket.step",
+          size: 13,
+          url: "https://x.test/b",
+          webModel: { url: "https://x.test/b/model" },
+        }}
+      />,
+    );
+    await screen.findByText(DEFAULT_LABELS.readingCad);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "https://x.test/b/model",
+      "https://x.test/b",
+    ]);
+  });
+
+  it("says so when a CAD file can't be read", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    cad.fail = true;
+    render(
+      <FilePreview
+        source={sourceOf("broken.igs", bytesOf("garbage"))}
+        onDownload={() => {}}
+      />,
+    );
+    await screen.findByText(DEFAULT_LABELS.readingCad);
+    await waitFor(() => expect(cad.waiting).toBe(true));
+    act(() => cad.release());
+    await screen.findByText(DEFAULT_LABELS.cadFailed);
+    expect(
+      screen.getByRole("button", { name: DEFAULT_LABELS.download }),
+    ).toBeTruthy();
+    cad.fail = false;
   });
 
   it("shows an error card, still with Download, when the file can't be read", async () => {
