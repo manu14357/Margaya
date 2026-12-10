@@ -694,10 +694,21 @@ function safeJson(text) {
 
 export async function signIn(user) {
   const session = new Session(user);
-  const signedIn = await session.request("POST", "/auth/sign-in/email", {
-    email: user.email,
-    password: PASSWORD,
-  });
+  const credentials = { email: user.email, password: PASSWORD };
+  let signedIn = await session.request(
+    "POST",
+    "/auth/sign-in/email",
+    credentials,
+  );
+  // Several accounts sign in at once, which the API's own limit may refuse.
+  for (let attempt = 0; signedIn.status === 429 && attempt < 8; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    signedIn = await session.request(
+      "POST",
+      "/auth/sign-in/email",
+      credentials,
+    );
+  }
   if (signedIn.ok) {
     session.id = signedIn.data.user.id;
     return session;

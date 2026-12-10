@@ -1,0 +1,179 @@
+---
+title: Quality
+description: Record nonconformances (NCRs) with their affected material, dispositions and corrective actions, and keep gauges in calibration
+---
+
+The **Quality** app records what went wrong with a part, a product or a process, what was decided about it and what was done so it doesn't happen again. It also keeps the measuring instruments on your [asset register](/core/functional/assets-and-locations) in calibration.
+
+Quality is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Quality** from the main navigation. Its tabs are **NCRs**, **Actions**, **Gauges**, **Dashboard** and **Settings**.
+
+## NCRs
+
+A nonconformance report (NCR) is a record attached to a task. The task carries the title, assignees, due date, comments and status, so boards, views, automations and approvals keep working as usual. The NCR adds the quality details. Each NCR gets a number from the workspace's `QI-` sequence, such as `QI-0042` (see [Numbering](/core/functional/app-records#numbering)).
+
+### Open an NCR
+
+1. Open **Quality** and select **New NCR**.
+2. Choose a **Project**. A task opens there and the NCR is attached to it.
+3. Describe **What is wrong** and add **Details** if you like.
+4. Optionally set the **Owner** and **Due date**, add a first line of **Affected material**, and tick the **Required actions**. Each ticked action opens as a sub-task.
+5. Select **Open NCR**.
+
+To attach an NCR to a task you already have, open the task and select **Open an NCR** in its **NCR** panel. A task holds at most one NCR.
+
+A finished [inspection](/core/functional/inspections) with failed items offers **Open an NCR** too. The NCR gets one line of affected material per failed item and links to the inspection and its asset. An inspection has one NCR: selecting the button again opens it.
+
+Opening an NCR needs **Raise NCRs** (`quality_issue:create`), plus permission to create tasks in the chosen project (or to edit the task you attach it to).
+
+### NCR details
+
+| Field | Values |
+| --- | --- |
+| **Severity** | **Minor**, **Major** or **Critical** |
+| **Source** | **Internal**, **Supplier** or **Customer** |
+| **Type** | One of the workspace's NCR types, or **No type** |
+| **Quantity affected** | Zero or more |
+
+<Screenshot src="quality/issue" alt="An NCR with what still blocks closing it, what happened, the affected material and its containment, correction and verification actions, and its properties on the right" caption="An NCR" />
+
+The same panel shows the task's owner, due date, status, priority and [approval](/core/functional/approvals), and you can change them there. The description and its attachments are the task's own.
+
+The NCR also shows its containment, worked out from its containment actions: **No containment** when it has none, **Not contained** while one is still open, and **Contained** once they are all done.
+
+### Affected material
+
+Under **Affected material**, add a line for each part, drawing or batch that is affected: **What is affected**, optionally a **Lot or serial** and a **Quantity**, then **Add**. With the [Items](/core/functional/items) app on, **Choose an item** links the line to an item and fills in its name. The pencil on a line corrects it or adds a **Note**.
+
+Each line starts **Not decided**. Deciding what happens to it is the disposition: **Use as is**, **Rework**, **Repair**, **Scrap**, **Return to supplier**, **Return to customer** or **Concession**. The decision is recorded with who made it and when; setting it back to **Not decided** takes it back. A disposition is a recorded decision only: it doesn't move any stock.
+
+A decided line keeps what it covers until its disposition goes back to **Not decided**; only its note can still change. Only a line that is not decided can be removed.
+
+### Actions
+
+Corrective and preventive actions are sub-tasks of the NCR's task, each with a kind: **Containment**, **Correction**, **Root cause**, **Corrective action**, **Preventive action**, **Verification** or **Communication**. Under **Actions**, describe what needs to be done, pick its **Kind**, optionally an owner and a due date, and select **Add action**. Each action's status, owner and due date can be changed in its row. You can also change an action's kind or remove the kind; removing it keeps the sub-task and its work.
+
+The **Actions** tab of the app lists the actions of every NCR you can see, open ones by default and the earliest due first. Filter them by owner (**Anyone's** or **Assigned to me**), **State** and **Kind**.
+
+### Links
+
+Under **Links**, connect the NCR to a **Project**, an **Asset**, an inspection, or a **Reference**: a number or name of something kept outside Margaya, such as a supplier, a lot or a purchase order line. Linked items you can't see show as **Something you can't see**.
+
+The NCR page also lists the tasks linked to it and its history. See [Record links and history](/core/functional/app-records#record-links-and-history).
+
+### Close an NCR
+
+Select **Close NCR**. Margaya checks first:
+
+| Check | What happens |
+| --- | --- |
+| A line of affected material is not decided | Blocks closing |
+| The workspace requires verification and the NCR has no done **Verification** action | Blocks closing |
+| Some actions are still open | A warning: you can close after confirming |
+| No affected material is recorded | A warning: you can close after confirming |
+
+Closing moves the NCR's task into the project's completed column. If that column requires an [approval](/core/functional/approvals) or locks closed tasks, those rules apply as for any other task.
+
+**Reopen** moves the task back to an open column. Give a **Reason**; it stays in the history. If the task is locked, reopening also needs permission to reopen locked tasks.
+
+### Download the report
+
+**Download report (PDF)** in the NCR's **More** menu makes a document with the details, affected material and dispositions, actions and links, to send or file.
+
+### Delete an NCR
+
+**Delete** removes the NCR record and keeps its task. It only works while nothing was decided on it and it has no links or actions. Its number is never given out again.
+
+## Gauges
+
+A gauge is an asset from [Assets and locations](/core/functional/assets-and-locations) whose calibration you track. It keeps its name and code, and gets a gauge number from the `GA-` sequence.
+
+### Add a gauge
+
+1. Open **Quality** → **Gauges** and select **Add gauge**.
+2. Choose the **Asset**.
+3. Set **Calibrate every (days)**, from 1 to 3650 (180 unless you change it), its **Role** (**Working gauge** or **Master standard**) and its **Owner**, who gets the calibration tasks and reminders.
+4. Select **Make it a gauge**.
+
+You can change all three later on the gauge's page. The page also shows the asset's location and properties, and keeps certificates and photos under **Certificates and files**.
+
+A gauge whose asset is set to retired in Assets and locations is out of use: it can't measure, it isn't announced as due, and the list hides it unless you filter for **Retired**.
+
+**Stop tracking calibration** turns the gauge back into a plain asset. The asset keeps its calibration records, and making it a gauge again brings them back.
+
+### Record a calibration
+
+Open the gauge and select **Record calibration**. Fill in:
+
+- **Calibrated on** and the **Result**: **Pass** or **Fail**;
+- optionally the **Standard used**, the **Outside lab** (leave it empty if you calibrated it yourself), **Temperature (°C)** and **Humidity (%)**;
+- **Readings**: for each **Point**, the **Nominal**, the value **As found** and **As left**, and the **Unit**;
+- an optional **Note**.
+
+Calibration records are kept as written. To correct one, record another.
+
+After a pass, the gauge is next due one interval after the calibration date. After a fail it is due at once. A record older than the newest one is kept as history and doesn't change the due date.
+
+### Calibration status
+
+| Status | Meaning |
+| --- | --- |
+| **Never calibrated** | No calibration is recorded yet |
+| **Calibrated** | The last calibration passed and the gauge isn't due soon |
+| **Due soon** | The due date is within the workspace's due-soon window |
+| **Overdue** | The due day is over. A gauge can still be used on its due day |
+| **Failed** | The last calibration failed |
+
+The status is worked out each time it is shown, so it is never out of date.
+
+Once an hour, Margaya looks for gauges that have just become due soon. Each one is announced once per due date, and when the Quality settings name a project for calibration tasks, a calibration task opens there, linked to the gauge and assigned to its owner. Recording a pass completes that task.
+
+The gauge's owner (or, without one, the person who added the gauge) gets a notification when it falls due and when it fails a calibration.
+
+### Gauges on inspection answers
+
+While the Quality app is on and the workspace has gauges, each number item of an [inspection](/core/functional/inspections) has a **Gauge** picker for the instrument that measured it. Choosing one is optional. Through the API, the answer names it with `gaugeId`.
+
+Margaya checks the gauge's calibration: a gauge that is **Overdue**, **Failed** or **Never calibrated** is refused, or, if the Quality settings say **Warn and ask to confirm**, accepted once the warning is acknowledged. A retired gauge is always refused. The finished inspection shows the gauge and its status at the time of the measurement.
+
+## Export and import
+
+- **Export CSV** on the **NCRs** and **Gauges** toolbars downloads the list as it is filtered on screen: the search and every filter that is set. The file holds what you may see, up to 10,000 rows; NCRs of [restricted projects](/core/functional/restricted-projects) you can't see are left out. It holds no costs. On phones the button shows only its icon.
+- **Import CSV** on the **Gauges** toolbar (needs **gauge:update**) makes assets gauges or updates them. Each row names an asset by its **code**; the other columns are **role** (`master` or `working`), **calibration_interval_days** (1 to 3650) and **owner** (a member's email, or their name when it is unique). Blank cells keep what is stored, calibrations are never imported, and a gauge export imports back (its other columns are ignored). **Check file** lists every problem by row; nothing is imported while any row has one.
+
+## Dashboard
+
+The **Dashboard** tab shows **Open NCRs**, **Not contained**, **Actions overdue**, **Closed in 30 days**, **Average days to close** and **Inspections failed (30 days)**. Select one of the first three to open its list. Below are charts of NCRs **Opened and closed per week**, **Open NCRs by type**, **Open NCRs by severity**, **Open NCRs by source**, **Open NCRs by age** and, for people who can see gauges, **Gauges by status**.
+
+## Settings
+
+The **Settings** tab holds the **Quality settings**. Changing them needs **workspace:manage_settings**.
+
+| Setting | What it does |
+| --- | --- |
+| **Out-of-calibration gauges** | What happens when an inspection answer names a gauge that is overdue, failed or never calibrated: **Block measurements** (the default) or **Warn and ask to confirm** |
+| **Due soon (days before)** | How many days before its due date a gauge shows as due soon and gets its calibration task, from 0 to 365. 14 by default |
+| **Calibration tasks go to** | The project calibration tasks open in, or **No calibration tasks** |
+| **Require verification before closing** | An NCR closes only once it has a done verification action |
+
+**NCR types** group NCRs on the dashboard, for example Dimensional, Cosmetic or Documentation. Add a type with **Add type**; **Archive** takes it out of the pickers and NCRs that use it keep it. **Restore** brings it back.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See NCRs, actions and the dashboard | **View NCRs** (`quality_issue:read`) | Yes | Yes | Yes | Yes |
+| Open NCRs | **Raise NCRs** (`quality_issue:create`) | No | Yes | Yes | Yes |
+| Edit NCRs, affected material, links and actions; delete an undecided NCR | **Edit NCRs** (`quality_issue:update`) | No | Yes | Yes | Yes |
+| Decide dispositions, close and reopen NCRs | **Close NCRs** (`quality_issue:close`) | No | No | Yes | Yes |
+| See gauges and their calibration history | **View gauges** (`gauge:read`) | Yes | Yes | Yes | Yes |
+| Add and remove gauges, record calibrations | **Manage gauges** (`gauge:update`) | No | No | Yes | Yes |
+| Change the Quality settings and NCR types | **workspace:manage_settings** | No | No | Yes | Yes |
+
+Custom roles can mix these. NCRs in [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project. A role without **View NCRs** sees **No Quality access** on the app's pages.
+
+## Audit log, webhooks and API
+
+- The [audit log](/core/functional/audit-log) records under **Quality** when an NCR is opened, deleted, closed or reopened, a disposition is set, a calibration is recorded and the Quality settings change.
+- [Webhooks](/core/functional/webhooks) can subscribe to the `quality.*` events, such as `quality.issue_created`, `quality.disposition_set`, `quality.calibration_recorded` and `quality.gauge_due`.
+- An [automation](/core/functional/automations) can react when an inspection on a task fails.
+- Every action is in the API reference under [Quality](/api-reference/endpoints/quality/listQualityIssues).

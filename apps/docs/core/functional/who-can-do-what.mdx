@@ -1,0 +1,30 @@
+---
+title: Who can do what
+description: Pick a permission and see which members have it, and through which role
+---
+
+The **Who can do what** report answers questions such as "who can delete tasks?" or "who can release make methods?" without opening every role.
+
+## Open the report
+
+Open **Settings** > **Workspace** > **Roles** and scroll to **Who can do what**. Workspace **Owners** and **Admins** can use it: it needs the **Edit roles** permission (`ac:update`), like the rest of the roles page.
+
+1. Find the permission in the list, or search for it by name, such as "Delete tasks", or by its code, such as `task:delete`.
+2. Click it.
+
+The report shows:
+
+- **Roles**: every role in the workspace, whether it grants the permission, and how many members hold it.
+- **Members**: everyone whose role grants it, with the role it comes through. Guests are marked **Only in projects they were added to**, and AI agents are marked **AI agent**. Email addresses show when you can see them (see [Who sees member emails](/core/functional/collaborate-with-team#who-sees-member-emails)).
+
+## What the report does not show
+
+- Inside a [restricted project](/core/functional/restricted-projects), a project role can narrow what a member may do there.
+- Instance administrators can do everything and aren't listed.
+- API keys with limited areas, and AI agents acting for someone, never have more than the report shows.
+
+The report is read-only. To change who can do something, edit the role above it, or change a member's role under **Members**.
+
+## API
+
+`GET /api/workspace/{workspaceId}/roles/who-can?permission=task:delete`. See the [API reference](/api-reference/endpoints/workspaces/getWhoCanReport).

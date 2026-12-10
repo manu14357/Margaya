@@ -1,0 +1,56 @@
+---
+title: Workspace Automation
+description: Rules for the whole workspace that react to app records, such as an NCR raised, an inspection failed or a maintenance order down, by creating tasks, telling people or updating the record's task
+---
+
+Workspace automation rules react to records of the apps across the whole workspace: "when an NCR is raised, create a task in the CAPA project and tell the quality team". They sit next to [project automations](/core/functional/automations), which react to task changes inside one project. Project automations work exactly as before; workspace rules only add to them.
+
+People who can manage workspace settings (Owners and Admins by default) manage workspace rules in **Settings** > **Workspace** > **Automation**.
+
+## Triggers
+
+| Trigger | App | When it fires |
+| --- | --- | --- |
+| An NCR is raised | Quality | A quality issue is created |
+| An NCR is closed | Quality | A quality issue is closed |
+| An inspection fails | Inspections | A run is completed (or amended) with a failing result. Optionally only when a critical item failed |
+| A maintenance order is raised | Maintenance | An order is created, whether by hand, by a preventive plan or from the floor |
+| A problem is reported from the floor | Maintenance | Someone sends **Report a problem** |
+| A maintenance order is down | Maintenance | An order is raised with impact **Down**, or its impact is changed to **Down** |
+| A maintenance order is completed | Maintenance | An order is completed |
+| An item method is activated | Items | A make method version is activated |
+| A change request is released | Items | An engineering change request is released |
+
+NCR and inspection triggers can be limited to some projects. A trigger whose app is turned off never fires.
+
+## Actions
+
+A rule runs one to five actions, in order:
+
+- **Create a task** in a project of the workspace, with a title, an optional description, priority and due date. The new task is linked to the record, so it shows under the record's tasks.
+- **Notify people**: chosen people and everyone with chosen workspace roles, with an optional message. Only people who can see the record are told.
+- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders and change requests have a task of their own; an item does not, so these actions do nothing for item triggers.
+
+Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
+
+## Whose rights a rule uses
+
+A rule acts as **Automation**, with the rights of whoever last saved its trigger or actions:
+
+- They need permission to create tasks in the project of a **Create a task** action, when they save the rule and on every run.
+- They need permission to edit tasks for the **Set the record's task** actions, when they save the rule and, in the task's project, on every run.
+- When they can no longer manage workspace settings, or leave the workspace, the rule stops running until someone saves it again.
+- A rule never acts on, or tells anyone about, a record its owner can't see, for example an NCR of a restricted project they are not a member of.
+
+Renaming a rule or switching it off keeps it acting for the same person.
+
+## Run history
+
+Select **More actions** > **Show run history** to see the latest runs of the last 30 days: the rule, the record, whether it worked, and why a run was skipped. A record you can't see shows as hidden.
+
+## Limits and safety
+
+- At most 100 workspace rules per workspace, and five actions per rule.
+- A rule never triggers itself through its own actions. Chains of rules, project and workspace rules together, stop after three.
+- A rule runs at most 30 times a minute.
+- Costs are never part of a rule's texts or run history.

@@ -32,8 +32,8 @@
 			"format": "webp"
 		},
 		"account/customize-sidebar": {
-			"width": 448,
-			"height": 638,
+			"width": 512,
+			"height": 1320,
 			"format": "webp"
 		},
 		"account/delete-account": {
@@ -986,6 +986,26 @@
 			"height": 583,
 			"format": "webp"
 		},
+		"items/changes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/item-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/structure": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"mcp/consent": {
 			"width": 433,
 			"height": 856,
@@ -1139,6 +1159,11 @@
 		"qr/task-qr-dialog": {
 			"width": 384,
 			"height": 540,
+			"format": "webp"
+		},
+		"quality/issue": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"shared-devices/lock-screen": {

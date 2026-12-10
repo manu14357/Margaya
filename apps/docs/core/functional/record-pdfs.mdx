@@ -1,0 +1,34 @@
+---
+title: Print records as PDF
+description: Download an item sheet or a bill of materials as a PDF, in your language
+---
+
+Some records can be downloaded as a PDF to print, attach to an email or hand to a supplier. The PDF is made by the server in your language, with dates and numbers written the way your language writes them, and every page carries the workspace's name, the date it was made and its page number.
+
+## Download a PDF
+
+1. Open the record, for example an item.
+2. Click the document's button in the top bar, such as **Item sheet (PDF)**. On a phone, open the **⋯** menu instead.
+3. The PDF downloads. If you can't see the record or the document, Margaya says so and nothing downloads.
+
+## Documents
+
+| Record | Document | What it shows | Who can download it |
+| --- | --- | --- | --- |
+| Item | **Item sheet** | Number, revision, name, status, kind, unit, category, description, properties, revisions, the item's picture and a QR code of its number | Anyone who can see items (`item:read`) |
+| Item | **Bill of materials** | The item's active make method: every material line with its level, quantity per and total quantity, then the operations with their work centers and times | Anyone who can also see make methods (`item_method:read`) |
+| [Change request](/core/functional/engineering-changes) | **Summary** | Stage, who raised and released it, each approver's decision and comment, the reason, the items and everything that changed on them, and a QR code of its number. Select it at the bottom of the change request on its task | Anyone who can see change requests and make methods (`item_method:read`) |
+
+A bill of materials prints up to 2,000 lines; a longer one says so on the page and the rest is in the CSV export. Costs are never printed.
+
+The paper is Letter for US English and A4 for every other language.
+
+## Languages and fonts
+
+PDFs print every language Margaya offers. Latin, Greek, Cyrillic, Vietnamese and Devanagari text use fonts that come with Margaya. Chinese, Japanese and Korean text use a larger font that the Docker images include. If you run Margaya from source, download it once with `pnpm --filter @margaya/api pdf:fonts`; without it, PDFs still download but those characters are left out, and the server logs a warning once.
+
+To keep the fonts elsewhere, set `MARGAYA_PDF_FONTS_DIR` to a folder that holds them.
+
+## API
+
+`GET /api/workspace/{workspaceId}/records/{recordType}/{recordId}/pdf/{document}` returns the PDF, for example `/records/item/{itemId}/pdf/sheet`. Add `?paper=a4` or `?paper=letter` to choose the paper, and `?locale=de-DE` to choose the language. See the [API reference](/api-reference/endpoints/app-records/getRecordPdf).

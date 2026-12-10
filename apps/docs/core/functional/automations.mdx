@@ -35,6 +35,7 @@ To set them up, open **Settings**, then **Projects**, select your project and op
 - The task moves into a cycle or is added to a module.
 - A custom field changes, optionally only one field. Narrow it further to a new value (for example "Status of the part" becomes "Rejected"; for a multi-select or people field, when that option or person is added), or, for a number field or a number formula, to the value crossing a limit: "Temperature goes above 8" fires when the value moves from 8 or less to more than 8, not on every change while it stays above. Changes to one task's field and bulk edits of many tasks both count. A formula's value counts as changed when a change to its task (a field it reads, a date, the status) moves it; recalculating every task after the formula itself or the workspace calendar changes fires nothing.
 - An approval is decided: a task's [approval request](/core/functional/approvals) is approved, rejected or sent back for changes, optionally only some of these outcomes.
+- An inspection fails: an [inspection](/core/functional/inspections) on the task is completed as failed, or a correction turns it to failed. Through the API the trigger can be narrowed to some checklists, or to inspections where a critical item failed.
 - On a schedule. See [Schedules](#schedules).
 - A task isn't started in time. See [Escalate work nobody picked up](#escalate-work-nobody-picked-up).
 

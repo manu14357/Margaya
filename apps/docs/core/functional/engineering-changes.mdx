@@ -1,0 +1,105 @@
+---
+title: Engineering changes
+description: Change released items through a reviewed change request - drafts, what changes, where it is used, approval and one release that applies everything
+---
+
+An **engineering change request** changes [items](/core/functional/items) that are already in use, with review before anything takes effect. You list the affected items, edit a draft of each one, see exactly what changes and where the items are used, get it approved, then **release** it: every draft becomes the one in use at once.
+
+Change requests are part of the Items module and need it to be on. Each one is a task in the **Engineering changes** project, which Margaya creates from its template the first time someone raises a change request. Comments, assignees, due dates, attachments and approvals work as on any task.
+
+## Raise a change request
+
+- From **Items** → **Changes**, select **New change request**.
+- From an item's page, open the **Changes** tab and select **New change request**. The item is added at once.
+
+<Screenshot src="items/changes" alt="The Changes tab of the Items module with two open change requests and the New change request button" caption="Open change requests on the Changes tab" />
+
+Give it a title, and optionally a reason and a category. It starts as a **Draft**, numbered `CR-0001`, `CR-0002` and so on (the format can be changed in the workspace's numbering settings).
+
+## Stages
+
+| Stage | What it means |
+| --- | --- |
+| **Draft** | Items and drafts can be changed. |
+| **In review** | Frozen: items, drafts, their files and the reason can't change. Waiting for approval. |
+| **Approved** | Still frozen. Ready to release. |
+| **Released** | Final. The drafts are in use. |
+| **Cancelled** | Nothing is released. Drafts are kept, so it can be reopened as a draft. |
+
+The change request's task moves to the matching column of the project (Classifying, Change board, Implementing, Released, Rejected) when the stage changes, if the column still exists.
+
+- **Send for review** moves a draft with at least one item to **In review** and asks for approval. When an [approval policy](/core/functional/approval-policies) covers change requests, it picks the approvers. Otherwise you name them.
+- **Approved** is reached only when that approval is approved. Approvers who ask for changes send it back to **Draft**. After a rejection it stays in review until someone cancels it or sends it back to draft.
+- The change request shows who has to approve, what each person decided and their comment. An approver whose turn it is selects **Approve or reject** right there. Back in draft, the last refused review stays visible, and sending it again starts with the same approvers.
+- **Back to draft** and **Cancel change** withdraw an open approval request.
+- Every move says which stage you saw. If someone else moved the change request first, your move is refused and nothing changes.
+
+## Affected items
+
+Add each item the change touches, with the kind of change:
+
+| Change | What release does |
+| --- | --- |
+| **New version** | Activates a new version of the item's [make method](/core/functional/item-methods), on the same revision. Use it when parts made either way are interchangeable. Only for items you make: a bought item without a method gets a new revision. |
+| **New revision** | Releases a new revision of the item, with its own make method. The old revision stays as history. |
+| **New part** | Creates a new item, inactive until release. It can **replace** an existing item, with a cutover. |
+
+Each item gets a **draft**: a draft make method, and for a new revision or a new part, a draft item. Select **Edit draft** to change its bill of materials and routing. The draft belongs to the change request: it can't be activated from the item's version menu, and it is frozen while the change is in review or approved. **Files** opens the files of a new revision or a new part. A new revision starts with the 3D models and the thumbnail of the revision it replaces; add its drawings and other files, and replace a model that changed, before you send the change for review.
+
+A new part can't be linked to tasks, or used by other items, until the change is released. The drafts of the same change can use it: their component list offers it, and release puts everything in use together.
+
+### Cutover
+
+When a new part replaces an item, choose how to switch over (**Use up old stock first**, **Prefer the new item**, **Old item from stock only** or **Stop using the old item at once**) and, optionally, the date the old item is discontinued and the date the new one takes effect. Release records it on the old item as its [replacement](/core/functional/items#replacements).
+
+## Changes and where used
+
+- **Changes** compares each draft with what is in use today: properties, bill of materials lines, operations (their order, process, checklist, steps with limits, tools and parameters) and files. **Preview** opens a file, and **Compare** opens the old and the new one.
+- **Where used** lists where each affected item is used, with the method version, the quantity and the change that holds a draft: bills of materials, tools on operations, tasks, inspection checklists and other open change requests. Places in projects you can't see are left out.
+
+An item's page shows **This item is on N open change requests** when it has some.
+
+## Release
+
+Select **Release** on an approved change request. Margaya checks first:
+
+- **Blocks** stop the release: no items, a draft that is gone, or an invalid cutover.
+- **Warnings** need you to confirm: a draft with no changes or an empty one, a method activated since the draft was made, a new revision made from one that is no longer current, a made part without a method, a replaced item without a cutover, other bills of materials that stay on the old revision, sub-tasks that aren't done, or an item that is also on another open change request.
+
+The release window also lists every change it is about to put in use.
+
+Release then applies every item in one go: new parts first, then new versions are activated and new revisions released, and the drafts stop belonging to the change. If anything fails, nothing is applied. Sending the same release again does nothing new. While one release runs, a second one is refused.
+
+Select **Summary (PDF)** on the change request to download its [PDF](/core/functional/record-pdfs): who raised it, who approved it and their comments, who released it, the reason, the items and everything that changed. A copy made at release is kept with the change request when file storage is on.
+
+## Categories
+
+Categories group change requests, for example by cause. Manage them from **Items** → **Changes** → **More actions** → **Change request categories**. Deleting a category leaves its change requests without one. Managing categories needs **Manage Items settings** (`item_settings:manage`).
+
+## History and export
+
+The **Changes** list shows open change requests by default; filter by stage, category or text. **Export CSV** downloads the list as filtered. On an item's **Changes** tab, the list and its export cover every change request that touched any revision of the item: its change history.
+
+## Notifications, automations and webhooks
+
+- Activity and the audit log record each change request raised, moved, released or deleted.
+- [Automations](/core/functional/automations) can start when a change request moves to a stage.
+- [Webhooks](/core/integrations/outgoing-webhooks) have a **Change requests** family: created, stage changed, released and deleted.
+- Events carry ids, numbers and stages only, never costs.
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| View change requests (`change_request:read`) | Yes | Yes | Yes |
+| Raise change requests (`change_request:create`) | No | Yes | Yes |
+| Work on change requests (`change_request:update`) | No | Yes | Yes |
+| Release change requests (`change_request:release`) | No | No | Yes |
+
+Releasing also needs **Activate make methods** (`item_method:release`). Seeing what changes needs **View make methods** (`item_method:read`), and seeing where items are used needs **Read items** (`item:read`). Guests have none of them. Custom roles can grant each one, and API keys can be limited to them.
+
+## API and MCP
+
+Everything here is available through the [API](/api-reference/endpoints/change-requests/listChangeRequests). Release answers `409` with the warnings to send back in `acknowledgedWarnings`, or `422` when something blocks it. Moves on a stage you didn't see answer `409 STATUS_CONFLICT`, and changes to a frozen change request answer `409 CHANGE_FROZEN`.
+
+The [MCP server](/core/integrations/mcp) has read-only tools: `get_change_request`, `get_change_request_diff` and `get_change_request_impact`.

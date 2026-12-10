@@ -1,0 +1,117 @@
+---
+title: Costing
+description: Price logged time with hourly rates, set project budgets, approve expenses, lock past periods and export costs as CSV
+---
+
+The **Costing** app turns logged time and approved expenses into a project's actual cost, and sets it against the project's budget. Money stays with the people allowed to see it: by default only owners and admins see costs and rates.
+
+Costing is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates** and **Exports**; you see the ones your role allows.
+
+## Settings
+
+Open **Customize sidebar** and select **Settings** on the Costing row under **Modules**. Changing these needs **workspace:manage_settings**.
+
+| Setting | What it does |
+| --- | --- |
+| **Currency** | A three-letter code such as `USD` or `EUR`. `USD` until you change it. It can't change once a cost is recorded |
+| **New time is billable** | Whether new time entries start billable. People can still change it on each entry. Off by default |
+| **Lock date** | Time and expenses on or before this day can no longer change. See [Lock a period](#lock-a-period) |
+
+## Rates
+
+Logged time is priced with hourly rates. Open the **Rates** tab and select **Add rate**:
+
+1. Choose the **Rate**: **Cost rate** (what an hour costs) or **Bill rate** (what a billable hour is worth). Work centers take **Cost rate**, **Machine rate** and **Overhead rate** instead of a bill rate.
+2. Choose what it **Applies to**: **Workspace default**, a **Person**, a **Role** or a **Work center** (from [Maintenance](/core/functional/maintenance#work-centers-and-processes)).
+3. Enter the amount **Per hour** (in the workspace currency), the day it applies **From**, and optionally **Until (optional)** and a **Note (optional)**.
+
+Time is costed at the rate in force on the day it was worked: the person's rate, else their role's, else the workspace default. Two rates for the same subject and kind can't overlap.
+
+A rate that has costed work is **In use**: its amount and start stay as they are, so past costs never change. To change what later work costs, set an end date on it and add a new rate. Only rates that haven't costed any work can be deleted.
+
+## How time is costed
+
+While Costing is on, each finished time entry is priced when it ends, or when someone edits it, at the rate of the entry's own day (its start, in the workspace time zone). A billable entry also gets a billable value from the bill rate.
+
+- With Costing on, [logging time](/core/functional/time-tracking) shows a **Billable** option, preset from **New time is billable**.
+- Time logged while Costing was off, with no rate in force, or stopped on a locked day, keeps its hours but has no cost. A project's cost page says how many hours that is. Once a rate covers those days, select **Cost this time** there (needs **Manage cost rates**): each entry is costed at the rate of its own day. Costs already recorded, and time on locked days, stay as they are.
+- Turning Costing off later leaves the costs already recorded as they are.
+
+## Project budgets and actual cost
+
+The **Projects** tab lists every project you can see with its **Budget**, **Actual**, how much of the budget is **Used**, and its **Billable** value. Select a project to open its costs:
+
+- **Budget and actual**, with **Hours** against the hours budget;
+- the cost **By kind** (**Labour**, **Expense** and **Material**), **By person**, **By month** and **By task**;
+- the **Cost ledger**.
+
+Select **Edit budget** to set a **Total** and, if you like, one budget per kind and an **Hours budget**. Leave a field empty to clear it. Setting budgets also needs permission to edit the project.
+
+A task shows its cost, with its subtasks, under the **Cost** property, for people who can see costs.
+
+### The cost ledger
+
+Rows in the ledger are never edited. A correction, such as an edited time entry or a voided expense, adds a **Reversal** row and, where needed, a new row, so the history stays complete.
+
+## Expenses
+
+An expense claims a cost on a project: a purchase or a material.
+
+1. Open the **Expenses** tab and select **Add expense**.
+2. Choose the **Project**, say **What was it for?**, and enter the **Amount** (in the workspace currency), the **Date** and the **Kind** (**Expense** or **Material**).
+3. Select **Submit expense**.
+
+The expense waits for approval (**Waiting**) and counts toward the project's costs only once it is approved, on its own date.
+
+| Action | Who | Result |
+| --- | --- | --- |
+| **Approve** | Someone with **Approve expenses**, never the person who submitted it | **Approved**: added to the project's costs |
+| **Reject** | Someone with **Approve expenses**, with an optional note the submitter sees | **Rejected**: nothing is added |
+| **Withdraw** | The submitter, while nobody has decided | **Withdrawn** |
+| **Void** | Someone with **Approve expenses**, on an approved expense | **Voided**: a reversal row takes it back out; the original row stays |
+
+An expense can't be submitted for a day on or before the lock date. Once its day is locked, a waiting expense can only be rejected or withdrawn.
+
+Use **Whose expenses** to switch between **Everyone** and **Mine**. People who may only submit expenses see their own.
+
+## Lock a period
+
+The lock date freezes costs: time and expenses dated on or before it can no longer change. Timers can still be stopped; their time is kept but not costed.
+
+Set it in the Costing settings with **Lock date** and **Set lock date**. Before moving it forward, Margaya shows how many cost rows it will lock and warns about timers still running from before that day and expenses still waiting for a decision. You confirm the warnings to go ahead. **Clear** removes the lock date.
+
+## Export costs
+
+1. Open the **Exports** tab and choose the range (**From**, **To**), up to two years.
+2. Choose the **Format**: **Detail (one line per cost)** or **Summary (per day and kind)**.
+3. Optionally turn on **Lock exported costs** to move the lock date to the end of the range, so exported costs stop changing. This needs **workspace:manage_settings**.
+4. Select **Export CSV**.
+
+The file is UTF-8 and covers the projects you can see. Labour is rate times hours, not wages paid. Rates appear in it only for people who can see rates. **Earlier exports** lists previous exports and who ran them.
+
+## Put a project on hold
+
+A project on hold takes no new time; everything else keeps working. Open the project's settings, and under **On hold** select **Put on hold**, with an optional **Reason**. The project shows **On hold since** with the reason.
+
+While a project is on hold, new timers and time ending after the hold began are refused. Time worked before the hold can still be logged, and running timers can still be stopped. **Resume** takes the project off hold.
+
+Holding and resuming need the **Hold** project permission (`project:hold`). It doesn't need the Costing app.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See costs, budgets, the ledger and exports | **View costs** (`cost:read`) | No | No | Yes | Yes |
+| See rates | **View cost rates** (`cost_rate:read`) | No | No | Yes | Yes |
+| Add, change, end and delete rates | **Manage cost rates** (`cost_rate:manage`) | No | No | Yes | Yes |
+| Submit, see and withdraw your own expenses | **Submit expenses** (`expense:create`) | No | No | Yes | Yes |
+| See everyone's expenses | **View expenses** (`expense:read`) | No | No | Yes | Yes |
+| Approve, reject and void other people's expenses | **Approve expenses** (`expense:approve`) | No | No | Yes | Yes |
+| Change the Costing settings and lock date | **workspace:manage_settings** | No | No | Yes | Yes |
+| Put projects on hold and resume them | **Hold** (`project:hold`) | No | No | Yes | Yes |
+
+To let members claim expenses, give their role **Submit expenses** under **Settings** → **Workspace** → **Roles**. In a [restricted project](/core/functional/restricted-projects), a project role that doesn't include **View costs** keeps that project's costs hidden.
+
+## API and MCP
+
+Every action is in the API reference under [Costing](/api-reference/endpoints/costing/getCostingSettings), and holding a project under [Projects](/api-reference/endpoints/projects/holdProject). The built-in [MCP endpoint](/core/integrations/mcp) has an `add_expense` tool to submit an expense for approval; it answers with the new expense's id and status only, never amounts.

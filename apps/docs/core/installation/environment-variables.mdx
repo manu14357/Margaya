@@ -117,8 +117,25 @@ Name | Description | Default |
 --- | --- | --- |
 | `MARGAYA_STORAGE_DIR` | Folder of the built-in file store. Mount a volume here. The Docker Compose files use `/app/apps/api/data/uploads`. | `./data/uploads` |
 | `MARGAYA_LOCAL_STORAGE` | `false` turns the built-in store off: uploads answer 503 until S3 is configured. | `true` |
+| `WORKSPACE_RESTORE_MAX_MB` | The largest workspace backup, in megabytes, that can be uploaded to [restore a workspace](/core/functional/workspace-backup). At most `4000`, because a backup is a ZIP32 archive; a higher value is capped there. The upload goes to the API, with or without S3. | `2048` |
 
 The built-in store belongs to one machine. With several API instances, use S3-compatible storage or a volume they all share. Setting `S3_ENDPOINT` and `S3_BUCKET` switches new uploads to S3; files already stored are not moved.
+
+### 3D model conversion
+
+The API turns 3D and CAD files on records (items first) into small web models, with a picture and measurements. It works on one file at a time per API instance, in a separate process with its own memory limit, so a damaged or huge file can't take the API down. No extra service is needed: the queue is in PostgreSQL, and several API instances share it safely. When conversion is off, or a file can't be converted, people still see the model: their browser reads the original file.
+
+Name | Description | Default |
+--- | --- | --- |
+| `MODEL_CONVERSION_ENABLED` | `false` turns the conversion off. | `true` |
+| `MODEL_CONVERSION_MAX_BYTES` | The largest file the server converts, in bytes. Larger ones are left to the browser. | `104857600` |
+| `MODEL_CONVERSION_TIMEOUT_SECONDS` | How long one file may take before it is given up. | `300` |
+| `MODEL_CONVERSION_MEMORY_MB` | JavaScript memory of the conversion process, in megabytes (at least `256`). CAD files use up to about 2 GB more in the geometry kernel, so leave the container room for the files you expect. | `1536` |
+| `MODEL_CONVERSION_KERNEL_DIR` | Folder with your own build of the CAD kernel (`occt-import-js.js` and `occt-import-js.wasm`), used instead of the one in the image. |  |
+
+STEP, IGES and BREP files are read by [occt-import-js](https://github.com/kovacsv/occt-import-js) and Open CASCADE Technology, both under the LGPL-2.1. They ship unmodified, as separate files with their licences, in `node_modules/occt-import-js` of the API.
+
+Web models and pictures are stored next to the file they belong to and deleted with it. They are not part of a [workspace backup](/core/functional/workspace-backup); a restored workspace prepares them again.
 
 ### Object Storage
 
@@ -136,6 +153,7 @@ Name | Description | Default |
 | `S3_PUBLIC_BASE_URL` | Optional public base URL for uploaded assets. Margaya does not require this for the current private asset flow. |  |
 | `S3_FORCE_PATH_STYLE` | Use path-style S3 URLs. This should usually be `true` for MinIO and `fs`. | `true` |
 | `S3_MAX_IMAGE_UPLOAD_BYTES` | Maximum allowed upload size in bytes for images and other uploaded files, with S3 or the built-in store. | `10485760` |
+| `S3_MAX_MODEL_UPLOAD_BYTES` | Maximum size in bytes for task attachments that are 3D model or CAD files (STL, OBJ, PLY, 3MF, glTF, GLB, STEP, IGES, BREP), with S3 or the built-in store. Never lower than `S3_MAX_IMAGE_UPLOAD_BYTES`. | `209715200` |
 | `S3_KEY_PREFIX` | Optional prefix prepended to all S3 object keys. Useful for sharing a single bucket across multiple environments (e.g. `staging/`, `prod/margaya/`). Trailing slashes are trimmed automatically. |  |
 | `S3_PRESIGN_TTL_SECONDS` | How long presigned upload URLs (and the built-in store's upload links) remain valid. | `300` |
 
@@ -323,6 +341,7 @@ Name | Description |
 | `MARGAYA_AI_SPEECH_FORMAT` (`openai`, the default, or `fish` for Fish Audio), `MARGAYA_AI_SPEECH_BASE_URL`, `MARGAYA_AI_SPEECH_MODEL`, `MARGAYA_AI_SPEECH_API_KEY` | A speech-to-text endpoint for voice input.
 | `MARGAYA_DOCS_DIR` | Where the API finds Margaya's guides, which Ask searches for questions about using Margaya. The images set it to `/app/apps/docs/core`; elsewhere it defaults to `../docs/core` from the API folder. Without the folder, Ask simply doesn't use the guides.
 | `MARGAYA_DOCS_URL` | The documentation site that Ask's guide links, the A2A agent card and the MCP and A2A OAuth metadata point to. Default `https://manu14357.github.io/Margaya/docs`.
+| `MARGAYA_PDF_FONTS_DIR` | A folder with the fonts printed PDFs use. The images include them, the Chinese, Japanese and Korean font too; from source, `pnpm --filter @margaya/api pdf:fonts` downloads that one into `apps/api/assets/fonts`, the default. See [Print records as PDF](/core/functional/record-pdfs#languages-and-fonts).
 
 These are server-only and have no field in the panel:
 

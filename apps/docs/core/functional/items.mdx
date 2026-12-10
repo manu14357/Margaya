@@ -1,0 +1,161 @@
+---
+title: Items
+description: Keep one list of the parts, materials, tools, consumables and services you make, buy or keep in stock, with revisions, categories and links to tasks
+---
+
+The **Items** app is the workspace's item master: one list of everything your work makes, buys or uses. Each item has a number, a kind, a unit and a revision history, and tasks can say which items they use or make.
+
+Items is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Items** from the main navigation. Its tabs are **Items**, **Categories**, **Changes** and **Settings**; each shows only to people whose role allows it.
+
+Items never show a cost or a price. Costs come from the Costing app and are shown only to people with **cost:read**.
+
+## The item list
+
+The **Items** tab lists the current revision of every active item, sorted by number. Search by number or name, and filter by kind, category, supply, status, or active and inactive items. **Show more** loads the next page. The search and filters are part of the page address, so they are still there when you come back from an item, and a copied link opens the same list.
+
+Each row shows the item's picture (when any item in the list has one), its number (and revision), its name, its status, and its kind, supply, unit and category. Marks show when an item is **Inactive**, **Superseded** or was created **From a change**.
+
+### Add an item
+
+1. Open **Items** and select **New item**.
+2. Leave **Number** empty to take the next number of the workspace's `IT-` sequence (for example `IT-00012`; see [Numbering](/core/functional/app-records#numbering)), or type your own.
+3. Choose the **Kind**, type a **Name**, and optionally pick a **Category**. A category fills in its defaults (kind, supply, tracking and unit); you can still change them.
+4. Select **Create item**.
+
+| Field | Values |
+| --- | --- |
+| **Kind** | **Part**, **Material**, **Tool**, **Consumable** or **Service** |
+| **Supply** | **Make** (made in house), **Buy** or **From stock** |
+| **Tracking** | **Not tracked** or **Quantity only**. Tracking by batch or serial number comes with a later module. A service is never tracked. |
+| **Unit** | One of the workspace's [units of measure](/core/functional/apps#units-of-measure); **Each** when left out |
+| **Outside reference** and **Outside link** | A reference in another system, and an `http` or `https` link to it |
+
+The number and kind can't change after an item is created. A new item starts as a **Draft**.
+
+### Change several items
+
+Select rows with their checkboxes (or the checkbox above the list for every shown row), then **Change selected**. You can set the category, supply, tracking or active flag of up to 200 items at once; fields left on **Keep** stay as they are. The change is saved for all of them or for none.
+
+### Import and export
+
+- **Export** in the list's toolbar downloads the list as CSV, with the filters you set.
+- **Import from CSV** (in the top bar's more menu) reads a CSV file with the columns `number`, `revision`, `kind`, `name`, `description`, `unit`, `supply`, `tracking`, `category`, `status`, `active`, `external_ref` and `external_url`. Number and name are needed. A row for an item that already exists can leave `kind` empty.
+
+An import always starts with **Check file**, which saves nothing and lists every problem by row and column. When the file has no problems, **Import** writes every row in one go, or none. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
+
+### Print labels
+
+Select items and choose **Print labels** to print QR codes on label sheets. Each code opens the item's page for people who are signed in. An item's own page has **Print labels** in its more menu.
+
+## An item's page
+
+Open an item to see its page. The tabs are:
+
+<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
+
+- **Overview**: the item at a glance: its [3D model](/core/functional/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, then custom fields, what replaces it, tags and comments.
+- **Method**: how the item is made (its bill of materials and operations), for people who can read make methods.
+- **Structure**: the whole bill of materials level by level, and where the item is used, for people who can read make methods.
+- **Revisions**: every revision of the item, with **New revision**, **Release** and **Make obsolete**.
+- **Changes**: the engineering changes that touch the item, for people who can read them.
+- **Files**: drawings, models and other files of the item.
+- **History**: every change to the item, with who made it and when.
+
+The item's details are beside the tabs (above them on a narrow screen, where **Show all details** opens the rest). If you can edit items, change them in place:
+
+- Select a value, such as **Supply**, **Unit** or **Category**, and pick another one.
+- Select the name at the top, the outside reference or the outside link and type. **Enter** saves and **Escape** leaves it as it was.
+- A lock marks what can't change on a released revision (see [Changes to released items](#changes-to-released-items)).
+
+The item's picture, when it has one, is at the top of the details. The top bar offers the next step: **Release** for a draft, **New revision** otherwise. The rest is in the more menu; **Delete** is offered only for draft revisions that no task or make method uses, and asks first.
+
+## Revisions
+
+A revision is a version of an item. The first revision has no label; the next ones are **A**, **B** and so on (or the next number when you count with digits).
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being prepared. Everything can change. |
+| **Released** | Ready to use. Releasing a revision makes it the current one. |
+| **Obsolete** | No longer used. It can be released again. |
+
+- **New revision** copies the item's details, its [3D models and picture](/core/functional/record-files#files-and-new-revisions), and a draft copy of its make method, into a new draft revision. Other files stay with their revision. The current revision stays current until the new one is released.
+- **Release** checks first: a made item without an active make method shows a warning to confirm.
+- **Make obsolete** warns when bills of materials still use the revision. They keep it until you change them.
+- Releasing and making obsolete need **Release make methods** (`item_method:release`).
+
+### Use a new revision in bills of materials
+
+Releasing a revision doesn't change the bills of materials that use an older one; those lines are marked **Older revision**. The item's page says how many there are, and **Use this revision** moves them in one step, after showing how many lines and items will change. It needs **Release make methods**. These lines are left as they are and counted:
+
+- drafts that belong to an engineering change;
+- released parents, when **Changes to released items** is **Refuse**;
+- lines whose old revision counts in another unit.
+
+### Changes to items used in bills of materials
+
+- **Unit**: the lines keep their quantities, which then count in the new unit, so you are asked to confirm. Lines with a conversion factor to the old unit, and drafts in review, block the change until you change or remove them.
+- **Supply**: draft methods that use the item get the line type that fits (a bought part is no longer a sub-assembly). Active methods stay as they were released.
+- **Inactive**: you are warned when bills of materials still use the item.
+
+### Changes to released items
+
+In **Settings**, **Changes to released items** decides what happens when someone changes the unit, supply, tracking or make method of a released revision:
+
+- **Allow**: the change saves.
+- **Warn first** (the default): a warning must be confirmed first.
+- **Refuse**: the change is refused. Make a new revision, or use an engineering change.
+
+The name, description, category and other descriptive details stay editable on released revisions.
+
+## Categories
+
+Categories group items and give new items their starting values: a default kind, supply, tracking and unit. Manage them in the **Categories** tab with **New category**. A category can be archived (it stays on its items but is no longer offered) and restored, or deleted, which removes it from its items. Managing categories needs **Manage Items settings** (`item_settings:manage`).
+
+## Replacements
+
+On an item's **Overview**, **Replaced by** records what replaces the item:
+
+| How to switch | Meaning |
+| --- | --- |
+| **Use up the old item first** | Keep using the old item until it runs out, then the replacement |
+| **Switch right away** | Use the replacement from its start date |
+| **Old item only from stock** | The old item is no longer bought or made |
+| **Discontinued, no replacement** | The item stops without a replacement |
+
+You can set the date the item stops, the date the replacement starts, and how many units of the replacement stand in for one unit of the old item. New work that uses a replaced item shows a warning to confirm. The list marks replaced items **Superseded**.
+
+## Items on tasks
+
+With the app on, a task's properties have an **Items** row. Select it to search the workspace's items and link them, each with a quantity (in the item's unit) and a role: **Uses**, **Makes** or **Reference**. A task holds up to 50 items. Linking needs permission to edit the task and to read items.
+
+Before linking, Margaya checks the items:
+
+- A new part of an open engineering change, and an inactive item, can't be linked.
+- An obsolete item, a draft that isn't the current revision, and a replaced item show a warning to confirm first.
+
+The item's page lists the tasks it is linked to, from projects you can see.
+
+## Settings
+
+The **Settings** tab (also under **Customize sidebar** → **Modules** → **Items** → **Settings**) has:
+
+- **Changes to released items**: see above.
+- **Item numbers**: **Automatic** takes the next number unless one is typed; **Typed** needs a number on every new item.
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| Read items (`item:read`) | Yes | Yes | Yes |
+| Create items and revisions (`item:create`) | No | Yes | Yes |
+| Edit items (`item:update`) | No | Yes | Yes |
+| Delete items (`item:delete`) | No | No | Yes |
+| Run cost roll-ups (`item_cost:update`) | No | No | Yes |
+| Manage Items settings and categories (`item_settings:manage`) | No | No | Yes |
+
+Guests have none of them. Custom roles can grant each one.
+
+## API and MCP
+
+Everything here is available through the [API](/api-reference/endpoints/items/listItems). The CSV export is the shared [record export](/core/functional/app-records). The [MCP server](/core/integrations/mcp) has read-only tools: `search_items`, `get_item`, `get_item_bom` and `list_item_used_in`. None of them returns a cost.
