@@ -1,0 +1,151 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_USER_PREFERENCES,
+  useUserPreferencesStore,
+} from "@/store/user-preferences";
+import { ModuleIntroCard } from "./module-intro-card";
+
+const m = vi.hoisted(() => ({
+  canManage: false,
+  setup: undefined as unknown,
+  load: vi.fn(),
+  remove: vi.fn(),
+}));
+
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key} ${JSON.stringify(options)}` : key,
+    i18n: { language: "en-US" },
+  }),
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canManageWorkspace: () => m.canManage,
+    isCheckingPermissions: false,
+  }),
+}));
+vi.mock("@/hooks/queries/module-help/use-module-setup", () => ({
+  useModuleSetup: () => ({ data: m.setup }),
+}));
+vi.mock("@/hooks/mutations/module-help/use-module-sample-data", () => ({
+  useLoadModuleSampleData: () => ({ mutate: m.load, isPending: false }),
+  useRemoveModuleSampleData: () => ({ mutate: m.remove, isPending: false }),
+}));
+vi.mock("./glossary-dialog", () => ({
+  GlossaryDialog: ({ open }: { open: boolean }) =>
+    open ? <div>glossary open</div> : null,
+}));
+
+function setup(
+  steps: [string, boolean][],
+  sample = { available: true, loaded: false, recordCount: 0 },
+) {
+  m.setup = {
+    appKey: "quality",
+    steps: steps.map(([key, done]) => ({ key, done })),
+    sampleData: { ...sample, loadedAt: null },
+  };
+}
+
+afterEach(cleanup);
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.canManage = false;
+  useUserPreferencesStore.setState({ ...DEFAULT_USER_PREFERENCES });
+  setup([
+    ["issueType", true],
+    ["firstIssue", false],
+    ["firstGauge", false],
+  ]);
+});
+
+describe("ModuleIntroCard", () => {
+  it("shows the checklist with progress, and opens a step's tab", () => {
+    const onOpenTab = vi.fn();
+    render(
+      <ModuleIntroCard
+        module="quality"
+        workspaceId="w1"
+        onOpenTab={onOpenTab}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", {
+        name: "moduleIntro:modules.quality.title",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('moduleIntro:progress {"done":1,"total":3}'),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /setupChecklist:steps\.quality\.firstGauge/,
+      }),
+    );
+    expect(onOpenTab).toHaveBeenCalledWith("gauges");
+  });
+
+  it("hides once dismissed, and remembers it in the preferences", () => {
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "moduleIntro:dismiss" }),
+    );
+    expect(useUserPreferencesStore.getState().dismissedModuleIntros).toEqual([
+      "quality",
+    ]);
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  it("hides itself when every step is done and no sample data is loaded", () => {
+    setup([
+      ["issueType", true],
+      ["firstIssue", true],
+    ]);
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  it("offers sample data to admins only, and asks before removing it", () => {
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    expect(
+      screen.queryByRole("button", { name: "setupChecklist:sampleData.load" }),
+    ).toBeNull();
+    cleanup();
+
+    m.canManage = true;
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "setupChecklist:sampleData.load" }),
+    );
+    expect(m.load).toHaveBeenCalledWith("en-US", expect.any(Object));
+    cleanup();
+
+    setup([["issueType", true]], {
+      available: true,
+      loaded: true,
+      recordCount: 2,
+    });
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "setupChecklist:sampleData.remove" }),
+    );
+    expect(m.remove).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "setupChecklist:sampleData.removeConfirm",
+      }),
+    );
+    expect(m.remove).toHaveBeenCalled();
+  });
+
+  it("opens the glossary", () => {
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "moduleIntro:glossary" }),
+    );
+    expect(screen.getByText("glossary open")).toBeTruthy();
+  });
+});

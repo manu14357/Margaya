@@ -23,6 +23,7 @@ COPY apps/web/package.json ./apps/web/
 COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/permissions/package.json ./packages/permissions/
+COPY packages/apps/package.json ./packages/apps/
 COPY packages/editor-schema/package.json ./packages/editor-schema/
 COPY packages/whiteboard/package.json ./packages/whiteboard/
 COPY packages/landing/package.json ./packages/landing/
@@ -35,6 +36,7 @@ RUN pnpm install --frozen-lockfile
 COPY packages/typescript-config ./packages/typescript-config
 COPY packages/libs ./packages/libs
 COPY packages/permissions ./packages/permissions
+COPY packages/apps ./packages/apps
 COPY packages/editor-schema ./packages/editor-schema
 COPY packages/whiteboard ./packages/whiteboard
 COPY packages/landing ./packages/landing
@@ -44,6 +46,9 @@ COPY apps/web ./apps/web
 
 # Build the workspace packages the web imports from dist first
 WORKDIR /app/packages/permissions
+RUN pnpm run build
+
+WORKDIR /app/packages/apps
 RUN pnpm run build
 
 WORKDIR /app/packages/editor-schema

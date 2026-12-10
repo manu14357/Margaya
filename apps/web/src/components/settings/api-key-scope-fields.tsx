@@ -28,6 +28,13 @@ export const API_KEY_AREAS = [
   "wallboard",
   "asset",
   "locked_task",
+  "quality_issue",
+  "gauge",
+  "maintenance",
+  "work_center",
+  "item",
+  "change_request",
+  "item_method",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -50,6 +57,13 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   wallboard: "settings:workspaceRoles.resources.wallboard",
   asset: "settings:workspaceRoles.resources.asset",
   locked_task: "settings:workspaceRoles.resources.locked_task",
+  quality_issue: "quality:permissions.qualityIssue",
+  gauge: "quality:permissions.gauge",
+  maintenance: "maintenance:permissions.maintenance",
+  work_center: "maintenance:permissions.workCenter",
+  item: "settings:workspaceRoles.resources.item",
+  change_request: "changeRequests:permissions.changeRequest",
+  item_method: "itemMethods:permissions.itemMethod",
 };
 
 // Areas whose only action is reading.

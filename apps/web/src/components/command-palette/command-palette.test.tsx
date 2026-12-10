@@ -22,6 +22,7 @@ const m = vi.hoisted(() => ({
   lockPage: vi.fn(),
   openAsk: vi.fn(),
   openBuild: vi.fn(),
+  modules: new Set(["quality"]) as ReadonlySet<string>,
 }));
 
 vi.mock("./use-view-commands", () => ({
@@ -133,6 +134,9 @@ vi.mock("@/hooks/use-keyboard-shortcuts", () => ({
     m.sequentialShortcuts = options.sequentialShortcuts ?? {};
   },
   getModifierKeyText: () => "Ctrl",
+}));
+vi.mock("@/hooks/use-navigable-modules", () => ({
+  useNavigableModules: () => m.modules,
 }));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "w1" } }),
@@ -251,6 +255,54 @@ function typeQuery(value: string) {
 }
 
 describe("CommandPalette", () => {
+  it("goes to a module that is on, and lists no module that is off", () => {
+    render(<CommandPalette />);
+    openPalette();
+    const options = screen.getAllByRole("option", {
+      name: "navigation:commandPalette.goToModule",
+    });
+    // Quality only: Maintenance and Costing are off.
+    expect(options).toHaveLength(1);
+    fireEvent.click(options[0] as HTMLElement);
+    expect(m.navigate).toHaveBeenCalledWith({
+      href: "/dashboard/workspace/w1/quality",
+    });
+  });
+
+  it("runs a typed shortcut only when nothing follows it, so lower-case codes stay a search", () => {
+    vi.useFakeTimers();
+    try {
+      render(<CommandPalette />);
+      openPalette();
+      const input = screen.getByPlaceholderText(
+        "navigation:commandPalette.inputPlaceholder",
+      );
+      const type = (text: string) => {
+        for (const key of text) {
+          const value = `${(input as HTMLInputElement).value}${key}`;
+          fireEvent.keyDown(input, { key });
+          fireEvent.change(input, { target: { value } });
+        }
+      };
+
+      // "ga" would go to All tasks; "ga-0001" is a gauge code.
+      type("ga-0001");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(m.navigate).not.toHaveBeenCalled();
+
+      fireEvent.change(input, { target: { value: "" } });
+      type("gh");
+      expect(m.navigate).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(m.navigate).toHaveBeenCalledWith({
+        to: "/dashboard/workspace/$workspaceId",
+        params: { workspaceId: "w1" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("registers the g sequences for workspace pages, without opening the palette", () => {
     render(<CommandPalette />);
     const go = m.sequentialShortcuts.g ?? {};

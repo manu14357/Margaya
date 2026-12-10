@@ -408,7 +408,8 @@
 			"uploadingProgress": "{{total}}개 중 {{current}}번째 업로드 중…",
 			"cancelled": "업로드가 취소되었습니다",
 			"tooLarge": "{{filename}} 파일이 업로드 한도({{limit}})를 초과합니다",
-			"forbidden": "여기에 파일을 업로드할 권한이 없습니다"
+			"forbidden": "여기에 파일을 업로드할 권한이 없습니다",
+			"connection": "연결이 끊어졌습니다"
 		},
 		"files": {
 			"download": "{{name}} 다운로드"
@@ -2582,7 +2583,19 @@
 				"ai": "AI",
 				"wallboard": "월보드",
 				"locked_task": "잠긴 작업",
-				"asset": "자산 및 위치"
+				"asset": "자산 및 위치",
+				"cost": "비용",
+				"cost_rate": "비용 단가",
+				"expense": "경비",
+				"gauge": "계측기",
+				"maintenance": "정비",
+				"quality_issue": "NCR",
+				"work_center": "작업장",
+				"change_request": "변경 요청",
+				"item": "품목",
+				"item_cost": "품목 원가",
+				"item_method": "제조 방법",
+				"item_settings": "품목 설정"
 			},
 			"permissions": {
 				"project": {
@@ -2605,6 +2618,10 @@
 					"share": {
 						"label": "공유",
 						"description": "프로젝트를 공유할 수 있습니다"
+					},
+					"hold": {
+						"description": "프로젝트를 보류하고 재개할 수 있습니다. 보류된 프로젝트에는 시간을 기록할 수 없습니다.",
+						"label": "보류"
 					}
 				},
 				"task": {
@@ -2875,6 +2892,154 @@
 					"delete": {
 						"label": "자산 및 위치 삭제",
 						"description": "대장에서 항목을 삭제할 수 있습니다. 연결된 작업은 남고 연결만 사라집니다."
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "비용 단가를 추가, 변경, 종료합니다.",
+						"label": "비용 단가 관리"
+					},
+					"read": {
+						"description": "사람, 역할, 작업장의 시간당 비용 단가를 볼 수 있습니다.",
+						"label": "비용 단가 보기"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "노무비와 경비, 예산, 비용 보고서를 볼 수 있습니다.",
+						"label": "비용 보기"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "다른 사람이 제출한 경비를 승인, 반려, 무효 처리합니다.",
+						"label": "경비 승인"
+					},
+					"create": {
+						"description": "프로젝트와 작업에 대한 경비를 제출합니다.",
+						"label": "경비 제출"
+					},
+					"read": {
+						"description": "본인 경비뿐 아니라 워크스페이스의 모든 경비를 볼 수 있습니다.",
+						"label": "경비 보기"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "계측기와 교정 이력을 볼 수 있습니다.",
+						"label": "계측기 보기"
+					},
+					"update": {
+						"description": "계측기를 설정하고 교정을 기록합니다.",
+						"label": "계측기 관리"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "정비 요청과 정비 오더를 등록합니다.",
+						"label": "정비 요청"
+					},
+					"delete": {
+						"description": "정비 오더와 정비 계획을 삭제합니다.",
+						"label": "정비 삭제"
+					},
+					"read": {
+						"description": "정비 오더, 정비 계획, 스코어보드를 볼 수 있습니다.",
+						"label": "정비 보기"
+					},
+					"update": {
+						"description": "오더와 계획을 수정하고 오더를 단계별로 진행합니다.",
+						"label": "정비 작업"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "처리 방법을 결정하고 NCR을 종결하거나 다시 엽니다.",
+						"label": "NCR 종결"
+					},
+					"create": {
+						"description": "불합격한 점검에서 발생한 것을 포함해 NCR을 등록합니다.",
+						"label": "NCR 등록"
+					},
+					"read": {
+						"description": "NCR(부적합 보고서)과 그 항목, 시정 조치를 볼 수 있습니다.",
+						"label": "NCR 보기"
+					},
+					"update": {
+						"description": "NCR과 그 항목, 연결, 시정 조치를 편집합니다.",
+						"label": "NCR 편집"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "작업장과 공정을 추가, 편집하고 가져올 수 있습니다.",
+						"label": "작업장 관리"
+					},
+					"read": {
+						"description": "작업장, 공정, 고장 모드를 볼 수 있습니다.",
+						"label": "작업장 보기"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "변경 요청을 등록합니다. 변경 요청은 설계 변경 프로젝트의 작업이 됩니다.",
+						"label": "변경 요청 등록"
+					},
+					"read": {
+						"description": "변경 요청과 영향 품목, 차이점, 영향을 볼 수 있습니다.",
+						"label": "변경 요청 보기"
+					},
+					"release": {
+						"description": "승인된 변경 요청을 적용합니다. 제조 방법을 활성화할 권한도 필요합니다.",
+						"label": "변경 요청 배포"
+					},
+					"update": {
+						"description": "영향 품목을 추가하고, 초안을 편집하고, 검토를 요청하고, 취소하거나 다시 엽니다.",
+						"label": "변경 요청 편집"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "품목 원가를 직접 설정하고 BOM 원가 롤업을 실행합니다. 원가를 보려면 비용 보기 권한도 필요합니다.",
+						"label": "품목 원가 설정"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "제조 방법 버전, 전개된 BOM, 품목의 사용처를 볼 수 있습니다.",
+						"label": "제조 방법 보기"
+					},
+					"release": {
+						"description": "제조 방법 버전을 활성화합니다. 이전 활성 버전은 보관됩니다.",
+						"label": "제조 방법 활성화"
+					},
+					"update": {
+						"description": "초안 버전을 만들고 BOM 항목, 공정, 단계, 공구, 파라미터를 편집합니다.",
+						"label": "제조 방법 초안 편집"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "품목 카테고리, 변경 요청 카테고리, 배포 관리, 번호 체계를 관리합니다.",
+						"label": "품목 설정 관리"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "품목을 하나씩 또는 CSV 파일로 추가합니다.",
+						"label": "품목 추가"
+					},
+					"delete": {
+						"description": "어떤 작업이나 제조 방법에서도 사용하지 않는 초안 품목을 삭제합니다.",
+						"label": "품목 삭제"
+					},
+					"read": {
+						"description": "품목과 리비전, 카테고리, 작업에 연결된 품목을 볼 수 있습니다.",
+						"label": "품목 보기"
+					},
+					"update": {
+						"description": "품목을 편집하고, 리비전을 만들어 배포하고, 품목을 작업에 연결합니다.",
+						"label": "품목 편집"
 					}
 				}
 			},
@@ -4055,7 +4220,29 @@
 				"sharedDeviceRevoked": "공유 기기를 해지했습니다",
 				"sharedDeviceSettingsChanged": "공유 기기 설정을 변경했습니다",
 				"sharedDeviceUnlocked": "공유 기기 잠금을 해제했습니다",
-				"sharedDeviceLockedOut": "공유 기기에서 잘못된 PIN 입력이 너무 많았습니다"
+				"sharedDeviceLockedOut": "공유 기기에서 잘못된 PIN 입력이 너무 많았습니다",
+				"sharedDeviceOperatorCreated": "현장 작업자 추가",
+				"sharedDeviceOperatorDeactivated": "현장 작업자 비활성화",
+				"sharedDeviceOperatorPinReset": "현장 작업자에게 새 PIN 발급",
+				"sharedDeviceOperatorReactivated": "현장 작업자 다시 활성화",
+				"sharedDeviceOperatorRemoved": "현장 작업자 제거",
+				"sharedDeviceOperatorUpdated": "현장 작업자 변경",
+				"costingExpenseApproved": "경비를 승인함",
+				"costingExpenseRejected": "경비를 반려함",
+				"costingExpenseVoided": "경비를 무효 처리함",
+				"costingExported": "비용을 내보냄",
+				"costingRateCreated": "원가 단가를 추가함",
+				"costingRateDeleted": "원가 단가를 삭제함",
+				"costingRateUpdated": "원가 단가를 변경함",
+				"costingSettingsChanged": "원가 설정을 변경함",
+				"numberingSequenceUpdated": "번호 순서를 변경함",
+				"projectHeld": "프로젝트를 보류함",
+				"projectResumed": "프로젝트 보류를 해제함",
+				"recordListExported": "기록 목록을 내보냄",
+				"siteCreated": "사업장을 만듦",
+				"siteDeleted": "사업장을 삭제함",
+				"siteUpdated": "사업장을 변경함",
+				"unitChanged": "측정 단위를 변경함"
 			},
 			"actor": {
 				"apiKey": "API 키",
@@ -4082,7 +4269,12 @@
 				"codingAgent": "코딩 에이전트",
 				"a2a": "외부 에이전트(A2A)",
 				"automation": "자동화",
-				"sharedDevice": "공유 기기"
+				"sharedDevice": "공유 기기",
+				"costing": "원가",
+				"numbering": "번호 체계",
+				"record": "앱 기록",
+				"site": "사업장",
+				"unit": "측정 단위"
 			},
 			"columns": {
 				"action": "동작",
@@ -4145,7 +4337,17 @@
 				"agent": "에이전트",
 				"agentRun": "에이전트 실행",
 				"task": "작업",
-				"codingAgentProfile": "코딩 에이전트 프로필"
+				"codingAgentProfile": "코딩 에이전트 프로필",
+				"costRate": "원가 단가",
+				"expense": "경비",
+				"site": "사업장",
+				"floorOperator": "현장 작업자",
+				"gauge": "계측기",
+				"inspectionRun": "점검",
+				"maintenanceOrder": "정비 오더",
+				"module": "모듈",
+				"qualityIssue": "NCR",
+				"sharedDevice": "공유 기기"
 			},
 			"title": "감사 로그"
 		},
@@ -4257,7 +4459,9 @@
 				"custom_field_changed": "사용자 지정 필드 변경",
 				"schedule": "일정",
 				"not_started_within": "제때 시작되지 않은 작업",
-				"approval_resolved": "승인 결정"
+				"approval_resolved": "승인 결정",
+				"inspection_failed": "점검이 불합격일 때",
+				"change_request_stage_changed": "변경 요청 단계 변경"
 			},
 			"conditions": {
 				"status": "상태",
@@ -4498,6 +4702,10 @@
 				"projectScheduleConditions": "한 번만 실행되는 일정에는 확인할 작업이 없으므로 조건을 제거하세요.",
 				"thresholdField": "기준값에 사용할 숫자 필드를 선택하세요.",
 				"minutes": "1~10080 사이의 분을 입력하세요."
+			},
+			"changeRequestStage": {
+				"any": "모든 단계",
+				"label": "단계"
 			}
 		},
 		"continueInBrowser": {
@@ -4811,7 +5019,30 @@
 				"lockedOutHours_other": "잘못된 PIN 입력이 너무 많습니다. {{count}}시간 후에 다시 시도하세요.",
 				"twoFactor": "계정에 2단계 인증이 필요합니다. 먼저 본인 기기에서 설정하세요.",
 				"generic": "잠금을 해제할 수 없습니다. 다시 시도하세요."
-			}
+			},
+			"everyone": "모든 사람",
+			"recent": "최근 이 기기를 사용한 사람"
+		},
+		"whoCan": {
+			"agent": "AI 에이전트",
+			"description": "권한을 선택하면 어떤 멤버가 어떤 역할을 통해 그 권한을 가지고 있는지 볼 수 있습니다.",
+			"doesNotGrant": "부여하지 않음",
+			"error": "보고서를 불러오지 못했습니다.",
+			"grants": "부여함",
+			"loading": "이 권한을 가진 멤버를 확인하는 중…",
+			"members_other": "멤버 {{count}}명이 가지고 있음",
+			"nobody": "이 워크스페이스에 이 권한을 가진 멤버가 없습니다.",
+			"noMatch": "일치하는 권한 없음",
+			"note": "제한된 프로젝트에서는 프로젝트 역할에 따라 권한이 더 제한될 수 있습니다. 인스턴스 관리자는 모든 권한을 가지므로 목록에 표시되지 않습니다.",
+			"permission": "권한",
+			"projectsOnly": "추가된 프로젝트에서만",
+			"prompt": "권한을 선택하면 누가 가지고 있는지 볼 수 있습니다.",
+			"retry": "다시 시도",
+			"roleMembers_other": "멤버 {{count}}명",
+			"roles": "역할",
+			"search": "권한 검색",
+			"title": "누가 무엇을 할 수 있나",
+			"via": "{{role}} 역할을 통해"
 		}
 	},
 	"navigation": {
@@ -4884,7 +5115,8 @@
 			"removeScope": "전체에서 검색",
 			"scope": "범위",
 			"newBlankProject": "새 빈 프로젝트",
-			"newProjectFromTemplate": "템플릿으로 새 프로젝트…"
+			"newProjectFromTemplate": "템플릿으로 새 프로젝트…",
+			"goToModule": "{{name}}(으)로 이동"
 		},
 		"notifications": "알림",
 		"sidebar": {
@@ -5085,7 +5317,11 @@
 			"whatsNew": "새로운 소식",
 			"sourceCode": "소스 코드",
 			"workspaceAnalytics": "워크스페이스",
-			"moreTabs": "탭 더 보기"
+			"moreTabs": "탭 더 보기",
+			"maintenance": "정비",
+			"glossary": "용어집",
+			"moduleIntrosShown": "모듈 소개가 다시 표시됩니다.",
+			"showModuleIntros": "모듈 소개 다시 표시"
 		},
 		"focus": {
 			"menuLabel": "알림 일시 중지",
@@ -5232,6 +5468,14 @@
 				"contentApproved": "{{taskTitle}}에 대한 승인 요청이 승인되었습니다",
 				"contentRejected": "{{taskTitle}}에 대한 승인 요청이 거절되었습니다",
 				"contentChangesRequested": "{{taskTitle}}에 수정이 요청되었습니다"
+			},
+			"gauge_due": {
+				"content": "계속 사용하려면 교정을 기록하세요.",
+				"title": "교정 기한 도래: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요.",
+				"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -5372,7 +5616,9 @@
 				"task_approval_requested": "승인을 요청했습니다",
 				"task_approval_approved": "요청을 승인했습니다",
 				"task_approval_rejected": "요청을 거절했습니다",
-				"task_approval_changes_requested": "수정을 요청했습니다"
+				"task_approval_changes_requested": "수정을 요청했습니다",
+				"gauge_due": "교정 기한이 되었습니다",
+				"gauge_failed": "교정에서 불합격했습니다"
 			},
 			"viewing": {
 				"archived": "보관된 알림을 보고 있습니다",
@@ -14643,7 +14889,21 @@
 			"discardDescription": "답변이 삭제됩니다. 사진은 작업의 첨부 파일에 남습니다.",
 			"discardError": "점검을 삭제할 수 없습니다.",
 			"notFound": "이 점검이 없거나 볼 수 없습니다.",
-			"loadError": "점검을 불러올 수 없습니다."
+			"loadError": "점검을 불러올 수 없습니다.",
+			"gauge": "계측기",
+			"gaugeFailed": "이 계측기는 마지막 교정에서 불합격했습니다.",
+			"gaugeNone": "선택한 계측기 없음",
+			"gaugeOverdue": "이 계측기는 교정 기한이 지났습니다.",
+			"gaugePending": "이 계측기는 교정된 적이 없습니다.",
+			"gaugeRetired": "이 계측기는 폐기되었습니다. 다른 계측기를 선택하세요.",
+			"gaugeUnknown": "볼 수 없는 계측기",
+			"gaugeUsed": "사용한 계측기: {{gauge}}",
+			"limitTolerance": "공칭값 {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), 허용 {{min}}~{{max}}",
+			"ncrError": "NCR을 열지 못했습니다.",
+			"ncrExisting": "이 점검에는 이미 {{number}}이(가) 있습니다.",
+			"ncrOpened": "{{number}}을(를) 열었습니다.",
+			"openNcr": "NCR 열기",
+			"openNcrHint": "불합격 항목이 이 점검과 연결된 부적합 보고서(NCR)에 들어갑니다."
 		},
 		"signOff": {
 			"title": "최종 확인",
@@ -14772,7 +15032,15 @@
 			"errorName": "체크리스트의 이름을 입력하세요.",
 			"errorNoItems": "항목을 하나 이상 추가하세요.",
 			"errorLabel": "모든 항목에 점검 내용이 필요합니다.",
-			"errorLimits": "허용 최솟값이 최댓값보다 큽니다."
+			"errorLimits": "허용 최솟값이 최댓값보다 큽니다.",
+			"errorTolerance": "공칭값에는 플러스 공차나 마이너스 공차가 필요합니다.",
+			"errorToleranceSign": "공차는 양수로 입력하세요.",
+			"limits": "허용값 지정 방식",
+			"limitsRange": "최솟값과 최댓값",
+			"limitsTolerance": "공칭값과 공차",
+			"nominal": "공칭값",
+			"tolMinus": "마이너스 공차(−)",
+			"tolPlus": "플러스 공차(+)"
 		}
 	},
 	"projectUpdates": {
@@ -24847,7 +25115,8 @@
 			"doneTasks_other": "완료된 작업 {{count}}개",
 			"noDoneTasks": "완료된 작업이 없습니다.",
 			"deleteTitle": "{{name}}을(를) 삭제할까요?",
-			"deleteDescription": "작업은 이 항목과의 연결을 잃고, 안에 있던 항목은 최상위로 이동합니다. 작업 자체는 유지됩니다."
+			"deleteDescription": "작업은 이 항목과의 연결을 잃고, 안에 있던 항목은 최상위로 이동합니다. 작업 자체는 유지됩니다.",
+			"registerNoteMaintenance": "대장 항목입니다. 관리 작업은 정비에서 다룹니다."
 		},
 		"picker": {
 			"rowLabel": "자산",
@@ -24880,7 +25149,9 @@
 		},
 		"group": {
 			"none": "자산 없음"
-		}
+		},
+		"openMaintenance": "정비 열기",
+		"subtitleMaintenance": "작업이 가리키는 기계, 차량, 장소의 대장입니다. 이들의 관리 계획과 기록은 정비에서 합니다."
 	},
 	"offline": {
 		"indicator": {
@@ -24949,6 +25220,3481 @@
 			"body_other": "오프라인에서 한 변경 사항 {{count}}개가 서버에 전달되지 않았습니다. 로그아웃하면 이 기기에서 삭제됩니다.",
 			"cancel": "로그인 상태 유지",
 			"confirm": "로그아웃하고 삭제"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "모듈을 껐습니다",
+			"appEnabled": "모듈을 켰습니다",
+			"appSettingsChanged": "모듈 설정을 변경했습니다"
+		},
+		"costing": {
+			"description": "작업에 드는 비용을 확인합니다. 프로젝트별 노무 단가, 예산, 경비를 다룹니다.",
+			"name": "원가",
+			"preview": {
+				"budget": "프로젝트에 예산을 정하고 실제 비용과 비교해 확인합니다.",
+				"expenses": "경비를 해당 작업 옆에 기록합니다.",
+				"rates": "사람이나 역할별로 노무 단가를 정하고 기록된 시간의 비용을 계산합니다."
+			}
+		},
+		"gate": {
+			"errorDescription": "이 앱이 켜져 있는지 확인하지 못했습니다. 잠시 후 다시 시도하세요.",
+			"errorTitle": "이 앱을 불러오지 못했습니다",
+			"loading": "앱을 불러오는 중…",
+			"notAvailable": "이 버전에서는 아직 이 앱을 사용할 수 없습니다.",
+			"offTitle": "{{app}}이(가) 꺼져 있습니다",
+			"requiresFirst": "먼저 {{apps}}을(를) 켜세요.",
+			"retry": "다시 시도",
+			"turnOn": "켜기",
+			"whatYouGet": "제공되는 기능",
+			"askAdmin": "워크스페이스 관리자에게 사이드바 사용자 지정에서 켜 달라고 요청하세요.",
+			"dataKept": "모듈을 끄면 숨겨지지만 데이터는 유지됩니다. 다시 켜면 중단한 곳부터 이어서 사용할 수 있습니다."
+		},
+		"inventory": {
+			"description": "사업장과 보관 장소별 재고 수준과 모든 이동 기록을 관리합니다.",
+			"name": "재고"
+		},
+		"items": {
+			"description": "생산, 구매, 판매하는 부품, 자재, 제품을 하나의 목록으로 관리합니다.",
+			"name": "품목"
+		},
+		"lots": {
+			"description": "입고부터 출하까지 배치와 일련번호를 추적합니다.",
+			"name": "로트 및 일련번호"
+		},
+		"maintenance": {
+			"description": "작업 지시와 예방 정비로 설비 가동을 유지합니다.",
+			"name": "정비",
+			"preview": {
+				"orders": "고장에 대한 정비 오더를 등록하고 완료될 때까지 추적합니다.",
+				"preventive": "날짜에 따라 예방 정비 일정을 잡습니다.",
+				"workCenters": "설비를 작업장으로 묶고 상태를 한눈에 확인합니다."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "작업자의 기술, 교육, 자격증을 관리합니다.",
+			"name": "인력"
+		},
+		"production": {
+			"description": "현장에서 작업 지시를 계획하고 실행합니다.",
+			"name": "생산"
+		},
+		"purchasing": {
+			"description": "공급업체에 발주하고 도착한 물품을 입고합니다.",
+			"name": "구매"
+		},
+		"quality": {
+			"description": "품질 문제를 기록하고 시정 조치를 추적하며 계측기 교정을 관리합니다.",
+			"name": "품질",
+			"preview": {
+				"actions": "시정 및 예방 조치를 계획하고 효과를 확인합니다.",
+				"gauges": "자산 대장에서 계측기 교정과 만료일을 추적합니다.",
+				"issues": "품질 문제를 심각도, 원인, 영향받는 작업과 함께 기록합니다."
+			}
+		},
+		"sales": {
+			"description": "고객용 견적과 판매 주문을 관리합니다.",
+			"name": "판매"
+		},
+		"scheduling": {
+			"description": "작업장별 타임라인으로 생산 능력에 맞춰 생산을 계획합니다.",
+			"name": "일정 계획"
+		},
+		"service": {
+			"description": "고객 현장 장비에 대한 서비스 요청을 처리합니다.",
+			"name": "서비스"
+		},
+		"settings": {
+			"cancel": "취소",
+			"emptyDescription": "이 버전에는 선택형 앱이 없습니다.",
+			"loadError": "앱을 불러오지 못했습니다.",
+			"off": "꺼짐",
+			"offConfirmDescription": "이 워크스페이스의 모든 사람에게서 사라지고 해당 페이지에 접근할 수 없게 됩니다. 아무것도 삭제되지 않으므로 다시 켜면 모든 내용이 그대로 있습니다.",
+			"offConfirmTitle": "{{app}}을(를) 끌까요?",
+			"on": "켜짐",
+			"requiresFirst": "먼저 {{apps}}을(를) 켜세요.",
+			"turnOff": "끄기",
+			"inUse": "지금은 이 모듈을 끌 수 없습니다",
+			"readOnly": "워크스페이스 관리자만 변경할 수 있습니다.",
+			"requiredBy": "먼저 {{apps}}을(를) 끄세요. 이 모듈이 필요합니다.",
+			"switchFailed": "모듈을 전환하지 못했습니다. 다시 시도하세요.",
+			"turnedOff": "모듈을 껐습니다",
+			"turnedOn": "모듈을 켰습니다"
+		},
+		"sites": {
+			"add": "사업장 추가",
+			"addTitle": "사업장 추가",
+			"archiveAria": "{{name}} 보관",
+			"archived": "사업장을 보관했습니다",
+			"archivedBadge": "보관됨",
+			"code": "코드",
+			"created": "사업장을 추가했습니다",
+			"delete": "삭제",
+			"deleteAria": "{{name}} 삭제",
+			"deleted": "사업장을 삭제했습니다",
+			"deleteDescription": "기록이 아직 참조하는 사업장은 삭제할 수 없습니다. 대신 보관하세요.",
+			"deleteFailed": "사업장을 삭제하지 못했습니다. 다시 시도하세요.",
+			"deleteTitle": "{{name}}을(를) 삭제할까요?",
+			"description": "작업이 이루어지는 공장, 창고, 사무실입니다. 앱은 사업장을 사용해 위치를 나타냅니다.",
+			"editAria": "{{name}} 편집",
+			"editTitle": "사업장 편집",
+			"emptyDescription": "첫 공장, 창고 또는 사무실을 추가하세요.",
+			"emptyTitle": "아직 사업장이 없습니다",
+			"formDescription": "짧은 코드와 이름을 입력하세요. 시간대에 따라 사업장의 하루가 시작되는 시각이 정해집니다.",
+			"inUse": "기록이 아직 이 사업장을 사용합니다. 대신 보관하세요.",
+			"invalid": "코드, 시간대, 위치를 확인하세요.",
+			"listDescription": "더 이상 사용하지 않는 사업장은 보관하세요. 이를 참조하는 기록에는 그대로 남습니다.",
+			"listTitle": "사업장",
+			"loadError": "사업장을 불러오지 못했습니다.",
+			"location": "자산 대장의 위치",
+			"locationHint": "선택 사항입니다. 사업장을 최상위 위치에 연결합니다.",
+			"name": "이름",
+			"noDetails": "시간대 또는 위치 없음",
+			"noLocation": "위치 없음",
+			"readOnly": "워크스페이스 관리자만 사업장을 변경할 수 있습니다.",
+			"restoreAria": "{{name}} 복원",
+			"restored": "사업장을 복원했습니다",
+			"save": "저장",
+			"saved": "사업장을 저장했습니다",
+			"saveFailed": "사업장을 저장하지 못했습니다. 다시 시도하세요.",
+			"showArchived": "보관된 항목 표시",
+			"taken": "다른 사업장이 이미 이 코드 또는 위치를 사용합니다.",
+			"timezone": "시간대",
+			"timezonePlaceholder": "예: Asia/Seoul",
+			"title": "사업장",
+			"unknownLocation": "볼 수 없는 위치"
+		},
+		"units": {
+			"activeAria": "{{unit}} 사용",
+			"add": "단위 추가",
+			"addConversion": "환산 추가",
+			"addConversionTitle": "환산 추가",
+			"addTitle": "단위 추가",
+			"code": "코드",
+			"conversionFormDescription": "첫 번째 단위 1개가 두 번째 단위 몇 개에 해당하는지 입력하세요.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "환산은 양방향으로 적용되며 같은 양을 측정하는 단위를 거쳐 연쇄적으로 적용됩니다.",
+			"conversionsEmpty": "아직 환산이 없습니다",
+			"conversionsTitle": "환산",
+			"created": "단위를 추가했습니다",
+			"custom": "사용자 정의",
+			"decimals": "소수 자릿수",
+			"decimalsHint": "0부터 6까지.",
+			"decimalsValue_other": "소수점 {{count}}자리",
+			"delete": "삭제",
+			"deleteAria": "{{unit}} 삭제",
+			"deleteConversionAria": "{{conversion}} 삭제",
+			"deleteConversionDescription": "이미 기록된 수량은 값이 유지됩니다.",
+			"deleteConversionTitle": "{{conversion}}을(를) 삭제할까요?",
+			"deleted": "삭제했습니다",
+			"deleteFailed": "삭제하지 못했습니다. 다시 시도하세요.",
+			"deleteUnitDescription": "해당 환산도 함께 삭제됩니다. 기록이 아직 사용하는 단위는 삭제할 수 없으니 대신 끄세요.",
+			"deleteUnitTitle": "{{unit}}을(를) 삭제할까요?",
+			"description": "수량을 세는 단위와 환산 방법입니다. 수량은 소수점 여섯 자리까지 유지됩니다.",
+			"dimension": {
+				"area": "면적",
+				"count": "개수",
+				"length": "길이",
+				"mass": "질량",
+				"time": "시간",
+				"volume": "부피"
+			},
+			"dimensionLabel": "측정 대상",
+			"editAria": "{{unit}} 편집",
+			"editConversionAria": "{{conversion}} 편집",
+			"editConversionTitle": "환산 편집",
+			"editTitle": "단위 편집",
+			"emptyTitle": "아직 단위가 없습니다",
+			"factor": "환산 계수",
+			"factorHint": "0보다 큰 숫자로, 소수점 12자리까지 입력할 수 있습니다.",
+			"formDescription": "짧은 코드, 이름, 측정 대상, 허용되는 소수 자릿수를 입력하세요.",
+			"from": "변환 전",
+			"imperial": "야드파운드법",
+			"inUse": "기록이 아직 이 단위를 사용합니다. 대신 끄세요.",
+			"invalid": "값을 확인하세요. 환산에는 같은 양을 측정하는 두 단위와 0보다 큰 계수가 필요합니다.",
+			"listDescription": "꺼진 단위는 선택 목록에서 숨겨지며, 이를 사용하는 기록에는 그대로 남습니다.",
+			"listTitle": "단위",
+			"loadError": "단위를 불러오지 못했습니다.",
+			"metric": "미터법",
+			"mixed": "혼합",
+			"name": "이름",
+			"pickUnit": "단위 선택",
+			"readOnly": "워크스페이스 관리자만 단위를 변경할 수 있습니다.",
+			"save": "저장",
+			"saved": "저장했습니다",
+			"saveFailed": "변경 사항을 저장하지 못했습니다. 다시 시도하세요.",
+			"standard": {
+				"box": "상자",
+				"centimetre": "센티미터",
+				"cubicFoot": "세제곱피트",
+				"cubicMetre": "세제곱미터",
+				"day": "일",
+				"dozen": "다스",
+				"each": "개",
+				"foot": "피트",
+				"gallon": "갤런(미국)",
+				"gram": "그램",
+				"hour": "시간",
+				"inch": "인치",
+				"kilogram": "킬로그램",
+				"kilometre": "킬로미터",
+				"litre": "리터",
+				"metre": "미터",
+				"millilitre": "밀리리터",
+				"millimetre": "밀리미터",
+				"minute": "분",
+				"ounce": "온스",
+				"pair": "쌍",
+				"pound": "파운드",
+				"roll": "롤",
+				"second": "초",
+				"set": "세트",
+				"squareFoot": "제곱피트",
+				"squareMetre": "제곱미터",
+				"tonne": "톤",
+				"yard": "야드"
+			},
+			"systemChanged": "측정 체계를 변경했습니다",
+			"systemDescription": "미터법 또는 야드파운드법 표준 단위를 켭니다. 개수와 시간 단위는 계속 켜져 있으며 직접 만든 단위는 바뀌지 않습니다.",
+			"systemLabel": "표준 단위",
+			"systemTitle": "측정 체계",
+			"taken": "해당 코드나 환산이 이미 있습니다.",
+			"title": "단위",
+			"to": "변환 후"
+		},
+		"modules": {
+			"askAdmin": "관리자에게 켜 달라고 요청하세요.",
+			"description": "모듈은 품질이나 정비 같은 영역 전체를 사용할 수 있는 모든 사람의 사이드바에 추가합니다. 내 사이드바에서는 개별적으로 숨길 수도 있습니다.",
+			"settings": "설정",
+			"settingsDescription": "이 옵션은 이 워크스페이스의 모든 사람에게 적용됩니다.",
+			"settingsTitle": "{{app}} 설정",
+			"title": "모듈",
+			"turnOn": "워크스페이스에서 켜기"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "청구 가능",
+			"value": "청구 가능 금액"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "{{kind}} 금액을 입력하세요(예: 1250.00).",
+			"description": "총액을 정하고, 원하면 비용 유형별로도 정하세요. 필드를 비워 두면 값이 지워집니다.",
+			"edit": "예산 편집",
+			"hours": "시간 예산",
+			"hoursInvalid": "시간을 숫자로 입력하세요(예: 120).",
+			"meterLabel": "사용한 예산",
+			"none": "예산 없음",
+			"over": "{{percent}}% (예산 초과)",
+			"overText": "예산 초과: 예산의 {{percent}}퍼센트 사용",
+			"save": "예산 저장",
+			"saved": "예산을 저장했습니다",
+			"saveError": "예산을 저장하지 못했습니다",
+			"title": "프로젝트 예산",
+			"total": "합계",
+			"used": "{{percent}}% 사용",
+			"usedText": "예산의 {{percent}}퍼센트 사용"
+		},
+		"expenseForm": {
+			"amount": "금액 ({{currency}})",
+			"amountInvalid": "0보다 큰 금액을 입력하세요(예: 42.50).",
+			"date": "날짜",
+			"description": "승인을 기다린 뒤 해당 날짜에 프로젝트 비용에 반영됩니다.",
+			"error": "경비를 제출하지 못했습니다",
+			"kind": "유형",
+			"project": "프로젝트",
+			"projectPlaceholder": "프로젝트 선택",
+			"projectRequired": "프로젝트를 선택하세요.",
+			"submit": "경비 제출",
+			"submitted": "경비를 제출했습니다",
+			"title": "경비 추가",
+			"what": "어떤 용도였나요?",
+			"whatPlaceholder": "예: 교체용 베어링"
+		},
+		"expenses": {
+			"add": "경비 추가",
+			"allStatuses": "모든 상태",
+			"approve": "승인",
+			"approved": "경비를 승인하고 프로젝트 비용에 추가했습니다",
+			"decideError": "경비를 업데이트하지 못했습니다",
+			"emptyDescription": "프로젝트에 제출된 경비가 여기에 표시됩니다.",
+			"emptyFiltered": "이 필터와 일치하는 경비가 없습니다.",
+			"emptyTitle": "경비 없음",
+			"everyone": "모든 사람",
+			"listLabel": "경비",
+			"mine": "내 경비",
+			"note": "메모(선택 사항)",
+			"noteShown": "메모: {{note}}",
+			"reject": "반려",
+			"rejectDescription": "이 경비는 프로젝트 비용에 추가되지 않습니다. 제출한 사람이 메모를 볼 수 있습니다.",
+			"rejected": "경비를 반려했습니다",
+			"rejectTitle": "\"{{description}}\"을(를) 반려할까요?",
+			"scope": "누구의 경비",
+			"statusFilter": "상태로 필터링",
+			"void": "무효 처리",
+			"voidDescription": "역분개 행이 프로젝트 비용에서 이 경비를 다시 빼냅니다. 원래 행은 원장에 남습니다.",
+			"voided": "경비를 무효 처리했습니다. 프로젝트 비용에 역분개가 추가되었습니다.",
+			"voidTitle": "\"{{description}}\"을(를) 무효 처리할까요?",
+			"withdraw": "철회",
+			"withdrawn": "경비를 철회했습니다"
+		},
+		"expenseStatus": {
+			"approved": "승인됨",
+			"rejected": "반려됨",
+			"submitted": "대기 중",
+			"voided": "무효",
+			"withdrawn": "철회됨"
+		},
+		"exports": {
+			"advanceLock": "내보낸 비용 잠그기",
+			"detail": "상세(비용당 한 줄)",
+			"done": "내보내기를 다운로드했습니다",
+			"emptyDescription": "실행한 내보내기가 실행한 사람과 함께 여기에 표시됩니다.",
+			"emptyTitle": "아직 내보내기가 없습니다",
+			"error": "비용을 내보내지 못했습니다",
+			"format": "형식",
+			"from": "시작",
+			"history": "이전 내보내기",
+			"historyLabel": "이전 내보내기",
+			"locked": "{{date}}까지 잠김",
+			"lockHint": "잠그면 잠금일이 기간의 마지막 날로 설정되어 내보낸 비용이 더 이상 바뀌지 않습니다.",
+			"lockHintCurrent": "비용은 {{date}}까지 잠겨 있습니다. 잠그면 잠금일이 기간의 마지막 날로 이동합니다.",
+			"range": "{{from}} ~ {{to}}",
+			"rangeInvalid": "기간의 종료일은 시작일보다 앞설 수 없습니다.",
+			"rows_other": "{{count}}행",
+			"run": "CSV 내보내기",
+			"summary": "요약(일자 및 유형별)",
+			"to": "종료",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "이전 멤버",
+		"hold": {
+			"badge": "보류 중",
+			"banner": "{{date}}부터 보류 중입니다.",
+			"description": "보류 중인 프로젝트에는 새 시간을 기록할 수 없습니다. 그 밖의 기능은 모두 계속 작동합니다.",
+			"error": "보류 상태를 변경하지 못했습니다",
+			"held": "프로젝트를 보류했습니다",
+			"hold": "보류",
+			"isHeld": "{{date}}부터 보류 중",
+			"notHeld": "작업 진행 중",
+			"noTime": "새 시간을 기록할 수 없습니다.",
+			"noTimeAfter": "보류 중에는 새 타이머와 보류 시작 이후에 끝나는 시간 기록이 거부됩니다.",
+			"reasonPlaceholder": "작업을 중단하는 이유는 무엇인가요? (선택 사항)",
+			"reasonShown": "사유: {{reason}}",
+			"resume": "재개",
+			"resumed": "프로젝트를 재개했습니다",
+			"timeRefused": "이 프로젝트는 보류 중이므로 새 시간을 기록할 수 없습니다.",
+			"title": "보류",
+			"confirmDescription": "보류 중에는 프로젝트에 새 시간을 기록할 수 없습니다. 타이머를 시작할 수 없고 현재 이후에 끝나는 시간은 거부됩니다. 작업, 댓글 등 나머지 기능은 모두 그대로 사용할 수 있습니다. 언제든지 재개할 수 있습니다.",
+			"confirmTitle": "{{name}}을(를) 보류하시겠습니까?",
+			"reasonOptional": "사유(선택 사항)"
+		},
+		"kinds": {
+			"expense": "경비",
+			"labour": "노무비",
+			"material": "재료비"
+		},
+		"ledger": {
+			"emptyDescription": "단가가 적용된 시간과 승인된 경비가 여기에 표시됩니다.",
+			"emptyTitle": "아직 비용이 없습니다",
+			"hint": "행은 수정되지 않습니다. 정정하면 역분개와 새 행이 추가되므로 이력이 완전하게 유지됩니다.",
+			"hours": "{{hours}}시간",
+			"next": "다음",
+			"page": "{{total}}개 중 {{from}}–{{to}}",
+			"previous": "이전",
+			"reversal": "역분개",
+			"reversed": "역분개됨",
+			"title": "비용 원장"
+		},
+		"lock": {
+			"timeRefused": "해당 날짜는 원가 계산이 잠겨 있어 시간을 변경할 수 없습니다."
+		},
+		"lockWarnings": {
+			"pendingExpenses_other": "{{date}} 이전 날짜의 경비 {{count}}건이 아직 결정을 기다리고 있습니다. 잠근 뒤에는 반려하거나 철회만 할 수 있습니다.",
+			"runningTimers_other": "{{date}} 이전에 시작된 타이머 {{count}}개가 아직 실행 중입니다. 타이머가 멈추면 시간은 보존되지만 비용은 계산되지 않습니다."
+		},
+		"noAccess": {
+			"description": "내 역할에 비용 권한이 없습니다. 필요하면 워크스페이스 관리자에게 요청하세요.",
+			"title": "원가 접근 권한 없음"
+		},
+		"project": {
+			"actual": "실적",
+			"back": "원가로 돌아가기",
+			"billable": "청구 가능",
+			"budget": "예산",
+			"byKind": "유형별",
+			"byMonth": "월별",
+			"byPerson": "사람별",
+			"byTask": "작업별",
+			"hours": "시간",
+			"kind": "유형",
+			"month": "월",
+			"noTask": "작업 없음",
+			"nothingYet": "아직 없습니다.",
+			"overview": "예산 및 실적",
+			"person": "사람",
+			"task": "작업",
+			"title": "비용: {{name}}",
+			"unavailableDescription": "이 프로젝트가 없거나 비용을 볼 수 없습니다.",
+			"unavailableTitle": "프로젝트를 사용할 수 없음",
+			"unpriced": "기록된 시간 중 {{hours}}시간은 비용이 없습니다. 원가가 꺼져 있을 때 기록되었거나, 적용 중인 단가가 없었거나, 잠긴 날짜에 중지되었기 때문입니다.",
+			"hiddenTask": "볼 수 없는 프로젝트의 작업",
+			"hoursOfBudget": "{{hours}}/{{budget}}시간",
+			"priceTime": "이 시간의 비용 계산",
+			"priceTimeDone": "시간의 비용을 계산했습니다",
+			"priceTimeError": "시간의 비용을 계산하지 못했습니다. 다시 시도하세요.",
+			"priceTimeNone": "비용을 계산할 수 있는 시간이 없습니다. 해당 날짜에 적용되는 단가를 추가하거나 잠금일을 앞당기세요."
+		},
+		"projects": {
+			"actual": "실적",
+			"billable": "청구 가능",
+			"budget": "예산",
+			"caption": "예산과 실제 비용이 표시된 프로젝트",
+			"emptyDescription": "볼 수 있는 프로젝트가 비용과 함께 여기에 표시됩니다.",
+			"emptyTitle": "아직 프로젝트가 없습니다",
+			"project": "프로젝트",
+			"used": "사용률"
+		},
+		"rateForm": {
+			"add": "단가 추가",
+			"added": "단가를 추가했습니다",
+			"addTitle": "단가 추가",
+			"amount": "시간당 ({{currency}})",
+			"amountInvalid": "시간당 금액을 입력하세요(예: 45.00).",
+			"appliesTo": "적용 대상",
+			"choose": "선택…",
+			"description": "시작일부터 적용되는 시간당 단가입니다. 단가가 바뀌면 새 단가를 추가하세요. 지난 작업은 해당 날짜의 단가를 유지합니다.",
+			"editTitle": "단가 편집",
+			"endBeforeStart": "종료일은 시작일보다 앞설 수 없습니다.",
+			"error": "단가를 저장하지 못했습니다",
+			"from": "시작일",
+			"kind": "단가",
+			"note": "메모(선택 사항)",
+			"person": "사람",
+			"role": "역할",
+			"save": "저장",
+			"saved": "단가를 저장했습니다",
+			"subjectRequired": "단가를 적용할 대상을 선택하세요.",
+			"to": "종료일(선택 사항)",
+			"usedHint": "이 단가로 이미 비용이 계산된 작업이 있어 금액과 시작일은 바꿀 수 없습니다. 종료일을 정하면 새 단가가 이어서 적용됩니다."
+		},
+		"rateKinds": {
+			"bill": "청구 단가",
+			"labour": "원가 단가",
+			"machine": "설비 단가",
+			"overhead": "간접비 단가"
+		},
+		"rates": {
+			"add": "단가 추가",
+			"delete": "{{name}}의 단가 삭제",
+			"deleted": "단가를 삭제했습니다",
+			"deleteDescription": "비용 계산에 사용되지 않은 단가만 삭제할 수 있습니다.",
+			"deleteError": "단가를 삭제하지 못했습니다",
+			"deleteTitle": "이 단가를 삭제할까요?",
+			"edit": "{{name}}의 단가 편집",
+			"emptyDescription": "워크스페이스 기본 단가나 역할별, 사람별 단가를 추가하세요. 그때부터 기록된 시간의 비용이 계산됩니다.",
+			"emptyTitle": "아직 단가가 없습니다",
+			"from": "{{from}}부터",
+			"listLabel": "단가",
+			"perHour": "{{amount}} / 시간",
+			"precedence": "시간은 작업한 날 적용 중인 단가로 계산됩니다. 사람의 단가가 우선이며, 없으면 역할의 단가, 그다음 워크스페이스 기본 단가가 적용됩니다.",
+			"range": "{{from}} ~ {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "사용 중"
+		},
+		"rateSubjects": {
+			"default": "워크스페이스 기본값",
+			"member": "사람",
+			"role": "역할",
+			"workCenter": "작업장"
+		},
+		"settings": {
+			"currency": "통화",
+			"currencyHint": "USD나 EUR 같은 세 글자 코드입니다. 비용이 기록된 후에는 변경할 수 없습니다.",
+			"currencyLocked": "비용이 이 통화로 기록되어 있어 변경할 수 없습니다.",
+			"defaultBillable": "새 시간 기록을 청구 가능으로 설정",
+			"defaultBillableHint": "각 기록에서 직접 변경할 수 있습니다.",
+			"description": "비용을 관리하는 통화, 새 시간의 청구 가능 여부, 잠금일을 설정합니다.",
+			"lockClear": "지우기",
+			"lockCleared": "잠금일을 지웠습니다",
+			"lockDate": "잠금일",
+			"lockDateCurrent": "{{date}}까지의 비용이 잠겨 있습니다.",
+			"lockDateHint": "잠금일 이전의 시간과 경비는 더 이상 변경할 수 없습니다. 타이머는 계속 중지할 수 있습니다.",
+			"lockDateNone": "잠금일 없음: 모든 날짜의 비용을 변경할 수 있습니다.",
+			"lockPreview_other": "{{date}}까지의 비용 행 {{count}}개가 잠깁니다.",
+			"lockSave": "잠금일 설정",
+			"lockSaved": "{{date}}까지의 비용을 잠갔습니다",
+			"save": "저장",
+			"saved": "원가 설정을 저장했습니다",
+			"saveError": "원가 설정을 저장하지 못했습니다",
+			"title": "원가",
+			"turnOnFirst": "설정을 변경하려면 원가 앱을 켜세요."
+		},
+		"states": {
+			"loadError": "불러오지 못했습니다.",
+			"loading": "비용을 불러오는 중",
+			"loadingShort": "…",
+			"retry": "다시 시도"
+		},
+		"tabs": {
+			"expenses": "경비",
+			"exports": "내보내기",
+			"projects": "프로젝트",
+			"rates": "단가",
+			"label": "원가 섹션",
+			"settings": "설정"
+		},
+		"task": {
+			"aria": "비용: {{total}}",
+			"hours": "시간",
+			"label": "비용",
+			"ownAndSubtasks_other": "이 작업에 {{own}}, 나머지는 하위 작업 {{count}}개에 있습니다.",
+			"unavailable": "사용할 수 없음"
+		},
+		"title": "원가"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "비활성화",
+			"edit": "편집",
+			"newPin": "새 PIN",
+			"newPinFor": "{{name}}에게 새 PIN 발급",
+			"reactivate": "다시 활성화",
+			"remove": "제거"
+		},
+		"dialog": {
+			"add": "작업자 추가",
+			"addDescription": "이 워크스페이스의 공유 기기에서 사용할 PIN을 받습니다. 이메일 주소, 비밀번호 등 다른 로그인 수단은 없습니다.",
+			"addTitle": "현장 작업자 추가",
+			"badge": "사원증 코드(선택 사항)",
+			"badgeHint": "사원증을 스캔하면 잠금 화면에서 작업자가 선택됩니다. PIN은 여전히 필요합니다.",
+			"badgePlaceholder": "사원증 코드를 스캔하거나 입력",
+			"badgeReplacePlaceholder": "새 사원증 코드를 스캔하거나 입력",
+			"badgeTaken": "이 워크스페이스에 이미 이 사원증을 가진 사람이 있습니다.",
+			"editDescription": "이름, 역할 또는 사원증을 변경합니다. PIN은 그대로 유지됩니다.",
+			"editTitle": "현장 작업자 편집",
+			"forgetBadge": "사원증 등록 해제",
+			"name": "이름",
+			"namePlaceholder": "잠금 화면에 표시될 이름",
+			"nameTaken": "이 워크스페이스에 이미 같은 이름을 가진 사람이 있습니다.",
+			"role": "역할",
+			"roleHint": "공유 기기에서는 모든 역할이 일상 작업으로 제한됩니다. 작업자는 소유자나 관리자가 될 수 없습니다.",
+			"save": "저장"
+		},
+		"list": {
+			"add": "작업자 추가",
+			"added": "{{date}} 추가됨",
+			"badgeSet": "사원증 등록됨",
+			"description": "이메일 주소 없이 이 워크스페이스의 공유 기기에서만 일하는 사람들입니다. 전달받은 PIN으로 기기 잠금을 해제하며 다른 곳에는 로그인할 수 없습니다.",
+			"emptyDescription": "이메일 주소가 없는 사람을 추가하세요. 공유 기기용 PIN만 받습니다.",
+			"emptyTitle": "아직 현장 작업자가 없습니다",
+			"loadError": "현장 작업자를 불러오지 못했습니다.",
+			"noBadge": "사원증 없음",
+			"offNote": "공유 기기가 꺼져 있어 켜기 전까지 작업자는 아무것도 잠금 해제할 수 없습니다.",
+			"title": "현장 작업자"
+		},
+		"pin": {
+			"description": "{{name}}의 PIN입니다.",
+			"done": "완료",
+			"label": "PIN",
+			"step1": "작업자에게 PIN을 직접 전달하세요.",
+			"step2": "작업자는 공유 기기에서 이름을 선택하거나 사원증을 스캔한 뒤 PIN을 입력합니다.",
+			"title": "작업자 PIN",
+			"warning": "PIN은 이번에만 표시됩니다. 분실하면 작업자에게 새 PIN을 발급하세요."
+		},
+		"pinConfirm": {
+			"confirm": "새 PIN 만들기",
+			"description": "이전 PIN은 더 이상 작동하지 않으며 잠금 해제된 모든 기기가 잠깁니다.",
+			"title": "{{name}}에게 새 PIN을 발급할까요?"
+		},
+		"removeConfirm": {
+			"confirm": "작업자 제거",
+			"description": "워크스페이스에서 나가며 잠금 해제된 모든 기기가 잠깁니다. 작업, 댓글, 시간 기록에는 이름이 남습니다. 이 작업은 되돌릴 수 없습니다.",
+			"title": "{{name}}을(를) 제거할까요?"
+		},
+		"status": {
+			"active": "활성",
+			"deactivated": "비활성"
+		},
+		"toast": {
+			"deactivated": "작업자를 비활성화했습니다",
+			"error": "변경 사항을 저장하지 못했습니다. 다시 시도하세요.",
+			"reactivated": "작업자를 다시 활성화했습니다",
+			"removed": "작업자를 제거했습니다",
+			"saved": "작업자를 저장했습니다"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "오더 등록",
+			"report": "문제 신고",
+			"scoreboard": "스코어보드"
+		},
+		"common": {
+			"cancel": "취소",
+			"delete": "삭제",
+			"edit": "편집",
+			"errorTitle": "불러오지 못했습니다",
+			"hours_other": "{{count}}시간",
+			"hoursMinutes": "{{hours}}시간 {{minutes}}분",
+			"loading": "정비 데이터를 불러오는 중",
+			"minutes_other": "{{count}}분",
+			"no": "아니요",
+			"noAccess": "이 워크스페이스에서 정비에 접근할 권한이 없습니다. 관리자에게 권한을 요청하세요.",
+			"none": "없음",
+			"retry": "다시 시도",
+			"save": "저장",
+			"yes": "예",
+			"actionsFor": "{{name}} 작업 메뉴",
+			"activate": "활성화",
+			"clearFilters": "필터 지우기",
+			"deactivate": "비활성화",
+			"deleteTitle": "{{name}}을(를) 삭제하시겠습니까?",
+			"noAccessTitle": "정비에 접근할 수 없음"
+		},
+		"detail": {
+			"actualEnd": "실제 종료",
+			"actualFailureMode": "실제 고장 모드",
+			"actualStart": "실제 시작",
+			"alsoDown": "함께 중단되는 작업장",
+			"asset": "자산",
+			"assignee": "담당자",
+			"backToOrders": "오더",
+			"backToPlans": "예방 정비 계획",
+			"backToWorkCenters": "작업장",
+			"closedHint": "이 오더는 종료되었습니다. 작업을 다시 열기 전까지는 실제 시간과 고장 모드만 변경할 수 있습니다.",
+			"delete": "오더 삭제",
+			"deleted": "오더 {{number}}을(를) 삭제했습니다",
+			"deleteDescription": "정비 세부 정보가 제거됩니다. 작업은 프로젝트에 남아 있으니 작업도 필요 없다면 그곳에서 삭제하세요. 이 오더로 중단되었던 작업장은 다시 가동 상태가 됩니다.",
+			"deleteError": "오더를 삭제하지 못했습니다. 다시 시도하세요.",
+			"deleteTitle": "오더 {{number}}을(를) 삭제할까요?",
+			"edit": "편집",
+			"editActuals": "실적 편집",
+			"editActualsTitle": "실제 시간 편집",
+			"editDescription": "제목, 담당자, 마감일, 상태는 오더의 작업에서 관리됩니다.",
+			"editTitle": "오더 편집",
+			"fromPlan": "예방 정비 계획에서 생성, 마감일 {{date}}",
+			"impact": "영향",
+			"openTask": "작업 열기",
+			"orderMissingDescription": "삭제되었거나 볼 수 없는 프로젝트에 있을 수 있습니다.",
+			"orderMissingTitle": "오더를 찾을 수 없습니다",
+			"planMissingDescription": "삭제되었거나 볼 수 없는 프로젝트에 있을 수 있습니다.",
+			"planMissingTitle": "계획을 찾을 수 없습니다",
+			"plannedEnd": "계획 종료",
+			"plannedStart": "계획 시작",
+			"saved": "오더를 저장했습니다",
+			"saveError": "오더를 저장하지 못했습니다. 다시 시도하세요.",
+			"severity": "심각도",
+			"source": "출처",
+			"status": "상태",
+			"suspectedFailureMode": "추정 고장 모드",
+			"workCenter": "작업장",
+			"workCenterMissingDescription": "삭제되었을 수 있습니다.",
+			"workCenterMissingTitle": "작업장을 찾을 수 없습니다",
+			"column": "열",
+			"dueDate": "마감일",
+			"failure": "고장",
+			"movedTo": "{{column}}(으)로 이동함",
+			"progress": "진행률",
+			"properties": "속성",
+			"statusError": "상태를 변경하지 못했습니다. 다시 시도하세요.",
+			"statusLoadError": "오더 상태를 불러오지 못했습니다.",
+			"steps": {
+				"cancel": "오더 취소",
+				"complete": "완료로 표시",
+				"reopen": "다시 열기",
+				"start": "작업 시작"
+			},
+			"times": "시간",
+			"description": "설명",
+			"setDate": "날짜 설정",
+			"task": "작업"
+		},
+		"failureModes": {
+			"add": "추가",
+			"deleted": "{{name}}을(를) 삭제했습니다",
+			"deleteError": "고장 모드를 삭제하지 못했습니다. 다시 시도하세요.",
+			"emptyDescription": "고장 모드는 무엇이 왜 고장 났는지 기록하여 KPI에서 가장 자주 발생하는 고장을 보여 줍니다.",
+			"emptyTitle": "아직 고장 모드가 없습니다",
+			"inactive": "비활성",
+			"newLabel": "새 고장 모드",
+			"placeholder": "예: 베어링 마모",
+			"saveError": "고장 모드를 저장하지 못했습니다. 다시 시도하세요.",
+			"type": "유형",
+			"deleteDescription": "어떤 오더에도 기록되지 않은 고장 모드만 삭제할 수 있습니다. 사용 중인 항목은 남으므로 대신 비활성화하세요."
+		},
+		"failureModeType": {
+			"maintenance": "정비",
+			"operations": "운영",
+			"other": "기타",
+			"quality": "품질"
+		},
+		"frequency": {
+			"daily": "매일",
+			"monthly": "매월",
+			"quarterly": "분기별",
+			"weekly": "매주",
+			"yearly": "매년"
+		},
+		"impact": {
+			"down": "가동 중단",
+			"impact": "영향 있는 가동",
+			"none": "영향 없음",
+			"planned": "계획 정지"
+		},
+		"import": {
+			"check": "파일 확인",
+			"description": "먼저 파일을 확인하세요. 가져오기 전까지는 아무것도 저장되지 않습니다. 행은 이름으로 기존 작업장과 매칭되며, 모든 행을 가져오거나 하나도 가져오지 않습니다.",
+			"done": "가져옴: 신규 {{created}}개, 업데이트 {{updated}}개",
+			"error": "파일을 읽지 못했습니다. 다시 시도하세요.",
+			"file": "CSV 파일",
+			"preview": "준비 완료: 신규 {{created}}개, 업데이트 {{updated}}개.",
+			"problems": "다음 행을 수정하고 다시 확인하세요:",
+			"row": "{{row}}행: {{message}}",
+			"run": "가져오기",
+			"title": "작업장 가져오기",
+			"tooBig": "파일이 1MB보다 큽니다.",
+			"columns": "열: {{columns}}. 공정이 여러 개이면 |로 구분합니다.",
+			"ignoredColumns": "다음 열은 일치하는 항목이 없어 가져오지 않습니다: {{columns}}.",
+			"ignoredTitle": "일부 열은 건너뜁니다"
+		},
+		"kpis": {
+			"downNow": "중단된 작업장",
+			"dueSoon": "이번 주 마감",
+			"dueToday": "오늘 마감",
+			"failureModes": "고장 모드",
+			"failures": "고장",
+			"footnote": "중단 시간은 영향이 ‘가동 중단’인 오더 때문에 작업장이 멈춰 있던 시간이며, 겹치는 오더는 한 번만 셉니다. 수리 시간은 작업 시작(또는 오더 등록)부터 완료까지의 시간입니다. 평균 고장 간격은 생산 시간이 있어야 계산할 수 있어 아직 표시되지 않습니다.",
+			"from": "시작",
+			"mttr": "평균 수리 시간",
+			"noFailureModes": "이 기간에 기록된 고장 모드가 없습니다.",
+			"noFailures": "이 기간에 고장이 없습니다.",
+			"openOrders": "미결 오더",
+			"overdue": "기한 초과",
+			"period": "{{from}} ~ {{to}}",
+			"periodColumn": "기간",
+			"previous": "이전: {{value}}",
+			"repairs": "수리",
+			"to": "종료",
+			"trend": "기간별 고장 추이",
+			"worstAssets": "자산별 고장 상위",
+			"worstWorkCenters": "작업장별 고장 상위",
+			"allWorkCenters": "모든 작업장",
+			"downtime": "중단 시간",
+			"noDowntime": "이 기간에 중단 시간이 없습니다.",
+			"worstDowntime": "작업장별 중단 시간 상위"
+		},
+		"orderForm": {
+			"asset": "자산",
+			"chooseProject": "프로젝트 선택",
+			"description": "선택한 프로젝트에 정비 세부 정보가 포함된 작업을 만듭니다.",
+			"details": "세부 정보",
+			"downNeedsTarget": "중단된 작업장 또는 자산을 선택하세요.",
+			"impact": "영향",
+			"pickProject": "오더를 넣을 프로젝트를 선택하세요.",
+			"priority": "우선순위",
+			"priorityAuto": "자동(중단 시 긴급)",
+			"project": "프로젝트",
+			"raised": "오더 {{number}}을(를) 등록했습니다",
+			"saveError": "오더를 등록하지 못했습니다. 다시 시도하세요.",
+			"submit": "오더 등록",
+			"suspectedFailureMode": "추정 고장 모드",
+			"title": "정비 오더 등록",
+			"what": "무엇이 문제인가요?",
+			"whatPlaceholder": "예: 프레스 유압 누유",
+			"workCenter": "작업장"
+		},
+		"orders": {
+			"anySource": "모든 출처",
+			"emptyDescription": "수리가 필요할 때 오더를 등록하거나 예방 정비 계획이 자동으로 만들도록 하세요.",
+			"emptyTitle": "미결 오더 없음",
+			"filterActive": "진행 중",
+			"filterAll": "전체",
+			"filterClosed": "종료됨",
+			"fromFloor": "현장 신고",
+			"noMatchDescription": "다른 검색어나 필터를 사용해 보세요.",
+			"noMatchTitle": "일치하는 오더가 없습니다",
+			"search": "오더 검색",
+			"sourceFilter": "출처",
+			"statusFilter": "상태",
+			"truncated": "최신 오더만 표시합니다. 이전 오더를 보려면 검색 범위를 좁히세요.",
+			"unassigned": "미배정",
+			"mine": "나에게 할당됨",
+			"overdue": "기한 초과"
+		},
+		"permissions": {
+			"maintenance": "정비",
+			"workCenter": "정비: 작업장"
+		},
+		"planForm": {
+			"addTitle": "예방 정비 계획 추가",
+			"assignee": "담당자",
+			"checklist": "점검 체크리스트",
+			"created": "계획을 만들었습니다",
+			"description": "선택한 프로젝트에 마감일마다 오더를 하나씩 만들며, 같은 날짜에 중복으로 만들지 않습니다.",
+			"editTitle": "예방 정비 계획 편집",
+			"estimatedMinutes": "예상 시간(분)",
+			"frequency": "반복",
+			"interval": "간격",
+			"leadDays": "선행 일수",
+			"name": "이름",
+			"namePlaceholder": "예: 프레스 베어링 그리스 주입",
+			"offlineNeedsDuration": "작업장을 정지하려면 예상 시간(분)을 입력하세요.",
+			"parts": "부품",
+			"partsPlaceholder": "한 줄에 부품 하나씩",
+			"pickProject": "오더를 넣을 프로젝트를 선택하세요.",
+			"procedure": "절차",
+			"project": "프로젝트",
+			"saved": "계획을 저장했습니다",
+			"saveError": "계획을 저장하지 못했습니다. 다시 시도하세요.",
+			"skipNonWorkingDays": "휴무일 피하기",
+			"startDate": "첫 마감일",
+			"startHint": "첫 마감일을 비워 두면 오늘부터 한 간격 후에 시작합니다. 선행 일수만큼 일찍 오더가 만들어집니다.",
+			"takesOffline": "작업장을 정지시킴",
+			"weekdays": "반복 요일",
+			"nextDueDate": "다음 마감일",
+			"nextDueHint": "변경하면 일정이 옮겨지고, 이후 날짜는 이 날짜를 기준으로 정해집니다."
+		},
+		"plans": {
+			"activeFilter": "표시",
+			"add": "계획 추가",
+			"deleted": "{{name}}을(를) 삭제했습니다",
+			"deleteDescription": "계획이 더 이상 오더를 만들지 않습니다. 이미 만든 오더는 남아 있습니다.",
+			"deleteError": "계획을 삭제하지 못했습니다. 다시 시도하세요.",
+			"deleteTitle": "{{name}}을(를) 삭제할까요?",
+			"emptyDescription": "계획은 일정에 따라 마감일마다 한 번씩 정비 오더를 만들어 일상 관리가 누락되지 않게 합니다.",
+			"emptyTitle": "아직 예방 정비 계획이 없습니다",
+			"everyDays_other": "{{count}}일마다",
+			"everyMonths_other": "{{count}}개월마다",
+			"everyQuarters_other": "{{count}}분기마다",
+			"everyWeeks_other": "{{count}}주마다",
+			"everyYears_other": "{{count}}년마다",
+			"filterActive": "활성",
+			"filterPaused": "일시 중지됨",
+			"generated_other": "오더 {{count}}개를 만들었습니다",
+			"generateError": "오더를 만들지 못했습니다. 다시 시도하세요.",
+			"generateNow": "지금 마감 오더 만들기",
+			"next": "다음 오더 마감일",
+			"nextDue": "다음: {{date}}",
+			"noOrdersYet": "아직 오더가 없습니다.",
+			"noProject": "프로젝트 없음",
+			"nothingDue": "아직 마감된 항목이 없습니다",
+			"pause": "일시 중지",
+			"paused": "일시 중지됨",
+			"pausedToast": "계획을 일시 중지했습니다",
+			"recentOrders": "이 계획의 오더",
+			"resume": "재개",
+			"resumed": "계획을 재개했습니다. 일시 중지 중 놓친 회차는 건너뜁니다.",
+			"dueOn": "{{date}} 마감",
+			"filterAllPlans": "모든 계획",
+			"noMatchTitle": "일치하는 계획이 없습니다",
+			"noProcedure": "아직 작성된 절차가 없습니다.",
+			"search": "계획 검색"
+		},
+		"priority": {
+			"high": "높음",
+			"low": "낮음",
+			"medium": "보통",
+			"none": "우선순위 없음",
+			"urgent": "긴급"
+		},
+		"processes": {
+			"add": "공정 추가",
+			"addTitle": "공정 추가",
+			"bySupplier": "공급업체 수행",
+			"deleted": "{{name}}을(를) 삭제했습니다",
+			"deleteError": "공정을 삭제하지 못했습니다. 다시 시도하세요.",
+			"editTitle": "공정 편집",
+			"emptyDescription": "공정은 작업장에서 수행할 수 있는 작업의 종류를 나타냅니다.",
+			"emptyTitle": "아직 공정이 없습니다",
+			"formDescription": "작업의 종류와 이를 수행할 수 있는 작업장입니다.",
+			"inactive": "비활성",
+			"name": "이름",
+			"noWorkCenters": "아직 활성 작업장이 없습니다.",
+			"outsideHint": "외주 공정은 공급업체가 수행하며 작업장에서 진행되지 않습니다.",
+			"saved": "공정을 저장했습니다",
+			"saveError": "공정을 저장하지 못했습니다. 다시 시도하세요.",
+			"type": "유형",
+			"workCenterCount_other": "작업장 {{count}}개",
+			"workCenters": "수행하는 작업장",
+			"deleteDescription": "이 공정을 수행하는 작업장의 목록에서 제거됩니다. 이 작업은 되돌릴 수 없습니다."
+		},
+		"processType": {
+			"assembly": "조립",
+			"inspection": "검사",
+			"outside": "외주(공급업체)",
+			"process": "가공"
+		},
+		"request": {
+			"another": "추가 신고",
+			"downNo": "아니요, 아직 가동 중입니다",
+			"downYes": "예, 멈췄습니다",
+			"error": "신고를 보내지 못했습니다. 다시 시도하세요.",
+			"isDown": "멈췄나요?",
+			"noAccessDescription": "정비 오더를 등록할 권한을 관리자에게 요청하세요.",
+			"noAccessTitle": "여기에서 문제를 신고할 수 없습니다",
+			"offDescription": "관리자가 정비 설정에서 프로젝트를 선택하면 켤 수 있습니다.",
+			"offTitle": "현장 신고가 꺼져 있습니다",
+			"send": "신고 보내기",
+			"sentDescription": "정비팀이 신고를 받았습니다.",
+			"sentDown": "정비팀이 신고를 받았으며 작업장이 중단 상태로 표시됩니다.",
+			"sentTitle": "{{number}}(으)로 신고됨",
+			"title": "문제 신고",
+			"view": "오더 보기",
+			"what": "무엇이 문제인가요?",
+			"where": "어디인가요?",
+			"intro": "무엇이 문제인지 정비팀에 알려 주세요. 바로 확인합니다.",
+			"optional": "추가 정보(선택 사항)"
+		},
+		"scoreboard": {
+			"alert": "조치 필요",
+			"downSince": "{{time}}부터 중단",
+			"emptyDescription": "활성 작업장을 추가하면 여기에 표시됩니다.",
+			"emptyTitle": "표시할 작업장이 없습니다",
+			"good": "정상",
+			"lastDone": "최근 완료: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "아직 완료된 항목이 없습니다",
+			"title": "정비 스코어보드",
+			"unplanned": "고장(30일)",
+			"updated": "{{time}} 업데이트",
+			"exitFullScreen": "전체 화면 종료",
+			"fullScreen": "전체 화면",
+			"lastDoneNoName": "최근 완료: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "현장 신고용 프로젝트",
+			"requestProjectHint": "현장에서 신고한 문제는 이 프로젝트의 오더가 됩니다. 현장 신고를 끄려면 없음을 선택하세요.",
+			"requestsOff": "현장 신고가 꺼져 있습니다",
+			"requestsOffOption": "없음(현장 신고 끔)",
+			"requestsOn": "현장 신고가 이 프로젝트로 전달됩니다",
+			"saveError": "설정을 저장하지 못했습니다. 다시 시도하세요.",
+			"floorLinkHint": "현장 인원에게 이 페이지를 공유하세요:",
+			"floorReports": "현장 신고",
+			"floorReportsOff": "끔",
+			"floorReportsOn": "켬"
+		},
+		"severity": {
+			"oem_required": "제조사 필요",
+			"operator_performed": "작업자 조치 가능",
+			"preventive": "예방",
+			"support_required": "정비팀 필요"
+		},
+		"source": {
+			"quality": "품질에서",
+			"reactive": "사후",
+			"scheduled": "예방"
+		},
+		"status": {
+			"assigned": "배정됨",
+			"cancelled": "취소됨",
+			"completed": "완료됨",
+			"in_progress": "진행 중",
+			"open": "미결"
+		},
+		"summary": {
+			"mttr": "평균 수리 시간(90일)",
+			"next": "다음 예방 정비 오더",
+			"noOpenOrders": "미결 오더가 없습니다.",
+			"openOrders": "미결 오더",
+			"loadError": "이 자산의 정비 정보를 불러오지 못했습니다.",
+			"title": "정비",
+			"closedOrders": "최근 종료된 오더",
+			"downtime": "중단 시간(90일)"
+		},
+		"tabs": {
+			"failureModes": "고장 모드",
+			"kpis": "KPI",
+			"orders": "오더",
+			"plans": "예방 정비 계획",
+			"processes": "공정",
+			"settings": "설정",
+			"workCenters": "작업장",
+			"label": "정비 섹션"
+		},
+		"timeUnit": {
+			"hours": "시간",
+			"minutes": "분"
+		},
+		"title": "정비",
+		"workCenters": {
+			"activated": "{{name}}을(를) 다시 활성화했습니다",
+			"activeFilter": "표시",
+			"add": "작업장 추가",
+			"added": "작업장을 추가했습니다",
+			"addTitle": "작업장 추가",
+			"alwaysOn": "24시간 가동",
+			"alwaysOnBadge": "24시간",
+			"deactivated": "{{name}}을(를) 비활성화했습니다",
+			"deleted": "{{name}}을(를) 삭제했습니다",
+			"deleteError": "작업장을 삭제하지 못했습니다. 다시 시도하세요.",
+			"department": "부서",
+			"down": "중단",
+			"editTitle": "작업장 편집",
+			"emptyDescription": "작업이 이루어지는 설비와 셀을 추가하거나 CSV 파일에서 가져오세요.",
+			"emptyTitle": "아직 작업장이 없습니다",
+			"export": "CSV 내보내기",
+			"exportError": "작업장을 내보내지 못했습니다. 다시 시도하세요.",
+			"filterActive": "활성",
+			"filterAll": "전체",
+			"filterInactive": "비활성",
+			"formDescription": "설비, 셀, 라인처럼 작업이 이루어지는 곳입니다. 단가는 원가에서 관리합니다.",
+			"import": "CSV 가져오기",
+			"inactive": "비활성",
+			"inUse": "{{name}}이(가) 아직 사용 중입니다",
+			"inUseDescription": "{{references}}에서 사용 중입니다. 대신 비활성화하세요.",
+			"machine": "설비(자산)",
+			"machineHint": "이 작업장에 해당하는 자산입니다. 자산당 작업장은 하나입니다.",
+			"name": "이름",
+			"noMatchDescription": "다른 검색어나 필터를 사용해 보세요.",
+			"noMatchTitle": "일치하는 작업장이 없습니다",
+			"noProcesses": "아직 공정이 없습니다. 공정 탭에서 추가하세요.",
+			"notes": "메모",
+			"processes": "수행 가능한 공정",
+			"refOrders_other": "오더 {{count}}개",
+			"refPlans_other": "계획 {{count}}개",
+			"refProcesses_other": "공정 {{count}}개",
+			"saved": "작업장을 저장했습니다",
+			"saveError": "작업장을 저장하지 못했습니다. 다시 시도하세요.",
+			"search": "작업장 검색",
+			"timeUnit": "기본 시간 단위",
+			"up": "가동 중",
+			"deleteDescription": "어떤 오더나 계획에도 사용되지 않는 작업장만 삭제할 수 있습니다. 사용 중인 작업장은 남으므로 대신 비활성화하세요.",
+			"refRoutings_other": "라우팅 {{count}}개"
+		},
+		"task": {
+			"loadError": "정비 오더를 불러오지 못했습니다.",
+			"title": "정비 오더"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "정비 오더를 등록했습니다",
+				"orderDeleted": "정비 오더를 삭제했습니다",
+				"orderStatusChanged": "정비 오더의 상태를 변경했습니다",
+				"orderUpdated": "정비 오더를 변경했습니다"
+			},
+			"categories": {
+				"maintenance": "정비"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "소통",
+			"containment": "봉쇄 조치",
+			"correction": "수정",
+			"corrective": "시정 조치",
+			"preventive": "예방 조치",
+			"root_cause": "근본 원인",
+			"verification": "검증"
+		},
+		"actions": {
+			"add": "조치 추가",
+			"done": "완료",
+			"due": "마감일 {{date}}",
+			"empty": "아직 조치가 없습니다. 먼저 봉쇄 조치를 추가한 다음 수정, 근본 원인, 시정 조치를 추가하세요.",
+			"kind": "유형",
+			"kindAll": "모든 유형",
+			"kindFilter": "유형",
+			"kindOf": "{{title}}의 유형",
+			"listEmptyDescription": "조치는 NCR 작업의 하위 작업으로, 봉쇄, 수정, 시정 또는 예방 작업으로 분류됩니다.",
+			"listEmptyTitle": "여기에 조치가 없습니다",
+			"newTitle": "새 조치",
+			"open": "미결",
+			"remove": "조치에서 {{title}} 제거",
+			"stateDone": "완료",
+			"stateFilter": "상태",
+			"stateOpen": "미결",
+			"title": "조치",
+			"titlePlaceholder": "해야 할 일",
+			"overdue": "{{date}}부터 기한 초과",
+			"stateAll": "모든 조치",
+			"assigneeAll": "모든 사람",
+			"assigneeFilter": "담당자",
+			"assigneeMe": "나에게 할당됨",
+			"cancelled": "취소됨",
+			"noOwner": "담당자 없음"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "계측기 교정을 기록했습니다",
+				"dispositionSet": "NCR의 처리 방법을 정했습니다",
+				"inspectionAmended": "완료된 점검을 정정했습니다",
+				"inspectionCompleted": "점검을 완료했습니다",
+				"issueClosed": "NCR을 종결했습니다",
+				"issueCreated": "NCR을 열었습니다",
+				"issueDeleted": "NCR을 삭제했습니다",
+				"issueReopened": "NCR을 다시 열었습니다",
+				"settingsChanged": "품질 설정을 변경했습니다"
+			},
+			"categories": {
+				"inspection": "점검",
+				"quality": "품질"
+			}
+		},
+		"calibration": {
+			"addReading": "측정값 추가",
+			"asFound": "교정 전",
+			"asLeft": "교정 후",
+			"dateInvalid": "올바른 날짜와 시간을 입력하세요.",
+			"description": "기록은 작성된 그대로 보관됩니다. 정정하려면 새 기록을 추가하세요.",
+			"humidity": "습도(%)",
+			"lab": "외부 교정기관",
+			"labPlaceholder": "직접 교정했다면 비워 두세요",
+			"nominal": "공칭값",
+			"note": "메모",
+			"numberInvalid": "측정값, 온도, 습도는 숫자여야 합니다.",
+			"point": "교정점",
+			"readings": "측정값",
+			"result": "결과",
+			"save": "기록",
+			"standard": "사용한 표준기",
+			"temperature": "온도(°C)",
+			"title": "교정 기록",
+			"unit": "단위",
+			"when": "교정일",
+			"readingNumber": "측정값 {{number}}",
+			"removeReadingNumber": "측정값 {{number}} 삭제"
+		},
+		"calibrationResult": {
+			"fail": "불합격",
+			"pass": "합격"
+		},
+		"close": {
+			"beforeClosing": "종결 전 확인",
+			"blocks": "종결 전에 필요합니다.",
+			"noLines": "기록된 해당 자재가 없습니다.",
+			"noVerification": "이 워크스페이스에서는 NCR을 종결하기 전에 검증 조치가 완료되어야 합니다.",
+			"openActions": "아직 미결 조치가 있습니다.",
+			"openVerification": "검증 조치가 아직 완료되지 않았습니다.",
+			"pendingLines": "해당 자재 항목마다 처리 방법이 필요합니다.",
+			"warns": "확인 후에도 종결할 수 있습니다."
+		},
+		"containment": {
+			"contained": "봉쇄됨",
+			"not_needed": "봉쇄 불필요",
+			"uncontained": "봉쇄 안 됨"
+		},
+		"dashboard": {
+			"age0to7": "7일 이내",
+			"age31to90": "31~90일",
+			"age8to30": "8~30일",
+			"age90plus": "90일 초과",
+			"ageing": "경과 기간별 미결 NCR",
+			"bySeverity": "심각도별 미결 NCR",
+			"bySource": "출처별 미결 NCR",
+			"byType": "유형별 미결 NCR",
+			"closed": "종결",
+			"closed30": "30일 내 종결",
+			"daysToClose": "평균 종결 일수",
+			"emptyDescription": "NCR이 열리면 여기에 수치가 표시됩니다.",
+			"emptyTitle": "아직 NCR이 없습니다",
+			"gauges": "상태별 계측기",
+			"inspectionFailRate": "불합격 점검(30일)",
+			"none": "아직 항목이 없습니다.",
+			"open": "미결 NCR",
+			"opened": "발생",
+			"weekly": "주별 발생 및 종결",
+			"count": "NCR 수",
+			"inspectionsDetail": "{{completed}}건 중 {{failed}}건 불합격",
+			"weekOf": "{{date}} 주",
+			"overdueActions": "기한 초과 조치",
+			"uncontained": "봉쇄 안 됨"
+		},
+		"disposition": {
+			"concession": "특채",
+			"pending": "미결정",
+			"repair": "수리",
+			"return_to_customer": "고객 반송",
+			"return_to_supplier": "공급업체 반품",
+			"rework": "재작업",
+			"scrap": "폐기",
+			"use_as_is": "현상태 사용"
+		},
+		"fields": {
+			"noType": "유형 없음",
+			"quantity": "영향 수량",
+			"severity": "심각도",
+			"source": "출처",
+			"title": "NCR 세부 정보",
+			"type": "유형",
+			"containment": "봉쇄 조치",
+			"openTask": "NCR 작업 열기",
+			"task": "작업",
+			"assignees": "담당자",
+			"dueDate": "마감일",
+			"noDate": "날짜 없음",
+			"priority": "우선순위",
+			"status": "작업 상태"
+		},
+		"form": {
+			"create": "NCR 열기",
+			"description": "세부 정보",
+			"newDescription": "선택한 프로젝트에 작업을 열고 NCR을 연결합니다.",
+			"newTitle": "새 NCR",
+			"onTaskDescription": "이 작업에 NCR을 연결합니다.",
+			"project": "프로젝트",
+			"projectPlaceholder": "프로젝트 선택",
+			"quantityInvalid": "0 이상의 수량을 입력하세요.",
+			"title": "무엇이 문제인가요",
+			"titlePlaceholder": "예: 로트 2417의 보어 직경 공차 초과",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "해당 자재(선택 사항)",
+			"more": "필요한 조치",
+			"moreHint": "조치마다 하위 작업을 엽니다. 나중에 더 추가할 수 있습니다."
+		},
+		"gauge": {
+			"back": "모든 계측기",
+			"intervalInvalid": "1부터 3650까지의 정수 일수를 입력하세요.",
+			"lastCalibrated": "최근 교정 {{date}}",
+			"make": "계측기로 지정",
+			"neverCalibrated": "교정 이력 없음",
+			"noRecords": "아직 기록된 교정이 없습니다.",
+			"notGaugeDescription": "이 자산은 아직 교정을 추적하지 않거나 볼 수 없습니다.",
+			"notGaugeTitle": "계측기가 아님",
+			"record": "교정 기록",
+			"records": "교정 기록",
+			"remove": "교정 추적 중지",
+			"removeDescription": "자산과 교정 기록은 그대로 남습니다. 다시 계측기로 지정하면 기록이 돌아옵니다.",
+			"removeTitle": "{{number}}의 추적을 중지할까요?",
+			"role": "역할",
+			"settings": "계측기 설정",
+			"standardUsed": "표준기: {{standard}}",
+			"asset": "자산",
+			"days": "일",
+			"humidityValue": "습도 {{value}}%",
+			"intervalShort": "주기",
+			"lastCalibratedLabel": "최근 교정",
+			"nextDue": "다음 예정일",
+			"noOwner": "소유자 없음",
+			"openAsset": "자산 및 위치에서 열기",
+			"ownerLabel": "소유자",
+			"removeConfirm": "추적 중지",
+			"status": "상태",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "교정 작업",
+			"files": "인증서 및 파일",
+			"location": "위치",
+			"retiredDescription": "점검에 사용할 수 없습니다. 다시 사용하려면 자산 및 위치의 해당 페이지에서 사용 상태로 되돌리세요.",
+			"retiredTitle": "이 계측기는 폐기되었습니다"
+		},
+		"gaugeGate": {
+			"block": "측정 차단",
+			"warn": "경고 후 확인 요청"
+		},
+		"gaugeRole": {
+			"master": "기준 표준기",
+			"working": "현장용 계측기"
+		},
+		"gauges": {
+			"add": "계측기 추가",
+			"addDescription": "자산 및 위치에서 자산을 선택하세요. 이름과 코드는 유지되며 계측기 번호가 부여됩니다.",
+			"addTitle": "계측기 추가",
+			"asset": "자산",
+			"assetPlaceholder": "자산 선택",
+			"dueOn": "만료일 {{date}}",
+			"emptyDescription": "자산 및 위치의 측정 기기를 계측기로 지정하면 교정을 추적할 수 있습니다.",
+			"emptyFilteredDescription": "다른 상태나 검색어를 사용해 보세요.",
+			"emptyFilteredTitle": "일치하는 계측기가 없습니다",
+			"emptyTitle": "아직 계측기가 없습니다",
+			"noDueDate": "만료일 없음",
+			"search": "계측기 검색",
+			"statusFilter": "교정 상태",
+			"noAssets": "아직 선택할 자산이 없습니다.",
+			"openAssets": "자산 및 위치에서 추가하세요",
+			"statusAll": "모든 상태",
+			"intervalDays": "교정 주기(일)",
+			"inUse": "사용 중",
+			"ownerHint": "교정 작업과 미리 알림을 받습니다.",
+			"retired": "폐기됨({{count}})",
+			"retiredBadge": "폐기됨",
+			"useFilter": "사용 중 또는 폐기됨"
+		},
+		"gaugeStatus": {
+			"due_soon": "만료 임박",
+			"failed": "불합격",
+			"in_calibration": "교정 유효",
+			"overdue": "기한 초과",
+			"pending": "교정 이력 없음"
+		},
+		"issue": {
+			"back": "모든 NCR",
+			"close": "NCR 종결",
+			"closed": "종결됨",
+			"closedBy": "{{date}}에 {{name}}이(가) 종결",
+			"deleteDescription": "NCR 기록은 삭제되고 작업은 남습니다. 아무것도 결정되지 않았고 연결이나 조치가 없을 때만 가능합니다. 해당 번호는 다시 사용되지 않습니다.",
+			"deleteTitle": "{{number}}을(를) 삭제할까요?",
+			"notFoundDescription": "삭제되었거나 볼 수 없는 프로젝트에 속해 있습니다.",
+			"notFoundTitle": "NCR을 찾을 수 없습니다",
+			"open": "미결",
+			"openedBy": "{{date}}에 {{name}}이(가) 등록",
+			"reopen": "다시 열기",
+			"deleteAction": "NCR 삭제",
+			"descriptionTitle": "발생한 일"
+		},
+		"issues": {
+			"emptyDescription": "부적합 보고서는 부품, 제품 또는 공정의 문제와 그에 대한 결정 사항을 기록합니다.",
+			"emptyFilteredDescription": "다른 필터나 검색어를 사용해 보세요.",
+			"emptyFilteredTitle": "일치하는 NCR이 없습니다",
+			"emptyTitle": "아직 NCR이 없습니다",
+			"loadMore": "더 보기",
+			"new": "새 NCR",
+			"pendingLines_other": "미결정 항목 {{count}}개",
+			"search": "번호나 제목으로 NCR 검색",
+			"severityAll": "모든 심각도",
+			"severityFilter": "심각도",
+			"statusClosed": "종결됨",
+			"statusFilter": "상태",
+			"statusOpen": "미결",
+			"statusAll": "모든 NCR",
+			"containmentAll": "모든 봉쇄 상태",
+			"containmentFilter": "봉쇄 조치",
+			"dueOn": "마감일 {{date}}",
+			"lateSince": "{{date}}부터 기한 초과",
+			"projectAll": "모든 프로젝트",
+			"projectFilter": "프로젝트",
+			"sourceAll": "모든 출처",
+			"sourceFilter": "출처",
+			"typeAll": "모든 유형",
+			"typeFilter": "유형"
+		},
+		"lines": {
+			"add": "추가",
+			"decidedBy": "{{date}}에 {{name}}이(가) 결정",
+			"description": "영향 대상",
+			"descriptionPlaceholder": "부품, 도면 또는 배치",
+			"disposition": "{{line}}의 처리 방법",
+			"empty": "아직 해당 자재가 없습니다.",
+			"lot": "로트 또는 일련번호",
+			"lotValue": "로트 {{lot}}",
+			"quantity": "수량",
+			"quantityValue": "수량 {{quantity}}",
+			"remove": "{{line}} 제거",
+			"title": "해당 자재",
+			"addAction": "자재 추가",
+			"addTitle": "해당 자재 추가",
+			"changeItem": "품목 변경",
+			"chooseItem": "품목 선택",
+			"clearItem": "품목 지우기",
+			"edit": "{{line}} 편집",
+			"editTitle": "해당 자재 편집",
+			"note": "메모",
+			"notePlaceholder": "보관 위치 또는 이렇게 결정한 이유",
+			"openItem": "품목 {{item}} 열기",
+			"save": "저장"
+		},
+		"links": {
+			"add": "연결",
+			"asset": "자산",
+			"empty": "아직 다른 항목과 연결되지 않았습니다.",
+			"hidden": "볼 수 없는 항목",
+			"missing": "더 이상 사용할 수 없음",
+			"project": "프로젝트",
+			"referenceKind": "참조 유형",
+			"referencePlaceholder": "번호 또는 이름",
+			"referenceText": "참조",
+			"remove": "{{target}}에 대한 연결 제거",
+			"targetType": "연결 대상",
+			"title": "연결",
+			"addAction": "연결 추가",
+			"addTitle": "연결 추가"
+		},
+		"linkTarget": {
+			"asset": "자산",
+			"inspection_run": "점검",
+			"project": "프로젝트",
+			"reference": "참조"
+		},
+		"noAccess": {
+			"description": "내 역할에 NCR 또는 계측기 권한이 없습니다. 필요하면 워크스페이스 관리자에게 요청하세요.",
+			"title": "품질 접근 권한 없음"
+		},
+		"permissions": {
+			"gauge": "품질: 계측기",
+			"qualityIssue": "품질: NCR"
+		},
+		"referenceKind": {
+			"customer": "고객",
+			"item": "품목",
+			"lot": "로트",
+			"other": "기타",
+			"po_line": "구매 주문 항목",
+			"receipt_line": "입고 항목",
+			"so_line": "판매 주문 항목",
+			"supplier": "공급업체",
+			"work_order_operation": "작업 지시 공정"
+		},
+		"reopen": {
+			"description": "NCR의 작업이 미결 컬럼으로 돌아갑니다. 이유를 적어 주세요. 이력에 남습니다.",
+			"lockedHint": "NCR의 작업이 잠겨 있습니다. 다시 열려면 잠긴 작업을 다시 여는 권한도 필요합니다.",
+			"reason": "사유",
+			"title": "NCR 다시 열기"
+		},
+		"settings": {
+			"calibrationProject": "교정 작업을 생성할 프로젝트",
+			"calibrationProjectHint": "계측기의 만료가 임박하면 이 프로젝트에 교정 작업이 열립니다.",
+			"dueSoonDays": "만료 임박(며칠 전)",
+			"dueSoonHint": "만료일 이 일수 전부터 계측기가 만료 임박으로 표시되고 교정 작업이 생성됩니다.",
+			"dueSoonInvalid": "0부터 365까지의 정수 일수를 입력하세요.",
+			"gaugeGate": "교정 기한이 지난 계측기",
+			"gaugeGateHint": "점검 응답에 기한 초과, 불합격 또는 교정 이력이 없는 계측기가 지정되었을 때의 처리 방식입니다.",
+			"noCalibrationProject": "교정 작업 없음",
+			"requireVerification": "종결 전 검증 필수",
+			"requireVerificationHint": "완료된 검증 조치가 있어야만 NCR을 종결할 수 있습니다.",
+			"calibrationSection": "계측기 및 교정",
+			"calibrationSectionDescription": "계측기가 교정 예정으로 간주되는 시점, 교정 작업이 생성되는 위치, 교정되지 않은 계측기를 점검에 사용할 때의 처리 방식을 정합니다.",
+			"ncrSection": "NCR",
+			"ncrSectionDescription": "NCR을 종결하기 전에 갖춰야 할 조건입니다."
+		},
+		"severity": {
+			"critical": "치명",
+			"major": "중대",
+			"minor": "경미"
+		},
+		"someone": "누군가",
+		"source": {
+			"customer": "고객",
+			"internal": "사내",
+			"supplier": "공급업체"
+		},
+		"states": {
+			"loadError": "불러오지 못했습니다.",
+			"loading": "불러오는 중",
+			"retry": "다시 시도"
+		},
+		"tabs": {
+			"actions": "조치",
+			"dashboard": "대시보드",
+			"gauges": "계측기",
+			"issues": "NCR",
+			"settings": "설정"
+		},
+		"task": {
+			"closedIssue": "{{number}} (종결)",
+			"loadError": "NCR을 불러오지 못했습니다.",
+			"open": "NCR 열기",
+			"openIssue": "{{number}} (미결)",
+			"title": "NCR"
+		},
+		"title": "품질",
+		"toast": {
+			"calibrationRecorded": "교정을 기록했습니다",
+			"closed": "NCR을 종결했습니다",
+			"closeError": "NCR을 종결하지 못했습니다.",
+			"deleted": "NCR을 삭제했습니다",
+			"gaugeCreated": "계측기를 추가했습니다",
+			"gaugeRemoved": "교정 추적을 중지했습니다",
+			"issueCreated": "{{number}}을(를) 열었습니다",
+			"reopened": "NCR을 다시 열었습니다",
+			"saveError": "변경 사항을 저장하지 못했습니다.",
+			"settingsSaved": "설정을 저장했습니다"
+		},
+		"types": {
+			"add": "유형 추가",
+			"archive": "보관",
+			"archived": "보관됨",
+			"description": "대시보드용으로 NCR을 분류합니다. 예: 치수, 외관, 문서. 보관된 유형은 해당 NCR에 그대로 남습니다.",
+			"empty": "아직 유형이 없습니다.",
+			"name": "유형 이름",
+			"namePlaceholder": "새 유형",
+			"restore": "복원",
+			"title": "NCR 유형",
+			"used_other": "NCR {{count}}건",
+			"archiveNamed": "{{name}} 보관",
+			"restoreNamed": "{{name}} 복원"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "완료, 정정, 불합격된 점검",
+				"label": "점검"
+			},
+			"quality": {
+				"description": "NCR, 처리 결정, 계측기 교정",
+				"label": "품질"
+			}
+		},
+		"history": {
+			"actionAdded": "조치를 추가했습니다",
+			"actionRemoved": "조치를 삭제했습니다",
+			"actionUpdated": "조치를 변경했습니다",
+			"calibrationRecorded": "교정을 기록했습니다",
+			"closed": "이 NCR을 종결했습니다",
+			"dispositionSet": "처리 방법을 정했습니다",
+			"gaugeRemoved": "계측기 추적을 중지했습니다",
+			"lineAdded": "해당 자재를 추가했습니다",
+			"lineRemoved": "해당 자재를 삭제했습니다",
+			"lineUpdated": "해당 자재를 변경했습니다",
+			"linkAdded": "연결을 추가했습니다",
+			"linkRemoved": "연결을 삭제했습니다",
+			"reopened": "이 NCR을 다시 열었습니다",
+			"actionAddedNamed": "조치 “{{name}}”을(를) 추가했습니다",
+			"actionRemovedNamed": "조치 “{{name}}”을(를) 삭제했습니다",
+			"actionUpdatedNamed": "조치 “{{name}}”을(를) 변경했습니다",
+			"dispositionSetNamed": "{{name}}의 처리 방법을 정했습니다: {{decision}}",
+			"lineAddedNamed": "해당 자재를 추가했습니다: {{name}}",
+			"lineRemovedNamed": "해당 자재를 삭제했습니다: {{name}}",
+			"lineUpdatedNamed": "해당 자재를 변경했습니다: {{name}}"
+		},
+		"list": {
+			"clearFilters": "필터 지우기",
+			"moreFilters": "필터 더 보기"
+		},
+		"report": {
+			"action": "조치",
+			"closed": "종결일",
+			"closedBy": "종결자",
+			"decidedBy": "결정자",
+			"disposition": "처리 방법",
+			"download": "보고서 다운로드(PDF)",
+			"noActions": "조치가 없습니다.",
+			"opened": "등록일",
+			"openedBy": "등록자",
+			"status": "상태",
+			"title": "부적합 보고서"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "이미지 저장"
+		},
+		"createTask": {
+			"cancel": "취소",
+			"created": "작업을 만들었습니다",
+			"description": "새 작업이 이 기록에 연결됩니다.",
+			"details": "세부 정보",
+			"error": "작업을 만들지 못했습니다",
+			"noProjects": "작업을 추가할 수 있는 프로젝트가 없습니다",
+			"open": "열기",
+			"project": "프로젝트",
+			"projectPlaceholder": "프로젝트 선택",
+			"submit": "작업 만들기",
+			"taskTitle": "제목",
+			"title": "작업 만들기"
+		},
+		"export": {
+			"button": "CSV 내보내기",
+			"error": "목록을 내보내지 못했습니다",
+			"truncated": "파일에는 처음 10,000행만 포함됩니다. 나머지를 내보내려면 필터 범위를 좁히세요."
+		},
+		"history": {
+			"actions": {
+				"created": "이 기록을 만들었습니다",
+				"deleted": "이 기록을 삭제했습니다",
+				"other": "“{{action}}”을(를) 기록했습니다",
+				"statusChanged": "{{from}}에서 {{to}}(으)로 옮겼습니다",
+				"taskLinked": "작업 {{task}}을(를) 연결했습니다",
+				"taskUnlinked": "작업 {{task}}의 연결을 해제했습니다",
+				"updated": "이 기록을 변경했습니다",
+				"warningsAcknowledged": "경고를 확인하고 진행했습니다: {{codes}}",
+				"fileAdded": "파일 {{file}}을(를) 추가했습니다",
+				"fileRemoved": "파일 {{file}}을(를) 제거했습니다",
+				"fileHidden": "열 수 없는 파일을 변경했습니다",
+				"fileUpdated": "파일 {{file}}의 세부 정보를 변경했습니다"
+			},
+			"empty": "아직 기록된 내역이 없습니다",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "이력을 불러오지 못했습니다",
+			"loadMore": "이전 내역 보기",
+			"none": "없음",
+			"someone": "누군가",
+			"title": "이력",
+			"fieldChanged": "{{field}} 변경됨",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "목록에 있는 토큰만 사용하고 다른 중괄호는 사용하지 마세요.",
+			"description": "앱 기록에 번호를 매기는 방식입니다. 예: QI-0042.",
+			"dialogDescription": "접두사와 접미사에는 {{tokens}}을(를) 넣을 수 있습니다. 날짜는 번호가 발급될 때의 워크스페이스 시간대를 따릅니다.",
+			"dialogTitle": "{{name}} 번호 체계",
+			"edit": "편집",
+			"editLabel": "{{name}} 번호 체계 편집",
+			"emptyTitle": "아직 번호가 매겨진 기록이 없습니다",
+			"loadError": "번호 순서를 불러오지 못했습니다.",
+			"next": "다음 카운터",
+			"nextHint": "카운터는 올라가기만 합니다.",
+			"nextIs": "다음 번호: {{number}}",
+			"nextMovedOn": "편집하는 동안 카운터가 증가했습니다. 대화 상자를 다시 열고 다시 시도하세요.",
+			"nextTooLow": "카운터는 {{next}}보다 낮아질 수 없습니다. 해당 번호가 이미 사용 중일 수 있습니다.",
+			"padding": "최소 자릿수",
+			"prefix": "접두사",
+			"preview": "예시:",
+			"readOnly": "워크스페이스 설정을 관리할 수 있는 사람만 번호 체계를 변경할 수 있습니다.",
+			"save": "저장",
+			"saved": "번호 체계를 저장했습니다",
+			"saveError": "번호 체계를 저장하지 못했습니다",
+			"sectionDescription": "번호는 계속 증가합니다. 매년 초기화되지 않고, 잘리지 않으며, 한 번 발급된 번호는 다시 발급되지 않습니다. 저장에 실패하면 번호가 건너뛰어질 수 있습니다.",
+			"sectionTitle": "번호 순서",
+			"sequences": {
+				"gauge": "계측기",
+				"maintenance_order": "정비 오더",
+				"quality_issue": "품질 문제",
+				"item": "품목",
+				"change_request": "변경 요청"
+			},
+			"suffix": "접미사",
+			"title": "번호 체계",
+			"emptyDescription": "품질이나 정비처럼 기록에 번호를 매기는 모듈을 켜세요."
+		},
+		"preflight": {
+			"acknowledge": "진행",
+			"blockedDescription": "먼저 이 문제를 해결한 뒤 다시 시도하세요.",
+			"blockedTitle": "아직 진행할 수 없습니다",
+			"blockLabel": "차단 문제:",
+			"cancel": "취소",
+			"close": "닫기",
+			"warningsDescription": "이 경고에 대한 확인이 필요합니다. 진행하면 이력에 기록됩니다.",
+			"warningsTitle": "진행하기 전에 확인하세요",
+			"warnLabel": "경고:"
+		},
+		"scan": {
+			"chooseDescription": "“{{code}}”와 일치하는 항목이 여러 개입니다.",
+			"chooseTitle": "어느 항목을 열까요?",
+			"error": "스캔한 코드를 조회하지 못했습니다",
+			"noMatch": "“{{code}}”와 일치하는 항목이 없습니다"
+		},
+		"taskRecords": {
+			"loadError": "연결된 기록을 불러오지 못했습니다",
+			"title": "연결된 기록"
+		},
+		"tasks": {
+			"create": "작업 만들기",
+			"createdFrom": "이 기록에서 생성됨",
+			"empty": "연결된 작업 없음",
+			"emptyHint": "이 기록에 필요한 작업을 계획하려면 작업을 연결하거나 새로 만드세요.",
+			"link": "작업 연결",
+			"linked": "작업을 연결했습니다",
+			"linkError": "작업을 연결하지 못했습니다",
+			"loadError": "연결된 작업을 불러오지 못했습니다",
+			"pickerPlaceholder": "제목이나 키로 작업 검색",
+			"results": "작업",
+			"retry": "다시 시도",
+			"searchError": "작업을 검색하지 못했습니다",
+			"searching": "검색 중…",
+			"title": "작업",
+			"typeToSearch": "작업을 검색하려면 입력하세요",
+			"unlink": "{{key}} 연결 해제",
+			"unlinked": "작업 연결을 해제했습니다",
+			"unlinkError": "작업 연결을 해제하지 못했습니다",
+			"ownTask": "이 기록의 작업"
+		},
+		"actions": {
+			"retry": "다시 시도",
+			"save": "저장"
+		},
+		"comments": {
+			"actions": "댓글 메뉴",
+			"delete": "삭제",
+			"deleteDescription": "댓글이 모든 사용자에게서 삭제됩니다.",
+			"deleteFailed": "댓글을 삭제하지 못했습니다",
+			"edit": "편집",
+			"edited": "(편집됨)",
+			"editLabel": "댓글 편집",
+			"emptyDescription": "이 기록에 달린 댓글이 여기에 표시됩니다.",
+			"emptyDescriptionCanComment": "질문을 하거나 팀에 메모를 남겨 보세요.",
+			"emptyTitle": "아직 댓글이 없습니다",
+			"formerMember": "이전 멤버",
+			"placeholder": "댓글 입력",
+			"saveFailed": "댓글을 저장하지 못했습니다",
+			"send": "댓글",
+			"thisComment": "이 댓글",
+			"title": "댓글"
+		},
+		"fields": {
+			"edit": "필드 편집",
+			"editDescription": "필드를 비워 두면 값이 지워집니다.",
+			"editTitle": "사용자 지정 필드 편집",
+			"empty": "설정 안 됨",
+			"no": "아니요",
+			"none": "없음",
+			"saved": "필드를 저장했습니다",
+			"saveFailed": "필드를 저장하지 못했습니다",
+			"title": "사용자 지정 필드",
+			"yes": "예"
+		},
+		"fieldSettings": {
+			"actions": "{{name}} 메뉴",
+			"add": "필드 추가",
+			"addTitle": "사용자 지정 필드 추가",
+			"archive": "보관",
+			"archived": "보관됨",
+			"delete": "삭제",
+			"deleteDescription": "필드와 기록에 저장된 모든 값이 삭제됩니다. 값을 유지하려면 대신 보관하세요.",
+			"description": "이 유형의 모든 기록에 표시되는 추가 필드입니다. 보관된 필드는 기록에서 숨겨지지만 값은 유지됩니다.",
+			"dialogDescription": "필드를 만든 후에는 유형을 변경할 수 없습니다.",
+			"edit": "편집",
+			"editTitle": "사용자 지정 필드 편집",
+			"empty": "아직 사용자 지정 필드가 없습니다.",
+			"loadFailed": "사용자 지정 필드를 불러오지 못했습니다.",
+			"name": "이름",
+			"options": "선택지",
+			"optionsHint": "기록에서 사용 중인 선택지는 제거할 수 없습니다.",
+			"optionsPlaceholder": "한 줄에 선택지 하나",
+			"required": "필수",
+			"requiredBadge": "필수",
+			"restore": "복원",
+			"saved": "사용자 지정 필드를 저장했습니다",
+			"saveFailed": "사용자 지정 필드를 저장하지 못했습니다",
+			"title": "사용자 지정 필드",
+			"type": "유형",
+			"types": {
+				"boolean": "예 또는 아니요",
+				"date": "날짜",
+				"dropdown": "드롭다운",
+				"multiSelect": "다중 선택",
+				"number": "숫자",
+				"text": "텍스트",
+				"url": "웹 주소"
+			}
+		},
+		"page": {
+			"properties": "속성",
+			"sections": "기록 섹션"
+		},
+		"tags": {
+			"add": "태그 추가",
+			"empty": "아직 태그가 없습니다",
+			"placeholder": "태그 추가",
+			"remove": "{{tag}} 태그 제거",
+			"saveFailed": "태그를 저장하지 못했습니다",
+			"title": "태그"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "승인 정책",
+			"created": "승인 정책을 만들었습니다",
+			"deleted": "승인 정책을 삭제했습니다",
+			"updated": "승인 정책을 변경했습니다"
+		},
+		"delete": {
+			"cancel": "취소",
+			"confirm": "정책 삭제",
+			"deleted": "정책을 삭제했습니다",
+			"description": "이 유형의 기록에 더 이상 이 정책의 승인이 필요하지 않습니다. 이미 진행 중인 승인 요청은 그대로 유지됩니다.",
+			"error": "정책을 삭제하지 못했습니다.",
+			"title": "이 정책을 삭제할까요?"
+		},
+		"description": "다음으로 넘어가기 전에 승인이 필요한 기록과 승인할 사람을 선택하세요. 승인은 다른 작업 승인과 마찬가지로 기록의 작업에서 진행됩니다.",
+		"empty": {
+			"description": "정책이 없으면 변경 요청의 검토를 요청하는 사람이 승인자를 지정합니다. 항상 같은 사람이나 역할에 요청하려면 정책을 추가하세요.",
+			"title": "승인 정책 없음"
+		},
+		"form": {
+			"active": "정책 사용",
+			"activeHint": "꺼진 정책은 유지되지만 아무에게도 승인을 요청하지 않습니다.",
+			"cancel": "취소",
+			"create": "정책 만들기",
+			"created": "정책을 만들었습니다",
+			"createTitle": "새 승인 정책",
+			"currency": "통화",
+			"editTitle": "승인 정책 편집",
+			"everyone": "모든 승인자",
+			"minAmount": "최소 금액",
+			"minAmountHint": "이 유형의 모든 기록에 적용하려면 비워 두세요.",
+			"name": "이름",
+			"namePlaceholder": "설계 배포",
+			"needsApprover": "사람이나 역할을 하나 이상 추가하세요.",
+			"noPeople": "일치하는 사람이 없습니다",
+			"ordered": "한 명씩 순서대로",
+			"orderedHint": "앞 순서의 승인자가 승인한 후에 다음 승인자에게 요청합니다.",
+			"people": "사람",
+			"peopleHint": "지정한 사람에게 이 순서대로 요청합니다.",
+			"recordType": "적용 대상",
+			"requiredCount": "필요한 승인 수",
+			"roles": "역할",
+			"rolesHint": "지정한 사람 다음으로, 이 역할 중 하나를 가진 모든 사람에게도 요청합니다.",
+			"save": "변경 사항 저장",
+			"saved": "정책을 저장했습니다",
+			"saveError": "정책을 저장하지 못했습니다.",
+			"searchPeople": "사람 검색"
+		},
+		"loadError": "승인 정책을 불러오지 못했습니다.",
+		"loading": "승인 정책을 불러오는 중…",
+		"moduleOff": "이 모듈이 꺼져 있어 사이드바 사용자 지정에서 켤 때까지 이 정책이 적용되지 않습니다.",
+		"newPolicy": "새 정책",
+		"noAccess": "워크스페이스 설정을 관리할 수 있는 사람만 승인 정책을 보고 변경할 수 있습니다.",
+		"pageTitle": "승인 정책",
+		"recordTypeDescriptions": {
+			"change_request": "변경 요청의 검토를 요청할 때 승인을 받습니다. 승인자가 동의할 때까지 승인되지 않으므로 배포할 수도 없습니다."
+		},
+		"recordTypes": {
+			"change_request": "변경 요청"
+		},
+		"retry": "다시 시도",
+		"row": {
+			"actions": "{{name}} 메뉴",
+			"approvers": "승인자",
+			"count_other": "승인 {{count}}건 필요",
+			"delete": "삭제",
+			"edit": "편집",
+			"everyone": "모든 승인자가 승인해야 함",
+			"everyRecord": "모든 기록",
+			"fromAmount": "{{amount}} 이상",
+			"off": "꺼짐",
+			"ordered": "한 명씩",
+			"removedApprovers_other": "지정된 승인자 {{count}}명이 워크스페이스를 떠났습니다",
+			"toggled": "정책을 업데이트했습니다",
+			"turnOff": "끄기",
+			"turnOn": "켜기"
+		},
+		"title": "승인"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "초안으로 되돌리기",
+			"cancel": "변경 취소",
+			"release": "배포",
+			"reopen": "다시 열기",
+			"submit": "검토 요청"
+		},
+		"add": {
+			"clear": "지우기",
+			"item": "품목",
+			"kind": "유형",
+			"kinds": {
+				"consumable": "소모품",
+				"material": "자재",
+				"part": "부품",
+				"service": "서비스",
+				"tool": "공구"
+			},
+			"name": "이름",
+			"number": "번호",
+			"numberPlaceholder": "비워 두면 다음 번호를 사용합니다",
+			"replaces": "대체할 품목(선택 사항)",
+			"search": "품목 검색",
+			"submit": "품목 추가",
+			"supplies": {
+				"buy": "구매",
+				"make": "자체 생산",
+				"stock": "재고"
+			},
+			"supply": "조달 구분",
+			"title": "영향 품목 추가",
+			"type": "변경 유형",
+			"switchedToRevision": "이 품목은 구매품이거나 재고품이라 제조 방법이 없으므로 새 리비전을 만듭니다."
+		},
+		"approval": {
+			"askHint": "승인되면 변경 요청이 승인됨 단계로 넘어갑니다.",
+			"label": "승인",
+			"states": {
+				"approved": "승인됨",
+				"changes_requested": "수정 요청됨",
+				"none": "아직 요청하지 않음",
+				"pending": "승인 대기 중",
+				"rejected": "거절됨"
+			},
+			"afterRejection": "초안으로 되돌려 요청받은 내용을 수정한 다음 다시 검토를 요청하세요.",
+			"decide": "승인 또는 거절",
+			"lastReview": "최근 검토",
+			"view": "승인 열기"
+		},
+		"audit": {
+			"category": "변경 요청",
+			"created": "변경 요청을 등록했습니다",
+			"deleted": "변경 요청을 삭제했습니다",
+			"released": "변경 요청을 배포했습니다",
+			"stageChanged": "변경 요청을 다른 단계로 옮겼습니다"
+		},
+		"banner": {
+			"open": "{{number}} 열기",
+			"text_other": "이 품목은 미결 변경 요청 {{count}}건의 대상입니다."
+		},
+		"cancel": {
+			"confirm": "변경 취소",
+			"description": "초안은 유지되므로 나중에 다시 열 수 있습니다. 아무것도 배포되지 않습니다.",
+			"keep": "취소하지 않기",
+			"title": "{{number}}을(를) 취소할까요?"
+		},
+		"categories": {
+			"add": "추가",
+			"delete": "{{name}} 삭제",
+			"description": "변경 요청을 원인 등으로 분류합니다. 카테고리를 삭제하면 해당 변경 요청은 카테고리가 없는 상태가 됩니다.",
+			"empty": "아직 카테고리가 없습니다.",
+			"inUse_other": "변경 요청 {{count}}건",
+			"loadError": "카테고리를 불러오지 못했습니다.",
+			"loading": "카테고리를 불러오는 중…",
+			"newLabel": "새 카테고리",
+			"newPlaceholder": "카테고리 이름",
+			"open": "변경 요청 카테고리",
+			"rename": "{{name}} 이름 바꾸기",
+			"renameLabel": "{{name}}의 새 이름",
+			"save": "저장",
+			"title": "변경 요청 카테고리"
+		},
+		"changeTypes": {
+			"new_part": "신규 부품",
+			"new_partHint": "배포될 때까지 비활성 상태인 새 품목입니다. 전환을 설정해 기존 품목을 대체할 수 있습니다.",
+			"revision": "새 리비전",
+			"revisionHint": "자체 제조 방법을 가진 품목의 새 리비전입니다. 부품을 사용하거나 재고로 보유하는 사람에게 영향을 주는 변경일 때 사용하세요.",
+			"version": "새 버전",
+			"versionHint": "같은 리비전에서 제조 방법의 새 버전입니다. 어느 방법으로 만든 부품이든 서로 호환될 때 사용하세요."
+		},
+		"create": {
+			"description": "설계 변경 프로젝트의 작업으로 생성됩니다. 그다음 영향 품목을 추가하세요.",
+			"forItem": "대상: {{item}}. 이 품목의 초안이 바로 만들어집니다.",
+			"name": "제목",
+			"namePlaceholder": "무엇이 바뀌는지 간단히 입력",
+			"submit": "변경 요청 등록",
+			"title": "새 변경 요청"
+		},
+		"cutover": {
+			"discontinuedOn": "기존 품목 단종일",
+			"effectiveFrom": "새 품목 적용 시작일",
+			"mode": "전환 방법",
+			"modes": {
+				"consume_first": "기존 재고 먼저 소진",
+				"no_stock": "기존 품목 사용 즉시 중단",
+				"prefer_new": "새 품목 우선",
+				"stock_only": "기존 품목은 재고만 사용"
+			},
+			"none": "전환 없음",
+			"title": "전환"
+		},
+		"delete": {
+			"action": "변경 요청 삭제",
+			"description": "초안은 폐기되고 작업은 삭제됩니다."
+		},
+		"diff": {
+			"added": "추가됨",
+			"becomes": "변경 후",
+			"bomLines": "BOM",
+			"changed": "변경됨",
+			"empty": "비어 있음",
+			"fields": {
+				"description": "설명",
+				"instruction": "작업 지침",
+				"kind": "종류",
+				"lineType": "항목 유형",
+				"name": "이름",
+				"note": "메모",
+				"operation": "공정",
+				"parallel": "병행",
+				"parameters": "파라미터",
+				"quantity": "수량",
+				"runMinutes": "가공 시간(분)",
+				"scrapPercent": "스크랩률(%)",
+				"setupMinutes": "준비 시간(분)",
+				"size": "크기",
+				"steps": "단계",
+				"supply": "조달 구분",
+				"tools": "공구",
+				"tracking": "추적",
+				"type": "유형",
+				"unit": "단위",
+				"workCenter": "작업장",
+				"checklist": "점검 체크리스트",
+				"conversionFactor": "환산 계수",
+				"position": "순서",
+				"process": "표준 공정",
+				"revisionLabel": "파일에 표시된 리비전",
+				"stepHelp": "단계 도움말",
+				"stepTypes": "단계 답변 유형"
+			},
+			"files": "파일",
+			"filesUnavailable": "파일을 비교하지 못했습니다.",
+			"noItems": "아직 영향 품목이 없습니다.",
+			"operations": "공정",
+			"properties": "속성",
+			"removed": "제거됨",
+			"unchanged": "아직 초안에 변경 사항이 없습니다.",
+			"versions": "제조 방법 v{{from}} → v{{to}}",
+			"compare": "비교",
+			"openFile": "{{name}} 열기"
+		},
+		"draft": {
+			"description": "여기서 변경한 내용은 변경 요청이 배포될 때까지 {{number}}의 초안에 남아 있습니다.",
+			"title": "{{item}} 초안",
+			"released": "{{number}}(으)로 배포되었습니다. 더 변경하려면 새 변경 요청이나 버전이 필요합니다."
+		},
+		"fields": {
+			"category": "카테고리",
+			"noCategory": "카테고리 없음",
+			"noReason": "입력된 사유가 없습니다.",
+			"reason": "변경 사유",
+			"reasonPlaceholder": "현재 문제점과 이 변경으로 해결되는 내용"
+		},
+		"impact": {
+			"noItems": "품목을 추가하면 사용처를 볼 수 있습니다.",
+			"truncated": "처음 일부 사용처만 표시합니다.",
+			"types": {
+				"bom": "BOM에서 사용",
+				"change_request": "다른 변경 요청의 대상",
+				"inspection": "점검 체크리스트에서 사용",
+				"task": "작업에서 사용",
+				"tool": "공구로 사용"
+			},
+			"unused": "아직 사용되는 곳이 없습니다."
+		},
+		"items": {
+			"add": "품목 추가",
+			"baseVersion": "v{{version}} 기준",
+			"becomes": "변경 후",
+			"confirmRemove": "이 품목을 제거할까요? 초안이 폐기됩니다.",
+			"cutoverSummary": "전환: {{mode}}",
+			"draftVersion": "제조 방법 초안 v{{version}}",
+			"editDraft": "초안 편집",
+			"empty": "영향 품목이 없습니다.",
+			"emptyEditable": "이 변경이 영향을 주는 품목을 추가하세요. 품목마다 배포 전까지 편집할 수 있는 초안이 만들어집니다.",
+			"noMethod": "제조 방법 초안 없음",
+			"released": "배포됨",
+			"remove": "{{item}} 제거",
+			"title": "영향 품목",
+			"viewDraft": "초안 보기",
+			"files": "파일",
+			"methodVersion": "제조 방법 v{{version}}",
+			"viewMethod": "제조 방법 보기"
+		},
+		"list": {
+			"categoryAll": "모든 카테고리",
+			"categoryFilter": "카테고리",
+			"clearFilters": "필터 지우기",
+			"emptyDescription": "변경 요청을 등록하면 검토와 배포를 거쳐 품목의 제조 방법이나 리비전을 변경할 수 있습니다.",
+			"emptyFilteredDescription": "다른 필터를 사용해 보세요.",
+			"emptyFilteredTitle": "일치하는 변경 요청이 없습니다",
+			"emptyItemDescription": "변경 요청을 등록하면 검토와 배포를 거쳐 이 품목의 제조 방법이나 리비전을 변경할 수 있습니다.",
+			"emptyItemTitle": "이 품목의 변경 요청이 없습니다",
+			"emptyTitle": "미결 변경 요청 없음",
+			"label": "변경 요청",
+			"loadMore": "더 보기",
+			"moreItems_other": "외 품목 {{count}}개",
+			"new": "새 변경 요청",
+			"noItems": "아직 품목이 없습니다",
+			"retry": "다시 시도",
+			"search": "변경 요청 검색",
+			"stageAll": "모든 단계",
+			"stageFilter": "단계",
+			"stageOpen": "미결"
+		},
+		"pdf": {
+			"after": "변경 후",
+			"before": "변경 전",
+			"category": "카테고리",
+			"change": "변경",
+			"changeType": "변경 유형",
+			"created": "등록일",
+			"item": "품목",
+			"items": "영향 품목",
+			"noChanges": "변경 사항이 없습니다.",
+			"noItems": "영향 품목이 없습니다.",
+			"property": "속성",
+			"reason": "사유",
+			"released": "배포일",
+			"result": "결과",
+			"stage": "단계",
+			"title": "변경 요청",
+			"what": "대상",
+			"approval": "승인",
+			"approver": "승인자",
+			"comment": "댓글",
+			"decidedAt": "결정일",
+			"decision": "결정",
+			"raisedBy": "등록자"
+		},
+		"permissions": {
+			"changeRequest": "변경 요청"
+		},
+		"release": {
+			"acknowledge": "이 경고를 확인했습니다",
+			"blocked": "먼저 다음 문제를 해결하세요:",
+			"checkError": "배포 가능 여부를 확인하지 못했습니다.",
+			"checking": "확인 중…",
+			"description_other": "초안 {{count}}개를 활성화하여 실제로 사용되게 합니다. 되돌릴 수 없습니다.",
+			"ready": "배포할 준비가 되었습니다.",
+			"title": "{{number}} 배포",
+			"warnings": "배포하기 전에 다음을 확인하세요:",
+			"changes": "배포되는 내용",
+			"problems": {
+				"base_changed": "{{item}}은(는) 현재 이 초안을 시작한 뒤에 나온 제조 방법 v{{version}}을(를) 사용합니다. 초안에 같은 내용이 없으면 배포할 때 v{{version}}에서 변경한 내용이 사라집니다.",
+				"cutover_invalid": "{{item}}의 전환 설정이 올바르지 않습니다. 전환 방법과 날짜를 확인하세요.",
+				"draft_empty": "{{item}}의 제조 방법에 자재 명세서(BOM)와 공정이 없습니다.",
+				"draft_missing": "{{item}}의 초안이 없어졌습니다. 품목을 제거하고 다시 추가하세요.",
+				"draft_unchanged": "{{item}}의 초안이 활성 제조 방법과 같습니다.",
+				"item_in_other_change": "{{item}}은(는) {{changes}}에도 포함되어 있습니다.",
+				"new_part_without_method": "{{item}}은(는) 자체 생산 품목이지만 제조 방법이 없습니다.",
+				"no_cutover": "{{item}}은(는) 계속 사용됩니다. {{newItem}}(으)로의 전환이 설정되지 않았습니다.",
+				"no_items": "이 변경 요청에는 영향 품목이 없습니다.",
+				"open_subtasks_other": "이 변경 요청의 하위 작업 {{count}}개가 아직 완료되지 않았습니다.",
+				"parents_keep_old": "{{parents}}은(는) {{item}}이(가) 아니라 {{source}}을(를) 계속 사용합니다. BOM을 전환하려면 이 품목들을 변경 요청에 추가하세요.",
+				"source_not_current": "현재 리비전은 {{current}}이지만 {{item}}의 초안은 {{source}}을(를) 바탕으로 작성되었습니다. 배포하면 {{item}}이(가) 현재 리비전이 되며, 초안에 같은 내용이 없으면 {{current}}에서 변경한 내용이 사라집니다."
+			}
+		},
+		"stageBar": {
+			"label": "변경 요청 단계"
+		},
+		"stages": {
+			"approved": "승인됨",
+			"cancelled": "취소됨",
+			"draft": "초안",
+			"in_review": "검토 중",
+			"released": "배포됨"
+		},
+		"submit": {
+			"description": "검토하는 동안 변경 요청이 동결됩니다. 승인되면 승인됨 단계로 넘어갑니다.",
+			"freezeNote": "검토 중에는 품목과 초안을 변경할 수 없습니다. 편집하려면 초안으로 되돌리세요.",
+			"nameApprovers": "변경 요청에 적용되는 승인 정책이 없습니다. 승인할 사람을 지정하세요.",
+			"title": "{{number}} 검토 요청"
+		},
+		"tabs": {
+			"changes": "변경 사항",
+			"impact": "사용처",
+			"items": "품목"
+		},
+		"task": {
+			"frozen": "초안으로 되돌릴 때까지 품목과 초안이 동결됩니다.",
+			"releasedBy": "{{date}}에 {{name}}이(가) 배포",
+			"title": "변경 요청"
+		},
+		"toast": {
+			"backToDraft": "변경 요청을 초안으로 되돌렸습니다.",
+			"cancelled": "변경 요청을 취소했습니다.",
+			"created": "{{number}}을(를) 등록했습니다.",
+			"deleted": "{{number}}을(를) 삭제했습니다.",
+			"itemAdded": "품목을 추가했습니다.",
+			"pdfSkipped": "배포했지만 요약 PDF는 저장되지 않았습니다.",
+			"released": "{{number}}을(를) 배포했습니다.",
+			"releaseError": "변경 요청을 배포하지 못했습니다.",
+			"reopened": "변경 요청을 초안으로 다시 열었습니다.",
+			"saveError": "변경 요청을 저장하지 못했습니다.",
+			"stageError": "변경 요청을 옮기지 못했습니다.",
+			"submitted": "{{number}}의 검토를 요청했습니다."
+		},
+		"webhookFamily": {
+			"description": "설계 변경 요청의 등록, 단계 이동, 배포, 삭제",
+			"label": "변경 요청"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "품목과 다른 기록에 추가된 파일이 해당 기록으로 돌아가는 링크와 함께 여기에 표시됩니다.",
+			"title": "아직 파일이 없습니다"
+		},
+		"filters": {
+			"allRecords": "모든 기록",
+			"allTypes": "모든 파일 유형",
+			"recordType": "기록 유형",
+			"type": "파일 유형"
+		},
+		"loadMore": "더 보기",
+		"noMatch": {
+			"clear": "필터 지우기",
+			"description": "다른 검색어를 입력하거나 필터를 지워 보세요.",
+			"title": "일치하는 파일이 없습니다"
+		},
+		"openRecord": "{{name}} 열기",
+		"recordTypes": {
+			"change_request": "변경 요청",
+			"gauge": "계측기",
+			"item": "품목",
+			"maintenance_order": "정비 오더",
+			"maintenance_plan": "정비 계획",
+			"quality_issue": "품질 문제",
+			"work_center": "작업장"
+		},
+		"search": "파일 검색",
+		"title": "파일",
+		"types": {
+			"document": "문서",
+			"drawing": "도면",
+			"image": "이미지",
+			"model": "3D 및 CAD 모델",
+			"other": "기타 파일",
+			"pdf": "PDF"
+		}
+	},
+	"glossary": {
+		"all": "전체",
+		"categories": {
+			"costing": "원가",
+			"items": "품목",
+			"maintenance": "정비",
+			"quality": "품질"
+		},
+		"description": "모듈에서 사용하는 용어를 쉬운 말로 설명합니다.",
+		"empty": "“{{query}}”와 일치하는 용어가 없습니다.",
+		"search": "용어집 검색",
+		"terms": {
+			"billable": {
+				"definition": "내부 비용과 달리 고객에게 청구하는 시간이나 경비입니다.",
+				"term": "청구 가능"
+			},
+			"billOfMaterials": {
+				"definition": "품목 하나를 만드는 데 필요한 부품과 자재를 수량과 함께 정리한 목록입니다.",
+				"term": "자재 명세서(BOM)"
+			},
+			"budget": {
+				"definition": "프로젝트에서 사용할 계획인 금액과 시간입니다. 원가 모듈은 실제 사용한 양을 예산과 비교합니다.",
+				"term": "예산"
+			},
+			"calibration": {
+				"definition": "계측기를 알려진 기준과 비교해 확인하고 합격 여부를 기록하는 일입니다. 교정에 불합격한 계측기는 사용이 중지됩니다.",
+				"term": "교정"
+			},
+			"calibrationInterval": {
+				"definition": "교정에 합격한 후 계측기를 다시 교정해야 할 때까지의 일수입니다.",
+				"term": "교정 주기"
+			},
+			"capa": {
+				"definition": "문제의 원인을 없애거나(시정) 발생할 수 있는 문제를 미리 막고(예방), 그 효과를 확인하는 활동입니다.",
+				"term": "시정 및 예방 조치(CAPA)"
+			},
+			"containment": {
+				"definition": "원인을 찾는 동안 문제가 번지지 않도록 막는 신속한 조치입니다. 재고를 보류하거나 이미 만든 부품을 확인하는 일 등이 있습니다.",
+				"term": "봉쇄 조치"
+			},
+			"disposition": {
+				"definition": "해당 자재를 어떻게 할지에 대한 결정입니다. 현상태 사용, 재작업, 수리, 공급업체 반품, 폐기 중에서 정합니다.",
+				"term": "처리"
+			},
+			"downtime": {
+				"definition": "작업장을 가동할 수 없는 시간입니다. 작업장을 중단시키는 것으로 표시된 오더가 여기에 포함됩니다.",
+				"term": "중단 시간"
+			},
+			"expense": {
+				"definition": "출장비나 자재비처럼 시간이 아닌 비용입니다. 프로젝트에 기록하며 승인되어야 집계됩니다.",
+				"term": "경비"
+			},
+			"failureMode": {
+				"definition": "누유나 과열처럼 설비가 고장 나는 형태입니다. 오더에 기록하면 어떤 고장이 가장 자주 발생하는지 알 수 있습니다.",
+				"term": "고장 모드"
+			},
+			"gauge": {
+				"definition": "마이크로미터나 캘리퍼스처럼 정기적으로 정확도를 확인하는 측정 기구입니다. Margaya에서 계측기는 대장에 등록된 자산입니다.",
+				"term": "계측기"
+			},
+			"issueType": {
+				"definition": "공급업체, 사내, 고객처럼 팀이 품질 설정에서 정의하는 NCR 분류입니다.",
+				"term": "NCR 유형"
+			},
+			"item": {
+				"definition": "만들거나 구매하거나 판매하는 것으로, 부품, 자재, 공구, 서비스가 있습니다. 품목마다 식별하는 번호가 있습니다.",
+				"term": "품목"
+			},
+			"itemCategory": {
+				"definition": "체결 부품이나 원자재처럼 비슷한 품목을 묶은 그룹으로, 품목을 찾고 집계하는 데 사용합니다.",
+				"term": "품목 카테고리"
+			},
+			"lockDate": {
+				"definition": "이 날짜까지의 시간과 경비는 더 이상 변경할 수 없습니다. 보통 이미 청구했거나 보고한 기간이기 때문에 설정합니다.",
+				"term": "잠금일"
+			},
+			"maintenanceOrder": {
+				"definition": "설비의 점검, 수리 또는 정비 요청입니다. 오더는 작업이기도 하므로 프로젝트의 워크플로를 따릅니다.",
+				"term": "정비 오더"
+			},
+			"masterGauge": {
+				"definition": "현장용 계측기를 교정하는 데 사용하는 기준 기구입니다. 제품은 현장용 계측기로 측정합니다.",
+				"term": "기준 계측기"
+			},
+			"method": {
+				"definition": "품목을 만드는 방법입니다. 사용하는 자재와 그 자재를 품목으로 만드는 단계로 이루어집니다.",
+				"term": "제조 방법"
+			},
+			"mtbf": {
+				"definition": "고장과 고장 사이의 평균 가동 시간입니다. 값이 클수록 설비의 신뢰성이 높습니다.",
+				"term": "평균 고장 간격(MTBF)"
+			},
+			"mttr": {
+				"definition": "수리를 시작하거나 오더를 등록한 때부터 완료될 때까지의 평균 시간입니다.",
+				"term": "평균 수리 시간(MTTR)"
+			},
+			"ncr": {
+				"definition": "부품, 자재 로트 또는 공정이 요구 사항을 충족하지 못했음을 남기는 기록입니다. 무엇이 문제인지, 얼마나 영향을 받는지, 다음에 무엇을 할지 나타냅니다.",
+				"term": "NCR(부적합 보고서)"
+			},
+			"preventive": {
+				"definition": "고장이 나기 전에 막기 위해 시간이나 사용량을 기준으로 일정에 따라 수행하는 계획 작업입니다.",
+				"term": "예방 정비"
+			},
+			"rate": {
+				"definition": "사람, 역할 또는 워크스페이스 전체에 적용하는 시간당 금액입니다. 단가를 통해 기록된 시간이 비용으로 환산됩니다.",
+				"term": "단가"
+			},
+			"reactive": {
+				"definition": "고장이나 이상이 발생한 후에 등록하는 작업입니다.",
+				"term": "사후 정비"
+			},
+			"revision": {
+				"definition": "품목 설계의 버전입니다. 새 리비전은 초안으로 작성되어 사용할 수 있도록 배포되고, 나중에 사용이 중단됩니다.",
+				"term": "리비전"
+			},
+			"rootCause": {
+				"definition": "문제가 발생한 근본적인 이유입니다. 근본 원인을 해결하면 재발을 막을 수 있지만, 증상만 해결하면 그렇지 않습니다.",
+				"term": "근본 원인"
+			},
+			"severity": {
+				"definition": "문제가 얼마나 심각한지를 경미, 중대, 치명으로 나타냅니다. 얼마나 빨리, 얼마나 넓게 대응할지를 결정합니다.",
+				"term": "심각도"
+			},
+			"unitOfMeasure": {
+				"definition": "개, 킬로그램, 미터처럼 품목을 세는 단위입니다.",
+				"term": "측정 단위"
+			},
+			"whereUsed": {
+				"definition": "특정 품목을 제조 방법에서 사용하는 품목들입니다. 그 품목을 변경하면 무엇이 영향을 받는지 보여 줍니다.",
+				"term": "사용처"
+			},
+			"workCenter": {
+				"definition": "작업이 이루어지는 기계, 셀 또는 스테이션입니다. 오더, 계획, 중단 시간을 작업장별로 추적합니다.",
+				"term": "작업장"
+			}
+		},
+		"title": "용어집"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "{{name}} 메뉴",
+			"add": "항목 추가",
+			"added": "항목을 추가했습니다",
+			"addTitle": "BOM 항목 추가",
+			"component": "구성 품목",
+			"deleted": "항목을 제거했습니다",
+			"deleteDescription": "이 초안에서 항목이 제거됩니다. 다른 버전의 항목은 그대로 유지됩니다.",
+			"deleteTitle": "{{name}}을(를) 제거할까요?",
+			"editTitle": "BOM 항목 편집",
+			"empty": "이 버전에는 BOM 항목이 없습니다.",
+			"emptyEditable": "아직 BOM 항목이 없습니다. 이 품목 1단위에 필요한 부품과 자재를 추가하세요.",
+			"factor": "환산 계수",
+			"factorHint": "항목 단위 하나에 구성 품목의 자체 단위가 몇 개 들어가는지 나타냅니다.",
+			"factorRequired": "구성 품목과 다른 단위를 사용하려면 환산 계수를 입력하세요.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "구성 품목과 이 품목 1단위에 필요한 양을 선택하세요.",
+			"inactive": "비활성",
+			"noOperation": "공정 없음",
+			"operation": "사용 공정",
+			"pickComponent": "먼저 구성 품목을 선택하세요.",
+			"position": "#",
+			"quantity": "수량",
+			"quantityPer": "단위당 수량",
+			"saved": "항목을 저장했습니다",
+			"scrap": "스크랩",
+			"scrapPercent": "스크랩률(%)",
+			"scrapShort": "스크랩 {{value}}%",
+			"title": "자재 명세서(BOM)",
+			"type": "항목 유형",
+			"typeAuto": "구성 품목 설정 따르기",
+			"unit": "단위",
+			"version": "v{{version}}",
+			"outdated": "이전 리비전",
+			"outdatedHint": "이 품목의 현재 리비전은 다른 리비전입니다."
+		},
+		"changeStage": {
+			"approved": "승인됨",
+			"cancelled": "취소됨",
+			"draft": "초안",
+			"in_review": "검토 중",
+			"released": "배포됨"
+		},
+		"common": {
+			"cancel": "취소",
+			"delete": "삭제",
+			"edit": "편집",
+			"loadError": "불러오지 못했습니다.",
+			"loading": "불러오는 중",
+			"moveDown": "아래로 이동",
+			"moveUp": "위로 이동",
+			"none": "없음",
+			"note": "메모",
+			"retry": "다시 시도",
+			"save": "저장"
+		},
+		"editor": {
+			"changeRequest": "변경 {{number}}",
+			"version": "버전 {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "이 버전은 이미 활성 버전입니다.",
+			"generic": "문제가 발생했습니다. 다시 시도하세요.",
+			"loop": "이렇게 하면 품목이 자신의 BOM에 포함됩니다."
+		},
+		"lineType": {
+			"bought": "구매품",
+			"kit": "키트",
+			"stock": "재고에서",
+			"sub_assembly": "서브어셈블리"
+		},
+		"lock": {
+			"change_frozen": "이 초안은 검토 중이거나 승인된 변경 요청에 속해 있어 동결되었습니다.",
+			"change_owned": "이 초안은 변경 요청에 속해 있습니다. 변경 요청이 배포되면 활성화됩니다.",
+			"not_draft": "초안만 변경할 수 있습니다. 이 제조 방법을 변경하려면 새 초안을 시작하세요.",
+			"release_enforced": "이 품목 리비전은 배포되었으므로 변경 요청을 통해서만 변경할 수 있습니다.",
+			"title": "이 제조 방법은 변경할 수 없습니다",
+			"warnTitle": "이 품목 리비전은 배포된 상태입니다"
+		},
+		"operations": {
+			"actionsFor": "{{name}} 메뉴",
+			"add": "공정 추가",
+			"added": "공정을 추가했습니다",
+			"addTitle": "공정 추가",
+			"checklist": "점검 체크리스트",
+			"checklistShort": "체크리스트 {{name}}",
+			"deleted": "공정을 제거했습니다",
+			"deleteDescription": "단계, 공구, 파라미터도 함께 제거됩니다. 이 공정에서 사용하는 BOM 항목은 남지만 어떤 공정에도 연결되지 않습니다.",
+			"deleteTitle": "{{name}}을(를) 제거할까요?",
+			"editTitle": "공정 편집",
+			"empty": "이 버전에는 공정이 없습니다.",
+			"emptyEditable": "아직 공정이 없습니다. 이 품목을 만드는 공정을 추가하세요.",
+			"formDescription": "이 품목을 만드는 한 단계입니다. 로트당 한 번의 준비 시간과 단위당 가공 시간을 지정합니다.",
+			"instruction": "작업 지침",
+			"name": "이름",
+			"parallel": "병행",
+			"parallelLabel": "이전 공정과 동시에 진행",
+			"place": "수행 위치",
+			"process": "표준 공정",
+			"runShort": "가공 {{minutes}}분",
+			"saved": "공정을 저장했습니다",
+			"setupMinutes": "준비(로트당 분)",
+			"setupShort": "준비 {{minutes}}분",
+			"title": "라우팅",
+			"type": "유형",
+			"workCenter": "작업장",
+			"runInvalid": "가공 시간을 2.5와 같은 숫자로 입력하세요.",
+			"runResult": "단위당 {{minutes}}분",
+			"runTime": "단위당 가공 시간",
+			"runTimeUnit": "가공 시간 입력 단위"
+		},
+		"operationType": {
+			"assembly": "조립",
+			"inspection": "검사",
+			"process": "가공"
+		},
+		"parameters": {
+			"add": "파라미터 추가",
+			"added": "파라미터를 추가했습니다",
+			"addTitle": "파라미터 추가",
+			"formDescription": "온도나 속도처럼 공정에 적용하는 설정값입니다.",
+			"key": "이름",
+			"removed": "파라미터를 제거했습니다",
+			"removeLabel": "{{name}} 제거",
+			"title": "파라미터",
+			"unit": "단위",
+			"value": "값"
+		},
+		"permissions": {
+			"itemMethod": "품목: 제조 방법"
+		},
+		"picker": {
+			"empty": "일치하는 품목이 없습니다.",
+			"search": "번호나 이름으로 검색"
+		},
+		"rollup": {
+			"assumedHint": "구매품과 재고품에는 아직 자체 원가가 없습니다. 각각의 예상 원가를 입력하세요. 비워 두면 누락으로 보고됩니다.",
+			"assumedTitle": "가정 단위 원가({{currency}})",
+			"breakdown": "구성 품목별 원가",
+			"costInvalid": "각 원가를 12.50과 같은 금액으로 입력하세요.",
+			"emptyDescription": "롤업을 실행하면 이 품목 1단위를 만드는 데 드는 원가를 볼 수 있습니다.",
+			"emptyTitle": "아직 원가 롤업이 없습니다",
+			"history": "실행 내역",
+			"labour": "노무비",
+			"lotHint": "준비 시간이 이 수량에 나누어 배분됩니다.",
+			"lotInvalid": "0보다 큰 로트 크기를 입력하세요.",
+			"lotSize": "로트 크기",
+			"machine": "기계비",
+			"material": "자재비",
+			"missingCosts": "원가 없음: {{list}}.",
+			"missingRates": "단가 없음: {{list}}.",
+			"noCostRead": "롤업을 실행할 수는 있지만, 결과를 보려면 비용 보기 권한이 필요합니다.",
+			"overhead": "간접비",
+			"perUnit": "1단위 원가",
+			"rateDate": "단가 기준일",
+			"reportOnly": "롤업은 보고서입니다. 품목의 원가를 변경하지 않습니다.",
+			"run": "롤업 실행",
+			"runDescription": "오늘의 비용 단가로 BOM 전체의 자재비, 노무비, 기계 시간, 간접비를 합산합니다. 결과는 보고서로 저장되며 품목은 변경되지 않습니다.",
+			"runTitle": "원가 롤업 실행",
+			"saved": "롤업을 저장했습니다",
+			"savedHidden": "롤업을 저장했습니다. 금액을 보려면 비용 보기 권한이 필요합니다.",
+			"sourceAssumed": "가정",
+			"sourceCycle": "순환",
+			"sourceMissing": "누락",
+			"title": "원가 롤업",
+			"total": "합계",
+			"version": "제조 방법 버전"
+		},
+		"status": {
+			"active": "활성",
+			"archived": "보관됨",
+			"draft": "초안"
+		},
+		"stepKind": {
+			"list": "목록에서 선택",
+			"number": "숫자",
+			"pass_fail": "합격 또는 불합격",
+			"photo": "사진",
+			"text": "텍스트"
+		},
+		"steps": {
+			"add": "단계 추가",
+			"added": "단계를 추가했습니다",
+			"addTitle": "단계 추가",
+			"editLabel": "{{name}} 편집",
+			"editTitle": "단계 편집",
+			"formDescription": "이 공정에서 작업자가 기록하는 내용입니다.",
+			"help": "작업자를 위한 도움말",
+			"kind": "답변 유형",
+			"label": "단계",
+			"max": "최댓값",
+			"min": "최솟값",
+			"options": "선택지",
+			"optionsHint": "한 줄에 하나씩, 두 개 이상 입력하세요.",
+			"removed": "단계를 제거했습니다",
+			"removeLabel": "{{name}} 제거",
+			"required": "답변 필수",
+			"requiredMark": "(필수)",
+			"saved": "단계를 저장했습니다",
+			"title": "단계",
+			"unit": "단위"
+		},
+		"tools": {
+			"add": "공구 추가",
+			"added": "공구를 추가했습니다",
+			"addTitle": "공구 추가",
+			"formDescription": "이 공정에 필요한 공구 품목입니다.",
+			"quantity": "수량",
+			"removed": "공구를 제거했습니다",
+			"removeLabel": "{{name}} 제거",
+			"title": "공구",
+			"tool": "공구"
+		},
+		"tree": {
+			"collapse": "{{name}}의 하위 부품 숨기기",
+			"empty": "이 제조 방법에는 BOM 항목이 없습니다.",
+			"expand": "{{name}}의 하위 부품 표시",
+			"export": "CSV 내보내기",
+			"label": "전개된 BOM",
+			"loop": "순환",
+			"noMethod": "이 품목에는 아직 제조 방법이 없습니다.",
+			"summary_other": "버전 {{version}} · 항목 {{count}}개",
+			"truncated": "BOM이 커서 일부만 표시됩니다. 모든 항목을 보려면 내보내세요.",
+			"withoutScrap": "스크랩 제외 {{quantity}}"
+		},
+		"usedIn": {
+			"archived": "보관됨",
+			"changes": "미결 변경 요청",
+			"checklists": "점검 체크리스트",
+			"empty": "이 품목은 아직 사용되는 곳이 없습니다.",
+			"parents": "BOM에서 사용",
+			"tasks": "연결된 작업",
+			"tools": "공구로 사용",
+			"truncated": "각 목록의 처음 일부 항목만 표시됩니다.",
+			"versionQuantity": "버전 {{version}} · 단위당 {{quantity}}"
+		},
+		"versions": {
+			"activate": "활성화",
+			"activated": "버전을 활성화했습니다",
+			"activatedRepointed_other": "버전을 활성화했습니다. 이제 상위 BOM 항목 {{count}}개가 이 버전을 사용합니다",
+			"copied": "제조 방법을 {{number}}에 복사했습니다",
+			"copy": "복사",
+			"copyAs": "복사 후 상태",
+			"copyAsActive": "활성 버전",
+			"copyAsDraft": "초안",
+			"copyDescription": "버전 {{version}}을(를) 항목과 공정을 포함하여 다른 품목의 다음 버전으로 복사합니다.",
+			"copyTarget": "복사 대상",
+			"copyTitle": "이 제조 방법 복사",
+			"copyTo": "다른 품목에 복사",
+			"deleted": "초안을 삭제했습니다",
+			"deleteDescription": "초안과 그 항목, 공정이 삭제됩니다. 다른 버전은 변경되지 않습니다.",
+			"deleteDraft": "초안 삭제",
+			"deleteTitle": "버전 {{version}}을(를) 삭제할까요?",
+			"draftCreated": "초안을 만들었습니다",
+			"emptyDescription": "초안을 시작해 이 품목을 구성하는 부품과 만드는 단계를 정리하세요.",
+			"emptyReadOnly": "이 품목을 만드는 방법이 아직 등록되지 않았습니다.",
+			"emptyTitle": "아직 제조 방법이 없습니다",
+			"exportBom": "BOM을 CSV로 내보내기",
+			"label": "제조 방법 버전",
+			"newBlankDraft": "빈 초안 새로 만들기",
+			"newDraft": "초안 시작",
+			"newDraftFrom": "이 버전으로 새 초안 만들기",
+			"option": "버전 {{version}} · {{status}}",
+			"restore": "다시 활성화"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}}은(는) 다른 품목으로 대체되었습니다. 대체 품목을 사용해야 하는지 확인하세요.",
+			"releasedRevision": "이 품목 리비전은 배포된 상태입니다. 제조 방법의 변경 사항은 저장되지만 변경할 때마다 확인을 요청합니다."
+		},
+		"runTimeUnit": {
+			"hours": "시간",
+			"minutes": "분",
+			"perHour": "시간당 수량",
+			"perMinute": "분당 수량",
+			"seconds": "초"
+		},
+		"summary": {
+			"materials_other": "자재({{count}})",
+			"more_other": "{{count}}개 더 보기",
+			"open": "제조 방법 열기",
+			"operations_other": "공정({{count}})",
+			"title": "제조 방법"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "취소",
+			"delete": "삭제",
+			"edit": "편집",
+			"save": "저장"
+		},
+		"bulk": {
+			"apply_other": "품목 {{count}}개 변경",
+			"description_other": "품목 {{count}}개에 새 값을 설정합니다. ‘유지’로 둔 필드는 그대로 유지됩니다.",
+			"done_other": "품목 {{count}}개를 변경했습니다",
+			"keep": "유지",
+			"makeActive": "활성화",
+			"makeInactive": "비활성화",
+			"open": "선택 항목 변경",
+			"title": "선택한 품목 변경"
+		},
+		"categories": {
+			"actionsFor": "{{name}} 메뉴",
+			"archive": "보관",
+			"archived": "{{name}}을(를) 보관했습니다",
+			"defaultKind": "기본 유형",
+			"defaultSupply": "기본 조달 구분",
+			"defaultTracking": "기본 추적 방식",
+			"defaultUnit": "기본 단위",
+			"deleted": "{{name}}을(를) 삭제했습니다",
+			"deleteDescription": "품목에서 카테고리가 제거됩니다. 품목은 그대로 남습니다.",
+			"editTitle": "카테고리 편집",
+			"emptyDescription": "카테고리는 품목을 묶고 새 품목에 초기값을 지정합니다.",
+			"emptyTitle": "아직 카테고리가 없습니다",
+			"formDescription": "이 카테고리의 새 품목은 이 값으로 시작합니다. 품목마다 값을 변경할 수 있습니다.",
+			"itemCount_other": "품목 {{count}}개",
+			"new": "새 카테고리",
+			"newTitle": "새 카테고리",
+			"noDefault": "기본값 없음",
+			"restore": "복원",
+			"restored": "{{name}}을(를) 복원했습니다",
+			"showArchived": "보관된 항목 표시"
+		},
+		"changes": {
+			"emptyDescription": "설계 변경을 설정하면 배포된 품목의 변경 내역이 여기에 표시됩니다.",
+			"emptyTitle": "아직 설계 변경이 없습니다"
+		},
+		"confirmDelete": {
+			"title": "{{name}}을(를) 삭제할까요?"
+		},
+		"fields": {
+			"active": "활성",
+			"category": "카테고리",
+			"description": "설명",
+			"externalRef": "외부 참조",
+			"externalUrl": "외부 링크",
+			"kind": "유형",
+			"name": "이름",
+			"noCategory": "카테고리 없음",
+			"number": "번호",
+			"status": "상태",
+			"supply": "조달 구분",
+			"tracking": "추적 방식",
+			"unit": "단위",
+			"picture": "이미지"
+		},
+		"flags": {
+			"archived": "보관됨",
+			"current": "현재",
+			"fromChange": "변경 요청에서",
+			"inactive": "비활성",
+			"notCurrent": "현재 리비전이 아님",
+			"superseded": "대체됨"
+		},
+		"form": {
+			"create": "품목 만들기",
+			"newDescription": "품목은 초안으로 시작합니다. 사용할 준비가 되면 배포하세요.",
+			"newTitle": "새 품목",
+			"numberAuto": "다음 번호",
+			"unitDefault": "기본 단위"
+		},
+		"history": {
+			"revisionAdded": "새 리비전을 추가했습니다",
+			"revisionCreated": "새 리비전으로 만들었습니다",
+			"supersessionCleared": "이 품목의 대체 품목을 해제했습니다",
+			"supersessionSet": "이 품목의 대체 품목을 설정했습니다",
+			"bomComponentRevised": "BOM 항목을 최신 리비전으로 바꿨습니다",
+			"bomsUpdated": "다른 리비전을 사용하던 BOM을 이 리비전으로 바꿨습니다",
+			"methodActivated": "제조 방법 버전을 활성화했습니다",
+			"methodCreated": "제조 방법 버전을 추가했습니다",
+			"methodDeleted": "제조 방법 초안을 삭제했습니다"
+		},
+		"import": {
+			"check": "파일 확인",
+			"checked": "{{total}}개 행을 확인했습니다",
+			"chooseFile": "파일 선택",
+			"columnsHint": "첫 번째 행은 열 이름입니다. 번호와 이름은 필수이며, 기존 번호 및 리비전과 일치하는 행은 해당 품목을 업데이트합니다.",
+			"csvLabel": "CSV 행",
+			"description": "먼저 파일을 확인합니다. 모든 행이 올바를 때까지 아무것도 저장되지 않습니다. 그런 다음 한 번에 가져오세요.",
+			"done": "가져오기 완료: 신규 {{created}}개, 변경 {{updated}}개",
+			"failed": "가져오기를 실행하지 못했습니다. 다시 시도하세요.",
+			"ignored": "사용하지 않는 열: {{columns}}",
+			"notWritten": "가져온 항목이 없습니다",
+			"open": "CSV에서 가져오기",
+			"orPaste": "또는 아래에 행을 붙여넣으세요",
+			"problemAt": "{{row}}행 {{column}}:",
+			"run_other": "{{count}}개 행 가져오기",
+			"summary": "신규: {{create}} · 변경: {{update}} · 변경 없음: {{skip}}",
+			"title": "CSV에서 품목 가져오기",
+			"tooLarge": "파일이 2MB보다 큽니다. 파일을 나누어 하나씩 가져오세요."
+		},
+		"item": {
+			"back": "품목으로 돌아가기",
+			"created": "생성일",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "{{code}}을(를) 삭제했습니다",
+			"deleteDescription": "어떤 작업이나 제조 방법에서도 사용하지 않는 초안 품목만 삭제할 수 있습니다. 되돌릴 수 없습니다.",
+			"engineeringLocked": "이 리비전은 배포된 상태입니다. 단위, 조달 구분, 추적 방식은 변경할 수 없으니 대신 새 리비전을 만드세요.",
+			"extraProperties": "추가 세부 정보",
+			"howMade": "제조 방법",
+			"no": "아니요",
+			"noTasks": "아직 연결된 작업이 없습니다. 작업의 품목 속성에서 연결하세요.",
+			"notFoundDescription": "삭제되었거나 더 이상 접근 권한이 없을 수 있습니다.",
+			"notFoundTitle": "품목을 찾을 수 없습니다",
+			"partPending": "품목 페이지의 이 부분은 아직 준비되지 않았습니다.",
+			"properties": "품목 세부 정보",
+			"releasedAt": "배포일",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "리비전",
+			"someone": "누군가",
+			"tasks_other": "작업({{count}})",
+			"thumbnail": "{{name}} 이미지",
+			"whereUsed": "사용처",
+			"yes": "예",
+			"activeWithChange": "변경 요청이 배포되면 활성화됩니다",
+			"addDescription": "설명 추가",
+			"addValue": "추가",
+			"allDetails": "모든 세부 정보 표시",
+			"changeValue": "{{label}} 변경",
+			"fewerDetails": "세부 정보 간단히 표시",
+			"linkInvalid": "https:// 또는 http://로 시작하는 링크를 입력하세요",
+			"locked": "배포된 리비전에서는 변경할 수 없습니다"
+		},
+		"kind": {
+			"consumable": "소모품",
+			"material": "자재",
+			"part": "부품",
+			"service": "서비스",
+			"tool": "공구"
+		},
+		"labels": {
+			"open": "라벨 인쇄"
+		},
+		"list": {
+			"activeAll": "활성 및 비활성",
+			"activeFilter": "활성 여부",
+			"activeOnly": "활성 품목",
+			"categoryAll": "모든 카테고리",
+			"categoryFilter": "카테고리",
+			"clearFilters": "필터 지우기",
+			"clearSelection": "선택 해제",
+			"emptyDescription": "업무에 사용하거나 생산하는 부품, 자재, 공구, 서비스를 추가하세요. 각 품목에는 번호와 이력이 생깁니다.",
+			"emptyFilteredDescription": "다른 필터나 검색어를 사용해 보세요.",
+			"emptyFilteredTitle": "일치하는 품목이 없습니다",
+			"emptyTitle": "아직 품목이 없습니다",
+			"inactiveOnly": "비활성 품목",
+			"kindAll": "모든 유형",
+			"kindFilter": "유형",
+			"loadMore": "더 보기",
+			"new": "새 품목",
+			"search": "번호나 이름으로 품목 검색",
+			"selectAll": "표시된 품목 모두 선택",
+			"selected_other": "{{count}}개 선택됨",
+			"selectItem": "{{number}} 선택",
+			"shown_other": "품목 {{count}}개",
+			"statusAll": "모든 상태",
+			"statusFilter": "상태",
+			"supplyAll": "모든 조달 구분",
+			"supplyFilter": "조달 구분"
+		},
+		"noAccess": {
+			"description": "현재 역할에는 품목 권한이 없습니다. 필요하면 워크스페이스 관리자에게 요청하세요.",
+			"title": "표시할 내용이 없습니다"
+		},
+		"picker": {
+			"loadError": "품목을 불러오지 못했습니다.",
+			"none": "품목을 찾을 수 없습니다",
+			"search": "품목 검색"
+		},
+		"preview": {
+			"master": "생산, 구매하거나 재고로 보유하는 부품, 자재, 공구, 서비스를 하나의 목록으로 관리합니다.",
+			"revisions": "품목의 리비전을 배포하고 모든 변경 이력을 남깁니다.",
+			"tasks": "품목을 수량과 함께 작업에 연결해 무엇을 사용하고 무엇을 만드는지 모두가 볼 수 있습니다."
+		},
+		"problems": {
+			"discontinued": "{{name}}은(는) 단종되었습니다.",
+			"draftRevision": "{{name}}은(는) 현재 리비전이 아니라 초안입니다.",
+			"inactive": "{{name}}은(는) 비활성 상태입니다. 연결하기 전에 활성화하세요.",
+			"itemReleased": "{{name}}은(는) 배포된 상태입니다. 변경하면 이미 사용 중인 작업에 영향을 줍니다.",
+			"noActiveMethod": "{{name}}은(는) 자체 생산 품목이지만 아직 활성 제조 방법이 없습니다.",
+			"numberRevision": "{{number}} 리비전 {{revision}}",
+			"obsolete": "{{name}}은(는) 사용이 중단되었습니다.",
+			"supersededBy": "{{name}}은(는) {{successor}}(으)로 대체되었습니다.",
+			"unreleasedNew": "{{name}}은(는) 진행 중인 설계 변경의 신규 부품입니다. 변경이 배포된 후에 연결하세요.",
+			"bomsWillChange": "BOM이 {{name}}(으)로 바뀝니다(항목: {{lines}}, 품목: {{parents}}). 그대로 두는 항목: {{skipped}}.",
+			"changeFrozen": "이 품목은 검토 중이거나 승인된 변경 요청에 속해 있어 동결되었습니다. 변경하려면 변경 요청을 초안으로 되돌리세요.",
+			"stillUsed": "{{name}}은(는) 아직 BOM에서 사용 중입니다(항목: {{lines}}, 품목: {{parents}}). 직접 변경할 때까지 그대로 유지됩니다.",
+			"unitConverted": "{{name}}의 현재 단위로 환산하거나 검토 중인 BOM 항목이 있습니다(항목: {{lines}}). 먼저 해당 항목을 변경하거나 제거하세요.",
+			"unitInUse": "{{name}}은(는) BOM에서 사용 중입니다(항목: {{lines}}, 품목: {{parents}}). 수량의 숫자는 그대로 유지되고 새 단위로 계산됩니다."
+		},
+		"revision": {
+			"initial": "첫 리비전",
+			"label": "리비전 {{revision}}"
+		},
+		"revisions": {
+			"created": "{{revision}}을(를) 초안으로 만들었습니다",
+			"createdOn": "생성일 {{date}}",
+			"hint": "리비전마다 세부 정보와 제조 방법이 따로 유지됩니다. 리비전을 배포하면 현재 리비전이 됩니다.",
+			"new": "새 리비전",
+			"obsolete": "사용 중단",
+			"obsoleted": "{{code}}의 사용을 중단했습니다",
+			"release": "배포",
+			"released": "{{code}}을(를) 배포했습니다",
+			"releasedOn": "배포일 {{date}}"
+		},
+		"role": {
+			"material": "사용",
+			"output": "생산",
+			"reference": "참조"
+		},
+		"settings": {
+			"description": "배포된 품목을 보호하는 방법과 새 품목에 번호를 매기는 방법을 설정합니다.",
+			"numberMode": {
+				"auto": "자동",
+				"hint": "‘자동’은 번호를 입력하지 않으면 다음 번호를 사용합니다. ‘직접 입력’은 새 품목마다 번호를 입력해야 합니다.",
+				"label": "품목 번호",
+				"manual": "직접 입력"
+			},
+			"releaseControl": {
+				"enforce": "거부",
+				"enforceHint": "변경이 거부됩니다. 새 리비전을 만들거나 설계 변경을 사용하세요.",
+				"hint": "누군가 배포된 리비전의 단위, 조달 구분, 추적 방식 또는 제조 방법을 변경할 때의 동작입니다.",
+				"label": "배포된 품목의 변경",
+				"off": "허용",
+				"offHint": "확인 없이 변경 사항이 저장됩니다.",
+				"warn": "먼저 경고",
+				"warnHint": "경고가 표시되며, 확인해야 변경 사항이 저장됩니다."
+			},
+			"saved": "설정을 저장했습니다",
+			"title": "품목 설정",
+			"turnOnFirst": "설정을 변경하려면 먼저 품목을 켜세요."
+		},
+		"states": {
+			"error": "품목을 불러오지 못했습니다.",
+			"loading": "품목을 불러오는 중",
+			"retry": "다시 시도"
+		},
+		"status": {
+			"draft": "초안",
+			"obsolete": "사용 중단",
+			"released": "배포됨"
+		},
+		"supersession": {
+			"change": "변경",
+			"clear": "해제",
+			"clearDescription": "품목에 더 이상 대체됨 또는 단종 표시가 되지 않습니다.",
+			"cleared": "대체 품목을 해제했습니다",
+			"dialogDescription": "{{number}}을(를) 사용하는 새 작업에는 대신 대체 품목을 사용하라는 경고가 표시됩니다.",
+			"dialogTitle": "이 품목의 대체 품목",
+			"discontinuedOn": "사용 종료일",
+			"effectiveFrom": "대체 품목 적용 시작일",
+			"factor": "기존 품목 1단위당 수량",
+			"factorHint": "이 품목 1단위를 대신하는 데 필요한 대체 품목의 수량입니다.",
+			"mode": "전환 방법",
+			"modes": {
+				"consume_first": "기존 품목 먼저 소진",
+				"no_stock": "단종, 대체 품목 없음",
+				"prefer_new": "바로 전환",
+				"stock_only": "기존 품목은 재고만 사용"
+			},
+			"none": "이 품목의 대체 품목이 없습니다.",
+			"noSuccessor": "없음: 단종된 품목",
+			"note": "메모",
+			"replaces": "이 품목이 대체하는 품목:",
+			"saved": "대체 품목을 저장했습니다",
+			"set": "대체 품목 설정",
+			"successor": "대체 품목",
+			"title": "대체 품목"
+		},
+		"supply": {
+			"buy": "구매",
+			"make": "자체 생산",
+			"stock": "재고에서"
+		},
+		"tabs": {
+			"categories": "카테고리",
+			"changes": "변경",
+			"items": "품목",
+			"settings": "설정"
+		},
+		"task": {
+			"add": "품목 추가",
+			"chip": "품목",
+			"count_other": "품목 {{count}}개",
+			"full_other": "작업 하나에 품목을 최대 {{count}}개까지 추가할 수 있습니다.",
+			"label": "품목",
+			"linked": "연결된 품목",
+			"loadError": "품목을 불러오지 못했습니다",
+			"none": "연결된 품목이 없습니다.",
+			"open": "{{number}} 열기",
+			"quantity": "{{number}}의 수량",
+			"quantityPlaceholder": "수량",
+			"remove": "{{number}} 제거",
+			"role": "{{number}}의 역할",
+			"saveError": "품목을 저장하지 못했습니다. 다시 시도하세요."
+		},
+		"title": "품목",
+		"toast": {
+			"created": "품목 {{number}}을(를) 만들었습니다",
+			"saved": "변경 사항을 저장했습니다",
+			"saveError": "저장하지 못했습니다. 다시 시도하세요."
+		},
+		"tracking": {
+			"batch": "로트별",
+			"none": "추적 안 함",
+			"quantity": "수량만",
+			"serial": "일련번호별"
+		},
+		"views": {
+			"changes": "변경",
+			"cost": "원가",
+			"files": "파일",
+			"history": "이력",
+			"method": "제조 방법",
+			"structure": "구조",
+			"overview": "개요",
+			"revisions": "리비전"
+		},
+		"boms": {
+			"move": "이 리비전 사용",
+			"moved_other": "이제 BOM 항목 {{count}}개가 이 리비전을 사용합니다",
+			"outdated_other": "BOM 항목 {{count}}개가 아직 이 품목의 다른 리비전을 사용합니다."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "설정이 끝났습니다. 이 소개는 언제든지 숨길 수 있습니다.",
+		"checklist": "설정 체크리스트",
+		"dismiss": "이 소개 숨기기",
+		"dismissed": "소개를 숨겼습니다. 도움말에서 다시 표시할 수 있습니다.",
+		"glossary": "용어집",
+		"modules": {
+			"costing": {
+				"description": "기록된 시간에 단가를 적용하고, 프로젝트에 예산을 정하고, 경비를 승인하고, 이미 청구한 기간을 잠그세요.",
+				"title": "원가 모듈에 오신 것을 환영합니다"
+			},
+			"items": {
+				"description": "생산하거나 구매하는 부품, 자재, 서비스를 카테고리, 리비전, 제조 방법과 함께 하나의 목록으로 관리하세요.",
+				"title": "품목 모듈에 오신 것을 환영합니다"
+			},
+			"maintenance": {
+				"description": "설비가 고장 나면 오더를 등록하고, 예방 정비를 일정에 따라 계획하고, 어떤 작업장이 가장 자주 고장 나는지 확인하세요.",
+				"title": "정비 모듈에 오신 것을 환영합니다"
+			},
+			"quality": {
+				"description": "영향을 받는 작업에 부적합(NCR)을 기록하고, 자재의 처리 방법을 결정하고, 시정 조치로 후속 관리하고, 계측기 교정을 유지하세요.",
+				"title": "품질 모듈에 오신 것을 환영합니다"
+			}
+		},
+		"progress": "{{total}}개 중 {{done}}개 완료"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "총수량",
+			"level": "레벨",
+			"lineType": "항목 유형",
+			"lineTypes": {
+				"bought": "구매품",
+				"kit": "키트",
+				"stock": "재고에서",
+				"sub_assembly": "서브어셈블리"
+			},
+			"materials": "자재",
+			"method": "제조 방법",
+			"methodStatus": "제조 방법 상태",
+			"methodStatuses": {
+				"active": "활성",
+				"archived": "보관됨",
+				"draft": "초안"
+			},
+			"methodVersion": "버전 {{version}}",
+			"noLines": "이 제조 방법에는 항목이 없습니다.",
+			"noMethod": "이 품목에는 아직 제조 방법이 없어 표시할 내용이 없습니다.",
+			"noOperations": "이 제조 방법에는 공정이 없습니다.",
+			"operation": "공정",
+			"operations": "공정",
+			"operationType": "유형",
+			"operationTypes": {
+				"assembly": "조립",
+				"inspection": "검사",
+				"process": "가공"
+			},
+			"position": "#",
+			"quantityPer": "단위당 수량",
+			"runMinutes": "가공(분)",
+			"setupMinutes": "준비(분)",
+			"title": "자재 명세서(BOM)",
+			"truncated_other": "처음 {{count}}개 항목만 인쇄됩니다. 전체 목록은 CSV로 다운로드하세요.",
+			"workCenter": "작업장"
+		},
+		"common": {
+			"no": "아니요",
+			"yes": "예"
+		},
+		"footer": {
+			"generated": "{{workspace}} · {{date}} 생성",
+			"page": "{{page}} / {{total}}페이지"
+		},
+		"item": {
+			"active": "활성",
+			"category": "카테고리",
+			"externalRef": "외부 참조",
+			"kind": "유형",
+			"kinds": {
+				"consumable": "소모품",
+				"material": "자재",
+				"part": "부품",
+				"service": "서비스",
+				"tool": "공구"
+			},
+			"name": "이름",
+			"number": "번호",
+			"releasedAt": "배포일",
+			"releasedBy": "배포자",
+			"revision": "리비전",
+			"revisionStatuses": {
+				"draft": "초안",
+				"obsolete": "사용 중단",
+				"released": "배포됨"
+			},
+			"status": "상태",
+			"supplies": {
+				"buy": "구매",
+				"make": "자체 생산",
+				"stock": "재고에서"
+			},
+			"supply": "조달 구분",
+			"tracking": "추적 방식",
+			"trackings": {
+				"batch": "로트별",
+				"none": "추적 안 함",
+				"quantity": "수량만",
+				"serial": "일련번호별"
+			},
+			"unit": "단위"
+		},
+		"itemSheet": {
+			"created": "생성일",
+			"description": "설명",
+			"details": "세부 정보",
+			"properties": "속성",
+			"property": "속성",
+			"revisions": "리비전",
+			"title": "품목 시트",
+			"value": "값"
+		},
+		"ui": {
+			"documents": {
+				"bom": "자재 명세서(PDF)",
+				"sheet": "품목 시트(PDF)",
+				"summary": "요약(PDF)"
+			},
+			"download": "PDF 다운로드",
+			"error": "PDF를 만들지 못했습니다. 다시 시도하세요.",
+			"forbidden": "이 문서에 접근할 권한이 없습니다.",
+			"preparing": "PDF를 준비하는 중…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "파일이 이 기록과 저장소에서 삭제됩니다.",
+		"details": {
+			"readRoles": "열 수 있는 역할",
+			"readRolesHint": "기록을 볼 수 있는 모든 사람에게 허용하려면 모두 선택 해제하세요. 소유자는 항상 열 수 있습니다.",
+			"released": "배포됨",
+			"releasedHint": "배포된 파일은 배포를 해제할 때까지 변경하거나 삭제할 수 없습니다.",
+			"revisionLabel": "파일의 리비전",
+			"revisionPlaceholder": "예: B",
+			"role": "파일 용도",
+			"title": "파일 세부 정보",
+			"writeRoles": "변경할 수 있는 역할",
+			"writeRolesHint": "기록을 편집할 수 있는 모든 사람에게 허용하려면 모두 선택 해제하세요. 본인의 역할은 선택된 상태로 두세요. 소유자는 항상 변경할 수 있습니다."
+		},
+		"empty": {
+			"description": "이 기록에 추가된 도면, 모델, 문서가 여기에 표시됩니다.",
+			"descriptionEdit": "도면, 3D 모델, 사양서, 인증서를 업로드하거나 여기에 파일을 놓으세요.",
+			"title": "아직 파일이 없습니다"
+		},
+		"library": "모든 파일",
+		"limits": "파일당 최대 {{size}}, 3D 및 CAD 모델은 최대 {{modelSize}}입니다.",
+		"preview": {
+			"cadFailed": "이 CAD 파일을 읽지 못했습니다. 파일이 손상되었거나 미리 보기에서 지원하지 않는 기능을 사용했을 수 있습니다. 다운로드는 계속 가능합니다.",
+			"inches": "인치",
+			"millimetres": "mm",
+			"modelSize": "크기",
+			"parts": "부품",
+			"partsCount": "부품 수: {{count}}",
+			"readingCad": "CAD 파일을 읽는 중…",
+			"showAllParts": "모두 표시",
+			"togglePart": "{{name}} 표시 또는 숨기기",
+			"unitToggle": "단위",
+			"unnamedPart": "부품 {{number}}",
+			"useAsThumbnail": "썸네일로 사용",
+			"centimetres": "cm",
+			"loadingModel": "3D 모델을 불러오는 중…",
+			"metres": "m",
+			"modelActivate": "클릭하거나 탭하여 회전 및 확대/축소",
+			"modelFailed": "이 모델을 표시하지 못했습니다. 파일이 손상되었거나 뷰어에서 지원하지 않는 기능을 사용했을 수 있습니다. 다운로드는 계속 가능합니다.",
+			"modelKeys": "{{name}}: 3D 보기. 화살표 키로 회전하고, 더하기와 빼기 키로 확대/축소하며, 0으로 보기를 초기화합니다.",
+			"modelRotate": "회전 및 확대/축소",
+			"preparingModel": "3D 모델을 준비하는 중…",
+			"surfaceArea": "표면적",
+			"volume": "부피"
+		},
+		"roles": {
+			"certificate": "인증서",
+			"drawing": "도면",
+			"model": "모델",
+			"other": "기타",
+			"spec": "사양서"
+		},
+		"row": {
+			"actions": "{{name}} 메뉴",
+			"delete": "삭제",
+			"deleteReleased": "삭제하려면 배포 해제",
+			"details": "세부 정보 편집",
+			"download": "다운로드",
+			"preview": "미리 보기",
+			"released": "배포됨",
+			"restricted": "제한됨",
+			"revision": "리비전 {{label}}",
+			"useAsThumbnail": "썸네일로 사용"
+		},
+		"title": "파일",
+		"toast": {
+			"deleted": "파일을 삭제했습니다",
+			"deleteFailed": "파일을 삭제하지 못했습니다",
+			"saved": "파일 세부 정보를 저장했습니다",
+			"saveFailed": "파일 세부 정보를 저장하지 못했습니다",
+			"thumbnailFailed": "썸네일을 설정하지 못했습니다",
+			"thumbnailSet": "썸네일을 업데이트했습니다",
+			"uploaded_other": "파일 {{count}}개를 업로드했습니다"
+		},
+		"upload": "업로드",
+		"model": {
+			"actions": "모델 메뉴",
+			"add": "다른 모델 추가",
+			"added": "모델을 추가했습니다",
+			"addFirst": "3D 또는 CAD 파일 추가",
+			"choose": "파일 선택",
+			"convertAgain": "다시 준비",
+			"convertFailed": "모델을 다시 준비하지 못했습니다",
+			"dismiss": "닫기",
+			"downloadOriginal": "원본 파일 다운로드",
+			"downloadWeb": "웹 버전 다운로드(GLB)",
+			"drop": "여기에 3D 또는 CAD 파일을 놓으세요",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF 또는 GLB, 최대 {{size}}.",
+			"notModel": "{{name}}은(는) 여기에 표시할 수 있는 3D 또는 CAD 파일이 아닙니다. 대신 파일에 추가하세요.",
+			"pick": "표시할 모델",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "웹 버전 없음: 파일에 표시할 면이 없습니다.",
+				"interrupted": "웹 버전 없음: 변환이 중단되었습니다.",
+				"missing_parts": "웹 버전 없음: 업로드되지 않은 다른 파일을 참조하는 파일입니다. GLB처럼 모든 내용을 포함하는 형식으로 내보내세요.",
+				"storage": "웹 버전 없음: 스토리지에서 파일을 읽지 못했거나 결과를 저장하지 못했습니다.",
+				"timeout": "웹 버전 없음: 파일 변환에 시간이 너무 오래 걸렸습니다.",
+				"too_complex": "웹 버전 없음: 모델이 너무 세밀하여 이 서버에서 처리할 수 없습니다.",
+				"too_large": "웹 버전 없음: 파일이 이 서버에서 변환할 수 있는 크기보다 큽니다.",
+				"unreadable": "웹 버전 없음: 파일이 손상되었거나 이름에 표시된 형식과 다릅니다."
+			},
+			"remove": "제거",
+			"removed": "모델을 제거했습니다",
+			"removeDescription": "파일이 이 기록에서 삭제되며 복원할 수 없습니다.",
+			"replace": "교체",
+			"replaced": "모델을 교체했습니다",
+			"replaceKept": "새 모델을 추가했지만 이전 파일을 제거하지 못했습니다.",
+			"retry": "다시 시도",
+			"saving": "저장하는 중…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "파일 크기는 {{original}}입니다. 여기에 표시된 버전은 {{web}}입니다.",
+			"title": "3D 모델"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "샘플 데이터를 불러왔습니다",
+			"sampleRemoved": "샘플 데이터를 제거했습니다"
+		},
+		"done": "완료",
+		"import": {
+			"button": "CSV 가져오기",
+			"cancel": "취소",
+			"check": "파일 확인",
+			"columns": "열: {{columns}}. 다른 열은 무시됩니다.",
+			"done": "가져옴: 추가 {{created}}개, 업데이트 {{updated}}개",
+			"error": "파일을 가져오지 못했습니다",
+			"failureModes": {
+				"description": "새 이름이면 고장 모드를 추가합니다. 이미 있는 이름이면(대소문자 구분 없음) 유형과 활성 여부를 업데이트합니다. 빈 셀은 저장된 값을 유지합니다.",
+				"title": "고장 모드 가져오기"
+			},
+			"file": "CSV 파일",
+			"gauges": {
+				"description": "각 행은 코드로 자산을 지정합니다. 아직 계측기가 아닌 자산은 계측기가 되며, 빈 셀은 저장된 값을 유지합니다. 교정 기록은 가져오지 않습니다. 내보낸 계측기 목록을 그대로 다시 가져올 수 있습니다.",
+				"title": "계측기 가져오기"
+			},
+			"ignoredColumns": "다음 열은 가져오지 않습니다: {{columns}}",
+			"ignoredTitle": "일부 열은 무시됩니다",
+			"preview": "추가 {{create}}개, 업데이트 {{update}}개, 변경 없음 {{skip}}개.",
+			"problems": "가져온 항목이 없습니다. 다음 행을 수정한 후 파일을 다시 확인하세요:",
+			"row": "{{row}}행: {{message}}",
+			"run": "가져오기",
+			"tooBig": "파일이 1MB보다 큽니다."
+		},
+		"open": "열기",
+		"sample": {
+			"costing": {
+				"projectName": "샘플: 원가 관리 프로젝트"
+			},
+			"maintenance": {
+				"department": "샘플 부서",
+				"failureLeak": "샘플: 유압 누유",
+				"failureSpindle": "샘플: 스핀들 과열",
+				"orderHose": "샘플: 프레스의 누유 호스 교체",
+				"projectName": "샘플: 정비",
+				"workCenterMill": "샘플: CNC 밀링 머신",
+				"workCenterPress": "샘플: 유압 프레스"
+			},
+			"quality": {
+				"gaugeName": "샘플: 외측 마이크로미터 0~25 mm",
+				"issueBore": "샘플: 보어 직경 공차 초과",
+				"issueSupplier": "샘플: 하우징에 긁힘이 있는 공급업체 로트",
+				"projectName": "샘플: 부적합"
+			}
+		},
+		"sampleData": {
+			"cancel": "취소",
+			"keptToast_other": "샘플 데이터를 제거했습니다. 기록 {{count}}개는 업무에서 사용 중이므로 남겨 두었습니다.",
+			"load": "샘플 데이터 불러오기",
+			"loaded_other": "샘플 기록 {{count}}개를 불러온 상태입니다.",
+			"loadedToast": "샘플 데이터를 불러왔습니다",
+			"loadError": "샘플 데이터를 불러오지 못했습니다",
+			"loadHint": "기능을 시험해 볼 수 있도록 샘플 프로젝트와 이름에 “샘플”이 붙은 기록 몇 개를 추가합니다. 클릭 한 번으로 제거할 수 있습니다.",
+			"remove": "샘플 데이터 제거",
+			"removeConfirm": "제거",
+			"removeDescription": "샘플 기록을 삭제하고 샘플 프로젝트를 휴지통으로 이동합니다. 내 업무에서 사용 중인 샘플 기록은 남습니다.",
+			"removedToast": "샘플 데이터를 제거했습니다",
+			"removeError": "샘플 데이터를 제거하지 못했습니다",
+			"removeTitle": "샘플 데이터를 제거할까요?",
+			"title": "샘플 데이터"
+		},
+		"steps": {
+			"costing": {
+				"budget": "프로젝트에 예산 설정하기",
+				"lockDate": "잠금일 설정하기",
+				"rate": "시간 단가 설정하기"
+			},
+			"items": {
+				"category": "품목 카테고리 추가하기",
+				"firstItem": "첫 품목 추가하기",
+				"method": "품목에 제조 방법 지정하기"
+			},
+			"maintenance": {
+				"failureMode": "고장 모드 추가하기",
+				"firstOrder": "정비 오더 등록하기",
+				"preventivePlan": "예방 정비 계획하기",
+				"workCenter": "작업장 추가하기"
+			},
+			"quality": {
+				"firstGauge": "계측기 추가하기",
+				"firstIssue": "첫 NCR 기록하기",
+				"issueType": "NCR 유형 추가하기"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "지금 백업",
+		"dialog": {
+			"description": "이 워크스페이스의 모든 내용을 담은 파일 하나를 만듭니다. 백그라운드에서 실행되므로 이 페이지를 떠나도 됩니다.",
+			"includeFiles": "파일 포함",
+			"includeFilesHint": "페이지, 화이트보드, 기록의 첨부 파일과 이미지입니다. 포함하지 않으면 백업 파일이 작아지지만, 복원할 때 해당 파일은 제외됩니다.",
+			"leftOut": "백업에 포함되지 않는 항목: 비밀번호, 세션, API 키, 웹훅 및 연동 비밀 키, 공개 공유 링크.",
+			"submit": "백업 시작",
+			"title": "워크스페이스 백업"
+		},
+		"list": {
+			"columns": {
+				"actions": "작업",
+				"backup": "백업",
+				"created": "생성일",
+				"expires": "다운로드 기한",
+				"size": "크기",
+				"status": "상태"
+			},
+			"delete": "삭제",
+			"deleteDescription": "백업 파일이 영구적으로 삭제됩니다. 워크스페이스 자체는 변경되지 않습니다.",
+			"deleteTitle": "이 백업을 삭제할까요?",
+			"description": "각 백업에는 프로젝트, 작업, 페이지, 화이트보드, 앱 기록, 설정이 포함되며 비밀번호, 세션, API 키, 웹훅 비밀 키는 포함되지 않습니다. 파일은 내보내기 보관 기간 동안 다운로드할 수 있습니다.",
+			"download": "다운로드",
+			"empty": "아직 백업이 없습니다",
+			"emptyHint": "지금 백업하면 이 워크스페이스의 모든 내용을 담은 파일 하나를 받을 수 있습니다.",
+			"expiredOn": "{{date}}에 만료됨",
+			"expiresOn": "{{date}}까지",
+			"missingFiles_other": "파일 {{count}}개를 읽지 못했습니다",
+			"title": "백업",
+			"unnamed": "백업",
+			"withFiles": "워크스페이스(파일 포함)",
+			"withoutFiles": "워크스페이스(파일 제외)"
+		},
+		"ownersOnly": "워크스페이스 소유자만 백업을 만들고 다운로드할 수 있습니다. 가지고 있는 백업은 아래에서 새 워크스페이스로 복원할 수 있습니다.",
+		"pageTitle": "워크스페이스 백업",
+		"report": {
+			"attributed_other": "작성자를 함께 옮길 수 없는 기록 {{count}}개는 내가 작성한 것으로 표시됩니다.",
+			"disabledRules_other": "자동화 규칙 {{count}}개는 먼저 검토할 수 있도록 꺼진 상태로 복원됩니다.",
+			"files": "파일",
+			"madeOn": "백업 일시",
+			"missingFiles_other": "백업에 파일 {{count}}개가 없습니다.",
+			"noFiles": "포함되지 않음",
+			"people_other": "백업에 {{count}}명이 있으며, 그중 {{joined}}명이 새 워크스페이스에 참여합니다. 나머지는 나중에 초대하세요.",
+			"records": "기록",
+			"setUpAgain": "연동, 웹훅, API 키, 공개 공유 링크는 복원되지 않습니다.",
+			"skipped_other": "기록 {{count}}개는 필요한 데이터가 백업에 없어 제외됩니다.",
+			"workspace": "워크스페이스"
+		},
+		"restore": {
+			"checkFailed": "이 파일은 복원할 수 없습니다",
+			"checking": "백업을 확인하는 중…",
+			"choose": "백업 파일 선택",
+			"chooseAnother": "다른 파일 선택",
+			"confirmDescription": "백업 내용으로 \"{{name}}\"(이)라는 새 워크스페이스를 만듭니다. 내가 소유자가 됩니다.",
+			"confirmTitle": "새 워크스페이스로 복원할까요?",
+			"description": "복원하면 항상 내가 소유하는 새 워크스페이스가 만들어집니다. 이 워크스페이스는 변경되지 않습니다.",
+			"done": "복원이 완료되었습니다",
+			"doneHint": "새 워크스페이스에서 사람들을 다시 초대하고 연동, 웹훅, API 키를 설정하세요. 자동화 규칙은 꺼진 상태로 복원되었습니다.",
+			"intro": "백업 파일을 선택하세요. 먼저 파일을 확인하며, 확인 버튼을 누르기 전까지 아무것도 기록하지 않습니다.",
+			"nameHint": "이름은 나중에 바꿀 수 있습니다.",
+			"nameLabel": "새 워크스페이스 이름",
+			"open": "새 워크스페이스 열기",
+			"progress": "기록 {{total}}개 중 {{done}}개",
+			"restore": "새 워크스페이스로 복원",
+			"restoreFailed": "복원을 완료하지 못했습니다",
+			"restoring": "새 워크스페이스로 복원하는 중…",
+			"title": "백업 복원",
+			"uploading": "파일을 보내는 중…"
+		},
+		"subtitle": "워크스페이스 전체를 파일 하나로 백업하고, 백업을 새 워크스페이스로 복원합니다. 백업은 워크스페이스 소유자만 사용할 수 있습니다.",
+		"title": "백업",
+		"toast": {
+			"deleted": "백업을 삭제했습니다",
+			"deleteError": "백업을 삭제하지 못했습니다",
+			"downloadError": "백업을 다운로드하지 못했습니다",
+			"restoreError": "백업을 보내지 못했습니다",
+			"started": "백업을 시작했습니다. 준비되면 아래에 표시됩니다.",
+			"startError": "백업을 시작하지 못했습니다"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "작업 만들기",
+			"notify": "사람들에게 알림 보내기",
+			"set_task_due_date": "기록의 작업 마감일 설정",
+			"set_task_priority": "기록의 작업 우선순위 설정",
+			"set_task_status": "기록의 작업을 컬럼으로 이동"
+		},
+		"delete": "{{name}} 삭제",
+		"deleteDescription": "\"{{name}}\" 규칙과 실행 기록이 삭제됩니다. 규칙이 만든 작업은 남습니다.",
+		"deleteTitle": "이 규칙을 삭제할까요?",
+		"edit": "{{name}} 편집",
+		"editor": {
+			"addAction": "동작 추가",
+			"anyProject": "모든 프로젝트",
+			"chooseProject": "프로젝트 선택",
+			"columnHint": "작업의 프로젝트에서 이 이름을 가진 컬럼입니다. 대소문자는 구분하지 않습니다.",
+			"columnName": "컬럼 이름",
+			"criticalOnly": "중요 항목이 불합격일 때만",
+			"daysAfterRun": "일 후(규칙 실행 기준)",
+			"dueInDays": "마감까지 일수",
+			"linkRecord": "새 작업을 기록에 연결",
+			"message": "메시지",
+			"messagePlaceholder": "메시지(선택 사항)",
+			"name": "규칙 이름",
+			"namePlaceholder": "예: 모든 NCR에 대해 해결 계획 세우기",
+			"noActions": "동작을 하나 이상 추가하세요.",
+			"noTaskWarning": "이 트리거의 기록에는 작업이 없으므로 이 동작은 아무것도 하지 않습니다.",
+			"notifyHint": "기록을 볼 수 있는 사람에게만 알립니다.",
+			"offsetDays": "실행 후 일수",
+			"people": "사람",
+			"priority": "우선순위",
+			"project": "프로젝트",
+			"projects": "대상 프로젝트",
+			"removeAction": "동작 제거",
+			"roles": "역할",
+			"save": "규칙 저장",
+			"taskTitle": "작업 제목",
+			"then": "실행할 동작",
+			"trigger": "트리거",
+			"variables": "제목과 메시지에 {{variables}}을(를) 사용할 수 있습니다.",
+			"when": "조건"
+		},
+		"empty": "아직 워크스페이스 규칙이 없습니다",
+		"emptyHint": "규칙을 만들면 앱 기록이 변경될 때 작업을 만들거나, 사람들에게 알리거나, 작업을 업데이트할 수 있습니다.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "작업의 프로젝트에 해당 이름의 컬럼이 없습니다.",
+			"INTERNAL_ERROR": "규칙을 실행하는 중에 문제가 발생했습니다.",
+			"LINK_FAILED": "작업을 만들었지만 기록에 연결하지 못했습니다.",
+			"LOOP_DEPTH": "건너뜀: 규칙이 연달아 너무 많이 실행되었습니다.",
+			"NO_RULE_OWNER": "건너뜀: 규칙을 저장한 사람에게 더 이상 워크스페이스 설정 관리 권한이 없습니다. 규칙을 다시 저장하세요.",
+			"NO_TASK": "이 기록에는 변경할 작업이 없습니다.",
+			"NOT_ALLOWED": "규칙을 저장한 사람에게 해당 프로젝트에서 이 동작을 할 권한이 없습니다.",
+			"NOT_FOUND": "동작에 필요한 항목이 더 이상 없습니다.",
+			"PROJECT_NOT_FOUND": "프로젝트가 삭제되었거나 보관되었습니다.",
+			"RATE_LIMITED": "건너뜀: 규칙이 1분 동안 너무 자주 실행되었습니다.",
+			"RECORD_HIDDEN": "건너뜀: 규칙을 저장한 사람이 이 기록을 볼 수 없습니다.",
+			"REJECTED": "변경이 거부되었습니다. 규칙 설정을 확인하세요."
+		},
+		"history": {
+			"description": "지난 30일간의 최근 실행입니다. 안전 검사로 건너뛴 실행도 포함됩니다.",
+			"empty": "아직 실행 내역이 없습니다",
+			"failedActions": "실패: {{actions}}",
+			"hiddenRecord": "볼 수 없거나 삭제된 기록",
+			"hide": "실행 기록 숨기기",
+			"show": "실행 기록 표시",
+			"title": "실행 기록"
+		},
+		"lastRun_other": "{{count}}회 실행, 마지막 실행 {{time}}",
+		"list": {
+			"description": "각 규칙은 마지막으로 저장한 사람의 권한으로, 그 사람이 볼 수 있는 기록에만 동작합니다.",
+			"title": "규칙"
+		},
+		"neverRan": "아직 실행되지 않음",
+		"newRule": "새 규칙",
+		"noAccess": "이 규칙을 보려면 워크스페이스 설정 관리 권한이 필요합니다.",
+		"outcomes": {
+			"failed": "실패",
+			"partial": "일부 완료",
+			"skipped": "건너뜀",
+			"success": "완료"
+		},
+		"pageTitle": "워크스페이스 자동화",
+		"priorities": {
+			"high": "높음",
+			"low": "낮음",
+			"medium": "보통",
+			"no-priority": "우선순위 없음",
+			"urgent": "긴급"
+		},
+		"subtitle": "워크스페이스 전체의 앱 기록(NCR, 점검, 정비 오더, 품목, 변경 요청)에 반응하는 규칙입니다. 프로젝트 규칙은 각 프로젝트의 워크플로 설정에 그대로 있습니다.",
+		"summary_other": "{{trigger}} 시 · 동작 {{count}}개",
+		"title": "자동화",
+		"toast": {
+			"deleted": "규칙을 삭제했습니다",
+			"saved": "규칙을 저장했습니다",
+			"saveError": "규칙을 저장하지 못했습니다"
+		},
+		"toggle": "{{name}} 켜기 또는 끄기",
+		"triggers": {
+			"change_request_released": "변경 요청 배포",
+			"inspection_failed": "점검 불합격",
+			"item_method_activated": "품목 제조 방법 활성화",
+			"maintenance_order_completed": "정비 오더 완료",
+			"maintenance_order_down": "정비 오더로 인한 가동 중단",
+			"quality_issue_closed": "NCR 종결",
+			"quality_issue_created": "NCR 등록",
+			"maintenance_order_created": "정비 오더 등록",
+			"maintenance_request_created": "현장 문제 신고"
 		}
 	}
 }

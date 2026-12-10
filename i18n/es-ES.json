@@ -428,7 +428,8 @@
 			"uploadingProgress": "Subiendo {{current}} de {{total}}…",
 			"cancelled": "Subida cancelada",
 			"tooLarge": "{{filename}} supera el límite de subida de {{limit}}",
-			"forbidden": "No tienes permiso para subir archivos aquí"
+			"forbidden": "No tienes permiso para subir archivos aquí",
+			"connection": "Se perdió la conexión"
 		},
 		"files": {
 			"download": "Descargar {{name}}"
@@ -2599,7 +2600,19 @@
 				"ai": "IA",
 				"wallboard": "Paneles murales",
 				"locked_task": "Tareas bloqueadas",
-				"asset": "Activos y ubicaciones"
+				"asset": "Activos y ubicaciones",
+				"cost": "Costes",
+				"cost_rate": "Tarifas de coste",
+				"expense": "Gastos",
+				"gauge": "Instrumentos de medida",
+				"maintenance": "Mantenimiento",
+				"quality_issue": "No conformidades",
+				"work_center": "Centros de trabajo",
+				"change_request": "Solicitudes de cambio",
+				"item": "Artículos",
+				"item_cost": "Costes de artículos",
+				"item_method": "Métodos de fabricación",
+				"item_settings": "Ajustes de Artículos"
 			},
 			"permissions": {
 				"project": {
@@ -2622,6 +2635,10 @@
 					"share": {
 						"label": "Compartir",
 						"description": "Puede compartir proyectos"
+					},
+					"hold": {
+						"description": "Puede poner proyectos en espera y reanudarlos. No se puede registrar tiempo en un proyecto en espera.",
+						"label": "Poner en espera"
 					}
 				},
 				"task": {
@@ -2892,6 +2909,154 @@
 					"delete": {
 						"label": "Eliminar activos y ubicaciones",
 						"description": "Eliminar elementos del registro. Las tareas vinculadas se quedan; solo desaparece el vínculo."
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "Añadir, cambiar y finalizar tarifas de coste.",
+						"label": "Gestionar tarifas de coste"
+					},
+					"read": {
+						"description": "Ver las tarifas de coste por hora de personas, roles y centros de trabajo.",
+						"label": "Ver tarifas de coste"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "Ver costes de mano de obra y gastos, presupuestos e informes de costes.",
+						"label": "Ver costes"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "Aprobar, rechazar y anular gastos enviados por otros.",
+						"label": "Aprobar gastos"
+					},
+					"create": {
+						"description": "Enviar gastos imputados a proyectos y tareas.",
+						"label": "Enviar gastos"
+					},
+					"read": {
+						"description": "Ver todos los gastos del espacio de trabajo, no solo los propios.",
+						"label": "Ver gastos"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "Ver los instrumentos de medida y su historial de calibración.",
+						"label": "Ver instrumentos"
+					},
+					"update": {
+						"description": "Configurar instrumentos de medida y registrar calibraciones.",
+						"label": "Gestionar instrumentos"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "Crear solicitudes y órdenes de mantenimiento.",
+						"label": "Solicitar mantenimiento"
+					},
+					"delete": {
+						"description": "Eliminar órdenes y planes de mantenimiento.",
+						"label": "Eliminar mantenimiento"
+					},
+					"read": {
+						"description": "Ver órdenes y planes de mantenimiento y el panel de indicadores.",
+						"label": "Ver mantenimiento"
+					},
+					"update": {
+						"description": "Actualizar órdenes y planes, y hacer avanzar las órdenes por sus pasos.",
+						"label": "Trabajar en mantenimiento"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "Decidir disposiciones, y cerrar y reabrir no conformidades.",
+						"label": "Cerrar no conformidades"
+					},
+					"create": {
+						"description": "Abrir no conformidades, también a partir de inspecciones fallidas.",
+						"label": "Abrir no conformidades"
+					},
+					"read": {
+						"description": "Ver los informes de no conformidad (NC), sus líneas y acciones correctivas.",
+						"label": "Ver no conformidades"
+					},
+					"update": {
+						"description": "Editar no conformidades, sus líneas, vínculos y acciones correctivas.",
+						"label": "Editar no conformidades"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "Añadir, editar e importar centros de trabajo y procesos.",
+						"label": "Gestionar centros de trabajo"
+					},
+					"read": {
+						"description": "Ver centros de trabajo, procesos y modos de fallo.",
+						"label": "Ver centros de trabajo"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "Crear una solicitud de cambio. Se convierte en una tarea del proyecto Cambios de ingeniería.",
+						"label": "Crear solicitudes de cambio"
+					},
+					"read": {
+						"description": "Ver las solicitudes de cambio, sus artículos afectados, diferencias e impacto.",
+						"label": "Ver solicitudes de cambio"
+					},
+					"release": {
+						"description": "Aplicar una solicitud de cambio aprobada. También requiere el derecho a liberar métodos de fabricación.",
+						"label": "Liberar solicitudes de cambio"
+					},
+					"update": {
+						"description": "Añadir artículos afectados, editar sus borradores, enviar a revisión, cancelar y reabrir.",
+						"label": "Trabajar en solicitudes de cambio"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "Fijar a mano el coste de un artículo y ejecutar el cálculo de costes de la lista de materiales. Para ver los costes también hace falta el derecho a verlos.",
+						"label": "Fijar costes de artículos"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "Ver las versiones de los métodos de fabricación, la lista de materiales desglosada y dónde se usa un artículo.",
+						"label": "Ver métodos de fabricación"
+					},
+					"release": {
+						"description": "Activar una versión de un método de fabricación. La versión activa anterior se archiva.",
+						"label": "Activar métodos de fabricación"
+					},
+					"update": {
+						"description": "Crear versiones en borrador y editar sus líneas de materiales, operaciones, pasos, herramientas y parámetros.",
+						"label": "Editar métodos en borrador"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "Gestionar las categorías de artículos, las categorías de solicitudes de cambio, el control de liberación y la numeración.",
+						"label": "Gestionar los ajustes de Artículos"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "Añadir artículos, de uno en uno o desde un archivo CSV.",
+						"label": "Añadir artículos"
+					},
+					"delete": {
+						"description": "Eliminar artículos en borrador que no use ninguna tarea ni ningún método de fabricación.",
+						"label": "Eliminar artículos"
+					},
+					"read": {
+						"description": "Ver los artículos, sus revisiones y categorías, y los artículos vinculados a tareas.",
+						"label": "Ver artículos"
+					},
+					"update": {
+						"description": "Editar artículos, crear y liberar revisiones, y vincular artículos a tareas.",
+						"label": "Editar artículos"
 					}
 				}
 			},
@@ -4229,7 +4394,29 @@
 				"sharedDeviceRevoked": "Revocó un dispositivo compartido",
 				"sharedDeviceSettingsChanged": "Cambió los ajustes de dispositivos compartidos",
 				"sharedDeviceUnlocked": "Desbloqueó un dispositivo compartido",
-				"sharedDeviceLockedOut": "Demasiados PIN incorrectos en un dispositivo compartido"
+				"sharedDeviceLockedOut": "Demasiados PIN incorrectos en un dispositivo compartido",
+				"sharedDeviceOperatorCreated": "Añadió un operario de planta",
+				"sharedDeviceOperatorDeactivated": "Desactivó un operario de planta",
+				"sharedDeviceOperatorPinReset": "Asignó un PIN nuevo a un operario de planta",
+				"sharedDeviceOperatorReactivated": "Reactivó un operario de planta",
+				"sharedDeviceOperatorRemoved": "Quitó un operario de planta",
+				"sharedDeviceOperatorUpdated": "Modificó un operario de planta",
+				"costingExpenseApproved": "Ha aprobado un gasto",
+				"costingExpenseRejected": "Ha rechazado un gasto",
+				"costingExpenseVoided": "Ha anulado un gasto",
+				"costingExported": "Ha exportado costes",
+				"costingRateCreated": "Ha añadido una tarifa de coste",
+				"costingRateDeleted": "Ha eliminado una tarifa de coste",
+				"costingRateUpdated": "Ha modificado una tarifa de coste",
+				"costingSettingsChanged": "Ha modificado los ajustes de costes",
+				"numberingSequenceUpdated": "Ha modificado una secuencia de numeración",
+				"projectHeld": "Ha puesto un proyecto en espera",
+				"projectResumed": "Ha reanudado un proyecto en espera",
+				"recordListExported": "Ha exportado una lista de registros",
+				"siteCreated": "Ha creado un centro",
+				"siteDeleted": "Ha eliminado un centro",
+				"siteUpdated": "Ha modificado un centro",
+				"unitChanged": "Ha modificado las unidades de medida"
 			},
 			"actor": {
 				"apiKey": "Clave de API",
@@ -4256,7 +4443,12 @@
 				"codingAgent": "Agentes de código",
 				"a2a": "Agentes externos (A2A)",
 				"automation": "Automatizaciones",
-				"sharedDevice": "Dispositivos compartidos"
+				"sharedDevice": "Dispositivos compartidos",
+				"costing": "Costes",
+				"numbering": "Numeración",
+				"record": "Registros de aplicaciones",
+				"site": "Centros",
+				"unit": "Unidades de medida"
 			},
 			"columns": {
 				"action": "Acción",
@@ -4319,7 +4511,17 @@
 				"agent": "Agente",
 				"agentRun": "Ejecución de agente",
 				"task": "Tarea",
-				"codingAgentProfile": "Perfil de agente de código"
+				"codingAgentProfile": "Perfil de agente de código",
+				"costRate": "Tarifa de coste",
+				"expense": "Gasto",
+				"site": "Centro",
+				"floorOperator": "Operario de planta",
+				"gauge": "Instrumento de medida",
+				"inspectionRun": "Inspección",
+				"maintenanceOrder": "Orden de mantenimiento",
+				"module": "Módulo",
+				"qualityIssue": "No conformidad",
+				"sharedDevice": "Dispositivo compartido"
 			},
 			"title": "Registro de auditoría"
 		},
@@ -4437,7 +4639,9 @@
 				"custom_field_changed": "cambia un campo personalizado",
 				"schedule": "según una programación",
 				"not_started_within": "una tarea no se empieza a tiempo",
-				"approval_resolved": "se decide una aprobación"
+				"approval_resolved": "se decide una aprobación",
+				"inspection_failed": "una inspección no se supera",
+				"change_request_stage_changed": "una solicitud de cambio cambia de etapa"
 			},
 			"conditions": {
 				"status": "Estado",
@@ -4684,7 +4888,11 @@
 				"minutes": "Introduce entre 1 y 10080 minutos."
 			},
 			"summary_many": "Cuando {{trigger}} · {{count}} acciones",
-			"lastRun_many": "{{count}} ejecuciones, última: {{time}}"
+			"lastRun_many": "{{count}} ejecuciones, última: {{time}}",
+			"changeRequestStage": {
+				"any": "Cualquier etapa",
+				"label": "Etapa"
+			}
 		},
 		"continueInBrowser": {
 			"title": "Continúa en tu navegador",
@@ -5013,7 +5221,34 @@
 				"lockedOutHours_other": "Demasiados PIN incorrectos. Vuelve a intentarlo dentro de {{count}} horas.",
 				"twoFactor": "Tu cuenta necesita autenticación en dos pasos. Configúrala primero en tu propio dispositivo.",
 				"generic": "No se pudo desbloquear. Vuelve a intentarlo."
-			}
+			},
+			"everyone": "Todos",
+			"recent": "Últimos en este dispositivo"
+		},
+		"whoCan": {
+			"agent": "Agente de IA",
+			"description": "Elige un permiso para ver qué miembros lo tienen y a través de qué rol.",
+			"doesNotGrant": "No lo concede",
+			"error": "No se pudo cargar el informe.",
+			"grants": "Lo concede",
+			"loading": "Comprobando quién tiene este permiso…",
+			"members_many": "{{count}} de miembros lo tienen",
+			"members_one": "{{count}} miembro lo tiene",
+			"members_other": "{{count}} miembros lo tienen",
+			"nobody": "Nadie de este espacio de trabajo tiene este permiso.",
+			"noMatch": "Ningún permiso coincide",
+			"note": "En los proyectos restringidos, un rol de proyecto puede limitarlo aún más. Los administradores de la instancia tienen todos los permisos y no aparecen en la lista.",
+			"permission": "Permiso",
+			"projectsOnly": "Solo en los proyectos a los que se añadieron",
+			"prompt": "Elige un permiso para ver quién lo tiene.",
+			"retry": "Reintentar",
+			"roleMembers_many": "{{count}} de miembros",
+			"roleMembers_one": "{{count}} miembro",
+			"roleMembers_other": "{{count}} miembros",
+			"roles": "Roles",
+			"search": "Buscar permisos",
+			"title": "Quién puede hacer qué",
+			"via": "A través del rol {{role}}"
 		}
 	},
 	"navigation": {
@@ -5086,7 +5321,8 @@
 			"removeScope": "Buscar en todas partes",
 			"scope": "En",
 			"newBlankProject": "Nuevo proyecto en blanco",
-			"newProjectFromTemplate": "Nuevo proyecto desde plantilla…"
+			"newProjectFromTemplate": "Nuevo proyecto desde plantilla…",
+			"goToModule": "Ir a {{name}}"
 		},
 		"notifications": "Notificaciones",
 		"sidebar": {
@@ -5289,7 +5525,11 @@
 			"whatsNew": "Novedades",
 			"sourceCode": "Código fuente",
 			"workspaceAnalytics": "Espacio de trabajo",
-			"moreTabs": "Más pestañas"
+			"moreTabs": "Más pestañas",
+			"maintenance": "Manteni­miento",
+			"glossary": "Glosario",
+			"moduleIntrosShown": "Las presentaciones de los módulos volverán a mostrarse.",
+			"showModuleIntros": "Volver a mostrar las presentaciones de los módulos"
 		},
 		"focus": {
 			"menuLabel": "Pausar notificaciones",
@@ -5440,6 +5680,14 @@
 				"contentApproved": "Tu solicitud de aprobación de {{taskTitle}} se ha aprobado",
 				"contentRejected": "Tu solicitud de aprobación de {{taskTitle}} se ha rechazado",
 				"contentChangesRequested": "Se han pedido cambios en {{taskTitle}}"
+			},
+			"gauge_due": {
+				"content": "Registra su calibración para seguir usándolo.",
+				"title": "Calibración pendiente: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "Repara o sustituye el instrumento y registra después una nueva calibración.",
+				"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -5590,7 +5838,9 @@
 				"task_approval_requested": "ha pedido tu aprobación",
 				"task_approval_approved": "ha aprobado tu solicitud",
 				"task_approval_rejected": "ha rechazado tu solicitud",
-				"task_approval_changes_requested": "ha pedido cambios"
+				"task_approval_changes_requested": "ha pedido cambios",
+				"gauge_due": "tiene pendiente la calibración",
+				"gauge_failed": "no superó la calibración"
 			},
 			"viewing": {
 				"archived": "Viendo notificaciones archivadas",
@@ -15114,7 +15364,21 @@
 			"discardDescription": "Se eliminan sus respuestas. Las fotos se quedan en los adjuntos de la tarea.",
 			"discardError": "No se pudo descartar la inspección.",
 			"notFound": "Esta inspección no existe o no puedes verla.",
-			"loadError": "No se pudo cargar la inspección."
+			"loadError": "No se pudo cargar la inspección.",
+			"gauge": "Instrumento de medida",
+			"gaugeFailed": "Este instrumento no superó su última calibración.",
+			"gaugeNone": "Ningún instrumento elegido",
+			"gaugeOverdue": "La calibración de este instrumento está vencida.",
+			"gaugePending": "Este instrumento nunca se ha calibrado.",
+			"gaugeRetired": "Este instrumento está dado de baja. Elige otro.",
+			"gaugeUnknown": "un instrumento que no puedes ver",
+			"gaugeUsed": "Medido con {{gauge}}",
+			"limitTolerance": "Valor nominal {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), aceptado de {{min}} a {{max}}",
+			"ncrError": "No se pudo abrir la no conformidad.",
+			"ncrExisting": "Esta inspección ya tiene {{number}}.",
+			"ncrOpened": "Se abrió {{number}}.",
+			"openNcr": "Abrir una no conformidad",
+			"openNcrHint": "Los puntos fallidos pasan a un informe de no conformidad vinculado a esta inspección."
 		},
 		"signOff": {
 			"title": "Dar el visto bueno",
@@ -15247,7 +15511,15 @@
 			"errorName": "Ponle un nombre a la lista.",
 			"errorNoItems": "Añade al menos un punto.",
 			"errorLabel": "Cada punto necesita un control.",
-			"errorLimits": "El mínimo aceptado es mayor que el máximo."
+			"errorLimits": "El mínimo aceptado es mayor que el máximo.",
+			"errorTolerance": "Un valor nominal necesita una tolerancia superior o inferior.",
+			"errorToleranceSign": "Introduce las tolerancias como números positivos.",
+			"limits": "Valores aceptados indicados como",
+			"limitsRange": "Mínimo y máximo",
+			"limitsTolerance": "Valor nominal con tolerancia",
+			"nominal": "Valor nominal",
+			"tolMinus": "Tolerancia inferior (−)",
+			"tolPlus": "Tolerancia superior (+)"
 		}
 	},
 	"projectUpdates": {
@@ -25432,7 +25704,8 @@
 			"doneTasks_other": "{{count}} tareas hechas",
 			"noDoneTasks": "No hay tareas hechas.",
 			"deleteTitle": "¿Eliminar {{name}}?",
-			"deleteDescription": "Las tareas pierden su vínculo con él y los elementos que contiene pasan al nivel superior. Las tareas en sí se conservan."
+			"deleteDescription": "Las tareas pierden su vínculo con él y los elementos que contiene pasan al nivel superior. Las tareas en sí se conservan.",
+			"registerNoteMaintenance": "Esto es una entrada del registro. Su mantenimiento se gestiona en Mantenimiento."
 		},
 		"picker": {
 			"rowLabel": "Activos",
@@ -25469,7 +25742,9 @@
 		},
 		"group": {
 			"none": "Sin activo"
-		}
+		},
+		"openMaintenance": "Abrir Mantenimiento",
+		"subtitleMaintenance": "Un registro de las máquinas, vehículos y lugares a los que se refieren tus tareas. Planifica y registra su mantenimiento en Mantenimiento."
 	},
 	"offline": {
 		"indicator": {
@@ -25552,6 +25827,3595 @@
 			"body_other": "{{count}} cambios hechos sin conexión no han llegado al servidor. Al cerrar sesión se eliminan de este dispositivo.",
 			"cancel": "Mantener la sesión",
 			"confirm": "Cerrar sesión y eliminar"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "Desactivó un módulo",
+			"appEnabled": "Activó un módulo",
+			"appSettingsChanged": "Cambió los ajustes de un módulo"
+		},
+		"costing": {
+			"description": "Conoce lo que cuesta el trabajo: tarifas de mano de obra, presupuestos y gastos por proyecto.",
+			"name": "Costes",
+			"preview": {
+				"budget": "Asigna un presupuesto a los proyectos y compáralo con el coste real.",
+				"expenses": "Registra los gastos junto al trabajo al que pertenecen.",
+				"rates": "Define tarifas de mano de obra por persona o rol y calcula el coste del tiempo registrado."
+			}
+		},
+		"gate": {
+			"errorDescription": "No hemos podido comprobar si esta aplicación está activada. Inténtalo de nuevo en un momento.",
+			"errorTitle": "No se pudo cargar esta aplicación",
+			"loading": "Cargando la aplicación…",
+			"notAvailable": "Esta aplicación todavía no está disponible en esta versión.",
+			"offTitle": "{{app}} está desactivada",
+			"requiresFirst": "Activa primero {{apps}}.",
+			"retry": "Reintentar",
+			"turnOn": "Activar",
+			"whatYouGet": "Qué incluye",
+			"askAdmin": "Pide a un administrador del espacio de trabajo que lo active en Personalizar barra lateral.",
+			"dataKept": "Desactivar un módulo lo oculta, pero conserva sus datos. Vuelve a activarlo para seguir donde lo dejaste."
+		},
+		"inventory": {
+			"description": "Existencias por centro y ubicación de almacenaje, con cada movimiento registrado.",
+			"name": "Inventario"
+		},
+		"items": {
+			"description": "Una sola lista de las piezas, materiales y productos que fabricas, compras o vendes.",
+			"name": "Artículos"
+		},
+		"lots": {
+			"description": "Traza lotes y números de serie desde la recepción hasta el envío.",
+			"name": "Lotes y números de serie"
+		},
+		"maintenance": {
+			"description": "Mantén las máquinas en marcha con órdenes de trabajo y mantenimiento preventivo.",
+			"name": "Mantenimiento",
+			"preview": {
+				"orders": "Crea órdenes de mantenimiento para las averías y síguelas hasta completarlas.",
+				"preventive": "Programa el mantenimiento preventivo por fecha.",
+				"workCenters": "Agrupa las máquinas en centros de trabajo y consulta su estado de un vistazo."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "Competencias, formación y certificados de las personas que hacen el trabajo.",
+			"name": "Personas"
+		},
+		"production": {
+			"description": "Planifica y ejecuta órdenes de trabajo en planta.",
+			"name": "Producción"
+		},
+		"purchasing": {
+			"description": "Haz pedidos a proveedores y recibe lo que llega.",
+			"name": "Compras"
+		},
+		"quality": {
+			"description": "Registra incidencias de calidad, sigue las acciones correctivas y mantén calibrados los instrumentos de medida.",
+			"name": "Calidad",
+			"preview": {
+				"actions": "Planifica acciones correctivas y preventivas y comprueba que han funcionado.",
+				"gauges": "Controla la calibración de instrumentos en el registro de activos, con fechas de vencimiento.",
+				"issues": "Registra incidencias de calidad con su gravedad, su causa y el trabajo al que afectan."
+			}
+		},
+		"sales": {
+			"description": "Presupuestos y pedidos de venta para tus clientes.",
+			"name": "Ventas"
+		},
+		"scheduling": {
+			"description": "Planifica la producción según la capacidad, con un cronograma por centro de trabajo.",
+			"name": "Programación"
+		},
+		"service": {
+			"description": "Gestiona solicitudes de servicio técnico para equipos en las instalaciones de los clientes.",
+			"name": "Servicio técnico"
+		},
+		"settings": {
+			"cancel": "Cancelar",
+			"emptyDescription": "Esta versión no ofrece aplicaciones opcionales.",
+			"loadError": "No se pudieron cargar las aplicaciones.",
+			"off": "Desactivada",
+			"offConfirmDescription": "Desaparece para todos en este espacio de trabajo y sus páginas deniegan el acceso. No se elimina nada: vuelve a activarla y todo seguirá ahí.",
+			"offConfirmTitle": "¿Desactivar {{app}}?",
+			"on": "Activada",
+			"requiresFirst": "Activa primero {{apps}}.",
+			"turnOff": "Desactivar",
+			"inUse": "Este módulo no se puede desactivar en este momento",
+			"readOnly": "Solo los administradores del espacio de trabajo pueden cambiar esto.",
+			"requiredBy": "Desactiva primero {{apps}}; necesita este módulo.",
+			"switchFailed": "No se pudo cambiar el módulo. Inténtalo de nuevo.",
+			"turnedOff": "Módulo desactivado",
+			"turnedOn": "Módulo activado"
+		},
+		"sites": {
+			"add": "Añadir centro",
+			"addTitle": "Añadir un centro",
+			"archiveAria": "Archivar {{name}}",
+			"archived": "Centro archivado",
+			"archivedBadge": "Archivado",
+			"code": "Código",
+			"created": "Centro añadido",
+			"delete": "Eliminar",
+			"deleteAria": "Eliminar {{name}}",
+			"deleted": "Centro eliminado",
+			"deleteDescription": "Un centro al que todavía apuntan registros no se puede eliminar; archívalo en su lugar.",
+			"deleteFailed": "No se pudo eliminar el centro. Inténtalo de nuevo.",
+			"deleteTitle": "¿Eliminar {{name}}?",
+			"description": "Las plantas, almacenes y oficinas donde se trabaja. Las aplicaciones usan los centros para indicar dónde está algo.",
+			"editAria": "Editar {{name}}",
+			"editTitle": "Editar centro",
+			"emptyDescription": "Añade tu primera planta, almacén u oficina.",
+			"emptyTitle": "Todavía no hay centros",
+			"formDescription": "Un código corto y un nombre. La zona horaria determina cuándo empieza el día del centro.",
+			"inUse": "Hay registros que todavía usan este centro. Archívalo en su lugar.",
+			"invalid": "Revisa el código, la zona horaria y la ubicación.",
+			"listDescription": "Archiva un centro que ya no uses; los registros que apuntan a él lo conservan.",
+			"listTitle": "Centros",
+			"loadError": "No se pudieron cargar los centros.",
+			"location": "Ubicación en el registro de activos",
+			"locationHint": "Opcional. Vincula el centro a una ubicación de nivel superior.",
+			"name": "Nombre",
+			"noDetails": "Sin zona horaria ni ubicación",
+			"noLocation": "Sin ubicación",
+			"readOnly": "Solo los admins del espacio de trabajo pueden cambiar los centros.",
+			"restoreAria": "Restaurar {{name}}",
+			"restored": "Centro restaurado",
+			"save": "Guardar",
+			"saved": "Centro guardado",
+			"saveFailed": "No se pudo guardar el centro. Inténtalo de nuevo.",
+			"showArchived": "Mostrar archivados",
+			"taken": "Otro centro ya usa este código o esta ubicación.",
+			"timezone": "Zona horaria",
+			"timezonePlaceholder": "Por ejemplo, Europe/Madrid",
+			"title": "Centros",
+			"unknownLocation": "Una ubicación que no puedes ver"
+		},
+		"units": {
+			"activeAria": "Usar {{unit}}",
+			"add": "Añadir unidad",
+			"addConversion": "Añadir conversión",
+			"addConversionTitle": "Añadir una conversión",
+			"addTitle": "Añadir una unidad",
+			"code": "Código",
+			"conversionFormDescription": "Cuántas unidades de la segunda equivalen a una de la primera.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "Las conversiones funcionan en ambos sentidos y se encadenan entre unidades que miden lo mismo.",
+			"conversionsEmpty": "Todavía no hay conversiones",
+			"conversionsTitle": "Conversiones",
+			"created": "Unidad añadida",
+			"custom": "Personalizada",
+			"decimals": "Decimales",
+			"decimalsHint": "De 0 a 6.",
+			"decimalsValue_many": "{{count}} decimales",
+			"decimalsValue_one": "{{count}} decimal",
+			"decimalsValue_other": "{{count}} decimales",
+			"delete": "Eliminar",
+			"deleteAria": "Eliminar {{unit}}",
+			"deleteConversionAria": "Eliminar {{conversion}}",
+			"deleteConversionDescription": "Las cantidades ya registradas conservan sus valores.",
+			"deleteConversionTitle": "¿Eliminar {{conversion}}?",
+			"deleted": "Eliminado",
+			"deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
+			"deleteUnitDescription": "También se eliminan sus conversiones. Una unidad que todavía usan los registros no se puede eliminar; desactívala en su lugar.",
+			"deleteUnitTitle": "¿Eliminar {{unit}}?",
+			"description": "Las unidades en las que se cuentan las cantidades y cómo se convierten. Las cantidades admiten hasta seis decimales.",
+			"dimension": {
+				"area": "Superficie",
+				"count": "Recuento",
+				"length": "Longitud",
+				"mass": "Masa",
+				"time": "Tiempo",
+				"volume": "Volumen"
+			},
+			"dimensionLabel": "Mide",
+			"editAria": "Editar {{unit}}",
+			"editConversionAria": "Editar {{conversion}}",
+			"editConversionTitle": "Editar conversión",
+			"editTitle": "Editar unidad",
+			"emptyTitle": "Todavía no hay unidades",
+			"factor": "Factor",
+			"factorHint": "Un número mayor que cero, con hasta 12 decimales.",
+			"formDescription": "Un código corto, un nombre, qué mide y cuántos decimales admite.",
+			"from": "De",
+			"imperial": "Imperial",
+			"inUse": "Hay registros que todavía usan esta unidad. Desactívala en su lugar.",
+			"invalid": "Revisa los valores: las conversiones necesitan dos unidades que midan lo mismo y un factor mayor que cero.",
+			"listDescription": "Las unidades desactivadas no aparecen en los selectores; los registros que las usan las conservan.",
+			"listTitle": "Unidades",
+			"loadError": "No se pudieron cargar las unidades.",
+			"metric": "Métrico",
+			"mixed": "Mixto",
+			"name": "Nombre",
+			"pickUnit": "Elige una unidad",
+			"readOnly": "Solo los admins del espacio de trabajo pueden cambiar las unidades.",
+			"save": "Guardar",
+			"saved": "Guardado",
+			"saveFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+			"standard": {
+				"box": "Caja",
+				"centimetre": "Centímetro",
+				"cubicFoot": "Pie cúbico",
+				"cubicMetre": "Metro cúbico",
+				"day": "Día",
+				"dozen": "Docena",
+				"each": "Unidad",
+				"foot": "Pie",
+				"gallon": "Galón (EE. UU.)",
+				"gram": "Gramo",
+				"hour": "Hora",
+				"inch": "Pulgada",
+				"kilogram": "Kilogramo",
+				"kilometre": "Kilómetro",
+				"litre": "Litro",
+				"metre": "Metro",
+				"millilitre": "Mililitro",
+				"millimetre": "Milímetro",
+				"minute": "Minuto",
+				"ounce": "Onza",
+				"pair": "Par",
+				"pound": "Libra",
+				"roll": "Rollo",
+				"second": "Segundo",
+				"set": "Juego",
+				"squareFoot": "Pie cuadrado",
+				"squareMetre": "Metro cuadrado",
+				"tonne": "Tonelada",
+				"yard": "Yarda"
+			},
+			"systemChanged": "Sistema de medida cambiado",
+			"systemDescription": "Activa las unidades estándar métricas o imperiales. Las de recuento y tiempo siguen activadas, y tus propias unidades no cambian.",
+			"systemLabel": "Unidades estándar",
+			"systemTitle": "Sistema de medida",
+			"taken": "Ese código o esa conversión ya existe.",
+			"title": "Unidades",
+			"to": "A"
+		},
+		"modules": {
+			"askAdmin": "Pide a un administrador que lo active.",
+			"description": "Los módulos añaden áreas completas, como Calidad o Mantenimiento, a la barra lateral de todas las personas que pueden usarlos. Aun así, puedes ocultar uno en tu propia barra lateral.",
+			"settings": "Ajustes",
+			"settingsDescription": "Estas opciones se aplican a todo el espacio de trabajo.",
+			"settingsTitle": "Ajustes de {{app}}",
+			"title": "Módulos",
+			"turnOn": "Activar para el espacio de trabajo"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "Facturable",
+			"value": "Importe facturable"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "Introduce un importe para {{kind}}, por ejemplo 1250.00.",
+			"description": "Define un total y, si quieres, uno por tipo de coste. Deja un campo vacío para borrarlo.",
+			"edit": "Editar presupuesto",
+			"hours": "Presupuesto de horas",
+			"hoursInvalid": "Introduce las horas como número, por ejemplo 120.",
+			"meterLabel": "Presupuesto consumido",
+			"none": "Sin presupuesto",
+			"over": "{{percent}} % (presupuesto superado)",
+			"overText": "Presupuesto superado: {{percent}} por ciento del presupuesto consumido",
+			"save": "Guardar presupuesto",
+			"saved": "Presupuesto guardado",
+			"saveError": "No se pudo guardar el presupuesto",
+			"title": "Presupuesto del proyecto",
+			"total": "Total",
+			"used": "{{percent}} % consumido",
+			"usedText": "{{percent}} por ciento del presupuesto consumido"
+		},
+		"expenseForm": {
+			"amount": "Importe ({{currency}})",
+			"amountInvalid": "Introduce un importe mayor que cero, por ejemplo 42.50.",
+			"date": "Fecha",
+			"description": "Queda pendiente de aprobación y después cuenta en los costes del proyecto en su fecha.",
+			"error": "No se pudo enviar el gasto",
+			"kind": "Tipo",
+			"project": "Proyecto",
+			"projectPlaceholder": "Elige un proyecto",
+			"projectRequired": "Elige un proyecto.",
+			"submit": "Enviar gasto",
+			"submitted": "Gasto enviado",
+			"title": "Añadir gasto",
+			"what": "¿Para qué fue?",
+			"whatPlaceholder": "p. ej. Rodamientos de repuesto"
+		},
+		"expenses": {
+			"add": "Añadir gasto",
+			"allStatuses": "Todos los estados",
+			"approve": "Aprobar",
+			"approved": "Gasto aprobado y añadido a los costes del proyecto",
+			"decideError": "No se pudo actualizar el gasto",
+			"emptyDescription": "Aquí aparecen los gastos enviados en los proyectos.",
+			"emptyFiltered": "Ningún gasto coincide con este filtro.",
+			"emptyTitle": "No hay gastos",
+			"everyone": "Todos",
+			"listLabel": "Gastos",
+			"mine": "Míos",
+			"note": "Nota (opcional)",
+			"noteShown": "Nota: {{note}}",
+			"reject": "Rechazar",
+			"rejectDescription": "El gasto no se añadirá a los costes del proyecto. Quien lo envió verá tu nota.",
+			"rejected": "Gasto rechazado",
+			"rejectTitle": "¿Rechazar «{{description}}»?",
+			"scope": "Gastos de quién",
+			"statusFilter": "Filtrar por estado",
+			"void": "Anular",
+			"voidDescription": "Una fila de anulación retira el gasto de los costes del proyecto. La fila original se mantiene en el libro de costes.",
+			"voided": "Gasto anulado. Se añadió una anulación a los costes del proyecto.",
+			"voidTitle": "¿Anular «{{description}}»?",
+			"withdraw": "Retirar",
+			"withdrawn": "Gasto retirado"
+		},
+		"expenseStatus": {
+			"approved": "Aprobado",
+			"rejected": "Rechazado",
+			"submitted": "Pendiente",
+			"voided": "Anulado",
+			"withdrawn": "Retirado"
+		},
+		"exports": {
+			"advanceLock": "Bloquear los costes exportados",
+			"detail": "Detalle (una línea por coste)",
+			"done": "Exportación descargada",
+			"emptyDescription": "Aquí aparecen las exportaciones que hagas, con quién las hizo.",
+			"emptyTitle": "Todavía no hay exportaciones",
+			"error": "No se pudieron exportar los costes",
+			"format": "Formato",
+			"from": "Desde",
+			"history": "Exportaciones anteriores",
+			"historyLabel": "Exportaciones anteriores",
+			"locked": "bloqueado hasta {{date}}",
+			"lockHint": "Al bloquear, la fecha de bloqueo pasa al final del intervalo y los costes exportados dejan de cambiar.",
+			"lockHintCurrent": "Los costes están bloqueados hasta {{date}}. Al bloquear, esa fecha pasa al final del intervalo.",
+			"range": "Del {{from}} al {{to}}",
+			"rangeInvalid": "El final del intervalo no puede ser anterior a su inicio.",
+			"rows_many": "{{count}} filas",
+			"rows_one": "{{count}} fila",
+			"rows_other": "{{count}} filas",
+			"run": "Exportar CSV",
+			"summary": "Resumen (por día y tipo)",
+			"to": "Hasta",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "Antiguo miembro",
+		"hold": {
+			"badge": "En espera",
+			"banner": "En espera desde el {{date}}.",
+			"description": "Un proyecto en espera no admite tiempo nuevo. Todo lo demás sigue funcionando.",
+			"error": "No se pudo cambiar la espera",
+			"held": "Proyecto puesto en espera",
+			"hold": "Poner en espera",
+			"isHeld": "En espera desde el {{date}}",
+			"notHeld": "El trabajo sigue adelante",
+			"noTime": "No admite tiempo nuevo.",
+			"noTimeAfter": "Mientras está en espera, se rechazan los temporizadores nuevos y el tiempo que termine después de la espera.",
+			"reasonPlaceholder": "¿Por qué se detiene el trabajo? (opcional)",
+			"reasonShown": "Motivo: {{reason}}",
+			"resume": "Reanudar",
+			"resumed": "Proyecto reanudado",
+			"timeRefused": "Este proyecto está en espera, así que no admite tiempo nuevo.",
+			"title": "En espera",
+			"confirmDescription": "Mientras esté en espera, el proyecto no admite tiempo nuevo: no se pueden iniciar temporizadores y se rechaza el tiempo que termine después de ahora. Las tareas, los comentarios y todo lo demás siguen funcionando. Puedes reanudarlo en cualquier momento.",
+			"confirmTitle": "¿Poner {{name}} en espera?",
+			"reasonOptional": "Motivo (opcional)"
+		},
+		"kinds": {
+			"expense": "Gasto",
+			"labour": "Mano de obra",
+			"material": "Material"
+		},
+		"ledger": {
+			"emptyDescription": "Aquí aparecen el tiempo valorado y los gastos aprobados.",
+			"emptyTitle": "Todavía no hay costes",
+			"hint": "Las filas nunca se editan. Una corrección añade una anulación y una fila nueva, así el historial queda completo.",
+			"hours": "{{hours}} h",
+			"next": "Siguiente",
+			"page": "{{from}}–{{to}} de {{total}}",
+			"previous": "Anterior",
+			"reversal": "Anulación",
+			"reversed": "Anulado",
+			"title": "Libro de costes"
+		},
+		"lock": {
+			"timeRefused": "Ese día está bloqueado para costes, así que su tiempo no puede cambiar."
+		},
+		"lockWarnings": {
+			"pendingExpenses_many": "{{count}} gastos con fecha igual o anterior al {{date}} siguen pendientes de decisión. Una vez bloqueados, solo se pueden rechazar o retirar.",
+			"pendingExpenses_one": "{{count}} gasto con fecha igual o anterior al {{date}} sigue pendiente de decisión. Una vez bloqueado, solo se puede rechazar o retirar.",
+			"pendingExpenses_other": "{{count}} gastos con fecha igual o anterior al {{date}} siguen pendientes de decisión. Una vez bloqueados, solo se pueden rechazar o retirar.",
+			"runningTimers_many": "{{count}} temporizadores iniciados el {{date}} o antes siguen en marcha. Cuando se detengan, su tiempo se conservará pero no se valorará.",
+			"runningTimers_one": "{{count}} temporizador iniciado el {{date}} o antes sigue en marcha. Cuando se detenga, su tiempo se conservará pero no se valorará.",
+			"runningTimers_other": "{{count}} temporizadores iniciados el {{date}} o antes siguen en marcha. Cuando se detengan, su tiempo se conservará pero no se valorará."
+		},
+		"noAccess": {
+			"description": "Tu rol no incluye los costes. Pídeselos a un admin del espacio de trabajo si los necesitas.",
+			"title": "Sin acceso a costes"
+		},
+		"project": {
+			"actual": "Real",
+			"back": "Volver a Costes",
+			"billable": "Facturable",
+			"budget": "Presupuesto",
+			"byKind": "Por tipo",
+			"byMonth": "Por mes",
+			"byPerson": "Por persona",
+			"byTask": "Por tarea",
+			"hours": "Horas",
+			"kind": "Tipo",
+			"month": "Mes",
+			"noTask": "Sin tarea",
+			"nothingYet": "Todavía no hay nada.",
+			"overview": "Presupuesto y real",
+			"person": "Persona",
+			"task": "Tarea",
+			"title": "Costes: {{name}}",
+			"unavailableDescription": "Este proyecto no existe o no puedes ver sus costes.",
+			"unavailableTitle": "Proyecto no disponible",
+			"unpriced": "{{hours}} horas de tiempo registrado no tienen coste: se registraron con Costes desactivado, sin ninguna tarifa vigente o se detuvieron en un día bloqueado.",
+			"hiddenTask": "Una tarea de un proyecto que no puedes ver",
+			"hoursOfBudget": "{{hours}} h de {{budget}} h",
+			"priceTime": "Valorar este tiempo",
+			"priceTimeDone": "Tiempo valorado",
+			"priceTimeError": "No se pudo valorar el tiempo. Inténtalo de nuevo.",
+			"priceTimeNone": "No se pudo valorar ningún tiempo. Añade una tarifa que cubra esos días o mueve la fecha de bloqueo a un día anterior."
+		},
+		"projects": {
+			"actual": "Real",
+			"billable": "Facturable",
+			"budget": "Presupuesto",
+			"caption": "Proyectos con su presupuesto y su coste real",
+			"emptyDescription": "Aquí aparecen con sus costes los proyectos que puedes ver.",
+			"emptyTitle": "Todavía no hay proyectos",
+			"project": "Proyecto",
+			"used": "Consumido"
+		},
+		"rateForm": {
+			"add": "Añadir tarifa",
+			"added": "Tarifa añadida",
+			"addTitle": "Añadir tarifa",
+			"amount": "Por hora ({{currency}})",
+			"amountInvalid": "Introduce un importe por hora, por ejemplo 45.00.",
+			"appliesTo": "Se aplica a",
+			"choose": "Elegir…",
+			"description": "Una tarifa por hora vigente desde su fecha de inicio. Añade una tarifa nueva cuando cambie; el trabajo pasado conserva la tarifa de su día.",
+			"editTitle": "Editar tarifa",
+			"endBeforeStart": "El final no puede ser anterior al inicio.",
+			"error": "No se pudo guardar la tarifa",
+			"from": "Desde",
+			"kind": "Tarifa",
+			"note": "Nota (opcional)",
+			"person": "Persona",
+			"role": "Rol",
+			"save": "Guardar",
+			"saved": "Tarifa guardada",
+			"subjectRequired": "Elige a quién se aplica la tarifa.",
+			"to": "Hasta (opcional)",
+			"usedHint": "Esta tarifa ya ha valorado trabajo, así que su importe y su inicio no cambian. Puedes definir una fecha de fin: entonces una tarifa más reciente toma el relevo."
+		},
+		"rateKinds": {
+			"bill": "Tarifa de facturación",
+			"labour": "Tarifa de coste",
+			"machine": "Tarifa de máquina",
+			"overhead": "Tarifa de gastos generales"
+		},
+		"rates": {
+			"add": "Añadir tarifa",
+			"delete": "Eliminar la tarifa de {{name}}",
+			"deleted": "Tarifa eliminada",
+			"deleteDescription": "Solo se pueden eliminar las tarifas que no han valorado ningún trabajo.",
+			"deleteError": "No se pudo eliminar la tarifa",
+			"deleteTitle": "¿Eliminar esta tarifa?",
+			"edit": "Editar la tarifa de {{name}}",
+			"emptyDescription": "Añade una tarifa por defecto del espacio de trabajo o una por rol o persona. Desde entonces se valora el tiempo registrado.",
+			"emptyTitle": "Todavía no hay tarifas",
+			"from": "Desde el {{from}}",
+			"listLabel": "Tarifas",
+			"perHour": "{{amount}} / h",
+			"precedence": "El tiempo se valora con la tarifa vigente el día en que se trabajó: la de la persona; si no hay, la de su rol; si no, la del espacio de trabajo por defecto.",
+			"range": "Del {{from}} al {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "En uso"
+		},
+		"rateSubjects": {
+			"default": "Por defecto del espacio de trabajo",
+			"member": "Persona",
+			"role": "Rol",
+			"workCenter": "Centro de trabajo"
+		},
+		"settings": {
+			"currency": "Moneda",
+			"currencyHint": "Un código de tres letras, como USD o EUR. No se puede cambiar una vez registrado un coste.",
+			"currencyLocked": "Hay costes registrados en esta moneda, así que no se puede cambiar.",
+			"defaultBillable": "El tiempo nuevo es facturable",
+			"defaultBillableHint": "Cada persona puede cambiarlo en cada registro.",
+			"description": "La moneda de los costes, si el tiempo nuevo es facturable y la fecha de bloqueo.",
+			"lockClear": "Quitar",
+			"lockCleared": "Fecha de bloqueo quitada",
+			"lockDate": "Fecha de bloqueo",
+			"lockDateCurrent": "Los costes con fecha hasta el {{date}} están bloqueados.",
+			"lockDateHint": "El tiempo y los gastos con fecha igual o anterior a la fecha de bloqueo ya no pueden cambiar. Los temporizadores se pueden seguir deteniendo.",
+			"lockDateNone": "Sin fecha de bloqueo: los costes de cualquier día pueden cambiar.",
+			"lockPreview_many": "Se bloquearán {{count}} filas de costes hasta el {{date}}.",
+			"lockPreview_one": "Se bloqueará {{count}} fila de costes hasta el {{date}}.",
+			"lockPreview_other": "Se bloquearán {{count}} filas de costes hasta el {{date}}.",
+			"lockSave": "Definir fecha de bloqueo",
+			"lockSaved": "Costes bloqueados hasta el {{date}}",
+			"save": "Guardar",
+			"saved": "Ajustes de costes guardados",
+			"saveError": "No se pudieron guardar los ajustes de costes",
+			"title": "Costes",
+			"turnOnFirst": "Activa Costes para cambiar sus ajustes."
+		},
+		"states": {
+			"loadError": "No se pudo cargar.",
+			"loading": "Cargando costes",
+			"loadingShort": "…",
+			"retry": "Reintentar"
+		},
+		"tabs": {
+			"expenses": "Gastos",
+			"exports": "Exportaciones",
+			"projects": "Proyectos",
+			"rates": "Tarifas",
+			"label": "Secciones de costes",
+			"settings": "Ajustes"
+		},
+		"task": {
+			"aria": "Coste: {{total}}",
+			"hours": "Horas",
+			"label": "Coste",
+			"ownAndSubtasks_many": "{{own}} en esta tarea y el resto en {{count}} subtareas.",
+			"ownAndSubtasks_one": "{{own}} en esta tarea y el resto en {{count}} subtarea.",
+			"ownAndSubtasks_other": "{{own}} en esta tarea y el resto en {{count}} subtareas.",
+			"unavailable": "No disponible"
+		},
+		"title": "Costes"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "Desactivar",
+			"edit": "Editar",
+			"newPin": "PIN nuevo",
+			"newPinFor": "Dar un PIN nuevo a {{name}}",
+			"reactivate": "Reactivar",
+			"remove": "Quitar"
+		},
+		"dialog": {
+			"add": "Añadir operario",
+			"addDescription": "Recibe un PIN para los dispositivos compartidos de este espacio de trabajo. Sin correo electrónico, contraseña ni otro inicio de sesión.",
+			"addTitle": "Añadir un operario de planta",
+			"badge": "Código de tarjeta (opcional)",
+			"badgeHint": "Al escanear la tarjeta se selecciona al operario en la pantalla de bloqueo. Sigue haciendo falta su PIN.",
+			"badgePlaceholder": "Escanea o escribe el código de la tarjeta",
+			"badgeReplacePlaceholder": "Escanea o escribe un código de tarjeta nuevo",
+			"badgeTaken": "Alguien de este espacio de trabajo ya tiene esta tarjeta.",
+			"editDescription": "Cambia su nombre, rol o tarjeta. Su PIN no cambia.",
+			"editTitle": "Editar operario de planta",
+			"forgetBadge": "Olvidar la tarjeta",
+			"name": "Nombre",
+			"namePlaceholder": "Nombre tal como aparece en la pantalla de bloqueo",
+			"nameTaken": "Alguien de este espacio de trabajo ya tiene este nombre.",
+			"role": "Rol",
+			"roleHint": "Un dispositivo compartido limita cualquier rol al trabajo rutinario. Los operarios no pueden ser propietarios ni admins.",
+			"save": "Guardar"
+		},
+		"list": {
+			"add": "Añadir operario",
+			"added": "Añadido el {{date}}",
+			"badgeSet": "Tarjeta asignada",
+			"description": "Personas sin correo electrónico que solo trabajan en los dispositivos compartidos de este espacio de trabajo. Desbloquean un dispositivo con el PIN que les das y no pueden iniciar sesión en ningún otro sitio.",
+			"emptyDescription": "Añade personas que no tienen correo electrónico. Reciben un PIN para los dispositivos compartidos y nada más.",
+			"emptyTitle": "Todavía no hay operarios de planta",
+			"loadError": "No se pudieron cargar los operarios de planta.",
+			"noBadge": "Sin tarjeta",
+			"offNote": "Los dispositivos compartidos están desactivados, así que los operarios no pueden desbloquear nada hasta que los actives.",
+			"title": "Operarios de planta"
+		},
+		"pin": {
+			"description": "El PIN de {{name}}.",
+			"done": "Hecho",
+			"label": "PIN",
+			"step1": "Entrega el PIN al operario en persona.",
+			"step2": "En un dispositivo compartido, elige su nombre o escanea su tarjeta y luego introduce el PIN.",
+			"title": "PIN del operario",
+			"warning": "Esta es la única vez que se muestra el PIN. Si se pierde, da al operario uno nuevo."
+		},
+		"pinConfirm": {
+			"confirm": "Generar un PIN nuevo",
+			"description": "El PIN anterior deja de funcionar y se bloquea cualquier dispositivo en el que tenga la sesión desbloqueada.",
+			"title": "¿Dar un PIN nuevo a {{name}}?"
+		},
+		"removeConfirm": {
+			"confirm": "Quitar operario",
+			"description": "Sale del espacio de trabajo y se bloquea cualquier dispositivo en el que tenga la sesión desbloqueada. Sus tareas, comentarios y tiempo conservan su nombre. Esto no se puede deshacer.",
+			"title": "¿Quitar a {{name}}?"
+		},
+		"status": {
+			"active": "Activo",
+			"deactivated": "Desactivado"
+		},
+		"toast": {
+			"deactivated": "Operario desactivado",
+			"error": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+			"reactivated": "Operario reactivado",
+			"removed": "Operario quitado",
+			"saved": "Operario guardado"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "Crear orden",
+			"report": "Notificar un problema",
+			"scoreboard": "Panel de indicadores"
+		},
+		"common": {
+			"cancel": "Cancelar",
+			"delete": "Eliminar",
+			"edit": "Editar",
+			"errorTitle": "No se pudo cargar",
+			"hours_many": "{{count}} h",
+			"hours_one": "{{count}} h",
+			"hours_other": "{{count}} h",
+			"hoursMinutes": "{{hours}} h {{minutes}} min",
+			"loading": "Cargando datos de mantenimiento",
+			"minutes_many": "{{count}} min",
+			"minutes_one": "{{count}} min",
+			"minutes_other": "{{count}} min",
+			"no": "No",
+			"noAccess": "No tienes acceso a Mantenimiento en este espacio de trabajo. Pide acceso a un admin.",
+			"none": "Ninguno",
+			"retry": "Reintentar",
+			"save": "Guardar",
+			"yes": "Sí",
+			"actionsFor": "Acciones para {{name}}",
+			"activate": "Activar",
+			"clearFilters": "Borrar filtros",
+			"deactivate": "Desactivar",
+			"deleteTitle": "¿Eliminar {{name}}?",
+			"noAccessTitle": "Sin acceso a Mantenimiento"
+		},
+		"detail": {
+			"actualEnd": "Fin real",
+			"actualFailureMode": "Modo de fallo real",
+			"actualStart": "Inicio real",
+			"alsoDown": "También detiene",
+			"asset": "Activo",
+			"assignee": "Responsable",
+			"backToOrders": "Órdenes",
+			"backToPlans": "Planes preventivos",
+			"backToWorkCenters": "Centros de trabajo",
+			"closedHint": "Esta orden está cerrada. Solo pueden cambiar sus tiempos reales y su modo de fallo hasta que se reabra su tarea.",
+			"delete": "Eliminar orden",
+			"deleted": "Orden {{number}} eliminada",
+			"deleteDescription": "Se eliminan los datos de mantenimiento. La tarea se queda en su proyecto; elimínala allí si el trabajo también ha desaparecido. Los centros de trabajo que mantenía parados vuelven a estar en marcha.",
+			"deleteError": "No se pudo eliminar la orden. Inténtalo de nuevo.",
+			"deleteTitle": "¿Eliminar la orden {{number}}?",
+			"edit": "Editar",
+			"editActuals": "Editar tiempos reales",
+			"editActualsTitle": "Editar tiempos reales",
+			"editDescription": "El título, el responsable, la fecha de vencimiento y el estado están en la tarea de la orden.",
+			"editTitle": "Editar orden",
+			"fromPlan": "De un plan preventivo, vence el {{date}}",
+			"impact": "Impacto",
+			"openTask": "Abrir tarea",
+			"orderMissingDescription": "Puede que se haya eliminado o que esté en un proyecto que no puedes ver.",
+			"orderMissingTitle": "Orden no encontrada",
+			"planMissingDescription": "Puede que se haya eliminado o que esté en un proyecto que no puedes ver.",
+			"planMissingTitle": "Plan no encontrado",
+			"plannedEnd": "Fin previsto",
+			"plannedStart": "Inicio previsto",
+			"saved": "Orden guardada",
+			"saveError": "No se pudo guardar la orden. Inténtalo de nuevo.",
+			"severity": "Gravedad",
+			"source": "Origen",
+			"status": "Estado",
+			"suspectedFailureMode": "Modo de fallo sospechado",
+			"workCenter": "Centro de trabajo",
+			"workCenterMissingDescription": "Puede que se haya eliminado.",
+			"workCenterMissingTitle": "Centro de trabajo no encontrado",
+			"column": "Columna",
+			"dueDate": "Fecha de vencimiento",
+			"failure": "Fallo",
+			"movedTo": "Movida a {{column}}",
+			"progress": "Progreso",
+			"properties": "Propiedades",
+			"statusError": "No se pudo cambiar el estado. Inténtalo de nuevo.",
+			"statusLoadError": "No se pudieron cargar los estados de la orden.",
+			"steps": {
+				"cancel": "Cancelar orden",
+				"complete": "Marcar como completada",
+				"reopen": "Reabrir",
+				"start": "Iniciar trabajo"
+			},
+			"times": "Tiempos",
+			"description": "Descripción",
+			"setDate": "Fijar una fecha",
+			"task": "Tarea"
+		},
+		"failureModes": {
+			"add": "Añadir",
+			"deleted": "{{name}} eliminado",
+			"deleteError": "No se pudo eliminar el modo de fallo. Inténtalo de nuevo.",
+			"emptyDescription": "Los modos de fallo registran por qué se averió algo, para que los KPI muestren qué falla más.",
+			"emptyTitle": "Todavía no hay modos de fallo",
+			"inactive": "Inactivo",
+			"newLabel": "Nuevo modo de fallo",
+			"placeholder": "Por ejemplo: rodamiento desgastado",
+			"saveError": "No se pudo guardar el modo de fallo. Inténtalo de nuevo.",
+			"type": "Tipo",
+			"deleteDescription": "Solo se puede eliminar un modo de fallo que ninguna orden registre. Uno en uso se mantiene; desactívalo en su lugar."
+		},
+		"failureModeType": {
+			"maintenance": "Mantenimiento",
+			"operations": "Operaciones",
+			"other": "Otro",
+			"quality": "Calidad"
+		},
+		"frequency": {
+			"daily": "Diaria",
+			"monthly": "Mensual",
+			"quarterly": "Trimestral",
+			"weekly": "Semanal",
+			"yearly": "Anual"
+		},
+		"impact": {
+			"down": "Parado",
+			"impact": "En marcha con impacto",
+			"none": "Sin impacto",
+			"planned": "Parada planificada"
+		},
+		"import": {
+			"check": "Comprobar archivo",
+			"description": "Comprueba primero el archivo; no se guarda nada hasta que importes. Las filas se asocian por nombre a los centros de trabajo existentes; se importan todas las filas o ninguna.",
+			"done": "Importado: {{created}} nuevos, {{updated}} actualizados",
+			"error": "No se pudo leer el archivo. Inténtalo de nuevo.",
+			"file": "Archivo CSV",
+			"preview": "Listo: {{created}} nuevos, {{updated}} actualizados.",
+			"problems": "Corrige estas filas y vuelve a comprobar:",
+			"row": "Fila {{row}}: {{message}}",
+			"run": "Importar",
+			"title": "Importar centros de trabajo",
+			"tooBig": "El archivo supera 1 MB.",
+			"columns": "Columnas: {{columns}}. Separa varios procesos con |.",
+			"ignoredColumns": "Estas columnas no coinciden con nada y no se importarán: {{columns}}.",
+			"ignoredTitle": "Se omitirán algunas columnas"
+		},
+		"kpis": {
+			"downNow": "Centros de trabajo parados",
+			"dueSoon": "Vencen esta semana",
+			"dueToday": "Vencen hoy",
+			"failureModes": "Modos de fallo",
+			"failures": "Averías",
+			"footnote": "El tiempo de parada cuenta el tiempo que una orden marcada como «Parado» mantuvo detenido un centro de trabajo; las órdenes que se solapan cuentan una sola vez. El tiempo de reparación va desde que empezó el trabajo (o se creó la orden) hasta que se completó. El tiempo medio entre fallos necesita las horas de producción y todavía no se muestra.",
+			"from": "Desde",
+			"mttr": "Tiempo medio de reparación",
+			"noFailureModes": "No se registraron modos de fallo en este periodo.",
+			"noFailures": "No hubo averías en este periodo.",
+			"openOrders": "Órdenes abiertas",
+			"overdue": "Vencidas",
+			"period": "Del {{from}} al {{to}}",
+			"periodColumn": "Periodo",
+			"previous": "Antes: {{value}}",
+			"repairs": "Reparaciones",
+			"to": "Hasta",
+			"trend": "Averías a lo largo del tiempo",
+			"worstAssets": "Más averías por activo",
+			"worstWorkCenters": "Más averías por centro de trabajo",
+			"allWorkCenters": "Todos los centros de trabajo",
+			"downtime": "Tiempo de parada",
+			"noDowntime": "No hubo paradas en este periodo.",
+			"worstDowntime": "Más tiempo de parada por centro de trabajo"
+		},
+		"orderForm": {
+			"asset": "Activo",
+			"chooseProject": "Elige un proyecto",
+			"description": "Crea una tarea en el proyecto que elijas, con sus datos de mantenimiento.",
+			"details": "Detalles",
+			"downNeedsTarget": "Elige el centro de trabajo o el activo que está parado.",
+			"impact": "Impacto",
+			"pickProject": "Elige el proyecto en el que va la orden.",
+			"priority": "Prioridad",
+			"priorityAuto": "Automática (urgente si está parado)",
+			"project": "Proyecto",
+			"raised": "Orden {{number}} creada",
+			"saveError": "No se pudo crear la orden. Inténtalo de nuevo.",
+			"submit": "Crear orden",
+			"suspectedFailureMode": "Modo de fallo sospechado",
+			"title": "Crear una orden de mantenimiento",
+			"what": "¿Qué ocurre?",
+			"whatPlaceholder": "Por ejemplo: fuga hidráulica en la prensa",
+			"workCenter": "Centro de trabajo"
+		},
+		"orders": {
+			"anySource": "Cualquier origen",
+			"emptyDescription": "Crea una orden cuando haya que arreglar algo, o deja que un plan preventivo las cree.",
+			"emptyTitle": "No hay órdenes abiertas",
+			"filterActive": "Activas",
+			"filterAll": "Todas",
+			"filterClosed": "Cerradas",
+			"fromFloor": "Desde planta",
+			"noMatchDescription": "Prueba con otra búsqueda u otro filtro.",
+			"noMatchTitle": "Ninguna orden coincide",
+			"search": "Buscar órdenes",
+			"sourceFilter": "Origen",
+			"statusFilter": "Estado",
+			"truncated": "Solo se muestran las órdenes más recientes. Acota la búsqueda para ver las anteriores.",
+			"unassigned": "Sin asignar",
+			"mine": "Asignadas a mí",
+			"overdue": "Vencidas"
+		},
+		"permissions": {
+			"maintenance": "Mantenimiento",
+			"workCenter": "Mantenimiento: centros de trabajo"
+		},
+		"planForm": {
+			"addTitle": "Añadir un plan preventivo",
+			"assignee": "Responsable",
+			"checklist": "Lista de inspección",
+			"created": "Plan creado",
+			"description": "Crea una orden por cada fecha de vencimiento en el proyecto que elijas, nunca dos para la misma fecha.",
+			"editTitle": "Editar plan preventivo",
+			"estimatedMinutes": "Minutos estimados",
+			"frequency": "Se repite",
+			"interval": "Cada",
+			"leadDays": "Días de antelación",
+			"name": "Nombre",
+			"namePlaceholder": "Por ejemplo: engrasar los rodamientos de la prensa",
+			"offlineNeedsDuration": "Añade los minutos estimados para dejar fuera de servicio el centro de trabajo.",
+			"parts": "Piezas",
+			"partsPlaceholder": "Una pieza por línea",
+			"pickProject": "Elige el proyecto en el que van las órdenes.",
+			"procedure": "Procedimiento",
+			"project": "Proyecto",
+			"saved": "Plan guardado",
+			"saveError": "No se pudo guardar el plan. Inténtalo de nuevo.",
+			"skipNonWorkingDays": "Evitar días no laborables",
+			"startDate": "Primera fecha de vencimiento",
+			"startHint": "Deja vacía la primera fecha de vencimiento para empezar un intervalo a partir de hoy. Los días de antelación crean la orden con esos días de adelanto.",
+			"takesOffline": "Deja fuera de servicio el centro de trabajo",
+			"weekdays": "Estos días",
+			"nextDueDate": "Próximo vencimiento",
+			"nextDueHint": "Cambiarla mueve el calendario; las fechas posteriores se calculan a partir de ella."
+		},
+		"plans": {
+			"activeFilter": "Mostrar",
+			"add": "Añadir plan",
+			"deleted": "{{name}} eliminado",
+			"deleteDescription": "El plan deja de crear órdenes. Las órdenes que ya creó se mantienen.",
+			"deleteError": "No se pudo eliminar el plan. Inténtalo de nuevo.",
+			"deleteTitle": "¿Eliminar {{name}}?",
+			"emptyDescription": "Un plan crea una orden de mantenimiento según un calendario, una por fecha de vencimiento, para que el mantenimiento rutinario nunca se pase por alto.",
+			"emptyTitle": "Todavía no hay planes preventivos",
+			"everyDays_many": "Cada {{count}} días",
+			"everyDays_one": "Cada {{count}} día",
+			"everyDays_other": "Cada {{count}} días",
+			"everyMonths_many": "Cada {{count}} meses",
+			"everyMonths_one": "Cada {{count}} mes",
+			"everyMonths_other": "Cada {{count}} meses",
+			"everyQuarters_many": "Cada {{count}} trimestres",
+			"everyQuarters_one": "Cada {{count}} trimestre",
+			"everyQuarters_other": "Cada {{count}} trimestres",
+			"everyWeeks_many": "Cada {{count}} semanas",
+			"everyWeeks_one": "Cada {{count}} semana",
+			"everyWeeks_other": "Cada {{count}} semanas",
+			"everyYears_many": "Cada {{count}} años",
+			"everyYears_one": "Cada {{count}} año",
+			"everyYears_other": "Cada {{count}} años",
+			"filterActive": "Activos",
+			"filterPaused": "En pausa",
+			"generated_many": "{{count}} órdenes creadas",
+			"generated_one": "{{count}} orden creada",
+			"generated_other": "{{count}} órdenes creadas",
+			"generateError": "No se pudieron crear las órdenes. Inténtalo de nuevo.",
+			"generateNow": "Crear ahora las órdenes vencidas",
+			"next": "Próxima orden",
+			"nextDue": "Próxima: {{date}}",
+			"noOrdersYet": "Todavía no hay órdenes.",
+			"noProject": "Sin proyecto",
+			"nothingDue": "Todavía no vence nada",
+			"pause": "Pausar",
+			"paused": "En pausa",
+			"pausedToast": "Plan en pausa",
+			"recentOrders": "Órdenes de este plan",
+			"resume": "Reanudar",
+			"resumed": "Plan reanudado. Se omiten las ocurrencias perdidas durante la pausa.",
+			"dueOn": "Vence el {{date}}",
+			"filterAllPlans": "Todos los planes",
+			"noMatchTitle": "Ningún plan coincide",
+			"noProcedure": "Todavía no hay ningún procedimiento escrito.",
+			"search": "Buscar planes"
+		},
+		"priority": {
+			"high": "Alta",
+			"low": "Baja",
+			"medium": "Media",
+			"none": "Sin prioridad",
+			"urgent": "Urgente"
+		},
+		"processes": {
+			"add": "Añadir proceso",
+			"addTitle": "Añadir un proceso",
+			"bySupplier": "Por un proveedor",
+			"deleted": "{{name}} eliminado",
+			"deleteError": "No se pudo eliminar el proceso. Inténtalo de nuevo.",
+			"editTitle": "Editar proceso",
+			"emptyDescription": "Los procesos describen los tipos de trabajo que pueden realizar tus centros de trabajo.",
+			"emptyTitle": "Todavía no hay procesos",
+			"formDescription": "Un tipo de trabajo y los centros de trabajo que pueden realizarlo.",
+			"inactive": "Inactivo",
+			"name": "Nombre",
+			"noWorkCenters": "Todavía no hay centros de trabajo activos.",
+			"outsideHint": "Los procesos externos los realiza un proveedor y no se ejecutan en ningún centro de trabajo.",
+			"saved": "Proceso guardado",
+			"saveError": "No se pudo guardar el proceso. Inténtalo de nuevo.",
+			"type": "Tipo",
+			"workCenterCount_many": "{{count}} centros de trabajo",
+			"workCenterCount_one": "{{count}} centro de trabajo",
+			"workCenterCount_other": "{{count}} centros de trabajo",
+			"workCenters": "Centros de trabajo que lo realizan",
+			"deleteDescription": "Los centros de trabajo que lo ejecutan lo pierden de su lista. Esta acción no se puede deshacer."
+		},
+		"processType": {
+			"assembly": "Montaje",
+			"inspection": "Inspección",
+			"outside": "Externo (proveedor)",
+			"process": "Proceso"
+		},
+		"request": {
+			"another": "Notificar otro",
+			"downNo": "No, sigue en marcha",
+			"downYes": "Sí, está parado",
+			"error": "No se pudo enviar el aviso. Inténtalo de nuevo.",
+			"isDown": "¿Se ha parado?",
+			"noAccessDescription": "Pide a un admin permiso para crear órdenes de mantenimiento.",
+			"noAccessTitle": "No puedes notificar problemas aquí",
+			"offDescription": "Un admin puede activarlos eligiendo un proyecto en los ajustes de Mantenimiento.",
+			"offTitle": "Los avisos desde planta están desactivados",
+			"send": "Enviar aviso",
+			"sentDescription": "Mantenimiento ha recibido tu aviso.",
+			"sentDown": "Mantenimiento ha recibido tu aviso y el centro de trabajo aparece como parado.",
+			"sentTitle": "Notificado como {{number}}",
+			"title": "Notificar un problema",
+			"view": "Ver orden",
+			"what": "¿Qué ocurre?",
+			"where": "¿Dónde?",
+			"intro": "Cuéntale a mantenimiento qué pasa. Lo verán de inmediato.",
+			"optional": "Detalles opcionales"
+		},
+		"scoreboard": {
+			"alert": "Requiere atención",
+			"downSince": "Parado desde {{time}}",
+			"emptyDescription": "Añade centros de trabajo activos para verlos aquí.",
+			"emptyTitle": "No hay centros de trabajo que mostrar",
+			"good": "Sin incidencias",
+			"lastDone": "Último completado: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Todavía no se ha completado nada",
+			"title": "Panel de indicadores de mantenimiento",
+			"unplanned": "Averías, 30 días",
+			"updated": "Actualizado {{time}}",
+			"exitFullScreen": "Salir de pantalla completa",
+			"fullScreen": "Pantalla completa",
+			"lastDoneNoName": "Último completado: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "Proyecto para avisos desde planta",
+			"requestProjectHint": "Los problemas notificados desde planta se convierten en órdenes en este proyecto. Elige ninguno para desactivar los avisos desde planta.",
+			"requestsOff": "Los avisos desde planta están desactivados",
+			"requestsOffOption": "Ninguno (avisos desde planta desactivados)",
+			"requestsOn": "Los avisos desde planta van a este proyecto",
+			"saveError": "No se pudieron guardar los ajustes. Inténtalo de nuevo.",
+			"floorLinkHint": "Comparte esta página con el personal de planta:",
+			"floorReports": "Avisos desde planta",
+			"floorReportsOff": "Desactivados",
+			"floorReportsOn": "Activados"
+		},
+		"severity": {
+			"oem_required": "Requiere al fabricante",
+			"operator_performed": "Lo resuelve el operario",
+			"preventive": "Preventivo",
+			"support_required": "Requiere mantenimiento"
+		},
+		"source": {
+			"quality": "De calidad",
+			"reactive": "Correctivo",
+			"scheduled": "Preventivo"
+		},
+		"status": {
+			"assigned": "Asignada",
+			"cancelled": "Cancelada",
+			"completed": "Completada",
+			"in_progress": "En curso",
+			"open": "Abierta"
+		},
+		"summary": {
+			"mttr": "Tiempo medio de reparación (90 días)",
+			"next": "Próxima orden preventiva",
+			"noOpenOrders": "No hay órdenes abiertas.",
+			"openOrders": "Órdenes abiertas",
+			"loadError": "No se pudo cargar el mantenimiento de este activo.",
+			"title": "Mantenimiento",
+			"closedOrders": "Órdenes cerradas recientemente",
+			"downtime": "Tiempo de parada (90 días)"
+		},
+		"tabs": {
+			"failureModes": "Modos de fallo",
+			"kpis": "Indicadores",
+			"orders": "Órdenes",
+			"plans": "Planes preventivos",
+			"processes": "Procesos",
+			"settings": "Ajustes",
+			"workCenters": "Centros de trabajo",
+			"label": "Secciones de mantenimiento"
+		},
+		"timeUnit": {
+			"hours": "Horas",
+			"minutes": "Minutos"
+		},
+		"title": "Mantenimiento",
+		"workCenters": {
+			"activated": "{{name}} vuelve a estar activo",
+			"activeFilter": "Mostrar",
+			"add": "Añadir centro de trabajo",
+			"added": "Centro de trabajo añadido",
+			"addTitle": "Añadir un centro de trabajo",
+			"alwaysOn": "Funciona las 24 horas",
+			"alwaysOnBadge": "24 horas",
+			"deactivated": "{{name}} desactivado",
+			"deleted": "{{name}} eliminado",
+			"deleteError": "No se pudo eliminar el centro de trabajo. Inténtalo de nuevo.",
+			"department": "Departamento",
+			"down": "Parado",
+			"editTitle": "Editar centro de trabajo",
+			"emptyDescription": "Añade las máquinas y células donde se trabaja, o impórtalas desde un archivo CSV.",
+			"emptyTitle": "Todavía no hay centros de trabajo",
+			"export": "Exportar CSV",
+			"exportError": "No se pudieron exportar los centros de trabajo. Inténtalo de nuevo.",
+			"filterActive": "Activos",
+			"filterAll": "Todos",
+			"filterInactive": "Inactivos",
+			"formDescription": "Un lugar donde se trabaja: una máquina, una célula o una línea. Las tarifas se gestionan en Costes.",
+			"import": "Importar CSV",
+			"inactive": "Inactivo",
+			"inUse": "{{name}} todavía está en uso",
+			"inUseDescription": "Lo usan {{references}}. Desactívalo en su lugar.",
+			"machine": "Máquina (activo)",
+			"machineHint": "El activo que representa este centro de trabajo. Un centro de trabajo por activo.",
+			"name": "Nombre",
+			"noMatchDescription": "Prueba con otra búsqueda u otro filtro.",
+			"noMatchTitle": "Ningún centro de trabajo coincide",
+			"noProcesses": "Todavía no hay procesos. Añádelos en la pestaña Procesos.",
+			"notes": "Notas",
+			"processes": "Procesos que puede realizar",
+			"refOrders_many": "{{count}} órdenes",
+			"refOrders_one": "{{count}} orden",
+			"refOrders_other": "{{count}} órdenes",
+			"refPlans_many": "{{count}} planes",
+			"refPlans_one": "{{count}} plan",
+			"refPlans_other": "{{count}} planes",
+			"refProcesses_many": "{{count}} procesos",
+			"refProcesses_one": "{{count}} proceso",
+			"refProcesses_other": "{{count}} procesos",
+			"saved": "Centro de trabajo guardado",
+			"saveError": "No se pudo guardar el centro de trabajo. Inténtalo de nuevo.",
+			"search": "Buscar centros de trabajo",
+			"timeUnit": "Unidad de tiempo por defecto",
+			"up": "En marcha",
+			"deleteDescription": "Solo se puede eliminar un centro de trabajo que no use ninguna orden ni ningún plan. Uno en uso se mantiene; desactívalo en su lugar.",
+			"refRoutings_many": "{{count}} de rutas de fabricación",
+			"refRoutings_one": "{{count}} ruta de fabricación",
+			"refRoutings_other": "{{count}} rutas de fabricación"
+		},
+		"task": {
+			"loadError": "No se pudo cargar la orden de mantenimiento.",
+			"title": "Orden de mantenimiento"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "Creó una orden de mantenimiento",
+				"orderDeleted": "Eliminó una orden de mantenimiento",
+				"orderStatusChanged": "Cambió el estado de una orden de mantenimiento",
+				"orderUpdated": "Modificó una orden de mantenimiento"
+			},
+			"categories": {
+				"maintenance": "Mantenimiento"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "Comunicación",
+			"containment": "Contención",
+			"correction": "Corrección",
+			"corrective": "Acción correctiva",
+			"preventive": "Acción preventiva",
+			"root_cause": "Causa raíz",
+			"verification": "Verificación"
+		},
+		"actions": {
+			"add": "Añadir acción",
+			"done": "Hecha",
+			"due": "Vence el {{date}}",
+			"empty": "Todavía no hay acciones. Añade primero la contención y después la corrección, la causa raíz y las acciones correctivas.",
+			"kind": "Tipo",
+			"kindAll": "Cualquier tipo",
+			"kindFilter": "Tipo",
+			"kindOf": "Tipo de {{title}}",
+			"listEmptyDescription": "Las acciones son subtareas de la tarea de una no conformidad, clasificadas como contención, corrección, acción correctiva o preventiva.",
+			"listEmptyTitle": "No hay acciones aquí",
+			"newTitle": "Nueva acción",
+			"open": "Abierta",
+			"remove": "Quitar {{title}} de las acciones",
+			"stateDone": "Hechas",
+			"stateFilter": "Estado",
+			"stateOpen": "Abiertas",
+			"title": "Acciones",
+			"titlePlaceholder": "Qué hay que hacer",
+			"overdue": "Vencida desde el {{date}}",
+			"stateAll": "Todas las acciones",
+			"assigneeAll": "De cualquiera",
+			"assigneeFilter": "Responsable",
+			"assigneeMe": "Asignadas a mí",
+			"cancelled": "Cancelada",
+			"noOwner": "Sin responsable"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "Registró una calibración de instrumento",
+				"dispositionSet": "Asignó una disposición a una no conformidad",
+				"inspectionAmended": "Corrigió una inspección completada",
+				"inspectionCompleted": "Completó una inspección",
+				"issueClosed": "Cerró una no conformidad",
+				"issueCreated": "Abrió una no conformidad",
+				"issueDeleted": "Eliminó una no conformidad",
+				"issueReopened": "Reabrió una no conformidad",
+				"settingsChanged": "Cambió los ajustes de Calidad"
+			},
+			"categories": {
+				"inspection": "Inspecciones",
+				"quality": "Calidad"
+			}
+		},
+		"calibration": {
+			"addReading": "Añadir lectura",
+			"asFound": "Tal como se encontró",
+			"asLeft": "Tal como se dejó",
+			"dateInvalid": "Introduce una fecha y una hora válidas.",
+			"description": "Los registros se guardan tal como se escriben. Para corregir uno, registra otro.",
+			"humidity": "Humedad (%)",
+			"lab": "Laboratorio externo",
+			"labPlaceholder": "Déjalo vacío si lo calibraste tú",
+			"nominal": "Valor nominal",
+			"note": "Nota",
+			"numberInvalid": "Las lecturas, la temperatura y la humedad deben ser números.",
+			"point": "Punto",
+			"readings": "Lecturas",
+			"result": "Resultado",
+			"save": "Registrar",
+			"standard": "Patrón utilizado",
+			"temperature": "Temperatura (°C)",
+			"title": "Registrar calibración",
+			"unit": "Unidad",
+			"when": "Calibrado el",
+			"readingNumber": "Lectura {{number}}",
+			"removeReadingNumber": "Quitar lectura {{number}}"
+		},
+		"calibrationResult": {
+			"fail": "No apto",
+			"pass": "Apto"
+		},
+		"close": {
+			"beforeClosing": "Antes de cerrar",
+			"blocks": "Obligatorio antes de cerrar.",
+			"noLines": "No hay material afectado registrado.",
+			"noVerification": "Este espacio de trabajo exige una acción de verificación hecha antes de cerrar una no conformidad.",
+			"openActions": "Algunas acciones siguen abiertas.",
+			"openVerification": "La acción de verificación todavía no está hecha.",
+			"pendingLines": "Cada línea de material afectado necesita una disposición.",
+			"warns": "Puedes cerrar de todos modos tras confirmarlo."
+		},
+		"containment": {
+			"contained": "Contenida",
+			"not_needed": "Sin contención",
+			"uncontained": "No contenida"
+		},
+		"dashboard": {
+			"age0to7": "Hasta 7 días",
+			"age31to90": "De 31 a 90 días",
+			"age8to30": "De 8 a 30 días",
+			"age90plus": "Más de 90 días",
+			"ageing": "No conformidades abiertas por antigüedad",
+			"bySeverity": "No conformidades abiertas por gravedad",
+			"bySource": "No conformidades abiertas por origen",
+			"byType": "No conformidades abiertas por tipo",
+			"closed": "Cerradas",
+			"closed30": "Cerradas en 30 días",
+			"daysToClose": "Días medios hasta el cierre",
+			"emptyDescription": "Las cifras aparecen aquí cuando se abren no conformidades.",
+			"emptyTitle": "Todavía no hay no conformidades",
+			"gauges": "Instrumentos por estado",
+			"inspectionFailRate": "Inspecciones no superadas (30 días)",
+			"none": "Todavía no hay nada aquí.",
+			"open": "No conformidades abiertas",
+			"opened": "Abiertas",
+			"weekly": "Abiertas y cerradas por semana",
+			"count": "No conformidades",
+			"inspectionsDetail": "{{failed}} de {{completed}} no superadas",
+			"weekOf": "Semana del {{date}}",
+			"overdueActions": "Acciones vencidas",
+			"uncontained": "No contenidas"
+		},
+		"disposition": {
+			"concession": "Concesión",
+			"pending": "Sin decidir",
+			"repair": "Reparar",
+			"return_to_customer": "Devolver al cliente",
+			"return_to_supplier": "Devolver al proveedor",
+			"rework": "Reprocesar",
+			"scrap": "Desechar",
+			"use_as_is": "Usar tal cual"
+		},
+		"fields": {
+			"noType": "Sin tipo",
+			"quantity": "Cantidad afectada",
+			"severity": "Gravedad",
+			"source": "Origen",
+			"title": "Datos de la no conformidad",
+			"type": "Tipo",
+			"containment": "Contención",
+			"openTask": "Abrir la tarea de la no conformidad",
+			"task": "Tarea",
+			"assignees": "Responsable",
+			"dueDate": "Fecha de vencimiento",
+			"noDate": "Sin fecha",
+			"priority": "Prioridad",
+			"status": "Estado de la tarea"
+		},
+		"form": {
+			"create": "Abrir no conformidad",
+			"description": "Detalles",
+			"newDescription": "Abre una tarea en el proyecto que elijas y le asocia la no conformidad.",
+			"newTitle": "Nueva no conformidad",
+			"onTaskDescription": "Asocia una no conformidad a esta tarea.",
+			"project": "Proyecto",
+			"projectPlaceholder": "Elige un proyecto",
+			"quantityInvalid": "Introduce una cantidad igual o mayor que cero.",
+			"title": "Qué está mal",
+			"titlePlaceholder": "Por ejemplo: diámetro del taladro fuera de tolerancia en el lote 2417",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Material afectado (opcional)",
+			"more": "Acciones necesarias",
+			"moreHint": "Abre una subtarea para cada una. Puedes añadir más después."
+		},
+		"gauge": {
+			"back": "Todos los instrumentos",
+			"intervalInvalid": "Introduce un número entero de días entre 1 y 3650.",
+			"lastCalibrated": "Última calibración el {{date}}",
+			"make": "Convertir en instrumento de medida",
+			"neverCalibrated": "Nunca calibrado",
+			"noRecords": "Todavía no hay calibraciones registradas.",
+			"notGaugeDescription": "Este activo todavía no controla la calibración, o no puedes verlo.",
+			"notGaugeTitle": "No es un instrumento de medida",
+			"record": "Registrar calibración",
+			"records": "Registros de calibración",
+			"remove": "Dejar de controlar la calibración",
+			"removeDescription": "El activo se mantiene y conserva sus registros de calibración. Si vuelves a convertirlo en instrumento, se recuperan.",
+			"removeTitle": "¿Dejar de controlar {{number}}?",
+			"role": "Función",
+			"settings": "Ajustes del instrumento",
+			"standardUsed": "Patrón: {{standard}}",
+			"asset": "Activo",
+			"days": "días",
+			"humidityValue": "{{value}} % de humedad",
+			"intervalShort": "Intervalo",
+			"lastCalibratedLabel": "Última calibración",
+			"nextDue": "Próximo vencimiento",
+			"noOwner": "Sin responsable",
+			"openAsset": "Abrir en Activos y ubicaciones",
+			"ownerLabel": "Responsable",
+			"removeConfirm": "Dejar de controlar",
+			"status": "Estado",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "Tarea de calibración",
+			"files": "Certificados y archivos",
+			"location": "Ubicación",
+			"retiredDescription": "No se puede usar en inspecciones. Vuelve a ponerlo en uso desde su página en Activos y ubicaciones.",
+			"retiredTitle": "Este instrumento está dado de baja"
+		},
+		"gaugeGate": {
+			"block": "Bloquear las mediciones",
+			"warn": "Avisar y pedir confirmación"
+		},
+		"gaugeRole": {
+			"master": "Patrón de referencia",
+			"working": "Instrumento de trabajo"
+		},
+		"gauges": {
+			"add": "Añadir instrumento",
+			"addDescription": "Elige un activo de Activos y ubicaciones. Conserva su nombre y su código y recibe un número de instrumento.",
+			"addTitle": "Añadir un instrumento de medida",
+			"asset": "Activo",
+			"assetPlaceholder": "Elige un activo",
+			"dueOn": "Vence el {{date}}",
+			"emptyDescription": "Convierte un instrumento de medición de Activos y ubicaciones en instrumento de medida para controlar su calibración.",
+			"emptyFilteredDescription": "Prueba con otro estado u otra búsqueda.",
+			"emptyFilteredTitle": "Ningún instrumento coincide",
+			"emptyTitle": "Todavía no hay instrumentos de medida",
+			"noDueDate": "Sin fecha de vencimiento",
+			"search": "Buscar instrumentos",
+			"statusFilter": "Estado de calibración",
+			"noAssets": "Todavía no hay activos para elegir.",
+			"openAssets": "Añade uno en Activos y ubicaciones",
+			"statusAll": "Todos los estados",
+			"intervalDays": "Calibrar cada (días)",
+			"inUse": "En uso",
+			"ownerHint": "Recibe las tareas de calibración y los recordatorios.",
+			"retired": "Dados de baja ({{count}})",
+			"retiredBadge": "Dado de baja",
+			"useFilter": "En uso o dados de baja"
+		},
+		"gaugeStatus": {
+			"due_soon": "Vence pronto",
+			"failed": "No apto",
+			"in_calibration": "Calibrado",
+			"overdue": "Vencido",
+			"pending": "Nunca calibrado"
+		},
+		"issue": {
+			"back": "Todas las no conformidades",
+			"close": "Cerrar no conformidad",
+			"closed": "Cerrada",
+			"closedBy": "Cerrada por {{name}} el {{date}}",
+			"deleteDescription": "Se elimina el registro de no conformidad; su tarea se mantiene. Solo es posible mientras no se haya decidido nada y no tenga vínculos ni acciones. Su número no se vuelve a usar.",
+			"deleteTitle": "¿Eliminar {{number}}?",
+			"notFoundDescription": "Se eliminó o pertenece a un proyecto que no puedes ver.",
+			"notFoundTitle": "No conformidad no encontrada",
+			"open": "Abierta",
+			"openedBy": "Abierta por {{name}} el {{date}}",
+			"reopen": "Reabrir",
+			"deleteAction": "Eliminar no conformidad",
+			"descriptionTitle": "Qué ocurrió"
+		},
+		"issues": {
+			"emptyDescription": "Un informe de no conformidad registra un problema con una pieza, un producto o un proceso, y lo que se decidió al respecto.",
+			"emptyFilteredDescription": "Prueba con otros filtros u otras palabras de búsqueda.",
+			"emptyFilteredTitle": "Ninguna no conformidad coincide",
+			"emptyTitle": "Todavía no hay no conformidades",
+			"loadMore": "Mostrar más",
+			"new": "Nueva no conformidad",
+			"pendingLines_many": "{{count}} líneas sin decidir",
+			"pendingLines_one": "{{count}} línea sin decidir",
+			"pendingLines_other": "{{count}} líneas sin decidir",
+			"search": "Buscar no conformidades por número o título",
+			"severityAll": "Cualquier gravedad",
+			"severityFilter": "Gravedad",
+			"statusClosed": "Cerradas",
+			"statusFilter": "Estado",
+			"statusOpen": "Abiertas",
+			"statusAll": "Todas las no conformidades",
+			"containmentAll": "Cualquier contención",
+			"containmentFilter": "Contención",
+			"dueOn": "Vence el {{date}}",
+			"lateSince": "Vencida desde el {{date}}",
+			"projectAll": "Cualquier proyecto",
+			"projectFilter": "Proyecto",
+			"sourceAll": "Cualquier origen",
+			"sourceFilter": "Origen",
+			"typeAll": "Cualquier tipo",
+			"typeFilter": "Tipo"
+		},
+		"lines": {
+			"add": "Añadir",
+			"decidedBy": "Decidido por {{name}} el {{date}}",
+			"description": "Qué está afectado",
+			"descriptionPlaceholder": "Pieza, plano o lote",
+			"disposition": "Disposición de {{line}}",
+			"empty": "Todavía no hay material afectado.",
+			"lot": "Lote o número de serie",
+			"lotValue": "Lote {{lot}}",
+			"quantity": "Cantidad",
+			"quantityValue": "Cantidad {{quantity}}",
+			"remove": "Quitar {{line}}",
+			"title": "Material afectado",
+			"addAction": "Añadir material",
+			"addTitle": "Añadir material afectado",
+			"changeItem": "Cambiar el artículo",
+			"chooseItem": "Elige un artículo",
+			"clearItem": "Borrar el artículo",
+			"edit": "Editar {{line}}",
+			"editTitle": "Editar material afectado",
+			"note": "Nota",
+			"notePlaceholder": "Dónde está o por qué se decidió esto",
+			"openItem": "Abrir el artículo {{item}}",
+			"save": "Guardar"
+		},
+		"links": {
+			"add": "Vincular",
+			"asset": "Activo",
+			"empty": "Todavía no está vinculada a nada más.",
+			"hidden": "Algo que no puedes ver",
+			"missing": "Ya no está disponible",
+			"project": "Proyecto",
+			"referenceKind": "Tipo de referencia",
+			"referencePlaceholder": "Número o nombre",
+			"referenceText": "Referencia",
+			"remove": "Quitar el vínculo con {{target}}",
+			"targetType": "Vincular con",
+			"title": "Vínculos",
+			"addAction": "Añadir vínculo",
+			"addTitle": "Añadir un vínculo"
+		},
+		"linkTarget": {
+			"asset": "Activo",
+			"inspection_run": "Inspección",
+			"project": "Proyecto",
+			"reference": "Referencia"
+		},
+		"noAccess": {
+			"description": "Tu rol no incluye no conformidades ni instrumentos de medida. Pídeselos a un admin del espacio de trabajo si los necesitas.",
+			"title": "Sin acceso a Calidad"
+		},
+		"permissions": {
+			"gauge": "Calidad: instrumentos de medida",
+			"qualityIssue": "Calidad: no conformidades"
+		},
+		"referenceKind": {
+			"customer": "Cliente",
+			"item": "Artículo",
+			"lot": "Lote",
+			"other": "Otro",
+			"po_line": "Línea de pedido de compra",
+			"receipt_line": "Línea de recepción",
+			"so_line": "Línea de pedido de venta",
+			"supplier": "Proveedor",
+			"work_order_operation": "Operación de orden de trabajo"
+		},
+		"reopen": {
+			"description": "La tarea de la no conformidad vuelve a una columna abierta. Indica el motivo; queda en el historial.",
+			"lockedHint": "La tarea de la no conformidad está bloqueada. Para reabrirla también necesitas el permiso para reabrir tareas bloqueadas.",
+			"reason": "Motivo",
+			"title": "Reabrir no conformidad"
+		},
+		"settings": {
+			"calibrationProject": "Las tareas de calibración van a",
+			"calibrationProjectHint": "Cuando un instrumento está a punto de vencer, se abre una tarea de calibración en este proyecto.",
+			"dueSoonDays": "Vence pronto (días antes)",
+			"dueSoonHint": "Un instrumento aparece como «vence pronto», y recibe su tarea de calibración, este número de días antes de su fecha de vencimiento.",
+			"dueSoonInvalid": "Introduce un número entero de días entre 0 y 365.",
+			"gaugeGate": "Instrumentos fuera de calibración",
+			"gaugeGateHint": "Qué ocurre cuando una respuesta de inspección indica un instrumento vencido, no apto o nunca calibrado.",
+			"noCalibrationProject": "Sin tareas de calibración",
+			"requireVerification": "Exigir verificación antes de cerrar",
+			"requireVerificationHint": "Una no conformidad solo se cierra cuando tiene una acción de verificación hecha.",
+			"calibrationSection": "Instrumentos y calibración",
+			"calibrationSectionDescription": "Cuándo se considera vencido un instrumento, adónde va su tarea de calibración y qué ocurre cuando una inspección usa uno que no está calibrado.",
+			"ncrSection": "No conformidades",
+			"ncrSectionDescription": "Qué necesita una no conformidad antes de poder cerrarse."
+		},
+		"severity": {
+			"critical": "Crítica",
+			"major": "Mayor",
+			"minor": "Menor"
+		},
+		"someone": "alguien",
+		"source": {
+			"customer": "Cliente",
+			"internal": "Interna",
+			"supplier": "Proveedor"
+		},
+		"states": {
+			"loadError": "No se pudo cargar.",
+			"loading": "Cargando",
+			"retry": "Reintentar"
+		},
+		"tabs": {
+			"actions": "Acciones",
+			"dashboard": "Panel",
+			"gauges": "Instrumentos",
+			"issues": "No conformidades",
+			"settings": "Ajustes"
+		},
+		"task": {
+			"closedIssue": "{{number}} (cerrada)",
+			"loadError": "No se pudo cargar la no conformidad.",
+			"open": "Abrir una no conformidad",
+			"openIssue": "{{number}} (abierta)",
+			"title": "No conformidad"
+		},
+		"title": "Calidad",
+		"toast": {
+			"calibrationRecorded": "Calibración registrada",
+			"closed": "No conformidad cerrada",
+			"closeError": "No se pudo cerrar la no conformidad.",
+			"deleted": "No conformidad eliminada",
+			"gaugeCreated": "Instrumento añadido",
+			"gaugeRemoved": "Se dejó de controlar la calibración",
+			"issueCreated": "{{number}} abierta",
+			"reopened": "No conformidad reabierta",
+			"saveError": "No se pudo guardar ese cambio.",
+			"settingsSaved": "Ajustes guardados"
+		},
+		"types": {
+			"add": "Añadir tipo",
+			"archive": "Archivar",
+			"archived": "Archivado",
+			"description": "Agrupa las no conformidades para el panel, por ejemplo Dimensional, Estética o Documentación. Los tipos archivados se mantienen en sus no conformidades.",
+			"empty": "Todavía no hay tipos.",
+			"name": "Nombre del tipo",
+			"namePlaceholder": "Nuevo tipo",
+			"restore": "Restaurar",
+			"title": "Tipos de no conformidad",
+			"used_many": "{{count}} no conformidades",
+			"used_one": "{{count}} no conformidad",
+			"used_other": "{{count}} no conformidades",
+			"archiveNamed": "Archivar {{name}}",
+			"restoreNamed": "Restaurar {{name}}"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "Inspecciones completadas, corregidas y no superadas",
+				"label": "Inspecciones"
+			},
+			"quality": {
+				"description": "No conformidades, disposiciones y calibraciones de instrumentos",
+				"label": "Calidad"
+			}
+		},
+		"history": {
+			"actionAdded": "añadió una acción",
+			"actionRemoved": "quitó una acción",
+			"actionUpdated": "modificó una acción",
+			"calibrationRecorded": "registró una calibración",
+			"closed": "cerró esta no conformidad",
+			"dispositionSet": "asignó una disposición",
+			"gaugeRemoved": "dejó de controlarlo como instrumento",
+			"lineAdded": "añadió material afectado",
+			"lineRemoved": "quitó material afectado",
+			"lineUpdated": "modificó material afectado",
+			"linkAdded": "añadió un vínculo",
+			"linkRemoved": "quitó un vínculo",
+			"reopened": "reabrió esta no conformidad",
+			"actionAddedNamed": "añadió la acción «{{name}}»",
+			"actionRemovedNamed": "quitó la acción «{{name}}»",
+			"actionUpdatedNamed": "modificó la acción «{{name}}»",
+			"dispositionSetNamed": "decidió sobre {{name}}: {{decision}}",
+			"lineAddedNamed": "añadió material afectado: {{name}}",
+			"lineRemovedNamed": "quitó material afectado: {{name}}",
+			"lineUpdatedNamed": "modificó material afectado: {{name}}"
+		},
+		"list": {
+			"clearFilters": "Borrar filtros",
+			"moreFilters": "Más filtros"
+		},
+		"report": {
+			"action": "Acción",
+			"closed": "Cerrada",
+			"closedBy": "Cerrada por",
+			"decidedBy": "Decidido por",
+			"disposition": "Disposición",
+			"download": "Descargar informe (PDF)",
+			"noActions": "Sin acciones.",
+			"opened": "Abierta",
+			"openedBy": "Abierta por",
+			"status": "Estado",
+			"title": "Informe de no conformidad"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Guardar imagen"
+		},
+		"createTask": {
+			"cancel": "Cancelar",
+			"created": "Tarea creada",
+			"description": "La nueva tarea queda vinculada a este registro.",
+			"details": "Detalles",
+			"error": "No se pudo crear la tarea",
+			"noProjects": "No hay ningún proyecto en el que puedas añadir tareas",
+			"open": "Abrir",
+			"project": "Proyecto",
+			"projectPlaceholder": "Elige un proyecto",
+			"submit": "Crear tarea",
+			"taskTitle": "Título",
+			"title": "Crear una tarea"
+		},
+		"export": {
+			"button": "Exportar CSV",
+			"error": "No se pudo exportar la lista",
+			"truncated": "El archivo contiene las primeras 10.000 filas. Acota los filtros para exportar el resto."
+		},
+		"history": {
+			"actions": {
+				"created": "creó este registro",
+				"deleted": "eliminó este registro",
+				"other": "registró «{{action}}»",
+				"statusChanged": "lo cambió de {{from}} a {{to}}",
+				"taskLinked": "vinculó la tarea {{task}}",
+				"taskUnlinked": "desvinculó la tarea {{task}}",
+				"updated": "modificó este registro",
+				"warningsAcknowledged": "continuó pese a los avisos: {{codes}}",
+				"fileAdded": "añadió el archivo {{file}}",
+				"fileRemoved": "quitó el archivo {{file}}",
+				"fileHidden": "cambió un archivo que no puedes abrir",
+				"fileUpdated": "modificó los datos del archivo {{file}}"
+			},
+			"empty": "Todavía no ha pasado nada",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "No se pudo cargar el historial",
+			"loadMore": "Mostrar anteriores",
+			"none": "ninguno",
+			"someone": "Alguien",
+			"title": "Historial",
+			"fieldChanged": "{{field}} cambiado",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "Usa solo los tokens indicados y ninguna otra llave.",
+			"description": "Cómo se numeran los registros de tus aplicaciones, por ejemplo QI-0042.",
+			"dialogDescription": "El prefijo y el sufijo pueden contener {{tokens}}. Las fechas usan la zona horaria del espacio de trabajo en el momento de asignar el número.",
+			"dialogTitle": "Numeración de {{name}}",
+			"edit": "Editar",
+			"editLabel": "Editar la numeración de {{name}}",
+			"emptyTitle": "Todavía no hay registros numerados",
+			"loadError": "No se pudieron cargar las secuencias de numeración.",
+			"next": "Siguiente contador",
+			"nextHint": "El contador solo puede aumentar.",
+			"nextIs": "Siguiente número: {{number}}",
+			"nextMovedOn": "El contador avanzó mientras editabas. Vuelve a abrir el cuadro de diálogo e inténtalo de nuevo.",
+			"nextTooLow": "El contador no puede bajar de {{next}}: esos números pueden estar ya en uso.",
+			"padding": "Dígitos mínimos",
+			"prefix": "Prefijo",
+			"preview": "Ejemplo:",
+			"readOnly": "Solo quienes pueden gestionar los ajustes del espacio de trabajo pueden cambiar la numeración.",
+			"save": "Guardar",
+			"saved": "Numeración guardada",
+			"saveError": "No se pudo guardar la numeración",
+			"sectionDescription": "Los números aumentan siempre: no se reinician cada año, nunca se acortan y un número asignado no se vuelve a dar. Puede haber huecos cuando falla un guardado.",
+			"sectionTitle": "Secuencias de numeración",
+			"sequences": {
+				"gauge": "Instrumentos de medida",
+				"maintenance_order": "Órdenes de mantenimiento",
+				"quality_issue": "Incidencias de calidad",
+				"item": "Artículos",
+				"change_request": "Solicitudes de cambio"
+			},
+			"suffix": "Sufijo",
+			"title": "Numeración",
+			"emptyDescription": "Activa un módulo que numere sus registros, como Calidad o Mantenimiento."
+		},
+		"preflight": {
+			"acknowledge": "Continuar",
+			"blockedDescription": "Primero corrige estos problemas y vuelve a intentarlo.",
+			"blockedTitle": "Todavía no se puede hacer",
+			"blockLabel": "Problema bloqueante:",
+			"cancel": "Cancelar",
+			"close": "Cerrar",
+			"warningsDescription": "Estos avisos necesitan tu conformidad. Si continúas, queda registrado en el historial.",
+			"warningsTitle": "Revisa antes de continuar",
+			"warnLabel": "Aviso:"
+		},
+		"scan": {
+			"chooseDescription": "Hay más de una coincidencia para «{{code}}».",
+			"chooseTitle": "¿Cuál quieres abrir?",
+			"error": "No se pudo buscar el código escaneado",
+			"noMatch": "Nada coincide con «{{code}}»"
+		},
+		"taskRecords": {
+			"loadError": "No se pudieron cargar los registros vinculados",
+			"title": "Registros vinculados"
+		},
+		"tasks": {
+			"create": "Crear tarea",
+			"createdFrom": "Creada a partir de este registro",
+			"empty": "No hay tareas vinculadas",
+			"emptyHint": "Vincula una tarea, o crea una, para planificar el trabajo que necesita este registro.",
+			"link": "Vincular tarea",
+			"linked": "Tarea vinculada",
+			"linkError": "No se pudo vincular la tarea",
+			"loadError": "No se pudieron cargar las tareas vinculadas",
+			"pickerPlaceholder": "Busca tareas por título o clave",
+			"results": "Tareas",
+			"retry": "Reintentar",
+			"searchError": "No se pudieron buscar tareas",
+			"searching": "Buscando…",
+			"title": "Tareas",
+			"typeToSearch": "Escribe para buscar una tarea",
+			"unlink": "Desvincular {{key}}",
+			"unlinked": "Tarea desvinculada",
+			"unlinkError": "No se pudo desvincular la tarea",
+			"ownTask": "La tarea de este registro"
+		},
+		"actions": {
+			"retry": "Reintentar",
+			"save": "Guardar"
+		},
+		"comments": {
+			"actions": "Acciones del comentario",
+			"delete": "Eliminar",
+			"deleteDescription": "El comentario se elimina para todos.",
+			"deleteFailed": "No se pudo eliminar el comentario",
+			"edit": "Editar",
+			"edited": "(editado)",
+			"editLabel": "Editar el comentario",
+			"emptyDescription": "Los comentarios sobre este registro aparecen aquí.",
+			"emptyDescriptionCanComment": "Haz una pregunta o deja una nota para el equipo.",
+			"emptyTitle": "Aún no hay comentarios",
+			"formerMember": "Antiguo miembro",
+			"placeholder": "Escribe un comentario",
+			"saveFailed": "No se pudo guardar el comentario",
+			"send": "Comentar",
+			"thisComment": "este comentario",
+			"title": "Comentarios"
+		},
+		"fields": {
+			"edit": "Editar campos",
+			"editDescription": "Deja un campo vacío para borrarlo.",
+			"editTitle": "Editar campos personalizados",
+			"empty": "Sin establecer",
+			"no": "No",
+			"none": "Ninguno",
+			"saved": "Campos guardados",
+			"saveFailed": "No se pudieron guardar los campos",
+			"title": "Campos personalizados",
+			"yes": "Sí"
+		},
+		"fieldSettings": {
+			"actions": "Acciones para {{name}}",
+			"add": "Añadir campo",
+			"addTitle": "Añadir un campo personalizado",
+			"archive": "Archivar",
+			"archived": "Archivado",
+			"delete": "Eliminar",
+			"deleteDescription": "Se eliminan el campo y todos los valores que los registros tienen en él. Si quieres conservar los valores, archívalo.",
+			"description": "Campos adicionales que muestran todos los registros de este tipo. Los campos archivados se ocultan en los registros y conservan sus valores.",
+			"dialogDescription": "El tipo no se puede cambiar una vez creado el campo.",
+			"edit": "Editar",
+			"editTitle": "Editar campo personalizado",
+			"empty": "Todavía no hay campos personalizados.",
+			"loadFailed": "No se pudieron cargar los campos personalizados.",
+			"name": "Nombre",
+			"options": "Opciones",
+			"optionsHint": "Una opción que usan los registros no se puede quitar.",
+			"optionsPlaceholder": "Una opción por línea",
+			"required": "Obligatorio",
+			"requiredBadge": "Obligatorio",
+			"restore": "Restaurar",
+			"saved": "Campo personalizado guardado",
+			"saveFailed": "No se pudo guardar el campo personalizado",
+			"title": "Campos personalizados",
+			"type": "Tipo",
+			"types": {
+				"boolean": "Sí o no",
+				"date": "Fecha",
+				"dropdown": "Lista desplegable",
+				"multiSelect": "Opción múltiple",
+				"number": "Número",
+				"text": "Texto",
+				"url": "Dirección web"
+			}
+		},
+		"page": {
+			"properties": "Propiedades",
+			"sections": "Secciones del registro"
+		},
+		"tags": {
+			"add": "Añadir etiqueta",
+			"empty": "Aún no hay etiquetas",
+			"placeholder": "Añade una etiqueta",
+			"remove": "Quitar la etiqueta {{tag}}",
+			"saveFailed": "No se pudieron guardar las etiquetas",
+			"title": "Etiquetas"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "Políticas de aprobación",
+			"created": "Creó una política de aprobación",
+			"deleted": "Eliminó una política de aprobación",
+			"updated": "Modificó una política de aprobación"
+		},
+		"delete": {
+			"cancel": "Cancelar",
+			"confirm": "Eliminar política",
+			"deleted": "Política eliminada",
+			"description": "Los registros de este tipo dejan de necesitar su aprobación. Las solicitudes ya abiertas se quedan como están.",
+			"error": "No se pudo eliminar la política.",
+			"title": "¿Eliminar esta política?"
+		},
+		"description": "Elige qué registros necesitan aprobación antes de avanzar y quién los aprueba. La aprobación se realiza en la tarea del registro, como cualquier otra aprobación de tarea.",
+		"empty": {
+			"description": "Sin una política, quien envía una solicitud de cambio a revisión elige a sus aprobadores. Añade una para pedir siempre la aprobación a las mismas personas o roles.",
+			"title": "No hay políticas de aprobación"
+		},
+		"form": {
+			"active": "Política activada",
+			"activeHint": "Una política desactivada se conserva, pero no pide aprobación a nadie.",
+			"cancel": "Cancelar",
+			"create": "Crear política",
+			"created": "Política creada",
+			"createTitle": "Nueva política de aprobación",
+			"currency": "Moneda",
+			"editTitle": "Editar política de aprobación",
+			"everyone": "Todos los aprobadores",
+			"minAmount": "A partir del importe",
+			"minAmountHint": "Déjalo vacío para abarcar todos los registros de este tipo.",
+			"name": "Nombre",
+			"namePlaceholder": "Liberaciones de ingeniería",
+			"needsApprover": "Añade al menos una persona o un rol.",
+			"noPeople": "No hay personas que coincidan",
+			"ordered": "De uno en uno, en orden",
+			"orderedHint": "Se pide la aprobación a cada aprobador cuando el anterior ya ha aprobado.",
+			"people": "Personas",
+			"peopleHint": "Se les pide por nombre, en este orden.",
+			"recordType": "Se aplica a",
+			"requiredCount": "Aprobaciones necesarias",
+			"roles": "Roles",
+			"rolesHint": "También se pide a todas las personas con alguno de estos roles, después de las indicadas por nombre.",
+			"save": "Guardar cambios",
+			"saved": "Política guardada",
+			"saveError": "No se pudo guardar la política.",
+			"searchPeople": "Buscar personas"
+		},
+		"loadError": "No se pudieron cargar las políticas de aprobación.",
+		"loading": "Cargando políticas de aprobación…",
+		"moduleOff": "Este módulo está desactivado, así que estas políticas no se aplican hasta que se active en Personalizar barra lateral.",
+		"newPolicy": "Nueva política",
+		"noAccess": "Solo quienes pueden gestionar los ajustes del espacio de trabajo pueden ver y cambiar las políticas de aprobación.",
+		"pageTitle": "Políticas de aprobación",
+		"recordTypeDescriptions": {
+			"change_request": "Se pide cuando una solicitud de cambio se envía a revisión. No se puede aprobar, ni por tanto liberar, hasta que los aprobadores estén de acuerdo."
+		},
+		"recordTypes": {
+			"change_request": "Solicitudes de cambio"
+		},
+		"retry": "Reintentar",
+		"row": {
+			"actions": "Acciones para {{name}}",
+			"approvers": "Aprobadores",
+			"count_many": "{{count}} de aprobaciones necesarias",
+			"count_one": "{{count}} aprobación necesaria",
+			"count_other": "{{count}} aprobaciones necesarias",
+			"delete": "Eliminar",
+			"edit": "Editar",
+			"everyone": "Deben aprobar todos los aprobadores",
+			"everyRecord": "Todos los registros",
+			"fromAmount": "A partir de {{amount}}",
+			"off": "Desactivada",
+			"ordered": "De uno en uno",
+			"removedApprovers_many": "{{count}} de aprobadores indicados han salido del espacio de trabajo",
+			"removedApprovers_one": "{{count}} aprobador indicado ha salido del espacio de trabajo",
+			"removedApprovers_other": "{{count}} aprobadores indicados han salido del espacio de trabajo",
+			"toggled": "Política actualizada",
+			"turnOff": "Desactivar",
+			"turnOn": "Activar"
+		},
+		"title": "Aprobaciones"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "Volver a borrador",
+			"cancel": "Cancelar cambio",
+			"release": "Liberar",
+			"reopen": "Reabrir",
+			"submit": "Enviar a revisión"
+		},
+		"add": {
+			"clear": "Borrar",
+			"item": "Artículo",
+			"kind": "Tipo",
+			"kinds": {
+				"consumable": "Consumible",
+				"material": "Material",
+				"part": "Pieza",
+				"service": "Servicio",
+				"tool": "Herramienta"
+			},
+			"name": "Nombre",
+			"number": "Número",
+			"numberPlaceholder": "Déjalo vacío para usar el siguiente número",
+			"replaces": "Sustituye a (opcional)",
+			"search": "Buscar artículos",
+			"submit": "Añadir artículo",
+			"supplies": {
+				"buy": "Compra",
+				"make": "Fabricación",
+				"stock": "De stock"
+			},
+			"supply": "Aprovisionamiento",
+			"title": "Añadir un artículo afectado",
+			"type": "Cambio",
+			"switchedToRevision": "Este artículo se compra o sale de stock y no tiene método de fabricación, así que recibe una nueva revisión."
+		},
+		"approval": {
+			"askHint": "Al aprobarse, la solicitud de cambio pasa a Aprobada.",
+			"label": "Aprobación",
+			"states": {
+				"approved": "Aprobada",
+				"changes_requested": "Cambios solicitados",
+				"none": "Aún sin solicitar",
+				"pending": "Esperando aprobación",
+				"rejected": "Rechazada"
+			},
+			"afterRejection": "Devuélvela a borrador, cambia lo que se pidió y envíala de nuevo a revisión.",
+			"decide": "Aprobar o rechazar",
+			"lastReview": "Última revisión",
+			"view": "Abrir aprobación"
+		},
+		"audit": {
+			"category": "Solicitudes de cambio",
+			"created": "Creó una solicitud de cambio",
+			"deleted": "Eliminó una solicitud de cambio",
+			"released": "Liberó una solicitud de cambio",
+			"stageChanged": "Movió una solicitud de cambio a otra etapa"
+		},
+		"banner": {
+			"open": "Abrir {{number}}",
+			"text_many": "Este artículo está en {{count}} de solicitudes de cambio abiertas.",
+			"text_one": "Este artículo está en {{count}} solicitud de cambio abierta.",
+			"text_other": "Este artículo está en {{count}} solicitudes de cambio abiertas."
+		},
+		"cancel": {
+			"confirm": "Cancelar cambio",
+			"description": "Los borradores se conservan, así que puedes reabrirla más adelante. No se libera nada.",
+			"keep": "Mantenerla",
+			"title": "¿Cancelar {{number}}?"
+		},
+		"categories": {
+			"add": "Añadir",
+			"delete": "Eliminar {{name}}",
+			"description": "Agrupa las solicitudes de cambio, por ejemplo por causa. Al eliminar una categoría, sus solicitudes de cambio se quedan sin ninguna.",
+			"empty": "Todavía no hay categorías.",
+			"inUse_many": "{{count}} de solicitudes de cambio",
+			"inUse_one": "{{count}} solicitud de cambio",
+			"inUse_other": "{{count}} solicitudes de cambio",
+			"loadError": "No se pudieron cargar las categorías.",
+			"loading": "Cargando categorías…",
+			"newLabel": "Nueva categoría",
+			"newPlaceholder": "Nombre de la categoría",
+			"open": "Categorías de solicitudes de cambio",
+			"rename": "Cambiar el nombre de {{name}}",
+			"renameLabel": "Nuevo nombre de {{name}}",
+			"save": "Guardar",
+			"title": "Categorías de solicitudes de cambio"
+		},
+		"changeTypes": {
+			"new_part": "Pieza nueva",
+			"new_partHint": "Un artículo nuevo, inactivo hasta la liberación. Puede sustituir a un artículo existente, con una transición.",
+			"revision": "Nueva revisión",
+			"revisionHint": "Una nueva revisión del artículo con su propio método. Úsala cuando el cambio importe a quienes usan o almacenan la pieza.",
+			"version": "Nueva versión",
+			"versionHint": "Una nueva versión del método de fabricación en la misma revisión. Úsala cuando las piezas hechas de una u otra forma sean intercambiables."
+		},
+		"create": {
+			"description": "Es una tarea del proyecto Cambios de ingeniería. Después, añade los artículos afectados.",
+			"forItem": "Para {{item}}. Se crea un borrador del artículo en el momento.",
+			"name": "Título",
+			"namePlaceholder": "Qué cambia, en pocas palabras",
+			"submit": "Crear solicitud de cambio",
+			"title": "Nueva solicitud de cambio"
+		},
+		"cutover": {
+			"discontinuedOn": "Artículo antiguo descatalogado el",
+			"effectiveFrom": "Artículo nuevo vigente desde",
+			"mode": "Cómo hacer la transición",
+			"modes": {
+				"consume_first": "Agotar primero el stock antiguo",
+				"no_stock": "Dejar de usar el artículo antiguo de inmediato",
+				"prefer_new": "Dar preferencia al artículo nuevo",
+				"stock_only": "Artículo antiguo solo de stock"
+			},
+			"none": "Sin transición",
+			"title": "Transición"
+		},
+		"delete": {
+			"action": "Eliminar solicitud de cambio",
+			"description": "Se descartan sus borradores y se elimina su tarea."
+		},
+		"diff": {
+			"added": "Añadido",
+			"becomes": "pasa a ser",
+			"bomLines": "Lista de materiales",
+			"changed": "Cambiado",
+			"empty": "vacío",
+			"fields": {
+				"description": "Descripción",
+				"instruction": "Instrucción",
+				"kind": "Tipo",
+				"lineType": "Tipo de línea",
+				"name": "Nombre",
+				"note": "Nota",
+				"operation": "Operación",
+				"parallel": "En paralelo",
+				"parameters": "Parámetros",
+				"quantity": "Cantidad",
+				"runMinutes": "Minutos de ejecución",
+				"scrapPercent": "Merma (%)",
+				"setupMinutes": "Minutos de preparación",
+				"size": "Tamaño",
+				"steps": "Pasos",
+				"supply": "Aprovisionamiento",
+				"tools": "Herramientas",
+				"tracking": "Trazabilidad",
+				"type": "Tipo",
+				"unit": "Unidad",
+				"workCenter": "Centro de trabajo",
+				"checklist": "Lista de inspección",
+				"conversionFactor": "Factor de conversión",
+				"position": "Secuencia",
+				"process": "Proceso",
+				"revisionLabel": "Revisión indicada en el archivo",
+				"stepHelp": "Ayuda del paso",
+				"stepTypes": "Tipo de respuesta del paso"
+			},
+			"files": "Archivos",
+			"filesUnavailable": "No se pudieron comparar los archivos.",
+			"noItems": "Todavía no hay artículos afectados.",
+			"operations": "Operaciones",
+			"properties": "Propiedades",
+			"removed": "Quitado",
+			"unchanged": "Todavía no hay cambios en el borrador.",
+			"versions": "Método v{{from}} → v{{to}}",
+			"compare": "Comparar",
+			"openFile": "Abrir {{name}}"
+		},
+		"draft": {
+			"description": "Los cambios hechos aquí se quedan en el borrador de {{number}} hasta que se libere la solicitud de cambio.",
+			"title": "Borrador de {{item}}",
+			"released": "Liberado con {{number}}. Para más cambios hace falta una nueva solicitud de cambio o una nueva versión."
+		},
+		"fields": {
+			"category": "Categoría",
+			"noCategory": "Sin categoría",
+			"noReason": "No se ha indicado ningún motivo.",
+			"reason": "Motivo del cambio",
+			"reasonPlaceholder": "Qué falla hoy y qué corrige el cambio"
+		},
+		"impact": {
+			"noItems": "Añade artículos para ver dónde se usan.",
+			"truncated": "Solo se muestran los primeros lugares.",
+			"types": {
+				"bom": "En una lista de materiales",
+				"change_request": "En otra solicitud de cambio",
+				"inspection": "En una lista de inspección",
+				"task": "En una tarea",
+				"tool": "Usado como herramienta"
+			},
+			"unused": "Todavía no se usa en ningún sitio."
+		},
+		"items": {
+			"add": "Añadir artículo",
+			"baseVersion": "Desde v{{version}}",
+			"becomes": "pasa a ser",
+			"confirmRemove": "¿Quitar este artículo? Su borrador se descarta.",
+			"cutoverSummary": "Transición: {{mode}}",
+			"draftVersion": "Método en borrador v{{version}}",
+			"editDraft": "Editar borrador",
+			"empty": "No hay artículos afectados.",
+			"emptyEditable": "Añade los artículos a los que afecta este cambio. Cada uno recibe un borrador que puedes editar hasta la liberación.",
+			"noMethod": "Sin método en borrador",
+			"released": "Liberado",
+			"remove": "Quitar {{item}}",
+			"title": "Artículos afectados",
+			"viewDraft": "Ver borrador",
+			"files": "Archivos",
+			"methodVersion": "Método v{{version}}",
+			"viewMethod": "Ver método"
+		},
+		"list": {
+			"categoryAll": "Todas las categorías",
+			"categoryFilter": "Categoría",
+			"clearFilters": "Borrar filtros",
+			"emptyDescription": "Crea una solicitud de cambio para modificar el método de fabricación o la revisión de un artículo, pasando por revisión y liberación.",
+			"emptyFilteredDescription": "Prueba con otros filtros.",
+			"emptyFilteredTitle": "Ninguna solicitud de cambio coincide",
+			"emptyItemDescription": "Crea una para modificar el método o la revisión de este artículo, pasando por revisión y liberación.",
+			"emptyItemTitle": "No hay solicitudes de cambio de este artículo",
+			"emptyTitle": "No hay solicitudes de cambio abiertas",
+			"label": "Solicitudes de cambio",
+			"loadMore": "Cargar más",
+			"moreItems_many": "+{{count}} de artículos más",
+			"moreItems_one": "+{{count}} artículo más",
+			"moreItems_other": "+{{count}} artículos más",
+			"new": "Nueva solicitud de cambio",
+			"noItems": "Todavía no hay artículos",
+			"retry": "Reintentar",
+			"search": "Buscar solicitudes de cambio",
+			"stageAll": "Todas las etapas",
+			"stageFilter": "Etapa",
+			"stageOpen": "Abiertas"
+		},
+		"pdf": {
+			"after": "Después",
+			"before": "Antes",
+			"category": "Categoría",
+			"change": "Cambio",
+			"changeType": "Cambio",
+			"created": "Creada",
+			"item": "Artículo",
+			"items": "Artículos afectados",
+			"noChanges": "Sin cambios.",
+			"noItems": "No hay artículos afectados.",
+			"property": "Propiedad",
+			"reason": "Motivo",
+			"released": "Liberada",
+			"result": "Resultado",
+			"stage": "Etapa",
+			"title": "Solicitud de cambio",
+			"what": "Qué",
+			"approval": "Aprobación",
+			"approver": "Aprobador",
+			"comment": "Comentario",
+			"decidedAt": "Decidido el",
+			"decision": "Decisión",
+			"raisedBy": "Creada por"
+		},
+		"permissions": {
+			"changeRequest": "Solicitudes de cambio"
+		},
+		"release": {
+			"acknowledge": "He revisado estos avisos",
+			"blocked": "Corrige esto primero:",
+			"checkError": "No se pudo comprobar la liberación.",
+			"checking": "Comprobando…",
+			"description_many": "Esto activa {{count}} de borradores y los convierte en los que están en uso. No se puede deshacer.",
+			"description_one": "Esto activa {{count}} borrador y lo convierte en el que está en uso. No se puede deshacer.",
+			"description_other": "Esto activa {{count}} borradores y los convierte en los que están en uso. No se puede deshacer.",
+			"ready": "Lista para liberar.",
+			"title": "Liberar {{number}}",
+			"warnings": "Revisa esto antes de liberar:",
+			"changes": "Qué se libera",
+			"problems": {
+				"base_changed": "{{item}} usa ahora el método v{{version}}, que llegó después de empezar este borrador. Al liberar se pierde lo que cambió v{{version}}, salvo que el borrador también lo incluya.",
+				"cutover_invalid": "La transición de {{item}} no es válida. Comprueba el tipo de transición y sus fechas.",
+				"draft_empty": "El método de {{item}} no tiene lista de materiales ni operaciones.",
+				"draft_missing": "El borrador de {{item}} ya no existe. Quita el artículo y añádelo de nuevo.",
+				"draft_unchanged": "El borrador de {{item}} es igual que su método activo.",
+				"item_in_other_change": "{{item}} también está en {{changes}}.",
+				"new_part_without_method": "{{item}} se fabrica internamente, pero no tiene método.",
+				"no_cutover": "{{item}} sigue en uso: no hay ninguna transición a {{newItem}} definida.",
+				"no_items": "Esta solicitud de cambio no tiene artículos afectados.",
+				"open_subtasks_many": "{{count}} de subtareas de esta solicitud de cambio aún no están hechas.",
+				"open_subtasks_one": "{{count}} subtarea de esta solicitud de cambio aún no está hecha.",
+				"open_subtasks_other": "{{count}} subtareas de esta solicitud de cambio aún no están hechas.",
+				"parents_keep_old": "En {{parents}} se seguirá usando {{source}}, no {{item}}. Añade esos artículos a esta solicitud de cambio para actualizar sus listas de materiales.",
+				"source_not_current": "{{current}} es la revisión actual, pero el borrador de {{item}} partió de {{source}}. Al liberar, {{item}} pasa a ser la actual y se pierde lo que cambió {{current}}, salvo que el borrador también lo incluya."
+			}
+		},
+		"stageBar": {
+			"label": "Etapa de la solicitud de cambio"
+		},
+		"stages": {
+			"approved": "Aprobada",
+			"cancelled": "Cancelada",
+			"draft": "Borrador",
+			"in_review": "En revisión",
+			"released": "Liberada"
+		},
+		"submit": {
+			"description": "La solicitud de cambio queda bloqueada mientras se revisa. Al aprobarse, pasa a Aprobada.",
+			"freezeNote": "Los artículos y los borradores no se pueden cambiar durante la revisión. Devuélvela a borrador para editarlos.",
+			"nameApprovers": "Ninguna política de aprobación abarca las solicitudes de cambio. Indica quién la aprueba.",
+			"title": "Enviar {{number}} a revisión"
+		},
+		"tabs": {
+			"changes": "Cambios",
+			"impact": "Dónde se usa",
+			"items": "Artículos"
+		},
+		"task": {
+			"frozen": "Los artículos y los borradores están bloqueados hasta que vuelva a borrador.",
+			"releasedBy": "Liberada por {{name}} el {{date}}",
+			"title": "Solicitud de cambio"
+		},
+		"toast": {
+			"backToDraft": "La solicitud de cambio vuelve a ser un borrador.",
+			"cancelled": "Solicitud de cambio cancelada.",
+			"created": "{{number}} creada.",
+			"deleted": "{{number}} eliminada.",
+			"itemAdded": "Artículo añadido.",
+			"pdfSkipped": "Liberada, pero no se guardó el PDF de resumen.",
+			"released": "{{number}} liberada.",
+			"releaseError": "No se pudo liberar la solicitud de cambio.",
+			"reopened": "Solicitud de cambio reabierta como borrador.",
+			"saveError": "No se pudo guardar la solicitud de cambio.",
+			"stageError": "No se pudo mover la solicitud de cambio.",
+			"submitted": "{{number}} enviada a revisión."
+		},
+		"webhookFamily": {
+			"description": "Solicitudes de cambio de ingeniería creadas, movidas de etapa, liberadas o eliminadas.",
+			"label": "Solicitudes de cambio"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "Los archivos añadidos a artículos y otros registros aparecen aquí, con un enlace a su registro.",
+			"title": "Todavía no hay archivos"
+		},
+		"filters": {
+			"allRecords": "Todos los registros",
+			"allTypes": "Todos los tipos de archivo",
+			"recordType": "Tipo de registro",
+			"type": "Tipo de archivo"
+		},
+		"loadMore": "Mostrar más",
+		"noMatch": {
+			"clear": "Borrar filtros",
+			"description": "Prueba con otras palabras o borra los filtros.",
+			"title": "Ningún archivo coincide"
+		},
+		"openRecord": "Abrir {{name}}",
+		"recordTypes": {
+			"change_request": "Solicitud de cambio",
+			"gauge": "Instrumento de medida",
+			"item": "Artículo",
+			"maintenance_order": "Orden de mantenimiento",
+			"maintenance_plan": "Plan de mantenimiento",
+			"quality_issue": "No conformidad",
+			"work_center": "Centro de trabajo"
+		},
+		"search": "Buscar archivos",
+		"title": "Archivos",
+		"types": {
+			"document": "Documentos",
+			"drawing": "Planos",
+			"image": "Imágenes",
+			"model": "Modelos 3D y CAD",
+			"other": "Otros archivos",
+			"pdf": "Archivos PDF"
+		}
+	},
+	"glossary": {
+		"all": "Todo",
+		"categories": {
+			"costing": "Costes",
+			"items": "Artículos",
+			"maintenance": "Mantenimiento",
+			"quality": "Calidad"
+		},
+		"description": "Las palabras que usan los módulos, en lenguaje sencillo.",
+		"empty": "Ningún término coincide con «{{query}}».",
+		"search": "Buscar en el glosario",
+		"terms": {
+			"billable": {
+				"definition": "Tiempo o gastos que cobras a un cliente, a diferencia del coste interno.",
+				"term": "Facturable"
+			},
+			"billOfMaterials": {
+				"definition": "La relación de piezas y materiales, con sus cantidades, necesaria para fabricar una unidad de un artículo.",
+				"term": "Lista de materiales"
+			},
+			"budget": {
+				"definition": "El dinero y las horas que un proyecto prevé gastar. Costes compara con él lo que se ha gastado.",
+				"term": "Presupuesto"
+			},
+			"calibration": {
+				"definition": "Comprobar un instrumento de medida frente a una referencia conocida y registrar si es apto. Si la calibración no se supera, el instrumento se retira del uso.",
+				"term": "Calibración"
+			},
+			"calibrationInterval": {
+				"definition": "Cuántos días es válida una calibración superada antes de que haya que volver a calibrar el instrumento.",
+				"term": "Intervalo de calibración"
+			},
+			"capa": {
+				"definition": "Trabajo que elimina la causa de un problema (correctiva) o evita uno probable antes de que ocurra (preventiva), y que después comprueba que ha funcionado.",
+				"term": "Acción correctiva y preventiva"
+			},
+			"containment": {
+				"definition": "Las medidas rápidas que impiden que un problema se extienda mientras se busca la causa, como retener el stock o revisar las piezas ya fabricadas.",
+				"term": "Contención"
+			},
+			"disposition": {
+				"definition": "La decisión sobre el material afectado: usarlo tal cual, reprocesarlo, repararlo, devolverlo al proveedor o desecharlo.",
+				"term": "Disposición"
+			},
+			"downtime": {
+				"definition": "Tiempo durante el que un centro de trabajo no puede funcionar. Cuentan las órdenes marcadas como que dejan parado un centro de trabajo.",
+				"term": "Tiempo de parada"
+			},
+			"expense": {
+				"definition": "Un coste que no es tiempo, como viajes o materiales, que se registra en un proyecto y se aprueba antes de contabilizarse.",
+				"term": "Gasto"
+			},
+			"failureMode": {
+				"definition": "La forma en que falla un equipo, como una fuga o un sobrecalentamiento. Registrarlo en las órdenes muestra qué fallos son los más frecuentes.",
+				"term": "Modo de fallo"
+			},
+			"gauge": {
+				"definition": "Un aparato para medir, como un micrómetro o un calibre, cuya exactitud se comprueba de forma periódica. En Margaya, un instrumento de medida es un activo del registro.",
+				"term": "Instrumento de medida"
+			},
+			"issueType": {
+				"definition": "Una categoría de no conformidades, como proveedor, interna o cliente, que tu equipo define en los ajustes de Calidad.",
+				"term": "Tipo de no conformidad"
+			},
+			"item": {
+				"definition": "Algo que fabricas, compras o vendes: una pieza, un material, una herramienta o un servicio. Cada artículo tiene un número que lo identifica.",
+				"term": "Artículo"
+			},
+			"itemCategory": {
+				"definition": "Un grupo de artículos similares, como elementos de fijación o materias primas, que sirve para buscarlos y hacer informes.",
+				"term": "Categoría de artículo"
+			},
+			"lockDate": {
+				"definition": "La fecha hasta la cual el tiempo y los gastos ya no se pueden cambiar, normalmente porque ya se han facturado o declarado.",
+				"term": "Fecha de bloqueo"
+			},
+			"maintenanceOrder": {
+				"definition": "Una petición para inspeccionar, reparar o revisar un equipo. Cada orden es también una tarea, así que sigue el flujo de trabajo del proyecto.",
+				"term": "Orden de mantenimiento"
+			},
+			"masterGauge": {
+				"definition": "Un instrumento de referencia que se usa para calibrar los instrumentos de trabajo. Los instrumentos de trabajo miden el producto.",
+				"term": "Patrón de referencia"
+			},
+			"method": {
+				"definition": "Cómo se fabrica un artículo: los materiales que usa y los pasos que los convierten en el artículo.",
+				"term": "Método"
+			},
+			"mtbf": {
+				"definition": "El tiempo medio de funcionamiento entre averías. Un valor más alto significa un equipo más fiable.",
+				"term": "Tiempo medio entre fallos (MTBF)"
+			},
+			"mttr": {
+				"definition": "El tiempo medio desde que empieza una reparación, o se crea la orden, hasta que termina.",
+				"term": "Tiempo medio de reparación (MTTR)"
+			},
+			"ncr": {
+				"definition": "Un registro de que algo no cumplió su requisito: una pieza, un lote de material o un proceso. Indica qué está mal, cuánto está afectado y qué se hace a continuación.",
+				"term": "Informe de no conformidad (NC)"
+			},
+			"preventive": {
+				"definition": "Trabajo planificado que se hace de forma periódica, por tiempo o por uso, para evitar averías antes de que ocurran.",
+				"term": "Mantenimiento preventivo"
+			},
+			"rate": {
+				"definition": "El precio de una hora de tiempo, para una persona, un rol o todo el espacio de trabajo. Las tarifas convierten en coste el tiempo registrado.",
+				"term": "Tarifa"
+			},
+			"reactive": {
+				"definition": "Trabajo que se pide después de que algo se averíe o funcione mal.",
+				"term": "Mantenimiento correctivo"
+			},
+			"revision": {
+				"definition": "Una versión del diseño de un artículo. Una revisión nueva se prepara como borrador, se libera para su uso y más adelante se declara obsoleta.",
+				"term": "Revisión"
+			},
+			"rootCause": {
+				"definition": "La razón de fondo por la que ocurrió un problema. Corregirla evita que el problema vuelva; corregir solo el síntoma, no.",
+				"term": "Causa raíz"
+			},
+			"severity": {
+				"definition": "Lo grave que es un problema: menor, mayor o crítico. Determina con qué rapidez se reacciona y a cuántas personas implica.",
+				"term": "Gravedad"
+			},
+			"unitOfMeasure": {
+				"definition": "La unidad en la que se cuenta un artículo, como piezas, kilogramos o metros.",
+				"term": "Unidad de medida"
+			},
+			"whereUsed": {
+				"definition": "Los artículos cuyos métodos usan un artículo determinado. Muestra a qué afecta un cambio en ese artículo.",
+				"term": "Dónde se usa"
+			},
+			"workCenter": {
+				"definition": "Una máquina, célula o puesto donde se realiza el trabajo. Las órdenes, los planes y las paradas se controlan por centro de trabajo.",
+				"term": "Centro de trabajo"
+			}
+		},
+		"title": "Glosario"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "Acciones para {{name}}",
+			"add": "Añadir línea",
+			"added": "Línea añadida",
+			"addTitle": "Añadir una línea de materiales",
+			"component": "Componente",
+			"deleted": "Línea quitada",
+			"deleteDescription": "La línea se quita de este borrador. Las demás versiones conservan la suya.",
+			"deleteTitle": "¿Quitar {{name}}?",
+			"editTitle": "Editar línea de materiales",
+			"empty": "Esta versión no tiene líneas de materiales.",
+			"emptyEditable": "Todavía no hay líneas de materiales. Añade las piezas y los materiales que necesita una unidad de este artículo.",
+			"factor": "Factor de conversión",
+			"factorHint": "Cuántas unidades propias del componente contiene una unidad de la línea.",
+			"factorRequired": "Introduce un factor de conversión si la unidad no es la del componente.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "Elige un componente y cuánto de él necesita una unidad de este artículo.",
+			"inactive": "Inactivo",
+			"noOperation": "Sin operación",
+			"operation": "Se usa en la operación",
+			"pickComponent": "Elige primero un componente.",
+			"position": "#",
+			"quantity": "Cantidad",
+			"quantityPer": "Cantidad por unidad",
+			"saved": "Línea guardada",
+			"scrap": "Merma",
+			"scrapPercent": "Merma (%)",
+			"scrapShort": "merma {{value}} %",
+			"title": "Lista de materiales",
+			"type": "Tipo de línea",
+			"typeAuto": "Según el componente",
+			"unit": "Unidad",
+			"version": "v{{version}}",
+			"outdated": "Revisión anterior",
+			"outdatedHint": "La revisión actual de este artículo es otra."
+		},
+		"changeStage": {
+			"approved": "Aprobada",
+			"cancelled": "Cancelada",
+			"draft": "Borrador",
+			"in_review": "En revisión",
+			"released": "Liberada"
+		},
+		"common": {
+			"cancel": "Cancelar",
+			"delete": "Eliminar",
+			"edit": "Editar",
+			"loadError": "No se pudo cargar.",
+			"loading": "Cargando",
+			"moveDown": "Bajar",
+			"moveUp": "Subir",
+			"none": "Ninguno",
+			"note": "Nota",
+			"retry": "Reintentar",
+			"save": "Guardar"
+		},
+		"editor": {
+			"changeRequest": "Cambio {{number}}",
+			"version": "Versión {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "Esta versión ya es la activa.",
+			"generic": "Algo salió mal. Inténtalo de nuevo.",
+			"loop": "Con esto, el artículo formaría parte de su propia lista de materiales."
+		},
+		"lineType": {
+			"bought": "Comprado",
+			"kit": "Kit",
+			"stock": "De stock",
+			"sub_assembly": "Subconjunto"
+		},
+		"lock": {
+			"change_frozen": "Este borrador pertenece a una solicitud de cambio que está en revisión o aprobada, así que está bloqueado.",
+			"change_owned": "Este borrador pertenece a una solicitud de cambio. Se activará cuando se libere la solicitud.",
+			"not_draft": "Solo se puede cambiar un borrador. Empieza un borrador nuevo para cambiar este método.",
+			"release_enforced": "Esta revisión del artículo está liberada y los cambios deben pasar por una solicitud de cambio.",
+			"title": "Este método no se puede cambiar",
+			"warnTitle": "Esta revisión del artículo está liberada"
+		},
+		"operations": {
+			"actionsFor": "Acciones para {{name}}",
+			"add": "Añadir operación",
+			"added": "Operación añadida",
+			"addTitle": "Añadir una operación",
+			"checklist": "Lista de inspección",
+			"checklistShort": "lista {{name}}",
+			"deleted": "Operación quitada",
+			"deleteDescription": "Sus pasos, herramientas y parámetros se quitan con ella. Las líneas de materiales usadas en ella se quedan, sin operación asociada.",
+			"deleteTitle": "¿Quitar {{name}}?",
+			"editTitle": "Editar operación",
+			"empty": "Esta versión no tiene operaciones.",
+			"emptyEditable": "Todavía no hay operaciones. Añade los pasos con los que se fabrica este artículo.",
+			"formDescription": "Un paso de la fabricación de este artículo, con su tiempo de preparación una vez por lote y su tiempo de ejecución por unidad.",
+			"instruction": "Instrucciones",
+			"name": "Nombre",
+			"parallel": "En paralelo",
+			"parallelLabel": "Se realiza al mismo tiempo que la operación anterior",
+			"place": "Dónde",
+			"process": "Proceso",
+			"runShort": "ejecución {{minutes}} min",
+			"saved": "Operación guardada",
+			"setupMinutes": "Preparación (minutos por lote)",
+			"setupShort": "preparación {{minutes}} min",
+			"title": "Ruta de fabricación",
+			"type": "Tipo",
+			"workCenter": "Centro de trabajo",
+			"runInvalid": "Introduce el tiempo de ejecución como un número, por ejemplo 2.5.",
+			"runResult": "{{minutes}} minutos por unidad",
+			"runTime": "Tiempo de ejecución por unidad",
+			"runTimeUnit": "Tiempo de ejecución indicado en"
+		},
+		"operationType": {
+			"assembly": "Montaje",
+			"inspection": "Inspección",
+			"process": "Proceso"
+		},
+		"parameters": {
+			"add": "Añadir parámetro",
+			"added": "Parámetro añadido",
+			"addTitle": "Añadir un parámetro",
+			"formDescription": "Un ajuste de la operación, como una temperatura o una velocidad.",
+			"key": "Nombre",
+			"removed": "Parámetro quitado",
+			"removeLabel": "Quitar {{name}}",
+			"title": "Parámetros",
+			"unit": "Unidad",
+			"value": "Valor"
+		},
+		"permissions": {
+			"itemMethod": "Artículos: métodos de fabricación"
+		},
+		"picker": {
+			"empty": "Ningún artículo coincide.",
+			"search": "Buscar por número o nombre"
+		},
+		"rollup": {
+			"assumedHint": "Las piezas compradas y de stock todavía no tienen un coste propio. Introduce lo que esperas que cueste cada una; si dejas una vacía, constará como sin coste.",
+			"assumedTitle": "Costes unitarios supuestos ({{currency}})",
+			"breakdown": "Coste por componente",
+			"costInvalid": "Introduce cada coste como un importe, por ejemplo 12,50.",
+			"emptyDescription": "Ejecuta un cálculo para ver cuánto cuesta fabricar una unidad de este artículo.",
+			"emptyTitle": "Todavía no hay cálculos de costes",
+			"history": "Ejecución",
+			"labour": "Mano de obra",
+			"lotHint": "El tiempo de preparación se reparte entre esta cantidad de unidades.",
+			"lotInvalid": "Introduce un tamaño de lote mayor que cero.",
+			"lotSize": "Tamaño del lote",
+			"machine": "Máquina",
+			"material": "Material",
+			"missingCosts": "Sin coste para: {{list}}.",
+			"missingRates": "Sin tarifa para: {{list}}.",
+			"noCostRead": "Puedes ejecutar cálculos, pero para consultarlos necesitas permiso para ver costes.",
+			"overhead": "Costes indirectos",
+			"perUnit": "Coste de una unidad",
+			"rateDate": "Tarifas a fecha de",
+			"reportOnly": "Un cálculo de costes es un informe. No cambia el coste de ningún artículo.",
+			"run": "Calcular costes",
+			"runDescription": "Suma materiales, mano de obra, tiempo de máquina y costes indirectos de toda la lista de materiales con las tarifas de coste de hoy. El resultado se guarda como informe y nunca cambia el artículo.",
+			"runTitle": "Ejecutar un cálculo de costes",
+			"saved": "Cálculo guardado",
+			"savedHidden": "Cálculo guardado. Para consultar sus importes necesitas permiso para ver costes.",
+			"sourceAssumed": "Supuesto",
+			"sourceCycle": "Referencia circular",
+			"sourceMissing": "Falta",
+			"title": "Cálculo de costes",
+			"total": "Total",
+			"version": "Versión del método"
+		},
+		"status": {
+			"active": "Activa",
+			"archived": "Archivada",
+			"draft": "Borrador"
+		},
+		"stepKind": {
+			"list": "Elegir de una lista",
+			"number": "Número",
+			"pass_fail": "Apto o no apto",
+			"photo": "Foto",
+			"text": "Texto"
+		},
+		"steps": {
+			"add": "Añadir paso",
+			"added": "Paso añadido",
+			"addTitle": "Añadir un paso",
+			"editLabel": "Editar {{name}}",
+			"editTitle": "Editar paso",
+			"formDescription": "Lo que el operario registra en esta operación.",
+			"help": "Ayuda para el operario",
+			"kind": "Tipo de respuesta",
+			"label": "Paso",
+			"max": "Valor más alto",
+			"min": "Valor más bajo",
+			"options": "Opciones",
+			"optionsHint": "Una opción por línea; al menos dos.",
+			"removed": "Paso quitado",
+			"removeLabel": "Quitar {{name}}",
+			"required": "La respuesta es obligatoria",
+			"requiredMark": "(obligatorio)",
+			"saved": "Paso guardado",
+			"title": "Pasos",
+			"unit": "Unidad"
+		},
+		"tools": {
+			"add": "Añadir herramienta",
+			"added": "Herramienta añadida",
+			"addTitle": "Añadir una herramienta",
+			"formDescription": "Un artículo de tipo herramienta que necesita la operación.",
+			"quantity": "Cantidad",
+			"removed": "Herramienta quitada",
+			"removeLabel": "Quitar {{name}}",
+			"title": "Herramientas",
+			"tool": "Herramienta"
+		},
+		"tree": {
+			"collapse": "Ocultar las piezas de {{name}}",
+			"empty": "El método no tiene líneas de materiales.",
+			"expand": "Mostrar las piezas de {{name}}",
+			"export": "Exportar CSV",
+			"label": "Lista de materiales desglosada",
+			"loop": "Referencia circular",
+			"noMethod": "Este artículo todavía no tiene método de fabricación.",
+			"summary_many": "Versión {{version}} · {{count}} de líneas",
+			"summary_one": "Versión {{version}} · {{count}} línea",
+			"summary_other": "Versión {{version}} · {{count}} líneas",
+			"truncated": "Esta lista de materiales es grande, así que solo se muestra una parte. Expórtala para ver todas las líneas.",
+			"withoutScrap": "{{quantity}} sin merma"
+		},
+		"usedIn": {
+			"archived": "Archivada",
+			"changes": "Solicitudes de cambio abiertas",
+			"checklists": "Listas de inspección",
+			"empty": "Este artículo todavía no se usa en ningún sitio.",
+			"parents": "En listas de materiales",
+			"tasks": "Tareas vinculadas",
+			"tools": "Como herramienta",
+			"truncated": "Solo se muestran las primeras entradas de cada lista.",
+			"versionQuantity": "versión {{version}} · {{quantity}} por unidad"
+		},
+		"versions": {
+			"activate": "Activar",
+			"activated": "Versión activada",
+			"activatedRepointed_many": "Versión activada; {{count}} de líneas de materiales superiores la usan ahora",
+			"activatedRepointed_one": "Versión activada; {{count}} línea de materiales superior la usa ahora",
+			"activatedRepointed_other": "Versión activada; {{count}} líneas de materiales superiores la usan ahora",
+			"copied": "Método copiado a {{number}}",
+			"copy": "Copiar",
+			"copyAs": "Copiar como",
+			"copyAsActive": "La versión activa",
+			"copyAsDraft": "Un borrador",
+			"copyDescription": "Copia la versión {{version}}, con sus líneas y operaciones, como la siguiente versión de otro artículo.",
+			"copyTarget": "Copiar a",
+			"copyTitle": "Copiar este método",
+			"copyTo": "Copiar a otro artículo",
+			"deleted": "Borrador eliminado",
+			"deleteDescription": "Se eliminan el borrador y sus líneas y operaciones. Las demás versiones no cambian.",
+			"deleteDraft": "Eliminar borrador",
+			"deleteTitle": "¿Eliminar la versión {{version}}?",
+			"draftCreated": "Borrador creado",
+			"emptyDescription": "Empieza un borrador para indicar las piezas de las que se compone este artículo y los pasos con los que se fabrica.",
+			"emptyReadOnly": "Nadie ha descrito todavía cómo se fabrica este artículo.",
+			"emptyTitle": "Todavía no hay método de fabricación",
+			"exportBom": "Exportar lista de materiales como CSV",
+			"label": "Versión del método",
+			"newBlankDraft": "Nuevo borrador vacío",
+			"newDraft": "Empezar un borrador",
+			"newDraftFrom": "Nuevo borrador a partir de esta versión",
+			"option": "Versión {{version}} · {{status}}",
+			"restore": "Volver a activar"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} ha sido sustituido por otro artículo. Comprueba si conviene usar su sucesor.",
+			"releasedRevision": "Esta revisión del artículo está liberada. Los cambios en su método se guardan, pero se te pide confirmar cada uno."
+		},
+		"runTimeUnit": {
+			"hours": "horas",
+			"minutes": "minutos",
+			"perHour": "unidades por hora",
+			"perMinute": "unidades por minuto",
+			"seconds": "segundos"
+		},
+		"summary": {
+			"materials_many": "Materiales ({{count}})",
+			"materials_one": "Materiales ({{count}})",
+			"materials_other": "Materiales ({{count}})",
+			"more_many": "{{count}} más",
+			"more_one": "{{count}} más",
+			"more_other": "{{count}} más",
+			"open": "Abrir método",
+			"operations_many": "Operaciones ({{count}})",
+			"operations_one": "Operaciones ({{count}})",
+			"operations_other": "Operaciones ({{count}})",
+			"title": "Método"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "Cancelar",
+			"delete": "Eliminar",
+			"edit": "Editar",
+			"save": "Guardar"
+		},
+		"bulk": {
+			"apply_many": "Cambiar {{count}} de artículos",
+			"apply_one": "Cambiar {{count}} artículo",
+			"apply_other": "Cambiar {{count}} artículos",
+			"description_many": "Define valores nuevos para {{count}} de artículos. Los campos en Conservar se quedan como están.",
+			"description_one": "Define valores nuevos para {{count}} artículo. Los campos en Conservar se quedan como están.",
+			"description_other": "Define valores nuevos para {{count}} artículos. Los campos en Conservar se quedan como están.",
+			"done_many": "{{count}} de artículos cambiados",
+			"done_one": "{{count}} artículo cambiado",
+			"done_other": "{{count}} artículos cambiados",
+			"keep": "Conservar",
+			"makeActive": "Activar",
+			"makeInactive": "Desactivar",
+			"open": "Cambiar selección",
+			"title": "Cambiar los artículos seleccionados"
+		},
+		"categories": {
+			"actionsFor": "Acciones para {{name}}",
+			"archive": "Archivar",
+			"archived": "{{name}} archivada",
+			"defaultKind": "Tipo predeterminado",
+			"defaultSupply": "Aprovisionamiento predeterminado",
+			"defaultTracking": "Trazabilidad predeterminada",
+			"defaultUnit": "Unidad predeterminada",
+			"deleted": "{{name}} eliminada",
+			"deleteDescription": "La categoría se quita de sus artículos. Los artículos se mantienen.",
+			"editTitle": "Editar categoría",
+			"emptyDescription": "Las categorías agrupan artículos y dan a los nuevos sus valores iniciales.",
+			"emptyTitle": "Todavía no hay categorías",
+			"formDescription": "Los artículos nuevos de esta categoría empiezan con estos valores. Después puedes cambiarlos en cada artículo.",
+			"itemCount_many": "{{count}} de artículos",
+			"itemCount_one": "{{count}} artículo",
+			"itemCount_other": "{{count}} artículos",
+			"new": "Nueva categoría",
+			"newTitle": "Nueva categoría",
+			"noDefault": "Sin valor predeterminado",
+			"restore": "Restaurar",
+			"restored": "{{name}} restaurada",
+			"showArchived": "Mostrar archivadas"
+		},
+		"changes": {
+			"emptyDescription": "Los cambios en artículos liberados aparecerán aquí cuando se configuren los cambios de ingeniería.",
+			"emptyTitle": "Todavía no hay cambios de ingeniería"
+		},
+		"confirmDelete": {
+			"title": "¿Eliminar {{name}}?"
+		},
+		"fields": {
+			"active": "Activo",
+			"category": "Categoría",
+			"description": "Descripción",
+			"externalRef": "Referencia externa",
+			"externalUrl": "Enlace externo",
+			"kind": "Tipo",
+			"name": "Nombre",
+			"noCategory": "Sin categoría",
+			"number": "Número",
+			"status": "Estado",
+			"supply": "Aprovisionamiento",
+			"tracking": "Trazabilidad",
+			"unit": "Unidad",
+			"picture": "Imagen"
+		},
+		"flags": {
+			"archived": "Archivada",
+			"current": "Actual",
+			"fromChange": "De un cambio",
+			"inactive": "Inactivo",
+			"notCurrent": "No es la revisión actual",
+			"superseded": "Sustituido"
+		},
+		"form": {
+			"create": "Crear artículo",
+			"newDescription": "El artículo empieza como borrador. Libéralo cuando esté listo para usarse.",
+			"newTitle": "Nuevo artículo",
+			"numberAuto": "Siguiente número",
+			"unitDefault": "Unidad predeterminada"
+		},
+		"history": {
+			"revisionAdded": "añadió una nueva revisión",
+			"revisionCreated": "creó este artículo como nueva revisión",
+			"supersessionCleared": "quitó lo que sustituye a este artículo",
+			"supersessionSet": "definió qué sustituye a este artículo",
+			"bomComponentRevised": "pasó una línea de materiales a una revisión más reciente",
+			"bomsUpdated": "puso esta revisión en las listas de materiales que usaban otra",
+			"methodActivated": "activó una versión del método",
+			"methodCreated": "añadió una versión del método",
+			"methodDeleted": "eliminó un borrador del método"
+		},
+		"import": {
+			"check": "Comprobar archivo",
+			"checked": "{{total}} filas comprobadas",
+			"chooseFile": "Elegir un archivo",
+			"columnsHint": "La primera fila da nombre a las columnas. El número y el nombre son necesarios; las filas con un número y una revisión que ya existen actualizan ese artículo.",
+			"csvLabel": "Filas CSV",
+			"description": "Primero comprueba el archivo: no se guarda nada hasta que todas las filas sean correctas. Después, impórtalo de una vez.",
+			"done": "Importación terminada: {{created}} nuevos, {{updated}} cambiados",
+			"failed": "La importación no se realizó. Inténtalo de nuevo.",
+			"ignored": "Columnas no usadas: {{columns}}",
+			"notWritten": "No se importó nada",
+			"open": "Importar desde CSV",
+			"orPaste": "o pega las filas a continuación",
+			"problemAt": "Fila {{row}} {{column}}:",
+			"run_many": "Importar {{count}} de filas",
+			"run_one": "Importar {{count}} fila",
+			"run_other": "Importar {{count}} filas",
+			"summary": "Nuevos: {{create}} · Cambiados: {{update}} · Sin cambios: {{skip}}",
+			"title": "Importar artículos desde CSV",
+			"tooLarge": "El archivo ocupa más de 2 MB. Divídelo e importa las partes una a una."
+		},
+		"item": {
+			"back": "Volver a los artículos",
+			"created": "Creado",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "{{code}} eliminado",
+			"deleteDescription": "Solo se pueden eliminar artículos en borrador que no use ninguna tarea ni ningún método de fabricación. No se puede deshacer.",
+			"engineeringLocked": "Esta revisión está liberada. Su unidad, aprovisionamiento y trazabilidad no se pueden cambiar; crea una nueva revisión en su lugar.",
+			"extraProperties": "Más detalles",
+			"howMade": "Cómo se fabrica",
+			"no": "No",
+			"noTasks": "Todavía no está vinculado a ninguna tarea. Vincúlalo desde la propiedad Artículos de una tarea.",
+			"notFoundDescription": "Puede que se haya eliminado o que ya no tengas acceso a él.",
+			"notFoundTitle": "Artículo no encontrado",
+			"partPending": "Esta parte de la página del artículo todavía no está lista.",
+			"properties": "Datos del artículo",
+			"releasedAt": "Liberado",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "Revisión",
+			"someone": "Alguien",
+			"tasks_many": "Tareas ({{count}})",
+			"tasks_one": "Tareas ({{count}})",
+			"tasks_other": "Tareas ({{count}})",
+			"thumbnail": "Imagen de {{name}}",
+			"whereUsed": "Dónde se usa",
+			"yes": "Sí",
+			"activeWithChange": "Se activa cuando se libera su solicitud de cambio",
+			"addDescription": "Añadir una descripción",
+			"addValue": "Añadir",
+			"allDetails": "Mostrar todos los detalles",
+			"changeValue": "Cambiar {{label}}",
+			"fewerDetails": "Mostrar menos detalles",
+			"linkInvalid": "Introduce un enlace que empiece por https:// o http://",
+			"locked": "No se puede cambiar en una revisión liberada"
+		},
+		"kind": {
+			"consumable": "Consumible",
+			"material": "Material",
+			"part": "Pieza",
+			"service": "Servicio",
+			"tool": "Herramienta"
+		},
+		"labels": {
+			"open": "Imprimir etiquetas"
+		},
+		"list": {
+			"activeAll": "Activos e inactivos",
+			"activeFilter": "Activo",
+			"activeOnly": "Artículos activos",
+			"categoryAll": "Cualquier categoría",
+			"categoryFilter": "Categoría",
+			"clearFilters": "Borrar filtros",
+			"clearSelection": "Borrar selección",
+			"emptyDescription": "Añade las piezas, los materiales, las herramientas y los servicios que tu trabajo usa o produce. Cada uno recibe un número y un historial.",
+			"emptyFilteredDescription": "Prueba con otros filtros u otras palabras de búsqueda.",
+			"emptyFilteredTitle": "Ningún artículo coincide",
+			"emptyTitle": "Todavía no hay artículos",
+			"inactiveOnly": "Artículos inactivos",
+			"kindAll": "Cualquier tipo",
+			"kindFilter": "Tipo",
+			"loadMore": "Mostrar más",
+			"new": "Nuevo artículo",
+			"search": "Buscar artículos por número o nombre",
+			"selectAll": "Seleccionar todos los artículos mostrados",
+			"selected_many": "{{count}} seleccionados",
+			"selected_one": "{{count}} seleccionado",
+			"selected_other": "{{count}} seleccionados",
+			"selectItem": "Seleccionar {{number}}",
+			"shown_many": "{{count}} de artículos",
+			"shown_one": "{{count}} artículo",
+			"shown_other": "{{count}} artículos",
+			"statusAll": "Cualquier estado",
+			"statusFilter": "Estado",
+			"supplyAll": "Cualquier aprovisionamiento",
+			"supplyFilter": "Aprovisionamiento"
+		},
+		"noAccess": {
+			"description": "Tu rol no incluye los artículos. Pídeselos a un administrador del espacio de trabajo si los necesitas.",
+			"title": "No hay nada que mostrar aquí"
+		},
+		"picker": {
+			"loadError": "No se pudieron cargar los artículos.",
+			"none": "No se encontraron artículos",
+			"search": "Buscar artículos"
+		},
+		"preview": {
+			"master": "Mantén una sola lista de las piezas, los materiales, las herramientas y los servicios que fabricas, compras o tienes en stock.",
+			"revisions": "Libera revisiones de un artículo y conserva el historial de todos los cambios.",
+			"tasks": "Vincula artículos a tareas con una cantidad, para que todos vean qué usa o produce el trabajo."
+		},
+		"problems": {
+			"discontinued": "{{name}} está descatalogado.",
+			"draftRevision": "{{name}} es un borrador, no la revisión actual.",
+			"inactive": "{{name}} está inactivo. Actívalo antes de vincularlo.",
+			"itemReleased": "{{name}} está liberado. Cambiarlo afecta al trabajo que ya lo usa.",
+			"noActiveMethod": "{{name}} se fabrica internamente, pero todavía no tiene un método de fabricación activo.",
+			"numberRevision": "{{number}} rev. {{revision}}",
+			"obsolete": "{{name}} está obsoleto.",
+			"supersededBy": "{{name}} se sustituye por {{successor}}.",
+			"unreleasedNew": "{{name}} es una pieza nueva de un cambio de ingeniería abierto. Vincúlala cuando se libere el cambio.",
+			"bomsWillChange": "Las listas de materiales pasarán a {{name}} (líneas: {{lines}}, artículos: {{parents}}). Líneas que se quedan como están: {{skipped}}.",
+			"changeFrozen": "Este artículo pertenece a una solicitud de cambio en revisión o aprobada, así que está bloqueado. Devuelve la solicitud de cambio a borrador para cambiarlo.",
+			"stillUsed": "{{name}} todavía se usa en listas de materiales (líneas: {{lines}}, artículos: {{parents}}). Lo conservan hasta que las cambies.",
+			"unitConverted": "Hay líneas de materiales que se convierten a la unidad actual de {{name}} o que están en revisión (líneas: {{lines}}). Cambia o quita antes esas líneas.",
+			"unitInUse": "{{name}} se usa en listas de materiales (líneas: {{lines}}, artículos: {{parents}}). Las cantidades conservan su número y pasarán a contarse en la nueva unidad."
+		},
+		"revision": {
+			"initial": "Primera revisión",
+			"label": "rev. {{revision}}"
+		},
+		"revisions": {
+			"created": "{{revision}} creada como borrador",
+			"createdOn": "Creada el {{date}}",
+			"hint": "Cada revisión conserva sus propios datos y su método de fabricación. Al liberar una, se convierte en la revisión actual.",
+			"new": "Nueva revisión",
+			"obsolete": "Marcar como obsoleta",
+			"obsoleted": "{{code}} está ahora obsoleto",
+			"release": "Liberar",
+			"released": "{{code}} liberado",
+			"releasedOn": "Liberada el {{date}}"
+		},
+		"role": {
+			"material": "Usa",
+			"output": "Produce",
+			"reference": "Referencia"
+		},
+		"settings": {
+			"description": "Cómo se protegen los artículos liberados y cómo reciben su número los artículos nuevos.",
+			"numberMode": {
+				"auto": "Automática",
+				"hint": "La automática asigna el siguiente número, salvo que se escriba uno. La manual exige un número en cada artículo nuevo.",
+				"label": "Numeración de artículos",
+				"manual": "Manual"
+			},
+			"releaseControl": {
+				"enforce": "Rechazar",
+				"enforceHint": "Los cambios se rechazan. Crea una nueva revisión o usa un cambio de ingeniería.",
+				"hint": "Qué ocurre cuando alguien cambia la unidad, el aprovisionamiento, la trazabilidad o el método de fabricación de una revisión liberada.",
+				"label": "Cambios en artículos liberados",
+				"off": "Permitir",
+				"offHint": "Los cambios se guardan sin preguntar.",
+				"warn": "Avisar antes",
+				"warnHint": "Se muestra un aviso y hay que confirmarlo antes de que se guarde el cambio."
+			},
+			"saved": "Ajustes guardados",
+			"title": "Ajustes de Artículos",
+			"turnOnFirst": "Activa primero Artículos para cambiar sus ajustes."
+		},
+		"states": {
+			"error": "No se pudieron cargar los artículos.",
+			"loading": "Cargando artículos",
+			"retry": "Reintentar"
+		},
+		"status": {
+			"draft": "Borrador",
+			"obsolete": "Obsoleto",
+			"released": "Liberado"
+		},
+		"supersession": {
+			"change": "Cambiar",
+			"clear": "Quitar",
+			"clearDescription": "El artículo deja de estar marcado como sustituido o descatalogado.",
+			"cleared": "Sustituto quitado",
+			"dialogDescription": "El trabajo nuevo que use {{number}} mostrará un aviso para usar el sustituto en su lugar.",
+			"dialogTitle": "Qué sustituye a este artículo",
+			"discontinuedOn": "Se deja de usar el",
+			"effectiveFrom": "Sustituto a partir de",
+			"factor": "Unidades por unidad antigua",
+			"factorHint": "Cuántas unidades del sustituto equivalen a una unidad de este artículo.",
+			"mode": "Cómo hacer la transición",
+			"modes": {
+				"consume_first": "Agotar primero el artículo antiguo",
+				"no_stock": "Descatalogado, sin sustituto",
+				"prefer_new": "Cambiar de inmediato",
+				"stock_only": "Artículo antiguo solo de stock"
+			},
+			"none": "Nada sustituye a este artículo.",
+			"noSuccessor": "Ninguno: el artículo está descatalogado",
+			"note": "Nota",
+			"replaces": "Este artículo sustituye a:",
+			"saved": "Sustituto guardado",
+			"set": "Definir sustituto",
+			"successor": "Sustituto",
+			"title": "Sustituido por"
+		},
+		"supply": {
+			"buy": "Compra",
+			"make": "Fabricación",
+			"stock": "De stock"
+		},
+		"tabs": {
+			"categories": "Categorías",
+			"changes": "Cambios",
+			"items": "Artículos",
+			"settings": "Ajustes"
+		},
+		"task": {
+			"add": "Añadir artículos",
+			"chip": "Artículos",
+			"count_many": "{{count}} de artículos",
+			"count_one": "{{count}} artículo",
+			"count_other": "{{count}} artículos",
+			"full_many": "Una tarea puede tener como máximo {{count}} de artículos.",
+			"full_one": "Una tarea puede tener como máximo {{count}} artículo.",
+			"full_other": "Una tarea puede tener como máximo {{count}} artículos.",
+			"label": "Artículos",
+			"linked": "Artículos vinculados",
+			"loadError": "No se pudieron cargar los artículos",
+			"none": "No hay artículos vinculados.",
+			"open": "Abrir {{number}}",
+			"quantity": "Cantidad de {{number}}",
+			"quantityPlaceholder": "Cant.",
+			"remove": "Quitar {{number}}",
+			"role": "Función de {{number}}",
+			"saveError": "No se pudieron guardar los artículos. Inténtalo de nuevo."
+		},
+		"title": "Artículos",
+		"toast": {
+			"created": "Artículo {{number}} creado",
+			"saved": "Cambios guardados",
+			"saveError": "No se pudo guardar. Inténtalo de nuevo."
+		},
+		"tracking": {
+			"batch": "Por lote",
+			"none": "Sin trazabilidad",
+			"quantity": "Solo cantidad",
+			"serial": "Por número de serie"
+		},
+		"views": {
+			"changes": "Cambios",
+			"cost": "Coste",
+			"files": "Archivos",
+			"history": "Historial",
+			"method": "Método",
+			"structure": "Estructura",
+			"overview": "Resumen",
+			"revisions": "Revisiones"
+		},
+		"boms": {
+			"move": "Usar esta revisión",
+			"moved_many": "{{count}} de líneas de materiales usan ahora esta revisión",
+			"moved_one": "{{count}} línea de materiales usa ahora esta revisión",
+			"moved_other": "{{count}} líneas de materiales usan ahora esta revisión",
+			"outdated_many": "{{count}} de líneas de materiales todavía usan otra revisión de este artículo.",
+			"outdated_one": "{{count}} línea de materiales todavía usa otra revisión de este artículo.",
+			"outdated_other": "{{count}} líneas de materiales todavía usan otra revisión de este artículo."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "Configuración terminada. Oculta esta presentación cuando quieras.",
+		"checklist": "Lista de configuración",
+		"dismiss": "Ocultar esta presentación",
+		"dismissed": "Presentación oculta. Vuelve a mostrarla desde Ayuda.",
+		"glossary": "Glosario",
+		"modules": {
+			"costing": {
+				"description": "Valora el tiempo registrado con tarifas, asigna un presupuesto a los proyectos, aprueba gastos y bloquea los periodos que ya has facturado.",
+				"title": "Te damos la bienvenida a Costes"
+			},
+			"items": {
+				"description": "Mantén una sola lista de las piezas, los materiales y los servicios que fabricas o compras, con categorías, revisiones y métodos.",
+				"title": "Te damos la bienvenida a Artículos"
+			},
+			"maintenance": {
+				"description": "Crea una orden cuando se averíe un equipo, planifica el trabajo preventivo según un calendario y descubre qué centros de trabajo fallan más.",
+				"title": "Te damos la bienvenida a Mantenimiento"
+			},
+			"quality": {
+				"description": "Registra no conformidades sobre el trabajo al que afectan, decide qué se hace con el material, haz el seguimiento con acciones correctivas y mantén calibrados los instrumentos de medida.",
+				"title": "Te damos la bienvenida a Calidad"
+			}
+		},
+		"progress": "{{done}} de {{total}} completados"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "Cant. total",
+			"level": "Nivel",
+			"lineType": "Tipo de línea",
+			"lineTypes": {
+				"bought": "Comprado",
+				"kit": "Kit",
+				"stock": "De stock",
+				"sub_assembly": "Subconjunto"
+			},
+			"materials": "Materiales",
+			"method": "Método",
+			"methodStatus": "Estado del método",
+			"methodStatuses": {
+				"active": "Activo",
+				"archived": "Archivado",
+				"draft": "Borrador"
+			},
+			"methodVersion": "Versión {{version}}",
+			"noLines": "El método no tiene líneas.",
+			"noMethod": "Este artículo todavía no tiene método, así que no hay nada que enumerar.",
+			"noOperations": "El método no tiene operaciones.",
+			"operation": "Operación",
+			"operations": "Operaciones",
+			"operationType": "Tipo",
+			"operationTypes": {
+				"assembly": "Montaje",
+				"inspection": "Inspección",
+				"process": "Proceso"
+			},
+			"position": "#",
+			"quantityPer": "Cant. por ud.",
+			"runMinutes": "Ejecución (min)",
+			"setupMinutes": "Preparación (min)",
+			"title": "Lista de materiales",
+			"truncated_many": "Solo se imprimen los primeros {{count}} de líneas. Descarga el CSV para ver la lista completa.",
+			"truncated_one": "Solo se imprime {{count}} línea. Descarga el CSV para ver la lista completa.",
+			"truncated_other": "Solo se imprimen las primeras {{count}} líneas. Descarga el CSV para ver la lista completa.",
+			"workCenter": "Centro de trabajo"
+		},
+		"common": {
+			"no": "No",
+			"yes": "Sí"
+		},
+		"footer": {
+			"generated": "{{workspace}} · Generado el {{date}}",
+			"page": "Página {{page}} de {{total}}"
+		},
+		"item": {
+			"active": "Activo",
+			"category": "Categoría",
+			"externalRef": "Referencia externa",
+			"kind": "Tipo",
+			"kinds": {
+				"consumable": "Consumible",
+				"material": "Material",
+				"part": "Pieza",
+				"service": "Servicio",
+				"tool": "Herramienta"
+			},
+			"name": "Nombre",
+			"number": "Número",
+			"releasedAt": "Fecha de liberación",
+			"releasedBy": "Liberado por",
+			"revision": "Revisión",
+			"revisionStatuses": {
+				"draft": "Borrador",
+				"obsolete": "Obsoleta",
+				"released": "Liberada"
+			},
+			"status": "Estado",
+			"supplies": {
+				"buy": "Compra",
+				"make": "Fabricación",
+				"stock": "De stock"
+			},
+			"supply": "Aprovisionamiento",
+			"tracking": "Trazabilidad",
+			"trackings": {
+				"batch": "Por lote",
+				"none": "Sin trazabilidad",
+				"quantity": "Por cantidad",
+				"serial": "Por número de serie"
+			},
+			"unit": "Unidad"
+		},
+		"itemSheet": {
+			"created": "Creada",
+			"description": "Descripción",
+			"details": "Detalles",
+			"properties": "Propiedades",
+			"property": "Propiedad",
+			"revisions": "Revisiones",
+			"title": "Ficha de artículo",
+			"value": "Valor"
+		},
+		"ui": {
+			"documents": {
+				"bom": "Lista de materiales (PDF)",
+				"sheet": "Ficha de artículo (PDF)",
+				"summary": "Resumen (PDF)"
+			},
+			"download": "Descargar PDF",
+			"error": "No se pudo generar el PDF. Inténtalo de nuevo.",
+			"forbidden": "No tienes acceso a este documento.",
+			"preparing": "Preparando el PDF…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "El archivo se elimina de este registro y del almacenamiento.",
+		"details": {
+			"readRoles": "Quién puede abrirlo",
+			"readRolesHint": "Deja todo sin marcar para que pueda abrirlo cualquiera que vea el registro. Los propietarios siempre pueden.",
+			"released": "Liberado",
+			"releasedHint": "Un archivo liberado no se puede cambiar ni eliminar hasta que se anule su liberación.",
+			"revisionLabel": "Revisión del archivo",
+			"revisionPlaceholder": "Por ejemplo, B",
+			"role": "Qué es",
+			"title": "Detalles del archivo",
+			"writeRoles": "Quién puede cambiarlo",
+			"writeRolesHint": "Deja todo sin marcar para que pueda cambiarlo cualquiera que edite el registro. Mantén marcado tu propio rol. Los propietarios siempre pueden."
+		},
+		"empty": {
+			"description": "Los planos, modelos y documentos añadidos a este registro aparecen aquí.",
+			"descriptionEdit": "Sube planos, modelos 3D, especificaciones o certificados, o suelta los archivos aquí.",
+			"title": "Todavía no hay archivos"
+		},
+		"library": "Todos los archivos",
+		"limits": "Hasta {{size}} por archivo; modelos 3D y CAD, hasta {{modelSize}}.",
+		"preview": {
+			"cadFailed": "No se pudo leer este archivo CAD. Puede que esté dañado o que use algo que la vista previa no admite. Aun así, puedes descargarlo.",
+			"inches": "pulg.",
+			"millimetres": "mm",
+			"modelSize": "Tamaño",
+			"parts": "Piezas",
+			"partsCount": "Piezas: {{count}}",
+			"readingCad": "Leyendo el archivo CAD…",
+			"showAllParts": "Mostrar todo",
+			"togglePart": "Mostrar u ocultar {{name}}",
+			"unitToggle": "Unidades",
+			"unnamedPart": "Pieza {{number}}",
+			"useAsThumbnail": "Usar como miniatura",
+			"centimetres": "cm",
+			"loadingModel": "Cargando el modelo 3D…",
+			"metres": "m",
+			"modelActivate": "Haz clic o toca para girar y hacer zoom",
+			"modelFailed": "No se pudo mostrar este modelo. Puede que esté dañado o que use algo que el visor no admite. Aun así, puedes descargarlo.",
+			"modelKeys": "{{name}}: vista 3D. Las flechas giran, más y menos acercan y alejan, y 0 restablece la vista.",
+			"modelRotate": "Girar y hacer zoom",
+			"preparingModel": "Preparando el modelo 3D…",
+			"surfaceArea": "Superficie",
+			"volume": "Volumen"
+		},
+		"roles": {
+			"certificate": "Certificado",
+			"drawing": "Plano",
+			"model": "Modelo",
+			"other": "Otro",
+			"spec": "Especificación"
+		},
+		"row": {
+			"actions": "Acciones para {{name}}",
+			"delete": "Eliminar",
+			"deleteReleased": "Anula la liberación para eliminarlo",
+			"details": "Editar detalles",
+			"download": "Descargar",
+			"preview": "Vista previa",
+			"released": "Liberado",
+			"restricted": "Restringido",
+			"revision": "Rev. {{label}}",
+			"useAsThumbnail": "Usar como miniatura"
+		},
+		"title": "Archivos",
+		"toast": {
+			"deleted": "Archivo eliminado",
+			"deleteFailed": "No se pudo eliminar el archivo",
+			"saved": "Detalles del archivo guardados",
+			"saveFailed": "No se pudieron guardar los detalles del archivo",
+			"thumbnailFailed": "No se pudo establecer la miniatura",
+			"thumbnailSet": "Miniatura actualizada",
+			"uploaded_many": "{{count}} de archivos subidos",
+			"uploaded_one": "Archivo subido",
+			"uploaded_other": "{{count}} archivos subidos"
+		},
+		"upload": "Subir",
+		"model": {
+			"actions": "Acciones del modelo",
+			"add": "Añadir otro modelo",
+			"added": "Modelo añadido",
+			"addFirst": "Añadir un archivo 3D o CAD",
+			"choose": "Elegir archivo",
+			"convertAgain": "Preparar de nuevo",
+			"convertFailed": "No se pudo preparar de nuevo el modelo",
+			"dismiss": "Descartar",
+			"downloadOriginal": "Descargar archivo original",
+			"downloadWeb": "Descargar versión web (GLB)",
+			"drop": "Suelta aquí un archivo 3D o CAD",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF o GLB, hasta {{size}}.",
+			"notModel": "{{name}} no es un archivo 3D o CAD que se pueda mostrar aquí. Añádelo en Archivos.",
+			"pick": "Modelo mostrado",
+			"progress": "{{percent}} %",
+			"reasons": {
+				"empty": "Sin versión web: el archivo no tiene superficies que mostrar.",
+				"interrupted": "Sin versión web: la conversión se interrumpió.",
+				"missing_parts": "Sin versión web: el archivo hace referencia a otros archivos que no se han subido. Expórtalo con todo incluido, por ejemplo como GLB.",
+				"storage": "Sin versión web: no se pudo leer el archivo del almacenamiento o no se pudo guardar el resultado.",
+				"timeout": "Sin versión web: la conversión del archivo tardó demasiado.",
+				"too_complex": "Sin versión web: el modelo tiene demasiado detalle para este servidor.",
+				"too_large": "Sin versión web: el archivo es más grande de lo que este servidor puede convertir.",
+				"unreadable": "Sin versión web: el archivo está dañado o no es lo que indica su nombre."
+			},
+			"remove": "Quitar",
+			"removed": "Modelo quitado",
+			"removeDescription": "El archivo se elimina de este registro y no se puede restaurar.",
+			"replace": "Sustituir",
+			"replaced": "Modelo sustituido",
+			"replaceKept": "Se añadió el modelo nuevo, pero no se pudo quitar el archivo anterior.",
+			"retry": "Reintentar",
+			"saving": "Guardando…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "El archivo ocupa {{original}}. La versión que se muestra aquí ocupa {{web}}.",
+			"title": "Modelo 3D"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "Cargó datos de ejemplo",
+			"sampleRemoved": "Quitó los datos de ejemplo"
+		},
+		"done": "Hecho",
+		"import": {
+			"button": "Importar CSV",
+			"cancel": "Cancelar",
+			"check": "Comprobar archivo",
+			"columns": "Columnas: {{columns}}. Las demás columnas se ignoran.",
+			"done": "Importación terminada: {{created}} añadidos, {{updated}} actualizados",
+			"error": "No se pudo importar el archivo",
+			"failureModes": {
+				"description": "Un nombre nuevo añade un modo de fallo. Un nombre que ya tienes (sin distinguir mayúsculas y minúsculas) actualiza su tipo y si está activo; las celdas vacías conservan lo que hay guardado.",
+				"title": "Importar modos de fallo"
+			},
+			"file": "Archivo CSV",
+			"gauges": {
+				"description": "Cada fila indica un activo por su código. Un activo que todavía no es un instrumento de medida pasa a serlo; las celdas vacías conservan lo que hay guardado. Las calibraciones no se importan. Una lista de instrumentos exportada se puede volver a importar.",
+				"title": "Importar instrumentos de medida"
+			},
+			"ignoredColumns": "Estas columnas no se importan: {{columns}}",
+			"ignoredTitle": "Algunas columnas se ignoran",
+			"preview": "{{create}} por añadir, {{update}} por actualizar, {{skip}} sin cambios.",
+			"problems": "No se importó nada. Corrige estas filas y vuelve a comprobar el archivo:",
+			"row": "Fila {{row}}: {{message}}",
+			"run": "Importar",
+			"tooBig": "El archivo ocupa más de 1 MB."
+		},
+		"open": "Abrir",
+		"sample": {
+			"costing": {
+				"projectName": "Ejemplo: proyecto con costes"
+			},
+			"maintenance": {
+				"department": "Departamento de ejemplo",
+				"failureLeak": "Ejemplo: fuga hidráulica",
+				"failureSpindle": "Ejemplo: sobrecalentamiento del husillo",
+				"orderHose": "Ejemplo: sustituir la manguera con fuga de la prensa",
+				"projectName": "Ejemplo: mantenimiento",
+				"workCenterMill": "Ejemplo: fresadora CNC",
+				"workCenterPress": "Ejemplo: prensa hidráulica"
+			},
+			"quality": {
+				"gaugeName": "Ejemplo: micrómetro de exteriores 0–25 mm",
+				"issueBore": "Ejemplo: diámetro del taladro por encima de la tolerancia",
+				"issueSupplier": "Ejemplo: lote de proveedor con carcasas rayadas",
+				"projectName": "Ejemplo: no conformidades"
+			}
+		},
+		"sampleData": {
+			"cancel": "Cancelar",
+			"keptToast_many": "Datos de ejemplo quitados. Se han conservado {{count}} de registros porque tu trabajo los usa.",
+			"keptToast_one": "Datos de ejemplo quitados. Se ha conservado {{count}} registro porque tu trabajo lo usa.",
+			"keptToast_other": "Datos de ejemplo quitados. Se han conservado {{count}} registros porque tu trabajo los usa.",
+			"load": "Cargar datos de ejemplo",
+			"loaded_many": "Hay {{count}} de registros de ejemplo cargados.",
+			"loaded_one": "Hay {{count}} registro de ejemplo cargado.",
+			"loaded_other": "Hay {{count}} registros de ejemplo cargados.",
+			"loadedToast": "Datos de ejemplo cargados",
+			"loadError": "No se pudieron cargar los datos de ejemplo",
+			"loadHint": "Añade un proyecto de ejemplo y algunos registros llamados «Ejemplo» para que puedas probar. Quítalos con un clic.",
+			"remove": "Quitar datos de ejemplo",
+			"removeConfirm": "Quitar",
+			"removeDescription": "Se eliminan los registros de ejemplo y el proyecto de ejemplo pasa a la papelera. Los registros de ejemplo que ya usa tu propio trabajo se conservan.",
+			"removedToast": "Datos de ejemplo quitados",
+			"removeError": "No se pudieron quitar los datos de ejemplo",
+			"removeTitle": "¿Quitar los datos de ejemplo?",
+			"title": "Datos de ejemplo"
+		},
+		"steps": {
+			"costing": {
+				"budget": "Asigna un presupuesto a un proyecto",
+				"lockDate": "Define una fecha de bloqueo",
+				"rate": "Define una tarifa para el tiempo"
+			},
+			"items": {
+				"category": "Añade una categoría de artículos",
+				"firstItem": "Añade tu primer artículo",
+				"method": "Asigna un método a un artículo"
+			},
+			"maintenance": {
+				"failureMode": "Añade modos de fallo",
+				"firstOrder": "Crea una orden de mantenimiento",
+				"preventivePlan": "Planifica el mantenimiento preventivo",
+				"workCenter": "Añade un centro de trabajo"
+			},
+			"quality": {
+				"firstGauge": "Añade un instrumento de medida",
+				"firstIssue": "Registra tu primera no conformidad",
+				"issueType": "Añade un tipo de no conformidad"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "Hacer copia ahora",
+		"dialog": {
+			"description": "Genera un solo archivo con todo lo que hay en este espacio de trabajo. Se ejecuta en segundo plano; puedes salir de esta página.",
+			"includeFiles": "Incluir archivos",
+			"includeFilesHint": "Adjuntos e imágenes de páginas, pizarras y registros. Sin ellos, el archivo es más pequeño y, al restaurar, faltarán.",
+			"leftOut": "Nunca se incluyen en una copia: contraseñas, sesiones, claves de API, secretos de webhooks e integraciones y enlaces públicos para compartir.",
+			"submit": "Iniciar copia de seguridad",
+			"title": "Hacer una copia de seguridad del espacio de trabajo"
+		},
+		"list": {
+			"columns": {
+				"actions": "Acciones",
+				"backup": "Copia de seguridad",
+				"created": "Creada",
+				"expires": "Descarga hasta",
+				"size": "Tamaño",
+				"status": "Estado"
+			},
+			"delete": "Eliminar",
+			"deleteDescription": "El archivo de la copia se elimina definitivamente. El espacio de trabajo no cambia.",
+			"deleteTitle": "¿Eliminar esta copia de seguridad?",
+			"description": "Cada copia contiene proyectos, tareas, páginas, pizarras, registros de los módulos y ajustes, sin contraseñas, sesiones, claves de API ni secretos de webhooks. Los archivos se pueden descargar durante el periodo de conservación de las exportaciones.",
+			"download": "Descargar",
+			"empty": "Todavía no hay copias de seguridad",
+			"emptyHint": "Haz una copia ahora para tener un solo archivo con todo lo que hay en este espacio de trabajo.",
+			"expiredOn": "Expiró el {{date}}",
+			"expiresOn": "Hasta el {{date}}",
+			"missingFiles_many": "No se pudieron leer {{count}} de archivos",
+			"missingFiles_one": "No se pudo leer {{count}} archivo",
+			"missingFiles_other": "No se pudieron leer {{count}} archivos",
+			"title": "Copias de seguridad",
+			"unnamed": "Copia de seguridad",
+			"withFiles": "Espacio de trabajo con archivos",
+			"withoutFiles": "Espacio de trabajo sin archivos"
+		},
+		"ownersOnly": "Solo los propietarios del espacio de trabajo pueden hacer y descargar copias de seguridad. Aun así, más abajo puedes restaurar una copia que tengas en un nuevo espacio de trabajo.",
+		"pageTitle": "Copias de seguridad del espacio de trabajo",
+		"report": {
+			"attributed_many": "{{count}} de registros cuyos autores no se pueden trasladar se te atribuyen a ti.",
+			"attributed_one": "{{count}} registro cuyo autor no se puede trasladar se te atribuye a ti.",
+			"attributed_other": "{{count}} registros cuyos autores no se pueden trasladar se te atribuyen a ti.",
+			"disabledRules_many": "{{count}} de reglas de automatización se restauran desactivadas, para que las revises antes.",
+			"disabledRules_one": "{{count}} regla de automatización se restaura desactivada, para que la revises antes.",
+			"disabledRules_other": "{{count}} reglas de automatización se restauran desactivadas, para que las revises antes.",
+			"files": "Archivos",
+			"madeOn": "Fecha de la copia",
+			"missingFiles_many": "Faltan {{count}} de archivos en la copia.",
+			"missingFiles_one": "Falta {{count}} archivo en la copia.",
+			"missingFiles_other": "Faltan {{count}} archivos en la copia.",
+			"noFiles": "No incluidos",
+			"people_many": "{{count}} de personas en la copia; {{joined}} se unen al nuevo espacio de trabajo. Invita a las demás después.",
+			"people_one": "{{count}} persona en la copia; {{joined}} se une al nuevo espacio de trabajo. Invita a las demás después.",
+			"people_other": "{{count}} personas en la copia; {{joined}} se unen al nuevo espacio de trabajo. Invita a las demás después.",
+			"records": "Registros",
+			"setUpAgain": "Las integraciones, los webhooks, las claves de API y los enlaces públicos para compartir no se restauran.",
+			"skipped_many": "{{count}} de registros se omiten porque lo que necesitan no está en la copia.",
+			"skipped_one": "{{count}} registro se omite porque lo que necesita no está en la copia.",
+			"skipped_other": "{{count}} registros se omiten porque lo que necesitan no está en la copia.",
+			"workspace": "Espacio de trabajo"
+		},
+		"restore": {
+			"checkFailed": "Este archivo no se puede restaurar",
+			"checking": "Comprobando la copia de seguridad…",
+			"choose": "Elegir archivo de copia",
+			"chooseAnother": "Elegir otro archivo",
+			"confirmDescription": "Se crea un nuevo espacio de trabajo llamado «{{name}}» con el contenido de la copia. Serás su propietario.",
+			"confirmTitle": "¿Restaurar en un nuevo espacio de trabajo?",
+			"description": "Al restaurar siempre se crea un nuevo espacio de trabajo del que eres propietario. Este espacio de trabajo nunca cambia.",
+			"done": "Restauración terminada",
+			"doneHint": "Vuelve a invitar a las personas y configura las integraciones, los webhooks y las claves de API en el nuevo espacio de trabajo. Las reglas de automatización se han restaurado desactivadas.",
+			"intro": "Elige un archivo de copia de seguridad. Primero se comprueba y no se escribe nada hasta que lo confirmes.",
+			"nameHint": "Puedes cambiarle el nombre más adelante.",
+			"nameLabel": "Nombre del nuevo espacio de trabajo",
+			"open": "Abrir el nuevo espacio de trabajo",
+			"progress": "{{done}} de {{total}} registros",
+			"restore": "Restaurar en un nuevo espacio de trabajo",
+			"restoreFailed": "La restauración no terminó",
+			"restoring": "Restaurando en un nuevo espacio de trabajo…",
+			"title": "Restaurar una copia de seguridad",
+			"uploading": "Enviando el archivo…"
+		},
+		"subtitle": "Haz una copia de todo el espacio de trabajo en un solo archivo y restaura una copia en un nuevo espacio de trabajo. Las copias de seguridad son solo para los propietarios del espacio de trabajo.",
+		"title": "Copias de seguridad",
+		"toast": {
+			"deleted": "Copia de seguridad eliminada",
+			"deleteError": "No se pudo eliminar la copia de seguridad",
+			"downloadError": "No se pudo descargar la copia de seguridad",
+			"restoreError": "No se pudo enviar la copia de seguridad",
+			"started": "Copia de seguridad iniciada. Aparecerá abajo cuando esté lista.",
+			"startError": "No se pudo iniciar la copia de seguridad"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "Crear una tarea",
+			"notify": "Avisar a personas",
+			"set_task_due_date": "Establecer la fecha de vencimiento de la tarea del registro",
+			"set_task_priority": "Establecer la prioridad de la tarea del registro",
+			"set_task_status": "Mover la tarea del registro a una columna"
+		},
+		"delete": "Eliminar {{name}}",
+		"deleteDescription": "Se eliminan «{{name}}» y su historial de ejecuciones. Las tareas que creó se mantienen.",
+		"deleteTitle": "¿Eliminar esta regla?",
+		"edit": "Editar {{name}}",
+		"editor": {
+			"addAction": "Añadir acción",
+			"anyProject": "Cualquier proyecto",
+			"chooseProject": "Elige un proyecto",
+			"columnHint": "La columna del proyecto de la tarea que tiene este nombre, sin distinguir mayúsculas y minúsculas.",
+			"columnName": "Nombre de la columna",
+			"criticalOnly": "Solo cuando haya fallado un punto crítico",
+			"daysAfterRun": "días después de que se ejecute la regla",
+			"dueInDays": "Vence en (días)",
+			"linkRecord": "Vincular la nueva tarea al registro",
+			"message": "Mensaje",
+			"messagePlaceholder": "Mensaje opcional",
+			"name": "Nombre de la regla",
+			"namePlaceholder": "Por ejemplo: planificar una corrección para cada no conformidad",
+			"noActions": "Añade al menos una acción.",
+			"noTaskWarning": "Los registros de este desencadenante no tienen tarea, así que esta acción no hace nada.",
+			"notifyHint": "Solo se avisa a quienes pueden ver el registro.",
+			"offsetDays": "Días después de la ejecución",
+			"people": "Personas",
+			"priority": "Prioridad",
+			"project": "Proyecto",
+			"projects": "En los proyectos",
+			"removeAction": "Quitar acción",
+			"roles": "Roles",
+			"save": "Guardar regla",
+			"taskTitle": "Título de la tarea",
+			"then": "Entonces",
+			"trigger": "Desencadenante",
+			"variables": "Los títulos y los mensajes pueden usar {{variables}}.",
+			"when": "Cuando"
+		},
+		"empty": "Todavía no hay reglas del espacio de trabajo",
+		"emptyHint": "Crea una regla para abrir una tarea, avisar a personas o actualizar una tarea cuando cambie un registro de un módulo.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "El proyecto de la tarea no tiene ninguna columna con ese nombre.",
+			"INTERNAL_ERROR": "Algo salió mal al ejecutar la regla.",
+			"LINK_FAILED": "La tarea se creó, pero no se pudo vincular al registro.",
+			"LOOP_DEPTH": "Omitida: demasiadas reglas seguidas.",
+			"NO_RULE_OWNER": "Omitida: quien guardó la regla ya no puede gestionar los ajustes del espacio de trabajo. Vuelve a guardarla.",
+			"NO_TASK": "Este registro no tiene ninguna tarea que cambiar.",
+			"NOT_ALLOWED": "Quien guardó la regla no puede hacer esto en ese proyecto.",
+			"NOT_FOUND": "Lo que necesitaba la acción ya no existe.",
+			"PROJECT_NOT_FOUND": "El proyecto ya no existe o está archivado.",
+			"RATE_LIMITED": "Omitida: la regla se ejecutó demasiadas veces en un minuto.",
+			"RECORD_HIDDEN": "Omitida: quien guardó la regla no puede ver este registro.",
+			"REJECTED": "Se rechazó el cambio. Revisa los ajustes de la regla."
+		},
+		"history": {
+			"description": "Las ejecuciones más recientes de los últimos 30 días, incluidas las que omitió una comprobación de seguridad.",
+			"empty": "Todavía no hay ejecuciones",
+			"failedActions": "Fallidas: {{actions}}",
+			"hiddenRecord": "Un registro que no puedes ver o que se eliminó",
+			"hide": "Ocultar el historial de ejecuciones",
+			"show": "Mostrar el historial de ejecuciones",
+			"title": "Historial de ejecuciones"
+		},
+		"lastRun_many": "{{count}} de ejecuciones, última: {{time}}",
+		"lastRun_one": "{{count}} ejecución, última: {{time}}",
+		"lastRun_other": "{{count}} ejecuciones, última: {{time}}",
+		"list": {
+			"description": "Cada regla actúa con los derechos de la última persona que la guardó, y solo en los registros que esa persona puede ver.",
+			"title": "Reglas"
+		},
+		"neverRan": "Aún no se ha ejecutado",
+		"newRule": "Nueva regla",
+		"noAccess": "Para ver estas reglas necesitas permiso para gestionar los ajustes del espacio de trabajo.",
+		"outcomes": {
+			"failed": "Fallida",
+			"partial": "Hecha en parte",
+			"skipped": "Omitida",
+			"success": "Hecha"
+		},
+		"pageTitle": "Automatización del espacio de trabajo",
+		"priorities": {
+			"high": "Alta",
+			"low": "Baja",
+			"medium": "Media",
+			"no-priority": "Sin prioridad",
+			"urgent": "Urgente"
+		},
+		"subtitle": "Reglas que reaccionan a los registros de los módulos en todo el espacio de trabajo: no conformidades, inspecciones, órdenes de mantenimiento, artículos y solicitudes de cambio. Las reglas de proyecto siguen en los ajustes del flujo de trabajo de cada proyecto.",
+		"summary_many": "Cuando {{trigger}} · {{count}} de acciones",
+		"summary_one": "Cuando {{trigger}} · {{count}} acción",
+		"summary_other": "Cuando {{trigger}} · {{count}} acciones",
+		"title": "Automatización",
+		"toast": {
+			"deleted": "Regla eliminada",
+			"saved": "Regla guardada",
+			"saveError": "No se pudo guardar la regla"
+		},
+		"toggle": "Activar o desactivar {{name}}",
+		"triggers": {
+			"change_request_released": "se libera una solicitud de cambio",
+			"inspection_failed": "una inspección no se supera",
+			"item_method_activated": "se activa un método de un artículo",
+			"maintenance_order_completed": "se completa una orden de mantenimiento",
+			"maintenance_order_down": "una orden de mantenimiento indica una parada",
+			"quality_issue_closed": "se cierra una no conformidad",
+			"quality_issue_created": "se abre una no conformidad",
+			"maintenance_order_created": "se crea una orden de mantenimiento",
+			"maintenance_request_created": "se comunica un problema desde planta"
 		}
 	}
 }

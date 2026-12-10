@@ -15,7 +15,8 @@ type SearchParams = {
     | "cycles"
     | "modules"
     | "views"
-    | "intake";
+    | "intake"
+    | "records";
   workspaceId: string | undefined;
   projectId?: string;
   limit?: number;

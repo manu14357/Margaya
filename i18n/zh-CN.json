@@ -408,7 +408,8 @@
 			"uploadingProgress": "正在上传第 {{current}} 个，共 {{total}} 个…",
 			"cancelled": "已取消上传",
 			"tooLarge": "{{filename}} 超过了 {{limit}} 的上传上限",
-			"forbidden": "你没有在此上传文件的权限"
+			"forbidden": "你没有在此上传文件的权限",
+			"connection": "连接已断开"
 		},
 		"files": {
 			"download": "下载 {{name}}"
@@ -1668,7 +1669,19 @@
 				"ai": "AI",
 				"wallboard": "看板大屏",
 				"locked_task": "已锁定的任务",
-				"asset": "资产与位置"
+				"asset": "资产与位置",
+				"cost": "成本",
+				"cost_rate": "成本费率",
+				"expense": "费用",
+				"gauge": "量具",
+				"maintenance": "设备维护",
+				"quality_issue": "NCR",
+				"work_center": "工作中心",
+				"change_request": "变更申请",
+				"item": "物料",
+				"item_cost": "物料成本",
+				"item_method": "制造方法",
+				"item_settings": "物料设置"
 			},
 			"permissions": {
 				"project": {
@@ -1691,6 +1704,10 @@
 					"share": {
 						"label": "分享",
 						"description": "可以分享项目"
+					},
+					"hold": {
+						"description": "可以暂停和恢复项目。已暂停的项目无法记录工时。",
+						"label": "暂停"
 					}
 				},
 				"task": {
@@ -1961,6 +1978,154 @@
 					"delete": {
 						"label": "删除资产与位置",
 						"description": "从台账中删除条目。关联的任务会保留，只移除关联关系。"
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "添加、修改和结束成本费率。",
+						"label": "管理成本费率"
+					},
+					"read": {
+						"description": "查看人员、角色和工作中心的小时成本费率。",
+						"label": "查看成本费率"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "查看人工和费用成本、预算及成本报表。",
+						"label": "查看成本"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "批准、驳回和作废他人提交的费用。",
+						"label": "批准费用"
+					},
+					"create": {
+						"description": "针对项目和任务提交费用。",
+						"label": "提交费用"
+					},
+					"read": {
+						"description": "查看工作区内的所有费用，而不仅是自己的。",
+						"label": "查看费用"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "查看量具及其校准历史。",
+						"label": "查看量具"
+					},
+					"update": {
+						"description": "设置量具并记录校准。",
+						"label": "管理量具"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "提出维护请求和维护工单。",
+						"label": "申请维护"
+					},
+					"delete": {
+						"description": "删除维护工单和维护计划。",
+						"label": "删除维护"
+					},
+					"read": {
+						"description": "查看维护工单、维护计划和计分板。",
+						"label": "查看维护"
+					},
+					"update": {
+						"description": "更新工单和计划，并推进工单的各个步骤。",
+						"label": "执行维护"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "决定处置方式，并关闭和重新打开 NCR。",
+						"label": "关闭 NCR"
+					},
+					"create": {
+						"description": "提出 NCR，包括从检验不合格提出。",
+						"label": "提出 NCR"
+					},
+					"read": {
+						"description": "查看 NCR（不合格报告）及其明细和纠正措施。",
+						"label": "查看 NCR"
+					},
+					"update": {
+						"description": "编辑 NCR 及其明细、关联和纠正措施。",
+						"label": "编辑 NCR"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "添加、编辑和导入工作中心和工序。",
+						"label": "管理工作中心"
+					},
+					"read": {
+						"description": "查看工作中心、工序和故障模式。",
+						"label": "查看工作中心"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "提出变更申请。它会成为“工程变更”项目中的一个任务。",
+						"label": "提出变更申请"
+					},
+					"read": {
+						"description": "查看变更申请及其受影响物料、差异和影响。",
+						"label": "查看变更申请"
+					},
+					"release": {
+						"description": "实施已批准的变更申请。还需要启用制造方法的权限。",
+						"label": "发布变更申请"
+					},
+					"update": {
+						"description": "添加受影响物料、编辑其草稿、提交评审、取消和重新打开。",
+						"label": "处理变更申请"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "手动设置物料成本，并运行 BOM 成本卷算。查看成本还需要成本查看权限。",
+						"label": "设置物料成本"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "查看制造方法版本、展开的 BOM 以及物料的使用位置。",
+						"label": "查看制造方法"
+					},
+					"release": {
+						"description": "启用某个制造方法版本。之前启用的版本会被归档。",
+						"label": "启用制造方法"
+					},
+					"update": {
+						"description": "创建草稿版本，并编辑其 BOM 行、工序、步骤、工具和参数。",
+						"label": "编辑制造方法草稿"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "管理物料类别、变更申请类别、发布控制和编号规则。",
+						"label": "管理物料设置"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "逐个添加物料，或通过 CSV 文件添加。",
+						"label": "添加物料"
+					},
+					"delete": {
+						"description": "删除未被任何任务或制造方法使用的草稿物料。",
+						"label": "删除物料"
+					},
+					"read": {
+						"description": "查看物料及其修订版和类别，以及关联到任务的物料。",
+						"label": "查看物料"
+					},
+					"update": {
+						"description": "编辑物料、创建和发布修订版，并将物料关联到任务。",
+						"label": "编辑物料"
 					}
 				}
 			},
@@ -4055,7 +4220,29 @@
 				"sharedDeviceRevoked": "吊销了共享设备",
 				"sharedDeviceSettingsChanged": "更改了共享设备设置",
 				"sharedDeviceUnlocked": "解锁了共享设备",
-				"sharedDeviceLockedOut": "共享设备上 PIN 输错次数过多"
+				"sharedDeviceLockedOut": "共享设备上 PIN 输错次数过多",
+				"sharedDeviceOperatorCreated": "添加了车间操作员",
+				"sharedDeviceOperatorDeactivated": "停用了车间操作员",
+				"sharedDeviceOperatorPinReset": "为车间操作员设置了新 PIN",
+				"sharedDeviceOperatorReactivated": "重新启用了车间操作员",
+				"sharedDeviceOperatorRemoved": "移除了车间操作员",
+				"sharedDeviceOperatorUpdated": "修改了车间操作员",
+				"costingExpenseApproved": "批准了费用",
+				"costingExpenseRejected": "驳回了费用",
+				"costingExpenseVoided": "作废了费用",
+				"costingExported": "导出了成本",
+				"costingRateCreated": "添加了成本费率",
+				"costingRateDeleted": "删除了成本费率",
+				"costingRateUpdated": "更改了成本费率",
+				"costingSettingsChanged": "更改了成本核算设置",
+				"numberingSequenceUpdated": "更改了编号序列",
+				"projectHeld": "暂停了项目",
+				"projectResumed": "恢复了暂停的项目",
+				"recordListExported": "导出了记录列表",
+				"siteCreated": "创建了站点",
+				"siteDeleted": "删除了站点",
+				"siteUpdated": "更改了站点",
+				"unitChanged": "更改了计量单位"
 			},
 			"actor": {
 				"apiKey": "API 密钥",
@@ -4082,7 +4269,12 @@
 				"codingAgent": "编码智能体",
 				"a2a": "外部智能体（A2A）",
 				"automation": "自动化",
-				"sharedDevice": "共享设备"
+				"sharedDevice": "共享设备",
+				"costing": "成本核算",
+				"numbering": "编号",
+				"record": "应用记录",
+				"site": "站点",
+				"unit": "计量单位"
 			},
 			"columns": {
 				"action": "操作",
@@ -4145,7 +4337,17 @@
 				"agent": "智能体",
 				"agentRun": "智能体运行",
 				"task": "任务",
-				"codingAgentProfile": "编码智能体配置"
+				"codingAgentProfile": "编码智能体配置",
+				"costRate": "成本费率",
+				"expense": "费用",
+				"site": "站点",
+				"floorOperator": "车间操作员",
+				"gauge": "量具",
+				"inspectionRun": "检查",
+				"maintenanceOrder": "维护工单",
+				"module": "模块",
+				"qualityIssue": "NCR",
+				"sharedDevice": "共享设备"
 			},
 			"title": "审计日志"
 		},
@@ -4257,7 +4459,9 @@
 				"custom_field_changed": "自定义字段变更",
 				"schedule": "按计划",
 				"not_started_within": "任务未按时开始",
-				"approval_resolved": "审批有了结果"
+				"approval_resolved": "审批有了结果",
+				"inspection_failed": "检验不合格",
+				"change_request_stage_changed": "变更申请的阶段发生变化"
 			},
 			"conditions": {
 				"status": "状态",
@@ -4498,6 +4702,10 @@
 				"projectScheduleConditions": "只运行一次的计划没有可检查的任务，请移除其条件。",
 				"thresholdField": "请为阈值选择一个数字字段。",
 				"minutes": "请输入 1 到 10080 之间的分钟数。"
+			},
+			"changeRequestStage": {
+				"any": "任意阶段",
+				"label": "阶段"
 			}
 		},
 		"continueInBrowser": {
@@ -4811,7 +5019,30 @@
 				"lockedOutHours_other": "PIN 输错次数过多。请在 {{count}} 小时后重试。",
 				"twoFactor": "你的账户需要双重身份验证。请先在你自己的设备上进行设置。",
 				"generic": "无法解锁，请重试。"
-			}
+			},
+			"everyone": "所有人",
+			"recent": "最近使用过此设备"
+		},
+		"whoCan": {
+			"agent": "AI 智能体",
+			"description": "选择一项权限，查看哪些成员拥有它，以及通过哪个角色获得。",
+			"doesNotGrant": "不授予此权限",
+			"error": "无法加载此报告。",
+			"grants": "授予此权限",
+			"loading": "正在查询谁拥有此权限…",
+			"members_other": "{{count}} 名成员拥有此权限",
+			"nobody": "此工作区中没有人拥有此权限。",
+			"noMatch": "没有匹配的权限",
+			"note": "在受限项目中，项目角色可能会进一步收窄此权限。实例管理员拥有所有权限，因此未列出。",
+			"permission": "权限",
+			"projectsOnly": "仅限其被添加到的项目",
+			"prompt": "选择一项权限，查看谁拥有它。",
+			"retry": "重试",
+			"roleMembers_other": "{{count}} 名成员",
+			"roles": "角色",
+			"search": "搜索权限",
+			"title": "谁能做什么",
+			"via": "通过 {{role}} 角色"
 		}
 	},
 	"navigation": {
@@ -4884,7 +5115,8 @@
 			"removeScope": "搜索全部",
 			"scope": "范围",
 			"newBlankProject": "新建空白项目",
-			"newProjectFromTemplate": "从模板新建项目…"
+			"newProjectFromTemplate": "从模板新建项目…",
+			"goToModule": "前往{{name}}"
 		},
 		"notifications": "通知",
 		"sidebar": {
@@ -5085,7 +5317,11 @@
 			"whatsNew": "更新内容",
 			"sourceCode": "源代码",
 			"workspaceAnalytics": "工作区",
-			"moreTabs": "更多标签页"
+			"moreTabs": "更多标签页",
+			"maintenance": "设备维护",
+			"glossary": "术语表",
+			"moduleIntrosShown": "模块简介将重新显示。",
+			"showModuleIntros": "重新显示模块简介"
 		},
 		"focus": {
 			"menuLabel": "暂停通知",
@@ -5237,6 +5473,14 @@
 				"contentApproved": "你对 {{taskTitle}} 的审批请求已通过",
 				"contentRejected": "你对 {{taskTitle}} 的审批请求被拒绝",
 				"contentChangesRequested": "{{taskTitle}} 被要求修改"
+			},
+			"gauge_due": {
+				"content": "请记录校准以继续使用。",
+				"title": "校准到期：{{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "请维修或更换该量具，然后记录新的校准。",
+				"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"inbox": {
@@ -5372,7 +5616,9 @@
 				"task_approval_requested": "请你审批",
 				"task_approval_approved": "批准了你的请求",
 				"task_approval_rejected": "拒绝了你的请求",
-				"task_approval_changes_requested": "要求修改"
+				"task_approval_changes_requested": "要求修改",
+				"gauge_due": "需要校准",
+				"gauge_failed": "校准不合格"
 			},
 			"viewing": {
 				"archived": "正在查看已归档的通知",
@@ -14643,7 +14889,21 @@
 			"discardDescription": "其答案会被删除。照片会保留在任务附件中。",
 			"discardError": "无法放弃检查。",
 			"notFound": "此检查不存在，或你无权查看。",
-			"loadError": "无法加载检查。"
+			"loadError": "无法加载检查。",
+			"gauge": "量具",
+			"gaugeFailed": "此量具上次校准不合格。",
+			"gaugeNone": "未选择量具",
+			"gaugeOverdue": "此量具的校准已逾期。",
+			"gaugePending": "此量具从未校准。",
+			"gaugeRetired": "此量具已报废。请选择其他量具。",
+			"gaugeUnknown": "你无权查看的量具",
+			"gaugeUsed": "所用量具：{{gauge}}",
+			"limitTolerance": "标称值 {{nominal}}{{unit}}（+{{plus}} / −{{minus}}），允许范围 {{min}} 至 {{max}}",
+			"ncrError": "无法打开 NCR。",
+			"ncrExisting": "此检查已有 {{number}}。",
+			"ncrOpened": "已打开 {{number}}。",
+			"openNcr": "打开 NCR",
+			"openNcrHint": "不合格项会写入一份与此检查关联的不合格报告（NCR）。"
 		},
 		"signOff": {
 			"title": "签核",
@@ -14772,7 +15032,15 @@
 			"errorName": "请为检查清单命名。",
 			"errorNoItems": "请至少添加一个检查项。",
 			"errorLabel": "每个检查项都需要填写检查内容。",
-			"errorLimits": "最低允许值高于最高允许值。"
+			"errorLimits": "最低允许值高于最高允许值。",
+			"errorTolerance": "标称值需要填写正公差或负公差。",
+			"errorToleranceSign": "请以正数填写公差。",
+			"limits": "允许值的给定方式",
+			"limitsRange": "最低值和最高值",
+			"limitsTolerance": "标称值加公差",
+			"nominal": "标称值",
+			"tolMinus": "负公差（−）",
+			"tolPlus": "正公差（+）"
 		}
 	},
 	"projectUpdates": {
@@ -24847,7 +25115,8 @@
 			"doneTasks_other": "{{count}} 个已完成任务",
 			"noDoneTasks": "没有已完成的任务。",
 			"deleteTitle": "删除 {{name}}？",
-			"deleteDescription": "任务将失去与它的关联，其中包含的条目会移到顶层。任务本身会保留。"
+			"deleteDescription": "任务将失去与它的关联，其中包含的条目会移到顶层。任务本身会保留。",
+			"registerNoteMaintenance": "这是台账条目。其维护保养在设备维护中管理。"
 		},
 		"picker": {
 			"rowLabel": "资产",
@@ -24880,7 +25149,9 @@
 		},
 		"group": {
 			"none": "无资产"
-		}
+		},
+		"openMaintenance": "打开设备维护",
+		"subtitleMaintenance": "你的任务所指向的机器、车辆和场所的台账。在设备维护中计划并记录它们的维护保养。"
 	},
 	"offline": {
 		"indicator": {
@@ -24949,6 +25220,3481 @@
 			"body_other": "离线时所做的 {{count}} 项更改尚未到达服务器。退出登录会将它们从此设备中删除。",
 			"cancel": "保持登录",
 			"confirm": "退出并删除"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "关闭了一个模块",
+			"appEnabled": "开启了一个模块",
+			"appSettingsChanged": "更改了模块设置"
+		},
+		"costing": {
+			"description": "了解工作成本：按项目管理人工费率、预算和费用。",
+			"name": "成本核算",
+			"preview": {
+				"budget": "为项目设定预算，并对照实际成本进行跟踪。",
+				"expenses": "将费用与其所属的工作一起记录。",
+				"rates": "按人员或角色设置人工费率，并核算已记录工时的成本。"
+			}
+		},
+		"gate": {
+			"errorDescription": "无法确认此应用是否已开启。请稍后重试。",
+			"errorTitle": "无法加载此应用",
+			"loading": "正在加载应用…",
+			"notAvailable": "此版本尚不提供此应用。",
+			"offTitle": "{{app}} 已关闭",
+			"requiresFirst": "请先开启 {{apps}}。",
+			"retry": "重试",
+			"turnOn": "开启",
+			"whatYouGet": "功能概览",
+			"askAdmin": "请让工作区管理员在“自定义侧边栏”中开启它。",
+			"dataKept": "关闭模块会将其隐藏，但会保留数据。重新开启后即可从上次中断处继续。"
+		},
+		"inventory": {
+			"description": "按站点和库位管理库存水平，并记录每一次移动。",
+			"name": "库存"
+		},
+		"items": {
+			"description": "统一管理您生产、采购或销售的零件、物料和产品。",
+			"name": "物料"
+		},
+		"lots": {
+			"description": "从收货到发货追溯批次和序列号。",
+			"name": "批次和序列号"
+		},
+		"maintenance": {
+			"description": "通过维护工单和预防性维护保持设备运行。",
+			"name": "设备维护",
+			"preview": {
+				"orders": "针对故障提出维护工单并跟进至完成。",
+				"preventive": "按日期安排预防性维护。",
+				"workCenters": "将设备归入工作中心，一目了然地查看其状态。"
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "执行工作人员的技能、培训和证书。",
+			"name": "人员"
+		},
+		"production": {
+			"description": "在车间计划和执行生产工单。",
+			"name": "生产"
+		},
+		"purchasing": {
+			"description": "向供应商下单并接收到货。",
+			"name": "采购"
+		},
+		"quality": {
+			"description": "记录质量问题，跟进纠正措施，并保持量具校准。",
+			"name": "质量",
+			"preview": {
+				"actions": "计划纠正和预防措施，并检查其是否有效。",
+				"gauges": "在资产台账中跟踪量具校准及其到期日期。",
+				"issues": "记录质量问题及其严重程度、原因和受影响的工作。"
+			}
+		},
+		"sales": {
+			"description": "面向客户的报价和销售订单。",
+			"name": "销售"
+		},
+		"scheduling": {
+			"description": "按产能计划生产，每个工作中心都有时间线。",
+			"name": "排程"
+		},
+		"service": {
+			"description": "处理客户现场设备的服务请求。",
+			"name": "服务"
+		},
+		"settings": {
+			"cancel": "取消",
+			"emptyDescription": "此版本不提供任何可选应用。",
+			"loadError": "无法加载应用。",
+			"off": "关闭",
+			"offConfirmDescription": "它将对此工作区的所有人隐藏，其页面将拒绝访问。不会删除任何内容：重新开启后一切仍在。",
+			"offConfirmTitle": "关闭 {{app}}？",
+			"on": "开启",
+			"requiresFirst": "请先开启 {{apps}}。",
+			"turnOff": "关闭",
+			"inUse": "此模块目前无法关闭",
+			"readOnly": "只有工作区管理员可以更改这些设置。",
+			"requiredBy": "请先关闭{{apps}}，它依赖此模块。",
+			"switchFailed": "无法切换模块，请重试。",
+			"turnedOff": "模块已关闭",
+			"turnedOn": "模块已开启"
+		},
+		"sites": {
+			"add": "添加站点",
+			"addTitle": "添加站点",
+			"archiveAria": "归档 {{name}}",
+			"archived": "站点已归档",
+			"archivedBadge": "已归档",
+			"code": "代码",
+			"created": "站点已添加",
+			"delete": "删除",
+			"deleteAria": "删除 {{name}}",
+			"deleted": "站点已删除",
+			"deleteDescription": "仍被记录引用的站点无法删除，请改为归档。",
+			"deleteFailed": "无法删除站点。请重试。",
+			"deleteTitle": "删除 {{name}}？",
+			"description": "开展工作的工厂、仓库和办公室。应用通过站点来标明位置。",
+			"editAria": "编辑 {{name}}",
+			"editTitle": "编辑站点",
+			"emptyDescription": "添加您的第一个工厂、仓库或办公室。",
+			"emptyTitle": "暂无站点",
+			"formDescription": "简短代码和名称。时区决定站点一天的开始时间。",
+			"inUse": "仍有记录在使用此站点，请改为归档。",
+			"invalid": "请检查代码、时区和位置。",
+			"listDescription": "归档不再使用的站点；引用它的记录会保留它。",
+			"listTitle": "站点",
+			"loadError": "无法加载站点。",
+			"location": "资产台账中的位置",
+			"locationHint": "可选。将站点关联到顶级位置。",
+			"name": "名称",
+			"noDetails": "无时区或位置",
+			"noLocation": "无位置",
+			"readOnly": "只有工作区管理员可以修改站点。",
+			"restoreAria": "恢复 {{name}}",
+			"restored": "站点已恢复",
+			"save": "保存",
+			"saved": "站点已保存",
+			"saveFailed": "无法保存站点。请重试。",
+			"showArchived": "显示已归档",
+			"taken": "其他站点已使用此代码或位置。",
+			"timezone": "时区",
+			"timezonePlaceholder": "例如 Asia/Shanghai",
+			"title": "站点",
+			"unknownLocation": "您无权查看的位置"
+		},
+		"units": {
+			"activeAria": "使用 {{unit}}",
+			"add": "添加单位",
+			"addConversion": "添加换算",
+			"addConversionTitle": "添加换算",
+			"addTitle": "添加单位",
+			"code": "代码",
+			"conversionFormDescription": "多少个第二单位等于一个第一单位。",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "换算是双向的，并可在度量同一物理量的单位之间连锁换算。",
+			"conversionsEmpty": "暂无换算",
+			"conversionsTitle": "换算",
+			"created": "单位已添加",
+			"custom": "自定义",
+			"decimals": "小数位数",
+			"decimalsHint": "0 到 6。",
+			"decimalsValue_other": "{{count}} 位小数",
+			"delete": "删除",
+			"deleteAria": "删除 {{unit}}",
+			"deleteConversionAria": "删除 {{conversion}}",
+			"deleteConversionDescription": "已记录的数量将保留其数值。",
+			"deleteConversionTitle": "删除 {{conversion}}？",
+			"deleted": "已删除",
+			"deleteFailed": "无法删除。请重试。",
+			"deleteUnitDescription": "其换算也会一并删除。仍被记录使用的单位无法删除，请改为停用。",
+			"deleteUnitTitle": "删除 {{unit}}？",
+			"description": "用于计量数量的单位及其换算方式。数量最多保留六位小数。",
+			"dimension": {
+				"area": "面积",
+				"count": "数量",
+				"length": "长度",
+				"mass": "质量",
+				"time": "时间",
+				"volume": "体积"
+			},
+			"dimensionLabel": "度量",
+			"editAria": "编辑 {{unit}}",
+			"editConversionAria": "编辑 {{conversion}}",
+			"editConversionTitle": "编辑换算",
+			"editTitle": "编辑单位",
+			"emptyTitle": "暂无单位",
+			"factor": "系数",
+			"factorHint": "大于零的数字，最多 12 位小数。",
+			"formDescription": "简短代码、名称、度量对象以及允许的小数位数。",
+			"from": "从",
+			"imperial": "英制",
+			"inUse": "仍有记录在使用此单位，请改为停用。",
+			"invalid": "请检查数值：换算需要两个度量同一物理量的单位，以及大于零的系数。",
+			"listDescription": "已停用的单位不会出现在选择器中；使用它们的记录仍会保留。",
+			"listTitle": "单位",
+			"loadError": "无法加载单位。",
+			"metric": "公制",
+			"mixed": "混合",
+			"name": "名称",
+			"pickUnit": "选择单位",
+			"readOnly": "只有工作区管理员可以修改单位。",
+			"save": "保存",
+			"saved": "已保存",
+			"saveFailed": "无法保存更改。请重试。",
+			"standard": {
+				"box": "箱",
+				"centimetre": "厘米",
+				"cubicFoot": "立方英尺",
+				"cubicMetre": "立方米",
+				"day": "天",
+				"dozen": "打",
+				"each": "个",
+				"foot": "英尺",
+				"gallon": "加仑（美制）",
+				"gram": "克",
+				"hour": "小时",
+				"inch": "英寸",
+				"kilogram": "千克",
+				"kilometre": "千米",
+				"litre": "升",
+				"metre": "米",
+				"millilitre": "毫升",
+				"millimetre": "毫米",
+				"minute": "分钟",
+				"ounce": "盎司",
+				"pair": "双",
+				"pound": "磅",
+				"roll": "卷",
+				"second": "秒",
+				"set": "套",
+				"squareFoot": "平方英尺",
+				"squareMetre": "平方米",
+				"tonne": "吨",
+				"yard": "码"
+			},
+			"systemChanged": "度量体系已更改",
+			"systemDescription": "开启公制或英制标准单位。数量和时间单位保持开启，您自定义的单位不受影响。",
+			"systemLabel": "标准单位",
+			"systemTitle": "度量体系",
+			"taken": "该代码或换算已存在。",
+			"title": "单位",
+			"to": "到"
+		},
+		"modules": {
+			"askAdmin": "请让管理员开启此模块。",
+			"description": "模块会把质量、设备维护等完整功能区添加到所有可使用者的侧边栏中。你仍可以在自己的侧边栏中隐藏某个模块。",
+			"settings": "设置",
+			"settingsDescription": "这些选项适用于此工作区的所有人。",
+			"settingsTitle": "{{app}}设置",
+			"title": "模块",
+			"turnOn": "为工作区开启"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "可计费",
+			"value": "可计费金额"
+		},
+		"budget": {
+			"amountFor": "{{kind}}（{{currency}}）",
+			"amountInvalid": "请输入 {{kind}} 的金额，例如 1250.00。",
+			"description": "设置总额，也可以按成本类别分别设置。将字段留空即可清除。",
+			"edit": "编辑预算",
+			"hours": "工时预算",
+			"hoursInvalid": "请以数字输入工时，例如 120。",
+			"meterLabel": "预算使用情况",
+			"none": "无预算",
+			"over": "{{percent}}%（超出预算）",
+			"overText": "超出预算：已使用预算的 {{percent}}%",
+			"save": "保存预算",
+			"saved": "预算已保存",
+			"saveError": "无法保存预算",
+			"title": "项目预算",
+			"total": "总计",
+			"used": "已使用 {{percent}}%",
+			"usedText": "已使用预算的 {{percent}}%"
+		},
+		"expenseForm": {
+			"amount": "金额（{{currency}}）",
+			"amountInvalid": "请输入大于零的金额，例如 42.50。",
+			"date": "日期",
+			"description": "提交后等待批准，批准后按其日期计入项目成本。",
+			"error": "无法提交费用",
+			"kind": "类别",
+			"project": "项目",
+			"projectPlaceholder": "选择项目",
+			"projectRequired": "请选择项目。",
+			"submit": "提交费用",
+			"submitted": "费用已提交",
+			"title": "添加费用",
+			"what": "用途是什么？",
+			"whatPlaceholder": "例如：替换轴承"
+		},
+		"expenses": {
+			"add": "添加费用",
+			"allStatuses": "所有状态",
+			"approve": "批准",
+			"approved": "费用已批准并计入项目成本",
+			"decideError": "无法更新费用",
+			"emptyDescription": "在项目上提交的费用会显示在这里。",
+			"emptyFiltered": "没有符合此筛选条件的费用。",
+			"emptyTitle": "暂无费用",
+			"everyone": "所有人",
+			"listLabel": "费用",
+			"mine": "我的",
+			"note": "备注（可选）",
+			"noteShown": "备注：{{note}}",
+			"reject": "驳回",
+			"rejectDescription": "此费用不会计入项目成本。提交人会看到您的备注。",
+			"rejected": "费用已驳回",
+			"rejectTitle": "驳回“{{description}}”？",
+			"scope": "谁的费用",
+			"statusFilter": "按状态筛选",
+			"void": "作废",
+			"voidDescription": "将添加一条冲销记录，把此费用从项目成本中扣回。原始记录仍保留在台账中。",
+			"voided": "费用已作废。已在项目成本中添加一条冲销记录。",
+			"voidTitle": "作废“{{description}}”？",
+			"withdraw": "撤回",
+			"withdrawn": "费用已撤回"
+		},
+		"expenseStatus": {
+			"approved": "已批准",
+			"rejected": "已驳回",
+			"submitted": "待审批",
+			"voided": "已作废",
+			"withdrawn": "已撤回"
+		},
+		"exports": {
+			"advanceLock": "锁定已导出的成本",
+			"detail": "明细（每项成本一行）",
+			"done": "导出文件已下载",
+			"emptyDescription": "您运行的导出及其执行人会显示在这里。",
+			"emptyTitle": "暂无导出记录",
+			"error": "无法导出成本",
+			"format": "格式",
+			"from": "开始日期",
+			"history": "历史导出",
+			"historyLabel": "历史导出",
+			"locked": "已锁定至 {{date}}",
+			"lockHint": "锁定会将锁定日期设为范围的结束日期，使已导出的成本不再变化。",
+			"lockHintCurrent": "成本已锁定至 {{date}}。锁定会将其移至范围的结束日期。",
+			"range": "{{from}} 至 {{to}}",
+			"rangeInvalid": "范围的结束日期不能早于开始日期。",
+			"rows_other": "{{count}} 行",
+			"run": "导出 CSV",
+			"summary": "汇总（按日期和类别）",
+			"to": "结束日期",
+			"ranBy": "{{name}}，{{date}}"
+		},
+		"formerMember": "前成员",
+		"hold": {
+			"badge": "已暂停",
+			"banner": "自 {{date}} 起暂停。",
+			"description": "已暂停的项目不接受新的工时。其他功能照常运行。",
+			"error": "无法更改暂停状态",
+			"held": "项目已暂停",
+			"hold": "暂停",
+			"isHeld": "自 {{date}} 起暂停",
+			"notHeld": "工作正在进行",
+			"noTime": "不接受新的工时。",
+			"noTimeAfter": "暂停期间，将拒绝新的计时器以及在暂停后结束的工时。",
+			"reasonPlaceholder": "为什么停止工作？（可选）",
+			"reasonShown": "原因：{{reason}}",
+			"resume": "恢复",
+			"resumed": "项目已恢复",
+			"timeRefused": "此项目已暂停，因此不接受新的工时。",
+			"title": "暂停",
+			"confirmDescription": "暂停期间，项目不再接受新的工时：计时器无法启动，结束时间晚于当前时刻的工时将被拒绝。任务、评论及其他功能均可照常使用。你可以随时恢复。",
+			"confirmTitle": "暂停{{name}}？",
+			"reasonOptional": "原因（可选）"
+		},
+		"kinds": {
+			"expense": "费用",
+			"labour": "人工",
+			"material": "材料"
+		},
+		"ledger": {
+			"emptyDescription": "已计价的工时和已批准的费用会显示在这里。",
+			"emptyTitle": "暂无成本",
+			"hint": "记录永不编辑。更正会添加一条冲销记录和一条新记录，从而保持历史完整。",
+			"hours": "{{hours}} 小时",
+			"next": "下一页",
+			"page": "第 {{from}}–{{to}} 条，共 {{total}} 条",
+			"previous": "上一页",
+			"reversal": "冲销",
+			"reversed": "已冲销",
+			"title": "成本台账"
+		},
+		"lock": {
+			"timeRefused": "该日已因成本核算而锁定，因此其工时无法更改。"
+		},
+		"lockWarnings": {
+			"pendingExpenses_other": "有 {{count}} 笔日期在 {{date}} 或之前的费用仍在等待处理。锁定后它们只能被驳回或撤回。",
+			"runningTimers_other": "有 {{count}} 个在 {{date}} 或之前启动的计时器仍在运行。停止后，其工时会保留但不计入成本。"
+		},
+		"noAccess": {
+			"description": "您的角色不包含成本权限。如有需要，请联系工作区管理员。",
+			"title": "无成本核算访问权限"
+		},
+		"project": {
+			"actual": "实际",
+			"back": "返回成本核算",
+			"billable": "可计费",
+			"budget": "预算",
+			"byKind": "按类别",
+			"byMonth": "按月",
+			"byPerson": "按人员",
+			"byTask": "按任务",
+			"hours": "工时",
+			"kind": "类别",
+			"month": "月份",
+			"noTask": "无任务",
+			"nothingYet": "暂无数据。",
+			"overview": "预算与实际",
+			"person": "人员",
+			"task": "任务",
+			"title": "成本：{{name}}",
+			"unavailableDescription": "此项目不存在，或您无权查看其成本。",
+			"unavailableTitle": "项目不可用",
+			"unpriced": "已记录的 {{hours}} 小时工时没有成本：可能是在成本核算关闭时记录的、当时没有生效的费率，或在已锁定的日期停止。",
+			"hiddenTask": "你无法查看的项目中的任务",
+			"hoursOfBudget": "{{hours}} / {{budget}} 小时",
+			"priceTime": "计算这些工时的成本",
+			"priceTimeDone": "已计算工时成本",
+			"priceTimeError": "无法计算工时成本。请重试。",
+			"priceTimeNone": "没有可计算成本的工时。请添加覆盖这些日期的费率，或将锁定日期提前。"
+		},
+		"projects": {
+			"actual": "实际",
+			"billable": "可计费",
+			"budget": "预算",
+			"caption": "项目及其预算和实际成本",
+			"emptyDescription": "您可以查看的项目及其成本会显示在这里。",
+			"emptyTitle": "暂无项目",
+			"project": "项目",
+			"used": "已使用"
+		},
+		"rateForm": {
+			"add": "添加费率",
+			"added": "费率已添加",
+			"addTitle": "添加费率",
+			"amount": "每小时（{{currency}}）",
+			"amountInvalid": "请输入每小时金额，例如 45.00。",
+			"appliesTo": "适用于",
+			"choose": "选择…",
+			"description": "自开始日期起生效的小时费率。费率变更时请添加新费率；过去的工作保留其当日的费率。",
+			"editTitle": "编辑费率",
+			"endBeforeStart": "结束日期不能早于开始日期。",
+			"error": "无法保存费率",
+			"from": "开始日期",
+			"kind": "费率",
+			"note": "备注（可选）",
+			"person": "人员",
+			"role": "角色",
+			"save": "保存",
+			"saved": "费率已保存",
+			"subjectRequired": "请选择费率适用的对象。",
+			"to": "截止日期（可选）",
+			"usedHint": "此费率已用于核算工作成本，因此其金额和开始日期保持不变。您可以设置结束日期，届时由较新的费率接替。"
+		},
+		"rateKinds": {
+			"bill": "计费费率",
+			"labour": "成本费率",
+			"machine": "机器费率",
+			"overhead": "间接费用费率"
+		},
+		"rates": {
+			"add": "添加费率",
+			"delete": "删除 {{name}} 的费率",
+			"deleted": "费率已删除",
+			"deleteDescription": "只能删除尚未用于核算任何工作的费率。",
+			"deleteError": "无法删除费率",
+			"deleteTitle": "删除此费率？",
+			"edit": "编辑 {{name}} 的费率",
+			"emptyDescription": "添加工作区默认费率，或按角色、人员设置费率。此后记录的工时将被核算成本。",
+			"emptyTitle": "暂无费率",
+			"from": "自 {{from}} 起",
+			"listLabel": "费率",
+			"perHour": "{{amount}} / 小时",
+			"precedence": "工时按工作当日生效的费率核算：优先使用人员费率，其次是其角色的费率，最后是工作区默认费率。",
+			"range": "{{from}} 至 {{to}}",
+			"subject": "{{type}}：{{name}}",
+			"used": "使用中"
+		},
+		"rateSubjects": {
+			"default": "工作区默认",
+			"member": "人员",
+			"role": "角色",
+			"workCenter": "工作中心"
+		},
+		"settings": {
+			"currency": "币种",
+			"currencyHint": "三个字母的代码，例如 USD 或 CNY。记录成本后将无法更改。",
+			"currencyLocked": "成本已按此币种记录，因此无法更改。",
+			"defaultBillable": "新工时默认可计费",
+			"defaultBillableHint": "每条记录仍可单独更改。",
+			"description": "成本所用的币种、新工时是否可计费，以及锁定日期。",
+			"lockClear": "清除",
+			"lockCleared": "锁定日期已清除",
+			"lockDate": "锁定日期",
+			"lockDateCurrent": "日期在 {{date}} 及之前的成本已锁定。",
+			"lockDateHint": "锁定日期当天及之前的工时和费用将无法更改。计时器仍可停止。",
+			"lockDateNone": "无锁定日期：任何日期的成本都可以更改。",
+			"lockPreview_other": "截至 {{date}} 的 {{count}} 条成本记录将被锁定。",
+			"lockSave": "设置锁定日期",
+			"lockSaved": "成本已锁定至 {{date}}",
+			"save": "保存",
+			"saved": "成本核算设置已保存",
+			"saveError": "无法保存成本核算设置",
+			"title": "成本核算",
+			"turnOnFirst": "请先开启成本核算，再更改其设置。"
+		},
+		"states": {
+			"loadError": "无法加载。",
+			"loading": "正在加载成本",
+			"loadingShort": "…",
+			"retry": "重试"
+		},
+		"tabs": {
+			"expenses": "费用",
+			"exports": "导出",
+			"projects": "项目",
+			"rates": "费率",
+			"label": "成本核算分区",
+			"settings": "设置"
+		},
+		"task": {
+			"aria": "成本：{{total}}",
+			"hours": "工时",
+			"label": "成本",
+			"ownAndSubtasks_other": "此任务 {{own}}，其余在 {{count}} 个子任务上。",
+			"unavailable": "不可用"
+		},
+		"title": "成本核算"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "停用",
+			"edit": "编辑",
+			"newPin": "新 PIN",
+			"newPinFor": "为 {{name}} 设置新 PIN",
+			"reactivate": "重新启用",
+			"remove": "移除"
+		},
+		"dialog": {
+			"add": "添加操作员",
+			"addDescription": "他们会获得一个用于此工作区共享设备的 PIN，无需电子邮件地址、密码或其他登录方式。",
+			"addTitle": "添加车间操作员",
+			"badge": "工牌代码（可选）",
+			"badgeHint": "扫描工牌会在锁屏上选中该操作员，但仍需输入其 PIN。",
+			"badgePlaceholder": "扫描或输入工牌代码",
+			"badgeReplacePlaceholder": "扫描或输入新的工牌代码",
+			"badgeTaken": "此工作区中已有人使用此工牌。",
+			"editDescription": "更改其姓名、角色或工牌。其 PIN 保持不变。",
+			"editTitle": "编辑车间操作员",
+			"forgetBadge": "解除工牌",
+			"name": "姓名",
+			"namePlaceholder": "锁屏上显示的姓名",
+			"nameTaken": "此工作区中已有人使用此姓名。",
+			"role": "角色",
+			"roleHint": "共享设备会将所有角色限制为日常工作。操作员不能成为所有者或管理员。",
+			"save": "保存"
+		},
+		"list": {
+			"add": "添加操作员",
+			"added": "添加于 {{date}}",
+			"badgeSet": "已设置工牌",
+			"description": "没有电子邮件地址、只在此工作区共享设备上工作的人员。他们使用您提供的 PIN 解锁设备，无法在其他任何地方登录。",
+			"emptyDescription": "添加没有电子邮件地址的人员。他们只会获得共享设备的 PIN。",
+			"emptyTitle": "暂无车间操作员",
+			"loadError": "无法加载车间操作员。",
+			"noBadge": "无工牌",
+			"offNote": "共享设备已关闭，在您开启之前，操作员无法解锁任何设备。",
+			"title": "车间操作员"
+		},
+		"pin": {
+			"description": "{{name}} 的 PIN。",
+			"done": "完成",
+			"label": "PIN",
+			"step1": "请当面将 PIN 交给操作员。",
+			"step2": "在共享设备上，选择自己的姓名或扫描工牌，然后输入 PIN。",
+			"title": "操作员 PIN",
+			"warning": "PIN 仅显示这一次。如果丢失，请为操作员设置新的 PIN。"
+		},
+		"pinConfirm": {
+			"confirm": "生成新 PIN",
+			"description": "旧 PIN 将失效，已解锁的设备都会被锁定。",
+			"title": "为 {{name}} 设置新 PIN？"
+		},
+		"removeConfirm": {
+			"confirm": "移除操作员",
+			"description": "他们将离开工作区，已解锁的设备都会被锁定。其任务、评论和工时仍保留其姓名。此操作无法撤销。",
+			"title": "移除 {{name}}？"
+		},
+		"status": {
+			"active": "活跃",
+			"deactivated": "已停用"
+		},
+		"toast": {
+			"deactivated": "操作员已停用",
+			"error": "无法保存更改。请重试。",
+			"reactivated": "操作员已重新启用",
+			"removed": "操作员已移除",
+			"saved": "操作员已保存"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "提出工单",
+			"report": "报告问题",
+			"scoreboard": "计分板"
+		},
+		"common": {
+			"cancel": "取消",
+			"delete": "删除",
+			"edit": "编辑",
+			"errorTitle": "无法加载",
+			"hours_other": "{{count}} 小时",
+			"hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
+			"loading": "正在加载维护数据",
+			"minutes_other": "{{count}} 分钟",
+			"no": "否",
+			"noAccess": "您无权访问此工作区的设备维护。请联系管理员获取权限。",
+			"none": "无",
+			"retry": "重试",
+			"save": "保存",
+			"yes": "是",
+			"actionsFor": "{{name}}的操作",
+			"activate": "启用",
+			"clearFilters": "清除筛选",
+			"deactivate": "停用",
+			"deleteTitle": "删除{{name}}？",
+			"noAccessTitle": "无权访问设备维护"
+		},
+		"detail": {
+			"actualEnd": "实际结束",
+			"actualFailureMode": "实际故障模式",
+			"actualStart": "实际开始",
+			"alsoDown": "同时停机",
+			"asset": "资产",
+			"assignee": "负责人",
+			"backToOrders": "工单",
+			"backToPlans": "预防性维护计划",
+			"backToWorkCenters": "工作中心",
+			"closedHint": "此工单已关闭。在其任务重新打开之前，只能更改实际时间和故障模式。",
+			"delete": "删除工单",
+			"deleted": "工单 {{number}} 已删除",
+			"deleteDescription": "维护详情将被删除。任务仍保留在其项目中；如果工作也不再需要，请在项目中删除。因该工单而停机的工作中心将恢复运行。",
+			"deleteError": "无法删除工单。请重试。",
+			"deleteTitle": "删除工单 {{number}}？",
+			"edit": "编辑",
+			"editActuals": "编辑实际值",
+			"editActualsTitle": "编辑实际时间",
+			"editDescription": "标题、负责人、截止日期和状态在工单的任务中维护。",
+			"editTitle": "编辑工单",
+			"fromPlan": "来自预防性维护计划，到期 {{date}}",
+			"impact": "影响",
+			"openTask": "打开任务",
+			"orderMissingDescription": "它可能已被删除，或位于您无法查看的项目中。",
+			"orderMissingTitle": "未找到工单",
+			"planMissingDescription": "它可能已被删除，或位于您无法查看的项目中。",
+			"planMissingTitle": "未找到计划",
+			"plannedEnd": "计划结束",
+			"plannedStart": "计划开始",
+			"saved": "工单已保存",
+			"saveError": "无法保存工单。请重试。",
+			"severity": "严重程度",
+			"source": "来源",
+			"status": "状态",
+			"suspectedFailureMode": "疑似故障模式",
+			"workCenter": "工作中心",
+			"workCenterMissingDescription": "它可能已被删除。",
+			"workCenterMissingTitle": "未找到工作中心",
+			"column": "列",
+			"dueDate": "截止日期",
+			"failure": "故障",
+			"movedTo": "已移至{{column}}",
+			"progress": "进度",
+			"properties": "属性",
+			"statusError": "无法更改状态，请重试。",
+			"statusLoadError": "无法加载工单的状态。",
+			"steps": {
+				"cancel": "取消工单",
+				"complete": "标记为完成",
+				"reopen": "重新打开",
+				"start": "开始作业"
+			},
+			"times": "时间",
+			"description": "描述",
+			"setDate": "设置日期",
+			"task": "任务"
+		},
+		"failureModes": {
+			"add": "添加",
+			"deleted": "已删除 {{name}}",
+			"deleteError": "无法删除故障模式。请重试。",
+			"emptyDescription": "故障模式记录故障原因，使 KPI 能显示最常见的故障。",
+			"emptyTitle": "暂无故障模式",
+			"inactive": "未启用",
+			"newLabel": "新故障模式",
+			"placeholder": "例如：轴承磨损",
+			"saveError": "无法保存故障模式。请重试。",
+			"type": "类型",
+			"deleteDescription": "只有未被任何工单记录的故障模式才能删除。正在使用的将保留，请改为停用。"
+		},
+		"failureModeType": {
+			"maintenance": "维护",
+			"operations": "运营",
+			"other": "其他",
+			"quality": "质量"
+		},
+		"frequency": {
+			"daily": "每天",
+			"monthly": "每月",
+			"quarterly": "每季度",
+			"weekly": "每周",
+			"yearly": "每年"
+		},
+		"impact": {
+			"down": "停机",
+			"impact": "带影响运行",
+			"none": "无影响",
+			"planned": "计划停机"
+		},
+		"import": {
+			"check": "检查文件",
+			"description": "请先检查文件；在导入之前不会保存任何内容。各行按名称与现有工作中心匹配；所有行要么全部导入，要么全部不导入。",
+			"done": "已导入：新增 {{created}} 个，更新 {{updated}} 个",
+			"error": "无法读取文件。请重试。",
+			"file": "CSV 文件",
+			"preview": "准备就绪：新增 {{created}} 个，更新 {{updated}} 个。",
+			"problems": "请修正以下行后重新检查：",
+			"row": "第 {{row}} 行：{{message}}",
+			"run": "导入",
+			"title": "导入工作中心",
+			"tooBig": "文件大于 1 MB。",
+			"columns": "列：{{columns}}。多个工序用 | 分隔。",
+			"ignoredColumns": "以下列无法匹配任何字段，不会被导入：{{columns}}。",
+			"ignoredTitle": "部分列将被跳过"
+		},
+		"kpis": {
+			"downNow": "停机的工作中心",
+			"dueSoon": "本周到期",
+			"dueToday": "今天到期",
+			"failureModes": "故障模式",
+			"failures": "故障",
+			"footnote": "停机时间是影响为“停机”的工单使工作中心停止运行的时长；重叠的工单只计一次。维修时间从开始工作（或提出工单）算起，到完成为止。平均故障间隔时间需要生产工时才能计算，目前尚未显示。",
+			"from": "开始日期",
+			"mttr": "平均修复时间（MTTR）",
+			"noFailureModes": "此期间未记录故障模式。",
+			"noFailures": "此期间没有故障。",
+			"openOrders": "未完成工单",
+			"overdue": "已逾期",
+			"period": "{{from}} 至 {{to}}",
+			"periodColumn": "期间",
+			"previous": "之前：{{value}}",
+			"repairs": "维修",
+			"to": "结束日期",
+			"trend": "故障趋势",
+			"worstAssets": "故障最多的资产",
+			"worstWorkCenters": "故障最多的工作中心",
+			"allWorkCenters": "所有工作中心",
+			"downtime": "停机时间",
+			"noDowntime": "此期间没有停机。",
+			"worstDowntime": "停机时间最长的工作中心"
+		},
+		"orderForm": {
+			"asset": "资产",
+			"chooseProject": "选择项目",
+			"description": "在您选择的项目中创建一个包含维护详情的任务。",
+			"details": "详情",
+			"downNeedsTarget": "请选择停机的工作中心或资产。",
+			"impact": "影响",
+			"pickProject": "请选择工单所属的项目。",
+			"priority": "优先级",
+			"priorityAuto": "自动（停机时为紧急）",
+			"project": "项目",
+			"raised": "工单 {{number}} 已提出",
+			"saveError": "无法提出工单。请重试。",
+			"submit": "提出工单",
+			"suspectedFailureMode": "疑似故障模式",
+			"title": "提出维护工单",
+			"what": "出了什么问题？",
+			"whatPlaceholder": "例如：压力机液压泄漏",
+			"workCenter": "工作中心"
+		},
+		"orders": {
+			"anySource": "所有来源",
+			"emptyDescription": "在需要维修时提出工单，或由预防性维护计划自动创建。",
+			"emptyTitle": "没有未完成的工单",
+			"filterActive": "进行中",
+			"filterAll": "全部",
+			"filterClosed": "已关闭",
+			"fromFloor": "来自车间",
+			"noMatchDescription": "请尝试其他搜索或筛选条件。",
+			"noMatchTitle": "没有匹配的工单",
+			"search": "搜索工单",
+			"sourceFilter": "来源",
+			"statusFilter": "状态",
+			"truncated": "仅显示最新的工单。缩小搜索范围以查看较早的工单。",
+			"unassigned": "未分配",
+			"mine": "分配给我",
+			"overdue": "已逾期"
+		},
+		"permissions": {
+			"maintenance": "设备维护",
+			"workCenter": "设备维护：工作中心"
+		},
+		"planForm": {
+			"addTitle": "添加预防性维护计划",
+			"assignee": "负责人",
+			"checklist": "检查清单",
+			"created": "计划已创建",
+			"description": "在您选择的项目中为每个到期日创建一个工单，同一日期绝不会重复创建。",
+			"editTitle": "编辑预防性维护计划",
+			"estimatedMinutes": "预计分钟数",
+			"frequency": "重复",
+			"interval": "每",
+			"leadDays": "提前天数",
+			"name": "名称",
+			"namePlaceholder": "例如：为压力机轴承加注润滑脂",
+			"offlineNeedsDuration": "请添加预计分钟数，以便让工作中心停机。",
+			"parts": "零件",
+			"partsPlaceholder": "每行一个零件",
+			"pickProject": "请选择工单所属的项目。",
+			"procedure": "操作步骤",
+			"project": "项目",
+			"saved": "计划已保存",
+			"saveError": "无法保存计划。请重试。",
+			"skipNonWorkingDays": "避开非工作日",
+			"startDate": "首次到期日",
+			"startHint": "首次到期日留空则从今天起间隔一个周期开始。提前天数会让工单提前相应天数创建。",
+			"takesOffline": "让工作中心停机",
+			"weekdays": "在这些日期",
+			"nextDueDate": "下次到期日",
+			"nextDueHint": "更改它会移动计划时间表，之后的日期将以此为准顺延。"
+		},
+		"plans": {
+			"activeFilter": "显示",
+			"add": "添加计划",
+			"deleted": "已删除 {{name}}",
+			"deleteDescription": "该计划将停止创建工单。已创建的工单会保留。",
+			"deleteError": "无法删除计划。请重试。",
+			"deleteTitle": "删除 {{name}}？",
+			"emptyDescription": "计划按时间表在每个到期日创建一次维护工单，确保日常保养不会遗漏。",
+			"emptyTitle": "暂无预防性维护计划",
+			"everyDays_other": "每 {{count}} 天",
+			"everyMonths_other": "每 {{count}} 个月",
+			"everyQuarters_other": "每 {{count}} 个季度",
+			"everyWeeks_other": "每 {{count}} 周",
+			"everyYears_other": "每 {{count}} 年",
+			"filterActive": "进行中",
+			"filterPaused": "已暂停",
+			"generated_other": "已创建 {{count}} 个工单",
+			"generateError": "无法创建工单。请重试。",
+			"generateNow": "立即创建到期工单",
+			"next": "下一个工单到期日",
+			"nextDue": "下次：{{date}}",
+			"noOrdersYet": "暂无工单。",
+			"noProject": "无项目",
+			"nothingDue": "暂无到期项",
+			"pause": "暂停",
+			"paused": "已暂停",
+			"pausedToast": "计划已暂停",
+			"recentOrders": "来自此计划的工单",
+			"resume": "恢复",
+			"resumed": "计划已恢复。暂停期间错过的周期将被跳过。",
+			"dueOn": "{{date}} 到期",
+			"filterAllPlans": "所有计划",
+			"noMatchTitle": "没有匹配的计划",
+			"noProcedure": "尚未编写作业规程。",
+			"search": "搜索计划"
+		},
+		"priority": {
+			"high": "高",
+			"low": "低",
+			"medium": "中",
+			"none": "无优先级",
+			"urgent": "紧急"
+		},
+		"processes": {
+			"add": "添加工序",
+			"addTitle": "添加工序",
+			"bySupplier": "由供应商执行",
+			"deleted": "已删除 {{name}}",
+			"deleteError": "无法删除工序。请重试。",
+			"editTitle": "编辑工序",
+			"emptyDescription": "工序描述了工作中心可以执行的工作类型。",
+			"emptyTitle": "暂无工序",
+			"formDescription": "一种工作类型，以及可以执行它的工作中心。",
+			"inactive": "未启用",
+			"name": "名称",
+			"noWorkCenters": "暂无启用的工作中心。",
+			"outsideHint": "外协工序由供应商完成，不在任何工作中心上运行。",
+			"saved": "工序已保存",
+			"saveError": "无法保存工序。请重试。",
+			"type": "类型",
+			"workCenterCount_other": "{{count}} 个工作中心",
+			"workCenters": "可执行的工作中心",
+			"deleteDescription": "执行该工序的工作中心将从其列表中移除该工序。此操作无法撤销。"
+		},
+		"processType": {
+			"assembly": "装配",
+			"inspection": "检验",
+			"outside": "外协（供应商）",
+			"process": "加工"
+		},
+		"request": {
+			"another": "报告其他问题",
+			"downNo": "否，仍在运行",
+			"downYes": "是，已停机",
+			"error": "无法发送报告。请重试。",
+			"isDown": "是否已停机？",
+			"noAccessDescription": "请联系管理员获取提出维护工单的权限。",
+			"noAccessTitle": "您无法在此报告问题",
+			"offDescription": "管理员可以在设备维护设置中选择一个项目来开启它。",
+			"offTitle": "车间报告已关闭",
+			"send": "发送报告",
+			"sentDescription": "维护部门已收到您的报告。",
+			"sentDown": "维护部门已收到您的报告，该工作中心显示为停机。",
+			"sentTitle": "已报告为 {{number}}",
+			"title": "报告问题",
+			"view": "查看工单",
+			"what": "出了什么问题？",
+			"where": "在哪里？",
+			"intro": "告诉维护人员出了什么问题，他们会立即看到。",
+			"optional": "可选详情"
+		},
+		"scoreboard": {
+			"alert": "需要关注",
+			"downSince": "自 {{time}} 起停机",
+			"emptyDescription": "添加启用的工作中心后会显示在这里。",
+			"emptyTitle": "没有可显示的工作中心",
+			"good": "正常",
+			"lastDone": "最近完成：{{number}}，{{time}}，{{name}}",
+			"nothingDone": "尚无已完成项",
+			"title": "维护计分板",
+			"unplanned": "故障停机（30 天）",
+			"updated": "更新于 {{time}}",
+			"exitFullScreen": "退出全屏",
+			"fullScreen": "全屏",
+			"lastDoneNoName": "最近完成：{{number}}，{{time}}"
+		},
+		"settings": {
+			"requestProject": "车间报告所属项目",
+			"requestProjectHint": "车间报告的问题会成为此项目中的工单。选择“无”可关闭车间报告。",
+			"requestsOff": "车间报告已关闭",
+			"requestsOffOption": "无（关闭车间报告）",
+			"requestsOn": "车间报告将进入此项目",
+			"saveError": "无法保存设置。请重试。",
+			"floorLinkHint": "将此页面分享给车间人员：",
+			"floorReports": "车间报告",
+			"floorReportsOff": "关闭",
+			"floorReportsOn": "开启"
+		},
+		"severity": {
+			"oem_required": "需要制造商处理",
+			"operator_performed": "操作员可自行修复",
+			"preventive": "预防性",
+			"support_required": "需要维护人员"
+		},
+		"source": {
+			"quality": "来自质量",
+			"reactive": "故障维修",
+			"scheduled": "预防性"
+		},
+		"status": {
+			"assigned": "已分配",
+			"cancelled": "已取消",
+			"completed": "已完成",
+			"in_progress": "进行中",
+			"open": "未处理"
+		},
+		"summary": {
+			"mttr": "平均修复时间（90 天）",
+			"next": "下一个预防性维护工单",
+			"noOpenOrders": "没有未完成的工单。",
+			"openOrders": "未完成工单",
+			"loadError": "无法加载此资产的维护信息。",
+			"title": "设备维护",
+			"closedOrders": "最近关闭的工单",
+			"downtime": "停机时间（90 天）"
+		},
+		"tabs": {
+			"failureModes": "故障模式",
+			"kpis": "KPI",
+			"orders": "工单",
+			"plans": "预防性维护计划",
+			"processes": "工序",
+			"settings": "设置",
+			"workCenters": "工作中心",
+			"label": "设备维护分区"
+		},
+		"timeUnit": {
+			"hours": "小时",
+			"minutes": "分钟"
+		},
+		"title": "设备维护",
+		"workCenters": {
+			"activated": "{{name}} 已重新启用",
+			"activeFilter": "显示",
+			"add": "添加工作中心",
+			"added": "工作中心已添加",
+			"addTitle": "添加工作中心",
+			"alwaysOn": "全天候运行",
+			"alwaysOnBadge": "全天候",
+			"deactivated": "已停用 {{name}}",
+			"deleted": "已删除 {{name}}",
+			"deleteError": "无法删除工作中心。请重试。",
+			"department": "部门",
+			"down": "停机",
+			"editTitle": "编辑工作中心",
+			"emptyDescription": "添加执行工作的机器和单元，或从 CSV 文件导入。",
+			"emptyTitle": "暂无工作中心",
+			"export": "导出 CSV",
+			"exportError": "无法导出工作中心。请重试。",
+			"filterActive": "启用",
+			"filterAll": "全部",
+			"filterInactive": "未启用",
+			"formDescription": "执行工作的地方：一台机器、一个单元或一条产线。费率在成本核算中维护。",
+			"import": "导入 CSV",
+			"inactive": "未启用",
+			"inUse": "{{name}} 仍在使用中",
+			"inUseDescription": "被 {{references}} 使用。请改为停用。",
+			"machine": "机器（资产）",
+			"machineHint": "此工作中心对应的资产。每个资产只能有一个工作中心。",
+			"name": "名称",
+			"noMatchDescription": "请尝试其他搜索或筛选条件。",
+			"noMatchTitle": "没有匹配的工作中心",
+			"noProcesses": "暂无工序。请在“工序”选项卡中添加。",
+			"notes": "备注",
+			"processes": "可执行的工序",
+			"refOrders_other": "{{count}} 个工单",
+			"refPlans_other": "{{count}} 个计划",
+			"refProcesses_other": "{{count}} 个工序",
+			"saved": "工作中心已保存",
+			"saveError": "无法保存工作中心。请重试。",
+			"search": "搜索工作中心",
+			"timeUnit": "默认时间单位",
+			"up": "运行中",
+			"deleteDescription": "只有未被任何工单或计划使用的工作中心才能删除。正在使用的将保留，请改为停用。",
+			"refRoutings_other": "{{count}} 条工艺路线"
+		},
+		"task": {
+			"loadError": "无法加载维护工单。",
+			"title": "维护工单"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "提出了维护工单",
+				"orderDeleted": "删除了维护工单",
+				"orderStatusChanged": "更改了维护工单的状态",
+				"orderUpdated": "更改了维护工单"
+			},
+			"categories": {
+				"maintenance": "设备维护"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "沟通",
+			"containment": "遏制",
+			"correction": "纠正",
+			"corrective": "纠正措施",
+			"preventive": "预防措施",
+			"root_cause": "根本原因",
+			"verification": "验证"
+		},
+		"actions": {
+			"add": "添加措施",
+			"done": "已完成",
+			"due": "{{date}} 到期",
+			"empty": "暂无措施。请先添加遏制措施，然后添加纠正、根本原因和纠正措施。",
+			"kind": "类型",
+			"kindAll": "任意类型",
+			"kindFilter": "类型",
+			"kindOf": "{{title}} 的类型",
+			"listEmptyDescription": "措施是 NCR 任务的子任务，分为遏制、纠正、纠正措施或预防措施等类型。",
+			"listEmptyTitle": "这里没有措施",
+			"newTitle": "新措施",
+			"open": "未完成",
+			"remove": "从措施中移除 {{title}}",
+			"stateDone": "已完成",
+			"stateFilter": "状态",
+			"stateOpen": "未完成",
+			"title": "措施",
+			"titlePlaceholder": "需要做什么",
+			"overdue": "自 {{date}} 起逾期",
+			"stateAll": "所有措施",
+			"assigneeAll": "所有人",
+			"assigneeFilter": "负责人",
+			"assigneeMe": "分配给我",
+			"cancelled": "已取消",
+			"noOwner": "无负责人"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "记录了量具校准",
+				"dispositionSet": "为 NCR 设置了处置",
+				"inspectionAmended": "更正了已完成的检验",
+				"inspectionCompleted": "完成了检验",
+				"issueClosed": "关闭了 NCR",
+				"issueCreated": "打开了 NCR",
+				"issueDeleted": "删除了 NCR",
+				"issueReopened": "重新打开了 NCR",
+				"settingsChanged": "修改了质量设置"
+			},
+			"categories": {
+				"inspection": "检验",
+				"quality": "质量"
+			}
+		},
+		"calibration": {
+			"addReading": "添加读数",
+			"asFound": "校准前",
+			"asLeft": "校准后",
+			"dateInvalid": "请输入有效的日期和时间。",
+			"description": "记录按原样保存。如需更正，请再记录一条。",
+			"humidity": "湿度（%）",
+			"lab": "外部实验室",
+			"labPlaceholder": "如由您自行校准，请留空",
+			"nominal": "标称值",
+			"note": "备注",
+			"numberInvalid": "读数、温度和湿度必须是数字。",
+			"point": "测量点",
+			"readings": "读数",
+			"result": "结果",
+			"save": "记录",
+			"standard": "所用标准器",
+			"temperature": "温度（°C）",
+			"title": "记录校准",
+			"unit": "单位",
+			"when": "校准日期",
+			"readingNumber": "读数 {{number}}",
+			"removeReadingNumber": "删除读数 {{number}}"
+		},
+		"calibrationResult": {
+			"fail": "不合格",
+			"pass": "合格"
+		},
+		"close": {
+			"beforeClosing": "关闭前",
+			"blocks": "关闭前必须完成。",
+			"noLines": "未记录受影响的物料。",
+			"noVerification": "此工作区要求在关闭 NCR 之前完成验证措施。",
+			"openActions": "部分措施仍未完成。",
+			"openVerification": "验证措施尚未完成。",
+			"pendingLines": "每一条受影响物料明细都需要处置。",
+			"warns": "确认后仍可关闭。"
+		},
+		"containment": {
+			"contained": "已遏制",
+			"not_needed": "无需遏制",
+			"uncontained": "未遏制"
+		},
+		"dashboard": {
+			"age0to7": "7 天以内",
+			"age31to90": "31 到 90 天",
+			"age8to30": "8 到 30 天",
+			"age90plus": "超过 90 天",
+			"ageing": "按时长统计的未关闭 NCR",
+			"bySeverity": "按严重程度统计的未关闭 NCR",
+			"bySource": "按来源统计的未关闭 NCR",
+			"byType": "按类型统计的未关闭 NCR",
+			"closed": "已关闭",
+			"closed30": "30 天内关闭",
+			"daysToClose": "平均关闭天数",
+			"emptyDescription": "打开 NCR 后，数据会显示在这里。",
+			"emptyTitle": "暂无 NCR",
+			"gauges": "按状态统计的量具",
+			"inspectionFailRate": "检验不合格（30 天）",
+			"none": "暂无数据。",
+			"open": "未关闭 NCR",
+			"opened": "已打开",
+			"weekly": "每周打开和关闭数",
+			"count": "NCR 数量",
+			"inspectionsDetail": "{{completed}} 次中 {{failed}} 次不合格",
+			"weekOf": "{{date}} 当周",
+			"overdueActions": "逾期措施",
+			"uncontained": "未遏制"
+		},
+		"disposition": {
+			"concession": "让步接收",
+			"pending": "未决定",
+			"repair": "返修",
+			"return_to_customer": "退回客户",
+			"return_to_supplier": "退回供应商",
+			"rework": "返工",
+			"scrap": "报废",
+			"use_as_is": "照常使用"
+		},
+		"fields": {
+			"noType": "无类型",
+			"quantity": "受影响数量",
+			"severity": "严重程度",
+			"source": "来源",
+			"title": "NCR 详情",
+			"type": "类型",
+			"containment": "遏制措施",
+			"openTask": "打开 NCR 的任务",
+			"task": "任务",
+			"assignees": "负责人",
+			"dueDate": "截止日期",
+			"noDate": "无日期",
+			"priority": "优先级",
+			"status": "任务状态"
+		},
+		"form": {
+			"create": "打开 NCR",
+			"description": "详情",
+			"newDescription": "在您选择的项目中创建任务，并将 NCR 附加到该任务。",
+			"newTitle": "新建 NCR",
+			"onTaskDescription": "将 NCR 附加到此任务。",
+			"project": "项目",
+			"projectPlaceholder": "选择项目",
+			"quantityInvalid": "请输入零或更大的数量。",
+			"title": "问题是什么",
+			"titlePlaceholder": "例如：批次 2417 的孔径超出公差",
+			"actionTitle": "{{kind}}：{{title}}",
+			"material": "受影响物料（可选）",
+			"more": "所需措施",
+			"moreHint": "会为每项措施创建一个子任务。之后还可以继续添加。"
+		},
+		"gauge": {
+			"back": "所有量具",
+			"intervalInvalid": "请输入 1 到 3650 之间的整数天数。",
+			"lastCalibrated": "最近校准于 {{date}}",
+			"make": "设为量具",
+			"neverCalibrated": "从未校准",
+			"noRecords": "尚无校准记录。",
+			"notGaugeDescription": "此资产尚未跟踪校准，或您无权查看。",
+			"notGaugeTitle": "不是量具",
+			"record": "记录校准",
+			"records": "校准记录",
+			"remove": "停止跟踪校准",
+			"removeDescription": "资产会保留，校准记录也会保留。重新设为量具后记录将恢复。",
+			"removeTitle": "停止跟踪 {{number}}？",
+			"role": "用途",
+			"settings": "量具设置",
+			"standardUsed": "标准器：{{standard}}",
+			"asset": "资产",
+			"days": "天",
+			"humidityValue": "湿度 {{value}}%",
+			"intervalShort": "周期",
+			"lastCalibratedLabel": "最近校准",
+			"nextDue": "下次到期",
+			"noOwner": "无负责人",
+			"openAsset": "在资产与位置中打开",
+			"ownerLabel": "负责人",
+			"removeConfirm": "停止跟踪",
+			"status": "状态",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "校准任务",
+			"files": "证书和文件",
+			"location": "位置",
+			"retiredDescription": "它不能用于检验。如需恢复使用，请在“资产与位置”中打开它的页面进行操作。",
+			"retiredTitle": "此量具已报废"
+		},
+		"gaugeGate": {
+			"block": "阻止测量",
+			"warn": "警告并要求确认"
+		},
+		"gaugeRole": {
+			"master": "主标准器",
+			"working": "工作量具"
+		},
+		"gauges": {
+			"add": "添加量具",
+			"addDescription": "从“资产和位置”中选择一个资产。它保留其名称和代码，并获得一个量具编号。",
+			"addTitle": "添加量具",
+			"asset": "资产",
+			"assetPlaceholder": "选择资产",
+			"dueOn": "{{date}} 到期",
+			"emptyDescription": "将“资产和位置”中的测量仪器设为量具，即可跟踪其校准。",
+			"emptyFilteredDescription": "请尝试其他状态或搜索词。",
+			"emptyFilteredTitle": "没有匹配的量具",
+			"emptyTitle": "暂无量具",
+			"noDueDate": "无到期日",
+			"search": "搜索量具",
+			"statusFilter": "校准状态",
+			"noAssets": "暂无可选的资产。",
+			"openAssets": "请在“资产与位置”中添加",
+			"statusAll": "所有状态",
+			"intervalDays": "校准周期（天）",
+			"inUse": "在用",
+			"ownerHint": "会收到校准任务和提醒。",
+			"retired": "已报废（{{count}}）",
+			"retiredBadge": "已报废",
+			"useFilter": "在用或已报废"
+		},
+		"gaugeStatus": {
+			"due_soon": "即将到期",
+			"failed": "不合格",
+			"in_calibration": "已校准",
+			"overdue": "已逾期",
+			"pending": "从未校准"
+		},
+		"issue": {
+			"back": "所有 NCR",
+			"close": "关闭 NCR",
+			"closed": "已关闭",
+			"closedBy": "由 {{name}} 于 {{date}} 关闭",
+			"deleteDescription": "NCR 记录将被删除，其任务保留。仅当尚未做出任何决定且没有关联或措施时才能删除。其编号不会再次使用。",
+			"deleteTitle": "删除 {{number}}？",
+			"notFoundDescription": "它已被删除，或属于您无法查看的项目。",
+			"notFoundTitle": "未找到 NCR",
+			"open": "未关闭",
+			"openedBy": "由 {{name}} 于 {{date}} 打开",
+			"reopen": "重新打开",
+			"deleteAction": "删除 NCR",
+			"descriptionTitle": "事情经过"
+		},
+		"issues": {
+			"emptyDescription": "不合格报告（NCR）记录零件、产品或工序存在的问题，以及对此所做的决定。",
+			"emptyFilteredDescription": "请尝试其他筛选条件或搜索词。",
+			"emptyFilteredTitle": "没有匹配的 NCR",
+			"emptyTitle": "暂无 NCR",
+			"loadMore": "显示更多",
+			"new": "新建 NCR",
+			"pendingLines_other": "{{count}} 条明细未决定",
+			"search": "按编号或标题搜索 NCR",
+			"severityAll": "任意严重程度",
+			"severityFilter": "严重程度",
+			"statusClosed": "已关闭",
+			"statusFilter": "状态",
+			"statusOpen": "未关闭",
+			"statusAll": "所有 NCR",
+			"containmentAll": "任意遏制状态",
+			"containmentFilter": "遏制措施",
+			"dueOn": "{{date}} 到期",
+			"lateSince": "自 {{date}} 起逾期",
+			"projectAll": "任意项目",
+			"projectFilter": "项目",
+			"sourceAll": "任意来源",
+			"sourceFilter": "来源",
+			"typeAll": "任意类型",
+			"typeFilter": "类型"
+		},
+		"lines": {
+			"add": "添加",
+			"decidedBy": "由 {{name}} 于 {{date}} 决定",
+			"description": "受影响对象",
+			"descriptionPlaceholder": "零件、图纸或批次",
+			"disposition": "{{line}} 的处置",
+			"empty": "暂无受影响物料。",
+			"lot": "批次或序列号",
+			"lotValue": "批次 {{lot}}",
+			"quantity": "数量",
+			"quantityValue": "数量 {{quantity}}",
+			"remove": "移除 {{line}}",
+			"title": "受影响物料",
+			"addAction": "添加物料",
+			"addTitle": "添加受影响物料",
+			"changeItem": "更换物料",
+			"chooseItem": "选择物料",
+			"clearItem": "清除物料",
+			"edit": "编辑 {{line}}",
+			"editTitle": "编辑受影响物料",
+			"note": "备注",
+			"notePlaceholder": "存放位置，或作出此决定的原因",
+			"openItem": "打开物料 {{item}}",
+			"save": "保存"
+		},
+		"links": {
+			"add": "关联",
+			"asset": "资产",
+			"empty": "尚未关联任何其他内容。",
+			"hidden": "您无法查看的内容",
+			"missing": "已不可用",
+			"project": "项目",
+			"referenceKind": "引用类型",
+			"referencePlaceholder": "编号或名称",
+			"referenceText": "引用",
+			"remove": "移除与 {{target}} 的关联",
+			"targetType": "关联到",
+			"title": "关联",
+			"addAction": "添加关联",
+			"addTitle": "添加关联"
+		},
+		"linkTarget": {
+			"asset": "资产",
+			"inspection_run": "检验",
+			"project": "项目",
+			"reference": "引用"
+		},
+		"noAccess": {
+			"description": "您的角色不包含 NCR 或量具权限。如有需要，请联系工作区管理员。",
+			"title": "无质量访问权限"
+		},
+		"permissions": {
+			"gauge": "质量：量具",
+			"qualityIssue": "质量：NCR"
+		},
+		"referenceKind": {
+			"customer": "客户",
+			"item": "物料",
+			"lot": "批次",
+			"other": "其他",
+			"po_line": "采购订单行",
+			"receipt_line": "收货行",
+			"so_line": "销售订单行",
+			"supplier": "供应商",
+			"work_order_operation": "生产工单工序"
+		},
+		"reopen": {
+			"description": "NCR 的任务将移回未完成的列。请说明原因，它会保留在历史中。",
+			"lockedHint": "NCR 的任务已锁定。重新打开还需要重新打开已锁定任务的权限。",
+			"reason": "原因",
+			"title": "重新打开 NCR"
+		},
+		"settings": {
+			"calibrationProject": "校准任务所属项目",
+			"calibrationProjectHint": "当量具即将到期时，会在此项目中创建校准任务。",
+			"dueSoonDays": "即将到期（提前天数）",
+			"dueSoonHint": "在到期日前这么多天，量具会显示为即将到期，并生成其校准任务。",
+			"dueSoonInvalid": "请输入 0 到 365 之间的整数天数。",
+			"gaugeGate": "校准失效的量具",
+			"gaugeGateHint": "当检验答案中引用了已逾期、不合格或从未校准的量具时如何处理。",
+			"noCalibrationProject": "不创建校准任务",
+			"requireVerification": "关闭前必须验证",
+			"requireVerificationHint": "只有在验证措施完成后，NCR 才能关闭。",
+			"calibrationSection": "量具与校准",
+			"calibrationSectionDescription": "量具何时视为到期、其校准任务创建到哪里，以及检查使用未校准量具时如何处理。",
+			"ncrSection": "NCR",
+			"ncrSectionDescription": "NCR 关闭前需要满足的条件。"
+		},
+		"severity": {
+			"critical": "严重",
+			"major": "主要",
+			"minor": "轻微"
+		},
+		"someone": "某人",
+		"source": {
+			"customer": "客户",
+			"internal": "内部",
+			"supplier": "供应商"
+		},
+		"states": {
+			"loadError": "无法加载。",
+			"loading": "正在加载",
+			"retry": "重试"
+		},
+		"tabs": {
+			"actions": "措施",
+			"dashboard": "仪表板",
+			"gauges": "量具",
+			"issues": "NCR",
+			"settings": "设置"
+		},
+		"task": {
+			"closedIssue": "{{number}}（已关闭）",
+			"loadError": "无法加载 NCR。",
+			"open": "打开 NCR",
+			"openIssue": "{{number}}（未关闭）",
+			"title": "NCR"
+		},
+		"title": "质量",
+		"toast": {
+			"calibrationRecorded": "校准已记录",
+			"closed": "NCR 已关闭",
+			"closeError": "无法关闭 NCR。",
+			"deleted": "NCR 已删除",
+			"gaugeCreated": "量具已添加",
+			"gaugeRemoved": "已停止跟踪校准",
+			"issueCreated": "已打开 {{number}}",
+			"reopened": "NCR 已重新打开",
+			"saveError": "无法保存该更改。",
+			"settingsSaved": "设置已保存"
+		},
+		"types": {
+			"add": "添加类型",
+			"archive": "归档",
+			"archived": "已归档",
+			"description": "为仪表板对 NCR 分组，例如尺寸、外观或文档。已归档的类型仍保留在其 NCR 上。",
+			"empty": "暂无类型。",
+			"name": "类型名称",
+			"namePlaceholder": "新类型",
+			"restore": "恢复",
+			"title": "NCR 类型",
+			"used_other": "{{count}} 个 NCR",
+			"archiveNamed": "归档{{name}}",
+			"restoreNamed": "恢复{{name}}"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "已完成、已更正和不合格的检验",
+				"label": "检验"
+			},
+			"quality": {
+				"description": "NCR、处置和量具校准",
+				"label": "质量"
+			}
+		},
+		"history": {
+			"actionAdded": "添加了措施",
+			"actionRemoved": "移除了措施",
+			"actionUpdated": "修改了措施",
+			"calibrationRecorded": "记录了校准",
+			"closed": "关闭了此 NCR",
+			"dispositionSet": "设置了处置",
+			"gaugeRemoved": "不再将其作为量具跟踪",
+			"lineAdded": "添加了受影响物料",
+			"lineRemoved": "移除了受影响物料",
+			"lineUpdated": "修改了受影响物料",
+			"linkAdded": "添加了关联",
+			"linkRemoved": "移除了关联",
+			"reopened": "重新打开了此 NCR",
+			"actionAddedNamed": "添加了措施“{{name}}”",
+			"actionRemovedNamed": "移除了措施“{{name}}”",
+			"actionUpdatedNamed": "修改了措施“{{name}}”",
+			"dispositionSetNamed": "决定了 {{name}} 的处置：{{decision}}",
+			"lineAddedNamed": "添加了受影响物料：{{name}}",
+			"lineRemovedNamed": "移除了受影响物料：{{name}}",
+			"lineUpdatedNamed": "修改了受影响物料：{{name}}"
+		},
+		"list": {
+			"clearFilters": "清除筛选",
+			"moreFilters": "更多筛选"
+		},
+		"report": {
+			"action": "措施",
+			"closed": "关闭日期",
+			"closedBy": "关闭人",
+			"decidedBy": "决定人",
+			"disposition": "处置",
+			"download": "下载报告（PDF）",
+			"noActions": "无措施。",
+			"opened": "打开日期",
+			"openedBy": "打开人",
+			"status": "状态",
+			"title": "不合格报告"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "保存图片"
+		},
+		"createTask": {
+			"cancel": "取消",
+			"created": "任务已创建",
+			"description": "新任务将关联到此记录。",
+			"details": "详情",
+			"error": "无法创建任务",
+			"noProjects": "没有您可以添加任务的项目",
+			"open": "打开",
+			"project": "项目",
+			"projectPlaceholder": "选择项目",
+			"submit": "创建任务",
+			"taskTitle": "标题",
+			"title": "创建任务"
+		},
+		"export": {
+			"button": "导出 CSV",
+			"error": "无法导出列表",
+			"truncated": "文件仅包含前 10,000 行。缩小筛选范围以导出其余部分。"
+		},
+		"history": {
+			"actions": {
+				"created": "创建了此记录",
+				"deleted": "删除了此记录",
+				"other": "记录了“{{action}}”",
+				"statusChanged": "将其从 {{from}} 移至 {{to}}",
+				"taskLinked": "关联了任务 {{task}}",
+				"taskUnlinked": "取消关联任务 {{task}}",
+				"updated": "修改了此记录",
+				"warningsAcknowledged": "忽略警告继续操作：{{codes}}",
+				"fileAdded": "添加了文件 {{file}}",
+				"fileRemoved": "移除了文件 {{file}}",
+				"fileHidden": "更改了一个您无法打开的文件",
+				"fileUpdated": "修改了文件 {{file}} 的详情"
+			},
+			"empty": "尚无任何动态",
+			"field": "{{field}}：{{from}} → {{to}}",
+			"loadError": "无法加载历史记录",
+			"loadMore": "显示更早的记录",
+			"none": "无",
+			"someone": "某人",
+			"title": "历史记录",
+			"fieldChanged": "{{field}}已更改",
+			"fieldSet": "{{field}}：{{to}}"
+		},
+		"numbering": {
+			"badTemplate": "仅使用列出的标记，不要使用其他花括号。",
+			"description": "应用记录的编号方式，例如 QI-0042。",
+			"dialogDescription": "前缀和后缀可以包含 {{tokens}}。生成编号时，日期使用工作区时区。",
+			"dialogTitle": "{{name}} 的编号规则",
+			"edit": "编辑",
+			"editLabel": "编辑 {{name}} 的编号规则",
+			"emptyTitle": "尚无编号记录",
+			"loadError": "无法加载编号序列。",
+			"next": "下一个计数",
+			"nextHint": "计数只能增加。",
+			"nextIs": "下一个编号：{{number}}",
+			"nextMovedOn": "您编辑期间计数已前进。请重新打开对话框后重试。",
+			"nextTooLow": "计数不能低于 {{next}}：这些编号可能已被使用。",
+			"padding": "最少位数",
+			"prefix": "前缀",
+			"preview": "示例：",
+			"readOnly": "只有可以管理工作区设置的人才能更改编号规则。",
+			"save": "保存",
+			"saved": "编号规则已保存",
+			"saveError": "无法保存编号规则",
+			"sectionDescription": "编号会一直递增：不会每年重置，不会被截短，已使用的编号也绝不会再次分配。保存失败时可能出现空号。",
+			"sectionTitle": "编号序列",
+			"sequences": {
+				"gauge": "量具",
+				"maintenance_order": "维护工单",
+				"quality_issue": "质量问题",
+				"item": "物料",
+				"change_request": "变更申请"
+			},
+			"suffix": "后缀",
+			"title": "编号",
+			"emptyDescription": "开启一个会为记录编号的模块，例如质量或设备维护。"
+		},
+		"preflight": {
+			"acknowledge": "继续",
+			"blockedDescription": "请先解决这些问题，然后重试。",
+			"blockedTitle": "暂时无法执行",
+			"blockLabel": "阻止性问题：",
+			"cancel": "取消",
+			"close": "关闭",
+			"warningsDescription": "这些警告需要您确认。继续操作将记录在历史中。",
+			"warningsTitle": "继续前请检查",
+			"warnLabel": "警告："
+		},
+		"scan": {
+			"chooseDescription": "有多项与“{{code}}”匹配。",
+			"chooseTitle": "要打开哪一个？",
+			"error": "无法查找扫描的代码",
+			"noMatch": "没有与“{{code}}”匹配的内容"
+		},
+		"taskRecords": {
+			"loadError": "无法加载关联的记录",
+			"title": "关联记录"
+		},
+		"tasks": {
+			"create": "创建任务",
+			"createdFrom": "从此记录创建",
+			"empty": "没有关联任务",
+			"emptyHint": "关联或创建任务，以计划此记录所需的工作。",
+			"link": "关联任务",
+			"linked": "任务已关联",
+			"linkError": "无法关联任务",
+			"loadError": "无法加载关联任务",
+			"pickerPlaceholder": "按标题或键搜索任务",
+			"results": "任务",
+			"retry": "重试",
+			"searchError": "无法搜索任务",
+			"searching": "正在搜索…",
+			"title": "任务",
+			"typeToSearch": "输入以搜索任务",
+			"unlink": "取消关联 {{key}}",
+			"unlinked": "任务已取消关联",
+			"unlinkError": "无法取消关联任务",
+			"ownTask": "此记录的任务"
+		},
+		"actions": {
+			"retry": "重试",
+			"save": "保存"
+		},
+		"comments": {
+			"actions": "评论操作",
+			"delete": "删除",
+			"deleteDescription": "该评论将对所有人移除。",
+			"deleteFailed": "无法删除评论",
+			"edit": "编辑",
+			"edited": "（已编辑）",
+			"editLabel": "编辑评论",
+			"emptyDescription": "此记录的评论会显示在这里。",
+			"emptyDescriptionCanComment": "提出问题，或给团队留言。",
+			"emptyTitle": "暂无评论",
+			"formerMember": "前成员",
+			"placeholder": "写评论",
+			"saveFailed": "无法保存评论",
+			"send": "评论",
+			"thisComment": "此评论",
+			"title": "评论"
+		},
+		"fields": {
+			"edit": "编辑字段",
+			"editDescription": "将字段留空即可清除。",
+			"editTitle": "编辑自定义字段",
+			"empty": "未设置",
+			"no": "否",
+			"none": "无",
+			"saved": "字段已保存",
+			"saveFailed": "无法保存字段",
+			"title": "自定义字段",
+			"yes": "是"
+		},
+		"fieldSettings": {
+			"actions": "{{name}} 的操作",
+			"add": "添加字段",
+			"addTitle": "添加自定义字段",
+			"archive": "归档",
+			"archived": "已归档",
+			"delete": "删除",
+			"deleteDescription": "该字段以及各记录中保存的所有值都会被删除。如需保留这些值，请改为归档。",
+			"description": "此类记录都会显示的附加字段。已归档的字段在记录上隐藏，但其值会保留。",
+			"dialogDescription": "字段创建后，类型无法更改。",
+			"edit": "编辑",
+			"editTitle": "编辑自定义字段",
+			"empty": "暂无自定义字段。",
+			"loadFailed": "无法加载自定义字段。",
+			"name": "名称",
+			"options": "选项",
+			"optionsHint": "记录正在使用的选项无法移除。",
+			"optionsPlaceholder": "每行一个选项",
+			"required": "必填",
+			"requiredBadge": "必填",
+			"restore": "恢复",
+			"saved": "自定义字段已保存",
+			"saveFailed": "无法保存自定义字段",
+			"title": "自定义字段",
+			"type": "类型",
+			"types": {
+				"boolean": "是或否",
+				"date": "日期",
+				"dropdown": "下拉列表",
+				"multiSelect": "多选",
+				"number": "数字",
+				"text": "文本",
+				"url": "网址"
+			}
+		},
+		"page": {
+			"properties": "属性",
+			"sections": "记录分区"
+		},
+		"tags": {
+			"add": "添加标签",
+			"empty": "暂无标签",
+			"placeholder": "添加标签",
+			"remove": "移除标签 {{tag}}",
+			"saveFailed": "无法保存标签",
+			"title": "标签"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "审批策略",
+			"created": "创建了审批策略",
+			"deleted": "删除了审批策略",
+			"updated": "更改了审批策略"
+		},
+		"delete": {
+			"cancel": "取消",
+			"confirm": "删除策略",
+			"deleted": "策略已删除",
+			"description": "此类型的记录不再需要该策略的审批。已发起的审批请求保持不变。",
+			"error": "无法删除此策略。",
+			"title": "删除此策略？"
+		},
+		"description": "选择哪些记录在继续流转前需要审批，以及由谁审批。审批在记录对应的任务上进行，与其他任务审批相同。",
+		"empty": {
+			"description": "没有策略时，由提交变更申请评审的人指定审批人。添加策略后，将始终由相同的人员或角色审批。",
+			"title": "暂无审批策略"
+		},
+		"form": {
+			"active": "启用策略",
+			"activeHint": "关闭的策略会保留，但不会请任何人审批。",
+			"cancel": "取消",
+			"create": "创建策略",
+			"created": "策略已创建",
+			"createTitle": "新建审批策略",
+			"currency": "币种",
+			"editTitle": "编辑审批策略",
+			"everyone": "所有审批人",
+			"minAmount": "起始金额",
+			"minAmountHint": "留空则适用于此类型的所有记录。",
+			"name": "名称",
+			"namePlaceholder": "工程发布",
+			"needsApprover": "请至少添加一名人员或一个角色。",
+			"noPeople": "没有匹配的人员",
+			"ordered": "按顺序逐个审批",
+			"orderedHint": "前一位审批人批准后，才会请下一位审批。",
+			"people": "人员",
+			"peopleHint": "按此顺序逐一指定的审批人。",
+			"recordType": "适用于",
+			"requiredCount": "所需批准数",
+			"roles": "角色",
+			"rolesHint": "在指定人员之后，还会请拥有这些角色之一的所有人审批。",
+			"save": "保存更改",
+			"saved": "策略已保存",
+			"saveError": "无法保存此策略。",
+			"searchPeople": "搜索人员"
+		},
+		"loadError": "无法加载审批策略。",
+		"loading": "正在加载审批策略…",
+		"moduleOff": "此模块已关闭，在“自定义侧边栏”中开启它之前，这些策略不会生效。",
+		"newPolicy": "新建策略",
+		"noAccess": "只有可以管理工作区设置的人才能查看和更改审批策略。",
+		"pageTitle": "审批策略",
+		"recordTypeDescriptions": {
+			"change_request": "变更申请提交评审时发起审批。在审批人同意之前，它无法被批准，因此也无法发布。"
+		},
+		"recordTypes": {
+			"change_request": "变更申请"
+		},
+		"retry": "重试",
+		"row": {
+			"actions": "{{name}} 的操作",
+			"approvers": "审批人",
+			"count_other": "需要 {{count}} 个批准",
+			"delete": "删除",
+			"edit": "编辑",
+			"everyone": "必须所有审批人批准",
+			"everyRecord": "所有记录",
+			"fromAmount": "{{amount}} 起",
+			"off": "已关闭",
+			"ordered": "逐个审批",
+			"removedApprovers_other": "{{count}} 名指定审批人已离开工作区",
+			"toggled": "策略已更新",
+			"turnOff": "关闭",
+			"turnOn": "开启"
+		},
+		"title": "审批"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "退回草稿",
+			"cancel": "取消变更",
+			"release": "发布",
+			"reopen": "重新打开",
+			"submit": "提交评审"
+		},
+		"add": {
+			"clear": "清除",
+			"item": "物料",
+			"kind": "种类",
+			"kinds": {
+				"consumable": "耗材",
+				"material": "材料",
+				"part": "零件",
+				"service": "服务",
+				"tool": "工具"
+			},
+			"name": "名称",
+			"number": "编号",
+			"numberPlaceholder": "留空则使用下一个编号",
+			"replaces": "替代（可选）",
+			"search": "搜索物料",
+			"submit": "添加物料",
+			"supplies": {
+				"buy": "采购",
+				"make": "自制",
+				"stock": "库存"
+			},
+			"supply": "供应方式",
+			"title": "添加受影响物料",
+			"type": "变更方式",
+			"switchedToRevision": "此物料为采购件或库存件，没有制造方法，因此会新建一个修订版。"
+		},
+		"approval": {
+			"askHint": "审批通过后，变更申请将进入“已批准”阶段。",
+			"label": "审批",
+			"states": {
+				"approved": "已批准",
+				"changes_requested": "要求修改",
+				"none": "尚未发起审批",
+				"pending": "等待审批",
+				"rejected": "已拒绝"
+			},
+			"afterRejection": "请将其退回草稿，按要求修改后再次提交评审。",
+			"decide": "批准或拒绝",
+			"lastReview": "上次评审",
+			"view": "打开审批"
+		},
+		"audit": {
+			"category": "变更申请",
+			"created": "提出了变更申请",
+			"deleted": "删除了变更申请",
+			"released": "发布了变更申请",
+			"stageChanged": "将变更申请移至其他阶段"
+		},
+		"banner": {
+			"open": "打开 {{number}}",
+			"text_other": "此物料涉及 {{count}} 个未完成的变更申请。"
+		},
+		"cancel": {
+			"confirm": "取消变更",
+			"description": "草稿会保留，以便你之后重新打开。不会发布任何内容。",
+			"keep": "保留",
+			"title": "取消 {{number}}？"
+		},
+		"categories": {
+			"add": "添加",
+			"delete": "删除 {{name}}",
+			"description": "对变更申请分组，例如按原因分组。删除某个类别后，其变更申请将不再有类别。",
+			"empty": "暂无类别。",
+			"inUse_other": "{{count}} 个变更申请",
+			"loadError": "无法加载类别。",
+			"loading": "正在加载类别…",
+			"newLabel": "新类别",
+			"newPlaceholder": "类别名称",
+			"open": "变更申请类别",
+			"rename": "重命名 {{name}}",
+			"renameLabel": "{{name}} 的新名称",
+			"save": "保存",
+			"title": "变更申请类别"
+		},
+		"changeTypes": {
+			"new_part": "新零件",
+			"new_partHint": "新建物料，发布前处于停用状态。它可以替代现有物料，并设置切换方式。",
+			"revision": "新修订版",
+			"revisionHint": "物料的新修订版，有自己的制造方法。当变更会影响使用或存储该零件的人时使用。",
+			"version": "新版本",
+			"versionHint": "同一修订版下制造方法的新版本。当两种方式制造的零件可以互换时使用。"
+		},
+		"create": {
+			"description": "它是“工程变更”项目中的一个任务。接下来请添加受影响物料。",
+			"forItem": "针对 {{item}}。将立即为其创建草稿。",
+			"name": "标题",
+			"namePlaceholder": "用几个词说明变更内容",
+			"submit": "提出变更申请",
+			"title": "新建变更申请"
+		},
+		"cutover": {
+			"discontinuedOn": "旧物料淘汰日期",
+			"effectiveFrom": "新物料生效日期",
+			"mode": "切换方式",
+			"modes": {
+				"consume_first": "先用完旧库存",
+				"no_stock": "立即停用旧物料",
+				"prefer_new": "优先使用新物料",
+				"stock_only": "旧物料仅从库存供应"
+			},
+			"none": "无切换",
+			"title": "切换"
+		},
+		"delete": {
+			"action": "删除变更申请",
+			"description": "其草稿将被丢弃，对应的任务也会被删除。"
+		},
+		"diff": {
+			"added": "已添加",
+			"becomes": "变为",
+			"bomLines": "物料清单",
+			"changed": "已更改",
+			"empty": "空",
+			"fields": {
+				"description": "描述",
+				"instruction": "作业说明",
+				"kind": "种类",
+				"lineType": "行类型",
+				"name": "名称",
+				"note": "备注",
+				"operation": "工序",
+				"parallel": "并行",
+				"parameters": "参数",
+				"quantity": "数量",
+				"runMinutes": "加工分钟数",
+				"scrapPercent": "报废率 %",
+				"setupMinutes": "准备分钟数",
+				"size": "大小",
+				"steps": "步骤",
+				"supply": "供应方式",
+				"tools": "工具",
+				"tracking": "追踪方式",
+				"type": "类型",
+				"unit": "单位",
+				"workCenter": "工作中心",
+				"checklist": "检查清单",
+				"conversionFactor": "换算系数",
+				"position": "顺序",
+				"process": "标准工序",
+				"revisionLabel": "文件上的修订版",
+				"stepHelp": "步骤帮助说明",
+				"stepTypes": "步骤答案类型"
+			},
+			"files": "文件",
+			"filesUnavailable": "无法比较文件。",
+			"noItems": "暂无受影响物料。",
+			"operations": "工序",
+			"properties": "属性",
+			"removed": "已移除",
+			"unchanged": "草稿中暂无更改。",
+			"versions": "制造方法 v{{from}} → v{{to}}",
+			"compare": "比较",
+			"openFile": "打开 {{name}}"
+		},
+		"draft": {
+			"description": "在变更申请发布之前，这里的更改只保留在 {{number}} 的草稿中。",
+			"title": "{{item}} 的草稿",
+			"released": "已随 {{number}} 发布。如需进一步更改，请新建变更申请或版本。"
+		},
+		"fields": {
+			"category": "类别",
+			"noCategory": "无类别",
+			"noReason": "未说明原因。",
+			"reason": "变更原因",
+			"reasonPlaceholder": "目前存在什么问题，变更能解决什么"
+		},
+		"impact": {
+			"noItems": "添加物料后可查看其使用位置。",
+			"truncated": "仅显示前一部分使用位置。",
+			"types": {
+				"bom": "在物料清单中",
+				"change_request": "在其他变更申请中",
+				"inspection": "在检查清单中",
+				"task": "在任务上",
+				"tool": "用作工具"
+			},
+			"unused": "尚未在任何地方使用。"
+		},
+		"items": {
+			"add": "添加物料",
+			"baseVersion": "基于 v{{version}}",
+			"becomes": "变为",
+			"confirmRemove": "移除此物料？其草稿将被丢弃。",
+			"cutoverSummary": "切换：{{mode}}",
+			"draftVersion": "制造方法草稿 v{{version}}",
+			"editDraft": "编辑草稿",
+			"empty": "没有受影响物料。",
+			"emptyEditable": "添加此变更涉及的物料。每个物料都会有一份草稿，发布前均可编辑。",
+			"noMethod": "没有制造方法草稿",
+			"released": "已发布",
+			"remove": "移除 {{item}}",
+			"title": "受影响物料",
+			"viewDraft": "查看草稿",
+			"files": "文件",
+			"methodVersion": "制造方法 v{{version}}",
+			"viewMethod": "查看制造方法"
+		},
+		"list": {
+			"categoryAll": "所有类别",
+			"categoryFilter": "类别",
+			"clearFilters": "清除筛选",
+			"emptyDescription": "提出变更申请，通过评审和发布来更改物料的制造方法或修订版。",
+			"emptyFilteredDescription": "请尝试其他筛选条件。",
+			"emptyFilteredTitle": "没有匹配的变更申请",
+			"emptyItemDescription": "提出变更申请，通过评审和发布来更改此物料的制造方法或修订版。",
+			"emptyItemTitle": "此物料没有变更申请",
+			"emptyTitle": "没有未完成的变更申请",
+			"label": "变更申请",
+			"loadMore": "加载更多",
+			"moreItems_other": "另外 {{count}} 个物料",
+			"new": "新建变更申请",
+			"noItems": "暂无物料",
+			"retry": "重试",
+			"search": "搜索变更申请",
+			"stageAll": "所有阶段",
+			"stageFilter": "阶段",
+			"stageOpen": "未完成"
+		},
+		"pdf": {
+			"after": "变更后",
+			"before": "变更前",
+			"category": "类别",
+			"change": "变更",
+			"changeType": "变更方式",
+			"created": "提出日期",
+			"item": "物料",
+			"items": "受影响物料",
+			"noChanges": "无更改。",
+			"noItems": "没有受影响物料。",
+			"property": "属性",
+			"reason": "原因",
+			"released": "发布日期",
+			"result": "结果",
+			"stage": "阶段",
+			"title": "变更申请",
+			"what": "内容",
+			"approval": "审批",
+			"approver": "审批人",
+			"comment": "评论",
+			"decidedAt": "决定日期",
+			"decision": "决定",
+			"raisedBy": "提出人"
+		},
+		"permissions": {
+			"changeRequest": "变更申请"
+		},
+		"release": {
+			"acknowledge": "我已检查这些警告",
+			"blocked": "请先解决以下问题：",
+			"checkError": "无法检查发布条件。",
+			"checking": "正在检查…",
+			"description_other": "这会启用 {{count}} 份草稿，并使其成为正在使用的版本。此操作无法撤销。",
+			"ready": "可以发布。",
+			"title": "发布 {{number}}",
+			"warnings": "发布前请检查以下内容：",
+			"changes": "此次发布的内容",
+			"problems": {
+				"base_changed": "{{item}} 现在使用的是制造方法 v{{version}}，该版本晚于此草稿的创建时间。发布后，v{{version}} 中的更改会丢失，除非草稿中也包含这些更改。",
+				"cutover_invalid": "{{item}} 的切换设置无效。请检查其切换方式和日期。",
+				"draft_empty": "{{item}} 的制造方法没有物料清单，也没有工序。",
+				"draft_missing": "{{item}} 的草稿已不存在。请移除该物料后重新添加。",
+				"draft_unchanged": "{{item}} 的草稿与其启用的制造方法相同。",
+				"item_in_other_change": "{{item}} 也包含在 {{changes}} 中。",
+				"new_part_without_method": "{{item}} 为自制，但没有制造方法。",
+				"no_cutover": "{{item}} 将继续使用：尚未设置到 {{newItem}} 的切换。",
+				"no_items": "此变更申请没有受影响物料。",
+				"open_subtasks_other": "此变更申请还有 {{count}} 个子任务未完成。",
+				"parents_keep_old": "{{parents}} 仍将使用 {{source}}，而不是 {{item}}。请将它们添加到此变更申请，以切换其物料清单。",
+				"source_not_current": "{{current}} 是当前修订版，但 {{item}} 的草稿基于 {{source}}。发布后 {{item}} 将成为当前修订版，{{current}} 中的更改会丢失，除非草稿中也包含这些更改。"
+			}
+		},
+		"stageBar": {
+			"label": "变更申请阶段"
+		},
+		"stages": {
+			"approved": "已批准",
+			"cancelled": "已取消",
+			"draft": "草稿",
+			"in_review": "评审中",
+			"released": "已发布"
+		},
+		"submit": {
+			"description": "评审期间变更申请会被冻结。审批通过后进入“已批准”阶段。",
+			"freezeNote": "评审期间无法更改物料和草稿。如需编辑，请将其退回草稿。",
+			"nameApprovers": "没有适用于变更申请的审批策略。请指定审批人。",
+			"title": "将 {{number}} 提交评审"
+		},
+		"tabs": {
+			"changes": "更改内容",
+			"impact": "使用位置",
+			"items": "物料"
+		},
+		"task": {
+			"frozen": "在退回草稿之前，物料和草稿均被冻结。",
+			"releasedBy": "由 {{name}} 于 {{date}} 发布",
+			"title": "变更申请"
+		},
+		"toast": {
+			"backToDraft": "变更申请已退回草稿。",
+			"cancelled": "变更申请已取消。",
+			"created": "已提出 {{number}}。",
+			"deleted": "已删除 {{number}}。",
+			"itemAdded": "物料已添加。",
+			"pdfSkipped": "已发布，但未保存摘要 PDF。",
+			"released": "已发布 {{number}}。",
+			"releaseError": "无法发布变更申请。",
+			"reopened": "变更申请已作为草稿重新打开。",
+			"saveError": "无法保存变更申请。",
+			"stageError": "无法更改变更申请的阶段。",
+			"submitted": "已将 {{number}} 提交评审。"
+		},
+		"webhookFamily": {
+			"description": "工程变更申请被提出、更改阶段、发布或删除。",
+			"label": "变更申请"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "添加到物料和其他记录的文件会显示在这里，并附有返回其记录的链接。",
+			"title": "暂无文件"
+		},
+		"filters": {
+			"allRecords": "所有记录",
+			"allTypes": "所有文件类型",
+			"recordType": "记录类型",
+			"type": "文件类型"
+		},
+		"loadMore": "显示更多",
+		"noMatch": {
+			"clear": "清除筛选",
+			"description": "请尝试其他关键词，或清除筛选。",
+			"title": "没有匹配的文件"
+		},
+		"openRecord": "打开 {{name}}",
+		"recordTypes": {
+			"change_request": "变更申请",
+			"gauge": "量具",
+			"item": "物料",
+			"maintenance_order": "维护工单",
+			"maintenance_plan": "维护计划",
+			"quality_issue": "质量问题",
+			"work_center": "工作中心"
+		},
+		"search": "搜索文件",
+		"title": "文件",
+		"types": {
+			"document": "文档",
+			"drawing": "图纸",
+			"image": "图片",
+			"model": "3D 和 CAD 模型",
+			"other": "其他文件",
+			"pdf": "PDF 文件"
+		}
+	},
+	"glossary": {
+		"all": "全部",
+		"categories": {
+			"costing": "成本核算",
+			"items": "物料",
+			"maintenance": "设备维护",
+			"quality": "质量"
+		},
+		"description": "用通俗的语言解释各模块使用的词语。",
+		"empty": "没有与“{{query}}”匹配的术语。",
+		"search": "搜索术语表",
+		"terms": {
+			"billable": {
+				"definition": "向客户收取的工时或费用，与内部成本相对。",
+				"term": "可计费"
+			},
+			"billOfMaterials": {
+				"definition": "制造一个物料所需的零件和材料及其数量的清单。",
+				"term": "物料清单"
+			},
+			"budget": {
+				"definition": "项目计划投入的资金和工时。成本核算会将实际支出与其进行比较。",
+				"term": "预算"
+			},
+			"calibration": {
+				"definition": "将量具与已知基准进行比对，并记录是否合格。校准不合格的量具会停止使用。",
+				"term": "校准"
+			},
+			"calibrationInterval": {
+				"definition": "校准合格后，到量具下次需要校准之间的天数。",
+				"term": "校准周期"
+			},
+			"capa": {
+				"definition": "消除问题原因（纠正）或在潜在问题发生前加以防止（预防），并随后验证其有效性的工作。",
+				"term": "纠正和预防措施"
+			},
+			"containment": {
+				"definition": "在查找原因期间，为防止问题扩散而迅速采取的步骤，例如扣留库存或检查已制造的零件。",
+				"term": "遏制"
+			},
+			"disposition": {
+				"definition": "对受影响物料的处理决定：照常使用、返工、返修、退回供应商或报废。",
+				"term": "处置"
+			},
+			"downtime": {
+				"definition": "工作中心无法运行的时间。标记为导致工作中心停机的工单会计入其中。",
+				"term": "停机时间"
+			},
+			"expense": {
+				"definition": "工时以外的成本，例如差旅或材料，记录在项目上，经批准后才计入。",
+				"term": "费用"
+			},
+			"failureMode": {
+				"definition": "设备发生故障的方式，例如泄漏或过热。在工单上记录故障模式，可以看出哪些故障最常发生。",
+				"term": "故障模式"
+			},
+			"gauge": {
+				"definition": "测量仪器，例如千分尺或卡尺，其精度会按计划进行检查。在 Margaya 中，量具是资产台账中的一项资产。",
+				"term": "量具"
+			},
+			"issueType": {
+				"definition": "NCR 的分类，例如供应商、内部或客户，由你的团队在质量设置中定义。",
+				"term": "NCR 类型"
+			},
+			"item": {
+				"definition": "你制造、采购或销售的东西：零件、材料、工具或服务。每个物料都有一个用于识别的编号。",
+				"term": "物料"
+			},
+			"itemCategory": {
+				"definition": "一组相似的物料，例如紧固件或原材料，便于查找和统计。",
+				"term": "物料类别"
+			},
+			"lockDate": {
+				"definition": "截至该日期的工时和费用不能再更改，通常是因为它们已开票或已上报。",
+				"term": "锁定日期"
+			},
+			"maintenanceOrder": {
+				"definition": "检查、维修或保养设备的请求。每个工单同时也是一个任务，因此遵循项目的工作流程。",
+				"term": "维护工单"
+			},
+			"masterGauge": {
+				"definition": "用于校准工作量具的基准仪器。工作量具用于测量产品。",
+				"term": "标准量具"
+			},
+			"method": {
+				"definition": "物料的制造方式：所用的材料，以及将这些材料制成该物料的步骤。",
+				"term": "制造方法"
+			},
+			"mtbf": {
+				"definition": "两次故障之间的平均运行时间。数值越高，设备越可靠。",
+				"term": "平均故障间隔时间（MTBF）"
+			},
+			"mttr": {
+				"definition": "从开始维修或提出工单到维修完成的平均时间。",
+				"term": "平均修复时间（MTTR）"
+			},
+			"ncr": {
+				"definition": "记录某个零件、某批材料或某个过程未满足其要求的报告。它说明问题是什么、影响多少数量以及下一步如何处理。",
+				"term": "NCR（不合格报告）"
+			},
+			"preventive": {
+				"definition": "按时间或使用量定期执行的计划性工作，用于在故障发生前加以防止。",
+				"term": "预防性维护"
+			},
+			"rate": {
+				"definition": "某人、某角色或整个工作区每小时工时的价格。费率将已记录的工时换算为成本。",
+				"term": "费率"
+			},
+			"reactive": {
+				"definition": "设备损坏或出现异常后才提出的工作。",
+				"term": "故障维修"
+			},
+			"revision": {
+				"definition": "物料设计的一个修订版本。新修订版先起草，再发布使用，之后作废。",
+				"term": "修订版"
+			},
+			"rootCause": {
+				"definition": "问题发生的根本原因。消除根本原因可以防止问题再次发生；只处理表面症状则不能。",
+				"term": "根本原因"
+			},
+			"severity": {
+				"definition": "问题的严重程度：轻微、主要或严重。它决定响应的速度和范围。",
+				"term": "严重程度"
+			},
+			"unitOfMeasure": {
+				"definition": "物料的计数单位，例如件、千克或米。",
+				"term": "计量单位"
+			},
+			"whereUsed": {
+				"definition": "制造方法中用到某个物料的其他物料。它显示更改该物料会影响哪些内容。",
+				"term": "使用位置"
+			},
+			"workCenter": {
+				"definition": "进行作业的设备、单元或工位。工单、计划和停机时间都按工作中心跟踪。",
+				"term": "工作中心"
+			}
+		},
+		"title": "术语表"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "{{name}} 的操作",
+			"add": "添加行",
+			"added": "行已添加",
+			"addTitle": "添加 BOM 行",
+			"component": "组件",
+			"deleted": "行已移除",
+			"deleteDescription": "该行将从此草稿中移除。其他版本中的行会保留。",
+			"deleteTitle": "移除 {{name}}？",
+			"editTitle": "编辑 BOM 行",
+			"empty": "此版本没有 BOM 行。",
+			"emptyEditable": "暂无 BOM 行。请添加制造一个单位的此物料所需的零件和材料。",
+			"factor": "换算系数",
+			"factorHint": "一个行单位包含多少个组件自身的单位。",
+			"factorRequired": "使用与组件不同的单位时，请输入换算系数。",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "选择一个组件，并填写一个单位的此物料需要的数量。",
+			"inactive": "已停用",
+			"noOperation": "无工序",
+			"operation": "使用工序",
+			"pickComponent": "请先选择组件。",
+			"position": "#",
+			"quantity": "数量",
+			"quantityPer": "单位用量",
+			"saved": "行已保存",
+			"scrap": "报废",
+			"scrapPercent": "报废率 %",
+			"scrapShort": "报废率 {{value}}%",
+			"title": "物料清单",
+			"type": "行类型",
+			"typeAuto": "跟随组件",
+			"unit": "单位",
+			"version": "v{{version}}",
+			"outdated": "旧修订版",
+			"outdatedHint": "此物料的当前修订版是另一个修订版。"
+		},
+		"changeStage": {
+			"approved": "已批准",
+			"cancelled": "已取消",
+			"draft": "草稿",
+			"in_review": "评审中",
+			"released": "已发布"
+		},
+		"common": {
+			"cancel": "取消",
+			"delete": "删除",
+			"edit": "编辑",
+			"loadError": "无法加载此内容。",
+			"loading": "正在加载",
+			"moveDown": "下移",
+			"moveUp": "上移",
+			"none": "无",
+			"note": "备注",
+			"retry": "重试",
+			"save": "保存"
+		},
+		"editor": {
+			"changeRequest": "变更 {{number}}",
+			"version": "版本 {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "此版本已是启用版本。",
+			"generic": "出了点问题，请重试。",
+			"loop": "这会使该物料成为其自身物料清单的一部分。"
+		},
+		"lineType": {
+			"bought": "外购件",
+			"kit": "套件",
+			"stock": "库存件",
+			"sub_assembly": "子装配件"
+		},
+		"lock": {
+			"change_frozen": "此草稿属于正在评审或已批准的变更申请，因此已被冻结。",
+			"change_owned": "此草稿属于某个变更申请。变更申请发布后，它将被启用。",
+			"not_draft": "只有草稿可以更改。要更改此制造方法，请新建草稿。",
+			"release_enforced": "此物料修订版已发布，更改必须通过变更申请进行。",
+			"title": "无法更改此制造方法",
+			"warnTitle": "此物料修订版已发布"
+		},
+		"operations": {
+			"actionsFor": "{{name}} 的操作",
+			"add": "添加工序",
+			"added": "工序已添加",
+			"addTitle": "添加工序",
+			"checklist": "检查清单",
+			"checklistShort": "检查清单 {{name}}",
+			"deleted": "工序已移除",
+			"deleteDescription": "其步骤、工具和参数会一并移除。在该工序使用的 BOM 行会保留，但不再关联任何工序。",
+			"deleteTitle": "移除 {{name}}？",
+			"editTitle": "编辑工序",
+			"empty": "此版本没有工序。",
+			"emptyEditable": "暂无工序。请添加制造此物料的步骤。",
+			"formDescription": "制造此物料的一个步骤，包括每批一次的准备时间和每单位的加工时间。",
+			"instruction": "作业说明",
+			"name": "名称",
+			"parallel": "并行",
+			"parallelLabel": "与上一道工序同时进行",
+			"place": "地点",
+			"process": "标准工序",
+			"runShort": "加工 {{minutes}} 分钟",
+			"saved": "工序已保存",
+			"setupMinutes": "准备（分钟/批）",
+			"setupShort": "准备 {{minutes}} 分钟",
+			"title": "工艺路线",
+			"type": "类型",
+			"workCenter": "工作中心",
+			"runInvalid": "请以数字填写加工时间，例如 2.5。",
+			"runResult": "每单位 {{minutes}} 分钟",
+			"runTime": "单位加工时间",
+			"runTimeUnit": "加工时间的填写方式"
+		},
+		"operationType": {
+			"assembly": "装配",
+			"inspection": "检验",
+			"process": "加工"
+		},
+		"parameters": {
+			"add": "添加参数",
+			"added": "参数已添加",
+			"addTitle": "添加参数",
+			"formDescription": "工序的一项设定值，例如温度或速度。",
+			"key": "名称",
+			"removed": "参数已移除",
+			"removeLabel": "移除 {{name}}",
+			"title": "参数",
+			"unit": "单位",
+			"value": "值"
+		},
+		"permissions": {
+			"itemMethod": "物料：制造方法"
+		},
+		"picker": {
+			"empty": "没有匹配的物料。",
+			"search": "按编号或名称搜索"
+		},
+		"rollup": {
+			"assumedHint": "外购件和库存件目前没有自己的成本。请输入各件的预计成本；留空则报告为缺失。",
+			"assumedTitle": "假定单位成本（{{currency}}）",
+			"breakdown": "按组件划分的成本",
+			"costInvalid": "请以金额形式输入各项成本，例如 12.50。",
+			"emptyDescription": "运行成本卷算，查看制造一个单位的此物料需要多少成本。",
+			"emptyTitle": "暂无成本卷算",
+			"history": "运行记录",
+			"labour": "人工",
+			"lotHint": "准备时间按此数量分摊。",
+			"lotInvalid": "请输入大于零的批量。",
+			"lotSize": "批量",
+			"machine": "设备",
+			"material": "材料",
+			"missingCosts": "以下项目没有成本：{{list}}。",
+			"missingRates": "以下项目没有费率：{{list}}。",
+			"noCostRead": "你可以运行成本卷算，但需要成本查看权限才能查看结果。",
+			"overhead": "制造费用",
+			"perUnit": "单位成本",
+			"rateDate": "费率日期",
+			"reportOnly": "成本卷算只是一份报告，不会更改任何物料的成本。",
+			"run": "运行成本卷算",
+			"runDescription": "按当前成本费率，沿 BOM 逐级汇总材料、人工、设备工时和制造费用。结果保存为报告，不会更改物料。",
+			"runTitle": "运行成本卷算",
+			"saved": "成本卷算已保存",
+			"savedHidden": "成本卷算已保存。你需要成本查看权限才能查看其金额。",
+			"sourceAssumed": "假定",
+			"sourceCycle": "循环",
+			"sourceMissing": "缺失",
+			"title": "成本卷算",
+			"total": "总计",
+			"version": "制造方法版本"
+		},
+		"status": {
+			"active": "已启用",
+			"archived": "已归档",
+			"draft": "草稿"
+		},
+		"stepKind": {
+			"list": "从列表中选择",
+			"number": "数字",
+			"pass_fail": "合格或不合格",
+			"photo": "照片",
+			"text": "文本"
+		},
+		"steps": {
+			"add": "添加步骤",
+			"added": "步骤已添加",
+			"addTitle": "添加步骤",
+			"editLabel": "编辑 {{name}}",
+			"editTitle": "编辑步骤",
+			"formDescription": "操作员在此工序需要记录的内容。",
+			"help": "给操作员的说明",
+			"kind": "回答类型",
+			"label": "步骤",
+			"max": "最大值",
+			"min": "最小值",
+			"options": "选项",
+			"optionsHint": "每行一个选项，至少两个。",
+			"removed": "步骤已移除",
+			"removeLabel": "移除 {{name}}",
+			"required": "必须回答",
+			"requiredMark": "（必填）",
+			"saved": "步骤已保存",
+			"title": "步骤",
+			"unit": "单位"
+		},
+		"tools": {
+			"add": "添加工具",
+			"added": "工具已添加",
+			"addTitle": "添加工具",
+			"formDescription": "该工序所需的工具类物料。",
+			"quantity": "数量",
+			"removed": "工具已移除",
+			"removeLabel": "移除 {{name}}",
+			"title": "工具",
+			"tool": "工具"
+		},
+		"tree": {
+			"collapse": "收起 {{name}} 的零件",
+			"empty": "此制造方法没有 BOM 行。",
+			"expand": "展开 {{name}} 的零件",
+			"export": "导出 CSV",
+			"label": "展开的物料清单",
+			"loop": "循环",
+			"noMethod": "此物料还没有制造方法。",
+			"summary_other": "版本 {{version}} · {{count}} 行",
+			"truncated": "此 BOM 较大，仅显示部分内容。导出后可查看所有行。",
+			"withoutScrap": "不含报废 {{quantity}}"
+		},
+		"usedIn": {
+			"archived": "已归档",
+			"changes": "未完成的变更申请",
+			"checklists": "检查清单",
+			"empty": "此物料尚未在任何地方使用。",
+			"parents": "在物料清单中",
+			"tasks": "关联任务",
+			"tools": "用作工具",
+			"truncated": "每个列表仅显示前几条。",
+			"versionQuantity": "版本 {{version}} · 每单位 {{quantity}}"
+		},
+		"versions": {
+			"activate": "启用",
+			"activated": "版本已启用",
+			"activatedRepointed_other": "版本已启用；{{count}} 条上级 BOM 行现在使用该版本",
+			"copied": "制造方法已复制到 {{number}}",
+			"copy": "复制",
+			"copyAs": "复制为",
+			"copyAsActive": "启用版本",
+			"copyAsDraft": "草稿",
+			"copyDescription": "将版本 {{version}} 及其行和工序复制为另一个物料的下一个版本。",
+			"copyTarget": "复制到",
+			"copyTitle": "复制此制造方法",
+			"copyTo": "复制到其他物料",
+			"deleted": "草稿已删除",
+			"deleteDescription": "该草稿及其行和工序都会被删除。其他版本不受影响。",
+			"deleteDraft": "删除草稿",
+			"deleteTitle": "删除版本 {{version}}？",
+			"draftCreated": "草稿已创建",
+			"emptyDescription": "新建草稿，列出制造此物料所用的零件和制造步骤。",
+			"emptyReadOnly": "还没有人描述此物料的制造方式。",
+			"emptyTitle": "暂无制造方法",
+			"exportBom": "将 BOM 导出为 CSV",
+			"label": "制造方法版本",
+			"newBlankDraft": "新建空白草稿",
+			"newDraft": "新建草稿",
+			"newDraftFrom": "基于此版本新建草稿",
+			"option": "版本 {{version}} · {{status}}",
+			"restore": "重新启用"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} 已被其他物料替代。请检查是否应改用其替代物料。",
+			"releasedRevision": "此物料修订版已发布。对其制造方法的更改会保存，但每次都需要你确认。"
+		},
+		"runTimeUnit": {
+			"hours": "小时",
+			"minutes": "分钟",
+			"perHour": "每小时数量",
+			"perMinute": "每分钟数量",
+			"seconds": "秒"
+		},
+		"summary": {
+			"materials_other": "材料（{{count}}）",
+			"more_other": "还有 {{count}} 项",
+			"open": "打开制造方法",
+			"operations_other": "工序（{{count}}）",
+			"title": "制造方法"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "取消",
+			"delete": "删除",
+			"edit": "编辑",
+			"save": "保存"
+		},
+		"bulk": {
+			"apply_other": "更改 {{count}} 个物料",
+			"description_other": "为 {{count}} 个物料设置新值。选择“保持不变”的字段不会更改。",
+			"done_other": "已更改 {{count}} 个物料",
+			"keep": "保持不变",
+			"makeActive": "设为启用",
+			"makeInactive": "设为停用",
+			"open": "更改所选项",
+			"title": "更改所选物料"
+		},
+		"categories": {
+			"actionsFor": "{{name}} 的操作",
+			"archive": "归档",
+			"archived": "{{name}} 已归档",
+			"defaultKind": "默认种类",
+			"defaultSupply": "默认供应方式",
+			"defaultTracking": "默认追踪方式",
+			"defaultUnit": "默认单位",
+			"deleted": "{{name}} 已删除",
+			"deleteDescription": "该类别将从其物料中移除，物料本身会保留。",
+			"editTitle": "编辑类别",
+			"emptyDescription": "类别用于对物料分组，并为新物料提供初始值。",
+			"emptyTitle": "暂无类别",
+			"formDescription": "此类别中的新物料以这些值开始。你仍可在每个物料上更改。",
+			"itemCount_other": "{{count}} 个物料",
+			"new": "新建类别",
+			"newTitle": "新建类别",
+			"noDefault": "无默认值",
+			"restore": "恢复",
+			"restored": "{{name}} 已恢复",
+			"showArchived": "显示已归档"
+		},
+		"changes": {
+			"emptyDescription": "设置工程变更后，已发布物料的变更会显示在这里。",
+			"emptyTitle": "暂无工程变更"
+		},
+		"confirmDelete": {
+			"title": "删除 {{name}}？"
+		},
+		"fields": {
+			"active": "启用",
+			"category": "类别",
+			"description": "描述",
+			"externalRef": "外部参考号",
+			"externalUrl": "外部链接",
+			"kind": "种类",
+			"name": "名称",
+			"noCategory": "无类别",
+			"number": "编号",
+			"status": "状态",
+			"supply": "供应方式",
+			"tracking": "追踪方式",
+			"unit": "单位",
+			"picture": "图片"
+		},
+		"flags": {
+			"archived": "已归档",
+			"current": "当前",
+			"fromChange": "来自变更",
+			"inactive": "已停用",
+			"notCurrent": "非当前修订版",
+			"superseded": "已被替代"
+		},
+		"form": {
+			"create": "创建物料",
+			"newDescription": "物料以草稿状态开始。准备好使用时再发布。",
+			"newTitle": "新建物料",
+			"numberAuto": "下一个编号",
+			"unitDefault": "默认单位"
+		},
+		"history": {
+			"revisionAdded": "添加了新修订版",
+			"revisionCreated": "将其创建为新修订版",
+			"supersessionCleared": "移除了此物料的替代物料",
+			"supersessionSet": "设置了此物料的替代物料",
+			"bomComponentRevised": "将一条 BOM 行改为较新的修订版",
+			"bomsUpdated": "将使用其他修订版的 BOM 改为此修订版",
+			"methodActivated": "启用了一个制造方法版本",
+			"methodCreated": "添加了一个制造方法版本",
+			"methodDeleted": "删除了一份制造方法草稿"
+		},
+		"import": {
+			"check": "检查文件",
+			"checked": "已检查 {{total}} 行",
+			"chooseFile": "选择文件",
+			"columnsHint": "第一行为列名。编号和名称为必需；编号和修订版已存在的行会更新该物料。",
+			"csvLabel": "CSV 行",
+			"description": "请先检查文件：在所有行都正确之前不会保存任何内容。然后一次性导入。",
+			"done": "导入完成：新建 {{created}} 个，更改 {{updated}} 个",
+			"failed": "导入未能执行，请重试。",
+			"ignored": "未使用的列：{{columns}}",
+			"notWritten": "未导入任何内容",
+			"open": "从 CSV 导入",
+			"orPaste": "或在下方粘贴各行",
+			"problemAt": "第 {{row}} 行 {{column}}：",
+			"run_other": "导入 {{count}} 行",
+			"summary": "新建：{{create}} · 更改：{{update}} · 未变：{{skip}}",
+			"title": "从 CSV 导入物料",
+			"tooLarge": "文件超过 2 MB。请拆分后逐个导入。"
+		},
+		"item": {
+			"back": "返回物料",
+			"created": "创建",
+			"createdBy": "{{name}}，{{date}}",
+			"deleted": "{{code}} 已删除",
+			"deleteDescription": "只能删除未被任何任务或制造方法使用的草稿物料。此操作无法撤销。",
+			"engineeringLocked": "此修订版已发布，无法更改其单位、供应方式和追踪方式；请改为新建修订版。",
+			"extraProperties": "更多详情",
+			"howMade": "制造方式",
+			"no": "否",
+			"noTasks": "尚未关联任何任务。可在任务的“物料”属性中关联。",
+			"notFoundDescription": "它可能已被删除，或你不再有权访问。",
+			"notFoundTitle": "未找到物料",
+			"partPending": "物料页面的这一部分尚未就绪。",
+			"properties": "物料详情",
+			"releasedAt": "发布",
+			"releasedBy": "{{name}}，{{date}}",
+			"revisionPicker": "修订版",
+			"someone": "某人",
+			"tasks_other": "任务（{{count}}）",
+			"thumbnail": "{{name}} 的图片",
+			"whereUsed": "使用位置",
+			"yes": "是",
+			"activeWithChange": "其变更申请发布后即会启用",
+			"addDescription": "添加描述",
+			"addValue": "添加",
+			"allDetails": "显示全部详情",
+			"changeValue": "更改{{label}}",
+			"fewerDetails": "收起部分详情",
+			"linkInvalid": "请输入以 https:// 或 http:// 开头的链接",
+			"locked": "已发布的修订版无法更改此项"
+		},
+		"kind": {
+			"consumable": "耗材",
+			"material": "材料",
+			"part": "零件",
+			"service": "服务",
+			"tool": "工具"
+		},
+		"labels": {
+			"open": "打印标签"
+		},
+		"list": {
+			"activeAll": "启用和停用",
+			"activeFilter": "启用状态",
+			"activeOnly": "启用的物料",
+			"categoryAll": "任意类别",
+			"categoryFilter": "类别",
+			"clearFilters": "清除筛选",
+			"clearSelection": "清除选择",
+			"emptyDescription": "添加你的工作所使用或制造的零件、材料、工具和服务。每个物料都有编号和历史记录。",
+			"emptyFilteredDescription": "请尝试其他筛选条件或搜索词。",
+			"emptyFilteredTitle": "没有匹配的物料",
+			"emptyTitle": "暂无物料",
+			"inactiveOnly": "停用的物料",
+			"kindAll": "任意种类",
+			"kindFilter": "种类",
+			"loadMore": "显示更多",
+			"new": "新建物料",
+			"search": "按编号或名称搜索物料",
+			"selectAll": "选择所有显示的物料",
+			"selected_other": "已选择 {{count}} 个",
+			"selectItem": "选择 {{number}}",
+			"shown_other": "{{count}} 个物料",
+			"statusAll": "任意状态",
+			"statusFilter": "状态",
+			"supplyAll": "任意供应方式",
+			"supplyFilter": "供应方式"
+		},
+		"noAccess": {
+			"description": "你的角色不包含物料权限。如有需要，请联系工作区管理员。",
+			"title": "这里没有可显示的内容"
+		},
+		"picker": {
+			"loadError": "无法加载物料。",
+			"none": "未找到物料",
+			"search": "搜索物料"
+		},
+		"preview": {
+			"master": "用一份清单统一管理你制造、采购或库存的零件、材料、工具和服务。",
+			"revisions": "发布物料的修订版，并保留每次变更的历史记录。",
+			"tasks": "将物料及其数量关联到任务，让所有人都能看到工作使用或制造什么。"
+		},
+		"problems": {
+			"discontinued": "{{name}} 已淘汰。",
+			"draftRevision": "{{name}} 是草稿，不是当前修订版。",
+			"inactive": "{{name}} 已停用。关联前请先启用。",
+			"itemReleased": "{{name}} 已发布。更改它会影响已在使用它的工作。",
+			"noActiveMethod": "{{name}} 为自制，但还没有启用的制造方法。",
+			"numberRevision": "{{number}} 修订版 {{revision}}",
+			"obsolete": "{{name}} 已作废。",
+			"supersededBy": "{{name}} 已被 {{successor}} 替代。",
+			"unreleasedNew": "{{name}} 是某个未完成工程变更中的新零件。请在变更发布后再关联。",
+			"bomsWillChange": "BOM 将改用 {{name}}（行：{{lines}}，物料：{{parents}}）。保持不变的行：{{skipped}}。",
+			"changeFrozen": "此物料属于正在评审或已批准的变更申请，因此已被冻结。如需更改，请将变更申请退回草稿。",
+			"stillUsed": "{{name}} 仍在 BOM 中使用（行：{{lines}}，物料：{{parents}}）。在你更改之前，这些 BOM 会继续使用它。",
+			"unitConverted": "有 BOM 行换算为 {{name}} 的当前单位，或正在评审中（行：{{lines}}）。请先更改或移除这些行。",
+			"unitInUse": "{{name}} 正在 BOM 中使用（行：{{lines}}，物料：{{parents}}）。数量的数值保持不变，并将按新单位计算。"
+		},
+		"revision": {
+			"initial": "首个修订版",
+			"label": "修订版 {{revision}}"
+		},
+		"revisions": {
+			"created": "已创建 {{revision}} 草稿",
+			"createdOn": "创建于 {{date}}",
+			"hint": "每个修订版都有各自的详情和制造方法。发布某个修订版后，它将成为当前修订版。",
+			"new": "新建修订版",
+			"obsolete": "作废",
+			"obsoleted": "{{code}} 已作废",
+			"release": "发布",
+			"released": "{{code}} 已发布",
+			"releasedOn": "发布于 {{date}}"
+		},
+		"role": {
+			"material": "使用",
+			"output": "产出",
+			"reference": "参考"
+		},
+		"settings": {
+			"description": "如何保护已发布的物料，以及新物料如何获得编号。",
+			"numberMode": {
+				"auto": "自动",
+				"hint": "选择“自动”时，若未输入编号则使用下一个编号。选择“手动”时，每个新物料都必须输入编号。",
+				"label": "物料编号",
+				"manual": "手动"
+			},
+			"releaseControl": {
+				"enforce": "拒绝",
+				"enforceHint": "更改会被拒绝。请新建修订版或使用工程变更。",
+				"hint": "当有人更改已发布修订版的单位、供应方式、追踪方式或制造方法时如何处理。",
+				"label": "对已发布物料的更改",
+				"off": "允许",
+				"offHint": "更改直接保存，不会询问。",
+				"warn": "先警告",
+				"warnHint": "系统会显示警告，确认后更改才会保存。"
+			},
+			"saved": "设置已保存",
+			"title": "物料设置",
+			"turnOnFirst": "请先开启物料模块，再更改其设置。"
+		},
+		"states": {
+			"error": "无法加载物料。",
+			"loading": "正在加载物料",
+			"retry": "重试"
+		},
+		"status": {
+			"draft": "草稿",
+			"obsolete": "已作废",
+			"released": "已发布"
+		},
+		"supersession": {
+			"change": "更改",
+			"clear": "移除",
+			"clearDescription": "该物料将不再标记为已被替代或已淘汰。",
+			"cleared": "替代物料已移除",
+			"dialogDescription": "使用 {{number}} 的新工作会显示警告，提示改用替代物料。",
+			"dialogTitle": "此物料由什么替代",
+			"discontinuedOn": "淘汰日期",
+			"effectiveFrom": "替代生效日期",
+			"factor": "每旧单位对应数量",
+			"factorHint": "多少个单位的替代物料可替代一个单位的此物料。",
+			"mode": "切换方式",
+			"modes": {
+				"consume_first": "先用完旧物料",
+				"no_stock": "淘汰，无替代物料",
+				"prefer_new": "立即切换",
+				"stock_only": "旧物料仅从库存供应"
+			},
+			"none": "此物料没有替代物料。",
+			"noSuccessor": "无：该物料已淘汰",
+			"note": "备注",
+			"replaces": "此物料替代：",
+			"saved": "替代物料已保存",
+			"set": "设置替代物料",
+			"successor": "替代物料",
+			"title": "替代为"
+		},
+		"supply": {
+			"buy": "采购",
+			"make": "自制",
+			"stock": "库存"
+		},
+		"tabs": {
+			"categories": "类别",
+			"changes": "变更",
+			"items": "物料",
+			"settings": "设置"
+		},
+		"task": {
+			"add": "添加物料",
+			"chip": "物料",
+			"count_other": "{{count}} 个物料",
+			"full_other": "一个任务最多可以有 {{count}} 个物料。",
+			"label": "物料",
+			"linked": "关联的物料",
+			"loadError": "无法加载物料",
+			"none": "未关联物料。",
+			"open": "打开 {{number}}",
+			"quantity": "{{number}} 的数量",
+			"quantityPlaceholder": "数量",
+			"remove": "移除 {{number}}",
+			"role": "{{number}} 的用途",
+			"saveError": "物料未能保存，请重试。"
+		},
+		"title": "物料",
+		"toast": {
+			"created": "物料 {{number}} 已创建",
+			"saved": "更改已保存",
+			"saveError": "未能保存，请重试。"
+		},
+		"tracking": {
+			"batch": "按批次",
+			"none": "不追踪",
+			"quantity": "仅数量",
+			"serial": "按序列号"
+		},
+		"views": {
+			"changes": "变更",
+			"cost": "成本",
+			"files": "文件",
+			"history": "历史记录",
+			"method": "制造方法",
+			"structure": "结构",
+			"overview": "概览",
+			"revisions": "修订版"
+		},
+		"boms": {
+			"move": "使用此修订版",
+			"moved_other": "{{count}} 条 BOM 行现在使用此修订版",
+			"outdated_other": "仍有 {{count}} 条 BOM 行使用此物料的其他修订版。"
+		}
+	},
+	"moduleIntro": {
+		"allDone": "设置已完成。你可以随时隐藏此简介。",
+		"checklist": "设置清单",
+		"dismiss": "隐藏此简介",
+		"dismissed": "简介已隐藏。可从“帮助”中重新显示。",
+		"glossary": "术语表",
+		"modules": {
+			"costing": {
+				"description": "用费率为已记录的工时计价，为项目设定预算，审批费用，并锁定已开票的期间。",
+				"title": "欢迎使用成本核算"
+			},
+			"items": {
+				"description": "用一份清单统一管理你制造或采购的零件、材料和服务，并包含类别、修订版和制造方法。",
+				"title": "欢迎使用物料"
+			},
+			"maintenance": {
+				"description": "设备故障时提出工单，按计划安排预防性工作，并查看哪些工作中心故障最多。",
+				"title": "欢迎使用设备维护"
+			},
+			"quality": {
+				"description": "针对受影响的工作记录不合格情况（NCR），决定物料如何处理，跟进纠正措施，并保持量具校准。",
+				"title": "欢迎使用质量"
+			}
+		},
+		"progress": "已完成 {{done}} / {{total}}"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "总数量",
+			"level": "层级",
+			"lineType": "行类型",
+			"lineTypes": {
+				"bought": "外购件",
+				"kit": "套件",
+				"stock": "库存件",
+				"sub_assembly": "子装配件"
+			},
+			"materials": "材料",
+			"method": "制造方法",
+			"methodStatus": "制造方法状态",
+			"methodStatuses": {
+				"active": "已启用",
+				"archived": "已归档",
+				"draft": "草稿"
+			},
+			"methodVersion": "版本 {{version}}",
+			"noLines": "该制造方法没有行。",
+			"noMethod": "此物料还没有制造方法，因此没有可列出的内容。",
+			"noOperations": "该制造方法没有工序。",
+			"operation": "工序",
+			"operations": "工序",
+			"operationType": "类型",
+			"operationTypes": {
+				"assembly": "装配",
+				"inspection": "检验",
+				"process": "加工"
+			},
+			"position": "#",
+			"quantityPer": "单位用量",
+			"runMinutes": "加工（分钟）",
+			"setupMinutes": "准备（分钟）",
+			"title": "物料清单",
+			"truncated_other": "仅打印前 {{count}} 行。如需完整列表，请下载 CSV。",
+			"workCenter": "工作中心"
+		},
+		"common": {
+			"no": "否",
+			"yes": "是"
+		},
+		"footer": {
+			"generated": "{{workspace}} · 生成于 {{date}}",
+			"page": "第 {{page}} 页，共 {{total}} 页"
+		},
+		"item": {
+			"active": "启用",
+			"category": "类别",
+			"externalRef": "外部参考号",
+			"kind": "种类",
+			"kinds": {
+				"consumable": "耗材",
+				"material": "材料",
+				"part": "零件",
+				"service": "服务",
+				"tool": "工具"
+			},
+			"name": "名称",
+			"number": "编号",
+			"releasedAt": "发布日期",
+			"releasedBy": "发布人",
+			"revision": "修订版",
+			"revisionStatuses": {
+				"draft": "草稿",
+				"obsolete": "已作废",
+				"released": "已发布"
+			},
+			"status": "状态",
+			"supplies": {
+				"buy": "采购",
+				"make": "自制",
+				"stock": "库存"
+			},
+			"supply": "供应方式",
+			"tracking": "追踪方式",
+			"trackings": {
+				"batch": "按批次",
+				"none": "不追踪",
+				"quantity": "按数量",
+				"serial": "按序列号"
+			},
+			"unit": "单位"
+		},
+		"itemSheet": {
+			"created": "创建日期",
+			"description": "描述",
+			"details": "详情",
+			"properties": "属性",
+			"property": "属性",
+			"revisions": "修订版",
+			"title": "物料数据表",
+			"value": "值"
+		},
+		"ui": {
+			"documents": {
+				"bom": "物料清单（PDF）",
+				"sheet": "物料数据表（PDF）",
+				"summary": "摘要（PDF）"
+			},
+			"download": "下载 PDF",
+			"error": "无法生成 PDF，请重试。",
+			"forbidden": "你无权访问此文档。",
+			"preparing": "正在准备 PDF…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "该文件将从此记录和存储中移除。",
+		"details": {
+			"readRoles": "谁可以打开",
+			"readRolesHint": "全部不勾选则所有能查看此记录的人都可以打开。所有者始终可以。",
+			"released": "已发布",
+			"releasedHint": "已发布的文件在取消发布之前无法更改或删除。",
+			"revisionLabel": "文件上的修订版",
+			"revisionPlaceholder": "例如 B",
+			"role": "文件用途",
+			"title": "文件详情",
+			"writeRoles": "谁可以更改",
+			"writeRolesHint": "全部不勾选则所有能编辑此记录的人都可以更改。请保持勾选你自己的角色。所有者始终可以。"
+		},
+		"empty": {
+			"description": "添加到此记录的图纸、模型和文档会显示在这里。",
+			"descriptionEdit": "上传图纸、3D 模型、规格书或证书，或将文件拖放到这里。",
+			"title": "暂无文件"
+		},
+		"library": "所有文件",
+		"limits": "每个文件最大 {{size}}；3D 和 CAD 模型最大 {{modelSize}}。",
+		"preview": {
+			"cadFailed": "无法读取此 CAD 文件。它可能已损坏，或使用了预览不支持的内容。你仍可下载它。",
+			"inches": "英寸",
+			"millimetres": "毫米",
+			"modelSize": "尺寸",
+			"parts": "零件",
+			"partsCount": "零件：{{count}}",
+			"readingCad": "正在读取 CAD 文件…",
+			"showAllParts": "全部显示",
+			"togglePart": "显示或隐藏 {{name}}",
+			"unitToggle": "单位",
+			"unnamedPart": "零件 {{number}}",
+			"useAsThumbnail": "用作缩略图",
+			"centimetres": "厘米",
+			"loadingModel": "正在加载 3D 模型…",
+			"metres": "米",
+			"modelActivate": "点击或轻触即可旋转和缩放",
+			"modelFailed": "无法显示此模型。它可能已损坏，或使用了查看器不支持的内容。你仍可下载它。",
+			"modelKeys": "{{name}}：3D 视图。方向键旋转，加号和减号缩放，0 重置视图。",
+			"modelRotate": "旋转和缩放",
+			"preparingModel": "正在准备 3D 模型…",
+			"surfaceArea": "表面积",
+			"volume": "体积"
+		},
+		"roles": {
+			"certificate": "证书",
+			"drawing": "图纸",
+			"model": "模型",
+			"other": "其他",
+			"spec": "规格书"
+		},
+		"row": {
+			"actions": "{{name}} 的操作",
+			"delete": "删除",
+			"deleteReleased": "取消发布后才能删除",
+			"details": "编辑详情",
+			"download": "下载",
+			"preview": "预览",
+			"released": "已发布",
+			"restricted": "受限",
+			"revision": "修订版 {{label}}",
+			"useAsThumbnail": "用作缩略图"
+		},
+		"title": "文件",
+		"toast": {
+			"deleted": "文件已删除",
+			"deleteFailed": "无法删除文件",
+			"saved": "文件详情已保存",
+			"saveFailed": "无法保存文件详情",
+			"thumbnailFailed": "无法设置缩略图",
+			"thumbnailSet": "缩略图已更新",
+			"uploaded_other": "已上传 {{count}} 个文件"
+		},
+		"upload": "上传",
+		"model": {
+			"actions": "模型操作",
+			"add": "添加另一个模型",
+			"added": "模型已添加",
+			"addFirst": "添加 3D 或 CAD 文件",
+			"choose": "选择文件",
+			"convertAgain": "重新准备",
+			"convertFailed": "无法重新准备该模型",
+			"dismiss": "关闭",
+			"downloadOriginal": "下载原始文件",
+			"downloadWeb": "下载网页版（GLB）",
+			"drop": "将 3D 或 CAD 文件拖放到这里",
+			"formats": "STEP、IGES、BREP、STL、OBJ、PLY、3MF、glTF 或 GLB，最大 {{size}}。",
+			"notModel": "{{name}} 不是可在此处显示的 3D 或 CAD 文件。请改为添加到“文件”中。",
+			"pick": "显示的模型",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "无网页版：文件中没有可显示的曲面。",
+				"interrupted": "无网页版：转换已中断。",
+				"missing_parts": "无网页版：该文件引用了未上传的其他文件。请导出为包含全部内容的格式，例如 GLB。",
+				"storage": "无网页版：无法从存储中读取文件，或无法保存转换结果。",
+				"timeout": "无网页版：文件转换耗时过长。",
+				"too_complex": "无网页版：模型细节过多，此服务器无法处理。",
+				"too_large": "无网页版：文件超过此服务器可转换的大小。",
+				"unreadable": "无网页版：文件已损坏，或其内容与文件名所示的格式不符。"
+			},
+			"remove": "移除",
+			"removed": "模型已移除",
+			"removeDescription": "该文件将从此记录中删除，且无法恢复。",
+			"replace": "替换",
+			"replaced": "模型已替换",
+			"replaceKept": "新模型已添加，但无法移除旧文件。",
+			"retry": "重试",
+			"saving": "正在保存…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "原文件大小为 {{original}}，此处显示的版本为 {{web}}。",
+			"title": "3D 模型"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "加载了示例数据",
+			"sampleRemoved": "移除了示例数据"
+		},
+		"done": "已完成",
+		"import": {
+			"button": "导入 CSV",
+			"cancel": "取消",
+			"check": "检查文件",
+			"columns": "列：{{columns}}。其他列会被忽略。",
+			"done": "已导入：添加 {{created}} 个，更新 {{updated}} 个",
+			"error": "无法导入文件",
+			"failureModes": {
+				"description": "新名称会添加一个故障模式。已有的名称（不区分大小写）会更新其类型和启用状态；空白单元格保留已存储的内容。",
+				"title": "导入故障模式"
+			},
+			"file": "CSV 文件",
+			"gauges": {
+				"description": "每行通过编码指定一项资产。尚不是量具的资产会成为量具；空白单元格保留已存储的内容。校准记录不会导入。量具列表的导出文件可以重新导入。",
+				"title": "导入量具"
+			},
+			"ignoredColumns": "以下列不会导入：{{columns}}",
+			"ignoredTitle": "部分列会被忽略",
+			"preview": "将添加 {{create}} 个，更新 {{update}} 个，{{skip}} 个不变。",
+			"problems": "未导入任何内容。请修正以下各行，然后重新检查文件：",
+			"row": "第 {{row}} 行：{{message}}",
+			"run": "导入",
+			"tooBig": "文件超过 1 MB。"
+		},
+		"open": "打开",
+		"sample": {
+			"costing": {
+				"projectName": "示例：已核算成本的项目"
+			},
+			"maintenance": {
+				"department": "示例部门",
+				"failureLeak": "示例：液压泄漏",
+				"failureSpindle": "示例：主轴过热",
+				"orderHose": "示例：更换压力机上泄漏的软管",
+				"projectName": "示例：设备维护",
+				"workCenterMill": "示例：CNC 铣床",
+				"workCenterPress": "示例：液压机"
+			},
+			"quality": {
+				"gaugeName": "示例：外径千分尺 0–25 mm",
+				"issueBore": "示例：孔径超出公差",
+				"issueSupplier": "示例：供应商批次中有划伤的壳体",
+				"projectName": "示例：不合格品"
+			}
+		},
+		"sampleData": {
+			"cancel": "取消",
+			"keptToast_other": "示例数据已移除。有 {{count}} 条记录因正被你的工作使用而保留。",
+			"load": "加载示例数据",
+			"loaded_other": "已加载 {{count}} 条示例记录。",
+			"loadedToast": "示例数据已加载",
+			"loadError": "无法加载示例数据",
+			"loadHint": "添加一个示例项目和几条名称带“示例”的记录，供你试用。可一键移除。",
+			"remove": "移除示例数据",
+			"removeConfirm": "移除",
+			"removeDescription": "这会删除示例记录，并将示例项目移到回收站。正被你自己的工作使用的示例记录会保留。",
+			"removedToast": "示例数据已移除",
+			"removeError": "无法移除示例数据",
+			"removeTitle": "移除示例数据？",
+			"title": "示例数据"
+		},
+		"steps": {
+			"costing": {
+				"budget": "为项目设定预算",
+				"lockDate": "设置锁定日期",
+				"rate": "设置工时费率"
+			},
+			"items": {
+				"category": "添加物料类别",
+				"firstItem": "添加第一个物料",
+				"method": "为物料添加制造方法"
+			},
+			"maintenance": {
+				"failureMode": "添加故障模式",
+				"firstOrder": "提出维护工单",
+				"preventivePlan": "计划预防性维护",
+				"workCenter": "添加工作中心"
+			},
+			"quality": {
+				"firstGauge": "添加量具",
+				"firstIssue": "记录第一个 NCR",
+				"issueType": "添加 NCR 类型"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "立即备份",
+		"dialog": {
+			"description": "将此工作区的所有内容生成为一个文件。备份在后台运行，你可以离开此页面。",
+			"includeFiles": "包含文件",
+			"includeFilesHint": "页面、白板和记录中的附件和图片。不包含时备份文件更小，但恢复后将没有这些文件。",
+			"leftOut": "备份中绝不包含：密码、会话、API 密钥、Webhook 和集成密钥，以及公开分享链接。",
+			"submit": "开始备份",
+			"title": "备份工作区"
+		},
+		"list": {
+			"columns": {
+				"actions": "操作",
+				"backup": "备份",
+				"created": "创建时间",
+				"expires": "可下载至",
+				"size": "大小",
+				"status": "状态"
+			},
+			"delete": "删除",
+			"deleteDescription": "备份文件将被永久移除。工作区本身不会改变。",
+			"deleteTitle": "删除此备份？",
+			"description": "每个备份包含项目、任务、页面、白板、应用记录和设置，不含密码、会话、API 密钥或 Webhook 密钥。文件在导出保留期限内均可下载。",
+			"download": "下载",
+			"empty": "暂无备份",
+			"emptyHint": "立即备份，将此工作区的所有内容保存到一个文件中。",
+			"expiredOn": "已于 {{date}} 过期",
+			"expiresOn": "至 {{date}}",
+			"missingFiles_other": "有 {{count}} 个文件无法读取",
+			"title": "备份",
+			"unnamed": "备份",
+			"withFiles": "工作区（含文件）",
+			"withoutFiles": "工作区（不含文件）"
+		},
+		"ownersOnly": "只有工作区所有者可以创建和下载备份。你仍可在下方将已有的备份恢复到新工作区。",
+		"pageTitle": "工作区备份",
+		"report": {
+			"attributed_other": "有 {{count}} 条记录的作者无法一并恢复，这些记录将归于你名下。",
+			"disabledRules_other": "有 {{count}} 条自动化规则恢复后处于关闭状态，请先检查。",
+			"files": "文件",
+			"madeOn": "备份时间",
+			"missingFiles_other": "备份中缺少 {{count}} 个文件。",
+			"noFiles": "未包含",
+			"people_other": "备份中有 {{count}} 人，其中 {{joined}} 人将加入新工作区。请之后再邀请其他人。",
+			"records": "记录",
+			"setUpAgain": "集成、Webhook、API 密钥和公开分享链接不会恢复。",
+			"skipped_other": "有 {{count}} 条记录因所依赖的内容不在备份中而被略过。",
+			"workspace": "工作区"
+		},
+		"restore": {
+			"checkFailed": "无法恢复此文件",
+			"checking": "正在检查备份…",
+			"choose": "选择备份文件",
+			"chooseAnother": "选择其他文件",
+			"confirmDescription": "将使用备份内容创建名为“{{name}}”的新工作区。你将成为其所有者。",
+			"confirmTitle": "恢复到新工作区？",
+			"description": "恢复始终会创建一个由你拥有的新工作区，绝不会更改当前工作区。",
+			"done": "恢复已完成",
+			"doneHint": "请重新邀请成员，并在新工作区中设置集成、Webhook 和 API 密钥。自动化规则恢复后处于关闭状态。",
+			"intro": "选择一个备份文件。系统会先进行检查，在你确认之前不会写入任何内容。",
+			"nameHint": "之后可以重命名。",
+			"nameLabel": "新工作区的名称",
+			"open": "打开新工作区",
+			"progress": "{{done}} / {{total}} 条记录",
+			"restore": "恢复到新工作区",
+			"restoreFailed": "恢复未能完成",
+			"restoring": "正在恢复到新工作区…",
+			"title": "恢复备份",
+			"uploading": "正在发送文件…"
+		},
+		"subtitle": "将整个工作区备份到一个文件，或将备份恢复到新工作区。备份仅限工作区所有者使用。",
+		"title": "备份",
+		"toast": {
+			"deleted": "备份已删除",
+			"deleteError": "无法删除备份",
+			"downloadError": "无法下载备份",
+			"restoreError": "无法发送备份",
+			"started": "备份已开始。完成后会显示在下方。",
+			"startError": "无法开始备份"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "创建任务",
+			"notify": "通知人员",
+			"set_task_due_date": "设置记录对应任务的截止日期",
+			"set_task_priority": "设置记录对应任务的优先级",
+			"set_task_status": "将记录对应的任务移至某列"
+		},
+		"delete": "删除 {{name}}",
+		"deleteDescription": "“{{name}}”及其运行历史将被删除。它创建的任务会保留。",
+		"deleteTitle": "删除此规则？",
+		"edit": "编辑 {{name}}",
+		"editor": {
+			"addAction": "添加操作",
+			"anyProject": "任意项目",
+			"chooseProject": "选择项目",
+			"columnHint": "任务所在项目中具有此名称的列，不区分大小写。",
+			"columnName": "列名称",
+			"criticalOnly": "仅当关键项不合格时",
+			"daysAfterRun": "天（规则运行后）",
+			"dueInDays": "截止天数",
+			"linkRecord": "将新任务关联到该记录",
+			"message": "消息",
+			"messagePlaceholder": "消息（可选）",
+			"name": "规则名称",
+			"namePlaceholder": "例如：为每个 NCR 计划整改",
+			"noActions": "请至少添加一个操作。",
+			"noTaskWarning": "此触发条件的记录没有任务，因此该操作不会产生任何效果。",
+			"notifyHint": "只会通知能查看该记录的人。",
+			"offsetDays": "运行后的天数",
+			"people": "人员",
+			"priority": "优先级",
+			"project": "项目",
+			"projects": "所在项目",
+			"removeAction": "移除操作",
+			"roles": "角色",
+			"save": "保存规则",
+			"taskTitle": "任务标题",
+			"then": "则",
+			"trigger": "触发条件",
+			"variables": "标题和消息中可以使用 {{variables}}。",
+			"when": "当"
+		},
+		"empty": "暂无工作区规则",
+		"emptyHint": "创建规则，在应用记录发生变化时创建任务、通知人员或更新任务。",
+		"errors": {
+			"COLUMN_NOT_FOUND": "任务所在项目中没有该名称的列。",
+			"INTERNAL_ERROR": "规则运行时出了点问题。",
+			"LINK_FAILED": "任务已创建，但无法关联到该记录。",
+			"LOOP_DEPTH": "已跳过：连续触发的规则过多。",
+			"NO_RULE_OWNER": "已跳过：保存此规则的人已无法管理工作区设置。请重新保存该规则。",
+			"NO_TASK": "此记录没有可更改的任务。",
+			"NOT_ALLOWED": "保存此规则的人无权在该项目中执行此操作。",
+			"NOT_FOUND": "该操作所需的内容已不存在。",
+			"PROJECT_NOT_FOUND": "该项目已不存在或已归档。",
+			"RATE_LIMITED": "已跳过：规则在一分钟内运行过于频繁。",
+			"RECORD_HIDDEN": "已跳过：保存此规则的人无法查看该记录。",
+			"REJECTED": "更改被拒绝。请检查规则的设置。"
+		},
+		"history": {
+			"description": "最近 30 天内的最新运行，包括因安全检查而跳过的运行。",
+			"empty": "暂无运行",
+			"failedActions": "失败：{{actions}}",
+			"hiddenRecord": "你无法查看或已删除的记录",
+			"hide": "隐藏运行历史",
+			"show": "显示运行历史",
+			"title": "运行历史"
+		},
+		"lastRun_other": "已运行 {{count}} 次，上次运行：{{time}}",
+		"list": {
+			"description": "每条规则以最后保存它的人的权限执行，且仅作用于该人能查看的记录。",
+			"title": "规则"
+		},
+		"neverRan": "尚未运行",
+		"newRule": "新建规则",
+		"noAccess": "你需要管理工作区设置的权限才能查看这些规则。",
+		"outcomes": {
+			"failed": "失败",
+			"partial": "部分完成",
+			"skipped": "已跳过",
+			"success": "已完成"
+		},
+		"pageTitle": "工作区自动化",
+		"priorities": {
+			"high": "高",
+			"low": "低",
+			"medium": "中",
+			"no-priority": "无优先级",
+			"urgent": "紧急"
+		},
+		"subtitle": "对整个工作区的应用记录作出响应的规则：NCR、检验、维护工单、物料和变更申请。项目规则仍在各项目的工作流设置中管理。",
+		"summary_other": "当{{trigger}}时 · {{count}} 个操作",
+		"title": "自动化",
+		"toast": {
+			"deleted": "规则已删除",
+			"saved": "规则已保存",
+			"saveError": "无法保存规则"
+		},
+		"toggle": "开启或关闭 {{name}}",
+		"triggers": {
+			"change_request_released": "变更申请发布",
+			"inspection_failed": "检验不合格",
+			"item_method_activated": "物料制造方法启用",
+			"maintenance_order_completed": "维护工单完成",
+			"maintenance_order_down": "维护工单导致停机",
+			"quality_issue_closed": "NCR 关闭",
+			"quality_issue_created": "NCR 提出",
+			"maintenance_order_created": "维护工单提出",
+			"maintenance_request_created": "车间报告问题"
 		}
 	}
 }

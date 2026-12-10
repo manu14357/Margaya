@@ -14,6 +14,8 @@ import { AssetSelect } from "@/components/asset-register/asset-select";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import ProjectFeatureGate from "@/components/project/project-feature-gate";
+import { InspectionGauge } from "@/components/quality/inspection-gauge";
+import { InspectionNcr } from "@/components/quality/inspection-ncr";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -45,13 +47,13 @@ import {
 import { inspectionKeys } from "@/hooks/queries/inspection/inspection-query-keys";
 import { useInspection } from "@/hooks/queries/inspection/use-inspections";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { uploadOrQueueAttachment } from "@/lib/offline-tasks/attachments";
 import { OfflineStorageFullError } from "@/lib/offline-tasks/runtime";
 import { toast } from "@/lib/toast";
 import { InspectionResultBadge, inspectionError } from "./inspection-badges";
-import InspectionItemCard from "./inspection-item-card";
+import InspectionItemCard, { formatMeasured } from "./inspection-item-card";
 import {
   AmendDialog,
   FollowUpDialog,
@@ -66,7 +68,7 @@ function useAnswerText() {
   return (item: InspectionItem | undefined, values: AnswerValues) => {
     if (values.result) return t(`inspections:result.${values.result}`);
     if (values.numberValue !== null) {
-      return `${formatNumber(values.numberValue)}${item?.unit ? ` ${item.unit}` : ""}`;
+      return `${formatMeasured(values.numberValue)}${item?.unit ? ` ${item.unit}` : ""}`;
     }
     if (values.textValue) return values.textValue;
     if (values.photoIds.length > 0) {
@@ -523,6 +525,7 @@ function RunBody({ workspaceId, projectId, runId }: ScreenProps) {
       )}
 
       {run.status === "completed" && <SignOffSummary run={run} />}
+      <InspectionNcr workspaceId={workspaceId} run={run} />
 
       {run.sections.map((section) => (
         <section key={section.id} className="space-y-3">
@@ -547,6 +550,18 @@ function RunBody({ workspaceId, projectId, runId }: ScreenProps) {
                   blocker={editable ? blockers.get(item.id) : undefined}
                   onAnswer={onAnswer(item)}
                   onPhoto={onPhoto(item)}
+                  gauge={
+                    item.kind === "number" && (
+                      <InspectionGauge
+                        workspaceId={workspaceId}
+                        answer={itemAnswer}
+                        editable={editable}
+                        onPick={(input) =>
+                          answer.mutateAsync({ itemId: item.id, ...input })
+                        }
+                      />
+                    )
+                  }
                   actions={
                     run.status === "pending" ? null : (
                       <div className="flex flex-wrap items-center gap-2">

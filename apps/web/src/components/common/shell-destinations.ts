@@ -1,13 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ChartLine,
+  Coins,
   FileText,
   FolderKanban,
   House,
   Inbox,
+  Package,
   PenTool,
   Settings,
+  ShieldCheck,
   UserRoundCheck,
+  Wrench,
 } from "lucide-react";
 
 /**
@@ -22,14 +26,38 @@ export const SHELL_DESTINATIONS = [
   "pages",
   "whiteboards",
   "analytics",
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
   "settings",
 ] as const;
 
 export type ShellDestination = (typeof SHELL_DESTINATIONS)[number];
 
+/**
+ * Destinations that are workspace modules (`@margaya/apps`): on the rail
+ * only while the module is on for the workspace and the person may read it.
+ * Each key is the module's app key and the path segment of its home.
+ */
+export const MODULE_DESTINATIONS = [
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
+] as const satisfies readonly ShellDestination[];
+export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
+
+export function isModuleDestination(
+  destination: string,
+): destination is ModuleDestination {
+  return (MODULE_DESTINATIONS as readonly string[]).includes(destination);
+}
+
 export type ShellDestinationMeta = {
   id: ShellDestination;
-  labelKey: `navigation:shell.${string}`;
+  /** Static i18n key; modules use their registry name (`apps:<key>.name`). */
+  labelKey: `navigation:shell.${string}` | `apps:${string}.name`;
   icon: LucideIcon;
   /** The area hue (`styles/semantic-colors.css`) for the icon and its pill. */
   color: `var(--area-${string})`;
@@ -79,6 +107,30 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: ChartLine,
       color: "var(--area-analytics)",
     },
+    quality: {
+      id: "quality",
+      labelKey: "apps:quality.name",
+      icon: ShieldCheck,
+      color: "var(--area-quality)",
+    },
+    maintenance: {
+      id: "maintenance",
+      labelKey: "navigation:shell.maintenance",
+      icon: Wrench,
+      color: "var(--area-maintenance)",
+    },
+    costing: {
+      id: "costing",
+      labelKey: "apps:costing.name",
+      icon: Coins,
+      color: "var(--area-costing)",
+    },
+    items: {
+      id: "items",
+      labelKey: "apps:items.name",
+      icon: Package,
+      color: "var(--area-items)",
+    },
     settings: {
       id: "settings",
       labelKey: "navigation:shell.settings",
@@ -123,6 +175,17 @@ export function resolveDestination(pathname: string): ShellDestination {
     case "archives":
     case "search":
       return "projects";
+    // Each module is a destination of its own.
+    case "quality":
+      return "quality";
+    case "maintenance":
+      return "maintenance";
+    case "costing":
+      return "costing";
+    case "items":
+    // The workspace file library holds items' drawings and models.
+    case "files":
+      return "items";
     default:
       return "home";
   }
@@ -147,6 +210,11 @@ export function destinationPath(
       return `${base}/analytics`;
     case "whiteboards":
       return `${base}/whiteboards`;
+    case "quality":
+    case "maintenance":
+    case "costing":
+    case "items":
+      return `${base}/${destination}`;
     case "settings":
       return "/dashboard/settings/account/information";
   }

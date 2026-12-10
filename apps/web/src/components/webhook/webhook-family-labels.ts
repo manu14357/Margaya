@@ -53,6 +53,18 @@ const FAMILY_LABEL_KEYS = {
     label: "settings:workspaceWebhooks.families.estimate.label",
     description: "settings:workspaceWebhooks.families.estimate.description",
   },
+  inspection: {
+    label: "quality:webhookFamilies.inspection.label",
+    description: "quality:webhookFamilies.inspection.description",
+  },
+  quality: {
+    label: "quality:webhookFamilies.quality.label",
+    description: "quality:webhookFamilies.quality.description",
+  },
+  change_request: {
+    label: "changeRequests:webhookFamily.label",
+    description: "changeRequests:webhookFamily.description",
+  },
 } as const;
 
 type FamilyKey = keyof typeof FAMILY_LABEL_KEYS;

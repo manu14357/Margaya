@@ -66,6 +66,8 @@ const KINDS: Record<string, NotificationKind> = {
     icon: ShieldCheck,
     color: "var(--status-completed-fg)",
   },
+  gauge_due: { icon: Gauge, color: "var(--status-started-fg)" },
+  gauge_failed: { icon: Gauge, color: "var(--destructive)" },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

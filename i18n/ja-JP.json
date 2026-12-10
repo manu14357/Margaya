@@ -408,7 +408,8 @@
 			"uploadingProgress": "{{total}} 件中 {{current}} 件目をアップロード中…",
 			"cancelled": "アップロードをキャンセルしました",
 			"tooLarge": "{{filename}} はアップロード上限の {{limit}} を超えています",
-			"forbidden": "ここにファイルをアップロードする権限がありません"
+			"forbidden": "ここにファイルをアップロードする権限がありません",
+			"connection": "接続が切断されました"
 		},
 		"files": {
 			"download": "{{name}} をダウンロード"
@@ -1668,7 +1669,19 @@
 				"ai": "AI",
 				"wallboard": "ウォールボード",
 				"locked_task": "ロックされたタスク",
-				"asset": "資産とロケーション"
+				"asset": "資産とロケーション",
+				"cost": "コスト",
+				"cost_rate": "原価レート",
+				"expense": "経費",
+				"gauge": "ゲージ",
+				"maintenance": "保全",
+				"quality_issue": "NCR",
+				"work_center": "作業区",
+				"change_request": "変更依頼",
+				"item": "品目",
+				"item_cost": "品目原価",
+				"item_method": "製造方法",
+				"item_settings": "品目の設定"
 			},
 			"permissions": {
 				"project": {
@@ -1691,6 +1704,10 @@
 					"share": {
 						"label": "共有",
 						"description": "プロジェクトを共有できます"
+					},
+					"hold": {
+						"description": "プロジェクトを保留にしたり再開したりできます。保留中のプロジェクトには時間を記録できません。",
+						"label": "保留"
 					}
 				},
 				"task": {
@@ -1961,6 +1978,154 @@
 					"delete": {
 						"label": "資産とロケーションを削除",
 						"description": "台帳から項目を削除できます。紐づいたタスクは残り、紐づけだけが外れます。"
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "原価レートを追加、変更、終了します。",
+						"label": "原価レートを管理"
+					},
+					"read": {
+						"description": "メンバー、ロール、作業区の時間あたり原価レートを確認できます。",
+						"label": "原価レートを表示"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "労務費と経費、予算、原価レポートを確認できます。",
+						"label": "コストを表示"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "他のメンバーが申請した経費を承認、却下、無効化できます。",
+						"label": "経費を承認"
+					},
+					"create": {
+						"description": "プロジェクトやタスクに対して経費を申請できます。",
+						"label": "経費を申請"
+					},
+					"read": {
+						"description": "自分の経費だけでなく、ワークスペース内のすべての経費を確認できます。",
+						"label": "経費を表示"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "ゲージとその校正履歴を確認できます。",
+						"label": "ゲージを表示"
+					},
+					"update": {
+						"description": "ゲージを設定し、校正を記録できます。",
+						"label": "ゲージを管理"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "保全依頼と保全オーダーを起票できます。",
+						"label": "保全を依頼"
+					},
+					"delete": {
+						"description": "保全オーダーと保全計画を削除できます。",
+						"label": "保全を削除"
+					},
+					"read": {
+						"description": "保全オーダー、保全計画、スコアボードを確認できます。",
+						"label": "保全を表示"
+					},
+					"update": {
+						"description": "オーダーと計画を更新し、オーダーの各ステップを進められます。",
+						"label": "保全作業"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "処置を決定し、NCRをクローズ・再オープンできます。",
+						"label": "NCRをクローズ"
+					},
+					"create": {
+						"description": "検査不合格からの起票を含め、NCRを起票できます。",
+						"label": "NCRを起票"
+					},
+					"read": {
+						"description": "NCR（不適合報告）とその明細、是正処置を確認できます。",
+						"label": "NCRを表示"
+					},
+					"update": {
+						"description": "NCRとその明細、リンク、是正処置を編集できます。",
+						"label": "NCRを編集"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "作業区と工程を追加・編集・インポートできます。",
+						"label": "作業区を管理"
+					},
+					"read": {
+						"description": "作業区、工程、故障モードを確認できます。",
+						"label": "作業区を表示"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "変更依頼を起票できます。変更依頼は設計変更プロジェクトのタスクになります。",
+						"label": "変更依頼を起票"
+					},
+					"read": {
+						"description": "変更依頼と、その対象品目、差分、影響を確認できます。",
+						"label": "変更依頼を表示"
+					},
+					"release": {
+						"description": "承認済みの変更依頼を適用できます。製造方法を有効化する権限も必要です。",
+						"label": "変更依頼をリリース"
+					},
+					"update": {
+						"description": "対象品目の追加、下書きの編集、レビューへの提出、取り消し、再オープンができます。",
+						"label": "変更依頼を編集"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "品目の原価を手動で設定し、部品表の原価積上げを実行できます。原価を見るには、原価を表示する権限も必要です。",
+						"label": "品目原価を設定"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "製造方法のバージョン、展開した部品表、品目の使用先を確認できます。",
+						"label": "製造方法を表示"
+					},
+					"release": {
+						"description": "製造方法のバージョンを有効にできます。それまで有効だったバージョンはアーカイブされます。",
+						"label": "製造方法を有効化"
+					},
+					"update": {
+						"description": "下書きバージョンを作成し、部品表の明細、作業、手順、工具、パラメーターを編集できます。",
+						"label": "製造方法の下書きを編集"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "品目カテゴリ、変更依頼カテゴリ、リリース管理、採番を管理できます。",
+						"label": "品目の設定を管理"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "品目を1件ずつ、またはCSVファイルから追加できます。",
+						"label": "品目を追加"
+					},
+					"delete": {
+						"description": "どのタスクや製造方法でも使われていない下書きの品目を削除できます。",
+						"label": "品目を削除"
+					},
+					"read": {
+						"description": "品目とそのリビジョン、カテゴリ、タスクにリンクされた品目を確認できます。",
+						"label": "品目を表示"
+					},
+					"update": {
+						"description": "品目の編集、リビジョンの作成とリリース、タスクへの品目のリンクができます。",
+						"label": "品目を編集"
 					}
 				}
 			},
@@ -4055,7 +4220,29 @@
 				"sharedDeviceRevoked": "共有デバイスを取り消しました",
 				"sharedDeviceSettingsChanged": "共有デバイスの設定を変更しました",
 				"sharedDeviceUnlocked": "共有デバイスのロックを解除しました",
-				"sharedDeviceLockedOut": "共有デバイスでPINの入力ミスが多すぎました"
+				"sharedDeviceLockedOut": "共有デバイスでPINの入力ミスが多すぎました",
+				"sharedDeviceOperatorCreated": "現場作業者を追加しました",
+				"sharedDeviceOperatorDeactivated": "現場作業者を無効化しました",
+				"sharedDeviceOperatorPinReset": "現場作業者に新しいPINを発行しました",
+				"sharedDeviceOperatorReactivated": "現場作業者を再有効化しました",
+				"sharedDeviceOperatorRemoved": "現場作業者を削除しました",
+				"sharedDeviceOperatorUpdated": "現場作業者を変更しました",
+				"costingExpenseApproved": "経費を承認しました",
+				"costingExpenseRejected": "経費を却下しました",
+				"costingExpenseVoided": "経費を無効化しました",
+				"costingExported": "コストをエクスポートしました",
+				"costingRateCreated": "原価レートを追加しました",
+				"costingRateDeleted": "原価レートを削除しました",
+				"costingRateUpdated": "原価レートを変更しました",
+				"costingSettingsChanged": "原価管理の設定を変更しました",
+				"numberingSequenceUpdated": "番号シーケンスを変更しました",
+				"projectHeld": "プロジェクトを保留にしました",
+				"projectResumed": "プロジェクトの保留を解除しました",
+				"recordListExported": "レコードの一覧をエクスポートしました",
+				"siteCreated": "拠点を作成しました",
+				"siteDeleted": "拠点を削除しました",
+				"siteUpdated": "拠点を変更しました",
+				"unitChanged": "単位を変更しました"
 			},
 			"actor": {
 				"apiKey": "API キー",
@@ -4082,7 +4269,12 @@
 				"codingAgent": "コーディングエージェント",
 				"a2a": "外部エージェント（A2A）",
 				"automation": "自動化",
-				"sharedDevice": "共有デバイス"
+				"sharedDevice": "共有デバイス",
+				"costing": "原価管理",
+				"numbering": "採番",
+				"record": "アプリのレコード",
+				"site": "拠点",
+				"unit": "単位"
 			},
 			"columns": {
 				"action": "操作",
@@ -4145,7 +4337,17 @@
 				"agent": "エージェント",
 				"agentRun": "エージェントの実行",
 				"task": "タスク",
-				"codingAgentProfile": "コーディングエージェントのプロファイル"
+				"codingAgentProfile": "コーディングエージェントのプロファイル",
+				"costRate": "原価レート",
+				"expense": "経費",
+				"site": "拠点",
+				"floorOperator": "現場作業者",
+				"gauge": "ゲージ",
+				"inspectionRun": "点検",
+				"maintenanceOrder": "保全オーダー",
+				"module": "モジュール",
+				"qualityIssue": "NCR",
+				"sharedDevice": "共有デバイス"
 			},
 			"title": "監査ログ"
 		},
@@ -4257,7 +4459,9 @@
 				"custom_field_changed": "カスタムフィールドの変更",
 				"schedule": "スケジュール",
 				"not_started_within": "期限内に着手されないタスク",
-				"approval_resolved": "承認の決定"
+				"approval_resolved": "承認の決定",
+				"inspection_failed": "検査の不合格",
+				"change_request_stage_changed": "変更依頼のステージの変更"
 			},
 			"conditions": {
 				"status": "ステータス",
@@ -4498,6 +4702,10 @@
 				"projectScheduleConditions": "1回のみ実行するスケジュールには確認するタスクがないため、条件を削除してください。",
 				"thresholdField": "しきい値に使う数値フィールドを選んでください。",
 				"minutes": "1〜10080の分数を入力してください。"
+			},
+			"changeRequestStage": {
+				"any": "すべてのステージ",
+				"label": "ステージ"
 			}
 		},
 		"continueInBrowser": {
@@ -4811,7 +5019,30 @@
 				"lockedOutHours_other": "PINの入力ミスが多すぎます。{{count}} 時間後にもう一度お試しください。",
 				"twoFactor": "このアカウントには2要素認証が必要です。まず自分のデバイスで設定してください。",
 				"generic": "ロックを解除できませんでした。もう一度お試しください。"
-			}
+			},
+			"everyone": "全員",
+			"recent": "最近このデバイスを使った人"
+		},
+		"whoCan": {
+			"agent": "AI エージェント",
+			"description": "権限を選択すると、どのメンバーがどのロールを通じてその権限を持っているかを確認できます。",
+			"doesNotGrant": "付与しない",
+			"error": "レポートを読み込めませんでした。",
+			"grants": "付与する",
+			"loading": "この権限を持つメンバーを確認しています…",
+			"members_other": "{{count}} 人のメンバーが持っています",
+			"nobody": "このワークスペースにこの権限を持つメンバーはいません。",
+			"noMatch": "一致する権限はありません",
+			"note": "制限付きプロジェクトでは、プロジェクトのロールによってさらに制限される場合があります。インスタンス管理者はすべての権限を持つため、一覧には表示されません。",
+			"permission": "権限",
+			"projectsOnly": "追加されたプロジェクト内のみ",
+			"prompt": "権限を選択すると、誰が持っているかを確認できます。",
+			"retry": "もう一度試す",
+			"roleMembers_other": "メンバー {{count}} 人",
+			"roles": "ロール",
+			"search": "権限を検索",
+			"title": "誰が何をできるか",
+			"via": "{{role}} ロールを通じて"
 		}
 	},
 	"navigation": {
@@ -4884,7 +5115,8 @@
 			"removeScope": "すべてを検索",
 			"scope": "対象",
 			"newBlankProject": "新しい空のプロジェクト",
-			"newProjectFromTemplate": "テンプレートから新しいプロジェクト…"
+			"newProjectFromTemplate": "テンプレートから新しいプロジェクト…",
+			"goToModule": "{{name}} に移動"
 		},
 		"notifications": "通知",
 		"sidebar": {
@@ -5085,7 +5317,11 @@
 			"whatsNew": "新機能",
 			"sourceCode": "ソースコード",
 			"workspaceAnalytics": "ワークスペース",
-			"moreTabs": "その他のタブ"
+			"moreTabs": "その他のタブ",
+			"maintenance": "保全",
+			"glossary": "用語集",
+			"moduleIntrosShown": "モジュールの紹介が再び表示されます。",
+			"showModuleIntros": "モジュールの紹介を再表示"
 		},
 		"focus": {
 			"menuLabel": "通知を一時停止",
@@ -5237,6 +5473,14 @@
 				"contentApproved": "{{taskTitle}} の承認依頼が承認されました",
 				"contentRejected": "{{taskTitle}} の承認依頼が却下されました",
 				"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
+			},
+			"gauge_due": {
+				"content": "使用を続けるには、校正を記録してください。",
+				"title": "校正期限: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "ゲージを修理または交換してから、新しい校正を記録してください。",
+				"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"inbox": {
@@ -5372,7 +5616,9 @@
 				"task_approval_requested": "があなたに承認を依頼しました",
 				"task_approval_approved": "があなたの依頼を承認しました",
 				"task_approval_rejected": "があなたの依頼を却下しました",
-				"task_approval_changes_requested": "が修正を依頼しました"
+				"task_approval_changes_requested": "が修正を依頼しました",
+				"gauge_due": "校正の期限です",
+				"gauge_failed": "校正で不合格になりました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -14643,7 +14889,21 @@
 			"discardDescription": "回答は削除されます。写真はタスクの添付ファイルに残ります。",
 			"discardError": "点検を破棄できませんでした。",
 			"notFound": "この点検は存在しないか、閲覧する権限がありません。",
-			"loadError": "点検を読み込めませんでした。"
+			"loadError": "点検を読み込めませんでした。",
+			"gauge": "ゲージ",
+			"gaugeFailed": "このゲージは前回の校正で不合格でした。",
+			"gaugeNone": "ゲージ未選択",
+			"gaugeOverdue": "このゲージは校正期限を過ぎています。",
+			"gaugePending": "このゲージは一度も校正されていません。",
+			"gaugeRetired": "このゲージは廃止されています。別のゲージを選択してください。",
+			"gaugeUnknown": "表示権限のないゲージ",
+			"gaugeUsed": "使用ゲージ: {{gauge}}",
+			"limitTolerance": "公称値 {{nominal}}{{unit}}（+{{plus}} / −{{minus}}）、許容範囲 {{min}}〜{{max}}",
+			"ncrError": "NCRを起票できませんでした。",
+			"ncrExisting": "この点検にはすでに {{number}} があります。",
+			"ncrOpened": "{{number}} を起票しました。",
+			"openNcr": "NCRを起票",
+			"openNcrHint": "不合格の項目が、この点検にリンクされた不適合報告（NCR）に記載されます。"
 		},
 		"signOff": {
 			"title": "サインオフ",
@@ -14772,7 +15032,15 @@
 			"errorName": "チェックリストに名前を付けてください。",
 			"errorNoItems": "項目を1つ以上追加してください。",
 			"errorLabel": "すべての項目に点検内容が必要です。",
-			"errorLimits": "許容下限が許容上限を上回っています。"
+			"errorLimits": "許容下限が許容上限を上回っています。",
+			"errorTolerance": "公称値には、プラス公差またはマイナス公差が必要です。",
+			"errorToleranceSign": "公差は正の数で入力してください。",
+			"limits": "許容値の指定方法",
+			"limitsRange": "下限と上限",
+			"limitsTolerance": "公称値と公差",
+			"nominal": "公称値",
+			"tolMinus": "マイナス公差（−）",
+			"tolPlus": "プラス公差（+）"
 		}
 	},
 	"projectUpdates": {
@@ -24847,7 +25115,8 @@
 			"doneTasks_other": "完了したタスク {{count}} 件",
 			"noDoneTasks": "完了したタスクはありません。",
 			"deleteTitle": "{{name}} を削除しますか？",
-			"deleteDescription": "タスクからのリンクは外れ、内部の項目は最上位に移動します。タスク自体は残ります。"
+			"deleteDescription": "タスクからのリンクは外れ、内部の項目は最上位に移動します。タスク自体は残ります。",
+			"registerNoteMaintenance": "これは台帳の項目です。手入れの管理は保全で行います。"
 		},
 		"picker": {
 			"rowLabel": "資産",
@@ -24880,7 +25149,9 @@
 		},
 		"group": {
 			"none": "資産なし"
-		}
+		},
+		"openMaintenance": "保全を開く",
+		"subtitleMaintenance": "タスクが参照する機械、車両、場所の台帳です。それらの手入れの計画と記録は保全で行います。"
 	},
 	"offline": {
 		"indicator": {
@@ -24949,6 +25220,3481 @@
 			"body_other": "オフライン中に行った{{count}}件の変更がサーバーに届いていません。サインアウトすると、このデバイスから削除されます。",
 			"cancel": "サインインしたままにする",
 			"confirm": "サインアウトして削除"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "モジュールをオフにしました",
+			"appEnabled": "モジュールをオンにしました",
+			"appSettingsChanged": "モジュールの設定を変更しました"
+		},
+		"costing": {
+			"description": "作業にかかるコストを把握します。プロジェクトごとの労務費レート、予算、経費を管理できます。",
+			"name": "原価管理",
+			"preview": {
+				"budget": "プロジェクトに予算を設定し、実績コストと比較します。",
+				"expenses": "経費を関連する作業と一緒に記録します。",
+				"rates": "メンバーやロールごとに労務費レートを設定し、記録された時間を原価計算します。"
+			}
+		},
+		"gate": {
+			"errorDescription": "このアプリがオンかどうかを確認できませんでした。しばらくしてからもう一度お試しください。",
+			"errorTitle": "このアプリを読み込めませんでした",
+			"loading": "アプリを読み込み中…",
+			"notAvailable": "このアプリはこのバージョンではまだ利用できません。",
+			"offTitle": "{{app}} はオフになっています",
+			"requiresFirst": "先に {{apps}} をオンにしてください。",
+			"retry": "再試行",
+			"turnOn": "オンにする",
+			"whatYouGet": "利用できる機能",
+			"askAdmin": "ワークスペース管理者に「サイドバーをカスタマイズ」でオンにするよう依頼してください。",
+			"dataKept": "モジュールをオフにすると非表示になりますが、データは保持されます。再びオンにすれば、中断したところから続けられます。"
+		},
+		"inventory": {
+			"description": "拠点・保管場所ごとの在庫数と、すべての入出庫の記録。",
+			"name": "在庫"
+		},
+		"items": {
+			"description": "製造・購買・販売する部品、材料、製品を一元管理するリスト。",
+			"name": "品目"
+		},
+		"lots": {
+			"description": "入荷から出荷までロットとシリアル番号を追跡します。",
+			"name": "ロット・シリアル"
+		},
+		"maintenance": {
+			"description": "作業オーダーと予防保全で設備を稼働させ続けます。",
+			"name": "保全",
+			"preview": {
+				"orders": "故障時に保全オーダーを起票し、完了まで追跡します。",
+				"preventive": "日付に基づいて予防保全を計画します。",
+				"workCenters": "設備を作業区にまとめ、その状態をひと目で確認します。"
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "作業を行うメンバーのスキル、トレーニング、資格。",
+			"name": "人材"
+		},
+		"production": {
+			"description": "現場で製造オーダーを計画・実行します。",
+			"name": "生産"
+		},
+		"purchasing": {
+			"description": "仕入先に発注し、入荷品を受け入れます。",
+			"name": "購買"
+		},
+		"quality": {
+			"description": "品質問題を記録し、是正処置を追跡し、ゲージの校正を維持します。",
+			"name": "品質",
+			"preview": {
+				"actions": "是正処置・予防処置を計画し、その効果を確認します。",
+				"gauges": "資産台帳でゲージの校正を期限付きで管理します。",
+				"issues": "重大度、原因、影響を受ける作業とともに品質問題を記録します。"
+			}
+		},
+		"sales": {
+			"description": "顧客向けの見積と受注。",
+			"name": "販売"
+		},
+		"scheduling": {
+			"description": "作業区ごとのタイムラインで、能力に応じて生産を計画します。",
+			"name": "スケジューリング"
+		},
+		"service": {
+			"description": "顧客先の設備に関するサービス依頼を処理します。",
+			"name": "サービス"
+		},
+		"settings": {
+			"cancel": "キャンセル",
+			"emptyDescription": "このバージョンには追加できるアプリがありません。",
+			"loadError": "アプリを読み込めませんでした。",
+			"off": "オフ",
+			"offConfirmDescription": "このワークスペースの全員に対して非表示になり、そのページにはアクセスできなくなります。データは削除されません。再びオンにすれば、すべてそのまま残っています。",
+			"offConfirmTitle": "{{app}} をオフにしますか？",
+			"on": "オン",
+			"requiresFirst": "先に {{apps}} をオンにしてください。",
+			"turnOff": "オフにする",
+			"inUse": "このモジュールは現在オフにできません",
+			"readOnly": "これらを変更できるのはワークスペース管理者だけです。",
+			"requiredBy": "先に {{apps}} をオフにしてください。このモジュールが必要です。",
+			"switchFailed": "モジュールを切り替えられませんでした。もう一度お試しください。",
+			"turnedOff": "モジュールをオフにしました",
+			"turnedOn": "モジュールをオンにしました"
+		},
+		"sites": {
+			"add": "拠点を追加",
+			"addTitle": "拠点を追加",
+			"archiveAria": "{{name}} をアーカイブ",
+			"archived": "拠点をアーカイブしました",
+			"archivedBadge": "アーカイブ済み",
+			"code": "コード",
+			"created": "拠点を追加しました",
+			"delete": "削除",
+			"deleteAria": "{{name}} を削除",
+			"deleted": "拠点を削除しました",
+			"deleteDescription": "レコードから参照されている拠点は削除できません。代わりにアーカイブしてください。",
+			"deleteFailed": "拠点を削除できませんでした。もう一度お試しください。",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"description": "作業が行われる工場、倉庫、事務所です。アプリは拠点を使って場所を示します。",
+			"editAria": "{{name}} を編集",
+			"editTitle": "拠点を編集",
+			"emptyDescription": "最初の工場、倉庫、事務所を追加しましょう。",
+			"emptyTitle": "拠点はまだありません",
+			"formDescription": "短いコードと名前を入力します。タイムゾーンによって拠点の1日の開始時刻が決まります。",
+			"inUse": "この拠点はまだレコードで使用されています。代わりにアーカイブしてください。",
+			"invalid": "コード、タイムゾーン、場所を確認してください。",
+			"listDescription": "使わなくなった拠点はアーカイブします。参照しているレコードでは引き続き表示されます。",
+			"listTitle": "拠点",
+			"loadError": "拠点を読み込めませんでした。",
+			"location": "資産台帳上の場所",
+			"locationHint": "任意。拠点を最上位の場所にリンクします。",
+			"name": "名前",
+			"noDetails": "タイムゾーン・場所なし",
+			"noLocation": "場所なし",
+			"readOnly": "拠点を変更できるのはワークスペース管理者のみです。",
+			"restoreAria": "{{name}} を復元",
+			"restored": "拠点を復元しました",
+			"save": "保存",
+			"saved": "拠点を保存しました",
+			"saveFailed": "拠点を保存できませんでした。もう一度お試しください。",
+			"showArchived": "アーカイブ済みを表示",
+			"taken": "このコードまたは場所は別の拠点で使用されています。",
+			"timezone": "タイムゾーン",
+			"timezonePlaceholder": "例: Asia/Tokyo",
+			"title": "拠点",
+			"unknownLocation": "閲覧権限のない場所"
+		},
+		"units": {
+			"activeAria": "{{unit}} を使用",
+			"add": "単位を追加",
+			"addConversion": "換算を追加",
+			"addConversionTitle": "換算を追加",
+			"addTitle": "単位を追加",
+			"code": "コード",
+			"conversionFormDescription": "1つ目の単位1に対する2つ目の単位の数量です。",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "換算は双方向に機能し、同じ量を測る単位どうしで連鎖します。",
+			"conversionsEmpty": "換算はまだありません",
+			"conversionsTitle": "換算",
+			"created": "単位を追加しました",
+			"custom": "カスタム",
+			"decimals": "小数点以下の桁数",
+			"decimalsHint": "0〜6。",
+			"decimalsValue_other": "小数点以下 {{count}} 桁",
+			"delete": "削除",
+			"deleteAria": "{{unit}} を削除",
+			"deleteConversionAria": "{{conversion}} を削除",
+			"deleteConversionDescription": "記録済みの数量は値を保持します。",
+			"deleteConversionTitle": "{{conversion}} を削除しますか？",
+			"deleted": "削除しました",
+			"deleteFailed": "削除できませんでした。もう一度お試しください。",
+			"deleteUnitDescription": "この単位の換算も削除されます。レコードで使用中の単位は削除できません。代わりにオフにしてください。",
+			"deleteUnitTitle": "{{unit}} を削除しますか？",
+			"description": "数量を数える単位とその換算方法です。数量は小数点以下6桁まで保持されます。",
+			"dimension": {
+				"area": "面積",
+				"count": "個数",
+				"length": "長さ",
+				"mass": "質量",
+				"time": "時間",
+				"volume": "体積"
+			},
+			"dimensionLabel": "計測対象",
+			"editAria": "{{unit}} を編集",
+			"editConversionAria": "{{conversion}} を編集",
+			"editConversionTitle": "換算を編集",
+			"editTitle": "単位を編集",
+			"emptyTitle": "単位はまだありません",
+			"factor": "係数",
+			"factorHint": "0より大きい数値（小数点以下12桁まで）。",
+			"formDescription": "短いコード、名前、計測対象、許容する小数点以下の桁数を指定します。",
+			"from": "換算元",
+			"imperial": "ヤード・ポンド法",
+			"inUse": "この単位はまだレコードで使用されています。代わりにオフにしてください。",
+			"invalid": "値を確認してください。換算には同じ量を測る2つの単位と、0より大きい係数が必要です。",
+			"listDescription": "オフの単位は選択肢に表示されません。使用中のレコードでは保持されます。",
+			"listTitle": "単位",
+			"loadError": "単位を読み込めませんでした。",
+			"metric": "メートル法",
+			"mixed": "混合",
+			"name": "名前",
+			"pickUnit": "単位を選択",
+			"readOnly": "単位を変更できるのはワークスペース管理者のみです。",
+			"save": "保存",
+			"saved": "保存しました",
+			"saveFailed": "変更を保存できませんでした。もう一度お試しください。",
+			"standard": {
+				"box": "箱",
+				"centimetre": "センチメートル",
+				"cubicFoot": "立方フィート",
+				"cubicMetre": "立方メートル",
+				"day": "日",
+				"dozen": "ダース",
+				"each": "個",
+				"foot": "フィート",
+				"gallon": "ガロン（米）",
+				"gram": "グラム",
+				"hour": "時間",
+				"inch": "インチ",
+				"kilogram": "キログラム",
+				"kilometre": "キロメートル",
+				"litre": "リットル",
+				"metre": "メートル",
+				"millilitre": "ミリリットル",
+				"millimetre": "ミリメートル",
+				"minute": "分",
+				"ounce": "オンス",
+				"pair": "ペア",
+				"pound": "ポンド",
+				"roll": "ロール",
+				"second": "秒",
+				"set": "セット",
+				"squareFoot": "平方フィート",
+				"squareMetre": "平方メートル",
+				"tonne": "トン",
+				"yard": "ヤード"
+			},
+			"systemChanged": "単位系を変更しました",
+			"systemDescription": "メートル法またはヤード・ポンド法の標準単位をオンにします。個数と時間は常にオンで、独自の単位は変わりません。",
+			"systemLabel": "標準単位",
+			"systemTitle": "単位系",
+			"taken": "そのコードまたは換算はすでに存在します。",
+			"title": "単位",
+			"to": "換算先"
+		},
+		"modules": {
+			"askAdmin": "管理者にオンにするよう依頼してください。",
+			"description": "モジュールは、品質や保全などの領域を、利用できるすべてのメンバーのサイドバーに追加します。自分のサイドバーから個別に非表示にすることもできます。",
+			"settings": "設定",
+			"settingsDescription": "これらのオプションはこのワークスペースの全員に適用されます。",
+			"settingsTitle": "{{app}} の設定",
+			"title": "モジュール",
+			"turnOn": "ワークスペースでオンにする"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "請求可能",
+			"value": "請求可能額"
+		},
+		"budget": {
+			"amountFor": "{{kind}}（{{currency}}）",
+			"amountInvalid": "{{kind}} の金額を入力してください（例: 1250.00）。",
+			"description": "合計と、必要に応じてコスト種別ごとの予算を設定します。項目を空欄にするとクリアされます。",
+			"edit": "予算を編集",
+			"hours": "工数予算",
+			"hoursInvalid": "時間を数値で入力してください（例: 120）。",
+			"meterLabel": "予算消化率",
+			"none": "予算なし",
+			"over": "{{percent}}%（予算超過）",
+			"overText": "予算超過: 予算の {{percent}} パーセントを使用",
+			"save": "予算を保存",
+			"saved": "予算を保存しました",
+			"saveError": "予算を保存できませんでした",
+			"title": "プロジェクト予算",
+			"total": "合計",
+			"used": "{{percent}}% 使用",
+			"usedText": "予算の {{percent}} パーセントを使用"
+		},
+		"expenseForm": {
+			"amount": "金額（{{currency}}）",
+			"amountInvalid": "0より大きい金額を入力してください（例: 42.50）。",
+			"date": "日付",
+			"description": "承認待ちとなり、承認後はその日付でプロジェクトのコストに計上されます。",
+			"error": "経費を申請できませんでした",
+			"kind": "種別",
+			"project": "プロジェクト",
+			"projectPlaceholder": "プロジェクトを選択",
+			"projectRequired": "プロジェクトを選択してください。",
+			"submit": "経費を申請",
+			"submitted": "経費を申請しました",
+			"title": "経費を追加",
+			"what": "用途",
+			"whatPlaceholder": "例: 交換用ベアリング"
+		},
+		"expenses": {
+			"add": "経費を追加",
+			"allStatuses": "すべてのステータス",
+			"approve": "承認",
+			"approved": "経費を承認し、プロジェクトのコストに計上しました",
+			"decideError": "経費を更新できませんでした",
+			"emptyDescription": "プロジェクトで申請された経費がここに表示されます。",
+			"emptyFiltered": "このフィルターに一致する経費はありません。",
+			"emptyTitle": "経費はありません",
+			"everyone": "全員",
+			"listLabel": "経費",
+			"mine": "自分",
+			"note": "メモ（任意）",
+			"noteShown": "メモ: {{note}}",
+			"reject": "却下",
+			"rejectDescription": "この経費はプロジェクトのコストに計上されません。申請者にはあなたのメモが表示されます。",
+			"rejected": "経費を却下しました",
+			"rejectTitle": "「{{description}}」を却下しますか？",
+			"scope": "対象者",
+			"statusFilter": "ステータスで絞り込む",
+			"void": "無効化",
+			"voidDescription": "取消行を追加して、この経費をプロジェクトのコストから差し引きます。元の行は台帳に残ります。",
+			"voided": "経費を無効化しました。プロジェクトのコストに取消行が追加されました。",
+			"voidTitle": "「{{description}}」を無効化しますか？",
+			"withdraw": "取り下げ",
+			"withdrawn": "経費を取り下げました"
+		},
+		"expenseStatus": {
+			"approved": "承認済み",
+			"rejected": "却下",
+			"submitted": "承認待ち",
+			"voided": "無効",
+			"withdrawn": "取り下げ済み"
+		},
+		"exports": {
+			"advanceLock": "エクスポートしたコストをロック",
+			"detail": "明細（コストごとに1行）",
+			"done": "エクスポートをダウンロードしました",
+			"emptyDescription": "実行したエクスポートが実行者とともにここに表示されます。",
+			"emptyTitle": "エクスポートはまだありません",
+			"error": "コストをエクスポートできませんでした",
+			"format": "形式",
+			"from": "開始日",
+			"history": "過去のエクスポート",
+			"historyLabel": "過去のエクスポート",
+			"locked": "{{date}} までロック",
+			"lockHint": "ロックすると、ロック日が期間の終了日に設定され、エクスポートしたコストは変更されなくなります。",
+			"lockHintCurrent": "コストは {{date}} までロックされています。ロックすると、期間の終了日まで延長されます。",
+			"range": "{{from}}〜{{to}}",
+			"rangeInvalid": "期間の終了日を開始日より前にすることはできません。",
+			"rows_other": "{{count}} 行",
+			"run": "CSVをエクスポート",
+			"summary": "集計（日別・種別ごと）",
+			"to": "終了日",
+			"ranBy": "{{name}}、{{date}}"
+		},
+		"formerMember": "元メンバー",
+		"hold": {
+			"badge": "保留中",
+			"banner": "{{date}} から保留中です。",
+			"description": "保留中のプロジェクトには新しい時間を記録できません。それ以外はすべて通常どおり使えます。",
+			"error": "保留状態を変更できませんでした",
+			"held": "プロジェクトを保留にしました",
+			"hold": "保留にする",
+			"isHeld": "{{date}} から保留中",
+			"notHeld": "作業は進行中です",
+			"noTime": "新しい時間は記録できません。",
+			"noTimeAfter": "保留中は、新しいタイマーや保留開始後に終了する時間の記録は受け付けられません。",
+			"reasonPlaceholder": "作業を止める理由（任意）",
+			"reasonShown": "理由: {{reason}}",
+			"resume": "再開",
+			"resumed": "プロジェクトを再開しました",
+			"timeRefused": "このプロジェクトは保留中のため、新しい時間を記録できません。",
+			"title": "保留",
+			"confirmDescription": "保留中のプロジェクトには新しい時間を記録できません。タイマーは開始できず、現在より後に終わる時間は受け付けられません。タスクやコメントなど、その他の機能はすべて引き続き使えます。いつでも再開できます。",
+			"confirmTitle": "{{name}} を保留にしますか？",
+			"reasonOptional": "理由（任意）"
+		},
+		"kinds": {
+			"expense": "経費",
+			"labour": "労務費",
+			"material": "材料費"
+		},
+		"ledger": {
+			"emptyDescription": "単価が設定された時間と承認済みの経費がここに表示されます。",
+			"emptyTitle": "コストはまだありません",
+			"hint": "行は編集されません。修正時は取消行と新しい行が追加されるため、履歴は完全に保たれます。",
+			"hours": "{{hours}} 時間",
+			"next": "次へ",
+			"page": "{{from}}–{{to}} / {{total}} 件",
+			"previous": "前へ",
+			"reversal": "取消",
+			"reversed": "取消済み",
+			"title": "原価台帳"
+		},
+		"lock": {
+			"timeRefused": "その日は原価計算のためロックされているため、時間を変更できません。"
+		},
+		"lockWarnings": {
+			"pendingExpenses_other": "{{date}} 以前の日付の経費 {{count}} 件がまだ判断待ちです。ロック後は却下または取り下げのみ可能になります。",
+			"runningTimers_other": "{{date}} 以前に開始したタイマー {{count}} 件がまだ稼働中です。停止すると時間は保持されますが、原価計算されません。"
+		},
+		"noAccess": {
+			"description": "あなたのロールにはコストの権限が含まれていません。必要な場合はワークスペース管理者に依頼してください。",
+			"title": "原価管理へのアクセス権がありません"
+		},
+		"project": {
+			"actual": "実績",
+			"back": "原価管理に戻る",
+			"billable": "請求可能",
+			"budget": "予算",
+			"byKind": "種別ごと",
+			"byMonth": "月別",
+			"byPerson": "メンバー別",
+			"byTask": "タスク別",
+			"hours": "時間",
+			"kind": "種別",
+			"month": "月",
+			"noTask": "タスクなし",
+			"nothingYet": "まだありません。",
+			"overview": "予算と実績",
+			"person": "メンバー",
+			"task": "タスク",
+			"title": "コスト: {{name}}",
+			"unavailableDescription": "このプロジェクトは存在しないか、そのコストを表示する権限がありません。",
+			"unavailableTitle": "プロジェクトを利用できません",
+			"unpriced": "記録された {{hours}} 時間にコストがありません。原価管理がオフのときに記録されたか、有効なレートがないか、ロックされた日に停止されたためです。",
+			"hiddenTask": "表示権限のないプロジェクトのタスク",
+			"hoursOfBudget": "{{hours}} / {{budget}} 時間",
+			"priceTime": "この時間のコストを計算",
+			"priceTimeDone": "時間のコストを計算しました",
+			"priceTimeError": "時間のコストを計算できませんでした。もう一度お試しください。",
+			"priceTimeNone": "コストを計算できる時間がありませんでした。該当する日を対象とするレートを追加するか、ロック日を前の日付に戻してください。"
+		},
+		"projects": {
+			"actual": "実績",
+			"billable": "請求可能",
+			"budget": "予算",
+			"caption": "予算と実績コスト付きのプロジェクト",
+			"emptyDescription": "表示できるプロジェクトがコストとともにここに表示されます。",
+			"emptyTitle": "プロジェクトはまだありません",
+			"project": "プロジェクト",
+			"used": "消化率"
+		},
+		"rateForm": {
+			"add": "レートを追加",
+			"added": "レートを追加しました",
+			"addTitle": "レートを追加",
+			"amount": "時間あたり（{{currency}}）",
+			"amountInvalid": "時間あたりの金額を入力してください（例: 45.00）。",
+			"appliesTo": "適用対象",
+			"choose": "選択…",
+			"description": "開始日から適用される時間単価です。変更時は新しいレートを追加してください。過去の作業はその日のレートが維持されます。",
+			"editTitle": "レートを編集",
+			"endBeforeStart": "終了日を開始日より前にすることはできません。",
+			"error": "レートを保存できませんでした",
+			"from": "開始日",
+			"kind": "レート",
+			"note": "メモ（任意）",
+			"person": "メンバー",
+			"role": "ロール",
+			"save": "保存",
+			"saved": "レートを保存しました",
+			"subjectRequired": "レートの適用対象を選択してください。",
+			"to": "終了日（任意）",
+			"usedHint": "このレートはすでに作業の原価計算に使われているため、金額と開始日は変更できません。終了日を設定すると、新しいレートに切り替わります。"
+		},
+		"rateKinds": {
+			"bill": "請求レート",
+			"labour": "原価レート",
+			"machine": "設備レート",
+			"overhead": "間接費レート"
+		},
+		"rates": {
+			"add": "レートを追加",
+			"delete": "{{name}} のレートを削除",
+			"deleted": "レートを削除しました",
+			"deleteDescription": "作業の原価計算に使われていないレートのみ削除できます。",
+			"deleteError": "レートを削除できませんでした",
+			"deleteTitle": "このレートを削除しますか？",
+			"edit": "{{name}} のレートを編集",
+			"emptyDescription": "ワークスペースのデフォルト、またはロール・メンバーごとのレートを追加します。以降、記録された時間が原価計算されます。",
+			"emptyTitle": "レートはまだありません",
+			"from": "{{from}} から",
+			"listLabel": "レート",
+			"perHour": "{{amount}} / 時間",
+			"precedence": "時間は作業日に有効なレートで原価計算されます。優先順位は、メンバーのレート、次にロールのレート、最後にワークスペースのデフォルトです。",
+			"range": "{{from}}〜{{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "使用中"
+		},
+		"rateSubjects": {
+			"default": "ワークスペースのデフォルト",
+			"member": "メンバー",
+			"role": "ロール",
+			"workCenter": "作業区"
+		},
+		"settings": {
+			"currency": "通貨",
+			"currencyHint": "USD や JPY などの3文字のコードです。コストが記録された後は変更できません。",
+			"currencyLocked": "コストはこの通貨で記録されているため、変更できません。",
+			"defaultBillable": "新しい時間を請求可能にする",
+			"defaultBillableHint": "各エントリーで個別に変更することもできます。",
+			"description": "コストを管理する通貨、新しい時間を請求可能にするかどうか、ロック日を設定します。",
+			"lockClear": "クリア",
+			"lockCleared": "ロック日をクリアしました",
+			"lockDate": "ロック日",
+			"lockDateCurrent": "{{date}} までの日付のコストはロックされています。",
+			"lockDateHint": "ロック日以前の時間と経費は変更できなくなります。タイマーの停止は引き続き可能です。",
+			"lockDateNone": "ロック日なし: すべての日のコストを変更できます。",
+			"lockPreview_other": "{{date}} までのコスト {{count}} 行がロックされます。",
+			"lockSave": "ロック日を設定",
+			"lockSaved": "コストを {{date}} までロックしました",
+			"save": "保存",
+			"saved": "原価管理の設定を保存しました",
+			"saveError": "原価管理の設定を保存できませんでした",
+			"title": "原価管理",
+			"turnOnFirst": "設定を変更するには、原価管理をオンにしてください。"
+		},
+		"states": {
+			"loadError": "読み込めませんでした。",
+			"loading": "コストを読み込み中",
+			"loadingShort": "…",
+			"retry": "再試行"
+		},
+		"tabs": {
+			"expenses": "経費",
+			"exports": "エクスポート",
+			"projects": "プロジェクト",
+			"rates": "レート",
+			"label": "原価管理のセクション",
+			"settings": "設定"
+		},
+		"task": {
+			"aria": "コスト: {{total}}",
+			"hours": "時間",
+			"label": "コスト",
+			"ownAndSubtasks_other": "このタスクに {{own}}、残りは {{count}} 件のサブタスクに計上されています。",
+			"unavailable": "利用不可"
+		},
+		"title": "原価管理"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "無効化",
+			"edit": "編集",
+			"newPin": "新しいPIN",
+			"newPinFor": "{{name}} に新しいPINを発行",
+			"reactivate": "再有効化",
+			"remove": "削除"
+		},
+		"dialog": {
+			"add": "作業者を追加",
+			"addDescription": "このワークスペースの共有端末用のPINが発行されます。メールアドレス、パスワード、その他のサインインは不要です。",
+			"addTitle": "現場作業者を追加",
+			"badge": "社員証コード（任意）",
+			"badgeHint": "社員証をスキャンすると、ロック画面で作業者が選択されます。PINの入力は引き続き必要です。",
+			"badgePlaceholder": "社員証コードをスキャンまたは入力",
+			"badgeReplacePlaceholder": "新しい社員証コードをスキャンまたは入力",
+			"badgeTaken": "このワークスペースには、この社員証を持つ人がすでにいます。",
+			"editDescription": "名前、ロール、社員証を変更します。PINは変わりません。",
+			"editTitle": "現場作業者を編集",
+			"forgetBadge": "社員証を解除",
+			"name": "名前",
+			"namePlaceholder": "ロック画面に表示される名前",
+			"nameTaken": "このワークスペースには、この名前の人がすでにいます。",
+			"role": "ロール",
+			"roleHint": "共有端末ではすべてのロールが定型作業に制限されます。作業者をオーナーや管理者にすることはできません。",
+			"save": "保存"
+		},
+		"list": {
+			"add": "作業者を追加",
+			"added": "{{date}} に追加",
+			"badgeSet": "社員証登録済み",
+			"description": "メールアドレスを持たず、このワークスペースの共有端末だけで作業するメンバーです。発行されたPINで端末のロックを解除し、他の場所にはサインインできません。",
+			"emptyDescription": "メールアドレスを持たない人を追加します。共有端末用のPINのみが発行されます。",
+			"emptyTitle": "現場作業者はまだいません",
+			"loadError": "現場作業者を読み込めませんでした。",
+			"noBadge": "社員証なし",
+			"offNote": "共有端末がオフのため、オンにするまで作業者はロックを解除できません。",
+			"title": "現場作業者"
+		},
+		"pin": {
+			"description": "{{name}} のPINです。",
+			"done": "完了",
+			"label": "PIN",
+			"step1": "PINは作業者に直接手渡してください。",
+			"step2": "共有端末で自分の名前を選ぶか社員証をスキャンし、PINを入力します。",
+			"title": "作業者のPIN",
+			"warning": "PINが表示されるのは今回だけです。紛失した場合は、新しいPINを発行してください。"
+		},
+		"pinConfirm": {
+			"confirm": "新しいPINを発行",
+			"description": "古いPINは使えなくなり、ロック解除中の端末はすべてロックされます。",
+			"title": "{{name}} に新しいPINを発行しますか？"
+		},
+		"removeConfirm": {
+			"confirm": "作業者を削除",
+			"description": "ワークスペースから外れ、ロック解除中の端末はすべてロックされます。タスク、コメント、時間には名前が残ります。この操作は元に戻せません。",
+			"title": "{{name}} を削除しますか？"
+		},
+		"status": {
+			"active": "有効",
+			"deactivated": "無効"
+		},
+		"toast": {
+			"deactivated": "作業者を無効化しました",
+			"error": "変更を保存できませんでした。もう一度お試しください。",
+			"reactivated": "作業者を再有効化しました",
+			"removed": "作業者を削除しました",
+			"saved": "作業者を保存しました"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "オーダーを起票",
+			"report": "問題を報告",
+			"scoreboard": "スコアボード"
+		},
+		"common": {
+			"cancel": "キャンセル",
+			"delete": "削除",
+			"edit": "編集",
+			"errorTitle": "読み込めませんでした",
+			"hours_other": "{{count}} 時間",
+			"hoursMinutes": "{{hours}} 時間 {{minutes}} 分",
+			"loading": "保全データを読み込み中",
+			"minutes_other": "{{count}} 分",
+			"no": "いいえ",
+			"noAccess": "このワークスペースの保全にアクセスする権限がありません。管理者にアクセス権を依頼してください。",
+			"none": "なし",
+			"retry": "再試行",
+			"save": "保存",
+			"yes": "はい",
+			"actionsFor": "{{name}} の操作",
+			"activate": "有効化",
+			"clearFilters": "フィルターをクリア",
+			"deactivate": "無効化",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"noAccessTitle": "保全へのアクセス権がありません"
+		},
+		"detail": {
+			"actualEnd": "実績終了",
+			"actualFailureMode": "実際の故障モード",
+			"actualStart": "実績開始",
+			"alsoDown": "同時に停止",
+			"asset": "資産",
+			"assignee": "担当者",
+			"backToOrders": "オーダー",
+			"backToPlans": "予防保全計画",
+			"backToWorkCenters": "作業区",
+			"closedHint": "このオーダーはクローズされています。タスクが再オープンされるまで、変更できるのは実績時間と故障モードのみです。",
+			"delete": "オーダーを削除",
+			"deleted": "オーダー {{number}} を削除しました",
+			"deleteDescription": "保全の詳細が削除されます。タスクはプロジェクトに残るため、作業自体も不要な場合はそちらで削除してください。このオーダーで停止していた作業区は稼働状態に戻ります。",
+			"deleteError": "オーダーを削除できませんでした。もう一度お試しください。",
+			"deleteTitle": "オーダー {{number}} を削除しますか？",
+			"edit": "編集",
+			"editActuals": "実績を編集",
+			"editActualsTitle": "実績時間を編集",
+			"editDescription": "タイトル、担当者、期限、ステータスはオーダーのタスクで管理されます。",
+			"editTitle": "オーダーを編集",
+			"fromPlan": "予防保全計画から作成、期限 {{date}}",
+			"impact": "影響",
+			"openTask": "タスクを開く",
+			"orderMissingDescription": "削除されたか、表示権限のないプロジェクトにある可能性があります。",
+			"orderMissingTitle": "オーダーが見つかりません",
+			"planMissingDescription": "削除されたか、表示権限のないプロジェクトにある可能性があります。",
+			"planMissingTitle": "計画が見つかりません",
+			"plannedEnd": "予定終了",
+			"plannedStart": "予定開始",
+			"saved": "オーダーを保存しました",
+			"saveError": "オーダーを保存できませんでした。もう一度お試しください。",
+			"severity": "重大度",
+			"source": "発生元",
+			"status": "ステータス",
+			"suspectedFailureMode": "推定故障モード",
+			"workCenter": "作業区",
+			"workCenterMissingDescription": "削除された可能性があります。",
+			"workCenterMissingTitle": "作業区が見つかりません",
+			"column": "列",
+			"dueDate": "期限",
+			"failure": "故障",
+			"movedTo": "{{column}} に移動しました",
+			"progress": "進捗",
+			"properties": "プロパティ",
+			"statusError": "ステータスを変更できませんでした。もう一度お試しください。",
+			"statusLoadError": "オーダーのステータスを読み込めませんでした。",
+			"steps": {
+				"cancel": "オーダーを取り消す",
+				"complete": "完了にする",
+				"reopen": "再オープン",
+				"start": "作業を開始"
+			},
+			"times": "時刻",
+			"description": "説明",
+			"setDate": "日付を設定",
+			"task": "タスク"
+		},
+		"failureModes": {
+			"add": "追加",
+			"deleted": "{{name}} を削除しました",
+			"deleteError": "故障モードを削除できませんでした。もう一度お試しください。",
+			"emptyDescription": "故障モードは故障の原因を記録し、KPIで最も多い故障を把握できるようにします。",
+			"emptyTitle": "故障モードはまだありません",
+			"inactive": "無効",
+			"newLabel": "新しい故障モード",
+			"placeholder": "例: ベアリングの摩耗",
+			"saveError": "故障モードを保存できませんでした。もう一度お試しください。",
+			"type": "種類",
+			"deleteDescription": "削除できるのは、どのオーダーにも記録されていない故障モードだけです。使用中のものは残るので、代わりに無効化してください。"
+		},
+		"failureModeType": {
+			"maintenance": "保全",
+			"operations": "運用",
+			"other": "その他",
+			"quality": "品質"
+		},
+		"frequency": {
+			"daily": "毎日",
+			"monthly": "毎月",
+			"quarterly": "四半期ごと",
+			"weekly": "毎週",
+			"yearly": "毎年"
+		},
+		"impact": {
+			"down": "停止",
+			"impact": "影響ありで稼働",
+			"none": "影響なし",
+			"planned": "計画停止"
+		},
+		"import": {
+			"check": "ファイルを確認",
+			"description": "先にファイルを確認してください。インポートするまで何も保存されません。行は名前で既存の作業区と照合され、すべての行がインポートされるか、1行もインポートされないかのどちらかです。",
+			"done": "インポート完了: 新規 {{created}} 件、更新 {{updated}} 件",
+			"error": "ファイルを読み込めませんでした。もう一度お試しください。",
+			"file": "CSVファイル",
+			"preview": "準備完了: 新規 {{created}} 件、更新 {{updated}} 件。",
+			"problems": "次の行を修正して、もう一度確認してください:",
+			"row": "{{row}} 行目: {{message}}",
+			"run": "インポート",
+			"title": "作業区をインポート",
+			"tooBig": "ファイルが1 MBを超えています。",
+			"columns": "列: {{columns}}。複数の工程は | で区切ります。",
+			"ignoredColumns": "次の列はどの項目にも一致しないため、インポートされません: {{columns}}。",
+			"ignoredTitle": "一部の列はスキップされます"
+		},
+		"kpis": {
+			"downNow": "停止中の作業区",
+			"dueSoon": "今週期限",
+			"dueToday": "今日期限",
+			"failureModes": "故障モード",
+			"failures": "故障",
+			"footnote": "停止時間は、影響が「停止」のオーダーによって作業区が止まっていた時間です。重複するオーダーは1回だけ数えます。修理時間は、作業の開始（またはオーダーの起票）から完了までの時間です。平均故障間隔の算出には生産時間が必要なため、まだ表示されません。",
+			"from": "開始日",
+			"mttr": "平均修理時間（MTTR）",
+			"noFailureModes": "この期間に記録された故障モードはありません。",
+			"noFailures": "この期間に故障はありません。",
+			"openOrders": "未完了のオーダー",
+			"overdue": "期限超過",
+			"period": "{{from}}〜{{to}}",
+			"periodColumn": "期間",
+			"previous": "前期: {{value}}",
+			"repairs": "修理",
+			"to": "終了日",
+			"trend": "故障の推移",
+			"worstAssets": "故障の多い資産",
+			"worstWorkCenters": "故障の多い作業区",
+			"allWorkCenters": "すべての作業区",
+			"downtime": "停止時間",
+			"noDowntime": "この期間に停止時間はありません。",
+			"worstDowntime": "停止時間の長い作業区"
+		},
+		"orderForm": {
+			"asset": "資産",
+			"chooseProject": "プロジェクトを選択",
+			"description": "選択したプロジェクトに、保全の詳細付きのタスクを作成します。",
+			"details": "詳細",
+			"downNeedsTarget": "停止している作業区または資産を選択してください。",
+			"impact": "影響",
+			"pickProject": "オーダーを登録するプロジェクトを選択してください。",
+			"priority": "優先度",
+			"priorityAuto": "自動（停止時は緊急）",
+			"project": "プロジェクト",
+			"raised": "オーダー {{number}} を起票しました",
+			"saveError": "オーダーを起票できませんでした。もう一度お試しください。",
+			"submit": "オーダーを起票",
+			"suspectedFailureMode": "推定故障モード",
+			"title": "保全オーダーを起票",
+			"what": "どのような問題ですか？",
+			"whatPlaceholder": "例: プレス機の油圧漏れ",
+			"workCenter": "作業区"
+		},
+		"orders": {
+			"anySource": "すべての発生元",
+			"emptyDescription": "修理が必要なときにオーダーを起票するか、予防保全計画で自動作成します。",
+			"emptyTitle": "未完了のオーダーはありません",
+			"filterActive": "進行中",
+			"filterAll": "すべて",
+			"filterClosed": "クローズ済み",
+			"fromFloor": "現場から",
+			"noMatchDescription": "別の検索語やフィルターをお試しください。",
+			"noMatchTitle": "一致するオーダーはありません",
+			"search": "オーダーを検索",
+			"sourceFilter": "発生元",
+			"statusFilter": "ステータス",
+			"truncated": "最新のオーダーのみ表示しています。古いオーダーを表示するには検索を絞り込んでください。",
+			"unassigned": "未割り当て",
+			"mine": "自分が担当",
+			"overdue": "期限超過"
+		},
+		"permissions": {
+			"maintenance": "保全",
+			"workCenter": "保全: 作業区"
+		},
+		"planForm": {
+			"addTitle": "予防保全計画を追加",
+			"assignee": "担当者",
+			"checklist": "点検チェックリスト",
+			"created": "計画を作成しました",
+			"description": "選択したプロジェクトに期限日ごとに1件のオーダーを作成します。同じ日付で重複して作成されることはありません。",
+			"editTitle": "予防保全計画を編集",
+			"estimatedMinutes": "見積時間（分）",
+			"frequency": "繰り返し",
+			"interval": "間隔",
+			"leadDays": "リードタイム（日）",
+			"name": "名前",
+			"namePlaceholder": "例: プレス機のベアリングに給脂する",
+			"offlineNeedsDuration": "作業区を停止させるには、見積時間（分）を入力してください。",
+			"parts": "部品",
+			"partsPlaceholder": "1行に1部品",
+			"pickProject": "オーダーを登録するプロジェクトを選択してください。",
+			"procedure": "手順",
+			"project": "プロジェクト",
+			"saved": "計画を保存しました",
+			"saveError": "計画を保存できませんでした。もう一度お試しください。",
+			"skipNonWorkingDays": "非稼働日を避ける",
+			"startDate": "初回期限日",
+			"startHint": "初回期限日を空欄にすると、今日から1間隔後に開始します。リードタイムを設定すると、その日数だけ早くオーダーが作成されます。",
+			"takesOffline": "作業区を停止させる",
+			"weekdays": "実施する曜日",
+			"nextDueDate": "次回期限",
+			"nextDueHint": "変更するとスケジュールが移動し、以降の日付はこの日を基準に決まります。"
+		},
+		"plans": {
+			"activeFilter": "表示",
+			"add": "計画を追加",
+			"deleted": "{{name}} を削除しました",
+			"deleteDescription": "この計画によるオーダー作成は停止します。作成済みのオーダーは残ります。",
+			"deleteError": "計画を削除できませんでした。もう一度お試しください。",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"emptyDescription": "計画は期限日ごとに1回、スケジュールに沿って保全オーダーを作成するため、定期的な手入れを漏らしません。",
+			"emptyTitle": "予防保全計画はまだありません",
+			"everyDays_other": "{{count}} 日ごと",
+			"everyMonths_other": "{{count}} か月ごと",
+			"everyQuarters_other": "{{count}} 四半期ごと",
+			"everyWeeks_other": "{{count}} 週間ごと",
+			"everyYears_other": "{{count}} 年ごと",
+			"filterActive": "有効",
+			"filterPaused": "一時停止中",
+			"generated_other": "{{count}} 件のオーダーを作成しました",
+			"generateError": "オーダーを作成できませんでした。もう一度お試しください。",
+			"generateNow": "期限到来分のオーダーを今すぐ作成",
+			"next": "次回オーダー期限",
+			"nextDue": "次回: {{date}}",
+			"noOrdersYet": "オーダーはまだありません。",
+			"noProject": "プロジェクトなし",
+			"nothingDue": "期限到来分はまだありません",
+			"pause": "一時停止",
+			"paused": "一時停止中",
+			"pausedToast": "計画を一時停止しました",
+			"recentOrders": "この計画のオーダー",
+			"resume": "再開",
+			"resumed": "計画を再開しました。一時停止中に予定されていた回はスキップされます。",
+			"dueOn": "期限 {{date}}",
+			"filterAllPlans": "すべての計画",
+			"noMatchTitle": "一致する計画はありません",
+			"noProcedure": "手順はまだ書かれていません。",
+			"search": "計画を検索"
+		},
+		"priority": {
+			"high": "高",
+			"low": "低",
+			"medium": "中",
+			"none": "優先度なし",
+			"urgent": "緊急"
+		},
+		"processes": {
+			"add": "工程を追加",
+			"addTitle": "工程を追加",
+			"bySupplier": "外注先が実施",
+			"deleted": "{{name}} を削除しました",
+			"deleteError": "工程を削除できませんでした。もう一度お試しください。",
+			"editTitle": "工程を編集",
+			"emptyDescription": "工程は、作業区で実施できる作業の種類を表します。",
+			"emptyTitle": "工程はまだありません",
+			"formDescription": "作業の種類と、それを実施できる作業区です。",
+			"inactive": "無効",
+			"name": "名前",
+			"noWorkCenters": "有効な作業区はまだありません。",
+			"outsideHint": "外注工程は外注先が実施し、作業区では実行されません。",
+			"saved": "工程を保存しました",
+			"saveError": "工程を保存できませんでした。もう一度お試しください。",
+			"type": "種類",
+			"workCenterCount_other": "{{count}} 作業区",
+			"workCenters": "実施する作業区",
+			"deleteDescription": "この工程を実行している作業区のリストから削除されます。この操作は元に戻せません。"
+		},
+		"processType": {
+			"assembly": "組立",
+			"inspection": "検査",
+			"outside": "外注（仕入先）",
+			"process": "加工"
+		},
+		"request": {
+			"another": "別の問題を報告",
+			"downNo": "いいえ、稼働中です",
+			"downYes": "はい、停止しています",
+			"error": "報告を送信できませんでした。もう一度お試しください。",
+			"isDown": "停止していますか？",
+			"noAccessDescription": "保全オーダーを起票する権限を管理者に依頼してください。",
+			"noAccessTitle": "ここでは問題を報告できません",
+			"offDescription": "管理者が保全設定でプロジェクトを選択すると、オンにできます。",
+			"offTitle": "現場からの報告はオフです",
+			"send": "報告を送信",
+			"sentDescription": "保全担当に報告が届きました。",
+			"sentDown": "保全担当に報告が届き、作業区は停止中と表示されています。",
+			"sentTitle": "{{number}} として報告しました",
+			"title": "問題を報告",
+			"view": "オーダーを表示",
+			"what": "どのような問題ですか？",
+			"where": "場所は？",
+			"intro": "何が問題かを保全担当に伝えてください。すぐに確認されます。",
+			"optional": "任意の詳細"
+		},
+		"scoreboard": {
+			"alert": "要対応",
+			"downSince": "{{time}} から停止中",
+			"emptyDescription": "有効な作業区を追加すると、ここに表示されます。",
+			"emptyTitle": "表示する作業区がありません",
+			"good": "順調",
+			"lastDone": "最終完了: {{number}}、{{time}}、{{name}}",
+			"nothingDone": "完了したものはまだありません",
+			"title": "保全スコアボード",
+			"unplanned": "故障停止（30日間）",
+			"updated": "{{time}} に更新",
+			"exitFullScreen": "全画面表示を終了",
+			"fullScreen": "全画面表示",
+			"lastDoneNoName": "最終完了: {{number}}、{{time}}"
+		},
+		"settings": {
+			"requestProject": "現場からの報告先プロジェクト",
+			"requestProjectHint": "現場から報告された問題は、このプロジェクトのオーダーになります。「なし」を選ぶと現場からの報告はオフになります。",
+			"requestsOff": "現場からの報告はオフです",
+			"requestsOffOption": "なし（現場からの報告はオフ）",
+			"requestsOn": "現場からの報告はこのプロジェクトに登録されます",
+			"saveError": "設定を保存できませんでした。もう一度お試しください。",
+			"floorLinkHint": "このページを現場の人に共有してください:",
+			"floorReports": "現場からの報告",
+			"floorReportsOff": "オフ",
+			"floorReportsOn": "オン"
+		},
+		"severity": {
+			"oem_required": "メーカー対応が必要",
+			"operator_performed": "作業者で対応可能",
+			"preventive": "予防保全",
+			"support_required": "保全担当が必要"
+		},
+		"source": {
+			"quality": "品質から",
+			"reactive": "事後保全",
+			"scheduled": "予防保全"
+		},
+		"status": {
+			"assigned": "割り当て済み",
+			"cancelled": "キャンセル済み",
+			"completed": "完了",
+			"in_progress": "進行中",
+			"open": "未着手"
+		},
+		"summary": {
+			"mttr": "平均修理時間（90日間）",
+			"next": "次回の予防保全オーダー",
+			"noOpenOrders": "未完了のオーダーはありません。",
+			"openOrders": "未完了のオーダー",
+			"loadError": "この資産の保全情報を読み込めませんでした。",
+			"title": "保全",
+			"closedOrders": "最近クローズしたオーダー",
+			"downtime": "停止時間（90日間）"
+		},
+		"tabs": {
+			"failureModes": "故障モード",
+			"kpis": "KPI",
+			"orders": "オーダー",
+			"plans": "予防保全計画",
+			"processes": "工程",
+			"settings": "設定",
+			"workCenters": "作業区",
+			"label": "保全のセクション"
+		},
+		"timeUnit": {
+			"hours": "時間",
+			"minutes": "分"
+		},
+		"title": "保全",
+		"workCenters": {
+			"activated": "{{name}} を再び有効にしました",
+			"activeFilter": "表示",
+			"add": "作業区を追加",
+			"added": "作業区を追加しました",
+			"addTitle": "作業区を追加",
+			"alwaysOn": "24時間稼働",
+			"alwaysOnBadge": "24時間稼働",
+			"deactivated": "{{name}} を無効化しました",
+			"deleted": "{{name}} を削除しました",
+			"deleteError": "作業区を削除できませんでした。もう一度お試しください。",
+			"department": "部門",
+			"down": "停止中",
+			"editTitle": "作業区を編集",
+			"emptyDescription": "作業を行う設備やセルを追加するか、CSVファイルからインポートします。",
+			"emptyTitle": "作業区はまだありません",
+			"export": "CSVをエクスポート",
+			"exportError": "作業区をエクスポートできませんでした。もう一度お試しください。",
+			"filterActive": "有効",
+			"filterAll": "すべて",
+			"filterInactive": "無効",
+			"formDescription": "作業を行う場所（設備、セル、ライン）です。レートは原価管理で管理されます。",
+			"import": "CSVをインポート",
+			"inactive": "無効",
+			"inUse": "{{name}} はまだ使用中です",
+			"inUseDescription": "{{references}} で使用されています。代わりに無効化してください。",
+			"machine": "設備（資産）",
+			"machineHint": "この作業区に対応する資産です。1つの資産につき1つの作業区です。",
+			"name": "名前",
+			"noMatchDescription": "別の検索語やフィルターをお試しください。",
+			"noMatchTitle": "一致する作業区はありません",
+			"noProcesses": "工程はまだありません。「工程」タブで追加してください。",
+			"notes": "メモ",
+			"processes": "実施できる工程",
+			"refOrders_other": "{{count}} 件のオーダー",
+			"refPlans_other": "{{count}} 件の計画",
+			"refProcesses_other": "{{count}} 件の工程",
+			"saved": "作業区を保存しました",
+			"saveError": "作業区を保存できませんでした。もう一度お試しください。",
+			"search": "作業区を検索",
+			"timeUnit": "デフォルトの時間単位",
+			"up": "稼働中",
+			"deleteDescription": "削除できるのは、どのオーダーや計画にも使われていない作業区だけです。使用中のものは残るので、代わりに無効化してください。",
+			"refRoutings_other": "{{count}} 件の工程順序"
+		},
+		"task": {
+			"loadError": "保全オーダーを読み込めませんでした。",
+			"title": "保全オーダー"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "保全オーダーを起票しました",
+				"orderDeleted": "保全オーダーを削除しました",
+				"orderStatusChanged": "保全オーダーのステータスを変更しました",
+				"orderUpdated": "保全オーダーを変更しました"
+			},
+			"categories": {
+				"maintenance": "保全"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "連絡",
+			"containment": "封じ込め",
+			"correction": "修正",
+			"corrective": "是正処置",
+			"preventive": "予防処置",
+			"root_cause": "根本原因",
+			"verification": "効果確認"
+		},
+		"actions": {
+			"add": "処置を追加",
+			"done": "完了",
+			"due": "期限 {{date}}",
+			"empty": "処置はまだありません。まず封じ込めを追加し、次に修正、根本原因、是正処置を追加してください。",
+			"kind": "種類",
+			"kindAll": "すべての種類",
+			"kindFilter": "種類",
+			"kindOf": "{{title}} の種類",
+			"listEmptyDescription": "処置はNCRのタスクのサブタスクで、封じ込め、修正、是正、予防のいずれかに分類されます。",
+			"listEmptyTitle": "処置はありません",
+			"newTitle": "新しい処置",
+			"open": "未完了",
+			"remove": "{{title}} を処置から外す",
+			"stateDone": "完了",
+			"stateFilter": "状態",
+			"stateOpen": "未完了",
+			"title": "処置",
+			"titlePlaceholder": "実施すべき内容",
+			"overdue": "{{date}} から期限超過",
+			"stateAll": "すべての処置",
+			"assigneeAll": "全員",
+			"assigneeFilter": "担当者",
+			"assigneeMe": "自分が担当",
+			"cancelled": "キャンセル済み",
+			"noOwner": "担当者なし"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "ゲージの校正を記録しました",
+				"dispositionSet": "NCRの処置を決定しました",
+				"inspectionAmended": "完了した検査を修正しました",
+				"inspectionCompleted": "検査を完了しました",
+				"issueClosed": "NCRをクローズしました",
+				"issueCreated": "NCRを起票しました",
+				"issueDeleted": "NCRを削除しました",
+				"issueReopened": "NCRを再オープンしました",
+				"settingsChanged": "品質の設定を変更しました"
+			},
+			"categories": {
+				"inspection": "検査",
+				"quality": "品質"
+			}
+		},
+		"calibration": {
+			"addReading": "測定値を追加",
+			"asFound": "校正前",
+			"asLeft": "校正後",
+			"dateInvalid": "有効な日時を入力してください。",
+			"description": "記録は書かれたとおりに保持されます。修正するには、別の記録を追加してください。",
+			"humidity": "湿度（%）",
+			"lab": "外部の校正機関",
+			"labPlaceholder": "自社で校正した場合は空欄のままにします",
+			"nominal": "公称値",
+			"note": "メモ",
+			"numberInvalid": "測定値、温度、湿度は数値で入力してください。",
+			"point": "測定点",
+			"readings": "測定値",
+			"result": "結果",
+			"save": "記録",
+			"standard": "使用した標準器",
+			"temperature": "温度（°C）",
+			"title": "校正を記録",
+			"unit": "単位",
+			"when": "校正日",
+			"readingNumber": "測定値 {{number}}",
+			"removeReadingNumber": "測定値 {{number}} を削除"
+		},
+		"calibrationResult": {
+			"fail": "不合格",
+			"pass": "合格"
+		},
+		"close": {
+			"beforeClosing": "クローズ前の確認",
+			"blocks": "クローズ前に必要です。",
+			"noLines": "影響を受ける材料が記録されていません。",
+			"noVerification": "このワークスペースでは、NCRをクローズする前に効果確認の処置を完了する必要があります。",
+			"openActions": "未完了の処置があります。",
+			"openVerification": "効果確認の処置がまだ完了していません。",
+			"pendingLines": "影響を受けるすべての材料の明細に処置が必要です。",
+			"warns": "確認すればそのままクローズできます。"
+		},
+		"containment": {
+			"contained": "封じ込め済み",
+			"not_needed": "封じ込め不要",
+			"uncontained": "未封じ込め"
+		},
+		"dashboard": {
+			"age0to7": "7日以内",
+			"age31to90": "31〜90日",
+			"age8to30": "8〜30日",
+			"age90plus": "90日超",
+			"ageing": "経過日数別の未完了NCR",
+			"bySeverity": "重大度別の未完了NCR",
+			"bySource": "発生元別の未完了NCR",
+			"byType": "種類別の未完了NCR",
+			"closed": "クローズ",
+			"closed30": "30日間にクローズ",
+			"daysToClose": "クローズまでの平均日数",
+			"emptyDescription": "NCRが起票されると、ここに数値が表示されます。",
+			"emptyTitle": "NCRはまだありません",
+			"gauges": "ステータス別のゲージ",
+			"inspectionFailRate": "検査不合格（30日間）",
+			"none": "まだ何もありません。",
+			"open": "未完了のNCR",
+			"opened": "起票",
+			"weekly": "週ごとの起票数とクローズ数",
+			"count": "NCR件数",
+			"inspectionsDetail": "{{completed}} 件中 {{failed}} 件が不合格",
+			"weekOf": "{{date}} の週",
+			"overdueActions": "期限超過の処置",
+			"uncontained": "未封じ込め"
+		},
+		"disposition": {
+			"concession": "特別採用",
+			"pending": "未決定",
+			"repair": "修理",
+			"return_to_customer": "顧客へ返却",
+			"return_to_supplier": "仕入先へ返却",
+			"rework": "手直し",
+			"scrap": "廃棄",
+			"use_as_is": "そのまま使用"
+		},
+		"fields": {
+			"noType": "種類なし",
+			"quantity": "影響数量",
+			"severity": "重大度",
+			"source": "発生元",
+			"title": "NCRの詳細",
+			"type": "種類",
+			"containment": "封じ込め",
+			"openTask": "NCRのタスクを開く",
+			"task": "タスク",
+			"assignees": "担当者",
+			"dueDate": "期限",
+			"noDate": "日付なし",
+			"priority": "優先度",
+			"status": "タスクのステータス"
+		},
+		"form": {
+			"create": "NCRを起票",
+			"description": "詳細",
+			"newDescription": "選択したプロジェクトにタスクを作成し、NCRを添付します。",
+			"newTitle": "新しいNCR",
+			"onTaskDescription": "このタスクにNCRを添付します。",
+			"project": "プロジェクト",
+			"projectPlaceholder": "プロジェクトを選択",
+			"quantityInvalid": "0以上の数量を入力してください。",
+			"title": "問題の内容",
+			"titlePlaceholder": "例: ロット2417の穴径が公差外",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "影響を受ける材料（任意）",
+			"more": "必要な処置",
+			"moreHint": "それぞれにサブタスクを作成します。後から追加することもできます。"
+		},
+		"gauge": {
+			"back": "すべてのゲージ",
+			"intervalInvalid": "1〜3650の整数で日数を入力してください。",
+			"lastCalibrated": "最終校正 {{date}}",
+			"make": "ゲージにする",
+			"neverCalibrated": "未校正",
+			"noRecords": "校正記録はまだありません。",
+			"notGaugeDescription": "この資産はまだ校正を管理していないか、表示する権限がありません。",
+			"notGaugeTitle": "ゲージではありません",
+			"record": "校正を記録",
+			"records": "校正記録",
+			"remove": "校正の管理を停止",
+			"removeDescription": "資産は残り、校正記録も保持されます。再びゲージにすると記録が戻ります。",
+			"removeTitle": "{{number}} の管理を停止しますか？",
+			"role": "役割",
+			"settings": "ゲージ設定",
+			"standardUsed": "標準器: {{standard}}",
+			"asset": "資産",
+			"days": "日",
+			"humidityValue": "湿度 {{value}}%",
+			"intervalShort": "間隔",
+			"lastCalibratedLabel": "最終校正",
+			"nextDue": "次回期限",
+			"noOwner": "オーナーなし",
+			"openAsset": "資産とロケーションで開く",
+			"ownerLabel": "オーナー",
+			"removeConfirm": "管理を停止",
+			"status": "ステータス",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "校正タスク",
+			"files": "証明書とファイル",
+			"location": "ロケーション",
+			"retiredDescription": "検査には使用できません。再び使用するには、「資産とロケーション」のこの資産のページで使用可能に戻してください。",
+			"retiredTitle": "このゲージは廃止されています"
+		},
+		"gaugeGate": {
+			"block": "測定をブロック",
+			"warn": "警告して確認を求める"
+		},
+		"gaugeRole": {
+			"master": "マスター標準器",
+			"working": "作業用ゲージ"
+		},
+		"gauges": {
+			"add": "ゲージを追加",
+			"addDescription": "「資産と場所」から資産を選択します。名前とコードはそのままで、ゲージ番号が付与されます。",
+			"addTitle": "ゲージを追加",
+			"asset": "資産",
+			"assetPlaceholder": "資産を選択",
+			"dueOn": "期限 {{date}}",
+			"emptyDescription": "「資産と場所」の測定器をゲージにすると、その校正を管理できます。",
+			"emptyFilteredDescription": "別のステータスや検索語をお試しください。",
+			"emptyFilteredTitle": "一致するゲージはありません",
+			"emptyTitle": "ゲージはまだありません",
+			"noDueDate": "期限なし",
+			"search": "ゲージを検索",
+			"statusFilter": "校正ステータス",
+			"noAssets": "選択できる資産がまだありません。",
+			"openAssets": "資産とロケーションで追加してください",
+			"statusAll": "すべてのステータス",
+			"intervalDays": "校正間隔（日）",
+			"inUse": "使用中",
+			"ownerHint": "校正タスクとリマインダーを受け取ります。",
+			"retired": "廃止（{{count}}）",
+			"retiredBadge": "廃止",
+			"useFilter": "使用中または廃止"
+		},
+		"gaugeStatus": {
+			"due_soon": "期限間近",
+			"failed": "不合格",
+			"in_calibration": "校正済み",
+			"overdue": "期限超過",
+			"pending": "未校正"
+		},
+		"issue": {
+			"back": "すべてのNCR",
+			"close": "NCRをクローズ",
+			"closed": "クローズ済み",
+			"closedBy": "{{name}} が {{date}} にクローズ",
+			"deleteDescription": "NCRの記録は削除されますが、タスクは残ります。何も決定されておらず、リンクや処置がない場合にのみ削除できます。番号は再利用されません。",
+			"deleteTitle": "{{number}} を削除しますか？",
+			"notFoundDescription": "削除されたか、表示権限のないプロジェクトに属しています。",
+			"notFoundTitle": "NCRが見つかりません",
+			"open": "未完了",
+			"openedBy": "{{name}} が {{date}} に起票",
+			"reopen": "再オープン",
+			"deleteAction": "NCRを削除",
+			"descriptionTitle": "発生した内容"
+		},
+		"issues": {
+			"emptyDescription": "不適合報告（NCR）は、部品、製品、工程の問題と、それに対する決定事項を記録します。",
+			"emptyFilteredDescription": "別のフィルターや検索語をお試しください。",
+			"emptyFilteredTitle": "一致するNCRはありません",
+			"emptyTitle": "NCRはまだありません",
+			"loadMore": "さらに表示",
+			"new": "新しいNCR",
+			"pendingLines_other": "未決定の明細 {{count}} 件",
+			"search": "番号またはタイトルでNCRを検索",
+			"severityAll": "すべての重大度",
+			"severityFilter": "重大度",
+			"statusClosed": "クローズ済み",
+			"statusFilter": "ステータス",
+			"statusOpen": "未完了",
+			"statusAll": "すべてのNCR",
+			"containmentAll": "すべての封じ込め状況",
+			"containmentFilter": "封じ込め",
+			"dueOn": "期限 {{date}}",
+			"lateSince": "{{date}} から期限超過",
+			"projectAll": "すべてのプロジェクト",
+			"projectFilter": "プロジェクト",
+			"sourceAll": "すべての発生元",
+			"sourceFilter": "発生元",
+			"typeAll": "すべての種類",
+			"typeFilter": "種類"
+		},
+		"lines": {
+			"add": "追加",
+			"decidedBy": "{{name}} が {{date}} に決定",
+			"description": "影響対象",
+			"descriptionPlaceholder": "部品、図面、バッチ",
+			"disposition": "{{line}} の処置",
+			"empty": "影響を受ける材料はまだありません。",
+			"lot": "ロットまたはシリアル",
+			"lotValue": "ロット {{lot}}",
+			"quantity": "数量",
+			"quantityValue": "数量 {{quantity}}",
+			"remove": "{{line}} を削除",
+			"title": "影響を受ける材料",
+			"addAction": "材料を追加",
+			"addTitle": "影響を受ける材料を追加",
+			"changeItem": "品目を変更",
+			"chooseItem": "品目を選択",
+			"clearItem": "品目をクリア",
+			"edit": "{{line}} を編集",
+			"editTitle": "影響を受ける材料を編集",
+			"note": "メモ",
+			"notePlaceholder": "保管場所や、この決定の理由",
+			"openItem": "品目 {{item}} を開く",
+			"save": "保存"
+		},
+		"links": {
+			"add": "リンク",
+			"asset": "資産",
+			"empty": "まだ何にもリンクされていません。",
+			"hidden": "表示権限のない項目",
+			"missing": "利用できなくなりました",
+			"project": "プロジェクト",
+			"referenceKind": "参照の種類",
+			"referencePlaceholder": "番号または名前",
+			"referenceText": "参照",
+			"remove": "{{target}} へのリンクを削除",
+			"targetType": "リンク先",
+			"title": "リンク",
+			"addAction": "リンクを追加",
+			"addTitle": "リンクを追加"
+		},
+		"linkTarget": {
+			"asset": "資産",
+			"inspection_run": "検査",
+			"project": "プロジェクト",
+			"reference": "参照"
+		},
+		"noAccess": {
+			"description": "あなたのロールにはNCRやゲージの権限が含まれていません。必要な場合はワークスペース管理者に依頼してください。",
+			"title": "品質へのアクセス権がありません"
+		},
+		"permissions": {
+			"gauge": "品質: ゲージ",
+			"qualityIssue": "品質: NCR"
+		},
+		"referenceKind": {
+			"customer": "顧客",
+			"item": "品目",
+			"lot": "ロット",
+			"other": "その他",
+			"po_line": "発注明細",
+			"receipt_line": "入荷明細",
+			"so_line": "受注明細",
+			"supplier": "仕入先",
+			"work_order_operation": "製造オーダー工程"
+		},
+		"reopen": {
+			"description": "NCRのタスクは未完了の列に戻ります。理由を入力してください。履歴に残ります。",
+			"lockedHint": "NCRのタスクはロックされています。再オープンするには、ロックされたタスクを再オープンする権限も必要です。",
+			"reason": "理由",
+			"title": "NCRを再オープン"
+		},
+		"settings": {
+			"calibrationProject": "校正タスクの登録先",
+			"calibrationProjectHint": "ゲージの期限が近づくと、このプロジェクトに校正タスクが作成されます。",
+			"dueSoonDays": "期限間近（何日前）",
+			"dueSoonHint": "期限日のこの日数前になると、ゲージが期限間近と表示され、校正タスクが作成されます。",
+			"dueSoonInvalid": "0〜365の整数で日数を入力してください。",
+			"gaugeGate": "校正切れのゲージ",
+			"gaugeGateHint": "検査の回答で、期限超過・不合格・未校正のゲージが指定された場合の動作です。",
+			"noCalibrationProject": "校正タスクなし",
+			"requireVerification": "クローズ前に効果確認を必須にする",
+			"requireVerificationHint": "NCRは、効果確認の処置が完了した場合にのみクローズできます。",
+			"calibrationSection": "ゲージと校正",
+			"calibrationSectionDescription": "ゲージが校正期限とみなされる時期、校正タスクの作成先、校正されていないゲージを点検で使った場合の扱いを設定します。",
+			"ncrSection": "NCR",
+			"ncrSectionDescription": "NCRをクローズする前に必要な条件です。"
+		},
+		"severity": {
+			"critical": "重大",
+			"major": "主要",
+			"minor": "軽微"
+		},
+		"someone": "誰か",
+		"source": {
+			"customer": "顧客",
+			"internal": "社内",
+			"supplier": "仕入先"
+		},
+		"states": {
+			"loadError": "読み込めませんでした。",
+			"loading": "読み込み中",
+			"retry": "再試行"
+		},
+		"tabs": {
+			"actions": "処置",
+			"dashboard": "ダッシュボード",
+			"gauges": "ゲージ",
+			"issues": "NCR",
+			"settings": "設定"
+		},
+		"task": {
+			"closedIssue": "{{number}}（クローズ済み）",
+			"loadError": "NCRを読み込めませんでした。",
+			"open": "NCRを起票",
+			"openIssue": "{{number}}（未完了）",
+			"title": "NCR"
+		},
+		"title": "品質",
+		"toast": {
+			"calibrationRecorded": "校正を記録しました",
+			"closed": "NCRをクローズしました",
+			"closeError": "NCRをクローズできませんでした。",
+			"deleted": "NCRを削除しました",
+			"gaugeCreated": "ゲージを追加しました",
+			"gaugeRemoved": "校正の管理を停止しました",
+			"issueCreated": "{{number}} を起票しました",
+			"reopened": "NCRを再オープンしました",
+			"saveError": "その変更を保存できませんでした。",
+			"settingsSaved": "設定を保存しました"
+		},
+		"types": {
+			"add": "種類を追加",
+			"archive": "アーカイブ",
+			"archived": "アーカイブ済み",
+			"description": "ダッシュボード用にNCRを分類します（例: 寸法、外観、文書）。アーカイブした種類もNCR上には残ります。",
+			"empty": "種類はまだありません。",
+			"name": "種類名",
+			"namePlaceholder": "新しい種類",
+			"restore": "復元",
+			"title": "NCRの種類",
+			"used_other": "NCR {{count}} 件",
+			"archiveNamed": "{{name}} をアーカイブ",
+			"restoreNamed": "{{name}} を復元"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "完了・修正・不合格となった検査",
+				"label": "検査"
+			},
+			"quality": {
+				"description": "NCR、処置、ゲージの校正",
+				"label": "品質"
+			}
+		},
+		"history": {
+			"actionAdded": "が処置を追加しました",
+			"actionRemoved": "が処置を削除しました",
+			"actionUpdated": "が処置を変更しました",
+			"calibrationRecorded": "が校正を記録しました",
+			"closed": "がこのNCRをクローズしました",
+			"dispositionSet": "が処置を決定しました",
+			"gaugeRemoved": "がゲージとしての管理を停止しました",
+			"lineAdded": "が影響を受ける材料を追加しました",
+			"lineRemoved": "が影響を受ける材料を削除しました",
+			"lineUpdated": "が影響を受ける材料を変更しました",
+			"linkAdded": "がリンクを追加しました",
+			"linkRemoved": "がリンクを削除しました",
+			"reopened": "がこのNCRを再オープンしました",
+			"actionAddedNamed": "が処置「{{name}}」を追加しました",
+			"actionRemovedNamed": "が処置「{{name}}」を削除しました",
+			"actionUpdatedNamed": "が処置「{{name}}」を変更しました",
+			"dispositionSetNamed": "が {{name}} の処置を決定しました: {{decision}}",
+			"lineAddedNamed": "が影響を受ける材料を追加しました: {{name}}",
+			"lineRemovedNamed": "が影響を受ける材料を削除しました: {{name}}",
+			"lineUpdatedNamed": "が影響を受ける材料を変更しました: {{name}}"
+		},
+		"list": {
+			"clearFilters": "フィルターをクリア",
+			"moreFilters": "その他のフィルター"
+		},
+		"report": {
+			"action": "処置",
+			"closed": "クローズ日",
+			"closedBy": "クローズした人",
+			"decidedBy": "決定者",
+			"disposition": "処置の決定",
+			"download": "報告書をダウンロード（PDF）",
+			"noActions": "処置はありません。",
+			"opened": "起票日",
+			"openedBy": "起票者",
+			"status": "ステータス",
+			"title": "不適合報告書"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "画像を保存"
+		},
+		"createTask": {
+			"cancel": "キャンセル",
+			"created": "タスクを作成しました",
+			"description": "新しいタスクはこのレコードにリンクされます。",
+			"details": "詳細",
+			"error": "タスクを作成できませんでした",
+			"noProjects": "タスクを追加できるプロジェクトがありません",
+			"open": "開く",
+			"project": "プロジェクト",
+			"projectPlaceholder": "プロジェクトを選択",
+			"submit": "タスクを作成",
+			"taskTitle": "タイトル",
+			"title": "タスクを作成"
+		},
+		"export": {
+			"button": "CSVをエクスポート",
+			"error": "リストをエクスポートできませんでした",
+			"truncated": "ファイルには最初の10,000行が含まれます。残りをエクスポートするにはフィルターを絞り込んでください。"
+		},
+		"history": {
+			"actions": {
+				"created": "がこのレコードを作成しました",
+				"deleted": "がこのレコードを削除しました",
+				"other": "が「{{action}}」を記録しました",
+				"statusChanged": "が {{from}} から {{to}} に移動しました",
+				"taskLinked": "がタスク {{task}} をリンクしました",
+				"taskUnlinked": "がタスク {{task}} のリンクを解除しました",
+				"updated": "がこのレコードを変更しました",
+				"warningsAcknowledged": "が警告を確認して続行しました: {{codes}}",
+				"fileAdded": "がファイル {{file}} を追加しました",
+				"fileRemoved": "がファイル {{file}} を削除しました",
+				"fileHidden": "があなたには開けないファイルを変更しました",
+				"fileUpdated": "がファイル {{file}} の詳細を変更しました"
+			},
+			"empty": "まだ何も起きていません",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "履歴を読み込めませんでした",
+			"loadMore": "以前の履歴を表示",
+			"none": "なし",
+			"someone": "誰か",
+			"title": "履歴",
+			"fieldChanged": "{{field}} を変更しました",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "表示されているトークンのみを使用し、それ以外の波括弧は使わないでください。",
+			"description": "アプリのレコードの採番方法です（例: QI-0042）。",
+			"dialogDescription": "接頭辞と接尾辞には {{tokens}} を使用できます。日付は番号の採番時にワークスペースのタイムゾーンで決まります。",
+			"dialogTitle": "{{name}} の採番",
+			"edit": "編集",
+			"editLabel": "{{name}} の採番を編集",
+			"emptyTitle": "採番されたレコードはまだありません",
+			"loadError": "番号シーケンスを読み込めませんでした。",
+			"next": "次のカウンター",
+			"nextHint": "カウンターは増やすことしかできません。",
+			"nextIs": "次の番号: {{number}}",
+			"nextMovedOn": "編集中にカウンターが進みました。ダイアログを開き直して、もう一度お試しください。",
+			"nextTooLow": "カウンターを {{next}} 未満にすることはできません。それらの番号はすでに使われている可能性があります。",
+			"padding": "最小桁数",
+			"prefix": "接頭辞",
+			"preview": "例:",
+			"readOnly": "採番を変更できるのは、ワークスペース設定を管理できるメンバーのみです。",
+			"save": "保存",
+			"saved": "採番を保存しました",
+			"saveError": "採番を保存できませんでした",
+			"sectionDescription": "番号はずっと増え続けます。毎年リセットされることも、短縮されることもなく、一度使われた番号が再び発行されることはありません。保存に失敗した場合、欠番が生じることがあります。",
+			"sectionTitle": "番号シーケンス",
+			"sequences": {
+				"gauge": "ゲージ",
+				"maintenance_order": "保全オーダー",
+				"quality_issue": "品質問題",
+				"item": "品目",
+				"change_request": "変更依頼"
+			},
+			"suffix": "接尾辞",
+			"title": "採番",
+			"emptyDescription": "品質や保全など、レコードを採番するモジュールをオンにしてください。"
+		},
+		"preflight": {
+			"acknowledge": "続行",
+			"blockedDescription": "先にこれらの問題を解決してから、もう一度お試しください。",
+			"blockedTitle": "まだ実行できません",
+			"blockLabel": "ブロックしている問題:",
+			"cancel": "キャンセル",
+			"close": "閉じる",
+			"warningsDescription": "これらの警告には確認が必要です。続行した場合は履歴に記録されます。",
+			"warningsTitle": "続行する前に確認してください",
+			"warnLabel": "警告:"
+		},
+		"scan": {
+			"chooseDescription": "「{{code}}」に一致するものが複数あります。",
+			"chooseTitle": "どれを開きますか？",
+			"error": "スキャンしたコードを検索できませんでした",
+			"noMatch": "「{{code}}」に一致するものはありません"
+		},
+		"taskRecords": {
+			"loadError": "リンクされたレコードを読み込めませんでした",
+			"title": "リンクされたレコード"
+		},
+		"tasks": {
+			"create": "タスクを作成",
+			"createdFrom": "このレコードから作成",
+			"empty": "リンクされたタスクはありません",
+			"emptyHint": "タスクをリンクまたは作成して、このレコードに必要な作業を計画しましょう。",
+			"link": "タスクをリンク",
+			"linked": "タスクをリンクしました",
+			"linkError": "タスクをリンクできませんでした",
+			"loadError": "リンクされたタスクを読み込めませんでした",
+			"pickerPlaceholder": "タイトルまたはキーでタスクを検索",
+			"results": "タスク",
+			"retry": "再試行",
+			"searchError": "タスクを検索できませんでした",
+			"searching": "検索中…",
+			"title": "タスク",
+			"typeToSearch": "入力してタスクを検索",
+			"unlink": "{{key}} のリンクを解除",
+			"unlinked": "タスクのリンクを解除しました",
+			"unlinkError": "タスクのリンクを解除できませんでした",
+			"ownTask": "このレコードのタスク"
+		},
+		"actions": {
+			"retry": "再試行",
+			"save": "保存"
+		},
+		"comments": {
+			"actions": "コメントの操作",
+			"delete": "削除",
+			"deleteDescription": "コメントは全員の画面から削除されます。",
+			"deleteFailed": "コメントを削除できませんでした",
+			"edit": "編集",
+			"edited": "（編集済み）",
+			"editLabel": "コメントを編集",
+			"emptyDescription": "このレコードへのコメントがここに表示されます。",
+			"emptyDescriptionCanComment": "質問したり、チームにメモを残したりできます。",
+			"emptyTitle": "まだコメントはありません",
+			"formerMember": "元メンバー",
+			"placeholder": "コメントを入力",
+			"saveFailed": "コメントを保存できませんでした",
+			"send": "コメント",
+			"thisComment": "このコメント",
+			"title": "コメント"
+		},
+		"fields": {
+			"edit": "フィールドを編集",
+			"editDescription": "フィールドを空欄にすると、値がクリアされます。",
+			"editTitle": "カスタムフィールドを編集",
+			"empty": "未設定",
+			"no": "いいえ",
+			"none": "なし",
+			"saved": "フィールドを保存しました",
+			"saveFailed": "フィールドを保存できませんでした",
+			"title": "カスタムフィールド",
+			"yes": "はい"
+		},
+		"fieldSettings": {
+			"actions": "{{name}} の操作",
+			"add": "フィールドを追加",
+			"addTitle": "カスタムフィールドを追加",
+			"archive": "アーカイブ",
+			"archived": "アーカイブ済み",
+			"delete": "削除",
+			"deleteDescription": "フィールドと、レコードに保存されているその値がすべて削除されます。値を残すには、代わりにアーカイブしてください。",
+			"description": "この種類のすべてのレコードに表示される追加のフィールドです。アーカイブしたフィールドはレコード上で非表示になりますが、値は保持されます。",
+			"dialogDescription": "フィールドの作成後に種類を変更することはできません。",
+			"edit": "編集",
+			"editTitle": "カスタムフィールドを編集",
+			"empty": "カスタムフィールドはまだありません。",
+			"loadFailed": "カスタムフィールドを読み込めませんでした。",
+			"name": "名前",
+			"options": "選択肢",
+			"optionsHint": "レコードで使用されている選択肢は削除できません。",
+			"optionsPlaceholder": "1行に1つの選択肢",
+			"required": "必須にする",
+			"requiredBadge": "必須",
+			"restore": "復元",
+			"saved": "カスタムフィールドを保存しました",
+			"saveFailed": "カスタムフィールドを保存できませんでした",
+			"title": "カスタムフィールド",
+			"type": "種類",
+			"types": {
+				"boolean": "はい / いいえ",
+				"date": "日付",
+				"dropdown": "ドロップダウン",
+				"multiSelect": "複数選択",
+				"number": "数値",
+				"text": "テキスト",
+				"url": "Web アドレス"
+			}
+		},
+		"page": {
+			"properties": "プロパティ",
+			"sections": "レコードのセクション"
+		},
+		"tags": {
+			"add": "タグを追加",
+			"empty": "タグはまだありません",
+			"placeholder": "タグを追加",
+			"remove": "タグ {{tag}} を削除",
+			"saveFailed": "タグを保存できませんでした",
+			"title": "タグ"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "承認ポリシー",
+			"created": "承認ポリシーを作成しました",
+			"deleted": "承認ポリシーを削除しました",
+			"updated": "承認ポリシーを変更しました"
+		},
+		"delete": {
+			"cancel": "キャンセル",
+			"confirm": "ポリシーを削除",
+			"deleted": "ポリシーを削除しました",
+			"description": "この種類のレコードでは、このポリシーによる承認が不要になります。すでに進行中の承認依頼はそのまま残ります。",
+			"error": "ポリシーを削除できませんでした。",
+			"title": "このポリシーを削除しますか？"
+		},
+		"description": "次に進む前に承認が必要なレコードと、その承認者を選択します。承認は、他のタスクの承認と同じように、レコードのタスク上で行われます。",
+		"empty": {
+			"description": "ポリシーがない場合は、変更依頼をレビューに提出する人が承認者を指名します。常に同じメンバーまたはロールに依頼するには、ポリシーを追加してください。",
+			"title": "承認ポリシーはありません"
+		},
+		"form": {
+			"active": "ポリシーを有効にする",
+			"activeHint": "オフのポリシーは保持されますが、誰にも承認を求めません。",
+			"cancel": "キャンセル",
+			"create": "ポリシーを作成",
+			"created": "ポリシーを作成しました",
+			"createTitle": "新しい承認ポリシー",
+			"currency": "通貨",
+			"editTitle": "承認ポリシーを編集",
+			"everyone": "承認者全員",
+			"minAmount": "下限金額",
+			"minAmountHint": "この種類のすべてのレコードを対象にするには、空欄のままにします。",
+			"name": "名前",
+			"namePlaceholder": "設計リリース",
+			"needsApprover": "メンバーまたはロールを1つ以上追加してください。",
+			"noPeople": "一致するメンバーはいません",
+			"ordered": "1人ずつ順番に",
+			"orderedHint": "前の承認者が承認した後に、次の承認者に依頼します。",
+			"people": "メンバー",
+			"peopleHint": "この順番で、指名したメンバーに依頼します。",
+			"recordType": "適用対象",
+			"requiredCount": "必要な承認数",
+			"roles": "ロール",
+			"rolesHint": "指名したメンバーの後に、これらのロールのいずれかを持つ全員にも依頼します。",
+			"save": "変更を保存",
+			"saved": "ポリシーを保存しました",
+			"saveError": "ポリシーを保存できませんでした。",
+			"searchPeople": "メンバーを検索"
+		},
+		"loadError": "承認ポリシーを読み込めませんでした。",
+		"loading": "承認ポリシーを読み込み中…",
+		"moduleOff": "このモジュールはオフのため、「サイドバーをカスタマイズ」でオンにするまで、これらのポリシーは適用されません。",
+		"newPolicy": "新しいポリシー",
+		"noAccess": "承認ポリシーを表示・変更できるのは、ワークスペース設定を管理できるメンバーのみです。",
+		"pageTitle": "承認ポリシー",
+		"recordTypeDescriptions": {
+			"change_request": "変更依頼がレビューに提出されたときに承認を依頼します。承認者が同意するまで、変更依頼は承認もリリースもできません。"
+		},
+		"recordTypes": {
+			"change_request": "変更依頼"
+		},
+		"retry": "再試行",
+		"row": {
+			"actions": "{{name}} の操作",
+			"approvers": "承認者",
+			"count_other": "{{count}} 件の承認が必要",
+			"delete": "削除",
+			"edit": "編集",
+			"everyone": "承認者全員の承認が必要",
+			"everyRecord": "すべてのレコード",
+			"fromAmount": "{{amount}} 以上",
+			"off": "オフ",
+			"ordered": "1人ずつ",
+			"removedApprovers_other": "指名された承認者 {{count}} 人がワークスペースを離れています",
+			"toggled": "ポリシーを更新しました",
+			"turnOff": "オフにする",
+			"turnOn": "オンにする"
+		},
+		"title": "承認"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "下書きに戻す",
+			"cancel": "変更を取り消す",
+			"release": "リリース",
+			"reopen": "再オープン",
+			"submit": "レビューに提出"
+		},
+		"add": {
+			"clear": "クリア",
+			"item": "品目",
+			"kind": "種類",
+			"kinds": {
+				"consumable": "消耗品",
+				"material": "材料",
+				"part": "部品",
+				"service": "サービス",
+				"tool": "工具"
+			},
+			"name": "名前",
+			"number": "番号",
+			"numberPlaceholder": "空欄にすると次の番号を使用します",
+			"replaces": "置き換える品目（任意）",
+			"search": "品目を検索",
+			"submit": "品目を追加",
+			"supplies": {
+				"buy": "購入",
+				"make": "内製",
+				"stock": "在庫"
+			},
+			"supply": "調達区分",
+			"title": "対象品目を追加",
+			"type": "変更の種類",
+			"switchedToRevision": "この品目は購入品または在庫品で製造方法がないため、新しいリビジョンを作成します。"
+		},
+		"approval": {
+			"askHint": "承認されると、変更依頼は「承認済み」に移ります。",
+			"label": "承認",
+			"states": {
+				"approved": "承認済み",
+				"changes_requested": "修正の依頼あり",
+				"none": "未依頼",
+				"pending": "承認待ち",
+				"rejected": "却下"
+			},
+			"afterRejection": "下書きに戻し、指摘された点を変更してから、もう一度レビューに提出してください。",
+			"decide": "承認または却下",
+			"lastReview": "前回のレビュー",
+			"view": "承認を開く"
+		},
+		"audit": {
+			"category": "変更依頼",
+			"created": "変更依頼を起票しました",
+			"deleted": "変更依頼を削除しました",
+			"released": "変更依頼をリリースしました",
+			"stageChanged": "変更依頼を別のステージに移動しました"
+		},
+		"banner": {
+			"open": "{{number}} を開く",
+			"text_other": "この品目は、未完了の変更依頼 {{count}} 件の対象になっています。"
+		},
+		"cancel": {
+			"confirm": "変更を取り消す",
+			"description": "下書きは保持されるため、後で再オープンできます。何もリリースされません。",
+			"keep": "取り消さない",
+			"title": "{{number}} を取り消しますか？"
+		},
+		"categories": {
+			"add": "追加",
+			"delete": "{{name}} を削除",
+			"description": "変更依頼を、たとえば原因別に分類します。カテゴリを削除すると、その変更依頼はカテゴリなしになります。",
+			"empty": "カテゴリはまだありません。",
+			"inUse_other": "変更依頼 {{count}} 件",
+			"loadError": "カテゴリを読み込めませんでした。",
+			"loading": "カテゴリを読み込み中…",
+			"newLabel": "新しいカテゴリ",
+			"newPlaceholder": "カテゴリ名",
+			"open": "変更依頼のカテゴリ",
+			"rename": "{{name}} の名前を変更",
+			"renameLabel": "{{name}} の新しい名前",
+			"save": "保存",
+			"title": "変更依頼のカテゴリ"
+		},
+		"changeTypes": {
+			"new_part": "新規部品",
+			"new_partHint": "リリースまで無効のままの新しい品目です。切り替えを設定して、既存の品目を置き換えることもできます。",
+			"revision": "新しいリビジョン",
+			"revisionHint": "独自の製造方法を持つ、品目の新しいリビジョンです。部品を使用または在庫する人に影響する変更のときに使います。",
+			"version": "新しいバージョン",
+			"versionHint": "同じリビジョンのままの、製造方法の新しいバージョンです。どちらの方法で作った部品にも互換性がある場合に使います。"
+		},
+		"create": {
+			"description": "設計変更プロジェクトのタスクになります。作成後に対象品目を追加してください。",
+			"forItem": "対象: {{item}}。この品目の下書きがすぐに作成されます。",
+			"name": "タイトル",
+			"namePlaceholder": "変更内容を簡潔に入力",
+			"submit": "変更依頼を起票",
+			"title": "新しい変更依頼"
+		},
+		"cutover": {
+			"discontinuedOn": "旧品目の廃番日",
+			"effectiveFrom": "新品目の適用開始日",
+			"mode": "切り替え方法",
+			"modes": {
+				"consume_first": "旧在庫を先に使い切る",
+				"no_stock": "旧品目の使用をすぐに停止",
+				"prefer_new": "新品目を優先",
+				"stock_only": "旧品目は在庫分のみ使用"
+			},
+			"none": "切り替えなし",
+			"title": "切り替え"
+		},
+		"delete": {
+			"action": "変更依頼を削除",
+			"description": "下書きは破棄され、タスクは削除されます。"
+		},
+		"diff": {
+			"added": "追加",
+			"becomes": "変更後",
+			"bomLines": "部品表",
+			"changed": "変更",
+			"empty": "空",
+			"fields": {
+				"description": "説明",
+				"instruction": "作業指示",
+				"kind": "種類",
+				"lineType": "明細タイプ",
+				"name": "名前",
+				"note": "メモ",
+				"operation": "作業",
+				"parallel": "並行",
+				"parameters": "パラメーター",
+				"quantity": "数量",
+				"runMinutes": "加工時間（分）",
+				"scrapPercent": "仕損率（%）",
+				"setupMinutes": "段取時間（分）",
+				"size": "サイズ",
+				"steps": "手順",
+				"supply": "調達区分",
+				"tools": "工具",
+				"tracking": "追跡",
+				"type": "タイプ",
+				"unit": "単位",
+				"workCenter": "作業区",
+				"checklist": "検査チェックリスト",
+				"conversionFactor": "換算係数",
+				"position": "順序",
+				"process": "工程",
+				"revisionLabel": "ファイル上のリビジョン",
+				"stepHelp": "手順のヘルプ",
+				"stepTypes": "手順の回答の種類"
+			},
+			"files": "ファイル",
+			"filesUnavailable": "ファイルを比較できませんでした。",
+			"noItems": "対象品目はまだありません。",
+			"operations": "作業",
+			"properties": "プロパティ",
+			"removed": "削除",
+			"unchanged": "下書きにはまだ変更がありません。",
+			"versions": "製造方法 v{{from}} → v{{to}}",
+			"compare": "比較",
+			"openFile": "{{name}} を開く"
+		},
+		"draft": {
+			"description": "ここでの変更は、変更依頼がリリースされるまで {{number}} の下書きに留まります。",
+			"title": "{{item}} の下書き",
+			"released": "{{number}} でリリース済みです。さらに変更するには、新しい変更依頼またはバージョンが必要です。"
+		},
+		"fields": {
+			"category": "カテゴリ",
+			"noCategory": "カテゴリなし",
+			"noReason": "理由は入力されていません。",
+			"reason": "変更理由",
+			"reasonPlaceholder": "現在の問題点と、この変更で解決すること"
+		},
+		"impact": {
+			"noItems": "品目を追加すると、その使用先が表示されます。",
+			"truncated": "最初の使用先のみ表示しています。",
+			"types": {
+				"bom": "部品表で使用",
+				"change_request": "別の変更依頼の対象",
+				"inspection": "検査チェックリストで使用",
+				"task": "タスクで使用",
+				"tool": "工具として使用"
+			},
+			"unused": "まだどこでも使用されていません。"
+		},
+		"items": {
+			"add": "品目を追加",
+			"baseVersion": "v{{version}} から",
+			"becomes": "変更後",
+			"confirmRemove": "この品目を外しますか？下書きは破棄されます。",
+			"cutoverSummary": "切り替え: {{mode}}",
+			"draftVersion": "製造方法の下書き v{{version}}",
+			"editDraft": "下書きを編集",
+			"empty": "対象品目はありません。",
+			"emptyEditable": "この変更の対象となる品目を追加してください。それぞれに、リリースまで編集できる下書きが作成されます。",
+			"noMethod": "製造方法の下書きなし",
+			"released": "リリース済み",
+			"remove": "{{item}} を外す",
+			"title": "対象品目",
+			"viewDraft": "下書きを表示",
+			"files": "ファイル",
+			"methodVersion": "製造方法 v{{version}}",
+			"viewMethod": "製造方法を表示"
+		},
+		"list": {
+			"categoryAll": "すべてのカテゴリ",
+			"categoryFilter": "カテゴリ",
+			"clearFilters": "フィルターをクリア",
+			"emptyDescription": "変更依頼を起票すると、レビューとリリースを経て品目の製造方法やリビジョンを変更できます。",
+			"emptyFilteredDescription": "別のフィルターをお試しください。",
+			"emptyFilteredTitle": "一致する変更依頼はありません",
+			"emptyItemDescription": "変更依頼を起票すると、レビューとリリースを経てこの品目の製造方法やリビジョンを変更できます。",
+			"emptyItemTitle": "この品目の変更依頼はありません",
+			"emptyTitle": "未完了の変更依頼はありません",
+			"label": "変更依頼",
+			"loadMore": "さらに読み込む",
+			"moreItems_other": "他 {{count}} 品目",
+			"new": "新しい変更依頼",
+			"noItems": "品目はまだありません",
+			"retry": "再試行",
+			"search": "変更依頼を検索",
+			"stageAll": "すべてのステージ",
+			"stageFilter": "ステージ",
+			"stageOpen": "未完了"
+		},
+		"pdf": {
+			"after": "変更後",
+			"before": "変更前",
+			"category": "カテゴリ",
+			"change": "変更",
+			"changeType": "変更の種類",
+			"created": "起票日",
+			"item": "品目",
+			"items": "対象品目",
+			"noChanges": "変更はありません。",
+			"noItems": "対象品目はありません。",
+			"property": "プロパティ",
+			"reason": "理由",
+			"released": "リリース日",
+			"result": "結果",
+			"stage": "ステージ",
+			"title": "変更依頼",
+			"what": "対象",
+			"approval": "承認",
+			"approver": "承認者",
+			"comment": "コメント",
+			"decidedAt": "決定日",
+			"decision": "決定",
+			"raisedBy": "起票者"
+		},
+		"permissions": {
+			"changeRequest": "変更依頼"
+		},
+		"release": {
+			"acknowledge": "これらの警告を確認しました",
+			"blocked": "先に次の問題を解決してください:",
+			"checkError": "リリースの確認ができませんでした。",
+			"checking": "確認中…",
+			"description_other": "{{count}} 件の下書きを有効化し、実際に使用されるものにします。この操作は元に戻せません。",
+			"ready": "リリースの準備ができました。",
+			"title": "{{number}} をリリース",
+			"warnings": "リリースの前に次の点を確認してください:",
+			"changes": "リリースされる内容",
+			"problems": {
+				"base_changed": "{{item}} は現在、この下書きの開始後に作成された製造方法 v{{version}} を使用しています。同じ変更が下書きに含まれていない限り、リリースすると v{{version}} での変更は失われます。",
+				"cutover_invalid": "{{item}} の切り替え設定が有効ではありません。切り替え方法と日付を確認してください。",
+				"draft_empty": "{{item}} の製造方法には部品表も作業もありません。",
+				"draft_missing": "{{item}} の下書きがなくなっています。品目を外して、もう一度追加してください。",
+				"draft_unchanged": "{{item}} の下書きは、有効な製造方法と同じです。",
+				"item_in_other_change": "{{item}} は {{changes}} にも含まれています。",
+				"new_part_without_method": "{{item}} は内製品ですが、製造方法がありません。",
+				"no_cutover": "{{item}} は引き続き使用されます。{{newItem}} への切り替えが設定されていません。",
+				"no_items": "この変更依頼には対象品目がありません。",
+				"open_subtasks_other": "この変更依頼のサブタスク {{count}} 件がまだ完了していません。",
+				"parents_keep_old": "{{parents}} は {{item}} ではなく、引き続き {{source}} を使用します。部品表を切り替えるには、これらの品目をこの変更依頼に追加してください。",
+				"source_not_current": "現行リビジョンは {{current}} ですが、{{item}} は {{source}} をもとに作成されています。リリースすると {{item}} が現行になり、同じ変更が下書きに含まれていない限り、{{current}} での変更は失われます。"
+			}
+		},
+		"stageBar": {
+			"label": "変更依頼のステージ"
+		},
+		"stages": {
+			"approved": "承認済み",
+			"cancelled": "取り消し済み",
+			"draft": "下書き",
+			"in_review": "レビュー中",
+			"released": "リリース済み"
+		},
+		"submit": {
+			"description": "レビュー中、変更依頼は凍結されます。承認されると「承認済み」に移ります。",
+			"freezeNote": "レビュー中は品目と下書きを変更できません。編集するには下書きに戻してください。",
+			"nameApprovers": "変更依頼を対象とする承認ポリシーがありません。承認するメンバーを指名してください。",
+			"title": "{{number}} をレビューに提出"
+		},
+		"tabs": {
+			"changes": "変更点",
+			"impact": "使用先",
+			"items": "品目"
+		},
+		"task": {
+			"frozen": "下書きに戻すまで、品目と下書きは凍結されます。",
+			"releasedBy": "{{name}} が {{date}} にリリース",
+			"title": "変更依頼"
+		},
+		"toast": {
+			"backToDraft": "変更依頼を下書きに戻しました。",
+			"cancelled": "変更依頼を取り消しました。",
+			"created": "{{number}} を起票しました。",
+			"deleted": "{{number}} を削除しました。",
+			"itemAdded": "品目を追加しました。",
+			"pdfSkipped": "リリースしましたが、概要PDFは保存されませんでした。",
+			"released": "{{number}} をリリースしました。",
+			"releaseError": "変更依頼をリリースできませんでした。",
+			"reopened": "変更依頼を下書きとして再オープンしました。",
+			"saveError": "変更依頼を保存できませんでした。",
+			"stageError": "変更依頼を移動できませんでした。",
+			"submitted": "{{number}} をレビューに提出しました。"
+		},
+		"webhookFamily": {
+			"description": "設計変更依頼の起票、ステージの移動、リリース、削除",
+			"label": "変更依頼"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "品目やその他のレコードに追加されたファイルが、元のレコードへのリンクとともにここに表示されます。",
+			"title": "ファイルはまだありません"
+		},
+		"filters": {
+			"allRecords": "すべてのレコード",
+			"allTypes": "すべてのファイルの種類",
+			"recordType": "レコードの種類",
+			"type": "ファイルの種類"
+		},
+		"loadMore": "さらに表示",
+		"noMatch": {
+			"clear": "フィルターをクリア",
+			"description": "別の検索語を試すか、フィルターをクリアしてください。",
+			"title": "一致するファイルはありません"
+		},
+		"openRecord": "{{name}} を開く",
+		"recordTypes": {
+			"change_request": "変更依頼",
+			"gauge": "ゲージ",
+			"item": "品目",
+			"maintenance_order": "保全オーダー",
+			"maintenance_plan": "保全計画",
+			"quality_issue": "品質問題",
+			"work_center": "作業区"
+		},
+		"search": "ファイルを検索",
+		"title": "ファイル",
+		"types": {
+			"document": "文書",
+			"drawing": "図面",
+			"image": "画像",
+			"model": "3D・CADモデル",
+			"other": "その他のファイル",
+			"pdf": "PDF"
+		}
+	},
+	"glossary": {
+		"all": "すべて",
+		"categories": {
+			"costing": "原価管理",
+			"items": "品目",
+			"maintenance": "保全",
+			"quality": "品質"
+		},
+		"description": "モジュールで使われる用語を、わかりやすい言葉で説明します。",
+		"empty": "「{{query}}」に一致する用語はありません。",
+		"search": "用語集を検索",
+		"terms": {
+			"billable": {
+				"definition": "社内コストではなく、顧客に請求する時間や経費。",
+				"term": "請求可能"
+			},
+			"billOfMaterials": {
+				"definition": "1つの品目を作るために必要な部品と材料を、数量とともにまとめた一覧。",
+				"term": "部品表（BOM）"
+			},
+			"budget": {
+				"definition": "プロジェクトで使う予定の金額と時間。原価管理では、実際に使った分を予算と比較します。",
+				"term": "予算"
+			},
+			"calibration": {
+				"definition": "ゲージを既知の基準と比較して確認し、合否を記録すること。校正に不合格となったゲージは使用できなくなります。",
+				"term": "校正"
+			},
+			"calibrationInterval": {
+				"definition": "校正に合格してから、ゲージが次の校正期限を迎えるまでの日数。",
+				"term": "校正間隔"
+			},
+			"capa": {
+				"definition": "問題の原因を取り除く（是正）、または起こりそうな問題を未然に防ぎ（予防）、その効果を確認する活動。",
+				"term": "是正処置・予防処置（CAPA）"
+			},
+			"containment": {
+				"definition": "原因を調べている間に問題が広がるのを止めるための応急的な対応。在庫の保留や、製造済み部品の確認など。",
+				"term": "封じ込め"
+			},
+			"disposition": {
+				"definition": "影響を受けた材料をどう扱うかの決定。そのまま使用、手直し、修理、仕入先へ返却、廃棄のいずれかを選びます。",
+				"term": "処置"
+			},
+			"downtime": {
+				"definition": "作業区が稼働できない時間。作業区を停止させると指定されたオーダーが集計の対象になります。",
+				"term": "停止時間"
+			},
+			"expense": {
+				"definition": "旅費や材料費など、時間以外のコスト。プロジェクトに対して記録し、承認されてから集計されます。",
+				"term": "経費"
+			},
+			"failureMode": {
+				"definition": "漏れや過熱など、設備が故障するときの形態。オーダーに記録すると、どの故障が最も多いかがわかります。",
+				"term": "故障モード"
+			},
+			"gauge": {
+				"definition": "マイクロメーターやノギスなど、定期的に精度を確認する測定器。Margaya では、ゲージは台帳に登録された資産です。",
+				"term": "ゲージ"
+			},
+			"issueType": {
+				"definition": "仕入先、社内、顧客など、チームが品質の設定で定義するNCRの分類。",
+				"term": "NCRの種類"
+			},
+			"item": {
+				"definition": "製造・購入・販売するもの。部品、材料、工具、サービスなど。各品目には、それを識別する番号があります。",
+				"term": "品目"
+			},
+			"itemCategory": {
+				"definition": "締結部品や原材料など、似た品目をまとめたグループ。検索や集計に使います。",
+				"term": "品目カテゴリ"
+			},
+			"lockDate": {
+				"definition": "この日付までの時間と経費は変更できなくなります。通常は、すでに請求または報告が済んでいるために設定します。",
+				"term": "ロック日"
+			},
+			"maintenanceOrder": {
+				"definition": "設備の点検、修理、整備の依頼。各オーダーはタスクでもあるため、プロジェクトのワークフローに沿って進みます。",
+				"term": "保全オーダー"
+			},
+			"masterGauge": {
+				"definition": "作業用ゲージを校正するための基準器。製品の測定には作業用ゲージを使います。",
+				"term": "マスターゲージ"
+			},
+			"method": {
+				"definition": "品目の作り方。使用する材料と、それを品目に仕上げるまでの手順を表します。",
+				"term": "製造方法"
+			},
+			"mtbf": {
+				"definition": "故障と故障の間の平均稼働時間。数値が大きいほど、設備の信頼性が高いことを示します。",
+				"term": "平均故障間隔（MTBF）"
+			},
+			"mttr": {
+				"definition": "修理の開始（またはオーダーの起票）から完了までの平均時間。",
+				"term": "平均修理時間（MTTR）"
+			},
+			"ncr": {
+				"definition": "部品、材料ロット、工程などが要求事項を満たさなかったことの記録。何が問題か、どれだけ影響があるか、次に何をするかを示します。",
+				"term": "NCR（不適合報告）"
+			},
+			"preventive": {
+				"definition": "故障を未然に防ぐため、時間や使用量に基づく予定に沿って計画的に行う作業。",
+				"term": "予防保全"
+			},
+			"rate": {
+				"definition": "メンバー、ロール、またはワークスペース全体に対する1時間あたりの単価。レートによって、記録した時間がコストに換算されます。",
+				"term": "レート"
+			},
+			"reactive": {
+				"definition": "故障や不具合が発生した後に起票される作業。",
+				"term": "事後保全"
+			},
+			"revision": {
+				"definition": "品目の設計の版。新しいリビジョンは下書きとして作成され、使用のためにリリースされ、やがて廃止されます。",
+				"term": "リビジョン"
+			},
+			"rootCause": {
+				"definition": "問題が起きた根本的な理由。これを取り除けば再発を防げますが、症状だけに対処しても再発は防げません。",
+				"term": "根本原因"
+			},
+			"severity": {
+				"definition": "問題の深刻さ。軽微、主要、重大の3段階があり、対応の速さと範囲を決めます。",
+				"term": "重大度"
+			},
+			"unitOfMeasure": {
+				"definition": "個、キログラム、メートルなど、品目を数える単位。",
+				"term": "単位"
+			},
+			"whereUsed": {
+				"definition": "ある品目を製造方法の中で使用している品目の一覧。その品目を変更したときの影響範囲がわかります。",
+				"term": "使用先"
+			},
+			"workCenter": {
+				"definition": "作業を行う機械、セル、ステーション。オーダー、計画、停止時間は作業区ごとに管理します。",
+				"term": "作業区"
+			}
+		},
+		"title": "用語集"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "{{name}} の操作",
+			"add": "明細を追加",
+			"added": "明細を追加しました",
+			"addTitle": "部品表の明細を追加",
+			"component": "構成品目",
+			"deleted": "明細を削除しました",
+			"deleteDescription": "この下書きから明細が削除されます。他のバージョンの明細はそのまま残ります。",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"editTitle": "部品表の明細を編集",
+			"empty": "このバージョンには部品表の明細がありません。",
+			"emptyEditable": "部品表の明細はまだありません。この品目1単位に必要な部品と材料を追加してください。",
+			"factor": "換算係数",
+			"factorHint": "明細の1単位に、構成品目自体の単位がいくつ含まれるかを指定します。",
+			"factorRequired": "構成品目と異なる単位を使う場合は、換算係数を入力してください。",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "構成品目と、この品目1単位に必要な数量を指定します。",
+			"inactive": "無効",
+			"noOperation": "作業なし",
+			"operation": "使用する作業",
+			"pickComponent": "先に構成品目を選択してください。",
+			"position": "#",
+			"quantity": "数量",
+			"quantityPer": "1単位あたりの数量",
+			"saved": "明細を保存しました",
+			"scrap": "仕損",
+			"scrapPercent": "仕損率（%）",
+			"scrapShort": "仕損 {{value}}%",
+			"title": "部品表",
+			"type": "明細タイプ",
+			"typeAuto": "構成品目に従う",
+			"unit": "単位",
+			"version": "v{{version}}",
+			"outdated": "旧リビジョン",
+			"outdatedHint": "この品目の現行リビジョンは別のリビジョンです。"
+		},
+		"changeStage": {
+			"approved": "承認済み",
+			"cancelled": "取り消し済み",
+			"draft": "下書き",
+			"in_review": "レビュー中",
+			"released": "リリース済み"
+		},
+		"common": {
+			"cancel": "キャンセル",
+			"delete": "削除",
+			"edit": "編集",
+			"loadError": "読み込めませんでした。",
+			"loading": "読み込み中",
+			"moveDown": "下へ移動",
+			"moveUp": "上へ移動",
+			"none": "なし",
+			"note": "メモ",
+			"retry": "再試行",
+			"save": "保存"
+		},
+		"editor": {
+			"changeRequest": "変更 {{number}}",
+			"version": "バージョン {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "このバージョンはすでに有効です。",
+			"generic": "問題が発生しました。もう一度お試しください。",
+			"loop": "この変更を行うと、品目が自分自身の部品表に含まれてしまいます。"
+		},
+		"lineType": {
+			"bought": "購入品",
+			"kit": "キット",
+			"stock": "在庫から",
+			"sub_assembly": "サブアセンブリ"
+		},
+		"lock": {
+			"change_frozen": "この下書きは、レビュー中または承認済みの変更依頼に属しているため、凍結されています。",
+			"change_owned": "この下書きは変更依頼に属しています。変更依頼がリリースされると有効になります。",
+			"not_draft": "変更できるのは下書きのみです。この製造方法を変更するには、新しい下書きを作成してください。",
+			"release_enforced": "この品目のリビジョンはリリース済みのため、変更は変更依頼を通じて行う必要があります。",
+			"title": "この製造方法は変更できません",
+			"warnTitle": "この品目のリビジョンはリリース済みです"
+		},
+		"operations": {
+			"actionsFor": "{{name}} の操作",
+			"add": "作業を追加",
+			"added": "作業を追加しました",
+			"addTitle": "作業を追加",
+			"checklist": "検査チェックリスト",
+			"checklistShort": "チェックリスト {{name}}",
+			"deleted": "作業を削除しました",
+			"deleteDescription": "手順、工具、パラメーターも一緒に削除されます。この作業で使用する部品表の明細は残りますが、どの作業にも紐づかなくなります。",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"editTitle": "作業を編集",
+			"empty": "このバージョンには作業がありません。",
+			"emptyEditable": "作業はまだありません。この品目を作るための作業を追加してください。",
+			"formDescription": "この品目を作る過程の1ステップです。ロットごとに1回の段取時間と、1単位あたりの加工時間を指定します。",
+			"instruction": "作業指示",
+			"name": "名前",
+			"parallel": "並行",
+			"parallelLabel": "前の作業と並行して実施",
+			"place": "実施場所",
+			"process": "工程",
+			"runShort": "加工 {{minutes}} 分",
+			"saved": "作業を保存しました",
+			"setupMinutes": "段取り（1ロットあたりの分）",
+			"setupShort": "段取り {{minutes}} 分",
+			"title": "工程順序",
+			"type": "種類",
+			"workCenter": "作業区",
+			"runInvalid": "加工時間は 2.5 のような数値で入力してください。",
+			"runResult": "1単位あたり {{minutes}} 分",
+			"runTime": "1単位あたりの加工時間",
+			"runTimeUnit": "加工時間の指定単位"
+		},
+		"operationType": {
+			"assembly": "組立",
+			"inspection": "検査",
+			"process": "加工"
+		},
+		"parameters": {
+			"add": "パラメーターを追加",
+			"added": "パラメーターを追加しました",
+			"addTitle": "パラメーターを追加",
+			"formDescription": "温度や速度など、作業の設定値です。",
+			"key": "名前",
+			"removed": "パラメーターを削除しました",
+			"removeLabel": "{{name}} を削除",
+			"title": "パラメーター",
+			"unit": "単位",
+			"value": "値"
+		},
+		"permissions": {
+			"itemMethod": "品目: 製造方法"
+		},
+		"picker": {
+			"empty": "一致する品目はありません。",
+			"search": "番号または名前で検索"
+		},
+		"rollup": {
+			"assumedHint": "購入品と在庫品には、まだ個別の原価がありません。それぞれの想定原価を入力してください。空欄のままにすると、不足として報告されます。",
+			"assumedTitle": "想定単価（{{currency}}）",
+			"breakdown": "構成品目別の原価",
+			"costInvalid": "原価は「12.50」のような金額で入力してください。",
+			"emptyDescription": "原価積上げを実行すると、この品目1単位の製造にかかる原価を確認できます。",
+			"emptyTitle": "原価積上げはまだありません",
+			"history": "実行履歴",
+			"labour": "労務費",
+			"lotHint": "段取時間はこの数量で按分されます。",
+			"lotInvalid": "0より大きいロットサイズを入力してください。",
+			"lotSize": "ロットサイズ",
+			"machine": "機械費",
+			"material": "材料費",
+			"missingCosts": "原価が未設定: {{list}}。",
+			"missingRates": "レートが未設定: {{list}}。",
+			"noCostRead": "原価積上げは実行できますが、結果を見るには原価を表示する権限が必要です。",
+			"overhead": "間接費",
+			"perUnit": "1単位の原価",
+			"rateDate": "レートの基準日",
+			"reportOnly": "原価積上げはレポートです。品目の原価は変更されません。",
+			"run": "原価積上げを実行",
+			"runDescription": "現在の原価レートを使い、部品表全体の材料費、労務費、機械時間、間接費を積み上げます。結果はレポートとして保存され、品目は変更されません。",
+			"runTitle": "原価積上げを実行",
+			"saved": "原価積上げを保存しました",
+			"savedHidden": "原価積上げを保存しました。金額を見るには、原価を表示する権限が必要です。",
+			"sourceAssumed": "想定",
+			"sourceCycle": "循環",
+			"sourceMissing": "不足",
+			"title": "原価積上げ",
+			"total": "合計",
+			"version": "製造方法のバージョン"
+		},
+		"status": {
+			"active": "有効",
+			"archived": "アーカイブ済み",
+			"draft": "下書き"
+		},
+		"stepKind": {
+			"list": "リストから選択",
+			"number": "数値",
+			"pass_fail": "合格 / 不合格",
+			"photo": "写真",
+			"text": "テキスト"
+		},
+		"steps": {
+			"add": "手順を追加",
+			"added": "手順を追加しました",
+			"addTitle": "手順を追加",
+			"editLabel": "{{name}} を編集",
+			"editTitle": "手順を編集",
+			"formDescription": "この作業で作業者が記録する内容です。",
+			"help": "作業者向けの説明",
+			"kind": "回答の種類",
+			"label": "手順",
+			"max": "最大値",
+			"min": "最小値",
+			"options": "選択肢",
+			"optionsHint": "1行に1つ、2つ以上の選択肢を入力してください。",
+			"removed": "手順を削除しました",
+			"removeLabel": "{{name}} を削除",
+			"required": "回答を必須にする",
+			"requiredMark": "（必須）",
+			"saved": "手順を保存しました",
+			"title": "手順",
+			"unit": "単位"
+		},
+		"tools": {
+			"add": "工具を追加",
+			"added": "工具を追加しました",
+			"addTitle": "工具を追加",
+			"formDescription": "作業に必要な工具の品目です。",
+			"quantity": "数量",
+			"removed": "工具を削除しました",
+			"removeLabel": "{{name}} を削除",
+			"title": "工具",
+			"tool": "工具"
+		},
+		"tree": {
+			"collapse": "{{name}} の構成部品を隠す",
+			"empty": "この製造方法には部品表の明細がありません。",
+			"expand": "{{name}} の構成部品を表示",
+			"export": "CSVをエクスポート",
+			"label": "展開した部品表",
+			"loop": "循環",
+			"noMethod": "この品目にはまだ製造方法がありません。",
+			"summary_other": "バージョン {{version}} · {{count}} 明細",
+			"truncated": "この部品表は大きいため、一部のみ表示しています。すべての明細を見るにはエクスポートしてください。",
+			"withoutScrap": "仕損を除いて {{quantity}}"
+		},
+		"usedIn": {
+			"archived": "アーカイブ済み",
+			"changes": "未完了の変更依頼",
+			"checklists": "検査チェックリスト",
+			"empty": "この品目はまだどこでも使用されていません。",
+			"parents": "部品表",
+			"tasks": "リンクされたタスク",
+			"tools": "工具として使用",
+			"truncated": "各リストの最初の項目のみ表示しています。",
+			"versionQuantity": "バージョン {{version}} · 1単位あたり {{quantity}}"
+		},
+		"versions": {
+			"activate": "有効化",
+			"activated": "バージョンを有効化しました",
+			"activatedRepointed_other": "バージョンを有効化しました。親の部品表の明細 {{count}} 件がこのバージョンを使用します",
+			"copied": "製造方法を {{number}} にコピーしました",
+			"copy": "コピー",
+			"copyAs": "コピー後の状態",
+			"copyAsActive": "有効なバージョン",
+			"copyAsDraft": "下書き",
+			"copyDescription": "バージョン {{version}} を、明細と作業を含めて、別の品目の次のバージョンとしてコピーします。",
+			"copyTarget": "コピー先",
+			"copyTitle": "この製造方法をコピー",
+			"copyTo": "別の品目にコピー",
+			"deleted": "下書きを削除しました",
+			"deleteDescription": "下書きとその明細、作業が削除されます。他のバージョンは変更されません。",
+			"deleteDraft": "下書きを削除",
+			"deleteTitle": "バージョン {{version}} を削除しますか？",
+			"draftCreated": "下書きを作成しました",
+			"emptyDescription": "下書きを作成して、この品目を構成する部品と、製造の作業を登録してください。",
+			"emptyReadOnly": "この品目の作り方はまだ登録されていません。",
+			"emptyTitle": "製造方法はまだありません",
+			"exportBom": "部品表をCSVでエクスポート",
+			"label": "製造方法のバージョン",
+			"newBlankDraft": "空の下書きを新規作成",
+			"newDraft": "下書きを作成",
+			"newDraftFrom": "このバージョンから下書きを作成",
+			"option": "バージョン {{version}} · {{status}}",
+			"restore": "再び有効にする"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} は別の品目に置き換えられています。後継品目を使うべきか確認してください。",
+			"releasedRevision": "この品目のリビジョンはリリース済みです。製造方法の変更は保存されますが、変更のたびに確認が求められます。"
+		},
+		"runTimeUnit": {
+			"hours": "時間",
+			"minutes": "分",
+			"perHour": "1時間あたりの数量",
+			"perMinute": "1分あたりの数量",
+			"seconds": "秒"
+		},
+		"summary": {
+			"materials_other": "材料（{{count}}）",
+			"more_other": "他 {{count}} 件",
+			"open": "製造方法を開く",
+			"operations_other": "作業（{{count}}）",
+			"title": "製造方法"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "キャンセル",
+			"delete": "削除",
+			"edit": "編集",
+			"save": "保存"
+		},
+		"bulk": {
+			"apply_other": "{{count}} 件の品目を変更",
+			"description_other": "{{count}} 件の品目に新しい値を設定します。「変更しない」のままのフィールドは変わりません。",
+			"done_other": "{{count}} 件の品目を変更しました",
+			"keep": "変更しない",
+			"makeActive": "有効にする",
+			"makeInactive": "無効にする",
+			"open": "選択項目を変更",
+			"title": "選択した品目を変更"
+		},
+		"categories": {
+			"actionsFor": "{{name}} の操作",
+			"archive": "アーカイブ",
+			"archived": "{{name}} をアーカイブしました",
+			"defaultKind": "デフォルトの種類",
+			"defaultSupply": "デフォルトの調達区分",
+			"defaultTracking": "デフォルトの追跡方法",
+			"defaultUnit": "デフォルトの単位",
+			"deleted": "{{name}} を削除しました",
+			"deleteDescription": "カテゴリは品目から外されます。品目自体は残ります。",
+			"editTitle": "カテゴリを編集",
+			"emptyDescription": "カテゴリは品目をまとめ、新しい品目に初期値を設定します。",
+			"emptyTitle": "カテゴリはまだありません",
+			"formDescription": "このカテゴリの新しい品目には、これらの値が初期設定されます。値は品目ごとに変更できます。",
+			"itemCount_other": "{{count}} 品目",
+			"new": "新しいカテゴリ",
+			"newTitle": "新しいカテゴリ",
+			"noDefault": "デフォルトなし",
+			"restore": "復元",
+			"restored": "{{name}} を復元しました",
+			"showArchived": "アーカイブ済みを表示"
+		},
+		"changes": {
+			"emptyDescription": "設計変更を設定すると、リリース済み品目の変更がここに表示されます。",
+			"emptyTitle": "設計変更はまだありません"
+		},
+		"confirmDelete": {
+			"title": "{{name}} を削除しますか？"
+		},
+		"fields": {
+			"active": "有効",
+			"category": "カテゴリ",
+			"description": "説明",
+			"externalRef": "外部参照",
+			"externalUrl": "外部リンク",
+			"kind": "種類",
+			"name": "名前",
+			"noCategory": "カテゴリなし",
+			"number": "番号",
+			"status": "ステータス",
+			"supply": "調達区分",
+			"tracking": "追跡方法",
+			"unit": "単位",
+			"picture": "画像"
+		},
+		"flags": {
+			"archived": "アーカイブ済み",
+			"current": "現行",
+			"fromChange": "変更依頼から",
+			"inactive": "無効",
+			"notCurrent": "現行リビジョンではありません",
+			"superseded": "置き換え済み"
+		},
+		"form": {
+			"create": "品目を作成",
+			"newDescription": "品目は下書きとして作成されます。使用できる状態になったらリリースしてください。",
+			"newTitle": "新しい品目",
+			"numberAuto": "次の番号",
+			"unitDefault": "デフォルトの単位"
+		},
+		"history": {
+			"revisionAdded": "が新しいリビジョンを追加しました",
+			"revisionCreated": "がこれを新しいリビジョンとして作成しました",
+			"supersessionCleared": "がこの品目の後継品目を解除しました",
+			"supersessionSet": "がこの品目の後継品目を設定しました",
+			"bomComponentRevised": "が部品表の明細を新しいリビジョンに切り替えました",
+			"bomsUpdated": "が別のリビジョンを使用していた部品表をこのリビジョンに切り替えました",
+			"methodActivated": "が製造方法のバージョンを有効化しました",
+			"methodCreated": "が製造方法のバージョンを追加しました",
+			"methodDeleted": "が製造方法の下書きを削除しました"
+		},
+		"import": {
+			"check": "ファイルを確認",
+			"checked": "{{total}} 行を確認しました",
+			"chooseFile": "ファイルを選択",
+			"columnsHint": "最初の行は列名です。番号と名前は必須です。既存の番号とリビジョンが一致する行は、その品目を更新します。",
+			"csvLabel": "CSVの行",
+			"description": "まずファイルを確認します。すべての行が正しくなるまで何も保存されません。その後、一括でインポートします。",
+			"done": "インポート完了: 新規 {{created}} 件、変更 {{updated}} 件",
+			"failed": "インポートを実行できませんでした。もう一度お試しください。",
+			"ignored": "使用されない列: {{columns}}",
+			"notWritten": "何もインポートされませんでした",
+			"open": "CSVからインポート",
+			"orPaste": "または、下に行を貼り付けてください",
+			"problemAt": "{{row}} 行目 {{column}}:",
+			"run_other": "{{count}} 行をインポート",
+			"summary": "新規: {{create}} · 変更: {{update}} · 変更なし: {{skip}}",
+			"title": "CSVから品目をインポート",
+			"tooLarge": "ファイルが2 MBを超えています。分割して、1つずつインポートしてください。"
+		},
+		"item": {
+			"back": "品目一覧に戻る",
+			"created": "作成日",
+			"createdBy": "{{name}}、{{date}}",
+			"deleted": "{{code}} を削除しました",
+			"deleteDescription": "削除できるのは、どのタスクや製造方法でも使われていない下書きの品目のみです。この操作は元に戻せません。",
+			"engineeringLocked": "このリビジョンはリリース済みです。単位、調達区分、追跡方法は変更できません。代わりに新しいリビジョンを作成してください。",
+			"extraProperties": "その他の詳細",
+			"howMade": "製造方法",
+			"no": "いいえ",
+			"noTasks": "まだどのタスクにもリンクされていません。タスクの「品目」プロパティからリンクしてください。",
+			"notFoundDescription": "削除されたか、アクセス権がなくなった可能性があります。",
+			"notFoundTitle": "品目が見つかりません",
+			"partPending": "品目ページのこの部分はまだ準備中です。",
+			"properties": "品目の詳細",
+			"releasedAt": "リリース日",
+			"releasedBy": "{{name}}、{{date}}",
+			"revisionPicker": "リビジョン",
+			"someone": "誰か",
+			"tasks_other": "タスク（{{count}}）",
+			"thumbnail": "{{name}} の画像",
+			"whereUsed": "使用先",
+			"yes": "はい",
+			"activeWithChange": "変更依頼がリリースされると有効になります",
+			"addDescription": "説明を追加",
+			"addValue": "追加",
+			"allDetails": "すべての詳細を表示",
+			"changeValue": "{{label}}を変更",
+			"fewerDetails": "詳細を減らす",
+			"linkInvalid": "https:// または http:// で始まるリンクを入力してください",
+			"locked": "リリース済みのリビジョンでは変更できません"
+		},
+		"kind": {
+			"consumable": "消耗品",
+			"material": "材料",
+			"part": "部品",
+			"service": "サービス",
+			"tool": "工具"
+		},
+		"labels": {
+			"open": "ラベルを印刷"
+		},
+		"list": {
+			"activeAll": "有効と無効",
+			"activeFilter": "有効状態",
+			"activeOnly": "有効な品目",
+			"categoryAll": "すべてのカテゴリ",
+			"categoryFilter": "カテゴリ",
+			"clearFilters": "フィルターをクリア",
+			"clearSelection": "選択を解除",
+			"emptyDescription": "作業で使用または製造する部品、材料、工具、サービスを追加しましょう。それぞれに番号と履歴が付きます。",
+			"emptyFilteredDescription": "別のフィルターや検索語をお試しください。",
+			"emptyFilteredTitle": "一致する品目はありません",
+			"emptyTitle": "品目はまだありません",
+			"inactiveOnly": "無効な品目",
+			"kindAll": "すべての種類",
+			"kindFilter": "種類",
+			"loadMore": "さらに表示",
+			"new": "新しい品目",
+			"search": "番号または名前で品目を検索",
+			"selectAll": "表示中の品目をすべて選択",
+			"selected_other": "{{count}} 件を選択中",
+			"selectItem": "{{number}} を選択",
+			"shown_other": "{{count}} 品目",
+			"statusAll": "すべてのステータス",
+			"statusFilter": "ステータス",
+			"supplyAll": "すべての調達区分",
+			"supplyFilter": "調達区分"
+		},
+		"noAccess": {
+			"description": "あなたのロールには品目の権限が含まれていません。必要な場合はワークスペース管理者に依頼してください。",
+			"title": "表示できるものはありません"
+		},
+		"picker": {
+			"loadError": "品目を読み込めませんでした。",
+			"none": "品目が見つかりません",
+			"search": "品目を検索"
+		},
+		"preview": {
+			"master": "製造・購入・在庫する部品、材料、工具、サービスを1つのリストで管理します。",
+			"revisions": "品目のリビジョンをリリースし、すべての変更履歴を残します。",
+			"tasks": "品目を数量付きでタスクにリンクし、作業で何を使い、何を作るかを全員が把握できるようにします。"
+		},
+		"problems": {
+			"discontinued": "{{name}} は廃番です。",
+			"draftRevision": "{{name}} は下書きで、現行リビジョンではありません。",
+			"inactive": "{{name}} は無効です。リンクする前に有効にしてください。",
+			"itemReleased": "{{name}} はリリース済みです。変更すると、すでに使用している作業に影響します。",
+			"noActiveMethod": "{{name}} は内製品ですが、有効な製造方法がまだありません。",
+			"numberRevision": "{{number}} Rev. {{revision}}",
+			"obsolete": "{{name}} は廃止されています。",
+			"supersededBy": "{{name}} は {{successor}} に置き換えられています。",
+			"unreleasedNew": "{{name}} は、未完了の設計変更に含まれる新規部品です。変更がリリースされてからリンクしてください。",
+			"bomsWillChange": "部品表が {{name}} に切り替わります（明細: {{lines}}、品目: {{parents}}）。変更されない明細: {{skipped}}。",
+			"changeFrozen": "この品目は、レビュー中または承認済みの変更依頼に属しているため、凍結されています。変更するには、変更依頼を下書きに戻してください。",
+			"stillUsed": "{{name}} はまだ部品表で使用されています（明細: {{lines}}、品目: {{parents}}）。変更するまで、そのまま使用されます。",
+			"unitConverted": "{{name}} の現在の単位に換算している、またはレビュー中の部品表の明細があります（明細: {{lines}}）。先にそれらの明細を変更または削除してください。",
+			"unitInUse": "{{name}} は部品表で使用されています（明細: {{lines}}、品目: {{parents}}）。数量の数値はそのまま残り、新しい単位の数量として扱われます。"
+		},
+		"revision": {
+			"initial": "最初のリビジョン",
+			"label": "Rev. {{revision}}"
+		},
+		"revisions": {
+			"created": "{{revision}} を下書きとして作成しました",
+			"createdOn": "作成日 {{date}}",
+			"hint": "リビジョンごとに詳細と製造方法が保持されます。リリースすると、そのリビジョンが現行になります。",
+			"new": "新しいリビジョン",
+			"obsolete": "廃止にする",
+			"obsoleted": "{{code}} を廃止しました",
+			"release": "リリース",
+			"released": "{{code}} をリリースしました",
+			"releasedOn": "リリース日 {{date}}"
+		},
+		"role": {
+			"material": "使用",
+			"output": "製造",
+			"reference": "参照"
+		},
+		"settings": {
+			"description": "リリース済みの品目をどう保護するか、新しい品目にどう番号を付けるかを設定します。",
+			"numberMode": {
+				"auto": "自動",
+				"hint": "「自動」では、番号を入力しない限り次の番号が使われます。「手入力」では、新しい品目ごとに番号の入力が必要です。",
+				"label": "品目番号",
+				"manual": "手入力"
+			},
+			"releaseControl": {
+				"enforce": "拒否",
+				"enforceHint": "変更は拒否されます。新しいリビジョンを作成するか、設計変更を使用してください。",
+				"hint": "リリース済みリビジョンの単位、調達区分、追跡方法、製造方法を誰かが変更しようとしたときの動作です。",
+				"label": "リリース済み品目の変更",
+				"off": "許可",
+				"offHint": "確認なしで変更が保存されます。",
+				"warn": "先に警告",
+				"warnHint": "警告が表示され、確認しないと変更は保存されません。"
+			},
+			"saved": "設定を保存しました",
+			"title": "品目の設定",
+			"turnOnFirst": "設定を変更するには、先に「品目」をオンにしてください。"
+		},
+		"states": {
+			"error": "品目を読み込めませんでした。",
+			"loading": "品目を読み込み中",
+			"retry": "再試行"
+		},
+		"status": {
+			"draft": "下書き",
+			"obsolete": "廃止",
+			"released": "リリース済み"
+		},
+		"supersession": {
+			"change": "変更",
+			"clear": "解除",
+			"clearDescription": "この品目の置き換え済みまたは廃番の指定が解除されます。",
+			"cleared": "後継品目を解除しました",
+			"dialogDescription": "{{number}} を使う新しい作業には、代わりに後継品目を使うよう警告が表示されます。",
+			"dialogTitle": "この品目の後継品目",
+			"discontinuedOn": "使用終了日",
+			"effectiveFrom": "後継品目の適用開始日",
+			"factor": "旧品目1単位あたりの数量",
+			"factorHint": "この品目1単位の代わりに必要な後継品目の数量です。",
+			"mode": "切り替え方法",
+			"modes": {
+				"consume_first": "旧品目を先に使い切る",
+				"no_stock": "廃番、後継品目なし",
+				"prefer_new": "すぐに切り替える",
+				"stock_only": "旧品目は在庫分のみ"
+			},
+			"none": "この品目の後継品目はありません。",
+			"noSuccessor": "なし: この品目は廃番です",
+			"note": "メモ",
+			"replaces": "この品目が置き換える品目:",
+			"saved": "後継品目を保存しました",
+			"set": "後継品目を設定",
+			"successor": "後継品目",
+			"title": "後継品目"
+		},
+		"supply": {
+			"buy": "購入",
+			"make": "内製",
+			"stock": "在庫から"
+		},
+		"tabs": {
+			"categories": "カテゴリ",
+			"changes": "変更",
+			"items": "品目",
+			"settings": "設定"
+		},
+		"task": {
+			"add": "品目を追加",
+			"chip": "品目",
+			"count_other": "{{count}} 品目",
+			"full_other": "1つのタスクに追加できる品目は最大 {{count}} 件です。",
+			"label": "品目",
+			"linked": "リンクされた品目",
+			"loadError": "品目を読み込めませんでした",
+			"none": "リンクされた品目はありません。",
+			"open": "{{number}} を開く",
+			"quantity": "{{number}} の数量",
+			"quantityPlaceholder": "数量",
+			"remove": "{{number}} を外す",
+			"role": "{{number}} の役割",
+			"saveError": "品目を保存できませんでした。もう一度お試しください。"
+		},
+		"title": "品目",
+		"toast": {
+			"created": "品目 {{number}} を作成しました",
+			"saved": "変更を保存しました",
+			"saveError": "保存できませんでした。もう一度お試しください。"
+		},
+		"tracking": {
+			"batch": "ロット別",
+			"none": "追跡しない",
+			"quantity": "数量のみ",
+			"serial": "シリアル番号別"
+		},
+		"views": {
+			"changes": "変更",
+			"cost": "原価",
+			"files": "ファイル",
+			"history": "履歴",
+			"method": "製造方法",
+			"structure": "構成",
+			"overview": "概要",
+			"revisions": "リビジョン"
+		},
+		"boms": {
+			"move": "このリビジョンを使用",
+			"moved_other": "部品表の明細 {{count}} 件がこのリビジョンを使用するようになりました",
+			"outdated_other": "部品表の明細 {{count}} 件が、まだこの品目の別のリビジョンを使用しています。"
+		}
+	},
+	"moduleIntro": {
+		"allDone": "設定が完了しました。この紹介はいつでも非表示にできます。",
+		"checklist": "設定チェックリスト",
+		"dismiss": "この紹介を非表示",
+		"dismissed": "紹介を非表示にしました。ヘルプから再表示できます。",
+		"glossary": "用語集",
+		"modules": {
+			"costing": {
+				"description": "記録した時間をレートで原価計算し、プロジェクトに予算を設定し、経費を承認し、請求済みの期間をロックしましょう。",
+				"title": "原価管理へようこそ"
+			},
+			"items": {
+				"description": "製造または購入する部品、材料、サービスを、カテゴリ、リビジョン、製造方法とともに1つのリストで管理しましょう。",
+				"title": "品目へようこそ"
+			},
+			"maintenance": {
+				"description": "設備が故障したらオーダーを起票し、予防保全をスケジュールに沿って計画し、どの作業区の故障が多いかを確認しましょう。",
+				"title": "保全へようこそ"
+			},
+			"quality": {
+				"description": "影響を受ける作業に対して不適合（NCR）を記録し、材料の処置を決定し、是正処置でフォローし、ゲージの校正を維持しましょう。",
+				"title": "品質へようこそ"
+			}
+		},
+		"progress": "{{total}} 件中 {{done}} 件完了"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "総数量",
+			"level": "レベル",
+			"lineType": "明細タイプ",
+			"lineTypes": {
+				"bought": "購入品",
+				"kit": "キット",
+				"stock": "在庫から",
+				"sub_assembly": "サブアセンブリ"
+			},
+			"materials": "材料",
+			"method": "製造方法",
+			"methodStatus": "製造方法のステータス",
+			"methodStatuses": {
+				"active": "有効",
+				"archived": "アーカイブ済み",
+				"draft": "下書き"
+			},
+			"methodVersion": "バージョン {{version}}",
+			"noLines": "この製造方法には明細がありません。",
+			"noMethod": "この品目にはまだ製造方法がないため、表示する内容がありません。",
+			"noOperations": "この製造方法には作業がありません。",
+			"operation": "作業",
+			"operations": "作業",
+			"operationType": "種類",
+			"operationTypes": {
+				"assembly": "組立",
+				"inspection": "検査",
+				"process": "加工"
+			},
+			"position": "#",
+			"quantityPer": "単位数量",
+			"runMinutes": "加工（分）",
+			"setupMinutes": "段取り（分）",
+			"title": "部品表",
+			"truncated_other": "最初の {{count}} 明細のみ印刷されています。すべての明細を見るにはCSVをダウンロードしてください。",
+			"workCenter": "作業区"
+		},
+		"common": {
+			"no": "いいえ",
+			"yes": "はい"
+		},
+		"footer": {
+			"generated": "{{workspace}} · {{date}} に作成",
+			"page": "{{page}} / {{total}} ページ"
+		},
+		"item": {
+			"active": "有効",
+			"category": "カテゴリ",
+			"externalRef": "外部参照",
+			"kind": "種類",
+			"kinds": {
+				"consumable": "消耗品",
+				"material": "材料",
+				"part": "部品",
+				"service": "サービス",
+				"tool": "工具"
+			},
+			"name": "名前",
+			"number": "番号",
+			"releasedAt": "リリース日",
+			"releasedBy": "リリース担当者",
+			"revision": "リビジョン",
+			"revisionStatuses": {
+				"draft": "下書き",
+				"obsolete": "廃止",
+				"released": "リリース済み"
+			},
+			"status": "ステータス",
+			"supplies": {
+				"buy": "購入",
+				"make": "内製",
+				"stock": "在庫から"
+			},
+			"supply": "調達区分",
+			"tracking": "追跡方法",
+			"trackings": {
+				"batch": "ロット別",
+				"none": "追跡しない",
+				"quantity": "数量のみ",
+				"serial": "シリアル番号別"
+			},
+			"unit": "単位"
+		},
+		"itemSheet": {
+			"created": "作成日",
+			"description": "説明",
+			"details": "詳細",
+			"properties": "プロパティ",
+			"property": "プロパティ",
+			"revisions": "リビジョン",
+			"title": "品目シート",
+			"value": "値"
+		},
+		"ui": {
+			"documents": {
+				"bom": "部品表（PDF）",
+				"sheet": "品目シート（PDF）",
+				"summary": "概要（PDF）"
+			},
+			"download": "PDFをダウンロード",
+			"error": "PDFを作成できませんでした。もう一度お試しください。",
+			"forbidden": "この文書へのアクセス権がありません。",
+			"preparing": "PDFを準備中…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "ファイルはこのレコードとストレージから削除されます。",
+		"details": {
+			"readRoles": "開くことができるロール",
+			"readRolesHint": "レコードを閲覧できる全員に許可するには、すべてのチェックを外します。オーナーは常に開けます。",
+			"released": "リリース済み",
+			"releasedHint": "リリース済みのファイルは、リリースを解除するまで変更も削除もできません。",
+			"revisionLabel": "ファイルのリビジョン",
+			"revisionPlaceholder": "例: B",
+			"role": "ファイルの用途",
+			"title": "ファイルの詳細",
+			"writeRoles": "変更できるロール",
+			"writeRolesHint": "レコードを編集できる全員に許可するには、すべてのチェックを外します。自分のロールにはチェックを入れたままにしてください。オーナーは常に変更できます。"
+		},
+		"empty": {
+			"description": "このレコードに追加された図面、モデル、文書がここに表示されます。",
+			"descriptionEdit": "図面、3Dモデル、仕様書、証明書をアップロードするか、ここにファイルをドロップしてください。",
+			"title": "ファイルはまだありません"
+		},
+		"library": "すべてのファイル",
+		"limits": "1ファイルあたり最大 {{size}}、3D・CADモデルは最大 {{modelSize}}。",
+		"preview": {
+			"cadFailed": "このCADファイルを読み込めませんでした。破損しているか、プレビューが対応していない機能が使われている可能性があります。ダウンロードは引き続きできます。",
+			"inches": "インチ",
+			"millimetres": "mm",
+			"modelSize": "サイズ",
+			"parts": "部品",
+			"partsCount": "部品数: {{count}}",
+			"readingCad": "CADファイルを読み込み中…",
+			"showAllParts": "すべて表示",
+			"togglePart": "{{name}} の表示を切り替え",
+			"unitToggle": "単位",
+			"unnamedPart": "部品 {{number}}",
+			"useAsThumbnail": "サムネイルに使用",
+			"centimetres": "cm",
+			"loadingModel": "3Dモデルを読み込み中…",
+			"metres": "m",
+			"modelActivate": "クリックまたはタップして回転・ズーム",
+			"modelFailed": "このモデルを表示できませんでした。破損しているか、ビューアーが対応していない機能が使われている可能性があります。ダウンロードは引き続きできます。",
+			"modelKeys": "{{name}}: 3Dビュー。矢印キーで回転、プラスとマイナスでズーム、0で表示をリセットします。",
+			"modelRotate": "回転とズーム",
+			"preparingModel": "3Dモデルを準備中…",
+			"surfaceArea": "表面積",
+			"volume": "体積"
+		},
+		"roles": {
+			"certificate": "証明書",
+			"drawing": "図面",
+			"model": "モデル",
+			"other": "その他",
+			"spec": "仕様書"
+		},
+		"row": {
+			"actions": "{{name}} の操作",
+			"delete": "削除",
+			"deleteReleased": "削除するにはリリースを解除",
+			"details": "詳細を編集",
+			"download": "ダウンロード",
+			"preview": "プレビュー",
+			"released": "リリース済み",
+			"restricted": "制限付き",
+			"revision": "Rev. {{label}}",
+			"useAsThumbnail": "サムネイルに使用"
+		},
+		"title": "ファイル",
+		"toast": {
+			"deleted": "ファイルを削除しました",
+			"deleteFailed": "ファイルを削除できませんでした",
+			"saved": "ファイルの詳細を保存しました",
+			"saveFailed": "ファイルの詳細を保存できませんでした",
+			"thumbnailFailed": "サムネイルを設定できませんでした",
+			"thumbnailSet": "サムネイルを更新しました",
+			"uploaded_other": "{{count}} 件のファイルをアップロードしました"
+		},
+		"upload": "アップロード",
+		"model": {
+			"actions": "モデルの操作",
+			"add": "別のモデルを追加",
+			"added": "モデルを追加しました",
+			"addFirst": "3DまたはCADファイルを追加",
+			"choose": "ファイルを選択",
+			"convertAgain": "もう一度準備する",
+			"convertFailed": "モデルをもう一度準備できませんでした",
+			"dismiss": "閉じる",
+			"downloadOriginal": "元のファイルをダウンロード",
+			"downloadWeb": "Web版をダウンロード（GLB）",
+			"drop": "ここに3DまたはCADファイルをドロップ",
+			"formats": "STEP、IGES、BREP、STL、OBJ、PLY、3MF、glTF、GLB（最大 {{size}}）。",
+			"notModel": "{{name}} は、ここで表示できる3DまたはCADファイルではありません。代わりに「ファイル」に追加してください。",
+			"pick": "表示するモデル",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "Web版なし: ファイルに表示できる面がありません。",
+				"interrupted": "Web版なし: 変換が中断されました。",
+				"missing_parts": "Web版なし: アップロードされていない他のファイルを参照しています。GLBなど、すべてを含む形式でエクスポートしてください。",
+				"storage": "Web版なし: ストレージからファイルを読み込めなかったか、変換結果を保存できませんでした。",
+				"timeout": "Web版なし: ファイルの変換に時間がかかりすぎました。",
+				"too_complex": "Web版なし: モデルが細かすぎるため、このサーバーでは処理できません。",
+				"too_large": "Web版なし: ファイルが、このサーバーで変換できるサイズを超えています。",
+				"unreadable": "Web版なし: ファイルが破損しているか、中身がファイル名の示す形式と異なります。"
+			},
+			"remove": "削除",
+			"removed": "モデルを削除しました",
+			"removeDescription": "ファイルはこのレコードから削除され、復元できません。",
+			"replace": "置き換え",
+			"replaced": "モデルを置き換えました",
+			"replaceKept": "新しいモデルを追加しましたが、古いファイルを削除できませんでした。",
+			"retry": "再試行",
+			"saving": "保存中…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "ファイルのサイズは {{original}} です。ここに表示されているのは {{web}} の軽量版です。",
+			"title": "3Dモデル"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "サンプルデータを読み込みました",
+			"sampleRemoved": "サンプルデータを削除しました"
+		},
+		"done": "完了",
+		"import": {
+			"button": "CSVをインポート",
+			"cancel": "キャンセル",
+			"check": "ファイルを確認",
+			"columns": "列: {{columns}}。その他の列は無視されます。",
+			"done": "インポート完了: 追加 {{created}} 件、更新 {{updated}} 件",
+			"error": "ファイルをインポートできませんでした",
+			"failureModes": {
+				"description": "新しい名前の場合は故障モードを追加します。既存の名前（大文字と小文字は区別しません）の場合は、種類と有効フラグを更新します。空のセルでは保存済みの値が保持されます。",
+				"title": "故障モードをインポート"
+			},
+			"file": "CSVファイル",
+			"gauges": {
+				"description": "各行では、コードで資産を指定します。まだゲージではない資産はゲージになります。空のセルでは保存済みの値が保持されます。校正記録はインポートされません。エクスポートしたゲージ一覧は、そのままインポートできます。",
+				"title": "ゲージをインポート"
+			},
+			"ignoredColumns": "次の列はインポートされません: {{columns}}",
+			"ignoredTitle": "一部の列は無視されます",
+			"preview": "追加 {{create}} 件、更新 {{update}} 件、変更なし {{skip}} 件。",
+			"problems": "何もインポートされませんでした。次の行を修正して、もう一度ファイルを確認してください:",
+			"row": "{{row}} 行目: {{message}}",
+			"run": "インポート",
+			"tooBig": "ファイルが1 MBを超えています。"
+		},
+		"open": "開く",
+		"sample": {
+			"costing": {
+				"projectName": "サンプル: 原価管理プロジェクト"
+			},
+			"maintenance": {
+				"department": "サンプル部門",
+				"failureLeak": "サンプル: 油圧漏れ",
+				"failureSpindle": "サンプル: 主軸の過熱",
+				"orderHose": "サンプル: プレス機の漏れているホースを交換",
+				"projectName": "サンプル: 保全",
+				"workCenterMill": "サンプル: CNCフライス盤",
+				"workCenterPress": "サンプル: 油圧プレス"
+			},
+			"quality": {
+				"gaugeName": "サンプル: 外側マイクロメーター 0〜25 mm",
+				"issueBore": "サンプル: 穴径が公差超過",
+				"issueSupplier": "サンプル: 仕入先ロットのハウジングに傷",
+				"projectName": "サンプル: 不適合"
+			}
+		},
+		"sampleData": {
+			"cancel": "キャンセル",
+			"keptToast_other": "サンプルデータを削除しました。{{count}} 件のレコードは作業で使用されているため残りました。",
+			"load": "サンプルデータを読み込む",
+			"loaded_other": "{{count}} 件のサンプルレコードが読み込まれています。",
+			"loadedToast": "サンプルデータを読み込みました",
+			"loadError": "サンプルデータを読み込めませんでした",
+			"loadHint": "お試し用に、サンプルプロジェクトと「サンプル」と名付けたレコードをいくつか追加します。ワンクリックで削除できます。",
+			"remove": "サンプルデータを削除",
+			"removeConfirm": "削除",
+			"removeDescription": "サンプルレコードを削除し、サンプルプロジェクトをゴミ箱に移動します。自分の作業で使用しているサンプルレコードは残ります。",
+			"removedToast": "サンプルデータを削除しました",
+			"removeError": "サンプルデータを削除できませんでした",
+			"removeTitle": "サンプルデータを削除しますか？",
+			"title": "サンプルデータ"
+		},
+		"steps": {
+			"costing": {
+				"budget": "プロジェクトに予算を設定する",
+				"lockDate": "ロック日を設定する",
+				"rate": "時間のレートを設定する"
+			},
+			"items": {
+				"category": "品目カテゴリを追加する",
+				"firstItem": "最初の品目を追加する",
+				"method": "品目に製造方法を設定する"
+			},
+			"maintenance": {
+				"failureMode": "故障モードを追加する",
+				"firstOrder": "保全オーダーを起票する",
+				"preventivePlan": "予防保全を計画する",
+				"workCenter": "作業区を追加する"
+			},
+			"quality": {
+				"firstGauge": "ゲージを追加する",
+				"firstIssue": "最初のNCRを記録する",
+				"issueType": "NCRの種類を追加する"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "今すぐバックアップ",
+		"dialog": {
+			"description": "このワークスペースのすべてを含む1つのファイルを作成します。バックグラウンドで実行されるため、このページを離れてもかまいません。",
+			"includeFiles": "ファイルを含める",
+			"includeFilesHint": "ページ、ホワイトボード、レコードの添付ファイルと画像です。含めない場合はファイルサイズが小さくなりますが、復元してもこれらのファイルは戻りません。",
+			"leftOut": "バックアップに含まれないもの: パスワード、セッション、APIキー、Webhook と連携のシークレット、公開共有リンク。",
+			"submit": "バックアップを開始",
+			"title": "ワークスペースをバックアップ"
+		},
+		"list": {
+			"columns": {
+				"actions": "操作",
+				"backup": "バックアップ",
+				"created": "作成日",
+				"expires": "ダウンロード期限",
+				"size": "サイズ",
+				"status": "ステータス"
+			},
+			"delete": "削除",
+			"deleteDescription": "バックアップファイルは完全に削除されます。ワークスペース自体は変更されません。",
+			"deleteTitle": "このバックアップを削除しますか？",
+			"description": "各バックアップには、プロジェクト、タスク、ページ、ホワイトボード、アプリのレコード、設定が含まれます。パスワード、セッション、APIキー、Webhook のシークレットは含まれません。ファイルは、エクスポートの保持期間中ダウンロードできます。",
+			"download": "ダウンロード",
+			"empty": "バックアップはまだありません",
+			"emptyHint": "今すぐバックアップすると、このワークスペースのすべてを含む1つのファイルを取得できます。",
+			"expiredOn": "{{date}} に期限切れ",
+			"expiresOn": "{{date}} まで",
+			"missingFiles_other": "{{count}} 件のファイルを読み込めませんでした",
+			"title": "バックアップ",
+			"unnamed": "バックアップ",
+			"withFiles": "ワークスペース（ファイルあり）",
+			"withoutFiles": "ワークスペース（ファイルなし）"
+		},
+		"ownersOnly": "バックアップを作成・ダウンロードできるのはワークスペースのオーナーのみです。お持ちのバックアップは、下から新しいワークスペースに復元できます。",
+		"pageTitle": "ワークスペースのバックアップ",
+		"report": {
+			"attributed_other": "作成者を引き継げない {{count}} 件のレコードは、あなたが作成したものとして扱われます。",
+			"disabledRules_other": "{{count}} 件の自動化ルールは、先に確認できるようオフの状態で復元されます。",
+			"files": "ファイル",
+			"madeOn": "バックアップ日時",
+			"missingFiles_other": "バックアップに {{count}} 件のファイルが見つかりません。",
+			"noFiles": "含まれていません",
+			"people_other": "バックアップには {{count}} 人のメンバーが含まれ、そのうち {{joined}} 人が新しいワークスペースに参加します。残りのメンバーは後で招待してください。",
+			"records": "レコード",
+			"setUpAgain": "連携、Webhook、APIキー、公開共有リンクは復元されません。",
+			"skipped_other": "{{count}} 件のレコードは、必要なデータがバックアップにないため除外されます。",
+			"workspace": "ワークスペース"
+		},
+		"restore": {
+			"checkFailed": "このファイルは復元できません",
+			"checking": "バックアップを確認中…",
+			"choose": "バックアップファイルを選択",
+			"chooseAnother": "別のファイルを選択",
+			"confirmDescription": "バックアップの内容で「{{name}}」という新しいワークスペースを作成します。あなたがそのオーナーになります。",
+			"confirmTitle": "新しいワークスペースに復元しますか？",
+			"description": "復元すると、必ずあなたがオーナーの新しいワークスペースが作成されます。このワークスペースが変更されることはありません。",
+			"done": "復元が完了しました",
+			"doneHint": "メンバーを再度招待し、新しいワークスペースで連携、Webhook、APIキーを設定してください。自動化ルールはオフの状態で復元されています。",
+			"intro": "バックアップファイルを選択してください。最初にファイルを確認し、あなたが確定するまで何も書き込みません。",
+			"nameHint": "名前は後で変更できます。",
+			"nameLabel": "新しいワークスペースの名前",
+			"open": "新しいワークスペースを開く",
+			"progress": "{{total}} 件中 {{done}} 件のレコード",
+			"restore": "新しいワークスペースに復元",
+			"restoreFailed": "復元を完了できませんでした",
+			"restoring": "新しいワークスペースに復元中…",
+			"title": "バックアップを復元",
+			"uploading": "ファイルを送信中…"
+		},
+		"subtitle": "ワークスペース全体を1つのファイルにバックアップし、バックアップを新しいワークスペースに復元します。バックアップはワークスペースのオーナー専用です。",
+		"title": "バックアップ",
+		"toast": {
+			"deleted": "バックアップを削除しました",
+			"deleteError": "バックアップを削除できませんでした",
+			"downloadError": "バックアップをダウンロードできませんでした",
+			"restoreError": "バックアップを送信できませんでした",
+			"started": "バックアップを開始しました。準備ができると下に表示されます。",
+			"startError": "バックアップを開始できませんでした"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "タスクを作成",
+			"notify": "メンバーに通知",
+			"set_task_due_date": "レコードのタスクの期限を設定",
+			"set_task_priority": "レコードのタスクの優先度を設定",
+			"set_task_status": "レコードのタスクをカラムに移動"
+		},
+		"delete": "{{name}} を削除",
+		"deleteDescription": "「{{name}}」とその実行履歴が削除されます。ルールが作成したタスクは残ります。",
+		"deleteTitle": "このルールを削除しますか？",
+		"edit": "{{name}} を編集",
+		"editor": {
+			"addAction": "アクションを追加",
+			"anyProject": "すべてのプロジェクト",
+			"chooseProject": "プロジェクトを選択",
+			"columnHint": "タスクのプロジェクトにある、この名前のカラムです。大文字と小文字は区別しません。",
+			"columnName": "カラム名",
+			"criticalOnly": "重要項目が不合格の場合のみ",
+			"daysAfterRun": "日後（ルールの実行から）",
+			"dueInDays": "期限までの日数",
+			"linkRecord": "新しいタスクをレコードにリンク",
+			"message": "メッセージ",
+			"messagePlaceholder": "メッセージ（任意）",
+			"name": "ルール名",
+			"namePlaceholder": "例: すべてのNCRに是正を計画する",
+			"noActions": "アクションを1つ以上追加してください。",
+			"noTaskWarning": "このトリガーのレコードにはタスクがないため、このアクションは何も行いません。",
+			"notifyHint": "レコードを閲覧できるメンバーにのみ通知されます。",
+			"offsetDays": "実行後の日数",
+			"people": "メンバー",
+			"priority": "優先度",
+			"project": "プロジェクト",
+			"projects": "対象プロジェクト",
+			"removeAction": "アクションを削除",
+			"roles": "ロール",
+			"save": "ルールを保存",
+			"taskTitle": "タスクのタイトル",
+			"then": "実行内容",
+			"trigger": "トリガー",
+			"variables": "タイトルとメッセージには {{variables}} を使用できます。",
+			"when": "条件"
+		},
+		"empty": "ワークスペースのルールはまだありません",
+		"emptyHint": "ルールを作成すると、アプリのレコードが変更されたときに、タスクの作成、メンバーへの通知、タスクの更新を行えます。",
+		"errors": {
+			"COLUMN_NOT_FOUND": "タスクのプロジェクトに、その名前のカラムがありません。",
+			"INTERNAL_ERROR": "ルールの実行中に問題が発生しました。",
+			"LINK_FAILED": "タスクは作成されましたが、レコードにリンクできませんでした。",
+			"LOOP_DEPTH": "スキップ: ルールが連続して実行されすぎています。",
+			"NO_RULE_OWNER": "スキップ: ルールを保存したメンバーに、ワークスペース設定を管理する権限がなくなっています。ルールを保存し直してください。",
+			"NO_TASK": "このレコードには変更するタスクがありません。",
+			"NOT_ALLOWED": "ルールを保存したメンバーには、そのプロジェクトでこの操作を行う権限がありません。",
+			"NOT_FOUND": "アクションに必要なものが見つかりません。",
+			"PROJECT_NOT_FOUND": "プロジェクトが削除されたか、アーカイブされています。",
+			"RATE_LIMITED": "スキップ: 1分間の実行回数が多すぎます。",
+			"RECORD_HIDDEN": "スキップ: ルールを保存したメンバーは、このレコードを閲覧できません。",
+			"REJECTED": "変更は拒否されました。ルールの設定を確認してください。"
+		},
+		"history": {
+			"description": "直近30日間の最新の実行です。安全チェックでスキップされた実行も含まれます。",
+			"empty": "実行はまだありません",
+			"failedActions": "失敗: {{actions}}",
+			"hiddenRecord": "閲覧できないか、削除されたレコード",
+			"hide": "実行履歴を隠す",
+			"show": "実行履歴を表示",
+			"title": "実行履歴"
+		},
+		"lastRun_other": "{{count}} 回実行、最終実行 {{time}}",
+		"list": {
+			"description": "各ルールは、最後に保存したメンバーの権限で、そのメンバーが閲覧できるレコードに対してのみ動作します。",
+			"title": "ルール"
+		},
+		"neverRan": "まだ実行されていません",
+		"newRule": "新しいルール",
+		"noAccess": "これらのルールを表示するには、ワークスペース設定を管理する権限が必要です。",
+		"outcomes": {
+			"failed": "失敗",
+			"partial": "一部完了",
+			"skipped": "スキップ",
+			"success": "完了"
+		},
+		"pageTitle": "ワークスペースの自動化",
+		"priorities": {
+			"high": "高",
+			"low": "低",
+			"medium": "中",
+			"no-priority": "優先度なし",
+			"urgent": "緊急"
+		},
+		"subtitle": "ワークスペース全体のアプリのレコード（NCR、検査、保全オーダー、品目、変更依頼）に反応するルールです。プロジェクトのルールは、引き続き各プロジェクトのワークフロー設定にあります。",
+		"summary_other": "{{trigger}}時 · アクション {{count}}件",
+		"title": "自動化",
+		"toast": {
+			"deleted": "ルールを削除しました",
+			"saved": "ルールを保存しました",
+			"saveError": "ルールを保存できませんでした"
+		},
+		"toggle": "{{name}} のオン / オフを切り替え",
+		"triggers": {
+			"change_request_released": "変更依頼のリリース",
+			"inspection_failed": "検査の不合格",
+			"item_method_activated": "品目の製造方法の有効化",
+			"maintenance_order_completed": "保全オーダーの完了",
+			"maintenance_order_down": "保全オーダーによる設備停止",
+			"quality_issue_closed": "NCRのクローズ",
+			"quality_issue_created": "NCRの起票",
+			"maintenance_order_created": "保全オーダーの起票",
+			"maintenance_request_created": "現場からの問題報告"
 		}
 	}
 }

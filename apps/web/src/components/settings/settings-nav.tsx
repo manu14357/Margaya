@@ -2,6 +2,9 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
+  // wave2-L: workspace backups and automation.
+  ArchiveRestore,
+  BadgeCheck,
   Bell,
   Blocks,
   Bot,
@@ -13,9 +16,11 @@ import {
   FolderKanban,
   GitBranch,
   Globe,
+  Hash,
   Inbox,
   KeyRound,
   Mail,
+  MapPin,
   MessageSquareHeart,
   MonitorPlay,
   MonitorSmartphone,
@@ -37,6 +42,8 @@ import {
   Users,
   Wand2,
   Webhook,
+  // wave2-L: workspace automation.
+  Zap,
 } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -145,6 +152,8 @@ export function useSettingsNav() {
     canManageWebhooks,
     canManageWallboards,
     canReadAuditLog,
+    // wave2-L: backups are the owner's (workspace:delete).
+    canDeleteWorkspace,
     isCheckingPermissions,
     isGuest,
   } = useWorkspacePermission();
@@ -312,6 +321,24 @@ export function useSettingsNav() {
               icon: Tag,
               to: "/dashboard/settings/workspace/labels",
             },
+            {
+              id: "sites",
+              label: t("apps:sites.title"),
+              icon: MapPin,
+              to: "/dashboard/settings/workspace/sites",
+            },
+            {
+              id: "units",
+              label: t("apps:units.title"),
+              icon: Ruler,
+              to: "/dashboard/settings/workspace/units",
+            },
+            {
+              id: "numbering",
+              label: t("records:numbering.title"),
+              icon: Hash,
+              to: "/dashboard/settings/workspace/numbering",
+            },
             ...(!isCheckingPermissions && canManageWebhooks()
               ? [
                   {
@@ -331,6 +358,19 @@ export function useSettingsNav() {
                     label: t("settings:sharedDevices.title"),
                     icon: MonitorSmartphone,
                     to: "/dashboard/settings/workspace/shared-devices",
+                  },
+                  {
+                    id: "approvals",
+                    label: t("approvalPolicies:title"),
+                    icon: BadgeCheck,
+                    to: "/dashboard/settings/workspace/approvals",
+                  },
+                  // wave2-L: workspace automation rules.
+                  {
+                    id: "automation",
+                    label: t("workspaceRules:title"),
+                    icon: Zap,
+                    to: "/dashboard/settings/workspace/automation",
                   },
                 ]
               : []),
@@ -358,6 +398,17 @@ export function useSettingsNav() {
             icon: FileDown,
             to: "/dashboard/settings/workspace/exports",
           },
+          // wave2-L: owner-only backups, and restore into a new workspace.
+          ...(!isCheckingPermissions && canDeleteWorkspace()
+            ? [
+                {
+                  id: "backups",
+                  label: t("workspaceBackup:title"),
+                  icon: ArchiveRestore,
+                  to: "/dashboard/settings/workspace/backups",
+                },
+              ]
+            : []),
           {
             id: "trash",
             label: t("settings:trash.workspaceNav"),
@@ -679,14 +730,17 @@ function PageTabs({ nav }: { nav: SettingsNavState }) {
   const { t } = useTranslation();
   const rowRef = useRef<HTMLElement>(null);
   const activeId = nav.items.find((item) => item.active)?.id;
+  const pageCount = nav.items.length;
 
+  // Pages join the row as rights and apps load, which moves the current one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again when the row grows
   useEffect(() => {
     if (!activeId) return;
     const active = rowRef.current?.querySelector<HTMLElement>(
       '[aria-current="page"]',
     );
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [activeId]);
+  }, [activeId, pageCount]);
 
   return (
     <nav

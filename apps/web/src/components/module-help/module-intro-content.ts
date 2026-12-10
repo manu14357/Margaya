@@ -1,0 +1,108 @@
+import type { TFunction } from "i18next";
+import {
+  Coins,
+  type LucideIcon,
+  Package,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
+
+// What each module's intro card says, with static i18n keys. Step keys are
+// the API's (GET /workspace/{id}/apps/{appKey}/setup); `tab` is the page tab
+// where that step is done.
+
+export type IntroModule = "quality" | "maintenance" | "costing" | "items";
+
+export type IntroContent = {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  steps: Record<string, { label: string; tab?: string }>;
+};
+
+export function introContent(t: TFunction, module: IntroModule): IntroContent {
+  switch (module) {
+    case "quality":
+      return {
+        icon: ShieldCheck,
+        title: t("moduleIntro:modules.quality.title"),
+        description: t("moduleIntro:modules.quality.description"),
+        steps: {
+          issueType: {
+            label: t("setupChecklist:steps.quality.issueType"),
+            tab: "settings",
+          },
+          firstIssue: {
+            label: t("setupChecklist:steps.quality.firstIssue"),
+            tab: "issues",
+          },
+          firstGauge: {
+            label: t("setupChecklist:steps.quality.firstGauge"),
+            tab: "gauges",
+          },
+        },
+      };
+    case "maintenance":
+      return {
+        icon: Wrench,
+        title: t("moduleIntro:modules.maintenance.title"),
+        description: t("moduleIntro:modules.maintenance.description"),
+        steps: {
+          workCenter: {
+            label: t("setupChecklist:steps.maintenance.workCenter"),
+            tab: "workCenters",
+          },
+          failureMode: {
+            label: t("setupChecklist:steps.maintenance.failureMode"),
+            tab: "failureModes",
+          },
+          firstOrder: {
+            label: t("setupChecklist:steps.maintenance.firstOrder"),
+            tab: "orders",
+          },
+          preventivePlan: {
+            label: t("setupChecklist:steps.maintenance.preventivePlan"),
+            tab: "plans",
+          },
+        },
+      };
+    case "costing":
+      return {
+        icon: Coins,
+        title: t("moduleIntro:modules.costing.title"),
+        description: t("moduleIntro:modules.costing.description"),
+        steps: {
+          rate: { label: t("setupChecklist:steps.costing.rate"), tab: "rates" },
+          budget: {
+            label: t("setupChecklist:steps.costing.budget"),
+            tab: "projects",
+          },
+          lockDate: {
+            label: t("setupChecklist:steps.costing.lockDate"),
+            tab: "settings",
+          },
+        },
+      };
+    case "items":
+      return {
+        icon: Package,
+        title: t("moduleIntro:modules.items.title"),
+        description: t("moduleIntro:modules.items.description"),
+        steps: {
+          category: {
+            label: t("setupChecklist:steps.items.category"),
+            tab: "categories",
+          },
+          firstItem: {
+            label: t("setupChecklist:steps.items.firstItem"),
+            tab: "items",
+          },
+          // A method is made on an item's page; the list is where to pick one.
+          method: {
+            label: t("setupChecklist:steps.items.method"),
+            tab: "items",
+          },
+        },
+      };
+  }
+}

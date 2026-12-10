@@ -1,6 +1,7 @@
 import { Clock, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useBillableOption } from "@/components/costing/use-billable-option";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,7 @@ export default function TaskTimeTracking({
   const [editingId, setEditingId] = useState<string | null>(null);
   const { user } = useAuth();
   const { canUpdateTasks, canDeleteTasks } = useWorkspacePermission();
+  const { shown: billableShown } = useBillableOption(workspaceId);
   const canLog = canUpdateTasks();
   // The API lets the author change or delete their own entry, and anyone who
   // may delete tasks change or delete others' (both also need task:update).
@@ -105,7 +107,9 @@ export default function TaskTimeTracking({
           {canLog && !editingId && (
             <TaskTimer taskId={task.id} workspaceId={workspaceId} />
           )}
-          {canLog && !editingId && <LogTimeForm taskId={task.id} />}
+          {canLog && !editingId && (
+            <LogTimeForm taskId={task.id} workspaceId={workspaceId} />
+          )}
           {isLoading ? null : isError ? (
             <p role="alert" className="text-destructive text-xs">
               {t("tasks:timeTracking.loadError")}
@@ -130,6 +134,7 @@ export default function TaskTimeTracking({
                     <li key={entry.id} className="text-xs">
                       <EditTimeEntryForm
                         taskId={task.id}
+                        workspaceId={workspaceId}
                         entry={entry}
                         onDone={() => setEditingId(null)}
                       />
@@ -161,6 +166,9 @@ export default function TaskTimeTracking({
                         title={entry.description ?? undefined}
                       >
                         {dateLabel}
+                        {billableShown && entry.billable
+                          ? ` · ${t("costing:billable.label")}`
+                          : ""}
                         {entry.description ? ` · ${entry.description}` : ""}
                       </span>
                       {canChange(entry.userId) && (

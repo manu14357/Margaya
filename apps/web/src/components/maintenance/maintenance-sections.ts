@@ -1,0 +1,109 @@
+import {
+  CalendarClock,
+  ChartColumn,
+  ClipboardList,
+  Factory,
+  type LucideIcon,
+  Megaphone,
+  MonitorPlay,
+  Settings,
+  TriangleAlert,
+  Workflow,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { useSharedDeviceMode } from "@/lib/shared-device";
+
+export const MAINTENANCE_TABS = [
+  "orders",
+  "plans",
+  "workCenters",
+  "processes",
+  "failureModes",
+  "kpis",
+  "settings",
+] as const;
+export type MaintenanceTab = (typeof MAINTENANCE_TABS)[number];
+
+export function isMaintenanceTab(value: unknown): value is MaintenanceTab {
+  return MAINTENANCE_TABS.includes(value as MaintenanceTab);
+}
+
+const TAB_ICONS: Record<MaintenanceTab, LucideIcon> = {
+  orders: ClipboardList,
+  plans: CalendarClock,
+  workCenters: Factory,
+  processes: Workflow,
+  failureModes: TriangleAlert,
+  kpis: ChartColumn,
+  settings: Settings,
+};
+
+/** Maintenance pages outside the tab row, reached from the More menu. */
+export const MAINTENANCE_PAGE_ROUTES = {
+  scoreboard: "/dashboard/workspace/$workspaceId/maintenance/scoreboard",
+  report: "/dashboard/workspace/$workspaceId/maintenance/request",
+} as const;
+export type MaintenanceExtraPage = keyof typeof MAINTENANCE_PAGE_ROUTES;
+
+/**
+ * The Maintenance tabs this person may open, in order, plus the extra pages
+ * they may reach (Scoreboard, Report a problem). The page and the sidebar
+ * panel both read it, so they always agree. Kept apart from the page so the
+ * panel does not pull the page's code into the shell.
+ */
+export function useMaintenanceSections() {
+  const { t } = useTranslation();
+  const onDevice = useSharedDeviceMode();
+  const {
+    canReadMaintenance,
+    canCreateMaintenance,
+    canReadWorkCenters,
+    canDeleteMaintenance,
+    isCheckingPermissions,
+  } = useWorkspacePermission();
+
+  const labels: Record<MaintenanceTab, string> = {
+    orders: t("maintenance:tabs.orders"),
+    plans: t("maintenance:tabs.plans"),
+    workCenters: t("maintenance:tabs.workCenters"),
+    processes: t("maintenance:tabs.processes"),
+    failureModes: t("maintenance:tabs.failureModes"),
+    kpis: t("maintenance:tabs.kpis"),
+    settings: t("maintenance:tabs.settings"),
+  };
+  // Work-center lists need work_center:read; settings are for managers. On a
+  // shared device only the orders are floor work (lib/shared-device.ts).
+  const allowed = (item: MaintenanceTab) => {
+    if (onDevice) return item === "orders" && canReadMaintenance();
+    if (item === "workCenters" || item === "processes")
+      return canReadWorkCenters();
+    if (item === "settings") return canDeleteMaintenance();
+    return canReadMaintenance();
+  };
+  const sections = MAINTENANCE_TABS.filter(allowed).map((key) => ({
+    key,
+    label: labels[key],
+    icon: TAB_ICONS[key],
+  }));
+
+  const pages: {
+    key: MaintenanceExtraPage;
+    label: string;
+    icon: LucideIcon;
+  }[] = [];
+  if (canReadMaintenance())
+    pages.push({
+      key: "scoreboard",
+      label: t("maintenance:actions.scoreboard"),
+      icon: MonitorPlay,
+    });
+  if (canCreateMaintenance())
+    pages.push({
+      key: "report",
+      label: t("maintenance:actions.report"),
+      icon: Megaphone,
+    });
+
+  return { sections, pages, labels, isLoading: isCheckingPermissions };
+}

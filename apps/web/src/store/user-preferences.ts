@@ -122,6 +122,12 @@ type UserPreferencesStore = {
    */
   timeZone: string | null;
   setTimeZone: (timeZone: string | null) => void;
+
+  /** Modules (app keys) whose intro card the user dismissed. */
+  dismissedModuleIntros: string[];
+  dismissModuleIntro: (appKey: string) => void;
+  /** Shows every module's intro card again. */
+  resetModuleIntros: () => void;
 };
 
 /** Defaults of the preferences the server keeps per user. */
@@ -147,6 +153,7 @@ export const DEFAULT_USER_PREFERENCES = {
   notificationSound: DEFAULT_NOTIFICATION_SOUND,
   quietDelivery: DEFAULT_QUIET_DELIVERY,
   focusUntil: null as string | null,
+  dismissedModuleIntros: [] as string[],
 };
 
 export const useUserPreferencesStore = create<UserPreferencesStore>()(
@@ -268,6 +275,18 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
 
       timeZone: null,
       setTimeZone: (timeZone) => set({ timeZone }),
+
+      dismissedModuleIntros: DEFAULT_USER_PREFERENCES.dismissedModuleIntros,
+      // A new array on every change, so the server sync sees it.
+      dismissModuleIntro: (appKey) =>
+        set((state) =>
+          state.dismissedModuleIntros.includes(appKey)
+            ? state
+            : {
+                dismissedModuleIntros: [...state.dismissedModuleIntros, appKey],
+              },
+        ),
+      resetModuleIntros: () => set({ dismissedModuleIntros: [] }),
     }),
     {
       name: "user-preferences",

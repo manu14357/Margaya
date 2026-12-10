@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
+import AssetMaintenanceSummary from "@/components/maintenance/asset-maintenance-summary";
 import PageTitle from "@/components/page-title";
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ import {
 } from "./asset-badges";
 import { AssetFormDialog } from "./asset-form-dialog";
 import { AssetLabelsDialog } from "./asset-labels-dialog";
+import { AssetRegisterNote } from "./maintenance-note";
 
 function formatDate(value: string | Date | null | undefined) {
   if (!value) return null;
@@ -267,10 +269,13 @@ export default function AssetDetailPage({
                 )}
               </p>
             )}
-            <p className="text-muted-foreground text-xs">
-              {t("assets:detail.registerNote")}
-            </p>
+            <AssetRegisterNote workspaceId={workspaceId} variant="detail" />
           </header>
+
+          <AssetMaintenanceSummary
+            workspaceId={workspaceId}
+            assetId={assetId}
+          />
 
           {item.properties.length > 0 && (
             <Section title={t("assets:detail.properties")}>

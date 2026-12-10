@@ -1,8 +1,16 @@
-import { act, cleanup, fireEvent, renderHook } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   KeyboardShortcutsProvider,
   useKeyboardShortcuts,
+  useRegisterShortcuts,
 } from "./use-keyboard-shortcuts";
 
 afterEach(cleanup);
@@ -146,5 +154,83 @@ describe("shortcut key normalization", () => {
       editor.remove();
     }
     expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe("scan guard", () => {
+  function setup() {
+    const go = vi.fn();
+    const single = vi.fn();
+    const { result } = renderHook(useKeyboardShortcuts, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <KeyboardShortcutsProvider scanGuard>
+          {children}
+        </KeyboardShortcutsProvider>
+      ),
+    });
+    act(() => {
+      result.current.registerSequentialShortcut("g", "a", go);
+      result.current.registerShortcut("c", single);
+    });
+    return { go, single };
+  }
+
+  /** Types keys `gapMs` apart, as a person (slow) or a scanner (fast). */
+  function typeKeys(keys: string[], gapMs: number) {
+    for (const key of keys) {
+      fireEvent.keyDown(document.body, { key });
+      act(() => vi.advanceTimersByTime(gapMs));
+    }
+    act(() => vi.advanceTimersByTime(500));
+  }
+
+  it("keeps a person's single keys and sequences working", () => {
+    vi.useFakeTimers();
+    try {
+      const { go, single } = setup();
+      typeKeys(["g", "a"], 150);
+      expect(go).toHaveBeenCalledOnce();
+      typeKeys(["c"], 150);
+      expect(single).toHaveBeenCalledOnce();
+      // Two keys rolled over quickly still count as a sequence.
+      typeKeys(["g", "a"], 20);
+      expect(go).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drops a lower-case scan without Shift, Enter included", () => {
+    vi.useFakeTimers();
+    try {
+      const { go, single } = setup();
+      typeKeys([..."ga-0001c", "Enter"], 5);
+      expect(go).not.toHaveBeenCalled();
+      expect(single).not.toHaveBeenCalled();
+      // After the scan, shortcuts work again.
+      typeKeys(["c"], 150);
+      expect(single).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("provider stability", () => {
+  it("settles when a consumer registers an inline config on every render", () => {
+    let renders = 0;
+    const handler = vi.fn();
+    function Consumer() {
+      renders += 1;
+      // A new object each render, as most callers write it.
+      useRegisterShortcuts({ shortcuts: { x: handler } });
+      return null;
+    }
+    render(
+      <KeyboardShortcutsProvider scanGuard>
+        <Consumer />
+      </KeyboardShortcutsProvider>,
+    );
+    expect(renders).toBeLessThan(10);
   });
 });

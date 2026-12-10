@@ -408,7 +408,8 @@
 			"uploadingProgress": "Mengunggah {{current}} dari {{total}}…",
 			"cancelled": "Unggahan dibatalkan",
 			"tooLarge": "{{filename}} melebihi batas unggahan {{limit}}",
-			"forbidden": "Anda tidak memiliki izin untuk mengunggah file di sini"
+			"forbidden": "Anda tidak memiliki izin untuk mengunggah file di sini",
+			"connection": "Koneksi terputus"
 		},
 		"files": {
 			"download": "Unduh {{name}}"
@@ -2483,7 +2484,19 @@
 				"ai": "AI",
 				"wallboard": "Papan tampilan",
 				"locked_task": "Tugas terkunci",
-				"asset": "Aset dan lokasi"
+				"asset": "Aset dan lokasi",
+				"cost": "Biaya",
+				"cost_rate": "Tarif biaya",
+				"expense": "Pengeluaran",
+				"gauge": "Alat ukur",
+				"maintenance": "Pemeliharaan",
+				"quality_issue": "Laporan ketidaksesuaian (NCR)",
+				"work_center": "Pusat kerja",
+				"change_request": "Permintaan perubahan",
+				"item": "Barang",
+				"item_cost": "Biaya barang",
+				"item_method": "Metode pembuatan",
+				"item_settings": "Pengaturan Barang"
 			},
 			"permissions": {
 				"project": {
@@ -2506,6 +2519,10 @@
 					"share": {
 						"label": "Bagikan proyek",
 						"description": "Jadikan proyek dapat diakses publik melalui tautan berbagi."
+					},
+					"hold": {
+						"description": "Dapat menangguhkan proyek dan melanjutkannya kembali. Waktu tidak dapat dicatat pada proyek yang ditangguhkan.",
+						"label": "Tangguhkan"
 					}
 				},
 				"task": {
@@ -2776,6 +2793,154 @@
 					"delete": {
 						"label": "Hapus aset dan lokasi",
 						"description": "Menghapus item dari daftar. Tugas yang tertaut tetap ada; hanya tautannya yang dihapus."
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "Tambahkan, ubah, dan akhiri tarif biaya.",
+						"label": "Kelola tarif biaya"
+					},
+					"read": {
+						"description": "Lihat tarif biaya per jam untuk orang, peran, dan pusat kerja.",
+						"label": "Lihat tarif biaya"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "Lihat biaya tenaga kerja dan pengeluaran, anggaran, serta laporan biaya.",
+						"label": "Lihat biaya"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "Setujui, tolak, dan batalkan pengeluaran yang diajukan orang lain.",
+						"label": "Setujui pengeluaran"
+					},
+					"create": {
+						"description": "Ajukan pengeluaran untuk proyek dan tugas.",
+						"label": "Ajukan pengeluaran"
+					},
+					"read": {
+						"description": "Lihat semua pengeluaran di ruang kerja, tidak hanya milik sendiri.",
+						"label": "Lihat pengeluaran"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "Lihat alat ukur dan riwayat kalibrasinya.",
+						"label": "Lihat alat ukur"
+					},
+					"update": {
+						"description": "Siapkan alat ukur dan catat kalibrasi.",
+						"label": "Kelola alat ukur"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "Ajukan permintaan dan perintah pemeliharaan.",
+						"label": "Minta pemeliharaan"
+					},
+					"delete": {
+						"description": "Hapus perintah dan rencana pemeliharaan.",
+						"label": "Hapus pemeliharaan"
+					},
+					"read": {
+						"description": "Lihat perintah pemeliharaan, rencana, dan papan skor.",
+						"label": "Lihat pemeliharaan"
+					},
+					"update": {
+						"description": "Perbarui perintah dan rencana, serta pindahkan perintah melalui tahapannya.",
+						"label": "Kerjakan pemeliharaan"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "Tentukan disposisi, serta tutup dan buka kembali NCR.",
+						"label": "Tutup NCR"
+					},
+					"create": {
+						"description": "Ajukan NCR, termasuk dari inspeksi yang gagal.",
+						"label": "Ajukan NCR"
+					},
+					"read": {
+						"description": "Lihat NCR (laporan ketidaksesuaian), barisnya, dan tindakan korektifnya.",
+						"label": "Lihat NCR"
+					},
+					"update": {
+						"description": "Ubah NCR, barisnya, tautannya, dan tindakan korektifnya.",
+						"label": "Ubah NCR"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "Tambahkan, ubah, dan impor pusat kerja serta proses.",
+						"label": "Kelola pusat kerja"
+					},
+					"read": {
+						"description": "Lihat pusat kerja, proses, dan mode kegagalan.",
+						"label": "Lihat pusat kerja"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "Ajukan permintaan perubahan. Permintaan ini menjadi tugas di proyek Perubahan teknik.",
+						"label": "Ajukan permintaan perubahan"
+					},
+					"read": {
+						"description": "Lihat permintaan perubahan, barang yang terdampak, perbedaan, dan dampaknya.",
+						"label": "Lihat permintaan perubahan"
+					},
+					"release": {
+						"description": "Terapkan permintaan perubahan yang sudah disetujui. Juga memerlukan hak untuk merilis metode pembuatan.",
+						"label": "Rilis permintaan perubahan"
+					},
+					"update": {
+						"description": "Tambahkan barang terdampak, ubah drafnya, ajukan untuk ditinjau, batalkan, dan buka kembali.",
+						"label": "Kerjakan permintaan perubahan"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "Tetapkan biaya barang secara manual dan jalankan akumulasi biaya BOM. Melihat biaya juga memerlukan hak untuk melihat biaya.",
+						"label": "Tetapkan biaya barang"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "Lihat versi metode pembuatan, uraian BOM bertingkat, dan tempat suatu barang digunakan.",
+						"label": "Lihat metode pembuatan"
+					},
+					"release": {
+						"description": "Jadikan versi metode aktif. Versi aktif sebelumnya diarsipkan.",
+						"label": "Aktifkan metode pembuatan"
+					},
+					"update": {
+						"description": "Buat versi draf dan ubah baris BOM, operasi, langkah, perkakas, dan parameternya.",
+						"label": "Ubah draf metode"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "Kelola kategori barang, kategori permintaan perubahan, kontrol rilis, dan penomoran.",
+						"label": "Kelola pengaturan Barang"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "Tambahkan barang, satu per satu atau dari file CSV.",
+						"label": "Tambah barang"
+					},
+					"delete": {
+						"description": "Hapus barang draf yang tidak digunakan oleh tugas atau metode pembuatan mana pun.",
+						"label": "Hapus barang"
+					},
+					"read": {
+						"description": "Lihat barang, revisi dan kategorinya, serta barang yang ditautkan ke tugas.",
+						"label": "Lihat barang"
+					},
+					"update": {
+						"description": "Ubah barang, buat dan rilis revisi, serta tautkan barang ke tugas.",
+						"label": "Ubah barang"
 					}
 				}
 			},
@@ -3956,7 +4121,29 @@
 				"sharedDeviceRevoked": "Mencabut perangkat bersama",
 				"sharedDeviceSettingsChanged": "Mengubah pengaturan perangkat bersama",
 				"sharedDeviceUnlocked": "Membuka kunci perangkat bersama",
-				"sharedDeviceLockedOut": "Terlalu banyak PIN salah di perangkat bersama"
+				"sharedDeviceLockedOut": "Terlalu banyak PIN salah di perangkat bersama",
+				"sharedDeviceOperatorCreated": "Menambahkan operator lantai produksi",
+				"sharedDeviceOperatorDeactivated": "Menonaktifkan operator lantai produksi",
+				"sharedDeviceOperatorPinReset": "Memberi PIN baru kepada operator lantai produksi",
+				"sharedDeviceOperatorReactivated": "Mengaktifkan kembali operator lantai produksi",
+				"sharedDeviceOperatorRemoved": "Menghapus operator lantai produksi",
+				"sharedDeviceOperatorUpdated": "Mengubah operator lantai produksi",
+				"costingExpenseApproved": "Menyetujui pengeluaran",
+				"costingExpenseRejected": "Menolak pengeluaran",
+				"costingExpenseVoided": "Membatalkan pengeluaran",
+				"costingExported": "Mengekspor biaya",
+				"costingRateCreated": "Menambahkan tarif biaya",
+				"costingRateDeleted": "Menghapus tarif biaya",
+				"costingRateUpdated": "Mengubah tarif biaya",
+				"costingSettingsChanged": "Mengubah pengaturan kalkulasi biaya",
+				"numberingSequenceUpdated": "Mengubah urutan nomor",
+				"projectHeld": "Menangguhkan proyek",
+				"projectResumed": "Melanjutkan proyek yang ditangguhkan",
+				"recordListExported": "Mengekspor daftar catatan",
+				"siteCreated": "Membuat fasilitas",
+				"siteDeleted": "Menghapus fasilitas",
+				"siteUpdated": "Mengubah fasilitas",
+				"unitChanged": "Mengubah satuan ukuran"
 			},
 			"actor": {
 				"apiKey": "Kunci API",
@@ -3983,7 +4170,12 @@
 				"codingAgent": "Agen koding",
 				"a2a": "Agen eksternal (A2A)",
 				"automation": "Otomatisasi",
-				"sharedDevice": "Perangkat bersama"
+				"sharedDevice": "Perangkat bersama",
+				"costing": "Kalkulasi biaya",
+				"numbering": "Penomoran",
+				"record": "Catatan aplikasi",
+				"site": "Fasilitas",
+				"unit": "Satuan ukuran"
 			},
 			"columns": {
 				"action": "Tindakan",
@@ -4046,7 +4238,17 @@
 				"agent": "Agen",
 				"agentRun": "Eksekusi agen",
 				"task": "Tugas",
-				"codingAgentProfile": "Profil agen koding"
+				"codingAgentProfile": "Profil agen koding",
+				"costRate": "Tarif biaya",
+				"expense": "Pengeluaran",
+				"site": "Fasilitas",
+				"floorOperator": "Operator lantai produksi",
+				"gauge": "Alat ukur",
+				"inspectionRun": "Inspeksi",
+				"maintenanceOrder": "Perintah pemeliharaan",
+				"module": "Modul",
+				"qualityIssue": "NCR",
+				"sharedDevice": "Perangkat bersama"
 			},
 			"title": "Log audit"
 		},
@@ -4257,7 +4459,9 @@
 				"custom_field_changed": "field kustom berubah",
 				"schedule": "sesuai jadwal",
 				"not_started_within": "tugas tidak dimulai tepat waktu",
-				"approval_resolved": "persetujuan diputuskan"
+				"approval_resolved": "persetujuan diputuskan",
+				"inspection_failed": "inspeksi gagal",
+				"change_request_stage_changed": "permintaan perubahan berpindah tahap"
 			},
 			"conditions": {
 				"status": "Status",
@@ -4498,6 +4702,10 @@
 				"projectScheduleConditions": "Jadwal yang berjalan sekali tidak punya tugas untuk diperiksa, jadi hapus kondisinya.",
 				"thresholdField": "Pilih field angka untuk ambang batas.",
 				"minutes": "Masukkan menit dari 1 sampai 10080."
+			},
+			"changeRequestStage": {
+				"any": "Semua tahap",
+				"label": "Tahap"
 			}
 		},
 		"continueInBrowser": {
@@ -4811,7 +5019,30 @@
 				"lockedOutHours_other": "Terlalu banyak PIN salah. Coba lagi dalam {{count}} jam.",
 				"twoFactor": "Akun Anda memerlukan autentikasi dua faktor. Siapkan terlebih dahulu di perangkat Anda sendiri.",
 				"generic": "Tidak dapat membuka kunci. Coba lagi."
-			}
+			},
+			"everyone": "Semua orang",
+			"recent": "Terakhir di perangkat ini"
+		},
+		"whoCan": {
+			"agent": "Agen AI",
+			"description": "Pilih izin untuk melihat anggota yang memilikinya, dan melalui peran apa.",
+			"doesNotGrant": "Tidak memberikan izin ini",
+			"error": "Laporan tidak dapat dimuat.",
+			"grants": "Memberikan izin ini",
+			"loading": "Memeriksa siapa yang memiliki izin ini…",
+			"members_other": "{{count}} anggota memilikinya",
+			"nobody": "Tidak ada orang di ruang kerja ini yang memiliki izin ini.",
+			"noMatch": "Tidak ada izin yang cocok",
+			"note": "Di dalam proyek terbatas, peran proyek dapat mempersempit izin ini lebih jauh. Admin instans memiliki semua izin dan tidak dicantumkan.",
+			"permission": "Izin",
+			"projectsOnly": "Hanya di proyek tempat mereka ditambahkan",
+			"prompt": "Pilih izin untuk melihat siapa yang memilikinya.",
+			"retry": "Coba lagi",
+			"roleMembers_other": "{{count}} anggota",
+			"roles": "Peran",
+			"search": "Cari izin",
+			"title": "Siapa yang dapat melakukan apa",
+			"via": "Melalui peran {{role}}"
 		}
 	},
 	"navigation": {
@@ -4884,7 +5115,8 @@
 			"removeScope": "Cari di mana saja",
 			"scope": "Di",
 			"newBlankProject": "Proyek kosong baru",
-			"newProjectFromTemplate": "Proyek baru dari templat…"
+			"newProjectFromTemplate": "Proyek baru dari templat…",
+			"goToModule": "Buka {{name}}"
 		},
 		"notifications": "Notifikasi",
 		"sidebar": {
@@ -5085,7 +5317,11 @@
 			"whatsNew": "Yang baru",
 			"sourceCode": "Kode sumber",
 			"workspaceAnalytics": "Ruang kerja",
-			"moreTabs": "Tab lainnya"
+			"moreTabs": "Tab lainnya",
+			"maintenance": "Pemeli­haraan",
+			"glossary": "Glosarium",
+			"moduleIntrosShown": "Pengantar modul akan ditampilkan lagi.",
+			"showModuleIntros": "Tampilkan lagi pengantar modul"
 		},
 		"focus": {
 			"menuLabel": "Jeda notifikasi",
@@ -5232,6 +5468,14 @@
 				"contentApproved": "Permintaan persetujuan Anda untuk {{taskTitle}} disetujui",
 				"contentRejected": "Permintaan persetujuan Anda untuk {{taskTitle}} ditolak",
 				"contentChangesRequested": "Perubahan diminta pada {{taskTitle}}"
+			},
+			"gauge_due": {
+				"content": "Catat kalibrasinya agar tetap dapat digunakan.",
+				"title": "Saatnya kalibrasi: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru.",
+				"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -5372,7 +5616,9 @@
 				"task_approval_requested": "meminta persetujuan Anda",
 				"task_approval_approved": "menyetujui permintaan Anda",
 				"task_approval_rejected": "menolak permintaan Anda",
-				"task_approval_changes_requested": "meminta perubahan"
+				"task_approval_changes_requested": "meminta perubahan",
+				"gauge_due": "Saatnya kalibrasi",
+				"gauge_failed": "Kalibrasi gagal"
 			},
 			"viewing": {
 				"archived": "Melihat notifikasi yang diarsipkan",
@@ -14643,7 +14889,21 @@
 			"discardDescription": "Jawabannya dihapus. Foto tetap ada di lampiran tugas.",
 			"discardError": "Tidak dapat membuang inspeksi.",
 			"notFound": "Inspeksi ini tidak ada atau tidak dapat Anda lihat.",
-			"loadError": "Tidak dapat memuat inspeksi."
+			"loadError": "Tidak dapat memuat inspeksi.",
+			"gauge": "Alat ukur",
+			"gaugeFailed": "Alat ukur ini gagal pada kalibrasi terakhirnya.",
+			"gaugeNone": "Alat ukur belum dipilih",
+			"gaugeOverdue": "Kalibrasi alat ukur ini sudah terlambat.",
+			"gaugePending": "Alat ukur ini belum pernah dikalibrasi.",
+			"gaugeRetired": "Alat ukur ini sudah dipensiunkan. Pilih yang lain.",
+			"gaugeUnknown": "alat ukur yang tidak dapat Anda lihat",
+			"gaugeUsed": "Diukur dengan {{gauge}}",
+			"limitTolerance": "Nominal {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), diterima {{min}} sampai {{max}}",
+			"ncrError": "Tidak dapat membuka NCR.",
+			"ncrExisting": "Inspeksi ini sudah memiliki {{number}}.",
+			"ncrOpened": "{{number}} dibuka.",
+			"openNcr": "Buka NCR",
+			"openNcrHint": "Item yang gagal dimasukkan ke laporan ketidaksesuaian yang tertaut ke inspeksi ini."
 		},
 		"signOff": {
 			"title": "Pengesahan",
@@ -14772,7 +15032,15 @@
 			"errorName": "Beri nama daftar periksa.",
 			"errorNoItems": "Tambahkan setidaknya satu item.",
 			"errorLabel": "Setiap item memerlukan pemeriksaan.",
-			"errorLimits": "Nilai terendah yang diterima lebih tinggi dari nilai tertinggi."
+			"errorLimits": "Nilai terendah yang diterima lebih tinggi dari nilai tertinggi.",
+			"errorTolerance": "Nilai nominal memerlukan toleransi plus atau minus.",
+			"errorToleranceSign": "Masukkan toleransi sebagai angka positif.",
+			"limits": "Nilai yang diterima ditulis sebagai",
+			"limitsRange": "Terendah dan tertinggi",
+			"limitsTolerance": "Nominal dengan toleransi",
+			"nominal": "Nilai nominal",
+			"tolMinus": "Toleransi minus (−)",
+			"tolPlus": "Toleransi plus (+)"
 		}
 	},
 	"projectUpdates": {
@@ -24847,7 +25115,8 @@
 			"doneTasks_other": "{{count}} tugas selesai",
 			"noDoneTasks": "Tidak ada tugas selesai.",
 			"deleteTitle": "Hapus {{name}}?",
-			"deleteDescription": "Tugas kehilangan tautannya, dan item di dalamnya pindah ke tingkat teratas. Tugasnya sendiri tetap disimpan."
+			"deleteDescription": "Tugas kehilangan tautannya, dan item di dalamnya pindah ke tingkat teratas. Tugasnya sendiri tetap disimpan.",
+			"registerNoteMaintenance": "Ini adalah entri daftar. Perawatannya dikelola di Pemeliharaan."
 		},
 		"picker": {
 			"rowLabel": "Aset",
@@ -24880,7 +25149,9 @@
 		},
 		"group": {
 			"none": "Tanpa aset"
-		}
+		},
+		"openMaintenance": "Buka Pemeliharaan",
+		"subtitleMaintenance": "Daftar mesin, kendaraan, dan tempat yang dirujuk oleh tugas Anda. Rencanakan dan catat perawatannya di Pemeliharaan."
 	},
 	"offline": {
 		"indicator": {
@@ -24949,6 +25220,3481 @@
 			"body_other": "{{count}} perubahan yang dibuat saat offline belum sampai ke server. Keluar akan menghapusnya dari perangkat ini.",
 			"cancel": "Tetap masuk",
 			"confirm": "Keluar dan hapus"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "Menonaktifkan modul",
+			"appEnabled": "Mengaktifkan modul",
+			"appSettingsChanged": "Mengubah pengaturan modul"
+		},
+		"costing": {
+			"description": "Lihat biaya pekerjaan: tarif tenaga kerja, anggaran, dan pengeluaran per proyek.",
+			"name": "Kalkulasi biaya",
+			"preview": {
+				"budget": "Beri anggaran pada proyek dan pantau biaya aktual terhadapnya.",
+				"expenses": "Catat pengeluaran di samping pekerjaan terkait.",
+				"rates": "Tetapkan tarif tenaga kerja per orang atau peran dan hitung biaya waktu yang dicatat."
+			}
+		},
+		"gate": {
+			"errorDescription": "Kami tidak dapat memeriksa apakah aplikasi ini aktif. Coba lagi sebentar lagi.",
+			"errorTitle": "Aplikasi ini tidak dapat dimuat",
+			"loading": "Memuat aplikasi…",
+			"notAvailable": "Aplikasi ini belum tersedia di versi ini.",
+			"offTitle": "{{app}} dinonaktifkan",
+			"requiresFirst": "Aktifkan {{apps}} terlebih dahulu.",
+			"retry": "Coba lagi",
+			"turnOn": "Aktifkan",
+			"whatYouGet": "Yang Anda dapatkan",
+			"askAdmin": "Minta admin ruang kerja untuk mengaktifkannya di Sesuaikan bilah sisi.",
+			"dataKept": "Menonaktifkan modul akan menyembunyikannya, tetapi datanya tetap disimpan. Aktifkan kembali untuk melanjutkan dari posisi terakhir."
+		},
+		"inventory": {
+			"description": "Tingkat stok per fasilitas dan tempat penyimpanan, dengan setiap pergerakan tercatat.",
+			"name": "Persediaan"
+		},
+		"items": {
+			"description": "Satu daftar suku cadang, bahan, dan produk yang Anda buat, beli, atau jual.",
+			"name": "Barang"
+		},
+		"lots": {
+			"description": "Telusuri batch dan nomor seri dari penerimaan hingga pengiriman.",
+			"name": "Lot dan nomor seri"
+		},
+		"maintenance": {
+			"description": "Jaga mesin tetap berjalan dengan perintah kerja dan pemeliharaan preventif.",
+			"name": "Pemeliharaan",
+			"preview": {
+				"orders": "Ajukan perintah pemeliharaan untuk kerusakan dan pantau hingga selesai.",
+				"preventive": "Jadwalkan pemeliharaan preventif berdasarkan tanggal.",
+				"workCenters": "Kelompokkan mesin ke dalam pusat kerja dan lihat kondisinya sekilas."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "Keahlian, pelatihan, dan sertifikat untuk orang yang melakukan pekerjaan.",
+			"name": "Personel"
+		},
+		"production": {
+			"description": "Rencanakan dan jalankan perintah kerja di lantai produksi.",
+			"name": "Produksi"
+		},
+		"purchasing": {
+			"description": "Pesan dari pemasok dan terima barang yang datang.",
+			"name": "Pembelian"
+		},
+		"quality": {
+			"description": "Catat masalah mutu, pantau tindakan korektif, dan jaga alat ukur tetap terkalibrasi.",
+			"name": "Mutu",
+			"preview": {
+				"actions": "Rencanakan tindakan korektif dan preventif, lalu periksa apakah berhasil.",
+				"gauges": "Lacak kalibrasi alat ukur di daftar aset, lengkap dengan tanggal jatuh tempo.",
+				"issues": "Catat masalah mutu dengan tingkat keparahan, penyebab, dan pekerjaan yang terdampak."
+			}
+		},
+		"sales": {
+			"description": "Penawaran dan pesanan penjualan untuk pelanggan Anda.",
+			"name": "Penjualan"
+		},
+		"scheduling": {
+			"description": "Rencanakan produksi sesuai kapasitas, dengan lini waktu per pusat kerja.",
+			"name": "Penjadwalan"
+		},
+		"service": {
+			"description": "Tangani permintaan servis untuk peralatan di lokasi pelanggan.",
+			"name": "Servis"
+		},
+		"settings": {
+			"cancel": "Batal",
+			"emptyDescription": "Versi ini tidak menyediakan aplikasi opsional.",
+			"loadError": "Aplikasi tidak dapat dimuat.",
+			"off": "Nonaktif",
+			"offConfirmDescription": "Aplikasi ini akan hilang untuk semua orang di ruang kerja ini, dan halamannya akan menolak akses. Tidak ada yang dihapus: aktifkan kembali dan semuanya masih ada.",
+			"offConfirmTitle": "Nonaktifkan {{app}}?",
+			"on": "Aktif",
+			"requiresFirst": "Aktifkan {{apps}} terlebih dahulu.",
+			"turnOff": "Nonaktifkan",
+			"inUse": "Modul ini tidak dapat dinonaktifkan saat ini",
+			"readOnly": "Hanya admin ruang kerja yang dapat mengubah ini.",
+			"requiredBy": "Nonaktifkan {{apps}} terlebih dahulu; modul tersebut memerlukan modul ini.",
+			"switchFailed": "Modul tidak dapat dialihkan. Coba lagi.",
+			"turnedOff": "Modul dinonaktifkan",
+			"turnedOn": "Modul diaktifkan"
+		},
+		"sites": {
+			"add": "Tambah fasilitas",
+			"addTitle": "Tambahkan fasilitas",
+			"archiveAria": "Arsipkan {{name}}",
+			"archived": "Fasilitas diarsipkan",
+			"archivedBadge": "Diarsipkan",
+			"code": "Kode",
+			"created": "Fasilitas ditambahkan",
+			"delete": "Hapus",
+			"deleteAria": "Hapus {{name}}",
+			"deleted": "Fasilitas dihapus",
+			"deleteDescription": "Fasilitas yang masih dirujuk oleh catatan tidak dapat dihapus; arsipkan saja.",
+			"deleteFailed": "Fasilitas tidak dapat dihapus. Coba lagi.",
+			"deleteTitle": "Hapus {{name}}?",
+			"description": "Pabrik, gudang, dan kantor tempat pekerjaan berlangsung. Aplikasi menggunakan fasilitas untuk menunjukkan letak sesuatu.",
+			"editAria": "Ubah {{name}}",
+			"editTitle": "Ubah fasilitas",
+			"emptyDescription": "Tambahkan pabrik, gudang, atau kantor pertama Anda.",
+			"emptyTitle": "Belum ada fasilitas",
+			"formDescription": "Kode singkat dan nama. Zona waktu menentukan kapan hari di fasilitas dimulai.",
+			"inUse": "Catatan masih menggunakan fasilitas ini. Arsipkan saja.",
+			"invalid": "Periksa kode, zona waktu, dan lokasi.",
+			"listDescription": "Arsipkan fasilitas yang tidak lagi Anda gunakan; catatan yang merujuknya tetap menyimpannya.",
+			"listTitle": "Fasilitas",
+			"loadError": "Fasilitas tidak dapat dimuat.",
+			"location": "Lokasi di daftar aset",
+			"locationHint": "Opsional. Menautkan fasilitas ke lokasi tingkat teratas.",
+			"name": "Nama",
+			"noDetails": "Tanpa zona waktu atau lokasi",
+			"noLocation": "Tanpa lokasi",
+			"readOnly": "Hanya admin ruang kerja yang dapat mengubah fasilitas.",
+			"restoreAria": "Pulihkan {{name}}",
+			"restored": "Fasilitas dipulihkan",
+			"save": "Simpan",
+			"saved": "Fasilitas disimpan",
+			"saveFailed": "Fasilitas tidak dapat disimpan. Coba lagi.",
+			"showArchived": "Tampilkan yang diarsipkan",
+			"taken": "Fasilitas lain sudah menggunakan kode atau lokasi ini.",
+			"timezone": "Zona waktu",
+			"timezonePlaceholder": "Misalnya Asia/Jakarta",
+			"title": "Fasilitas",
+			"unknownLocation": "Lokasi yang tidak dapat Anda lihat"
+		},
+		"units": {
+			"activeAria": "Gunakan {{unit}}",
+			"add": "Tambah satuan",
+			"addConversion": "Tambah konversi",
+			"addConversionTitle": "Tambahkan konversi",
+			"addTitle": "Tambahkan satuan",
+			"code": "Kode",
+			"conversionFormDescription": "Berapa banyak satuan kedua yang sama dengan satu satuan pertama.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "Konversi berlaku dua arah dan dapat dirangkai melalui satuan yang mengukur besaran yang sama.",
+			"conversionsEmpty": "Belum ada konversi",
+			"conversionsTitle": "Konversi",
+			"created": "Satuan ditambahkan",
+			"custom": "Kustom",
+			"decimals": "Jumlah desimal",
+			"decimalsHint": "Dari 0 hingga 6.",
+			"decimalsValue_other": "{{count}} angka desimal",
+			"delete": "Hapus",
+			"deleteAria": "Hapus {{unit}}",
+			"deleteConversionAria": "Hapus {{conversion}}",
+			"deleteConversionDescription": "Kuantitas yang sudah tercatat tetap mempertahankan nilainya.",
+			"deleteConversionTitle": "Hapus {{conversion}}?",
+			"deleted": "Dihapus",
+			"deleteFailed": "Tidak dapat dihapus. Coba lagi.",
+			"deleteUnitDescription": "Konversinya juga akan dihapus. Satuan yang masih digunakan oleh catatan tidak dapat dihapus; nonaktifkan saja.",
+			"deleteUnitTitle": "Hapus {{unit}}?",
+			"description": "Satuan untuk menghitung kuantitas, beserta cara konversinya. Kuantitas menyimpan hingga enam angka desimal.",
+			"dimension": {
+				"area": "Luas",
+				"count": "Jumlah",
+				"length": "Panjang",
+				"mass": "Massa",
+				"time": "Waktu",
+				"volume": "Volume"
+			},
+			"dimensionLabel": "Mengukur",
+			"editAria": "Ubah {{unit}}",
+			"editConversionAria": "Ubah {{conversion}}",
+			"editConversionTitle": "Ubah konversi",
+			"editTitle": "Ubah satuan",
+			"emptyTitle": "Belum ada satuan",
+			"factor": "Faktor",
+			"factorHint": "Angka di atas nol, dengan hingga 12 angka desimal.",
+			"formDescription": "Kode singkat, nama, besaran yang diukur, dan jumlah angka desimal yang diizinkan.",
+			"from": "Dari",
+			"imperial": "Imperial",
+			"inUse": "Catatan masih menggunakan satuan ini. Nonaktifkan saja.",
+			"invalid": "Periksa nilainya: konversi memerlukan dua satuan yang mengukur besaran yang sama dan faktor di atas nol.",
+			"listDescription": "Satuan yang nonaktif disembunyikan dari pemilih; catatan yang menggunakannya tetap menyimpannya.",
+			"listTitle": "Satuan",
+			"loadError": "Satuan tidak dapat dimuat.",
+			"metric": "Metrik",
+			"mixed": "Campuran",
+			"name": "Nama",
+			"pickUnit": "Pilih satuan",
+			"readOnly": "Hanya admin ruang kerja yang dapat mengubah satuan.",
+			"save": "Simpan",
+			"saved": "Disimpan",
+			"saveFailed": "Perubahan tidak dapat disimpan. Coba lagi.",
+			"standard": {
+				"box": "Kotak",
+				"centimetre": "Sentimeter",
+				"cubicFoot": "Kaki kubik",
+				"cubicMetre": "Meter kubik",
+				"day": "Hari",
+				"dozen": "Lusin",
+				"each": "Buah",
+				"foot": "Kaki",
+				"gallon": "Galon (AS)",
+				"gram": "Gram",
+				"hour": "Jam",
+				"inch": "Inci",
+				"kilogram": "Kilogram",
+				"kilometre": "Kilometer",
+				"litre": "Liter",
+				"metre": "Meter",
+				"millilitre": "Mililiter",
+				"millimetre": "Milimeter",
+				"minute": "Menit",
+				"ounce": "Ons",
+				"pair": "Pasang",
+				"pound": "Pon",
+				"roll": "Gulung",
+				"second": "Detik",
+				"set": "Set",
+				"squareFoot": "Kaki persegi",
+				"squareMetre": "Meter persegi",
+				"tonne": "Ton",
+				"yard": "Yard"
+			},
+			"systemChanged": "Sistem pengukuran diubah",
+			"systemDescription": "Mengaktifkan satuan standar metrik atau imperial. Satuan jumlah dan waktu tetap aktif, dan satuan buatan Anda tidak berubah.",
+			"systemLabel": "Satuan standar",
+			"systemTitle": "Sistem pengukuran",
+			"taken": "Kode atau konversi tersebut sudah ada.",
+			"title": "Satuan",
+			"to": "Ke"
+		},
+		"modules": {
+			"askAdmin": "Minta admin untuk mengaktifkan ini.",
+			"description": "Modul menambahkan seluruh area, seperti Mutu atau Pemeliharaan, ke bilah sisi semua orang yang dapat menggunakannya. Anda tetap dapat menyembunyikan modul dari bilah sisi Anda sendiri.",
+			"settings": "Pengaturan",
+			"settingsDescription": "Opsi ini berlaku untuk semua orang di ruang kerja ini.",
+			"settingsTitle": "Pengaturan {{app}}",
+			"title": "Modul",
+			"turnOn": "Aktifkan untuk ruang kerja"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "Dapat ditagih",
+			"value": "Nilai yang dapat ditagih"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "Masukkan jumlah untuk {{kind}}, misalnya 1250.00.",
+			"description": "Tetapkan total dan, jika perlu, satu anggaran per jenis biaya. Kosongkan kolom untuk menghapusnya.",
+			"edit": "Ubah anggaran",
+			"hours": "Anggaran jam",
+			"hoursInvalid": "Masukkan jam sebagai angka, misalnya 120.",
+			"meterLabel": "Anggaran terpakai",
+			"none": "Tanpa anggaran",
+			"over": "{{percent}}% (melebihi anggaran)",
+			"overText": "Melebihi anggaran: {{percent}} persen anggaran terpakai",
+			"save": "Simpan anggaran",
+			"saved": "Anggaran disimpan",
+			"saveError": "Tidak dapat menyimpan anggaran",
+			"title": "Anggaran proyek",
+			"total": "Total",
+			"used": "{{percent}}% terpakai",
+			"usedText": "{{percent}} persen anggaran terpakai"
+		},
+		"expenseForm": {
+			"amount": "Jumlah ({{currency}})",
+			"amountInvalid": "Masukkan jumlah di atas nol, misalnya 42.50.",
+			"date": "Tanggal",
+			"description": "Pengeluaran menunggu persetujuan, lalu dihitung ke biaya proyek pada tanggalnya.",
+			"error": "Tidak dapat mengajukan pengeluaran",
+			"kind": "Jenis",
+			"project": "Proyek",
+			"projectPlaceholder": "Pilih proyek",
+			"projectRequired": "Pilih proyek.",
+			"submit": "Ajukan pengeluaran",
+			"submitted": "Pengeluaran diajukan",
+			"title": "Tambah pengeluaran",
+			"what": "Untuk keperluan apa?",
+			"whatPlaceholder": "mis. Bantalan pengganti"
+		},
+		"expenses": {
+			"add": "Tambah pengeluaran",
+			"allStatuses": "Semua status",
+			"approve": "Setujui",
+			"approved": "Pengeluaran disetujui dan ditambahkan ke biaya proyek",
+			"decideError": "Tidak dapat memperbarui pengeluaran",
+			"emptyDescription": "Pengeluaran yang diajukan pada proyek ditampilkan di sini.",
+			"emptyFiltered": "Tidak ada pengeluaran yang cocok dengan filter ini.",
+			"emptyTitle": "Tidak ada pengeluaran",
+			"everyone": "Semua orang",
+			"listLabel": "Pengeluaran",
+			"mine": "Milik saya",
+			"note": "Catatan (opsional)",
+			"noteShown": "Catatan: {{note}}",
+			"reject": "Tolak",
+			"rejectDescription": "Pengeluaran ini tidak akan ditambahkan ke biaya proyek. Orang yang mengajukannya dapat melihat catatan Anda.",
+			"rejected": "Pengeluaran ditolak",
+			"rejectTitle": "Tolak \"{{description}}\"?",
+			"scope": "Pengeluaran siapa",
+			"statusFilter": "Filter menurut status",
+			"void": "Batalkan",
+			"voidDescription": "Baris pembalik akan mengeluarkan pengeluaran ini dari biaya proyek. Baris aslinya tetap ada di buku besar.",
+			"voided": "Pengeluaran dibatalkan. Baris pembalik ditambahkan ke biaya proyek.",
+			"voidTitle": "Batalkan \"{{description}}\"?",
+			"withdraw": "Tarik kembali",
+			"withdrawn": "Pengeluaran ditarik kembali"
+		},
+		"expenseStatus": {
+			"approved": "Disetujui",
+			"rejected": "Ditolak",
+			"submitted": "Menunggu",
+			"voided": "Dibatalkan",
+			"withdrawn": "Ditarik kembali"
+		},
+		"exports": {
+			"advanceLock": "Kunci biaya yang diekspor",
+			"detail": "Rinci (satu baris per biaya)",
+			"done": "Ekspor diunduh",
+			"emptyDescription": "Ekspor yang Anda jalankan ditampilkan di sini, beserta siapa yang menjalankannya.",
+			"emptyTitle": "Belum ada ekspor",
+			"error": "Tidak dapat mengekspor biaya",
+			"format": "Format",
+			"from": "Dari",
+			"history": "Ekspor sebelumnya",
+			"historyLabel": "Ekspor sebelumnya",
+			"locked": "dikunci hingga {{date}}",
+			"lockHint": "Penguncian mengatur tanggal kunci ke akhir rentang, sehingga biaya yang diekspor tidak berubah lagi.",
+			"lockHintCurrent": "Biaya dikunci hingga {{date}}. Penguncian akan memindahkannya ke akhir rentang.",
+			"range": "{{from}} sampai {{to}}",
+			"rangeInvalid": "Akhir rentang tidak boleh sebelum awalnya.",
+			"rows_other": "{{count}} baris",
+			"run": "Ekspor CSV",
+			"summary": "Ringkasan (per hari dan jenis)",
+			"to": "Sampai",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "Mantan anggota",
+		"hold": {
+			"badge": "Ditangguhkan",
+			"banner": "Ditangguhkan sejak {{date}}.",
+			"description": "Proyek yang ditangguhkan tidak menerima waktu baru. Semua hal lain tetap berjalan.",
+			"error": "Tidak dapat mengubah status penangguhan",
+			"held": "Proyek ditangguhkan",
+			"hold": "Tangguhkan",
+			"isHeld": "Ditangguhkan sejak {{date}}",
+			"notHeld": "Pekerjaan sedang berjalan",
+			"noTime": "Proyek ini tidak menerima waktu baru.",
+			"noTimeAfter": "Selama ditangguhkan, timer baru dan waktu yang berakhir setelah penangguhan akan ditolak.",
+			"reasonPlaceholder": "Mengapa pekerjaan dihentikan? (opsional)",
+			"reasonShown": "Alasan: {{reason}}",
+			"resume": "Lanjutkan",
+			"resumed": "Proyek dilanjutkan",
+			"timeRefused": "Proyek ini sedang ditangguhkan, sehingga tidak menerima waktu baru.",
+			"title": "Ditangguhkan",
+			"confirmDescription": "Selama ditangguhkan, proyek tidak menerima waktu baru: timer tidak dapat dimulai dan waktu yang berakhir setelah saat ini ditolak. Tugas, komentar, dan semua hal lainnya tetap berfungsi. Anda dapat melanjutkannya kapan saja.",
+			"confirmTitle": "Tangguhkan {{name}}?",
+			"reasonOptional": "Alasan (opsional)"
+		},
+		"kinds": {
+			"expense": "Pengeluaran",
+			"labour": "Tenaga kerja",
+			"material": "Material"
+		},
+		"ledger": {
+			"emptyDescription": "Waktu yang sudah dihargai dan pengeluaran yang disetujui muncul di sini.",
+			"emptyTitle": "Belum ada biaya",
+			"hint": "Baris tidak pernah diubah. Koreksi menambahkan baris pembalik dan baris baru, sehingga riwayat tetap lengkap.",
+			"hours": "{{hours}} jam",
+			"next": "Berikutnya",
+			"page": "{{from}}–{{to}} dari {{total}}",
+			"previous": "Sebelumnya",
+			"reversal": "Pembalikan",
+			"reversed": "Dibalik",
+			"title": "Buku besar biaya"
+		},
+		"lock": {
+			"timeRefused": "Hari tersebut dikunci untuk kalkulasi biaya, sehingga waktunya tidak dapat diubah."
+		},
+		"lockWarnings": {
+			"pendingExpenses_other": "{{count}} pengeluaran bertanggal pada atau sebelum {{date}} masih menunggu keputusan. Setelah dikunci, pengeluaran tersebut hanya dapat ditolak atau ditarik kembali.",
+			"runningTimers_other": "{{count}} timer yang dimulai pada atau sebelum {{date}} masih berjalan. Saat dihentikan, waktunya tetap disimpan tetapi tidak dihitung biayanya."
+		},
+		"noAccess": {
+			"description": "Peran Anda tidak mencakup biaya. Hubungi admin ruang kerja jika Anda membutuhkannya.",
+			"title": "Tidak ada akses kalkulasi biaya"
+		},
+		"project": {
+			"actual": "Aktual",
+			"back": "Kembali ke Kalkulasi biaya",
+			"billable": "Dapat ditagih",
+			"budget": "Anggaran",
+			"byKind": "Menurut jenis",
+			"byMonth": "Menurut bulan",
+			"byPerson": "Menurut orang",
+			"byTask": "Menurut tugas",
+			"hours": "Jam",
+			"kind": "Jenis",
+			"month": "Bulan",
+			"noTask": "Tanpa tugas",
+			"nothingYet": "Belum ada apa pun.",
+			"overview": "Anggaran dan aktual",
+			"person": "Orang",
+			"task": "Tugas",
+			"title": "Biaya: {{name}}",
+			"unavailableDescription": "Proyek ini tidak ada atau Anda tidak dapat melihat biayanya.",
+			"unavailableTitle": "Proyek tidak tersedia",
+			"unpriced": "{{hours}} jam waktu tercatat tidak memiliki biaya: dicatat saat Kalkulasi biaya nonaktif, tanpa tarif yang berlaku, atau dihentikan pada hari yang dikunci.",
+			"hiddenTask": "Tugas di proyek yang tidak dapat Anda lihat",
+			"hoursOfBudget": "{{hours}} dari {{budget}} jam",
+			"priceTime": "Hitung biaya waktu ini",
+			"priceTimeDone": "Biaya waktu dihitung",
+			"priceTimeError": "Tidak dapat menghitung biaya waktu. Coba lagi.",
+			"priceTimeNone": "Tidak ada waktu yang dapat dihitung biayanya. Tambahkan tarif yang mencakup hari-hari tersebut, atau majukan tanggal kunci ke tanggal yang lebih awal."
+		},
+		"projects": {
+			"actual": "Aktual",
+			"billable": "Dapat ditagih",
+			"budget": "Anggaran",
+			"caption": "Proyek beserta anggaran dan biaya aktualnya",
+			"emptyDescription": "Proyek yang dapat Anda lihat ditampilkan di sini beserta biayanya.",
+			"emptyTitle": "Belum ada proyek",
+			"project": "Proyek",
+			"used": "Terpakai"
+		},
+		"rateForm": {
+			"add": "Tambah tarif",
+			"added": "Tarif ditambahkan",
+			"addTitle": "Tambah tarif",
+			"amount": "Per jam ({{currency}})",
+			"amountInvalid": "Masukkan jumlah per jam, misalnya 45.00.",
+			"appliesTo": "Berlaku untuk",
+			"choose": "Pilih…",
+			"description": "Tarif per jam yang berlaku sejak tanggal mulainya. Tambahkan tarif baru saat berubah; pekerjaan lampau tetap memakai tarif pada harinya.",
+			"editTitle": "Ubah tarif",
+			"endBeforeStart": "Akhir tidak boleh sebelum awal.",
+			"error": "Tidak dapat menyimpan tarif",
+			"from": "Dari",
+			"kind": "Tarif",
+			"note": "Catatan (opsional)",
+			"person": "Orang",
+			"role": "Peran",
+			"save": "Simpan",
+			"saved": "Tarif disimpan",
+			"subjectRequired": "Pilih untuk siapa tarif ini berlaku.",
+			"to": "Sampai (opsional)",
+			"usedHint": "Tarif ini sudah digunakan untuk menghitung biaya pekerjaan, sehingga jumlah dan tanggal mulainya tidak dapat diubah. Anda dapat menetapkan tanggal akhir: tarif yang lebih baru kemudian akan berlaku."
+		},
+		"rateKinds": {
+			"bill": "Tarif tagihan",
+			"labour": "Tarif biaya",
+			"machine": "Tarif mesin",
+			"overhead": "Tarif overhead"
+		},
+		"rates": {
+			"add": "Tambah tarif",
+			"delete": "Hapus tarif untuk {{name}}",
+			"deleted": "Tarif dihapus",
+			"deleteDescription": "Hanya tarif yang belum digunakan untuk menghitung biaya pekerjaan yang dapat dihapus.",
+			"deleteError": "Tidak dapat menghapus tarif",
+			"deleteTitle": "Hapus tarif ini?",
+			"edit": "Ubah tarif untuk {{name}}",
+			"emptyDescription": "Tambahkan tarif bawaan ruang kerja atau tarif per peran atau orang. Waktu yang dicatat akan dihitung biayanya sejak saat itu.",
+			"emptyTitle": "Belum ada tarif",
+			"from": "Mulai {{from}}",
+			"listLabel": "Tarif",
+			"perHour": "{{amount}} / jam",
+			"precedence": "Waktu dihitung biayanya dengan tarif yang berlaku pada hari pekerjaan dilakukan: tarif orang tersebut, jika tidak ada tarif perannya, jika tidak ada tarif bawaan ruang kerja.",
+			"range": "{{from}} sampai {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "Digunakan"
+		},
+		"rateSubjects": {
+			"default": "Bawaan ruang kerja",
+			"member": "Orang",
+			"role": "Peran",
+			"workCenter": "Pusat kerja"
+		},
+		"settings": {
+			"currency": "Mata uang",
+			"currencyHint": "Kode tiga huruf seperti IDR atau USD. Tidak dapat diubah setelah biaya dicatat.",
+			"currencyLocked": "Biaya dicatat dalam mata uang ini, sehingga tidak dapat diubah.",
+			"defaultBillable": "Waktu baru dapat ditagih",
+			"defaultBillableHint": "Pengguna tetap dapat mengubahnya pada setiap entri.",
+			"description": "Mata uang untuk mencatat biaya, apakah waktu baru dapat ditagih, dan tanggal kunci.",
+			"lockClear": "Hapus",
+			"lockCleared": "Tanggal kunci dihapus",
+			"lockDate": "Tanggal kunci",
+			"lockDateCurrent": "Biaya bertanggal hingga {{date}} dikunci.",
+			"lockDateHint": "Waktu dan pengeluaran pada atau sebelum tanggal kunci tidak dapat diubah lagi. Timer tetap dapat dihentikan.",
+			"lockDateNone": "Tidak ada tanggal kunci: biaya pada hari apa pun dapat berubah.",
+			"lockPreview_other": "{{count}} baris biaya hingga {{date}} akan dikunci.",
+			"lockSave": "Tetapkan tanggal kunci",
+			"lockSaved": "Biaya dikunci hingga {{date}}",
+			"save": "Simpan",
+			"saved": "Pengaturan kalkulasi biaya disimpan",
+			"saveError": "Tidak dapat menyimpan pengaturan kalkulasi biaya",
+			"title": "Kalkulasi biaya",
+			"turnOnFirst": "Aktifkan Kalkulasi biaya untuk mengubah pengaturannya."
+		},
+		"states": {
+			"loadError": "Tidak dapat memuat ini.",
+			"loading": "Memuat biaya",
+			"loadingShort": "…",
+			"retry": "Coba lagi"
+		},
+		"tabs": {
+			"expenses": "Pengeluaran",
+			"exports": "Ekspor",
+			"projects": "Proyek",
+			"rates": "Tarif",
+			"label": "Bagian kalkulasi biaya",
+			"settings": "Pengaturan"
+		},
+		"task": {
+			"aria": "Biaya: {{total}}",
+			"hours": "Jam",
+			"label": "Biaya",
+			"ownAndSubtasks_other": "{{own}} pada tugas ini, sisanya pada {{count}} subtugas.",
+			"unavailable": "Tidak tersedia"
+		},
+		"title": "Kalkulasi biaya"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "Nonaktifkan",
+			"edit": "Ubah",
+			"newPin": "PIN baru",
+			"newPinFor": "Beri {{name}} PIN baru",
+			"reactivate": "Aktifkan kembali",
+			"remove": "Hapus"
+		},
+		"dialog": {
+			"add": "Tambah operator",
+			"addDescription": "Operator mendapatkan PIN untuk perangkat bersama di ruang kerja ini. Tanpa alamat email, kata sandi, atau metode masuk lainnya.",
+			"addTitle": "Tambahkan operator lantai produksi",
+			"badge": "Kode lencana (opsional)",
+			"badgeHint": "Memindai lencana akan memilih operator di layar kunci. PIN tetap diperlukan.",
+			"badgePlaceholder": "Pindai atau ketik kode lencana",
+			"badgeReplacePlaceholder": "Pindai atau ketik kode lencana baru",
+			"badgeTaken": "Seseorang di ruang kerja ini sudah memiliki lencana ini.",
+			"editDescription": "Ubah nama, peran, atau lencananya. PIN tetap sama.",
+			"editTitle": "Ubah operator lantai produksi",
+			"forgetBadge": "Lupakan lencana",
+			"name": "Nama",
+			"namePlaceholder": "Nama seperti yang tampil di layar kunci",
+			"nameTaken": "Seseorang di ruang kerja ini sudah memiliki nama ini.",
+			"role": "Peran",
+			"roleHint": "Perangkat bersama membatasi setiap peran pada pekerjaan rutin. Operator tidak dapat menjadi pemilik atau admin.",
+			"save": "Simpan"
+		},
+		"list": {
+			"add": "Tambah operator",
+			"added": "Ditambahkan {{date}}",
+			"badgeSet": "Lencana terpasang",
+			"description": "Orang tanpa alamat email yang hanya bekerja di perangkat bersama ruang kerja ini. Mereka membuka kunci perangkat dengan PIN yang Anda berikan, dan tidak dapat masuk di tempat lain.",
+			"emptyDescription": "Tambahkan orang yang tidak memiliki alamat email. Mereka mendapatkan PIN untuk perangkat bersama, tidak lebih.",
+			"emptyTitle": "Belum ada operator lantai produksi",
+			"loadError": "Tidak dapat memuat operator lantai produksi.",
+			"noBadge": "Tanpa lencana",
+			"offNote": "Perangkat bersama dinonaktifkan, sehingga operator tidak dapat membuka kunci apa pun sampai Anda mengaktifkannya.",
+			"title": "Operator lantai produksi"
+		},
+		"pin": {
+			"description": "PIN untuk {{name}}.",
+			"done": "Selesai",
+			"label": "PIN",
+			"step1": "Berikan PIN kepada operator secara langsung.",
+			"step2": "Di perangkat bersama, operator memilih namanya atau memindai lencananya, lalu memasukkan PIN.",
+			"title": "PIN operator",
+			"warning": "PIN hanya ditampilkan kali ini saja. Jika hilang, beri operator PIN baru."
+		},
+		"pinConfirm": {
+			"confirm": "Buat PIN baru",
+			"description": "PIN lama tidak berlaku lagi dan setiap perangkat yang sedang dibuka olehnya akan terkunci.",
+			"title": "Beri {{name}} PIN baru?"
+		},
+		"removeConfirm": {
+			"confirm": "Hapus operator",
+			"description": "Operator akan keluar dari ruang kerja dan setiap perangkat yang sedang dibuka olehnya akan terkunci. Tugas, komentar, dan waktunya tetap mencantumkan namanya. Tindakan ini tidak dapat dibatalkan.",
+			"title": "Hapus {{name}}?"
+		},
+		"status": {
+			"active": "Aktif",
+			"deactivated": "Nonaktif"
+		},
+		"toast": {
+			"deactivated": "Operator dinonaktifkan",
+			"error": "Tidak dapat menyimpan perubahan. Coba lagi.",
+			"reactivated": "Operator diaktifkan kembali",
+			"removed": "Operator dihapus",
+			"saved": "Operator disimpan"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "Buat perintah",
+			"report": "Laporkan masalah",
+			"scoreboard": "Papan skor"
+		},
+		"common": {
+			"cancel": "Batal",
+			"delete": "Hapus",
+			"edit": "Ubah",
+			"errorTitle": "Tidak dapat memuat ini",
+			"hours_other": "{{count}} jam",
+			"hoursMinutes": "{{hours}} jam {{minutes}} mnt",
+			"loading": "Memuat data pemeliharaan",
+			"minutes_other": "{{count}} mnt",
+			"no": "Tidak",
+			"noAccess": "Anda tidak memiliki akses ke Pemeliharaan di ruang kerja ini. Minta akses kepada admin.",
+			"none": "Tidak ada",
+			"retry": "Coba lagi",
+			"save": "Simpan",
+			"yes": "Ya",
+			"actionsFor": "Tindakan untuk {{name}}",
+			"activate": "Aktifkan",
+			"clearFilters": "Hapus filter",
+			"deactivate": "Nonaktifkan",
+			"deleteTitle": "Hapus {{name}}?",
+			"noAccessTitle": "Tidak ada akses ke Pemeliharaan"
+		},
+		"detail": {
+			"actualEnd": "Selesai aktual",
+			"actualFailureMode": "Mode kegagalan aktual",
+			"actualStart": "Mulai aktual",
+			"alsoDown": "Juga menghentikan",
+			"asset": "Aset",
+			"assignee": "Penanggung jawab",
+			"backToOrders": "Perintah",
+			"backToPlans": "Rencana preventif",
+			"backToWorkCenters": "Pusat kerja",
+			"closedHint": "Perintah ini sudah ditutup. Hanya waktu aktual dan mode kegagalannya yang dapat diubah sampai tugasnya dibuka kembali.",
+			"delete": "Hapus perintah",
+			"deleted": "Perintah {{number}} dihapus",
+			"deleteDescription": "Detail pemeliharaan akan dihapus. Tugasnya tetap ada di proyek; hapus di sana jika pekerjaannya juga sudah tidak diperlukan. Pusat kerja yang dihentikannya akan beroperasi kembali.",
+			"deleteError": "Tidak dapat menghapus perintah. Coba lagi.",
+			"deleteTitle": "Hapus perintah {{number}}?",
+			"edit": "Ubah",
+			"editActuals": "Ubah aktual",
+			"editActualsTitle": "Ubah waktu aktual",
+			"editDescription": "Judul, penanggung jawab, tenggat, dan status ada di tugas perintah ini.",
+			"editTitle": "Ubah perintah",
+			"fromPlan": "Dari rencana preventif, jatuh tempo {{date}}",
+			"impact": "Dampak",
+			"openTask": "Buka tugas",
+			"orderMissingDescription": "Mungkin sudah dihapus, atau berada di proyek yang tidak dapat Anda lihat.",
+			"orderMissingTitle": "Perintah tidak ditemukan",
+			"planMissingDescription": "Mungkin sudah dihapus, atau berada di proyek yang tidak dapat Anda lihat.",
+			"planMissingTitle": "Rencana tidak ditemukan",
+			"plannedEnd": "Rencana selesai",
+			"plannedStart": "Rencana mulai",
+			"saved": "Perintah disimpan",
+			"saveError": "Tidak dapat menyimpan perintah. Coba lagi.",
+			"severity": "Tingkat keparahan",
+			"source": "Sumber",
+			"status": "Status",
+			"suspectedFailureMode": "Dugaan mode kegagalan",
+			"workCenter": "Pusat kerja",
+			"workCenterMissingDescription": "Mungkin sudah dihapus.",
+			"workCenterMissingTitle": "Pusat kerja tidak ditemukan",
+			"column": "Kolom",
+			"dueDate": "Tenggat",
+			"failure": "Kerusakan",
+			"movedTo": "Dipindahkan ke {{column}}",
+			"progress": "Progres",
+			"properties": "Properti",
+			"statusError": "Status tidak dapat diubah. Coba lagi.",
+			"statusLoadError": "Status perintah tidak dapat dimuat.",
+			"steps": {
+				"cancel": "Batalkan perintah",
+				"complete": "Tandai selesai",
+				"reopen": "Buka kembali",
+				"start": "Mulai pekerjaan"
+			},
+			"times": "Waktu",
+			"description": "Deskripsi",
+			"setDate": "Tetapkan tanggal",
+			"task": "Tugas"
+		},
+		"failureModes": {
+			"add": "Tambah",
+			"deleted": "{{name}} dihapus",
+			"deleteError": "Tidak dapat menghapus mode kegagalan. Coba lagi.",
+			"emptyDescription": "Mode kegagalan mencatat penyebab kerusakan, sehingga KPI dapat menunjukkan apa yang paling sering gagal.",
+			"emptyTitle": "Belum ada mode kegagalan",
+			"inactive": "Nonaktif",
+			"newLabel": "Mode kegagalan baru",
+			"placeholder": "Misalnya: bantalan aus",
+			"saveError": "Tidak dapat menyimpan mode kegagalan. Coba lagi.",
+			"type": "Tipe",
+			"deleteDescription": "Hanya mode kegagalan yang tidak dicatat oleh perintah mana pun yang dapat dihapus. Yang sedang digunakan tetap ada; nonaktifkan saja."
+		},
+		"failureModeType": {
+			"maintenance": "Pemeliharaan",
+			"operations": "Operasional",
+			"other": "Lainnya",
+			"quality": "Mutu"
+		},
+		"frequency": {
+			"daily": "Harian",
+			"monthly": "Bulanan",
+			"quarterly": "Triwulanan",
+			"weekly": "Mingguan",
+			"yearly": "Tahunan"
+		},
+		"impact": {
+			"down": "Berhenti",
+			"impact": "Berjalan dengan dampak",
+			"none": "Tanpa dampak",
+			"planned": "Henti terencana"
+		},
+		"import": {
+			"check": "Periksa file",
+			"description": "Periksa file terlebih dahulu; tidak ada yang disimpan sebelum Anda mengimpor. Baris dicocokkan dengan pusat kerja yang ada berdasarkan nama; semua baris diimpor atau tidak sama sekali.",
+			"done": "Diimpor: {{created}} baru, {{updated}} diperbarui",
+			"error": "Tidak dapat membaca file. Coba lagi.",
+			"file": "File CSV",
+			"preview": "Siap: {{created}} baru, {{updated}} diperbarui.",
+			"problems": "Perbaiki baris berikut dan periksa lagi:",
+			"row": "Baris {{row}}: {{message}}",
+			"run": "Impor",
+			"title": "Impor pusat kerja",
+			"tooBig": "Ukuran file lebih dari 1 MB.",
+			"columns": "Kolom: {{columns}}. Pisahkan beberapa proses dengan |.",
+			"ignoredColumns": "Kolom berikut tidak cocok dengan apa pun dan tidak akan diimpor: {{columns}}.",
+			"ignoredTitle": "Beberapa kolom akan dilewati"
+		},
+		"kpis": {
+			"downNow": "Pusat kerja berhenti",
+			"dueSoon": "Jatuh tempo minggu ini",
+			"dueToday": "Jatuh tempo hari ini",
+			"failureModes": "Mode kegagalan",
+			"failures": "Kegagalan",
+			"footnote": "Waktu henti menghitung lamanya perintah bertanda Berhenti membuat pusat kerja tidak berjalan; perintah yang tumpang tindih dihitung sekali. Waktu perbaikan dihitung dari saat pekerjaan dimulai (atau perintah diajukan) hingga selesai. Rata-rata waktu antarkegagalan memerlukan jam produksi dan belum ditampilkan.",
+			"from": "Dari",
+			"mttr": "Rata-rata waktu perbaikan",
+			"noFailureModes": "Tidak ada mode kegagalan yang tercatat pada periode ini.",
+			"noFailures": "Tidak ada kegagalan pada periode ini.",
+			"openOrders": "Perintah terbuka",
+			"overdue": "Terlambat",
+			"period": "{{from}} sampai {{to}}",
+			"periodColumn": "Periode",
+			"previous": "Sebelumnya: {{value}}",
+			"repairs": "Perbaikan",
+			"to": "Sampai",
+			"trend": "Kegagalan dari waktu ke waktu",
+			"worstAssets": "Kegagalan terbanyak per aset",
+			"worstWorkCenters": "Kegagalan terbanyak per pusat kerja",
+			"allWorkCenters": "Semua pusat kerja",
+			"downtime": "Waktu henti",
+			"noDowntime": "Tidak ada waktu henti pada periode ini.",
+			"worstDowntime": "Waktu henti terbanyak per pusat kerja"
+		},
+		"orderForm": {
+			"asset": "Aset",
+			"chooseProject": "Pilih proyek",
+			"description": "Membuat tugas di proyek yang Anda pilih, beserta detail pemeliharaannya.",
+			"details": "Detail",
+			"downNeedsTarget": "Pilih pusat kerja atau aset yang berhenti.",
+			"impact": "Dampak",
+			"pickProject": "Pilih proyek tempat perintah ini dimasukkan.",
+			"priority": "Prioritas",
+			"priorityAuto": "Otomatis (mendesak jika berhenti)",
+			"project": "Proyek",
+			"raised": "Perintah {{number}} dibuat",
+			"saveError": "Tidak dapat membuat perintah. Coba lagi.",
+			"submit": "Buat perintah",
+			"suspectedFailureMode": "Dugaan mode kegagalan",
+			"title": "Buat perintah pemeliharaan",
+			"what": "Apa masalahnya?",
+			"whatPlaceholder": "Misalnya: kebocoran hidrolik pada mesin press",
+			"workCenter": "Pusat kerja"
+		},
+		"orders": {
+			"anySource": "Semua sumber",
+			"emptyDescription": "Buat perintah saat ada yang perlu diperbaiki, atau biarkan rencana preventif membuatnya.",
+			"emptyTitle": "Tidak ada perintah terbuka",
+			"filterActive": "Aktif",
+			"filterAll": "Semua",
+			"filterClosed": "Ditutup",
+			"fromFloor": "Dari lantai produksi",
+			"noMatchDescription": "Coba pencarian atau filter lain.",
+			"noMatchTitle": "Tidak ada perintah yang cocok",
+			"search": "Cari perintah",
+			"sourceFilter": "Sumber",
+			"statusFilter": "Status",
+			"truncated": "Hanya menampilkan perintah terbaru. Persempit pencarian untuk melihat yang lebih lama.",
+			"unassigned": "Belum ditugaskan",
+			"mine": "Ditugaskan kepada saya",
+			"overdue": "Terlambat"
+		},
+		"permissions": {
+			"maintenance": "Pemeliharaan",
+			"workCenter": "Pemeliharaan: pusat kerja"
+		},
+		"planForm": {
+			"addTitle": "Tambahkan rencana preventif",
+			"assignee": "Penanggung jawab",
+			"checklist": "Daftar periksa inspeksi",
+			"created": "Rencana dibuat",
+			"description": "Membuat satu perintah per tanggal jatuh tempo di proyek yang Anda pilih, tidak pernah dua kali untuk tanggal yang sama.",
+			"editTitle": "Ubah rencana preventif",
+			"estimatedMinutes": "Perkiraan menit",
+			"frequency": "Berulang",
+			"interval": "Setiap",
+			"leadDays": "Hari tenggang awal",
+			"name": "Nama",
+			"namePlaceholder": "Misalnya: lumasi bantalan mesin press",
+			"offlineNeedsDuration": "Tambahkan perkiraan menit untuk menghentikan pusat kerja.",
+			"parts": "Suku cadang",
+			"partsPlaceholder": "Satu suku cadang per baris",
+			"pickProject": "Pilih proyek tempat perintah dimasukkan.",
+			"procedure": "Prosedur",
+			"project": "Proyek",
+			"saved": "Rencana disimpan",
+			"saveError": "Tidak dapat menyimpan rencana. Coba lagi.",
+			"skipNonWorkingDays": "Geser dari hari nonkerja",
+			"startDate": "Tanggal jatuh tempo pertama",
+			"startHint": "Kosongkan tanggal jatuh tempo pertama untuk memulai satu interval dari hari ini. Hari tenggang awal membuat perintah sekian hari lebih awal.",
+			"takesOffline": "Menghentikan pusat kerja",
+			"weekdays": "Pada hari-hari ini",
+			"nextDueDate": "Tanggal jatuh tempo berikutnya",
+			"nextDueHint": "Mengubahnya akan menggeser jadwal; tanggal berikutnya mengikuti tanggal ini."
+		},
+		"plans": {
+			"activeFilter": "Tampilkan",
+			"add": "Tambah rencana",
+			"deleted": "{{name}} dihapus",
+			"deleteDescription": "Rencana tidak lagi membuat perintah. Perintah yang sudah dibuat tetap ada.",
+			"deleteError": "Tidak dapat menghapus rencana. Coba lagi.",
+			"deleteTitle": "Hapus {{name}}?",
+			"emptyDescription": "Rencana membuat perintah pemeliharaan sesuai jadwal, sekali per tanggal jatuh tempo, sehingga perawatan rutin tidak pernah terlewat.",
+			"emptyTitle": "Belum ada rencana preventif",
+			"everyDays_other": "Setiap {{count}} hari",
+			"everyMonths_other": "Setiap {{count}} bulan",
+			"everyQuarters_other": "Setiap {{count}} triwulan",
+			"everyWeeks_other": "Setiap {{count}} minggu",
+			"everyYears_other": "Setiap {{count}} tahun",
+			"filterActive": "Aktif",
+			"filterPaused": "Dijeda",
+			"generated_other": "{{count}} perintah dibuat",
+			"generateError": "Tidak dapat membuat perintah. Coba lagi.",
+			"generateNow": "Buat perintah yang jatuh tempo sekarang",
+			"next": "Perintah berikutnya jatuh tempo",
+			"nextDue": "Berikutnya: {{date}}",
+			"noOrdersYet": "Belum ada perintah.",
+			"noProject": "Tanpa proyek",
+			"nothingDue": "Belum ada yang jatuh tempo",
+			"pause": "Jeda",
+			"paused": "Dijeda",
+			"pausedToast": "Rencana dijeda",
+			"recentOrders": "Perintah dari rencana ini",
+			"resume": "Lanjutkan",
+			"resumed": "Rencana dilanjutkan. Jadwal yang terlewat selama dijeda dilewati.",
+			"dueOn": "Jatuh tempo {{date}}",
+			"filterAllPlans": "Semua rencana",
+			"noMatchTitle": "Tidak ada rencana yang cocok",
+			"noProcedure": "Belum ada prosedur yang ditulis.",
+			"search": "Cari rencana"
+		},
+		"priority": {
+			"high": "Tinggi",
+			"low": "Rendah",
+			"medium": "Sedang",
+			"none": "Tanpa prioritas",
+			"urgent": "Mendesak"
+		},
+		"processes": {
+			"add": "Tambah proses",
+			"addTitle": "Tambahkan proses",
+			"bySupplier": "Oleh pemasok",
+			"deleted": "{{name}} dihapus",
+			"deleteError": "Tidak dapat menghapus proses. Coba lagi.",
+			"editTitle": "Ubah proses",
+			"emptyDescription": "Proses menjelaskan jenis pekerjaan yang dapat dijalankan oleh pusat kerja Anda.",
+			"emptyTitle": "Belum ada proses",
+			"formDescription": "Jenis pekerjaan, dan pusat kerja yang dapat melakukannya.",
+			"inactive": "Nonaktif",
+			"name": "Nama",
+			"noWorkCenters": "Belum ada pusat kerja aktif.",
+			"outsideHint": "Proses eksternal dikerjakan oleh pemasok dan tidak berjalan di pusat kerja mana pun.",
+			"saved": "Proses disimpan",
+			"saveError": "Tidak dapat menyimpan proses. Coba lagi.",
+			"type": "Tipe",
+			"workCenterCount_other": "{{count}} pusat kerja",
+			"workCenters": "Pusat kerja yang menjalankannya",
+			"deleteDescription": "Pusat kerja yang menjalankannya akan kehilangan proses ini dari daftarnya. Tindakan ini tidak dapat dibatalkan."
+		},
+		"processType": {
+			"assembly": "Perakitan",
+			"inspection": "Inspeksi",
+			"outside": "Eksternal (pemasok)",
+			"process": "Proses"
+		},
+		"request": {
+			"another": "Laporkan yang lain",
+			"downNo": "Tidak, masih berjalan",
+			"downYes": "Ya, berhenti",
+			"error": "Tidak dapat mengirim laporan. Coba lagi.",
+			"isDown": "Apakah sudah berhenti?",
+			"noAccessDescription": "Minta izin kepada admin untuk membuat perintah pemeliharaan.",
+			"noAccessTitle": "Anda tidak dapat melaporkan masalah di sini",
+			"offDescription": "Admin dapat mengaktifkannya dengan memilih proyek di pengaturan Pemeliharaan.",
+			"offTitle": "Laporan lantai produksi dinonaktifkan",
+			"send": "Kirim laporan",
+			"sentDescription": "Tim pemeliharaan sudah menerima laporan Anda.",
+			"sentDown": "Tim pemeliharaan sudah menerima laporan Anda, dan pusat kerja ditandai berhenti.",
+			"sentTitle": "Dilaporkan sebagai {{number}}",
+			"title": "Laporkan masalah",
+			"view": "Lihat perintah",
+			"what": "Apa masalahnya?",
+			"where": "Di mana?",
+			"intro": "Beri tahu tim pemeliharaan apa masalahnya. Mereka akan langsung melihatnya.",
+			"optional": "Detail opsional"
+		},
+		"scoreboard": {
+			"alert": "Perlu perhatian",
+			"downSince": "Berhenti sejak {{time}}",
+			"emptyDescription": "Tambahkan pusat kerja aktif untuk melihatnya di sini.",
+			"emptyTitle": "Tidak ada pusat kerja untuk ditampilkan",
+			"good": "Sesuai rencana",
+			"lastDone": "Terakhir selesai: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Belum ada yang selesai",
+			"title": "Papan skor pemeliharaan",
+			"unplanned": "Kerusakan, 30 hari",
+			"updated": "Diperbarui {{time}}",
+			"exitFullScreen": "Keluar dari layar penuh",
+			"fullScreen": "Layar penuh",
+			"lastDoneNoName": "Terakhir selesai: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "Proyek untuk laporan lantai produksi",
+			"requestProjectHint": "Masalah yang dilaporkan dari lantai produksi menjadi perintah di proyek ini. Pilih tidak ada untuk menonaktifkan laporan lantai produksi.",
+			"requestsOff": "Laporan lantai produksi dinonaktifkan",
+			"requestsOffOption": "Tidak ada (laporan lantai produksi nonaktif)",
+			"requestsOn": "Laporan lantai produksi masuk ke proyek ini",
+			"saveError": "Tidak dapat menyimpan pengaturan. Coba lagi.",
+			"floorLinkHint": "Bagikan halaman ini kepada orang-orang di lantai produksi:",
+			"floorReports": "Laporan lantai produksi",
+			"floorReportsOff": "Nonaktif",
+			"floorReportsOn": "Aktif"
+		},
+		"severity": {
+			"oem_required": "Perlu pabrikan",
+			"operator_performed": "Dapat diperbaiki operator",
+			"preventive": "Preventif",
+			"support_required": "Perlu tim pemeliharaan"
+		},
+		"source": {
+			"quality": "Dari mutu",
+			"reactive": "Reaktif",
+			"scheduled": "Preventif"
+		},
+		"status": {
+			"assigned": "Ditugaskan",
+			"cancelled": "Dibatalkan",
+			"completed": "Selesai",
+			"in_progress": "Sedang dikerjakan",
+			"open": "Terbuka"
+		},
+		"summary": {
+			"mttr": "Rata-rata waktu perbaikan (90 hari)",
+			"next": "Perintah preventif berikutnya",
+			"noOpenOrders": "Tidak ada perintah terbuka.",
+			"openOrders": "Perintah terbuka",
+			"loadError": "Data pemeliharaan untuk aset ini tidak dapat dimuat.",
+			"title": "Pemeliharaan",
+			"closedOrders": "Perintah yang baru ditutup",
+			"downtime": "Waktu henti (90 hari)"
+		},
+		"tabs": {
+			"failureModes": "Mode kegagalan",
+			"kpis": "KPI",
+			"orders": "Perintah",
+			"plans": "Rencana preventif",
+			"processes": "Proses",
+			"settings": "Pengaturan",
+			"workCenters": "Pusat kerja",
+			"label": "Bagian pemeliharaan"
+		},
+		"timeUnit": {
+			"hours": "Jam",
+			"minutes": "Menit"
+		},
+		"title": "Pemeliharaan",
+		"workCenters": {
+			"activated": "{{name}} aktif kembali",
+			"activeFilter": "Tampilkan",
+			"add": "Tambah pusat kerja",
+			"added": "Pusat kerja ditambahkan",
+			"addTitle": "Tambahkan pusat kerja",
+			"alwaysOn": "Beroperasi 24 jam",
+			"alwaysOnBadge": "24 jam",
+			"deactivated": "{{name}} dinonaktifkan",
+			"deleted": "{{name}} dihapus",
+			"deleteError": "Tidak dapat menghapus pusat kerja. Coba lagi.",
+			"department": "Departemen",
+			"down": "Berhenti",
+			"editTitle": "Ubah pusat kerja",
+			"emptyDescription": "Tambahkan mesin dan sel tempat pekerjaan berjalan, atau impor dari file CSV.",
+			"emptyTitle": "Belum ada pusat kerja",
+			"export": "Ekspor CSV",
+			"exportError": "Tidak dapat mengekspor pusat kerja. Coba lagi.",
+			"filterActive": "Aktif",
+			"filterAll": "Semua",
+			"filterInactive": "Nonaktif",
+			"formDescription": "Tempat pekerjaan berjalan: mesin, sel, atau lini. Tarif disimpan di Kalkulasi biaya.",
+			"import": "Impor CSV",
+			"inactive": "Nonaktif",
+			"inUse": "{{name}} masih digunakan",
+			"inUseDescription": "Digunakan oleh {{references}}. Nonaktifkan saja.",
+			"machine": "Mesin (aset)",
+			"machineHint": "Aset yang diwakili pusat kerja ini. Satu pusat kerja per aset.",
+			"name": "Nama",
+			"noMatchDescription": "Coba pencarian atau filter lain.",
+			"noMatchTitle": "Tidak ada pusat kerja yang cocok",
+			"noProcesses": "Belum ada proses. Tambahkan di tab Proses.",
+			"notes": "Catatan",
+			"processes": "Proses yang dapat dijalankan",
+			"refOrders_other": "{{count}} perintah",
+			"refPlans_other": "{{count}} rencana",
+			"refProcesses_other": "{{count}} proses",
+			"saved": "Pusat kerja disimpan",
+			"saveError": "Tidak dapat menyimpan pusat kerja. Coba lagi.",
+			"search": "Cari pusat kerja",
+			"timeUnit": "Satuan waktu bawaan",
+			"up": "Beroperasi",
+			"deleteDescription": "Hanya pusat kerja yang tidak digunakan oleh perintah atau rencana mana pun yang dapat dihapus. Yang sedang digunakan tetap ada; nonaktifkan saja.",
+			"refRoutings_other": "{{count}} rute operasi"
+		},
+		"task": {
+			"loadError": "Perintah pemeliharaan tidak dapat dimuat.",
+			"title": "Perintah pemeliharaan"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "Membuat perintah pemeliharaan",
+				"orderDeleted": "Menghapus perintah pemeliharaan",
+				"orderStatusChanged": "Mengubah status perintah pemeliharaan",
+				"orderUpdated": "Mengubah perintah pemeliharaan"
+			},
+			"categories": {
+				"maintenance": "Pemeliharaan"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "Komunikasi",
+			"containment": "Penahanan",
+			"correction": "Koreksi",
+			"corrective": "Tindakan korektif",
+			"preventive": "Tindakan preventif",
+			"root_cause": "Akar penyebab",
+			"verification": "Verifikasi"
+		},
+		"actions": {
+			"add": "Tambah tindakan",
+			"done": "Selesai",
+			"due": "Jatuh tempo {{date}}",
+			"empty": "Belum ada tindakan. Tambahkan penahanan terlebih dahulu, lalu koreksi, akar penyebab, dan tindakan korektif.",
+			"kind": "Jenis",
+			"kindAll": "Semua jenis",
+			"kindFilter": "Jenis",
+			"kindOf": "Jenis {{title}}",
+			"listEmptyDescription": "Tindakan adalah subtugas dari tugas NCR, dengan jenis penahanan, koreksi, korektif, atau preventif.",
+			"listEmptyTitle": "Tidak ada tindakan di sini",
+			"newTitle": "Tindakan baru",
+			"open": "Terbuka",
+			"remove": "Hapus {{title}} dari tindakan",
+			"stateDone": "Selesai",
+			"stateFilter": "Status",
+			"stateOpen": "Terbuka",
+			"title": "Tindakan",
+			"titlePlaceholder": "Apa yang perlu dilakukan",
+			"overdue": "Terlambat sejak {{date}}",
+			"stateAll": "Semua tindakan",
+			"assigneeAll": "Semua penanggung jawab",
+			"assigneeFilter": "Penanggung jawab",
+			"assigneeMe": "Ditugaskan kepada saya",
+			"cancelled": "Dibatalkan",
+			"noOwner": "Tanpa penanggung jawab"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "Mencatat kalibrasi alat ukur",
+				"dispositionSet": "Menetapkan disposisi pada NCR",
+				"inspectionAmended": "Mengoreksi inspeksi yang sudah selesai",
+				"inspectionCompleted": "Menyelesaikan inspeksi",
+				"issueClosed": "Menutup NCR",
+				"issueCreated": "Membuka NCR",
+				"issueDeleted": "Menghapus NCR",
+				"issueReopened": "Membuka kembali NCR",
+				"settingsChanged": "Mengubah pengaturan Mutu"
+			},
+			"categories": {
+				"inspection": "Inspeksi",
+				"quality": "Mutu"
+			}
+		},
+		"calibration": {
+			"addReading": "Tambah pembacaan",
+			"asFound": "Saat ditemukan",
+			"asLeft": "Saat diserahkan",
+			"dateInvalid": "Masukkan tanggal dan waktu yang valid.",
+			"description": "Catatan disimpan apa adanya. Untuk mengoreksinya, catat yang baru.",
+			"humidity": "Kelembapan (%)",
+			"lab": "Laboratorium eksternal",
+			"labPlaceholder": "Kosongkan jika Anda sendiri yang mengkalibrasi",
+			"nominal": "Nominal",
+			"note": "Catatan",
+			"numberInvalid": "Pembacaan, suhu, dan kelembapan harus berupa angka.",
+			"point": "Titik",
+			"readings": "Pembacaan",
+			"result": "Hasil",
+			"save": "Catat",
+			"standard": "Standar yang digunakan",
+			"temperature": "Suhu (°C)",
+			"title": "Catat kalibrasi",
+			"unit": "Satuan",
+			"when": "Dikalibrasi pada",
+			"readingNumber": "Pembacaan {{number}}",
+			"removeReadingNumber": "Hapus pembacaan {{number}}"
+		},
+		"calibrationResult": {
+			"fail": "Gagal",
+			"pass": "Lulus"
+		},
+		"close": {
+			"beforeClosing": "Sebelum menutup",
+			"blocks": "Wajib sebelum menutup.",
+			"noLines": "Tidak ada material terdampak yang tercatat.",
+			"noVerification": "Ruang kerja ini memerlukan tindakan verifikasi yang selesai sebelum NCR ditutup.",
+			"openActions": "Beberapa tindakan masih terbuka.",
+			"openVerification": "Tindakan verifikasi belum selesai.",
+			"pendingLines": "Setiap baris material terdampak memerlukan disposisi.",
+			"warns": "Anda tetap dapat menutup setelah konfirmasi."
+		},
+		"containment": {
+			"contained": "Tertahan",
+			"not_needed": "Tanpa penahanan",
+			"uncontained": "Belum tertahan"
+		},
+		"dashboard": {
+			"age0to7": "Hingga 7 hari",
+			"age31to90": "31 hingga 90 hari",
+			"age8to30": "8 hingga 30 hari",
+			"age90plus": "Lebih dari 90 hari",
+			"ageing": "NCR terbuka menurut usia",
+			"bySeverity": "NCR terbuka menurut tingkat keparahan",
+			"bySource": "NCR terbuka menurut sumber",
+			"byType": "NCR terbuka menurut tipe",
+			"closed": "Ditutup",
+			"closed30": "Ditutup dalam 30 hari",
+			"daysToClose": "Rata-rata hari hingga ditutup",
+			"emptyDescription": "Angka akan muncul di sini setelah NCR dibuka.",
+			"emptyTitle": "Belum ada NCR",
+			"gauges": "Alat ukur menurut status",
+			"inspectionFailRate": "Inspeksi gagal (30 hari)",
+			"none": "Belum ada apa pun di sini.",
+			"open": "NCR terbuka",
+			"opened": "Dibuka",
+			"weekly": "Dibuka dan ditutup per minggu",
+			"count": "Jumlah NCR",
+			"inspectionsDetail": "{{failed}} dari {{completed}} gagal",
+			"weekOf": "Minggu {{date}}",
+			"overdueActions": "Tindakan terlambat",
+			"uncontained": "Belum tertahan"
+		},
+		"disposition": {
+			"concession": "Konsesi",
+			"pending": "Belum diputuskan",
+			"repair": "Perbaikan",
+			"return_to_customer": "Kembalikan ke pelanggan",
+			"return_to_supplier": "Kembalikan ke pemasok",
+			"rework": "Pengerjaan ulang",
+			"scrap": "Afkir",
+			"use_as_is": "Gunakan apa adanya"
+		},
+		"fields": {
+			"noType": "Tanpa tipe",
+			"quantity": "Kuantitas terdampak",
+			"severity": "Tingkat keparahan",
+			"source": "Sumber",
+			"title": "Detail NCR",
+			"type": "Tipe",
+			"containment": "Penahanan",
+			"openTask": "Buka tugas NCR",
+			"task": "Tugas",
+			"assignees": "Penanggung jawab",
+			"dueDate": "Tenggat",
+			"noDate": "Tanpa tanggal",
+			"priority": "Prioritas",
+			"status": "Status tugas"
+		},
+		"form": {
+			"create": "Buka NCR",
+			"description": "Detail",
+			"newDescription": "Membuka tugas di proyek yang Anda pilih dan melampirkan NCR ke tugas tersebut.",
+			"newTitle": "NCR baru",
+			"onTaskDescription": "Melampirkan NCR ke tugas ini.",
+			"project": "Proyek",
+			"projectPlaceholder": "Pilih proyek",
+			"quantityInvalid": "Masukkan kuantitas nol atau lebih.",
+			"title": "Apa yang salah",
+			"titlePlaceholder": "Misalnya: Diameter lubang di luar toleransi pada lot 2417",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Material terdampak (opsional)",
+			"more": "Tindakan yang diperlukan",
+			"moreHint": "Membuka subtugas untuk masing-masing. Anda dapat menambahkan lagi nanti."
+		},
+		"gauge": {
+			"back": "Semua alat ukur",
+			"intervalInvalid": "Masukkan jumlah hari berupa bilangan bulat dari 1 hingga 3650.",
+			"lastCalibrated": "Terakhir dikalibrasi {{date}}",
+			"make": "Jadikan alat ukur",
+			"neverCalibrated": "Belum pernah dikalibrasi",
+			"noRecords": "Belum ada kalibrasi yang tercatat.",
+			"notGaugeDescription": "Aset ini belum melacak kalibrasi, atau Anda tidak dapat melihatnya.",
+			"notGaugeTitle": "Bukan alat ukur",
+			"record": "Catat kalibrasi",
+			"records": "Catatan kalibrasi",
+			"remove": "Berhenti melacak kalibrasi",
+			"removeDescription": "Aset tetap ada dan menyimpan catatan kalibrasinya. Menjadikannya alat ukur lagi akan mengembalikan catatan tersebut.",
+			"removeTitle": "Berhenti melacak {{number}}?",
+			"role": "Peran",
+			"settings": "Pengaturan alat ukur",
+			"standardUsed": "Standar: {{standard}}",
+			"asset": "Aset",
+			"days": "hari",
+			"humidityValue": "Kelembapan {{value}}%",
+			"intervalShort": "Interval",
+			"lastCalibratedLabel": "Terakhir dikalibrasi",
+			"nextDue": "Jatuh tempo berikutnya",
+			"noOwner": "Tanpa pemilik",
+			"openAsset": "Buka di Aset dan lokasi",
+			"ownerLabel": "Pemilik",
+			"removeConfirm": "Berhenti melacak",
+			"status": "Status",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "Tugas kalibrasi",
+			"files": "Sertifikat dan file",
+			"location": "Lokasi",
+			"retiredDescription": "Alat ini tidak dapat digunakan untuk inspeksi. Aktifkan kembali dari halamannya di Aset dan lokasi.",
+			"retiredTitle": "Alat ukur ini sudah dipensiunkan"
+		},
+		"gaugeGate": {
+			"block": "Blokir pengukuran",
+			"warn": "Peringatkan dan minta konfirmasi"
+		},
+		"gaugeRole": {
+			"master": "Standar induk",
+			"working": "Alat ukur kerja"
+		},
+		"gauges": {
+			"add": "Tambah alat ukur",
+			"addDescription": "Pilih aset dari Aset dan lokasi. Aset tetap memakai nama dan kodenya serta mendapatkan nomor alat ukur.",
+			"addTitle": "Tambahkan alat ukur",
+			"asset": "Aset",
+			"assetPlaceholder": "Pilih aset",
+			"dueOn": "Jatuh tempo {{date}}",
+			"emptyDescription": "Jadikan instrumen ukur dari Aset dan lokasi sebagai alat ukur untuk melacak kalibrasinya.",
+			"emptyFilteredDescription": "Coba status atau pencarian lain.",
+			"emptyFilteredTitle": "Tidak ada alat ukur yang cocok",
+			"emptyTitle": "Belum ada alat ukur",
+			"noDueDate": "Tanpa tanggal jatuh tempo",
+			"search": "Cari alat ukur",
+			"statusFilter": "Status kalibrasi",
+			"noAssets": "Belum ada aset untuk dipilih.",
+			"openAssets": "Tambahkan di Aset dan lokasi",
+			"statusAll": "Semua status",
+			"intervalDays": "Kalibrasi setiap (hari)",
+			"inUse": "Digunakan",
+			"ownerHint": "Menerima tugas kalibrasi dan pengingat.",
+			"retired": "Dipensiunkan ({{count}})",
+			"retiredBadge": "Dipensiunkan",
+			"useFilter": "Digunakan atau dipensiunkan"
+		},
+		"gaugeStatus": {
+			"due_soon": "Segera jatuh tempo",
+			"failed": "Gagal",
+			"in_calibration": "Terkalibrasi",
+			"overdue": "Terlambat",
+			"pending": "Belum pernah dikalibrasi"
+		},
+		"issue": {
+			"back": "Semua NCR",
+			"close": "Tutup NCR",
+			"closed": "Ditutup",
+			"closedBy": "Ditutup oleh {{name}} pada {{date}}",
+			"deleteDescription": "Catatan NCR dihapus; tugasnya tetap ada. Ini hanya dapat dilakukan selama belum ada keputusan dan tidak ada tautan atau tindakan. Nomornya tidak akan digunakan lagi.",
+			"deleteTitle": "Hapus {{number}}?",
+			"notFoundDescription": "NCR telah dihapus, atau termasuk dalam proyek yang tidak dapat Anda lihat.",
+			"notFoundTitle": "NCR tidak ditemukan",
+			"open": "Terbuka",
+			"openedBy": "Dibuka oleh {{name}} pada {{date}}",
+			"reopen": "Buka kembali",
+			"deleteAction": "Hapus NCR",
+			"descriptionTitle": "Apa yang terjadi"
+		},
+		"issues": {
+			"emptyDescription": "Laporan ketidaksesuaian mencatat masalah pada suku cadang, produk, atau proses, serta keputusan yang diambil.",
+			"emptyFilteredDescription": "Coba filter atau kata pencarian lain.",
+			"emptyFilteredTitle": "Tidak ada NCR yang cocok",
+			"emptyTitle": "Belum ada NCR",
+			"loadMore": "Tampilkan lebih banyak",
+			"new": "NCR baru",
+			"pendingLines_other": "{{count}} baris belum diputuskan",
+			"search": "Cari NCR berdasarkan nomor atau judul",
+			"severityAll": "Semua tingkat keparahan",
+			"severityFilter": "Tingkat keparahan",
+			"statusClosed": "Ditutup",
+			"statusFilter": "Status",
+			"statusOpen": "Terbuka",
+			"statusAll": "Semua NCR",
+			"containmentAll": "Semua penahanan",
+			"containmentFilter": "Penahanan",
+			"dueOn": "Jatuh tempo {{date}}",
+			"lateSince": "Terlambat sejak {{date}}",
+			"projectAll": "Semua proyek",
+			"projectFilter": "Proyek",
+			"sourceAll": "Semua sumber",
+			"sourceFilter": "Sumber",
+			"typeAll": "Semua tipe",
+			"typeFilter": "Tipe"
+		},
+		"lines": {
+			"add": "Tambah",
+			"decidedBy": "Diputuskan oleh {{name}} pada {{date}}",
+			"description": "Apa yang terdampak",
+			"descriptionPlaceholder": "Suku cadang, gambar teknik, atau batch",
+			"disposition": "Disposisi {{line}}",
+			"empty": "Belum ada material terdampak.",
+			"lot": "Lot atau nomor seri",
+			"lotValue": "Lot {{lot}}",
+			"quantity": "Kuantitas",
+			"quantityValue": "Kuantitas {{quantity}}",
+			"remove": "Hapus {{line}}",
+			"title": "Material terdampak",
+			"addAction": "Tambah material",
+			"addTitle": "Tambah material terdampak",
+			"changeItem": "Ganti barang",
+			"chooseItem": "Pilih barang",
+			"clearItem": "Kosongkan barang",
+			"edit": "Ubah {{line}}",
+			"editTitle": "Ubah material terdampak",
+			"note": "Catatan",
+			"notePlaceholder": "Lokasinya, atau alasan keputusan ini",
+			"openItem": "Buka barang {{item}}",
+			"save": "Simpan"
+		},
+		"links": {
+			"add": "Tautkan",
+			"asset": "Aset",
+			"empty": "Belum ditautkan ke apa pun.",
+			"hidden": "Sesuatu yang tidak dapat Anda lihat",
+			"missing": "Tidak tersedia lagi",
+			"project": "Proyek",
+			"referenceKind": "Jenis referensi",
+			"referencePlaceholder": "Nomor atau nama",
+			"referenceText": "Referensi",
+			"remove": "Hapus tautan ke {{target}}",
+			"targetType": "Tautkan ke",
+			"title": "Tautan",
+			"addAction": "Tambah tautan",
+			"addTitle": "Tambahkan tautan"
+		},
+		"linkTarget": {
+			"asset": "Aset",
+			"inspection_run": "Inspeksi",
+			"project": "Proyek",
+			"reference": "Referensi"
+		},
+		"noAccess": {
+			"description": "Peran Anda tidak mencakup NCR atau alat ukur. Hubungi admin ruang kerja jika Anda membutuhkannya.",
+			"title": "Tidak ada akses Mutu"
+		},
+		"permissions": {
+			"gauge": "Mutu: alat ukur",
+			"qualityIssue": "Mutu: NCR"
+		},
+		"referenceKind": {
+			"customer": "Pelanggan",
+			"item": "Barang",
+			"lot": "Lot",
+			"other": "Lainnya",
+			"po_line": "Baris pesanan pembelian",
+			"receipt_line": "Baris penerimaan",
+			"so_line": "Baris pesanan penjualan",
+			"supplier": "Pemasok",
+			"work_order_operation": "Operasi perintah kerja"
+		},
+		"reopen": {
+			"description": "Tugas NCR kembali ke kolom terbuka. Sebutkan alasannya; alasan tersebut tetap tercatat di riwayat.",
+			"lockedHint": "Tugas NCR terkunci. Membukanya kembali juga memerlukan izin untuk membuka kembali tugas yang terkunci.",
+			"reason": "Alasan",
+			"title": "Buka kembali NCR"
+		},
+		"settings": {
+			"calibrationProject": "Tugas kalibrasi masuk ke",
+			"calibrationProjectHint": "Saat alat ukur segera jatuh tempo, tugas kalibrasi dibuka di proyek ini.",
+			"dueSoonDays": "Segera jatuh tempo (hari sebelumnya)",
+			"dueSoonHint": "Alat ukur ditandai segera jatuh tempo, dan mendapatkan tugas kalibrasinya, sekian hari sebelum tanggal jatuh temponya.",
+			"dueSoonInvalid": "Masukkan jumlah hari berupa bilangan bulat dari 0 hingga 365.",
+			"gaugeGate": "Alat ukur di luar kalibrasi",
+			"gaugeGateHint": "Apa yang terjadi saat jawaban inspeksi menyebut alat ukur yang terlambat, gagal, atau belum pernah dikalibrasi.",
+			"noCalibrationProject": "Tanpa tugas kalibrasi",
+			"requireVerification": "Wajibkan verifikasi sebelum menutup",
+			"requireVerificationHint": "NCR hanya dapat ditutup setelah memiliki tindakan verifikasi yang selesai.",
+			"calibrationSection": "Alat ukur dan kalibrasi",
+			"calibrationSectionDescription": "Kapan alat ukur dianggap jatuh tempo, ke mana tugas kalibrasinya dibuat, dan apa yang terjadi bila inspeksi menggunakan alat ukur yang belum dikalibrasi.",
+			"ncrSection": "NCR",
+			"ncrSectionDescription": "Hal yang diperlukan NCR sebelum dapat ditutup."
+		},
+		"severity": {
+			"critical": "Kritis",
+			"major": "Mayor",
+			"minor": "Minor"
+		},
+		"someone": "seseorang",
+		"source": {
+			"customer": "Pelanggan",
+			"internal": "Internal",
+			"supplier": "Pemasok"
+		},
+		"states": {
+			"loadError": "Ini tidak dapat dimuat.",
+			"loading": "Memuat",
+			"retry": "Coba lagi"
+		},
+		"tabs": {
+			"actions": "Tindakan",
+			"dashboard": "Dasbor",
+			"gauges": "Alat ukur",
+			"issues": "NCR",
+			"settings": "Pengaturan"
+		},
+		"task": {
+			"closedIssue": "{{number}} (ditutup)",
+			"loadError": "NCR tidak dapat dimuat.",
+			"open": "Buka NCR",
+			"openIssue": "{{number}} (terbuka)",
+			"title": "NCR"
+		},
+		"title": "Mutu",
+		"toast": {
+			"calibrationRecorded": "Kalibrasi dicatat",
+			"closed": "NCR ditutup",
+			"closeError": "NCR tidak dapat ditutup.",
+			"deleted": "NCR dihapus",
+			"gaugeCreated": "Alat ukur ditambahkan",
+			"gaugeRemoved": "Pelacakan kalibrasi dihentikan",
+			"issueCreated": "{{number}} dibuka",
+			"reopened": "NCR dibuka kembali",
+			"saveError": "Perubahan tersebut tidak dapat disimpan.",
+			"settingsSaved": "Pengaturan disimpan"
+		},
+		"types": {
+			"add": "Tambah tipe",
+			"archive": "Arsipkan",
+			"archived": "Diarsipkan",
+			"description": "Kelompokkan NCR untuk dasbor, misalnya Dimensi, Kosmetik, atau Dokumentasi. Tipe yang diarsipkan tetap ada pada NCR-nya.",
+			"empty": "Belum ada tipe.",
+			"name": "Nama tipe",
+			"namePlaceholder": "Tipe baru",
+			"restore": "Pulihkan",
+			"title": "Tipe NCR",
+			"used_other": "{{count}} NCR",
+			"archiveNamed": "Arsipkan {{name}}",
+			"restoreNamed": "Pulihkan {{name}}"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "Inspeksi yang selesai, dikoreksi, dan gagal",
+				"label": "Inspeksi"
+			},
+			"quality": {
+				"description": "NCR, disposisi, dan kalibrasi alat ukur",
+				"label": "Mutu"
+			}
+		},
+		"history": {
+			"actionAdded": "menambahkan tindakan",
+			"actionRemoved": "menghapus tindakan",
+			"actionUpdated": "mengubah tindakan",
+			"calibrationRecorded": "mencatat kalibrasi",
+			"closed": "menutup NCR ini",
+			"dispositionSet": "menetapkan disposisi",
+			"gaugeRemoved": "berhenti melacaknya sebagai alat ukur",
+			"lineAdded": "menambahkan material terdampak",
+			"lineRemoved": "menghapus material terdampak",
+			"lineUpdated": "mengubah material terdampak",
+			"linkAdded": "menambahkan tautan",
+			"linkRemoved": "menghapus tautan",
+			"reopened": "membuka kembali NCR ini",
+			"actionAddedNamed": "menambahkan tindakan “{{name}}”",
+			"actionRemovedNamed": "menghapus tindakan “{{name}}”",
+			"actionUpdatedNamed": "mengubah tindakan “{{name}}”",
+			"dispositionSetNamed": "menetapkan disposisi {{name}}: {{decision}}",
+			"lineAddedNamed": "menambahkan material terdampak: {{name}}",
+			"lineRemovedNamed": "menghapus material terdampak: {{name}}",
+			"lineUpdatedNamed": "mengubah material terdampak: {{name}}"
+		},
+		"list": {
+			"clearFilters": "Hapus filter",
+			"moreFilters": "Filter lainnya"
+		},
+		"report": {
+			"action": "Tindakan",
+			"closed": "Ditutup",
+			"closedBy": "Ditutup oleh",
+			"decidedBy": "Diputuskan oleh",
+			"disposition": "Disposisi",
+			"download": "Unduh laporan (PDF)",
+			"noActions": "Tidak ada tindakan.",
+			"opened": "Dibuka",
+			"openedBy": "Dibuka oleh",
+			"status": "Status",
+			"title": "Laporan ketidaksesuaian"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Simpan gambar"
+		},
+		"createTask": {
+			"cancel": "Batal",
+			"created": "Tugas dibuat",
+			"description": "Tugas baru ditautkan ke catatan ini.",
+			"details": "Detail",
+			"error": "Tidak dapat membuat tugas",
+			"noProjects": "Tidak ada proyek yang dapat Anda tambahi tugas",
+			"open": "Buka",
+			"project": "Proyek",
+			"projectPlaceholder": "Pilih proyek",
+			"submit": "Buat tugas",
+			"taskTitle": "Judul",
+			"title": "Buat tugas"
+		},
+		"export": {
+			"button": "Ekspor CSV",
+			"error": "Tidak dapat mengekspor daftar",
+			"truncated": "File berisi 10.000 baris pertama. Persempit filter untuk mengekspor sisanya."
+		},
+		"history": {
+			"actions": {
+				"created": "membuat catatan ini",
+				"deleted": "menghapus catatan ini",
+				"other": "mencatat “{{action}}”",
+				"statusChanged": "memindahkannya dari {{from}} ke {{to}}",
+				"taskLinked": "menautkan tugas {{task}}",
+				"taskUnlinked": "melepas tautan tugas {{task}}",
+				"updated": "mengubah catatan ini",
+				"warningsAcknowledged": "tetap melanjutkan meski ada peringatan: {{codes}}",
+				"fileAdded": "menambahkan file {{file}}",
+				"fileRemoved": "menghapus file {{file}}",
+				"fileHidden": "mengubah file yang tidak bisa Anda buka",
+				"fileUpdated": "mengubah detail file {{file}}"
+			},
+			"empty": "Belum ada aktivitas",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "Tidak dapat memuat riwayat",
+			"loadMore": "Tampilkan yang lebih lama",
+			"none": "tidak ada",
+			"someone": "Seseorang",
+			"title": "Riwayat",
+			"fieldChanged": "{{field}} diubah",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "Gunakan hanya token yang tercantum, tanpa kurung kurawal lainnya.",
+			"description": "Cara penomoran catatan di aplikasi Anda, misalnya QI-0042.",
+			"dialogDescription": "Prefiks dan sufiks dapat berisi {{tokens}}. Tanggal menggunakan zona waktu ruang kerja saat nomor diambil.",
+			"dialogTitle": "Penomoran untuk {{name}}",
+			"edit": "Ubah",
+			"editLabel": "Ubah penomoran untuk {{name}}",
+			"emptyTitle": "Belum ada catatan bernomor",
+			"loadError": "Tidak dapat memuat urutan nomor.",
+			"next": "Penghitung berikutnya",
+			"nextHint": "Penghitung hanya dapat bergerak naik.",
+			"nextIs": "Nomor berikutnya: {{number}}",
+			"nextMovedOn": "Penghitung sudah bergerak saat Anda mengedit. Buka kembali dialog dan coba lagi.",
+			"nextTooLow": "Penghitung tidak boleh di bawah {{next}}: nomor-nomor tersebut mungkin sudah digunakan.",
+			"padding": "Jumlah digit minimum",
+			"prefix": "Prefiks",
+			"preview": "Contoh:",
+			"readOnly": "Hanya orang yang dapat mengelola pengaturan ruang kerja yang dapat mengubah penomoran.",
+			"save": "Simpan",
+			"saved": "Penomoran disimpan",
+			"saveError": "Tidak dapat menyimpan penomoran",
+			"sectionDescription": "Nomor terus bertambah: tidak pernah diulang setiap tahun, tidak pernah dipotong, dan nomor yang sudah diambil tidak akan diberikan lagi. Celah nomor dapat terjadi saat penyimpanan gagal.",
+			"sectionTitle": "Urutan nomor",
+			"sequences": {
+				"gauge": "Alat ukur",
+				"maintenance_order": "Perintah pemeliharaan",
+				"quality_issue": "Masalah mutu",
+				"item": "Barang",
+				"change_request": "Permintaan perubahan"
+			},
+			"suffix": "Sufiks",
+			"title": "Penomoran",
+			"emptyDescription": "Aktifkan modul yang memberi nomor pada catatannya, seperti Mutu atau Pemeliharaan."
+		},
+		"preflight": {
+			"acknowledge": "Lanjutkan",
+			"blockedDescription": "Perbaiki masalah berikut terlebih dahulu, lalu coba lagi.",
+			"blockedTitle": "Ini belum dapat dilakukan",
+			"blockLabel": "Masalah penghambat:",
+			"cancel": "Batal",
+			"close": "Tutup",
+			"warningsDescription": "Peringatan berikut memerlukan persetujuan Anda. Keputusan untuk melanjutkan dicatat di riwayat.",
+			"warningsTitle": "Periksa sebelum melanjutkan",
+			"warnLabel": "Peringatan:"
+		},
+		"scan": {
+			"chooseDescription": "Ada lebih dari satu yang cocok dengan “{{code}}”.",
+			"chooseTitle": "Buka yang mana?",
+			"error": "Tidak dapat mencari kode yang dipindai",
+			"noMatch": "Tidak ada yang cocok dengan “{{code}}”"
+		},
+		"taskRecords": {
+			"loadError": "Tidak dapat memuat catatan yang ditautkan",
+			"title": "Catatan yang ditautkan"
+		},
+		"tasks": {
+			"create": "Buat tugas",
+			"createdFrom": "Dibuat dari catatan ini",
+			"empty": "Tidak ada tugas yang ditautkan",
+			"emptyHint": "Tautkan tugas, atau buat tugas baru, untuk merencanakan pekerjaan yang dibutuhkan catatan ini.",
+			"link": "Tautkan tugas",
+			"linked": "Tugas ditautkan",
+			"linkError": "Tidak dapat menautkan tugas",
+			"loadError": "Tidak dapat memuat tugas yang ditautkan",
+			"pickerPlaceholder": "Cari tugas berdasarkan judul atau kunci",
+			"results": "Tugas",
+			"retry": "Coba lagi",
+			"searchError": "Tidak dapat mencari tugas",
+			"searching": "Mencari…",
+			"title": "Tugas",
+			"typeToSearch": "Ketik untuk mencari tugas",
+			"unlink": "Lepas tautan {{key}}",
+			"unlinked": "Tautan tugas dilepas",
+			"unlinkError": "Tidak dapat melepas tautan tugas",
+			"ownTask": "Tugas catatan ini"
+		},
+		"actions": {
+			"retry": "Coba lagi",
+			"save": "Simpan"
+		},
+		"comments": {
+			"actions": "Tindakan komentar",
+			"delete": "Hapus",
+			"deleteDescription": "Komentar ini akan dihapus untuk semua orang.",
+			"deleteFailed": "Tidak dapat menghapus komentar",
+			"edit": "Ubah",
+			"edited": "(diubah)",
+			"editLabel": "Ubah komentar",
+			"emptyDescription": "Komentar pada catatan ini ditampilkan di sini.",
+			"emptyDescriptionCanComment": "Ajukan pertanyaan atau tinggalkan pesan untuk tim.",
+			"emptyTitle": "Belum ada komentar",
+			"formerMember": "Mantan anggota",
+			"placeholder": "Tulis komentar",
+			"saveFailed": "Tidak dapat menyimpan komentar",
+			"send": "Komentari",
+			"thisComment": "komentar ini",
+			"title": "Komentar"
+		},
+		"fields": {
+			"edit": "Ubah field",
+			"editDescription": "Kosongkan field untuk menghapus isinya.",
+			"editTitle": "Ubah field kustom",
+			"empty": "Belum diisi",
+			"no": "Tidak",
+			"none": "Tidak ada",
+			"saved": "Field disimpan",
+			"saveFailed": "Tidak dapat menyimpan field",
+			"title": "Field kustom",
+			"yes": "Ya"
+		},
+		"fieldSettings": {
+			"actions": "Tindakan untuk {{name}}",
+			"add": "Tambah field",
+			"addTitle": "Tambahkan field kustom",
+			"archive": "Arsipkan",
+			"archived": "Diarsipkan",
+			"delete": "Hapus",
+			"deleteDescription": "Field ini dan semua nilainya pada catatan akan dihapus. Arsipkan saja jika ingin mempertahankan nilainya.",
+			"description": "Field tambahan yang ditampilkan di setiap catatan jenis ini. Field yang diarsipkan disembunyikan dari catatan dan nilainya tetap disimpan.",
+			"dialogDescription": "Tipe tidak dapat diubah setelah field dibuat.",
+			"edit": "Ubah",
+			"editTitle": "Ubah field kustom",
+			"empty": "Belum ada field kustom.",
+			"loadFailed": "Tidak dapat memuat field kustom.",
+			"name": "Nama",
+			"options": "Pilihan",
+			"optionsHint": "Pilihan yang digunakan oleh catatan tidak dapat dihapus.",
+			"optionsPlaceholder": "Satu pilihan per baris",
+			"required": "Wajib diisi",
+			"requiredBadge": "Wajib",
+			"restore": "Pulihkan",
+			"saved": "Field kustom disimpan",
+			"saveFailed": "Tidak dapat menyimpan field kustom",
+			"title": "Field kustom",
+			"type": "Tipe",
+			"types": {
+				"boolean": "Ya atau tidak",
+				"date": "Tanggal",
+				"dropdown": "Daftar pilihan",
+				"multiSelect": "Pilihan ganda",
+				"number": "Angka",
+				"text": "Teks",
+				"url": "Alamat web"
+			}
+		},
+		"page": {
+			"properties": "Properti",
+			"sections": "Bagian catatan"
+		},
+		"tags": {
+			"add": "Tambah tag",
+			"empty": "Belum ada tag",
+			"placeholder": "Tambahkan tag",
+			"remove": "Hapus tag {{tag}}",
+			"saveFailed": "Tidak dapat menyimpan tag",
+			"title": "Tag"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "Kebijakan persetujuan",
+			"created": "Membuat kebijakan persetujuan",
+			"deleted": "Menghapus kebijakan persetujuan",
+			"updated": "Mengubah kebijakan persetujuan"
+		},
+		"delete": {
+			"cancel": "Batal",
+			"confirm": "Hapus kebijakan",
+			"deleted": "Kebijakan dihapus",
+			"description": "Catatan jenis ini tidak lagi memerlukan persetujuan dari kebijakan tersebut. Permintaan yang sudah terbuka tidak berubah.",
+			"error": "Kebijakan tidak dapat dihapus.",
+			"title": "Hapus kebijakan ini?"
+		},
+		"description": "Pilih catatan mana yang memerlukan persetujuan sebelum dilanjutkan, dan siapa yang menyetujuinya. Persetujuan berjalan pada tugas catatan tersebut, seperti persetujuan tugas lainnya.",
+		"empty": {
+			"description": "Tanpa kebijakan, orang yang mengirim permintaan perubahan untuk ditinjau menentukan sendiri pengesahnya. Tambahkan kebijakan agar persetujuan selalu diminta dari orang atau peran yang sama.",
+			"title": "Tidak ada kebijakan persetujuan"
+		},
+		"form": {
+			"active": "Kebijakan aktif",
+			"activeHint": "Kebijakan yang nonaktif tetap disimpan tetapi tidak meminta persetujuan siapa pun.",
+			"cancel": "Batal",
+			"create": "Buat kebijakan",
+			"created": "Kebijakan dibuat",
+			"createTitle": "Kebijakan persetujuan baru",
+			"currency": "Mata uang",
+			"editTitle": "Ubah kebijakan persetujuan",
+			"everyone": "Semua penyetuju",
+			"minAmount": "Mulai dari jumlah",
+			"minAmountHint": "Kosongkan untuk mencakup semua catatan jenis ini.",
+			"name": "Nama",
+			"namePlaceholder": "Rilis teknik",
+			"needsApprover": "Tambahkan setidaknya satu orang atau peran.",
+			"noPeople": "Tidak ada orang yang cocok",
+			"ordered": "Satu per satu, berurutan",
+			"orderedHint": "Setiap penyetuju diminta setelah penyetuju sebelumnya menyetujui.",
+			"people": "Orang",
+			"peopleHint": "Diminta berdasarkan nama, sesuai urutan ini.",
+			"recordType": "Berlaku untuk",
+			"requiredCount": "Jumlah persetujuan yang diperlukan",
+			"roles": "Peran",
+			"rolesHint": "Semua orang yang memegang salah satu peran ini juga diminta, setelah orang yang disebutkan namanya.",
+			"save": "Simpan perubahan",
+			"saved": "Kebijakan disimpan",
+			"saveError": "Kebijakan tidak dapat disimpan.",
+			"searchPeople": "Cari orang"
+		},
+		"loadError": "Kebijakan persetujuan tidak dapat dimuat.",
+		"loading": "Memuat kebijakan persetujuan…",
+		"moduleOff": "Modul ini nonaktif, sehingga kebijakan ini tidak berlaku sampai modulnya diaktifkan di Sesuaikan bilah sisi.",
+		"newPolicy": "Kebijakan baru",
+		"noAccess": "Hanya orang yang dapat mengelola pengaturan ruang kerja yang dapat melihat dan mengubah kebijakan persetujuan.",
+		"pageTitle": "Kebijakan persetujuan",
+		"recordTypeDescriptions": {
+			"change_request": "Diminta saat permintaan perubahan diajukan untuk ditinjau. Permintaan tidak dapat disetujui, dan karenanya tidak dapat dirilis, sampai para penyetuju memberi persetujuan."
+		},
+		"recordTypes": {
+			"change_request": "Permintaan perubahan"
+		},
+		"retry": "Coba lagi",
+		"row": {
+			"actions": "Tindakan untuk {{name}}",
+			"approvers": "Penyetuju",
+			"count_other": "Perlu {{count}} persetujuan",
+			"delete": "Hapus",
+			"edit": "Ubah",
+			"everyone": "Semua penyetuju harus menyetujui",
+			"everyRecord": "Semua catatan",
+			"fromAmount": "Mulai {{amount}}",
+			"off": "Nonaktif",
+			"ordered": "Satu per satu",
+			"removedApprovers_other": "{{count}} penyetuju yang ditunjuk telah keluar dari ruang kerja",
+			"toggled": "Kebijakan diperbarui",
+			"turnOff": "Nonaktifkan",
+			"turnOn": "Aktifkan"
+		},
+		"title": "Persetujuan"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "Kembalikan ke draf",
+			"cancel": "Batalkan perubahan",
+			"release": "Rilis",
+			"reopen": "Buka kembali",
+			"submit": "Kirim untuk ditinjau"
+		},
+		"add": {
+			"clear": "Hapus pilihan",
+			"item": "Barang",
+			"kind": "Jenis",
+			"kinds": {
+				"consumable": "Bahan habis pakai",
+				"material": "Bahan",
+				"part": "Suku cadang",
+				"service": "Jasa",
+				"tool": "Perkakas"
+			},
+			"name": "Nama",
+			"number": "Nomor",
+			"numberPlaceholder": "Kosongkan untuk memakai nomor berikutnya",
+			"replaces": "Menggantikan (opsional)",
+			"search": "Cari barang",
+			"submit": "Tambah barang",
+			"supplies": {
+				"buy": "Beli",
+				"make": "Buat sendiri",
+				"stock": "Dari stok"
+			},
+			"supply": "Pengadaan",
+			"title": "Tambahkan barang terdampak",
+			"type": "Perubahan",
+			"switchedToRevision": "Barang ini dibeli atau diambil dari stok dan tidak memiliki metode pembuatan, jadi barang ini mendapat revisi baru."
+		},
+		"approval": {
+			"askHint": "Persetujuan memindahkan permintaan perubahan ke tahap Disetujui.",
+			"label": "Persetujuan",
+			"states": {
+				"approved": "Disetujui",
+				"changes_requested": "Perubahan diminta",
+				"none": "Belum diminta",
+				"pending": "Menunggu persetujuan",
+				"rejected": "Ditolak"
+			},
+			"afterRejection": "Kembalikan ke draf, ubah yang diminta, lalu kirim lagi untuk ditinjau.",
+			"decide": "Setujui atau tolak",
+			"lastReview": "Peninjauan terakhir",
+			"view": "Buka persetujuan"
+		},
+		"audit": {
+			"category": "Permintaan perubahan",
+			"created": "Mengajukan permintaan perubahan",
+			"deleted": "Menghapus permintaan perubahan",
+			"released": "Merilis permintaan perubahan",
+			"stageChanged": "Memindahkan permintaan perubahan ke tahap lain"
+		},
+		"banner": {
+			"open": "Buka {{number}}",
+			"text_other": "Barang ini tercantum dalam {{count}} permintaan perubahan yang terbuka."
+		},
+		"cancel": {
+			"confirm": "Batalkan perubahan",
+			"description": "Draf tetap disimpan, jadi Anda dapat membukanya kembali nanti. Tidak ada yang dirilis.",
+			"keep": "Pertahankan",
+			"title": "Batalkan {{number}}?"
+		},
+		"categories": {
+			"add": "Tambah",
+			"delete": "Hapus {{name}}",
+			"description": "Kelompokkan permintaan perubahan, misalnya menurut penyebab. Jika kategori dihapus, permintaan perubahannya menjadi tanpa kategori.",
+			"empty": "Belum ada kategori.",
+			"inUse_other": "{{count}} permintaan perubahan",
+			"loadError": "Tidak dapat memuat kategori.",
+			"loading": "Memuat kategori…",
+			"newLabel": "Kategori baru",
+			"newPlaceholder": "Nama kategori",
+			"open": "Kategori permintaan perubahan",
+			"rename": "Ganti nama {{name}}",
+			"renameLabel": "Nama baru untuk {{name}}",
+			"save": "Simpan",
+			"title": "Kategori permintaan perubahan"
+		},
+		"changeTypes": {
+			"new_part": "Suku cadang baru",
+			"new_partHint": "Barang baru, nonaktif sampai dirilis. Barang ini dapat menggantikan barang yang ada, dengan peralihan.",
+			"revision": "Revisi baru",
+			"revisionHint": "Revisi baru dari barang dengan metodenya sendiri. Gunakan jika perubahan berpengaruh bagi orang yang memakai atau menyimpan stok suku cadang ini.",
+			"version": "Versi baru",
+			"versionHint": "Versi baru metode pembuatan pada revisi yang sama. Gunakan jika suku cadang yang dibuat dengan kedua cara dapat saling dipertukarkan."
+		},
+		"create": {
+			"description": "Permintaan ini adalah tugas di proyek Perubahan teknik. Selanjutnya, tambahkan barang yang terdampak.",
+			"forItem": "Untuk {{item}}. Drafnya langsung dibuat.",
+			"name": "Judul",
+			"namePlaceholder": "Apa yang berubah, secara singkat",
+			"submit": "Ajukan permintaan perubahan",
+			"title": "Permintaan perubahan baru"
+		},
+		"cutover": {
+			"discontinuedOn": "Barang lama dihentikan pada",
+			"effectiveFrom": "Barang baru berlaku mulai",
+			"mode": "Cara beralih",
+			"modes": {
+				"consume_first": "Habiskan stok lama dahulu",
+				"no_stock": "Langsung berhenti memakai barang lama",
+				"prefer_new": "Utamakan barang baru",
+				"stock_only": "Barang lama hanya dari stok"
+			},
+			"none": "Tanpa peralihan",
+			"title": "Peralihan"
+		},
+		"delete": {
+			"action": "Hapus permintaan perubahan",
+			"description": "Drafnya dibuang dan tugasnya dihapus."
+		},
+		"diff": {
+			"added": "Ditambahkan",
+			"becomes": "menjadi",
+			"bomLines": "Daftar material",
+			"changed": "Diubah",
+			"empty": "kosong",
+			"fields": {
+				"description": "Deskripsi",
+				"instruction": "Instruksi",
+				"kind": "Jenis",
+				"lineType": "Tipe baris",
+				"name": "Nama",
+				"note": "Catatan",
+				"operation": "Operasi",
+				"parallel": "Paralel",
+				"parameters": "Parameter",
+				"quantity": "Kuantitas",
+				"runMinutes": "Menit pengerjaan",
+				"scrapPercent": "Afkir %",
+				"setupMinutes": "Menit penyiapan",
+				"size": "Ukuran",
+				"steps": "Langkah",
+				"supply": "Pengadaan",
+				"tools": "Perkakas",
+				"tracking": "Pelacakan",
+				"type": "Tipe",
+				"unit": "Satuan",
+				"workCenter": "Pusat kerja",
+				"checklist": "Daftar periksa inspeksi",
+				"conversionFactor": "Faktor konversi",
+				"position": "Urutan",
+				"process": "Proses",
+				"revisionLabel": "Revisi pada file",
+				"stepHelp": "Petunjuk langkah",
+				"stepTypes": "Tipe jawaban langkah"
+			},
+			"files": "File",
+			"filesUnavailable": "File tidak dapat dibandingkan.",
+			"noItems": "Belum ada barang terdampak.",
+			"operations": "Operasi",
+			"properties": "Properti",
+			"removed": "Dihapus",
+			"unchanged": "Belum ada perubahan di draf.",
+			"versions": "Metode v{{from}} → v{{to}}",
+			"compare": "Bandingkan",
+			"openFile": "Buka {{name}}"
+		},
+		"draft": {
+			"description": "Perubahan di sini tetap berada di draf {{number}} sampai permintaan perubahan dirilis.",
+			"title": "Draf untuk {{item}}",
+			"released": "Dirilis dengan {{number}}. Perubahan selanjutnya memerlukan permintaan perubahan atau versi baru."
+		},
+		"fields": {
+			"category": "Kategori",
+			"noCategory": "Tanpa kategori",
+			"noReason": "Tidak ada alasan yang diberikan.",
+			"reason": "Alasan perubahan",
+			"reasonPlaceholder": "Apa yang salah saat ini, dan apa yang diperbaiki oleh perubahan ini"
+		},
+		"impact": {
+			"noItems": "Tambahkan barang untuk melihat tempat penggunaannya.",
+			"truncated": "Hanya menampilkan beberapa tempat pertama.",
+			"types": {
+				"bom": "Dalam daftar material",
+				"change_request": "Dalam permintaan perubahan lain",
+				"inspection": "Dalam daftar periksa inspeksi",
+				"task": "Pada tugas",
+				"tool": "Digunakan sebagai perkakas"
+			},
+			"unused": "Belum digunakan di mana pun."
+		},
+		"items": {
+			"add": "Tambah barang",
+			"baseVersion": "Dari v{{version}}",
+			"becomes": "menjadi",
+			"confirmRemove": "Keluarkan barang ini? Drafnya akan dibuang.",
+			"cutoverSummary": "Peralihan: {{mode}}",
+			"draftVersion": "Draf metode v{{version}}",
+			"editDraft": "Ubah draf",
+			"empty": "Tidak ada barang terdampak.",
+			"emptyEditable": "Tambahkan barang yang terkena perubahan ini. Masing-masing mendapat draf yang dapat diubah sampai dirilis.",
+			"noMethod": "Tidak ada draf metode",
+			"released": "Dirilis",
+			"remove": "Keluarkan {{item}}",
+			"title": "Barang terdampak",
+			"viewDraft": "Lihat draf",
+			"files": "File",
+			"methodVersion": "Metode v{{version}}",
+			"viewMethod": "Lihat metode"
+		},
+		"list": {
+			"categoryAll": "Semua kategori",
+			"categoryFilter": "Kategori",
+			"clearFilters": "Hapus filter",
+			"emptyDescription": "Ajukan permintaan perubahan untuk mengubah metode pembuatan atau revisi barang melalui peninjauan dan rilis.",
+			"emptyFilteredDescription": "Coba filter lain.",
+			"emptyFilteredTitle": "Tidak ada permintaan perubahan yang cocok",
+			"emptyItemDescription": "Ajukan permintaan untuk mengubah metode atau revisi barang ini melalui peninjauan dan rilis.",
+			"emptyItemTitle": "Tidak ada permintaan perubahan untuk barang ini",
+			"emptyTitle": "Tidak ada permintaan perubahan yang terbuka",
+			"label": "Permintaan perubahan",
+			"loadMore": "Muat lebih banyak",
+			"moreItems_other": "+{{count}} barang lagi",
+			"new": "Permintaan perubahan baru",
+			"noItems": "Belum ada barang",
+			"retry": "Coba lagi",
+			"search": "Cari permintaan perubahan",
+			"stageAll": "Semua tahap",
+			"stageFilter": "Tahap",
+			"stageOpen": "Terbuka"
+		},
+		"pdf": {
+			"after": "Sesudah",
+			"before": "Sebelum",
+			"category": "Kategori",
+			"change": "Perubahan",
+			"changeType": "Perubahan",
+			"created": "Diajukan",
+			"item": "Barang",
+			"items": "Barang terdampak",
+			"noChanges": "Tidak ada perubahan.",
+			"noItems": "Tidak ada barang terdampak.",
+			"property": "Properti",
+			"reason": "Alasan",
+			"released": "Dirilis",
+			"result": "Hasil",
+			"stage": "Tahap",
+			"title": "Permintaan perubahan",
+			"what": "Apa",
+			"approval": "Persetujuan",
+			"approver": "Pengesah",
+			"comment": "Komentar",
+			"decidedAt": "Diputuskan",
+			"decision": "Keputusan",
+			"raisedBy": "Diajukan oleh"
+		},
+		"permissions": {
+			"changeRequest": "Permintaan perubahan"
+		},
+		"release": {
+			"acknowledge": "Saya sudah memeriksa peringatan ini",
+			"blocked": "Perbaiki ini terlebih dahulu:",
+			"checkError": "Tidak dapat memeriksa rilis.",
+			"checking": "Memeriksa…",
+			"description_other": "Tindakan ini mengaktifkan {{count}} draf dan menjadikannya versi yang digunakan. Tindakan ini tidak dapat dibatalkan.",
+			"ready": "Siap dirilis.",
+			"title": "Rilis {{number}}",
+			"warnings": "Periksa hal berikut sebelum merilis:",
+			"changes": "Yang akan dirilis",
+			"problems": {
+				"base_changed": "{{item}} kini memakai metode v{{version}}, yang muncul setelah draf ini dimulai. Merilis akan menghilangkan perubahan dari v{{version}}, kecuali perubahan itu juga ada di draf.",
+				"cutover_invalid": "Peralihan {{item}} tidak valid. Periksa cara beralih dan tanggalnya.",
+				"draft_empty": "Metode {{item}} tidak memiliki daftar material maupun operasi.",
+				"draft_missing": "Draf {{item}} sudah tidak ada. Keluarkan barang ini lalu tambahkan lagi.",
+				"draft_unchanged": "Draf {{item}} sama dengan metode aktifnya.",
+				"item_in_other_change": "{{item}} juga ada di {{changes}}.",
+				"new_part_without_method": "{{item}} dibuat sendiri tetapi tidak memiliki metode.",
+				"no_cutover": "{{item}} tetap digunakan: peralihan ke {{newItem}} belum ditetapkan.",
+				"no_items": "Permintaan perubahan ini tidak memiliki barang terdampak.",
+				"open_subtasks_other": "{{count}} subtugas dari permintaan perubahan ini belum selesai.",
+				"parents_keep_old": "{{parents}} akan tetap memakai {{source}}, bukan {{item}}. Tambahkan ke permintaan perubahan ini untuk mengganti daftar materialnya.",
+				"source_not_current": "{{current}} adalah revisi saat ini, tetapi draf {{item}} dibuat dari {{source}}. Merilis menjadikan {{item}} revisi saat ini dan menghilangkan perubahan dari {{current}}, kecuali perubahan itu juga ada di draf."
+			}
+		},
+		"stageBar": {
+			"label": "Tahap permintaan perubahan"
+		},
+		"stages": {
+			"approved": "Disetujui",
+			"cancelled": "Dibatalkan",
+			"draft": "Draf",
+			"in_review": "Sedang ditinjau",
+			"released": "Dirilis"
+		},
+		"submit": {
+			"description": "Permintaan perubahan dibekukan selama ditinjau. Persetujuan memindahkannya ke tahap Disetujui.",
+			"freezeNote": "Barang dan draf tidak dapat diubah selama peninjauan. Kembalikan ke draf untuk mengubahnya.",
+			"nameApprovers": "Tidak ada kebijakan persetujuan yang mencakup permintaan perubahan. Tentukan orang yang menyetujuinya.",
+			"title": "Kirim {{number}} untuk ditinjau"
+		},
+		"tabs": {
+			"changes": "Perubahan",
+			"impact": "Digunakan di",
+			"items": "Barang"
+		},
+		"task": {
+			"frozen": "Barang dan draf dibekukan sampai permintaan kembali menjadi draf.",
+			"releasedBy": "Dirilis oleh {{name}} pada {{date}}",
+			"title": "Permintaan perubahan"
+		},
+		"toast": {
+			"backToDraft": "Permintaan perubahan kembali menjadi draf.",
+			"cancelled": "Permintaan perubahan dibatalkan.",
+			"created": "{{number}} diajukan.",
+			"deleted": "{{number}} dihapus.",
+			"itemAdded": "Barang ditambahkan.",
+			"pdfSkipped": "Sudah dirilis, tetapi PDF ringkasannya tidak disimpan.",
+			"released": "{{number}} dirilis.",
+			"releaseError": "Tidak dapat merilis permintaan perubahan.",
+			"reopened": "Permintaan perubahan dibuka kembali sebagai draf.",
+			"saveError": "Tidak dapat menyimpan permintaan perubahan.",
+			"stageError": "Tidak dapat memindahkan permintaan perubahan.",
+			"submitted": "{{number}} dikirim untuk ditinjau."
+		},
+		"webhookFamily": {
+			"description": "Permintaan perubahan teknik yang diajukan, dipindahkan antartahap, dirilis, atau dihapus.",
+			"label": "Permintaan perubahan"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "File yang ditambahkan ke barang dan catatan lain ditampilkan di sini, dengan tautan kembali ke catatannya.",
+			"title": "Belum ada file"
+		},
+		"filters": {
+			"allRecords": "Semua catatan",
+			"allTypes": "Semua tipe file",
+			"recordType": "Jenis catatan",
+			"type": "Tipe file"
+		},
+		"loadMore": "Tampilkan lebih banyak",
+		"noMatch": {
+			"clear": "Hapus filter",
+			"description": "Coba kata lain atau hapus filter.",
+			"title": "Tidak ada file yang cocok"
+		},
+		"openRecord": "Buka {{name}}",
+		"recordTypes": {
+			"change_request": "Permintaan perubahan",
+			"gauge": "Alat ukur",
+			"item": "Barang",
+			"maintenance_order": "Perintah kerja",
+			"maintenance_plan": "Rencana pemeliharaan",
+			"quality_issue": "Masalah mutu",
+			"work_center": "Pusat kerja"
+		},
+		"search": "Cari file",
+		"title": "File",
+		"types": {
+			"document": "Dokumen",
+			"drawing": "Gambar teknik",
+			"image": "Gambar",
+			"model": "Model 3D dan CAD",
+			"other": "File lainnya",
+			"pdf": "PDF"
+		}
+	},
+	"glossary": {
+		"all": "Semua",
+		"categories": {
+			"costing": "Kalkulasi biaya",
+			"items": "Barang",
+			"maintenance": "Pemeliharaan",
+			"quality": "Mutu"
+		},
+		"description": "Istilah yang digunakan modul, dalam bahasa yang sederhana.",
+		"empty": "Tidak ada istilah yang cocok dengan “{{query}}”.",
+		"search": "Cari di glosarium",
+		"terms": {
+			"billable": {
+				"definition": "Waktu atau pengeluaran yang Anda tagihkan ke pelanggan, berbeda dengan biaya internal.",
+				"term": "Dapat ditagih"
+			},
+			"billOfMaterials": {
+				"definition": "Daftar suku cadang dan bahan, beserta kuantitasnya, yang diperlukan untuk membuat satu barang.",
+				"term": "Daftar material (BOM)"
+			},
+			"budget": {
+				"definition": "Uang dan jam yang direncanakan untuk suatu proyek. Kalkulasi biaya membandingkan realisasi dengan anggaran ini.",
+				"term": "Anggaran"
+			},
+			"calibration": {
+				"definition": "Memeriksa alat ukur terhadap acuan yang diketahui dan mencatat apakah alat itu lulus. Alat ukur yang gagal kalibrasi tidak boleh digunakan lagi.",
+				"term": "Kalibrasi"
+			},
+			"calibrationInterval": {
+				"definition": "Jumlah hari berlakunya kalibrasi yang lulus sebelum alat ukur harus dikalibrasi lagi.",
+				"term": "Interval kalibrasi"
+			},
+			"capa": {
+				"definition": "Pekerjaan yang menghilangkan penyebab masalah (korektif) atau mencegah masalah yang mungkin terjadi (preventif), lalu memeriksa apakah tindakannya berhasil.",
+				"term": "Tindakan korektif dan preventif"
+			},
+			"containment": {
+				"definition": "Langkah cepat untuk menghentikan penyebaran masalah selagi penyebabnya dicari, misalnya menahan stok atau memeriksa suku cadang yang sudah dibuat.",
+				"term": "Penahanan"
+			},
+			"disposition": {
+				"definition": "Keputusan tentang material yang terdampak: digunakan apa adanya, dikerjakan ulang, diperbaiki, dikembalikan ke pemasok, atau diafkir.",
+				"term": "Disposisi"
+			},
+			"downtime": {
+				"definition": "Waktu saat pusat kerja tidak dapat beroperasi. Perintah yang ditandai menghentikan pusat kerja ikut dihitung.",
+				"term": "Waktu henti"
+			},
+			"expense": {
+				"definition": "Biaya selain waktu, seperti perjalanan atau bahan, yang dicatat pada proyek dan disetujui sebelum diperhitungkan.",
+				"term": "Pengeluaran"
+			},
+			"failureMode": {
+				"definition": "Cara peralatan mengalami kegagalan, misalnya bocor atau terlalu panas. Mencatatnya pada perintah menunjukkan kegagalan mana yang paling sering terjadi.",
+				"term": "Mode kegagalan"
+			},
+			"gauge": {
+				"definition": "Instrumen pengukuran, seperti mikrometer atau jangka sorong, yang ketelitiannya diperiksa secara berkala. Di Margaya, alat ukur adalah aset dalam daftar aset.",
+				"term": "Alat ukur"
+			},
+			"issueType": {
+				"definition": "Kategori NCR, misalnya pemasok, internal, atau pelanggan, yang ditentukan tim Anda di pengaturan Mutu.",
+				"term": "Tipe NCR"
+			},
+			"item": {
+				"definition": "Sesuatu yang Anda buat, beli, atau jual: suku cadang, bahan, perkakas, atau jasa. Setiap barang memiliki nomor identitas.",
+				"term": "Barang"
+			},
+			"itemCategory": {
+				"definition": "Kelompok barang yang serupa, seperti pengencang atau bahan baku, yang digunakan untuk mencari dan melaporkannya.",
+				"term": "Kategori barang"
+			},
+			"lockDate": {
+				"definition": "Tanggal yang menjadi batas: waktu dan pengeluaran sampai tanggal ini tidak dapat diubah lagi, biasanya karena sudah ditagihkan atau dilaporkan.",
+				"term": "Tanggal kunci"
+			},
+			"maintenanceOrder": {
+				"definition": "Permintaan untuk memeriksa, memperbaiki, atau merawat peralatan. Setiap perintah juga merupakan tugas, sehingga mengikuti alur kerja proyek.",
+				"term": "Perintah pemeliharaan"
+			},
+			"masterGauge": {
+				"definition": "Instrumen acuan yang digunakan untuk mengalibrasi alat ukur kerja. Alat ukur kerja dipakai untuk mengukur produk.",
+				"term": "Alat ukur induk"
+			},
+			"method": {
+				"definition": "Cara suatu barang dibuat: bahan yang digunakan dan langkah yang mengubahnya menjadi barang tersebut.",
+				"term": "Metode"
+			},
+			"mtbf": {
+				"definition": "Rata-rata waktu operasi di antara dua kerusakan. Angka yang lebih tinggi berarti peralatan lebih andal.",
+				"term": "Rata-rata waktu antarkegagalan (MTBF)"
+			},
+			"mttr": {
+				"definition": "Rata-rata waktu sejak perbaikan dimulai, atau sejak perintah dibuat, sampai selesai.",
+				"term": "Rata-rata waktu perbaikan (MTTR)"
+			},
+			"ncr": {
+				"definition": "Catatan bahwa sesuatu tidak memenuhi persyaratannya: suku cadang, lot material, atau proses. Catatan ini menyebutkan apa yang salah, seberapa banyak yang terdampak, dan apa langkah selanjutnya.",
+				"term": "NCR (laporan ketidaksesuaian)"
+			},
+			"preventive": {
+				"definition": "Pekerjaan terencana yang dilakukan sesuai jadwal, berdasarkan waktu atau pemakaian, untuk mencegah kerusakan sebelum terjadi.",
+				"term": "Pemeliharaan preventif"
+			},
+			"rate": {
+				"definition": "Harga satu jam waktu, untuk seseorang, suatu peran, atau seluruh ruang kerja. Tarif mengubah waktu yang dicatat menjadi biaya.",
+				"term": "Tarif"
+			},
+			"reactive": {
+				"definition": "Pekerjaan yang dibuat setelah sesuatu rusak atau tidak berfungsi dengan benar.",
+				"term": "Pemeliharaan reaktif"
+			},
+			"revision": {
+				"definition": "Versi desain suatu barang. Revisi baru dibuat sebagai draf, dirilis untuk digunakan, dan kemudian dinyatakan usang.",
+				"term": "Revisi"
+			},
+			"rootCause": {
+				"definition": "Alasan mendasar terjadinya masalah. Memperbaikinya mencegah masalah terulang; memperbaiki gejalanya saja tidak.",
+				"term": "Akar penyebab"
+			},
+			"severity": {
+				"definition": "Seberapa serius suatu masalah: minor, mayor, atau kritis. Tingkat ini menentukan seberapa cepat dan seberapa luas orang menanganinya.",
+				"term": "Tingkat keparahan"
+			},
+			"unitOfMeasure": {
+				"definition": "Satuan untuk menghitung suatu barang, seperti buah, kilogram, atau meter.",
+				"term": "Satuan ukur"
+			},
+			"whereUsed": {
+				"definition": "Barang-barang yang metodenya menggunakan barang tertentu. Ini menunjukkan apa yang terdampak oleh perubahan pada barang tersebut.",
+				"term": "Digunakan di"
+			},
+			"workCenter": {
+				"definition": "Mesin, sel, atau stasiun tempat pekerjaan dilakukan. Perintah, rencana, dan waktu henti dilacak per pusat kerja.",
+				"term": "Pusat kerja"
+			}
+		},
+		"title": "Glosarium"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "Tindakan untuk {{name}}",
+			"add": "Tambah baris",
+			"added": "Baris ditambahkan",
+			"addTitle": "Tambahkan baris BOM",
+			"component": "Komponen",
+			"deleted": "Baris dihapus",
+			"deleteDescription": "Baris ini dihapus dari draf ini. Versi lain tetap memiliki barisnya.",
+			"deleteTitle": "Hapus {{name}}?",
+			"editTitle": "Ubah baris BOM",
+			"empty": "Versi ini tidak memiliki baris BOM.",
+			"emptyEditable": "Belum ada baris BOM. Tambahkan suku cadang dan bahan yang dibutuhkan untuk satu unit barang ini.",
+			"factor": "Faktor konversi",
+			"factorHint": "Jumlah satuan asli komponen dalam satu satuan baris.",
+			"factorRequired": "Masukkan faktor konversi untuk satuan yang berbeda dari satuan komponen.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "Pilih komponen dan jumlah yang dibutuhkan untuk satu unit barang ini.",
+			"inactive": "Nonaktif",
+			"noOperation": "Tanpa operasi",
+			"operation": "Digunakan pada operasi",
+			"pickComponent": "Pilih komponen terlebih dahulu.",
+			"position": "#",
+			"quantity": "Kuantitas",
+			"quantityPer": "Kuantitas per unit",
+			"saved": "Baris disimpan",
+			"scrap": "Afkir",
+			"scrapPercent": "Afkir %",
+			"scrapShort": "afkir {{value}}%",
+			"title": "Daftar material",
+			"type": "Tipe baris",
+			"typeAuto": "Ikuti komponen",
+			"unit": "Satuan",
+			"version": "v{{version}}",
+			"outdated": "Revisi lama",
+			"outdatedHint": "Revisi barang ini yang berlaku saat ini adalah revisi lain."
+		},
+		"changeStage": {
+			"approved": "Disetujui",
+			"cancelled": "Dibatalkan",
+			"draft": "Draf",
+			"in_review": "Sedang ditinjau",
+			"released": "Dirilis"
+		},
+		"common": {
+			"cancel": "Batal",
+			"delete": "Hapus",
+			"edit": "Ubah",
+			"loadError": "Ini tidak dapat dimuat.",
+			"loading": "Memuat",
+			"moveDown": "Pindahkan ke bawah",
+			"moveUp": "Pindahkan ke atas",
+			"none": "Tidak ada",
+			"note": "Catatan",
+			"retry": "Coba lagi",
+			"save": "Simpan"
+		},
+		"editor": {
+			"changeRequest": "Perubahan {{number}}",
+			"version": "Versi {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "Versi ini sudah menjadi versi aktif.",
+			"generic": "Terjadi kesalahan. Coba lagi.",
+			"loop": "Ini akan membuat barang menjadi bagian dari daftar materialnya sendiri."
+		},
+		"lineType": {
+			"bought": "Dibeli",
+			"kit": "Paket komponen",
+			"stock": "Dari stok",
+			"sub_assembly": "Subrakitan"
+		},
+		"lock": {
+			"change_frozen": "Draf ini milik permintaan perubahan yang sedang ditinjau atau sudah disetujui, jadi draf ini dibekukan.",
+			"change_owned": "Draf ini milik permintaan perubahan. Draf menjadi aktif saat permintaan perubahan tersebut dirilis.",
+			"not_draft": "Hanya draf yang dapat diubah. Mulai draf baru untuk mengubah metode ini.",
+			"release_enforced": "Revisi barang ini sudah dirilis dan perubahan harus melalui permintaan perubahan.",
+			"title": "Metode ini tidak dapat diubah",
+			"warnTitle": "Revisi barang ini sudah dirilis"
+		},
+		"operations": {
+			"actionsFor": "Tindakan untuk {{name}}",
+			"add": "Tambah operasi",
+			"added": "Operasi ditambahkan",
+			"addTitle": "Tambahkan operasi",
+			"checklist": "Daftar periksa inspeksi",
+			"checklistShort": "daftar periksa {{name}}",
+			"deleted": "Operasi dihapus",
+			"deleteDescription": "Langkah, perkakas, dan parameternya ikut dihapus. Baris BOM yang digunakan pada operasi ini tetap ada, tanpa terhubung ke operasi.",
+			"deleteTitle": "Hapus {{name}}?",
+			"editTitle": "Ubah operasi",
+			"empty": "Versi ini tidak memiliki operasi.",
+			"emptyEditable": "Belum ada operasi. Tambahkan tahapan untuk membuat barang ini.",
+			"formDescription": "Satu tahapan pembuatan barang ini, dengan waktu penyiapan sekali per lot dan waktu pengerjaan per unit.",
+			"instruction": "Instruksi",
+			"name": "Nama",
+			"parallel": "Paralel",
+			"parallelLabel": "Berjalan bersamaan dengan operasi sebelumnya",
+			"place": "Tempat",
+			"process": "Proses",
+			"runShort": "pengerjaan {{minutes}} mnt",
+			"saved": "Operasi disimpan",
+			"setupMinutes": "Penyiapan (menit per lot)",
+			"setupShort": "penyiapan {{minutes}} mnt",
+			"title": "Rute operasi",
+			"type": "Tipe",
+			"workCenter": "Pusat kerja",
+			"runInvalid": "Masukkan waktu pengerjaan sebagai angka, misalnya 2.5.",
+			"runResult": "{{minutes}} menit per unit",
+			"runTime": "Waktu pengerjaan per unit",
+			"runTimeUnit": "Waktu pengerjaan ditulis dalam"
+		},
+		"operationType": {
+			"assembly": "Perakitan",
+			"inspection": "Inspeksi",
+			"process": "Proses"
+		},
+		"parameters": {
+			"add": "Tambah parameter",
+			"added": "Parameter ditambahkan",
+			"addTitle": "Tambahkan parameter",
+			"formDescription": "Pengaturan untuk operasi, misalnya suhu atau kecepatan.",
+			"key": "Nama",
+			"removed": "Parameter dihapus",
+			"removeLabel": "Hapus {{name}}",
+			"title": "Parameter",
+			"unit": "Satuan",
+			"value": "Nilai"
+		},
+		"permissions": {
+			"itemMethod": "Barang: metode pembuatan"
+		},
+		"picker": {
+			"empty": "Tidak ada barang yang cocok.",
+			"search": "Cari berdasarkan nomor atau nama"
+		},
+		"rollup": {
+			"assumedHint": "Suku cadang yang dibeli dan yang diambil dari stok belum memiliki biaya sendiri. Masukkan perkiraan biaya masing-masing; kosongkan agar dilaporkan sebagai tidak ada.",
+			"assumedTitle": "Asumsi biaya per unit ({{currency}})",
+			"breakdown": "Biaya menurut komponen",
+			"costInvalid": "Masukkan setiap biaya sebagai jumlah uang, misalnya 12.50.",
+			"emptyDescription": "Jalankan akumulasi untuk melihat biaya pembuatan satu unit barang ini.",
+			"emptyTitle": "Belum ada akumulasi biaya",
+			"history": "Perhitungan",
+			"labour": "Tenaga kerja",
+			"lotHint": "Waktu penyiapan dibagi ke sejumlah unit ini.",
+			"lotInvalid": "Masukkan ukuran lot di atas nol.",
+			"lotSize": "Ukuran lot",
+			"machine": "Mesin",
+			"material": "Bahan",
+			"missingCosts": "Tidak ada biaya untuk: {{list}}.",
+			"missingRates": "Tidak ada tarif untuk: {{list}}.",
+			"noCostRead": "Anda dapat menjalankan akumulasi biaya, tetapi memerlukan izin melihat biaya untuk membaca hasilnya.",
+			"overhead": "Biaya overhead",
+			"perUnit": "Biaya satu unit",
+			"rateDate": "Tarif per tanggal",
+			"reportOnly": "Akumulasi biaya adalah laporan. Biaya barang mana pun tidak berubah karenanya.",
+			"run": "Jalankan akumulasi",
+			"runDescription": "Menjumlahkan bahan, tenaga kerja, waktu mesin, dan overhead di seluruh BOM berdasarkan tarif biaya hari ini. Hasilnya disimpan sebagai laporan dan tidak pernah mengubah barang.",
+			"runTitle": "Jalankan akumulasi biaya",
+			"saved": "Akumulasi biaya disimpan",
+			"savedHidden": "Akumulasi biaya disimpan. Anda memerlukan izin melihat biaya untuk membaca jumlahnya.",
+			"sourceAssumed": "Asumsi",
+			"sourceCycle": "Melingkar",
+			"sourceMissing": "Tidak ada",
+			"title": "Akumulasi biaya",
+			"total": "Jumlah total",
+			"version": "Versi metode"
+		},
+		"status": {
+			"active": "Aktif",
+			"archived": "Diarsipkan",
+			"draft": "Draf"
+		},
+		"stepKind": {
+			"list": "Pilih dari daftar",
+			"number": "Angka",
+			"pass_fail": "Lulus atau gagal",
+			"photo": "Foto",
+			"text": "Teks"
+		},
+		"steps": {
+			"add": "Tambah langkah",
+			"added": "Langkah ditambahkan",
+			"addTitle": "Tambahkan langkah",
+			"editLabel": "Ubah {{name}}",
+			"editTitle": "Ubah langkah",
+			"formDescription": "Apa yang dicatat operator pada operasi ini.",
+			"help": "Petunjuk untuk operator",
+			"kind": "Tipe jawaban",
+			"label": "Langkah",
+			"max": "Nilai tertinggi",
+			"min": "Nilai terendah",
+			"options": "Pilihan",
+			"optionsHint": "Satu pilihan per baris; minimal dua.",
+			"removed": "Langkah dihapus",
+			"removeLabel": "Hapus {{name}}",
+			"required": "Jawaban wajib diisi",
+			"requiredMark": "(wajib)",
+			"saved": "Langkah disimpan",
+			"title": "Langkah",
+			"unit": "Satuan"
+		},
+		"tools": {
+			"add": "Tambah perkakas",
+			"added": "Perkakas ditambahkan",
+			"addTitle": "Tambahkan perkakas",
+			"formDescription": "Barang berjenis perkakas yang dibutuhkan operasi ini.",
+			"quantity": "Kuantitas",
+			"removed": "Perkakas dihapus",
+			"removeLabel": "Hapus {{name}}",
+			"title": "Perkakas",
+			"tool": "Perkakas"
+		},
+		"tree": {
+			"collapse": "Sembunyikan komponen {{name}}",
+			"empty": "Metode ini tidak memiliki baris BOM.",
+			"expand": "Tampilkan komponen {{name}}",
+			"export": "Ekspor CSV",
+			"label": "Uraian daftar material bertingkat",
+			"loop": "Melingkar",
+			"noMethod": "Barang ini belum memiliki metode pembuatan.",
+			"summary_other": "Versi {{version}} · {{count}} baris",
+			"truncated": "BOM ini besar, jadi hanya sebagian yang ditampilkan. Ekspor untuk melihat semua baris.",
+			"withoutScrap": "{{quantity}} tanpa afkir"
+		},
+		"usedIn": {
+			"archived": "Diarsipkan",
+			"changes": "Permintaan perubahan yang terbuka",
+			"checklists": "Daftar periksa inspeksi",
+			"empty": "Barang ini belum digunakan di mana pun.",
+			"parents": "Dalam daftar material",
+			"tasks": "Tugas yang ditautkan",
+			"tools": "Sebagai perkakas",
+			"truncated": "Hanya entri pertama dari setiap daftar yang ditampilkan.",
+			"versionQuantity": "versi {{version}} · {{quantity}} per unit"
+		},
+		"versions": {
+			"activate": "Aktifkan",
+			"activated": "Versi diaktifkan",
+			"activatedRepointed_other": "Versi diaktifkan; {{count}} baris BOM induk kini menggunakannya",
+			"copied": "Metode disalin ke {{number}}",
+			"copy": "Salin",
+			"copyAs": "Salin sebagai",
+			"copyAsActive": "Versi aktif",
+			"copyAsDraft": "Draf",
+			"copyDescription": "Menyalin versi {{version}}, beserta baris dan operasinya, sebagai versi berikutnya dari barang lain.",
+			"copyTarget": "Salin ke",
+			"copyTitle": "Salin metode ini",
+			"copyTo": "Salin ke barang lain",
+			"deleted": "Draf dihapus",
+			"deleteDescription": "Draf ini beserta baris dan operasinya akan dihapus. Versi lain tidak berubah.",
+			"deleteDraft": "Hapus draf",
+			"deleteTitle": "Hapus versi {{version}}?",
+			"draftCreated": "Draf dibuat",
+			"emptyDescription": "Mulai draf untuk mencantumkan komponen pembentuk barang ini dan langkah pembuatannya.",
+			"emptyReadOnly": "Belum ada yang menjelaskan cara barang ini dibuat.",
+			"emptyTitle": "Belum ada metode pembuatan",
+			"exportBom": "Ekspor BOM sebagai CSV",
+			"label": "Versi metode",
+			"newBlankDraft": "Draf kosong baru",
+			"newDraft": "Mulai draf",
+			"newDraftFrom": "Draf baru dari versi ini",
+			"option": "Versi {{version}} · {{status}}",
+			"restore": "Aktifkan kembali"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} telah digantikan oleh barang lain. Periksa apakah penggantinya yang seharusnya digunakan.",
+			"releasedRevision": "Revisi barang ini sudah dirilis. Perubahan pada metodenya disimpan, tetapi Anda diminta mengonfirmasi setiap perubahan."
+		},
+		"runTimeUnit": {
+			"hours": "jam",
+			"minutes": "menit",
+			"perHour": "unit per jam",
+			"perMinute": "unit per menit",
+			"seconds": "detik"
+		},
+		"summary": {
+			"materials_other": "Material ({{count}})",
+			"more_other": "{{count}} lagi",
+			"open": "Buka metode",
+			"operations_other": "Operasi ({{count}})",
+			"title": "Metode"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "Batal",
+			"delete": "Hapus",
+			"edit": "Ubah",
+			"save": "Simpan"
+		},
+		"bulk": {
+			"apply_other": "Ubah {{count}} barang",
+			"description_other": "Tetapkan nilai baru untuk {{count}} barang. Field yang dibiarkan pada Pertahankan tidak berubah.",
+			"done_other": "{{count}} barang diubah",
+			"keep": "Pertahankan",
+			"makeActive": "Jadikan aktif",
+			"makeInactive": "Jadikan nonaktif",
+			"open": "Ubah yang dipilih",
+			"title": "Ubah barang yang dipilih"
+		},
+		"categories": {
+			"actionsFor": "Tindakan untuk {{name}}",
+			"archive": "Arsipkan",
+			"archived": "{{name}} diarsipkan",
+			"defaultKind": "Jenis default",
+			"defaultSupply": "Pengadaan default",
+			"defaultTracking": "Pelacakan default",
+			"defaultUnit": "Satuan default",
+			"deleted": "{{name}} dihapus",
+			"deleteDescription": "Kategori dilepas dari barang-barangnya. Barangnya tetap ada.",
+			"editTitle": "Ubah kategori",
+			"emptyDescription": "Kategori mengelompokkan barang dan memberi nilai awal untuk barang baru.",
+			"emptyTitle": "Belum ada kategori",
+			"formDescription": "Barang baru dalam kategori ini dimulai dengan nilai berikut. Anda tetap dapat mengubahnya di setiap barang.",
+			"itemCount_other": "{{count}} barang",
+			"new": "Kategori baru",
+			"newTitle": "Kategori baru",
+			"noDefault": "Tanpa default",
+			"restore": "Pulihkan",
+			"restored": "{{name}} dipulihkan",
+			"showArchived": "Tampilkan yang diarsipkan"
+		},
+		"changes": {
+			"emptyDescription": "Perubahan pada barang yang sudah dirilis ditampilkan di sini setelah perubahan teknik disiapkan.",
+			"emptyTitle": "Belum ada perubahan teknik"
+		},
+		"confirmDelete": {
+			"title": "Hapus {{name}}?"
+		},
+		"fields": {
+			"active": "Aktif",
+			"category": "Kategori",
+			"description": "Deskripsi",
+			"externalRef": "Referensi eksternal",
+			"externalUrl": "Tautan eksternal",
+			"kind": "Jenis",
+			"name": "Nama",
+			"noCategory": "Tanpa kategori",
+			"number": "Nomor",
+			"status": "Status",
+			"supply": "Pengadaan",
+			"tracking": "Pelacakan",
+			"unit": "Satuan",
+			"picture": "Gambar"
+		},
+		"flags": {
+			"archived": "Diarsipkan",
+			"current": "Saat ini",
+			"fromChange": "Dari perubahan",
+			"inactive": "Nonaktif",
+			"notCurrent": "Bukan revisi saat ini",
+			"superseded": "Digantikan"
+		},
+		"form": {
+			"create": "Buat barang",
+			"newDescription": "Barang dimulai sebagai draf. Rilis saat sudah siap digunakan.",
+			"newTitle": "Barang baru",
+			"numberAuto": "Nomor berikutnya",
+			"unitDefault": "Satuan default"
+		},
+		"history": {
+			"revisionAdded": "menambahkan revisi baru",
+			"revisionCreated": "membuat ini sebagai revisi baru",
+			"supersessionCleared": "menghapus pengganti barang ini",
+			"supersessionSet": "menetapkan pengganti barang ini",
+			"bomComponentRevised": "memindahkan satu baris BOM ke revisi yang lebih baru",
+			"bomsUpdated": "memasang revisi ini di BOM yang memakai revisi lain",
+			"methodActivated": "mengaktifkan versi metode",
+			"methodCreated": "menambahkan versi metode",
+			"methodDeleted": "menghapus draf metode"
+		},
+		"import": {
+			"check": "Periksa file",
+			"checked": "{{total}} baris diperiksa",
+			"chooseFile": "Pilih file",
+			"columnsHint": "Baris pertama berisi nama kolom. Nomor dan nama wajib ada; baris dengan nomor dan revisi yang sudah dikenal memperbarui barang tersebut.",
+			"csvLabel": "Baris CSV",
+			"description": "Periksa file terlebih dahulu: tidak ada yang disimpan sampai semua baris benar. Lalu impor sekaligus.",
+			"done": "Impor selesai: {{created}} baru, {{updated}} diubah",
+			"failed": "Impor tidak berjalan. Coba lagi.",
+			"ignored": "Kolom yang tidak digunakan: {{columns}}",
+			"notWritten": "Tidak ada yang diimpor",
+			"open": "Impor dari CSV",
+			"orPaste": "atau tempelkan baris di bawah ini",
+			"problemAt": "Baris {{row}} {{column}}:",
+			"run_other": "Impor {{count}} baris",
+			"summary": "Baru: {{create}} · Diubah: {{update}} · Tidak berubah: {{skip}}",
+			"title": "Impor barang dari CSV",
+			"tooLarge": "File lebih besar dari 2 MB. Bagi file lalu impor bagiannya satu per satu."
+		},
+		"item": {
+			"back": "Kembali ke barang",
+			"created": "Dibuat",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "{{code}} dihapus",
+			"deleteDescription": "Hanya barang draf yang tidak digunakan oleh tugas atau metode pembuatan mana pun yang dapat dihapus. Tindakan ini tidak dapat dibatalkan.",
+			"engineeringLocked": "Revisi ini sudah dirilis. Satuan, pengadaan, dan pelacakannya tidak dapat diubah; buat revisi baru saja.",
+			"extraProperties": "Detail lainnya",
+			"howMade": "Cara pembuatannya",
+			"no": "Tidak",
+			"noTasks": "Belum ditautkan ke tugas mana pun. Tautkan dari properti Barang pada tugas.",
+			"notFoundDescription": "Barang ini mungkin sudah dihapus, atau Anda tidak lagi memiliki akses.",
+			"notFoundTitle": "Barang tidak ditemukan",
+			"partPending": "Bagian halaman barang ini belum siap.",
+			"properties": "Detail barang",
+			"releasedAt": "Dirilis",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "Revisi",
+			"someone": "Seseorang",
+			"tasks_other": "Tugas ({{count}})",
+			"thumbnail": "Gambar {{name}}",
+			"whereUsed": "Tempat penggunaannya",
+			"yes": "Ya",
+			"activeWithChange": "Menjadi aktif saat permintaan perubahannya dirilis",
+			"addDescription": "Tambahkan deskripsi",
+			"addValue": "Tambah",
+			"allDetails": "Tampilkan semua detail",
+			"changeValue": "Ubah {{label}}",
+			"fewerDetails": "Tampilkan lebih sedikit detail",
+			"linkInvalid": "Masukkan tautan yang diawali https:// atau http://",
+			"locked": "Tidak dapat diubah pada revisi yang sudah dirilis"
+		},
+		"kind": {
+			"consumable": "Bahan habis pakai",
+			"material": "Bahan",
+			"part": "Suku cadang",
+			"service": "Jasa",
+			"tool": "Perkakas"
+		},
+		"labels": {
+			"open": "Cetak label"
+		},
+		"list": {
+			"activeAll": "Aktif dan nonaktif",
+			"activeFilter": "Aktif",
+			"activeOnly": "Barang aktif",
+			"categoryAll": "Semua kategori",
+			"categoryFilter": "Kategori",
+			"clearFilters": "Hapus filter",
+			"clearSelection": "Hapus pilihan",
+			"emptyDescription": "Tambahkan suku cadang, bahan, perkakas, dan jasa yang digunakan atau dihasilkan pekerjaan Anda. Masing-masing mendapat nomor dan riwayat.",
+			"emptyFilteredDescription": "Coba filter atau kata pencarian lain.",
+			"emptyFilteredTitle": "Tidak ada barang yang cocok",
+			"emptyTitle": "Belum ada barang",
+			"inactiveOnly": "Barang nonaktif",
+			"kindAll": "Semua jenis",
+			"kindFilter": "Jenis",
+			"loadMore": "Tampilkan lebih banyak",
+			"new": "Barang baru",
+			"search": "Cari barang berdasarkan nomor atau nama",
+			"selectAll": "Pilih semua barang yang ditampilkan",
+			"selected_other": "{{count}} dipilih",
+			"selectItem": "Pilih {{number}}",
+			"shown_other": "{{count}} barang",
+			"statusAll": "Semua status",
+			"statusFilter": "Status",
+			"supplyAll": "Semua pengadaan",
+			"supplyFilter": "Pengadaan"
+		},
+		"noAccess": {
+			"description": "Peran Anda tidak mencakup barang. Hubungi admin ruang kerja jika Anda membutuhkannya.",
+			"title": "Tidak ada yang dapat ditampilkan di sini"
+		},
+		"picker": {
+			"loadError": "Barang tidak dapat dimuat.",
+			"none": "Barang tidak ditemukan",
+			"search": "Cari barang"
+		},
+		"preview": {
+			"master": "Simpan satu daftar suku cadang, bahan, perkakas, dan jasa yang Anda buat, beli, atau stok.",
+			"revisions": "Rilis revisi barang dan simpan riwayat setiap perubahan.",
+			"tasks": "Tautkan barang ke tugas beserta kuantitasnya, agar semua orang tahu apa yang digunakan atau dihasilkan pekerjaan itu."
+		},
+		"problems": {
+			"discontinued": "{{name}} sudah dihentikan.",
+			"draftRevision": "{{name}} adalah draf, bukan revisi saat ini.",
+			"inactive": "{{name}} nonaktif. Aktifkan sebelum menautkannya.",
+			"itemReleased": "{{name}} sudah dirilis. Mengubahnya memengaruhi pekerjaan yang sudah menggunakannya.",
+			"noActiveMethod": "{{name}} dibuat sendiri tetapi belum memiliki metode pembuatan yang aktif.",
+			"numberRevision": "{{number}} rev {{revision}}",
+			"obsolete": "{{name}} sudah usang.",
+			"supersededBy": "{{name}} digantikan oleh {{successor}}.",
+			"unreleasedNew": "{{name}} adalah suku cadang baru dari perubahan teknik yang masih terbuka. Tautkan setelah perubahannya dirilis.",
+			"bomsWillChange": "BOM akan beralih ke {{name}} (baris: {{lines}}, barang: {{parents}}). Baris yang dibiarkan apa adanya: {{skipped}}.",
+			"changeFrozen": "Barang ini milik permintaan perubahan yang sedang ditinjau atau sudah disetujui, sehingga dibekukan. Kembalikan permintaan perubahan ke draf untuk mengubahnya.",
+			"stillUsed": "{{name}} masih digunakan di BOM (baris: {{lines}}, barang: {{parents}}). BOM tersebut tetap memakainya sampai Anda mengubahnya.",
+			"unitConverted": "Ada baris BOM yang dikonversi ke satuan {{name}} saat ini, atau sedang ditinjau (baris: {{lines}}). Ubah atau hapus baris tersebut terlebih dahulu.",
+			"unitInUse": "{{name}} digunakan di BOM (baris: {{lines}}, barang: {{parents}}). Angka kuantitasnya tetap sama dan akan dihitung dalam satuan baru."
+		},
+		"revision": {
+			"initial": "Revisi pertama",
+			"label": "rev {{revision}}"
+		},
+		"revisions": {
+			"created": "{{revision}} dibuat sebagai draf",
+			"createdOn": "Dibuat {{date}}",
+			"hint": "Setiap revisi memiliki detail dan metode pembuatannya sendiri. Revisi yang dirilis menjadi revisi saat ini.",
+			"new": "Revisi baru",
+			"obsolete": "Jadikan usang",
+			"obsoleted": "{{code}} kini usang",
+			"release": "Rilis",
+			"released": "{{code}} dirilis",
+			"releasedOn": "Dirilis {{date}}"
+		},
+		"role": {
+			"material": "Menggunakan",
+			"output": "Menghasilkan",
+			"reference": "Referensi"
+		},
+		"settings": {
+			"description": "Cara barang yang sudah dirilis dilindungi, dan cara barang baru mendapat nomornya.",
+			"numberMode": {
+				"auto": "Otomatis",
+				"hint": "Otomatis memakai nomor berikutnya kecuali Anda mengetik nomor. Diketik mewajibkan nomor pada setiap barang baru.",
+				"label": "Nomor barang",
+				"manual": "Diketik"
+			},
+			"releaseControl": {
+				"enforce": "Tolak",
+				"enforceHint": "Perubahan ditolak. Buat revisi baru atau gunakan perubahan teknik.",
+				"hint": "Apa yang terjadi saat seseorang mengubah satuan, pengadaan, pelacakan, atau metode pembuatan dari revisi yang sudah dirilis.",
+				"label": "Perubahan pada barang yang sudah dirilis",
+				"off": "Izinkan",
+				"offHint": "Perubahan disimpan tanpa pertanyaan.",
+				"warn": "Peringatkan dahulu",
+				"warnHint": "Orang melihat peringatan dan harus mengonfirmasinya sebelum perubahan disimpan."
+			},
+			"saved": "Pengaturan disimpan",
+			"title": "Pengaturan Barang",
+			"turnOnFirst": "Aktifkan Barang terlebih dahulu untuk mengubah pengaturannya."
+		},
+		"states": {
+			"error": "Barang tidak dapat dimuat.",
+			"loading": "Memuat barang",
+			"retry": "Coba lagi"
+		},
+		"status": {
+			"draft": "Draf",
+			"obsolete": "Usang",
+			"released": "Dirilis"
+		},
+		"supersession": {
+			"change": "Ubah",
+			"clear": "Hapus",
+			"clearDescription": "Barang ini tidak lagi ditandai sebagai digantikan atau dihentikan.",
+			"cleared": "Pengganti dihapus",
+			"dialogDescription": "Pekerjaan baru yang menggunakan {{number}} akan menampilkan peringatan agar memakai penggantinya.",
+			"dialogTitle": "Pengganti barang ini",
+			"discontinuedOn": "Berhenti pada",
+			"effectiveFrom": "Pengganti berlaku mulai",
+			"factor": "Unit per unit lama",
+			"factorHint": "Jumlah unit pengganti yang setara dengan satu unit barang ini.",
+			"mode": "Cara beralih",
+			"modes": {
+				"consume_first": "Habiskan barang lama dahulu",
+				"no_stock": "Dihentikan, tanpa pengganti",
+				"prefer_new": "Langsung beralih",
+				"stock_only": "Barang lama hanya dari stok"
+			},
+			"none": "Tidak ada yang menggantikan barang ini.",
+			"noSuccessor": "Tidak ada: barang ini dihentikan",
+			"note": "Catatan",
+			"replaces": "Barang ini menggantikan:",
+			"saved": "Pengganti disimpan",
+			"set": "Tetapkan pengganti",
+			"successor": "Pengganti",
+			"title": "Digantikan oleh"
+		},
+		"supply": {
+			"buy": "Beli",
+			"make": "Buat sendiri",
+			"stock": "Dari stok"
+		},
+		"tabs": {
+			"categories": "Kategori",
+			"changes": "Perubahan",
+			"items": "Barang",
+			"settings": "Pengaturan"
+		},
+		"task": {
+			"add": "Tambah barang",
+			"chip": "Barang",
+			"count_other": "{{count}} barang",
+			"full_other": "Satu tugas dapat memiliki paling banyak {{count}} barang.",
+			"label": "Barang",
+			"linked": "Barang yang ditautkan",
+			"loadError": "Barang tidak dapat dimuat",
+			"none": "Tidak ada barang yang ditautkan.",
+			"open": "Buka {{number}}",
+			"quantity": "Kuantitas {{number}}",
+			"quantityPlaceholder": "Jml",
+			"remove": "Hapus {{number}}",
+			"role": "Peran {{number}}",
+			"saveError": "Barang tidak tersimpan. Coba lagi."
+		},
+		"title": "Barang",
+		"toast": {
+			"created": "Barang {{number}} dibuat",
+			"saved": "Perubahan disimpan",
+			"saveError": "Tidak tersimpan. Coba lagi."
+		},
+		"tracking": {
+			"batch": "Per batch",
+			"none": "Tidak dilacak",
+			"quantity": "Hanya kuantitas",
+			"serial": "Per nomor seri"
+		},
+		"views": {
+			"changes": "Perubahan",
+			"cost": "Biaya",
+			"files": "File",
+			"history": "Riwayat",
+			"method": "Metode",
+			"structure": "Struktur",
+			"overview": "Ringkasan",
+			"revisions": "Revisi"
+		},
+		"boms": {
+			"move": "Gunakan revisi ini",
+			"moved_other": "{{count}} baris BOM kini menggunakan revisi ini",
+			"outdated_other": "{{count}} baris BOM masih menggunakan revisi lain dari barang ini."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "Penyiapan selesai. Sembunyikan pengantar ini kapan pun Anda mau.",
+		"checklist": "Daftar periksa penyiapan",
+		"dismiss": "Sembunyikan pengantar ini",
+		"dismissed": "Pengantar disembunyikan. Tampilkan lagi dari Bantuan.",
+		"glossary": "Glosarium",
+		"modules": {
+			"costing": {
+				"description": "Hitung biaya waktu yang dicatat dengan tarif, beri anggaran pada proyek, setujui pengeluaran, dan kunci periode yang sudah Anda tagihkan.",
+				"title": "Selamat datang di Kalkulasi biaya"
+			},
+			"items": {
+				"description": "Simpan satu daftar suku cadang, bahan, dan jasa yang Anda buat atau beli, lengkap dengan kategori, revisi, dan metode.",
+				"title": "Selamat datang di Barang"
+			},
+			"maintenance": {
+				"description": "Buat perintah saat peralatan rusak, rencanakan pekerjaan preventif sesuai jadwal, dan lihat pusat kerja mana yang paling sering bermasalah.",
+				"title": "Selamat datang di Pemeliharaan"
+			},
+			"quality": {
+				"description": "Catat ketidaksesuaian (NCR) pada pekerjaan yang terdampak, putuskan penanganan materialnya, tindak lanjuti dengan tindakan korektif, dan jaga alat ukur tetap terkalibrasi.",
+				"title": "Selamat datang di Mutu"
+			}
+		},
+		"progress": "{{done}} dari {{total}} selesai"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "Jml total",
+			"level": "Tingkat",
+			"lineType": "Tipe baris",
+			"lineTypes": {
+				"bought": "Dibeli",
+				"kit": "Paket komponen",
+				"stock": "Dari stok",
+				"sub_assembly": "Subrakitan"
+			},
+			"materials": "Bahan",
+			"method": "Metode",
+			"methodStatus": "Status metode",
+			"methodStatuses": {
+				"active": "Aktif",
+				"archived": "Diarsipkan",
+				"draft": "Draf"
+			},
+			"methodVersion": "Versi {{version}}",
+			"noLines": "Metode ini tidak memiliki baris.",
+			"noMethod": "Barang ini belum memiliki metode, jadi tidak ada yang dapat dicantumkan.",
+			"noOperations": "Metode ini tidak memiliki operasi.",
+			"operation": "Operasi",
+			"operations": "Operasi",
+			"operationType": "Tipe",
+			"operationTypes": {
+				"assembly": "Perakitan",
+				"inspection": "Inspeksi",
+				"process": "Proses"
+			},
+			"position": "#",
+			"quantityPer": "Jml per unit",
+			"runMinutes": "Pengerjaan (mnt)",
+			"setupMinutes": "Penyiapan (mnt)",
+			"title": "Daftar material",
+			"truncated_other": "Hanya {{count}} baris pertama yang dicetak. Unduh CSV untuk daftar lengkapnya.",
+			"workCenter": "Pusat kerja"
+		},
+		"common": {
+			"no": "Tidak",
+			"yes": "Ya"
+		},
+		"footer": {
+			"generated": "{{workspace}} · Dibuat {{date}}",
+			"page": "Halaman {{page}} dari {{total}}"
+		},
+		"item": {
+			"active": "Aktif",
+			"category": "Kategori",
+			"externalRef": "Referensi eksternal",
+			"kind": "Jenis",
+			"kinds": {
+				"consumable": "Bahan habis pakai",
+				"material": "Bahan",
+				"part": "Suku cadang",
+				"service": "Jasa",
+				"tool": "Perkakas"
+			},
+			"name": "Nama",
+			"number": "Nomor",
+			"releasedAt": "Dirilis",
+			"releasedBy": "Dirilis oleh",
+			"revision": "Revisi",
+			"revisionStatuses": {
+				"draft": "Draf",
+				"obsolete": "Usang",
+				"released": "Dirilis"
+			},
+			"status": "Status",
+			"supplies": {
+				"buy": "Beli",
+				"make": "Buat sendiri",
+				"stock": "Dari stok"
+			},
+			"supply": "Pengadaan",
+			"tracking": "Pelacakan",
+			"trackings": {
+				"batch": "Per batch",
+				"none": "Tidak dilacak",
+				"quantity": "Per kuantitas",
+				"serial": "Per nomor seri"
+			},
+			"unit": "Satuan"
+		},
+		"itemSheet": {
+			"created": "Dibuat",
+			"description": "Deskripsi",
+			"details": "Detail",
+			"properties": "Properti",
+			"property": "Properti",
+			"revisions": "Revisi",
+			"title": "Lembar barang",
+			"value": "Nilai"
+		},
+		"ui": {
+			"documents": {
+				"bom": "Daftar material (PDF)",
+				"sheet": "Lembar barang (PDF)",
+				"summary": "Ringkasan (PDF)"
+			},
+			"download": "Unduh PDF",
+			"error": "PDF tidak dapat dibuat. Coba lagi.",
+			"forbidden": "Anda tidak memiliki akses ke dokumen ini.",
+			"preparing": "Menyiapkan PDF…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "File dihapus dari catatan ini dan dari penyimpanan.",
+		"details": {
+			"readRoles": "Siapa yang dapat membukanya",
+			"readRolesHint": "Biarkan semua tidak dicentang agar semua orang yang dapat melihat catatan ini bisa membukanya. Pemilik selalu bisa.",
+			"released": "Dirilis",
+			"releasedHint": "File yang sudah dirilis tidak dapat diubah atau dihapus sampai rilisnya dibatalkan.",
+			"revisionLabel": "Revisi pada file",
+			"revisionPlaceholder": "Misalnya B",
+			"role": "Jenis isi",
+			"title": "Detail file",
+			"writeRoles": "Siapa yang dapat mengubahnya",
+			"writeRolesHint": "Biarkan semua tidak dicentang agar semua orang yang dapat mengubah catatan ini bisa mengubahnya. Tetap centang peran Anda sendiri. Pemilik selalu bisa."
+		},
+		"empty": {
+			"description": "Gambar teknik, model, dan dokumen yang ditambahkan ke catatan ini ditampilkan di sini.",
+			"descriptionEdit": "Unggah gambar teknik, model 3D, spesifikasi, atau sertifikat, atau lepaskan file di sini.",
+			"title": "Belum ada file"
+		},
+		"library": "Semua file",
+		"limits": "Hingga {{size}} per file; model 3D dan CAD hingga {{modelSize}}.",
+		"preview": {
+			"cadFailed": "File CAD ini tidak dapat dibaca. File mungkin rusak atau memakai sesuatu yang tidak didukung pratinjau. Anda tetap dapat mengunduhnya.",
+			"inches": "inci",
+			"millimetres": "mm",
+			"modelSize": "Ukuran",
+			"parts": "Bagian",
+			"partsCount": "Bagian: {{count}}",
+			"readingCad": "Membaca file CAD…",
+			"showAllParts": "Tampilkan semua",
+			"togglePart": "Tampilkan atau sembunyikan {{name}}",
+			"unitToggle": "Satuan",
+			"unnamedPart": "Bagian {{number}}",
+			"useAsThumbnail": "Gunakan sebagai gambar mini",
+			"centimetres": "cm",
+			"loadingModel": "Memuat model 3D…",
+			"metres": "m",
+			"modelActivate": "Klik atau ketuk untuk memutar dan memperbesar",
+			"modelFailed": "Model ini tidak dapat ditampilkan. File mungkin rusak atau memakai sesuatu yang tidak didukung penampil. Anda tetap dapat mengunduhnya.",
+			"modelKeys": "{{name}}: tampilan 3D. Tombol panah memutar, plus dan minus mengatur zoom, 0 mengatur ulang tampilan.",
+			"modelRotate": "Putar dan zoom",
+			"preparingModel": "Menyiapkan model 3D…",
+			"surfaceArea": "Luas permukaan",
+			"volume": "Volume"
+		},
+		"roles": {
+			"certificate": "Sertifikat",
+			"drawing": "Gambar teknik",
+			"model": "Model 3D",
+			"other": "Lainnya",
+			"spec": "Spesifikasi"
+		},
+		"row": {
+			"actions": "Tindakan untuk {{name}}",
+			"delete": "Hapus",
+			"deleteReleased": "Batalkan rilis untuk menghapus",
+			"details": "Ubah detail",
+			"download": "Unduh",
+			"preview": "Pratinjau",
+			"released": "Dirilis",
+			"restricted": "Terbatas",
+			"revision": "Rev {{label}}",
+			"useAsThumbnail": "Gunakan sebagai gambar mini"
+		},
+		"title": "File",
+		"toast": {
+			"deleted": "File dihapus",
+			"deleteFailed": "Tidak dapat menghapus file",
+			"saved": "Detail file disimpan",
+			"saveFailed": "Tidak dapat menyimpan detail file",
+			"thumbnailFailed": "Tidak dapat menetapkan gambar mini",
+			"thumbnailSet": "Gambar mini diperbarui",
+			"uploaded_other": "{{count}} file diunggah"
+		},
+		"upload": "Unggah",
+		"model": {
+			"actions": "Tindakan model",
+			"add": "Tambah model lain",
+			"added": "Model ditambahkan",
+			"addFirst": "Tambah file 3D atau CAD",
+			"choose": "Pilih file",
+			"convertAgain": "Siapkan lagi",
+			"convertFailed": "Tidak dapat menyiapkan model lagi",
+			"dismiss": "Tutup",
+			"downloadOriginal": "Unduh file asli",
+			"downloadWeb": "Unduh versi web (GLB)",
+			"drop": "Lepaskan file 3D atau CAD di sini",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF, atau GLB, hingga {{size}}.",
+			"notModel": "{{name}} bukan file 3D atau CAD yang dapat ditampilkan di sini. Tambahkan di bagian File.",
+			"pick": "Model yang ditampilkan",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "Tidak ada versi web: file tidak memiliki permukaan untuk ditampilkan.",
+				"interrupted": "Tidak ada versi web: konversi terhenti di tengah jalan.",
+				"missing_parts": "Tidak ada versi web: file merujuk ke file lain yang belum diunggah. Ekspor dengan semua isinya di dalam satu file, misalnya sebagai GLB.",
+				"storage": "Tidak ada versi web: file tidak dapat dibaca dari penyimpanan, atau hasilnya tidak dapat disimpan.",
+				"timeout": "Tidak ada versi web: konversi file memakan waktu terlalu lama.",
+				"too_complex": "Tidak ada versi web: model terlalu detail untuk server ini.",
+				"too_large": "Tidak ada versi web: file melebihi ukuran yang dapat dikonversi server ini.",
+				"unreadable": "Tidak ada versi web: file rusak atau isinya tidak sesuai dengan namanya."
+			},
+			"remove": "Hapus",
+			"removed": "Model dihapus",
+			"removeDescription": "File dihapus dari catatan ini dan tidak dapat dipulihkan.",
+			"replace": "Ganti",
+			"replaced": "Model diganti",
+			"replaceKept": "Model baru ditambahkan, tetapi file lama tidak dapat dihapus.",
+			"retry": "Coba lagi",
+			"saving": "Menyimpan…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "Ukuran file {{original}}. Versi yang ditampilkan di sini {{web}}.",
+			"title": "Model 3D"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "Memuat data contoh",
+			"sampleRemoved": "Menghapus data contoh"
+		},
+		"done": "Selesai",
+		"import": {
+			"button": "Impor CSV",
+			"cancel": "Batal",
+			"check": "Periksa file",
+			"columns": "Kolom: {{columns}}. Kolom lain diabaikan.",
+			"done": "Diimpor: {{created}} ditambahkan, {{updated}} diperbarui",
+			"error": "Tidak dapat mengimpor file",
+			"failureModes": {
+				"description": "Nama baru menambahkan mode kegagalan. Nama yang sudah ada (tanpa membedakan huruf besar dan kecil) memperbarui tipe dan status aktifnya; sel kosong mempertahankan nilai yang tersimpan.",
+				"title": "Impor mode kegagalan"
+			},
+			"file": "File CSV",
+			"gauges": {
+				"description": "Setiap baris menyebutkan aset dengan kodenya. Aset yang belum menjadi alat ukur akan dijadikan alat ukur; sel kosong mempertahankan nilai yang tersimpan. Kalibrasi tidak diimpor. Hasil ekspor daftar alat ukur dapat diimpor kembali.",
+				"title": "Impor alat ukur"
+			},
+			"ignoredColumns": "Kolom berikut tidak diimpor: {{columns}}",
+			"ignoredTitle": "Beberapa kolom diabaikan",
+			"preview": "{{create}} akan ditambahkan, {{update}} akan diperbarui, {{skip}} tidak berubah.",
+			"problems": "Tidak ada yang diimpor. Perbaiki baris berikut, lalu periksa file lagi:",
+			"row": "Baris {{row}}: {{message}}",
+			"run": "Impor",
+			"tooBig": "File lebih besar dari 1 MB."
+		},
+		"open": "Buka",
+		"sample": {
+			"costing": {
+				"projectName": "Contoh: Proyek dengan kalkulasi biaya"
+			},
+			"maintenance": {
+				"department": "Departemen contoh",
+				"failureLeak": "Contoh: Kebocoran hidrolik",
+				"failureSpindle": "Contoh: Spindel terlalu panas",
+				"orderHose": "Contoh: Ganti selang bocor pada mesin pres",
+				"projectName": "Contoh: Pemeliharaan",
+				"workCenterMill": "Contoh: Mesin frais CNC",
+				"workCenterPress": "Contoh: Mesin pres hidrolik"
+			},
+			"quality": {
+				"gaugeName": "Contoh: Mikrometer luar 0–25 mm",
+				"issueBore": "Contoh: Diameter lubang melebihi toleransi",
+				"issueSupplier": "Contoh: Lot pemasok dengan rumahan tergores",
+				"projectName": "Contoh: Ketidaksesuaian"
+			}
+		},
+		"sampleData": {
+			"cancel": "Batal",
+			"keptToast_other": "Data contoh dihapus. {{count}} catatan tetap ada karena digunakan oleh pekerjaan Anda.",
+			"load": "Muat data contoh",
+			"loaded_other": "{{count}} catatan contoh telah dimuat.",
+			"loadedToast": "Data contoh dimuat",
+			"loadError": "Tidak dapat memuat data contoh",
+			"loadHint": "Menambahkan proyek contoh dan beberapa catatan bernama “Contoh” agar Anda dapat mencoba-coba. Hapus semuanya dengan satu klik.",
+			"remove": "Hapus data contoh",
+			"removeConfirm": "Hapus",
+			"removeDescription": "Tindakan ini menghapus catatan contoh dan memindahkan proyek contoh ke sampah. Catatan contoh yang kini digunakan pekerjaan Anda tetap ada.",
+			"removedToast": "Data contoh dihapus",
+			"removeError": "Tidak dapat menghapus data contoh",
+			"removeTitle": "Hapus data contoh?",
+			"title": "Data contoh"
+		},
+		"steps": {
+			"costing": {
+				"budget": "Beri anggaran pada proyek",
+				"lockDate": "Tetapkan tanggal kunci",
+				"rate": "Tetapkan tarif untuk waktu"
+			},
+			"items": {
+				"category": "Tambahkan kategori barang",
+				"firstItem": "Tambahkan barang pertama Anda",
+				"method": "Beri metode pada barang"
+			},
+			"maintenance": {
+				"failureMode": "Tambahkan mode kegagalan",
+				"firstOrder": "Buat perintah pemeliharaan",
+				"preventivePlan": "Rencanakan pemeliharaan preventif",
+				"workCenter": "Tambahkan pusat kerja"
+			},
+			"quality": {
+				"firstGauge": "Tambahkan alat ukur",
+				"firstIssue": "Catat NCR pertama Anda",
+				"issueType": "Tambahkan tipe NCR"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "Cadangkan sekarang",
+		"dialog": {
+			"description": "Membuat satu file berisi semua yang ada di ruang kerja ini. Prosesnya berjalan di latar belakang; Anda dapat meninggalkan halaman ini.",
+			"includeFiles": "Sertakan file",
+			"includeFilesHint": "Lampiran dan gambar di halaman, papan tulis, dan catatan. Tanpa ini, file cadangan lebih kecil, dan file tersebut tidak ikut dipulihkan.",
+			"leftOut": "Tidak pernah disertakan dalam cadangan: kata sandi, sesi, kunci API, rahasia webhook dan integrasi, serta tautan berbagi publik.",
+			"submit": "Mulai pencadangan",
+			"title": "Cadangkan ruang kerja"
+		},
+		"list": {
+			"columns": {
+				"actions": "Tindakan",
+				"backup": "Cadangan",
+				"created": "Dibuat",
+				"expires": "Dapat diunduh sampai",
+				"size": "Ukuran",
+				"status": "Status"
+			},
+			"delete": "Hapus",
+			"deleteDescription": "File cadangan dihapus secara permanen. Ruang kerjanya sendiri tidak berubah.",
+			"deleteTitle": "Hapus cadangan ini?",
+			"description": "Setiap cadangan berisi proyek, tugas, halaman, papan tulis, catatan aplikasi, dan pengaturan, tanpa kata sandi, sesi, kunci API, atau rahasia webhook. File tetap dapat diunduh selama masa retensi ekspor.",
+			"download": "Unduh",
+			"empty": "Belum ada cadangan",
+			"emptyHint": "Cadangkan sekarang untuk mendapatkan satu file berisi semua yang ada di ruang kerja ini.",
+			"expiredOn": "Kedaluwarsa {{date}}",
+			"expiresOn": "Sampai {{date}}",
+			"missingFiles_other": "{{count}} file tidak dapat dibaca",
+			"title": "Cadangan",
+			"unnamed": "Cadangan",
+			"withFiles": "Ruang kerja dengan file",
+			"withoutFiles": "Ruang kerja tanpa file"
+		},
+		"ownersOnly": "Hanya pemilik ruang kerja yang dapat membuat dan mengunduh cadangan. Anda tetap dapat memulihkan cadangan yang Anda miliki ke ruang kerja baru di bawah ini.",
+		"pageTitle": "Cadangan ruang kerja",
+		"report": {
+			"attributed_other": "{{count}} catatan yang pembuatnya tidak dapat ikut dipindahkan akan dicatat atas nama Anda.",
+			"disabledRules_other": "{{count}} aturan otomatisasi dipulihkan dalam keadaan nonaktif, untuk ditinjau dahulu.",
+			"files": "File",
+			"madeOn": "Dicadangkan pada",
+			"missingFiles_other": "{{count}} file tidak ada dalam cadangan.",
+			"noFiles": "Tidak disertakan",
+			"people_other": "{{count}} orang dalam cadangan; {{joined}} bergabung ke ruang kerja baru. Undang yang lain setelahnya.",
+			"records": "Catatan",
+			"setUpAgain": "Integrasi, webhook, kunci API, dan tautan berbagi publik tidak dipulihkan.",
+			"skipped_other": "{{count}} catatan tidak disertakan karena data yang dibutuhkannya tidak ada dalam cadangan.",
+			"workspace": "Ruang kerja"
+		},
+		"restore": {
+			"checkFailed": "File ini tidak dapat dipulihkan",
+			"checking": "Memeriksa cadangan…",
+			"choose": "Pilih file cadangan",
+			"chooseAnother": "Pilih file lain",
+			"confirmDescription": "Ruang kerja baru bernama \"{{name}}\" akan dibuat dengan isi cadangan. Anda akan menjadi pemiliknya.",
+			"confirmTitle": "Pulihkan ke ruang kerja baru?",
+			"description": "Pemulihan selalu membuat ruang kerja baru yang Anda miliki. Ruang kerja ini tidak pernah diubah.",
+			"done": "Pemulihan selesai",
+			"doneHint": "Undang kembali orang-orang, lalu siapkan integrasi, webhook, dan kunci API di ruang kerja baru. Aturan otomatisasi dipulihkan dalam keadaan nonaktif.",
+			"intro": "Pilih file cadangan. File diperiksa dahulu, dan tidak ada yang ditulis sampai Anda mengonfirmasi.",
+			"nameHint": "Anda dapat mengganti namanya nanti.",
+			"nameLabel": "Nama ruang kerja baru",
+			"open": "Buka ruang kerja baru",
+			"progress": "{{done}} dari {{total}} catatan",
+			"restore": "Pulihkan ke ruang kerja baru",
+			"restoreFailed": "Pemulihan tidak selesai",
+			"restoring": "Memulihkan ke ruang kerja baru…",
+			"title": "Pulihkan cadangan",
+			"uploading": "Mengirim file…"
+		},
+		"subtitle": "Cadangkan seluruh ruang kerja ke dalam satu file, dan pulihkan cadangan ke ruang kerja baru. Cadangan hanya untuk pemilik ruang kerja.",
+		"title": "Cadangan",
+		"toast": {
+			"deleted": "Cadangan dihapus",
+			"deleteError": "Cadangan tidak dapat dihapus",
+			"downloadError": "Cadangan tidak dapat diunduh",
+			"restoreError": "Cadangan tidak dapat dikirim",
+			"started": "Pencadangan dimulai. Hasilnya muncul di bawah saat sudah siap.",
+			"startError": "Pencadangan tidak dapat dimulai"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "Buat tugas",
+			"notify": "Beri tahu orang",
+			"set_task_due_date": "Tetapkan tenggat tugas catatan",
+			"set_task_priority": "Tetapkan prioritas tugas catatan",
+			"set_task_status": "Pindahkan tugas catatan ke suatu kolom"
+		},
+		"delete": "Hapus {{name}}",
+		"deleteDescription": "\"{{name}}\" dan riwayat eksekusinya akan dihapus. Tugas yang dibuatnya tetap ada.",
+		"deleteTitle": "Hapus aturan ini?",
+		"edit": "Ubah {{name}}",
+		"editor": {
+			"addAction": "Tambah tindakan",
+			"anyProject": "Semua proyek",
+			"chooseProject": "Pilih proyek",
+			"columnHint": "Kolom di proyek tugas dengan nama ini, tanpa membedakan huruf besar dan kecil.",
+			"columnName": "Nama kolom",
+			"criticalOnly": "Hanya jika butir kritis gagal",
+			"daysAfterRun": "hari setelah aturan berjalan",
+			"dueInDays": "Tenggat dalam hari",
+			"linkRecord": "Tautkan tugas baru ke catatan",
+			"message": "Pesan",
+			"messagePlaceholder": "Pesan opsional",
+			"name": "Nama aturan",
+			"namePlaceholder": "Misalnya: Rencanakan perbaikan untuk setiap NCR",
+			"noActions": "Tambahkan setidaknya satu tindakan.",
+			"noTaskWarning": "Catatan dari pemicu ini tidak memiliki tugas, jadi tindakan ini tidak melakukan apa pun.",
+			"notifyHint": "Hanya orang yang dapat melihat catatan yang diberi tahu.",
+			"offsetDays": "Hari setelah eksekusi",
+			"people": "Orang",
+			"priority": "Prioritas",
+			"project": "Proyek",
+			"projects": "Di proyek",
+			"removeAction": "Hapus tindakan",
+			"roles": "Peran",
+			"save": "Simpan aturan",
+			"taskTitle": "Judul tugas",
+			"then": "Maka",
+			"trigger": "Pemicu",
+			"variables": "Judul dan pesan dapat menggunakan {{variables}}.",
+			"when": "Saat"
+		},
+		"empty": "Belum ada aturan ruang kerja",
+		"emptyHint": "Buat aturan untuk membuka tugas, memberi tahu orang, atau memperbarui tugas saat catatan aplikasi berubah.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "Proyek tugas ini tidak memiliki kolom dengan nama tersebut.",
+			"INTERNAL_ERROR": "Terjadi kesalahan saat aturan berjalan.",
+			"LINK_FAILED": "Tugas sudah dibuat tetapi tidak dapat ditautkan ke catatan.",
+			"LOOP_DEPTH": "Dilewati: terlalu banyak aturan berturut-turut.",
+			"NO_RULE_OWNER": "Dilewati: orang yang menyimpan aturan ini tidak lagi dapat mengelola pengaturan ruang kerja. Simpan ulang aturannya.",
+			"NO_TASK": "Catatan ini tidak memiliki tugas untuk diubah.",
+			"NOT_ALLOWED": "Orang yang menyimpan aturan ini tidak dapat melakukannya di proyek tersebut.",
+			"NOT_FOUND": "Yang dibutuhkan tindakan ini sudah tidak ada.",
+			"PROJECT_NOT_FOUND": "Proyek sudah tidak ada atau diarsipkan.",
+			"RATE_LIMITED": "Dilewati: aturan berjalan terlalu sering dalam satu menit.",
+			"RECORD_HIDDEN": "Dilewati: orang yang menyimpan aturan ini tidak dapat melihat catatan ini.",
+			"REJECTED": "Perubahan ditolak. Periksa pengaturan aturannya."
+		},
+		"history": {
+			"description": "Eksekusi terbaru selama 30 hari terakhir, termasuk yang dilewati oleh pemeriksaan keamanan.",
+			"empty": "Belum ada eksekusi",
+			"failedActions": "Gagal: {{actions}}",
+			"hiddenRecord": "Catatan yang tidak dapat Anda lihat, atau yang sudah dihapus",
+			"hide": "Sembunyikan riwayat eksekusi",
+			"show": "Tampilkan riwayat eksekusi",
+			"title": "Riwayat eksekusi"
+		},
+		"lastRun_other": "{{count}} kali dijalankan, terakhir {{time}}",
+		"list": {
+			"description": "Setiap aturan bertindak dengan hak orang yang terakhir menyimpannya, dan hanya pada catatan yang dapat dilihat orang tersebut.",
+			"title": "Aturan"
+		},
+		"neverRan": "Belum pernah dijalankan",
+		"newRule": "Aturan baru",
+		"noAccess": "Anda memerlukan izin mengelola pengaturan ruang kerja untuk melihat aturan ini.",
+		"outcomes": {
+			"failed": "Gagal",
+			"partial": "Sebagian selesai",
+			"skipped": "Dilewati",
+			"success": "Selesai"
+		},
+		"pageTitle": "Otomatisasi ruang kerja",
+		"priorities": {
+			"high": "Tinggi",
+			"low": "Rendah",
+			"medium": "Sedang",
+			"no-priority": "Tanpa prioritas",
+			"urgent": "Mendesak"
+		},
+		"subtitle": "Aturan yang bereaksi terhadap catatan aplikasi di seluruh ruang kerja: NCR, inspeksi, perintah pemeliharaan, barang, dan permintaan perubahan. Aturan proyek tetap berada di pengaturan alur kerja masing-masing proyek.",
+		"summary_other": "Saat {{trigger}} · {{count}} tindakan",
+		"title": "Otomatisasi",
+		"toast": {
+			"deleted": "Aturan dihapus",
+			"saved": "Aturan disimpan",
+			"saveError": "Aturan tidak dapat disimpan"
+		},
+		"toggle": "Aktifkan atau nonaktifkan {{name}}",
+		"triggers": {
+			"change_request_released": "permintaan perubahan dirilis",
+			"inspection_failed": "inspeksi gagal",
+			"item_method_activated": "metode barang diaktifkan",
+			"maintenance_order_completed": "perintah pemeliharaan selesai",
+			"maintenance_order_down": "perintah pemeliharaan menandai peralatan berhenti",
+			"quality_issue_closed": "NCR ditutup",
+			"quality_issue_created": "NCR diajukan",
+			"maintenance_order_created": "perintah pemeliharaan diajukan",
+			"maintenance_request_created": "masalah dilaporkan dari lantai produksi"
 		}
 	}
 }

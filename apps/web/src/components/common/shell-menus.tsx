@@ -1,11 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
+  BookA,
   BookOpen,
   Building2,
   Code,
   Command as CommandIcon,
   FolderPlus,
   Keyboard,
+  Lightbulb,
   LogOut,
   MessageSquareHeart,
   MonitorDown,
@@ -17,7 +19,7 @@ import {
   SquarePen,
   StickyNote,
 } from "lucide-react";
-import type { ReactElement } from "react";
+import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   openCommandPalette,
@@ -26,6 +28,7 @@ import {
 import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { openFeedbackDialog } from "@/components/feedback/feedback-dialog-store";
 import { useFeedbackAvailable } from "@/components/feedback/feedback-host";
+import { GlossaryDialog } from "@/components/module-help/glossary-dialog";
 import { FocusSubmenu } from "@/components/notification/focus-mode";
 import { useSignOutGuard } from "@/components/offline/sign-out-warning";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
@@ -57,6 +60,7 @@ import { getDesktopShowServers, isDesktopApp } from "@/lib/desktop";
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
+import { useUserPreferencesStore } from "@/store/user-preferences";
 
 type MenuSide = "right" | "top" | "bottom";
 
@@ -150,73 +154,99 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
   const { data: config } = useGetConfig();
   const sourceUrl = config?.sourceCodeUrl ?? GITHUB_REPOSITORY_URL;
   const feedbackAvailable = useFeedbackAvailable();
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const introsHidden = useUserPreferencesStore(
+    (state) => state.dismissedModuleIntros.length > 0,
+  );
+  const resetModuleIntros = useUserPreferencesStore(
+    (state) => state.resetModuleIntros,
+  );
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent
-        side={side}
-        align="end"
-        sideOffset={8}
-        className="w-max min-w-60 max-w-80"
-      >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("navigation:shell.help")}</DropdownMenuLabel>
-          <DropdownMenuItem onClick={openShortcutsHelp}>
-            <Keyboard />
-            {t("navigation:commandPalette.keyboardShortcuts")}
-            <DropdownMenuShortcut>?</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => openCommandPalette()}>
-            <CommandIcon />
-            {t("navigation:keyboardShortcuts.items.openCommandPalette")}
-            <DropdownMenuShortcut>
-              {shortcuts.palette.prefix} {shortcuts.palette.open.toUpperCase()}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            <BookOpen />
-            {t("navigation:shell.documentation")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a
-                href={CHANGELOG_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <Sparkles />
-            {t("navigation:shell.whatsNew")}
-            <DropdownMenuShortcut className="font-mono tracking-normal">
-              v{APP_VERSION}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a href={sourceUrl} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            <Code />
-            {t("navigation:shell.sourceCode")}
-          </DropdownMenuItem>
-          {feedbackAvailable && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={openFeedbackDialog}>
-                <MessageSquareHeart />
-                {t("settings:feedback.send.menuItem")}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={trigger} />
+        <DropdownMenuContent
+          side={side}
+          align="end"
+          sideOffset={8}
+          className="w-max min-w-60 max-w-80"
+        >
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("navigation:shell.help")}</DropdownMenuLabel>
+            <DropdownMenuItem onClick={openShortcutsHelp}>
+              <Keyboard />
+              {t("navigation:commandPalette.keyboardShortcuts")}
+              <DropdownMenuShortcut>?</DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openCommandPalette()}>
+              <CommandIcon />
+              {t("navigation:keyboardShortcuts.items.openCommandPalette")}
+              <DropdownMenuShortcut>
+                {shortcuts.palette.prefix}{" "}
+                {shortcuts.palette.open.toUpperCase()}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <BookOpen />
+              {t("navigation:shell.documentation")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setGlossaryOpen(true)}>
+              <BookA />
+              {t("navigation:shell.glossary")}
+            </DropdownMenuItem>
+            {introsHidden && (
+              <DropdownMenuItem
+                onClick={() => {
+                  resetModuleIntros();
+                  toast.success(t("navigation:shell.moduleIntrosShown"));
+                }}
+              >
+                <Lightbulb />
+                {t("navigation:shell.showModuleIntros")}
               </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            )}
+            <DropdownMenuItem
+              render={
+                <a
+                  href={CHANGELOG_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <Sparkles />
+              {t("navigation:shell.whatsNew")}
+              <DropdownMenuShortcut className="font-mono tracking-normal">
+                v{APP_VERSION}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <a href={sourceUrl} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <Code />
+              {t("navigation:shell.sourceCode")}
+            </DropdownMenuItem>
+            {feedbackAvailable && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={openFeedbackDialog}>
+                  <MessageSquareHeart />
+                  {t("settings:feedback.send.menuItem")}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <GlossaryDialog open={glossaryOpen} onOpenChange={setGlossaryOpen} />
+    </>
   );
 }
 

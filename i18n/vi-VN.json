@@ -408,7 +408,8 @@
 			"uploadingProgress": "Đang tải lên {{current}}/{{total}}…",
 			"cancelled": "Đã hủy tải lên",
 			"tooLarge": "{{filename}} vượt quá giới hạn tải lên {{limit}}",
-			"forbidden": "Bạn không có quyền tải tệp lên tại đây"
+			"forbidden": "Bạn không có quyền tải tệp lên tại đây",
+			"connection": "Mất kết nối"
 		},
 		"files": {
 			"download": "Tải xuống {{name}}"
@@ -1668,7 +1669,19 @@
 				"ai": "AI",
 				"wallboard": "Bảng hiển thị",
 				"locked_task": "Công việc bị khóa",
-				"asset": "Tài sản và vị trí"
+				"asset": "Tài sản và vị trí",
+				"cost": "Chi phí",
+				"cost_rate": "Đơn giá chi phí",
+				"expense": "Khoản chi",
+				"gauge": "Dụng cụ đo",
+				"maintenance": "Bảo trì",
+				"quality_issue": "Báo cáo NCR",
+				"work_center": "Trung tâm sản xuất",
+				"change_request": "Yêu cầu thay đổi",
+				"item": "Mặt hàng",
+				"item_cost": "Chi phí mặt hàng",
+				"item_method": "Phương pháp sản xuất",
+				"item_settings": "Cài đặt Mặt hàng"
 			},
 			"permissions": {
 				"project": {
@@ -1691,6 +1704,10 @@
 					"share": {
 						"label": "Chia sẻ",
 						"description": "Có thể chia sẻ dự án"
+					},
+					"hold": {
+						"description": "Có thể tạm dừng dự án và tiếp tục lại. Không thể ghi thời gian vào dự án đang tạm dừng.",
+						"label": "Tạm dừng"
 					}
 				},
 				"task": {
@@ -1961,6 +1978,154 @@
 					"delete": {
 						"label": "Xóa tài sản và vị trí",
 						"description": "Xóa mục khỏi sổ đăng ký. Công việc được liên kết vẫn giữ nguyên; chỉ liên kết bị gỡ."
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "Thêm, thay đổi và kết thúc đơn giá chi phí.",
+						"label": "Quản lý đơn giá chi phí"
+					},
+					"read": {
+						"description": "Xem đơn giá chi phí theo giờ của nhân sự, vai trò và trung tâm sản xuất.",
+						"label": "Xem đơn giá chi phí"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "Xem chi phí nhân công và khoản chi, ngân sách và báo cáo chi phí.",
+						"label": "Xem chi phí"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "Phê duyệt, từ chối và hủy bỏ khoản chi do người khác gửi.",
+						"label": "Phê duyệt khoản chi"
+					},
+					"create": {
+						"description": "Gửi khoản chi cho dự án và công việc.",
+						"label": "Gửi khoản chi"
+					},
+					"read": {
+						"description": "Xem mọi khoản chi trong không gian làm việc, không chỉ của riêng mình.",
+						"label": "Xem khoản chi"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "Xem dụng cụ đo và lịch sử hiệu chuẩn của chúng.",
+						"label": "Xem dụng cụ đo"
+					},
+					"update": {
+						"description": "Thiết lập dụng cụ đo và ghi nhận hiệu chuẩn.",
+						"label": "Quản lý dụng cụ đo"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "Tạo yêu cầu và lệnh bảo trì.",
+						"label": "Yêu cầu bảo trì"
+					},
+					"delete": {
+						"description": "Xóa lệnh và kế hoạch bảo trì.",
+						"label": "Xóa bảo trì"
+					},
+					"read": {
+						"description": "Xem lệnh bảo trì, kế hoạch bảo trì và bảng chỉ số.",
+						"label": "Xem bảo trì"
+					},
+					"update": {
+						"description": "Cập nhật lệnh và kế hoạch, và chuyển lệnh qua các bước.",
+						"label": "Thực hiện bảo trì"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "Quyết định hướng xử lý, đóng và mở lại báo cáo NCR.",
+						"label": "Đóng báo cáo NCR"
+					},
+					"create": {
+						"description": "Tạo báo cáo NCR, kể cả từ các lần kiểm tra không đạt.",
+						"label": "Tạo báo cáo NCR"
+					},
+					"read": {
+						"description": "Xem báo cáo NCR (báo cáo sự không phù hợp), các dòng và hành động khắc phục của chúng.",
+						"label": "Xem báo cáo NCR"
+					},
+					"update": {
+						"description": "Chỉnh sửa báo cáo NCR, các dòng, liên kết và hành động khắc phục của chúng.",
+						"label": "Chỉnh sửa báo cáo NCR"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "Thêm, chỉnh sửa và nhập trung tâm sản xuất, quy trình.",
+						"label": "Quản lý trung tâm sản xuất"
+					},
+					"read": {
+						"description": "Xem trung tâm sản xuất, quy trình và dạng hỏng hóc.",
+						"label": "Xem trung tâm sản xuất"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "Tạo yêu cầu thay đổi. Yêu cầu sẽ trở thành một công việc trong dự án Thay đổi kỹ thuật.",
+						"label": "Tạo yêu cầu thay đổi"
+					},
+					"read": {
+						"description": "Xem yêu cầu thay đổi, các mặt hàng bị ảnh hưởng, điểm khác biệt và tác động của chúng.",
+						"label": "Xem yêu cầu thay đổi"
+					},
+					"release": {
+						"description": "Áp dụng yêu cầu thay đổi đã được phê duyệt. Cần có thêm quyền kích hoạt phương pháp sản xuất.",
+						"label": "Phát hành yêu cầu thay đổi"
+					},
+					"update": {
+						"description": "Thêm mặt hàng bị ảnh hưởng, chỉnh sửa bản nháp của chúng, gửi xem xét, hủy và mở lại.",
+						"label": "Xử lý yêu cầu thay đổi"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "Đặt chi phí mặt hàng theo cách thủ công và chạy tổng hợp chi phí theo BOM. Để xem chi phí, cần có thêm quyền xem chi phí.",
+						"label": "Đặt chi phí mặt hàng"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "Xem các phiên bản phương pháp sản xuất, BOM nhiều cấp và nơi sử dụng của mặt hàng.",
+						"label": "Xem phương pháp sản xuất"
+					},
+					"release": {
+						"description": "Kích hoạt một phiên bản phương pháp. Phiên bản đang dùng trước đó sẽ được lưu trữ.",
+						"label": "Kích hoạt phương pháp sản xuất"
+					},
+					"update": {
+						"description": "Tạo phiên bản nháp và chỉnh sửa các dòng BOM, công đoạn, bước, dụng cụ và thông số của chúng.",
+						"label": "Chỉnh sửa phương pháp nháp"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "Quản lý nhóm mặt hàng, nhóm yêu cầu thay đổi, kiểm soát phát hành và cách đánh số.",
+						"label": "Quản lý cài đặt Mặt hàng"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "Thêm mặt hàng, từng mặt hàng một hoặc từ tệp CSV.",
+						"label": "Thêm mặt hàng"
+					},
+					"delete": {
+						"description": "Xóa mặt hàng nháp không được công việc hay phương pháp sản xuất nào sử dụng.",
+						"label": "Xóa mặt hàng"
+					},
+					"read": {
+						"description": "Xem mặt hàng, các bản sửa đổi và nhóm của chúng, cùng các mặt hàng liên kết với công việc.",
+						"label": "Xem mặt hàng"
+					},
+					"update": {
+						"description": "Chỉnh sửa mặt hàng, tạo và phát hành bản sửa đổi, và liên kết mặt hàng với công việc.",
+						"label": "Chỉnh sửa mặt hàng"
 					}
 				}
 			},
@@ -3956,7 +4121,29 @@
 				"sharedDeviceRevoked": "Đã thu hồi một thiết bị dùng chung",
 				"sharedDeviceSettingsChanged": "Đã thay đổi cài đặt thiết bị dùng chung",
 				"sharedDeviceUnlocked": "Đã mở khóa một thiết bị dùng chung",
-				"sharedDeviceLockedOut": "Nhập sai PIN quá nhiều lần trên thiết bị dùng chung"
+				"sharedDeviceLockedOut": "Nhập sai PIN quá nhiều lần trên thiết bị dùng chung",
+				"sharedDeviceOperatorCreated": "Đã thêm một người vận hành xưởng",
+				"sharedDeviceOperatorDeactivated": "Đã vô hiệu hóa một người vận hành xưởng",
+				"sharedDeviceOperatorPinReset": "Đã cấp mã PIN mới cho một người vận hành xưởng",
+				"sharedDeviceOperatorReactivated": "Đã kích hoạt lại một người vận hành xưởng",
+				"sharedDeviceOperatorRemoved": "Đã xóa một người vận hành xưởng",
+				"sharedDeviceOperatorUpdated": "Đã thay đổi một người vận hành xưởng",
+				"costingExpenseApproved": "Đã phê duyệt một khoản chi",
+				"costingExpenseRejected": "Đã từ chối một khoản chi",
+				"costingExpenseVoided": "Đã hủy bỏ một khoản chi",
+				"costingExported": "Đã xuất chi phí",
+				"costingRateCreated": "Đã thêm một đơn giá chi phí",
+				"costingRateDeleted": "Đã xóa một đơn giá chi phí",
+				"costingRateUpdated": "Đã thay đổi một đơn giá chi phí",
+				"costingSettingsChanged": "Đã thay đổi cài đặt chi phí",
+				"numberingSequenceUpdated": "Đã thay đổi một dãy số",
+				"projectHeld": "Đã tạm dừng một dự án",
+				"projectResumed": "Đã tiếp tục một dự án bị tạm dừng",
+				"recordListExported": "Đã xuất một danh sách hồ sơ",
+				"siteCreated": "Đã tạo một địa điểm",
+				"siteDeleted": "Đã xóa một địa điểm",
+				"siteUpdated": "Đã thay đổi một địa điểm",
+				"unitChanged": "Đã thay đổi đơn vị tính"
 			},
 			"actor": {
 				"apiKey": "Khóa API",
@@ -3983,7 +4170,12 @@
 				"codingAgent": "Tác tử lập trình",
 				"a2a": "Tác tử bên ngoài (A2A)",
 				"automation": "Tự động hóa",
-				"sharedDevice": "Thiết bị dùng chung"
+				"sharedDevice": "Thiết bị dùng chung",
+				"costing": "Chi phí",
+				"numbering": "Đánh số",
+				"record": "Hồ sơ ứng dụng",
+				"site": "Địa điểm",
+				"unit": "Đơn vị tính"
 			},
 			"columns": {
 				"action": "Hành động",
@@ -4046,7 +4238,17 @@
 				"agent": "Tác tử",
 				"agentRun": "Lượt chạy tác tử",
 				"task": "Công việc",
-				"codingAgentProfile": "Hồ sơ tác tử lập trình"
+				"codingAgentProfile": "Hồ sơ tác tử lập trình",
+				"costRate": "Đơn giá chi phí",
+				"expense": "Khoản chi",
+				"site": "Địa điểm",
+				"floorOperator": "Người vận hành xưởng",
+				"gauge": "Dụng cụ đo",
+				"inspectionRun": "Lần kiểm tra",
+				"maintenanceOrder": "Lệnh bảo trì",
+				"module": "Mô-đun",
+				"qualityIssue": "NCR",
+				"sharedDevice": "Thiết bị dùng chung"
 			},
 			"title": "Nhật ký kiểm tra"
 		},
@@ -4257,7 +4459,9 @@
 				"custom_field_changed": "một trường tùy chỉnh thay đổi",
 				"schedule": "theo lịch",
 				"not_started_within": "một công việc không được bắt đầu kịp lúc",
-				"approval_resolved": "một phê duyệt được quyết định"
+				"approval_resolved": "một phê duyệt được quyết định",
+				"inspection_failed": "một lần kiểm tra không đạt",
+				"change_request_stage_changed": "một yêu cầu thay đổi chuyển giai đoạn"
 			},
 			"conditions": {
 				"status": "Trạng thái",
@@ -4498,6 +4702,10 @@
 				"projectScheduleConditions": "Lịch chạy một lần không có công việc để kiểm tra, vì vậy hãy gỡ các điều kiện.",
 				"thresholdField": "Chọn một trường số cho ngưỡng.",
 				"minutes": "Nhập số phút từ 1 đến 10080."
+			},
+			"changeRequestStage": {
+				"any": "Bất kỳ giai đoạn nào",
+				"label": "Giai đoạn"
 			}
 		},
 		"continueInBrowser": {
@@ -4811,7 +5019,30 @@
 				"lockedOutHours_other": "Nhập sai PIN quá nhiều lần. Hãy thử lại sau {{count}} giờ.",
 				"twoFactor": "Tài khoản của bạn cần xác thực hai yếu tố. Hãy thiết lập trên thiết bị của riêng bạn trước.",
 				"generic": "Không thể mở khóa. Hãy thử lại."
-			}
+			},
+			"everyone": "Mọi người",
+			"recent": "Vừa dùng thiết bị này"
+		},
+		"whoCan": {
+			"agent": "Tác tử AI",
+			"description": "Chọn một quyền để xem thành viên nào có quyền đó và thông qua vai trò nào.",
+			"doesNotGrant": "Không cấp quyền này",
+			"error": "Không thể tải báo cáo.",
+			"grants": "Cấp quyền này",
+			"loading": "Đang kiểm tra ai có quyền này…",
+			"members_other": "{{count}} thành viên có quyền này",
+			"nobody": "Không ai trong không gian làm việc này có quyền này.",
+			"noMatch": "Không có quyền nào khớp",
+			"note": "Trong các dự án hạn chế, vai trò dự án có thể thu hẹp quyền này hơn nữa. Quản trị viên phiên bản có mọi quyền và không được liệt kê.",
+			"permission": "Quyền",
+			"projectsOnly": "Chỉ trong các dự án mà họ được thêm vào",
+			"prompt": "Chọn một quyền để xem ai có quyền đó.",
+			"retry": "Thử lại",
+			"roleMembers_other": "{{count}} thành viên",
+			"roles": "Vai trò",
+			"search": "Tìm kiếm quyền",
+			"title": "Ai có thể làm gì",
+			"via": "Thông qua vai trò {{role}}"
 		}
 	},
 	"navigation": {
@@ -4884,7 +5115,8 @@
 			"removeScope": "Tìm kiếm ở mọi nơi",
 			"scope": "Trong",
 			"newBlankProject": "Dự án trống mới",
-			"newProjectFromTemplate": "Dự án mới từ mẫu…"
+			"newProjectFromTemplate": "Dự án mới từ mẫu…",
+			"goToModule": "Đi đến {{name}}"
 		},
 		"notifications": "Thông báo",
 		"sidebar": {
@@ -5085,7 +5317,11 @@
 			"whatsNew": "Có gì mới",
 			"sourceCode": "Mã nguồn",
 			"workspaceAnalytics": "Không gian làm việc",
-			"moreTabs": "Thêm thẻ"
+			"moreTabs": "Thêm thẻ",
+			"maintenance": "Bảo trì",
+			"glossary": "Bảng thuật ngữ",
+			"moduleIntrosShown": "Phần giới thiệu mô-đun sẽ hiển thị lại.",
+			"showModuleIntros": "Hiển thị lại phần giới thiệu mô-đun"
 		},
 		"focus": {
 			"menuLabel": "Tạm dừng thông báo",
@@ -5237,6 +5473,14 @@
 				"contentApproved": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã được chấp thuận",
 				"contentRejected": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã bị từ chối",
 				"contentChangesRequested": "{{taskTitle}} được yêu cầu chỉnh sửa"
+			},
+			"gauge_due": {
+				"content": "Hãy ghi nhận hiệu chuẩn để tiếp tục sử dụng.",
+				"title": "Đến hạn hiệu chuẩn: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới.",
+				"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"inbox": {
@@ -5372,7 +5616,9 @@
 				"task_approval_requested": "đã nhờ bạn phê duyệt",
 				"task_approval_approved": "đã phê duyệt yêu cầu của bạn",
 				"task_approval_rejected": "đã từ chối yêu cầu của bạn",
-				"task_approval_changes_requested": "đã yêu cầu chỉnh sửa"
+				"task_approval_changes_requested": "đã yêu cầu chỉnh sửa",
+				"gauge_due": "Đến hạn hiệu chuẩn",
+				"gauge_failed": "Hiệu chuẩn không đạt"
 			},
 			"viewing": {
 				"archived": "Đang xem các thông báo đã lưu trữ",
@@ -14643,7 +14889,21 @@
 			"discardDescription": "Các câu trả lời sẽ bị xóa. Ảnh vẫn nằm trong tệp đính kèm của công việc.",
 			"discardError": "Không thể hủy phiếu kiểm tra.",
 			"notFound": "Phiếu kiểm tra này không tồn tại hoặc bạn không xem được.",
-			"loadError": "Không thể tải phiếu kiểm tra."
+			"loadError": "Không thể tải phiếu kiểm tra.",
+			"gauge": "Dụng cụ đo",
+			"gaugeFailed": "Dụng cụ đo này không đạt trong lần hiệu chuẩn gần nhất.",
+			"gaugeNone": "Chưa chọn dụng cụ đo",
+			"gaugeOverdue": "Dụng cụ đo này đã quá hạn hiệu chuẩn.",
+			"gaugePending": "Dụng cụ đo này chưa từng được hiệu chuẩn.",
+			"gaugeRetired": "Dụng cụ đo này đã thanh lý. Hãy chọn dụng cụ khác.",
+			"gaugeUnknown": "một dụng cụ đo bạn không xem được",
+			"gaugeUsed": "Đo bằng {{gauge}}",
+			"limitTolerance": "Danh định {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), chấp nhận {{min}} đến {{max}}",
+			"ncrError": "Không thể mở NCR.",
+			"ncrExisting": "Phiếu kiểm tra này đã có {{number}}.",
+			"ncrOpened": "Đã mở {{number}}.",
+			"openNcr": "Mở NCR",
+			"openNcrHint": "Các mục không đạt được đưa vào một báo cáo sự không phù hợp (NCR) liên kết với phiếu kiểm tra này."
 		},
 		"signOff": {
 			"title": "Ký xác nhận",
@@ -14772,7 +15032,15 @@
 			"errorName": "Hãy đặt tên cho danh sách kiểm tra.",
 			"errorNoItems": "Thêm ít nhất một mục.",
 			"errorLabel": "Mỗi mục cần có nội dung kiểm tra.",
-			"errorLimits": "Giá trị thấp nhất chấp nhận đang cao hơn giá trị cao nhất."
+			"errorLimits": "Giá trị thấp nhất chấp nhận đang cao hơn giá trị cao nhất.",
+			"errorTolerance": "Giá trị danh định cần có dung sai cộng hoặc dung sai trừ.",
+			"errorToleranceSign": "Nhập dung sai dưới dạng số dương.",
+			"limits": "Cách nhập giá trị chấp nhận",
+			"limitsRange": "Thấp nhất và cao nhất",
+			"limitsTolerance": "Danh định kèm dung sai",
+			"nominal": "Giá trị danh định",
+			"tolMinus": "Dung sai trừ (−)",
+			"tolPlus": "Dung sai cộng (+)"
 		}
 	},
 	"projectUpdates": {
@@ -24847,7 +25115,8 @@
 			"doneTasks_other": "{{count}} công việc đã xong",
 			"noDoneTasks": "Không có công việc đã xong.",
 			"deleteTitle": "Xóa {{name}}?",
-			"deleteDescription": "Các công việc mất liên kết với nó và các mục bên trong sẽ chuyển lên cấp cao nhất. Bản thân công việc vẫn được giữ."
+			"deleteDescription": "Các công việc mất liên kết với nó và các mục bên trong sẽ chuyển lên cấp cao nhất. Bản thân công việc vẫn được giữ.",
+			"registerNoteMaintenance": "Đây là một mục trong sổ đăng ký. Việc bảo dưỡng nó được quản lý trong Bảo trì."
 		},
 		"picker": {
 			"rowLabel": "Tài sản",
@@ -24880,7 +25149,9 @@
 		},
 		"group": {
 			"none": "Không có tài sản"
-		}
+		},
+		"openMaintenance": "Mở Bảo trì",
+		"subtitleMaintenance": "Sổ đăng ký máy móc, phương tiện và địa điểm mà công việc của bạn liên quan đến. Lập kế hoạch và ghi nhận việc bảo dưỡng chúng trong Bảo trì."
 	},
 	"offline": {
 		"indicator": {
@@ -24949,6 +25220,3481 @@
 			"body_other": "{{count}} thay đổi thực hiện khi ngoại tuyến chưa tới máy chủ. Đăng xuất sẽ xóa chúng khỏi thiết bị này.",
 			"cancel": "Giữ đăng nhập",
 			"confirm": "Đăng xuất và xóa"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "Đã tắt một mô-đun",
+			"appEnabled": "Đã bật một mô-đun",
+			"appSettingsChanged": "Đã thay đổi cài đặt của một mô-đun"
+		},
+		"costing": {
+			"description": "Xem chi phí của công việc: đơn giá nhân công, ngân sách và khoản chi theo từng dự án.",
+			"name": "Chi phí",
+			"preview": {
+				"budget": "Đặt ngân sách cho dự án và theo dõi chi phí thực tế so với ngân sách.",
+				"expenses": "Ghi khoản chi ngay cạnh công việc liên quan.",
+				"rates": "Đặt đơn giá nhân công theo người hoặc vai trò và tính chi phí cho thời gian đã ghi."
+			}
+		},
+		"gate": {
+			"errorDescription": "Không thể kiểm tra ứng dụng này có đang bật hay không. Hãy thử lại sau giây lát.",
+			"errorTitle": "Không thể tải ứng dụng này",
+			"loading": "Đang tải ứng dụng…",
+			"notAvailable": "Ứng dụng này chưa có trong phiên bản này.",
+			"offTitle": "{{app}} đang tắt",
+			"requiresFirst": "Hãy bật {{apps}} trước.",
+			"retry": "Thử lại",
+			"turnOn": "Bật",
+			"whatYouGet": "Bạn nhận được gì",
+			"askAdmin": "Hãy nhờ quản trị viên không gian làm việc bật nó trong Tùy chỉnh thanh bên.",
+			"dataKept": "Tắt một mô-đun sẽ ẩn nó nhưng vẫn giữ dữ liệu. Bật lại để tiếp tục từ chỗ bạn đã dừng."
+		},
+		"inventory": {
+			"description": "Mức tồn kho theo từng địa điểm và vị trí lưu trữ, ghi lại mọi lần xuất nhập.",
+			"name": "Tồn kho"
+		},
+		"items": {
+			"description": "Một danh sách chung cho các linh kiện, vật tư và sản phẩm bạn sản xuất, mua hoặc bán.",
+			"name": "Mặt hàng"
+		},
+		"lots": {
+			"description": "Truy xuất lô và số sê-ri từ khi nhận hàng đến khi giao hàng.",
+			"name": "Lô và số sê-ri"
+		},
+		"maintenance": {
+			"description": "Giữ máy móc hoạt động với lệnh công việc và bảo trì phòng ngừa.",
+			"name": "Bảo trì",
+			"preview": {
+				"orders": "Tạo lệnh bảo trì khi có sự cố và theo dõi đến khi hoàn tất.",
+				"preventive": "Lên lịch bảo trì phòng ngừa theo ngày.",
+				"workCenters": "Nhóm máy móc thành các trung tâm sản xuất và nắm nhanh trạng thái của chúng."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "Kỹ năng, đào tạo và chứng chỉ của những người thực hiện công việc.",
+			"name": "Nhân sự"
+		},
+		"production": {
+			"description": "Lập kế hoạch và thực hiện lệnh sản xuất tại xưởng.",
+			"name": "Sản xuất"
+		},
+		"purchasing": {
+			"description": "Đặt hàng từ nhà cung cấp và nhận hàng khi về.",
+			"name": "Mua hàng"
+		},
+		"quality": {
+			"description": "Ghi nhận vấn đề chất lượng, theo dõi hành động khắc phục và duy trì hiệu chuẩn dụng cụ đo.",
+			"name": "Chất lượng",
+			"preview": {
+				"actions": "Lập kế hoạch hành động khắc phục và phòng ngừa, rồi kiểm tra xem chúng có hiệu quả không.",
+				"gauges": "Theo dõi hiệu chuẩn dụng cụ đo trong sổ tài sản, kèm ngày đến hạn.",
+				"issues": "Ghi vấn đề chất lượng kèm mức độ nghiêm trọng, nguyên nhân và công việc bị ảnh hưởng."
+			}
+		},
+		"sales": {
+			"description": "Báo giá và đơn bán hàng cho khách hàng của bạn.",
+			"name": "Bán hàng"
+		},
+		"scheduling": {
+			"description": "Lập kế hoạch sản xuất theo năng lực, với dòng thời gian cho từng trung tâm sản xuất.",
+			"name": "Lập lịch"
+		},
+		"service": {
+			"description": "Xử lý yêu cầu dịch vụ cho thiết bị tại địa điểm của khách hàng.",
+			"name": "Dịch vụ"
+		},
+		"settings": {
+			"cancel": "Hủy",
+			"emptyDescription": "Phiên bản này không có ứng dụng tùy chọn nào.",
+			"loadError": "Không thể tải danh sách ứng dụng.",
+			"off": "Tắt",
+			"offConfirmDescription": "Ứng dụng sẽ biến mất với mọi người trong không gian làm việc này và các trang của nó sẽ từ chối truy cập. Không có gì bị xóa: bật lại và mọi thứ vẫn còn nguyên.",
+			"offConfirmTitle": "Tắt {{app}}?",
+			"on": "Bật",
+			"requiresFirst": "Hãy bật {{apps}} trước.",
+			"turnOff": "Tắt",
+			"inUse": "Hiện không thể tắt mô-đun này",
+			"readOnly": "Chỉ quản trị viên không gian làm việc mới có thể thay đổi các mục này.",
+			"requiredBy": "Hãy tắt {{apps}} trước; mô-đun đó cần mô-đun này.",
+			"switchFailed": "Không thể chuyển trạng thái mô-đun. Hãy thử lại.",
+			"turnedOff": "Đã tắt mô-đun",
+			"turnedOn": "Đã bật mô-đun"
+		},
+		"sites": {
+			"add": "Thêm địa điểm",
+			"addTitle": "Thêm một địa điểm",
+			"archiveAria": "Lưu trữ {{name}}",
+			"archived": "Đã lưu trữ địa điểm",
+			"archivedBadge": "Đã lưu trữ",
+			"code": "Mã",
+			"created": "Đã thêm địa điểm",
+			"delete": "Xóa",
+			"deleteAria": "Xóa {{name}}",
+			"deleted": "Đã xóa địa điểm",
+			"deleteDescription": "Không thể xóa địa điểm vẫn còn hồ sơ trỏ đến; hãy lưu trữ nó thay vì xóa.",
+			"deleteFailed": "Không thể xóa địa điểm. Hãy thử lại.",
+			"deleteTitle": "Xóa {{name}}?",
+			"description": "Các nhà máy, kho hàng và văn phòng nơi công việc diễn ra. Các ứng dụng dùng địa điểm để cho biết một thứ nằm ở đâu.",
+			"editAria": "Chỉnh sửa {{name}}",
+			"editTitle": "Chỉnh sửa địa điểm",
+			"emptyDescription": "Thêm nhà máy, kho hàng hoặc văn phòng đầu tiên của bạn.",
+			"emptyTitle": "Chưa có địa điểm nào",
+			"formDescription": "Một mã ngắn và một tên. Múi giờ quyết định thời điểm bắt đầu ngày của địa điểm.",
+			"inUse": "Vẫn còn hồ sơ dùng địa điểm này. Hãy lưu trữ nó thay vì xóa.",
+			"invalid": "Hãy kiểm tra mã, múi giờ và vị trí.",
+			"listDescription": "Lưu trữ địa điểm bạn không còn dùng; các hồ sơ trỏ đến nó vẫn giữ nguyên.",
+			"listTitle": "Địa điểm",
+			"loadError": "Không thể tải danh sách địa điểm.",
+			"location": "Vị trí trong sổ tài sản",
+			"locationHint": "Không bắt buộc. Liên kết địa điểm với một vị trí cấp cao nhất.",
+			"name": "Tên",
+			"noDetails": "Không có múi giờ hoặc vị trí",
+			"noLocation": "Không có vị trí",
+			"readOnly": "Chỉ quản trị viên không gian làm việc mới có thể thay đổi địa điểm.",
+			"restoreAria": "Khôi phục {{name}}",
+			"restored": "Đã khôi phục địa điểm",
+			"save": "Lưu",
+			"saved": "Đã lưu địa điểm",
+			"saveFailed": "Không thể lưu địa điểm. Hãy thử lại.",
+			"showArchived": "Hiện mục đã lưu trữ",
+			"taken": "Một địa điểm khác đã dùng mã hoặc vị trí này.",
+			"timezone": "Múi giờ",
+			"timezonePlaceholder": "Ví dụ Asia/Ho_Chi_Minh",
+			"title": "Địa điểm",
+			"unknownLocation": "Một vị trí bạn không có quyền xem"
+		},
+		"units": {
+			"activeAria": "Dùng {{unit}}",
+			"add": "Thêm đơn vị",
+			"addConversion": "Thêm quy đổi",
+			"addConversionTitle": "Thêm một quy đổi",
+			"addTitle": "Thêm một đơn vị",
+			"code": "Mã",
+			"conversionFormDescription": "Bao nhiêu đơn vị thứ hai bằng một đơn vị thứ nhất.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "Quy đổi áp dụng cả hai chiều và nối tiếp qua các đơn vị đo cùng một đại lượng.",
+			"conversionsEmpty": "Chưa có quy đổi nào",
+			"conversionsTitle": "Quy đổi",
+			"created": "Đã thêm đơn vị",
+			"custom": "Tùy chỉnh",
+			"decimals": "Số chữ số thập phân",
+			"decimalsHint": "Từ 0 đến 6.",
+			"decimalsValue_other": "{{count}} chữ số thập phân",
+			"delete": "Xóa",
+			"deleteAria": "Xóa {{unit}}",
+			"deleteConversionAria": "Xóa {{conversion}}",
+			"deleteConversionDescription": "Các số lượng đã ghi vẫn giữ nguyên giá trị.",
+			"deleteConversionTitle": "Xóa {{conversion}}?",
+			"deleted": "Đã xóa",
+			"deleteFailed": "Không thể xóa. Hãy thử lại.",
+			"deleteUnitDescription": "Các quy đổi của đơn vị này cũng bị xóa. Không thể xóa đơn vị vẫn còn được hồ sơ sử dụng; hãy tắt nó thay vì xóa.",
+			"deleteUnitTitle": "Xóa {{unit}}?",
+			"description": "Các đơn vị dùng để đếm số lượng và cách quy đổi giữa chúng. Số lượng giữ tối đa sáu chữ số thập phân.",
+			"dimension": {
+				"area": "Diện tích",
+				"count": "Số đếm",
+				"length": "Chiều dài",
+				"mass": "Khối lượng",
+				"time": "Thời gian",
+				"volume": "Thể tích"
+			},
+			"dimensionLabel": "Đại lượng",
+			"editAria": "Chỉnh sửa {{unit}}",
+			"editConversionAria": "Chỉnh sửa {{conversion}}",
+			"editConversionTitle": "Chỉnh sửa quy đổi",
+			"editTitle": "Chỉnh sửa đơn vị",
+			"emptyTitle": "Chưa có đơn vị nào",
+			"factor": "Hệ số",
+			"factorHint": "Một số lớn hơn 0, tối đa 12 chữ số thập phân.",
+			"formDescription": "Một mã ngắn, một tên, đại lượng đo và số chữ số thập phân cho phép.",
+			"from": "Từ",
+			"imperial": "Hệ Anh",
+			"inUse": "Vẫn còn hồ sơ dùng đơn vị này. Hãy tắt nó thay vì xóa.",
+			"invalid": "Hãy kiểm tra các giá trị: quy đổi cần hai đơn vị đo cùng một đại lượng và hệ số lớn hơn 0.",
+			"listDescription": "Đơn vị đang tắt sẽ bị ẩn khỏi danh sách chọn; hồ sơ đang dùng chúng vẫn giữ nguyên.",
+			"listTitle": "Đơn vị",
+			"loadError": "Không thể tải danh sách đơn vị.",
+			"metric": "Hệ mét",
+			"mixed": "Hỗn hợp",
+			"name": "Tên",
+			"pickUnit": "Chọn đơn vị",
+			"readOnly": "Chỉ quản trị viên không gian làm việc mới có thể thay đổi đơn vị.",
+			"save": "Lưu",
+			"saved": "Đã lưu",
+			"saveFailed": "Không thể lưu thay đổi. Hãy thử lại.",
+			"standard": {
+				"box": "Hộp",
+				"centimetre": "Xentimét",
+				"cubicFoot": "Foot khối",
+				"cubicMetre": "Mét khối",
+				"day": "Ngày",
+				"dozen": "Tá",
+				"each": "Cái",
+				"foot": "Foot",
+				"gallon": "Gallon (Mỹ)",
+				"gram": "Gam",
+				"hour": "Giờ",
+				"inch": "Inch",
+				"kilogram": "Kilôgam",
+				"kilometre": "Kilômét",
+				"litre": "Lít",
+				"metre": "Mét",
+				"millilitre": "Mililít",
+				"millimetre": "Milimét",
+				"minute": "Phút",
+				"ounce": "Ao-xơ",
+				"pair": "Đôi",
+				"pound": "Pao",
+				"roll": "Cuộn",
+				"second": "Giây",
+				"set": "Bộ",
+				"squareFoot": "Foot vuông",
+				"squareMetre": "Mét vuông",
+				"tonne": "Tấn",
+				"yard": "Thước Anh (yard)"
+			},
+			"systemChanged": "Đã thay đổi hệ đo lường",
+			"systemDescription": "Bật các đơn vị chuẩn hệ mét hoặc hệ Anh. Đơn vị đếm và thời gian luôn bật, và các đơn vị của riêng bạn không thay đổi.",
+			"systemLabel": "Đơn vị chuẩn",
+			"systemTitle": "Hệ đo lường",
+			"taken": "Mã hoặc quy đổi đó đã tồn tại.",
+			"title": "Đơn vị",
+			"to": "Sang"
+		},
+		"modules": {
+			"askAdmin": "Hãy nhờ quản trị viên bật mô-đun này.",
+			"description": "Mô-đun thêm cả một khu vực, như Chất lượng hoặc Bảo trì, vào thanh bên của mọi người có thể dùng nó. Bạn vẫn có thể ẩn một mô-đun khỏi thanh bên của riêng mình.",
+			"settings": "Cài đặt",
+			"settingsDescription": "Các tùy chọn này áp dụng cho mọi người trong không gian làm việc này.",
+			"settingsTitle": "Cài đặt {{app}}",
+			"title": "Mô-đun",
+			"turnOn": "Bật cho không gian làm việc"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "Tính phí",
+			"value": "Giá trị tính phí"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "Nhập số tiền cho {{kind}}, ví dụ 1250.00.",
+			"description": "Đặt tổng ngân sách và, nếu muốn, ngân sách cho từng loại chi phí. Để trống một trường để xóa giá trị.",
+			"edit": "Chỉnh sửa ngân sách",
+			"hours": "Ngân sách giờ",
+			"hoursInvalid": "Nhập số giờ dưới dạng số, ví dụ 120.",
+			"meterLabel": "Ngân sách đã dùng",
+			"none": "Không có ngân sách",
+			"over": "{{percent}}% (vượt ngân sách)",
+			"overText": "Vượt ngân sách: đã dùng {{percent}} phần trăm ngân sách",
+			"save": "Lưu ngân sách",
+			"saved": "Đã lưu ngân sách",
+			"saveError": "Không thể lưu ngân sách",
+			"title": "Ngân sách dự án",
+			"total": "Tổng",
+			"used": "Đã dùng {{percent}}%",
+			"usedText": "Đã dùng {{percent}} phần trăm ngân sách"
+		},
+		"expenseForm": {
+			"amount": "Số tiền ({{currency}})",
+			"amountInvalid": "Nhập số tiền lớn hơn 0, ví dụ 42.50.",
+			"date": "Ngày",
+			"description": "Khoản chi sẽ chờ phê duyệt, sau đó được tính vào chi phí dự án theo ngày của nó.",
+			"error": "Không thể gửi khoản chi",
+			"kind": "Loại",
+			"project": "Dự án",
+			"projectPlaceholder": "Chọn dự án",
+			"projectRequired": "Hãy chọn một dự án.",
+			"submit": "Gửi khoản chi",
+			"submitted": "Đã gửi khoản chi",
+			"title": "Thêm khoản chi",
+			"what": "Khoản chi dùng cho việc gì?",
+			"whatPlaceholder": "ví dụ: Thay vòng bi"
+		},
+		"expenses": {
+			"add": "Thêm khoản chi",
+			"allStatuses": "Tất cả trạng thái",
+			"approve": "Phê duyệt",
+			"approved": "Đã phê duyệt khoản chi và thêm vào chi phí dự án",
+			"decideError": "Không thể cập nhật khoản chi",
+			"emptyDescription": "Các khoản chi được gửi cho dự án sẽ hiển thị ở đây.",
+			"emptyFiltered": "Không có khoản chi nào khớp với bộ lọc này.",
+			"emptyTitle": "Không có khoản chi",
+			"everyone": "Mọi người",
+			"listLabel": "Khoản chi",
+			"mine": "Của tôi",
+			"note": "Ghi chú (không bắt buộc)",
+			"noteShown": "Ghi chú: {{note}}",
+			"reject": "Từ chối",
+			"rejectDescription": "Khoản chi sẽ không được thêm vào chi phí dự án. Người gửi sẽ thấy ghi chú của bạn.",
+			"rejected": "Đã từ chối khoản chi",
+			"rejectTitle": "Từ chối \"{{description}}\"?",
+			"scope": "Khoản chi của ai",
+			"statusFilter": "Lọc theo trạng thái",
+			"void": "Hủy bỏ",
+			"voidDescription": "Một dòng bút toán đảo sẽ đưa khoản chi ra khỏi chi phí dự án. Dòng gốc vẫn nằm trong sổ cái.",
+			"voided": "Đã hủy bỏ khoản chi. Một bút toán đảo đã được thêm vào chi phí dự án.",
+			"voidTitle": "Hủy bỏ \"{{description}}\"?",
+			"withdraw": "Rút lại",
+			"withdrawn": "Đã rút lại khoản chi"
+		},
+		"expenseStatus": {
+			"approved": "Đã phê duyệt",
+			"rejected": "Bị từ chối",
+			"submitted": "Đang chờ",
+			"voided": "Đã hủy bỏ",
+			"withdrawn": "Đã rút lại"
+		},
+		"exports": {
+			"advanceLock": "Khóa chi phí đã xuất",
+			"detail": "Chi tiết (mỗi chi phí một dòng)",
+			"done": "Đã tải xuống tệp xuất",
+			"emptyDescription": "Các lần xuất bạn thực hiện sẽ hiển thị ở đây, kèm người đã thực hiện.",
+			"emptyTitle": "Chưa có lần xuất nào",
+			"error": "Không thể xuất chi phí",
+			"format": "Định dạng",
+			"from": "Từ",
+			"history": "Các lần xuất trước",
+			"historyLabel": "Các lần xuất trước",
+			"locked": "đã khóa đến {{date}}",
+			"lockHint": "Khóa sẽ đặt ngày khóa sổ là ngày cuối của khoảng thời gian, để chi phí đã xuất không còn thay đổi.",
+			"lockHintCurrent": "Chi phí đã được khóa đến {{date}}. Khóa sẽ dời ngày đó đến cuối khoảng thời gian.",
+			"range": "{{from}} đến {{to}}",
+			"rangeInvalid": "Ngày kết thúc không thể trước ngày bắt đầu.",
+			"rows_other": "{{count}} dòng",
+			"run": "Xuất CSV",
+			"summary": "Tóm tắt (theo ngày và loại)",
+			"to": "Đến",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "Cựu thành viên",
+		"hold": {
+			"badge": "Tạm dừng",
+			"banner": "Tạm dừng từ {{date}}.",
+			"description": "Dự án đang tạm dừng không nhận thêm thời gian mới. Mọi thứ khác vẫn hoạt động.",
+			"error": "Không thể thay đổi trạng thái tạm dừng",
+			"held": "Đã tạm dừng dự án",
+			"hold": "Tạm dừng",
+			"isHeld": "Tạm dừng từ {{date}}",
+			"notHeld": "Công việc đang tiến hành",
+			"noTime": "Dự án không nhận thêm thời gian mới.",
+			"noTimeAfter": "Trong thời gian tạm dừng, bộ hẹn giờ mới và thời gian kết thúc sau thời điểm tạm dừng sẽ bị từ chối.",
+			"reasonPlaceholder": "Vì sao công việc dừng lại? (không bắt buộc)",
+			"reasonShown": "Lý do: {{reason}}",
+			"resume": "Tiếp tục",
+			"resumed": "Đã tiếp tục dự án",
+			"timeRefused": "Dự án này đang tạm dừng nên không nhận thêm thời gian mới.",
+			"title": "Tạm dừng",
+			"confirmDescription": "Trong thời gian tạm dừng, dự án không nhận thêm thời gian mới: không thể bắt đầu bộ hẹn giờ và thời gian kết thúc sau thời điểm hiện tại sẽ bị từ chối. Công việc, bình luận và mọi thứ khác vẫn hoạt động bình thường. Bạn có thể tiếp tục dự án bất cứ lúc nào.",
+			"confirmTitle": "Tạm dừng {{name}}?",
+			"reasonOptional": "Lý do (không bắt buộc)"
+		},
+		"kinds": {
+			"expense": "Khoản chi",
+			"labour": "Nhân công",
+			"material": "Vật tư"
+		},
+		"ledger": {
+			"emptyDescription": "Thời gian đã tính giá và khoản chi đã phê duyệt sẽ hiển thị ở đây.",
+			"emptyTitle": "Chưa có chi phí nào",
+			"hint": "Các dòng không bao giờ bị sửa. Mỗi lần điều chỉnh sẽ thêm một bút toán đảo và một dòng mới, để lịch sử luôn đầy đủ.",
+			"hours": "{{hours}} giờ",
+			"next": "Tiếp",
+			"page": "{{from}}–{{to}} trên {{total}}",
+			"previous": "Trước",
+			"reversal": "Bút toán đảo",
+			"reversed": "Đã đảo",
+			"title": "Sổ cái chi phí"
+		},
+		"lock": {
+			"timeRefused": "Ngày đó đã bị khóa sổ chi phí nên không thể thay đổi thời gian."
+		},
+		"lockWarnings": {
+			"pendingExpenses_other": "{{count}} khoản chi có ngày từ {{date}} trở về trước vẫn đang chờ quyết định. Sau khi khóa, chúng chỉ có thể bị từ chối hoặc rút lại.",
+			"runningTimers_other": "{{count}} bộ hẹn giờ bắt đầu từ {{date}} trở về trước vẫn đang chạy. Khi dừng, thời gian vẫn được giữ nhưng không được tính chi phí."
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không bao gồm chi phí. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần.",
+			"title": "Không có quyền truy cập chi phí"
+		},
+		"project": {
+			"actual": "Thực tế",
+			"back": "Quay lại Chi phí",
+			"billable": "Tính phí",
+			"budget": "Ngân sách",
+			"byKind": "Theo loại",
+			"byMonth": "Theo tháng",
+			"byPerson": "Theo người",
+			"byTask": "Theo công việc",
+			"hours": "Giờ",
+			"kind": "Loại",
+			"month": "Tháng",
+			"noTask": "Không có công việc",
+			"nothingYet": "Chưa có gì.",
+			"overview": "Ngân sách và thực tế",
+			"person": "Người",
+			"task": "Công việc",
+			"title": "Chi phí: {{name}}",
+			"unavailableDescription": "Dự án này không tồn tại hoặc bạn không thể xem chi phí của nó.",
+			"unavailableTitle": "Dự án không khả dụng",
+			"unpriced": "{{hours}} giờ thời gian đã ghi chưa có chi phí: được ghi khi ứng dụng Chi phí đang tắt, khi không có đơn giá hiệu lực, hoặc được dừng vào ngày đã khóa sổ.",
+			"hiddenTask": "Một công việc trong dự án bạn không xem được",
+			"hoursOfBudget": "{{hours}} / {{budget}} giờ",
+			"priceTime": "Tính chi phí cho thời gian này",
+			"priceTimeDone": "Đã tính chi phí thời gian",
+			"priceTimeError": "Không thể tính chi phí thời gian. Hãy thử lại.",
+			"priceTimeNone": "Không có thời gian nào tính được chi phí. Hãy thêm đơn giá áp dụng cho những ngày đó, hoặc lùi ngày khóa sổ về trước."
+		},
+		"projects": {
+			"actual": "Thực tế",
+			"billable": "Tính phí",
+			"budget": "Ngân sách",
+			"caption": "Các dự án cùng ngân sách và chi phí thực tế",
+			"emptyDescription": "Các dự án bạn có thể xem sẽ hiển thị ở đây cùng chi phí của chúng.",
+			"emptyTitle": "Chưa có dự án nào",
+			"project": "Dự án",
+			"used": "Đã dùng"
+		},
+		"rateForm": {
+			"add": "Thêm đơn giá",
+			"added": "Đã thêm đơn giá",
+			"addTitle": "Thêm đơn giá",
+			"amount": "Mỗi giờ ({{currency}})",
+			"amountInvalid": "Nhập số tiền theo giờ, ví dụ 45.00.",
+			"appliesTo": "Áp dụng cho",
+			"choose": "Chọn…",
+			"description": "Đơn giá theo giờ có hiệu lực từ ngày bắt đầu. Khi đơn giá thay đổi, hãy thêm đơn giá mới; công việc trước đó vẫn giữ đơn giá của ngày thực hiện.",
+			"editTitle": "Chỉnh sửa đơn giá",
+			"endBeforeStart": "Ngày kết thúc không thể trước ngày bắt đầu.",
+			"error": "Không thể lưu đơn giá",
+			"from": "Từ",
+			"kind": "Đơn giá",
+			"note": "Ghi chú (không bắt buộc)",
+			"person": "Người",
+			"role": "Vai trò",
+			"save": "Lưu",
+			"saved": "Đã lưu đơn giá",
+			"subjectRequired": "Hãy chọn đối tượng áp dụng đơn giá.",
+			"to": "Đến (không bắt buộc)",
+			"usedHint": "Đơn giá này đã được dùng để tính chi phí công việc, nên số tiền và ngày bắt đầu được giữ nguyên. Bạn có thể đặt ngày kết thúc: khi đó một đơn giá mới hơn sẽ thay thế."
+		},
+		"rateKinds": {
+			"bill": "Đơn giá tính phí",
+			"labour": "Đơn giá chi phí",
+			"machine": "Đơn giá máy",
+			"overhead": "Đơn giá chi phí chung"
+		},
+		"rates": {
+			"add": "Thêm đơn giá",
+			"delete": "Xóa đơn giá của {{name}}",
+			"deleted": "Đã xóa đơn giá",
+			"deleteDescription": "Chỉ có thể xóa đơn giá chưa được dùng để tính chi phí công việc nào.",
+			"deleteError": "Không thể xóa đơn giá",
+			"deleteTitle": "Xóa đơn giá này?",
+			"edit": "Chỉnh sửa đơn giá của {{name}}",
+			"emptyDescription": "Thêm đơn giá mặc định của không gian làm việc hoặc đơn giá theo vai trò hay theo người. Thời gian ghi từ đó trở đi sẽ được tính chi phí.",
+			"emptyTitle": "Chưa có đơn giá nào",
+			"from": "Từ {{from}}",
+			"listLabel": "Đơn giá",
+			"perHour": "{{amount}} / giờ",
+			"precedence": "Thời gian được tính theo đơn giá có hiệu lực vào ngày làm việc: đơn giá của người đó, nếu không có thì của vai trò, nếu không có nữa thì đơn giá mặc định của không gian làm việc.",
+			"range": "{{from}} đến {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "Đang dùng"
+		},
+		"rateSubjects": {
+			"default": "Mặc định của không gian làm việc",
+			"member": "Người",
+			"role": "Vai trò",
+			"workCenter": "Trung tâm sản xuất"
+		},
+		"settings": {
+			"currency": "Tiền tệ",
+			"currencyHint": "Mã ba chữ cái như USD hoặc VND. Không thể thay đổi sau khi đã ghi nhận chi phí.",
+			"currencyLocked": "Chi phí đã được ghi bằng tiền tệ này nên không thể thay đổi.",
+			"defaultBillable": "Thời gian mới được tính phí",
+			"defaultBillableHint": "Mọi người vẫn có thể thay đổi ở từng mục ghi.",
+			"description": "Tiền tệ dùng để ghi chi phí, thời gian mới có được tính phí hay không, và ngày khóa sổ.",
+			"lockClear": "Xóa",
+			"lockCleared": "Đã xóa ngày khóa sổ",
+			"lockDate": "Ngày khóa sổ",
+			"lockDateCurrent": "Chi phí có ngày đến {{date}} đã bị khóa.",
+			"lockDateHint": "Thời gian và khoản chi vào hoặc trước ngày khóa sổ không thể thay đổi nữa. Bộ hẹn giờ vẫn có thể dừng.",
+			"lockDateNone": "Không có ngày khóa sổ: chi phí của bất kỳ ngày nào đều có thể thay đổi.",
+			"lockPreview_other": "{{count}} dòng chi phí đến {{date}} sẽ bị khóa.",
+			"lockSave": "Đặt ngày khóa sổ",
+			"lockSaved": "Chi phí đã được khóa đến {{date}}",
+			"save": "Lưu",
+			"saved": "Đã lưu cài đặt chi phí",
+			"saveError": "Không thể lưu cài đặt chi phí",
+			"title": "Chi phí",
+			"turnOnFirst": "Hãy bật ứng dụng Chi phí để thay đổi cài đặt."
+		},
+		"states": {
+			"loadError": "Không thể tải nội dung này.",
+			"loading": "Đang tải chi phí",
+			"loadingShort": "…",
+			"retry": "Thử lại"
+		},
+		"tabs": {
+			"expenses": "Khoản chi",
+			"exports": "Xuất dữ liệu",
+			"projects": "Dự án",
+			"rates": "Đơn giá",
+			"label": "Các mục Chi phí",
+			"settings": "Cài đặt"
+		},
+		"task": {
+			"aria": "Chi phí: {{total}}",
+			"hours": "Giờ",
+			"label": "Chi phí",
+			"ownAndSubtasks_other": "{{own}} cho công việc này, phần còn lại cho {{count}} công việc con.",
+			"unavailable": "Không khả dụng"
+		},
+		"title": "Chi phí"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "Vô hiệu hóa",
+			"edit": "Chỉnh sửa",
+			"newPin": "PIN mới",
+			"newPinFor": "Cấp PIN mới cho {{name}}",
+			"reactivate": "Kích hoạt lại",
+			"remove": "Xóa"
+		},
+		"dialog": {
+			"add": "Thêm người vận hành",
+			"addDescription": "Họ nhận một mã PIN cho các thiết bị dùng chung của không gian làm việc này. Không cần địa chỉ email, mật khẩu hay cách đăng nhập nào khác.",
+			"addTitle": "Thêm người vận hành xưởng",
+			"badge": "Mã thẻ (không bắt buộc)",
+			"badgeHint": "Quét thẻ sẽ chọn người vận hành trên màn hình khóa. Vẫn cần nhập mã PIN.",
+			"badgePlaceholder": "Quét hoặc nhập mã thẻ",
+			"badgeReplacePlaceholder": "Quét hoặc nhập mã thẻ mới",
+			"badgeTaken": "Đã có người trong không gian làm việc này dùng thẻ này.",
+			"editDescription": "Thay đổi tên, vai trò hoặc thẻ của họ. Mã PIN giữ nguyên.",
+			"editTitle": "Chỉnh sửa người vận hành xưởng",
+			"forgetBadge": "Bỏ thẻ",
+			"name": "Tên",
+			"namePlaceholder": "Tên hiển thị trên màn hình khóa",
+			"nameTaken": "Đã có người trong không gian làm việc này dùng tên này.",
+			"role": "Vai trò",
+			"roleHint": "Thiết bị dùng chung giới hạn mọi vai trò ở công việc thường ngày. Người vận hành không thể là chủ sở hữu hoặc quản trị viên.",
+			"save": "Lưu"
+		},
+		"list": {
+			"add": "Thêm người vận hành",
+			"added": "Đã thêm {{date}}",
+			"badgeSet": "Đã gán thẻ",
+			"description": "Những người không có địa chỉ email, chỉ làm việc trên các thiết bị dùng chung của không gian làm việc này. Họ mở khóa thiết bị bằng mã PIN bạn cấp và không thể đăng nhập ở nơi nào khác.",
+			"emptyDescription": "Thêm những người không có địa chỉ email. Họ nhận mã PIN cho các thiết bị dùng chung và không có gì khác.",
+			"emptyTitle": "Chưa có người vận hành xưởng nào",
+			"loadError": "Không thể tải danh sách người vận hành xưởng.",
+			"noBadge": "Chưa có thẻ",
+			"offNote": "Thiết bị dùng chung đang tắt, nên người vận hành không thể mở khóa gì cho đến khi bạn bật lại.",
+			"title": "Người vận hành xưởng"
+		},
+		"pin": {
+			"description": "Mã PIN của {{name}}.",
+			"done": "Xong",
+			"label": "PIN",
+			"step1": "Trao mã PIN trực tiếp cho người vận hành.",
+			"step2": "Trên thiết bị dùng chung, họ chọn tên mình hoặc quét thẻ, rồi nhập mã PIN.",
+			"title": "Mã PIN người vận hành",
+			"warning": "Mã PIN chỉ hiển thị lần này. Nếu bị mất, hãy cấp mã mới cho người vận hành."
+		},
+		"pinConfirm": {
+			"confirm": "Tạo mã PIN mới",
+			"description": "Mã PIN cũ sẽ ngừng hoạt động và mọi thiết bị họ đang mở khóa sẽ bị khóa.",
+			"title": "Cấp mã PIN mới cho {{name}}?"
+		},
+		"removeConfirm": {
+			"confirm": "Xóa người vận hành",
+			"description": "Họ sẽ rời khỏi không gian làm việc và mọi thiết bị họ đang mở khóa sẽ bị khóa. Công việc, bình luận và thời gian của họ vẫn giữ tên họ. Không thể hoàn tác thao tác này.",
+			"title": "Xóa {{name}}?"
+		},
+		"status": {
+			"active": "Đang hoạt động",
+			"deactivated": "Đã vô hiệu hóa"
+		},
+		"toast": {
+			"deactivated": "Đã vô hiệu hóa người vận hành",
+			"error": "Không thể lưu thay đổi. Hãy thử lại.",
+			"reactivated": "Đã kích hoạt lại người vận hành",
+			"removed": "Đã xóa người vận hành",
+			"saved": "Đã lưu người vận hành"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "Tạo lệnh",
+			"report": "Báo cáo sự cố",
+			"scoreboard": "Bảng chỉ số"
+		},
+		"common": {
+			"cancel": "Hủy",
+			"delete": "Xóa",
+			"edit": "Chỉnh sửa",
+			"errorTitle": "Không thể tải nội dung này",
+			"hours_other": "{{count}} giờ",
+			"hoursMinutes": "{{hours}} giờ {{minutes}} phút",
+			"loading": "Đang tải dữ liệu bảo trì",
+			"minutes_other": "{{count}} phút",
+			"no": "Không",
+			"noAccess": "Bạn không có quyền truy cập Bảo trì trong không gian làm việc này. Hãy xin quyền từ quản trị viên.",
+			"none": "Không có",
+			"retry": "Thử lại",
+			"save": "Lưu",
+			"yes": "Có",
+			"actionsFor": "Thao tác cho {{name}}",
+			"activate": "Kích hoạt",
+			"clearFilters": "Xóa bộ lọc",
+			"deactivate": "Vô hiệu hóa",
+			"deleteTitle": "Xóa {{name}}?",
+			"noAccessTitle": "Không có quyền truy cập Bảo trì"
+		},
+		"detail": {
+			"actualEnd": "Kết thúc thực tế",
+			"actualFailureMode": "Dạng hỏng hóc thực tế",
+			"actualStart": "Bắt đầu thực tế",
+			"alsoDown": "Cũng làm dừng",
+			"asset": "Tài sản",
+			"assignee": "Người được giao",
+			"backToOrders": "Lệnh bảo trì",
+			"backToPlans": "Kế hoạch phòng ngừa",
+			"backToWorkCenters": "Trung tâm sản xuất",
+			"closedHint": "Lệnh này đã đóng. Chỉ có thể thay đổi thời gian thực tế và dạng hỏng hóc cho đến khi công việc của lệnh được mở lại.",
+			"delete": "Xóa lệnh",
+			"deleted": "Đã xóa lệnh {{number}}",
+			"deleteDescription": "Thông tin bảo trì sẽ bị xóa. Công việc vẫn nằm trong dự án; hãy xóa ở đó nếu công việc cũng không còn. Các trung tâm sản xuất bị lệnh này làm dừng sẽ hoạt động lại.",
+			"deleteError": "Không thể xóa lệnh. Hãy thử lại.",
+			"deleteTitle": "Xóa lệnh {{number}}?",
+			"edit": "Chỉnh sửa",
+			"editActuals": "Sửa thời gian thực tế",
+			"editActualsTitle": "Chỉnh sửa thời gian thực tế",
+			"editDescription": "Tiêu đề, người được giao, ngày đến hạn và trạng thái nằm trên công việc của lệnh.",
+			"editTitle": "Chỉnh sửa lệnh",
+			"fromPlan": "Từ kế hoạch phòng ngừa, đến hạn {{date}}",
+			"impact": "Mức ảnh hưởng",
+			"openTask": "Mở công việc",
+			"orderMissingDescription": "Lệnh có thể đã bị xóa, hoặc nằm trong dự án bạn không thể xem.",
+			"orderMissingTitle": "Không tìm thấy lệnh",
+			"planMissingDescription": "Kế hoạch có thể đã bị xóa, hoặc nằm trong dự án bạn không thể xem.",
+			"planMissingTitle": "Không tìm thấy kế hoạch",
+			"plannedEnd": "Kết thúc dự kiến",
+			"plannedStart": "Bắt đầu dự kiến",
+			"saved": "Đã lưu lệnh",
+			"saveError": "Không thể lưu lệnh. Hãy thử lại.",
+			"severity": "Mức độ nghiêm trọng",
+			"source": "Nguồn",
+			"status": "Trạng thái",
+			"suspectedFailureMode": "Dạng hỏng hóc nghi ngờ",
+			"workCenter": "Trung tâm sản xuất",
+			"workCenterMissingDescription": "Trung tâm này có thể đã bị xóa.",
+			"workCenterMissingTitle": "Không tìm thấy trung tâm sản xuất",
+			"column": "Cột",
+			"dueDate": "Ngày đến hạn",
+			"failure": "Hỏng hóc",
+			"movedTo": "Đã chuyển sang {{column}}",
+			"progress": "Tiến độ",
+			"properties": "Thuộc tính",
+			"statusError": "Không thể thay đổi trạng thái. Hãy thử lại.",
+			"statusLoadError": "Không thể tải các trạng thái của lệnh.",
+			"steps": {
+				"cancel": "Hủy lệnh",
+				"complete": "Đánh dấu hoàn thành",
+				"reopen": "Mở lại",
+				"start": "Bắt đầu làm"
+			},
+			"times": "Thời gian",
+			"description": "Mô tả",
+			"setDate": "Đặt ngày",
+			"task": "Công việc"
+		},
+		"failureModes": {
+			"add": "Thêm",
+			"deleted": "Đã xóa {{name}}",
+			"deleteError": "Không thể xóa dạng hỏng hóc. Hãy thử lại.",
+			"emptyDescription": "Dạng hỏng hóc ghi lại lý do thiết bị bị hỏng, để các chỉ số KPI cho thấy hỏng hóc nào xảy ra nhiều nhất.",
+			"emptyTitle": "Chưa có dạng hỏng hóc nào",
+			"inactive": "Không hoạt động",
+			"newLabel": "Dạng hỏng hóc mới",
+			"placeholder": "Ví dụ: vòng bi bị mòn",
+			"saveError": "Không thể lưu dạng hỏng hóc. Hãy thử lại.",
+			"type": "Loại",
+			"deleteDescription": "Chỉ có thể xóa dạng hỏng hóc chưa được ghi trong lệnh nào. Dạng đang dùng sẽ được giữ lại; hãy vô hiệu hóa nó thay vì xóa."
+		},
+		"failureModeType": {
+			"maintenance": "Bảo trì",
+			"operations": "Vận hành",
+			"other": "Khác",
+			"quality": "Chất lượng"
+		},
+		"frequency": {
+			"daily": "Hằng ngày",
+			"monthly": "Hằng tháng",
+			"quarterly": "Hằng quý",
+			"weekly": "Hằng tuần",
+			"yearly": "Hằng năm"
+		},
+		"impact": {
+			"down": "Dừng máy",
+			"impact": "Chạy nhưng bị ảnh hưởng",
+			"none": "Không ảnh hưởng",
+			"planned": "Dừng theo kế hoạch"
+		},
+		"import": {
+			"check": "Kiểm tra tệp",
+			"description": "Hãy kiểm tra tệp trước; không có gì được lưu cho đến khi bạn nhập. Các dòng được khớp với trung tâm sản xuất hiện có theo tên; tất cả các dòng được nhập hoặc không dòng nào được nhập.",
+			"done": "Đã nhập: {{created}} mới, {{updated}} được cập nhật",
+			"error": "Không thể đọc tệp. Hãy thử lại.",
+			"file": "Tệp CSV",
+			"preview": "Sẵn sàng: {{created}} mới, {{updated}} được cập nhật.",
+			"problems": "Hãy sửa các dòng sau rồi kiểm tra lại:",
+			"row": "Dòng {{row}}: {{message}}",
+			"run": "Nhập",
+			"title": "Nhập trung tâm sản xuất",
+			"tooBig": "Tệp lớn hơn 1 MB.",
+			"columns": "Các cột: {{columns}}. Ngăn cách nhiều quy trình bằng |.",
+			"ignoredColumns": "Các cột này không khớp với trường nào và sẽ không được nhập: {{columns}}.",
+			"ignoredTitle": "Một số cột sẽ bị bỏ qua"
+		},
+		"kpis": {
+			"downNow": "Trung tâm sản xuất đang dừng",
+			"dueSoon": "Đến hạn trong tuần này",
+			"dueToday": "Đến hạn hôm nay",
+			"failureModes": "Dạng hỏng hóc",
+			"failures": "Hỏng hóc",
+			"footnote": "Thời gian dừng máy là khoảng thời gian một lệnh có mức ảnh hưởng “Dừng máy” làm trung tâm sản xuất ngừng hoạt động; các lệnh chồng nhau chỉ tính một lần. Thời gian sửa chữa tính từ khi bắt đầu công việc (hoặc khi tạo lệnh) đến khi hoàn tất. Thời gian trung bình giữa các lần hỏng cần có giờ sản xuất nên chưa được hiển thị.",
+			"from": "Từ",
+			"mttr": "Thời gian sửa chữa trung bình",
+			"noFailureModes": "Không có dạng hỏng hóc nào được ghi nhận trong kỳ này.",
+			"noFailures": "Không có hỏng hóc nào trong kỳ này.",
+			"openOrders": "Lệnh đang mở",
+			"overdue": "Quá hạn",
+			"period": "{{from}} đến {{to}}",
+			"periodColumn": "Kỳ",
+			"previous": "Trước đó: {{value}}",
+			"repairs": "Sửa chữa",
+			"to": "Đến",
+			"trend": "Hỏng hóc theo thời gian",
+			"worstAssets": "Tài sản hỏng nhiều nhất",
+			"worstWorkCenters": "Trung tâm sản xuất hỏng nhiều nhất",
+			"allWorkCenters": "Tất cả trung tâm sản xuất",
+			"downtime": "Thời gian dừng máy",
+			"noDowntime": "Không có thời gian dừng máy trong kỳ này.",
+			"worstDowntime": "Trung tâm sản xuất dừng máy lâu nhất"
+		},
+		"orderForm": {
+			"asset": "Tài sản",
+			"chooseProject": "Chọn dự án",
+			"description": "Tạo một công việc trong dự án bạn chọn, kèm thông tin bảo trì.",
+			"details": "Chi tiết",
+			"downNeedsTarget": "Chọn trung tâm sản xuất hoặc tài sản đang dừng.",
+			"impact": "Mức ảnh hưởng",
+			"pickProject": "Chọn dự án chứa lệnh.",
+			"priority": "Mức ưu tiên",
+			"priorityAuto": "Tự động (khẩn cấp khi dừng máy)",
+			"project": "Dự án",
+			"raised": "Đã tạo lệnh {{number}}",
+			"saveError": "Không thể tạo lệnh. Hãy thử lại.",
+			"submit": "Tạo lệnh",
+			"suspectedFailureMode": "Dạng hỏng hóc nghi ngờ",
+			"title": "Tạo lệnh bảo trì",
+			"what": "Có vấn đề gì?",
+			"whatPlaceholder": "Ví dụ: rò rỉ thủy lực ở máy ép",
+			"workCenter": "Trung tâm sản xuất"
+		},
+		"orders": {
+			"anySource": "Mọi nguồn",
+			"emptyDescription": "Tạo lệnh khi có thứ cần sửa, hoặc để kế hoạch phòng ngừa tự tạo lệnh.",
+			"emptyTitle": "Không có lệnh đang mở",
+			"filterActive": "Đang hoạt động",
+			"filterAll": "Tất cả",
+			"filterClosed": "Đã đóng",
+			"fromFloor": "Từ xưởng",
+			"noMatchDescription": "Hãy thử tìm kiếm hoặc bộ lọc khác.",
+			"noMatchTitle": "Không có lệnh nào khớp",
+			"search": "Tìm lệnh",
+			"sourceFilter": "Nguồn",
+			"statusFilter": "Trạng thái",
+			"truncated": "Chỉ hiển thị các lệnh mới nhất. Thu hẹp tìm kiếm để xem lệnh cũ hơn.",
+			"unassigned": "Chưa giao",
+			"mine": "Giao cho tôi",
+			"overdue": "Quá hạn"
+		},
+		"permissions": {
+			"maintenance": "Bảo trì",
+			"workCenter": "Bảo trì: trung tâm sản xuất"
+		},
+		"planForm": {
+			"addTitle": "Thêm kế hoạch phòng ngừa",
+			"assignee": "Người được giao",
+			"checklist": "Danh sách kiểm tra",
+			"created": "Đã tạo kế hoạch",
+			"description": "Tạo một lệnh cho mỗi ngày đến hạn trong dự án bạn chọn, không bao giờ tạo hai lần cho cùng một ngày.",
+			"editTitle": "Chỉnh sửa kế hoạch phòng ngừa",
+			"estimatedMinutes": "Số phút ước tính",
+			"frequency": "Lặp lại",
+			"interval": "Mỗi",
+			"leadDays": "Số ngày tạo trước",
+			"name": "Tên",
+			"namePlaceholder": "Ví dụ: tra mỡ vòng bi máy ép",
+			"offlineNeedsDuration": "Thêm số phút ước tính để cho trung tâm sản xuất ngừng hoạt động.",
+			"parts": "Phụ tùng",
+			"partsPlaceholder": "Mỗi dòng một phụ tùng",
+			"pickProject": "Chọn dự án chứa các lệnh.",
+			"procedure": "Quy trình thực hiện",
+			"project": "Dự án",
+			"saved": "Đã lưu kế hoạch",
+			"saveError": "Không thể lưu kế hoạch. Hãy thử lại.",
+			"skipNonWorkingDays": "Dời khỏi ngày không làm việc",
+			"startDate": "Ngày đến hạn đầu tiên",
+			"startHint": "Để trống ngày đến hạn đầu tiên để bắt đầu sau một chu kỳ tính từ hôm nay. Số ngày tạo trước sẽ tạo lệnh sớm hơn số ngày đó.",
+			"takesOffline": "Cho trung tâm sản xuất ngừng hoạt động",
+			"weekdays": "Vào các ngày",
+			"nextDueDate": "Ngày đến hạn tiếp theo",
+			"nextDueHint": "Thay đổi ngày này sẽ dời lịch; các ngày sau sẽ được tính từ đó."
+		},
+		"plans": {
+			"activeFilter": "Hiển thị",
+			"add": "Thêm kế hoạch",
+			"deleted": "Đã xóa {{name}}",
+			"deleteDescription": "Kế hoạch sẽ ngừng tạo lệnh. Các lệnh đã tạo vẫn được giữ.",
+			"deleteError": "Không thể xóa kế hoạch. Hãy thử lại.",
+			"deleteTitle": "Xóa {{name}}?",
+			"emptyDescription": "Kế hoạch tạo lệnh bảo trì theo lịch, mỗi ngày đến hạn một lần, để công việc chăm sóc định kỳ không bao giờ bị bỏ sót.",
+			"emptyTitle": "Chưa có kế hoạch phòng ngừa nào",
+			"everyDays_other": "Mỗi {{count}} ngày",
+			"everyMonths_other": "Mỗi {{count}} tháng",
+			"everyQuarters_other": "Mỗi {{count}} quý",
+			"everyWeeks_other": "Mỗi {{count}} tuần",
+			"everyYears_other": "Mỗi {{count}} năm",
+			"filterActive": "Đang hoạt động",
+			"filterPaused": "Tạm ngưng",
+			"generated_other": "Đã tạo {{count}} lệnh",
+			"generateError": "Không thể tạo lệnh. Hãy thử lại.",
+			"generateNow": "Tạo ngay các lệnh đến hạn",
+			"next": "Lệnh tiếp theo đến hạn",
+			"nextDue": "Tiếp theo: {{date}}",
+			"noOrdersYet": "Chưa có lệnh nào.",
+			"noProject": "Không có dự án",
+			"nothingDue": "Chưa có gì đến hạn",
+			"pause": "Tạm ngưng",
+			"paused": "Tạm ngưng",
+			"pausedToast": "Đã tạm ngưng kế hoạch",
+			"recentOrders": "Lệnh từ kế hoạch này",
+			"resume": "Tiếp tục",
+			"resumed": "Đã tiếp tục kế hoạch. Các lần bị lỡ trong lúc tạm ngưng sẽ được bỏ qua.",
+			"dueOn": "Đến hạn {{date}}",
+			"filterAllPlans": "Tất cả kế hoạch",
+			"noMatchTitle": "Không có kế hoạch phù hợp",
+			"noProcedure": "Chưa có quy trình thực hiện nào được viết.",
+			"search": "Tìm kế hoạch"
+		},
+		"priority": {
+			"high": "Cao",
+			"low": "Thấp",
+			"medium": "Trung bình",
+			"none": "Không ưu tiên",
+			"urgent": "Khẩn cấp"
+		},
+		"processes": {
+			"add": "Thêm quy trình",
+			"addTitle": "Thêm một quy trình",
+			"bySupplier": "Do nhà cung cấp thực hiện",
+			"deleted": "Đã xóa {{name}}",
+			"deleteError": "Không thể xóa quy trình. Hãy thử lại.",
+			"editTitle": "Chỉnh sửa quy trình",
+			"emptyDescription": "Quy trình mô tả các loại công việc mà trung tâm sản xuất của bạn có thể thực hiện.",
+			"emptyTitle": "Chưa có quy trình nào",
+			"formDescription": "Một loại công việc và các trung tâm sản xuất có thể thực hiện nó.",
+			"inactive": "Không hoạt động",
+			"name": "Tên",
+			"noWorkCenters": "Chưa có trung tâm sản xuất nào đang hoạt động.",
+			"outsideHint": "Quy trình gia công ngoài do nhà cung cấp thực hiện và không chạy trên trung tâm sản xuất nào.",
+			"saved": "Đã lưu quy trình",
+			"saveError": "Không thể lưu quy trình. Hãy thử lại.",
+			"type": "Loại",
+			"workCenterCount_other": "{{count}} trung tâm sản xuất",
+			"workCenters": "Trung tâm sản xuất thực hiện",
+			"deleteDescription": "Các trung tâm sản xuất đang thực hiện quy trình này sẽ mất nó khỏi danh sách. Không thể hoàn tác thao tác này."
+		},
+		"processType": {
+			"assembly": "Lắp ráp",
+			"inspection": "Kiểm tra",
+			"outside": "Gia công ngoài (nhà cung cấp)",
+			"process": "Gia công"
+		},
+		"request": {
+			"another": "Báo cáo sự cố khác",
+			"downNo": "Không, vẫn đang chạy",
+			"downYes": "Có, đã dừng máy",
+			"error": "Không thể gửi báo cáo. Hãy thử lại.",
+			"isDown": "Máy đã dừng chưa?",
+			"noAccessDescription": "Hãy xin quản trị viên quyền tạo lệnh bảo trì.",
+			"noAccessTitle": "Bạn không thể báo cáo sự cố ở đây",
+			"offDescription": "Quản trị viên có thể bật tính năng này bằng cách chọn một dự án trong cài đặt Bảo trì.",
+			"offTitle": "Báo cáo từ xưởng đang tắt",
+			"send": "Gửi báo cáo",
+			"sentDescription": "Bộ phận bảo trì đã nhận báo cáo của bạn.",
+			"sentDown": "Bộ phận bảo trì đã nhận báo cáo của bạn, và trung tâm sản xuất được hiển thị là đang dừng.",
+			"sentTitle": "Đã báo cáo với số {{number}}",
+			"title": "Báo cáo sự cố",
+			"view": "Xem lệnh",
+			"what": "Có vấn đề gì?",
+			"where": "Ở đâu?",
+			"intro": "Cho bộ phận bảo trì biết đang có sự cố gì. Họ sẽ thấy ngay.",
+			"optional": "Chi tiết bổ sung (không bắt buộc)"
+		},
+		"scoreboard": {
+			"alert": "Cần chú ý",
+			"downSince": "Dừng từ {{time}}",
+			"emptyDescription": "Thêm trung tâm sản xuất đang hoạt động để xem chúng ở đây.",
+			"emptyTitle": "Không có trung tâm sản xuất nào để hiển thị",
+			"good": "Đúng tiến độ",
+			"lastDone": "Hoàn tất gần nhất: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Chưa có gì hoàn tất",
+			"title": "Bảng chỉ số bảo trì",
+			"unplanned": "Sự cố hỏng hóc, 30 ngày",
+			"updated": "Cập nhật {{time}}",
+			"exitFullScreen": "Thoát toàn màn hình",
+			"fullScreen": "Toàn màn hình",
+			"lastDoneNoName": "Hoàn tất gần nhất: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "Dự án nhận báo cáo từ xưởng",
+			"requestProjectHint": "Sự cố được báo cáo từ xưởng sẽ trở thành lệnh trong dự án này. Chọn không có để tắt báo cáo từ xưởng.",
+			"requestsOff": "Báo cáo từ xưởng đang tắt",
+			"requestsOffOption": "Không có (tắt báo cáo từ xưởng)",
+			"requestsOn": "Báo cáo từ xưởng được gửi đến dự án này",
+			"saveError": "Không thể lưu cài đặt. Hãy thử lại.",
+			"floorLinkHint": "Chia sẻ trang này với mọi người ở xưởng:",
+			"floorReports": "Báo cáo từ xưởng",
+			"floorReportsOff": "Tắt",
+			"floorReportsOn": "Bật"
+		},
+		"severity": {
+			"oem_required": "Cần nhà sản xuất thiết bị",
+			"operator_performed": "Người vận hành tự sửa được",
+			"preventive": "Phòng ngừa",
+			"support_required": "Cần bộ phận bảo trì"
+		},
+		"source": {
+			"quality": "Từ chất lượng",
+			"reactive": "Sự cố",
+			"scheduled": "Phòng ngừa"
+		},
+		"status": {
+			"assigned": "Đã giao",
+			"cancelled": "Đã hủy",
+			"completed": "Hoàn tất",
+			"in_progress": "Đang thực hiện",
+			"open": "Mở"
+		},
+		"summary": {
+			"mttr": "Thời gian sửa chữa trung bình (90 ngày)",
+			"next": "Lệnh phòng ngừa tiếp theo",
+			"noOpenOrders": "Không có lệnh đang mở.",
+			"openOrders": "Lệnh đang mở",
+			"loadError": "Không thể tải thông tin bảo trì của tài sản này.",
+			"title": "Bảo trì",
+			"closedOrders": "Lệnh đóng gần đây",
+			"downtime": "Thời gian dừng máy (90 ngày)"
+		},
+		"tabs": {
+			"failureModes": "Dạng hỏng hóc",
+			"kpis": "Chỉ số KPI",
+			"orders": "Lệnh bảo trì",
+			"plans": "Kế hoạch phòng ngừa",
+			"processes": "Quy trình",
+			"settings": "Cài đặt",
+			"workCenters": "Trung tâm sản xuất",
+			"label": "Các mục Bảo trì"
+		},
+		"timeUnit": {
+			"hours": "Giờ",
+			"minutes": "Phút"
+		},
+		"title": "Bảo trì",
+		"workCenters": {
+			"activated": "{{name}} đã hoạt động lại",
+			"activeFilter": "Hiển thị",
+			"add": "Thêm trung tâm sản xuất",
+			"added": "Đã thêm trung tâm sản xuất",
+			"addTitle": "Thêm một trung tâm sản xuất",
+			"alwaysOn": "Chạy suốt ngày đêm",
+			"alwaysOnBadge": "24/7",
+			"deactivated": "Đã vô hiệu hóa {{name}}",
+			"deleted": "Đã xóa {{name}}",
+			"deleteError": "Không thể xóa trung tâm sản xuất. Hãy thử lại.",
+			"department": "Bộ phận",
+			"down": "Đang dừng",
+			"editTitle": "Chỉnh sửa trung tâm sản xuất",
+			"emptyDescription": "Thêm máy móc và cụm sản xuất nơi công việc diễn ra, hoặc nhập chúng từ tệp CSV.",
+			"emptyTitle": "Chưa có trung tâm sản xuất nào",
+			"export": "Xuất CSV",
+			"exportError": "Không thể xuất trung tâm sản xuất. Hãy thử lại.",
+			"filterActive": "Đang hoạt động",
+			"filterAll": "Tất cả",
+			"filterInactive": "Không hoạt động",
+			"formDescription": "Nơi công việc diễn ra: một máy, một cụm hoặc một dây chuyền. Đơn giá được quản lý trong ứng dụng Chi phí.",
+			"import": "Nhập CSV",
+			"inactive": "Không hoạt động",
+			"inUse": "{{name}} vẫn đang được sử dụng",
+			"inUseDescription": "Đang được dùng bởi {{references}}. Hãy vô hiệu hóa thay vì xóa.",
+			"machine": "Máy (tài sản)",
+			"machineHint": "Tài sản mà trung tâm sản xuất này đại diện. Mỗi tài sản một trung tâm sản xuất.",
+			"name": "Tên",
+			"noMatchDescription": "Hãy thử tìm kiếm hoặc bộ lọc khác.",
+			"noMatchTitle": "Không có trung tâm sản xuất nào khớp",
+			"noProcesses": "Chưa có quy trình nào. Hãy thêm trong thẻ Quy trình.",
+			"notes": "Ghi chú",
+			"processes": "Quy trình có thể thực hiện",
+			"refOrders_other": "{{count}} lệnh",
+			"refPlans_other": "{{count}} kế hoạch",
+			"refProcesses_other": "{{count}} quy trình",
+			"saved": "Đã lưu trung tâm sản xuất",
+			"saveError": "Không thể lưu trung tâm sản xuất. Hãy thử lại.",
+			"search": "Tìm trung tâm sản xuất",
+			"timeUnit": "Đơn vị thời gian mặc định",
+			"up": "Đang chạy",
+			"deleteDescription": "Chỉ có thể xóa trung tâm sản xuất chưa được lệnh hay kế hoạch nào sử dụng. Trung tâm đang dùng sẽ được giữ lại; hãy vô hiệu hóa nó thay vì xóa.",
+			"refRoutings_other": "{{count}} quy trình công nghệ"
+		},
+		"task": {
+			"loadError": "Không thể tải lệnh bảo trì.",
+			"title": "Lệnh bảo trì"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "Đã tạo một lệnh bảo trì",
+				"orderDeleted": "Đã xóa một lệnh bảo trì",
+				"orderStatusChanged": "Đã thay đổi trạng thái của một lệnh bảo trì",
+				"orderUpdated": "Đã thay đổi một lệnh bảo trì"
+			},
+			"categories": {
+				"maintenance": "Bảo trì"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "Truyền thông",
+			"containment": "Ngăn chặn",
+			"correction": "Khắc phục tức thời",
+			"corrective": "Hành động khắc phục",
+			"preventive": "Hành động phòng ngừa",
+			"root_cause": "Nguyên nhân gốc",
+			"verification": "Xác minh"
+		},
+		"actions": {
+			"add": "Thêm hành động",
+			"done": "Xong",
+			"due": "Đến hạn {{date}}",
+			"empty": "Chưa có hành động nào. Hãy thêm ngăn chặn trước, sau đó là khắc phục tức thời, nguyên nhân gốc và hành động khắc phục.",
+			"kind": "Loại",
+			"kindAll": "Mọi loại",
+			"kindFilter": "Loại",
+			"kindOf": "Loại của {{title}}",
+			"listEmptyDescription": "Hành động là công việc con của công việc gắn với NCR, được phân loại thành ngăn chặn, khắc phục tức thời, khắc phục hoặc phòng ngừa.",
+			"listEmptyTitle": "Không có hành động nào ở đây",
+			"newTitle": "Hành động mới",
+			"open": "Đang mở",
+			"remove": "Xóa {{title}} khỏi danh sách hành động",
+			"stateDone": "Xong",
+			"stateFilter": "Trạng thái",
+			"stateOpen": "Đang mở",
+			"title": "Hành động",
+			"titlePlaceholder": "Việc cần làm",
+			"overdue": "Quá hạn từ {{date}}",
+			"stateAll": "Tất cả hành động",
+			"assigneeAll": "Của mọi người",
+			"assigneeFilter": "Người phụ trách",
+			"assigneeMe": "Giao cho tôi",
+			"cancelled": "Đã hủy",
+			"noOwner": "Chưa có người phụ trách"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "Đã ghi nhận hiệu chuẩn dụng cụ đo",
+				"dispositionSet": "Đã đặt hướng xử lý cho một NCR",
+				"inspectionAmended": "Đã sửa một lần kiểm tra đã hoàn tất",
+				"inspectionCompleted": "Đã hoàn tất một lần kiểm tra",
+				"issueClosed": "Đã đóng một NCR",
+				"issueCreated": "Đã mở một NCR",
+				"issueDeleted": "Đã xóa một NCR",
+				"issueReopened": "Đã mở lại một NCR",
+				"settingsChanged": "Đã thay đổi cài đặt Chất lượng"
+			},
+			"categories": {
+				"inspection": "Kiểm tra",
+				"quality": "Chất lượng"
+			}
+		},
+		"calibration": {
+			"addReading": "Thêm số đọc",
+			"asFound": "Khi nhận",
+			"asLeft": "Sau hiệu chuẩn",
+			"dateInvalid": "Nhập ngày giờ hợp lệ.",
+			"description": "Hồ sơ được giữ nguyên như đã ghi. Để sửa, hãy ghi một hồ sơ khác.",
+			"humidity": "Độ ẩm (%)",
+			"lab": "Phòng thí nghiệm bên ngoài",
+			"labPlaceholder": "Để trống nếu bạn tự hiệu chuẩn",
+			"nominal": "Giá trị danh định",
+			"note": "Ghi chú",
+			"numberInvalid": "Số đọc, nhiệt độ và độ ẩm phải là số.",
+			"point": "Điểm đo",
+			"readings": "Số đọc",
+			"result": "Kết quả",
+			"save": "Ghi nhận",
+			"standard": "Chuẩn đã dùng",
+			"temperature": "Nhiệt độ (°C)",
+			"title": "Ghi nhận hiệu chuẩn",
+			"unit": "Đơn vị",
+			"when": "Ngày hiệu chuẩn",
+			"readingNumber": "Lần đo {{number}}",
+			"removeReadingNumber": "Xóa lần đo {{number}}"
+		},
+		"calibrationResult": {
+			"fail": "Không đạt",
+			"pass": "Đạt"
+		},
+		"close": {
+			"beforeClosing": "Trước khi đóng",
+			"blocks": "Bắt buộc trước khi đóng.",
+			"noLines": "Chưa ghi nhận vật tư bị ảnh hưởng nào.",
+			"noVerification": "Không gian làm việc này yêu cầu một hành động xác minh đã hoàn tất trước khi đóng NCR.",
+			"openActions": "Một số hành động vẫn đang mở.",
+			"openVerification": "Hành động xác minh chưa hoàn tất.",
+			"pendingLines": "Mỗi dòng vật tư bị ảnh hưởng cần có hướng xử lý.",
+			"warns": "Bạn vẫn có thể đóng sau khi xác nhận."
+		},
+		"containment": {
+			"contained": "Đã ngăn chặn",
+			"not_needed": "Không cần ngăn chặn",
+			"uncontained": "Chưa ngăn chặn"
+		},
+		"dashboard": {
+			"age0to7": "Đến 7 ngày",
+			"age31to90": "31 đến 90 ngày",
+			"age8to30": "8 đến 30 ngày",
+			"age90plus": "Trên 90 ngày",
+			"ageing": "NCR đang mở theo thời gian tồn tại",
+			"bySeverity": "NCR đang mở theo mức độ nghiêm trọng",
+			"bySource": "NCR đang mở theo nguồn",
+			"byType": "NCR đang mở theo loại",
+			"closed": "Đã đóng",
+			"closed30": "Đã đóng trong 30 ngày",
+			"daysToClose": "Số ngày trung bình để đóng",
+			"emptyDescription": "Số liệu sẽ xuất hiện ở đây khi có NCR được mở.",
+			"emptyTitle": "Chưa có NCR nào",
+			"gauges": "Dụng cụ đo theo trạng thái",
+			"inspectionFailRate": "Lần kiểm tra không đạt (30 ngày)",
+			"none": "Chưa có gì ở đây.",
+			"open": "NCR đang mở",
+			"opened": "Đã mở",
+			"weekly": "Số mở và đóng mỗi tuần",
+			"count": "Số NCR",
+			"inspectionsDetail": "{{failed}} trên {{completed}} không đạt",
+			"weekOf": "Tuần {{date}}",
+			"overdueActions": "Hành động quá hạn",
+			"uncontained": "Chưa ngăn chặn"
+		},
+		"disposition": {
+			"concession": "Chấp nhận có điều kiện",
+			"pending": "Chưa quyết định",
+			"repair": "Sửa chữa",
+			"return_to_customer": "Trả lại khách hàng",
+			"return_to_supplier": "Trả lại nhà cung cấp",
+			"rework": "Làm lại",
+			"scrap": "Hủy bỏ (phế phẩm)",
+			"use_as_is": "Dùng nguyên trạng"
+		},
+		"fields": {
+			"noType": "Không có loại",
+			"quantity": "Số lượng bị ảnh hưởng",
+			"severity": "Mức độ nghiêm trọng",
+			"source": "Nguồn",
+			"title": "Chi tiết NCR",
+			"type": "Loại",
+			"containment": "Biện pháp ngăn chặn",
+			"openTask": "Mở công việc của NCR",
+			"task": "Công việc",
+			"assignees": "Người phụ trách",
+			"dueDate": "Ngày đến hạn",
+			"noDate": "Không có ngày",
+			"priority": "Mức ưu tiên",
+			"status": "Trạng thái công việc"
+		},
+		"form": {
+			"create": "Mở NCR",
+			"description": "Chi tiết",
+			"newDescription": "Mở một công việc trong dự án bạn chọn và gắn NCR vào đó.",
+			"newTitle": "NCR mới",
+			"onTaskDescription": "Gắn một NCR vào công việc này.",
+			"project": "Dự án",
+			"projectPlaceholder": "Chọn dự án",
+			"quantityInvalid": "Nhập số lượng từ 0 trở lên.",
+			"title": "Vấn đề là gì",
+			"titlePlaceholder": "Ví dụ: Đường kính lỗ vượt dung sai ở lô 2417",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Vật tư bị ảnh hưởng (không bắt buộc)",
+			"more": "Hành động cần thiết",
+			"moreHint": "Mở một công việc con cho mỗi hành động. Bạn có thể thêm sau."
+		},
+		"gauge": {
+			"back": "Tất cả dụng cụ đo",
+			"intervalInvalid": "Nhập số ngày nguyên từ 1 đến 3650.",
+			"lastCalibrated": "Hiệu chuẩn gần nhất {{date}}",
+			"make": "Đặt làm dụng cụ đo",
+			"neverCalibrated": "Chưa từng hiệu chuẩn",
+			"noRecords": "Chưa ghi nhận lần hiệu chuẩn nào.",
+			"notGaugeDescription": "Tài sản này chưa theo dõi hiệu chuẩn, hoặc bạn không thể xem nó.",
+			"notGaugeTitle": "Không phải dụng cụ đo",
+			"record": "Ghi nhận hiệu chuẩn",
+			"records": "Hồ sơ hiệu chuẩn",
+			"remove": "Ngừng theo dõi hiệu chuẩn",
+			"removeDescription": "Tài sản vẫn còn và giữ hồ sơ hiệu chuẩn. Đặt lại làm dụng cụ đo sẽ khôi phục chúng.",
+			"removeTitle": "Ngừng theo dõi {{number}}?",
+			"role": "Vai trò",
+			"settings": "Cài đặt dụng cụ đo",
+			"standardUsed": "Chuẩn: {{standard}}",
+			"asset": "Tài sản",
+			"days": "ngày",
+			"humidityValue": "Độ ẩm {{value}}%",
+			"intervalShort": "Chu kỳ",
+			"lastCalibratedLabel": "Hiệu chuẩn gần nhất",
+			"nextDue": "Hạn tiếp theo",
+			"noOwner": "Chưa có người phụ trách",
+			"openAsset": "Mở trong Tài sản và vị trí",
+			"ownerLabel": "Người phụ trách",
+			"removeConfirm": "Ngừng theo dõi",
+			"status": "Trạng thái",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "Công việc hiệu chuẩn",
+			"files": "Chứng chỉ và tệp",
+			"location": "Vị trí",
+			"retiredDescription": "Không thể dùng dụng cụ này để kiểm tra. Hãy đưa nó trở lại sử dụng từ trang của nó trong Tài sản và vị trí.",
+			"retiredTitle": "Dụng cụ đo này đã thanh lý"
+		},
+		"gaugeGate": {
+			"block": "Chặn phép đo",
+			"warn": "Cảnh báo và yêu cầu xác nhận"
+		},
+		"gaugeRole": {
+			"master": "Chuẩn gốc",
+			"working": "Dụng cụ đo làm việc"
+		},
+		"gauges": {
+			"add": "Thêm dụng cụ đo",
+			"addDescription": "Chọn một tài sản từ Tài sản và vị trí. Tài sản giữ nguyên tên và mã, và được cấp số dụng cụ đo.",
+			"addTitle": "Thêm một dụng cụ đo",
+			"asset": "Tài sản",
+			"assetPlaceholder": "Chọn tài sản",
+			"dueOn": "Đến hạn {{date}}",
+			"emptyDescription": "Đặt một thiết bị đo trong Tài sản và vị trí làm dụng cụ đo để theo dõi hiệu chuẩn.",
+			"emptyFilteredDescription": "Hãy thử trạng thái hoặc tìm kiếm khác.",
+			"emptyFilteredTitle": "Không có dụng cụ đo nào khớp",
+			"emptyTitle": "Chưa có dụng cụ đo nào",
+			"noDueDate": "Không có ngày đến hạn",
+			"search": "Tìm dụng cụ đo",
+			"statusFilter": "Trạng thái hiệu chuẩn",
+			"noAssets": "Chưa có tài sản nào để chọn.",
+			"openAssets": "Thêm một tài sản trong Tài sản và vị trí",
+			"statusAll": "Tất cả trạng thái",
+			"intervalDays": "Chu kỳ hiệu chuẩn (ngày)",
+			"inUse": "Đang sử dụng",
+			"ownerHint": "Nhận các công việc và lời nhắc hiệu chuẩn.",
+			"retired": "Đã thanh lý ({{count}})",
+			"retiredBadge": "Đã thanh lý",
+			"useFilter": "Đang sử dụng hoặc đã thanh lý"
+		},
+		"gaugeStatus": {
+			"due_soon": "Sắp đến hạn",
+			"failed": "Không đạt",
+			"in_calibration": "Đã hiệu chuẩn",
+			"overdue": "Quá hạn",
+			"pending": "Chưa từng hiệu chuẩn"
+		},
+		"issue": {
+			"back": "Tất cả NCR",
+			"close": "Đóng NCR",
+			"closed": "Đã đóng",
+			"closedBy": "{{name}} đã đóng vào {{date}}",
+			"deleteDescription": "Hồ sơ NCR sẽ bị xóa; công việc của nó vẫn được giữ. Chỉ thực hiện được khi chưa có quyết định nào, không có liên kết hay hành động nào. Số của nó sẽ không được dùng lại.",
+			"deleteTitle": "Xóa {{number}}?",
+			"notFoundDescription": "NCR đã bị xóa, hoặc thuộc một dự án bạn không thể xem.",
+			"notFoundTitle": "Không tìm thấy NCR",
+			"open": "Đang mở",
+			"openedBy": "{{name}} đã mở vào {{date}}",
+			"reopen": "Mở lại",
+			"deleteAction": "Xóa NCR",
+			"descriptionTitle": "Điều đã xảy ra"
+		},
+		"issues": {
+			"emptyDescription": "Báo cáo sự không phù hợp ghi lại vấn đề của một linh kiện, sản phẩm hoặc quy trình, và quyết định đã đưa ra cho vấn đề đó.",
+			"emptyFilteredDescription": "Hãy thử bộ lọc hoặc từ khóa khác.",
+			"emptyFilteredTitle": "Không có NCR nào khớp",
+			"emptyTitle": "Chưa có NCR nào",
+			"loadMore": "Hiển thị thêm",
+			"new": "NCR mới",
+			"pendingLines_other": "{{count}} dòng chưa quyết định",
+			"search": "Tìm NCR theo số hoặc tiêu đề",
+			"severityAll": "Mọi mức độ",
+			"severityFilter": "Mức độ nghiêm trọng",
+			"statusClosed": "Đã đóng",
+			"statusFilter": "Trạng thái",
+			"statusOpen": "Đang mở",
+			"statusAll": "Tất cả NCR",
+			"containmentAll": "Mọi trạng thái ngăn chặn",
+			"containmentFilter": "Biện pháp ngăn chặn",
+			"dueOn": "Đến hạn {{date}}",
+			"lateSince": "Quá hạn từ {{date}}",
+			"projectAll": "Mọi dự án",
+			"projectFilter": "Dự án",
+			"sourceAll": "Mọi nguồn",
+			"sourceFilter": "Nguồn",
+			"typeAll": "Mọi loại",
+			"typeFilter": "Loại"
+		},
+		"lines": {
+			"add": "Thêm",
+			"decidedBy": "{{name}} đã quyết định vào {{date}}",
+			"description": "Đối tượng bị ảnh hưởng",
+			"descriptionPlaceholder": "Linh kiện, bản vẽ hoặc mẻ",
+			"disposition": "Hướng xử lý cho {{line}}",
+			"empty": "Chưa có vật tư bị ảnh hưởng nào.",
+			"lot": "Lô hoặc số sê-ri",
+			"lotValue": "Lô {{lot}}",
+			"quantity": "Số lượng",
+			"quantityValue": "Số lượng {{quantity}}",
+			"remove": "Xóa {{line}}",
+			"title": "Vật tư bị ảnh hưởng",
+			"addAction": "Thêm vật tư",
+			"addTitle": "Thêm vật tư bị ảnh hưởng",
+			"changeItem": "Đổi mặt hàng",
+			"chooseItem": "Chọn mặt hàng",
+			"clearItem": "Bỏ chọn mặt hàng",
+			"edit": "Chỉnh sửa {{line}}",
+			"editTitle": "Chỉnh sửa vật tư bị ảnh hưởng",
+			"note": "Ghi chú",
+			"notePlaceholder": "Đang để ở đâu, hoặc vì sao quyết định như vậy",
+			"openItem": "Mở mặt hàng {{item}}",
+			"save": "Lưu"
+		},
+		"links": {
+			"add": "Liên kết",
+			"asset": "Tài sản",
+			"empty": "Chưa liên kết với mục nào khác.",
+			"hidden": "Một mục bạn không thể xem",
+			"missing": "Không còn khả dụng",
+			"project": "Dự án",
+			"referenceKind": "Loại tham chiếu",
+			"referencePlaceholder": "Số hoặc tên",
+			"referenceText": "Tham chiếu",
+			"remove": "Xóa liên kết đến {{target}}",
+			"targetType": "Liên kết đến",
+			"title": "Liên kết",
+			"addAction": "Thêm liên kết",
+			"addTitle": "Thêm liên kết"
+		},
+		"linkTarget": {
+			"asset": "Tài sản",
+			"inspection_run": "Lần kiểm tra",
+			"project": "Dự án",
+			"reference": "Tham chiếu"
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không bao gồm NCR hoặc dụng cụ đo. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần.",
+			"title": "Không có quyền truy cập Chất lượng"
+		},
+		"permissions": {
+			"gauge": "Chất lượng: dụng cụ đo",
+			"qualityIssue": "Chất lượng: NCR"
+		},
+		"referenceKind": {
+			"customer": "Khách hàng",
+			"item": "Mặt hàng",
+			"lot": "Lô",
+			"other": "Khác",
+			"po_line": "Dòng đơn mua hàng",
+			"receipt_line": "Dòng phiếu nhận hàng",
+			"so_line": "Dòng đơn bán hàng",
+			"supplier": "Nhà cung cấp",
+			"work_order_operation": "Công đoạn lệnh sản xuất"
+		},
+		"reopen": {
+			"description": "Công việc của NCR sẽ chuyển về một cột đang mở. Hãy nêu lý do; lý do sẽ được lưu trong lịch sử.",
+			"lockedHint": "Công việc của NCR đang bị khóa. Để mở lại cũng cần quyền mở lại công việc bị khóa.",
+			"reason": "Lý do",
+			"title": "Mở lại NCR"
+		},
+		"settings": {
+			"calibrationProject": "Công việc hiệu chuẩn được tạo trong",
+			"calibrationProjectHint": "Khi một dụng cụ đo sắp đến hạn, một công việc hiệu chuẩn sẽ được mở trong dự án này.",
+			"dueSoonDays": "Sắp đến hạn (số ngày trước)",
+			"dueSoonHint": "Dụng cụ đo được hiển thị là sắp đến hạn, và được tạo công việc hiệu chuẩn, trước ngày đến hạn số ngày này.",
+			"dueSoonInvalid": "Nhập số ngày nguyên từ 0 đến 365.",
+			"gaugeGate": "Dụng cụ đo hết hạn hiệu chuẩn",
+			"gaugeGateHint": "Điều gì xảy ra khi một câu trả lời kiểm tra nêu tên dụng cụ đo quá hạn, không đạt hoặc chưa từng hiệu chuẩn.",
+			"noCalibrationProject": "Không tạo công việc hiệu chuẩn",
+			"requireVerification": "Yêu cầu xác minh trước khi đóng",
+			"requireVerificationHint": "NCR chỉ được đóng khi đã có một hành động xác minh hoàn tất.",
+			"calibrationSection": "Dụng cụ đo và hiệu chuẩn",
+			"calibrationSectionDescription": "Khi nào một dụng cụ đo được coi là đến hạn, công việc hiệu chuẩn của nó được tạo ở đâu, và điều gì xảy ra khi một lần kiểm tra dùng dụng cụ chưa được hiệu chuẩn.",
+			"ncrSection": "NCR",
+			"ncrSectionDescription": "Những gì một NCR cần có trước khi có thể đóng."
+		},
+		"severity": {
+			"critical": "Nghiêm trọng",
+			"major": "Lớn",
+			"minor": "Nhỏ"
+		},
+		"someone": "ai đó",
+		"source": {
+			"customer": "Khách hàng",
+			"internal": "Nội bộ",
+			"supplier": "Nhà cung cấp"
+		},
+		"states": {
+			"loadError": "Không thể tải nội dung này.",
+			"loading": "Đang tải",
+			"retry": "Thử lại"
+		},
+		"tabs": {
+			"actions": "Hành động",
+			"dashboard": "Bảng điều khiển",
+			"gauges": "Dụng cụ đo",
+			"issues": "NCR",
+			"settings": "Cài đặt"
+		},
+		"task": {
+			"closedIssue": "{{number}} (đã đóng)",
+			"loadError": "Không thể tải NCR.",
+			"open": "Mở một NCR",
+			"openIssue": "{{number}} (đang mở)",
+			"title": "NCR"
+		},
+		"title": "Chất lượng",
+		"toast": {
+			"calibrationRecorded": "Đã ghi nhận hiệu chuẩn",
+			"closed": "Đã đóng NCR",
+			"closeError": "Không thể đóng NCR.",
+			"deleted": "Đã xóa NCR",
+			"gaugeCreated": "Đã thêm dụng cụ đo",
+			"gaugeRemoved": "Đã ngừng theo dõi hiệu chuẩn",
+			"issueCreated": "Đã mở {{number}}",
+			"reopened": "Đã mở lại NCR",
+			"saveError": "Không thể lưu thay đổi đó.",
+			"settingsSaved": "Đã lưu cài đặt"
+		},
+		"types": {
+			"add": "Thêm loại",
+			"archive": "Lưu trữ",
+			"archived": "Đã lưu trữ",
+			"description": "Nhóm NCR cho bảng điều khiển, ví dụ Kích thước, Ngoại quan hoặc Tài liệu. Loại đã lưu trữ vẫn được giữ trên các NCR của nó.",
+			"empty": "Chưa có loại nào.",
+			"name": "Tên loại",
+			"namePlaceholder": "Loại mới",
+			"restore": "Khôi phục",
+			"title": "Loại NCR",
+			"used_other": "{{count}} NCR",
+			"archiveNamed": "Lưu trữ {{name}}",
+			"restoreNamed": "Khôi phục {{name}}"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "Các lần kiểm tra đã hoàn tất, đã sửa và không đạt",
+				"label": "Kiểm tra"
+			},
+			"quality": {
+				"description": "NCR, hướng xử lý và hiệu chuẩn dụng cụ đo",
+				"label": "Chất lượng"
+			}
+		},
+		"history": {
+			"actionAdded": "đã thêm một hành động",
+			"actionRemoved": "đã xóa một hành động",
+			"actionUpdated": "đã thay đổi một hành động",
+			"calibrationRecorded": "đã ghi nhận một lần hiệu chuẩn",
+			"closed": "đã đóng NCR này",
+			"dispositionSet": "đã đặt hướng xử lý",
+			"gaugeRemoved": "đã ngừng theo dõi như một dụng cụ đo",
+			"lineAdded": "đã thêm vật tư bị ảnh hưởng",
+			"lineRemoved": "đã xóa vật tư bị ảnh hưởng",
+			"lineUpdated": "đã thay đổi vật tư bị ảnh hưởng",
+			"linkAdded": "đã thêm một liên kết",
+			"linkRemoved": "đã xóa một liên kết",
+			"reopened": "đã mở lại NCR này",
+			"actionAddedNamed": "đã thêm hành động “{{name}}”",
+			"actionRemovedNamed": "đã xóa hành động “{{name}}”",
+			"actionUpdatedNamed": "đã thay đổi hành động “{{name}}”",
+			"dispositionSetNamed": "đã quyết định hướng xử lý cho {{name}}: {{decision}}",
+			"lineAddedNamed": "đã thêm vật tư bị ảnh hưởng: {{name}}",
+			"lineRemovedNamed": "đã xóa vật tư bị ảnh hưởng: {{name}}",
+			"lineUpdatedNamed": "đã thay đổi vật tư bị ảnh hưởng: {{name}}"
+		},
+		"list": {
+			"clearFilters": "Xóa bộ lọc",
+			"moreFilters": "Thêm bộ lọc"
+		},
+		"report": {
+			"action": "Hành động",
+			"closed": "Ngày đóng",
+			"closedBy": "Người đóng",
+			"decidedBy": "Người quyết định",
+			"disposition": "Hướng xử lý",
+			"download": "Tải báo cáo xuống (PDF)",
+			"noActions": "Không có hành động nào.",
+			"opened": "Ngày mở",
+			"openedBy": "Người mở",
+			"status": "Trạng thái",
+			"title": "Báo cáo sự không phù hợp"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Lưu hình ảnh"
+		},
+		"createTask": {
+			"cancel": "Hủy",
+			"created": "Đã tạo công việc",
+			"description": "Công việc mới được liên kết với hồ sơ này.",
+			"details": "Chi tiết",
+			"error": "Không thể tạo công việc",
+			"noProjects": "Không có dự án nào bạn có thể thêm công việc",
+			"open": "Mở",
+			"project": "Dự án",
+			"projectPlaceholder": "Chọn dự án",
+			"submit": "Tạo công việc",
+			"taskTitle": "Tiêu đề",
+			"title": "Tạo công việc"
+		},
+		"export": {
+			"button": "Xuất CSV",
+			"error": "Không thể xuất danh sách",
+			"truncated": "Tệp chứa 10.000 dòng đầu tiên. Thu hẹp bộ lọc để xuất phần còn lại."
+		},
+		"history": {
+			"actions": {
+				"created": "đã tạo hồ sơ này",
+				"deleted": "đã xóa hồ sơ này",
+				"other": "đã ghi nhận “{{action}}”",
+				"statusChanged": "đã chuyển từ {{from}} sang {{to}}",
+				"taskLinked": "đã liên kết công việc {{task}}",
+				"taskUnlinked": "đã hủy liên kết công việc {{task}}",
+				"updated": "đã thay đổi hồ sơ này",
+				"warningsAcknowledged": "đã tiếp tục bất chấp cảnh báo: {{codes}}",
+				"fileAdded": "đã thêm tệp {{file}}",
+				"fileRemoved": "đã gỡ tệp {{file}}",
+				"fileHidden": "đã thay đổi một tệp mà bạn không mở được",
+				"fileUpdated": "đã thay đổi thông tin của tệp {{file}}"
+			},
+			"empty": "Chưa có gì xảy ra",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "Không thể tải lịch sử",
+			"loadMore": "Hiển thị cũ hơn",
+			"none": "không có",
+			"someone": "Ai đó",
+			"title": "Lịch sử",
+			"fieldChanged": "Đã thay đổi {{field}}",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "Chỉ dùng các token được liệt kê và không dùng dấu ngoặc nhọn nào khác.",
+			"description": "Cách đánh số hồ sơ trong các ứng dụng của bạn, ví dụ QI-0042.",
+			"dialogDescription": "Tiền tố và hậu tố có thể chứa {{tokens}}. Ngày dùng múi giờ của không gian làm việc tại thời điểm cấp số.",
+			"dialogTitle": "Đánh số cho {{name}}",
+			"edit": "Chỉnh sửa",
+			"editLabel": "Chỉnh sửa cách đánh số cho {{name}}",
+			"emptyTitle": "Chưa có hồ sơ được đánh số",
+			"loadError": "Không thể tải các dãy số.",
+			"next": "Bộ đếm tiếp theo",
+			"nextHint": "Bộ đếm chỉ có thể tăng lên.",
+			"nextIs": "Số tiếp theo: {{number}}",
+			"nextMovedOn": "Bộ đếm đã thay đổi trong lúc bạn chỉnh sửa. Hãy mở lại hộp thoại và thử lại.",
+			"nextTooLow": "Bộ đếm không thể thấp hơn {{next}}: các số đó có thể đã được dùng.",
+			"padding": "Số chữ số tối thiểu",
+			"prefix": "Tiền tố",
+			"preview": "Ví dụ:",
+			"readOnly": "Chỉ những người có quyền quản lý cài đặt không gian làm việc mới có thể thay đổi cách đánh số.",
+			"save": "Lưu",
+			"saved": "Đã lưu cách đánh số",
+			"saveError": "Không thể lưu cách đánh số",
+			"sectionDescription": "Số luôn tăng dần mãi mãi: không bao giờ bắt đầu lại mỗi năm, không bao giờ bị cắt ngắn, và một số đã cấp sẽ không bao giờ được cấp lại. Có thể có khoảng trống khi lưu thất bại.",
+			"sectionTitle": "Dãy số",
+			"sequences": {
+				"gauge": "Dụng cụ đo",
+				"maintenance_order": "Lệnh bảo trì",
+				"quality_issue": "Vấn đề chất lượng",
+				"item": "Mặt hàng",
+				"change_request": "Yêu cầu thay đổi"
+			},
+			"suffix": "Hậu tố",
+			"title": "Đánh số",
+			"emptyDescription": "Bật một mô-đun có đánh số hồ sơ, chẳng hạn Chất lượng hoặc Bảo trì."
+		},
+		"preflight": {
+			"acknowledge": "Tiếp tục",
+			"blockedDescription": "Hãy sửa các vấn đề này trước, rồi thử lại.",
+			"blockedTitle": "Chưa thể thực hiện việc này",
+			"blockLabel": "Vấn đề cản trở:",
+			"cancel": "Hủy",
+			"close": "Đóng",
+			"warningsDescription": "Các cảnh báo này cần bạn đồng ý. Việc tiếp tục sẽ được ghi vào lịch sử.",
+			"warningsTitle": "Kiểm tra trước khi tiếp tục",
+			"warnLabel": "Cảnh báo:"
+		},
+		"scan": {
+			"chooseDescription": "Có nhiều hơn một mục khớp với “{{code}}”.",
+			"chooseTitle": "Mở mục nào?",
+			"error": "Không thể tra cứu mã đã quét",
+			"noMatch": "Không có gì khớp với “{{code}}”"
+		},
+		"taskRecords": {
+			"loadError": "Không thể tải các hồ sơ được liên kết",
+			"title": "Hồ sơ được liên kết"
+		},
+		"tasks": {
+			"create": "Tạo công việc",
+			"createdFrom": "Được tạo từ hồ sơ này",
+			"empty": "Không có công việc được liên kết",
+			"emptyHint": "Liên kết hoặc tạo một công việc để lập kế hoạch cho công việc mà hồ sơ này cần.",
+			"link": "Liên kết công việc",
+			"linked": "Đã liên kết công việc",
+			"linkError": "Không thể liên kết công việc",
+			"loadError": "Không thể tải các công việc được liên kết",
+			"pickerPlaceholder": "Tìm công việc theo tiêu đề hoặc mã",
+			"results": "Công việc",
+			"retry": "Thử lại",
+			"searchError": "Không thể tìm kiếm công việc",
+			"searching": "Đang tìm kiếm…",
+			"title": "Công việc",
+			"typeToSearch": "Nhập để tìm công việc",
+			"unlink": "Hủy liên kết {{key}}",
+			"unlinked": "Đã hủy liên kết công việc",
+			"unlinkError": "Không thể hủy liên kết công việc",
+			"ownTask": "Công việc của hồ sơ này"
+		},
+		"actions": {
+			"retry": "Thử lại",
+			"save": "Lưu"
+		},
+		"comments": {
+			"actions": "Thao tác với bình luận",
+			"delete": "Xóa",
+			"deleteDescription": "Bình luận sẽ bị xóa với mọi người.",
+			"deleteFailed": "Không thể xóa bình luận",
+			"edit": "Chỉnh sửa",
+			"edited": "(đã chỉnh sửa)",
+			"editLabel": "Chỉnh sửa bình luận",
+			"emptyDescription": "Bình luận về hồ sơ này sẽ hiển thị ở đây.",
+			"emptyDescriptionCanComment": "Đặt câu hỏi hoặc để lại ghi chú cho nhóm.",
+			"emptyTitle": "Chưa có bình luận nào",
+			"formerMember": "Cựu thành viên",
+			"placeholder": "Viết bình luận",
+			"saveFailed": "Không thể lưu bình luận",
+			"send": "Bình luận",
+			"thisComment": "bình luận này",
+			"title": "Bình luận"
+		},
+		"fields": {
+			"edit": "Chỉnh sửa trường",
+			"editDescription": "Để trống một trường để xóa giá trị của nó.",
+			"editTitle": "Chỉnh sửa trường tùy chỉnh",
+			"empty": "Chưa đặt",
+			"no": "Không",
+			"none": "Không có",
+			"saved": "Đã lưu các trường",
+			"saveFailed": "Không thể lưu các trường",
+			"title": "Trường tùy chỉnh",
+			"yes": "Có"
+		},
+		"fieldSettings": {
+			"actions": "Thao tác cho {{name}}",
+			"add": "Thêm trường",
+			"addTitle": "Thêm trường tùy chỉnh",
+			"archive": "Lưu trữ",
+			"archived": "Đã lưu trữ",
+			"delete": "Xóa",
+			"deleteDescription": "Trường này và mọi giá trị mà các hồ sơ đang giữ cho nó sẽ bị xóa. Hãy lưu trữ trường thay vì xóa để giữ lại các giá trị.",
+			"description": "Các trường bổ sung hiển thị trên mọi hồ sơ thuộc loại này. Trường đã lưu trữ được ẩn trên hồ sơ và vẫn giữ giá trị.",
+			"dialogDescription": "Không thể thay đổi loại sau khi trường đã được tạo.",
+			"edit": "Chỉnh sửa",
+			"editTitle": "Chỉnh sửa trường tùy chỉnh",
+			"empty": "Chưa có trường tùy chỉnh nào.",
+			"loadFailed": "Không thể tải các trường tùy chỉnh.",
+			"name": "Tên",
+			"options": "Lựa chọn",
+			"optionsHint": "Không thể xóa lựa chọn đang được hồ sơ sử dụng.",
+			"optionsPlaceholder": "Mỗi dòng một lựa chọn",
+			"required": "Bắt buộc",
+			"requiredBadge": "Bắt buộc",
+			"restore": "Khôi phục",
+			"saved": "Đã lưu trường tùy chỉnh",
+			"saveFailed": "Không thể lưu trường tùy chỉnh",
+			"title": "Trường tùy chỉnh",
+			"type": "Loại",
+			"types": {
+				"boolean": "Có hoặc không",
+				"date": "Ngày",
+				"dropdown": "Danh sách thả xuống",
+				"multiSelect": "Chọn nhiều",
+				"number": "Số",
+				"text": "Văn bản",
+				"url": "Địa chỉ web"
+			}
+		},
+		"page": {
+			"properties": "Thuộc tính",
+			"sections": "Các mục của hồ sơ"
+		},
+		"tags": {
+			"add": "Thêm thẻ",
+			"empty": "Chưa có thẻ nào",
+			"placeholder": "Thêm một thẻ",
+			"remove": "Gỡ thẻ {{tag}}",
+			"saveFailed": "Không thể lưu các thẻ",
+			"title": "Thẻ"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "Chính sách phê duyệt",
+			"created": "Đã tạo một chính sách phê duyệt",
+			"deleted": "Đã xóa một chính sách phê duyệt",
+			"updated": "Đã thay đổi một chính sách phê duyệt"
+		},
+		"delete": {
+			"cancel": "Hủy",
+			"confirm": "Xóa chính sách",
+			"deleted": "Đã xóa chính sách",
+			"description": "Hồ sơ thuộc loại này sẽ không còn cần phê duyệt theo chính sách này. Các yêu cầu đang mở vẫn giữ nguyên.",
+			"error": "Không thể xóa chính sách.",
+			"title": "Xóa chính sách này?"
+		},
+		"description": "Chọn những hồ sơ cần được phê duyệt trước khi chuyển tiếp và người phê duyệt chúng. Việc phê duyệt diễn ra trên công việc của hồ sơ, giống như mọi phê duyệt công việc khác.",
+		"empty": {
+			"description": "Khi chưa có chính sách, người gửi yêu cầu thay đổi đi xem xét sẽ chỉ định người phê duyệt. Hãy thêm chính sách để luôn yêu cầu cùng những người hoặc vai trò đó.",
+			"title": "Chưa có chính sách phê duyệt"
+		},
+		"form": {
+			"active": "Bật chính sách",
+			"activeHint": "Chính sách đang tắt vẫn được giữ lại nhưng không yêu cầu ai phê duyệt.",
+			"cancel": "Hủy",
+			"create": "Tạo chính sách",
+			"created": "Đã tạo chính sách",
+			"createTitle": "Chính sách phê duyệt mới",
+			"currency": "Tiền tệ",
+			"editTitle": "Chỉnh sửa chính sách phê duyệt",
+			"everyone": "Tất cả người phê duyệt",
+			"minAmount": "Từ số tiền",
+			"minAmountHint": "Để trống để áp dụng cho mọi hồ sơ thuộc loại này.",
+			"name": "Tên",
+			"namePlaceholder": "Phát hành kỹ thuật",
+			"needsApprover": "Hãy thêm ít nhất một người hoặc vai trò.",
+			"noPeople": "Không có người nào khớp",
+			"ordered": "Lần lượt từng người, theo thứ tự",
+			"orderedHint": "Mỗi người phê duyệt chỉ được yêu cầu sau khi người trước đã phê duyệt.",
+			"people": "Người",
+			"peopleHint": "Được yêu cầu đích danh, theo thứ tự này.",
+			"recordType": "Áp dụng cho",
+			"requiredCount": "Số phê duyệt cần có",
+			"roles": "Vai trò",
+			"rolesHint": "Mọi người giữ một trong các vai trò này cũng được yêu cầu phê duyệt, sau những người được chỉ định đích danh.",
+			"save": "Lưu thay đổi",
+			"saved": "Đã lưu chính sách",
+			"saveError": "Không thể lưu chính sách.",
+			"searchPeople": "Tìm người"
+		},
+		"loadError": "Không thể tải các chính sách phê duyệt.",
+		"loading": "Đang tải các chính sách phê duyệt…",
+		"moduleOff": "Mô-đun này đang tắt, nên các chính sách này không có hiệu lực cho đến khi mô-đun được bật trong Tùy chỉnh thanh bên.",
+		"newPolicy": "Chính sách mới",
+		"noAccess": "Chỉ những người có quyền quản lý cài đặt không gian làm việc mới có thể xem và thay đổi chính sách phê duyệt.",
+		"pageTitle": "Chính sách phê duyệt",
+		"recordTypeDescriptions": {
+			"change_request": "Được yêu cầu khi một yêu cầu thay đổi được gửi xem xét. Yêu cầu không thể được phê duyệt, và do đó không thể phát hành, cho đến khi những người phê duyệt đồng ý."
+		},
+		"recordTypes": {
+			"change_request": "Yêu cầu thay đổi"
+		},
+		"retry": "Thử lại",
+		"row": {
+			"actions": "Thao tác cho {{name}}",
+			"approvers": "Người phê duyệt",
+			"count_other": "Cần {{count}} phê duyệt",
+			"delete": "Xóa",
+			"edit": "Chỉnh sửa",
+			"everyone": "Tất cả người phê duyệt phải phê duyệt",
+			"everyRecord": "Mọi hồ sơ",
+			"fromAmount": "Từ {{amount}}",
+			"off": "Tắt",
+			"ordered": "Lần lượt từng người",
+			"removedApprovers_other": "{{count}} người phê duyệt được chỉ định đã rời không gian làm việc",
+			"toggled": "Đã cập nhật chính sách",
+			"turnOff": "Tắt",
+			"turnOn": "Bật"
+		},
+		"title": "Phê duyệt"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "Chuyển về bản nháp",
+			"cancel": "Hủy thay đổi",
+			"release": "Phát hành",
+			"reopen": "Mở lại",
+			"submit": "Gửi xem xét"
+		},
+		"add": {
+			"clear": "Xóa lựa chọn",
+			"item": "Mặt hàng",
+			"kind": "Loại",
+			"kinds": {
+				"consumable": "Vật tư tiêu hao",
+				"material": "Vật tư",
+				"part": "Linh kiện",
+				"service": "Dịch vụ",
+				"tool": "Dụng cụ"
+			},
+			"name": "Tên",
+			"number": "Mã số",
+			"numberPlaceholder": "Để trống để dùng mã số tiếp theo",
+			"replaces": "Thay thế cho (không bắt buộc)",
+			"search": "Tìm mặt hàng",
+			"submit": "Thêm mặt hàng",
+			"supplies": {
+				"buy": "Mua ngoài",
+				"make": "Tự sản xuất",
+				"stock": "Từ kho"
+			},
+			"supply": "Nguồn cung",
+			"title": "Thêm mặt hàng bị ảnh hưởng",
+			"type": "Thay đổi",
+			"switchedToRevision": "Mặt hàng này được mua ngoài hoặc lấy từ kho và không có phương pháp sản xuất, nên sẽ có bản sửa đổi mới."
+		},
+		"approval": {
+			"askHint": "Khi được phê duyệt, yêu cầu thay đổi sẽ chuyển sang Đã phê duyệt.",
+			"label": "Phê duyệt",
+			"states": {
+				"approved": "Đã phê duyệt",
+				"changes_requested": "Yêu cầu chỉnh sửa",
+				"none": "Chưa yêu cầu phê duyệt",
+				"pending": "Đang chờ phê duyệt",
+				"rejected": "Đã từ chối"
+			},
+			"afterRejection": "Hãy đưa về bản nháp, sửa theo yêu cầu rồi gửi xem xét lại.",
+			"decide": "Phê duyệt hoặc từ chối",
+			"lastReview": "Lần xem xét gần nhất",
+			"view": "Mở phê duyệt"
+		},
+		"audit": {
+			"category": "Yêu cầu thay đổi",
+			"created": "Đã tạo một yêu cầu thay đổi",
+			"deleted": "Đã xóa một yêu cầu thay đổi",
+			"released": "Đã phát hành một yêu cầu thay đổi",
+			"stageChanged": "Đã chuyển một yêu cầu thay đổi sang giai đoạn khác"
+		},
+		"banner": {
+			"open": "Mở {{number}}",
+			"text_other": "Mặt hàng này nằm trong {{count}} yêu cầu thay đổi đang mở."
+		},
+		"cancel": {
+			"confirm": "Hủy thay đổi",
+			"description": "Các bản nháp được giữ lại để bạn có thể mở lại sau. Không có gì được phát hành.",
+			"keep": "Giữ lại",
+			"title": "Hủy {{number}}?"
+		},
+		"categories": {
+			"add": "Thêm",
+			"delete": "Xóa {{name}}",
+			"description": "Phân nhóm yêu cầu thay đổi, ví dụ theo nguyên nhân. Khi xóa một nhóm, các yêu cầu thay đổi trong nhóm đó sẽ không còn nhóm.",
+			"empty": "Chưa có nhóm nào.",
+			"inUse_other": "{{count}} yêu cầu thay đổi",
+			"loadError": "Không thể tải các nhóm.",
+			"loading": "Đang tải các nhóm…",
+			"newLabel": "Nhóm mới",
+			"newPlaceholder": "Tên nhóm",
+			"open": "Nhóm yêu cầu thay đổi",
+			"rename": "Đổi tên {{name}}",
+			"renameLabel": "Tên mới cho {{name}}",
+			"save": "Lưu",
+			"title": "Nhóm yêu cầu thay đổi"
+		},
+		"changeTypes": {
+			"new_part": "Linh kiện mới",
+			"new_partHint": "Một mặt hàng mới, ngừng hoạt động cho đến khi phát hành. Mặt hàng này có thể thay thế một mặt hàng hiện có, kèm cách chuyển đổi.",
+			"revision": "Bản sửa đổi mới",
+			"revisionHint": "Một bản sửa đổi mới của mặt hàng với phương pháp riêng. Dùng khi thay đổi có ảnh hưởng đến những người sử dụng hoặc lưu kho linh kiện.",
+			"version": "Phiên bản mới",
+			"versionHint": "Một phiên bản mới của phương pháp sản xuất trên cùng bản sửa đổi. Dùng khi linh kiện làm theo cách nào cũng thay thế được cho nhau."
+		},
+		"create": {
+			"description": "Đây là một công việc trong dự án Thay đổi kỹ thuật. Tiếp theo, hãy thêm các mặt hàng bị ảnh hưởng.",
+			"forItem": "Cho {{item}}. Bản nháp của mặt hàng sẽ được tạo ngay.",
+			"name": "Tiêu đề",
+			"namePlaceholder": "Điều gì thay đổi, trong vài từ",
+			"submit": "Tạo yêu cầu thay đổi",
+			"title": "Yêu cầu thay đổi mới"
+		},
+		"cutover": {
+			"discontinuedOn": "Ngày ngừng dùng mặt hàng cũ",
+			"effectiveFrom": "Ngày mặt hàng mới có hiệu lực",
+			"mode": "Cách chuyển đổi",
+			"modes": {
+				"consume_first": "Dùng hết hàng tồn cũ trước",
+				"no_stock": "Ngừng dùng mặt hàng cũ ngay",
+				"prefer_new": "Ưu tiên mặt hàng mới",
+				"stock_only": "Mặt hàng cũ chỉ lấy từ tồn kho"
+			},
+			"none": "Không chuyển đổi",
+			"title": "Chuyển đổi"
+		},
+		"delete": {
+			"action": "Xóa yêu cầu thay đổi",
+			"description": "Các bản nháp của yêu cầu sẽ bị hủy bỏ và công việc của nó sẽ bị xóa."
+		},
+		"diff": {
+			"added": "Đã thêm",
+			"becomes": "thành",
+			"bomLines": "Danh mục vật tư",
+			"changed": "Đã thay đổi",
+			"empty": "trống",
+			"fields": {
+				"description": "Mô tả",
+				"instruction": "Hướng dẫn",
+				"kind": "Loại",
+				"lineType": "Loại dòng",
+				"name": "Tên",
+				"note": "Ghi chú",
+				"operation": "Công đoạn",
+				"parallel": "Song song",
+				"parameters": "Thông số",
+				"quantity": "Số lượng",
+				"runMinutes": "Số phút chạy",
+				"scrapPercent": "Tỷ lệ phế phẩm %",
+				"setupMinutes": "Số phút chuẩn bị",
+				"size": "Kích thước",
+				"steps": "Các bước",
+				"supply": "Nguồn cung",
+				"tools": "Dụng cụ",
+				"tracking": "Theo dõi",
+				"type": "Kiểu",
+				"unit": "Đơn vị",
+				"workCenter": "Trung tâm sản xuất",
+				"checklist": "Danh sách kiểm tra",
+				"conversionFactor": "Hệ số quy đổi",
+				"position": "Thứ tự",
+				"process": "Quy trình",
+				"revisionLabel": "Bản sửa đổi ghi trên tệp",
+				"stepHelp": "Hướng dẫn của bước",
+				"stepTypes": "Loại câu trả lời của bước"
+			},
+			"files": "Tệp",
+			"filesUnavailable": "Không thể so sánh các tệp.",
+			"noItems": "Chưa có mặt hàng nào bị ảnh hưởng.",
+			"operations": "Công đoạn",
+			"properties": "Thuộc tính",
+			"removed": "Đã gỡ",
+			"unchanged": "Chưa có thay đổi nào trong bản nháp.",
+			"versions": "Phương pháp v{{from}} → v{{to}}",
+			"compare": "So sánh",
+			"openFile": "Mở {{name}}"
+		},
+		"draft": {
+			"description": "Các thay đổi ở đây chỉ nằm trong bản nháp của {{number}} cho đến khi yêu cầu thay đổi được phát hành.",
+			"title": "Bản nháp cho {{item}}",
+			"released": "Đã phát hành cùng {{number}}. Muốn thay đổi thêm, cần một yêu cầu thay đổi hoặc phiên bản mới."
+		},
+		"fields": {
+			"category": "Nhóm",
+			"noCategory": "Không có nhóm",
+			"noReason": "Không nêu lý do.",
+			"reason": "Lý do thay đổi",
+			"reasonPlaceholder": "Hiện có vấn đề gì và thay đổi này khắc phục điều gì"
+		},
+		"impact": {
+			"noItems": "Thêm mặt hàng để xem chúng được dùng ở đâu.",
+			"truncated": "Chỉ hiển thị những nơi sử dụng đầu tiên.",
+			"types": {
+				"bom": "Trong một danh mục vật tư",
+				"change_request": "Trong một yêu cầu thay đổi khác",
+				"inspection": "Trong một danh sách kiểm tra",
+				"task": "Trên một công việc",
+				"tool": "Dùng làm dụng cụ"
+			},
+			"unused": "Chưa được dùng ở đâu."
+		},
+		"items": {
+			"add": "Thêm mặt hàng",
+			"baseVersion": "Từ v{{version}}",
+			"becomes": "thành",
+			"confirmRemove": "Gỡ mặt hàng này? Bản nháp của nó sẽ bị hủy bỏ.",
+			"cutoverSummary": "Chuyển đổi: {{mode}}",
+			"draftVersion": "Phương pháp nháp v{{version}}",
+			"editDraft": "Chỉnh sửa bản nháp",
+			"empty": "Không có mặt hàng nào bị ảnh hưởng.",
+			"emptyEditable": "Thêm các mặt hàng mà thay đổi này tác động đến. Mỗi mặt hàng sẽ có một bản nháp để chỉnh sửa cho đến khi phát hành.",
+			"noMethod": "Không có phương pháp nháp",
+			"released": "Đã phát hành",
+			"remove": "Gỡ {{item}}",
+			"title": "Mặt hàng bị ảnh hưởng",
+			"viewDraft": "Xem bản nháp",
+			"files": "Tệp",
+			"methodVersion": "Phương pháp v{{version}}",
+			"viewMethod": "Xem phương pháp"
+		},
+		"list": {
+			"categoryAll": "Tất cả các nhóm",
+			"categoryFilter": "Nhóm",
+			"clearFilters": "Xóa bộ lọc",
+			"emptyDescription": "Tạo yêu cầu thay đổi để thay đổi phương pháp sản xuất hoặc bản sửa đổi của một mặt hàng thông qua xem xét và phát hành.",
+			"emptyFilteredDescription": "Hãy thử các bộ lọc khác.",
+			"emptyFilteredTitle": "Không có yêu cầu thay đổi nào khớp",
+			"emptyItemDescription": "Tạo một yêu cầu để thay đổi phương pháp hoặc bản sửa đổi của mặt hàng này thông qua xem xét và phát hành.",
+			"emptyItemTitle": "Mặt hàng này chưa có yêu cầu thay đổi nào",
+			"emptyTitle": "Không có yêu cầu thay đổi nào đang mở",
+			"label": "Yêu cầu thay đổi",
+			"loadMore": "Tải thêm",
+			"moreItems_other": "+{{count}} mặt hàng khác",
+			"new": "Yêu cầu thay đổi mới",
+			"noItems": "Chưa có mặt hàng nào",
+			"retry": "Thử lại",
+			"search": "Tìm yêu cầu thay đổi",
+			"stageAll": "Tất cả giai đoạn",
+			"stageFilter": "Giai đoạn",
+			"stageOpen": "Đang mở"
+		},
+		"pdf": {
+			"after": "Sau",
+			"before": "Trước",
+			"category": "Nhóm",
+			"change": "Thay đổi",
+			"changeType": "Thay đổi",
+			"created": "Ngày tạo",
+			"item": "Mặt hàng",
+			"items": "Mặt hàng bị ảnh hưởng",
+			"noChanges": "Không có thay đổi.",
+			"noItems": "Không có mặt hàng nào bị ảnh hưởng.",
+			"property": "Thuộc tính",
+			"reason": "Lý do",
+			"released": "Ngày phát hành",
+			"result": "Kết quả",
+			"stage": "Giai đoạn",
+			"title": "Yêu cầu thay đổi",
+			"what": "Nội dung",
+			"approval": "Phê duyệt",
+			"approver": "Người phê duyệt",
+			"comment": "Bình luận",
+			"decidedAt": "Ngày quyết định",
+			"decision": "Quyết định",
+			"raisedBy": "Người tạo"
+		},
+		"permissions": {
+			"changeRequest": "Yêu cầu thay đổi"
+		},
+		"release": {
+			"acknowledge": "Tôi đã kiểm tra các cảnh báo này",
+			"blocked": "Hãy khắc phục những điều này trước:",
+			"checkError": "Không thể kiểm tra điều kiện phát hành.",
+			"checking": "Đang kiểm tra…",
+			"description_other": "Thao tác này kích hoạt {{count}} bản nháp và đưa chúng vào sử dụng. Không thể hoàn tác thao tác này.",
+			"ready": "Sẵn sàng phát hành.",
+			"title": "Phát hành {{number}}",
+			"warnings": "Hãy kiểm tra những điều này trước khi phát hành:",
+			"changes": "Nội dung được phát hành",
+			"problems": {
+				"base_changed": "{{item}} hiện dùng phương pháp v{{version}}, được tạo sau khi bắt đầu bản nháp này. Phát hành sẽ làm mất những thay đổi của v{{version}}, trừ khi bản nháp cũng có chúng.",
+				"cutover_invalid": "Thiết lập chuyển đổi của {{item}} không hợp lệ. Hãy kiểm tra cách chuyển đổi và các ngày.",
+				"draft_empty": "Phương pháp của {{item}} không có danh mục vật tư và không có công đoạn nào.",
+				"draft_missing": "Bản nháp của {{item}} không còn nữa. Hãy gỡ mặt hàng này rồi thêm lại.",
+				"draft_unchanged": "Bản nháp của {{item}} giống hệt phương pháp đang dùng.",
+				"item_in_other_change": "{{item}} cũng nằm trong {{changes}}.",
+				"new_part_without_method": "{{item}} được tự sản xuất nhưng chưa có phương pháp nào.",
+				"no_cutover": "{{item}} vẫn tiếp tục được dùng: chưa đặt chuyển đổi sang {{newItem}}.",
+				"no_items": "Yêu cầu thay đổi này không có mặt hàng nào bị ảnh hưởng.",
+				"open_subtasks_other": "{{count}} công việc con của yêu cầu thay đổi này chưa hoàn thành.",
+				"parents_keep_old": "{{parents}} vẫn sẽ dùng {{source}}, không phải {{item}}. Hãy thêm chúng vào yêu cầu thay đổi này để chuyển danh mục vật tư của chúng.",
+				"source_not_current": "{{current}} là bản sửa đổi hiện hành, nhưng {{item}} được soạn từ {{source}}. Phát hành sẽ đưa {{item}} thành bản hiện hành và làm mất những thay đổi của {{current}}, trừ khi bản nháp cũng có chúng."
+			}
+		},
+		"stageBar": {
+			"label": "Giai đoạn của yêu cầu thay đổi"
+		},
+		"stages": {
+			"approved": "Đã phê duyệt",
+			"cancelled": "Đã hủy",
+			"draft": "Bản nháp",
+			"in_review": "Đang xem xét",
+			"released": "Đã phát hành"
+		},
+		"submit": {
+			"description": "Yêu cầu thay đổi bị đóng băng trong khi xem xét. Khi được phê duyệt, yêu cầu sẽ chuyển sang Đã phê duyệt.",
+			"freezeNote": "Không thể thay đổi mặt hàng và bản nháp trong khi xem xét. Hãy chuyển yêu cầu về bản nháp để chỉnh sửa chúng.",
+			"nameApprovers": "Không có chính sách phê duyệt nào áp dụng cho yêu cầu thay đổi. Hãy chỉ định những người phê duyệt yêu cầu này.",
+			"title": "Gửi {{number}} để xem xét"
+		},
+		"tabs": {
+			"changes": "Thay đổi",
+			"impact": "Nơi sử dụng",
+			"items": "Mặt hàng"
+		},
+		"task": {
+			"frozen": "Mặt hàng và bản nháp bị đóng băng cho đến khi yêu cầu được chuyển về bản nháp.",
+			"releasedBy": "Được {{name}} phát hành ngày {{date}}",
+			"title": "Yêu cầu thay đổi"
+		},
+		"toast": {
+			"backToDraft": "Yêu cầu thay đổi đã trở lại bản nháp.",
+			"cancelled": "Đã hủy yêu cầu thay đổi.",
+			"created": "Đã tạo {{number}}.",
+			"deleted": "Đã xóa {{number}}.",
+			"itemAdded": "Đã thêm mặt hàng.",
+			"pdfSkipped": "Đã phát hành, nhưng bản PDF tóm tắt không được lưu lại.",
+			"released": "Đã phát hành {{number}}.",
+			"releaseError": "Không thể phát hành yêu cầu thay đổi.",
+			"reopened": "Đã mở lại yêu cầu thay đổi dưới dạng bản nháp.",
+			"saveError": "Không thể lưu yêu cầu thay đổi.",
+			"stageError": "Không thể chuyển giai đoạn của yêu cầu thay đổi.",
+			"submitted": "Đã gửi {{number}} để xem xét."
+		},
+		"webhookFamily": {
+			"description": "Yêu cầu thay đổi kỹ thuật được tạo, chuyển giai đoạn, phát hành hoặc xóa.",
+			"label": "Yêu cầu thay đổi"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "Các tệp được thêm vào mặt hàng và hồ sơ khác sẽ hiển thị ở đây, kèm liên kết trở lại hồ sơ của chúng.",
+			"title": "Chưa có tệp nào"
+		},
+		"filters": {
+			"allRecords": "Tất cả hồ sơ",
+			"allTypes": "Tất cả loại tệp",
+			"recordType": "Loại hồ sơ",
+			"type": "Loại tệp"
+		},
+		"loadMore": "Hiển thị thêm",
+		"noMatch": {
+			"clear": "Xóa bộ lọc",
+			"description": "Hãy thử từ khóa khác hoặc xóa bộ lọc.",
+			"title": "Không có tệp nào khớp"
+		},
+		"openRecord": "Mở {{name}}",
+		"recordTypes": {
+			"change_request": "Yêu cầu thay đổi",
+			"gauge": "Dụng cụ đo",
+			"item": "Mặt hàng",
+			"maintenance_order": "Lệnh bảo trì",
+			"maintenance_plan": "Kế hoạch bảo trì",
+			"quality_issue": "Vấn đề chất lượng",
+			"work_center": "Trung tâm sản xuất"
+		},
+		"search": "Tìm tệp",
+		"title": "Tệp",
+		"types": {
+			"document": "Tài liệu",
+			"drawing": "Bản vẽ",
+			"image": "Hình ảnh",
+			"model": "Mô hình 3D và CAD",
+			"other": "Tệp khác",
+			"pdf": "Tệp PDF"
+		}
+	},
+	"glossary": {
+		"all": "Tất cả",
+		"categories": {
+			"costing": "Chi phí",
+			"items": "Mặt hàng",
+			"maintenance": "Bảo trì",
+			"quality": "Chất lượng"
+		},
+		"description": "Các từ dùng trong những mô-đun, giải thích bằng ngôn ngữ dễ hiểu.",
+		"empty": "Không có thuật ngữ nào khớp với “{{query}}”.",
+		"search": "Tìm trong bảng thuật ngữ",
+		"terms": {
+			"billable": {
+				"definition": "Thời gian hoặc khoản chi mà bạn tính tiền cho khách hàng, trái với chi phí nội bộ.",
+				"term": "Tính phí"
+			},
+			"billOfMaterials": {
+				"definition": "Danh sách các linh kiện và vật tư, kèm số lượng, cần để làm ra một mặt hàng.",
+				"term": "Danh mục vật tư (BOM)"
+			},
+			"budget": {
+				"definition": "Số tiền và số giờ mà dự án dự kiến sử dụng. Mô-đun Chi phí so sánh mức đã dùng với ngân sách này.",
+				"term": "Ngân sách"
+			},
+			"calibration": {
+				"definition": "Việc kiểm tra dụng cụ đo so với một chuẩn đã biết và ghi nhận đạt hay không đạt. Dụng cụ đo hiệu chuẩn không đạt sẽ bị ngừng sử dụng.",
+				"term": "Hiệu chuẩn"
+			},
+			"calibrationInterval": {
+				"definition": "Số ngày một lần hiệu chuẩn đạt có hiệu lực trước khi dụng cụ đo lại đến hạn.",
+				"term": "Chu kỳ hiệu chuẩn"
+			},
+			"capa": {
+				"definition": "Công việc loại bỏ nguyên nhân của một vấn đề (khắc phục) hoặc ngăn một vấn đề có khả năng xảy ra trước khi nó xuất hiện (phòng ngừa), rồi kiểm tra xem có hiệu quả không.",
+				"term": "Hành động khắc phục và phòng ngừa"
+			},
+			"containment": {
+				"definition": "Các bước xử lý nhanh để ngăn vấn đề lan rộng trong khi tìm nguyên nhân, chẳng hạn giữ lại hàng tồn kho hoặc kiểm tra các linh kiện đã làm.",
+				"term": "Khoanh vùng"
+			},
+			"disposition": {
+				"definition": "Quyết định về vật tư bị ảnh hưởng: dùng nguyên trạng, làm lại, sửa chữa, trả lại nhà cung cấp hoặc hủy bỏ.",
+				"term": "Hướng xử lý"
+			},
+			"downtime": {
+				"definition": "Thời gian một trung tâm sản xuất không thể hoạt động. Lệnh được đánh dấu là làm dừng trung tâm sản xuất sẽ được tính vào thời gian này.",
+				"term": "Thời gian dừng máy"
+			},
+			"expense": {
+				"definition": "Chi phí không phải là thời gian, chẳng hạn đi lại hoặc vật tư, được ghi vào dự án và phải được phê duyệt trước khi tính.",
+				"term": "Khoản chi"
+			},
+			"failureMode": {
+				"definition": "Cách thiết bị bị hỏng, chẳng hạn rò rỉ hoặc quá nhiệt. Ghi dạng hỏng hóc trên các lệnh cho biết loại hỏng nào xảy ra nhiều nhất.",
+				"term": "Dạng hỏng hóc"
+			},
+			"gauge": {
+				"definition": "Dụng cụ dùng để đo, chẳng hạn panme hoặc thước cặp, có độ chính xác được kiểm tra theo lịch. Trong Margaya, dụng cụ đo là một tài sản trong sổ tài sản.",
+				"term": "Dụng cụ đo"
+			},
+			"issueType": {
+				"definition": "Cách phân loại báo cáo NCR, chẳng hạn nhà cung cấp, nội bộ hoặc khách hàng, do nhóm của bạn định nghĩa trong cài đặt Chất lượng.",
+				"term": "Loại NCR"
+			},
+			"item": {
+				"definition": "Thứ bạn sản xuất, mua hoặc bán: linh kiện, vật tư, dụng cụ hoặc dịch vụ. Mỗi mặt hàng có một mã số để nhận biết.",
+				"term": "Mặt hàng"
+			},
+			"itemCategory": {
+				"definition": "Một nhóm các mặt hàng tương tự nhau, chẳng hạn chi tiết kẹp chặt hoặc nguyên liệu thô, dùng để tìm kiếm và báo cáo.",
+				"term": "Nhóm mặt hàng"
+			},
+			"lockDate": {
+				"definition": "Ngày mà tính đến hết ngày đó, thời gian và khoản chi không thể thay đổi nữa, thường vì chúng đã được lập hóa đơn hoặc báo cáo.",
+				"term": "Ngày khóa sổ"
+			},
+			"maintenanceOrder": {
+				"definition": "Yêu cầu kiểm tra, sửa chữa hoặc bảo dưỡng thiết bị. Mỗi lệnh cũng là một công việc, nên tuân theo quy trình làm việc của dự án.",
+				"term": "Lệnh bảo trì"
+			},
+			"masterGauge": {
+				"definition": "Dụng cụ chuẩn dùng để hiệu chuẩn các dụng cụ đo làm việc. Dụng cụ đo làm việc dùng để đo sản phẩm.",
+				"term": "Dụng cụ đo chuẩn"
+			},
+			"method": {
+				"definition": "Cách làm ra một mặt hàng: các vật tư được dùng và các bước biến chúng thành mặt hàng đó.",
+				"term": "Phương pháp"
+			},
+			"mtbf": {
+				"definition": "Thời gian hoạt động trung bình giữa các lần hỏng. Con số càng cao, thiết bị càng đáng tin cậy.",
+				"term": "Thời gian trung bình giữa các lần hỏng (MTBF)"
+			},
+			"mttr": {
+				"definition": "Thời gian trung bình từ lúc bắt đầu sửa chữa, hoặc từ lúc tạo lệnh, cho đến khi hoàn tất.",
+				"term": "Thời gian sửa chữa trung bình (MTTR)"
+			},
+			"ncr": {
+				"definition": "Hồ sơ ghi nhận một thứ không đáp ứng yêu cầu: một linh kiện, một lô vật tư hoặc một quy trình. Hồ sơ nêu rõ điều gì sai, bao nhiêu bị ảnh hưởng và việc gì sẽ làm tiếp theo.",
+				"term": "NCR (báo cáo sự không phù hợp)"
+			},
+			"preventive": {
+				"definition": "Công việc có kế hoạch, thực hiện theo lịch dựa trên thời gian hoặc mức sử dụng, để ngăn hỏng hóc trước khi xảy ra.",
+				"term": "Bảo trì phòng ngừa"
+			},
+			"rate": {
+				"definition": "Giá của một giờ làm việc, cho một người, một vai trò hoặc toàn bộ không gian làm việc. Đơn giá biến thời gian đã ghi thành chi phí.",
+				"term": "Đơn giá"
+			},
+			"reactive": {
+				"definition": "Công việc được tạo sau khi có thứ gì đó bị hỏng hoặc hoạt động bất thường.",
+				"term": "Bảo trì sự cố"
+			},
+			"revision": {
+				"definition": "Một bản thiết kế của mặt hàng tại một thời điểm. Bản sửa đổi mới được soạn nháp, phát hành để sử dụng, rồi sau đó được đánh dấu lỗi thời.",
+				"term": "Bản sửa đổi"
+			},
+			"rootCause": {
+				"definition": "Lý do sâu xa khiến vấn đề xảy ra. Khắc phục nguyên nhân gốc giúp vấn đề không tái diễn; chỉ xử lý triệu chứng thì không.",
+				"term": "Nguyên nhân gốc"
+			},
+			"severity": {
+				"definition": "Mức độ nghiêm trọng của vấn đề: nhỏ, lớn hoặc nghiêm trọng. Nó quyết định mọi người phản ứng nhanh và rộng đến đâu.",
+				"term": "Mức độ nghiêm trọng"
+			},
+			"unitOfMeasure": {
+				"definition": "Đơn vị dùng để đếm hoặc đo mặt hàng, chẳng hạn cái, kilôgam hoặc mét.",
+				"term": "Đơn vị tính"
+			},
+			"whereUsed": {
+				"definition": "Các mặt hàng có phương pháp sử dụng một mặt hàng nhất định. Nó cho thấy thay đổi mặt hàng đó sẽ ảnh hưởng đến những gì.",
+				"term": "Nơi sử dụng"
+			},
+			"workCenter": {
+				"definition": "Máy, cụm máy hoặc trạm nơi công việc được thực hiện. Lệnh, kế hoạch và thời gian dừng máy được theo dõi theo từng trung tâm sản xuất.",
+				"term": "Trung tâm sản xuất"
+			}
+		},
+		"title": "Bảng thuật ngữ"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"add": "Thêm dòng",
+			"added": "Đã thêm dòng",
+			"addTitle": "Thêm dòng BOM",
+			"component": "Thành phần",
+			"deleted": "Đã gỡ dòng",
+			"deleteDescription": "Dòng này sẽ bị gỡ khỏi bản nháp này. Các phiên bản khác vẫn giữ dòng của chúng.",
+			"deleteTitle": "Gỡ {{name}}?",
+			"editTitle": "Chỉnh sửa dòng BOM",
+			"empty": "Phiên bản này không có dòng BOM nào.",
+			"emptyEditable": "Chưa có dòng BOM nào. Hãy thêm các linh kiện và vật tư cần cho một đơn vị mặt hàng này.",
+			"factor": "Hệ số quy đổi",
+			"factorHint": "Một đơn vị của dòng chứa bao nhiêu đơn vị riêng của thành phần.",
+			"factorRequired": "Nhập hệ số quy đổi khi dùng đơn vị khác với đơn vị của thành phần.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "Chọn một thành phần và lượng cần cho một đơn vị mặt hàng này.",
+			"inactive": "Ngừng hoạt động",
+			"noOperation": "Không có công đoạn",
+			"operation": "Dùng tại công đoạn",
+			"pickComponent": "Hãy chọn thành phần trước.",
+			"position": "#",
+			"quantity": "Số lượng",
+			"quantityPer": "Số lượng mỗi đơn vị",
+			"saved": "Đã lưu dòng",
+			"scrap": "Phế phẩm",
+			"scrapPercent": "Tỷ lệ phế phẩm %",
+			"scrapShort": "phế phẩm {{value}}%",
+			"title": "Danh mục vật tư",
+			"type": "Loại dòng",
+			"typeAuto": "Theo thành phần",
+			"unit": "Đơn vị",
+			"version": "v{{version}}",
+			"outdated": "Bản sửa đổi cũ",
+			"outdatedHint": "Bản sửa đổi hiện hành của mặt hàng này là một bản khác."
+		},
+		"changeStage": {
+			"approved": "Đã phê duyệt",
+			"cancelled": "Đã hủy",
+			"draft": "Bản nháp",
+			"in_review": "Đang xem xét",
+			"released": "Đã phát hành"
+		},
+		"common": {
+			"cancel": "Hủy",
+			"delete": "Xóa",
+			"edit": "Chỉnh sửa",
+			"loadError": "Không thể tải nội dung này.",
+			"loading": "Đang tải",
+			"moveDown": "Di chuyển xuống",
+			"moveUp": "Di chuyển lên",
+			"none": "Không có",
+			"note": "Ghi chú",
+			"retry": "Thử lại",
+			"save": "Lưu"
+		},
+		"editor": {
+			"changeRequest": "Thay đổi {{number}}",
+			"version": "Phiên bản {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "Phiên bản này đã là phiên bản đang dùng.",
+			"generic": "Đã xảy ra lỗi. Hãy thử lại.",
+			"loop": "Thao tác này sẽ khiến mặt hàng nằm trong chính danh mục vật tư của nó."
+		},
+		"lineType": {
+			"bought": "Mua ngoài",
+			"kit": "Bộ kit",
+			"stock": "Từ kho",
+			"sub_assembly": "Cụm lắp ráp con"
+		},
+		"lock": {
+			"change_frozen": "Bản nháp này thuộc một yêu cầu thay đổi đang được xem xét hoặc đã phê duyệt, nên bị đóng băng.",
+			"change_owned": "Bản nháp này thuộc một yêu cầu thay đổi. Nó sẽ được kích hoạt khi yêu cầu thay đổi được phát hành.",
+			"not_draft": "Chỉ có thể thay đổi bản nháp. Hãy tạo bản nháp mới để thay đổi phương pháp này.",
+			"release_enforced": "Bản sửa đổi này của mặt hàng đã phát hành, nên mọi thay đổi phải thông qua yêu cầu thay đổi.",
+			"title": "Không thể thay đổi phương pháp này",
+			"warnTitle": "Bản sửa đổi này của mặt hàng đã phát hành"
+		},
+		"operations": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"add": "Thêm công đoạn",
+			"added": "Đã thêm công đoạn",
+			"addTitle": "Thêm một công đoạn",
+			"checklist": "Danh sách kiểm tra",
+			"checklistShort": "danh sách kiểm tra {{name}}",
+			"deleted": "Đã gỡ công đoạn",
+			"deleteDescription": "Các bước, dụng cụ và thông số của công đoạn cũng bị gỡ theo. Các dòng BOM dùng tại đó vẫn được giữ, nhưng không còn liên kết với công đoạn nào.",
+			"deleteTitle": "Gỡ {{name}}?",
+			"editTitle": "Chỉnh sửa công đoạn",
+			"empty": "Phiên bản này không có công đoạn nào.",
+			"emptyEditable": "Chưa có công đoạn nào. Hãy thêm các bước làm ra mặt hàng này.",
+			"formDescription": "Một bước làm ra mặt hàng này, với thời gian chuẩn bị tính một lần cho mỗi lô và thời gian chạy tính cho mỗi đơn vị.",
+			"instruction": "Hướng dẫn",
+			"name": "Tên",
+			"parallel": "Song song",
+			"parallelLabel": "Chạy song song với công đoạn trước",
+			"place": "Nơi thực hiện",
+			"process": "Quy trình",
+			"runShort": "chạy {{minutes}} phút",
+			"saved": "Đã lưu công đoạn",
+			"setupMinutes": "Chuẩn bị (phút mỗi lô)",
+			"setupShort": "chuẩn bị {{minutes}} phút",
+			"title": "Quy trình công nghệ",
+			"type": "Loại",
+			"workCenter": "Trung tâm sản xuất",
+			"runInvalid": "Nhập thời gian chạy dưới dạng số, chẳng hạn 2.5.",
+			"runResult": "{{minutes}} phút mỗi đơn vị",
+			"runTime": "Thời gian chạy mỗi đơn vị",
+			"runTimeUnit": "Cách nhập thời gian chạy"
+		},
+		"operationType": {
+			"assembly": "Lắp ráp",
+			"inspection": "Kiểm tra",
+			"process": "Gia công"
+		},
+		"parameters": {
+			"add": "Thêm thông số",
+			"added": "Đã thêm thông số",
+			"addTitle": "Thêm một thông số",
+			"formDescription": "Một giá trị thiết lập cho công đoạn, chẳng hạn nhiệt độ hoặc tốc độ.",
+			"key": "Tên",
+			"removed": "Đã gỡ thông số",
+			"removeLabel": "Gỡ {{name}}",
+			"title": "Thông số",
+			"unit": "Đơn vị",
+			"value": "Giá trị"
+		},
+		"permissions": {
+			"itemMethod": "Mặt hàng: phương pháp sản xuất"
+		},
+		"picker": {
+			"empty": "Không có mặt hàng nào khớp.",
+			"search": "Tìm theo mã số hoặc tên"
+		},
+		"rollup": {
+			"assumedHint": "Linh kiện mua ngoài và lấy từ kho chưa có chi phí riêng. Hãy nhập chi phí bạn dự kiến cho từng linh kiện; để trống thì sẽ được báo là thiếu.",
+			"assumedTitle": "Chi phí đơn vị giả định ({{currency}})",
+			"breakdown": "Chi phí theo thành phần",
+			"costInvalid": "Nhập từng chi phí dưới dạng số tiền, ví dụ 12.50.",
+			"emptyDescription": "Chạy tổng hợp chi phí để xem làm ra một đơn vị mặt hàng này tốn bao nhiêu.",
+			"emptyTitle": "Chưa có lần tổng hợp chi phí nào",
+			"history": "Lần chạy",
+			"labour": "Nhân công",
+			"lotHint": "Thời gian chuẩn bị được chia đều cho số đơn vị này.",
+			"lotInvalid": "Nhập cỡ lô lớn hơn 0.",
+			"lotSize": "Cỡ lô",
+			"machine": "Máy",
+			"material": "Vật tư",
+			"missingCosts": "Thiếu chi phí cho: {{list}}.",
+			"missingRates": "Thiếu đơn giá cho: {{list}}.",
+			"noCostRead": "Bạn có thể chạy tổng hợp chi phí, nhưng cần quyền xem chi phí để đọc kết quả.",
+			"overhead": "Chi phí chung",
+			"perUnit": "Chi phí một đơn vị",
+			"rateDate": "Đơn giá tính đến ngày",
+			"reportOnly": "Tổng hợp chi phí chỉ là báo cáo, không làm thay đổi chi phí của mặt hàng nào.",
+			"run": "Chạy tổng hợp",
+			"runDescription": "Cộng dồn vật tư, nhân công, giờ máy và chi phí chung qua các cấp BOM theo đơn giá chi phí hôm nay. Kết quả được lưu thành báo cáo và không bao giờ làm thay đổi mặt hàng.",
+			"runTitle": "Chạy tổng hợp chi phí",
+			"saved": "Đã lưu kết quả tổng hợp chi phí",
+			"savedHidden": "Đã lưu kết quả tổng hợp chi phí. Bạn cần quyền xem chi phí để đọc các số tiền.",
+			"sourceAssumed": "Giả định",
+			"sourceCycle": "Vòng lặp",
+			"sourceMissing": "Thiếu",
+			"title": "Tổng hợp chi phí",
+			"total": "Tổng",
+			"version": "Phiên bản phương pháp"
+		},
+		"status": {
+			"active": "Đang dùng",
+			"archived": "Đã lưu trữ",
+			"draft": "Bản nháp"
+		},
+		"stepKind": {
+			"list": "Chọn từ danh sách",
+			"number": "Số",
+			"pass_fail": "Đạt hoặc không đạt",
+			"photo": "Ảnh",
+			"text": "Văn bản"
+		},
+		"steps": {
+			"add": "Thêm bước",
+			"added": "Đã thêm bước",
+			"addTitle": "Thêm một bước",
+			"editLabel": "Chỉnh sửa {{name}}",
+			"editTitle": "Chỉnh sửa bước",
+			"formDescription": "Nội dung người vận hành ghi nhận tại công đoạn này.",
+			"help": "Trợ giúp cho người vận hành",
+			"kind": "Loại câu trả lời",
+			"label": "Bước",
+			"max": "Giá trị cao nhất",
+			"min": "Giá trị thấp nhất",
+			"options": "Lựa chọn",
+			"optionsHint": "Mỗi dòng một lựa chọn; ít nhất hai lựa chọn.",
+			"removed": "Đã gỡ bước",
+			"removeLabel": "Gỡ {{name}}",
+			"required": "Bắt buộc trả lời",
+			"requiredMark": "(bắt buộc)",
+			"saved": "Đã lưu bước",
+			"title": "Các bước",
+			"unit": "Đơn vị"
+		},
+		"tools": {
+			"add": "Thêm dụng cụ",
+			"added": "Đã thêm dụng cụ",
+			"addTitle": "Thêm một dụng cụ",
+			"formDescription": "Một mặt hàng loại dụng cụ mà công đoạn cần.",
+			"quantity": "Số lượng",
+			"removed": "Đã gỡ dụng cụ",
+			"removeLabel": "Gỡ {{name}}",
+			"title": "Dụng cụ",
+			"tool": "Dụng cụ"
+		},
+		"tree": {
+			"collapse": "Ẩn các linh kiện của {{name}}",
+			"empty": "Phương pháp này không có dòng BOM nào.",
+			"expand": "Hiển thị các linh kiện của {{name}}",
+			"export": "Xuất CSV",
+			"label": "Danh mục vật tư nhiều cấp",
+			"loop": "Vòng lặp",
+			"noMethod": "Mặt hàng này chưa có phương pháp sản xuất.",
+			"summary_other": "Phiên bản {{version}} · {{count}} dòng",
+			"truncated": "BOM này lớn nên chỉ hiển thị một phần. Hãy xuất ra để xem mọi dòng.",
+			"withoutScrap": "{{quantity}} chưa tính phế phẩm"
+		},
+		"usedIn": {
+			"archived": "Đã lưu trữ",
+			"changes": "Yêu cầu thay đổi đang mở",
+			"checklists": "Danh sách kiểm tra",
+			"empty": "Mặt hàng này chưa được dùng ở đâu.",
+			"parents": "Trong các danh mục vật tư",
+			"tasks": "Công việc liên kết",
+			"tools": "Làm dụng cụ",
+			"truncated": "Chỉ hiển thị những mục đầu tiên của mỗi danh sách.",
+			"versionQuantity": "phiên bản {{version}} · {{quantity}} mỗi đơn vị"
+		},
+		"versions": {
+			"activate": "Kích hoạt",
+			"activated": "Đã kích hoạt phiên bản",
+			"activatedRepointed_other": "Đã kích hoạt phiên bản; {{count}} dòng BOM cấp trên hiện dùng phiên bản này",
+			"copied": "Đã sao chép phương pháp sang {{number}}",
+			"copy": "Sao chép",
+			"copyAs": "Sao chép thành",
+			"copyAsActive": "Phiên bản đang dùng",
+			"copyAsDraft": "Bản nháp",
+			"copyDescription": "Sao chép phiên bản {{version}}, cùng các dòng và công đoạn, thành phiên bản tiếp theo của một mặt hàng khác.",
+			"copyTarget": "Sao chép đến",
+			"copyTitle": "Sao chép phương pháp này",
+			"copyTo": "Sao chép sang mặt hàng khác",
+			"deleted": "Đã xóa bản nháp",
+			"deleteDescription": "Bản nháp cùng các dòng và công đoạn của nó sẽ bị xóa. Các phiên bản khác không thay đổi.",
+			"deleteDraft": "Xóa bản nháp",
+			"deleteTitle": "Xóa phiên bản {{version}}?",
+			"draftCreated": "Đã tạo bản nháp",
+			"emptyDescription": "Tạo bản nháp để liệt kê các linh kiện tạo nên mặt hàng này và các bước làm ra nó.",
+			"emptyReadOnly": "Chưa ai mô tả cách làm ra mặt hàng này.",
+			"emptyTitle": "Chưa có phương pháp sản xuất",
+			"exportBom": "Xuất BOM ra CSV",
+			"label": "Phiên bản phương pháp",
+			"newBlankDraft": "Bản nháp trống mới",
+			"newDraft": "Tạo bản nháp",
+			"newDraftFrom": "Bản nháp mới từ phiên bản này",
+			"option": "Phiên bản {{version}} · {{status}}",
+			"restore": "Kích hoạt lại"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} đã được thay bằng một mặt hàng khác. Hãy kiểm tra xem có nên dùng mặt hàng thay thế không.",
+			"releasedRevision": "Bản sửa đổi này của mặt hàng đã phát hành. Các thay đổi đối với phương pháp của nó vẫn được lưu, nhưng bạn sẽ được yêu cầu xác nhận từng thay đổi."
+		},
+		"runTimeUnit": {
+			"hours": "giờ",
+			"minutes": "phút",
+			"perHour": "đơn vị mỗi giờ",
+			"perMinute": "đơn vị mỗi phút",
+			"seconds": "giây"
+		},
+		"summary": {
+			"materials_other": "Vật tư ({{count}})",
+			"more_other": "{{count}} mục khác",
+			"open": "Mở phương pháp",
+			"operations_other": "Công đoạn ({{count}})",
+			"title": "Phương pháp"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "Hủy",
+			"delete": "Xóa",
+			"edit": "Chỉnh sửa",
+			"save": "Lưu"
+		},
+		"bulk": {
+			"apply_other": "Thay đổi {{count}} mặt hàng",
+			"description_other": "Đặt giá trị mới cho {{count}} mặt hàng. Các trường để ở Giữ nguyên sẽ không thay đổi.",
+			"done_other": "Đã thay đổi {{count}} mặt hàng",
+			"keep": "Giữ nguyên",
+			"makeActive": "Chuyển sang đang hoạt động",
+			"makeInactive": "Chuyển sang ngừng hoạt động",
+			"open": "Thay đổi mục đã chọn",
+			"title": "Thay đổi các mặt hàng đã chọn"
+		},
+		"categories": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"archive": "Lưu trữ",
+			"archived": "Đã lưu trữ {{name}}",
+			"defaultKind": "Loại mặc định",
+			"defaultSupply": "Nguồn cung mặc định",
+			"defaultTracking": "Cách theo dõi mặc định",
+			"defaultUnit": "Đơn vị mặc định",
+			"deleted": "Đã xóa {{name}}",
+			"deleteDescription": "Nhóm sẽ được gỡ khỏi các mặt hàng của nó. Các mặt hàng vẫn được giữ lại.",
+			"editTitle": "Chỉnh sửa nhóm",
+			"emptyDescription": "Nhóm giúp sắp xếp các mặt hàng và cung cấp giá trị ban đầu cho mặt hàng mới.",
+			"emptyTitle": "Chưa có nhóm nào",
+			"formDescription": "Mặt hàng mới trong nhóm này bắt đầu với các giá trị này. Bạn vẫn có thể thay đổi chúng trên từng mặt hàng.",
+			"itemCount_other": "{{count}} mặt hàng",
+			"new": "Nhóm mới",
+			"newTitle": "Nhóm mới",
+			"noDefault": "Không có mặc định",
+			"restore": "Khôi phục",
+			"restored": "Đã khôi phục {{name}}",
+			"showArchived": "Hiển thị mục đã lưu trữ"
+		},
+		"changes": {
+			"emptyDescription": "Các thay đổi đối với mặt hàng đã phát hành sẽ hiển thị ở đây khi thay đổi kỹ thuật được thiết lập.",
+			"emptyTitle": "Chưa có thay đổi kỹ thuật nào"
+		},
+		"confirmDelete": {
+			"title": "Xóa {{name}}?"
+		},
+		"fields": {
+			"active": "Đang hoạt động",
+			"category": "Nhóm",
+			"description": "Mô tả",
+			"externalRef": "Mã tham chiếu bên ngoài",
+			"externalUrl": "Liên kết bên ngoài",
+			"kind": "Loại",
+			"name": "Tên",
+			"noCategory": "Không có nhóm",
+			"number": "Mã số",
+			"status": "Trạng thái",
+			"supply": "Nguồn cung",
+			"tracking": "Theo dõi",
+			"unit": "Đơn vị",
+			"picture": "Hình ảnh"
+		},
+		"flags": {
+			"archived": "Đã lưu trữ",
+			"current": "Hiện hành",
+			"fromChange": "Từ một thay đổi",
+			"inactive": "Ngừng hoạt động",
+			"notCurrent": "Không phải bản sửa đổi hiện hành",
+			"superseded": "Đã bị thay thế"
+		},
+		"form": {
+			"create": "Tạo mặt hàng",
+			"newDescription": "Mặt hàng bắt đầu dưới dạng bản nháp. Hãy phát hành khi nó sẵn sàng để sử dụng.",
+			"newTitle": "Mặt hàng mới",
+			"numberAuto": "Mã số tiếp theo",
+			"unitDefault": "Đơn vị mặc định"
+		},
+		"history": {
+			"revisionAdded": "đã thêm một bản sửa đổi mới",
+			"revisionCreated": "đã tạo mục này dưới dạng bản sửa đổi mới",
+			"supersessionCleared": "đã gỡ mặt hàng thay thế của mặt hàng này",
+			"supersessionSet": "đã đặt mặt hàng thay thế cho mặt hàng này",
+			"bomComponentRevised": "đã chuyển một dòng BOM sang bản sửa đổi mới hơn",
+			"bomsUpdated": "đã đưa bản sửa đổi này vào các BOM đang dùng bản khác",
+			"methodActivated": "đã kích hoạt một phiên bản phương pháp",
+			"methodCreated": "đã thêm một phiên bản phương pháp",
+			"methodDeleted": "đã xóa một bản nháp phương pháp"
+		},
+		"import": {
+			"check": "Kiểm tra tệp",
+			"checked": "Đã kiểm tra {{total}} hàng",
+			"chooseFile": "Chọn tệp",
+			"columnsHint": "Hàng đầu tiên nêu tên các cột. Bắt buộc có mã số và tên; các hàng có mã số và bản sửa đổi đã tồn tại sẽ cập nhật mặt hàng đó.",
+			"csvLabel": "Các hàng CSV",
+			"description": "Trước tiên hãy kiểm tra tệp: không có gì được lưu cho đến khi mọi hàng đều đúng. Sau đó nhập toàn bộ trong một lần.",
+			"done": "Đã nhập xong: {{created}} mới, {{updated}} thay đổi",
+			"failed": "Không thể chạy thao tác nhập. Hãy thử lại.",
+			"ignored": "Các cột không dùng: {{columns}}",
+			"notWritten": "Không có gì được nhập",
+			"open": "Nhập từ CSV",
+			"orPaste": "hoặc dán các hàng vào bên dưới",
+			"problemAt": "Hàng {{row}} {{column}}:",
+			"run_other": "Nhập {{count}} hàng",
+			"summary": "Mới: {{create}} · Thay đổi: {{update}} · Không đổi: {{skip}}",
+			"title": "Nhập mặt hàng từ CSV",
+			"tooLarge": "Tệp lớn hơn 2 MB. Hãy chia nhỏ rồi nhập từng phần một."
+		},
+		"item": {
+			"back": "Quay lại Mặt hàng",
+			"created": "Ngày tạo",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "Đã xóa {{code}}",
+			"deleteDescription": "Chỉ có thể xóa mặt hàng nháp không được công việc hay phương pháp sản xuất nào sử dụng. Không thể hoàn tác thao tác này.",
+			"engineeringLocked": "Bản sửa đổi này đã phát hành. Không thể thay đổi đơn vị, nguồn cung và cách theo dõi; hãy tạo bản sửa đổi mới.",
+			"extraProperties": "Thông tin khác",
+			"howMade": "Cách làm ra",
+			"no": "Không",
+			"noTasks": "Chưa liên kết với công việc nào. Hãy liên kết từ thuộc tính Mặt hàng của một công việc.",
+			"notFoundDescription": "Mặt hàng có thể đã bị xóa, hoặc bạn không còn quyền truy cập.",
+			"notFoundTitle": "Không tìm thấy mặt hàng",
+			"partPending": "Phần này của trang mặt hàng chưa sẵn sàng.",
+			"properties": "Chi tiết mặt hàng",
+			"releasedAt": "Phát hành",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "Bản sửa đổi",
+			"someone": "Ai đó",
+			"tasks_other": "Công việc ({{count}})",
+			"thumbnail": "Hình ảnh của {{name}}",
+			"whereUsed": "Nơi sử dụng",
+			"yes": "Có",
+			"activeWithChange": "Sẽ được kích hoạt khi yêu cầu thay đổi được phát hành",
+			"addDescription": "Thêm mô tả",
+			"addValue": "Thêm",
+			"allDetails": "Hiển thị mọi chi tiết",
+			"changeValue": "Thay đổi {{label}}",
+			"fewerDetails": "Hiển thị ít chi tiết hơn",
+			"linkInvalid": "Nhập liên kết bắt đầu bằng https:// hoặc http://",
+			"locked": "Không thể thay đổi trên bản sửa đổi đã phát hành"
+		},
+		"kind": {
+			"consumable": "Vật tư tiêu hao",
+			"material": "Vật tư",
+			"part": "Linh kiện",
+			"service": "Dịch vụ",
+			"tool": "Dụng cụ"
+		},
+		"labels": {
+			"open": "In nhãn"
+		},
+		"list": {
+			"activeAll": "Đang và ngừng hoạt động",
+			"activeFilter": "Hoạt động",
+			"activeOnly": "Mặt hàng đang hoạt động",
+			"categoryAll": "Mọi nhóm",
+			"categoryFilter": "Nhóm",
+			"clearFilters": "Xóa bộ lọc",
+			"clearSelection": "Bỏ chọn",
+			"emptyDescription": "Thêm các linh kiện, vật tư, dụng cụ và dịch vụ mà công việc của bạn sử dụng hoặc làm ra. Mỗi mặt hàng có mã số và lịch sử riêng.",
+			"emptyFilteredDescription": "Hãy thử bộ lọc hoặc từ khóa khác.",
+			"emptyFilteredTitle": "Không có mặt hàng nào khớp",
+			"emptyTitle": "Chưa có mặt hàng nào",
+			"inactiveOnly": "Mặt hàng ngừng hoạt động",
+			"kindAll": "Mọi loại",
+			"kindFilter": "Loại",
+			"loadMore": "Hiển thị thêm",
+			"new": "Mặt hàng mới",
+			"search": "Tìm mặt hàng theo mã số hoặc tên",
+			"selectAll": "Chọn tất cả mặt hàng đang hiển thị",
+			"selected_other": "Đã chọn {{count}}",
+			"selectItem": "Chọn {{number}}",
+			"shown_other": "{{count}} mặt hàng",
+			"statusAll": "Mọi trạng thái",
+			"statusFilter": "Trạng thái",
+			"supplyAll": "Mọi nguồn cung",
+			"supplyFilter": "Nguồn cung"
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không bao gồm mặt hàng. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần.",
+			"title": "Không có gì để hiển thị ở đây"
+		},
+		"picker": {
+			"loadError": "Không thể tải mặt hàng.",
+			"none": "Không tìm thấy mặt hàng nào",
+			"search": "Tìm mặt hàng"
+		},
+		"preview": {
+			"master": "Giữ một danh sách chung cho các linh kiện, vật tư, dụng cụ và dịch vụ bạn sản xuất, mua hoặc lưu kho.",
+			"revisions": "Phát hành các bản sửa đổi của mặt hàng và lưu lịch sử của mọi thay đổi.",
+			"tasks": "Liên kết mặt hàng với công việc kèm số lượng, để mọi người thấy công việc sử dụng hoặc làm ra những gì."
+		},
+		"problems": {
+			"discontinued": "{{name}} đã bị ngừng sử dụng.",
+			"draftRevision": "{{name}} là bản nháp, không phải bản sửa đổi hiện hành.",
+			"inactive": "{{name}} đang ngừng hoạt động. Hãy chuyển sang đang hoạt động trước khi liên kết.",
+			"itemReleased": "{{name}} đã phát hành. Thay đổi mặt hàng này sẽ ảnh hưởng đến những việc đang sử dụng nó.",
+			"noActiveMethod": "{{name}} được tự sản xuất nhưng chưa có phương pháp sản xuất nào đang dùng.",
+			"numberRevision": "{{number}} bản sửa đổi {{revision}}",
+			"obsolete": "{{name}} đã lỗi thời.",
+			"supersededBy": "{{name}} được thay thế bằng {{successor}}.",
+			"unreleasedNew": "{{name}} là linh kiện mới của một thay đổi kỹ thuật đang mở. Hãy liên kết sau khi thay đổi được phát hành.",
+			"bomsWillChange": "Các BOM sẽ chuyển sang {{name}} (dòng: {{lines}}, mặt hàng: {{parents}}). Số dòng giữ nguyên: {{skipped}}.",
+			"changeFrozen": "Mặt hàng này thuộc một yêu cầu thay đổi đang được xem xét hoặc đã phê duyệt, nên bị đóng băng. Hãy đưa yêu cầu thay đổi về bản nháp để thay đổi mặt hàng.",
+			"stillUsed": "{{name}} vẫn được dùng trong các BOM (dòng: {{lines}}, mặt hàng: {{parents}}). Các BOM đó vẫn giữ nó cho đến khi bạn thay đổi.",
+			"unitConverted": "Có các dòng BOM quy đổi sang đơn vị hiện tại của {{name}}, hoặc đang được xem xét (dòng: {{lines}}). Hãy thay đổi hoặc gỡ các dòng đó trước.",
+			"unitInUse": "{{name}} được dùng trong các BOM (dòng: {{lines}}, mặt hàng: {{parents}}). Số lượng vẫn giữ nguyên con số và sẽ được tính theo đơn vị mới."
+		},
+		"revision": {
+			"initial": "Bản sửa đổi đầu tiên",
+			"label": "bản sửa đổi {{revision}}"
+		},
+		"revisions": {
+			"created": "Đã tạo {{revision}} dưới dạng bản nháp",
+			"createdOn": "Tạo ngày {{date}}",
+			"hint": "Mỗi bản sửa đổi có thông tin chi tiết và phương pháp sản xuất riêng. Khi được phát hành, bản sửa đổi sẽ trở thành bản hiện hành.",
+			"new": "Bản sửa đổi mới",
+			"obsolete": "Đánh dấu lỗi thời",
+			"obsoleted": "{{code}} hiện đã lỗi thời",
+			"release": "Phát hành",
+			"released": "Đã phát hành {{code}}",
+			"releasedOn": "Phát hành ngày {{date}}"
+		},
+		"role": {
+			"material": "Sử dụng",
+			"output": "Làm ra",
+			"reference": "Tham chiếu"
+		},
+		"settings": {
+			"description": "Cách bảo vệ mặt hàng đã phát hành và cách mặt hàng mới nhận mã số.",
+			"numberMode": {
+				"auto": "Tự động",
+				"hint": "Tự động sẽ lấy mã số tiếp theo trừ khi có người nhập mã số. Nhập tay yêu cầu mọi mặt hàng mới phải có mã số.",
+				"label": "Mã số mặt hàng",
+				"manual": "Nhập tay"
+			},
+			"releaseControl": {
+				"enforce": "Từ chối",
+				"enforceHint": "Thay đổi bị từ chối. Hãy tạo bản sửa đổi mới hoặc dùng thay đổi kỹ thuật.",
+				"hint": "Điều gì xảy ra khi có người thay đổi đơn vị, nguồn cung, cách theo dõi hoặc phương pháp sản xuất của một bản sửa đổi đã phát hành.",
+				"label": "Thay đổi đối với mặt hàng đã phát hành",
+				"off": "Cho phép",
+				"offHint": "Thay đổi được lưu mà không hỏi lại.",
+				"warn": "Cảnh báo trước",
+				"warnHint": "Mọi người sẽ thấy cảnh báo và phải xác nhận trước khi thay đổi được lưu."
+			},
+			"saved": "Đã lưu cài đặt",
+			"title": "Cài đặt Mặt hàng",
+			"turnOnFirst": "Hãy bật Mặt hàng trước để thay đổi cài đặt của mô-đun này."
+		},
+		"states": {
+			"error": "Không thể tải mặt hàng.",
+			"loading": "Đang tải mặt hàng",
+			"retry": "Thử lại"
+		},
+		"status": {
+			"draft": "Bản nháp",
+			"obsolete": "Lỗi thời",
+			"released": "Đã phát hành"
+		},
+		"supersession": {
+			"change": "Thay đổi",
+			"clear": "Gỡ",
+			"clearDescription": "Mặt hàng sẽ không còn được đánh dấu là đã bị thay thế hoặc ngừng sử dụng.",
+			"cleared": "Đã gỡ mặt hàng thay thế",
+			"dialogDescription": "Việc mới có sử dụng {{number}} sẽ hiển thị cảnh báo nên dùng mặt hàng thay thế.",
+			"dialogTitle": "Mặt hàng thay thế cho mặt hàng này",
+			"discontinuedOn": "Ngày ngừng sử dụng",
+			"effectiveFrom": "Thay thế từ ngày",
+			"factor": "Số đơn vị mới trên mỗi đơn vị cũ",
+			"factorHint": "Cần bao nhiêu đơn vị của mặt hàng thay thế để thay cho một đơn vị của mặt hàng này.",
+			"mode": "Cách chuyển đổi",
+			"modes": {
+				"consume_first": "Dùng hết mặt hàng cũ trước",
+				"no_stock": "Ngừng sử dụng, không có mặt hàng thay thế",
+				"prefer_new": "Chuyển ngay",
+				"stock_only": "Mặt hàng cũ chỉ lấy từ tồn kho"
+			},
+			"none": "Không có mặt hàng nào thay thế mặt hàng này.",
+			"noSuccessor": "Không có: mặt hàng đã ngừng sử dụng",
+			"note": "Ghi chú",
+			"replaces": "Mặt hàng này thay thế cho:",
+			"saved": "Đã lưu mặt hàng thay thế",
+			"set": "Đặt mặt hàng thay thế",
+			"successor": "Mặt hàng thay thế",
+			"title": "Được thay thế bằng"
+		},
+		"supply": {
+			"buy": "Mua ngoài",
+			"make": "Tự sản xuất",
+			"stock": "Từ kho"
+		},
+		"tabs": {
+			"categories": "Nhóm",
+			"changes": "Thay đổi",
+			"items": "Mặt hàng",
+			"settings": "Cài đặt"
+		},
+		"task": {
+			"add": "Thêm mặt hàng",
+			"chip": "Mặt hàng",
+			"count_other": "{{count}} mặt hàng",
+			"full_other": "Một công việc có thể có tối đa {{count}} mặt hàng.",
+			"label": "Mặt hàng",
+			"linked": "Mặt hàng liên kết",
+			"loadError": "Không thể tải mặt hàng",
+			"none": "Chưa liên kết mặt hàng nào.",
+			"open": "Mở {{number}}",
+			"quantity": "Số lượng của {{number}}",
+			"quantityPlaceholder": "SL",
+			"remove": "Gỡ {{number}}",
+			"role": "Vai trò của {{number}}",
+			"saveError": "Chưa lưu được mặt hàng. Hãy thử lại."
+		},
+		"title": "Mặt hàng",
+		"toast": {
+			"created": "Đã tạo mặt hàng {{number}}",
+			"saved": "Đã lưu thay đổi",
+			"saveError": "Chưa lưu được. Hãy thử lại."
+		},
+		"tracking": {
+			"batch": "Theo lô",
+			"none": "Không theo dõi",
+			"quantity": "Chỉ số lượng",
+			"serial": "Theo số sê-ri"
+		},
+		"views": {
+			"changes": "Thay đổi",
+			"cost": "Chi phí",
+			"files": "Tệp",
+			"history": "Lịch sử",
+			"method": "Phương pháp",
+			"structure": "Cấu trúc",
+			"overview": "Tổng quan",
+			"revisions": "Bản sửa đổi"
+		},
+		"boms": {
+			"move": "Dùng bản sửa đổi này",
+			"moved_other": "{{count}} dòng BOM hiện dùng bản sửa đổi này",
+			"outdated_other": "{{count}} dòng BOM vẫn dùng bản sửa đổi khác của mặt hàng này."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "Đã thiết lập xong. Bạn có thể ẩn phần giới thiệu này bất cứ lúc nào.",
+		"checklist": "Danh sách thiết lập",
+		"dismiss": "Ẩn phần giới thiệu này",
+		"dismissed": "Đã ẩn phần giới thiệu. Bạn có thể hiển thị lại từ Trợ giúp.",
+		"glossary": "Bảng thuật ngữ",
+		"modules": {
+			"costing": {
+				"description": "Tính giá thời gian đã ghi theo đơn giá, đặt ngân sách cho dự án, phê duyệt khoản chi và khóa các kỳ bạn đã lập hóa đơn.",
+				"title": "Chào mừng đến với Chi phí"
+			},
+			"items": {
+				"description": "Giữ một danh sách chung cho các linh kiện, vật tư và dịch vụ bạn sản xuất hoặc mua, kèm nhóm, bản sửa đổi và phương pháp.",
+				"title": "Chào mừng đến với Mặt hàng"
+			},
+			"maintenance": {
+				"description": "Tạo lệnh khi thiết bị hỏng, lên lịch công việc phòng ngừa và xem trung tâm sản xuất nào hỏng nhiều nhất.",
+				"title": "Chào mừng đến với Bảo trì"
+			},
+			"quality": {
+				"description": "Ghi nhận sự không phù hợp (NCR) cho công việc bị ảnh hưởng, quyết định cách xử lý vật tư, theo dõi hành động khắc phục và duy trì hiệu chuẩn dụng cụ đo.",
+				"title": "Chào mừng đến với Chất lượng"
+			}
+		},
+		"progress": "Đã xong {{done}} / {{total}}"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "Tổng SL",
+			"level": "Cấp",
+			"lineType": "Loại dòng",
+			"lineTypes": {
+				"bought": "Mua ngoài",
+				"kit": "Bộ kit",
+				"stock": "Từ kho",
+				"sub_assembly": "Cụm lắp ráp con"
+			},
+			"materials": "Vật tư",
+			"method": "Phương pháp",
+			"methodStatus": "Trạng thái phương pháp",
+			"methodStatuses": {
+				"active": "Đang dùng",
+				"archived": "Đã lưu trữ",
+				"draft": "Bản nháp"
+			},
+			"methodVersion": "Phiên bản {{version}}",
+			"noLines": "Phương pháp này không có dòng nào.",
+			"noMethod": "Mặt hàng này chưa có phương pháp nên không có gì để liệt kê.",
+			"noOperations": "Phương pháp này không có công đoạn nào.",
+			"operation": "Công đoạn",
+			"operations": "Công đoạn",
+			"operationType": "Loại",
+			"operationTypes": {
+				"assembly": "Lắp ráp",
+				"inspection": "Kiểm tra",
+				"process": "Gia công"
+			},
+			"position": "#",
+			"quantityPer": "SL mỗi đơn vị",
+			"runMinutes": "Chạy (phút)",
+			"setupMinutes": "Chuẩn bị (phút)",
+			"title": "Danh mục vật tư",
+			"truncated_other": "Chỉ in {{count}} dòng đầu tiên. Hãy tải tệp CSV để có danh sách đầy đủ.",
+			"workCenter": "Trung tâm sản xuất"
+		},
+		"common": {
+			"no": "Không",
+			"yes": "Có"
+		},
+		"footer": {
+			"generated": "{{workspace}} · Tạo ngày {{date}}",
+			"page": "Trang {{page}} / {{total}}"
+		},
+		"item": {
+			"active": "Đang hoạt động",
+			"category": "Nhóm",
+			"externalRef": "Mã tham chiếu bên ngoài",
+			"kind": "Loại",
+			"kinds": {
+				"consumable": "Vật tư tiêu hao",
+				"material": "Vật tư",
+				"part": "Linh kiện",
+				"service": "Dịch vụ",
+				"tool": "Dụng cụ"
+			},
+			"name": "Tên",
+			"number": "Mã số",
+			"releasedAt": "Ngày phát hành",
+			"releasedBy": "Người phát hành",
+			"revision": "Bản sửa đổi",
+			"revisionStatuses": {
+				"draft": "Bản nháp",
+				"obsolete": "Lỗi thời",
+				"released": "Đã phát hành"
+			},
+			"status": "Trạng thái",
+			"supplies": {
+				"buy": "Mua ngoài",
+				"make": "Tự sản xuất",
+				"stock": "Từ kho"
+			},
+			"supply": "Nguồn cung",
+			"tracking": "Theo dõi",
+			"trackings": {
+				"batch": "Theo lô",
+				"none": "Không theo dõi",
+				"quantity": "Theo số lượng",
+				"serial": "Theo số sê-ri"
+			},
+			"unit": "Đơn vị"
+		},
+		"itemSheet": {
+			"created": "Ngày tạo",
+			"description": "Mô tả",
+			"details": "Chi tiết",
+			"properties": "Thuộc tính",
+			"property": "Thuộc tính",
+			"revisions": "Bản sửa đổi",
+			"title": "Phiếu thông tin mặt hàng",
+			"value": "Giá trị"
+		},
+		"ui": {
+			"documents": {
+				"bom": "Danh mục vật tư (PDF)",
+				"sheet": "Phiếu thông tin mặt hàng (PDF)",
+				"summary": "Tóm tắt (PDF)"
+			},
+			"download": "Tải PDF",
+			"error": "Không thể tạo PDF. Hãy thử lại.",
+			"forbidden": "Bạn không có quyền truy cập tài liệu này.",
+			"preparing": "Đang chuẩn bị PDF…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "Tệp sẽ bị xóa khỏi hồ sơ này và khỏi bộ nhớ lưu trữ.",
+		"details": {
+			"readRoles": "Ai có thể mở",
+			"readRolesHint": "Bỏ chọn tất cả để mọi người xem được hồ sơ đều có thể mở. Chủ sở hữu luôn mở được.",
+			"released": "Đã phát hành",
+			"releasedHint": "Không thể thay đổi hoặc xóa tệp đã phát hành cho đến khi hủy phát hành.",
+			"revisionLabel": "Bản sửa đổi ghi trên tệp",
+			"revisionPlaceholder": "Ví dụ: B",
+			"role": "Đây là gì",
+			"title": "Chi tiết tệp",
+			"writeRoles": "Ai có thể thay đổi",
+			"writeRolesHint": "Bỏ chọn tất cả để mọi người chỉnh sửa được hồ sơ đều có thể thay đổi. Hãy giữ vai trò của bạn được chọn. Chủ sở hữu luôn thay đổi được."
+		},
+		"empty": {
+			"description": "Bản vẽ, mô hình và tài liệu được thêm vào hồ sơ này sẽ hiển thị ở đây.",
+			"descriptionEdit": "Tải lên bản vẽ, mô hình 3D, thông số kỹ thuật hoặc chứng chỉ, hoặc thả tệp vào đây.",
+			"title": "Chưa có tệp nào"
+		},
+		"library": "Tất cả tệp",
+		"limits": "Tối đa {{size}} mỗi tệp; mô hình 3D và CAD tối đa {{modelSize}}.",
+		"preview": {
+			"cadFailed": "Không thể đọc tệp CAD này. Tệp có thể bị hỏng hoặc dùng tính năng mà bản xem trước không hỗ trợ. Bạn vẫn có thể tải tệp xuống.",
+			"inches": "inch",
+			"millimetres": "mm",
+			"modelSize": "Kích thước",
+			"parts": "Chi tiết",
+			"partsCount": "Chi tiết: {{count}}",
+			"readingCad": "Đang đọc tệp CAD…",
+			"showAllParts": "Hiển thị tất cả",
+			"togglePart": "Hiển thị hoặc ẩn {{name}}",
+			"unitToggle": "Đơn vị",
+			"unnamedPart": "Chi tiết {{number}}",
+			"useAsThumbnail": "Dùng làm hình thu nhỏ",
+			"centimetres": "cm",
+			"loadingModel": "Đang tải mô hình 3D…",
+			"metres": "m",
+			"modelActivate": "Nhấp hoặc chạm để xoay và thu phóng",
+			"modelFailed": "Không thể hiển thị mô hình này. Tệp có thể bị hỏng hoặc dùng tính năng mà trình xem không hỗ trợ. Bạn vẫn có thể tải tệp xuống.",
+			"modelKeys": "{{name}}: chế độ xem 3D. Phím mũi tên để xoay, phím cộng và trừ để thu phóng, phím 0 để đặt lại chế độ xem.",
+			"modelRotate": "Xoay và thu phóng",
+			"preparingModel": "Đang chuẩn bị mô hình 3D…",
+			"surfaceArea": "Diện tích bề mặt",
+			"volume": "Thể tích"
+		},
+		"roles": {
+			"certificate": "Chứng chỉ",
+			"drawing": "Bản vẽ",
+			"model": "Mô hình",
+			"other": "Khác",
+			"spec": "Thông số kỹ thuật"
+		},
+		"row": {
+			"actions": "Thao tác cho {{name}}",
+			"delete": "Xóa",
+			"deleteReleased": "Hủy phát hành để xóa",
+			"details": "Chỉnh sửa chi tiết",
+			"download": "Tải xuống",
+			"preview": "Xem trước",
+			"released": "Đã phát hành",
+			"restricted": "Hạn chế",
+			"revision": "Bản sửa đổi {{label}}",
+			"useAsThumbnail": "Dùng làm hình thu nhỏ"
+		},
+		"title": "Tệp",
+		"toast": {
+			"deleted": "Đã xóa tệp",
+			"deleteFailed": "Không thể xóa tệp",
+			"saved": "Đã lưu chi tiết tệp",
+			"saveFailed": "Không thể lưu chi tiết tệp",
+			"thumbnailFailed": "Không thể đặt hình thu nhỏ",
+			"thumbnailSet": "Đã cập nhật hình thu nhỏ",
+			"uploaded_other": "Đã tải lên {{count}} tệp"
+		},
+		"upload": "Tải lên",
+		"model": {
+			"actions": "Thao tác với mô hình",
+			"add": "Thêm mô hình khác",
+			"added": "Đã thêm mô hình",
+			"addFirst": "Thêm tệp 3D hoặc CAD",
+			"choose": "Chọn tệp",
+			"convertAgain": "Chuẩn bị lại",
+			"convertFailed": "Không thể chuẩn bị lại mô hình",
+			"dismiss": "Đóng",
+			"downloadOriginal": "Tải tệp gốc xuống",
+			"downloadWeb": "Tải bản web xuống (GLB)",
+			"drop": "Thả tệp 3D hoặc CAD vào đây",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF hoặc GLB, tối đa {{size}}.",
+			"notModel": "{{name}} không phải tệp 3D hoặc CAD có thể hiển thị ở đây. Hãy thêm vào phần Tệp.",
+			"pick": "Mô hình đang hiển thị",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "Không có bản web: tệp không có bề mặt nào để hiển thị.",
+				"interrupted": "Không có bản web: quá trình chuyển đổi bị gián đoạn.",
+				"missing_parts": "Không có bản web: tệp tham chiếu đến các tệp khác chưa được tải lên. Hãy xuất tệp kèm đầy đủ nội dung, chẳng hạn ở dạng GLB.",
+				"storage": "Không có bản web: không đọc được tệp từ bộ nhớ, hoặc không lưu được kết quả.",
+				"timeout": "Không có bản web: chuyển đổi tệp mất quá nhiều thời gian.",
+				"too_complex": "Không có bản web: mô hình quá chi tiết đối với máy chủ này.",
+				"too_large": "Không có bản web: tệp lớn hơn mức máy chủ này có thể chuyển đổi.",
+				"unreadable": "Không có bản web: tệp bị hỏng hoặc không đúng định dạng như tên tệp."
+			},
+			"remove": "Gỡ",
+			"removed": "Đã gỡ mô hình",
+			"removeDescription": "Tệp sẽ bị xóa khỏi hồ sơ này và không thể khôi phục.",
+			"replace": "Thay thế",
+			"replaced": "Đã thay thế mô hình",
+			"replaceKept": "Đã thêm mô hình mới, nhưng không thể gỡ tệp cũ.",
+			"retry": "Thử lại",
+			"saving": "Đang lưu…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "Tệp có dung lượng {{original}}. Phiên bản hiển thị ở đây là {{web}}.",
+			"title": "Mô hình 3D"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "Đã tải dữ liệu mẫu",
+			"sampleRemoved": "Đã gỡ dữ liệu mẫu"
+		},
+		"done": "Đã xong",
+		"import": {
+			"button": "Nhập CSV",
+			"cancel": "Hủy",
+			"check": "Kiểm tra tệp",
+			"columns": "Các cột: {{columns}}. Các cột khác bị bỏ qua.",
+			"done": "Đã nhập: thêm {{created}}, cập nhật {{updated}}",
+			"error": "Không thể nhập tệp",
+			"failureModes": {
+				"description": "Tên mới sẽ thêm một dạng hỏng hóc. Tên bạn đã có (không phân biệt chữ hoa chữ thường) sẽ cập nhật loại và trạng thái hoạt động của nó; ô trống giữ nguyên dữ liệu đã lưu.",
+				"title": "Nhập dạng hỏng hóc"
+			},
+			"file": "Tệp CSV",
+			"gauges": {
+				"description": "Mỗi hàng chỉ định một tài sản theo mã của nó. Tài sản chưa phải là dụng cụ đo sẽ trở thành dụng cụ đo; ô trống giữ nguyên dữ liệu đã lưu. Dữ liệu hiệu chuẩn không được nhập. Tệp xuất từ danh sách dụng cụ đo có thể nhập lại.",
+				"title": "Nhập dụng cụ đo"
+			},
+			"ignoredColumns": "Các cột này không được nhập: {{columns}}",
+			"ignoredTitle": "Một số cột bị bỏ qua",
+			"preview": "{{create}} sẽ được thêm, {{update}} sẽ được cập nhật, {{skip}} không đổi.",
+			"problems": "Không có gì được nhập. Hãy sửa các hàng này rồi kiểm tra lại tệp:",
+			"row": "Hàng {{row}}: {{message}}",
+			"run": "Nhập",
+			"tooBig": "Tệp lớn hơn 1 MB."
+		},
+		"open": "Mở",
+		"sample": {
+			"costing": {
+				"projectName": "Mẫu: Dự án có tính chi phí"
+			},
+			"maintenance": {
+				"department": "Bộ phận mẫu",
+				"failureLeak": "Mẫu: Rò rỉ thủy lực",
+				"failureSpindle": "Mẫu: Trục chính quá nhiệt",
+				"orderHose": "Mẫu: Thay ống mềm bị rò rỉ trên máy ép",
+				"projectName": "Mẫu: Bảo trì",
+				"workCenterMill": "Mẫu: Máy phay CNC",
+				"workCenterPress": "Mẫu: Máy ép thủy lực"
+			},
+			"quality": {
+				"gaugeName": "Mẫu: Panme đo ngoài 0–25 mm",
+				"issueBore": "Mẫu: Đường kính lỗ vượt dung sai",
+				"issueSupplier": "Mẫu: Lô hàng của nhà cung cấp có vỏ bị trầy xước",
+				"projectName": "Mẫu: Sự không phù hợp"
+			}
+		},
+		"sampleData": {
+			"cancel": "Hủy",
+			"keptToast_other": "Đã gỡ dữ liệu mẫu. {{count}} hồ sơ được giữ lại vì công việc của bạn đang sử dụng chúng.",
+			"load": "Tải dữ liệu mẫu",
+			"loaded_other": "Đã tải {{count}} hồ sơ mẫu.",
+			"loadedToast": "Đã tải dữ liệu mẫu",
+			"loadError": "Không thể tải dữ liệu mẫu",
+			"loadHint": "Thêm một dự án mẫu và vài hồ sơ có tên “Mẫu” để bạn dùng thử. Có thể gỡ chúng chỉ với một lần nhấp.",
+			"remove": "Gỡ dữ liệu mẫu",
+			"removeConfirm": "Gỡ",
+			"removeDescription": "Thao tác này xóa các hồ sơ mẫu và chuyển dự án mẫu vào thùng rác. Các hồ sơ mẫu mà công việc của bạn đang sử dụng sẽ được giữ lại.",
+			"removedToast": "Đã gỡ dữ liệu mẫu",
+			"removeError": "Không thể gỡ dữ liệu mẫu",
+			"removeTitle": "Gỡ dữ liệu mẫu?",
+			"title": "Dữ liệu mẫu"
+		},
+		"steps": {
+			"costing": {
+				"budget": "Đặt ngân sách cho một dự án",
+				"lockDate": "Đặt ngày khóa sổ",
+				"rate": "Đặt đơn giá cho thời gian"
+			},
+			"items": {
+				"category": "Thêm một nhóm mặt hàng",
+				"firstItem": "Thêm mặt hàng đầu tiên",
+				"method": "Thêm phương pháp cho một mặt hàng"
+			},
+			"maintenance": {
+				"failureMode": "Thêm các dạng hỏng hóc",
+				"firstOrder": "Tạo một lệnh bảo trì",
+				"preventivePlan": "Lên kế hoạch bảo trì phòng ngừa",
+				"workCenter": "Thêm một trung tâm sản xuất"
+			},
+			"quality": {
+				"firstGauge": "Thêm một dụng cụ đo",
+				"firstIssue": "Ghi nhận báo cáo NCR đầu tiên",
+				"issueType": "Thêm một loại NCR"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "Sao lưu ngay",
+		"dialog": {
+			"description": "Tạo một tệp chứa mọi thứ trong không gian làm việc này. Quá trình chạy ngầm; bạn có thể rời khỏi trang này.",
+			"includeFiles": "Bao gồm tệp",
+			"includeFilesHint": "Tệp đính kèm và hình ảnh trong trang, bảng trắng và hồ sơ. Nếu không có chúng, tệp sao lưu sẽ nhỏ hơn và bản khôi phục sẽ thiếu các tệp đó.",
+			"leftOut": "Không bao giờ có trong bản sao lưu: mật khẩu, phiên đăng nhập, khóa API, khóa bí mật của webhook và tích hợp, và liên kết chia sẻ công khai.",
+			"submit": "Bắt đầu sao lưu",
+			"title": "Sao lưu không gian làm việc"
+		},
+		"list": {
+			"columns": {
+				"actions": "Thao tác",
+				"backup": "Bản sao lưu",
+				"created": "Ngày tạo",
+				"expires": "Tải xuống đến",
+				"size": "Kích thước",
+				"status": "Trạng thái"
+			},
+			"delete": "Xóa",
+			"deleteDescription": "Tệp sao lưu sẽ bị xóa vĩnh viễn. Bản thân không gian làm việc không thay đổi.",
+			"deleteTitle": "Xóa bản sao lưu này?",
+			"description": "Mỗi bản sao lưu chứa dự án, công việc, trang, bảng trắng, hồ sơ ứng dụng và cài đặt, không kèm mật khẩu, phiên đăng nhập, khóa API hay khóa bí mật của webhook. Có thể tải tệp xuống trong thời hạn lưu giữ dữ liệu xuất.",
+			"download": "Tải xuống",
+			"empty": "Chưa có bản sao lưu nào",
+			"emptyHint": "Sao lưu ngay để có một tệp chứa mọi thứ trong không gian làm việc này.",
+			"expiredOn": "Đã hết hạn ngày {{date}}",
+			"expiresOn": "Đến {{date}}",
+			"missingFiles_other": "Không thể đọc {{count}} tệp",
+			"title": "Bản sao lưu",
+			"unnamed": "Bản sao lưu",
+			"withFiles": "Không gian làm việc kèm tệp",
+			"withoutFiles": "Không gian làm việc không kèm tệp"
+		},
+		"ownersOnly": "Chỉ chủ sở hữu không gian làm việc mới có thể tạo và tải bản sao lưu. Bạn vẫn có thể khôi phục bản sao lưu bạn có vào một không gian làm việc mới ở bên dưới.",
+		"pageTitle": "Bản sao lưu không gian làm việc",
+		"report": {
+			"attributed_other": "{{count}} hồ sơ có tác giả không thể chuyển theo sẽ được ghi nhận cho bạn.",
+			"disabledRules_other": "{{count}} quy tắc tự động hóa được khôi phục ở trạng thái tắt để bạn xem lại trước.",
+			"files": "Tệp",
+			"madeOn": "Ngày sao lưu",
+			"missingFiles_other": "Bản sao lưu thiếu {{count}} tệp.",
+			"noFiles": "Không bao gồm",
+			"people_other": "{{count}} người trong bản sao lưu; {{joined}} người sẽ tham gia không gian làm việc mới. Hãy mời những người còn lại sau đó.",
+			"records": "Hồ sơ",
+			"setUpAgain": "Tích hợp, webhook, khóa API và liên kết chia sẻ công khai không được khôi phục.",
+			"skipped_other": "{{count}} hồ sơ bị bỏ qua vì những gì chúng cần không có trong bản sao lưu.",
+			"workspace": "Không gian làm việc"
+		},
+		"restore": {
+			"checkFailed": "Không thể khôi phục tệp này",
+			"checking": "Đang kiểm tra bản sao lưu…",
+			"choose": "Chọn tệp sao lưu",
+			"chooseAnother": "Chọn tệp khác",
+			"confirmDescription": "Một không gian làm việc mới tên \"{{name}}\" sẽ được tạo với nội dung của bản sao lưu. Bạn sẽ là chủ sở hữu của nó.",
+			"confirmTitle": "Khôi phục vào không gian làm việc mới?",
+			"description": "Việc khôi phục luôn tạo một không gian làm việc mới do bạn sở hữu. Không gian làm việc này không bao giờ bị thay đổi.",
+			"done": "Đã khôi phục xong",
+			"doneHint": "Hãy mời lại mọi người và thiết lập tích hợp, webhook và khóa API trong không gian làm việc mới. Các quy tắc tự động hóa được khôi phục ở trạng thái tắt.",
+			"intro": "Chọn một tệp sao lưu. Tệp sẽ được kiểm tra trước và không có gì được ghi cho đến khi bạn xác nhận.",
+			"nameHint": "Bạn có thể đổi tên sau.",
+			"nameLabel": "Tên của không gian làm việc mới",
+			"open": "Mở không gian làm việc mới",
+			"progress": "{{done}} / {{total}} hồ sơ",
+			"restore": "Khôi phục vào không gian làm việc mới",
+			"restoreFailed": "Quá trình khôi phục chưa hoàn tất",
+			"restoring": "Đang khôi phục vào không gian làm việc mới…",
+			"title": "Khôi phục bản sao lưu",
+			"uploading": "Đang gửi tệp…"
+		},
+		"subtitle": "Sao lưu toàn bộ không gian làm việc vào một tệp, và khôi phục bản sao lưu vào một không gian làm việc mới. Bản sao lưu chỉ dành cho chủ sở hữu không gian làm việc.",
+		"title": "Bản sao lưu",
+		"toast": {
+			"deleted": "Đã xóa bản sao lưu",
+			"deleteError": "Không thể xóa bản sao lưu",
+			"downloadError": "Không thể tải bản sao lưu xuống",
+			"restoreError": "Không thể gửi bản sao lưu",
+			"started": "Đã bắt đầu sao lưu. Bản sao lưu sẽ hiển thị bên dưới khi sẵn sàng.",
+			"startError": "Không thể bắt đầu sao lưu"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "Tạo một công việc",
+			"notify": "Thông báo cho mọi người",
+			"set_task_due_date": "Đặt ngày đến hạn cho công việc của hồ sơ",
+			"set_task_priority": "Đặt mức ưu tiên cho công việc của hồ sơ",
+			"set_task_status": "Chuyển công việc của hồ sơ sang một cột"
+		},
+		"delete": "Xóa {{name}}",
+		"deleteDescription": "\"{{name}}\" và lịch sử chạy của quy tắc sẽ bị xóa. Các công việc do quy tắc tạo ra vẫn được giữ lại.",
+		"deleteTitle": "Xóa quy tắc này?",
+		"edit": "Chỉnh sửa {{name}}",
+		"editor": {
+			"addAction": "Thêm hành động",
+			"anyProject": "Bất kỳ dự án nào",
+			"chooseProject": "Chọn dự án",
+			"columnHint": "Cột có tên này trong dự án của công việc, không phân biệt chữ hoa chữ thường.",
+			"columnName": "Tên cột",
+			"criticalOnly": "Chỉ khi một mục quan trọng không đạt",
+			"daysAfterRun": "ngày sau khi quy tắc chạy",
+			"dueInDays": "Số ngày đến hạn",
+			"linkRecord": "Liên kết công việc mới với hồ sơ",
+			"message": "Tin nhắn",
+			"messagePlaceholder": "Tin nhắn (không bắt buộc)",
+			"name": "Tên quy tắc",
+			"namePlaceholder": "Ví dụ: Lên kế hoạch khắc phục cho mọi NCR",
+			"noActions": "Hãy thêm ít nhất một hành động.",
+			"noTaskWarning": "Hồ sơ của điều kiện kích hoạt này không có công việc, nên hành động này không có tác dụng.",
+			"notifyHint": "Chỉ những người xem được hồ sơ mới nhận thông báo.",
+			"offsetDays": "Số ngày sau khi chạy",
+			"people": "Người",
+			"priority": "Mức ưu tiên",
+			"project": "Dự án",
+			"projects": "Trong các dự án",
+			"removeAction": "Gỡ hành động",
+			"roles": "Vai trò",
+			"save": "Lưu quy tắc",
+			"taskTitle": "Tiêu đề công việc",
+			"then": "Thì",
+			"trigger": "Điều kiện kích hoạt",
+			"variables": "Tiêu đề và tin nhắn có thể dùng {{variables}}.",
+			"when": "Khi"
+		},
+		"empty": "Chưa có quy tắc nào cho không gian làm việc",
+		"emptyHint": "Tạo quy tắc để mở công việc, báo cho mọi người hoặc cập nhật công việc khi một hồ sơ ứng dụng thay đổi.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "Dự án của công việc không có cột nào mang tên đó.",
+			"INTERNAL_ERROR": "Đã xảy ra lỗi khi quy tắc chạy.",
+			"LINK_FAILED": "Công việc đã được tạo nhưng không thể liên kết với hồ sơ.",
+			"LOOP_DEPTH": "Đã bỏ qua: quá nhiều quy tắc chạy nối tiếp nhau.",
+			"NO_RULE_OWNER": "Đã bỏ qua: người lưu quy tắc không còn quyền quản lý cài đặt không gian làm việc. Hãy lưu lại quy tắc.",
+			"NO_TASK": "Hồ sơ này không có công việc nào để thay đổi.",
+			"NOT_ALLOWED": "Người lưu quy tắc không có quyền làm việc này trong dự án đó.",
+			"NOT_FOUND": "Thứ mà hành động cần không còn nữa.",
+			"PROJECT_NOT_FOUND": "Dự án không còn hoặc đã được lưu trữ.",
+			"RATE_LIMITED": "Đã bỏ qua: quy tắc chạy quá nhiều lần trong một phút.",
+			"RECORD_HIDDEN": "Đã bỏ qua: người lưu quy tắc không xem được hồ sơ này.",
+			"REJECTED": "Thay đổi bị từ chối. Hãy kiểm tra cài đặt của quy tắc."
+		},
+		"history": {
+			"description": "Các lần chạy gần nhất trong 30 ngày qua, kể cả những lần bị bỏ qua do kiểm tra an toàn.",
+			"empty": "Chưa có lần chạy nào",
+			"failedActions": "Thất bại: {{actions}}",
+			"hiddenRecord": "Hồ sơ bạn không xem được hoặc đã bị xóa",
+			"hide": "Ẩn lịch sử chạy",
+			"show": "Hiển thị lịch sử chạy",
+			"title": "Lịch sử chạy"
+		},
+		"lastRun_other": "Đã chạy {{count}} lần, gần nhất {{time}}",
+		"list": {
+			"description": "Mỗi quy tắc hoạt động với quyền của người lưu nó gần nhất, và chỉ trên những hồ sơ người đó xem được.",
+			"title": "Quy tắc"
+		},
+		"neverRan": "Chưa chạy lần nào",
+		"newRule": "Quy tắc mới",
+		"noAccess": "Bạn cần quyền quản lý cài đặt không gian làm việc để xem các quy tắc này.",
+		"outcomes": {
+			"failed": "Thất bại",
+			"partial": "Hoàn tất một phần",
+			"skipped": "Đã bỏ qua",
+			"success": "Hoàn tất"
+		},
+		"pageTitle": "Tự động hóa không gian làm việc",
+		"priorities": {
+			"high": "Cao",
+			"low": "Thấp",
+			"medium": "Trung bình",
+			"no-priority": "Không ưu tiên",
+			"urgent": "Khẩn cấp"
+		},
+		"subtitle": "Các quy tắc phản ứng với hồ sơ ứng dụng trên toàn không gian làm việc: NCR, lần kiểm tra, lệnh bảo trì, mặt hàng và yêu cầu thay đổi. Quy tắc của dự án vẫn nằm trong cài đặt quy trình làm việc của từng dự án.",
+		"summary_other": "Khi {{trigger}} · {{count}} hành động",
+		"title": "Tự động hóa",
+		"toast": {
+			"deleted": "Đã xóa quy tắc",
+			"saved": "Đã lưu quy tắc",
+			"saveError": "Không thể lưu quy tắc"
+		},
+		"toggle": "Bật hoặc tắt {{name}}",
+		"triggers": {
+			"change_request_released": "một yêu cầu thay đổi được phát hành",
+			"inspection_failed": "một lần kiểm tra không đạt",
+			"item_method_activated": "một phương pháp của mặt hàng được kích hoạt",
+			"maintenance_order_completed": "một lệnh bảo trì hoàn tất",
+			"maintenance_order_down": "một lệnh bảo trì báo dừng máy",
+			"quality_issue_closed": "một NCR được đóng",
+			"quality_issue_created": "một NCR được tạo",
+			"maintenance_order_created": "một lệnh bảo trì được tạo",
+			"maintenance_request_created": "một sự cố được báo cáo từ xưởng"
 		}
 	}
 }

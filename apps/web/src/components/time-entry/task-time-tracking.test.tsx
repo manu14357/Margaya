@@ -19,6 +19,9 @@ const m = vi.hoisted(() => ({
   canUpdate: true,
   canDelete: false,
   entries: [] as Array<Record<string, unknown>>,
+  // The Costing app's billable flag.
+  billableShown: false,
+  defaultBillable: false,
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -68,6 +71,12 @@ vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
 vi.mock("@/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
+vi.mock("@/components/costing/use-billable-option", () => ({
+  useBillableOption: () => ({
+    shown: m.billableShown,
+    defaultBillable: m.defaultBillable,
+  }),
+}));
 
 const task = { id: "t1", projectId: "p1" } as Task;
 
@@ -90,6 +99,8 @@ beforeEach(() => {
   m.entries = [];
   m.running = null;
   m.failed = false;
+  m.billableShown = false;
+  m.defaultBillable = false;
 });
 
 describe("TaskTimeTracking", () => {
@@ -416,6 +427,88 @@ describe("TaskTimeTracking", () => {
       const [sent] = m.update.mock.calls[0];
       expect(sent.endTime).toBeUndefined();
       expect(sent.startTime).toBe(new Date("2026-09-01T08:00").toISOString());
+    });
+  });
+
+  describe("billable time and refusals", () => {
+    const openLogForm = () => {
+      renderRow();
+      fireEvent.click(
+        screen.getByRole("button", { name: "tasks:timeTracking.logTime" }),
+      );
+      fireEvent.change(screen.getByLabelText("tasks:timeTracking.duration"), {
+        target: { value: "1h" },
+      });
+    };
+    const submit = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "tasks:timeTracking.submit" }),
+      );
+
+    it("offers no billable flag while Costing is off, and sends none", () => {
+      openLogForm();
+      expect(
+        screen.queryByRole("checkbox", { name: "costing:billable.label" }),
+      ).toBeNull();
+      submit();
+      expect(m.mutate.mock.calls[0][0]).not.toHaveProperty("billable");
+    });
+
+    it("starts from the workspace default and sends the choice", () => {
+      m.billableShown = true;
+      m.defaultBillable = true;
+      openLogForm();
+      const box = screen.getByRole("checkbox", {
+        name: "costing:billable.label",
+      });
+      expect(box).toBeChecked();
+      fireEvent.click(box);
+      submit();
+      expect(m.mutate.mock.calls[0][0]).toMatchObject({ billable: false });
+    });
+
+    it("changes an entry's billable flag", () => {
+      m.billableShown = true;
+      m.entries = [
+        {
+          id: "mine",
+          userId: "me",
+          userName: "Me",
+          duration: 3600,
+          startTime: "2026-09-01T09:00:30.000Z",
+          endTime: "2026-09-01T10:00:30.000Z",
+          description: null,
+          billable: false,
+        },
+      ];
+      renderRow();
+      fireEvent.click(
+        screen.getByRole("button", { name: /tasks:timeTracking.spentAria/ }),
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: /tasks:timeTracking.editEntry/ }),
+      );
+      fireEvent.click(
+        screen.getByRole("checkbox", { name: "costing:billable.label" }),
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "tasks:timeTracking.editSave" }),
+      );
+      expect(m.update.mock.calls[0][0]).toMatchObject({
+        id: "mine",
+        billable: true,
+      });
+    });
+
+    it("says a held project takes no new time", async () => {
+      const { HttpError } = await import("@/lib/http-error");
+      const { toast } = await import("@/lib/toast");
+      m.mutate.mockImplementation((_entry, options) =>
+        options.onError(new HttpError(409, "on hold")),
+      );
+      openLogForm();
+      submit();
+      expect(toast.error).toHaveBeenCalledWith("costing:hold.timeRefused");
     });
   });
 

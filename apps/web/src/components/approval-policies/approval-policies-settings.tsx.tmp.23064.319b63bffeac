@@ -1,0 +1,371 @@
+import { MoreHorizontal, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  SettingsEmptyState,
+  SettingsGroup,
+  SettingsGroupMessage,
+  SettingsReadOnlyNotice,
+  SettingsSection,
+} from "@/components/settings-layout";
+import { useRoleLabel } from "@/components/team/invite-role-select";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import type {
+  ApprovalPolicy,
+  ApprovalRecordType,
+} from "@/fetchers/approval-policy/approval-policy";
+import {
+  useDeleteApprovalPolicy,
+  useUpdateApprovalPolicy,
+} from "@/hooks/mutations/approval-policy/use-approval-policy-mutations";
+import { useApprovalPolicies } from "@/hooks/queries/approval-policy/use-approval-policies";
+import { getInitials } from "@/lib/get-initials";
+import { toast } from "@/lib/toast";
+import { ApprovalPolicyDialog } from "./approval-policy-dialog";
+
+/** Record types that can have a policy; new ones add a line here. */
+export const RECORD_TYPE_KEYS: Record<
+  string,
+  { title: string; description: string }
+> = {
+  change_request: {
+    title: "approvalPolicies:recordTypes.change_request",
+    description: "approvalPolicies:recordTypeDescriptions.change_request",
+  },
+};
+
+export function recordTypeTitle(
+  t: (key: string) => string,
+  type: string,
+): string {
+  const keys = RECORD_TYPE_KEYS[type];
+  return keys ? t(keys.title) : type;
+}
+
+/** Settings → Approvals: which records need approval, and who approves. */
+export function ApprovalPoliciesSettings({
+  workspaceId,
+  creating,
+  onCreatingChange,
+}: {
+  workspaceId: string;
+  creating: boolean;
+  onCreatingChange: (open: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const policies = useApprovalPolicies(workspaceId);
+  const update = useUpdateApprovalPolicy(workspaceId);
+  const remove = useDeleteApprovalPolicy(workspaceId);
+  const [editing, setEditing] = useState<ApprovalPolicy | null>(null);
+  const [deleting, setDeleting] = useState<ApprovalPolicy | null>(null);
+
+  if (policies.isPending) {
+    return (
+      <SettingsGroup aria-busy="true" aria-label={t("approvalPolicies:loading")}>
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex items-center gap-3 px-4 py-3.5">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-4 flex-1" />
+          </div>
+        ))}
+      </SettingsGroup>
+    );
+  }
+  if (policies.isError || !policies.data) {
+    return (
+      <SettingsGroup>
+        <SettingsGroupMessage tone="error">
+          {t("approvalPolicies:loadError")}{" "}
+          <Button
+            variant="link"
+            size="xs"
+            onClick={() => void policies.refetch()}
+          >
+            {t("approvalPolicies:retry")}
+          </Button>
+        </SettingsGroupMessage>
+      </SettingsGroup>
+    );
+  }
+
+  const { recordTypes } = policies.data;
+  const list = policies.data.policies;
+
+  const toggle = (policy: ApprovalPolicy, active: boolean) =>
+    update.mutate(
+      { policyId: policy.id, json: { active } },
+      {
+        onSuccess: () => toast.success(t("approvalPolicies:row.toggled")),
+        onError: () => toast.error(t("approvalPolicies:form.saveError")),
+      },
+    );
+
+  const confirmDelete = () => {
+    if (!deleting) return;
+    remove.mutate(deleting.id, {
+      onSuccess: () => {
+        setDeleting(null);
+        toast.success(t("approvalPolicies:delete.deleted"));
+      },
+      onError: () => {
+        setDeleting(null);
+        toast.error(t("approvalPolicies:delete.error"));
+      },
+    });
+  };
+
+  return (
+    <>
+      {list.length === 0 ? (
+        <SettingsEmptyState
+          icon={<ShieldCheck aria-hidden />}
+          title={t("approvalPolicies:empty.title")}
+          description={t("approvalPolicies:empty.description")}
+          action={
+            <Button size="sm" onClick={() => onCreatingChange(true)}>
+              <Plus aria-hidden />
+              {t("approvalPolicies:newPolicy")}
+            </Button>
+          }
+        />
+      ) : (
+        recordTypes.map((type) => {
+          const rows = list.filter((policy) => policy.recordType === type.type);
+          if (rows.length === 0) return null;
+          const keys = RECORD_TYPE_KEYS[type.type];
+          return (
+            <SettingsSection
+              key={type.type}
+              title={recordTypeTitle(t, type.type)}
+              description={keys ? t(keys.description) : undefined}
+            >
+              {!type.appEnabled && (
+                <SettingsReadOnlyNotice>
+                  {t("approvalPolicies:moduleOff")}
+                </SettingsReadOnlyNotice>
+              )}
+              <SettingsGroup>
+                <ul aria-label={recordTypeTitle(t, type.type)}>
+                  {rows.map((policy) => (
+                    <PolicyRow
+                      key={policy.id}
+                      policy={policy}
+                      type={type}
+                      busy={update.isPending}
+                      onToggle={(active) => toggle(policy, active)}
+                      onEdit={() => setEditing(policy)}
+                      onDelete={() => setDeleting(policy)}
+                    />
+                  ))}
+                </ul>
+              </SettingsGroup>
+            </SettingsSection>
+          );
+        })
+      )}
+
+      {(creating || editing) && (
+        <ApprovalPolicyDialog
+          workspaceId={workspaceId}
+          policy={editing}
+          recordTypes={recordTypes}
+          onClose={() => {
+            setEditing(null);
+            onCreatingChange(false);
+          }}
+        />
+      )}
+
+      <AlertDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("approvalPolicies:delete.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("approvalPolicies:delete.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="outline" onClick={() => setDeleting(null)}>
+              {t("approvalPolicies:delete.cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              loading={remove.isPending}
+              onClick={confirmDelete}
+            >
+              {t("approvalPolicies:delete.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+function PolicyRow({
+  policy,
+  type,
+  busy,
+  onToggle,
+  onEdit,
+  onDelete,
+}: {
+  policy: ApprovalPolicy;
+  type: ApprovalRecordType;
+  busy: boolean;
+  onToggle: (active: boolean) => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const roleLabel = useRoleLabel();
+  const scope =
+    type.hasAmount && policy.minAmount !== null
+      ? t("approvalPolicies:row.fromAmount", {
+          amount: formatAmount(policy.minAmount, policy.currency, i18n.language),
+        })
+      : t("approvalPolicies:row.everyRecord");
+  const count =
+    policy.requiredCount === null
+      ? t("approvalPolicies:row.everyone")
+      : t("approvalPolicies:row.count", { count: policy.requiredCount });
+
+  return (
+    <li className="flex items-start gap-3 border-b px-4 py-3 last:border-b-0">
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span
+            className={
+              policy.active
+                ? "min-w-0 truncate font-medium text-sm"
+                : "min-w-0 truncate font-medium text-muted-foreground text-sm"
+            }
+          >
+            {policy.name}
+          </span>
+          {!policy.active && (
+            <Badge variant="outline" size="sm">
+              {t("approvalPolicies:row.off")}
+            </Badge>
+          )}
+        </div>
+        <p className="text-muted-foreground text-xs">
+          {[scope, count, policy.ordered ? t("approvalPolicies:row.ordered") : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <ul
+          aria-label={t("approvalPolicies:row.approvers")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {policy.approverUsers.map((user) => (
+            <li
+              key={user.id}
+              className="flex min-w-0 max-w-full items-center gap-1.5 rounded-full border bg-background py-0.5 ps-0.5 pe-2"
+            >
+              <Avatar className="size-5">
+                {user.image && <AvatarImage src={user.image} alt="" />}
+                <AvatarFallback className="text-[9px]">
+                  {getInitials(user.name)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="min-w-0 truncate text-xs">{user.name}</span>
+            </li>
+          ))}
+          {policy.approverRoles.map((role) => (
+            <li key={role}>
+              <Badge variant="secondary" size="sm">
+                <ShieldCheck aria-hidden />
+                {roleLabel(role)}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+        {policy.removedApproverCount > 0 && (
+          <p className="text-warning-foreground text-xs">
+            {t("approvalPolicies:row.removedApprovers", {
+              count: policy.removedApproverCount,
+            })}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <Switch
+          checked={policy.active}
+          disabled={busy}
+          onCheckedChange={(next) => onToggle(next)}
+          aria-label={
+            policy.active
+              ? t("approvalPolicies:row.turnOff")
+              : t("approvalPolicies:row.turnOn")
+          }
+        />
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-foreground"
+                aria-label={t("approvalPolicies:row.actions", {
+                  name: policy.name,
+                })}
+              />
+            }
+          >
+            <MoreHorizontal aria-hidden />
+          </MenuTrigger>
+          <MenuPopup align="end">
+            <MenuItem onClick={onEdit}>
+              <Pencil aria-hidden />
+              {t("approvalPolicies:row.edit")}
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem variant="destructive" onClick={onDelete}>
+              <Trash2 aria-hidden />
+              {t("approvalPolicies:row.delete")}
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
+      </div>
+    </li>
+  );
+}
+
+function formatAmount(amount: string, currency: string | null, locale: string) {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return amount;
+  try {
+    return new Intl.NumberFormat(
+      locale,
+      currency ? { style: "currency", currency } : { maximumFractionDigits: 4 },
+    ).format(value);
+  } catch {
+    return currency ? `${amount} ${currency}` : amount;
+  }
+}

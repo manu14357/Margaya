@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ApprovalRequest } from "@/fetchers/task-approval";
 import { useTaskApprovals } from "@/hooks/queries/task-approval/use-task-approvals";
 import { formatDateShort } from "@/lib/format";
 import ApprovalRecord, {
@@ -22,6 +23,17 @@ import ApprovalRecord, {
 } from "./approval-record";
 import ApprovalRequestForm from "./approval-request-form";
 import ReopenForm from "./reopen-form";
+
+/** What the request form starts with when approval is asked again. */
+export function askAgain(request: ApprovalRequest) {
+  return {
+    approverIds: request.approvers.flatMap((approver) =>
+      approver.userId ? [approver.userId] : [],
+    ),
+    requiredCount: request.requiredCount,
+    ordered: request.ordered,
+  };
+}
 
 /**
  * A task's approval records and lock: the current request with its
@@ -154,6 +166,7 @@ export default function TaskApprovalDialog({
                   <ApprovalRequestForm
                     taskId={taskId}
                     projectId={projectId}
+                    initial={current ? askAgain(current) : undefined}
                     onDone={() => setRequesting(false)}
                   />
                 </div>

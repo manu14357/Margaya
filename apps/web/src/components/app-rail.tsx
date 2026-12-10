@@ -1,9 +1,16 @@
 import { CircleQuestionMark, Plus } from "lucide-react";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useShell } from "@/components/common/shell-context";
 import {
   DESTINATION_META,
+  isModuleDestination,
   type ShellDestination,
 } from "@/components/common/shell-destinations";
 import {
@@ -22,6 +29,7 @@ import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { shortcuts } from "@/constants/shortcuts";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { GUEST_DESTINATIONS } from "@/lib/guest-access";
@@ -46,7 +54,9 @@ export function useRailDestinations(): ShellDestination[] {
     workspaceId: workspace?.id ?? "",
   });
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
-  // A shared device shows task work only (lib/shared-device.ts).
+  const modules = useNavigableModules(workspace?.id);
+  // A shared device shows task work, and Maintenance's floor side when it is
+  // on (lib/shared-device.ts).
   const onDevice = useSharedDeviceMode();
   // Shown once the permission check settles, so it never flashes.
   const showAnalytics = !isCheckingPermissions && canReadAnalytics();
@@ -57,13 +67,17 @@ export function useRailDestinations(): ShellDestination[] {
     canRead: canReadWhiteboards(),
     projects,
   });
-  if (onDevice) return ["projects"];
+  if (onDevice)
+    return modules.has("maintenance")
+      ? ["projects", "maintenance"]
+      : ["projects"];
   return visibleRailItems(sidebarLayout).filter((item) => {
     if (isGuest) {
       return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(item);
     }
     if (item === "analytics") return showAnalytics;
     if (item === "whiteboards") return showWhiteboards;
+    if (isModuleDestination(item)) return modules.has(item);
     return true;
   });
 }
@@ -157,8 +171,8 @@ function RailIconButton(props: ComponentProps<"button">) {
 /**
  * The 64px rail: the workspace, the global destinations, then Create, Help,
  * Settings and the avatar. Hidden under 520px (`RAIL_BREAKPOINT`), where the
- * bottom tab bar and the panel drawer take over; it scrolls when the window
- * is too short for every item.
+ * bottom tab bar and the panel drawer take over; the destinations scroll,
+ * with a shadow at the edge they continue past, when the window is too short.
  */
 export function AppRail() {
   const { t } = useTranslation();
@@ -175,6 +189,18 @@ export function AppRail() {
   const dragRegion = useDesktopDragRegion();
   const macFrame = titleBar?.platform === "macos";
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const current = shell?.destination;
+  const itemCount = destinations.length;
+  // Modules join the list once they load, so the current one is brought into
+  // view again when it grows.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(`[data-destination="${current}"]`)
+      ?.scrollIntoView?.({ block: "nearest" });
+  }, [current, itemCount]);
+
   if (!shell) return null;
   const { destination, selectDestination } = shell;
 
@@ -182,7 +208,7 @@ export function AppRail() {
     <nav
       {...dragRegion}
       aria-label={t("navigation:shell.primary")}
-      className="hidden w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-sidebar-border border-r bg-sidebar py-2.5 text-sidebar-foreground [scrollbar-width:none] *:shrink-0 min-[520px]:flex [&::-webkit-scrollbar]:hidden"
+      className="hidden w-16 shrink-0 flex-col items-center gap-1 border-sidebar-border border-r bg-sidebar py-2.5 text-sidebar-foreground min-[520px]:flex"
       style={
         macFrame
           ? {
@@ -199,21 +225,27 @@ export function AppRail() {
         </div>
       )}
 
-      {destinations.map((id) => (
-        <RailItem
-          key={id}
-          destination={id}
-          active={destination === id}
-          onSelect={() => selectDestination(id)}
-          badge={
-            id === "inbox" ? (
-              <RailBadge count={inbox.count} label={inbox.label} />
-            ) : undefined
-          }
-        />
-      ))}
-
-      <span className="flex-1" />
+      {/* Only the destinations scroll: with many modules on a short screen,
+          Create, Settings and the account stay in reach. */}
+      <div
+        ref={listRef}
+        {...dragRegion}
+        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {destinations.map((id) => (
+          <RailItem
+            key={id}
+            destination={id}
+            active={destination === id}
+            onSelect={() => selectDestination(id)}
+            badge={
+              id === "inbox" ? (
+                <RailBadge count={inbox.count} label={inbox.label} />
+              ) : undefined
+            }
+          />
+        ))}
+      </div>
 
       {onDevice ? null : (
         <RailFooter
@@ -244,7 +276,7 @@ function RailFooter({
             type="button"
             aria-label={t("navigation:shell.create")}
             title={`${t("navigation:shell.create")} (${shortcuts.task.prefix} ${shortcuts.task.create})`}
-            className="relative mb-1 flex size-10 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground outline-hidden transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:translate-y-0"
+            className="relative mt-1 mb-1 flex size-10 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground outline-hidden transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:translate-y-0"
           >
             <Plus className="size-5" />
           </button>
@@ -267,7 +299,7 @@ function RailFooter({
             <button
               type="button"
               aria-label={t("navigation:shell.account")}
-              className="relative mt-1 cursor-pointer rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative mt-1 shrink-0 cursor-pointer rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ShellUserAvatar />
             </button>

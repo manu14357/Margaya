@@ -1,0 +1,388 @@
+import { Link } from "@tanstack/react-router";
+import { Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type {
+  IssueDetail,
+  IssueLine,
+  LineInput,
+} from "@/fetchers/quality/quality";
+import {
+  useAddLine,
+  useDeleteLine,
+  useSetDisposition,
+  useUpdateLine,
+} from "@/hooks/mutations/quality/use-quality-mutations";
+import { toast } from "@/lib/toast";
+import {
+  EMPTY_LINE,
+  type LineDraft,
+  LineFields,
+  useItemsReadable,
+} from "./line-fields";
+import {
+  DISPOSITIONS,
+  type Disposition,
+  useQualityLabels,
+} from "./quality-labels";
+import { errorText, readQuantity, shortDate } from "./quality-states";
+import {
+  InlineAddForm,
+  MetaLine,
+  QualitySection,
+  SectionEmpty,
+  SectionList,
+} from "./quality-ui";
+
+/** A line's form as the API takes it; null when the quantity is not one. */
+function lineInput(draft: LineDraft): LineInput | null {
+  const quantity = readQuantity(draft.quantity);
+  if (quantity === undefined) return null;
+  return {
+    itemId: draft.itemId,
+    description: draft.description.trim(),
+    lotOrSerial: draft.lot.trim() || null,
+    quantity,
+    note: draft.note.trim() || null,
+  };
+}
+
+/**
+ * The affected material: what, which lot or serial, how many, and the MRB's
+ * disposition per line. A decision names who made it and when; pending
+ * takes it back. Only pending lines can be changed or removed, so what was
+ * decided on stays as it was; its note can always be added to.
+ */
+export function IssueLinesSection({
+  workspaceId,
+  issue,
+  canEdit,
+  canDecide,
+}: {
+  workspaceId: string;
+  issue: IssueDetail;
+  canEdit: boolean;
+  canDecide: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const labels = useQualityLabels();
+  const itemsReadable = useItemsReadable(workspaceId);
+  const add = useAddLine(workspaceId, issue.id);
+  const remove = useDeleteLine(workspaceId, issue.id);
+  const decide = useSetDisposition(workspaceId, issue.id);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState<LineDraft>(EMPTY_LINE);
+  const closed = Boolean(issue.closedAt);
+  const mayAdd = canEdit && !closed;
+
+  const reset = () => setDraft(EMPTY_LINE);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const input = lineInput(draft);
+    if (!input) {
+      toast.error(t("quality:form.quantityInvalid"));
+      return;
+    }
+    try {
+      await add.mutateAsync(input);
+      reset();
+      setAdding(false);
+    } catch (caught) {
+      toast.error(errorText(caught, t("quality:toast.saveError")));
+    }
+  };
+
+  const setDisposition = async (lineId: string, disposition: Disposition) => {
+    try {
+      await decide.mutateAsync({ lineId, body: { disposition } });
+    } catch (caught) {
+      toast.error(errorText(caught, t("quality:toast.saveError")));
+    }
+  };
+
+  return (
+    <QualitySection
+      id="quality-lines-heading"
+      title={t("quality:lines.title")}
+      actions={
+        mayAdd && !adding ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            className="gap-1"
+            onClick={() => setAdding(true)}
+          >
+            <Plus aria-hidden className="size-3" />
+            {t("quality:lines.addAction")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {issue.lineItems.length === 0 ? (
+        !adding && <SectionEmpty>{t("quality:lines.empty")}</SectionEmpty>
+      ) : (
+        <SectionList>
+          {issue.lineItems.map((line) =>
+            editing === line.id && mayAdd ? (
+              <li key={line.id}>
+                <LineEditor
+                  workspaceId={workspaceId}
+                  issueId={issue.id}
+                  line={line}
+                  onDone={() => setEditing(null)}
+                />
+              </li>
+            ) : (
+              <li
+                key={line.id}
+                className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:gap-3"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="break-words font-medium text-[13px] leading-[18px]">
+                    {line.description}
+                    {line.itemId && itemsReadable && (
+                      <Link
+                        to="/dashboard/workspace/$workspaceId/items/item/$itemId"
+                        params={{ workspaceId, itemId: line.itemId }}
+                        aria-label={t("quality:lines.openItem", {
+                          item: line.description,
+                        })}
+                        title={t("quality:lines.openItem", {
+                          item: line.description,
+                        })}
+                        className="ms-1.5 inline-flex size-5 items-center justify-center rounded-sm align-[-4px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
+                      >
+                        <Package aria-hidden className="size-3.5" />
+                      </Link>
+                    )}
+                  </p>
+                  <MetaLine
+                    parts={[
+                      line.lotOrSerial
+                        ? t("quality:lines.lotValue", { lot: line.lotOrSerial })
+                        : null,
+                      line.quantity !== null
+                        ? t("quality:lines.quantityValue", {
+                            quantity: line.quantity,
+                          })
+                        : null,
+                      line.decidedAt
+                        ? t("quality:lines.decidedBy", {
+                            name: line.decidedBy?.name ?? t("quality:someone"),
+                            date: shortDate(line.decidedAt, i18n.language),
+                          })
+                        : null,
+                    ]}
+                  />
+                  {line.note && (
+                    <p className="whitespace-pre-wrap break-words text-muted-foreground text-xs">
+                      {line.note}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 pointer-coarse:gap-3">
+                  {canDecide && !closed ? (
+                    <Select
+                      value={line.disposition}
+                      onValueChange={(value) =>
+                        value &&
+                        void setDisposition(line.id, value as Disposition)
+                      }
+                    >
+                      <SelectTrigger
+                        size="sm"
+                        className="h-8 min-w-0 flex-1 text-sm sm:h-7 sm:w-48 sm:flex-none"
+                        aria-label={t("quality:lines.disposition", {
+                          line: line.description,
+                        })}
+                      >
+                        <SelectValue>
+                          {labels.disposition[line.disposition]}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DISPOSITIONS.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {labels.disposition[value]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <span
+                      className={
+                        line.disposition === "pending"
+                          ? "text-muted-foreground text-xs"
+                          : "font-medium text-xs"
+                      }
+                    >
+                      {labels.disposition[line.disposition]}
+                    </span>
+                  )}
+                  {mayAdd && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="shrink-0 text-muted-foreground hover:text-foreground"
+                      aria-label={t("quality:lines.edit", {
+                        line: line.description,
+                      })}
+                      title={t("quality:lines.edit", {
+                        line: line.description,
+                      })}
+                      onClick={() => setEditing(line.id)}
+                    >
+                      <Pencil aria-hidden />
+                    </Button>
+                  )}
+                  {mayAdd && line.disposition === "pending" && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="shrink-0 text-muted-foreground hover:text-foreground"
+                      aria-label={t("quality:lines.remove", {
+                        line: line.description,
+                      })}
+                      title={t("quality:lines.remove", {
+                        line: line.description,
+                      })}
+                      onClick={() =>
+                        remove.mutate(line.id, {
+                          onError: (caught) =>
+                            toast.error(
+                              errorText(caught, t("quality:toast.saveError")),
+                            ),
+                        })
+                      }
+                    >
+                      <Trash2 aria-hidden />
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ),
+          )}
+        </SectionList>
+      )}
+      {mayAdd && adding && (
+        <InlineAddForm
+          label={t("quality:lines.addTitle")}
+          onSubmit={submit}
+          footer={
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  reset();
+                  setAdding(false);
+                }}
+              >
+                {t("common:actions.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                loading={add.isPending}
+                disabled={!draft.description.trim()}
+              >
+                {t("quality:lines.add")}
+              </Button>
+            </>
+          }
+        >
+          <LineFields
+            workspaceId={workspaceId}
+            value={draft}
+            onChange={setDraft}
+          />
+        </InlineAddForm>
+      )}
+    </QualitySection>
+  );
+}
+
+/** Changes one line in place; a decided one only in its note. */
+function LineEditor({
+  workspaceId,
+  issueId,
+  line,
+  onDone,
+}: {
+  workspaceId: string;
+  issueId: string;
+  line: IssueLine;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const update = useUpdateLine(workspaceId, issueId);
+  const decided = line.disposition !== "pending";
+  const [draft, setDraft] = useState<LineDraft>({
+    itemId: line.itemId,
+    description: line.description,
+    lot: line.lotOrSerial ?? "",
+    quantity: line.quantity === null ? "" : String(line.quantity),
+    note: line.note ?? "",
+  });
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const input = lineInput(draft);
+    if (!input) {
+      toast.error(t("quality:form.quantityInvalid"));
+      return;
+    }
+    // Only what changed is sent: the item needs rights the rest does not.
+    const { itemId, ...body } = input;
+    try {
+      await update.mutateAsync({
+        lineId: line.id,
+        body: decided
+          ? { note: body.note }
+          : { ...body, ...(itemId !== line.itemId ? { itemId } : {}) },
+      });
+      onDone();
+    } catch (caught) {
+      toast.error(errorText(caught, t("quality:toast.saveError")));
+    }
+  };
+
+  return (
+    <form
+      aria-label={t("quality:lines.editTitle")}
+      onSubmit={submit}
+      className="flex flex-col gap-3 p-3"
+    >
+      <LineFields
+        workspaceId={workspaceId}
+        value={draft}
+        onChange={setDraft}
+        noteOnly={decided}
+      />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+          {t("common:actions.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          size="sm"
+          loading={update.isPending}
+          disabled={!draft.description.trim()}
+        >
+          {t("quality:lines.save")}
+        </Button>
+      </div>
+    </form>
+  );
+}

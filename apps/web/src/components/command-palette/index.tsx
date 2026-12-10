@@ -16,11 +16,16 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  DESTINATION_META,
+  MODULE_DESTINATIONS,
+} from "@/components/common/shell-destinations";
 import CreateIntakeDialog from "@/components/intake/lazy-create-intake-dialog";
 import SearchCommandMenu from "@/components/search-command-menu";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
@@ -51,6 +56,7 @@ import useGlobalSearch from "@/hooks/queries/search/use-global-search";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useProjectFeatures } from "@/hooks/use-project-features";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { authClient } from "@/lib/auth-client";
@@ -96,8 +102,11 @@ type SearchResult = {
     | "activity"
     | "page"
     | "whiteboard"
+    | "record"
     | PlanningResultType;
   projectId?: string;
+  /** App records: the path below /dashboard/workspace/{workspaceId}/. */
+  path?: string;
   projectName?: string;
   projectSlug?: string;
   taskNumber?: number;
@@ -110,6 +119,10 @@ const PLANNING_RESULT_ICONS: Record<PlanningResultType, LucideIcon> = {
   view: Layers,
   intake: Inbox,
 };
+
+// A shortcut typed into the empty field ("gh") runs after this quiet time;
+// another key first makes it a search.
+const PALETTE_SHORTCUT_DELAY_MS = 450;
 
 // Plain-text search starts at this many characters, as typing settles.
 const SEARCH_MIN_CHARS = 2;
@@ -128,6 +141,9 @@ const PLACE_VALUES = new Set([
   "project-analytics",
   "whiteboards",
   "all-whiteboards",
+  "module-quality",
+  "module-maintenance",
+  "module-costing",
   "my-work",
   "all-tasks",
   "settings",
@@ -198,6 +214,8 @@ function CommandPalette() {
     canCreateIntake() &&
     isProjectFeatureOn("intake");
   const canOpenAnalytics = !isCheckingPermissions && canReadAnalytics();
+  // Modules that are on and that I may read, as on the rail.
+  const navigableModules = useNavigableModules(workspaceId);
 
   // The palette has no trigger element (the top bar's field, the rail, the
   // mobile tabs and shortcuts all open it), so closing it would drop focus to
@@ -594,6 +612,20 @@ function CommandPalette() {
                 },
               ]
             : []),
+          ...MODULE_DESTINATIONS.filter((key) => navigableModules.has(key)).map(
+            (key) => ({
+              value: `module-${key}`,
+              label: t("navigation:commandPalette.goToModule", {
+                name: t(DESTINATION_META[key].labelKey),
+              }),
+              onRun: () => {
+                if (!workspaceId) return;
+                navigate({
+                  href: `/dashboard/workspace/${workspaceId}/${key}`,
+                });
+              },
+            }),
+          ),
           {
             value: "settings",
             label: t("navigation:shell.settings"),
@@ -725,6 +757,7 @@ function CommandPalette() {
       canCreateWorkspace,
       canNewRequest,
       canOpenAnalytics,
+      navigableModules,
       canNewProject,
       openCreateProject,
       projectIdFromRoute,
@@ -781,6 +814,20 @@ function CommandPalette() {
               <Icon aria-hidden className="size-4 opacity-72" />
             ) : undefined,
             onRun: () => navigate({ href: planningPath }),
+          },
+        ];
+      }
+      if (result.type === "record") {
+        const path = result.path;
+        if (mode !== "all" || !path || path.includes("..")) return [];
+        return [
+          {
+            value: `record:${result.id}`,
+            label: result.title,
+            hint: undefined,
+            icon: <Boxes aria-hidden className="size-4 opacity-72" />,
+            onRun: () =>
+              navigate({ href: `/dashboard/workspace/${workspaceId}/${path}` }),
           },
         ];
       }
@@ -1022,11 +1069,30 @@ function CommandPalette() {
   }, [groupedItems, onDevice]);
 
   // An item's shortcut, typed into an otherwise empty field, runs it
-  // ("gh" goes Home). Prefix characters and longer text are a search.
+  // ("gh" goes Home). Prefix characters and longer text are a search. The
+  // shortcut waits a moment first: any further key cancels it, so a code
+  // typed in lower case ("ga-0001", a gauge) stays a search, and a scanner
+  // typing a code never jumps away mid-code.
+  const pendingShortcut = useRef<number | null>(null);
+  // Read through refs: the lists rebuild on most renders, and a re-render
+  // (the typed key landing in the field) must not cancel the wait.
+  const shortcutHandlersRef = useRef(shortcutHandlers);
+  const runCommandRef = useRef(runCommand);
+  useLayoutEffect(() => {
+    shortcutHandlersRef.current = shortcutHandlers;
+    runCommandRef.current = runCommand;
+  }, [shortcutHandlers, runCommand]);
   useEffect(() => {
     if (!open) return;
+    const cancelPending = () => {
+      if (pendingShortcut.current !== null) {
+        window.clearTimeout(pendingShortcut.current);
+        pendingShortcut.current = null;
+      }
+    };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      cancelPending();
       if (submenuRef.current) {
         if (event.key === "Backspace" && queryRef.current === "") {
           event.preventDefault();
@@ -1051,19 +1117,27 @@ function CommandPalette() {
       }
       if (isPalettePrefix(event.key) && current.length === 0) return;
 
-      const typed = `${current}${event.key}`.replace(/\s+/g, "").toLowerCase();
-      const handler = shortcutHandlers.get(typed);
+      const raw = `${current}${event.key}`.replace(/\s+/g, "");
+      // Capitals are a code being searched ("GA-0001"), not a shortcut.
+      if (raw !== raw.toLowerCase()) return;
+      const handler = shortcutHandlersRef.current.get(raw);
       if (!handler) return;
 
-      event.preventDefault();
-      runCommand(handler);
+      // The key still types into the field; the command runs only if
+      // nothing follows it.
+      pendingShortcut.current = window.setTimeout(() => {
+        pendingShortcut.current = null;
+        if (queryRef.current.replace(/\s+/g, "").toLowerCase() !== raw) return;
+        runCommandRef.current(handler);
+      }, PALETTE_SHORTCUT_DELAY_MS);
     };
 
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      cancelPending();
     };
-  }, [open, shortcutHandlers, runCommand]);
+  }, [open]);
 
   const placeholder = submenu
     ? submenu.label

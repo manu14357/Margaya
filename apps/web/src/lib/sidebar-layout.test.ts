@@ -3,6 +3,7 @@ import {
   completeOrder,
   DEFAULT_SIDEBAR_LAYOUT,
   isDefaultSidebarLayout,
+  mergeVisibleOrder,
   moveItem,
   resolveSidebarLayout,
   visiblePanelSections,
@@ -20,6 +21,10 @@ describe("sidebar layout", () => {
       "pages",
       "whiteboards",
       "analytics",
+      "quality",
+      "maintenance",
+      "costing",
+      "items",
     ]);
     expect(visiblePanelSections(undefined)).toEqual([
       "views",
@@ -50,6 +55,10 @@ describe("sidebar layout", () => {
       "my-work",
       "pages",
       "whiteboards",
+      "quality",
+      "maintenance",
+      "costing",
+      "items",
     ]);
     expect(visiblePanelSections(layout)).toEqual(["projects", "favorites"]);
   });
@@ -61,6 +70,51 @@ describe("sidebar layout", () => {
         railHidden: ["home"],
       }),
     ).toContain("home");
+  });
+
+  it("keeps a module's place and hidden state across saves without it", () => {
+    // Saved before modules existed: they follow in the default order.
+    expect(
+      resolveSidebarLayout({ railOrder: ["analytics", "home"] }).railOrder,
+    ).toEqual([
+      "analytics",
+      "home",
+      "inbox",
+      "my-work",
+      "projects",
+      "pages",
+      "whiteboards",
+      "quality",
+      "maintenance",
+      "costing",
+      "items",
+    ]);
+    // An unknown id (a module removed in a later version) is dropped.
+    const layout = resolveSidebarLayout({
+      railOrder: ["costing", "retired-module", "home"] as never,
+      railHidden: ["maintenance", "retired-module"] as never,
+    });
+    expect(layout.railOrder[0]).toBe("costing");
+    expect(layout.railOrder).not.toContain("retired-module");
+    expect(layout.railHidden).toEqual(["maintenance"]);
+  });
+
+  it("reorders the shown items and leaves the rest in place", () => {
+    const full = ["home", "inbox", "quality", "analytics", "costing"] as const;
+    // Quality and Costing are off: the dialog showed only three items.
+    expect(mergeVisibleOrder(full, ["analytics", "home", "inbox"])).toEqual([
+      "analytics",
+      "home",
+      "quality",
+      "inbox",
+      "costing",
+    ]);
+    expect(mergeVisibleOrder(full, [...full])).toEqual([...full]);
+    // A newly shown item that the full order lacks goes last.
+    expect(mergeVisibleOrder(["home"], ["quality", "home"])).toEqual([
+      "quality",
+      "home",
+    ]);
   });
 
   it("moves items within bounds", () => {

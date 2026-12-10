@@ -418,7 +418,8 @@
 			"uploadingProgress": "{{current}} van {{total}} uploaden…",
 			"cancelled": "Upload geannuleerd",
 			"tooLarge": "{{filename}} is groter dan de uploadlimiet van {{limit}}",
-			"forbidden": "Je hebt geen toestemming om hier bestanden te uploaden"
+			"forbidden": "Je hebt geen toestemming om hier bestanden te uploaden",
+			"connection": "De verbinding is verbroken"
 		},
 		"files": {
 			"download": "{{name}} downloaden"
@@ -2530,7 +2531,19 @@
 				"ai": "AI",
 				"wallboard": "Informatieschermen",
 				"locked_task": "Vergrendelde taken",
-				"asset": "Bedrijfsmiddelen en locaties"
+				"asset": "Bedrijfsmiddelen en locaties",
+				"cost": "Kosten",
+				"cost_rate": "Kostentarieven",
+				"expense": "Uitgaven",
+				"gauge": "Meetmiddelen",
+				"maintenance": "Onderhoud",
+				"quality_issue": "Afwijkingsrapporten",
+				"work_center": "Werkplekken",
+				"change_request": "Wijzigingsverzoeken",
+				"item": "Artikelen",
+				"item_cost": "Artikelkosten",
+				"item_method": "Productiemethoden",
+				"item_settings": "Artikelinstellingen"
 			},
 			"permissions": {
 				"project": {
@@ -2553,6 +2566,10 @@
 					"share": {
 						"label": "Delen",
 						"description": "Kan projecten delen"
+					},
+					"hold": {
+						"description": "Kan projecten in de wacht zetten en hervatten. Op een project in de wacht kan geen tijd worden geregistreerd.",
+						"label": "In de wacht"
 					}
 				},
 				"task": {
@@ -2823,6 +2840,154 @@
 					"delete": {
 						"label": "Bedrijfsmiddelen en locaties verwijderen",
 						"description": "Items uit het register verwijderen. Gekoppelde taken blijven; alleen de koppeling verdwijnt."
+					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "Kostentarieven toevoegen, wijzigen en beëindigen.",
+						"label": "Kostentarieven beheren"
+					},
+					"read": {
+						"description": "De uurtarieven van personen, rollen en werkplekken bekijken.",
+						"label": "Kostentarieven bekijken"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "Arbeids- en uitgavenkosten, budgetten en kostenrapporten bekijken.",
+						"label": "Kosten bekijken"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "Door anderen ingediende uitgaven goedkeuren, afwijzen en ongeldig maken.",
+						"label": "Uitgaven goedkeuren"
+					},
+					"create": {
+						"description": "Uitgaven indienen voor projecten en taken.",
+						"label": "Uitgaven indienen"
+					},
+					"read": {
+						"description": "Alle uitgaven in de werkruimte bekijken, niet alleen de eigen.",
+						"label": "Uitgaven bekijken"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "Meetmiddelen en hun kalibratiegeschiedenis bekijken.",
+						"label": "Meetmiddelen bekijken"
+					},
+					"update": {
+						"description": "Meetmiddelen instellen en kalibraties vastleggen.",
+						"label": "Meetmiddelen beheren"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "Onderhoudsverzoeken en -orders aanmaken.",
+						"label": "Onderhoud aanvragen"
+					},
+					"delete": {
+						"description": "Onderhoudsorders en -plannen verwijderen.",
+						"label": "Onderhoud verwijderen"
+					},
+					"read": {
+						"description": "Onderhoudsorders, -plannen en het scorebord bekijken.",
+						"label": "Onderhoud bekijken"
+					},
+					"update": {
+						"description": "Orders en plannen bijwerken en orders door hun stappen leiden.",
+						"label": "Aan onderhoud werken"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "Bestemmingen bepalen en afwijkingsrapporten sluiten en heropenen.",
+						"label": "Afwijkingsrapporten sluiten"
+					},
+					"create": {
+						"description": "Afwijkingsrapporten aanmaken, ook vanuit afgekeurde inspecties.",
+						"label": "Afwijkingsrapporten aanmaken"
+					},
+					"read": {
+						"description": "Afwijkingsrapporten (NCR's), hun regels en corrigerende maatregelen bekijken.",
+						"label": "Afwijkingsrapporten bekijken"
+					},
+					"update": {
+						"description": "Afwijkingsrapporten, hun regels, koppelingen en corrigerende maatregelen bewerken.",
+						"label": "Afwijkingsrapporten bewerken"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "Werkplekken en processen toevoegen, bewerken en importeren.",
+						"label": "Werkplekken beheren"
+					},
+					"read": {
+						"description": "Werkplekken, processen en storingstypen bekijken.",
+						"label": "Werkplekken bekijken"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "Een wijzigingsverzoek aanmaken. Het wordt een taak in het project Technische wijzigingen.",
+						"label": "Wijzigingsverzoeken aanmaken"
+					},
+					"read": {
+						"description": "Wijzigingsverzoeken bekijken, met hun betrokken artikelen, verschillen en impact.",
+						"label": "Wijzigingsverzoeken bekijken"
+					},
+					"release": {
+						"description": "Een goedgekeurd wijzigingsverzoek doorvoeren. Hiervoor is ook het recht nodig om productiemethoden vrij te geven.",
+						"label": "Wijzigingsverzoeken vrijgeven"
+					},
+					"update": {
+						"description": "Betrokken artikelen toevoegen, hun concepten bewerken, ter beoordeling indienen, annuleren en heropenen.",
+						"label": "Aan wijzigingsverzoeken werken"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "De kosten van een artikel handmatig instellen en de kostprijsberekening uitvoeren. Om kosten te zien is ook het recht nodig om kosten te bekijken.",
+						"label": "Artikelkosten instellen"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "Versies van productiemethoden, de uitgeklapte stuklijst en het gebruik van een artikel bekijken.",
+						"label": "Productiemethoden bekijken"
+					},
+					"release": {
+						"description": "Een methodeversie actief maken. De vorige actieve versie wordt gearchiveerd.",
+						"label": "Productiemethoden activeren"
+					},
+					"update": {
+						"description": "Conceptversies aanmaken en hun stuklijstregels, bewerkingen, stappen, gereedschappen en parameters bewerken.",
+						"label": "Conceptmethoden bewerken"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "Artikelcategorieën, categorieën voor wijzigingsverzoeken, vrijgavebeheer en nummering beheren.",
+						"label": "Artikelinstellingen beheren"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "Artikelen toevoegen, één voor één of uit een CSV-bestand.",
+						"label": "Artikelen toevoegen"
+					},
+					"delete": {
+						"description": "Conceptartikelen verwijderen die door geen enkele taak of productiemethode worden gebruikt.",
+						"label": "Artikelen verwijderen"
+					},
+					"read": {
+						"description": "Artikelen, hun revisies en categorieën en de aan taken gekoppelde artikelen bekijken.",
+						"label": "Artikelen bekijken"
+					},
+					"update": {
+						"description": "Artikelen bewerken, revisies maken en vrijgeven, en artikelen aan taken koppelen.",
+						"label": "Artikelen bewerken"
 					}
 				}
 			},
@@ -4142,7 +4307,29 @@
 				"sharedDeviceRevoked": "Heeft een gedeeld apparaat ingetrokken",
 				"sharedDeviceSettingsChanged": "Heeft de instellingen voor gedeelde apparaten gewijzigd",
 				"sharedDeviceUnlocked": "Heeft een gedeeld apparaat ontgrendeld",
-				"sharedDeviceLockedOut": "Te veel verkeerde pincodes op een gedeeld apparaat"
+				"sharedDeviceLockedOut": "Te veel verkeerde pincodes op een gedeeld apparaat",
+				"sharedDeviceOperatorCreated": "Heeft een operator toegevoegd",
+				"sharedDeviceOperatorDeactivated": "Heeft een operator gedeactiveerd",
+				"sharedDeviceOperatorPinReset": "Heeft een operator een nieuwe pincode gegeven",
+				"sharedDeviceOperatorReactivated": "Heeft een operator opnieuw geactiveerd",
+				"sharedDeviceOperatorRemoved": "Heeft een operator verwijderd",
+				"sharedDeviceOperatorUpdated": "Heeft een operator gewijzigd",
+				"costingExpenseApproved": "Heeft een uitgave goedgekeurd",
+				"costingExpenseRejected": "Heeft een uitgave afgewezen",
+				"costingExpenseVoided": "Heeft een uitgave ongeldig gemaakt",
+				"costingExported": "Heeft kosten geëxporteerd",
+				"costingRateCreated": "Heeft een kostentarief toegevoegd",
+				"costingRateDeleted": "Heeft een kostentarief verwijderd",
+				"costingRateUpdated": "Heeft een kostentarief gewijzigd",
+				"costingSettingsChanged": "Heeft de instellingen voor kostenbeheer gewijzigd",
+				"numberingSequenceUpdated": "Heeft een nummerreeks gewijzigd",
+				"projectHeld": "Heeft een project in de wacht gezet",
+				"projectResumed": "Heeft een project uit de wacht gehaald",
+				"recordListExported": "Heeft een recordlijst geëxporteerd",
+				"siteCreated": "Heeft een vestiging aangemaakt",
+				"siteDeleted": "Heeft een vestiging verwijderd",
+				"siteUpdated": "Heeft een vestiging gewijzigd",
+				"unitChanged": "Heeft de maateenheden gewijzigd"
 			},
 			"actor": {
 				"apiKey": "API-sleutel",
@@ -4169,7 +4356,12 @@
 				"codingAgent": "Codeeragents",
 				"a2a": "Externe agents (A2A)",
 				"automation": "Automatiseringen",
-				"sharedDevice": "Gedeelde apparaten"
+				"sharedDevice": "Gedeelde apparaten",
+				"costing": "Kostenbeheer",
+				"numbering": "Nummering",
+				"record": "App-records",
+				"site": "Vestigingen",
+				"unit": "Maateenheden"
 			},
 			"columns": {
 				"action": "Actie",
@@ -4232,7 +4424,17 @@
 				"agent": "Agent",
 				"agentRun": "Uitvoering van agent",
 				"task": "Taak",
-				"codingAgentProfile": "Codeeragentprofiel"
+				"codingAgentProfile": "Codeeragentprofiel",
+				"costRate": "Kostentarief",
+				"expense": "Uitgave",
+				"site": "Vestiging",
+				"floorOperator": "Operator",
+				"gauge": "Meetmiddel",
+				"inspectionRun": "Inspectie",
+				"maintenanceOrder": "Onderhoudsorder",
+				"module": "Module",
+				"qualityIssue": "Afwijkingsrapport",
+				"sharedDevice": "Gedeeld apparaat"
 			},
 			"title": "Auditlog"
 		},
@@ -4347,7 +4549,9 @@
 				"custom_field_changed": "een aangepast veld verandert",
 				"schedule": "volgens een schema",
 				"not_started_within": "een taak niet op tijd wordt gestart",
-				"approval_resolved": "over een goedkeuring is besloten"
+				"approval_resolved": "over een goedkeuring is besloten",
+				"inspection_failed": "een inspectie wordt afgekeurd",
+				"change_request_stage_changed": "een wijzigingsverzoek van fase verandert"
 			},
 			"conditions": {
 				"status": "Status",
@@ -4590,6 +4794,10 @@
 				"projectScheduleConditions": "Een schema dat één keer wordt uitgevoerd, heeft geen taak om te controleren, dus verwijder de voorwaarden.",
 				"thresholdField": "Kies een getalveld voor de drempel.",
 				"minutes": "Voer 1 tot 10080 minuten in."
+			},
+			"changeRequestStage": {
+				"any": "Elke fase",
+				"label": "Fase"
 			}
 		},
 		"continueInBrowser": {
@@ -4911,7 +5119,32 @@
 				"lockedOutHours_other": "Te veel verkeerde pincodes. Probeer het over {{count}} uur opnieuw.",
 				"twoFactor": "Je account vereist tweestapsverificatie. Stel die eerst in op je eigen apparaat.",
 				"generic": "Kon niet ontgrendelen. Probeer het opnieuw."
-			}
+			},
+			"everyone": "Iedereen",
+			"recent": "Laatst op dit apparaat"
+		},
+		"whoCan": {
+			"agent": "AI-agent",
+			"description": "Kies een permissie om te zien welke leden die hebben, en via welke rol.",
+			"doesNotGrant": "Geeft die niet",
+			"error": "Het rapport kon niet worden geladen.",
+			"grants": "Geeft die",
+			"loading": "Controleren wie deze permissie heeft…",
+			"members_one": "{{count}} lid heeft die",
+			"members_other": "{{count}} leden hebben die",
+			"nobody": "Niemand in deze werkruimte heeft deze permissie.",
+			"noMatch": "Geen permissie gevonden",
+			"note": "Binnen beperkte projecten kan een projectrol dit verder inperken. Instantiebeheerders hebben alle permissies en staan niet in de lijst.",
+			"permission": "Permissie",
+			"projectsOnly": "Alleen in projecten waaraan ze zijn toegevoegd",
+			"prompt": "Kies een permissie om te zien wie die heeft.",
+			"retry": "Opnieuw proberen",
+			"roleMembers_one": "{{count}} lid",
+			"roleMembers_other": "{{count}} leden",
+			"roles": "Rollen",
+			"search": "Permissies zoeken",
+			"title": "Wie mag wat",
+			"via": "Via de rol {{role}}"
 		}
 	},
 	"navigation": {
@@ -4984,7 +5217,8 @@
 			"removeScope": "Overal zoeken",
 			"scope": "In",
 			"newBlankProject": "Nieuw leeg project",
-			"newProjectFromTemplate": "Nieuw project op basis van sjabloon…"
+			"newProjectFromTemplate": "Nieuw project op basis van sjabloon…",
+			"goToModule": "Ga naar {{name}}"
 		},
 		"notifications": "Meldingen",
 		"sidebar": {
@@ -5186,7 +5420,11 @@
 			"whatsNew": "Wat is er nieuw",
 			"sourceCode": "Broncode",
 			"workspaceAnalytics": "Werkruimte",
-			"moreTabs": "Meer tabbladen"
+			"moreTabs": "Meer tabbladen",
+			"maintenance": "Onderhoud",
+			"glossary": "Begrippenlijst",
+			"moduleIntrosShown": "Module-introducties worden weer getoond.",
+			"showModuleIntros": "Module-introducties weer tonen"
 		},
 		"focus": {
 			"menuLabel": "Meldingen pauzeren",
@@ -5335,6 +5573,14 @@
 				"contentApproved": "Je goedkeuringsverzoek voor {{taskTitle}} is goedgekeurd",
 				"contentRejected": "Je goedkeuringsverzoek voor {{taskTitle}} is afgewezen",
 				"contentChangesRequested": "Er zijn wijzigingen gevraagd voor {{taskTitle}}"
+			},
+			"gauge_due": {
+				"content": "Leg de kalibratie vast om het meetmiddel te blijven gebruiken.",
+				"title": "Kalibratie nodig: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast.",
+				"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"reminderLeadTime": {
@@ -5480,7 +5726,9 @@
 				"task_approval_requested": "vroeg om je goedkeuring",
 				"task_approval_approved": "keurde je verzoek goed",
 				"task_approval_rejected": "wees je verzoek af",
-				"task_approval_changes_requested": "vroeg om wijzigingen"
+				"task_approval_changes_requested": "vroeg om wijzigingen",
+				"gauge_due": "moet worden gekalibreerd",
+				"gauge_failed": "is bij de kalibratie afgekeurd"
 			},
 			"viewing": {
 				"archived": "Gearchiveerde meldingen worden getoond",
@@ -14877,7 +15125,21 @@
 			"discardDescription": "De antwoorden worden verwijderd. Foto's blijven bij de bijlagen van de taak.",
 			"discardError": "Kon de inspectie niet weggooien.",
 			"notFound": "Deze inspectie bestaat niet of je kunt hem niet zien.",
-			"loadError": "Kon de inspectie niet laden."
+			"loadError": "Kon de inspectie niet laden.",
+			"gauge": "Meetmiddel",
+			"gaugeFailed": "Dit meetmiddel is bij de laatste kalibratie afgekeurd.",
+			"gaugeNone": "Geen meetmiddel gekozen",
+			"gaugeOverdue": "De kalibratie van dit meetmiddel is achterstallig.",
+			"gaugePending": "Dit meetmiddel is nooit gekalibreerd.",
+			"gaugeRetired": "Dit meetmiddel is afgevoerd. Kies een ander.",
+			"gaugeUnknown": "een meetmiddel dat je niet kunt zien",
+			"gaugeUsed": "Gemeten met {{gauge}}",
+			"limitTolerance": "Nominaal {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), toegestaan {{min}} tot {{max}}",
+			"ncrError": "Kon het afwijkingsrapport niet openen.",
+			"ncrExisting": "Bij deze inspectie hoort al {{number}}.",
+			"ncrOpened": "{{number}} geopend.",
+			"openNcr": "Een afwijkingsrapport openen",
+			"openNcrHint": "De afgekeurde punten komen in een afwijkingsrapport dat aan deze inspectie is gekoppeld."
 		},
 		"signOff": {
 			"title": "Aftekenen",
@@ -15008,7 +15270,15 @@
 			"errorName": "Geef de checklist een naam.",
 			"errorNoItems": "Voeg minstens één punt toe.",
 			"errorLabel": "Elk punt heeft een controle nodig.",
-			"errorLimits": "De laagst toegestane waarde ligt boven de hoogste."
+			"errorLimits": "De laagst toegestane waarde ligt boven de hoogste.",
+			"errorTolerance": "Een nominale waarde heeft een plus- of een mintolerantie nodig.",
+			"errorToleranceSign": "Voer toleranties in als positieve getallen.",
+			"limits": "Toegestane waarden opgeven als",
+			"limitsRange": "Laagste en hoogste waarde",
+			"limitsTolerance": "Nominaal met tolerantie",
+			"nominal": "Nominaal",
+			"tolMinus": "Mintolerantie (−)",
+			"tolPlus": "Plustolerantie (+)"
 		}
 	},
 	"projectUpdates": {
@@ -25138,7 +25408,8 @@
 			"doneTasks_other": "{{count}} afgeronde taken",
 			"noDoneTasks": "Geen afgeronde taken.",
 			"deleteTitle": "{{name}} verwijderen?",
-			"deleteDescription": "Taken verliezen hun koppeling ermee en items erin gaan naar het hoogste niveau. De taken zelf blijven bewaard."
+			"deleteDescription": "Taken verliezen hun koppeling ermee en items erin gaan naar het hoogste niveau. De taken zelf blijven bewaard.",
+			"registerNoteMaintenance": "Dit is een registeritem. Het onderhoud ervan staat in Onderhoud."
 		},
 		"picker": {
 			"rowLabel": "Bedrijfsmiddelen",
@@ -25173,7 +25444,9 @@
 		},
 		"group": {
 			"none": "Geen bedrijfsmiddel"
-		}
+		},
+		"openMaintenance": "Onderhoud openen",
+		"subtitleMaintenance": "Een register van de machines, voertuigen en plekken waar je taken naar verwijzen. Plan en registreer het onderhoud ervan in Onderhoud."
 	},
 	"offline": {
 		"indicator": {
@@ -25249,6 +25522,3538 @@
 			"body_other": "{{count}} offline gemaakte wijzigingen hebben de server niet bereikt. Uitloggen verwijdert ze van dit apparaat.",
 			"cancel": "Ingelogd blijven",
 			"confirm": "Uitloggen en verwijderen"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "Heeft een module uitgeschakeld",
+			"appEnabled": "Heeft een module ingeschakeld",
+			"appSettingsChanged": "Heeft de instellingen van een module gewijzigd"
+		},
+		"costing": {
+			"description": "Zie wat werk kost: arbeidstarieven, budgetten en uitgaven per project.",
+			"name": "Kostenbeheer",
+			"preview": {
+				"budget": "Geef projecten een budget en volg de werkelijke kosten ertegenover.",
+				"expenses": "Leg uitgaven vast bij het werk waar ze bij horen.",
+				"rates": "Stel arbeidstarieven in per persoon of rol en bereken de kosten van geregistreerde tijd."
+			}
+		},
+		"gate": {
+			"errorDescription": "We konden niet controleren of deze app is ingeschakeld. Probeer het zo opnieuw.",
+			"errorTitle": "Deze app kon niet worden geladen",
+			"loading": "App laden…",
+			"notAvailable": "Deze app is in deze versie nog niet beschikbaar.",
+			"offTitle": "{{app}} is uitgeschakeld",
+			"requiresFirst": "Schakel eerst {{apps}} in.",
+			"retry": "Opnieuw proberen",
+			"turnOn": "Inschakelen",
+			"whatYouGet": "Wat je krijgt",
+			"askAdmin": "Vraag een werkruimtebeheerder om het in te schakelen via Zijbalk aanpassen.",
+			"dataKept": "Als je een module uitschakelt, wordt die verborgen, maar de gegevens blijven bewaard. Schakel de module weer in om verder te gaan waar je gebleven was."
+		},
+		"inventory": {
+			"description": "Voorraadniveaus per vestiging en opslaglocatie, met elke beweging vastgelegd.",
+			"name": "Voorraad"
+		},
+		"items": {
+			"description": "Eén lijst van de onderdelen, materialen en producten die je maakt, inkoopt of verkoopt.",
+			"name": "Artikelen"
+		},
+		"lots": {
+			"description": "Partijen en serienummers traceren van ontvangst tot verzending.",
+			"name": "Partijen en serienummers"
+		},
+		"maintenance": {
+			"description": "Houd machines draaiende met werkorders en preventief onderhoud.",
+			"name": "Onderhoud",
+			"preview": {
+				"orders": "Maak onderhoudsorders aan voor storingen en volg ze tot ze klaar zijn.",
+				"preventive": "Plan preventief onderhoud op datum.",
+				"workCenters": "Groepeer machines in werkplekken en zie hun toestand in één oogopslag."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "Vaardigheden, trainingen en certificaten van de mensen die het werk doen.",
+			"name": "Personeel"
+		},
+		"production": {
+			"description": "Werkorders op de werkvloer plannen en uitvoeren.",
+			"name": "Productie"
+		},
+		"purchasing": {
+			"description": "Bestellen bij leveranciers en ontvangen wat binnenkomt.",
+			"name": "Inkoop"
+		},
+		"quality": {
+			"description": "Kwaliteitsproblemen vastleggen, corrigerende maatregelen opvolgen en meetmiddelen gekalibreerd houden.",
+			"name": "Kwaliteit",
+			"preview": {
+				"actions": "Plan corrigerende en preventieve maatregelen en controleer of ze gewerkt hebben.",
+				"gauges": "Volg de kalibratie van meetmiddelen in het register, met vervaldatums.",
+				"issues": "Leg kwaliteitsproblemen vast met een ernst, een oorzaak en het werk dat ze raken."
+			}
+		},
+		"sales": {
+			"description": "Offertes en verkooporders voor je klanten.",
+			"name": "Verkoop"
+		},
+		"scheduling": {
+			"description": "Productie plannen tegen capaciteit, met een tijdlijn per werkplek.",
+			"name": "Planning"
+		},
+		"service": {
+			"description": "Serviceverzoeken afhandelen voor apparatuur op locaties van klanten.",
+			"name": "Service"
+		},
+		"settings": {
+			"cancel": "Annuleren",
+			"emptyDescription": "Deze versie biedt geen optionele apps.",
+			"loadError": "De apps konden niet worden geladen.",
+			"off": "Uit",
+			"offConfirmDescription": "Hij verdwijnt voor iedereen in deze werkruimte en de pagina's weigeren toegang. Er wordt niets verwijderd: schakel hem weer in en alles is er nog.",
+			"offConfirmTitle": "{{app}} uitschakelen?",
+			"on": "Aan",
+			"requiresFirst": "Schakel eerst {{apps}} in.",
+			"turnOff": "Uitschakelen",
+			"inUse": "Deze module kan nu niet worden uitgeschakeld",
+			"readOnly": "Alleen werkruimtebeheerders kunnen dit wijzigen.",
+			"requiredBy": "Schakel eerst {{apps}} uit; dat heeft deze module nodig.",
+			"switchFailed": "De module kon niet worden omgeschakeld. Probeer het opnieuw.",
+			"turnedOff": "Module uitgeschakeld",
+			"turnedOn": "Module ingeschakeld"
+		},
+		"sites": {
+			"add": "Vestiging toevoegen",
+			"addTitle": "Een vestiging toevoegen",
+			"archiveAria": "{{name}} archiveren",
+			"archived": "Vestiging gearchiveerd",
+			"archivedBadge": "Gearchiveerd",
+			"code": "Code",
+			"created": "Vestiging toegevoegd",
+			"delete": "Verwijderen",
+			"deleteAria": "{{name}} verwijderen",
+			"deleted": "Vestiging verwijderd",
+			"deleteDescription": "Een vestiging waar records nog naar verwijzen kan niet worden verwijderd; archiveer hem in plaats daarvan.",
+			"deleteFailed": "De vestiging kon niet worden verwijderd. Probeer het opnieuw.",
+			"deleteTitle": "{{name}} verwijderen?",
+			"description": "De fabrieken, magazijnen en kantoren waar gewerkt wordt. Apps gebruiken vestigingen om aan te geven waar iets is.",
+			"editAria": "{{name}} bewerken",
+			"editTitle": "Vestiging bewerken",
+			"emptyDescription": "Voeg je eerste fabriek, magazijn of kantoor toe.",
+			"emptyTitle": "Nog geen vestigingen",
+			"formDescription": "Een korte code en een naam. De tijdzone bepaalt wanneer de dag van de vestiging begint.",
+			"inUse": "Records gebruiken deze vestiging nog. Archiveer hem in plaats daarvan.",
+			"invalid": "Controleer de code, de tijdzone en de locatie.",
+			"listDescription": "Archiveer een vestiging die je niet meer gebruikt; records die ernaar verwijzen behouden hem.",
+			"listTitle": "Vestigingen",
+			"loadError": "De vestigingen konden niet worden geladen.",
+			"location": "Locatie in het register",
+			"locationHint": "Optioneel. Koppelt de vestiging aan een locatie op het hoogste niveau.",
+			"name": "Naam",
+			"noDetails": "Geen tijdzone of locatie",
+			"noLocation": "Geen locatie",
+			"readOnly": "Alleen werkruimtebeheerders kunnen vestigingen wijzigen.",
+			"restoreAria": "{{name}} herstellen",
+			"restored": "Vestiging hersteld",
+			"save": "Opslaan",
+			"saved": "Vestiging opgeslagen",
+			"saveFailed": "De vestiging kon niet worden opgeslagen. Probeer het opnieuw.",
+			"showArchived": "Gearchiveerde tonen",
+			"taken": "Een andere vestiging gebruikt deze code of locatie al.",
+			"timezone": "Tijdzone",
+			"timezonePlaceholder": "Bijvoorbeeld Europe/Amsterdam",
+			"title": "Vestigingen",
+			"unknownLocation": "Een locatie die je niet kunt zien"
+		},
+		"units": {
+			"activeAria": "{{unit}} gebruiken",
+			"add": "Eenheid toevoegen",
+			"addConversion": "Omrekening toevoegen",
+			"addConversionTitle": "Een omrekening toevoegen",
+			"addTitle": "Een eenheid toevoegen",
+			"code": "Code",
+			"conversionFormDescription": "Hoeveel van de tweede eenheid er in één van de eerste gaan.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "Omrekeningen werken in beide richtingen en lopen door via eenheden die hetzelfde meten.",
+			"conversionsEmpty": "Nog geen omrekeningen",
+			"conversionsTitle": "Omrekeningen",
+			"created": "Eenheid toegevoegd",
+			"custom": "Eigen",
+			"decimals": "Decimalen",
+			"decimalsHint": "Van 0 tot 6.",
+			"decimalsValue_one": "{{count}} decimaal",
+			"decimalsValue_other": "{{count}} decimalen",
+			"delete": "Verwijderen",
+			"deleteAria": "{{unit}} verwijderen",
+			"deleteConversionAria": "{{conversion}} verwijderen",
+			"deleteConversionDescription": "Al vastgelegde hoeveelheden behouden hun waarden.",
+			"deleteConversionTitle": "{{conversion}} verwijderen?",
+			"deleted": "Verwijderd",
+			"deleteFailed": "Het kon niet worden verwijderd. Probeer het opnieuw.",
+			"deleteUnitDescription": "De omrekeningen worden ook verwijderd. Een eenheid die records nog gebruiken kan niet worden verwijderd; schakel hem in plaats daarvan uit.",
+			"deleteUnitTitle": "{{unit}} verwijderen?",
+			"description": "De eenheden waarin hoeveelheden worden geteld, en hoe ze worden omgerekend. Hoeveelheden hebben maximaal zes decimalen.",
+			"dimension": {
+				"area": "Oppervlakte",
+				"count": "Aantal",
+				"length": "Lengte",
+				"mass": "Massa",
+				"time": "Tijd",
+				"volume": "Volume"
+			},
+			"dimensionLabel": "Meet",
+			"editAria": "{{unit}} bewerken",
+			"editConversionAria": "{{conversion}} bewerken",
+			"editConversionTitle": "Omrekening bewerken",
+			"editTitle": "Eenheid bewerken",
+			"emptyTitle": "Nog geen eenheden",
+			"factor": "Factor",
+			"factorHint": "Een getal groter dan nul, met maximaal 12 decimalen.",
+			"formDescription": "Een korte code, een naam, wat hij meet en hoeveel decimalen hij toestaat.",
+			"from": "Van",
+			"imperial": "Imperiaal",
+			"inUse": "Records gebruiken deze eenheid nog. Schakel hem in plaats daarvan uit.",
+			"invalid": "Controleer de waarden: omrekeningen hebben twee eenheden nodig die hetzelfde meten en een factor groter dan nul.",
+			"listDescription": "Uitgeschakelde eenheden zijn verborgen in keuzelijsten; records die ze gebruiken behouden ze.",
+			"listTitle": "Eenheden",
+			"loadError": "De eenheden konden niet worden geladen.",
+			"metric": "Metrisch",
+			"mixed": "Gemengd",
+			"name": "Naam",
+			"pickUnit": "Kies een eenheid",
+			"readOnly": "Alleen werkruimtebeheerders kunnen eenheden wijzigen.",
+			"save": "Opslaan",
+			"saved": "Opgeslagen",
+			"saveFailed": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+			"standard": {
+				"box": "Doos",
+				"centimetre": "Centimeter",
+				"cubicFoot": "Kubieke voet",
+				"cubicMetre": "Kubieke meter",
+				"day": "Dag",
+				"dozen": "Dozijn",
+				"each": "Stuk",
+				"foot": "Voet",
+				"gallon": "Gallon (VS)",
+				"gram": "Gram",
+				"hour": "Uur",
+				"inch": "Inch",
+				"kilogram": "Kilogram",
+				"kilometre": "Kilometer",
+				"litre": "Liter",
+				"metre": "Meter",
+				"millilitre": "Milliliter",
+				"millimetre": "Millimeter",
+				"minute": "Minuut",
+				"ounce": "Ons (VS)",
+				"pair": "Paar",
+				"pound": "Pond (VS)",
+				"roll": "Rol",
+				"second": "Seconde",
+				"set": "Set",
+				"squareFoot": "Vierkante voet",
+				"squareMetre": "Vierkante meter",
+				"tonne": "Ton",
+				"yard": "Yard"
+			},
+			"systemChanged": "Maatsysteem gewijzigd",
+			"systemDescription": "Schakelt de metrische of imperiale standaardeenheden in. Aantal en tijd blijven ingeschakeld, en je eigen eenheden veranderen niet.",
+			"systemLabel": "Standaardeenheden",
+			"systemTitle": "Maatsysteem",
+			"taken": "Die code of omrekening bestaat al.",
+			"title": "Eenheden",
+			"to": "Naar"
+		},
+		"modules": {
+			"askAdmin": "Vraag een beheerder om dit in te schakelen.",
+			"description": "Modules voegen hele onderdelen, zoals Kwaliteit of Onderhoud, toe aan de zijbalk van iedereen die ze mag gebruiken. Je kunt er toch een verbergen in je eigen zijbalk.",
+			"settings": "Instellingen",
+			"settingsDescription": "Deze opties gelden voor iedereen in deze werkruimte.",
+			"settingsTitle": "Instellingen voor {{app}}",
+			"title": "Modules",
+			"turnOn": "Inschakelen voor de werkruimte"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "Factureerbaar",
+			"value": "Factureerbare waarde"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "Voer een bedrag in voor {{kind}}, zoals 1250.00.",
+			"description": "Stel een totaal in en, als je wilt, één per kostensoort. Laat een veld leeg om het te wissen.",
+			"edit": "Budget bewerken",
+			"hours": "Urenbudget",
+			"hoursInvalid": "Voer de uren in als getal, zoals 120.",
+			"meterLabel": "Budget verbruikt",
+			"none": "Geen budget",
+			"over": "{{percent}}% (boven budget)",
+			"overText": "Boven budget: {{percent}} procent van het budget verbruikt",
+			"save": "Budget opslaan",
+			"saved": "Budget opgeslagen",
+			"saveError": "Het budget kon niet worden opgeslagen",
+			"title": "Projectbudget",
+			"total": "Totaal",
+			"used": "{{percent}}% verbruikt",
+			"usedText": "{{percent}} procent van het budget verbruikt"
+		},
+		"expenseForm": {
+			"amount": "Bedrag ({{currency}})",
+			"amountInvalid": "Voer een bedrag groter dan nul in, zoals 42.50.",
+			"date": "Datum",
+			"description": "De uitgave wacht op goedkeuring en telt daarna op haar datum mee in de projectkosten.",
+			"error": "De uitgave kon niet worden ingediend",
+			"kind": "Soort",
+			"project": "Project",
+			"projectPlaceholder": "Kies een project",
+			"projectRequired": "Kies een project.",
+			"submit": "Uitgave indienen",
+			"submitted": "Uitgave ingediend",
+			"title": "Uitgave toevoegen",
+			"what": "Waar was het voor?",
+			"whatPlaceholder": "bijv. Vervangende lagers"
+		},
+		"expenses": {
+			"add": "Uitgave toevoegen",
+			"allStatuses": "Alle statussen",
+			"approve": "Goedkeuren",
+			"approved": "Uitgave goedgekeurd en toegevoegd aan de projectkosten",
+			"decideError": "De uitgave kon niet worden bijgewerkt",
+			"emptyDescription": "Uitgaven die op projecten zijn ingediend, verschijnen hier.",
+			"emptyFiltered": "Geen uitgaven voldoen aan dit filter.",
+			"emptyTitle": "Geen uitgaven",
+			"everyone": "Iedereen",
+			"listLabel": "Uitgaven",
+			"mine": "Van mij",
+			"note": "Notitie (optioneel)",
+			"noteShown": "Notitie: {{note}}",
+			"reject": "Afwijzen",
+			"rejectDescription": "De uitgave wordt niet toegevoegd aan de projectkosten. Degene die haar heeft ingediend, ziet je notitie.",
+			"rejected": "Uitgave afgewezen",
+			"rejectTitle": "\"{{description}}\" afwijzen?",
+			"scope": "Wiens uitgaven",
+			"statusFilter": "Filteren op status",
+			"void": "Ongeldig maken",
+			"voidDescription": "Een tegenboeking haalt de uitgave weer uit de projectkosten. De oorspronkelijke regel blijft in het kostenjournaal staan.",
+			"voided": "Uitgave ongeldig gemaakt. Er is een tegenboeking aan de projectkosten toegevoegd.",
+			"voidTitle": "\"{{description}}\" ongeldig maken?",
+			"withdraw": "Intrekken",
+			"withdrawn": "Uitgave ingetrokken"
+		},
+		"expenseStatus": {
+			"approved": "Goedgekeurd",
+			"rejected": "Afgewezen",
+			"submitted": "Wachtend",
+			"voided": "Ongeldig gemaakt",
+			"withdrawn": "Ingetrokken"
+		},
+		"exports": {
+			"advanceLock": "Geëxporteerde kosten vergrendelen",
+			"detail": "Detail (één regel per kostenpost)",
+			"done": "Export gedownload",
+			"emptyDescription": "Exports die je uitvoert, verschijnen hier, met wie ze heeft uitgevoerd.",
+			"emptyTitle": "Nog geen exports",
+			"error": "De kosten konden niet worden geëxporteerd",
+			"format": "Formaat",
+			"from": "Van",
+			"history": "Eerdere exports",
+			"historyLabel": "Eerdere exports",
+			"locked": "vergrendeld tot {{date}}",
+			"lockHint": "Vergrendelen zet de afsluitdatum op het einde van de periode, zodat geëxporteerde kosten niet meer veranderen.",
+			"lockHintCurrent": "Kosten zijn vergrendeld tot {{date}}. Vergrendelen verschuift dat naar het einde van de periode.",
+			"range": "{{from}} tot {{to}}",
+			"rangeInvalid": "Het einde van de periode kan niet vóór het begin liggen.",
+			"rows_one": "{{count}} regel",
+			"rows_other": "{{count}} regels",
+			"run": "CSV exporteren",
+			"summary": "Samenvatting (per dag en soort)",
+			"to": "Tot",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "Voormalig lid",
+		"hold": {
+			"badge": "In de wacht",
+			"banner": "In de wacht sinds {{date}}.",
+			"description": "Op een project in de wacht kan geen nieuwe tijd worden geregistreerd. Al het andere blijft werken.",
+			"error": "De wachtstatus kon niet worden gewijzigd",
+			"held": "Project in de wacht gezet",
+			"hold": "In de wacht zetten",
+			"isHeld": "In de wacht sinds {{date}}",
+			"notHeld": "Het werk gaat door",
+			"noTime": "Er kan geen nieuwe tijd op worden geregistreerd.",
+			"noTimeAfter": "Zolang het in de wacht staat, worden nieuwe timers en tijd die na het in de wacht zetten eindigt geweigerd.",
+			"reasonPlaceholder": "Waarom stopt het werk? (optioneel)",
+			"reasonShown": "Reden: {{reason}}",
+			"resume": "Hervatten",
+			"resumed": "Project hervat",
+			"timeRefused": "Dit project staat in de wacht, dus er kan geen nieuwe tijd op worden geregistreerd.",
+			"title": "In de wacht",
+			"confirmDescription": "Zolang het in de wacht staat, kan er geen nieuwe tijd op het project worden geregistreerd: timers kunnen niet starten en tijd die na nu eindigt, wordt geweigerd. Taken, opmerkingen en al het andere blijven werken. Je kunt het op elk moment hervatten.",
+			"confirmTitle": "{{name}} in de wacht zetten?",
+			"reasonOptional": "Reden (optioneel)"
+		},
+		"kinds": {
+			"expense": "Uitgave",
+			"labour": "Arbeid",
+			"material": "Materiaal"
+		},
+		"ledger": {
+			"emptyDescription": "Gewaardeerde tijd en goedgekeurde uitgaven verschijnen hier.",
+			"emptyTitle": "Nog geen kosten",
+			"hint": "Regels worden nooit bewerkt. Een correctie voegt een tegenboeking en een nieuwe regel toe, zodat de geschiedenis volledig blijft.",
+			"hours": "{{hours}} u",
+			"next": "Volgende",
+			"page": "{{from}}–{{to}} van {{total}}",
+			"previous": "Vorige",
+			"reversal": "Tegenboeking",
+			"reversed": "Tegengeboekt",
+			"title": "Kostenjournaal"
+		},
+		"lock": {
+			"timeRefused": "Die dag is vergrendeld voor kostenberekening, dus de tijd ervan kan niet veranderen."
+		},
+		"lockWarnings": {
+			"pendingExpenses_one": "{{count}} uitgave met een datum op of vóór {{date}} wacht nog op een besluit. Na vergrendelen kan ze alleen nog worden afgewezen of ingetrokken.",
+			"pendingExpenses_other": "{{count}} uitgaven met een datum op of vóór {{date}} wachten nog op een besluit. Na vergrendelen kunnen ze alleen nog worden afgewezen of ingetrokken.",
+			"runningTimers_one": "{{count}} timer die op of vóór {{date}} is gestart, loopt nog. Als hij stopt, blijft de tijd bewaard maar krijgt hij geen kosten.",
+			"runningTimers_other": "{{count}} timers die op of vóór {{date}} zijn gestart, lopen nog. Als ze stoppen, blijft de tijd bewaard maar krijgt die geen kosten."
+		},
+		"noAccess": {
+			"description": "Je rol omvat geen kosten. Vraag een werkruimtebeheerder als je ze nodig hebt.",
+			"title": "Geen toegang tot kosten"
+		},
+		"project": {
+			"actual": "Werkelijk",
+			"back": "Terug naar Kostenbeheer",
+			"billable": "Factureerbaar",
+			"budget": "Budget",
+			"byKind": "Per soort",
+			"byMonth": "Per maand",
+			"byPerson": "Per persoon",
+			"byTask": "Per taak",
+			"hours": "Uren",
+			"kind": "Soort",
+			"month": "Maand",
+			"noTask": "Geen taak",
+			"nothingYet": "Nog niets.",
+			"overview": "Budget en werkelijk",
+			"person": "Persoon",
+			"task": "Taak",
+			"title": "Kosten: {{name}}",
+			"unavailableDescription": "Dit project bestaat niet of je kunt de kosten ervan niet zien.",
+			"unavailableTitle": "Project niet beschikbaar",
+			"unpriced": "{{hours}} uur geregistreerde tijd heeft geen kosten: geregistreerd terwijl Kostenbeheer uit stond, zonder geldend tarief, of gestopt op een vergrendelde dag.",
+			"hiddenTask": "Een taak in een project dat je niet kunt zien",
+			"hoursOfBudget": "{{hours}} u van {{budget}} u",
+			"priceTime": "Deze tijd waarderen",
+			"priceTimeDone": "Tijd gewaardeerd",
+			"priceTimeError": "De tijd kon niet worden gewaardeerd. Probeer het opnieuw.",
+			"priceTimeNone": "Er kon geen tijd worden gewaardeerd. Voeg een tarief toe dat die dagen dekt, of zet de afsluitdatum terug naar een eerdere dag."
+		},
+		"projects": {
+			"actual": "Werkelijk",
+			"billable": "Factureerbaar",
+			"budget": "Budget",
+			"caption": "Projecten met hun budget en werkelijke kosten",
+			"emptyDescription": "Projecten die je kunt zien, verschijnen hier met hun kosten.",
+			"emptyTitle": "Nog geen projecten",
+			"project": "Project",
+			"used": "Verbruikt"
+		},
+		"rateForm": {
+			"add": "Tarief toevoegen",
+			"added": "Tarief toegevoegd",
+			"addTitle": "Tarief toevoegen",
+			"amount": "Per uur ({{currency}})",
+			"amountInvalid": "Voer een uurbedrag in, zoals 45.00.",
+			"appliesTo": "Geldt voor",
+			"choose": "Kiezen…",
+			"description": "Een uurtarief dat geldt vanaf de startdatum. Voeg een nieuw tarief toe als het verandert; eerder werk houdt het tarief van zijn eigen dag.",
+			"editTitle": "Tarief bewerken",
+			"endBeforeStart": "Het einde kan niet vóór het begin liggen.",
+			"error": "Het tarief kon niet worden opgeslagen",
+			"from": "Vanaf",
+			"kind": "Tarief",
+			"note": "Notitie (optioneel)",
+			"person": "Persoon",
+			"role": "Rol",
+			"save": "Opslaan",
+			"saved": "Tarief opgeslagen",
+			"subjectRequired": "Kies voor wie het tarief geldt.",
+			"to": "Tot (optioneel)",
+			"usedHint": "Met dit tarief is al werk gewaardeerd, dus bedrag en begin blijven zoals ze zijn. Je kunt een einddatum instellen: dan neemt een nieuwer tarief het over."
+		},
+		"rateKinds": {
+			"bill": "Factuurtarief",
+			"labour": "Kostentarief",
+			"machine": "Machinetarief",
+			"overhead": "Overheadtarief"
+		},
+		"rates": {
+			"add": "Tarief toevoegen",
+			"delete": "Tarief voor {{name}} verwijderen",
+			"deleted": "Tarief verwijderd",
+			"deleteDescription": "Alleen tarieven waarmee nog geen werk is gewaardeerd, kunnen worden verwijderd.",
+			"deleteError": "Het tarief kon niet worden verwijderd",
+			"deleteTitle": "Dit tarief verwijderen?",
+			"edit": "Tarief voor {{name}} bewerken",
+			"emptyDescription": "Voeg een standaard voor de werkruimte toe of een tarief per rol of persoon. Geregistreerde tijd krijgt vanaf dan kosten.",
+			"emptyTitle": "Nog geen tarieven",
+			"from": "Vanaf {{from}}",
+			"listLabel": "Tarieven",
+			"perHour": "{{amount}} / u",
+			"precedence": "Tijd wordt gewaardeerd tegen het tarief dat gold op de dag van het werk: het tarief van de persoon, anders dat van diens rol, anders de standaard van de werkruimte.",
+			"range": "{{from}} tot {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "In gebruik"
+		},
+		"rateSubjects": {
+			"default": "Standaard van de werkruimte",
+			"member": "Persoon",
+			"role": "Rol",
+			"workCenter": "Werkplek"
+		},
+		"settings": {
+			"currency": "Valuta",
+			"currencyHint": "Een code van drie letters, zoals USD of EUR. Die kan niet meer veranderen zodra er kosten zijn vastgelegd.",
+			"currencyLocked": "Kosten zijn in deze valuta vastgelegd, dus die kan niet veranderen.",
+			"defaultBillable": "Nieuwe tijd is factureerbaar",
+			"defaultBillableHint": "Mensen kunnen dit per registratie nog wijzigen.",
+			"description": "De valuta waarin kosten worden bijgehouden, of nieuwe tijd factureerbaar is, en de afsluitdatum.",
+			"lockClear": "Wissen",
+			"lockCleared": "Afsluitdatum gewist",
+			"lockDate": "Afsluitdatum",
+			"lockDateCurrent": "Kosten met een datum tot en met {{date}} zijn vergrendeld.",
+			"lockDateHint": "Tijd en uitgaven op of vóór de afsluitdatum kunnen niet meer veranderen. Timers kunnen nog wel worden gestopt.",
+			"lockDateNone": "Geen afsluitdatum: kosten op elke dag kunnen veranderen.",
+			"lockPreview_one": "{{count}} kostenregel tot en met {{date}} wordt vergrendeld.",
+			"lockPreview_other": "{{count}} kostenregels tot en met {{date}} worden vergrendeld.",
+			"lockSave": "Afsluitdatum instellen",
+			"lockSaved": "Kosten zijn vergrendeld tot en met {{date}}",
+			"save": "Opslaan",
+			"saved": "Instellingen van Kostenbeheer opgeslagen",
+			"saveError": "De instellingen van Kostenbeheer konden niet worden opgeslagen",
+			"title": "Kostenbeheer",
+			"turnOnFirst": "Schakel Kostenbeheer in om de instellingen te wijzigen."
+		},
+		"states": {
+			"loadError": "Dit kon niet worden geladen.",
+			"loading": "Kosten laden",
+			"loadingShort": "…",
+			"retry": "Opnieuw proberen"
+		},
+		"tabs": {
+			"expenses": "Uitgaven",
+			"exports": "Exports",
+			"projects": "Projecten",
+			"rates": "Tarieven",
+			"label": "Onderdelen van kostenbeheer",
+			"settings": "Instellingen"
+		},
+		"task": {
+			"aria": "Kosten: {{total}}",
+			"hours": "Uren",
+			"label": "Kosten",
+			"ownAndSubtasks_one": "{{own}} op deze taak, de rest op {{count}} subtaak.",
+			"ownAndSubtasks_other": "{{own}} op deze taak, de rest op {{count}} subtaken.",
+			"unavailable": "Niet beschikbaar"
+		},
+		"title": "Kostenbeheer"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "Deactiveren",
+			"edit": "Bewerken",
+			"newPin": "Nieuwe pincode",
+			"newPinFor": "{{name}} een nieuwe pincode geven",
+			"reactivate": "Opnieuw activeren",
+			"remove": "Verwijderen"
+		},
+		"dialog": {
+			"add": "Operator toevoegen",
+			"addDescription": "Ze krijgen een pincode voor de gedeelde apparaten van deze werkruimte. Geen e-mailadres, wachtwoord of andere aanmelding.",
+			"addTitle": "Een operator toevoegen",
+			"badge": "Badgecode (optioneel)",
+			"badgeHint": "Door de badge te scannen wordt de operator gekozen op het vergrendelscherm. De pincode blijft nodig.",
+			"badgePlaceholder": "Scan of typ de badgecode",
+			"badgeReplacePlaceholder": "Scan of typ een nieuwe badgecode",
+			"badgeTaken": "Iemand in deze werkruimte heeft deze badge al.",
+			"editDescription": "Wijzig de naam, rol of badge. De pincode blijft hetzelfde.",
+			"editTitle": "Operator bewerken",
+			"forgetBadge": "Badge vergeten",
+			"name": "Naam",
+			"namePlaceholder": "Naam zoals die op het vergrendelscherm staat",
+			"nameTaken": "Iemand in deze werkruimte heeft deze naam al.",
+			"role": "Rol",
+			"roleHint": "Een gedeeld apparaat beperkt elke rol tot routinewerk. Operators kunnen geen eigenaar of beheerder zijn.",
+			"save": "Opslaan"
+		},
+		"list": {
+			"add": "Operator toevoegen",
+			"added": "Toegevoegd op {{date}}",
+			"badgeSet": "Badge ingesteld",
+			"description": "Mensen zonder e-mailadres die alleen op de gedeelde apparaten van deze werkruimte werken. Ze ontgrendelen een apparaat met een pincode die jij ze geeft en kunnen nergens anders inloggen.",
+			"emptyDescription": "Voeg mensen toe die geen e-mailadres hebben. Ze krijgen een pincode voor de gedeelde apparaten en verder niets.",
+			"emptyTitle": "Nog geen operators",
+			"loadError": "De operators konden niet worden geladen.",
+			"noBadge": "Geen badge",
+			"offNote": "Gedeelde apparaten staan uit, dus operators kunnen niets ontgrendelen totdat je ze inschakelt.",
+			"title": "Operators"
+		},
+		"pin": {
+			"description": "De pincode voor {{name}}.",
+			"done": "Klaar",
+			"label": "Pincode",
+			"step1": "Geef de pincode persoonlijk aan de operator.",
+			"step2": "Op een gedeeld apparaat kiezen ze hun naam of scannen ze hun badge, en voeren dan de pincode in.",
+			"title": "Pincode van de operator",
+			"warning": "Dit is de enige keer dat de pincode wordt getoond. Raakt hij kwijt, geef de operator dan een nieuwe."
+		},
+		"pinConfirm": {
+			"confirm": "Nieuwe pincode maken",
+			"description": "De oude pincode werkt niet meer en elk apparaat waarop ze zijn ontgrendeld, wordt vergrendeld.",
+			"title": "{{name}} een nieuwe pincode geven?"
+		},
+		"removeConfirm": {
+			"confirm": "Operator verwijderen",
+			"description": "Ze verlaten de werkruimte en elk apparaat waarop ze zijn ontgrendeld, wordt vergrendeld. Hun taken, reacties en tijd houden hun naam. Dit kan niet ongedaan worden gemaakt.",
+			"title": "{{name}} verwijderen?"
+		},
+		"status": {
+			"active": "Actief",
+			"deactivated": "Gedeactiveerd"
+		},
+		"toast": {
+			"deactivated": "Operator gedeactiveerd",
+			"error": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+			"reactivated": "Operator opnieuw geactiveerd",
+			"removed": "Operator verwijderd",
+			"saved": "Operator opgeslagen"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "Order aanmaken",
+			"report": "Probleem melden",
+			"scoreboard": "Scorebord"
+		},
+		"common": {
+			"cancel": "Annuleren",
+			"delete": "Verwijderen",
+			"edit": "Bewerken",
+			"errorTitle": "Dit kon niet worden geladen",
+			"hours_one": "{{count}} u",
+			"hours_other": "{{count}} u",
+			"hoursMinutes": "{{hours}} u {{minutes}} min",
+			"loading": "Onderhoudsgegevens laden",
+			"minutes_one": "{{count}} min",
+			"minutes_other": "{{count}} min",
+			"no": "Nee",
+			"noAccess": "Je hebt in deze werkruimte geen toegang tot Onderhoud. Vraag een beheerder om toegang.",
+			"none": "Geen",
+			"retry": "Opnieuw proberen",
+			"save": "Opslaan",
+			"yes": "Ja",
+			"actionsFor": "Acties voor {{name}}",
+			"activate": "Activeren",
+			"clearFilters": "Filters wissen",
+			"deactivate": "Deactiveren",
+			"deleteTitle": "{{name}} verwijderen?",
+			"noAccessTitle": "Geen toegang tot Onderhoud"
+		},
+		"detail": {
+			"actualEnd": "Werkelijk einde",
+			"actualFailureMode": "Werkelijk storingstype",
+			"actualStart": "Werkelijk begin",
+			"alsoDown": "Legt ook stil",
+			"asset": "Bedrijfsmiddel",
+			"assignee": "Toegewezen persoon",
+			"backToOrders": "Orders",
+			"backToPlans": "Preventieve plannen",
+			"backToWorkCenters": "Werkplekken",
+			"closedHint": "Deze order is gesloten. Alleen de werkelijke tijden en het storingstype kunnen nog veranderen totdat de taak wordt heropend.",
+			"delete": "Order verwijderen",
+			"deleted": "Order {{number}} verwijderd",
+			"deleteDescription": "De onderhoudsgegevens worden verwijderd. De taak blijft in het project; verwijder hem daar als het werk ook vervalt. Werkplekken die de order stillegde, komen weer in bedrijf.",
+			"deleteError": "De order kon niet worden verwijderd. Probeer het opnieuw.",
+			"deleteTitle": "Order {{number}} verwijderen?",
+			"edit": "Bewerken",
+			"editActuals": "Werkelijke tijden bewerken",
+			"editActualsTitle": "Werkelijke tijden bewerken",
+			"editDescription": "Titel, toegewezen persoon, einddatum en status staan op de taak van de order.",
+			"editTitle": "Order bewerken",
+			"fromPlan": "Uit een preventief plan, gepland voor {{date}}",
+			"impact": "Impact",
+			"openTask": "Taak openen",
+			"orderMissingDescription": "Hij is misschien verwijderd, of staat in een project dat je niet kunt zien.",
+			"orderMissingTitle": "Order niet gevonden",
+			"planMissingDescription": "Het is misschien verwijderd, of staat in een project dat je niet kunt zien.",
+			"planMissingTitle": "Plan niet gevonden",
+			"plannedEnd": "Gepland einde",
+			"plannedStart": "Gepland begin",
+			"saved": "Order opgeslagen",
+			"saveError": "De order kon niet worden opgeslagen. Probeer het opnieuw.",
+			"severity": "Ernst",
+			"source": "Bron",
+			"status": "Status",
+			"suspectedFailureMode": "Vermoed storingstype",
+			"workCenter": "Werkplek",
+			"workCenterMissingDescription": "Hij is misschien verwijderd.",
+			"workCenterMissingTitle": "Werkplek niet gevonden",
+			"column": "Kolom",
+			"dueDate": "Einddatum",
+			"failure": "Storing",
+			"movedTo": "Verplaatst naar {{column}}",
+			"progress": "Voortgang",
+			"properties": "Eigenschappen",
+			"statusError": "De status kon niet worden gewijzigd. Probeer het opnieuw.",
+			"statusLoadError": "De statussen van de order konden niet worden geladen.",
+			"steps": {
+				"cancel": "Order annuleren",
+				"complete": "Markeren als voltooid",
+				"reopen": "Heropenen",
+				"start": "Werk starten"
+			},
+			"times": "Tijden",
+			"description": "Beschrijving",
+			"setDate": "Een datum instellen",
+			"task": "Taak"
+		},
+		"failureModes": {
+			"add": "Toevoegen",
+			"deleted": "{{name}} verwijderd",
+			"deleteError": "Het storingstype kon niet worden verwijderd. Probeer het opnieuw.",
+			"emptyDescription": "Storingstypen leggen vast waarom iets kapotging, zodat KPI's laten zien wat het vaakst faalt.",
+			"emptyTitle": "Nog geen storingstypen",
+			"inactive": "Inactief",
+			"newLabel": "Nieuw storingstype",
+			"placeholder": "Bijvoorbeeld: versleten lager",
+			"saveError": "Het storingstype kon niet worden opgeslagen. Probeer het opnieuw.",
+			"type": "Type",
+			"deleteDescription": "Alleen een storingstype dat in geen enkele order is vastgelegd, kan worden verwijderd. Een storingstype dat in gebruik is, blijft bestaan; deactiveer het in plaats daarvan."
+		},
+		"failureModeType": {
+			"maintenance": "Onderhoud",
+			"operations": "Bedrijfsvoering",
+			"other": "Overig",
+			"quality": "Kwaliteit"
+		},
+		"frequency": {
+			"daily": "Dagelijks",
+			"monthly": "Maandelijks",
+			"quarterly": "Per kwartaal",
+			"weekly": "Wekelijks",
+			"yearly": "Jaarlijks"
+		},
+		"impact": {
+			"down": "Stilstand",
+			"impact": "Draait met beperkingen",
+			"none": "Geen impact",
+			"planned": "Geplande stop"
+		},
+		"import": {
+			"check": "Bestand controleren",
+			"description": "Controleer het bestand eerst; er wordt niets opgeslagen totdat je importeert. Regels worden op naam gekoppeld aan bestaande werkplekken; alle regels worden geïmporteerd of geen.",
+			"done": "Geïmporteerd: {{created}} nieuw, {{updated}} bijgewerkt",
+			"error": "Het bestand kon niet worden gelezen. Probeer het opnieuw.",
+			"file": "CSV-bestand",
+			"preview": "Klaar: {{created}} nieuw, {{updated}} bijgewerkt.",
+			"problems": "Corrigeer deze regels en controleer opnieuw:",
+			"row": "Regel {{row}}: {{message}}",
+			"run": "Importeren",
+			"title": "Werkplekken importeren",
+			"tooBig": "Het bestand is groter dan 1 MB.",
+			"columns": "Kolommen: {{columns}}. Scheid meerdere processen met |.",
+			"ignoredColumns": "Deze kolommen komen nergens mee overeen en worden niet geïmporteerd: {{columns}}.",
+			"ignoredTitle": "Sommige kolommen worden overgeslagen"
+		},
+		"kpis": {
+			"downNow": "Werkplekken in stilstand",
+			"dueSoon": "Deze week gepland",
+			"dueToday": "Vandaag gepland",
+			"failureModes": "Storingstypen",
+			"failures": "Storingen",
+			"footnote": "Stilstand telt de tijd dat een order met impact Stilstand een werkplek stillegde; overlappende orders tellen één keer. Reparatietijd loopt van het begin van het werk (of het aanmaken van de order) tot de afronding. Voor de gemiddelde tijd tussen storingen zijn productie-uren nodig; die wordt nog niet getoond.",
+			"from": "Van",
+			"mttr": "Gemiddelde reparatietijd",
+			"noFailureModes": "Geen storingstypen vastgelegd in deze periode.",
+			"noFailures": "Geen storingen in deze periode.",
+			"openOrders": "Open orders",
+			"overdue": "Achterstallig",
+			"period": "{{from}} tot {{to}}",
+			"periodColumn": "Periode",
+			"previous": "Ervoor: {{value}}",
+			"repairs": "Reparaties",
+			"to": "Tot",
+			"trend": "Storingen in de tijd",
+			"worstAssets": "Meeste storingen per bedrijfsmiddel",
+			"worstWorkCenters": "Meeste storingen per werkplek",
+			"allWorkCenters": "Alle werkplekken",
+			"downtime": "Stilstand",
+			"noDowntime": "Geen stilstand in deze periode.",
+			"worstDowntime": "Meeste stilstand per werkplek"
+		},
+		"orderForm": {
+			"asset": "Bedrijfsmiddel",
+			"chooseProject": "Kies een project",
+			"description": "Maakt een taak met de onderhoudsgegevens aan in het project dat je kiest.",
+			"details": "Details",
+			"downNeedsTarget": "Kies de werkplek of het bedrijfsmiddel dat stilstaat.",
+			"impact": "Impact",
+			"pickProject": "Kies het project waarin de order komt.",
+			"priority": "Prioriteit",
+			"priorityAuto": "Automatisch (urgent bij stilstand)",
+			"project": "Project",
+			"raised": "Order {{number}} aangemaakt",
+			"saveError": "De order kon niet worden aangemaakt. Probeer het opnieuw.",
+			"submit": "Order aanmaken",
+			"suspectedFailureMode": "Vermoed storingstype",
+			"title": "Een onderhoudsorder aanmaken",
+			"what": "Wat is er mis?",
+			"whatPlaceholder": "Bijvoorbeeld: hydraulieklek aan de pers",
+			"workCenter": "Werkplek"
+		},
+		"orders": {
+			"anySource": "Elke bron",
+			"emptyDescription": "Maak een order aan als er iets gerepareerd moet worden, of laat een preventief plan ze aanmaken.",
+			"emptyTitle": "Geen open orders",
+			"filterActive": "Actief",
+			"filterAll": "Alle",
+			"filterClosed": "Gesloten",
+			"fromFloor": "Vanaf de werkvloer",
+			"noMatchDescription": "Probeer een andere zoekopdracht of een ander filter.",
+			"noMatchTitle": "Geen orders gevonden",
+			"search": "Orders zoeken",
+			"sourceFilter": "Bron",
+			"statusFilter": "Status",
+			"truncated": "Alleen de nieuwste orders worden getoond. Verfijn de zoekopdracht om oudere te zien.",
+			"unassigned": "Niet toegewezen",
+			"mine": "Aan mij toegewezen",
+			"overdue": "Achterstallig"
+		},
+		"permissions": {
+			"maintenance": "Onderhoud",
+			"workCenter": "Onderhoud: werkplekken"
+		},
+		"planForm": {
+			"addTitle": "Een preventief plan toevoegen",
+			"assignee": "Toegewezen persoon",
+			"checklist": "Inspectiechecklist",
+			"created": "Plan aangemaakt",
+			"description": "Maakt in het gekozen project één order per geplande datum aan, nooit twee keer voor dezelfde datum.",
+			"editTitle": "Preventief plan bewerken",
+			"estimatedMinutes": "Geschatte minuten",
+			"frequency": "Herhaling",
+			"interval": "Elke",
+			"leadDays": "Dagen vooraf",
+			"name": "Naam",
+			"namePlaceholder": "Bijvoorbeeld: de lagers van de pers smeren",
+			"offlineNeedsDuration": "Vul de geschatte minuten in om de werkplek buiten bedrijf te stellen.",
+			"parts": "Onderdelen",
+			"partsPlaceholder": "Eén onderdeel per regel",
+			"pickProject": "Kies het project waarin de orders komen.",
+			"procedure": "Werkwijze",
+			"project": "Project",
+			"saved": "Plan opgeslagen",
+			"saveError": "Het plan kon niet worden opgeslagen. Probeer het opnieuw.",
+			"skipNonWorkingDays": "Niet-werkdagen ontwijken",
+			"startDate": "Eerste geplande datum",
+			"startHint": "Laat de eerste geplande datum leeg om één interval na vandaag te beginnen. Met dagen vooraf wordt de order zoveel dagen eerder aangemaakt.",
+			"takesOffline": "Stelt de werkplek buiten bedrijf",
+			"weekdays": "Op deze dagen",
+			"nextDueDate": "Volgende vervaldatum",
+			"nextDueHint": "Als je deze wijzigt, verschuift het schema; latere datums worden daarvan afgeleid."
+		},
+		"plans": {
+			"activeFilter": "Tonen",
+			"add": "Plan toevoegen",
+			"deleted": "{{name}} verwijderd",
+			"deleteDescription": "Het plan maakt geen orders meer aan. Orders die het al heeft aangemaakt, blijven bestaan.",
+			"deleteError": "Het plan kon niet worden verwijderd. Probeer het opnieuw.",
+			"deleteTitle": "{{name}} verwijderen?",
+			"emptyDescription": "Een plan maakt volgens schema een onderhoudsorder aan, één per geplande datum, zodat routineonderhoud nooit wordt vergeten.",
+			"emptyTitle": "Nog geen preventieve plannen",
+			"everyDays_one": "Om de {{count}} dag",
+			"everyDays_other": "Om de {{count}} dagen",
+			"everyMonths_one": "Om de {{count}} maand",
+			"everyMonths_other": "Om de {{count}} maanden",
+			"everyQuarters_one": "Om de {{count}} kwartaal",
+			"everyQuarters_other": "Om de {{count}} kwartalen",
+			"everyWeeks_one": "Om de {{count}} week",
+			"everyWeeks_other": "Om de {{count}} weken",
+			"everyYears_one": "Om de {{count}} jaar",
+			"everyYears_other": "Om de {{count}} jaar",
+			"filterActive": "Actief",
+			"filterPaused": "Gepauzeerd",
+			"generated_one": "{{count}} order aangemaakt",
+			"generated_other": "{{count}} orders aangemaakt",
+			"generateError": "De orders konden niet worden aangemaakt. Probeer het opnieuw.",
+			"generateNow": "Geplande orders nu aanmaken",
+			"next": "Volgende order gepland",
+			"nextDue": "Volgende: {{date}}",
+			"noOrdersYet": "Nog geen orders.",
+			"noProject": "Geen project",
+			"nothingDue": "Nog niets gepland",
+			"pause": "Pauzeren",
+			"paused": "Gepauzeerd",
+			"pausedToast": "Plan gepauzeerd",
+			"recentOrders": "Orders uit dit plan",
+			"resume": "Hervatten",
+			"resumed": "Plan hervat. Momenten die tijdens de pauze zijn gemist, worden overgeslagen.",
+			"dueOn": "Vervalt op {{date}}",
+			"filterAllPlans": "Alle plannen",
+			"noMatchTitle": "Geen plannen gevonden",
+			"noProcedure": "Nog geen procedure geschreven.",
+			"search": "Plannen zoeken"
+		},
+		"priority": {
+			"high": "Hoog",
+			"low": "Laag",
+			"medium": "Gemiddeld",
+			"none": "Geen prioriteit",
+			"urgent": "Urgent"
+		},
+		"processes": {
+			"add": "Proces toevoegen",
+			"addTitle": "Een proces toevoegen",
+			"bySupplier": "Door een leverancier",
+			"deleted": "{{name}} verwijderd",
+			"deleteError": "Het proces kon niet worden verwijderd. Probeer het opnieuw.",
+			"editTitle": "Proces bewerken",
+			"emptyDescription": "Processen beschrijven de soorten werk die je werkplekken kunnen uitvoeren.",
+			"emptyTitle": "Nog geen processen",
+			"formDescription": "Een soort werk, en de werkplekken die het kunnen doen.",
+			"inactive": "Inactief",
+			"name": "Naam",
+			"noWorkCenters": "Nog geen actieve werkplekken.",
+			"outsideHint": "Uitbestede processen worden door een leverancier uitgevoerd en draaien op geen enkele werkplek.",
+			"saved": "Proces opgeslagen",
+			"saveError": "Het proces kon niet worden opgeslagen. Probeer het opnieuw.",
+			"type": "Type",
+			"workCenterCount_one": "{{count}} werkplek",
+			"workCenterCount_other": "{{count}} werkplekken",
+			"workCenters": "Werkplekken die het uitvoeren",
+			"deleteDescription": "Werkplekken die dit proces uitvoeren, verliezen het uit hun lijst. Dit kan niet ongedaan worden gemaakt."
+		},
+		"processType": {
+			"assembly": "Assemblage",
+			"inspection": "Inspectie",
+			"outside": "Uitbesteed (leverancier)",
+			"process": "Proces"
+		},
+		"request": {
+			"another": "Nog iets melden",
+			"downNo": "Nee, draait nog",
+			"downYes": "Ja, staat stil",
+			"error": "De melding kon niet worden verstuurd. Probeer het opnieuw.",
+			"isDown": "Staat het stil?",
+			"noAccessDescription": "Vraag een beheerder om toestemming om onderhoudsorders aan te maken.",
+			"noAccessTitle": "Je kunt hier geen problemen melden",
+			"offDescription": "Een beheerder kan ze inschakelen door een project te kiezen in de instellingen van Onderhoud.",
+			"offTitle": "Meldingen vanaf de werkvloer staan uit",
+			"send": "Melding versturen",
+			"sentDescription": "Onderhoud heeft je melding.",
+			"sentDown": "Onderhoud heeft je melding, en de werkplek wordt getoond als stilstaand.",
+			"sentTitle": "Gemeld als {{number}}",
+			"title": "Een probleem melden",
+			"view": "Order bekijken",
+			"what": "Wat is er mis?",
+			"where": "Waar?",
+			"intro": "Vertel onderhoud wat er mis is. Ze zien het meteen.",
+			"optional": "Optionele details"
+		},
+		"scoreboard": {
+			"alert": "Vraagt aandacht",
+			"downSince": "Stil sinds {{time}}",
+			"emptyDescription": "Voeg actieve werkplekken toe om ze hier te zien.",
+			"emptyTitle": "Geen werkplekken om te tonen",
+			"good": "Op schema",
+			"lastDone": "Laatst afgerond: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Nog niets afgerond",
+			"title": "Onderhoudsscorebord",
+			"unplanned": "Storingen, 30 dagen",
+			"updated": "Bijgewerkt {{time}}",
+			"exitFullScreen": "Volledig scherm sluiten",
+			"fullScreen": "Volledig scherm",
+			"lastDoneNoName": "Laatst afgerond: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "Project voor meldingen vanaf de werkvloer",
+			"requestProjectHint": "Problemen die vanaf de werkvloer worden gemeld, worden orders in dit project. Kies geen om meldingen vanaf de werkvloer uit te schakelen.",
+			"requestsOff": "Meldingen vanaf de werkvloer staan uit",
+			"requestsOffOption": "Geen (meldingen vanaf de werkvloer uit)",
+			"requestsOn": "Meldingen vanaf de werkvloer gaan naar dit project",
+			"saveError": "De instellingen konden niet worden opgeslagen. Probeer het opnieuw.",
+			"floorLinkHint": "Deel deze pagina met de mensen op de werkvloer:",
+			"floorReports": "Meldingen vanaf de werkvloer",
+			"floorReportsOff": "Uit",
+			"floorReportsOn": "Aan"
+		},
+		"severity": {
+			"oem_required": "Fabrikant nodig",
+			"operator_performed": "Operator kan het oplossen",
+			"preventive": "Preventief",
+			"support_required": "Onderhoud nodig"
+		},
+		"source": {
+			"quality": "Vanuit kwaliteit",
+			"reactive": "Correctief",
+			"scheduled": "Preventief"
+		},
+		"status": {
+			"assigned": "Toegewezen",
+			"cancelled": "Geannuleerd",
+			"completed": "Afgerond",
+			"in_progress": "In uitvoering",
+			"open": "Open"
+		},
+		"summary": {
+			"mttr": "Gemiddelde reparatietijd (90 dagen)",
+			"next": "Volgende preventieve order",
+			"noOpenOrders": "Geen open orders.",
+			"openOrders": "Open orders",
+			"loadError": "Het onderhoud voor dit bedrijfsmiddel kon niet worden geladen.",
+			"title": "Onderhoud",
+			"closedOrders": "Onlangs gesloten orders",
+			"downtime": "Stilstand (90 dagen)"
+		},
+		"tabs": {
+			"failureModes": "Storingstypen",
+			"kpis": "KPI's",
+			"orders": "Orders",
+			"plans": "Preventieve plannen",
+			"processes": "Processen",
+			"settings": "Instellingen",
+			"workCenters": "Werkplekken",
+			"label": "Onderdelen van onderhoud"
+		},
+		"timeUnit": {
+			"hours": "Uren",
+			"minutes": "Minuten"
+		},
+		"title": "Onderhoud",
+		"workCenters": {
+			"activated": "{{name}} is weer actief",
+			"activeFilter": "Tonen",
+			"add": "Werkplek toevoegen",
+			"added": "Werkplek toegevoegd",
+			"addTitle": "Een werkplek toevoegen",
+			"alwaysOn": "Draait de klok rond",
+			"alwaysOnBadge": "Klok rond",
+			"deactivated": "{{name}} gedeactiveerd",
+			"deleted": "{{name}} verwijderd",
+			"deleteError": "De werkplek kon niet worden verwijderd. Probeer het opnieuw.",
+			"department": "Afdeling",
+			"down": "Stilstand",
+			"editTitle": "Werkplek bewerken",
+			"emptyDescription": "Voeg de machines en cellen toe waar het werk draait, of importeer ze uit een CSV-bestand.",
+			"emptyTitle": "Nog geen werkplekken",
+			"export": "CSV exporteren",
+			"exportError": "De werkplekken konden niet worden geëxporteerd. Probeer het opnieuw.",
+			"filterActive": "Actief",
+			"filterAll": "Alle",
+			"filterInactive": "Inactief",
+			"formDescription": "Een plek waar werk draait: een machine, een cel of een lijn. Tarieven staan in Kostenbeheer.",
+			"import": "CSV importeren",
+			"inactive": "Inactief",
+			"inUse": "{{name}} is nog in gebruik",
+			"inUseDescription": "Gebruikt door {{references}}. Deactiveer de werkplek in plaats daarvan.",
+			"machine": "Machine (bedrijfsmiddel)",
+			"machineHint": "Het bedrijfsmiddel dat deze werkplek omvat. Eén werkplek per bedrijfsmiddel.",
+			"name": "Naam",
+			"noMatchDescription": "Probeer een andere zoekopdracht of een ander filter.",
+			"noMatchTitle": "Geen werkplekken gevonden",
+			"noProcesses": "Nog geen processen. Voeg ze toe op het tabblad Processen.",
+			"notes": "Notities",
+			"processes": "Processen die hij kan uitvoeren",
+			"refOrders_one": "{{count}} order",
+			"refOrders_other": "{{count}} orders",
+			"refPlans_one": "{{count}} plan",
+			"refPlans_other": "{{count}} plannen",
+			"refProcesses_one": "{{count}} proces",
+			"refProcesses_other": "{{count}} processen",
+			"saved": "Werkplek opgeslagen",
+			"saveError": "De werkplek kon niet worden opgeslagen. Probeer het opnieuw.",
+			"search": "Werkplekken zoeken",
+			"timeUnit": "Standaard tijdseenheid",
+			"up": "In bedrijf",
+			"deleteDescription": "Alleen een werkplek die door geen enkele order of plan wordt gebruikt, kan worden verwijderd. Een werkplek die in gebruik is, blijft bestaan; deactiveer die in plaats daarvan.",
+			"refRoutings_one": "{{count}} bewerkingsvolgorde",
+			"refRoutings_other": "{{count}} bewerkingsvolgordes"
+		},
+		"task": {
+			"loadError": "De onderhoudsorder kon niet worden geladen.",
+			"title": "Onderhoudsorder"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "Heeft een onderhoudsorder aangemaakt",
+				"orderDeleted": "Heeft een onderhoudsorder verwijderd",
+				"orderStatusChanged": "Heeft de status van een onderhoudsorder gewijzigd",
+				"orderUpdated": "Heeft een onderhoudsorder gewijzigd"
+			},
+			"categories": {
+				"maintenance": "Onderhoud"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "Communicatie",
+			"containment": "Inperking",
+			"correction": "Correctie",
+			"corrective": "Corrigerende maatregel",
+			"preventive": "Preventieve maatregel",
+			"root_cause": "Grondoorzaak",
+			"verification": "Verificatie"
+		},
+		"actions": {
+			"add": "Maatregel toevoegen",
+			"done": "Klaar",
+			"due": "Gepland voor {{date}}",
+			"empty": "Nog geen maatregelen. Voeg eerst inperking toe, dan de correctie, grondoorzaak en corrigerende maatregelen.",
+			"kind": "Soort",
+			"kindAll": "Elke soort",
+			"kindFilter": "Soort",
+			"kindOf": "Soort van {{title}}",
+			"listEmptyDescription": "Maatregelen zijn subtaken van de taak van een afwijkingsrapport, getypeerd als inperking, correctie, corrigerend of preventief werk.",
+			"listEmptyTitle": "Hier geen maatregelen",
+			"newTitle": "Nieuwe maatregel",
+			"open": "Open",
+			"remove": "{{title}} uit de maatregelen verwijderen",
+			"stateDone": "Klaar",
+			"stateFilter": "Stand",
+			"stateOpen": "Open",
+			"title": "Maatregelen",
+			"titlePlaceholder": "Wat er moet gebeuren",
+			"overdue": "Te laat sinds {{date}}",
+			"stateAll": "Alle maatregelen",
+			"assigneeAll": "Van iedereen",
+			"assigneeFilter": "Eigenaar",
+			"assigneeMe": "Aan mij toegewezen",
+			"cancelled": "Geannuleerd",
+			"noOwner": "Geen eigenaar"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "Heeft een kalibratie van een meetmiddel vastgelegd",
+				"dispositionSet": "Heeft een bestemming bepaald voor een afwijkingsrapport",
+				"inspectionAmended": "Heeft een afgeronde inspectie gecorrigeerd",
+				"inspectionCompleted": "Heeft een inspectie afgerond",
+				"issueClosed": "Heeft een afwijkingsrapport gesloten",
+				"issueCreated": "Heeft een afwijkingsrapport geopend",
+				"issueDeleted": "Heeft een afwijkingsrapport verwijderd",
+				"issueReopened": "Heeft een afwijkingsrapport heropend",
+				"settingsChanged": "Heeft de instellingen van Kwaliteit gewijzigd"
+			},
+			"categories": {
+				"inspection": "Inspecties",
+				"quality": "Kwaliteit"
+			}
+		},
+		"calibration": {
+			"addReading": "Meetwaarde toevoegen",
+			"asFound": "Zoals aangetroffen",
+			"asLeft": "Zoals achtergelaten",
+			"dateInvalid": "Voer een geldige datum en tijd in.",
+			"description": "Registraties blijven zoals ze zijn vastgelegd. Om er een te corrigeren, leg je een nieuwe vast.",
+			"humidity": "Luchtvochtigheid (%)",
+			"lab": "Extern laboratorium",
+			"labPlaceholder": "Leeg laten als je zelf hebt gekalibreerd",
+			"nominal": "Nominaal",
+			"note": "Notitie",
+			"numberInvalid": "Meetwaarden, temperatuur en luchtvochtigheid moeten getallen zijn.",
+			"point": "Meetpunt",
+			"readings": "Meetwaarden",
+			"result": "Resultaat",
+			"save": "Vastleggen",
+			"standard": "Gebruikte standaard",
+			"temperature": "Temperatuur (°C)",
+			"title": "Kalibratie vastleggen",
+			"unit": "Eenheid",
+			"when": "Gekalibreerd op",
+			"readingNumber": "Meetwaarde {{number}}",
+			"removeReadingNumber": "Meetwaarde {{number}} verwijderen"
+		},
+		"calibrationResult": {
+			"fail": "Afgekeurd",
+			"pass": "Goedgekeurd"
+		},
+		"close": {
+			"beforeClosing": "Voor het sluiten",
+			"blocks": "Vereist voor het sluiten.",
+			"noLines": "Er is geen getroffen materiaal vastgelegd.",
+			"noVerification": "Deze werkruimte vereist een afgeronde verificatiemaatregel voordat een afwijkingsrapport sluit.",
+			"openActions": "Sommige maatregelen staan nog open.",
+			"openVerification": "De verificatiemaatregel is nog niet afgerond.",
+			"pendingLines": "Elke regel met getroffen materiaal heeft een bestemming nodig.",
+			"warns": "Na bevestiging kun je toch sluiten."
+		},
+		"containment": {
+			"contained": "Ingeperkt",
+			"not_needed": "Geen inperking",
+			"uncontained": "Niet ingeperkt"
+		},
+		"dashboard": {
+			"age0to7": "Tot 7 dagen",
+			"age31to90": "31 tot 90 dagen",
+			"age8to30": "8 tot 30 dagen",
+			"age90plus": "Meer dan 90 dagen",
+			"ageing": "Open afwijkingsrapporten per leeftijd",
+			"bySeverity": "Open afwijkingsrapporten per ernst",
+			"bySource": "Open afwijkingsrapporten per bron",
+			"byType": "Open afwijkingsrapporten per type",
+			"closed": "Gesloten",
+			"closed30": "Gesloten in 30 dagen",
+			"daysToClose": "Gemiddeld aantal dagen tot sluiting",
+			"emptyDescription": "Cijfers verschijnen hier zodra er afwijkingsrapporten worden geopend.",
+			"emptyTitle": "Nog geen afwijkingsrapporten",
+			"gauges": "Meetmiddelen per status",
+			"inspectionFailRate": "Afgekeurde inspecties (30 dagen)",
+			"none": "Hier is nog niets.",
+			"open": "Open afwijkingsrapporten",
+			"opened": "Geopend",
+			"weekly": "Geopend en gesloten per week",
+			"count": "Afwijkingsrapporten",
+			"inspectionsDetail": "{{failed}} van {{completed}} afgekeurd",
+			"weekOf": "Week van {{date}}",
+			"overdueActions": "Maatregelen te laat",
+			"uncontained": "Niet ingeperkt"
+		},
+		"disposition": {
+			"concession": "Concessie",
+			"pending": "Niet besloten",
+			"repair": "Reparatie",
+			"return_to_customer": "Terug naar klant",
+			"return_to_supplier": "Terug naar leverancier",
+			"rework": "Herbewerking",
+			"scrap": "Afkeuren (schroot)",
+			"use_as_is": "Gebruiken zoals het is"
+		},
+		"fields": {
+			"noType": "Geen type",
+			"quantity": "Getroffen aantal",
+			"severity": "Ernst",
+			"source": "Bron",
+			"title": "Gegevens van het afwijkingsrapport",
+			"type": "Type",
+			"containment": "Inperking",
+			"openTask": "De taak van het afwijkingsrapport openen",
+			"task": "Taak",
+			"assignees": "Eigenaar",
+			"dueDate": "Einddatum",
+			"noDate": "Geen datum",
+			"priority": "Prioriteit",
+			"status": "Taakstatus"
+		},
+		"form": {
+			"create": "Afwijkingsrapport openen",
+			"description": "Details",
+			"newDescription": "Opent een taak in het project dat je kiest en koppelt het afwijkingsrapport eraan.",
+			"newTitle": "Nieuw afwijkingsrapport",
+			"onTaskDescription": "Koppelt een afwijkingsrapport aan deze taak.",
+			"project": "Project",
+			"projectPlaceholder": "Kies een project",
+			"quantityInvalid": "Voer een aantal van nul of meer in.",
+			"title": "Wat is er mis",
+			"titlePlaceholder": "Bijvoorbeeld: boringdiameter buiten tolerantie bij partij 2417",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Getroffen materiaal (optioneel)",
+			"more": "Vereiste maatregelen",
+			"moreHint": "Maakt voor elke maatregel een subtaak aan. Je kunt er later meer toevoegen."
+		},
+		"gauge": {
+			"back": "Alle meetmiddelen",
+			"intervalInvalid": "Voer een heel aantal dagen in van 1 tot 3650.",
+			"lastCalibrated": "Laatst gekalibreerd op {{date}}",
+			"make": "Als meetmiddel bijhouden",
+			"neverCalibrated": "Nooit gekalibreerd",
+			"noRecords": "Nog geen kalibraties vastgelegd.",
+			"notGaugeDescription": "Voor dit bedrijfsmiddel wordt de kalibratie nog niet bijgehouden, of je kunt het niet zien.",
+			"notGaugeTitle": "Geen meetmiddel",
+			"record": "Kalibratie vastleggen",
+			"records": "Kalibratieregistraties",
+			"remove": "Kalibratie niet meer bijhouden",
+			"removeDescription": "Het bedrijfsmiddel blijft bestaan en houdt zijn kalibratieregistraties. Als je het weer een meetmiddel maakt, komen ze terug.",
+			"removeTitle": "{{number}} niet meer bijhouden?",
+			"role": "Rol",
+			"settings": "Instellingen van het meetmiddel",
+			"standardUsed": "Standaard: {{standard}}",
+			"asset": "Bedrijfsmiddel",
+			"days": "dagen",
+			"humidityValue": "{{value}}% luchtvochtigheid",
+			"intervalShort": "Interval",
+			"lastCalibratedLabel": "Laatst gekalibreerd",
+			"nextDue": "Volgende vervaldatum",
+			"noOwner": "Geen eigenaar",
+			"openAsset": "Openen in Bedrijfsmiddelen en locaties",
+			"ownerLabel": "Eigenaar",
+			"removeConfirm": "Niet meer bijhouden",
+			"status": "Status",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "Kalibratietaak",
+			"files": "Certificaten en bestanden",
+			"location": "Locatie",
+			"retiredDescription": "Het kan niet voor inspecties worden gebruikt. Neem het weer in gebruik via de pagina ervan in Bedrijfsmiddelen en locaties.",
+			"retiredTitle": "Dit meetmiddel is afgevoerd"
+		},
+		"gaugeGate": {
+			"block": "Metingen blokkeren",
+			"warn": "Waarschuwen en om bevestiging vragen"
+		},
+		"gaugeRole": {
+			"master": "Referentiestandaard",
+			"working": "Werkmeetmiddel"
+		},
+		"gauges": {
+			"add": "Meetmiddel toevoegen",
+			"addDescription": "Kies een bedrijfsmiddel uit Bedrijfsmiddelen en locaties. Het houdt zijn naam en code en krijgt een meetmiddelnummer.",
+			"addTitle": "Een meetmiddel toevoegen",
+			"asset": "Bedrijfsmiddel",
+			"assetPlaceholder": "Kies een bedrijfsmiddel",
+			"dueOn": "Gepland voor {{date}}",
+			"emptyDescription": "Maak van een meetinstrument uit Bedrijfsmiddelen en locaties een meetmiddel om de kalibratie bij te houden.",
+			"emptyFilteredDescription": "Probeer een andere status of zoekopdracht.",
+			"emptyFilteredTitle": "Geen meetmiddelen gevonden",
+			"emptyTitle": "Nog geen meetmiddelen",
+			"noDueDate": "Geen vervaldatum",
+			"search": "Meetmiddelen zoeken",
+			"statusFilter": "Kalibratiestatus",
+			"noAssets": "Er zijn nog geen bedrijfsmiddelen om uit te kiezen.",
+			"openAssets": "Voeg er een toe in Bedrijfsmiddelen en locaties",
+			"statusAll": "Alle statussen",
+			"intervalDays": "Kalibreren om de (dagen)",
+			"inUse": "In gebruik",
+			"ownerHint": "Krijgt de kalibratietaken en herinneringen.",
+			"retired": "Afgevoerd ({{count}})",
+			"retiredBadge": "Afgevoerd",
+			"useFilter": "In gebruik of afgevoerd"
+		},
+		"gaugeStatus": {
+			"due_soon": "Binnenkort",
+			"failed": "Afgekeurd",
+			"in_calibration": "Gekalibreerd",
+			"overdue": "Achterstallig",
+			"pending": "Nooit gekalibreerd"
+		},
+		"issue": {
+			"back": "Alle afwijkingsrapporten",
+			"close": "Afwijkingsrapport sluiten",
+			"closed": "Gesloten",
+			"closedBy": "Gesloten door {{name}} op {{date}}",
+			"deleteDescription": "Het afwijkingsrapport verdwijnt; de taak blijft. Dit kan alleen zolang er niets is besloten en het geen koppelingen of maatregelen heeft. Het nummer wordt niet opnieuw gebruikt.",
+			"deleteTitle": "{{number}} verwijderen?",
+			"notFoundDescription": "Het is verwijderd, of het hoort bij een project dat je niet kunt zien.",
+			"notFoundTitle": "Afwijkingsrapport niet gevonden",
+			"open": "Open",
+			"openedBy": "Geopend door {{name}} op {{date}}",
+			"reopen": "Heropenen",
+			"deleteAction": "Afwijkingsrapport verwijderen",
+			"descriptionTitle": "Wat er is gebeurd"
+		},
+		"issues": {
+			"emptyDescription": "Een afwijkingsrapport legt een probleem met een onderdeel, een product of een proces vast, en wat erover is besloten.",
+			"emptyFilteredDescription": "Probeer andere filters of zoekwoorden.",
+			"emptyFilteredTitle": "Geen afwijkingsrapporten gevonden",
+			"emptyTitle": "Nog geen afwijkingsrapporten",
+			"loadMore": "Meer tonen",
+			"new": "Nieuw afwijkingsrapport",
+			"pendingLines_one": "{{count}} regel niet besloten",
+			"pendingLines_other": "{{count}} regels niet besloten",
+			"search": "Afwijkingsrapporten zoeken op nummer of titel",
+			"severityAll": "Elke ernst",
+			"severityFilter": "Ernst",
+			"statusClosed": "Gesloten",
+			"statusFilter": "Status",
+			"statusOpen": "Open",
+			"statusAll": "Alle afwijkingsrapporten",
+			"containmentAll": "Elke inperking",
+			"containmentFilter": "Inperking",
+			"dueOn": "Gepland voor {{date}}",
+			"lateSince": "Te laat sinds {{date}}",
+			"projectAll": "Elk project",
+			"projectFilter": "Project",
+			"sourceAll": "Elke bron",
+			"sourceFilter": "Bron",
+			"typeAll": "Elk type",
+			"typeFilter": "Type"
+		},
+		"lines": {
+			"add": "Toevoegen",
+			"decidedBy": "Besloten door {{name}} op {{date}}",
+			"description": "Wat is getroffen",
+			"descriptionPlaceholder": "Onderdeel, tekening of partij",
+			"disposition": "Bestemming van {{line}}",
+			"empty": "Nog geen getroffen materiaal.",
+			"lot": "Partij of serienummer",
+			"lotValue": "Partij {{lot}}",
+			"quantity": "Aantal",
+			"quantityValue": "Aantal {{quantity}}",
+			"remove": "{{line}} verwijderen",
+			"title": "Getroffen materiaal",
+			"addAction": "Materiaal toevoegen",
+			"addTitle": "Getroffen materiaal toevoegen",
+			"changeItem": "Het artikel wijzigen",
+			"chooseItem": "Kies een artikel",
+			"clearItem": "Het artikel wissen",
+			"edit": "{{line}} bewerken",
+			"editTitle": "Getroffen materiaal bewerken",
+			"note": "Notitie",
+			"notePlaceholder": "Waar het ligt, of waarom dit is besloten",
+			"openItem": "Artikel {{item}} openen",
+			"save": "Opslaan"
+		},
+		"links": {
+			"add": "Koppelen",
+			"asset": "Bedrijfsmiddel",
+			"empty": "Nog nergens anders aan gekoppeld.",
+			"hidden": "Iets wat je niet kunt zien",
+			"missing": "Niet meer beschikbaar",
+			"project": "Project",
+			"referenceKind": "Soort verwijzing",
+			"referencePlaceholder": "Nummer of naam",
+			"referenceText": "Verwijzing",
+			"remove": "De koppeling met {{target}} verwijderen",
+			"targetType": "Koppelen aan",
+			"title": "Koppelingen",
+			"addAction": "Koppeling toevoegen",
+			"addTitle": "Een koppeling toevoegen"
+		},
+		"linkTarget": {
+			"asset": "Bedrijfsmiddel",
+			"inspection_run": "Inspectie",
+			"project": "Project",
+			"reference": "Verwijzing"
+		},
+		"noAccess": {
+			"description": "Je rol omvat geen afwijkingsrapporten of meetmiddelen. Vraag een werkruimtebeheerder als je ze nodig hebt.",
+			"title": "Geen toegang tot Kwaliteit"
+		},
+		"permissions": {
+			"gauge": "Kwaliteit: meetmiddelen",
+			"qualityIssue": "Kwaliteit: afwijkingsrapporten"
+		},
+		"referenceKind": {
+			"customer": "Klant",
+			"item": "Artikel",
+			"lot": "Partij",
+			"other": "Overig",
+			"po_line": "Inkooporderregel",
+			"receipt_line": "Ontvangstregel",
+			"so_line": "Verkooporderregel",
+			"supplier": "Leverancier",
+			"work_order_operation": "Bewerking van werkorder"
+		},
+		"reopen": {
+			"description": "De taak van het afwijkingsrapport gaat terug naar een open kolom. Geef aan waarom; dat blijft in de geschiedenis.",
+			"lockedHint": "De taak van het afwijkingsrapport is vergrendeld. Om het te heropenen is ook de permissie nodig om vergrendelde taken te heropenen.",
+			"reason": "Reden",
+			"title": "Afwijkingsrapport heropenen"
+		},
+		"settings": {
+			"calibrationProject": "Kalibratietaken gaan naar",
+			"calibrationProjectHint": "Als een meetmiddel binnenkort aan de beurt is, wordt in dit project een kalibratietaak geopend.",
+			"dueSoonDays": "Binnenkort (dagen vooraf)",
+			"dueSoonHint": "Zoveel dagen vóór de vervaldatum wordt een meetmiddel getoond als binnenkort aan de beurt, en krijgt het zijn kalibratietaak.",
+			"dueSoonInvalid": "Voer een heel aantal dagen in van 0 tot 365.",
+			"gaugeGate": "Niet-gekalibreerde meetmiddelen",
+			"gaugeGateHint": "Wat er gebeurt als een inspectieantwoord een meetmiddel noemt dat achterstallig, afgekeurd of nooit gekalibreerd is.",
+			"noCalibrationProject": "Geen kalibratietaken",
+			"requireVerification": "Verificatie vereisen voor het sluiten",
+			"requireVerificationHint": "Een afwijkingsrapport sluit pas als het een afgeronde verificatiemaatregel heeft.",
+			"calibrationSection": "Meetmiddelen en kalibratie",
+			"calibrationSectionDescription": "Wanneer een meetmiddel als vervallen geldt, waar de kalibratietaak naartoe gaat en wat er gebeurt als een inspectie een niet-gekalibreerd meetmiddel gebruikt.",
+			"ncrSection": "Afwijkingsrapporten",
+			"ncrSectionDescription": "Wat een afwijkingsrapport nodig heeft voordat het kan worden gesloten."
+		},
+		"severity": {
+			"critical": "Kritiek",
+			"major": "Ernstig",
+			"minor": "Gering"
+		},
+		"someone": "iemand",
+		"source": {
+			"customer": "Klant",
+			"internal": "Intern",
+			"supplier": "Leverancier"
+		},
+		"states": {
+			"loadError": "Dit kon niet worden geladen.",
+			"loading": "Laden",
+			"retry": "Opnieuw proberen"
+		},
+		"tabs": {
+			"actions": "Maatregelen",
+			"dashboard": "Dashboard",
+			"gauges": "Meetmiddelen",
+			"issues": "Afwijkingsrapporten",
+			"settings": "Instellingen"
+		},
+		"task": {
+			"closedIssue": "{{number}} (gesloten)",
+			"loadError": "Het afwijkingsrapport kon niet worden geladen.",
+			"open": "Een afwijkingsrapport openen",
+			"openIssue": "{{number}} (open)",
+			"title": "Afwijkingsrapport"
+		},
+		"title": "Kwaliteit",
+		"toast": {
+			"calibrationRecorded": "Kalibratie vastgelegd",
+			"closed": "Afwijkingsrapport gesloten",
+			"closeError": "Het afwijkingsrapport kon niet worden gesloten.",
+			"deleted": "Afwijkingsrapport verwijderd",
+			"gaugeCreated": "Meetmiddel toegevoegd",
+			"gaugeRemoved": "Kalibratie wordt niet meer bijgehouden",
+			"issueCreated": "{{number}} geopend",
+			"reopened": "Afwijkingsrapport heropend",
+			"saveError": "Die wijziging kon niet worden opgeslagen.",
+			"settingsSaved": "Instellingen opgeslagen"
+		},
+		"types": {
+			"add": "Type toevoegen",
+			"archive": "Archiveren",
+			"archived": "Gearchiveerd",
+			"description": "Groepeer afwijkingsrapporten voor het dashboard, bijvoorbeeld Maatvoering, Cosmetisch of Documentatie. Gearchiveerde typen blijven op hun afwijkingsrapporten staan.",
+			"empty": "Nog geen typen.",
+			"name": "Naam van het type",
+			"namePlaceholder": "Nieuw type",
+			"restore": "Herstellen",
+			"title": "Typen afwijkingsrapporten",
+			"used_one": "{{count}} afwijkingsrapport",
+			"used_other": "{{count}} afwijkingsrapporten",
+			"archiveNamed": "{{name}} archiveren",
+			"restoreNamed": "{{name}} herstellen"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "Afgeronde, gecorrigeerde en afgekeurde inspecties",
+				"label": "Inspecties"
+			},
+			"quality": {
+				"description": "Afwijkingsrapporten, bestemmingen en kalibraties van meetmiddelen",
+				"label": "Kwaliteit"
+			}
+		},
+		"history": {
+			"actionAdded": "heeft een maatregel toegevoegd",
+			"actionRemoved": "heeft een maatregel verwijderd",
+			"actionUpdated": "heeft een maatregel gewijzigd",
+			"calibrationRecorded": "heeft een kalibratie vastgelegd",
+			"closed": "heeft dit afwijkingsrapport gesloten",
+			"dispositionSet": "heeft een bestemming bepaald",
+			"gaugeRemoved": "is gestopt met het bijhouden als meetmiddel",
+			"lineAdded": "heeft getroffen materiaal toegevoegd",
+			"lineRemoved": "heeft getroffen materiaal verwijderd",
+			"lineUpdated": "heeft getroffen materiaal gewijzigd",
+			"linkAdded": "heeft een koppeling toegevoegd",
+			"linkRemoved": "heeft een koppeling verwijderd",
+			"reopened": "heeft dit afwijkingsrapport heropend",
+			"actionAddedNamed": "heeft de maatregel “{{name}}” toegevoegd",
+			"actionRemovedNamed": "heeft de maatregel “{{name}}” verwijderd",
+			"actionUpdatedNamed": "heeft de maatregel “{{name}}” gewijzigd",
+			"dispositionSetNamed": "heeft over {{name}} besloten: {{decision}}",
+			"lineAddedNamed": "heeft getroffen materiaal toegevoegd: {{name}}",
+			"lineRemovedNamed": "heeft getroffen materiaal verwijderd: {{name}}",
+			"lineUpdatedNamed": "heeft getroffen materiaal gewijzigd: {{name}}"
+		},
+		"list": {
+			"clearFilters": "Filters wissen",
+			"moreFilters": "Meer filters"
+		},
+		"report": {
+			"action": "Maatregel",
+			"closed": "Gesloten",
+			"closedBy": "Gesloten door",
+			"decidedBy": "Besloten door",
+			"disposition": "Bestemming",
+			"download": "Rapport downloaden (PDF)",
+			"noActions": "Geen maatregelen.",
+			"opened": "Geopend",
+			"openedBy": "Geopend door",
+			"status": "Status",
+			"title": "Afwijkingsrapport"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Afbeelding opslaan"
+		},
+		"createTask": {
+			"cancel": "Annuleren",
+			"created": "Taak aangemaakt",
+			"description": "De nieuwe taak wordt aan dit record gekoppeld.",
+			"details": "Details",
+			"error": "De taak kon niet worden aangemaakt",
+			"noProjects": "Geen project waaraan je taken kunt toevoegen",
+			"open": "Openen",
+			"project": "Project",
+			"projectPlaceholder": "Kies een project",
+			"submit": "Taak aanmaken",
+			"taskTitle": "Titel",
+			"title": "Een taak aanmaken"
+		},
+		"export": {
+			"button": "CSV exporteren",
+			"error": "De lijst kon niet worden geëxporteerd",
+			"truncated": "Het bestand bevat de eerste 10.000 regels. Verfijn de filters om de rest te exporteren."
+		},
+		"history": {
+			"actions": {
+				"created": "heeft dit record aangemaakt",
+				"deleted": "heeft dit record verwijderd",
+				"other": "heeft “{{action}}” vastgelegd",
+				"statusChanged": "heeft het verplaatst van {{from}} naar {{to}}",
+				"taskLinked": "heeft taak {{task}} gekoppeld",
+				"taskUnlinked": "heeft taak {{task}} ontkoppeld",
+				"updated": "heeft dit record gewijzigd",
+				"warningsAcknowledged": "is ondanks waarschuwingen doorgegaan: {{codes}}",
+				"fileAdded": "heeft het bestand {{file}} toegevoegd",
+				"fileRemoved": "heeft het bestand {{file}} verwijderd",
+				"fileHidden": "heeft een bestand gewijzigd dat je niet kunt openen",
+				"fileUpdated": "heeft de gegevens van het bestand {{file}} gewijzigd"
+			},
+			"empty": "Er is nog niets gebeurd",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "De geschiedenis kon niet worden geladen",
+			"loadMore": "Oudere tonen",
+			"none": "geen",
+			"someone": "Iemand",
+			"title": "Geschiedenis",
+			"fieldChanged": "{{field}} gewijzigd",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "Gebruik alleen de vermelde tokens en geen andere accolades.",
+			"description": "Hoe records van je apps worden genummerd, bijvoorbeeld QI-0042.",
+			"dialogDescription": "Het voor- en achtervoegsel mogen {{tokens}} bevatten. Datums gebruiken de tijdzone van de werkruimte op het moment dat een nummer wordt uitgegeven.",
+			"dialogTitle": "Nummering voor {{name}}",
+			"edit": "Bewerken",
+			"editLabel": "Nummering voor {{name}} bewerken",
+			"emptyTitle": "Nog geen genummerde records",
+			"loadError": "De nummerreeksen konden niet worden geladen.",
+			"next": "Volgende tellerstand",
+			"nextHint": "De teller kan alleen omhoog.",
+			"nextIs": "Volgend nummer: {{number}}",
+			"nextMovedOn": "De teller is doorgelopen terwijl je aan het bewerken was. Open het venster opnieuw en probeer het nog eens.",
+			"nextTooLow": "De teller kan niet onder {{next}} komen: die nummers zijn misschien al in gebruik.",
+			"padding": "Minimum aantal cijfers",
+			"prefix": "Voorvoegsel",
+			"preview": "Voorbeeld:",
+			"readOnly": "Alleen mensen die werkruimte-instellingen mogen beheren, kunnen de nummering wijzigen.",
+			"save": "Opslaan",
+			"saved": "Nummering opgeslagen",
+			"saveError": "De nummering kon niet worden opgeslagen",
+			"sectionDescription": "Nummers tellen altijd door: ze beginnen nooit elk jaar opnieuw, worden nooit ingekort, en een eenmaal uitgegeven nummer wordt nooit opnieuw uitgegeven. Er kunnen gaten ontstaan als opslaan mislukt.",
+			"sectionTitle": "Nummerreeksen",
+			"sequences": {
+				"gauge": "Meetmiddelen",
+				"maintenance_order": "Onderhoudsorders",
+				"quality_issue": "Kwaliteitsafwijkingen",
+				"item": "Artikelen",
+				"change_request": "Wijzigingsverzoeken"
+			},
+			"suffix": "Achtervoegsel",
+			"title": "Nummering",
+			"emptyDescription": "Schakel een module in die zijn records nummert, zoals Kwaliteit of Onderhoud."
+		},
+		"preflight": {
+			"acknowledge": "Doorgaan",
+			"blockedDescription": "Los eerst deze problemen op en probeer het dan opnieuw.",
+			"blockedTitle": "Dit kan nog niet",
+			"blockLabel": "Blokkerend probleem:",
+			"cancel": "Annuleren",
+			"close": "Sluiten",
+			"warningsDescription": "Deze waarschuwingen hebben je akkoord nodig. Doorgaan wordt vastgelegd in de geschiedenis.",
+			"warningsTitle": "Controleer voordat je verdergaat",
+			"warnLabel": "Waarschuwing:"
+		},
+		"scan": {
+			"chooseDescription": "Meer dan één item komt overeen met “{{code}}”.",
+			"chooseTitle": "Welke openen?",
+			"error": "De gescande code kon niet worden opgezocht",
+			"noMatch": "Niets komt overeen met “{{code}}”"
+		},
+		"taskRecords": {
+			"loadError": "De gekoppelde records konden niet worden geladen",
+			"title": "Gekoppelde records"
+		},
+		"tasks": {
+			"create": "Taak aanmaken",
+			"createdFrom": "Aangemaakt vanuit dit record",
+			"empty": "Geen gekoppelde taken",
+			"emptyHint": "Koppel een taak, of maak er een aan, om het werk te plannen dat dit record nodig heeft.",
+			"link": "Taak koppelen",
+			"linked": "Taak gekoppeld",
+			"linkError": "De taak kon niet worden gekoppeld",
+			"loadError": "De gekoppelde taken konden niet worden geladen",
+			"pickerPlaceholder": "Taken zoeken op titel of sleutel",
+			"results": "Taken",
+			"retry": "Opnieuw proberen",
+			"searchError": "Taken zoeken is mislukt",
+			"searching": "Zoeken…",
+			"title": "Taken",
+			"typeToSearch": "Typ om een taak te zoeken",
+			"unlink": "{{key}} ontkoppelen",
+			"unlinked": "Taak ontkoppeld",
+			"unlinkError": "De taak kon niet worden ontkoppeld",
+			"ownTask": "De taak van dit record"
+		},
+		"actions": {
+			"retry": "Opnieuw proberen",
+			"save": "Opslaan"
+		},
+		"comments": {
+			"actions": "Acties voor reactie",
+			"delete": "Verwijderen",
+			"deleteDescription": "De reactie wordt voor iedereen verwijderd.",
+			"deleteFailed": "De reactie kon niet worden verwijderd",
+			"edit": "Bewerken",
+			"edited": "(bewerkt)",
+			"editLabel": "De reactie bewerken",
+			"emptyDescription": "Reacties op dit record verschijnen hier.",
+			"emptyDescriptionCanComment": "Stel een vraag of laat een notitie achter voor het team.",
+			"emptyTitle": "Nog geen reacties",
+			"formerMember": "Voormalig lid",
+			"placeholder": "Schrijf een reactie",
+			"saveFailed": "De reactie kon niet worden opgeslagen",
+			"send": "Reageren",
+			"thisComment": "Deze reactie",
+			"title": "Reacties"
+		},
+		"fields": {
+			"edit": "Velden bewerken",
+			"editDescription": "Laat een veld leeg om het te wissen.",
+			"editTitle": "Aangepaste velden bewerken",
+			"empty": "Niet ingesteld",
+			"no": "Nee",
+			"none": "Geen",
+			"saved": "Velden opgeslagen",
+			"saveFailed": "De velden konden niet worden opgeslagen",
+			"title": "Aangepaste velden",
+			"yes": "Ja"
+		},
+		"fieldSettings": {
+			"actions": "Acties voor {{name}}",
+			"add": "Veld toevoegen",
+			"addTitle": "Een aangepast veld toevoegen",
+			"archive": "Archiveren",
+			"archived": "Gearchiveerd",
+			"delete": "Verwijderen",
+			"deleteDescription": "Het veld en alle waarden die records ervoor bevatten worden verwijderd. Archiveer het in plaats daarvan om de waarden te behouden.",
+			"description": "Extra velden die elk record van deze soort toont. Gearchiveerde velden zijn verborgen in records en behouden hun waarden.",
+			"dialogDescription": "Het type kan niet meer veranderen zodra het veld bestaat.",
+			"edit": "Bewerken",
+			"editTitle": "Aangepast veld bewerken",
+			"empty": "Nog geen aangepaste velden.",
+			"loadFailed": "De aangepaste velden konden niet worden geladen.",
+			"name": "Naam",
+			"options": "Keuzes",
+			"optionsHint": "Een keuze die records gebruiken, kan niet worden verwijderd.",
+			"optionsPlaceholder": "Eén keuze per regel",
+			"required": "Verplicht",
+			"requiredBadge": "Verplicht",
+			"restore": "Herstellen",
+			"saved": "Aangepast veld opgeslagen",
+			"saveFailed": "Het aangepaste veld kon niet worden opgeslagen",
+			"title": "Aangepaste velden",
+			"type": "Type",
+			"types": {
+				"boolean": "Ja of nee",
+				"date": "Datum",
+				"dropdown": "Keuzelijst",
+				"multiSelect": "Meerkeuze",
+				"number": "Getal",
+				"text": "Tekst",
+				"url": "Webadres"
+			}
+		},
+		"page": {
+			"properties": "Eigenschappen",
+			"sections": "Onderdelen van het record"
+		},
+		"tags": {
+			"add": "Tag toevoegen",
+			"empty": "Nog geen tags",
+			"placeholder": "Een tag toevoegen",
+			"remove": "Tag {{tag}} verwijderen",
+			"saveFailed": "De tags konden niet worden opgeslagen",
+			"title": "Tags"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "Goedkeuringsregels",
+			"created": "Heeft een goedkeuringsregel aangemaakt",
+			"deleted": "Heeft een goedkeuringsregel verwijderd",
+			"updated": "Heeft een goedkeuringsregel gewijzigd"
+		},
+		"delete": {
+			"cancel": "Annuleren",
+			"confirm": "Regel verwijderen",
+			"deleted": "Regel verwijderd",
+			"description": "Records van deze soort hebben deze goedkeuring niet meer nodig. Verzoeken die al openstaan, blijven zoals ze zijn.",
+			"error": "De regel kon niet worden verwijderd.",
+			"title": "Deze regel verwijderen?"
+		},
+		"description": "Kies welke records goedkeuring nodig hebben voordat ze verdergaan, en wie ze goedkeurt. De goedkeuring loopt via de taak van het record, net als elke andere taakgoedkeuring.",
+		"empty": {
+			"description": "Zonder regel kiest degene die een wijzigingsverzoek ter beoordeling indient zelf de goedkeurders. Voeg een regel toe om altijd dezelfde personen of rollen te vragen.",
+			"title": "Geen goedkeuringsregels"
+		},
+		"form": {
+			"active": "Regel ingeschakeld",
+			"activeHint": "Een uitgeschakelde regel blijft bewaard, maar vraagt niemand.",
+			"cancel": "Annuleren",
+			"create": "Regel aanmaken",
+			"created": "Regel aangemaakt",
+			"createTitle": "Nieuwe goedkeuringsregel",
+			"currency": "Valuta",
+			"editTitle": "Goedkeuringsregel bewerken",
+			"everyone": "Elke goedkeurder",
+			"minAmount": "Vanaf bedrag",
+			"minAmountHint": "Laat leeg om elk record van deze soort mee te nemen.",
+			"name": "Naam",
+			"namePlaceholder": "Vrijgaven door engineering",
+			"needsApprover": "Voeg minstens één persoon of rol toe.",
+			"noPeople": "Geen personen gevonden",
+			"ordered": "Eén voor één, op volgorde",
+			"orderedHint": "Elke goedkeurder wordt pas gevraagd nadat de vorige heeft goedgekeurd.",
+			"people": "Personen",
+			"peopleHint": "Worden op naam gevraagd, in deze volgorde.",
+			"recordType": "Geldt voor",
+			"requiredCount": "Benodigde goedkeuringen",
+			"roles": "Rollen",
+			"rolesHint": "Na de genoemde personen wordt ook iedereen met een van deze rollen gevraagd.",
+			"save": "Wijzigingen opslaan",
+			"saved": "Regel opgeslagen",
+			"saveError": "De regel kon niet worden opgeslagen.",
+			"searchPeople": "Personen zoeken"
+		},
+		"loadError": "De goedkeuringsregels konden niet worden geladen.",
+		"loading": "Goedkeuringsregels laden…",
+		"moduleOff": "Deze module is uitgeschakeld, dus deze regels gelden pas als de module wordt ingeschakeld via Zijbalk aanpassen.",
+		"newPolicy": "Nieuwe regel",
+		"noAccess": "Alleen mensen die werkruimte-instellingen mogen beheren, kunnen goedkeuringsregels zien en wijzigen.",
+		"pageTitle": "Goedkeuringsregels",
+		"recordTypeDescriptions": {
+			"change_request": "Wordt gevraagd wanneer een wijzigingsverzoek ter beoordeling wordt ingediend. Het kan pas worden goedgekeurd, en dus vrijgegeven, als de goedkeurders akkoord zijn."
+		},
+		"recordTypes": {
+			"change_request": "Wijzigingsverzoeken"
+		},
+		"retry": "Opnieuw proberen",
+		"row": {
+			"actions": "Acties voor {{name}}",
+			"approvers": "Goedkeurders",
+			"count_one": "{{count}} goedkeuring nodig",
+			"count_other": "{{count}} goedkeuringen nodig",
+			"delete": "Verwijderen",
+			"edit": "Bewerken",
+			"everyone": "Elke goedkeurder moet goedkeuren",
+			"everyRecord": "Elk record",
+			"fromAmount": "Vanaf {{amount}}",
+			"off": "Uit",
+			"ordered": "Eén voor één",
+			"removedApprovers_one": "{{count}} genoemde goedkeurder heeft de werkruimte verlaten",
+			"removedApprovers_other": "{{count}} genoemde goedkeurders hebben de werkruimte verlaten",
+			"toggled": "Regel bijgewerkt",
+			"turnOff": "Uitschakelen",
+			"turnOn": "Inschakelen"
+		},
+		"title": "Goedkeuringen"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "Terug naar concept",
+			"cancel": "Wijziging annuleren",
+			"release": "Vrijgeven",
+			"reopen": "Heropenen",
+			"submit": "Ter beoordeling indienen"
+		},
+		"add": {
+			"clear": "Wissen",
+			"item": "Artikel",
+			"kind": "Soort",
+			"kinds": {
+				"consumable": "Verbruiksartikel",
+				"material": "Materiaal",
+				"part": "Onderdeel",
+				"service": "Dienst",
+				"tool": "Gereedschap"
+			},
+			"name": "Naam",
+			"number": "Nummer",
+			"numberPlaceholder": "Laat leeg voor het volgende nummer",
+			"replaces": "Vervangt (optioneel)",
+			"search": "Artikelen zoeken",
+			"submit": "Artikel toevoegen",
+			"supplies": {
+				"buy": "Inkopen",
+				"make": "Zelf maken",
+				"stock": "Uit voorraad"
+			},
+			"supply": "Verwerving",
+			"title": "Een betrokken artikel toevoegen",
+			"type": "Wijziging",
+			"switchedToRevision": "Dit artikel wordt ingekocht of komt uit voorraad en heeft geen productiemethode. Daarom krijgt het een nieuwe revisie."
+		},
+		"approval": {
+			"askHint": "Na goedkeuring gaat het wijzigingsverzoek naar Goedgekeurd.",
+			"label": "Goedkeuring",
+			"states": {
+				"approved": "Goedgekeurd",
+				"changes_requested": "Wijzigingen gevraagd",
+				"none": "Nog niet gevraagd",
+				"pending": "Wacht op goedkeuring",
+				"rejected": "Afgewezen"
+			},
+			"afterRejection": "Zet het terug naar concept, wijzig wat is gevraagd en dien het opnieuw ter beoordeling in.",
+			"decide": "Goedkeuren of afwijzen",
+			"lastReview": "Laatste beoordeling",
+			"view": "Goedkeuring openen"
+		},
+		"audit": {
+			"category": "Wijzigingsverzoeken",
+			"created": "Heeft een wijzigingsverzoek aangemaakt",
+			"deleted": "Heeft een wijzigingsverzoek verwijderd",
+			"released": "Heeft een wijzigingsverzoek vrijgegeven",
+			"stageChanged": "Heeft een wijzigingsverzoek naar een andere fase verplaatst"
+		},
+		"banner": {
+			"open": "{{number}} openen",
+			"text_one": "Dit artikel staat op {{count}} open wijzigingsverzoek.",
+			"text_other": "Dit artikel staat op {{count}} open wijzigingsverzoeken."
+		},
+		"cancel": {
+			"confirm": "Wijziging annuleren",
+			"description": "De concepten blijven bewaard, dus je kunt het verzoek later heropenen. Er wordt niets vrijgegeven.",
+			"keep": "Behouden",
+			"title": "{{number}} annuleren?"
+		},
+		"categories": {
+			"add": "Toevoegen",
+			"delete": "{{name}} verwijderen",
+			"description": "Groepeer wijzigingsverzoeken, bijvoorbeeld op oorzaak. Als je een categorie verwijdert, hebben de bijbehorende wijzigingsverzoeken er geen meer.",
+			"empty": "Nog geen categorieën.",
+			"inUse_one": "{{count}} wijzigingsverzoek",
+			"inUse_other": "{{count}} wijzigingsverzoeken",
+			"loadError": "De categorieën konden niet worden geladen.",
+			"loading": "Categorieën laden…",
+			"newLabel": "Nieuwe categorie",
+			"newPlaceholder": "Naam van de categorie",
+			"open": "Categorieën voor wijzigingsverzoeken",
+			"rename": "{{name}} hernoemen",
+			"renameLabel": "Nieuwe naam voor {{name}}",
+			"save": "Opslaan",
+			"title": "Categorieën voor wijzigingsverzoeken"
+		},
+		"changeTypes": {
+			"new_part": "Nieuw onderdeel",
+			"new_partHint": "Een nieuw artikel, inactief tot de vrijgave. Het kan een bestaand artikel vervangen, met een omschakeling.",
+			"revision": "Nieuwe revisie",
+			"revisionHint": "Een nieuwe revisie van het artikel met een eigen methode. Gebruik dit als de wijziging ertoe doet voor mensen die het onderdeel gebruiken of op voorraad houden.",
+			"version": "Nieuwe versie",
+			"versionHint": "Een nieuwe versie van de productiemethode op dezelfde revisie. Gebruik dit als onderdelen die op beide manieren zijn gemaakt, onderling uitwisselbaar zijn."
+		},
+		"create": {
+			"description": "Het is een taak in het project Technische wijzigingen. Voeg daarna de betrokken artikelen toe.",
+			"forItem": "Voor {{item}}. Er wordt meteen een concept van gemaakt.",
+			"name": "Titel",
+			"namePlaceholder": "Wat er verandert, in een paar woorden",
+			"submit": "Wijzigingsverzoek aanmaken",
+			"title": "Nieuw wijzigingsverzoek"
+		},
+		"cutover": {
+			"discontinuedOn": "Oud artikel uitgefaseerd op",
+			"effectiveFrom": "Nieuw artikel geldig vanaf",
+			"mode": "Manier van omschakelen",
+			"modes": {
+				"consume_first": "Eerst oude voorraad opmaken",
+				"no_stock": "Direct stoppen met het oude artikel",
+				"prefer_new": "Voorkeur voor het nieuwe artikel",
+				"stock_only": "Oud artikel alleen uit voorraad"
+			},
+			"none": "Geen omschakeling",
+			"title": "Omschakeling"
+		},
+		"delete": {
+			"action": "Wijzigingsverzoek verwijderen",
+			"description": "De concepten worden weggegooid en de taak wordt verwijderd."
+		},
+		"diff": {
+			"added": "Toegevoegd",
+			"becomes": "wordt",
+			"bomLines": "Stuklijst",
+			"changed": "Gewijzigd",
+			"empty": "leeg",
+			"fields": {
+				"description": "Beschrijving",
+				"instruction": "Instructie",
+				"kind": "Soort",
+				"lineType": "Regelsoort",
+				"name": "Naam",
+				"note": "Notitie",
+				"operation": "Bewerking",
+				"parallel": "Parallel",
+				"parameters": "Parameters",
+				"quantity": "Aantal",
+				"runMinutes": "Stuktijd (minuten)",
+				"scrapPercent": "Uitval %",
+				"setupMinutes": "Insteltijd (minuten)",
+				"size": "Grootte",
+				"steps": "Stappen",
+				"supply": "Verwerving",
+				"tools": "Gereedschappen",
+				"tracking": "Tracering",
+				"type": "Type",
+				"unit": "Eenheid",
+				"workCenter": "Werkplek",
+				"checklist": "Inspectiechecklist",
+				"conversionFactor": "Omrekenfactor",
+				"position": "Volgorde",
+				"process": "Proces",
+				"revisionLabel": "Revisie op het bestand",
+				"stepHelp": "Hulptekst van de stap",
+				"stepTypes": "Antwoordtype van de stap"
+			},
+			"files": "Bestanden",
+			"filesUnavailable": "De bestanden konden niet worden vergeleken.",
+			"noItems": "Nog geen betrokken artikelen.",
+			"operations": "Bewerkingen",
+			"properties": "Eigenschappen",
+			"removed": "Verwijderd",
+			"unchanged": "Nog geen wijzigingen in het concept.",
+			"versions": "Methode v{{from}} → v{{to}}",
+			"compare": "Vergelijken",
+			"openFile": "{{name}} openen"
+		},
+		"draft": {
+			"description": "Wijzigingen hier blijven in het concept van {{number}} totdat het wijzigingsverzoek wordt vrijgegeven.",
+			"title": "Concept voor {{item}}",
+			"released": "Vrijgegeven met {{number}}. Voor verdere wijzigingen is een nieuw wijzigingsverzoek of een nieuwe versie nodig."
+		},
+		"fields": {
+			"category": "Categorie",
+			"noCategory": "Geen categorie",
+			"noReason": "Geen reden opgegeven.",
+			"reason": "Reden van de wijziging",
+			"reasonPlaceholder": "Wat er nu niet klopt en wat de wijziging oplost"
+		},
+		"impact": {
+			"noItems": "Voeg artikelen toe om te zien waar ze worden gebruikt.",
+			"truncated": "Alleen de eerste plekken worden getoond.",
+			"types": {
+				"bom": "In een stuklijst",
+				"change_request": "In een ander wijzigingsverzoek",
+				"inspection": "In een inspectiechecklist",
+				"task": "Op een taak",
+				"tool": "Gebruikt als gereedschap"
+			},
+			"unused": "Nog nergens gebruikt."
+		},
+		"items": {
+			"add": "Artikel toevoegen",
+			"baseVersion": "Vanuit v{{version}}",
+			"becomes": "wordt",
+			"confirmRemove": "Dit artikel verwijderen? Het concept ervan wordt weggegooid.",
+			"cutoverSummary": "Omschakeling: {{mode}}",
+			"draftVersion": "Conceptmethode v{{version}}",
+			"editDraft": "Concept bewerken",
+			"empty": "Geen betrokken artikelen.",
+			"emptyEditable": "Voeg de artikelen toe die deze wijziging raakt. Elk artikel krijgt een concept dat je tot de vrijgave kunt bewerken.",
+			"noMethod": "Geen conceptmethode",
+			"released": "Vrijgegeven",
+			"remove": "{{item}} verwijderen",
+			"title": "Betrokken artikelen",
+			"viewDraft": "Concept bekijken",
+			"files": "Bestanden",
+			"methodVersion": "Methode v{{version}}",
+			"viewMethod": "Methode bekijken"
+		},
+		"list": {
+			"categoryAll": "Alle categorieën",
+			"categoryFilter": "Categorie",
+			"clearFilters": "Filters wissen",
+			"emptyDescription": "Maak een wijzigingsverzoek aan om de productiemethode of revisie van een artikel via beoordeling en vrijgave te wijzigen.",
+			"emptyFilteredDescription": "Probeer andere filters.",
+			"emptyFilteredTitle": "Geen wijzigingsverzoeken gevonden",
+			"emptyItemDescription": "Maak er een aan om de methode of revisie van dit artikel via beoordeling en vrijgave te wijzigen.",
+			"emptyItemTitle": "Geen wijzigingsverzoeken voor dit artikel",
+			"emptyTitle": "Geen open wijzigingsverzoeken",
+			"label": "Wijzigingsverzoeken",
+			"loadMore": "Meer laden",
+			"moreItems_one": "+{{count}} ander artikel",
+			"moreItems_other": "+{{count}} andere artikelen",
+			"new": "Nieuw wijzigingsverzoek",
+			"noItems": "Nog geen artikelen",
+			"retry": "Opnieuw proberen",
+			"search": "Wijzigingsverzoeken zoeken",
+			"stageAll": "Alle fasen",
+			"stageFilter": "Fase",
+			"stageOpen": "Openstaand"
+		},
+		"pdf": {
+			"after": "Na",
+			"before": "Voor",
+			"category": "Categorie",
+			"change": "Wijziging",
+			"changeType": "Wijziging",
+			"created": "Aangemaakt",
+			"item": "Artikel",
+			"items": "Betrokken artikelen",
+			"noChanges": "Geen wijzigingen.",
+			"noItems": "Geen betrokken artikelen.",
+			"property": "Eigenschap",
+			"reason": "Reden",
+			"released": "Vrijgegeven",
+			"result": "Resultaat",
+			"stage": "Fase",
+			"title": "Wijzigingsverzoek",
+			"what": "Wat",
+			"approval": "Goedkeuring",
+			"approver": "Goedkeurder",
+			"comment": "Opmerking",
+			"decidedAt": "Besloten op",
+			"decision": "Besluit",
+			"raisedBy": "Aangemaakt door"
+		},
+		"permissions": {
+			"changeRequest": "Wijzigingsverzoeken"
+		},
+		"release": {
+			"acknowledge": "Ik heb deze waarschuwingen gecontroleerd",
+			"blocked": "Los dit eerst op:",
+			"checkError": "De vrijgave kon niet worden gecontroleerd.",
+			"checking": "Controleren…",
+			"description_one": "Hiermee wordt {{count}} concept geactiveerd en vanaf nu gebruikt. Dit kan niet ongedaan worden gemaakt.",
+			"description_other": "Hiermee worden {{count}} concepten geactiveerd en vanaf nu gebruikt. Dit kan niet ongedaan worden gemaakt.",
+			"ready": "Klaar om vrij te geven.",
+			"title": "{{number}} vrijgeven",
+			"warnings": "Controleer dit voordat je vrijgeeft:",
+			"changes": "Wat hiermee wordt vrijgegeven",
+			"problems": {
+				"base_changed": "{{item}} gebruikt nu methode v{{version}}, die na het begin van dit concept is gekomen. Bij vrijgave vervalt wat v{{version}} heeft gewijzigd, tenzij het ook in het concept staat.",
+				"cutover_invalid": "De omschakeling van {{item}} is niet geldig. Controleer de manier van omschakelen en de datums.",
+				"draft_empty": "De methode van {{item}} heeft geen stuklijst en geen bewerkingen.",
+				"draft_missing": "Het concept van {{item}} bestaat niet meer. Verwijder het artikel en voeg het opnieuw toe.",
+				"draft_unchanged": "Het concept van {{item}} is gelijk aan de actieve methode.",
+				"item_in_other_change": "{{item}} staat ook in {{changes}}.",
+				"new_part_without_method": "{{item}} wordt zelf gemaakt, maar heeft geen methode.",
+				"no_cutover": "{{item}} blijft in gebruik: er is geen omschakeling naar {{newItem}} ingesteld.",
+				"no_items": "Dit wijzigingsverzoek heeft geen betrokken artikelen.",
+				"open_subtasks_one": "{{count}} subtaak van dit wijzigingsverzoek is nog niet klaar.",
+				"open_subtasks_other": "{{count}} subtaken van dit wijzigingsverzoek zijn nog niet klaar.",
+				"parents_keep_old": "In {{parents}} wordt nog steeds {{source}} gebruikt, niet {{item}}. Voeg deze artikelen toe aan het wijzigingsverzoek om hun stuklijsten om te zetten.",
+				"source_not_current": "{{current}} is de huidige revisie, maar het concept van {{item}} is gemaakt vanuit {{source}}. Bij vrijgave wordt {{item}} de huidige revisie en vervalt wat {{current}} heeft gewijzigd, tenzij het ook in het concept staat."
+			}
+		},
+		"stageBar": {
+			"label": "Fase van het wijzigingsverzoek"
+		},
+		"stages": {
+			"approved": "Goedgekeurd",
+			"cancelled": "Geannuleerd",
+			"draft": "Concept",
+			"in_review": "In beoordeling",
+			"released": "Vrijgegeven"
+		},
+		"submit": {
+			"description": "Het wijzigingsverzoek is bevroren zolang het wordt beoordeeld. Na goedkeuring gaat het naar Goedgekeurd.",
+			"freezeNote": "Artikelen en concepten kunnen tijdens de beoordeling niet worden gewijzigd. Zet het verzoek terug naar concept om ze te bewerken.",
+			"nameApprovers": "Er is geen goedkeuringsregel voor wijzigingsverzoeken. Geef aan wie het verzoek goedkeurt.",
+			"title": "{{number}} ter beoordeling indienen"
+		},
+		"tabs": {
+			"changes": "Wijzigingen",
+			"impact": "Waar gebruikt",
+			"items": "Artikelen"
+		},
+		"task": {
+			"frozen": "Artikelen en concepten zijn bevroren totdat het verzoek weer een concept is.",
+			"releasedBy": "Vrijgegeven door {{name}} op {{date}}",
+			"title": "Wijzigingsverzoek"
+		},
+		"toast": {
+			"backToDraft": "Het wijzigingsverzoek is weer een concept.",
+			"cancelled": "Wijzigingsverzoek geannuleerd.",
+			"created": "{{number}} aangemaakt.",
+			"deleted": "{{number}} verwijderd.",
+			"itemAdded": "Artikel toegevoegd.",
+			"pdfSkipped": "Vrijgegeven, maar de PDF-samenvatting is niet bewaard.",
+			"released": "{{number}} vrijgegeven.",
+			"releaseError": "Het wijzigingsverzoek kon niet worden vrijgegeven.",
+			"reopened": "Wijzigingsverzoek heropend als concept.",
+			"saveError": "Het wijzigingsverzoek kon niet worden opgeslagen.",
+			"stageError": "Het wijzigingsverzoek kon niet worden verplaatst.",
+			"submitted": "{{number}} ter beoordeling ingediend."
+		},
+		"webhookFamily": {
+			"description": "Technisch wijzigingsverzoek aangemaakt, naar een andere fase verplaatst, vrijgegeven of verwijderd.",
+			"label": "Wijzigingsverzoeken"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "Bestanden bij artikelen en andere records verschijnen hier, met een link terug naar hun record.",
+			"title": "Nog geen bestanden"
+		},
+		"filters": {
+			"allRecords": "Alle records",
+			"allTypes": "Alle bestandstypen",
+			"recordType": "Soort record",
+			"type": "Bestandstype"
+		},
+		"loadMore": "Meer tonen",
+		"noMatch": {
+			"clear": "Filters wissen",
+			"description": "Probeer andere woorden of wis de filters.",
+			"title": "Geen bestanden gevonden"
+		},
+		"openRecord": "{{name}} openen",
+		"recordTypes": {
+			"change_request": "Wijzigingsverzoek",
+			"gauge": "Meetmiddel",
+			"item": "Artikel",
+			"maintenance_order": "Onderhoudsorder",
+			"maintenance_plan": "Onderhoudsplan",
+			"quality_issue": "Afwijkingsrapport",
+			"work_center": "Werkplek"
+		},
+		"search": "Bestanden zoeken",
+		"title": "Bestanden",
+		"types": {
+			"document": "Documenten",
+			"drawing": "Tekeningen",
+			"image": "Afbeeldingen",
+			"model": "3D- en CAD-modellen",
+			"other": "Andere bestanden",
+			"pdf": "Pdf's"
+		}
+	},
+	"glossary": {
+		"all": "Alle",
+		"categories": {
+			"costing": "Kostenbeheer",
+			"items": "Artikelen",
+			"maintenance": "Onderhoud",
+			"quality": "Kwaliteit"
+		},
+		"description": "Woorden die de modules gebruiken, in gewone taal.",
+		"empty": "Geen begrip komt overeen met “{{query}}”.",
+		"search": "Zoeken in de begrippenlijst",
+		"terms": {
+			"billable": {
+				"definition": "Tijd of uitgaven die je aan een klant doorberekent, in tegenstelling tot interne kosten.",
+				"term": "Factureerbaar"
+			},
+			"billOfMaterials": {
+				"definition": "De lijst van onderdelen en materialen, met aantallen, die nodig zijn om één artikel te maken.",
+				"term": "Stuklijst"
+			},
+			"budget": {
+				"definition": "Het geld en de uren die een project van plan is te besteden. Kostenbeheer vergelijkt wat er is besteed daarmee.",
+				"term": "Budget"
+			},
+			"calibration": {
+				"definition": "Een meetmiddel vergelijken met een bekende referentie en vastleggen of het is goedgekeurd. Bij een afgekeurde kalibratie gaat het meetmiddel uit gebruik.",
+				"term": "Kalibratie"
+			},
+			"calibrationInterval": {
+				"definition": "Hoeveel dagen een goedgekeurde kalibratie geldig is voordat het meetmiddel weer aan de beurt is.",
+				"term": "Kalibratie-interval"
+			},
+			"capa": {
+				"definition": "Werk dat de oorzaak van een probleem wegneemt (corrigerend) of een te verwachten probleem voorkomt voordat het optreedt (preventief), waarna wordt gecontroleerd of het heeft gewerkt.",
+				"term": "Corrigerende en preventieve maatregel (CAPA)"
+			},
+			"containment": {
+				"definition": "De snelle stappen die voorkomen dat een probleem zich verspreidt terwijl de oorzaak wordt gezocht, zoals voorraad blokkeren of al gemaakte onderdelen controleren.",
+				"term": "Inperking"
+			},
+			"disposition": {
+				"definition": "Het besluit over getroffen materiaal: gebruiken zoals het is, herbewerken, repareren, terugsturen naar de leverancier of afkeuren als schroot.",
+				"term": "Bestemming"
+			},
+			"downtime": {
+				"definition": "Tijd waarin een werkplek niet kan draaien. Een order die aangeeft dat een werkplek stilligt, telt hierin mee.",
+				"term": "Stilstand"
+			},
+			"expense": {
+				"definition": "Kosten die geen tijd zijn, zoals reizen of materiaal. Ze worden op een project vastgelegd en tellen pas mee na goedkeuring.",
+				"term": "Uitgave"
+			},
+			"failureMode": {
+				"definition": "De manier waarop apparatuur faalt, zoals een lek of oververhitting. Door dit op orders vast te leggen, zie je welke storingen het vaakst voorkomen.",
+				"term": "Storingstype"
+			},
+			"gauge": {
+				"definition": "Een meetinstrument, zoals een micrometer of schuifmaat, waarvan de nauwkeurigheid volgens een schema wordt gecontroleerd. In Margaya is een meetmiddel een bedrijfsmiddel uit het register.",
+				"term": "Meetmiddel"
+			},
+			"issueType": {
+				"definition": "Een categorie voor afwijkingsrapporten, zoals leverancier, intern of klant, die je team vastlegt in de instellingen van Kwaliteit.",
+				"term": "Type afwijkingsrapport"
+			},
+			"item": {
+				"definition": "Iets wat je maakt, inkoopt of verkoopt: een onderdeel, een materiaal, een gereedschap of een dienst. Elk artikel heeft een nummer waarmee het te herkennen is.",
+				"term": "Artikel"
+			},
+			"itemCategory": {
+				"definition": "Een groep vergelijkbare artikelen, zoals bevestigingsmiddelen of grondstoffen, om ze te vinden en erover te rapporteren.",
+				"term": "Artikelcategorie"
+			},
+			"lockDate": {
+				"definition": "De datum tot en met welke tijd en uitgaven niet meer kunnen worden gewijzigd, meestal omdat ze al zijn gefactureerd of gerapporteerd.",
+				"term": "Afsluitdatum"
+			},
+			"maintenanceOrder": {
+				"definition": "Een opdracht om apparatuur te inspecteren, te repareren of te onderhouden. Elke order is ook een taak en volgt dus de workflow van het project.",
+				"term": "Onderhoudsorder"
+			},
+			"masterGauge": {
+				"definition": "Een referentie-instrument waarmee de werkmeetmiddelen worden gekalibreerd. Werkmeetmiddelen meten het product.",
+				"term": "Referentiestandaard"
+			},
+			"method": {
+				"definition": "Hoe een artikel wordt gemaakt: de materialen die het gebruikt en de stappen die daar het artikel van maken.",
+				"term": "Methode"
+			},
+			"mtbf": {
+				"definition": "De gemiddelde draaitijd tussen storingen. Een hoger getal betekent betrouwbaardere apparatuur.",
+				"term": "Gemiddelde tijd tussen storingen (MTBF)"
+			},
+			"mttr": {
+				"definition": "De gemiddelde tijd vanaf het begin van een reparatie, of het aanmaken van de order, tot de afronding.",
+				"term": "Gemiddelde reparatietijd (MTTR)"
+			},
+			"ncr": {
+				"definition": "Een vastlegging dat iets niet aan de eis voldeed: een onderdeel, een partij materiaal of een proces. Er staat in wat er mis is, hoeveel is getroffen en wat er nu gebeurt.",
+				"term": "Afwijkingsrapport (NCR)"
+			},
+			"preventive": {
+				"definition": "Gepland werk volgens een schema, op tijd of op gebruik, om storingen te voorkomen voordat ze optreden.",
+				"term": "Preventief onderhoud"
+			},
+			"rate": {
+				"definition": "De prijs van een uur tijd, voor een persoon, een rol of de hele werkruimte. Tarieven zetten geregistreerde tijd om in kosten.",
+				"term": "Tarief"
+			},
+			"reactive": {
+				"definition": "Werk dat wordt aangemaakt nadat iets kapot is gegaan of niet goed werkt.",
+				"term": "Correctief onderhoud"
+			},
+			"revision": {
+				"definition": "Een versie van het ontwerp van een artikel. Een nieuwe revisie begint als concept, wordt vrijgegeven voor gebruik en wordt later als verouderd gemarkeerd.",
+				"term": "Revisie"
+			},
+			"rootCause": {
+				"definition": "De onderliggende reden waarom een probleem is ontstaan. Als je die wegneemt, komt het probleem niet terug; alleen het symptoom verhelpen is niet genoeg.",
+				"term": "Grondoorzaak"
+			},
+			"severity": {
+				"definition": "Hoe ernstig een probleem is: gering, ernstig of kritiek. Dat bepaalt hoe snel en hoe breed mensen reageren.",
+				"term": "Ernst"
+			},
+			"unitOfMeasure": {
+				"definition": "De eenheid waarin een artikel wordt geteld, zoals stuks, kilogram of meter.",
+				"term": "Maateenheid"
+			},
+			"whereUsed": {
+				"definition": "De artikelen waarvan de methode een bepaald artikel gebruikt. Zo zie je wat een wijziging aan dat artikel raakt.",
+				"term": "Waar gebruikt"
+			},
+			"workCenter": {
+				"definition": "Een machine, cel of station waar werk wordt gedaan. Orders, plannen en stilstand worden per werkplek bijgehouden.",
+				"term": "Werkplek"
+			}
+		},
+		"title": "Begrippenlijst"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "Acties voor {{name}}",
+			"add": "Regel toevoegen",
+			"added": "Regel toegevoegd",
+			"addTitle": "Een stuklijstregel toevoegen",
+			"component": "Component",
+			"deleted": "Regel verwijderd",
+			"deleteDescription": "De regel wordt uit dit concept verwijderd. Andere versies houden hun eigen regel.",
+			"deleteTitle": "{{name}} verwijderen?",
+			"editTitle": "Stuklijstregel bewerken",
+			"empty": "Deze versie heeft geen stuklijstregels.",
+			"emptyEditable": "Nog geen stuklijstregels. Voeg de onderdelen en materialen toe die nodig zijn voor één eenheid van dit artikel.",
+			"factor": "Omrekenfactor",
+			"factorHint": "Hoeveel eenheden van de component er in één eenheid van deze regel zitten.",
+			"factorRequired": "Voer een omrekenfactor in als de eenheid afwijkt van die van de component.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "Kies een component en hoeveel ervan nodig is voor één eenheid van dit artikel.",
+			"inactive": "Inactief",
+			"noOperation": "Geen bewerking",
+			"operation": "Gebruikt bij bewerking",
+			"pickComponent": "Kies eerst een component.",
+			"position": "#",
+			"quantity": "Aantal",
+			"quantityPer": "Aantal per eenheid",
+			"saved": "Regel opgeslagen",
+			"scrap": "Uitval",
+			"scrapPercent": "Uitval %",
+			"scrapShort": "uitval {{value}}%",
+			"title": "Stuklijst",
+			"type": "Regelsoort",
+			"typeAuto": "Zoals bij de component",
+			"unit": "Eenheid",
+			"version": "v{{version}}",
+			"outdated": "Oudere revisie",
+			"outdatedHint": "Een andere revisie van dit artikel is de huidige."
+		},
+		"changeStage": {
+			"approved": "Goedgekeurd",
+			"cancelled": "Geannuleerd",
+			"draft": "Concept",
+			"in_review": "In beoordeling",
+			"released": "Vrijgegeven"
+		},
+		"common": {
+			"cancel": "Annuleren",
+			"delete": "Verwijderen",
+			"edit": "Bewerken",
+			"loadError": "Dit kon niet worden geladen.",
+			"loading": "Laden",
+			"moveDown": "Omlaag",
+			"moveUp": "Omhoog",
+			"none": "Geen",
+			"note": "Notitie",
+			"retry": "Opnieuw proberen",
+			"save": "Opslaan"
+		},
+		"editor": {
+			"changeRequest": "Wijziging {{number}}",
+			"version": "Versie {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "Deze versie is al de actieve versie.",
+			"generic": "Er is iets misgegaan. Probeer het opnieuw.",
+			"loop": "Hierdoor zou het artikel deel uitmaken van zijn eigen stuklijst."
+		},
+		"lineType": {
+			"bought": "Ingekocht",
+			"kit": "Bouwpakket",
+			"stock": "Uit voorraad",
+			"sub_assembly": "Subassemblage"
+		},
+		"lock": {
+			"change_frozen": "Dit concept hoort bij een wijzigingsverzoek dat in beoordeling of goedgekeurd is, en is daarom bevroren.",
+			"change_owned": "Dit concept hoort bij een wijzigingsverzoek. Het wordt actief wanneer het wijzigingsverzoek wordt vrijgegeven.",
+			"not_draft": "Alleen een concept kan worden gewijzigd. Begin een nieuw concept om deze methode te wijzigen.",
+			"release_enforced": "Deze artikelrevisie is vrijgegeven. Wijzigingen moeten via een wijzigingsverzoek lopen.",
+			"title": "Deze methode kan niet worden gewijzigd",
+			"warnTitle": "Deze artikelrevisie is vrijgegeven"
+		},
+		"operations": {
+			"actionsFor": "Acties voor {{name}}",
+			"add": "Bewerking toevoegen",
+			"added": "Bewerking toegevoegd",
+			"addTitle": "Een bewerking toevoegen",
+			"checklist": "Inspectiechecklist",
+			"checklistShort": "checklist {{name}}",
+			"deleted": "Bewerking verwijderd",
+			"deleteDescription": "De stappen, gereedschappen en parameters ervan verdwijnen mee. Stuklijstregels die erbij werden gebruikt blijven bestaan, zonder bewerking.",
+			"deleteTitle": "{{name}} verwijderen?",
+			"editTitle": "Bewerking aanpassen",
+			"empty": "Deze versie heeft geen bewerkingen.",
+			"emptyEditable": "Nog geen bewerkingen. Voeg de stappen toe waarmee dit artikel wordt gemaakt.",
+			"formDescription": "Een stap in het maken van dit artikel, met de insteltijd één keer per serie en de stuktijd per eenheid.",
+			"instruction": "Instructies",
+			"name": "Naam",
+			"parallel": "Parallel",
+			"parallelLabel": "Loopt gelijktijdig met de vorige bewerking",
+			"place": "Waar",
+			"process": "Proces",
+			"runShort": "stuktijd {{minutes}} min",
+			"saved": "Bewerking opgeslagen",
+			"setupMinutes": "Insteltijd (minuten per serie)",
+			"setupShort": "insteltijd {{minutes}} min",
+			"title": "Bewerkingsvolgorde",
+			"type": "Type",
+			"workCenter": "Werkplek",
+			"runInvalid": "Voer de stuktijd in als getal, bijvoorbeeld 2.5.",
+			"runResult": "{{minutes}} minuten per eenheid",
+			"runTime": "Stuktijd per eenheid",
+			"runTimeUnit": "Stuktijd opgeven in"
+		},
+		"operationType": {
+			"assembly": "Assemblage",
+			"inspection": "Inspectie",
+			"process": "Proces"
+		},
+		"parameters": {
+			"add": "Parameter toevoegen",
+			"added": "Parameter toegevoegd",
+			"addTitle": "Een parameter toevoegen",
+			"formDescription": "Een instelling voor de bewerking, zoals een temperatuur of een toerental.",
+			"key": "Naam",
+			"removed": "Parameter verwijderd",
+			"removeLabel": "{{name}} verwijderen",
+			"title": "Parameters",
+			"unit": "Eenheid",
+			"value": "Waarde"
+		},
+		"permissions": {
+			"itemMethod": "Artikelen: productiemethoden"
+		},
+		"picker": {
+			"empty": "Geen artikelen gevonden.",
+			"search": "Zoeken op nummer of naam"
+		},
+		"rollup": {
+			"assumedHint": "Ingekochte onderdelen en onderdelen uit voorraad hebben nog geen eigen kosten. Vul in wat je verwacht dat elk onderdeel kost; laat een veld leeg om het als ontbrekend te melden.",
+			"assumedTitle": "Aangenomen kosten per eenheid ({{currency}})",
+			"breakdown": "Kosten per component",
+			"costInvalid": "Voer elke kostprijs in als bedrag, zoals 12.50.",
+			"emptyDescription": "Voer een berekening uit om te zien wat het kost om één eenheid van dit artikel te maken.",
+			"emptyTitle": "Nog geen berekeningen",
+			"history": "Berekening",
+			"labour": "Arbeid",
+			"lotHint": "De insteltijd wordt over dit aantal eenheden verdeeld.",
+			"lotInvalid": "Voer een seriegrootte boven nul in.",
+			"lotSize": "Seriegrootte",
+			"machine": "Machinetijd",
+			"material": "Materiaal",
+			"missingCosts": "Geen kosten voor: {{list}}.",
+			"missingRates": "Geen tarief voor: {{list}}.",
+			"noCostRead": "Je kunt berekeningen uitvoeren, maar je hebt toestemming nodig om kosten te zien voordat je ze kunt lezen.",
+			"overhead": "Indirecte kosten",
+			"perUnit": "Kosten van één eenheid",
+			"rateDate": "Tarieven per",
+			"reportOnly": "Een berekening is een rapport. De kosten van artikelen veranderen er niet door.",
+			"run": "Berekening uitvoeren",
+			"runDescription": "Telt materiaal, arbeid, machinetijd en indirecte kosten op via de stuklijst, met de kostentarieven van vandaag. Het resultaat wordt als rapport opgeslagen en wijzigt het artikel nooit.",
+			"runTitle": "Een kostprijsberekening uitvoeren",
+			"saved": "Berekening opgeslagen",
+			"savedHidden": "Berekening opgeslagen. Je hebt toestemming nodig om kosten te zien voordat je de bedragen kunt lezen.",
+			"sourceAssumed": "Aangenomen",
+			"sourceCycle": "Lus",
+			"sourceMissing": "Ontbreekt",
+			"title": "Kostprijsberekening",
+			"total": "Totaal",
+			"version": "Methodeversie"
+		},
+		"status": {
+			"active": "Actief",
+			"archived": "Gearchiveerd",
+			"draft": "Concept"
+		},
+		"stepKind": {
+			"list": "Kiezen uit een lijst",
+			"number": "Getal",
+			"pass_fail": "Goedgekeurd of afgekeurd",
+			"photo": "Foto",
+			"text": "Tekst"
+		},
+		"steps": {
+			"add": "Stap toevoegen",
+			"added": "Stap toegevoegd",
+			"addTitle": "Een stap toevoegen",
+			"editLabel": "{{name}} bewerken",
+			"editTitle": "Stap bewerken",
+			"formDescription": "Wat de operator bij deze bewerking vastlegt.",
+			"help": "Hulp voor de operator",
+			"kind": "Antwoordtype",
+			"label": "Stap",
+			"max": "Hoogste waarde",
+			"min": "Laagste waarde",
+			"options": "Keuzes",
+			"optionsHint": "Eén keuze per regel, minstens twee.",
+			"removed": "Stap verwijderd",
+			"removeLabel": "{{name}} verwijderen",
+			"required": "Een antwoord is verplicht",
+			"requiredMark": "(verplicht)",
+			"saved": "Stap opgeslagen",
+			"title": "Stappen",
+			"unit": "Eenheid"
+		},
+		"tools": {
+			"add": "Gereedschap toevoegen",
+			"added": "Gereedschap toegevoegd",
+			"addTitle": "Een gereedschap toevoegen",
+			"formDescription": "Een gereedschapsartikel dat de bewerking nodig heeft.",
+			"quantity": "Aantal",
+			"removed": "Gereedschap verwijderd",
+			"removeLabel": "{{name}} verwijderen",
+			"title": "Gereedschappen",
+			"tool": "Gereedschap"
+		},
+		"tree": {
+			"collapse": "De onderdelen van {{name}} verbergen",
+			"empty": "De methode heeft geen stuklijstregels.",
+			"expand": "De onderdelen van {{name}} tonen",
+			"export": "CSV exporteren",
+			"label": "Uitgeklapte stuklijst",
+			"loop": "Lus",
+			"noMethod": "Dit artikel heeft nog geen productiemethode.",
+			"summary_one": "Versie {{version}} · {{count}} regel",
+			"summary_other": "Versie {{version}} · {{count}} regels",
+			"truncated": "Deze stuklijst is groot, dus er wordt maar een deel getoond. Exporteer hem om elke regel te zien.",
+			"withoutScrap": "{{quantity}} zonder uitval"
+		},
+		"usedIn": {
+			"archived": "Gearchiveerd",
+			"changes": "Open wijzigingsverzoeken",
+			"checklists": "Inspectiechecklists",
+			"empty": "Dit artikel wordt nog nergens gebruikt.",
+			"parents": "In stuklijsten",
+			"tasks": "Gekoppelde taken",
+			"tools": "Als gereedschap",
+			"truncated": "Alleen de eerste vermeldingen van elke lijst worden getoond.",
+			"versionQuantity": "versie {{version}} · {{quantity}} per eenheid"
+		},
+		"versions": {
+			"activate": "Activeren",
+			"activated": "Versie geactiveerd",
+			"activatedRepointed_one": "Versie geactiveerd; {{count}} bovenliggende stuklijstregel gebruikt deze nu",
+			"activatedRepointed_other": "Versie geactiveerd; {{count}} bovenliggende stuklijstregels gebruiken deze nu",
+			"copied": "Methode gekopieerd naar {{number}}",
+			"copy": "Kopiëren",
+			"copyAs": "Kopiëren als",
+			"copyAsActive": "De actieve versie",
+			"copyAsDraft": "Een concept",
+			"copyDescription": "Kopieert versie {{version}}, met de regels en bewerkingen, als de volgende versie van een ander artikel.",
+			"copyTarget": "Kopiëren naar",
+			"copyTitle": "Deze methode kopiëren",
+			"copyTo": "Naar een ander artikel kopiëren",
+			"deleted": "Concept verwijderd",
+			"deleteDescription": "Het concept met de regels en bewerkingen wordt verwijderd. Andere versies veranderen niet.",
+			"deleteDraft": "Concept verwijderen",
+			"deleteTitle": "Versie {{version}} verwijderen?",
+			"draftCreated": "Concept aangemaakt",
+			"emptyDescription": "Begin een concept om vast te leggen uit welke onderdelen dit artikel bestaat en met welke stappen het wordt gemaakt.",
+			"emptyReadOnly": "Niemand heeft nog beschreven hoe dit artikel wordt gemaakt.",
+			"emptyTitle": "Nog geen productiemethode",
+			"exportBom": "Stuklijst exporteren als CSV",
+			"label": "Methodeversie",
+			"newBlankDraft": "Nieuw leeg concept",
+			"newDraft": "Een concept beginnen",
+			"newDraftFrom": "Nieuw concept vanuit deze versie",
+			"option": "Versie {{version}} · {{status}}",
+			"restore": "Weer actief maken"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} is vervangen door een ander artikel. Controleer of de opvolger in plaats daarvan moet worden gebruikt.",
+			"releasedRevision": "Deze artikelrevisie is vrijgegeven. Wijzigingen aan de methode worden opgeslagen, maar je moet elke wijziging bevestigen."
+		},
+		"runTimeUnit": {
+			"hours": "uren",
+			"minutes": "minuten",
+			"perHour": "eenheden per uur",
+			"perMinute": "eenheden per minuut",
+			"seconds": "seconden"
+		},
+		"summary": {
+			"materials_one": "Materialen ({{count}})",
+			"materials_other": "Materialen ({{count}})",
+			"more_one": "nog {{count}}",
+			"more_other": "nog {{count}}",
+			"open": "Methode openen",
+			"operations_one": "Bewerkingen ({{count}})",
+			"operations_other": "Bewerkingen ({{count}})",
+			"title": "Methode"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "Annuleren",
+			"delete": "Verwijderen",
+			"edit": "Bewerken",
+			"save": "Opslaan"
+		},
+		"bulk": {
+			"apply_one": "{{count}} artikel wijzigen",
+			"apply_other": "{{count}} artikelen wijzigen",
+			"description_one": "Stel nieuwe waarden in voor {{count}} artikel. Velden die op Behouden staan, blijven zoals ze zijn.",
+			"description_other": "Stel nieuwe waarden in voor {{count}} artikelen. Velden die op Behouden staan, blijven zoals ze zijn.",
+			"done_one": "{{count}} artikel gewijzigd",
+			"done_other": "{{count}} artikelen gewijzigd",
+			"keep": "Behouden",
+			"makeActive": "Actief maken",
+			"makeInactive": "Inactief maken",
+			"open": "Selectie wijzigen",
+			"title": "Geselecteerde artikelen wijzigen"
+		},
+		"categories": {
+			"actionsFor": "Acties voor {{name}}",
+			"archive": "Archiveren",
+			"archived": "{{name}} gearchiveerd",
+			"defaultKind": "Standaardsoort",
+			"defaultSupply": "Standaardverwerving",
+			"defaultTracking": "Standaardtracering",
+			"defaultUnit": "Standaardeenheid",
+			"deleted": "{{name}} verwijderd",
+			"deleteDescription": "De categorie wordt van de artikelen verwijderd. De artikelen blijven.",
+			"editTitle": "Categorie bewerken",
+			"emptyDescription": "Categorieën groeperen artikelen en geven nieuwe artikelen hun beginwaarden.",
+			"emptyTitle": "Nog geen categorieën",
+			"formDescription": "Nieuwe artikelen in deze categorie beginnen met deze waarden. Je kunt ze per artikel nog wijzigen.",
+			"itemCount_one": "{{count}} artikel",
+			"itemCount_other": "{{count}} artikelen",
+			"new": "Nieuwe categorie",
+			"newTitle": "Nieuwe categorie",
+			"noDefault": "Geen standaard",
+			"restore": "Herstellen",
+			"restored": "{{name}} hersteld",
+			"showArchived": "Gearchiveerde tonen"
+		},
+		"changes": {
+			"emptyDescription": "Wijzigingen aan vrijgegeven artikelen verschijnen hier zodra technische wijzigingen zijn ingesteld.",
+			"emptyTitle": "Nog geen technische wijzigingen"
+		},
+		"confirmDelete": {
+			"title": "{{name}} verwijderen?"
+		},
+		"fields": {
+			"active": "Actief",
+			"category": "Categorie",
+			"description": "Beschrijving",
+			"externalRef": "Externe verwijzing",
+			"externalUrl": "Externe link",
+			"kind": "Soort",
+			"name": "Naam",
+			"noCategory": "Geen categorie",
+			"number": "Nummer",
+			"status": "Status",
+			"supply": "Verwerving",
+			"tracking": "Tracering",
+			"unit": "Eenheid",
+			"picture": "Afbeelding"
+		},
+		"flags": {
+			"archived": "Gearchiveerd",
+			"current": "Huidig",
+			"fromChange": "Uit een wijziging",
+			"inactive": "Inactief",
+			"notCurrent": "Niet de huidige revisie",
+			"superseded": "Vervangen"
+		},
+		"form": {
+			"create": "Artikel aanmaken",
+			"newDescription": "Het artikel begint als concept. Geef het vrij wanneer het klaar is voor gebruik.",
+			"newTitle": "Nieuw artikel",
+			"numberAuto": "Volgend nummer",
+			"unitDefault": "Standaardeenheid"
+		},
+		"history": {
+			"revisionAdded": "heeft een nieuwe revisie toegevoegd",
+			"revisionCreated": "heeft dit als nieuwe revisie aangemaakt",
+			"supersessionCleared": "heeft de vervanging van dit artikel verwijderd",
+			"supersessionSet": "heeft ingesteld wat dit artikel vervangt",
+			"bomComponentRevised": "heeft een stuklijstregel naar een nieuwere revisie omgezet",
+			"bomsUpdated": "heeft deze revisie in de stuklijsten gezet die een andere gebruikten",
+			"methodActivated": "heeft een methodeversie geactiveerd",
+			"methodCreated": "heeft een methodeversie toegevoegd",
+			"methodDeleted": "heeft een conceptmethode verwijderd"
+		},
+		"import": {
+			"check": "Bestand controleren",
+			"checked": "{{total}} regels gecontroleerd",
+			"chooseFile": "Een bestand kiezen",
+			"columnsHint": "De eerste regel benoemt de kolommen. Nummer en naam zijn verplicht; regels met een bekend nummer en een bekende revisie werken dat artikel bij.",
+			"csvLabel": "CSV-regels",
+			"description": "Controleer eerst het bestand: er wordt niets opgeslagen totdat elke regel klopt. Importeer het daarna in één keer.",
+			"done": "Import voltooid: {{created}} nieuw, {{updated}} gewijzigd",
+			"failed": "De import is niet uitgevoerd. Probeer het opnieuw.",
+			"ignored": "Niet gebruikte kolommen: {{columns}}",
+			"notWritten": "Er is niets geïmporteerd",
+			"open": "Importeren uit CSV",
+			"orPaste": "of plak de regels hieronder",
+			"problemAt": "Regel {{row}} {{column}}:",
+			"run_one": "{{count}} regel importeren",
+			"run_other": "{{count}} regels importeren",
+			"summary": "Nieuw: {{create}} · Gewijzigd: {{update}} · Ongewijzigd: {{skip}}",
+			"title": "Artikelen importeren uit CSV",
+			"tooLarge": "Het bestand is groter dan 2 MB. Splits het en importeer de delen één voor één."
+		},
+		"item": {
+			"back": "Terug naar artikelen",
+			"created": "Aangemaakt",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "{{code}} verwijderd",
+			"deleteDescription": "Alleen conceptartikelen die door geen enkele taak of productiemethode worden gebruikt, kunnen worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+			"engineeringLocked": "Deze revisie is vrijgegeven. De eenheid, verwerving en tracering kunnen niet veranderen; maak in plaats daarvan een nieuwe revisie.",
+			"extraProperties": "Meer gegevens",
+			"howMade": "Hoe het wordt gemaakt",
+			"no": "Nee",
+			"noTasks": "Nog niet aan een taak gekoppeld. Koppel het via de eigenschap Artikelen van een taak.",
+			"notFoundDescription": "Het is misschien verwijderd, of je hebt er geen toegang meer toe.",
+			"notFoundTitle": "Artikel niet gevonden",
+			"partPending": "Dit deel van de artikelpagina is nog niet klaar.",
+			"properties": "Artikelgegevens",
+			"releasedAt": "Vrijgegeven",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "Revisie",
+			"someone": "Iemand",
+			"tasks_one": "Taken ({{count}})",
+			"tasks_other": "Taken ({{count}})",
+			"thumbnail": "Afbeelding van {{name}}",
+			"whereUsed": "Waar het wordt gebruikt",
+			"yes": "Ja",
+			"activeWithChange": "Wordt actief zodra het bijbehorende wijzigingsverzoek is vrijgegeven",
+			"addDescription": "Een beschrijving toevoegen",
+			"addValue": "Toevoegen",
+			"allDetails": "Alle gegevens tonen",
+			"changeValue": "{{label}} wijzigen",
+			"fewerDetails": "Minder gegevens tonen",
+			"linkInvalid": "Voer een link in die begint met https:// of http://",
+			"locked": "Kan niet worden gewijzigd bij een vrijgegeven revisie"
+		},
+		"kind": {
+			"consumable": "Verbruiksartikel",
+			"material": "Materiaal",
+			"part": "Onderdeel",
+			"service": "Dienst",
+			"tool": "Gereedschap"
+		},
+		"labels": {
+			"open": "Labels afdrukken"
+		},
+		"list": {
+			"activeAll": "Actief en inactief",
+			"activeFilter": "Actief",
+			"activeOnly": "Actieve artikelen",
+			"categoryAll": "Elke categorie",
+			"categoryFilter": "Categorie",
+			"clearFilters": "Filters wissen",
+			"clearSelection": "Selectie wissen",
+			"emptyDescription": "Voeg de onderdelen, materialen, gereedschappen en diensten toe die je werk gebruikt of oplevert. Elk artikel krijgt een nummer en een geschiedenis.",
+			"emptyFilteredDescription": "Probeer andere filters of zoekwoorden.",
+			"emptyFilteredTitle": "Geen artikelen gevonden",
+			"emptyTitle": "Nog geen artikelen",
+			"inactiveOnly": "Inactieve artikelen",
+			"kindAll": "Elke soort",
+			"kindFilter": "Soort",
+			"loadMore": "Meer tonen",
+			"new": "Nieuw artikel",
+			"search": "Artikelen zoeken op nummer of naam",
+			"selectAll": "Alle getoonde artikelen selecteren",
+			"selected_one": "{{count}} geselecteerd",
+			"selected_other": "{{count}} geselecteerd",
+			"selectItem": "{{number}} selecteren",
+			"shown_one": "{{count}} artikel",
+			"shown_other": "{{count}} artikelen",
+			"statusAll": "Elke status",
+			"statusFilter": "Status",
+			"supplyAll": "Elke verwerving",
+			"supplyFilter": "Verwerving"
+		},
+		"noAccess": {
+			"description": "Je rol omvat geen artikelen. Vraag een werkruimtebeheerder als je ze nodig hebt.",
+			"title": "Hier is niets te zien"
+		},
+		"picker": {
+			"loadError": "De artikelen konden niet worden geladen.",
+			"none": "Geen artikelen gevonden",
+			"search": "Artikelen zoeken"
+		},
+		"preview": {
+			"master": "Houd één lijst bij van de onderdelen, materialen, gereedschappen en diensten die je maakt, inkoopt of op voorraad houdt.",
+			"revisions": "Geef revisies van een artikel vrij en bewaar de geschiedenis van elke wijziging.",
+			"tasks": "Koppel artikelen met een aantal aan taken, zodat iedereen ziet wat het werk gebruikt of oplevert."
+		},
+		"problems": {
+			"discontinued": "{{name}} is uitgefaseerd.",
+			"draftRevision": "{{name}} is een concept, niet de huidige revisie.",
+			"inactive": "{{name}} is inactief. Maak het artikel actief voordat je het koppelt.",
+			"itemReleased": "{{name}} is vrijgegeven. Een wijziging raakt werk dat het al gebruikt.",
+			"noActiveMethod": "{{name}} wordt zelf gemaakt, maar heeft nog geen actieve productiemethode.",
+			"numberRevision": "{{number}} rev. {{revision}}",
+			"obsolete": "{{name}} is verouderd.",
+			"supersededBy": "{{name}} is vervangen door {{successor}}.",
+			"unreleasedNew": "{{name}} is een nieuw onderdeel van een open technische wijziging. Koppel het zodra de wijziging is vrijgegeven.",
+			"bomsWillChange": "Stuklijsten worden omgezet naar {{name}} (regels: {{lines}}, artikelen: {{parents}}). Regels die ongewijzigd blijven: {{skipped}}.",
+			"changeFrozen": "Dit artikel hoort bij een wijzigingsverzoek dat in beoordeling of goedgekeurd is en is daarom bevroren. Zet het wijzigingsverzoek terug naar concept om het artikel te wijzigen.",
+			"stillUsed": "{{name}} wordt nog gebruikt in stuklijsten (regels: {{lines}}, artikelen: {{parents}}). Dat blijft zo totdat je ze wijzigt.",
+			"unitConverted": "Er zijn stuklijstregels die omrekenen naar de huidige eenheid van {{name}} of in beoordeling zijn (regels: {{lines}}). Wijzig of verwijder die regels eerst.",
+			"unitInUse": "{{name}} wordt gebruikt in stuklijsten (regels: {{lines}}, artikelen: {{parents}}). De aantallen houden hun getal en gelden voortaan in de nieuwe eenheid."
+		},
+		"revision": {
+			"initial": "Eerste revisie",
+			"label": "rev. {{revision}}"
+		},
+		"revisions": {
+			"created": "{{revision}} aangemaakt als concept",
+			"createdOn": "Aangemaakt op {{date}}",
+			"hint": "Elke revisie heeft haar eigen gegevens en productiemethode. Als je er een vrijgeeft, wordt die de huidige revisie.",
+			"new": "Nieuwe revisie",
+			"obsolete": "Als verouderd markeren",
+			"obsoleted": "{{code}} is nu verouderd",
+			"release": "Vrijgeven",
+			"released": "{{code}} vrijgegeven",
+			"releasedOn": "Vrijgegeven op {{date}}"
+		},
+		"role": {
+			"material": "Gebruikt",
+			"output": "Levert op",
+			"reference": "Verwijzing"
+		},
+		"settings": {
+			"description": "Hoe vrijgegeven artikelen zijn beschermd, en hoe nieuwe artikelen hun nummer krijgen.",
+			"numberMode": {
+				"auto": "Automatisch",
+				"hint": "Automatisch neemt het volgende nummer, tenzij er een wordt ingevuld. Handmatig vereist een nummer bij elk nieuw artikel.",
+				"label": "Artikelnummers",
+				"manual": "Handmatig"
+			},
+			"releaseControl": {
+				"enforce": "Weigeren",
+				"enforceHint": "Wijzigingen worden geweigerd. Maak een nieuwe revisie of gebruik een technische wijziging.",
+				"hint": "Wat er gebeurt als iemand de eenheid, verwerving, tracering of productiemethode van een vrijgegeven revisie wijzigt.",
+				"label": "Wijzigingen aan vrijgegeven artikelen",
+				"off": "Toestaan",
+				"offHint": "Wijzigingen worden zonder vraag opgeslagen.",
+				"warn": "Eerst waarschuwen",
+				"warnHint": "Mensen zien een waarschuwing en moeten die bevestigen voordat de wijziging wordt opgeslagen."
+			},
+			"saved": "Instellingen opgeslagen",
+			"title": "Artikelinstellingen",
+			"turnOnFirst": "Schakel eerst de module Artikelen in om de instellingen te wijzigen."
+		},
+		"states": {
+			"error": "De artikelen konden niet worden geladen.",
+			"loading": "Artikelen laden",
+			"retry": "Opnieuw proberen"
+		},
+		"status": {
+			"draft": "Concept",
+			"obsolete": "Verouderd",
+			"released": "Vrijgegeven"
+		},
+		"supersession": {
+			"change": "Wijzigen",
+			"clear": "Verwijderen",
+			"clearDescription": "Het artikel is niet langer als vervangen of uitgefaseerd gemarkeerd.",
+			"cleared": "Vervanger verwijderd",
+			"dialogDescription": "Nieuw werk dat {{number}} gebruikt, toont een waarschuwing om in plaats daarvan de vervanger te gebruiken.",
+			"dialogTitle": "Wat dit artikel vervangt",
+			"discontinuedOn": "Stopt op",
+			"effectiveFrom": "Vervanger vanaf",
+			"factor": "Eenheden per oude eenheid",
+			"factorHint": "Hoeveel eenheden van de vervanger in de plaats komen van één eenheid van dit artikel.",
+			"mode": "Manier van omschakelen",
+			"modes": {
+				"consume_first": "Eerst het oude artikel opmaken",
+				"no_stock": "Uitgefaseerd, geen vervanger",
+				"prefer_new": "Direct omschakelen",
+				"stock_only": "Oud artikel alleen uit voorraad"
+			},
+			"none": "Niets vervangt dit artikel.",
+			"noSuccessor": "Geen: het artikel is uitgefaseerd",
+			"note": "Notitie",
+			"replaces": "Dit artikel vervangt:",
+			"saved": "Vervanger opgeslagen",
+			"set": "Vervanger instellen",
+			"successor": "Vervanger",
+			"title": "Vervangen door"
+		},
+		"supply": {
+			"buy": "Inkopen",
+			"make": "Zelf maken",
+			"stock": "Uit voorraad"
+		},
+		"tabs": {
+			"categories": "Categorieën",
+			"changes": "Wijzigingen",
+			"items": "Artikelen",
+			"settings": "Instellingen"
+		},
+		"task": {
+			"add": "Artikelen toevoegen",
+			"chip": "Artikelen",
+			"count_one": "{{count}} artikel",
+			"count_other": "{{count}} artikelen",
+			"full_one": "Een taak kan hoogstens {{count}} artikel hebben.",
+			"full_other": "Een taak kan hoogstens {{count}} artikelen hebben.",
+			"label": "Artikelen",
+			"linked": "Gekoppelde artikelen",
+			"loadError": "De artikelen konden niet worden geladen",
+			"none": "Geen artikelen gekoppeld.",
+			"open": "{{number}} openen",
+			"quantity": "Aantal van {{number}}",
+			"quantityPlaceholder": "Aantal",
+			"remove": "{{number}} verwijderen",
+			"role": "Rol van {{number}}",
+			"saveError": "De artikelen zijn niet opgeslagen. Probeer het opnieuw."
+		},
+		"title": "Artikelen",
+		"toast": {
+			"created": "Artikel {{number}} aangemaakt",
+			"saved": "Wijzigingen opgeslagen",
+			"saveError": "Dat is niet opgeslagen. Probeer het opnieuw."
+		},
+		"tracking": {
+			"batch": "Per partij",
+			"none": "Geen tracering",
+			"quantity": "Alleen aantal",
+			"serial": "Op serienummer"
+		},
+		"views": {
+			"changes": "Wijzigingen",
+			"cost": "Kosten",
+			"files": "Bestanden",
+			"history": "Geschiedenis",
+			"method": "Methode",
+			"structure": "Structuur",
+			"overview": "Overzicht",
+			"revisions": "Revisies"
+		},
+		"boms": {
+			"move": "Deze revisie gebruiken",
+			"moved_one": "{{count}} stuklijstregel gebruikt nu deze revisie",
+			"moved_other": "{{count}} stuklijstregels gebruiken nu deze revisie",
+			"outdated_one": "{{count}} stuklijstregel gebruikt nog een andere revisie van dit artikel.",
+			"outdated_other": "{{count}} stuklijstregels gebruiken nog een andere revisie van dit artikel."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "De inrichting is klaar. Verberg deze introductie wanneer je wilt.",
+		"checklist": "Inrichtingschecklist",
+		"dismiss": "Deze introductie verbergen",
+		"dismissed": "Introductie verborgen. Toon hem weer via Help.",
+		"glossary": "Begrippenlijst",
+		"modules": {
+			"costing": {
+				"description": "Waardeer geregistreerde tijd met tarieven, geef projecten een budget, keur uitgaven goed en sluit periodes af die je al hebt gefactureerd.",
+				"title": "Welkom bij Kostenbeheer"
+			},
+			"items": {
+				"description": "Houd één lijst bij van de onderdelen, materialen en diensten die je maakt of inkoopt, met categorieën, revisies en methoden.",
+				"title": "Welkom bij Artikelen"
+			},
+			"maintenance": {
+				"description": "Maak een order aan als apparatuur kapotgaat, plan preventief werk volgens een schema en zie welke werkplekken het vaakst storing hebben.",
+				"title": "Welkom bij Onderhoud"
+			},
+			"quality": {
+				"description": "Leg afwijkingen (NCR's) vast bij het werk dat ze raken, beslis wat er met het materiaal gebeurt, volg op met corrigerende maatregelen en houd meetmiddelen gekalibreerd.",
+				"title": "Welkom bij Kwaliteit"
+			}
+		},
+		"progress": "{{done}} van {{total}} klaar"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "Totaal aantal",
+			"level": "Niveau",
+			"lineType": "Regelsoort",
+			"lineTypes": {
+				"bought": "Ingekocht",
+				"kit": "Bouwpakket",
+				"stock": "Uit voorraad",
+				"sub_assembly": "Subassemblage"
+			},
+			"materials": "Materialen",
+			"method": "Methode",
+			"methodStatus": "Status van de methode",
+			"methodStatuses": {
+				"active": "Actief",
+				"archived": "Gearchiveerd",
+				"draft": "Concept"
+			},
+			"methodVersion": "Versie {{version}}",
+			"noLines": "De methode heeft geen regels.",
+			"noMethod": "Dit artikel heeft nog geen methode, dus er valt niets te tonen.",
+			"noOperations": "De methode heeft geen bewerkingen.",
+			"operation": "Bewerking",
+			"operations": "Bewerkingen",
+			"operationType": "Type",
+			"operationTypes": {
+				"assembly": "Assemblage",
+				"inspection": "Inspectie",
+				"process": "Proces"
+			},
+			"position": "#",
+			"quantityPer": "Aantal per",
+			"runMinutes": "Stuktijd (min)",
+			"setupMinutes": "Insteltijd (min)",
+			"title": "Stuklijst",
+			"truncated_one": "Alleen de eerste {{count}} regel is afgedrukt. Download het CSV-bestand voor de volledige lijst.",
+			"truncated_other": "Alleen de eerste {{count}} regels zijn afgedrukt. Download het CSV-bestand voor de volledige lijst.",
+			"workCenter": "Werkplek"
+		},
+		"common": {
+			"no": "Nee",
+			"yes": "Ja"
+		},
+		"footer": {
+			"generated": "{{workspace}} · Gemaakt op {{date}}",
+			"page": "Pagina {{page}} van {{total}}"
+		},
+		"item": {
+			"active": "Actief",
+			"category": "Categorie",
+			"externalRef": "Externe verwijzing",
+			"kind": "Soort",
+			"kinds": {
+				"consumable": "Verbruiksartikel",
+				"material": "Materiaal",
+				"part": "Onderdeel",
+				"service": "Dienst",
+				"tool": "Gereedschap"
+			},
+			"name": "Naam",
+			"number": "Nummer",
+			"releasedAt": "Vrijgegeven",
+			"releasedBy": "Vrijgegeven door",
+			"revision": "Revisie",
+			"revisionStatuses": {
+				"draft": "Concept",
+				"obsolete": "Verouderd",
+				"released": "Vrijgegeven"
+			},
+			"status": "Status",
+			"supplies": {
+				"buy": "Inkopen",
+				"make": "Zelf maken",
+				"stock": "Uit voorraad"
+			},
+			"supply": "Verwerving",
+			"tracking": "Tracering",
+			"trackings": {
+				"batch": "Per partij",
+				"none": "Geen tracering",
+				"quantity": "Op aantal",
+				"serial": "Op serienummer"
+			},
+			"unit": "Eenheid"
+		},
+		"itemSheet": {
+			"created": "Aangemaakt",
+			"description": "Beschrijving",
+			"details": "Gegevens",
+			"properties": "Eigenschappen",
+			"property": "Eigenschap",
+			"revisions": "Revisies",
+			"title": "Artikelblad",
+			"value": "Waarde"
+		},
+		"ui": {
+			"documents": {
+				"bom": "Stuklijst (pdf)",
+				"sheet": "Artikelblad (pdf)",
+				"summary": "Samenvatting (pdf)"
+			},
+			"download": "Pdf downloaden",
+			"error": "De pdf kon niet worden gemaakt. Probeer het opnieuw.",
+			"forbidden": "Je hebt geen toegang tot dit document.",
+			"preparing": "De pdf voorbereiden…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "Het bestand wordt verwijderd uit dit record en uit de opslag.",
+		"details": {
+			"readRoles": "Wie het kan openen",
+			"readRolesHint": "Laat alles uitgevinkt voor iedereen die het record kan zien. Eigenaren kunnen het altijd.",
+			"released": "Vrijgegeven",
+			"releasedHint": "Een vrijgegeven bestand kan pas worden gewijzigd of verwijderd als de vrijgave is ingetrokken.",
+			"revisionLabel": "Revisie op het bestand",
+			"revisionPlaceholder": "Bijvoorbeeld B",
+			"role": "Wat het is",
+			"title": "Bestandsgegevens",
+			"writeRoles": "Wie het kan wijzigen",
+			"writeRolesHint": "Laat alles uitgevinkt voor iedereen die het record kan bewerken. Houd je eigen rol aangevinkt. Eigenaren kunnen het altijd."
+		},
+		"empty": {
+			"description": "Tekeningen, modellen en documenten die aan dit record zijn toegevoegd, verschijnen hier.",
+			"descriptionEdit": "Upload tekeningen, 3D-modellen, specificaties of certificaten, of sleep bestanden hierheen.",
+			"title": "Nog geen bestanden"
+		},
+		"library": "Alle bestanden",
+		"limits": "Tot {{size}} per bestand; 3D- en CAD-modellen tot {{modelSize}}.",
+		"preview": {
+			"cadFailed": "Dit CAD-bestand kon niet worden gelezen. Het is misschien beschadigd of gebruikt iets wat het voorbeeld niet ondersteunt. Je kunt het nog wel downloaden.",
+			"inches": "inch",
+			"millimetres": "mm",
+			"modelSize": "Grootte",
+			"parts": "Onderdelen",
+			"partsCount": "Onderdelen: {{count}}",
+			"readingCad": "Het CAD-bestand lezen…",
+			"showAllParts": "Alles tonen",
+			"togglePart": "{{name}} tonen of verbergen",
+			"unitToggle": "Eenheden",
+			"unnamedPart": "Onderdeel {{number}}",
+			"useAsThumbnail": "Als miniatuur gebruiken",
+			"centimetres": "cm",
+			"loadingModel": "Het 3D-model laden…",
+			"metres": "m",
+			"modelActivate": "Klik of tik om te draaien en te zoomen",
+			"modelFailed": "Dit model kon niet worden getoond. Het is misschien beschadigd of gebruikt iets wat de viewer niet ondersteunt. Je kunt het nog wel downloaden.",
+			"modelKeys": "{{name}}: 3D-weergave. Draai met de pijltoetsen, zoom met plus en min, en herstel de weergave met 0.",
+			"modelRotate": "Draaien en zoomen",
+			"preparingModel": "Het 3D-model voorbereiden…",
+			"surfaceArea": "Oppervlakte",
+			"volume": "Volume"
+		},
+		"roles": {
+			"certificate": "Certificaat",
+			"drawing": "Tekening",
+			"model": "3D-model",
+			"other": "Overig",
+			"spec": "Specificatie"
+		},
+		"row": {
+			"actions": "Acties voor {{name}}",
+			"delete": "Verwijderen",
+			"deleteReleased": "Trek de vrijgave in om te verwijderen",
+			"details": "Gegevens bewerken",
+			"download": "Downloaden",
+			"preview": "Voorbeeld",
+			"released": "Vrijgegeven",
+			"restricted": "Beperkt",
+			"revision": "Rev. {{label}}",
+			"useAsThumbnail": "Als miniatuur gebruiken"
+		},
+		"title": "Bestanden",
+		"toast": {
+			"deleted": "Bestand verwijderd",
+			"deleteFailed": "Het bestand kon niet worden verwijderd",
+			"saved": "Bestandsgegevens opgeslagen",
+			"saveFailed": "De bestandsgegevens konden niet worden opgeslagen",
+			"thumbnailFailed": "De miniatuur kon niet worden ingesteld",
+			"thumbnailSet": "Miniatuur bijgewerkt",
+			"uploaded_one": "Bestand geüpload",
+			"uploaded_other": "{{count}} bestanden geüpload"
+		},
+		"upload": "Uploaden",
+		"model": {
+			"actions": "Modelacties",
+			"add": "Nog een model toevoegen",
+			"added": "Model toegevoegd",
+			"addFirst": "Een 3D- of CAD-bestand toevoegen",
+			"choose": "Bestand kiezen",
+			"convertAgain": "Opnieuw voorbereiden",
+			"convertFailed": "Het model kon niet opnieuw worden voorbereid",
+			"dismiss": "Sluiten",
+			"downloadOriginal": "Origineel bestand downloaden",
+			"downloadWeb": "Webversie downloaden (GLB)",
+			"drop": "Sleep een 3D- of CAD-bestand hierheen",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF of GLB, tot {{size}}.",
+			"notModel": "{{name}} is geen 3D- of CAD-bestand dat hier kan worden getoond. Voeg het in plaats daarvan toe bij Bestanden.",
+			"pick": "Getoond model",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "Geen webversie: het bestand bevat geen oppervlakken om te tonen.",
+				"interrupted": "Geen webversie: de conversie is onderbroken.",
+				"missing_parts": "Geen webversie: het bestand verwijst naar andere bestanden die niet zijn geüpload. Exporteer het met alles erin, bijvoorbeeld als GLB.",
+				"storage": "Geen webversie: het bestand kon niet uit de opslag worden gelezen, of het resultaat kon niet worden opgeslagen.",
+				"timeout": "Geen webversie: het converteren van het bestand duurde te lang.",
+				"too_complex": "Geen webversie: het model is te gedetailleerd voor deze server.",
+				"too_large": "Geen webversie: het bestand is groter dan deze server kan converteren.",
+				"unreadable": "Geen webversie: het bestand is beschadigd of is iets anders dan de naam aangeeft."
+			},
+			"remove": "Verwijderen",
+			"removed": "Model verwijderd",
+			"removeDescription": "Het bestand wordt uit dit record verwijderd en kan niet worden hersteld.",
+			"replace": "Vervangen",
+			"replaced": "Model vervangen",
+			"replaceKept": "Het nieuwe model is toegevoegd, maar het oude bestand kon niet worden verwijderd.",
+			"retry": "Opnieuw proberen",
+			"saving": "Opslaan…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "Het bestand is {{original}}. De versie die hier wordt getoond is {{web}}.",
+			"title": "3D-model"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "Heeft voorbeeldgegevens geladen",
+			"sampleRemoved": "Heeft voorbeeldgegevens verwijderd"
+		},
+		"done": "Klaar",
+		"import": {
+			"button": "CSV importeren",
+			"cancel": "Annuleren",
+			"check": "Bestand controleren",
+			"columns": "Kolommen: {{columns}}. Andere kolommen worden genegeerd.",
+			"done": "Geïmporteerd: {{created}} toegevoegd, {{updated}} bijgewerkt",
+			"error": "Het bestand kon niet worden geïmporteerd",
+			"failureModes": {
+				"description": "Een nieuwe naam voegt een storingstype toe. Een naam die je al hebt (hoofdletters maken niet uit) werkt het type bij en of het actief is; lege cellen behouden wat is opgeslagen.",
+				"title": "Storingstypen importeren"
+			},
+			"file": "CSV-bestand",
+			"gauges": {
+				"description": "Elke regel noemt een bedrijfsmiddel met zijn code. Een bedrijfsmiddel dat nog geen meetmiddel is, wordt er een; lege cellen behouden wat is opgeslagen. Kalibraties worden niet geïmporteerd. Een export van de meetmiddelenlijst kun je weer importeren.",
+				"title": "Meetmiddelen importeren"
+			},
+			"ignoredColumns": "Deze kolommen worden niet geïmporteerd: {{columns}}",
+			"ignoredTitle": "Sommige kolommen worden genegeerd",
+			"preview": "{{create}} toe te voegen, {{update}} bij te werken, {{skip}} ongewijzigd.",
+			"problems": "Er is niets geïmporteerd. Corrigeer deze regels en controleer het bestand opnieuw:",
+			"row": "Regel {{row}}: {{message}}",
+			"run": "Importeren",
+			"tooBig": "Het bestand is groter dan 1 MB."
+		},
+		"open": "Openen",
+		"sample": {
+			"costing": {
+				"projectName": "Voorbeeld: Project met kosten"
+			},
+			"maintenance": {
+				"department": "Voorbeeldafdeling",
+				"failureLeak": "Voorbeeld: Hydraulieklek",
+				"failureSpindle": "Voorbeeld: Oververhitte spil",
+				"orderHose": "Voorbeeld: Lekkende slang van de pers vervangen",
+				"projectName": "Voorbeeld: Onderhoud",
+				"workCenterMill": "Voorbeeld: CNC-freesmachine",
+				"workCenterPress": "Voorbeeld: Hydraulische pers"
+			},
+			"quality": {
+				"gaugeName": "Voorbeeld: Buitenmicrometer 0–25 mm",
+				"issueBore": "Voorbeeld: Boringdiameter boven de tolerantie",
+				"issueSupplier": "Voorbeeld: Partij van leverancier met bekraste behuizingen",
+				"projectName": "Voorbeeld: Afwijkingen"
+			}
+		},
+		"sampleData": {
+			"cancel": "Annuleren",
+			"keptToast_one": "Voorbeeldgegevens verwijderd. {{count}} record is gebleven omdat je werk het gebruikt.",
+			"keptToast_other": "Voorbeeldgegevens verwijderd. {{count}} records zijn gebleven omdat je werk ze gebruikt.",
+			"load": "Voorbeeldgegevens laden",
+			"loaded_one": "{{count}} voorbeeldrecord is geladen.",
+			"loaded_other": "{{count}} voorbeeldrecords zijn geladen.",
+			"loadedToast": "Voorbeeldgegevens geladen",
+			"loadError": "De voorbeeldgegevens konden niet worden geladen",
+			"loadHint": "Voegt een voorbeeldproject toe en een paar records met “Voorbeeld” in de naam, zodat je alles kunt uitproberen. Verwijder ze met één klik.",
+			"remove": "Voorbeeldgegevens verwijderen",
+			"removeConfirm": "Verwijderen",
+			"removeDescription": "Hiermee worden de voorbeeldrecords verwijderd en gaat het voorbeeldproject naar de prullenbak. Voorbeeldrecords die je eigen werk nu gebruikt, blijven.",
+			"removedToast": "Voorbeeldgegevens verwijderd",
+			"removeError": "De voorbeeldgegevens konden niet worden verwijderd",
+			"removeTitle": "De voorbeeldgegevens verwijderen?",
+			"title": "Voorbeeldgegevens"
+		},
+		"steps": {
+			"costing": {
+				"budget": "Geef een project een budget",
+				"lockDate": "Stel een afsluitdatum in",
+				"rate": "Stel een tarief voor tijd in"
+			},
+			"items": {
+				"category": "Voeg een artikelcategorie toe",
+				"firstItem": "Voeg je eerste artikel toe",
+				"method": "Geef een artikel een methode"
+			},
+			"maintenance": {
+				"failureMode": "Voeg storingstypen toe",
+				"firstOrder": "Maak een onderhoudsorder aan",
+				"preventivePlan": "Plan preventief onderhoud",
+				"workCenter": "Voeg een werkplek toe"
+			},
+			"quality": {
+				"firstGauge": "Voeg een meetmiddel toe",
+				"firstIssue": "Leg je eerste afwijkingsrapport vast",
+				"issueType": "Voeg een type afwijkingsrapport toe"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "Nu een back-up maken",
+		"dialog": {
+			"description": "Maakt één bestand met alles in deze werkruimte. Dit gebeurt op de achtergrond; je kunt deze pagina verlaten.",
+			"includeFiles": "Bestanden opnemen",
+			"includeFilesHint": "Bijlagen en afbeeldingen in pagina's, tekenborden en records. Zonder deze bestanden is de back-up kleiner en ontbreken ze na het herstellen.",
+			"leftOut": "Nooit in een back-up: wachtwoorden, sessies, API-sleutels, geheimen van webhooks en integraties, en openbare deellinks.",
+			"submit": "Back-up starten",
+			"title": "Een back-up van de werkruimte maken"
+		},
+		"list": {
+			"columns": {
+				"actions": "Acties",
+				"backup": "Back-up",
+				"created": "Gemaakt",
+				"expires": "Te downloaden tot",
+				"size": "Grootte",
+				"status": "Status"
+			},
+			"delete": "Verwijderen",
+			"deleteDescription": "Het back-upbestand wordt definitief verwijderd. De werkruimte zelf verandert niet.",
+			"deleteTitle": "Deze back-up verwijderen?",
+			"description": "Elke back-up bevat projecten, taken, pagina's, tekenborden, app-records en instellingen, zonder wachtwoorden, sessies, API-sleutels of webhookgeheimen. De bestanden blijven te downloaden zolang de bewaartermijn voor exports duurt.",
+			"download": "Downloaden",
+			"empty": "Nog geen back-ups",
+			"emptyHint": "Maak nu een back-up om één bestand te krijgen met alles in deze werkruimte.",
+			"expiredOn": "Verlopen op {{date}}",
+			"expiresOn": "Tot {{date}}",
+			"missingFiles_one": "{{count}} bestand kon niet worden gelezen",
+			"missingFiles_other": "{{count}} bestanden konden niet worden gelezen",
+			"title": "Back-ups",
+			"unnamed": "Back-up",
+			"withFiles": "Werkruimte met bestanden",
+			"withoutFiles": "Werkruimte zonder bestanden"
+		},
+		"ownersOnly": "Alleen eigenaren van de werkruimte kunnen back-ups maken en downloaden. Je kunt hieronder wel een back-up die je hebt in een nieuwe werkruimte herstellen.",
+		"pageTitle": "Back-ups van de werkruimte",
+		"report": {
+			"attributed_one": "{{count}} record waarvan de auteur niet mee kan, komt op jouw naam.",
+			"attributed_other": "{{count}} records waarvan de auteurs niet mee kunnen, komen op jouw naam.",
+			"disabledRules_one": "{{count}} automatiseringsregel komt uitgeschakeld terug, zodat je die eerst kunt nakijken.",
+			"disabledRules_other": "{{count}} automatiseringsregels komen uitgeschakeld terug, zodat je ze eerst kunt nakijken.",
+			"files": "Bestanden",
+			"madeOn": "Back-up gemaakt op",
+			"missingFiles_one": "{{count}} bestand ontbreekt in de back-up.",
+			"missingFiles_other": "{{count}} bestanden ontbreken in de back-up.",
+			"noFiles": "Niet opgenomen",
+			"people_one": "{{count}} persoon in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}. Nodig de anderen daarna uit.",
+			"people_other": "{{count}} personen in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}. Nodig de anderen daarna uit.",
+			"records": "Records",
+			"setUpAgain": "Integraties, webhooks, API-sleutels en openbare deellinks worden niet hersteld.",
+			"skipped_one": "{{count}} record wordt overgeslagen omdat wat het nodig heeft niet in de back-up zit.",
+			"skipped_other": "{{count}} records worden overgeslagen omdat wat ze nodig hebben niet in de back-up zit.",
+			"workspace": "Werkruimte"
+		},
+		"restore": {
+			"checkFailed": "Dit bestand kan niet worden hersteld",
+			"checking": "De back-up controleren…",
+			"choose": "Back-upbestand kiezen",
+			"chooseAnother": "Een ander bestand kiezen",
+			"confirmDescription": "Er wordt een nieuwe werkruimte met de naam “{{name}}” gemaakt met de inhoud van de back-up. Jij wordt de eigenaar.",
+			"confirmTitle": "Herstellen in een nieuwe werkruimte?",
+			"description": "Herstellen maakt altijd een nieuwe werkruimte waarvan jij de eigenaar bent. Deze werkruimte wordt nooit gewijzigd.",
+			"done": "Herstellen voltooid",
+			"doneHint": "Nodig mensen opnieuw uit en stel integraties, webhooks en API-sleutels in de nieuwe werkruimte in. Automatiseringsregels zijn uitgeschakeld teruggekomen.",
+			"intro": "Kies een back-upbestand. Het wordt eerst gecontroleerd en er wordt niets weggeschreven totdat je bevestigt.",
+			"nameHint": "Je kunt de naam later wijzigen.",
+			"nameLabel": "Naam van de nieuwe werkruimte",
+			"open": "De nieuwe werkruimte openen",
+			"progress": "{{done}} van {{total}} records",
+			"restore": "Herstellen in nieuwe werkruimte",
+			"restoreFailed": "Het herstellen is niet voltooid",
+			"restoring": "Herstellen in een nieuwe werkruimte…",
+			"title": "Een back-up herstellen",
+			"uploading": "Het bestand verzenden…"
+		},
+		"subtitle": "Maak van de hele werkruimte een back-up in één bestand, en herstel een back-up in een nieuwe werkruimte. Back-ups zijn alleen voor eigenaren van de werkruimte.",
+		"title": "Back-ups",
+		"toast": {
+			"deleted": "Back-up verwijderd",
+			"deleteError": "De back-up kon niet worden verwijderd",
+			"downloadError": "De back-up kon niet worden gedownload",
+			"restoreError": "De back-up kon niet worden verzonden",
+			"started": "Back-up gestart. Hij verschijnt hieronder als hij klaar is.",
+			"startError": "De back-up kon niet worden gestart"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "Een taak aanmaken",
+			"notify": "Mensen informeren",
+			"set_task_due_date": "De einddatum van de taak van het record instellen",
+			"set_task_priority": "De prioriteit van de taak van het record instellen",
+			"set_task_status": "De taak van het record naar een kolom verplaatsen"
+		},
+		"delete": "{{name}} verwijderen",
+		"deleteDescription": "“{{name}}” en de uitvoeringsgeschiedenis worden verwijderd. Taken die de regel heeft gemaakt, blijven.",
+		"deleteTitle": "Deze regel verwijderen?",
+		"edit": "{{name}} bewerken",
+		"editor": {
+			"addAction": "Actie toevoegen",
+			"anyProject": "Elk project",
+			"chooseProject": "Kies een project",
+			"columnHint": "De kolom met deze naam in het project van de taak; hoofdletters maken niet uit.",
+			"columnName": "Kolomnaam",
+			"criticalOnly": "Alleen wanneer een kritiek punt is afgekeurd",
+			"daysAfterRun": "dagen nadat de regel is uitgevoerd",
+			"dueInDays": "Einddatum over aantal dagen",
+			"linkRecord": "De nieuwe taak aan het record koppelen",
+			"message": "Bericht",
+			"messagePlaceholder": "Optioneel bericht",
+			"name": "Regelnaam",
+			"namePlaceholder": "Bijvoorbeeld: Plan een oplossing voor elk afwijkingsrapport",
+			"noActions": "Voeg minstens één actie toe.",
+			"noTaskWarning": "Records van deze trigger hebben geen taak, dus deze actie doet niets.",
+			"notifyHint": "Alleen mensen die het record kunnen zien, krijgen bericht.",
+			"offsetDays": "Dagen na de uitvoering",
+			"people": "Personen",
+			"priority": "Prioriteit",
+			"project": "Project",
+			"projects": "In projecten",
+			"removeAction": "Actie verwijderen",
+			"roles": "Rollen",
+			"save": "Regel opslaan",
+			"taskTitle": "Taaktitel",
+			"then": "Dan",
+			"trigger": "Trigger",
+			"variables": "Titels en berichten mogen {{variables}} gebruiken.",
+			"when": "Wanneer"
+		},
+		"empty": "Nog geen werkruimteregels",
+		"emptyHint": "Maak een regel om een taak te openen, mensen te informeren of een taak bij te werken wanneer een app-record verandert.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "Het project van de taak heeft geen kolom met die naam.",
+			"INTERNAL_ERROR": "Er is iets misgegaan tijdens het uitvoeren van de regel.",
+			"LINK_FAILED": "De taak is gemaakt, maar kon niet aan het record worden gekoppeld.",
+			"LOOP_DEPTH": "Overgeslagen: te veel regels achter elkaar.",
+			"NO_RULE_OWNER": "Overgeslagen: degene die de regel heeft opgeslagen, mag de werkruimte-instellingen niet meer beheren. Sla de regel opnieuw op.",
+			"NO_TASK": "Dit record heeft geen taak om te wijzigen.",
+			"NOT_ALLOWED": "Degene die de regel heeft opgeslagen, mag dit niet in dat project.",
+			"NOT_FOUND": "Wat de actie nodig had, bestaat niet meer.",
+			"PROJECT_NOT_FOUND": "Het project bestaat niet meer of is gearchiveerd.",
+			"RATE_LIMITED": "Overgeslagen: de regel is binnen één minuut te vaak uitgevoerd.",
+			"RECORD_HIDDEN": "Overgeslagen: degene die de regel heeft opgeslagen, kan dit record niet zien.",
+			"REJECTED": "De wijziging is geweigerd. Controleer de instellingen van de regel."
+		},
+		"history": {
+			"description": "De laatste uitvoeringen van de afgelopen 30 dagen, ook uitvoeringen die door een veiligheidscontrole zijn overgeslagen.",
+			"empty": "Nog geen uitvoeringen",
+			"failedActions": "Mislukt: {{actions}}",
+			"hiddenRecord": "Een record dat je niet kunt zien of dat is verwijderd",
+			"hide": "Uitvoeringsgeschiedenis verbergen",
+			"show": "Uitvoeringsgeschiedenis tonen",
+			"title": "Uitvoeringsgeschiedenis"
+		},
+		"lastRun_one": "{{count}} keer uitgevoerd, laatst {{time}}",
+		"lastRun_other": "{{count}} keer uitgevoerd, laatst {{time}}",
+		"list": {
+			"description": "Elke regel werkt met de rechten van degene die hem het laatst heeft opgeslagen, en alleen op records die die persoon kan zien.",
+			"title": "Regels"
+		},
+		"neverRan": "Nog niet uitgevoerd",
+		"newRule": "Nieuwe regel",
+		"noAccess": "Je hebt toestemming nodig om werkruimte-instellingen te beheren om deze regels te zien.",
+		"outcomes": {
+			"failed": "Mislukt",
+			"partial": "Deels gelukt",
+			"skipped": "Overgeslagen",
+			"success": "Gelukt"
+		},
+		"pageTitle": "Automatisering van de werkruimte",
+		"priorities": {
+			"high": "Hoog",
+			"low": "Laag",
+			"medium": "Gemiddeld",
+			"no-priority": "Geen prioriteit",
+			"urgent": "Urgent"
+		},
+		"subtitle": "Regels die in de hele werkruimte reageren op app-records: afwijkingsrapporten, inspecties, onderhoudsorders, artikelen en wijzigingsverzoeken. Projectregels blijven in de workflowinstellingen van elk project.",
+		"summary_one": "Wanneer {{trigger}} · {{count}} actie",
+		"summary_other": "Wanneer {{trigger}} · {{count}} acties",
+		"title": "Automatisering",
+		"toast": {
+			"deleted": "Regel verwijderd",
+			"saved": "Regel opgeslagen",
+			"saveError": "De regel kon niet worden opgeslagen"
+		},
+		"toggle": "{{name}} in- of uitschakelen",
+		"triggers": {
+			"change_request_released": "een wijzigingsverzoek wordt vrijgegeven",
+			"inspection_failed": "een inspectie wordt afgekeurd",
+			"item_method_activated": "een artikelmethode wordt geactiveerd",
+			"maintenance_order_completed": "een onderhoudsorder wordt afgerond",
+			"maintenance_order_down": "een onderhoudsorder stilstand meldt",
+			"quality_issue_closed": "een afwijkingsrapport wordt gesloten",
+			"quality_issue_created": "een afwijkingsrapport wordt aangemaakt",
+			"maintenance_order_created": "een onderhoudsorder wordt aangemaakt",
+			"maintenance_request_created": "een probleem vanaf de werkvloer wordt gemeld"
 		}
 	}
 }

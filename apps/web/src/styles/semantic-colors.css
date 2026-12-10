@@ -42,6 +42,11 @@
   --area-whiteboards: #4d7c0f;
   --area-analytics: #db2777;
   --area-settings: #64748b;
+  /* Workspace modules (shown on the rail while the module is on) */
+  --area-quality: #4f46e5;
+  --area-maintenance: #c2410c;
+  --area-costing: #0369a1;
+  --area-items: #7e22ce;
 
   /* Avatars: eight hues, chosen by a stable hash of the user id */
   --avatar-1: #059669;
@@ -95,6 +100,10 @@
   --area-whiteboards: #a3e635;
   --area-analytics: #f472b6;
   --area-settings: #94a3b8;
+  --area-quality: #818cf8;
+  --area-maintenance: #fb923c;
+  --area-costing: #38bdf8;
+  --area-items: #c084fc;
 
   --avatar-1: #34d399;
   --avatar-2: #60a5fa;

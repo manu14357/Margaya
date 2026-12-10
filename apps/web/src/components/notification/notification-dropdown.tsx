@@ -39,6 +39,7 @@ import { flattenInboxPages, isUnread } from "@/lib/inbox-cache";
 import {
   getEventDataRecord,
   getFlowAnomalyTarget,
+  getGaugeNotificationTarget,
   getIntakeNotificationTarget,
   getNotificationContent,
   getNotificationMarkdown,
@@ -156,6 +157,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             to: "/dashboard/workspace/$workspaceId/project/$projectId/analytics",
             params: { workspaceId: taskWorkspaceId, projectId: flow.projectId },
             search: { tab: "delivery" },
+          });
+          return;
+        }
+        const gauge = getGaugeNotificationTarget(notification);
+        if (gauge && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId",
+            params: { workspaceId: taskWorkspaceId, gaugeId: gauge.gaugeId },
           });
           return;
         }

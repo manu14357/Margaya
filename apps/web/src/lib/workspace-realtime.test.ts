@@ -73,6 +73,29 @@ describe("handleWorkspaceUserMessage", () => {
     ]);
   });
 
+  it("refreshes the workspace's apps, sites and units", () => {
+    expect(
+      handle({ type: "WORKSPACE_APPS_UPDATED", workspaceId: "ws-1" }),
+    ).toBe(true);
+    handle({ type: "SITES_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "UNITS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([
+      ["workspace-apps", "ws-1"],
+      ["sites", "ws-1"],
+      ["units", "ws-1"],
+    ]);
+  });
+
+  it("refreshes the workspace's Quality screens", () => {
+    expect(handle({ type: "QUALITY_CHANGED", workspaceId: "ws-1" })).toBe(true);
+    expect(keys()).toEqual([["quality", "ws-1"]]);
+  });
+
+  it("refreshes the workspace's Costing screens", () => {
+    expect(handle({ type: "COSTING_UPDATED", workspaceId: "ws-1" })).toBe(true);
+    expect(keys()).toEqual([["costing", "ws-1"]]);
+  });
+
   it("refreshes label pickers and the labels shown on tasks", () => {
     handle({ type: "LABELS_UPDATED", workspaceId: "ws-1" });
     expect(keys()).toEqual(

@@ -16,6 +16,8 @@ import {
   KeepOfflineButton,
   KeptOfflineMarker,
 } from "@/components/offline/keep-offline-button";
+// Project on hold.
+import ProjectHoldNotice from "@/components/project/project-hold-notice";
 import ProjectLeadBadge from "@/components/project/project-lead-badge";
 import ProjectPublicBadge from "@/components/publication/project-public-badge";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
@@ -303,6 +305,7 @@ export default function ProjectLayout({
       />
 
       <ProjectArchivedNotice project={project} />
+      <ProjectHoldNotice project={project} />
       {isTasksSection && <ProjectFirstSteps project={project} />}
 
       <Layout.Content>{children}</Layout.Content>

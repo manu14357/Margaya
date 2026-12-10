@@ -418,7 +418,8 @@
 			"uploadingProgress": "Uploading {{current}} of {{total}}…",
 			"cancelled": "Upload cancelled",
 			"tooLarge": "{{filename}} is larger than the {{limit}} upload limit",
-			"forbidden": "You don't have permission to upload files here"
+			"forbidden": "You don't have permission to upload files here",
+			"connection": "The connection was lost"
 		},
 		"files": {
 			"download": "Download {{name}}"
@@ -1754,7 +1755,19 @@
 				"ai": "AI",
 				"wallboard": "Wallboards",
 				"locked_task": "Locked tasks",
-				"asset": "Assets and locations"
+				"asset": "Assets and locations",
+				"cost": "Costs",
+				"cost_rate": "Cost rates",
+				"expense": "Expenses",
+				"quality_issue": "NCRs",
+				"gauge": "Gauges",
+				"maintenance": "Maintenance",
+				"work_center": "Work centers",
+				"item": "Items",
+				"item_cost": "Item costs",
+				"item_settings": "Items settings",
+				"item_method": "Make methods",
+				"change_request": "Change requests"
 			},
 			"permissions": {
 				"project": {
@@ -1777,6 +1790,10 @@
 					"share": {
 						"label": "Share",
 						"description": "Can share projects"
+					},
+					"hold": {
+						"label": "Hold",
+						"description": "Can put projects on hold and resume them. Time can't be logged on a held project."
 					}
 				},
 				"task": {
@@ -2048,6 +2065,154 @@
 						"label": "Delete assets and locations",
 						"description": "Delete items from the register. Linked tasks stay; only the link goes."
 					}
+				},
+				"cost": {
+					"read": {
+						"label": "View costs",
+						"description": "See labor and expense costs, budgets and cost reports."
+					}
+				},
+				"cost_rate": {
+					"read": {
+						"label": "View cost rates",
+						"description": "See the hourly cost rates of people, roles and work centers."
+					},
+					"manage": {
+						"label": "Manage cost rates",
+						"description": "Add, change and end cost rates."
+					}
+				},
+				"expense": {
+					"create": {
+						"label": "Submit expenses",
+						"description": "Submit expenses against projects and tasks."
+					},
+					"read": {
+						"label": "View expenses",
+						"description": "See every expense in the workspace, not only their own."
+					},
+					"approve": {
+						"label": "Approve expenses",
+						"description": "Approve, reject and void expenses submitted by others."
+					}
+				},
+				"quality_issue": {
+					"read": {
+						"label": "View NCRs",
+						"description": "See NCRs (nonconformance reports), their lines and corrective actions."
+					},
+					"create": {
+						"label": "Raise NCRs",
+						"description": "Raise NCRs, including from failed inspections."
+					},
+					"update": {
+						"label": "Edit NCRs",
+						"description": "Edit NCRs, their lines, links and corrective actions."
+					},
+					"close": {
+						"label": "Close NCRs",
+						"description": "Decide dispositions, and close and reopen NCRs."
+					}
+				},
+				"gauge": {
+					"read": {
+						"label": "View gauges",
+						"description": "See gauges and their calibration history."
+					},
+					"update": {
+						"label": "Manage gauges",
+						"description": "Set up gauges and record calibrations."
+					}
+				},
+				"maintenance": {
+					"create": {
+						"label": "Request maintenance",
+						"description": "Raise maintenance requests and orders."
+					},
+					"read": {
+						"label": "View maintenance",
+						"description": "See maintenance orders, plans and the scoreboard."
+					},
+					"update": {
+						"label": "Work on maintenance",
+						"description": "Update orders and plans, and move orders through their steps."
+					},
+					"delete": {
+						"label": "Delete maintenance",
+						"description": "Delete maintenance orders and plans."
+					}
+				},
+				"work_center": {
+					"read": {
+						"label": "View work centers",
+						"description": "See work centers, processes and failure modes."
+					},
+					"manage": {
+						"label": "Manage work centers",
+						"description": "Add, edit and import work centers and processes."
+					}
+				},
+				"item": {
+					"create": {
+						"label": "Add items",
+						"description": "Add items, one at a time or from a CSV file."
+					},
+					"read": {
+						"label": "View items",
+						"description": "See items, their revisions and categories, and the items linked to tasks."
+					},
+					"update": {
+						"label": "Edit items",
+						"description": "Edit items, make and release revisions, and link items to tasks."
+					},
+					"delete": {
+						"label": "Delete items",
+						"description": "Delete draft items that no task or make method uses."
+					}
+				},
+				"item_cost": {
+					"update": {
+						"label": "Set item costs",
+						"description": "Set an item's cost by hand and run the BOM cost roll-up. Seeing costs also needs the right to view costs."
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"label": "Manage Items settings",
+						"description": "Manage item categories, change request categories, release control and numbering."
+					}
+				},
+				"item_method": {
+					"read": {
+						"label": "View make methods",
+						"description": "See make method versions, the exploded BOM and where an item is used."
+					},
+					"update": {
+						"label": "Edit draft methods",
+						"description": "Create draft versions and edit their BOM lines, operations, steps, tools and parameters."
+					},
+					"release": {
+						"label": "Activate make methods",
+						"description": "Make a method version active. The previous active version is archived."
+					}
+				},
+				"change_request": {
+					"create": {
+						"label": "Raise change requests",
+						"description": "Raise a change request. It becomes a task in the Engineering changes project."
+					},
+					"read": {
+						"label": "View change requests",
+						"description": "See change requests, their affected items, differences and impact."
+					},
+					"update": {
+						"label": "Work on change requests",
+						"description": "Add affected items, edit their drafts, submit for review, cancel and reopen."
+					},
+					"release": {
+						"label": "Release change requests",
+						"description": "Apply an approved change request. Also needs the right to release make methods."
+					}
 				}
 			},
 			"validation": {
@@ -2313,7 +2478,17 @@
 				"agent": "Agent",
 				"agentRun": "Agent run",
 				"task": "Task",
-				"codingAgentProfile": "Coding agent profile"
+				"codingAgentProfile": "Coding agent profile",
+				"costRate": "Cost rate",
+				"expense": "Expense",
+				"site": "Site",
+				"qualityIssue": "NCR",
+				"inspectionRun": "Inspection",
+				"gauge": "Gauge",
+				"maintenanceOrder": "Maintenance order",
+				"floorOperator": "Floor operator",
+				"sharedDevice": "Shared device",
+				"module": "Module"
 			},
 			"categories": {
 				"member": "Members and invitations",
@@ -2331,7 +2506,12 @@
 				"codingAgent": "Coding agents",
 				"a2a": "External agents (A2A)",
 				"automation": "Automations",
-				"sharedDevice": "Shared devices"
+				"sharedDevice": "Shared devices",
+				"site": "Sites",
+				"unit": "Units of measure",
+				"numbering": "Numbering",
+				"record": "App records",
+				"costing": "Costing"
 			},
 			"actions": {
 				"whiteboardCreated": "Created a whiteboard",
@@ -2427,7 +2607,29 @@
 				"sharedDeviceRevoked": "Revoked a shared device",
 				"sharedDeviceSettingsChanged": "Changed the shared device settings",
 				"sharedDeviceUnlocked": "Unlocked a shared device",
-				"sharedDeviceLockedOut": "Too many wrong PINs on a shared device"
+				"sharedDeviceLockedOut": "Too many wrong PINs on a shared device",
+				"sharedDeviceOperatorCreated": "Added a floor operator",
+				"sharedDeviceOperatorUpdated": "Changed a floor operator",
+				"sharedDeviceOperatorPinReset": "Gave a floor operator a new PIN",
+				"sharedDeviceOperatorDeactivated": "Deactivated a floor operator",
+				"sharedDeviceOperatorReactivated": "Reactivated a floor operator",
+				"sharedDeviceOperatorRemoved": "Removed a floor operator",
+				"projectHeld": "Put a project on hold",
+				"projectResumed": "Took a project off hold",
+				"siteCreated": "Created a site",
+				"siteUpdated": "Changed a site",
+				"siteDeleted": "Deleted a site",
+				"unitChanged": "Changed the units of measure",
+				"numberingSequenceUpdated": "Changed a numbering sequence",
+				"recordListExported": "Exported a record list",
+				"costingRateCreated": "Added a cost rate",
+				"costingRateUpdated": "Changed a cost rate",
+				"costingRateDeleted": "Deleted a cost rate",
+				"costingSettingsChanged": "Changed the costing settings",
+				"costingExported": "Exported costs",
+				"costingExpenseApproved": "Approved an expense",
+				"costingExpenseRejected": "Rejected an expense",
+				"costingExpenseVoided": "Voided an expense"
 			}
 		},
 		"workspaceWebhooks": {
@@ -4347,7 +4549,9 @@
 				"custom_field_changed": "a custom field changes",
 				"schedule": "on a schedule",
 				"not_started_within": "a task isn't started in time",
-				"approval_resolved": "an approval is decided"
+				"approval_resolved": "an approval is decided",
+				"inspection_failed": "an inspection fails",
+				"change_request_stage_changed": "a change request changes stage"
 			},
 			"conditions": {
 				"status": "Status",
@@ -4547,6 +4751,10 @@
 				"approved": "Approved",
 				"rejected": "Rejected",
 				"changes_requested": "Changes requested"
+			},
+			"changeRequestStage": {
+				"label": "Stage",
+				"any": "Any stage"
 			},
 			"escalation": {
 				"minutes": "minutes after it was created",
@@ -4911,7 +5119,32 @@
 				"lockedOutHours_other": "Too many wrong PINs. Try again in {{count}} hours.",
 				"twoFactor": "Your account needs two-factor authentication. Set it up on your own device first.",
 				"generic": "Couldn't unlock. Try again."
-			}
+			},
+			"recent": "Last on this device",
+			"everyone": "Everyone"
+		},
+		"whoCan": {
+			"title": "Who can do what",
+			"description": "Pick a permission to see which members have it, and through which role.",
+			"permission": "Permission",
+			"search": "Search permissions",
+			"noMatch": "No matching permission",
+			"loading": "Checking who has this permission…",
+			"error": "The report couldn't be loaded.",
+			"retry": "Try again",
+			"prompt": "Choose a permission to see who has it.",
+			"members_one": "{{count}} member has it",
+			"members_other": "{{count}} members have it",
+			"nobody": "Nobody in this workspace has this permission.",
+			"roles": "Roles",
+			"grants": "Grants it",
+			"doesNotGrant": "Doesn't grant it",
+			"roleMembers_one": "{{count}} member",
+			"roleMembers_other": "{{count}} members",
+			"via": "Through the {{role}} role",
+			"agent": "AI agent",
+			"projectsOnly": "Only in projects they were added to",
+			"note": "Inside restricted projects, a project role can narrow this further. Instance admins have every permission and aren't listed."
 		}
 	},
 	"navigation": {
@@ -4963,6 +5196,7 @@
 			"stickies": "Stickies",
 			"newSticky": "New sticky",
 			"goToAnalytics": "Go to Analytics",
+			"goToModule": "Go to {{name}}",
 			"projectAnalytics": "Project analytics",
 			"goToDrafts": "Go to drafts",
 			"goToArchives": "Go to archives",
@@ -5159,6 +5393,7 @@
 			"pages": "Pages",
 			"whiteboards": "White­boards",
 			"analytics": "Analytics",
+			"maintenance": "Mainte­nance",
 			"settings": "Settings",
 			"create": "Create",
 			"help": "Help",
@@ -5186,7 +5421,10 @@
 			"unreadOnly": "Unread only",
 			"workspaceAnalytics": "Workspace",
 			"backlog": "Backlog",
-			"moreTabs": "More tabs"
+			"moreTabs": "More tabs",
+			"glossary": "Glossary",
+			"showModuleIntros": "Show module intros again",
+			"moduleIntrosShown": "Module intros will show again."
 		},
 		"focus": {
 			"menuLabel": "Pause notifications",
@@ -5343,6 +5581,14 @@
 				"contentApproved": "Your approval request for {{taskTitle}} was approved",
 				"contentRejected": "Your approval request for {{taskTitle}} was rejected",
 				"contentChangesRequested": "Changes were requested on {{taskTitle}}"
+			},
+			"gauge_due": {
+				"title": "Calibration due: {{gaugeNumber}} {{gaugeName}}",
+				"content": "Record its calibration to keep using it."
+			},
+			"gauge_failed": {
+				"title": "Calibration failed: {{gaugeNumber}} {{gaugeName}}",
+				"content": "Repair or replace the gauge, then record a new calibration."
 			}
 		},
 		"inbox": {
@@ -5486,7 +5732,9 @@
 				"task_approval_requested": "asked for your approval",
 				"task_approval_approved": "approved your request",
 				"task_approval_rejected": "rejected your request",
-				"task_approval_changes_requested": "asked for changes"
+				"task_approval_changes_requested": "asked for changes",
+				"gauge_due": "is due for calibration",
+				"gauge_failed": "failed its calibration"
 			},
 			"dropdown": {
 				"openInbox": "Open inbox",
@@ -14877,7 +15125,21 @@
 			"discardDescription": "Its answers are deleted. Photos stay in the task's attachments.",
 			"discardError": "Couldn't discard the inspection.",
 			"notFound": "This inspection doesn't exist or you can't see it.",
-			"loadError": "Couldn't load the inspection."
+			"loadError": "Couldn't load the inspection.",
+			"limitTolerance": "Nominal {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), accepted {{min}} to {{max}}",
+			"gauge": "Gauge",
+			"gaugeNone": "No gauge chosen",
+			"gaugeUsed": "Measured with {{gauge}}",
+			"gaugeUnknown": "a gauge you can't see",
+			"gaugeRetired": "This gauge is retired. Choose another one.",
+			"gaugeOverdue": "This gauge's calibration is overdue.",
+			"gaugeFailed": "This gauge failed its last calibration.",
+			"gaugePending": "This gauge was never calibrated.",
+			"openNcr": "Open an NCR",
+			"openNcrHint": "The failed items go into a nonconformance report, linked to this inspection.",
+			"ncrOpened": "Opened {{number}}.",
+			"ncrExisting": "This inspection already has {{number}}.",
+			"ncrError": "Couldn't open the NCR."
 		},
 		"signOff": {
 			"title": "Sign off",
@@ -15008,7 +15270,15 @@
 			"errorName": "Give the checklist a name.",
 			"errorNoItems": "Add at least one item.",
 			"errorLabel": "Every item needs a check.",
-			"errorLimits": "The lowest accepted value is above the highest."
+			"errorLimits": "The lowest accepted value is above the highest.",
+			"limits": "Accepted values given as",
+			"limitsRange": "Lowest and highest",
+			"limitsTolerance": "Nominal with tolerance",
+			"nominal": "Nominal",
+			"tolPlus": "Plus tolerance (+)",
+			"tolMinus": "Minus tolerance (−)",
+			"errorTolerance": "A nominal value needs a plus or a minus tolerance.",
+			"errorToleranceSign": "Enter tolerances as positive numbers."
 		}
 	},
 	"projectUpdates": {
@@ -24998,6 +25268,8 @@
 		"nav": "Assets & locations",
 		"title": "Assets & locations",
 		"subtitle": "A register of the machines, vehicles and places your tasks point at. It is not a maintenance or inventory system.",
+		"subtitleMaintenance": "A register of the machines, vehicles and places your tasks point at. Plan and record their upkeep in Maintenance.",
+		"openMaintenance": "Open Maintenance",
 		"kind": {
 			"asset": "Asset",
 			"location": "Location"
@@ -25121,6 +25393,7 @@
 			"path": "Location",
 			"externalRef": "External ID",
 			"registerNote": "This is a register entry, not a maintenance or inventory record.",
+			"registerNoteMaintenance": "This is a register entry. Its upkeep lives in Maintenance.",
 			"properties": "Properties",
 			"notes": "Notes",
 			"inside": "Inside",
@@ -25249,6 +25522,3538 @@
 			"body_other": "{{count}} changes made offline haven't reached the server. Signing out deletes them from this device.",
 			"cancel": "Stay signed in",
 			"confirm": "Sign out and delete"
+		}
+	},
+	"floorOperators": {
+		"list": {
+			"title": "Floor operators",
+			"description": "People without an email address who work only on this workspace's shared devices. They unlock a device with a PIN you give them, and can't sign in anywhere else.",
+			"add": "Add operator",
+			"emptyTitle": "No floor operators yet",
+			"emptyDescription": "Add people who don't have an email address. They get a PIN for the shared devices and nothing else.",
+			"loadError": "Couldn't load the floor operators.",
+			"offNote": "Shared devices are off, so operators can't unlock anything until you turn them on.",
+			"badgeSet": "Badge set",
+			"noBadge": "No badge",
+			"added": "Added {{date}}"
+		},
+		"status": {
+			"active": "Active",
+			"deactivated": "Deactivated"
+		},
+		"actions": {
+			"newPin": "New PIN",
+			"newPinFor": "Give {{name}} a new PIN",
+			"edit": "Edit",
+			"deactivate": "Deactivate",
+			"reactivate": "Reactivate",
+			"remove": "Remove"
+		},
+		"dialog": {
+			"addTitle": "Add a floor operator",
+			"addDescription": "They get a PIN for this workspace's shared devices. No email address, password or other sign-in.",
+			"editTitle": "Edit floor operator",
+			"editDescription": "Change their name, role or badge. Their PIN stays the same.",
+			"name": "Name",
+			"namePlaceholder": "Name as it shows on the lock screen",
+			"nameTaken": "Someone in this workspace already has this name.",
+			"role": "Role",
+			"roleHint": "A shared device limits every role to routine work. Operators can't be owners or admins.",
+			"badge": "Badge code (optional)",
+			"badgePlaceholder": "Scan or type the badge code",
+			"badgeReplacePlaceholder": "Scan or type a new badge code",
+			"badgeHint": "Scanning the badge picks the operator on the lock screen. Their PIN is still needed.",
+			"badgeTaken": "Someone in this workspace already has this badge.",
+			"forgetBadge": "Forget the badge",
+			"add": "Add operator",
+			"save": "Save"
+		},
+		"pin": {
+			"title": "Operator PIN",
+			"description": "The PIN for {{name}}.",
+			"label": "PIN",
+			"step1": "Give the PIN to the operator in person.",
+			"step2": "On a shared device, they pick their name or scan their badge, then enter the PIN.",
+			"warning": "This is the only time the PIN is shown. If it is lost, give the operator a new one.",
+			"done": "Done"
+		},
+		"pinConfirm": {
+			"title": "Give {{name}} a new PIN?",
+			"description": "The old PIN stops working and any device they are unlocked on locks.",
+			"confirm": "Make a new PIN"
+		},
+		"removeConfirm": {
+			"title": "Remove {{name}}?",
+			"description": "They leave the workspace and every device they are unlocked on locks. Their tasks, comments and time keep their name. This can't be undone.",
+			"confirm": "Remove operator"
+		},
+		"toast": {
+			"saved": "Operator saved",
+			"deactivated": "Operator deactivated",
+			"reactivated": "Operator reactivated",
+			"removed": "Operator removed",
+			"error": "Couldn't save the change. Try again."
+		}
+	},
+	"apps": {
+		"nav": {},
+		"quality": {
+			"name": "Quality",
+			"description": "Record quality issues, follow corrective actions and keep gauges calibrated.",
+			"preview": {
+				"issues": "Log quality issues with a severity, a cause and the work they affect.",
+				"actions": "Plan corrective and preventive actions and check that they worked.",
+				"gauges": "Track gauge calibration on the asset register, with due dates."
+			}
+		},
+		"maintenance": {
+			"name": "Maintenance",
+			"description": "Keep machines running with work orders and preventive maintenance.",
+			"preview": {
+				"workCenters": "Group machines into work centers and see their state at a glance.",
+				"orders": "Raise maintenance orders for breakdowns and follow them to done.",
+				"preventive": "Schedule preventive maintenance by date."
+			}
+		},
+		"costing": {
+			"name": "Costing",
+			"description": "See what work costs: labour rates, budgets and expenses per project.",
+			"preview": {
+				"rates": "Set labour rates per person or role and cost logged time.",
+				"budget": "Give projects a budget and watch actual cost against it.",
+				"expenses": "Record expenses next to the work they belong to."
+			}
+		},
+		"items": {
+			"name": "Items",
+			"description": "One list of the parts, materials and products you make, buy or sell."
+		},
+		"inventory": {
+			"name": "Inventory",
+			"description": "Stock levels per site and storage place, with every movement recorded."
+		},
+		"purchasing": {
+			"name": "Purchasing",
+			"description": "Order from suppliers and receive what arrives."
+		},
+		"lots": {
+			"name": "Lots and serials",
+			"description": "Trace batches and serial numbers from receipt to shipment."
+		},
+		"production": {
+			"name": "Production",
+			"description": "Plan and run work orders on the shop floor."
+		},
+		"sales": {
+			"name": "Sales",
+			"description": "Quotes and sales orders for your customers."
+		},
+		"service": {
+			"name": "Service",
+			"description": "Handle service requests for equipment at customer sites."
+		},
+		"scheduling": {
+			"name": "Scheduling",
+			"description": "Plan production against capacity, with a timeline per work center."
+		},
+		"people": {
+			"name": "People",
+			"description": "Skills, training and certificates for the people doing the work."
+		},
+		"gate": {
+			"loading": "Loading the app…",
+			"errorTitle": "This app couldn't load",
+			"errorDescription": "We couldn't check whether this app is on. Try again in a moment.",
+			"retry": "Try again",
+			"offTitle": "{{app}} is turned off",
+			"whatYouGet": "What you get",
+			"notAvailable": "This app isn't available in this version yet.",
+			"requiresFirst": "Turn on {{apps}} first.",
+			"turnOn": "Turn on",
+			"askAdmin": "Ask a workspace admin to turn it on in Customize sidebar.",
+			"dataKept": "Turning a module off hides it but keeps its data. Turn it back on to pick up where you left off."
+		},
+		"modules": {
+			"title": "Modules",
+			"description": "Modules add whole areas, such as Quality or Maintenance, to the sidebar of everyone who can use them. You can still hide one from your own sidebar.",
+			"turnOn": "Turn on for the workspace",
+			"settings": "Settings",
+			"settingsTitle": "{{app}} settings",
+			"settingsDescription": "These options apply to everyone in this workspace.",
+			"askAdmin": "Ask an admin to turn this on."
+		},
+		"settings": {
+			"readOnly": "Only workspace admins can change these.",
+			"loadError": "The apps couldn't load.",
+			"emptyDescription": "This version doesn't offer any optional apps.",
+			"on": "On",
+			"off": "Off",
+			"requiresFirst": "Turn on {{apps}} first.",
+			"requiredBy": "Turn off {{apps}} first; it needs this module.",
+			"inUse": "This module can't be turned off right now",
+			"turnedOn": "Module turned on",
+			"turnedOff": "Module turned off",
+			"switchFailed": "The module couldn't be switched. Try again.",
+			"offConfirmTitle": "Turn off {{app}}?",
+			"offConfirmDescription": "It disappears for everyone in this workspace, and its pages refuse access. Nothing is deleted: turn it back on and everything is still there.",
+			"turnOff": "Turn off",
+			"cancel": "Cancel"
+		},
+		"auditLog": {
+			"appEnabled": "Turned on a module",
+			"appDisabled": "Turned off a module",
+			"appSettingsChanged": "Changed a module's settings"
+		},
+		"sites": {
+			"title": "Sites",
+			"description": "The plants, warehouses and offices where work happens. Apps use sites to say where something is.",
+			"listTitle": "Sites",
+			"listDescription": "Archive a site you no longer use; records that point to it keep it.",
+			"readOnly": "Only workspace admins can change sites.",
+			"loadError": "The sites couldn't load.",
+			"emptyTitle": "No sites yet",
+			"emptyDescription": "Add your first plant, warehouse or office.",
+			"add": "Add site",
+			"addTitle": "Add a site",
+			"editTitle": "Edit site",
+			"formDescription": "A short code and a name. The time zone sets when the site's day starts.",
+			"code": "Code",
+			"name": "Name",
+			"timezone": "Time zone",
+			"timezonePlaceholder": "For example Europe/Berlin",
+			"location": "Location on the asset register",
+			"locationHint": "Optional. Links the site to a top-level location.",
+			"noLocation": "No location",
+			"unknownLocation": "A location you can't see",
+			"noDetails": "No time zone or location",
+			"showArchived": "Show archived",
+			"archivedBadge": "Archived",
+			"save": "Save",
+			"saved": "Site saved",
+			"created": "Site added",
+			"archived": "Site archived",
+			"restored": "Site restored",
+			"deleted": "Site deleted",
+			"taken": "Another site already uses this code or location.",
+			"invalid": "Check the code, the time zone and the location.",
+			"saveFailed": "The site couldn't be saved. Try again.",
+			"deleteFailed": "The site couldn't be deleted. Try again.",
+			"inUse": "Records still use this site. Archive it instead.",
+			"delete": "Delete",
+			"deleteTitle": "Delete {{name}}?",
+			"deleteDescription": "A site that records still point to can't be deleted; archive it instead.",
+			"editAria": "Edit {{name}}",
+			"archiveAria": "Archive {{name}}",
+			"restoreAria": "Restore {{name}}",
+			"deleteAria": "Delete {{name}}"
+		},
+		"units": {
+			"title": "Units",
+			"description": "The units quantities are counted in, and how they convert. Quantities keep up to six decimal places.",
+			"readOnly": "Only workspace admins can change units.",
+			"loadError": "The units couldn't load.",
+			"systemTitle": "Measurement system",
+			"systemLabel": "Standard units",
+			"systemDescription": "Turns the metric or imperial standard units on. Counts and time stay on, and your own units don't change.",
+			"metric": "Metric",
+			"imperial": "Imperial",
+			"mixed": "Mixed",
+			"systemChanged": "Measurement system changed",
+			"listTitle": "Units",
+			"listDescription": "Units that are off are hidden from pickers; records that use them keep them.",
+			"emptyTitle": "No units yet",
+			"add": "Add unit",
+			"addTitle": "Add a unit",
+			"editTitle": "Edit unit",
+			"formDescription": "A short code, a name, what it measures and how many decimal places it allows.",
+			"code": "Code",
+			"name": "Name",
+			"dimensionLabel": "Measures",
+			"decimals": "Decimal places",
+			"decimalsHint": "From 0 to 6.",
+			"decimalsValue_one": "{{count}} decimal place",
+			"decimalsValue_other": "{{count}} decimal places",
+			"custom": "Custom",
+			"activeAria": "Use {{unit}}",
+			"editAria": "Edit {{unit}}",
+			"deleteAria": "Delete {{unit}}",
+			"save": "Save",
+			"saved": "Saved",
+			"created": "Unit added",
+			"deleted": "Deleted",
+			"taken": "That code or conversion already exists.",
+			"invalid": "Check the values: conversions need two units that measure the same thing and a factor above zero.",
+			"saveFailed": "The change couldn't be saved. Try again.",
+			"deleteFailed": "It couldn't be deleted. Try again.",
+			"inUse": "Records still use this unit. Turn it off instead.",
+			"delete": "Delete",
+			"deleteUnitTitle": "Delete {{unit}}?",
+			"deleteUnitDescription": "Its conversions are deleted too. A unit that records still use can't be deleted; turn it off instead.",
+			"conversionsTitle": "Conversions",
+			"conversionsDescription": "Conversions work both ways and chain through units that measure the same thing.",
+			"conversionsEmpty": "No conversions yet",
+			"addConversion": "Add conversion",
+			"addConversionTitle": "Add a conversion",
+			"editConversionTitle": "Edit conversion",
+			"conversionFormDescription": "How many of the second unit make one of the first.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"from": "From",
+			"to": "To",
+			"pickUnit": "Choose a unit",
+			"factor": "Factor",
+			"factorHint": "A number above zero, with up to 12 decimal places.",
+			"editConversionAria": "Edit {{conversion}}",
+			"deleteConversionAria": "Delete {{conversion}}",
+			"deleteConversionTitle": "Delete {{conversion}}?",
+			"deleteConversionDescription": "Quantities already recorded keep their values.",
+			"dimension": {
+				"count": "Count",
+				"length": "Length",
+				"mass": "Mass",
+				"volume": "Volume",
+				"area": "Area",
+				"time": "Time"
+			},
+			"standard": {
+				"each": "Each",
+				"pair": "Pair",
+				"dozen": "Dozen",
+				"set": "Set",
+				"box": "Box",
+				"roll": "Roll",
+				"millimetre": "Millimetre",
+				"centimetre": "Centimetre",
+				"metre": "Metre",
+				"kilometre": "Kilometre",
+				"inch": "Inch",
+				"foot": "Foot",
+				"yard": "Yard",
+				"gram": "Gram",
+				"kilogram": "Kilogram",
+				"tonne": "Tonne",
+				"ounce": "Ounce",
+				"pound": "Pound",
+				"millilitre": "Millilitre",
+				"litre": "Litre",
+				"cubicMetre": "Cubic metre",
+				"gallon": "Gallon (US)",
+				"cubicFoot": "Cubic foot",
+				"squareMetre": "Square metre",
+				"squareFoot": "Square foot",
+				"second": "Second",
+				"minute": "Minute",
+				"hour": "Hour",
+				"day": "Day"
+			}
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Save image"
+		},
+		"tasks": {
+			"title": "Tasks",
+			"link": "Link task",
+			"create": "Create task",
+			"unlink": "Unlink {{key}}",
+			"unlinked": "Task unlinked",
+			"unlinkError": "Couldn't unlink the task",
+			"loadError": "Couldn't load the linked tasks",
+			"retry": "Try again",
+			"empty": "No linked tasks",
+			"emptyHint": "Link a task, or create one, to plan the work this record needs.",
+			"createdFrom": "Created from this record",
+			"ownTask": "This record's task",
+			"results": "Tasks",
+			"typeToSearch": "Type to search for a task",
+			"searchError": "Couldn't search tasks",
+			"searching": "Searching…",
+			"pickerPlaceholder": "Search tasks by title or key",
+			"linked": "Task linked",
+			"linkError": "Couldn't link the task"
+		},
+		"createTask": {
+			"created": "Task created",
+			"open": "Open",
+			"error": "Couldn't create the task",
+			"title": "Create a task",
+			"description": "The new task is linked to this record.",
+			"project": "Project",
+			"noProjects": "No project you can add tasks to",
+			"projectPlaceholder": "Choose a project",
+			"taskTitle": "Title",
+			"details": "Details",
+			"cancel": "Cancel",
+			"submit": "Create task"
+		},
+		"history": {
+			"title": "History",
+			"loadError": "Couldn't load the history",
+			"empty": "Nothing has happened yet",
+			"loadMore": "Show older",
+			"someone": "Someone",
+			"none": "none",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"fieldSet": "{{field}}: {{to}}",
+			"fieldChanged": "{{field}} changed",
+			"actions": {
+				"created": "created this record",
+				"updated": "changed this record",
+				"statusChanged": "moved it from {{from}} to {{to}}",
+				"taskLinked": "linked task {{task}}",
+				"taskUnlinked": "unlinked task {{task}}",
+				"warningsAcknowledged": "went ahead despite warnings: {{codes}}",
+				"deleted": "deleted this record",
+				"fileAdded": "added the file {{file}}",
+				"fileUpdated": "changed the details of the file {{file}}",
+				"fileRemoved": "removed the file {{file}}",
+				"fileHidden": "changed a file you can't open",
+				"other": "recorded “{{action}}”"
+			}
+		},
+		"preflight": {
+			"warningsTitle": "Check before you go on",
+			"warningsDescription": "These warnings need your OK. Going ahead is recorded in the history.",
+			"blockedTitle": "This can't be done yet",
+			"blockedDescription": "Fix these problems first, then try again.",
+			"warnLabel": "Warning:",
+			"blockLabel": "Blocking problem:",
+			"acknowledge": "Go ahead",
+			"cancel": "Cancel",
+			"close": "Close"
+		},
+		"export": {
+			"button": "Export CSV",
+			"error": "Couldn't export the list",
+			"truncated": "The file holds the first 10,000 rows. Narrow the filters to export the rest."
+		},
+		"taskRecords": {
+			"title": "Linked records",
+			"loadError": "Couldn't load the linked records"
+		},
+		"scan": {
+			"noMatch": "Nothing matches “{{code}}”",
+			"error": "Couldn't look up the scanned code",
+			"chooseTitle": "Open which one?",
+			"chooseDescription": "More than one thing matches “{{code}}”."
+		},
+		"numbering": {
+			"title": "Numbering",
+			"description": "How records of your apps are numbered, for example QI-0042.",
+			"sectionTitle": "Number sequences",
+			"sectionDescription": "Numbers count up for ever: they never restart each year, are never cut short, and a number once taken is never given out again. Gaps can happen when a save fails.",
+			"readOnly": "Only people who can manage workspace settings can change numbering.",
+			"loadError": "Couldn't load the number sequences.",
+			"emptyTitle": "No numbered records yet",
+			"emptyDescription": "Turn on a module that numbers its records, such as Quality or Maintenance.",
+			"nextIs": "Next number: {{number}}",
+			"edit": "Edit",
+			"editLabel": "Edit numbering for {{name}}",
+			"dialogTitle": "Numbering for {{name}}",
+			"dialogDescription": "The prefix and suffix may hold {{tokens}}. Dates use the workspace time zone when a number is taken.",
+			"prefix": "Prefix",
+			"suffix": "Suffix",
+			"padding": "Minimum digits",
+			"next": "Next counter",
+			"nextHint": "The counter can only move up.",
+			"nextTooLow": "The counter can't go below {{next}}: those numbers may already be in use.",
+			"badTemplate": "Use only the listed tokens, and no other braces.",
+			"preview": "Example:",
+			"save": "Save",
+			"saved": "Numbering saved",
+			"saveError": "Couldn't save the numbering",
+			"nextMovedOn": "The counter moved on while you were editing. Reopen the dialog and try again.",
+			"sequences": {
+				"quality_issue": "Quality issues",
+				"maintenance_order": "Maintenance orders",
+				"gauge": "Gauges",
+				"item": "Items",
+				"change_request": "Change requests"
+			}
+		},
+		"page": {
+			"properties": "Properties",
+			"sections": "Record sections"
+		},
+		"actions": {
+			"save": "Save",
+			"retry": "Try again"
+		},
+		"fields": {
+			"title": "Custom fields",
+			"edit": "Edit fields",
+			"editTitle": "Edit custom fields",
+			"editDescription": "Leave a field empty to clear it.",
+			"empty": "Not set",
+			"none": "None",
+			"yes": "Yes",
+			"no": "No",
+			"saved": "Fields saved",
+			"saveFailed": "Couldn't save the fields"
+		},
+		"fieldSettings": {
+			"title": "Custom fields",
+			"description": "Extra fields every record of this kind shows. Archived fields are hidden on records and keep their values.",
+			"add": "Add field",
+			"addTitle": "Add a custom field",
+			"editTitle": "Edit custom field",
+			"dialogDescription": "The type can't change once the field exists.",
+			"name": "Name",
+			"type": "Type",
+			"options": "Choices",
+			"optionsPlaceholder": "One choice per line",
+			"optionsHint": "A choice that records use can't be removed.",
+			"required": "Required",
+			"requiredBadge": "Required",
+			"archived": "Archived",
+			"edit": "Edit",
+			"archive": "Archive",
+			"restore": "Restore",
+			"delete": "Delete",
+			"deleteDescription": "The field and every value records hold for it are deleted. Archive it instead to keep the values.",
+			"actions": "Actions for {{name}}",
+			"empty": "No custom fields yet.",
+			"loadFailed": "Couldn't load the custom fields.",
+			"saved": "Custom field saved",
+			"saveFailed": "Couldn't save the custom field",
+			"types": {
+				"text": "Text",
+				"number": "Number",
+				"date": "Date",
+				"dropdown": "Dropdown",
+				"multiSelect": "Multiple choice",
+				"boolean": "Yes or no",
+				"url": "Web address"
+			}
+		},
+		"tags": {
+			"title": "Tags",
+			"add": "Add tag",
+			"placeholder": "Add a tag",
+			"remove": "Remove tag {{tag}}",
+			"empty": "No tags yet",
+			"saveFailed": "Couldn't save the tags"
+		},
+		"comments": {
+			"title": "Comments",
+			"placeholder": "Write a comment",
+			"send": "Comment",
+			"edit": "Edit",
+			"delete": "Delete",
+			"editLabel": "Edit the comment",
+			"edited": "(edited)",
+			"actions": "Comment actions",
+			"formerMember": "Former member",
+			"emptyTitle": "No comments yet",
+			"emptyDescription": "Comments on this record show here.",
+			"emptyDescriptionCanComment": "Ask a question or leave a note for the team.",
+			"thisComment": "this comment",
+			"deleteDescription": "The comment is removed for everyone.",
+			"saveFailed": "Couldn't save the comment",
+			"deleteFailed": "Couldn't delete the comment"
+		}
+	},
+	"costing": {
+		"title": "Costing",
+		"formerMember": "Former member",
+		"tabs": {
+			"projects": "Projects",
+			"expenses": "Expenses",
+			"rates": "Rates",
+			"exports": "Exports",
+			"settings": "Settings",
+			"label": "Costing sections"
+		},
+		"noAccess": {
+			"title": "No costing access",
+			"description": "Your role doesn't include costs. Ask a workspace admin if you need them."
+		},
+		"states": {
+			"loading": "Loading costs",
+			"loadingShort": "…",
+			"loadError": "Couldn't load this.",
+			"retry": "Try again"
+		},
+		"kinds": {
+			"labour": "Labour",
+			"expense": "Expense",
+			"material": "Material"
+		},
+		"billable": {
+			"label": "Billable",
+			"value": "Billable value"
+		},
+		"budget": {
+			"none": "No budget",
+			"used": "{{percent}}% used",
+			"over": "{{percent}}% (over budget)",
+			"usedText": "{{percent}} percent of the budget used",
+			"overText": "Over budget: {{percent}} percent of the budget used",
+			"meterLabel": "Budget used",
+			"title": "Project budget",
+			"description": "Set a total and, if you like, one per kind of cost. Leave a field empty to clear it.",
+			"total": "Total",
+			"amountFor": "{{kind}} ({{currency}})",
+			"hours": "Hours budget",
+			"amountInvalid": "Enter an amount for {{kind}}, such as 1250.00.",
+			"hoursInvalid": "Enter the hours as a number, such as 120.",
+			"edit": "Edit budget",
+			"save": "Save budget",
+			"saved": "Budget saved",
+			"saveError": "Couldn't save the budget"
+		},
+		"projects": {
+			"caption": "Projects with their budget and actual cost",
+			"project": "Project",
+			"budget": "Budget",
+			"actual": "Actual",
+			"used": "Used",
+			"billable": "Billable",
+			"emptyTitle": "No projects yet",
+			"emptyDescription": "Projects you can see show here with their costs."
+		},
+		"project": {
+			"title": "Costs: {{name}}",
+			"back": "Back to Costing",
+			"overview": "Budget and actual",
+			"actual": "Actual",
+			"budget": "Budget",
+			"billable": "Billable",
+			"hours": "Hours",
+			"hoursOfBudget": "{{hours}} h of {{budget}} h",
+			"unpriced": "{{hours}} hours of logged time have no cost: logged while Costing was off, with no rate in force, or stopped on a locked day.",
+			"byKind": "By kind",
+			"byPerson": "By person",
+			"byMonth": "By month",
+			"byTask": "By task",
+			"kind": "Kind",
+			"person": "Person",
+			"month": "Month",
+			"task": "Task",
+			"noTask": "No task",
+			"hiddenTask": "A task in a project you can't see",
+			"nothingYet": "Nothing yet.",
+			"unavailableTitle": "Project not available",
+			"unavailableDescription": "This project doesn't exist or you can't see its costs.",
+			"priceTime": "Cost this time",
+			"priceTimeDone": "Time costed",
+			"priceTimeNone": "No time could be costed. Add a rate that covers those days, or move the lock date back.",
+			"priceTimeError": "Couldn't cost the time. Try again."
+		},
+		"ledger": {
+			"title": "Cost ledger",
+			"hint": "Rows are never edited. A correction adds a reversal and a new row, so the history stays complete.",
+			"reversal": "Reversal",
+			"reversed": "Reversed",
+			"hours": "{{hours}} h",
+			"emptyTitle": "No costs yet",
+			"emptyDescription": "Priced time and approved expenses appear here.",
+			"page": "{{from}}–{{to}} of {{total}}",
+			"previous": "Previous",
+			"next": "Next"
+		},
+		"expenseStatus": {
+			"submitted": "Waiting",
+			"approved": "Approved",
+			"rejected": "Rejected",
+			"withdrawn": "Withdrawn",
+			"voided": "Voided"
+		},
+		"expenses": {
+			"add": "Add expense",
+			"statusFilter": "Filter by status",
+			"allStatuses": "All statuses",
+			"scope": "Whose expenses",
+			"everyone": "Everyone",
+			"mine": "Mine",
+			"listLabel": "Expenses",
+			"emptyTitle": "No expenses",
+			"emptyDescription": "Expenses submitted on projects show here.",
+			"emptyFiltered": "No expenses match this filter.",
+			"noteShown": "Note: {{note}}",
+			"approve": "Approve",
+			"reject": "Reject",
+			"withdraw": "Withdraw",
+			"void": "Void",
+			"approved": "Expense approved and added to the project's costs",
+			"rejected": "Expense rejected",
+			"withdrawn": "Expense withdrawn",
+			"voided": "Expense voided. A reversal was added to the project's costs.",
+			"decideError": "Couldn't update the expense",
+			"rejectTitle": "Reject \"{{description}}\"?",
+			"rejectDescription": "The expense won't be added to the project's costs. The person who submitted it sees your note.",
+			"voidTitle": "Void \"{{description}}\"?",
+			"voidDescription": "A reversal row takes the expense back out of the project's costs. The original row stays in the ledger.",
+			"note": "Note (optional)"
+		},
+		"expenseForm": {
+			"title": "Add expense",
+			"description": "It waits for approval, then counts toward the project's costs on its date.",
+			"project": "Project",
+			"projectPlaceholder": "Choose a project",
+			"projectRequired": "Choose a project.",
+			"what": "What was it for?",
+			"whatPlaceholder": "e.g. Replacement bearings",
+			"amount": "Amount ({{currency}})",
+			"amountInvalid": "Enter an amount above zero, such as 42.50.",
+			"date": "Date",
+			"kind": "Kind",
+			"submit": "Submit expense",
+			"submitted": "Expense submitted",
+			"error": "Couldn't submit the expense"
+		},
+		"rateKinds": {
+			"labour": "Cost rate",
+			"bill": "Bill rate",
+			"machine": "Machine rate",
+			"overhead": "Overhead rate"
+		},
+		"rateSubjects": {
+			"default": "Workspace default",
+			"member": "Person",
+			"role": "Role",
+			"workCenter": "Work center"
+		},
+		"rates": {
+			"precedence": "Time is costed at the rate in force on the day it was worked: the person's rate, else their role's, else the workspace default.",
+			"add": "Add rate",
+			"listLabel": "Rates",
+			"subject": "{{type}}: {{name}}",
+			"used": "In use",
+			"from": "From {{from}}",
+			"range": "{{from}} to {{to}}",
+			"perHour": "{{amount}} / h",
+			"edit": "Edit rate for {{name}}",
+			"delete": "Delete rate for {{name}}",
+			"deleteTitle": "Delete this rate?",
+			"deleteDescription": "Only rates that haven't costed any work can be deleted.",
+			"deleted": "Rate deleted",
+			"deleteError": "Couldn't delete the rate",
+			"emptyTitle": "No rates yet",
+			"emptyDescription": "Add a workspace default or a rate per role or person. Logged time is costed from then on."
+		},
+		"rateForm": {
+			"addTitle": "Add rate",
+			"editTitle": "Edit rate",
+			"description": "An hourly rate in force from its start date. Add a new rate when it changes; past work keeps the rate of its own day.",
+			"usedHint": "This rate has costed work, so its amount and start stay as they are. You can set an end date: a newer rate then takes over.",
+			"kind": "Rate",
+			"appliesTo": "Applies to",
+			"person": "Person",
+			"role": "Role",
+			"choose": "Choose…",
+			"amount": "Per hour ({{currency}})",
+			"from": "From",
+			"to": "Until (optional)",
+			"note": "Note (optional)",
+			"amountInvalid": "Enter an hourly amount, such as 45.00.",
+			"subjectRequired": "Choose who the rate applies to.",
+			"endBeforeStart": "The end can't be before the start.",
+			"add": "Add rate",
+			"save": "Save",
+			"added": "Rate added",
+			"saved": "Rate saved",
+			"error": "Couldn't save the rate"
+		},
+		"exports": {
+			"from": "From",
+			"to": "To",
+			"format": "Format",
+			"detail": "Detail (one line per cost)",
+			"summary": "Summary (per day and kind)",
+			"advanceLock": "Lock exported costs",
+			"lockHint": "Locking sets the lock date to the end of the range, so exported costs stop changing.",
+			"lockHintCurrent": "Costs are locked up to {{date}}. Locking moves that to the end of the range.",
+			"run": "Export CSV",
+			"done": "Export downloaded",
+			"error": "Couldn't export the costs",
+			"rangeInvalid": "The end of the range can't be before its start.",
+			"history": "Earlier exports",
+			"historyLabel": "Earlier exports",
+			"range": "{{from}} to {{to}}",
+			"rows_one": "{{count}} row",
+			"rows_other": "{{count}} rows",
+			"locked": "locked to {{date}}",
+			"ranBy": "{{name}}, {{date}}",
+			"emptyTitle": "No exports yet",
+			"emptyDescription": "Exports you run show here, with who ran them."
+		},
+		"lockWarnings": {
+			"runningTimers_one": "{{count}} timer started on or before {{date}} is still running. When it stops, its time is kept but not costed.",
+			"runningTimers_other": "{{count}} timers started on or before {{date}} are still running. When they stop, their time is kept but not costed.",
+			"pendingExpenses_one": "{{count}} expense dated on or before {{date}} still waits for a decision. Once locked it can only be rejected or withdrawn.",
+			"pendingExpenses_other": "{{count}} expenses dated on or before {{date}} still wait for a decision. Once locked they can only be rejected or withdrawn."
+		},
+		"lock": {
+			"timeRefused": "That day is locked for costing, so its time can't change."
+		},
+		"settings": {
+			"title": "Costing",
+			"description": "The currency costs are kept in, whether new time is billable, and the lock date.",
+			"currency": "Currency",
+			"currencyHint": "A three-letter code such as USD or EUR. It can't change once a cost is recorded.",
+			"currencyLocked": "Costs are recorded in this currency, so it can't change.",
+			"save": "Save",
+			"saved": "Costing settings saved",
+			"saveError": "Couldn't save the costing settings",
+			"defaultBillable": "New time is billable",
+			"defaultBillableHint": "People can still change it on each entry.",
+			"lockDate": "Lock date",
+			"lockDateCurrent": "Costs dated up to {{date}} are locked.",
+			"lockDateNone": "No lock date: costs on any day can change.",
+			"lockDateHint": "Time and expenses on or before the lock date can no longer change. Timers can still be stopped.",
+			"lockSave": "Set lock date",
+			"lockClear": "Clear",
+			"lockSaved": "Costs are locked up to {{date}}",
+			"lockCleared": "Lock date cleared",
+			"lockPreview_one": "{{count}} cost row up to {{date}} will be locked.",
+			"lockPreview_other": "{{count}} cost rows up to {{date}} will be locked.",
+			"turnOnFirst": "Switch Costing on to change its settings."
+		},
+		"task": {
+			"label": "Cost",
+			"aria": "Cost: {{total}}",
+			"unavailable": "Unavailable",
+			"hours": "Hours",
+			"ownAndSubtasks_one": "{{own}} on this task, the rest on {{count}} subtask.",
+			"ownAndSubtasks_other": "{{own}} on this task, the rest on {{count}} subtasks."
+		},
+		"hold": {
+			"badge": "On hold",
+			"title": "On hold",
+			"description": "A project on hold takes no new time. Everything else keeps working.",
+			"banner": "On hold since {{date}}.",
+			"reasonShown": "Reason: {{reason}}",
+			"noTime": "It takes no new time.",
+			"noTimeAfter": "While on hold, new timers and time ending after the hold are refused.",
+			"notHeld": "Work is going ahead",
+			"isHeld": "On hold since {{date}}",
+			"reasonPlaceholder": "Why is work stopping? (optional)",
+			"hold": "Put on hold",
+			"resume": "Resume",
+			"held": "Project put on hold",
+			"resumed": "Project resumed",
+			"error": "Couldn't change the hold",
+			"timeRefused": "This project is on hold, so it takes no new time.",
+			"confirmTitle": "Put {{name}} on hold?",
+			"confirmDescription": "While it's on hold, the project takes no new time: timers can't start and time ending after now is refused. Tasks, comments and everything else keep working. You can resume it at any time.",
+			"reasonOptional": "Reason (optional)"
+		}
+	},
+	"maintenance": {
+		"title": "Maintenance",
+		"tabs": {
+			"orders": "Orders",
+			"plans": "Preventive plans",
+			"workCenters": "Work centers",
+			"processes": "Processes",
+			"failureModes": "Failure modes",
+			"kpis": "KPIs",
+			"settings": "Settings",
+			"label": "Maintenance sections"
+		},
+		"actions": {
+			"raise": "Raise order",
+			"report": "Report a problem",
+			"scoreboard": "Scoreboard"
+		},
+		"common": {
+			"cancel": "Cancel",
+			"delete": "Delete",
+			"edit": "Edit",
+			"save": "Save",
+			"yes": "Yes",
+			"no": "No",
+			"none": "None",
+			"loading": "Loading maintenance data",
+			"errorTitle": "Couldn't load this",
+			"retry": "Try again",
+			"noAccess": "You don't have access to Maintenance in this workspace. Ask an admin for access.",
+			"noAccessTitle": "No access to Maintenance",
+			"clearFilters": "Clear filters",
+			"deleteTitle": "Delete {{name}}?",
+			"activate": "Activate",
+			"deactivate": "Deactivate",
+			"actionsFor": "Actions for {{name}}",
+			"minutes_one": "{{count}} min",
+			"minutes_other": "{{count}} min",
+			"hours_one": "{{count}} h",
+			"hours_other": "{{count}} h",
+			"hoursMinutes": "{{hours}} h {{minutes}} min"
+		},
+		"status": {
+			"open": "Open",
+			"assigned": "Assigned",
+			"in_progress": "In progress",
+			"completed": "Completed",
+			"cancelled": "Cancelled"
+		},
+		"impact": {
+			"down": "Down",
+			"planned": "Planned stop",
+			"impact": "Running with impact",
+			"none": "No impact"
+		},
+		"source": {
+			"reactive": "Reactive",
+			"scheduled": "Preventive",
+			"quality": "From quality"
+		},
+		"severity": {
+			"preventive": "Preventive",
+			"operator_performed": "Operator can fix",
+			"support_required": "Needs maintenance",
+			"oem_required": "Needs the manufacturer"
+		},
+		"frequency": {
+			"daily": "Daily",
+			"weekly": "Weekly",
+			"monthly": "Monthly",
+			"quarterly": "Quarterly",
+			"yearly": "Yearly"
+		},
+		"processType": {
+			"process": "Process",
+			"assembly": "Assembly",
+			"inspection": "Inspection",
+			"outside": "Outside (supplier)"
+		},
+		"failureModeType": {
+			"maintenance": "Maintenance",
+			"quality": "Quality",
+			"operations": "Operations",
+			"other": "Other"
+		},
+		"priority": {
+			"none": "No priority",
+			"low": "Low",
+			"medium": "Medium",
+			"high": "High",
+			"urgent": "Urgent"
+		},
+		"timeUnit": {
+			"minutes": "Minutes",
+			"hours": "Hours"
+		},
+		"orders": {
+			"search": "Search orders",
+			"statusFilter": "Status",
+			"sourceFilter": "Source",
+			"filterActive": "Active",
+			"filterClosed": "Closed",
+			"filterAll": "All",
+			"anySource": "Any source",
+			"emptyTitle": "No open orders",
+			"emptyDescription": "Raise an order when something needs fixing, or let a preventive plan create them.",
+			"noMatchTitle": "No orders match",
+			"noMatchDescription": "Try another search or filter.",
+			"fromFloor": "From the floor",
+			"unassigned": "Unassigned",
+			"truncated": "Showing the newest orders only. Narrow the search to see older ones.",
+			"overdue": "Overdue",
+			"mine": "Assigned to me"
+		},
+		"orderForm": {
+			"title": "Raise a maintenance order",
+			"description": "Creates a task in the project you pick, with its maintenance details.",
+			"what": "What's wrong?",
+			"whatPlaceholder": "For example: hydraulic leak on the press",
+			"project": "Project",
+			"chooseProject": "Choose a project",
+			"pickProject": "Pick the project the order goes in.",
+			"impact": "Impact",
+			"workCenter": "Work center",
+			"asset": "Asset",
+			"priority": "Priority",
+			"priorityAuto": "Automatic (urgent when down)",
+			"suspectedFailureMode": "Suspected failure mode",
+			"details": "Details",
+			"downNeedsTarget": "Pick the work center or asset that is down.",
+			"submit": "Raise order",
+			"raised": "Order {{number}} raised",
+			"saveError": "Couldn't raise the order. Try again."
+		},
+		"detail": {
+			"backToOrders": "Orders",
+			"backToPlans": "Preventive plans",
+			"backToWorkCenters": "Work centers",
+			"status": "Status",
+			"impact": "Impact",
+			"source": "Source",
+			"severity": "Severity",
+			"workCenter": "Work center",
+			"alsoDown": "Also takes down",
+			"asset": "Asset",
+			"assignee": "Assignee",
+			"plannedStart": "Planned start",
+			"plannedEnd": "Planned end",
+			"actualStart": "Actual start",
+			"actualEnd": "Actual end",
+			"suspectedFailureMode": "Suspected failure mode",
+			"actualFailureMode": "Actual failure mode",
+			"fromPlan": "From a preventive plan, due {{date}}",
+			"openTask": "Open task",
+			"closedHint": "This order is closed. Only its actual times and failure mode can change until its task is reopened.",
+			"edit": "Edit",
+			"editActuals": "Edit actuals",
+			"editTitle": "Edit order",
+			"editActualsTitle": "Edit actual times",
+			"editDescription": "Title, assignee, due date and status live on the order's task.",
+			"saved": "Order saved",
+			"saveError": "Couldn't save the order. Try again.",
+			"delete": "Delete order",
+			"deleteTitle": "Delete order {{number}}?",
+			"deleteDescription": "The maintenance details are removed. The task stays in its project; delete it there if the work is gone too. Work centers it held down come back up.",
+			"deleted": "Order {{number}} deleted",
+			"deleteError": "Couldn't delete the order. Try again.",
+			"orderMissingTitle": "Order not found",
+			"orderMissingDescription": "It may have been deleted, or it is in a project you can't see.",
+			"planMissingTitle": "Plan not found",
+			"planMissingDescription": "It may have been deleted, or it is in a project you can't see.",
+			"workCenterMissingTitle": "Work center not found",
+			"workCenterMissingDescription": "It may have been deleted.",
+			"properties": "Properties",
+			"dueDate": "Due date",
+			"times": "Times",
+			"failure": "Failure",
+			"progress": "Progress",
+			"steps": {
+				"start": "Start work",
+				"complete": "Mark complete",
+				"cancel": "Cancel order",
+				"reopen": "Reopen"
+			},
+			"column": "Column",
+			"movedTo": "Moved to {{column}}",
+			"statusError": "Couldn't change the status. Try again.",
+			"statusLoadError": "Couldn't load the order's statuses.",
+			"description": "Description",
+			"task": "Task",
+			"setDate": "Set a date"
+		},
+		"workCenters": {
+			"search": "Search work centers",
+			"activeFilter": "Show",
+			"filterActive": "Active",
+			"filterInactive": "Inactive",
+			"filterAll": "All",
+			"add": "Add work center",
+			"addTitle": "Add a work center",
+			"editTitle": "Edit work center",
+			"formDescription": "A place where work runs: a machine, a cell or a line. Rates are kept in Costing.",
+			"name": "Name",
+			"department": "Department",
+			"machine": "Machine (asset)",
+			"machineHint": "The asset this work center wraps. One work center per asset.",
+			"timeUnit": "Default time unit",
+			"alwaysOn": "Runs around the clock",
+			"alwaysOnBadge": "Around the clock",
+			"processes": "Processes it can run",
+			"noProcesses": "No processes yet. Add them on the Processes tab.",
+			"notes": "Notes",
+			"added": "Work center added",
+			"saved": "Work center saved",
+			"saveError": "Couldn't save the work center. Try again.",
+			"export": "Export CSV",
+			"exportError": "Couldn't export work centers. Try again.",
+			"import": "Import CSV",
+			"emptyTitle": "No work centers yet",
+			"emptyDescription": "Add the machines and cells where work runs, or import them from a CSV file.",
+			"noMatchTitle": "No work centers match",
+			"noMatchDescription": "Try another search or filter.",
+			"inactive": "Inactive",
+			"down": "Down",
+			"up": "Running",
+			"activated": "{{name}} is active again",
+			"deactivated": "{{name}} deactivated",
+			"deleted": "{{name}} deleted",
+			"deleteError": "Couldn't delete the work center. Try again.",
+			"inUse": "{{name}} is still in use",
+			"inUseDescription": "Used by {{references}}. Deactivate it instead.",
+			"refOrders_one": "{{count}} order",
+			"refOrders_other": "{{count}} orders",
+			"refPlans_one": "{{count}} plan",
+			"refPlans_other": "{{count}} plans",
+			"refProcesses_one": "{{count}} process",
+			"refProcesses_other": "{{count}} processes",
+			"refRoutings_one": "{{count}} routing",
+			"refRoutings_other": "{{count}} routings",
+			"deleteDescription": "Only a work center that no order or plan uses can be deleted. One in use stays; deactivate it instead."
+		},
+		"import": {
+			"title": "Import work centers",
+			"description": "Check the file first; nothing is saved until you import. Rows match existing work centers by name; all rows are imported or none.",
+			"file": "CSV file",
+			"tooBig": "The file is larger than 1 MB.",
+			"check": "Check file",
+			"run": "Import",
+			"preview": "Ready: {{created}} new, {{updated}} updated.",
+			"problems": "Fix these rows and check again:",
+			"row": "Row {{row}}: {{message}}",
+			"done": "Imported: {{created}} new, {{updated}} updated",
+			"error": "Couldn't read the file. Try again.",
+			"columns": "Columns: {{columns}}. Separate several processes with |.",
+			"ignoredTitle": "Some columns will be skipped",
+			"ignoredColumns": "These columns match nothing and won't be imported: {{columns}}."
+		},
+		"processes": {
+			"add": "Add process",
+			"addTitle": "Add a process",
+			"editTitle": "Edit process",
+			"formDescription": "A kind of work, and the work centers that can do it.",
+			"name": "Name",
+			"type": "Type",
+			"workCenters": "Work centers that run it",
+			"noWorkCenters": "No active work centers yet.",
+			"outsideHint": "Outside processes are done by a supplier and run on no work center.",
+			"bySupplier": "By a supplier",
+			"workCenterCount_one": "{{count}} work center",
+			"workCenterCount_other": "{{count}} work centers",
+			"inactive": "Inactive",
+			"saved": "Process saved",
+			"saveError": "Couldn't save the process. Try again.",
+			"deleted": "{{name}} deleted",
+			"deleteError": "Couldn't delete the process. Try again.",
+			"emptyTitle": "No processes yet",
+			"emptyDescription": "Processes describe the kinds of work your work centers can run.",
+			"deleteDescription": "Work centers that run it lose it from their list. This can't be undone."
+		},
+		"failureModes": {
+			"newLabel": "New failure mode",
+			"placeholder": "For example: worn bearing",
+			"type": "Type",
+			"add": "Add",
+			"inactive": "Inactive",
+			"saveError": "Couldn't save the failure mode. Try again.",
+			"deleted": "{{name}} deleted",
+			"deleteError": "Couldn't delete the failure mode. Try again.",
+			"emptyTitle": "No failure modes yet",
+			"emptyDescription": "Failure modes record why something broke, so KPIs can show what fails most.",
+			"deleteDescription": "Only a failure mode that no order records can be deleted. One in use stays; deactivate it instead."
+		},
+		"plans": {
+			"activeFilter": "Show",
+			"filterActive": "Active",
+			"filterPaused": "Paused",
+			"add": "Add plan",
+			"emptyTitle": "No preventive plans yet",
+			"emptyDescription": "A plan creates a maintenance order on a schedule, once per due date, so routine care never gets missed.",
+			"everyDays_one": "Every {{count}} day",
+			"everyDays_other": "Every {{count}} days",
+			"everyWeeks_one": "Every {{count}} week",
+			"everyWeeks_other": "Every {{count}} weeks",
+			"everyMonths_one": "Every {{count}} month",
+			"everyMonths_other": "Every {{count}} months",
+			"everyQuarters_one": "Every {{count}} quarter",
+			"everyQuarters_other": "Every {{count}} quarters",
+			"everyYears_one": "Every {{count}} year",
+			"everyYears_other": "Every {{count}} years",
+			"paused": "Paused",
+			"noProject": "No project",
+			"nextDue": "Next: {{date}}",
+			"next": "Next order due",
+			"generateNow": "Create due orders now",
+			"generated_one": "{{count}} order created",
+			"generated_other": "{{count}} orders created",
+			"nothingDue": "Nothing is due yet",
+			"generateError": "Couldn't create the orders. Try again.",
+			"pause": "Pause",
+			"resume": "Resume",
+			"pausedToast": "Plan paused",
+			"resumed": "Plan resumed. Occurrences missed while paused are skipped.",
+			"deleteTitle": "Delete {{name}}?",
+			"deleteDescription": "The plan stops creating orders. Orders it already created stay.",
+			"deleted": "{{name}} deleted",
+			"deleteError": "Couldn't delete the plan. Try again.",
+			"recentOrders": "Orders from this plan",
+			"noOrdersYet": "No orders yet.",
+			"noMatchTitle": "No plans match",
+			"filterAllPlans": "All plans",
+			"noProcedure": "No procedure written yet.",
+			"dueOn": "Due {{date}}",
+			"search": "Search plans"
+		},
+		"planForm": {
+			"addTitle": "Add a preventive plan",
+			"editTitle": "Edit preventive plan",
+			"description": "Creates one order per due date in the project you pick, never twice for the same date.",
+			"name": "Name",
+			"namePlaceholder": "For example: grease the press bearings",
+			"project": "Project",
+			"pickProject": "Pick the project the orders go in.",
+			"assignee": "Assignee",
+			"frequency": "Repeats",
+			"interval": "Every",
+			"weekdays": "On these days",
+			"startDate": "First due date",
+			"startHint": "Leave the first due date empty to start one interval from today. Lead days create the order that many days early.",
+			"leadDays": "Lead days",
+			"estimatedMinutes": "Estimated minutes",
+			"checklist": "Inspection checklist",
+			"skipNonWorkingDays": "Move off non-working days",
+			"takesOffline": "Takes the work center offline",
+			"offlineNeedsDuration": "Add the estimated minutes to take the work center offline.",
+			"procedure": "Procedure",
+			"parts": "Parts",
+			"partsPlaceholder": "One part per line",
+			"created": "Plan created",
+			"saved": "Plan saved",
+			"saveError": "Couldn't save the plan. Try again.",
+			"nextDueDate": "Next due date",
+			"nextDueHint": "Changing it moves the schedule; later dates follow from it."
+		},
+		"kpis": {
+			"from": "From",
+			"to": "To",
+			"period": "{{from}} to {{to}}",
+			"previous": "Before: {{value}}",
+			"mttr": "Mean time to repair",
+			"failures": "Failures",
+			"repairs": "Repairs",
+			"downNow": "Work centers down",
+			"openOrders": "Open orders",
+			"overdue": "Overdue",
+			"dueToday": "Due today",
+			"dueSoon": "Due this week",
+			"worstWorkCenters": "Most failures by work center",
+			"worstAssets": "Most failures by asset",
+			"failureModes": "Failure modes",
+			"noFailures": "No failures in this period.",
+			"noFailureModes": "No failure modes recorded in this period.",
+			"trend": "Failures over time",
+			"periodColumn": "Period",
+			"allWorkCenters": "All work centers",
+			"footnote": "Downtime counts the time an order marked Down kept a work center stopped; overlapping orders count once. Repair time runs from when work started (or the order was raised) to completion. Mean time between failures needs production hours and isn't shown yet.",
+			"downtime": "Downtime",
+			"worstDowntime": "Most downtime by work center",
+			"noDowntime": "No downtime in this period."
+		},
+		"scoreboard": {
+			"title": "Maintenance scoreboard",
+			"updated": "Updated {{time}}",
+			"downSince": "Down since {{time}}",
+			"unplanned": "Breakdowns, 30 days",
+			"lastDone": "Last done: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Nothing completed yet",
+			"alert": "Needs attention",
+			"good": "On track",
+			"emptyTitle": "No work centers to show",
+			"emptyDescription": "Add active work centers to see them here.",
+			"fullScreen": "Full screen",
+			"exitFullScreen": "Exit full screen",
+			"lastDoneNoName": "Last done: {{number}}, {{time}}"
+		},
+		"request": {
+			"title": "Report a problem",
+			"what": "What's wrong?",
+			"where": "Where?",
+			"isDown": "Has it stopped?",
+			"downYes": "Yes, it's down",
+			"downNo": "No, still running",
+			"send": "Send report",
+			"sentTitle": "Reported as {{number}}",
+			"sentDescription": "Maintenance has your report.",
+			"sentDown": "Maintenance has your report, and the work center shows as down.",
+			"another": "Report another",
+			"view": "View order",
+			"error": "Couldn't send the report. Try again.",
+			"offTitle": "Floor reports are off",
+			"offDescription": "An admin can turn them on by picking a project in the Maintenance settings.",
+			"noAccessTitle": "You can't report problems here",
+			"noAccessDescription": "Ask an admin for permission to raise maintenance orders.",
+			"intro": "Tell maintenance what's wrong. They'll see it right away.",
+			"optional": "Optional details"
+		},
+		"settings": {
+			"requestProject": "Project for floor reports",
+			"requestProjectHint": "Problems reported from the floor become orders in this project. Choose none to turn floor reports off.",
+			"requestsOffOption": "None (floor reports off)",
+			"requestsOn": "Floor reports go to this project",
+			"requestsOff": "Floor reports are off",
+			"saveError": "Couldn't save the settings. Try again.",
+			"floorReports": "Floor reports",
+			"floorReportsOn": "On",
+			"floorReportsOff": "Off",
+			"floorLinkHint": "Share this page with people on the floor:"
+		},
+		"permissions": {
+			"maintenance": "Maintenance",
+			"workCenter": "Maintenance: work centers"
+		},
+		"summary": {
+			"next": "Next preventive order",
+			"mttr": "Mean time to repair (90 days)",
+			"openOrders": "Open orders",
+			"noOpenOrders": "No open orders.",
+			"title": "Maintenance",
+			"loadError": "Couldn't load maintenance for this asset.",
+			"downtime": "Downtime (90 days)",
+			"closedOrders": "Recently closed orders"
+		},
+		"task": {
+			"title": "Maintenance order",
+			"loadError": "Couldn't load the maintenance order."
+		},
+		"audit": {
+			"categories": {
+				"maintenance": "Maintenance"
+			},
+			"actions": {
+				"orderCreated": "Raised a maintenance order",
+				"orderUpdated": "Changed a maintenance order",
+				"orderStatusChanged": "Changed the status of a maintenance order",
+				"orderDeleted": "Deleted a maintenance order"
+			}
+		}
+	},
+	"quality": {
+		"title": "Quality",
+		"someone": "someone",
+		"tabs": {
+			"issues": "NCRs",
+			"actions": "Actions",
+			"gauges": "Gauges",
+			"dashboard": "Dashboard",
+			"settings": "Settings"
+		},
+		"noAccess": {
+			"title": "No Quality access",
+			"description": "Your role does not include NCRs or gauges. Ask a workspace admin if you need them."
+		},
+		"states": {
+			"loading": "Loading",
+			"loadError": "This could not be loaded.",
+			"retry": "Try again"
+		},
+		"severity": {
+			"minor": "Minor",
+			"major": "Major",
+			"critical": "Critical"
+		},
+		"source": {
+			"internal": "Internal",
+			"supplier": "Supplier",
+			"customer": "Customer"
+		},
+		"containment": {
+			"not_needed": "No containment",
+			"uncontained": "Not contained",
+			"contained": "Contained"
+		},
+		"disposition": {
+			"pending": "Not decided",
+			"use_as_is": "Use as is",
+			"rework": "Rework",
+			"repair": "Repair",
+			"scrap": "Scrap",
+			"return_to_supplier": "Return to supplier",
+			"return_to_customer": "Return to customer",
+			"concession": "Concession"
+		},
+		"actionKind": {
+			"containment": "Containment",
+			"correction": "Correction",
+			"root_cause": "Root cause",
+			"corrective": "Corrective action",
+			"preventive": "Preventive action",
+			"verification": "Verification",
+			"communication": "Communication"
+		},
+		"linkTarget": {
+			"project": "Project",
+			"asset": "Asset",
+			"inspection_run": "Inspection",
+			"reference": "Reference"
+		},
+		"referenceKind": {
+			"item": "Item",
+			"supplier": "Supplier",
+			"receipt_line": "Receipt line",
+			"po_line": "Purchase order line",
+			"work_order_operation": "Work order operation",
+			"lot": "Lot",
+			"customer": "Customer",
+			"so_line": "Sales order line",
+			"other": "Other"
+		},
+		"gaugeStatus": {
+			"pending": "Never calibrated",
+			"in_calibration": "Calibrated",
+			"due_soon": "Due soon",
+			"overdue": "Overdue",
+			"failed": "Failed"
+		},
+		"gaugeRole": {
+			"working": "Working gauge",
+			"master": "Master standard"
+		},
+		"calibrationResult": {
+			"pass": "Pass",
+			"fail": "Fail"
+		},
+		"gaugeGate": {
+			"block": "Block measurements",
+			"warn": "Warn and ask to confirm"
+		},
+		"issues": {
+			"search": "Search NCRs by number or title",
+			"statusFilter": "Status",
+			"statusOpen": "Open",
+			"statusClosed": "Closed",
+			"statusAll": "All NCRs",
+			"severityFilter": "Severity",
+			"severityAll": "Any severity",
+			"new": "New NCR",
+			"emptyTitle": "No NCRs yet",
+			"emptyDescription": "A nonconformance report records a problem with a part, a product or a process, and what was decided about it.",
+			"emptyFilteredTitle": "No NCRs match",
+			"emptyFilteredDescription": "Try other filters or search words.",
+			"pendingLines_one": "{{count}} line not decided",
+			"pendingLines_other": "{{count}} lines not decided",
+			"loadMore": "Show more",
+			"typeFilter": "Type",
+			"typeAll": "Any type",
+			"sourceFilter": "Source",
+			"sourceAll": "Any source",
+			"projectFilter": "Project",
+			"projectAll": "Any project",
+			"containmentFilter": "Containment",
+			"containmentAll": "Any containment",
+			"dueOn": "Due {{date}}",
+			"lateSince": "Overdue since {{date}}"
+		},
+		"list": {
+			"clearFilters": "Clear filters",
+			"moreFilters": "More filters"
+		},
+		"issue": {
+			"back": "All NCRs",
+			"open": "Open",
+			"closed": "Closed",
+			"openedBy": "Opened by {{name}} on {{date}}",
+			"closedBy": "Closed by {{name}} on {{date}}",
+			"close": "Close NCR",
+			"reopen": "Reopen",
+			"deleteTitle": "Delete {{number}}?",
+			"deleteDescription": "The NCR record goes; its task stays. This only works while nothing was decided and it has no links or actions. Its number is not used again.",
+			"notFoundTitle": "NCR not found",
+			"notFoundDescription": "It was deleted, or it belongs to a project you can't see.",
+			"deleteAction": "Delete NCR",
+			"descriptionTitle": "What happened"
+		},
+		"fields": {
+			"title": "NCR details",
+			"severity": "Severity",
+			"source": "Source",
+			"type": "Type",
+			"noType": "No type",
+			"quantity": "Quantity affected",
+			"containment": "Containment",
+			"task": "Task",
+			"openTask": "Open the NCR's task",
+			"assignees": "Owner",
+			"dueDate": "Due date",
+			"status": "Task status",
+			"priority": "Priority",
+			"noDate": "No date"
+		},
+		"form": {
+			"newTitle": "New NCR",
+			"newDescription": "Opens a task in the project you choose and attaches the NCR to it.",
+			"onTaskDescription": "Attaches an NCR to this task.",
+			"project": "Project",
+			"projectPlaceholder": "Choose a project",
+			"title": "What is wrong",
+			"titlePlaceholder": "For example: Bore diameter out of tolerance on lot 2417",
+			"description": "Details",
+			"create": "Open NCR",
+			"quantityInvalid": "Enter a quantity of zero or more.",
+			"more": "Required actions",
+			"moreHint": "Opens a sub-task for each one. You can add more later.",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Affected material (optional)"
+		},
+		"close": {
+			"beforeClosing": "Before closing",
+			"pendingLines": "Every affected material line needs a disposition.",
+			"noVerification": "This workspace needs a done verification action before an NCR closes.",
+			"openVerification": "The verification action is not done yet.",
+			"openActions": "Some actions are still open.",
+			"noLines": "No affected material is recorded.",
+			"blocks": "Required before closing.",
+			"warns": "You can close anyway after confirming."
+		},
+		"reopen": {
+			"title": "Reopen NCR",
+			"description": "The NCR's task moves back to an open column. Say why; it stays in the history.",
+			"lockedHint": "The NCR's task is locked. Reopening it also needs the permission to reopen locked tasks.",
+			"reason": "Reason"
+		},
+		"lines": {
+			"title": "Affected material",
+			"empty": "No affected material yet.",
+			"description": "What is affected",
+			"descriptionPlaceholder": "Part, drawing or batch",
+			"lot": "Lot or serial",
+			"quantity": "Quantity",
+			"add": "Add",
+			"lotValue": "Lot {{lot}}",
+			"quantityValue": "Quantity {{quantity}}",
+			"decidedBy": "Decided by {{name}} on {{date}}",
+			"disposition": "Disposition of {{line}}",
+			"remove": "Remove {{line}}",
+			"addAction": "Add material",
+			"addTitle": "Add affected material",
+			"changeItem": "Change the item",
+			"chooseItem": "Choose an item",
+			"clearItem": "Clear the item",
+			"openItem": "Open the item {{item}}",
+			"note": "Note",
+			"notePlaceholder": "Where it is, or why this was decided",
+			"edit": "Edit {{line}}",
+			"editTitle": "Edit affected material",
+			"save": "Save"
+		},
+		"actions": {
+			"title": "Actions",
+			"empty": "No actions yet. Add containment first, then the correction, root cause and corrective actions.",
+			"kind": "Kind",
+			"kindOf": "Kind of {{title}}",
+			"newTitle": "New action",
+			"titlePlaceholder": "What needs to be done",
+			"add": "Add action",
+			"remove": "Remove {{title}} from the actions",
+			"open": "Open",
+			"done": "Done",
+			"due": "Due {{date}}",
+			"stateFilter": "State",
+			"stateOpen": "Open",
+			"stateDone": "Done",
+			"stateAll": "All actions",
+			"kindFilter": "Kind",
+			"kindAll": "Any kind",
+			"listEmptyTitle": "No actions here",
+			"listEmptyDescription": "Actions are sub-tasks of an NCR's task, typed as containment, correction, corrective or preventive work.",
+			"overdue": "Overdue since {{date}}",
+			"assigneeFilter": "Owner",
+			"assigneeAll": "Anyone's",
+			"assigneeMe": "Assigned to me",
+			"noOwner": "No owner",
+			"cancelled": "Cancelled"
+		},
+		"links": {
+			"title": "Links",
+			"empty": "Not linked to anything else yet.",
+			"targetType": "Link to",
+			"asset": "Asset",
+			"project": "Project",
+			"referenceKind": "Reference kind",
+			"referenceText": "Reference",
+			"referencePlaceholder": "Number or name",
+			"add": "Link",
+			"remove": "Remove the link to {{target}}",
+			"hidden": "Something you can't see",
+			"missing": "No longer available",
+			"addAction": "Add link",
+			"addTitle": "Add a link"
+		},
+		"gauges": {
+			"search": "Search gauges",
+			"statusFilter": "Calibration status",
+			"statusAll": "All statuses",
+			"add": "Add gauge",
+			"addTitle": "Add a gauge",
+			"addDescription": "Choose an asset from Assets and locations. It keeps its name and code and gets a gauge number.",
+			"asset": "Asset",
+			"assetPlaceholder": "Choose an asset",
+			"emptyTitle": "No gauges yet",
+			"emptyDescription": "Make a measuring instrument from Assets and locations a gauge to track its calibration.",
+			"emptyFilteredTitle": "No gauges match",
+			"emptyFilteredDescription": "Try another status or search.",
+			"dueOn": "Due {{date}}",
+			"noDueDate": "No due date",
+			"noAssets": "There are no assets to choose from yet.",
+			"openAssets": "Add one in Assets and locations",
+			"intervalDays": "Calibrate every (days)",
+			"ownerHint": "Gets the calibration tasks and reminders.",
+			"retired": "Retired ({{count}})",
+			"retiredBadge": "Retired",
+			"inUse": "In use",
+			"useFilter": "In use or retired"
+		},
+		"gauge": {
+			"back": "All gauges",
+			"make": "Make it a gauge",
+			"notGaugeTitle": "Not a gauge",
+			"notGaugeDescription": "This asset does not track calibration yet, or you can't see it.",
+			"lastCalibrated": "Last calibrated {{date}}",
+			"neverCalibrated": "Never calibrated",
+			"record": "Record calibration",
+			"remove": "Stop tracking calibration",
+			"removeTitle": "Stop tracking {{number}}?",
+			"removeDescription": "The asset stays and keeps its calibration records. Making it a gauge again brings them back.",
+			"settings": "Gauge settings",
+			"role": "Role",
+			"intervalInvalid": "Enter a whole number of days from 1 to 3650.",
+			"records": "Calibration records",
+			"noRecords": "No calibrations recorded yet.",
+			"standardUsed": "Standard: {{standard}}",
+			"openAsset": "Open in Assets and locations",
+			"removeConfirm": "Stop tracking",
+			"status": "Status",
+			"intervalShort": "Interval",
+			"days": "days",
+			"lastCalibratedLabel": "Last calibrated",
+			"nextDue": "Next due",
+			"ownerLabel": "Owner",
+			"noOwner": "No owner",
+			"asset": "Asset",
+			"temperatureValue": "{{value}} °C",
+			"humidityValue": "{{value}}% humidity",
+			"retiredTitle": "This gauge is retired",
+			"retiredDescription": "It can't be used for inspections. Bring it back into use from its page in Assets and locations.",
+			"location": "Location",
+			"dueTask": "Calibration task",
+			"files": "Certificates and files"
+		},
+		"calibration": {
+			"title": "Record calibration",
+			"description": "Records are kept as written. To correct one, record another.",
+			"when": "Calibrated on",
+			"result": "Result",
+			"standard": "Standard used",
+			"lab": "Outside lab",
+			"labPlaceholder": "Leave empty if you calibrated it",
+			"temperature": "Temperature (°C)",
+			"humidity": "Humidity (%)",
+			"readings": "Readings",
+			"point": "Point",
+			"nominal": "Nominal",
+			"asFound": "As found",
+			"asLeft": "As left",
+			"unit": "Unit",
+			"addReading": "Add reading",
+			"note": "Note",
+			"save": "Record",
+			"dateInvalid": "Enter a valid date and time.",
+			"numberInvalid": "Readings, temperature and humidity must be numbers.",
+			"readingNumber": "Reading {{number}}",
+			"removeReadingNumber": "Remove reading {{number}}"
+		},
+		"dashboard": {
+			"open": "Open NCRs",
+			"closed30": "Closed in 30 days",
+			"daysToClose": "Average days to close",
+			"inspectionFailRate": "Inspections failed (30 days)",
+			"weekly": "Opened and closed per week",
+			"opened": "Opened",
+			"closed": "Closed",
+			"byType": "Open NCRs by type",
+			"bySeverity": "Open NCRs by severity",
+			"bySource": "Open NCRs by source",
+			"ageing": "Open NCRs by age",
+			"gauges": "Gauges by status",
+			"age0to7": "Up to 7 days",
+			"age8to30": "8 to 30 days",
+			"age31to90": "31 to 90 days",
+			"age90plus": "Over 90 days",
+			"none": "Nothing here yet.",
+			"emptyTitle": "No NCRs yet",
+			"emptyDescription": "Figures appear here once NCRs are opened.",
+			"count": "NCRs",
+			"weekOf": "Week of {{date}}",
+			"inspectionsDetail": "{{failed}} of {{completed}} failed",
+			"uncontained": "Not contained",
+			"overdueActions": "Actions overdue"
+		},
+		"settings": {
+			"gaugeGate": "Out-of-calibration gauges",
+			"gaugeGateHint": "What happens when an inspection answer names a gauge that is overdue, failed or never calibrated.",
+			"dueSoonDays": "Due soon (days before)",
+			"dueSoonHint": "A gauge shows as due soon, and gets its calibration task, this many days before its due date.",
+			"dueSoonInvalid": "Enter a whole number of days from 0 to 365.",
+			"calibrationProject": "Calibration tasks go to",
+			"noCalibrationProject": "No calibration tasks",
+			"calibrationProjectHint": "When a gauge becomes due soon, a calibration task opens in this project.",
+			"requireVerification": "Require verification before closing",
+			"requireVerificationHint": "An NCR closes only once it has a done verification action.",
+			"ncrSection": "NCRs",
+			"ncrSectionDescription": "What an NCR needs before it can close.",
+			"calibrationSection": "Gauges and calibration",
+			"calibrationSectionDescription": "When a gauge counts as due, where its calibration task goes, and what happens when an inspection uses one that is not calibrated."
+		},
+		"types": {
+			"title": "NCR types",
+			"description": "Group NCRs for the dashboard, for example Dimensional, Cosmetic or Documentation. Archived types stay on their NCRs.",
+			"empty": "No types yet.",
+			"name": "Type name",
+			"namePlaceholder": "New type",
+			"add": "Add type",
+			"archive": "Archive",
+			"restore": "Restore",
+			"archived": "Archived",
+			"used_one": "{{count}} NCR",
+			"used_other": "{{count}} NCRs",
+			"archiveNamed": "Archive {{name}}",
+			"restoreNamed": "Restore {{name}}"
+		},
+		"task": {
+			"title": "NCR",
+			"open": "Open an NCR",
+			"openIssue": "{{number}} (open)",
+			"closedIssue": "{{number}} (closed)",
+			"loadError": "The NCR could not be loaded."
+		},
+		"toast": {
+			"issueCreated": "{{number}} opened",
+			"closed": "NCR closed",
+			"reopened": "NCR reopened",
+			"deleted": "NCR deleted",
+			"closeError": "The NCR could not be closed.",
+			"saveError": "That change could not be saved.",
+			"settingsSaved": "Settings saved",
+			"calibrationRecorded": "Calibration recorded",
+			"gaugeCreated": "Gauge added",
+			"gaugeRemoved": "Calibration tracking stopped"
+		},
+		"permissions": {
+			"qualityIssue": "Quality: NCRs",
+			"gauge": "Quality: gauges"
+		},
+		"audit": {
+			"categories": {
+				"inspection": "Inspections",
+				"quality": "Quality"
+			},
+			"actions": {
+				"inspectionCompleted": "Completed an inspection",
+				"inspectionAmended": "Corrected a completed inspection",
+				"issueCreated": "Opened an NCR",
+				"issueDeleted": "Deleted an NCR",
+				"issueClosed": "Closed an NCR",
+				"issueReopened": "Reopened an NCR",
+				"dispositionSet": "Set a disposition on an NCR",
+				"calibrationRecorded": "Recorded a gauge calibration",
+				"settingsChanged": "Changed the Quality settings"
+			}
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"label": "Inspections",
+				"description": "Completed, corrected and failed inspections"
+			},
+			"quality": {
+				"label": "Quality",
+				"description": "NCRs, dispositions and gauge calibrations"
+			}
+		},
+		"history": {
+			"lineAdded": "added affected material",
+			"lineUpdated": "changed affected material",
+			"lineRemoved": "removed affected material",
+			"dispositionSet": "set a disposition",
+			"actionAdded": "added an action",
+			"actionUpdated": "changed an action",
+			"actionRemoved": "removed an action",
+			"linkAdded": "added a link",
+			"linkRemoved": "removed a link",
+			"closed": "closed this NCR",
+			"reopened": "reopened this NCR",
+			"calibrationRecorded": "recorded a calibration",
+			"gaugeRemoved": "stopped tracking it as a gauge",
+			"lineAddedNamed": "added affected material: {{name}}",
+			"lineUpdatedNamed": "changed affected material: {{name}}",
+			"lineRemovedNamed": "removed affected material: {{name}}",
+			"dispositionSetNamed": "decided on {{name}}: {{decision}}",
+			"actionAddedNamed": "added the action \"{{name}}\"",
+			"actionUpdatedNamed": "changed the action \"{{name}}\"",
+			"actionRemovedNamed": "removed the action \"{{name}}\""
+		},
+		"report": {
+			"title": "Nonconformance report",
+			"status": "Status",
+			"opened": "Opened",
+			"openedBy": "Opened by",
+			"closed": "Closed",
+			"closedBy": "Closed by",
+			"disposition": "Disposition",
+			"decidedBy": "Decided by",
+			"action": "Action",
+			"noActions": "No actions.",
+			"download": "Download report (PDF)"
+		}
+	},
+	"pdf": {
+		"footer": {
+			"generated": "{{workspace}} · Generated {{date}}",
+			"page": "Page {{page}} of {{total}}"
+		},
+		"common": {
+			"yes": "Yes",
+			"no": "No"
+		},
+		"item": {
+			"number": "Number",
+			"revision": "Revision",
+			"name": "Name",
+			"kind": "Kind",
+			"supply": "Supply",
+			"tracking": "Tracking",
+			"unit": "Unit",
+			"category": "Category",
+			"active": "Active",
+			"status": "Status",
+			"externalRef": "External reference",
+			"releasedAt": "Released",
+			"releasedBy": "Released by",
+			"kinds": {
+				"part": "Part",
+				"material": "Material",
+				"tool": "Tool",
+				"consumable": "Consumable",
+				"service": "Service"
+			},
+			"supplies": {
+				"make": "Make",
+				"buy": "Buy",
+				"stock": "From stock"
+			},
+			"trackings": {
+				"none": "Not tracked",
+				"quantity": "By quantity",
+				"batch": "By batch",
+				"serial": "By serial number"
+			},
+			"revisionStatuses": {
+				"draft": "Draft",
+				"released": "Released",
+				"obsolete": "Obsolete"
+			}
+		},
+		"itemSheet": {
+			"title": "Item sheet",
+			"details": "Details",
+			"description": "Description",
+			"properties": "Properties",
+			"property": "Property",
+			"value": "Value",
+			"revisions": "Revisions",
+			"created": "Created"
+		},
+		"bom": {
+			"title": "Bill of materials",
+			"materials": "Materials",
+			"operations": "Operations",
+			"level": "Level",
+			"lineType": "Line type",
+			"quantityPer": "Qty per",
+			"extended": "Total qty",
+			"position": "#",
+			"operation": "Operation",
+			"workCenter": "Work center",
+			"operationType": "Type",
+			"setupMinutes": "Setup (min)",
+			"runMinutes": "Run (min)",
+			"method": "Method",
+			"methodVersion": "Version {{version}}",
+			"methodStatus": "Method status",
+			"methodStatuses": {
+				"draft": "Draft",
+				"active": "Active",
+				"archived": "Archived"
+			},
+			"lineTypes": {
+				"sub_assembly": "Sub-assembly",
+				"kit": "Kit",
+				"bought": "Bought",
+				"stock": "From stock"
+			},
+			"operationTypes": {
+				"process": "Process",
+				"assembly": "Assembly",
+				"inspection": "Inspection"
+			},
+			"noMethod": "This item has no method yet, so there is nothing to list.",
+			"noLines": "The method has no lines.",
+			"noOperations": "The method has no operations.",
+			"truncated_one": "Only the first {{count}} line is printed. Download the CSV for the full list.",
+			"truncated_other": "Only the first {{count}} lines are printed. Download the CSV for the full list."
+		},
+		"ui": {
+			"download": "Download PDF",
+			"documents": {
+				"sheet": "Item sheet (PDF)",
+				"bom": "Bill of materials (PDF)",
+				"summary": "Summary (PDF)"
+			},
+			"preparing": "Preparing the PDF…",
+			"error": "The PDF couldn't be made. Try again.",
+			"forbidden": "You don't have access to this document."
+		}
+	},
+	"approvalPolicies": {
+		"title": "Approvals",
+		"pageTitle": "Approval policies",
+		"description": "Choose which records need approval before they move on, and who approves them. The approval runs on the record's task, like any other task approval.",
+		"noAccess": "Only people who can manage workspace settings can see and change approval policies.",
+		"newPolicy": "New policy",
+		"loading": "Loading approval policies…",
+		"loadError": "Approval policies couldn't be loaded.",
+		"retry": "Try again",
+		"empty": {
+			"title": "No approval policies",
+			"description": "Without a policy, whoever sends a change request for review names its approvers. Add one to always ask the same people or roles."
+		},
+		"recordTypes": {
+			"change_request": "Change requests"
+		},
+		"recordTypeDescriptions": {
+			"change_request": "Asked when a change request is submitted for review. It can't be approved, and so can't be released, until the approvers agree."
+		},
+		"moduleOff": "This module is off, so these policies don't apply until it's turned on in Customize sidebar.",
+		"row": {
+			"everyRecord": "Every record",
+			"fromAmount": "From {{amount}}",
+			"everyone": "Every approver must approve",
+			"count_one": "{{count}} approval needed",
+			"count_other": "{{count}} approvals needed",
+			"ordered": "One at a time",
+			"off": "Off",
+			"removedApprovers_one": "{{count}} named approver has left the workspace",
+			"removedApprovers_other": "{{count}} named approvers have left the workspace",
+			"approvers": "Approvers",
+			"actions": "Actions for {{name}}",
+			"edit": "Edit",
+			"delete": "Delete",
+			"turnOn": "Turn on",
+			"turnOff": "Turn off",
+			"toggled": "Policy updated"
+		},
+		"form": {
+			"createTitle": "New approval policy",
+			"editTitle": "Edit approval policy",
+			"name": "Name",
+			"namePlaceholder": "Engineering releases",
+			"recordType": "Applies to",
+			"minAmount": "From amount",
+			"minAmountHint": "Leave it empty to cover every record of this type.",
+			"currency": "Currency",
+			"people": "People",
+			"peopleHint": "Asked by name, in this order.",
+			"searchPeople": "Search people",
+			"noPeople": "No matching people",
+			"roles": "Roles",
+			"rolesHint": "Everyone holding one of these roles is asked too, after the named people.",
+			"requiredCount": "Approvals needed",
+			"everyone": "Every approver",
+			"ordered": "One at a time, in order",
+			"orderedHint": "Each approver is asked after the one before has approved.",
+			"active": "Policy on",
+			"activeHint": "A policy that is off is kept but asks nobody.",
+			"needsApprover": "Add at least one person or role.",
+			"create": "Create policy",
+			"save": "Save changes",
+			"cancel": "Cancel",
+			"created": "Policy created",
+			"saved": "Policy saved",
+			"saveError": "The policy couldn't be saved."
+		},
+		"delete": {
+			"title": "Delete this policy?",
+			"description": "Records of this type no longer need its approval. Requests already open stay as they are.",
+			"confirm": "Delete policy",
+			"cancel": "Cancel",
+			"deleted": "Policy deleted",
+			"error": "The policy couldn't be deleted."
+		},
+		"audit": {
+			"category": "Approval policies",
+			"created": "Created an approval policy",
+			"updated": "Changed an approval policy",
+			"deleted": "Deleted an approval policy"
+		}
+	},
+	"moduleIntro": {
+		"modules": {
+			"quality": {
+				"title": "Welcome to Quality",
+				"description": "Record nonconformances (NCRs) against the work they affect, decide what happens to the material, follow up with corrective actions and keep gauges calibrated."
+			},
+			"maintenance": {
+				"title": "Welcome to Maintenance",
+				"description": "Raise an order when equipment breaks, plan preventive work on a schedule and see which work centers fail most."
+			},
+			"costing": {
+				"title": "Welcome to Costing",
+				"description": "Price logged time with rates, give projects a budget, approve expenses and lock periods you have already invoiced."
+			},
+			"items": {
+				"title": "Welcome to Items",
+				"description": "Keep one list of the parts, materials and services you make or buy, with categories, revisions and methods."
+			}
+		},
+		"dismiss": "Hide this intro",
+		"dismissed": "Intro hidden. Show it again from Help.",
+		"glossary": "Glossary",
+		"checklist": "Setup checklist",
+		"progress": "{{done}} of {{total}} done",
+		"allDone": "Setup done. Hide this intro whenever you like."
+	},
+	"setupChecklist": {
+		"steps": {
+			"quality": {
+				"issueType": "Add an NCR type",
+				"firstIssue": "Record your first NCR",
+				"firstGauge": "Add a gauge"
+			},
+			"maintenance": {
+				"workCenter": "Add a work center",
+				"failureMode": "Add failure modes",
+				"firstOrder": "Raise a maintenance order",
+				"preventivePlan": "Plan preventive maintenance"
+			},
+			"costing": {
+				"rate": "Set a rate for time",
+				"budget": "Give a project a budget",
+				"lockDate": "Set a lock date"
+			},
+			"items": {
+				"category": "Add an item category",
+				"firstItem": "Add your first item",
+				"method": "Give an item a method"
+			}
+		},
+		"done": "Done",
+		"open": "Open",
+		"sampleData": {
+			"title": "Sample data",
+			"load": "Load sample data",
+			"loadHint": "Adds a sample project and a few records named “Sample” so you can try things out. Remove them in one click.",
+			"loaded_one": "{{count}} sample record is loaded.",
+			"loaded_other": "{{count}} sample records are loaded.",
+			"remove": "Remove sample data",
+			"removeTitle": "Remove the sample data?",
+			"removeDescription": "This deletes the sample records and moves the sample project to the trash. Sample records your own work now uses stay.",
+			"removeConfirm": "Remove",
+			"cancel": "Cancel",
+			"loadedToast": "Sample data loaded",
+			"removedToast": "Sample data removed",
+			"keptToast_one": "Sample data removed. {{count}} record stayed because your work uses it.",
+			"keptToast_other": "Sample data removed. {{count}} records stayed because your work uses them.",
+			"loadError": "Couldn't load the sample data",
+			"removeError": "Couldn't remove the sample data"
+		},
+		"sample": {
+			"quality": {
+				"projectName": "Sample: Nonconformances",
+				"issueBore": "Sample: Bore diameter over tolerance",
+				"issueSupplier": "Sample: Supplier lot with scratched housings",
+				"gaugeName": "Sample: Outside micrometer 0–25 mm"
+			},
+			"maintenance": {
+				"projectName": "Sample: Maintenance",
+				"department": "Sample department",
+				"workCenterMill": "Sample: CNC mill",
+				"workCenterPress": "Sample: Hydraulic press",
+				"failureLeak": "Sample: Hydraulic leak",
+				"failureSpindle": "Sample: Spindle overheating",
+				"orderHose": "Sample: Replace the leaking hose on the press"
+			},
+			"costing": {
+				"projectName": "Sample: Costed project"
+			}
+		},
+		"audit": {
+			"sampleLoaded": "Loaded sample data",
+			"sampleRemoved": "Removed sample data"
+		},
+		"import": {
+			"button": "Import CSV",
+			"file": "CSV file",
+			"columns": "Columns: {{columns}}. Other columns are ignored.",
+			"tooBig": "The file is larger than 1 MB.",
+			"check": "Check file",
+			"run": "Import",
+			"cancel": "Cancel",
+			"preview": "{{create}} to add, {{update}} to update, {{skip}} unchanged.",
+			"done": "Imported: {{created}} added, {{updated}} updated",
+			"problems": "Nothing was imported. Fix these rows, then check the file again:",
+			"row": "Row {{row}}: {{message}}",
+			"ignoredTitle": "Some columns are ignored",
+			"ignoredColumns": "These columns are not imported: {{columns}}",
+			"error": "Couldn't import the file",
+			"gauges": {
+				"title": "Import gauges",
+				"description": "Each row names an asset by its code. An asset that isn't a gauge yet becomes one; blank cells keep what is stored. Calibrations are not imported. A gauge list export imports back."
+			},
+			"failureModes": {
+				"title": "Import failure modes",
+				"description": "A new name adds a failure mode. A name you already have (in any case) updates its type and active flag; blank cells keep what is stored."
+			}
+		}
+	},
+	"glossary": {
+		"title": "Glossary",
+		"description": "Words the modules use, in plain language.",
+		"search": "Search the glossary",
+		"empty": "No term matches “{{query}}”.",
+		"all": "All",
+		"categories": {
+			"quality": "Quality",
+			"maintenance": "Maintenance",
+			"costing": "Costing",
+			"items": "Items"
+		},
+		"terms": {
+			"ncr": {
+				"term": "NCR (nonconformance report)",
+				"definition": "A record that something did not meet its requirement: a part, a material lot or a process. It says what is wrong, how much is affected and what happens next."
+			},
+			"containment": {
+				"term": "Containment",
+				"definition": "The quick steps that stop a problem spreading while the cause is found, such as holding stock or checking the parts already made."
+			},
+			"disposition": {
+				"term": "Disposition",
+				"definition": "The decision about affected material: use it as it is, rework it, repair it, return it to the supplier or scrap it."
+			},
+			"rootCause": {
+				"term": "Root cause",
+				"definition": "The underlying reason a problem happened. Fixing it stops the problem coming back; fixing only the symptom does not."
+			},
+			"capa": {
+				"term": "Corrective and preventive action",
+				"definition": "Work that removes the cause of a problem (corrective) or stops a likely one before it happens (preventive), then checks that it worked."
+			},
+			"severity": {
+				"term": "Severity",
+				"definition": "How serious a problem is: minor, major or critical. It decides how fast and how widely people react."
+			},
+			"issueType": {
+				"term": "NCR type",
+				"definition": "A category for NCRs, such as supplier, internal or customer, that your team defines in the Quality settings."
+			},
+			"gauge": {
+				"term": "Gauge",
+				"definition": "A measuring instrument, such as a micrometer or caliper, whose accuracy is checked on a schedule. In Margaya, a gauge is an asset of the register."
+			},
+			"calibration": {
+				"term": "Calibration",
+				"definition": "Checking a gauge against a known reference and recording whether it passed. A failed calibration takes the gauge out of use."
+			},
+			"calibrationInterval": {
+				"term": "Calibration interval",
+				"definition": "How many days a passed calibration lasts before the gauge is due again."
+			},
+			"masterGauge": {
+				"term": "Master gauge",
+				"definition": "A reference instrument used to calibrate the working gauges. Working gauges measure the product."
+			},
+			"workCenter": {
+				"term": "Work center",
+				"definition": "A machine, cell or station where work is done. Orders, plans and downtime are tracked per work center."
+			},
+			"maintenanceOrder": {
+				"term": "Maintenance order",
+				"definition": "A request to inspect, repair or service equipment. Each order is also a task, so it follows the project's workflow."
+			},
+			"preventive": {
+				"term": "Preventive maintenance",
+				"definition": "Planned work done on a schedule, by time or by usage, to stop breakdowns before they happen."
+			},
+			"reactive": {
+				"term": "Reactive maintenance",
+				"definition": "Work raised after something breaks or misbehaves."
+			},
+			"failureMode": {
+				"term": "Failure mode",
+				"definition": "The way equipment fails, such as a leak or overheating. Recording it on orders shows which failures happen most."
+			},
+			"downtime": {
+				"term": "Downtime",
+				"definition": "Time a work center cannot run. An order marked as taking a work center down counts toward it."
+			},
+			"mttr": {
+				"term": "Mean time to repair (MTTR)",
+				"definition": "The average time from when a repair starts, or the order is raised, until it is done."
+			},
+			"mtbf": {
+				"term": "Mean time between failures (MTBF)",
+				"definition": "The average running time between breakdowns. A higher number means more reliable equipment."
+			},
+			"rate": {
+				"term": "Rate",
+				"definition": "The price of an hour of time, for a person, a role or the whole workspace. Rates turn logged time into cost."
+			},
+			"budget": {
+				"term": "Budget",
+				"definition": "The money and hours a project plans to spend. Costing compares what was spent against it."
+			},
+			"billable": {
+				"term": "Billable",
+				"definition": "Time or expenses you charge to a customer, as opposed to internal cost."
+			},
+			"expense": {
+				"term": "Expense",
+				"definition": "A cost that is not time, such as travel or materials, recorded against a project and approved before it counts."
+			},
+			"lockDate": {
+				"term": "Lock date",
+				"definition": "The date up to which time and expenses can no longer be changed, usually because they are already invoiced or reported."
+			},
+			"item": {
+				"term": "Item",
+				"definition": "Something you make, buy or sell: a part, a material, a tool or a service. Each item has a number that identifies it."
+			},
+			"itemCategory": {
+				"term": "Item category",
+				"definition": "A group of similar items, such as fasteners or raw materials, used to find and report on them."
+			},
+			"revision": {
+				"term": "Revision",
+				"definition": "A version of an item's design. A new revision is drafted, released for use, and later made obsolete."
+			},
+			"method": {
+				"term": "Method",
+				"definition": "How an item is made: the materials it uses and the steps that turn them into the item."
+			},
+			"billOfMaterials": {
+				"term": "Bill of materials",
+				"definition": "The list of parts and materials, with quantities, needed to make one item."
+			},
+			"whereUsed": {
+				"term": "Where used",
+				"definition": "The items whose methods use a given item. It shows what a change to that item affects."
+			},
+			"unitOfMeasure": {
+				"term": "Unit of measure",
+				"definition": "The unit an item is counted in, such as pieces, kilograms or metres."
+			}
+		}
+	},
+	"itemMethods": {
+		"permissions": {
+			"itemMethod": "Items: make methods"
+		},
+		"common": {
+			"loading": "Loading",
+			"loadError": "This could not be loaded.",
+			"retry": "Try again",
+			"cancel": "Cancel",
+			"save": "Save",
+			"delete": "Delete",
+			"edit": "Edit",
+			"moveUp": "Move up",
+			"moveDown": "Move down",
+			"none": "None",
+			"note": "Note"
+		},
+		"status": {
+			"draft": "Draft",
+			"active": "Active",
+			"archived": "Archived"
+		},
+		"lineType": {
+			"sub_assembly": "Sub-assembly",
+			"kit": "Kit",
+			"bought": "Bought",
+			"stock": "From stock"
+		},
+		"operationType": {
+			"process": "Process",
+			"assembly": "Assembly",
+			"inspection": "Inspection"
+		},
+		"stepKind": {
+			"pass_fail": "Pass or fail",
+			"number": "Number",
+			"text": "Text",
+			"photo": "Photo",
+			"list": "Pick from a list"
+		},
+		"changeStage": {
+			"draft": "Draft",
+			"in_review": "In review",
+			"approved": "Approved",
+			"released": "Released",
+			"cancelled": "Cancelled"
+		},
+		"lock": {
+			"title": "This method can't be changed",
+			"warnTitle": "This item revision is released",
+			"not_draft": "Only a draft can be changed. Start a new draft to change this method.",
+			"change_frozen": "This draft belongs to a change request that is in review or approved, so it is frozen.",
+			"release_enforced": "This item revision is released and changes must go through a change request.",
+			"change_owned": "This draft belongs to a change request. It becomes active when the change request is released."
+		},
+		"warnings": {
+			"releasedRevision": "This item revision is released. Changes to its method are saved, but you are asked to confirm each one.",
+			"componentSuperseded": "{{number}} has been replaced by another item. Check whether its successor should be used instead."
+		},
+		"errors": {
+			"loop": "This would make the item part of its own bill of materials.",
+			"alreadyActive": "This version is already the active one.",
+			"generic": "Something went wrong. Try again."
+		},
+		"editor": {
+			"version": "Version {{version}}",
+			"changeRequest": "Change {{number}}"
+		},
+		"picker": {
+			"search": "Search by number or name",
+			"empty": "No matching items."
+		},
+		"bom": {
+			"title": "Bill of materials",
+			"add": "Add line",
+			"addTitle": "Add a BOM line",
+			"editTitle": "Edit BOM line",
+			"formDescription": "Pick a component and how much of it one unit of this item needs.",
+			"empty": "This version has no BOM lines.",
+			"emptyEditable": "No BOM lines yet. Add the parts and materials one unit of this item needs.",
+			"position": "#",
+			"component": "Component",
+			"quantity": "Quantity",
+			"quantityPer": "Quantity per unit",
+			"unit": "Unit",
+			"factor": "Conversion factor",
+			"factorHint": "How many of the component's own units one line unit holds.",
+			"factorRequired": "Enter a conversion factor for a unit other than the component's.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"scrap": "Scrap",
+			"scrapPercent": "Scrap %",
+			"scrapShort": "scrap {{value}}%",
+			"type": "Line type",
+			"typeAuto": "Follow the component",
+			"operation": "Used at operation",
+			"noOperation": "No operation",
+			"inactive": "Inactive",
+			"version": "v{{version}}",
+			"pickComponent": "Pick a component first.",
+			"actionsFor": "Actions for {{name}}",
+			"added": "Line added",
+			"saved": "Line saved",
+			"deleted": "Line removed",
+			"deleteTitle": "Remove {{name}}?",
+			"deleteDescription": "The line is removed from this draft. Other versions keep theirs.",
+			"outdated": "Older revision",
+			"outdatedHint": "Another revision of this item is the current one."
+		},
+		"operations": {
+			"title": "Routing",
+			"add": "Add operation",
+			"addTitle": "Add an operation",
+			"editTitle": "Edit operation",
+			"formDescription": "A step of making this item, with its setup time once per lot and its run time per unit.",
+			"empty": "This version has no operations.",
+			"emptyEditable": "No operations yet. Add the steps that make this item.",
+			"name": "Name",
+			"type": "Type",
+			"process": "Process",
+			"workCenter": "Work center",
+			"place": "Where",
+			"setupMinutes": "Setup (minutes per lot)",
+			"setupShort": "setup {{minutes}} min",
+			"runShort": "run {{minutes}} min",
+			"parallel": "In parallel",
+			"parallelLabel": "Runs alongside the previous operation",
+			"instruction": "Instructions",
+			"checklist": "Inspection checklist",
+			"checklistShort": "checklist {{name}}",
+			"actionsFor": "Actions for {{name}}",
+			"added": "Operation added",
+			"saved": "Operation saved",
+			"deleted": "Operation removed",
+			"deleteTitle": "Remove {{name}}?",
+			"deleteDescription": "Its steps, tools and parameters go with it. BOM lines used at it stay, linked to no operation.",
+			"runTime": "Run time per unit",
+			"runTimeUnit": "Run time given as",
+			"runResult": "{{minutes}} minutes per unit",
+			"runInvalid": "Enter the run time as a number, such as 2.5."
+		},
+		"steps": {
+			"title": "Steps",
+			"add": "Add step",
+			"addTitle": "Add a step",
+			"editTitle": "Edit step",
+			"formDescription": "What the operator records at this operation.",
+			"kind": "Answer type",
+			"label": "Step",
+			"help": "Help for the operator",
+			"required": "An answer is required",
+			"requiredMark": "(required)",
+			"min": "Lowest value",
+			"max": "Highest value",
+			"unit": "Unit",
+			"options": "Choices",
+			"optionsHint": "One choice per line; at least two.",
+			"editLabel": "Edit {{name}}",
+			"removeLabel": "Remove {{name}}",
+			"added": "Step added",
+			"saved": "Step saved",
+			"removed": "Step removed"
+		},
+		"tools": {
+			"title": "Tools",
+			"add": "Add tool",
+			"addTitle": "Add a tool",
+			"formDescription": "A tool item the operation needs.",
+			"tool": "Tool",
+			"quantity": "Quantity",
+			"removeLabel": "Remove {{name}}",
+			"added": "Tool added",
+			"removed": "Tool removed"
+		},
+		"parameters": {
+			"title": "Parameters",
+			"add": "Add parameter",
+			"addTitle": "Add a parameter",
+			"formDescription": "A setting for the operation, such as a temperature or a speed.",
+			"key": "Name",
+			"value": "Value",
+			"unit": "Unit",
+			"removeLabel": "Remove {{name}}",
+			"added": "Parameter added",
+			"removed": "Parameter removed"
+		},
+		"versions": {
+			"label": "Method version",
+			"option": "Version {{version}} · {{status}}",
+			"emptyTitle": "No make method yet",
+			"emptyDescription": "Start a draft to list the parts this item is made from and the steps that make it.",
+			"emptyReadOnly": "Nobody has described how this item is made yet.",
+			"newDraft": "Start a draft",
+			"newBlankDraft": "New blank draft",
+			"newDraftFrom": "New draft from this version",
+			"draftCreated": "Draft created",
+			"activate": "Activate",
+			"activated": "Version activated",
+			"activatedRepointed_one": "Version activated; {{count}} parent BOM line now uses it",
+			"activatedRepointed_other": "Version activated; {{count}} parent BOM lines now use it",
+			"restore": "Make active again",
+			"copyTo": "Copy to another item",
+			"copyTitle": "Copy this method",
+			"copyDescription": "Copies version {{version}}, with its lines and operations, as the next version of another item.",
+			"copyTarget": "Copy to",
+			"copyAs": "Copy as",
+			"copyAsDraft": "A draft",
+			"copyAsActive": "The active version",
+			"copy": "Copy",
+			"copied": "Method copied to {{number}}",
+			"exportBom": "Export BOM as CSV",
+			"deleteDraft": "Delete draft",
+			"deleteTitle": "Delete version {{version}}?",
+			"deleteDescription": "The draft and its lines and operations are deleted. Other versions are not changed.",
+			"deleted": "Draft deleted"
+		},
+		"tree": {
+			"label": "Exploded bill of materials",
+			"summary_one": "Version {{version}} · {{count}} line",
+			"summary_other": "Version {{version}} · {{count}} lines",
+			"noMethod": "This item has no make method yet.",
+			"empty": "The method has no BOM lines.",
+			"export": "Export CSV",
+			"truncated": "This BOM is large, so only part of it is shown. Export it to see every line.",
+			"expand": "Show the parts of {{name}}",
+			"collapse": "Hide the parts of {{name}}",
+			"loop": "Loop",
+			"withoutScrap": "{{quantity}} without scrap"
+		},
+		"usedIn": {
+			"empty": "This item is not used anywhere yet.",
+			"parents": "In bills of materials",
+			"tools": "As a tool",
+			"tasks": "Linked tasks",
+			"checklists": "Inspection checklists",
+			"changes": "Open change requests",
+			"versionQuantity": "version {{version}} · {{quantity}} per unit",
+			"archived": "Archived",
+			"truncated": "Only the first entries of each list are shown."
+		},
+		"rollup": {
+			"title": "Cost roll-up",
+			"run": "Run roll-up",
+			"runTitle": "Run a cost roll-up",
+			"runDescription": "Adds up materials, labour, machine time and overhead through the BOM from today's cost rates. The result is saved as a report and never changes the item.",
+			"lotSize": "Lot size",
+			"lotHint": "Setup time is shared across this many units.",
+			"lotInvalid": "Enter a lot size above zero.",
+			"assumedTitle": "Assumed unit costs ({{currency}})",
+			"assumedHint": "Bought and stocked parts have no cost of their own yet. Enter what you expect each to cost; leave one empty to report it as missing.",
+			"costInvalid": "Enter each cost as an amount, such as 12.50.",
+			"saved": "Roll-up saved",
+			"savedHidden": "Roll-up saved. You need permission to see costs to read its amounts.",
+			"noCostRead": "You can run roll-ups, but you need permission to see costs to read them.",
+			"emptyTitle": "No roll-ups yet",
+			"emptyDescription": "Run a roll-up to see what one unit of this item costs to make.",
+			"history": "Run",
+			"perUnit": "Cost of one unit",
+			"total": "Total",
+			"material": "Material",
+			"labour": "Labour",
+			"machine": "Machine",
+			"overhead": "Overhead",
+			"rateDate": "Rates as of",
+			"version": "Method version",
+			"missingCosts": "No cost for: {{list}}.",
+			"missingRates": "No rate for: {{list}}.",
+			"breakdown": "Cost by component",
+			"sourceAssumed": "Assumed",
+			"sourceMissing": "Missing",
+			"sourceCycle": "Loop",
+			"reportOnly": "A roll-up is a report. It does not change any item's cost."
+		},
+		"summary": {
+			"title": "Method",
+			"open": "Open method",
+			"materials_one": "Materials ({{count}})",
+			"materials_other": "Materials ({{count}})",
+			"operations_one": "Operations ({{count}})",
+			"operations_other": "Operations ({{count}})",
+			"more_one": "{{count}} more",
+			"more_other": "{{count}} more"
+		},
+		"runTimeUnit": {
+			"minutes": "minutes",
+			"seconds": "seconds",
+			"hours": "hours",
+			"perMinute": "units per minute",
+			"perHour": "units per hour"
+		}
+	},
+	"items": {
+		"title": "Items",
+		"tabs": {
+			"items": "Items",
+			"categories": "Categories",
+			"changes": "Changes",
+			"settings": "Settings"
+		},
+		"preview": {
+			"master": "Keep one list of the parts, materials, tools and services you make, buy or keep in stock.",
+			"revisions": "Release revisions of an item and keep the history of every change.",
+			"tasks": "Link items to tasks with a quantity, so everyone sees what the work uses or makes."
+		},
+		"noAccess": {
+			"title": "Nothing to show here",
+			"description": "Your role does not include items. Ask a workspace admin if you need them."
+		},
+		"states": {
+			"loading": "Loading items",
+			"error": "Items could not be loaded.",
+			"retry": "Try again"
+		},
+		"actions": {
+			"cancel": "Cancel",
+			"save": "Save",
+			"edit": "Edit",
+			"delete": "Delete"
+		},
+		"confirmDelete": {
+			"title": "Delete {{name}}?"
+		},
+		"toast": {
+			"created": "Item {{number}} created",
+			"saved": "Changes saved",
+			"saveError": "That did not save. Try again."
+		},
+		"kind": {
+			"part": "Part",
+			"material": "Material",
+			"tool": "Tool",
+			"consumable": "Consumable",
+			"service": "Service"
+		},
+		"supply": {
+			"make": "Make",
+			"buy": "Buy",
+			"stock": "From stock"
+		},
+		"tracking": {
+			"none": "Not tracked",
+			"quantity": "Quantity only",
+			"batch": "By batch",
+			"serial": "By serial number"
+		},
+		"status": {
+			"draft": "Draft",
+			"released": "Released",
+			"obsolete": "Obsolete"
+		},
+		"role": {
+			"material": "Uses",
+			"output": "Makes",
+			"reference": "Reference"
+		},
+		"revision": {
+			"label": "rev {{revision}}",
+			"initial": "First revision"
+		},
+		"flags": {
+			"inactive": "Inactive",
+			"superseded": "Superseded",
+			"fromChange": "From a change",
+			"archived": "Archived",
+			"current": "Current",
+			"notCurrent": "Not the current revision"
+		},
+		"fields": {
+			"number": "Number",
+			"kind": "Kind",
+			"name": "Name",
+			"description": "Description",
+			"unit": "Unit",
+			"supply": "Supply",
+			"tracking": "Tracking",
+			"category": "Category",
+			"noCategory": "No category",
+			"active": "Active",
+			"status": "Status",
+			"externalRef": "Outside reference",
+			"externalUrl": "Outside link",
+			"picture": "Picture"
+		},
+		"list": {
+			"new": "New item",
+			"search": "Search items by number or name",
+			"kindFilter": "Kind",
+			"kindAll": "Any kind",
+			"categoryFilter": "Category",
+			"categoryAll": "Any category",
+			"supplyFilter": "Supply",
+			"supplyAll": "Any supply",
+			"statusFilter": "Status",
+			"statusAll": "Any status",
+			"activeFilter": "Active",
+			"activeOnly": "Active items",
+			"inactiveOnly": "Inactive items",
+			"activeAll": "Active and inactive",
+			"selectAll": "Select all shown items",
+			"selectItem": "Select {{number}}",
+			"selected_one": "{{count}} selected",
+			"selected_other": "{{count}} selected",
+			"shown_one": "{{count}} item",
+			"shown_other": "{{count}} items",
+			"clearSelection": "Clear selection",
+			"emptyTitle": "No items yet",
+			"emptyDescription": "Add the parts, materials, tools and services your work uses or makes. Each gets a number and a history.",
+			"emptyFilteredTitle": "No items match",
+			"emptyFilteredDescription": "Try other filters or search words.",
+			"clearFilters": "Clear filters",
+			"loadMore": "Show more"
+		},
+		"form": {
+			"newTitle": "New item",
+			"newDescription": "The item starts as a draft. Release it when it is ready to use.",
+			"numberAuto": "Next number",
+			"unitDefault": "Default unit",
+			"create": "Create item"
+		},
+		"bulk": {
+			"open": "Change selected",
+			"title": "Change selected items",
+			"description_one": "Set new values for {{count}} item. Fields left on Keep stay as they are.",
+			"description_other": "Set new values for {{count}} items. Fields left on Keep stay as they are.",
+			"keep": "Keep",
+			"makeActive": "Make active",
+			"makeInactive": "Make inactive",
+			"apply_one": "Change {{count}} item",
+			"apply_other": "Change {{count}} items",
+			"done_one": "{{count}} item changed",
+			"done_other": "{{count}} items changed"
+		},
+		"labels": {
+			"open": "Print labels"
+		},
+		"import": {
+			"open": "Import from CSV",
+			"title": "Import items from CSV",
+			"description": "First check the file: nothing is saved until every row is correct. Then import it in one go.",
+			"chooseFile": "Choose a file",
+			"orPaste": "or paste the rows below",
+			"csvLabel": "CSV rows",
+			"columnsHint": "The first row names the columns. Number and name are needed; rows with a known number and revision update that item.",
+			"tooLarge": "The file is larger than 2 MB. Split it and import the parts one by one.",
+			"check": "Check file",
+			"run_one": "Import {{count}} row",
+			"run_other": "Import {{count}} rows",
+			"checked": "Checked {{total}} rows",
+			"notWritten": "Nothing was imported",
+			"summary": "New: {{create}} · Changed: {{update}} · Unchanged: {{skip}}",
+			"ignored": "Columns not used: {{columns}}",
+			"problemAt": "Row {{row}} {{column}}:",
+			"done": "Import done: {{created}} new, {{updated}} changed",
+			"failed": "The import did not run. Try again."
+		},
+		"categories": {
+			"new": "New category",
+			"newTitle": "New category",
+			"editTitle": "Edit category",
+			"formDescription": "New items in this category start with these values. You can still change them on each item.",
+			"defaultKind": "Default kind",
+			"defaultSupply": "Default supply",
+			"defaultTracking": "Default tracking",
+			"defaultUnit": "Default unit",
+			"noDefault": "No default",
+			"showArchived": "Show archived",
+			"emptyTitle": "No categories yet",
+			"emptyDescription": "Categories group items and give new items their starting values.",
+			"itemCount_one": "{{count}} item",
+			"itemCount_other": "{{count}} items",
+			"actionsFor": "Actions for {{name}}",
+			"archive": "Archive",
+			"restore": "Restore",
+			"archived": "{{name}} archived",
+			"restored": "{{name}} restored",
+			"deleteDescription": "The category is removed from its items. The items stay.",
+			"deleted": "{{name}} deleted"
+		},
+		"changes": {
+			"emptyTitle": "No engineering changes yet",
+			"emptyDescription": "Changes to released items show here once engineering changes are set up."
+		},
+		"settings": {
+			"title": "Items settings",
+			"description": "How released items are protected, and how new items get their numbers.",
+			"saved": "Settings saved",
+			"turnOnFirst": "Turn on Items first to change its settings.",
+			"releaseControl": {
+				"label": "Changes to released items",
+				"hint": "What happens when someone changes the unit, supply, tracking or make method of a released revision.",
+				"off": "Allow",
+				"warn": "Warn first",
+				"enforce": "Refuse",
+				"offHint": "Changes save without a question.",
+				"warnHint": "People see a warning and must confirm it before the change saves.",
+				"enforceHint": "Changes are refused. Make a new revision or use an engineering change."
+			},
+			"numberMode": {
+				"label": "Item numbers",
+				"hint": "Automatic takes the next number unless one is typed. Typed needs a number on every new item.",
+				"auto": "Automatic",
+				"manual": "Typed"
+			}
+		},
+		"item": {
+			"back": "Back to items",
+			"properties": "Item details",
+			"notFoundTitle": "Item not found",
+			"notFoundDescription": "It may have been deleted, or you no longer have access to it.",
+			"created": "Created",
+			"createdBy": "{{name}}, {{date}}",
+			"releasedAt": "Released",
+			"releasedBy": "{{name}}, {{date}}",
+			"someone": "Someone",
+			"yes": "Yes",
+			"no": "No",
+			"extraProperties": "More details",
+			"tasks_one": "Tasks ({{count}})",
+			"tasks_other": "Tasks ({{count}})",
+			"noTasks": "Not linked to any task yet. Link it from a task's Items property.",
+			"engineeringLocked": "This revision is released. Its unit, supply and tracking can't change; make a new revision instead.",
+			"partPending": "This part of the item page is not ready yet.",
+			"deleteDescription": "Only draft items that no task or make method uses can be deleted. This can't be undone.",
+			"deleted": "{{code}} deleted",
+			"revisionPicker": "Revision",
+			"thumbnail": "Picture of {{name}}",
+			"howMade": "How it is made",
+			"whereUsed": "Where it is used",
+			"addValue": "Add",
+			"changeValue": "Change {{label}}",
+			"linkInvalid": "Enter a link that starts with https:// or http://",
+			"locked": "Can't change on a released revision",
+			"activeWithChange": "Becomes active when its change request is released",
+			"addDescription": "Add a description",
+			"allDetails": "Show all details",
+			"fewerDetails": "Show fewer details"
+		},
+		"views": {
+			"overview": "Overview",
+			"method": "Method",
+			"structure": "Structure",
+			"revisions": "Revisions",
+			"changes": "Changes",
+			"files": "Files",
+			"history": "History",
+			"cost": "Cost"
+		},
+		"revisions": {
+			"new": "New revision",
+			"release": "Release",
+			"obsolete": "Make obsolete",
+			"hint": "Each revision keeps its own details and make method. Releasing one makes it the current revision.",
+			"created": "{{revision}} created as a draft",
+			"released": "{{code}} released",
+			"obsoleted": "{{code}} is now obsolete",
+			"releasedOn": "Released {{date}}",
+			"createdOn": "Created {{date}}"
+		},
+		"history": {
+			"revisionCreated": "created this as a new revision",
+			"revisionAdded": "added a new revision",
+			"supersessionSet": "set what replaces this item",
+			"supersessionCleared": "removed what replaces this item",
+			"bomsUpdated": "put this revision in the BOMs that used another one",
+			"bomComponentRevised": "moved a BOM line to a newer revision",
+			"methodCreated": "added a method version",
+			"methodActivated": "activated a method version",
+			"methodDeleted": "deleted a method draft"
+		},
+		"supersession": {
+			"title": "Replaced by",
+			"none": "Nothing replaces this item.",
+			"set": "Set replacement",
+			"change": "Change",
+			"clear": "Remove",
+			"clearDescription": "The item is no longer marked as replaced or discontinued.",
+			"cleared": "Replacement removed",
+			"saved": "Replacement saved",
+			"dialogTitle": "What replaces this item",
+			"dialogDescription": "New work that uses {{number}} will show a warning to use the replacement instead.",
+			"mode": "How to switch",
+			"successor": "Replacement",
+			"noSuccessor": "None: the item is discontinued",
+			"discontinuedOn": "Stops on",
+			"effectiveFrom": "Replacement from",
+			"factor": "Units per old unit",
+			"factorHint": "How many units of the replacement stand in for one unit of this item.",
+			"note": "Note",
+			"replaces": "This item replaces:",
+			"modes": {
+				"consume_first": "Use up the old item first",
+				"prefer_new": "Switch right away",
+				"stock_only": "Old item only from stock",
+				"no_stock": "Discontinued, no replacement"
+			}
+		},
+		"problems": {
+			"numberRevision": "{{number}} rev {{revision}}",
+			"itemReleased": "{{name}} is released. Changing it affects work that already uses it.",
+			"noActiveMethod": "{{name}} is made in house but has no active make method yet.",
+			"unreleasedNew": "{{name}} is a new part of an open engineering change. Link it once the change is released.",
+			"inactive": "{{name}} is inactive. Make it active before linking it.",
+			"obsolete": "{{name}} is obsolete.",
+			"draftRevision": "{{name}} is a draft, not the current revision.",
+			"supersededBy": "{{name}} is replaced by {{successor}}.",
+			"discontinued": "{{name}} is discontinued.",
+			"unitInUse": "{{name}} is used in BOMs (lines: {{lines}}, items: {{parents}}). Their quantities keep their numbers and will count in the new unit.",
+			"unitConverted": "BOM lines convert to the current unit of {{name}}, or are in review (lines: {{lines}}). Change or remove those lines first.",
+			"stillUsed": "{{name}} is still used in BOMs (lines: {{lines}}, items: {{parents}}). They keep it until you change them.",
+			"bomsWillChange": "BOMs will change to {{name}} (lines: {{lines}}, items: {{parents}}). Lines left as they are: {{skipped}}.",
+			"changeFrozen": "A change request in review or approved owns this item, so it is frozen. Send the change request back to draft to change it."
+		},
+		"picker": {
+			"search": "Search items",
+			"none": "No items found",
+			"loadError": "Items could not be loaded."
+		},
+		"task": {
+			"label": "Items",
+			"add": "Add items",
+			"chip": "Items",
+			"count_one": "{{count}} item",
+			"count_other": "{{count}} items",
+			"linked": "Linked items",
+			"none": "No items linked.",
+			"open": "Open {{number}}",
+			"remove": "Remove {{number}}",
+			"quantity": "Quantity of {{number}}",
+			"quantityPlaceholder": "Qty",
+			"role": "Role of {{number}}",
+			"full_one": "A task can have at most {{count}} item.",
+			"full_other": "A task can have at most {{count}} items.",
+			"loadError": "Items could not be loaded",
+			"saveError": "The items did not save. Try again."
+		},
+		"boms": {
+			"outdated_one": "{{count}} BOM line still uses another revision of this item.",
+			"outdated_other": "{{count}} BOM lines still use another revision of this item.",
+			"move": "Use this revision",
+			"moved_one": "{{count}} BOM line now uses this revision",
+			"moved_other": "{{count}} BOM lines now use this revision"
+		}
+	},
+	"workspaceBackup": {
+		"title": "Backups",
+		"pageTitle": "Workspace backups",
+		"subtitle": "Back up the whole workspace into one file, and restore a backup into a new workspace. Backups are for workspace owners only.",
+		"backUpNow": "Back up now",
+		"ownersOnly": "Only workspace owners can make and download backups. You can still restore a backup you have into a new workspace below.",
+		"toast": {
+			"started": "Backup started. It shows below when it is ready.",
+			"startError": "The backup could not be started",
+			"downloadError": "The backup could not be downloaded",
+			"deleted": "Backup deleted",
+			"deleteError": "The backup could not be deleted",
+			"restoreError": "The backup could not be sent"
+		},
+		"list": {
+			"title": "Backups",
+			"description": "Each backup holds projects, tasks, pages, whiteboards, app records and settings, without passwords, sessions, API keys or webhook secrets. Files stay downloadable for the export retention time.",
+			"empty": "No backups yet",
+			"emptyHint": "Back up now to get one file with everything in this workspace.",
+			"columns": {
+				"backup": "Backup",
+				"created": "Created",
+				"status": "Status",
+				"size": "Size",
+				"expires": "Download until",
+				"actions": "Actions"
+			},
+			"unnamed": "Backup",
+			"expiresOn": "Until {{date}}",
+			"expiredOn": "Expired {{date}}",
+			"withFiles": "Workspace with files",
+			"withoutFiles": "Workspace without files",
+			"missingFiles_one": "{{count}} file could not be read",
+			"missingFiles_other": "{{count}} files could not be read",
+			"download": "Download",
+			"delete": "Delete",
+			"deleteTitle": "Delete this backup?",
+			"deleteDescription": "The backup file is removed for good. The workspace itself does not change."
+		},
+		"dialog": {
+			"title": "Back up the workspace",
+			"description": "Makes one file with everything in this workspace. It runs in the background; you can leave this page.",
+			"includeFiles": "Include files",
+			"includeFilesHint": "Attachments and pictures in pages, whiteboards and records. Without them the file is smaller, and a restore leaves those files out.",
+			"leftOut": "Never in a backup: passwords, sessions, API keys, webhook and integration secrets, and public share links.",
+			"submit": "Start backup"
+		},
+		"restore": {
+			"title": "Restore a backup",
+			"description": "A restore always makes a new workspace that you own. This workspace is never changed.",
+			"intro": "Choose a backup file. It is checked first, and nothing is written until you confirm.",
+			"choose": "Choose backup file",
+			"chooseAnother": "Choose another file",
+			"uploading": "Sending the file…",
+			"checking": "Checking the backup…",
+			"restoring": "Restoring into a new workspace…",
+			"progress": "{{done}} of {{total}} records",
+			"checkFailed": "This file can't be restored",
+			"restoreFailed": "The restore did not finish",
+			"nameLabel": "Name of the new workspace",
+			"nameHint": "You can rename it later.",
+			"restore": "Restore into new workspace",
+			"done": "Restore finished",
+			"doneHint": "Invite people again, and set up integrations, webhooks and API keys in the new workspace. Automation rules came back switched off.",
+			"open": "Open the new workspace",
+			"confirmTitle": "Restore into a new workspace?",
+			"confirmDescription": "A new workspace called \"{{name}}\" is made with the backup's content. You will be its owner."
+		},
+		"report": {
+			"workspace": "Workspace",
+			"madeOn": "Backed up on",
+			"records": "Records",
+			"files": "Files",
+			"noFiles": "Not included",
+			"people_one": "{{count}} person in the backup; {{joined}} joins the new workspace. Invite the others afterwards.",
+			"people_other": "{{count}} people in the backup; {{joined}} join the new workspace. Invite the others afterwards.",
+			"skipped_one": "{{count}} record is left out because what it needs is not in the backup.",
+			"skipped_other": "{{count}} records are left out because what they need is not in the backup.",
+			"attributed_one": "{{count}} record whose author can't come along is credited to you.",
+			"attributed_other": "{{count}} records whose authors can't come along are credited to you.",
+			"missingFiles_one": "{{count}} file is missing from the backup.",
+			"missingFiles_other": "{{count}} files are missing from the backup.",
+			"disabledRules_one": "{{count}} automation rule comes back switched off, to review first.",
+			"disabledRules_other": "{{count}} automation rules come back switched off, to review first.",
+			"setUpAgain": "Integrations, webhooks, API keys and public share links are not restored."
+		}
+	},
+	"workspaceRules": {
+		"title": "Automation",
+		"pageTitle": "Workspace automation",
+		"subtitle": "Rules that react to app records across the workspace: NCRs, inspections, maintenance orders, items and change requests. Project rules stay in each project's workflow settings.",
+		"newRule": "New rule",
+		"noAccess": "You need permission to manage workspace settings to see these rules.",
+		"summary_one": "When {{trigger}} · {{count}} action",
+		"summary_other": "When {{trigger}} · {{count}} actions",
+		"lastRun_one": "Ran {{count}} time, last {{time}}",
+		"lastRun_other": "Ran {{count}} times, last {{time}}",
+		"neverRan": "Has not run yet",
+		"edit": "Edit {{name}}",
+		"delete": "Delete {{name}}",
+		"toggle": "Turn {{name}} on or off",
+		"empty": "No workspace rules yet",
+		"emptyHint": "Create a rule to open a task, tell people or update a task when an app record changes.",
+		"deleteTitle": "Delete this rule?",
+		"deleteDescription": "\"{{name}}\" and its run history are deleted. Tasks it made stay.",
+		"list": {
+			"title": "Rules",
+			"description": "Each rule acts with the rights of whoever last saved it, and only on records that person can see."
+		},
+		"history": {
+			"title": "Run history",
+			"description": "The latest runs of the last 30 days, including runs a safety check skipped.",
+			"show": "Show run history",
+			"hide": "Hide run history",
+			"empty": "No runs yet",
+			"hiddenRecord": "A record you can't see, or one that was deleted",
+			"failedActions": "Failed: {{actions}}"
+		},
+		"toast": {
+			"saved": "Rule saved",
+			"saveError": "The rule could not be saved",
+			"deleted": "Rule deleted"
+		},
+		"triggers": {
+			"quality_issue_created": "an NCR is raised",
+			"quality_issue_closed": "an NCR is closed",
+			"inspection_failed": "an inspection fails",
+			"maintenance_order_created": "a maintenance order is raised",
+			"maintenance_request_created": "a problem is reported from the floor",
+			"maintenance_order_down": "a maintenance order reports equipment down",
+			"maintenance_order_completed": "a maintenance order is completed",
+			"item_method_activated": "an item method is activated",
+			"change_request_released": "a change request is released"
+		},
+		"actions": {
+			"create_task": "Create a task",
+			"notify": "Notify people",
+			"set_task_priority": "Set the record's task priority",
+			"set_task_due_date": "Set the record's task due date",
+			"set_task_status": "Move the record's task to a column"
+		},
+		"priorities": {
+			"no-priority": "No priority",
+			"low": "Low",
+			"medium": "Medium",
+			"high": "High",
+			"urgent": "Urgent"
+		},
+		"outcomes": {
+			"success": "Done",
+			"partial": "Partly done",
+			"failed": "Failed",
+			"skipped": "Skipped"
+		},
+		"errors": {
+			"NO_RULE_OWNER": "Skipped: whoever saved the rule can no longer manage workspace settings. Save it again.",
+			"RECORD_HIDDEN": "Skipped: whoever saved the rule can't see this record.",
+			"LOOP_DEPTH": "Skipped: too many rules in a row.",
+			"RATE_LIMITED": "Skipped: the rule ran too often in one minute.",
+			"INTERNAL_ERROR": "Something went wrong while the rule ran.",
+			"NOT_ALLOWED": "Whoever saved the rule can't do this in that project.",
+			"PROJECT_NOT_FOUND": "The project is gone or archived.",
+			"COLUMN_NOT_FOUND": "The task's project has no column with that name.",
+			"NO_TASK": "This record has no task to change.",
+			"LINK_FAILED": "The task was made but could not be linked to the record.",
+			"NOT_FOUND": "What the action needed is gone.",
+			"REJECTED": "The change was refused. Check the rule's settings."
+		},
+		"editor": {
+			"name": "Rule name",
+			"namePlaceholder": "For example: Plan a fix for every NCR",
+			"when": "When",
+			"trigger": "Trigger",
+			"projects": "In projects",
+			"anyProject": "Any project",
+			"criticalOnly": "Only when a critical item failed",
+			"then": "Then",
+			"noActions": "Add at least one action.",
+			"addAction": "Add action",
+			"removeAction": "Remove action",
+			"project": "Project",
+			"chooseProject": "Choose a project",
+			"taskTitle": "Task title",
+			"priority": "Priority",
+			"dueInDays": "Due in days",
+			"linkRecord": "Link the new task to the record",
+			"people": "People",
+			"roles": "Roles",
+			"message": "Message",
+			"messagePlaceholder": "Optional message",
+			"notifyHint": "Only people who can see the record are told.",
+			"offsetDays": "Days after the run",
+			"daysAfterRun": "days after the rule runs",
+			"columnName": "Column name",
+			"columnHint": "The column of the task's project with this name, in any case.",
+			"noTaskWarning": "Records of this trigger have no task, so this action does nothing.",
+			"variables": "Titles and messages may use {{variables}}.",
+			"save": "Save rule"
+		}
+	},
+	"changeRequests": {
+		"stages": {
+			"draft": "Draft",
+			"in_review": "In review",
+			"approved": "Approved",
+			"released": "Released",
+			"cancelled": "Cancelled"
+		},
+		"changeTypes": {
+			"version": "New version",
+			"revision": "New revision",
+			"new_part": "New part",
+			"versionHint": "A new version of the make method on the same revision. Use it when parts made either way are interchangeable.",
+			"revisionHint": "A new revision of the item with its own method. Use it when the change matters to people who use or stock the part.",
+			"new_partHint": "A new item, inactive until release. It can replace an existing item, with a cutover."
+		},
+		"cutover": {
+			"title": "Cutover",
+			"mode": "How to switch over",
+			"none": "No cutover",
+			"discontinuedOn": "Old item discontinued on",
+			"effectiveFrom": "New item effective from",
+			"modes": {
+				"consume_first": "Use up old stock first",
+				"prefer_new": "Prefer the new item",
+				"stock_only": "Old item from stock only",
+				"no_stock": "Stop using the old item at once"
+			}
+		},
+		"stageBar": {
+			"label": "Change request stage"
+		},
+		"items": {
+			"title": "Affected items",
+			"empty": "No affected items.",
+			"emptyEditable": "Add the items this change touches. Each gets a draft to edit until release.",
+			"add": "Add item",
+			"released": "Released",
+			"becomes": "becomes",
+			"draftVersion": "Draft method v{{version}}",
+			"methodVersion": "Method v{{version}}",
+			"noMethod": "No draft method",
+			"baseVersion": "From v{{version}}",
+			"cutoverSummary": "Cutover: {{mode}}",
+			"editDraft": "Edit draft",
+			"viewDraft": "View draft",
+			"viewMethod": "View method",
+			"confirmRemove": "Remove this item? Its draft is discarded.",
+			"remove": "Remove {{item}}",
+			"files": "Files"
+		},
+		"draft": {
+			"title": "Draft for {{item}}",
+			"description": "Changes here stay in the draft of {{number}} until the change request is released.",
+			"released": "Released with {{number}}. Further changes need a new change request or version."
+		},
+		"add": {
+			"title": "Add an affected item",
+			"type": "Change",
+			"replaces": "Replaces (optional)",
+			"item": "Item",
+			"clear": "Clear",
+			"search": "Search items",
+			"name": "Name",
+			"number": "Number",
+			"numberPlaceholder": "Leave empty for the next number",
+			"kind": "Kind",
+			"supply": "Supply",
+			"submit": "Add item",
+			"kinds": {
+				"part": "Part",
+				"material": "Material",
+				"tool": "Tool",
+				"consumable": "Consumable",
+				"service": "Service"
+			},
+			"supplies": {
+				"make": "Make",
+				"buy": "Buy",
+				"stock": "Stock"
+			},
+			"switchedToRevision": "This item is bought or stocked and has no make method, so it gets a new revision."
+		},
+		"toast": {
+			"saveError": "Couldn't save the change request.",
+			"itemAdded": "Item added.",
+			"stageError": "Couldn't move the change request.",
+			"reopened": "Change request reopened as a draft.",
+			"backToDraft": "Change request is a draft again.",
+			"cancelled": "Change request cancelled.",
+			"submitted": "{{number}} sent for review.",
+			"released": "{{number}} released.",
+			"pdfSkipped": "Released, but the summary PDF was not kept.",
+			"releaseError": "Couldn't release the change request.",
+			"created": "{{number}} raised.",
+			"deleted": "{{number}} deleted."
+		},
+		"diff": {
+			"empty": "empty",
+			"becomes": "becomes",
+			"noItems": "No affected items yet.",
+			"versions": "Method v{{from}} → v{{to}}",
+			"unchanged": "No changes in the draft yet.",
+			"properties": "Properties",
+			"bomLines": "Bill of materials",
+			"operations": "Operations",
+			"files": "Files",
+			"filesUnavailable": "Files couldn't be compared.",
+			"added": "Added",
+			"removed": "Removed",
+			"changed": "Changed",
+			"fields": {
+				"quantity": "Quantity",
+				"unit": "Unit",
+				"scrapPercent": "Scrap %",
+				"lineType": "Line type",
+				"operation": "Operation",
+				"note": "Note",
+				"type": "Type",
+				"workCenter": "Work center",
+				"setupMinutes": "Setup minutes",
+				"runMinutes": "Run minutes",
+				"parallel": "Parallel",
+				"instruction": "Instruction",
+				"steps": "Steps",
+				"tools": "Tools",
+				"parameters": "Parameters",
+				"name": "Name",
+				"description": "Description",
+				"kind": "Kind",
+				"supply": "Supply",
+				"tracking": "Tracking",
+				"size": "Size",
+				"conversionFactor": "Conversion factor",
+				"position": "Sequence",
+				"process": "Process",
+				"checklist": "Inspection checklist",
+				"stepTypes": "Step answer type",
+				"stepHelp": "Step help",
+				"revisionLabel": "Revision on the file"
+			},
+			"openFile": "Open {{name}}",
+			"compare": "Compare"
+		},
+		"impact": {
+			"noItems": "Add items to see where they are used.",
+			"unused": "Not used anywhere yet.",
+			"truncated": "Showing the first places only.",
+			"types": {
+				"bom": "In a bill of materials",
+				"tool": "Used as a tool",
+				"task": "On a task",
+				"inspection": "In an inspection checklist",
+				"change_request": "In another change request"
+			}
+		},
+		"actions": {
+			"release": "Release",
+			"submit": "Send for review",
+			"reopen": "Reopen",
+			"backToDraft": "Back to draft",
+			"cancel": "Cancel change"
+		},
+		"cancel": {
+			"title": "Cancel {{number}}?",
+			"description": "Drafts are kept, so you can reopen it later. Nothing is released.",
+			"keep": "Keep it",
+			"confirm": "Cancel change"
+		},
+		"submit": {
+			"title": "Send {{number}} for review",
+			"description": "The change request is frozen while it is reviewed. Approval moves it to Approved.",
+			"nameApprovers": "No approval policy covers change requests. Name the people who approve it.",
+			"freezeNote": "Items and drafts can't be changed during review. Send it back to draft to edit them."
+		},
+		"release": {
+			"title": "Release {{number}}",
+			"description_one": "This activates {{count}} draft and makes it the one in use. It can't be undone.",
+			"description_other": "This activates {{count}} drafts and makes them the ones in use. It can't be undone.",
+			"checking": "Checking…",
+			"checkError": "Couldn't check the release.",
+			"ready": "Ready to release.",
+			"blocked": "Fix these first:",
+			"warnings": "Check these before you release:",
+			"acknowledge": "I have checked these warnings",
+			"changes": "What this releases",
+			"problems": {
+				"no_items": "This change request has no affected items.",
+				"draft_missing": "The draft of {{item}} is gone. Remove the item and add it again.",
+				"draft_unchanged": "The draft of {{item}} is the same as its active method.",
+				"draft_empty": "The method of {{item}} has no bill of materials and no operations.",
+				"base_changed": "{{item}} now runs on method v{{version}}, which came after this draft was started. Releasing drops what v{{version}} changed, unless the draft has it too.",
+				"source_not_current": "{{current}} is the current revision, but {{item}} was drafted from {{source}}. Releasing makes {{item}} current and drops what {{current}} changed, unless the draft has it too.",
+				"parents_keep_old": "{{parents}} will still use {{source}}, not {{item}}. Add them to this change request to switch their bills of materials.",
+				"new_part_without_method": "{{item}} is made in-house but has no method.",
+				"no_cutover": "{{item}} stays in use: no cutover to {{newItem}} is set.",
+				"cutover_invalid": "The cutover of {{item}} isn't valid. Check how it switches over and its dates.",
+				"item_in_other_change": "{{item}} is also in {{changes}}.",
+				"open_subtasks_one": "{{count}} sub-task of this change request isn't done yet.",
+				"open_subtasks_other": "{{count}} sub-tasks of this change request aren't done yet."
+			}
+		},
+		"task": {
+			"title": "Change request",
+			"frozen": "Items and drafts are frozen until it goes back to draft.",
+			"releasedBy": "Released by {{name}} on {{date}}"
+		},
+		"approval": {
+			"label": "Approval",
+			"askHint": "Approval moves the change request to Approved.",
+			"states": {
+				"none": "Not asked yet",
+				"pending": "Waiting for approval",
+				"approved": "Approved",
+				"rejected": "Rejected",
+				"changes_requested": "Changes requested"
+			},
+			"lastReview": "Last review",
+			"decide": "Approve or reject",
+			"view": "Open approval",
+			"afterRejection": "Send it back to draft, change what was asked, and send it for review again."
+		},
+		"fields": {
+			"category": "Category",
+			"noCategory": "No category",
+			"reason": "Reason for the change",
+			"reasonPlaceholder": "What is wrong today, and what the change fixes",
+			"noReason": "No reason given."
+		},
+		"tabs": {
+			"items": "Items",
+			"changes": "Changes",
+			"impact": "Where used"
+		},
+		"delete": {
+			"action": "Delete change request",
+			"description": "Its drafts are discarded and its task is deleted."
+		},
+		"list": {
+			"label": "Change requests",
+			"new": "New change request",
+			"search": "Search change requests",
+			"stageFilter": "Stage",
+			"stageOpen": "Open",
+			"stageAll": "All stages",
+			"categoryFilter": "Category",
+			"categoryAll": "All categories",
+			"emptyTitle": "No open change requests",
+			"emptyDescription": "Raise a change request to change an item's make method or revision through review and release.",
+			"emptyItemTitle": "No change requests for this item",
+			"emptyItemDescription": "Raise one to change this item's method or revision through review and release.",
+			"emptyFilteredTitle": "No matching change requests",
+			"emptyFilteredDescription": "Try other filters.",
+			"clearFilters": "Clear filters",
+			"moreItems_one": "+{{count}} more item",
+			"moreItems_other": "+{{count}} more items",
+			"noItems": "No items yet",
+			"loadMore": "Load more",
+			"retry": "Try again"
+		},
+		"create": {
+			"title": "New change request",
+			"description": "It is a task in the Engineering changes project. Add the affected items next.",
+			"forItem": "For {{item}}. A draft of it is made at once.",
+			"name": "Title",
+			"namePlaceholder": "What changes, in a few words",
+			"submit": "Raise change request"
+		},
+		"categories": {
+			"open": "Change request categories",
+			"title": "Change request categories",
+			"description": "Group change requests, for example by cause. Deleting a category leaves its change requests without one.",
+			"loading": "Loading categories…",
+			"loadError": "Couldn't load the categories.",
+			"newLabel": "New category",
+			"newPlaceholder": "Category name",
+			"add": "Add",
+			"save": "Save",
+			"empty": "No categories yet.",
+			"inUse_one": "{{count}} change request",
+			"inUse_other": "{{count}} change requests",
+			"rename": "Rename {{name}}",
+			"renameLabel": "New name for {{name}}",
+			"delete": "Delete {{name}}"
+		},
+		"banner": {
+			"text_one": "This item is on {{count}} open change request.",
+			"text_other": "This item is on {{count}} open change requests.",
+			"open": "Open {{number}}"
+		},
+		"permissions": {
+			"changeRequest": "Change requests"
+		},
+		"audit": {
+			"category": "Change requests",
+			"created": "Raised a change request",
+			"stageChanged": "Moved a change request to another stage",
+			"released": "Released a change request",
+			"deleted": "Deleted a change request"
+		},
+		"webhookFamily": {
+			"label": "Change requests",
+			"description": "Engineering change requests raised, moved between stages, released or deleted."
+		},
+		"pdf": {
+			"title": "Change request",
+			"stage": "Stage",
+			"category": "Category",
+			"created": "Raised",
+			"released": "Released",
+			"reason": "Reason",
+			"items": "Affected items",
+			"changeType": "Change",
+			"item": "Item",
+			"result": "Result",
+			"noItems": "No affected items.",
+			"property": "Property",
+			"change": "Change",
+			"what": "What",
+			"before": "Before",
+			"after": "After",
+			"noChanges": "No changes.",
+			"raisedBy": "Raised by",
+			"approval": "Approval",
+			"approver": "Approver",
+			"decision": "Decision",
+			"decidedAt": "Decided",
+			"comment": "Comment"
+		}
+	},
+	"recordFiles": {
+		"title": "Files",
+		"upload": "Upload",
+		"limits": "Up to {{size}} per file; 3D and CAD models up to {{modelSize}}.",
+		"deleteDescription": "The file is removed from this record and from storage.",
+		"empty": {
+			"title": "No files yet",
+			"description": "Drawings, models and documents added to this record show here.",
+			"descriptionEdit": "Upload drawings, 3D models, specs or certificates, or drop files here."
+		},
+		"roles": {
+			"drawing": "Drawing",
+			"model": "Model",
+			"spec": "Specification",
+			"certificate": "Certificate",
+			"other": "Other"
+		},
+		"row": {
+			"actions": "Actions for {{name}}",
+			"preview": "Preview",
+			"details": "Edit details",
+			"useAsThumbnail": "Use as thumbnail",
+			"delete": "Delete",
+			"deleteReleased": "Unrelease to delete",
+			"download": "Download",
+			"released": "Released",
+			"restricted": "Restricted",
+			"revision": "Rev {{label}}"
+		},
+		"details": {
+			"title": "File details",
+			"role": "What it is",
+			"revisionLabel": "Revision on the file",
+			"revisionPlaceholder": "For example B",
+			"released": "Released",
+			"releasedHint": "A released file can't be changed or deleted until it is unreleased.",
+			"readRoles": "Who can open it",
+			"readRolesHint": "Leave all unticked for everyone who can see the record. Owners always can.",
+			"writeRoles": "Who can change it",
+			"writeRolesHint": "Leave all unticked for everyone who can edit the record. Keep your own role ticked. Owners always can."
+		},
+		"toast": {
+			"uploaded_one": "File uploaded",
+			"uploaded_other": "{{count}} files uploaded",
+			"saved": "File details saved",
+			"saveFailed": "Couldn't save the file details",
+			"deleted": "File deleted",
+			"deleteFailed": "Couldn't delete the file",
+			"thumbnailSet": "Thumbnail updated",
+			"thumbnailFailed": "Couldn't set the thumbnail"
+		},
+		"preview": {
+			"parts": "Parts",
+			"partsCount": "Parts: {{count}}",
+			"showAllParts": "Show all",
+			"togglePart": "Show or hide {{name}}",
+			"unnamedPart": "Part {{number}}",
+			"modelSize": "Size",
+			"millimetres": "mm",
+			"inches": "in",
+			"unitToggle": "Units",
+			"useAsThumbnail": "Use as thumbnail",
+			"readingCad": "Reading the CAD file…",
+			"cadFailed": "This CAD file couldn't be read. It may be damaged or use something the preview doesn't support. You can still download it.",
+			"surfaceArea": "Surface area",
+			"volume": "Volume",
+			"centimetres": "cm",
+			"metres": "m",
+			"loadingModel": "Loading the 3D model…",
+			"preparingModel": "Preparing the 3D model…",
+			"modelActivate": "Click or tap to rotate and zoom",
+			"modelRotate": "Rotate and zoom",
+			"modelKeys": "{{name}}: 3D view. Arrow keys rotate, plus and minus zoom, 0 resets the view.",
+			"modelFailed": "This model couldn't be shown. It may be damaged or use something the viewer doesn't support. You can still download it."
+		},
+		"library": "All files",
+		"model": {
+			"title": "3D model",
+			"drop": "Drop a 3D or CAD file here",
+			"addFirst": "Add a 3D or CAD file",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF or GLB, up to {{size}}.",
+			"choose": "Choose file",
+			"add": "Add another model",
+			"pick": "Model shown",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "The file is {{original}}. The version shown here is {{web}}.",
+			"actions": "Model actions",
+			"downloadOriginal": "Download original file",
+			"downloadWeb": "Download web version (GLB)",
+			"replace": "Replace",
+			"convertAgain": "Prepare again",
+			"remove": "Remove",
+			"removeDescription": "The file is deleted from this record and can't be restored.",
+			"progress": "{{percent}}%",
+			"saving": "Saving…",
+			"added": "Model added",
+			"replaced": "Model replaced",
+			"replaceKept": "The new model was added, but the old file couldn't be removed.",
+			"removed": "Model removed",
+			"retry": "Try again",
+			"dismiss": "Dismiss",
+			"notModel": "{{name}} isn't a 3D or CAD file that can be shown here. Add it under Files instead.",
+			"convertFailed": "Couldn't prepare the model again",
+			"reasons": {
+				"too_large": "No web version: the file is larger than this server converts.",
+				"unreadable": "No web version: the file is damaged or isn't what its name says.",
+				"empty": "No web version: the file has no surfaces to show.",
+				"missing_parts": "No web version: the file refers to other files that weren't uploaded. Export it with everything inside, for example as GLB.",
+				"too_complex": "No web version: the model has too much detail for this server.",
+				"timeout": "No web version: converting the file took too long.",
+				"storage": "No web version: the file couldn't be read from storage, or the result couldn't be saved.",
+				"interrupted": "No web version: the conversion was interrupted."
+			}
+		}
+	},
+	"fileLibrary": {
+		"title": "Files",
+		"search": "Search files",
+		"openRecord": "Open {{name}}",
+		"loadMore": "Show more",
+		"filters": {
+			"recordType": "Record type",
+			"allRecords": "All records",
+			"type": "File type",
+			"allTypes": "All file types"
+		},
+		"types": {
+			"model": "3D and CAD models",
+			"drawing": "Drawings",
+			"pdf": "PDFs",
+			"image": "Pictures",
+			"document": "Documents",
+			"other": "Other files"
+		},
+		"recordTypes": {
+			"item": "Item",
+			"change_request": "Change request",
+			"quality_issue": "NCR",
+			"gauge": "Gauge",
+			"maintenance_order": "Maintenance order",
+			"maintenance_plan": "Maintenance plan",
+			"work_center": "Work center"
+		},
+		"empty": {
+			"title": "No files yet",
+			"description": "Files added to items and other records show here, with a link back to their record."
+		},
+		"noMatch": {
+			"title": "No files match",
+			"description": "Try other words or clear the filters.",
+			"clear": "Clear filters"
 		}
 	}
 }

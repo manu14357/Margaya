@@ -411,6 +411,21 @@ input:-webkit-autofill:active {
 }
 
 @layer components {
+	/* A shadow at the edge a short rail's list continues past: the covers in
+	   the rail's own colour scroll with the items and hide it at the ends. */
+	.rail-scroll {
+		--rail-shadow: color-mix(in oklab, var(--foreground) 16%, transparent);
+		background:
+			linear-gradient(var(--sidebar) 40%, transparent) top / 100% 28px
+				no-repeat local,
+			linear-gradient(transparent, var(--sidebar) 60%) bottom / 100% 28px
+				no-repeat local,
+			linear-gradient(var(--rail-shadow), transparent) top / 100% 10px
+				no-repeat scroll,
+			linear-gradient(transparent, var(--rail-shadow)) bottom / 100% 10px
+				no-repeat scroll;
+	}
+
   .margaya-comment-editor-shell.is-drag-active {
     z-index: 90;
   }

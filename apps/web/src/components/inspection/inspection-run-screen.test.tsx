@@ -119,6 +119,8 @@ function answer(
     photos: [],
     followUpTask: null,
     followUpHidden: false,
+    gaugeId: null,
+    gaugeStatus: null,
     answeredBy: person,
     updatedAt: "2026-12-04T08:00:00.000Z",
     ...values,

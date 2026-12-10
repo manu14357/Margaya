@@ -33,6 +33,10 @@ export const TRIGGER_TYPES = [
   "schedule",
   "not_started_within",
   "approval_resolved",
+  // Its label is settings:automationRules.triggers.inspection_failed.
+  "inspection_failed",
+  // The task's change request (Items module) moves to another stage.
+  "change_request_stage_changed",
 ] as const satisfies readonly AutomationTrigger["type"][];
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -110,6 +114,15 @@ export const APPROVAL_OUTCOMES = [
   "approved",
   "rejected",
   "changes_requested",
+] as const;
+
+/** The stages a change request moves to (mirrors the API's vocabulary). */
+export const CHANGE_REQUEST_STAGES = [
+  "draft",
+  "in_review",
+  "approved",
+  "released",
+  "cancelled",
 ] as const;
 
 /** How a field's values compare (mirrors the API's field-compare.ts). */

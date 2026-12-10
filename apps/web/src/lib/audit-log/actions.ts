@@ -36,6 +36,18 @@ export const AUDIT_ACTION_KEYS = {
     "settings:workspaceAuditLog.actions.sharedDeviceUnlocked",
   "shared_device.locked_out":
     "settings:workspaceAuditLog.actions.sharedDeviceLockedOut",
+  "shared_device.operator_created":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorCreated",
+  "shared_device.operator_updated":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorUpdated",
+  "shared_device.operator_pin_reset":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorPinReset",
+  "shared_device.operator_deactivated":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorDeactivated",
+  "shared_device.operator_reactivated":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorReactivated",
+  "shared_device.operator_removed":
+    "settings:workspaceAuditLog.actions.sharedDeviceOperatorRemoved",
   "webhook.created": "settings:workspaceAuditLog.actions.webhookCreated",
   "webhook.updated": "settings:workspaceAuditLog.actions.webhookUpdated",
   "webhook.deleted": "settings:workspaceAuditLog.actions.webhookDeleted",
@@ -57,11 +69,17 @@ export const AUDIT_ACTION_KEYS = {
     "settings:workspaceAuditLog.actions.workspaceDeletionCancelled",
   "workspace.public_pages_changed":
     "settings:workspaceAuditLog.actions.workspacePublicPagesChanged",
+  // The workspace's optional apps.
+  "workspace.app_enabled": "apps:auditLog.appEnabled",
+  "workspace.app_disabled": "apps:auditLog.appDisabled",
+  "workspace.app_settings_changed": "apps:auditLog.appSettingsChanged",
   "project.created": "settings:workspaceAuditLog.actions.projectCreated",
   "project.trashed": "settings:workspaceAuditLog.actions.projectTrashed",
   "project.restored": "settings:workspaceAuditLog.actions.projectRestored",
   "project.purged": "settings:workspaceAuditLog.actions.projectPurged",
   "project.archived": "settings:workspaceAuditLog.actions.projectArchived",
+  "project.held": "settings:workspaceAuditLog.actions.projectHeld",
+  "project.resumed": "settings:workspaceAuditLog.actions.projectResumed",
   "project.unarchived": "settings:workspaceAuditLog.actions.projectUnarchived",
   "project.feature_toggled":
     "settings:workspaceAuditLog.actions.projectFeatureToggled",
@@ -149,6 +167,59 @@ export const AUDIT_ACTION_KEYS = {
   "automation.rule_deleted":
     "settings:workspaceAuditLog.actions.automationRuleDeleted",
   "automation.rule_ran": "settings:workspaceAuditLog.actions.automationRuleRan",
+  // Inspections and the Quality app.
+  "inspection.completed": "quality:audit.actions.inspectionCompleted",
+  "inspection.amended": "quality:audit.actions.inspectionAmended",
+  "quality.issue_created": "quality:audit.actions.issueCreated",
+  "quality.issue_deleted": "quality:audit.actions.issueDeleted",
+  "quality.issue_closed": "quality:audit.actions.issueClosed",
+  "quality.issue_reopened": "quality:audit.actions.issueReopened",
+  "quality.disposition_set": "quality:audit.actions.dispositionSet",
+  "quality.calibration_recorded": "quality:audit.actions.calibrationRecorded",
+  "quality.settings_changed": "quality:audit.actions.settingsChanged",
+  // Platform frame: sites, units, numbering and app record lists.
+  "site.created": "settings:workspaceAuditLog.actions.siteCreated",
+  "site.updated": "settings:workspaceAuditLog.actions.siteUpdated",
+  "site.deleted": "settings:workspaceAuditLog.actions.siteDeleted",
+  "unit.changed": "settings:workspaceAuditLog.actions.unitChanged",
+  "numbering.sequence_updated":
+    "settings:workspaceAuditLog.actions.numberingSequenceUpdated",
+  "record.list_exported":
+    "settings:workspaceAuditLog.actions.recordListExported",
+  // Costing.
+  "costing.rate_created":
+    "settings:workspaceAuditLog.actions.costingRateCreated",
+  "costing.rate_updated":
+    "settings:workspaceAuditLog.actions.costingRateUpdated",
+  "costing.rate_deleted":
+    "settings:workspaceAuditLog.actions.costingRateDeleted",
+  "costing.settings_changed":
+    "settings:workspaceAuditLog.actions.costingSettingsChanged",
+  "costing.exported": "settings:workspaceAuditLog.actions.costingExported",
+  "costing.expense_approved":
+    "settings:workspaceAuditLog.actions.costingExpenseApproved",
+  "costing.expense_rejected":
+    "settings:workspaceAuditLog.actions.costingExpenseRejected",
+  "costing.expense_voided":
+    "settings:workspaceAuditLog.actions.costingExpenseVoided",
+  // A module's sample data (its intro card).
+  "workspace.sample_data_loaded": "setupChecklist:audit.sampleLoaded",
+  "workspace.sample_data_removed": "setupChecklist:audit.sampleRemoved",
+  // Maintenance orders.
+  "maintenance.order_created": "maintenance:audit.actions.orderCreated",
+  "maintenance.order_updated": "maintenance:audit.actions.orderUpdated",
+  "maintenance.order_status_changed":
+    "maintenance:audit.actions.orderStatusChanged",
+  "maintenance.order_deleted": "maintenance:audit.actions.orderDeleted",
+  // wave2-I: approval policies.
+  "approval_policy.created": "approvalPolicies:audit.created",
+  "approval_policy.updated": "approvalPolicies:audit.updated",
+  "approval_policy.deleted": "approvalPolicies:audit.deleted",
+  // wave2-J: engineering change requests.
+  "change_request.created": "changeRequests:audit.created",
+  "change_request.stage_changed": "changeRequests:audit.stageChanged",
+  "change_request.released": "changeRequests:audit.released",
+  "change_request.deleted": "changeRequests:audit.deleted",
 } as const;
 
 export type KnownAuditAction = keyof typeof AUDIT_ACTION_KEYS;
@@ -178,6 +249,16 @@ export const AUDIT_CATEGORY_KEYS = {
   coding_agent: "settings:workspaceAuditLog.categories.codingAgent",
   a2a: "settings:workspaceAuditLog.categories.a2a",
   automation: "settings:workspaceAuditLog.categories.automation",
+  inspection: "quality:audit.categories.inspection",
+  quality: "quality:audit.categories.quality",
+  site: "settings:workspaceAuditLog.categories.site",
+  unit: "settings:workspaceAuditLog.categories.unit",
+  numbering: "settings:workspaceAuditLog.categories.numbering",
+  record: "settings:workspaceAuditLog.categories.record",
+  costing: "settings:workspaceAuditLog.categories.costing",
+  maintenance: "maintenance:audit.categories.maintenance",
+  approval_policy: "approvalPolicies:audit.category",
+  change_request: "changeRequests:audit.category",
 } as const;
 
 export type AuditCategory = keyof typeof AUDIT_CATEGORY_KEYS;

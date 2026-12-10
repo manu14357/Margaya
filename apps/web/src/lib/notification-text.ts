@@ -76,6 +76,8 @@ const TITLE_KEYS: Record<string, string> = {
   ai_agent_reply: "ai:agents.reply.title",
   ai_budget_warning: "ai:budget.notice.title",
   task_approval_requested: "notifications:events.task_approval_requested.title",
+  gauge_due: "notifications:events.gauge_due.title",
+  gauge_failed: "notifications:events.gauge_failed.title",
 };
 
 /** Approval record outcomes, for the requester's notification. */
@@ -124,9 +126,13 @@ const CONTENT_KEYS: Record<string, string> = {
   task_assignee_changed: "notifications:events.task_assignee_changed.content",
   task_comment: "notifications:events.task_comment.content",
   task_overdue: "notifications:events.task_overdue.content",
+  gauge_due: "notifications:events.gauge_due.content",
+  gauge_failed: "notifications:events.gauge_failed.content",
 };
 
 const VERB_KEYS: Record<string, string> = {
+  gauge_due: "notifications:inbox.verbs.gauge_due",
+  gauge_failed: "notifications:inbox.verbs.gauge_failed",
   task_created: "notifications:inbox.verbs.task_created",
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
@@ -387,6 +393,19 @@ export function getFlowAnomalyTarget(
     "projectId",
   );
   return projectId ? { projectId } : null;
+}
+
+/** A calibration notice opens its gauge. */
+export function getGaugeNotificationTarget(
+  notification: NotificationTextSource,
+): { gaugeId: string } | null {
+  if (notification.type !== "gauge_due" && notification.type !== "gauge_failed")
+    return null;
+  const gaugeId = stringField(
+    getEventDataRecord(notification.eventData),
+    "registerItemId",
+  );
+  return gaugeId ? { gaugeId } : null;
 }
 
 /** A requester's outcome: accepted into a column, declined, duplicate. */

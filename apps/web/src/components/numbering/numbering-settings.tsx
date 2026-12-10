@@ -1,0 +1,333 @@
+import { Hash, Pencil } from "lucide-react";
+import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  SettingsEmptyState,
+  SettingsGroup,
+  SettingsGroupMessage,
+  SettingsReadOnlyNotice,
+  SettingsRow,
+  SettingsSection,
+} from "@/components/settings-layout";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { NumberSequence } from "@/fetchers/numbering/numbering";
+import { useUpdateNumberSequence } from "@/hooks/mutations/numbering/use-update-number-sequence";
+import { useNumberSequences } from "@/hooks/queries/numbering/use-numbering";
+import { HttpError } from "@/lib/http-error";
+import {
+  isValidTemplate,
+  MAX_PADDING,
+  MAX_TEMPLATE_LENGTH,
+  MIN_PADDING,
+  NUMBER_TOKENS,
+  previewNumber,
+} from "@/lib/numbering/preview";
+import { toast } from "@/lib/toast";
+
+function useSequenceLabel() {
+  const { t } = useTranslation();
+  return (key: string) => {
+    switch (key) {
+      case "quality_issue":
+        return t("records:numbering.sequences.quality_issue");
+      case "maintenance_order":
+        return t("records:numbering.sequences.maintenance_order");
+      case "gauge":
+        return t("records:numbering.sequences.gauge");
+      case "item":
+        return t("records:numbering.sequences.item");
+      case "change_request":
+        return t("records:numbering.sequences.change_request");
+      default:
+        return key;
+    }
+  };
+}
+
+/**
+ * Settings → Numbering: the readable numbers of app records (QI-0042). One
+ * row per sequence of an app that is on. Counters never reset by period,
+ * never cut a long number, and only ever move up.
+ */
+export function NumberingSettings({
+  workspaceId,
+  canManage,
+}: {
+  workspaceId: string;
+  canManage: boolean;
+}) {
+  const { t } = useTranslation();
+  const label = useSequenceLabel();
+  const sequences = useNumberSequences(canManage ? workspaceId : undefined);
+  const [editing, setEditing] = useState<NumberSequence | null>(null);
+
+  if (!canManage) {
+    return (
+      <SettingsReadOnlyNotice>
+        {t("records:numbering.readOnly")}
+      </SettingsReadOnlyNotice>
+    );
+  }
+
+  const list = sequences.data?.sequences ?? [];
+
+  return (
+    <SettingsSection
+      title={t("records:numbering.sectionTitle")}
+      description={t("records:numbering.sectionDescription")}
+    >
+      {sequences.isLoading ? (
+        <SettingsGroup>
+          <div className="flex flex-col gap-2 p-4" aria-busy="true">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </div>
+        </SettingsGroup>
+      ) : sequences.isError ? (
+        <SettingsGroup>
+          <SettingsGroupMessage tone="error">
+            {t("records:numbering.loadError")}{" "}
+            <Button
+              variant="link"
+              size="xs"
+              onClick={() => sequences.refetch()}
+            >
+              {t("records:tasks.retry")}
+            </Button>
+          </SettingsGroupMessage>
+        </SettingsGroup>
+      ) : list.length === 0 ? (
+        <SettingsEmptyState
+          icon={<Hash aria-hidden />}
+          title={t("records:numbering.emptyTitle")}
+          description={t("records:numbering.emptyDescription")}
+        />
+      ) : (
+        <SettingsGroup>
+          {list.map((sequence) => (
+            <SettingsRow
+              key={sequence.key}
+              label={label(sequence.key)}
+              description={t("records:numbering.nextIs", {
+                number: sequence.preview,
+              })}
+            >
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setEditing(sequence)}
+                aria-label={t("records:numbering.editLabel", {
+                  name: label(sequence.key),
+                })}
+              >
+                <Pencil aria-hidden />
+                {t("records:numbering.edit")}
+              </Button>
+            </SettingsRow>
+          ))}
+        </SettingsGroup>
+      )}
+      {editing && (
+        <SequenceDialog
+          key={editing.key}
+          workspaceId={workspaceId}
+          sequence={editing}
+          name={label(editing.key)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </SettingsSection>
+  );
+}
+
+function SequenceDialog({
+  workspaceId,
+  sequence,
+  name,
+  onClose,
+}: {
+  workspaceId: string;
+  sequence: NumberSequence;
+  name: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  const update = useUpdateNumberSequence(workspaceId);
+  const [prefix, setPrefix] = useState(sequence.prefix);
+  const [suffix, setSuffix] = useState(sequence.suffix);
+  const [padding, setPadding] = useState(String(sequence.padding));
+  const [next, setNext] = useState(String(sequence.next));
+
+  const paddingValue = Number(padding);
+  const nextValue = Number(next);
+  const prefixOk = isValidTemplate(prefix);
+  const suffixOk = isValidTemplate(suffix);
+  const paddingOk =
+    Number.isInteger(paddingValue) &&
+    paddingValue >= MIN_PADDING &&
+    paddingValue <= MAX_PADDING;
+  const nextTooLow =
+    Number.isSafeInteger(nextValue) && nextValue < sequence.next;
+  const nextOk = Number.isSafeInteger(nextValue) && !nextTooLow;
+  const valid = prefixOk && suffixOk && paddingOk && nextOk;
+  const preview = valid
+    ? previewNumber({ prefix, suffix, padding: paddingValue }, nextValue)
+    : null;
+
+  const save = () => {
+    if (!valid) return;
+    update.mutate(
+      {
+        key: sequence.key,
+        update: {
+          prefix,
+          suffix,
+          padding: paddingValue,
+          ...(nextValue !== sequence.next ? { next: nextValue } : {}),
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success(t("records:numbering.saved"));
+          onClose();
+        },
+        onError: (error) =>
+          toast.error(
+            error instanceof HttpError && error.status === 409
+              ? t("records:numbering.nextMovedOn")
+              : t("records:numbering.saveError"),
+          ),
+      },
+    );
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <form
+          className="contents"
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {t("records:numbering.dialogTitle", { name })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("records:numbering.dialogDescription", {
+                tokens: NUMBER_TOKENS.join(" "),
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel className="grid gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-prefix`}>
+                  {t("records:numbering.prefix")}
+                </Label>
+                <Input
+                  id={`${id}-prefix`}
+                  value={prefix}
+                  maxLength={MAX_TEMPLATE_LENGTH}
+                  aria-invalid={!prefixOk || undefined}
+                  onChange={(event) => setPrefix(event.target.value)}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-suffix`}>
+                  {t("records:numbering.suffix")}
+                </Label>
+                <Input
+                  id={`${id}-suffix`}
+                  value={suffix}
+                  maxLength={MAX_TEMPLATE_LENGTH}
+                  aria-invalid={!suffixOk || undefined}
+                  onChange={(event) => setSuffix(event.target.value)}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-padding`}>
+                  {t("records:numbering.padding")}
+                </Label>
+                <Input
+                  id={`${id}-padding`}
+                  type="number"
+                  inputMode="numeric"
+                  min={MIN_PADDING}
+                  max={MAX_PADDING}
+                  value={padding}
+                  aria-invalid={!paddingOk || undefined}
+                  onChange={(event) => setPadding(event.target.value)}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-next`}>
+                  {t("records:numbering.next")}
+                </Label>
+                <Input
+                  id={`${id}-next`}
+                  type="number"
+                  inputMode="numeric"
+                  min={sequence.next}
+                  value={next}
+                  aria-invalid={!nextOk || undefined}
+                  aria-describedby={`${id}-next-hint`}
+                  onChange={(event) => setNext(event.target.value)}
+                />
+              </div>
+            </div>
+            <p
+              id={`${id}-next-hint`}
+              className={
+                nextTooLow
+                  ? "text-destructive text-xs"
+                  : "text-muted-foreground text-xs"
+              }
+              role={nextTooLow ? "alert" : undefined}
+            >
+              {nextTooLow
+                ? t("records:numbering.nextTooLow", { next: sequence.next })
+                : t("records:numbering.nextHint")}
+            </p>
+            {(!prefixOk || !suffixOk) && (
+              <p role="alert" className="text-destructive text-xs">
+                {t("records:numbering.badTemplate")}
+              </p>
+            )}
+            <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
+              <span className="text-muted-foreground">
+                {t("records:numbering.preview")}{" "}
+              </span>
+              <output className="font-semibold tabular-nums">
+                {preview ?? "—"}
+              </output>
+            </div>
+          </DialogPanel>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="submit" disabled={!valid} loading={update.isPending}>
+              {t("records:numbering.save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

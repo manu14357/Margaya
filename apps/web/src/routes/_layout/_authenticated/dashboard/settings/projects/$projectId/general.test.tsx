@@ -58,6 +58,9 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
 vi.mock("@/components/archives/archive-project-setting", () => ({
   default: () => null,
 }));
+vi.mock("@/components/project/project-hold-setting", () => ({
+  default: () => null,
+}));
 vi.mock("@/hooks/mutations/project/use-update-project", () => ({
   default: () => ({ mutateAsync: m.update }),
 }));

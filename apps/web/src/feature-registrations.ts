@@ -8,14 +8,27 @@ import "@/components/module/module-registrations";
 //
 // main.tsx imports this file once.
 import "@/components/analytics/analytics-registrations";
+import "@/components/app-record/app-record-registrations";
 import "@/components/asset-register/asset-register-registrations";
+// Engineering change requests (the Items app).
+import "@/components/change-request/change-request-registrations";
+// The Costing app.
+import "@/components/costing/costing-registrations";
 import "@/components/cycle/cycle-registrations";
 import "@/components/estimate/estimate-registrations";
 import "@/components/inspection/inspection-registrations";
 import "@/components/intake/intake-registrations";
+// The Items app.
+import "@/components/items/items-registrations";
+// The Maintenance app.
+import "@/components/maintenance/maintenance-registrations";
 import "@/components/page/page-registrations";
 import "@/components/project/custom-field-registrations";
 import "@/components/project-update/project-update-registrations";
+// The Quality app.
+import "@/components/quality/quality-registrations";
+// Files, custom fields and tags on app records (the item page first).
+import "@/components/record-page/record-registrations";
 import "@/components/task/register-task-parent-slot";
 import "@/components/task-approval/task-approval-registrations";
 import "@/components/time-entry/time-entry-registrations";

@@ -16,6 +16,7 @@ import {
 import { AnalyticsPanel } from "@/components/context-panel/analytics-panel";
 import { HomePanel } from "@/components/context-panel/home-panel";
 import { InboxPanel } from "@/components/context-panel/inbox-panel";
+import { ModulePanel } from "@/components/context-panel/module-panel";
 import { MyWorkPanel } from "@/components/context-panel/my-work-panel";
 import { PagesPanel } from "@/components/context-panel/pages-panel";
 import { ProjectsPanel } from "@/components/context-panel/projects-panel";
@@ -66,6 +67,11 @@ function DestinationBody({
       return <WhiteboardsPanel workspaceId={workspaceId} />;
     case "analytics":
       return <AnalyticsPanel workspaceId={workspaceId} />;
+    case "quality":
+    case "maintenance":
+    case "costing":
+    case "items":
+      return <ModulePanel module={destination} workspaceId={workspaceId} />;
     case "settings":
       return <SettingsPanel workspaceId={workspaceId} />;
   }

@@ -87,7 +87,8 @@ if (!rootElement.innerHTML) {
           <ThemeProvider>
             <AuthProvider>
               <AppI18nProvider>
-                <KeyboardShortcutsProvider>
+                {/* Scanner bursts never run shortcuts (lib/scan/wedge). */}
+                <KeyboardShortcutsProvider scanGuard>
                   <App />
                   <KeyboardShortcutsHelp />
                   <ChunkLoadPrompt />

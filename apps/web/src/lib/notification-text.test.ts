@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getFlowAnomalyTarget,
+  getGaugeNotificationTarget,
   getNotificationActorName,
   getNotificationContent,
   getNotificationPreview,
@@ -43,6 +44,29 @@ function notification(
 ): NotificationTextSource {
   return { type, title: null, content: null, eventData, actor };
 }
+
+describe("gauge notifications", () => {
+  it("open the gauge they are about", () => {
+    for (const type of ["gauge_due", "gauge_failed"]) {
+      expect(
+        getGaugeNotificationTarget(
+          notification(type, { registerItemId: "gauge-1" }),
+        ),
+      ).toEqual({ gaugeId: "gauge-1" });
+    }
+  });
+
+  it("have no target without a gauge, and other notices are not theirs", () => {
+    expect(
+      getGaugeNotificationTarget(notification("gauge_due", {})),
+    ).toBeNull();
+    expect(
+      getGaugeNotificationTarget(
+        notification("task_comment", { registerItemId: "gauge-1" }),
+      ),
+    ).toBeNull();
+  });
+});
 
 describe("notification display content", () => {
   it("renders configured due-date lead times", () => {

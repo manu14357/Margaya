@@ -36,6 +36,25 @@ describe("preferences sync helpers", () => {
     expect(chosenPreferences(currentPreferences())).toEqual({});
   });
 
+  it("syncs dismissed module intros, and showing them again", () => {
+    const before = currentPreferences() as Record<string, unknown>;
+    useUserPreferencesStore.getState().dismissModuleIntro("quality");
+    useUserPreferencesStore.getState().dismissModuleIntro("quality");
+    const after = currentPreferences() as Record<string, unknown>;
+    expect(
+      changedPreferences(before, after, ["dismissedModuleIntros"]),
+    ).toEqual({ dismissedModuleIntros: ["quality"] });
+    expect(chosenPreferences(currentPreferences())).toEqual({
+      dismissedModuleIntros: ["quality"],
+    });
+    useUserPreferencesStore.getState().resetModuleIntros();
+    expect(useUserPreferencesStore.getState().dismissedModuleIntros).toEqual(
+      [],
+    );
+    // An empty list equals the default, so it is never seeded.
+    expect(chosenPreferences(currentPreferences())).toEqual({});
+  });
+
   it("lists changed keys only", () => {
     expect(
       changedPreferences(

@@ -17,6 +17,8 @@ export type EntityReference = {
   id: string;
   icon: string | null;
   projectId: string | null;
+  /** Type-specific fields the API adds, for example an app record's path. */
+  details?: Record<string, unknown> | null;
 };
 
 export type EntityLink = {

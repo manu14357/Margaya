@@ -25,6 +25,7 @@ import { AiSummaryButton } from "@/components/ai/ai-summary";
 import DescriptionTranslation from "@/components/ai/translate/description-translation";
 import TaskTriageEntry from "@/components/ai/triage/task-triage-entry";
 import ArchivedTaskBanner from "@/components/archives/archived-task-banner";
+import { TaskChangeRequestSection } from "@/components/change-request/task-change-request";
 import { CodingHandoffTimeline } from "@/components/coding-agent/coding-handoff-timeline";
 import { SendToCodingAgentButton } from "@/components/coding-agent/send-to-coding-agent";
 import CustomFieldInput, {
@@ -681,6 +682,9 @@ export default function TaskDetailsContent({
       )}
       {/* The task's work items: each section hides or collapses itself. */}
       <div className="flex flex-col gap-3">
+        {/* First on a change request's task: it is what the task is about. */}
+        <TaskChangeRequestSection taskId={taskId} workspaceId={workspaceId} />
+
         {task && (
           <TaskSubtasks
             ref={subtasksRef}

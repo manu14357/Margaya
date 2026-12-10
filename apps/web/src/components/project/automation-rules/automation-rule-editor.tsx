@@ -15,6 +15,7 @@ import { getPriorityLabel } from "@/lib/i18n/domain";
 import { LabelInput, MultiPicker, SinglePicker } from "./pickers";
 import {
   ApprovalTriggerFields,
+  ChangeRequestStageTriggerFields,
   CreateTaskFields,
   CustomFieldValueInputs,
   FieldChangeTriggerFields,
@@ -252,6 +253,13 @@ function TriggerRow({
       )}
       {trigger.type === "approval_resolved" && (
         <ApprovalTriggerFields
+          trigger={trigger}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
+      {trigger.type === "change_request_stage_changed" && (
+        <ChangeRequestStageTriggerFields
           trigger={trigger}
           disabled={disabled}
           onChange={onChange}

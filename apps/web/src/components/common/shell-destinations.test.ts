@@ -20,6 +20,12 @@ describe("resolveDestination", () => {
     [`${ws}/views/all`, "projects"],
     [`${ws}/archives`, "projects"],
     [`${ws}/search`, "projects"],
+    [`${ws}/quality`, "quality"],
+    [`${ws}/quality/issues/i1`, "quality"],
+    [`${ws}/maintenance/orders/o1`, "maintenance"],
+    [`${ws}/costing/project/p1`, "costing"],
+    [`${ws}/items/item/it1`, "items"],
+    [`${ws}/files`, "items"],
     [`${ws}/project/p1/board`, "projects"],
     [`${ws}/project/p1/cycles/c1`, "projects"],
     [`${ws}/project/p1/pages`, "pages"],
@@ -45,6 +51,9 @@ describe("destinationPath", () => {
     expect(destinationPath("projects", "w1")).toBe(`${ws}/projects`);
     expect(destinationPath("analytics", "w1")).toBe(`${ws}/analytics`);
     expect(destinationPath("whiteboards", "w1")).toBe(`${ws}/whiteboards`);
+    expect(destinationPath("quality", "w1")).toBe(`${ws}/quality`);
+    expect(destinationPath("maintenance", "w1")).toBe(`${ws}/maintenance`);
+    expect(destinationPath("costing", "w1")).toBe(`${ws}/costing`);
     expect(destinationPath("settings", "w1")).toBe(
       "/dashboard/settings/account/information",
     );

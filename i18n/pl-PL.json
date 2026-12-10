@@ -438,7 +438,8 @@
 			"uploadingProgress": "Przesyłanie {{current}} z {{total}}…",
 			"cancelled": "Przesyłanie anulowane",
 			"tooLarge": "{{filename}} przekracza limit przesyłania wynoszący {{limit}}",
-			"forbidden": "Nie masz uprawnień do przesyłania tutaj plików"
+			"forbidden": "Nie masz uprawnień do przesyłania tutaj plików",
+			"connection": "Utracono połączenie"
 		},
 		"files": {
 			"download": "Pobierz {{name}}"
@@ -1103,7 +1104,8 @@
 			"removeScope": "Szukaj wszędzie",
 			"scope": "W",
 			"newBlankProject": "Nowy pusty projekt",
-			"newProjectFromTemplate": "Nowy projekt z szablonu…"
+			"newProjectFromTemplate": "Nowy projekt z szablonu…",
+			"goToModule": "Przejdź do: {{name}}"
 		},
 		"notifications": "Powiadomienia",
 		"sidebar": {
@@ -1307,7 +1309,11 @@
 			"whatsNew": "Co nowego",
 			"sourceCode": "Kod źródłowy",
 			"workspaceAnalytics": "Obszar roboczy",
-			"moreTabs": "Więcej kart"
+			"moreTabs": "Więcej kart",
+			"maintenance": "Utrzymanie ruchu",
+			"glossary": "Słowniczek",
+			"moduleIntrosShown": "Wprowadzenia do modułów będą znów wyświetlane.",
+			"showModuleIntros": "Pokaż ponownie wprowadzenia do modułów"
 		},
 		"focus": {
 			"menuLabel": "Wstrzymaj powiadomienia",
@@ -1474,6 +1480,14 @@
 				"contentApproved": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została zatwierdzona",
 				"contentRejected": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została odrzucona",
 				"contentChangesRequested": "Poproszono o zmiany w zadaniu {{taskTitle}}"
+			},
+			"gauge_due": {
+				"content": "Zarejestruj wzorcowanie, aby nadal używać tego przyrządu.",
+				"title": "Termin wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+			},
+			"gauge_failed": {
+				"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie.",
+				"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}"
 			}
 		},
 		"inbox": {
@@ -1615,7 +1629,9 @@
 				"task_approval_requested": "prosi o Twoje zatwierdzenie",
 				"task_approval_approved": "zatwierdził(a) Twoją prośbę",
 				"task_approval_rejected": "odrzucił(a) Twoją prośbę",
-				"task_approval_changes_requested": "poprosił(a) o zmiany"
+				"task_approval_changes_requested": "poprosił(a) o zmiany",
+				"gauge_due": "wymaga wzorcowania",
+				"gauge_failed": "ma negatywny wynik wzorcowania"
 			},
 			"viewing": {
 				"archived": "Przeglądasz zarchiwizowane powiadomienia",
@@ -4226,6 +4242,10 @@
 					"update": {
 						"description": "Może edytować ustawienia projektu",
 						"label": "Zaktualizuj"
+					},
+					"hold": {
+						"description": "Może wstrzymywać i wznawiać projekty. We wstrzymanym projekcie nie można rejestrować czasu.",
+						"label": "Wstrzymanie"
 					}
 				},
 				"task": {
@@ -4479,6 +4499,154 @@
 						"label": "Usuwanie zasobów i lokalizacji",
 						"description": "Usuwanie pozycji z rejestru. Powiązane zadania zostają; znika tylko powiązanie."
 					}
+				},
+				"cost_rate": {
+					"manage": {
+						"description": "Dodawanie, zmiana i kończenie stawek kosztowych.",
+						"label": "Zarządzanie stawkami kosztowymi"
+					},
+					"read": {
+						"description": "Wgląd w godzinowe stawki kosztowe osób, ról i gniazd roboczych.",
+						"label": "Wyświetlanie stawek kosztowych"
+					}
+				},
+				"cost": {
+					"read": {
+						"description": "Wgląd w koszty pracy i wydatków, budżety oraz raporty kosztów.",
+						"label": "Wyświetlanie kosztów"
+					}
+				},
+				"expense": {
+					"approve": {
+						"description": "Zatwierdzanie, odrzucanie i unieważnianie wydatków zgłoszonych przez innych.",
+						"label": "Zatwierdzanie wydatków"
+					},
+					"create": {
+						"description": "Zgłaszanie wydatków do projektów i zadań.",
+						"label": "Zgłaszanie wydatków"
+					},
+					"read": {
+						"description": "Wgląd we wszystkie wydatki w obszarze roboczym, nie tylko własne.",
+						"label": "Wyświetlanie wydatków"
+					}
+				},
+				"gauge": {
+					"read": {
+						"description": "Wgląd w przyrządy pomiarowe i historię ich wzorcowania.",
+						"label": "Wyświetlanie przyrządów"
+					},
+					"update": {
+						"description": "Konfigurowanie przyrządów pomiarowych i rejestrowanie wzorcowań.",
+						"label": "Zarządzanie przyrządami"
+					}
+				},
+				"maintenance": {
+					"create": {
+						"description": "Zgłaszanie wniosków i zleceń utrzymania ruchu.",
+						"label": "Zgłaszanie utrzymania ruchu"
+					},
+					"delete": {
+						"description": "Usuwanie zleceń i planów utrzymania ruchu.",
+						"label": "Usuwanie utrzymania ruchu"
+					},
+					"read": {
+						"description": "Wgląd w zlecenia i plany utrzymania ruchu oraz tablicę wyników.",
+						"label": "Wyświetlanie utrzymania ruchu"
+					},
+					"update": {
+						"description": "Aktualizowanie zleceń i planów oraz przeprowadzanie zleceń przez kolejne etapy.",
+						"label": "Praca nad utrzymaniem ruchu"
+					}
+				},
+				"quality_issue": {
+					"close": {
+						"description": "Decydowanie o dyspozycjach oraz zamykanie i ponowne otwieranie raportów niezgodności.",
+						"label": "Zamykanie niezgodności"
+					},
+					"create": {
+						"description": "Zgłaszanie raportów niezgodności, także z niezaliczonych inspekcji.",
+						"label": "Zgłaszanie niezgodności"
+					},
+					"read": {
+						"description": "Wgląd w raporty niezgodności (NCR), ich pozycje i działania korygujące.",
+						"label": "Wyświetlanie niezgodności"
+					},
+					"update": {
+						"description": "Edytowanie raportów niezgodności, ich pozycji, powiązań i działań korygujących.",
+						"label": "Edytowanie niezgodności"
+					}
+				},
+				"work_center": {
+					"manage": {
+						"description": "Dodawanie, edytowanie i importowanie gniazd roboczych oraz procesów.",
+						"label": "Zarządzanie gniazdami roboczymi"
+					},
+					"read": {
+						"description": "Wgląd w gniazda robocze, procesy i rodzaje awarii.",
+						"label": "Wyświetlanie gniazd roboczych"
+					}
+				},
+				"change_request": {
+					"create": {
+						"description": "Zgłaszanie wniosku o zmianę. Staje się on zadaniem w projekcie Zmiany konstrukcyjne.",
+						"label": "Zgłaszanie wniosków o zmianę"
+					},
+					"read": {
+						"description": "Wgląd we wnioski o zmianę, objęte nimi indeksy, różnice i wpływ.",
+						"label": "Wyświetlanie wniosków o zmianę"
+					},
+					"release": {
+						"description": "Wprowadzanie w życie zatwierdzonego wniosku o zmianę. Wymaga też prawa do zwalniania technologii.",
+						"label": "Zwalnianie wniosków o zmianę"
+					},
+					"update": {
+						"description": "Dodawanie objętych indeksów, edytowanie ich wersji roboczych, wysyłanie do przeglądu, anulowanie i ponowne otwieranie.",
+						"label": "Praca nad wnioskami o zmianę"
+					}
+				},
+				"item_cost": {
+					"update": {
+						"description": "Ręczne ustawianie kosztu indeksu i uruchamianie kalkulacji kosztu według BOM. Wgląd w koszty wymaga też prawa do wyświetlania kosztów.",
+						"label": "Ustawianie kosztów indeksów"
+					}
+				},
+				"item_method": {
+					"read": {
+						"description": "Wgląd w wersje technologii, rozwinięty BOM i miejsca użycia indeksu.",
+						"label": "Wyświetlanie technologii"
+					},
+					"release": {
+						"description": "Aktywowanie wersji technologii. Poprzednia aktywna wersja zostaje zarchiwizowana.",
+						"label": "Aktywowanie technologii"
+					},
+					"update": {
+						"description": "Tworzenie wersji roboczych oraz edytowanie ich pozycji BOM, operacji, kroków, narzędzi i parametrów.",
+						"label": "Edytowanie roboczych technologii"
+					}
+				},
+				"item_settings": {
+					"manage": {
+						"description": "Zarządzanie kategoriami indeksów, kategoriami wniosków o zmianę, kontrolą zwolnień i numeracją.",
+						"label": "Zarządzanie ustawieniami indeksów"
+					}
+				},
+				"item": {
+					"create": {
+						"description": "Dodawanie indeksów pojedynczo lub z pliku CSV.",
+						"label": "Dodawanie indeksów"
+					},
+					"delete": {
+						"description": "Usuwanie roboczych indeksów, których nie używa żadne zadanie ani technologia.",
+						"label": "Usuwanie indeksów"
+					},
+					"read": {
+						"description": "Wgląd w indeksy, ich rewizje i kategorie oraz indeksy powiązane z zadaniami.",
+						"label": "Wyświetlanie indeksów"
+					},
+					"update": {
+						"description": "Edytowanie indeksów, tworzenie i zwalnianie rewizji oraz wiązanie indeksów z zadaniami.",
+						"label": "Edytowanie indeksów"
+					}
 				}
 			},
 			"resources": {
@@ -4501,7 +4669,19 @@
 				"ai": "AI",
 				"wallboard": "Ekrany informacyjne",
 				"locked_task": "Zablokowane zadania",
-				"asset": "Zasoby i lokalizacje"
+				"asset": "Zasoby i lokalizacje",
+				"cost": "Koszty",
+				"cost_rate": "Stawki kosztowe",
+				"expense": "Wydatki",
+				"gauge": "Przyrządy pomiarowe",
+				"maintenance": "Utrzymanie ruchu",
+				"quality_issue": "Raporty niezgodności",
+				"work_center": "Gniazda robocze",
+				"change_request": "Wnioski o zmianę",
+				"item": "Indeksy",
+				"item_cost": "Koszty indeksów",
+				"item_method": "Technologie",
+				"item_settings": "Ustawienia indeksów"
 			},
 			"saveChanges": "Zapisz zmiany",
 			"sectionSubtitle": "Edytuj role domyślne lub dodaj własną. Członkowie zachowują przypisaną nazwę roli podczas edycji.",
@@ -5706,7 +5886,29 @@
 				"sharedDeviceRevoked": "Odebrano dostęp urządzeniu współdzielonemu",
 				"sharedDeviceSettingsChanged": "Zmieniono ustawienia urządzeń współdzielonych",
 				"sharedDeviceUnlocked": "Odblokowano urządzenie współdzielone",
-				"sharedDeviceLockedOut": "Zbyt wiele błędnych kodów PIN na urządzeniu współdzielonym"
+				"sharedDeviceLockedOut": "Zbyt wiele błędnych kodów PIN na urządzeniu współdzielonym",
+				"sharedDeviceOperatorCreated": "Dodano operatora hali",
+				"sharedDeviceOperatorDeactivated": "Dezaktywowano operatora hali",
+				"sharedDeviceOperatorPinReset": "Nadano operatorowi hali nowy PIN",
+				"sharedDeviceOperatorReactivated": "Ponownie aktywowano operatora hali",
+				"sharedDeviceOperatorRemoved": "Usunięto operatora hali",
+				"sharedDeviceOperatorUpdated": "Zmieniono operatora hali",
+				"costingExpenseApproved": "Zatwierdzono wydatek",
+				"costingExpenseRejected": "Odrzucono wydatek",
+				"costingExpenseVoided": "Unieważniono wydatek",
+				"costingExported": "Wyeksportowano koszty",
+				"costingRateCreated": "Dodano stawkę kosztową",
+				"costingRateDeleted": "Usunięto stawkę kosztową",
+				"costingRateUpdated": "Zmieniono stawkę kosztową",
+				"costingSettingsChanged": "Zmieniono ustawienia kosztów",
+				"numberingSequenceUpdated": "Zmieniono sekwencję numerów",
+				"projectHeld": "Wstrzymano projekt",
+				"projectResumed": "Wznowiono wstrzymany projekt",
+				"recordListExported": "Wyeksportowano listę rekordów",
+				"siteCreated": "Utworzono zakład",
+				"siteDeleted": "Usunięto zakład",
+				"siteUpdated": "Zmieniono zakład",
+				"unitChanged": "Zmieniono jednostki miary"
 			},
 			"actor": {
 				"apiKey": "Klucz API",
@@ -5733,7 +5935,12 @@
 				"codingAgent": "Agenci kodujący",
 				"a2a": "Zewnętrzni agenci (A2A)",
 				"automation": "Automatyzacje",
-				"sharedDevice": "Urządzenia współdzielone"
+				"sharedDevice": "Urządzenia współdzielone",
+				"costing": "Koszty",
+				"numbering": "Numeracja",
+				"record": "Rekordy aplikacji",
+				"site": "Zakłady",
+				"unit": "Jednostki miary"
 			},
 			"columns": {
 				"action": "Działanie",
@@ -5796,7 +6003,17 @@
 				"agent": "Agent",
 				"agentRun": "Uruchomienie agenta",
 				"task": "Zadanie",
-				"codingAgentProfile": "Profil agenta kodującego"
+				"codingAgentProfile": "Profil agenta kodującego",
+				"costRate": "Stawka kosztowa",
+				"expense": "Wydatek",
+				"site": "Zakład",
+				"floorOperator": "Operator hali",
+				"gauge": "Przyrząd pomiarowy",
+				"inspectionRun": "Inspekcja",
+				"maintenanceOrder": "Zlecenie utrzymania ruchu",
+				"module": "Moduł",
+				"qualityIssue": "Niezgodność",
+				"sharedDevice": "Urządzenie współdzielone"
 			},
 			"title": "Dziennik audytu"
 		},
@@ -5921,7 +6138,9 @@
 				"custom_field_changed": "zmieni się pole niestandardowe",
 				"schedule": "według harmonogramu",
 				"not_started_within": "zadanie nie zostanie rozpoczęte na czas",
-				"approval_resolved": "zapadnie decyzja w sprawie zatwierdzenia"
+				"approval_resolved": "zapadnie decyzja w sprawie zatwierdzenia",
+				"inspection_failed": "inspekcja nie powiedzie się",
+				"change_request_stage_changed": "wniosek o zmianę zmieni etap"
 			},
 			"conditions": {
 				"status": "Status",
@@ -6168,6 +6387,10 @@
 				"projectScheduleConditions": "Harmonogram uruchamiany raz nie ma zadania do sprawdzenia, więc usuń jego warunki.",
 				"thresholdField": "Wybierz pole liczbowe dla progu.",
 				"minutes": "Wpisz liczbę minut od 1 do 10080."
+			},
+			"changeRequestStage": {
+				"any": "Dowolny etap",
+				"label": "Etap"
 			}
 		},
 		"continueInBrowser": {
@@ -6505,7 +6728,36 @@
 				"lockedOutHours_other": "Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za {{count}} godziny.",
 				"twoFactor": "Twoje konto wymaga uwierzytelniania dwuskładnikowego. Najpierw skonfiguruj je na własnym urządzeniu.",
 				"generic": "Nie udało się odblokować. Spróbuj ponownie."
-			}
+			},
+			"everyone": "Wszyscy",
+			"recent": "Ostatnio na tym urządzeniu"
+		},
+		"whoCan": {
+			"agent": "Agent AI",
+			"description": "Wybierz uprawnienie, aby zobaczyć, którzy członkowie je mają i dzięki której roli.",
+			"doesNotGrant": "Nie nadaje go",
+			"error": "Nie udało się wczytać raportu.",
+			"grants": "Nadaje je",
+			"loading": "Sprawdzanie, kto ma to uprawnienie…",
+			"members_few": "Mają je {{count}} członkowie",
+			"members_many": "Ma je {{count}} członków",
+			"members_one": "Ma je {{count}} członek",
+			"members_other": "Ma je {{count}} członka",
+			"nobody": "Nikt w tym obszarze roboczym nie ma tego uprawnienia.",
+			"noMatch": "Brak pasujących uprawnień",
+			"note": "W projektach ograniczonych rola w projekcie może to dodatkowo zawęzić. Administratorzy instancji mają wszystkie uprawnienia i nie są tu wymienieni.",
+			"permission": "Uprawnienie",
+			"projectsOnly": "Tylko w projektach, do których ich dodano",
+			"prompt": "Wybierz uprawnienie, aby zobaczyć, kto je ma.",
+			"retry": "Spróbuj ponownie",
+			"roleMembers_few": "{{count}} członków",
+			"roleMembers_many": "{{count}} członków",
+			"roleMembers_one": "{{count}} członek",
+			"roleMembers_other": "{{count}} członka",
+			"roles": "Role",
+			"search": "Szukaj uprawnień",
+			"title": "Kto co może",
+			"via": "Dzięki roli {{role}}"
 		}
 	},
 	"tasks": {
@@ -15351,7 +15603,21 @@
 			"discardDescription": "Jej odpowiedzi zostaną usunięte. Zdjęcia pozostaną w załącznikach zadania.",
 			"discardError": "Nie udało się odrzucić inspekcji.",
 			"notFound": "Ta inspekcja nie istnieje lub nie masz do niej dostępu.",
-			"loadError": "Nie udało się wczytać inspekcji."
+			"loadError": "Nie udało się wczytać inspekcji.",
+			"gauge": "Przyrząd pomiarowy",
+			"gaugeFailed": "Ostatnie wzorcowanie tego przyrządu miało wynik negatywny.",
+			"gaugeNone": "Nie wybrano przyrządu",
+			"gaugeOverdue": "Termin wzorcowania tego przyrządu minął.",
+			"gaugePending": "Ten przyrząd nigdy nie był wzorcowany.",
+			"gaugeRetired": "Ten przyrząd jest wycofany. Wybierz inny.",
+			"gaugeUnknown": "przyrząd, którego nie widzisz",
+			"gaugeUsed": "Użyty przyrząd: {{gauge}}",
+			"limitTolerance": "Wartość nominalna {{nominal}}{{unit}} (+{{plus}} / −{{minus}}), dopuszczalne od {{min}} do {{max}}",
+			"ncrError": "Nie udało się otworzyć niezgodności.",
+			"ncrExisting": "Ta inspekcja ma już {{number}}.",
+			"ncrOpened": "Otwarto {{number}}.",
+			"openNcr": "Otwórz niezgodność",
+			"openNcrHint": "Niezaliczone punkty trafią do raportu niezgodności powiązanego z tą inspekcją."
 		},
 		"signOff": {
 			"title": "Potwierdzenie",
@@ -15486,7 +15752,15 @@
 			"errorName": "Nadaj liście kontrolnej nazwę.",
 			"errorNoItems": "Dodaj co najmniej jeden punkt.",
 			"errorLabel": "Każdy punkt musi mieć opis kontroli.",
-			"errorLimits": "Najniższa dopuszczalna wartość jest wyższa niż najwyższa."
+			"errorLimits": "Najniższa dopuszczalna wartość jest wyższa niż najwyższa.",
+			"errorTolerance": "Wartość nominalna wymaga tolerancji dodatniej lub ujemnej.",
+			"errorToleranceSign": "Wpisz tolerancje jako liczby dodatnie.",
+			"limits": "Sposób podania wartości dopuszczalnych",
+			"limitsRange": "Najniższa i najwyższa",
+			"limitsTolerance": "Nominalna z tolerancją",
+			"nominal": "Wartość nominalna",
+			"tolMinus": "Tolerancja ujemna (−)",
+			"tolPlus": "Tolerancja dodatnia (+)"
 		}
 	},
 	"projectUpdates": {
@@ -25726,7 +26000,8 @@
 			"doneTasks_other": "{{count}} ukończonego zadania",
 			"noDoneTasks": "Brak ukończonych zadań.",
 			"deleteTitle": "Usunąć {{name}}?",
-			"deleteDescription": "Zadania stracą powiązanie z tą pozycją, a pozycje w jej wnętrzu przejdą na najwyższy poziom. Same zadania zostaną zachowane."
+			"deleteDescription": "Zadania stracą powiązanie z tą pozycją, a pozycje w jej wnętrzu przejdą na najwyższy poziom. Same zadania zostaną zachowane.",
+			"registerNoteMaintenance": "To wpis w rejestrze. Jego utrzymanie prowadzi się w module Utrzymanie ruchu."
 		},
 		"picker": {
 			"rowLabel": "Zasoby",
@@ -25765,7 +26040,9 @@
 		},
 		"group": {
 			"none": "Brak zasobu"
-		}
+		},
+		"openMaintenance": "Otwórz Utrzymanie ruchu",
+		"subtitleMaintenance": "Rejestr maszyn, pojazdów i miejsc, których dotyczą Twoje zadania. Planuj i rejestruj ich utrzymanie w module Utrzymanie ruchu."
 	},
 	"offline": {
 		"indicator": {
@@ -25855,6 +26132,3652 @@
 			"body_other": "{{count}} zmiany wprowadzonej offline nie dotarło na serwer. Wylogowanie usunie je z tego urządzenia.",
 			"cancel": "Pozostań zalogowany",
 			"confirm": "Wyloguj i usuń"
+		}
+	},
+	"apps": {
+		"auditLog": {
+			"appDisabled": "Wyłączono moduł",
+			"appEnabled": "Włączono moduł",
+			"appSettingsChanged": "Zmieniono ustawienia modułu"
+		},
+		"costing": {
+			"description": "Zobacz, ile kosztuje praca: stawki robocizny, budżety i wydatki dla każdego projektu.",
+			"name": "Koszty",
+			"preview": {
+				"budget": "Nadaj projektom budżet i porównuj z nim koszty rzeczywiste.",
+				"expenses": "Rejestruj wydatki obok pracy, której dotyczą.",
+				"rates": "Ustal stawki robocizny dla osób lub ról i wyceniaj zarejestrowany czas."
+			}
+		},
+		"gate": {
+			"errorDescription": "Nie udało się sprawdzić, czy ta aplikacja jest włączona. Spróbuj ponownie za chwilę.",
+			"errorTitle": "Nie udało się załadować tej aplikacji",
+			"loading": "Ładowanie aplikacji…",
+			"notAvailable": "Ta aplikacja nie jest jeszcze dostępna w tej wersji.",
+			"offTitle": "Aplikacja {{app}} jest wyłączona",
+			"requiresFirst": "Najpierw włącz: {{apps}}.",
+			"retry": "Spróbuj ponownie",
+			"turnOn": "Włącz",
+			"whatYouGet": "Co zyskujesz",
+			"askAdmin": "Poproś administratora obszaru roboczego, aby włączył go w oknie Dostosuj pasek boczny.",
+			"dataKept": "Wyłączenie modułu ukrywa go, ale zachowuje jego dane. Włącz go ponownie, aby kontynuować od miejsca, w którym skończono."
+		},
+		"inventory": {
+			"description": "Stany magazynowe według zakładu i miejsca składowania, z rejestrem każdego ruchu.",
+			"name": "Magazyn"
+		},
+		"items": {
+			"description": "Jedna lista części, materiałów i produktów, które wytwarzasz, kupujesz lub sprzedajesz.",
+			"name": "Indeksy"
+		},
+		"lots": {
+			"description": "Śledź partie i numery seryjne od przyjęcia do wysyłki.",
+			"name": "Partie i numery seryjne"
+		},
+		"maintenance": {
+			"description": "Utrzymuj maszyny w ruchu dzięki zleceniom pracy i konserwacji zapobiegawczej.",
+			"name": "Utrzymanie ruchu",
+			"preview": {
+				"orders": "Zgłaszaj zlecenia utrzymania ruchu dla awarii i prowadź je aż do zakończenia.",
+				"preventive": "Planuj konserwację zapobiegawczą według dat.",
+				"workCenters": "Grupuj maszyny w gniazda robocze i sprawdzaj ich stan na pierwszy rzut oka."
+			}
+		},
+		"nav": {},
+		"people": {
+			"description": "Umiejętności, szkolenia i certyfikaty osób wykonujących pracę.",
+			"name": "Ludzie"
+		},
+		"production": {
+			"description": "Planuj i realizuj zlecenia produkcyjne na hali.",
+			"name": "Produkcja"
+		},
+		"purchasing": {
+			"description": "Zamawiaj u dostawców i przyjmuj dostarczone towary.",
+			"name": "Zakupy"
+		},
+		"quality": {
+			"description": "Rejestruj problemy jakościowe, śledź działania korygujące i dbaj o wzorcowanie przyrządów.",
+			"name": "Jakość",
+			"preview": {
+				"actions": "Planuj działania korygujące i zapobiegawcze oraz sprawdzaj ich skuteczność.",
+				"gauges": "Śledź wzorcowanie przyrządów w rejestrze zasobów, z terminami.",
+				"issues": "Rejestruj problemy jakościowe z poziomem istotności, przyczyną i pracą, której dotyczą."
+			}
+		},
+		"sales": {
+			"description": "Oferty i zamówienia sprzedaży dla Twoich klientów.",
+			"name": "Sprzedaż"
+		},
+		"scheduling": {
+			"description": "Planuj produkcję względem zdolności produkcyjnych, z osią czasu dla każdego gniazda roboczego.",
+			"name": "Harmonogramowanie"
+		},
+		"service": {
+			"description": "Obsługuj zgłoszenia serwisowe urządzeń u klientów.",
+			"name": "Serwis"
+		},
+		"settings": {
+			"cancel": "Anuluj",
+			"emptyDescription": "Ta wersja nie oferuje żadnych opcjonalnych aplikacji.",
+			"loadError": "Nie udało się załadować aplikacji.",
+			"off": "Wyłączona",
+			"offConfirmDescription": "Zniknie dla wszystkich w tym obszarze roboczym, a jej strony odmówią dostępu. Nic nie zostanie usunięte: po ponownym włączeniu wszystko nadal tam będzie.",
+			"offConfirmTitle": "Wyłączyć {{app}}?",
+			"on": "Włączona",
+			"requiresFirst": "Najpierw włącz: {{apps}}.",
+			"turnOff": "Wyłącz",
+			"inUse": "Tego modułu nie można teraz wyłączyć",
+			"readOnly": "Tylko administratorzy obszaru roboczego mogą to zmieniać.",
+			"requiredBy": "Najpierw wyłącz: {{apps}} — wymaga tego modułu.",
+			"switchFailed": "Nie udało się przełączyć modułu. Spróbuj ponownie.",
+			"turnedOff": "Moduł wyłączony",
+			"turnedOn": "Moduł włączony"
+		},
+		"sites": {
+			"add": "Dodaj zakład",
+			"addTitle": "Dodaj zakład",
+			"archiveAria": "Archiwizuj {{name}}",
+			"archived": "Zakład zarchiwizowany",
+			"archivedBadge": "Zarchiwizowany",
+			"code": "Kod",
+			"created": "Zakład dodany",
+			"delete": "Usuń",
+			"deleteAria": "Usuń {{name}}",
+			"deleted": "Zakład usunięty",
+			"deleteDescription": "Nie można usunąć zakładu, do którego wciąż odwołują się rekordy; zamiast tego go zarchiwizuj.",
+			"deleteFailed": "Nie udało się usunąć zakładu. Spróbuj ponownie.",
+			"deleteTitle": "Usunąć {{name}}?",
+			"description": "Zakłady, magazyny i biura, w których odbywa się praca. Aplikacje używają zakładów do wskazania, gdzie coś się znajduje.",
+			"editAria": "Edytuj {{name}}",
+			"editTitle": "Edytuj zakład",
+			"emptyDescription": "Dodaj swój pierwszy zakład, magazyn lub biuro.",
+			"emptyTitle": "Brak zakładów",
+			"formDescription": "Krótki kod i nazwa. Strefa czasowa określa, kiedy zaczyna się dzień w zakładzie.",
+			"inUse": "Rekordy nadal używają tego zakładu. Zamiast tego go zarchiwizuj.",
+			"invalid": "Sprawdź kod, strefę czasową i lokalizację.",
+			"listDescription": "Zarchiwizuj zakład, którego już nie używasz; rekordy, które do niego odwołują, go zachowują.",
+			"listTitle": "Zakłady",
+			"loadError": "Nie udało się załadować zakładów.",
+			"location": "Lokalizacja w rejestrze zasobów",
+			"locationHint": "Opcjonalnie. Łączy zakład z lokalizacją najwyższego poziomu.",
+			"name": "Nazwa",
+			"noDetails": "Brak strefy czasowej i lokalizacji",
+			"noLocation": "Brak lokalizacji",
+			"readOnly": "Tylko administratorzy obszaru roboczego mogą zmieniać zakłady.",
+			"restoreAria": "Przywróć {{name}}",
+			"restored": "Zakład przywrócony",
+			"save": "Zapisz",
+			"saved": "Zakład zapisany",
+			"saveFailed": "Nie udało się zapisać zakładu. Spróbuj ponownie.",
+			"showArchived": "Pokaż zarchiwizowane",
+			"taken": "Inny zakład używa już tego kodu lub lokalizacji.",
+			"timezone": "Strefa czasowa",
+			"timezonePlaceholder": "Na przykład Europe/Warsaw",
+			"title": "Zakłady",
+			"unknownLocation": "Lokalizacja, której nie widzisz"
+		},
+		"units": {
+			"activeAria": "Używaj {{unit}}",
+			"add": "Dodaj jednostkę",
+			"addConversion": "Dodaj przeliczenie",
+			"addConversionTitle": "Dodaj przeliczenie",
+			"addTitle": "Dodaj jednostkę",
+			"code": "Kod",
+			"conversionFormDescription": "Ile jednostek drugich odpowiada jednej jednostce pierwszej.",
+			"conversionLine": "1 {{from}} = {{factor}} {{to}}",
+			"conversionsDescription": "Przeliczenia działają w obie strony i łączą się łańcuchowo przez jednostki mierzące tę samą wielkość.",
+			"conversionsEmpty": "Brak przeliczeń",
+			"conversionsTitle": "Przeliczenia",
+			"created": "Jednostka dodana",
+			"custom": "Niestandardowa",
+			"decimals": "Miejsca dziesiętne",
+			"decimalsHint": "Od 0 do 6.",
+			"decimalsValue_few": "{{count}} miejsca dziesiętne",
+			"decimalsValue_many": "{{count}} miejsc dziesiętnych",
+			"decimalsValue_one": "{{count}} miejsce dziesiętne",
+			"decimalsValue_other": "{{count}} miejsca dziesiętnego",
+			"delete": "Usuń",
+			"deleteAria": "Usuń {{unit}}",
+			"deleteConversionAria": "Usuń {{conversion}}",
+			"deleteConversionDescription": "Już zarejestrowane ilości zachowują swoje wartości.",
+			"deleteConversionTitle": "Usunąć {{conversion}}?",
+			"deleted": "Usunięto",
+			"deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
+			"deleteUnitDescription": "Jej przeliczenia także zostaną usunięte. Nie można usunąć jednostki, której nadal używają rekordy; zamiast tego ją wyłącz.",
+			"deleteUnitTitle": "Usunąć {{unit}}?",
+			"description": "Jednostki, w których liczone są ilości, i sposób ich przeliczania. Ilości zachowują do sześciu miejsc dziesiętnych.",
+			"dimension": {
+				"area": "Powierzchnia",
+				"count": "Liczba sztuk",
+				"length": "Długość",
+				"mass": "Masa",
+				"time": "Czas",
+				"volume": "Objętość"
+			},
+			"dimensionLabel": "Mierzy",
+			"editAria": "Edytuj {{unit}}",
+			"editConversionAria": "Edytuj {{conversion}}",
+			"editConversionTitle": "Edytuj przeliczenie",
+			"editTitle": "Edytuj jednostkę",
+			"emptyTitle": "Brak jednostek",
+			"factor": "Współczynnik",
+			"factorHint": "Liczba większa od zera, z maksymalnie 12 miejscami dziesiętnymi.",
+			"formDescription": "Krótki kod, nazwa, mierzona wielkość i liczba dozwolonych miejsc dziesiętnych.",
+			"from": "Z",
+			"imperial": "Imperialne",
+			"inUse": "Rekordy nadal używają tej jednostki. Zamiast tego ją wyłącz.",
+			"invalid": "Sprawdź wartości: przeliczenie wymaga dwóch jednostek mierzących tę samą wielkość i współczynnika większego od zera.",
+			"listDescription": "Wyłączone jednostki są ukryte w listach wyboru; rekordy, które ich używają, je zachowują.",
+			"listTitle": "Jednostki",
+			"loadError": "Nie udało się załadować jednostek.",
+			"metric": "Metryczne",
+			"mixed": "Mieszane",
+			"name": "Nazwa",
+			"pickUnit": "Wybierz jednostkę",
+			"readOnly": "Tylko administratorzy obszaru roboczego mogą zmieniać jednostki.",
+			"save": "Zapisz",
+			"saved": "Zapisano",
+			"saveFailed": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+			"standard": {
+				"box": "Pudełko",
+				"centimetre": "Centymetr",
+				"cubicFoot": "Stopa sześcienna",
+				"cubicMetre": "Metr sześcienny",
+				"day": "Dzień",
+				"dozen": "Tuzin",
+				"each": "Sztuka",
+				"foot": "Stopa",
+				"gallon": "Galon (USA)",
+				"gram": "Gram",
+				"hour": "Godzina",
+				"inch": "Cal",
+				"kilogram": "Kilogram",
+				"kilometre": "Kilometr",
+				"litre": "Litr",
+				"metre": "Metr",
+				"millilitre": "Mililitr",
+				"millimetre": "Milimetr",
+				"minute": "Minuta",
+				"ounce": "Uncja",
+				"pair": "Para",
+				"pound": "Funt",
+				"roll": "Rolka",
+				"second": "Sekunda",
+				"set": "Komplet",
+				"squareFoot": "Stopa kwadratowa",
+				"squareMetre": "Metr kwadratowy",
+				"tonne": "Tona",
+				"yard": "Jard"
+			},
+			"systemChanged": "Zmieniono system miar",
+			"systemDescription": "Włącza standardowe jednostki metryczne lub imperialne. Sztuki i czas pozostają włączone, a Twoje własne jednostki się nie zmieniają.",
+			"systemLabel": "Jednostki standardowe",
+			"systemTitle": "System miar",
+			"taken": "Ten kod lub to przeliczenie już istnieje.",
+			"title": "Jednostki",
+			"to": "Na"
+		},
+		"modules": {
+			"askAdmin": "Poproś administratora o włączenie.",
+			"description": "Moduły dodają całe obszary, takie jak Jakość czy Utrzymanie ruchu, do paska bocznego każdego, kto może z nich korzystać. Nadal możesz ukryć moduł we własnym pasku bocznym.",
+			"settings": "Ustawienia",
+			"settingsDescription": "Te opcje dotyczą wszystkich w tym obszarze roboczym.",
+			"settingsTitle": "Ustawienia: {{app}}",
+			"title": "Moduły",
+			"turnOn": "Włącz dla obszaru roboczego"
+		}
+	},
+	"costing": {
+		"billable": {
+			"label": "Rozliczalny",
+			"value": "Wartość rozliczalna"
+		},
+		"budget": {
+			"amountFor": "{{kind}} ({{currency}})",
+			"amountInvalid": "Wpisz kwotę dla: {{kind}}, np. 1250,00.",
+			"description": "Ustaw sumę oraz, opcjonalnie, kwotę dla każdego rodzaju kosztu. Pozostaw pole puste, aby je wyczyścić.",
+			"edit": "Edytuj budżet",
+			"hours": "Budżet godzin",
+			"hoursInvalid": "Wpisz godziny jako liczbę, np. 120.",
+			"meterLabel": "Wykorzystany budżet",
+			"none": "Brak budżetu",
+			"over": "{{percent}}% (budżet przekroczony)",
+			"overText": "Budżet przekroczony: wykorzystano {{percent}} procent budżetu",
+			"save": "Zapisz budżet",
+			"saved": "Budżet zapisany",
+			"saveError": "Nie udało się zapisać budżetu",
+			"title": "Budżet projektu",
+			"total": "Suma",
+			"used": "Wykorzystano {{percent}}%",
+			"usedText": "Wykorzystano {{percent}} procent budżetu"
+		},
+		"expenseForm": {
+			"amount": "Kwota ({{currency}})",
+			"amountInvalid": "Wpisz kwotę większą od zera, np. 42,50.",
+			"date": "Data",
+			"description": "Czeka na zatwierdzenie, a potem wlicza się do kosztów projektu w swojej dacie.",
+			"error": "Nie udało się zgłosić wydatku",
+			"kind": "Rodzaj",
+			"project": "Projekt",
+			"projectPlaceholder": "Wybierz projekt",
+			"projectRequired": "Wybierz projekt.",
+			"submit": "Zgłoś wydatek",
+			"submitted": "Wydatek zgłoszony",
+			"title": "Dodaj wydatek",
+			"what": "Czego dotyczył?",
+			"whatPlaceholder": "np. Łożyska zamienne"
+		},
+		"expenses": {
+			"add": "Dodaj wydatek",
+			"allStatuses": "Wszystkie stany",
+			"approve": "Zatwierdź",
+			"approved": "Wydatek zatwierdzony i dodany do kosztów projektu",
+			"decideError": "Nie udało się zaktualizować wydatku",
+			"emptyDescription": "Tutaj pojawiają się wydatki zgłoszone w projektach.",
+			"emptyFiltered": "Żaden wydatek nie pasuje do tego filtra.",
+			"emptyTitle": "Brak wydatków",
+			"everyone": "Wszyscy",
+			"listLabel": "Wydatki",
+			"mine": "Moje",
+			"note": "Notatka (opcjonalnie)",
+			"noteShown": "Notatka: {{note}}",
+			"reject": "Odrzuć",
+			"rejectDescription": "Wydatek nie zostanie dodany do kosztów projektu. Osoba, która go zgłosiła, zobaczy Twoją notatkę.",
+			"rejected": "Wydatek odrzucony",
+			"rejectTitle": "Odrzucić „{{description}}”?",
+			"scope": "Czyje wydatki",
+			"statusFilter": "Filtruj według stanu",
+			"void": "Unieważnij",
+			"voidDescription": "Wiersz storna wycofuje wydatek z kosztów projektu. Pierwotny wiersz pozostaje w rejestrze.",
+			"voided": "Wydatek unieważniony. Do kosztów projektu dodano storno.",
+			"voidTitle": "Unieważnić „{{description}}”?",
+			"withdraw": "Wycofaj",
+			"withdrawn": "Wydatek wycofany"
+		},
+		"expenseStatus": {
+			"approved": "Zatwierdzony",
+			"rejected": "Odrzucony",
+			"submitted": "Oczekuje",
+			"voided": "Unieważniony",
+			"withdrawn": "Wycofany"
+		},
+		"exports": {
+			"advanceLock": "Zablokuj wyeksportowane koszty",
+			"detail": "Szczegóły (jeden wiersz na koszt)",
+			"done": "Eksport pobrany",
+			"emptyDescription": "Tutaj pojawiają się uruchomione eksporty wraz z tym, kto je uruchomił.",
+			"emptyTitle": "Brak eksportów",
+			"error": "Nie udało się wyeksportować kosztów",
+			"format": "Format",
+			"from": "Od",
+			"history": "Wcześniejsze eksporty",
+			"historyLabel": "Wcześniejsze eksporty",
+			"locked": "zablokowano do {{date}}",
+			"lockHint": "Blokada ustawia datę blokady na koniec zakresu, więc wyeksportowane koszty przestają się zmieniać.",
+			"lockHintCurrent": "Koszty są zablokowane do {{date}}. Blokada przesunie tę datę na koniec zakresu.",
+			"range": "{{from}} – {{to}}",
+			"rangeInvalid": "Koniec zakresu nie może być wcześniejszy niż jego początek.",
+			"rows_few": "{{count}} wiersze",
+			"rows_many": "{{count}} wierszy",
+			"rows_one": "{{count}} wiersz",
+			"rows_other": "{{count}} wiersza",
+			"run": "Eksportuj CSV",
+			"summary": "Podsumowanie (według dnia i rodzaju)",
+			"to": "Do",
+			"ranBy": "{{name}}, {{date}}"
+		},
+		"formerMember": "Były członek",
+		"hold": {
+			"badge": "Wstrzymany",
+			"banner": "Wstrzymany od {{date}}.",
+			"description": "We wstrzymanym projekcie nie rejestruje się nowego czasu. Wszystko inne działa dalej.",
+			"error": "Nie udało się zmienić wstrzymania",
+			"held": "Projekt wstrzymany",
+			"hold": "Wstrzymaj",
+			"isHeld": "Wstrzymany od {{date}}",
+			"notHeld": "Prace trwają",
+			"noTime": "Nie przyjmuje nowego czasu.",
+			"noTimeAfter": "Podczas wstrzymania nowe timery i czas kończący się po wstrzymaniu są odrzucane.",
+			"reasonPlaceholder": "Dlaczego prace są wstrzymywane? (opcjonalnie)",
+			"reasonShown": "Powód: {{reason}}",
+			"resume": "Wznów",
+			"resumed": "Projekt wznowiony",
+			"timeRefused": "Ten projekt jest wstrzymany, więc nie przyjmuje nowego czasu.",
+			"title": "Wstrzymanie",
+			"confirmDescription": "Dopóki projekt jest wstrzymany, nie przyjmuje nowego czasu: nie można uruchamiać liczników, a czas kończący się później niż teraz jest odrzucany. Zadania, komentarze i cała reszta działają dalej. Projekt możesz wznowić w każdej chwili.",
+			"confirmTitle": "Wstrzymać {{name}}?",
+			"reasonOptional": "Powód (opcjonalnie)"
+		},
+		"kinds": {
+			"expense": "Wydatek",
+			"labour": "Robocizna",
+			"material": "Materiał"
+		},
+		"ledger": {
+			"emptyDescription": "Tutaj pojawiają się wycenione godziny i zatwierdzone wydatki.",
+			"emptyTitle": "Brak kosztów",
+			"hint": "Wiersze nigdy nie są edytowane. Korekta dodaje storno i nowy wiersz, więc historia pozostaje kompletna.",
+			"hours": "{{hours}} h",
+			"next": "Dalej",
+			"page": "{{from}}–{{to}} z {{total}}",
+			"previous": "Wstecz",
+			"reversal": "Storno",
+			"reversed": "Stornowany",
+			"title": "Rejestr kosztów"
+		},
+		"lock": {
+			"timeRefused": "Ten dzień jest zablokowany do rozliczeń kosztów, więc jego czas nie może się zmienić."
+		},
+		"lockWarnings": {
+			"pendingExpenses_few": "{{count}} wydatki z datą {{date}} lub wcześniejszą wciąż czekają na decyzję. Po zablokowaniu można je tylko odrzucić lub wycofać.",
+			"pendingExpenses_many": "{{count}} wydatków z datą {{date}} lub wcześniejszą wciąż czeka na decyzję. Po zablokowaniu można je tylko odrzucić lub wycofać.",
+			"pendingExpenses_one": "{{count}} wydatek z datą {{date}} lub wcześniejszą wciąż czeka na decyzję. Po zablokowaniu można go tylko odrzucić lub wycofać.",
+			"pendingExpenses_other": "{{count}} wydatku z datą {{date}} lub wcześniejszą wciąż czeka na decyzję. Po zablokowaniu można je tylko odrzucić lub wycofać.",
+			"runningTimers_few": "{{count}} timery uruchomione {{date}} lub wcześniej nadal działają. Po ich zatrzymaniu czas zostanie zachowany, ale nie wyceniony.",
+			"runningTimers_many": "{{count}} timerów uruchomionych {{date}} lub wcześniej nadal działa. Po ich zatrzymaniu czas zostanie zachowany, ale nie wyceniony.",
+			"runningTimers_one": "{{count}} timer uruchomiony {{date}} lub wcześniej nadal działa. Po jego zatrzymaniu czas zostanie zachowany, ale nie wyceniony.",
+			"runningTimers_other": "{{count}} timera uruchomionego {{date}} lub wcześniej nadal działa. Po zatrzymaniu czas zostanie zachowany, ale nie wyceniony."
+		},
+		"noAccess": {
+			"description": "Twoja rola nie obejmuje kosztów. Jeśli ich potrzebujesz, poproś administratora obszaru roboczego.",
+			"title": "Brak dostępu do kosztów"
+		},
+		"project": {
+			"actual": "Rzeczywiste",
+			"back": "Wróć do kosztów",
+			"billable": "Rozliczalne",
+			"budget": "Budżet",
+			"byKind": "Według rodzaju",
+			"byMonth": "Według miesiąca",
+			"byPerson": "Według osoby",
+			"byTask": "Według zadania",
+			"hours": "Godziny",
+			"kind": "Rodzaj",
+			"month": "Miesiąc",
+			"noTask": "Bez zadania",
+			"nothingYet": "Jeszcze nic.",
+			"overview": "Budżet i wykonanie",
+			"person": "Osoba",
+			"task": "Zadanie",
+			"title": "Koszty: {{name}}",
+			"unavailableDescription": "Ten projekt nie istnieje lub nie możesz zobaczyć jego kosztów.",
+			"unavailableTitle": "Projekt niedostępny",
+			"unpriced": "{{hours}} godz. zarejestrowanego czasu nie ma kosztu: zarejestrowano go przy wyłączonej aplikacji Koszty, bez obowiązującej stawki lub zatrzymano w zablokowanym dniu.",
+			"hiddenTask": "Zadanie w projekcie, którego nie widzisz",
+			"hoursOfBudget": "{{hours}} h z {{budget}} h",
+			"priceTime": "Wyceń ten czas",
+			"priceTimeDone": "Czas wyceniony",
+			"priceTimeError": "Nie udało się wycenić czasu. Spróbuj ponownie.",
+			"priceTimeNone": "Nie można było wycenić żadnego czasu. Dodaj stawkę obejmującą te dni lub cofnij datę blokady."
+		},
+		"projects": {
+			"actual": "Rzeczywiste",
+			"billable": "Rozliczalne",
+			"budget": "Budżet",
+			"caption": "Projekty z budżetem i kosztem rzeczywistym",
+			"emptyDescription": "Tutaj pojawiają się widoczne dla Ciebie projekty wraz z kosztami.",
+			"emptyTitle": "Brak projektów",
+			"project": "Projekt",
+			"used": "Wykorzystanie"
+		},
+		"rateForm": {
+			"add": "Dodaj stawkę",
+			"added": "Stawka dodana",
+			"addTitle": "Dodaj stawkę",
+			"amount": "Za godzinę ({{currency}})",
+			"amountInvalid": "Wpisz kwotę godzinową, np. 45,00.",
+			"appliesTo": "Dotyczy",
+			"choose": "Wybierz…",
+			"description": "Stawka godzinowa obowiązująca od daty początkowej. Gdy się zmienia, dodaj nową stawkę; wcześniejsza praca zachowuje stawkę ze swojego dnia.",
+			"editTitle": "Edytuj stawkę",
+			"endBeforeStart": "Koniec nie może być wcześniejszy niż początek.",
+			"error": "Nie udało się zapisać stawki",
+			"from": "Od",
+			"kind": "Stawka",
+			"note": "Notatka (opcjonalnie)",
+			"person": "Osoba",
+			"role": "Rola",
+			"save": "Zapisz",
+			"saved": "Stawka zapisana",
+			"subjectRequired": "Wybierz, kogo dotyczy stawka.",
+			"to": "Do (opcjonalnie)",
+			"usedHint": "Ta stawka wyceniła już pracę, więc jej kwota i początek pozostają bez zmian. Możesz ustawić datę końcową: wtedy zastąpi ją nowsza stawka."
+		},
+		"rateKinds": {
+			"bill": "Stawka rozliczeniowa",
+			"labour": "Stawka kosztowa",
+			"machine": "Stawka maszynowa",
+			"overhead": "Stawka narzutu"
+		},
+		"rates": {
+			"add": "Dodaj stawkę",
+			"delete": "Usuń stawkę dla {{name}}",
+			"deleted": "Stawka usunięta",
+			"deleteDescription": "Usunąć można tylko stawki, które nie wyceniły jeszcze żadnej pracy.",
+			"deleteError": "Nie udało się usunąć stawki",
+			"deleteTitle": "Usunąć tę stawkę?",
+			"edit": "Edytuj stawkę dla {{name}}",
+			"emptyDescription": "Dodaj stawkę domyślną obszaru roboczego albo stawkę dla roli lub osoby. Od tej chwili zarejestrowany czas będzie wyceniany.",
+			"emptyTitle": "Brak stawek",
+			"from": "Od {{from}}",
+			"listLabel": "Stawki",
+			"perHour": "{{amount}} / h",
+			"precedence": "Czas jest wyceniany według stawki obowiązującej w dniu wykonania pracy: stawki osoby, w przeciwnym razie jej roli, a w ostateczności stawki domyślnej obszaru roboczego.",
+			"range": "{{from}} – {{to}}",
+			"subject": "{{type}}: {{name}}",
+			"used": "W użyciu"
+		},
+		"rateSubjects": {
+			"default": "Domyślna obszaru roboczego",
+			"member": "Osoba",
+			"role": "Rola",
+			"workCenter": "Gniazdo robocze"
+		},
+		"settings": {
+			"currency": "Waluta",
+			"currencyHint": "Trzyliterowy kod, np. PLN lub EUR. Po zarejestrowaniu kosztu nie można go zmienić.",
+			"currencyLocked": "Koszty są zarejestrowane w tej walucie, więc nie można jej zmienić.",
+			"defaultBillable": "Nowy czas jest rozliczalny",
+			"defaultBillableHint": "Nadal można to zmienić przy każdym wpisie.",
+			"description": "Waluta, w której prowadzone są koszty, to, czy nowy czas jest rozliczalny, oraz data blokady.",
+			"lockClear": "Wyczyść",
+			"lockCleared": "Data blokady wyczyszczona",
+			"lockDate": "Data blokady",
+			"lockDateCurrent": "Koszty z datą do {{date}} są zablokowane.",
+			"lockDateHint": "Czasu i wydatków z datą blokady lub wcześniejszą nie można już zmieniać. Timery nadal można zatrzymać.",
+			"lockDateNone": "Brak daty blokady: koszty z każdego dnia mogą się zmieniać.",
+			"lockPreview_few": "{{count}} wiersze kosztów do {{date}} zostaną zablokowane.",
+			"lockPreview_many": "{{count}} wierszy kosztów do {{date}} zostanie zablokowanych.",
+			"lockPreview_one": "{{count}} wiersz kosztów do {{date}} zostanie zablokowany.",
+			"lockPreview_other": "{{count}} wiersza kosztów do {{date}} zostanie zablokowane.",
+			"lockSave": "Ustaw datę blokady",
+			"lockSaved": "Koszty zablokowane do {{date}}",
+			"save": "Zapisz",
+			"saved": "Ustawienia kosztów zapisane",
+			"saveError": "Nie udało się zapisać ustawień kosztów",
+			"title": "Koszty",
+			"turnOnFirst": "Włącz aplikację Koszty, aby zmienić jej ustawienia."
+		},
+		"states": {
+			"loadError": "Nie udało się tego załadować.",
+			"loading": "Ładowanie kosztów",
+			"loadingShort": "…",
+			"retry": "Spróbuj ponownie"
+		},
+		"tabs": {
+			"expenses": "Wydatki",
+			"exports": "Eksporty",
+			"projects": "Projekty",
+			"rates": "Stawki",
+			"label": "Sekcje kosztów",
+			"settings": "Ustawienia"
+		},
+		"task": {
+			"aria": "Koszt: {{total}}",
+			"hours": "Godziny",
+			"label": "Koszt",
+			"ownAndSubtasks_few": "{{own}} w tym zadaniu, reszta w {{count}} podzadaniach.",
+			"ownAndSubtasks_many": "{{own}} w tym zadaniu, reszta w {{count}} podzadaniach.",
+			"ownAndSubtasks_one": "{{own}} w tym zadaniu, reszta w {{count}} podzadaniu.",
+			"ownAndSubtasks_other": "{{own}} w tym zadaniu, reszta w {{count}} podzadania.",
+			"unavailable": "Niedostępne"
+		},
+		"title": "Koszty"
+	},
+	"floorOperators": {
+		"actions": {
+			"deactivate": "Dezaktywuj",
+			"edit": "Edytuj",
+			"newPin": "Nowy PIN",
+			"newPinFor": "Nadaj nowy PIN: {{name}}",
+			"reactivate": "Aktywuj ponownie",
+			"remove": "Usuń"
+		},
+		"dialog": {
+			"add": "Dodaj operatora",
+			"addDescription": "Otrzyma PIN do urządzeń współdzielonych tego obszaru roboczego. Bez adresu e-mail, hasła ani innego logowania.",
+			"addTitle": "Dodaj operatora hali",
+			"badge": "Kod identyfikatora (opcjonalnie)",
+			"badgeHint": "Zeskanowanie identyfikatora wybiera operatora na ekranie blokady. PIN nadal jest wymagany.",
+			"badgePlaceholder": "Zeskanuj lub wpisz kod identyfikatora",
+			"badgeReplacePlaceholder": "Zeskanuj lub wpisz nowy kod identyfikatora",
+			"badgeTaken": "Ktoś w tym obszarze roboczym ma już ten identyfikator.",
+			"editDescription": "Zmień imię, rolę lub identyfikator. PIN pozostaje bez zmian.",
+			"editTitle": "Edytuj operatora hali",
+			"forgetBadge": "Zapomnij identyfikator",
+			"name": "Imię i nazwisko",
+			"namePlaceholder": "Nazwa wyświetlana na ekranie blokady",
+			"nameTaken": "Ktoś w tym obszarze roboczym ma już tę nazwę.",
+			"role": "Rola",
+			"roleHint": "Urządzenie współdzielone ogranicza każdą rolę do rutynowej pracy. Operatorzy nie mogą być właścicielami ani administratorami.",
+			"save": "Zapisz"
+		},
+		"list": {
+			"add": "Dodaj operatora",
+			"added": "Dodano {{date}}",
+			"badgeSet": "Identyfikator ustawiony",
+			"description": "Osoby bez adresu e-mail, które pracują wyłącznie na urządzeniach współdzielonych tego obszaru roboczego. Odblokowują urządzenie PIN-em, który im przekażesz, i nie mogą zalogować się nigdzie indziej.",
+			"emptyDescription": "Dodaj osoby, które nie mają adresu e-mail. Otrzymają PIN do urządzeń współdzielonych i nic więcej.",
+			"emptyTitle": "Brak operatorów hali",
+			"loadError": "Nie udało się załadować operatorów hali.",
+			"noBadge": "Brak identyfikatora",
+			"offNote": "Urządzenia współdzielone są wyłączone, więc operatorzy nie mogą niczego odblokować, dopóki ich nie włączysz.",
+			"title": "Operatorzy hali"
+		},
+		"pin": {
+			"description": "PIN dla: {{name}}.",
+			"done": "Gotowe",
+			"label": "PIN",
+			"step1": "Przekaż PIN operatorowi osobiście.",
+			"step2": "Na urządzeniu współdzielonym operator wybiera swoje imię lub skanuje identyfikator, a następnie wpisuje PIN.",
+			"title": "PIN operatora",
+			"warning": "PIN jest wyświetlany tylko ten jeden raz. Jeśli zostanie zgubiony, nadaj operatorowi nowy."
+		},
+		"pinConfirm": {
+			"confirm": "Utwórz nowy PIN",
+			"description": "Stary PIN przestanie działać, a każde urządzenie, na którym operator jest odblokowany, zostanie zablokowane.",
+			"title": "Nadać nowy PIN: {{name}}?"
+		},
+		"removeConfirm": {
+			"confirm": "Usuń operatora",
+			"description": "Operator opuści obszar roboczy, a każde urządzenie, na którym jest odblokowany, zostanie zablokowane. Jego zadania, komentarze i czas zachowają jego nazwę. Tego nie można cofnąć.",
+			"title": "Usunąć: {{name}}?"
+		},
+		"status": {
+			"active": "Aktywny",
+			"deactivated": "Dezaktywowany"
+		},
+		"toast": {
+			"deactivated": "Operator dezaktywowany",
+			"error": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+			"reactivated": "Operator ponownie aktywowany",
+			"removed": "Operator usunięty",
+			"saved": "Operator zapisany"
+		}
+	},
+	"maintenance": {
+		"actions": {
+			"raise": "Utwórz zlecenie",
+			"report": "Zgłoś problem",
+			"scoreboard": "Tablica wyników"
+		},
+		"common": {
+			"cancel": "Anuluj",
+			"delete": "Usuń",
+			"edit": "Edytuj",
+			"errorTitle": "Nie udało się tego załadować",
+			"hours_few": "{{count}} h",
+			"hours_many": "{{count}} h",
+			"hours_one": "{{count}} h",
+			"hours_other": "{{count}} h",
+			"hoursMinutes": "{{hours}} h {{minutes}} min",
+			"loading": "Ładowanie danych utrzymania ruchu",
+			"minutes_few": "{{count}} min",
+			"minutes_many": "{{count}} min",
+			"minutes_one": "{{count}} min",
+			"minutes_other": "{{count}} min",
+			"no": "Nie",
+			"noAccess": "Nie masz dostępu do utrzymania ruchu w tym obszarze roboczym. Poproś administratora o dostęp.",
+			"none": "Brak",
+			"retry": "Spróbuj ponownie",
+			"save": "Zapisz",
+			"yes": "Tak",
+			"actionsFor": "Działania dla: {{name}}",
+			"activate": "Aktywuj",
+			"clearFilters": "Wyczyść filtry",
+			"deactivate": "Dezaktywuj",
+			"deleteTitle": "Usunąć {{name}}?",
+			"noAccessTitle": "Brak dostępu do utrzymania ruchu"
+		},
+		"detail": {
+			"actualEnd": "Rzeczywisty koniec",
+			"actualFailureMode": "Rzeczywisty rodzaj awarii",
+			"actualStart": "Rzeczywisty początek",
+			"alsoDown": "Zatrzymuje również",
+			"asset": "Zasób",
+			"assignee": "Osoba przypisana",
+			"backToOrders": "Zlecenia",
+			"backToPlans": "Plany zapobiegawcze",
+			"backToWorkCenters": "Gniazda robocze",
+			"closedHint": "To zlecenie jest zamknięte. Do czasu ponownego otwarcia jego zadania można zmieniać tylko rzeczywiste czasy i rodzaj awarii.",
+			"delete": "Usuń zlecenie",
+			"deleted": "Zlecenie {{number}} usunięte",
+			"deleteDescription": "Szczegóły utrzymania ruchu zostaną usunięte. Zadanie pozostanie w swoim projekcie; usuń je tam, jeśli praca również jest nieaktualna. Gniazda robocze zatrzymane przez to zlecenie wrócą do pracy.",
+			"deleteError": "Nie udało się usunąć zlecenia. Spróbuj ponownie.",
+			"deleteTitle": "Usunąć zlecenie {{number}}?",
+			"edit": "Edytuj",
+			"editActuals": "Edytuj dane rzeczywiste",
+			"editActualsTitle": "Edytuj rzeczywiste czasy",
+			"editDescription": "Tytuł, osoba przypisana, termin i stan są przechowywane w zadaniu zlecenia.",
+			"editTitle": "Edytuj zlecenie",
+			"fromPlan": "Z planu zapobiegawczego, termin {{date}}",
+			"impact": "Wpływ",
+			"openTask": "Otwórz zadanie",
+			"orderMissingDescription": "Mogło zostać usunięte lub znajduje się w projekcie, którego nie widzisz.",
+			"orderMissingTitle": "Nie znaleziono zlecenia",
+			"planMissingDescription": "Mógł zostać usunięty lub znajduje się w projekcie, którego nie widzisz.",
+			"planMissingTitle": "Nie znaleziono planu",
+			"plannedEnd": "Planowany koniec",
+			"plannedStart": "Planowany początek",
+			"saved": "Zlecenie zapisane",
+			"saveError": "Nie udało się zapisać zlecenia. Spróbuj ponownie.",
+			"severity": "Istotność",
+			"source": "Źródło",
+			"status": "Stan",
+			"suspectedFailureMode": "Podejrzewany rodzaj awarii",
+			"workCenter": "Gniazdo robocze",
+			"workCenterMissingDescription": "Mogło zostać usunięte.",
+			"workCenterMissingTitle": "Nie znaleziono gniazda roboczego",
+			"column": "Kolumna",
+			"dueDate": "Termin",
+			"failure": "Awaria",
+			"movedTo": "Przeniesiono do: {{column}}",
+			"progress": "Postęp",
+			"properties": "Właściwości",
+			"statusError": "Nie udało się zmienić stanu. Spróbuj ponownie.",
+			"statusLoadError": "Nie udało się wczytać stanów zlecenia.",
+			"steps": {
+				"cancel": "Anuluj zlecenie",
+				"complete": "Oznacz jako wykonane",
+				"reopen": "Otwórz ponownie",
+				"start": "Rozpocznij pracę"
+			},
+			"times": "Czasy",
+			"description": "Opis",
+			"setDate": "Ustaw datę",
+			"task": "Zadanie"
+		},
+		"failureModes": {
+			"add": "Dodaj",
+			"deleted": "Usunięto: {{name}}",
+			"deleteError": "Nie udało się usunąć rodzaju awarii. Spróbuj ponownie.",
+			"emptyDescription": "Rodzaje awarii zapisują, dlaczego coś się zepsuło, aby wskaźniki KPI mogły pokazać, co psuje się najczęściej.",
+			"emptyTitle": "Brak rodzajów awarii",
+			"inactive": "Nieaktywny",
+			"newLabel": "Nowy rodzaj awarii",
+			"placeholder": "Na przykład: zużyte łożysko",
+			"saveError": "Nie udało się zapisać rodzaju awarii. Spróbuj ponownie.",
+			"type": "Typ",
+			"deleteDescription": "Usunąć można tylko rodzaj awarii, którego nie zapisano w żadnym zleceniu. Używany rodzaj pozostaje — zamiast tego go dezaktywuj."
+		},
+		"failureModeType": {
+			"maintenance": "Utrzymanie ruchu",
+			"operations": "Eksploatacja",
+			"other": "Inne",
+			"quality": "Jakość"
+		},
+		"frequency": {
+			"daily": "Codziennie",
+			"monthly": "Co miesiąc",
+			"quarterly": "Co kwartał",
+			"weekly": "Co tydzień",
+			"yearly": "Co rok"
+		},
+		"impact": {
+			"down": "Postój",
+			"impact": "Praca z ograniczeniami",
+			"none": "Bez wpływu",
+			"planned": "Planowany postój"
+		},
+		"import": {
+			"check": "Sprawdź plik",
+			"description": "Najpierw sprawdź plik; nic nie zostanie zapisane przed importem. Wiersze są dopasowywane do istniejących gniazd roboczych według nazwy; importowane są wszystkie wiersze albo żaden.",
+			"done": "Zaimportowano: {{created}} nowych, {{updated}} zaktualizowanych",
+			"error": "Nie udało się odczytać pliku. Spróbuj ponownie.",
+			"file": "Plik CSV",
+			"preview": "Gotowe: {{created}} nowych, {{updated}} zaktualizowanych.",
+			"problems": "Popraw te wiersze i sprawdź ponownie:",
+			"row": "Wiersz {{row}}: {{message}}",
+			"run": "Importuj",
+			"title": "Importuj gniazda robocze",
+			"tooBig": "Plik jest większy niż 1 MB.",
+			"columns": "Kolumny: {{columns}}. Kilka procesów oddziel znakiem |.",
+			"ignoredColumns": "Te kolumny niczemu nie odpowiadają i nie zostaną zaimportowane: {{columns}}.",
+			"ignoredTitle": "Niektóre kolumny zostaną pominięte"
+		},
+		"kpis": {
+			"downNow": "Gniazda robocze w postoju",
+			"dueSoon": "Termin w tym tygodniu",
+			"dueToday": "Termin dzisiaj",
+			"failureModes": "Rodzaje awarii",
+			"failures": "Awarie",
+			"footnote": "Postój to czas, przez który zlecenie oznaczone jako Postój wstrzymywało pracę gniazda roboczego; nakładające się zlecenia są liczone raz. Czas naprawy liczy się od rozpoczęcia pracy (lub zgłoszenia zlecenia) do jej ukończenia. Średni czas między awariami wymaga danych o godzinach produkcji i nie jest jeszcze pokazywany.",
+			"from": "Od",
+			"mttr": "Średni czas naprawy",
+			"noFailureModes": "W tym okresie nie zarejestrowano rodzajów awarii.",
+			"noFailures": "Brak awarii w tym okresie.",
+			"openOrders": "Otwarte zlecenia",
+			"overdue": "Po terminie",
+			"period": "{{from}} – {{to}}",
+			"periodColumn": "Okres",
+			"previous": "Wcześniej: {{value}}",
+			"repairs": "Naprawy",
+			"to": "Do",
+			"trend": "Awarie w czasie",
+			"worstAssets": "Najwięcej awarii według zasobu",
+			"worstWorkCenters": "Najwięcej awarii według gniazda roboczego",
+			"allWorkCenters": "Wszystkie gniazda robocze",
+			"downtime": "Postój",
+			"noDowntime": "Brak postojów w tym okresie.",
+			"worstDowntime": "Najdłuższy postój według gniazda roboczego"
+		},
+		"orderForm": {
+			"asset": "Zasób",
+			"chooseProject": "Wybierz projekt",
+			"description": "Tworzy zadanie w wybranym projekcie wraz ze szczegółami utrzymania ruchu.",
+			"details": "Szczegóły",
+			"downNeedsTarget": "Wybierz gniazdo robocze lub zasób w postoju.",
+			"impact": "Wpływ",
+			"pickProject": "Wybierz projekt, do którego trafi zlecenie.",
+			"priority": "Priorytet",
+			"priorityAuto": "Automatyczny (pilny przy postoju)",
+			"project": "Projekt",
+			"raised": "Utworzono zlecenie {{number}}",
+			"saveError": "Nie udało się utworzyć zlecenia. Spróbuj ponownie.",
+			"submit": "Utwórz zlecenie",
+			"suspectedFailureMode": "Podejrzewany rodzaj awarii",
+			"title": "Utwórz zlecenie utrzymania ruchu",
+			"what": "Co się stało?",
+			"whatPlaceholder": "Na przykład: wyciek hydrauliczny na prasie",
+			"workCenter": "Gniazdo robocze"
+		},
+		"orders": {
+			"anySource": "Dowolne źródło",
+			"emptyDescription": "Utwórz zlecenie, gdy coś wymaga naprawy, albo pozwól, by tworzył je plan zapobiegawczy.",
+			"emptyTitle": "Brak otwartych zleceń",
+			"filterActive": "Aktywne",
+			"filterAll": "Wszystkie",
+			"filterClosed": "Zamknięte",
+			"fromFloor": "Z hali",
+			"noMatchDescription": "Spróbuj innego wyszukiwania lub filtra.",
+			"noMatchTitle": "Brak pasujących zleceń",
+			"search": "Szukaj zleceń",
+			"sourceFilter": "Źródło",
+			"statusFilter": "Stan",
+			"truncated": "Wyświetlane są tylko najnowsze zlecenia. Zawęź wyszukiwanie, aby zobaczyć starsze.",
+			"unassigned": "Nieprzypisane",
+			"mine": "Przypisane do mnie",
+			"overdue": "Po terminie"
+		},
+		"permissions": {
+			"maintenance": "Utrzymanie ruchu",
+			"workCenter": "Utrzymanie ruchu: gniazda robocze"
+		},
+		"planForm": {
+			"addTitle": "Dodaj plan zapobiegawczy",
+			"assignee": "Osoba przypisana",
+			"checklist": "Lista kontrolna inspekcji",
+			"created": "Plan utworzony",
+			"description": "Tworzy jedno zlecenie na każdy termin w wybranym projekcie, nigdy dwa razy dla tej samej daty.",
+			"editTitle": "Edytuj plan zapobiegawczy",
+			"estimatedMinutes": "Szacowane minuty",
+			"frequency": "Powtarza się",
+			"interval": "Co",
+			"leadDays": "Dni wyprzedzenia",
+			"name": "Nazwa",
+			"namePlaceholder": "Na przykład: nasmaruj łożyska prasy",
+			"offlineNeedsDuration": "Dodaj szacowane minuty, aby wyłączyć gniazdo robocze z pracy.",
+			"parts": "Części",
+			"partsPlaceholder": "Jedna część w wierszu",
+			"pickProject": "Wybierz projekt, do którego trafią zlecenia.",
+			"procedure": "Procedura",
+			"project": "Projekt",
+			"saved": "Plan zapisany",
+			"saveError": "Nie udało się zapisać planu. Spróbuj ponownie.",
+			"skipNonWorkingDays": "Przesuwaj z dni wolnych od pracy",
+			"startDate": "Pierwszy termin",
+			"startHint": "Pozostaw pierwszy termin pusty, aby zacząć jeden interwał od dziś. Dni wyprzedzenia tworzą zlecenie o tyle dni wcześniej.",
+			"takesOffline": "Wyłącza gniazdo robocze z pracy",
+			"weekdays": "W te dni",
+			"nextDueDate": "Następny termin",
+			"nextDueHint": "Zmiana przesuwa harmonogram; kolejne daty liczone są od niej."
+		},
+		"plans": {
+			"activeFilter": "Pokaż",
+			"add": "Dodaj plan",
+			"deleted": "Usunięto: {{name}}",
+			"deleteDescription": "Plan przestanie tworzyć zlecenia. Zlecenia już utworzone pozostaną.",
+			"deleteError": "Nie udało się usunąć planu. Spróbuj ponownie.",
+			"deleteTitle": "Usunąć {{name}}?",
+			"emptyDescription": "Plan tworzy zlecenie utrzymania ruchu według harmonogramu, raz na każdy termin, dzięki czemu rutynowa obsługa nigdy nie zostanie pominięta.",
+			"emptyTitle": "Brak planów zapobiegawczych",
+			"everyDays_few": "Co {{count}} dni",
+			"everyDays_many": "Co {{count}} dni",
+			"everyDays_one": "Co {{count}} dzień",
+			"everyDays_other": "Co {{count}} dnia",
+			"everyMonths_few": "Co {{count}} miesiące",
+			"everyMonths_many": "Co {{count}} miesięcy",
+			"everyMonths_one": "Co {{count}} miesiąc",
+			"everyMonths_other": "Co {{count}} miesiąca",
+			"everyQuarters_few": "Co {{count}} kwartały",
+			"everyQuarters_many": "Co {{count}} kwartałów",
+			"everyQuarters_one": "Co {{count}} kwartał",
+			"everyQuarters_other": "Co {{count}} kwartału",
+			"everyWeeks_few": "Co {{count}} tygodnie",
+			"everyWeeks_many": "Co {{count}} tygodni",
+			"everyWeeks_one": "Co {{count}} tydzień",
+			"everyWeeks_other": "Co {{count}} tygodnia",
+			"everyYears_few": "Co {{count}} lata",
+			"everyYears_many": "Co {{count}} lat",
+			"everyYears_one": "Co {{count}} rok",
+			"everyYears_other": "Co {{count}} roku",
+			"filterActive": "Aktywne",
+			"filterPaused": "Wstrzymane",
+			"generated_few": "Utworzono {{count}} zlecenia",
+			"generated_many": "Utworzono {{count}} zleceń",
+			"generated_one": "Utworzono {{count}} zlecenie",
+			"generated_other": "Utworzono {{count}} zlecenia",
+			"generateError": "Nie udało się utworzyć zleceń. Spróbuj ponownie.",
+			"generateNow": "Utwórz wymagalne zlecenia teraz",
+			"next": "Następny termin zlecenia",
+			"nextDue": "Następne: {{date}}",
+			"noOrdersYet": "Brak zleceń.",
+			"noProject": "Brak projektu",
+			"nothingDue": "Nic jeszcze nie jest wymagalne",
+			"pause": "Wstrzymaj",
+			"paused": "Wstrzymany",
+			"pausedToast": "Plan wstrzymany",
+			"recentOrders": "Zlecenia z tego planu",
+			"resume": "Wznów",
+			"resumed": "Plan wznowiony. Wystąpienia pominięte podczas wstrzymania nie zostaną utworzone.",
+			"dueOn": "Termin: {{date}}",
+			"filterAllPlans": "Wszystkie plany",
+			"noMatchTitle": "Brak pasujących planów",
+			"noProcedure": "Nie opisano jeszcze procedury.",
+			"search": "Szukaj planów"
+		},
+		"priority": {
+			"high": "Wysoki",
+			"low": "Niski",
+			"medium": "Średni",
+			"none": "Brak priorytetu",
+			"urgent": "Pilny"
+		},
+		"processes": {
+			"add": "Dodaj proces",
+			"addTitle": "Dodaj proces",
+			"bySupplier": "Przez dostawcę",
+			"deleted": "Usunięto: {{name}}",
+			"deleteError": "Nie udało się usunąć procesu. Spróbuj ponownie.",
+			"editTitle": "Edytuj proces",
+			"emptyDescription": "Procesy opisują rodzaje pracy, które mogą wykonywać Twoje gniazda robocze.",
+			"emptyTitle": "Brak procesów",
+			"formDescription": "Rodzaj pracy i gniazda robocze, które mogą ją wykonywać.",
+			"inactive": "Nieaktywny",
+			"name": "Nazwa",
+			"noWorkCenters": "Brak aktywnych gniazd roboczych.",
+			"outsideHint": "Procesy zewnętrzne wykonuje dostawca i nie są realizowane w żadnym gnieździe roboczym.",
+			"saved": "Proces zapisany",
+			"saveError": "Nie udało się zapisać procesu. Spróbuj ponownie.",
+			"type": "Typ",
+			"workCenterCount_few": "{{count}} gniazda robocze",
+			"workCenterCount_many": "{{count}} gniazd roboczych",
+			"workCenterCount_one": "{{count}} gniazdo robocze",
+			"workCenterCount_other": "{{count}} gniazda roboczego",
+			"workCenters": "Gniazda robocze, które go wykonują",
+			"deleteDescription": "Gniazda robocze, które go realizują, stracą go ze swojej listy. Tej operacji nie można cofnąć."
+		},
+		"processType": {
+			"assembly": "Montaż",
+			"inspection": "Inspekcja",
+			"outside": "Zewnętrzny (dostawca)",
+			"process": "Proces"
+		},
+		"request": {
+			"another": "Zgłoś kolejny",
+			"downNo": "Nie, nadal pracuje",
+			"downYes": "Tak, stoi",
+			"error": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
+			"isDown": "Czy się zatrzymało?",
+			"noAccessDescription": "Poproś administratora o uprawnienie do tworzenia zleceń utrzymania ruchu.",
+			"noAccessTitle": "Nie możesz tutaj zgłaszać problemów",
+			"offDescription": "Administrator może je włączyć, wybierając projekt w ustawieniach utrzymania ruchu.",
+			"offTitle": "Zgłoszenia z hali są wyłączone",
+			"send": "Wyślij zgłoszenie",
+			"sentDescription": "Dział utrzymania ruchu otrzymał Twoje zgłoszenie.",
+			"sentDown": "Dział utrzymania ruchu otrzymał Twoje zgłoszenie, a gniazdo robocze jest oznaczone jako w postoju.",
+			"sentTitle": "Zgłoszono jako {{number}}",
+			"title": "Zgłoś problem",
+			"view": "Zobacz zlecenie",
+			"what": "Co się stało?",
+			"where": "Gdzie?",
+			"intro": "Opisz służbom utrzymania ruchu, co jest nie tak. Zobaczą to od razu.",
+			"optional": "Dodatkowe szczegóły"
+		},
+		"scoreboard": {
+			"alert": "Wymaga uwagi",
+			"downSince": "Postój od {{time}}",
+			"emptyDescription": "Dodaj aktywne gniazda robocze, aby je tutaj zobaczyć.",
+			"emptyTitle": "Brak gniazd roboczych do wyświetlenia",
+			"good": "Zgodnie z planem",
+			"lastDone": "Ostatnio wykonane: {{number}}, {{time}}, {{name}}",
+			"nothingDone": "Nic jeszcze nie ukończono",
+			"title": "Tablica wyników utrzymania ruchu",
+			"unplanned": "Awarie, 30 dni",
+			"updated": "Zaktualizowano {{time}}",
+			"exitFullScreen": "Zamknij pełny ekran",
+			"fullScreen": "Pełny ekran",
+			"lastDoneNoName": "Ostatnio wykonane: {{number}}, {{time}}"
+		},
+		"settings": {
+			"requestProject": "Projekt dla zgłoszeń z hali",
+			"requestProjectHint": "Problemy zgłoszone z hali stają się zleceniami w tym projekcie. Wybierz „Brak”, aby wyłączyć zgłoszenia z hali.",
+			"requestsOff": "Zgłoszenia z hali są wyłączone",
+			"requestsOffOption": "Brak (zgłoszenia z hali wyłączone)",
+			"requestsOn": "Zgłoszenia z hali trafiają do tego projektu",
+			"saveError": "Nie udało się zapisać ustawień. Spróbuj ponownie.",
+			"floorLinkHint": "Udostępnij tę stronę osobom na hali:",
+			"floorReports": "Zgłoszenia z hali",
+			"floorReportsOff": "Wyłączone",
+			"floorReportsOn": "Włączone"
+		},
+		"severity": {
+			"oem_required": "Wymaga producenta",
+			"operator_performed": "Operator może naprawić",
+			"preventive": "Zapobiegawcze",
+			"support_required": "Wymaga utrzymania ruchu"
+		},
+		"source": {
+			"quality": "Z działu jakości",
+			"reactive": "Awaryjne",
+			"scheduled": "Zapobiegawcze"
+		},
+		"status": {
+			"assigned": "Przypisane",
+			"cancelled": "Anulowane",
+			"completed": "Ukończone",
+			"in_progress": "W toku",
+			"open": "Otwarte"
+		},
+		"summary": {
+			"mttr": "Średni czas naprawy (90 dni)",
+			"next": "Następne zlecenie zapobiegawcze",
+			"noOpenOrders": "Brak otwartych zleceń.",
+			"openOrders": "Otwarte zlecenia",
+			"loadError": "Nie udało się wczytać danych utrzymania ruchu dla tego zasobu.",
+			"title": "Utrzymanie ruchu",
+			"closedOrders": "Ostatnio zamknięte zlecenia",
+			"downtime": "Postój (90 dni)"
+		},
+		"tabs": {
+			"failureModes": "Rodzaje awarii",
+			"kpis": "Wskaźniki KPI",
+			"orders": "Zlecenia",
+			"plans": "Plany zapobiegawcze",
+			"processes": "Procesy",
+			"settings": "Ustawienia",
+			"workCenters": "Gniazda robocze",
+			"label": "Sekcje utrzymania ruchu"
+		},
+		"timeUnit": {
+			"hours": "Godziny",
+			"minutes": "Minuty"
+		},
+		"title": "Utrzymanie ruchu",
+		"workCenters": {
+			"activated": "{{name}} jest ponownie aktywne",
+			"activeFilter": "Pokaż",
+			"add": "Dodaj gniazdo robocze",
+			"added": "Gniazdo robocze dodane",
+			"addTitle": "Dodaj gniazdo robocze",
+			"alwaysOn": "Pracuje całą dobę",
+			"alwaysOnBadge": "Całodobowo",
+			"deactivated": "Dezaktywowano: {{name}}",
+			"deleted": "Usunięto: {{name}}",
+			"deleteError": "Nie udało się usunąć gniazda roboczego. Spróbuj ponownie.",
+			"department": "Dział",
+			"down": "Postój",
+			"editTitle": "Edytuj gniazdo robocze",
+			"emptyDescription": "Dodaj maszyny i komórki, w których wykonywana jest praca, lub zaimportuj je z pliku CSV.",
+			"emptyTitle": "Brak gniazd roboczych",
+			"export": "Eksportuj CSV",
+			"exportError": "Nie udało się wyeksportować gniazd roboczych. Spróbuj ponownie.",
+			"filterActive": "Aktywne",
+			"filterAll": "Wszystkie",
+			"filterInactive": "Nieaktywne",
+			"formDescription": "Miejsce wykonywania pracy: maszyna, komórka lub linia. Stawki są przechowywane w aplikacji Koszty.",
+			"import": "Importuj CSV",
+			"inactive": "Nieaktywne",
+			"inUse": "{{name}} jest nadal w użyciu",
+			"inUseDescription": "Używane przez: {{references}}. Zamiast tego je dezaktywuj.",
+			"machine": "Maszyna (zasób)",
+			"machineHint": "Zasób, który obejmuje to gniazdo robocze. Jedno gniazdo robocze na zasób.",
+			"name": "Nazwa",
+			"noMatchDescription": "Spróbuj innego wyszukiwania lub filtra.",
+			"noMatchTitle": "Brak pasujących gniazd roboczych",
+			"noProcesses": "Brak procesów. Dodaj je na karcie Procesy.",
+			"notes": "Notatki",
+			"processes": "Procesy, które może wykonywać",
+			"refOrders_few": "{{count}} zlecenia",
+			"refOrders_many": "{{count}} zleceń",
+			"refOrders_one": "{{count}} zlecenie",
+			"refOrders_other": "{{count}} zlecenia",
+			"refPlans_few": "{{count}} plany",
+			"refPlans_many": "{{count}} planów",
+			"refPlans_one": "{{count}} plan",
+			"refPlans_other": "{{count}} planu",
+			"refProcesses_few": "{{count}} procesy",
+			"refProcesses_many": "{{count}} procesów",
+			"refProcesses_one": "{{count}} proces",
+			"refProcesses_other": "{{count}} procesu",
+			"saved": "Gniazdo robocze zapisane",
+			"saveError": "Nie udało się zapisać gniazda roboczego. Spróbuj ponownie.",
+			"search": "Szukaj gniazd roboczych",
+			"timeUnit": "Domyślna jednostka czasu",
+			"up": "Pracuje",
+			"deleteDescription": "Usunąć można tylko gniazdo robocze, którego nie używa żadne zlecenie ani plan. Używane gniazdo pozostaje — zamiast tego je dezaktywuj.",
+			"refRoutings_few": "{{count}} marszruty",
+			"refRoutings_many": "{{count}} marszrut",
+			"refRoutings_one": "{{count}} marszruta",
+			"refRoutings_other": "{{count}} marszruty"
+		},
+		"task": {
+			"loadError": "Nie udało się wczytać zlecenia utrzymania ruchu.",
+			"title": "Zlecenie utrzymania ruchu"
+		},
+		"audit": {
+			"actions": {
+				"orderCreated": "Utworzono zlecenie utrzymania ruchu",
+				"orderDeleted": "Usunięto zlecenie utrzymania ruchu",
+				"orderStatusChanged": "Zmieniono stan zlecenia utrzymania ruchu",
+				"orderUpdated": "Zmieniono zlecenie utrzymania ruchu"
+			},
+			"categories": {
+				"maintenance": "Utrzymanie ruchu"
+			}
+		}
+	},
+	"quality": {
+		"actionKind": {
+			"communication": "Komunikacja",
+			"containment": "Zabezpieczenie",
+			"correction": "Korekcja",
+			"corrective": "Działanie korygujące",
+			"preventive": "Działanie zapobiegawcze",
+			"root_cause": "Przyczyna źródłowa",
+			"verification": "Weryfikacja"
+		},
+		"actions": {
+			"add": "Dodaj działanie",
+			"done": "Wykonane",
+			"due": "Termin {{date}}",
+			"empty": "Brak działań. Najpierw dodaj zabezpieczenie, a potem korekcję, przyczynę źródłową i działania korygujące.",
+			"kind": "Rodzaj",
+			"kindAll": "Dowolny rodzaj",
+			"kindFilter": "Rodzaj",
+			"kindOf": "Rodzaj: {{title}}",
+			"listEmptyDescription": "Działania to podzadania zadania raportu niezgodności, oznaczone jako zabezpieczenie, korekcja, działanie korygujące lub zapobiegawcze.",
+			"listEmptyTitle": "Brak działań",
+			"newTitle": "Nowe działanie",
+			"open": "Otwarte",
+			"remove": "Usuń {{title}} z działań",
+			"stateDone": "Wykonane",
+			"stateFilter": "Stan",
+			"stateOpen": "Otwarte",
+			"title": "Działania",
+			"titlePlaceholder": "Co trzeba zrobić",
+			"overdue": "Po terminie od {{date}}",
+			"stateAll": "Wszystkie działania",
+			"assigneeAll": "Dowolny właściciel",
+			"assigneeFilter": "Właściciel",
+			"assigneeMe": "Przypisane do mnie",
+			"cancelled": "Anulowane",
+			"noOwner": "Brak właściciela"
+		},
+		"audit": {
+			"actions": {
+				"calibrationRecorded": "Zarejestrowano wzorcowanie przyrządu",
+				"dispositionSet": "Ustalono dyspozycję w raporcie niezgodności",
+				"inspectionAmended": "Poprawiono ukończoną inspekcję",
+				"inspectionCompleted": "Ukończono inspekcję",
+				"issueClosed": "Zamknięto raport niezgodności",
+				"issueCreated": "Otwarto raport niezgodności",
+				"issueDeleted": "Usunięto raport niezgodności",
+				"issueReopened": "Ponownie otwarto raport niezgodności",
+				"settingsChanged": "Zmieniono ustawienia jakości"
+			},
+			"categories": {
+				"inspection": "Inspekcje",
+				"quality": "Jakość"
+			}
+		},
+		"calibration": {
+			"addReading": "Dodaj odczyt",
+			"asFound": "Stan zastany",
+			"asLeft": "Stan po regulacji",
+			"dateInvalid": "Wpisz prawidłową datę i godzinę.",
+			"description": "Zapisy są przechowywane bez zmian. Aby poprawić zapis, dodaj nowy.",
+			"humidity": "Wilgotność (%)",
+			"lab": "Laboratorium zewnętrzne",
+			"labPlaceholder": "Pozostaw puste, jeśli wzorcowanie wykonano we własnym zakresie",
+			"nominal": "Wartość nominalna",
+			"note": "Notatka",
+			"numberInvalid": "Odczyty, temperatura i wilgotność muszą być liczbami.",
+			"point": "Punkt",
+			"readings": "Odczyty",
+			"result": "Wynik",
+			"save": "Zarejestruj",
+			"standard": "Użyty wzorzec",
+			"temperature": "Temperatura (°C)",
+			"title": "Zarejestruj wzorcowanie",
+			"unit": "Jednostka",
+			"when": "Data wzorcowania",
+			"readingNumber": "Odczyt {{number}}",
+			"removeReadingNumber": "Usuń odczyt {{number}}"
+		},
+		"calibrationResult": {
+			"fail": "Negatywny",
+			"pass": "Pozytywny"
+		},
+		"close": {
+			"beforeClosing": "Przed zamknięciem",
+			"blocks": "Wymagane przed zamknięciem.",
+			"noLines": "Nie zarejestrowano materiału, którego dotyczy niezgodność.",
+			"noVerification": "W tym obszarze roboczym przed zamknięciem niezgodności wymagane jest wykonane działanie weryfikacyjne.",
+			"openActions": "Niektóre działania są wciąż otwarte.",
+			"openVerification": "Działanie weryfikacyjne nie zostało jeszcze wykonane.",
+			"pendingLines": "Każda pozycja materiału wymaga dyspozycji.",
+			"warns": "Po potwierdzeniu możesz mimo to zamknąć."
+		},
+		"containment": {
+			"contained": "Zabezpieczono",
+			"not_needed": "Bez zabezpieczenia",
+			"uncontained": "Nie zabezpieczono"
+		},
+		"dashboard": {
+			"age0to7": "Do 7 dni",
+			"age31to90": "Od 31 do 90 dni",
+			"age8to30": "Od 8 do 30 dni",
+			"age90plus": "Ponad 90 dni",
+			"ageing": "Otwarte niezgodności według wieku",
+			"bySeverity": "Otwarte niezgodności według istotności",
+			"bySource": "Otwarte niezgodności według źródła",
+			"byType": "Otwarte niezgodności według typu",
+			"closed": "Zamknięte",
+			"closed30": "Zamknięte w 30 dni",
+			"daysToClose": "Średnia liczba dni do zamknięcia",
+			"emptyDescription": "Dane pojawią się tutaj po otwarciu pierwszych niezgodności.",
+			"emptyTitle": "Brak niezgodności",
+			"gauges": "Przyrządy według stanu",
+			"inspectionFailRate": "Niezaliczone inspekcje (30 dni)",
+			"none": "Nic tu jeszcze nie ma.",
+			"open": "Otwarte niezgodności",
+			"opened": "Otwarte",
+			"weekly": "Otwarte i zamknięte w tygodniu",
+			"count": "Niezgodności",
+			"inspectionsDetail": "Niezaliczone: {{failed}} z {{completed}}",
+			"weekOf": "Tydzień od {{date}}",
+			"overdueActions": "Działania po terminie",
+			"uncontained": "Niezabezpieczone"
+		},
+		"disposition": {
+			"concession": "Odstępstwo",
+			"pending": "Nierozstrzygnięte",
+			"repair": "Naprawa",
+			"return_to_customer": "Zwrot do klienta",
+			"return_to_supplier": "Zwrot do dostawcy",
+			"rework": "Przeróbka",
+			"scrap": "Złom",
+			"use_as_is": "Użyj bez zmian"
+		},
+		"fields": {
+			"noType": "Bez typu",
+			"quantity": "Ilość objęta niezgodnością",
+			"severity": "Istotność",
+			"source": "Źródło",
+			"title": "Szczegóły niezgodności",
+			"type": "Typ",
+			"containment": "Działania zabezpieczające",
+			"openTask": "Otwórz zadanie niezgodności",
+			"task": "Zadanie",
+			"assignees": "Właściciel",
+			"dueDate": "Termin",
+			"noDate": "Bez daty",
+			"priority": "Priorytet",
+			"status": "Stan zadania"
+		},
+		"form": {
+			"create": "Otwórz niezgodność",
+			"description": "Szczegóły",
+			"newDescription": "Otwiera zadanie w wybranym projekcie i dołącza do niego raport niezgodności.",
+			"newTitle": "Nowa niezgodność",
+			"onTaskDescription": "Dołącza raport niezgodności do tego zadania.",
+			"project": "Projekt",
+			"projectPlaceholder": "Wybierz projekt",
+			"quantityInvalid": "Wpisz ilość równą zero lub większą.",
+			"title": "Na czym polega problem",
+			"titlePlaceholder": "Na przykład: średnica otworu poza tolerancją w partii 2417",
+			"actionTitle": "{{kind}}: {{title}}",
+			"material": "Materiał objęty niezgodnością (opcjonalnie)",
+			"more": "Wymagane działania",
+			"moreHint": "Dla każdego z nich powstanie podzadanie. Więcej możesz dodać później."
+		},
+		"gauge": {
+			"back": "Wszystkie przyrządy",
+			"intervalInvalid": "Wpisz całkowitą liczbę dni od 1 do 3650.",
+			"lastCalibrated": "Ostatnie wzorcowanie {{date}}",
+			"make": "Ustaw jako przyrząd pomiarowy",
+			"neverCalibrated": "Nigdy nie wzorcowano",
+			"noRecords": "Nie zarejestrowano jeszcze żadnych wzorcowań.",
+			"notGaugeDescription": "Ten zasób nie śledzi jeszcze wzorcowania lub nie możesz go zobaczyć.",
+			"notGaugeTitle": "To nie jest przyrząd pomiarowy",
+			"record": "Zarejestruj wzorcowanie",
+			"records": "Zapisy wzorcowań",
+			"remove": "Przestań śledzić wzorcowanie",
+			"removeDescription": "Zasób pozostaje i zachowuje zapisy wzorcowań. Ponowne ustawienie go jako przyrządu przywróci je.",
+			"removeTitle": "Przestać śledzić {{number}}?",
+			"role": "Rola",
+			"settings": "Ustawienia przyrządu",
+			"standardUsed": "Wzorzec: {{standard}}",
+			"asset": "Zasób",
+			"days": "dni",
+			"humidityValue": "Wilgotność {{value}}%",
+			"intervalShort": "Interwał",
+			"lastCalibratedLabel": "Ostatnie wzorcowanie",
+			"nextDue": "Następny termin",
+			"noOwner": "Brak właściciela",
+			"openAsset": "Otwórz w Zasobach i lokalizacjach",
+			"ownerLabel": "Właściciel",
+			"removeConfirm": "Przestań śledzić",
+			"status": "Stan",
+			"temperatureValue": "{{value}} °C",
+			"dueTask": "Zadanie wzorcowania",
+			"files": "Świadectwa i pliki",
+			"location": "Lokalizacja",
+			"retiredDescription": "Nie można go używać w inspekcjach. Przywróć go do użytku na jego stronie w Zasobach i lokalizacjach.",
+			"retiredTitle": "Ten przyrząd jest wycofany"
+		},
+		"gaugeGate": {
+			"block": "Blokuj pomiary",
+			"warn": "Ostrzegaj i proś o potwierdzenie"
+		},
+		"gaugeRole": {
+			"master": "Wzorzec odniesienia",
+			"working": "Przyrząd roboczy"
+		},
+		"gauges": {
+			"add": "Dodaj przyrząd",
+			"addDescription": "Wybierz zasób z Zasobów i lokalizacji. Zachowa swoją nazwę i kod oraz otrzyma numer przyrządu.",
+			"addTitle": "Dodaj przyrząd pomiarowy",
+			"asset": "Zasób",
+			"assetPlaceholder": "Wybierz zasób",
+			"dueOn": "Termin {{date}}",
+			"emptyDescription": "Ustaw przyrząd pomiarowy z Zasobów i lokalizacji jako przyrząd, aby śledzić jego wzorcowanie.",
+			"emptyFilteredDescription": "Spróbuj innego stanu lub wyszukiwania.",
+			"emptyFilteredTitle": "Brak pasujących przyrządów",
+			"emptyTitle": "Brak przyrządów pomiarowych",
+			"noDueDate": "Brak terminu",
+			"search": "Szukaj przyrządów",
+			"statusFilter": "Stan wzorcowania",
+			"noAssets": "Nie ma jeszcze zasobów do wyboru.",
+			"openAssets": "Dodaj zasób w Zasobach i lokalizacjach",
+			"statusAll": "Wszystkie stany",
+			"intervalDays": "Wzorcuj co (dni)",
+			"inUse": "W użyciu",
+			"ownerHint": "Otrzymuje zadania wzorcowania i przypomnienia.",
+			"retired": "Wycofane ({{count}})",
+			"retiredBadge": "Wycofany",
+			"useFilter": "W użyciu lub wycofane"
+		},
+		"gaugeStatus": {
+			"due_soon": "Wkrótce termin",
+			"failed": "Negatywny",
+			"in_calibration": "Wzorcowany",
+			"overdue": "Po terminie",
+			"pending": "Nigdy nie wzorcowano"
+		},
+		"issue": {
+			"back": "Wszystkie niezgodności",
+			"close": "Zamknij niezgodność",
+			"closed": "Zamknięta",
+			"closedBy": "Zamknięta przez: {{name}}, {{date}}",
+			"deleteDescription": "Raport niezgodności zostanie usunięty, a jego zadanie pozostanie. Działa to tylko wtedy, gdy niczego nie rozstrzygnięto i nie ma powiązań ani działań. Jego numer nie zostanie użyty ponownie.",
+			"deleteTitle": "Usunąć {{number}}?",
+			"notFoundDescription": "Została usunięta lub należy do projektu, którego nie widzisz.",
+			"notFoundTitle": "Nie znaleziono niezgodności",
+			"open": "Otwarta",
+			"openedBy": "Otwarta przez: {{name}}, {{date}}",
+			"reopen": "Otwórz ponownie",
+			"deleteAction": "Usuń niezgodność",
+			"descriptionTitle": "Co się stało"
+		},
+		"issues": {
+			"emptyDescription": "Raport niezgodności opisuje problem z częścią, produktem lub procesem oraz podjęte w jego sprawie decyzje.",
+			"emptyFilteredDescription": "Spróbuj innych filtrów lub słów wyszukiwania.",
+			"emptyFilteredTitle": "Brak pasujących niezgodności",
+			"emptyTitle": "Brak niezgodności",
+			"loadMore": "Pokaż więcej",
+			"new": "Nowa niezgodność",
+			"pendingLines_few": "{{count}} pozycje nierozstrzygnięte",
+			"pendingLines_many": "{{count}} pozycji nierozstrzygniętych",
+			"pendingLines_one": "{{count}} pozycja nierozstrzygnięta",
+			"pendingLines_other": "{{count}} pozycji nierozstrzygniętej",
+			"search": "Szukaj niezgodności po numerze lub tytule",
+			"severityAll": "Dowolna istotność",
+			"severityFilter": "Istotność",
+			"statusClosed": "Zamknięte",
+			"statusFilter": "Stan",
+			"statusOpen": "Otwarte",
+			"statusAll": "Wszystkie niezgodności",
+			"containmentAll": "Dowolne zabezpieczenie",
+			"containmentFilter": "Zabezpieczenie",
+			"dueOn": "Termin {{date}}",
+			"lateSince": "Po terminie od {{date}}",
+			"projectAll": "Dowolny projekt",
+			"projectFilter": "Projekt",
+			"sourceAll": "Dowolne źródło",
+			"sourceFilter": "Źródło",
+			"typeAll": "Dowolny typ",
+			"typeFilter": "Typ"
+		},
+		"lines": {
+			"add": "Dodaj",
+			"decidedBy": "Rozstrzygnięte przez: {{name}}, {{date}}",
+			"description": "Czego dotyczy",
+			"descriptionPlaceholder": "Część, rysunek lub partia",
+			"disposition": "Dyspozycja dla {{line}}",
+			"empty": "Brak materiału objętego niezgodnością.",
+			"lot": "Partia lub numer seryjny",
+			"lotValue": "Partia {{lot}}",
+			"quantity": "Ilość",
+			"quantityValue": "Ilość {{quantity}}",
+			"remove": "Usuń {{line}}",
+			"title": "Materiał objęty niezgodnością",
+			"addAction": "Dodaj materiał",
+			"addTitle": "Dodaj materiał objęty niezgodnością",
+			"changeItem": "Zmień indeks",
+			"chooseItem": "Wybierz indeks",
+			"clearItem": "Wyczyść indeks",
+			"edit": "Edytuj {{line}}",
+			"editTitle": "Edytuj materiał objęty niezgodnością",
+			"note": "Notatka",
+			"notePlaceholder": "Gdzie się znajduje lub skąd taka decyzja",
+			"openItem": "Otwórz indeks {{item}}",
+			"save": "Zapisz"
+		},
+		"links": {
+			"add": "Powiąż",
+			"asset": "Zasób",
+			"empty": "Brak powiązań z innymi elementami.",
+			"hidden": "Coś, czego nie możesz zobaczyć",
+			"missing": "Już niedostępne",
+			"project": "Projekt",
+			"referenceKind": "Rodzaj odniesienia",
+			"referencePlaceholder": "Numer lub nazwa",
+			"referenceText": "Odniesienie",
+			"remove": "Usuń powiązanie z {{target}}",
+			"targetType": "Powiąż z",
+			"title": "Powiązania",
+			"addAction": "Dodaj powiązanie",
+			"addTitle": "Dodaj powiązanie"
+		},
+		"linkTarget": {
+			"asset": "Zasób",
+			"inspection_run": "Inspekcja",
+			"project": "Projekt",
+			"reference": "Odniesienie"
+		},
+		"noAccess": {
+			"description": "Twoja rola nie obejmuje niezgodności ani przyrządów pomiarowych. Jeśli ich potrzebujesz, poproś administratora obszaru roboczego.",
+			"title": "Brak dostępu do jakości"
+		},
+		"permissions": {
+			"gauge": "Jakość: przyrządy pomiarowe",
+			"qualityIssue": "Jakość: niezgodności"
+		},
+		"referenceKind": {
+			"customer": "Klient",
+			"item": "Indeks",
+			"lot": "Partia",
+			"other": "Inne",
+			"po_line": "Pozycja zamówienia zakupu",
+			"receipt_line": "Pozycja przyjęcia",
+			"so_line": "Pozycja zamówienia sprzedaży",
+			"supplier": "Dostawca",
+			"work_order_operation": "Operacja zlecenia produkcyjnego"
+		},
+		"reopen": {
+			"description": "Zadanie niezgodności wróci do otwartej kolumny. Podaj powód; pozostanie on w historii.",
+			"lockedHint": "Zadanie niezgodności jest zablokowane. Jego ponowne otwarcie wymaga też uprawnienia do ponownego otwierania zablokowanych zadań.",
+			"reason": "Powód",
+			"title": "Otwórz ponownie niezgodność"
+		},
+		"settings": {
+			"calibrationProject": "Zadania wzorcowania trafiają do",
+			"calibrationProjectHint": "Gdy zbliża się termin wzorcowania przyrządu, w tym projekcie otwiera się zadanie wzorcowania.",
+			"dueSoonDays": "Wkrótce termin (dni przed)",
+			"dueSoonHint": "Tyle dni przed terminem przyrząd jest oznaczany jako „wkrótce termin” i otrzymuje zadanie wzorcowania.",
+			"dueSoonInvalid": "Wpisz całkowitą liczbę dni od 0 do 365.",
+			"gaugeGate": "Przyrządy bez ważnego wzorcowania",
+			"gaugeGateHint": "Co się dzieje, gdy odpowiedź w inspekcji wskazuje przyrząd po terminie, z negatywnym wynikiem lub nigdy niewzorcowany.",
+			"noCalibrationProject": "Bez zadań wzorcowania",
+			"requireVerification": "Wymagaj weryfikacji przed zamknięciem",
+			"requireVerificationHint": "Niezgodność można zamknąć dopiero po wykonaniu działania weryfikacyjnego.",
+			"calibrationSection": "Przyrządy pomiarowe i wzorcowanie",
+			"calibrationSectionDescription": "Kiedy przyrząd wymaga wzorcowania, dokąd trafia zadanie wzorcowania i co się dzieje, gdy inspekcja używa niewzorcowanego przyrządu.",
+			"ncrSection": "Niezgodności",
+			"ncrSectionDescription": "Czego wymaga niezgodność, zanim będzie można ją zamknąć."
+		},
+		"severity": {
+			"critical": "Krytyczna",
+			"major": "Poważna",
+			"minor": "Drobna"
+		},
+		"someone": "ktoś",
+		"source": {
+			"customer": "Klient",
+			"internal": "Wewnętrzne",
+			"supplier": "Dostawca"
+		},
+		"states": {
+			"loadError": "Nie udało się tego załadować.",
+			"loading": "Ładowanie",
+			"retry": "Spróbuj ponownie"
+		},
+		"tabs": {
+			"actions": "Działania",
+			"dashboard": "Pulpit",
+			"gauges": "Przyrządy pomiarowe",
+			"issues": "Niezgodności",
+			"settings": "Ustawienia"
+		},
+		"task": {
+			"closedIssue": "{{number}} (zamknięta)",
+			"loadError": "Nie udało się załadować niezgodności.",
+			"open": "Otwórz niezgodność",
+			"openIssue": "{{number}} (otwarta)",
+			"title": "Niezgodność"
+		},
+		"title": "Jakość",
+		"toast": {
+			"calibrationRecorded": "Wzorcowanie zarejestrowane",
+			"closed": "Niezgodność zamknięta",
+			"closeError": "Nie udało się zamknąć niezgodności.",
+			"deleted": "Niezgodność usunięta",
+			"gaugeCreated": "Przyrząd dodany",
+			"gaugeRemoved": "Zatrzymano śledzenie wzorcowania",
+			"issueCreated": "Otwarto {{number}}",
+			"reopened": "Niezgodność ponownie otwarta",
+			"saveError": "Nie udało się zapisać tej zmiany.",
+			"settingsSaved": "Ustawienia zapisane"
+		},
+		"types": {
+			"add": "Dodaj typ",
+			"archive": "Archiwizuj",
+			"archived": "Zarchiwizowany",
+			"description": "Grupuj niezgodności na pulpicie, np. wymiarowe, wizualne lub dokumentacyjne. Zarchiwizowane typy pozostają przy swoich niezgodnościach.",
+			"empty": "Brak typów.",
+			"name": "Nazwa typu",
+			"namePlaceholder": "Nowy typ",
+			"restore": "Przywróć",
+			"title": "Typy niezgodności",
+			"used_few": "{{count}} niezgodności",
+			"used_many": "{{count}} niezgodności",
+			"used_one": "{{count}} niezgodność",
+			"used_other": "{{count}} niezgodności",
+			"archiveNamed": "Archiwizuj {{name}}",
+			"restoreNamed": "Przywróć {{name}}"
+		},
+		"webhookFamilies": {
+			"inspection": {
+				"description": "Ukończone, poprawione i niezaliczone inspekcje",
+				"label": "Inspekcje"
+			},
+			"quality": {
+				"description": "Niezgodności, dyspozycje i wzorcowania przyrządów",
+				"label": "Jakość"
+			}
+		},
+		"history": {
+			"actionAdded": "dodał(a) działanie",
+			"actionRemoved": "usunął(-ęła) działanie",
+			"actionUpdated": "zmienił(a) działanie",
+			"calibrationRecorded": "zarejestrował(a) wzorcowanie",
+			"closed": "zamknął(-ęła) tę niezgodność",
+			"dispositionSet": "ustalił(a) dyspozycję",
+			"gaugeRemoved": "przestał(a) go śledzić jako przyrząd pomiarowy",
+			"lineAdded": "dodał(a) materiał objęty niezgodnością",
+			"lineRemoved": "usunął(-ęła) materiał objęty niezgodnością",
+			"lineUpdated": "zmienił(a) materiał objęty niezgodnością",
+			"linkAdded": "dodał(a) powiązanie",
+			"linkRemoved": "usunął(-ęła) powiązanie",
+			"reopened": "ponownie otworzył(a) tę niezgodność",
+			"actionAddedNamed": "dodał(a) działanie „{{name}}”",
+			"actionRemovedNamed": "usunął(-ęła) działanie „{{name}}”",
+			"actionUpdatedNamed": "zmienił(a) działanie „{{name}}”",
+			"dispositionSetNamed": "ustalił(a) dyspozycję dla {{name}}: {{decision}}",
+			"lineAddedNamed": "dodał(a) materiał objęty niezgodnością: {{name}}",
+			"lineRemovedNamed": "usunął(-ęła) materiał objęty niezgodnością: {{name}}",
+			"lineUpdatedNamed": "zmienił(a) materiał objęty niezgodnością: {{name}}"
+		},
+		"list": {
+			"clearFilters": "Wyczyść filtry",
+			"moreFilters": "Więcej filtrów"
+		},
+		"report": {
+			"action": "Działanie",
+			"closed": "Zamknięto",
+			"closedBy": "Zamknięta przez",
+			"decidedBy": "Rozstrzygnięte przez",
+			"disposition": "Dyspozycja",
+			"download": "Pobierz raport (PDF)",
+			"noActions": "Brak działań.",
+			"opened": "Otwarto",
+			"openedBy": "Otwarta przez",
+			"status": "Stan",
+			"title": "Raport niezgodności"
+		}
+	},
+	"records": {
+		"cad": {
+			"saveImage": "Zapisz obraz"
+		},
+		"createTask": {
+			"cancel": "Anuluj",
+			"created": "Zadanie utworzone",
+			"description": "Nowe zadanie zostanie powiązane z tym rekordem.",
+			"details": "Szczegóły",
+			"error": "Nie udało się utworzyć zadania",
+			"noProjects": "Brak projektu, do którego możesz dodawać zadania",
+			"open": "Otwórz",
+			"project": "Projekt",
+			"projectPlaceholder": "Wybierz projekt",
+			"submit": "Utwórz zadanie",
+			"taskTitle": "Tytuł",
+			"title": "Utwórz zadanie"
+		},
+		"export": {
+			"button": "Eksportuj CSV",
+			"error": "Nie udało się wyeksportować listy",
+			"truncated": "Plik zawiera pierwsze 10 000 wierszy. Zawęź filtry, aby wyeksportować resztę."
+		},
+		"history": {
+			"actions": {
+				"created": "utworzył(a) ten rekord",
+				"deleted": "usunął(-ęła) ten rekord",
+				"other": "zarejestrował(a) „{{action}}”",
+				"statusChanged": "zmienił(a) stan z {{from}} na {{to}}",
+				"taskLinked": "powiązał(a) zadanie {{task}}",
+				"taskUnlinked": "odłączył(a) zadanie {{task}}",
+				"updated": "zmienił(a) ten rekord",
+				"warningsAcknowledged": "kontynuował(a) mimo ostrzeżeń: {{codes}}",
+				"fileAdded": "dodał(a) plik {{file}}",
+				"fileRemoved": "usunął(-ęła) plik {{file}}",
+				"fileHidden": "zmienił(a) plik, którego nie możesz otworzyć",
+				"fileUpdated": "zmienił(a) szczegóły pliku {{file}}"
+			},
+			"empty": "Nic się jeszcze nie wydarzyło",
+			"field": "{{field}}: {{from}} → {{to}}",
+			"loadError": "Nie udało się załadować historii",
+			"loadMore": "Pokaż starsze",
+			"none": "brak",
+			"someone": "Ktoś",
+			"title": "Historia",
+			"fieldChanged": "Zmieniono: {{field}}",
+			"fieldSet": "{{field}}: {{to}}"
+		},
+		"numbering": {
+			"badTemplate": "Używaj tylko wymienionych znaczników i żadnych innych nawiasów klamrowych.",
+			"description": "Sposób numerowania rekordów Twoich aplikacji, np. QI-0042.",
+			"dialogDescription": "Prefiks i sufiks mogą zawierać {{tokens}}. Daty używają strefy czasowej obszaru roboczego z chwili nadania numeru.",
+			"dialogTitle": "Numeracja dla {{name}}",
+			"edit": "Edytuj",
+			"editLabel": "Edytuj numerację dla {{name}}",
+			"emptyTitle": "Brak numerowanych rekordów",
+			"loadError": "Nie udało się załadować sekwencji numerów.",
+			"next": "Następna wartość licznika",
+			"nextHint": "Licznik może tylko rosnąć.",
+			"nextIs": "Następny numer: {{number}}",
+			"nextMovedOn": "Licznik zmienił się podczas edycji. Otwórz okno ponownie i spróbuj jeszcze raz.",
+			"nextTooLow": "Licznik nie może spaść poniżej {{next}}: te numery mogą być już w użyciu.",
+			"padding": "Minimalna liczba cyfr",
+			"prefix": "Prefiks",
+			"preview": "Przykład:",
+			"readOnly": "Numerację mogą zmieniać tylko osoby, które mogą zarządzać ustawieniami obszaru roboczego.",
+			"save": "Zapisz",
+			"saved": "Numeracja zapisana",
+			"saveError": "Nie udało się zapisać numeracji",
+			"sectionDescription": "Numery rosną bez końca: nie zaczynają się od nowa co roku, nigdy nie są skracane, a raz nadany numer nigdy nie zostanie użyty ponownie. Luki mogą powstać, gdy zapis się nie powiedzie.",
+			"sectionTitle": "Sekwencje numerów",
+			"sequences": {
+				"gauge": "Przyrządy pomiarowe",
+				"maintenance_order": "Zlecenia utrzymania ruchu",
+				"quality_issue": "Problemy jakościowe",
+				"item": "Indeksy",
+				"change_request": "Wnioski o zmianę"
+			},
+			"suffix": "Sufiks",
+			"title": "Numeracja",
+			"emptyDescription": "Włącz moduł, który numeruje swoje rekordy, np. Jakość lub Utrzymanie ruchu."
+		},
+		"preflight": {
+			"acknowledge": "Kontynuuj",
+			"blockedDescription": "Najpierw rozwiąż te problemy, a potem spróbuj ponownie.",
+			"blockedTitle": "Nie można tego jeszcze zrobić",
+			"blockLabel": "Problem blokujący:",
+			"cancel": "Anuluj",
+			"close": "Zamknij",
+			"warningsDescription": "Te ostrzeżenia wymagają Twojej zgody. Kontynuacja zostanie zapisana w historii.",
+			"warningsTitle": "Sprawdź, zanim przejdziesz dalej",
+			"warnLabel": "Ostrzeżenie:"
+		},
+		"scan": {
+			"chooseDescription": "Do „{{code}}” pasuje więcej niż jeden element.",
+			"chooseTitle": "Który otworzyć?",
+			"error": "Nie udało się wyszukać zeskanowanego kodu",
+			"noMatch": "Nic nie pasuje do „{{code}}”"
+		},
+		"taskRecords": {
+			"loadError": "Nie udało się załadować powiązanych rekordów",
+			"title": "Powiązane rekordy"
+		},
+		"tasks": {
+			"create": "Utwórz zadanie",
+			"createdFrom": "Utworzone z tego rekordu",
+			"empty": "Brak powiązanych zadań",
+			"emptyHint": "Powiąż lub utwórz zadanie, aby zaplanować pracę wymaganą przez ten rekord.",
+			"link": "Powiąż zadanie",
+			"linked": "Zadanie powiązane",
+			"linkError": "Nie udało się powiązać zadania",
+			"loadError": "Nie udało się załadować powiązanych zadań",
+			"pickerPlaceholder": "Szukaj zadań po tytule lub kluczu",
+			"results": "Zadania",
+			"retry": "Spróbuj ponownie",
+			"searchError": "Nie udało się wyszukać zadań",
+			"searching": "Wyszukiwanie…",
+			"title": "Zadania",
+			"typeToSearch": "Zacznij pisać, aby wyszukać zadanie",
+			"unlink": "Odłącz {{key}}",
+			"unlinked": "Zadanie odłączone",
+			"unlinkError": "Nie udało się odłączyć zadania",
+			"ownTask": "Zadanie tego rekordu"
+		},
+		"actions": {
+			"retry": "Spróbuj ponownie",
+			"save": "Zapisz"
+		},
+		"comments": {
+			"actions": "Działania na komentarzu",
+			"delete": "Usuń",
+			"deleteDescription": "Komentarz zostanie usunięty dla wszystkich.",
+			"deleteFailed": "Nie udało się usunąć komentarza",
+			"edit": "Edytuj",
+			"edited": "(edytowano)",
+			"editLabel": "Edytuj komentarz",
+			"emptyDescription": "Tutaj pojawiają się komentarze do tego rekordu.",
+			"emptyDescriptionCanComment": "Zadaj pytanie lub zostaw notatkę dla zespołu.",
+			"emptyTitle": "Brak komentarzy",
+			"formerMember": "Były członek",
+			"placeholder": "Napisz komentarz",
+			"saveFailed": "Nie udało się zapisać komentarza",
+			"send": "Skomentuj",
+			"thisComment": "ten komentarz",
+			"title": "Komentarze"
+		},
+		"fields": {
+			"edit": "Edytuj pola",
+			"editDescription": "Zostaw pole puste, aby je wyczyścić.",
+			"editTitle": "Edytuj pola niestandardowe",
+			"empty": "Nie ustawiono",
+			"no": "Nie",
+			"none": "Brak",
+			"saved": "Pola zapisane",
+			"saveFailed": "Nie udało się zapisać pól",
+			"title": "Pola niestandardowe",
+			"yes": "Tak"
+		},
+		"fieldSettings": {
+			"actions": "Działania dla: {{name}}",
+			"add": "Dodaj pole",
+			"addTitle": "Dodaj pole niestandardowe",
+			"archive": "Archiwizuj",
+			"archived": "Zarchiwizowane",
+			"delete": "Usuń",
+			"deleteDescription": "Pole zostanie usunięte wraz ze wszystkimi jego wartościami w rekordach. Aby zachować wartości, zarchiwizuj je.",
+			"description": "Dodatkowe pola widoczne w każdym rekordzie tego rodzaju. Zarchiwizowane pola są ukryte w rekordach i zachowują swoje wartości.",
+			"dialogDescription": "Po utworzeniu pola nie można zmienić jego typu.",
+			"edit": "Edytuj",
+			"editTitle": "Edytuj pole niestandardowe",
+			"empty": "Brak pól niestandardowych.",
+			"loadFailed": "Nie udało się wczytać pól niestandardowych.",
+			"name": "Nazwa",
+			"options": "Opcje wyboru",
+			"optionsHint": "Nie można usunąć opcji używanej w rekordach.",
+			"optionsPlaceholder": "Jedna opcja w wierszu",
+			"required": "Wymagane",
+			"requiredBadge": "Wymagane",
+			"restore": "Przywróć",
+			"saved": "Pole niestandardowe zapisane",
+			"saveFailed": "Nie udało się zapisać pola niestandardowego",
+			"title": "Pola niestandardowe",
+			"type": "Typ",
+			"types": {
+				"boolean": "Tak lub nie",
+				"date": "Data",
+				"dropdown": "Lista rozwijana",
+				"multiSelect": "Wielokrotny wybór",
+				"number": "Liczba",
+				"text": "Tekst",
+				"url": "Adres internetowy"
+			}
+		},
+		"page": {
+			"properties": "Właściwości",
+			"sections": "Sekcje rekordu"
+		},
+		"tags": {
+			"add": "Dodaj tag",
+			"empty": "Brak tagów",
+			"placeholder": "Dodaj tag",
+			"remove": "Usuń tag {{tag}}",
+			"saveFailed": "Nie udało się zapisać tagów",
+			"title": "Tagi"
+		}
+	},
+	"approvalPolicies": {
+		"audit": {
+			"category": "Zasady zatwierdzania",
+			"created": "Utworzono zasadę zatwierdzania",
+			"deleted": "Usunięto zasadę zatwierdzania",
+			"updated": "Zmieniono zasadę zatwierdzania"
+		},
+		"delete": {
+			"cancel": "Anuluj",
+			"confirm": "Usuń zasadę",
+			"deleted": "Zasada usunięta",
+			"description": "Rekordy tego typu nie będą już wymagać tego zatwierdzenia. Otwarte wnioski o zatwierdzenie pozostaną bez zmian.",
+			"error": "Nie udało się usunąć zasady.",
+			"title": "Usunąć tę zasadę?"
+		},
+		"description": "Wybierz, które rekordy wymagają zatwierdzenia, zanim przejdą dalej, i kto je zatwierdza. Zatwierdzanie odbywa się w zadaniu rekordu, tak jak każde inne zatwierdzanie zadania.",
+		"empty": {
+			"description": "Bez zasady osoby zatwierdzające wskazuje ten, kto wysyła wniosek o zmianę do przeglądu. Dodaj zasadę, aby zawsze pytać te same osoby lub role.",
+			"title": "Brak zasad zatwierdzania"
+		},
+		"form": {
+			"active": "Zasada włączona",
+			"activeHint": "Wyłączona zasada zostaje zachowana, ale nikogo nie prosi o zgodę.",
+			"cancel": "Anuluj",
+			"create": "Utwórz zasadę",
+			"created": "Zasada utworzona",
+			"createTitle": "Nowa zasada zatwierdzania",
+			"currency": "Waluta",
+			"editTitle": "Edytuj zasadę zatwierdzania",
+			"everyone": "Wszyscy zatwierdzający",
+			"minAmount": "Od kwoty",
+			"minAmountHint": "Zostaw puste, aby objąć każdy rekord tego typu.",
+			"name": "Nazwa",
+			"namePlaceholder": "Zwolnienia konstrukcyjne",
+			"needsApprover": "Dodaj co najmniej jedną osobę lub rolę.",
+			"noPeople": "Brak pasujących osób",
+			"ordered": "Po kolei, w ustalonej kolejności",
+			"orderedHint": "Każda osoba zatwierdzająca dostaje prośbę po zatwierdzeniu przez poprzednią.",
+			"people": "Osoby",
+			"peopleHint": "Proszone imiennie, w tej kolejności.",
+			"recordType": "Dotyczy",
+			"requiredCount": "Wymagane zatwierdzenia",
+			"roles": "Role",
+			"rolesHint": "Prośbę dostaną też wszyscy mający jedną z tych ról, po wskazanych osobach.",
+			"save": "Zapisz zmiany",
+			"saved": "Zasada zapisana",
+			"saveError": "Nie udało się zapisać zasady.",
+			"searchPeople": "Szukaj osób"
+		},
+		"loadError": "Nie udało się wczytać zasad zatwierdzania.",
+		"loading": "Wczytywanie zasad zatwierdzania…",
+		"moduleOff": "Ten moduł jest wyłączony, więc te zasady nie działają, dopóki nie zostanie włączony w oknie Dostosuj pasek boczny.",
+		"newPolicy": "Nowa zasada",
+		"noAccess": "Zasady zatwierdzania mogą przeglądać i zmieniać tylko osoby, które mogą zarządzać ustawieniami obszaru roboczego.",
+		"pageTitle": "Zasady zatwierdzania",
+		"recordTypeDescriptions": {
+			"change_request": "Prośba jest wysyłana, gdy wniosek o zmianę trafia do przeglądu. Bez zgody zatwierdzających nie można go zatwierdzić, a więc i zwolnić."
+		},
+		"recordTypes": {
+			"change_request": "Wnioski o zmianę"
+		},
+		"retry": "Spróbuj ponownie",
+		"row": {
+			"actions": "Działania dla: {{name}}",
+			"approvers": "Zatwierdzający",
+			"count_few": "Wymagane {{count}} zatwierdzenia",
+			"count_many": "Wymagane {{count}} zatwierdzeń",
+			"count_one": "Wymagane {{count}} zatwierdzenie",
+			"count_other": "Wymagane {{count}} zatwierdzenia",
+			"delete": "Usuń",
+			"edit": "Edytuj",
+			"everyone": "Muszą zatwierdzić wszyscy zatwierdzający",
+			"everyRecord": "Każdy rekord",
+			"fromAmount": "Od {{amount}}",
+			"off": "Wyłączona",
+			"ordered": "Po kolei",
+			"removedApprovers_few": "{{count}} wskazane osoby zatwierdzające opuściły obszar roboczy",
+			"removedApprovers_many": "{{count}} wskazanych osób zatwierdzających opuściło obszar roboczy",
+			"removedApprovers_one": "{{count}} wskazana osoba zatwierdzająca opuściła obszar roboczy",
+			"removedApprovers_other": "{{count}} wskazanej osoby zatwierdzającej opuściło obszar roboczy",
+			"toggled": "Zasada zaktualizowana",
+			"turnOff": "Wyłącz",
+			"turnOn": "Włącz"
+		},
+		"title": "Zatwierdzanie"
+	},
+	"changeRequests": {
+		"actions": {
+			"backToDraft": "Wróć do wersji roboczej",
+			"cancel": "Anuluj zmianę",
+			"release": "Zwolnij",
+			"reopen": "Otwórz ponownie",
+			"submit": "Wyślij do przeglądu"
+		},
+		"add": {
+			"clear": "Wyczyść",
+			"item": "Indeks",
+			"kind": "Rodzaj",
+			"kinds": {
+				"consumable": "Materiał eksploatacyjny",
+				"material": "Materiał",
+				"part": "Część",
+				"service": "Usługa",
+				"tool": "Narzędzie"
+			},
+			"name": "Nazwa",
+			"number": "Numer",
+			"numberPlaceholder": "Zostaw puste, aby nadać następny numer",
+			"replaces": "Zastępuje (opcjonalnie)",
+			"search": "Szukaj indeksów",
+			"submit": "Dodaj indeks",
+			"supplies": {
+				"buy": "Zakup",
+				"make": "Produkcja",
+				"stock": "Zapas"
+			},
+			"supply": "Zaopatrzenie",
+			"title": "Dodaj indeks objęty zmianą",
+			"type": "Zmiana",
+			"switchedToRevision": "Ten indeks jest kupowany lub pobierany z zapasu i nie ma technologii, więc otrzyma nową rewizję."
+		},
+		"approval": {
+			"askHint": "Zatwierdzenie przenosi wniosek o zmianę do etapu Zatwierdzony.",
+			"label": "Zatwierdzenie",
+			"states": {
+				"approved": "Zatwierdzone",
+				"changes_requested": "Poproszono o zmiany",
+				"none": "Jeszcze nie wysłano prośby",
+				"pending": "Oczekuje na zatwierdzenie",
+				"rejected": "Odrzucone"
+			},
+			"afterRejection": "Cofnij go do wersji roboczej, zmień to, o co poproszono, i ponownie wyślij do przeglądu.",
+			"decide": "Zatwierdź lub odrzuć",
+			"lastReview": "Ostatni przegląd",
+			"view": "Otwórz zatwierdzenie"
+		},
+		"audit": {
+			"category": "Wnioski o zmianę",
+			"created": "Zgłoszono wniosek o zmianę",
+			"deleted": "Usunięto wniosek o zmianę",
+			"released": "Zwolniono wniosek o zmianę",
+			"stageChanged": "Przeniesiono wniosek o zmianę do innego etapu"
+		},
+		"banner": {
+			"open": "Otwórz {{number}}",
+			"text_few": "Ten indeks jest objęty {{count}} otwartymi wnioskami o zmianę.",
+			"text_many": "Ten indeks jest objęty {{count}} otwartymi wnioskami o zmianę.",
+			"text_one": "Ten indeks jest objęty {{count}} otwartym wnioskiem o zmianę.",
+			"text_other": "Ten indeks jest objęty {{count}} otwartego wniosku o zmianę."
+		},
+		"cancel": {
+			"confirm": "Anuluj zmianę",
+			"description": "Wersje robocze zostaną zachowane, więc możesz później otworzyć go ponownie. Nic nie zostanie zwolnione.",
+			"keep": "Zachowaj wniosek",
+			"title": "Anulować {{number}}?"
+		},
+		"categories": {
+			"add": "Dodaj",
+			"delete": "Usuń: {{name}}",
+			"description": "Grupuj wnioski o zmianę, na przykład według przyczyny. Po usunięciu kategorii jej wnioski o zmianę pozostaną bez kategorii.",
+			"empty": "Brak kategorii.",
+			"inUse_few": "{{count}} wnioski o zmianę",
+			"inUse_many": "{{count}} wniosków o zmianę",
+			"inUse_one": "{{count}} wniosek o zmianę",
+			"inUse_other": "{{count}} wniosku o zmianę",
+			"loadError": "Nie udało się wczytać kategorii.",
+			"loading": "Wczytywanie kategorii…",
+			"newLabel": "Nowa kategoria",
+			"newPlaceholder": "Nazwa kategorii",
+			"open": "Kategorie wniosków o zmianę",
+			"rename": "Zmień nazwę: {{name}}",
+			"renameLabel": "Nowa nazwa dla: {{name}}",
+			"save": "Zapisz",
+			"title": "Kategorie wniosków o zmianę"
+		},
+		"changeTypes": {
+			"new_part": "Nowa część",
+			"new_partHint": "Nowy indeks, nieaktywny do czasu zwolnienia. Może zastąpić istniejący indeks, z ustalonym sposobem przejścia.",
+			"revision": "Nowa rewizja",
+			"revisionHint": "Nowa rewizja indeksu z własną technologią. Użyj jej, gdy zmiana ma znaczenie dla osób używających lub magazynujących tę część.",
+			"version": "Nowa wersja",
+			"versionHint": "Nowa wersja technologii w tej samej rewizji. Użyj jej, gdy części wykonane obiema metodami są zamienne."
+		},
+		"create": {
+			"description": "To zadanie w projekcie Zmiany konstrukcyjne. W następnym kroku dodaj indeksy objęte zmianą.",
+			"forItem": "Dla: {{item}}. Jego wersja robocza powstanie od razu.",
+			"name": "Tytuł",
+			"namePlaceholder": "Co się zmienia, w kilku słowach",
+			"submit": "Zgłoś wniosek o zmianę",
+			"title": "Nowy wniosek o zmianę"
+		},
+		"cutover": {
+			"discontinuedOn": "Stary indeks wycofany od",
+			"effectiveFrom": "Nowy indeks obowiązuje od",
+			"mode": "Sposób przejścia",
+			"modes": {
+				"consume_first": "Najpierw zużyj stary zapas",
+				"no_stock": "Natychmiast przestań używać starego indeksu",
+				"prefer_new": "Preferuj nowy indeks",
+				"stock_only": "Stary indeks tylko z zapasu"
+			},
+			"none": "Bez przejścia",
+			"title": "Przejście na nowy indeks"
+		},
+		"delete": {
+			"action": "Usuń wniosek o zmianę",
+			"description": "Jego wersje robocze zostaną odrzucone, a zadanie usunięte."
+		},
+		"diff": {
+			"added": "Dodano",
+			"becomes": "zmienia się na",
+			"bomLines": "Zestawienie materiałowe",
+			"changed": "Zmieniono",
+			"empty": "puste",
+			"fields": {
+				"description": "Opis",
+				"instruction": "Instrukcja",
+				"kind": "Rodzaj",
+				"lineType": "Typ pozycji",
+				"name": "Nazwa",
+				"note": "Notatka",
+				"operation": "Operacja",
+				"parallel": "Równolegle",
+				"parameters": "Parametry",
+				"quantity": "Ilość",
+				"runMinutes": "Wykonanie (min)",
+				"scrapPercent": "Odpad (%)",
+				"setupMinutes": "Przezbrojenie (min)",
+				"size": "Rozmiar",
+				"steps": "Kroki",
+				"supply": "Zaopatrzenie",
+				"tools": "Narzędzia",
+				"tracking": "Śledzenie",
+				"type": "Typ",
+				"unit": "Jednostka",
+				"workCenter": "Gniazdo robocze",
+				"checklist": "Lista kontrolna inspekcji",
+				"conversionFactor": "Przelicznik",
+				"position": "Kolejność",
+				"process": "Proces",
+				"revisionLabel": "Rewizja na pliku",
+				"stepHelp": "Pomoc do kroku",
+				"stepTypes": "Typ odpowiedzi kroku"
+			},
+			"files": "Pliki",
+			"filesUnavailable": "Nie udało się porównać plików.",
+			"noItems": "Brak indeksów objętych zmianą.",
+			"operations": "Operacje",
+			"properties": "Właściwości",
+			"removed": "Usunięto",
+			"unchanged": "W wersji roboczej nie ma jeszcze zmian.",
+			"versions": "Technologia v{{from}} → v{{to}}",
+			"compare": "Porównaj",
+			"openFile": "Otwórz {{name}}"
+		},
+		"draft": {
+			"description": "Zmiany pozostają w wersji roboczej {{number}} do czasu zwolnienia wniosku o zmianę.",
+			"title": "Wersja robocza: {{item}}",
+			"released": "Zwolniono wraz z {{number}}. Dalsze zmiany wymagają nowego wniosku o zmianę lub nowej wersji."
+		},
+		"fields": {
+			"category": "Kategoria",
+			"noCategory": "Bez kategorii",
+			"noReason": "Nie podano powodu.",
+			"reason": "Powód zmiany",
+			"reasonPlaceholder": "Co jest dziś nie tak i co naprawia ta zmiana"
+		},
+		"impact": {
+			"noItems": "Dodaj indeksy, aby zobaczyć, gdzie są używane.",
+			"truncated": "Pokazano tylko pierwsze miejsca.",
+			"types": {
+				"bom": "W zestawieniu materiałowym",
+				"change_request": "W innym wniosku o zmianę",
+				"inspection": "Na liście kontrolnej inspekcji",
+				"task": "W zadaniu",
+				"tool": "Używany jako narzędzie"
+			},
+			"unused": "Nigdzie jeszcze nieużywany."
+		},
+		"items": {
+			"add": "Dodaj indeks",
+			"baseVersion": "Z v{{version}}",
+			"becomes": "zmienia się na",
+			"confirmRemove": "Usunąć ten indeks? Jego wersja robocza zostanie odrzucona.",
+			"cutoverSummary": "Przejście: {{mode}}",
+			"draftVersion": "Robocza technologia v{{version}}",
+			"editDraft": "Edytuj wersję roboczą",
+			"empty": "Brak indeksów objętych zmianą.",
+			"emptyEditable": "Dodaj indeksy, których dotyczy ta zmiana. Każdy otrzyma wersję roboczą do edycji aż do zwolnienia.",
+			"noMethod": "Brak roboczej technologii",
+			"released": "Zwolniony",
+			"remove": "Usuń {{item}}",
+			"title": "Indeksy objęte zmianą",
+			"viewDraft": "Pokaż wersję roboczą",
+			"files": "Pliki",
+			"methodVersion": "Technologia v{{version}}",
+			"viewMethod": "Pokaż technologię"
+		},
+		"list": {
+			"categoryAll": "Wszystkie kategorie",
+			"categoryFilter": "Kategoria",
+			"clearFilters": "Wyczyść filtry",
+			"emptyDescription": "Zgłoś wniosek o zmianę, aby zmienić technologię lub rewizję indeksu przez przegląd i zwolnienie.",
+			"emptyFilteredDescription": "Spróbuj innych filtrów.",
+			"emptyFilteredTitle": "Brak pasujących wniosków o zmianę",
+			"emptyItemDescription": "Zgłoś wniosek, aby zmienić technologię lub rewizję tego indeksu przez przegląd i zwolnienie.",
+			"emptyItemTitle": "Brak wniosków o zmianę dla tego indeksu",
+			"emptyTitle": "Brak otwartych wniosków o zmianę",
+			"label": "Wnioski o zmianę",
+			"loadMore": "Wczytaj więcej",
+			"moreItems_few": "+{{count}} indeksy",
+			"moreItems_many": "+{{count}} indeksów",
+			"moreItems_one": "+{{count}} indeks",
+			"moreItems_other": "+{{count}} indeksu",
+			"new": "Nowy wniosek o zmianę",
+			"noItems": "Brak indeksów",
+			"retry": "Spróbuj ponownie",
+			"search": "Szukaj wniosków o zmianę",
+			"stageAll": "Wszystkie etapy",
+			"stageFilter": "Etap",
+			"stageOpen": "Otwarte"
+		},
+		"pdf": {
+			"after": "Po",
+			"before": "Przed",
+			"category": "Kategoria",
+			"change": "Zmiana",
+			"changeType": "Zmiana",
+			"created": "Zgłoszono",
+			"item": "Indeks",
+			"items": "Indeksy objęte zmianą",
+			"noChanges": "Brak zmian.",
+			"noItems": "Brak indeksów objętych zmianą.",
+			"property": "Właściwość",
+			"reason": "Powód",
+			"released": "Zwolniono",
+			"result": "Wynik",
+			"stage": "Etap",
+			"title": "Wniosek o zmianę",
+			"what": "Co",
+			"approval": "Zatwierdzenie",
+			"approver": "Zatwierdzający",
+			"comment": "Komentarz",
+			"decidedAt": "Data decyzji",
+			"decision": "Decyzja",
+			"raisedBy": "Zgłoszony przez"
+		},
+		"permissions": {
+			"changeRequest": "Wnioski o zmianę"
+		},
+		"release": {
+			"acknowledge": "Te ostrzeżenia zostały przeze mnie sprawdzone",
+			"blocked": "Najpierw rozwiąż te problemy:",
+			"checkError": "Nie udało się sprawdzić zwolnienia.",
+			"checking": "Sprawdzanie…",
+			"description_few": "Aktywuje to {{count}} wersje robocze, które staną się wersjami używanymi. Tego nie można cofnąć.",
+			"description_many": "Aktywuje to {{count}} wersji roboczych, które staną się wersjami używanymi. Tego nie można cofnąć.",
+			"description_one": "Aktywuje to {{count}} wersję roboczą, która stanie się wersją używaną. Tego nie można cofnąć.",
+			"description_other": "Aktywuje to {{count}} wersji roboczej, która stanie się wersją używaną. Tego nie można cofnąć.",
+			"ready": "Gotowe do zwolnienia.",
+			"title": "Zwolnij {{number}}",
+			"warnings": "Sprawdź to przed zwolnieniem:",
+			"changes": "Co zostanie zwolnione",
+			"problems": {
+				"base_changed": "{{item}} korzysta teraz z technologii v{{version}}, która powstała po rozpoczęciu tej wersji roboczej. Zwolnienie odrzuci zmiany z v{{version}}, chyba że wersja robocza też je zawiera.",
+				"cutover_invalid": "Przejście dla {{item}} jest nieprawidłowe. Sprawdź sposób przejścia i daty.",
+				"draft_empty": "Technologia {{item}} nie ma zestawienia materiałowego ani operacji.",
+				"draft_missing": "Wersja robocza {{item}} już nie istnieje. Usuń indeks i dodaj go ponownie.",
+				"draft_unchanged": "Wersja robocza {{item}} jest taka sama jak aktywna technologia.",
+				"item_in_other_change": "{{item}} występuje też w: {{changes}}.",
+				"new_part_without_method": "{{item}}: indeks wytwarzany we własnym zakresie, ale bez technologii.",
+				"no_cutover": "{{item}} pozostaje w użyciu: nie ustawiono przejścia na {{newItem}}.",
+				"no_items": "Ten wniosek o zmianę nie ma indeksów objętych zmianą.",
+				"open_subtasks_few": "{{count}} podzadania tego wniosku o zmianę nie są jeszcze wykonane.",
+				"open_subtasks_many": "{{count}} podzadań tego wniosku o zmianę nie jest jeszcze wykonanych.",
+				"open_subtasks_one": "{{count}} podzadanie tego wniosku o zmianę nie jest jeszcze wykonane.",
+				"open_subtasks_other": "{{count}} podzadania tego wniosku o zmianę nie jest jeszcze wykonane.",
+				"parents_keep_old": "{{parents}}: nadal będzie używany {{source}}, a nie {{item}}. Dodaj te indeksy do wniosku o zmianę, aby zmienić ich zestawienia materiałowe.",
+				"source_not_current": "Bieżącą rewizją jest {{current}}, ale wersja robocza {{item}} powstała na podstawie {{source}}. Po zwolnieniu bieżącą rewizją stanie się {{item}}, a zmiany z {{current}} zostaną odrzucone, chyba że wersja robocza też je zawiera."
+			}
+		},
+		"stageBar": {
+			"label": "Etap wniosku o zmianę"
+		},
+		"stages": {
+			"approved": "Zatwierdzony",
+			"cancelled": "Anulowany",
+			"draft": "Wersja robocza",
+			"in_review": "W przeglądzie",
+			"released": "Zwolniony"
+		},
+		"submit": {
+			"description": "Na czas przeglądu wniosek o zmianę jest zamrożony. Zatwierdzenie przenosi go do etapu Zatwierdzony.",
+			"freezeNote": "Podczas przeglądu nie można zmieniać indeksów ani wersji roboczych. Aby je edytować, cofnij wniosek do wersji roboczej.",
+			"nameApprovers": "Żadna zasada zatwierdzania nie obejmuje wniosków o zmianę. Wskaż osoby, które go zatwierdzą.",
+			"title": "Wyślij {{number}} do przeglądu"
+		},
+		"tabs": {
+			"changes": "Zmiany",
+			"impact": "Gdzie używane",
+			"items": "Indeksy"
+		},
+		"task": {
+			"frozen": "Indeksy i wersje robocze są zamrożone do czasu cofnięcia wniosku do wersji roboczej.",
+			"releasedBy": "Zwolniony przez: {{name}}, {{date}}",
+			"title": "Wniosek o zmianę"
+		},
+		"toast": {
+			"backToDraft": "Wniosek o zmianę jest znów wersją roboczą.",
+			"cancelled": "Wniosek o zmianę anulowany.",
+			"created": "Zgłoszono {{number}}.",
+			"deleted": "Usunięto {{number}}.",
+			"itemAdded": "Indeks dodany.",
+			"pdfSkipped": "Zwolniono, ale podsumowanie PDF nie zostało zachowane.",
+			"released": "Zwolniono {{number}}.",
+			"releaseError": "Nie udało się zwolnić wniosku o zmianę.",
+			"reopened": "Wniosek o zmianę otwarto ponownie jako wersję roboczą.",
+			"saveError": "Nie udało się zapisać wniosku o zmianę.",
+			"stageError": "Nie udało się przenieść wniosku o zmianę.",
+			"submitted": "Wysłano {{number}} do przeglądu."
+		},
+		"webhookFamily": {
+			"description": "Wnioski o zmianę konstrukcyjną zgłoszone, przeniesione między etapami, zwolnione lub usunięte.",
+			"label": "Wnioski o zmianę"
+		}
+	},
+	"fileLibrary": {
+		"empty": {
+			"description": "Tutaj pojawiają się pliki dodane do indeksów i innych rekordów, z linkiem do ich rekordu.",
+			"title": "Brak plików"
+		},
+		"filters": {
+			"allRecords": "Wszystkie rekordy",
+			"allTypes": "Wszystkie typy plików",
+			"recordType": "Typ rekordu",
+			"type": "Typ pliku"
+		},
+		"loadMore": "Pokaż więcej",
+		"noMatch": {
+			"clear": "Wyczyść filtry",
+			"description": "Spróbuj innych słów lub wyczyść filtry.",
+			"title": "Brak pasujących plików"
+		},
+		"openRecord": "Otwórz: {{name}}",
+		"recordTypes": {
+			"change_request": "Wniosek o zmianę",
+			"gauge": "Przyrząd pomiarowy",
+			"item": "Indeks",
+			"maintenance_order": "Zlecenie pracy",
+			"maintenance_plan": "Plan konserwacji",
+			"quality_issue": "Problem jakościowy",
+			"work_center": "Gniazdo robocze"
+		},
+		"search": "Szukaj plików",
+		"title": "Pliki",
+		"types": {
+			"document": "Dokumenty",
+			"drawing": "Rysunki",
+			"image": "Obrazy",
+			"model": "Modele 3D i CAD",
+			"other": "Inne pliki",
+			"pdf": "Pliki PDF"
+		}
+	},
+	"glossary": {
+		"all": "Wszystkie",
+		"categories": {
+			"costing": "Koszty",
+			"items": "Indeksy",
+			"maintenance": "Utrzymanie ruchu",
+			"quality": "Jakość"
+		},
+		"description": "Pojęcia używane w modułach, wyjaśnione prostym językiem.",
+		"empty": "Żadne pojęcie nie pasuje do „{{query}}”.",
+		"search": "Szukaj w słowniczku",
+		"terms": {
+			"billable": {
+				"definition": "Czas lub wydatki, którymi obciążasz klienta, w odróżnieniu od kosztów wewnętrznych.",
+				"term": "Rozliczalne"
+			},
+			"billOfMaterials": {
+				"definition": "Lista części i materiałów wraz z ilościami potrzebnymi do wykonania jednej sztuki wyrobu.",
+				"term": "Zestawienie materiałowe (BOM)"
+			},
+			"budget": {
+				"definition": "Pieniądze i godziny, które projekt planuje wykorzystać. Moduł Koszty porównuje z nim faktyczne zużycie.",
+				"term": "Budżet"
+			},
+			"calibration": {
+				"definition": "Porównanie przyrządu pomiarowego ze znanym wzorcem i zapisanie, czy wynik był pozytywny. Negatywny wynik wzorcowania wycofuje przyrząd z użycia.",
+				"term": "Wzorcowanie"
+			},
+			"calibrationInterval": {
+				"definition": "Liczba dni, przez które pozytywne wzorcowanie pozostaje ważne, zanim przyrząd znów będzie wymagał wzorcowania.",
+				"term": "Okres między wzorcowaniami"
+			},
+			"capa": {
+				"definition": "Praca, która usuwa przyczynę problemu (działanie korygujące) lub zapobiega prawdopodobnemu problemowi, zanim wystąpi (działanie zapobiegawcze), a następnie sprawdza skuteczność.",
+				"term": "Działania korygujące i zapobiegawcze"
+			},
+			"containment": {
+				"definition": "Szybkie kroki, które powstrzymują rozprzestrzenianie się problemu do czasu znalezienia przyczyny, np. wstrzymanie zapasu lub sprawdzenie już wykonanych części.",
+				"term": "Działania zabezpieczające"
+			},
+			"disposition": {
+				"definition": "Decyzja dotycząca materiału objętego niezgodnością: użyć bez zmian, przerobić, naprawić, zwrócić do dostawcy albo złomować.",
+				"term": "Dyspozycja"
+			},
+			"downtime": {
+				"definition": "Czas, w którym gniazdo robocze nie może pracować. Wlicza się do niego zlecenie oznaczone jako zatrzymujące gniazdo robocze.",
+				"term": "Postój"
+			},
+			"expense": {
+				"definition": "Koszt inny niż czas pracy, np. podróż lub materiały, zarejestrowany w projekcie i zatwierdzony, zanim zostanie uwzględniony.",
+				"term": "Wydatek"
+			},
+			"failureMode": {
+				"definition": "Sposób, w jaki urządzenie ulega awarii, np. wyciek lub przegrzanie. Zapisywanie go w zleceniach pokazuje, które awarie zdarzają się najczęściej.",
+				"term": "Rodzaj awarii"
+			},
+			"gauge": {
+				"definition": "Narzędzie pomiarowe, np. mikrometr lub suwmiarka, którego dokładność sprawdza się według harmonogramu. W Margaya przyrząd pomiarowy jest zasobem z rejestru.",
+				"term": "Przyrząd pomiarowy"
+			},
+			"issueType": {
+				"definition": "Kategoria raportów niezgodności (NCR), np. dostawca, wewnętrzna lub klient, którą Twój zespół definiuje w ustawieniach modułu Jakość.",
+				"term": "Typ niezgodności"
+			},
+			"item": {
+				"definition": "Coś, co wytwarzasz, kupujesz lub sprzedajesz: część, materiał, narzędzie lub usługa. Każdy indeks ma numer, który go identyfikuje.",
+				"term": "Indeks"
+			},
+			"itemCategory": {
+				"definition": "Grupa podobnych indeksów, np. elementy złączne lub surowce, używana do wyszukiwania i raportowania.",
+				"term": "Kategoria indeksów"
+			},
+			"lockDate": {
+				"definition": "Data, do której czasu i wydatków nie można już zmieniać, zwykle dlatego, że zostały zafakturowane lub zaraportowane.",
+				"term": "Data blokady"
+			},
+			"maintenanceOrder": {
+				"definition": "Zlecenie przeglądu, naprawy lub serwisu urządzenia. Każde zlecenie jest też zadaniem, więc podlega przepływowi pracy projektu.",
+				"term": "Zlecenie utrzymania ruchu"
+			},
+			"masterGauge": {
+				"definition": "Przyrząd wzorcowy używany do wzorcowania przyrządów roboczych. Przyrządy robocze mierzą wyrób.",
+				"term": "Wzorzec odniesienia"
+			},
+			"method": {
+				"definition": "Sposób wytwarzania indeksu: materiały, których używa, i kroki, które przekształcają je w gotowy indeks.",
+				"term": "Technologia"
+			},
+			"mtbf": {
+				"definition": "Średni czas pracy między awariami. Wyższa wartość oznacza bardziej niezawodne urządzenie.",
+				"term": "Średni czas między awariami (MTBF)"
+			},
+			"mttr": {
+				"definition": "Średni czas od rozpoczęcia naprawy lub utworzenia zlecenia do jej zakończenia.",
+				"term": "Średni czas naprawy (MTTR)"
+			},
+			"ncr": {
+				"definition": "Zapis, że coś nie spełniło wymagań: część, partia materiału lub proces. Mówi, co jest nie tak, jakiej ilości to dotyczy i co będzie dalej.",
+				"term": "NCR (raport niezgodności)"
+			},
+			"preventive": {
+				"definition": "Planowe prace wykonywane według harmonogramu, zależnie od czasu lub użytkowania, aby zapobiec awariom.",
+				"term": "Konserwacja zapobiegawcza"
+			},
+			"rate": {
+				"definition": "Cena godziny pracy osoby, roli lub całego obszaru roboczego. Stawki przeliczają zarejestrowany czas na koszt.",
+				"term": "Stawka"
+			},
+			"reactive": {
+				"definition": "Prace zlecane po tym, jak coś się zepsuje lub zacznie działać nieprawidłowo.",
+				"term": "Utrzymanie ruchu po awarii"
+			},
+			"revision": {
+				"definition": "Wersja konstrukcji indeksu. Nowa rewizja powstaje jako wersja robocza, jest zwalniana do użytku, a później oznaczana jako przestarzała.",
+				"term": "Rewizja"
+			},
+			"rootCause": {
+				"definition": "Rzeczywisty powód wystąpienia problemu. Jej usunięcie zapobiega nawrotom; usunięcie samego objawu nie.",
+				"term": "Przyczyna źródłowa"
+			},
+			"severity": {
+				"definition": "Jak poważny jest problem: drobny, poważny czy krytyczny. Decyduje o tym, jak szybko i jak szeroko się na niego reaguje.",
+				"term": "Istotność"
+			},
+			"unitOfMeasure": {
+				"definition": "Jednostka, w której liczony jest indeks, np. sztuki, kilogramy lub metry.",
+				"term": "Jednostka miary"
+			},
+			"whereUsed": {
+				"definition": "Indeksy, których technologie używają danego indeksu. Pokazuje, na co wpływa jego zmiana.",
+				"term": "Gdzie używane"
+			},
+			"workCenter": {
+				"definition": "Maszyna, komórka lub stanowisko, gdzie wykonywana jest praca. Zlecenia, plany i postoje są śledzone dla każdego gniazda roboczego.",
+				"term": "Gniazdo robocze"
+			}
+		},
+		"title": "Słowniczek"
+	},
+	"itemMethods": {
+		"bom": {
+			"actionsFor": "Działania dla: {{name}}",
+			"add": "Dodaj pozycję",
+			"added": "Pozycja dodana",
+			"addTitle": "Dodaj pozycję BOM",
+			"component": "Komponent",
+			"deleted": "Pozycja usunięta",
+			"deleteDescription": "Pozycja zostanie usunięta z tej wersji roboczej. Inne wersje zachowają swoje.",
+			"deleteTitle": "Usunąć {{name}}?",
+			"editTitle": "Edytuj pozycję BOM",
+			"empty": "Ta wersja nie ma pozycji BOM.",
+			"emptyEditable": "Brak pozycji BOM. Dodaj części i materiały potrzebne do wykonania jednej jednostki tego indeksu.",
+			"factor": "Przelicznik",
+			"factorHint": "Ile jednostek własnych komponentu zawiera jedna jednostka pozycji.",
+			"factorRequired": "Podaj przelicznik dla jednostki innej niż jednostka komponentu.",
+			"factorShort": "× {{factor}} {{unit}}",
+			"formDescription": "Wybierz komponent i jego ilość potrzebną na jedną jednostkę tego indeksu.",
+			"inactive": "Nieaktywny",
+			"noOperation": "Bez operacji",
+			"operation": "Używany w operacji",
+			"pickComponent": "Najpierw wybierz komponent.",
+			"position": "#",
+			"quantity": "Ilość",
+			"quantityPer": "Ilość na jednostkę",
+			"saved": "Pozycja zapisana",
+			"scrap": "Odpad",
+			"scrapPercent": "Odpad (%)",
+			"scrapShort": "odpad {{value}}%",
+			"title": "Zestawienie materiałowe",
+			"type": "Typ pozycji",
+			"typeAuto": "Zgodnie z komponentem",
+			"unit": "Jednostka",
+			"version": "v{{version}}",
+			"outdated": "Starsza rewizja",
+			"outdatedHint": "Bieżącą rewizją tego indeksu jest inna rewizja."
+		},
+		"changeStage": {
+			"approved": "Zatwierdzony",
+			"cancelled": "Anulowany",
+			"draft": "Wersja robocza",
+			"in_review": "W przeglądzie",
+			"released": "Zwolniony"
+		},
+		"common": {
+			"cancel": "Anuluj",
+			"delete": "Usuń",
+			"edit": "Edytuj",
+			"loadError": "Nie udało się tego załadować.",
+			"loading": "Ładowanie",
+			"moveDown": "Przenieś w dół",
+			"moveUp": "Przenieś w górę",
+			"none": "Brak",
+			"note": "Notatka",
+			"retry": "Spróbuj ponownie",
+			"save": "Zapisz"
+		},
+		"editor": {
+			"changeRequest": "Zmiana {{number}}",
+			"version": "Wersja {{version}}"
+		},
+		"errors": {
+			"alreadyActive": "Ta wersja jest już aktywna.",
+			"generic": "Coś poszło nie tak. Spróbuj ponownie.",
+			"loop": "W ten sposób indeks stałby się częścią własnego zestawienia materiałowego."
+		},
+		"lineType": {
+			"bought": "Kupowany",
+			"kit": "Zestaw",
+			"stock": "Z zapasu",
+			"sub_assembly": "Podzespół"
+		},
+		"lock": {
+			"change_frozen": "Ta wersja robocza należy do wniosku o zmianę, który jest w przeglądzie lub zatwierdzony, więc jest zamrożona.",
+			"change_owned": "Ta wersja robocza należy do wniosku o zmianę. Stanie się aktywna po zwolnieniu wniosku.",
+			"not_draft": "Zmieniać można tylko wersję roboczą. Utwórz nową wersję roboczą, aby zmienić tę technologię.",
+			"release_enforced": "Ta rewizja indeksu jest zwolniona i zmiany muszą przejść przez wniosek o zmianę.",
+			"title": "Tej technologii nie można zmienić",
+			"warnTitle": "Ta rewizja indeksu jest zwolniona"
+		},
+		"operations": {
+			"actionsFor": "Działania dla: {{name}}",
+			"add": "Dodaj operację",
+			"added": "Operacja dodana",
+			"addTitle": "Dodaj operację",
+			"checklist": "Lista kontrolna inspekcji",
+			"checklistShort": "lista kontrolna {{name}}",
+			"deleted": "Operacja usunięta",
+			"deleteDescription": "Wraz z nią zostaną usunięte jej kroki, narzędzia i parametry. Używane w niej pozycje BOM pozostaną, bez powiązania z operacją.",
+			"deleteTitle": "Usunąć {{name}}?",
+			"editTitle": "Edytuj operację",
+			"empty": "Ta wersja nie ma operacji.",
+			"emptyEditable": "Brak operacji. Dodaj kroki, w których powstaje ten indeks.",
+			"formDescription": "Krok wytwarzania tego indeksu z czasem przezbrojenia liczonym raz na partię i czasem wykonania liczonym na jednostkę.",
+			"instruction": "Instrukcje",
+			"name": "Nazwa",
+			"parallel": "Równolegle",
+			"parallelLabel": "Wykonywana równolegle z poprzednią operacją",
+			"place": "Gdzie",
+			"process": "Proces",
+			"runShort": "wykonanie {{minutes}} min",
+			"saved": "Operacja zapisana",
+			"setupMinutes": "Przezbrojenie (min na partię)",
+			"setupShort": "przezbrojenie {{minutes}} min",
+			"title": "Marszruta",
+			"type": "Typ",
+			"workCenter": "Gniazdo robocze",
+			"runInvalid": "Wpisz czas wykonania jako liczbę, na przykład 2,5.",
+			"runResult": "{{minutes}} min na jednostkę",
+			"runTime": "Czas wykonania na jednostkę",
+			"runTimeUnit": "Czas wykonania podany jako"
+		},
+		"operationType": {
+			"assembly": "Montaż",
+			"inspection": "Inspekcja",
+			"process": "Proces"
+		},
+		"parameters": {
+			"add": "Dodaj parametr",
+			"added": "Parametr dodany",
+			"addTitle": "Dodaj parametr",
+			"formDescription": "Ustawienie operacji, np. temperatura lub prędkość.",
+			"key": "Nazwa",
+			"removed": "Parametr usunięty",
+			"removeLabel": "Usuń {{name}}",
+			"title": "Parametry",
+			"unit": "Jednostka",
+			"value": "Wartość"
+		},
+		"permissions": {
+			"itemMethod": "Indeksy: technologie"
+		},
+		"picker": {
+			"empty": "Brak pasujących indeksów.",
+			"search": "Szukaj po numerze lub nazwie"
+		},
+		"rollup": {
+			"assumedHint": "Części kupowane i pobierane z zapasu nie mają jeszcze własnego kosztu. Wpisz przewidywany koszt każdej z nich; zostaw puste, aby wykazać go jako brakujący.",
+			"assumedTitle": "Założone koszty jednostkowe ({{currency}})",
+			"breakdown": "Koszt według komponentów",
+			"costInvalid": "Wpisz każdy koszt jako kwotę, np. 12.50.",
+			"emptyDescription": "Uruchom kalkulację, aby zobaczyć, ile kosztuje wytworzenie jednej jednostki tego indeksu.",
+			"emptyTitle": "Brak kalkulacji",
+			"history": "Kalkulacja",
+			"labour": "Robocizna",
+			"lotHint": "Czas przezbrojenia rozkłada się na tyle jednostek.",
+			"lotInvalid": "Wpisz wielkość partii większą od zera.",
+			"lotSize": "Wielkość partii",
+			"machine": "Maszyna",
+			"material": "Materiał",
+			"missingCosts": "Brak kosztu dla: {{list}}.",
+			"missingRates": "Brak stawki dla: {{list}}.",
+			"noCostRead": "Możesz uruchamiać kalkulacje, ale do ich odczytania potrzebujesz uprawnienia do wyświetlania kosztów.",
+			"overhead": "Narzuty",
+			"perUnit": "Koszt jednej jednostki",
+			"rateDate": "Stawki na dzień",
+			"reportOnly": "Kalkulacja jest raportem. Nie zmienia kosztu żadnego indeksu.",
+			"run": "Uruchom kalkulację",
+			"runDescription": "Sumuje materiały, robociznę, czas maszyn i narzuty w całym BOM według dzisiejszych stawek kosztowych. Wynik jest zapisywany jako raport i nigdy nie zmienia indeksu.",
+			"runTitle": "Uruchom kalkulację kosztu",
+			"saved": "Kalkulacja zapisana",
+			"savedHidden": "Kalkulacja zapisana. Do odczytania kwot potrzebujesz uprawnienia do wyświetlania kosztów.",
+			"sourceAssumed": "Założony",
+			"sourceCycle": "Pętla",
+			"sourceMissing": "Brakuje",
+			"title": "Kalkulacja kosztu",
+			"total": "Razem",
+			"version": "Wersja technologii"
+		},
+		"status": {
+			"active": "Aktywna",
+			"archived": "Zarchiwizowana",
+			"draft": "Wersja robocza"
+		},
+		"stepKind": {
+			"list": "Wybór z listy",
+			"number": "Liczba",
+			"pass_fail": "Pozytywny lub negatywny",
+			"photo": "Zdjęcie",
+			"text": "Tekst"
+		},
+		"steps": {
+			"add": "Dodaj krok",
+			"added": "Krok dodany",
+			"addTitle": "Dodaj krok",
+			"editLabel": "Edytuj {{name}}",
+			"editTitle": "Edytuj krok",
+			"formDescription": "Co operator zapisuje w tej operacji.",
+			"help": "Wskazówka dla operatora",
+			"kind": "Typ odpowiedzi",
+			"label": "Krok",
+			"max": "Najwyższa wartość",
+			"min": "Najniższa wartość",
+			"options": "Opcje wyboru",
+			"optionsHint": "Jedna opcja w wierszu; co najmniej dwie.",
+			"removed": "Krok usunięty",
+			"removeLabel": "Usuń {{name}}",
+			"required": "Odpowiedź jest wymagana",
+			"requiredMark": "(wymagane)",
+			"saved": "Krok zapisany",
+			"title": "Kroki",
+			"unit": "Jednostka"
+		},
+		"tools": {
+			"add": "Dodaj narzędzie",
+			"added": "Narzędzie dodane",
+			"addTitle": "Dodaj narzędzie",
+			"formDescription": "Indeks narzędzia potrzebny w tej operacji.",
+			"quantity": "Ilość",
+			"removed": "Narzędzie usunięte",
+			"removeLabel": "Usuń {{name}}",
+			"title": "Narzędzia",
+			"tool": "Narzędzie"
+		},
+		"tree": {
+			"collapse": "Ukryj części: {{name}}",
+			"empty": "Technologia nie ma pozycji BOM.",
+			"expand": "Pokaż części: {{name}}",
+			"export": "Eksportuj CSV",
+			"label": "Rozwinięte zestawienie materiałowe",
+			"loop": "Pętla",
+			"noMethod": "Ten indeks nie ma jeszcze technologii.",
+			"summary_few": "Wersja {{version}} · {{count}} pozycje",
+			"summary_many": "Wersja {{version}} · {{count}} pozycji",
+			"summary_one": "Wersja {{version}} · {{count}} pozycja",
+			"summary_other": "Wersja {{version}} · {{count}} pozycji",
+			"truncated": "Ten BOM jest duży, więc pokazano tylko jego część. Wyeksportuj go, aby zobaczyć wszystkie pozycje.",
+			"withoutScrap": "{{quantity}} bez odpadu"
+		},
+		"usedIn": {
+			"archived": "Zarchiwizowana",
+			"changes": "Otwarte wnioski o zmianę",
+			"checklists": "Listy kontrolne inspekcji",
+			"empty": "Ten indeks nie jest jeszcze nigdzie używany.",
+			"parents": "W zestawieniach materiałowych",
+			"tasks": "Powiązane zadania",
+			"tools": "Jako narzędzie",
+			"truncated": "Z każdej listy pokazano tylko pierwsze wpisy.",
+			"versionQuantity": "wersja {{version}} · {{quantity}} na jednostkę"
+		},
+		"versions": {
+			"activate": "Aktywuj",
+			"activated": "Wersja aktywowana",
+			"activatedRepointed_few": "Wersja aktywowana; używają jej teraz {{count}} nadrzędne pozycje BOM",
+			"activatedRepointed_many": "Wersja aktywowana; używa jej teraz {{count}} nadrzędnych pozycji BOM",
+			"activatedRepointed_one": "Wersja aktywowana; używa jej teraz {{count}} nadrzędna pozycja BOM",
+			"activatedRepointed_other": "Wersja aktywowana; używa jej teraz {{count}} nadrzędnej pozycji BOM",
+			"copied": "Technologia skopiowana do {{number}}",
+			"copy": "Kopiuj",
+			"copyAs": "Kopiuj jako",
+			"copyAsActive": "Wersję aktywną",
+			"copyAsDraft": "Wersję roboczą",
+			"copyDescription": "Kopiuje wersję {{version}} wraz z pozycjami i operacjami jako następną wersję innego indeksu.",
+			"copyTarget": "Kopiuj do",
+			"copyTitle": "Kopiuj tę technologię",
+			"copyTo": "Kopiuj do innego indeksu",
+			"deleted": "Wersja robocza usunięta",
+			"deleteDescription": "Wersja robocza oraz jej pozycje i operacje zostaną usunięte. Inne wersje się nie zmienią.",
+			"deleteDraft": "Usuń wersję roboczą",
+			"deleteTitle": "Usunąć wersję {{version}}?",
+			"draftCreated": "Wersja robocza utworzona",
+			"emptyDescription": "Utwórz wersję roboczą, aby wymienić części, z których składa się ten indeks, i kroki, w których powstaje.",
+			"emptyReadOnly": "Nikt nie opisał jeszcze, jak powstaje ten indeks.",
+			"emptyTitle": "Brak technologii",
+			"exportBom": "Eksportuj BOM jako CSV",
+			"label": "Wersja technologii",
+			"newBlankDraft": "Nowa pusta wersja robocza",
+			"newDraft": "Utwórz wersję roboczą",
+			"newDraftFrom": "Nowa wersja robocza na podstawie tej wersji",
+			"option": "Wersja {{version}} · {{status}}",
+			"restore": "Aktywuj ponownie"
+		},
+		"warnings": {
+			"componentSuperseded": "{{number}} został zastąpiony innym indeksem. Sprawdź, czy zamiast niego nie należy użyć następcy.",
+			"releasedRevision": "Ta rewizja indeksu jest zwolniona. Zmiany w jej technologii są zapisywane, ale każdą trzeba potwierdzić."
+		},
+		"runTimeUnit": {
+			"hours": "godziny",
+			"minutes": "minuty",
+			"perHour": "jednostki na godzinę",
+			"perMinute": "jednostki na minutę",
+			"seconds": "sekundy"
+		},
+		"summary": {
+			"materials_few": "Materiały ({{count}})",
+			"materials_many": "Materiały ({{count}})",
+			"materials_one": "Materiały ({{count}})",
+			"materials_other": "Materiały ({{count}})",
+			"more_few": "Jeszcze {{count}}",
+			"more_many": "Jeszcze {{count}}",
+			"more_one": "Jeszcze {{count}}",
+			"more_other": "Jeszcze {{count}}",
+			"open": "Otwórz technologię",
+			"operations_few": "Operacje ({{count}})",
+			"operations_many": "Operacje ({{count}})",
+			"operations_one": "Operacje ({{count}})",
+			"operations_other": "Operacje ({{count}})",
+			"title": "Technologia"
+		}
+	},
+	"items": {
+		"actions": {
+			"cancel": "Anuluj",
+			"delete": "Usuń",
+			"edit": "Edytuj",
+			"save": "Zapisz"
+		},
+		"bulk": {
+			"apply_few": "Zmień {{count}} indeksy",
+			"apply_many": "Zmień {{count}} indeksów",
+			"apply_one": "Zmień {{count}} indeks",
+			"apply_other": "Zmień {{count}} indeksu",
+			"description_few": "Ustaw nowe wartości dla {{count}} indeksów. Pola z opcją „Bez zmian” pozostaną takie, jakie są.",
+			"description_many": "Ustaw nowe wartości dla {{count}} indeksów. Pola z opcją „Bez zmian” pozostaną takie, jakie są.",
+			"description_one": "Ustaw nowe wartości dla {{count}} indeksu. Pola z opcją „Bez zmian” pozostaną takie, jakie są.",
+			"description_other": "Ustaw nowe wartości dla {{count}} indeksu. Pola z opcją „Bez zmian” pozostaną takie, jakie są.",
+			"done_few": "Zmieniono {{count}} indeksy",
+			"done_many": "Zmieniono {{count}} indeksów",
+			"done_one": "Zmieniono {{count}} indeks",
+			"done_other": "Zmieniono {{count}} indeksu",
+			"keep": "Bez zmian",
+			"makeActive": "Aktywuj",
+			"makeInactive": "Dezaktywuj",
+			"open": "Zmień zaznaczone",
+			"title": "Zmień zaznaczone indeksy"
+		},
+		"categories": {
+			"actionsFor": "Działania dla: {{name}}",
+			"archive": "Archiwizuj",
+			"archived": "Zarchiwizowano: {{name}}",
+			"defaultKind": "Domyślny rodzaj",
+			"defaultSupply": "Domyślne zaopatrzenie",
+			"defaultTracking": "Domyślne śledzenie",
+			"defaultUnit": "Domyślna jednostka",
+			"deleted": "Usunięto: {{name}}",
+			"deleteDescription": "Kategoria zostanie usunięta z jej indeksów. Same indeksy pozostaną.",
+			"editTitle": "Edytuj kategorię",
+			"emptyDescription": "Kategorie grupują indeksy i nadają nowym indeksom wartości początkowe.",
+			"emptyTitle": "Brak kategorii",
+			"formDescription": "Nowe indeksy w tej kategorii zaczynają z tymi wartościami. Nadal możesz je zmienić w każdym indeksie.",
+			"itemCount_few": "{{count}} indeksy",
+			"itemCount_many": "{{count}} indeksów",
+			"itemCount_one": "{{count}} indeks",
+			"itemCount_other": "{{count}} indeksu",
+			"new": "Nowa kategoria",
+			"newTitle": "Nowa kategoria",
+			"noDefault": "Brak wartości domyślnej",
+			"restore": "Przywróć",
+			"restored": "Przywrócono: {{name}}",
+			"showArchived": "Pokaż zarchiwizowane"
+		},
+		"changes": {
+			"emptyDescription": "Zmiany zwolnionych indeksów pojawią się tutaj po skonfigurowaniu zmian konstrukcyjnych.",
+			"emptyTitle": "Brak zmian konstrukcyjnych"
+		},
+		"confirmDelete": {
+			"title": "Usunąć {{name}}?"
+		},
+		"fields": {
+			"active": "Aktywny",
+			"category": "Kategoria",
+			"description": "Opis",
+			"externalRef": "Numer zewnętrzny",
+			"externalUrl": "Link zewnętrzny",
+			"kind": "Rodzaj",
+			"name": "Nazwa",
+			"noCategory": "Bez kategorii",
+			"number": "Numer",
+			"status": "Stan",
+			"supply": "Zaopatrzenie",
+			"tracking": "Śledzenie",
+			"unit": "Jednostka",
+			"picture": "Obraz"
+		},
+		"flags": {
+			"archived": "Zarchiwizowany",
+			"current": "Bieżąca",
+			"fromChange": "Z wniosku o zmianę",
+			"inactive": "Nieaktywny",
+			"notCurrent": "To nie jest bieżąca rewizja",
+			"superseded": "Zastąpiony"
+		},
+		"form": {
+			"create": "Utwórz indeks",
+			"newDescription": "Indeks powstaje jako wersja robocza. Zwolnij go, gdy będzie gotowy do użytku.",
+			"newTitle": "Nowy indeks",
+			"numberAuto": "Następny numer",
+			"unitDefault": "Domyślna jednostka"
+		},
+		"history": {
+			"revisionAdded": "dodał(a) nową rewizję",
+			"revisionCreated": "utworzył(a) ten indeks jako nową rewizję",
+			"supersessionCleared": "usunął(-ęła) następcę tego indeksu",
+			"supersessionSet": "ustawił(a) następcę tego indeksu",
+			"bomComponentRevised": "zmienił(a) rewizję w pozycji BOM na nowszą",
+			"bomsUpdated": "wstawił(a) tę rewizję do BOM-ów, które używały innej",
+			"methodActivated": "aktywował(a) wersję technologii",
+			"methodCreated": "dodał(a) wersję technologii",
+			"methodDeleted": "usunął(-ęła) roboczą wersję technologii"
+		},
+		"import": {
+			"check": "Sprawdź plik",
+			"checked": "Sprawdzone wiersze: {{total}}",
+			"chooseFile": "Wybierz plik",
+			"columnsHint": "Pierwszy wiersz zawiera nazwy kolumn. Wymagane są numer i nazwa; wiersze ze znanym numerem i rewizją aktualizują dany indeks.",
+			"csvLabel": "Wiersze CSV",
+			"description": "Najpierw sprawdź plik: nic nie zostanie zapisane, dopóki każdy wiersz nie będzie poprawny. Potem zaimportuj go w całości.",
+			"done": "Import zakończony: {{created}} nowych, {{updated}} zmienionych",
+			"failed": "Import nie został wykonany. Spróbuj ponownie.",
+			"ignored": "Nieużywane kolumny: {{columns}}",
+			"notWritten": "Nic nie zaimportowano",
+			"open": "Importuj z CSV",
+			"orPaste": "lub wklej wiersze poniżej",
+			"problemAt": "Wiersz {{row}} {{column}}:",
+			"run_few": "Importuj {{count}} wiersze",
+			"run_many": "Importuj {{count}} wierszy",
+			"run_one": "Importuj {{count}} wiersz",
+			"run_other": "Importuj {{count}} wiersza",
+			"summary": "Nowe: {{create}} · Zmienione: {{update}} · Bez zmian: {{skip}}",
+			"title": "Importuj indeksy z CSV",
+			"tooLarge": "Plik jest większy niż 2 MB. Podziel go i zaimportuj części po kolei."
+		},
+		"item": {
+			"back": "Wróć do indeksów",
+			"created": "Utworzono",
+			"createdBy": "{{name}}, {{date}}",
+			"deleted": "Usunięto {{code}}",
+			"deleteDescription": "Usunąć można tylko robocze indeksy, których nie używa żadne zadanie ani technologia. Tego nie można cofnąć.",
+			"engineeringLocked": "Ta rewizja jest zwolniona. Nie można zmienić jej jednostki, zaopatrzenia ani śledzenia; zamiast tego utwórz nową rewizję.",
+			"extraProperties": "Więcej szczegółów",
+			"howMade": "Sposób wytwarzania",
+			"no": "Nie",
+			"noTasks": "Brak powiązanych zadań. Powiąż indeks we właściwości Indeksy zadania.",
+			"notFoundDescription": "Mógł zostać usunięty lub nie masz już do niego dostępu.",
+			"notFoundTitle": "Nie znaleziono indeksu",
+			"partPending": "Ta część strony indeksu nie jest jeszcze gotowa.",
+			"properties": "Szczegóły indeksu",
+			"releasedAt": "Zwolniono",
+			"releasedBy": "{{name}}, {{date}}",
+			"revisionPicker": "Rewizja",
+			"someone": "Ktoś",
+			"tasks_few": "Zadania ({{count}})",
+			"tasks_many": "Zadania ({{count}})",
+			"tasks_one": "Zadania ({{count}})",
+			"tasks_other": "Zadania ({{count}})",
+			"thumbnail": "Obraz: {{name}}",
+			"whereUsed": "Gdzie jest używany",
+			"yes": "Tak",
+			"activeWithChange": "Stanie się aktywny po zwolnieniu jego wniosku o zmianę",
+			"addDescription": "Dodaj opis",
+			"addValue": "Dodaj",
+			"allDetails": "Pokaż wszystkie szczegóły",
+			"changeValue": "Zmień: {{label}}",
+			"fewerDetails": "Pokaż mniej szczegółów",
+			"linkInvalid": "Wpisz link zaczynający się od https:// lub http://",
+			"locked": "Nie można zmienić w zwolnionej rewizji"
+		},
+		"kind": {
+			"consumable": "Materiał eksploatacyjny",
+			"material": "Materiał",
+			"part": "Część",
+			"service": "Usługa",
+			"tool": "Narzędzie"
+		},
+		"labels": {
+			"open": "Drukuj etykiety"
+		},
+		"list": {
+			"activeAll": "Aktywne i nieaktywne",
+			"activeFilter": "Aktywność",
+			"activeOnly": "Aktywne indeksy",
+			"categoryAll": "Dowolna kategoria",
+			"categoryFilter": "Kategoria",
+			"clearFilters": "Wyczyść filtry",
+			"clearSelection": "Wyczyść zaznaczenie",
+			"emptyDescription": "Dodaj części, materiały, narzędzia i usługi, których używa lub które wytwarza Twoja praca. Każda pozycja dostaje numer i historię.",
+			"emptyFilteredDescription": "Spróbuj innych filtrów lub słów wyszukiwania.",
+			"emptyFilteredTitle": "Brak pasujących indeksów",
+			"emptyTitle": "Brak indeksów",
+			"inactiveOnly": "Nieaktywne indeksy",
+			"kindAll": "Dowolny rodzaj",
+			"kindFilter": "Rodzaj",
+			"loadMore": "Pokaż więcej",
+			"new": "Nowy indeks",
+			"search": "Szukaj indeksów po numerze lub nazwie",
+			"selectAll": "Zaznacz wszystkie widoczne indeksy",
+			"selected_few": "Zaznaczono {{count}}",
+			"selected_many": "Zaznaczono {{count}}",
+			"selected_one": "Zaznaczono {{count}}",
+			"selected_other": "Zaznaczono {{count}}",
+			"selectItem": "Zaznacz {{number}}",
+			"shown_few": "{{count}} indeksy",
+			"shown_many": "{{count}} indeksów",
+			"shown_one": "{{count}} indeks",
+			"shown_other": "{{count}} indeksu",
+			"statusAll": "Dowolny stan",
+			"statusFilter": "Stan",
+			"supplyAll": "Dowolne zaopatrzenie",
+			"supplyFilter": "Zaopatrzenie"
+		},
+		"noAccess": {
+			"description": "Twoja rola nie obejmuje indeksów. Jeśli ich potrzebujesz, zwróć się do administratora obszaru roboczego.",
+			"title": "Nie ma tu nic do pokazania"
+		},
+		"picker": {
+			"loadError": "Nie udało się wczytać indeksów.",
+			"none": "Nie znaleziono indeksów",
+			"search": "Szukaj indeksów"
+		},
+		"preview": {
+			"master": "Prowadź jedną listę części, materiałów, narzędzi i usług, które wytwarzasz, kupujesz lub trzymasz w zapasie.",
+			"revisions": "Zwalniaj rewizje indeksu i zachowuj historię każdej zmiany.",
+			"tasks": "Wiąż indeksy z zadaniami, podając ilość, aby każdy widział, czego praca używa lub co wytwarza."
+		},
+		"problems": {
+			"discontinued": "{{name}}: indeks wycofany.",
+			"draftRevision": "{{name}} to wersja robocza, a nie bieżąca rewizja.",
+			"inactive": "{{name}}: indeks nieaktywny. Aktywuj go przed powiązaniem.",
+			"itemReleased": "{{name}}: indeks zwolniony. Jego zmiana wpłynie na pracę, która już go używa.",
+			"noActiveMethod": "{{name}}: indeks wytwarzany we własnym zakresie, ale bez aktywnej technologii.",
+			"numberRevision": "{{number}} rew. {{revision}}",
+			"obsolete": "{{name}}: indeks przestarzały.",
+			"supersededBy": "{{name}}: indeks zastąpiony przez {{successor}}.",
+			"unreleasedNew": "{{name}} to nowa część z otwartej zmiany konstrukcyjnej. Powiąż ją po zwolnieniu zmiany.",
+			"bomsWillChange": "BOM-y zmienią się na {{name}} (pozycje: {{lines}}, indeksy: {{parents}}). Pozycje pozostawione bez zmian: {{skipped}}.",
+			"changeFrozen": "Ten indeks należy do wniosku o zmianę, który jest w przeglądzie lub został zatwierdzony, więc jest zamrożony. Aby go zmienić, cofnij wniosek o zmianę do wersji roboczej.",
+			"stillUsed": "{{name}} jest nadal używany w BOM-ach (pozycje: {{lines}}, indeksy: {{parents}}). Pozostanie w nich, dopóki ich nie zmienisz.",
+			"unitConverted": "Pozycje BOM są przeliczane na bieżącą jednostkę {{name}} lub są w przeglądzie (pozycje: {{lines}}). Najpierw zmień lub usuń te pozycje.",
+			"unitInUse": "{{name}} jest używany w BOM-ach (pozycje: {{lines}}, indeksy: {{parents}}). Ilości zachowają swoje liczby i będą liczone w nowej jednostce."
+		},
+		"revision": {
+			"initial": "Pierwsza rewizja",
+			"label": "rew. {{revision}}"
+		},
+		"revisions": {
+			"created": "Utworzono {{revision}} jako wersję roboczą",
+			"createdOn": "Utworzono {{date}}",
+			"hint": "Każda rewizja ma własne szczegóły i technologię. Zwolnienie rewizji czyni ją bieżącą.",
+			"new": "Nowa rewizja",
+			"obsolete": "Oznacz jako przestarzałą",
+			"obsoleted": "Oznaczono {{code}} jako przestarzałą rewizję",
+			"release": "Zwolnij",
+			"released": "Zwolniono {{code}}",
+			"releasedOn": "Zwolniono {{date}}"
+		},
+		"role": {
+			"material": "Zużywa",
+			"output": "Wytwarza",
+			"reference": "Odniesienie"
+		},
+		"settings": {
+			"description": "Jak chronione są zwolnione indeksy i jak nowe indeksy otrzymują numery.",
+			"numberMode": {
+				"auto": "Automatycznie",
+				"hint": "Tryb automatyczny nadaje następny numer, chyba że wpiszesz własny. Tryb ręczny wymaga podania numeru dla każdego nowego indeksu.",
+				"label": "Numery indeksów",
+				"manual": "Ręcznie"
+			},
+			"releaseControl": {
+				"enforce": "Odrzucaj",
+				"enforceHint": "Zmiany są odrzucane. Utwórz nową rewizję lub skorzystaj ze zmiany konstrukcyjnej.",
+				"hint": "Co się dzieje, gdy ktoś zmienia jednostkę, zaopatrzenie, śledzenie lub technologię zwolnionej rewizji.",
+				"label": "Zmiany zwolnionych indeksów",
+				"off": "Zezwalaj",
+				"offHint": "Zmiany są zapisywane bez pytania.",
+				"warn": "Najpierw ostrzegaj",
+				"warnHint": "Użytkownik widzi ostrzeżenie i musi je potwierdzić, zanim zmiana zostanie zapisana."
+			},
+			"saved": "Ustawienia zapisane",
+			"title": "Ustawienia indeksów",
+			"turnOnFirst": "Najpierw włącz moduł Indeksy, aby zmienić jego ustawienia."
+		},
+		"states": {
+			"error": "Nie udało się wczytać indeksów.",
+			"loading": "Wczytywanie indeksów",
+			"retry": "Spróbuj ponownie"
+		},
+		"status": {
+			"draft": "Wersja robocza",
+			"obsolete": "Przestarzały",
+			"released": "Zwolniony"
+		},
+		"supersession": {
+			"change": "Zmień",
+			"clear": "Usuń",
+			"clearDescription": "Indeks nie będzie już oznaczony jako zastąpiony lub wycofany.",
+			"cleared": "Następca usunięty",
+			"dialogDescription": "Przy nowej pracy używającej {{number}} pojawi się ostrzeżenie, aby użyć następcy.",
+			"dialogTitle": "Co zastępuje ten indeks",
+			"discontinuedOn": "Wycofany od",
+			"effectiveFrom": "Następca od",
+			"factor": "Jednostek na starą jednostkę",
+			"factorHint": "Ile jednostek następcy zastępuje jedną jednostkę tego indeksu.",
+			"mode": "Sposób przejścia",
+			"modes": {
+				"consume_first": "Najpierw zużyj stary indeks",
+				"no_stock": "Wycofany, bez następcy",
+				"prefer_new": "Przejdź od razu",
+				"stock_only": "Stary indeks tylko z zapasu"
+			},
+			"none": "Nic nie zastępuje tego indeksu.",
+			"noSuccessor": "Brak: indeks jest wycofany",
+			"note": "Notatka",
+			"replaces": "Ten indeks zastępuje:",
+			"saved": "Następca zapisany",
+			"set": "Ustaw następcę",
+			"successor": "Następca",
+			"title": "Zastąpiony przez"
+		},
+		"supply": {
+			"buy": "Zakup",
+			"make": "Produkcja",
+			"stock": "Z zapasu"
+		},
+		"tabs": {
+			"categories": "Kategorie",
+			"changes": "Zmiany",
+			"items": "Indeksy",
+			"settings": "Ustawienia"
+		},
+		"task": {
+			"add": "Dodaj indeksy",
+			"chip": "Indeksy",
+			"count_few": "{{count}} indeksy",
+			"count_many": "{{count}} indeksów",
+			"count_one": "{{count}} indeks",
+			"count_other": "{{count}} indeksu",
+			"full_few": "Zadanie może mieć najwyżej {{count}} indeksy.",
+			"full_many": "Zadanie może mieć najwyżej {{count}} indeksów.",
+			"full_one": "Zadanie może mieć najwyżej {{count}} indeks.",
+			"full_other": "Zadanie może mieć najwyżej {{count}} indeksu.",
+			"label": "Indeksy",
+			"linked": "Powiązane indeksy",
+			"loadError": "Nie udało się wczytać indeksów",
+			"none": "Brak powiązanych indeksów.",
+			"open": "Otwórz {{number}}",
+			"quantity": "Ilość: {{number}}",
+			"quantityPlaceholder": "Ilość",
+			"remove": "Usuń {{number}}",
+			"role": "Rola: {{number}}",
+			"saveError": "Nie udało się zapisać indeksów. Spróbuj ponownie."
+		},
+		"title": "Indeksy",
+		"toast": {
+			"created": "Utworzono indeks {{number}}",
+			"saved": "Zmiany zapisane",
+			"saveError": "Nie udało się tego zapisać. Spróbuj ponownie."
+		},
+		"tracking": {
+			"batch": "Według partii",
+			"none": "Bez śledzenia",
+			"quantity": "Tylko ilość",
+			"serial": "Według numeru seryjnego"
+		},
+		"views": {
+			"changes": "Zmiany",
+			"cost": "Koszt",
+			"files": "Pliki",
+			"history": "Historia",
+			"method": "Technologia",
+			"structure": "Struktura",
+			"overview": "Przegląd",
+			"revisions": "Rewizje"
+		},
+		"boms": {
+			"move": "Użyj tej rewizji",
+			"moved_few": "{{count}} pozycje BOM używają teraz tej rewizji",
+			"moved_many": "{{count}} pozycji BOM używa teraz tej rewizji",
+			"moved_one": "{{count}} pozycja BOM używa teraz tej rewizji",
+			"moved_other": "{{count}} pozycji BOM używa teraz tej rewizji",
+			"outdated_few": "{{count}} pozycje BOM nadal używają innej rewizji tego indeksu.",
+			"outdated_many": "{{count}} pozycji BOM nadal używa innej rewizji tego indeksu.",
+			"outdated_one": "{{count}} pozycja BOM nadal używa innej rewizji tego indeksu.",
+			"outdated_other": "{{count}} pozycji BOM nadal używa innej rewizji tego indeksu."
+		}
+	},
+	"moduleIntro": {
+		"allDone": "Konfiguracja gotowa. Możesz ukryć to wprowadzenie, kiedy chcesz.",
+		"checklist": "Lista kontrolna konfiguracji",
+		"dismiss": "Ukryj to wprowadzenie",
+		"dismissed": "Wprowadzenie ukryte. Możesz je ponownie wyświetlić z menu Pomoc.",
+		"glossary": "Słowniczek",
+		"modules": {
+			"costing": {
+				"description": "Wyceniaj zarejestrowany czas według stawek, nadawaj projektom budżety, zatwierdzaj wydatki i blokuj okresy, które są już zafakturowane.",
+				"title": "Witamy w module Koszty"
+			},
+			"items": {
+				"description": "Prowadź jedną listę części, materiałów i usług, które wytwarzasz lub kupujesz, z kategoriami, rewizjami i technologiami.",
+				"title": "Witamy w module Indeksy"
+			},
+			"maintenance": {
+				"description": "Utwórz zlecenie, gdy urządzenie się zepsuje, planuj prace zapobiegawcze według harmonogramu i sprawdzaj, które gniazda robocze psują się najczęściej.",
+				"title": "Witamy w module Utrzymanie ruchu"
+			},
+			"quality": {
+				"description": "Rejestruj niezgodności (NCR) przy pracy, której dotyczą, decyduj, co stanie się z materiałem, prowadź działania korygujące i dbaj o wzorcowanie przyrządów pomiarowych.",
+				"title": "Witamy w module Jakość"
+			}
+		},
+		"progress": "Ukończono {{done}} z {{total}}"
+	},
+	"pdf": {
+		"bom": {
+			"extended": "Ilość łączna",
+			"level": "Poziom",
+			"lineType": "Typ pozycji",
+			"lineTypes": {
+				"bought": "Kupowany",
+				"kit": "Zestaw",
+				"stock": "Z zapasu",
+				"sub_assembly": "Podzespół"
+			},
+			"materials": "Materiały",
+			"method": "Technologia",
+			"methodStatus": "Stan technologii",
+			"methodStatuses": {
+				"active": "Aktywna",
+				"archived": "Zarchiwizowana",
+				"draft": "Wersja robocza"
+			},
+			"methodVersion": "Wersja {{version}}",
+			"noLines": "Technologia nie ma pozycji.",
+			"noMethod": "Ten indeks nie ma jeszcze technologii, więc nie ma czego wymienić.",
+			"noOperations": "Technologia nie ma operacji.",
+			"operation": "Operacja",
+			"operations": "Operacje",
+			"operationType": "Typ",
+			"operationTypes": {
+				"assembly": "Montaż",
+				"inspection": "Inspekcja",
+				"process": "Proces"
+			},
+			"position": "#",
+			"quantityPer": "Ilość na jedn.",
+			"runMinutes": "Wykonanie (min)",
+			"setupMinutes": "Przezbrojenie (min)",
+			"title": "Zestawienie materiałowe",
+			"truncated_few": "Wydrukowano tylko pierwsze {{count}} pozycje. Pobierz plik CSV, aby uzyskać pełną listę.",
+			"truncated_many": "Wydrukowano tylko pierwszych {{count}} pozycji. Pobierz plik CSV, aby uzyskać pełną listę.",
+			"truncated_one": "Wydrukowano tylko pierwszą pozycję ({{count}}). Pobierz plik CSV, aby uzyskać pełną listę.",
+			"truncated_other": "Wydrukowano tylko pierwsze {{count}} pozycji. Pobierz plik CSV, aby uzyskać pełną listę.",
+			"workCenter": "Gniazdo robocze"
+		},
+		"common": {
+			"no": "Nie",
+			"yes": "Tak"
+		},
+		"footer": {
+			"generated": "{{workspace}} · Wygenerowano {{date}}",
+			"page": "Strona {{page}} z {{total}}"
+		},
+		"item": {
+			"active": "Aktywny",
+			"category": "Kategoria",
+			"externalRef": "Numer zewnętrzny",
+			"kind": "Rodzaj",
+			"kinds": {
+				"consumable": "Materiał eksploatacyjny",
+				"material": "Materiał",
+				"part": "Część",
+				"service": "Usługa",
+				"tool": "Narzędzie"
+			},
+			"name": "Nazwa",
+			"number": "Numer",
+			"releasedAt": "Data zwolnienia",
+			"releasedBy": "Zwolnione przez",
+			"revision": "Rewizja",
+			"revisionStatuses": {
+				"draft": "Wersja robocza",
+				"obsolete": "Przestarzała",
+				"released": "Zwolniona"
+			},
+			"status": "Stan",
+			"supplies": {
+				"buy": "Zakup",
+				"make": "Produkcja",
+				"stock": "Z zapasu"
+			},
+			"supply": "Zaopatrzenie",
+			"tracking": "Śledzenie",
+			"trackings": {
+				"batch": "Według partii",
+				"none": "Bez śledzenia",
+				"quantity": "Według ilości",
+				"serial": "Według numeru seryjnego"
+			},
+			"unit": "Jednostka"
+		},
+		"itemSheet": {
+			"created": "Utworzono",
+			"description": "Opis",
+			"details": "Szczegóły",
+			"properties": "Właściwości",
+			"property": "Właściwość",
+			"revisions": "Rewizje",
+			"title": "Karta indeksu",
+			"value": "Wartość"
+		},
+		"ui": {
+			"documents": {
+				"bom": "Zestawienie materiałowe (PDF)",
+				"sheet": "Karta indeksu (PDF)",
+				"summary": "Podsumowanie (PDF)"
+			},
+			"download": "Pobierz PDF",
+			"error": "Nie udało się utworzyć pliku PDF. Spróbuj ponownie.",
+			"forbidden": "Nie masz dostępu do tego dokumentu.",
+			"preparing": "Przygotowywanie pliku PDF…"
+		}
+	},
+	"recordFiles": {
+		"deleteDescription": "Plik zostanie usunięty z tego rekordu i z magazynu plików.",
+		"details": {
+			"readRoles": "Kto może go otworzyć",
+			"readRolesHint": "Nie zaznaczaj niczego, aby mógł każdy, kto widzi rekord. Właściciele zawsze mogą.",
+			"released": "Zwolniony",
+			"releasedHint": "Zwolnionego pliku nie można zmienić ani usunąć, dopóki zwolnienie nie zostanie cofnięte.",
+			"revisionLabel": "Rewizja na pliku",
+			"revisionPlaceholder": "Na przykład B",
+			"role": "Co to jest",
+			"title": "Szczegóły pliku",
+			"writeRoles": "Kto może go zmienić",
+			"writeRolesHint": "Nie zaznaczaj niczego, aby mógł każdy, kto może edytować rekord. Pozostaw zaznaczoną własną rolę. Właściciele zawsze mogą."
+		},
+		"empty": {
+			"description": "Tutaj pojawiają się rysunki, modele i dokumenty dodane do tego rekordu.",
+			"descriptionEdit": "Prześlij rysunki, modele 3D, specyfikacje lub certyfikaty albo upuść pliki tutaj.",
+			"title": "Brak plików"
+		},
+		"library": "Wszystkie pliki",
+		"limits": "Do {{size}} na plik; modele 3D i CAD do {{modelSize}}.",
+		"preview": {
+			"cadFailed": "Nie udało się odczytać tego pliku CAD. Może być uszkodzony lub zawierać elementy, których podgląd nie obsługuje. Nadal możesz go pobrać.",
+			"inches": "cale",
+			"millimetres": "mm",
+			"modelSize": "Rozmiar",
+			"parts": "Części",
+			"partsCount": "Części: {{count}}",
+			"readingCad": "Odczytywanie pliku CAD…",
+			"showAllParts": "Pokaż wszystkie",
+			"togglePart": "Pokaż lub ukryj {{name}}",
+			"unitToggle": "Jednostki",
+			"unnamedPart": "Część {{number}}",
+			"useAsThumbnail": "Użyj jako miniatury",
+			"centimetres": "cm",
+			"loadingModel": "Wczytywanie modelu 3D…",
+			"metres": "m",
+			"modelActivate": "Kliknij lub dotknij, aby obracać i powiększać",
+			"modelFailed": "Nie udało się wyświetlić tego modelu. Może być uszkodzony lub zawierać elementy, których przeglądarka modeli nie obsługuje. Nadal możesz go pobrać.",
+			"modelKeys": "{{name}}: widok 3D. Strzałki obracają, plus i minus zmieniają powiększenie, 0 resetuje widok.",
+			"modelRotate": "Obracaj i powiększaj",
+			"preparingModel": "Przygotowywanie modelu 3D…",
+			"surfaceArea": "Pole powierzchni",
+			"volume": "Objętość"
+		},
+		"roles": {
+			"certificate": "Certyfikat",
+			"drawing": "Rysunek",
+			"model": "Model 3D",
+			"other": "Inne",
+			"spec": "Specyfikacja"
+		},
+		"row": {
+			"actions": "Działania dla: {{name}}",
+			"delete": "Usuń",
+			"deleteReleased": "Cofnij zwolnienie, aby usunąć",
+			"details": "Edytuj szczegóły",
+			"download": "Pobierz",
+			"preview": "Podgląd",
+			"released": "Zwolniony",
+			"restricted": "Ograniczony",
+			"revision": "Rew. {{label}}",
+			"useAsThumbnail": "Użyj jako miniatury"
+		},
+		"title": "Pliki",
+		"toast": {
+			"deleted": "Plik usunięty",
+			"deleteFailed": "Nie udało się usunąć pliku",
+			"saved": "Szczegóły pliku zapisane",
+			"saveFailed": "Nie udało się zapisać szczegółów pliku",
+			"thumbnailFailed": "Nie udało się ustawić miniatury",
+			"thumbnailSet": "Miniatura zaktualizowana",
+			"uploaded_few": "Przesłano {{count}} pliki",
+			"uploaded_many": "Przesłano {{count}} plików",
+			"uploaded_one": "Plik przesłany",
+			"uploaded_other": "Przesłano {{count}} pliku"
+		},
+		"upload": "Prześlij",
+		"model": {
+			"actions": "Działania na modelu",
+			"add": "Dodaj kolejny model",
+			"added": "Model dodany",
+			"addFirst": "Dodaj plik 3D lub CAD",
+			"choose": "Wybierz plik",
+			"convertAgain": "Przygotuj ponownie",
+			"convertFailed": "Nie udało się ponownie przygotować modelu",
+			"dismiss": "Zamknij",
+			"downloadOriginal": "Pobierz oryginalny plik",
+			"downloadWeb": "Pobierz wersję internetową (GLB)",
+			"drop": "Upuść tutaj plik 3D lub CAD",
+			"formats": "STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF lub GLB, do {{size}}.",
+			"notModel": "{{name}} nie jest plikiem 3D ani CAD, który można tu pokazać. Dodaj go w sekcji Pliki.",
+			"pick": "Wyświetlany model",
+			"progress": "{{percent}}%",
+			"reasons": {
+				"empty": "Brak wersji internetowej: plik nie zawiera powierzchni do wyświetlenia.",
+				"interrupted": "Brak wersji internetowej: konwersja została przerwana.",
+				"missing_parts": "Brak wersji internetowej: plik odwołuje się do innych plików, których nie przesłano. Wyeksportuj go z całą zawartością w środku, na przykład jako GLB.",
+				"storage": "Brak wersji internetowej: nie udało się odczytać pliku z magazynu plików lub zapisać wyniku.",
+				"timeout": "Brak wersji internetowej: konwersja pliku trwała zbyt długo.",
+				"too_complex": "Brak wersji internetowej: model jest zbyt szczegółowy dla tego serwera.",
+				"too_large": "Brak wersji internetowej: plik jest większy niż pliki konwertowane przez ten serwer.",
+				"unreadable": "Brak wersji internetowej: plik jest uszkodzony lub jego zawartość nie odpowiada nazwie."
+			},
+			"remove": "Usuń",
+			"removed": "Model usunięty",
+			"removeDescription": "Plik zostanie usunięty z tego rekordu i nie będzie można go przywrócić.",
+			"replace": "Zastąp",
+			"replaced": "Model zastąpiony",
+			"replaceKept": "Nowy model został dodany, ale nie udało się usunąć starego pliku.",
+			"retry": "Spróbuj ponownie",
+			"saving": "Zapisywanie…",
+			"sizes": "{{original}} → {{web}}",
+			"sizesHint": "Plik ma {{original}}. Wyświetlana tu wersja ma {{web}}.",
+			"title": "Model 3D"
+		}
+	},
+	"setupChecklist": {
+		"audit": {
+			"sampleLoaded": "Wczytano dane przykładowe",
+			"sampleRemoved": "Usunięto dane przykładowe"
+		},
+		"done": "Gotowe",
+		"import": {
+			"button": "Importuj CSV",
+			"cancel": "Anuluj",
+			"check": "Sprawdź plik",
+			"columns": "Kolumny: {{columns}}. Inne kolumny są pomijane.",
+			"done": "Zaimportowano: {{created}} dodanych, {{updated}} zaktualizowanych",
+			"error": "Nie udało się zaimportować pliku",
+			"failureModes": {
+				"description": "Nowa nazwa dodaje rodzaj awarii. Nazwa, którą już masz (bez względu na wielkość liter), aktualizuje jego typ i znacznik aktywności; puste komórki zachowują zapisane wartości.",
+				"title": "Importuj rodzaje awarii"
+			},
+			"file": "Plik CSV",
+			"gauges": {
+				"description": "Każdy wiersz wskazuje zasób po jego kodzie. Zasób, który nie jest jeszcze przyrządem pomiarowym, staje się nim; puste komórki zachowują zapisane wartości. Wzorcowania nie są importowane. Wyeksportowaną listę przyrządów można zaimportować z powrotem.",
+				"title": "Importuj przyrządy pomiarowe"
+			},
+			"ignoredColumns": "Te kolumny nie są importowane: {{columns}}",
+			"ignoredTitle": "Niektóre kolumny są pomijane",
+			"preview": "Do dodania: {{create}}, do aktualizacji: {{update}}, bez zmian: {{skip}}.",
+			"problems": "Nic nie zaimportowano. Popraw te wiersze i sprawdź plik ponownie:",
+			"row": "Wiersz {{row}}: {{message}}",
+			"run": "Importuj",
+			"tooBig": "Plik jest większy niż 1 MB."
+		},
+		"open": "Otwórz",
+		"sample": {
+			"costing": {
+				"projectName": "Przykład: Projekt z kosztami"
+			},
+			"maintenance": {
+				"department": "Przykładowy dział",
+				"failureLeak": "Przykład: Wyciek hydrauliczny",
+				"failureSpindle": "Przykład: Przegrzewanie się wrzeciona",
+				"orderHose": "Przykład: Wymienić cieknący wąż w prasie",
+				"projectName": "Przykład: Utrzymanie ruchu",
+				"workCenterMill": "Przykład: Frezarka CNC",
+				"workCenterPress": "Przykład: Prasa hydrauliczna"
+			},
+			"quality": {
+				"gaugeName": "Przykład: Mikrometr zewnętrzny 0–25 mm",
+				"issueBore": "Przykład: Średnica otworu powyżej tolerancji",
+				"issueSupplier": "Przykład: Partia od dostawcy z porysowanymi obudowami",
+				"projectName": "Przykład: Niezgodności"
+			}
+		},
+		"sampleData": {
+			"cancel": "Anuluj",
+			"keptToast_few": "Dane przykładowe usunięte. {{count}} rekordy pozostały, bo używa ich Twoja praca.",
+			"keptToast_many": "Dane przykładowe usunięte. {{count}} rekordów pozostało, bo używa ich Twoja praca.",
+			"keptToast_one": "Dane przykładowe usunięte. {{count}} rekord pozostał, bo używa go Twoja praca.",
+			"keptToast_other": "Dane przykładowe usunięte. {{count}} rekordu pozostało, bo używa go Twoja praca.",
+			"load": "Wczytaj dane przykładowe",
+			"loaded_few": "Wczytano {{count}} przykładowe rekordy.",
+			"loaded_many": "Wczytano {{count}} przykładowych rekordów.",
+			"loaded_one": "Wczytano {{count}} przykładowy rekord.",
+			"loaded_other": "Wczytano {{count}} przykładowego rekordu.",
+			"loadedToast": "Dane przykładowe wczytane",
+			"loadError": "Nie udało się wczytać danych przykładowych",
+			"loadHint": "Dodaje przykładowy projekt i kilka rekordów z nazwą „Przykład”, aby można było wszystko wypróbować. Usuniesz je jednym kliknięciem.",
+			"remove": "Usuń dane przykładowe",
+			"removeConfirm": "Usuń",
+			"removeDescription": "Usuwa to przykładowe rekordy i przenosi przykładowy projekt do kosza. Przykładowe rekordy, których używa już Twoja własna praca, pozostaną.",
+			"removedToast": "Dane przykładowe usunięte",
+			"removeError": "Nie udało się usunąć danych przykładowych",
+			"removeTitle": "Usunąć dane przykładowe?",
+			"title": "Dane przykładowe"
+		},
+		"steps": {
+			"costing": {
+				"budget": "Nadaj projektowi budżet",
+				"lockDate": "Ustaw datę blokady",
+				"rate": "Ustaw stawkę za czas"
+			},
+			"items": {
+				"category": "Dodaj kategorię indeksów",
+				"firstItem": "Dodaj pierwszy indeks",
+				"method": "Nadaj indeksowi technologię"
+			},
+			"maintenance": {
+				"failureMode": "Dodaj rodzaje awarii",
+				"firstOrder": "Utwórz zlecenie utrzymania ruchu",
+				"preventivePlan": "Zaplanuj konserwację zapobiegawczą",
+				"workCenter": "Dodaj gniazdo robocze"
+			},
+			"quality": {
+				"firstGauge": "Dodaj przyrząd pomiarowy",
+				"firstIssue": "Zarejestruj pierwszą niezgodność",
+				"issueType": "Dodaj typ niezgodności"
+			}
+		}
+	},
+	"workspaceBackup": {
+		"backUpNow": "Utwórz kopię teraz",
+		"dialog": {
+			"description": "Tworzy jeden plik ze wszystkim, co jest w tym obszarze roboczym. Działa w tle; możesz opuścić tę stronę.",
+			"includeFiles": "Dołącz pliki",
+			"includeFilesHint": "Załączniki i obrazy na stronach, tablicach i w rekordach. Bez nich plik jest mniejszy, a po przywróceniu tych plików nie będzie.",
+			"leftOut": "Kopia nigdy nie zawiera: haseł, sesji, kluczy API, sekretów webhooków i integracji ani publicznych linków udostępniania.",
+			"submit": "Rozpocznij tworzenie kopii",
+			"title": "Utwórz kopię zapasową obszaru roboczego"
+		},
+		"list": {
+			"columns": {
+				"actions": "Działania",
+				"backup": "Kopia zapasowa",
+				"created": "Utworzono",
+				"expires": "Do pobrania do",
+				"size": "Rozmiar",
+				"status": "Stan"
+			},
+			"delete": "Usuń",
+			"deleteDescription": "Plik kopii zapasowej zostanie trwale usunięty. Sam obszar roboczy się nie zmieni.",
+			"deleteTitle": "Usunąć tę kopię zapasową?",
+			"description": "Każda kopia zawiera projekty, zadania, strony, tablice, rekordy aplikacji i ustawienia, bez haseł, sesji, kluczy API i sekretów webhooków. Pliki można pobierać przez okres przechowywania eksportów.",
+			"download": "Pobierz",
+			"empty": "Brak kopii zapasowych",
+			"emptyHint": "Utwórz kopię teraz, aby otrzymać jeden plik ze wszystkim, co jest w tym obszarze roboczym.",
+			"expiredOn": "Wygasła {{date}}",
+			"expiresOn": "Do {{date}}",
+			"missingFiles_few": "Nie udało się odczytać {{count}} plików",
+			"missingFiles_many": "Nie udało się odczytać {{count}} plików",
+			"missingFiles_one": "Nie udało się odczytać {{count}} pliku",
+			"missingFiles_other": "Nie udało się odczytać {{count}} pliku",
+			"title": "Kopie zapasowe",
+			"unnamed": "Kopia zapasowa",
+			"withFiles": "Obszar roboczy z plikami",
+			"withoutFiles": "Obszar roboczy bez plików"
+		},
+		"ownersOnly": "Tylko właściciele obszaru roboczego mogą tworzyć i pobierać kopie zapasowe. Nadal możesz poniżej przywrócić posiadaną kopię do nowego obszaru roboczego.",
+		"pageTitle": "Kopie zapasowe obszaru roboczego",
+		"report": {
+			"attributed_few": "{{count}} rekordy, których autorów nie można przenieść, zostaną przypisane Tobie.",
+			"attributed_many": "{{count}} rekordów, których autorów nie można przenieść, zostanie przypisanych Tobie.",
+			"attributed_one": "{{count}} rekord, którego autora nie można przenieść, zostanie przypisany Tobie.",
+			"attributed_other": "{{count}} rekordu, którego autora nie można przenieść, zostanie przypisane Tobie.",
+			"disabledRules_few": "{{count}} reguły automatyzacji wrócą wyłączone, aby można je było najpierw sprawdzić.",
+			"disabledRules_many": "{{count}} reguł automatyzacji wróci wyłączonych, aby można je było najpierw sprawdzić.",
+			"disabledRules_one": "{{count}} reguła automatyzacji wróci wyłączona, aby można ją było najpierw sprawdzić.",
+			"disabledRules_other": "{{count}} reguły automatyzacji wróci wyłączone, aby można ją było najpierw sprawdzić.",
+			"files": "Pliki",
+			"madeOn": "Utworzono kopię",
+			"missingFiles_few": "W kopii zapasowej brakuje {{count}} plików.",
+			"missingFiles_many": "W kopii zapasowej brakuje {{count}} plików.",
+			"missingFiles_one": "W kopii zapasowej brakuje {{count}} pliku.",
+			"missingFiles_other": "W kopii zapasowej brakuje {{count}} pliku.",
+			"noFiles": "Nie dołączono",
+			"people_few": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
+			"people_many": "{{count}} osób w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
+			"people_one": "{{count}} osoba w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
+			"people_other": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
+			"records": "Rekordy",
+			"setUpAgain": "Integracje, webhooki, klucze API i publiczne linki udostępniania nie są przywracane.",
+			"skipped_few": "{{count}} rekordy zostaną pominięte, ponieważ w kopii brakuje tego, czego wymagają.",
+			"skipped_many": "{{count}} rekordów zostanie pominiętych, ponieważ w kopii brakuje tego, czego wymagają.",
+			"skipped_one": "{{count}} rekord zostanie pominięty, ponieważ w kopii brakuje tego, czego wymaga.",
+			"skipped_other": "{{count}} rekordu zostanie pominięte, ponieważ w kopii brakuje tego, czego wymaga.",
+			"workspace": "Obszar roboczy"
+		},
+		"restore": {
+			"checkFailed": "Tego pliku nie można przywrócić",
+			"checking": "Sprawdzanie kopii zapasowej…",
+			"choose": "Wybierz plik kopii zapasowej",
+			"chooseAnother": "Wybierz inny plik",
+			"confirmDescription": "Powstanie nowy obszar roboczy o nazwie „{{name}}” z zawartością kopii zapasowej. Będziesz jego właścicielem.",
+			"confirmTitle": "Przywrócić do nowego obszaru roboczego?",
+			"description": "Przywracanie zawsze tworzy nowy obszar roboczy, którego jesteś właścicielem. Ten obszar roboczy nigdy się nie zmienia.",
+			"done": "Przywracanie zakończone",
+			"doneHint": "Zaproś ponownie osoby oraz skonfiguruj integracje, webhooki i klucze API w nowym obszarze roboczym. Reguły automatyzacji wróciły wyłączone.",
+			"intro": "Wybierz plik kopii zapasowej. Najpierw zostanie sprawdzony i nic nie zostanie zapisane, dopóki nie potwierdzisz.",
+			"nameHint": "Możesz później zmienić nazwę.",
+			"nameLabel": "Nazwa nowego obszaru roboczego",
+			"open": "Otwórz nowy obszar roboczy",
+			"progress": "Rekordy: {{done}} z {{total}}",
+			"restore": "Przywróć do nowego obszaru roboczego",
+			"restoreFailed": "Przywracanie nie zostało ukończone",
+			"restoring": "Przywracanie do nowego obszaru roboczego…",
+			"title": "Przywróć kopię zapasową",
+			"uploading": "Wysyłanie pliku…"
+		},
+		"subtitle": "Utwórz kopię zapasową całego obszaru roboczego w jednym pliku i przywróć kopię do nowego obszaru roboczego. Kopie zapasowe są tylko dla właścicieli obszaru roboczego.",
+		"title": "Kopie zapasowe",
+		"toast": {
+			"deleted": "Kopia zapasowa usunięta",
+			"deleteError": "Nie udało się usunąć kopii zapasowej",
+			"downloadError": "Nie udało się pobrać kopii zapasowej",
+			"restoreError": "Nie udało się wysłać kopii zapasowej",
+			"started": "Rozpoczęto tworzenie kopii zapasowej. Pojawi się poniżej, gdy będzie gotowa.",
+			"startError": "Nie udało się rozpocząć tworzenia kopii zapasowej"
+		}
+	},
+	"workspaceRules": {
+		"actions": {
+			"create_task": "Utwórz zadanie",
+			"notify": "Powiadom osoby",
+			"set_task_due_date": "Ustaw termin zadania rekordu",
+			"set_task_priority": "Ustaw priorytet zadania rekordu",
+			"set_task_status": "Przenieś zadanie rekordu do kolumny"
+		},
+		"delete": "Usuń: {{name}}",
+		"deleteDescription": "Reguła „{{name}}” i jej historia uruchomień zostaną usunięte. Utworzone przez nią zadania pozostaną.",
+		"deleteTitle": "Usunąć tę regułę?",
+		"edit": "Edytuj: {{name}}",
+		"editor": {
+			"addAction": "Dodaj działanie",
+			"anyProject": "Dowolny projekt",
+			"chooseProject": "Wybierz projekt",
+			"columnHint": "Kolumna o tej nazwie w projekcie zadania, bez względu na wielkość liter.",
+			"columnName": "Nazwa kolumny",
+			"criticalOnly": "Tylko gdy niezaliczony jest punkt krytyczny",
+			"daysAfterRun": "dni po uruchomieniu reguły",
+			"dueInDays": "Termin za (dni)",
+			"linkRecord": "Powiąż nowe zadanie z rekordem",
+			"message": "Wiadomość",
+			"messagePlaceholder": "Opcjonalna wiadomość",
+			"name": "Nazwa reguły",
+			"namePlaceholder": "Na przykład: Zaplanuj poprawkę dla każdej niezgodności",
+			"noActions": "Dodaj co najmniej jedno działanie.",
+			"noTaskWarning": "Rekordy tego wyzwalacza nie mają zadania, więc to działanie nic nie zrobi.",
+			"notifyHint": "Powiadomienie dostaną tylko osoby, które widzą rekord.",
+			"offsetDays": "Liczba dni po uruchomieniu",
+			"people": "Osoby",
+			"priority": "Priorytet",
+			"project": "Projekt",
+			"projects": "W projektach",
+			"removeAction": "Usuń działanie",
+			"roles": "Role",
+			"save": "Zapisz regułę",
+			"taskTitle": "Tytuł zadania",
+			"then": "Wtedy",
+			"trigger": "Wyzwalacz",
+			"variables": "W tytułach i wiadomościach można używać {{variables}}.",
+			"when": "Gdy"
+		},
+		"empty": "Brak reguł obszaru roboczego",
+		"emptyHint": "Utwórz regułę, aby otworzyć zadanie, powiadomić osoby lub zaktualizować zadanie, gdy zmieni się rekord aplikacji.",
+		"errors": {
+			"COLUMN_NOT_FOUND": "Projekt zadania nie ma kolumny o tej nazwie.",
+			"INTERNAL_ERROR": "Podczas działania reguły coś poszło nie tak.",
+			"LINK_FAILED": "Zadanie utworzono, ale nie udało się powiązać go z rekordem.",
+			"LOOP_DEPTH": "Pominięto: zbyt wiele reguł pod rząd.",
+			"NO_RULE_OWNER": "Pominięto: osoba, która zapisała regułę, nie może już zarządzać ustawieniami obszaru roboczego. Zapisz ją ponownie.",
+			"NO_TASK": "Ten rekord nie ma zadania, które można zmienić.",
+			"NOT_ALLOWED": "Osoba, która zapisała regułę, nie może tego zrobić w tym projekcie.",
+			"NOT_FOUND": "To, czego potrzebowało działanie, już nie istnieje.",
+			"PROJECT_NOT_FOUND": "Projekt nie istnieje lub jest zarchiwizowany.",
+			"RATE_LIMITED": "Pominięto: reguła uruchamiała się zbyt często w ciągu jednej minuty.",
+			"RECORD_HIDDEN": "Pominięto: osoba, która zapisała regułę, nie widzi tego rekordu.",
+			"REJECTED": "Zmiana została odrzucona. Sprawdź ustawienia reguły."
+		},
+		"history": {
+			"description": "Najnowsze uruchomienia z ostatnich 30 dni, także te pominięte przez kontrolę bezpieczeństwa.",
+			"empty": "Brak uruchomień",
+			"failedActions": "Nieudane: {{actions}}",
+			"hiddenRecord": "Rekord, którego nie widzisz lub który został usunięty",
+			"hide": "Ukryj historię uruchomień",
+			"show": "Pokaż historię uruchomień",
+			"title": "Historia uruchomień"
+		},
+		"lastRun_few": "{{count}} uruchomienia, ostatnio {{time}}",
+		"lastRun_many": "{{count}} uruchomień, ostatnio {{time}}",
+		"lastRun_one": "{{count}} uruchomienie, ostatnio {{time}}",
+		"lastRun_other": "{{count}} uruchomienia, ostatnio {{time}}",
+		"list": {
+			"description": "Każda reguła działa z uprawnieniami osoby, która ostatnio ją zapisała, i tylko na rekordach, które ta osoba widzi.",
+			"title": "Reguły"
+		},
+		"neverRan": "Jeszcze nie uruchomiono",
+		"newRule": "Nowa reguła",
+		"noAccess": "Aby zobaczyć te reguły, potrzebujesz uprawnienia do zarządzania ustawieniami obszaru roboczego.",
+		"outcomes": {
+			"failed": "Niepowodzenie",
+			"partial": "Wykonano częściowo",
+			"skipped": "Pominięto",
+			"success": "Wykonano"
+		},
+		"pageTitle": "Automatyzacja obszaru roboczego",
+		"priorities": {
+			"high": "Wysoki",
+			"low": "Niski",
+			"medium": "Średni",
+			"no-priority": "Brak priorytetu",
+			"urgent": "Pilny"
+		},
+		"subtitle": "Reguły reagujące na rekordy aplikacji w całym obszarze roboczym: niezgodności, inspekcje, zlecenia utrzymania ruchu, indeksy i wnioski o zmianę. Reguły projektu pozostają w ustawieniach przepływu pracy danego projektu.",
+		"summary_few": "Gdy {{trigger}} · {{count}} działania",
+		"summary_many": "Gdy {{trigger}} · {{count}} działań",
+		"summary_one": "Gdy {{trigger}} · {{count}} działanie",
+		"summary_other": "Gdy {{trigger}} · {{count}} działania",
+		"title": "Automatyzacja",
+		"toast": {
+			"deleted": "Reguła usunięta",
+			"saved": "Reguła zapisana",
+			"saveError": "Nie udało się zapisać reguły"
+		},
+		"toggle": "Włącz lub wyłącz: {{name}}",
+		"triggers": {
+			"change_request_released": "wniosek o zmianę zostanie zwolniony",
+			"inspection_failed": "inspekcja nie powiedzie się",
+			"item_method_activated": "technologia indeksu zostanie aktywowana",
+			"maintenance_order_completed": "zlecenie utrzymania ruchu zostanie ukończone",
+			"maintenance_order_down": "zlecenie utrzymania ruchu oznaczy postój",
+			"quality_issue_closed": "niezgodność zostanie zamknięta",
+			"quality_issue_created": "niezgodność zostanie zgłoszona",
+			"maintenance_order_created": "zlecenie utrzymania ruchu zostanie zgłoszone",
+			"maintenance_request_created": "problem zostanie zgłoszony z hali produkcyjnej"
 		}
 	}
 }

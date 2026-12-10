@@ -11,6 +11,7 @@ async function createTimeEntry({
   description,
   startTime,
   endTime,
+  billable,
 }: CreateTimeEntryRequest) {
   const response = await client["time-entry"].$post({
     json: {
@@ -18,6 +19,8 @@ async function createTimeEntry({
       description,
       startTime,
       endTime,
+      // Left out, the server uses the workspace's billable default.
+      ...(billable === undefined ? {} : { billable }),
     },
   });
 

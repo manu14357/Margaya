@@ -186,7 +186,10 @@ function ProjectSectionRows({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const isCurrent = pathname.includes(`/project/${project.id}`);
+  // The workspace prefix keeps app pages such as costing/project/:id out.
+  const isCurrent = pathname.includes(
+    `/workspace/${workspaceId}/project/${project.id}`,
+  );
   const activeSection = isCurrent ? resolveActiveSection(pathname) : null;
 
   return (
@@ -286,9 +289,14 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
     (project) => project.id === draggingProjectId,
   );
 
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // App pages such as costing/project/:id share the param but are not the
+  // project's own screens.
   const isCurrentProject = (projectId: string) => {
     return (
-      currentProjectId === projectId && currentWorkspaceId === workspace?.id
+      currentProjectId === projectId &&
+      currentWorkspaceId === workspace?.id &&
+      !pathname.includes(`/workspace/${currentWorkspaceId}/costing/`)
     );
   };
 

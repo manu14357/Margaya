@@ -1,5 +1,6 @@
 import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { timeRefusalMessage } from "@/components/costing/time-refusal";
 import { Button } from "@/components/ui/button";
 import useCreateTimeEntry from "@/hooks/mutations/time-entry/use-create-time-entry";
 import useGetRunningTimeEntry from "@/hooks/queries/time-entry/use-get-running-time-entry";
@@ -35,7 +36,11 @@ export default function TaskTimer({
                 : "tasks:timeTracking.timerStarted",
             ),
           ),
-        onError: () => toast.error(t("tasks:timeTracking.timerStartError")),
+        onError: (failure) =>
+          toast.error(
+            timeRefusalMessage(t, failure) ??
+              t("tasks:timeTracking.timerStartError"),
+          ),
       },
     );
 

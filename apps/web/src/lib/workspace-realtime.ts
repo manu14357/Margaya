@@ -71,6 +71,61 @@ export function handleWorkspaceUserMessage(
       );
       return true;
     }
+    // An app was switched on or off, or its settings changed: the rail,
+    // Customize sidebar → Modules and every app gate refetch.
+    case "WORKSPACE_APPS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("workspace-apps", message.workspaceId),
+      });
+      return true;
+    }
+    // Sites and units of measure (platform frame): pickers and settings.
+    case "SITES_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("sites", message.workspaceId),
+      });
+      return true;
+    }
+    case "UNITS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("units", message.workspaceId),
+      });
+      return true;
+    }
+    // An NCR, NCR type, gauge, calibration or Quality setting
+    // changed: every Quality screen of the workspace refetches.
+    // wave2-J: a change request, its items, stage, approval or categories
+    // changed: every change request screen of the workspace refetches.
+    case "CHANGE_REQUESTS_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("change-requests", message.workspaceId),
+      });
+      return true;
+    }
+    case "QUALITY_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("quality", message.workspaceId),
+      });
+      return true;
+    }
+    // Costing rates, settings, the ledger, expenses or exports
+    // changed: every Costing screen of the workspace refetches (ids only;
+    // amounts come back through the cost routes).
+    case "COSTING_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("costing", message.workspaceId),
+      });
+      return true;
+    }
+    // An item, its revisions, categories, settings or a task's linked items
+    // changed: every Items screen of the workspace and the task sidebar's
+    // Items property refetch.
+    case "ITEMS_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("items", message.workspaceId),
+      });
+      return true;
+    }
     // Workspace labels: pickers, and the name and colour on every task.
     case "LABELS_UPDATED": {
       void queryClient.invalidateQueries({ queryKey: ["labels"] });

@@ -1,8 +1,10 @@
 import { DEFAULT_ROLE_NAMES, statement } from "@margaya/permissions";
 import { createFileRoute } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import { Plus, Shield, Trash2, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { WhoCanSection } from "@/components/role-report/who-can-section";
 import {
   SettingsGroupMessage,
   SettingsPage,
@@ -77,6 +79,23 @@ const RESOURCE_LABELS: Record<string, string> = {
   ai: "AI",
   wallboard: "Wallboards",
   asset: "Assets and locations",
+  quality_issue: "Quality: NCRs",
+  gauge: "Quality: gauges",
+  // The Costing app.
+  cost: "Costing: costs",
+  cost_rate: "Costing: rates",
+  expense: "Costing: expenses",
+  // The Maintenance app.
+  maintenance: "Maintenance",
+  work_center: "Maintenance: work centers",
+  // The Items app.
+  item: "Items",
+  item_cost: "Items: costs",
+  item_settings: "Items: settings",
+  // The Items app's engineering changes.
+  change_request: "Items: change requests",
+  // The Items app's make methods.
+  item_method: "Items: make methods",
   workspace: "Workspace",
 };
 
@@ -294,6 +313,166 @@ const PERMISSION_LABELS: Record<
     label: "Delete assets and locations",
     description:
       "Delete items from the register. Linked tasks stay; only the link goes.",
+  },
+  // The Quality app.
+  "quality_issue:read": {
+    label: "View NCRs",
+    description:
+      "See nonconformance reports, their material, actions and the Quality dashboard, in projects they can see.",
+  },
+  "quality_issue:create": {
+    label: "Open NCRs",
+    description:
+      "Open an NCR on a task or a failed inspection. Creating its task also needs task rights in the project.",
+  },
+  "quality_issue:update": {
+    label: "Edit NCRs",
+    description: "Edit NCR details, affected material, links and CAPA actions.",
+  },
+  "quality_issue:close": {
+    label: "Decide and close NCRs",
+    description:
+      "Set dispositions (the MRB decision) and close or reopen NCRs.",
+  },
+  "gauge:read": {
+    label: "View gauges",
+    description: "See gauges, their calibration status and history.",
+  },
+  "gauge:update": {
+    label: "Manage gauges",
+    description:
+      "Make assets gauges, edit their calibration interval and record calibrations.",
+  },
+  // The Costing app and project hold.
+  "project:hold": {
+    label: "Put projects on hold",
+    description:
+      "Put a project on hold and resume it. A held project takes no new time.",
+  },
+  "cost:read": {
+    label: "View costs",
+    description:
+      "See cost amounts, budgets against actual, the cost ledger and cost exports, in projects they can see.",
+  },
+  "cost_rate:read": {
+    label: "View cost rates",
+    description:
+      "See the hourly rates of people, roles and work centers, and rates in cost exports.",
+  },
+  "cost_rate:manage": {
+    label: "Manage cost rates",
+    description:
+      "Add, end and delete cost and bill rates. A rate that priced work keeps its amount.",
+  },
+  "expense:create": {
+    label: "Submit expenses",
+    description:
+      "Submit expenses on projects and withdraw their own before a decision.",
+  },
+  "expense:read": {
+    label: "View all expenses",
+    description: "See every expense claim in projects they can see.",
+  },
+  "expense:approve": {
+    label: "Approve expenses",
+    description:
+      "Approve or reject submitted expenses, and void approved ones with a reversal.",
+  },
+  // The Maintenance app.
+  "maintenance:read": {
+    label: "View maintenance",
+    description:
+      "See maintenance orders in projects they can see, preventive plans, failure modes, KPIs and the scoreboard.",
+  },
+  "maintenance:create": {
+    label: "Raise maintenance orders",
+    description:
+      "Raise maintenance orders and report problems from the floor (creating the order's task also needs task creation).",
+  },
+  "maintenance:update": {
+    label: "Edit maintenance orders and plans",
+    description:
+      "Edit orders and their actual times, and create, edit, pause and run preventive plans.",
+  },
+  "maintenance:delete": {
+    label: "Manage maintenance",
+    description:
+      "Delete orders and plans, manage failure modes and choose the project for floor reports.",
+  },
+  "work_center:read": {
+    label: "View work centers",
+    description: "See work centers, their processes and whether they are down.",
+  },
+  "work_center:manage": {
+    label: "Manage work centers",
+    description:
+      "Add, edit, import, deactivate and delete work centers and processes.",
+  },
+  // The Items app.
+  "item:read": {
+    label: "View items",
+    description:
+      "See items, their revisions and categories, and the items linked to tasks.",
+  },
+  "item:create": {
+    label: "Add items",
+    description: "Add items, one at a time or from a CSV file.",
+  },
+  "item:update": {
+    label: "Edit items",
+    description:
+      "Edit items, make and release revisions, and link items to tasks.",
+  },
+  "item:delete": {
+    label: "Delete items",
+    description: "Delete draft items that no task or make method uses.",
+  },
+  "item_cost:update": {
+    label: "Set item costs",
+    description:
+      "Set an item's cost by hand and run the BOM cost roll-up. Seeing costs also needs the right to view costs.",
+  },
+  "item_settings:manage": {
+    label: "Manage Items settings",
+    description:
+      "Manage item categories, change request categories, release control and numbering.",
+  },
+  // The Items app's engineering changes.
+  "change_request:read": {
+    label: "View change requests",
+    description:
+      "See change requests, their affected items, differences and impact.",
+  },
+  "change_request:create": {
+    label: "Raise change requests",
+    description:
+      "Raise a change request. It becomes a task in the Engineering changes project.",
+  },
+  "change_request:update": {
+    label: "Work on change requests",
+    description:
+      "Add affected items, edit their drafts, submit for review, cancel and reopen.",
+  },
+  "change_request:release": {
+    label: "Release change requests",
+    description:
+      "Apply an approved change request. Also needs the right to release make methods.",
+  },
+  // The Items app's make methods (BOM and routing).
+  "item_method:read": {
+    label: "View make methods",
+    description:
+      "See make method versions, the exploded BOM and where an item is used.",
+  },
+  "item_method:update": {
+    label: "Edit draft methods",
+    description:
+      "Create draft versions and edit their BOM lines, operations, steps, tools and parameters.",
+  },
+  "item_method:release": {
+    label: "Activate make methods",
+    description:
+      "Make a method version active. The previous active version is archived.",
   },
   "analytics:read": {
     label: "View analytics",
@@ -610,6 +789,15 @@ function RouteComponent() {
         </div>
       </SettingsSection>
 
+      <WhoCanSection
+        workspaceId={workspaceId}
+        hiddenResources={HIDDEN_RESOURCES}
+        resourceLabel={(resource) => resourceText(t, resource)}
+        permissionLabel={(resource, action) =>
+          permissionText(t, resource, action)
+        }
+      />
+
       <AlertDialog
         open={!!roleToDelete}
         onOpenChange={(open) => !open && setRoleToDelete(null)}
@@ -628,6 +816,23 @@ function RouteComponent() {
       </AlertDialog>
     </SettingsPage>
   );
+}
+
+// The labels the permission list shows, for the "who can" picker too.
+function resourceText(t: TFunction, resource: string) {
+  return t(`settings:workspaceRoles.resources.${resource}`, {
+    defaultValue: Object.hasOwn(RESOURCE_LABELS, resource)
+      ? RESOURCE_LABELS[resource]
+      : resource.charAt(0).toUpperCase() + resource.slice(1),
+  });
+}
+
+function permissionText(t: TFunction, resource: string, action: string) {
+  return t(`settings:workspaceRoles.permissions.${resource}.${action}.label`, {
+    defaultValue:
+      PERMISSION_LABELS[`${resource}:${action}`]?.label ??
+      `${action} ${resource}`,
+  });
 }
 
 export function PermissionList({

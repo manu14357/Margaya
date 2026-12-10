@@ -226,7 +226,8 @@ export async function sendOutboxItem(
     }
     case "inspection.answer": {
       const payload = context.resolve(item.payload as InspectionAnswerPayload);
-      return ok(
+      // The JSON 422 (gauge gate) widens the body type; the result is unused.
+      return ok<unknown>(
         await client.inspection.run[":runId"].items[":itemId"].$put(
           {
             param: { runId: payload.runId, itemId: payload.itemId },
