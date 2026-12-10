@@ -23,6 +23,7 @@ describe("@margaya/permissions statement surface", () => {
       "update",
       "delete",
       "share",
+      "hold",
     ]);
     expect(statement.task).toEqual([
       "create",
@@ -377,5 +378,187 @@ describe("asset permission", () => {
       "update",
     ]);
     expect(defaultRolePayloads.viewer.asset).toEqual(["read"]);
+  });
+});
+
+describe("costing permissions (D4)", () => {
+  it("keeps money, rates and expenses with owners and admins by default", () => {
+    expect(statement.cost).toEqual(["read"]);
+    expect(statement.cost_rate).toEqual(["read", "manage"]);
+    expect(statement.expense).toEqual(["create", "read", "approve"]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.cost).toEqual(["read"]);
+      expect(role.statements.cost_rate).toEqual(["read", "manage"]);
+      expect(role.statements.expense).toEqual(["create", "read", "approve"]);
+    }
+    for (const role of [member, viewer, guest]) {
+      expect(role.statements).not.toHaveProperty("cost");
+      expect(role.statements).not.toHaveProperty("cost_rate");
+      expect(role.statements).not.toHaveProperty("expense");
+    }
+    expect(defaultRolePayloads.admin.cost).toEqual(["read"]);
+    expect(defaultRolePayloads.member).not.toHaveProperty("cost");
+    expect(defaultRolePayloads.member).not.toHaveProperty("expense");
+    expect(defaultRolePayloads.viewer).not.toHaveProperty("cost_rate");
+  });
+
+  it("lets only owners and admins put a project on hold", () => {
+    expect(owner.statements.project).toContain("hold");
+    expect(admin.statements.project).toContain("hold");
+    expect(member.statements.project).not.toContain("hold");
+    expect(viewer.statements.project).not.toContain("hold");
+    expect(guest.statements.project).not.toContain("hold");
+    expect(defaultRolePayloads.admin.project).toContain("hold");
+  });
+});
+
+describe("quality permissions", () => {
+  it("lets everyone read NCRs, members raise and edit them, admins close", () => {
+    expect(statement.quality_issue).toEqual([
+      "read",
+      "create",
+      "update",
+      "close",
+    ]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.quality_issue).toEqual([
+        "read",
+        "create",
+        "update",
+        "close",
+      ]);
+    }
+    expect(member.statements.quality_issue).toEqual([
+      "read",
+      "create",
+      "update",
+    ]);
+    expect(viewer.statements.quality_issue).toEqual(["read"]);
+    // NCR lists are workspace-wide; guests only reach their projects.
+    expect(guest.statements).not.toHaveProperty("quality_issue");
+    expect(defaultRolePayloads.member.quality_issue).not.toContain("close");
+  });
+
+  it("keeps recording calibrations with owners and admins", () => {
+    expect(statement.gauge).toEqual(["read", "update"]);
+    expect(owner.statements.gauge).toEqual(["read", "update"]);
+    expect(admin.statements.gauge).toEqual(["read", "update"]);
+    expect(member.statements.gauge).toEqual(["read"]);
+    expect(viewer.statements.gauge).toEqual(["read"]);
+    expect(guest.statements).not.toHaveProperty("gauge");
+    expect(defaultRolePayloads.admin.gauge).toEqual(["read", "update"]);
+  });
+});
+
+describe("maintenance permissions", () => {
+  it("lets members raise and work orders, admins delete and manage", () => {
+    expect(statement.maintenance).toEqual([
+      "create",
+      "read",
+      "update",
+      "delete",
+    ]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.maintenance).toEqual([
+        "create",
+        "read",
+        "update",
+        "delete",
+      ]);
+    }
+    expect(member.statements.maintenance).toEqual(["create", "read", "update"]);
+    expect(viewer.statements.maintenance).toEqual(["read"]);
+    // Order lists are workspace-wide; guests only reach their projects.
+    expect(guest.statements).not.toHaveProperty("maintenance");
+    expect(defaultRolePayloads.member.maintenance).not.toContain("delete");
+  });
+
+  it("keeps managing work centers and processes with owners and admins", () => {
+    expect(statement.work_center).toEqual(["read", "manage"]);
+    expect(owner.statements.work_center).toEqual(["read", "manage"]);
+    expect(admin.statements.work_center).toEqual(["read", "manage"]);
+    expect(member.statements.work_center).toEqual(["read"]);
+    expect(viewer.statements.work_center).toEqual(["read"]);
+    expect(guest.statements).not.toHaveProperty("work_center");
+    expect(defaultRolePayloads.viewer.work_center).toEqual(["read"]);
+  });
+});
+
+describe("items permissions", () => {
+  it("lets members create and edit items, admins delete them", () => {
+    expect(statement.item).toEqual(["create", "read", "update", "delete"]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.item).toEqual([
+        "create",
+        "read",
+        "update",
+        "delete",
+      ]);
+    }
+    expect(member.statements.item).toEqual(["create", "read", "update"]);
+    expect(viewer.statements.item).toEqual(["read"]);
+    // Items are workspace records outside every project.
+    expect(guest.statements).not.toHaveProperty("item");
+    expect(defaultRolePayloads.member.item).not.toContain("delete");
+  });
+
+  it("keeps item costs and item settings with owners and admins", () => {
+    expect(statement.item_cost).toEqual(["update"]);
+    expect(statement.item_settings).toEqual(["manage"]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.item_cost).toEqual(["update"]);
+      expect(role.statements.item_settings).toEqual(["manage"]);
+    }
+    for (const role of [member, viewer, guest]) {
+      expect(role.statements).not.toHaveProperty("item_cost");
+      expect(role.statements).not.toHaveProperty("item_settings");
+    }
+  });
+});
+
+describe("change request permissions", () => {
+  it("lets members raise and edit change requests, admins release them", () => {
+    expect(statement.change_request).toEqual([
+      "create",
+      "read",
+      "update",
+      "release",
+    ]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.change_request).toEqual([
+        "create",
+        "read",
+        "update",
+        "release",
+      ]);
+    }
+    expect(member.statements.change_request).toEqual([
+      "create",
+      "read",
+      "update",
+    ]);
+    expect(viewer.statements.change_request).toEqual(["read"]);
+    expect(guest.statements).not.toHaveProperty("change_request");
+    expect(defaultRolePayloads.member.change_request).not.toContain("release");
+    expect(defaultRolePayloads.viewer.change_request).toEqual(["read"]);
+  });
+});
+
+describe("item method permissions", () => {
+  it("lets members edit draft methods and admins activate them", () => {
+    expect(statement.item_method).toEqual(["read", "update", "release"]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.item_method).toEqual([
+        "read",
+        "update",
+        "release",
+      ]);
+    }
+    expect(member.statements.item_method).toEqual(["read", "update"]);
+    expect(viewer.statements.item_method).toEqual(["read"]);
+    // Methods are workspace records outside every project.
+    expect(guest.statements).not.toHaveProperty("item_method");
+    expect(defaultRolePayloads.member.item_method).not.toContain("release");
+    expect(defaultRolePayloads.viewer.item_method).toEqual(["read"]);
   });
 });

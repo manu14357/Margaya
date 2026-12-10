@@ -8,7 +8,8 @@ import {
 
 export const statement = {
   ...defaultStatements,
-  project: ["create", "read", "update", "delete", "share"],
+  // hold: put a project on hold (it takes no new time) and resume it.
+  project: ["create", "read", "update", "delete", "share", "hold"],
   task: ["create", "read", "update", "delete", "assign"],
   label: ["create", "read", "update", "delete"],
   workspace: ["read", "update", "delete", "manage_settings"],
@@ -44,6 +45,52 @@ export const statement = {
   // asset links on tasks; create and update items and link them to tasks;
   // delete items (admins and owners by default).
   asset: ["create", "read", "update", "delete"],
+  // Costing app (D4): money on projects and tasks (actual cost, budgets,
+  // the cost ledger and cost exports). Owners and admins only by default.
+  cost: ["read"],
+  // Cost and bill rates per member, role and work center. Rates reveal pay,
+  // so owners and admins only by default; manage adds, ends and removes them.
+  cost_rate: ["read", "manage"],
+  // Project expenses. create: submit your own (and see your own); read: see
+  // everyone's; approve: approve (posts the cost), reject and void them.
+  expense: ["create", "read", "approve"],
+  // Quality app: nonconformance reports (NCRs). create: open one; update:
+  // edit it, its affected material, links and typed actions, and delete an
+  // undecided one; close: decide dispositions (the MRB right), close and
+  // reopen. Owners and admins close by default.
+  quality_issue: ["read", "create", "update", "close"],
+  // Quality app: gauges on the asset register. read: gauge fields, status
+  // and calibration history; update: set gauge fields and record
+  // calibrations (owners and admins by default).
+  gauge: ["read", "update"],
+  // Maintenance app: orders, preventive plans, failure modes and KPIs.
+  // create: raise an order (members, so anyone can report a breakdown);
+  // read: see orders, plans, KPIs and the scoreboard; update: work orders
+  // and edit plans; delete: delete orders and plans, manage failure modes
+  // and the app's settings.
+  maintenance: ["create", "read", "update", "delete"],
+  // Work centers and processes. read never includes rates (those are
+  // cost_rate rows); manage: create, edit, import, (de)activate and delete.
+  work_center: ["read", "manage"],
+  // Items app: the item master (parts, materials, tools, consumables,
+  // services), revisions, categories and item links on tasks. delete:
+  // delete items nobody uses (admins and owners by default).
+  item: ["create", "read", "update", "delete"],
+  // Items app: set an item's cost by hand and run the BOM cost roll-up.
+  // Seeing any cost still needs cost:read. Admins and owners by default.
+  item_cost: ["update"],
+  // Items app settings: categories, release control and number mode.
+  item_settings: ["manage"],
+  // Items app: make methods (BOM and routing versions). read: see methods,
+  // the exploded BOM and where-used; update: create and edit draft versions;
+  // release: activate a version (archives the active one). Admins release.
+  item_method: ["read", "update", "release"],
+  // Items app: engineering change requests (a task with a change record).
+  // create: raise one; read: see change requests, their diff and impact;
+  // update: edit drafts and affected items, submit for review, cancel and
+  // reopen; release: apply an approved change (also needs
+  // item_method:release). Owners and admins release by default.
+  change_request: ["create", "read", "update", "release"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -61,6 +108,13 @@ export const viewer = ac.newRole({
   page: ["read"],
   whiteboard: ["read"],
   asset: ["read"],
+  quality_issue: ["read"],
+  gauge: ["read"],
+  maintenance: ["read"],
+  work_center: ["read"],
+  item: ["read"],
+  item_method: ["read"],
+  change_request: ["read"],
 });
 
 export const member = ac.newRole({
@@ -78,11 +132,18 @@ export const member = ac.newRole({
   whiteboard: ["create", "read", "update"],
   ai: ["use"],
   asset: ["create", "read", "update"],
+  quality_issue: ["read", "create", "update"],
+  gauge: ["read"],
+  maintenance: ["create", "read", "update"],
+  work_center: ["read"],
+  item: ["create", "read", "update"],
+  item_method: ["read", "update"],
+  change_request: ["create", "read", "update"],
 });
 
 export const admin = ac.newRole({
   ...adminAc.statements,
-  project: ["create", "read", "update", "delete", "share"],
+  project: ["create", "read", "update", "delete", "share", "hold"],
   task: ["create", "read", "update", "delete", "assign"],
   label: ["create", "read", "update", "delete"],
   workspace: ["read", "update", "manage_settings"],
@@ -98,11 +159,23 @@ export const admin = ac.newRole({
   locked_task: ["reopen"],
   wallboard: ["manage", "push"],
   asset: ["create", "read", "update", "delete"],
+  quality_issue: ["read", "create", "update", "close"],
+  gauge: ["read", "update"],
+  cost: ["read"],
+  cost_rate: ["read", "manage"],
+  expense: ["create", "read", "approve"],
+  maintenance: ["create", "read", "update", "delete"],
+  work_center: ["read", "manage"],
+  item: ["create", "read", "update", "delete"],
+  item_cost: ["update"],
+  item_settings: ["manage"],
+  item_method: ["read", "update", "release"],
+  change_request: ["create", "read", "update", "release"],
 });
 
 export const owner = ac.newRole({
   ...ownerAc.statements,
-  project: ["create", "read", "update", "delete", "share"],
+  project: ["create", "read", "update", "delete", "share", "hold"],
   task: ["create", "read", "update", "delete", "assign"],
   label: ["create", "read", "update", "delete"],
   workspace: ["read", "update", "delete", "manage_settings"],
@@ -118,6 +191,18 @@ export const owner = ac.newRole({
   locked_task: ["reopen"],
   wallboard: ["manage", "push"],
   asset: ["create", "read", "update", "delete"],
+  quality_issue: ["read", "create", "update", "close"],
+  gauge: ["read", "update"],
+  cost: ["read"],
+  cost_rate: ["read", "manage"],
+  expense: ["create", "read", "approve"],
+  maintenance: ["create", "read", "update", "delete"],
+  work_center: ["read", "manage"],
+  item: ["create", "read", "update", "delete"],
+  item_cost: ["update"],
+  item_settings: ["manage"],
+  item_method: ["read", "update", "release"],
+  change_request: ["create", "read", "update", "release"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in
