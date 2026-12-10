@@ -1,9 +1,8 @@
 // What a person can do on a shared device. Their own role still applies; this
 // is a ceiling on top of it, checked by every requireWorkspacePermission
 // (the device session carries it in the shape of a scoped API key).
-// Routine work only: no deleting (beyond discarding an unfinished inspection
-// run), no settings, members, roles, invitations,
-// analytics, audit log or AI.
+// Routine work only: no deleting work (see DEVICE_DELETES), no settings,
+// members, roles, invitations, analytics, audit log or AI.
 export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   project: ["read"],
   task: ["create", "read", "update", "assign"],
@@ -18,6 +17,12 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // The asset and location register, read only (a QR code on a machine
   // opens its page); linking tasks to assets needs asset:update, not here.
   asset: ["read"],
+  // The Maintenance app's floor side: see orders and which machines are down,
+  // and report a problem. An order's work (start, stop, notes, photos, time)
+  // is its task's, above. Changing the record, plans, lists and settings is
+  // not floor work.
+  maintenance: ["read", "create"],
+  work_center: ["read"],
 };
 
 export type SharedDeviceRef = {
@@ -28,6 +33,27 @@ export type SharedDeviceRef = {
 };
 
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
+
+// Deleting on a device. A device is a tablet anyone can pick up while it is
+// unlocked, so it deletes nothing that records work or that someone else put
+// on: no tasks, comments, attachments, time entries, links or relations
+// between tasks, repeat rules, labels, views, fields or projects, the
+// person's own included (they do that from their own account, or a
+// supervisor does it for a floor operator). It may only take back what is
+// the person's own by nature: their reaction, their subscription, and an
+// inspection run they started that was never signed off (the API keeps
+// signed-off runs and, on a device, lets only the performer delete). Every
+// other DELETE answers 403 here, before the route's own checks.
+const DEVICE_DELETES = [
+  /^\/api\/reaction\/(?:task|comment)\/[^/]+\/[^/]+$/,
+  /^\/api\/subscription\/task\/[^/]+$/,
+  /^\/api\/inspection\/run\/[^/]+$/,
+];
+
+/** Whether a device session may make this DELETE (see DEVICE_DELETES). */
+export function sharedDeviceDeleteAllowed(path: string): boolean {
+  return DEVICE_DELETES.some((pattern) => pattern.test(path));
+}
 
 // The API areas a device session may call at all; anything else (account,
 // keys, notifications across workspaces, admin, billing, integrations,
@@ -100,6 +126,21 @@ const NOTIFICATION_READ_ALL = "/api/notification/read-all";
 const NOTIFICATION_STATE =
   /^\/api\/notification\/[^/]+\/(?:read|unread|archive|unarchive|snooze|unsnooze)$/;
 
+// Maintenance: the orders, work centers, failure modes to pick from, whether
+// floor reports are on and the scoreboard; and one write, the floor report.
+// No raising office orders, plans, KPIs, editing or exports.
+const MAINTENANCE_READS = [
+  /^\/api\/maintenance\/workspace\/[^/]+\/(?:orders|work-centers|failure-modes|settings|scoreboard)$/,
+  /^\/api\/maintenance\/(?:orders|task|work-centers)\/[^/]+$/,
+  /^\/api\/maintenance\/(?:work-centers|assets)\/[^/]+\/summary$/,
+];
+const MAINTENANCE_REQUEST = /^\/api\/maintenance\/workspace\/[^/]+\/requests$/;
+
+function maintenanceAllowed(upper: string, path: string, safe: boolean) {
+  if (safe) return MAINTENANCE_READS.some((pattern) => pattern.test(path));
+  return upper === "POST" && MAINTENANCE_REQUEST.test(path);
+}
+
 function taskApprovalAllowed(upper: string, path: string, safe: boolean) {
   if (safe) return true;
   return upper === "POST" && TASK_APPROVAL_ACTION.test(path);
@@ -126,12 +167,16 @@ export function sharedDeviceRouteAllowed(
 ): boolean {
   const upper = method.toUpperCase();
   const safe = SAFE.has(upper);
+  if (upper === "DELETE") return sharedDeviceDeleteAllowed(path);
   if (path === "/api/shared-device/session") return true;
   if (path === "/api/config" || path.startsWith("/api/config/")) return safe;
   if (SOCKET.test(path)) return safe;
   if (WORK_AREA.test(path)) return !BULK_TRANSFER.test(path);
   if (INSPECTION.test(path)) return inspectionAllowed(path, safe);
   if (ASSET_REGISTER.test(path)) return safe && !ASSET_EXPORT.test(path);
+  if (path.startsWith("/api/maintenance/")) {
+    return maintenanceAllowed(upper, path, safe);
+  }
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
   if (TASK_APPROVAL.test(path)) return taskApprovalAllowed(upper, path, safe);
@@ -142,6 +187,8 @@ export function sharedDeviceRouteAllowed(
   const workspace =
     /^\/api\/workspace\/([^/]+)\/(members|permissions)(\/|$)/.exec(path);
   if (workspace) return safe && workspace[1] === device.workspaceId;
+  // Which apps are on; not their settings.
+  if (path === `/api/workspace/${device.workspaceId}/apps`) return safe;
   if (path === "/api/user/preferences" || path === "/api/user/timezone") {
     return safe;
   }
@@ -165,10 +212,15 @@ const PROJECT_LIMITED_WORKSPACE_READS = [
   /^\/api\/activity\/(?:mine|member\/[^/]+)$/,
   /^\/api\/view\/built-in$/,
   /^\/api\/asset-register\/(?:workspace\/[^/]+|[^/]+(?:\/history)?)$/,
+  /^\/api\/workspace\/[^/]+\/apps$/,
+  // Orders and their counts narrow to the device's projects; work centers,
+  // their down state and failure modes belong to no project, and the
+  // settings name the request project only to whoever can see it.
+  ...MAINTENANCE_READS,
 ];
 
 /**
- * Whether a device limited to projects may make a workspace-wide read. The
+ * Whether a device limited to projects may make a workspace-wide request. The
  * list of views passes for one of the device's own projects only.
  */
 export function projectLimitedDeviceReadAllowed(
@@ -177,6 +229,9 @@ export function projectLimitedDeviceReadAllowed(
   query: { projectId?: string | null },
   device: Pick<SharedDeviceRef, "projectIds">,
 ): boolean {
+  // The one write without a project in its path: the floor report looks its
+  // project up and checks it against the device's projects itself.
+  if (method.toUpperCase() === "POST") return MAINTENANCE_REQUEST.test(path);
   if (!SAFE.has(method.toUpperCase()) || method.toUpperCase() === "OPTIONS") {
     return false;
   }

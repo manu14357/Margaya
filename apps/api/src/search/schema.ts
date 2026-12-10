@@ -19,6 +19,7 @@ export const searchQuery = z.object({
       "modules",
       "views",
       "intake",
+      "records",
     ])
     .optional()
     .default("all"),

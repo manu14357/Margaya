@@ -26,6 +26,14 @@ export type InspectionItem = {
   min: number | null;
   max: number | null;
   unit: string | null;
+  /**
+   * number, Quality app: the drawing's nominal and its tolerances (both
+   * zero or positive). When set, min and max are derived from them
+   * (nominal - tolMinus, nominal + tolPlus). Absent on older versions.
+   */
+  nominal?: number | null;
+  tolPlus?: number | null;
+  tolMinus?: number | null;
 };
 
 export type InspectionSection = {

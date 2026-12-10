@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   mcpOauthGrantTable,
@@ -12,6 +13,7 @@ import {
   sessionTable,
   userTable,
 } from "../database/schema";
+import { isFloorOperator } from "../floor-operator/identity";
 import {
   MCP_ACCESS_TOKEN_PREFIX,
   MCP_CALL_TOKEN_PREFIX,
@@ -109,6 +111,10 @@ export async function createMcpGrant(input: {
   resource: McpResource;
   write: boolean;
 }): Promise<IssuedTokens> {
+  // Floor operators work only on shared devices, never through a connection.
+  if (await isFloorOperator(input.userId)) {
+    throw new HTTPException(403, { message: "Forbidden" });
+  }
   const now = new Date();
   const scope = scopeString(input.write);
   return db.transaction(async (tx) => {

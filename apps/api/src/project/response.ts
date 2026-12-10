@@ -52,6 +52,16 @@ export const projectSchema = z
       description:
         "open: reached through workspace roles. restricted: only by its project members, and by workspace owners and admins; anyone else gets 404.",
     }),
+    heldAt: nullableResponseTimestamp.openapi({
+      description:
+        "Set while the project is on hold: since then it takes no new timers and no time that ends after this moment. Null when it is not on hold.",
+    }),
+    heldBy: z.string().nullable().openapi({
+      description: "Who put the project on hold; null when not on hold.",
+    }),
+    holdReason: z.string().nullable().openapi({
+      description: "Why work stopped, if given; null when not on hold.",
+    }),
     defaultAssigneeUserId: z.string().nullable().openapi({
       description:
         "Assigned to new tasks created without assignees (API create with no assignee field, intake accept, and as a prefill in the web create flows); null when none. Cleared when the member leaves the workspace.",

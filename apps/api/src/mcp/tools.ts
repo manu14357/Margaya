@@ -1121,6 +1121,151 @@ export function registerMcpTools(
       ),
   );
 
+  // Engineering change requests (Items app), read only.
+  registerTool(
+    "get_change_request",
+    {
+      description:
+        "Get an engineering change request by ID: its number, stage (draft, in_review, approved, released or cancelled), category, reason, affected items with their drafts, the approval state and the moves you may make now. Needs change_request:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/change-request/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_change_request_diff",
+    {
+      description:
+        "Compare an engineering change request's drafts with what they replace, item by item: BOM lines, operations, item properties and files that were added, removed or changed. Never costs. Needs change_request:read and item_method:read.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/change-request/${encodeURIComponent(args.id)}/diff`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_change_request_impact",
+    {
+      description:
+        "Where an engineering change request's affected items are used now: parent bills of materials, operations that use them as tools, linked tasks, inspection checklists and other open change requests, from projects you can see. Needs change_request:read and item:read.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/change-request/${encodeURIComponent(args.id)}/impact`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  // ---- wave2-G: start ---- Items (read only). No route here returns a cost.
+  registerTool(
+    "search_items",
+    {
+      description:
+        "Search a workspace's items (parts, materials, tools, consumables, services) by number or name. Lists current revisions of active items unless asked otherwise, 50 at a time with a cursor. Each item has its number, revision, status (draft, released or obsolete), kind, supply (make, buy or stock), unit and category. Never costs. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches number or name"),
+        kind: z
+          .enum(["part", "material", "tool", "consumable", "service"])
+          .optional(),
+        status: z.enum(["draft", "released", "obsolete"]).optional(),
+        active: z
+          .enum(["active", "inactive", "all"])
+          .optional()
+          .describe("active (default), inactive or all"),
+        allRevisions: z
+          .boolean()
+          .optional()
+          .describe("true lists every revision, not only the current one"),
+        cursor: z.string().max(400).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.status) qs.set("status", args.status);
+      if (args.active) qs.set("active", args.active);
+      if (args.allRevisions) qs.set("allRevisions", "true");
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.toString();
+      return run(() =>
+        client.json(
+          `/api/items/workspace/${encodeURIComponent(args.workspaceId)}${query ? `?${query}` : ""}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_item",
+    {
+      description:
+        "Get one item revision by ID: number, revision, status, kind, supply, tracking, unit, category, description, its other revisions, how many tasks link to it and the actions allowed now. Never costs. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/items/item/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_item_bom",
+    {
+      description:
+        "Get an item's bill of materials, exploded level by level from its active make method: each component with its quantity per unit of the item, with and without scrap. Loops are flagged, not walked. Never costs. Needs item_method:read; the Items app must be on.",
+      inputSchema: z.object({
+        id: nonEmptyString,
+        depth: z
+          .number()
+          .int()
+          .min(1)
+          .max(50)
+          .optional()
+          .describe("How many levels to explode"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/items/item/${encodeURIComponent(args.id)}/bom${args.depth ? `?depth=${args.depth}` : ""}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_item_used_in",
+    {
+      description:
+        "Where an item is used: parent bills of materials, operations that need it as a tool, linked tasks and their projects (only projects you can see), inspection checklists and open change requests. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/items/item/${encodeURIComponent(args.id)}/used-in`, {
+          method: "GET",
+        }),
+      ),
+  );
+  // ---- wave2-G: end ----
+
   registerTool(
     "create_label",
     {
@@ -1549,6 +1694,55 @@ export function registerMcpTools(
           }),
         }),
       ),
+  );
+
+  // Costing app: the one costing tool. It submits a claim for
+  // approval and answers only the new claim's id and status, never an
+  // amount: money stays out of MCP output (owner decision D4).
+  registerTool(
+    "add_expense",
+    {
+      description:
+        "Submit an expense or material cost on a project (optionally one of its tasks) in a workspace with the Costing app on. It waits for someone with expense:approve before it counts as cost. Needs expense:create. Returns the new expense's id and status only.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        taskId: optionalNonEmptyString,
+        description: nonEmptyString.describe("What was bought or paid for"),
+        amountMinor: z
+          .number()
+          .int()
+          .positive()
+          .describe(
+            "Amount in minor units of the workspace currency (cents for USD)",
+          ),
+        entryDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .describe("The day the cost was incurred, YYYY-MM-DD"),
+        kind: z.enum(["expense", "material"]).optional(),
+        billable: z.boolean().optional(),
+      }),
+    },
+    async (args) =>
+      run(async () => {
+        const created = (await client.json(
+          `/api/costing/project/${encodeURIComponent(args.projectId)}/expenses`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              description: args.description,
+              amountMinor: args.amountMinor,
+              entryDate: args.entryDate,
+              ...(args.taskId ? { taskId: args.taskId } : {}),
+              ...(args.kind ? { kind: args.kind } : {}),
+              ...(args.billable !== undefined
+                ? { billable: args.billable }
+                : {}),
+            }),
+          },
+        )) as { id?: unknown; status?: unknown };
+        return { id: created?.id ?? null, status: created?.status ?? null };
+      }),
   );
 
   registerTool(

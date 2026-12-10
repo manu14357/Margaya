@@ -20,6 +20,35 @@ export function isGraded(item: Pick<InspectionItem, "kind">) {
   return item.kind === "pass_fail" || item.kind === "number";
 }
 
+/** Decimal places a finite number is written with (1e-7 counts as 7). */
+function decimalsOf(value: number): number {
+  const text = String(Math.abs(value)).toLowerCase();
+  const [mantissa = "", exponent] = text.split("e");
+  const fraction = mantissa.split(".")[1]?.length ?? 0;
+  return Math.max(0, fraction - (exponent ? Number(exponent) : 0));
+}
+
+/**
+ * The accepted band of a nominal ± tolerance characteristic: nominal minus
+ * tolMinus to nominal plus tolPlus, rounded to the most precise number the
+ * spec states, so 0.8 - 0.1 is 0.7 and not 0.7000000000000001.
+ */
+export function toleranceLimits(
+  nominal: number,
+  tolPlus: number,
+  tolMinus: number,
+): { min: number; max: number } {
+  const decimals = Math.min(
+    15,
+    Math.max(decimalsOf(nominal), decimalsOf(tolPlus), decimalsOf(tolMinus)),
+  );
+  const round = (value: number) => Number(value.toFixed(decimals));
+  return {
+    min: round(nominal - Math.abs(tolMinus)),
+    max: round(nominal + Math.abs(tolPlus)),
+  };
+}
+
 /** Whether a number is inside the item's limits (inclusive). */
 export function withinLimits(
   item: Pick<InspectionItem, "min" | "max">,

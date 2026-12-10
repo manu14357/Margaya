@@ -25,6 +25,10 @@ import createProjectCtrl from "./controllers/create-project";
 import deleteProjectCtrl from "./controllers/delete-project";
 import getProjectCtrl from "./controllers/get-project";
 import getProjectsCtrl from "./controllers/get-projects";
+import {
+  MAX_HOLD_REASON_LENGTH,
+  setProjectHold,
+} from "./controllers/hold-project";
 import reorderProjectsCtrl from "./controllers/reorder-projects";
 import unarchiveProjectCtrl from "./controllers/unarchive-project";
 import updateProjectCtrl from "./controllers/update-project";
@@ -277,6 +281,59 @@ const unarchiveProjectRoute = createRoute({
   },
 });
 
+const holdProjectBody = z.object({
+  reason: z.string().max(MAX_HOLD_REASON_LENGTH).optional().openapi({
+    description: "Why work stopped; shown on the project's on-hold banner.",
+  }),
+});
+
+const holdProjectRoute = createRoute({
+  method: "post",
+  operationId: "holdProject",
+  path: "/{id}/hold",
+  tags: ["Projects"],
+  summary: "Put project on hold",
+  description:
+    "Stops new time on the project: from now on it refuses new timers and time entries that end after the hold began, with a clear reason. Logging time worked before the hold, stopping a running timer and every other change keep working. Reversible with resume. Holding a held project returns it unchanged (the first hold time and reason stay). Publishes project.held when the state changed. Needs project:hold.",
+  middleware: [
+    workspaceAccess.fromProject(),
+    requireWorkspacePermission({ project: ["hold"] }),
+  ] as const,
+  request: {
+    params: projectParam,
+    body: {
+      required: false,
+      content: { "application/json": { schema: holdProjectBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The project, on hold", projectSchema),
+    400: errorResponse("The reason is longer than 500 characters"),
+    403: errorResponse("No workspace access, or missing project:hold"),
+    404: lookupNotFound("project"),
+  },
+});
+
+const resumeProjectRoute = createRoute({
+  method: "post",
+  operationId: "resumeProject",
+  path: "/{id}/resume",
+  tags: ["Projects"],
+  summary: "Resume project",
+  description:
+    "Takes the project off hold, so it takes new time again. Resuming a project that is not on hold returns it unchanged. Publishes project.resumed when the state changed. Needs project:hold.",
+  middleware: [
+    workspaceAccess.fromProject(),
+    requireWorkspacePermission({ project: ["hold"] }),
+  ] as const,
+  request: { params: projectParam },
+  responses: {
+    200: jsonResponse("The project, no longer on hold", projectSchema),
+    403: errorResponse("No workspace access, or missing project:hold"),
+    404: lookupNotFound("project"),
+  },
+});
+
 const project = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listProjectsRoute, async (c) => {
     const workspaceId = c.get("workspaceId");
@@ -454,6 +511,32 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       c.get("userId"),
     );
     return c.json(unarchivedProject, 200);
+  })
+  .openapi(holdProjectRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const body = c.req.valid("json") as { reason?: string } | undefined;
+    return c.json(
+      await setProjectHold({
+        id,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        held: true,
+        reason: body?.reason,
+      }),
+      200,
+    );
+  })
+  .openapi(resumeProjectRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    return c.json(
+      await setProjectHold({
+        id,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        held: false,
+      }),
+      200,
+    );
   })
   .route("/", projectAccessRoutes);
 

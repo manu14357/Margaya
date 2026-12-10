@@ -13,7 +13,7 @@ export const taskExportSchema = z
     workspaceId: z.string(),
     kind: z.enum(TASK_EXPORT_KINDS).openapi({
       description:
-        "tasks, or workspace: a ZIP of the whole workspace (always JSON data). Seeing or downloading a whole-workspace export takes the permissions that starting one does.",
+        "tasks, workspace: a ZIP of the whole workspace (always JSON data), or backup: a workspace backup to restore into a new workspace. Seeing or downloading a whole-workspace export takes the permissions that starting one does; a backup is for workspace owners only.",
     }),
     format: taskExportFormatSchema,
     projectIds: z.array(z.string()).openapi({

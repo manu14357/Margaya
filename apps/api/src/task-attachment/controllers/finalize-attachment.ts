@@ -95,7 +95,7 @@ async function finalizeAttachment({
   const name = sanitizeAttachmentFilename(filename);
   const type = normalizeAttachmentContentType(contentType);
   try {
-    validateTaskAssetUploadInput(type, size);
+    validateTaskAssetUploadInput(type, size, name);
   } catch (error) {
     throw new HTTPException(400, {
       message: error instanceof Error ? error.message : "Invalid upload",

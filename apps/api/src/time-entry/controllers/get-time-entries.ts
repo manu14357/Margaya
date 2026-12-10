@@ -13,6 +13,7 @@ async function getTimeEntriesByTaskId(taskId: string) {
       startTime: timeEntryTable.startTime,
       endTime: timeEntryTable.endTime,
       duration: timeEntryTable.duration,
+      billable: timeEntryTable.billable,
       createdAt: timeEntryTable.createdAt,
       updatedAt: timeEntryTable.updatedAt,
     })

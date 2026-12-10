@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
   inspectionRunTable,
+  itemMethodOperationTable,
+  itemMethodTable,
+  itemTable,
   taskRecurrenceTable,
+  unitTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { claimTaskNumber } from "../../apps/api/src/task/controllers/claim-task-numbers";
@@ -158,6 +162,49 @@ async function setup(options: { enabled?: boolean } = {}) {
   return { owner: owner.user, workspaceId, project, member, viewer, task };
 }
 
+/** An item whose routing has one operation, with the links given. */
+async function addRouting(
+  workspaceId: string,
+  links: {
+    processId?: string;
+    workCenterId?: string;
+    inspectionChecklistId?: string;
+  },
+) {
+  const [unit] = await db
+    .insert(unitTable)
+    .values({
+      workspaceId,
+      code: `ea-${Math.random().toString(36).slice(2, 8)}`,
+      name: "Each",
+      dimension: "count",
+    })
+    .returning();
+  if (!unit) throw new Error("no unit");
+  const [item] = await db
+    .insert(itemTable)
+    .values({
+      workspaceId,
+      number: `IT-${Math.random().toString(36).slice(2, 8)}`,
+      kind: "part",
+      name: "Shaft",
+      unitId: unit.id,
+    })
+    .returning();
+  if (!item) throw new Error("no item");
+  const [method] = await db
+    .insert(itemMethodTable)
+    .values({ workspaceId, itemId: item.id, version: 1 })
+    .returning();
+  if (!method) throw new Error("no method");
+  const [operation] = await db
+    .insert(itemMethodOperationTable)
+    .values({ workspaceId, methodId: method.id, name: "Turn", ...links })
+    .returning();
+  if (!operation) throw new Error("no operation");
+  return operation;
+}
+
 async function createChecklist(
   user: User,
   projectId: string,
@@ -254,6 +301,24 @@ describe("API integration: inspections", () => {
     expect(
       (await call(owner, "DELETE", `/checklist/${checklist.id}`)).status,
     ).toBe(409);
+  });
+
+  it("refuses deleting a checklist a routing operation uses", async () => {
+    const { project, owner, workspaceId } = await setup();
+    const checklist = await createChecklist(owner, project.id);
+    const operation = await addRouting(workspaceId, {
+      inspectionChecklistId: checklist.id,
+    });
+    const refused = await call(owner, "DELETE", `/checklist/${checklist.id}`);
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain("Routings use this checklist");
+
+    await db
+      .delete(itemMethodOperationTable)
+      .where(eq(itemMethodOperationTable.id, operation.id));
+    expect(
+      (await call(owner, "DELETE", `/checklist/${checklist.id}`)).status,
+    ).toBe(200);
   });
 
   it("scores a run, fails it on a critical item and checks number limits", async () => {

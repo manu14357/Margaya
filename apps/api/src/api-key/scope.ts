@@ -37,6 +37,18 @@ export const API_KEY_AREAS = [
   "asset",
   // Reopening locked (closed) tasks; write-only, reopening is a POST.
   "locked_task",
+  // The Quality app's NCRs, and its gauges and calibrations.
+  "quality_issue",
+  "gauge",
+  // The Maintenance app (orders, plans, KPIs) and its work centers.
+  "maintenance",
+  "work_center",
+  // The Items app's item master (items, revisions, categories, task links).
+  "item",
+  // The Items app's engineering change requests.
+  "change_request",
+  // The Items app's make methods (BOM and routing versions).
+  "item_method",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 

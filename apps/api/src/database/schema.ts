@@ -11,6 +11,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   smallint,
@@ -53,6 +54,7 @@ import type {
   InspectionRunStatus,
   InspectionSection,
 } from "../inspection/types";
+import type { RecordModelFacts } from "../model-conversion/types";
 import type { ModuleStatus } from "../module/types";
 import type {
   PageAccess,
@@ -526,6 +528,14 @@ export const projectTable = pgTable(
       .$type<"open" | "restricted">()
       .notNull()
       .default("open"),
+    // Project on hold, the one allowed project column (round 4,
+    // R23). Set while work is stopped: the project takes no new time entries
+    // or timers from then on (stopping a running timer always works).
+    heldAt: timestamp("held_at", { mode: "date" }),
+    heldBy: text("held_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    holdReason: text("hold_reason"),
   },
   (table) => [
     unique("project_workspace_id_id_unique").on(table.workspaceId, table.id),
@@ -897,6 +907,9 @@ export const timeEntryTable = pgTable(
     startTime: timestamp("start_time", { mode: "date" }).notNull(),
     endTime: timestamp("end_time", { mode: "date" }),
     duration: integer("duration").default(0),
+    // Whether the time is billable to the customer (Costing app).
+    // Not money: the bill rate snapshot lives in the cost ledger.
+    billable: boolean("billable").notNull().default(false),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
@@ -6910,6 +6923,13 @@ export const inspectionAnswerTable = pgTable(
     followUpTaskId: text("follow_up_task_id").references(() => taskTable.id, {
       onDelete: "set null",
     }),
+    // Quality app: the gauge that measured this answer, and its
+    // calibration status when it was used (kept for out-of-calibration
+    // look-backs). The run's assetId stays "the thing inspected".
+    gaugeId: text("gauge_id").references(() => registerItemTable.id, {
+      onDelete: "set null",
+    }),
+    gaugeStatus: text("gauge_status"),
     answeredBy: text("answered_by").references(() => userTable.id, {
       onDelete: "set null",
     }),
@@ -6924,6 +6944,9 @@ export const inspectionAnswerTable = pgTable(
       .on(table.followUpTaskId)
       .where(sql`${table.followUpTaskId} is not null`),
     index("inspection_answer_answeredBy_idx").on(table.answeredBy),
+    index("inspection_answer_gaugeId_idx")
+      .on(table.gaugeId)
+      .where(sql`${table.gaugeId} is not null`),
   ],
 );
 
@@ -7208,3 +7231,3593 @@ export const idempotencyKeyTable = pgTable(
     index("idempotency_key_expiresAt_idx").on(table.expiresAt),
   ],
 );
+
+// Optional workspace apps (`@margaya/apps`). One row per app ever switched
+// on; no row means the app was never on, so existing workspaces see no
+// change. Turning an app off sets `enabled = false` and keeps every record,
+// number and link, so turning it back on restores it as it was. `app_key`
+// is checked against the registry in code, not a database enum.
+export const workspaceAppTable = pgTable(
+  "workspace_app",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    appKey: text("app_key").notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+    // App-level options, validated by the app's own schema on write. An
+    // admin may set them before the first switch-on (a row with
+    // `enabled_at` null). Never secrets: any member may read them.
+    settings: jsonb("settings")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    // The last switch-on; null while the app was never on.
+    enabledAt: timestamp("enabled_at", { mode: "date", withTimezone: true }),
+    enabledBy: text("enabled_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    disabledAt: timestamp("disabled_at", { mode: "date", withTimezone: true }),
+    disabledBy: text("disabled_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.appKey] }),
+    index("workspace_app_enabledBy_idx").on(table.enabledBy),
+    index("workspace_app_disabledBy_idx").on(table.disabledBy),
+  ],
+);
+
+// Sites of a workspace (plants, warehouses, offices): part of the platform
+// frame, so they work with every app off. Records that care about a site
+// (work orders, stock documents, numbers with a {site} token) store
+// `site_id` and reference it with `restrict`, so a site in use can only be
+// archived. A site may point at a top-level register location so its labels
+// and QR codes work.
+export const siteTable = pgTable(
+  "site",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Unique per workspace, ignoring case.
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    // IANA zone; null means the workspace time zone.
+    timezone: text("timezone"),
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("site_workspace_code_unique").on(
+      table.workspaceId,
+      sql`lower(${table.code})`,
+    ),
+    index("site_workspace_name_idx").on(table.workspaceId, table.name),
+    uniqueIndex("site_register_item_unique").on(table.registerItemId),
+    index("site_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// Units of measure, a platform service open to every workspace member
+// whether or not an app is on. The standard list is seeded once, the first
+// time a workspace reads its units; `standard_code` marks those rows. "Each"
+// (standard code EA) can never be renamed, turned off or deleted. A unit in
+// use can only be turned off: app tables reference units with `restrict`.
+export const unitTable = pgTable(
+  "unit",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Case is kept (kg, mm); two codes may not differ only by case.
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    dimension: text("dimension")
+      .$type<"count" | "length" | "mass" | "volume" | "area" | "time">()
+      .notNull(),
+    // Decimal places a quantity in this unit may carry (0 to 6).
+    decimals: smallint("decimals").notNull().default(0),
+    // Inactive units only hide from pickers; records keep them.
+    active: boolean("active").notNull().default(true),
+    standardCode: text("standard_code"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("unit_workspace_code_unique").on(
+      table.workspaceId,
+      sql`lower(${table.code})`,
+    ),
+    uniqueIndex("unit_workspace_standard_code_unique").on(
+      table.workspaceId,
+      table.standardCode,
+    ),
+    index("unit_createdBy_idx").on(table.createdBy),
+    check(
+      "unit_dimension_check",
+      sql`${table.dimension} in ('count', 'length', 'mass', 'volume', 'area', 'time')`,
+    ),
+    check(
+      "unit_decimals_check",
+      sql`${table.decimals} >= 0 and ${table.decimals} <= 6`,
+    ),
+  ],
+);
+
+// One quantity of `from_unit` equals `factor` of `to_unit`. A conversion
+// works both ways, and conversions chain within a dimension, so the
+// standard list only stores each unit's factor to its dimension's base.
+export const unitConversionTable = pgTable(
+  "unit_conversion",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    fromUnitId: text("from_unit_id")
+      .notNull()
+      .references(() => unitTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    toUnitId: text("to_unit_id")
+      .notNull()
+      .references(() => unitTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    factor: numeric("factor", { precision: 24, scale: 12 }).notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("unit_conversion_pair_unique").on(
+      table.workspaceId,
+      table.fromUnitId,
+      table.toUnitId,
+    ),
+    index("unit_conversion_fromUnitId_idx").on(table.fromUnitId),
+    index("unit_conversion_toUnitId_idx").on(table.toUnitId),
+    index("unit_conversion_createdBy_idx").on(table.createdBy),
+    check(
+      "unit_conversion_distinct_units_check",
+      sql`${table.fromUnitId} <> ${table.toUnitId}`,
+    ),
+    check("unit_conversion_factor_check", sql`${table.factor} > 0`),
+  ],
+);
+
+// A floor operator (D5): a workspace member with a PIN and no email who works
+// only on the workspace's shared devices. The user row is a plain person
+// (kind "human") with an address that can never receive mail; this row marks
+// it so sign-in, invitations and manager roles refuse it
+// (floor-operator/guards.ts). Removing an operator keeps the row and the
+// user, so their history keeps its author and the account never opens.
+export const floorOperatorTable = pgTable(
+  "floor_operator",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    // Set while the operator may not unlock any device; cleared to restore.
+    deactivatedAt: timestamp("deactivated_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    // Set once the operator left the workspace for good.
+    removedAt: timestamp("removed_at", { mode: "date", withTimezone: true }),
+  },
+  (table) => [
+    index("floor_operator_workspaceId_idx").on(table.workspaceId),
+    index("floor_operator_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// The Quality app (quality/). Workspace-level records keyed to tasks and
+// register items; nothing here adds a column or join to the task or board
+// paths. Enum-like text columns carry check constraints, as elsewhere.
+
+// One row per workspace once someone saves Quality settings; defaults apply
+// until then (quality/settings.ts).
+export const qualitySettingsTable = pgTable(
+  "quality_settings",
+  {
+    workspaceId: text("workspace_id")
+      .primaryKey()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // What an out-of-calibration gauge does to an inspection answer: block
+    // (default) refuses it; warn answers 409 until the warning is
+    // acknowledged.
+    gaugeGate: text("gauge_gate")
+      .$type<"block" | "warn">()
+      .notNull()
+      .default("block"),
+    // A gauge is "due soon" this many days before its next calibration.
+    dueSoonDays: integer("due_soon_days").notNull().default(14),
+    // Where the daily job opens a calibration task for a gauge that falls
+    // due; null opens none (the gauge list still shows the status).
+    calibrationProjectId: text("calibration_project_id").references(
+      () => projectTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // Close refuses while a verification action of the issue is open.
+    closeRequiresVerification: boolean("close_requires_verification")
+      .notNull()
+      .default(false),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("quality_settings_calibrationProjectId_idx").on(
+      table.calibrationProjectId,
+    ),
+    index("quality_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "quality_settings_gauge_gate_check",
+      sql`${table.gaugeGate} in ('block', 'warn')`,
+    ),
+    check(
+      "quality_settings_due_soon_days_check",
+      sql`${table.dueSoonDays} between 0 and 365`,
+    ),
+  ],
+);
+
+// The workspace's list of nonconformance types. Archived types stay on the
+// issues that use them but are not offered for new ones.
+export const qualityIssueTypeTable = pgTable(
+  "quality_issue_type",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("quality_issue_type_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("quality_issue_type_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// A nonconformance report (NCR): attached 1:1 to the task people work on,
+// like an inspection run. Closed while closedAt is set; the task's closed
+// column locks it. Containment is derived on read from typed actions.
+export const qualityIssueTable = pgTable(
+  "quality_issue",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The readable number from the workspace's quality_issue sequence
+    // (numbering/); never reused.
+    number: text("number").notNull(),
+    source: text("source")
+      .$type<"internal" | "supplier" | "customer">()
+      .notNull()
+      .default("internal"),
+    issueTypeId: text("issue_type_id").references(
+      () => qualityIssueTypeTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    severity: text("severity")
+      .$type<"minor" | "major" | "critical">()
+      .notNull()
+      .default("minor"),
+    // Total quantity affected, when known (the lines carry the detail).
+    quantity: doublePrecision("quantity"),
+    closedAt: timestamp("closed_at", { mode: "date", withTimezone: true }),
+    closedBy: text("closed_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("quality_issue_taskId_unique").on(table.taskId),
+    uniqueIndex("quality_issue_workspace_number_unique").on(
+      table.workspaceId,
+      table.number,
+    ),
+    index("quality_issue_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt.desc(),
+    ),
+    index("quality_issue_projectId_idx").on(table.projectId),
+    index("quality_issue_issueTypeId_idx").on(table.issueTypeId),
+    index("quality_issue_closedBy_idx").on(table.closedBy),
+    index("quality_issue_createdBy_idx").on(table.createdBy),
+    check(
+      "quality_issue_source_check",
+      sql`${table.source} in ('internal', 'supplier', 'customer')`,
+    ),
+    check(
+      "quality_issue_severity_check",
+      sql`${table.severity} in ('minor', 'major', 'critical')`,
+    ),
+  ],
+);
+
+// Affected material and its disposition. Until the Inventory app exists a
+// disposition is a recorded decision: it moves no stock.
+export const qualityIssueLineTable = pgTable(
+  "quality_issue_line",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    issueId: text("issue_id")
+      .notNull()
+      .references(() => qualityIssueTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The affected item (Items app), when one was picked. The description
+    // stays as written, so the line still reads once the item is gone.
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    description: text("description").notNull(),
+    lotOrSerial: text("lot_or_serial"),
+    quantity: doublePrecision("quantity"),
+    disposition: text("disposition")
+      .$type<
+        | "pending"
+        | "use_as_is"
+        | "rework"
+        | "repair"
+        | "scrap"
+        | "return_to_supplier"
+        | "return_to_customer"
+        | "concession"
+      >()
+      .notNull()
+      .default("pending"),
+    decidedBy: text("decided_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    decidedAt: timestamp("decided_at", { mode: "date", withTimezone: true }),
+    note: text("note"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("quality_issue_line_issueId_idx").on(table.issueId, table.createdAt),
+    index("quality_issue_line_workspaceId_idx").on(table.workspaceId),
+    index("quality_issue_line_decidedBy_idx").on(table.decidedBy),
+    index("quality_issue_line_itemId_idx").on(table.itemId),
+    index("quality_issue_line_createdBy_idx").on(table.createdBy),
+    check(
+      "quality_issue_line_disposition_check",
+      sql`${table.disposition} in ('pending', 'use_as_is', 'rework', 'repair', 'scrap', 'return_to_supplier', 'return_to_customer', 'concession')`,
+    ),
+  ],
+);
+
+// Typed links from an issue. Phase-1 targets have real foreign keys
+// (project, register item, inspection run); targets whose app does not
+// exist yet are a text reference with the kind it will become. Links to
+// tasks are record links (record-link/), not rows here.
+export const qualityIssueLinkTable = pgTable(
+  "quality_issue_link",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    issueId: text("issue_id")
+      .notNull()
+      .references(() => qualityIssueTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    targetType: text("target_type")
+      .$type<"project" | "asset" | "inspection_run" | "reference">()
+      .notNull(),
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
+    inspectionRunId: text("inspection_run_id").references(
+      () => inspectionRunTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
+    // reference only: what it will link to once its app exists (item,
+    // supplier, receipt_line, po_line, work_order_operation, lot, customer,
+    // so_line) and the free text that names it today.
+    referenceKind: text("reference_kind"),
+    referenceText: text("reference_text"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("quality_issue_link_issueId_idx").on(table.issueId),
+    index("quality_issue_link_workspaceId_idx").on(table.workspaceId),
+    index("quality_issue_link_projectId_idx")
+      .on(table.projectId)
+      .where(sql`${table.projectId} is not null`),
+    index("quality_issue_link_registerItemId_idx")
+      .on(table.registerItemId)
+      .where(sql`${table.registerItemId} is not null`),
+    index("quality_issue_link_inspectionRunId_idx")
+      .on(table.inspectionRunId)
+      .where(sql`${table.inspectionRunId} is not null`),
+    index("quality_issue_link_createdBy_idx").on(table.createdBy),
+    uniqueIndex("quality_issue_link_target_unique").on(
+      table.issueId,
+      table.targetType,
+      sql`coalesce(${table.projectId}, ${table.registerItemId}, ${table.inspectionRunId}, lower(${table.referenceKind} || ':' || ${table.referenceText}))`,
+    ),
+    check(
+      "quality_issue_link_target_check",
+      sql`(${table.targetType} = 'project' and ${table.projectId} is not null and ${table.registerItemId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
+        or (${table.targetType} = 'asset' and ${table.registerItemId} is not null and ${table.projectId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
+        or (${table.targetType} = 'inspection_run' and ${table.inspectionRunId} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.referenceText} is null)
+        or (${table.targetType} = 'reference' and ${table.referenceKind} is not null and ${table.referenceText} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.inspectionRunId} is null)`,
+    ),
+  ],
+);
+
+// Typed CAPA actions: a 1:1 side table on a sub-task of an NCR, so the kind
+// never becomes a task column. Containment status is derived from these.
+export const qualityActionTable = pgTable(
+  "quality_action",
+  {
+    taskId: text("task_id")
+      .primaryKey()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    issueId: text("issue_id")
+      .notNull()
+      .references(() => qualityIssueTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind")
+      .$type<
+        | "containment"
+        | "correction"
+        | "root_cause"
+        | "corrective"
+        | "preventive"
+        | "verification"
+        | "communication"
+      >()
+      .notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("quality_action_issueId_idx").on(table.issueId),
+    index("quality_action_workspace_kind_idx").on(
+      table.workspaceId,
+      table.kind,
+    ),
+    index("quality_action_createdBy_idx").on(table.createdBy),
+    check(
+      "quality_action_kind_check",
+      sql`${table.kind} in ('containment', 'correction', 'root_cause', 'corrective', 'preventive', 'verification', 'communication')`,
+    ),
+  ],
+);
+
+// Gauge fields on a register item (1:1 side table, so register_item stays
+// free of calibration columns). The calibration status is derived on read
+// from lastResult and nextCalibrationDue, never stored.
+export const gaugeTable = pgTable(
+  "gauge",
+  {
+    registerItemId: text("register_item_id")
+      .primaryKey()
+      .references(() => registerItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The readable gauge number from the workspace's gauge sequence.
+    number: text("number").notNull(),
+    gaugeRole: text("gauge_role")
+      .$type<"master" | "working">()
+      .notNull()
+      .default("working"),
+    calibrationIntervalDays: integer("calibration_interval_days")
+      .notNull()
+      .default(180),
+    // Kept in step with the newest calibration record.
+    lastCalibratedAt: timestamp("last_calibrated_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    lastResult: text("last_result").$type<"pass" | "fail">(),
+    nextCalibrationDue: timestamp("next_calibration_due", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    // Who looks after it; the calibration task is assigned to them.
+    ownerId: text("owner_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The calibration task the daily job opened for the current due date,
+    // and that due date, so it never opens two for one due date.
+    dueTaskId: text("due_task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    alertedDueAt: timestamp("alerted_due_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("gauge_workspace_number_unique").on(
+      table.workspaceId,
+      table.number,
+    ),
+    index("gauge_workspace_due_idx").on(
+      table.workspaceId,
+      table.nextCalibrationDue,
+    ),
+    index("gauge_ownerId_idx").on(table.ownerId),
+    index("gauge_dueTaskId_idx").on(table.dueTaskId),
+    index("gauge_createdBy_idx").on(table.createdBy),
+    check("gauge_role_check", sql`${table.gaugeRole} in ('master', 'working')`),
+    check(
+      "gauge_last_result_check",
+      sql`${table.lastResult} is null or ${table.lastResult} in ('pass', 'fail')`,
+    ),
+    check(
+      "gauge_interval_check",
+      sql`${table.calibrationIntervalDays} between 1 and 3650`,
+    ),
+  ],
+);
+
+// Dated calibration evidence on a register item. Append-only: never edited
+// or deleted (a wrong record is corrected by a newer one). Kept on the
+// register item, so removing the gauge fields keeps the history.
+export const calibrationRecordTable = pgTable(
+  "calibration_record",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    registerItemId: text("register_item_id")
+      .notNull()
+      .references(() => registerItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    calibratedAt: timestamp("calibrated_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+    result: text("result").$type<"pass" | "fail">().notNull(),
+    // Readings before and after adjustment: [{ label, nominal, reading, unit }].
+    asFound: jsonb("as_found")
+      .$type<
+        {
+          label: string;
+          nominal: number | null;
+          reading: number | null;
+          unit: string | null;
+        }[]
+      >()
+      .notNull()
+      .default([]),
+    asLeft: jsonb("as_left")
+      .$type<
+        {
+          label: string;
+          nominal: number | null;
+          reading: number | null;
+          unit: string | null;
+        }[]
+      >()
+      .notNull()
+      .default([]),
+    standardUsed: text("standard_used"),
+    temperature: doublePrecision("temperature"),
+    humidity: doublePrecision("humidity"),
+    // A member, or an outside lab named in text.
+    performedBy: text("performed_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    performedByText: text("performed_by_text"),
+    // The certificate: an attachment on the calibration task.
+    certificateAttachmentId: text("certificate_attachment_id").references(
+      () => assetTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    taskId: text("task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    note: text("note"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("calibration_record_item_calibrated_idx").on(
+      table.registerItemId,
+      table.calibratedAt.desc(),
+    ),
+    index("calibration_record_workspaceId_idx").on(table.workspaceId),
+    index("calibration_record_performedBy_idx").on(table.performedBy),
+    index("calibration_record_certificate_idx").on(
+      table.certificateAttachmentId,
+    ),
+    index("calibration_record_taskId_idx").on(table.taskId),
+    index("calibration_record_createdBy_idx").on(table.createdBy),
+    check(
+      "calibration_record_result_check",
+      sql`${table.result} in ('pass', 'fail')`,
+    ),
+  ],
+);
+
+// Maintenance app (maintenance/). Work centers are the places work happens;
+// each may wrap one register asset, which stays the machine's identity
+// (labels, QR links, task links). Rates are not stored here: they are rows of
+// the Costing app's `cost_rate` table with the work center as subject.
+export const workCenterTable = pgTable(
+  "work_center",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Unique per workspace and site, ignoring case.
+    name: text("name").notNull(),
+    description: text("description"),
+    // A site in use can only be archived (site rows are `restrict`).
+    siteId: text("site_id").references(() => siteTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    // The machine in the register; at most one work center per asset.
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    department: text("department"),
+    defaultTimeUnit: text("default_time_unit")
+      .$type<"minutes" | "hours">()
+      .notNull()
+      .default("minutes"),
+    // Runs around the clock (lights-out); shifts arrive with People.
+    alwaysOn: boolean("always_on").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    // Cache of the derived down state, for "down since" and the down/up
+    // events. Reads of "down now" derive it from open orders instead.
+    downSince: timestamp("down_since", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("work_center_workspace_site_name_unique").on(
+      table.workspaceId,
+      sql`coalesce(${table.siteId}, '')`,
+      sql`lower(${table.name})`,
+    ),
+    uniqueIndex("work_center_registerItemId_unique")
+      .on(table.registerItemId)
+      .where(sql`${table.registerItemId} is not null`),
+    index("work_center_siteId_idx").on(table.siteId),
+    index("work_center_createdBy_idx").on(table.createdBy),
+    check(
+      "work_center_default_time_unit_check",
+      sql`${table.defaultTimeUnit} in ('minutes', 'hours')`,
+    ),
+  ],
+);
+
+// The kinds of work a workspace does (milling, assembly, final inspection).
+// Inside processes run on one or more work centers; outside processes are
+// done by suppliers and have none.
+export const processTable = pgTable(
+  "process",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    type: text("type")
+      .$type<"process" | "assembly" | "inspection" | "outside">()
+      .notNull()
+      .default("process"),
+    defaultTimeUnit: text("default_time_unit")
+      .$type<"minutes" | "hours">()
+      .notNull()
+      .default("minutes"),
+    // Skills arrive with People (phase 5); Block is the default policy.
+    requiresSkill: boolean("requires_skill").notNull().default(false),
+    skillPolicy: text("skill_policy")
+      .$type<"block" | "warn">()
+      .notNull()
+      .default("block"),
+    active: boolean("active").notNull().default(true),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("process_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("process_createdBy_idx").on(table.createdBy),
+    check(
+      "process_type_check",
+      sql`${table.type} in ('process', 'assembly', 'inspection', 'outside')`,
+    ),
+    check(
+      "process_default_time_unit_check",
+      sql`${table.defaultTimeUnit} in ('minutes', 'hours')`,
+    ),
+    check(
+      "process_skill_policy_check",
+      sql`${table.skillPolicy} in ('block', 'warn')`,
+    ),
+  ],
+);
+
+export const processWorkCenterTable = pgTable(
+  "process_work_center",
+  {
+    processId: text("process_id")
+      .notNull()
+      .references(() => processTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.processId, table.workCenterId] }),
+    index("process_work_center_workCenterId_idx").on(table.workCenterId),
+  ],
+);
+
+// Named ways things fail, picked as an order's suspected and actual mode.
+export const failureModeTable = pgTable(
+  "failure_mode",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    type: text("type")
+      .$type<"maintenance" | "quality" | "operations" | "other">()
+      .notNull()
+      .default("maintenance"),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("failure_mode_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    check(
+      "failure_mode_type_check",
+      sql`${table.type} in ('maintenance', 'quality', 'operations', 'other')`,
+    ),
+  ],
+);
+
+// Preventive plans: a repeat pattern (the task-recurrence date maths) that
+// creates one maintenance order per due occurrence in `project_id`. Catch-up
+// only: nothing is created ahead of `lead_days`, and `maintenance_order`'s
+// unique (plan_id, occurrence_date) keeps two runs from creating the same
+// occurrence. Not a `task_recurrence` row: a plan is not tied to one task.
+export const maintenancePlanTable = pgTable(
+  "maintenance_plan",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    // The procedure, copied into each order's task description.
+    description: text("description"),
+    // Where its orders are created; a deleted project pauses the plan.
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // Each order gets a pending run of this checklist (inspections reused).
+    checklistId: text("checklist_id").references(
+      () => inspectionChecklistTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    assigneeId: text("assignee_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    frequency: text("frequency")
+      .$type<"daily" | "weekly" | "monthly" | "quarterly" | "yearly">()
+      .notNull(),
+    interval: integer("interval").notNull().default(1),
+    // Weekly only: 0 Sunday to 6 Saturday; empty means the anchor's weekday.
+    weekdays: jsonb("weekdays").$type<number[]>().notNull().default([]),
+    skipNonWorkingDays: boolean("skip_non_working_days")
+      .notNull()
+      .default(false),
+    priority: text("priority").notNull().default("medium"),
+    estimatedMinutes: integer("estimated_minutes"),
+    takesOffline: boolean("takes_offline").notNull().default(false),
+    // Days before an occurrence its order is created.
+    leadDays: integer("lead_days").notNull().default(0),
+    // Free text until the Inventory app brings parts.
+    parts: text("parts"),
+    // The first occurrence; the pattern counts from it.
+    anchorDate: date("anchor_date", { mode: "string" }).notNull(),
+    // The next occurrence not yet created.
+    nextDueDate: date("next_due_date", { mode: "string" }),
+    lastGeneratedAt: timestamp("last_generated_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    active: boolean("active").notNull().default(true),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("maintenance_plan_workspaceId_idx").on(table.workspaceId),
+    index("maintenance_plan_due_idx")
+      .on(table.nextDueDate)
+      .where(sql`${table.active}`),
+    index("maintenance_plan_projectId_idx").on(table.projectId),
+    index("maintenance_plan_workCenterId_idx").on(table.workCenterId),
+    index("maintenance_plan_registerItemId_idx").on(table.registerItemId),
+    index("maintenance_plan_checklistId_idx").on(table.checklistId),
+    index("maintenance_plan_assigneeId_idx").on(table.assigneeId),
+    index("maintenance_plan_createdBy_idx").on(table.createdBy),
+    check(
+      "maintenance_plan_frequency_check",
+      sql`${table.frequency} in ('daily', 'weekly', 'monthly', 'quarterly', 'yearly')`,
+    ),
+    check(
+      "maintenance_plan_interval_check",
+      sql`${table.interval} between 1 and 365`,
+    ),
+    check(
+      "maintenance_plan_lead_days_check",
+      sql`${table.leadDays} between 0 and 90`,
+    ),
+    check(
+      "maintenance_plan_offline_needs_duration_check",
+      sql`not ${table.takesOffline} or ${table.estimatedMinutes} > 0`,
+    ),
+  ],
+);
+
+// A maintenance order: a task plus this side record (one per task). Status
+// comes from the task's column group. Deleting the task deletes the record.
+export const maintenanceOrderTable = pgTable(
+  "maintenance_order",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Readable number from the numbering service (sequence maintenance_order).
+    number: text("number").notNull(),
+    source: text("source")
+      .$type<"reactive" | "scheduled" | "quality">()
+      .notNull()
+      .default("reactive"),
+    severity: text("severity")
+      .$type<
+        | "preventive"
+        | "operator_performed"
+        | "support_required"
+        | "oem_required"
+      >()
+      .notNull()
+      .default("support_required"),
+    impact: text("impact")
+      .$type<"down" | "planned" | "impact" | "none">()
+      .notNull()
+      .default("none"),
+    takesOffline: boolean("takes_offline").notNull().default(false),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    registerItemId: text("register_item_id").references(
+      () => registerItemTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    plannedStart: timestamp("planned_start", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    plannedEnd: timestamp("planned_end", { mode: "date", withTimezone: true }),
+    // Stamped by the first move to a started column and by completion;
+    // editable to correct them. Reopening clears the end.
+    actualStart: timestamp("actual_start", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    actualEnd: timestamp("actual_end", { mode: "date", withTimezone: true }),
+    suspectedFailureModeId: text("suspected_failure_mode_id").references(
+      () => failureModeTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    actualFailureModeId: text("actual_failure_mode_id").references(
+      () => failureModeTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    planId: text("plan_id").references(() => maintenancePlanTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    occurrenceDate: date("occurrence_date", { mode: "string" }),
+    // Raised from the floor request form rather than the office.
+    fromFloor: boolean("from_floor").notNull().default(false),
+    // The status last seen, to tell transitions apart; reads derive it.
+    lastStatus: text("last_status").notNull().default("open"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("maintenance_order_taskId_unique").on(table.taskId),
+    uniqueIndex("maintenance_order_workspace_number_unique").on(
+      table.workspaceId,
+      table.number,
+    ),
+    // One order per plan occurrence, whatever runs at the same time.
+    uniqueIndex("maintenance_order_plan_occurrence_unique").on(
+      table.planId,
+      table.occurrenceDate,
+    ),
+    index("maintenance_order_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("maintenance_order_workCenterId_idx").on(table.workCenterId),
+    index("maintenance_order_registerItemId_idx").on(table.registerItemId),
+    index("maintenance_order_suspected_idx").on(table.suspectedFailureModeId),
+    index("maintenance_order_actual_idx").on(table.actualFailureModeId),
+    index("maintenance_order_createdBy_idx").on(table.createdBy),
+    check(
+      "maintenance_order_source_check",
+      sql`${table.source} in ('reactive', 'scheduled', 'quality')`,
+    ),
+    check(
+      "maintenance_order_severity_check",
+      sql`${table.severity} in ('preventive', 'operator_performed', 'support_required', 'oem_required')`,
+    ),
+    check(
+      "maintenance_order_impact_check",
+      sql`${table.impact} in ('down', 'planned', 'impact', 'none')`,
+    ),
+    check(
+      "maintenance_order_planned_window_check",
+      sql`${table.plannedEnd} is null or ${table.plannedStart} is null or ${table.plannedEnd} >= ${table.plannedStart}`,
+    ),
+    check(
+      "maintenance_order_actual_window_check",
+      sql`${table.actualEnd} is null or ${table.actualStart} is null or ${table.actualEnd} >= ${table.actualStart}`,
+    ),
+  ],
+);
+
+// More work centers one order takes down or touches, besides its own.
+export const maintenanceOrderWorkCenterTable = pgTable(
+  "maintenance_order_work_center",
+  {
+    orderId: text("order_id")
+      .notNull()
+      .references(() => maintenanceOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.orderId, table.workCenterId] }),
+    index("maintenance_order_work_center_workCenterId_idx").on(
+      table.workCenterId,
+    ),
+  ],
+);
+
+// Per-workspace Maintenance settings: the project floor requests land in.
+export const maintenanceSettingsTable = pgTable(
+  "maintenance_settings",
+  {
+    workspaceId: text("workspace_id")
+      .primaryKey()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    requestProjectId: text("request_project_id").references(
+      () => projectTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("maintenance_settings_requestProjectId_idx").on(
+      table.requestProjectId,
+    ),
+  ],
+);
+
+// Costing app (costing/): money captured against work. Amounts are integer
+// minor units of the workspace currency (cents for USD). Margaya keeps no
+// general ledger: these tables explain cost per project and task and feed an
+// export to the customer's accounting system. Amounts never travel in
+// events, WebSocket hints, webhooks or MCP output (owner decision D4).
+
+// One row per workspace, created on first write. `lockDate`: cost rows dated
+// on or before it are refused (time entries and expenses there can no longer
+// change). `currency` locks once the first cost row exists.
+export const costingSettingsTable = pgTable("costing_settings", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspaceTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  currency: text("currency").notNull().default("USD"),
+  lockDate: date("lock_date", { mode: "string" }),
+  // Whether new time entries start billable when the logger doesn't say.
+  defaultBillable: boolean("default_billable").notNull().default(false),
+  updatedBy: text("updated_by").references(() => userTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  }),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+// Hourly rates with effective dates, for every subject in one table (round 4,
+// R19): a member, a workspace role, a work center (Maintenance app) or the
+// workspace default. kind: labour | machine | overhead (cost) or bill (what
+// billable time is worth). `validTo` is inclusive; null means open-ended.
+// A rate that priced anything is never edited: it is ended and a new one
+// added. Overlaps for one subject and kind are refused in code, under a
+// per-workspace advisory lock.
+export const costRateTable = pgTable(
+  "cost_rate",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind")
+      .$type<"labour" | "machine" | "overhead" | "bill">()
+      .notNull(),
+    subjectType: text("subject_type")
+      .$type<"default" | "member" | "role" | "work_center">()
+      .notNull(),
+    // User id (member), role name (role), work center id (work_center); ""
+    // for the default, so one index covers every lookup.
+    subjectId: text("subject_id").notNull().default(""),
+    rateMinor: integer("rate_minor").notNull(),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    validTo: date("valid_to", { mode: "string" }),
+    note: text("note"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("cost_rate_lookup_idx").on(
+      table.workspaceId,
+      table.kind,
+      table.subjectType,
+      table.subjectId,
+      table.validFrom,
+    ),
+    index("cost_rate_createdBy_idx").on(table.createdBy),
+    check("cost_rate_rate_check", sql`${table.rateMinor} >= 0`),
+    check(
+      "cost_rate_range_check",
+      sql`${table.validTo} is null or ${table.validTo} >= ${table.validFrom}`,
+    ),
+  ],
+);
+
+// The project cost ledger. Append-only: a row is never updated or deleted
+// by the API; a correction is a reversal row (`reversesId`, negated amounts,
+// on the original's date) plus a new row. Each row keeps its source
+// (`sourceType` time_entry | expense, `sourceId`), so a re-post negates
+// exactly what was posted. Labour rows come from time entries priced at the
+// rate valid on the entry's own date, never today's (00 rule 13).
+export const costEntryTable = pgTable(
+  "cost_entry",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    kind: text("kind").$type<"labour" | "expense" | "material">().notNull(),
+    sourceType: text("source_type").$type<"time_entry" | "expense">().notNull(),
+    sourceId: text("source_id").notNull(),
+    // Whose time or expense it is (null once they are removed).
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    entryDate: date("entry_date", { mode: "string" }).notNull(),
+    // Labour: seconds of work. Expenses: null.
+    seconds: integer("seconds"),
+    // The hourly rate snapshot for labour rows; null for expenses.
+    rateMinor: integer("rate_minor"),
+    rateId: text("rate_id").references(() => costRateTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    billable: boolean("billable").notNull().default(false),
+    // What billable time is worth (bill rate x hours); null when not billable
+    // or no bill rate applies.
+    billRateMinor: integer("bill_rate_minor"),
+    billRateId: text("bill_rate_id").references(() => costRateTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    billAmountMinor: bigint("bill_amount_minor", { mode: "number" }),
+    description: text("description"),
+    reversesId: text("reverses_id"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "cost_entry_reverses_id_cost_entry_id_fk",
+      columns: [table.reversesId],
+      foreignColumns: [table.id],
+    }).onDelete("cascade"),
+    // One reversal per row: a second reversal of the same row is refused.
+    uniqueIndex("cost_entry_reversesId_unique").on(table.reversesId),
+    index("cost_entry_project_date_idx").on(table.projectId, table.entryDate),
+    index("cost_entry_workspace_date_idx").on(
+      table.workspaceId,
+      table.entryDate,
+    ),
+    index("cost_entry_task_idx").on(table.taskId),
+    index("cost_entry_source_idx").on(table.sourceType, table.sourceId),
+    index("cost_entry_userId_idx").on(table.userId),
+    index("cost_entry_rateId_idx").on(table.rateId),
+    index("cost_entry_billRateId_idx").on(table.billRateId),
+    index("cost_entry_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// The pricing of one time entry: which ledger row currently carries it.
+// Kept beside the entry (not on `time_entry`) so time-entry reads, events
+// and webhooks can never carry money. Rows are written only while the
+// Costing app is on, or while the entry already has a posted row.
+export const timeEntryCostTable = pgTable(
+  "time_entry_cost",
+  {
+    timeEntryId: text("time_entry_id")
+      .primaryKey()
+      .references(() => timeEntryTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    entryDate: date("entry_date", { mode: "string" }).notNull(),
+    // The live ledger row for the entry; null when no rate applied (the
+    // entry counts as unpriced time).
+    costEntryId: text("cost_entry_id").references(() => costEntryTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    pricedAt: timestamp("priced_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("time_entry_cost_workspace_date_idx").on(
+      table.workspaceId,
+      table.entryDate,
+    ),
+    index("time_entry_cost_costEntryId_idx").on(table.costEntryId),
+  ],
+);
+
+// Budgets per project: one row per kind ("total", "labour", "expense",
+// "material"). `minutes` is a planned-hours budget (total row only).
+export const projectBudgetTable = pgTable(
+  "project_budget",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind")
+      .$type<"total" | "labour" | "expense" | "material">()
+      .notNull(),
+    amountMinor: bigint("amount_minor", { mode: "number" }),
+    minutes: integer("minutes"),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.projectId, table.kind] }),
+    index("project_budget_workspaceId_idx").on(table.workspaceId),
+    index("project_budget_updatedBy_idx").on(table.updatedBy),
+    check(
+      "project_budget_amount_check",
+      sql`${table.amountMinor} is null or ${table.amountMinor} >= 0`,
+    ),
+  ],
+);
+
+// Expense claims. status: submitted -> approved (posts a cost row) | rejected
+// | withdrawn (by the submitter); approved -> voided (posts the reversal).
+// Rows are kept in every state.
+export const expenseTable = pgTable(
+  "expense",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    kind: text("kind").$type<"expense" | "material">().notNull(),
+    description: text("description").notNull(),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    entryDate: date("entry_date", { mode: "string" }).notNull(),
+    billable: boolean("billable").notNull().default(false),
+    status: text("status")
+      .$type<"submitted" | "approved" | "rejected" | "withdrawn" | "voided">()
+      .notNull()
+      .default("submitted"),
+    submittedBy: text("submitted_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    submittedAt: timestamp("submitted_at", { mode: "date" })
+      .defaultNow()
+      .notNull(),
+    decidedBy: text("decided_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    decidedAt: timestamp("decided_at", { mode: "date" }),
+    decisionNote: text("decision_note"),
+    costEntryId: text("cost_entry_id").references(() => costEntryTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("expense_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.entryDate,
+    ),
+    index("expense_projectId_idx").on(table.projectId),
+    index("expense_taskId_idx").on(table.taskId),
+    index("expense_submittedBy_idx").on(table.submittedBy),
+    index("expense_decidedBy_idx").on(table.decidedBy),
+    index("expense_costEntryId_idx").on(table.costEntryId),
+    check("expense_amount_check", sql`${table.amountMinor} > 0`),
+  ],
+);
+
+// One row per cost export run (the file itself is rebuilt on demand from the
+// append-only ledger). `lockedThrough` is set when the run advanced the lock
+// date.
+export const costExportTable = pgTable(
+  "cost_export",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    fromDate: date("from_date", { mode: "string" }).notNull(),
+    toDate: date("to_date", { mode: "string" }).notNull(),
+    format: text("format").$type<"detail" | "summary">().notNull(),
+    rowCount: integer("row_count").notNull(),
+    totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
+    lockedThrough: date("locked_through", { mode: "string" }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("cost_export_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("cost_export_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// Platform frame II: numbering, record links to tasks, record history and
+// posting keys. Workspace-level tables keyed by (record_type, record_id);
+// none adds a column or a join to the task or board path.
+
+// One counter per workspace and sequence key (numbering/service.ts). A take
+// is one UPDATE ... RETURNING inside the caller's transaction, so a rolled
+// back insert also rolls back its number. `next` only ever moves up: no
+// number is given back, gaps are allowed, and it never resets by period.
+export const numberSequenceTable = pgTable(
+  "number_sequence",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    key: text("key").notNull(),
+    // May hold date tokens ({yyyy}, {yy}, {mm}, {ww}, {dd}) and {site}.
+    prefix: text("prefix").notNull().default(""),
+    suffix: text("suffix").notNull().default(""),
+    // Minimum digits; a longer number is kept whole, never cut.
+    padding: integer("padding").notNull().default(4),
+    // The value the next take returns.
+    next: bigint("next", { mode: "number" }).notNull().default(1),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.key] }),
+    check(
+      "number_sequence_padding_check",
+      sql`${table.padding} >= 1 AND ${table.padding} <= 12`,
+    ),
+    check("number_sequence_next_check", sql`${table.next} >= 1`),
+    index("number_sequence_updatedBy_idx").on(table.updatedBy),
+  ],
+);
+
+// Links an app record (quality issue, maintenance order, ...) to a task
+// (record-link/). The record owns its status; the task coordinates. Deleting
+// the task removes the link only; deleting the record removes its links
+// through removeRecordData(), and purging the task an NCR or order belongs
+// to removes that record's links through removeTaskOwnedRecordData().
+export const recordTaskLinkTable = pgTable(
+  "record_task_link",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // related | created_from (the task was made from the record)
+    role: text("role").notNull().default("related"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.recordType, table.recordId, table.taskId] }),
+    index("record_task_link_taskId_idx").on(table.taskId),
+    index("record_task_link_workspaceId_idx").on(table.workspaceId),
+    index("record_task_link_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// Append-only history of app records (record-event/). Never updated; rows
+// go with their record (removeRecordData) or their workspace. An app may
+// write one "deleted" entry after removeRecordData; it stays until the
+// workspace goes.
+// `changes` holds field changes as { field: { from, to } } plus any extra
+// detail an action needs (acknowledged warning codes, linked task keys),
+// with display names saved so a later rename does not rewrite history.
+export const recordEventTable = pgTable(
+  "record_event",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    action: text("action").notNull(),
+    actorId: text("actor_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    changes: jsonb("changes")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("record_event_record_idx").on(
+      table.workspaceId,
+      table.recordType,
+      table.recordId,
+      table.createdAt,
+    ),
+    index("record_event_actorId_idx").on(table.actorId),
+  ],
+);
+
+// Idempotency keys of postings (utils/posting/safe-posting.ts), written in
+// the posting's own transaction: a replay with the same key returns the
+// first result and writes nothing. Swept after POSTING_KEY_TTL.
+export const postingKeyTable = pgTable(
+  "posting_key",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    key: text("key").notNull(),
+    // What was posted, for example "maintenance.order_complete".
+    scope: text("scope").notNull(),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    result: jsonb("result"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.key] }),
+    index("posting_key_createdAt_idx").on(table.createdAt),
+    index("posting_key_userId_idx").on(table.userId),
+  ],
+);
+
+// ---- wave2-J: start ----
+// Engineering changes (change requests). A change request is a task with a
+// side row (decision D7): only tasks with a `change_request` row get stage
+// rules and the engineering freeze. Lane M's method lock reads `stage`.
+export const CHANGE_REQUEST_STAGES = [
+  "draft",
+  "in_review",
+  "approved",
+  "released",
+  "cancelled",
+] as const;
+export type ChangeRequestStage = (typeof CHANGE_REQUEST_STAGES)[number];
+
+export const CHANGE_REQUEST_ITEM_TYPES = [
+  "version",
+  "revision",
+  "new_part",
+] as const;
+export type ChangeRequestItemType = (typeof CHANGE_REQUEST_ITEM_TYPES)[number];
+
+export const changeRequestCategoryTable = pgTable(
+  "change_request_category",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("change_request_category_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+  ],
+);
+
+export const changeRequestTable = pgTable(
+  "change_request",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The change request IS this task (1:1). Deleting the task deletes it.
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // From the numbering service, sequence key `change_request`, prefix "CR-".
+    number: text("number").notNull(),
+    stage: text("stage").$type<ChangeRequestStage>().notNull().default("draft"),
+    categoryId: text("category_id").references(
+      () => changeRequestCategoryTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    reason: text("reason"),
+    // The approval request the last submit opened (or reused). Only a
+    // decision on this request moves the stage; requests opened elsewhere on
+    // the task never do. Null until the first submit.
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    stageChangedAt: timestamp("stage_changed_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    releasedAt: timestamp("released_at", { mode: "date", withTimezone: true }),
+    releasedBy: text("released_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("change_request_taskId_unique").on(table.taskId),
+    uniqueIndex("change_request_workspace_number_unique").on(
+      table.workspaceId,
+      table.number,
+    ),
+    index("change_request_workspace_stage_idx").on(
+      table.workspaceId,
+      table.stage,
+    ),
+    index("change_request_categoryId_idx").on(table.categoryId),
+    index("change_request_approvalRequestId_idx").on(table.approvalRequestId),
+    index("change_request_releasedBy_idx").on(table.releasedBy),
+    index("change_request_createdBy_idx").on(table.createdBy),
+    check(
+      "change_request_stage_check",
+      sql`${table.stage} in ('draft', 'in_review', 'approved', 'released', 'cancelled')`,
+    ),
+  ],
+);
+// One affected item of a change request. `version` drafts a new method
+// version of `item_id`; `revision` drafts a new revision (a new item row,
+// `new_item_id`); `new_part` drafts a new item (`new_item_id`), optionally
+// replacing `item_id` (then the old item is superseded on release, with the
+// cutover below). `draft_method_id` is the draft method this change owns
+// until release. `released_at` marks the item done, so a repeated release
+// skips it.
+export const changeRequestItemTable = pgTable(
+  "change_request_item",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    changeRequestId: text("change_request_id")
+      .notNull()
+      .references(() => changeRequestTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    changeType: text("change_type").$type<ChangeRequestItemType>().notNull(),
+    // The item changed (version, revision), or the one a new part replaces.
+    // Restrict: an item named on a change is in use (deleteItem answers 409).
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    // The revision or new part this change created (inactive until release).
+    newItemId: text("new_item_id").references(() => itemTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    draftMethodId: text("draft_method_id").references(
+      () => itemMethodTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // The method the draft was copied from (the item's active method then),
+    // kept so the diff and the release warnings compare against it.
+    baseMethodId: text("base_method_id").references(() => itemMethodTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Cutover for a new part that replaces an item: written as the old
+    // item's supersession on release (item_supersession). Null otherwise.
+    supersessionMode: text("supersession_mode").$type<ItemSupersessionMode>(),
+    discontinuedOn: date("discontinued_on", { mode: "string" }),
+    effectiveFrom: date("effective_from", { mode: "string" }),
+    note: text("note"),
+    position: integer("position").notNull().default(0),
+    releasedAt: timestamp("released_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("change_request_item_changeRequestId_position_idx").on(
+      table.changeRequestId,
+      table.position,
+    ),
+    // One entry per existing item per change request.
+    uniqueIndex("change_request_item_change_item_unique")
+      .on(table.changeRequestId, table.itemId)
+      .where(sql`${table.itemId} is not null`),
+    index("change_request_item_workspace_item_idx").on(
+      table.workspaceId,
+      table.itemId,
+    ),
+    index("change_request_item_itemId_idx").on(table.itemId),
+    index("change_request_item_newItemId_idx").on(table.newItemId),
+    index("change_request_item_draftMethodId_idx").on(table.draftMethodId),
+    index("change_request_item_baseMethodId_idx").on(table.baseMethodId),
+    index("change_request_item_createdBy_idx").on(table.createdBy),
+    check(
+      "change_request_item_type_check",
+      sql`${table.changeType} in ('version', 'revision', 'new_part')`,
+    ),
+    check(
+      "change_request_item_supersession_check",
+      sql`${table.supersessionMode} is null or (${table.changeType} = 'new_part' and ${table.itemId} is not null and ${table.supersessionMode} in ('consume_first', 'prefer_new', 'stock_only', 'no_stock'))`,
+    ),
+    check(
+      "change_request_item_cutover_dates_check",
+      sql`${table.discontinuedOn} is null or ${table.effectiveFrom} is null or ${table.effectiveFrom} >= ${table.discontinuedOn}`,
+    ),
+    // Versions and revisions change an existing item.
+    check(
+      "change_request_item_source_check",
+      sql`${table.changeType} = 'new_part' or ${table.itemId} is not null`,
+    ),
+  ],
+);
+
+// Per workspace: the "Engineering changes" project change requests live in.
+// Created from the engineering-change template on first use.
+export const changeRequestSettingsTable = pgTable(
+  "change_request_settings",
+  {
+    workspaceId: text("workspace_id")
+      .primaryKey()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("change_request_settings_projectId_idx").on(table.projectId),
+  ],
+);
+// ---- wave2-J: end ----
+
+// ---- wave2-G: start ----
+// The Items app: the item master. One row per item revision; every revision
+// of a part shares its number, and `is_current_revision` marks the one lists
+// show (moved only when a revision is released). Items are workspace records:
+// tasks link to them through `task_item`, never the reverse, so the task and
+// board paths gain no column or join. No cost or price lives here (D4).
+export const ITEM_KINDS = [
+  "part",
+  "material",
+  "tool",
+  "consumable",
+  "service",
+] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+// How the item is supplied: one field instead of three interlocked ones.
+export const ITEM_SUPPLIES = ["make", "buy", "stock"] as const;
+export type ItemSupply = (typeof ITEM_SUPPLIES)[number];
+
+// Batch and serial are stored values for later; the API offers only none
+// and quantity until the Lots app exists.
+export const ITEM_TRACKINGS = ["none", "quantity", "batch", "serial"] as const;
+export type ItemTracking = (typeof ITEM_TRACKINGS)[number];
+
+export const ITEM_REVISION_STATUSES = [
+  "draft",
+  "released",
+  "obsolete",
+] as const;
+export type ItemRevisionStatus = (typeof ITEM_REVISION_STATUSES)[number];
+
+export const itemCategoryTable = pgTable(
+  "item_category",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    description: text("description"),
+    // Defaults a new item in this category starts with; never a ledger group.
+    defaultKind: text("default_kind").$type<ItemKind>(),
+    defaultSupply: text("default_supply").$type<ItemSupply>(),
+    defaultTracking: text("default_tracking").$type<ItemTracking>(),
+    defaultUnitId: text("default_unit_id").references(() => unitTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("item_category_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("item_category_defaultUnitId_idx").on(table.defaultUnitId),
+    index("item_category_createdBy_idx").on(table.createdBy),
+    check(
+      "item_category_default_kind_check",
+      sql`${table.defaultKind} is null or ${table.defaultKind} in ('part', 'material', 'tool', 'consumable', 'service')`,
+    ),
+    check(
+      "item_category_default_supply_check",
+      sql`${table.defaultSupply} is null or ${table.defaultSupply} in ('make', 'buy', 'stock')`,
+    ),
+    check(
+      "item_category_default_tracking_check",
+      sql`${table.defaultTracking} is null or ${table.defaultTracking} in ('none', 'quantity', 'batch', 'serial')`,
+    ),
+  ],
+);
+
+export const itemTable = pgTable(
+  "item",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The part number, shared by every revision (sequence `item`, or typed).
+    number: text("number").notNull(),
+    // "" is the initial revision.
+    revision: text("revision").notNull().default(""),
+    isCurrentRevision: boolean("is_current_revision").notNull().default(true),
+    kind: text("kind").$type<ItemKind>().notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    unitId: text("unit_id")
+      .notNull()
+      .references(() => unitTable.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    supply: text("supply").$type<ItemSupply>().notNull().default("buy"),
+    tracking: text("tracking").$type<ItemTracking>().notNull().default("none"),
+    categoryId: text("category_id").references(() => itemCategoryTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Usable on new tasks and BOM lines. Inactive items keep every link.
+    active: boolean("active").notNull().default(true),
+    revisionStatus: text("revision_status")
+      .$type<ItemRevisionStatus>()
+      .notNull()
+      .default("draft"),
+    // The change request that created this item or revision; never cleared,
+    // so a new part stays traceable to its change (file 02).
+    createdByChangeId: text("created_by_change_id").references(
+      () => changeRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // The record file (record_attachment, kind thumbnail) shown on lists.
+    thumbnailFileId: text("thumbnail_file_id").references(
+      () => recordAttachmentTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    externalRef: text("external_ref"),
+    externalUrl: text("external_url"),
+    // Free key/value text properties; never costs.
+    properties: jsonb("properties")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    releasedAt: timestamp("released_at", { mode: "date", withTimezone: true }),
+    releasedBy: text("released_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    // A part and a consumable may share a number; revisions of one may not.
+    uniqueIndex("item_workspace_number_revision_kind_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+      table.revision,
+      table.kind,
+    ),
+    // At most one current revision per number and kind.
+    uniqueIndex("item_current_revision_unique")
+      .on(table.workspaceId, sql`lower(${table.number})`, table.kind)
+      .where(sql`${table.isCurrentRevision}`),
+    index("item_workspace_number_idx").on(table.workspaceId, table.number),
+    index("item_workspace_current_idx").on(
+      table.workspaceId,
+      table.isCurrentRevision,
+      table.createdAt,
+    ),
+    index("item_categoryId_idx").on(table.categoryId),
+    index("item_unitId_idx").on(table.unitId),
+    index("item_createdByChangeId_idx").on(table.createdByChangeId),
+    index("item_releasedBy_idx").on(table.releasedBy),
+    index("item_createdBy_idx").on(table.createdBy),
+    index("item_updatedBy_idx").on(table.updatedBy),
+    check(
+      "item_kind_check",
+      sql`${table.kind} in ('part', 'material', 'tool', 'consumable', 'service')`,
+    ),
+    check(
+      "item_supply_check",
+      sql`${table.supply} in ('make', 'buy', 'stock')`,
+    ),
+    check(
+      "item_tracking_check",
+      sql`${table.tracking} in ('none', 'quantity', 'batch', 'serial')`,
+    ),
+    check(
+      "item_revision_status_check",
+      sql`${table.revisionStatus} in ('draft', 'released', 'obsolete')`,
+    ),
+  ],
+);
+
+// One row per workspace, written the first time settings are saved; no row
+// means the defaults (release control warn, numbers from the sequence).
+export const itemSettingsTable = pgTable(
+  "item_settings",
+  {
+    workspaceId: text("workspace_id")
+      .primaryKey()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // What a method write on a released revision does: off allows it, warn
+    // asks for an acknowledgement, enforce refuses it.
+    releaseControl: text("release_control")
+      .$type<"off" | "warn" | "enforce">()
+      .notNull()
+      .default("warn"),
+    // auto: new items take the next number of sequence `item` unless one is
+    // typed; manual: a number must be typed.
+    numberMode: text("number_mode")
+      .$type<"auto" | "manual">()
+      .notNull()
+      .default("auto"),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("item_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "item_settings_release_control_check",
+      sql`${table.releaseControl} in ('off', 'warn', 'enforce')`,
+    ),
+    check(
+      "item_settings_number_mode_check",
+      sql`${table.numberMode} in ('auto', 'manual')`,
+    ),
+  ],
+);
+
+export const TASK_ITEM_ROLES = ["output", "material", "reference"] as const;
+export type TaskItemRole = (typeof TASK_ITEM_ROLES)[number];
+
+// Items a task produces (output), uses (material) or only mentions
+// (reference). Mirrors task_register_item; an item in use refuses delete.
+export const taskItemTable = pgTable(
+  "task_item",
+  {
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    quantity: numeric("quantity", { precision: 18, scale: 6 }),
+    unitId: text("unit_id").references(() => unitTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    role: text("role").$type<TaskItemRole>().notNull().default("material"),
+    position: integer("position").notNull().default(0),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.itemId] }),
+    index("task_item_itemId_idx").on(table.itemId),
+    index("task_item_workspaceId_idx").on(table.workspaceId),
+    index("task_item_unitId_idx").on(table.unitId),
+    index("task_item_createdBy_idx").on(table.createdBy),
+    check(
+      "task_item_role_check",
+      sql`${table.role} in ('output', 'material', 'reference')`,
+    ),
+    check(
+      "task_item_quantity_check",
+      sql`${table.quantity} is null or ${table.quantity} > 0`,
+    ),
+  ],
+);
+
+export const ITEM_SUPERSESSION_MODES = [
+  "consume_first",
+  "prefer_new",
+  "stock_only",
+  "no_stock",
+] as const;
+export type ItemSupersessionMode = (typeof ITEM_SUPERSESSION_MODES)[number];
+
+// One supersession per predecessor: the old item gives way to the successor
+// from `effective_from`. Until Inventory and Production exist it only warns
+// on new use. Clearing it is an explicit delete, never a save without mode.
+export const itemSupersessionTable = pgTable(
+  "item_supersession",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    predecessorItemId: text("predecessor_item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Null only in no_stock mode (the item is simply discontinued).
+    successorItemId: text("successor_item_id").references(() => itemTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    mode: text("mode").$type<ItemSupersessionMode>().notNull(),
+    discontinuedOn: date("discontinued_on", { mode: "string" }),
+    effectiveFrom: date("effective_from", { mode: "string" }),
+    // Successor units per predecessor unit.
+    factor: numeric("factor", { precision: 24, scale: 12 })
+      .notNull()
+      .default("1"),
+    note: text("note"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("item_supersession_predecessor_unique").on(
+      table.predecessorItemId,
+    ),
+    index("item_supersession_workspaceId_idx").on(table.workspaceId),
+    index("item_supersession_successorItemId_idx").on(table.successorItemId),
+    index("item_supersession_createdBy_idx").on(table.createdBy),
+    check(
+      "item_supersession_mode_check",
+      sql`${table.mode} in ('consume_first', 'prefer_new', 'stock_only', 'no_stock')`,
+    ),
+    check(
+      "item_supersession_not_self_check",
+      sql`${table.successorItemId} is null or ${table.successorItemId} <> ${table.predecessorItemId}`,
+    ),
+    check("item_supersession_factor_check", sql`${table.factor} > 0`),
+    check(
+      "item_supersession_successor_check",
+      sql`${table.mode} = 'no_stock' or ${table.successorItemId} is not null`,
+    ),
+  ],
+);
+// ---- wave2-G: end ----
+
+// ---- wave2-M: start ----
+// The Items app's make methods (item-method/): how an item is made, as
+// numbered versions holding its BOM lines and its routing operations. Only a
+// draft is edited; activating one archives the active version and repoints
+// parent BOM lines (item-method/activate.ts). Every write goes through the
+// one lock (item-method/lock.ts). No cost or price lives on these rows; the
+// report-only roll-up snapshot (`item_cost_rollup`) is read behind cost:read.
+export const ITEM_METHOD_STATUSES = ["draft", "active", "archived"] as const;
+export type ItemMethodStatus = (typeof ITEM_METHOD_STATUSES)[number];
+
+// sub_assembly: made, with its own method (exploded); kit: made, its parts
+// issued straight into the parent; bought and stock follow the component.
+export const ITEM_METHOD_LINE_TYPES = [
+  "sub_assembly",
+  "kit",
+  "bought",
+  "stock",
+] as const;
+export type ItemMethodLineType = (typeof ITEM_METHOD_LINE_TYPES)[number];
+
+export const ITEM_OPERATION_TYPES = [
+  "process",
+  "assembly",
+  "inspection",
+] as const;
+export type ItemOperationType = (typeof ITEM_OPERATION_TYPES)[number];
+
+// The inspection answer types, plus a pick from a list.
+export const ITEM_OPERATION_STEP_KINDS = [
+  "pass_fail",
+  "number",
+  "text",
+  "photo",
+  "list",
+] as const;
+export type ItemOperationStepKind = (typeof ITEM_OPERATION_STEP_KINDS)[number];
+
+export const itemMethodTable = pgTable(
+  "item_method",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // 1, 2, 3 ... per item; never reused.
+    version: integer("version").notNull(),
+    status: text("status").$type<ItemMethodStatus>().notNull().default("draft"),
+    // Set while a change request owns this draft; frozen in its review.
+    changeId: text("change_id").references(() => changeRequestTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    note: text("note"),
+    activatedAt: timestamp("activated_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    activatedBy: text("activated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("item_method_item_version_unique").on(
+      table.itemId,
+      table.version,
+    ),
+    // One active version per item; the activation lock keeps it so.
+    uniqueIndex("item_method_one_active_unique")
+      .on(table.itemId)
+      .where(sql`${table.status} = 'active'`),
+    index("item_method_workspaceId_idx").on(table.workspaceId),
+    index("item_method_changeId_idx").on(table.changeId),
+    index("item_method_activatedBy_idx").on(table.activatedBy),
+    index("item_method_createdBy_idx").on(table.createdBy),
+    check(
+      "item_method_status_check",
+      sql`${table.status} in ('draft', 'active', 'archived')`,
+    ),
+    check("item_method_version_check", sql`${table.version} >= 1`),
+  ],
+);
+
+// The routing: ordered operations. Times are minutes: setup once per lot,
+// run per unit. A work center is a Maintenance work center or plain text.
+export const itemMethodOperationTable = pgTable(
+  "item_method_operation",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    methodId: text("method_id")
+      .notNull()
+      .references(() => itemMethodTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    name: text("name").notNull(),
+    type: text("type").$type<ItemOperationType>().notNull().default("process"),
+    // Restrict: a process or work center a routing uses is deactivated, not
+    // deleted (the delete paths answer 409). The checklist stays set null:
+    // it belongs to a project, and purging the project must not be blocked;
+    // deleteChecklist refuses one a routing uses.
+    processId: text("process_id").references(() => processTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    workCenterText: text("work_center_text"),
+    setupMinutes: numeric("setup_minutes", { precision: 12, scale: 3 })
+      .notNull()
+      .default("0"),
+    runMinutes: numeric("run_minutes", { precision: 12, scale: 4 })
+      .notNull()
+      .default("0"),
+    // Runs alongside the previous operation instead of after it.
+    parallel: boolean("parallel").notNull().default(false),
+    instruction: text("instruction"),
+    inspectionChecklistId: text("inspection_checklist_id").references(
+      () => inspectionChecklistTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("item_method_operation_method_position_idx").on(
+      table.methodId,
+      table.position,
+    ),
+    index("item_method_operation_workspaceId_idx").on(table.workspaceId),
+    index("item_method_operation_processId_idx").on(table.processId),
+    index("item_method_operation_workCenterId_idx").on(table.workCenterId),
+    index("item_method_operation_inspectionChecklistId_idx").on(
+      table.inspectionChecklistId,
+    ),
+    check(
+      "item_method_operation_type_check",
+      sql`${table.type} in ('process', 'assembly', 'inspection')`,
+    ),
+    check(
+      "item_method_operation_minutes_check",
+      sql`${table.setupMinutes} >= 0 and ${table.runMinutes} >= 0`,
+    ),
+  ],
+);
+
+// A BOM line. `parent_item_id` repeats the method's item so the database can
+// refuse a line that uses its own parent, and the loop walk can follow
+// parent -> component edges without a join.
+export const itemMethodLineTable = pgTable(
+  "item_method_line",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    methodId: text("method_id")
+      .notNull()
+      .references(() => itemMethodTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    parentItemId: text("parent_item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // An item used in a BOM can't be deleted.
+    componentItemId: text("component_item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    // The component's method version a made line explodes through; kept on
+    // its active version by every activation.
+    componentMethodId: text("component_method_id").references(
+      () => itemMethodTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    quantity: numeric("quantity", { precision: 18, scale: 6 }).notNull(),
+    unitId: text("unit_id")
+      .notNull()
+      .references(() => unitTable.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    // Component units per line unit; required when the line's unit is not
+    // the component's own unit (never converted silently).
+    conversionFactor: numeric("conversion_factor", {
+      precision: 24,
+      scale: 12,
+    }),
+    // Expected loss, added on top of the quantity in roll-ups and explodes.
+    scrapPercent: numeric("scrap_percent", { precision: 7, scale: 3 })
+      .notNull()
+      .default("0"),
+    position: integer("position").notNull().default(0),
+    lineType: text("line_type").$type<ItemMethodLineType>().notNull(),
+    // The operation it is consumed at (same method).
+    operationId: text("operation_id").references(
+      () => itemMethodOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    note: text("note"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("item_method_line_method_position_idx").on(
+      table.methodId,
+      table.position,
+    ),
+    // Where-used and the activation repoint.
+    index("item_method_line_componentItemId_idx").on(table.componentItemId),
+    index("item_method_line_parentItemId_idx").on(table.parentItemId),
+    index("item_method_line_componentMethodId_idx").on(table.componentMethodId),
+    index("item_method_line_operationId_idx").on(table.operationId),
+    index("item_method_line_unitId_idx").on(table.unitId),
+    index("item_method_line_workspaceId_idx").on(table.workspaceId),
+    check(
+      "item_method_line_not_parent_check",
+      sql`${table.componentItemId} <> ${table.parentItemId}`,
+    ),
+    check("item_method_line_quantity_check", sql`${table.quantity} > 0`),
+    check(
+      "item_method_line_factor_check",
+      sql`${table.conversionFactor} is null or ${table.conversionFactor} > 0`,
+    ),
+    check(
+      "item_method_line_scrap_check",
+      sql`${table.scrapPercent} >= 0 and ${table.scrapPercent} < 100`,
+    ),
+    check(
+      "item_method_line_type_check",
+      sql`${table.lineType} in ('sub_assembly', 'kit', 'bought', 'stock')`,
+    ),
+  ],
+);
+
+// Typed steps of an operation (2+): what the operator records.
+export const itemOperationStepTable = pgTable(
+  "item_operation_step",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    operationId: text("operation_id")
+      .notNull()
+      .references(() => itemMethodOperationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    kind: text("kind").$type<ItemOperationStepKind>().notNull(),
+    label: text("label").notNull(),
+    help: text("help"),
+    required: boolean("required").notNull().default(false),
+    // number: the accepted range (inclusive) and its unit.
+    min: numeric("min", { precision: 18, scale: 6 }),
+    max: numeric("max", { precision: 18, scale: 6 }),
+    unit: text("unit"),
+    // list: the choices.
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("item_operation_step_operation_position_idx").on(
+      table.operationId,
+      table.position,
+    ),
+    index("item_operation_step_workspaceId_idx").on(table.workspaceId),
+    check(
+      "item_operation_step_kind_check",
+      sql`${table.kind} in ('pass_fail', 'number', 'text', 'photo', 'list')`,
+    ),
+    check(
+      "item_operation_step_range_check",
+      sql`${table.min} is null or ${table.max} is null or ${table.min} <= ${table.max}`,
+    ),
+  ],
+);
+
+// Tools an operation needs (2+): a tool item and how many.
+export const itemOperationToolTable = pgTable(
+  "item_operation_tool",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    operationId: text("operation_id")
+      .notNull()
+      .references(() => itemMethodOperationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    toolItemId: text("tool_item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    quantity: numeric("quantity", { precision: 18, scale: 6 })
+      .notNull()
+      .default("1"),
+    note: text("note"),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("item_operation_tool_operation_tool_unique").on(
+      table.operationId,
+      table.toolItemId,
+    ),
+    index("item_operation_tool_toolItemId_idx").on(table.toolItemId),
+    index("item_operation_tool_workspaceId_idx").on(table.workspaceId),
+    check("item_operation_tool_quantity_check", sql`${table.quantity} > 0`),
+  ],
+);
+
+// Process parameters of an operation (2+): speeds, feeds, temperatures.
+export const itemOperationParameterTable = pgTable(
+  "item_operation_parameter",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    operationId: text("operation_id")
+      .notNull()
+      .references(() => itemMethodOperationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+    unit: text("unit"),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("item_operation_parameter_operation_key_unique").on(
+      table.operationId,
+      sql`lower(${table.key})`,
+    ),
+    index("item_operation_parameter_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+// One BOM cost roll-up run (2+): a report-only snapshot per unit, in minor
+// units of the costing currency. Nothing writes an item cost from it. Read
+// only with cost:read; never in events, sockets, webhooks or MCP.
+export const itemCostRollupTable = pgTable(
+  "item_cost_rollup",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    methodId: text("method_id").references(() => itemMethodTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    methodVersion: integer("method_version").notNull(),
+    // The lot the setup time is spread over.
+    lotSize: numeric("lot_size", { precision: 18, scale: 6 }).notNull(),
+    currency: text("currency").notNull(),
+    // The day whose rates were used (YYYY-MM-DD).
+    rateDate: date("rate_date", { mode: "string" }).notNull(),
+    materialMinor: numeric("material_minor", {
+      precision: 20,
+      scale: 4,
+    }).notNull(),
+    labourMinor: numeric("labour_minor", { precision: 20, scale: 4 }).notNull(),
+    machineMinor: numeric("machine_minor", {
+      precision: 20,
+      scale: 4,
+    }).notNull(),
+    overheadMinor: numeric("overhead_minor", {
+      precision: 20,
+      scale: 4,
+    }).notNull(),
+    totalMinor: numeric("total_minor", { precision: 20, scale: 4 }).notNull(),
+    // Per-node breakdown, the rates used, assumed component costs and what
+    // was missing. Shape: item-method/rollup.ts (RollupDetail).
+    detail: jsonb("detail").$type<Record<string, unknown>>().notNull(),
+    ranBy: text("ran_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    ranAt: timestamp("ran_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("item_cost_rollup_item_ranAt_idx").on(table.itemId, table.ranAt),
+    index("item_cost_rollup_workspaceId_idx").on(table.workspaceId),
+    index("item_cost_rollup_methodId_idx").on(table.methodId),
+    index("item_cost_rollup_ranBy_idx").on(table.ranBy),
+    check("item_cost_rollup_lot_check", sql`${table.lotSize} > 0`),
+  ],
+);
+// ---- wave2-M: end ----
+
+// ---- wave2-K: start ----
+// Sample data a module loaded on request ("Load sample data" on the
+// module's intro card), one row per record it created, so "Remove sample
+// data" deletes exactly those and nothing a person made. A row with
+// record_type "load" (record_id = the app key) marks a load in progress or
+// done; the unique index makes a second, concurrent load fail fast.
+export const moduleSampleRecordTable = pgTable(
+  "module_sample_record",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    appKey: text("app_key").notNull(),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("module_sample_record_unique_idx").on(
+      table.workspaceId,
+      table.appKey,
+      table.recordType,
+      table.recordId,
+    ),
+    index("module_sample_record_createdBy_idx").on(table.createdBy),
+  ],
+);
+// ---- wave2-K: end ----
+
+// ---- wave2-L: start ----
+// Workspace restores (workspace-backup/restore/): one row per upload of a
+// backup archive, a dry run (reads and reports, writes nothing) or a restore
+// into a NEW workspace. The run goes on in the process that received the
+// upload; the row carries its progress and report, and the sweep fails a run
+// whose heartbeat stopped. Never holds the archive or any of its content.
+export const workspaceRestoreTable = pgTable(
+  "workspace_restore",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    dryRun: boolean("dry_run").notNull().default(true),
+    status: text("status")
+      .$type<"running" | "completed" | "failed">()
+      .notNull()
+      .default("running"),
+    // The uploaded file's name, as the browser sent it.
+    source: text("source").notNull().default(""),
+    // The new workspace's name (restores only).
+    workspaceName: text("workspace_name"),
+    // reading | checking | restoring | files | finishing
+    phase: text("phase").notNull().default("reading"),
+    done: integer("done").notNull().default(0),
+    total: integer("total"),
+    report: jsonb("report").$type<Record<string, unknown>>(),
+    // A safe, user-facing reason; never raw exception text.
+    error: text("error"),
+    // The workspace a completed restore created. Null for dry runs, failed
+    // runs, and once that workspace is deleted.
+    workspaceId: text("workspace_id").references(() => workspaceTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    heartbeatAt: timestamp("heartbeat_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    completedAt: timestamp("completed_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+  },
+  (table) => [
+    index("workspace_restore_requester_idx").on(
+      table.requestedBy,
+      table.createdAt.desc(),
+    ),
+    index("workspace_restore_running_idx")
+      .on(table.heartbeatAt)
+      .where(sql`${table.status} = 'running'`),
+    index("workspace_restore_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+// Workspace automation rules (workspace-rule/, owner decision D9): rules of
+// the whole workspace that react to module records (an NCR raised or closed,
+// an inspection failed, a maintenance order down or completed, an item
+// method activated, a change request released). Project rules
+// (automation_rule) are separate and unchanged. trigger and actions are
+// validated JSON (workspace-rule/vocabulary.ts); trigger_type mirrors
+// trigger.type so the engine finds a workspace's rules with one indexed read.
+export const workspaceAutomationRuleTable = pgTable(
+  "workspace_automation_rule",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    triggerType: text("trigger_type").notNull(),
+    trigger: jsonb("trigger").$type<Record<string, unknown>>().notNull(),
+    actions: jsonb("actions").$type<Record<string, unknown>[]>().notNull(),
+    // Who last saved the rule: the person every run's rights are checked for.
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    runCount: integer("run_count").notNull().default(0),
+    failureCount: integer("failure_count").notNull().default(0),
+    lastRunAt: timestamp("last_run_at", { mode: "date", withTimezone: true }),
+    lastOutcome: text("last_outcome"),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("workspace_automation_rule_trigger_idx").on(
+      table.workspaceId,
+      table.enabled,
+      table.triggerType,
+    ),
+    index("workspace_automation_rule_createdBy_idx").on(table.createdBy),
+    index("workspace_automation_rule_updatedBy_idx").on(table.updatedBy),
+  ],
+);
+
+// One workspace rule run: a rule whose trigger matched a record, or a run
+// the guards skipped. Kept for WORKSPACE_RULE_RUN_RETENTION_DAYS. Holds the
+// record's type and id only, never its fields.
+export const workspaceAutomationRunTable = pgTable(
+  "workspace_automation_run",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    ruleId: text("rule_id")
+      .notNull()
+      .references(() => workspaceAutomationRuleTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    triggerType: text("trigger_type").notNull(),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    outcome: text("outcome")
+      .$type<"success" | "partial" | "failed" | "skipped">()
+      .notNull(),
+    // A stable code (RECORD_HIDDEN, NO_RULE_OWNER, LOOP_DEPTH, ...).
+    error: text("error"),
+    actions: jsonb("actions").$type<Record<string, unknown>[]>(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("workspace_automation_run_rule_idx").on(
+      table.ruleId,
+      table.createdAt.desc(),
+    ),
+    index("workspace_automation_run_workspace_idx").on(
+      table.workspaceId,
+      table.createdAt.desc(),
+    ),
+    index("workspace_automation_run_created_idx").on(table.createdAt),
+  ],
+);
+// ---- wave2-L: end ----
+
+// ---- wave2-I: start ----
+// Approval policies: "records of type X (at or above amount Y) need approval
+// by these people or roles". A policy only picks approvers; the approval
+// itself is the record task's ordinary approval request (task-approval), so
+// tasks and app records share one engine. No row means no approval needed.
+export const approvalPolicyTable = pgTable(
+  "approval_policy",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // An app record type with approvals, for example change_request.
+    recordType: text("record_type").notNull(),
+    name: text("name").notNull(),
+    // The lowest record total the policy covers, in `currency`; null covers
+    // every record of the type (and records without a total).
+    minAmount: numeric("min_amount", { precision: 18, scale: 4 }),
+    currency: text("currency"),
+    approverUserIds: jsonb("approver_user_ids")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // Role names (built-in or custom): every member holding one is asked.
+    approverRoles: jsonb("approver_roles")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // Approvals needed; null means every approver.
+    requiredCount: integer("required_count"),
+    ordered: boolean("ordered").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("approval_policy_workspace_type_idx").on(
+      table.workspaceId,
+      table.recordType,
+    ),
+    index("approval_policy_createdBy_idx").on(table.createdBy),
+    index("approval_policy_updatedBy_idx").on(table.updatedBy),
+    check(
+      "approval_policy_required_count_check",
+      sql`${table.requiredCount} is null or ${table.requiredCount} >= 1`,
+    ),
+    check(
+      "approval_policy_min_amount_check",
+      sql`${table.minAmount} is null or ${table.minAmount} >= 0`,
+    ),
+  ],
+);
+// ---- wave2-I: end ----
+
+// ---- wave2-H: start ----
+// Files on app records (items first): a workspace-level link table, because
+// `asset.project_id` is NOT NULL and records belong to no project. Bytes go
+// through the storage service like task attachments (presign, finalize,
+// sweep). `kind` is file | thumbnail | pdf. Rows go with their record
+// (removeRecordData queues the objects for the upload sweep) or workspace.
+export const recordAttachmentTable = pgTable(
+  "record_attachment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    objectKey: text("object_key").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: bigint("size", { mode: "number" }).notNull(),
+    kind: text("kind").notNull().default("file"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // Not unique: a new item revision shares the objects of the 3D models it
+    // starts with. Bytes go when the last row naming them does.
+    index("record_attachment_object_key_idx").on(table.objectKey),
+    index("record_attachment_record_idx").on(
+      table.workspaceId,
+      table.recordType,
+      table.recordId,
+      table.createdAt,
+    ),
+    index("record_attachment_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("record_attachment_created_by_idx").on(table.createdBy),
+    check("record_attachment_size_positive", sql`${table.size} > 0`),
+    check(
+      "record_attachment_kind",
+      sql`${table.kind} in ('file', 'thumbnail', 'pdf')`,
+    ),
+  ],
+);
+
+// Engineering metadata of a record file (2+): its role, the revision label
+// printed on it, the released flag (a released file can't be deleted until
+// it is unreleased) and restriction groups. The groups are workspace role
+// names; empty means everyone with the record's permission. Owners always
+// pass, so nobody locks a workspace out of its own files.
+export const itemFileMetaTable = pgTable(
+  "item_file_meta",
+  {
+    fileId: text("file_id")
+      .primaryKey()
+      .references(() => recordAttachmentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // drawing | model | spec | certificate | other
+    role: text("role").notNull().default("other"),
+    revisionLabel: text("revision_label"),
+    released: boolean("released").notNull().default(false),
+    releasedAt: timestamp("released_at", { mode: "date", withTimezone: true }),
+    releasedBy: text("released_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    readRoles: text("read_roles").array().notNull().default(sql`'{}'::text[]`),
+    writeRoles: text("write_roles")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("item_file_meta_workspace_idx").on(table.workspaceId),
+    index("item_file_meta_released_by_idx").on(table.releasedBy),
+    index("item_file_meta_updated_by_idx").on(table.updatedBy),
+    check(
+      "item_file_meta_role",
+      sql`${table.role} in ('drawing', 'model', 'spec', 'certificate', 'other')`,
+    ),
+  ],
+);
+
+// ---- wave3-P: start ----
+// The web model of a 3D or CAD record file: what the server made of it (a
+// compact GLB, a picture, its size) and how far that got. Rebuildable from
+// the file, so backups leave it out. One row per file, gone with the file;
+// `facts` is RecordModelFacts (model-conversion/types.ts).
+export const recordFileModelTable = pgTable(
+  "record_file_model",
+  {
+    fileId: text("file_id")
+      .primaryKey()
+      .references(() => recordAttachmentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // queued | running | ready | failed
+    status: text("status").notNull().default("queued"),
+    // Why it failed: a ModelFailure code, never server detail.
+    reason: text("reason"),
+    attempts: integer("attempts").notNull().default(0),
+    // The claim of the instance running it, held until `lockedUntil`.
+    runId: text("run_id"),
+    lockedUntil: timestamp("locked_until", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    requestedAt: timestamp("requested_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    finishedAt: timestamp("finished_at", { mode: "date", withTimezone: true }),
+    // Null on a ready file that is a web model already (glTF).
+    webKey: text("web_key"),
+    webSize: bigint("web_size", { mode: "number" }),
+    posterKey: text("poster_key"),
+    facts: jsonb("facts").$type<RecordModelFacts>(),
+  },
+  (table) => [
+    index("record_file_model_queue_idx")
+      .on(table.requestedAt)
+      .where(sql`${table.status} in ('queued', 'running')`),
+    index("record_file_model_workspace_idx").on(table.workspaceId),
+    // The upload sweep looks stored files up by key.
+    index("record_file_model_web_key_idx")
+      .on(table.webKey)
+      .where(sql`${table.webKey} is not null`),
+    index("record_file_model_poster_key_idx")
+      .on(table.posterKey)
+      .where(sql`${table.posterKey} is not null`),
+    check(
+      "record_file_model_status",
+      sql`${table.status} in ('queued', 'running', 'ready', 'failed')`,
+    ),
+  ],
+);
+// ---- wave3-P: end ----
+
+// Custom fields on app records (2+), per workspace and record type. The type
+// is fixed once created; `options` holds the choices of list types.
+export const recordFieldDefinitionTable = pgTable(
+  "record_field_definition",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    // text | number | date | dropdown | boolean | multi_select | url
+    type: text("type").notNull(),
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    required: boolean("required").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("record_field_definition_key_idx").on(
+      table.workspaceId,
+      table.recordType,
+      table.key,
+    ),
+    index("record_field_definition_created_by_idx").on(table.createdBy),
+    check(
+      "record_field_definition_type",
+      sql`${table.type} in ('text', 'number', 'date', 'dropdown', 'boolean', 'multi_select', 'url')`,
+    ),
+  ],
+);
+
+// One value per record and field, stored as text like task custom fields
+// (list types as a JSON array). No row means no value.
+export const recordFieldValueTable = pgTable(
+  "record_field_value",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    definitionId: text("definition_id")
+      .notNull()
+      .references(() => recordFieldDefinitionTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    value: text("value").notNull(),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.recordType, table.recordId, table.definitionId],
+    }),
+    index("record_field_value_definition_idx").on(table.definitionId),
+    index("record_field_value_workspace_idx").on(table.workspaceId),
+    index("record_field_value_updated_by_idx").on(table.updatedBy),
+  ],
+);
+
+// Free tags on app records (2+); the workspace's tags of a type are the
+// suggestions. Case-insensitively unique per record.
+export const recordTagTable = pgTable(
+  "record_tag",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    name: text("name").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("record_tag_record_name_idx").on(
+      table.recordType,
+      table.recordId,
+      sql`lower(${table.name})`,
+    ),
+    index("record_tag_workspace_type_idx").on(
+      table.workspaceId,
+      table.recordType,
+    ),
+    index("record_tag_created_by_idx").on(table.createdBy),
+  ],
+);
+
+// Comments on app records (2+), oldest first. Its own small table: the
+// comment-thread tables are anchored to pages and whiteboards by foreign
+// keys and a one-target check, which a record (no foreign key) can't join.
+export const recordCommentTable = pgTable(
+  "record_comment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    editedAt: timestamp("edited_at", { mode: "date", withTimezone: true }),
+  },
+  (table) => [
+    index("record_comment_record_idx").on(
+      table.workspaceId,
+      table.recordType,
+      table.recordId,
+      table.createdAt,
+    ),
+    index("record_comment_user_idx").on(table.userId),
+  ],
+);
+// ---- wave2-H: end ----

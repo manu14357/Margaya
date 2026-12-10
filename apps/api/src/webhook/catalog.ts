@@ -22,6 +22,9 @@ export const WEBHOOK_FAMILIES = [
   "view",
   "intake",
   "estimate",
+  "inspection",
+  "quality",
+  "change_request",
 ] as const;
 export type WebhookFamily = (typeof WEBHOOK_FAMILIES)[number];
 
@@ -236,6 +239,95 @@ function cycleOf(p: Payload, prefix: "old" | "new") {
   return id ? { id, name: value(p, `${prefix}CycleName`) } : null;
 }
 
+// Inspections and the Quality app.
+function inspectionData(p: Payload) {
+  return {
+    id: value(p, "runId"),
+    projectId: value(p, "projectId"),
+    taskId: value(p, "taskId"),
+    checklistName: value(p, "checklistName"),
+    outcome: value(p, "outcome"),
+    score: value(p, "score"),
+    failedCount: value(p, "failedCount"),
+  };
+}
+
+function inspectionSource(spec: Partial<SourceSpec> = {}) {
+  return source({
+    entityId: (p) => str(p, "runId"),
+    locate: onTask,
+    payloadData: inspectionData,
+    privacy: ["triage"],
+    ...spec,
+  });
+}
+
+function issueData(p: Payload) {
+  return {
+    id: value(p, "issueId"),
+    number: value(p, "number"),
+    projectId: value(p, "projectId"),
+    taskId: value(p, "taskId"),
+  };
+}
+
+/**
+ * An NCR lives with its task: the delivery's project is the task's current
+ * one (not a copy in the payload), and the task-event privacy rules apply,
+ * so nothing fans out while the task waits in intake.
+ */
+function issueSource(spec: Partial<SourceSpec> = {}) {
+  return source({
+    entityId: (p) => str(p, "issueId"),
+    locate: (p) => ({
+      workspaceId: str(p, "workspaceId"),
+      taskId: str(p, "taskId"),
+    }),
+    payloadData: issueData,
+    privacy: ["triage"],
+    ...spec,
+  });
+}
+
+// ---- wave2-J: start ----
+/**
+ * A change request lives with its task: the delivery's project is the
+ * task's current one. Data comes from the event: ids, the number and
+ * stages; never the reason or anything about costs.
+ */
+function changeRequestSource(spec: Partial<SourceSpec> = {}) {
+  return source({
+    entityId: (p) => str(p, "changeRequestId"),
+    locate: (p) => ({
+      workspaceId: str(p, "workspaceId"),
+      taskId: str(p, "taskId"),
+    }),
+    payloadData: (p) => ({
+      id: value(p, "changeRequestId"),
+      number: value(p, "number"),
+      projectId: value(p, "projectId"),
+      taskId: value(p, "taskId"),
+    }),
+    ...spec,
+  });
+}
+// ---- wave2-J: end ----
+
+function gaugeSource(spec: Partial<SourceSpec> = {}) {
+  return source({
+    entityId: (p) => str(p, "registerItemId"),
+    locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+    payloadData: (p) => ({
+      id: value(p, "registerItemId"),
+      number: value(p, "gaugeNumber"),
+      result: value(p, "result"),
+      calibrationRecordId: value(p, "recordId"),
+      taskId: value(p, "taskId"),
+    }),
+    ...spec,
+  });
+}
+
 // --- the catalog --------------------------------------------------------------
 
 type EntryInput = {
@@ -244,6 +336,31 @@ type EntryInput = {
 };
 
 const ENTRIES: Record<string, EntryInput> = {
+  // ---- wave2-J: start ----
+  // Engineering change requests (Items app).
+  "change_request.created": {
+    entity: "change_request",
+    sources: { "change_request.created": changeRequestSource() },
+  },
+  "change_request.stage_changed": {
+    entity: "change_request",
+    sources: {
+      "change_request.stage_changed": changeRequestSource({
+        changes: (p) => ({
+          stage: { from: value(p, "from"), to: value(p, "to") },
+        }),
+      }),
+    },
+  },
+  "change_request.released": {
+    entity: "change_request",
+    sources: { "change_request.released": changeRequestSource() },
+  },
+  "change_request.deleted": {
+    entity: "change_request",
+    sources: { "change_request.deleted": changeRequestSource() },
+  },
+  // ---- wave2-J: end ----
   // Projects
   "project.created": {
     entity: "project",
@@ -1060,6 +1177,108 @@ const ENTRIES: Record<string, EntryInput> = {
       }),
     },
   },
+
+  // Inspections. Data comes from the event: the run's outcome and figures,
+  // never answers, notes, photos or amendment reasons.
+  "inspection.completed": {
+    entity: "inspection_run",
+    sources: { "inspection.completed": inspectionSource() },
+  },
+  "inspection.amended": {
+    entity: "inspection_run",
+    sources: {
+      "inspection.amended": inspectionSource({
+        payloadData: (p) => ({
+          ...inspectionData(p),
+          itemId: value(p, "itemId"),
+          itemLabel: value(p, "itemLabel"),
+        }),
+      }),
+    },
+  },
+  "inspection.failed": {
+    entity: "inspection_run",
+    sources: {
+      "inspection.failed": inspectionSource({
+        payloadData: (p) => ({
+          ...inspectionData(p),
+          checklistId: value(p, "checklistId"),
+          criticalFailed: value(p, "criticalFailed"),
+          amended: p.amended === true,
+        }),
+      }),
+    },
+  },
+
+  // Quality: NCRs and gauges. Data comes from the event: ids, numbers and
+  // decided values; changed fields are listed by name only.
+  "quality.issue_created": {
+    entity: "quality_issue",
+    sources: {
+      "quality.issue_created": issueSource({
+        payloadData: (p) => ({
+          ...issueData(p),
+          severity: value(p, "severity"),
+          source: value(p, "source"),
+          inspectionRunId: value(p, "inspectionRunId"),
+        }),
+      }),
+    },
+  },
+  "quality.issue_updated": {
+    entity: "quality_issue",
+    sources: {
+      "quality.issue_updated": issueSource({
+        changes: (p) => namesOnly(p, "changed"),
+      }),
+    },
+  },
+  "quality.issue_closed": {
+    entity: "quality_issue",
+    sources: { "quality.issue_closed": issueSource() },
+  },
+  "quality.issue_reopened": {
+    entity: "quality_issue",
+    sources: { "quality.issue_reopened": issueSource() },
+  },
+  "quality.issue_deleted": {
+    entity: "quality_issue",
+    sources: { "quality.issue_deleted": issueSource() },
+  },
+  "quality.disposition_set": {
+    entity: "quality_issue",
+    sources: {
+      "quality.disposition_set": issueSource({
+        payloadData: (p) => ({ ...issueData(p), lineId: value(p, "lineId") }),
+        changes: (p) => ({
+          disposition: oldNew(p, "previousDisposition", "disposition"),
+        }),
+      }),
+    },
+  },
+  "quality.calibration_recorded": {
+    entity: "gauge",
+    sources: { "quality.calibration_recorded": gaugeSource() },
+  },
+  "quality.gauge_failed": {
+    entity: "gauge",
+    sources: { "quality.gauge_failed": gaugeSource() },
+  },
+  "quality.gauge_due": {
+    entity: "gauge",
+    sources: {
+      "quality.gauge_due": gaugeSource({
+        actor: noActor,
+        payloadData: (p) => ({
+          id: value(p, "registerItemId"),
+          number: value(p, "gaugeNumber"),
+          dueAt: value(p, "dueAt"),
+          overdue: p.overdue === true,
+          taskId: value(p, "taskId"),
+        }),
+      }),
+    },
+  },
 };
 
 /**
@@ -1169,10 +1388,6 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "inspection.changed": "UI refresh hint for inspection runs",
   "inspection.checklists_changed":
     "UI refresh hint for a project's inspection checklists",
-  "inspection.completed":
-    "inspection results stay inside the workspace; not yet a public event",
-  "inspection.amended":
-    "inspection corrections stay inside the workspace; not yet a public event",
   "inspection.follow_up_created":
     "the follow-up task has its own task.created event",
   "project.wallboards_updated": "wallboard settings; recorded in the audit log",
@@ -1206,6 +1421,106 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "instance.settings_updated": "instance-level, not a workspace event",
   "instance.admin_added": "instance-level, not a workspace event",
   "instance.admin_removed": "instance-level, not a workspace event",
+  "quality.issue_types_changed": "Quality app configuration",
+  "quality.settings_changed":
+    "Quality app configuration; recorded in the audit log",
+  "quality.gauge_changed": "UI refresh hint for the gauge list",
+  // ---- wave2-J: start ----
+  "change_request.updated":
+    "change request category or reason edits; the record history keeps them",
+  "change_request.items_changed":
+    "affected items of a change request; its release carries the outcome",
+  "change_request.categories_changed": "Items app configuration",
+  // ---- wave2-J: end ----
+  // The Items app's item master and make methods stay internal until their
+  // public webhook events are designed, like the Maintenance app's. Their
+  // payloads carry ids, numbers and changed field names, never costs.
+  "item.created": "Items app; not public yet",
+  "item.updated": "Items app; not public yet",
+  "item.deleted": "Items app; not public yet",
+  "item.revision_created": "Items app; not public yet",
+  "item.status_changed": "Items app; not public yet",
+  "item.imported": "Items app CSV import; not public yet",
+  "item.task_items_changed": "item links on tasks; not public yet",
+  "item.categories_changed": "Items app configuration",
+  "item.settings_changed": "Items app configuration",
+  "item_method.updated": "Items app make methods; not public yet",
+  "item_method.activated": "Items app make methods; not public yet",
+  // Approval policies are workspace configuration.
+  "approval_policy.created":
+    "approval policy configuration; recorded in the audit log",
+  "approval_policy.updated":
+    "approval policy configuration; recorded in the audit log",
+  "approval_policy.deleted":
+    "approval policy configuration; recorded in the audit log",
+  // The Maintenance app's events stay internal until its public
+  // webhook events are designed.
+  "maintenance.work_center_created": "Maintenance app; not public yet",
+  "maintenance.work_center_updated": "Maintenance app; not public yet",
+  "maintenance.work_center_deleted": "Maintenance app; not public yet",
+  "maintenance.work_centers_imported": "Maintenance app; not public yet",
+  "maintenance.work_center_down": "Maintenance app; not public yet",
+  "maintenance.work_center_up": "Maintenance app; not public yet",
+  "maintenance.process_changed": "Maintenance app; not public yet",
+  "maintenance.failure_modes_changed": "Maintenance app; not public yet",
+  "maintenance.settings_updated": "Maintenance app; not public yet",
+  "maintenance.order_created": "Maintenance app; not public yet",
+  "maintenance.order_updated": "Maintenance app; not public yet",
+  "maintenance.order_deleted": "Maintenance app; not public yet",
+  "maintenance.order_status_changed": "Maintenance app; not public yet",
+  "maintenance.order_completed": "Maintenance app; not public yet",
+  "maintenance.plan_changed": "Maintenance app; not public yet",
+  // Platform frame: app switches, sites, units and numbering are workspace
+  // settings, recorded in the audit log.
+  "workspace.app_enabled": "workspace app switch; recorded in the audit log",
+  "workspace.app_disabled": "workspace app switch; recorded in the audit log",
+  "workspace.app_settings_updated":
+    "workspace app settings; recorded in the audit log",
+  "site.created": "workspace sites; recorded in the audit log",
+  "site.updated": "workspace sites; recorded in the audit log",
+  "site.archived": "workspace sites; recorded in the audit log",
+  "site.unarchived": "workspace sites; recorded in the audit log",
+  "site.deleted": "workspace sites; recorded in the audit log",
+  "unit.changed": "workspace units of measure; recorded in the audit log",
+  "numbering.sequence_updated":
+    "record numbering settings; recorded in the audit log",
+  "record.task_linked": "app record links; not public yet",
+  "record.task_unlinked": "app record links; not public yet",
+  "record.list_exported": "export of an app list; recorded in the audit log",
+  // wave2-H: record files, fields, tags and comments (ids only).
+  "record.file_added": "record files; not public yet",
+  "record.file_removed": "record files; not public yet",
+  "record.file_updated": "record file metadata; not public yet",
+  "record.file_model_changed": "web model of a record file; not public yet",
+  "record.fields_updated": "record custom field values; not public yet",
+  "record.fields_changed": "record custom field settings; not public yet",
+  "record.tags_updated": "record tags; not public yet",
+  "record.comment_added": "record comments; not public yet",
+  "record.comment_updated": "record comments; not public yet",
+  "record.comment_deleted": "record comments; not public yet",
+  // Costing: costs are private to cost readers, so none of them leave
+  // Margaya through webhooks.
+  "costing.settings_updated":
+    "costing settings; private, recorded in the audit log",
+  "costing.rate_changed": "cost rates; private, recorded in the audit log",
+  "costing.cost_entry_created": "cost ledger; private",
+  "costing.cost_entry_reversed": "cost ledger; private",
+  "costing.budget_updated": "project budgets; private",
+  "costing.exported": "cost export; private, recorded in the audit log",
+  // Expense claims (costing/expenses.ts publishes them through a variable).
+  "costing.expense_submitted": "expense claims; private",
+  "costing.expense_withdrawn": "expense claims; private",
+  "costing.expense_approved":
+    "expense claims; private, recorded in the audit log",
+  "costing.expense_rejected":
+    "expense claims; private, recorded in the audit log",
+  "costing.expense_voided":
+    "expense claims; private, recorded in the audit log",
+  "project.held": "project hold; not public yet, recorded in the audit log",
+  "project.resumed": "project hold; not public yet, recorded in the audit log",
+  // A module's sample data (module-help/): admin setup, audited.
+  "module.sample_data_loaded": "module sample data; recorded in the audit log",
+  "module.sample_data_removed": "module sample data; recorded in the audit log",
 };
 
 function familyOf(name: string): WebhookFamily {

@@ -17,8 +17,10 @@ import { sweepAbandonedImportUploads } from "../import-run/upload";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
 import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
+import { runMaintenancePlans } from "../maintenance/plans";
 import { deleteExpiredStates } from "../mcp/oauth-store";
 import { runMcpOauthCleanup } from "../mcp/tokens";
+import { enableModelRunner, maintainModels } from "../model-conversion/runner";
 import { sendNotificationDigests } from "../notification-email/digest-job";
 import { flushNotificationEmails } from "../notification-email/flush";
 import { releaseHeldDeliveries } from "../notification-preferences/quiet-release";
@@ -26,6 +28,7 @@ import { jobFinished, jobStarted, registerJob } from "../observability/jobs";
 import { runCycleRollover } from "../project-automation/cycle-rollover";
 import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
+import { runGaugeDueAlerts } from "../quality/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
 import { sweepAbandonedUploads } from "../storage/upload-sweep";
@@ -35,7 +38,10 @@ import { runTaskRecurrence } from "../task-recurrence/job";
 import { runTrashPurge } from "../trash/purge-job";
 import { sweepWebhookDeliveries } from "../webhook/dispatch/dispatcher";
 import { runWebhookRetention } from "../webhook/retention";
+// wave2-L: interrupted restores and old workspace rule runs.
+import { sweepWorkspaceRestores } from "../workspace-backup/restore/runs";
 import { runWorkspaceDeletionPurge } from "../workspace-deletion/purge-job";
+import { sweepWorkspaceRuleRuns } from "../workspace-rule/engine";
 import { checkDueDateReminders } from "./due-date-reminders";
 import { resurfaceSnoozedNotifications } from "./notification-unsnooze";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
@@ -101,6 +107,16 @@ export function initializeScheduler(): void {
     new Cron(
       "* * * * *",
       withCheckIn("agent-runs", () => maintainAgentRuns()),
+    ),
+  );
+  // Web models of 3D and CAD files (model-conversion/runner.ts): uploads
+  // start converting at once from now on; every minute, files a crash left
+  // behind are queued again. Safe on every instance (row locks).
+  enableModelRunner();
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("model-conversion", () => maintainModels()),
     ),
   );
   // Agent schedules (cron in a time zone): due ones queue a run. Safe on
@@ -224,6 +240,24 @@ export function initializeScheduler(): void {
       withCheckIn("task-recurrence", () => runTaskRecurrence()),
     ),
   );
+  // Preventive maintenance orders due within their lead days. A
+  // lease keeps it to one instance; the (plan, occurrence) key refuses a
+  // second order for the same day anyway.
+  jobs.push(
+    new Cron(
+      "11,26,41,56 * * * *",
+      withCheckIn("maintenance-plans", () => runMaintenancePlans()),
+    ),
+  );
+  // Gauges entering their due-soon window get one calibration task
+  // each. Leader-only through its job lease; a claimed gauge is not alerted
+  // twice for the same due date.
+  jobs.push(
+    new Cron(
+      "17 * * * *",
+      withCheckIn("quality-gauge-due", () => runGaugeDueAlerts()),
+    ),
+  );
   // Requeues exports a crash left behind and starts queued ones on this
   // instance too; safe on every instance (row locks, no lease needed).
   jobs.push(
@@ -246,6 +280,18 @@ export function initializeScheduler(): void {
       withCheckIn("import-run-sweep", async () => {
         await sweepAbandonedImportUploads();
         return sweepImportRuns();
+      }),
+    ),
+  );
+  // wave2-L: fails restores whose instance stopped mid-run, removes old
+  // restore rows and workspace rule runs past their retention. Row updates
+  // and deletes only; safe on every instance.
+  jobs.push(
+    new Cron(
+      "*/5 * * * *",
+      withCheckIn("workspace-restore-sweep", async () => {
+        await sweepWorkspaceRestores();
+        await sweepWorkspaceRuleRuns();
       }),
     ),
   );

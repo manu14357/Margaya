@@ -11,10 +11,14 @@ import {
 import { encodeScope } from "../../apps/api/src/api-key/scope";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  itemTable,
   pageTemplateTable,
+  unitTable,
   workspaceAiSettingTable,
+  workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { MCP_READ_ONLY_PERMISSIONS } from "../../apps/api/src/mcp/scopes";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { createApiKey } from "./helpers/api-keys";
 import { resetTestDatabase } from "./helpers/database";
@@ -133,6 +137,70 @@ describe("scoped API keys", () => {
       .from(schema.projectTable)
       .where(eq(schema.projectTable.id, s.allowed.id));
     expect(stillOne?.name).toBe("Allowed");
+  });
+
+  it("lets a read-only key read items, never costs, and refuses item writes", async () => {
+    const s = await seed();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspace.id,
+      appKey: "items",
+      enabled: true,
+      enabledBy: s.user.id,
+    });
+    const [unit] = await db
+      .insert(unitTable)
+      .values({
+        workspaceId: s.workspace.id,
+        code: "ea",
+        name: "Each",
+        dimension: "count",
+      })
+      .returning();
+    if (!unit) throw new Error("no unit");
+    const [item] = await db
+      .insert(itemTable)
+      .values({
+        workspaceId: s.workspace.id,
+        number: "IT-00001",
+        kind: "part",
+        name: "Bracket",
+        unitId: unit.id,
+      })
+      .returning();
+    if (!item) throw new Error("no item");
+    const scope = encodeScope({ access: "read" }) ?? undefined;
+    expect(scope?.item).toEqual(["read"]);
+    // Costs stay out of read-only keys and read-only MCP connections.
+    for (const statements of [scope, MCP_READ_ONLY_PERMISSIONS]) {
+      expect(statements).not.toHaveProperty("cost");
+      expect(statements).not.toHaveProperty("item_cost");
+      expect(statements).not.toHaveProperty("item_settings");
+    }
+    expect(MCP_READ_ONLY_PERMISSIONS?.item).toEqual(["read"]);
+    const key = await createApiKey(s.user, scope);
+
+    const list = await call(
+      s.app,
+      "GET",
+      `/api/items/workspace/${s.workspace.id}`,
+      key.headers,
+    );
+    expect(list.status, await list.clone().text()).toBe(200);
+    const one = await call(
+      s.app,
+      "GET",
+      `/api/items/item/${item.id}`,
+      key.headers,
+    );
+    expect(one.status).toBe(200);
+    const create = await call(
+      s.app,
+      "POST",
+      `/api/items/workspace/${s.workspace.id}`,
+      key.headers,
+      { kind: "part", name: "From a key", unitId: unit.id },
+    );
+    expect(create.status).toBe(403);
   });
 
   it("limits a custom key to its areas", async () => {

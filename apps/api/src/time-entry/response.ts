@@ -15,6 +15,10 @@ export const timeEntrySchema = z
     duration: z.number().nullable().openapi({
       description: "Elapsed seconds, filled in once the entry has an endTime.",
     }),
+    billable: z.boolean().openapi({
+      description:
+        "Whether the time is billable to the customer. Rates and amounts are never part of a time entry; with the Costing app they are in the cost routes, for callers with cost:read.",
+    }),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })

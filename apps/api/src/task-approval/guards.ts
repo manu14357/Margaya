@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { isClosedGroup } from "../column/groups";
 import db from "../database";
 import {
+  changeRequestTable,
   columnTable,
   taskApprovalRequestTable,
   taskTable,
@@ -59,6 +60,36 @@ export async function assertTaskUnlocked(
 ): Promise<void> {
   if ((await lockedTaskIds([taskId], reader)).size > 0) {
     throw new HTTPException(409, { message: LOCKED_TASK_MESSAGE });
+  }
+}
+
+export const CHANGE_REQUEST_IN_REVIEW_MESSAGE =
+  "This task is a change request in review. Its approval belongs to the change request: send it back to draft from the change request to withdraw or ask again.";
+
+/** The task is a change request in review, which owns its approval round. */
+export async function isChangeRequestInReview(
+  taskId: string,
+  reader: Reader = db,
+): Promise<boolean> {
+  const [row] = await reader
+    .select({ stage: changeRequestTable.stage })
+    .from(changeRequestTable)
+    .where(eq(changeRequestTable.taskId, taskId))
+    .limit(1);
+  return row?.stage === "in_review";
+}
+
+/**
+ * Refuses the generic request and withdraw routes on a change request's task
+ * while it is in review (409): that round is the change request's own, opened
+ * by its submit (and the approval policy), and only it may move the stage.
+ */
+export async function assertNotChangeRequestInReview(
+  taskId: string,
+  reader: Reader = db,
+): Promise<void> {
+  if (await isChangeRequestInReview(taskId, reader)) {
+    throw new HTTPException(409, { message: CHANGE_REQUEST_IN_REVIEW_MESSAGE });
   }
 }
 

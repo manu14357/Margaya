@@ -158,6 +158,35 @@ subscribeToEvent<{ projectId?: string; changes?: unknown }>(
   },
 );
 
+// An inspection on the task failed (completed, or amended to fail).
+subscribeToEvent<Base & { checklistId?: string; criticalFailed?: unknown }>(
+  "inspection.failed",
+  async (data) => {
+    const at = ids(data);
+    const checklistId = str(data.checklistId);
+    if (at && checklistId) {
+      enqueueTrigger({
+        ...at,
+        type: "inspection_failed",
+        checklistId,
+        criticalFailed: data.criticalFailed === true,
+      });
+    }
+  },
+);
+
+// The task's change request moved to another stage.
+subscribeToEvent<Base & { to?: string }>(
+  "change_request.stage_changed",
+  async (data) => {
+    const at = ids(data);
+    const stage = str(data.to);
+    if (at && stage) {
+      enqueueTrigger({ ...at, type: "change_request_stage_changed", stage });
+    }
+  },
+);
+
 // An approval request ended: approved, rejected or changes requested.
 subscribeToEvent<Base & { outcome?: string }>(
   "task.approval_resolved",

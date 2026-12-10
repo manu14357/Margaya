@@ -154,6 +154,8 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Whiteboards: `list_whiteboards`, `get_whiteboard`, `add_whiteboard_sticky`
 - Inspections: `list_inspection_checklists`, `list_inspections`, `list_task_inspections`, `get_inspection`, `record_inspection`
 - Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks`
+- Engineering change requests (read only): `get_change_request`, `get_change_request_diff`, `get_change_request_impact` (needs the Items app on)
+- Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs)
 - Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`
 

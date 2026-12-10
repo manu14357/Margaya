@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -8,7 +9,20 @@ import {
   it,
 } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
+import {
+  calibrationRecordTable,
+  gaugeTable,
+  inspectionChecklistTable,
+  inspectionChecklistVersionTable,
+  inspectionRunTable,
+  qualityIssueLineTable,
+  qualityIssueTable,
+  registerItemTable,
+  taskRegisterItemTable,
+  workspaceAppTable,
+} from "../../apps/api/src/database/schema";
 import { publishEvent } from "../../apps/api/src/events";
+import type { InspectionSection } from "../../apps/api/src/inspection/types";
 import {
   WEBHOOK_SOURCE_EVENTS,
   webhookSourceFor,
@@ -91,6 +105,7 @@ async function scene() {
     })
     .returning();
   if (!page || !view || !comment || !entry) throw new Error("fixtures");
+  const quality = await qualityFixtures(s, projectId, task.id);
 
   const user = s.mia.id;
   const onProject = { projectId, workspaceId: s.workspaceId, userId: user };
@@ -139,6 +154,33 @@ async function scene() {
     taskId: task.id,
     projectId,
     workspaceId: s.workspaceId,
+    userId: user,
+  };
+  const { run, issue, gone, gauge } = quality;
+  // Shapes as inspection/runs.ts, quality/issues.ts, quality/gauges.ts and
+  // quality/jobs.ts publish them.
+  const onRun = {
+    projectId,
+    taskId: task.id,
+    runId: run.id,
+    userId: user,
+    checklistName: "Bore check",
+  };
+  const onIssue = {
+    workspaceId: s.workspaceId,
+    projectId,
+    taskId: issue.taskId,
+    issueId: issue.id,
+    number: issue.number,
+    userId: user,
+  };
+  const calibration = {
+    workspaceId: s.workspaceId,
+    registerItemId: gauge.registerItemId,
+    gaugeNumber: gauge.number,
+    recordId: quality.record.id,
+    result: "fail",
+    taskId: quality.calibrationTask.id,
     userId: user,
   };
 
@@ -404,8 +446,218 @@ async function scene() {
       userId: user,
       changedTaskCount: 3,
     },
+    "inspection.completed": {
+      ...onRun,
+      outcome: "fail",
+      score: 0,
+      failedCount: 1,
+    },
+    "inspection.amended": {
+      ...onRun,
+      itemId: "bore",
+      itemLabel: "Bore diameter",
+      reason: "Re-measured with the master gauge",
+    },
+    "inspection.failed": {
+      ...onRun,
+      workspaceId: s.workspaceId,
+      checklistId: run.checklistId,
+      score: 0,
+      failedCount: 1,
+      criticalFailed: true,
+      amended: false,
+    },
+    "quality.issue_created": {
+      ...onIssue,
+      severity: "major",
+      source: "internal",
+      inspectionRunId: run.id,
+    },
+    "quality.issue_updated": { ...onIssue, changed: ["severity", "quantity"] },
+    "quality.issue_closed": onIssue,
+    "quality.issue_reopened": onIssue,
+    "quality.issue_deleted": {
+      workspaceId: s.workspaceId,
+      projectId,
+      taskId: gone.taskId,
+      issueId: gone.id,
+      number: gone.number,
+      userId: user,
+    },
+    "quality.disposition_set": {
+      ...onIssue,
+      lineId: quality.line.id,
+      disposition: "rework",
+      previousDisposition: "pending",
+    },
+    "quality.calibration_recorded": calibration,
+    "quality.gauge_failed": calibration,
+    "quality.gauge_due": {
+      workspaceId: s.workspaceId,
+      registerItemId: gauge.registerItemId,
+      gaugeNumber: gauge.number,
+      dueAt: "2026-12-01T00:00:00.000Z",
+      overdue: true,
+      taskId: quality.calibrationTask.id,
+    },
   };
-  return { s, webhook, projectId, payloads, task, page };
+  return { s, webhook, projectId, payloads, task, page, quality };
+}
+
+/**
+ * Real Quality rows on the "web" project: a failed inspection of `taskId`,
+ * an NCR raised from it with one affected line, an NCR already deleted, and
+ * a gauge on a register item with a failed calibration record.
+ */
+async function qualityFixtures(
+  s: Awaited<ReturnType<typeof webhookScene>>,
+  projectId: string,
+  taskId: string,
+) {
+  const workspaceId = s.workspaceId;
+  const user = s.mia.id;
+  await db.insert(workspaceAppTable).values({
+    workspaceId,
+    appKey: "quality",
+    enabled: true,
+    enabledAt: new Date(),
+    enabledBy: s.ada.id,
+  });
+  const sections: InspectionSection[] = [
+    {
+      id: "dims",
+      title: "Dimensions",
+      items: [
+        {
+          id: "bore",
+          kind: "pass_fail",
+          label: "Bore diameter",
+          help: null,
+          required: true,
+          photoOnFail: false,
+          critical: true,
+          weight: 1,
+          min: null,
+          max: null,
+          unit: null,
+        },
+      ],
+    },
+  ];
+  const [checklist] = await db
+    .insert(inspectionChecklistTable)
+    .values({ workspaceId, projectId, name: "Bore check", createdBy: user })
+    .returning();
+  if (!checklist) throw new Error("checklist");
+  const [version] = await db
+    .insert(inspectionChecklistVersionTable)
+    .values({ checklistId: checklist.id, version: 1, sections })
+    .returning();
+  if (!version) throw new Error("checklist version");
+  const [run] = await db
+    .insert(inspectionRunTable)
+    .values({
+      workspaceId,
+      projectId,
+      taskId,
+      checklistId: checklist.id,
+      versionId: version.id,
+      status: "completed",
+      performedBy: user,
+      startedAt: new Date(),
+      completedAt: new Date(),
+      score: 0,
+      outcome: "fail",
+      criticalFailed: true,
+      failedCount: 1,
+      createdBy: user,
+    })
+    .returning();
+  if (!run) throw new Error("inspection run");
+
+  const ncrTask = await s.createTask({
+    number: 3,
+    title: "Bore out of tolerance",
+  });
+  const goneTask = await s.createTask({ number: 4, title: "Scratched cover" });
+  const [issue, gone] = await db
+    .insert(qualityIssueTable)
+    .values([
+      {
+        workspaceId,
+        projectId,
+        taskId: ncrTask.id,
+        number: "NCR-0001",
+        severity: "major",
+        createdBy: user,
+      },
+      {
+        workspaceId,
+        projectId,
+        taskId: goneTask.id,
+        number: "NCR-0002",
+        createdBy: user,
+      },
+    ])
+    .returning();
+  if (!issue || !gone) throw new Error("quality issues");
+  const [line] = await db
+    .insert(qualityIssueLineTable)
+    .values({
+      issueId: issue.id,
+      workspaceId,
+      description: "Bore diameter",
+      disposition: "rework",
+      decidedBy: user,
+      decidedAt: new Date(),
+      createdBy: user,
+    })
+    .returning();
+  if (!line) throw new Error("quality issue line");
+  // quality.issue_deleted is published after the row is gone.
+  await db.delete(qualityIssueTable).where(eq(qualityIssueTable.id, gone.id));
+
+  const [item] = await db
+    .insert(registerItemTable)
+    .values({ workspaceId, kind: "asset", name: "Bore gauge", code: "BG-1" })
+    .returning();
+  if (!item) throw new Error("register item");
+  const calibratedAt = new Date();
+  const [gauge] = await db
+    .insert(gaugeTable)
+    .values({
+      registerItemId: item.id,
+      workspaceId,
+      number: "GA-0001",
+      lastCalibratedAt: calibratedAt,
+      lastResult: "fail",
+      nextCalibrationDue: calibratedAt,
+      createdBy: user,
+    })
+    .returning();
+  if (!gauge) throw new Error("gauge");
+  const calibrationTask = await s.createTask({
+    number: 5,
+    title: "Calibrate bore gauge",
+  });
+  await db.insert(taskRegisterItemTable).values({
+    taskId: calibrationTask.id,
+    registerItemId: item.id,
+    createdBy: user,
+  });
+  const [record] = await db
+    .insert(calibrationRecordTable)
+    .values({
+      workspaceId,
+      registerItemId: item.id,
+      calibratedAt,
+      result: "fail",
+      taskId: calibrationTask.id,
+      createdBy: user,
+    })
+    .returning();
+  if (!record) throw new Error("calibration record");
+  return { run, issue, gone, line, gauge, record, calibrationTask };
 }
 
 /** Publishes one internal event and returns the delivery it produced. */
@@ -426,7 +678,7 @@ async function deliver(
 
 describe("every mapped internal event", () => {
   it("becomes its public event with the right entity, project and changes", async () => {
-    const { s, webhook, projectId, payloads } = await scene();
+    const { s, webhook, projectId, payloads, task, quality } = await scene();
     // project.purged is covered through the trash routes (trash-projects).
     const viaRoutes = [
       "project.created",
@@ -445,7 +697,10 @@ describe("every mapped internal event", () => {
       const { row, body } = await deliver(webhook.id, internal, payload);
       expect(row.event, internal).toBe(source?.event);
       expect(row.entityType, internal).toBe(source?.entity);
-      expect(body.project?.id, internal).toBe(projectId);
+      // A gauge belongs to the workspace, not to a project.
+      expect(body.project?.id ?? null, internal).toBe(
+        source?.entity === "gauge" ? null : projectId,
+      );
       expect(body.workspace, internal).toMatchObject({ id: s.workspaceId });
       results.set(internal, body);
     }
@@ -521,6 +776,75 @@ describe("every mapped internal event", () => {
     expect(results.get("project.features_updated")?.data).toMatchObject({
       id: projectId,
       features: { cycles: true, timeTracking: true },
+    });
+    expect(results.get("inspection.completed")?.data).toEqual({
+      id: quality.run.id,
+      projectId,
+      taskId: task.id,
+      checklistName: "Bore check",
+      outcome: "fail",
+      score: 0,
+      failedCount: 1,
+    });
+    // The amendment reason stays in the run's own history.
+    expect(results.get("inspection.amended")?.data).toMatchObject({
+      id: quality.run.id,
+      itemId: "bore",
+      itemLabel: "Bore diameter",
+    });
+    expect(results.get("inspection.amended")?.data).not.toHaveProperty(
+      "reason",
+    );
+    expect(results.get("inspection.failed")?.data).toMatchObject({
+      id: quality.run.id,
+      checklistId: quality.run.checklistId,
+      criticalFailed: true,
+      failedCount: 1,
+      amended: false,
+    });
+    // An NCR's project is its task's current one.
+    expect(results.get("quality.issue_created")).toMatchObject({
+      actor: { id: s.mia.id },
+      data: {
+        id: quality.issue.id,
+        number: "NCR-0001",
+        projectId,
+        taskId: quality.issue.taskId,
+        severity: "major",
+        source: "internal",
+        inspectionRunId: quality.run.id,
+      },
+    });
+    expect(results.get("quality.issue_updated")?.changes).toEqual({
+      severity: null,
+      quantity: null,
+    });
+    expect(results.get("quality.disposition_set")).toMatchObject({
+      data: { id: quality.issue.id, lineId: quality.line.id },
+      changes: { disposition: { old: "pending", new: "rework" } },
+    });
+    // The deleted NCR's row is gone: its data comes from the event.
+    expect(results.get("quality.issue_deleted")?.data).toEqual({
+      id: quality.gone.id,
+      number: "NCR-0002",
+      projectId,
+      taskId: quality.gone.taskId,
+    });
+    expect(results.get("quality.gauge_failed")?.data).toEqual({
+      id: quality.gauge.registerItemId,
+      number: "GA-0001",
+      result: "fail",
+      calibrationRecordId: quality.record.id,
+      taskId: quality.calibrationTask.id,
+    });
+    // The daily job has no actor.
+    expect(results.get("quality.gauge_due")).toMatchObject({
+      actor: null,
+      data: {
+        number: "GA-0001",
+        dueAt: "2026-12-01T00:00:00.000Z",
+        overdue: true,
+      },
     });
     // Moderation's per-task hints name no comment and are not delivered.
     const hints = (await deliveryRows(webhook.id)).length;

@@ -1,5 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
+import { syncTimeEntryCost } from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
@@ -34,13 +36,25 @@ async function stopTimeEntry({
 
   if (entry.endTime) return entry;
 
-  const [stopped] = await db
-    .update(timeEntryTable)
-    .set(closingValues(entry.startTime, new Date()))
-    .where(
-      and(eq(timeEntryTable.id, timeEntryId), isNull(timeEntryTable.endTime)),
-    )
-    .returning();
+  // Priced in the same transaction; a locked day never refuses a stop, the
+  // time is then kept unpriced.
+  let change: LedgerChange | null = null;
+  const stopped = await db.transaction(async (tx) => {
+    const [closed] = await tx
+      .update(timeEntryTable)
+      .set(closingValues(entry.startTime, new Date()))
+      .where(
+        and(eq(timeEntryTable.id, timeEntryId), isNull(timeEntryTable.endTime)),
+      )
+      .returning();
+    if (closed) {
+      change = await syncTimeEntryCost(tx, timeEntryId, userId, {
+        onLocked: "skip",
+      });
+    }
+    return closed;
+  });
+  await publishLedgerChange(change, userId);
   if (stopped) return stopped;
 
   // Stopped by another request between the read and the write.

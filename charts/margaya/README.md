@@ -359,7 +359,7 @@ margaya:
         name: margaya-s3                     # keys access-key-id, secret-access-key
 ```
 
-Leave `existingSecret.name` empty on EKS to use the service account's IAM role. Other optional variables (`S3_MAX_IMAGE_UPLOAD_BYTES`, `S3_PRESIGN_TTL_SECONDS`, SMTP, retention periods) go in `extraEnv`.
+Leave `existingSecret.name` empty on EKS to use the service account's IAM role. Other optional variables (`S3_MAX_IMAGE_UPLOAD_BYTES`, `S3_MAX_MODEL_UPLOAD_BYTES`, `S3_PRESIGN_TTL_SECONDS`, `WORKSPACE_RESTORE_MAX_MB`, SMTP, retention periods) go in `extraEnv`.
 
 ### Health checks
 

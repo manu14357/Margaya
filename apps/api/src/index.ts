@@ -47,6 +47,9 @@ import {
   recordApiKeyRequest,
   routeTemplateOf,
 } from "./api-key/request-log";
+import appRecord from "./app-record";
+// wave2-I: approval policies, server PDFs and the "who can" report.
+import approvalPolicy from "./approval-policy";
 import archive from "./archive";
 import assetRegister from "./asset-register";
 import auditLog, { auditCapture } from "./audit-log";
@@ -56,10 +59,13 @@ import { authRouteInventory } from "./auth-route-inventory";
 import automationRule from "./automation-rule";
 import billing from "./billing";
 import calendarFeed, { calendarFeedPublic } from "./calendar-feed";
+// wave2-J: engineering change requests inside the Items app.
+import changeRequest from "./change-request";
 import codingAgent from "./coding-agent";
 import column from "./column";
 import comment from "./comment";
 import config from "./config";
+import costing from "./costing";
 import customField from "./custom-field";
 import cycle from "./cycle";
 import db, { connectDatabaseClient, getDatabase, schema } from "./database";
@@ -99,20 +105,29 @@ import intakeEmailInbound from "./intake-email/webhook";
 import intakeForm from "./intake-form";
 import publicIntakeForm from "./intake-form/public";
 import invitation from "./invitation";
+// wave2-G: the Items app.
+import items from "./item";
+// wave2-M: make methods (BOM and routing) inside the Items app.
+import itemMethod from "./item-method";
 import jiraImport from "./jira-import";
 import label from "./label";
+import maintenance from "./maintenance";
 import mattermostIntegration from "./mattermost-integration";
 import mcpRoutes, { type McpOAuthRoutes, mcpWellKnownRoutes } from "./mcp";
 import { migrateColumns } from "./migrations/column-migration";
 import { migrateNotificationInbox } from "./migrations/notification-inbox-migration";
 import { migratePageCommentThreads } from "./migrations/page-comment-thread-migration";
 import { migratePublications } from "./migrations/publication-migration";
+import { backfillRoleActions } from "./migrations/role-action-backfill";
 import { migrateTaskArchive } from "./migrations/task-archive-migration";
 import { migrateTaskAssignees } from "./migrations/task-assignee-migration";
+import { stopModelRunner } from "./model-conversion/runner";
 import moduleRouter from "./module";
+import moduleHelp from "./module-help";
 import notification from "./notification";
 import notificationPreferences from "./notification-preferences";
 import { warnAboutPushSubject } from "./notification-preferences/web-push";
+import numbering from "./numbering";
 import oauth from "./oauth";
 import {
   checkRedis,
@@ -142,6 +157,7 @@ import pageCanvas from "./page-canvas";
 import pageCollection from "./page-collection";
 import pageJournal from "./page-journal";
 import pageTag from "./page-tag";
+import recordPdf from "./pdf";
 import { initializePlugins } from "./plugins";
 import { migrateGitHubIntegration } from "./plugins/github/migration";
 import project from "./project";
@@ -160,19 +176,34 @@ import { PUBLIC_LIMITS } from "./public-board/limits";
 import publicPage from "./public-page";
 import publicWhiteboard from "./public-whiteboard";
 import publication from "./publication";
+import quality from "./quality";
+import qualityGaugeImport from "./quality/gauge-import-routes";
 import quickLink from "./quick-link";
 import reaction from "./reaction";
 import recentVisit from "./recent-visit";
+// wave2-H: record files, the file library, record fields, tags and comments.
+import recordComment from "./record-comment";
+import recordField from "./record-field";
+import recordFile from "./record-file";
+import roleReport from "./role-report";
+import scan from "./scan";
+import site from "./site";
 import trash from "./trash";
+import unit from "./unit";
 import wallboard, { wallboardScreen } from "./wallboard";
 import whiteboard from "./whiteboard";
 import { shutdownWhiteboardRooms } from "./whiteboard/collab/rooms";
 import { whiteboardCollabWebSocket } from "./whiteboard/collab/ws-route";
 import whiteboardAi from "./whiteboard-ai";
+import workspaceApp from "./workspace-app";
+// wave2-L: workspace backup and restore, and workspace automation rules.
+import { workspaceBackup, workspaceRestore } from "./workspace-backup";
+import workspaceRule from "./workspace-rule";
 import "./recent-visit/subscribers";
 import "./workspace/members-realtime";
 import "./ws/workspace-hints";
 import { initializeSemanticMemory } from "./ai-memory/lifecycle";
+import floorOperator from "./floor-operator";
 import importRun from "./import-run";
 import { initializeScheduler, shutdownScheduler } from "./scheduler";
 import search from "./search";
@@ -381,7 +412,9 @@ export function createApp() {
     "*",
     cors({
       credentials: true,
-      exposeHeaders: [REQUEST_ID_HEADER],
+      // Content-Disposition: a separately hosted web app names its downloads
+      // (PDFs, exports) as the API does.
+      exposeHeaders: [REQUEST_ID_HEADER, "Content-Disposition"],
       // A separately hosted web app preflights nearly every request (it sends
       // X-Margaya-Window-Id); browsers may reuse a preflight this long (some
       // cap it at 2 hours).
@@ -1260,6 +1293,7 @@ export function createApp() {
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
   const wallboardApi = api.route("/wallboard", wallboard);
   const sharedDeviceApi = api.route("/shared-device", sharedDevice);
+  const floorOperatorApi = api.route("/floor-operator", floorOperator);
   const moduleApi = api.route("/module", moduleRouter);
   const estimateApi = api.route("/estimate", estimate);
   const intakeApi = api.route("/intake", intake);
@@ -1287,6 +1321,38 @@ export function createApp() {
   const projectUpdateApi = api.route("/project-update", projectUpdate);
   const inspectionApi = api.route("/inspection", inspection);
   const assetRegisterApi = api.route("/asset-register", assetRegister);
+  // The Costing app.
+  const costingApi = api.route("/costing", costing);
+  // Full paths (/workspace/{id}/apps, /site/{id}, /unit/{id}...).
+  const workspaceAppApi = api.route("/", workspaceApp);
+  const siteApi = api.route("/", site);
+  const unitApi = api.route("/", unit);
+  // /workspace/{id}/numbering, /records, /tasks/{id}/records, /scan.
+  const numberingApi = api.route("/workspace", numbering);
+  const appRecordApi = api.route("/workspace", appRecord);
+  // wave2-I: /workspace/{id}/records/{type}/{id}/pdf/{document},
+  // /approval-policies and /roles/who-can.
+  const recordPdfApi = api.route("/workspace", recordPdf);
+  // wave2-H: /workspace/{id}/records/{type}/{id}/files|fields|tags|comments,
+  // /record-files/{id}, /files, /record-fields/{type} and /record-tags/{type}.
+  const recordFileApi = api.route("/workspace", recordFile);
+  const recordFieldApi = api.route("/workspace", recordField);
+  const recordCommentApi = api.route("/workspace", recordComment);
+  const approvalPolicyApi = api.route("/workspace", approvalPolicy);
+  const roleReportApi = api.route("/workspace", roleReport);
+  const moduleHelpApi = api.route("/workspace", moduleHelp);
+  const scanApi = api.route("/workspace", scan);
+  // The Quality app.
+  const qualityApi = api.route("/quality", quality);
+  const qualityGaugeImportApi = api.route("/quality", qualityGaugeImport);
+  // The Maintenance app.
+  const maintenanceApi = api.route("/maintenance", maintenance);
+  // wave2-G: the Items app.
+  const itemsApi = api.route("/items", items);
+  // wave2-M: make methods, under the same /items prefix.
+  const itemMethodApi = api.route("/items", itemMethod);
+  // wave2-J: engineering change requests.
+  const changeRequestApi = api.route("/change-request", changeRequest);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1313,6 +1379,11 @@ export function createApp() {
   const aiTriageApi = api.route("/ai/triage", aiTriage);
   const aiRuleApi = api.route("/ai/rules", aiRule);
   const automationRuleApi = api.route("/automation-rule", automationRule);
+  // wave2-L: owner-only backups, restores into a new workspace, and
+  // workspace automation rules.
+  const workspaceBackupApi = api.route("/workspace-backup", workspaceBackup);
+  const workspaceRestoreApi = api.route("/workspace-restore", workspaceRestore);
+  const workspaceRuleApi = api.route("/workspace-automation", workspaceRule);
   const aiTranslateApi = api.route("/ai/translate", aiTranslate);
   const aiBriefApi = api.route("/ai/brief", aiBrief);
   const insightApi = api.route("/insight", insight);
@@ -1526,6 +1597,7 @@ export function createApp() {
     wallboardScreenApi,
     sharedDeviceApi,
     sharedDeviceLockScreenApi,
+    floorOperatorApi,
     moduleApi,
     estimateApi,
     intakeApi,
@@ -1552,6 +1624,26 @@ export function createApp() {
     projectUpdateApi,
     inspectionApi,
     assetRegisterApi,
+    costingApi,
+    workspaceAppApi,
+    siteApi,
+    unitApi,
+    numberingApi,
+    appRecordApi,
+    recordPdfApi,
+    recordFileApi,
+    recordFieldApi,
+    recordCommentApi,
+    approvalPolicyApi,
+    roleReportApi,
+    moduleHelpApi,
+    scanApi,
+    qualityApi,
+    qualityGaugeImportApi,
+    maintenanceApi,
+    itemsApi,
+    itemMethodApi,
+    changeRequestApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -1572,6 +1664,9 @@ export function createApp() {
     aiTriageApi,
     aiRuleApi,
     automationRuleApi,
+    workspaceBackupApi,
+    workspaceRestoreApi,
+    workspaceRuleApi,
     aiTranslateApi,
     aiBriefApi,
     insightApi,
@@ -1632,6 +1727,8 @@ export async function runStartupTasks() {
         await seedDefaultWorkspaceRoles();
         // After the seed: rows it just inserted already hold every resource.
         await backfillRolePermissions();
+        // New actions on resources the rows already hold.
+        await backfillRoleActions();
       }),
   });
 
@@ -1706,6 +1803,8 @@ export async function startServer(
     stopUpdateChecks();
     metricsServer?.close();
     stopExportRunner();
+    // Its file is queued again for the next start (or another instance).
+    await stopModelRunner().catch(() => undefined);
     stopWebhookDispatcher();
     stopSlackSocketManager();
     stopInstanceSettings();
@@ -1787,6 +1886,7 @@ const {
   wallboardScreenApi,
   sharedDeviceApi,
   sharedDeviceLockScreenApi,
+  floorOperatorApi,
   moduleApi,
   estimateApi,
   intakeApi,
@@ -1813,6 +1913,26 @@ const {
   projectUpdateApi,
   inspectionApi,
   assetRegisterApi,
+  costingApi,
+  workspaceAppApi,
+  siteApi,
+  unitApi,
+  numberingApi,
+  appRecordApi,
+  recordPdfApi,
+  recordFileApi,
+  recordFieldApi,
+  recordCommentApi,
+  approvalPolicyApi,
+  roleReportApi,
+  moduleHelpApi,
+  scanApi,
+  qualityApi,
+  qualityGaugeImportApi,
+  maintenanceApi,
+  itemsApi,
+  itemMethodApi,
+  changeRequestApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -1833,6 +1953,9 @@ const {
   aiTriageApi,
   aiRuleApi,
   automationRuleApi,
+  workspaceBackupApi,
+  workspaceRestoreApi,
+  workspaceRuleApi,
   aiTranslateApi,
   aiBriefApi,
   insightApi,
@@ -1904,6 +2027,7 @@ export type AppType =
   | typeof wallboardScreenApi
   | typeof sharedDeviceApi
   | typeof sharedDeviceLockScreenApi
+  | typeof floorOperatorApi
   | typeof moduleApi
   | typeof estimateApi
   | typeof intakeApi
@@ -1930,6 +2054,26 @@ export type AppType =
   | typeof projectUpdateApi
   | typeof inspectionApi
   | typeof assetRegisterApi
+  | typeof costingApi
+  | typeof workspaceAppApi
+  | typeof siteApi
+  | typeof unitApi
+  | typeof numberingApi
+  | typeof appRecordApi
+  | typeof recordPdfApi
+  | typeof recordFileApi
+  | typeof recordFieldApi
+  | typeof recordCommentApi
+  | typeof approvalPolicyApi
+  | typeof roleReportApi
+  | typeof moduleHelpApi
+  | typeof scanApi
+  | typeof qualityApi
+  | typeof qualityGaugeImportApi
+  | typeof maintenanceApi
+  | typeof itemsApi
+  | typeof itemMethodApi
+  | typeof changeRequestApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi
@@ -1950,6 +2094,9 @@ export type AppType =
   | typeof aiTriageApi
   | typeof aiRuleApi
   | typeof automationRuleApi
+  | typeof workspaceBackupApi
+  | typeof workspaceRestoreApi
+  | typeof workspaceRuleApi
   | typeof aiTranslateApi
   | typeof aiBriefApi
   | typeof insightApi

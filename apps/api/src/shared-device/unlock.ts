@@ -2,6 +2,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { recordAudit } from "../audit-log/record";
 import db from "../database";
 import {
+  floorOperatorTable,
   sharedDeviceTable,
   userDevicePinTable,
   userTable,
@@ -122,6 +123,7 @@ const personColumns = {
   twoFactorEnabled: userTable.twoFactorEnabled,
   isAnonymous: userTable.isAnonymous,
   pinHash: userDevicePinTable.pinHash,
+  operatorDeactivatedAt: floorOperatorTable.deactivatedAt,
 };
 
 type Person = {
@@ -135,6 +137,8 @@ type Person = {
   twoFactorEnabled: boolean | null;
   isAnonymous: boolean | null;
   pinHash: string;
+  /** Set for a floor operator an admin deactivated (floor-operator/). */
+  operatorDeactivatedAt: Date | null;
 };
 
 /** Members of the workspace with a PIN, matched by id or by badge. */
@@ -152,6 +156,10 @@ async function findPeople(
         eq(workspaceUserTable.userId, userDevicePinTable.userId),
         eq(workspaceUserTable.workspaceId, workspaceId),
       ),
+    )
+    .leftJoin(
+      floorOperatorTable,
+      eq(floorOperatorTable.userId, userDevicePinTable.userId),
     )
     .where(
       "userId" in match
@@ -180,7 +188,12 @@ function canUnlock(person: Person, now = Date.now()) {
   const banned =
     person.banned === true &&
     (!person.banExpires || person.banExpires.getTime() > now);
-  return person.kind === "human" && !banned && person.isAnonymous !== true;
+  return (
+    person.kind === "human" &&
+    !banned &&
+    person.isAnonymous !== true &&
+    person.operatorDeactivatedAt === null
+  );
 }
 
 export const personLockoutKey = (userId: string) =>

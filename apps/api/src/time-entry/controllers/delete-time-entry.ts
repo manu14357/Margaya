@@ -1,5 +1,10 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
+import {
+  guardTimeEntryChange,
+  reverseTimeEntryCost,
+} from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
 import { assertTaskUnlocked } from "../../task-approval/guards";
@@ -34,11 +39,20 @@ async function deleteTimeEntry({
 
   if (entry.taskId) await assertTaskUnlocked(entry.taskId);
 
-  const [deleted] = await db
-    .delete(timeEntryTable)
-    .where(eq(timeEntryTable.id, timeEntryId))
-    .returning();
+  // A priced entry leaves a reversal row in the cost ledger; a locked day
+  // refuses the delete.
+  let change: LedgerChange | null = null;
+  const deleted = await db.transaction(async (tx) => {
+    await guardTimeEntryChange(tx, timeEntryId);
+    change = await reverseTimeEntryCost(tx, timeEntryId, userId);
+    const [row] = await tx
+      .delete(timeEntryTable)
+      .where(eq(timeEntryTable.id, timeEntryId))
+      .returning();
+    return row;
+  });
   if (!deleted) throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });
+  await publishLedgerChange(change, userId);
 
   return deleted;
 }

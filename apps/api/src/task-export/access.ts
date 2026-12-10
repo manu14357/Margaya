@@ -4,8 +4,10 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { taskExportTable } from "../database/schema";
 import { hiddenProjectIds } from "../project/visibility";
+import { isMcpOAuthToken } from "../utils/mcp-oauth-token";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
+import { isWorkspaceOwner } from "../workspace-backup/access";
 import { WORKSPACE_EXPORT_PERMISSIONS } from "./types";
 
 export const EXPORT_NOT_FOUND = "Export not found";
@@ -35,6 +37,17 @@ export function taskExportAccess(idKey = "id") {
     if (!row) throw new HTTPException(404, { message: EXPORT_NOT_FOUND });
 
     c.set("workspaceId", row.workspaceId);
+    // A backup is its workspace owners' alone (workspace-backup/access.ts),
+    // reached through their own session, never an API key or connection.
+    if (
+      row.kind === "backup" &&
+      (c.get("apiKey") ||
+        isMcpOAuthToken(c.get("session")?.token) ||
+        !(await hasWorkspacePermission(c, { workspace: ["delete"] })) ||
+        !(await isWorkspaceOwner(userId, row.workspaceId)))
+    ) {
+      throw new HTTPException(404, { message: EXPORT_NOT_FOUND });
+    }
     const needed =
       row.kind === "workspace"
         ? WORKSPACE_EXPORT_PERMISSIONS

@@ -8,6 +8,7 @@ import {
 import { publishEvent } from "../events";
 import { projectFeatureField } from "../project/features";
 import { hiddenProjectIds, isWorkspaceGuest } from "../project/visibility";
+import { resolveAppRecords } from "./resolvers/app-record";
 import { resolveCycles } from "./resolvers/cycle";
 import { resolveModules } from "./resolvers/module";
 import { resolvePages } from "./resolvers/page";
@@ -34,6 +35,7 @@ const resolvers = new Map<EntityType, EntityResolver>([
   ["view", resolveViews],
   ["page", resolvePages],
   ["whiteboard", resolveWhiteboards],
+  ["app_record", resolveAppRecords],
 ]);
 
 export function registerEntityResolver(

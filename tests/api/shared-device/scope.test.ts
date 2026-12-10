@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   projectLimitedDeviceReadAllowed,
   SHARED_DEVICE_PERMISSIONS,
+  sharedDeviceDeleteAllowed,
   sharedDeviceKey,
   sharedDeviceRouteAllowed,
 } from "../../../apps/api/src/shared-device/scope";
@@ -73,6 +74,50 @@ describe("what a shared device may call", () => {
     expect(SHARED_DEVICE_PERMISSIONS.asset).toEqual(["read"]);
   });
 
+  it("sees maintenance and reports problems, but changes nothing else", () => {
+    for (const path of [
+      "/api/workspace/w1/apps",
+      "/api/maintenance/workspace/w1/orders",
+      "/api/maintenance/workspace/w1/work-centers",
+      "/api/maintenance/workspace/w1/failure-modes",
+      "/api/maintenance/workspace/w1/settings",
+      "/api/maintenance/workspace/w1/scoreboard",
+      "/api/maintenance/orders/o1",
+      "/api/maintenance/task/t1",
+      "/api/maintenance/work-centers/wc1",
+      "/api/maintenance/work-centers/wc1/summary",
+      "/api/maintenance/assets/a1/summary",
+    ]) {
+      expect(allowed("GET", path), path).toBe(true);
+    }
+    expect(allowed("POST", "/api/maintenance/workspace/w1/requests")).toBe(
+      true,
+    );
+    for (const [method, path] of [
+      ["GET", "/api/workspace/w2/apps"],
+      ["PUT", "/api/workspace/w1/apps/maintenance"],
+      ["GET", "/api/workspace/w1/apps/maintenance/settings"],
+      ["GET", "/api/maintenance/workspace/w1/orders/export"],
+      ["GET", "/api/maintenance/workspace/w1/work-centers/export"],
+      ["GET", "/api/maintenance/workspace/w1/plans"],
+      ["GET", "/api/maintenance/workspace/w1/kpis"],
+      ["POST", "/api/maintenance/orders"],
+      ["PATCH", "/api/maintenance/orders/o1"],
+      ["DELETE", "/api/maintenance/orders/o1"],
+      ["PUT", "/api/maintenance/workspace/w1/settings"],
+      ["POST", "/api/maintenance/workspace/w1/work-centers"],
+      ["PATCH", "/api/maintenance/work-centers/wc1"],
+      ["POST", "/api/maintenance/workspace/w1/failure-modes"],
+      ["POST", "/api/maintenance/plans/p1/generate"],
+      ["GET", "/api/costing/workspace/w1/settings"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+    expect(SHARED_DEVICE_PERMISSIONS.maintenance).toEqual(["read", "create"]);
+    expect(SHARED_DEVICE_PERMISSIONS.work_center).toEqual(["read"]);
+    expect(SHARED_DEVICE_PERMISSIONS.costing).toBeUndefined();
+  });
+
   it("works with a task's approvals, but leaves reopening and settings alone", () => {
     for (const [method, path] of [
       ["GET", "/api/task-approval/task/t1"],
@@ -99,7 +144,8 @@ describe("what a shared device may call", () => {
   it("shows a task's repeat rule, issue links and request, not their settings", () => {
     expect(allowed("GET", "/api/task-recurrence/t1")).toBe(true);
     expect(allowed("PUT", "/api/task-recurrence/t1")).toBe(true);
-    expect(allowed("DELETE", "/api/task-recurrence/t1")).toBe(true);
+    // Stopping a repeat rule is a delete: a supervisor's rule stays put.
+    expect(allowed("DELETE", "/api/task-recurrence/t1")).toBe(false);
     expect(allowed("GET", "/api/external-link/task/t1")).toBe(true);
     expect(allowed("GET", "/api/intake/task/t1")).toBe(true);
     expect(SHARED_DEVICE_PERMISSIONS.intake).toEqual(["read"]);
@@ -205,6 +251,20 @@ describe("what a shared device may call", () => {
     }
   });
 
+  it("never manages floor operators", () => {
+    for (const [method, path] of [
+      ["GET", "/api/floor-operator/workspace/w1"],
+      ["POST", "/api/floor-operator/workspace/w1"],
+      ["PATCH", "/api/floor-operator/workspace/w1/u1"],
+      ["POST", "/api/floor-operator/workspace/w1/u1/reset-pin"],
+      ["POST", "/api/floor-operator/workspace/w1/u1/deactivate"],
+      ["POST", "/api/floor-operator/workspace/w1/u1/reactivate"],
+      ["DELETE", "/api/floor-operator/workspace/w1/u1"],
+    ] as const) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+  });
+
   it("reads preferences and time zone but never writes them", () => {
     expect(allowed("GET", "/api/user/preferences")).toBe(true);
     expect(allowed("GET", "/api/user/timezone")).toBe(true);
@@ -241,6 +301,56 @@ describe("what a shared device may call", () => {
   });
 });
 
+describe("what a shared device may delete", () => {
+  it("deletes no recorded work, the person's own included", () => {
+    for (const path of [
+      "/api/comment/c1",
+      "/api/activity/comment",
+      "/api/time-entry/e1",
+      "/api/task-attachment/t1/a1",
+      "/api/task/t1",
+      "/api/project/p1",
+      "/api/project/p1/access/members/u1",
+      "/api/column/c1",
+      "/api/label/l1",
+      "/api/label/l1/task",
+      "/api/custom-field/f1",
+      "/api/view/v1",
+      "/api/inspection/checklist/c1",
+      "/api/inspection/run/r1/items/i1",
+      "/api/reaction/task/t1",
+      "/api/task-relation",
+      // Links, relations and repeat rules may be someone else's.
+      "/api/task-relation/r1",
+      "/api/task-link/t1/l1",
+      "/api/task-recurrence/t1",
+      "/api/shared-device/session",
+      "/api/notification/n1",
+    ]) {
+      expect(allowed("DELETE", path), path).toBe(false);
+      expect(sharedDeviceDeleteAllowed(path), path).toBe(false);
+    }
+  });
+
+  it("takes back only what is the person's own", () => {
+    for (const path of [
+      "/api/reaction/task/t1/%F0%9F%91%8D",
+      "/api/reaction/comment/c1/%F0%9F%91%8D",
+      "/api/subscription/task/t1",
+      // Unfinished runs only; the API keeps signed-off ones.
+      "/api/inspection/run/r1",
+    ]) {
+      expect(allowed("DELETE", path), path).toBe(true);
+    }
+  });
+
+  it("still edits its own comments and time", () => {
+    expect(allowed("PUT", "/api/comment/c1")).toBe(true);
+    expect(allowed("PATCH", "/api/time-entry/e1")).toBe(true);
+    expect(allowed("POST", "/api/task-attachment/t1")).toBe(true);
+  });
+});
+
 describe("workspace-wide reads of a device limited to projects", () => {
   const limited = { projectIds: ["p1"] };
   const read = (path: string, projectId?: string, method = "GET") =>
@@ -265,7 +375,19 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/notification/counts")).toBe(true);
   });
 
-  it("refuses the rest, and every write", () => {
+  it("reads maintenance and reports a problem; the report checks its project", () => {
+    expect(read("/api/workspace/w1/apps")).toBe(true);
+    expect(read("/api/maintenance/workspace/w1/orders")).toBe(true);
+    expect(read("/api/maintenance/workspace/w1/scoreboard")).toBe(true);
+    const request = "/api/maintenance/workspace/w1/requests";
+    expect(read(request, undefined, "POST")).toBe(true);
+    expect(read(request, undefined, "PUT")).toBe(false);
+    expect(
+      read("/api/maintenance/workspace/w1/orders", undefined, "POST"),
+    ).toBe(false);
+  });
+
+  it("refuses the rest, and every other write", () => {
     expect(read("/api/view")).toBe(false);
     expect(read("/api/view", "p2")).toBe(false);
     expect(read("/api/task/by-key/w1/LIN-1")).toBe(false);

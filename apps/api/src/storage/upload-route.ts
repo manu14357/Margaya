@@ -6,7 +6,7 @@ import {
   LocalUploadSizeError,
   writeLocalObject,
 } from "./local";
-import { maxUploadBytes, storageDriver } from "./s3";
+import { maxUploadBytesFor, storageDriver } from "./s3";
 import { verifyUploadToken } from "./upload-token";
 
 const INVALID_LINK = "This upload link is invalid or has expired";
@@ -53,7 +53,7 @@ const storageUpload = apiRouter().openapi(uploadRoute, async (c) => {
     });
   }
   // A limit lowered after the link was issued still applies.
-  if (grant.size > maxUploadBytes()) {
+  if (grant.size > maxUploadBytesFor(grant.key)) {
     throw new HTTPException(413, {
       message: "Upload exceeds the maximum upload size.",
     });

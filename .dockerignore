@@ -13,3 +13,4 @@
 **/out
 **/*.tsbuildinfo
 **/.cache
+apps/api/assets/fonts/NotoSansCJK-*.ttc

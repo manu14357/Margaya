@@ -24,6 +24,10 @@ import decideApproval from "./controllers/decide-approval";
 import reopenLockedTask from "./controllers/reopen-task";
 import requestApproval from "./controllers/request-approval";
 import {
+  assertNotChangeRequestInReview,
+  isChangeRequestInReview,
+} from "./guards";
+import {
   loadTaskApprovalView,
   myApprovals,
   projectApprovalSummary,
@@ -111,21 +115,24 @@ async function taskApprovalsResponse(c: Context, taskId: string) {
   const locked = lock?.locked ?? false;
   const current = view.current;
   const pending = current?.status === "pending" ? current : null;
-  const [canUpdateTask, canUpdateProject, canReopen] = await Promise.all([
-    hasWorkspacePermission(c, { task: ["update"] }),
-    pending
-      ? hasWorkspacePermission(c, { project: ["update"] })
-      : Promise.resolve(false),
-    locked
-      ? hasWorkspacePermission(c, { locked_task: ["reopen"] })
-      : Promise.resolve(false),
-  ]);
+  const [canUpdateTask, canUpdateProject, canReopen, changeRequestRound] =
+    await Promise.all([
+      hasWorkspacePermission(c, { task: ["update"] }),
+      pending
+        ? hasWorkspacePermission(c, { project: ["update"] })
+        : Promise.resolve(false),
+      locked
+        ? hasWorkspacePermission(c, { locked_task: ["reopen"] })
+        : Promise.resolve(false),
+      // The routes refuse both there: the round belongs to the change request.
+      current ? isChangeRequestInReview(taskId) : Promise.resolve(false),
+    ]);
   return {
     ...view,
     locked,
     lockedColumnName: locked ? (lock?.columnName ?? null) : null,
     can: {
-      request: !locked && !pending && canUpdateTask,
+      request: !locked && !pending && !changeRequestRound && canUpdateTask,
       decide:
         !locked &&
         pending !== null &&
@@ -135,6 +142,7 @@ async function taskApprovalsResponse(c: Context, taskId: string) {
       cancel:
         !locked &&
         pending !== null &&
+        !changeRequestRound &&
         (pending.requestedBy?.id === userId || canUpdateProject),
       reopen: locked && canReopen,
     },
@@ -190,7 +198,7 @@ const requestApprovalRoute = createRoute({
     ),
     404: lookupNotFound("task"),
     409: errorResponse(
-      "The task already has a pending request, or it is locked",
+      "The task already has a pending request, it is locked, or it is a change request in review",
     ),
   },
 });
@@ -258,7 +266,7 @@ const cancelApprovalRoute = createRoute({
       "Unknown task or request, or a task the caller can't see",
     ),
     409: errorResponse(
-      "The request is no longer pending, or the task is locked",
+      "The request is no longer pending, the task is locked, or it is a change request in review",
     ),
   },
 });
@@ -430,6 +438,7 @@ const taskApproval = apiRouter()
   .openapi(requestApprovalRoute, async (c) => {
     const { taskId } = c.req.valid("param");
     const body = c.req.valid("json");
+    await assertNotChangeRequestInReview(taskId);
     await requestApproval({
       taskId,
       userId: c.get("userId"),
@@ -457,6 +466,7 @@ const taskApproval = apiRouter()
   .openapi(cancelApprovalRoute, async (c) => {
     const { taskId } = c.req.valid("param");
     const { requestId } = c.req.valid("json");
+    await assertNotChangeRequestInReview(taskId);
     await cancelApproval({
       taskId,
       requestId,

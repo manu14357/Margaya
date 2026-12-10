@@ -5,6 +5,7 @@ import {
   inspectionChecklistTable,
   inspectionChecklistVersionTable,
   inspectionRunTable,
+  itemMethodOperationTable,
   projectTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
@@ -255,7 +256,8 @@ export async function updateChecklist({
 
 /**
  * Deletes a checklist that has never been started; one with recorded
- * inspections answers 409 (archive it instead). Its pending runs go too.
+ * inspections, or one a routing operation names, answers 409 (archive it
+ * instead). Its pending runs go too.
  */
 export async function deleteChecklist(checklistId: string, userId: string) {
   const checklist = await getChecklist(checklistId);
@@ -272,6 +274,18 @@ export async function deleteChecklist(checklistId: string, userId: string) {
   if (used) {
     throw new HTTPException(409, {
       message: "This checklist has recorded inspections; archive it instead",
+    });
+  }
+  // The routing link is set null by the database (purging the project must
+  // not be blocked), so a deliberate delete is refused here instead.
+  const [routed] = await db
+    .select({ id: itemMethodOperationTable.id })
+    .from(itemMethodOperationTable)
+    .where(eq(itemMethodOperationTable.inspectionChecklistId, checklistId))
+    .limit(1);
+  if (routed) {
+    throw new HTTPException(409, {
+      message: "Routings use this checklist; archive it instead",
     });
   }
   await db

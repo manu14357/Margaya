@@ -27,6 +27,12 @@ export const inspectionItemSchema = z
     min: z.number().nullable(),
     max: z.number().nullable(),
     unit: z.string().nullable(),
+    nominal: z.number().nullable().optional().openapi({
+      description:
+        "number items with a nominal ± tolerance: min and max are derived from these.",
+    }),
+    tolPlus: z.number().nullable().optional(),
+    tolMinus: z.number().nullable().optional(),
   })
   .openapi("InspectionItem");
 
@@ -142,6 +148,14 @@ export const inspectionAnswerSchema = z
       description: "A follow-up exists in a project the caller can't see.",
     }),
     answeredBy: person,
+    gaugeId: z.string().nullable().openapi({
+      description:
+        "Quality app: the gauge that measured the value, when one was picked.",
+    }),
+    gaugeStatus: z.string().nullable().openapi({
+      description:
+        "The gauge's calibration status when it was used (pending, in_calibration, due_soon, overdue or failed).",
+    }),
     updatedAt: responseTimestamp,
   })
   .openapi("InspectionAnswer");

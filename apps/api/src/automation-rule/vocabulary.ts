@@ -34,6 +34,10 @@ export const TRIGGER_TYPES = [
   "schedule",
   "not_started_within",
   "approval_resolved",
+  // A completed (or amended) inspection's outcome became fail.
+  "inspection_failed",
+  // A change request (the task's engineering change) moved to a stage.
+  "change_request_stage_changed",
 ] as const;
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -241,10 +245,29 @@ export const automationTriggerSchema = z
         .optional()
         .openapi({ description: `How the approval ended. ${ANY}` }),
     }),
+    z.strictObject({
+      type: z.literal("inspection_failed"),
+      checklistIds: ids(`Checklist ids. ${ANY}`).optional(),
+      criticalOnly: z.boolean().optional().openapi({
+        description:
+          "Only when a critical item failed. Left out or false: any failed inspection.",
+      }),
+    }),
+    z.strictObject({
+      type: z.literal("change_request_stage_changed"),
+      stages: z
+        .array(
+          z.enum(["draft", "in_review", "approved", "released", "cancelled"]),
+        )
+        .min(1)
+        .max(5)
+        .optional()
+        .openapi({ description: `The stage it moved to. ${ANY}` }),
+    }),
   ])
   .openapi("AutomationTrigger", {
     description:
-      "When the rule runs. due_date_passed is checked hourly and fires once per task and due date, for open tasks whose due date passed in the last two days. custom_field_changed fires when someone sets one task's custom field, or a formula's value changes because one task's inputs changed. approval_resolved fires when a task's approval request is approved, rejected or sent back for changes. schedule runs at set times. not_started_within is checked every minute and fires once per open task that nobody picked up within the minutes; it covers tasks whose deadline falls after the rule was last saved, at most a day back.",
+      "When the rule runs. due_date_passed is checked hourly and fires once per task and due date, for open tasks whose due date passed in the last two days. custom_field_changed fires when someone sets one task's custom field, or a formula's value changes because one task's inputs changed. approval_resolved fires when a task's approval request is approved, rejected or sent back for changes. inspection_failed fires when an inspection on the task completes as failed, or an amendment turns it to failed. change_request_stage_changed fires when the change request on the task moves to another stage (released included). schedule runs at set times. not_started_within is checked every minute and fires once per open task that nobody picked up within the minutes; it covers tasks whose deadline falls after the rule was last saved, at most a day back.",
   });
 export type AutomationTrigger = z.infer<typeof automationTriggerSchema>;
 

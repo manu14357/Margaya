@@ -12,7 +12,8 @@ const OPEN = ["unstarted", "started"] as const;
 
 const template: ProjectTemplate = {
   id: "nonconformance",
-  version: 1,
+  // 2: the closed column locks its NCRs (reopen needs locked_task:reopen).
+  version: 2,
   categories: ["manufacturing", "warehouse-logistics"],
   icon: "PackageX",
   name: "projectTemplates:catalog.nonconformance.name",
@@ -51,7 +52,12 @@ const template: ProjectTemplate = {
       name: `${P}.statuses.disposition`,
       group: "started",
     },
-    { key: "closed", name: `${C}.statuses.closed`, group: "completed" },
+    {
+      key: "closed",
+      name: `${C}.statuses.closed`,
+      group: "completed",
+      locksTasks: true,
+    },
     { key: "void", name: `${P}.statuses.void`, group: "cancelled" },
   ],
 
@@ -416,10 +422,12 @@ const template: ProjectTemplate = {
       {
         key: "cert",
         title: `${P}.samples.cert`,
-        column: "closed",
+        // Not "closed": that column locks its tasks, and examples must stay
+        // removable.
+        column: "disposition",
         priority: "low",
-        startInDays: -9,
-        dueInDays: -6,
+        startInDays: -3,
+        dueInDays: 2,
         customFields: {
           "part-lot": `${P}.samples.certPart`,
           "defect-type": "documentation",

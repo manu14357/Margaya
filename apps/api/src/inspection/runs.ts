@@ -11,6 +11,7 @@ import {
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { checkGaugeUse } from "../quality/gauge-use";
 import { assertTaskUnlocked } from "../task-approval/guards";
 import { CHECKLIST_NOT_FOUND, RUN_NOT_FOUND } from "./access";
 import {
@@ -34,7 +35,82 @@ import {
   toRunSummary,
 } from "./queries";
 import { completionBlockers, scoreRun } from "./scoring";
-import type { InspectionAnswerValues, InspectionSection } from "./types";
+import type {
+  InspectionAnswerValues,
+  InspectionItem,
+  InspectionOutcome,
+  InspectionSection,
+} from "./types";
+
+/** The gauge columns of an answer (Quality app); undefined leaves them. */
+type GaugeValues = { gaugeId: string | null; gaugeStatus: string | null };
+
+/**
+ * The gauge to keep on a number answer: checked against its calibration
+ * when set (quality/gauge-use.ts), cleared with null, unchanged when left
+ * out. Only number items are measured.
+ */
+async function gaugeValuesFor(
+  item: InspectionItem,
+  workspaceId: string,
+  gaugeId: string | null | undefined,
+  acknowledged: readonly string[] | undefined,
+): Promise<GaugeValues | undefined> {
+  if (gaugeId === undefined) return undefined;
+  if (gaugeId === null) return { gaugeId: null, gaugeStatus: null };
+  if (item.kind !== "number") {
+    throw new HTTPException(400, {
+      message: `gaugeId does not apply to a ${item.kind} item`,
+    });
+  }
+  const status = await checkGaugeUse({ workspaceId, gaugeId, acknowledged });
+  return { gaugeId, gaugeStatus: status };
+}
+
+/**
+ * inspection.failed: a run completed (or was amended) with outcome fail.
+ * Feeds the inspection_failed automation trigger, webhooks and the audit
+ * log; carries ids and counts only.
+ */
+function publishFailed(
+  run: {
+    id: string;
+    projectId: string;
+    taskId: string;
+    workspaceId: string;
+    checklistId: string;
+  },
+  checklistName: string,
+  result: {
+    score: number | null;
+    failedCount: number;
+    criticalFailed: boolean;
+  },
+  userId: string,
+  amended = false,
+) {
+  return publishEvent("inspection.failed", {
+    workspaceId: run.workspaceId,
+    projectId: run.projectId,
+    taskId: run.taskId,
+    runId: run.id,
+    checklistId: run.checklistId,
+    checklistName,
+    outcome: "fail",
+    score: result.score,
+    failedCount: result.failedCount,
+    criticalFailed: result.criticalFailed,
+    amended,
+    userId,
+  });
+}
+
+function turnedToFail(
+  before: InspectionOutcome | null,
+  after: InspectionOutcome,
+): boolean {
+  return after === "fail" && before !== "fail";
+}
 
 const NOT_PERFORMER =
   "Only the person performing this inspection can record its answers";
@@ -203,13 +279,14 @@ async function upsertAnswer(
   itemId: string,
   values: InspectionAnswerValues,
   userId: string,
+  gauge?: GaugeValues,
 ) {
   await tx
     .insert(inspectionAnswerTable)
-    .values({ runId, itemId, ...values, answeredBy: userId })
+    .values({ runId, itemId, ...values, ...gauge, answeredBy: userId })
     .onConflictDoUpdate({
       target: [inspectionAnswerTable.runId, inspectionAnswerTable.itemId],
-      set: { ...values, answeredBy: userId, updatedAt: new Date() },
+      set: { ...values, ...gauge, answeredBy: userId, updatedAt: new Date() },
     });
 }
 
@@ -222,7 +299,10 @@ export async function answerItem({
 }: {
   runId: string;
   itemId: string;
-  input: AnswerInput;
+  input: AnswerInput & {
+    gaugeId?: string | null;
+    acknowledgedWarnings?: string[];
+  };
   caller: Caller;
 }) {
   const { run } = await loadRun(runId);
@@ -243,7 +323,13 @@ export async function answerItem({
   const existing = answerMap(await loadAnswers(runId)).get(itemId);
   const next = mergeAnswer(item, existing, input);
   if (input.photoIds) await assertTaskPhotos(run.taskId, next.photoIds);
-  await upsertAnswer(db, runId, itemId, next, caller.userId);
+  const gauge = await gaugeValuesFor(
+    item,
+    run.workspaceId,
+    input.gaugeId,
+    input.acknowledgedWarnings,
+  );
+  await upsertAnswer(db, runId, itemId, next, caller.userId, gauge);
   await changed(run, caller.userId);
   return runDetail(runId, caller);
 }
@@ -343,6 +429,9 @@ export async function completeRun({
     score: result.score,
     failedCount: result.failedCount,
   });
+  if (result.outcome === "fail") {
+    await publishFailed(run, checklist.name, result, caller.userId);
+  }
   if (checklist.followUpMode === "auto" && result.failedItemIds.length > 0) {
     await openAutoFollowUps(
       runId,
@@ -389,7 +478,7 @@ export async function amendRun({
   const { sections } = await runSections(run);
   const item = itemOf(sections, itemId);
 
-  await db.transaction(async (tx) => {
+  const amendOutcome = await db.transaction(async (tx) => {
     // One amendment at a time per run, so scores chain correctly.
     const [locked] = await tx
       .select({
@@ -443,8 +532,18 @@ export async function amendRun({
         amendedAt: new Date(),
       })
       .where(eq(inspectionRunTable.id, runId));
+    return { before: locked.outcome, after: result.outcome, result };
   });
 
+  if (turnedToFail(amendOutcome.before, amendOutcome.after)) {
+    await publishFailed(
+      run,
+      checklist.name,
+      amendOutcome.result,
+      caller.userId,
+      true,
+    );
+  }
   await publishEvent("inspection.amended", {
     projectId: run.projectId,
     taskId: run.taskId,
@@ -512,6 +611,7 @@ export async function recordRun({
   location,
   assetId,
   answers: inputs,
+  acknowledgedWarnings,
   statement,
   caller,
   probe,
@@ -520,7 +620,8 @@ export async function recordRun({
   checklistId: string;
   location?: string | null;
   assetId?: string | null;
-  answers: (AnswerInput & { itemId: string })[];
+  answers: (AnswerInput & { itemId: string; gaugeId?: string | null })[];
+  acknowledgedWarnings?: string[];
   statement: string;
   caller: Caller;
   probe: TaskCreateProbe;
@@ -532,10 +633,18 @@ export async function recordRun({
   await checkRunAsset(task, assetId, { canUpdate: caller.canUpdateAssets });
   const version = await currentVersion(checklist.id);
   const answers = new Map<string, InspectionAnswerValues>();
+  const gauges = new Map<string, GaugeValues>();
   for (const input of inputs) {
-    const { itemId, ...values } = input;
+    const { itemId, gaugeId, ...values } = input;
     const item = itemOf(version.sections, itemId);
     answers.set(itemId, mergeAnswer(item, answers.get(itemId), values));
+    const gauge = await gaugeValuesFor(
+      item,
+      task.workspaceId,
+      gaugeId,
+      acknowledgedWarnings,
+    );
+    if (gauge) gauges.set(itemId, gauge);
   }
   const photos = [...answers.values()].flatMap((answer) => answer.photoIds);
   await assertTaskPhotos(taskId, photos);
@@ -572,7 +681,14 @@ export async function recordRun({
       .returning();
     if (!created) throw new HTTPException(500, { message: "Failed to record" });
     for (const [itemId, values] of answers) {
-      await upsertAnswer(tx, created.id, itemId, values, caller.userId);
+      await upsertAnswer(
+        tx,
+        created.id,
+        itemId,
+        values,
+        caller.userId,
+        gauges.get(itemId),
+      );
     }
     return created;
   });
@@ -587,6 +703,9 @@ export async function recordRun({
     score: result.score,
     failedCount: result.failedCount,
   });
+  if (result.outcome === "fail") {
+    await publishFailed(run, checklist.name, result, caller.userId);
+  }
   if (checklist.followUpMode === "auto" && result.failedItemIds.length > 0) {
     await openAutoFollowUps(
       run.id,

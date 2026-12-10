@@ -8,6 +8,7 @@ import {
   putPrivateObjectFromFile,
   storageDriver,
 } from "../storage/s3";
+import { buildWorkspaceBackup } from "../workspace-backup/build";
 import {
   type BuiltWorkspaceExport,
   buildWorkspaceExport,
@@ -231,8 +232,11 @@ export async function processExport(
   heartbeat.unref();
   try {
     let completed: boolean;
-    if (row.kind === "workspace") {
-      const built = await buildWorkspaceExport(row, now);
+    if (row.kind === "workspace" || row.kind === "backup") {
+      const built =
+        row.kind === "backup"
+          ? await buildWorkspaceBackup(row, now)
+          : await buildWorkspaceExport(row, now);
       try {
         completed = await completeWorkspaceExport(row, built);
       } finally {

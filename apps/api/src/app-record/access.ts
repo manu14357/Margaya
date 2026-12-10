@@ -1,0 +1,128 @@
+import { and, eq } from "drizzle-orm";
+import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
+import db from "../database";
+import { projectTable } from "../database/schema";
+import { hiddenFromUserAndKey, isWorkspaceGuest } from "../project/visibility";
+import {
+  hasWorkspacePermission,
+  workspacePermissionChecker,
+} from "../utils/require-workspace-permission";
+import { appDisabledError, isWorkspaceAppEnabled } from "../workspace-app/gate";
+import {
+  type AppRecordSummary,
+  type AppRecordType,
+  getAppRecordType,
+  type RecordViewer,
+  visibleSummaries,
+} from "./registry";
+
+export const RECORD_NOT_FOUND =
+  "Record not found, or not in a workspace you can reach";
+const UNKNOWN_TYPE = "Unknown record type";
+
+export type RecordAccess = {
+  definition: AppRecordType;
+  summary: AppRecordSummary;
+  viewer: RecordViewer;
+};
+
+/**
+ * The viewer for record visibility: the caller plus every project hidden
+ * from them or outside the request's project-limited API key.
+ */
+export async function recordViewer(
+  userId: string,
+  workspaceId: string,
+): Promise<RecordViewer> {
+  return {
+    userId,
+    workspaceId,
+    hiddenProjectIds: new Set(await hiddenFromUserAndKey(userId, workspaceId)),
+  };
+}
+
+/**
+ * The viewer for a document kept with the record, which everyone who can open
+ * the record can open: no role, so no role-restricted file, and no restricted
+ * project but the record's own.
+ */
+export async function storedCopyViewer(
+  workspaceId: string,
+  ownProjectId: string | null,
+): Promise<RecordViewer> {
+  const restricted = await db
+    .select({ id: projectTable.id })
+    .from(projectTable)
+    .where(
+      and(
+        eq(projectTable.workspaceId, workspaceId),
+        eq(projectTable.visibility, "restricted"),
+      ),
+    );
+  return {
+    userId: "",
+    workspaceId,
+    hiddenProjectIds: new Set(
+      restricted.map((row) => row.id).filter((id) => id !== ownProjectId),
+    ),
+  };
+}
+
+/**
+ * The gate every cross-app record route runs after `workspaceAccess`: the
+ * record type is known, the caller holds its read or update permission, the
+ * app is on (403 APP_DISABLED), and the record exists in the workspace and
+ * is visible to the caller (404 otherwise, the same answer as missing, so a
+ * hidden record's existence does not show). Guests never reach app records:
+ * they are workspace-level, outside every project, and answer 404 too.
+ */
+export async function assertRecordAccess(
+  c: Context,
+  input: {
+    workspaceId: string;
+    recordType: string;
+    recordId: string;
+    need: "read" | "update";
+  },
+): Promise<RecordAccess> {
+  const definition = getAppRecordType(input.recordType);
+  if (!definition) throw new HTTPException(404, { message: UNKNOWN_TYPE });
+  if (await isWorkspaceGuest(c.get("userId"), input.workspaceId)) {
+    throw new HTTPException(404, { message: RECORD_NOT_FOUND });
+  }
+  if (!(await hasWorkspacePermission(c, definition.permissions[input.need]))) {
+    throw new HTTPException(403, { message: "Insufficient permissions" });
+  }
+  if (!(await isWorkspaceAppEnabled(input.workspaceId, definition.appKey))) {
+    throw appDisabledError(definition.appKey);
+  }
+  const loaded = (
+    await definition.load(input.workspaceId, [input.recordId])
+  ).get(input.recordId);
+  if (!loaded) throw new HTTPException(404, { message: RECORD_NOT_FOUND });
+  const viewer = await recordViewer(c.get("userId"), input.workspaceId);
+  const [summary] = await visibleSummaries(definition, viewer, [loaded]);
+  if (!summary) throw new HTTPException(404, { message: RECORD_NOT_FOUND });
+  return { definition, summary, viewer };
+}
+
+/**
+ * The record types the caller may read in the request's workspace with their
+ * app on; empty for guests. For lists that cross apps (search, scan).
+ */
+export async function readableRecordTypes(
+  c: Context,
+  workspaceId: string,
+  enabledApps: readonly string[],
+  definitions: readonly AppRecordType[],
+): Promise<AppRecordType[]> {
+  if (definitions.length === 0) return [];
+  if (await isWorkspaceGuest(c.get("userId"), workspaceId)) return [];
+  const can = await workspacePermissionChecker(c);
+  return definitions.filter(
+    (definition) =>
+      enabledApps.includes(definition.appKey) &&
+      can(definition.permissions.read),
+  );
+}

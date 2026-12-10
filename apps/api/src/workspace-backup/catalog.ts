@@ -1,0 +1,458 @@
+import { and, eq, isNull, ne, or, type SQL, sql } from "drizzle-orm";
+import { type AnyPgColumn, getTableConfig, PgTable } from "drizzle-orm/pg-core";
+import * as schema from "../database/schema";
+
+// What a workspace backup holds, table by table, and how each table's rows
+// are found, cleaned and written back. A backup is an allow-list: a table
+// that is not named here is never read, so a new table (and any secret it
+// may hold) stays out until someone adds it on purpose. Tests check that no
+// listed table exports a column that looks like a secret, that every
+// reference is either remapped or cleared, and that every stored-file table
+// declares its file columns.
+//
+// Rows are stored by SQL column name, the stable contract of the archive.
+// Foreign keys are read from the Drizzle schema: a reference to another
+// listed table is remapped to the new row's id, a reference to the
+// workspace becomes the new workspace, and a reference to a person goes
+// through the people mapping (restore.ts). Anything else is cleared, or the
+// row is left out when the column can't be empty.
+
+export type BackupTableEntry = {
+  /** The SQL table name. */
+  name: string;
+  /**
+   * A table another lane may not have created yet: skipped while missing
+   * from the schema, backed up as soon as it exists.
+   */
+  optional?: boolean;
+  /**
+   * How rows of this workspace are found, when the table's own workspace_id
+   * column isn't enough. Absent: workspace_id, else the first reference to
+   * a table listed before this one.
+   */
+  scope?: (table: PgTable, ctx: ScopeContext) => SQL;
+  /** Rows left out on purpose, besides the trash (deleted_at). */
+  where?: (table: PgTable, ctx: ScopeContext) => SQL | undefined;
+  /** Columns never written to the archive: secrets, links, run state. */
+  drop?: readonly string[];
+  /** Values every restored row gets, whatever the archive says. */
+  reset?: Readonly<Record<string, unknown>>;
+  /**
+   * Person columns that can't be empty and must not be handed to someone
+   * else: the row is left out when the person isn't in the new workspace.
+   * Other non-empty person columns go to the person restoring.
+   */
+  needsPerson?: readonly string[];
+  /**
+   * Plain text columns that hold an id of a row in this backup (not a
+   * foreign key): the row is left out when the id isn't in the backup.
+   */
+  strictIds?: readonly string[];
+  /** JSON or array columns holding user ids: unknown people are removed. */
+  personLists?: readonly string[];
+  /** A stored file per row: its bytes travel under files/<table>/<id>. */
+  file?: {
+    key: string;
+    name?: string;
+    type?: string;
+    size?: string;
+  };
+  /**
+   * Who wrote a row, by name, when the person isn't in the new workspace:
+   * `name` receives their name from the archive's people list.
+   */
+  authorName?: { person: string; name: string };
+};
+
+export type ScopeContext = {
+  workspaceId: string;
+  /** Who asked for the backup: their own private pages are included. */
+  requestedBy: string;
+};
+
+function col(table: PgTable, name: string): AnyPgColumn {
+  const column = getTableConfig(table).columns.find(
+    (entry) => entry.name === name,
+  );
+  if (!column) throw new Error(`No column ${name} in the backup catalog`);
+  return column as AnyPgColumn;
+}
+
+/** Live rows only: never what is in the trash. */
+const notTrashed = (table: PgTable) => isNull(col(table, "deleted_at"));
+
+const { pageTable: page, taskTable: task, whiteboardTable: board } = schema;
+
+/**
+ * A page the backup holds: live, in this workspace, and not someone else's
+ * private page (the same rule as the page entry below).
+ */
+function pageInBackup(pageId: AnyPgColumn, ctx: ScopeContext): SQL {
+  return sql`exists (select 1 from ${page} where ${page.id} = ${pageId} and ${page.workspaceId} = ${ctx.workspaceId} and ${page.deletedAt} is null and (${page.access} <> 'private' or ${page.ownerId} is null or ${page.ownerId} = ${ctx.requestedBy}))`;
+}
+
+/**
+ * A whiteboard the backup may hold as far as its page goes: not the canvas
+ * of a page in the trash or of someone else's private page.
+ */
+function canvasInBackup(boardId: AnyPgColumn, ctx: ScopeContext): SQL {
+  return sql`not exists (select 1 from ${page} where ${page.canvasWhiteboardId} = ${boardId} and (${page.deletedAt} is not null or (${page.access} = 'private' and ${page.ownerId} is not null and ${page.ownerId} <> ${ctx.requestedBy})))`;
+}
+
+/** A live whiteboard of this workspace that the backup holds. */
+function boardInBackup(boardId: AnyPgColumn, ctx: ScopeContext): SQL {
+  return sql`exists (select 1 from ${board} where ${board.id} = ${boardId} and ${board.workspaceId} = ${ctx.workspaceId} and ${board.deletedAt} is null and ${canvasInBackup(board.id, ctx)})`;
+}
+
+/** A live task of this workspace. */
+function taskInBackup(taskId: AnyPgColumn): SQL {
+  return sql`exists (select 1 from ${task} where ${task.id} = ${taskId} and ${task.deletedAt} is null)`;
+}
+
+// Run state, counters and schedules of rules: a restored rule starts off
+// and fresh, so the owner looks at it before it acts again.
+const RULE_RESET = {
+  enabled: false,
+  run_count: 0,
+  failure_count: 0,
+  last_run_at: null,
+  last_outcome: null,
+} as const;
+
+/**
+ * In dependency order. Order matters only for readability: restore sorts by
+ * references itself and fills references to later tables afterwards.
+ */
+export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
+  // Workspace settings.
+  { name: "workspace_role" },
+  { name: "team" },
+  { name: "team_member", needsPerson: ["user_id"] },
+  {
+    name: "label",
+    // Task labels are copies of workspace labels and may carry no
+    // workspace id of their own.
+    scope: (table, ctx) =>
+      or(
+        eq(col(table, "workspace_id"), ctx.workspaceId),
+        sql`${col(table, "task_id")} in (select t.id from task t join project p on p.id = t.project_id where p.workspace_id = ${ctx.workspaceId})`,
+      ) as SQL,
+    where: (table) => isNull(col(table, "deletion_started_at")),
+  },
+  { name: "page_tag" },
+  { name: "workspace_app" },
+  { name: "number_sequence" },
+  { name: "unit" },
+  { name: "unit_conversion" },
+  { name: "register_item" },
+  { name: "site" },
+
+  // Projects and their settings.
+  {
+    name: "project",
+    // A public board needs its owner to publish it again.
+    reset: { is_public: false },
+  },
+  { name: "project_member", needsPerson: ["user_id"] },
+  { name: "column" },
+  { name: "custom_field_definition" },
+  { name: "estimate" },
+  { name: "estimate_point" },
+  { name: "cycle" },
+  { name: "module" },
+  { name: "module_member", needsPerson: ["user_id"] },
+  { name: "module_link" },
+  { name: "automation_rule", reset: { ...RULE_RESET, next_run_at: null } },
+  { name: "project_budget" },
+
+  // Tasks and what hangs off them.
+  {
+    name: "task",
+    drop: ["trash_batch_id"],
+  },
+  { name: "task_assignee", needsPerson: ["user_id"] },
+  { name: "task_relation" },
+  { name: "task_link" },
+  { name: "custom_field_value" },
+  { name: "cycle_task" },
+  { name: "module_task" },
+  {
+    name: "activity",
+    authorName: { person: "user_id", name: "external_user_name" },
+  },
+  { name: "comment" },
+  { name: "reaction", needsPerson: ["user_id"] },
+  { name: "time_entry" },
+  { name: "task_description_version" },
+  {
+    name: "task_approval_request",
+    // History only: a request still waiting names approvers who may not
+    // come along, and would hold the task forever.
+    where: (table) => ne(col(table, "status"), "pending"),
+  },
+  { name: "task_approval_approver" },
+  { name: "task_register_item" },
+
+  // Pages and whiteboards.
+  {
+    name: "whiteboard",
+    // The canvas of a private page stays with that page's owner.
+    where: (table, ctx) => canvasInBackup(col(table, "id"), ctx),
+    drop: ["public_token", "published_at", "published_by_id"],
+  },
+  {
+    name: "page",
+    // Someone's private page stays theirs: only ownerless ones and the
+    // requester's own are backed up, like the workspace export.
+    where: (table, ctx) =>
+      or(
+        ne(col(table, "access"), "private"),
+        isNull(col(table, "owner_id")),
+        eq(col(table, "owner_id"), ctx.requestedBy),
+      ),
+    drop: ["public_token", "published_at", "published_by_id"],
+  },
+  { name: "page_comment" },
+  {
+    name: "comment_thread",
+    // A thread sits on a page or on a whiteboard: scoped by either, and
+    // only when that page or whiteboard is in the backup.
+    scope: (table, ctx) =>
+      or(
+        pageInBackup(col(table, "page_id"), ctx),
+        boardInBackup(col(table, "whiteboard_id"), ctx),
+      ) as SQL,
+  },
+  { name: "thread_comment" },
+  {
+    name: "whiteboard_task_link",
+    where: (table, ctx) => boardInBackup(col(table, "whiteboard_id"), ctx),
+  },
+  {
+    name: "asset",
+    // A file goes along only with what it belongs to: never the files of a
+    // private page that stays out, or of a task in the trash.
+    where: (table, ctx) =>
+      and(
+        or(
+          isNull(col(table, "page_id")),
+          pageInBackup(col(table, "page_id"), ctx),
+        ),
+        or(isNull(col(table, "task_id")), taskInBackup(col(table, "task_id"))),
+      ),
+    file: {
+      key: "object_key",
+      name: "filename",
+      type: "mime_type",
+      size: "size",
+    },
+  },
+  {
+    name: "whiteboard_asset",
+    where: (table, ctx) => boardInBackup(col(table, "whiteboard_id"), ctx),
+    file: { key: "object_key", type: "mime_type", size: "size" },
+  },
+
+  // Inspections.
+  { name: "inspection_checklist" },
+  { name: "inspection_checklist_version" },
+  { name: "inspection_run" },
+  { name: "inspection_answer" },
+  { name: "inspection_amendment" },
+
+  // Quality.
+  { name: "quality_settings" },
+  { name: "quality_issue_type" },
+  { name: "quality_issue" },
+  { name: "quality_issue_line" },
+  { name: "quality_issue_link" },
+  { name: "quality_action" },
+  { name: "gauge" },
+  { name: "calibration_record" },
+
+  // Maintenance.
+  { name: "work_center" },
+  { name: "process" },
+  { name: "process_work_center" },
+  { name: "failure_mode" },
+  { name: "maintenance_settings" },
+  { name: "maintenance_plan" },
+  { name: "maintenance_order" },
+  { name: "maintenance_order_work_center" },
+
+  // Costing.
+  { name: "costing_settings" },
+  { name: "cost_rate" },
+  { name: "expense" },
+  { name: "cost_entry", strictIds: ["source_id"] },
+  { name: "time_entry_cost" },
+
+  // Records shared by the modules.
+  { name: "record_task_link", strictIds: ["record_id"] },
+  { name: "record_event", strictIds: ["record_id"] },
+  { name: "workspace_automation_rule", reset: RULE_RESET },
+
+  // Items, methods and engineering changes (wave 2).
+  { name: "change_request_category", optional: true },
+  { name: "change_request_settings", optional: true },
+  { name: "change_request", optional: true },
+  { name: "item_settings", optional: true },
+  { name: "item_category", optional: true },
+  { name: "item", optional: true },
+  { name: "item_supersession", optional: true },
+  { name: "task_item", optional: true },
+  { name: "item_method", optional: true },
+  { name: "item_method_operation", optional: true },
+  { name: "item_method_line", optional: true },
+  { name: "item_operation_step", optional: true },
+  { name: "item_operation_tool", optional: true },
+  { name: "item_operation_parameter", optional: true },
+  { name: "item_cost_rollup", optional: true },
+  { name: "change_request_item", optional: true },
+  {
+    name: "record_attachment",
+    optional: true,
+    strictIds: ["record_id"],
+    file: {
+      key: "object_key",
+      name: "file_name",
+      type: "mime_type",
+      size: "size",
+    },
+  },
+  { name: "item_file_meta", optional: true },
+  { name: "record_field_definition", optional: true },
+  { name: "record_field_value", optional: true, strictIds: ["record_id"] },
+  { name: "record_tag", optional: true, strictIds: ["record_id"] },
+  { name: "record_comment", optional: true, strictIds: ["record_id"] },
+  {
+    name: "approval_policy",
+    optional: true,
+    personLists: ["approver_user_ids"],
+  },
+];
+
+/**
+ * What a backup never holds, listed in its manifest and on the restore
+ * report. Secrets first: they never leave the server.
+ */
+export const BACKUP_LEFT_OUT = [
+  "secrets",
+  "integrations",
+  "people",
+  "privatePages",
+  "trash",
+  "personal",
+  "history",
+] as const;
+export type BackupLeftOut = (typeof BACKUP_LEFT_OUT)[number];
+
+/** Tables the archive never touches, whatever a future catalog says. */
+export const NEVER_BACKED_UP = new Set([
+  "user",
+  "session",
+  "account",
+  "verification",
+  "two_factor",
+  "apikey",
+  "workspace_webhook",
+  "webhook_delivery",
+  "integration",
+  "github_integration",
+  "slack_connection",
+  "slack_user_link",
+  "intake_email_settings",
+  "sso_provider",
+  "scim_provider",
+  "workspace_ai_setting",
+  "ai_connector",
+  "mcp_oauth_grant",
+  "mcp_oauth_token",
+  "mcp_oauth_state",
+  "device_code",
+  "shared_device",
+  "shared_device_session",
+  "user_device_pin",
+  "calendar_feed",
+  "a2a_push_config",
+  "project_publication",
+  "push_subscription",
+  "invitation",
+  "workspace_member",
+  "workspace_restore",
+  "task_export",
+  "task_export_file",
+  "audit_log",
+  "notification",
+  // Made from the record files; a restored workspace makes its own.
+  "record_file_model",
+]);
+
+export type ResolvedEntry = BackupTableEntry & {
+  table: PgTable;
+  /** SQL column name → the Drizzle property name. */
+  properties: ReadonlyMap<string, string>;
+};
+
+let resolved: ResolvedEntry[] | null = null;
+
+/** Every PgTable the schema exports, by SQL name. */
+export function schemaTables(): Map<string, PgTable> {
+  const out = new Map<string, PgTable>();
+  for (const value of Object.values(schema)) {
+    if (value instanceof PgTable) out.set(getTableConfig(value).name, value);
+  }
+  return out;
+}
+
+function propertiesOf(table: PgTable): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [property, column] of Object.entries(
+    table as unknown as Record<string, unknown>,
+  )) {
+    const name = (column as { name?: unknown } | null)?.name;
+    if (
+      column &&
+      typeof column === "object" &&
+      "columnType" in column &&
+      typeof name === "string"
+    ) {
+      out.set(name, property);
+    }
+  }
+  return out;
+}
+
+/** The catalog with its tables, leaving out optional ones not yet built. */
+export function resolvedCatalog(): ResolvedEntry[] {
+  if (resolved) return resolved;
+  const tables = schemaTables();
+  const out: ResolvedEntry[] = [];
+  for (const entry of BACKUP_CATALOG) {
+    const table = tables.get(entry.name);
+    if (!table) {
+      if (entry.optional) continue;
+      throw new Error(`The backup catalog names a missing table ${entry.name}`);
+    }
+    if (NEVER_BACKED_UP.has(entry.name)) {
+      throw new Error(`${entry.name} must never be backed up`);
+    }
+    out.push({ ...entry, table, properties: propertiesOf(table) });
+  }
+  resolved = out;
+  return out;
+}
+
+/** Test helper: read the schema again. */
+export function forgetResolvedCatalog() {
+  resolved = null;
+}
+
+export function hasColumn(table: PgTable, name: string): boolean {
+  return getTableConfig(table).columns.some((column) => column.name === name);
+}
+
+/** The table's own rows of the workspace, before any parent check. */
+export function trashFilter(table: PgTable): SQL | undefined {
+  return hasColumn(table, "deleted_at") ? notTrashed(table) : undefined;
+}

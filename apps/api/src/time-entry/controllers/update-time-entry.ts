@@ -1,5 +1,10 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
+import {
+  guardTimeEntryChange,
+  syncTimeEntryCost,
+} from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
 import { assertTaskUnlocked } from "../../task-approval/guards";
@@ -14,11 +19,13 @@ type UpdateTimeEntryParams = {
   startTime: Date;
   endTime?: Date;
   description?: string;
+  /** Omitted keeps the entry's billable flag. */
+  billable?: boolean;
 };
 
 async function updateTimeEntry(params: UpdateTimeEntryParams) {
   const { timeEntryId, userId, mayChangeOthers, startTime, endTime } = params;
-  const { description } = params;
+  const { description, billable } = params;
 
   const [existingTimeEntry] = await db
     .select()
@@ -42,16 +49,26 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
 
   const duration = resolveDuration(startTime, effectiveEndTime ?? undefined);
 
-  const [updatedTimeEntry] = await db
-    .update(timeEntryTable)
-    .set({
-      startTime,
-      endTime: effectiveEndTime,
-      duration,
-      ...(description !== undefined && { description }),
-    })
-    .where(eq(timeEntryTable.id, timeEntryId))
-    .returning();
+  // The costing guard (its locked day) runs before the write and the new
+  // pricing after it, in one transaction: a refused day rolls the edit back.
+  let change: LedgerChange | null = null;
+  const updatedTimeEntry = await db.transaction(async (tx) => {
+    await guardTimeEntryChange(tx, timeEntryId);
+    const [updated] = await tx
+      .update(timeEntryTable)
+      .set({
+        startTime,
+        endTime: effectiveEndTime,
+        duration,
+        ...(description !== undefined && { description }),
+        ...(billable !== undefined && { billable }),
+      })
+      .where(eq(timeEntryTable.id, timeEntryId))
+      .returning();
+    if (updated) change = await syncTimeEntryCost(tx, timeEntryId, userId);
+    return updated;
+  });
+  await publishLedgerChange(change, userId);
 
   return updatedTimeEntry;
 }

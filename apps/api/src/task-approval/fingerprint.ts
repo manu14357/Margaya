@@ -20,6 +20,10 @@ type FingerprintRow = {
  * as no value. Formula values are left out too: they are derived, and a date
  * change (itself excluded) can recompute them. One statement for any number
  * of tasks.
+ *
+ * An NCR's affected material and its dispositions count as fields,
+ * so changing what an MRB approved makes the approval stale. A task with no
+ * NCR lines hashes exactly as before.
  */
 export async function taskFingerprints(
   taskIds: readonly string[],
@@ -37,6 +41,15 @@ export async function taskFingerprints(
         join custom_field_definition d on d.id = v.field_id
         where v.task_id = t.id and v.value is not null and v.value <> ''
           and d.type <> 'formula'
+      ), '') || coalesce('#ncr:' || (
+        select string_agg(
+          l.id || ':' || coalesce(l.description, '') || ':'
+            || coalesce(l.lot_or_serial, '') || ':'
+            || coalesce(l.quantity::text, '') || ':' || l.disposition,
+          '|' order by l.id)
+        from quality_issue_line l
+        join quality_issue q on q.id = l.issue_id
+        where q.task_id = t.id
       ), '')) as fields,
       md5(coalesce((
         select string_agg(a.id, '|' order by a.id)

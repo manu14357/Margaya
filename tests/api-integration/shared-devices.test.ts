@@ -8,6 +8,7 @@ import {
   sharedDeviceSessionTable,
   sharedDeviceTable,
   userDevicePinTable,
+  workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import {
@@ -884,6 +885,74 @@ describe("API integration: shared devices", () => {
       (await request(`/api/project?workspaceId=${workspaceId}`, browser.header))
         .status,
     ).toBe(401);
+  });
+
+  it("reports a machine problem from the floor, inside the device's projects", async () => {
+    await db.insert(workspaceAppTable).values({
+      workspaceId,
+      appKey: "maintenance",
+      enabled: true,
+      enabledBy: owner.id,
+    });
+    const base = `/api/maintenance/workspace/${workspaceId}`;
+    const pickProject = async (requestProjectId: string) => {
+      const response = await request(`${base}/settings`, ownerCookie, {
+        method: "PUT",
+        body: { requestProjectId },
+      });
+      expect(response.status, await response.clone().text()).toBe(200);
+    };
+    await pickProject(lineProject);
+    const { browser } = await unlockedWorker({
+      name: "Line tablet",
+      projectIds: [lineProject],
+    });
+    const report = () =>
+      request(`${base}/requests`, browser.header, {
+        method: "POST",
+        body: { title: "Belt slips" },
+      });
+    const sent = await report();
+    expect(sent.status, await sent.clone().text()).toBe(200);
+    const order = (await sent.json()) as {
+      id: string;
+      allowedActions: string[];
+    };
+    // Reading it back is fine; changing the record is office work.
+    expect(order.allowedActions).toEqual([]);
+    expect(
+      (await request(`/api/maintenance/orders/${order.id}`, browser.header))
+        .status,
+    ).toBe(200);
+    const patch = await request(
+      `/api/maintenance/orders/${order.id}`,
+      browser.header,
+      { method: "PATCH", body: { impact: "down" } },
+    );
+    expect(patch.status).toBe(403);
+    // An order outside the device's projects is neither listed nor opened.
+    const office = await request("/api/maintenance/orders", ownerCookie, {
+      method: "POST",
+      body: { projectId: dockProject, title: "Dock door" },
+    });
+    expect(office.status, await office.clone().text()).toBe(200);
+    const dockOrder = (await office.json()) as { id: string };
+    const list = (await (
+      await request(`${base}/orders`, browser.header)
+    ).json()) as { items: { id: string }[] };
+    expect(list.items.map((item) => item.id)).toEqual([order.id]);
+    expect(
+      (await request(`/api/maintenance/orders/${dockOrder.id}`, browser.header))
+        .status,
+    ).toBe(404);
+    // Reports that go to a project the device can't reach are off for it.
+    await pickProject(dockProject);
+    expect((await report()).status).toBe(404);
+    const settings = await request(`${base}/settings`, browser.header);
+    expect(await settings.json()).toEqual({
+      requestProjectId: null,
+      requestProjectName: null,
+    });
   });
 
   it("gives an instance admin no admin reach on a device", async () => {

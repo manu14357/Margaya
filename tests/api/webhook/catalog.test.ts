@@ -91,6 +91,19 @@ describe("webhook catalog completeness", () => {
       "publication.published",
       "publication.unpublished",
       "publication.updated",
+      "costing.expense_submitted",
+      "costing.expense_withdrawn",
+      "costing.expense_approved",
+      "costing.expense_rejected",
+      "costing.expense_voided",
+      "site.updated",
+      "site.archived",
+      "site.unarchived",
+      "item.created",
+      "item.updated",
+      "item.deleted",
+      "item.revision_created",
+      "item.status_changed",
     ]) {
       expect(INTEGRATED_INTERNAL_EVENTS, name).toContain(name);
     }
@@ -133,6 +146,37 @@ describe("webhook catalog completeness", () => {
     expect(vote?.changes({ value: 1, up: 3, down: 1 })).toEqual({
       vote: { value: 1, up: 3, down: 1 },
     });
+  });
+
+  it("places NCR events by their task, with the task privacy rules", () => {
+    for (const name of [
+      "quality.issue_created",
+      "quality.issue_updated",
+      "quality.issue_closed",
+      "quality.issue_reopened",
+      "quality.issue_deleted",
+      "quality.disposition_set",
+    ]) {
+      const issue = webhookSourceFor(name);
+      // The payload's projectId may trail a moved task: the task decides.
+      expect(
+        issue?.locate({ workspaceId: "w", projectId: "old", taskId: "t" }),
+        name,
+      ).toEqual({ workspaceId: "w", taskId: "t" });
+      expect(issue?.privacy, name).toContain("triage");
+    }
+  });
+
+  it("keeps expense claims private", () => {
+    for (const name of [
+      "costing.expense_submitted",
+      "costing.expense_withdrawn",
+      "costing.expense_approved",
+      "costing.expense_rejected",
+      "costing.expense_voided",
+    ]) {
+      expect(WEBHOOK_EXCLUDED_EVENTS[name], name).toMatch(/private/);
+    }
   });
 
   it("skips comment hints that name no comment", () => {

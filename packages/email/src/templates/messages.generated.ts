@@ -3611,6 +3611,14 @@ const notificationTexts = {
 					"contentApproved": "Your approval request for {{taskTitle}} was approved",
 					"contentRejected": "Your approval request for {{taskTitle}} was rejected",
 					"contentChangesRequested": "Changes were requested on {{taskTitle}}"
+				},
+				"gauge_due": {
+					"title": "Calibration due: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Record its calibration to keep using it."
+				},
+				"gauge_failed": {
+					"title": "Calibration failed: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repair or replace the gauge, then record a new calibration."
 				}
 			},
 			"reminderLeadTime": {
@@ -3774,6 +3782,14 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} üçün təsdiq sorğunuz təsdiqləndi",
 					"contentRejected": "{{taskTitle}} üçün təsdiq sorğunuz rədd edildi",
 					"contentChangesRequested": "{{taskTitle}} üzrə dəyişiklik istənildi"
+				},
+				"gauge_due": {
+					"content": "Ondan istifadəyə davam etmək üçün kalibrləməsini qeyd edin.",
+					"title": "Kalibrləmə vaxtı çatıb: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ölçü alətini təmir edin və ya dəyişdirin, sonra yeni kalibrləməni qeyd edin.",
+					"title": "Kalibrləmə uğursuz oldu: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -3937,6 +3953,14 @@ const notificationTexts = {
 					"contentApproved": "Deine Freigabeanfrage für {{taskTitle}} wurde genehmigt",
 					"contentRejected": "Deine Freigabeanfrage für {{taskTitle}} wurde abgelehnt",
 					"contentChangesRequested": "Für {{taskTitle}} wurden Änderungen angefordert"
+				},
+				"gauge_due": {
+					"content": "Erfasse die Kalibrierung, um das Prüfmittel weiter zu verwenden.",
+					"title": "Kalibrierung fällig: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repariere oder ersetze das Prüfmittel und erfasse dann eine neue Kalibrierung.",
+					"title": "Kalibrierung nicht bestanden: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4100,6 +4124,14 @@ const notificationTexts = {
 					"contentApproved": "Το αίτημα έγκρισής σας για {{taskTitle}} εγκρίθηκε",
 					"contentRejected": "Το αίτημα έγκρισής σας για {{taskTitle}} απορρίφθηκε",
 					"contentChangesRequested": "Ζητήθηκαν αλλαγές στην εργασία {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Καταγράψτε τη βαθμονόμησή του για να συνεχίσετε να το χρησιμοποιείτε.",
+					"title": "Απαιτείται βαθμονόμηση: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Επισκευάστε ή αντικαταστήστε το όργανο μέτρησης και μετά καταγράψτε νέα βαθμονόμηση.",
+					"title": "Η βαθμονόμηση απέτυχε: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4265,6 +4297,14 @@ const notificationTexts = {
 					"contentApproved": "Tu solicitud de aprobación de {{taskTitle}} se ha aprobado",
 					"contentRejected": "Tu solicitud de aprobación de {{taskTitle}} se ha rechazado",
 					"contentChangesRequested": "Se han pedido cambios en {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registra su calibración para seguir usándolo.",
+					"title": "Calibración pendiente: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repara o sustituye el instrumento y registra después una nueva calibración.",
+					"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4433,6 +4473,14 @@ const notificationTexts = {
 					"contentApproved": "Votre demande d'approbation pour {{taskTitle}} a été approuvée",
 					"contentRejected": "Votre demande d'approbation pour {{taskTitle}} a été refusée",
 					"contentChangesRequested": "Des modifications ont été demandées sur {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Enregistrez son étalonnage pour continuer à l'utiliser.",
+					"title": "Étalonnage à faire : {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Réparez ou remplacez l'instrument, puis enregistrez un nouvel étalonnage.",
+					"title": "Étalonnage non conforme : {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4599,6 +4647,14 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध स्वीकृत हुआ",
 					"contentRejected": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध अस्वीकार हुआ",
 					"contentChangesRequested": "{{taskTitle}} में बदलाव माँगे गए"
+				},
+				"gauge_due": {
+					"content": "इसका उपयोग जारी रखने के लिए इसका कैलिब्रेशन दर्ज करें।",
+					"title": "कैलिब्रेशन नियत: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "गेज की मरम्मत करें या उसे बदलें, फिर नया कैलिब्रेशन दर्ज करें।",
+					"title": "कैलिब्रेशन फ़ेल: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4760,6 +4816,14 @@ const notificationTexts = {
 					"contentApproved": "Permintaan persetujuan Anda untuk {{taskTitle}} disetujui",
 					"contentRejected": "Permintaan persetujuan Anda untuk {{taskTitle}} ditolak",
 					"contentChangesRequested": "Perubahan diminta pada {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Catat kalibrasinya agar tetap dapat digunakan.",
+					"title": "Saatnya kalibrasi: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru.",
+					"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4922,6 +4986,14 @@ const notificationTexts = {
 					"contentApproved": "La tua richiesta di approvazione per {{taskTitle}} è stata approvata",
 					"contentRejected": "La tua richiesta di approvazione per {{taskTitle}} è stata rifiutata",
 					"contentChangesRequested": "Sono state richieste modifiche a {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registra la taratura per continuare a usarlo.",
+					"title": "Taratura in scadenza: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ripara o sostituisci lo strumento, poi registra una nuova taratura.",
+					"title": "Taratura non superata: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5086,6 +5158,14 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} の承認依頼が承認されました",
 					"contentRejected": "{{taskTitle}} の承認依頼が却下されました",
 					"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
+				},
+				"gauge_due": {
+					"content": "使用を続けるには、校正を記録してください。",
+					"title": "校正期限: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "ゲージを修理または交換してから、新しい校正を記録してください。",
+					"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5244,6 +5324,14 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}}에 대한 승인 요청이 승인되었습니다",
 					"contentRejected": "{{taskTitle}}에 대한 승인 요청이 거절되었습니다",
 					"contentChangesRequested": "{{taskTitle}}에 수정이 요청되었습니다"
+				},
+				"gauge_due": {
+					"content": "계속 사용하려면 교정을 기록하세요.",
+					"title": "교정 기한 도래: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요.",
+					"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5404,6 +5492,14 @@ const notificationTexts = {
 					"contentApproved": "Твоето барање за одобрување на {{taskTitle}} е одобрено",
 					"contentRejected": "Твоето барање за одобрување на {{taskTitle}} е одбиено",
 					"contentChangesRequested": "Побарани се промени на {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Евидентирај го неговото калибрирање за да продолжиш да го користиш.",
+					"title": "Рок за калибрирање: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Поправи го или замени го мерниот инструмент, па евидентирај ново калибрирање.",
+					"title": "Неуспешно калибрирање: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5567,6 +5663,14 @@ const notificationTexts = {
 					"contentApproved": "Je goedkeuringsverzoek voor {{taskTitle}} is goedgekeurd",
 					"contentRejected": "Je goedkeuringsverzoek voor {{taskTitle}} is afgewezen",
 					"contentChangesRequested": "Er zijn wijzigingen gevraagd voor {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Leg de kalibratie vast om het meetmiddel te blijven gebruiken.",
+					"title": "Kalibratie nodig: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast.",
+					"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5734,6 +5838,14 @@ const notificationTexts = {
 					"contentApproved": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została zatwierdzona",
 					"contentRejected": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została odrzucona",
 					"contentChangesRequested": "Poproszono o zmiany w zadaniu {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Zarejestruj wzorcowanie, aby nadal używać tego przyrządu.",
+					"title": "Termin wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie.",
+					"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5905,6 +6017,14 @@ const notificationTexts = {
 					"contentApproved": "Seu pedido de aprovação para {{taskTitle}} foi aprovado",
 					"contentRejected": "Seu pedido de aprovação para {{taskTitle}} foi rejeitado",
 					"contentChangesRequested": "Foram solicitadas alterações em {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registre a calibração para continuar usando este instrumento.",
+					"title": "Calibração a vencer: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repare ou substitua o instrumento e depois registre uma nova calibração.",
+					"title": "Calibração reprovada: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6075,6 +6195,14 @@ const notificationTexts = {
 					"contentApproved": "Ваш запрос на утверждение «{{taskTitle}}» одобрен",
 					"contentRejected": "Ваш запрос на утверждение «{{taskTitle}}» отклонён",
 					"contentChangesRequested": "По «{{taskTitle}}» запрошены изменения"
+				},
+				"gauge_due": {
+					"content": "Запишите калибровку, чтобы и дальше пользоваться этим средством измерений.",
+					"title": "Срок калибровки: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Отремонтируйте или замените средство измерений, затем запишите новую калибровку.",
+					"title": "Калибровка не пройдена: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6244,6 +6372,14 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} için onay isteğiniz onaylandı",
 					"contentRejected": "{{taskTitle}} için onay isteğiniz reddedildi",
 					"contentChangesRequested": "{{taskTitle}} üzerinde değişiklik istendi"
+				},
+				"gauge_due": {
+					"content": "Kullanmaya devam etmek için kalibrasyonunu kaydedin.",
+					"title": "Kalibrasyon zamanı geldi: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ölçü aletini onarın veya değiştirin, ardından yeni bir kalibrasyon kaydedin.",
+					"title": "Kalibrasyon başarısız: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6411,6 +6547,14 @@ const notificationTexts = {
 					"contentApproved": "Ваш запит на погодження {{taskTitle}} схвалено",
 					"contentRejected": "Ваш запит на погодження {{taskTitle}} відхилено",
 					"contentChangesRequested": "Щодо {{taskTitle}} запитано зміни"
+				},
+				"gauge_due": {
+					"content": "Запишіть калібрування, щоб і далі користуватися цим засобом вимірювань.",
+					"title": "Термін калібрування: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Відремонтуйте або замініть засіб вимірювань, а потім запишіть нове калібрування.",
+					"title": "Калібрування не пройдено: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6578,6 +6722,14 @@ const notificationTexts = {
 					"contentApproved": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã được chấp thuận",
 					"contentRejected": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã bị từ chối",
 					"contentChangesRequested": "{{taskTitle}} được yêu cầu chỉnh sửa"
+				},
+				"gauge_due": {
+					"content": "Hãy ghi nhận hiệu chuẩn để tiếp tục sử dụng.",
+					"title": "Đến hạn hiệu chuẩn: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới.",
+					"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6736,6 +6888,14 @@ const notificationTexts = {
 					"contentApproved": "你对 {{taskTitle}} 的审批请求已通过",
 					"contentRejected": "你对 {{taskTitle}} 的审批请求被拒绝",
 					"contentChangesRequested": "{{taskTitle}} 被要求修改"
+				},
+				"gauge_due": {
+					"content": "请记录校准以继续使用。",
+					"title": "校准到期：{{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "请维修或更换该量具，然后记录新的校准。",
+					"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}"
 				}
 			},
 			"reminderLeadTime": {

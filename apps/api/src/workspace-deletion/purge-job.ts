@@ -1,7 +1,12 @@
 import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
 import db from "../database";
-import { assetTable, workspaceTable } from "../database/schema";
+import {
+  assetTable,
+  recordAttachmentTable,
+  workspaceTable,
+} from "../database/schema";
 import { recordInstanceAudit } from "../instance-admin/audit";
+import { modelObjectKeys } from "../model-conversion/queue";
 import { HOURLY_JOB_HOLD_MS, withJobLease } from "../scheduler/leader-lock";
 import { deleteS3Keys } from "../storage/cleanup-assets";
 import { purgeWorkspaceExports } from "../task-export/storage";
@@ -32,6 +37,12 @@ async function purgeWorkspace(
     .select({ objectKey: assetTable.objectKey })
     .from(assetTable)
     .where(eq(assetTable.workspaceId, workspace.id));
+  // Files attached to app records (items, NCRs, work centers ...).
+  const recordFiles = await db
+    .select({ objectKey: recordAttachmentTable.objectKey })
+    .from(recordAttachmentTable)
+    .where(eq(recordAttachmentTable.workspaceId, workspace.id));
+  const modelKeys = await modelObjectKeys(db, { workspaceId: workspace.id });
   const boardImageKeys = await workspaceBoardAssetKeys(workspace.id);
 
   const [deleted] = await db
@@ -46,7 +57,15 @@ async function purgeWorkspace(
     .returning({ id: workspaceTable.id });
   if (!deleted) return false;
 
-  const keys = [...assets.map((asset) => asset.objectKey), ...boardImageKeys];
+  // A set: revisions of an item may share the objects of their 3D models.
+  const keys = [
+    ...new Set([
+      ...assets.map((asset) => asset.objectKey),
+      ...recordFiles.map((file) => file.objectKey),
+      ...modelKeys,
+      ...boardImageKeys,
+    ]),
+  ];
   for (let start = 0; start < keys.length; start += FILE_BATCH) {
     await deleteS3Keys(keys.slice(start, start + FILE_BATCH)).catch((error) => {
       console.error("Stored files of a purged workspace remain", error);

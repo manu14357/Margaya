@@ -1,14 +1,27 @@
 import { createHmac } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
   auditLogTable,
+  changeRequestItemTable,
+  changeRequestTable,
   instanceAuditLogTable,
+  itemMethodLineTable,
+  itemMethodOperationTable,
+  itemMethodTable,
+  itemOperationToolTable,
+  itemTable,
+  processTable,
+  recordAttachmentTable,
+  taskItemTable,
+  unitTable,
+  workCenterTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { handleGiteaWebhookRequest } from "../../apps/api/src/plugins/gitea/webhook-handler";
 import { findAllIntegrationsByRepo } from "../../apps/api/src/plugins/github/services/task-service";
+import { deleteS3Keys } from "../../apps/api/src/storage/cleanup-assets";
 import { runWorkspaceDeletionPurge } from "../../apps/api/src/workspace-deletion/purge-job";
 import { createApiKey } from "./helpers/api-keys";
 import { addPerson } from "./helpers/assignees";
@@ -19,6 +32,17 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+
+// Stored files are not touched; the purge's file cleanup is recorded.
+vi.mock(
+  "../../apps/api/src/storage/cleanup-assets",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../apps/api/src/storage/cleanup-assets")
+    >()),
+    deleteS3Keys: vi.fn(async () => []),
+  }),
+);
 
 // 5.3: deleting a workspace schedules it; it is read-only (and its API keys
 // stop working) during the grace period, its owner can cancel, and the purge
@@ -261,6 +285,149 @@ describe("delayed workspace deletion", () => {
       "workspace.deletion_scheduled",
       "workspace.purged",
     ]);
+  });
+
+  it("purges a workspace with Items data, restrict links and record files", async () => {
+    const s = await scene();
+    const ws = s.workspace.id;
+    const [unit] = await db
+      .insert(unitTable)
+      .values({ workspaceId: ws, code: "ea", name: "Each", dimension: "count" })
+      .returning();
+    if (!unit) throw new Error("no unit");
+    const [top, bolt] = await db
+      .insert(itemTable)
+      .values([
+        {
+          workspaceId: ws,
+          number: "IT-1",
+          kind: "part",
+          name: "Top",
+          unitId: unit.id,
+        },
+        {
+          workspaceId: ws,
+          number: "IT-2",
+          kind: "tool",
+          name: "Bolt",
+          unitId: unit.id,
+        },
+      ])
+      .returning();
+    if (!top || !bolt) throw new Error("no items");
+    const [method] = await db
+      .insert(itemMethodTable)
+      .values({ workspaceId: ws, itemId: top.id, version: 1 })
+      .returning();
+    if (!method) throw new Error("no method");
+    // Bolt is a BOM component of Top and a tool on Top's operation, which
+    // runs a process on a work center (all restrict links).
+    await db.insert(itemMethodLineTable).values({
+      workspaceId: ws,
+      methodId: method.id,
+      parentItemId: top.id,
+      componentItemId: bolt.id,
+      quantity: "2",
+      unitId: unit.id,
+      lineType: "bought",
+    });
+    const [process] = await db
+      .insert(processTable)
+      .values({ workspaceId: ws, name: "Turning", type: "process" })
+      .returning();
+    const [center] = await db
+      .insert(workCenterTable)
+      .values({ workspaceId: ws, name: "Lathe" })
+      .returning();
+    const [operation] = await db
+      .insert(itemMethodOperationTable)
+      .values({
+        workspaceId: ws,
+        methodId: method.id,
+        name: "Turn",
+        processId: process?.id,
+        workCenterId: center?.id,
+      })
+      .returning();
+    if (!operation) throw new Error("no operation");
+    await db.insert(itemOperationToolTable).values({
+      workspaceId: ws,
+      operationId: operation.id,
+      toolItemId: bolt.id,
+    });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: s.project.id,
+        title: "Build",
+        status: "to-do",
+        number: 900,
+      })
+      .returning();
+    if (!task) throw new Error("no task");
+    await db
+      .insert(taskItemTable)
+      .values({ taskId: task.id, itemId: bolt.id, workspaceId: ws });
+    const [change] = await db
+      .insert(changeRequestTable)
+      .values({ workspaceId: ws, taskId: task.id, number: "CR-1" })
+      .returning();
+    if (!change) throw new Error("no change request");
+    await db.insert(changeRequestItemTable).values({
+      workspaceId: ws,
+      changeRequestId: change.id,
+      changeType: "version",
+      itemId: top.id,
+    });
+    const objectKey = `records/${ws}/item/${top.id}/drawing.pdf`;
+    const [file] = await db
+      .insert(recordAttachmentTable)
+      .values({
+        workspaceId: ws,
+        recordType: "item",
+        recordId: top.id,
+        objectKey,
+        fileName: "drawing.pdf",
+        mimeType: "application/pdf",
+        size: 10,
+      })
+      .returning();
+    await db
+      .update(itemTable)
+      .set({ thumbnailFileId: file?.id })
+      .where(eq(itemTable.id, top.id));
+
+    await s.call(s.owner, s.deletionPath, { method: "POST" });
+    vi.mocked(deleteS3Keys).mockClear();
+    const later = new Date(Date.now() + 15 * DAY_MS);
+    expect(await runWorkspaceDeletionPurge(later)).toEqual({
+      degraded: false,
+      purged: 1,
+    });
+
+    expect(await workspaceRow(ws)).toBeUndefined();
+    for (const table of [
+      unitTable,
+      itemTable,
+      itemMethodTable,
+      itemMethodLineTable,
+      itemMethodOperationTable,
+      itemOperationToolTable,
+      processTable,
+      workCenterTable,
+      taskItemTable,
+      changeRequestTable,
+      changeRequestItemTable,
+      recordAttachmentTable,
+    ]) {
+      const rows = await db
+        .select({ workspaceId: table.workspaceId })
+        .from(table)
+        .where(eq(table.workspaceId, ws));
+      expect(rows).toHaveLength(0);
+    }
+    const passed = vi.mocked(deleteS3Keys).mock.calls.flatMap(([keys]) => keys);
+    expect(passed).toContain(objectKey);
   });
 
   it("refuses an immediate delete through Better Auth and blocks workspace changes there", async () => {

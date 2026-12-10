@@ -19,7 +19,7 @@ const contentType = z.string().max(255).openapi({
 
 const size = z.number().int().openapi({
   description:
-    "The file size in bytes, at most S3_MAX_IMAGE_UPLOAD_BYTES (10 MB by default).",
+    "The file size in bytes, at most S3_MAX_IMAGE_UPLOAD_BYTES (10 MB by default), or S3_MAX_MODEL_UPLOAD_BYTES (200 MB by default) for 3D model and CAD files.",
 });
 
 export const createAttachmentUploadBody = z.object({

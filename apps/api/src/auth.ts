@@ -58,6 +58,13 @@ import db, { schema } from "./database";
 import { scimProviderTable, ssoProviderTable } from "./database/schema";
 import { publishEvent } from "./events";
 import {
+  refuseFloorOperatorInvitation,
+  refuseFloorOperatorManagerRole,
+  refuseFloorOperatorMember,
+  refuseFloorOperatorSession,
+} from "./floor-operator/guards";
+import { retireRemovedOperator } from "./floor-operator/identity";
+import {
   assertSamlEmailInDomain,
   assertSamlSignInAllowed,
   isClosedIdentityPath,
@@ -728,6 +735,7 @@ function createAuthInstance(
           beforeCreateInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
             await refuseAgentInvitation(invitation?.email);
+            await refuseFloorOperatorInvitation(invitation?.email);
           },
           beforeAcceptInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
@@ -735,10 +743,12 @@ function createAuthInstance(
           beforeAddMember: async ({ member }) => {
             await assertOrganizationWritable(member?.organizationId);
             await refuseAgentMember(member?.userId);
+            await refuseFloorOperatorMember(member?.userId);
           },
           beforeUpdateMemberRole: async ({ member, newRole }) => {
             await assertOrganizationWritable(member?.organizationId);
             await refuseAgentManagerRole(member?.userId, newRole);
+            await refuseFloorOperatorManagerRole(member?.userId, newRole);
           },
           afterAddMember: async ({ member }) => {
             if (member?.organizationId) {
@@ -784,6 +794,15 @@ function createAuthInstance(
               );
             }
             if (member?.organizationId) {
+              await retireRemovedOperator(
+                member.organizationId,
+                member.userId,
+              ).catch((error) => {
+                console.error(
+                  "Retiring a removed floor operator failed:",
+                  error,
+                );
+              });
               // Better Auth also lets someone remove themselves here.
               const actorId = requestActor(auditContext.getStore())?.userId;
               await afterWorkspaceMemberRemoved(
@@ -928,6 +947,8 @@ function createAuthInstance(
         create: {
           before: async (session, ctx) => {
             await refuseAgentSession(session);
+            // Floor operators get device sessions only (floor-operator/).
+            await refuseFloorOperatorSession(session);
             // Keep the address itself, not Better Auth's /64 IPv6 network,
             // so people can recognise their sessions.
             const ipAddress = clientIpFromHeaders(

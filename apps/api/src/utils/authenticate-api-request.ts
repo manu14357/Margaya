@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { resolveAgentVia } from "../ai-agent/attribution";
 import { readOnlyKeyAllows } from "../api-key/scope";
 import { auth } from "../auth";
+import { isFloorOperatorEmail } from "../floor-operator/identity";
 import { MCP_READ_ONLY_PERMISSIONS } from "../mcp/scopes";
 import {
   findLegacyMcpSession,
@@ -258,7 +259,10 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     const sessionResult = await bearerSession(c, token);
     // Decided on the session Better Auth resolved: an encoded token reads
     // differently above.
-    if (isDeviceSessionToken(sessionResult?.session?.token)) {
+    if (
+      isDeviceSessionToken(sessionResult?.session?.token) ||
+      isFloorOperatorEmail(sessionResult?.user?.email)
+    ) {
       throw new HTTPException(401, { message: "Unauthorized" });
     }
     if (sessionResult?.user && sessionResult.session) {
@@ -283,11 +287,16 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
+  const onDevice = Boolean(
+    sessionResult.session && isDeviceSessionToken(sessionResult.session.token),
+  );
+  // The session hook already refuses floor operators anywhere but a shared
+  // device; this holds the line if a session ever got past it.
+  if (!onDevice && isFloorOperatorEmail(sessionResult.user.email)) {
+    throw new HTTPException(401, { message: "Unauthorized" });
+  }
   await assertTwoFactorPolicy(c, sessionResult.user);
-  if (
-    sessionResult.session &&
-    isDeviceSessionToken(sessionResult.session.token)
-  ) {
+  if (sessionResult.session && onDevice) {
     const device = await useSharedDeviceSession(c, sessionResult.session);
     if (
       !sharedDeviceRouteAllowed(c.req.method, c.req.path, device, {

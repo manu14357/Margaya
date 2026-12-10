@@ -1,0 +1,263 @@
+import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { postingProblemSchema } from "../utils/posting";
+
+const minor = (description: string) => z.number().openapi({ description });
+
+export const costingSettingsSchema = z
+  .object({
+    currency: z.string(),
+    lockDate: z.string().nullable().openapi({
+      description: "Costs dated on or before this day are locked.",
+    }),
+    defaultBillable: z.boolean(),
+    currencyLocked: z.boolean().openapi({
+      description: "True once a cost is recorded: the currency can't change.",
+    }),
+  })
+  .openapi("CostingSettings");
+
+export const lockPreviewSchema = z
+  .object({
+    date: z.string(),
+    currentLockDate: z.string().nullable(),
+    costEntries: z.number().openapi({
+      description:
+        "Cost rows on or before the date that the lock would freeze.",
+    }),
+    warnings: z.array(postingProblemSchema),
+  })
+  .openapi("CostingLockPreview");
+
+export const costRateSchema = z
+  .object({
+    id: z.string(),
+    kind: z.enum(["labour", "machine", "overhead", "bill"]),
+    subjectType: z.enum(["default", "member", "role", "work_center"]),
+    subjectId: z.string().nullable(),
+    subjectName: z.string().nullable(),
+    rateMinor: minor("Hourly rate in minor units."),
+    validFrom: z.string(),
+    validTo: z.string().nullable(),
+    note: z.string().nullable(),
+    used: z.boolean().openapi({
+      description:
+        "True once the rate priced a cost: its amount and start can't change, only its end.",
+    }),
+    createdBy: z.string().nullable(),
+    createdAt: responseTimestamp,
+    updatedAt: responseTimestamp,
+  })
+  .openapi("CostRate");
+
+export const costRateListSchema = z.array(costRateSchema);
+
+export const deletedRateSchema = z
+  .object({ id: z.string(), deleted: z.literal(true) })
+  .openapi("DeletedCostRate");
+
+const kindTotals = z.object({
+  kind: z.enum(["labour", "expense", "material"]),
+  amountMinor: z.number(),
+  seconds: z.number(),
+  entries: z.number(),
+});
+
+export const budgetSchema = z
+  .object({
+    kind: z.enum(["total", "labour", "expense", "material"]),
+    amountMinor: z.number().nullable(),
+    minutes: z.number().nullable(),
+    updatedAt: responseTimestamp,
+  })
+  .openapi("ProjectBudget");
+
+export const projectCostSummarySchema = z
+  .object({
+    projectId: z.string(),
+    currency: z.string(),
+    totalMinor: minor(
+      "Actual cost: the sum of every ledger row, reversals included.",
+    ),
+    billableMinor: minor("What the billable time is worth at bill rates."),
+    seconds: z.number().openapi({ description: "Priced labour time." }),
+    unpricedSeconds: z.number().openapi({
+      description:
+        "Finished time with no cost row: logged while Costing was off, with no rate in force, or stopped on a locked day.",
+    }),
+    budgets: z.array(budgetSchema),
+    byKind: z.array(kindTotals),
+    byPerson: z.array(
+      z.object({
+        userId: z.string().nullable(),
+        name: z.string().nullable(),
+        amountMinor: z.number(),
+        seconds: z.number().nullable().openapi({
+          description:
+            "The person's priced time. Null without cost_rate:read: next to the amount it would give away their rate.",
+        }),
+      }),
+    ),
+    byMonth: z.array(
+      z.object({
+        month: z.string().openapi({ example: "2026-12" }),
+        amountMinor: z.number(),
+        seconds: z.number(),
+      }),
+    ),
+    byTask: z.array(
+      z.object({
+        taskId: z.string().nullable(),
+        number: z.number().nullable().openapi({
+          description:
+            "Null when the task has since moved to a project the caller can't see.",
+        }),
+        title: z.string().nullable().openapi({
+          description:
+            "Null when the task has since moved to a project the caller can't see.",
+        }),
+        key: z.string().nullable().openapi({
+          example: "MFG-7",
+          description:
+            "The task's key in its current project. Null without a task, or when the task has since moved to a project the caller can't see.",
+        }),
+        amountMinor: z.number(),
+        seconds: z.number().nullable().openapi({
+          description:
+            "The task's priced time. Null without cost_rate:read, as for byPerson.",
+        }),
+      }),
+    ),
+  })
+  .openapi("ProjectCostSummary");
+
+export const taskCostSummarySchema = z
+  .object({
+    taskId: z.string(),
+    currency: z.string(),
+    totalMinor: z.number(),
+    ownMinor: z.number().openapi({ description: "Without subtasks." }),
+    billableMinor: z.number(),
+    seconds: z.number(),
+    subtaskCount: z.number(),
+    byKind: z.array(kindTotals),
+  })
+  .openapi("TaskCostSummary");
+
+export const costingProjectListSchema = z
+  .object({
+    currency: z.string(),
+    projects: z.array(
+      z.object({
+        projectId: z.string(),
+        name: z.string(),
+        slug: z.string(),
+        icon: z.string().nullable(),
+        heldAt: nullableResponseTimestamp,
+        budgetMinor: z.number().nullable(),
+        actualMinor: z.number(),
+        billableMinor: z.number(),
+      }),
+    ),
+  })
+  .openapi("CostingProjectList");
+
+export const costEntrySchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    taskId: z.string().nullable(),
+    taskNumber: z.number().nullable().openapi({
+      description:
+        "Null when the task has since moved to a project the caller can't see.",
+    }),
+    taskTitle: z.string().nullable().openapi({
+      description:
+        "Null when the task has since moved to a project the caller can't see.",
+    }),
+    taskKey: z.string().nullable().openapi({
+      example: "MFG-7",
+      description:
+        "The task's key in its current project. Null without a task, or when the task has since moved to a project the caller can't see.",
+    }),
+    kind: z.enum(["labour", "expense", "material"]),
+    sourceType: z.enum(["time_entry", "expense"]),
+    sourceId: z.string(),
+    userId: z.string().nullable(),
+    userName: z.string().nullable(),
+    entryDate: z.string(),
+    seconds: z.number().nullable().openapi({
+      description:
+        "Priced time; null for expenses, and for every row without cost_rate:read (with the amount it would give away the person's rate).",
+    }),
+    amountMinor: z.number(),
+    billable: z.boolean(),
+    billAmountMinor: z.number().nullable(),
+    description: z.string().nullable(),
+    reversesId: z.string().nullable(),
+    reversedBy: z.string().nullable().openapi({
+      description: "The row that reversed this one, if any.",
+    }),
+    createdAt: responseTimestamp,
+  })
+  .openapi("CostEntry");
+
+export const costEntryPageSchema = z
+  .object({
+    currency: z.string(),
+    entries: z.array(costEntrySchema),
+    total: z.number(),
+  })
+  .openapi("CostEntryPage");
+
+export const expenseSchema = z
+  .object({
+    id: z.string(),
+    workspaceId: z.string(),
+    projectId: z.string(),
+    projectName: z.string().nullable(),
+    taskId: z.string().nullable(),
+    taskTitle: z.string().nullable().openapi({
+      description:
+        "Null when the task has since moved to a project the caller can't see.",
+    }),
+    kind: z.enum(["expense", "material"]),
+    description: z.string(),
+    amountMinor: z.number(),
+    entryDate: z.string(),
+    billable: z.boolean(),
+    status: z.enum([
+      "submitted",
+      "approved",
+      "rejected",
+      "withdrawn",
+      "voided",
+    ]),
+    submittedBy: z.string().nullable(),
+    submittedByName: z.string().nullable(),
+    submittedAt: responseTimestamp,
+    decidedBy: z.string().nullable(),
+    decidedAt: nullableResponseTimestamp,
+    decisionNote: z.string().nullable(),
+  })
+  .openapi("Expense");
+
+export const expenseListSchema = z
+  .object({ currency: z.string(), expenses: z.array(expenseSchema) })
+  .openapi("ExpenseList");
+
+export const costExportSchema = z
+  .object({
+    id: z.string(),
+    fromDate: z.string(),
+    toDate: z.string(),
+    format: z.enum(["detail", "summary"]),
+    rowCount: z.number(),
+    totalMinor: z.number(),
+    lockedThrough: z.string().nullable(),
+    createdBy: z.string().nullable(),
+    createdByName: z.string().nullable(),
+    createdAt: responseTimestamp,
+  })
+  .openapi("CostExport");
+
+export const costExportListSchema = z.array(costExportSchema);

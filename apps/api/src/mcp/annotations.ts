@@ -59,6 +59,15 @@ const READ_ONLY = new Set([
   "get_agent_run",
   "get_task_approvals",
   "list_custom_fields",
+  // Engineering change requests (Items app).
+  "get_change_request",
+  "get_change_request_diff",
+  "get_change_request_impact",
+  // Items (Items app).
+  "search_items",
+  "get_item",
+  "get_item_bom",
+  "list_item_used_in",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage
@@ -91,6 +100,8 @@ const ADDITIVE = new Set([
   "add_module_link",
   "record_inspection",
   "request_task_approval",
+  // Costing app: submits an expense claim (HTTP server only).
+  "add_expense",
 ]);
 
 // Tools that may reach beyond this Margaya instance: an agent with web

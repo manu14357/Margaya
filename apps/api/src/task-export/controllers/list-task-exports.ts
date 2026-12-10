@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, ne, type SQL, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskExportTable } from "../../database/schema";
@@ -63,6 +63,8 @@ export async function listTaskExports(input: {
     input.canSeeWorkspaceExports
       ? undefined
       : eq(taskExportTable.kind, "tasks"),
+    // Backups have their own owner-only list (workspace-backup/).
+    ne(taskExportTable.kind, "backup"),
     hidden.length > 0
       ? sql`not (${taskExportTable.projectIds} && ${textArray(hidden)})`
       : undefined,

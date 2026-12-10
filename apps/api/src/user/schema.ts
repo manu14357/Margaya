@@ -52,6 +52,11 @@ export const SIDEBAR_RAIL_ITEMS = [
   "pages",
   "whiteboards",
   "analytics",
+  // Workspace modules: listed while off too, so their place is kept.
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
 ] as const;
 
 /** Sections of the Projects panel a user may reorder or hide. */
@@ -179,6 +184,13 @@ export const userPreferencesShape = {
     .openapi({
       description:
         "The user's own sidebar: the order of the rail destinations (Settings stays at the foot) and of the Projects panel sections, and which of them are hidden. Items missing from an order follow in the default order. Null restores the default.",
+    }),
+  dismissedModuleIntros: z
+    .array(z.string().regex(/^[a-z][a-z_-]{0,39}$/))
+    .max(40)
+    .openapi({
+      description:
+        "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again.",
     }),
 };
 

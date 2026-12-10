@@ -1,4 +1,6 @@
 import type { Context } from "hono";
+import { readableRecordTypes } from "../app-record/access";
+import { appRecordTypes } from "../app-record/registry";
 import {
   apiRouter,
   createRoute,
@@ -11,6 +13,7 @@ import {
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { enabledWorkspaceApps } from "../workspace-app/gate";
 import globalSearch from "./controllers/global-search";
 import { searchResponseSchema } from "./response";
 import { searchQuery } from "./schema";
@@ -22,7 +25,7 @@ const globalSearchRoute = createRoute({
   tags: ["Search"],
   summary: "Global search",
   description:
-    "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views and intake requests in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
+    "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views, intake requests and app records in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. App records (quality issues, maintenance orders, ...) match by number and title, only for apps that are on and whose read permission the caller holds, and never for guests; their results carry `recordType` and `path`, and an exact number scores 10. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
   middleware: [workspaceAccess.fromQuery()] as const,
   request: { query: searchQuery },
   responses: {
@@ -57,6 +60,13 @@ async function searchPermissions(c: Context) {
     canReadModules: can({ module: ["read"] }),
     canReadViews: can({ view: ["read"] }) && !guest,
     intakeVisibility,
+    // App records are workspace-level: never for guests (readableRecordTypes).
+    recordTypes: await readableRecordTypes(
+      c,
+      c.get("workspaceId"),
+      await enabledWorkspaceApps(c.get("workspaceId")),
+      appRecordTypes(),
+    ),
   };
 }
 

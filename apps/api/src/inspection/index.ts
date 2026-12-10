@@ -1,8 +1,4 @@
-import { eq } from "drizzle-orm";
 import type { Context } from "hono";
-import { HTTPException } from "hono/http-exception";
-import db from "../database";
-import { projectTable } from "../database/schema";
 import { idempotent } from "../idempotency/middleware";
 import {
   apiRouter,
@@ -12,11 +8,12 @@ import {
   jsonResponse,
 } from "../openapi";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
+import { preflightResponses } from "../utils/posting/preflight";
+import { probeProjectPermission } from "../utils/project-permission-probe";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
-import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
   checklistAccess,
@@ -169,45 +166,9 @@ async function assetAccess(c: Context) {
  * project's restricted-role ceiling (the request's own project is set
  * back afterwards).
  */
-function taskCreateProbe(c: Context): TaskCreateProbe {
-  return async (projectId) => {
-    const userId = c.get("userId") as string;
-    const workspaceId = c.get("workspaceId") as string;
-    const [project] = await db
-      .select({ workspaceId: projectTable.workspaceId })
-      .from(projectTable)
-      .where(eq(projectTable.id, projectId))
-      .limit(1);
-    if (!project || project.workspaceId !== workspaceId) return "hidden";
-    try {
-      await validateWorkspaceAccess(
-        userId,
-        workspaceId,
-        c.get("apiKey")?.id,
-        projectId,
-      );
-    } catch (error) {
-      if (error instanceof HTTPException && error.status === 404) {
-        return "hidden";
-      }
-      if (error instanceof HTTPException && error.status === 403) {
-        return "forbidden";
-      }
-      throw error;
-    }
-    const savedProject = c.get("projectId");
-    const savedProjects = c.get("projectIds");
-    c.set("projectId", projectId);
-    c.set("projectIds", undefined);
-    try {
-      return (await hasWorkspacePermission(c, { task: ["create"] }))
-        ? "ok"
-        : "forbidden";
-    } finally {
-      c.set("projectId", savedProject);
-      c.set("projectIds", savedProjects);
-    }
-  };
+export function taskCreateProbe(c: Context): TaskCreateProbe {
+  return (projectId) =>
+    probeProjectPermission(c, projectId, { task: ["create"] });
 }
 
 // --- Checklists ---------------------------------------------------------
@@ -290,14 +251,16 @@ const deleteChecklistRoute = createRoute({
   tags: TAGS,
   summary: "Delete inspection checklist",
   description:
-    "Delete a checklist that was never used, with its pending inspections. One with recorded inspections answers 409: archive it instead. Needs project:update.",
+    "Delete a checklist that was never used, with its pending inspections. One with recorded inspections, or one a routing operation uses, answers 409: archive it instead. Needs project:update.",
   middleware: [...manageChecklist] as const,
   request: { params: checklistIdParam },
   responses: {
     200: jsonResponse("The deleted checklist's id", deletedSchema),
     403: errorResponse(featureOff),
     404: errorResponse("Checklist not found"),
-    409: errorResponse("The checklist has recorded inspections"),
+    409: errorResponse(
+      "The checklist has recorded inspections, or a routing uses it",
+    ),
   },
 });
 
@@ -356,7 +319,11 @@ const recordRunRoute = createRoute({
     ),
     403: errorResponse(featureOff),
     404: errorResponse("Task, checklist or item not found"),
-    409: errorResponse("The checklist is archived"),
+    409: errorResponse(
+      "The checklist is archived, or a gauge warning is not acknowledged",
+    ),
+    // A gauge out of calibration with the gate set to block (shared body).
+    422: preflightResponses[422],
   },
 });
 
@@ -412,7 +379,10 @@ const answerRoute = createRoute({
     ),
     403: errorResponse(`${featureOff}, or the caller is not the performer`),
     404: errorResponse("Inspection or item not found"),
-    409: errorResponse("Not in progress"),
+    409: errorResponse(
+      "Not in progress, or a gauge warning is not acknowledged",
+    ),
+    422: preflightResponses[422],
   },
 });
 

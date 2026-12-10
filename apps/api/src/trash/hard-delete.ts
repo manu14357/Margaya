@@ -2,6 +2,7 @@ import { eq, inArray, or } from "drizzle-orm";
 import db from "../database";
 import { assetTable, taskRelationTable, taskTable } from "../database/schema";
 import { publishEvent } from "../events";
+import { removeTaskOwnedRecordData } from "../record-link/service";
 import { handOverAssets } from "../storage/asset-handover";
 import { deleteS3Keys } from "../storage/cleanup-assets";
 
@@ -9,6 +10,8 @@ import { deleteS3Keys } from "../storage/cleanup-assets";
 // relations, time entries, attachments and the other task-owned rows. Files
 // other text still links are handed to it first (storage/asset-handover.ts);
 // the rest leave storage after the rows are gone, fire-and-forget, as before.
+// App records owned by a task (an NCR, a maintenance order) cascade too, but
+// their platform data has no foreign key, so it goes in the same transaction.
 
 const CHUNK = 500;
 
@@ -34,10 +37,10 @@ async function deleteTaskRows(taskIds: string[]) {
       .from(assetTable)
       .where(inArray(assetTable.taskId, ids));
     const orphans = await handOverAssets(assets, { taskIds: leaving });
-    const rows = await db
-      .delete(taskTable)
-      .where(inArray(taskTable.id, ids))
-      .returning();
+    const rows = await db.transaction(async (tx) => {
+      await removeTaskOwnedRecordData(tx, ids);
+      return tx.delete(taskTable).where(inArray(taskTable.id, ids)).returning();
+    });
     deleted.push(...rows);
     if (orphans.length > 0) {
       deleteS3Keys(orphans.map((asset) => asset.objectKey)).catch(() => {});

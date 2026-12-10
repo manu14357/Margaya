@@ -108,3 +108,5 @@ social-media/
 desktop-release-keys.md
 
 plans/
+# CJK font for server PDFs, fetched by `pnpm --filter @margaya/api pdf:fonts`
+apps/api/assets/fonts/NotoSansCJK-*.ttc

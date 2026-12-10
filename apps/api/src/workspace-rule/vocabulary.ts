@@ -1,0 +1,170 @@
+import { z } from "../openapi";
+import { VALID_PRIORITIES } from "../task/validate-task-fields";
+
+// The workspace rule language (owner decision D9): one trigger from a
+// module record, up to five actions. Plain data checked with Zod; the
+// engine (engine.ts) runs it without a model. Project rules have their own
+// language (automation-rule/vocabulary.ts) and are not affected.
+
+const id = z.string().min(1).max(64);
+const priority = z.enum(VALID_PRIORITIES);
+
+export const WORKSPACE_TRIGGER_TYPES = [
+  "quality_issue_created",
+  "quality_issue_closed",
+  "inspection_failed",
+  "maintenance_order_created",
+  "maintenance_request_created",
+  "maintenance_order_down",
+  "maintenance_order_completed",
+  "item_method_activated",
+  "change_request_released",
+] as const;
+export type WorkspaceTriggerType = (typeof WORKSPACE_TRIGGER_TYPES)[number];
+
+const projectFilter = z.array(id).max(50).optional().openapi({
+  description: "Only records of these projects. Empty or left out: any.",
+});
+
+export const workspaceTriggerSchema = z
+  .discriminatedUnion("type", [
+    z.strictObject({
+      type: z.literal("quality_issue_created"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("quality_issue_closed"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("inspection_failed"),
+      projectIds: projectFilter,
+      criticalOnly: z.boolean().optional().openapi({
+        description: "Only when a critical item failed.",
+      }),
+    }),
+    z.strictObject({ type: z.literal("maintenance_order_created") }),
+    z.strictObject({ type: z.literal("maintenance_request_created") }),
+    z.strictObject({ type: z.literal("maintenance_order_down") }),
+    z.strictObject({ type: z.literal("maintenance_order_completed") }),
+    z.strictObject({ type: z.literal("item_method_activated") }),
+    z.strictObject({ type: z.literal("change_request_released") }),
+  ])
+  .openapi("WorkspaceRuleTrigger", {
+    description:
+      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items). A trigger of a module that is off never fires.",
+  });
+export type WorkspaceTrigger = z.infer<typeof workspaceTriggerSchema>;
+
+/** The variables a rule's texts may use. */
+export const WORKSPACE_TEMPLATE_VARIABLES = [
+  "record.number",
+  "record.title",
+  "rule.name",
+  "today",
+] as const;
+
+const template = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .openapi({
+      description: `Text; may use ${WORKSPACE_TEMPLATE_VARIABLES.map((name) => `{{${name}}}`).join(", ")}.`,
+    });
+
+export const workspaceActionSchema = z
+  .discriminatedUnion("type", [
+    z.strictObject({
+      type: z.literal("create_task"),
+      projectId: id.openapi({
+        description:
+          "A live project of the workspace. Whoever saves the rule must be able to create tasks there; every run checks it again.",
+      }),
+      title: template(200),
+      description: template(5000).optional(),
+      priority: priority.optional(),
+      dueInDays: z.number().int().min(0).max(365).optional(),
+      linkRecord: z.boolean().optional().openapi({
+        description:
+          "Link the new task to the record (default true), so it shows under the record's tasks.",
+      }),
+    }),
+    z
+      .strictObject({
+        type: z.literal("notify"),
+        userIds: z.array(id).max(20).optional(),
+        workspaceRoles: z
+          .array(z.string().trim().min(1).max(64))
+          .max(10)
+          .optional()
+          .openapi({
+            description:
+              "Workspace role names: everyone with one of them, at most 50 people.",
+          }),
+        message: template(500).optional(),
+      })
+      .refine(
+        (action) =>
+          (action.userIds?.length ?? 0) + (action.workspaceRoles?.length ?? 0) >
+          0,
+        { message: "Name at least one person or role" },
+      ),
+    z.strictObject({
+      type: z.literal("set_task_priority"),
+      priority,
+    }),
+    z.strictObject({
+      type: z.literal("set_task_due_date"),
+      offsetDays: z.number().int().min(0).max(365).openapi({
+        description:
+          "Days after the day the rule runs, in the workspace's time zone.",
+      }),
+    }),
+    z.strictObject({
+      type: z.literal("set_task_status"),
+      columnName: z.string().trim().min(1).max(80).openapi({
+        description:
+          "The column of the record's task's project with this name (any case). Nothing happens when that project has none.",
+      }),
+    }),
+  ])
+  .openapi("WorkspaceRuleAction", {
+    description:
+      "create_task makes a task in a project; notify tells people who can see the record; set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; an item does not).",
+  });
+export type WorkspaceAction = z.infer<typeof workspaceActionSchema>;
+
+export const workspaceRuleDefinitionSchema = z.strictObject({
+  name: z.string().trim().min(1).max(120),
+  trigger: workspaceTriggerSchema,
+  actions: z.array(workspaceActionSchema).min(1).max(5),
+});
+export type WorkspaceRuleDefinition = z.infer<
+  typeof workspaceRuleDefinitionSchema
+>;
+
+/** Template variables a text uses that do not exist. */
+export function unknownWorkspaceVariables(text: string): string[] {
+  const known = new Set<string>(WORKSPACE_TEMPLATE_VARIABLES);
+  const unknown = new Set<string>();
+  for (const match of text.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
+    const name = match[1] ?? "";
+    if (!known.has(name)) unknown.add(name);
+  }
+  return [...unknown];
+}
+
+/** Fills {{variables}}; unknown ones stay as written. */
+export function fillTemplate(
+  text: string,
+  values: Partial<
+    Record<(typeof WORKSPACE_TEMPLATE_VARIABLES)[number], string>
+  >,
+): string {
+  return text.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (whole, name: string) => {
+    const value = values[name as keyof typeof values];
+    return value === undefined ? whole : value;
+  });
+}

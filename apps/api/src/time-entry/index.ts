@@ -163,6 +163,12 @@ const createTimeEntryRoute = createRoute({
       "No workspace access, missing task:update permission, or time tracking is turned off for the project",
     ),
     404: lookupNotFound("task"),
+    409: errorResponse(
+      "The project is on hold: it takes no timers and no time that ends after the hold began",
+    ),
+    422: errorResponse(
+      "The entry's day is on or before the Costing lock date (while the Costing app is on)",
+    ),
   },
 });
 
@@ -194,6 +200,9 @@ const updateTimeEntryRoute = createRoute({
     ),
     404: errorResponse(
       "No such entry, or it is in a workspace the caller can't access",
+    ),
+    422: errorResponse(
+      "The entry's old or new day is on or before the Costing lock date (while costing applies to it)",
     ),
   },
 });
@@ -239,6 +248,9 @@ const deleteTimeEntryRoute = createRoute({
   request: { params: timeEntryParam },
   responses: {
     200: jsonResponse("The deleted time entry", timeEntrySchema),
+    422: errorResponse(
+      "The entry's day is on or before the Costing lock date (while costing applies to it)",
+    ),
     403: errorResponse(
       "Someone else's entry without task:delete, missing task:update permission, or time tracking is turned off for the project",
     ),
@@ -296,7 +308,8 @@ const timeEntry = apiRouter<Variables>()
     c.json(await getTimeEntry(c.req.valid("param").id), 200),
   )
   .openapi(createTimeEntryRoute, async (c) => {
-    const { taskId, startTime, endTime, description } = c.req.valid("json");
+    const { taskId, startTime, endTime, description, billable } =
+      c.req.valid("json");
     return c.json(
       await createTimeEntry({
         taskId,
@@ -304,6 +317,7 @@ const timeEntry = apiRouter<Variables>()
         startTime: new Date(startTime),
         endTime: endTime ? new Date(endTime) : undefined,
         description,
+        billable,
         stopWithinProjects: c.get("apiKey")?.projectIds,
       }),
       200,
@@ -311,7 +325,7 @@ const timeEntry = apiRouter<Variables>()
   })
   .openapi(updateTimeEntryRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { startTime, endTime, description } = c.req.valid("json");
+    const { startTime, endTime, description, billable } = c.req.valid("json");
     return c.json(
       await updateTimeEntry({
         timeEntryId: id,
@@ -320,6 +334,7 @@ const timeEntry = apiRouter<Variables>()
         startTime: new Date(startTime),
         endTime: endTime ? new Date(endTime) : undefined,
         description,
+        billable,
       }),
       200,
     );

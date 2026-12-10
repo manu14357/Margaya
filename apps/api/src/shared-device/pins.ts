@@ -1,7 +1,8 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  floorOperatorTable,
   sharedDeviceSettingsTable,
   userDevicePinTable,
   userTable,
@@ -124,7 +125,10 @@ export async function removeBadge(userId: string) {
   return pinStatus(userId);
 }
 
-/** Who the lock screen lists: members of the workspace with a PIN. */
+/**
+ * Who the lock screen lists: members of the workspace with a PIN, leaving
+ * out floor operators an admin deactivated.
+ */
 export async function lockScreenPeople(workspaceId: string) {
   return db
     .select({ id: userTable.id, name: userTable.name })
@@ -137,9 +141,14 @@ export async function lockScreenPeople(workspaceId: string) {
         eq(workspaceUserTable.workspaceId, workspaceId),
       ),
     )
+    .leftJoin(
+      floorOperatorTable,
+      eq(floorOperatorTable.userId, userDevicePinTable.userId),
+    )
     .where(
       and(
         eq(userTable.kind, "human"),
+        isNull(floorOperatorTable.deactivatedAt),
         sql`(${userTable.banned} is not true or (${userTable.banExpires} is not null and ${userTable.banExpires} <= now()))`,
       ),
     )

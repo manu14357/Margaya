@@ -30,9 +30,10 @@ export const AGENT_AREAS = [
 ] as const;
 
 // Even when both roles grant them, these never reach an agent: membership,
-// sharing, roles, keys and workspace settings stay with people.
+// sharing, roles, keys and workspace settings stay with people, and so does
+// putting a project on hold, which stops everyone's time logging.
 const NEVER: Record<string, readonly string[]> = {
-  project: ["share", "delete"],
+  project: ["share", "delete", "hold"],
   workspace: ["update", "delete", "manage_settings"],
 };
 
