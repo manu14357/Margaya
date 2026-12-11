@@ -19,8 +19,21 @@ import {
 import { loadBins, loadStockItems, type StockItem } from "../inventory/catalog";
 import { notStockedProblem } from "../inventory/ledger";
 import { STOCK_COUNT_RECORD_TYPE } from "../inventory/types";
+import { isLotsAppOn } from "../lot/platform";
+import { isCalendarDay } from "../lot/rules";
+import {
+  createLots,
+  findLotsByNumber,
+  isTracked,
+  loadLots,
+} from "../lot/service";
 import { assertQuantityFitsUnit } from "../unit/service";
-import { type Transaction, withSafePosting } from "../utils/posting";
+import {
+  type PostingContext,
+  type Transaction,
+  withSafePosting,
+} from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import type { StockViewer } from "./access";
 import { announceCount } from "./announce";
 import { type CountLineRow, type CountRow, getLine } from "./queries";
@@ -30,6 +43,7 @@ import {
   COUNT_LINE_NOT_FOUND,
   COUNT_NOT_FOUND,
   COUNT_NOT_OPEN,
+  LOT_UNKNOWN_CODE,
   MOVED_SINCE_COUNTED,
 } from "./types";
 
@@ -73,7 +87,7 @@ export async function countForEntry(
  */
 export async function expectedAt(
   tx: Transaction,
-  place: { itemId: string; siteId: string; binKey: string },
+  place: { itemId: string; siteId: string; binKey: string; lotKey: string },
   at: Date | null,
 ): Promise<string> {
   const [balance] = await tx
@@ -84,6 +98,7 @@ export async function expectedAt(
         eq(inventoryBalanceTable.itemId, place.itemId),
         eq(inventoryBalanceTable.siteId, place.siteId),
         eq(inventoryBalanceTable.binKey, place.binKey),
+        eq(inventoryBalanceTable.lotKey, place.lotKey),
       ),
     )
     .for("share");
@@ -99,6 +114,7 @@ export async function expectedAt(
         eq(inventoryLedgerTable.itemId, place.itemId),
         eq(inventoryLedgerTable.siteId, place.siteId),
         sql`coalesce(${inventoryLedgerTable.binId}, '') = ${place.binKey}`,
+        sql`coalesce(${inventoryLedgerTable.lotId}, '') = ${place.lotKey}`,
         gt(inventoryLedgerTable.createdAt, at),
       ),
     );
@@ -114,6 +130,11 @@ export function checkedResult(quantity: string, item: StockItem): string {
   const value = roundDecimal(quantity);
   if (!fitsQuantityColumn(value)) {
     throw new HTTPException(400, { message: "The quantity is too large" });
+  }
+  if (item.tracking === "serial" && compareDecimal(value, "1") > 0) {
+    throw new HTTPException(400, {
+      message: "A serial number is there once or not at all: enter 1 or 0",
+    });
   }
   return value;
 }
@@ -150,6 +171,7 @@ async function lockLineAt(
   countId: string,
   itemId: string,
   binKey: string,
+  lotKey: string,
 ) {
   const [line] = await tx
     .select()
@@ -159,10 +181,89 @@ async function lockLineAt(
         eq(inventoryCountLineTable.countId, countId),
         eq(inventoryCountLineTable.itemId, itemId),
         eq(inventoryCountLineTable.binKey, binKey),
+        eq(inventoryCountLineTable.lotKey, lotKey),
       ),
     )
     .for("update");
   return line ?? null;
+}
+
+export type CountedLot = {
+  lotId?: string | null;
+  lotNumber?: string | null;
+  /** The number is not in the books: add it, with the date on its label. */
+  newLot?: boolean;
+  expiresOn?: string | null;
+};
+
+/**
+ * Which lot was counted; null for an item without lots. A number nobody
+ * knows is refused first, so a typing mistake does not become a lot: 409
+ * with code LOT_UNKNOWN until the caller says it is a new one.
+ */
+async function countedLot(
+  context: PostingContext,
+  count: CountRow,
+  item: StockItem,
+  named: CountedLot,
+  userId: string,
+): Promise<string | null> {
+  const { tx } = context;
+  const number = named.lotNumber?.trim();
+  if (!isTracked(item)) {
+    if (!named.lotId && !number) return null;
+    throw new HTTPException(400, {
+      message: `${item.number} is not tracked by batch or serial number`,
+    });
+  }
+  if (!(await isLotsAppOn(count.workspaceId))) {
+    throw new HTTPException(409, {
+      message: `${item.number} is tracked by ${item.tracking}. Turn the Lots app on to count it.`,
+    });
+  }
+  const bad = (message: string) => new HTTPException(400, { message });
+  if (named.lotId) {
+    const lot = (await loadLots(tx, count.workspaceId, [named.lotId])).get(
+      named.lotId,
+    );
+    if (lot?.itemId !== item.id) throw bad("Lot not found");
+    return lot.id;
+  }
+  if (!number) {
+    throw bad(
+      item.tracking === "serial"
+        ? "Name the serial number you counted"
+        : "Name the batch you counted",
+    );
+  }
+  const known = (await findLotsByNumber(tx, item.id, [number])).get(
+    number.toLowerCase(),
+  );
+  if (known) return known.id;
+  if (!named.newLot) {
+    const message = `${item.number} has no lot ${number}`;
+    throw new HTTPException(409, {
+      message,
+      res: new Response(
+        JSON.stringify({ code: LOT_UNKNOWN_CODE, message, lotNumber: number }),
+        { status: 409, headers: { "Content-Type": "application/json" } },
+      ),
+    });
+  }
+  if (named.expiresOn && !isCalendarDay(named.expiresOn)) {
+    throw bad("expiresOn: not a day");
+  }
+  // Only what is on the label is known here; the rest is filled in later.
+  const [created] = await createLots(context, {
+    workspaceId: count.workspaceId,
+    userId,
+    itemId: item.id,
+    lots: [{ number, expiresOn: named.expiresOn }],
+    madeOn: await workspaceToday(count.workspaceId, tx),
+    fromExisting: true,
+  });
+  if (!created) throw new Error("createLots returned nothing");
+  return created.id;
 }
 
 async function countedItem(
@@ -185,6 +286,7 @@ export async function addFoundLine(
   count: CountRow,
   item: StockItem,
   binId: string | null,
+  lotId: string | null,
 ): Promise<{ line: CountLineRow; added: boolean }> {
   const problem = notStockedProblem(item);
   if (problem) throw new HTTPException(400, { message: problem.message });
@@ -232,11 +334,13 @@ export async function addFoundLine(
       itemId: item.id,
       binId: bin?.id ?? null,
       binKey,
+      lotId,
+      lotKey: lotId ?? "",
       found: true,
     })
     .onConflictDoNothing()
     .returning({ id: inventoryCountLineTable.id });
-  const line = await lockLineAt(tx, count.id, item.id, binKey);
+  const line = await lockLineAt(tx, count.id, item.id, binKey, lotId ?? "");
   if (!line) throw new HTTPException(409, { message: COUNT_NOT_OPEN });
   return { line, added: inserted.length > 0 };
 }
@@ -248,6 +352,7 @@ export async function recordEntry(input: {
   viewer: StockViewer;
   itemId: string;
   binId: string | null;
+  lot?: CountedLot;
   quantity: string;
   mode: "first" | "add" | "replace";
   note?: string | null;
@@ -265,20 +370,29 @@ export async function recordEntry(input: {
       lock: (tx) => countForEntry(tx, workspaceId, countId),
       notFoundMessage: COUNT_NOT_FOUND,
     },
-    async (count, { tx, afterCommit }) => {
+    async (count, context) => {
+      const { tx, afterCommit } = context;
       const item = await countedItem(tx, workspaceId, input.itemId);
       const typed = checkedResult(input.quantity, item);
       const binKey = input.binId ?? "";
-      const known = await lockLineAt(tx, countId, item.id, binKey);
+      const lotId = await countedLot(
+        context,
+        count,
+        item,
+        input.lot ?? {},
+        userId,
+      );
+      const lotKey = lotId ?? "";
+      const known = await lockLineAt(tx, countId, item.id, binKey, lotKey);
       const { line, added } = known
         ? { line: known, added: false }
-        : await addFoundLine(tx, count, item, input.binId);
+        : await addFoundLine(tx, count, item, input.binId, lotId);
       if (line.countedQuantity !== null && input.mode === "first") {
         throw await alreadyCounted(line);
       }
       const expected = await expectedAt(
         tx,
-        { itemId: item.id, siteId: count.siteId, binKey },
+        { itemId: item.id, siteId: count.siteId, binKey, lotKey },
         null,
       );
       // The sum would mix two moments: stock counted before a movement and
@@ -399,6 +513,7 @@ export async function updateLine(input: {
                 itemId: line.itemId,
                 siteId: row.siteId,
                 binKey: line.binKey,
+                lotKey: line.lotKey,
               },
               null,
             ),

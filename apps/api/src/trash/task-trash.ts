@@ -11,6 +11,7 @@ import { publishEvent } from "../events";
 import { withAssigneeIds } from "../task/assignees";
 import { entryColumn, PLANNED_STATUS } from "../task/scope";
 import { MAX_RELATION_WALK } from "../task-relation/checks";
+import { assertTasksFreeOfOrders } from "../work-order/task-guard";
 import { hardDeleteTasks } from "./hard-delete";
 
 // Task trash (C7). Deleting a task stamps `deletedAt`/`deletedBy` on it and
@@ -130,6 +131,7 @@ export async function trashTasks(
         if (!onlyWithin.taskIds.has(id)) below.delete(id);
       }
     }
+    await assertTasksFreeOfOrders(tx, [...rootIds, ...below.keys()]);
     const batchOf = (id: string): string => {
       if (singleBatch && firstRoot) return firstRoot;
       let current = id;

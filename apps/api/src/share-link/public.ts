@@ -301,6 +301,8 @@ const declineQuoteRoute = createRoute({
   path: "/quote/decline",
   tags: TAGS,
   summary: "Decline a quote request by link",
+  description:
+    "The supplier says they won't quote, with a reason if they like. Declining twice changes nothing.",
   security: [],
   middleware: write,
   request: { headers: tokenHeader, body: json(declineBody) },

@@ -25,6 +25,7 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { formatTaskKey } from "../task-activity/task-snapshot";
+import { notMachineTime } from "../time-entry/machine-time";
 import type { BudgetKind, CostKind } from "./money";
 import { getCostingSettings } from "./settings";
 
@@ -70,6 +71,7 @@ async function unpricedSeconds(projectId: string): Promise<number> {
         isNull(taskTable.deletedAt),
         isNotNull(timeEntryTable.endTime),
         isNull(timeEntryCostTable.costEntryId),
+        notMachineTime,
       ),
     );
   return toNumber(row?.seconds);

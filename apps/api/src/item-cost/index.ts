@@ -1,7 +1,13 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Context } from "hono";
 import db from "../database";
-import { purchaseOrderTable, unitTable, userTable } from "../database/schema";
+import {
+  purchaseOrderTable,
+  taskTable,
+  unitTable,
+  userTable,
+  workOrderTable,
+} from "../database/schema";
 import { rowAccess } from "../item/access";
 import { ITEM_NOT_FOUND, type ItemRow, loadItem } from "../item/items";
 import { requireItemsApp } from "../item/platform";
@@ -12,6 +18,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { isProductionAppOn } from "../production/platform";
 import {
   notHiddenProject,
   requestHiddenProjectIds,
@@ -26,6 +33,7 @@ import { itemIdParam, setItemCostBody } from "./schema";
 import {
   clearItemCost,
   companyCurrency,
+  type ItemCostRow,
   loadItemCost,
   setItemCost,
 } from "./service";
@@ -45,9 +53,11 @@ const fromItem = (permission: Record<string, string[]>) => [
 ];
 const WRITE = { item_cost: ["update"], cost: ["read"] };
 
-/** The order a cost came from, for callers who may open it. */
-async function orderOf(c: Context, item: ItemRow, orderId: string | null) {
+/** The purchase order a cost came from, for callers who may open it. */
+async function orderOf(c: Context, item: ItemRow, cost: ItemCostRow) {
+  const orderId = cost.sourceId;
   if (
+    cost.source !== "purchase" ||
     !orderId ||
     !(await isPurchasingAppOn(item.workspaceId)) ||
     !(await hasWorkspacePermission(c, { purchase_order: ["read"] }))
@@ -72,6 +82,33 @@ async function orderOf(c: Context, item: ItemRow, orderId: string | null) {
   return order ?? null;
 }
 
+/** The work order a cost came from, for callers who may open it. */
+async function workOrderOf(c: Context, item: ItemRow, cost: ItemCostRow) {
+  const orderId = cost.sourceId;
+  if (
+    cost.source !== "production" ||
+    !orderId ||
+    !(await isProductionAppOn(item.workspaceId)) ||
+    !(await hasWorkspacePermission(c, { work_order: ["read"] }))
+  ) {
+    return null;
+  }
+  const [order] = await db
+    .select({ id: workOrderTable.id, number: workOrderTable.number })
+    .from(workOrderTable)
+    .innerJoin(taskTable, eq(taskTable.id, workOrderTable.taskId))
+    .where(
+      and(
+        eq(workOrderTable.id, orderId),
+        eq(workOrderTable.workspaceId, item.workspaceId),
+        isNull(taskTable.deletedAt),
+        notHiddenProject(taskTable.projectId, await requestHiddenProjectIds(c)),
+      ),
+    )
+    .limit(1);
+  return order ?? null;
+}
+
 async function costOf(c: Context, item: ItemRow) {
   const [cost, currency, [unit]] = await Promise.all([
     loadItemCost(item.workspaceId, item.id),
@@ -84,8 +121,9 @@ async function costOf(c: Context, item: ItemRow) {
   ]);
   const base = { currency, unitCode: unit?.code ?? "" };
   if (!cost) return { ...base, cost: null };
-  const [order, [person]] = await Promise.all([
-    orderOf(c, item, cost.sourceId),
+  const [order, workOrder, [person]] = await Promise.all([
+    orderOf(c, item, cost),
+    workOrderOf(c, item, cost),
     cost.updatedBy
       ? db
           .select({ name: userTable.name })
@@ -103,6 +141,7 @@ async function costOf(c: Context, item: ItemRow) {
       currency: cost.currency,
       source: cost.source,
       order,
+      workOrder,
       locked: cost.locked,
       updatedByName: person?.name ?? null,
       updatedAt: cost.updatedAt,
@@ -117,7 +156,7 @@ const getRoute = createRoute({
   tags: TAGS,
   summary: "Get an item's cost",
   description:
-    "What one unit of the item costs now, and where the number came from: a purchase, or a person. The order is null for callers who can't open it. Needs cost:read.",
+    "What one unit of the item costs now, and where the number came from: a purchase, a work order, or a person. The order is null for callers who can't open it. Needs cost:read.",
   middleware: fromItem({ cost: ["read"] }),
   request: { params: itemIdParam },
   responses: {
@@ -134,7 +173,7 @@ const setRoute = createRoute({
   tags: TAGS,
   summary: "Set an item's cost",
   description:
-    "Sets the cost by hand, in the company's currency. Locked, it stays when the item is bought at another price; unlocked, the next purchase replaces it. Needs item_cost:update and cost:read.",
+    "Sets the cost by hand, in the company's currency. Locked, it stays when the item is bought or made at another cost; unlocked, the next receipt moves it. Needs item_cost:update and cost:read.",
   middleware: fromItem(WRITE),
   request: {
     params: itemIdParam,
@@ -158,7 +197,7 @@ const clearRoute = createRoute({
   tags: TAGS,
   summary: "Clear an item's cost",
   description:
-    "Removes the cost and its lock; the next purchase sets it again. Needs item_cost:update and cost:read.",
+    "Removes the cost and its lock; the next receipt sets it again. Needs item_cost:update and cost:read.",
   middleware: fromItem(WRITE),
   request: { params: itemIdParam },
   responses: {

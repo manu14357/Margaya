@@ -9,6 +9,8 @@ import {
   inspectionRunTable,
   projectTable,
   taskTable,
+  workOrderOperationTable,
+  workOrderTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { checkGaugeUse } from "../quality/gauge-use";
@@ -177,12 +179,35 @@ export async function listTaskRuns(
   return rows.map((row) => toRunSummary(row, access));
 }
 
+async function assertOperationOfTask(operationId: string, taskId: string) {
+  const [operation] = await db
+    .select({ id: workOrderOperationTable.id })
+    .from(workOrderOperationTable)
+    .innerJoin(
+      workOrderTable,
+      eq(workOrderTable.id, workOrderOperationTable.workOrderId),
+    )
+    .where(
+      and(
+        eq(workOrderOperationTable.id, operationId),
+        eq(workOrderTable.taskId, taskId),
+      ),
+    )
+    .limit(1);
+  if (!operation) {
+    throw new HTTPException(400, {
+      message: "operationId: not an operation of this task's work order",
+    });
+  }
+}
+
 export async function createRun({
   taskId,
   checklistId,
   start,
   location,
   assetId,
+  operationId,
   caller,
 }: {
   taskId: string;
@@ -190,6 +215,8 @@ export async function createRun({
   start?: boolean;
   location?: string | null;
   assetId?: string | null;
+  /** The work-order operation it checks; its order owns the task. */
+  operationId?: string;
   caller: Caller;
 }) {
   const task = await taskOf(taskId);
@@ -197,6 +224,7 @@ export async function createRun({
   await assertTaskUnlocked(taskId);
   const checklist = await checklistForTask(checklistId, task.projectId);
   await checkRunAsset(task, assetId, { canUpdate: caller.canUpdateAssets });
+  if (operationId) await assertOperationOfTask(operationId, taskId);
   const version = start ? await currentVersion(checklist.id) : null;
   const now = new Date();
   const [run] = await db
@@ -208,6 +236,7 @@ export async function createRun({
       checklistId,
       location: location?.trim() || null,
       assetId: assetId || null,
+      operationId: operationId ?? null,
       createdBy: caller.userId,
       ...(version
         ? {

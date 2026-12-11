@@ -10,6 +10,7 @@ export const COUNT_NOT_OPEN =
 export const MOVED_SINCE_COUNTED =
   "Stock moved here since the first result. Count the whole place again and replace the result.";
 export const ALREADY_COUNTED_CODE = "ALREADY_COUNTED";
+export const LOT_UNKNOWN_CODE = "LOT_UNKNOWN";
 export const APPROVAL_PROJECT_REQUIRED_CODE = "APPROVAL_PROJECT_REQUIRED";
 
 /** Lines a freeze may list; a larger area is counted in parts. */

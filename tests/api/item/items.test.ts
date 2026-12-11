@@ -83,9 +83,9 @@ describe("cleaning input", () => {
     expect(refused(() => cleanProperties({ " ": "x" }))).toContain("keys");
   });
 
-  it("offers no batch or serial tracking yet, and never tracks services", () => {
+  it("never tracks services", () => {
     expect(() => assertTracking("part", "quantity")).not.toThrow();
-    expect(refused(() => assertTracking("part", "serial"))).toBeTruthy();
+    expect(() => assertTracking("part", "serial")).not.toThrow();
     expect(refused(() => assertTracking("service", "quantity"))).toContain(
       "service",
     );

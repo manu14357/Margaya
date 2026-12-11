@@ -121,7 +121,7 @@ describe("Settings → Apps", () => {
     const { workspace, admin } = await scene();
     const put = json("PUT", { enabled: true });
     expect(
-      (await admin(`/workspace/${workspace.id}/apps/inventory`, put)).status,
+      (await admin(`/workspace/${workspace.id}/apps/sales`, put)).status,
     ).toBe(400);
     expect(
       (await admin(`/workspace/${workspace.id}/apps/warehouse`, put)).status,
@@ -130,7 +130,7 @@ describe("Settings → Apps", () => {
 
   it("refuses to switch off an app another enabled app requires", async () => {
     const { workspace, admin } = await scene();
-    // Inventory requires Items; Inventory does not ship yet, so set the rows directly.
+    // Inventory requires Items.
     await db.insert(workspaceAppTable).values([
       {
         workspaceId: workspace.id,

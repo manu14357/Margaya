@@ -9,6 +9,7 @@ import {
   inventoryLocationTable,
   itemCostTable,
   itemTable,
+  lotTable,
   notificationTable,
   postingKeyTable,
   projectTable,
@@ -544,6 +545,34 @@ describe("receiving", () => {
     expect(Number(cost?.unitCost)).toBe(0.5);
   });
 
+  it("averages another price into the item's cost, and out again", async () => {
+    const s = await scene();
+    const unitCost = async () => {
+      const [cost] = await db.select().from(itemCostTable);
+      return Number(cost?.unitCost);
+    };
+    await s.receive(await s.released(), "10");
+    expect(await unitCost()).toBe(0.5);
+    // 120 on hand at 0.50, then 120 at 1.00 on two lines of one order.
+    const dearer = await s.released([
+      { itemId: s.itemId, quantity: "5", unitPrice: "9" },
+      { itemId: s.itemId, quantity: "5", unitPrice: "15" },
+    ]);
+    const { lines } = await s.get(dearer);
+    const receipt = await s.act(dearer, "receive", {
+      siteId: s.siteId,
+      lines: lines.map((line: Json) => ({
+        lineId: line.id,
+        quantity: "5",
+        binId: s.binId,
+      })),
+    });
+    expect(receipt.status, receipt.text).toBe(200);
+    expect(await unitCost()).toBe(0.75);
+    await s.takeBack(receipt.json.documentId);
+    expect(await unitCost()).toBe(0.5);
+  });
+
   it("never books more than ordered plus the tolerance", async () => {
     const s = await scene();
     const id = await s.released();
@@ -675,6 +704,53 @@ describe("receiving", () => {
     expect((await s.receive(id, "0.01")).status).toBe(400);
     expect((await s.receive(id, "-1")).status).toBe(400);
     expect((await s.get(id)).receipts).toHaveLength(0);
+  });
+});
+
+describe("receiving batches", () => {
+  it("names the batches in the item's own unit, and takes them back on a void", async () => {
+    const s = await scene();
+    await db
+      .insert(workspaceAppTable)
+      .values({ workspaceId: s.workspaceId, appKey: "lots", enabled: true });
+    await db
+      .update(itemTable)
+      .set({ tracking: "batch" })
+      .where(eq(itemTable.id, s.itemId));
+    const id = await s.released([{ itemId: s.itemId, quantity: "2" }]);
+    const [line] = (await s.get(id)).lines;
+    const pieces = line.unitCode === "BOX" ? 24 : 2;
+    const arrive = (lots: Json[] | undefined) =>
+      s.act(id, "receive", {
+        siteId: s.siteId,
+        lines: [{ lineId: line.id, quantity: "2", binId: s.binId, lots }],
+      });
+    const unnamed = await arrive(undefined);
+    expect(unnamed.status, unnamed.text).toBeGreaterThanOrEqual(400);
+    const short = await arrive([{ number: "B-1", quantity: "1" }]);
+    expect(short.status, short.text).toBeGreaterThanOrEqual(400);
+    expect(await s.onHand()).toBe(0);
+
+    const receipt = await arrive([
+      { number: "B-1", quantity: String(pieces - 1), expiresOn: "2030-01-31" },
+      { quantity: "1" },
+    ]);
+    expect(receipt.status, receipt.text).toBe(200);
+    const lots = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, s.itemId));
+    expect(lots).toHaveLength(2);
+    expect(lots.find((lot) => lot.number === "B-1")).toMatchObject({
+      expiresOn: "2030-01-31",
+      supplierName: "Acme",
+    });
+    expect(await s.onHand()).toBe(pieces);
+    expect((await s.get(id)).lines[0]).toMatchObject({ complete: true });
+
+    await s.takeBack(receipt.json.documentId);
+    expect(await s.onHand()).toBe(0);
+    expect((await s.get(id)).lines[0]).toMatchObject({ receivedQuantity: "0" });
   });
 });
 

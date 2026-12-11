@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -887,6 +888,9 @@ export const taskReminderSentTable = pgTable(
   ],
 );
 
+export const TIME_ENTRY_WORK_KINDS = ["setup", "labour", "machine"] as const;
+export type TimeEntryWorkKind = (typeof TIME_ENTRY_WORK_KINDS)[number];
+
 export const timeEntryTable = pgTable(
   "time_entry",
   {
@@ -910,6 +914,17 @@ export const timeEntryTable = pgTable(
     // Whether the time is billable to the customer (Costing app).
     // Not money: the bill rate snapshot lives in the cost ledger.
     billable: boolean("billable").notNull().default(false),
+    // Time on a work order's operation (Production app); the task is then
+    // the order's own. Machine time has no user.
+    operationId: text("operation_id").references(
+      (): AnyPgColumn => workOrderOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    workKind: text("work_kind").$type<TimeEntryWorkKind>(),
+    workCenterId: text("work_center_id").references(
+      (): AnyPgColumn => workCenterTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
@@ -919,6 +934,21 @@ export const timeEntryTable = pgTable(
   (table) => [
     index("time_entry_taskId_idx").on(table.taskId),
     index("time_entry_userId_idx").on(table.userId),
+    // Most entries are not floor work, so these hold only the ones that are.
+    index("time_entry_operationId_idx")
+      .on(table.operationId)
+      .where(sql`${table.operationId} is not null`),
+    index("time_entry_workCenterId_idx")
+      .on(table.workCenterId)
+      .where(sql`${table.workCenterId} is not null`),
+    // A machine runs one thing at a time.
+    uniqueIndex("time_entry_open_machine_unique")
+      .on(table.workCenterId)
+      .where(sql`${table.workKind} = 'machine' and ${table.endTime} is null`),
+    check(
+      "time_entry_work_kind_check",
+      sql`${table.workKind} is null or ${table.workKind} in ('setup', 'labour', 'machine')`,
+    ),
   ],
 );
 
@@ -6841,6 +6871,11 @@ export const inspectionRunTable = pgTable(
     taskId: text("task_id")
       .notNull()
       .references(() => taskTable.id, { onDelete: "cascade" }),
+    // The work order operation it checks, when it checks one.
+    operationId: text("operation_id").references(
+      (): AnyPgColumn => workOrderOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     checklistId: text("checklist_id")
       .notNull()
       .references(() => inspectionChecklistTable.id, { onDelete: "cascade" }),
@@ -6892,6 +6927,7 @@ export const inspectionRunTable = pgTable(
   (table) => [
     index("inspection_run_taskId_idx").on(table.taskId),
     index("inspection_run_checklistId_idx").on(table.checklistId),
+    index("inspection_run_operationId_idx").on(table.operationId),
     index("inspection_run_project_created_idx").on(
       table.projectId,
       table.createdAt.desc(),
@@ -7691,6 +7727,12 @@ export const qualityIssueLineTable = pgTable(
       onUpdate: "cascade",
     }),
     description: text("description").notNull(),
+    // The batch or serial number (Lots app), when one was picked: this line
+    // holds it until it is decided. lot_or_serial keeps its number as text.
+    lotId: text("lot_id").references((): AnyPgColumn => lotTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     lotOrSerial: text("lot_or_serial"),
     quantity: doublePrecision("quantity"),
     disposition: text("disposition")
@@ -7729,6 +7771,7 @@ export const qualityIssueLineTable = pgTable(
     index("quality_issue_line_workspaceId_idx").on(table.workspaceId),
     index("quality_issue_line_decidedBy_idx").on(table.decidedBy),
     index("quality_issue_line_itemId_idx").on(table.itemId),
+    index("quality_issue_line_lotId_idx").on(table.lotId),
     index("quality_issue_line_createdBy_idx").on(table.createdBy),
     check(
       "quality_issue_line_disposition_check",
@@ -9867,6 +9910,15 @@ export const itemMethodOperationTable = pgTable(
       () => inspectionChecklistTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    // The work instruction shown at this operation; work orders take its
+    // published version.
+    workInstructionId: text("work_instruction_id").references(
+      (): AnyPgColumn => workInstructionTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    workInstructionRequired: boolean("work_instruction_required")
+      .notNull()
+      .default(false),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -9883,6 +9935,9 @@ export const itemMethodOperationTable = pgTable(
     index("item_method_operation_workspaceId_idx").on(table.workspaceId),
     index("item_method_operation_processId_idx").on(table.processId),
     index("item_method_operation_workCenterId_idx").on(table.workCenterId),
+    index("item_method_operation_workInstructionId_idx").on(
+      table.workInstructionId,
+    ),
     index("item_method_operation_inspectionChecklistId_idx").on(
       table.inspectionChecklistId,
     ),
@@ -9962,6 +10017,12 @@ export const itemMethodLineTable = pgTable(
       { onDelete: "set null", onUpdate: "cascade" },
     ),
     note: text("note"),
+    // How a work order takes it: by hand, or by itself as pieces are
+    // completed.
+    consume: text("consume")
+      .$type<"manual" | "backflush">()
+      .notNull()
+      .default("manual"),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -9994,6 +10055,10 @@ export const itemMethodLineTable = pgTable(
     check(
       "item_method_line_scrap_check",
       sql`${table.scrapPercent} >= 0 and ${table.scrapPercent} < 100`,
+    ),
+    check(
+      "item_method_line_consume_check",
+      sql`${table.consume} in ('manual', 'backflush')`,
     ),
     check(
       "item_method_line_type_check",
@@ -11098,6 +11163,8 @@ export const INVENTORY_DOCUMENT_KINDS = [
   "shipment",
   "transfer",
   "adjustment",
+  // Material a work order takes; a line with direction "in" is a return.
+  "issue",
 ] as const;
 export type InventoryDocumentKind = (typeof INVENTORY_DOCUMENT_KINDS)[number];
 export const INVENTORY_DOCUMENT_STATUSES = [
@@ -11112,7 +11179,7 @@ export const INVENTORY_DOCUMENT_STATUSES = [
 ] as const;
 export type InventoryDocumentStatus =
   (typeof INVENTORY_DOCUMENT_STATUSES)[number];
-export const INVENTORY_SOURCE_TYPES = ["purchase_order"] as const;
+export const INVENTORY_SOURCE_TYPES = ["purchase_order", "work_order"] as const;
 export type InventorySourceType = (typeof INVENTORY_SOURCE_TYPES)[number];
 
 // The one stock-document model. Purchasing receipts are rows here with a
@@ -11206,7 +11273,7 @@ export const inventoryDocumentTable = pgTable(
     index("inventory_document_voidedBy_idx").on(table.voidedBy),
     check(
       "inventory_document_kind_check",
-      sql`${table.kind} in ('receipt', 'shipment', 'transfer', 'adjustment')`,
+      sql`${table.kind} in ('receipt', 'shipment', 'transfer', 'adjustment', 'issue')`,
     ),
     check(
       "inventory_document_status_check",
@@ -11315,6 +11382,14 @@ export const INVENTORY_ENTRY_TYPES = [
   "count_in",
   "count_out",
   "scrap",
+  // A work order's material out of stock, what comes back, and what it
+  // makes.
+  "issue",
+  "issue_return",
+  "output",
+  // A lot split off or merged into another: the same stock, another number.
+  "lot_out",
+  "lot_in",
 ] as const;
 export type InventoryEntryType = (typeof INVENTORY_ENTRY_TYPES)[number];
 
@@ -11333,6 +11408,10 @@ export const inventoryLedgerTable = pgTable(
     siteId: p3Site().notNull(),
     // Null: at the site, in no bin.
     binId: p3Bin("bin_id"),
+    // Set exactly when the item is tracked by batch or serial.
+    lotId: text("lot_id").references((): AnyPgColumn => lotTable.id, {
+      onUpdate: "cascade",
+    }),
     // Signed, in the item's own unit.
     quantity: p3Quantity("quantity").notNull(),
     entryType: text("entry_type").$type<InventoryEntryType>().notNull(),
@@ -11379,6 +11458,9 @@ export const inventoryLedgerTable = pgTable(
       table.createdAt,
       table.entryNumber,
     ),
+    index("inventory_ledger_lot_created_idx")
+      .on(table.lotId, table.createdAt, table.entryNumber)
+      .where(sql`${table.lotId} is not null`),
     index("inventory_ledger_documentId_idx").on(table.documentId),
     index("inventory_ledger_countId_idx").on(table.countId),
     index("inventory_ledger_reasonId_idx").on(table.reasonId),
@@ -11393,7 +11475,7 @@ export const inventoryLedgerTable = pgTable(
     check("inventory_ledger_quantity_check", sql`${table.quantity} <> 0`),
     check(
       "inventory_ledger_entry_type_check",
-      sql`${table.entryType} in ('receipt', 'shipment', 'move_out', 'move_in', 'adjust_in', 'adjust_out', 'count_in', 'count_out', 'scrap')`,
+      sql`${table.entryType} in ('receipt', 'shipment', 'move_out', 'move_in', 'adjust_in', 'adjust_out', 'count_in', 'count_out', 'scrap', 'issue', 'issue_return', 'output', 'lot_out', 'lot_in')`,
     ),
   ],
 );
@@ -11410,15 +11492,24 @@ export const inventoryBalanceTable = pgTable(
     binId: p3Bin("bin_id"),
     // `bin_id`, or "" for stock in no bin: the upsert needs a plain key.
     binKey: text("bin_key").notNull().default(""),
+    // One row per lot; "" for an item without lots.
+    lotId: text("lot_id").references((): AnyPgColumn => lotTable.id, {
+      onUpdate: "cascade",
+    }),
+    lotKey: text("lot_key").notNull().default(""),
     onHand: p3Quantity("on_hand").notNull().default("0"),
     updatedAt: p3UpdatedAt(),
   },
   (table) => [
-    uniqueIndex("inventory_balance_item_site_bin_unique").on(
+    uniqueIndex("inventory_balance_item_site_bin_lot_unique").on(
       table.itemId,
       table.siteId,
       table.binKey,
+      table.lotKey,
     ),
+    index("inventory_balance_lotId_idx")
+      .on(table.lotId)
+      .where(sql`${table.lotId} is not null`),
     index("inventory_balance_workspace_site_item_idx").on(
       table.workspaceId,
       table.siteId,
@@ -11433,6 +11524,10 @@ export const inventoryBalanceTable = pgTable(
     check(
       "inventory_balance_bin_key_check",
       sql`${table.binKey} = coalesce(${table.binId}, '')`,
+    ),
+    check(
+      "inventory_balance_lot_key_check",
+      sql`${table.lotKey} = coalesce(${table.lotId}, '')`,
     ),
   ],
 );
@@ -11524,6 +11619,10 @@ export const inventoryCountLineTable = pgTable(
     itemId: p3Item().notNull(),
     binId: p3Bin("bin_id"),
     binKey: text("bin_key").notNull().default(""),
+    lotId: text("lot_id").references((): AnyPgColumn => lotTable.id, {
+      onUpdate: "cascade",
+    }),
+    lotKey: text("lot_key").notNull().default(""),
     // On hand when the count was frozen.
     systemQuantity: p3Quantity("system_quantity").notNull().default("0"),
     // Null is "not counted yet", never zero.
@@ -11547,10 +11646,12 @@ export const inventoryCountLineTable = pgTable(
       table.countId,
       table.itemId,
       table.binKey,
+      table.lotKey,
     ),
     index("inventory_count_line_workspaceId_idx").on(table.workspaceId),
     index("inventory_count_line_itemId_idx").on(table.itemId),
     index("inventory_count_line_binId_idx").on(table.binId),
+    index("inventory_count_line_lotId_idx").on(table.lotId),
     index("inventory_count_line_countedBy_idx").on(table.countedBy),
     check(
       "inventory_count_line_quantity_check",
@@ -11559,6 +11660,10 @@ export const inventoryCountLineTable = pgTable(
     check(
       "inventory_count_line_bin_key_check",
       sql`${table.binKey} = coalesce(${table.binId}, '')`,
+    ),
+    check(
+      "inventory_count_line_lot_key_check",
+      sql`${table.lotKey} = coalesce(${table.lotId}, '')`,
     ),
   ],
 );
@@ -12429,7 +12534,7 @@ export const supplierQuotePriceTable = pgTable(
   ],
 );
 
-export const ITEM_COST_SOURCES = ["manual", "purchase"] as const;
+export const ITEM_COST_SOURCES = ["manual", "purchase", "production"] as const;
 export type ItemCostSource = (typeof ITEM_COST_SOURCES)[number];
 
 // What one unit of an item costs now. One writer: item/costs.ts. Seen only
@@ -12459,8 +12564,1478 @@ export const itemCostTable = pgTable(
     check("item_cost_values_check", sql`${table.unitCost} >= 0`),
     check(
       "item_cost_source_check",
-      sql`${table.source} in ('manual', 'purchase')`,
+      sql`${table.source} in ('manual', 'purchase', 'production')`,
     ),
   ],
 );
 // ---- phase3: end ----
+
+// ---- phase4: start ----
+// The Lots app and the Production app. Same rules as phase 3: quantities are
+// numeric(18, 6) in the item's own unit, money is in the company's currency,
+// history is append-only, and references history needs use "no action".
+
+// ---- Lots ----
+export const LOT_KINDS = ["batch", "serial"] as const;
+export type LotKind = (typeof LOT_KINDS)[number];
+export const LOT_STATUSES = ["available", "on_hold", "rejected"] as const;
+export type LotStatus = (typeof LOT_STATUSES)[number];
+export const EXPIRED_POLICIES = ["block", "block_with_reason", "warn"] as const;
+export type ExpiredPolicy = (typeof EXPIRED_POLICIES)[number];
+export const SHELF_LIFE_MODES = ["none", "fixed", "on_receipt"] as const;
+export type ShelfLifeMode = (typeof SHELF_LIFE_MODES)[number];
+
+export const lotSettingsTable = pgTable(
+  "lot_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    expiredPolicy: text("expired_policy")
+      .$type<ExpiredPolicy>()
+      .notNull()
+      .default("block"),
+    nearExpiryDays: integer("near_expiry_days").notNull().default(30),
+    // Where the task of a recall is created unless the recall names another.
+    recallProjectId: p3Project("recall_project_id"),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("lot_settings_recallProjectId_idx").on(table.recallProjectId),
+    index("lot_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "lot_settings_values_check",
+      sql`${table.expiredPolicy} in ('block', 'block_with_reason', 'warn') and ${table.nearExpiryDays} between 0 and 3650`,
+    ),
+  ],
+);
+
+// What a batch or serial item adds. No row: the workspace's settings, no
+// shelf life, numbers typed or taken from the workspace sequence.
+export const itemLotSettingsTable = pgTable(
+  "item_lot_settings",
+  {
+    itemId: text("item_id")
+      .primaryKey()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    shelfLifeMode: text("shelf_life_mode")
+      .$type<ShelfLifeMode>()
+      .notNull()
+      .default("none"),
+    shelfLifeDays: integer("shelf_life_days"),
+    // Null: the workspace's.
+    expiredPolicy: text("expired_policy").$type<ExpiredPolicy>(),
+    nearExpiryDays: integer("near_expiry_days"),
+    // Its own numbers (sequence `lot_item_<item id>`), else the workspace's.
+    ownNumbers: boolean("own_numbers").notNull().default(false),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("item_lot_settings_workspaceId_idx").on(table.workspaceId),
+    index("item_lot_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "item_lot_settings_shelf_check",
+      sql`${table.shelfLifeMode} in ('none', 'fixed', 'on_receipt') and (${table.shelfLifeMode} <> 'fixed' or ${table.shelfLifeDays} is not null) and (${table.shelfLifeDays} is null or ${table.shelfLifeDays} > 0)`,
+    ),
+    check(
+      "item_lot_settings_policy_check",
+      sql`(${table.expiredPolicy} is null or ${table.expiredPolicy} in ('block', 'block_with_reason', 'warn')) and (${table.nearExpiryDays} is null or ${table.nearExpiryDays} between 0 and 3650)`,
+    ),
+  ],
+);
+
+export const LOT_PROPERTY_TYPES = [
+  "text",
+  "number",
+  "date",
+  "select",
+  "boolean",
+] as const;
+export type LotPropertyType = (typeof LOT_PROPERTY_TYPES)[number];
+/** Property id to value. */
+export type LotPropertyValues = Record<string, string | number | boolean>;
+
+// What people record on each lot of an item: heat number, thickness.
+export const lotPropertyTable = pgTable(
+  "inventory_lot_property",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    label: text("label").notNull(),
+    type: text("type").$type<LotPropertyType>().notNull(),
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    required: boolean("required").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_lot_property_item_label_unique").on(
+      table.itemId,
+      sql`lower(${table.label})`,
+    ),
+    index("inventory_lot_property_workspaceId_idx").on(table.workspaceId),
+    check(
+      "inventory_lot_property_type_check",
+      sql`${table.type} in ('text', 'number', 'date', 'select', 'boolean')`,
+    ),
+  ],
+);
+
+// One row per lot number of an item: a batch, or one serial unit. Where it
+// is and how much of it there is come from the balances, never from here.
+export const lotTable = pgTable(
+  "inventory_lot",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    itemId: p3Item().notNull(),
+    number: text("number").notNull(),
+    kind: text("kind").$type<LotKind>().notNull(),
+    // on_hold while any hold is open; rejected until someone releases it.
+    // Stock of a lot that is not available is on hand but not available.
+    status: text("status").$type<LotStatus>().notNull().default("available"),
+    manufacturedOn: date("manufactured_on", { mode: "string" }),
+    expiresOn: date("expires_on", { mode: "string" }),
+    supplierLot: text("supplier_lot"),
+    supplierName: text("supplier_name"),
+    properties: jsonb("properties")
+      .$type<LotPropertyValues>()
+      .notNull()
+      .default({}),
+    notes: text("notes"),
+    // Where it first came from, kept as text ids: history, not a live link.
+    sourceDocumentId: text("source_document_id"),
+    workOrderId: text("work_order_id"),
+    // The day a near-expiry notice went out, so one lot tells once.
+    expiryNoticeOn: date("expiry_notice_on", { mode: "string" }),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_lot_item_number_unique").on(
+      table.itemId,
+      sql`lower(${table.number})`,
+    ),
+    index("inventory_lot_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    // A scan knows the number, not the item.
+    index("inventory_lot_workspace_number_idx").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("inventory_lot_workspace_status_expires_idx").on(
+      table.workspaceId,
+      table.status,
+      table.expiresOn,
+    ),
+    index("inventory_lot_sourceDocumentId_idx").on(table.sourceDocumentId),
+    index("inventory_lot_workOrderId_idx").on(table.workOrderId),
+    index("inventory_lot_createdBy_idx").on(table.createdBy),
+    check(
+      "inventory_lot_kind_check",
+      sql`${table.kind} in ('batch', 'serial')`,
+    ),
+    check(
+      "inventory_lot_status_check",
+      sql`${table.status} in ('available', 'on_hold', 'rejected')`,
+    ),
+  ],
+);
+
+/** A lot that stock history names: it can't be deleted from under it. */
+const p4Lot = (name = "lot_id") =>
+  text(name).references(() => lotTable.id, { onUpdate: "cascade" });
+
+export const LOT_HOLD_SOURCES = [
+  "manual",
+  "recall",
+  "quality",
+  "inspection",
+] as const;
+export type LotHoldSource = (typeof LOT_HOLD_SOURCES)[number];
+
+// Why a lot is held. Two holds both have to be released.
+export const lotHoldTable = pgTable(
+  "inventory_lot_hold",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    lotId: text("lot_id")
+      .notNull()
+      .references(() => lotTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    source: text("source").$type<LotHoldSource>().notNull().default("manual"),
+    // The recall, quality issue or inspection run that holds it.
+    sourceId: text("source_id"),
+    reason: text("reason").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    releasedBy: p3User("released_by"),
+    releasedAt: p3Time("released_at"),
+    releaseNote: text("release_note"),
+  },
+  (table) => [
+    index("inventory_lot_hold_lot_idx").on(table.lotId, table.createdAt),
+    uniqueIndex("inventory_lot_hold_open_source_unique")
+      .on(table.lotId, table.source, table.sourceId)
+      .where(
+        sql`${table.releasedAt} is null and ${table.sourceId} is not null`,
+      ),
+    index("inventory_lot_hold_source_idx").on(table.source, table.sourceId),
+    index("inventory_lot_hold_workspaceId_idx").on(table.workspaceId),
+    index("inventory_lot_hold_createdBy_idx").on(table.createdBy),
+    index("inventory_lot_hold_releasedBy_idx").on(table.releasedBy),
+    check(
+      "inventory_lot_hold_source_check",
+      sql`${table.source} in ('manual', 'recall', 'quality', 'inspection')`,
+    ),
+  ],
+);
+
+export const LOT_LINK_KINDS = ["split", "merge", "consumed"] as const;
+export type LotLinkKind = (typeof LOT_LINK_KINDS)[number];
+
+// Genealogy people or the floor stated outright: a split, a merge, or a lot
+// built into one named unit. What a whole work order used and made is read
+// from the stock ledger instead.
+export const lotLinkTable = pgTable(
+  "inventory_lot_link",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    parentLotId: p4Lot("parent_lot_id").notNull(),
+    childLotId: p4Lot("child_lot_id").notNull(),
+    kind: text("kind").$type<LotLinkKind>().notNull(),
+    // Of the parent, in its item's unit.
+    quantity: p3Quantity("quantity").notNull(),
+    workOrderId: text("work_order_id"),
+    documentId: text("document_id"),
+    // Set when it was undone; the row stays as history.
+    undoneAt: p3Time("undone_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("inventory_lot_link_parent_idx").on(table.parentLotId),
+    index("inventory_lot_link_child_idx").on(table.childLotId),
+    index("inventory_lot_link_workOrderId_idx").on(table.workOrderId),
+    index("inventory_lot_link_documentId_idx").on(table.documentId),
+    index("inventory_lot_link_workspaceId_idx").on(table.workspaceId),
+    index("inventory_lot_link_createdBy_idx").on(table.createdBy),
+    check(
+      "inventory_lot_link_values_check",
+      sql`${table.parentLotId} <> ${table.childLotId} and ${table.quantity} > 0 and ${table.kind} in ('split', 'merge', 'consumed')`,
+    ),
+  ],
+);
+
+// Which lots a stock-document line moves. The quantities add up to the
+// line's own quantity when it is posted.
+export const inventoryDocumentLineLotTable = pgTable(
+  "inventory_document_line_lot",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    lineId: text("line_id")
+      .notNull()
+      .references(() => inventoryDocumentLineTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Null on a draft receipt: the lot is created when it posts.
+    lotId: p4Lot(),
+    lotNumber: text("lot_number").notNull(),
+    quantity: p3Quantity("quantity").notNull(),
+    // As on the line: what counts after a correction.
+    correctedQuantity: p3Quantity("corrected_quantity"),
+    // What a receipt writes on the new lot.
+    expiresOn: date("expires_on", { mode: "string" }),
+    manufacturedOn: date("manufactured_on", { mode: "string" }),
+    supplierLot: text("supplier_lot"),
+    properties: jsonb("properties")
+      .$type<LotPropertyValues>()
+      .notNull()
+      .default({}),
+    // Why expired stock was used, when the policy asks for a reason.
+    overrideReason: text("override_reason"),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_document_line_lot_unique").on(
+      table.lineId,
+      sql`lower(${table.lotNumber})`,
+    ),
+    index("inventory_document_line_lot_lotId_idx").on(table.lotId),
+    index("inventory_document_line_lot_workspaceId_idx").on(table.workspaceId),
+    check(
+      "inventory_document_line_lot_quantity_check",
+      sql`${table.quantity} > 0 and (${table.correctedQuantity} is null or ${table.correctedQuantity} >= 0)`,
+    ),
+  ],
+);
+
+export const LOT_RECALL_STATUSES = ["open", "closed"] as const;
+export type LotRecallStatus = (typeof LOT_RECALL_STATUSES)[number];
+
+// A recall: the lots it started from and everything made from them, frozen
+// as found, with the task that tracks the work.
+export const lotRecallTable = pgTable(
+  "lot_recall",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    title: text("title").notNull(),
+    reason: text("reason").notNull(),
+    status: text("status").$type<LotRecallStatus>().notNull().default("open"),
+    taskId: p3Task("task_id"),
+    closedBy: p3User("closed_by"),
+    closedAt: p3Time("closed_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("lot_recall_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("lot_recall_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("lot_recall_taskId_idx").on(table.taskId),
+    index("lot_recall_closedBy_idx").on(table.closedBy),
+    index("lot_recall_createdBy_idx").on(table.createdBy),
+    check(
+      "lot_recall_status_check",
+      sql`${table.status} in ('open', 'closed')`,
+    ),
+  ],
+);
+
+export const lotRecallLotTable = pgTable(
+  "lot_recall_lot",
+  {
+    recallId: text("recall_id")
+      .notNull()
+      .references(() => lotRecallTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    lotId: text("lot_id")
+      .notNull()
+      .references(() => lotTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    // Named by the person who opened the recall; false: found by the trace.
+    root: boolean("root").notNull().default(false),
+    // Steps from the nearest root.
+    depth: integer("depth").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({
+      name: "lot_recall_lot_pk",
+      columns: [table.recallId, table.lotId],
+    }),
+    index("lot_recall_lot_lotId_idx").on(table.lotId),
+    index("lot_recall_lot_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+// ---- Work instructions ----
+export const WORK_INSTRUCTION_VERSION_STATUSES = [
+  "draft",
+  "published",
+  "archived",
+] as const;
+export type WorkInstructionVersionStatus =
+  (typeof WORK_INSTRUCTION_VERSION_STATUSES)[number];
+
+// A step-by-step guide with photos, video and checks. Published versions
+// never change: running work keeps the version it started with.
+export const workInstructionTable = pgTable(
+  "work_instruction",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    // The part it is about, for finding it; optional.
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    archivedAt: p3Time("archived_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("work_instruction_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("work_instruction_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("work_instruction_itemId_idx").on(table.itemId),
+    index("work_instruction_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+export const workInstructionVersionTable = pgTable(
+  "work_instruction_version",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    instructionId: text("instruction_id")
+      .notNull()
+      .references(() => workInstructionTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    version: integer("version").notNull(),
+    status: text("status")
+      .$type<WorkInstructionVersionStatus>()
+      .notNull()
+      .default("draft"),
+    note: text("note"),
+    publishedBy: p3User("published_by"),
+    publishedAt: p3Time("published_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("work_instruction_version_unique").on(
+      table.instructionId,
+      table.version,
+    ),
+    // One draft and one published version at a time.
+    uniqueIndex("work_instruction_version_live_unique")
+      .on(table.instructionId, table.status)
+      .where(sql`${table.status} <> 'archived'`),
+    index("work_instruction_version_workspaceId_idx").on(table.workspaceId),
+    index("work_instruction_version_publishedBy_idx").on(table.publishedBy),
+    index("work_instruction_version_createdBy_idx").on(table.createdBy),
+    check(
+      "work_instruction_version_status_check",
+      sql`${table.status} in ('draft', 'published', 'archived')`,
+    ),
+  ],
+);
+
+export type WorkInstructionMedia = {
+  /** A record file of the instruction. */
+  fileId: string;
+  kind: "image" | "video" | "file";
+  caption?: string;
+};
+
+export const workInstructionStepTable = pgTable(
+  "work_instruction_step",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    versionId: text("version_id")
+      .notNull()
+      .references(() => workInstructionVersionTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    title: text("title").notNull(),
+    // Sanitised rich text.
+    content: text("content").notNull().default(""),
+    media: jsonb("media").$type<WorkInstructionMedia[]>().notNull().default([]),
+    videoUrl: text("video_url"),
+    // The check to answer, in the kinds of an operation step; null: none.
+    checkKind: text("check_kind").$type<ItemOperationStepKind>(),
+    checkLabel: text("check_label"),
+    required: boolean("required").notNull().default(false),
+    min: p3Quantity("min"),
+    max: p3Quantity("max"),
+    unit: text("unit"),
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("work_instruction_step_version_position_idx").on(
+      table.versionId,
+      table.position,
+    ),
+    index("work_instruction_step_workspaceId_idx").on(table.workspaceId),
+    check(
+      "work_instruction_step_check_check",
+      sql`${table.checkKind} is null or ${table.checkKind} in ('pass_fail', 'number', 'text', 'photo', 'list')`,
+    ),
+    check(
+      "work_instruction_step_range_check",
+      sql`${table.min} is null or ${table.max} is null or ${table.min} <= ${table.max}`,
+    ),
+  ],
+);
+
+// ---- Production ----
+export const FINISH_SHORT_MODES = ["block", "warn"] as const;
+export type FinishShortMode = (typeof FINISH_SHORT_MODES)[number];
+export const START_GATE_MODES = ["block", "warn"] as const;
+export type StartGateMode = (typeof START_GATE_MODES)[number];
+
+export const productionSettingsTable = pgTable(
+  "production_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    // Where the task of a new work order goes, and the site it runs at.
+    defaultProjectId: p3Project("default_project_id"),
+    defaultSiteId: text("default_site_id").references(() => siteTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Finishing an operation below its target.
+    finishShort: text("finish_short")
+      .$type<FinishShortMode>()
+      .notNull()
+      .default("block"),
+    // Starting an operation before the ones it waits for are done.
+    startEarly: text("start_early")
+      .$type<StartGateMode>()
+      .notNull()
+      .default("block"),
+    // Making more than ordered: 0 blocks any; above the tolerance is always
+    // blocked.
+    overCompletionTolerancePct: p3Percent("over_completion_tolerance_pct")
+      .notNull()
+      .default("0"),
+    overCompletionWithin: text("over_completion_within")
+      .$type<WithinToleranceMode>()
+      .notNull()
+      .default("warn"),
+    overIssueTolerancePct: p3Percent("over_issue_tolerance_pct")
+      .notNull()
+      .default("0"),
+    overIssueWithin: text("over_issue_within")
+      .$type<WithinToleranceMode>()
+      .notNull()
+      .default("warn"),
+    // Finish an operation by itself once its target is reached.
+    autoFinish: boolean("auto_finish").notNull().default(false),
+    // Tracked material must be scanned in, not picked from a list.
+    requireTrackedScan: boolean("require_tracked_scan")
+      .notNull()
+      .default(false),
+    // A production record must be confirmed before the order closes.
+    requireRecordReview: boolean("require_record_review")
+      .notNull()
+      .default(false),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("production_settings_defaultProjectId_idx").on(
+      table.defaultProjectId,
+    ),
+    index("production_settings_defaultSiteId_idx").on(table.defaultSiteId),
+    index("production_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "production_settings_modes_check",
+      sql`${table.finishShort} in ('block', 'warn') and ${table.startEarly} in ('block', 'warn') and ${table.overCompletionWithin} in ('warn', 'silent') and ${table.overIssueWithin} in ('warn', 'silent')`,
+    ),
+    check(
+      "production_settings_tolerance_check",
+      sql`${table.overCompletionTolerancePct} between 0 and 100 and ${table.overIssueTolerancePct} between 0 and 100`,
+    ),
+  ],
+);
+
+export const PRODUCTION_REASON_KINDS = ["scrap", "rework"] as const;
+export type ProductionReasonKind = (typeof PRODUCTION_REASON_KINDS)[number];
+
+export const productionReasonTable = pgTable(
+  "production_reason",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<ProductionReasonKind>().notNull(),
+    name: text("name").notNull(),
+    active: boolean("active").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("production_reason_workspace_name_unique").on(
+      table.workspaceId,
+      table.kind,
+      sql`lower(${table.name})`,
+    ),
+    check(
+      "production_reason_kind_check",
+      sql`${table.kind} in ('scrap', 'rework')`,
+    ),
+  ],
+);
+
+export const WORK_ORDER_STATUSES = [
+  "draft",
+  "released",
+  "in_progress",
+  "paused",
+  "completed",
+  "closed",
+  "cancelled",
+] as const;
+export type WorkOrderStatus = (typeof WORK_ORDER_STATUSES)[number];
+export const WORK_ORDER_PRIORITIES = [
+  "low",
+  "normal",
+  "high",
+  "urgent",
+] as const;
+export type WorkOrderPriority = (typeof WORK_ORDER_PRIORITIES)[number];
+
+// Where the order's task goes when the order's status changes.
+export const productionStatusColumnTable = pgTable(
+  "production_status_column",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    status: text("status").$type<WorkOrderStatus>().notNull(),
+    columnId: text("column_id")
+      .notNull()
+      .references(() => columnTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+  },
+  (table) => [
+    primaryKey({
+      name: "production_status_column_pk",
+      columns: [table.projectId, table.status],
+    }),
+    index("production_status_column_columnId_idx").on(table.columnId),
+    index("production_status_column_workspaceId_idx").on(table.workspaceId),
+    check(
+      "production_status_column_status_check",
+      sql`${table.status} in ('draft', 'released', 'in_progress', 'paused', 'completed', 'closed', 'cancelled')`,
+    ),
+  ],
+);
+
+// A work order owns one task. The task gives it a project, and with it who
+// may see the order; it never holds the order's facts.
+export const workOrderTable = pgTable(
+  "work_order",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: p3Item().notNull(),
+    status: text("status").$type<WorkOrderStatus>().notNull().default("draft"),
+    // What it was before the pause, so resume goes back there.
+    pausedFrom: text("paused_from").$type<"released" | "in_progress">(),
+    priority: text("priority")
+      .$type<WorkOrderPriority>()
+      .notNull()
+      .default("normal"),
+    // What is wanted, and the extra started to allow for loss.
+    quantity: p3Quantity("quantity").notNull(),
+    scrapAllowance: p3Quantity("scrap_allowance").notNull().default("0"),
+    // Kept with the rows they sum, in the same transaction.
+    completedQuantity: p3Quantity("completed_quantity").notNull().default("0"),
+    scrappedQuantity: p3Quantity("scrapped_quantity").notNull().default("0"),
+    receivedQuantity: p3Quantity("received_quantity").notNull().default("0"),
+    startDate: date("start_date", { mode: "string" }),
+    dueDate: date("due_date", { mode: "string" }),
+    siteId: p3Site(),
+    // Finished goods go here; null: the item's usual bin.
+    outputBinId: p3OptionalBin("output_bin_id"),
+    // The order this one makes a part for.
+    parentWorkOrderId: text("parent_work_order_id"),
+    // The method version copied at creation; the copy never follows it.
+    methodId: text("method_id").references(() => itemMethodTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    methodVersion: integer("method_version"),
+    methodCopiedAt: p3Time("method_copied_at"),
+    reference: text("reference"),
+    customerName: text("customer_name"),
+    notes: text("notes"),
+    releasedBy: p3User("released_by"),
+    releasedAt: p3Time("released_at"),
+    startedAt: p3Time("started_at"),
+    completedBy: p3User("completed_by"),
+    completedAt: p3Time("completed_at"),
+    closedBy: p3User("closed_by"),
+    closedAt: p3Time("closed_at"),
+    cancelledBy: p3User("cancelled_by"),
+    cancelledAt: p3Time("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("work_order_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("work_order_taskId_unique").on(table.taskId),
+    index("work_order_workspace_status_due_idx").on(
+      table.workspaceId,
+      table.status,
+      table.dueDate,
+    ),
+    index("work_order_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("work_order_itemId_idx").on(table.itemId),
+    index("work_order_siteId_idx").on(table.siteId),
+    index("work_order_outputBinId_idx").on(table.outputBinId),
+    index("work_order_parentWorkOrderId_idx").on(table.parentWorkOrderId),
+    index("work_order_methodId_idx").on(table.methodId),
+    index("work_order_releasedBy_idx").on(table.releasedBy),
+    index("work_order_completedBy_idx").on(table.completedBy),
+    index("work_order_closedBy_idx").on(table.closedBy),
+    index("work_order_cancelledBy_idx").on(table.cancelledBy),
+    index("work_order_createdBy_idx").on(table.createdBy),
+    foreignKey({
+      name: "work_order_parent_work_order_id_fk",
+      columns: [table.parentWorkOrderId],
+      foreignColumns: [table.id],
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+    check(
+      "work_order_status_check",
+      sql`${table.status} in ('draft', 'released', 'in_progress', 'paused', 'completed', 'closed', 'cancelled') and (${table.status} = 'paused') = (${table.pausedFrom} is not null)`,
+    ),
+    check(
+      "work_order_priority_check",
+      sql`${table.priority} in ('low', 'normal', 'high', 'urgent')`,
+    ),
+    check(
+      "work_order_quantity_check",
+      sql`${table.quantity} > 0 and ${table.scrapAllowance} >= 0 and ${table.completedQuantity} >= 0 and ${table.scrappedQuantity} >= 0 and ${table.receivedQuantity} >= 0`,
+    ),
+    check(
+      "work_order_dates_check",
+      sql`${table.startDate} is null or ${table.dueDate} is null or ${table.startDate} <= ${table.dueDate}`,
+    ),
+  ],
+);
+
+const p4Order = () =>
+  text("work_order_id")
+    .notNull()
+    .references(() => workOrderTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+
+export const WORK_ORDER_OPERATION_STATUSES = [
+  // Waits for the operations before it.
+  "waiting",
+  "ready",
+  "in_progress",
+  "paused",
+  "done",
+  "cancelled",
+] as const;
+export type WorkOrderOperationStatus =
+  (typeof WORK_ORDER_OPERATION_STATUSES)[number];
+
+export type WorkOrderOperationTool = {
+  itemId: string;
+  number: string;
+  name: string;
+  quantity: string;
+  note: string | null;
+};
+export type WorkOrderOperationParameter = {
+  key: string;
+  value: string;
+  unit: string | null;
+};
+
+// The routing copied onto the order, and how far each operation is.
+export const workOrderOperationTable = pgTable(
+  "work_order_operation",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    position: integer("position").notNull().default(0),
+    name: text("name").notNull(),
+    type: text("type").$type<ItemOperationType>().notNull().default("process"),
+    processId: text("process_id").references(() => processTable.id, {
+      onUpdate: "cascade",
+    }),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onUpdate: "cascade",
+    }),
+    workCenterText: text("work_center_text"),
+    setupMinutes: numeric("setup_minutes", { precision: 12, scale: 3 })
+      .notNull()
+      .default("0"),
+    runMinutes: numeric("run_minutes", { precision: 12, scale: 4 })
+      .notNull()
+      .default("0"),
+    status: text("status")
+      .$type<WorkOrderOperationStatus>()
+      .notNull()
+      .default("waiting"),
+    // Pieces to finish here: the order's quantity with its allowance.
+    targetQuantity: p3Quantity("target_quantity").notNull(),
+    goodQuantity: p3Quantity("good_quantity").notNull().default("0"),
+    scrappedQuantity: p3Quantity("scrapped_quantity").notNull().default("0"),
+    reworkedQuantity: p3Quantity("reworked_quantity").notNull().default("0"),
+    assigneeId: p3User("assignee_id"),
+    // The order people set in a work center's queue; null: by priority and
+    // due date. Moving a row writes only its own rank.
+    dispatchRank: doublePrecision("dispatch_rank"),
+    instruction: text("instruction"),
+    tools: jsonb("tools")
+      .$type<WorkOrderOperationTool[]>()
+      .notNull()
+      .default([]),
+    parameters: jsonb("parameters")
+      .$type<WorkOrderOperationParameter[]>()
+      .notNull()
+      .default([]),
+    inspectionChecklistId: text("inspection_checklist_id").references(
+      () => inspectionChecklistTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // The published version it runs with.
+    instructionVersionId: text("instruction_version_id").references(
+      () => workInstructionVersionTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // Its steps must be finished before the operation can be.
+    instructionRequired: boolean("instruction_required")
+      .notNull()
+      .default(false),
+    // Work sent back: the operation that has to be done again.
+    reworkOfId: text("rework_of_id"),
+    // The routing operation it was copied from; history only.
+    methodOperationId: text("method_operation_id"),
+    startedAt: p3Time("started_at"),
+    finishedAt: p3Time("finished_at"),
+    finishedBy: p3User("finished_by"),
+    // Why it was finished below its target.
+    shortReason: text("short_reason"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("work_order_operation_order_position_idx").on(
+      table.workOrderId,
+      table.position,
+    ),
+    // A work center's queue.
+    index("work_order_operation_queue_idx").on(
+      table.workspaceId,
+      table.workCenterId,
+      table.status,
+      table.dispatchRank,
+    ),
+    index("work_order_operation_assignee_idx").on(
+      table.assigneeId,
+      table.status,
+    ),
+    index("work_order_operation_workCenterId_idx").on(table.workCenterId),
+    index("work_order_operation_processId_idx").on(table.processId),
+    index("work_order_operation_checklist_idx").on(table.inspectionChecklistId),
+    index("work_order_operation_instruction_idx").on(
+      table.instructionVersionId,
+    ),
+    index("work_order_operation_reworkOfId_idx").on(table.reworkOfId),
+    index("work_order_operation_finishedBy_idx").on(table.finishedBy),
+    foreignKey({
+      name: "work_order_operation_rework_of_id_fk",
+      columns: [table.reworkOfId],
+      foreignColumns: [table.id],
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+    check(
+      "work_order_operation_type_check",
+      sql`${table.type} in ('process', 'assembly', 'inspection')`,
+    ),
+    check(
+      "work_order_operation_status_check",
+      sql`${table.status} in ('waiting', 'ready', 'in_progress', 'paused', 'done', 'cancelled')`,
+    ),
+    check(
+      "work_order_operation_values_check",
+      sql`${table.setupMinutes} >= 0 and ${table.runMinutes} >= 0 and ${table.targetQuantity} > 0 and ${table.goodQuantity} >= 0 and ${table.scrappedQuantity} >= 0 and ${table.reworkedQuantity} >= 0`,
+    ),
+  ],
+);
+
+const p4Operation = () =>
+  text("operation_id")
+    .notNull()
+    .references(() => workOrderOperationTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+
+// The operation waits until the one it depends on is done.
+export const workOrderDependencyTable = pgTable(
+  "work_order_operation_dependency",
+  {
+    operationId: p4Operation(),
+    dependsOnId: text("depends_on_id")
+      .notNull()
+      .references(() => workOrderOperationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+  },
+  (table) => [
+    primaryKey({
+      name: "work_order_operation_dependency_pk",
+      columns: [table.operationId, table.dependsOnId],
+    }),
+    index("work_order_operation_dependency_dependsOn_idx").on(
+      table.dependsOnId,
+    ),
+    index("work_order_operation_dependency_workspaceId_idx").on(
+      table.workspaceId,
+    ),
+    check(
+      "work_order_operation_dependency_self_check",
+      sql`${table.operationId} <> ${table.dependsOnId}`,
+    ),
+  ],
+);
+
+// The operation's typed steps, copied from the routing.
+export const workOrderStepTable = pgTable(
+  "work_order_step",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    operationId: p4Operation(),
+    position: integer("position").notNull().default(0),
+    kind: text("kind").$type<ItemOperationStepKind>().notNull(),
+    label: text("label").notNull(),
+    help: text("help"),
+    required: boolean("required").notNull().default(false),
+    min: p3Quantity("min"),
+    max: p3Quantity("max"),
+    unit: text("unit"),
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("work_order_step_operation_position_idx").on(
+      table.operationId,
+      table.position,
+    ),
+    index("work_order_step_workspaceId_idx").on(table.workspaceId),
+    check(
+      "work_order_step_kind_check",
+      sql`${table.kind} in ('pass_fail', 'number', 'text', 'photo', 'list')`,
+    ),
+  ],
+);
+
+export type StepAnswer = {
+  value?: string | number | boolean;
+  /** A record file of the work order or instruction. */
+  fileId?: string;
+};
+
+// What was answered. The newest row of a step counts; older ones stay.
+export const workOrderStepRecordTable = pgTable(
+  "work_order_step_record",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => workOrderStepTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The unit it is about, on a serial order.
+    lotId: p4Lot(),
+    answer: jsonb("answer").$type<StepAnswer>().notNull(),
+    // Null where nothing can fail (text, photo).
+    passed: boolean("passed"),
+    note: text("note"),
+    recordedBy: p3User("recorded_by"),
+    recordedAt: p3Time("recorded_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("work_order_step_record_step_idx").on(table.stepId, table.recordedAt),
+    index("work_order_step_record_lotId_idx").on(table.lotId),
+    index("work_order_step_record_workspaceId_idx").on(table.workspaceId),
+    index("work_order_step_record_recordedBy_idx").on(table.recordedBy),
+  ],
+);
+
+export const WORK_ORDER_QUANTITY_KINDS = ["good", "scrap", "rework"] as const;
+export type WorkOrderQuantityKind = (typeof WORK_ORDER_QUANTITY_KINDS)[number];
+
+// Insert only. A correction is a new row with the opposite sign that names
+// the one it takes back.
+export const workOrderQuantityTable = pgTable(
+  "work_order_quantity",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    operationId: p4Operation(),
+    kind: text("kind").$type<WorkOrderQuantityKind>().notNull(),
+    quantity: p3Quantity("quantity").notNull(),
+    reasonId: text("reason_id").references(() => productionReasonTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The unit or batch it is about.
+    lotId: p4Lot(),
+    note: text("note"),
+    reversesId: text("reverses_id"),
+    recordedBy: p3User("recorded_by"),
+    recordedAt: p3Time("recorded_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("work_order_quantity_operation_idx").on(
+      table.operationId,
+      table.recordedAt,
+    ),
+    index("work_order_quantity_order_idx").on(
+      table.workOrderId,
+      table.recordedAt,
+    ),
+    // Output and scrap over time, on the dashboard.
+    index("work_order_quantity_workspace_recorded_idx").on(
+      table.workspaceId,
+      table.recordedAt,
+    ),
+    index("work_order_quantity_reasonId_idx").on(table.reasonId),
+    index("work_order_quantity_lotId_idx").on(table.lotId),
+    index("work_order_quantity_recordedBy_idx").on(table.recordedBy),
+    uniqueIndex("work_order_quantity_reverses_unique").on(table.reversesId),
+    foreignKey({
+      name: "work_order_quantity_reverses_id_fk",
+      columns: [table.reversesId],
+      foreignColumns: [table.id],
+    }).onDelete("cascade"),
+    // A negative row always takes another one back. The link is not checked
+    // here: a restored backup fills it in after the rows.
+    check(
+      "work_order_quantity_values_check",
+      sql`${table.quantity} <> 0 and ${table.kind} in ('good', 'scrap', 'rework') and (${table.reversesId} is null or ${table.quantity} < 0)`,
+    ),
+  ],
+);
+
+export const WORK_ORDER_CONSUME_MODES = ["manual", "backflush"] as const;
+export type WorkOrderConsumeMode = (typeof WORK_ORDER_CONSUME_MODES)[number];
+
+// What the order needs. `issued` is kept with the stock documents that move
+// it (issues less returns).
+export const workOrderMaterialTable = pgTable(
+  "work_order_material",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    operationId: text("operation_id").references(
+      () => workOrderOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    position: integer("position").notNull().default(0),
+    itemId: p3Item().notNull(),
+    // For one piece, in the component's own unit, without loss.
+    quantityPer: p3Quantity("quantity_per").notNull(),
+    scrapPercent: p3Percent("scrap_percent").notNull().default("0"),
+    requiredQuantity: p3Quantity("required_quantity").notNull(),
+    issuedQuantity: p3Quantity("issued_quantity").notNull().default("0"),
+    // Where it is taken from; null: the item's usual bin.
+    binId: p3OptionalBin("bin_id"),
+    // backflush: taken by itself when pieces are completed.
+    consume: text("consume")
+      .$type<WorkOrderConsumeMode>()
+      .notNull()
+      .default("manual"),
+    note: text("note"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("work_order_material_order_position_idx").on(
+      table.workOrderId,
+      table.position,
+    ),
+    // What is promised to open orders, per item.
+    index("work_order_material_itemId_idx").on(table.itemId),
+    index("work_order_material_operationId_idx").on(table.operationId),
+    index("work_order_material_binId_idx").on(table.binId),
+    index("work_order_material_workspaceId_idx").on(table.workspaceId),
+    check(
+      "work_order_material_values_check",
+      sql`${table.quantityPer} > 0 and ${table.scrapPercent} >= 0 and ${table.scrapPercent} < 100 and ${table.requiredQuantity} >= 0 and ${table.issuedQuantity} >= 0`,
+    ),
+    check(
+      "work_order_material_consume_check",
+      sql`${table.consume} in ('manual', 'backflush')`,
+    ),
+  ],
+);
+
+export const WORK_ORDER_UNIT_STATUSES = [
+  "planned",
+  "in_progress",
+  "completed",
+  "scrapped",
+] as const;
+export type WorkOrderUnitStatus = (typeof WORK_ORDER_UNIT_STATUSES)[number];
+
+// The serial units or batches an order makes. The lot exists from release,
+// before any stock of it does, so a label can go on the part.
+export const workOrderUnitTable = pgTable(
+  "work_order_unit",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    lotId: p4Lot().notNull(),
+    status: text("status")
+      .$type<WorkOrderUnitStatus>()
+      .notNull()
+      .default("planned"),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("work_order_unit_lotId_unique").on(table.lotId),
+    index("work_order_unit_order_position_idx").on(
+      table.workOrderId,
+      table.position,
+    ),
+    index("work_order_unit_workspaceId_idx").on(table.workspaceId),
+    check(
+      "work_order_unit_status_check",
+      sql`${table.status} in ('planned', 'in_progress', 'completed', 'scrapped')`,
+    ),
+  ],
+);
+
+export const WORK_ORDER_COST_KINDS = [
+  "labour",
+  "machine",
+  "overhead",
+  "material",
+  "other",
+  // Finished goods moved to stock, the rest at close, and a cancelled
+  // order's leftovers: negative, they take cost out of the order.
+  "output",
+  "variance",
+  "write_off",
+] as const;
+export type WorkOrderCostKind = (typeof WORK_ORDER_COST_KINDS)[number];
+export const WORK_ORDER_COST_SOURCES = [
+  "time_entry",
+  "document_line",
+  "manual",
+  "close",
+  "cancel",
+] as const;
+export type WorkOrderCostSource = (typeof WORK_ORDER_COST_SOURCES)[number];
+
+// The order's cost ledger: insert only, read only with cost:read, and in a
+// table of its own so no other read can carry money out. One writer:
+// work-order-cost/ledger.ts. What the rows add up to is work in progress.
+export const workOrderCostTable = pgTable(
+  "work_order_cost",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    operationId: text("operation_id").references(
+      () => workOrderOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    kind: text("kind").$type<WorkOrderCostKind>().notNull(),
+    entryDate: date("entry_date", { mode: "string" }).notNull(),
+    amount: p3Amount("amount").notNull(),
+    currency: text("currency").notNull(),
+    // Hours, or the item's own unit, and what one of them cost.
+    quantity: p3Quantity("quantity"),
+    unitCost: p3Price("unit_cost"),
+    itemId: p3Item(),
+    sourceType: text("source_type").$type<WorkOrderCostSource>().notNull(),
+    sourceId: text("source_id"),
+    note: text("note"),
+    reversesId: text("reverses_id"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("work_order_cost_order_idx").on(table.workOrderId, table.createdAt),
+    index("work_order_cost_source_idx").on(table.sourceType, table.sourceId),
+    index("work_order_cost_workspace_date_idx").on(
+      table.workspaceId,
+      table.entryDate,
+    ),
+    index("work_order_cost_operationId_idx").on(table.operationId),
+    index("work_order_cost_itemId_idx").on(table.itemId),
+    index("work_order_cost_createdBy_idx").on(table.createdBy),
+    uniqueIndex("work_order_cost_reverses_unique").on(table.reversesId),
+    foreignKey({
+      name: "work_order_cost_reverses_id_fk",
+      columns: [table.reversesId],
+      foreignColumns: [table.id],
+    }).onDelete("cascade"),
+    check(
+      "work_order_cost_kind_check",
+      sql`${table.kind} in ('labour', 'machine', 'overhead', 'material', 'other', 'output', 'variance', 'write_off')`,
+    ),
+    check(
+      "work_order_cost_source_check",
+      sql`${table.sourceType} in ('time_entry', 'document_line', 'manual', 'close', 'cancel')`,
+    ),
+  ],
+);
+
+export type WorkOrderEstimate = {
+  operations: {
+    operationId: string;
+    setupMinutes: string;
+    runMinutes: string;
+    labour: string | null;
+    machine: string | null;
+    overhead: string | null;
+  }[];
+  materials: {
+    materialId: string;
+    quantity: string;
+    /** Null: the item has no cost. */
+    unitCost: string | null;
+    amount: string | null;
+  }[];
+};
+
+// What the order should cost, frozen at release. Read only with cost:read.
+export const workOrderEstimateTable = pgTable(
+  "work_order_estimate",
+  {
+    workOrderId: text("work_order_id")
+      .primaryKey()
+      .references(() => workOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    currency: text("currency").notNull(),
+    quantity: p3Quantity("quantity").notNull(),
+    labour: p3Amount("labour").notNull(),
+    machine: p3Amount("machine").notNull(),
+    overhead: p3Amount("overhead").notNull(),
+    material: p3Amount("material").notNull(),
+    // Something had no rate or cost, so the figures are too low.
+    incomplete: boolean("incomplete").notNull().default(false),
+    detail: jsonb("detail").$type<WorkOrderEstimate>().notNull(),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("work_order_estimate_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+export const WORK_ORDER_RECORD_STATUSES = [
+  "draft",
+  "reviewed",
+  "confirmed",
+  "superseded",
+] as const;
+export type WorkOrderRecordStatus = (typeof WORK_ORDER_RECORD_STATUSES)[number];
+
+// The production record: who made what, from which lots, checked how. A
+// frozen copy with no costs in it. A correction is a new version.
+export const workOrderRecordTable = pgTable(
+  "work_order_record",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    version: integer("version").notNull(),
+    status: text("status")
+      .$type<WorkOrderRecordStatus>()
+      .notNull()
+      .default("draft"),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    correctionReason: text("correction_reason"),
+    reviewedBy: p3User("reviewed_by"),
+    reviewedAt: p3Time("reviewed_at"),
+    confirmedBy: p3User("confirmed_by"),
+    confirmedAt: p3Time("confirmed_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("work_order_record_version_unique").on(
+      table.workOrderId,
+      table.version,
+    ),
+    index("work_order_record_workspaceId_idx").on(table.workspaceId),
+    index("work_order_record_reviewedBy_idx").on(table.reviewedBy),
+    index("work_order_record_confirmedBy_idx").on(table.confirmedBy),
+    index("work_order_record_createdBy_idx").on(table.createdBy),
+    check(
+      "work_order_record_status_check",
+      sql`${table.status} in ('draft', 'reviewed', 'confirmed', 'superseded')`,
+    ),
+  ],
+);
+
+// ---- Work instructions in use ----
+// A task with no work order can carry an instruction too.
+export const workInstructionTaskTable = pgTable(
+  "work_instruction_task",
+  {
+    taskId: text("task_id")
+      .primaryKey()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    instructionId: text("instruction_id")
+      .notNull()
+      .references(() => workInstructionTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Its run must be finished before the task can be completed.
+    required: boolean("required").notNull().default(false),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("work_instruction_task_instructionId_idx").on(table.instructionId),
+    index("work_instruction_task_workspaceId_idx").on(table.workspaceId),
+    index("work_instruction_task_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// One time through an instruction, for an operation or a task.
+export const workInstructionRunTable = pgTable(
+  "work_instruction_run",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    versionId: text("version_id")
+      .notNull()
+      .references(() => workInstructionVersionTable.id, {
+        onUpdate: "cascade",
+      }),
+    operationId: text("operation_id").references(
+      () => workOrderOperationTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
+    taskId: text("task_id").references(() => taskTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    lotId: p4Lot(),
+    startedBy: p3User("started_by"),
+    startedAt: p3Time("started_at").defaultNow().notNull(),
+    finishedBy: p3User("finished_by"),
+    finishedAt: p3Time("finished_at"),
+    // Finished with a required check unanswered, and why.
+    overrideReason: text("override_reason"),
+  },
+  (table) => [
+    index("work_instruction_run_versionId_idx").on(table.versionId),
+    index("work_instruction_run_operationId_idx").on(table.operationId),
+    index("work_instruction_run_taskId_idx").on(table.taskId),
+    index("work_instruction_run_lotId_idx").on(table.lotId),
+    index("work_instruction_run_workspaceId_idx").on(table.workspaceId),
+    index("work_instruction_run_startedBy_idx").on(table.startedBy),
+    index("work_instruction_run_finishedBy_idx").on(table.finishedBy),
+    check(
+      "work_instruction_run_target_check",
+      sql`(${table.operationId} is null) <> (${table.taskId} is null)`,
+    ),
+  ],
+);
+
+export const workInstructionStepRecordTable = pgTable(
+  "work_instruction_step_record",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => workInstructionRunTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => workInstructionStepTable.id, { onUpdate: "cascade" }),
+    // Null: read and confirmed, nothing to answer.
+    answer: jsonb("answer").$type<StepAnswer>(),
+    passed: boolean("passed"),
+    note: text("note"),
+    recordedBy: p3User("recorded_by"),
+    recordedAt: p3Time("recorded_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("work_instruction_step_record_run_idx").on(
+      table.runId,
+      table.recordedAt,
+    ),
+    index("work_instruction_step_record_stepId_idx").on(table.stepId),
+    index("work_instruction_step_record_workspaceId_idx").on(table.workspaceId),
+    index("work_instruction_step_record_recordedBy_idx").on(table.recordedBy),
+  ],
+);
+// ---- phase4: end ----

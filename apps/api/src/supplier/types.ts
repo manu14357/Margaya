@@ -12,6 +12,9 @@ export const MAX_STAGES = 30;
 export const MAX_STAGE_NAME = 60;
 export const MAX_IMPORT_ROWS = 5_000;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+/** A supplier's items and prices: a row per price break. */
+export const MAX_ITEM_IMPORT_ROWS = 20_000;
+export const MAX_ITEM_IMPORT_BYTES = 5 * 1024 * 1024;
 
 export const SUPPLIER_NOT_FOUND = "Supplier not found";
 export const SUPPLIER_ITEM_NOT_FOUND = "Supplier item not found";

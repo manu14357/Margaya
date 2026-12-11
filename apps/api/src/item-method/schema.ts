@@ -64,6 +64,10 @@ export const copyMethodBody = z.object({
 });
 
 const lineType = z.enum(["sub_assembly", "kit", "bought", "stock"]);
+const consumeField = z.enum(["manual", "backflush"]).optional().openapi({
+  description:
+    "How a work order takes it: manual is issued by hand, backflush leaves stock by itself as pieces are finished.",
+});
 
 export const createLineBody = z.object({
   componentItemId: id,
@@ -83,6 +87,7 @@ export const createLineBody = z.object({
   componentMethodId: id.nullish(),
   operationId: id.nullish(),
   note: shortText(2000).nullish(),
+  consume: consumeField,
   acknowledgedWarnings: acknowledgedWarningsField,
 });
 
@@ -96,6 +101,7 @@ export const updateLineBody = z.object({
   componentMethodId: id.nullish(),
   operationId: id.nullish(),
   note: shortText(2000).nullish(),
+  consume: consumeField,
   acknowledgedWarnings: acknowledgedWarningsField,
 });
 
@@ -117,6 +123,13 @@ const operationFields = {
   }),
   instruction: shortText(20000).nullish(),
   inspectionChecklistId: id.nullish(),
+  workInstructionId: id.nullish().openapi({
+    description:
+      "The work instruction to follow. A work order keeps the version that is published when it is released.",
+  }),
+  workInstructionRequired: z.boolean().optional().openapi({
+    description: "The operation can't finish until the instruction is done.",
+  }),
 };
 
 export const createOperationBody = z.object({
@@ -139,6 +152,8 @@ export const updateOperationBody = z.object({
   parallel: operationFields.parallel.optional(),
   instruction: operationFields.instruction,
   inspectionChecklistId: operationFields.inspectionChecklistId,
+  workInstructionId: operationFields.workInstructionId,
+  workInstructionRequired: operationFields.workInstructionRequired,
   acknowledgedWarnings: acknowledgedWarningsField,
 });
 

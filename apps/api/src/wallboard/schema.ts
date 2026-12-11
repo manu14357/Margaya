@@ -41,11 +41,14 @@ export const wallboardSlideInput = z
   .object({
     source: z.enum(WALLBOARD_SLIDE_SOURCES).openapi({
       description:
-        "board: the project's board (every column). view: a shared saved view of the project, shown in its own layout.",
+        "board: the project's board (every column). view: a shared saved view of the project, shown in its own layout. work_center: what runs at a work center and what comes next, for the project's work orders (Production app).",
     }),
     viewId: z.string().min(1).max(128).nullable().optional().openapi({
       description:
         "For source view: a view of this project shared with the workspace. Private views can't be shown.",
+    }),
+    workCenterId: z.string().min(1).max(128).nullable().optional().openapi({
+      description: "For source work_center: an active work center.",
     }),
     dwellSeconds: z
       .number()

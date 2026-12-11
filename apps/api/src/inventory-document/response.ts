@@ -8,6 +8,7 @@ import {
   NEGATIVE_STOCK_MODES,
   WITHIN_TOLERANCE_MODES,
 } from "../database/schema";
+import { lotPropertyValues, lotRefSchema } from "../lot/fields";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField } from "../utils/posting";
 
@@ -121,6 +122,33 @@ const line = z
       description: "Transfers between sites: what arrived so far.",
     }),
     inTransit: quantity.nullable(),
+    lots: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            lot: lotRefSchema.nullable().openapi({
+              description: "Null until a receipt with a new number posts.",
+            }),
+            number: z.string(),
+            quantity,
+            correctedQuantity: quantity.nullable(),
+            onHand: quantity.openapi({
+              description: "What the place the line leaves holds of it now.",
+            }),
+            inTransit: quantity.nullable(),
+            leftToPutAway: quantity.nullable(),
+            expiresOn: z.string().nullable().openapi({
+              description: "As typed on the line.",
+            }),
+            manufacturedOn: z.string().nullable(),
+            supplierLot: z.string().nullable(),
+            properties: lotPropertyValues,
+            overrideReason: z.string().nullable(),
+          })
+          .openapi("StockDocumentLineLot"),
+      )
+      .openapi({ description: "Batch and serial items: which lots." }),
     canUndo: z.boolean(),
     inspection: z
       .object({
@@ -168,6 +196,7 @@ const movement = z
     unit: z.string(),
     site,
     bin: bin.nullable(),
+    lot: z.object({ id: z.string(), number: z.string() }).nullable(),
     createdBy: person,
   })
   .openapi("StockDocumentMovement");

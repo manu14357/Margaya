@@ -142,3 +142,48 @@ subscribeToEvent<Data>("change_request.released", async (data) => {
     ),
   );
 });
+
+subscribeToEvent<Data>("lot.expiring", async (data) => {
+  queue(
+    hit(data, { type: "lot_expiring", recordType: "inventory_lot" }, "lotId"),
+  );
+});
+
+subscribeToEvent<Data>("lot.status_changed", async (data) => {
+  const type =
+    data.status === "on_hold"
+      ? "lot_held"
+      : data.status === "rejected"
+        ? "lot_rejected"
+        : null;
+  if (!type) return;
+  queue(hit(data, { type, recordType: "inventory_lot" }, "lotId"));
+});
+
+subscribeToEvent<Data>("lot.recall_opened", async (data) => {
+  queue(
+    hit(
+      data,
+      { type: "lot_recall_opened", recordType: "lot_recall" },
+      "recallId",
+    ),
+  );
+});
+
+// Work orders name their record in `workOrder`, not at the top level.
+for (const [event, type] of [
+  ["work_order.released", "work_order_released"],
+  ["work_order.completed", "work_order_completed"],
+  ["work_order.cancelled", "work_order_cancelled"],
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    const order = data.workOrder as Data | undefined;
+    queue(
+      hit(
+        { ...data, workOrderId: order?.id },
+        { type, recordType: "work_order" },
+        "workOrderId",
+      ),
+    );
+  });
+}

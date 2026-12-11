@@ -1,3 +1,4 @@
+import { compareDecimal } from "@margaya/apps";
 import { DEFAULT_ROLE_NAMES } from "@margaya/permissions";
 import { createId } from "@paralleldrive/cuid2";
 import {
@@ -17,12 +18,16 @@ import db from "../database";
 import {
   costEntryTable,
   costRateTable,
+  timeEntryTable,
   userTable,
   workCenterTable,
+  workOrderCostTable,
+  workOrderOperationTable,
   workspaceRoleTable,
   workspaceUserTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { hourlyRate } from "../work-order-cost/amounts";
 import { COST_RATE_LOCK, type Executor } from "./db";
 import {
   type CostRateKind,
@@ -136,6 +141,7 @@ async function usedRateIds(
   executor: Executor = db,
 ): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
+  const used = new Set((await orderTimeUse(ids, executor)).keys());
   const rows = await executor
     .select({
       rateId: costEntryTable.rateId,
@@ -148,13 +154,80 @@ async function usedRateIds(
         inArray(costEntryTable.billRateId, ids),
       ),
     );
-  const used = new Set<string>();
   for (const row of rows) {
     if (row.rateId && ids.includes(row.rateId)) used.add(row.rateId);
     if (row.billRateId && ids.includes(row.billRateId))
       used.add(row.billRateId);
   }
   return used;
+}
+
+/**
+ * Rates that priced the time of a work order, with the last day they did.
+ * An order's cost row keeps the amount of its rate, not its id: it counts
+ * for the rate of the same kind and amount in force that day, at the work
+ * center the time was booked at. An average over several work centers, used
+ * while an operation has none, names no single rate.
+ */
+async function orderTimeUse(
+  ids: string[],
+  executor: Executor,
+): Promise<Map<string, string>> {
+  const rows = await executor
+    .select({
+      id: costRateTable.id,
+      last: sql<string>`max(${workOrderCostTable.entryDate})::text`,
+      rateMinor: costRateTable.rateMinor,
+      rate: workOrderCostTable.unitCost,
+      currency: workOrderCostTable.currency,
+    })
+    .from(costRateTable)
+    .innerJoin(
+      workOrderCostTable,
+      and(
+        eq(workOrderCostTable.workspaceId, costRateTable.workspaceId),
+        eq(workOrderCostTable.sourceType, "time_entry"),
+        sql`${workOrderCostTable.kind} = ${costRateTable.kind}`,
+        gte(workOrderCostTable.entryDate, costRateTable.validFrom),
+        or(
+          isNull(costRateTable.validTo),
+          lte(workOrderCostTable.entryDate, costRateTable.validTo),
+        ),
+      ),
+    )
+    .leftJoin(
+      timeEntryTable,
+      eq(timeEntryTable.id, workOrderCostTable.sourceId),
+    )
+    .leftJoin(
+      workOrderOperationTable,
+      eq(workOrderOperationTable.id, workOrderCostTable.operationId),
+    )
+    .where(
+      and(
+        inArray(costRateTable.id, ids),
+        or(
+          eq(costRateTable.subjectType, "default"),
+          and(
+            eq(costRateTable.subjectType, "work_center"),
+            sql`coalesce(${timeEntryTable.workCenterId}, ${workOrderOperationTable.workCenterId}, ${costRateTable.subjectId}) = ${costRateTable.subjectId}`,
+          ),
+        ),
+      ),
+    )
+    .groupBy(
+      costRateTable.id,
+      workOrderCostTable.unitCost,
+      workOrderCostTable.currency,
+    );
+  const last = new Map<string, string>();
+  for (const row of rows) {
+    const rate = hourlyRate(row.rateMinor, row.currency);
+    if (!row.rate || compareDecimal(rate, row.rate) !== 0) continue;
+    const known = last.get(row.id);
+    if (!known || row.last > known) last.set(row.id, row.last);
+  }
+  return last;
 }
 
 /** The last day a rate priced something, or null when it never did. */
@@ -171,7 +244,9 @@ async function lastUsedDate(
         eq(costEntryTable.billRateId, rateId),
       ),
     );
-  return row?.last ?? null;
+  const onOrders = (await orderTimeUse([rateId], executor)).get(rateId);
+  if (row?.last && onOrders) return row.last > onOrders ? row.last : onOrders;
+  return row?.last ?? onOrders ?? null;
 }
 
 async function assertSubject(

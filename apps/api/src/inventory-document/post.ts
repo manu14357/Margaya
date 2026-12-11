@@ -8,6 +8,7 @@ import {
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  inventoryDocumentLineLotTable,
   inventoryDocumentLineTable,
   inventoryDocumentTable,
 } from "../database/schema";
@@ -16,10 +17,13 @@ import {
   loadBins,
   loadStockItems,
   loadStockSettings,
+  type StockItem,
   stockItemLabel,
 } from "../inventory/catalog";
 import { postStock, reverseStock } from "../inventory/ledger";
 import { STOCK_DOCUMENT_RECORD_TYPE } from "../inventory/types";
+import { acceptLots, holdLots, releaseHoldsOf } from "../lot/holds";
+import { isTracked } from "../lot/service";
 import { assertQuantityFitsUnit } from "../unit/service";
 import {
   acknowledgementChanges,
@@ -33,6 +37,15 @@ import { workspaceToday } from "../utils/timezone";
 import { approvalProblem } from "./approval-rule";
 import { lineEntries } from "./entries";
 import {
+  assertLotQuantity,
+  type LineLotRow,
+  loadLineLots,
+  lotQuantity,
+  prepareLots,
+  resolveLineLots,
+  sumOf,
+} from "./line-lots";
+import {
   assertBinAt,
   type DocumentRow,
   effectiveQuantity,
@@ -42,7 +55,11 @@ import {
   type NewLineRow,
   usualBins,
 } from "./lines";
-import type { PostSourceDocumentInput } from "./post-source";
+import type {
+  PostedSourceDocument,
+  PostSourceDocumentInput,
+  SourceDocumentLine,
+} from "./post-source";
 import {
   documentProblems,
   holdProblems,
@@ -153,6 +170,59 @@ export async function acknowledgeInHistory(
   );
 }
 
+const idsOf = (lots: readonly LineLotRow[]) =>
+  lots.flatMap((lot) => lot.lotId ?? []);
+
+/** Lots waiting for inspection are held, wherever they go, until a result. */
+async function holdInspectedLots(
+  context: PostingContext,
+  document: DocumentRow,
+  lines: readonly LineRow[],
+  userId: string | null,
+) {
+  for (const line of lines) {
+    if (document.kind !== "receipt" || line.inspection !== "pending") continue;
+    const lotIds = idsOf(
+      line.lots.filter((lot) => compareDecimal(lotQuantity(lot), "0") > 0),
+    );
+    if (lotIds.length === 0) continue;
+    await holdLots(context, {
+      workspaceId: document.workspaceId,
+      userId,
+      lotIds,
+      source: "inspection",
+      sourceId: line.id,
+      reason: `Waiting for inspection, ${document.number}`,
+    });
+  }
+}
+
+/** A voided receipt takes back what its inspection did to the lots. */
+async function undoInspection(
+  context: PostingContext,
+  document: DocumentRow,
+  lines: readonly LineRow[],
+  userId: string | null,
+) {
+  const { workspaceId } = document;
+  const note = `${document.number} was voided`;
+  for (const line of lines) {
+    const lotIds = idsOf(line.lots);
+    if (document.kind !== "receipt" || lotIds.length === 0) continue;
+    if (line.inspection === "pending") {
+      await releaseHoldsOf(context, {
+        workspaceId,
+        userId,
+        source: "inspection",
+        sourceId: line.id,
+        note,
+      });
+    } else if (line.inspection === "failed") {
+      await acceptLots(context, { workspaceId, userId, lotIds, reason: note });
+    }
+  }
+}
+
 /**
  * Writes the stock of `lines` and moves the document on. The caller holds
  * the document's lock and has checked its status.
@@ -204,6 +274,14 @@ export async function postLines(
           : line,
       );
     }
+    const resolved = await resolveLineLots(context, {
+      document,
+      lines,
+      userId,
+      postingDate,
+    });
+    lines = resolved.lines;
+    problems.push(...resolved.problems);
   }
   const reasonKinds = await loadReasonKinds(tx, document.workspaceId, lines);
   let stocked: readonly LineRow[] = input.writeStock ? lines : [];
@@ -214,7 +292,7 @@ export async function postLines(
       stocked.flatMap((line) => line.itemId ?? []),
     );
     stocked = stocked.filter(
-      (line) => items.get(line.itemId ?? "")?.tracking !== "none",
+      (line) => (items.get(line.itemId ?? "")?.tracking ?? "none") !== "none",
     );
   }
   const entries = stocked.flatMap((line) =>
@@ -227,11 +305,14 @@ export async function postLines(
     entries,
     // A site may let shipments go below zero; nothing else ever does.
     shortStock: document.kind === "shipment" ? "site" : "refuse",
+    returnsToSupplier:
+      document.kind === "shipment" && document.purpose === "supplier_return",
     problems,
     whileLocked: () =>
       input.writeStock ? holdProblems(tx, document, lines) : [],
     acknowledgedWarnings: input.acknowledgedWarnings,
   });
+  await holdInspectedLots(context, document, lines, userId);
   const now = new Date();
   const leaves =
     document.kind === "shipment" ||
@@ -309,7 +390,7 @@ export async function postLocked(
 export async function createAndPostForSource(
   context: PostingContext,
   input: PostSourceDocumentInput,
-): Promise<DocumentRef> {
+): Promise<PostedSourceDocument> {
   const { tx } = context;
   const { workspaceId, siteId, kind, userId } = input;
   if (
@@ -321,6 +402,9 @@ export async function createAndPostForSource(
   ) {
     throw new HTTPException(400, { message: "quantity: a number above zero" });
   }
+  if (input.postStock && !siteId) {
+    throw new HTTPException(400, { message: "siteId: choose a site" });
+  }
   const items = await loadStockItems(
     tx,
     workspaceId,
@@ -331,48 +415,64 @@ export async function createAndPostForSource(
     workspaceId,
     input.lines.flatMap((line) => line.binId ?? []),
   );
+  // Material going back into stock, and everything received, comes in.
+  const isIncoming = (line: SourceDocumentLine) =>
+    kind === "receipt" || (kind === "issue" && line.direction === "in");
   const usual = await usualBins(
     tx,
     workspaceId,
-    input.postStock
+    input.postStock && siteId
       ? input.lines.flatMap((line) =>
           line.itemId && !line.binId
             ? [
                 {
                   itemId: line.itemId,
                   siteId,
-                  use: kind === "receipt" ? ("in" as const) : ("out" as const),
+                  use: isIncoming(line) ? ("in" as const) : ("out" as const),
                 },
               ]
             : [],
         )
       : [],
   );
-  const rows = input.lines.map((line, position): NewLineRow => {
+  const rows: NewLineRow[] = [];
+  for (const [position, line] of input.lines.entries()) {
     const item = line.itemId ? items.get(line.itemId) : null;
     if (line.itemId && !item) {
       throw new HTTPException(400, { message: "Item not found" });
     }
-    assertBinAt(bins, line.binId, siteId);
-    // A location only means something for stock this posting moves.
-    const stocked = input.postStock && item && item.tracking !== "none";
+    // A location and lots only mean something for stock this posting moves.
+    const stocked =
+      input.postStock && siteId && item && item.tracking !== "none";
+    if (stocked) assertBinAt(bins, line.binId, siteId);
+    const lots =
+      stocked && line.lots?.length
+        ? await prepareLots(tx, {
+            workspaceId,
+            item,
+            lots: line.lots,
+            mode: kind === "receipt" ? "new" : "known",
+          })
+        : [];
     const binId = stocked
       ? (line.binId ??
-        (kind === "receipt"
+        (isIncoming(line)
           ? usual.incoming(item.id, siteId)
           : usual.outgoing(item.id, siteId)))
       : null;
-    return {
+    rows.push({
       itemId: line.itemId,
       description: line.description?.trim() || null,
       quantity: roundDecimal(line.quantity),
-      fromBinId: kind === "shipment" ? binId : null,
-      toBinId: kind === "receipt" ? binId : null,
+      fromBinId: isIncoming(line) ? null : binId,
+      toBinId: isIncoming(line) ? binId : null,
+      direction: kind === "issue" ? (line.direction ?? "out") : null,
       sourceLineId: line.sourceLineId,
       note: line.note?.trim() || null,
       position,
-    };
-  });
+      lots,
+    });
+  }
   const { document, lines } = await insertDocument(
     tx,
     {
@@ -381,7 +481,12 @@ export async function createAndPostForSource(
       kind,
       siteId,
       source: input.source,
-      purpose: kind === "receipt" ? "supplier" : "supplier_return",
+      purpose:
+        input.source.type === "work_order"
+          ? "production"
+          : kind === "receipt"
+            ? "supplier"
+            : "supplier_return",
       reference: input.reference,
       partnerName: input.partnerName,
       carrier: input.carrier,
@@ -405,7 +510,23 @@ export async function createAndPostForSource(
     next: "posted",
     history: "posted",
   });
-  return refOf(document);
+  // Read again: posting gave the new lots their ids.
+  const lots = await loadLineLots(
+    tx,
+    lines.map((line) => line.id),
+  );
+  return {
+    ...refOf(document),
+    lines: lines.map((line) => ({
+      id: line.id,
+      sourceLineId: line.sourceLineId ?? "",
+      itemId: line.itemId,
+      quantity: roundDecimal(line.quantity),
+      lots: (lots.get(line.id) ?? []).flatMap((lot) =>
+        lot.lotId ? [{ lotId: lot.lotId, quantity: lotQuantity(lot) }] : [],
+      ),
+    })),
+  };
 }
 
 async function overShipmentProblems(
@@ -489,7 +610,7 @@ async function tellSource(
   context: PostingContext,
   document: DocumentRow,
   userId: string,
-  lines: { sourceLineId: string; quantity: string }[],
+  lines: { lineId: string; sourceLineId: string; quantity: string }[],
 ) {
   if (!document.sourceType || !document.sourceId || lines.length === 0) return;
   const source = documentSource(document.sourceType);
@@ -526,7 +647,7 @@ export function voidDocument(
         lines.flatMap((line) => {
           const quantity = effectiveQuantity(line);
           return line.sourceLineId && compareDecimal(quantity, "0") > 0
-            ? [{ sourceLineId: line.sourceLineId, quantity }]
+            ? [{ lineId: line.id, sourceLineId: line.sourceLineId, quantity }]
             : [];
         }),
       );
@@ -538,6 +659,7 @@ export function voidDocument(
         comment: call.reason,
         problems: await putAwayProblems(tx, document, lines),
       });
+      await undoInspection(context, document, lines, userId);
       const voided = await setDocument(tx, document, {
         status: "voided",
         voidedBy: userId,
@@ -553,14 +675,81 @@ export function voidDocument(
   );
 }
 
+/** The lots of a tracked line as they should have been. */
+function correctedLots(
+  line: LineRow,
+  item: StockItem | undefined,
+  quantity: string,
+  asked: readonly { id: string; quantity: string }[] | undefined,
+): LineLotRow[] {
+  if (!item || !isTracked(item) || line.lots.length === 0) return [];
+  const bad = (message: string) => new HTTPException(400, { message });
+  const set = new Map(asked?.map((lot) => [lot.id, lot.quantity]));
+  if (!asked) {
+    if (compareDecimal(quantity, "0") === 0) {
+      for (const lot of line.lots) set.set(lot.id, "0");
+    } else if (line.lots.length === 1) {
+      for (const lot of line.lots) set.set(lot.id, quantity);
+    } else {
+      throw bad("lots: say what each lot should have been");
+    }
+  }
+  for (const id of set.keys()) {
+    if (!line.lots.some((lot) => lot.id === id)) {
+      throw bad("lots: not a lot of this line");
+    }
+  }
+  const lots = line.lots.map((lot) => {
+    const next = set.get(lot.id);
+    return next === undefined
+      ? lot
+      : {
+          ...lot,
+          correctedQuantity: assertLotQuantity(item, next, { zero: true }),
+        };
+  });
+  const total = sumOf(lots.map((lot) => ({ quantity: lotQuantity(lot) })));
+  if (compareDecimal(total, quantity) !== 0) {
+    throw bad(`lots: they add up to ${total}, not ${quantity}`);
+  }
+  return lots;
+}
+
+/** A lot taken off a line that waits for inspection waits no longer. */
+async function holdCorrectedLots(
+  context: PostingContext,
+  document: DocumentRow,
+  line: LineRow,
+  lots: LineLotRow[],
+  userId: string,
+) {
+  if (document.kind !== "receipt" || line.inspection !== "pending") return;
+  await releaseHoldsOf(context, {
+    workspaceId: document.workspaceId,
+    userId,
+    source: "inspection",
+    sourceId: line.id,
+    lotIds: idsOf(
+      lots.filter((lot) => compareDecimal(lotQuantity(lot), "0") === 0),
+    ),
+  });
+  await holdInspectedLots(context, document, [{ ...line, lots }], userId);
+}
+
 /**
  * Sets what one posted line should have said. The line's rows get their
  * exact opposites and, unless it is zero, the right quantity is written
  * again, all in one posting dated on the document's own day. Lines of a
- * source record only go down: the rest is received or shipped there.
+ * source record only go down: the rest is received or shipped there. A
+ * tracked line says it per lot, and the quantity is their sum.
  */
 export function correctLine(
-  call: DocumentCall & { lineId: string; quantity: string; note: string },
+  call: DocumentCall & {
+    lineId: string;
+    quantity: string;
+    lots?: readonly { id: string; quantity: string }[];
+    note: string;
+  },
 ): Promise<DocumentRef> {
   return onDocument(
     call,
@@ -597,9 +786,17 @@ export function correctLine(
       }
       const before = effectiveQuantity(line);
       const after = roundDecimal(call.quantity);
+      const lots = correctedLots(line, item, after, call.lots);
+      const sameLots = lots.every(
+        (lot, index) =>
+          compareDecimal(
+            lotQuantity(lot),
+            lotQuantity(line.lots[index] ?? lot),
+          ) === 0,
+      );
       const direction = compareDecimal(after, before);
       const problems = await putAwayProblems(tx, document, [line]);
-      if (direction === 0) {
+      if (direction === 0 && sameLots) {
         problems.push(
           block("no_change", "The line has this quantity already."),
         );
@@ -626,6 +823,7 @@ export function correctLine(
       if (line.sourceLineId && direction < 0) {
         await tellSource(context, document, userId, [
           {
+            lineId: line.id,
             sourceLineId: line.sourceLineId,
             quantity: addDecimal(before, `-${after}`),
           },
@@ -653,6 +851,7 @@ export function correctLine(
             itemId: row.itemId,
             siteId: row.siteId,
             binId: row.binId,
+            lotId: row.lotId,
             quantity: multiplyDecimal(row.quantity, "-1"),
             entryType: row.entryType,
             documentId: row.documentId,
@@ -662,10 +861,11 @@ export function correctLine(
             reversesId: row.id,
           })),
           ...(inStock && (item?.tracking ?? "none") !== "none"
-            ? lineEntries(document, line, reasonKinds, after).map((entry) => ({
-                ...entry,
-                comment: call.note,
-              }))
+            ? lineEntries(
+                document,
+                { ...line, correctedQuantity: after, lots },
+                reasonKinds,
+              ).map((entry) => ({ ...entry, comment: call.note }))
             : []),
         ],
       });
@@ -673,6 +873,13 @@ export function correctLine(
         .update(inventoryDocumentLineTable)
         .set({ correctedQuantity: after, updatedAt: new Date() })
         .where(eq(inventoryDocumentLineTable.id, line.id));
+      for (const lot of lots) {
+        await tx
+          .update(inventoryDocumentLineLotTable)
+          .set({ correctedQuantity: lot.correctedQuantity })
+          .where(eq(inventoryDocumentLineLotTable.id, lot.id));
+      }
+      await holdCorrectedLots(context, document, line, lots, userId);
       await writeHistory(tx, document, userId, "line_corrected", {
         item: item ? stockItemLabel(item) : line.description,
         quantity: { from: before, to: after },

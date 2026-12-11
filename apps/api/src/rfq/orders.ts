@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  purchaseOrderTable,
   rfqTable,
   supplierQuotePriceTable,
   supplierQuoteTable,
@@ -190,9 +191,9 @@ export async function saveQuotePrices(
 }
 
 /**
- * The draft order a quote became is deleted: the quote goes back to its
- * settled answer, ready to be ordered again. Its request stays closed until
- * somebody opens it, because that opens the suppliers' pages too.
+ * The order a quote became is deleted or cancelled: the quote goes back to
+ * its settled answer, ready to be ordered again. Its request stays closed
+ * until somebody opens it, because that opens the suppliers' pages too.
  */
 export async function returnOrderedQuote(
   context: PostingContext,
@@ -211,6 +212,48 @@ export async function returnOrderedQuote(
     order: order.number,
   });
   announce(context, { quote, rfq });
+}
+
+/**
+ * A cancelled order opens again and takes its quote back, when that is still
+ * settled and in no other order. Otherwise answers what the order's history
+ * says about it: the quote's number, and the order that has it now.
+ */
+export async function retakeReturnedQuote(
+  context: PostingContext,
+  input: Actor & { quoteId: string; order: { id: string; number: string } },
+): Promise<{ quote: string | null; order: string | null } | null> {
+  const { tx } = context;
+  const { order, userId } = input;
+  const locked = await lockQuote(tx, input.workspaceId, input.quoteId).catch(
+    (error: unknown) => {
+      // Returned quotes can be deleted, also with their request.
+      if (error instanceof HTTPException && error.status === 404) return null;
+      throw error;
+    },
+  );
+  if (!locked) return { quote: null, order: null };
+  const { quote, rfq } = locked;
+  if (quote.purchaseOrderId === order.id) return null;
+  if (quote.status !== "active" || quote.purchaseOrderId) {
+    const [other] = quote.purchaseOrderId
+      ? await tx
+          .select({ number: purchaseOrderTable.number })
+          .from(purchaseOrderTable)
+          .where(eq(purchaseOrderTable.id, quote.purchaseOrderId))
+      : [];
+    return { quote: quote.number, order: other?.number ?? null };
+  }
+  await tx
+    .update(supplierQuoteTable)
+    .set({ status: "ordered", purchaseOrderId: order.id })
+    .where(eq(supplierQuoteTable.id, quote.id));
+  await quoteHistory(tx, quote, "status_changed", userId, {
+    status: { from: quote.status, to: "ordered" },
+    order: order.number,
+  });
+  announce(context, { quote, rfq });
+  return null;
 }
 
 /** One draft order per chosen supplier. The caller holds every lock. */

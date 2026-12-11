@@ -16,6 +16,7 @@ import {
   taskTable,
   unitTable,
   workCenterTable,
+  workInstructionTable,
 } from "../database/schema";
 import { lockVerdict, readReleaseControl } from "./lock";
 import { ITEM_NOT_FOUND, METHOD_NOT_FOUND } from "./types";
@@ -194,6 +195,7 @@ export async function getMethodDetail(
       lineType: itemMethodLineTable.lineType,
       operationId: itemMethodLineTable.operationId,
       note: itemMethodLineTable.note,
+      consume: itemMethodLineTable.consume,
       componentMethodId: itemMethodLineTable.componentMethodId,
       componentItemId: itemTable.id,
       componentNumber: itemTable.number,
@@ -261,6 +263,11 @@ export async function getMethodDetail(
       inspectionChecklistId: itemMethodOperationTable.inspectionChecklistId,
       inspectionChecklistName: inspectionChecklistTable.name,
       inspectionChecklistProjectId: inspectionChecklistTable.projectId,
+      workInstructionId: workInstructionTable.id,
+      workInstructionNumber: workInstructionTable.number,
+      workInstructionName: workInstructionTable.name,
+      workInstructionArchivedAt: workInstructionTable.archivedAt,
+      workInstructionRequired: itemMethodOperationTable.workInstructionRequired,
     })
     .from(itemMethodOperationTable)
     .leftJoin(
@@ -277,6 +284,10 @@ export async function getMethodDetail(
         inspectionChecklistTable.id,
         itemMethodOperationTable.inspectionChecklistId,
       ),
+    )
+    .leftJoin(
+      workInstructionTable,
+      eq(workInstructionTable.id, itemMethodOperationTable.workInstructionId),
     )
     .where(eq(itemMethodOperationTable.methodId, methodId))
     .orderBy(
@@ -403,6 +414,7 @@ export async function getMethodDetail(
       lineType: row.lineType,
       operationId: row.operationId,
       note: row.note,
+      consume: row.consume,
     })),
     operations: operationRows.map((row) => ({
       id: row.id,
@@ -433,6 +445,15 @@ export async function getMethodDetail(
                   : row.inspectionChecklistName,
             }
           : null,
+      workInstruction: row.workInstructionId
+        ? {
+            id: row.workInstructionId,
+            number: row.workInstructionNumber ?? "",
+            name: row.workInstructionName ?? "",
+            archived: row.workInstructionArchivedAt !== null,
+          }
+        : null,
+      workInstructionRequired: row.workInstructionRequired,
       steps: steps
         .filter((step) => step.operationId === row.id)
         .map((step) => ({

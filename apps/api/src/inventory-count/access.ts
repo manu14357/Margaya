@@ -35,6 +35,19 @@ export async function requireStockReadOrCount(c: Context, next: Next) {
 }
 
 /**
+ * Route middleware: any of stock:read, stock:count and stock:move. For the
+ * floor Scan page's lookups, which someone who only moves stock needs to name
+ * the places and the item. Without stock:read they answer no quantities.
+ */
+export async function requireStockFloor(c: Context, next: Next) {
+  const viewer = await stockViewer(c);
+  if (!viewer.read && !viewer.count && !viewer.move) {
+    throw new HTTPException(403, { message: "Insufficient permissions" });
+  }
+  return next();
+}
+
+/**
  * Whether the viewer may see what the books expect on a count's lines: the
  * frozen quantity, the expected one, the difference and what is on hand.
  *

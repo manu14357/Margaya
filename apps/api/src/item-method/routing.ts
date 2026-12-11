@@ -4,7 +4,7 @@ import {
   isDecimalString,
   roundDecimal,
 } from "@margaya/apps";
-import { and, count, eq, max, ne, sql } from "drizzle-orm";
+import { and, count, eq, isNull, max, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -16,6 +16,7 @@ import {
   itemTable,
   processTable,
   workCenterTable,
+  workInstructionTable,
 } from "../database/schema";
 import { assertSameSet, positiveDecimal, unreleasedUseProblem } from "./lines";
 import {
@@ -46,6 +47,8 @@ export type OperationInput = {
   parallel?: boolean;
   instruction?: string | null;
   inspectionChecklistId?: string | null;
+  workInstructionId?: string | null;
+  workInstructionRequired?: boolean;
 };
 
 const MAX_MINUTES = "1000000";
@@ -66,7 +69,7 @@ export function minutesDecimal(field: string, value: string, scale: number) {
   return rounded;
 }
 
-async function assertInWorkspace(
+export async function assertInWorkspace(
   tx: Transaction,
   workspaceId: string,
   values: {
@@ -138,6 +141,32 @@ async function assertInWorkspace(
   }
 }
 
+/** The caller picks from the instructions in use; one set before may stay. */
+async function assertInstruction(
+  tx: Transaction,
+  workspaceId: string,
+  instructionId: string | null | undefined,
+  currentId: string | null,
+) {
+  if (!instructionId || instructionId === currentId) return;
+  const [row] = await tx
+    .select({ id: workInstructionTable.id })
+    .from(workInstructionTable)
+    .where(
+      and(
+        eq(workInstructionTable.id, instructionId),
+        eq(workInstructionTable.workspaceId, workspaceId),
+        isNull(workInstructionTable.archivedAt),
+      ),
+    )
+    .limit(1);
+  if (!row) {
+    throw new HTTPException(422, {
+      message: "workInstructionId: Unknown or archived work instruction",
+    });
+  }
+}
+
 function operationValues(input: Partial<OperationInput>) {
   const set: Partial<typeof itemMethodOperationTable.$inferInsert> = {};
   if (input.name !== undefined) set.name = input.name.trim();
@@ -160,6 +189,14 @@ function operationValues(input: Partial<OperationInput>) {
   if (input.inspectionChecklistId !== undefined) {
     set.inspectionChecklistId = input.inspectionChecklistId;
   }
+  if (input.workInstructionId !== undefined) {
+    set.workInstructionId = input.workInstructionId;
+  }
+  if (input.workInstructionRequired !== undefined) {
+    set.workInstructionRequired = input.workInstructionRequired;
+  }
+  // Nothing to follow, nothing to require.
+  if (input.workInstructionId === null) set.workInstructionRequired = false;
   // A work center picked from the list replaces typed text, and back.
   if (set.workCenterId) set.workCenterText = null;
   if (set.workCenterText) set.workCenterId = null;
@@ -178,6 +215,12 @@ export async function addOperation(input: {
     await assertInWorkspace(tx, method.workspaceId, input.operation, {
       hiddenProjectIds: input.hiddenProjectIds,
     });
+    await assertInstruction(
+      tx,
+      method.workspaceId,
+      input.operation.workInstructionId,
+      null,
+    );
     const [stats] = await tx
       .select({ n: count(), last: max(itemMethodOperationTable.position) })
       .from(itemMethodOperationTable)
@@ -233,6 +276,7 @@ export async function updateOperation(input: {
       const [current] = await tx
         .select({
           checklistId: itemMethodOperationTable.inspectionChecklistId,
+          instructionId: itemMethodOperationTable.workInstructionId,
         })
         .from(itemMethodOperationTable)
         .where(eq(itemMethodOperationTable.id, operation.id))
@@ -241,6 +285,12 @@ export async function updateOperation(input: {
         hiddenProjectIds: input.hiddenProjectIds,
         currentChecklistId: current?.checklistId ?? null,
       });
+      await assertInstruction(
+        tx,
+        method.workspaceId,
+        input.patch.workInstructionId,
+        current?.instructionId ?? null,
+      );
       if (Object.keys(set).length > 0) {
         await tx
           .update(itemMethodOperationTable)

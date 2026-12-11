@@ -8,6 +8,7 @@ import {
   timeEntryTable,
   workspaceTable,
 } from "../database/schema";
+import { notMachineTime } from "../time-entry/machine-time";
 import { assertPreflight, type PostingProblem } from "../utils/posting";
 import { assertLockDateNotFuture, getCostingSettings } from "./settings";
 
@@ -31,6 +32,7 @@ export async function lockWarnings(
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(timeEntryTable.endTime),
+        notMachineTime,
         sql`(${timeEntryTable.startTime} at time zone 'UTC' at time zone ${workspaceTable.timezone})::date <= ${date}::date`,
       ),
     );

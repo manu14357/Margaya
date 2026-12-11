@@ -1,4 +1,5 @@
-import { INVENTORY_COUNT_STATUSES } from "../database/schema";
+import { INVENTORY_COUNT_STATUSES, ITEM_TRACKINGS } from "../database/schema";
+import { lotRefSchema } from "../lot/fields";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField } from "../utils/posting";
 
@@ -20,6 +21,7 @@ const itemRef = z
     name: z.string(),
     unit: z.string(),
     decimals: z.number().int(),
+    tracking: z.enum(ITEM_TRACKINGS),
   })
   .openapi("StockCountItem");
 const binRef = z
@@ -101,6 +103,9 @@ export const countLineSchema = z
     id: z.string(),
     item: itemRef,
     bin: binRef.nullable(),
+    lot: lotRefSchema.nullable().openapi({
+      description: "Batch and serial items: one line per lot.",
+    }),
     found: z.boolean(),
     countedQuantity: quantity.nullable().openapi({
       description: "Null is not counted yet; zero is a real result.",
@@ -166,6 +171,9 @@ export const floorItemSchema = z
     stocked: z.boolean().openapi({
       description: "False: the item is not kept in stock, so it can't move.",
     }),
+    tracking: z.enum(ITEM_TRACKINGS).openapi({
+      description: "batch and serial: a move or a count names the lot.",
+    }),
   })
   .openapi("FloorItem");
 
@@ -176,6 +184,9 @@ export const floorScanSchema = z
     }),
     bins: z.array(floorBinSchema),
     items: z.array(floorItemSchema),
+    lots: z
+      .array(lotRefSchema.extend({ item: floorItemSchema }))
+      .openapi({ description: "Lots and serial numbers, with their item." }),
   })
   .openapi("FloorScan");
 
@@ -187,7 +198,13 @@ const floorQuantity = quantity.nullable().openapi({
 export const floorBinStockSchema = z
   .object({
     bin: floorBinSchema,
-    stock: z.array(z.object({ item: floorItemSchema, onHand: floorQuantity })),
+    stock: z.array(
+      z.object({
+        item: floorItemSchema,
+        lot: lotRefSchema.nullable(),
+        onHand: floorQuantity,
+      }),
+    ),
     more: z.boolean(),
   })
   .openapi("FloorBinStock");
@@ -199,6 +216,7 @@ export const floorItemStockSchema = z
       z.object({
         site: z.object({ id: z.string(), name: z.string() }),
         bin: floorBinSchema.nullable(),
+        lot: lotRefSchema.nullable(),
         onHand: floorQuantity,
       }),
     ),

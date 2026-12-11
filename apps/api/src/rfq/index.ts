@@ -177,6 +177,7 @@ const listRfqsRoute = createRoute({
   path: "/{workspaceId}/rfqs",
   tags: TAGS,
   summary: "List requests for quote",
+  description: "Newest first, a page at a time. Needs rfq:read.",
   middleware: needs({ rfq: ["read"] }),
   request: { params: workspaceParam, query: listRfqsQuery },
   responses: {
@@ -208,6 +209,8 @@ const getRfqRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}",
   tags: TAGS,
   summary: "Get a request for quote",
+  description:
+    "The request with its lines, the suppliers asked and where each answer stands. Needs rfq:read.",
   middleware: needs({ rfq: ["read"] }),
   request: { params: rfqParam },
   responses: { 200: jsonResponse("The request", rfqSchema), ...rfqRefusals },
@@ -252,6 +255,8 @@ const addRfqLineRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}/lines",
   tags: TAGS,
   summary: "Add a line to a draft request",
+  description:
+    "Only while the request is a draft: sending it locks the lines. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: rfqParam, body: json(rfqLineBody) },
   responses: {
@@ -267,6 +272,8 @@ const updateRfqLineRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}/lines/{lineId}",
   tags: TAGS,
   summary: "Replace a line of a draft request",
+  description:
+    "The whole line as it should be, and only while the request is a draft. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: rfqLineParam, body: json(rfqLineBody) },
   responses: {
@@ -282,6 +289,7 @@ const deleteRfqLineRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}/lines/{lineId}",
   tags: TAGS,
   summary: "Remove a line from a draft request",
+  description: "Only while the request is a draft. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: rfqLineParam },
   responses: {
@@ -314,6 +322,8 @@ const removeSupplierRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}/suppliers/{supplierId}",
   tags: TAGS,
   summary: "Remove a supplier nobody has asked yet",
+  description:
+    "A supplier who was asked already stays; cancel their quote instead. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: rfqSupplierParam },
   responses: {
@@ -364,6 +374,8 @@ const duplicateRfqRoute = createRoute({
   path: "/{workspaceId}/rfqs/{rfqId}/duplicate",
   tags: TAGS,
   summary: "Copy a request into a new draft",
+  description:
+    "Takes over the title, notes, lines and suppliers, without the dates, links or answers. Suppliers no longer in use are left out. Needs rfq:create.",
   middleware: needs(CREATE),
   request: { params: rfqParam },
   responses: {
@@ -431,6 +443,8 @@ const listQuotesRoute = createRoute({
   path: "/{workspaceId}/quotes",
   tags: TAGS,
   summary: "List supplier quotes",
+  description:
+    "Quotes asked for in a request and quotes typed in by hand, newest first. Needs rfq:read.",
   middleware: needs({ rfq: ["read"] }),
   request: { params: workspaceParam, query: listQuotesQuery },
   responses: {
@@ -462,6 +476,8 @@ const getQuoteRoute = createRoute({
   path: "/{workspaceId}/quotes/{quoteId}",
   tags: TAGS,
   summary: "Get a supplier quote",
+  description:
+    "The quote with its lines and prices. Prices are null for callers who may not see them. Needs rfq:read.",
   middleware: needs({ rfq: ["read"] }),
   request: { params: quoteParam },
   responses: { 200: jsonResponse("The quote", quoteSchema), ...quoteRefusals },
@@ -490,6 +506,8 @@ const deleteQuoteRoute = createRoute({
   path: "/{workspaceId}/quotes/{quoteId}",
   tags: TAGS,
   summary: "Delete a supplier quote",
+  description:
+    "Only a draft or a cancelled one, with its links. A quote that became an order stays. Needs rfq:delete.",
   middleware: needs(DELETE),
   request: { params: quoteParam },
   responses: {
@@ -538,6 +556,8 @@ const deleteQuoteLineRoute = createRoute({
   path: "/{workspaceId}/quotes/{quoteId}/lines/{lineId}",
   tags: TAGS,
   summary: "Remove a line from a quote",
+  description:
+    "Not for a request's quote: mark the line as not offered instead. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: quoteLineParam },
   responses: {
@@ -571,6 +591,8 @@ const quoteActionRoute = createRoute({
   path: "/{workspaceId}/quotes/{quoteId}/action",
   tags: TAGS,
   summary: "Accept, decline, reopen or cancel a quote",
+  description:
+    "Accepting settles the numbers until the quote is reopened, and needs at least one price. Needs rfq:update.",
   middleware: needs(UPDATE),
   request: { params: quoteParam, body: json(quoteActionBody) },
   responses: {

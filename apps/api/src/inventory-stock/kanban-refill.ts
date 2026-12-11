@@ -1,9 +1,8 @@
 import { addDecimal, compareDecimal } from "@margaya/apps";
-import { and, asc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
-  inventoryBalanceTable,
   inventoryDocumentTable,
   inventoryItemSettingsTable,
   inventoryKanbanTable,
@@ -26,6 +25,7 @@ import {
   KANBAN_RECORD_TYPE,
 } from "../inventory/types";
 import { createDraftIn } from "../inventory-document/drafts";
+import { isTracked, suggestLots } from "../lot/service";
 import type { PreparedTaskCreate } from "../task/controllers/create-task";
 import {
   type PostingContext,
@@ -187,6 +187,18 @@ async function createRefill(
         message: "A location of this card is gone. Edit the card first.",
       });
     }
+    const item = (await loadStockItems(tx, workspaceId, [itemId])).get(itemId);
+    // Only a plan: whoever picks may take other lots.
+    const lots =
+      item && isTracked(item)
+        ? await suggestLots(tx, {
+            workspaceId,
+            itemId,
+            siteId: card.siteId,
+            binId: card.fromBinId,
+            quantity: input.quantity,
+          })
+        : [];
     const { document } = await createDraftIn(context, {
       workspaceId,
       userId: input.userId ?? card.createdBy,
@@ -200,6 +212,7 @@ async function createRefill(
           quantity: input.quantity,
           fromBinId: card.fromBinId,
           toBinId: card.binId,
+          lots: lots.map(({ lotId, quantity }) => ({ lotId, quantity })),
         },
       ],
     });
@@ -349,7 +362,19 @@ type LevelScope = {
   cardIds?: readonly string[];
 };
 
-const heldInBin = sql<string>`coalesce(${inventoryBalanceTable.onHand}, 0)`;
+/**
+ * What the card's location holds; a lot on hold or rejected fills nothing.
+ * The card's columns are written out, as a select from one table drops their
+ * table name.
+ */
+const heldInBin = sql<string>`(
+  select coalesce(sum(b.on_hand), 0) from inventory_balance b
+  left join inventory_lot l on l.id = b.lot_id
+  where b.item_id = inventory_kanban.item_id
+    and b.site_id = inventory_kanban.site_id
+    and b.bin_key = inventory_kanban.bin_id
+    and coalesce(l.status, 'available') = 'available'
+)`;
 
 /** Active cards whose location holds less than their level, by id. */
 function lowCards(scope: LevelScope, after: string | undefined, limit: number) {
@@ -369,15 +394,7 @@ function lowCards(scope: LevelScope, after: string | undefined, limit: number) {
       and(
         eq(itemTable.id, inventoryKanbanTable.itemId),
         eq(itemTable.active, true),
-        eq(itemTable.tracking, "quantity"),
-      ),
-    )
-    .leftJoin(
-      inventoryBalanceTable,
-      and(
-        eq(inventoryBalanceTable.itemId, inventoryKanbanTable.itemId),
-        eq(inventoryBalanceTable.siteId, inventoryKanbanTable.siteId),
-        eq(inventoryBalanceTable.binKey, inventoryKanbanTable.binId),
+        ne(itemTable.tracking, "none"),
       ),
     )
     .where(
@@ -479,16 +496,10 @@ async function askForLevel(card: KanbanRow, held: string): Promise<boolean> {
         return { asked: false };
       }
       const [balance] = await context.tx
-        .select({ onHand: inventoryBalanceTable.onHand })
-        .from(inventoryBalanceTable)
-        .where(
-          and(
-            eq(inventoryBalanceTable.itemId, locked.itemId),
-            eq(inventoryBalanceTable.siteId, locked.siteId),
-            eq(inventoryBalanceTable.binKey, locked.binId),
-          ),
-        );
-      const now = balance?.onHand ?? "0";
+        .select({ onHand: heldInBin })
+        .from(inventoryKanbanTable)
+        .where(eq(inventoryKanbanTable.id, locked.id));
+      const now = addDecimal(balance?.onHand ?? "0", "0");
       if (compareDecimal(now, locked.levelQuantity) >= 0) {
         return { asked: false };
       }

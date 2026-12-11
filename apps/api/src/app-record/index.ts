@@ -3,6 +3,7 @@ import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import db from "../database";
 import { publishEvent } from "../events";
 import { STOCK_SETTINGS_CHANGED } from "../inventory/types";
+import { LOT_QUANTITY_ACTIONS, LOT_RECORD_TYPE } from "../lot/types";
 import {
   apiRouter,
   type BaseVariables,
@@ -357,14 +358,23 @@ const appRecord = apiRouter<Variables>()
     return c.json(
       {
         ...page,
-        // An item's history also holds its planning numbers per site.
         events: seesStock
           ? events
-          : events.map((event) =>
-              event.action === STOCK_SETTINGS_CHANGED
-                ? { ...event, changes: {} }
-                : event,
-            ),
+          : events.map((event) => {
+              // An item's history also holds its planning numbers per site.
+              if (event.action === STOCK_SETTINGS_CHANGED) {
+                return { ...event, changes: {} };
+              }
+              // A lot's says how much was split off or merged.
+              if (
+                params.recordType === LOT_RECORD_TYPE &&
+                LOT_QUANTITY_ACTIONS.has(event.action)
+              ) {
+                const { quantity: _, ...changes } = event.changes;
+                return { ...event, changes };
+              }
+              return event;
+            }),
       },
       200,
     );
@@ -382,12 +392,15 @@ const appRecord = apiRouter<Variables>()
       throw appDisabledError(definition.appKey);
     }
     const { columns, rows, fileName } = definition.exportList;
-    const all = await rows(
-      workspaceId,
-      c.req.query(),
-      MAX_EXPORT_ROWS + 1,
-      await recordViewer(c.get("userId"), workspaceId),
-    );
+    const viewer = await recordViewer(c.get("userId"), workspaceId);
+    const capped = await viewer.cappedProjectIds?.(definition.permissions.read);
+    const all = await rows(workspaceId, c.req.query(), MAX_EXPORT_ROWS + 1, {
+      ...viewer,
+      hiddenProjectIds: new Set([
+        ...viewer.hiddenProjectIds,
+        ...(capped ?? []),
+      ]),
+    });
     const truncated = all.length > MAX_EXPORT_ROWS;
     let out = CSV_BOM + csvLine(columns);
     for (const row of all.slice(0, MAX_EXPORT_ROWS)) out += csvLine(row);

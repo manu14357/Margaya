@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { isClosedGroup } from "../column/groups";
+import { isClosedGroup, isCompletedGroup } from "../column/groups";
 import db from "../database";
 import {
   changeRequestTable,
@@ -8,6 +8,7 @@ import {
   taskApprovalRequestTable,
   taskTable,
 } from "../database/schema";
+import { assertTaskInstructionsFinished } from "../work-instruction/task-guard";
 import { taskFingerprints } from "./fingerprint";
 import { changedParts } from "./state";
 
@@ -109,6 +110,8 @@ export type TargetColumn = {
   id: string;
   name: string;
   requiresApproval: boolean;
+  /** The column's status group. */
+  group: string;
 } | null;
 
 export type ApprovalGap = "missing" | "changed";
@@ -181,8 +184,9 @@ type MovingTask = { id: string; columnId: string | null };
 /**
  * The checks for moving tasks into `target` (a status write): a locked task
  * may not leave its column (reopening is its own route), and a column that
- * requires approval takes only approved, unchanged tasks. Tasks already in
- * the target column pass the approval check. `allowLockedExit` is for the
+ * requires approval takes only approved, unchanged tasks, and completing a
+ * task needs its required work instruction finished. Tasks already in the
+ * target column pass the approval check. `allowLockedExit` is for the
  * reopen route only.
  */
 export async function assertStatusMoveAllowed(input: {
@@ -206,6 +210,9 @@ export async function assertStatusMoveAllowed(input: {
   }
 
   const target = input.target;
+  if (isCompletedGroup(target?.group)) {
+    await assertTaskInstructionsFinished(leaving.map((task) => task.id));
+  }
   if (!target?.requiresApproval) return;
   const gaps = await approvalGaps(leaving.map((task) => task.id));
   if (gaps.size === 0) return;
@@ -242,6 +249,7 @@ export async function targetColumnBySlug(
       id: columnTable.id,
       name: columnTable.name,
       requiresApproval: columnTable.requiresApproval,
+      group: columnTable.group,
     })
     .from(columnTable)
     .where(
@@ -251,8 +259,8 @@ export async function targetColumnBySlug(
   return column ?? null;
 }
 
-/** A project's columns that require approval, by id. */
-export async function approvalColumnsOf(
+/** A project's columns that don't take every task, by id. */
+export async function gatedColumnsOf(
   projectId: string,
 ): Promise<Map<string, NonNullable<TargetColumn>>> {
   const rows = await db
@@ -260,12 +268,16 @@ export async function approvalColumnsOf(
       id: columnTable.id,
       name: columnTable.name,
       requiresApproval: columnTable.requiresApproval,
+      group: columnTable.group,
     })
     .from(columnTable)
     .where(
       and(
         eq(columnTable.projectId, projectId),
-        eq(columnTable.requiresApproval, true),
+        or(
+          eq(columnTable.requiresApproval, true),
+          eq(columnTable.group, "completed"),
+        ),
       ),
     );
   return new Map(rows.map((row) => [row.id, row]));

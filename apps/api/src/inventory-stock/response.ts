@@ -1,4 +1,5 @@
-import { INVENTORY_ENTRY_TYPES } from "../database/schema";
+import { INVENTORY_ENTRY_TYPES, ITEM_TRACKINGS } from "../database/schema";
+import { lotRefSchema } from "../lot/fields";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { recordImportReportSchema } from "../record-import";
 import { BIN_USES } from "./bin-use";
@@ -45,6 +46,9 @@ export const itemOptionsSchema = z
         number: z.string(),
         revision: z.string(),
         name: z.string(),
+        tracking: z.enum(ITEM_TRACKINGS).openapi({
+          description: "batch and serial: every movement names its lots.",
+        }),
         unit: unitRef,
         onHand: amount,
         available: amount,
@@ -154,6 +158,7 @@ export const itemStockSchema = z
               .nullable()
               .openapi({ description: "Null: at the site, in no bin." }),
             onHand: amount,
+            available: amount,
           }),
         ),
         settings: stockSettingsSchema.nullable(),
@@ -180,6 +185,7 @@ export const movementListSchema = z
         item: itemRef,
         site: siteRef,
         bin: binRef.nullable(),
+        lot: z.object({ id: z.string(), number: z.string() }).nullable(),
         document: z
           .object({ id: z.string(), number: z.string(), kind: z.string() })
           .nullable(),
@@ -284,6 +290,9 @@ export const binContentsSchema = z
       z.object({
         item: itemRef,
         bin: binRef.extend({ nettable: z.boolean() }),
+        lot: lotRefSchema.nullable().openapi({
+          description: "Batch and serial items: one row per lot.",
+        }),
         onHand: amount,
       }),
     ),

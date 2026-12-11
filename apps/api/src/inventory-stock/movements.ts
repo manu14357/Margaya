@@ -8,6 +8,7 @@ import {
   inventoryLedgerTable,
   inventoryReasonTable,
   itemTable,
+  lotTable,
   registerItemTable,
   siteTable,
   unitTable,
@@ -29,6 +30,9 @@ const KIND_ENTRY_TYPES: Record<MovementKind, InventoryEntryType[]> = {
   adjust: ["adjust_in", "adjust_out"],
   count: ["count_in", "count_out"],
   scrap: ["scrap"],
+  issue: ["issue", "issue_return"],
+  output: ["output"],
+  lot: ["lot_out", "lot_in"],
 };
 
 export type MovementFilters = {
@@ -36,6 +40,7 @@ export type MovementFilters = {
   itemId?: string;
   siteId?: string;
   binId?: string;
+  lotId?: string;
   kind?: MovementKind;
   from?: string;
   to?: string;
@@ -49,6 +54,7 @@ function conditionsOf(input: MovementFilters): (SQL | undefined)[] {
     input.binId
       ? sql`${inventoryLedgerTable.binId} in ${subtreeIds(input.binId)}`
       : undefined,
+    input.lotId ? eq(inventoryLedgerTable.lotId, input.lotId) : undefined,
     input.kind
       ? inArray(inventoryLedgerTable.entryType, KIND_ENTRY_TYPES[input.kind])
       : undefined,
@@ -88,6 +94,8 @@ export async function listMovements(
       siteName: siteTable.name,
       binId: registerItemTable.id,
       binCode: registerItemTable.code,
+      lotId: lotTable.id,
+      lotNumber: lotTable.number,
       documentId: inventoryDocumentTable.id,
       documentNumber: inventoryDocumentTable.number,
       documentKind: inventoryDocumentTable.kind,
@@ -105,6 +113,7 @@ export async function listMovements(
       registerItemTable,
       eq(registerItemTable.id, inventoryLedgerTable.binId),
     )
+    .leftJoin(lotTable, eq(lotTable.id, inventoryLedgerTable.lotId))
     .leftJoin(
       inventoryDocumentTable,
       eq(inventoryDocumentTable.id, inventoryLedgerTable.documentId),
@@ -154,6 +163,7 @@ export async function listMovements(
       },
       site: { id: row.siteId, code: row.siteCode, name: row.siteName },
       bin: row.binId ? { id: row.binId, code: row.binCode ?? "" } : null,
+      lot: row.lotId ? { id: row.lotId, number: row.lotNumber ?? "" } : null,
       document: row.documentId
         ? {
             id: row.documentId,
@@ -189,6 +199,7 @@ export const MOVEMENT_CSV_HEADERS = [
   "unit",
   "site",
   "location",
+  "lot",
   "document",
   "count",
   "reason",
@@ -200,7 +211,7 @@ export const MOVEMENT_CSV_HEADERS = [
 const EXPORT_PAGE = 1_000;
 
 /** A number cell, unless that would lose a digit: a text cell keeps "-5". */
-const numberCell = (value: string): CellValue =>
+export const numberCell = (value: string): CellValue =>
   addDecimal(value, "0") === String(Number(value)) ? Number(value) : value;
 
 /** The filtered movements as CSV cells, read page by page up to `max`. */
@@ -229,6 +240,7 @@ export async function exportMovements(
         row.item.unitCode,
         row.site.code,
         row.bin?.code ?? "",
+        row.lot?.number ?? "",
         row.document?.number ?? "",
         row.count?.number ?? "",
         row.reason ?? "",

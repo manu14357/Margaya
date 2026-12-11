@@ -11,9 +11,10 @@ import { STOCK_DOCUMENT_RECORD_TYPE } from "../inventory/types";
 import type { PdfBlock, PdfKeyValue, PdfLabel, PdfSpec } from "../pdf/spec";
 import { getDocument } from "./queries";
 
-// Two papers: the packing slip that goes with a shipment (or a transfer to
-// another site) and the receipt that stays with arrived goods. Quantities
-// only; Inventory knows no prices.
+// Three papers: the packing slip that goes with a shipment (or a transfer to
+// another site), the receipt that stays with arrived goods and the slip of
+// material a work order took or gave back. Quantities only; Inventory knows
+// no prices.
 
 type Document = Awaited<ReturnType<typeof getDocument>>;
 type Line = Document["lines"][number];
@@ -32,10 +33,25 @@ const counted = (line: Line) => line.correctedQuantity ?? line.quantity;
 const printed = (document: Document) =>
   document.lines.filter((line) => compareDecimal(counted(line), "0") > 0);
 
+/** The lots on paper: the number alone for serials, "L-1: 4 kg" for batches. */
+const lotsOf = (line: Line) =>
+  line.lots
+    .map((lot) => ({ ...lot, counted: lot.correctedQuantity ?? lot.quantity }))
+    .filter((lot) => compareDecimal(lot.counted, "0") > 0)
+    .map((lot) =>
+      line.item?.tracking === "serial"
+        ? lot.number
+        : `${lot.number}: ${lot.counted} ${line.item?.unit ?? ""}`,
+    )
+    .join(", ");
+
 const nameOf = (line: Line) =>
-  line.item
-    ? `${stockItemLabel(line.item)}\n${line.item.name}${line.note ? `\n${line.note}` : ""}`
-    : [line.description, line.note].filter(Boolean).join("\n");
+  (line.item
+    ? [stockItemLabel(line.item), line.item.name, lotsOf(line), line.note]
+    : [line.description, line.note]
+  )
+    .filter(Boolean)
+    .join("\n");
 
 const day = (value: string | null) =>
   value ? { date: new Date(`${value}T12:00:00Z`) } : "";
@@ -206,6 +222,73 @@ export async function buildReceipt(
   };
 }
 
+export async function buildIssueSlip(
+  viewer: RecordViewer,
+  documentId: string,
+): Promise<PdfSpec> {
+  const document = await load(viewer, documentId);
+  if (document.kind !== "issue") {
+    throw new HTTPException(404, {
+      message: "Only material issues have this PDF",
+    });
+  }
+  const lines = printed(document);
+  // One document may hold both: what was taken and what came back.
+  const returned = lines.some((line) => line.direction === "in");
+  return {
+    title: t("issueSlip"),
+    subtitle: document.number,
+    headerQr: document.number,
+    meta: filled([{ label: t("date"), value: day(document.postingDate) }]),
+    blocks: [
+      ...voided(document),
+      {
+        type: "keyValue",
+        columns: 2,
+        rows: filled([
+          { label: t("workOrder"), value: document.source?.number ?? "" },
+          { label: t("issuedAt"), value: document.site?.name ?? "" },
+          { label: t("reference"), value: document.reference ?? "" },
+          { label: t("issuedBy"), value: document.postedBy?.name ?? "" },
+        ]),
+      },
+      {
+        type: "table",
+        columns: [
+          { header: t("line"), width: 0.08 },
+          { header: t("item"), width: returned ? 0.42 : 0.56 },
+          { header: t("quantity"), width: 0.16, align: "right" },
+          { header: t("unit"), width: 0.1 },
+          { header: t("location") },
+          ...(returned ? [{ header: t("direction") }] : []),
+        ],
+        rows: lines.map((line, index) => [
+          String(index + 1),
+          nameOf(line),
+          { number: counted(line) },
+          line.item?.unit ?? "",
+          (line.fromBin ?? line.toBin)?.code ?? "",
+          ...(returned
+            ? [line.direction === "in" ? t("returned") : t("issued")]
+            : []),
+        ]),
+        empty: t("noLines"),
+      },
+      ...(document.notes
+        ? ([
+            { type: "heading", text: t("notes") },
+            { type: "text", text: document.notes },
+          ] satisfies PdfBlock[])
+        : []),
+    ],
+    fileName: `material-issue-${document.number}`,
+  };
+}
+
+registerRecordPdfDocument(STOCK_DOCUMENT_RECORD_TYPE, {
+  key: "issue-slip",
+  build: buildIssueSlip,
+});
 registerRecordPdfDocument(STOCK_DOCUMENT_RECORD_TYPE, {
   key: "packing-slip",
   build: buildPackingSlip,

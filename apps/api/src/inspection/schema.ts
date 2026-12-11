@@ -193,6 +193,10 @@ export const createRunBody = z
     }),
     location,
     assetId,
+    operationId: z.string().min(1).optional().openapi({
+      description:
+        "The work-order operation it checks; the task is then its order's.",
+    }),
   })
   .openapi("CreateInspectionRun");
 

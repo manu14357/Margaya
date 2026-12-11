@@ -14,7 +14,7 @@ import {
 import type { Executor } from "../inventory/catalog";
 import { removeRecordData } from "../purchasing/platform";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
-import { returnOrderedQuote } from "../rfq/orders";
+import { retakeReturnedQuote, returnOrderedQuote } from "../rfq/orders";
 import { revokeShareLinks } from "../share-link/service";
 import { inItemOrder, recordSupplierPrice } from "../supplier/lookup";
 import { assertPreflight, type PostingProblem } from "../utils/posting";
@@ -230,6 +230,10 @@ export async function closeOrder(
   });
 }
 
+/**
+ * Calls an order off. The quote it was made from can be ordered again; the
+ * order keeps naming it, so opening the order again finds it.
+ */
 export async function cancelOrder(
   call: OrderCall & { reason?: string | null },
 ): Promise<void> {
@@ -244,6 +248,14 @@ export async function cancelOrder(
       updatedBy: call.userId,
     });
     await orderHistory(context.tx, order, "cancelled", call.userId, { reason });
+    if (order.supplierQuoteId) {
+      await returnOrderedQuote(context, {
+        workspaceId: order.workspaceId,
+        userId: call.userId,
+        quoteId: order.supplierQuoteId,
+        order,
+      });
+    }
     // Opened again, it is released anew and shared with a new link.
     await revokeShareLinks(context, {
       workspaceId: order.workspaceId,
@@ -259,19 +271,41 @@ export async function cancelOrder(
 /**
  * Opens a closed order again at the status its receipts give it, or a
  * cancelled one as a draft: the supplier was told it is off, so it is
- * released, and approved, anew.
+ * released, and approved, anew. A cancelled order takes its quote back. When
+ * that was used or changed meanwhile, the order opens without it and its
+ * history says so: an order stands on its own lines, not on the quote.
  */
 export async function reopenOrder(call: OrderCall): Promise<void> {
   await onOrder(call, "order_reopen", async (order, lines, context) => {
     assertAllowed("reopen", order, lines);
+    const cancelled = order.status === "cancelled";
+    const lostQuote =
+      cancelled && order.supplierQuoteId
+        ? await retakeReturnedQuote(context, {
+            workspaceId: order.workspaceId,
+            userId: call.userId,
+            quoteId: order.supplierQuoteId,
+            order,
+          })
+        : null;
     const { order: saved } = await saveOrder(context.tx, order, {
-      status: order.status === "cancelled" ? "draft" : "released",
+      status: cancelled ? "draft" : "released",
+      ...(lostQuote ? { supplierQuoteId: null } : {}),
       closedAt: null,
       closedBy: null,
       closeReason: null,
       updatedBy: call.userId,
     });
     await orderHistory(context.tx, order, "reopened", call.userId);
+    if (lostQuote) {
+      await orderHistory(
+        context.tx,
+        order,
+        "quote_unlinked",
+        call.userId,
+        lostQuote,
+      );
+    }
     announceOrder(context, saved);
     publishStatusChange(context, order, saved, call.userId);
   });

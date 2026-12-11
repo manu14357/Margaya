@@ -116,6 +116,8 @@ import itemCost from "./item-cost";
 import itemMethod from "./item-method";
 import jiraImport from "./jira-import";
 import label from "./label";
+import lot from "./lot";
+import lotTrace from "./lot-trace";
 import maintenance from "./maintenance";
 import mattermostIntegration from "./mattermost-integration";
 import mcpRoutes, { type McpOAuthRoutes, mcpWellKnownRoutes } from "./mcp";
@@ -165,6 +167,7 @@ import pageTag from "./page-tag";
 import recordPdf from "./pdf";
 import { initializePlugins } from "./plugins";
 import { migrateGitHubIntegration } from "./plugins/github/migration";
+import productionFloor from "./production-floor";
 import project from "./project";
 import projectAutomation from "./project-automation";
 import projectTemplate from "./project-template";
@@ -205,11 +208,17 @@ import whiteboard from "./whiteboard";
 import { shutdownWhiteboardRooms } from "./whiteboard/collab/rooms";
 import { whiteboardCollabWebSocket } from "./whiteboard/collab/ws-route";
 import whiteboardAi from "./whiteboard-ai";
+import workInstruction from "./work-instruction";
+import workOrder from "./work-order";
+import workOrderCost from "./work-order-cost";
+import workOrderMaterial from "./work-order-material";
 import workspaceApp from "./workspace-app";
 // wave2-L: workspace backup and restore, and workspace automation rules.
 import { workspaceBackup, workspaceRestore } from "./workspace-backup";
 import workspaceRule from "./workspace-rule";
 import "./inventory/subscribers";
+import "./lot/subscribers";
+import "./production/subscribers";
 import "./purchasing/subscribers";
 import "./recent-visit/subscribers";
 import "./workspace/members-realtime";
@@ -1378,6 +1387,15 @@ export function createApp() {
   const itemCostApi = api.route("/items", itemCost);
   const companyProfileApi = api.route("/workspace", companyProfile);
   const shareLinkApi = api.route("/workspace", shareLink);
+  // The Lots app.
+  const lotApi = api.route("/lots", lot);
+  const lotTraceApi = api.route("/lots", lotTrace);
+  // The Production app.
+  const workOrderApi = api.route("/production", workOrder);
+  const workOrderMaterialApi = api.route("/production", workOrderMaterial);
+  const productionFloorApi = api.route("/production", productionFloor);
+  const workOrderCostApi = api.route("/production", workOrderCost);
+  const workInstructionApi = api.route("/work-instructions", workInstruction);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1679,6 +1697,13 @@ export function createApp() {
     itemCostApi,
     companyProfileApi,
     shareLinkApi,
+    lotApi,
+    lotTraceApi,
+    workOrderApi,
+    workOrderMaterialApi,
+    productionFloorApi,
+    workOrderCostApi,
+    workInstructionApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -1978,6 +2003,13 @@ const {
   itemCostApi,
   companyProfileApi,
   shareLinkApi,
+  lotApi,
+  lotTraceApi,
+  workOrderApi,
+  workOrderMaterialApi,
+  productionFloorApi,
+  workOrderCostApi,
+  workInstructionApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -2129,6 +2161,13 @@ export type AppType =
   | typeof itemCostApi
   | typeof companyProfileApi
   | typeof shareLinkApi
+  | typeof lotApi
+  | typeof lotTraceApi
+  | typeof workOrderApi
+  | typeof workOrderMaterialApi
+  | typeof productionFloorApi
+  | typeof workOrderCostApi
+  | typeof workInstructionApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi

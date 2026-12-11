@@ -21,6 +21,7 @@ import {
 } from "../record-import";
 import type { CellValue } from "../task-export/encoders/cell";
 import { ensureStandardUnits } from "../unit/service";
+import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import {
   announceMethods,
   assertChangesNotFrozen,
@@ -34,6 +35,7 @@ import {
   type ItemRow,
   listConditions,
   listOrder,
+  TRACKING_NEEDS_LOTS,
   updateItemInTx,
 } from "./items";
 import { getItemSettings, type ItemSettings } from "./settings";
@@ -41,14 +43,15 @@ import {
   ITEM_KINDS,
   ITEM_REVISION_STATUSES,
   ITEM_SUPPLIES,
+  ITEM_TRACKINGS,
   type ItemKind,
   type ItemRevisionStatus,
   type ItemSupply,
   type ItemTracking,
+  LOT_TRACKINGS,
   MAX_DESCRIPTION,
   MAX_EXTERNAL_REF,
   MAX_IMPORT_ROWS,
-  OFFERED_TRACKINGS,
 } from "./types";
 
 // Items as CSV. Export and import use the same columns, so an exported file
@@ -104,6 +107,8 @@ type Context = {
   workspaceId: string;
   userId: string;
   settings: ItemSettings;
+  /** Batch and serial tracking can be chosen. */
+  lotsOn: boolean;
   units: Map<string, string>;
   categories: Map<string, string>;
   /** key: lower(number)|kind|revision */
@@ -193,45 +198,54 @@ function definition(
         : null,
     prepare: async (workspaceId) => {
       await ensureStandardUnits(workspaceId);
-      const [settings, units, categories, items, used, frozen, stockUse] =
-        await Promise.all([
-          getItemSettings(workspaceId),
-          db
-            .select({ id: unitTable.id, code: unitTable.code })
-            .from(unitTable)
-            .where(eq(unitTable.workspaceId, workspaceId)),
-          db
-            .select({ id: itemCategoryTable.id, name: itemCategoryTable.name })
-            .from(itemCategoryTable)
-            .where(eq(itemCategoryTable.workspaceId, workspaceId)),
-          db
-            .select()
-            .from(itemTable)
-            .where(eq(itemTable.workspaceId, workspaceId)),
-          db
-            .selectDistinct({ id: itemMethodLineTable.componentItemId })
-            .from(itemMethodLineTable)
-            .innerJoin(
-              itemMethodTable,
-              eq(itemMethodTable.id, itemMethodLineTable.methodId),
-            )
-            .where(
-              and(
-                eq(itemMethodLineTable.workspaceId, workspaceId),
-                ne(itemMethodTable.status, "archived"),
-              ),
+      const [
+        settings,
+        units,
+        categories,
+        items,
+        used,
+        frozen,
+        stockUse,
+        lotsOn,
+      ] = await Promise.all([
+        getItemSettings(workspaceId),
+        db
+          .select({ id: unitTable.id, code: unitTable.code })
+          .from(unitTable)
+          .where(eq(unitTable.workspaceId, workspaceId)),
+        db
+          .select({ id: itemCategoryTable.id, name: itemCategoryTable.name })
+          .from(itemCategoryTable)
+          .where(eq(itemCategoryTable.workspaceId, workspaceId)),
+        db
+          .select()
+          .from(itemTable)
+          .where(eq(itemTable.workspaceId, workspaceId)),
+        db
+          .selectDistinct({ id: itemMethodLineTable.componentItemId })
+          .from(itemMethodLineTable)
+          .innerJoin(
+            itemMethodTable,
+            eq(itemMethodTable.id, itemMethodLineTable.methodId),
+          )
+          .where(
+            and(
+              eq(itemMethodLineTable.workspaceId, workspaceId),
+              ne(itemMethodTable.status, "archived"),
             ),
-          db
-            .select({ id: changeRequestTable.id })
-            .from(changeRequestTable)
-            .where(
-              and(
-                eq(changeRequestTable.workspaceId, workspaceId),
-                inArray(changeRequestTable.stage, [...FROZEN_CHANGE_STAGES]),
-              ),
+          ),
+        db
+          .select({ id: changeRequestTable.id })
+          .from(changeRequestTable)
+          .where(
+            and(
+              eq(changeRequestTable.workspaceId, workspaceId),
+              inArray(changeRequestTable.stage, [...FROZEN_CHANGE_STAGES]),
             ),
-          itemsInStockUse(db, workspaceId),
-        ]);
+          ),
+        itemsInStockUse(db, workspaceId),
+        isWorkspaceAppEnabled(workspaceId, "lots"),
+      ]);
       const kinds = new Map<string, Set<ItemKind>>();
       for (const item of items) {
         const key = item.number.toLowerCase();
@@ -258,6 +272,7 @@ function definition(
         used: new Set(used.map((row) => row.id)),
         frozenChanges: new Set(frozen.map((row) => row.id)),
         stockUse,
+        lotsOn,
       };
     },
     check: (cells, context, present) => {
@@ -352,14 +367,17 @@ function definition(
       }
       if (present.has("tracking") && cells.tracking) {
         const tracking = TRACKING_ALIASES[token(cells.tracking)];
-        if (
-          !tracking ||
-          !(OFFERED_TRACKINGS as readonly string[]).includes(tracking)
-        ) {
+        if (!tracking) {
           fail(
             "tracking",
-            `Tracking must be one of: ${OFFERED_TRACKINGS.join(", ")}`,
+            `Tracking must be one of: ${ITEM_TRACKINGS.join(", ")}`,
           );
+        } else if (
+          LOT_TRACKINGS.includes(tracking) &&
+          !context.lotsOn &&
+          existing?.tracking !== tracking
+        ) {
+          fail("tracking", TRACKING_NEEDS_LOTS);
         } else if (kind === "service" && tracking !== "none") {
           fail("tracking", "A service item is never tracked");
         } else values.tracking = tracking;
@@ -457,7 +475,7 @@ function definition(
                 ? {
                     column: "unitId" in changes ? "unit" : "tracking",
                     message:
-                      "This item has stock movements or is on open stock work, so its unit and tracking can't change",
+                      "This item has stock movements, batches or serial numbers, or is on open stock work, so its unit and tracking can't change",
                   }
                 : "unitId" in changes &&
                     context.stockUse.unitUsed.has(existing.id)

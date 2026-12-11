@@ -18,14 +18,17 @@ import {
   inventoryLocationTable,
   itemCategoryTable,
   itemTable,
+  lotTable,
   projectTable,
   registerItemTable,
   siteTable,
   unitTable,
 } from "../database/schema";
 import { availableSum, onHandSum, stockLevels } from "../inventory/balances";
+import type { CellValue } from "../task-export/encoders/cell";
 import { decodeCursor, encodeCursor } from "./cursor";
 import { binPathSql } from "./locations";
+import { numberCell } from "./movements";
 import { itemTextMatch, stockableItem } from "./options";
 import { taskLabels } from "./refill-tasks";
 import { DEFAULT_PAGE, MAX_BINS_PER_ITEM, type StockView } from "./types";
@@ -61,16 +64,19 @@ function viewCondition(
   return undefined;
 }
 
-export async function listStock(input: {
+type StockFilters = {
   workspaceId: string;
   q?: string;
   siteId?: string;
   categoryId?: string;
   view?: StockView;
-  cursor?: string;
-  limit?: number;
-}) {
-  const limit = input.limit ?? DEFAULT_PAGE;
+};
+
+/** One page of the items a list of stock shows, by number. */
+async function stockItemPage(
+  input: StockFilters & { cursor?: string; limit: number },
+) {
+  const { limit } = input;
   const after = input.cursor ? decodeCursor(input.cursor, 4) : null;
   const sortNumber = sql<string>`lower(${itemTable.number})`;
   const rows = await db
@@ -112,6 +118,23 @@ export async function listStock(input: {
     )
     .limit(limit + 1);
   const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  return {
+    page,
+    nextCursor:
+      rows.length > limit && last
+        ? encodeCursor([last.sortKey, last.kind, last.revision, last.id])
+        : null,
+  };
+}
+
+export async function listStock(
+  input: StockFilters & { cursor?: string; limit?: number },
+) {
+  const { page, nextCursor } = await stockItemPage({
+    ...input,
+    limit: input.limit ?? DEFAULT_PAGE,
+  });
   const itemIds = page.map((row) => row.id);
   const [levels, minimums] = await Promise.all([
     stockLevels(db, {
@@ -145,7 +168,6 @@ export async function listStock(input: {
           )
           .orderBy(asc(siteTable.name)),
   ]);
-  const last = page.at(-1);
   return {
     items: page.map((row) => {
       const own = levels.filter((level) => level.itemId === row.id);
@@ -194,11 +216,129 @@ export async function listStock(input: {
         negative: own.some((level) => compareDecimal(level.onHand, "0") < 0),
       };
     }),
-    nextCursor:
-      rows.length > limit && last
-        ? encodeCursor([last.sortKey, last.kind, last.revision, last.id])
-        : null,
+    nextCursor,
   };
+}
+
+// --- the list as a file -------------------------------------------------------
+
+export const STOCK_CSV_HEADERS = [
+  "item",
+  "revision",
+  "name",
+  "category",
+  "site_code",
+  "site",
+  "on_hand",
+  "available",
+  "unit",
+  "minimum",
+] as const;
+
+const EXPORT_PAGE = 500;
+
+/**
+ * The listed items' stock as CSV cells, one row per item and site, up to
+ * `max` rows. A site counts when the item has or had stock there or is
+ * planned there, and only when that site itself fits the view: "below"
+ * gives the sites to refill, not every site of an item that is short in one.
+ * "all" also names the items that have neither, without a site.
+ */
+export async function exportStock(
+  input: StockFilters,
+  max: number,
+): Promise<CellValue[][]> {
+  const view = input.view ?? "all";
+  const sites = new Map(
+    (
+      await db
+        .select({
+          id: siteTable.id,
+          code: siteTable.code,
+          name: siteTable.name,
+        })
+        .from(siteTable)
+        .where(eq(siteTable.workspaceId, input.workspaceId))
+        .orderBy(asc(siteTable.name), asc(siteTable.id))
+    ).map((site) => [site.id, site]),
+  );
+  const rows: CellValue[][] = [];
+  let cursor: string | undefined;
+  do {
+    const { page, nextCursor } = await stockItemPage({
+      ...input,
+      cursor,
+      limit: EXPORT_PAGE,
+    });
+    cursor = nextCursor ?? undefined;
+    const itemIds = page.map((row) => row.id);
+    if (itemIds.length === 0) break;
+    const key = (itemId: string, siteId: string) => `${itemId} ${siteId}`;
+    const [levels, planned] = await Promise.all([
+      stockLevels(db, { ...input, itemIds }),
+      db
+        .select({
+          itemId: inventoryItemSettingsTable.itemId,
+          siteId: inventoryItemSettingsTable.siteId,
+          minQuantity: inventoryItemSettingsTable.minQuantity,
+          belowMinimumSince: inventoryItemSettingsTable.belowMinimumSince,
+        })
+        .from(inventoryItemSettingsTable)
+        .where(inArray(inventoryItemSettingsTable.itemId, itemIds)),
+    ]);
+    const levelOf = new Map(
+      levels.map((level) => [key(level.itemId, level.siteId), level]),
+    );
+    const planOf = new Map(
+      planned.map((plan) => [key(plan.itemId, plan.siteId), plan]),
+    );
+    for (const item of page) {
+      const before = rows.length;
+      for (const site of sites.values()) {
+        if (input.siteId && site.id !== input.siteId) continue;
+        const level = levelOf.get(key(item.id, site.id));
+        const plan = planOf.get(key(item.id, site.id));
+        const minimum = plan?.minQuantity ?? null;
+        const onHand = level?.onHand ?? "0";
+        const fits =
+          view === "in_stock"
+            ? compareDecimal(onHand, "0") !== 0
+            : view === "negative"
+              ? compareDecimal(onHand, "0") < 0
+              : view === "below"
+                ? Boolean(plan?.belowMinimumSince)
+                : Boolean(level || minimum !== null || input.siteId);
+        if (!fits) continue;
+        rows.push([
+          item.number,
+          item.revision,
+          item.name,
+          item.categoryName ?? "",
+          site.code,
+          site.name,
+          numberCell(onHand),
+          numberCell(level?.available ?? "0"),
+          item.unitCode,
+          minimum === null ? "" : numberCell(minimum),
+        ]);
+      }
+      if (view === "all" && !input.siteId && rows.length === before) {
+        rows.push([
+          item.number,
+          item.revision,
+          item.name,
+          item.categoryName ?? "",
+          "",
+          "",
+          0,
+          0,
+          item.unitCode,
+          "",
+        ]);
+      }
+    }
+  } while (cursor && rows.length < max);
+  return rows.slice(0, max);
 }
 
 // --- one item ---------------------------------------------------------------
@@ -323,12 +463,14 @@ export async function itemStock(input: {
         inventoryLocationTable,
         eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
       )
+      .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
       .where(eq(inventoryBalanceTable.itemId, itemId))
       .groupBy(inventoryBalanceTable.siteId),
     db
       .select({
         siteId: inventoryBalanceTable.siteId,
-        onHand: inventoryBalanceTable.onHand,
+        onHand: onHandSum,
+        available: availableSum,
         binId: registerItemTable.id,
         code: registerItemTable.code,
         name: registerItemTable.name,
@@ -345,11 +487,17 @@ export async function itemStock(input: {
         inventoryLocationTable,
         eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
       )
+      .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
       .where(
         and(
           eq(inventoryBalanceTable.itemId, itemId),
           ne(inventoryBalanceTable.onHand, "0"),
         ),
+      )
+      .groupBy(
+        inventoryBalanceTable.siteId,
+        registerItemTable.id,
+        inventoryLocationTable.registerItemId,
       )
       .orderBy(asc(sql`lower(${registerItemTable.code})`))
       .limit(MAX_BINS_PER_ITEM + 1),
@@ -388,7 +536,7 @@ export async function itemStock(input: {
       unitCode: item.unitCode,
       unitDecimals: item.unitDecimals,
       tracking: item.tracking,
-      stocked: item.tracking === "quantity",
+      stocked: item.tracking !== "none",
     },
     onHand: totals.reduce((sum, row) => addDecimal(sum, row.onHand), "0"),
     available: totals.reduce((sum, row) => addDecimal(sum, row.available), "0"),
@@ -421,6 +569,7 @@ export async function itemStock(input: {
                 }
               : null,
             onHand: addDecimal(row.onHand, "0"),
+            available: addDecimal(row.available, "0"),
           })),
         settings: settings.get(site.id) ?? null,
       })),

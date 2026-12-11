@@ -16,6 +16,10 @@ export const itemCostSchema = z
           .object({ id: z.string(), number: z.string() })
           .nullable()
           .openapi({ description: "The purchase order it came from." }),
+        workOrder: z
+          .object({ id: z.string(), number: z.string() })
+          .nullable()
+          .openapi({ description: "The work order it came from." }),
         locked: z.boolean(),
         updatedByName: z.string().nullable(),
         updatedAt: responseTimestamp,

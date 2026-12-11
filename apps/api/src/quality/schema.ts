@@ -50,6 +50,10 @@ export const gaugeParam = z.object({
 const acknowledgedWarnings = acknowledgedWarningsField;
 
 const quantity = z.number().finite().min(0).max(1e12).nullable().optional();
+const lotId = z.string().min(1).max(64).nullable().optional().openapi({
+  description:
+    "The affected batch or serial number; its item and number go on the line, and it is on hold until the material is decided. Needs lot:read and the Lots app on.",
+});
 
 // --- Settings and types ----------------------------------------------------
 
@@ -134,6 +138,7 @@ export const createIssueBody = z
       .array(
         z.object({
           itemId: z.string().min(1).nullable().optional(),
+          lotId,
           description: z.string().trim().min(1).max(SHORT_MAX),
           lotOrSerial: z.string().trim().max(SHORT_MAX).nullable().optional(),
           quantity,
@@ -230,6 +235,7 @@ export const createLineBody = z
       description:
         "The affected item of the Items app (its current revision or any other). Needs item:read and the app on.",
     }),
+    lotId,
     description: z.string().trim().min(1).max(SHORT_MAX).openapi({
       description: "What is affected (part, drawing, batch).",
     }),
@@ -247,7 +253,7 @@ export const dispositionBody = z
   .object({
     disposition: z.enum(DISPOSITIONS).openapi({
       description:
-        "The decision for this material. It is a recorded decision: it moves no stock. pending takes a decision back.",
+        "The decision for this material. It moves no stock. A lot named on the line is on hold while this is pending; use_as_is, rework, repair and concession release it; scrap and the returns reject it, or keep it on hold when they cover only a part of a batch. pending takes a decision back.",
     }),
     note: z.string().trim().max(NOTE_MAX).nullable().optional(),
   })

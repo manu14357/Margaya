@@ -24,6 +24,7 @@ import {
   inventoryBalanceTable,
   inventoryLocationTable,
   itemTable,
+  lotTable,
   registerItemTable,
   siteTable,
   unitTable,
@@ -257,7 +258,7 @@ export async function listBins(input: {
     const counts = await db
       .select({
         binId: inventoryBalanceTable.binId,
-        items: sql<number>`count(*)::int`,
+        items: sql<number>`count(distinct ${inventoryBalanceTable.itemId})::int`,
       })
       .from(inventoryBalanceTable)
       .where(
@@ -367,7 +368,7 @@ export async function binDetail(workspaceId: string, binId: string) {
   };
 }
 
-/** What lies in the bin and the places inside it, by item number. */
+/** What lies in the bin and the places inside it, by item and lot. */
 export async function binContents(input: {
   workspaceId: string;
   binId: string;
@@ -388,6 +389,10 @@ export async function binContents(input: {
       binId: registerItemTable.id,
       binCode: registerItemTable.code,
       nettable: inventoryLocationTable.nettable,
+      lotId: lotTable.id,
+      lotNumber: lotTable.number,
+      lotStatus: lotTable.status,
+      lotExpiresOn: lotTable.expiresOn,
       onHand: inventoryBalanceTable.onHand,
     })
     .from(inventoryBalanceTable)
@@ -401,6 +406,7 @@ export async function binContents(input: {
       inventoryLocationTable,
       eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
     )
+    .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
     .where(
       and(
         eq(inventoryBalanceTable.workspaceId, input.workspaceId),
@@ -428,6 +434,15 @@ export async function binContents(input: {
         unitCode: row.unitCode,
       },
       bin: { id: row.binId, code: row.binCode, nettable: row.nettable },
+      lot:
+        row.lotId && row.lotNumber && row.lotStatus
+          ? {
+              id: row.lotId,
+              number: row.lotNumber,
+              status: row.lotStatus,
+              expiresOn: row.lotExpiresOn,
+            }
+          : null,
       onHand: addDecimal(row.onHand, "0"),
     })),
     nextCursor:

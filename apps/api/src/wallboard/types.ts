@@ -4,14 +4,23 @@
 export const WALLBOARD_THEMES = ["dark", "light"] as const;
 export type WallboardTheme = (typeof WALLBOARD_THEMES)[number];
 
-/** What a slide shows: a saved view of the project, or its whole board. */
-export const WALLBOARD_SLIDE_SOURCES = ["board", "view"] as const;
+/**
+ * What a slide shows: a saved view of the project, its whole board, or a work
+ * center: what runs there and what comes next (Production app).
+ */
+export const WALLBOARD_SLIDE_SOURCES = [
+  "board",
+  "view",
+  "work_center",
+] as const;
 export type WallboardSlideSource = (typeof WALLBOARD_SLIDE_SOURCES)[number];
 
 export type WallboardSlide = {
   source: WallboardSlideSource;
   /** Set for source "view": a shared view of the wallboard's project. */
   viewId: string | null;
+  /** Set for source "work_center". */
+  workCenterId?: string;
   /** How long the slide stays on screen before the next one. */
   dwellSeconds: number;
 };

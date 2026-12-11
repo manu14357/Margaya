@@ -11,15 +11,26 @@ import {
 // The Inventory app's realtime hint: STOCK_CHANGED with ids only, never
 // quantities, to members whose role grants stock:read. Documents, counts,
 // locations and settings that change without moving stock publish
-// INVENTORY_CHANGED_EVENT, which sends the same hint without ids.
+// INVENTORY_CHANGED_EVENT, which sends the same hint without ids. People who
+// only count or only move stock have the Counts tab and the Scan page open:
+// they always get the hint without ids.
 
 async function sendHint(
   workspaceId: string,
   ids: { itemIds?: string[]; binIds?: string[] },
 ) {
   const hint = { type: "STOCK_CHANGED", workspaceId, ...ids };
-  for (const userId of await memberIdsWith(workspaceId, { stock: ["read"] })) {
-    broadcastToUser(userId, hint);
+  const readers = new Set(
+    await memberIdsWith(workspaceId, { stock: ["read"] }),
+  );
+  for (const userId of readers) broadcastToUser(userId, hint);
+  const floor = new Set([
+    ...(await memberIdsWith(workspaceId, { stock: ["count"] })),
+    ...(await memberIdsWith(workspaceId, { stock: ["move"] })),
+  ]);
+  for (const userId of floor) {
+    if (readers.has(userId)) continue;
+    broadcastToUser(userId, { type: "STOCK_CHANGED", workspaceId });
   }
 }
 

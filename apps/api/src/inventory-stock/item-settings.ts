@@ -201,7 +201,7 @@ export async function carryPlanning(workspaceId: string, itemId: string) {
         eq(itemTable.id, itemId),
         eq(itemTable.workspaceId, workspaceId),
         eq(itemTable.isCurrentRevision, true),
-        eq(itemTable.tracking, "quantity"),
+        ne(itemTable.tracking, "none"),
       ),
     )
     .limit(1);

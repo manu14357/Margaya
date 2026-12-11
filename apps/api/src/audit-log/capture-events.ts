@@ -7,6 +7,8 @@ import {
   BOARD_LIFECYCLE_EVENTS,
   boardLifecycleActions,
 } from "../whiteboard/activity-map";
+import { WORK_INSTRUCTION_AUDIT_EVENTS } from "../work-instruction/audit";
+import { WORK_ORDER_AUDIT_EVENTS } from "../work-order/audit";
 import type { AuditAction } from "./actions";
 import { type AuditRequestStore, auditContext } from "./context";
 import { type AuditInput, recordAudit, trackAudit } from "./record";
@@ -255,6 +257,9 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
   ),
   // Maintenance orders (maintenance/audit.ts).
   ...MAINTENANCE_AUDIT_EVENTS,
+  // Work instructions (work-instruction/audit.ts).
+  ...WORK_INSTRUCTION_AUDIT_EVENTS,
+  ...WORK_ORDER_AUDIT_EVENTS,
   "workspace.created": async (data) => {
     const workspaceId = str(data.workspaceId);
     if (!workspaceId) return null;

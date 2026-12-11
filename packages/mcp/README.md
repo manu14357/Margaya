@@ -159,6 +159,9 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Stock levels (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations` (needs the Inventory app on; never returns costs)
 - Stock documents (read only): `list_stock_documents`, `get_stock_document` (receipts, shipments, transfers and adjustments; needs the Inventory app on; never returns costs)
 - Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices, and no tool releases or sends an order)
+- Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; never returns costs)
+- Batches and serial numbers (read only): `search_lots`, `get_lot`, `trace_lot` (what a lot was made from and who got it; needs the Lots app on)
+- Work instructions (read only): `get_work_instruction` (needs the Production app on)
 - Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`
 

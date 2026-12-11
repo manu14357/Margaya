@@ -3,6 +3,11 @@ import { type LedgerChange, publishLedgerChange } from "../costing/ledger";
 import { syncTimeEntryCost } from "../costing/time-cost";
 import db from "../database";
 import { timeEntryTable } from "../database/schema";
+import {
+  lockOrdersOfTime,
+  runAfterCommit,
+  settleOperationTime,
+} from "../production-floor/timers";
 import { closingValues } from "./timer";
 
 /**
@@ -19,7 +24,15 @@ export async function stopTaskTimers(
 ): Promise<number> {
   if (taskIds.length === 0) return 0;
   const changes: (LedgerChange | null)[] = [];
+  const afterCommit: (() => unknown)[] = [];
   const stopped = await db.transaction(async (tx) => {
+    await lockOrdersOfTime(
+      tx,
+      and(
+        inArray(timeEntryTable.taskId, [...taskIds]),
+        isNull(timeEntryTable.endTime),
+      ),
+    );
     const running = await tx
       .select({ id: timeEntryTable.id, startTime: timeEntryTable.startTime })
       .from(timeEntryTable)
@@ -40,8 +53,13 @@ export async function stopTaskTimers(
         await syncTimeEntryCost(tx, entry.id, actorId, { onLocked: "skip" }),
       );
     }
+    await settleOperationTime(
+      { tx, afterCommit: (step) => void afterCommit.push(step) },
+      { entryIds: running.map(({ id }) => id), userId: actorId },
+    );
     return running.length;
   });
   for (const change of changes) await publishLedgerChange(change, actorId);
+  await runAfterCommit(afterCommit);
   return stopped;
 }

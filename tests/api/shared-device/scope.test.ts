@@ -128,6 +128,7 @@ describe("what a shared device may call", () => {
       ["GET", "/api/inventory/w1/counts/c1/lines"],
       ["POST", "/api/inventory/w1/counts/c1/entries"],
       ["POST", "/api/inventory/w1/moves"],
+      ["GET", "/api/lots/w1/items/i1/lots"],
     ]) {
       expect(allowed(method, path), `${method} ${path}`).toBe(true);
       const elsewhere = path.replace("/w1/", "/w2/");
@@ -135,6 +136,9 @@ describe("what a shared device may call", () => {
     }
     for (const [method, path] of [
       // Counts: planning, finishing, posting, editing, files.
+      ["GET", "/api/lots/w2/items/i1/lots"],
+      ["GET", "/api/lots/w1/items/i1/settings"],
+      ["GET", "/api/lots/w1/settings"],
       ["POST", "/api/inventory/w1/counts"],
       ["PATCH", "/api/inventory/w1/counts/c1"],
       ["DELETE", "/api/inventory/w1/counts/c1"],
@@ -180,6 +184,125 @@ describe("what a shared device may call", () => {
     expect(SHARED_DEVICE_PERMISSIONS.stock).not.toContain("adjust");
     expect(SHARED_DEVICE_PERMISSIONS.purchasing).toBeUndefined();
     expect(SHARED_DEVICE_PERMISSIONS.supplier).toBeUndefined();
+  });
+
+  it("works at an operation, and plans nothing", () => {
+    const floor = "/api/production/w1/floor";
+    const order = "/api/production/w1/orders/o1";
+    const guide = "/api/work-instructions/w1";
+    for (const [method, path] of [
+      ["GET", `${floor}/queue`],
+      ["GET", `${floor}/mine`],
+      ["GET", `${floor}/work-centers`],
+      ["GET", `${floor}/scan`],
+      ["GET", `${floor}/units/l1`],
+      ["GET", `${floor}/operations/op1`],
+      ["POST", `${floor}/operations/op1/start`],
+      ["POST", `${floor}/operations/op1/pause`],
+      ["POST", `${floor}/operations/op1/reports`],
+      ["POST", `${floor}/operations/op1/reports/r1/reverse`],
+      ["POST", `${floor}/operations/op1/steps/s1/answers`],
+      ["POST", `${floor}/operations/op1/finish`],
+      ["POST", `${floor}/end-shift`],
+      ["GET", `${order}/materials`],
+      ["GET", `${order}/materials/scan`],
+      ["POST", `${order}/materials/issue`],
+      ["POST", `${order}/materials/return`],
+      ["GET", `${guide}/operations/op1`],
+      ["POST", `${guide}/operations/op1/runs`],
+      ["GET", `${guide}/tasks/t1`],
+      ["POST", `${guide}/tasks/t1/runs`],
+      ["GET", `${guide}/runs/r1`],
+      ["POST", `${guide}/runs/r1/steps/s1`],
+      ["POST", `${guide}/runs/r1/finish`],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(true);
+      const elsewhere = path.replace("/w1/", "/w2/");
+      expect(allowed(method, elsewhere), `${method} ${elsewhere}`).toBe(false);
+    }
+    for (const [method, path] of [
+      // Planning, opening finished work again, and every other verb.
+      ["PATCH", `${floor}/operations/op1/dispatch`],
+      ["POST", `${floor}/operations/op1/reopen`],
+      ["POST", `${floor}/queue`],
+      ["DELETE", `${floor}/operations/op1`],
+      ["PUT", `${floor}/operations/op1/start`],
+      ["PATCH", "/api/production/w1/operations/op1"],
+      ["POST", "/api/production/w1/operations/op1/send-back"],
+      ["DELETE", "/api/production/w1/operations/op1"],
+      // Orders: none of their own pages, statuses or figures.
+      ["GET", "/api/production/w1/orders"],
+      ["POST", "/api/production/w1/orders"],
+      ["GET", order],
+      ["PATCH", order],
+      ["DELETE", order],
+      ["POST", `${order}/release`],
+      ["POST", `${order}/pause`],
+      ["POST", `${order}/complete`],
+      ["POST", `${order}/close`],
+      ["POST", `${order}/cancel`],
+      ["GET", `${order}/costs`],
+      ["GET", `${order}/output`],
+      ["POST", `${order}/output/receive`],
+      ["POST", `${order}/materials`],
+      ["POST", `${order}/materials/picking-list`],
+      ["PATCH", `${order}/materials/m1`],
+      ["DELETE", `${order}/materials/m1`],
+      ["GET", "/api/production/w1/settings"],
+      ["PUT", "/api/production/w1/settings"],
+      ["POST", "/api/production/w1/reasons"],
+      ["GET", "/api/production/w1/demand"],
+      // Instructions are followed here, not written.
+      ["GET", guide],
+      ["POST", guide],
+      ["GET", `${guide}/i1`],
+      ["DELETE", `${guide}/runs/r1`],
+      ["PUT", `${guide}/tasks/t1`],
+      ["POST", `${guide}/i1/versions/v1/publish`],
+      // Lots: holds, splits and recalls are a supervisor's.
+      ["GET", "/api/lots/w1/lots"],
+      ["POST", "/api/lots/w1/lots/l1/hold"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+    expect(SHARED_DEVICE_PERMISSIONS.work_order).toEqual(["read", "report"]);
+    expect(SHARED_DEVICE_PERMISSIONS.work_instruction).toEqual(["read", "run"]);
+    expect(SHARED_DEVICE_PERMISSIONS.cost).toBeUndefined();
+    expect(SHARED_DEVICE_PERMISSIONS.lot).toBeUndefined();
+  });
+
+  it("opens the floor's files and notes and adds to them, nothing more", () => {
+    const records = "/api/workspace/w1/records";
+    for (const [method, path] of [
+      ["GET", `${records}/work_order/o1/files`],
+      ["GET", `${records}/work_order_operation/op1/files`],
+      ["POST", `${records}/work_order_operation/op1/files/upload`],
+      ["POST", `${records}/work_order_operation/op1/files`],
+      ["POST", `${records}/work_instruction_run/r1/files/upload`],
+      ["POST", `${records}/work_instruction_run/r1/files`],
+      ["GET", "/api/workspace/w1/record-files/f1"],
+      ["GET", `${records}/work_order_operation/op1/comments`],
+      ["POST", `${records}/work_order_operation/op1/comments`],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(true);
+      const elsewhere = path.replace("/w1/", "/w2/");
+      expect(allowed(method, elsewhere), `${method} ${elsewhere}`).toBe(false);
+    }
+    for (const [method, path] of [
+      ["POST", `${records}/work_order/o1/files/upload`],
+      ["POST", `${records}/work_order/o1/files`],
+      ["PATCH", `${records}/work_order_operation/op1/files/f1`],
+      ["DELETE", `${records}/work_order_operation/op1/files/f1`],
+      ["GET", `${records}/item/i1/files`],
+      ["POST", `${records}/item/i1/files/upload`],
+      ["GET", `${records}/work_order/o1/history`],
+      ["GET", `${records}/work_order/o1/comments`],
+      ["PATCH", `${records}/work_order_operation/op1/comments/c1`],
+      ["POST", `${records}/item/i1/comments`],
+      ["DELETE", "/api/workspace/w1/record-files/f1"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
   });
 
   it("works with a task's approvals, but leaves reopening and settings alone", () => {
@@ -454,6 +577,17 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(
       read("/api/maintenance/workspace/w1/orders", undefined, "POST"),
     ).toBe(false);
+  });
+
+  it("reads the floor of its projects and ends a shift", () => {
+    const floor = "/api/production/w1/floor";
+    for (const path of ["queue", "mine", "work-centers", "scan", "units/l1"]) {
+      expect(read(`${floor}/${path}`), path).toBe(true);
+    }
+    expect(read(`${floor}/end-shift`, undefined, "POST")).toBe(true);
+    expect(read(`${floor}/queue`, undefined, "POST")).toBe(false);
+    // Orders name their project; without one the read fails closed.
+    expect(read("/api/production/w1/orders")).toBe(false);
   });
 
   it("has no stock at all: stock belongs to no project", () => {

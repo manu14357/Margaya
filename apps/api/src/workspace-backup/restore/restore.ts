@@ -443,6 +443,11 @@ function transformRow(
     const key = property(entry.authorName.name);
     if (values[key] == null) values[key] = author.slice(0, MAX_AUTHOR_NAME);
   }
+  for (const [name, source] of Object.entries(entry.repeats ?? {})) {
+    if (shape.byName.has(name)) {
+      values[property(name)] = values[property(source)] ?? "";
+    }
+  }
   for (const [name, value] of Object.entries(entry.reset ?? {})) {
     if (shape.byName.has(name)) values[property(name)] = value;
   }

@@ -29,6 +29,7 @@ async function scene() {
         unitCost,
         currency,
         sourceId: "order-1",
+        stocked: null,
       }),
     );
   const cost = async () => (await s.ok(s.owner, "GET", path)).cost;

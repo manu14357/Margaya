@@ -6,6 +6,7 @@ import {
   inventoryCountLineTable,
   inventoryLocationTable,
   itemTable,
+  lotTable,
   registerItemTable,
 } from "../database/schema";
 import {
@@ -16,6 +17,7 @@ import {
 import { notStockedProblem } from "../inventory/ledger";
 import { recordEvent } from "../inventory/platform";
 import { STOCK_COUNT_RECORD_TYPE } from "../inventory/types";
+import { isTracked } from "../lot/service";
 import {
   type ImportColumn,
   parseImportTable,
@@ -41,7 +43,16 @@ import { COUNT_NOT_OPEN, MAX_IMPORT_ROWS } from "./types";
 // count's file says nothing a counter shouldn't know. The import never reads
 // them back.
 
-const COLUMNS = ["bin", "item", "revision", "name", "unit", "counted", "note"];
+const COLUMNS = [
+  "bin",
+  "item",
+  "revision",
+  "name",
+  "lot",
+  "unit",
+  "counted",
+  "note",
+];
 const EXPECTED_COLUMNS = ["expected", "difference"];
 
 export async function exportCount(
@@ -59,6 +70,7 @@ export async function exportCount(
       line.item.number,
       line.item.revision,
       line.item.name,
+      line.lot?.number ?? "",
       line.item.unit,
       line.countedQuantity,
       line.note,
@@ -77,16 +89,19 @@ export async function exportCount(
   return { csv, fileName: `${count.number}.csv` };
 }
 
-type Key = "bin" | "item" | "revision" | "counted" | "note";
+type Key = "bin" | "item" | "revision" | "lot" | "counted" | "note";
 type ImportRow = {
   itemId: string;
   binId: string | null;
+  lotId: string | null;
   quantity: string;
   /** Undefined when the file has no note column: notes stay. */
   note: string | null | undefined;
 };
 
 const key = (itemId: string, binKey: string) => `${itemId}|${binKey}`;
+const lineKey = (itemId: string, binKey: string, lotKey: string) =>
+  `${itemId}|${binKey}|${lotKey}`;
 const ROWS = 1_000;
 
 type ImportContext = {
@@ -95,6 +110,8 @@ type ImportContext = {
   items: Map<string, StockItem[]>;
   current: Set<string>;
   lines: Map<string, { countedQuantity: string | null; note: string | null }>;
+  /** Lots the file names, by `item|number` in lower case. */
+  lots: Map<string, string>;
   /** Items the count lists in a bin: they settle which revision is meant. */
   listed: Set<string>;
   scopeBins: Set<string> | null;
@@ -120,6 +137,7 @@ async function loadAll(
 async function importContext(
   count: CountRow,
   csvNumbers: readonly string[],
+  csvLots: readonly string[],
 ): Promise<ImportContext> {
   const [bins, lines] = await Promise.all([
     db
@@ -137,6 +155,7 @@ async function importContext(
       .select({
         itemId: inventoryCountLineTable.itemId,
         binKey: inventoryCountLineTable.binKey,
+        lotKey: inventoryCountLineTable.lotKey,
         countedQuantity: inventoryCountLineTable.countedQuantity,
         note: inventoryCountLineTable.note,
       })
@@ -165,6 +184,25 @@ async function importContext(
     count.workspaceId,
     found.map((row) => row.id),
   );
+  const lots = new Map<string, string>();
+  for (let at = 0; at < csvLots.length; at += ROWS) {
+    const rows = await db
+      .select({
+        id: lotTable.id,
+        itemId: lotTable.itemId,
+        number: lotTable.number,
+      })
+      .from(lotTable)
+      .where(
+        and(
+          eq(lotTable.workspaceId, count.workspaceId),
+          inArray(sql`lower(${lotTable.number})`, csvLots.slice(at, at + ROWS)),
+        ),
+      );
+    for (const lot of rows) {
+      lots.set(`${lot.itemId}|${lot.number.toLowerCase()}`, lot.id);
+    }
+  }
   const items = new Map<string, StockItem[]>();
   for (const item of loaded.values()) {
     const number = item.number.toLowerCase();
@@ -175,8 +213,12 @@ async function importContext(
     items,
     current: new Set(found.filter((row) => row.current).map((row) => row.id)),
     lines: new Map(
-      lines.map((line) => [key(line.itemId, line.binKey), line] as const),
+      lines.map(
+        (line) =>
+          [lineKey(line.itemId, line.binKey, line.lotKey), line] as const,
+      ),
     ),
+    lots,
     listed: new Set(lines.map((line) => key(line.itemId, line.binKey))),
     scopeBins: await scopeBinIds(db, count.workspaceId, count.scope),
   };
@@ -219,6 +261,10 @@ const IMPORT_COLUMNS: readonly ImportColumn<Key>[] = [
   { key: "bin", aliases: ["location", "bin_code"] },
   { key: "item", aliases: ["item_number", "number", "part"], required: true },
   { key: "revision", aliases: ["rev"] },
+  {
+    key: "lot",
+    aliases: ["lot_number", "batch", "batch_number", "serial", "serial_number"],
+  },
   { key: "counted", aliases: ["quantity", "count"], required: true },
   { key: "note", aliases: ["notes", "comment"] },
 ];
@@ -258,17 +304,20 @@ export async function importCount(input: {
     columns: IMPORT_COLUMNS,
     maxRows: MAX_IMPORT_ROWS,
     rowKey: (cells) =>
-      [cells.bin, cells.item, cells.revision]
+      [cells.bin, cells.item, cells.revision, cells.lot]
         .map((cell) => cell.trim())
         .join("|"),
-    prepare: () =>
-      importContext(count, [
-        ...new Set(
-          parseImportTable(input.csv, IMPORT_COLUMNS, MAX_IMPORT_ROWS).rows.map(
-            ({ cells }) => cells.item.toLowerCase(),
-          ),
-        ),
-      ]),
+    prepare: () => {
+      const { rows } = parseImportTable(
+        input.csv,
+        IMPORT_COLUMNS,
+        MAX_IMPORT_ROWS,
+      );
+      const named = (column: Key) => [
+        ...new Set(rows.map(({ cells }) => cells[column].trim().toLowerCase())),
+      ];
+      return importContext(count, named("item"), named("lot").filter(Boolean));
+    },
     check: (cells, context, present) => {
       const problems: { column: string | null; message: string }[] = [];
       const binId = cells.bin
@@ -317,9 +366,33 @@ export async function importCount(input: {
       if (problems.length > 0 || typeof item === "string") {
         return { ok: false, problems };
       }
-      const line = context.lines.get(key(item.id, binId ?? ""));
+      const lotId = cells.lot
+        ? (context.lots.get(`${item.id}|${cells.lot.toLowerCase()}`) ?? null)
+        : null;
+      // An empty result needs no lot: nothing is written for the row.
+      const lotProblem = !isTracked(item)
+        ? cells.lot && "This item is not tracked by batch or serial number"
+        : !cells.lot
+          ? counted && "Name the batch or serial number that was counted"
+          : !lotId &&
+            "This item has no such lot. Add it while counting on the Scan page";
+      if (lotProblem) {
+        return {
+          ok: false,
+          problems: [{ column: "lot", message: lotProblem }],
+        };
+      }
+      const line = context.lines.get(
+        lineKey(item.id, binId ?? "", lotId ?? ""),
+      );
       const note = present.has("note") ? cells.note || null : undefined;
-      const value: ImportRow = { itemId: item.id, binId, quantity, note };
+      const value: ImportRow = {
+        itemId: item.id,
+        binId,
+        lotId,
+        quantity,
+        note,
+      };
       if (!counted) return { ok: true, action: "skip", value };
       if (!line) {
         const refusal =
@@ -345,11 +418,10 @@ export async function importCount(input: {
         let created = 0;
         let updated = 0;
         // One order for everyone who takes these locks.
+        const orderOf = ({ itemId, binId, lotId }: ImportRow) =>
+          lineKey(itemId, binId ?? "", lotId ?? "");
         const ordered = [...rows].sort((a, b) =>
-          key(a.value.itemId, a.value.binId ?? "") <
-          key(b.value.itemId, b.value.binId ?? "")
-            ? -1
-            : 1,
+          orderOf(a.value) < orderOf(b.value) ? -1 : 1,
         );
         for (const { value, line: fileRow } of ordered) {
           const item = items.get(value.itemId);
@@ -359,6 +431,7 @@ export async function importCount(input: {
             });
           }
           const binKey = value.binId ?? "";
+          const lotKey = value.lotId ?? "";
           const [known] = await tx
             .select({ id: inventoryCountLineTable.id })
             .from(inventoryCountLineTable)
@@ -367,13 +440,20 @@ export async function importCount(input: {
                 eq(inventoryCountLineTable.countId, countId),
                 eq(inventoryCountLineTable.itemId, value.itemId),
                 eq(inventoryCountLineTable.binKey, binKey),
+                eq(inventoryCountLineTable.lotKey, lotKey),
               ),
             )
             .for("update");
           let lineId = known?.id;
           if (!lineId) {
             try {
-              const found = await addFoundLine(tx, locked, item, value.binId);
+              const found = await addFoundLine(
+                tx,
+                locked,
+                item,
+                value.binId,
+                value.lotId,
+              );
               lineId = found.line.id;
             } catch (error) {
               if (!(error instanceof HTTPException)) throw error;
@@ -391,7 +471,12 @@ export async function importCount(input: {
               countedQuantity: value.quantity,
               expectedQuantity: await expectedAt(
                 tx,
-                { itemId: value.itemId, siteId: locked.siteId, binKey },
+                {
+                  itemId: value.itemId,
+                  siteId: locked.siteId,
+                  binKey,
+                  lotKey,
+                },
                 countedAt,
               ),
               countedBy: input.userId,

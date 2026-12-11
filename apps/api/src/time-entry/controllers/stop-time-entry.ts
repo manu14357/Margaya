@@ -4,6 +4,11 @@ import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
 import { syncTimeEntryCost } from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
+import {
+  lockOrdersOfTime,
+  runAfterCommit,
+  settleOperationTime,
+} from "../../production-floor/timers";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 import { closingValues } from "../timer";
 
@@ -39,7 +44,11 @@ async function stopTimeEntry({
   // Priced in the same transaction; a locked day never refuses a stop, the
   // time is then kept unpriced.
   let change: LedgerChange | null = null;
+  const afterCommit: (() => unknown)[] = [];
   const stopped = await db.transaction(async (tx) => {
+    if (entry.operationId) {
+      await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
+    }
     const [closed] = await tx
       .update(timeEntryTable)
       .set(closingValues(entry.startTime, new Date()))
@@ -51,10 +60,15 @@ async function stopTimeEntry({
       change = await syncTimeEntryCost(tx, timeEntryId, userId, {
         onLocked: "skip",
       });
+      await settleOperationTime(
+        { tx, afterCommit: (step) => void afterCommit.push(step) },
+        { entryIds: [timeEntryId], userId },
+      );
     }
     return closed;
   });
   await publishLedgerChange(change, userId);
+  await runAfterCommit(afterCommit);
   if (stopped) return stopped;
 
   // Stopped by another request between the read and the write.

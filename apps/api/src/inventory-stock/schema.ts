@@ -115,6 +115,7 @@ const movementFilters = {
   binId: id.optional().openapi({
     description: "This bin and every place inside it.",
   }),
+  lotId: id.optional(),
   kind: z.enum(MOVEMENT_KINDS).optional(),
   from: day.optional().openapi({ description: "First posting date." }),
   to: day.optional().openapi({ description: "Last posting date." }),

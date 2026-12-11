@@ -10,6 +10,7 @@ import {
   deleteBoardAssetObjects,
   projectBoardAssetKeys,
 } from "../whiteboard/assets";
+import { assertProjectFreeOfOrders } from "../work-order/task-guard";
 import { restoreBatch } from "./task-trash";
 
 // Project trash (C7). Deleting a project stamps it and every live task in it
@@ -37,6 +38,7 @@ export async function trashProject(
 ) {
   const now = new Date();
   const result = await db.transaction(async (tx) => {
+    await assertProjectFreeOfOrders(tx, projectId);
     const [project] = await tx
       .update(projectTable)
       .set({ deletedAt: now, deletedBy: userId })

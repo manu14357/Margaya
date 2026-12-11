@@ -168,6 +168,7 @@ describe("changing an item's unit or tracking", () => {
   const item = { id: "i1", number: "P-1", revision: "B" };
   const unused = {
     moved: false,
+    numbered: false,
     open: false,
     documented: false,
     ordered: false,

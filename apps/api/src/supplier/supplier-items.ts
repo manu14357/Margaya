@@ -259,9 +259,9 @@ export type SupplierItemInput = {
 };
 
 type NumberLimits = { digits: number; decimals: number; zero?: boolean };
-const QUANTITY: NumberLimits = { digits: 12, decimals: 6 };
-const FACTOR: NumberLimits = { digits: 12, decimals: 12 };
-const PRICE: NumberLimits = { digits: 12, decimals: 6, zero: true };
+export const QUANTITY: NumberLimits = { digits: 12, decimals: 6 };
+export const FACTOR: NumberLimits = { digits: 12, decimals: 12 };
+export const PRICE: NumberLimits = { digits: 12, decimals: 6, zero: true };
 
 /** A typed number that fits its column, or 400 naming the field. */
 export function cleanNumber(
@@ -366,7 +366,7 @@ function cleanFields(input: SupplierItemInput) {
 }
 
 /** Two suppliers were made the preferred one at the same moment. */
-function rethrowPreferred(error: unknown): never {
+export function rethrowPreferred(error: unknown): never {
   if (isUniqueViolation(error, "supplier_item_preferred_unique")) {
     throw new HTTPException(409, {
       message:
@@ -608,7 +608,7 @@ export type PriceInput = {
   validFrom?: string | null;
 };
 
-const priceKey = (price: { currency: string; minQuantity: string }) =>
+export const priceKey = (price: { currency: string; minQuantity: string }) =>
   `${price.currency}:${plain(roundDecimal(price.minQuantity))}`;
 
 function cleanPrices(input: PriceInput[]) {
@@ -719,7 +719,8 @@ const ITEM_COLUMNS = [
 const PRICE_COLUMNS = ["from_quantity", "unit_price", "currency", "valid_from"];
 
 /**
- * One supplier's items as CSV, one line per price break. Without the right
+ * One supplier's items as CSV, one line per price break, in the columns that
+ * supplier-item-csv.ts imports. Without the right
  * to see prices the price columns are left out, not emptied, so the file
  * can't be mistaken for a price list.
  */

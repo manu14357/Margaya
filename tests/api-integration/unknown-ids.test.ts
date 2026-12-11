@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
+import { availableApps } from "../../packages/apps/src";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -110,6 +111,15 @@ describe("API integration: unknown, trashed and hidden ids", () => {
     owner = scene.user;
     member = await addWorkspaceMember(scene.workspace.id, "member");
     const workspaceId = scene.workspace.id;
+    // A module that is off answers 403 whatever the id is.
+    await db.insert(schema.workspaceAppTable).values(
+      availableApps().map(({ key }) => ({
+        workspaceId,
+        appKey: key,
+        enabled: true,
+        enabledBy: owner.id,
+      })),
+    );
     live = { workspaceId, ...(await projectWithWork(workspaceId, owner.id)) };
 
     // A trashed task and page in the live project; the rest lives in a

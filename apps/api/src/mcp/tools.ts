@@ -9,6 +9,7 @@ import {
   TASK_QUERY_MODES,
 } from "../task-query/schema";
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
+import { registerLotTools } from "./lot-tools";
 import { mcpToolOutputSchema, structuredOf } from "./output";
 import { registerPlanningTools } from "./planning-tools";
 import { registerPurchasingTools } from "./purchasing-tools";
@@ -17,6 +18,8 @@ import {
   clientSupportsTasks,
   createTaskResult,
 } from "./tasks";
+import { registerWorkInstructionTools } from "./work-instruction-tools";
+import { registerWorkOrderTools } from "./work-order-tools";
 
 type McpToolResult = {
   content: Array<{ type: "text"; text: string }>;
@@ -2064,4 +2067,13 @@ export function registerMcpTools(
 
   // Purchase orders: the same file as the package's.
   registerPurchasingTools({ register: registerTool, client, run });
+
+  // Batches and serial numbers: the same file as the package's.
+  registerLotTools({ register: registerTool, client, run });
+
+  // Work instructions: the same file as the package's.
+  registerWorkInstructionTools({ register: registerTool, client, run });
+
+  // Work orders: the same file as the package's.
+  registerWorkOrderTools({ register: registerTool, client, run });
 }

@@ -1,5 +1,15 @@
 import { addDecimal } from "@margaya/apps";
-import { and, asc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  ilike,
+  inArray,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import db from "../database";
 import {
   inventoryBalanceTable,
@@ -17,13 +27,13 @@ import { MAX_OPTIONS } from "./types";
 // the labels of ids a form already holds.
 
 /**
- * An item that can be in stock: kept by quantity, active and current. An
+ * An item that can be in stock: kept in stock, active and current. An
  * older revision shows while it still has stock, so what is left of it can
  * be moved, shipped or scrapped.
  */
 export function stockableItem(): SQL {
   return and(
-    eq(itemTable.tracking, "quantity"),
+    ne(itemTable.tracking, "none"),
     or(
       and(eq(itemTable.isCurrentRevision, true), eq(itemTable.active, true)),
       sql`exists (select 1 from ${inventoryBalanceTable} where ${inventoryBalanceTable.itemId} = ${itemTable.id} and ${inventoryBalanceTable.onHand} <> 0)`,
@@ -54,6 +64,7 @@ export async function itemOptions(input: {
       number: itemTable.number,
       revision: itemTable.revision,
       name: itemTable.name,
+      tracking: itemTable.tracking,
       unitId: unitTable.id,
       unitCode: unitTable.code,
       unitDecimals: unitTable.decimals,
@@ -94,6 +105,7 @@ export async function itemOptions(input: {
       number: row.number,
       revision: row.revision,
       name: row.name,
+      tracking: row.tracking,
       unit: {
         id: row.unitId,
         code: row.unitCode,
@@ -117,7 +129,7 @@ export async function binOptions(input: {
   ids?: string[];
 }) {
   const held = sql<string | null>`(
-    select on_hand from inventory_balance
+    select sum(on_hand) from inventory_balance
     where item_id = ${input.itemId ?? ""}
       and site_id = ${inventoryLocationTable.siteId}
       and bin_key = ${inventoryLocationTable.registerItemId}

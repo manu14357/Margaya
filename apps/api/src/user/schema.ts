@@ -59,6 +59,8 @@ export const SIDEBAR_RAIL_ITEMS = [
   "items",
   "inventory",
   "purchasing",
+  "lots",
+  "production",
 ] as const;
 
 /** Sections of the Projects panel a user may reorder or hide. */

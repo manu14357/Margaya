@@ -20,6 +20,7 @@ export const DOCUMENT_SEQUENCE_KEYS = {
   shipment: "inventory_shipment",
   transfer: "inventory_transfer",
   adjustment: "inventory_adjustment",
+  issue: "inventory_issue",
 } as const satisfies Record<InventoryDocumentKind, string>;
 export const COUNT_SEQUENCE_KEY = "inventory_count" as const;
 export const KANBAN_SEQUENCE_KEY = "inventory_kanban" as const;

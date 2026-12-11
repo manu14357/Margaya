@@ -12,7 +12,7 @@ import {
   workspaceRoleTable,
   workspaceUserTable,
 } from "../database/schema";
-import { roleStatements } from "../utils/role-ceiling";
+import { roleStatements, splitRoles } from "../utils/role-ceiling";
 
 // "Who can do X": the members whose workspace role grants one permission,
 // by the same rule every request is checked with (the workspace's stored
@@ -48,6 +48,10 @@ export function sortRoles(roles: readonly string[]): string[] {
   );
 }
 
+/** Each role a member holds; a guest is a guest, whatever else is stored. */
+const rolesOf = (role: string) =>
+  isGuestRole(role) ? [GUEST_ROLE] : [...new Set(splitRoles(role))];
+
 export async function whoCan(input: {
   workspaceId: string;
   permission: string;
@@ -80,7 +84,7 @@ export async function whoCan(input: {
     ...DEFAULT_ROLE_NAMES,
     GUEST_ROLE,
     ...customRoles.map((row) => row.role),
-    ...members.map((member) => member.role),
+    ...members.flatMap((member) => rolesOf(member.role)),
   ]);
   const grants = new Map<string, boolean>();
   for (const role of names) {
@@ -90,9 +94,13 @@ export async function whoCan(input: {
 
   const counts = new Map<string, number>();
   for (const member of members) {
-    counts.set(member.role, (counts.get(member.role) ?? 0) + 1);
+    for (const role of rolesOf(member.role)) {
+      counts.set(role, (counts.get(role) ?? 0) + 1);
+    }
   }
-  const holders = members.filter((member) => grants.get(member.role));
+  const holders = members.filter((member) =>
+    rolesOf(member.role).some((role) => grants.get(role)),
+  );
 
   return {
     permission: `${resource}:${action}`,

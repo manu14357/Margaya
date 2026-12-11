@@ -19,13 +19,14 @@ import {
   inventoryCountTable,
   inventoryLocationTable,
   itemTable,
+  lotTable,
   registerItemTable,
   siteTable,
   unitTable,
 } from "../database/schema";
+import { withoutStock } from "../inventory/hidden-stock";
 import { normalizeScanCode, workspacePathOf } from "../scan/resolve";
 import { escapeLikePattern } from "../search/like-pattern";
-import { assertPreflight, preflightResultSchema } from "../utils/posting";
 import type { StockViewer } from "./access";
 import { scopeBinIds } from "./scope";
 import { OPEN_COUNT_STATUSES } from "./types";
@@ -87,7 +88,7 @@ function items(where: SQL | undefined, limit: number) {
     .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .where(where)
     .orderBy(
-      desc(sql`(${itemTable.tracking} = 'quantity')`),
+      desc(sql`(${itemTable.tracking} <> 'none')`),
       desc(itemTable.isCurrentRevision),
       asc(itemTable.number),
       asc(itemTable.revision),
@@ -95,10 +96,32 @@ function items(where: SQL | undefined, limit: number) {
     .limit(limit);
 }
 type ItemRecord = Awaited<ReturnType<typeof items>>[number];
-const itemView = ({ tracking, ...item }: ItemRecord) => ({
+const itemView = (item: ItemRecord) => ({
   ...item,
-  stocked: tracking === "quantity",
+  stocked: item.tracking !== "none",
 });
+
+const lotSelection = {
+  id: lotTable.id,
+  number: lotTable.number,
+  status: lotTable.status,
+  expiresOn: lotTable.expiresOn,
+};
+
+/** Lots of any item; the same number may be on two. */
+async function lots(where: SQL | undefined) {
+  const rows = await db
+    .select({ ...lotSelection, item: itemSelection })
+    .from(lotTable)
+    .innerJoin(itemTable, eq(itemTable.id, lotTable.itemId))
+    .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+    .where(where)
+    .orderBy(asc(lotTable.number), asc(itemTable.number))
+    .limit(MAX_MATCHES);
+  return rows.map((row) => ({ ...row, item: itemView(row.item) }));
+}
+
+const FIRST_EXPIRY = sql`${lotTable.expiresOn} asc nulls last`;
 
 const inWorkspace = {
   bin: (workspaceId: string) =>
@@ -106,12 +129,16 @@ const inWorkspace = {
   item: (workspaceId: string) => eq(itemTable.workspaceId, workspaceId),
 };
 
-/** The bin or item a label's link names, or null for another page. */
-function linkTarget(path: string): { kind: "bin" | "item"; id: string } | null {
+/** The bin, item or lot a label's link names, or null for another page. */
+function linkTarget(
+  path: string,
+): { kind: "bin" | "item" | "lot"; id: string } | null {
   // A label may name a tab of the page too (?tab=); the record is the same.
   const [page = ""] = path.split("?");
   const bin = /^(?:assets|inventory\/locations)\/([^/]+)$/.exec(page);
   if (bin?.[1]) return { kind: "bin", id: bin[1] };
+  const lot = /^lots\/lot\/([^/]+)$/.exec(page);
+  if (lot?.[1]) return { kind: "lot", id: lot[1] };
   const item = /^items\/item\/([^/]+)$/.exec(page);
   return item?.[1] ? { kind: "item", id: item[1] } : null;
 }
@@ -125,7 +152,7 @@ export async function scanFloorCode(input: {
   allowedOrigins: readonly string[];
 }) {
   const { workspaceId } = input;
-  const none = { exact: false, bins: [], items: [] };
+  const none = { exact: false, bins: [], items: [], lots: [] };
   const code = normalizeScanCode(input.code);
   if (!code) return none;
   const path = workspacePathOf(code, workspaceId, input.allowedOrigins);
@@ -149,13 +176,23 @@ export async function scanFloorCode(input: {
             1,
           )
         : [];
+    const foundLots =
+      target.kind === "lot"
+        ? await lots(
+            and(
+              eq(lotTable.workspaceId, workspaceId),
+              eq(lotTable.id, target.id),
+            ),
+          )
+        : [];
     return {
-      exact: foundBins.length + foundItems.length > 0,
+      exact: foundBins.length + foundItems.length + foundLots.length > 0,
       bins: foundBins.map(binView),
       items: foundItems.map(itemView),
+      lots: foundLots,
     };
   }
-  const [exactBins, exactItems] = await Promise.all([
+  const [exactBins, exactItems, exactLots] = await Promise.all([
     bins(
       and(
         inWorkspace.bin(workspaceId),
@@ -176,16 +213,23 @@ export async function scanFloorCode(input: {
       ),
       MAX_MATCHES,
     ),
+    lots(
+      and(
+        eq(lotTable.workspaceId, workspaceId),
+        sql`lower(${lotTable.number}) = lower(${code})`,
+      ),
+    ),
   ]);
-  if (exactBins.length + exactItems.length > 0) {
+  if (exactBins.length + exactItems.length + exactLots.length > 0) {
     return {
       exact: true,
       bins: exactBins.map(binView),
       items: exactItems.map(itemView),
+      lots: exactLots,
     };
   }
   const pattern = `%${escapeLikePattern(code)}%`;
-  const [nearBins, nearItems] = await Promise.all([
+  const [nearBins, nearItems, nearLots] = await Promise.all([
     bins(
       and(
         inWorkspace.bin(workspaceId),
@@ -200,28 +244,35 @@ export async function scanFloorCode(input: {
     items(
       and(
         inWorkspace.item(workspaceId),
-        eq(itemTable.tracking, "quantity"),
+        ne(itemTable.tracking, "none"),
         or(eq(itemTable.isCurrentRevision, true), heldSomewhere),
         or(ilike(itemTable.number, pattern), ilike(itemTable.name, pattern)),
       ),
       MAX_MATCHES,
+    ),
+    lots(
+      and(
+        eq(lotTable.workspaceId, workspaceId),
+        ilike(lotTable.number, pattern),
+      ),
     ),
   ]);
   return {
     exact: false,
     bins: nearBins.map(binView),
     items: nearItems.map(itemView),
+    lots: nearLots,
   };
 }
 
-const placeKey = (itemId: string, siteId: string, binKey: string) =>
+export const placeKey = (itemId: string, siteId: string, binKey: string) =>
   `${itemId}|${siteId}|${binKey}`;
 
 /**
  * Tells which places to keep quiet about: those on the list of an open blind
  * count, and any other place inside its area (stock that arrived since).
  */
-async function hiddenPlaces(
+export async function hiddenPlaces(
   workspaceId: string,
   viewer: StockViewer,
   places: readonly {
@@ -296,16 +347,11 @@ async function hiddenPlaces(
   return hidden;
 }
 
-/** Refusals that say how much a place holds. */
-const QUANTITY_PROBLEMS: Record<string, { value: string; text: string }> = {
-  negative_stock: { value: "onHand", text: "not enough stock there." },
-  inspection_hold: { value: "held", text: "some of it waits for inspection." },
-};
-
 /**
  * A move the checks refused, worded for someone who may not know the number:
- * asking to move too much out of a bin under a blind count would otherwise
- * answer with what the bin holds.
+ * asking to move too much out of a bin would otherwise answer with what the
+ * bin holds to people without stock:read, and to anyone while a blind count
+ * covers it.
  */
 export async function refusedMove(
   workspaceId: string,
@@ -313,50 +359,24 @@ export async function refusedMove(
   move: { itemId: string; siteId: string; fromBinId: string | null },
   error: unknown,
 ): Promise<unknown> {
-  if (!(error instanceof HTTPException) || !error.res || viewer.adjust) {
-    return error;
+  if (viewer.read && viewer.adjust) return error;
+  const refusal = await withoutStock(error);
+  if (!refusal) return error;
+  if (viewer.read) {
+    const [item] = await db
+      .select({ categoryId: itemTable.categoryId })
+      .from(itemTable)
+      .where(and(inWorkspace.item(workspaceId), eq(itemTable.id, move.itemId)));
+    const place = {
+      itemId: move.itemId,
+      categoryId: item?.categoryId ?? null,
+      siteId: move.siteId,
+      binKey: move.fromBinId ?? "",
+    };
+    const hidden = await hiddenPlaces(workspaceId, viewer, [place]);
+    if (hidden.size === 0) return error;
   }
-  const answer = preflightResultSchema.safeParse(
-    await error.res
-      .clone()
-      .json()
-      .catch(() => null),
-  );
-  if (
-    !answer.success ||
-    !answer.data.problems.some((problem) => problem.code in QUANTITY_PROBLEMS)
-  ) {
-    return error;
-  }
-  const [item] = await db
-    .select({ categoryId: itemTable.categoryId })
-    .from(itemTable)
-    .where(and(inWorkspace.item(workspaceId), eq(itemTable.id, move.itemId)));
-  const place = {
-    itemId: move.itemId,
-    categoryId: item?.categoryId ?? null,
-    siteId: move.siteId,
-    binKey: move.fromBinId ?? "",
-  };
-  const hidden = await hiddenPlaces(workspaceId, viewer, [place]);
-  if (hidden.size === 0) return error;
-  try {
-    assertPreflight(
-      answer.data.problems.map((problem) => {
-        const secret = QUANTITY_PROBLEMS[problem.code];
-        if (!secret) return problem;
-        const { item: label, bin } = problem.values ?? {};
-        return {
-          ...problem,
-          message: `${label ?? ""}${bin ? ` in ${bin}` : ""}: ${secret.text}`,
-          values: { ...problem.values, [secret.value]: null },
-        };
-      }),
-    );
-  } catch (refusal) {
-    return refusal;
-  }
-  return error;
+  return refusal;
 }
 
 export async function floorBin(
@@ -376,11 +396,13 @@ export async function floorBin(
       item: itemSelection,
       categoryId: itemTable.categoryId,
       siteId: inventoryBalanceTable.siteId,
+      lot: lotSelection,
       onHand: inventoryBalanceTable.onHand,
     })
     .from(inventoryBalanceTable)
     .innerJoin(itemTable, eq(itemTable.id, inventoryBalanceTable.itemId))
     .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+    .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
     .where(
       and(
         eq(inventoryBalanceTable.workspaceId, workspaceId),
@@ -388,7 +410,12 @@ export async function floorBin(
         ne(inventoryBalanceTable.onHand, "0"),
       ),
     )
-    .orderBy(asc(itemTable.number), asc(itemTable.revision))
+    .orderBy(
+      asc(itemTable.number),
+      asc(itemTable.revision),
+      FIRST_EXPIRY,
+      asc(lotTable.number),
+    )
     .limit(MAX_CONTENTS + 1);
   const page = rows.slice(0, MAX_CONTENTS);
   const hidden = await hiddenPlaces(
@@ -405,6 +432,7 @@ export async function floorBin(
     bin: binView(bin),
     stock: page.map((row) => ({
       item: itemView(row.item),
+      lot: row.lot,
       onHand:
         viewer.read && !hidden.has(placeKey(row.item.id, row.siteId, binId))
           ? addDecimal(row.onHand, "0")
@@ -430,6 +458,7 @@ export async function floorItem(
       siteName: siteTable.name,
       categoryId: itemTable.categoryId,
       binKey: inventoryBalanceTable.binKey,
+      lot: lotSelection,
       onHand: inventoryBalanceTable.onHand,
       bin: {
         id: registerItemTable.id,
@@ -450,6 +479,7 @@ export async function floorItem(
       inventoryLocationTable,
       eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
     )
+    .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
     .where(
       and(
         eq(inventoryBalanceTable.workspaceId, workspaceId),
@@ -457,7 +487,12 @@ export async function floorItem(
         ne(inventoryBalanceTable.onHand, "0"),
       ),
     )
-    .orderBy(asc(siteTable.name), asc(registerItemTable.code))
+    .orderBy(
+      asc(siteTable.name),
+      asc(registerItemTable.code),
+      FIRST_EXPIRY,
+      asc(lotTable.number),
+    )
     .limit(MAX_CONTENTS + 1);
   const page = rows.slice(0, MAX_CONTENTS);
   const hidden = await hiddenPlaces(
@@ -482,6 +517,7 @@ export async function floorItem(
             nettable: row.nettable ?? true,
           }
         : null,
+      lot: row.lot,
       onHand:
         viewer.read && !hidden.has(placeKey(itemId, row.siteId, row.binKey))
           ? addDecimal(row.onHand, "0")

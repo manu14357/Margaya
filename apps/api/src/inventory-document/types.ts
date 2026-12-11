@@ -16,6 +16,7 @@ export const DOCUMENT_PURPOSES = [
   "opening_stock",
   "kanban",
   "put_away",
+  "picking",
   "other",
 ] as const;
 export type DocumentPurpose = (typeof DOCUMENT_PURPOSES)[number];
@@ -29,6 +30,7 @@ export const CHOOSABLE_PURPOSES: Record<
   shipment: ["customer", "supplier_return", "sample", "other"],
   transfer: [],
   adjustment: [],
+  issue: [],
 };
 
 /** How a quick adjustment reads its quantity. */

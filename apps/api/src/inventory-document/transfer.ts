@@ -15,13 +15,27 @@ import {
   type Executor,
   loadBins,
   loadStockItems,
+  type StockItem,
   stockItemLabel,
 } from "../inventory/catalog";
 import { postStock, reverseStock } from "../inventory/ledger";
+import { isTracked, type LotQuantity } from "../lot/service";
 import { assertQuantityFitsUnit } from "../unit/service";
-import { assertTransition, type PostingProblem } from "../utils/posting";
+import {
+  assertTransition,
+  type PostingProblem,
+  type Transaction,
+} from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
-import { arrivalEntry } from "./entries";
+import { arrivalEntries } from "./entries";
+import {
+  type LineLotRow,
+  lotQuantity,
+  lotsOfPart,
+  type NewLineLot,
+  prepareLots,
+  replaceLineLots,
+} from "./line-lots";
 import {
   assertBinAt,
   type DocumentRow,
@@ -44,6 +58,7 @@ import { loadReasonKinds, postingDateProblem } from "./rules";
 import { documentMachine } from "./status";
 import {
   announce,
+  insertLines,
   type LiveRow,
   liveRows,
   setDocument,
@@ -72,6 +87,33 @@ export function arrivedByLine(
     arrived.set(line, addDecimal(arrived.get(line) ?? "0", row.quantity));
   }
   return arrived;
+}
+
+/** The lots of a line that have not arrived yet, and how much of each. */
+export function lotsInTransit(
+  document: Pick<DocumentRow, "toSiteId">,
+  line: LineRow,
+  rows: readonly LiveRow[],
+): { lotId: string; number: string; quantity: string }[] {
+  return line.lots.flatMap((lot) => {
+    const { lotId } = lot;
+    if (!lotId) return [];
+    const quantity = rows
+      .filter(
+        (row) =>
+          row.documentLineId === line.id &&
+          row.lotId === lotId &&
+          row.entryType === "move_in" &&
+          row.siteId === document.toSiteId,
+      )
+      .reduce(
+        (rest, row) => addDecimal(rest, `-${row.quantity}`),
+        lotQuantity(lot),
+      );
+    return compareDecimal(quantity, "0") > 0
+      ? [{ lotId, number: lot.lotNumber, quantity }]
+      : [];
+  });
 }
 
 /** A transfer that ended with stock sent back or written off. */
@@ -152,7 +194,8 @@ export async function inTransitQuantities(
 
 /**
  * Makes one move of a transfer inside a site, all of it or a part. What is
- * left of a part stays on the document as its own line.
+ * left of a part stays on the document as its own line. The lots picked may
+ * be others than the line planned; the rest keeps what was not taken.
  */
 export function pickLine(
   call: PostCall & {
@@ -160,6 +203,7 @@ export function pickLine(
     quantity?: string;
     fromBinId?: string | null;
     toBinId?: string | null;
+    lots?: readonly LotQuantity[];
   },
 ): Promise<DocumentRef> {
   return onDocument(
@@ -232,24 +276,26 @@ export function pickLine(
         .where(eq(inventoryDocumentLineTable.id, line.id))
         .returning();
       if (!picked) throw new Error("line update returned nothing");
+      const lots = await pickedLots(tx, line, item, quantity, call.lots);
       if (split) {
-        await tx.insert(inventoryDocumentLineTable).values({
-          workspaceId: document.workspaceId,
-          documentId: document.id,
-          itemId: line.itemId,
-          description: line.description,
-          quantity: rest,
-          fromBinId: line.fromBinId,
-          toBinId: line.toBinId,
-          sourceLineId: line.sourceLineId,
-          note: line.note,
-          position: line.position,
-        });
+        await insertLines(tx, document, [
+          {
+            itemId: line.itemId,
+            description: line.description,
+            quantity: rest,
+            fromBinId: line.fromBinId,
+            toBinId: line.toBinId,
+            sourceLineId: line.sourceLineId,
+            note: line.note,
+            position: line.position,
+            lots: lots.left,
+          },
+        ]);
       }
       const last = !split && moved.size + 1 === lines.length;
       await postLines(context, {
         document,
-        lines: [picked],
+        lines: [{ ...picked, lots: lots.picked }],
         userId: call.userId,
         postingDate:
           call.postingDate ?? (await workspaceToday(document.workspaceId, tx)),
@@ -261,6 +307,64 @@ export function pickLine(
       return refOf(document);
     },
   );
+}
+
+/** The lots a pick moves, written on its line, and those left for the rest. */
+async function pickedLots(
+  tx: Transaction,
+  line: LineRow,
+  item: StockItem | undefined,
+  quantity: string,
+  named: readonly LotQuantity[] | undefined,
+): Promise<{ picked: LineLotRow[]; left: NewLineLot[] }> {
+  if (!item || !isTracked(item)) return { picked: [], left: [] };
+  const { workspaceId } = line;
+  const planned = line.lots.flatMap((lot) =>
+    lot.lotId
+      ? [
+          {
+            lotId: lot.lotId,
+            number: lot.lotNumber,
+            quantity: lotQuantity(lot),
+          },
+        ]
+      : [],
+  );
+  const numbers = new Map(planned.map((lot) => [lot.lotId, lot.number]));
+  let taken: NewLineLot[] = [];
+  if (named?.length) {
+    taken = await prepareLots(tx, {
+      workspaceId,
+      item,
+      lots: named,
+      mode: "known",
+    });
+  } else if (planned.length > 0) {
+    taken = lotsOfPart({ item, quantity, left: planned }).map(
+      (lot, position) => ({
+        lotId: lot.lotId,
+        lotNumber: numbers.get(lot.lotId) ?? "",
+        quantity: lot.quantity,
+        position,
+      }),
+    );
+  }
+  // What is left never exceeds the rest of the line.
+  let room = addDecimal(effectiveQuantity(line), `-${quantity}`);
+  const left = planned.flatMap((lot, position): NewLineLot[] => {
+    const gone = taken.find((entry) => entry.lotId === lot.lotId);
+    const rest = addDecimal(lot.quantity, `-${gone?.quantity ?? "0"}`);
+    const keeps = compareDecimal(rest, room) > 0 ? room : rest;
+    if (compareDecimal(keeps, "0") <= 0) return [];
+    room = addDecimal(room, `-${keeps}`);
+    return [
+      { lotId: lot.lotId, lotNumber: lot.number, quantity: keeps, position },
+    ];
+  });
+  return {
+    picked: await replaceLineLots(tx, workspaceId, line.id, taken),
+    left,
+  };
 }
 
 /**
@@ -383,6 +487,8 @@ export type Arrival = {
   quantity: string;
   /** Left out: the bin planned on the line. Null: in no bin. */
   binId?: string | null;
+  /** Batch and serial items; left out when all that is left arrived. */
+  lots?: readonly { lotId: string; quantity: string }[];
 };
 
 /**
@@ -404,10 +510,8 @@ export function receiveTransfer(
         });
       }
       assertTransition(documentMachine, document.status, "receive");
-      const waiting = inTransitLines(
-        lines,
-        arrivedByLine(document, await liveRows(tx, document.id)),
-      );
+      const live = await liveRows(tx, document.id);
+      const waiting = inTransitLines(lines, arrivedByLine(document, live));
       const arrivals =
         call.lines ??
         waiting.map(
@@ -490,7 +594,16 @@ export function receiveTransfer(
           });
         }
         assertBinAt(bins, arrival?.binId, toSiteId);
-        return arrivalEntry(document, line, quantity, {
+        const parts =
+          item && isTracked(item) && compared <= 0
+            ? lotsOfPart({
+                item,
+                quantity,
+                left: lotsInTransit(document, line, live),
+                named: arrival?.lots,
+              })
+            : [{ quantity }];
+        return arrivalEntries(document, line, parts, {
           siteId: toSiteId,
           binId: arrival?.binId === undefined ? line.toBinId : arrival.binId,
         });
@@ -556,10 +669,8 @@ export function closeTransit(
         });
       }
       assertTransition(documentMachine, document.status, "close_transit");
-      const waiting = inTransitLines(
-        lines,
-        arrivedByLine(document, await liveRows(tx, document.id)),
-      );
+      const live = await liveRows(tx, document.id);
+      const waiting = inTransitLines(lines, arrivedByLine(document, live));
       const comment = call.note?.trim() || null;
       const reasonId = call.reasonId ?? null;
       const problems: PostingProblem[] = [];
@@ -583,14 +694,18 @@ export function closeTransit(
         skipStorageRules: true,
         problems,
         entries: waiting.flatMap(({ line, rest }) => {
+          const parts =
+            line.lots.length > 0
+              ? lotsInTransit(document, line, live)
+              : [{ quantity: rest }];
           if (call.outcome === "returned") {
-            return arrivalEntry(document, line, rest, {
+            return arrivalEntries(document, line, parts, {
               siteId,
               binId: line.fromBinId,
               comment,
             });
           }
-          return arrivalEntry(document, line, rest, {
+          return arrivalEntries(document, line, parts, {
             siteId: toSiteId,
             binId: null,
             comment,
@@ -598,7 +713,7 @@ export function closeTransit(
             arrival,
             {
               ...arrival,
-              quantity: `-${rest}`,
+              quantity: `-${arrival.quantity}`,
               entryType: "scrap" as const,
               reasonId,
             },

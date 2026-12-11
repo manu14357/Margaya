@@ -2,6 +2,8 @@
 import "./costing";
 import "./inventory";
 import "./items";
+import "./lots";
 import "./maintenance";
+import "./production";
 import "./purchasing";
 import "./quality";

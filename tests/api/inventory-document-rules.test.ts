@@ -4,10 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 // go over its order, what is still on its way, and which steps show.
 vi.mock("../../apps/api/src/database", () => ({ default: {}, schema: {} }));
 
+import type { StockItem } from "../../apps/api/src/inventory/catalog";
 import {
-  arrivalEntry,
+  arrivalEntries,
   lineEntries,
 } from "../../apps/api/src/inventory-document/entries";
+import { lotsOfPart } from "../../apps/api/src/inventory-document/line-lots";
+import type { LineRow } from "../../apps/api/src/inventory-document/lines";
 import {
   type DocumentFacts,
   documentActions,
@@ -24,11 +27,20 @@ const line = {
   toBinId: "to",
   reasonId: null as string | null,
   note: "why",
+  lots: [] as LineRow["lots"],
 };
+const lot = (lotId: string, quantity: string, more: object = {}) =>
+  ({
+    lotId,
+    quantity,
+    correctedQuantity: null,
+    ...more,
+  }) as LineRow["lots"][number];
 const document = (
-  kind: "receipt" | "shipment" | "transfer" | "adjustment",
+  kind: "receipt" | "shipment" | "transfer" | "adjustment" | "issue",
   toSiteId: string | null = null,
-) => ({ id: "d1", kind, siteId: "s1", toSiteId });
+  sourceType: "work_order" | null = null,
+) => ({ id: "d1", kind, siteId: "s1", toSiteId, sourceType });
 const reasons = new Map([
   ["broken", "scrap" as const],
   ["counted", "adjust" as const],
@@ -64,10 +76,10 @@ describe("lineEntries", () => {
       ["move_out", "s1", "from", "-5"],
     ]);
     const place = { siteId: "s2", binId: "dock" };
-    expect(brief(arrivalEntry(away, line, "3", place))).toEqual([
-      ["move_in", "s2", "dock", "3"],
-    ]);
-    expect(arrivalEntry(away, line, "0", place)).toEqual([]);
+    const arrive = (quantity: string) =>
+      arrivalEntries(away, line, [{ quantity }], place);
+    expect(brief(arrive("3"))).toEqual([["move_in", "s2", "dock", "3"]]);
+    expect(arrive("0")).toEqual([]);
   });
 
   it("books scrap as scrap, only when taking away", () => {
@@ -94,6 +106,84 @@ describe("lineEntries", () => {
     ]) {
       expect(lineEntries(document("receipt"), empty, reasons)).toEqual([]);
     }
+  });
+});
+
+describe("lineEntries of lots", () => {
+  const named = {
+    ...line,
+    lots: [lot("a", "3"), lot("b", "2", { correctedQuantity: "0" })],
+  };
+
+  it("writes a row per lot, and none for a lot taken back", () => {
+    const entries = lineEntries(document("transfer"), named, reasons);
+    expect(entries.map((entry) => [entry.lotId, entry.quantity])).toEqual([
+      ["a", "-3"],
+      ["a", "3"],
+    ]);
+  });
+
+  it("tells output from what was bought, and returns from issues", () => {
+    const type = (
+      kind: "receipt" | "issue",
+      source: "work_order" | null,
+      direction: "in" | "out" | null = null,
+    ) =>
+      lineEntries(
+        document(kind, null, source),
+        { ...line, direction },
+        reasons,
+      )[0]?.entryType;
+    expect(type("receipt", "work_order")).toBe("output");
+    expect(type("receipt", null)).toBe("receipt");
+    expect(type("issue", "work_order", "out")).toBe("issue");
+    expect(type("issue", "work_order", "in")).toBe("issue_return");
+  });
+});
+
+describe("lotsOfPart", () => {
+  const item = {
+    id: "i1",
+    number: "B-1",
+    revision: "",
+    tracking: "batch",
+    unitDecimals: 3,
+    unitCode: "EA",
+  } as StockItem;
+  const left = [
+    { lotId: "a", number: "A", quantity: "3" },
+    { lotId: "b", number: "B", quantity: "2" },
+  ];
+
+  it("needs no names for all of it, or while one lot is left", () => {
+    expect(lotsOfPart({ item, quantity: "5", left })).toEqual([
+      { lotId: "a", quantity: "3" },
+      { lotId: "b", quantity: "2" },
+    ]);
+    expect(lotsOfPart({ item, quantity: "1", left: left.slice(0, 1) })).toEqual(
+      [{ lotId: "a", quantity: "1" }],
+    );
+  });
+
+  it("asks which lots a part is, and refuses names that don't fit", () => {
+    const part = (named?: { lotId: string; quantity: string }[]) => () =>
+      lotsOfPart({ item, quantity: "4", left, named });
+    expect(part()).toThrow("say which lots");
+    expect(part([{ lotId: "a", quantity: "4" }])).toThrow("3 left at most");
+    expect(part([{ lotId: "a", quantity: "3" }])).toThrow("add up to 3");
+    expect(part([{ lotId: "x", quantity: "4" }])).toThrow("not a lot of");
+    expect(
+      part([
+        { lotId: "a", quantity: "2" },
+        { lotId: "a", quantity: "2" },
+      ]),
+    ).toThrow("each lot once");
+    expect(
+      part([
+        { lotId: "a", quantity: "3" },
+        { lotId: "b", quantity: "1" },
+      ])(),
+    ).toHaveLength(2);
   });
 });
 

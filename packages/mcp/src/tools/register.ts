@@ -5,9 +5,12 @@ import type { MargayaClient } from "../margaya/client.js";
 import { buildFullTaskUpdateBody } from "../margaya/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { mcpToolAnnotations } from "./annotations.js";
+import { registerLotTools } from "./lot-tools.js";
 import { mcpToolOutputSchema } from "./output.js";
 import { registerPlanningTools } from "./planning-tools.js";
 import { registerPurchasingTools } from "./purchasing-tools.js";
+import { registerWorkInstructionTools } from "./work-instruction-tools.js";
+import { registerWorkOrderTools } from "./work-order-tools.js";
 
 const prioritySchema = z.enum([
   "no-priority",
@@ -1841,6 +1844,24 @@ export function registerTools(
     fail: errorResult,
   });
   registerPurchasingTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerLotTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerWorkOrderTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerWorkInstructionTools<CallToolResult>({
     register: (name, config, callback) =>
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,

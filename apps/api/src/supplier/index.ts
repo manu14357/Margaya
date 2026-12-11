@@ -48,6 +48,7 @@ import {
   supplierContactSchema,
   supplierDetailSchema,
   supplierImportReportSchema,
+  supplierItemImportReportSchema,
   supplierItemListSchema,
   supplierItemSchema,
   supplierListSchema,
@@ -60,6 +61,7 @@ import {
   createRequestBody,
   createSupplierBody,
   createSupplierItemBody,
+  importSupplierItemsBody,
   importSuppliersBody,
   itemSuppliersQuery,
   listItemsQuery,
@@ -85,6 +87,7 @@ import {
   type PurchasingSettings,
   updatePurchasingSettings,
 } from "./settings";
+import { importSupplierItems } from "./supplier-item-csv";
 import {
   addSupplierItem,
   exportSupplierItems,
@@ -103,6 +106,7 @@ import {
 } from "./suppliers";
 import {
   MAX_IMPORT_BYTES,
+  MAX_ITEM_IMPORT_BYTES,
   SUPPLIER_ITEM_NOT_FOUND,
   SUPPLIER_NOT_FOUND,
 } from "./types";
@@ -410,6 +414,32 @@ const exportItemsRoute = createRoute({
     },
     403: denied("supplier:read"),
     404: gone,
+  },
+});
+
+const importItemsRoute = createRoute({
+  method: "post",
+  operationId: "importSupplierItems",
+  path: "/{workspaceId}/suppliers/{supplierId}/items/import",
+  tags: TAGS,
+  summary: "Import a supplier's items and prices from CSV",
+  description:
+    "Columns as the supplier's item export, one row per price break; the rows of one item group together and must agree on everything but the price. A row names its item by item_number and item_revision, or by supplier_part_number when that is unique for this supplier. A blank currency is the supplier's own, a blank from_quantity is 1. Items already on the list are left alone unless existing is update; the report lists every difference either way. The whole file is checked first and nothing is written while any row has a problem; dryRun only reports. New and changed prices get the source manual. An import never takes the preferred mark from another supplier and never changes the unit of an item with saved prices. Needs supplier:update and item:read, and purchase_order:update or cost:read to see prices.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    boundedRequestBody(MAX_ITEM_IMPORT_BYTES * 2 + 4096),
+    requireWorkspacePermission({ supplier: ["update"], item: ["read"] }),
+    requirePurchasingApp(),
+  ] as const,
+  request: { params: supplierParam, body: json(importSupplierItemsBody) },
+  responses: {
+    200: jsonResponse(
+      "What was, or would be, written",
+      supplierItemImportReportSchema,
+    ),
+    403: denied("supplier:update, item:read or the right to see prices"),
+    404: gone,
+    413: errorResponse("The file is too large"),
   },
 });
 
@@ -801,6 +831,22 @@ const supplier = apiRouter<Variables>()
         "Cache-Control": "no-store",
       },
     });
+  })
+  .openapi(importItemsRoute, async (c) => {
+    // Its report tells which prices differ, so even a dry run needs them.
+    if (!(await maySeePrices(c))) {
+      throw new HTTPException(403, {
+        message: "You can't see purchase prices, so you can't change them",
+      });
+    }
+    return c.json(
+      await importSupplierItems({
+        ...c.req.valid("param"),
+        ...c.req.valid("json"),
+        userId: c.get("userId"),
+      }),
+      200,
+    );
   })
   .openapi(addItemRoute, async (c) => {
     const ref = { ...c.req.valid("param"), userId: c.get("userId") };

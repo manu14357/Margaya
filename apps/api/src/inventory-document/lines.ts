@@ -14,7 +14,9 @@ import {
   inventoryLocationTable,
   inventoryReasonTable,
   inventorySiteSettingsTable,
+  lotTable,
 } from "../database/schema";
+import { isAvailable } from "../inventory/balances";
 import {
   type Executor,
   loadBins,
@@ -23,17 +25,28 @@ import {
   type StockItem,
   toItemQuantity,
 } from "../inventory/catalog";
+import type { LotQuantity } from "../lot/service";
+import type { Transaction } from "../utils/posting";
+import {
+  type LineLotRow,
+  loadLineLots,
+  type NewLineLot,
+  prepareLots,
+} from "./line-lots";
 import { MAX_DOCUMENT_LINES } from "./types";
 
 // A document's lines: from what a person typed to rows in the item's own
 // unit, with every id checked against the workspace and the right site.
 
 export type DocumentRow = typeof inventoryDocumentTable.$inferSelect;
-export type LineRow = typeof inventoryDocumentLineTable.$inferSelect;
+export type LineRow = typeof inventoryDocumentLineTable.$inferSelect & {
+  /** Batch and serial items: which lots, and how much of each. */
+  lots: LineLotRow[];
+};
 export type NewLineRow = Omit<
   typeof inventoryDocumentLineTable.$inferInsert,
   "workspaceId" | "documentId"
->;
+> & { lots?: NewLineLot[] };
 
 export type LineInput = {
   itemId: string;
@@ -48,6 +61,8 @@ export type LineInput = {
   reasonId?: string | null;
   note?: string | null;
   sourceLineId?: string | null;
+  /** Batch and serial items; may still be short of the quantity. */
+  lots?: readonly LotQuantity[];
 };
 
 export type DocumentPlace = {
@@ -73,11 +88,11 @@ export const isSiteTransfer = (
 const usesFrom = (kind: InventoryDocumentKind, direction?: string | null) =>
   kind === "shipment" ||
   kind === "transfer" ||
-  (kind === "adjustment" && direction === "out");
+  ((kind === "adjustment" || kind === "issue") && direction === "out");
 const usesTo = (kind: InventoryDocumentKind, direction?: string | null) =>
   kind === "receipt" ||
   kind === "transfer" ||
-  (kind === "adjustment" && direction === "in");
+  ((kind === "adjustment" || kind === "issue") && direction === "in");
 
 const pairKey = (itemId: string, siteId: string) => `${itemId}|${siteId}`;
 
@@ -163,6 +178,7 @@ export async function usualBins(
         inventoryLocationTable,
         eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
       )
+      .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
       .where(
         and(
           eq(inventoryBalanceTable.workspaceId, workspaceId),
@@ -170,12 +186,17 @@ export async function usualBins(
             ...new Set(out.map((pair) => pair.itemId)),
           ]),
           sql`${inventoryBalanceTable.onHand} > 0`,
-          sql`${inventoryLocationTable.nettable} is not false`,
+          isAvailable,
         ),
       )
+      .groupBy(
+        inventoryBalanceTable.itemId,
+        inventoryBalanceTable.siteId,
+        inventoryBalanceTable.binId,
+      )
       .orderBy(
-        sql`${inventoryBalanceTable.onHand} desc`,
-        asc(inventoryBalanceTable.binKey),
+        sql`sum(${inventoryBalanceTable.onHand}) desc`,
+        sql`coalesce(${inventoryBalanceTable.binId}, '')`,
       );
     for (const row of rows) {
       const key = pairKey(row.itemId, row.siteId);
@@ -187,6 +208,35 @@ export async function usualBins(
       arrival.get(pairKey(itemId, siteId)) ?? receiving.get(siteId) ?? null,
     outgoing: (itemId, siteId) => fullest.get(pairKey(itemId, siteId)) ?? null,
   };
+}
+
+/** Where most of the named lots are, for a line that names no bin. */
+async function placeOfLots(
+  executor: Executor,
+  itemId: string,
+  siteId: string,
+  lotIds: string[],
+): Promise<string | null | undefined> {
+  if (lotIds.length === 0) return undefined;
+  const [place] = await executor
+    .select({ binId: inventoryBalanceTable.binId })
+    .from(inventoryBalanceTable)
+    .where(
+      and(
+        eq(inventoryBalanceTable.itemId, itemId),
+        eq(inventoryBalanceTable.siteId, siteId),
+        inArray(inventoryBalanceTable.lotId, lotIds),
+        sql`${inventoryBalanceTable.onHand} > 0`,
+      ),
+    )
+    .groupBy(inventoryBalanceTable.binId)
+    .orderBy(
+      sql`count(*) desc`,
+      sql`sum(${inventoryBalanceTable.onHand}) desc`,
+      sql`coalesce(${inventoryBalanceTable.binId}, '')`,
+    )
+    .limit(1);
+  return place?.binId;
 }
 
 const bad = (message: string) => new HTTPException(400, { message });
@@ -224,7 +274,7 @@ export async function assertReasons(
 
 /** The rows for typed lines: 400 for an unknown id or a bad quantity. */
 export async function prepareLines(
-  executor: Executor,
+  executor: Transaction,
   place: DocumentPlace,
   inputs: readonly LineInput[],
   firstPosition = 0,
@@ -274,6 +324,26 @@ export async function prepareLines(
     assertBinAt(bins, from ? line.fromBinId : null, siteId);
     assertBinAt(bins, to ? line.toBinId : null, toSiteId);
     const quantity = await itemQuantity(executor, workspaceId, item, line);
+    const lots = line.lots?.length
+      ? await prepareLots(executor, {
+          workspaceId,
+          item,
+          lots: line.lots,
+          mode:
+            kind === "receipt" || (kind === "adjustment" && to)
+              ? "new"
+              : "known",
+        })
+      : [];
+    const lotPlace =
+      from && line.fromBinId === undefined
+        ? await placeOfLots(
+            executor,
+            item.id,
+            siteId,
+            lots.flatMap((lot) => lot.lotId ?? []),
+          )
+        : undefined;
     rows.push({
       itemId: item.id,
       ...quantity,
@@ -281,7 +351,9 @@ export async function prepareLines(
       fromBinId: !from
         ? null
         : line.fromBinId === undefined
-          ? usual.outgoing(item.id, siteId)
+          ? lotPlace === undefined
+            ? usual.outgoing(item.id, siteId)
+            : lotPlace
           : line.fromBinId,
       toBinId: !to
         ? null
@@ -294,6 +366,7 @@ export async function prepareLines(
       note: line.note?.trim() || null,
       sourceLineId: line.sourceLineId ?? null,
       position: firstPosition + index,
+      lots,
     });
   }
   return rows;
@@ -340,7 +413,15 @@ export async function loadLines(
     .from(inventoryDocumentLineTable)
     .where(eq(inventoryDocumentLineTable.documentId, documentId))
     .orderBy(asc(inventoryDocumentLineTable.id));
-  const rows = lock ? await query.for("update") : await query;
+  const found = lock ? await query.for("update") : await query;
+  const lots = await loadLineLots(
+    executor,
+    found.map((line) => line.id),
+  );
+  const rows = found.map((line) => ({
+    ...line,
+    lots: lots.get(line.id) ?? [],
+  }));
   // The rest of a part-moved line shares its position and comes after it.
   return rows.sort(
     (a, b) =>

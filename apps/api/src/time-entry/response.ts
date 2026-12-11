@@ -1,3 +1,4 @@
+import { TIME_ENTRY_WORK_KINDS } from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 
 export const timeEntrySchema = z
@@ -19,6 +20,15 @@ export const timeEntrySchema = z
       description:
         "Whether the time is billable to the customer. Rates and amounts are never part of a time entry; with the Costing app they are in the cost routes, for callers with cost:read.",
     }),
+    operationId: z.string().nullable().openapi({
+      description:
+        "The work order operation the time is on (Production app). Null for time on a task alone.",
+    }),
+    workKind: z.enum(TIME_ENTRY_WORK_KINDS).nullable().openapi({
+      description:
+        "What was done at the operation: setup, labour, or machine, which belongs to the work center and has no user. Null for time on a task alone.",
+    }),
+    workCenterId: z.string().nullable(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })
@@ -26,7 +36,11 @@ export const timeEntrySchema = z
 
 export const timeEntryListSchema = z.array(
   timeEntrySchema
-    .extend({ userName: z.string().nullable() })
+    .extend({
+      userName: z.string().nullable(),
+      operationName: z.string().nullable(),
+      workCenterName: z.string().nullable(),
+    })
     .openapi("TimeEntryWithUser"),
 );
 
@@ -71,6 +85,10 @@ export const timeReportSchema = z
     runningCount: z.number().openapi({
       description:
         "Entries still running. Their time is not in any total until they stop.",
+    }),
+    machineSeconds: z.number().openapi({
+      description:
+        "Finished machine time of work orders. It is no one's time, so it is in no other figure here.",
     }),
     byPerson: z.array(
       z.object({

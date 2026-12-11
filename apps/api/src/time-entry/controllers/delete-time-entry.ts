@@ -7,6 +7,12 @@ import {
 } from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
+import {
+  lockOrdersOfTime,
+  pauseIdleOperations,
+  releaseOperationTime,
+  runAfterCommit,
+} from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 
@@ -25,7 +31,11 @@ async function deleteTimeEntry({
   mayDeleteOthers: () => Promise<boolean>;
 }) {
   const [entry] = await db
-    .select({ userId: timeEntryTable.userId, taskId: timeEntryTable.taskId })
+    .select({
+      userId: timeEntryTable.userId,
+      taskId: timeEntryTable.taskId,
+      operationId: timeEntryTable.operationId,
+    })
     .from(timeEntryTable)
     .where(eq(timeEntryTable.id, timeEntryId))
     .limit(1);
@@ -42,17 +52,31 @@ async function deleteTimeEntry({
   // A priced entry leaves a reversal row in the cost ledger; a locked day
   // refuses the delete.
   let change: LedgerChange | null = null;
+  const afterCommit: (() => unknown)[] = [];
   const deleted = await db.transaction(async (tx) => {
+    if (entry.operationId) {
+      await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
+    }
     await guardTimeEntryChange(tx, timeEntryId);
     change = await reverseTimeEntryCost(tx, timeEntryId, userId);
+    const context = {
+      tx,
+      afterCommit: (step: () => unknown) => void afterCommit.push(step),
+    };
+    const operationId = await releaseOperationTime(context, {
+      entryId: timeEntryId,
+      userId,
+    });
     const [row] = await tx
       .delete(timeEntryTable)
       .where(eq(timeEntryTable.id, timeEntryId))
       .returning();
+    if (operationId) await pauseIdleOperations(context, [operationId]);
     return row;
   });
   if (!deleted) throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });
   await publishLedgerChange(change, userId);
+  await runAfterCommit(afterCommit);
 
   return deleted;
 }

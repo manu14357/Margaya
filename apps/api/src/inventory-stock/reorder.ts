@@ -51,7 +51,7 @@ function loadPlanned(input: {
       itemRevision: itemTable.revision,
       itemName: itemTable.name,
       // A replaced or inactive item is not ordered again.
-      planned: sql<boolean>`(${itemTable.active} and ${itemTable.isCurrentRevision} and ${itemTable.tracking} = 'quantity' and ${siteTable.archivedAt} is null)`,
+      planned: sql<boolean>`(${itemTable.active} and ${itemTable.isCurrentRevision} and ${itemTable.tracking} <> 'none' and ${siteTable.archivedAt} is null)`,
       unitCode: unitTable.code,
       siteName: siteTable.name,
     })

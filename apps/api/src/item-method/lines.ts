@@ -55,6 +55,7 @@ export type LineInput = {
   componentMethodId?: string | null;
   operationId?: string | null;
   note?: string | null;
+  consume?: "manual" | "backflush";
 };
 
 export type LinePatch = Partial<LineInput> & { position?: number };
@@ -379,6 +380,7 @@ export async function addLine(input: {
         lineType,
         operationId,
         note: input.line.note?.trim() || null,
+        consume: input.line.consume ?? "manual",
       })
       .returning({ id: itemMethodLineTable.id });
     return { id: line?.id ?? "" };
@@ -463,6 +465,7 @@ export async function updateLine(input: {
     );
   }
   if (patch.note !== undefined) set.note = patch.note?.trim() || null;
+  if (patch.consume !== undefined) set.consume = patch.consume;
   if (patch.position !== undefined) set.position = patch.position;
 
   return withMethodWrite(

@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { cappedProjectsOf } from "../../app-record/access";
 import type { AppRecordType } from "../../app-record/registry";
 import db from "../../database";
 import {
@@ -476,6 +477,7 @@ async function globalSearch(params: SearchParams): Promise<{
             userId: resolvedUserId,
             workspaceId,
             hiddenProjectIds: new Set(hidden),
+            cappedProjectIds: cappedProjectsOf(resolvedUserId, workspaceId),
           },
         }),
       );

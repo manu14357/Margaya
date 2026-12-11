@@ -77,6 +77,10 @@ export const itemMethodLineSchema = z
     lineType,
     operationId: z.string().nullable(),
     note: z.string().nullable(),
+    consume: z.enum(["manual", "backflush"]).openapi({
+      description:
+        "How a work order takes it: by hand, or by itself as pieces are done.",
+    }),
   })
   .openapi("ItemMethodLine");
 
@@ -132,6 +136,15 @@ export const itemMethodOperationSchema = z
     inspectionChecklist: z
       .object({ id: z.string(), name: z.string().nullable() })
       .nullable(),
+    workInstruction: z
+      .object({
+        id: z.string(),
+        number: z.string(),
+        name: z.string(),
+        archived: z.boolean(),
+      })
+      .nullable(),
+    workInstructionRequired: z.boolean(),
     steps: z.array(itemOperationStepSchema),
     tools: z.array(itemOperationToolSchema),
     parameters: z.array(itemOperationParameterSchema),

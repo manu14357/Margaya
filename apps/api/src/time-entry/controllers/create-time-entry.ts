@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { defaultBillableForTask } from "../../costing/billable";
 import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
@@ -11,6 +11,11 @@ import {
 import db from "../../database";
 import { taskTable, timeEntryTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import {
+  lockOrdersOfTime,
+  runAfterCommit,
+  settleOperationTime,
+} from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
 import { resolveDuration } from "../duration";
 import { stopRunningEntries } from "../timer";
@@ -40,6 +45,7 @@ async function createTimeEntry({
   const duration = resolveDuration(startTime, endTime);
 
   const changes: (LedgerChange | null)[] = [];
+  const afterCommit: (() => unknown)[] = [];
   const { createdTimeEntry, stoppedEntries } = await db.transaction(
     async (tx) => {
       // A project on hold takes no new time; a locked (exported) day takes
@@ -48,6 +54,15 @@ async function createTimeEntry({
       await guardNewTime(tx, taskId, startTime);
       const isBillable = billable ?? (await defaultBillableForTask(tx, taskId));
 
+      if (!endTime) {
+        await lockOrdersOfTime(
+          tx,
+          and(
+            eq(timeEntryTable.userId, userId),
+            isNull(timeEntryTable.endTime),
+          ),
+        );
+      }
       // Only an open entry is a timer; logging a finished range stops nothing.
       const stoppedEntries = endTime
         ? []
@@ -59,6 +74,10 @@ async function createTimeEntry({
           await syncTimeEntryCost(tx, stopped.id, userId, { onLocked: "skip" }),
         );
       }
+      await settleOperationTime(
+        { tx, afterCommit: (step) => void afterCommit.push(step) },
+        { entryIds: stoppedEntries.map(({ id }) => id), userId },
+      );
 
       const [createdTimeEntry] = await tx
         .insert(timeEntryTable)
@@ -88,6 +107,7 @@ async function createTimeEntry({
     },
   );
   for (const change of changes) await publishLedgerChange(change, userId);
+  await runAfterCommit(afterCommit);
 
   const [task] = await db
     .select({ userId: taskTable.userId, title: taskTable.title })

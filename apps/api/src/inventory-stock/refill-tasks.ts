@@ -11,7 +11,7 @@ import {
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
 import { pdfTranslator } from "../pdf/text";
-import { canSeeProject } from "../project/visibility";
+import { canSeeProject, roleIncludesSql } from "../project/visibility";
 import {
   insertTaskInTransaction,
   type PreparedTaskCreate,
@@ -169,11 +169,11 @@ export async function taskCreator(
     .where(
       and(
         eq(workspaceUserTable.workspaceId, workspaceId),
-        inArray(workspaceUserTable.role, ["owner", "admin"]),
+        roleIncludesSql(workspaceUserTable.role, "owner", "admin"),
       ),
     )
     .orderBy(
-      sql`case when ${workspaceUserTable.role} = 'owner' then 0 else 1 end`,
+      sql`case when ${roleIncludesSql(workspaceUserTable.role, "owner")} then 0 else 1 end`,
       workspaceUserTable.joinedAt,
     )
     .limit(20);

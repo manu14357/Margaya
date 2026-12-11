@@ -6,6 +6,7 @@ import {
   isDecimalString,
   multiplyDecimal,
   roundDecimal,
+  scaleByFactors,
 } from "@margaya/apps";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -28,7 +29,8 @@ import {
   postSourceDocument,
   registerDocumentSource,
 } from "../inventory-document/post-source";
-import { recordPurchaseCost } from "../item-cost/service";
+import { recordPurchaseCost, takeBackReceiptCost } from "../item-cost/service";
+import type { LotQuantity } from "../lot/service";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
 import { assertQuantityFitsUnit } from "../unit/service";
 import { lockOrder, type PostingProblem } from "../utils/posting";
@@ -73,6 +75,8 @@ export type ReceiptLineInput = {
   /** Left out: the item's usual bin at the site. */
   binId?: string | null;
   note?: string | null;
+  /** Batch and serial items, in the item's own unit. */
+  lots?: readonly LotQuantity[];
 };
 
 function checkedQuantity(value: string): string {
@@ -133,6 +137,51 @@ async function receivedPieces(
   return new Map(
     rows.flatMap((row) => (row.lineId ? [[row.lineId, row.pieces]] : [])),
   );
+}
+
+/**
+ * What each item cost on these lines, in its own unit: two lines of one item
+ * at two prices count by their quantities. Lines without a price say nothing
+ * about the cost. In the order items are locked in, so two receipts of the
+ * same items never wait on each other.
+ */
+function itemCosts(
+  lines: ReadonlyMap<string, OrderLineRow>,
+  pieces: readonly { lineId: string; quantity: string }[],
+): { itemId: string; quantity: string; unitCost: string }[] {
+  const totals = new Map<string, { quantity: string; value: string }>();
+  for (const { lineId, quantity } of pieces) {
+    const line = lines.get(lineId);
+    if (!line?.itemId || compareDecimal(line.unitPrice, "0") <= 0) continue;
+    const total = totals.get(line.itemId) ?? { quantity: "0", value: "0" };
+    totals.set(line.itemId, {
+      quantity: addDecimal(total.quantity, quantity),
+      value: addDecimal(
+        total.value,
+        scaleByFactors(
+          quantity,
+          [
+            { factor: line.unitPrice },
+            { factor: line.conversionFactor, invert: true },
+          ],
+          12,
+        ),
+        12,
+      ),
+    });
+  }
+  return lockOrder(totals.keys()).flatMap((itemId) => {
+    const total = totals.get(itemId);
+    return total && compareDecimal(total.quantity, "0") > 0
+      ? [
+          {
+            itemId,
+            quantity: total.quantity,
+            unitCost: divideDecimal(total.value, total.quantity),
+          },
+        ]
+      : [];
+  });
 }
 
 /**
@@ -202,6 +251,7 @@ export async function receiveOrder(
           binId: entry.binId ?? null,
           sourceLineId: line.id,
           note: entry.note ?? null,
+          ...(item && entry.lots ? { lots: entry.lots } : {}),
         });
       }
 
@@ -274,25 +324,21 @@ export async function receiveOrder(
         updatedBy: userId,
       });
 
-      // What one of the item's own unit cost; the item's row is locked in
-      // id order, so two receipts of the same items never wait on each other.
-      const pricedLine = new Map<string, OrderLineRow>();
-      for (const lineId of arriving.keys()) {
-        const line = byId.get(lineId);
-        if (line?.itemId && compareDecimal(line.unitPrice, "0") > 0) {
-          pricedLine.set(line.itemId, line);
-        }
-      }
-      for (const itemId of lockOrder(pricedLine.keys())) {
-        const line = pricedLine.get(itemId);
-        if (!line) continue;
+      for (const cost of itemCosts(
+        byId,
+        posted.map((line) => ({
+          lineId: line.sourceLineId,
+          quantity: line.quantity,
+        })),
+      )) {
         await recordPurchaseCost(context, {
           workspaceId,
           userId,
-          itemId,
-          unitCost: divideDecimal(line.unitPrice, line.conversionFactor),
+          itemId: cost.itemId,
+          unitCost: cost.unitCost,
           currency: order.currency,
           sourceId: order.id,
+          stocked: postStock ? cost.quantity : null,
         });
       }
 
@@ -354,6 +400,28 @@ registerDocumentSource(PURCHASE_ORDER_RECORD_TYPE, {
     const { order: saved } = await saveOrder(tx, order, {
       updatedBy: input.userId,
     });
+    const [document] = await tx
+      .select({ stockPosted: inventoryDocumentTable.stockPosted })
+      .from(inventoryDocumentTable)
+      .where(eq(inventoryDocumentTable.id, input.documentId));
+    for (const cost of itemCosts(
+      lines,
+      input.lines.map((line) => ({
+        lineId: line.sourceLineId,
+        quantity: line.quantity,
+      })),
+    )) {
+      await takeBackReceiptCost(context, {
+        workspaceId: input.workspaceId,
+        userId: input.userId,
+        itemId: cost.itemId,
+        unitCost: cost.unitCost,
+        currency: order.currency,
+        source: "purchase",
+        sourceId: order.id,
+        stocked: document?.stockPosted ? cost.quantity : null,
+      });
+    }
     await orderHistory(tx, order, "receipt_taken_back", input.userId, {
       lines: touched.size,
     });

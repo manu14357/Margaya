@@ -88,7 +88,7 @@ export async function startCount(input: CountRef) {
       problems.push({
         code: "count_too_large",
         severity: "block",
-        message: `A count covers at most ${MAX_COUNT_LINES} places. Choose fewer bins or items and count the rest separately.`,
+        message: `A count covers at most ${MAX_COUNT_LINES} places and lots. Choose fewer bins or items and count the rest separately.`,
         values: { max: MAX_COUNT_LINES },
       });
     } else {
@@ -118,6 +118,8 @@ export async function startCount(input: CountRef) {
           itemId: row.itemId,
           binId: row.binId,
           binKey: row.binKey,
+          lotId: row.lotId,
+          lotKey: row.lotId ?? "",
           systemQuantity: row.onHand,
         })),
       );

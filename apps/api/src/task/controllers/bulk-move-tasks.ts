@@ -4,8 +4,8 @@ import { projectTable, taskTable } from "../../database/schema";
 import { shareProjectEstimates } from "../../estimate/write";
 import { publishEvent } from "../../events";
 import {
-  approvalColumnsOf,
   assertStatusMoveAllowed,
+  gatedColumnsOf,
 } from "../../task-approval/guards";
 import {
   carryCustomFieldValues,
@@ -46,9 +46,10 @@ async function bulkMoveTasks({
     userId,
   );
   const columns = await loadDestinationColumns(destinationProjectId);
-  // Columns that require approval take only approved tasks; the bulk route
-  // has already refused locked ones (task-approval/guards.ts).
-  const gatedColumns = await approvalColumnsOf(destinationProjectId);
+  // Columns that require approval take only approved tasks, and completed
+  // ones only tasks whose required work instruction is finished; the bulk
+  // route has already refused locked ones (task-approval/guards.ts).
+  const gatedColumns = await gatedColumnsOf(destinationProjectId);
   if (gatedColumns.size > 0) {
     const current = await db
       .select({ id: taskTable.id, status: taskTable.status })

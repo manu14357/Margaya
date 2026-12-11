@@ -27,7 +27,12 @@ import updateTaskStatus from "../task/controllers/update-task-status";
 import reopenLockedTask from "../task-approval/controllers/reopen-task";
 import { assertTaskUnlocked, lockedTaskIds } from "../task-approval/guards";
 import { acknowledgementChanges } from "../utils/posting/preflight";
+import {
+  type PostingContext,
+  withSafePosting,
+} from "../utils/posting/safe-posting";
 import { ISSUE_NOT_FOUND, type IssueRow } from "./access";
+import { fillLots, settleIssueLots } from "./issue-lots";
 import {
   nextNumber,
   RECORD_TYPE,
@@ -95,6 +100,32 @@ async function lockOpenIssue(tx: Transaction, issueId: string) {
     .for("update");
   if (!row) throw new HTTPException(404, { message: ISSUE_NOT_FOUND });
   if (row.closedAt) throw new HTTPException(409, { message: CLOSED_MESSAGE });
+}
+
+/**
+ * One write to an open NCR's material: the NCR's row first, then the lots it
+ * names, with their events after the commit.
+ */
+function writeIssue(
+  issue: Pick<IssueRow, "id" | "workspaceId">,
+  caller: IssueCaller,
+  scope: string,
+  run: (context: PostingContext) => Promise<void>,
+) {
+  return withSafePosting(
+    {
+      workspaceId: issue.workspaceId,
+      userId: caller.userId,
+      scope,
+      recordType: RECORD_TYPE.issue,
+      recordId: issue.id,
+      lock: async (tx) => {
+        await lockOpenIssue(tx, issue.id);
+        return issue;
+      },
+    },
+    (_row, context) => run(context),
+  );
 }
 
 /** Every item of the Items app named on a line belongs to the workspace. */
@@ -230,6 +261,8 @@ async function assertTaskProject(
 
 type LineInput = {
   itemId?: string | null;
+  /** A lot of the Lots app; its item and number go on the line. */
+  lotId?: string | null;
   description?: string;
   lotOrSerial?: string | null;
   quantity?: number | null;
@@ -254,8 +287,17 @@ async function insertIssue(
   lines: readonly NewLine[] = [],
   links: (typeof qualityIssueLinkTable.$inferInsert)[] = [],
 ) {
+  const posting = {
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    scope: "quality.issue_create",
+    recordType: RECORD_TYPE.issue,
+    recordId: input.taskId,
+    lock: async () => input,
+  };
   try {
-    return await db.transaction(async (tx) => {
+    const { result } = await withSafePosting(posting, async (_row, context) => {
+      const { tx } = context;
       const number = await nextNumber(tx, input.workspaceId, SEQUENCE.issue);
       const [issue] = await tx
         .insert(qualityIssueTable)
@@ -278,12 +320,18 @@ async function insertIssue(
             issueId: issue.id,
             workspaceId: issue.workspaceId,
             itemId: line.itemId ?? null,
+            lotId: line.lotId ?? null,
             description: line.description,
             lotOrSerial: line.lotOrSerial || null,
             quantity: line.quantity ?? null,
             createdBy: input.userId,
           })),
         );
+        await settleIssueLots(context, {
+          issue,
+          userId: input.userId,
+          lotIds: lines.map((line) => line.lotId),
+        });
       }
       if (links.length > 0) {
         await tx
@@ -296,6 +344,7 @@ async function insertIssue(
       });
       return issue;
     });
+    return result;
   } catch (error) {
     if (uniqueViolation(error)?.constraint === "quality_issue_taskId_unique") {
       throw new HTTPException(409, { message: "This task already has an NCR" });
@@ -326,9 +375,10 @@ export async function createIssue(input: {
 }) {
   const { workspaceId, caller, body } = input;
   await assertIssueType(workspaceId, body.issueTypeId);
+  const lines = await fillLots(workspaceId, body.lines ?? []);
   await assertItems(
     workspaceId,
-    (body.lines ?? []).map((line) => line.itemId),
+    lines.map((line) => line.itemId),
   );
   if (body.taskId && (body.assigneeIds || body.dueDate)) {
     throw new HTTPException(400, {
@@ -386,7 +436,7 @@ export async function createIssue(input: {
       issueTypeId: body.issueTypeId,
       quantity: body.quantity,
     },
-    body.lines,
+    lines,
   );
   await publishIssue("quality.issue_created", issue, caller.userId, {
     severity: issue.severity,
@@ -621,7 +671,13 @@ export async function deleteIssue(issue: IssueRow, caller: IssueCaller) {
       message: "Remove the NCR's links and actions before deleting it",
     });
   }
-  await db.transaction(async (tx) => {
+  await writeIssue(issue, caller, "quality.issue_delete", async (context) => {
+    const { tx } = context;
+    const lotIds = lines.map((line) => line.lotId);
+    await tx
+      .delete(qualityIssueLineTable)
+      .where(eq(qualityIssueLineTable.issueId, issue.id));
+    await settleIssueLots(context, { issue, userId: caller.userId, lotIds });
     await tx
       .delete(qualityIssueTable)
       .where(eq(qualityIssueTable.id, issue.id));
@@ -838,18 +894,20 @@ async function lineOf(issue: IssueRow, lineId: string) {
 export async function addLine(
   issue: IssueRow,
   caller: IssueCaller,
-  body: NewLine,
+  input: NewLine,
 ) {
   await assertIssueOpen(issue);
+  const [body = input] = await fillLots(issue.workspaceId, [input]);
   await assertItems(issue.workspaceId, [body.itemId]);
-  await db.transaction(async (tx) => {
-    await lockOpenIssue(tx, issue.id);
+  await writeIssue(issue, caller, "quality.line_add", async (context) => {
+    const { tx } = context;
     const [line] = await tx
       .insert(qualityIssueLineTable)
       .values({
         issueId: issue.id,
         workspaceId: issue.workspaceId,
         itemId: body.itemId ?? null,
+        lotId: body.lotId ?? null,
         description: body.description,
         lotOrSerial: body.lotOrSerial || null,
         quantity: body.quantity ?? null,
@@ -860,6 +918,11 @@ export async function addLine(
     await history(tx, issue, "line_added", caller.userId, {
       lineId: line?.id ?? null,
       description: body.description,
+    });
+    await settleIssueLots(context, {
+      issue,
+      userId: caller.userId,
+      lotIds: [body.lotId],
     });
   });
   await publishIssue("quality.issue_updated", issue, caller.userId, {
@@ -873,11 +936,23 @@ export async function updateLine(
   issue: IssueRow,
   caller: IssueCaller,
   lineId: string,
-  body: LineInput,
+  input: LineInput,
 ) {
   await assertIssueOpen(issue);
   const line = await lineOf(issue, lineId);
+  const [body = input] = await fillLots(issue.workspaceId, [input]);
+  // Another item or a number typed by hand no longer means this lot.
+  if (
+    body.lotId === undefined &&
+    line.lotId &&
+    ((body.itemId !== undefined && body.itemId !== line.itemId) ||
+      (body.lotOrSerial !== undefined &&
+        (body.lotOrSerial || null) !== line.lotOrSerial))
+  ) {
+    body.lotId = null;
+  }
   const materialChanges =
+    (body.lotId !== undefined && body.lotId !== line.lotId) ||
     (body.description !== undefined && body.description !== line.description) ||
     (body.lotOrSerial !== undefined &&
       (body.lotOrSerial || null) !== line.lotOrSerial) ||
@@ -894,6 +969,7 @@ export async function updateLine(
   }
   const changes: Partial<typeof qualityIssueLineTable.$inferInsert> = {};
   if (body.itemId !== undefined) changes.itemId = body.itemId;
+  if (body.lotId !== undefined) changes.lotId = body.lotId;
   if (body.description !== undefined) changes.description = body.description;
   if (body.lotOrSerial !== undefined)
     changes.lotOrSerial = body.lotOrSerial || null;
@@ -901,8 +977,8 @@ export async function updateLine(
   if (body.note !== undefined) changes.note = body.note || null;
   if (Object.keys(changes).length === 0)
     return issueDetail(issue.id, caller.hidden);
-  await db.transaction(async (tx) => {
-    await lockOpenIssue(tx, issue.id);
+  await writeIssue(issue, caller, "quality.line_update", async (context) => {
+    const { tx } = context;
     await tx
       .update(qualityIssueLineTable)
       .set(changes)
@@ -912,6 +988,13 @@ export async function updateLine(
       description: line.description,
       ...changes,
     });
+    if (materialChanges) {
+      await settleIssueLots(context, {
+        issue,
+        userId: caller.userId,
+        lotIds: [line.lotId, changes.lotId],
+      });
+    }
   });
   await publishIssue("quality.issue_updated", issue, caller.userId, {
     changed: ["lines"],
@@ -932,14 +1015,19 @@ export async function deleteLine(
         "Set the disposition back to pending before removing this material",
     });
   }
-  await db.transaction(async (tx) => {
-    await lockOpenIssue(tx, issue.id);
+  await writeIssue(issue, caller, "quality.line_delete", async (context) => {
+    const { tx } = context;
     await tx
       .delete(qualityIssueLineTable)
       .where(eq(qualityIssueLineTable.id, line.id));
     await history(tx, issue, "line_removed", caller.userId, {
       lineId: line.id,
       description: line.description,
+    });
+    await settleIssueLots(context, {
+      issue,
+      userId: caller.userId,
+      lotIds: [line.lotId],
     });
   });
   await publishIssue("quality.issue_updated", issue, caller.userId, {
@@ -950,8 +1038,7 @@ export async function deleteLine(
 
 /**
  * Records a disposition (the MRB decision) on one line, or takes it back
- * with pending. A recorded decision: no stock moves until the Inventory app
- * exists.
+ * with pending. No stock moves; a lot the line names is released or rejected.
  */
 export async function setDisposition(
   issue: IssueRow,
@@ -965,8 +1052,8 @@ export async function setDisposition(
     return issueDetail(issue.id, caller.hidden);
   }
   const decided = body.disposition !== "pending";
-  await db.transaction(async (tx) => {
-    await lockOpenIssue(tx, issue.id);
+  await writeIssue(issue, caller, "quality.disposition", async (context) => {
+    const { tx } = context;
     await tx
       .update(qualityIssueLineTable)
       .set({
@@ -982,6 +1069,13 @@ export async function setDisposition(
       from: line.disposition,
       to: body.disposition,
     });
+    if (body.disposition !== line.disposition) {
+      await settleIssueLots(context, {
+        issue,
+        userId: caller.userId,
+        lotIds: [line.lotId],
+      });
+    }
   });
   await publishIssue("quality.disposition_set", issue, caller.userId, {
     lineId: line.id,

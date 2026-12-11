@@ -14,12 +14,32 @@ export type SequenceDefinition = {
 };
 
 const definitions = new Map<string, SequenceDefinition>();
+const families: SequenceDefinition[] = [];
 
 /** Declares a sequence. Later declarations of the same key replace it. */
 export function registerSequence(
   definition: Omit<SequenceDefinition, "suffix"> & { suffix?: string },
 ) {
   definitions.set(definition.key, { suffix: "", ...definition });
+}
+
+/**
+ * Declares one sequence per record: every key that starts with `key`
+ * ("lot_item_" + the item's id). Not on the settings page and not on its
+ * routes; the record's own settings show and change them.
+ */
+export function registerSequenceFamily(
+  definition: Omit<SequenceDefinition, "suffix"> & { suffix?: string },
+) {
+  families.push({ suffix: "", ...definition });
+}
+
+/** Whether a key belongs to one record rather than to the workspace. */
+export function isRecordSequence(key: string): boolean {
+  return (
+    !definitions.has(key) &&
+    families.some((family) => key.startsWith(family.key))
+  );
 }
 
 // Wave-1 sequences (quality issues, gauges, maintenance orders).
@@ -45,7 +65,10 @@ registerSequence({
 export function sequenceDefinition(
   key: string,
 ): SequenceDefinition | undefined {
-  return definitions.get(key);
+  const declared = definitions.get(key);
+  if (declared) return declared;
+  const family = families.find((entry) => key.startsWith(entry.key));
+  return family ? { ...family, key } : undefined;
 }
 
 export function sequenceDefinitions(): SequenceDefinition[] {

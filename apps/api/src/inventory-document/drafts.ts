@@ -15,6 +15,7 @@ import {
   type PostingContext,
   withSafePosting,
 } from "../utils/posting";
+import { replaceLineLots } from "./line-lots";
 import {
   type DocumentRow,
   type LineInput,
@@ -117,6 +118,9 @@ export async function createDraft(
     hiddenProjectIds: readonly string[];
   },
 ): Promise<DocumentRef> {
+  if (input.kind === "issue") {
+    throw bad("kind: a work order issues its own material");
+  }
   assertPurpose(input.kind, input.purpose);
   if (input.taskId) {
     const task = await loadWorkspaceTask(db, input.workspaceId, input.taskId);
@@ -352,15 +356,21 @@ export function updateLine(input: {
               patch.reasonId !== undefined ? patch.reasonId : line.reasonId,
             note: patch.note !== undefined ? patch.note : line.note,
             sourceLineId: line.sourceLineId,
+            lots: patch.lots,
           },
         ],
         0,
       );
       if (!row) throw new Error("prepareLines returned nothing");
+      const { lots = [], ...values } = row;
       await tx
         .update(inventoryDocumentLineTable)
-        .set({ ...row, position: line.position, updatedAt: new Date() })
+        .set({ ...values, position: line.position, updatedAt: new Date() })
         .where(eq(inventoryDocumentLineTable.id, line.id));
+      // Lots belong to the item and the way it goes.
+      if (patch.lots || fresh) {
+        await replaceLineLots(tx, document.workspaceId, line.id, lots);
+      }
       await touch(context, document, input.userId, "line_changed", 1);
       return refOf(document);
     },

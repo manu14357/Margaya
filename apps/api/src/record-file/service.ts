@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { getAppRecordType } from "../app-record/registry";
 import db from "../database";
 import {
   itemFileMetaTable,
@@ -71,6 +72,8 @@ export const KEY_MISMATCH = "Upload key does not match this record";
 export const RECORD_FILE_CAP_MESSAGE = `A record can have at most ${MAX_RECORD_FILES} files`;
 export const RELEASED_FILE_MESSAGE =
   "The file is released; unrelease it before changing or deleting it";
+export const FILE_IN_USE_MESSAGE =
+  "The record shows this file; take it off there before deleting it";
 
 const THUMBNAIL_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
@@ -653,6 +656,15 @@ export async function deleteRecordFile(
     if (!row) return null;
     if (row.released) {
       throw new HTTPException(409, { message: RELEASED_FILE_MESSAGE });
+    }
+    if (
+      await getAppRecordType(ref.recordType)?.fileInUse?.(
+        tx,
+        ref.recordId,
+        row.id,
+      )
+    ) {
+      throw new HTTPException(409, { message: FILE_IN_USE_MESSAGE });
     }
     const modelKeys = await modelObjectKeys(tx, { fileIds: [row.id] });
     await tx

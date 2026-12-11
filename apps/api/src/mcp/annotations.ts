@@ -79,6 +79,16 @@ const READ_ONLY = new Set([
   "list_purchase_orders",
   "get_purchase_order",
   "list_purchase_receipts",
+  // Work instructions (Production app).
+  "get_work_instruction",
+  // Work orders (Production app).
+  "search_work_orders",
+  "get_work_order",
+  "list_work_center_queue",
+  // Batches and serial numbers (Lots app).
+  "search_lots",
+  "get_lot",
+  "trace_lot",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage

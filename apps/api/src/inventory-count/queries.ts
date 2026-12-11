@@ -21,6 +21,7 @@ import {
   inventoryCountTable,
   itemCategoryTable,
   itemTable,
+  lotTable,
   projectTable,
   registerItemTable,
   siteTable,
@@ -260,6 +261,7 @@ export const itemColumns = {
   name: itemTable.name,
   unit: unitTable.code,
   decimals: unitTable.decimals,
+  tracking: itemTable.tracking,
 };
 export const binColumns = {
   id: registerItemTable.id,
@@ -433,11 +435,26 @@ const lineSelection = {
   line: inventoryCountLineTable,
   item: itemColumns,
   bin: binColumns,
+  lot: {
+    id: lotTable.id,
+    number: lotTable.number,
+    status: lotTable.status,
+    expiresOn: lotTable.expiresOn,
+  },
   counterId: counter.id,
   counterName: counter.name,
   onHand: inventoryBalanceTable.onHand,
   binSort: sql<string>`coalesce(${registerItemTable.code}, '')`,
+  lotSort: sql<string>`coalesce(${lotTable.number}, '')`,
 };
+
+// By place, item and lot, in an order no database collation changes.
+const LINE_ORDER = [
+  sql`coalesce(${registerItemTable.code}, '') collate "C"`,
+  sql`${itemTable.number} collate "C"`,
+  sql`coalesce(${lotTable.number}, '') collate "C"`,
+  sql`${inventoryCountLineTable.id} collate "C"`,
+];
 
 function linesQuery(executor: Executor, siteId: string) {
   return executor
@@ -449,6 +466,7 @@ function linesQuery(executor: Executor, siteId: string) {
       registerItemTable,
       eq(registerItemTable.id, inventoryCountLineTable.binId),
     )
+    .leftJoin(lotTable, eq(lotTable.id, inventoryCountLineTable.lotId))
     .leftJoin(counter, eq(counter.id, inventoryCountLineTable.countedBy))
     .leftJoin(
       inventoryBalanceTable,
@@ -456,6 +474,7 @@ function linesQuery(executor: Executor, siteId: string) {
         eq(inventoryBalanceTable.itemId, inventoryCountLineTable.itemId),
         eq(inventoryBalanceTable.siteId, siteId),
         eq(inventoryBalanceTable.binKey, inventoryCountLineTable.binKey),
+        eq(inventoryBalanceTable.lotKey, inventoryCountLineTable.lotKey),
       ),
     );
 }
@@ -468,6 +487,7 @@ function lineView(record: LineRecord, visible: boolean) {
     id: line.id,
     item: record.item,
     bin: line.binId ? record.bin : null,
+    lot: line.lotId ? record.lot : null,
     found: line.found,
     countedQuantity: plainOrNull(line.countedQuantity),
     countedBy: person(record.counterId, record.counterName),
@@ -524,23 +544,21 @@ export async function listLines(
         ilike(itemTable.number, pattern),
         ilike(itemTable.name, pattern),
         ilike(registerItemTable.code, pattern),
+        ilike(lotTable.number, pattern),
       ),
     );
   }
-  const order = sql`(coalesce(${registerItemTable.code}, '') collate "C", ${itemTable.number} collate "C", ${inventoryCountLineTable.id} collate "C")`;
   if (input.cursor) {
-    const [bin = "", number = "", id = ""] = decodeCursor(input.cursor, 3);
+    const after = decodeCursor(input.cursor, LINE_ORDER.length).map(
+      (key) => sql`${key} collate "C"`,
+    );
     where.push(
-      sql`${order} > (${bin} collate "C", ${number} collate "C", ${id} collate "C")`,
+      sql`(${sql.join(LINE_ORDER, sql`, `)}) > (${sql.join(after, sql`, `)})`,
     );
   }
   const rows = await linesQuery(db, count.siteId)
     .where(and(...where))
-    .orderBy(
-      sql`coalesce(${registerItemTable.code}, '') collate "C"`,
-      sql`${itemTable.number} collate "C"`,
-      sql`${inventoryCountLineTable.id} collate "C"`,
-    )
+    .orderBy(...LINE_ORDER)
     .limit(input.limit + 1);
   const page = rows.slice(0, input.limit);
   const last = page.at(-1);
@@ -548,7 +566,12 @@ export async function listLines(
     lines: page.map((record) => lineView(record, visible)),
     nextCursor:
       rows.length > input.limit && last
-        ? encodeCursor([last.binSort, last.item.number, last.line.id])
+        ? encodeCursor([
+            last.binSort,
+            last.item.number,
+            last.lotSort,
+            last.line.id,
+          ])
         : null,
   };
 }
@@ -557,11 +580,7 @@ export async function listLines(
 export async function allLines(count: CountRow, visible: boolean) {
   const rows = await linesQuery(db, count.siteId)
     .where(eq(inventoryCountLineTable.countId, count.id))
-    .orderBy(
-      sql`coalesce(${registerItemTable.code}, '') collate "C"`,
-      sql`${itemTable.number} collate "C"`,
-      sql`${inventoryCountLineTable.id} collate "C"`,
-    );
+    .orderBy(...LINE_ORDER);
   return rows.map((record) => lineView(record, visible));
 }
 

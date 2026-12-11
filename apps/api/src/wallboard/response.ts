@@ -1,3 +1,4 @@
+import { WORK_ORDER_PRIORITIES } from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import {
   WALLBOARD_GOOD_WHEN,
@@ -15,6 +16,9 @@ export const wallboardSlideSchema = z
   .object({
     source: z.enum(WALLBOARD_SLIDE_SOURCES),
     viewId: z.string().nullable(),
+    workCenterId: z.string().optional().openapi({
+      description: "Only for source work_center.",
+    }),
     dwellSeconds: z.number().int(),
   })
   .openapi("WallboardSlide");
@@ -123,9 +127,10 @@ export const wallboardScreenSchema = z
         index: z.number().int(),
         source: z.enum(WALLBOARD_SLIDE_SOURCES),
         name: z.string().nullable().openapi({
-          description: "The view's name; null for the project board.",
+          description:
+            "The view's or work center's name; null for the project board.",
         }),
-        layout: z.enum(["board", "list", "table", "calendar"]),
+        layout: z.enum(["board", "list", "table", "calendar", "queue"]),
         dwellSeconds: z.number().int(),
       }),
     ),
@@ -152,11 +157,45 @@ const screenTaskSchema = z
   })
   .openapi("WallboardScreenTask");
 
+const queueCard = z.object({
+  order: z.string(),
+  operation: z.string(),
+  item: z.string(),
+  itemName: z.string(),
+  unit: z.string(),
+  good: z.string(),
+  target: z.string(),
+  dueDate: z.string().nullable(),
+  late: z.boolean(),
+  priority: z.enum(WORK_ORDER_PRIORITIES),
+});
+
+const workCenterQueueSchema = z
+  .object({
+    down: z.boolean(),
+    maintained: z.boolean(),
+    running: z.array(
+      queueCard.extend({
+        since: nullableResponseTimestamp,
+        people: z.array(z.string()),
+      }),
+    ),
+    next: z.array(
+      queueCard.extend({
+        ready: z.boolean().openapi({
+          description: "False while an earlier operation is not done.",
+        }),
+      }),
+    ),
+    waitingCount: z.number().int(),
+  })
+  .openapi("WallboardWorkCenterQueue");
+
 export const wallboardSlideContentSchema = z
   .object({
     index: z.number().int(),
     name: z.string().nullable(),
-    layout: z.enum(["board", "list", "table", "calendar"]),
+    layout: z.enum(["board", "list", "table", "calendar", "queue"]),
     groupBy: z.string().nullable(),
     today: z
       .string()
@@ -178,5 +217,8 @@ export const wallboardSlideContentSchema = z
         tasks: z.array(screenTaskSchema),
       }),
     ),
+    queue: workCenterQueueSchema.optional().openapi({
+      description: "Only for layout queue; groups is then empty.",
+    }),
   })
   .openapi("WallboardSlideContent");

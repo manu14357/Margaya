@@ -19,6 +19,9 @@ const LOOKS_SECRET_BUT_IS_NOT = new Set([
   "change_request_item.supersession_mode",
   // The hash of an imported file, so the same file is refused twice.
   "inventory_document.import_hash",
+  // Whether an instruction step's check passed.
+  "work_order_step_record.passed",
+  "work_instruction_step_record.passed",
 ]);
 const SECRET_LIKE =
   /pass|secret|token|api_?key|hash|session|credential|private|signing/i;

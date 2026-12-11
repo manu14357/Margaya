@@ -15,6 +15,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { deviceOpensFilesOf } from "../shared-device/scope";
 import { getPrivateObject } from "../storage/s3";
 import {
   assetResponseType,
@@ -24,6 +25,8 @@ import {
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { stepFileInWork } from "../work-instruction/lifecycle";
+import { WORK_INSTRUCTION_RECORD_TYPE } from "../work-instruction/types";
 import { assertRecordWriteAccess, storedFileFilter } from "./access";
 import { contentDisposition } from "./disposition";
 import { listFileLibrary } from "./library";
@@ -309,10 +312,24 @@ async function fileOf(
   return row;
 }
 
+/**
+ * The path names no record, so a shared device's path check can't tell the
+ * floor's files from a stock document's: that is decided here.
+ */
+async function openOnDevice(c: Context, row: RecordFileRow) {
+  if (!c.get("apiKey")?.sharedDevice) return true;
+  if (row.recordType === WORK_INSTRUCTION_RECORD_TYPE) {
+    return stepFileInWork(row.recordId, row.id);
+  }
+  return deviceOpensFilesOf(row.recordType);
+}
+
 /** One file by its id alone, for a caller who may open it, else 404. */
 async function openableFile(c: Context, workspaceId: string, fileId: string) {
   const row = await loadRecordFile(workspaceId, fileId);
-  if (!row) throw new HTTPException(404, { message: RECORD_FILE_NOT_FOUND });
+  if (!row || !(await openOnDevice(c, row))) {
+    throw new HTTPException(404, { message: RECORD_FILE_NOT_FOUND });
+  }
   try {
     await assertRecordAccess(c, {
       workspaceId,

@@ -1,4 +1,5 @@
 import { PURCHASE_ORDER_STATUSES } from "../database/schema";
+import { lineLotsField } from "../lot/fields";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
@@ -256,6 +257,7 @@ export const receiveBody = z
             description: "The item's usual location when left out.",
           }),
           note: z.string().max(MAX_DESCRIPTION).nullable().optional(),
+          lots: lineLotsField,
         }),
       )
       .min(1)

@@ -5,6 +5,7 @@ import {
   ITEM_REVISION_STATUSES,
   ITEM_SUPERSESSION_MODES,
   ITEM_SUPPLIES,
+  ITEM_TRACKINGS,
   MAX_BULK_ITEMS,
   MAX_CATEGORY_NAME,
   MAX_DESCRIPTION,
@@ -19,7 +20,6 @@ import {
   MAX_PROPERTY_VALUE,
   MAX_REVISION,
   NUMBER_MODES,
-  OFFERED_TRACKINGS,
   RELEASE_CONTROLS,
   TASK_ITEM_ROLES,
 } from "./types";
@@ -42,9 +42,9 @@ export const supplySchema = z.enum(ITEM_SUPPLIES).openapi({
   description:
     "How the item is supplied: made in house, bought, or taken from stock.",
 });
-export const trackingSchema = z.enum(OFFERED_TRACKINGS).openapi({
+export const trackingSchema = z.enum(ITEM_TRACKINGS).openapi({
   description:
-    "none or quantity. Batch and serial arrive with the Lots module; services are never tracked.",
+    "none, quantity, batch or serial. Batch and serial need the Lots app on; services are never tracked.",
 });
 const quantitySchema = z
   .union([z.string().max(32), z.number().positive()])

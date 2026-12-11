@@ -91,11 +91,29 @@ export async function takeNextNumber(
     at?: Date;
   },
 ): Promise<string> {
+  const [number] = await takeNextNumbers(tx, { ...input, count: 1 });
+  if (number === undefined) throw new Error("No number was taken");
+  return number;
+}
+
+/** `count` numbers in a row, taken at once (serial numbers of a receipt). */
+export async function takeNextNumbers(
+  tx: Transaction,
+  input: {
+    workspaceId: string;
+    sequenceKey: string;
+    count: number;
+    siteCode?: string | null;
+    at?: Date;
+  },
+): Promise<string[]> {
+  const { count } = input;
+  if (count < 1) return [];
   const definition = definitionOrThrow(input.sequenceKey);
   await ensureSequenceRow(tx, input.workspaceId, definition);
   const [row] = await tx
     .update(numberSequenceTable)
-    .set({ next: sql`${numberSequenceTable.next} + 1` })
+    .set({ next: sql`${numberSequenceTable.next} + ${count}::int` })
     .where(sequenceCondition(input.workspaceId, input.sequenceKey))
     .returning({
       next: numberSequenceTable.next,
@@ -105,11 +123,14 @@ export async function takeNextNumber(
     });
   if (!row) throw new Error("The number sequence could not be advanced");
   const timeZone = await workspaceTimeZone(tx, input.workspaceId);
-  return formatSequenceNumber(row, Number(row.next) - 1, {
-    at: input.at,
-    timeZone,
-    siteCode: input.siteCode,
-  });
+  const first = Number(row.next) - count;
+  return Array.from({ length: count }, (_, index) =>
+    formatSequenceNumber(row, first + index, {
+      at: input.at,
+      timeZone,
+      siteCode: input.siteCode,
+    }),
+  );
 }
 
 /**

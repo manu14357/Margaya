@@ -31,6 +31,14 @@ import type { NewLineRow } from "../inventory-document/lines";
 import { postLocked } from "../inventory-document/post";
 import { postingDateProblem } from "../inventory-document/rules";
 import { insertDocument } from "../inventory-document/store";
+import {
+  isCalendarDay,
+  loadItemLotRules,
+  loadLotProperties,
+  MAX_LOT_NUMBER,
+  newLotProblems,
+} from "../lot/rules";
+import { findLotsByNumber, isTracked } from "../lot/service";
 import { type RecordImportReport, runRecordImport } from "../record-import";
 import {
   assertPreflight,
@@ -61,6 +69,11 @@ const COLUMNS = [
   { key: "location", aliases: ["bin", "location_code"] },
   { key: "quantity", aliases: ["qty", "on_hand"], required: true },
   { key: "unit", aliases: ["uom", "unit_code"] },
+  {
+    key: "lot",
+    aliases: ["lot_number", "batch", "batch_number", "serial", "serial_number"],
+  },
+  { key: "expires_on", aliases: ["expiry_date", "expires", "expiry"] },
   { key: "note", aliases: ["comment", "notes"] },
 ] as const;
 type ColumnKey = (typeof COLUMNS)[number]["key"];
@@ -75,6 +88,9 @@ type OpeningRow = {
   enteredQuantity: string | null;
   enteredUnitId: string | null;
   conversionFactor: string;
+  /** Batch and serial items: one row per lot. */
+  lot: string | null;
+  expiresOn: string | null;
   note: string | null;
 };
 
@@ -279,6 +295,52 @@ function convert(
   };
 }
 
+function lotProblems(
+  item: CatalogItem,
+  cells: Record<ColumnKey, string>,
+  quantity: string | null,
+): Problem[] {
+  const label = stockItemLabel(item);
+  if (!isTracked(item)) {
+    return cells.lot || cells.expires_on
+      ? [
+          {
+            column: cells.lot ? "lot" : "expires_on",
+            message: `${label} is not tracked by batch or serial number`,
+          },
+        ]
+      : [];
+  }
+  const problems: Problem[] = [];
+  const serial = item.tracking === "serial";
+  if (!cells.lot) {
+    problems.push({
+      column: "lot",
+      message: serial
+        ? `Name the serial number of ${label}`
+        : `Name the batch of ${label}`,
+    });
+  } else if (cells.lot.length > MAX_LOT_NUMBER) {
+    problems.push({
+      column: "lot",
+      message: `At most ${MAX_LOT_NUMBER} characters`,
+    });
+  }
+  if (cells.expires_on && !isCalendarDay(cells.expires_on)) {
+    problems.push({
+      column: "expires_on",
+      message: "Write the date as YYYY-MM-DD",
+    });
+  }
+  if (serial && quantity !== null && compareDecimal(quantity, "1") !== 0) {
+    problems.push({
+      column: "quantity",
+      message: "A serial number is one piece; give each its own row",
+    });
+  }
+  return problems;
+}
+
 function checkRow(
   cells: Record<ColumnKey, string>,
   catalog: Catalog,
@@ -322,15 +384,29 @@ function checkRow(
   }
   const converted = convert(cells.quantity, cells.unit, item, catalog);
   if (isProblem(converted)) problems.push(converted);
+  problems.push(
+    ...lotProblems(
+      item,
+      cells,
+      isProblem(converted) ? null : converted.quantity,
+    ),
+  );
   if (cells.note.length > 2_000) {
     problems.push({ column: "note", message: "At most 2000 characters" });
   }
   if (site && bin !== undefined) {
-    const place = `${item.id}|${site.id}|${bin?.id ?? ""}`;
-    if (placed.has(place)) {
+    const lot = isTracked(item) ? keyOf(cells.lot) : "";
+    const place =
+      item.tracking === "serial"
+        ? `${item.id}|${lot}`
+        : `${item.id}|${site.id}|${bin?.id ?? ""}|${lot}`;
+    if (placed.has(place) && (lot || !isTracked(item))) {
       problems.push({
-        column: null,
-        message: `${stockItemLabel(item)} is in this place on an earlier row; put the total on one row`,
+        column: lot ? "lot" : null,
+        message:
+          item.tracking === "serial"
+            ? `Serial number ${cells.lot} is on an earlier row`
+            : `${stockItemLabel(item)}${lot ? `, batch ${cells.lot},` : ""} is in this place on an earlier row; put the total on one row`,
       });
     }
     placed.add(place);
@@ -346,6 +422,8 @@ function checkRow(
       siteId: site.id,
       binId: bin?.id ?? null,
       ...converted,
+      lot: isTracked(item) ? cells.lot : null,
+      expiresOn: cells.expires_on || null,
       note: cells.note || null,
     },
   };
@@ -370,13 +448,14 @@ export function openingBatches(rows: readonly OpeningRow[]): OpeningBatch[] {
       const sorted = [...siteRows].sort(
         (a, b) =>
           byCodeUnits(a.item.id, b.item.id) ||
-          byCodeUnits(a.binId ?? "", b.binId ?? ""),
+          byCodeUnits(a.binId ?? "", b.binId ?? "") ||
+          byCodeUnits(keyOf(a.lot ?? ""), keyOf(b.lot ?? "")),
       );
       const content = createHash("sha256");
       content.update(siteId);
       for (const row of sorted) {
         content.update(
-          `\n${row.item.id}|${row.binId ?? ""}|${scaleByFactors(row.quantity, [])}`,
+          `\n${row.item.id}|${row.binId ?? ""}|${scaleByFactors(row.quantity, [])}${row.lot ? `|${keyOf(row.lot)}|${row.expiresOn ?? ""}` : ""}`,
         );
       }
       const site = content.digest("hex");
@@ -459,6 +538,47 @@ async function alreadyStocked(
   ];
 }
 
+/** The lots the rows name that are there already, and why others can't be. */
+async function lotsOf(
+  executor: Executor,
+  workspaceId: string,
+  rows: readonly OpeningRow[],
+) {
+  const tracked = new Map<string, OpeningRow[]>();
+  for (const row of rows) {
+    if (!row.lot) continue;
+    tracked.set(row.item.id, [...(tracked.get(row.item.id) ?? []), row]);
+  }
+  const ids = [...tracked.keys()];
+  const rules = await loadItemLotRules(executor, workspaceId, ids);
+  const properties = await loadLotProperties(executor, ids);
+  const lotIds = new Map<OpeningRow, string>();
+  const problems: PostingProblem[] = [];
+  for (const [itemId, own] of tracked) {
+    const known = await findLotsByNumber(
+      executor,
+      itemId,
+      own.flatMap((row) => row.lot ?? []),
+    );
+    const checked = new Set<string>();
+    for (const row of own) {
+      const number = keyOf(row.lot ?? "");
+      const lot = known.get(number);
+      const itemRules = rules.get(itemId);
+      if (lot) lotIds.set(row, lot.id);
+      if (lot || !itemRules || checked.has(number)) continue;
+      checked.add(number);
+      problems.push(
+        ...newLotProblems(row.item, itemRules, properties.get(itemId) ?? [], {
+          number: row.lot,
+          expiresOn: row.expiresOn,
+        }),
+      );
+    }
+  }
+  return { lotIds, problems };
+}
+
 /** Every check a posting would make, without writing. */
 async function problemsOf(
   executor: Executor,
@@ -469,17 +589,21 @@ async function problemsOf(
     input.postingDate,
     await workspaceToday(input.workspaceId, executor),
   );
+  const lots = await lotsOf(executor, input.workspaceId, rows);
   return checkStock(executor, {
     ...input,
     shortStock: "refuse",
     problems: [
       ...(date ? [date] : []),
       ...(await alreadyStocked(executor, input.workspaceId, rows)),
+      ...lots.problems,
     ],
     entries: rows.map((row) => ({
       itemId: row.item.id,
       siteId: row.siteId,
       binId: row.binId,
+      lotId: lots.lotIds.get(row) ?? null,
+      newLot: lots.lotIds.has(row) ? undefined : (row.lot ?? undefined),
       quantity: row.quantity,
       entryType: "receipt" as const,
     })),
@@ -495,6 +619,17 @@ const toLine = (row: OpeningRow, position: number): NewLineRow => ({
   toBinId: row.binId,
   note: row.note,
   position,
+  // The number becomes a lot when the receipt posts.
+  lots: row.lot
+    ? [
+        {
+          lotId: null,
+          lotNumber: row.lot,
+          quantity: row.quantity,
+          expiresOn: row.expiresOn,
+        },
+      ]
+    : [],
 });
 
 export type OpeningDocument = { id: string; number: string };

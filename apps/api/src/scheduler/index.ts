@@ -19,6 +19,7 @@ import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
 import { runStockBalanceCheck } from "../inventory-document/jobs";
 import { runStockLevelCheck } from "../inventory-stock/jobs";
+import { runExpiryNotices } from "../lot/expiry-notices";
 import { runMaintenancePlans } from "../maintenance/plans";
 import { deleteExpiredStates } from "../mcp/oauth-store";
 import { runMcpOauthCleanup } from "../mcp/tokens";
@@ -267,6 +268,14 @@ export function initializeScheduler(): void {
     new Cron(
       "37 * * * *",
       withCheckIn("purchasing-order-watch", () => runOrderWatch()),
+    ),
+  );
+  // Lots that expire soon: one notice a day per workspace, in its morning,
+  // and each lot once. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "47 * * * *",
+      withCheckIn("lots-expiry-notices", () => runExpiryNotices()),
     ),
   );
   // Requeues exports a crash left behind and starts queued ones on this

@@ -10,6 +10,7 @@ import db from "../database";
 import {
   inspectionChecklistTable,
   inspectionRunTable,
+  inventoryDocumentLineLotTable,
   inventoryDocumentLineTable,
   inventoryDocumentTable,
   inventoryItemSettingsTable,
@@ -25,6 +26,7 @@ import {
   stockItemLabel,
 } from "../inventory/catalog";
 import { STOCK_DOCUMENT_RECORD_TYPE } from "../inventory/types";
+import { acceptLots, holdLots, rejectLots, releaseHoldsOf } from "../lot/holds";
 import { assertProjectFeatureEnabled } from "../project/features";
 import { failedItemsOf } from "../quality/inspection-link";
 import { createIssue, createIssueFromInspection } from "../quality/issues";
@@ -37,6 +39,7 @@ import {
   withSafePosting,
 } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
+import { lotQuantity, lotsOfPart } from "./line-lots";
 import {
   type DocumentRow,
   effectiveQuantity,
@@ -137,6 +140,66 @@ export async function putAwayQuantities(
   );
 }
 
+/** As putAwayQuantities, per lot: `lineId|lotId` to what was put away. */
+export async function putAwayLots(
+  executor: Executor,
+  workspaceId: string,
+  lineIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (lineIds.length === 0) return new Map();
+  const rows = await executor
+    .select({
+      lineId: inventoryDocumentLineTable.sourceLineId,
+      lotId: inventoryDocumentLineLotTable.lotId,
+      quantity: sql<string>`sum(${inventoryDocumentLineLotTable.quantity})`,
+    })
+    .from(inventoryDocumentLineLotTable)
+    .innerJoin(
+      inventoryDocumentLineTable,
+      eq(inventoryDocumentLineTable.id, inventoryDocumentLineLotTable.lineId),
+    )
+    .innerJoin(
+      inventoryDocumentTable,
+      eq(inventoryDocumentTable.id, inventoryDocumentLineTable.documentId),
+    )
+    .where(
+      and(
+        eq(inventoryDocumentTable.workspaceId, workspaceId),
+        eq(inventoryDocumentTable.purpose, "put_away"),
+        sql`${inventoryDocumentTable.status} <> 'voided'`,
+        inArray(inventoryDocumentLineTable.sourceLineId, [...lineIds]),
+      ),
+    )
+    .groupBy(
+      inventoryDocumentLineTable.sourceLineId,
+      inventoryDocumentLineLotTable.lotId,
+    );
+  return new Map(
+    rows.map((row) => [
+      `${row.lineId}|${row.lotId}`,
+      addDecimal(row.quantity, "0"),
+    ]),
+  );
+}
+
+/** The lots of a line that wait in the inspection location. */
+export function lotsToPutAway(
+  line: LineRow,
+  putAway: ReadonlyMap<string, string>,
+): { lotId: string; number: string; quantity: string }[] {
+  return line.lots.flatMap((lot) => {
+    const { lotId } = lot;
+    if (!lotId) return [];
+    const quantity = addDecimal(
+      lotQuantity(lot),
+      `-${putAway.get(`${line.id}|${lotId}`) ?? "0"}`,
+    );
+    return compareDecimal(quantity, "0") > 0
+      ? [{ lotId, number: lot.lotNumber, quantity }]
+      : [];
+  });
+}
+
 /** What a passed line still has in the inspection location. */
 export function leftToPutAway(
   line: Pick<LineRow, "id" | "inspection" | "quantity" | "correctedQuantity">,
@@ -159,6 +222,39 @@ function assertInspected(document: DocumentRow, line: LineRow) {
   }
 }
 
+/**
+ * What the result does to the line's lots: waiting holds them, passed lets
+ * them go, failed rejects them. A result that changes takes the earlier one
+ * back.
+ */
+async function setLots(
+  context: PostingContext,
+  document: DocumentRow,
+  line: LineRow,
+  result: "pending" | "passed" | "failed",
+  userId: string | null,
+  note?: string | null,
+) {
+  const lotIds = line.lots.flatMap((lot) =>
+    lot.lotId && compareDecimal(lotQuantity(lot), "0") > 0 ? lot.lotId : [],
+  );
+  if (lotIds.length === 0) return;
+  const who = { workspaceId: document.workspaceId, userId };
+  const what = result === "pending" ? "open again" : result;
+  const reason = `${document.number}, inspection ${what}${note ? `: ${note}` : ""}`;
+  const hold = { source: "inspection", sourceId: line.id } as const;
+  if (result === "failed") {
+    await rejectLots(context, { ...who, lotIds, reason });
+  } else if (line.inspection === "failed") {
+    await acceptLots(context, { ...who, lotIds, reason });
+  }
+  if (result === "pending") {
+    await holdLots(context, { ...who, ...hold, lotIds, reason });
+  } else {
+    await releaseHoldsOf(context, { ...who, ...hold, note: reason });
+  }
+}
+
 async function setResult(
   context: PostingContext,
   document: DocumentRow,
@@ -173,6 +269,7 @@ async function setResult(
     .update(inventoryDocumentLineTable)
     .set({ ...values, inspection: result, updatedAt: new Date() })
     .where(eq(inventoryDocumentLineTable.id, line.id));
+  await setLots(context, document, line, result, userId, note);
   const item = line.itemId
     ? (await loadStockItems(tx, document.workspaceId, [line.itemId])).get(
         line.itemId,
@@ -465,6 +562,8 @@ export type PutAwayLine = {
   lineId: string;
   quantity: string;
   toBinId: string | null;
+  /** Batch and serial items; left out when all that is left goes. */
+  lots?: readonly { lotId: string; quantity: string }[];
 };
 
 /**
@@ -498,6 +597,16 @@ export function putAway(
         workspaceId,
         call.lines.map((entry) => entry.lineId),
       );
+      const doneLots = await putAwayLots(
+        tx,
+        workspaceId,
+        call.lines.map((entry) => entry.lineId),
+      );
+      const items = await loadStockItems(
+        tx,
+        workspaceId,
+        receiptLines.flatMap((line) => line.itemId ?? []),
+      );
       const inputs = call.lines.map((entry) => {
         const line = lineOf(receiptLines, entry.lineId);
         if (line.inspection !== "passed" || !line.itemId) {
@@ -519,6 +628,12 @@ export function putAway(
           fromBinId: line.toBinId,
           toBinId: entry.toBinId,
           sourceLineId: line.id,
+          lots: lotsOfPart({
+            item: items.get(line.itemId),
+            quantity: roundDecimal(entry.quantity),
+            left: lotsToPutAway(line, doneLots),
+            named: entry.lots,
+          }),
         };
       });
       const rows = await prepareLines(

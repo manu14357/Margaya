@@ -828,3 +828,113 @@ describe("purchase order tools", () => {
     });
   });
 });
+
+describe("lot tools (batches and serial numbers)", () => {
+  const item = {
+    id: "i1",
+    number: "STEEL",
+    revision: "",
+    name: "Steel",
+    unitCode: "EA",
+    unitCost: "9.99",
+  };
+  const lot = {
+    id: "l1",
+    number: "HEAT-1",
+    kind: "batch",
+    status: "on_hold",
+    expiresOn: "2027-01-01",
+    onHand: "5",
+    available: "0",
+    item,
+    unitCost: "9.99",
+    createdBy: "Ann",
+  };
+
+  it("finds lots with only the filters that were given", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({ lots: [lot], nextCursor: "next", hasAny: true }),
+    );
+    const result = await call("search_lots", {
+      workspaceId: "ws 1",
+      q: "HEAT 1",
+      view: "in_stock",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/lots/ws%201/lots?q=HEAT+1&view=in_stock",
+      method: "GET",
+    });
+    const answer = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(answer).toMatchObject({
+      lots: [{ number: "HEAT-1", item: { number: "STEEL" } }],
+      nextCursor: "next",
+    });
+    expect(JSON.stringify(answer)).not.toContain("9.99");
+  });
+
+  it("reads one lot without costs, whatever the API adds", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        ...lot,
+        notes: "Keep dry",
+        stock: [{ site: { name: "Main" }, bin: null, onHand: "5", value: 50 }],
+        holds: [{ id: "h1", source: "manual", reason: "Wet" }],
+        properties: [],
+        recalls: [],
+        sourceDocument: null,
+        workOrder: null,
+      }),
+    );
+    const result = await call("get_lot", { workspaceId: "ws1", lotId: "l/1" });
+    expect(lastRequest().url).toBe("http://api.test/api/lots/ws1/lots/l%2F1");
+    const text = result.content[0]?.text ?? "";
+    expect(text).toContain("Keep dry");
+    expect(text).not.toMatch(/9\.99|"value": ?50/);
+  });
+
+  it("traces a lot one way or both", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        up: null,
+        down: {
+          lots: [{ ...lot, depth: 0 }],
+          orders: [{ id: "o1", number: null, status: null, item: null }],
+          links: [
+            { kind: "issued", orderId: "o1", lotId: "l1", quantity: "5" },
+          ],
+          documents: null,
+          stopped: "depth",
+        },
+      }),
+    );
+    const result = await call("trace_lot", {
+      workspaceId: "ws1",
+      lotId: "l1",
+      direction: "down",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/lots/ws1/trace/l1?direction=down",
+    );
+    const answer = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(answer.up).toBeNull();
+    expect(answer.down).toMatchObject({
+      workOrders: [{ id: "o1", number: null }],
+      stopped: "depth",
+    });
+    expect(JSON.stringify(answer)).not.toContain("9.99");
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const name of ["search_lots", "get_lot", "trace_lot"]) {
+      expect(mcpToolAnnotations(name).readOnlyHint).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/lot-tools.ts")).toBe(
+      read("apps/api/src/mcp/lot-tools.ts"),
+    );
+  });
+});

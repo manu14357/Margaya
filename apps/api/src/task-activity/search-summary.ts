@@ -72,6 +72,12 @@ export function taskDetailActivitySummary(
       return `linked ${text(data.code)} ${text(data.name)}`;
     case "asset_unlinked":
       return `unlinked ${text(data.code)} ${text(data.name)}`;
+    case "work_order_created":
+      return `created work order ${text(data.number)}`;
+    case "work_order_deleted":
+      return `deleted work order ${text(data.number)}`;
+    case "work_order_status_changed":
+      return `changed work order ${text(data.number)} to ${text(data.status).replace("_", " ")}`;
     case "description_changed":
       return "updated the description";
     case "relation_added": {

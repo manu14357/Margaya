@@ -6,6 +6,7 @@ import { projectTable } from "../database/schema";
 import { hiddenFromUserAndKey, isWorkspaceGuest } from "../project/visibility";
 import {
   hasWorkspacePermission,
+  projectsCappedForUser,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { appDisabledError, isWorkspaceAppEnabled } from "../workspace-app/gate";
@@ -27,6 +28,25 @@ export type RecordAccess = {
   viewer: RecordViewer;
 };
 
+/** `cappedProjectIds` for a person, one lookup per permission set. */
+export function cappedProjectsOf(
+  userId: string,
+  workspaceId: string,
+): NonNullable<RecordViewer["cappedProjectIds"]> {
+  const known = new Map<string, Promise<ReadonlySet<string>>>();
+  return (permissions) => {
+    const key = JSON.stringify(permissions);
+    let capped = known.get(key);
+    if (!capped) {
+      capped = projectsCappedForUser(userId, workspaceId, [permissions]).then(
+        (ids) => new Set(ids),
+      );
+      known.set(key, capped);
+    }
+    return capped;
+  };
+}
+
 /**
  * The viewer for record visibility: the caller plus every project hidden
  * from them or outside the request's project-limited API key.
@@ -39,6 +59,7 @@ export async function recordViewer(
     userId,
     workspaceId,
     hiddenProjectIds: new Set(await hiddenFromUserAndKey(userId, workspaceId)),
+    cappedProjectIds: cappedProjectsOf(userId, workspaceId),
   };
 }
 

@@ -14,6 +14,7 @@ import {
   workspaceTable,
   workspaceUserTable,
 } from "../database/schema";
+import { roleIncludesSql } from "../project/visibility";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -105,7 +106,7 @@ async function getWorkspacesNeedingReminder(
       workspaceUserTable,
       and(
         eq(workspaceUserTable.workspaceId, workspaceBillingTable.workspaceId),
-        eq(workspaceUserTable.role, "owner"),
+        roleIncludesSql(workspaceUserTable.role, "owner"),
       ),
     )
     .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))

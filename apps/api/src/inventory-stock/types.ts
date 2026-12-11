@@ -3,6 +3,8 @@
 
 /** App-record type of a bin: history, search and favourites. */
 export const BIN_RECORD_TYPE = "inventory_location" as const;
+/** The Stock tab's list as a file; no record of its own. */
+export const STOCK_LIST_TYPE = "inventory_stock" as const;
 
 export const DEFAULT_PAGE = 50;
 export const MAX_PAGE = 200;
@@ -29,6 +31,9 @@ export const MOVEMENT_KINDS = [
   "adjust",
   "count",
   "scrap",
+  "issue",
+  "output",
+  "lot",
 ] as const;
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 

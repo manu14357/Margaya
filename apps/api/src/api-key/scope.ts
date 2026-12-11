@@ -55,6 +55,11 @@ export const API_KEY_AREAS = [
   "supplier",
   "purchase_order",
   "rfq",
+  // The Production app's work orders and work instructions.
+  "work_order",
+  "work_instruction",
+  // The Lots app's batches, serial units, trace and recalls.
+  "lot",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 

@@ -111,3 +111,56 @@ export async function carryRecordFiles(
       : null,
   };
 }
+
+/**
+ * Copies the named files of a record onto another one, inside the
+ * transaction that makes it, for a record whose own text points at them. Like
+ * carryRecordFiles, the new rows share the stored objects. Returns the new id
+ * of each file; an id that is not a file of the record is left out.
+ */
+export async function copyRecordFiles(
+  tx: Transaction,
+  input: { from: RecordRef; toRecordId: string; fileIds: readonly string[] },
+): Promise<Map<string, string>> {
+  const { from, toRecordId } = input;
+  if (input.fileIds.length === 0) return new Map();
+  const sources = await tx
+    .select()
+    .from(recordAttachmentTable)
+    .where(
+      and(
+        eq(recordAttachmentTable.workspaceId, from.workspaceId),
+        eq(recordAttachmentTable.recordType, from.recordType),
+        eq(recordAttachmentTable.recordId, from.recordId),
+        inArray(recordAttachmentTable.id, [...new Set(input.fileIds)]),
+      ),
+    )
+    .orderBy(asc(recordAttachmentTable.id))
+    .for("share");
+  if (sources.length === 0) return new Map();
+  const newIds = new Map(sources.map((file) => [file.id, createId()]));
+  await tx.insert(recordAttachmentTable).values(
+    sources.map((file) => ({
+      ...file,
+      id: newIds.get(file.id) as string,
+      recordId: toRecordId,
+    })),
+  );
+  // Who may open a file stays with the copy; its release does not.
+  const metas = await tx
+    .select()
+    .from(itemFileMetaTable)
+    .where(inArray(itemFileMetaTable.fileId, [...newIds.keys()]));
+  if (metas.length > 0) {
+    await tx.insert(itemFileMetaTable).values(
+      metas.map((meta) => ({
+        ...meta,
+        fileId: newIds.get(meta.fileId) as string,
+        released: false,
+        releasedAt: null,
+        releasedBy: null,
+      })),
+    );
+  }
+  return newIds;
+}

@@ -39,6 +39,14 @@ export const WEBHOOK_ENTITY_TYPES = [
   "gauge",
   // Engineering change requests (Items app).
   "change_request",
+  // Work instructions (Production app).
+  "work_instruction",
+  "work_instruction_run",
+  // Batch and serial lots, and their recalls (Lots app).
+  "lot",
+  "lot_recall",
+  // Work orders (Production app).
+  "work_order",
 ] as const;
 export type WebhookEntityType = (typeof WEBHOOK_ENTITY_TYPES)[number];
 

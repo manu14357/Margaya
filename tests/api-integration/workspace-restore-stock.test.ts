@@ -52,7 +52,13 @@ afterAll(() => {
 async function plant() {
   const s = await exportScene();
   const { owner, workspaceId } = s;
-  for (const appKey of ["items", "inventory", "purchasing", "quality"]) {
+  for (const appKey of [
+    "items",
+    "inventory",
+    "purchasing",
+    "quality",
+    "lots",
+  ]) {
     await db
       .insert(schema.workspaceAppTable)
       .values({ workspaceId, appKey, enabled: true, enabledBy: owner.id });
@@ -179,7 +185,8 @@ async function expectBalancesAddUp(workspaceId: string) {
         (row) =>
           row.itemId === balance.itemId &&
           row.siteId === balance.siteId &&
-          (row.binId ?? "") === balance.binKey,
+          (row.binId ?? "") === balance.binKey &&
+          (row.lotId ?? "") === balance.lotKey,
       )
       .reduce((total, row) => addDecimal(total, row.quantity), "0");
     expect(addDecimal(balance.onHand, "0")).toBe(sum);
@@ -277,6 +284,150 @@ describe("restoring a workspace with stock", () => {
     expect(documents.flatMap((document) => document.sourceId ?? [])).toEqual([
       copy?.id,
     ]);
+  });
+
+  it("keeps batches: their stock, dates, properties, numbers and counts", async () => {
+    const p = await plant();
+    const { siteId, a, b } = p;
+    const [unit] = await db
+      .select()
+      .from(schema.unitTable)
+      .where(eq(schema.unitTable.workspaceId, p.workspaceId));
+    const [item] = await db
+      .insert(schema.itemTable)
+      .values({
+        workspaceId: p.workspaceId,
+        number: "B-1",
+        kind: "part",
+        name: "Resin",
+        unitId: unit?.id ?? "",
+        tracking: "batch",
+      })
+      .returning();
+    const itemId = item?.id ?? "";
+    const lots = `/lots/${p.workspaceId}/items/${itemId}`;
+    await p.s.ok(p.owner, "PATCH", `${lots}/settings`, {
+      ownNumbers: true,
+      shelfLifeMode: "on_receipt",
+    });
+    const settings = await p.s.ok<Json>(p.owner, "PUT", `${lots}/properties`, {
+      properties: [{ label: "Heat", type: "text", required: true }],
+    });
+    const heat = settings.properties[0].id as string;
+    const receipt = await p.inventory("/documents", {
+      kind: "receipt",
+      siteId,
+      lines: [
+        {
+          itemId,
+          quantity: "9",
+          toBinId: a,
+          lots: [
+            {
+              number: "R-77",
+              quantity: "5",
+              expiresOn: "2031-05-01",
+              properties: { [heat]: "H1" },
+            },
+            {
+              quantity: "4",
+              expiresOn: "2032-05-01",
+              properties: { [heat]: "H2" },
+            },
+          ],
+        },
+      ],
+    });
+    const posted = await p.inventory(`/documents/${receipt.id}/post`);
+    const [first] = posted.lines[0].lots as Json[];
+    await p.inventory("/moves", {
+      itemId,
+      siteId,
+      fromBinId: a,
+      toBinId: b,
+      quantity: "2",
+      lots: [{ lotId: first?.lot.id, quantity: "2" }],
+    });
+    await p.post(`/lots/${p.workspaceId}/lots/${first?.lot.id}/hold`, {
+      reason: "Cloudy",
+    });
+    const count = await p.inventory("/counts", { siteId });
+    await p.inventory(`/counts/${count.id}/start`);
+
+    const read = async (workspaceId: string) => {
+      const found = await db
+        .select()
+        .from(schema.lotTable)
+        .where(eq(schema.lotTable.workspaceId, workspaceId));
+      const numbers = new Map(found.map((lot) => [lot.id, lot.number]));
+      const properties = await db
+        .select()
+        .from(schema.lotPropertyTable)
+        .where(eq(schema.lotPropertyTable.workspaceId, workspaceId));
+      const lines = await db
+        .select()
+        .from(schema.inventoryCountLineTable)
+        .where(eq(schema.inventoryCountLineTable.workspaceId, workspaceId));
+      const lineLots = await db
+        .select()
+        .from(schema.inventoryDocumentLineLotTable)
+        .where(
+          eq(schema.inventoryDocumentLineLotTable.workspaceId, workspaceId),
+        );
+      const balances = await db
+        .select()
+        .from(schema.inventoryBalanceTable)
+        .where(eq(schema.inventoryBalanceTable.workspaceId, workspaceId));
+      const sequences = await db
+        .select()
+        .from(schema.numberSequenceTable)
+        .where(eq(schema.numberSequenceTable.workspaceId, workspaceId));
+      const items = new Set(found.map((lot) => lot.itemId));
+      const documents = await db
+        .select({ id: schema.inventoryDocumentTable.id })
+        .from(schema.inventoryDocumentTable)
+        .where(eq(schema.inventoryDocumentTable.workspaceId, workspaceId));
+      const heatId = properties[0]?.id ?? "";
+      return {
+        lots: found
+          .map((lot) => [
+            lot.number,
+            lot.status,
+            lot.expiresOn,
+            lot.properties[heatId],
+            documents.some((row) => row.id === lot.sourceDocumentId),
+          ])
+          .sort(),
+        stock: balances
+          .filter((row) => row.lotId)
+          .map((row) => [numbers.get(row.lotKey), addDecimal(row.onHand, "0")])
+          .sort(),
+        count: lines
+          .map((row) => [
+            numbers.get(row.lotId ?? ""),
+            row.lotKey === row.lotId,
+          ])
+          .sort(),
+        lineLots: lineLots
+          .map((row) => [numbers.get(row.lotId ?? ""), row.quantity])
+          .sort(),
+        ownSequence: sequences
+          .filter((row) =>
+            [...items].some((id) => row.key === `lot_item_${id}`),
+          )
+          .map((row) => [row.prefix, row.next]),
+      };
+    };
+    const before = await read(p.workspaceId);
+    expect(before.stock).toHaveLength(3);
+    expect(before.count).toHaveLength(3);
+    expect(before.ownSequence).toEqual([["B-1-", 2]]);
+    const held = await expectBalancesAddUp(p.workspaceId);
+
+    const { workspaceId, report } = await backUpAndRestore(p);
+    expect(await read(workspaceId), JSON.stringify(report)).toEqual(before);
+    expect(await expectBalancesAddUp(workspaceId)).toEqual(held);
+    expect(await repairBalances()).toBe(0);
   });
 
   it("clears a link to a record that was left out instead of losing the row", async () => {

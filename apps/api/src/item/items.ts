@@ -45,6 +45,7 @@ import {
   assertPreflight,
   type PostingProblem,
 } from "../utils/posting";
+import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import {
   nextItemNumber,
   raiseItemNumber,
@@ -61,6 +62,7 @@ import {
   type ItemRevisionStatus,
   type ItemSupply,
   type ItemTracking,
+  LOT_TRACKINGS,
   MAX_BULK_ITEMS,
   MAX_DESCRIPTION,
   MAX_EXTERNAL_REF,
@@ -73,7 +75,6 @@ import {
   MAX_PROPERTY_KEY,
   MAX_PROPERTY_VALUE,
   MAX_REVISION,
-  OFFERED_TRACKINGS,
 } from "./types";
 
 // The item master: one row per revision, the current one flagged. Writes
@@ -104,7 +105,7 @@ export const ITEM_IN_USE =
 export const RELEASED_DELETE =
   "A released revision can't be deleted. Mark it obsolete instead.";
 export const TRACKING_NEEDS_LOTS =
-  "Batch and serial tracking need the Lots module, which is not available yet";
+  "Batch and serial tracking need the Lots app. Turn it on first.";
 export const SERVICE_TRACKING = "A service item is never tracked";
 
 function pgCode(error: unknown): string | undefined {
@@ -218,13 +219,27 @@ export function cleanProperties(
   return out;
 }
 
-/** Refuses batch and serial (no Lots module yet) and tracked services. */
+/** A service is never tracked. */
 export function assertTracking(kind: ItemKind, tracking: ItemTracking) {
-  if (!(OFFERED_TRACKINGS as readonly string[]).includes(tracking)) {
-    throw new HTTPException(400, { message: TRACKING_NEEDS_LOTS });
-  }
   if (kind === "service" && tracking !== "none") {
     throw new HTTPException(400, { message: SERVICE_TRACKING });
+  }
+}
+
+/** Batch and serial numbers are only there while the Lots app is on. */
+async function trackingOffered(workspaceId: string, tracking: ItemTracking) {
+  return (
+    !LOT_TRACKINGS.includes(tracking) ||
+    (await isWorkspaceAppEnabled(workspaceId, "lots"))
+  );
+}
+
+async function assertTrackingOffered(
+  workspaceId: string,
+  tracking: ItemTracking,
+) {
+  if (!(await trackingOffered(workspaceId, tracking))) {
+    throw new HTTPException(400, { message: TRACKING_NEEDS_LOTS });
   }
 }
 
@@ -758,10 +773,16 @@ export async function createItemInTx(
     throw new HTTPException(400, { message: "unitId: the unit is turned off" });
   }
   const supply = input.supply ?? category?.defaultSupply ?? "buy";
-  const tracking =
+  let tracking =
     input.tracking ??
     (kind === "service" ? "none" : (category?.defaultTracking ?? "none"));
   assertTracking(kind, tracking);
+  if (input.tracking) {
+    await assertTrackingOffered(input.workspaceId, tracking);
+  } else if (!(await trackingOffered(input.workspaceId, tracking))) {
+    // The category's choice, from when the app was on.
+    tracking = "quantity";
+  }
 
   const typed = input.number?.trim() ? cleanNumber(input.number) : null;
   if (!typed && effective.numberMode === "manual") {
@@ -942,6 +963,9 @@ async function cleanPatch(
   if (patch.supply !== undefined) values.supply = patch.supply;
   if (patch.tracking !== undefined) {
     assertTracking(item.kind, patch.tracking);
+    if (patch.tracking !== item.tracking) {
+      await assertTrackingOffered(item.workspaceId, patch.tracking);
+    }
     values.tracking = patch.tracking;
   }
   if (patch.categoryId !== undefined) {

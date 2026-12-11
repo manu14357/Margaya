@@ -153,6 +153,7 @@ export type SnapshotRow = {
   itemId: string;
   binId: string | null;
   binKey: string;
+  lotId: string | null;
   onHand: string;
 };
 
@@ -193,6 +194,7 @@ export async function readSnapshot(
       itemId: inventoryBalanceTable.itemId,
       binId: inventoryBalanceTable.binId,
       binKey: inventoryBalanceTable.binKey,
+      lotId: inventoryBalanceTable.lotId,
       onHand: inventoryBalanceTable.onHand,
     })
     .from(inventoryBalanceTable)
@@ -216,7 +218,11 @@ export async function lockSiteForCounts(tx: Transaction, siteId: string) {
 
 const PAIRS_PER_QUERY = 1_000;
 
-/** Open counts (other than `countId`) that list any of the places. */
+/**
+ * Open counts (other than `countId`) that list any of the places. A place is
+ * an item in a bin, whatever its lots: one found there belongs to the count
+ * that covers the bin.
+ */
 export async function overlappingCounts(
   tx: Transaction,
   input: {
@@ -234,7 +240,7 @@ export async function overlappingCounts(
     const rows = await tx
       .select({
         number: inventoryCountTable.number,
-        places: sql<number>`count(*)::int`,
+        places: sql<number>`count(distinct (${inventoryCountLineTable.itemId}, ${inventoryCountLineTable.binKey}))::int`,
       })
       .from(inventoryCountLineTable)
       .innerJoin(

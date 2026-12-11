@@ -8,6 +8,7 @@ import {
   inventoryDocumentTable,
   inventoryItemSettingsTable,
   inventoryKanbanTable,
+  lotTable,
   purchaseOrderLineTable,
   purchaseOrderTable,
   supplierItemTable,
@@ -23,6 +24,8 @@ import type { PostingProblem } from "../utils/posting/preflight";
 export type ItemUse = {
   /** Stock changed at least once: movements are never removed. */
   moved: boolean;
+  /** A batch or serial number of it exists, also one only planned. */
+  numbered: boolean;
   /** A stock document or count under way holds the item. */
   open: boolean;
   /** Any stock document, also one whose item was not kept in stock. */
@@ -45,6 +48,7 @@ export async function itemUse(
   const { rows } = await executor.execute<ItemUse>(sql`
     select
       ${exists(sql`select 1 from ${inventoryBalanceTable} where item_id = ${itemId}`)} as moved,
+      ${exists(sql`select 1 from ${lotTable} where item_id = ${itemId}`)} as numbered,
       ${exists(sql`
         select 1 from ${inventoryDocumentLineTable} l
         join ${inventoryDocumentTable} d on d.id = l.document_id
@@ -108,6 +112,15 @@ export function stockChangeProblems(
       ),
     ];
   }
+  if (use.numbered) {
+    return [
+      problem(
+        "item_has_lots",
+        "block",
+        `${label} has batches or serial numbers, so its ${what} can't change. Create a new item instead.`,
+      ),
+    ];
+  }
   if (use.open) {
     return [
       problem(
@@ -168,6 +181,10 @@ export async function itemsInStockUse(
         .selectDistinct({ id: itemIdOf(inventoryBalanceTable.itemId) })
         .from(inventoryBalanceTable)
         .where(eq(inventoryBalanceTable.workspaceId, workspaceId)),
+      executor
+        .selectDistinct({ id: itemIdOf(lotTable.itemId) })
+        .from(lotTable)
+        .where(eq(lotTable.workspaceId, workspaceId)),
       executor
         .selectDistinct({ id: itemIdOf(inventoryDocumentLineTable.itemId) })
         .from(inventoryDocumentLineTable)

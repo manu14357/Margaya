@@ -1,4 +1,5 @@
 import type { AppKey } from "@margaya/apps";
+import type db from "../database";
 import type { PdfSpec } from "../pdf/spec";
 import type { CellValue } from "../task-export/encoders/cell";
 
@@ -60,6 +61,13 @@ export type RecordViewer = {
   userId: string;
   workspaceId: string;
   hiddenProjectIds: ReadonlySet<string>;
+  /**
+   * The projects whose project role withholds these permissions from the
+   * viewer. Left out where nobody in particular is looking (stored copies).
+   */
+  cappedProjectIds?: (
+    permissions: PermissionMap,
+  ) => Promise<ReadonlySet<string>>;
 };
 
 export type AppRecordExport = {
@@ -101,6 +109,11 @@ export type AppRecordType = {
   ) => Promise<AppRecordSummary[]>;
   exportList?: AppRecordExport;
   /**
+   * Only a list to export, such as stock levels, with no record behind a row:
+   * left out of search, scans, the file library and task links.
+   */
+  listOnly?: boolean;
+  /**
    * Finer visibility than `projectId`: the ids of `ids` the viewer may see.
    * Called after the project check, with the ids still visible.
    */
@@ -117,6 +130,16 @@ export type AppRecordType = {
    * permission and visibility checks. Left out, the permission decides.
    */
   canEdit?: (viewer: RecordViewer, recordId: string) => Promise<boolean>;
+  /**
+   * Whether the record itself shows this file, for example a step of a work
+   * instruction: such a file can't be deleted (409). Asked inside the delete's
+   * transaction, with the file's row locked.
+   */
+  fileInUse?: (
+    reader: Pick<typeof db, "select">,
+    recordId: string,
+    fileId: string,
+  ) => Promise<boolean>;
 };
 
 // ---- wave2-I: start ----
@@ -179,15 +202,26 @@ export function projectVisibleTo(
   return !summary.projectId || !viewer.hiddenProjectIds.has(summary.projectId);
 }
 
-/** The summaries the viewer may see: the project check, then `canView`. */
+/**
+ * The summaries the viewer may see: the project check, what their project
+ * role lets them read, then `canView`.
+ */
 export async function visibleSummaries(
-  definition: Pick<AppRecordType, "canView">,
+  definition: Pick<AppRecordType, "canView" | "permissions">,
   viewer: RecordViewer,
   summaries: Iterable<AppRecordSummary>,
 ): Promise<AppRecordSummary[]> {
-  const inProject = [...summaries].filter((summary) =>
+  let inProject = [...summaries].filter((summary) =>
     projectVisibleTo(viewer, summary),
   );
+  if (inProject.some((summary) => summary.projectId)) {
+    const capped = await viewer.cappedProjectIds?.(definition.permissions.read);
+    if (capped?.size) {
+      inProject = inProject.filter(
+        ({ projectId }) => !projectId || !capped.has(projectId),
+      );
+    }
+  }
   if (!definition.canView || inProject.length === 0) return inProject;
   const allowed = await definition.canView(
     viewer,
@@ -211,8 +245,9 @@ export function getAppRecordType(type: string): AppRecordType | undefined {
   return types.get(type);
 }
 
+/** Every type that has records; see `listOnly`. */
 export function appRecordTypes(): AppRecordType[] {
-  return [...types.values()];
+  return [...types.values()].filter((definition) => !definition.listOnly);
 }
 
 /** Test helper: forget every registration. */

@@ -24,6 +24,7 @@ describe("pendingBackfillResources", () => {
       "item_method",
       "item_settings",
       "locked_task",
+      "lot",
       "maintenance",
       "module",
       "page",
@@ -36,6 +37,8 @@ describe("pendingBackfillResources", () => {
       "wallboard",
       "whiteboard",
       "work_center",
+      "work_instruction",
+      "work_order",
     ]);
     expect(pendingBackfillResources(new Set(["cycle"]))).toEqual([
       "ai",
@@ -53,6 +56,7 @@ describe("pendingBackfillResources", () => {
       "item_method",
       "item_settings",
       "locked_task",
+      "lot",
       "maintenance",
       "module",
       "page",
@@ -65,6 +69,8 @@ describe("pendingBackfillResources", () => {
       "wallboard",
       "whiteboard",
       "work_center",
+      "work_instruction",
+      "work_order",
     ]);
     expect(
       pendingBackfillResources(
@@ -93,6 +99,9 @@ describe("pendingBackfillResources", () => {
           "maintenance",
           "quality_issue",
           "work_center",
+          "work_instruction",
+          "work_order",
+          "lot",
           "purchase_order",
           "rfq",
           "stock",

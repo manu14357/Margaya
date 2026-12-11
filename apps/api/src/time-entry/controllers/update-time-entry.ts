@@ -7,6 +7,11 @@ import {
 } from "../../costing/time-cost";
 import db from "../../database";
 import { timeEntryTable } from "../../database/schema";
+import {
+  lockOrdersOfTime,
+  runAfterCommit,
+  settleOperationTime,
+} from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 import { resolveDuration } from "../duration";
@@ -52,7 +57,11 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
   // The costing guard (its locked day) runs before the write and the new
   // pricing after it, in one transaction: a refused day rolls the edit back.
   let change: LedgerChange | null = null;
+  const afterCommit: (() => unknown)[] = [];
   const updatedTimeEntry = await db.transaction(async (tx) => {
+    if (existingTimeEntry.operationId) {
+      await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
+    }
     await guardTimeEntryChange(tx, timeEntryId);
     const [updated] = await tx
       .update(timeEntryTable)
@@ -65,10 +74,19 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
       })
       .where(eq(timeEntryTable.id, timeEntryId))
       .returning();
-    if (updated) change = await syncTimeEntryCost(tx, timeEntryId, userId);
+    if (updated) {
+      change = await syncTimeEntryCost(tx, timeEntryId, userId);
+      if (updated.operationId) {
+        await settleOperationTime(
+          { tx, afterCommit: (step) => void afterCommit.push(step) },
+          { entryIds: [timeEntryId], userId },
+        );
+      }
+    }
     return updated;
   });
   await publishLedgerChange(change, userId);
+  await runAfterCommit(afterCommit);
 
   return updatedTimeEntry;
 }

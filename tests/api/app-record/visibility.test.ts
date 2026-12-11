@@ -21,7 +21,20 @@ const summary = (id: string, projectId?: string | null): AppRecordSummary => ({
   projectId,
 });
 
+const permissions = { read: { quality: ["read"] }, update: {} } as const;
+
 describe("app record visibility", () => {
+  it("hides records of projects whose role withholds reading them", async () => {
+    const cappedProjectIds = vi.fn(async () => new Set(["capped"]));
+    const visible = await visibleSummaries(
+      { permissions },
+      { ...viewer, cappedProjectIds },
+      [summary("a"), summary("b", "capped"), summary("c", "open-project")],
+    );
+    expect(visible.map((record) => record.id)).toEqual(["a", "c"]);
+    expect(cappedProjectIds).toHaveBeenCalledWith(permissions.read);
+  });
+
   it("hides records of projects hidden from the viewer", () => {
     expect(projectVisibleTo(viewer, summary("a"))).toBe(true);
     expect(projectVisibleTo(viewer, summary("b", null))).toBe(true);
@@ -34,7 +47,7 @@ describe("app record visibility", () => {
       async (_viewer: RecordViewer, ids: readonly string[]) =>
         new Set(ids.filter((id) => id !== "b")),
     );
-    const visible = await visibleSummaries({ canView }, viewer, [
+    const visible = await visibleSummaries({ canView, permissions }, viewer, [
       summary("a"),
       summary("b"),
       summary("c", "secret"),
@@ -47,7 +60,9 @@ describe("app record visibility", () => {
   it("asks canView nothing when nothing is left", async () => {
     const canView = vi.fn(async () => new Set<string>());
     expect(
-      await visibleSummaries({ canView }, viewer, [summary("x", "secret")]),
+      await visibleSummaries({ canView, permissions }, viewer, [
+        summary("x", "secret"),
+      ]),
     ).toEqual([]);
     expect(canView).not.toHaveBeenCalled();
   });

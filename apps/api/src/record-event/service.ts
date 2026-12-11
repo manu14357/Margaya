@@ -105,6 +105,27 @@ export async function recordEvent(
   return true;
 }
 
+const EVENTS_PER_INSERT = 1_000;
+
+/** recordEvent for many records at once, in the caller's transaction. */
+export async function recordEvents(
+  tx: Writer,
+  inputs: readonly RecordEventInput[],
+): Promise<void> {
+  for (let start = 0; start < inputs.length; start += EVENTS_PER_INSERT) {
+    await tx.insert(recordEventTable).values(
+      inputs.slice(start, start + EVENTS_PER_INSERT).map((input) => ({
+        workspaceId: input.workspaceId,
+        recordType: input.recordType,
+        recordId: input.recordId,
+        action: input.action,
+        actorId: input.actorId,
+        changes: meaningfulChanges(input.changes),
+      })),
+    );
+  }
+}
+
 export type HistoryCursor = { createdAt: Date; id: string };
 
 export function encodeHistoryCursor(cursor: HistoryCursor): string {

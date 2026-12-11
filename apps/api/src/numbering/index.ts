@@ -10,7 +10,7 @@ import {
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { assertWorkspaceAppEnabled } from "../workspace-app/gate";
-import { sequenceDefinition } from "./definitions";
+import { isRecordSequence, sequenceDefinition } from "./definitions";
 import { numberSequenceListSchema, numberSequenceSchema } from "./response";
 import {
   numberingPreviewQuery,
@@ -31,7 +31,7 @@ type Variables = BaseVariables & { workspaceId: string };
 /** The sequence's app must be on; unknown keys answer 404. */
 async function assertSequenceAvailable(workspaceId: string, key: string) {
   const definition = sequenceDefinition(key);
-  if (!definition) {
+  if (!definition || isRecordSequence(key)) {
     throw new HTTPException(404, { message: "Unknown number sequence" });
   }
   await assertWorkspaceAppEnabled(workspaceId, definition.appKey);

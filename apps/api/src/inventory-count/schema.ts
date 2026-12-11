@@ -1,5 +1,6 @@
 import { isDecimalString } from "@margaya/apps";
 import { INVENTORY_COUNT_STATUSES } from "../database/schema";
+import { MAX_LOT_NUMBER } from "../lot/rules";
 import { z } from "../openapi";
 import { recordImportBody } from "../record-import";
 import { acknowledgedWarningsField } from "../utils/posting";
@@ -115,6 +116,22 @@ export const countEntryBody = z
   .object({
     itemId: id,
     binId: id.nullable(),
+    lot: z
+      .object({
+        lotId: id.nullish(),
+        lotNumber: z.string().trim().max(MAX_LOT_NUMBER).nullish(),
+        newLot: z.boolean().optional().openapi({
+          description:
+            "The number is not in the books; add it. Without this an unknown number answers 409 LOT_UNKNOWN.",
+        }),
+        expiresOn: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullish()
+          .openapi({ description: "On the label of a new lot." }),
+      })
+      .optional()
+      .openapi({ description: "Batch and serial items: which lot." }),
     quantity: countedQuantity,
     mode: z.enum(["first", "add", "replace"]).default("first").openapi({
       description:
@@ -177,6 +194,6 @@ export const importCountBody = recordImportBody
 export const floorScanQuery = z.object({
   code: z.string().min(1).max(512).openapi({
     description:
-      "A scanned or typed code: a bin code, an item number, or the link on a label.",
+      "A scanned or typed code: a bin code, an item number, a lot or serial number, or the link on a label.",
   }),
 });

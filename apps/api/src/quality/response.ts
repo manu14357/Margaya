@@ -100,6 +100,10 @@ export const issueLineSchema = z
       description: "The affected item (Items app), when one was picked.",
     }),
     description: z.string(),
+    lotId: z.string().nullable().openapi({
+      description:
+        "The batch or serial number (Lots app), when one was picked.",
+    }),
     lotOrSerial: z.string().nullable(),
     quantity: z.number().nullable(),
     disposition: z.enum(DISPOSITIONS),

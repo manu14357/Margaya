@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import {
   costEntryTable,
   projectTable,
+  type TimeEntryWorkKind,
   taskTable,
   timeEntryCostTable,
   timeEntryTable,
@@ -40,6 +41,7 @@ import { getCostingSettings } from "./settings";
 type EntryContext = {
   id: string;
   userId: string | null;
+  workKind: TimeEntryWorkKind | null;
   taskId: string;
   startTime: Date;
   endTime: Date | null;
@@ -59,6 +61,7 @@ async function loadEntry(
     .select({
       id: timeEntryTable.id,
       userId: timeEntryTable.userId,
+      workKind: timeEntryTable.workKind,
       taskId: timeEntryTable.taskId,
       startTime: timeEntryTable.startTime,
       endTime: timeEntryTable.endTime,
@@ -179,7 +182,8 @@ export async function syncTimeEntryCost(
   options: { onLocked?: "refuse" | "skip" } = {},
 ): Promise<LedgerChange | null> {
   const entry = await loadEntry(tx, timeEntryId, true);
-  if (!entry) return null;
+  // A machine is no one's labour: Production prices it at its work center.
+  if (!entry || entry.workKind === "machine") return null;
   const { snapshot, live } = await loadSnapshot(tx, timeEntryId);
   if (!snapshot && !(await costingActive(entry.workspaceId))) return null;
 

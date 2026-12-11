@@ -48,6 +48,11 @@ export type BackupTableEntry = {
    * foreign key): the row is left out when the id isn't in the backup.
    */
   strictIds?: readonly string[];
+  /**
+   * Columns that repeat a reference as text, "" for none: they follow the
+   * restored reference, so a cleared one doesn't cost the row.
+   */
+  repeats?: Readonly<Record<string, string>>;
   /** JSON or array columns holding user ids: unknown people are removed. */
   personLists?: readonly string[];
   /** A stored file per row: its bytes travel under files/<table>/<id>. */
@@ -109,8 +114,17 @@ function taskInBackup(taskId: AnyPgColumn): SQL {
   return sql`exists (select 1 from ${task} where ${task.id} = ${taskId} and ${task.deletedAt} is null)`;
 }
 
+/** An operation of a work order whose task is live. */
+function operationInBackup(operationId: AnyPgColumn): SQL {
+  const { workOrderOperationTable: operation, workOrderTable: order } = schema;
+  return sql`exists (select 1 from ${operation} inner join ${order} on ${order.id} = ${operation.workOrderId} where ${operation.id} = ${operationId} and ${taskInBackup(order.taskId)})`;
+}
+
 // Run state, counters and schedules of rules: a restored rule starts off
 // and fresh, so the owner looks at it before it acts again.
+/** A check in the database keeps these equal to their reference. */
+const PLACE_KEYS = { bin_key: "bin_id", lot_key: "lot_id" };
+
 const RULE_RESET = {
   enabled: false,
   run_count: 0,
@@ -335,6 +349,11 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   { name: "workspace_company_profile", optional: true },
   { name: "item_cost", optional: true },
   { name: "inventory_settings", optional: true },
+  // Lots first: balances and document lines point at them.
+  { name: "lot_settings", optional: true },
+  { name: "item_lot_settings", optional: true },
+  { name: "inventory_lot_property", optional: true },
+  { name: "inventory_lot", optional: true },
   { name: "inventory_location", optional: true },
   { name: "inventory_site_settings", optional: true },
   { name: "inventory_item_settings", optional: true },
@@ -360,12 +379,49 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   },
   { name: "inventory_document_line", optional: true },
   { name: "inventory_count", optional: true },
-  { name: "inventory_count_line", optional: true },
+  { name: "inventory_count_line", optional: true, repeats: PLACE_KEYS },
   // The database numbers entries itself; created_at keeps their order.
   { name: "inventory_ledger", optional: true, drop: ["entry_number"] },
-  { name: "inventory_balance", optional: true },
+  { name: "inventory_balance", optional: true, repeats: PLACE_KEYS },
   { name: "inventory_kanban", optional: true },
   { name: "guard_rule", optional: true },
+
+  // Lots and Production (phase 4).
+  { name: "inventory_lot_hold", optional: true },
+  { name: "inventory_lot_link", optional: true },
+  { name: "inventory_document_line_lot", optional: true },
+  { name: "lot_recall", optional: true },
+  { name: "lot_recall_lot", optional: true },
+  { name: "work_instruction", optional: true },
+  { name: "work_instruction_version", optional: true },
+  { name: "work_instruction_step", optional: true },
+  { name: "work_instruction_task", optional: true },
+  { name: "production_settings", optional: true },
+  { name: "production_reason", optional: true },
+  { name: "production_status_column", optional: true },
+  { name: "work_order", optional: true },
+  { name: "work_order_operation", optional: true },
+  { name: "work_order_operation_dependency", optional: true },
+  { name: "work_order_step", optional: true },
+  { name: "work_order_step_record", optional: true },
+  { name: "work_order_quantity", optional: true },
+  { name: "work_order_material", optional: true },
+  { name: "work_order_unit", optional: true },
+  { name: "work_order_cost", optional: true },
+  { name: "work_order_estimate", optional: true },
+  { name: "work_order_record", optional: true },
+  {
+    name: "work_instruction_run",
+    optional: true,
+    // A run is for a task or for an operation, never for neither: one whose
+    // task (or whose order's task) is in the trash stays out with it.
+    where: (table) =>
+      or(
+        taskInBackup(col(table, "task_id")),
+        operationInBackup(col(table, "operation_id")),
+      ),
+  },
+  { name: "work_instruction_step_record", optional: true },
 ];
 
 /**

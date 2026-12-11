@@ -192,6 +192,41 @@ async function scene() {
     taskId: task.id,
     userId: user,
   };
+  const onOrder = {
+    workspaceId: s.workspaceId,
+    projectId,
+    taskId: task.id,
+    userId: user,
+    workOrder: { id: "order-1", number: "WO-00001", status: "in_progress" },
+  };
+  const atOperation = {
+    ...onOrder,
+    operation: { id: "op-1", name: "Weld", workCenterId: null },
+  };
+  const onInstruction = {
+    workspaceId: s.workspaceId,
+    instructionId: "instruction-1",
+    number: "WI-00001",
+    versionId: "version-2",
+    version: 2,
+    userId: user,
+  };
+  const onLot = {
+    workspaceId: s.workspaceId,
+    lotId: "lot-1",
+    number: "B-00001",
+    itemId: "item-1",
+    userId: user,
+  };
+  const onRecall = {
+    workspaceId: s.workspaceId,
+    recallId: "recall-1",
+    number: "RC-00001",
+    title: "Brittle steel",
+    status: "open",
+    lots: 3,
+    userId: user,
+  };
   const payloads: Record<string, Record<string, unknown>> = {
     "project.features_updated": {
       projectId,
@@ -517,6 +552,41 @@ async function scene() {
     },
     "change_request.released": { ...onChange, itemCount: 2 },
     "change_request.deleted": onChange,
+    "work_order.created": onOrder,
+    "work_order.released": onOrder,
+    "work_order.status_changed": {
+      ...onOrder,
+      changes: { status: { old: "released", new: "in_progress" } },
+    },
+    "work_order.completed": onOrder,
+    "work_order.closed": onOrder,
+    "work_order.cancelled": onOrder,
+    "work_order.operation_started": atOperation,
+    "work_order.operation_paused": atOperation,
+    "work_order.operation_finished": atOperation,
+    "work_order.operation_reported": {
+      ...atOperation,
+      report: { kind: "scrap", quantity: "2", reason: "Burnt" },
+    },
+    "work_instruction.published": onInstruction,
+    "work_instruction.run_finished": {
+      ...onInstruction,
+      runId: "run-1",
+      projectId,
+      taskId: task.id,
+      operationId: "op-1",
+      failedChecks: 1,
+      overridden: false,
+    },
+    "lot.created": onLot,
+    "lot.status_changed": {
+      ...onLot,
+      previousStatus: "available",
+      status: "on_hold",
+    },
+    "lot.expiring": { ...onLot, expiresOn: "2026-12-31" },
+    "lot.recall_opened": onRecall,
+    "lot.recall_closed": { ...onRecall, status: "closed" },
   };
   return { s, webhook, projectId, payloads, task, page, quality };
 }
@@ -714,9 +784,10 @@ describe("every mapped internal event", () => {
       const { row, body } = await deliver(webhook.id, internal, payload);
       expect(row.event, internal).toBe(source?.event);
       expect(row.entityType, internal).toBe(source?.entity);
-      // A gauge belongs to the workspace, not to a project.
+      // These belong to the workspace, not to a project.
+      const shared = ["gauge", "lot", "lot_recall", "work_instruction"];
       expect(body.project?.id ?? null, internal).toBe(
-        source?.entity === "gauge" ? null : projectId,
+        shared.includes(source?.entity ?? "") ? null : projectId,
       );
       expect(body.workspace, internal).toMatchObject({ id: s.workspaceId });
       results.set(internal, body);
@@ -872,6 +943,43 @@ describe("every mapped internal event", () => {
         taskId: task.id,
       },
       changes: { stage: { old: "draft", new: "in_review" } },
+    });
+    const order = { id: "order-1", number: "WO-00001", status: "in_progress" };
+    expect(results.get("work_order.completed")?.data).toEqual({
+      ...order,
+      projectId,
+      taskId: task.id,
+    });
+    expect(results.get("work_order.status_changed")?.data).toMatchObject({
+      ...order,
+      changes: { status: { old: "released", new: "in_progress" } },
+    });
+    expect(results.get("work_order.operation_reported")?.data).toMatchObject({
+      ...order,
+      operation: { id: "op-1", name: "Weld" },
+      report: { kind: "scrap", quantity: "2", reason: "Burnt" },
+    });
+    expect(results.get("work_instruction.run_finished")?.data).toMatchObject({
+      id: "run-1",
+      instructionNumber: "WI-00001",
+      version: 2,
+      failedChecks: 1,
+      overridden: false,
+    });
+    expect(results.get("lot.status_changed")).toMatchObject({
+      data: { id: "lot-1", number: "B-00001", itemId: "item-1" },
+      changes: { status: { old: "available", new: "on_hold" } },
+    });
+    // The daily job has no actor, and a recall's title stays inside.
+    expect(results.get("lot.expiring")).toMatchObject({
+      actor: null,
+      data: { expiresOn: "2026-12-31" },
+    });
+    expect(results.get("lot.recall_opened")?.data).toEqual({
+      id: "recall-1",
+      number: "RC-00001",
+      status: "open",
+      lots: 3,
     });
     // Moderation's per-task hints name no comment and are not delivered.
     const hints = (await deliveryRows(webhook.id)).length;

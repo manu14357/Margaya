@@ -51,7 +51,7 @@ export const workCenterListSchema = z
 
 const referenceSchema = z
   .object({
-    key: z.enum(["orders", "plans", "processes", "routings"]),
+    key: z.enum(["orders", "plans", "processes", "routings", "work_orders"]),
     count: z.number(),
   })
   .openapi("WorkCenterReference");

@@ -33,12 +33,8 @@ export type {
   TaskItemRole,
 };
 
-/**
- * The tracking choices offered today. Batch and serial need the Lots app
- * (phase 4); until then the API refuses them everywhere, imports included.
- */
-export const OFFERED_TRACKINGS = ["none", "quantity"] as const;
-export type OfferedTracking = (typeof OFFERED_TRACKINGS)[number];
+/** Tracking by batch or serial number needs the Lots app. */
+export const LOT_TRACKINGS: readonly ItemTracking[] = ["batch", "serial"];
 
 export const RELEASE_CONTROLS = ["off", "warn", "enforce"] as const;
 export type ReleaseControl = (typeof RELEASE_CONTROLS)[number];

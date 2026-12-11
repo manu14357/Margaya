@@ -3876,6 +3876,10 @@ const notificationTexts = {
 					"title": "{{orderNumber}} is late",
 					"content_one": "{{count}} line from {{supplierName}} hasn't arrived on its day.",
 					"content_other": "{{count}} lines from {{supplierName}} haven't arrived on their day."
+				},
+				"operation_assigned": {
+					"title": "{{operationName}} on {{orderNumber}} is yours",
+					"content": "{{itemNumber}} {{itemName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4064,6 +4068,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Qiymətlər gəlib. Müqayisə etmək üçün sorğunu açın.",
 					"title": "{{supplierName}} {{requestNumber}} sorğusuna cavab verdi"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4252,6 +4260,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen.",
 					"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
 				}
 			},
 			"reminderLeadTime": {
@@ -4440,6 +4452,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Οι τιμές έφτασαν. Ανοίξτε το αίτημα για να τις συγκρίνετε.",
 					"title": "{{supplierName}}: απάντηση στο {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Σας ανατέθηκε η φάση {{operationName}} της {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4631,6 +4647,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Ya están los precios. Abre la solicitud para compararlos.",
 					"title": "{{supplierName}} ha respondido a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} de {{orderNumber}} es para ti"
 				}
 			},
 			"reminderLeadTime": {
@@ -4825,6 +4845,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Les prix sont arrivés. Ouvrez la demande pour les comparer.",
 					"title": "{{supplierName}} a répondu à {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée"
 				}
 			},
 			"reminderLeadTime": {
@@ -5016,6 +5040,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "कीमतें आ गई हैं। तुलना करने के लिए अनुरोध खोलें।",
 					"title": "{{supplierName}} ने {{requestNumber}} का जवाब दिया"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} का {{operationName}} आपको सौंपा गया"
 				}
 			},
 			"reminderLeadTime": {
@@ -5201,6 +5229,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Harganya sudah masuk. Buka permintaan untuk membandingkannya.",
 					"title": "{{supplierName}} menjawab {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda"
 				}
 			},
 			"reminderLeadTime": {
@@ -5389,6 +5421,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "I prezzi sono arrivati. Apri la richiesta per confrontarli.",
 					"title": "{{supplierName}} ha risposto a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "La fase {{operationName}} di {{orderNumber}} è assegnata a te"
 				}
 			},
 			"reminderLeadTime": {
@@ -5577,6 +5613,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "価格が届きました。見積依頼を開いて比較してください。",
 					"title": "{{supplierName}} が {{requestNumber}} に回答しました"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
 				}
 			},
 			"reminderLeadTime": {
@@ -5759,6 +5799,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "단가가 도착했습니다. 요청을 열어 비교하세요.",
 					"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다"
 				}
 			},
 			"reminderLeadTime": {
@@ -5944,6 +5988,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Цените пристигнаа. Отвори го барањето за да ги споредиш.",
 					"title": "{{supplierName}} одговори на {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Доделена ти е операција: {{operationName}}, {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6132,6 +6180,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken.",
 					"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} van {{orderNumber}} is voor jou"
 				}
 			},
 			"reminderLeadTime": {
@@ -6326,6 +6378,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Ceny już są. Otwórz zapytanie, aby je porównać.",
 					"title": "{{supplierName}}: odpowiedź na {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Przypisano Ci operację {{operationName}} w zleceniu {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6523,6 +6579,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Os preços chegaram. Abra a solicitação para compará-los.",
 					"title": "{{supplierName}} respondeu a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} em {{orderNumber}} é com você"
 				}
 			},
 			"reminderLeadTime": {
@@ -6720,6 +6780,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Цены получены. Откройте запрос, чтобы сравнить их.",
 					"title": "Ответ на запрос {{requestNumber}}: {{supplierName}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Вам назначена операция «{{operationName}}» в заказе {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6914,6 +6978,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın.",
 					"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı"
 				}
 			},
 			"reminderLeadTime": {
@@ -7108,6 +7176,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Ціни надійшли. Відкрийте запит, щоб порівняти їх.",
 					"title": "{{requestNumber}}: відповідь від {{supplierName}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Вам призначено операцію «{{operationName}}» у {{orderNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -7299,6 +7371,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "Đã có giá. Hãy mở yêu cầu để so sánh.",
 					"title": "{{supplierName}} đã trả lời {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} của {{orderNumber}} được giao cho bạn"
 				}
 			},
 			"reminderLeadTime": {
@@ -7481,6 +7557,10 @@ const notificationTexts = {
 				"supplier_quote_submitted": {
 					"content": "价格已收到。打开询价单即可比较。",
 					"title": "{{supplierName}} 答复了 {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
 				}
 			},
 			"reminderLeadTime": {

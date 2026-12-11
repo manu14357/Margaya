@@ -36,7 +36,7 @@ async function countedLines(executor: Executor, countId: string) {
       id: inventoryCountLineTable.id,
       itemId: inventoryCountLineTable.itemId,
       binId: inventoryCountLineTable.binId,
-      binKey: inventoryCountLineTable.binKey,
+      lotId: inventoryCountLineTable.lotId,
       countedQuantity: inventoryCountLineTable.countedQuantity,
       expectedQuantity: inventoryCountLineTable.expectedQuantity,
       systemQuantity: inventoryCountLineTable.systemQuantity,
@@ -63,6 +63,7 @@ function entriesOf(
         itemId: line.itemId,
         siteId: count.siteId,
         binId: line.binId,
+        lotId: line.lotId,
         quantity: difference,
         entryType: sign > 0 ? "count_in" : "count_out",
         countId: count.id,
@@ -124,14 +125,13 @@ async function postLocked(
           ...STOCK_RULES,
         });
 
-  const place = (itemId: string, binId: string | null) =>
-    `${itemId}|${binId ?? ""}`;
-  const lineAt = new Map(
-    lines.map((line) => [place(line.itemId, line.binId), line.id]),
-  );
+  const place = (
+    at: Pick<(typeof lines)[number], "itemId" | "binId" | "lotId">,
+  ) => `${at.itemId}|${at.binId ?? ""}|${at.lotId ?? ""}`;
+  const lineAt = new Map(lines.map((line) => [place(line), line.id]));
   for (let at = 0; at < written.length; at += ROWS) {
     const pairs = written.slice(at, at + ROWS).flatMap((entry) => {
-      const lineId = lineAt.get(place(entry.itemId, entry.binId));
+      const lineId = lineAt.get(place(entry));
       return lineId ? [sql`(${lineId}, ${entry.id})`] : [];
     });
     if (pairs.length === 0) continue;

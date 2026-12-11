@@ -394,6 +394,194 @@ describe("requests for quote", () => {
     expect(await db.select().from(purchaseOrderTable)).toHaveLength(1);
   });
 
+  describe("when the order made from a quote is cancelled", () => {
+    async function ordered() {
+      const s = await purchasingScene();
+      const { rfq, token, alpha } = await sentRequest(s);
+      await answer(s, token("Alpha"), [["1.20", "0.90"], ["0.50"]]);
+      const row = async () => {
+        const [quote] = await db
+          .select()
+          .from(supplierQuoteTable)
+          .where(eq(supplierQuoteTable.supplierId, alpha));
+        if (!quote) throw new Error("no quote");
+        return quote;
+      };
+      const quote = await row();
+      const quotePath = `${s.p}/quotes/${quote.id}`;
+      const { lines } = await s.ok(s.owner, "GET", quotePath);
+      const place = async (): Promise<string> =>
+        (
+          await s.ok(s.owner, "POST", `${quotePath}/orders`, {
+            priceIds: [lines[0].prices[0].id],
+            acknowledgedWarnings: ["lines_without_price"],
+          })
+        ).orders[0].id;
+      // Ordering closes the request; ordering again needs it open.
+      const openRequest = () =>
+        s.ok(s.owner, "POST", `${s.p}/rfqs/${rfq.id}/action`, {
+          action: "reopen",
+        });
+      const placeAgain = async () => {
+        await openRequest();
+        return place();
+      };
+      const cancelQuote = async () => {
+        await openRequest();
+        await s.ok(s.owner, "POST", `${quotePath}/action`, {
+          action: "cancel",
+        });
+      };
+      const orderId = await place();
+      const order = (id = orderId) =>
+        s.ok(s.owner, "GET", `${s.p}/orders/${id}`);
+      const act = (action: string, id = orderId) =>
+        s.request(s.owner, "POST", `${s.p}/orders/${id}/${action}`, {
+          reason: "Wrong supplier",
+        });
+      const history = async (id = orderId) =>
+        (
+          await db
+            .select()
+            .from(recordEventTable)
+            .where(eq(recordEventTable.recordId, id))
+        ).map((event) => [event.action, event.changes] as const);
+      return {
+        s,
+        quote,
+        quotePath,
+        row,
+        placeAgain,
+        cancelQuote,
+        orderId,
+        order,
+        act,
+        history,
+      };
+    }
+
+    it("gives the quote back, and takes it again when the order is reopened", async () => {
+      const t = await ordered();
+      expect(await t.row()).toMatchObject({
+        status: "ordered",
+        purchaseOrderId: t.orderId,
+      });
+      const cancelled = await t.act("cancel");
+      expect(cancelled.status, cancelled.text).toBe(200);
+      expect(await t.row()).toMatchObject({
+        status: "active",
+        purchaseOrderId: null,
+      });
+      // The order still says what it was made from; the quote and its
+      // request no longer name the order.
+      expect((await t.order()).supplierQuote).toMatchObject({
+        id: t.quote.id,
+      });
+      const shown = await t.s.ok(t.s.owner, "GET", t.quotePath);
+      expect(JSON.stringify(shown)).not.toContain(t.orderId);
+      expect(await t.history(t.quote.id)).toContainEqual([
+        "status_changed",
+        expect.objectContaining({
+          status: { from: "ordered", to: "active" },
+        }),
+      ]);
+
+      const reopened = await t.act("reopen");
+      expect(reopened.status, reopened.text).toBe(200);
+      expect(await t.order()).toMatchObject({ status: "draft" });
+      expect(await t.row()).toMatchObject({
+        status: "ordered",
+        purchaseOrderId: t.orderId,
+      });
+      expect((await t.history()).map(([action]) => action)).not.toContain(
+        "quote_unlinked",
+      );
+      // Deleting the reopened draft gives it back once more.
+      await t.s.ok(t.s.owner, "DELETE", `${t.s.p}/orders/${t.orderId}`);
+      expect(await t.row()).toMatchObject({
+        status: "active",
+        purchaseOrderId: null,
+      });
+    });
+
+    it("reopens without the quote, and says so, when it was ordered elsewhere since", async () => {
+      const t = await ordered();
+      await t.act("cancel");
+      const second = await t.placeAgain();
+      const reopened = await t.act("reopen");
+      expect(reopened.status, reopened.text).toBe(200);
+      expect(await t.row()).toMatchObject({
+        status: "ordered",
+        purchaseOrderId: second,
+      });
+      const first = await t.order();
+      expect(first).toMatchObject({ status: "draft", supplierQuote: null });
+      const other = await t.order(second);
+      expect(await t.history()).toContainEqual([
+        "quote_unlinked",
+        { quote: t.quote.number, order: other.number },
+      ]);
+      // Neither cancelling nor deleting it touches the other order's quote.
+      expect((await t.act("cancel")).status).toBe(200);
+      expect((await t.act("reopen")).status).toBe(200);
+      await t.s.ok(t.s.owner, "DELETE", `${t.s.p}/orders/${t.orderId}`);
+      expect(await t.row()).toMatchObject({
+        status: "ordered",
+        purchaseOrderId: second,
+      });
+    });
+
+    it("reopens without a quote that was cancelled since", async () => {
+      const t = await ordered();
+      await t.act("cancel");
+      await t.cancelQuote();
+      expect((await t.act("reopen")).status).toBe(200);
+      expect(await t.order()).toMatchObject({ supplierQuote: null });
+      expect(await t.history()).toContainEqual([
+        "quote_unlinked",
+        { quote: t.quote.number, order: null },
+      ]);
+      expect((await t.row()).purchaseOrderId).toBeNull();
+    });
+
+    it("reopens without a quote that was deleted since", async () => {
+      const t = await ordered();
+      await t.act("cancel");
+      await t.cancelQuote();
+      await t.s.ok(t.s.owner, "DELETE", t.quotePath);
+      const reopened = await t.act("reopen");
+      expect(reopened.status, reopened.text).toBe(200);
+      expect(await t.order()).toMatchObject({ supplierQuote: null });
+      expect(await t.history()).toContainEqual([
+        "quote_unlinked",
+        { quote: null, order: null },
+      ]);
+    });
+
+    it("lets only one of two reopened orders have the quote", async () => {
+      const t = await ordered();
+      await t.act("cancel");
+      const second = await t.placeAgain();
+      expect((await t.act("cancel", second)).status).toBe(200);
+      const both = await Promise.all([
+        t.act("reopen"),
+        t.act("reopen", second),
+      ]);
+      expect(both.map((answered) => answered.status)).toEqual([200, 200]);
+      const holder = (await t.row()).purchaseOrderId;
+      const links = await Promise.all([t.order(), t.order(second)]);
+      expect(
+        links.map((order) => [
+          order.id === holder,
+          Boolean(order.supplierQuote),
+        ]),
+      ).toEqual(
+        links.map((order) => [order.id === holder, order.id === holder]),
+      );
+      expect([t.orderId, second]).toContain(holder);
+    });
+  });
+
   it("refuses prices typed in a currency the buyer has changed", async () => {
     const s = await purchasingScene();
     const { token, alpha } = await sentRequest(s);

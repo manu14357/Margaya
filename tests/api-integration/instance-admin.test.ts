@@ -192,7 +192,8 @@ describe("A4 workspaces", () => {
     for (const [index, name] of ["Alpha", "Beta", "Gamma"].entries()) {
       const member = await createWorkspaceMember({
         workspaceName: name,
-        role: "owner",
+        // An owner who also holds another role is still the owner.
+        role: name === "Gamma" ? "member,owner" : "owner",
       });
       await db
         .update(schema.workspaceTable)

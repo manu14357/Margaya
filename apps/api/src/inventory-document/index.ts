@@ -14,6 +14,7 @@ import {
   jsonResponse,
   type z,
 } from "../openapi";
+import { isProductionAppOn } from "../production/platform";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { isPurchasingAppOn } from "../purchasing/platform";
 import { preflightResponses } from "../utils/posting";
@@ -141,9 +142,10 @@ const inWorkspace = (permissions: Permissions) =>
   ] as const;
 
 /**
- * Orders are received with the Inventory app off too, so what such a receipt
- * booked can be taken back while Purchasing is on. Everything else is
- * refused while Inventory is off.
+ * Purchase orders are received, and work orders issue and receive, with the
+ * Inventory app off too, so what they booked can be taken back while
+ * Purchasing or Production is on. Everything else is refused while Inventory
+ * is off.
  */
 async function requireInventoryOrOrderReceipt(
   c: Context<{ Variables: Variables }>,
@@ -156,12 +158,12 @@ async function requireInventoryOrOrderReceipt(
       workspaceId,
       c.req.param("documentId") ?? "",
     );
-    if (
-      document?.sourceType !== "purchase_order" ||
-      !(await isPurchasingAppOn(workspaceId))
-    ) {
-      throw appDisabledError("inventory");
-    }
+    const orderAppOn =
+      document?.sourceType === "purchase_order"
+        ? await isPurchasingAppOn(workspaceId)
+        : document?.sourceType === "work_order" &&
+          (await isProductionAppOn(workspaceId));
+    if (!orderAppOn) throw appDisabledError("inventory");
   }
   return next();
 }
@@ -231,7 +233,7 @@ const listRoute = createRoute({
   tags: TAGS,
   summary: "List stock documents",
   description:
-    "Receipts, shipments, transfers and adjustments, newest first. Needs stock:read.",
+    "Receipts, shipments, transfers, adjustments and issues to work orders, newest first. Needs stock:read.",
   middleware: [...inWorkspace(READ)] as const,
   request: { params: workspaceParam, query: listDocumentsQuery },
   responses: {
@@ -419,7 +421,7 @@ const voidRoute = createRoute({
   tags: TAGS,
   summary: "Void a stock document",
   description:
-    "Takes back everything it moved with opposite movements dated today. Refused (422) when the stock is no longer where the document put it. Needs stock:adjust. Works on the receipt of a purchase order while Inventory is off too, as long as Purchasing is on.",
+    "Takes back everything it moved with opposite movements dated today. Refused (422) when the stock is no longer where the document put it. Needs stock:adjust. While Inventory is off it still works on the receipt of a purchase order as long as Purchasing is on, and on what a work order made or used as long as Production is on.",
   middleware: [...takingBack()] as const,
   request: { params: documentParam, body: jsonBody(voidDocumentBody) },
   responses: posted,
@@ -588,8 +590,9 @@ const moveRoute = createRoute({
   tags: TAGS,
   summary: "Move stock now",
   description:
-    "Moves one item from one location to another in the same site, in one step: creates and posts a transfer. Needs stock:move.",
-  middleware: [...inWorkspace(MOVE)] as const,
+    "Moves one item from one location to another in the same site, in one step: creates and posts a transfer. Needs stock:move. Without stock:read a refusal never says how much is there.",
+  // Without stock:read too: the floor Scan page, and it answers no stock.
+  middleware: [...inWorkspace({ stock: ["move"] })] as const,
   request: { params: workspaceParam, body: jsonBody(quickMoveBody) },
   responses: {
     201: jsonResponse("The posted transfer", documentRefSchema),

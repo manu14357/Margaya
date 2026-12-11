@@ -79,6 +79,8 @@ async function getTimeReport(caller: AnalyticsCaller, query: TimeReportQuery) {
             .select({
               projectId: taskTable.projectId,
               userId: timeEntryTable.userId,
+              // Machine time is no one's, so only its own total has it.
+              machine: sql<boolean>`${timeEntryTable.workKind} is not distinct from 'machine'`,
               seconds: sql<number>`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.endTime} is not null), 0)::float8`,
               entryCount: sql<number>`(count(*) filter (where ${timeEntryTable.endTime} is not null))::int`,
               runningCount: sql<number>`(count(*) filter (where ${timeEntryTable.endTime} is null))::int`,
@@ -98,7 +100,11 @@ async function getTimeReport(caller: AnalyticsCaller, query: TimeReportQuery) {
                 range.lt ? lt(timeEntryTable.startTime, range.lt) : undefined,
               ),
             )
-            .groupBy(taskTable.projectId, timeEntryTable.userId);
+            .groupBy(
+              taskTable.projectId,
+              timeEntryTable.userId,
+              sql`${timeEntryTable.workKind} is not distinct from 'machine'`,
+            );
 
     const store = new MetaStore(tx, context);
     await store.loadUsers(rows.flatMap((row) => row.userId ?? []));
@@ -108,7 +114,12 @@ async function getTimeReport(caller: AnalyticsCaller, query: TimeReportQuery) {
     let totalSeconds = 0;
     let entryCount = 0;
     let runningCount = 0;
+    let machineSeconds = 0;
     for (const row of rows) {
+      if (row.machine) {
+        machineSeconds += row.seconds;
+        continue;
+      }
       runningCount += row.runningCount;
       if (row.entryCount === 0) continue;
       totalSeconds += row.seconds;
@@ -147,6 +158,7 @@ async function getTimeReport(caller: AnalyticsCaller, query: TimeReportQuery) {
       totalSeconds,
       entryCount,
       runningCount,
+      machineSeconds,
       byPerson: byPerson.sort(mostFirst),
       byProject: byProject.sort(mostFirst),
     };

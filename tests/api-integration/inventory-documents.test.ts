@@ -1800,8 +1800,8 @@ describe("postings for another record", () => {
       expect(document.status).toBe("voided");
       expect(reversed.at(-1)?.lines).toEqual(
         expect.arrayContaining([
-          { sourceLineId: "l1", quantity: "15" },
-          { sourceLineId: "l3", quantity: "1" },
+          expect.objectContaining({ sourceLineId: "l1", quantity: "15" }),
+          expect.objectContaining({ sourceLineId: "l3", quantity: "1" }),
         ]),
       );
       expect(await onHand(itemId, shelf)).toBe("0");
@@ -1839,7 +1839,9 @@ describe("postings for another record", () => {
       );
       expect((await ok(await takeBack())).status).toBe("voided");
       expect(reversed.at(-1)?.lines).toEqual(
-        expect.arrayContaining([{ sourceLineId: "l1", quantity: "3" }]),
+        expect.arrayContaining([
+          expect.objectContaining({ sourceLineId: "l1", quantity: "3" }),
+        ]),
       );
       expect((await s.call(s.owner, "GET", plainPath)).status).toBe(403);
       expect(await onHand(itemId, shelf)).toBe("0");

@@ -32,6 +32,7 @@ import {
 } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import { lineEntries } from "./entries";
+import { lineLotProblems } from "./line-lots";
 import { type DocumentRow, loadLines } from "./lines";
 import { block, type DocumentRef, type PostCall, refOf } from "./post";
 import { documentProblems, loadReasonKinds } from "./rules";
@@ -169,6 +170,7 @@ export async function submitDocument(
     postingDate: today,
     today,
   });
+  problems.push(...(await lineLotProblems(db, document, lines)));
   if (!projectId) {
     problems.push(
       block(

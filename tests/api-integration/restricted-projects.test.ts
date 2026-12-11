@@ -20,6 +20,12 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import {
+  floorScene,
+  type Json,
+  ok,
+  orderRow,
+} from "./helpers/production-floor";
 
 // PLAN 5.1: restricted projects. A restricted project is reached only by its
 // members and by workspace owners and admins. Everyone else gets 404 from
@@ -686,6 +692,124 @@ describe("API integration: restricted projects", () => {
       expect(edited.status, await edited.clone().text()).toBe(200);
       const removed = await remove(s.member, allowed.id);
       expect(removed.status, await removed.clone().text()).toBe(200);
+    });
+  });
+
+  describe("work orders of several projects at once", () => {
+    const RELEASE = ["material_short", "item_not_released"];
+
+    /** One draft in an open project and one in a restricted project. */
+    const orders = async (projectRole: string) => {
+      const s = await floorScene();
+      const { project } = await createProjectFixture({
+        workspaceId: s.workspaceId,
+      });
+      const draft = async (values: Json = {}) =>
+        ok(
+          await s.request(s.owner, "POST", s.orders, {
+            itemId: s.itemId,
+            quantity: "1",
+            ...values,
+          }),
+        );
+      const open = await draft();
+      const closed = await draft({ projectId: project.id });
+      await db.insert(schema.workspaceRoleTable).values({
+        workspaceId: s.workspaceId,
+        role: "no-orders",
+        permission: JSON.stringify({ project: ["read"], task: ["read"] }),
+      });
+      await db
+        .update(schema.projectTable)
+        .set({ visibility: "restricted" })
+        .where(eq(schema.projectTable.id, project.id));
+      const person = await addWorkspaceMember(s.workspaceId, "member");
+      await db
+        .insert(projectMemberTable)
+        .values({ projectId: project.id, userId: person.id, role: projectRole })
+        .onConflictDoUpdate({
+          target: [projectMemberTable.projectId, projectMemberTable.userId],
+          set: { role: projectRole },
+        });
+      return { ...s, project, openOrder: open, closedOrder: closed, person };
+    };
+    it("won't release in bulk what the caller only reads", async () => {
+      const s = await orders("viewer");
+      const single = await s.request(
+        s.person,
+        "POST",
+        `${s.orders}/${s.closedOrder.id}/release`,
+        { acknowledgedWarnings: RELEASE },
+      );
+      expect(single.status).toBe(403);
+      const { results } = await ok(
+        await s.request(s.person, "POST", `${s.orders}/release`, {
+          orderIds: [s.closedOrder.id, s.openOrder.id],
+          acknowledgedWarnings: RELEASE,
+        }),
+      );
+      expect(results).toMatchObject([
+        {
+          orderId: s.closedOrder.id,
+          number: s.closedOrder.number,
+          released: false,
+          error: "Your role can't release orders in this project",
+        },
+        { orderId: s.openOrder.id, released: true, error: null },
+      ]);
+      expect((await orderRow(s.closedOrder.id)).status).toBe("draft");
+      expect((await orderRow(s.openOrder.id)).status).toBe("released");
+    });
+
+    it("won't make a part for an order the caller only reads", async () => {
+      const s = await orders("viewer");
+      const child = await s.request(s.person, "POST", s.orders, {
+        itemId: s.itemId,
+        quantity: "1",
+        parentWorkOrderId: s.closedOrder.id,
+      });
+      expect(child.status).toBe(403);
+    });
+
+    it("lists no orders of a project whose role reads none", async () => {
+      const s = await orders("no-orders");
+      const get = (path: string) => s.request(s.person, "GET", path);
+      expect((await get(`${s.orders}/${s.closedOrder.id}`)).status).toBe(403);
+      const ids = (await ok(await get(s.orders))).orders.map(
+        (order: Json) => order.id,
+      );
+      expect(ids).toContain(s.openOrder.id);
+      expect(ids).not.toContain(s.closedOrder.id);
+      const ofTask = await get(
+        `/production/${s.workspaceId}/tasks/${s.closedOrder.taskId}/order`,
+      );
+      expect(ofTask.status).toBe(403);
+    });
+
+    it("keeps them out of search, scans and exports too", async () => {
+      const s = await orders("no-orders");
+      const get = (path: string) => s.request(s.person, "GET", path);
+      const find = async (number: string) =>
+        (
+          await ok(
+            await get(`/search?q=${number}&workspaceId=${s.workspaceId}`),
+          )
+        ).results.filter((hit: Json) => hit.type === "record");
+      expect(await find(s.openOrder.number)).toHaveLength(1);
+      expect(await find(s.closedOrder.number)).toHaveLength(0);
+
+      const scan = (number: string) =>
+        get(`/workspace/${s.workspaceId}/scan/${number}`);
+      expect((await scan(s.openOrder.number)).status).toBe(200);
+      expect((await scan(s.closedOrder.number)).status).toBe(404);
+
+      const csv = await get(
+        `/workspace/${s.workspaceId}/records/work_order/export`,
+      );
+      expect(csv.status).toBe(200);
+      const text = await csv.text();
+      expect(text).toContain(s.openOrder.number);
+      expect(text).not.toContain(s.closedOrder.number);
     });
   });
 

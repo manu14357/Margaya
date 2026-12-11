@@ -22,7 +22,8 @@ export type DocumentSourceHandler = {
       documentId: string;
       sourceId: string;
       kind: InventoryDocumentKind;
-      lines: { sourceLineId: string; quantity: string }[];
+      /** `lineId`: the document's own line, for what it knows besides. */
+      lines: { lineId: string; sourceLineId: string; quantity: string }[];
     },
   ): Promise<void>;
   /** What reading the source needs; a document names it to nobody else. */

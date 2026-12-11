@@ -6,11 +6,20 @@ import {
   inventoryBalanceTable,
   inventoryLedgerTable,
   itemTable,
+  lotTable,
   type NegativeStockMode,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { isLotsAppOn } from "../lot/platform";
+import {
+  isTracked,
+  type LotRow,
+  loadLots,
+  lotUseProblems,
+} from "../lot/service";
 import {
   assertPreflight,
+  lockOrder,
   type PostingContext,
   type PostingProblem,
 } from "../utils/posting";
@@ -32,10 +41,15 @@ import { STOCK_CHANGED_EVENT, type StockChangedEvent } from "./types";
 // - Ledger rows are never changed or deleted. A correction or a void is a
 //   new, opposite row that names the one it reverses.
 // - Ledger rows and balances change in the caller's transaction, under locks
-//   taken on the balance rows in one fixed order (item, site, bin), so two
-//   postings never deadlock and never both use the last piece.
+//   taken on the lots and then on the balance rows in one fixed order (item,
+//   site, bin, lot), so two postings never deadlock and never both use the
+//   last piece.
 // - Checks run on the totals per item and bin after the whole posting, so
 //   the order of the lines never matters.
+// - A batch or serial item moves by lot: every entry names one, a lot never
+//   goes below zero whatever the site allows, a serial is 0 or 1 in all
+//   places together, and a lot on hold, rejected or expired is neither
+//   shipped nor issued (it can be moved, counted, scrapped and returned).
 // - Every problem is returned together (the caller's own included), through
 //   warn-and-acknowledge: blocks 422, warnings 409 until acknowledged.
 
@@ -44,6 +58,12 @@ export type StockEntry = {
   siteId: string;
   /** Null: at the site, in no bin. */
   binId: string | null;
+  /** Set exactly when the item is tracked by batch or serial. */
+  lotId?: string | null;
+  /** The number of a lot that is not there yet: a check before posting. */
+  newLot?: string | null;
+  /** Shipments and issues: why an expired lot is used anyway. */
+  overrideReason?: string | null;
   /** Signed, in the item's own unit. Zero entries are skipped. */
   quantity: string;
   entryType: InventoryEntryType;
@@ -67,6 +87,8 @@ export type PostStockInput = {
    * adjustments, counts, corrections and voids).
    */
   shortStock: "site" | "refuse";
+  /** A return to the supplier: goods unfit for use may leave this way. */
+  returnsToSupplier?: boolean;
   /** Skip storage rules: a void puts stock back where it came from. */
   skipStorageRules?: boolean;
   /** The caller's own problems (tolerances, dates), reported together. */
@@ -77,43 +99,58 @@ export type PostStockInput = {
 };
 
 export type PostStockResult = {
-  entries: { id: string; itemId: string; binId: string | null }[];
+  entries: {
+    id: string;
+    itemId: string;
+    binId: string | null;
+    lotId: string | null;
+  }[];
   /** Record these in the document's history (acknowledgementChanges). */
   acknowledged: PostingProblem[];
 };
 
-const balanceKey = (itemId: string, siteId: string, binId: string | null) =>
-  `${itemId}|${siteId}|${binId ?? ""}`;
+type Place = {
+  itemId: string;
+  siteId: string;
+  binId: string | null;
+  lotId?: string | null;
+};
+const balanceKey = ({ itemId, siteId, binId, lotId }: Place) =>
+  `${itemId}|${siteId}|${binId ?? ""}${lotId ? `|${lotId}` : ""}`;
 
 export type StockDelta = {
   itemId: string;
   siteId: string;
   binId: string | null;
+  lotId: string | null;
   quantity: string;
 };
 
 const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Net change per item, site and bin, in lock order. */
+/** Net change per item, site, bin and lot, in lock order. */
 export function netDeltas(entries: readonly StockEntry[]): StockDelta[] {
   const totals = new Map<string, StockDelta>();
-  for (const { itemId, siteId, binId, quantity } of entries) {
-    const key = balanceKey(itemId, siteId, binId);
+  for (const { itemId, siteId, binId, quantity, ...entry } of entries) {
+    const lotId = entry.lotId ?? null;
+    const key = balanceKey({ itemId, siteId, binId, lotId });
     const known = totals.get(key);
     if (known) known.quantity = addDecimal(known.quantity, quantity);
-    else totals.set(key, { itemId, siteId, binId, quantity });
+    else totals.set(key, { itemId, siteId, binId, lotId, quantity });
   }
   return [...totals.values()].sort(
     (a, b) =>
       byCodeUnits(a.itemId, b.itemId) ||
       byCodeUnits(a.siteId, b.siteId) ||
-      byCodeUnits(a.binId ?? "", b.binId ?? ""),
+      byCodeUnits(a.binId ?? "", b.binId ?? "") ||
+      byCodeUnits(a.lotId ?? "", b.lotId ?? ""),
   );
 }
 
 type Loaded = {
   items: Map<string, StockItem>;
   bins: Map<string, StockBin>;
+  lots: Map<string, LotRow>;
 };
 
 /** Ids that are not this workspace's answer 400, never a hint they exist. */
@@ -137,12 +174,20 @@ async function loadReferences(
     workspaceId,
     entries.map((entry) => entry.siteId),
   );
+  const lots = await loadLots(
+    executor,
+    workspaceId,
+    entries.flatMap((entry) => entry.lotId ?? []),
+  );
   for (const entry of entries) {
     if (!items.has(entry.itemId)) {
       throw new HTTPException(400, { message: "Item not found" });
     }
     if (!sites.has(entry.siteId)) {
       throw new HTTPException(400, { message: "Site not found" });
+    }
+    if (entry.lotId && lots.get(entry.lotId)?.itemId !== entry.itemId) {
+      throw new HTTPException(400, { message: "Lot not found" });
     }
     if (!entry.binId) continue;
     const bin = bins.get(entry.binId);
@@ -157,42 +202,166 @@ async function loadReferences(
       });
     }
   }
-  return { items, bins };
+  return { items, bins, lots };
 }
 
-/** Why an item can't be kept in stock today, or null. */
+/** Why an item can't be kept in stock, or null. */
 export function notStockedProblem(item: StockItem): PostingProblem | null {
-  if (item.tracking === "quantity") return null;
+  if (item.tracking !== "none") return null;
   const label = stockItemLabel(item);
-  const target = { type: "item", id: item.id };
-  if (item.tracking === "none") {
-    return {
-      code: "item_not_stocked",
-      severity: "block",
-      message:
-        item.kind === "service"
-          ? `${label} is a service; services have no stock.`
-          : `${label} is not kept in stock. Set its tracking to "Quantity only" first.`,
-      values: { item: label },
-      target,
-    };
-  }
   return {
-    code: "item_needs_lots",
+    code: "item_not_stocked",
     severity: "block",
-    message: `${label} is tracked by ${item.tracking}; that needs the Lots module.`,
-    values: { item: label, tracking: item.tracking },
-    target,
+    message:
+      item.kind === "service"
+        ? `${label} is a service; services have no stock.`
+        : `${label} is not kept in stock. Set its tracking to "Quantity only" first.`,
+    values: { item: label },
+    target: { type: "item", id: item.id },
   };
 }
+
+/** Tracked items need the Lots module, and a lot on every entry. */
+async function trackingProblems(
+  input: PostStockInput,
+  { items }: Loaded,
+): Promise<PostingProblem[]> {
+  const tracked = [...items.values()].filter(isTracked);
+  if (tracked.length === 0) return [];
+  if (!(await isLotsAppOn(input.workspaceId))) {
+    return tracked.map((item) => ({
+      code: "item_needs_lots",
+      severity: "block",
+      message: `${stockItemLabel(item)} is tracked by ${item.tracking}; that needs the Lots module.`,
+      values: { item: stockItemLabel(item), tracking: item.tracking },
+      target: { type: "item", id: item.id },
+    }));
+  }
+  const problems: PostingProblem[] = [];
+  for (const item of tracked) {
+    if (
+      input.entries.some(
+        (entry) => entry.itemId === item.id && !entry.lotId && !entry.newLot,
+      )
+    ) {
+      problems.push({
+        code: "lot_missing",
+        severity: "block",
+        message: `${stockItemLabel(item)}: choose which ${item.tracking === "serial" ? "serial numbers" : "lots"} move.`,
+        values: { item: stockItemLabel(item), tracking: item.tracking },
+        target: { type: "item", id: item.id },
+      });
+    }
+  }
+  return problems;
+}
+
+/** A serial number is one piece: 0 or 1 in all places together. */
+async function serialProblems(
+  executor: Executor,
+  deltas: readonly StockDelta[],
+  { items, lots }: Loaded,
+): Promise<PostingProblem[]> {
+  const problems: PostingProblem[] = [];
+  const change = new Map<string, string>();
+  for (const { lotId, quantity } of deltas) {
+    if (!lotId || lots.get(lotId)?.kind !== "serial") continue;
+    change.set(lotId, addDecimal(change.get(lotId) ?? "0", quantity));
+  }
+  if (change.size === 0) return problems;
+  const totals = new Map<string, string>();
+  const ids = [...change.keys()];
+  for (let start = 0; start < ids.length; start += KEYS_PER_QUERY) {
+    const rows = await executor
+      .select({
+        lotId: inventoryBalanceTable.lotKey,
+        total: sql<string>`sum(${inventoryBalanceTable.onHand})`,
+      })
+      .from(inventoryBalanceTable)
+      .where(
+        inArray(
+          inventoryBalanceTable.lotId,
+          ids.slice(start, start + KEYS_PER_QUERY),
+        ),
+      )
+      .groupBy(inventoryBalanceTable.lotKey);
+    for (const row of rows) totals.set(row.lotId, row.total);
+  }
+  for (const [lotId, quantity] of change) {
+    const after = addDecimal(totals.get(lotId) ?? "0", quantity);
+    // Below zero is short stock, which problemsOf reports.
+    if (compareDecimal(after, "0") <= 0 || compareDecimal(after, "1") === 0) {
+      continue;
+    }
+    const lot = lots.get(lotId);
+    const item = lot ? items.get(lot.itemId) : undefined;
+    const label = item ? stockItemLabel(item) : "";
+    const there = compareDecimal(totals.get(lotId) ?? "0", "0") > 0;
+    problems.push({
+      code: there ? "serial_in_stock" : "serial_not_one",
+      severity: "block",
+      message: there
+        ? `${label}, serial ${lot?.number} is in stock already.`
+        : `${label}, serial ${lot?.number}: a serial number is one piece.`,
+      values: { item: label, lot: lot?.number ?? "" },
+      target: { type: "inventory_lot", id: lotId },
+    });
+  }
+  return problems;
+}
+
+/** Lots that leave for a customer or a work order must be fit for use. */
+async function useProblems(
+  executor: Executor,
+  input: PostStockInput,
+): Promise<PostingProblem[]> {
+  if (input.returnsToSupplier) return [];
+  // Net per lot, so a correction that takes back more than it writes again
+  // is never refused.
+  const used = new Map<
+    string,
+    { siteId: string; lotId: string; quantity: string; reason: string | null }
+  >();
+  for (const entry of input.entries) {
+    if (!entry.lotId) continue;
+    if (entry.entryType !== "shipment" && entry.entryType !== "issue") continue;
+    const key = `${entry.siteId}|${entry.lotId}`;
+    const known = used.get(key);
+    used.set(key, {
+      siteId: entry.siteId,
+      lotId: entry.lotId,
+      quantity: addDecimal(known?.quantity ?? "0", entry.quantity),
+      reason: entry.overrideReason ?? known?.reason ?? null,
+    });
+  }
+  const leaving = [...used.values()].filter(
+    (use) => compareDecimal(use.quantity, "0") < 0,
+  );
+  const problems: PostingProblem[] = [];
+  for (const siteId of new Set(leaving.map((use) => use.siteId))) {
+    problems.push(
+      ...(await lotUseProblems(executor, {
+        workspaceId: input.workspaceId,
+        siteId,
+        uses: leaving
+          .filter((use) => use.siteId === siteId)
+          .map((use) => ({ lotId: use.lotId, overrideReason: use.reason })),
+      })),
+    );
+  }
+  return problems;
+}
+
+const KEYS_PER_QUERY = 1_000;
 
 async function problemsOf(
   executor: Executor,
   input: PostStockInput,
   deltas: readonly StockDelta[],
   onHand: ReadonlyMap<string, string>,
-  { items, bins }: Loaded,
+  loaded: Loaded,
 ): Promise<PostingProblem[]> {
+  const { items, bins, lots } = loaded;
   const problems: PostingProblem[] = [];
   const reversing = input.entries.every((entry) => entry.reversesId);
   if (!reversing) {
@@ -200,7 +369,10 @@ async function problemsOf(
       const problem = notStockedProblem(item);
       if (problem) problems.push(problem);
     }
+    problems.push(...(await trackingProblems(input, loaded)));
+    problems.push(...(await useProblems(executor, input)));
   }
+  problems.push(...(await serialProblems(executor, deltas, loaded)));
   const incoming = deltas.filter(
     (delta) => compareDecimal(delta.quantity, "0") > 0,
   );
@@ -227,10 +399,15 @@ async function problemsOf(
     );
   }
 
-  const onHandOf = (delta: StockDelta) =>
-    onHand.get(balanceKey(delta.itemId, delta.siteId, delta.binId)) ?? "0";
+  const onHandOf = (delta: StockDelta) => onHand.get(balanceKey(delta)) ?? "0";
+  const unnamed = ({ itemId, lotId }: StockDelta) => {
+    const item = items.get(itemId);
+    return !lotId && item !== undefined && isTracked(item);
+  };
   const short = deltas.filter(
     (delta) =>
+      // A tracked item without its lot is refused as lot_missing already.
+      !unnamed(delta) &&
       compareDecimal(delta.quantity, "0") < 0 &&
       compareDecimal(addDecimal(onHandOf(delta), delta.quantity), "0") < 0,
   );
@@ -244,7 +421,8 @@ async function problemsOf(
         )
       : new Map();
   for (const delta of short) {
-    const mode = modes.get(delta.siteId) ?? "block";
+    const lot = delta.lotId ? (lots.get(delta.lotId)?.number ?? null) : null;
+    const mode = lot ? "block" : (modes.get(delta.siteId) ?? "block");
     const item = items.get(delta.itemId);
     if (mode === "allow" || !item) continue;
     const label = stockItemLabel(item);
@@ -254,19 +432,24 @@ async function problemsOf(
     problems.push({
       code: "negative_stock",
       severity: mode === "warn" ? "warn" : "block",
-      message: `${label}${bin ? ` in ${bin}` : ""}: ${now} ${item.unitCode} on hand, ${needed} needed.`,
-      values: { item: label, bin, onHand: now, needed, unit: item.unitCode },
+      message: `${label}${lot ? `, lot ${lot}` : ""}${bin ? ` in ${bin}` : ""}: ${now} ${item.unitCode} on hand, ${needed} needed.`,
+      values: {
+        item: label,
+        lot,
+        bin,
+        onHand: now,
+        needed,
+        unit: item.unitCode,
+      },
       // One problem per item and place, so two short bins both show.
       target: {
         type: "stock",
-        id: balanceKey(delta.itemId, delta.siteId, delta.binId),
+        id: balanceKey(delta),
       },
     });
   }
   return problems;
 }
-
-const KEYS_PER_QUERY = 1_000;
 
 async function readOnHand(
   executor: Executor,
@@ -280,30 +463,29 @@ async function readOnHand(
       .slice(start, start + KEYS_PER_QUERY)
       .map(
         (delta) =>
-          sql`(${delta.itemId}, ${delta.siteId}, ${delta.binId ?? ""})`,
+          sql`(${delta.itemId}, ${delta.siteId}, ${delta.binId ?? ""}, ${delta.lotId ?? ""})`,
       );
     const query = executor
       .select({
         itemId: inventoryBalanceTable.itemId,
         siteId: inventoryBalanceTable.siteId,
         binId: inventoryBalanceTable.binId,
+        lotId: inventoryBalanceTable.lotId,
         onHand: inventoryBalanceTable.onHand,
       })
       .from(inventoryBalanceTable)
       .where(
-        sql`(${inventoryBalanceTable.itemId}, ${inventoryBalanceTable.siteId}, ${inventoryBalanceTable.binKey}) in (${sql.join(keys, sql`, `)})`,
+        sql`(${inventoryBalanceTable.itemId}, ${inventoryBalanceTable.siteId}, ${inventoryBalanceTable.binKey}, ${inventoryBalanceTable.lotKey}) in (${sql.join(keys, sql`, `)})`,
       )
       // "C" order is the sort of netDeltas, whatever the database collation.
       .orderBy(
         sql`${inventoryBalanceTable.itemId} collate "C"`,
         sql`${inventoryBalanceTable.siteId} collate "C"`,
         sql`${inventoryBalanceTable.binKey} collate "C"`,
+        sql`${inventoryBalanceTable.lotKey} collate "C"`,
       );
     for (const row of lock ? await query.for("update") : await query) {
-      found.set(
-        balanceKey(row.itemId, row.siteId, row.binId),
-        addDecimal(row.onHand, "0"),
-      );
+      found.set(balanceKey(row), addDecimal(row.onHand, "0"));
     }
   }
   return found;
@@ -353,6 +535,32 @@ async function lockItems(
 }
 
 /**
+ * Holds the lots still until the commit: nobody holds, rejects or moves one
+ * while it is being used, and a serial can't arrive in two places at once.
+ * Id order, as lot/holds.ts locks them.
+ */
+async function lockEntryLots(
+  tx: PostingContext["tx"],
+  workspaceId: string,
+  entries: readonly StockEntry[],
+) {
+  const ids = lockOrder(entries.flatMap((entry) => entry.lotId ?? []));
+  for (let start = 0; start < ids.length; start += KEYS_PER_QUERY) {
+    await tx
+      .select({ id: lotTable.id })
+      .from(lotTable)
+      .where(
+        and(
+          eq(lotTable.workspaceId, workspaceId),
+          inArray(lotTable.id, ids.slice(start, start + KEYS_PER_QUERY)),
+        ),
+      )
+      .orderBy(sql`${lotTable.id} collate "C"`)
+      .for("no key update");
+  }
+}
+
+/**
  * Writes the entries and moves the balances, inside the caller's safe
  * posting. Throws 422 or 409 with every problem before anything is written.
  * Publishes STOCK_CHANGED_EVENT after the commit.
@@ -363,6 +571,7 @@ export async function postStock(
 ): Promise<PostStockResult> {
   const entries = withoutZeros(input.entries);
   await lockItems(tx, input.workspaceId, entries);
+  await lockEntryLots(tx, input.workspaceId, entries);
   const loaded = await loadReferences(tx, input.workspaceId, entries);
   const deltas = netDeltas(entries);
   for (let start = 0; start < deltas.length; start += ROWS_PER_INSERT) {
@@ -375,6 +584,8 @@ export async function postStock(
           siteId: delta.siteId,
           binId: delta.binId,
           binKey: delta.binId ?? "",
+          lotId: delta.lotId,
+          lotKey: delta.lotId ?? "",
         })),
       )
       .onConflictDoNothing();
@@ -388,6 +599,10 @@ export async function postStock(
     ],
     input.acknowledgedWarnings ?? [],
   );
+  // A new lot is created before its stock is written, or a problem said why.
+  if (entries.some((entry) => entry.newLot && !entry.lotId)) {
+    throw new Error("postStock: an entry names a lot that does not exist");
+  }
   const written: PostStockResult["entries"] = [];
   for (let start = 0; start < entries.length; start += ROWS_PER_INSERT) {
     const rows = await tx
@@ -399,6 +614,7 @@ export async function postStock(
           itemId: entry.itemId,
           siteId: entry.siteId,
           binId: entry.binId,
+          lotId: entry.lotId ?? null,
           quantity: entry.quantity,
           entryType: entry.entryType,
           documentId: entry.documentId ?? null,
@@ -414,6 +630,7 @@ export async function postStock(
         id: inventoryLedgerTable.id,
         itemId: inventoryLedgerTable.itemId,
         binId: inventoryLedgerTable.binId,
+        lotId: inventoryLedgerTable.lotId,
       });
     written.push(...rows);
   }
@@ -430,6 +647,7 @@ export async function postStock(
           eq(inventoryBalanceTable.itemId, delta.itemId),
           eq(inventoryBalanceTable.siteId, delta.siteId),
           eq(inventoryBalanceTable.binKey, delta.binId ?? ""),
+          eq(inventoryBalanceTable.lotKey, delta.lotId ?? ""),
         ),
       );
   }
@@ -521,6 +739,7 @@ export async function reverseStock(
         itemId: row.itemId,
         siteId: row.siteId,
         binId: row.binId,
+        lotId: row.lotId,
         quantity: multiplyDecimal(row.quantity, "-1"),
         entryType: row.entryType,
         documentId: row.documentId,

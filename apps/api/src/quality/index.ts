@@ -4,6 +4,7 @@ import { registerItemAccess } from "../asset-register/access";
 import type { ItemRow } from "../asset-register/service";
 import { taskCreateProbe } from "../inspection";
 import { assertItemsAppOn } from "../item/platform";
+import { LOTS_APP_KEY } from "../lot/types";
 import {
   apiRouter,
   type BaseVariables,
@@ -27,6 +28,7 @@ import {
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { assertWorkspaceAppEnabled } from "../workspace-app/gate";
 import { type IssueRow, issueAccess, issueTypeAccess } from "./access";
 import { qualityDashboard } from "./dashboard";
 import {
@@ -1053,15 +1055,24 @@ const quality = apiRouter<Variables>()
   );
 
 /**
- * Naming an item on affected material reads the Items app: it must be on,
- * and the caller no guest and holding item:read.
+ * Naming an item or a lot on affected material reads its app: it must be on,
+ * and the caller no guest and holding item:read or lot:read.
  */
 async function assertItemsReadable(
   c: Context,
-  lines: readonly { itemId?: string | null }[],
+  lines: readonly { itemId?: string | null; lotId?: string | null }[],
 ) {
-  if (!lines.some((line) => line.itemId)) return;
   const workspaceId = c.get("workspaceId") as string;
+  if (lines.some((line) => line.lotId)) {
+    await assertWorkspaceAppEnabled(workspaceId, LOTS_APP_KEY);
+    if (
+      (await isWorkspaceGuest(c.get("userId"), workspaceId)) ||
+      !(await hasWorkspacePermission(c, { lot: ["read"] }))
+    ) {
+      throw new HTTPException(403, { message: "Missing lot:read permission" });
+    }
+  }
+  if (!lines.some((line) => line.itemId)) return;
   await assertItemsAppOn(workspaceId);
   if (
     (await isWorkspaceGuest(c.get("userId"), workspaceId)) ||

@@ -5,16 +5,23 @@ import {
   inventoryBalanceTable,
   inventoryLedgerTable,
   inventoryLocationTable,
+  lotTable,
 } from "../database/schema";
 import type { Executor } from "./catalog";
 
 // Reading stock. Two figures, never mixed up: "on hand" is everything
 // physically there; "available" leaves out bins marked not available
-// (quarantine, inspection). Stock in no bin is available.
+// (quarantine, inspection) and lots on hold or rejected. Stock in no bin is
+// available. An expired lot still counts: its policy may allow it.
 
 export const onHandSum = sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}), 0)`;
-/** Needs a left join of inventory_location on the balance's bin_id. */
-export const availableSum = sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}) filter (where ${inventoryLocationTable.nettable} is not false), 0)`;
+/**
+ * Whether a balance row is available. Needs left joins of inventory_location
+ * on the balance's bin_id and of inventory_lot on its lot_id.
+ */
+export const isAvailable = sql<boolean>`(${inventoryLocationTable.nettable} is not false and coalesce(${lotTable.status}, 'available') = 'available')`;
+/** Needs the joins of `isAvailable`. */
+export const availableSum = sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}) filter (where ${isAvailable}), 0)`;
 
 export type StockLevel = {
   itemId: string;
@@ -41,6 +48,7 @@ export async function stockLevels(
       inventoryLocationTable,
       eq(inventoryLocationTable.registerItemId, inventoryBalanceTable.binId),
     )
+    .leftJoin(lotTable, eq(lotTable.id, inventoryBalanceTable.lotId))
     .where(
       and(
         eq(inventoryBalanceTable.workspaceId, input.workspaceId),
@@ -72,6 +80,9 @@ export async function repairBalances(): Promise<number> {
         // Not "bin_key": the balance has that column too.
         "ledger_bin_key",
       ),
+      lotKey: sql<string>`coalesce(${inventoryLedgerTable.lotId}, '')`.as(
+        "ledger_lot_key",
+      ),
       total: sql<string>`sum(${inventoryLedgerTable.quantity})`.as(
         "ledger_total",
       ),
@@ -81,6 +92,7 @@ export async function repairBalances(): Promise<number> {
       inventoryLedgerTable.itemId,
       inventoryLedgerTable.siteId,
       sql`coalesce(${inventoryLedgerTable.binId}, '')`,
+      sql`coalesce(${inventoryLedgerTable.lotId}, '')`,
     )
     .as("ledger_sum");
   const different = await db
@@ -92,6 +104,7 @@ export async function repairBalances(): Promise<number> {
         eq(ledger.itemId, inventoryBalanceTable.itemId),
         eq(ledger.siteId, inventoryBalanceTable.siteId),
         eq(ledger.binKey, inventoryBalanceTable.binKey),
+        eq(ledger.lotKey, inventoryBalanceTable.lotKey),
       ),
     )
     .where(sql`${inventoryBalanceTable.onHand} <> coalesce(${ledger.total}, 0)`)
@@ -115,6 +128,7 @@ export async function repairBalances(): Promise<number> {
             eq(inventoryLedgerTable.itemId, balance.itemId),
             eq(inventoryLedgerTable.siteId, balance.siteId),
             sql`coalesce(${inventoryLedgerTable.binId}, '') = ${balance.binKey}`,
+            sql`coalesce(${inventoryLedgerTable.lotId}, '') = ${balance.lotKey}`,
           ),
         );
       const total = addDecimal(sum?.total ?? "0", "0");

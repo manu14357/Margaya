@@ -823,7 +823,7 @@ describe("count sheets", () => {
     const csv = await (
       await s.request(s.owner, "GET", `/counts/${count.id}/export`)
     ).text();
-    expect(csv).toMatch(/"A","P-1",".*","Name of P-1","EA","4","","5","-1"/);
+    expect(csv).toMatch(/"A","P-1",".*","Name of P-1","","EA","4","","5","-1"/);
     const report = await s.ok(s.owner, "POST", `/counts/${count.id}/import`, {
       csv,
     });
@@ -1022,7 +1022,12 @@ describe("who may do what", () => {
       undefined,
       theirs,
     );
-    expect(await foreign.json()).toEqual({ exact: false, bins: [], items: [] });
+    expect(await foreign.json()).toEqual({
+      exact: false,
+      bins: [],
+      items: [],
+      lots: [],
+    });
 
     await db
       .update(workspaceAppTable)

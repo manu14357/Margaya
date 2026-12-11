@@ -5,6 +5,7 @@ import { itemMethodTable, itemTable } from "../database/schema";
 import { stillUsedProblems } from "../item-method/component-change";
 import { copyMethod } from "../item-method/copy";
 import { lockBomStructure } from "../item-method/lock";
+import { carryLotSettings } from "../lot/item-settings";
 import { carryRecordFiles } from "../record-file/carry";
 import {
   acknowledgementChanges,
@@ -205,6 +206,12 @@ export async function createRevision(
       .where(eq(itemTable.id, created.id));
     created.thumbnailFileId = thumbnailFileId;
   }
+
+  await carryLotSettings(tx, {
+    workspaceId: source.workspaceId,
+    fromItemId: source.id,
+    toItemId: created.id,
+  });
 
   const fromMethodId = await sourceMethodId(tx, source.id, changeId);
   let methodId: string | null = null;

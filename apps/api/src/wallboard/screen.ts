@@ -33,6 +33,7 @@ import type { ViewDisplay, ViewDisplayProperties } from "../view/types";
 import { tileStatus, tileValues } from "./tiles";
 import { hashWallboardToken, isWallboardTokenShape } from "./token";
 import type { WallboardSlide } from "./types";
+import { slideWorkCenters, workCenterQueue } from "./work-center";
 
 // What a screen shows (no session; the token is the only credential). Every
 // request re-resolves the token and re-checks the owner's access, so a
@@ -54,7 +55,7 @@ const LAST_SEEN_STEP_MS = 60_000;
 const CACHE_TTL_MS = 10_000;
 const CACHE_MAX = 200;
 
-export type ScreenLayout = "board" | "list" | "table" | "calendar";
+export type ScreenLayout = "board" | "list" | "table" | "calendar" | "queue";
 type ScreenField =
   | "key"
   | "status"
@@ -227,14 +228,24 @@ type AvailableSlide = {
   index: number;
   slide: WallboardSlide;
   view: SlideView | null;
+  /** The name of the work center a "work_center" slide shows. */
+  workCenter?: string;
 };
 
-function availableSlides(
+async function availableSlides(
   screen: ResolvedScreen,
-  views: Map<string, SlideView>,
-): AvailableSlide[] {
-  return screen.wallboard.slides.flatMap((slide, index): AvailableSlide[] => {
+): Promise<AvailableSlide[]> {
+  const { slides, workspaceId } = screen.wallboard;
+  const [views, centers] = await Promise.all([
+    slideViews(screen),
+    slideWorkCenters(slides, { workspaceId, ownerId: screen.ownerId }),
+  ]);
+  return slides.flatMap((slide, index): AvailableSlide[] => {
     if (slide.source === "board") return [{ index, slide, view: null }];
+    if (slide.source === "work_center") {
+      const workCenter = centers.get(slide.workCenterId ?? "");
+      return workCenter ? [{ index, slide, view: null, workCenter }] : [];
+    }
     const view = slide.viewId ? views.get(slide.viewId) : undefined;
     return view ? [{ index, slide, view }] : [];
   });
@@ -246,8 +257,8 @@ export async function getScreen(screen: ResolvedScreen) {
   return cached(
     `summary:${wallboard.id}:${wallboard.updatedAt.getTime()}:${screen.ownerId}`,
     async () => {
-      const [views, tiles] = await Promise.all([
-        slideViews(screen),
+      const [slides, tiles] = await Promise.all([
+        availableSlides(screen),
         db
           .select()
           .from(wallboardTileTable)
@@ -270,15 +281,13 @@ export async function getScreen(screen: ResolvedScreen) {
         timeZone: screen.timeZone,
         refreshSeconds: SCREEN_REFRESH_SECONDS,
         generatedAt: new Date(),
-        slides: availableSlides(screen, views).map(
-          ({ index, slide, view }) => ({
-            index,
-            source: slide.source,
-            name: view?.name ?? null,
-            layout: layoutOf(view),
-            dwellSeconds: slide.dwellSeconds,
-          }),
-        ),
+        slides: slides.map(({ index, slide, view, workCenter }) => ({
+          index,
+          source: slide.source,
+          name: workCenter ?? view?.name ?? null,
+          layout: workCenter ? ("queue" as const) : layoutOf(view),
+          dwellSeconds: slide.dwellSeconds,
+        })),
         tiles: tiles.map((tile) => {
           const value = values.get(tile.id) ?? null;
           return {
@@ -470,12 +479,28 @@ export async function getScreenSlide(screen: ResolvedScreen, index: number) {
   return cached(
     `slide:${wallboard.id}:${wallboard.updatedAt.getTime()}:${screen.ownerId}:${index}`,
     async () => {
-      const views = await slideViews(screen);
-      const found = availableSlides(screen, views).find(
+      const found = (await availableSlides(screen)).find(
         (slide) => slide.index === index,
       );
       if (!found) notFound(SLIDE_NOT_FOUND);
       const { view } = found;
+      if (found.workCenter && found.slide.workCenterId) {
+        const queue = await workCenterQueue(
+          { ...wallboard, ownerId: screen.ownerId },
+          found.slide.workCenterId,
+        );
+        return {
+          index,
+          name: found.workCenter,
+          layout: "queue" as const,
+          groupBy: null,
+          today: zonedDay(new Date(), screen.timeZone),
+          totalCount: queue.running.length + queue.waitingCount,
+          columns: [],
+          groups: [],
+          queue,
+        };
+      }
       const layout = layoutOf(view);
       const fields = fieldsOf(view);
       const today = zonedDay(new Date(), screen.timeZone);

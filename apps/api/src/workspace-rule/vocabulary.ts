@@ -19,6 +19,13 @@ export const WORKSPACE_TRIGGER_TYPES = [
   "maintenance_order_completed",
   "item_method_activated",
   "change_request_released",
+  "lot_expiring",
+  "lot_held",
+  "lot_rejected",
+  "lot_recall_opened",
+  "work_order_released",
+  "work_order_completed",
+  "work_order_cancelled",
 ] as const;
 export type WorkspaceTriggerType = (typeof WORKSPACE_TRIGGER_TYPES)[number];
 
@@ -49,10 +56,26 @@ export const workspaceTriggerSchema = z
     z.strictObject({ type: z.literal("maintenance_order_completed") }),
     z.strictObject({ type: z.literal("item_method_activated") }),
     z.strictObject({ type: z.literal("change_request_released") }),
+    z.strictObject({ type: z.literal("lot_expiring") }),
+    z.strictObject({ type: z.literal("lot_held") }),
+    z.strictObject({ type: z.literal("lot_rejected") }),
+    z.strictObject({ type: z.literal("lot_recall_opened") }),
+    z.strictObject({
+      type: z.literal("work_order_released"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("work_order_completed"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("work_order_cancelled"),
+      projectIds: projectFilter,
+    }),
   ])
   .openapi("WorkspaceRuleTrigger", {
     description:
-      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items). A trigger of a module that is off never fires.",
+      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items), a lot in stock expires soon, a lot is put on hold outside a recall or rejected, a recall is opened (Lots), or a work order is released, completed or cancelled (Production). A trigger of a module that is off never fires.",
   });
 export type WorkspaceTrigger = z.infer<typeof workspaceTriggerSchema>;
 
@@ -132,7 +155,7 @@ export const workspaceActionSchema = z
   ])
   .openapi("WorkspaceRuleAction", {
     description:
-      "create_task makes a task in a project; notify tells people who can see the record; set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; an item does not).",
+      "create_task makes a task in a project; notify tells people who can see the record; set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; items, lots and recalls do not).",
   });
 export type WorkspaceAction = z.infer<typeof workspaceActionSchema>;
 

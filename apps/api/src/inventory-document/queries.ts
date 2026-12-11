@@ -29,6 +29,7 @@ import {
   inventoryLedgerTable,
   inventoryReasonTable,
   itemTable,
+  lotTable,
   projectTable,
   qualityIssueTable,
   registerItemTable,
@@ -39,17 +40,34 @@ import {
   userTable,
 } from "../database/schema";
 import { ADJUSTMENT_APPROVAL_TYPE } from "../inventory/types";
+import { loadLots } from "../lot/service";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { isQualityAppOn } from "../quality/platform";
 import { escapeLikePattern } from "../search/like-pattern";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
-import { checklistOf, leftToPutAway, putAwayQuantities } from "./inspection";
-import { type DocumentRow, isSiteTransfer, loadLines } from "./lines";
+import {
+  checklistOf,
+  leftToPutAway,
+  lotsToPutAway,
+  putAwayLots,
+  putAwayQuantities,
+} from "./inspection";
+import {
+  type DocumentRow,
+  isSiteTransfer,
+  type LineRow,
+  loadLines,
+} from "./lines";
 import { documentSource } from "./sources";
 import { type DocumentRights, documentActions } from "./status";
 import { liveRows } from "./store";
-import { arrivedByLine, closedShort, inTransitLines } from "./transfer";
+import {
+  arrivedByLine,
+  closedShort,
+  inTransitLines,
+  lotsInTransit,
+} from "./transfer";
 import { DOCUMENT_NOT_FOUND } from "./types";
 
 // Reading stock documents: the list, and one document with everything its
@@ -341,6 +359,37 @@ const enteredUnit = alias(unitTable, "line_entered_unit");
 const runTask = alias(taskTable, "line_run_task");
 const issueTask = alias(taskTable, "line_issue_task");
 
+/** What the place each line leaves holds now: `item|bin`, and with the lot. */
+async function onHandAtSource(document: DocumentRow, lines: LineRow[]) {
+  const itemIds = [...new Set(lines.flatMap((line) => line.itemId ?? []))];
+  const held = new Map<string, string>();
+  if (itemIds.length === 0 || !document.siteId) return held;
+  const balance = inventoryBalanceTable;
+  const rows = await db
+    .select({
+      itemId: balance.itemId,
+      binKey: balance.binKey,
+      lotKey: balance.lotKey,
+      onHand: balance.onHand,
+    })
+    .from(balance)
+    .where(
+      and(
+        eq(balance.siteId, document.siteId),
+        inArray(balance.itemId, itemIds),
+        inArray(balance.binKey, [
+          ...new Set(lines.map((line) => line.fromBinId ?? "")),
+        ]),
+      ),
+    );
+  for (const row of rows) {
+    const place = `${row.itemId}|${row.binKey}`;
+    held.set(place, addDecimal(held.get(place) ?? "0", row.onHand));
+    if (row.lotKey) held.set(`${place}|${row.lotKey}`, plain(row.onHand));
+  }
+  return held;
+}
+
 async function lineDetails(documentId: string) {
   const line = inventoryDocumentLineTable;
   const rows = await db
@@ -358,7 +407,6 @@ async function lineDetails(documentId: string) {
       enteredUnit: { id: enteredUnit.id, code: enteredUnit.code },
       fromBin: { id: fromBin.id, code: fromBin.code, name: fromBin.name },
       toBin: { id: toBin.id, code: toBin.code, name: toBin.name },
-      onHand: inventoryBalanceTable.onHand,
       reason: {
         id: inventoryReasonTable.id,
         name: inventoryReasonTable.name,
@@ -375,23 +423,11 @@ async function lineDetails(documentId: string) {
       issueProjectId: issueTask.projectId,
     })
     .from(line)
-    .innerJoin(
-      inventoryDocumentTable,
-      eq(inventoryDocumentTable.id, line.documentId),
-    )
     .leftJoin(itemTable, eq(itemTable.id, line.itemId))
     .leftJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .leftJoin(enteredUnit, eq(enteredUnit.id, line.enteredUnitId))
     .leftJoin(fromBin, eq(fromBin.id, line.fromBinId))
     .leftJoin(toBin, eq(toBin.id, line.toBinId))
-    .leftJoin(
-      inventoryBalanceTable,
-      and(
-        eq(inventoryBalanceTable.itemId, line.itemId),
-        eq(inventoryBalanceTable.siteId, inventoryDocumentTable.siteId),
-        sql`${inventoryBalanceTable.binKey} = coalesce(${line.fromBinId}, '')`,
-      ),
-    )
     .leftJoin(inventoryReasonTable, eq(inventoryReasonTable.id, line.reasonId))
     .leftJoin(
       inspectionRunTable,
@@ -427,6 +463,7 @@ async function movementsOf(documentId: string) {
       unit: unitTable.code,
       site: { id: fromSite.id, code: fromSite.code, name: fromSite.name },
       bin: { id: fromBin.id, code: fromBin.code, name: fromBin.name },
+      lot: { id: lotTable.id, number: lotTable.number },
       createdBy: { id: creator.id, name: creator.name },
     })
     .from(ledger)
@@ -434,6 +471,7 @@ async function movementsOf(documentId: string) {
     .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .innerJoin(fromSite, eq(fromSite.id, ledger.siteId))
     .leftJoin(fromBin, eq(fromBin.id, ledger.binId))
+    .leftJoin(lotTable, eq(lotTable.id, ledger.lotId))
     .leftJoin(creator, eq(creator.id, ledger.createdBy))
     .where(eq(ledger.documentId, documentId))
     // A restored workspace numbers its entries again, in no order.
@@ -475,8 +513,11 @@ export async function getDocument(
   const inspected = lines.filter((line) => line.inspection);
   const [
     details,
+    onHand,
+    lots,
     live,
     putAway,
+    awayLots,
     checklists,
     qualityOn,
     sourceOf,
@@ -486,8 +527,19 @@ export async function getDocument(
     needsApproval,
   ] = await Promise.all([
     lineDetails(documentId),
+    onHandAtSource(document, lines),
+    loadLots(
+      db,
+      workspaceId,
+      lines.flatMap((line) => line.lots.flatMap((lot) => lot.lotId ?? [])),
+    ),
     liveRows(db, documentId),
     putAwayQuantities(
+      db,
+      workspaceId,
+      inspected.map((line) => line.id),
+    ),
+    putAwayLots(
       db,
       workspaceId,
       inspected.map((line) => line.id),
@@ -574,6 +626,24 @@ export async function getDocument(
         detail?.runProjectId && !hidden.includes(detail.runProjectId);
       const issueSeen =
         detail?.issueProjectId && !hidden.includes(detail.issueProjectId);
+      const place = `${line.itemId}|${line.fromBinId ?? ""}`;
+      const onWay = onTheWay.has(line.id)
+        ? new Map(
+            lotsInTransit(document, line, live).map((lot) => [
+              lot.lotId,
+              lot.quantity,
+            ]),
+          )
+        : null;
+      const toPutAway =
+        line.inspection === "passed"
+          ? new Map(
+              lotsToPutAway(line, awayLots).map((lot) => [
+                lot.lotId,
+                lot.quantity,
+              ]),
+            )
+          : null;
       return {
         id: line.id,
         item:
@@ -597,7 +667,7 @@ export async function getDocument(
         direction: line.direction,
         fromBin: detail?.fromBin ?? null,
         toBin: detail?.toBin ?? null,
-        onHand: line.itemId ? plain(detail?.onHand ?? "0") : null,
+        onHand: line.itemId ? (onHand.get(place) ?? "0") : null,
         reason: detail?.reason ?? null,
         note: line.note,
         moved: movedIds.has(line.id),
@@ -608,6 +678,35 @@ export async function getDocument(
             )
           : null,
         inTransit: onTheWay.get(line.id) ?? null,
+        lots: line.lots.map((row) => {
+          const lotId = row.lotId ?? "";
+          const lot = lots.get(lotId);
+          return {
+            id: row.id,
+            lot: lot
+              ? {
+                  id: lot.id,
+                  number: lot.number,
+                  status: lot.status,
+                  expiresOn: lot.expiresOn,
+                }
+              : null,
+            number: lot?.number ?? row.lotNumber,
+            quantity: plain(row.quantity),
+            correctedQuantity:
+              row.correctedQuantity === null
+                ? null
+                : plain(row.correctedQuantity),
+            onHand: onHand.get(`${place}|${lotId}`) ?? "0",
+            inTransit: onWay ? (onWay.get(lotId) ?? "0") : null,
+            leftToPutAway: toPutAway ? (toPutAway.get(lotId) ?? "0") : null,
+            expiresOn: row.expiresOn,
+            manufacturedOn: row.manufacturedOn,
+            supplierLot: row.supplierLot,
+            properties: row.properties,
+            overrideReason: row.overrideReason,
+          };
+        }),
         canUndo:
           allowedActions.includes("undo_line") &&
           isMoved(line.id) &&

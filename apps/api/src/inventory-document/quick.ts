@@ -8,13 +8,21 @@ import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { inventoryBalanceTable, postingKeyTable } from "../database/schema";
-import { loadBins, loadStockItems } from "../inventory/catalog";
+import { loadBins, loadStockItems, type StockItem } from "../inventory/catalog";
 import { takeNextNumber } from "../inventory/platform";
 import {
   DOCUMENT_SEQUENCE_KEYS,
   STOCK_DOCUMENT_RECORD_TYPE,
 } from "../inventory/types";
-import { withSafePosting } from "../utils/posting";
+import { lockLots } from "../lot/holds";
+import {
+  findLotsByNumber,
+  isTracked,
+  type LotQuantity,
+  type LotRow,
+  loadLots,
+} from "../lot/service";
+import { type Transaction, withSafePosting } from "../utils/posting";
 import { submitDocument } from "./approval";
 import { approvalProblem } from "./approval-rule";
 import { createDraftIn, deleteDraft } from "./drafts";
@@ -43,6 +51,7 @@ export async function quickMove(
     toBinId: string | null;
     quantity: string;
     unitId?: string | null;
+    lots?: readonly LotQuantity[];
     comment?: string | null;
   },
 ): Promise<DocumentRef> {
@@ -69,6 +78,7 @@ export async function quickMove(
             unitId: call.unitId,
             fromBinId: call.fromBinId,
             toBinId: call.toBinId,
+            lots: call.lots,
             note: call.comment,
           },
         ],
@@ -87,10 +97,38 @@ export type QuickAdjustment = DocumentRef & {
   status: "posted" | "in_approval";
 };
 
+/** The one lot a "set" is about; null for an item without lots. */
+async function lotToSet(
+  tx: Transaction,
+  workspaceId: string,
+  item: StockItem,
+  named: readonly LotQuantity[] | undefined,
+): Promise<LotRow | null> {
+  if (!isTracked(item)) return null;
+  const [lot, ...others] = named ?? [];
+  if (!lot || others.length > 0) {
+    throw new HTTPException(400, { message: "lots: set one lot at a time" });
+  }
+  const number = lot.number?.trim();
+  const found = lot.lotId
+    ? (await loadLots(tx, workspaceId, [lot.lotId])).get(lot.lotId)
+    : number
+      ? (await findLotsByNumber(tx, item.id, [number])).get(
+          number.toLowerCase(),
+        )
+      : undefined;
+  if (found?.itemId !== item.id) {
+    throw new HTTPException(400, {
+      message: "lots: lot not found. Add a new lot instead of setting it",
+    });
+  }
+  return found;
+}
+
 /**
  * Adds, removes or sets the quantity of one item in one place. "set" works
  * out the difference while it holds the balance, so a movement in between is
- * never lost. Where a policy asks for approval, the adjustment is sent for
+ * never lost; of a batch or serial item it sets one lot. Where a policy asks for approval, the adjustment is sent for
  * it instead of posted.
  */
 export async function quickAdjust(
@@ -101,6 +139,7 @@ export async function quickAdjust(
     mode: AdjustMode;
     quantity: string;
     unitId?: string | null;
+    lots?: readonly LotQuantity[];
     reasonId?: string | null;
     note?: string | null;
   },
@@ -127,6 +166,7 @@ export async function quickAdjust(
       let direction: "in" | "out" = call.mode === "remove" ? "out" : "in";
       let { quantity, unitId } = call;
       let number: string | undefined;
+      let lots = call.lots;
       if (call.mode === "set") {
         const item = (await loadStockItems(tx, workspaceId, [call.itemId])).get(
           call.itemId,
@@ -152,12 +192,15 @@ export async function quickAdjust(
           call.binId,
           call.siteId,
         );
+        const lot = await lotToSet(tx, workspaceId, item, call.lots);
         // Every posting takes its number before it locks stock; the other
         // way round, "set" and "add" at once would wait for each other.
         number = await takeNextNumber(tx, {
           workspaceId,
           sequenceKey: DOCUMENT_SEQUENCE_KEYS.adjustment,
         });
+        // Lots are locked before balances everywhere.
+        if (lot) await lockLots(tx, workspaceId, [lot.id]);
         // A place that never held the item has no row to lock yet.
         await tx
           .insert(inventoryBalanceTable)
@@ -167,6 +210,8 @@ export async function quickAdjust(
             siteId: call.siteId,
             binId: call.binId,
             binKey: call.binId ?? "",
+            lotId: lot?.id ?? null,
+            lotKey: lot?.id ?? "",
           })
           .onConflictDoNothing();
         const [balance] = await tx
@@ -178,6 +223,7 @@ export async function quickAdjust(
               eq(inventoryBalanceTable.itemId, call.itemId),
               eq(inventoryBalanceTable.siteId, call.siteId),
               eq(inventoryBalanceTable.binKey, call.binId ?? ""),
+              eq(inventoryBalanceTable.lotKey, lot?.id ?? ""),
             ),
           )
           .limit(1)
@@ -194,6 +240,7 @@ export async function quickAdjust(
         direction = compareDecimal(difference, "0") > 0 ? "in" : "out";
         quantity = difference.replace(/^-/, "");
         unitId = null;
+        lots = lot ? [{ lotId: lot.id, quantity }] : undefined;
       }
       const created = await createDraftIn(context, {
         workspaceId,
@@ -209,6 +256,7 @@ export async function quickAdjust(
             direction,
             fromBinId: call.binId,
             toBinId: call.binId,
+            lots,
             reasonId: call.reasonId,
             note: call.note,
           },

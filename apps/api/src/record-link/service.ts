@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -12,6 +12,9 @@ import {
   recordEventTable,
   recordTaskLinkTable,
   taskTable,
+  workInstructionRunTable,
+  workOrderOperationTable,
+  workOrderTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { notHiddenProject } from "../project/visibility";
@@ -462,6 +465,53 @@ export async function removeTaskOwnedRecordData(
         .from(maintenanceOrderTable)
         .where(inArray(maintenanceOrderTable.taskId, ids))
     ).map((row) => ({ ...row, recordType: "maintenance_order" })),
+    // Runs of a work instruction, for the task or its work order: their
+    // photos belong to them.
+    ...(
+      await tx
+        .select({
+          id: workInstructionRunTable.id,
+          workspaceId: workInstructionRunTable.workspaceId,
+        })
+        .from(workInstructionRunTable)
+        .leftJoin(
+          workOrderOperationTable,
+          eq(workOrderOperationTable.id, workInstructionRunTable.operationId),
+        )
+        .leftJoin(
+          workOrderTable,
+          eq(workOrderTable.id, workOrderOperationTable.workOrderId),
+        )
+        .where(
+          or(
+            inArray(workInstructionRunTable.taskId, ids),
+            inArray(workOrderTable.taskId, ids),
+          ),
+        )
+    ).map((row) => ({ ...row, recordType: "work_instruction_run" })),
+    ...(
+      await tx
+        .select({
+          id: workOrderTable.id,
+          workspaceId: workOrderTable.workspaceId,
+        })
+        .from(workOrderTable)
+        .where(inArray(workOrderTable.taskId, ids))
+    ).map((row) => ({ ...row, recordType: "work_order" })),
+    // Photos and files added at an operation on the floor.
+    ...(
+      await tx
+        .select({
+          id: workOrderOperationTable.id,
+          workspaceId: workOrderOperationTable.workspaceId,
+        })
+        .from(workOrderOperationTable)
+        .innerJoin(
+          workOrderTable,
+          eq(workOrderTable.id, workOrderOperationTable.workOrderId),
+        )
+        .where(inArray(workOrderTable.taskId, ids))
+    ).map((row) => ({ ...row, recordType: "work_order_operation" })),
   ];
   const groups = new Map<
     string,

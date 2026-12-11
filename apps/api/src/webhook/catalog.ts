@@ -25,6 +25,9 @@ export const WEBHOOK_FAMILIES = [
   "inspection",
   "quality",
   "change_request",
+  "work_instruction",
+  "lot",
+  "work_order",
 ] as const;
 export type WebhookFamily = (typeof WEBHOOK_FAMILIES)[number];
 
@@ -313,6 +316,34 @@ function changeRequestSource(spec: Partial<SourceSpec> = {}) {
 }
 // ---- wave2-J: end ----
 
+/** Lots belong to no project: ids, the number and dates, no quantities. */
+function lotSource(spec: Partial<SourceSpec> = {}) {
+  return source({
+    entityId: (p) => str(p, "lotId"),
+    locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+    payloadData: (p) => ({
+      id: value(p, "lotId"),
+      number: value(p, "number"),
+      itemId: value(p, "itemId"),
+    }),
+    ...spec,
+  });
+}
+
+/** A recall's number, status and size; its title and note stay inside. */
+function recallSource() {
+  return source({
+    entityId: (p) => str(p, "recallId"),
+    locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+    payloadData: (p) => ({
+      id: value(p, "recallId"),
+      number: value(p, "number"),
+      status: value(p, "status"),
+      lots: value(p, "lots"),
+    }),
+  });
+}
+
 function gaugeSource(spec: Partial<SourceSpec> = {}) {
   return source({
     entityId: (p) => str(p, "registerItemId"),
@@ -328,6 +359,79 @@ function gaugeSource(spec: Partial<SourceSpec> = {}) {
   });
 }
 
+// Work instructions (Production app): ids, numbers and counts; never a step's
+// text, an answer or a note.
+const instructionSource = source({
+  entityId: (p) => str(p, "instructionId"),
+  locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+  payloadData: (p) => ({
+    id: value(p, "instructionId"),
+    number: value(p, "number"),
+    versionId: value(p, "versionId"),
+    version: value(p, "version"),
+  }),
+});
+
+/**
+ * Work orders (Production app): the number, the status and the task; an
+ * operation's name and the pieces reported at it. Never a cost.
+ */
+function workOrderSource(
+  extra: (payload: Payload) => Record<string, unknown> = () => ({}),
+): SourceSpec {
+  const order = (p: Payload) =>
+    typeof p.workOrder === "object" && p.workOrder !== null
+      ? (p.workOrder as Payload)
+      : {};
+  return source({
+    entityId: (p) => str(order(p), "id"),
+    locate: (p) => ({
+      workspaceId: str(p, "workspaceId"),
+      taskId: str(p, "taskId"),
+    }),
+    payloadData: (p) => ({
+      id: value(order(p), "id"),
+      number: value(order(p), "number"),
+      status: value(order(p), "status"),
+      projectId: value(p, "projectId"),
+      taskId: value(p, "taskId"),
+      ...extra(p),
+    }),
+  });
+}
+
+const workOrderEntry = (
+  name: string,
+  extra?: (payload: Payload) => Record<string, unknown>,
+): EntryInput => ({
+  entity: "work_order",
+  sources: { [name]: workOrderSource(extra) },
+});
+
+const orderChange = (p: Payload) => ({ changes: value(p, "changes") });
+const orderOperation = (p: Payload) => ({ operation: value(p, "operation") });
+
+/** A run lives with its task, or the task of its work order. */
+const instructionRunSource = source({
+  entityId: (p) => str(p, "runId"),
+  locate: (p) => ({
+    workspaceId: str(p, "workspaceId"),
+    taskId: str(p, "taskId"),
+  }),
+  payloadData: (p) => ({
+    id: value(p, "runId"),
+    instructionId: value(p, "instructionId"),
+    instructionNumber: value(p, "number"),
+    version: value(p, "version"),
+    projectId: value(p, "projectId"),
+    taskId: value(p, "taskId"),
+    operationId: value(p, "operationId"),
+    failedChecks: value(p, "failedChecks"),
+    overridden: p.overridden === true,
+  }),
+  privacy: ["triage"],
+});
+
 // --- the catalog --------------------------------------------------------------
 
 type EntryInput = {
@@ -336,6 +440,39 @@ type EntryInput = {
 };
 
 const ENTRIES: Record<string, EntryInput> = {
+  "work_order.created": workOrderEntry("work_order.created"),
+  "work_order.released": workOrderEntry("work_order.released"),
+  "work_order.status_changed": workOrderEntry(
+    "work_order.status_changed",
+    orderChange,
+  ),
+  "work_order.completed": workOrderEntry("work_order.completed"),
+  "work_order.closed": workOrderEntry("work_order.closed"),
+  "work_order.cancelled": workOrderEntry("work_order.cancelled"),
+  "work_order.operation_started": workOrderEntry(
+    "work_order.operation_started",
+    orderOperation,
+  ),
+  "work_order.operation_paused": workOrderEntry(
+    "work_order.operation_paused",
+    orderOperation,
+  ),
+  "work_order.operation_finished": workOrderEntry(
+    "work_order.operation_finished",
+    orderOperation,
+  ),
+  "work_order.operation_reported": workOrderEntry(
+    "work_order.operation_reported",
+    (p) => ({ ...orderOperation(p), report: value(p, "report") }),
+  ),
+  "work_instruction.published": {
+    entity: "work_instruction",
+    sources: { "work_instruction.published": instructionSource },
+  },
+  "work_instruction.run_finished": {
+    entity: "work_instruction_run",
+    sources: { "work_instruction.run_finished": instructionRunSource },
+  },
   // ---- wave2-J: start ----
   // Engineering change requests (Items app).
   "change_request.created": {
@@ -1279,6 +1416,39 @@ const ENTRIES: Record<string, EntryInput> = {
       }),
     },
   },
+
+  // Lots and recalls.
+  "lot.created": { entity: "lot", sources: { "lot.created": lotSource() } },
+  "lot.status_changed": {
+    entity: "lot",
+    sources: {
+      "lot.status_changed": lotSource({
+        changes: (p) => ({ status: oldNew(p, "previousStatus", "status") }),
+      }),
+    },
+  },
+  "lot.expiring": {
+    entity: "lot",
+    sources: {
+      "lot.expiring": lotSource({
+        actor: noActor,
+        payloadData: (p) => ({
+          id: value(p, "lotId"),
+          number: value(p, "number"),
+          itemId: value(p, "itemId"),
+          expiresOn: value(p, "expiresOn"),
+        }),
+      }),
+    },
+  },
+  "lot.recall_opened": {
+    entity: "lot_recall",
+    sources: { "lot.recall_opened": recallSource() },
+  },
+  "lot.recall_closed": {
+    entity: "lot_recall",
+    sources: { "lot.recall_closed": recallSource() },
+  },
 };
 
 /**
@@ -1459,6 +1629,12 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "inventory.document_voided": "Inventory app; not public yet",
   "inventory.document_corrected": "Inventory app; not public yet",
   "inventory.settings_changed": "Inventory app configuration",
+  // Publishing is the event receivers act on; the rest is in the audit log.
+  "work_instruction.created": "drafts; recorded in the audit log",
+  "work_instruction.archived": "recorded in the audit log",
+  "work_instruction.restored": "recorded in the audit log",
+  "work_instruction.deleted":
+    "only drafts can be deleted; recorded in the audit log",
   // Approval policies are workspace configuration.
   "approval_policy.created":
     "approval policy configuration; recorded in the audit log",
@@ -1546,6 +1722,12 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "workspace.company_profile_changed":
     "company profile; recorded in the audit log",
   "purchasing.changed": "realtime hint; ids only",
+  "lots.changed": "realtime hint; ids only",
+  "lot.settings_changed": "Lots app configuration; recorded in the audit log",
+  "production.changed": "realtime hint; ids only",
+  "production.settings_updated":
+    "Production app configuration; recorded in the audit log",
+  "work_order.deleted": "drafts only; recorded in the audit log",
 };
 
 function familyOf(name: string): WebhookFamily {

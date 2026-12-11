@@ -16,6 +16,7 @@ import {
   STOCK_DOCUMENT_RECORD_TYPE,
 } from "../inventory/types";
 import type { PostingContext, Transaction } from "../utils/posting";
+import { insertLineLots } from "./line-lots";
 import type { DocumentRow, LineRow, NewLineRow } from "./lines";
 import type { DocumentPurpose, StockDocumentEvent } from "./types";
 
@@ -64,7 +65,8 @@ export type NewDocument = {
   workspaceId: string;
   userId: string | null;
   kind: InventoryDocumentKind;
-  siteId: string;
+  /** Null only where no stock moves (an order while Inventory is off). */
+  siteId: string | null;
   toSiteId?: string | null;
   source?: { type: InventorySourceType; id: string } | null;
   purpose?: DocumentPurpose | null;
@@ -133,14 +135,27 @@ export async function insertLines(
   const rows = await tx
     .insert(inventoryDocumentLineTable)
     .values(
-      lines.map((line) => ({
+      lines.map(({ lots: _lots, ...line }) => ({
         ...line,
         workspaceId: document.workspaceId,
         documentId: document.id,
       })),
     )
     .returning();
-  return rows.sort((a, b) => a.position - b.position);
+  // The database gives rows back in the order they were written.
+  const lots = await insertLineLots(
+    tx,
+    document.workspaceId,
+    rows.flatMap((row, index) =>
+      (lines[index]?.lots ?? []).map((lot) => ({ ...lot, lineId: row.id })),
+    ),
+  );
+  return rows
+    .map((row) => ({
+      ...row,
+      lots: lots.filter((lot) => lot.lineId === row.id),
+    }))
+    .sort((a, b) => a.position - b.position);
 }
 
 export async function setDocument(

@@ -17,6 +17,7 @@ import {
   type StockItem,
   stockItemLabel,
 } from "../inventory/catalog";
+import { loadLots } from "../lot/service";
 import type { PostingProblem } from "../utils/posting";
 import {
   type DocumentRow,
@@ -151,7 +152,8 @@ export async function heldQuantities(
 
 /**
  * Stock waiting for inspection can't be moved or shipped: only what the bin
- * holds beyond it. Moving stock out of a bin that is not available into one
+ * holds beyond it. Batches and serials carry that hold themselves, so they
+ * may move and stay held. Moving stock out of a bin that is not available into one
  * that is asks for an acknowledgement, because it makes the stock usable.
  * Reads the balances, so a posting asks while it holds them locked.
  */
@@ -179,6 +181,7 @@ export async function holdProblems(
   >();
   for (const line of lines) {
     if (!line.itemId || !line.fromBinId) continue;
+    if (items.get(line.itemId)?.tracking !== "quantity") continue;
     const key = `${line.itemId}|${line.fromBinId}`;
     drawn.set(key, {
       itemId: line.itemId,
@@ -189,6 +192,11 @@ export async function holdProblems(
       ),
     });
   }
+  const lots = await loadLots(
+    executor,
+    document.workspaceId,
+    lines.flatMap((line) => line.lots.flatMap((lot) => lot.lotId ?? [])),
+  );
   const problems: PostingProblem[] = [];
   const held = await heldQuantities(executor, document.workspaceId, [
     ...drawn.values(),
@@ -246,6 +254,14 @@ export async function holdProblems(
       if (!from || from.nettable) continue;
       const to = line.toBinId ? bins.get(line.toBinId) : null;
       if (to && !to.nettable) continue;
+      if (
+        line.lots.length > 0 &&
+        line.lots.every(
+          (lot) => lots.get(lot.lotId ?? "")?.status !== "available",
+        )
+      ) {
+        continue;
+      }
       const item = line.itemId ? items.get(line.itemId) : undefined;
       const label = item ? stockItemLabel(item) : "";
       problems.push({
@@ -374,7 +390,7 @@ export async function inspectedOnArrival(
     inspected.map((row) => row.itemId),
   );
   const waiting = lines.filter(
-    (line) => line.itemId && items.get(line.itemId)?.tracking === "quantity",
+    (line) => (items.get(line.itemId ?? "")?.tracking ?? "none") !== "none",
   );
   if (waiting.length === 0) return none;
   const [site] = await executor

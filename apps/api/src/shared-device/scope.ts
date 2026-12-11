@@ -27,6 +27,11 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // and record count results. The routes below name what that takes; never
   // stock:adjust, so nothing on a device adjusts stock or posts a count.
   stock: ["read", "move", "count"],
+  // The Production app's floor side: see the queue and an operation, time
+  // and report work there, and follow its instruction. Never planning,
+  // releasing, completing or costing an order. The routes below name it.
+  work_order: ["read", "report"],
+  work_instruction: ["read", "run"],
 };
 
 export type SharedDeviceRef = {
@@ -157,6 +162,8 @@ const STOCK_FLOOR_READS = [
   /^\/counts(?:\/[^/]+(?:\/lines)?)?$/,
 ];
 const STOCK_FLOOR_WRITES = [/^\/moves$/, /^\/counts\/[^/]+\/entries$/];
+// Which batches or serial numbers of one item there are, to say which move.
+const LOT_CHOICE = /^\/api\/lots\/([^/]+)\/items\/[^/]+\/lots$/;
 
 function stockAllowed(
   upper: string,
@@ -173,6 +180,115 @@ function stockAllowed(
       ? STOCK_FLOOR_WRITES
       : [];
   return routes.some((pattern) => pattern.test(route));
+}
+
+// Production: the floor screens, in the device's own workspace. Each group is
+// one screen's calls; everything else of the app answers 403, also where the
+// person's own role could: the order list and its editing, dispatching,
+// opening finished work again, finished goods, costs, settings, exports.
+const FLOOR_ID = "[^/]+";
+/** Reads that name no project; each narrows to the device's projects. */
+const FLOOR_WORKSPACE_READS = [
+  // My work, the station's queue and what a scanned label opens.
+  /^\/api\/production\/[^/]+\/floor\/(?:queue|mine|work-centers|scan)$/,
+  // The unit a scanned label opens.
+  /^\/api\/production\/[^/]+\/floor\/units\/[^/]+$/,
+];
+const END_SHIFT = /^\/api\/production\/[^/]+\/floor\/end-shift$/;
+const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
+  // One operation: its timers, pieces, steps and finish. Taking a report
+  // back is for the person's own ones; the route checks whose it is.
+  {
+    read: [floorRoute(`floor/operations/${FLOOR_ID}`)],
+    write: [
+      floorRoute(`floor/operations/${FLOOR_ID}/(?:start|pause|reports|finish)`),
+      floorRoute(`floor/operations/${FLOOR_ID}/reports/${FLOOR_ID}/reverse`),
+      floorRoute(`floor/operations/${FLOOR_ID}/steps/${FLOOR_ID}/answers`),
+    ],
+  },
+  // Its material: what the order needs, what a scanned code names, issuing
+  // and returning it. Not adding or changing a line, and no picking lists.
+  {
+    read: [floorRoute(`orders/${FLOOR_ID}/materials(?:/scan)?`)],
+    write: [floorRoute(`orders/${FLOOR_ID}/materials/(?:issue|return)`)],
+  },
+];
+function floorRoute(path: string) {
+  return new RegExp(`^/api/production/[^/]+/${path}$`);
+}
+
+// The instruction of an operation or a task, followed step by step. Never
+// writing one, or the list of them.
+const INSTRUCTION_READ =
+  /^\/api\/work-instructions\/[^/]+\/(?:operations|tasks|runs)\/[^/]+$/;
+const INSTRUCTION_RUN =
+  /^\/api\/work-instructions\/[^/]+\/(?:(?:operations|tasks)\/[^/]+\/runs|runs\/[^/]+\/(?:steps\/[^/]+|finish))$/;
+
+function productionAllowed(
+  upper: string,
+  path: string,
+  safe: boolean,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  const [, , area, workspaceId] = path.split("/");
+  if (workspaceId !== device.workspaceId) return false;
+  if (area === "work-instructions") {
+    return safe
+      ? INSTRUCTION_READ.test(path)
+      : (upper === "POST" || upper === "PUT") && INSTRUCTION_RUN.test(path);
+  }
+  if (safe) {
+    return [
+      ...FLOOR_WORKSPACE_READS,
+      ...FLOOR_ROUTES.flatMap(({ read }) => read),
+    ].some((pattern) => pattern.test(path));
+  }
+  return (
+    upper === "POST" &&
+    [END_SHIFT, ...FLOOR_ROUTES.flatMap(({ write }) => write)].some((pattern) =>
+      pattern.test(path),
+    )
+  );
+}
+
+// Files on the floor: reading the ones of a work order, an operation and an
+// instruction run, and adding a photo to the last two. The path of a file's
+// bytes names no record: that route (record-file) checks the same types, and
+// the pictures of an instruction's steps.
+// An operation also takes notes: reading and adding, not changing one.
+const FILE_RECORD_TYPES = [
+  "work_order",
+  "work_order_operation",
+  "work_instruction_run",
+];
+const RECORD_FILES = new RegExp(
+  `^/api/workspace/([^/]+)/records/(${FILE_RECORD_TYPES.join("|")})/[^/]+/files(/upload)?$`,
+);
+const OPERATION_NOTES =
+  /^\/api\/workspace\/([^/]+)\/records\/work_order_operation\/[^/]+\/comments$/;
+const RECORD_FILE = /^\/api\/workspace\/([^/]+)\/record-files\/[^/]+$/;
+
+/** Whether a shared device opens the files of this kind of record. */
+export function deviceOpensFilesOf(recordType: string) {
+  return FILE_RECORD_TYPES.includes(recordType);
+}
+
+function recordFileAllowed(
+  upper: string,
+  path: string,
+  safe: boolean,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  const notes = OPERATION_NOTES.exec(path);
+  if (notes) {
+    return notes[1] === device.workspaceId && (safe || upper === "POST");
+  }
+  const file = RECORD_FILE.exec(path);
+  if (file) return safe && file[1] === device.workspaceId;
+  const files = RECORD_FILES.exec(path);
+  if (files?.[1] !== device.workspaceId) return false;
+  if (safe) return !files[3];
+  return upper === "POST" && files[2] !== "work_order";
 }
 
 function taskApprovalAllowed(upper: string, path: string, safe: boolean) {
@@ -214,6 +330,15 @@ export function sharedDeviceRouteAllowed(
   if (path.startsWith("/api/inventory/")) {
     return stockAllowed(upper, path, safe, device);
   }
+  const lotChoice = LOT_CHOICE.exec(path);
+  if (lotChoice) return safe && lotChoice[1] === device.workspaceId;
+  if (
+    path.startsWith("/api/production/") ||
+    path.startsWith("/api/work-instructions/")
+  ) {
+    return productionAllowed(upper, path, safe, device);
+  }
+  if (recordFileAllowed(upper, path, safe, device)) return true;
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
   if (TASK_APPROVAL.test(path)) return taskApprovalAllowed(upper, path, safe);
@@ -254,6 +379,13 @@ const PROJECT_LIMITED_WORKSPACE_READS = [
   // their down state and failure modes belong to no project, and the
   // settings name the request project only to whoever can see it.
   ...MAINTENANCE_READS,
+  // Queues, own work and units leave out orders of other projects; the work
+  // centers belong to no project and count only visible ones.
+  ...FLOOR_WORKSPACE_READS,
+  // A record of another project, and so its files, is not found.
+  RECORD_FILES,
+  RECORD_FILE,
+  OPERATION_NOTES,
 ];
 
 /**
@@ -266,9 +398,18 @@ export function projectLimitedDeviceReadAllowed(
   query: { projectId?: string | null },
   device: Pick<SharedDeviceRef, "projectIds">,
 ): boolean {
-  // The one write without a project in its path: the floor report looks its
-  // project up and checks it against the device's projects itself.
-  if (method.toUpperCase() === "POST") return MAINTENANCE_REQUEST.test(path);
+  // The writes without a project in their path: the floor report looks its
+  // project up and checks it against the device's projects itself, the end
+  // of a shift stops only the person's own timers, and a photo or a note
+  // goes on a record of the device's projects or on none.
+  if (method.toUpperCase() === "POST") {
+    return (
+      MAINTENANCE_REQUEST.test(path) ||
+      END_SHIFT.test(path) ||
+      RECORD_FILES.test(path) ||
+      OPERATION_NOTES.test(path)
+    );
+  }
   if (!SAFE.has(method.toUpperCase()) || method.toUpperCase() === "OPTIONS") {
     return false;
   }

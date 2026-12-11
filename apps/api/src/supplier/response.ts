@@ -211,6 +211,44 @@ export const supplierImportReportSchema = recordImportReportSchema
   })
   .openapi("SupplierImportReport");
 
+const itemCount = z.number().int();
+
+export const supplierItemImportReportSchema = recordImportReportSchema
+  .extend({
+    created: itemCount.openapi({ description: "Items added to the list." }),
+    updated: itemCount.openapi({
+      description: "Items on the list that changed, with or without prices.",
+    }),
+    existing: z.enum(["skip", "update"]),
+    checkedAt: z.string(),
+    items: z
+      .object({ create: itemCount, update: itemCount, skip: itemCount })
+      .openapi({
+        description:
+          "create, update and skip counted by item: a file has a row per price break.",
+      }),
+    differences: z
+      .array(
+        z.object({
+          number: z.string(),
+          revision: z.string(),
+          name: z.string(),
+          fields: z.array(z.string()),
+          newPrices: itemCount,
+          changedPrices: itemCount,
+        }),
+      )
+      .openapi({
+        description:
+          "Items on the list that the file differs from, with the fields and how many price breaks are new or changed, at most 200. In update mode these change; in skip mode they stay as they are. Never the prices themselves.",
+      }),
+    keptPrices: itemCount.openapi({
+      description:
+        "Saved price breaks of these items that the file leaves out. They stay.",
+    }),
+  })
+  .openapi("SupplierItemImportReport");
+
 const projectRef = z
   .object({
     id: z.string(),

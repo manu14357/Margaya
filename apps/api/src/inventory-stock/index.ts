@@ -262,7 +262,7 @@ const openingImportRoute = createRoute({
   tags: TAGS,
   summary: "Import opening stock from CSV",
   description:
-    "Columns: item, quantity, and optionally revision, kind, site, location, unit and note. The whole file is checked first; while any row has a problem nothing is written, and dryRun only reports. It posts one receipt per site and 500 rows, with the purpose opening_stock. The same rows are refused a second time until the earlier receipts are voided. Items that have stock already answer 409 until opening_stock_exists is acknowledged. Needs stock:read and stock:adjust.",
+    "Columns: item, quantity, and optionally revision, kind, site, location, lot, expires_on, unit and note. Batch and serial items need a lot; a number that is not there yet becomes a new lot. The whole file is checked first; while any row has a problem nothing is written, and dryRun only reports. It posts one receipt per site and 500 rows, with the purpose opening_stock. The same rows are refused a second time until the earlier receipts are voided. Items that have stock already answer 409 until opening_stock_exists is acknowledged. Needs stock:read and stock:adjust.",
   middleware: [
     workspaceAccess.fromParam(),
     boundedRequestBody(MAX_OPENING_BYTES * 2 + 4096),

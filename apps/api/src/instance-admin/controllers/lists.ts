@@ -18,6 +18,7 @@ import {
   workspaceTable,
   workspaceUserTable,
 } from "../../database/schema";
+import { roleIncludesSql } from "../../project/visibility";
 import {
   afterKeyset,
   decodeKeyset,
@@ -103,7 +104,7 @@ export async function listInstanceWorkspaces({
             workspaceUserTable.workspaceId,
             page.map((row) => row.id),
           ),
-          eq(workspaceUserTable.role, "owner"),
+          roleIncludesSql(workspaceUserTable.role, "owner"),
         ),
       )
       .orderBy(asc(workspaceUserTable.joinedAt), asc(workspaceUserTable.id));

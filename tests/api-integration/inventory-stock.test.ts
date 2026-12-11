@@ -9,6 +9,7 @@ import {
   inventoryKanbanTable,
   inventoryLedgerTable,
   inventoryLocationTable,
+  itemCategoryTable,
   itemTable,
   registerItemTable,
   siteTable,
@@ -346,6 +347,100 @@ describe("stock list and movements", () => {
     const lines = (await csv.text()).trim().split(/\r?\n/);
     expect(lines).toHaveLength(3);
     expect(lines[1]).toContain('"-4"');
+  });
+
+  it("exports the listed stock by item and site, as the list is filtered", async () => {
+    const s = await scene();
+    const [category] = await db
+      .insert(itemCategoryTable)
+      .values({ workspaceId: s.workspaceId, name: "Fasteners" })
+      .returning();
+    const bolt = await s.item("BOLT", {
+      revision: "B",
+      name: "=Bolt",
+      categoryId: category?.id,
+    });
+    const nut = await s.item("NUT");
+    await s.item("PIN");
+    await s.item("IDEA", { tracking: "none" });
+    const west = await s.site("WEST");
+    const held = await s.bin("HELD");
+    await db
+      .update(inventoryLocationTable)
+      .set({ nettable: false })
+      .where(eq(inventoryLocationTable.registerItemId, held));
+    await s.receive(bolt, null, "10.5");
+    await s.receive(bolt, held, "2");
+    await s.receive(nut, null, "3");
+    await db.insert(inventoryItemSettingsTable).values([
+      {
+        workspaceId: s.workspaceId,
+        itemId: bolt,
+        siteId: west,
+        minQuantity: "5",
+        belowMinimumSince: new Date(),
+      },
+      {
+        workspaceId: s.workspaceId,
+        itemId: nut,
+        siteId: s.main,
+        minQuantity: "1",
+      },
+    ]);
+    const path = (query: string) =>
+      `/workspace/${s.workspaceId}/records/inventory_stock/export${query}`;
+    const rows = async (query: string) => {
+      const response = await s.request(s.viewer, "GET", path(query));
+      expect(response.status).toBe(200);
+      const text = await response.text();
+      expect(text.toLowerCase()).not.toContain("cost");
+      const [head, ...lines] = text
+        .replace(/^\uFEFF/, "")
+        .trim()
+        .split(/\r?\n/);
+      expect(head?.replaceAll('"', "")).toBe(
+        "item,revision,name,category,site_code,site,on_hand,available,unit,minimum",
+      );
+      return lines.map((line) => line.replaceAll('"', ""));
+    };
+    const boltMain = "BOLT,B,'=Bolt,Fasteners,MAIN,MAIN,12.5,10.5,EA,";
+    const boltWest = "BOLT,B,'=Bolt,Fasteners,WEST,WEST,0,0,EA,5";
+    const nutMain = "NUT,,Part NUT,,MAIN,MAIN,3,3,EA,1";
+    expect(await rows("?view=in_stock")).toEqual([boltMain, nutMain]);
+    expect(await rows("?view=below")).toEqual([boltWest]);
+    expect(await rows("?view=negative")).toEqual([]);
+    expect(await rows("?view=all")).toEqual([
+      boltMain,
+      boltWest,
+      nutMain,
+      "PIN,,Part PIN,,,,0,0,EA,",
+    ]);
+    expect(await rows("")).toHaveLength(4);
+    expect(await rows("?view=all&q=nut")).toEqual([nutMain]);
+    expect(await rows(`?view=all&categoryId=${category?.id}`)).toEqual([
+      boltMain,
+      boltWest,
+    ]);
+    // One site: every listed item, with what is there.
+    expect(await rows(`?view=all&siteId=${west}`)).toEqual([
+      boltWest,
+      "NUT,,Part NUT,,WEST,WEST,0,0,EA,",
+      "PIN,,Part PIN,,WEST,WEST,0,0,EA,",
+    ]);
+
+    // Readers of stock only, and only this list: it is no record type that
+    // search, scans or the file library could show.
+    expect([403, 404]).toContain(
+      (await s.request(s.guest, "GET", path(""))).status,
+    );
+    const history = `/workspace/${s.workspaceId}/records/inventory_stock/${bolt}/history`;
+    expect((await s.request(s.owner, "GET", history)).status).toBe(404);
+    const library = await s.request(
+      s.owner,
+      "GET",
+      `/workspace/${s.workspaceId}/files`,
+    );
+    expect(await library.text()).not.toContain("inventory_stock");
   });
 });
 

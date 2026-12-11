@@ -1,4 +1,5 @@
 import type { InventorySourceType } from "../database/schema";
+import type { LotQuantity } from "../lot/service";
 import type { PostingContext, PostingProblem } from "../utils/posting";
 import { createAndPostForSource } from "./post";
 
@@ -22,6 +23,10 @@ export type SourceDocumentLine = {
   binId?: string | null;
   sourceLineId: string;
   note?: string | null;
+  /** Issues: "in" brings material back. Left out: out. */
+  direction?: "in" | "out";
+  /** Batch and serial items: which lots, adding up to the quantity. */
+  lots?: readonly LotQuantity[];
   /**
    * Shipments: what the source line asks for and what was posted on it
    * before. With it the workspace's over-shipment rule runs here.
@@ -32,8 +37,9 @@ export type SourceDocumentLine = {
 export type PostSourceDocumentInput = {
   workspaceId: string;
   userId: string;
-  kind: "receipt" | "shipment";
-  siteId: string;
+  kind: "receipt" | "shipment" | "issue";
+  /** Null only with `postStock` false: an order may have no site then. */
+  siteId: string | null;
   /** YYYY-MM-DD. */
   postingDate: string;
   source: { type: InventorySourceType; id: string };
@@ -53,8 +59,21 @@ export type PostSourceDocumentInput = {
   acknowledgedWarnings?: readonly string[];
 };
 
+export type PostedSourceDocument = {
+  documentId: string;
+  number: string;
+  /** One per line asked for, in the same order. */
+  lines: {
+    id: string;
+    sourceLineId: string;
+    itemId: string | null;
+    quantity: string;
+    lots: { lotId: string; quantity: string }[];
+  }[];
+};
+
 /**
- * Creates and posts a receipt or shipment for another record, in its
+ * Creates and posts a receipt, shipment or material issue for another record, in its
  * transaction. Throws 422 or 409 with every problem, the caller's included,
  * before anything is written. Lines whose item is inspected on receipt go to
  * the site's inspection bin, whatever bin was asked for.
@@ -62,7 +81,7 @@ export type PostSourceDocumentInput = {
 export async function postSourceDocument(
   context: PostingContext,
   input: PostSourceDocumentInput,
-): Promise<{ documentId: string; number: string }> {
+): Promise<PostedSourceDocument> {
   return createAndPostForSource(context, input);
 }
 

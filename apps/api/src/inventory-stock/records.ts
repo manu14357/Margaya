@@ -9,6 +9,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { pickListFilters } from "../app-record/export-filters";
 import {
   type AppRecordSummary,
   registerAppRecordType,
@@ -23,11 +24,14 @@ import {
 import { stockItemLabel } from "../inventory/catalog";
 import { INVENTORY_APP_KEY, KANBAN_RECORD_TYPE } from "../inventory/types";
 import { escapeLike } from "./cursor";
-import { BIN_RECORD_TYPE } from "./types";
+import { exportStock, STOCK_CSV_HEADERS } from "./levels";
+import { listStockQuery } from "./schema";
+import { BIN_RECORD_TYPE, STOCK_LIST_TYPE } from "./types";
 
 // Stock locations and kanban cards for the shared services: history, search
 // and the scan lookup. A bin's code is looked up by the scan resolver itself,
-// so it has no findByNumber here. Nothing carries a quantity.
+// so it has no findByNumber here. None of them carries a quantity; only the
+// Stock tab's list export does, and it needs stock:read.
 
 const selectBins = (workspaceId: string, where: SQL | undefined) =>
   db
@@ -144,5 +148,31 @@ registerAppRecordType({
       sql`lower(${inventoryKanbanTable.number}) = lower(${code})`,
     ).limit(5);
     return rows.map((row) => row.id);
+  },
+});
+
+const {
+  limit: _limit,
+  cursor: _cursor,
+  ...stockFilterShape
+} = listStockQuery.shape;
+
+registerAppRecordType({
+  type: STOCK_LIST_TYPE,
+  appKey: INVENTORY_APP_KEY,
+  permissions: {
+    read: { stock: ["read"] },
+    update: { stock: ["adjust"] },
+  },
+  listOnly: true,
+  load: async () => new Map(),
+  exportList: {
+    fileName: "stock",
+    columns: STOCK_CSV_HEADERS,
+    rows: (workspaceId, query, limit) =>
+      exportStock(
+        { workspaceId, ...pickListFilters(stockFilterShape, query) },
+        limit,
+      ),
   },
 });

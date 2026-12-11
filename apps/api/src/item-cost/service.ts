@@ -1,13 +1,16 @@
 import {
+  addDecimal,
   compareDecimal,
   fitsQuantityColumn,
   isDecimalString,
   roundDecimal,
 } from "@margaya/apps";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  type ItemCostSource,
+  inventoryBalanceTable,
   itemCostTable,
   itemTable,
   workspaceCompanyProfileTable,
@@ -15,14 +18,20 @@ import {
 import { publishItemEvent } from "../item/items";
 import { writeItemHistory } from "../item/platform";
 import type { PostingContext, Transaction } from "../utils/posting";
+import { averageCost, averageWithout } from "./average";
 
 // What one unit of an item costs now, in the item's own unit and the
-// company's currency. This file is the only writer of item_cost:
+// company's currency. This file is the only writer of item_cost, and the
+// moving average is the only method:
 //
-// - a purchase writes it (recordPurchaseCost), unless a person locked the
-//   cost or the purchase is in another currency (there is no conversion);
-// - a person writes it (setItemCost) and may lock it, so purchases leave it
+// - a purchase or a work order's output averages its cost with what is on
+//   hand (recordPurchaseCost, recordProductionCost). Nothing on hand, or less
+//   than nothing: the new cost counts alone. Taking a receipt back takes its
+//   cost out again (takeBackReceiptCost);
+// - a person writes it (setItemCost) and may lock it, so receipts leave it
 //   alone until someone unlocks or clears it.
+//
+// A cost in another currency is never taken: there is no conversion.
 //
 // Amounts never leave through events, history, logs, webhooks or MCP. Reads
 // need cost:read. History says that the cost changed and why, not the value.
@@ -103,38 +112,51 @@ async function publishCostChange(
   }
 }
 
-/**
- * Takes a price paid as the item's cost, in the purchase's transaction.
- * `unitCost` is for one of the item's own unit, in `currency`. Does nothing
- * when a person locked the cost, when the currency is not the company's, or
- * when the item is gone: a purchase never fails because of its cost. It locks
- * the item, so call it for several items in lockOrder().
- */
-export async function recordPurchaseCost(
+/** On hand everywhere in the workspace, read after the item is locked. */
+async function onHandOf(tx: Transaction, itemId: string): Promise<string> {
+  const [row] = await tx
+    .select({
+      onHand: sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}), 0)`,
+    })
+    .from(inventoryBalanceTable)
+    .where(eq(inventoryBalanceTable.itemId, itemId));
+  return row?.onHand ?? "0";
+}
+
+type ReceiptCost = {
+  workspaceId: string;
+  userId: string | null;
+  itemId: string;
+  /** For one of the item's own unit, in `currency`. */
+  unitCost: string;
+  currency: string;
+  /** The purchase order or work order it comes from. */
+  sourceId: string;
+  /**
+   * How much of it is in stock already, in the item's own unit. Null: no
+   * stock was written, so there is nothing to average with.
+   */
+  stocked: string | null;
+};
+
+/** Writes a cost a receipt made, unless it is the one that stands. */
+async function writeReceiptCost(
   { tx, afterCommit }: PostingContext,
   input: {
-    workspaceId: string;
-    userId: string | null;
-    itemId: string;
+    item: LockedItem;
+    current: ItemCostRow | null;
     unitCost: string;
     currency: string;
-    /** The purchase order the price comes from. */
+    source: ItemCostSource;
     sourceId: string;
+    userId: string | null;
   },
 ): Promise<void> {
-  const unitCost = checkedCost(input.unitCost);
-  if (input.currency !== (await companyCurrency(tx, input.workspaceId))) return;
-  const locked = await lockItem(tx, input.workspaceId, input.itemId);
-  if (!locked || locked.cost?.locked) return;
-  const { item, cost: current } = locked;
-  const unchanged =
-    current &&
-    current.currency === input.currency &&
-    compareDecimal(current.unitCost, unitCost, COST_SCALE) === 0;
+  const { item, current } = input;
   const values = {
-    unitCost,
+    unitCost: input.unitCost,
     currency: input.currency,
-    source: "purchase" as const,
+    source: input.source,
     sourceId: input.sourceId,
     updatedBy: input.userId,
     updatedAt: new Date(),
@@ -142,21 +164,114 @@ export async function recordPurchaseCost(
   await tx
     .insert(itemCostTable)
     .values({
-      itemId: input.itemId,
-      workspaceId: input.workspaceId,
+      itemId: item.id,
+      workspaceId: item.workspaceId,
       locked: false,
       ...values,
     })
     .onConflictDoUpdate({ target: itemCostTable.itemId, set: values });
-  if (unchanged) return;
+  if (
+    current?.currency === input.currency &&
+    compareDecimal(current.unitCost, input.unitCost, COST_SCALE) === 0
+  ) {
+    return;
+  }
   await writeItemHistory(tx, {
-    workspaceId: input.workspaceId,
-    itemId: input.itemId,
+    workspaceId: item.workspaceId,
+    itemId: item.id,
     action: "cost_updated",
     actorId: input.userId,
-    changes: { source: "purchase" },
+    changes: { source: input.source },
   });
   afterCommit(() => publishCostChange(item, input.userId));
+}
+
+async function recordReceiptCost(
+  context: PostingContext,
+  source: "purchase" | "production",
+  input: ReceiptCost,
+): Promise<void> {
+  const { tx } = context;
+  const unitCost = checkedCost(input.unitCost);
+  if (input.currency !== (await companyCurrency(tx, input.workspaceId))) return;
+  const locked = await lockItem(tx, input.workspaceId, input.itemId);
+  if (!locked || locked.cost?.locked) return;
+  const { item, cost: current } = locked;
+  await writeReceiptCost(context, {
+    item,
+    current,
+    unitCost:
+      input.stocked === null
+        ? unitCost
+        : averageCost({
+            // Before this receipt, which is in the balances by now.
+            onHand: addDecimal(
+              await onHandOf(tx, item.id),
+              `-${input.stocked}`,
+            ),
+            cost:
+              current?.currency === input.currency ? current.unitCost : null,
+            quantity: input.stocked,
+            unitCost,
+          }),
+    currency: input.currency,
+    source,
+    sourceId: input.sourceId,
+    userId: input.userId,
+  });
+}
+
+/**
+ * Averages a price paid into the item's cost, in the purchase's transaction
+ * and after its stock is written. Does nothing when a person locked the cost,
+ * when the currency is not the company's, or when the item is gone: a
+ * purchase never fails because of its cost. It locks the item, so call it for
+ * several items in lockOrder().
+ */
+export function recordPurchaseCost(
+  context: PostingContext,
+  input: ReceiptCost,
+): Promise<void> {
+  return recordReceiptCost(context, "purchase", input);
+}
+
+/** The same for what a work order made, at its share of the order's cost. */
+export function recordProductionCost(
+  context: PostingContext,
+  input: ReceiptCost,
+): Promise<void> {
+  return recordReceiptCost(context, "production", input);
+}
+
+/**
+ * Takes a receipt's cost out of the average again, before its stock moves
+ * back. Only while that receipt's source still is what the cost stands on:
+ * after another purchase, or a cost someone typed, the number is theirs.
+ */
+export async function takeBackReceiptCost(
+  context: PostingContext,
+  input: ReceiptCost & { source: "purchase" | "production" },
+): Promise<void> {
+  const { tx } = context;
+  if (input.stocked === null) return;
+  const locked = await lockItem(tx, input.workspaceId, input.itemId);
+  if (!locked?.cost || locked.cost.locked) return;
+  const { item, cost: current } = locked;
+  if (
+    current.source !== input.source ||
+    current.sourceId !== input.sourceId ||
+    current.currency !== input.currency
+  ) {
+    return;
+  }
+  const unitCost = averageWithout({
+    onHand: await onHandOf(tx, item.id),
+    cost: current.unitCost,
+    quantity: input.stocked,
+    unitCost: checkedCost(input.unitCost),
+  });
+  if (unitCost === null) return;
+  await writeReceiptCost(context, { ...input, item, current, unitCost });
 }
 
 export async function loadItemCost(

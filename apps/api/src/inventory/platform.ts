@@ -23,6 +23,7 @@ for (const [key, prefix] of [
   [DOCUMENT_SEQUENCE_KEYS.shipment, "SH-"],
   [DOCUMENT_SEQUENCE_KEYS.transfer, "TR-"],
   [DOCUMENT_SEQUENCE_KEYS.adjustment, "AD-"],
+  [DOCUMENT_SEQUENCE_KEYS.issue, "IS-"],
   [COUNT_SEQUENCE_KEY, "CT-"],
   [KANBAN_SEQUENCE_KEY, "KB-"],
 ] as const) {

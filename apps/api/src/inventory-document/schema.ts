@@ -7,6 +7,11 @@ import {
   NEGATIVE_STOCK_MODES,
   WITHIN_TOLERANCE_MODES,
 } from "../database/schema";
+import {
+  knownLotsField,
+  lineLotsField,
+  MAX_LOTS_PER_LINE,
+} from "../lot/fields";
 import { z } from "../openapi";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
@@ -106,6 +111,7 @@ const lineFields = {
   fromBinId: usualBin,
   toBinId: usualBin,
   reasonId: id.nullable().optional(),
+  lots: lineLotsField,
   note: longText,
 };
 const lineBody = z.object(lineFields).openapi("StockDocumentLineInput");
@@ -121,7 +127,9 @@ const headFields = {
 
 export const createDocumentBody = z
   .object({
-    kind: z.enum(INVENTORY_DOCUMENT_KINDS),
+    kind: z
+      .enum(["receipt", "shipment", "transfer", "adjustment"])
+      .openapi({ description: "Issues are made by work orders only." }),
     siteId: id,
     toSiteId: id.nullable().optional().openapi({
       description: "Transfers: another site the stock goes to.",
@@ -178,6 +186,14 @@ export const correctLineBody = z
     quantity: quantity.openapi({
       description: "What the line should have said, in the item's own unit.",
     }),
+    lots: z
+      .array(z.object({ id, quantity }))
+      .max(MAX_LOTS_PER_LINE)
+      .optional()
+      .openapi({
+        description:
+          "What each lot of the line should have said, by the id the line gives it; those left out stay. Needed when the line has more than one lot, unless the quantity is 0.",
+      }),
     note: z.string().trim().min(1).max(MAX_LONG_TEXT),
     idempotencyKey,
   })
@@ -190,6 +206,7 @@ export const pickLineBody = z
     }),
     fromBinId: id.nullable().optional(),
     toBinId: id.nullable().optional(),
+    lots: lineLotsField,
     ...posting,
   })
   .openapi("PickStockDocumentLineRequest");
@@ -197,7 +214,14 @@ export const pickLineBody = z
 export const receiveTransferBody = z
   .object({
     lines: z
-      .array(z.object({ lineId: id, quantity, binId: usualBin }))
+      .array(
+        z.object({
+          lineId: id,
+          quantity,
+          binId: usualBin,
+          lots: knownLotsField,
+        }),
+      )
       .max(MAX_DOCUMENT_LINES)
       .optional()
       .openapi({
@@ -219,7 +243,14 @@ export const closeTransitBody = z
 export const putAwayBody = z
   .object({
     lines: z
-      .array(z.object({ lineId: id, quantity, toBinId: id.nullable() }))
+      .array(
+        z.object({
+          lineId: id,
+          quantity,
+          toBinId: id.nullable(),
+          lots: knownLotsField,
+        }),
+      )
       .min(1)
       .max(MAX_DOCUMENT_LINES),
     ...posting,
@@ -247,6 +278,7 @@ export const quickMoveBody = z
     toBinId: id.nullable(),
     quantity,
     unitId: id.nullable().optional(),
+    lots: lineLotsField,
     comment: longText,
     acknowledgedWarnings: acknowledgedWarningsField,
     idempotencyKey,
@@ -264,6 +296,10 @@ export const quickAdjustBody = z
     }),
     quantity,
     unitId: id.nullable().optional(),
+    lots: lineLotsField.openapi({
+      description:
+        'Batch and serial items: the lots added or taken away. "set" sets one lot that exists.',
+    }),
     reasonId: id.nullable().optional(),
     note: longText,
     acknowledgedWarnings: acknowledgedWarningsField,

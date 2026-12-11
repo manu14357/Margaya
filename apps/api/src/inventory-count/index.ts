@@ -14,7 +14,11 @@ import { boundedRequestBody } from "../utils/bounded-request-body";
 import { preflightResponses } from "../utils/posting";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { requireStockReadOrCount, stockViewer } from "./access";
+import {
+  requireStockFloor,
+  requireStockReadOrCount,
+  stockViewer,
+} from "./access";
 import { createCount, deleteCount, updateCount } from "./counts";
 import { exportCount, importCount } from "./csv";
 import { floorBin, floorItem, scanFloorCode } from "./floor";
@@ -68,8 +72,9 @@ import { MAX_IMPORT_BYTES } from "./types";
 //
 // Reading a count needs stock:read or stock:count; recording results needs
 // stock:count; planning a count needs both; posting it also needs
-// stock:adjust. What the books expect is shown by access.ts alone. No
-// response carries a cost or a price.
+// stock:adjust. The floor lookups also serve people who only move stock. What
+// the books expect is shown by access.ts alone. No response carries a cost or
+// a price.
 //
 // A shared device may call the Scan page's routes only, named one by one in
 // shared-device/scope.ts: a new route here stays off devices until it is
@@ -86,6 +91,7 @@ const READ_OR_COUNT = [
   requireStockReadOrCount,
   app,
 ];
+const FLOOR = [workspaceAccess.fromParam(), requireStockFloor, app];
 const needs = (permission: Record<string, string[]>) => [
   workspaceAccess.fromParam(),
   requireWorkspacePermission(permission),
@@ -97,6 +103,9 @@ const POST = needs({ stock: ["read", "count", "adjust"] });
 
 const noRead = errorResponse(
   `No workspace access, missing stock:read and stock:count, or ${APP_OFF}`,
+);
+const noFloor = errorResponse(
+  `No workspace access, missing stock:read, stock:count and stock:move, or ${APP_OFF}`,
 );
 const noCount = errorResponse(`Missing stock:count, or ${APP_OFF}`);
 const noPlan = errorResponse(
@@ -410,7 +419,7 @@ const importRoute = createRoute({
   tags: TAGS,
   summary: "Import count results from CSV",
   description:
-    "Reads a filled-in count sheet: bin, item, revision, counted and note. A dry run reports every problem and writes nothing; a file with a problem is never written in part. Rows without a number are left alone. Needs stock:count.",
+    "Reads a filled-in count sheet: bin, item, revision, lot, counted and note. A dry run reports every problem and writes nothing; a file with a problem is never written in part. Rows without a number are left alone. Needs stock:count.",
   middleware: [
     workspaceAccess.fromParam(),
     boundedRequestBody(MAX_IMPORT_BYTES * 2 + 4096),
@@ -440,12 +449,12 @@ const scanRoute = createRoute({
   tags: TAGS,
   summary: "Look up a scanned code on the floor",
   description:
-    "The bins and items a bin code, an item number or a label's link names. When nothing has that code, up to eight that come close, with exact false. Needs stock:read or stock:count.",
-  middleware: READ_OR_COUNT,
+    "The bins and items a bin code, an item number or a label's link names. When nothing has that code, up to eight that come close, with exact false. Needs stock:read, stock:count or stock:move.",
+  middleware: FLOOR,
   request: { params: workspaceParam, query: floorScanQuery },
   responses: {
     200: jsonResponse("What the code names", floorScanSchema),
-    403: noRead,
+    403: noFloor,
   },
 });
 
@@ -456,12 +465,12 @@ const scanBinRoute = createRoute({
   tags: TAGS,
   summary: "What is in a bin",
   description:
-    "The items in one bin, up to 100. Quantities are null while an open blind count covers them, unless you may adjust stock, and without stock:read. Needs stock:read or stock:count.",
-  middleware: READ_OR_COUNT,
+    "The items in one bin, up to 100. Quantities are null while an open blind count covers them, unless you may adjust stock, and without stock:read. Needs stock:read, stock:count or stock:move.",
+  middleware: FLOOR,
   request: { params: floorBinParam },
   responses: {
     200: jsonResponse("The bin and its stock", floorBinStockSchema),
-    403: noRead,
+    403: noFloor,
     404: errorResponse("No such stock location in this workspace"),
   },
 });
@@ -473,12 +482,12 @@ const scanItemRoute = createRoute({
   tags: TAGS,
   summary: "Where an item is",
   description:
-    "The places that hold one item, up to 100. Quantities are null while an open blind count covers them, unless you may adjust stock, and without stock:read. Needs stock:read or stock:count.",
-  middleware: READ_OR_COUNT,
+    "The places that hold one item, up to 100. Quantities are null while an open blind count covers them, unless you may adjust stock, and without stock:read. Needs stock:read, stock:count or stock:move.",
+  middleware: FLOOR,
   request: { params: floorItemParam },
   responses: {
     200: jsonResponse("The item and where it is", floorItemStockSchema),
-    403: noRead,
+    403: noFloor,
     404: errorResponse("No such item in this workspace"),
   },
 });

@@ -485,6 +485,7 @@ export async function issueDetail(
     lineItems: lines.map((line) => ({
       id: line.id,
       itemId: line.itemId,
+      lotId: line.lotId,
       description: line.description,
       lotOrSerial: line.lotOrSerial,
       quantity: line.quantity,

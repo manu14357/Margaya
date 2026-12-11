@@ -168,7 +168,24 @@ export const AUDIT_ACTIONS = [
   "supplier.deleted",
   "supplier.imported",
   "purchasing.settings_changed",
+  // Work instructions: ids, numbers and versions, never text or answers.
+  "work_instruction.created",
+  "work_instruction.published",
+  "work_instruction.archived",
+  "work_instruction.restored",
+  "work_instruction.deleted",
+  "work_instruction.run_overridden",
   "workspace.company_profile_changed",
+  // Lots: ids, numbers and statuses; a recall with how many lots it holds.
+  "lot.status_changed",
+  "lot.recall_opened",
+  "lot.recall_closed",
+  "lot.settings_changed",
+  // Work orders: numbers, statuses and projects; no quantities, no costs.
+  "work_order.created",
+  "work_order.status_changed",
+  "work_order.deleted",
+  "production.settings_changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

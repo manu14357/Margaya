@@ -24,6 +24,7 @@ import { pointSnapshots } from "../estimate/assert-task-estimate";
 import type { EstimateType } from "../estimate/types";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { textArray } from "../task-query/context";
+import { notMachineTime } from "../time-entry/machine-time";
 import { MAX_EXPORT_COMMENTS } from "./types";
 
 // Batch loaders for one page of exported tasks: a fixed number of
@@ -360,7 +361,7 @@ export async function loadComments(
   return { comments, truncated };
 }
 
-/** Logged time per task in whole minutes. */
+/** Time people logged per task, in whole minutes. */
 export async function loadTimeLogged(
   taskIds: string[],
 ): Promise<Map<string, number>> {
@@ -374,7 +375,12 @@ export async function loadTimeLogged(
         ),
     })
     .from(timeEntryTable)
-    .where(sql`${timeEntryTable.taskId} = any(${textArray(taskIds)})`)
+    .where(
+      and(
+        sql`${timeEntryTable.taskId} = any(${textArray(taskIds)})`,
+        notMachineTime,
+      ),
+    )
     .groupBy(timeEntryTable.taskId);
   return new Map(rows.map((row) => [row.taskId, Math.floor(row.seconds / 60)]));
 }

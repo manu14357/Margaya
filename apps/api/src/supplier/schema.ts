@@ -4,6 +4,7 @@ import { acknowledgedWarningsField } from "../utils/posting";
 import { supplierMachine } from "./suppliers";
 import {
   MAX_IMPORT_BYTES,
+  MAX_ITEM_IMPORT_BYTES,
   MAX_LEAD_TIME_DAYS,
   MAX_NOTES,
   MAX_PRICE_BREAKS,
@@ -219,6 +220,27 @@ export const importSuppliersBody = z
     }),
   })
   .openapi("ImportSuppliersRequest");
+
+export const importSupplierItemsBody = z
+  .object({
+    csv: z.string().max(MAX_ITEM_IMPORT_BYTES).openapi({
+      description:
+        "The CSV text (UTF-8, comma, semicolon or tab separated) with a header row.",
+    }),
+    dryRun: z.boolean().optional().openapi({
+      description:
+        "Check the file and report what would change, writing nothing.",
+    }),
+    existing: z.enum(["skip", "update"]).optional().openapi({
+      description:
+        "What to do with items already on the supplier's list: skip (default) leaves them and their prices alone, update writes the fields and price breaks the file gives. A blank cell never clears a value, and a price break the file leaves out stays.",
+    }),
+    checkedAt: z.iso.datetime().optional().openapi({
+      description:
+        "checkedAt of the dry run. When the supplier, its items or its prices changed since then, nothing is written.",
+    }),
+  })
+  .openapi("ImportSupplierItemsRequest");
 
 export const updateSettingsBody = z
   .object({

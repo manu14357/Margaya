@@ -1,5 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import { readableRecordTypes } from "../app-record/access";
+import { cappedProjectsOf, readableRecordTypes } from "../app-record/access";
 import { appRecordTypes } from "../app-record/registry";
 import {
   apiRouter,
@@ -93,6 +93,7 @@ const scan = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
         userId: c.get("userId"),
         workspaceId,
         hiddenProjectIds: new Set(hidden),
+        cappedProjectIds: cappedProjectsOf(c.get("userId"), workspaceId),
       },
       allowedOrigins: allowedOrigins(c.req.header("Origin")),
     });
