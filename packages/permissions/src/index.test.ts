@@ -562,3 +562,45 @@ describe("item method permissions", () => {
     expect(defaultRolePayloads.viewer.item_method).toEqual(["read"]);
   });
 });
+
+describe("inventory and purchasing permissions", () => {
+  it("lets members move and count stock, admins adjust it", () => {
+    expect(statement.stock).toEqual(["read", "move", "count", "adjust"]);
+    for (const role of [owner, admin]) {
+      expect(role.statements.stock).toEqual([
+        "read",
+        "move",
+        "count",
+        "adjust",
+      ]);
+    }
+    expect(member.statements.stock).toEqual(["read", "move", "count"]);
+    expect(viewer.statements.stock).toEqual(["read"]);
+    expect(guest.statements).not.toHaveProperty("stock");
+  });
+
+  it("keeps approving, releasing, closing and sending with admins", () => {
+    for (const role of [owner, admin]) {
+      expect(role.statements.supplier).toEqual([...statement.supplier]);
+      expect(role.statements.purchase_order).toEqual([
+        ...statement.purchase_order,
+      ]);
+      expect(role.statements.rfq).toEqual([...statement.rfq]);
+    }
+    expect(member.statements.supplier).toEqual(["create", "read", "update"]);
+    expect(member.statements.purchase_order).toEqual([
+      "create",
+      "read",
+      "update",
+      "receive",
+    ]);
+    expect(member.statements.rfq).toEqual(["create", "read", "update"]);
+    expect(viewer.statements.supplier).toEqual(["read"]);
+    expect(viewer.statements.purchase_order).toEqual(["read"]);
+    // Supplier quotes are prices: viewers don't get them by default.
+    expect(viewer.statements).not.toHaveProperty("rfq");
+    for (const resource of ["supplier", "purchase_order", "rfq"]) {
+      expect(guest.statements).not.toHaveProperty(resource);
+    }
+  });
+});

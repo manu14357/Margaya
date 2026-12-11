@@ -91,6 +91,30 @@ export const statement = {
   // reopen; release: apply an approved change (also needs
   // item_method:release). Owners and admins release by default.
   change_request: ["create", "read", "update", "release"],
+  // Inventory app: stock on hand, bins and movements. move: post receipts,
+  // shipments, transfers and put-aways; count: run stock counts; adjust:
+  // correct stock by hand, scrap, void and post counts (owners and admins by
+  // default).
+  stock: ["read", "move", "count", "adjust"],
+  // Purchasing app: suppliers, their contacts and supplier items. approve:
+  // mark a supplier approved or blocked (owners and admins by default).
+  supplier: ["create", "read", "update", "delete", "approve"],
+  // Purchasing app: purchase orders. receive: book received goods; release:
+  // send an order out and amend a released one; close: short-close, reopen
+  // and cancel. Owners and admins release and close by default. Prices show
+  // to people with update or cost:read only.
+  purchase_order: [
+    "create",
+    "read",
+    "update",
+    "delete",
+    "release",
+    "receive",
+    "close",
+  ],
+  // Purchasing app: requests for quote and supplier quotes. send: share a
+  // request with suppliers by link and award a quote (owners and admins).
+  rfq: ["create", "read", "update", "delete", "send"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -115,6 +139,9 @@ export const viewer = ac.newRole({
   item: ["read"],
   item_method: ["read"],
   change_request: ["read"],
+  stock: ["read"],
+  supplier: ["read"],
+  purchase_order: ["read"],
 });
 
 export const member = ac.newRole({
@@ -139,6 +166,10 @@ export const member = ac.newRole({
   item: ["create", "read", "update"],
   item_method: ["read", "update"],
   change_request: ["create", "read", "update"],
+  stock: ["read", "move", "count"],
+  supplier: ["create", "read", "update"],
+  purchase_order: ["create", "read", "update", "receive"],
+  rfq: ["create", "read", "update"],
 });
 
 export const admin = ac.newRole({
@@ -171,6 +202,18 @@ export const admin = ac.newRole({
   item_settings: ["manage"],
   item_method: ["read", "update", "release"],
   change_request: ["create", "read", "update", "release"],
+  stock: ["read", "move", "count", "adjust"],
+  supplier: ["create", "read", "update", "delete", "approve"],
+  purchase_order: [
+    "create",
+    "read",
+    "update",
+    "delete",
+    "release",
+    "receive",
+    "close",
+  ],
+  rfq: ["create", "read", "update", "delete", "send"],
 });
 
 export const owner = ac.newRole({
@@ -203,6 +246,18 @@ export const owner = ac.newRole({
   item_settings: ["manage"],
   item_method: ["read", "update", "release"],
   change_request: ["create", "read", "update", "release"],
+  stock: ["read", "move", "count", "adjust"],
+  supplier: ["create", "read", "update", "delete", "approve"],
+  purchase_order: [
+    "create",
+    "read",
+    "update",
+    "delete",
+    "release",
+    "receive",
+    "close",
+  ],
+  rfq: ["create", "read", "update", "delete", "send"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in
