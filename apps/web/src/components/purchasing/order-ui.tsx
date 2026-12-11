@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useDescribeStockProblem } from "@/components/inventory/document-labels";
 import { formatQuantity } from "@/components/inventory/quantity";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { Badge } from "@/components/ui/badge";
@@ -120,6 +121,8 @@ const text = (value: unknown) =>
 export function useOrderProblem() {
   const { t } = useTranslation();
   const quantity = useLineQuantity();
+  // Receiving books stock, so it can answer with any stock problem.
+  const describeStock = useDescribeStockProblem();
   return (problem: PostingProblem): string => {
     const values = problem.values ?? {};
     const supplier = text(values.supplier);
@@ -188,7 +191,7 @@ export function useOrderProblem() {
       case "email_off":
         return t("purchasing:orders.problems.emailOff");
       default:
-        return problem.message;
+        return describeStock(problem);
     }
   };
 }

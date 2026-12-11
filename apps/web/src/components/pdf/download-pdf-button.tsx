@@ -18,6 +18,10 @@ const DOCUMENT_LABELS: Record<string, string> = {
   report: "quality:report.download",
   "packing-slip": "inventory:documents.pdf.downloadPackingSlip",
   receipt: "inventory:documents.pdf.downloadReceipt",
+  "issue-slip": "inventory:documents.pdf.downloadIssueSlip",
+  instruction: "production:instructions.download.instruction",
+  draft: "production:instructions.download.draft",
+  traveler: "production:orders.traveler.print",
 };
 
 type Props = {

@@ -162,6 +162,9 @@ vi.mock("@/hooks/queries/project/use-get-projects", () => ({
 }));
 vi.mock("./pickers", () => ({
   BinPicker: () => null,
+  QuantityInput: () => null,
+  SearchSelect: () => null,
+  stateOf: () => "ready",
   stockItemCode: (item: { number: string }) => item.number,
 }));
 vi.mock("./document-form-dialog", () => ({
@@ -232,6 +235,7 @@ const line = (over: Partial<StockDocumentLine> = {}): StockDocumentLine => ({
   moved: false,
   arrived: null,
   inTransit: null,
+  lots: [],
   canUndo: false,
   inspection: null,
   ...over,
@@ -362,6 +366,41 @@ describe("document page", () => {
     await screen.findByText("Bolt");
     expect(screen.queryByTestId("primary")).toBeNull();
     expect(more()).toEqual(["packing-slip", "void"]);
+  });
+
+  it("names the batches of a line", async () => {
+    m.api.getDocument.mockResolvedValue(
+      stockDocument({
+        lines: [
+          line({
+            lots: [
+              {
+                id: "dl1",
+                lot: {
+                  id: "l7",
+                  number: "H-7",
+                  status: "available",
+                  expiresOn: null,
+                },
+                number: "H-7",
+                quantity: "5",
+                correctedQuantity: null,
+                onHand: "2",
+                inTransit: null,
+                leftToPutAway: null,
+                expiresOn: null,
+                manufacturedOn: null,
+                supplierLot: null,
+                properties: {},
+                overrideReason: null,
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    page();
+    expect(await screen.findByText("H-7")).toBeInTheDocument();
   });
 
   it("says when a line takes more than the place holds", async () => {

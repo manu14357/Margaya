@@ -55,8 +55,8 @@ export function useRailDestinations(): ShellDestination[] {
   });
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
   const modules = useNavigableModules(workspace?.id);
-  // A shared device shows task work, and the floor side of Maintenance and
-  // Inventory when they are on (lib/shared-device.ts).
+  // A shared device shows task work, and the floor side of Maintenance,
+  // Inventory and Production when they are on (lib/shared-device.ts).
   const onDevice = useSharedDeviceMode();
   // Shown once the permission check settles, so it never flashes.
   const showAnalytics = !isCheckingPermissions && canReadAnalytics();
@@ -70,7 +70,7 @@ export function useRailDestinations(): ShellDestination[] {
   if (onDevice)
     return [
       "projects",
-      ...(["maintenance", "inventory"] as const).filter((item) =>
+      ...(["maintenance", "inventory", "production"] as const).filter((item) =>
         modules.has(item),
       ),
     ];

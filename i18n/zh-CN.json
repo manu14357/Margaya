@@ -1691,7 +1691,10 @@
 				"purchase_order": "采购订单",
 				"rfq": "询价单",
 				"stock": "库存",
-				"supplier": "供应商"
+				"supplier": "供应商",
+				"lot": "批次",
+				"work_instruction": "作业指导书",
+				"work_order": "生产工单"
 			},
 			"permissions": {
 				"project": {
@@ -2228,6 +2231,72 @@
 					"update": {
 						"description": "编辑供应商及其联系人、地址和物料。",
 						"label": "编辑供应商"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "查看批次",
+						"description": "查看批次和序列号，并追溯其去向。"
+					},
+					"update": {
+						"label": "编辑批次",
+						"description": "更改编号、日期和属性，以及拆分或合并批次。"
+					},
+					"hold": {
+						"label": "扣留批次",
+						"description": "扣留批次和序列号、解除扣留，或将其判为不合格。"
+					},
+					"recall": {
+						"label": "执行召回",
+						"description": "发起召回，并扣留找到的所有批次和序列号。"
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "查看生产工单",
+						"description": "查看你有权查看的项目中的生产工单及其进度。查看成本还需要查看成本的权限。"
+					},
+					"create": {
+						"label": "创建生产工单",
+						"description": "逐个或成批创建生产工单。"
+					},
+					"update": {
+						"label": "编辑生产工单",
+						"description": "编辑、暂停生产工单并调整其顺序，以及在说明原因后放行检查项。"
+					},
+					"release": {
+						"label": "下达生产工单",
+						"description": "将生产工单下发到车间。"
+					},
+					"report": {
+						"label": "报工",
+						"description": "开始和完成工序，并记录数量、步骤和材料。"
+					},
+					"complete": {
+						"label": "完成生产工单",
+						"description": "将生产工单标为完工，以及重新打开已完工的工单。"
+					},
+					"close": {
+						"label": "关闭生产工单",
+						"description": "关闭已完工的生产工单，并结清其剩余成本。"
+					},
+					"cancel": {
+						"label": "取消生产工单",
+						"description": "取消不再继续完成的生产工单。"
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "查看作业指导书",
+						"description": "查看作业指导书。"
+					},
+					"run": {
+						"label": "执行作业指导书",
+						"description": "按作业指导书逐步作业，并填写其中的检查项。"
+					},
+					"manage": {
+						"label": "管理作业指导书",
+						"description": "编写、发布和归档作业指导书。"
 					}
 				}
 			},
@@ -5599,6 +5668,10 @@
 			"supplier_quote_submitted": {
 				"content": "价格已收到。打开询价单即可比较。",
 				"title": "{{supplierName}} 答复了 {{requestNumber}}"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
 			}
 		},
 		"inbox": {
@@ -5658,7 +5731,8 @@
 				"unavailable": "此任务已不可用",
 				"label": "阅读窗格",
 				"showProperties": "显示属性",
-				"hideProperties": "隐藏属性"
+				"hideProperties": "隐藏属性",
+				"openOperation": "打开工序"
 			},
 			"retry": "重试",
 			"snooze": {
@@ -5740,7 +5814,8 @@
 				"purchase_order_confirmed": "供应商确认了订单",
 				"purchase_order_late": "采购订单已逾期",
 				"supplier_quote_declined": "供应商谢绝提供报价",
-				"supplier_quote_submitted": "供应商提交了报价"
+				"supplier_quote_submitted": "供应商提交了报价",
+				"operation_assigned": "将一道工序分配给了你"
 			},
 			"viewing": {
 				"archived": "正在查看已归档的通知",
@@ -6088,7 +6163,18 @@
 		"reopened": "将任务从 {{from}} 重新打开到 {{to}}：{{reason}}",
 		"viaSharedDevice": "通过共享设备 {{name}}",
 		"assetLinked": "关联了 {{code}} · {{name}}",
-		"assetUnlinked": "取消关联 {{code}} · {{name}}"
+		"assetUnlinked": "取消关联 {{code}} · {{name}}",
+		"workOrder": {
+			"cancelled": "取消了生产工单 {{number}}",
+			"closed": "关闭了生产工单 {{number}}",
+			"completed": "将生产工单 {{number}} 完工",
+			"created": "创建了生产工单 {{number}}",
+			"deleted": "删除了生产工单 {{number}}",
+			"draft": "将生产工单 {{number}} 退回草稿",
+			"inProgress": "将生产工单 {{number}} 设为进行中",
+			"paused": "暂停了生产工单 {{number}}",
+			"released": "下达了生产工单 {{number}}"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -6896,7 +6982,10 @@
 			"editEndBeforeStart": "结束时间不能早于开始时间。",
 			"editSave": "保存",
 			"edited": "工时记录已更新",
-			"editError": "无法更新工时记录"
+			"editError": "无法更新工时记录",
+			"machine": "设备",
+			"machineTime": "设备工时",
+			"setup": "准备"
 		},
 		"bulk": {
 			"selectedCount": "已选 {{count}} 个",
@@ -10952,7 +11041,9 @@
 			"project": "项目",
 			"hours": "小时",
 			"formerMember": "前成员",
-			"empty": "此期间没有记录工时"
+			"empty": "此期间没有记录工时",
+			"machine": "设备工时",
+			"machineNote": "工作中心自身的运行时间，不计入其他数字。"
 		}
 	},
 	"pages": {
@@ -24997,7 +25088,20 @@
 			"projectBoard": "项目看板",
 			"offline": "离线 – 显示最近一次更新",
 			"updated": "更新于 {{time}}",
-			"slidePosition": "第 {{current}} 张，共 {{total}} 张"
+			"slidePosition": "第 {{current}} 张，共 {{total}} 张",
+			"queue": {
+				"down": "停机",
+				"due": "{{date}} 截止",
+				"late": "自 {{date}} 起逾期",
+				"maintained": "维护中",
+				"next": "下一项",
+				"nothingNext": "没有等待中的工作。",
+				"nothingRuns": "没有正在进行的工作。",
+				"now": "当前",
+				"pieces": "{{good}} / {{target}} {{unit}}",
+				"since": "自 {{time}} 起",
+				"waits": "等待前面的工作"
+			}
 		},
 		"editor": {
 			"newTitle": "新建看板大屏",
@@ -25010,7 +25114,7 @@
 			"themeLight": "浅色",
 			"showClock": "显示时钟",
 			"slides": "幻灯片",
-			"slidesHint": "每张幻灯片是项目看板或一个共享视图，按你设置的时间显示。",
+			"slidesHint": "每张幻灯片是项目看板、一个共享视图或一个工作中心，按你设置的时间显示。",
 			"slideShows": "第 {{number}} 张幻灯片显示",
 			"dwell": "显示秒数",
 			"projectBoard": "项目看板",
@@ -25054,7 +25158,8 @@
 			},
 			"cancel": "取消",
 			"save": "保存",
-			"create": "创建看板大屏"
+			"create": "创建看板大屏",
+			"workCenter": "工作中心：{{name}}"
 		},
 		"toast": {
 			"saved": "看板大屏已保存",
@@ -25329,8 +25434,15 @@
 				"attachmentUpload": "照片或文件",
 				"inspectionStart": "已开始检查",
 				"inspectionAnswer": "检查答案",
-				"inspectionComplete": "检查已签核"
-			}
+				"inspectionComplete": "检查已签核",
+				"floorEndShift": "已下班",
+				"floorFinish": "工序已完成",
+				"floorPause": "作业已暂停",
+				"floorReport": "已报工",
+				"floorStart": "作业已开始",
+				"floorStep": "步骤已回答"
+			},
+			"sendAnyway": "仍然发送"
 		},
 		"taskChanges": {
 			"title": "在此设备上等待"
@@ -25399,11 +25511,16 @@
 			"name": "物料"
 		},
 		"lots": {
-			"description": "从收货到发货追溯批次和序列号。",
-			"name": "批次和序列号"
+			"description": "批次和序列号，从收货到发货全程可追溯。",
+			"name": "批次",
+			"preview": {
+				"capture": "在每次收货、移动、盘点和发货时记录批次或序列号。",
+				"recall": "扣留问题批次涉及的所有库存，并在一个任务中跟进。",
+				"trace": "一键查看批次由什么制成、去了哪里。"
+			}
 		},
 		"maintenance": {
-			"description": "通过维护工单和预防性维护保持设备运行。",
+			"description": "通过维护工单和计划性保养保持设备运行。",
 			"name": "设备维护",
 			"preview": {
 				"orders": "针对故障提出维护工单并跟进至完成。",
@@ -25418,7 +25535,12 @@
 		},
 		"production": {
 			"description": "在车间计划和执行生产工单。",
-			"name": "生产"
+			"name": "生产",
+			"preview": {
+				"costs": "对比工单的预计成本与实际成本。",
+				"floor": "在手机或共享平板上开工、报工和完工。",
+				"orders": "根据零件的制造方法计划生产工单，准备好后即可下达。"
+			}
 		},
 		"purchasing": {
 			"description": "向供应商下单并接收到货。",
@@ -26406,7 +26528,8 @@
 			"timeUnit": "默认时间单位",
 			"up": "运行中",
 			"deleteDescription": "只有未被任何工单或计划使用的工作中心才能删除。正在使用的将保留，请改为停用。",
-			"refRoutings_other": "{{count}} 条工艺路线"
+			"refRoutings_other": "{{count}} 条工艺路线",
+			"refWorkOrders_other": "{{count}} 个生产工单"
 		},
 		"task": {
 			"loadError": "无法加载维护工单。",
@@ -26981,7 +27104,12 @@
 				"rfq": "询价单",
 				"supplier_quote": "供应商报价",
 				"inventory_count": "库存盘点",
-				"inventory_kanban": "看板卡"
+				"inventory_kanban": "看板卡",
+				"lot_batch": "批次",
+				"lot_recall": "召回",
+				"lot_serial": "序列号",
+				"work_instruction": "作业指导书",
+				"work_order": "生产工单"
 			},
 			"suffix": "后缀",
 			"title": "编号",
@@ -27567,7 +27695,9 @@
 			"maintenance": "设备维护",
 			"quality": "质量",
 			"inventory": "库存",
-			"purchasing": "采购"
+			"purchasing": "采购",
+			"lots": "批次",
+			"production": "生产"
 		},
 		"description": "用通俗的语言解释各模块使用的词语。",
 		"empty": "没有与“{{query}}”匹配的术语。",
@@ -27748,6 +27878,58 @@
 			"stockLocation": {
 				"definition": "站点内存放库存的货架、料架、货位或区域。",
 				"term": "库位"
+			},
+			"backflush": {
+				"definition": "在完工产品入库时自动从库存中扣减材料，而不是事先手动领料。",
+				"term": "倒冲"
+			},
+			"genealogy": {
+				"definition": "批次在两个方向上的历史：由什么制成，又用到了哪里。",
+				"term": "追溯"
+			},
+			"lot": {
+				"definition": "一起制造或一起收货、共用一个编号的同一物料的一定数量。",
+				"term": "批次"
+			},
+			"lotHold": {
+				"definition": "被扣留的批次仍在库存中，但在有人解除扣留之前不能使用或发货。",
+				"term": "扣留"
+			},
+			"operation": {
+				"definition": "制造零件的一个步骤，在一个工作中心完成，例如切割或装配。",
+				"term": "工序"
+			},
+			"productionRecord": {
+				"definition": "一份固定的记录，说明工单由谁制造、用了哪些批次、做了哪些检查。由专人审核并确认。",
+				"term": "生产记录"
+			},
+			"recall": {
+				"definition": "找出并扣留问题批次用到的所有产品，并通知收到这些产品的客户。",
+				"term": "召回"
+			},
+			"routing": {
+				"definition": "零件按顺序经过的工序清单。",
+				"term": "工艺路线"
+			},
+			"scrapAllowance": {
+				"definition": "因预计会有损耗而额外投产的数量。",
+				"term": "报废余量"
+			},
+			"serialNumber": {
+				"definition": "单件产品的唯一编号。同一物料的任何两件都不会共用一个序列号。",
+				"term": "序列号"
+			},
+			"shelfLife": {
+				"definition": "物料在制造或收货后可以使用的时长。",
+				"term": "保质期"
+			},
+			"workInProgress": {
+				"definition": "已投入未完成工单的材料和工时成本。",
+				"term": "在制品"
+			},
+			"workOrder": {
+				"definition": "在某个日期之前制造一定数量的某一物料的指令。",
+				"term": "生产工单"
 			}
 		},
 		"title": "术语表"
@@ -27787,7 +27969,10 @@
 			"unit": "单位",
 			"version": "v{{version}}",
 			"outdated": "旧修订版",
-			"outdatedHint": "此物料的当前修订版是另一个修订版。"
+			"outdatedHint": "此物料的当前修订版是另一个修订版。",
+			"backflush": "自动从库存扣减",
+			"backflushBadge": "自动扣减",
+			"backflushHint": "完工产品入库时，生产工单会自动从库存中扣减此零件。关闭后需手动领料，批次和序列号管理的零件则始终需要手动领料。"
 		},
 		"changeStage": {
 			"approved": "已批准",
@@ -27862,7 +28047,9 @@
 			"runInvalid": "请以数字填写加工时间，例如 2.5。",
 			"runResult": "每单位 {{minutes}} 分钟",
 			"runTime": "单位加工时间",
-			"runTimeUnit": "加工时间的填写方式"
+			"runTimeUnit": "加工时间的填写方式",
+			"workInstruction": "作业指导书",
+			"workInstructionRequired": "必须先完成作业指导书，才能完成工序"
 		},
 		"operationType": {
 			"assembly": "装配",
@@ -27889,7 +28076,7 @@
 			"search": "按编号或名称搜索"
 		},
 		"rollup": {
-			"assumedHint": "外购件和库存件目前没有自己的成本。请输入各件的预计成本；留空则报告为缺失。",
+			"assumedHint": "此估算不会读取外购件和库存件的成本。请输入各件的预计成本；留空则报告为缺失。",
 			"assumedTitle": "假定单位成本（{{currency}}）",
 			"breakdown": "按组件划分的成本",
 			"costInvalid": "请以金额形式输入各项成本，例如 12.50。",
@@ -28413,6 +28600,14 @@
 			"purchasing": {
 				"description": "在此管理供应商及其价格，发送采购订单，并按订单记录到货。",
 				"title": "欢迎使用采购"
+			},
+			"lots": {
+				"description": "为批次和单件产品编号，查看每一个从哪里来、到哪里去。",
+				"title": "欢迎使用批次"
+			},
+			"production": {
+				"description": "为你制造的零件创建生产工单，在车间报工，并将完工产品入库。",
+				"title": "欢迎使用生产"
 			}
 		},
 		"progress": "已完成 {{done}} / {{total}}"
@@ -28736,6 +28931,15 @@
 				"firstOrder": "创建采购订单",
 				"supplier": "添加供应商",
 				"supplierItem": "添加供应商销售的物料"
+			},
+			"lots": {
+				"firstLot": "接收或创建你的第一个批次",
+				"trackedItem": "将一个物料设为按批次或序列号追踪"
+			},
+			"production": {
+				"firstOrder": "创建生产工单",
+				"firstReport": "在工序上报工",
+				"project": "选择生产工单所属的项目"
 			}
 		}
 	},
@@ -28910,7 +29114,7 @@
 			"no-priority": "无优先级",
 			"urgent": "紧急"
 		},
-		"subtitle": "对整个工作区的应用记录作出响应的规则：NCR、检验、维护工单、物料和变更申请。项目规则仍在各项目的工作流设置中管理。",
+		"subtitle": "对整个工作区的应用记录作出响应的规则：NCR、检验、维护工单、生产工单、批次、物料和变更申请。项目规则仍在各项目的工作流设置中管理。",
 		"summary_other": "当{{trigger}}时 · {{count}} 个操作",
 		"title": "自动化",
 		"toast": {
@@ -28992,7 +29196,15 @@
 				"replace": "替换：{{total}}",
 				"save": "保存结果",
 				"saveQuantity": "保存 {{quantity}}",
-				"title": "录入结果"
+				"title": "录入结果",
+				"addNew": "作为新编号添加",
+				"changeNumber": "修改编号",
+				"expiresOn": "标签上的到期日期（如有）",
+				"notThere": "不在此处",
+				"serial": "序列号",
+				"there": "在此处",
+				"unknownBatch": "此物料没有批次 {{number}}。请核对标签上的编号。如果无误，请将其作为新批次添加。",
+				"unknownSerial": "此物料没有序列号 {{number}}。请核对标签上的编号。如果无误，请将其作为新序列号添加。"
 			},
 			"export": "导出为 CSV",
 			"filterSite": "按站点筛选",
@@ -29199,7 +29411,9 @@
 				"sent": "{{number}} 已提交审批",
 				"set": "设为",
 				"submit": "调整",
-				"title": "调整库存"
+				"title": "调整库存",
+				"whichBatch": "批次",
+				"whichSerial": "序列号"
 			},
 			"approvalBanner": "正在等待审批。批准并过账后库存才会更改。",
 			"approvalPolicy": {
@@ -29236,7 +29450,8 @@
 				"quantity": "正确数量",
 				"sourceDescription": "{{line}}。此行属于某个订单，因此数量只能减少。",
 				"submit": "更正",
-				"title": "更正数量"
+				"title": "更正数量",
+				"perLot": "每个批次或序列号的正确数量"
 			},
 			"createdBy": "由 {{name}} 于 {{date}} 创建",
 			"deleteDescription": "草稿及其明细行将被删除。库存不变。",
@@ -29252,7 +29467,12 @@
 				"move_out": "移出",
 				"receipt": "收货",
 				"scrap": "报废",
-				"shipment": "发货"
+				"shipment": "发货",
+				"issue": "领料",
+				"issue_return": "生产退料",
+				"lot_in": "批次变更，转入",
+				"lot_out": "批次变更，转出",
+				"output": "完工入库"
 			},
 			"fileLibrary": "库存单据",
 			"filterKind": "种类",
@@ -29331,7 +29551,8 @@
 				"adjustment": "调整",
 				"receipt": "收货",
 				"shipment": "发货",
-				"transfer": "调拨"
+				"transfer": "调拨",
+				"issue": "领料"
 			},
 			"kindAll": "所有种类",
 			"kindHint": {
@@ -29369,7 +29590,12 @@
 				"unit": "单位",
 				"usualBin": "常用库位",
 				"was": "原为 {{quantity}}",
-				"why": "原因说明"
+				"why": "原因说明",
+				"batchesMissing": "请选择批次",
+				"fewerLots": "收起",
+				"moreLots_other": "还有 {{count}} 个",
+				"nextNumber": "下一个编号",
+				"serialsMissing": "请选择序列号"
 			},
 			"lines": {
 				"empty": "此单据没有明细行。",
@@ -29397,7 +29623,8 @@
 				"adjustment": "库存调整单",
 				"receipt": "库存收货单",
 				"shipment": "库存发货单",
-				"transfer": "库存调拨单"
+				"transfer": "库存调拨单",
+				"issue": "领料单"
 			},
 			"pdf": {
 				"carrier": "承运商",
@@ -29429,7 +29656,15 @@
 				"to": "发往",
 				"tracking": "运单号",
 				"unit": "单位",
-				"voided": "已作废"
+				"voided": "已作废",
+				"direction": "领用或退回",
+				"downloadIssueSlip": "下载领料单（PDF）",
+				"issued": "领用",
+				"issuedAt": "站点",
+				"issuedBy": "发料人",
+				"issueSlip": "领料单",
+				"returned": "退回",
+				"workOrder": "生产工单"
 			},
 			"pick": {
 				"partHint": "输入较小的数量可只移动一部分，剩余部分保持未完成。",
@@ -29457,7 +29692,7 @@
 				"inspectionBinMissing": "部分物料到货时需要检验，但此站点没有检验库位。管理员可在库存设置中设置。",
 				"inspectionHold": "{{bin}} 中的 {{item}}：{{held}} 待检，不能移出。",
 				"inspectionHoldHidden": "{{item}}：该处部分库存待检，不能移出。",
-				"itemNeedsLots": "{{item}} 按批次或序列号追踪，库存单据暂不支持。",
+				"itemNeedsLots": "{{item}} 按批次或序列号追踪。请开启“批次”模块后再移动。",
 				"itemNotStocked": "{{item}} 不做库存管理。请先在物料上更改其追踪方式。",
 				"leavesHold": "{{item}}：{{bin}} 中的库存不可用。此次移动会使其变为可用。",
 				"negativeStock": "{{item}}：现有 {{onHand}}，需要 {{needed}}。",
@@ -29476,7 +29711,23 @@
 				"siteArchived": "{{site}} 已归档，不接收新库存。",
 				"sourceLineIncrease": "此行属于某个订单。请在订单中对剩余部分收货或发货。",
 				"storageRule": "{{item}} 需要 {{types}} 类型的库位（规则“{{rule}}”）。",
-				"storageRuleBin": "{{item}} 需要 {{types}} 类型的库位，而 {{bin}} 不属于该类型（规则“{{rule}}”）。"
+				"storageRuleBin": "{{item}} 需要 {{types}} 类型的库位，而 {{bin}} 不属于该类型（规则“{{rule}}”）。",
+				"batchMissing": "{{item}}：请选择批次。",
+				"lotExpired": "{{item}} 已于 {{date}} 过期。",
+				"lotExpiredNeedsReason": "{{item}} 已于 {{date}} 过期。如仍要使用，请填写原因。",
+				"lotExpiresBeforeMade": "{{item}} 的到期日期早于制造日期。",
+				"lotExpiryDiffers": "{{item}} 已存在，到期日期为 {{date}}。该日期保持不变。",
+				"lotExpiryMissing": "{{item}}：请输入到期日期。",
+				"lotExpiryNone": "{{item}} 已存在，且没有到期日期。这一点保持不变。",
+				"lotOf": "{{item}}，{{lot}}",
+				"lotOnHold": "{{item}} 已被扣留。",
+				"lotPropertyInvalid": "{{item}}：请检查“{{property}}”。",
+				"lotPropertyMissing": "{{item}}：请填写“{{property}}”。",
+				"lotRejected": "{{item}} 已判为不合格。",
+				"lotsDoNotAddUp": "{{item}}：各批次合计为 {{total}}，而明细行数量为 {{quantity}}。",
+				"serialInStock": "{{item}} 已在库存中。",
+				"serialMissing": "{{item}}：请选择序列号。",
+				"serialNotOne": "{{item}}：一个序列号只对应一件。"
 			},
 			"purpose": {
 				"customer": "发给客户",
@@ -29557,8 +29808,11 @@
 				"leavesHold": "库存已移出不可用库位。",
 				"negativeStock": "库存将低于零。",
 				"overShipment": "超过订购数量。",
-				"storageRule": "该库位不符合存储规则。"
-			}
+				"storageRule": "该库位不符合存储规则。",
+				"lotExpired": "使用了已过期的库存",
+				"lotExpiryDiffers": "该批次原有的到期日期不同"
+			},
+			"sourceWorkOrder": "生产工单"
 		},
 		"kanban": {
 			"alreadyAsked": "补货已在进行中",
@@ -29747,7 +30001,10 @@
 				"move": "移动",
 				"receipt": "收货",
 				"scrap": "报废",
-				"shipment": "发货"
+				"shipment": "发货",
+				"issue": "生产领料",
+				"lot": "拆分或合并",
+				"output": "完工入库"
 			},
 			"reversal": "冲销",
 			"reversed": "已被冲销",
@@ -29761,7 +30018,12 @@
 				"move_out": "移出",
 				"receipt": "收货",
 				"scrap": "报废",
-				"shipment": "发货"
+				"shipment": "发货",
+				"issue": "生产领料",
+				"issue_return": "生产退料",
+				"lot_in": "从其他批次转入",
+				"lot_out": "转出到其他批次",
+				"output": "完工入库"
 			}
 		},
 		"noAccess": {
@@ -29877,7 +30139,10 @@
 				"submit": "移动",
 				"submitQuantity": "移动 {{quantity}}",
 				"to": "到",
-				"toNoBin": "放在站点中，不指定库位"
+				"toNoBin": "放在站点中，不指定库位",
+				"clearLots": "选择其他编号",
+				"moreSerials": "扫描下一个序列号，一并移动。",
+				"notThere": "{{number}} 不在 {{place}}。请单独移动。"
 			},
 			"pad": {
 				"back": "删除最后一位数字",
@@ -29994,7 +30259,8 @@
 				"run_other": "导入 {{count}} 行",
 				"template": "保存示例文件",
 				"title": "导入期初库存",
-				"tooLarge": "此文件超过 2 MB。请拆分为较小的文件。"
+				"tooLarge": "此文件超过 2 MB。请拆分为较小的文件。",
+				"lotColumns": "对于批次和序列号，还可填写：lot，以及格式为 YYYY-MM-DD 的 expires_on。"
 			},
 			"item": {
 				"allMovements": "所有变动记录",
@@ -30004,7 +30270,7 @@
 				"movements": "最近变动",
 				"noBin": "无库位",
 				"noStockHere": "此站点没有库存。",
-				"notStocked": "此物料不做库存管理。如需管理其库存，请将追踪方式设为“仅数量”。",
+				"notStocked": "此物料不做库存管理。如需管理其库存，请更改其追踪方式。",
 				"planOther": "为其他站点设置计划",
 				"title": "库存"
 			},
@@ -30102,21 +30368,23 @@
 			"updated": "更改了成本"
 		},
 		"invalid": "请以数字输入成本，须大于或等于零，最多 6 位小数。",
-		"lock": "以其他价格采购该物料时仍保留此成本",
+		"lock": "以其他成本采购或制造此物料时，仍保留此成本",
 		"locked": "已锁定",
-		"lockedHint": "采购不会更改它。",
+		"lockedHint": "采购或制造不会更改此成本。",
 		"manual": "由 {{name}} 设置",
 		"manualUnknown": "手动设置",
-		"none": "暂无成本。首次采购时会自动填入，你也可以在此设置。",
-		"noneReadOnly": "暂无成本。首次采购时会自动填入。",
+		"none": "暂无成本。采购或制造此物料后会自动填入，也可在此处设置。",
+		"noneReadOnly": "暂无成本。采购或制造此物料后会自动填入。",
 		"perUnit": "每 {{unit}}",
 		"save": "保存",
 		"saved": "成本已保存",
 		"set": "设置成本",
 		"title": "物料成本",
 		"unitCost": "成本",
-		"unlockedHint": "下次采购时会更改。",
-		"updated": "更新于 {{date}}"
+		"unlockedHint": "采购或制造此物料时，成本会随之变动。",
+		"updated": "更新于 {{date}}",
+		"fromAnyProduction": "来自生产工单",
+		"fromProduction": "来自生产工单 {{order}}"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30342,7 +30610,10 @@
 				"sendFailed": "尝试发送订单，但邮件未能发出",
 				"sent": "将修订版 {{revision}} 发送给 {{to}}",
 				"takenBack_other": "冲销了 {{count}} 行收货",
-				"why": "{{said}}（{{reason}}）"
+				"why": "{{said}}（{{reason}}）",
+				"quoteChanged": "移除了与报价 {{quote}} 的关联：该报价已无法再下单",
+				"quoteGone": "移除了与供应商报价的关联：该报价已被删除",
+				"quoteOrderedElsewhere": "移除了与报价 {{quote}} 的关联：该报价之后已通过 {{order}} 下单"
 			},
 			"late": "自 {{date}} 起逾期",
 			"lineForm": {
@@ -31234,7 +31505,8 @@
 				"itemUpdated": "更改了物料 {{item}} 的采购方式",
 				"pricesChanged": "更改了 {{item}} 的价格",
 				"warnApprovalLost": "此更改移除了批准。",
-				"warnSimilar": "存在一个看起来相同的供应商。"
+				"warnSimilar": "存在一个看起来相同的供应商。",
+				"itemsImported": "从文件导入了物料：添加 {{added}} 个，更改 {{updated}} 个"
 			},
 			"import": {
 				"action": "导入供应商",
@@ -31305,7 +31577,25 @@
 				"searchItem": "按编号或名称搜索",
 				"stillSold": "此供应商仍在销售",
 				"supplier": "供应商",
-				"title": "物料和价格"
+				"title": "物料和价格",
+				"import": {
+					"action": "导入",
+					"changedPrices_other": "{{count}} 个价格有更改",
+					"columnsHint": "只有“item_number”（物料编号）列为必需。导出物料即可获得包含所有列的文件。",
+					"description": "{{supplier}} 向你销售的物料，每个价格一行。请先检查文件。在你导入之前不会保存任何内容；导入时所有行要么全部保存，要么全部不保存。",
+					"differs_other": "{{count}} 个物料与文件不同，保持不变",
+					"existing": "列表中已有的物料",
+					"keptPrices_other": "{{count}} 个已保存的价格不在文件中，将会保留。",
+					"newPrices_other": "{{count}} 个新价格",
+					"run_other": "导入 {{count}} 个物料",
+					"skipHint": "只添加新物料。检查结果会列出与文件不同之处。",
+					"summary": "物料：新建 {{create}} 个，更新 {{update}} 个，保持不变 {{skip}} 个",
+					"title": "导入物料和价格",
+					"tooLarge": "文件超过 5 MB。请拆分后分别导入。",
+					"unitSize": "销售单位的大小",
+					"updateHint": "文件中的详情和价格会替换已保存的内容。空单元格不会更改任何内容，文件中没有的已保存价格会保留。",
+					"willChange_other": "{{count}} 个物料将会更改"
+				}
 			},
 			"list": {
 				"anyApproval": "已批准或未批准",
@@ -31410,5 +31700,1901 @@
 			"suppliers": "供应商"
 		},
 		"title": "采购"
+	},
+	"lots": {
+		"fields": {
+			"add": "添加",
+			"addBatch": "添加批次",
+			"addNumbers": "要添加的序列号",
+			"addSerial": "添加序列号",
+			"anotherBatch": "分到另一个批次",
+			"automatic_other": "{{count}} 件将使用后续编号。",
+			"batch": "批次",
+			"batches": "批次",
+			"choose": "选择",
+			"empty": "此处没有库存",
+			"expired": "已于 {{date}} 过期",
+			"expires": "{{date}} 到期",
+			"expiresOn": "到期日期",
+			"known": "此批次已存在，库存会加入该批次。",
+			"left": "剩余 {{quantity}}",
+			"loadError": "无法加载批次或序列号。",
+			"madeOn": "制造日期",
+			"missing": "还需选择 {{quantity}}",
+			"moreDetails": "更多详情",
+			"nextNumber": "下一个编号",
+			"no": "否",
+			"noMatch": "没有匹配的编号",
+			"number": "批次号",
+			"optional": "{{label}}（可选）",
+			"overrideReason": "使用过期库存的原因",
+			"pickBatch": "选择批次",
+			"pickSerial": "选择序列号",
+			"quantityOf": "{{number}} 的数量",
+			"remove": "移除 {{number}}",
+			"removeEmpty": "移除此批次",
+			"search": "按编号搜索",
+			"serialPlaceholder": "输入、粘贴或扫描",
+			"serials": "序列号",
+			"suggest": "先到期先出",
+			"supplierLot": "供应商批次号",
+			"tooMany": "多出 {{quantity}}",
+			"yes": "是"
+		},
+		"item": {
+			"asWorkspace": "与全局设置相同：{{value}}",
+			"historyChanged": "更改了批次和序列号规则",
+			"inStock": "在库批次",
+			"inStockSerial": "在库序列号",
+			"nearExpiryHint_other": "留空则使用全局设置：{{count}} 天。",
+			"numberFormat": "编号格式",
+			"ownNumbers": "此物料使用单独的批次号",
+			"ownSerialNumbers": "此物料使用单独的序列号",
+			"property": {
+				"add": "添加属性",
+				"edit": "编辑属性",
+				"editNamed": "编辑 {{property}}",
+				"hint": "例如炉号或等级。入库时填写。",
+				"name": "名称",
+				"namePlaceholder": "炉号",
+				"none": "无附加信息",
+				"options": "选项，每行一个",
+				"removeNamed": "移除 {{property}}",
+				"required": "必填",
+				"requiredLabel": "入库时必填",
+				"title": "每个批次记录的信息",
+				"titleSerial": "每个序列号记录的信息",
+				"type": "回答类型",
+				"typeFixed": "{{property}} 已有值，因此无法更改其类型。请改为添加新属性。",
+				"types": {
+					"boolean": "是或否",
+					"date": "日期",
+					"number": "数字",
+					"select": "选项",
+					"text": "文本"
+				},
+				"used_other": "{{count}} 个批次填写了 {{property}}。移除后将不再显示。"
+			},
+			"rules": "新批次规则",
+			"rulesSerial": "新序列号规则",
+			"shelfLife": {
+				"days": "保质天数",
+				"fixed": "固定天数",
+				"hint": "新入库库存的到期日期如何得出。",
+				"label": "保质期",
+				"none": "不会过期",
+				"onReceipt": "到货时录入"
+			},
+			"showAll": "显示全部"
+		},
+		"list": {
+			"anyItem": "任意物料",
+			"anyStatus": "任意状态",
+			"audit": {
+				"category": "批次",
+				"statusChanged": "更改了批次状态"
+			},
+			"clear": "清除筛选",
+			"emptyDescription": "将物料设为按批次或序列号追踪。入库后，其批次会显示在这里。",
+			"emptyTitle": "暂无批次",
+			"expiredOn": "{{date}} 后已过期",
+			"expiresOn": "有效期至 {{date}}",
+			"item": "物料",
+			"kind": {
+				"batch": "批次",
+				"serial": "序列号"
+			},
+			"labels_other": "打印 {{count}} 张标签",
+			"lookInAll": "在所有批次中查找",
+			"more": "显示更多",
+			"noMatchDescription": "请尝试其他编号，或减少筛选条件。",
+			"noMatchInView": "此处没有匹配项。该批次可能已用完。",
+			"noMatchTitle": "未找到批次",
+			"notice": {
+				"content_other": "最先到期的是 {{lotNumber}}，最后有效日为 {{day}}。",
+				"openLot": "打开批次",
+				"openLots": "查看这些批次",
+				"title_other": "{{count}} 个批次即将过期",
+				"verb": "有批次即将过期"
+			},
+			"rules": {
+				"expiring": "库存中的批次即将过期",
+				"held": "批次被扣留",
+				"recallOpened": "发起召回",
+				"rejected": "批次被判为不合格"
+			},
+			"search": "搜索批次",
+			"status": {
+				"available": "可用",
+				"on_hold": "已扣留",
+				"rejected": "不合格"
+			},
+			"statusLabel": "状态",
+			"supplierLot": "供应商批次 {{number}}",
+			"view": {
+				"all": "所有批次",
+				"expired": "已过期",
+				"expiring": "即将过期",
+				"in_stock": "在库",
+				"label": "显示",
+				"used_up": "已用完"
+			},
+			"webhookFamily": {
+				"description": "新批次、扣留、即将过期的批次和召回",
+				"label": "批次"
+			}
+		},
+		"noAccess": {
+			"description": "你的角色无法查看批次和序列号。请联系工作区管理员获取权限。",
+			"title": "无权访问批次"
+		},
+		"page": {
+			"accept": {
+				"description": "可以再次使用，除非仍有其他扣留。",
+				"submit": "判为合格",
+				"title": "将 {{number}} 重新判为合格？"
+			},
+			"actions": {
+				"accept": "重新判为合格",
+				"edit": "编辑",
+				"hold": "扣留",
+				"holdToo": "再添加一项扣留",
+				"label": "打印标签",
+				"merge": "并入其他批次",
+				"recall": "发起召回",
+				"reject": "判为不合格",
+				"release": "解除扣留",
+				"split": "拆分出一部分"
+			},
+			"back": "返回批次列表",
+			"details": "详情",
+			"edit": {
+				"expiryReason": "为什么更改日期？",
+				"expiryReasonHint": "会保留在批次历史中。",
+				"noValue": "无值",
+				"submit": "保存",
+				"title": "编辑批次 {{number}}"
+			},
+			"fields": {
+				"cameFrom": "来源",
+				"created": "创建时间",
+				"expiresOn": "有效期至",
+				"item": "物料",
+				"manufacturedOn": "制造日期",
+				"notes": "备注",
+				"number": "批次号",
+				"recalls": "召回",
+				"supplierLot": "供应商批次号",
+				"supplierName": "供应商"
+			},
+			"history": {
+				"accepted": "将其重新判为合格",
+				"expiryChanged": "更改了到期日期",
+				"held": "将其扣留",
+				"heldBy": "将其扣留：{{source}}",
+				"merged": "并入了 {{lots}}",
+				"mergedInto": "将 {{quantity}} 并入 {{lot}}",
+				"rejected": "将其判为不合格",
+				"released": "解除了一项扣留",
+				"releasedBy": "解除了扣留：{{source}}",
+				"split": "拆分出 {{quantity}}，新批次为 {{lot}}",
+				"splitFrom": "从 {{lot}} 拆分出 {{quantity}}，形成此批次",
+				"why": "{{said}}（{{reason}}）",
+				"splitNoQuantity": "从此批次拆分出 {{lot}}",
+				"splitFromNoQuantity": "从 {{lot}} 拆分出此批次",
+				"mergedIntoNoQuantity": "将此批次并入 {{lot}}"
+			},
+			"hold": {
+				"description": "它仍在库存中，但在解除扣留之前，任何人都不能使用或发货。",
+				"submit": "扣留",
+				"title": "扣留 {{number}}？"
+			},
+			"holds": {
+				"inspectionDecides": "由检验决定",
+				"sources": {
+					"inspection": "检验",
+					"manual": "手动扣留",
+					"quality": "NCR",
+					"recall": "召回"
+				},
+				"title": "扣留",
+				"untilDecided": "在物料处置决定之前，此批次保持扣留。"
+			},
+			"merge": {
+				"description": "所选批次的库存会移入此批次，其历史记录会保留。",
+				"detailsDiffer": "这些批次的详情不同。仅保留它们共同的内容。",
+				"earliestExpiry": "这些批次的到期日期不同。{{lot}} 将采用最早的日期 {{date}}。",
+				"none": "此物料没有其他可并入的批次。",
+				"submit_other": "合并 {{count}} 个批次",
+				"submitNone": "合并",
+				"title": "合并到 {{number}}"
+			},
+			"movementsEmpty": "此批次尚无变动。",
+			"no": "否",
+			"notFoundDescription": "它可能已不存在，或你无权查看。",
+			"notFoundTitle": "未找到批次",
+			"reason": "原因",
+			"reject": {
+				"description": "任何人都不能使用或发货。在你将其报废或退回供应商之前，它仍留在库存中。",
+				"submit": "判为不合格",
+				"title": "将 {{number}} 判为不合格？"
+			},
+			"release": {
+				"description": "可以再次使用和发货。",
+				"descriptionOthers": "仍有其他原因使其无法使用。",
+				"note": "备注（可选）",
+				"submit": "解除扣留",
+				"title": "解除对 {{number}} 的扣留？"
+			},
+			"split": {
+				"description": "拆出的部分会有自己的编号。两者保留相同的日期和详情。",
+				"number": "新批次号（可选）",
+				"numberHint": "留空则使用下一个编号。",
+				"place": "位置",
+				"quantity": "要拆分的数量",
+				"submit": "拆分",
+				"there": "该处有 {{quantity}}",
+				"title": "拆分 {{number}}"
+			},
+			"stock": {
+				"none": "库存中已没有剩余。",
+				"notForUse": "此处的库存不可使用",
+				"ofWhich": "{{onHand}}，其中 {{available}} 可用",
+				"scrap": "报废或调整",
+				"scrapHere": "报废或调整 {{place}} 的库存",
+				"title": "所在位置"
+			},
+			"toast": {
+				"accepted": "{{number}} 已判为合格",
+				"error": "操作未成功。请重试。",
+				"held": "{{number}} 已扣留",
+				"merged": "已合并到 {{number}}",
+				"rejected": "{{number}} 已判为不合格",
+				"released": "已解除对 {{number}} 的扣留",
+				"saved": "已保存",
+				"split": "批次 {{number}} 已创建"
+			},
+			"views": {
+				"files": "文件",
+				"history": "历史记录",
+				"lot": "批次",
+				"movements": "变动记录",
+				"trace": "追溯"
+			},
+			"yes": "是"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "加入召回",
+				"close": "关闭召回",
+				"csv": "导出 CSV",
+				"edit": "编辑",
+				"holdAll": "扣留所有批次",
+				"lookAgain": "查找新批次",
+				"reopen": "重新打开"
+			},
+			"audit": {
+				"closed": "关闭了召回",
+				"opened": "发起了召回"
+			},
+			"close": {
+				"description_other": "此召回扣留了 {{count}} 个批次。除非在此处解除，否则它们会继续被扣留。",
+				"descriptionNone": "此召回没有扣留任何批次。",
+				"note": "备注（可选）",
+				"release": "解除此召回对批次的扣留",
+				"submit": "关闭召回",
+				"title": "关闭召回 {{number}}？"
+			},
+			"edit": {
+				"title": "编辑召回 {{number}}"
+			},
+			"fields": {
+				"closed": "关闭时间",
+				"held": "已扣留",
+				"inStock": "在库",
+				"lots": "批次",
+				"reason": "原因",
+				"shipped": "已发出",
+				"title": "标题"
+			},
+			"history": {
+				"closed": "关闭了召回",
+				"closedReleased": "关闭了召回并解除了对其批次的扣留",
+				"lotsAdded_other": "添加了 {{count}} 个批次",
+				"lotsHeld_other": "扣留了 {{count}} 个批次",
+				"reopened": "重新打开了召回"
+			},
+			"list": {
+				"anyStatus": "任意状态",
+				"emptyDescription": "发现某个批次有问题时，召回会找出用它制造的所有产品以及收货方。",
+				"emptyTitle": "暂无召回",
+				"held_other": "已扣留 {{count}} 个",
+				"noMatchDescription": "请尝试其他搜索词或状态。",
+				"noMatchTitle": "未找到召回",
+				"search": "搜索召回",
+				"status": "状态"
+			},
+			"open": {
+				"action": "发起召回",
+				"description": "找出用这些批次制造的所有产品。不会移动任何库存。",
+				"findLot": "按编号或物料查找批次",
+				"hold": "扣留找到的所有批次",
+				"lots": "可疑批次",
+				"noLotFound": "未找到批次",
+				"noTask": "无任务",
+				"project": "在以下项目中创建跟进任务",
+				"reasonPlaceholder": "它们有什么问题？",
+				"removeLot": "移除 {{number}}",
+				"submit": "发起召回",
+				"title": "发起召回"
+			},
+			"page": {
+				"back": "返回召回列表",
+				"made": "用它们制造的批次",
+				"madeNone": "没有用它们制造过带批次号的产品。",
+				"newLots_other": "此后又用这些批次制造了 {{count}} 个批次，尚未加入此召回。",
+				"nobody": "这些批次均未发出。",
+				"notFoundDescription": "它可能已不存在，或你无权查看。",
+				"notFoundTitle": "未找到召回",
+				"notTracked": "没有批次号，追溯到此为止",
+				"openedBy": "由 {{name}} 于 {{date}} 发起",
+				"orders": "使用过它们的生产工单",
+				"partners": "收货方",
+				"someone": "某人",
+				"suspects": "可疑批次"
+			},
+			"reach": {
+				"inStock_other": "{{count}} 个仍在库",
+				"lots_other": "{{count}} 个批次",
+				"others_other": "另外 {{count}} 个",
+				"receivedBy": "收货方：{{names}}",
+				"shipped_other": "{{count}} 个已发出"
+			},
+			"status": {
+				"closed": "已关闭",
+				"open": "进行中"
+			},
+			"toast": {
+				"added_other": "已添加 {{count}} 个批次",
+				"closed": "召回 {{number}} 已关闭",
+				"held_other": "已扣留 {{count}} 个批次",
+				"nothingNew": "没有用这些批次制造新的产品",
+				"opened": "召回 {{number}} 已发起",
+				"reopened": "召回 {{number}} 已重新打开"
+			},
+			"views": {
+				"recall": "召回",
+				"received": "收货方"
+			}
+		},
+		"settings": {
+			"auditAction": "更改了批次设置",
+			"days": "天",
+			"daysInvalid": "请输入 {{min}} 到 {{max}} 之间的整数天数。",
+			"expired": {
+				"block": "不能使用或发货",
+				"hint": "过期库存始终可以移动和盘点。",
+				"label": "库存过期后",
+				"reason": "必须填写原因",
+				"warn": "先显示警告"
+			},
+			"failed": "未保存。请重试。",
+			"loading": "正在加载批次设置",
+			"nearExpiry": {
+				"hint": "到期日期前多少天。",
+				"label": "显示为即将过期"
+			},
+			"numbersDescription": "未输入编号时，新批次和序列号使用下一个编号。每个物料可以有自己的编号规则。",
+			"numbersTitle": "编号",
+			"openingHint": "在期初库存文件中添加批次号和到期日期。",
+			"openingLabel": "已有的库存",
+			"openItems": "打开物料",
+			"openStock": "打开库存",
+			"recallProject": {
+				"hidden": "已设置一个你无权查看的项目。",
+				"hint": "召回会在此项目中创建任务。",
+				"label": "召回所属项目",
+				"none": "无项目"
+			},
+			"rulesDescription": "每个物料可以在其“库存”标签页中设置自己的规则。",
+			"rulesTitle": "到期与召回",
+			"saved": "已保存",
+			"startTitle": "开始使用",
+			"trackHint": "在物料或类别的库存入库之前，将其追踪方式设为按批次或按序列号。",
+			"trackLabel": "选择要追踪的内容"
+		},
+		"tabs": {
+			"lots": "批次",
+			"recalls": "召回",
+			"settings": "设置"
+		},
+		"title": "批次",
+		"trace": {
+			"documentsCut": "还有更多，仅显示前面的部分。",
+			"down": "用于",
+			"downEmpty": "未用于其他批次。",
+			"endsHere": "制造了 {{item}}，该物料没有批次号。追溯到此为止。",
+			"inProgress": "领用了其中一部分。该工单还没有产出入库。",
+			"hiddenOrder": "你无权查看的生产工单",
+			"inStock": "在库 {{quantity}}",
+			"noPartner": "未提供名称",
+			"receipts": "入库",
+			"shipments": "发出",
+			"step_other": "相隔 {{count}} 级",
+			"stoppedDepth": "追溯链很长，仅显示前几级。",
+			"stoppedSize": "追溯链很长，仅显示前面的批次。",
+			"up": "原料来源",
+			"upEmpty": "没有使用带批次号的材料。",
+			"via": {
+				"consumed": "装入",
+				"merge": "合并",
+				"split": "拆分"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "实际",
+			"add": "添加成本",
+			"addDescription": "仅计入此工单。收回的款项请用负数。",
+			"added": "成本已添加",
+			"addError": "无法添加成本。",
+			"addTitle": "添加成本",
+			"amount": "金额",
+			"amountError": "请输入不为零的金额，最多 4 位小数。",
+			"cancel": "取消",
+			"cost": "成本",
+			"costingOff": "“成本核算”模块关闭时，此工单的工时不计成本。",
+			"date": "日期",
+			"dateHint": "留空则为今天。",
+			"difference": "差额",
+			"estimate": "预计",
+			"history": {
+				"added": "添加了一项成本",
+				"removed": "冲销了一项成本"
+			},
+			"incomplete": "预计成本偏低：下达工单时缺少费率或物料成本。",
+			"inCurrency": "所有金额均以 {{currency}} 计。",
+			"inProgress": "仍留在此工单中",
+			"kinds": {
+				"labour": "人工",
+				"machine": "设备",
+				"material": "材料",
+				"other": "其他成本",
+				"overhead": "制造费用"
+			},
+			"machineRan": "设备 {{value}}",
+			"manual": "手动添加",
+			"manualNone": "添加工单无法自动得知的成本，例如外协费用。",
+			"materials": "按材料",
+			"noCost": "暂无成本",
+			"noEstimate": "下达工单时会生成预计成本。",
+			"none": "—",
+			"note": "用途",
+			"notePlaceholder": "供应商电镀加工",
+			"noWork": "暂无工时",
+			"ofEstimate": "预计 {{amount}}",
+			"operations": "按工序",
+			"otherCurrency": "此工单的工时不计成本。费率以 {{rates}} 计，而此工单以 {{currency}} 计，系统不做货币换算。",
+			"partUnpriced": "{{value}} 尚无成本",
+			"perPiece": "每件合格品成本",
+			"planned": "计划 {{value}}",
+			"price": "补充缺失的成本",
+			"priced": "缺失的成本已补充",
+			"priceError": "无法补充缺失的成本。",
+			"projectNote": "工时按工作中心的费率计价。项目成本会按每个人的费率计算同一批工时，因此切勿将两者相加。",
+			"remove": "冲销 {{note}}",
+			"removeConfirm": "冲销",
+			"removed": "成本已冲销",
+			"removeDescription": "{{note}} 将不再计入此工单。",
+			"removeError": "无法冲销此成本。",
+			"removeTitle": "冲销此成本？",
+			"save": "添加成本",
+			"stillUnpriced": "仍缺少部分成本。请先设置费率或物料成本。",
+			"title": "成本",
+			"toStock": "已转入库存",
+			"total": "总计",
+			"totalSoFar": "目前合计",
+			"unpricedItems_other": "已使用 {{items}}，但尚无成本。",
+			"unpricedTime": "{{time}} 的工时尚无成本。",
+			"used": "已用 {{value}}",
+			"variance": "关闭时的差异",
+			"worked": "已作业 {{value}}",
+			"writtenOff": "已核销"
+		},
+		"dashboard": {
+			"allLate": "显示所有逾期工单",
+			"charged": "此期间计入的成本",
+			"chargedByKind": "按类型划分的成本",
+			"chargedNote": "此期间计入生产工单的成本。",
+			"costs": "成本",
+			"currency": "币种",
+			"days": "最近 {{days}} 天",
+			"done": "已完成 {{done}} / {{quantity}}",
+			"draft": "草稿",
+			"dueSoon": "7 天内到期",
+			"emptyDescription": "下达生产工单并报工后，数据会显示在这里。",
+			"emptyTitle": "暂无可显示的内容",
+			"export": "导出 CSV",
+			"exportCut": "文件已在 5,000 行处截断。",
+			"exportError": "无法导出列表。",
+			"finished": "已完工工单",
+			"finishedLate": "逾期",
+			"finishedNote": "按完工当天统计。",
+			"finishedTotal": "总计",
+			"hours": "按工作中心统计的工时",
+			"hoursNote": "仅统计已结束的时间，不含正在运行的计时。",
+			"hoursValue": "{{hours}} 小时",
+			"inProgress": "在制品",
+			"inProgressDetail_other": "分布在 {{count}} 个未结工单中",
+			"late": "逾期",
+			"lateTitle": "逾期工单",
+			"loading": "正在加载仪表板",
+			"machines": "设备",
+			"more": "显示更多",
+			"noCosts": "此期间没有成本。",
+			"noFinished": "此期间没有完工的工单。",
+			"noHours": "此期间没有登记工时。",
+			"noOutput": "此期间没有报告合格品。",
+			"noReason": "无原因",
+			"noScrap": "此期间没有报告报废。",
+			"nothingLate": "没有逾期的工单。",
+			"noWorkCenter": "无工作中心",
+			"onTime": "按时",
+			"open": "未结工单",
+			"output": "合格品",
+			"outputNote": "通过最后一道工序的数量，单位为 {{unit}}。",
+			"people": "人员",
+			"period": "期间",
+			"production": "生产",
+			"running": "进行中",
+			"scrap": "按原因统计的报废",
+			"scrapNote": "所有工序，单位为 {{unit}}。",
+			"toClose": "可关闭",
+			"topOnly": "仅显示最大的 {{top}} 项。",
+			"toStock": "已转入库存",
+			"unit": "单位",
+			"variance": "差异",
+			"weekOf": "{{date}} 当周",
+			"wip": "在制品",
+			"wipEmpty": "没有未结工单留有成本。",
+			"wipMaterial": "材料 {{amount}}",
+			"wipNote": "已计入未结工单、但尚未转入库存的成本。",
+			"wipOther": "其他 {{amount}}",
+			"wipStock": "{{amount}} 已转入库存",
+			"wipTime": "工时 {{amount}}",
+			"writtenOff": "已核销"
+		},
+		"floor": {
+			"close": "关闭",
+			"details": {
+				"after": "前置工序",
+				"allTime": "所有人的工时",
+				"assignee": "负责人",
+				"before": "后续工序",
+				"customer": "客户",
+				"due": "截止日期",
+				"item": "物料",
+				"machineTime": "设备工时",
+				"myTime": "我的工时",
+				"notes": "车间备注",
+				"order": "生产工单",
+				"orderQuantity": "工单数量",
+				"planned": "计划工时"
+			},
+			"due": "{{date}} 截止",
+			"failed": "操作未成功。请重试。",
+			"files": {
+				"item": "物料",
+				"operation": "此工序",
+				"order": "生产工单"
+			},
+			"finish": {
+				"anyway": "仍然完成",
+				"by": "由 {{name}} 完成",
+				"done": "已完成。",
+				"doneNext": "已完成。下一道：{{next}}",
+				"missing": "尚未全部完成",
+				"orderDone": "已完成。这是此工单的最后一道工序。",
+				"over": "此工序已结束。",
+				"overrideReason": "为什么仍要完成？",
+				"reopen": "重新打开",
+				"reportFirst": "先报工",
+				"reportRest": "报 {{quantity}} 合格并完成",
+				"short": "欠数完成",
+				"shortReason": "为什么欠数完成？",
+				"title": "完成"
+			},
+			"gone": {
+				"description": "它已被移除，或你无权查看其工单。",
+				"title": "此工序不存在"
+			},
+			"inspection": {
+				"again": "重新检验",
+				"continue": "继续",
+				"error": "无法开始检验。请重试。",
+				"failed": "不合格",
+				"open": "未完成",
+				"passed": "合格",
+				"start": "开始检验",
+				"view": "查看"
+			},
+			"late": "自 {{date}} 起逾期",
+			"mine": {
+				"assigned": "分配给你的",
+				"nothing": "没有分配给你的工作。请从你的工位领取工作，或扫描流转卡。",
+				"recent": "最近做过的",
+				"running": "正在进行",
+				"toStation": "打开工位队列"
+			},
+			"problem": {
+				"machine": "报告设备故障",
+				"quality": "报告质量问题",
+				"title": "出问题了？"
+			},
+			"problems": {
+				"alreadyReceived": "其中 {{received}} 已经入库。",
+				"assigneeNoAccess": "此人无权查看该工单。",
+				"cancelled": "此工序已取消。",
+				"down": "{{workCenter}} 已停机。",
+				"finished": "此工序已经完成。",
+				"inspectionFailed": "检验 {{name}} 不合格。",
+				"inspectionOpen": "检验 {{name}} 尚未签核。",
+				"instructionOpen": "作业指导书尚未完成。",
+				"machineBusy": "设备正在运行 {{number}} 的 {{operation}}。",
+				"machineBusyElsewhere": "设备正在运行另一道工序。",
+				"maintained": "{{workCenter}} 正在维护中。",
+				"nothingReported": "尚未报工。",
+				"notReleased": "{{number}} 尚未下达。",
+				"noWorkCenter": "此工序没有工作中心，因此没有可计时的设备。",
+				"onHold": "已扣留：{{numbers}}。",
+				"orderFinished": "{{number}} 已完工。",
+				"orderPaused": "{{number}} 已暂停。请先恢复该工单。",
+				"processElsewhere": "{{workCenter}} 不执行此标准工序。",
+				"reasonRequired": "请说明原因：选择原因或填写备注。",
+				"short": "距目标 {{target}} 还差 {{short}}。",
+				"shortReason": "请说明为什么欠数完成。",
+				"stepsFailed": "不合格的步骤：{{steps}}。",
+				"stepsOpen": "未完成的步骤：{{steps}}。",
+				"timersRunning": "有人正在作业。请先暂停作业再移动。",
+				"tooMany": "这样合格品将达到 {{good}}，而计划为 {{target}}。",
+				"unitQuantity": "一个序列号对应一件。请逐件报工。",
+				"unitReported": "{{number}} 已在此处报为合格。",
+				"unitRequired": "请选择此次报工对应的序列号。",
+				"unitScrapped": "{{number}} 已报废。",
+				"unitUnknown": "该序列号不属于此工单。",
+				"waiting": "以下工序须先完成：{{operations}}。"
+			},
+			"progressSpoken": "合格 {{good}} / {{target}}",
+			"readOnly": "你可以查看此工作，但你的角色无法报工。",
+			"refusedHere_other": "此设备上有 {{count}} 项更改被拒绝。请打开离线更改进行处理。",
+			"report": {
+				"all": "全部 {{quantity}}",
+				"done": "{{what}}：已报 {{quantity}}。",
+				"good": "合格",
+				"howMany": "多少？",
+				"note": "备注（可选）",
+				"notHere": "{{code}} 不是此工单的序列号。",
+				"reason": "为什么？",
+				"rework": "返工",
+				"scanUnit": "扫描序列号",
+				"scrap": "报废",
+				"send": "{{what}}：{{quantity}}",
+				"whichUnits": "哪几件？",
+				"why": "发生了什么？"
+			},
+			"reports": {
+				"correction": "更正",
+				"empty": "尚未报工。",
+				"takeBack": "冲销",
+				"takenBack": "已冲销",
+				"takenBackDone": "此次报工已冲销。"
+			},
+			"reworkOperation": "返工",
+			"savedOnDevice": "已保存在此设备上。恢复联网后会自动发送。",
+			"scan": {
+				"failed": "无法查询此代码。请重试。",
+				"label": "扫描流转卡或序列号",
+				"none": "这里没有代码为 {{code}} 的内容。",
+				"which": "是哪一个？"
+			},
+			"setup": {
+				"settings": "参数设置",
+				"tools": "工具"
+			},
+			"shift": {
+				"end": "下班",
+				"ended_other": "已下班。{{count}} 个计时已停止。",
+				"today": "今天：{{time}}"
+			},
+			"someone": "某人",
+			"start": {
+				"labour": "开始作业",
+				"machine": "启动设备",
+				"pause": "暂停{{what}}",
+				"setup": "开始准备"
+			},
+			"station": {
+				"change": "更换工作中心",
+				"choose": "此设备放在哪里？",
+				"down": "停机",
+				"empty": "这里没有排队的工作。",
+				"later": "等待前面的工作",
+				"maintained": "维护中",
+				"next": "下一项",
+				"none": "还没有工作中心。请在“设备维护”中添加。",
+				"now": "当前",
+				"open_other": "{{count}} 项未完成",
+				"remembered": "此设备会记住你的选择，下次将直接打开该队列。"
+			},
+			"steps": {
+				"allUnits": "全部",
+				"atLeast": "至少 {{min}}",
+				"atMost": "最多 {{max}}",
+				"between": "{{min}} 到 {{max}} 之间",
+				"fail": "不合格",
+				"failed": "不合格",
+				"pass": "合格",
+				"photoAdded": "照片已添加",
+				"required": "必填",
+				"save": "保存",
+				"takePhoto": "拍照",
+				"unit": "序列号"
+			},
+			"tabs": {
+				"details": "详情",
+				"files": "文件",
+				"instruction": "指导书",
+				"label": "工序",
+				"material": "材料",
+				"notes": "备注",
+				"reports": "报工记录",
+				"steps": "步骤"
+			},
+			"timers": {
+				"labour": "作业",
+				"machine": "设备",
+				"setup": "准备"
+			},
+			"unit": {
+				"back": "返回车间",
+				"goneDescription": "它不属于任何生产工单，或你无权查看该工单。",
+				"goneTitle": "此单件不存在",
+				"history": "已完成的工作",
+				"next": "下一道：{{operation}}",
+				"noHistory": "尚未对其报工。",
+				"parts": "所含零件",
+				"pieces": "件数",
+				"position": "第 {{position}} 件，共 {{count}} 件",
+				"route": "工艺路线",
+				"scrapped": "已报废",
+				"title": "单件"
+			},
+			"unreachable": "无法连接到服务器。未保存任何内容。",
+			"views": {
+				"label": "车间",
+				"mine": "我的工作",
+				"station": "工位"
+			},
+			"waitingHere_other": "此设备上有 {{count}} 项更改等待恢复联网后发送。",
+			"you": "你"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "归档",
+				"archived": "已归档",
+				"delete": "删除",
+				"deleteDraft": "删除草稿",
+				"duplicate": "创建副本",
+				"duplicated": "已复制为 {{number}}",
+				"edit": "编辑详情",
+				"failed": "操作未成功。请重试。",
+				"newVersion": "新建版本",
+				"print": "打印（PDF）",
+				"printDraft": "打印草稿（PDF）",
+				"publish": "发布",
+				"published": "版本 {{version}} 已投入使用",
+				"restore": "恢复",
+				"restored": "已恢复",
+				"versionMade": "已开始编写版本 {{version}}"
+			},
+			"archiveDialog": {
+				"confirm": "归档",
+				"description": "任何人都不能再开始执行它，它也不再阻止任务和工序的完成。你可以稍后恢复。",
+				"title": "归档 {{name}}？"
+			},
+			"audit": {
+				"archived": "归档了作业指导书",
+				"category": "作业指导书",
+				"created": "创建了作业指导书",
+				"deleted": "删除了作业指导书",
+				"published": "发布了作业指导书",
+				"restored": "恢复了作业指导书",
+				"runOverridden": "在步骤未完成的情况下结束了作业指导书",
+				"target": "作业指导书"
+			},
+			"back": "返回指导书列表",
+			"checks": {
+				"atLeast": "至少 {{min}}",
+				"atMost": "最多 {{max}}",
+				"list": "从列表中选择",
+				"number": "数字",
+				"pass_fail": "合格或不合格",
+				"photo": "照片",
+				"range": "{{min}} 至 {{max}}",
+				"text": "文本"
+			},
+			"chooseVersion": "版本",
+			"clearFilters": "清除筛选",
+			"deleteDescription": "它从未发布过。其步骤和文件会一并删除。",
+			"deleteDraftConfirm": "删除草稿",
+			"deleteDraftDescription": "此草稿中编写的步骤将丢失。已发布的版本会保留。",
+			"deleteDraftTitle": "删除草稿 v{{version}}？",
+			"download": {
+				"draft": "打印草稿（PDF）",
+				"instruction": "打印（PDF）"
+			},
+			"draftVersion": "草稿 v{{version}}",
+			"emptyDescription": "用照片、视频和检查项，一步一步写明工作如何完成。",
+			"emptyTitle": "暂无作业指导书",
+			"fields": {
+				"answer": "回答",
+				"check": "检查项",
+				"max": "最大值",
+				"min": "最小值",
+				"options": "选项",
+				"publishedAt": "发布时间",
+				"version": "版本"
+			},
+			"fileLibrary": {
+				"instruction": "作业指导书",
+				"run": "作业指导书执行记录"
+			},
+			"filterStatus": "状态",
+			"form": {
+				"cancel": "取消",
+				"create": "创建",
+				"createTitle": "新建作业指导书",
+				"description": "接下来添加步骤。发布后其他人才能看到。",
+				"editTitle": "编辑详情",
+				"item": "物料",
+				"itemEmpty": "没有匹配的物料。",
+				"itemHint": "可选。填写后也会显示在该物料的页面上。",
+				"itemNone": "无物料",
+				"itemPlaceholder": "选择物料",
+				"itemSearch": "搜索物料",
+				"name": "名称",
+				"save": "保存",
+				"saveFailed": "无法保存。请重试。",
+				"summary": "简短描述"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "在 {{operation}} 完成了 {{instruction}}，但仍有步骤未完成：{{reason}}",
+				"finishedOnOrder": "在 {{operation}} 完成了 {{instruction}}"
+			},
+			"historyActions": {
+				"archived": "将其归档",
+				"published": "将版本 {{version}} 投入使用",
+				"restored": "将其恢复",
+				"versionCreated": "开始编写版本 {{version}}",
+				"versionDeleted": "删除了草稿版本 {{version}}"
+			},
+			"item": {
+				"title": "作业指导书"
+			},
+			"missingDescription": "它已被删除，或你无权查看。",
+			"missingTitle": "未找到指导书",
+			"more": "显示更多",
+			"new": "新建指导书",
+			"noMatchDescription": "请尝试其他搜索词，或清除筛选条件。",
+			"noMatchTitle": "没有匹配的指导书",
+			"operation": {
+				"again": "再次执行",
+				"doneBy": "由 {{name}} 完成，{{date}}",
+				"inProgress": "进行中，由 {{name}} 开始",
+				"notPublished": "所选指导书目前未投入使用。",
+				"open": "打开指导书",
+				"optional": "可选。",
+				"required": "请先完成指导书，再完成工序。",
+				"resume": "继续",
+				"startFailed": "无法打开指导书。",
+				"title": "作业指导书",
+				"view": "查看回答"
+			},
+			"pdf": {
+				"draft": "草稿",
+				"step": "{{number}}. {{title}}",
+				"title": "作业指导书"
+			},
+			"picker": {
+				"empty": "没有匹配的已发布指导书。",
+				"none": "无指导书",
+				"placeholder": "选择指导书",
+				"search": "搜索指导书"
+			},
+			"player": {
+				"addNote": "添加备注",
+				"answered": "由 {{name}} 回答",
+				"back": "上一步",
+				"close": "关闭",
+				"confirmed": "已确认",
+				"discard": "放弃此次执行",
+				"discardConfirm": "放弃",
+				"discardDescription": "目前已填写的回答和照片都会被删除。",
+				"discarded": "已放弃此次执行",
+				"discardTitle": "放弃此次执行？",
+				"done": "完成，下一步",
+				"fail": "不合格",
+				"finish": "完成",
+				"finished": "指导书已完成",
+				"finishFailed": "无法完成。请重试。",
+				"media": "第 {{number}} 张图片，共 {{count}} 张",
+				"missingDescription": "它已被删除，或你无权查看。",
+				"missingTitle": "未找到执行记录",
+				"newerVersion": "此次执行开始后发布了版本 {{version}}。此次执行仍使用版本 {{current}}。",
+				"next": "下一步",
+				"nextMedia": "下一张图片",
+				"noSteps": "此指导书没有步骤。",
+				"notAnswered": "未回答",
+				"note": "备注",
+				"openSteps_other": "还有 {{count}} 个必做步骤未完成。",
+				"outside": "超出限值",
+				"override": "在步骤未完成的情况下结束",
+				"overrideConfirm": "仍然结束",
+				"overrideDescription": "你的姓名和原因会与此次执行一起保存。",
+				"overrideReason": "原因",
+				"overrideTitle": "在步骤未完成的情况下结束？",
+				"overview": "所有步骤",
+				"pass": "合格",
+				"photoFailed": "无法保存照片。请重试。",
+				"photoOf": "{{title}} 的照片",
+				"previousMedia": "上一张图片",
+				"readOnly": "你可以查看此次执行，但不能更改。",
+				"readyText": "所有必做步骤均已完成。",
+				"replacePhoto": "重新拍照",
+				"required": "需要回答",
+				"requiredConfirm": "需要确认",
+				"review": "检查",
+				"reviewTitle": "完成指导书",
+				"save": "保存",
+				"saveFailed": "回答未保存。请重试。",
+				"saveNote": "保存备注",
+				"step": "第 {{number}} 步，共 {{count}} 步",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "拍照",
+				"title": "作业指导书",
+				"typeNumber": "请输入数字。"
+			},
+			"properties": {
+				"created": "创建时间",
+				"createdBy": "创建人",
+				"draft": "草稿",
+				"inUse": "使用中",
+				"item": "物料",
+				"none": "无",
+				"title": "属性",
+				"updated": "更改时间"
+			},
+			"publishDialog": {
+				"confirm": "发布",
+				"description": "新工作将使用此版本。已开始的工作继续使用原有版本。",
+				"note": "更改内容",
+				"noteHint": "可选。会显示在版本列表中。",
+				"title": "发布版本 {{version}}？"
+			},
+			"run": {
+				"finished": "完成时间",
+				"lot": "批次或序列号",
+				"openOperation": "打开工序",
+				"openTask": "打开任务",
+				"operation": "工序",
+				"overrideReason": "提前结束的原因",
+				"resultTitle": "回答",
+				"started": "开始时间",
+				"task": "任务"
+			},
+			"runs": {
+				"empty": "还没有人执行过。",
+				"finished": "已完成",
+				"more": "仅显示最近的执行记录。",
+				"open": "进行中",
+				"overridden": "结束时仍有步骤未完成",
+				"title": "执行记录",
+				"version": "版本 {{version}}"
+			},
+			"search": "搜索指导书",
+			"status": {
+				"archived": "已归档",
+				"draft": "草稿",
+				"published": "使用中",
+				"replaced": "已被替代"
+			},
+			"statusAll": "使用中和草稿",
+			"stepCount_other": "{{count}} 个步骤",
+			"stepDialog": {
+				"addMedia": "添加文件",
+				"addTitle": "添加步骤",
+				"caption": "{{name}} 的说明文字",
+				"captionPlaceholder": "说明文字",
+				"check": "检查项",
+				"checkLabel": "问题",
+				"checkLabelPlaceholder": "线缆是否紧固？",
+				"checkNone": "无检查项",
+				"chooseMedia": "从此指导书中选择",
+				"content": "操作内容",
+				"contentPlaceholder": "写明要做什么。输入 / 可插入列表等内容。",
+				"description": "每一步只说一件事。图片往往比文字更有用。",
+				"editTitle": "编辑步骤",
+				"max": "最大值",
+				"media": "照片、视频和文件",
+				"min": "最小值",
+				"moveEarlier": "将 {{name}} 前移",
+				"options": "选项",
+				"optionsHint": "每行一个选项，至少两个。",
+				"removeMedia": "移除 {{name}}",
+				"required": "完成前必做",
+				"requiredHint": "没有检查项时，由执行人确认该步骤已完成。",
+				"save": "保存步骤",
+				"saveAndAdd": "保存并再添加一个",
+				"title": "标题",
+				"unit": "单位",
+				"video": "视频链接",
+				"videoHint": "来自 YouTube、Vimeo、Loom 或 Dailymotion 的链接会在步骤中直接播放，其他链接会在新标签页中打开。",
+				"videoInvalid": "请输入以 https:// 开头的完整地址"
+			},
+			"steps": {
+				"actionsFor": "{{title}} 的操作",
+				"add": "添加步骤",
+				"archivedNotice": "此指导书已归档，新工作无法使用。此前下达的工单仍会保留它。",
+				"downAction": "下移",
+				"edit": "编辑 {{title}}",
+				"empty": "暂无步骤。",
+				"emptyEdit": "暂无步骤。请添加第一个步骤。",
+				"limit": "已达到指导书的步骤数上限。",
+				"notPublished": "这是草稿。目前执行的仍是版本 {{version}}。",
+				"notPublishedYet": "这是草稿。发布后其他人才能执行。",
+				"number": "步骤 {{number}}",
+				"oldVersion": "此版本已被替代。当前使用的是版本 {{version}}。",
+				"openFile": "打开 {{name}}",
+				"photoAlt": "{{title}} 的图片",
+				"readRequired": "必须确认",
+				"removeAction": "删除",
+				"removeDescription": "该步骤将从此草稿中删除。文件仍保留在指导书中。",
+				"required": "必做",
+				"title": "步骤",
+				"upAction": "上移",
+				"video": "打开视频",
+				"videoTitle": "{{title}} 的视频"
+			},
+			"tabs": {
+				"files": "文件",
+				"history": "历史记录",
+				"steps": "步骤",
+				"use": "使用位置",
+				"versions": "版本"
+			},
+			"task": {
+				"add": "添加指导书",
+				"cancel": "取消",
+				"change": "更换指导书",
+				"dialogDescription": "执行人可在任务中按步骤操作。",
+				"dialogTitle": "此任务的作业指导书",
+				"label": "作业指导书",
+				"loadError": "无法加载",
+				"removed": "指导书已移除",
+				"required": "必须先完成指导书，才能完成任务",
+				"requiredShort": "必做",
+				"save": "保存",
+				"saved": "指导书已添加"
+			},
+			"use": {
+				"methodVersion": "制造方法 v{{version}}",
+				"none": "尚未在任何地方使用。请在物料制造方法的工序或任务中选择它。"
+			},
+			"versions": {
+				"change": {
+					"added": "新增",
+					"changed": "已更改",
+					"moved": "已移动",
+					"removed": "已移除"
+				},
+				"changedOn": "更改于 {{date}}",
+				"compareTitle": "更改内容",
+				"fields": {
+					"check": "检查项",
+					"content": "文本",
+					"media": "文件",
+					"required": "必做",
+					"title": "标题",
+					"video": "视频链接"
+				},
+				"from": "从",
+				"noChanges": "这两个版本的步骤相同。",
+				"open": "显示版本 {{version}}",
+				"place": "原步骤 {{from}} 现为步骤 {{to}}",
+				"publishedBy": "由 {{name}} 发布，{{date}}",
+				"publishedOn": "发布于 {{date}}",
+				"startFrom": "基于此版本新建版本",
+				"title": "版本",
+				"to": "到"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "版本 {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "作业指导书发布和执行完成",
+				"label": "作业指导书"
+			}
+		},
+		"materials": {
+			"actionsFor": "{{name}} 的操作",
+			"automatic": "自动扣减",
+			"available": "可用 {{quantity}}",
+			"demand": {
+				"due": "{{date}} 截止",
+				"list": "需要 {{quantity}}",
+				"more_other": "还有 {{count}} 个工单也需要它。",
+				"title": "生产工单需求"
+			},
+			"each": "每件 {{quantity}}",
+			"edit": "更改",
+			"empty": "此工单不使用任何材料。请添加所需材料，或从物料的制造方法中复制。",
+			"failed": "操作未成功。请重试。",
+			"form": {
+				"add": "添加",
+				"addTitle": "添加材料",
+				"automatic": "自动扣减",
+				"automaticHint": "完工产品入库时自动从库存中扣减。",
+				"bin": "取料库位",
+				"description": "仅更改此工单。",
+				"editTitle": "更改材料",
+				"item": "物料",
+				"loss": "预计损耗",
+				"lossHint": "在产品所需用量之外额外增加。",
+				"noOperation": "任意工序",
+				"note": "备注",
+				"operation": "使用工序",
+				"quantityPer": "每件用量",
+				"save": "保存"
+			},
+			"issue": "领料",
+			"issuedOf": "已领 {{issued}} / {{required}}",
+			"lossOf": "损耗 {{percent}}%",
+			"lotsOnOrder": "此工单上的批次和序列号",
+			"more": "更多材料操作",
+			"move": {
+				"all": "全部",
+				"anyBin": "任意所在库位",
+				"countOnly": "库存应用已关闭，因此只更改此工单的数字。",
+				"firstBin": "优先 {{bin}}",
+				"fromOf": "{{name}} 的取料库位",
+				"issued": "已通过 {{number}} 领料",
+				"issueDescription": "从库存中取出此工单所需的材料。",
+				"issueTitle": "为 {{number}} 领料",
+				"needed": "还需 {{quantity}}，共需 {{required}}",
+				"none": "清空",
+				"nothingToIssue": "此工单所需材料均已领用，或需要扫描其标签。",
+				"nothingToReturn": "此工单上没有材料。",
+				"onOrder": "工单上有 {{quantity}}",
+				"quantityOf": "{{name}} 的数量",
+				"returnDescription": "将未使用的材料退回库存。",
+				"returned": "已通过 {{number}} 退料",
+				"returnTitle": "从 {{number}} 退料",
+				"toOf": "{{name}} 的存放库位",
+				"whereItWas": "原库位"
+			},
+			"moves": {
+				"issued": "已领料",
+				"lines_other": "{{count}} 行",
+				"returned": "已退料",
+				"showAll": "显示全部 {{count}} 条",
+				"takeBack": "冲销",
+				"takeBackDescription": "撤销它对库存和此工单的影响。它仍保留在列表中，并标记为已冲销。",
+				"takeBackOne": "冲销 {{number}}",
+				"takeBackTitle": "冲销 {{number}}？",
+				"takenBack": "已冲销",
+				"takenBackToast": "{{number}} 已冲销"
+			},
+			"picking": {
+				"action": "生成拣料单",
+				"description": "列出需要从库存送到产线的此工单材料。拣料完成之前，不会移动任何库存。",
+				"done": "已拣料",
+				"lists": "拣料单",
+				"made": "拣料单 {{number}} 已就绪",
+				"open": "未完成",
+				"short": "库存不足：{{items}}",
+				"submit": "生成拣料单",
+				"title": "拣料单",
+				"to": "送至",
+				"workCenter": "工作中心自己的库位"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}：工单上此批次或序列号只有 {{issued}}。",
+				"overIssue": "{{item}}：这样领料总量将达到 {{total}}，而工单只需要 {{required}}。",
+				"returnAboveIssued": "{{item}}：工单上只有 {{issued}}。",
+				"scanRequired": "{{item}}：请扫描其标签以领料。",
+				"short": "{{item}}：需要 {{needed}}，此站点可用 {{free}}。",
+				"siteMissing": "请先选择站点。材料从该站点领取，完工产品也存入该站点。",
+				"shortHidden": "{{item}}：需要 {{needed}}，此站点的可用数量不足。"
+			},
+			"remove": "移除",
+			"removeDescription": "此工单将不再需要它。物料的制造方法保持不变。",
+			"removeTitle": "从此工单中移除 {{name}}？",
+			"return": "退料",
+			"returnMaterial": "退料",
+			"scan": {
+				"action": "扫描",
+				"cancel": "取消",
+				"description": "扫描标签，为 {{number}} 领料。",
+				"done": "已领用 {{item}}，数量 {{quantity}}",
+				"from": "取自 {{bin}}",
+				"hint": "批次、序列号或物料标签。",
+				"label": "扫描材料",
+				"needsLot": "{{item}} 按批次或序列号追踪。请扫描相应标签。",
+				"nothing": "已无其他需求。",
+				"notOnOrder": "{{code}} 不是此工单的材料。",
+				"quantity": "数量",
+				"scanIt": "扫描其标签",
+				"take": "领用 {{quantity}}",
+				"title": "扫描领料",
+				"waiting": "仍需领用",
+				"which": "是哪一个？"
+			},
+			"short": "缺料：可用 {{quantity}}",
+			"title": "材料"
+		},
+		"noAccess": {
+			"description": "你的角色无法查看生产工单。请联系工作区管理员获取权限。",
+			"title": "无权访问生产"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "取消工单",
+				"close": "关闭工单",
+				"complete": "完工",
+				"copyMethod": "复制当前制造方法",
+				"delete": "删除草稿",
+				"duplicate": "创建副本",
+				"edit": "编辑",
+				"pause": "暂停",
+				"release": "下达",
+				"reopen": "重新打开",
+				"resume": "恢复"
+			},
+			"allowance": "另加报废余量 {{quantity}}",
+			"audit": {
+				"category": "生产工单",
+				"created": "创建了生产工单",
+				"deleted": "删除了生产工单",
+				"statusChanged": "更改了生产工单的状态"
+			},
+			"back": "生产工单",
+			"bulk": {
+				"all_other": "全部 {{count}} 个草稿",
+				"anyway_other": "仍然下达 {{count}} 个",
+				"description": "每个工单会单独检查。无法下达的工单仍为草稿。",
+				"empty": "没有可下达的草稿。",
+				"open": "下达草稿",
+				"released_other": "已下达 {{count}} 个生产工单",
+				"submit_other": "下达 {{count}} 个工单",
+				"title": "下达生产工单"
+			},
+			"cancel": {
+				"description": "相关工作将停止，且不能重新开始。已制造和已使用的内容会保留在历史记录中。",
+				"keep": "保留工单",
+				"reason": "原因",
+				"title": "取消 {{number}}？"
+			},
+			"close": {
+				"description": "关闭后不可更改。此工单将不能再添加工时、材料或产量。",
+				"title": "关闭 {{number}}？"
+			},
+			"complete": {
+				"description": "目前已完成 {{done}} / {{quantity}}。",
+				"overrideHint": "有一份必做的指导书尚未完成。填写原因后仍可将工单完工。",
+				"overrideReason": "未完成指导书仍继续的原因",
+				"quantity": "本次增加的合格品数量",
+				"quantityHint": "如已全部报工，请留空。",
+				"shortReason": "数量少于工单的原因",
+				"title": "将 {{number}} 完工"
+			},
+			"create": {
+				"childTitle": "为 {{number}} 制造零件",
+				"chooseProject": "选择项目",
+				"description": "工单会复制物料的制造方法。下达之前你可以修改。",
+				"everyDays": "截止日期间隔天数",
+				"firstDue": "首个截止日期",
+				"leadDays": "截止前多少天开始",
+				"more": "更多详情",
+				"projectHint": "工单会在该项目中创建一个任务。能看到该项目的人就能看到工单。",
+				"series": "拆分为多个工单",
+				"seriesEven_other": "{{count}} 个数量相同的工单",
+				"seriesUneven_other": "{{count}} 个工单，最后一个制造 {{last}}。",
+				"siteHint": "下达工单时必填。材料从该站点领取，完工产品也存入该站点。",
+				"size": "每个工单的数量",
+				"submit": "创建生产工单",
+				"submitSeries_other": "创建 {{count}} 个工单",
+				"taskDescription": "任务 {{key}} 将成为此工单的卡片，并随工单一起推进。",
+				"title": "新建生产工单",
+				"tooMany": "这会超过 {{max}} 个工单。请增大每个工单的数量。",
+				"total": "总数量"
+			},
+			"createdBy": "由 {{name}} 于 {{date}} 创建",
+			"delete": {
+				"description": "草稿可以永久删除。尚未用它制造任何产品。",
+				"task": "同时将任务 {{key}} 移到回收站",
+				"title": "删除 {{number}}？"
+			},
+			"details": "详情",
+			"due": "{{date}} 截止",
+			"duplicate": {
+				"description": "按物料当前的工序和材料新建一个草稿。",
+				"title": "创建 {{number}} 的副本"
+			},
+			"edit": {
+				"noSite": "无站点",
+				"submit": "保存",
+				"title": "编辑 {{number}}",
+				"usualBin": "物料的常用库位"
+			},
+			"failed": "操作未成功。请重试。",
+			"fields": {
+				"allowance": "报废余量",
+				"bin": "完工产品存入",
+				"created": "创建时间",
+				"customer": "客户",
+				"dueDate": "截止日期",
+				"item": "物料",
+				"madeFor": "用于",
+				"method": "制造方法",
+				"notes": "备注",
+				"now": "当前工序",
+				"number": "编号",
+				"priority": "优先级",
+				"progress": "进度",
+				"project": "项目",
+				"quantity": "数量",
+				"received": "已入库",
+				"reference": "参考号",
+				"revision": "修订版",
+				"site": "站点",
+				"startDate": "开始日期",
+				"started": "实际开始",
+				"status": "状态",
+				"task": "任务",
+				"workCenter": "工作中心"
+			},
+			"history": {
+				"materialAdded": "添加了材料 {{item}}",
+				"materialBackflushed": "通过 {{document}} 自动扣减了材料",
+				"materialIssued": "通过 {{document}} 领了料",
+				"materialRemoved": "移除了材料 {{item}}",
+				"materialReturned": "通过 {{document}} 退了料",
+				"materialUpdated": "更改了材料 {{item}}",
+				"methodCopied": "复制了制造方法的版本 {{version}}",
+				"operationAdded": "添加了工序 {{operation}}",
+				"operationChanged": "更改了工序 {{operation}}",
+				"operationFinished": "完成了 {{operation}}",
+				"operationMoved": "将 {{operation}} 移到了其他工作中心",
+				"operationMovedTo": "将 {{operation}} 移到了 {{workCenter}}",
+				"operationRemoved": "移除了工序 {{operation}}",
+				"operationReopened": "重新打开了 {{operation}}",
+				"operationsSorted": "更改了工序的顺序",
+				"outputReceived": "通过 {{document}} 将完工产品入库",
+				"pickingList": "生成了拣料单 {{document}}",
+				"sentBack_other": "将 {{operation}} 的 {{quantity}} 件退回返工",
+				"takenBack": "冲销了 {{document}}"
+			},
+			"itemPicker": {
+				"none": "未找到物料",
+				"placeholder": "选择物料",
+				"search": "编号或名称"
+			},
+			"itemSection": {
+				"all_other": "显示全部 {{count}} 个生产工单",
+				"empty": "尚未制造过。",
+				"title": "生产工单"
+			},
+			"late": "已逾期，{{date}} 截止",
+			"list": {
+				"anyProject": "任意项目",
+				"anySite": "任意站点",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"emptyDescription": "生产工单说明制造什么、制造多少以及何时完成。其工序、材料和卡片来自物料。",
+				"emptyTitle": "暂无生产工单",
+				"late": "逾期",
+				"more": "显示更多",
+				"noMatchDescription": "请尝试其他搜索词，或清除筛选条件。",
+				"noMatchTitle": "没有匹配的生产工单",
+				"open": "未结",
+				"search": "编号、物料、客户或参考号",
+				"sort": "排序方式",
+				"sortDue": "截止日期",
+				"sortItem": "物料",
+				"sortNewest": "最新优先",
+				"sortNumber": "编号",
+				"sortPriority": "优先级"
+			},
+			"methodVersion": "版本 {{version}}",
+			"moved": "此工单现在的状态为“{{status}}”。请核对后重试。",
+			"new": "新建生产工单",
+			"newMethod": {
+				"description": "此工单仍使用创建时的制造方法。当前版本为 {{version}}。",
+				"title": "此物料有更新的制造方法"
+			},
+			"notFoundDescription": "它已被删除，或你无权访问其项目。",
+			"notFoundTitle": "未找到生产工单",
+			"operation": {
+				"checklist": "检查清单",
+				"runMinutes": "每件分钟数",
+				"setupMinutes": "准备（分钟）",
+				"workInstruction": "作业指导书"
+			},
+			"operationForm": {
+				"added": "工序已添加",
+				"addParameter": "添加参数",
+				"addStep": "添加步骤",
+				"addTitle": "添加工序",
+				"addTool": "添加工具",
+				"afterHint": "所选工序完成后开始。",
+				"afterLast": "在上一道工序之后开始。",
+				"afterNone": "可以立即开始。",
+				"choices": "每行一个选项",
+				"description": "仅更改此工单，不影响物料通常的制造方式。",
+				"editTitle": "编辑工序",
+				"instructionRequired": "必须先完成，才能完成工序",
+				"max": "最大",
+				"min": "最小",
+				"more": "步骤、参数和工具",
+				"parameterInvalid": "每个参数都需要名称和值。",
+				"removeRow": "移除",
+				"saved": "工序已保存",
+				"setting": "参数",
+				"stepInvalid": "请检查步骤：每个步骤都需要文字，列表至少需要两个选项。",
+				"stepKind": "回答"
+			},
+			"operations": {
+				"actionsFor": "{{name}} 的操作",
+				"add": "添加工序",
+				"after": "前置工序",
+				"down": "下移",
+				"edit": "编辑",
+				"empty": "暂无工序。请添加物料的制造步骤。",
+				"instructionVersion": "{{name}}，版本 {{version}}",
+				"openFloor": "在车间中打开",
+				"parameters": "参数",
+				"planned": "计划工时",
+				"remove": "移除",
+				"removeDescription": "该工序将从此工单中移除。物料自身的制造方法保持不变。",
+				"required": "必做",
+				"rework": "返工",
+				"shortReason": "欠数完成的原因",
+				"steps": "步骤",
+				"title": "工序",
+				"tools": "工具",
+				"up": "上移"
+			},
+			"parts": {
+				"make": "制造",
+				"missing": "需要 {{required}}，缺少 {{missing}}",
+				"title": "自制零件"
+			},
+			"picker": {
+				"error": "无法加载生产工单。",
+				"loading": "正在加载生产工单…",
+				"none": "未找到生产工单",
+				"placeholder": "选择生产工单",
+				"search": "编号或物料"
+			},
+			"priority": {
+				"high": "高",
+				"low": "低",
+				"normal": "普通",
+				"urgent": "紧急"
+			},
+			"problems": {
+				"childOrdersOpen": "为此工单制造零件的工单尚未结束。",
+				"completeShort": "仅完成 {{completed}} / {{quantity}}。",
+				"costWrittenOff": "此工单已发生的成本将被核销。",
+				"instructionNotChosen": "{{operation}} 需要作业指导书，但尚未选择。",
+				"instructionNotFinished": "必做的指导书 {{name}} 尚未完成。",
+				"instructionNotPublished": "{{operation}} 的作业指导书 {{instruction}} 尚未发布。",
+				"itemNotInUse": "{{item}} 已停用。",
+				"itemNotReleased": "{{item}} 尚未发布。",
+				"materialStillOut": "此工单领用的材料尚未用完或退回。",
+				"nothingCompleted": "尚未报告合格品。",
+				"operationsRunning": "仍有人在此工单上作业。他们的计时将停止。",
+				"outputAlreadyReceived": "{{quantity}} 件完工产品已经入库。",
+				"outputNotReceived": "{{quantity}} 件完工产品尚未入库。",
+				"overCompletion": "合格品 {{good}} 件，超过工单数量 {{target}}。",
+				"recordMissing": "生产记录尚未准备。",
+				"recordNotConfirmed": "生产记录尚未确认。",
+				"recordOutOfDate": "生产记录在确认后发生了变化。",
+				"workCenterInactive": "执行 {{operation}} 的 {{workCenter}} 已停用。"
+			},
+			"rules": {
+				"cancelled": "生产工单被取消",
+				"completed": "生产工单完工",
+				"released": "生产工单下达"
+			},
+			"sendBack": {
+				"action": "退回返工",
+				"defaultName": "返工：{{name}}",
+				"description": "会为返工添加一道新工序。返工完成后，这些产品会计入此处。",
+				"done": "已将 {{quantity}} 退回返工",
+				"name": "返工名称",
+				"noReason": "无原因",
+				"note": "备注",
+				"reason": "原因",
+				"submit": "退回",
+				"title": "从 {{name}} 退回返工",
+				"upTo": "最多 {{quantity}}，即尚未报为合格或报废的数量"
+			},
+			"someone": "某人",
+			"taskPanel": {
+				"add": "设为生产工单",
+				"title": "生产工单"
+			},
+			"toast": {
+				"cancelled": "{{number}} 已取消",
+				"closed": "{{number}} 已关闭",
+				"completed": "{{number}} 已完工",
+				"created": "生产工单 {{number}} 已创建",
+				"deleted": "{{number}} 已删除",
+				"methodCopied": "当前制造方法已复制",
+				"paused": "{{number}} 已暂停",
+				"released": "{{number}} 已下达",
+				"reopened": "{{number}} 已重新打开",
+				"resumed": "{{number}} 已恢复",
+				"saved": "生产工单已保存",
+				"seriesCreated_other": "已创建 {{count}} 个生产工单"
+			},
+			"traveler": {
+				"limits": "限值",
+				"operation": "{{number}}. {{name}}",
+				"print": "打印流转卡",
+				"result": "结果",
+				"scan": "扫描以打开 {{number}}. {{name}}",
+				"setting": "工具和参数",
+				"step": "步骤",
+				"title": "流转卡",
+				"unit": "单位",
+				"usedAt": "使用工序",
+				"value": "值"
+			},
+			"views": {
+				"files": "文件",
+				"history": "历史记录",
+				"record": "生产记录"
+			},
+			"webhookFamily": {
+				"description": "生产工单的创建、下达、完工、关闭或取消，以及其工序上的作业",
+				"label": "生产工单"
+			}
+		},
+		"output": {
+			"atSite": "站点：{{site}}",
+			"batches": "批次",
+			"changeBatch": "更改批次",
+			"chosen_other": "已选择 {{count}} 件",
+			"empty": "尚无完工产品。最后一道工序报告的合格品会显示在这里。",
+			"intoBatch": "归入批次 {{number}}",
+			"intoNewBatch": "归入新批次",
+			"ownBatch": "使用工单的批次",
+			"problems": {
+				"moreThanCompleted": "已完工但未入库的只有 {{waiting}}。请先报告合格品。",
+				"serialWholeUnits": "带序列号的物料必须按整件制造。",
+				"tooManySerials": "一个工单最多制造 {{max}} 件带序列号的产品。请拆分为多个工单。",
+				"trackedMaterialMissing": "{{item}}：这些产品使用的 {{missing}} 尚无批次或序列号。请领料登记，以保持可追溯。"
+			},
+			"putIn": "存入库位",
+			"quantity": "数量",
+			"receive": "入库",
+			"receiveCountOnly": "库存应用已关闭，因此只更改此工单的数字。",
+			"received": "已入库",
+			"receiveDescription": "将完工产品存入库存。",
+			"receivedOf": "已入库 {{received}} / {{quantity}}",
+			"receivedToast": "已入库 {{quantity}}",
+			"receiveTitle": "{{number}} 完工入库",
+			"serials": "序列号",
+			"showAll": "显示全部 {{count}} 个",
+			"title": "完工产品",
+			"unit": {
+				"finished": "已完工",
+				"received": "在库",
+				"scrapped": "已报废"
+			},
+			"usualPlace": "常用库位",
+			"waiting": "{{quantity}} 已完工但未入库",
+			"whichUnits": "序列号"
+		},
+		"pages": {
+			"floor": "车间"
+		},
+		"queue": {
+			"actions": "安排 {{name}}",
+			"anyone": "任何人",
+			"assign": "分配给",
+			"auto": "恢复自动排序",
+			"byCenter": "工作中心",
+			"byStatus": "状态",
+			"clear": "清除筛选",
+			"cut": "仅显示前 {{shown}} 道工序，共 {{total}} 道。缩小范围可查看其余工序。",
+			"down": "下移",
+			"drag": "移动 {{name}}",
+			"empty": {
+				"description": "已下达生产工单的工序会在这里等待，直到完成。",
+				"title": "队列为空"
+			},
+			"emptyColumn": "无排队工序",
+			"groupBy": "分列方式",
+			"label": "队列",
+			"me": "{{name}}（我）",
+			"mine": "分配给我的",
+			"moveFailed": "无法移动卡片。请重试。",
+			"moveTo": "移到工作中心",
+			"nobody": "无人",
+			"noMatch": {
+				"description": "没有符合这些筛选条件的未完成工序。",
+				"title": "没有匹配项"
+			},
+			"noWorkCenter": "无工作中心",
+			"openOrder": "打开 {{number}}",
+			"planned": "计划工时",
+			"said": {
+				"cancelled": "{{name}} 留在原处。",
+				"dropped": "{{name}} 已放入 {{column}}，第 {{position}} 位。",
+				"help": "按空格键拿起卡片，用方向键移动，再按空格键放下，按 Esc 键取消。",
+				"nowhere": "{{name}} 不在任何列上方。",
+				"over": "{{name}} 位于 {{column}} 上方，第 {{position}} 位。",
+				"picked": "已拿起 {{name}}。"
+			},
+			"search": "查找工序、工单或物料",
+			"toTop": "移到最前",
+			"up": "上移"
+		},
+		"records": {
+			"cancel": "取消",
+			"changed_other": "自版本 {{version}} 以来有 {{count}} 处更改。",
+			"changesSince": "与版本 {{version}} 相比的更改",
+			"checked": "检查人",
+			"close": "关闭",
+			"confirm": "确认",
+			"confirmDescription": "你的姓名和时间会随记录保存。之后的更改需要新版本。",
+			"confirmed": "记录已确认",
+			"confirmedBy": "确认人",
+			"confirmedLine": "由 {{name}} 确认，{{date}}",
+			"confirmTitle": "确认版本 {{version}}？",
+			"correct": "更正记录",
+			"correctDescription": "已确认的版本仍保留在列表中。新版本需要重新确认。",
+			"correctionReason": "更正原因",
+			"correctTitle": "更正已确认的记录",
+			"description": "一份固定副本，说明制造了什么、由谁制造、用什么制造。不包含成本。",
+			"fields": {
+				"answer": "回答",
+				"completed": "完成数量",
+				"completedAt": "完工时间",
+				"customer": "客户",
+				"document": "单据",
+				"expiresOn": "到期日期",
+				"finishedAt": "完成时间",
+				"finishedBy": "完成人",
+				"good": "合格",
+				"hours": "工时",
+				"inspection": "检验",
+				"instruction": "指导书",
+				"item": "物料",
+				"kind": "类型",
+				"labourSeconds": "人工工时",
+				"lot": "批次或序列号",
+				"machineSeconds": "设备工时",
+				"operation": "工序",
+				"outcome": "结果",
+				"overrideReason": "跳过原因",
+				"person": "人员",
+				"quantity": "数量",
+				"reason": "原因",
+				"received": "已入库",
+				"reference": "参考号",
+				"result": "结果",
+				"reworked": "返工",
+				"scrapAllowance": "报废余量",
+				"scrapped": "报废",
+				"setupSeconds": "准备工时",
+				"shortReason": "数量不足的原因",
+				"startedAt": "开始时间",
+				"status": "状态",
+				"step": "步骤",
+				"target": "计划数量",
+				"unit": "单位",
+				"version": "版本",
+				"when": "时间",
+				"workCenter": "工作中心"
+			},
+			"from": "之前",
+			"hideChanges": "隐藏更改",
+			"history": {
+				"confirmed": "确认了生产记录的版本 {{version}}",
+				"reviewed": "审核了生产记录的版本 {{version}}",
+				"saved": "保存了生产记录的版本 {{version}}"
+			},
+			"kinds": {
+				"labour": "人工",
+				"machine": "设备",
+				"setup": "准备"
+			},
+			"moreChanges_other": "还有 {{count}} 处",
+			"noneYet": "尚未保存任何内容。",
+			"nothing": "无",
+			"notYet": "工单完工后才能保存生产记录。",
+			"older": "旧版本",
+			"open": "打开",
+			"openVersion": "打开版本 {{version}}",
+			"operationStatus": {
+				"cancelled": "已取消",
+				"done": "已完成",
+				"in_progress": "进行中",
+				"paused": "已暂停",
+				"ready": "就绪",
+				"waiting": "等待中"
+			},
+			"pdf": "PDF",
+			"pdfError": "无法生成 PDF。",
+			"pdfVersion": "将版本 {{version}} 下载为 PDF",
+			"removedPerson": "已移除的用户",
+			"review": "标记为已审核",
+			"reviewed": "记录已审核",
+			"reviewedBy": "审核人",
+			"reviewedLine": "由 {{name}} 审核，{{date}}",
+			"save": "保存记录",
+			"saved": "版本 {{version}} 已保存",
+			"savedBy": "保存人",
+			"savedLine": "由 {{name}} 保存，{{date}}",
+			"saveError": "无法保存记录。",
+			"saveNew": "保存新版本",
+			"sections": {
+				"inspection": "检验",
+				"instruction": "作业指导书",
+				"material": "所用材料",
+				"operation": "工序",
+				"order": "工单",
+				"output": "完工入库",
+				"report": "报工数量",
+				"step": "步骤",
+				"time": "作业工时"
+			},
+			"showChanges": "显示更改",
+			"signError": "无法签署记录。",
+			"status": {
+				"confirmed": "已确认",
+				"draft": "待审核",
+				"reviewed": "已审核",
+				"superseded": "已被替代"
+			},
+			"title": "生产记录",
+			"to": "现在",
+			"values": {
+				"done": "已完成",
+				"failed": "不合格",
+				"file": "已添加文件",
+				"finished": "已完成",
+				"no": "否",
+				"notAnswered": "未回答",
+				"notFinished": "未完成",
+				"passed": "合格",
+				"yes": "是"
+			},
+			"version": "版本 {{version}}"
+		},
+		"settings": {
+			"addReason": "添加原因",
+			"askEachTime": "每次询问",
+			"audit": {
+				"category": "生产",
+				"changed": "更改了生产设置"
+			},
+			"autoFinish": "自动完成工序",
+			"autoFinishHint": "当其全部数量都已报工时。",
+			"columnsDescription": "工单推进时，其任务会移到此列。移动任务不会更改工单。",
+			"columnsProject": "项目",
+			"columnsTitle": "任务移到哪一列",
+			"defaultProject": "项目",
+			"defaultProjectHint": "新工单的任务创建在哪里。",
+			"defaultSite": "站点",
+			"defaultSiteHint": "材料从哪里领取，完工产品存到哪里。",
+			"deleteNamed": "删除 {{name}}",
+			"finishShort": "以少于计划的数量完成",
+			"finishShortHint": "欠数完成时需要填写原因。",
+			"floorDescription": "员工在工序上可以做什么。",
+			"floorTitle": "车间",
+			"gate": {
+				"block": "不允许",
+				"warn": "警告后允许"
+			},
+			"limitsDescription": "超出多少之后会被阻止。",
+			"limitsTitle": "超出计划",
+			"loading": "正在加载设置",
+			"newOrdersDescription": "新工单的默认值。可在每个工单上更改。",
+			"newOrdersTitle": "新生产工单",
+			"noReasons": "暂无原因",
+			"overCompletion": "超出工单数量的产量",
+			"overCompletionHint": "0% 表示不能超过工单数量。",
+			"overCompletionWithin": "在该限度内",
+			"overIssue": "超出计划数量的材料",
+			"overIssueHint": "0% 表示不能超过计划数量。",
+			"overIssueWithin": "在该限度内",
+			"percentInvalid": "请输入 0 到 100 之间的百分比。",
+			"reasonActive": "{{name}} 可供选择",
+			"reasonKind": {
+				"rework": "返工",
+				"scrap": "报废"
+			},
+			"reasonKindLabel": "用于",
+			"reasonName": "原因",
+			"reasonPlaceholder": "例如：尺寸错误",
+			"reasonsDescription": "产品报废或退回返工的原因。已使用过的原因可以停用，但不能删除。",
+			"reasonsTitle": "原因",
+			"requireRecordReview": "关闭前必须确认生产记录",
+			"requireRecordReviewHint": "由专人检查制造和使用的内容，并签署记录。",
+			"requireTrackedScan": "批次和序列号必须扫描",
+			"requireTrackedScanHint": "仅从列表中选择是不够的。",
+			"saved": "已保存",
+			"startEarly": "在前一道工序完成之前开始",
+			"startEarlyHint": "适用于先后相接的工序。",
+			"staysPut": "留在原处",
+			"usualColumn": "默认：{{name}}",
+			"within": {
+				"silent": "允许且不警告",
+				"warn": "先警告"
+			}
+		},
+		"status": {
+			"cancelled": "已取消",
+			"closed": "已关闭",
+			"completed": "已完工",
+			"draft": "草稿",
+			"in_progress": "进行中",
+			"operation": {
+				"cancelled": "已取消",
+				"done": "已完成",
+				"in_progress": "进行中",
+				"paused": "已暂停",
+				"ready": "就绪",
+				"waiting": "等待中"
+			},
+			"paused": "已暂停",
+			"progress": "{{good}} / {{target}} {{unit}}",
+			"progressLabel": "已完成 {{good}} / {{target}} {{unit}}，报废 {{scrapped}}",
+			"released": "已下达",
+			"scrapped": "报废 {{scrapped}}"
+		},
+		"tabs": {
+			"dashboard": "仪表板",
+			"instructions": "指导书",
+			"orders": "生产工单",
+			"queue": "队列",
+			"settings": "设置"
+		},
+		"title": "生产"
 	}
 }

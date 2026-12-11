@@ -17,10 +17,15 @@ import {
   ITEMS_PAGE_ROUTES,
   useItemsSections,
 } from "@/components/items/item-sections";
+import { useLotsSections } from "@/components/lots/lots-sections";
 import {
   MAINTENANCE_PAGE_ROUTES,
   useMaintenanceSections,
 } from "@/components/maintenance/maintenance-sections";
+import {
+  PRODUCTION_PAGE_ROUTES,
+  useProductionSections,
+} from "@/components/production/production-sections";
 import { usePurchasingSections } from "@/components/purchasing/purchasing-sections";
 import { useQualitySections } from "@/components/quality/quality-sections";
 import { useSharedDeviceMode } from "@/lib/shared-device";
@@ -61,6 +66,10 @@ export function ModulePanel({
       )}
       {module === "purchasing" && (
         <PurchasingSections workspaceId={workspaceId} />
+      )}
+      {module === "lots" && <LotsSections workspaceId={workspaceId} />}
+      {module === "production" && (
+        <ProductionSections workspaceId={workspaceId} />
       )}
       <PanelSection>
         <PanelHint>{t(APP_DESCRIPTION_KEYS[module])}</PanelHint>
@@ -336,5 +345,73 @@ function PurchasingSections({ workspaceId }: { workspaceId: string }) {
         })
       }
     />
+  );
+}
+
+function LotsSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = useLotsSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/lots`,
+    sections,
+    { lot: "lots", recalls: "recalls" },
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/lots",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
+  );
+}
+
+function ProductionSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const { sections, pages, isLoading } = useProductionSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/production`,
+    sections,
+    { orders: "orders", instructions: "instructions" },
+  );
+  if (isLoading || (sections.length === 0 && pages.length === 0)) return null;
+  return (
+    <PanelSection>
+      {sections.map((section) => (
+        <PanelLink
+          key={section.key}
+          label={section.label}
+          icon={section.icon}
+          active={section.key === active}
+          onSelect={() =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/production",
+              params: { workspaceId },
+              search: { tab: section.key },
+            })
+          }
+        />
+      ))}
+      {pages.map((page) => {
+        const to = PRODUCTION_PAGE_ROUTES[page.key];
+        const home = to.replace("$workspaceId", workspaceId);
+        return (
+          <PanelLink
+            key={page.key}
+            label={page.label}
+            icon={page.icon}
+            active={pathname === home || pathname.startsWith(`${home}/`)}
+            onSelect={() => void navigate({ to, params: { workspaceId } })}
+          />
+        );
+      })}
+    </PanelSection>
   );
 }

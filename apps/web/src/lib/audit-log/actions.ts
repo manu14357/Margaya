@@ -239,6 +239,21 @@ export const AUDIT_ACTION_KEYS = {
   "inventory.document_voided": "inventory:documents.audit.voided",
   "inventory.document_corrected": "inventory:documents.audit.corrected",
   "inventory.settings_changed": "inventory:documents.audit.settingsChanged",
+  "lot.status_changed": "lots:list.audit.statusChanged",
+  "lot.recall_opened": "lots:recalls.audit.opened",
+  "lot.recall_closed": "lots:recalls.audit.closed",
+  "lot.settings_changed": "lots:settings.auditAction",
+  "work_order.created": "production:orders.audit.created",
+  "work_order.status_changed": "production:orders.audit.statusChanged",
+  "work_order.deleted": "production:orders.audit.deleted",
+  "work_instruction.created": "production:instructions.audit.created",
+  "work_instruction.published": "production:instructions.audit.published",
+  "work_instruction.archived": "production:instructions.audit.archived",
+  "work_instruction.restored": "production:instructions.audit.restored",
+  "work_instruction.deleted": "production:instructions.audit.deleted",
+  "work_instruction.run_overridden":
+    "production:instructions.audit.runOverridden",
+  "production.settings_changed": "production:settings.audit.changed",
 } as const;
 
 export type KnownAuditAction = keyof typeof AUDIT_ACTION_KEYS;
@@ -282,6 +297,10 @@ export const AUDIT_CATEGORY_KEYS = {
   supplier: "purchasing:suppliers.audit.category",
   purchasing: "purchasing:settings.auditCategory",
   inventory: "inventory:documents.audit.category",
+  lot: "lots:list.audit.category",
+  work_order: "production:orders.audit.category",
+  work_instruction: "production:instructions.audit.category",
+  production: "production:settings.audit.category",
 } as const;
 
 export type AuditCategory = keyof typeof AUDIT_CATEGORY_KEYS;

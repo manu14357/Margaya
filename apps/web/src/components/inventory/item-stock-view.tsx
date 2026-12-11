@@ -22,6 +22,7 @@ import {
 import { useSites } from "@/hooks/queries/site/use-sites";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { ItemLotsSection } from "../lots/item-lots-section";
 import {
   ItemPlanningDialog,
   type PlanningTarget,
@@ -171,6 +172,11 @@ function StockOfItem({
         </Menu>
       )}
 
+      <ItemLotsSection
+        workspaceId={workspaceId}
+        itemId={stock.item.id}
+        tracking={stock.item.tracking}
+      />
       <RecentMovements workspaceId={workspaceId} itemId={stock.item.id} />
 
       <MoveStockDialog

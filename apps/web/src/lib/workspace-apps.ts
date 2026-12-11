@@ -88,6 +88,16 @@ export const APP_PREVIEW_KEYS: Partial<Record<AppKey, readonly string[]>> = {
     "apps:purchasing.preview.receiving",
     "apps:purchasing.preview.quotes",
   ],
+  lots: [
+    "apps:lots.preview.capture",
+    "apps:lots.preview.trace",
+    "apps:lots.preview.recall",
+  ],
+  production: [
+    "apps:production.preview.orders",
+    "apps:production.preview.floor",
+    "apps:production.preview.costs",
+  ],
 };
 
 export const APP_ICONS: Record<AppKey, LucideIcon> = {
@@ -186,9 +196,22 @@ export function holdsPermission(
   );
 }
 
+/** Whether the person has any page to open in the app. */
+export function mayOpenApp(
+  app: AppDefinition,
+  statements: Statements | undefined,
+): boolean {
+  return (
+    holdsPermission(statements, app.readPermission) ||
+    Boolean(
+      app.alsoShownFor?.some((other) => holdsPermission(statements, other)),
+    )
+  );
+}
+
 /**
- * The apps the sidebar lists: shipped, switched on, and readable by the
- * person, in registry order.
+ * The apps the sidebar lists: shipped, switched on, and with a page the
+ * person may open, in registry order.
  */
 export function navigableApps(
   enabled: readonly AppKey[],
@@ -196,9 +219,7 @@ export function navigableApps(
 ): AppDefinition[] {
   return enabled
     .map((key) => APP_DEFINITIONS[key])
-    .filter(
-      (app) => app.available && holdsPermission(statements, app.readPermission),
-    )
+    .filter((app) => app.available && mayOpenApp(app, statements))
     .sort(
       (a, b) =>
         Object.keys(APP_DEFINITIONS).indexOf(a.key) -

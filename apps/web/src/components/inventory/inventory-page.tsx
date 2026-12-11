@@ -14,6 +14,7 @@ import {
 import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { AppGate } from "@/components/workspace-apps/app-gate";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { CountsTab } from "./counts-tab";
@@ -71,7 +72,8 @@ function InventoryFrame({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { sections, isLoading } = useInventorySections();
+  const { sections, pages, isLoading } = useInventorySections();
+  const { canReadStock } = useWorkspacePermission();
   const visible = sections.map((section) => section.key);
   const current = tab && visible.includes(tab) ? tab : visible[0];
 
@@ -82,6 +84,17 @@ function InventoryFrame({
       search: { ...filters, tab: next },
       replace: true,
     });
+
+  // People who only move stock have the Scan page and no tab.
+  if (!isLoading && !current && pages.some((page) => page.key === "scan")) {
+    return (
+      <Navigate
+        to="/dashboard/workspace/$workspaceId/inventory/scan"
+        params={{ workspaceId }}
+        replace
+      />
+    );
+  }
 
   let body: React.ReactNode;
   if (isLoading) {
@@ -103,7 +116,8 @@ function InventoryFrame({
     };
     body = (
       <>
-        {current === visible[0] && (
+        {/* The setup checklist is for people who may read the module. */}
+        {current === visible[0] && canReadStock() && (
           <ModuleIntroCard
             module="inventory"
             workspaceId={workspaceId}

@@ -48,6 +48,14 @@ export type ImportSuppliersReport = InferResponseType<
   200
 >;
 
+export type ImportSupplierItemsInput = InferRequestType<
+  One["items"]["import"]["$post"]
+>["json"];
+export type ImportSupplierItemsReport = InferResponseType<
+  One["items"]["import"]["$post"],
+  200
+>;
+
 export async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {
     throw new HttpError(response.status, await response.text());
@@ -233,6 +241,15 @@ export async function setSupplierItemPrices(
       param: ref,
       json: { prices },
     }),
+  );
+}
+
+export async function importSupplierItems(
+  ref: Ref,
+  input: ImportSupplierItemsInput,
+) {
+  return json<ImportSupplierItemsReport>(
+    await one().items.import.$post({ param: ref, json: input }),
   );
 }
 

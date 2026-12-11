@@ -1,4 +1,5 @@
 import { HttpError } from "@/lib/http-error";
+import { readPreflight, warningCodes } from "@/lib/posting/preflight";
 import type {
   OfflineTaskStore,
   OutboxError,
@@ -89,14 +90,25 @@ export type Failure =
 const STILL_PROCESSING = /still being processed/i;
 
 function messageOf(error: HttpError) {
-  const text = error.message.trim();
+  // A posting names its problems as data; their sentences are the reason.
+  const problems = readPreflight(error)?.problems;
+  const text = problems
+    ? problems.map((problem) => problem.message).join(" ")
+    : error.message.trim();
   return text.length > 500 ? `${text.slice(0, 500)}…` : text;
 }
 
 /** What a failed send means for the change. */
 export function classifyFailure(error: unknown): Failure {
   if (error instanceof HttpError) {
-    const failure = { status: error.status, message: messageOf(error) };
+    const preflight = readPreflight(error);
+    const failure: OutboxError = {
+      status: error.status,
+      message: messageOf(error),
+      ...(preflight?.kind === "warnings" && {
+        warnings: warningCodes(preflight.problems),
+      }),
+    };
     if (error.status === 401) return { type: "auth" };
     if (
       error.status === 408 ||
@@ -129,8 +141,9 @@ export function chainKeys(item: OutboxItem): string[] {
   else if (item.kind !== "attachment.upload" && item.taskId) {
     keys.push(`task:${item.taskId}`);
   }
-  const runId = item.payload.runId;
+  const { runId, operationId } = item.payload;
   if (typeof runId === "string") keys.push(`run:${runId}`);
+  if (typeof operationId === "string") keys.push(`operation:${operationId}`);
   return keys;
 }
 
@@ -505,12 +518,19 @@ export function createOutbox({
       const target = find(id);
       return target?.state === "synced" ? (target.result?.id ?? null) : null;
     },
-    /** Sends a change that needs attention again, with the same key. */
+    /**
+     * Sends a change that needs attention again, with the same key. After
+     * warnings, sending it again accepts them: the person has read them.
+     */
     async retry(id: string) {
       const item = find(id);
       if (item?.state !== "attention") return;
+      const accepted = item.error?.warnings;
       await save({
         ...item,
+        ...(accepted && {
+          payload: { ...item.payload, acknowledgedWarnings: accepted },
+        }),
         state: "waiting",
         attempts: 0,
         error: null,

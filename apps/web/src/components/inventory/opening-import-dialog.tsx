@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { OpeningImportReport } from "@/fetchers/inventory/stock";
 import { useImportOpeningStock } from "@/hooks/mutations/inventory/use-stock-mutations";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText, submissionKey } from "./count-errors";
@@ -24,6 +25,9 @@ import { inventoryErrorText, submissionKey } from "./count-errors";
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const TEMPLATE =
   "item,revision,site,location,quantity,unit,note\nP-100,,MAIN,A-01-1,250,,\nP-200,B,MAIN,,12.5,KG,Opening count\n";
+/** With the Lots app: which batch or serial number, and its expiry date. */
+const LOT_TEMPLATE =
+  "item,revision,site,location,lot,expires_on,quantity,unit,note\nP-100,,MAIN,A-01-1,,,250,,\nP-300,,MAIN,A-01-2,B-2041,2027-06-30,40,,\n";
 
 /**
  * Stock the workspace starts with, from a spreadsheet. The file is checked
@@ -43,6 +47,7 @@ export function OpeningImportDialog({
   const ids = { file: useId(), date: useId() };
   const fileRef = useRef<HTMLInputElement>(null);
   const run = useImportOpeningStock(workspaceId);
+  const withLots = useWorkspaceApps(workspaceId).isEnabled("lots");
   const [file, setFile] = useState<{ name: string; csv: string } | null>(null);
   const [postingDate, setPostingDate] = useState("");
   const [report, setReport] = useState<OpeningImportReport | null>(null);
@@ -152,6 +157,7 @@ export function OpeningImportDialog({
             </div>
             <p className="text-muted-foreground text-xs">
               {t("inventory:stock.import.columns")}
+              {withLots && ` ${t("inventory:stock.import.lotColumns")}`}
             </p>
             <Button
               type="button"
@@ -160,7 +166,9 @@ export function OpeningImportDialog({
               className="px-0"
               onClick={() =>
                 saveFile(
-                  new Blob([TEMPLATE], { type: "text/csv;charset=utf-8" }),
+                  new Blob([withLots ? LOT_TEMPLATE : TEMPLATE], {
+                    type: "text/csv;charset=utf-8",
+                  }),
                   "opening-stock.csv",
                 )
               }

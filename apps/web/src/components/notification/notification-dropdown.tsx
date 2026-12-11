@@ -41,9 +41,11 @@ import {
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
   getIntakeNotificationTarget,
+  getLotsExpiringTarget,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
+  getOperationTarget,
   getPageNotificationTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
@@ -176,6 +178,30 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
             params: { workspaceId: taskWorkspaceId, orderId: order.orderId },
           });
+          return;
+        }
+        const operation = getOperationTarget(notification);
+        if (operation && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/production/floor/operations/$operationId",
+            params: { workspaceId: taskWorkspaceId, ...operation },
+          });
+          return;
+        }
+        const lots = getLotsExpiringTarget(notification);
+        if (lots && taskWorkspaceId && !onDevice) {
+          if (lots.lotId) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/lots/lot/$lotId",
+              params: { workspaceId: taskWorkspaceId, lotId: lots.lotId },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/lots",
+              params: { workspaceId: taskWorkspaceId },
+              search: { view: "expiring" },
+            });
+          }
           return;
         }
         const quote = getSupplierQuoteTarget(notification);

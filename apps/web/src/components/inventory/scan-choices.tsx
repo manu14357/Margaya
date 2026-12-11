@@ -1,4 +1,4 @@
-import { MapPin, Package, X } from "lucide-react";
+import { Barcode, MapPin, Package, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,20 @@ import type {
   FloorScan,
 } from "@/fetchers/inventory/counts";
 import { cn } from "@/lib/cn";
+import { useLotText } from "./lot-number";
 import { stockItemCode } from "./pickers";
+
+export type FloorLot = FloorScan["lots"][number];
+
+/** What an exact scan stands for, when it is one thing only. */
+export function onlyMatch(found: FloorScan) {
+  const [bin] = found.bins;
+  const [item] = found.items;
+  const [lot] = found.lots;
+  const matches = found.bins.length + found.items.length + found.lots.length;
+  if (!found.exact || matches !== 1) return null;
+  return bin ? { bin } : item ? { item } : lot ? { lot } : null;
+}
 
 /** A code that means nothing, or more than one thing: choose what it was. */
 export function ScanChoices({
@@ -16,6 +29,7 @@ export function ScanChoices({
   found,
   onBin,
   onItem,
+  onLot,
   onClose,
   floor = false,
 }: {
@@ -23,11 +37,14 @@ export function ScanChoices({
   found: FloorScan;
   onBin: (bin: FloorBin) => void;
   onItem: (item: FloorItem) => void;
+  onLot: (lot: FloorLot) => void;
   onClose: () => void;
   floor?: boolean;
 }) {
   const { t } = useTranslation();
-  const empty = found.bins.length === 0 && found.items.length === 0;
+  const lotText = useLotText();
+  const empty =
+    found.bins.length + found.items.length + found.lots.length === 0;
   return (
     <div role="alert" className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-2">
@@ -72,6 +89,17 @@ export function ScanChoices({
                 title={item.name}
                 detail={stockItemCode(item)}
                 onClick={() => onItem(item)}
+                floor={floor}
+              />
+            </li>
+          ))}
+          {found.lots.map((lot) => (
+            <li key={lot.id}>
+              <PickRow
+                icon={<Barcode aria-hidden />}
+                title={lotText(lot)}
+                detail={`${stockItemCode(lot.item)} · ${lot.item.name}`}
+                onClick={() => onLot(lot)}
                 floor={floor}
               />
             </li>

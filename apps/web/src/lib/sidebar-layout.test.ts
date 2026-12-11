@@ -27,6 +27,8 @@ describe("sidebar layout", () => {
       "items",
       "inventory",
       "purchasing",
+      "lots",
+      "production",
     ]);
     expect(visiblePanelSections(undefined)).toEqual([
       "views",
@@ -63,6 +65,8 @@ describe("sidebar layout", () => {
       "items",
       "inventory",
       "purchasing",
+      "lots",
+      "production",
     ]);
     expect(visiblePanelSections(layout)).toEqual(["projects", "favorites"]);
   });
@@ -94,6 +98,8 @@ describe("sidebar layout", () => {
       "items",
       "inventory",
       "purchasing",
+      "lots",
+      "production",
     ]);
     // An unknown id (a module removed in a later version) is dropped.
     const layout = resolveSidebarLayout({

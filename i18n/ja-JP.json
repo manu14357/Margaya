@@ -1691,7 +1691,10 @@
 				"purchase_order": "発注",
 				"rfq": "見積依頼",
 				"stock": "在庫",
-				"supplier": "仕入先"
+				"supplier": "仕入先",
+				"lot": "ロット",
+				"work_instruction": "作業指示書",
+				"work_order": "製造オーダー"
 			},
 			"permissions": {
 				"project": {
@@ -2228,6 +2231,72 @@
 					"update": {
 						"description": "仕入先とその担当者、住所、品目を編集できます。",
 						"label": "仕入先を編集"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "ロットを表示",
+						"description": "ロットとシリアル番号を確認し、その行き先を追跡できます。"
+					},
+					"update": {
+						"label": "ロットを編集",
+						"description": "番号、日付、プロパティの変更と、ロットの分割・統合ができます。"
+					},
+					"hold": {
+						"label": "ロットを保留",
+						"description": "ロットとシリアル番号を保留、保留解除、不合格にできます。"
+					},
+					"recall": {
+						"label": "リコールを実施",
+						"description": "リコールを開始し、見つかったすべてのロットとシリアル番号を保留にできます。"
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "製造オーダーを表示",
+						"description": "表示できるプロジェクトの製造オーダーとその進捗を確認できます。原価を見るには、コストを表示する権限も必要です。"
+					},
+					"create": {
+						"label": "製造オーダーを作成",
+						"description": "製造オーダーを1件ずつ、または複数件まとめて作成できます。"
+					},
+					"update": {
+						"label": "製造オーダーを編集",
+						"description": "製造オーダーの編集、一時停止、順序の変更と、理由を付けたチェックの通過ができます。"
+					},
+					"release": {
+						"label": "製造オーダーをリリース",
+						"description": "製造オーダーを現場に渡せます。"
+					},
+					"report": {
+						"label": "作業を報告",
+						"description": "作業を開始・終了し、数量、手順、材料を記録できます。"
+					},
+					"complete": {
+						"label": "製造オーダーを完了",
+						"description": "製造オーダーを完了し、完了済みのものを再オープンできます。"
+					},
+					"close": {
+						"label": "製造オーダーをクローズ",
+						"description": "完了済みの製造オーダーをクローズし、残っている原価を精算できます。"
+					},
+					"cancel": {
+						"label": "製造オーダーを中止",
+						"description": "終わらせない製造オーダーを中止できます。"
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "作業指示書を表示",
+						"description": "作業指示書を確認できます。"
+					},
+					"run": {
+						"label": "作業指示書を実施",
+						"description": "作業指示書に沿って作業し、チェック項目に回答できます。"
+					},
+					"manage": {
+						"label": "作業指示書を管理",
+						"description": "作業指示書の作成、公開、アーカイブができます。"
 					}
 				}
 			},
@@ -5599,6 +5668,10 @@
 			"supplier_quote_submitted": {
 				"content": "価格が届きました。見積依頼を開いて比較してください。",
 				"title": "{{supplierName}} が {{requestNumber}} に回答しました"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
 			}
 		},
 		"inbox": {
@@ -5658,7 +5731,8 @@
 				"unavailable": "このタスクは利用できなくなりました",
 				"label": "閲覧ペイン",
 				"showProperties": "プロパティを表示",
-				"hideProperties": "プロパティを非表示"
+				"hideProperties": "プロパティを非表示",
+				"openOperation": "作業を開く"
 			},
 			"retry": "再試行",
 			"snooze": {
@@ -5740,7 +5814,8 @@
 				"purchase_order_confirmed": "仕入先から発注の受注確認が届きました",
 				"purchase_order_late": "発注が納期遅れです",
 				"supplier_quote_declined": "仕入先が見積を辞退しました",
-				"supplier_quote_submitted": "仕入先から価格が届きました"
+				"supplier_quote_submitted": "仕入先から価格が届きました",
+				"operation_assigned": "があなたに作業を割り当てました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -6088,7 +6163,18 @@
 		"reopened": "がタスクを {{from}} から {{to}} に再オープンしました: {{reason}}",
 		"viaSharedDevice": "共有デバイス「{{name}}」経由",
 		"assetLinked": "が {{code}} · {{name}} を紐づけました",
-		"assetUnlinked": "が {{code}} · {{name}} の紐づけを解除しました"
+		"assetUnlinked": "が {{code}} · {{name}} の紐づけを解除しました",
+		"workOrder": {
+			"cancelled": "が製造オーダー {{number}} を中止しました",
+			"closed": "が製造オーダー {{number}} をクローズしました",
+			"completed": "が製造オーダー {{number}} を完了しました",
+			"created": "が製造オーダー {{number}} を作成しました",
+			"deleted": "が製造オーダー {{number}} を削除しました",
+			"draft": "が製造オーダー {{number}} を下書きに戻しました",
+			"inProgress": "が製造オーダー {{number}} を進行中にしました",
+			"paused": "が製造オーダー {{number}} を一時停止しました",
+			"released": "が製造オーダー {{number}} をリリースしました"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -6896,7 +6982,10 @@
 			"editEndBeforeStart": "終了時刻を開始時刻より前にすることはできません。",
 			"editSave": "保存",
 			"edited": "時間記録を更新しました",
-			"editError": "時間記録を更新できませんでした"
+			"editError": "時間記録を更新できませんでした",
+			"machine": "機械",
+			"machineTime": "機械時間",
+			"setup": "段取り"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} 件選択中",
@@ -10952,7 +11041,9 @@
 			"project": "プロジェクト",
 			"hours": "時間",
 			"formerMember": "元メンバー",
-			"empty": "この期間に記録された時間はありません"
+			"empty": "この期間に記録された時間はありません",
+			"machine": "機械時間",
+			"machineNote": "作業区自体の稼働時間です。ほかの数値には含まれません。"
 		}
 	},
 	"pages": {
@@ -24997,7 +25088,20 @@
 			"projectBoard": "プロジェクトボード",
 			"offline": "オフライン – 最後の更新を表示中",
 			"updated": "{{time}} に更新",
-			"slidePosition": "スライド {{current}} / {{total}}"
+			"slidePosition": "スライド {{current}} / {{total}}",
+			"queue": {
+				"down": "停止中",
+				"due": "納期 {{date}}",
+				"late": "{{date}} から納期遅れ",
+				"maintained": "保全中",
+				"next": "次",
+				"nothingNext": "待機中のものはありません。",
+				"nothingRuns": "稼働中のものはありません。",
+				"now": "現在",
+				"pieces": "{{good}} / {{target}} {{unit}}",
+				"since": "{{time}} から",
+				"waits": "前の作業を待機中"
+			}
 		},
 		"editor": {
 			"newTitle": "新しいウォールボード",
@@ -25010,7 +25114,7 @@
 			"themeLight": "ライト",
 			"showClock": "時計を表示",
 			"slides": "スライド",
-			"slidesHint": "各スライドはプロジェクトボードまたは共有ビューで、設定した時間だけ表示されます。",
+			"slidesHint": "各スライドはプロジェクトボード、共有ビュー、または作業区で、設定した時間だけ表示されます。",
 			"slideShows": "スライド {{number}} の表示内容",
 			"dwell": "表示秒数",
 			"projectBoard": "プロジェクトボード",
@@ -25054,7 +25158,8 @@
 			},
 			"cancel": "キャンセル",
 			"save": "保存",
-			"create": "ウォールボードを作成"
+			"create": "ウォールボードを作成",
+			"workCenter": "作業区: {{name}}"
 		},
 		"toast": {
 			"saved": "ウォールボードを保存しました",
@@ -25329,8 +25434,15 @@
 				"attachmentUpload": "写真またはファイル",
 				"inspectionStart": "点検を開始",
 				"inspectionAnswer": "点検の回答",
-				"inspectionComplete": "点検をサインオフ"
-			}
+				"inspectionComplete": "点検をサインオフ",
+				"floorEndShift": "シフトを終了",
+				"floorFinish": "作業を終了",
+				"floorPause": "作業を一時停止",
+				"floorReport": "数量を報告",
+				"floorStart": "作業を開始",
+				"floorStep": "手順の回答"
+			},
+			"sendAnyway": "それでも送信"
 		},
 		"taskChanges": {
 			"title": "このデバイスで待機中"
@@ -25399,11 +25511,16 @@
 			"name": "品目"
 		},
 		"lots": {
-			"description": "入荷から出荷までロットとシリアル番号を追跡します。",
-			"name": "ロット・シリアル"
+			"description": "ロットとシリアル番号を、入庫から出庫まで追跡します。",
+			"name": "ロット",
+			"preview": {
+				"capture": "入庫、移動、棚卸、出庫のたびに、ロット番号またはシリアル番号を記録します。",
+				"recall": "不良ロットの影響を受けたものをすべて保留にし、1つのタスクで対応を追跡します。",
+				"trace": "ロットが何から作られ、どこへ行ったかをワンクリックで確認します。"
+			}
 		},
 		"maintenance": {
-			"description": "作業オーダーと予防保全で設備を稼働させ続けます。",
+			"description": "保全オーダーと予防保全で設備を稼働させ続けます。",
 			"name": "保全",
 			"preview": {
 				"orders": "故障時に保全オーダーを起票し、完了まで追跡します。",
@@ -25418,7 +25535,12 @@
 		},
 		"production": {
 			"description": "現場で製造オーダーを計画・実行します。",
-			"name": "生産"
+			"name": "生産",
+			"preview": {
+				"costs": "オーダーの見積原価と実際原価を比較します。",
+				"floor": "スマートフォンや共有タブレットで、作業の開始、報告、終了を行います。",
+				"orders": "部品の製造方法から製造オーダーを計画し、準備ができたらリリースします。"
+			}
 		},
 		"purchasing": {
 			"description": "仕入先に発注し、入荷品を受け入れます。",
@@ -26406,7 +26528,8 @@
 			"timeUnit": "デフォルトの時間単位",
 			"up": "稼働中",
 			"deleteDescription": "削除できるのは、どのオーダーや計画にも使われていない作業区だけです。使用中のものは残るので、代わりに無効化してください。",
-			"refRoutings_other": "{{count}} 件の工程順序"
+			"refRoutings_other": "{{count}} 件の工程順序",
+			"refWorkOrders_other": "{{count}} 件の製造オーダー"
 		},
 		"task": {
 			"loadError": "保全オーダーを読み込めませんでした。",
@@ -26981,7 +27104,12 @@
 				"rfq": "見積依頼",
 				"supplier_quote": "仕入先見積",
 				"inventory_count": "棚卸",
-				"inventory_kanban": "かんばんカード"
+				"inventory_kanban": "かんばんカード",
+				"lot_batch": "ロット",
+				"lot_recall": "リコール",
+				"lot_serial": "シリアル番号",
+				"work_instruction": "作業指示書",
+				"work_order": "製造オーダー"
 			},
 			"suffix": "接尾辞",
 			"title": "採番",
@@ -27567,7 +27695,9 @@
 			"maintenance": "保全",
 			"quality": "品質",
 			"inventory": "在庫",
-			"purchasing": "購買"
+			"purchasing": "購買",
+			"lots": "ロット",
+			"production": "生産"
 		},
 		"description": "モジュールで使われる用語を、わかりやすい言葉で説明します。",
 		"empty": "「{{query}}」に一致する用語はありません。",
@@ -27748,6 +27878,58 @@
 			"stockLocation": {
 				"definition": "拠点内で在庫を保管する棚、ラック、ビン、エリア。",
 				"term": "保管場所"
+			},
+			"backflush": {
+				"definition": "事前に手作業で払い出す代わりに、完成品を入庫した時点で材料を自動的に在庫から払い出すこと。",
+				"term": "バックフラッシュ"
+			},
+			"genealogy": {
+				"definition": "ロットの双方向の履歴。何から作られ、何に使われたかを示します。",
+				"term": "トレース"
+			},
+			"lot": {
+				"definition": "まとめて製造または入荷され、1つの番号を共有する、同じ品目のまとまり。",
+				"term": "ロット"
+			},
+			"lotHold": {
+				"definition": "保留中のロットは在庫に残りますが、誰かが保留を解除するまで使用も出庫もできません。",
+				"term": "保留"
+			},
+			"operation": {
+				"definition": "部品を作る過程の1ステップ。切断や組立など、1つの作業区で行います。",
+				"term": "作業"
+			},
+			"productionRecord": {
+				"definition": "誰が、どのロットを使い、どのチェックを行ってオーダーを製造したかを示す固定の記録。担当者がレビューし、確定します。",
+				"term": "製造記録"
+			},
+			"recall": {
+				"definition": "不良ロットが使われたものをすべて見つけて保留にし、受け取った顧客に知らせること。",
+				"term": "リコール"
+			},
+			"routing": {
+				"definition": "部品が通る作業を、順番に並べた一覧。",
+				"term": "工程順序"
+			},
+			"scrapAllowance": {
+				"definition": "一部が失われることを見込んで、余分に着手する数量。",
+				"term": "仕損見込み"
+			},
+			"serialNumber": {
+				"definition": "1個ずつに付ける番号。同じ品目の中で重複することはありません。",
+				"term": "シリアル番号"
+			},
+			"shelfLife": {
+				"definition": "製造または入荷してから、品目を使用できる期間。",
+				"term": "使用可能期間"
+			},
+			"workInProgress": {
+				"definition": "まだ終わっていないオーダーに、すでに投入された材料と作業の原価。",
+				"term": "仕掛品"
+			},
+			"workOrder": {
+				"definition": "1つの品目を、決められた数量だけ期日までに製造するためのオーダー。",
+				"term": "製造オーダー"
 			}
 		},
 		"title": "用語集"
@@ -27787,7 +27969,10 @@
 			"unit": "単位",
 			"version": "v{{version}}",
 			"outdated": "旧リビジョン",
-			"outdatedHint": "この品目の現行リビジョンは別のリビジョンです。"
+			"outdatedHint": "この品目の現行リビジョンは別のリビジョンです。",
+			"backflush": "在庫から自動で払い出す",
+			"backflushBadge": "自動払い出し",
+			"backflushHint": "完成品を入庫すると、製造オーダーがこの部品を在庫から自動で払い出します。オフの場合は、ロットやシリアル番号で管理する部品と同じく、手動で払い出します。"
 		},
 		"changeStage": {
 			"approved": "承認済み",
@@ -27862,7 +28047,9 @@
 			"runInvalid": "加工時間は 2.5 のような数値で入力してください。",
 			"runResult": "1単位あたり {{minutes}} 分",
 			"runTime": "1単位あたりの加工時間",
-			"runTimeUnit": "加工時間の指定単位"
+			"runTimeUnit": "加工時間の指定単位",
+			"workInstruction": "作業指示書",
+			"workInstructionRequired": "作業を終了する前に、作業指示書を終える必要があります"
 		},
 		"operationType": {
 			"assembly": "組立",
@@ -27889,7 +28076,7 @@
 			"search": "番号または名前で検索"
 		},
 		"rollup": {
-			"assumedHint": "購入品と在庫品には、まだ個別の原価がありません。それぞれの想定原価を入力してください。空欄のままにすると、不足として報告されます。",
+			"assumedHint": "この見積では、購入品と在庫品の原価は読み込まれません。それぞれの想定原価を入力してください。空欄のままにすると、不足として報告されます。",
 			"assumedTitle": "想定単価（{{currency}}）",
 			"breakdown": "構成品目別の原価",
 			"costInvalid": "原価は「12.50」のような金額で入力してください。",
@@ -28413,6 +28600,14 @@
 			"purchasing": {
 				"description": "仕入先とその価格をここで管理し、発注を送付し、届いた品を発注に対して記録しましょう。",
 				"title": "購買へようこそ"
+			},
+			"lots": {
+				"description": "ロットや1個ずつの単位に番号を付けて、それぞれがどこから来て、どこへ行ったかを確認しましょう。",
+				"title": "ロットへようこそ"
+			},
+			"production": {
+				"description": "製造する部品の製造オーダーを作成し、現場から作業を報告して、完成したものを在庫に入庫しましょう。",
+				"title": "生産へようこそ"
 			}
 		},
 		"progress": "{{total}} 件中 {{done}} 件完了"
@@ -28736,6 +28931,15 @@
 				"firstOrder": "発注を作成する",
 				"supplier": "仕入先を追加する",
 				"supplierItem": "仕入先の取扱品目を追加する"
+			},
+			"lots": {
+				"firstLot": "最初のロットを入庫または作成する",
+				"trackedItem": "品目をロットまたはシリアル番号で追跡する"
+			},
+			"production": {
+				"firstOrder": "製造オーダーを作成する",
+				"firstReport": "作業の実績を報告する",
+				"project": "製造オーダー用のプロジェクトを選択する"
 			}
 		}
 	},
@@ -28910,7 +29114,7 @@
 			"no-priority": "優先度なし",
 			"urgent": "緊急"
 		},
-		"subtitle": "ワークスペース全体のアプリのレコード（NCR、検査、保全オーダー、品目、変更依頼）に反応するルールです。プロジェクトのルールは、引き続き各プロジェクトのワークフロー設定にあります。",
+		"subtitle": "ワークスペース全体のアプリのレコード（NCR、検査、保全オーダー、製造オーダー、ロット、品目、変更依頼）に反応するルールです。プロジェクトのルールは、引き続き各プロジェクトのワークフロー設定にあります。",
 		"summary_other": "{{trigger}}時 · アクション {{count}}件",
 		"title": "自動化",
 		"toast": {
@@ -28992,7 +29196,15 @@
 				"replace": "置き換える: {{total}}",
 				"save": "結果を保存",
 				"saveQuantity": "{{quantity}} を保存",
-				"title": "結果を入力"
+				"title": "結果を入力",
+				"addNew": "新規として追加",
+				"changeNumber": "番号を変更",
+				"expiresOn": "ラベルの使用期限（ある場合）",
+				"notThere": "ここにない",
+				"serial": "シリアル番号",
+				"there": "ここにある",
+				"unknownBatch": "この品目にロット {{number}} はありません。ラベルの番号を確認してください。正しい場合は、新しいロットとして追加してください。",
+				"unknownSerial": "この品目にシリアル番号 {{number}} はありません。ラベルの番号を確認してください。正しい場合は、新しい番号として追加してください。"
 			},
 			"export": "CSVにエクスポート",
 			"filterSite": "拠点で絞り込み",
@@ -29199,7 +29411,9 @@
 				"sent": "{{number}} の承認を依頼しました",
 				"set": "数量を指定",
 				"submit": "調整",
-				"title": "在庫を調整"
+				"title": "在庫を調整",
+				"whichBatch": "ロット",
+				"whichSerial": "シリアル番号"
 			},
 			"approvalBanner": "承認待ちです。承認されて計上されると、在庫が変わります。",
 			"approvalPolicy": {
@@ -29236,7 +29450,8 @@
 				"quantity": "正しい数量",
 				"sourceDescription": "{{line}}。この明細は発注に属しているため、数量は減らすことしかできません。",
 				"submit": "訂正",
-				"title": "数量を訂正"
+				"title": "数量を訂正",
+				"perLot": "それぞれの正しい数量"
 			},
 			"createdBy": "{{name}} が {{date}} に作成",
 			"deleteDescription": "下書きとその明細が削除されます。在庫は変わりません。",
@@ -29252,7 +29467,12 @@
 				"move_out": "移動出庫",
 				"receipt": "入庫",
 				"scrap": "廃棄",
-				"shipment": "出庫"
+				"shipment": "出庫",
+				"issue": "払い出し",
+				"issue_return": "製造からの戻し入れ",
+				"lot_in": "ロット変更（受入）",
+				"lot_out": "ロット変更（払出）",
+				"output": "完成入庫"
 			},
 			"fileLibrary": "在庫伝票",
 			"filterKind": "種類",
@@ -29331,7 +29551,8 @@
 				"adjustment": "調整",
 				"receipt": "入庫",
 				"shipment": "出庫",
-				"transfer": "移動"
+				"transfer": "移動",
+				"issue": "材料払い出し"
 			},
 			"kindAll": "すべての種類",
 			"kindHint": {
@@ -29369,7 +29590,12 @@
 				"unit": "単位",
 				"usualBin": "通常の保管場所",
 				"was": "変更前 {{quantity}}",
-				"why": "理由"
+				"why": "理由",
+				"batchesMissing": "ロットを選択",
+				"fewerLots": "表示を減らす",
+				"moreLots_other": "他 {{count}} 件",
+				"nextNumber": "次の番号",
+				"serialsMissing": "シリアル番号を選択"
 			},
 			"lines": {
 				"empty": "この伝票には明細がありません。",
@@ -29397,7 +29623,8 @@
 				"adjustment": "在庫調整",
 				"receipt": "入庫",
 				"shipment": "出庫",
-				"transfer": "在庫移動"
+				"transfer": "在庫移動",
+				"issue": "材料払い出し"
 			},
 			"pdf": {
 				"carrier": "運送会社",
@@ -29429,7 +29656,15 @@
 				"to": "納品先",
 				"tracking": "追跡番号",
 				"unit": "単位",
-				"voided": "無効"
+				"voided": "無効",
+				"direction": "払い出し／戻し入れ",
+				"downloadIssueSlip": "材料払出伝票をダウンロード（PDF）",
+				"issued": "払い出し",
+				"issuedAt": "拠点",
+				"issuedBy": "払出担当者",
+				"issueSlip": "材料払出伝票",
+				"returned": "戻し入れ",
+				"workOrder": "製造オーダー"
 			},
 			"pick": {
 				"partHint": "一部だけ移動する場合は、少ない数量を入力してください。残りは未完了のままになります。",
@@ -29457,7 +29692,7 @@
 				"inspectionBinMissing": "入荷時に検査する品目がありますが、この拠点には検査用の保管場所がありません。管理者が在庫の設定で指定してください。",
 				"inspectionHold": "{{bin}} の {{item}}: {{held}} は検査待ちのため、持ち出せません。",
 				"inspectionHoldHidden": "{{item}}: 在庫の一部が検査待ちのため、持ち出せません。",
-				"itemNeedsLots": "{{item}} はロット番号またはシリアル番号で追跡されています。在庫伝票はまだこれに対応していません。",
+				"itemNeedsLots": "{{item}} はロットまたはシリアル番号で追跡されています。移動するには、「ロット」モジュールをオンにしてください。",
 				"itemNotStocked": "{{item}} は在庫管理の対象ではありません。先に品目の追跡方法を変更してください。",
 				"leavesHold": "{{item}}: {{bin}} の在庫は利用できません。この移動を行うと利用可能になります。",
 				"negativeStock": "{{item}}: 手持在庫 {{onHand}}、必要数 {{needed}}。",
@@ -29476,7 +29711,23 @@
 				"siteArchived": "{{site}} はアーカイブ済みのため、新しい在庫を入れられません。",
 				"sourceLineIncrease": "この明細は発注に属しています。残りはそちらで入庫または出庫してください。",
 				"storageRule": "{{item}} には、種類が {{types}} の保管場所が必要です（ルール「{{rule}}」）。",
-				"storageRuleBin": "{{item}} には種類が {{types}} の保管場所が必要ですが、{{bin}} は該当しません（ルール「{{rule}}」）。"
+				"storageRuleBin": "{{item}} には種類が {{types}} の保管場所が必要ですが、{{bin}} は該当しません（ルール「{{rule}}」）。",
+				"batchMissing": "{{item}}: ロットを選択してください。",
+				"lotExpired": "{{item}} は {{date}} に使用期限が切れました。",
+				"lotExpiredNeedsReason": "{{item}} は {{date}} に使用期限が切れました。それでも使用する場合は、理由を入力してください。",
+				"lotExpiresBeforeMade": "{{item}} の使用期限が製造日より前になっています。",
+				"lotExpiryDiffers": "{{item}} はすでに登録されており、使用期限は {{date}} です。この日付は変わりません。",
+				"lotExpiryMissing": "{{item}}: 使用期限を入力してください。",
+				"lotExpiryNone": "{{item}} はすでに使用期限なしで登録されています。この状態は変わりません。",
+				"lotOf": "{{item}}、{{lot}}",
+				"lotOnHold": "{{item}} は保留中です。",
+				"lotPropertyInvalid": "{{item}}: 「{{property}}」を確認してください。",
+				"lotPropertyMissing": "{{item}}: 「{{property}}」を入力してください。",
+				"lotRejected": "{{item}} は不合格になっています。",
+				"lotsDoNotAddUp": "{{item}}: ロットの合計は {{total}} ですが、明細の数量は {{quantity}} です。",
+				"serialInStock": "{{item}} はすでに在庫にあります。",
+				"serialMissing": "{{item}}: シリアル番号を選択してください。",
+				"serialNotOne": "{{item}}: シリアル番号1つにつき1個です。"
 			},
 			"purpose": {
 				"customer": "顧客へ",
@@ -29557,8 +29808,11 @@
 				"leavesHold": "利用不可の保管場所から在庫が出ました。",
 				"negativeStock": "在庫がゼロを下回ります。",
 				"overShipment": "注文数量を超えています。",
-				"storageRule": "保管場所が保管ルールに合っていません。"
-			}
+				"storageRule": "保管場所が保管ルールに合っていません。",
+				"lotExpired": "使用期限切れの在庫を使用しました",
+				"lotExpiryDiffers": "ロットの使用期限が異なっていました"
+			},
+			"sourceWorkOrder": "製造オーダー"
 		},
 		"kanban": {
 			"alreadyAsked": "すでに補充を手配中です",
@@ -29747,7 +30001,10 @@
 				"move": "移動",
 				"receipt": "入庫",
 				"scrap": "廃棄",
-				"shipment": "出庫"
+				"shipment": "出庫",
+				"issue": "製造への払い出し",
+				"lot": "分割・統合",
+				"output": "完成入庫"
 			},
 			"reversal": "取り消し",
 			"reversed": "取り消し済み",
@@ -29761,7 +30018,12 @@
 				"move_out": "移動出庫",
 				"receipt": "入庫",
 				"scrap": "廃棄",
-				"shipment": "出庫"
+				"shipment": "出庫",
+				"issue": "製造への払い出し",
+				"issue_return": "製造からの戻し入れ",
+				"lot_in": "別のロットから",
+				"lot_out": "別のロットへ",
+				"output": "完成入庫"
 			}
 		},
 		"noAccess": {
@@ -29877,7 +30139,10 @@
 				"submit": "移動",
 				"submitQuantity": "{{quantity}} を移動",
 				"to": "移動先",
-				"toNoBin": "保管場所を指定せずに拠点に置く"
+				"toNoBin": "保管場所を指定せずに拠点に置く",
+				"clearLots": "別の番号を選択",
+				"moreSerials": "続けて移動する場合は、次のシリアル番号をスキャンしてください。",
+				"notThere": "{{number}} は {{place}} にありません。個別に移動してください。"
 			},
 			"pad": {
 				"back": "最後の1桁を削除",
@@ -29994,7 +30259,8 @@
 				"run_other": "{{count}} 行をインポート",
 				"template": "サンプルファイルを保存",
 				"title": "初期在庫をインポート",
-				"tooLarge": "このファイルは2 MBを超えています。小さなファイルに分割してください。"
+				"tooLarge": "このファイルは2 MBを超えています。小さなファイルに分割してください。",
+				"lotColumns": "ロットとシリアル番号には、lot 列と expires_on 列（YYYY-MM-DD 形式）も使用します。"
 			},
 			"item": {
 				"allMovements": "すべての入出庫",
@@ -30004,7 +30270,7 @@
 				"movements": "最近の入出庫",
 				"noBin": "保管場所なし",
 				"noStockHere": "この拠点には在庫がありません。",
-				"notStocked": "この品目は在庫管理の対象ではありません。在庫を管理するには、追跡方法を「数量のみ」に設定してください。",
+				"notStocked": "この品目は在庫管理の対象ではありません。在庫を管理するには、追跡方法を変更してください。",
 				"planOther": "別の拠点で計画",
 				"title": "在庫"
 			},
@@ -30102,21 +30368,23 @@
 			"updated": "が原価を変更しました"
 		},
 		"invalid": "原価は0以上の数字で、小数点以下6桁までで入力してください。",
-		"lock": "別の価格で購入しても、この原価を維持する",
+		"lock": "別の原価で購入または製造しても、この原価を維持する",
 		"locked": "ロック済み",
-		"lockedHint": "購入しても変わりません。",
+		"lockedHint": "購入または製造しても、原価は変わりません。",
 		"manual": "{{name}} が設定",
 		"manualUnknown": "手動で設定",
-		"none": "原価はまだありません。最初の購入時に自動で入力されます。ここで設定することもできます。",
-		"noneReadOnly": "原価はまだありません。最初の購入時に自動で入力されます。",
+		"none": "原価はまだありません。購入または製造したときに自動で入力されます。ここで設定することもできます。",
+		"noneReadOnly": "原価はまだありません。購入または製造したときに自動で入力されます。",
 		"perUnit": "1 {{unit}} あたり",
 		"save": "保存",
 		"saved": "原価を保存しました",
 		"set": "原価を設定",
 		"title": "品目原価",
 		"unitCost": "原価",
-		"unlockedHint": "次回の購入時に変わります。",
-		"updated": "更新日 {{date}}"
+		"unlockedHint": "購入または製造すると変わります。",
+		"updated": "更新日 {{date}}",
+		"fromAnyProduction": "製造オーダーから",
+		"fromProduction": "製造オーダー {{order}} から"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30342,7 +30610,10 @@
 				"sendFailed": "が発注を送付しようとしましたが、メールを送信できませんでした",
 				"sent": "がリビジョン {{revision}} を {{to}} に送付しました",
 				"takenBack_other": "が入荷済みの明細 {{count}} 件を取り消しました",
-				"why": "{{said}}（{{reason}}）"
+				"why": "{{said}}（{{reason}}）",
+				"quoteChanged": "が見積 {{quote}} へのリンクを削除しました（発注できなくなったため）",
+				"quoteGone": "が仕入先見積へのリンクを削除しました（見積が削除されたため）",
+				"quoteOrderedElsewhere": "が見積 {{quote}} へのリンクを削除しました（その後 {{order}} で発注されたため）"
 			},
 			"late": "{{date}} から納期遅れ",
 			"lineForm": {
@@ -31234,7 +31505,8 @@
 				"itemUpdated": "が品目 {{item}} の購入条件を変更しました",
 				"pricesChanged": "が {{item}} の価格を変更しました",
 				"warnApprovalLost": "この変更により承認が取り消されました。",
-				"warnSimilar": "よく似た仕入先がありました。"
+				"warnSimilar": "よく似た仕入先がありました。",
+				"itemsImported": "がファイルから品目をインポートしました: 追加 {{added}} 件、変更 {{updated}} 件"
 			},
 			"import": {
 				"action": "仕入先をインポート",
@@ -31305,7 +31577,25 @@
 				"searchItem": "番号または名前で検索",
 				"stillSold": "この仕入先で現在も販売中",
 				"supplier": "仕入先",
-				"title": "品目と価格"
+				"title": "品目と価格",
+				"import": {
+					"action": "インポート",
+					"changedPrices_other": "変更された価格 {{count}} 件",
+					"columnsHint": "必須の列は「item_number」（品目番号）だけです。品目をエクスポートすると、すべての列を含むファイルを取得できます。",
+					"description": "{{supplier}} の取扱品目を、価格ごとに1行で記載したファイルです。最初にファイルを確認してください。インポートするまで何も保存されず、インポート時はすべての行が保存されるか、1行も保存されないかのどちらかです。",
+					"differs_other": "{{count}} 件の品目はファイルと異なりますが、そのまま残ります",
+					"existing": "すでに一覧にある品目",
+					"keptPrices_other": "保存済みの価格 {{count}} 件がファイルにありません。そのまま残ります。",
+					"newPrices_other": "新しい価格 {{count}} 件",
+					"run_other": "{{count}} 件の品目をインポート",
+					"skipHint": "新しい品目だけを追加します。ファイルとの相違点は確認時に表示されます。",
+					"summary": "品目: 新規 {{create}} 件、更新 {{update}} 件、変更なし {{skip}} 件",
+					"title": "品目と価格をインポート",
+					"tooLarge": "ファイルが5 MBを超えています。分割してインポートしてください。",
+					"unitSize": "販売単位の大きさ",
+					"updateHint": "ファイル内の詳細と価格で保存済みの値を置き換えます。空のセルでは何も変わらず、ファイルにない保存済みの価格はそのまま残ります。",
+					"willChange_other": "{{count}} 件の品目が変更されます"
+				}
 			},
 			"list": {
 				"anyApproval": "承認・未承認すべて",
@@ -31410,5 +31700,1901 @@
 			"suppliers": "仕入先"
 		},
 		"title": "購買"
+	},
+	"lots": {
+		"fields": {
+			"add": "追加",
+			"addBatch": "ロットを追加",
+			"addNumbers": "追加するシリアル番号",
+			"addSerial": "シリアル番号を追加",
+			"anotherBatch": "別のロットにも分ける",
+			"automatic_other": "{{count}} 件に次の番号が付きます。",
+			"batch": "ロット",
+			"batches": "ロット",
+			"choose": "選択",
+			"empty": "ここに在庫はありません",
+			"expired": "{{date}} に期限切れ",
+			"expires": "使用期限 {{date}}",
+			"expiresOn": "使用期限",
+			"known": "このロットはすでにあります。在庫はこのロットに追加されます。",
+			"left": "残り {{quantity}}",
+			"loadError": "ロットまたはシリアル番号を読み込めませんでした。",
+			"madeOn": "製造日",
+			"missing": "あと {{quantity}} を選択",
+			"moreDetails": "その他の詳細",
+			"nextNumber": "次の番号",
+			"no": "いいえ",
+			"noMatch": "一致する番号はありません",
+			"number": "ロット番号",
+			"optional": "{{label}}（任意）",
+			"overrideReason": "使用期限切れの在庫を使用する理由",
+			"pickBatch": "ロットを選択",
+			"pickSerial": "シリアル番号を選択",
+			"quantityOf": "{{number}} の数量",
+			"remove": "{{number}} を削除",
+			"removeEmpty": "このロットを削除",
+			"search": "番号で検索",
+			"serialPlaceholder": "入力、貼り付け、またはスキャン",
+			"serials": "シリアル番号",
+			"suggest": "期限の早い順",
+			"supplierLot": "仕入先のロット番号",
+			"tooMany": "{{quantity}} 超過",
+			"yes": "はい"
+		},
+		"item": {
+			"asWorkspace": "共通設定に従う: {{value}}",
+			"historyChanged": "がロットとシリアル番号のルールを変更しました",
+			"inStock": "在庫のあるロット",
+			"inStockSerial": "在庫のあるシリアル番号",
+			"nearExpiryHint_other": "空欄の場合は、共通設定の {{count}} 日になります。",
+			"numberFormat": "番号の形式",
+			"ownNumbers": "この品目専用のロット番号を使う",
+			"ownSerialNumbers": "この品目専用のシリアル番号を使う",
+			"property": {
+				"add": "プロパティを追加",
+				"edit": "プロパティを編集",
+				"editNamed": "{{property}} を編集",
+				"hint": "例: 溶解番号や等級。在庫が入るときに入力を求めます。",
+				"name": "名前",
+				"namePlaceholder": "溶解番号",
+				"none": "追加項目なし",
+				"options": "選択肢（1行に1つ）",
+				"removeNamed": "{{property}} を削除",
+				"required": "必須",
+				"requiredLabel": "在庫が入るときに必須",
+				"title": "ロットごとに記録する項目",
+				"titleSerial": "シリアル番号ごとに記録する項目",
+				"type": "回答の種類",
+				"typeFixed": "{{property}} にはすでに値があるため、種類を変更できません。代わりに新しいプロパティを追加してください。",
+				"types": {
+					"boolean": "はい／いいえ",
+					"date": "日付",
+					"number": "数値",
+					"select": "選択肢",
+					"text": "テキスト"
+				},
+				"used_other": "{{count}} 件のロットに {{property}} の値があります。今後は表示されなくなります。"
+			},
+			"rules": "新しいロットのルール",
+			"rulesSerial": "新しいシリアル番号のルール",
+			"shelfLife": {
+				"days": "使用可能な日数",
+				"fixed": "決まった日数",
+				"hint": "新しい在庫の使用期限をどのように決めるかを指定します。",
+				"label": "使用可能期間",
+				"none": "使用期限なし",
+				"onReceipt": "入荷時に入力"
+			},
+			"showAll": "すべて表示"
+		},
+		"list": {
+			"anyItem": "すべての品目",
+			"anyStatus": "すべてのステータス",
+			"audit": {
+				"category": "ロット",
+				"statusChanged": "ロットのステータスを変更しました"
+			},
+			"clear": "フィルターをクリア",
+			"emptyDescription": "品目をロットまたはシリアル番号で追跡するように設定してください。在庫が入ると、ここにロットが表示されます。",
+			"emptyTitle": "ロットはまだありません",
+			"expiredOn": "{{date}} で期限切れ",
+			"expiresOn": "{{date}} まで使用可能",
+			"item": "品目",
+			"kind": {
+				"batch": "ロット",
+				"serial": "シリアル番号"
+			},
+			"labels_other": "{{count}} 件のラベルを印刷",
+			"lookInAll": "すべてのロットから探す",
+			"more": "さらに表示",
+			"noMatchDescription": "別の番号で検索するか、フィルターを減らしてください。",
+			"noMatchInView": "ここに一致するものはありません。ロットは使い切られている可能性があります。",
+			"noMatchTitle": "ロットが見つかりません",
+			"notice": {
+				"content_other": "最も早いものは {{lotNumber}} で、{{day}} まで使用できます。",
+				"openLot": "ロットを開く",
+				"openLots": "これらのロットを表示",
+				"title_other": "{{count}} 件のロットの使用期限が近づいています",
+				"verb": "ロットの使用期限が近づいています"
+			},
+			"rules": {
+				"expiring": "在庫ロットの使用期限の接近",
+				"held": "ロットの保留",
+				"recallOpened": "リコールの開始",
+				"rejected": "ロットの不合格"
+			},
+			"search": "ロットを検索",
+			"status": {
+				"available": "利用可能",
+				"on_hold": "保留中",
+				"rejected": "不合格"
+			},
+			"statusLabel": "ステータス",
+			"supplierLot": "仕入先ロット {{number}}",
+			"view": {
+				"all": "すべてのロット",
+				"expired": "期限切れ",
+				"expiring": "期限間近",
+				"in_stock": "在庫あり",
+				"label": "表示",
+				"used_up": "使い切り"
+			},
+			"webhookFamily": {
+				"description": "新しいロット、保留、使用期限が近いロット、リコール",
+				"label": "ロット"
+			}
+		},
+		"noAccess": {
+			"description": "あなたのロールではロットとシリアル番号を表示できません。ワークスペース管理者にアクセス権を依頼してください。",
+			"title": "ロットへのアクセス権がありません"
+		},
+		"page": {
+			"accept": {
+				"description": "ほかに保留の理由がなければ、再び使用できるようになります。",
+				"submit": "合格にする",
+				"title": "{{number}} を合格に戻しますか？"
+			},
+			"actions": {
+				"accept": "合格に戻す",
+				"edit": "編集",
+				"hold": "保留にする",
+				"holdToo": "保留を追加",
+				"label": "ラベルを印刷",
+				"merge": "他のロットを統合",
+				"recall": "リコールを開始",
+				"reject": "不合格にする",
+				"release": "保留を解除",
+				"split": "一部を分割"
+			},
+			"back": "ロットに戻る",
+			"details": "詳細",
+			"edit": {
+				"expiryReason": "日付を変更する理由",
+				"expiryReasonHint": "ロットの履歴に残ります。",
+				"noValue": "値なし",
+				"submit": "保存",
+				"title": "ロット {{number}} を編集"
+			},
+			"fields": {
+				"cameFrom": "入手元",
+				"created": "作成日",
+				"expiresOn": "使用期限",
+				"item": "品目",
+				"manufacturedOn": "製造日",
+				"notes": "メモ",
+				"number": "ロット番号",
+				"recalls": "リコール",
+				"supplierLot": "仕入先ロット",
+				"supplierName": "仕入先"
+			},
+			"history": {
+				"accepted": "が合格に戻しました",
+				"expiryChanged": "が使用期限を変更しました",
+				"held": "が保留にしました",
+				"heldBy": "が保留にしました: {{source}}",
+				"merged": "が {{lots}} を統合しました",
+				"mergedInto": "が {{quantity}} を {{lot}} に統合しました",
+				"rejected": "が不合格にしました",
+				"released": "が保留を解除しました",
+				"releasedBy": "が保留を解除しました: {{source}}",
+				"split": "が {{quantity}} を {{lot}} として分割しました",
+				"splitFrom": "が {{lot}} から {{quantity}} をこのロットに分割しました",
+				"why": "{{said}}（{{reason}}）",
+				"splitNoQuantity": "がこのロットの一部を {{lot}} として分割しました",
+				"splitFromNoQuantity": "が {{lot}} からこのロットを分割しました",
+				"mergedIntoNoQuantity": "がこのロットを {{lot}} に統合しました"
+			},
+			"hold": {
+				"description": "在庫には残りますが、保留が解除されるまで誰も使用も出庫もできません。",
+				"submit": "保留にする",
+				"title": "{{number}} を保留にしますか？"
+			},
+			"holds": {
+				"inspectionDecides": "検査の結果で決まります",
+				"sources": {
+					"inspection": "検査",
+					"manual": "手動で保留",
+					"quality": "NCR",
+					"recall": "リコール"
+				},
+				"title": "保留中",
+				"untilDecided": "材料の処置が決まるまで、このロットは保留されます。"
+			},
+			"merge": {
+				"description": "選択したロットの在庫がこのロットに移ります。元のロットの履歴は残ります。",
+				"detailsDiffer": "ロットの詳細が異なります。すべてに共通する内容だけが残ります。",
+				"earliestExpiry": "ロットの使用期限が異なります。{{lot}} には最も早い {{date}} が設定されます。",
+				"none": "統合できるこの品目のロットは、ほかにありません。",
+				"submit_other": "{{count}} 件のロットを統合",
+				"submitNone": "統合",
+				"title": "{{number}} に統合"
+			},
+			"movementsEmpty": "このロットの入出庫はまだありません。",
+			"no": "いいえ",
+			"notFoundDescription": "削除されたか、表示する権限がない可能性があります。",
+			"notFoundTitle": "ロットが見つかりません",
+			"reason": "理由",
+			"reject": {
+				"description": "誰も使用も出庫もできなくなります。廃棄するか仕入先に返品するまで、在庫に残ります。",
+				"submit": "不合格にする",
+				"title": "{{number}} を不合格にしますか？"
+			},
+			"release": {
+				"description": "再び使用と出庫ができるようになります。",
+				"descriptionOthers": "ほかの理由により、まだ使用できません。",
+				"note": "メモ（任意）",
+				"submit": "保留を解除",
+				"title": "{{number}} の保留を解除しますか？"
+			},
+			"split": {
+				"description": "分割した分に新しい番号が付きます。日付と詳細はどちらも同じです。",
+				"number": "新しいロット番号（任意）",
+				"numberHint": "空欄の場合は次の番号になります。",
+				"place": "場所",
+				"quantity": "分割する数量",
+				"submit": "分割",
+				"there": "在庫 {{quantity}}",
+				"title": "{{number}} を分割"
+			},
+			"stock": {
+				"none": "在庫は残っていません。",
+				"notForUse": "ここの在庫は使用できません",
+				"ofWhich": "{{onHand}}（うち利用可能 {{available}}）",
+				"scrap": "廃棄・調整",
+				"scrapHere": "{{place}} の在庫を廃棄・調整",
+				"title": "所在"
+			},
+			"toast": {
+				"accepted": "{{number}} を合格に戻しました",
+				"error": "処理できませんでした。もう一度お試しください。",
+				"held": "{{number}} を保留にしました",
+				"merged": "{{number}} に統合しました",
+				"rejected": "{{number}} を不合格にしました",
+				"released": "{{number}} の保留を解除しました",
+				"saved": "保存しました",
+				"split": "ロット {{number}} を作成しました"
+			},
+			"views": {
+				"files": "ファイル",
+				"history": "履歴",
+				"lot": "ロット",
+				"movements": "入出庫",
+				"trace": "トレース"
+			},
+			"yes": "はい"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "リコールに追加",
+				"close": "リコールをクローズ",
+				"csv": "CSVをエクスポート",
+				"edit": "編集",
+				"holdAll": "すべてのロットを保留にする",
+				"lookAgain": "新しいロットを探す",
+				"reopen": "再オープン"
+			},
+			"audit": {
+				"closed": "リコールをクローズしました",
+				"opened": "リコールを開始しました"
+			},
+			"close": {
+				"description_other": "このリコールで {{count}} 件のロットを保留しています。ここで解除しない限り、保留のままになります。",
+				"descriptionNone": "このリコールで保留しているロットはありません。",
+				"note": "メモ（任意）",
+				"release": "このリコールによるロットの保留を解除する",
+				"submit": "リコールをクローズ",
+				"title": "リコール {{number}} をクローズしますか？"
+			},
+			"edit": {
+				"title": "リコール {{number}} を編集"
+			},
+			"fields": {
+				"closed": "クローズ日",
+				"held": "保留中",
+				"inStock": "在庫あり",
+				"lots": "ロット",
+				"reason": "理由",
+				"shipped": "出庫済み",
+				"title": "タイトル"
+			},
+			"history": {
+				"closed": "がリコールをクローズしました",
+				"closedReleased": "がリコールをクローズし、ロットの保留を解除しました",
+				"lotsAdded_other": "が {{count}} 件のロットを追加しました",
+				"lotsHeld_other": "が {{count}} 件のロットを保留にしました",
+				"reopened": "がリコールを再オープンしました"
+			},
+			"list": {
+				"anyStatus": "すべてのステータス",
+				"emptyDescription": "ロットに不良が見つかったとき、リコールを使うと、そこから作られたすべてのものと受け取った相手を特定できます。",
+				"emptyTitle": "リコールはありません",
+				"held_other": "保留中 {{count}} 件",
+				"noMatchDescription": "別の検索語やステータスをお試しください。",
+				"noMatchTitle": "リコールが見つかりません",
+				"search": "リコールを検索",
+				"status": "ステータス"
+			},
+			"open": {
+				"action": "リコールを開始",
+				"description": "これらのロットから作られたものをすべて探します。在庫は移動しません。",
+				"findLot": "番号または品目でロットを検索",
+				"hold": "見つかったロットをすべて保留にする",
+				"lots": "疑いのあるロット",
+				"noLotFound": "ロットが見つかりません",
+				"noTask": "タスクなし",
+				"project": "フォローアップタスクの作成先",
+				"reasonPlaceholder": "どのような不具合がありますか？",
+				"removeLot": "{{number}} を削除",
+				"submit": "リコールを開始",
+				"title": "リコールを開始"
+			},
+			"page": {
+				"back": "リコールに戻る",
+				"made": "これらから作られたもの",
+				"madeNone": "これらから作られた、ロット番号のあるものはありません。",
+				"newLots_other": "その後、これらから {{count}} 件のロットが作られました。まだリコールに含まれていません。",
+				"nobody": "これらのロットは1件も出庫されていません。",
+				"notFoundDescription": "削除されたか、表示する権限がない可能性があります。",
+				"notFoundTitle": "リコールが見つかりません",
+				"notTracked": "ロット番号がないため、トレースはここで終わります",
+				"openedBy": "{{name}} が {{date}} に開始",
+				"orders": "使用した製造オーダー",
+				"partners": "受取先",
+				"someone": "誰か",
+				"suspects": "疑いのあるロット"
+			},
+			"reach": {
+				"inStock_other": "在庫に残っているもの {{count}} 件",
+				"lots_other": "{{count}} 件のロット",
+				"others_other": "他 {{count}} 件",
+				"receivedBy": "受取先: {{names}}",
+				"shipped_other": "出庫済み {{count}} 件"
+			},
+			"status": {
+				"closed": "クローズ済み",
+				"open": "対応中"
+			},
+			"toast": {
+				"added_other": "{{count}} 件のロットを追加しました",
+				"closed": "リコール {{number}} をクローズしました",
+				"held_other": "{{count}} 件のロットを保留にしました",
+				"nothingNew": "これらのロットから新しく作られたものはありません",
+				"opened": "リコール {{number}} を開始しました",
+				"reopened": "リコール {{number}} を再オープンしました"
+			},
+			"views": {
+				"recall": "リコール",
+				"received": "受取先"
+			}
+		},
+		"settings": {
+			"auditAction": "ロットの設定を変更しました",
+			"days": "日",
+			"daysInvalid": "{{min}}〜{{max}} の整数で日数を入力してください。",
+			"expired": {
+				"block": "使用も出庫もできない",
+				"hint": "使用期限切れの在庫も、移動と棚卸はいつでもできます。",
+				"label": "在庫の使用期限が切れたとき",
+				"reason": "理由がある場合のみ可",
+				"warn": "先に警告を表示"
+			},
+			"failed": "保存できませんでした。もう一度お試しください。",
+			"loading": "ロットの設定を読み込み中",
+			"nearExpiry": {
+				"hint": "使用期限の何日前から表示するかを指定します。",
+				"label": "期限間近として表示"
+			},
+			"numbersDescription": "番号を入力しない場合、新しいロットとシリアル番号には次の番号が付きます。品目ごとに専用の番号も設定できます。",
+			"numbersTitle": "番号",
+			"openingHint": "初期在庫のファイルに、ロット番号と使用期限を追加してください。",
+			"openingLabel": "すでにある在庫",
+			"openItems": "品目を開く",
+			"openStock": "在庫を開く",
+			"recallProject": {
+				"hidden": "表示権限のないプロジェクトが設定されています。",
+				"hint": "リコールを開始すると、ここにタスクが作成されます。",
+				"label": "リコール用のプロジェクト",
+				"none": "プロジェクトなし"
+			},
+			"rulesDescription": "品目の「在庫」タブで、品目専用のルールを設定できます。",
+			"rulesTitle": "使用期限とリコール",
+			"saved": "保存しました",
+			"startTitle": "はじめに",
+			"trackHint": "在庫が入る前に、品目またはカテゴリの「追跡方法」をロット別またはシリアル番号別に設定してください。",
+			"trackLabel": "追跡する対象を選択"
+		},
+		"tabs": {
+			"lots": "ロット",
+			"recalls": "リコール",
+			"settings": "設定"
+		},
+		"title": "ロット",
+		"trace": {
+			"documentsCut": "ほかにもあります。最初の分だけが表示されています。",
+			"down": "使用先",
+			"downEmpty": "別のロットには使用されていません。",
+			"endsHere": "で、ロット番号のない {{item}} を製造しました。トレースはそこで終わります。",
+			"inProgress": "で一部が使われました。そのオーダーの完成品はまだ入庫されていません。",
+			"hiddenOrder": "表示権限のない製造オーダー",
+			"inStock": "在庫 {{quantity}}",
+			"noPartner": "名前の記載なし",
+			"receipts": "入庫",
+			"shipments": "出庫",
+			"step_other": "{{count}} 段階先",
+			"stoppedDepth": "トレースが非常に長いため、最初の段階だけが表示されています。",
+			"stoppedSize": "トレースが非常に長いため、最初のロットだけが表示されています。",
+			"up": "使用した材料",
+			"upEmpty": "ロット番号のあるものは使用されていません。",
+			"via": {
+				"consumed": "組み込み",
+				"merge": "統合",
+				"split": "分割"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "実績",
+			"add": "費用を追加",
+			"addDescription": "このオーダーにだけ計上されます。戻ってくる金額はマイナスで入力してください。",
+			"added": "費用を追加しました",
+			"addError": "費用を追加できませんでした。",
+			"addTitle": "費用を追加",
+			"amount": "金額",
+			"amountError": "0以外の金額を、小数点以下4桁までで入力してください。",
+			"cancel": "キャンセル",
+			"cost": "原価",
+			"costingOff": "「原価管理」モジュールがオフの間、このオーダーの時間に原価は付きません。",
+			"date": "日付",
+			"dateHint": "空欄の場合は本日になります。",
+			"difference": "差額",
+			"estimate": "見積",
+			"history": {
+				"added": "が費用を追加しました",
+				"removed": "が費用を取り消しました"
+			},
+			"incomplete": "見積が実際より低くなっています。オーダーのリリース時に、レートまたは品目原価が不足していました。",
+			"inCurrency": "金額はすべて {{currency}} です。",
+			"inProgress": "このオーダーの仕掛残高",
+			"kinds": {
+				"labour": "労務費",
+				"machine": "機械費",
+				"material": "材料費",
+				"other": "その他の費用",
+				"overhead": "間接費"
+			},
+			"machineRan": "機械 {{value}}",
+			"manual": "手動で追加した費用",
+			"manualNone": "外注費など、オーダーでは把握できない費用を追加してください。",
+			"materials": "材料別",
+			"noCost": "原価はまだありません",
+			"noEstimate": "見積はオーダーのリリース時に作成されます。",
+			"none": "—",
+			"note": "用途",
+			"notePlaceholder": "仕入先によるめっき加工",
+			"noWork": "時間はまだありません",
+			"ofEstimate": "見積 {{amount}}",
+			"operations": "作業別",
+			"otherCurrency": "このオーダーの時間には原価が付きません。レートは {{rates}}、このオーダーは {{currency}} で、通貨換算は行われません。",
+			"partUnpriced": "{{value}} の原価がまだありません",
+			"perPiece": "良品1個あたりの原価",
+			"planned": "計画 {{value}}",
+			"price": "不足している原価を追加",
+			"priced": "不足していた原価を追加しました",
+			"priceError": "不足している原価を追加できませんでした。",
+			"projectNote": "ここでは作業区のレートで時間を計算しています。プロジェクトのコストでは同じ時間を各メンバーのレートで計算しているため、両者を合算しないでください。",
+			"remove": "{{note}} を取り消す",
+			"removeConfirm": "取り消す",
+			"removed": "費用を取り消しました",
+			"removeDescription": "{{note}} はこのオーダーに計上されなくなります。",
+			"removeError": "費用を取り消せませんでした。",
+			"removeTitle": "この費用を取り消しますか？",
+			"save": "費用を追加",
+			"stillUnpriced": "まだ不足している原価があります。先にレートまたは品目原価を設定してください。",
+			"title": "原価",
+			"toStock": "在庫へ振替",
+			"total": "合計",
+			"totalSoFar": "現時点の合計",
+			"unpricedItems_other": "{{items}} は使用済みですが、原価がまだありません。",
+			"unpricedTime": "原価がまだない作業時間があります: {{time}}。",
+			"used": "使用 {{value}}",
+			"variance": "クローズ時の差異",
+			"worked": "作業 {{value}}",
+			"writtenOff": "損失計上"
+		},
+		"dashboard": {
+			"allLate": "納期遅れのオーダーをすべて表示",
+			"charged": "この期間の計上額",
+			"chargedByKind": "種類別の原価",
+			"chargedNote": "この期間に製造オーダーへ計上された額です。",
+			"costs": "原価",
+			"currency": "通貨",
+			"days": "過去 {{days}} 日間",
+			"done": "{{quantity}} 中 {{done}} 完了",
+			"draft": "下書き",
+			"dueSoon": "7日以内に納期",
+			"emptyDescription": "製造オーダーをリリースして数量を報告すると、ここに数値が表示されます。",
+			"emptyTitle": "表示するものはまだありません",
+			"export": "CSVをエクスポート",
+			"exportCut": "ファイルは5,000行までで打ち切られました。",
+			"exportError": "一覧をエクスポートできませんでした。",
+			"finished": "完了したオーダー",
+			"finishedLate": "納期遅れ",
+			"finishedNote": "完了した日で集計しています。",
+			"finishedTotal": "合計",
+			"hours": "作業区別の時間",
+			"hoursNote": "終了した時間です。計測中のタイマーは含まれません。",
+			"hoursValue": "{{hours}} 時間",
+			"inProgress": "仕掛品",
+			"inProgressDetail_other": "未完了のオーダー {{count}} 件",
+			"late": "納期遅れ",
+			"lateTitle": "納期遅れのオーダー",
+			"loading": "ダッシュボードを読み込み中",
+			"machines": "機械",
+			"more": "さらに表示",
+			"noCosts": "この期間に原価はありません。",
+			"noFinished": "この期間に完了したオーダーはありません。",
+			"noHours": "この期間に記録された時間はありません。",
+			"noOutput": "この期間に報告された良品はありません。",
+			"noReason": "理由なし",
+			"noScrap": "この期間に報告された仕損はありません。",
+			"nothingLate": "納期遅れのオーダーはありません。",
+			"noWorkCenter": "作業区なし",
+			"onTime": "納期内",
+			"open": "未完了のオーダー",
+			"output": "良品数",
+			"outputNote": "最後の作業を終えた数量です（単位: {{unit}}）。",
+			"people": "人",
+			"period": "期間",
+			"production": "生産",
+			"running": "進行中",
+			"scrap": "理由別の仕損",
+			"scrapNote": "すべての作業の合計です（単位: {{unit}}）。",
+			"toClose": "クローズ可能",
+			"topOnly": "上位 {{top}} 件を表示しています。",
+			"toStock": "在庫へ振替",
+			"unit": "単位",
+			"variance": "差異",
+			"weekOf": "{{date}} の週",
+			"wip": "仕掛品",
+			"wipEmpty": "原価が残っている未完了のオーダーはありません。",
+			"wipMaterial": "材料 {{amount}}",
+			"wipNote": "未完了のオーダーに計上され、まだ在庫へ振り替えられていない額です。",
+			"wipOther": "その他 {{amount}}",
+			"wipStock": "在庫へ振替 {{amount}}",
+			"wipTime": "時間 {{amount}}",
+			"writtenOff": "損失計上"
+		},
+		"floor": {
+			"close": "閉じる",
+			"details": {
+				"after": "後の作業",
+				"allTime": "全員の時間",
+				"assignee": "担当者",
+				"before": "前の作業",
+				"customer": "顧客",
+				"due": "納期",
+				"item": "品目",
+				"machineTime": "機械時間",
+				"myTime": "自分の時間",
+				"notes": "現場への連絡事項",
+				"order": "製造オーダー",
+				"orderQuantity": "オーダー数量",
+				"planned": "計画時間"
+			},
+			"due": "納期 {{date}}",
+			"failed": "処理できませんでした。もう一度お試しください。",
+			"files": {
+				"item": "品目",
+				"operation": "この作業",
+				"order": "製造オーダー"
+			},
+			"finish": {
+				"anyway": "それでも終了",
+				"by": "{{name}} が終了",
+				"done": "終了しました。",
+				"doneNext": "終了しました。次: {{next}}",
+				"missing": "まだ終わっていません",
+				"orderDone": "終了しました。これでオーダーの最後の作業が終わりました。",
+				"over": "この作業は終了しています。",
+				"overrideReason": "それでも終了する理由",
+				"reopen": "再オープン",
+				"reportFirst": "数量を報告",
+				"reportRest": "良品 {{quantity}} を報告して終了",
+				"short": "数量不足のまま終了",
+				"shortReason": "数量不足のまま終了する理由",
+				"title": "終了"
+			},
+			"gone": {
+				"description": "削除されたか、オーダーを表示する権限がありません。",
+				"title": "この作業は見つかりません"
+			},
+			"inspection": {
+				"again": "再検査",
+				"continue": "続ける",
+				"error": "検査を開始できませんでした。もう一度お試しください。",
+				"failed": "不合格",
+				"open": "未完了",
+				"passed": "合格",
+				"start": "検査を開始",
+				"view": "内容を見る"
+			},
+			"late": "{{date}} から納期遅れ",
+			"mine": {
+				"assigned": "自分が担当",
+				"nothing": "担当している作業はありません。ステーションから作業を選ぶか、工程管理票をスキャンしてください。",
+				"recent": "最近の作業",
+				"running": "進行中",
+				"toStation": "ステーションの作業待ちを開く"
+			},
+			"problem": {
+				"machine": "機械の問題を報告",
+				"quality": "品質問題を報告",
+				"title": "問題がありますか？"
+			},
+			"problems": {
+				"alreadyReceived": "このうち {{received}} はすでに入庫済みです。",
+				"assigneeNoAccess": "この人はオーダーを表示できません。",
+				"cancelled": "この作業は中止されました。",
+				"down": "{{workCenter}} は停止中です。",
+				"finished": "この作業はすでに終了しています。",
+				"inspectionFailed": "検査「{{name}}」は不合格でした。",
+				"inspectionOpen": "検査「{{name}}」はまだサインオフされていません。",
+				"instructionOpen": "作業指示書がまだ終わっていません。",
+				"machineBusy": "機械は {{number}} の作業「{{operation}}」で稼働中です。",
+				"machineBusyElsewhere": "機械は別の作業で稼働中です。",
+				"maintained": "{{workCenter}} は現在保全中です。",
+				"nothingReported": "まだ何も報告されていません。",
+				"notReleased": "{{number}} はまだリリースされていません。",
+				"noWorkCenter": "この作業には作業区がないため、計測する機械がありません。",
+				"onHold": "保留中: {{numbers}}。",
+				"orderFinished": "{{number}} は終わっています。",
+				"orderPaused": "{{number}} は一時停止中です。先にオーダーを再開してください。",
+				"processElsewhere": "{{workCenter}} ではこの工程を実施していません。",
+				"reasonRequired": "理由を選択するか、メモを入力してください。",
+				"short": "{{target}} に対して {{short}} 不足しています。",
+				"shortReason": "数量不足のまま終了する理由を入力してください。",
+				"stepsFailed": "不合格の手順: {{steps}}。",
+				"stepsOpen": "未完了の手順: {{steps}}。",
+				"timersRunning": "作業中の人がいます。移動する前に作業を一時停止してください。",
+				"tooMany": "良品の合計が {{good}} になります。計画数は {{target}} です。",
+				"unitQuantity": "シリアル番号1つにつき1個です。1個ずつ報告してください。",
+				"unitReported": "{{number}} はここですでに良品として報告されています。",
+				"unitRequired": "報告するシリアル番号を選択してください。",
+				"unitScrapped": "{{number}} は仕損になっています。",
+				"unitUnknown": "このシリアル番号は、このオーダーのものではありません。",
+				"waiting": "先に行う作業が終わっていません: {{operations}}。"
+			},
+			"progressSpoken": "{{target}} 中、良品 {{good}}",
+			"readOnly": "この作業は閲覧のみです。あなたのロールでは報告できません。",
+			"refusedHere_other": "このデバイスからの変更 {{count}} 件が拒否されました。オフラインの変更を開いて対処してください。",
+			"report": {
+				"all": "すべて {{quantity}}",
+				"done": "{{what}}: {{quantity}} を報告しました。",
+				"good": "良品",
+				"howMany": "数量",
+				"note": "メモ（任意）",
+				"notHere": "{{code}} はこのオーダーのシリアル番号ではありません。",
+				"reason": "理由",
+				"rework": "手直し",
+				"scanUnit": "シリアル番号をスキャン",
+				"scrap": "仕損",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "対象のシリアル番号",
+				"why": "何がありましたか？"
+			},
+			"reports": {
+				"correction": "訂正",
+				"empty": "まだ何も報告されていません。",
+				"takeBack": "取り消す",
+				"takenBack": "取り消し済み",
+				"takenBackDone": "報告を取り消しました。"
+			},
+			"reworkOperation": "手直し",
+			"savedOnDevice": "このデバイスに保存しました。オンラインに戻ると送信されます。",
+			"scan": {
+				"failed": "コードを検索できませんでした。もう一度お試しください。",
+				"label": "工程管理票またはシリアル番号をスキャン",
+				"none": "コード {{code}} に該当するものはありません。",
+				"which": "どれですか？"
+			},
+			"setup": {
+				"settings": "設定値",
+				"tools": "工具"
+			},
+			"shift": {
+				"end": "シフトを終了",
+				"ended_other": "シフトを終了しました。{{count}} 件のタイマーを停止しました。",
+				"today": "本日: {{time}}"
+			},
+			"someone": "誰か",
+			"start": {
+				"labour": "作業を開始",
+				"machine": "機械を開始",
+				"pause": "{{what}}を一時停止",
+				"setup": "段取りを開始"
+			},
+			"station": {
+				"change": "作業区を変更",
+				"choose": "このデバイスはどこにありますか？",
+				"down": "停止中",
+				"empty": "ここに作業待ちはありません。",
+				"later": "前の作業を待機中",
+				"maintained": "保全中",
+				"next": "次",
+				"none": "作業区はまだありません。「保全」で追加してください。",
+				"now": "現在",
+				"open_other": "未完了 {{count}} 件",
+				"remembered": "このデバイスに記憶されるため、次回からすぐに作業待ちが開きます。"
+			},
+			"steps": {
+				"allUnits": "すべて",
+				"atLeast": "{{min}} 以上",
+				"atMost": "{{max}} 以下",
+				"between": "{{min}}〜{{max}}",
+				"fail": "不合格",
+				"failed": "不合格",
+				"pass": "合格",
+				"photoAdded": "写真を追加しました",
+				"required": "必須",
+				"save": "保存",
+				"takePhoto": "写真を撮る",
+				"unit": "シリアル番号"
+			},
+			"tabs": {
+				"details": "詳細",
+				"files": "ファイル",
+				"instruction": "作業指示書",
+				"label": "作業",
+				"material": "材料",
+				"notes": "メモ",
+				"reports": "報告",
+				"steps": "手順"
+			},
+			"timers": {
+				"labour": "作業",
+				"machine": "機械",
+				"setup": "段取り"
+			},
+			"unit": {
+				"back": "現場に戻る",
+				"goneDescription": "製造オーダーに含まれていないか、そのオーダーを表示する権限がありません。",
+				"goneTitle": "この個体は見つかりません",
+				"history": "実施した作業",
+				"next": "次: {{operation}}",
+				"noHistory": "まだ何も報告されていません。",
+				"parts": "組み込まれた部品",
+				"pieces": "数量",
+				"position": "{{position}} / {{count}}",
+				"route": "工程順序",
+				"scrapped": "仕損",
+				"title": "個体"
+			},
+			"unreachable": "サーバーに接続できません。何も保存されていません。",
+			"views": {
+				"label": "現場",
+				"mine": "自分の作業",
+				"station": "ステーション"
+			},
+			"waitingHere_other": "{{count}} 件の変更が、オンラインに戻るまでこのデバイスで待機しています。",
+			"you": "あなた"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "アーカイブ",
+				"archived": "アーカイブしました",
+				"delete": "削除",
+				"deleteDraft": "下書きを削除",
+				"duplicate": "複製",
+				"duplicated": "{{number}} としてコピーしました",
+				"edit": "詳細を編集",
+				"failed": "処理できませんでした。もう一度お試しください。",
+				"newVersion": "新しいバージョン",
+				"print": "印刷（PDF）",
+				"printDraft": "下書きを印刷（PDF）",
+				"publish": "公開",
+				"published": "バージョン {{version}} が使用中になりました",
+				"restore": "復元",
+				"restored": "復元しました",
+				"versionMade": "バージョン {{version}} を作成しました"
+			},
+			"archiveDialog": {
+				"confirm": "アーカイブ",
+				"description": "新しく開始できなくなり、タスクや作業の完了を妨げることもなくなります。後で復元できます。",
+				"title": "{{name}} をアーカイブしますか？"
+			},
+			"audit": {
+				"archived": "作業指示書をアーカイブしました",
+				"category": "作業指示書",
+				"created": "作業指示書を作成しました",
+				"deleted": "作業指示書を削除しました",
+				"published": "作業指示書を公開しました",
+				"restored": "作業指示書を復元しました",
+				"runOverridden": "未完了の手順を残したまま作業指示書を終了しました",
+				"target": "作業指示書"
+			},
+			"back": "作業指示書に戻る",
+			"checks": {
+				"atLeast": "{{min}} 以上",
+				"atMost": "{{max}} 以下",
+				"list": "リストから選択",
+				"number": "数値",
+				"pass_fail": "合格／不合格",
+				"photo": "写真",
+				"range": "{{min}}〜{{max}}",
+				"text": "テキスト"
+			},
+			"chooseVersion": "バージョン",
+			"clearFilters": "フィルターをクリア",
+			"deleteDescription": "まだ公開されていません。手順とファイルも一緒に削除されます。",
+			"deleteDraftConfirm": "下書きを削除",
+			"deleteDraftDescription": "この下書きに書いた手順は失われます。公開済みのバージョンは残ります。",
+			"deleteDraftTitle": "下書き v{{version}} を削除しますか？",
+			"download": {
+				"draft": "下書きを印刷（PDF）",
+				"instruction": "印刷（PDF）"
+			},
+			"draftVersion": "下書き v{{version}}",
+			"emptyDescription": "作業のやり方を、写真、動画、チェック項目を付けて手順ごとに書きましょう。",
+			"emptyTitle": "作業指示書はまだありません",
+			"fields": {
+				"answer": "回答",
+				"check": "チェック項目",
+				"max": "最大",
+				"min": "最小",
+				"options": "選択肢",
+				"publishedAt": "公開日",
+				"version": "バージョン"
+			},
+			"fileLibrary": {
+				"instruction": "作業指示書",
+				"run": "作業指示書の実施"
+			},
+			"filterStatus": "ステータス",
+			"form": {
+				"cancel": "キャンセル",
+				"create": "作成",
+				"createTitle": "新しい作業指示書",
+				"description": "次に手順を追加します。公開するとほかの人にも表示されます。",
+				"editTitle": "詳細を編集",
+				"item": "品目",
+				"itemEmpty": "一致する品目はありません。",
+				"itemHint": "任意です。選択すると、品目のページにも表示されます。",
+				"itemNone": "品目なし",
+				"itemPlaceholder": "品目を選択",
+				"itemSearch": "品目を検索",
+				"name": "名前",
+				"save": "保存",
+				"saveFailed": "保存できませんでした。もう一度お試しください。",
+				"summary": "短い説明"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "が {{operation}} で、未完了の手順を残したまま {{instruction}} を終了しました: {{reason}}",
+				"finishedOnOrder": "が {{operation}} で {{instruction}} を終了しました"
+			},
+			"historyActions": {
+				"archived": "がアーカイブしました",
+				"published": "がバージョン {{version}} を使用中にしました",
+				"restored": "が復元しました",
+				"versionCreated": "がバージョン {{version}} を作成しました",
+				"versionDeleted": "が下書きのバージョン {{version}} を削除しました"
+			},
+			"item": {
+				"title": "作業指示書"
+			},
+			"missingDescription": "削除されたか、表示する権限がありません。",
+			"missingTitle": "作業指示書が見つかりません",
+			"more": "さらに表示",
+			"new": "新しい作業指示書",
+			"noMatchDescription": "別の検索語を試すか、フィルターをクリアしてください。",
+			"noMatchTitle": "一致する作業指示書はありません",
+			"operation": {
+				"again": "もう一度実施",
+				"doneBy": "{{name}} が終了、{{date}}",
+				"inProgress": "進行中（{{name}} が開始）",
+				"notPublished": "選択した作業指示書は現在使用されていません。",
+				"open": "作業指示書を開く",
+				"optional": "任意です。",
+				"required": "作業を終了する前に、これを終えてください。",
+				"resume": "続ける",
+				"startFailed": "作業指示書を開けませんでした。",
+				"title": "作業指示書",
+				"view": "回答を見る"
+			},
+			"pdf": {
+				"draft": "下書き",
+				"step": "{{number}}. {{title}}",
+				"title": "作業指示書"
+			},
+			"picker": {
+				"empty": "一致する公開済みの作業指示書はありません。",
+				"none": "作業指示書なし",
+				"placeholder": "作業指示書を選択",
+				"search": "作業指示書を検索"
+			},
+			"player": {
+				"addNote": "メモを追加",
+				"answered": "{{name}} が回答",
+				"back": "戻る",
+				"close": "閉じる",
+				"confirmed": "確認済み",
+				"discard": "この実施を破棄",
+				"discardConfirm": "破棄",
+				"discardDescription": "これまでの回答と写真は削除されます。",
+				"discarded": "実施を破棄しました",
+				"discardTitle": "この実施を破棄しますか？",
+				"done": "完了して次へ",
+				"fail": "不合格",
+				"finish": "終了",
+				"finished": "作業指示書を終了しました",
+				"finishFailed": "終了できませんでした。もう一度お試しください。",
+				"media": "画像 {{number}} / {{count}}",
+				"missingDescription": "削除されたか、表示する権限がありません。",
+				"missingTitle": "実施記録が見つかりません",
+				"newerVersion": "この実施の開始後に、バージョン {{version}} が公開されました。この実施ではバージョン {{current}} を引き続き使用します。",
+				"next": "次へ",
+				"nextMedia": "次の画像",
+				"noSteps": "この作業指示書には手順がありません。",
+				"notAnswered": "未回答",
+				"note": "メモ",
+				"openSteps_other": "必須の手順が {{count}} 件残っています。",
+				"outside": "許容範囲外",
+				"override": "未完了の手順を残して終了",
+				"overrideConfirm": "それでも終了",
+				"overrideDescription": "あなたの名前と理由が、この実施記録に保存されます。",
+				"overrideReason": "理由",
+				"overrideTitle": "未完了の手順を残して終了しますか？",
+				"overview": "すべての手順",
+				"pass": "合格",
+				"photoFailed": "写真を保存できませんでした。もう一度お試しください。",
+				"photoOf": "{{title}} の写真",
+				"previousMedia": "前の画像",
+				"readOnly": "この実施記録は閲覧のみで、変更できません。",
+				"readyText": "必須の手順はすべて完了しています。",
+				"replacePhoto": "写真を撮り直す",
+				"required": "回答が必要です",
+				"requiredConfirm": "確認が必要です",
+				"review": "内容を確認",
+				"reviewTitle": "作業指示書を終了",
+				"save": "保存",
+				"saveFailed": "回答を保存できませんでした。もう一度お試しください。",
+				"saveNote": "メモを保存",
+				"step": "手順 {{number}} / {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "写真を撮る",
+				"title": "作業指示書",
+				"typeNumber": "数値を入力してください。"
+			},
+			"properties": {
+				"created": "作成日",
+				"createdBy": "作成者",
+				"draft": "下書き",
+				"inUse": "使用中",
+				"item": "品目",
+				"none": "なし",
+				"title": "プロパティ",
+				"updated": "変更日"
+			},
+			"publishDialog": {
+				"confirm": "公開",
+				"description": "新しく始める作業にはこのバージョンが使われます。すでに始めた作業では、元のバージョンがそのまま使われます。",
+				"note": "変更内容",
+				"noteHint": "任意です。バージョンの一覧に表示されます。",
+				"title": "バージョン {{version}} を公開しますか？"
+			},
+			"run": {
+				"finished": "終了日時",
+				"lot": "ロットまたはシリアル番号",
+				"openOperation": "作業を開く",
+				"openTask": "タスクを開く",
+				"operation": "作業",
+				"overrideReason": "途中で終了した理由",
+				"resultTitle": "回答",
+				"started": "開始日時",
+				"task": "タスク"
+			},
+			"runs": {
+				"empty": "まだ誰も実施していません。",
+				"finished": "終了",
+				"more": "最新の実施記録だけが表示されています。",
+				"open": "進行中",
+				"overridden": "未完了の手順を残して終了",
+				"title": "実施記録",
+				"version": "バージョン {{version}}"
+			},
+			"search": "作業指示書を検索",
+			"status": {
+				"archived": "アーカイブ済み",
+				"draft": "下書き",
+				"published": "使用中",
+				"replaced": "置き換え済み"
+			},
+			"statusAll": "使用中と下書き",
+			"stepCount_other": "{{count}} 手順",
+			"stepDialog": {
+				"addMedia": "ファイルを追加",
+				"addTitle": "手順を追加",
+				"caption": "{{name}} のキャプション",
+				"captionPlaceholder": "キャプション",
+				"check": "チェック項目",
+				"checkLabel": "質問",
+				"checkLabelPlaceholder": "ケーブルはしっかり締まっていますか？",
+				"checkNone": "チェック項目なし",
+				"chooseMedia": "この作業指示書のファイルから選択",
+				"content": "作業内容",
+				"contentPlaceholder": "作業内容を書きます。/ を入力するとリストなどを挿入できます。",
+				"description": "1つの手順には1つのことだけを書きましょう。文章よりも写真のほうが伝わります。",
+				"editTitle": "手順を編集",
+				"max": "最大値",
+				"media": "写真、動画、ファイル",
+				"min": "最小値",
+				"moveEarlier": "{{name}} を前に移動",
+				"options": "選択肢",
+				"optionsHint": "1行に1つ、2つ以上の選択肢を入力してください。",
+				"removeMedia": "{{name}} を削除",
+				"required": "終了前に必須",
+				"requiredHint": "チェック項目がない場合は、手順を実施したことを作業者が確認します。",
+				"save": "手順を保存",
+				"saveAndAdd": "保存して次を追加",
+				"title": "タイトル",
+				"unit": "単位",
+				"video": "動画リンク",
+				"videoHint": "YouTube、Vimeo、Loom、Dailymotion のリンクは手順の中で再生されます。その他のリンクは新しいタブで開きます。",
+				"videoInvalid": "https:// で始まる完全なアドレスを入力してください"
+			},
+			"steps": {
+				"actionsFor": "{{title}} の操作",
+				"add": "手順を追加",
+				"archivedNotice": "この作業指示書はアーカイブ済みです。新しい作業には使用できません。以前にリリースされたオーダーでは引き続き使用されます。",
+				"downAction": "下へ移動",
+				"edit": "{{title}} を編集",
+				"empty": "手順はまだありません。",
+				"emptyEdit": "手順はまだありません。最初の手順を追加してください。",
+				"limit": "作業指示書に追加できる手順の上限に達しました。",
+				"notPublished": "これは下書きです。現在はバージョン {{version}} が引き続き使用されています。",
+				"notPublishedYet": "これは下書きです。使用できるようにするには公開してください。",
+				"number": "手順 {{number}}",
+				"oldVersion": "このバージョンは置き換えられました。使用中のバージョンは {{version}} です。",
+				"openFile": "{{name}} を開く",
+				"photoAlt": "{{title}} の画像",
+				"readRequired": "確認必須",
+				"removeAction": "削除",
+				"removeDescription": "この下書きから手順が削除されます。ファイルは作業指示書に残ります。",
+				"required": "必須",
+				"title": "手順",
+				"upAction": "上へ移動",
+				"video": "動画を開く",
+				"videoTitle": "{{title}} の動画"
+			},
+			"tabs": {
+				"files": "ファイル",
+				"history": "履歴",
+				"steps": "手順",
+				"use": "使用先",
+				"versions": "バージョン"
+			},
+			"task": {
+				"add": "作業指示書を追加",
+				"cancel": "キャンセル",
+				"change": "作業指示書を変更",
+				"dialogDescription": "タスクから手順に沿って実施できます。",
+				"dialogTitle": "このタスクの作業指示書",
+				"label": "作業指示書",
+				"loadError": "読み込めませんでした",
+				"removed": "作業指示書を削除しました",
+				"required": "タスクを完了する前に、作業指示書を終える必要があります",
+				"requiredShort": "必須",
+				"save": "保存",
+				"saved": "作業指示書を追加しました"
+			},
+			"use": {
+				"methodVersion": "製造方法 v{{version}}",
+				"none": "まだどこでも使用されていません。品目の製造方法の作業、またはタスクで選択してください。"
+			},
+			"versions": {
+				"change": {
+					"added": "追加",
+					"changed": "変更",
+					"moved": "移動",
+					"removed": "削除"
+				},
+				"changedOn": "{{date}} に変更",
+				"compareTitle": "変更内容",
+				"fields": {
+					"check": "チェック項目",
+					"content": "本文",
+					"media": "ファイル",
+					"required": "必須",
+					"title": "タイトル",
+					"video": "動画リンク"
+				},
+				"from": "比較元",
+				"noChanges": "この2つのバージョンの手順は同じです。",
+				"open": "バージョン {{version}} を表示",
+				"place": "手順 {{from}} が手順 {{to}} になりました",
+				"publishedBy": "{{name}} が公開、{{date}}",
+				"publishedOn": "{{date}} に公開",
+				"startFrom": "このバージョンから新しいバージョンを作成",
+				"title": "バージョン",
+				"to": "比較先"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "バージョン {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "作業指示書の公開と、実施の終了",
+				"label": "作業指示書"
+			}
+		},
+		"materials": {
+			"actionsFor": "{{name}} の操作",
+			"automatic": "自動払い出し",
+			"available": "利用可能 {{quantity}}",
+			"demand": {
+				"due": "納期 {{date}}",
+				"list": "必要 {{quantity}}",
+				"more_other": "ほかに {{count}} 件のオーダーでも必要です。",
+				"title": "必要としている製造オーダー"
+			},
+			"each": "1個あたり {{quantity}}",
+			"edit": "変更",
+			"empty": "このオーダーには材料がありません。必要なものを追加するか、品目の製造方法からコピーしてください。",
+			"failed": "処理できませんでした。もう一度お試しください。",
+			"form": {
+				"add": "追加",
+				"addTitle": "材料を追加",
+				"automatic": "自動で払い出す",
+				"automaticHint": "完成品の入庫時に、在庫から払い出されます。",
+				"bin": "払い出し元",
+				"description": "このオーダーだけが変更されます。",
+				"editTitle": "材料を変更",
+				"item": "品目",
+				"loss": "見込みロス",
+				"lossHint": "製造に必要な数量に上乗せされます。",
+				"noOperation": "すべての作業",
+				"note": "メモ",
+				"operation": "使用する作業",
+				"quantityPer": "1個あたりの数量",
+				"save": "保存"
+			},
+			"issue": "払い出す",
+			"issuedOf": "{{required}} 中 {{issued}} 払い出し済み",
+			"lossOf": "ロス {{percent}}%",
+			"lotsOnOrder": "このオーダーのロットとシリアル番号",
+			"more": "材料のその他の操作",
+			"move": {
+				"all": "すべて",
+				"anyBin": "在庫のある場所から",
+				"countOnly": "「在庫」がオフのため、このオーダーの数値だけが変わります。",
+				"firstBin": "{{bin}} を優先",
+				"fromOf": "{{name}} の払い出し元",
+				"issued": "{{number}} で材料を払い出しました",
+				"issueDescription": "このオーダー用に、材料を在庫から払い出します。",
+				"issueTitle": "{{number}} に材料を払い出す",
+				"needed": "{{required}} 中、あと {{quantity}} 必要",
+				"none": "クリア",
+				"nothingToIssue": "このオーダーに必要なものはすべて払い出し済みか、ラベルのスキャンが必要です。",
+				"nothingToReturn": "このオーダーに払い出されたものはありません。",
+				"onOrder": "オーダーに {{quantity}}",
+				"quantityOf": "{{name}} の数量",
+				"returnDescription": "使用しなかったものを在庫に戻します。",
+				"returned": "{{number}} で材料を戻しました",
+				"returnTitle": "{{number}} から材料を戻す",
+				"toOf": "{{name}} の戻し先",
+				"whereItWas": "元の場所"
+			},
+			"moves": {
+				"issued": "払い出し",
+				"lines_other": "{{count}} 明細",
+				"returned": "戻し入れ",
+				"showAll": "{{count}} 件すべて表示",
+				"takeBack": "取り消す",
+				"takeBackDescription": "在庫とこのオーダーの両方で元に戻します。一覧には「取り消し済み」として残ります。",
+				"takeBackOne": "{{number}} を取り消す",
+				"takeBackTitle": "{{number}} を取り消しますか？",
+				"takenBack": "取り消し済み",
+				"takenBackToast": "{{number}} を取り消しました"
+			},
+			"picking": {
+				"action": "ピッキングリストを作成",
+				"description": "このオーダーのために、在庫からラインへ運ぶものをまとめた一覧です。ピッキングが完了するまで在庫は動きません。",
+				"done": "ピッキング済み",
+				"lists": "ピッキングリスト",
+				"made": "ピッキングリスト {{number}} を作成しました",
+				"open": "未完了",
+				"short": "在庫が不足しています: {{items}}",
+				"submit": "リストを作成",
+				"title": "ピッキングリスト",
+				"to": "運び先",
+				"workCenter": "作業区の保管場所"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: このロットまたはシリアル番号で、オーダーに払い出されているのは {{issued}} だけです。",
+				"overIssue": "{{item}}: 払い出しの合計が {{total}} になります。このオーダーに必要なのは {{required}} です。",
+				"returnAboveIssued": "{{item}}: オーダーに払い出されているのは {{issued}} だけです。",
+				"scanRequired": "{{item}}: 払い出すにはラベルをスキャンしてください。",
+				"short": "{{item}}: 必要数 {{needed}} に対し、この拠点で使用できるのは {{free}} です。",
+				"siteMissing": "先に拠点を選択してください。材料はその拠点から払い出され、完成品はそこに入庫されます。",
+				"shortHidden": "{{item}}: 必要数 {{needed}} に対し、この拠点で使用できる在庫が足りません。"
+			},
+			"remove": "削除",
+			"removeDescription": "このオーダーでは不要になります。品目の製造方法はそのまま残ります。",
+			"removeTitle": "{{name}} をこのオーダーから削除しますか？",
+			"return": "戻す",
+			"returnMaterial": "材料を戻す",
+			"scan": {
+				"action": "スキャン",
+				"cancel": "キャンセル",
+				"description": "{{number}} に払い出す材料のラベルをスキャンしてください。",
+				"done": "{{item}} を {{quantity}} 払い出しました",
+				"from": "{{bin}} から",
+				"hint": "ロット、シリアル番号、または品目のラベル。",
+				"label": "材料をスキャン",
+				"needsLot": "{{item}} はロットまたはシリアル番号で追跡されています。そのラベルをスキャンしてください。",
+				"nothing": "これ以上必要なものはありません。",
+				"notOnOrder": "{{code}} はこのオーダーの材料ではありません。",
+				"quantity": "数量",
+				"scanIt": "ラベルをスキャン",
+				"take": "{{quantity}} を払い出す",
+				"title": "スキャンして払い出し",
+				"waiting": "まだ必要なもの",
+				"which": "どれですか？"
+			},
+			"short": "不足: 利用可能 {{quantity}}",
+			"title": "材料"
+		},
+		"noAccess": {
+			"description": "あなたのロールでは製造オーダーを表示できません。ワークスペース管理者にアクセス権を依頼してください。",
+			"title": "生産へのアクセス権がありません"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "オーダーを中止",
+				"close": "オーダーをクローズ",
+				"complete": "完了",
+				"copyMethod": "現在の製造方法をコピー",
+				"delete": "下書きを削除",
+				"duplicate": "複製",
+				"edit": "編集",
+				"pause": "一時停止",
+				"release": "リリース",
+				"reopen": "再オープン",
+				"resume": "再開"
+			},
+			"allowance": "＋仕損見込み {{quantity}}",
+			"audit": {
+				"category": "製造オーダー",
+				"created": "製造オーダーを作成しました",
+				"deleted": "製造オーダーを削除しました",
+				"statusChanged": "製造オーダーのステータスを変更しました"
+			},
+			"back": "製造オーダー",
+			"bulk": {
+				"all_other": "下書き {{count}} 件すべて",
+				"anyway_other": "それでも {{count}} 件をリリース",
+				"description": "オーダーは1件ずつ確認されます。リリースできないものは下書きのまま残ります。",
+				"empty": "リリースする下書きはありません。",
+				"open": "下書きをリリース",
+				"released_other": "{{count}} 件の製造オーダーをリリースしました",
+				"submit_other": "{{count}} 件のオーダーをリリース",
+				"title": "製造オーダーをリリース"
+			},
+			"cancel": {
+				"description": "このオーダーの作業は停止し、再開できません。製造したものと使用したものは履歴に残ります。",
+				"keep": "オーダーを残す",
+				"reason": "理由",
+				"title": "{{number}} を中止しますか？"
+			},
+			"close": {
+				"description": "クローズすると元に戻せません。以後、このオーダーに時間、材料、数量を追加できなくなります。",
+				"title": "{{number}} をクローズしますか？"
+			},
+			"complete": {
+				"description": "現在、{{quantity}} 中 {{done}} が完了しています。",
+				"overrideHint": "必須の作業指示書が終わっていません。理由を入力すれば、オーダーを完了できます。",
+				"overrideReason": "作業指示書を終えずに進める理由",
+				"quantity": "今回追加する良品数",
+				"quantityHint": "すべて報告済みの場合は空欄のままにしてください。",
+				"shortReason": "オーダー数量より少ない理由",
+				"title": "{{number}} を完了"
+			},
+			"create": {
+				"childTitle": "{{number}} 用の部品を製造",
+				"chooseProject": "プロジェクトを選択",
+				"description": "オーダーには品目の製造方法がコピーされます。リリースする前に変更できます。",
+				"everyDays": "納期の間隔（日）",
+				"firstDue": "最初の納期",
+				"leadDays": "納期の何日前に開始するか",
+				"more": "その他の詳細",
+				"projectHint": "オーダーのタスクがこのプロジェクトに作成されます。プロジェクトを表示できる人は、オーダーも表示できます。",
+				"series": "複数のオーダーに分割",
+				"seriesEven_other": "同じ数量のオーダー {{count}} 件",
+				"seriesUneven_other": "オーダー {{count}} 件。最後のオーダーの数量は {{last}} です。",
+				"siteHint": "オーダーのリリースに必要です。材料はこの拠点から払い出され、完成品はここに入庫されます。",
+				"size": "1オーダーあたりの数量",
+				"submit": "製造オーダーを作成",
+				"submitSeries_other": "{{count}} 件のオーダーを作成",
+				"taskDescription": "タスク {{key}} がこのオーダーのカードになり、オーダーに合わせて移動します。",
+				"title": "新しい製造オーダー",
+				"tooMany": "オーダーが {{max}} 件を超えます。1件あたりの数量を増やしてください。",
+				"total": "合計数量"
+			},
+			"createdBy": "{{name}} が {{date}} に作成",
+			"delete": {
+				"description": "下書きは完全に削除できます。このオーダーではまだ何も製造されていません。",
+				"task": "タスク {{key}} もゴミ箱に移動",
+				"title": "{{number}} を削除しますか？"
+			},
+			"details": "詳細",
+			"due": "納期 {{date}}",
+			"duplicate": {
+				"description": "品目の現在の作業と材料で新しい下書きを作成します。",
+				"title": "{{number}} を複製"
+			},
+			"edit": {
+				"noSite": "拠点なし",
+				"submit": "保存",
+				"title": "{{number}} を編集",
+				"usualBin": "品目の通常の保管場所"
+			},
+			"failed": "処理できませんでした。もう一度お試しください。",
+			"fields": {
+				"allowance": "仕損見込み分",
+				"bin": "完成品の入庫先",
+				"created": "作成日",
+				"customer": "顧客",
+				"dueDate": "納期",
+				"item": "品目",
+				"madeFor": "親オーダー",
+				"method": "製造方法",
+				"notes": "メモ",
+				"now": "現在の作業",
+				"number": "番号",
+				"priority": "優先度",
+				"progress": "進捗",
+				"project": "プロジェクト",
+				"quantity": "数量",
+				"received": "入庫済み",
+				"reference": "参照番号",
+				"revision": "リビジョン",
+				"site": "拠点",
+				"startDate": "開始予定日",
+				"started": "開始日時",
+				"status": "ステータス",
+				"task": "タスク",
+				"workCenter": "作業区"
+			},
+			"history": {
+				"materialAdded": "が材料 {{item}} を追加しました",
+				"materialBackflushed": "が {{document}} で材料を在庫から払い出しました",
+				"materialIssued": "が {{document}} で材料を払い出しました",
+				"materialRemoved": "が材料 {{item}} を削除しました",
+				"materialReturned": "が {{document}} で材料を戻しました",
+				"materialUpdated": "が材料 {{item}} を変更しました",
+				"methodCopied": "が製造方法のバージョン {{version}} をコピーしました",
+				"operationAdded": "が作業「{{operation}}」を追加しました",
+				"operationChanged": "が作業「{{operation}}」を変更しました",
+				"operationFinished": "が作業「{{operation}}」を終了しました",
+				"operationMoved": "が作業「{{operation}}」を別の作業区に移動しました",
+				"operationMovedTo": "が作業「{{operation}}」を {{workCenter}} に移動しました",
+				"operationRemoved": "が作業「{{operation}}」を削除しました",
+				"operationReopened": "が作業「{{operation}}」を再オープンしました",
+				"operationsSorted": "が作業の順序を変更しました",
+				"outputReceived": "が {{document}} で完成品を入庫しました",
+				"pickingList": "がピッキングリスト {{document}} を作成しました",
+				"sentBack_other": "が作業「{{operation}}」の {{quantity}} を手直しに戻しました",
+				"takenBack": "が {{document}} を取り消しました"
+			},
+			"itemPicker": {
+				"none": "品目が見つかりません",
+				"placeholder": "品目を選択",
+				"search": "番号または名前"
+			},
+			"itemSection": {
+				"all_other": "製造オーダー {{count}} 件をすべて表示",
+				"empty": "まだ何も製造されていません。",
+				"title": "製造オーダー"
+			},
+			"late": "納期遅れ、納期 {{date}}",
+			"list": {
+				"anyProject": "すべてのプロジェクト",
+				"anySite": "すべての拠点",
+				"anyStatus": "すべてのステータス",
+				"clear": "フィルターをクリア",
+				"emptyDescription": "製造オーダーでは、何を、いくつ、いつまでに作るかを指定します。作業と材料は品目から引き継がれ、カードも作成されます。",
+				"emptyTitle": "製造オーダーはまだありません",
+				"late": "納期遅れ",
+				"more": "さらに表示",
+				"noMatchDescription": "別の検索語を試すか、フィルターをクリアしてください。",
+				"noMatchTitle": "一致する製造オーダーはありません",
+				"open": "未完了",
+				"search": "番号、品目、顧客、参照番号",
+				"sort": "並べ替え",
+				"sortDue": "納期",
+				"sortItem": "品目",
+				"sortNewest": "新しい順",
+				"sortNumber": "番号",
+				"sortPriority": "優先度"
+			},
+			"methodVersion": "バージョン {{version}}",
+			"moved": "オーダーのステータスが「{{status}}」に変わりました。内容を確認して、もう一度お試しください。",
+			"new": "新しい製造オーダー",
+			"newMethod": {
+				"description": "このオーダーでは、作成時の製造方法が引き続き使用されています。現在のバージョンは {{version}} です。",
+				"title": "品目に新しい製造方法があります"
+			},
+			"notFoundDescription": "削除されたか、プロジェクトへのアクセス権がありません。",
+			"notFoundTitle": "製造オーダーが見つかりません",
+			"operation": {
+				"checklist": "チェックリスト",
+				"runMinutes": "1個あたりの時間（分）",
+				"setupMinutes": "段取り（分）",
+				"workInstruction": "作業指示書"
+			},
+			"operationForm": {
+				"added": "作業を追加しました",
+				"addParameter": "設定値を追加",
+				"addStep": "手順を追加",
+				"addTitle": "作業を追加",
+				"addTool": "工具を追加",
+				"afterHint": "選択した作業が終わると開始できます。",
+				"afterLast": "直前の作業の後に開始します。",
+				"afterNone": "すぐに開始できます。",
+				"choices": "選択肢（1行に1つ）",
+				"description": "変更されるのはこのオーダーだけです。品目の通常の製造方法は変わりません。",
+				"editTitle": "作業を編集",
+				"instructionRequired": "作業を終了する前に必須",
+				"max": "最大",
+				"min": "最小",
+				"more": "手順、設定値、工具",
+				"parameterInvalid": "設定値にはそれぞれ名前と値が必要です。",
+				"removeRow": "削除",
+				"saved": "作業を保存しました",
+				"setting": "設定値",
+				"stepInvalid": "手順を確認してください。それぞれにテキストが必要で、リストには2つ以上の選択肢が必要です。",
+				"stepKind": "回答"
+			},
+			"operations": {
+				"actionsFor": "{{name}} の操作",
+				"add": "作業を追加",
+				"after": "前提となる作業",
+				"down": "下へ移動",
+				"edit": "編集",
+				"empty": "作業はありません。品目を作るための作業を追加してください。",
+				"instructionVersion": "{{name}}、バージョン {{version}}",
+				"openFloor": "現場画面で開く",
+				"parameters": "設定値",
+				"planned": "計画時間",
+				"remove": "削除",
+				"removeDescription": "このオーダーから作業が削除されます。品目自体の製造方法はそのまま残ります。",
+				"required": "必須",
+				"rework": "手直し",
+				"shortReason": "数量不足のまま終了した理由",
+				"steps": "手順",
+				"title": "作業",
+				"tools": "工具",
+				"up": "上へ移動"
+			},
+			"parts": {
+				"make": "製造する",
+				"missing": "必要数 {{required}} のうち {{missing}} 不足",
+				"title": "内製する部品"
+			},
+			"picker": {
+				"error": "製造オーダーを読み込めませんでした。",
+				"loading": "製造オーダーを読み込み中…",
+				"none": "製造オーダーが見つかりません",
+				"placeholder": "製造オーダーを選択",
+				"search": "番号または品目"
+			},
+			"priority": {
+				"high": "高",
+				"low": "低",
+				"normal": "通常",
+				"urgent": "緊急"
+			},
+			"problems": {
+				"childOrdersOpen": "このオーダー用の部品を製造するオーダーがまだ終わっていません。",
+				"completeShort": "{{quantity}} 中 {{completed}} しか完了していません。",
+				"costWrittenOff": "このオーダーにかかった原価は損失として計上されます。",
+				"instructionNotChosen": "作業「{{operation}}」には作業指示書が必要ですが、選択されていません。",
+				"instructionNotFinished": "必須の作業指示書「{{name}}」が終わっていません。",
+				"instructionNotPublished": "作業「{{operation}}」の作業指示書「{{instruction}}」は公開されていません。",
+				"itemNotInUse": "{{item}} はすでに使用されていません。",
+				"itemNotReleased": "{{item}} はまだリリースされていません。",
+				"materialStillOut": "このオーダーに払い出した材料が、使い切られても戻されてもいません。",
+				"nothingCompleted": "良品がまだ報告されていません。",
+				"operationsRunning": "このオーダーで作業中の人がいます。その人のタイマーは停止します。",
+				"outputAlreadyReceived": "完成品 {{quantity}} はすでに入庫済みです。",
+				"outputNotReceived": "完成品 {{quantity}} がまだ入庫されていません。",
+				"overCompletion": "良品が {{good}} で、オーダー数量の {{target}} を超えています。",
+				"recordMissing": "製造記録がまだ作成されていません。",
+				"recordNotConfirmed": "製造記録がまだ確定されていません。",
+				"recordOutOfDate": "製造記録の内容が、確定後に変わっています。",
+				"workCenterInactive": "作業「{{operation}}」を行う {{workCenter}} は無効になっています。"
+			},
+			"rules": {
+				"cancelled": "製造オーダーの中止",
+				"completed": "製造オーダーの完了",
+				"released": "製造オーダーのリリース"
+			},
+			"sendBack": {
+				"action": "手直しに戻す",
+				"defaultName": "手直し: {{name}}",
+				"description": "手直し用の新しい作業が追加されます。それが終わると、この作業の数量に加算されます。",
+				"done": "{{quantity}} を手直しに戻しました",
+				"name": "手直し作業の名前",
+				"noReason": "理由なし",
+				"note": "メモ",
+				"reason": "理由",
+				"submit": "手直しに戻す",
+				"title": "「{{name}}」の数量を手直しに戻す",
+				"upTo": "良品にも仕損にも報告されていない {{quantity}} まで"
+			},
+			"someone": "誰か",
+			"taskPanel": {
+				"add": "製造オーダーにする",
+				"title": "製造オーダー"
+			},
+			"toast": {
+				"cancelled": "{{number}} を中止しました",
+				"closed": "{{number}} をクローズしました",
+				"completed": "{{number}} を完了しました",
+				"created": "製造オーダー {{number}} を作成しました",
+				"deleted": "{{number}} を削除しました",
+				"methodCopied": "現在の製造方法をコピーしました",
+				"paused": "{{number}} を一時停止しました",
+				"released": "{{number}} をリリースしました",
+				"reopened": "{{number}} を再オープンしました",
+				"resumed": "{{number}} を再開しました",
+				"saved": "製造オーダーを保存しました",
+				"seriesCreated_other": "{{count}} 件の製造オーダーを作成しました"
+			},
+			"traveler": {
+				"limits": "許容範囲",
+				"operation": "{{number}}. {{name}}",
+				"print": "工程管理票を印刷",
+				"result": "結果",
+				"scan": "スキャンして {{number}}. {{name}} を開く",
+				"setting": "工具と設定値",
+				"step": "手順",
+				"title": "工程管理票",
+				"unit": "単位",
+				"usedAt": "使用する作業",
+				"value": "値"
+			},
+			"views": {
+				"files": "ファイル",
+				"history": "履歴",
+				"record": "製造記録"
+			},
+			"webhookFamily": {
+				"description": "製造オーダーの作成、リリース、完了、クローズ、中止と、各作業の実施",
+				"label": "製造オーダー"
+			}
+		},
+		"output": {
+			"atSite": "拠点: {{site}}",
+			"batches": "ロット",
+			"changeBatch": "ロットを変更",
+			"chosen_other": "{{count}} 個を選択中",
+			"empty": "まだ完成したものはありません。最後の作業で報告された良品がここに表示されます。",
+			"intoBatch": "ロット {{number}} に入ります",
+			"intoNewBatch": "新しいロットに入ります",
+			"ownBatch": "オーダーのロットを使用",
+			"problems": {
+				"moreThanCompleted": "完成していてまだ入庫されていないのは {{waiting}} だけです。先に良品を報告してください。",
+				"serialWholeUnits": "シリアル番号のある品目は、1個単位で製造します。",
+				"tooManySerials": "シリアル番号のある品目は、1つのオーダーで最大 {{max}} 個まで製造できます。複数のオーダーに分割してください。",
+				"trackedMaterialMissing": "{{item}}: 今回の完成品に使用した {{missing}} に、ロットまたはシリアル番号がまだありません。追跡できるように払い出してください。"
+			},
+			"putIn": "入庫先",
+			"quantity": "数量",
+			"receive": "入庫",
+			"receiveCountOnly": "「在庫」がオフのため、このオーダーの数値だけが変わります。",
+			"received": "入庫済み",
+			"receiveDescription": "完成品を在庫に入れます。",
+			"receivedOf": "{{quantity}} 中 {{received}} 入庫済み",
+			"receivedToast": "{{quantity}} を入庫しました",
+			"receiveTitle": "{{number}} から入庫",
+			"serials": "シリアル番号",
+			"showAll": "{{count}} 件すべて表示",
+			"title": "完成品",
+			"unit": {
+				"finished": "完成",
+				"received": "在庫あり",
+				"scrapped": "仕損"
+			},
+			"usualPlace": "通常の保管場所",
+			"waiting": "完成済みで未入庫 {{quantity}}",
+			"whichUnits": "シリアル番号"
+		},
+		"pages": {
+			"floor": "現場"
+		},
+		"queue": {
+			"actions": "{{name}} を計画",
+			"anyone": "全員",
+			"assign": "担当者を割り当て",
+			"auto": "自動の順序に戻す",
+			"byCenter": "作業区",
+			"byStatus": "ステータス",
+			"clear": "フィルターをクリア",
+			"cut": "{{total}} 件の作業のうち、最初の {{shown}} 件を表示しています。残りを見るには一覧を絞り込んでください。",
+			"down": "下へ移動",
+			"drag": "{{name}} を移動",
+			"empty": {
+				"description": "リリース済みの製造オーダーの作業が、終了するまでここに並びます。",
+				"title": "作業待ちはありません"
+			},
+			"emptyColumn": "作業待ちなし",
+			"groupBy": "カラムの分け方",
+			"label": "作業待ち",
+			"me": "{{name}}（自分）",
+			"mine": "自分が担当",
+			"moveFailed": "カードを移動できませんでした。もう一度お試しください。",
+			"moveTo": "作業区へ移動",
+			"nobody": "担当者なし",
+			"noMatch": {
+				"description": "これらのフィルターに一致する未完了の作業はありません。",
+				"title": "一致するものはありません"
+			},
+			"noWorkCenter": "作業区なし",
+			"openOrder": "{{number}} を開く",
+			"planned": "計画時間",
+			"said": {
+				"cancelled": "{{name}} は元の場所のままです。",
+				"dropped": "{{name}} を {{column}} の {{position}} 番目に置きました。",
+				"help": "スペースキーでカードを持ち上げ、矢印キーで移動し、もう一度スペースキーで置きます。Esc キーでキャンセルします。",
+				"nowhere": "{{name}} はカラムの上にありません。",
+				"over": "{{name}} は {{column}} の {{position}} 番目にあります。",
+				"picked": "{{name}} を持ち上げました。"
+			},
+			"search": "作業、オーダー、品目を検索",
+			"toTop": "先頭へ移動",
+			"up": "上へ移動"
+		},
+		"records": {
+			"cancel": "キャンセル",
+			"changed_other": "バージョン {{version}} から {{count}} 件の変更があります。",
+			"changesSince": "バージョン {{version}} からの変更",
+			"checked": "確認者",
+			"close": "閉じる",
+			"confirm": "確定",
+			"confirmDescription": "あなたの名前と日時が記録に残ります。その後の変更には新しいバージョンが必要です。",
+			"confirmed": "製造記録を確定しました",
+			"confirmedBy": "確定者",
+			"confirmedLine": "{{name}} が確定、{{date}}",
+			"confirmTitle": "バージョン {{version}} を確定しますか？",
+			"correct": "記録を訂正",
+			"correctDescription": "確定済みのバージョンは一覧に残ります。新しいバージョンは、改めて確定する必要があります。",
+			"correctionReason": "訂正の理由",
+			"correctTitle": "確定済みの記録を訂正",
+			"description": "何を、誰が、何から製造したかを残す固定の記録です。原価は含まれません。",
+			"fields": {
+				"answer": "回答",
+				"completed": "完成数",
+				"completedAt": "完了日時",
+				"customer": "顧客",
+				"document": "伝票",
+				"expiresOn": "使用期限",
+				"finishedAt": "終了日時",
+				"finishedBy": "終了者",
+				"good": "良品",
+				"hours": "時間",
+				"inspection": "検査",
+				"instruction": "作業指示書",
+				"item": "品目",
+				"kind": "種類",
+				"labourSeconds": "作業時間",
+				"lot": "ロットまたはシリアル",
+				"machineSeconds": "機械時間",
+				"operation": "作業",
+				"outcome": "結果",
+				"overrideReason": "省略した理由",
+				"person": "担当者",
+				"quantity": "数量",
+				"reason": "理由",
+				"received": "入庫済み",
+				"reference": "参照番号",
+				"result": "結果",
+				"reworked": "手直し",
+				"scrapAllowance": "仕損見込み分",
+				"scrapped": "仕損",
+				"setupSeconds": "段取時間",
+				"shortReason": "数量不足の理由",
+				"startedAt": "開始日時",
+				"status": "ステータス",
+				"step": "手順",
+				"target": "計画数",
+				"unit": "単位",
+				"version": "バージョン",
+				"when": "日時",
+				"workCenter": "作業区"
+			},
+			"from": "変更前",
+			"hideChanges": "変更を非表示",
+			"history": {
+				"confirmed": "が製造記録のバージョン {{version}} を確定しました",
+				"reviewed": "が製造記録のバージョン {{version}} をレビューしました",
+				"saved": "が製造記録のバージョン {{version}} を保存しました"
+			},
+			"kinds": {
+				"labour": "作業",
+				"machine": "機械",
+				"setup": "段取り"
+			},
+			"moreChanges_other": "他 {{count}} 件",
+			"noneYet": "まだ何も保存されていません。",
+			"nothing": "なし",
+			"notYet": "オーダーが完了すると、記録を保存できます。",
+			"older": "過去のバージョン",
+			"open": "開く",
+			"openVersion": "バージョン {{version}} を開く",
+			"operationStatus": {
+				"cancelled": "中止",
+				"done": "終了",
+				"in_progress": "進行中",
+				"paused": "一時停止中",
+				"ready": "開始可能",
+				"waiting": "待機中"
+			},
+			"pdf": "PDF",
+			"pdfError": "PDFを作成できませんでした。",
+			"pdfVersion": "バージョン {{version}} をPDFでダウンロード",
+			"removedPerson": "削除されたユーザー",
+			"review": "レビュー済みにする",
+			"reviewed": "製造記録をレビューしました",
+			"reviewedBy": "レビュー担当者",
+			"reviewedLine": "{{name}} がレビュー、{{date}}",
+			"save": "記録を保存",
+			"saved": "バージョン {{version}} を保存しました",
+			"savedBy": "保存者",
+			"savedLine": "{{name}} が保存、{{date}}",
+			"saveError": "記録を保存できませんでした。",
+			"saveNew": "新しいバージョンを保存",
+			"sections": {
+				"inspection": "検査",
+				"instruction": "作業指示書",
+				"material": "使用した材料",
+				"operation": "作業",
+				"order": "オーダー",
+				"output": "在庫への入庫",
+				"report": "報告された数量",
+				"step": "手順",
+				"time": "作業した時間"
+			},
+			"showChanges": "変更を表示",
+			"signError": "記録に署名できませんでした。",
+			"status": {
+				"confirmed": "確定済み",
+				"draft": "要確認",
+				"reviewed": "レビュー済み",
+				"superseded": "置き換え済み"
+			},
+			"title": "製造記録",
+			"to": "変更後",
+			"values": {
+				"done": "完了",
+				"failed": "不合格",
+				"file": "ファイルあり",
+				"finished": "終了",
+				"no": "いいえ",
+				"notAnswered": "未回答",
+				"notFinished": "未終了",
+				"passed": "合格",
+				"yes": "はい"
+			},
+			"version": "バージョン {{version}}"
+		},
+		"settings": {
+			"addReason": "理由を追加",
+			"askEachTime": "毎回確認する",
+			"audit": {
+				"category": "生産",
+				"changed": "生産の設定を変更しました"
+			},
+			"autoFinish": "作業を自動で終了する",
+			"autoFinishHint": "すべての数量が報告された時点で終了します。",
+			"columnsDescription": "オーダーが進むと、タスクがこのカラムに移動します。タスクを移動しても、オーダーは変わりません。",
+			"columnsProject": "プロジェクト",
+			"columnsTitle": "タスクの移動先",
+			"defaultProject": "プロジェクト",
+			"defaultProjectHint": "新しいオーダーのタスクの作成先です。",
+			"defaultSite": "拠点",
+			"defaultSiteHint": "材料の払い出し元と、完成品の入庫先です。",
+			"deleteNamed": "{{name}} を削除",
+			"finishShort": "計画より少ない数量で終了",
+			"finishShortHint": "数量不足のまま終了するときは、理由の入力が必要です。",
+			"floorDescription": "作業でできることを設定します。",
+			"floorTitle": "現場",
+			"gate": {
+				"block": "許可しない",
+				"warn": "警告のうえ許可"
+			},
+			"limitsDescription": "どこまでの超過を許可するかを設定します。",
+			"limitsTitle": "計画の超過",
+			"loading": "設定を読み込み中",
+			"newOrdersDescription": "新しいオーダーの初期値です。オーダーごとに変更できます。",
+			"newOrdersTitle": "新しい製造オーダー",
+			"noReasons": "理由はまだありません",
+			"overCompletion": "オーダー数量を超える完成数",
+			"overCompletionHint": "0% の場合、オーダー数量までしか報告できません。",
+			"overCompletionWithin": "許容範囲内の場合",
+			"overIssue": "計画数量を超える材料",
+			"overIssueHint": "0% の場合、計画数量までしか払い出せません。",
+			"overIssueWithin": "許容範囲内の場合",
+			"percentInvalid": "0〜100 のパーセント値を入力してください。",
+			"reasonActive": "{{name}} を選択可能にする",
+			"reasonKind": {
+				"rework": "手直し",
+				"scrap": "仕損"
+			},
+			"reasonKindLabel": "用途",
+			"reasonName": "理由",
+			"reasonPlaceholder": "例: 寸法違い",
+			"reasonsDescription": "仕損や手直しの理由です。使用済みの理由は削除できませんが、オフにできます。",
+			"reasonsTitle": "理由",
+			"requireRecordReview": "クローズする前に製造記録の確定を必須にする",
+			"requireRecordReviewHint": "担当者が、製造したものと使用したものを確認し、署名します。",
+			"requireTrackedScan": "ロットとシリアル番号のスキャンを必須にする",
+			"requireTrackedScanHint": "一覧から選択するだけでは不十分になります。",
+			"saved": "保存しました",
+			"startEarly": "前の作業が終わる前に開始",
+			"startEarlyHint": "順番に行う作業が対象です。",
+			"staysPut": "移動しない",
+			"usualColumn": "通常: {{name}}",
+			"within": {
+				"silent": "警告なしで許可",
+				"warn": "先に警告"
+			}
+		},
+		"status": {
+			"cancelled": "中止",
+			"closed": "クローズ済み",
+			"completed": "完了",
+			"draft": "下書き",
+			"in_progress": "進行中",
+			"operation": {
+				"cancelled": "中止",
+				"done": "終了",
+				"in_progress": "進行中",
+				"paused": "一時停止中",
+				"ready": "開始可能",
+				"waiting": "待機中"
+			},
+			"paused": "一時停止中",
+			"progress": "{{good}} / {{target}} {{unit}}",
+			"progressLabel": "{{target}} {{unit}} 中 {{good}} 完了、仕損 {{scrapped}}",
+			"released": "リリース済み",
+			"scrapped": "仕損 {{scrapped}}"
+		},
+		"tabs": {
+			"dashboard": "ダッシュボード",
+			"instructions": "作業指示書",
+			"orders": "製造オーダー",
+			"queue": "作業待ち",
+			"settings": "設定"
+		},
+		"title": "生産"
 	}
 }

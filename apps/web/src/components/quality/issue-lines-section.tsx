@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LotLink } from "@/components/lots/lot-status";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -27,6 +28,7 @@ import {
   type LineDraft,
   LineFields,
   useItemsReadable,
+  useLotsReadable,
 } from "./line-fields";
 import {
   DISPOSITIONS,
@@ -50,6 +52,7 @@ function lineInput(draft: LineDraft): LineInput | null {
     itemId: draft.itemId,
     description: draft.description.trim(),
     lotOrSerial: draft.lot.trim() || null,
+    ...(draft.lotId ? { lotId: draft.lotId } : {}),
     quantity,
     note: draft.note.trim() || null,
   };
@@ -75,6 +78,7 @@ export function IssueLinesSection({
   const { t, i18n } = useTranslation();
   const labels = useQualityLabels();
   const itemsReadable = useItemsReadable(workspaceId);
+  const lotsReadable = useLotsReadable(workspaceId);
   const add = useAddLine(workspaceId, issue.id);
   const remove = useDeleteLine(workspaceId, issue.id);
   const decide = useSetDisposition(workspaceId, issue.id);
@@ -168,9 +172,21 @@ export function IssueLinesSection({
                   </p>
                   <MetaLine
                     parts={[
-                      line.lotOrSerial
-                        ? t("quality:lines.lotValue", { lot: line.lotOrSerial })
-                        : null,
+                      line.lotId && line.lotOrSerial && lotsReadable ? (
+                        <LotLink
+                          key="lot"
+                          workspaceId={workspaceId}
+                          lotId={line.lotId}
+                          number={line.lotOrSerial}
+                          className="font-normal"
+                        >
+                          {t("quality:lines.lotValue", {
+                            lot: line.lotOrSerial,
+                          })}
+                        </LotLink>
+                      ) : line.lotOrSerial ? (
+                        t("quality:lines.lotValue", { lot: line.lotOrSerial })
+                      ) : null,
                       line.quantity !== null
                         ? t("quality:lines.quantityValue", {
                             quantity: line.quantity,
@@ -331,6 +347,7 @@ function LineEditor({
   const [draft, setDraft] = useState<LineDraft>({
     itemId: line.itemId,
     description: line.description,
+    lotId: line.lotId,
     lot: line.lotOrSerial ?? "",
     quantity: line.quantity === null ? "" : String(line.quantity),
     note: line.note ?? "",
@@ -344,13 +361,17 @@ function LineEditor({
       return;
     }
     // Only what changed is sent: the item needs rights the rest does not.
-    const { itemId, ...body } = input;
+    const { itemId, lotId = null, ...body } = input;
     try {
       await update.mutateAsync({
         lineId: line.id,
         body: decided
           ? { note: body.note }
-          : { ...body, ...(itemId !== line.itemId ? { itemId } : {}) },
+          : {
+              ...body,
+              ...(itemId !== line.itemId ? { itemId } : {}),
+              ...(lotId !== line.lotId ? { lotId } : {}),
+            },
       });
       onDone();
     } catch (caught) {

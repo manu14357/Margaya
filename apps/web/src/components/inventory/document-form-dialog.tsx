@@ -31,6 +31,9 @@ import { SitePicker } from "./pickers";
 type Purpose = CreateDocumentInput["purpose"];
 
 /** Starts a stock document, or changes the details of a draft. */
+/** Work orders make the issues; nobody makes one here. */
+type MadeKind = Exclude<StockDocumentKind, "issue">;
+
 export function DocumentFormDialog({
   workspaceId,
   document,
@@ -56,12 +59,12 @@ export function DocumentFormDialog({
   const { canMoveStock, canAdjustStock } = useWorkspacePermission();
   const create = useCreateDocument(workspaceId);
   const { update } = useDocumentActions(workspaceId, document?.id ?? "");
-  const kinds: StockDocumentKind[] = [
+  const kinds: MadeKind[] = [
     ...(canMoveStock() ? (["receipt", "shipment", "transfer"] as const) : []),
     ...(canAdjustStock() ? (["adjustment"] as const) : []),
   ];
 
-  const [kindChoice, setKind] = useState<StockDocumentKind>("receipt");
+  const [kindChoice, setKind] = useState<MadeKind>("receipt");
   const [site, setSite] = useState<string | null>(null);
   const [toSiteId, setToSiteId] = useState<string | null>(null);
   const [purpose, setPurpose] = useState<string | null>(null);
@@ -77,13 +80,8 @@ export function DocumentFormDialog({
   // biome-ignore lint/correctness/useExhaustiveDependencies: only on opening
   useEffect(() => {
     if (!open) return;
-    const wanted = document?.kind ?? defaultKind;
     setKind(
-      document
-        ? document.kind
-        : wanted && kinds.includes(wanted)
-          ? wanted
-          : (kinds[0] ?? "receipt"),
+      kinds.find((known) => known === defaultKind) ?? kinds[0] ?? "receipt",
     );
     setSite(document?.site?.id ?? defaultSiteId ?? null);
     setToSiteId(document?.toSite?.id ?? null);
@@ -123,7 +121,7 @@ export function DocumentFormDialog({
         ? await update.mutateAsync(
             fixed ? { ...head, siteId: undefined, purpose: undefined } : head,
           )
-        : await create.mutateAsync({ ...head, kind, lines: [] });
+        : await create.mutateAsync({ ...head, kind: kindChoice, lines: [] });
       onOpenChange(false);
       onSaved?.(saved);
     } catch (caught) {
@@ -180,18 +178,18 @@ export function DocumentFormDialog({
                     shipment: t("inventory:documents.kindHint.shipment"),
                     transfer: t("inventory:documents.kindHint.transfer"),
                     adjustment: t("inventory:documents.kindHint.adjustment"),
-                  }[kind]
+                  }[kindChoice]
                 }
               >
                 <OptionSelect
                   id={id("kind")}
-                  value={kind}
+                  value={kindChoice}
                   options={kinds.map((value) => ({
                     value,
                     label: labels.kind[value],
                   }))}
                   onChange={(next) => {
-                    if (next) setKind(next as StockDocumentKind);
+                    if (next) setKind(next as MadeKind);
                     setPurpose(null);
                   }}
                 />

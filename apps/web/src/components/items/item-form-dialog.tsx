@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { ItemKind, ItemSupply } from "@/fetchers/item/item";
+import type { ItemKind, ItemSupply, ItemTracking } from "@/fetchers/item/item";
 import { useCreateItem } from "@/hooks/mutations/item/use-item-mutations";
 import {
   useItemCategories,
@@ -29,10 +29,8 @@ import { unitDisplayName } from "@/lib/workspace-apps";
 import {
   ITEM_KINDS,
   ITEM_SUPPLIES,
-  OFFERED_TRACKINGS,
-  type OfferedTracking,
-  offeredTracking,
   useItemLabels,
+  useOfferedTrackings,
 } from "./item-labels";
 
 type Props = {
@@ -49,7 +47,7 @@ type Draft = {
   description: string;
   unitId: string | null;
   supply: ItemSupply;
-  tracking: OfferedTracking;
+  tracking: ItemTracking;
   categoryId: string | null;
   externalRef: string;
   externalUrl: string;
@@ -94,6 +92,7 @@ export function ItemFormDialog({
   const settings = useItemSettings(workspaceId, open);
   const categories = useItemCategories(workspaceId, false, open);
   const units = useUnits(open ? workspaceId : undefined);
+  const trackings = useOfferedTrackings(workspaceId);
   const create = useCreateItem(workspaceId);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState<string | null>(null);
@@ -123,9 +122,12 @@ export function ItemFormDialog({
             ...(category.defaultSupply
               ? { supply: category.defaultSupply }
               : {}),
-            ...(offeredTracking(category.defaultTracking)
+            ...(category.defaultTracking
               ? {
-                  tracking: offeredTracking(category.defaultTracking) ?? "none",
+                  // Batch and serial are counted by quantity without Lots.
+                  tracking: trackings.includes(category.defaultTracking)
+                    ? category.defaultTracking
+                    : "quantity",
                 }
               : {}),
             ...(category.defaultUnitId
@@ -265,9 +267,9 @@ export function ItemFormDialog({
                   id={ids.tracking}
                   value={draft.tracking}
                   onChange={(value) =>
-                    set("tracking", (value ?? "none") as OfferedTracking)
+                    set("tracking", (value ?? "none") as ItemTracking)
                   }
-                  options={OFFERED_TRACKINGS.map((tracking) => ({
+                  options={trackings.map((tracking) => ({
                     value: tracking,
                     label: labels.tracking[tracking],
                   }))}

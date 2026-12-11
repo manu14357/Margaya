@@ -2,6 +2,7 @@ import { ChevronsUpDown, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ItemPicker } from "@/components/item-method/item-picker";
+import { LotPicker } from "@/components/lots/lot-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useItemLots } from "@/hooks/queries/lot/use-lot-settings";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
@@ -20,6 +22,8 @@ export type LineDraft = {
   /** The picked item (Items app); the description starts as its name. */
   itemId: string | null;
   description: string;
+  /** The lot itself, for an item tracked by batch or serial number. */
+  lotId: string | null;
   lot: string;
   quantity: string;
   note: string;
@@ -28,6 +32,7 @@ export type LineDraft = {
 export const EMPTY_LINE: LineDraft = {
   itemId: null,
   description: "",
+  lotId: null,
   lot: "",
   quantity: "",
   note: "",
@@ -38,6 +43,13 @@ export function useItemsReadable(workspaceId: string): boolean {
   const on = useWorkspaceApps(workspaceId).isEnabled("items");
   const { canReadItems } = useWorkspacePermission();
   return on && canReadItems();
+}
+
+/** True when the Lots app is on and this person may read lots. */
+export function useLotsReadable(workspaceId: string): boolean {
+  const on = useWorkspaceApps(workspaceId).isEnabled("lots");
+  const { canReadLots } = useWorkspacePermission();
+  return on && canReadLots();
 }
 
 /**
@@ -69,6 +81,15 @@ export function LineFields({
     note: useId(),
   };
   const items = useItemsReadable(workspaceId);
+  const lots = useLotsReadable(workspaceId);
+  const ofItem = useItemLots(
+    workspaceId,
+    value.itemId ?? "",
+    { scope: "all", limit: "1" },
+    lots && !noteOnly,
+  );
+  const tracking = value.itemId ? ofItem.data?.tracking : undefined;
+  const tracked = lots && (tracking === "batch" || tracking === "serial");
   const [picking, setPicking] = useState(false);
   const set = (patch: Partial<LineDraft>) => onChange({ ...value, ...patch });
 
@@ -111,6 +132,9 @@ export function LineFields({
                     : item.number;
                   set({
                     itemId: item.id,
+                    ...(item.id === value.itemId
+                      ? {}
+                      : { lotId: null, lot: "" }),
                     description: `${code} · ${item.name}`.slice(0, 200),
                   });
                   setPicking(false);
@@ -125,7 +149,7 @@ export function LineFields({
               size="icon-sm"
               aria-label={t("quality:lines.clearItem")}
               title={t("quality:lines.clearItem")}
-              onClick={() => set({ itemId: null })}
+              onClick={() => set({ itemId: null, lotId: null })}
             >
               <X aria-hidden />
             </Button>
@@ -150,12 +174,27 @@ export function LineFields({
           <div className="grid grid-cols-2 gap-3 sm:contents">
             <div className="space-y-1.5">
               <Label htmlFor={ids.lot}>{t("quality:lines.lot")}</Label>
-              <Input
-                id={ids.lot}
-                maxLength={200}
-                value={value.lot}
-                onChange={(event) => set({ lot: event.target.value })}
-              />
+              {tracked && value.itemId ? (
+                <LotPicker
+                  id={ids.lot}
+                  workspaceId={workspaceId}
+                  itemId={value.itemId}
+                  serial={tracking === "serial"}
+                  value={value.lotId}
+                  onChange={(lotId, lot) =>
+                    set({ lotId, lot: lot?.number ?? "" })
+                  }
+                />
+              ) : (
+                <Input
+                  id={ids.lot}
+                  maxLength={200}
+                  value={value.lot}
+                  onChange={(event) =>
+                    set({ lotId: null, lot: event.target.value })
+                  }
+                />
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={ids.quantity}>
@@ -170,6 +209,11 @@ export function LineFields({
             </div>
           </div>
         </div>
+      )}
+      {tracked && value.lotId && !noteOnly && (
+        <p className="text-muted-foreground text-xs">
+          {t("lots:page.holds.untilDecided")}
+        </p>
       )}
       {withNote && (
         <div className="space-y-1.5">

@@ -90,7 +90,7 @@ vi.mock("@/components/common/page-actions", () => ({
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("@/components/app-record/record-history", () => ({
-  default: () => null,
+  default: () => <p>history</p>,
 }));
 vi.mock("@/components/app-record/export-csv-button", () => ({
   default: () => <button type="button">export</button>,
@@ -103,6 +103,12 @@ vi.mock("./count-form-dialog", () => ({
     open ? <p>form open</p> : null,
 }));
 
+const lot = {
+  id: "l7",
+  number: "H-7",
+  status: "available" as const,
+  expiresOn: null,
+};
 const item: FloorItem = {
   id: "i1",
   number: "P-1",
@@ -111,6 +117,7 @@ const item: FloorItem = {
   unit: "EA",
   decimals: 0,
   stocked: true,
+  tracking: "quantity",
 };
 const bin = (id: string, code: string): FloorBin => ({
   id,
@@ -123,6 +130,7 @@ const bin = (id: string, code: string): FloorBin => ({
 const line = (over: Partial<StockCountLine> = {}): StockCountLine => ({
   id: "l1",
   item,
+  lot: null,
   bin: { id: "b1", code: "A-01", name: "A-01" },
   found: false,
   countedQuantity: null,
@@ -219,6 +227,17 @@ describe("a count's page", () => {
       'inventory:counts.lines.resultFor {"name":"P-1, A-01"}',
     );
 
+  it("keeps the history, which names quantities, for people who may read stock", async () => {
+    show(page());
+    await field();
+    expect(screen.getByText("history")).toBeInTheDocument();
+    cleanup();
+    m.can = { canCountStock: true };
+    show(page());
+    await field();
+    expect(screen.queryByText("history")).toBeNull();
+  });
+
   it("takes a result on leaving the field and shows nothing of the books while blind", async () => {
     m.api.updateCountLine.mockResolvedValue(line({ countedQuantity: "5" }));
     show(page());
@@ -270,6 +289,7 @@ describe("a count's page", () => {
       exact: true,
       bins: [],
       items: [item],
+      lots: [],
     });
     show(page());
     await field();
@@ -349,18 +369,18 @@ describe("the number pad", () => {
 
 describe("the Scan page", () => {
   const codes: Record<string, object> = {
-    "A-01": { exact: true, bins: [bin("b1", "A-01")], items: [] },
-    "B-01": { exact: true, bins: [bin("b2", "B-01")], items: [] },
-    "P-1": { exact: true, bins: [], items: [item] },
+    "A-01": { exact: true, bins: [bin("b1", "A-01")], items: [], lots: [] },
+    "B-01": { exact: true, bins: [bin("b2", "B-01")], items: [], lots: [] },
+    "P-1": { exact: true, bins: [], items: [item], lots: [] },
   };
   beforeEach(() => {
     m.api.scanFloorCode.mockImplementation(
       async (_workspaceId: string, code: string) =>
-        codes[code] ?? { exact: false, bins: [], items: [] },
+        codes[code] ?? { exact: false, bins: [], items: [], lots: [] },
     );
     m.api.getFloorBin.mockResolvedValue({
       bin: bin("b1", "A-01"),
-      stock: [{ item, onHand: "10" }],
+      stock: [{ item, lot: null, onHand: "10" }],
       more: false,
     });
     m.api.getFloorItem.mockResolvedValue({
@@ -369,6 +389,7 @@ describe("the Scan page", () => {
         {
           site: { id: "s1", name: "Main" },
           bin: bin("b1", "A-01"),
+          lot: null,
           onHand: "10",
         },
       ],
@@ -504,6 +525,151 @@ describe("the Scan page", () => {
     );
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).toBe(keys[0]);
+  });
+
+  it("asks before a count makes a batch that nobody knows", async () => {
+    codes["B-1"] = {
+      exact: true,
+      bins: [],
+      items: [{ ...item, tracking: "batch" }],
+      lots: [],
+    };
+    m.api.recordCountEntry
+      .mockRejectedValueOnce(
+        new HttpError(
+          409,
+          JSON.stringify({
+            code: "LOT_UNKNOWN",
+            message: "x",
+            lotNumber: "H-7",
+          }),
+        ),
+      )
+      .mockResolvedValue({
+        line: line({ lot, countedQuantity: "3" }),
+        added: true,
+      });
+    show(<ScanPage workspaceId="w1" search={{ view: "count" }} />);
+    await screen.findByLabelText("inventory:scan.count.scanBin");
+    enter("A-01");
+    await screen.findByLabelText("inventory:scan.count.scanItem");
+    enter("B-1");
+    fireEvent.change(await screen.findByLabelText("lots:fields.number"), {
+      target: { value: "H-7" },
+    });
+    tap("3");
+    tap('inventory:counts.entry.saveQuantity {"quantity":"3 EA"}');
+    fireEvent.change(
+      await screen.findByLabelText("inventory:counts.entry.expiresOn"),
+      { target: { value: "2027-01-31" } },
+    );
+    expect(m.api.recordCountEntry.mock.calls[0]?.[2]).toMatchObject({
+      quantity: "3",
+      lot: { lotNumber: "H-7" },
+    });
+    tap("inventory:counts.entry.addNew");
+    await waitFor(() =>
+      expect(m.api.recordCountEntry).toHaveBeenLastCalledWith(
+        "w1",
+        "c1",
+        expect.objectContaining({
+          lot: { lotNumber: "H-7", newLot: true, expiresOn: "2027-01-31" },
+        }),
+      ),
+    );
+  });
+
+  it("moves the batch whose label was scanned", async () => {
+    const batch = { ...item, tracking: "batch" as const };
+    codes["H-7"] = {
+      exact: true,
+      bins: [],
+      items: [],
+      lots: [{ ...lot, item: batch }],
+    };
+    m.api.getFloorItem.mockResolvedValue({
+      item: batch,
+      places: [
+        {
+          site: { id: "s1", name: "Main" },
+          bin: bin("b1", "A-01"),
+          lot,
+          onHand: "4",
+        },
+      ],
+      more: false,
+    });
+    m.api.moveStock.mockResolvedValue({ id: "d1", number: "TR-00001" });
+    show(<ScanPage workspaceId="w1" search={{ view: "move" }} />);
+    // It lies in one place, so nobody has to say where it comes from.
+    enter("H-7");
+    await screen.findByLabelText("inventory:scan.move.scanTo");
+    enter("B-01");
+    await screen.findByLabelText("inventory:scan.move.quantity");
+    tap("2");
+    tap('inventory:scan.move.submitQuantity {"quantity":"2 EA"}');
+    await waitFor(() =>
+      expect(m.api.moveStock.mock.calls[0]?.[1]).toMatchObject({
+        quantity: "2",
+        lots: [{ lotId: "l7", quantity: "2" }],
+      }),
+    );
+  });
+
+  it("takes serial numbers one after the other, only from where they are", async () => {
+    const serial = { ...item, tracking: "serial" as const };
+    const place = (number: string, at: FloorBin) => ({
+      site: { id: "s1", name: "Main" },
+      bin: at,
+      lot: { ...lot, id: number, number },
+      onHand: "1",
+    });
+    for (const number of ["S-1", "S-2", "S-3"]) {
+      codes[number] = {
+        exact: true,
+        bins: [],
+        items: [],
+        lots: [{ ...lot, id: number, number, item: serial }],
+      };
+    }
+    m.api.getFloorItem.mockResolvedValue({
+      item: serial,
+      places: [
+        place("S-1", bin("b1", "A-01")),
+        place("S-2", bin("b1", "A-01")),
+        place("S-3", bin("b2", "B-01")),
+      ],
+      more: false,
+    });
+    m.api.moveStock.mockResolvedValue({ id: "d1", number: "TR-00001" });
+    show(<ScanPage workspaceId="w1" search={{ view: "move" }} />);
+    enter("S-1");
+    await screen.findByLabelText("inventory:scan.move.scanTo");
+    enter("S-2");
+    expect(await screen.findByText("S-1, S-2")).toBeInTheDocument();
+    enter("S-3");
+    expect(
+      await screen.findByText(
+        'inventory:scan.move.notThere {"number":"S-3","place":"A-01"}',
+      ),
+    ).toBeInTheDocument();
+    enter("B-01");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: 'inventory:scan.move.submitQuantity {"quantity":"2 EA"}',
+      }),
+    );
+    await waitFor(() =>
+      expect(m.api.moveStock.mock.calls[0]?.[1]).toMatchObject({
+        fromBinId: "b1",
+        toBinId: "b2",
+        quantity: "2",
+        lots: [
+          { lotId: "S-1", quantity: "1" },
+          { lotId: "S-2", quantity: "1" },
+        ],
+      }),
+    );
   });
 
   it("counts a location item by item and never drops a typed number", async () => {

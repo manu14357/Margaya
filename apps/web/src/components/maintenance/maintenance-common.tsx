@@ -539,8 +539,8 @@ export function MetaLine({
       {shown.map((part, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed, ordered set per row
         <span key={index} className="inline-flex min-w-0 items-center gap-1.5">
-          {index > 0 && <span aria-hidden>·</span>}
           {part}
+          {index < shown.length - 1 && <span aria-hidden>·</span>}
         </span>
       ))}
     </span>
@@ -724,6 +724,8 @@ export function RecordSkeleton() {
 /** "Delete {{name}}?" with what deleting means; the action waits for `pending`. */
 export function ConfirmDelete({
   name,
+  title,
+  action,
   description,
   open,
   onOpenChange,
@@ -731,6 +733,9 @@ export function ConfirmDelete({
   pending,
 }: {
   name: string;
+  /** For taking something off a record instead of deleting it. */
+  title?: string;
+  action?: string;
   description: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -743,7 +748,7 @@ export function ConfirmDelete({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {t("maintenance:common.deleteTitle", { name })}
+            {title ?? t("maintenance:common.deleteTitle", { name })}
           </AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
@@ -752,7 +757,7 @@ export function ConfirmDelete({
             {t("maintenance:common.cancel")}
           </AlertDialogClose>
           <Button variant="destructive" loading={pending} onClick={onConfirm}>
-            {t("maintenance:common.delete")}
+            {action ?? t("maintenance:common.delete")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

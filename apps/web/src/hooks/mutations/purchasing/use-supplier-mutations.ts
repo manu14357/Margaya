@@ -10,7 +10,9 @@ import {
   deleteLocation,
   deleteSupplier,
   exportSupplierItems,
+  type ImportSupplierItemsInput,
   type ImportSuppliersInput,
+  importSupplierItems,
   importSuppliers,
   type LocationInput,
   removeSupplierItem,
@@ -176,6 +178,21 @@ export function useSupplierItemMutations(workspaceId: string) {
       onSuccess,
     }),
   };
+}
+
+/** Adds and changes many of a supplier's items and prices at once. */
+export function useImportSupplierItems(
+  workspaceId: string,
+  supplierId: string,
+) {
+  const after = useAfterWrite(workspaceId);
+  return useMutation({
+    mutationFn: (input: ImportSupplierItemsInput) =>
+      importSupplierItems({ workspaceId, supplierId }, input),
+    onSuccess: (report) => {
+      if (report.committed) void after(supplierId);
+    },
+  });
 }
 
 /** Downloads the supplier's price list as CSV. */

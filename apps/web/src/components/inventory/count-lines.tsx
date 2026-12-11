@@ -56,9 +56,10 @@ import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { CountEntryDialog, type CountEntryTarget } from "./count-entry-dialog";
 import { inventoryErrorText, readAlreadyCounted } from "./count-errors";
+import { LotNumber } from "./lot-number";
 import { QuantityInput, stockItemCode } from "./pickers";
 import { isQuantity, useFormatQuantity } from "./quantity";
-import { ScanChoices } from "./scan-choices";
+import { type FloorLot, onlyMatch, ScanChoices } from "./scan-choices";
 import { ScanField } from "./scan-field";
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -188,20 +189,21 @@ export function CountLines({
     setChoices(null);
     setTarget({ item, bin: currentBin });
   };
+  const openLot = ({ item, ...lot }: FloorLot) => {
+    setChoices(null);
+    setTarget({ item, bin: currentBin, lot });
+  };
   const onCode = async (code: string) => {
     if (looking) return;
     setLooking(true);
     setChoices(null);
     try {
       const found = await scanFloorCode(workspaceId, code);
-      const { bins, items, exact } = found;
-      if (exact && bins.length === 1 && items.length === 0 && bins[0]) {
-        openBin(bins[0]);
-      } else if (exact && items.length === 1 && bins.length === 0 && items[0]) {
-        openItem(items[0]);
-      } else {
-        setChoices({ code, found });
-      }
+      const match = onlyMatch(found);
+      if (match?.bin) openBin(match.bin);
+      else if (match?.item) openItem(match.item);
+      else if (match?.lot) openLot(match.lot);
+      else setChoices({ code, found });
     } catch (caught) {
       toast.error(inventoryErrorText(caught, t("inventory:scan.failed")));
     } finally {
@@ -269,6 +271,7 @@ export function CountLines({
               found={choices.found}
               onBin={openBin}
               onItem={openItem}
+              onLot={openLot}
               onClose={() => setChoices(null)}
             />
           )}
@@ -446,7 +449,13 @@ function CountLineRow({
         ? `+${format(line.difference, item.unit)}`
         : format(line.difference, item.unit);
   const tone = differs ? "font-medium text-warning-foreground" : undefined;
-  const name = `${stockItemCode(item)}, ${line.bin?.code ?? t("inventory:counts.noBin")}`;
+  const name = [
+    stockItemCode(item),
+    line.lot?.number,
+    line.bin?.code ?? t("inventory:counts.noBin"),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <li className="flex flex-col gap-1 px-3 py-2.5">
@@ -476,6 +485,9 @@ function CountLineRow({
               <span key="code" className="font-mono">
                 {stockItemCode(item)}
               </span>,
+              line.lot && (
+                <LotNumber key="lot" workspaceId={workspaceId} lot={line.lot} />
+              ),
               line.countedBy && line.countedAt ? (
                 <span key="by">
                   {line.countedBy.name} <CompactDate value={line.countedAt} />

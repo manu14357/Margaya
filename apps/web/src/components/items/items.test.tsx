@@ -4,6 +4,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
 } from "@testing-library/react";
 import { type ReactNode, useState } from "react";
@@ -16,6 +17,7 @@ import { ModulePanel } from "@/components/context-panel/module-panel";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import type { ItemDetail, ItemSummary } from "@/fetchers/item/item";
 import { handleWorkspaceUserMessage } from "@/lib/workspace-realtime";
+import { useOfferedTrackings } from "./item-labels";
 import { itemPath, itemQrLabels } from "./item-labels-dialog";
 import { useDescribeItemProblem } from "./item-problems";
 import {
@@ -46,6 +48,7 @@ const m = vi.hoisted(() => ({
   },
   lastQuery: undefined as unknown,
   update: vi.fn(),
+  apps: [] as string[],
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -83,6 +86,11 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
           key in target ? target[key as keyof typeof target] : () => m.can[key],
       },
     ),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({
+    isEnabled: (key: string) => m.apps.includes(key),
+  }),
 }));
 vi.mock("@/components/common/customize-sidebar-dialog", () => ({
   useCustomizeSidebarDialog: (
@@ -451,6 +459,18 @@ describe("an item's details", () => {
     expect(screen.getByText("items:item.engineeringLocked")).toBeTruthy();
     // Category is descriptive: it stays open to change.
     expect(screen.getAllByRole("combobox")).toHaveLength(1);
+  });
+
+  it("offers batches and serial numbers only while Lots is on", () => {
+    const offered = () => {
+      const { result } = renderHook(() => useOfferedTrackings("w1"));
+      return result.current;
+    };
+    expect(offered()).toEqual(["none", "quantity"]);
+    m.apps = ["lots"];
+    expect(offered()).toContain("batch");
+    expect(offered()).toContain("serial");
+    m.apps = [];
   });
 
   it("waits with Active for the change request that made the part", () => {

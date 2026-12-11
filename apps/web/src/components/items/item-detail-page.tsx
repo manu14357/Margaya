@@ -40,6 +40,9 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { ItemDemandSection } from "@/components/production/item-demand";
+import { ItemInstructionsSection } from "@/components/production/item-instructions";
+import { ItemOrdersSection } from "@/components/production/item-orders";
 import { ItemSuppliersSection } from "@/components/purchasing/item-suppliers-section";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
@@ -600,6 +603,16 @@ function ItemView({
               }}
             />
             <ItemSuppliersSection workspaceId={workspaceId} item={item} />
+            <ItemOrdersSection workspaceId={workspaceId} item={item} />
+            <ItemDemandSection
+              workspaceId={workspaceId}
+              itemId={item.id}
+              unitCode={item.unit.code}
+            />
+            <ItemInstructionsSection
+              workspaceId={workspaceId}
+              itemId={item.id}
+            />
             <ItemTasksSection workspaceId={workspaceId} item={item} />
             <Part
               part="fields"
@@ -746,6 +759,8 @@ function ItemView({
                   return t("items:history.methodDeleted");
                 case "stock_settings_changed":
                   return describePlanning(changes);
+                case "lot_settings_changed":
+                  return t("lots:item.historyChanged");
                 case "supersession_set":
                   return t("items:history.supersessionSet");
                 case "supersession_cleared":

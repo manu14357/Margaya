@@ -1,10 +1,17 @@
-import { CircleAlert, CircleCheck, MapPin, Package } from "lucide-react";
+import {
+  Barcode,
+  CircleAlert,
+  CircleCheck,
+  MapPin,
+  Package,
+} from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadError } from "@/components/maintenance/maintenance-common";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   type FloorBin,
+  type FloorBinStock,
   type FloorItem,
   type FloorItemStock,
   type FloorScan,
@@ -13,9 +20,10 @@ import {
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import { inventoryErrorText } from "./count-errors";
+import { useLotText } from "./lot-number";
 import { stockItemCode } from "./pickers";
 import { useFormatQuantity } from "./quantity";
-import { PickRow, ScanChoices } from "./scan-choices";
+import { type FloorLot, onlyMatch, PickRow, ScanChoices } from "./scan-choices";
 import { ScanField } from "./scan-field";
 
 // What the three jobs of the floor Scan page share: one scan field that
@@ -62,6 +70,7 @@ export function FloorScanField({
   hint,
   onBin,
   onItem,
+  onLot,
   onNotice,
   onRestore,
   blocked = false,
@@ -71,6 +80,7 @@ export function FloorScanField({
   hint?: string;
   onBin: (bin: FloorBin) => void;
   onItem: (item: FloorItem) => void;
+  onLot: (lot: FloorLot) => void;
   onNotice: (notice: Notice | null) => void;
   onRestore?: (text: string) => void;
   /** Asked after `onRestore`, so it sees the text without the scan in it. */
@@ -93,6 +103,10 @@ export function FloorScanField({
       setChoices(null);
       onItem(item);
     },
+    lot: (lot: FloorLot) => {
+      setChoices(null);
+      onLot(lot);
+    },
   };
 
   const onCode = async (code: string) => {
@@ -108,15 +122,11 @@ export function FloorScanField({
     try {
       const found = await scanFloorCode(workspaceId, code);
       if (turn !== latest.current) return;
-      const [bin] = found.bins;
-      const [item] = found.items;
-      if (found.exact && bin && found.bins.length === 1 && !item) {
-        take.bin(bin);
-      } else if (found.exact && item && found.items.length === 1 && !bin) {
-        take.item(item);
-      } else {
-        setChoices({ code, found });
-      }
+      const match = onlyMatch(found);
+      if (match?.bin) take.bin(match.bin);
+      else if (match?.item) take.item(match.item);
+      else if (match?.lot) take.lot(match.lot);
+      else setChoices({ code, found });
     } catch (caught) {
       if (turn !== latest.current) return;
       onNotice({
@@ -145,6 +155,7 @@ export function FloorScanField({
           found={choices.found}
           onBin={take.bin}
           onItem={take.item}
+          onLot={take.lot}
           onClose={() => setChoices(null)}
         />
       )}
@@ -214,31 +225,38 @@ export function FloorPending({
   return <LoadError onRetry={() => void query.refetch()} />;
 }
 
-/** What one location holds, as rows to tap. */
+type FloorStock = FloorBinStock["stock"][number];
+
+/** What one location holds, as rows to tap: a row per lot. */
 export function ItemRows({
   stock,
   onPick,
 }: {
-  stock: readonly { item: FloorItem; onHand: string | null }[];
-  onPick: (item: FloorItem, onHand: string | null) => void;
+  stock: readonly FloorStock[];
+  onPick: (item: FloorItem, lot: FloorStock["lot"]) => void;
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
+  const lotText = useLotText();
   return (
     <ul className="flex flex-col gap-2">
-      {stock.map(({ item, onHand }) => (
-        <li key={item.id}>
+      {stock.map(({ item, lot, onHand }) => (
+        <li key={`${item.id}|${lot?.id ?? ""}`}>
           <PickRow
             floor
-            icon={<Package aria-hidden />}
+            icon={lot ? <Barcode aria-hidden /> : <Package aria-hidden />}
             title={item.name}
-            detail={stockItemCode(item)}
+            detail={
+              lot
+                ? `${stockItemCode(item)} · ${lotText(lot)}`
+                : stockItemCode(item)
+            }
             value={
               onHand === null
                 ? t("inventory:scan.hidden")
                 : format(onHand, item.unit)
             }
-            onClick={() => onPick(item, onHand)}
+            onClick={() => onPick(item, lot)}
           />
         </li>
       ))}
@@ -261,10 +279,13 @@ export function PlaceRows({
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
+  const lotText = useLotText();
   return (
     <ul className="flex flex-col gap-2">
       {places.map((place) => (
-        <li key={`${place.site.id}|${place.bin?.id ?? ""}`}>
+        <li
+          key={`${place.site.id}|${place.bin?.id ?? ""}|${place.lot?.id ?? ""}`}
+        >
           <PickRow
             floor
             icon={<MapPin aria-hidden />}
@@ -274,6 +295,7 @@ export function PlaceRows({
                 ? place.bin.name
                 : null,
               place.site.name,
+              place.lot && lotText(place.lot),
             ]
               .filter(Boolean)
               .join(" · ")}

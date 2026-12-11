@@ -103,8 +103,9 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
     <WorkspaceLayout
       title={t("inventory:pages.scan")}
       back={
-        // A device has only this page of the module.
-        onDevice ? undefined : (
+        // A device, and a person who only moves stock, have only this page of
+        // the module.
+        onDevice || !allowed.lookup ? undefined : (
           <TopBarBack
             label={t("inventory:title")}
             link={
@@ -160,6 +161,7 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
               workspaceId={workspaceId}
               binId={search.binId}
               itemId={search.itemId}
+              lotNumber={search.q}
               onOpen={(target) => go({ view: "lookup", ...target })}
               onMove={allowed.move ? openMove : undefined}
             />
@@ -179,13 +181,16 @@ function ScanLookup({
   workspaceId,
   binId,
   itemId,
+  lotNumber,
   onOpen,
   onMove,
 }: {
   workspaceId: string;
   binId?: string;
   itemId?: string;
-  onOpen: (target: { binId: string } | { itemId: string }) => void;
+  /** Only this batch or serial number of the item. */
+  lotNumber?: string;
+  onOpen: (target: { binId: string } | { itemId: string; q?: string }) => void;
   /** Left out when the person may not move stock. */
   onMove?: (start: MoveStart) => void;
 }) {
@@ -198,6 +203,7 @@ function ScanLookup({
         label={t("inventory:scan.lookup.label")}
         onBin={(bin) => onOpen({ binId: bin.id })}
         onItem={(item) => onOpen({ itemId: item.id })}
+        onLot={(lot) => onOpen({ itemId: lot.item.id, q: lot.number })}
         onNotice={setNotice}
       />
       <NoticeBar notice={notice} />
@@ -205,6 +211,7 @@ function ScanLookup({
         <ItemResult
           workspaceId={workspaceId}
           itemId={itemId}
+          lotNumber={lotNumber}
           onBin={(id) => onOpen({ binId: id })}
           onMove={onMove}
         />
@@ -270,21 +277,30 @@ function BinResult({
 function ItemResult({
   workspaceId,
   itemId,
+  lotNumber,
   onBin,
   onMove,
 }: {
   workspaceId: string;
   itemId: string;
+  lotNumber?: string;
   onBin: (binId: string) => void;
   onMove?: (start: MoveStart) => void;
 }) {
   const { t } = useTranslation();
   const query = useFloorItem(workspaceId, itemId);
   if (!query.data) return <FloorPending query={query} />;
-  const { places, more } = query.data;
+  const { more } = query.data;
+  const places = lotNumber
+    ? query.data.places.filter((place) => place.lot?.number === lotNumber)
+    : query.data.places;
   const item: FloorItem = query.data.item;
+  const lot = lotNumber ? places[0]?.lot : undefined;
   return (
-    <FloorSection title={item.name} detail={stockItemCode(item)}>
+    <FloorSection
+      title={item.name}
+      detail={[stockItemCode(item), lotNumber].filter(Boolean).join(" · ")}
+    >
       {!item.stocked ? (
         <FloorEmpty>{t("inventory:scan.lookup.notStocked")}</FloorEmpty>
       ) : places.length === 0 ? (
@@ -295,14 +311,22 @@ function ItemResult({
           unit={item.unit}
           onPick={(place) => {
             if (place.bin) onBin(place.bin.id);
-            else onMove?.({ item, from: { site: place.site, bin: null } });
+            else
+              onMove?.({
+                item,
+                lot: place.lot,
+                from: { site: place.site, bin: null },
+              });
           }}
         />
       )}
       <HiddenNote quantities={places.map((place) => place.onHand)} />
       {more && <MoreNote />}
       {onMove && places.length > 0 && (
-        <Button className={PRIMARY_BUTTON} onClick={() => onMove({ item })}>
+        <Button
+          className={PRIMARY_BUTTON}
+          onClick={() => onMove({ item, lot })}
+        >
           <ArrowRightLeft aria-hidden />
           {t("inventory:scan.lookup.moveItem")}
         </Button>

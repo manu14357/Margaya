@@ -23,6 +23,10 @@ import "@/components/items/items-registrations";
 // The Maintenance app.
 import "@/components/maintenance/maintenance-registrations";
 import "@/components/page/page-registrations";
+// The Production app.
+import "@/components/production/production-registrations";
+// Work instructions (the Production app).
+import "@/components/production/instruction-registrations";
 import "@/components/project/custom-field-registrations";
 import "@/components/project-update/project-update-registrations";
 // The Quality app.

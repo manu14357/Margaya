@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { RecordHistoryEvent } from "@/fetchers/app-record/app-record";
 import { useRecordHistory } from "@/hooks/queries/app-record/use-app-record";
 import {
-  acknowledgedCodes,
+  acknowledgedWarnings,
   displayValue,
   fieldChanges,
   fieldUpdates,
@@ -36,7 +36,10 @@ type RecordHistoryProps = {
     changes: Record<string, unknown>,
   ) => string | null;
   /** The app's own sentence for an acknowledged warning code. */
-  describeWarning?: (code: string) => string | null;
+  describeWarning?: (
+    code: string,
+    values: Record<string, unknown>,
+  ) => string | null;
   /**
    * The app's own name for a changed field (severity → "Severity"); null
    * falls back to the field name in words.
@@ -82,8 +85,8 @@ function useDescribe(
         });
       case "warnings_acknowledged":
         return t("records:history.actions.warningsAcknowledged", {
-          codes: acknowledgedCodes(changes)
-            .map((code) => describeWarning?.(code) ?? code)
+          codes: acknowledgedWarnings(changes)
+            .map(({ code, values }) => describeWarning?.(code, values) ?? code)
             .join(" "),
         });
       case "deleted":

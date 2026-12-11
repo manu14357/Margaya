@@ -166,11 +166,16 @@ const DEVICE_MAINTENANCE_PAGE =
 // leads on a device.
 const DEVICE_INVENTORY_PAGE = /^inventory(?:\/scan)?$/;
 
+// The Production app's floor side: the floor, one operation, the unit a label
+// opens and an instruction's run. The app's own address leads to the floor.
+const DEVICE_PRODUCTION_PAGE =
+  /^production(?:\/floor(?:\/(?:operations|units|runs)\/[^/]+)?)?$/;
+
 /**
  * Whether a device session may open this app path: the device workspace's
  * project list, search, asset pages (read-only there), the floor side of
- * Maintenance and Inventory, and its projects' task views, tasks and
- * inspection runs.
+ * Maintenance, Inventory and Production, and its projects' task views, tasks
+ * and inspection runs.
  */
 export function sharedDevicePathAllowed(
   pathname: string,
@@ -187,6 +192,7 @@ export function sharedDevicePathAllowed(
   if (/^assets(?:\/[^/]+)?$/.test(rest)) return true;
   if (DEVICE_MAINTENANCE_PAGE.test(rest)) return true;
   if (DEVICE_INVENTORY_PAGE.test(rest)) return true;
+  if (DEVICE_PRODUCTION_PAGE.test(rest)) return true;
   const project = /^project\/[^/]+(?:\/(.*))?$/.exec(rest);
   return project ? DEVICE_PROJECT_PAGE.test(project[1] ?? "") : false;
 }

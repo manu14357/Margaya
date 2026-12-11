@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,6 +19,7 @@ import {
   useItemSuppliers,
   useSupplierItems,
 } from "@/hooks/queries/purchasing/use-suppliers";
+import { ImportSupplierItemsDialog } from "./import-supplier-items-dialog";
 import type { PurchaseItem } from "./purchase-item-picker";
 import { SupplierItemDialog } from "./supplier-item-dialog";
 import { SupplierItemRow } from "./supplier-item-row";
@@ -112,6 +113,7 @@ export function SupplierItemsSection({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const q = useDeferredValue(search.trim());
   const items = useSupplierItems(workspaceId, supplier.id, q);
   const rows = items.data?.pages.flatMap((page) => page.items) ?? [];
@@ -123,15 +125,29 @@ export function SupplierItemsSection({
       title={t("purchasing:suppliers.items.title")}
       actions={
         canEdit && (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="gap-1"
-            onClick={() => setAdding(true)}
-          >
-            <Plus aria-hidden className="size-3" />
-            {t("purchasing:suppliers.items.addAction")}
-          </Button>
+          <>
+            {/* A price list is for people who see prices. */}
+            {!pricesHidden && (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="gap-1"
+                onClick={() => setImporting(true)}
+              >
+                <FileUp aria-hidden className="size-3" />
+                {t("purchasing:suppliers.items.import.action")}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="xs"
+              className="gap-1"
+              onClick={() => setAdding(true)}
+            >
+              <Plus aria-hidden className="size-3" />
+              {t("purchasing:suppliers.items.addAction")}
+            </Button>
+          </>
         )
       }
     >
@@ -187,6 +203,14 @@ export function SupplierItemsSection({
           pricesHidden={pricesHidden}
           open={adding}
           onOpenChange={setAdding}
+        />
+      )}
+      {canEdit && !pricesHidden && (
+        <ImportSupplierItemsDialog
+          workspaceId={workspaceId}
+          supplier={supplier}
+          open={importing}
+          onOpenChange={setImporting}
         />
       )}
     </RecordSection>

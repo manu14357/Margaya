@@ -94,6 +94,7 @@ export function useCreateInspection(taskId: string) {
       start?: boolean;
       location?: string | null;
       assetId?: string | null;
+      operationId?: string;
     }) => createInspection(taskId, input),
     onSuccess: (run) => refresh(run),
   });

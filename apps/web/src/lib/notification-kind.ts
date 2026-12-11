@@ -6,6 +6,7 @@ import {
   Bell,
   Bot,
   Building2,
+  CalendarClock,
   CalendarX,
   CircleCheck,
   CircleDot,
@@ -15,6 +16,7 @@ import {
   FileCheck2,
   FileX2,
   Gauge,
+  HardHat,
   Megaphone,
   MessageSquare,
   PackageX,
@@ -84,6 +86,8 @@ const KINDS: Record<string, NotificationKind> = {
     color: "var(--status-completed-fg)",
   },
   purchase_order_late: { icon: PackageX, color: "var(--destructive)" },
+  operation_assigned: { icon: HardHat, color: "var(--area-work)" },
+  lots_expiring: { icon: CalendarClock, color: "var(--status-started-fg)" },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

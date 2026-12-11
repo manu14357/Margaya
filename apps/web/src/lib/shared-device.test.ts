@@ -106,6 +106,11 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/maintenance/orders/o1`,
       `${base}/inventory`,
       `${base}/inventory/scan`,
+      `${base}/production`,
+      `${base}/production/floor`,
+      `${base}/production/floor/operations/o1`,
+      `${base}/production/floor/units/l1`,
+      `${base}/production/floor/runs/r1`,
     ]) {
       expect(sharedDevicePathAllowed(path, "w1"), path).toBe(true);
     }
@@ -136,6 +141,8 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/inventory/counts/c1`,
       `${base}/inventory/documents/d1`,
       `${base}/inventory/locations/l1`,
+      `${base}/production/orders/o1`,
+      `${base}/production/instructions/i1`,
       `${base}/purchasing`,
       "/dashboard/settings/projects/p1/inspections",
       "/dashboard/workspace/w2/projects",

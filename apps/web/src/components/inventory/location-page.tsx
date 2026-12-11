@@ -49,6 +49,7 @@ import { DeleteLocationDialog } from "./delete-location-dialog";
 import { PagedList } from "./list-parts";
 import { LocationFormDialog } from "./location-form-dialog";
 import { LocationListRow } from "./locations-tab";
+import { useLotText } from "./lot-number";
 import { MovementRow } from "./movement-list";
 import { stockItemCode } from "./pickers";
 import { useFormatQuantity } from "./quantity";
@@ -425,14 +426,15 @@ function LocationStock({
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
+  const lotText = useLotText();
   const contents = useLocationContents(workspaceId, location.id);
   return (
     <PagedList
       query={contents}
       rows={(page) => page.stock}
       label={t("inventory:locations.tabs.stock")}
-      row={({ item, bin, onHand }) => (
-        <li key={`${item.id}-${bin.id}`}>
+      row={({ item, bin, lot, onHand }) => (
+        <li key={`${item.id}-${bin.id}-${lot?.id ?? ""}`}>
           <ListRowLink
             link={
               <Link
@@ -445,6 +447,11 @@ function LocationStock({
             title={item.name}
             meta={
               <>
+                {lot && (
+                  <span className="min-w-0 break-words text-muted-foreground text-xs">
+                    {lotText(lot)}
+                  </span>
+                )}
                 {bin.id !== location.id && (
                   <span className="text-muted-foreground text-xs">
                     {bin.code}

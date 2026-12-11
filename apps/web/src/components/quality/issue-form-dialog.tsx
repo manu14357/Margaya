@@ -49,6 +49,14 @@ type Props = {
   onCreated?: (issueId: string) => void;
   /** Open the NCR on this existing task instead of a new one. */
   taskId?: string;
+  /** What the opener knows already; the person can change all of it. */
+  defaults?: {
+    projectId: string;
+    title: string;
+    description: string;
+    itemId: string;
+    itemName: string;
+  };
 };
 
 /** Opens an NCR: a new task in a chosen project, or an existing task. */
@@ -58,6 +66,7 @@ export function IssueFormDialog({
   onOpenChange,
   onCreated,
   taskId,
+  defaults,
 }: Props) {
   const { t } = useTranslation();
   const labels = useQualityLabels();
@@ -77,16 +86,19 @@ export function IssueFormDialog({
   const { data: projects } = useGetProjects({ workspaceId });
   const types = useIssueTypes(workspaceId, false, open);
   const create = useCreateIssue(workspaceId);
-  const [projectId, setProjectId] = useState("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [projectId, setProjectId] = useState(defaults?.projectId ?? "");
+  const [title, setTitle] = useState(defaults?.title ?? "");
+  const [description, setDescription] = useState(defaults?.description ?? "");
   const [severity, setSeverity] = useState<Severity>("minor");
   const [source, setSource] = useState<Source>("internal");
   const [typeId, setTypeId] = useState(NO_TYPE);
   const [quantity, setQuantity] = useState("");
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [dueDay, setDueDay] = useState("");
-  const [line, setLine] = useState<LineDraft>(EMPTY_LINE);
+  const firstLine: LineDraft = defaults
+    ? { ...EMPTY_LINE, itemId: defaults.itemId, description: defaults.itemName }
+    : EMPTY_LINE;
+  const [line, setLine] = useState<LineDraft>(firstLine);
   const [kinds, setKinds] = useState<readonly ActionKind[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,15 +115,15 @@ export function IssueFormDialog({
   }, [open, onlyProject, projectId]);
 
   const reset = () => {
-    setTitle("");
-    setDescription("");
+    setTitle(defaults?.title ?? "");
+    setDescription(defaults?.description ?? "");
     setSeverity("minor");
     setSource("internal");
     setTypeId(NO_TYPE);
     setQuantity("");
     setOwnerId(null);
     setDueDay("");
-    setLine(EMPTY_LINE);
+    setLine(firstLine);
     setKinds([]);
     setError(null);
   };
@@ -149,6 +161,7 @@ export function IssueFormDialog({
                   itemId: line.itemId,
                   description: line.description.trim(),
                   lotOrSerial: line.lot.trim() || null,
+                  ...(line.lotId ? { lotId: line.lotId } : {}),
                   quantity: lineAmount,
                 },
               ],

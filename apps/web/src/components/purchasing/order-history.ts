@@ -74,6 +74,17 @@ export function useOrderHistory() {
         return withReason(t("purchasing:orders.history.cancelled"));
       case "reopened":
         return t("purchasing:orders.history.reopened");
+      case "quote_unlinked": {
+        const quote = text(changes.quote);
+        const order = text(changes.order);
+        if (!quote) return t("purchasing:orders.history.quoteGone");
+        return order
+          ? t("purchasing:orders.history.quoteOrderedElsewhere", {
+              quote,
+              order,
+            })
+          : t("purchasing:orders.history.quoteChanged", { quote });
+      }
       case "line_closed_short":
         return withReason(t("purchasing:orders.history.lineClosed", { line }));
       case "line_opened":

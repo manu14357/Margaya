@@ -1,7 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Barcode,
   ChartLine,
   Coins,
+  Factory,
   FileText,
   FolderKanban,
   House,
@@ -34,6 +36,8 @@ export const SHELL_DESTINATIONS = [
   "items",
   "inventory",
   "purchasing",
+  "lots",
+  "production",
   "settings",
 ] as const;
 
@@ -51,6 +55,8 @@ export const MODULE_DESTINATIONS = [
   "items",
   "inventory",
   "purchasing",
+  "lots",
+  "production",
 ] as const satisfies readonly ShellDestination[];
 export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
 
@@ -149,6 +155,18 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: ShoppingCart,
       color: "var(--area-purchasing)",
     },
+    lots: {
+      id: "lots",
+      labelKey: "apps:lots.name",
+      icon: Barcode,
+      color: "var(--area-lots)",
+    },
+    production: {
+      id: "production",
+      labelKey: "apps:production.name",
+      icon: Factory,
+      color: "var(--area-production)",
+    },
     settings: {
       id: "settings",
       labelKey: "navigation:shell.settings",
@@ -208,6 +226,10 @@ export function resolveDestination(pathname: string): ShellDestination {
       return "inventory";
     case "purchasing":
       return "purchasing";
+    case "lots":
+      return "lots";
+    case "production":
+      return "production";
     default:
       return "home";
   }
@@ -238,6 +260,8 @@ export function destinationPath(
     case "items":
     case "inventory":
     case "purchasing":
+    case "lots":
+    case "production":
       return `${base}/${destination}`;
     case "settings":
       return "/dashboard/settings/account/information";

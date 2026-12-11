@@ -2675,7 +2675,10 @@
 				"purchase_order": "Satın alma siparişleri",
 				"rfq": "Teklif talepleri",
 				"stock": "Stok",
-				"supplier": "Tedarikçiler"
+				"supplier": "Tedarikçiler",
+				"lot": "Partiler",
+				"work_instruction": "İş talimatları",
+				"work_order": "Üretim emirleri"
 			},
 			"permissions": {
 				"project": {
@@ -3212,6 +3215,72 @@
 					"update": {
 						"description": "Tedarikçileri, ilgili kişilerini, adreslerini ve malzemelerini düzenleyin.",
 						"label": "Tedarikçileri düzenle"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "Partileri görüntüle",
+						"description": "Partileri ve seri numaralarını görün, nereye gittiklerini izleyin."
+					},
+					"update": {
+						"label": "Partileri düzenle",
+						"description": "Numaraları, tarihleri ve özellikleri değiştirin, partileri bölün veya birleştirin."
+					},
+					"hold": {
+						"label": "Partileri beklemeye al",
+						"description": "Partileri ve seri numaralarını beklemeye alın, serbest bırakın ve reddedin."
+					},
+					"recall": {
+						"label": "Geri çağırmaları yürüt",
+						"description": "Geri çağırma açın ve bulduğu tüm partileri ve seri numaralarını beklemeye alın."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "Üretim emirlerini görüntüle",
+						"description": "Görebildiğiniz projelerdeki üretim emirlerini ve ilerlemelerini görün. Maliyetler için ayrıca maliyetleri görüntüleme yetkisi gerekir."
+					},
+					"create": {
+						"label": "Üretim emri oluştur",
+						"description": "Tek tek veya seri hâlinde üretim emirleri oluşturun."
+					},
+					"update": {
+						"label": "Üretim emirlerini düzenle",
+						"description": "Üretim emirlerini düzenleyin, duraklatın ve sıralayın; bir kontrolü gerekçe belirterek geçin."
+					},
+					"release": {
+						"label": "Üretim emirlerini serbest bırak",
+						"description": "Üretim emirlerini sahaya gönderin."
+					},
+					"report": {
+						"label": "İş bildir",
+						"description": "Operasyonları başlatın ve bitirin; miktarları, adımları ve malzemeleri kaydedin."
+					},
+					"complete": {
+						"label": "Üretim emirlerini tamamla",
+						"description": "Üretim emirlerini tamamlayın ve tamamlanmış olanları yeniden açın."
+					},
+					"close": {
+						"label": "Üretim emirlerini kapat",
+						"description": "Tamamlanmış üretim emirlerini kapatın ve kalan maliyetlerini sonuçlandırın."
+					},
+					"cancel": {
+						"label": "Üretim emirlerini iptal et",
+						"description": "Bitirilmeyecek üretim emirlerini iptal edin."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "İş talimatlarını görüntüle",
+						"description": "İş talimatlarını görün."
+					},
+					"run": {
+						"label": "İş talimatlarını uygula",
+						"description": "İş talimatlarını adım adım uygulayın ve kontrollerini yanıtlayın."
+					},
+					"manage": {
+						"label": "İş talimatlarını yönet",
+						"description": "İş talimatları yazın, yayımlayın ve arşivleyin."
 					}
 				}
 			},
@@ -5700,6 +5769,10 @@
 			"supplier_quote_submitted": {
 				"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın.",
 				"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı"
 			}
 		},
 		"reminderLeadTime": {
@@ -5767,7 +5840,8 @@
 				"unavailable": "Bu görev artık mevcut değil",
 				"label": "Okuma bölmesi",
 				"showProperties": "Özellikleri göster",
-				"hideProperties": "Özellikleri gizle"
+				"hideProperties": "Özellikleri gizle",
+				"openOperation": "Operasyonu aç"
 			},
 			"retry": "Tekrar dene",
 			"snooze": {
@@ -5851,7 +5925,8 @@
 				"purchase_order_confirmed": "Bir tedarikçi siparişi teyit etti",
 				"purchase_order_late": "Bir satın alma siparişi gecikti",
 				"supplier_quote_declined": "Bir tedarikçi teklif vermeyi reddetti",
-				"supplier_quote_submitted": "Bir tedarikçi fiyat gönderdi"
+				"supplier_quote_submitted": "Bir tedarikçi fiyat gönderdi",
+				"operation_assigned": "size bir operasyon atadı"
 			},
 			"viewing": {
 				"archived": "Arşivlenen bildirimler görüntüleniyor",
@@ -6203,7 +6278,18 @@
 		"reopened": "görevi {{from}} durumundan {{to}} durumuna yeniden açtı: {{reason}}",
 		"viaSharedDevice": "{{name}} paylaşılan cihazı üzerinden",
 		"assetLinked": "{{code}} · {{name}} bağlantısını ekledi",
-		"assetUnlinked": "{{code}} · {{name}} bağlantısını kaldırdı"
+		"assetUnlinked": "{{code}} · {{name}} bağlantısını kaldırdı",
+		"workOrder": {
+			"cancelled": "{{number}} numaralı üretim emrini iptal etti",
+			"closed": "{{number}} numaralı üretim emrini kapattı",
+			"completed": "{{number}} numaralı üretim emrini tamamladı",
+			"created": "{{number}} numaralı üretim emrini oluşturdu",
+			"deleted": "{{number}} numaralı üretim emrini sildi",
+			"draft": "{{number}} numaralı üretim emrini yeniden taslak yaptı",
+			"inProgress": "{{number}} numaralı üretim emrini devam ediyor durumuna aldı",
+			"paused": "{{number}} numaralı üretim emrini duraklattı",
+			"released": "{{number}} numaralı üretim emrini serbest bıraktı"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -7029,7 +7115,10 @@
 			"editEndBeforeStart": "Bitiş, başlangıçtan önce olamaz.",
 			"editSave": "Kaydet",
 			"edited": "Süre kaydı güncellendi",
-			"editError": "Süre kaydı güncellenemedi"
+			"editError": "Süre kaydı güncellenemedi",
+			"machine": "Makine",
+			"machineTime": "makine süresi",
+			"setup": "hazırlık"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} seçili",
@@ -11147,7 +11236,9 @@
 			"project": "Proje",
 			"hours": "Saat",
 			"formerMember": "Eski üye",
-			"empty": "Bu dönemde kaydedilmiş süre yok"
+			"empty": "Bu dönemde kaydedilmiş süre yok",
+			"machine": "Makine süresi",
+			"machineNote": "İş merkezlerinin kendi süresi. Diğer rakamlara dahil değildir."
 		}
 	},
 	"pages": {
@@ -25285,7 +25376,20 @@
 			"projectBoard": "Proje panosu",
 			"offline": "Çevrimdışı – son güncelleme gösteriliyor",
 			"updated": "Güncellendi: {{time}}",
-			"slidePosition": "Slayt {{current}} / {{total}}"
+			"slidePosition": "Slayt {{current}} / {{total}}",
+			"queue": {
+				"down": "Durdu",
+				"due": "Bitiş: {{date}}",
+				"late": "{{date}} tarihinden beri gecikmiş",
+				"maintained": "Bakımda",
+				"next": "Sıradaki",
+				"nothingNext": "Bekleyen iş yok.",
+				"nothingRuns": "Çalışan iş yok.",
+				"now": "Şimdi",
+				"pieces": "{{good}} / {{target}} {{unit}}",
+				"since": "başlangıç: {{time}}",
+				"waits": "önceki işi bekliyor"
+			}
 		},
 		"editor": {
 			"newTitle": "Yeni pano ekranı",
@@ -25298,7 +25402,7 @@
 			"themeLight": "Açık",
 			"showClock": "Saati göster",
 			"slides": "Slaytlar",
-			"slidesHint": "Her slayt, proje panosu veya paylaşılan bir görünümdür ve belirlediğiniz süre boyunca gösterilir.",
+			"slidesHint": "Her slayt proje panosu, paylaşılan bir görünüm veya bir iş merkezidir ve belirlediğiniz süre boyunca gösterilir.",
 			"slideShows": "{{number}}. slaytın gösterdiği",
 			"dwell": "Ekranda kalma süresi (saniye)",
 			"projectBoard": "Proje panosu",
@@ -25342,7 +25446,8 @@
 			},
 			"cancel": "İptal",
 			"save": "Kaydet",
-			"create": "Pano ekranı oluştur"
+			"create": "Pano ekranı oluştur",
+			"workCenter": "İş merkezi: {{name}}"
 		},
 		"toast": {
 			"saved": "Pano ekranı kaydedildi",
@@ -25630,8 +25735,15 @@
 				"attachmentUpload": "Fotoğraf veya dosya",
 				"inspectionStart": "Denetim başlatıldı",
 				"inspectionAnswer": "Denetim yanıtı",
-				"inspectionComplete": "Denetim imzalandı"
-			}
+				"inspectionComplete": "Denetim imzalandı",
+				"floorEndShift": "Vardiya bitirildi",
+				"floorFinish": "Operasyon bitirildi",
+				"floorPause": "İş duraklatıldı",
+				"floorReport": "Adet bildirildi",
+				"floorStart": "İş başlatıldı",
+				"floorStep": "Adım yanıtlandı"
+			},
+			"sendAnyway": "Yine de gönder"
 		},
 		"taskChanges": {
 			"title": "Bu cihazda bekliyor"
@@ -25702,11 +25814,16 @@
 			"name": "Malzemeler"
 		},
 		"lots": {
-			"description": "Partileri ve seri numaralarını girişten sevkiyata kadar izleyin.",
-			"name": "Partiler ve seri numaraları"
+			"description": "Partiler ve seri numaraları, girişten sevkiyata kadar izlenir.",
+			"name": "Partiler",
+			"preview": {
+				"capture": "Her mal kabul, taşıma, sayım ve sevkiyatta parti veya seri numarası kaydedin.",
+				"recall": "Kusurlu bir partinin değdiği her şeyi beklemeye alın ve tek bir görevde takip edin.",
+				"trace": "Bir partinin neden üretildiğini ve nereye gittiğini tek tıkla görün."
+			}
 		},
 		"maintenance": {
-			"description": "İş emirleri ve önleyici bakımla makineleri çalışır durumda tutun.",
+			"description": "Bakım emirleri ve planlı bakımla makineleri çalışır durumda tutun.",
 			"name": "Bakım",
 			"preview": {
 				"orders": "Arızalar için bakım emirleri açın ve tamamlanana kadar takip edin.",
@@ -25720,8 +25837,13 @@
 			"name": "Personel"
 		},
 		"production": {
-			"description": "Atölyede iş emirlerini planlayın ve yürütün.",
-			"name": "Üretim"
+			"description": "Atölyede üretim emirlerini planlayın ve yürütün.",
+			"name": "Üretim",
+			"preview": {
+				"costs": "Bir emrin olması gereken maliyetini gerçekleşenle karşılaştırın.",
+				"floor": "İşi telefondan veya paylaşılan bir tabletten başlatın, bildirin ve bitirin.",
+				"orders": "Üretim emirlerini parçalarınızın üretim yöntemlerinden planlayın ve hazır olduğunda serbest bırakın."
+			}
 		},
 		"purchasing": {
 			"description": "Tedarikçilerden sipariş verin ve gelenleri teslim alın.",
@@ -26728,7 +26850,9 @@
 			"up": "Çalışıyor",
 			"deleteDescription": "Yalnızca hiçbir emrin veya planın kullanmadığı bir iş merkezi silinebilir. Kullanımdaki bir merkez kalır; bunun yerine devre dışı bırakın.",
 			"refRoutings_one": "{{count}} rota",
-			"refRoutings_other": "{{count}} rota"
+			"refRoutings_other": "{{count}} rota",
+			"refWorkOrders_one": "{{count}} üretim emri",
+			"refWorkOrders_other": "{{count}} üretim emri"
 		},
 		"task": {
 			"loadError": "Bakım emri yüklenemedi.",
@@ -27091,7 +27215,7 @@
 			"receipt_line": "Mal kabul satırı",
 			"so_line": "Satış siparişi satırı",
 			"supplier": "Tedarikçi",
-			"work_order_operation": "İş emri operasyonu"
+			"work_order_operation": "Üretim emri operasyonu"
 		},
 		"reopen": {
 			"description": "NCR'nin görevi açık bir sütuna geri taşınır. Nedenini belirtin; geçmişte kalır.",
@@ -27305,7 +27429,12 @@
 				"rfq": "Teklif talepleri",
 				"supplier_quote": "Tedarikçi teklifleri",
 				"inventory_count": "Stok sayımları",
-				"inventory_kanban": "Kanban kartları"
+				"inventory_kanban": "Kanban kartları",
+				"lot_batch": "Partiler",
+				"lot_recall": "Geri çağırmalar",
+				"lot_serial": "Seri numaraları",
+				"work_instruction": "İş talimatları",
+				"work_order": "Üretim emirleri"
 			},
 			"suffix": "Sonek",
 			"title": "Numaralandırma",
@@ -27898,7 +28027,9 @@
 			"maintenance": "Bakım",
 			"quality": "Kalite",
 			"inventory": "Envanter",
-			"purchasing": "Satın alma"
+			"purchasing": "Satın alma",
+			"lots": "Partiler",
+			"production": "Üretim"
 		},
 		"description": "Modüllerin kullandığı terimler, sade bir dille.",
 		"empty": "“{{query}}” ile eşleşen terim yok.",
@@ -28079,6 +28210,58 @@
 			"stockLocation": {
 				"definition": "Bir tesis içinde stokun tutulduğu raf, göz, kasa veya alan.",
 				"term": "Stok konumu"
+			},
+			"backflush": {
+				"definition": "Malzemenin önceden elle çıkılması yerine, biten ürünler stoka alındığında stoktan kendiliğinden düşülmesi.",
+				"term": "Otomatik malzeme çıkışı"
+			},
+			"genealogy": {
+				"definition": "Bir partinin iki yöndeki geçmişi: nelerden üretildiği ve nelerin içine girdiği.",
+				"term": "İzlenebilirlik"
+			},
+			"lot": {
+				"definition": "Bir malzemenin birlikte üretilen veya teslim alınan ve tek bir numarayı paylaşan miktarı.",
+				"term": "Parti (lot)"
+			},
+			"lotHold": {
+				"definition": "Beklemedeki bir parti stokta kalır, ancak biri serbest bırakana kadar kullanılamaz veya sevk edilemez.",
+				"term": "Beklemeye alma"
+			},
+			"operation": {
+				"definition": "Bir parçanın üretimindeki tek bir adım; kesim veya montaj gibi, tek bir iş merkezinde yapılır.",
+				"term": "Operasyon"
+			},
+			"productionRecord": {
+				"definition": "Bir emri kimin, hangi partilerden ve hangi kontrollerle ürettiğinin sabit kaydı. Biri inceler ve onaylar.",
+				"term": "Üretim kaydı"
+			},
+			"recall": {
+				"definition": "Kusurlu bir partinin girdiği her şeyi bulup beklemeye almak ve bunları teslim alan müşterilere haber vermek.",
+				"term": "Geri çağırma"
+			},
+			"routing": {
+				"definition": "Bir parçanın geçtiği operasyonların sıralı listesi.",
+				"term": "Rota"
+			},
+			"scrapAllowance": {
+				"definition": "Bir kısmının kaybedilmesi beklendiği için fazladan başlanan adetler.",
+				"term": "Fire payı"
+			},
+			"serialNumber": {
+				"definition": "Tek bir birime ait numara. Bir malzemenin iki birimi aynı numarayı taşımaz.",
+				"term": "Seri numarası"
+			},
+			"shelfLife": {
+				"definition": "Bir malzemenin üretildikten veya teslim alındıktan sonra ne kadar süre kullanılabileceği.",
+				"term": "Raf ömrü"
+			},
+			"workInProgress": {
+				"definition": "Bitmemiş emirlere şimdiye kadar giren malzeme ve işçiliğin maliyeti.",
+				"term": "Devam eden üretim"
+			},
+			"workOrder": {
+				"definition": "Bir malzemeden belirli bir miktarı belirli bir tarihe kadar üretme emri.",
+				"term": "Üretim emri"
 			}
 		},
 		"title": "Sözlük"
@@ -28118,7 +28301,10 @@
 			"unit": "Birim",
 			"version": "v{{version}}",
 			"outdated": "Eski revizyon",
-			"outdatedHint": "Bu malzemenin geçerli revizyonu başka bir revizyondur."
+			"outdatedHint": "Bu malzemenin geçerli revizyonu başka bir revizyondur.",
+			"backflush": "Stoktan otomatik düş",
+			"backflushBadge": "Otomatik düşülür",
+			"backflushHint": "Biten ürünler stoka alındığında üretim emri bu parçayı stoktan düşer. Kapalıysa çıkış elle yapılır; partiler ve seri numaraları için bu her zaman böyledir."
 		},
 		"changeStage": {
 			"approved": "Onaylandı",
@@ -28193,7 +28379,9 @@
 			"runInvalid": "İşleme süresini sayı olarak girin, örneğin 2.5.",
 			"runResult": "Birim başına {{minutes}} dakika",
 			"runTime": "Birim başına işleme süresi",
-			"runTimeUnit": "İşleme süresinin birimi"
+			"runTimeUnit": "İşleme süresinin birimi",
+			"workInstruction": "İş talimatı",
+			"workInstructionRequired": "Operasyondan önce talimat bitirilmelidir"
 		},
 		"operationType": {
 			"assembly": "Montaj",
@@ -28220,7 +28408,7 @@
 			"search": "Numara veya ada göre ara"
 		},
 		"rollup": {
-			"assumedHint": "Satın alınan ve stoktan gelen parçaların henüz kendi maliyeti yok. Her birinin beklediğiniz maliyetini girin; eksik olarak raporlanması için boş bırakın.",
+			"assumedHint": "Bu tahmin, satın alınan ve stoktan gelen parçaların maliyetini okumaz. Her birinin beklediğiniz maliyetini girin; eksik olarak raporlanması için boş bırakın.",
 			"assumedTitle": "Varsayılan birim maliyetler ({{currency}})",
 			"breakdown": "Bileşene göre maliyet",
 			"costInvalid": "Her maliyeti 12.50 gibi bir tutar olarak girin.",
@@ -28761,6 +28949,14 @@
 			"purchasing": {
 				"description": "Tedarikçilerinizi ve fiyatlarını burada tutun, satın alma siparişleri gönderin ve bunlara karşılık gelenleri kaydedin.",
 				"title": "Satın alma modülüne hoş geldiniz"
+			},
+			"lots": {
+				"description": "Partilere ve tek tek birimlere numara verin; her birinin nereden gelip nereye gittiğini görün.",
+				"title": "Partiler modülüne hoş geldiniz"
+			},
+			"production": {
+				"description": "Ürettiğiniz parçalar için üretim emirleri oluşturun, işi atölyeden bildirin ve biteni stoka alın.",
+				"title": "Üretim modülüne hoş geldiniz"
 			}
 		},
 		"progress": "{{done}} / {{total}} tamamlandı"
@@ -29088,6 +29284,15 @@
 				"firstOrder": "Bir satın alma siparişi oluşturun",
 				"supplier": "Bir tedarikçi ekleyin",
 				"supplierItem": "Bir tedarikçinin sattığı bir malzeme ekleyin"
+			},
+			"lots": {
+				"firstLot": "İlk partinizi teslim alın veya oluşturun",
+				"trackedItem": "Bir malzemeyi parti veya seri numarasıyla izleyin"
+			},
+			"production": {
+				"firstOrder": "Bir üretim emri oluşturun",
+				"firstReport": "Bir operasyonda iş bildirin",
+				"project": "Üretim emirleri için projeyi seçin"
 			}
 		}
 	},
@@ -29269,7 +29474,7 @@
 			"no-priority": "Öncelik yok",
 			"urgent": "Acil"
 		},
-		"subtitle": "Çalışma alanındaki modül kayıtlarına tepki veren kurallar: NCR'ler, muayeneler, bakım emirleri, malzemeler ve değişiklik talepleri. Proje kuralları her projenin iş akışı ayarlarında kalır.",
+		"subtitle": "Çalışma alanındaki modül kayıtlarına tepki veren kurallar: NCR'ler, muayeneler, bakım emirleri, üretim emirleri, partiler, malzemeler ve değişiklik talepleri. Proje kuralları her projenin iş akışı ayarlarında kalır.",
 		"summary_one": "{{trigger}} · {{count}} eylem",
 		"summary_other": "{{trigger}} · {{count}} eylem",
 		"title": "Otomasyon",
@@ -29353,7 +29558,15 @@
 				"replace": "Yerine yaz: {{total}}",
 				"save": "Sonucu kaydet",
 				"saveQuantity": "{{quantity}} olarak kaydet",
-				"title": "Sonuç gir"
+				"title": "Sonuç gir",
+				"addNew": "Yeni olarak ekle",
+				"changeNumber": "Numarayı değiştir",
+				"expiresOn": "Varsa etiketteki son kullanma tarihi",
+				"notThere": "Burada değil",
+				"serial": "Seri numarası",
+				"there": "Burada",
+				"unknownBatch": "Bu malzemenin {{number}} numaralı bir partisi yok. Etiketteki numarayı kontrol edin. Doğruysa yeni bir parti olarak ekleyin.",
+				"unknownSerial": "Bu malzemenin {{number}} seri numarası yok. Etiketteki numarayı kontrol edin. Doğruysa yeni olarak ekleyin."
 			},
 			"export": "CSV olarak dışa aktar",
 			"filterSite": "Tesise göre filtrele",
@@ -29573,7 +29786,9 @@
 				"sent": "{{number}} onaya gönderildi",
 				"set": "Şuna ayarla",
 				"submit": "Düzelt",
-				"title": "Stoku düzelt"
+				"title": "Stoku düzelt",
+				"whichBatch": "Parti",
+				"whichSerial": "Seri numarası"
 			},
 			"approvalBanner": "Onay bekliyor. Stok, onaylanıp işlendikten sonra değişir.",
 			"approvalPolicy": {
@@ -29610,7 +29825,8 @@
 				"quantity": "Doğru miktar",
 				"sourceDescription": "{{line}}. Bu satır bir siparişe ait, bu nedenle miktar yalnızca azaltılabilir.",
 				"submit": "Düzelt",
-				"title": "Miktarı düzelt"
+				"title": "Miktarı düzelt",
+				"perLot": "Her birinin olması gereken miktarı"
 			},
 			"createdBy": "Oluşturan: {{name}}, {{date}}",
 			"deleteDescription": "Taslak ve satırları silinir. Stok değişmez.",
@@ -29626,7 +29842,12 @@
 				"move_out": "Taşıma çıkışı",
 				"receipt": "Teslim alındı",
 				"scrap": "Hurdaya ayrıldı",
-				"shipment": "Sevk edildi"
+				"shipment": "Sevk edildi",
+				"issue": "Üretime çıkış",
+				"issue_return": "Üretimden iade",
+				"lot_in": "Parti değişikliği, giriş",
+				"lot_out": "Parti değişikliği, çıkış",
+				"output": "Üretildi"
 			},
 			"fileLibrary": "Stok belgesi",
 			"filterKind": "Tür",
@@ -29708,7 +29929,8 @@
 				"adjustment": "Düzeltme",
 				"receipt": "Mal kabul",
 				"shipment": "Sevkiyat",
-				"transfer": "Transfer"
+				"transfer": "Transfer",
+				"issue": "Malzeme çıkışı"
 			},
 			"kindAll": "Tüm türler",
 			"kindHint": {
@@ -29746,7 +29968,13 @@
 				"unit": "Birim",
 				"usualBin": "Olağan konum",
 				"was": "önceki: {{quantity}}",
-				"why": "Gerekçe"
+				"why": "Gerekçe",
+				"batchesMissing": "Partiyi seçin",
+				"fewerLots": "Daha az göster",
+				"moreLots_one": "{{count}} tane daha",
+				"moreLots_other": "{{count}} tane daha",
+				"nextNumber": "Sıradaki numara",
+				"serialsMissing": "Seri numaralarını seçin"
 			},
 			"lines": {
 				"empty": "Bu belgede satır yok.",
@@ -29774,7 +30002,8 @@
 				"adjustment": "Stok düzeltmeleri",
 				"receipt": "Mal kabuller",
 				"shipment": "Sevkiyatlar",
-				"transfer": "Stok transferleri"
+				"transfer": "Stok transferleri",
+				"issue": "Malzeme çıkışları"
 			},
 			"pdf": {
 				"carrier": "Taşıyıcı",
@@ -29806,7 +30035,15 @@
 				"to": "Alıcı",
 				"tracking": "Takip numarası",
 				"unit": "Birim",
-				"voided": "Geçersiz"
+				"voided": "Geçersiz",
+				"direction": "Çıkış veya iade",
+				"downloadIssueSlip": "Malzeme çıkış fişini indir (PDF)",
+				"issued": "Çıkış",
+				"issuedAt": "Tesis",
+				"issuedBy": "Çıkışı yapan",
+				"issueSlip": "Malzeme çıkış fişi",
+				"returned": "İade",
+				"workOrder": "Üretim emri"
 			},
 			"pick": {
 				"partHint": "Bir kısmını taşımak için daha az girin. Kalanı açık kalır.",
@@ -29839,7 +30076,7 @@
 				"inspectionBinMissing": "Bazı malzemeler girişte muayene ediliyor ancak bu tesisin muayene konumu yok. Bir yönetici, Envanter ayarlarından konum belirleyebilir.",
 				"inspectionHold": "{{item}}, {{bin}}: {{held}} muayene bekliyor ve çıkamaz.",
 				"inspectionHoldHidden": "{{item}}: oradaki stokun bir kısmı muayene bekliyor ve çıkamaz.",
-				"itemNeedsLots": "{{item}} parti veya seri numarası bazında izleniyor; stok belgeleri bunu henüz desteklemiyor.",
+				"itemNeedsLots": "{{item}} parti veya seri numarasıyla izleniyor. Taşımak için Partiler modülünü açın.",
 				"itemNotStocked": "{{item}} stokta tutulmuyor. Önce malzemenin izleme ayarını değiştirin.",
 				"leavesHold": "{{item}}: {{bin}} konumundaki stok kullanılamaz durumda. Bu taşıma onu kullanılabilir yapar.",
 				"negativeStock": "{{item}}: eldeki {{onHand}}, gereken {{needed}}.",
@@ -29858,7 +30095,23 @@
 				"siteArchived": "{{site}} arşivlendi ve yeni stok almıyor.",
 				"sourceLineIncrease": "Bu satır bir siparişe ait. Kalanını sipariş üzerinden teslim alın veya sevk edin.",
 				"storageRule": "{{item}} için şu türde bir konum gerekir: {{types}} (kural: \"{{rule}}\").",
-				"storageRuleBin": "{{item}} için şu türde bir konum gerekir: {{types}}. {{bin}} uygun değil (kural: \"{{rule}}\")."
+				"storageRuleBin": "{{item}} için şu türde bir konum gerekir: {{types}}. {{bin}} uygun değil (kural: \"{{rule}}\").",
+				"batchMissing": "{{item}}: partileri seçin.",
+				"lotExpired": "{{item}}: son kullanma tarihi geçti ({{date}}).",
+				"lotExpiredNeedsReason": "{{item}}: son kullanma tarihi geçti ({{date}}). Yine de kullanmak için bir neden girin.",
+				"lotExpiresBeforeMade": "{{item}}: son kullanma tarihi üretim tarihinden önce olurdu.",
+				"lotExpiryDiffers": "{{item}} zaten var ve son kullanma tarihi {{date}}. Bu tarih değişmez.",
+				"lotExpiryMissing": "{{item}}: son kullanma tarihini girin.",
+				"lotExpiryNone": "{{item}} zaten var ve son kullanma tarihi yok. Böyle kalır.",
+				"lotOf": "{{item}}, {{lot}}",
+				"lotOnHold": "{{item}} beklemede.",
+				"lotPropertyInvalid": "{{item}}: \"{{property}}\" alanını kontrol edin.",
+				"lotPropertyMissing": "{{item}}: \"{{property}}\" alanını doldurun.",
+				"lotRejected": "{{item}} reddedildi.",
+				"lotsDoNotAddUp": "{{item}}: partilerin toplamı {{total}}, satırdaki miktar {{quantity}}.",
+				"serialInStock": "{{item}} zaten stokta.",
+				"serialMissing": "{{item}}: seri numaralarını seçin.",
+				"serialNotOne": "{{item}}: bir seri numarası tek bir adettir."
 			},
 			"purpose": {
 				"customer": "Müşteriye",
@@ -29939,8 +30192,11 @@
 				"leavesHold": "Stok, kullanılamaz bir konumdan çıktı.",
 				"negativeStock": "Stok sıfırın altına düşüyor.",
 				"overShipment": "Sipariş edilenden fazla.",
-				"storageRule": "Konum bir depolama kuralına uymuyor."
-			}
+				"storageRule": "Konum bir depolama kuralına uymuyor.",
+				"lotExpired": "Son kullanma tarihi geçmiş stok kullanıldı",
+				"lotExpiryDiffers": "Partinin son kullanma tarihi farklıydı"
+			},
+			"sourceWorkOrder": "Üretim emri"
 		},
 		"kanban": {
 			"alreadyAsked": "Bir ikmal zaten sürüyor",
@@ -30132,7 +30388,10 @@
 				"move": "Taşımalar",
 				"receipt": "Mal kabuller",
 				"scrap": "Hurda",
-				"shipment": "Sevkiyatlar"
+				"shipment": "Sevkiyatlar",
+				"issue": "Üretime çıkışlar",
+				"lot": "Bölme ve birleştirmeler",
+				"output": "Üretim girişleri"
 			},
 			"reversal": "Geri alındı",
 			"reversed": "Sonradan geri alındı",
@@ -30146,7 +30405,12 @@
 				"move_out": "Taşıma çıkışı",
 				"receipt": "Teslim alındı",
 				"scrap": "Hurdaya ayrıldı",
-				"shipment": "Sevk edildi"
+				"shipment": "Sevk edildi",
+				"issue": "Üretime çıkış",
+				"issue_return": "Üretimden iade",
+				"lot_in": "Başka partiden geldi",
+				"lot_out": "Başka partiye taşındı",
+				"output": "Üretildi"
 			}
 		},
 		"noAccess": {
@@ -30263,7 +30527,10 @@
 				"submit": "Taşı",
 				"submitQuantity": "Taşı: {{quantity}}",
 				"to": "Nereye",
-				"toNoBin": "Konum belirtmeden tesise koy"
+				"toNoBin": "Konum belirtmeden tesise koy",
+				"clearLots": "Başka bir numara seç",
+				"moreSerials": "Sıradaki seri numarasını da taşımak için okutun.",
+				"notThere": "{{number}} şu konumda değil: {{place}}. Ayrı olarak taşıyın."
 			},
 			"pad": {
 				"back": "Son rakamı sil",
@@ -30384,7 +30651,8 @@
 				"run_other": "{{count}} satırı içe aktar",
 				"template": "Örnek dosya kaydet",
 				"title": "Açılış stokunu içe aktar",
-				"tooLarge": "Bu dosya 2 MB'tan büyük. Daha küçük dosyalara bölün."
+				"tooLarge": "Bu dosya 2 MB'tan büyük. Daha küçük dosyalara bölün.",
+				"lotColumns": "Partiler ve seri numaraları için ayrıca: \"lot\" (parti) ve YYYY-MM-DD biçiminde \"expires_on\" (son kullanma tarihi)."
 			},
 			"item": {
 				"allMovements": "Tüm hareketler",
@@ -30394,7 +30662,7 @@
 				"movements": "Son hareketler",
 				"noBin": "Konum yok",
 				"noStockHere": "Bu tesiste stok yok.",
-				"notStocked": "Bu malzeme stokta tutulmuyor. Stokunu tutmak için izleme ayarını \"Yalnızca miktar\" yapın.",
+				"notStocked": "Bu malzeme stokta tutulmuyor. Stokunu tutmak için izleme ayarını değiştirin.",
 				"planOther": "Başka bir tesiste planla",
 				"title": "Stok"
 			},
@@ -30494,21 +30762,23 @@
 			"updated": "maliyeti değiştirdi"
 		},
 		"invalid": "Maliyeti sıfır veya daha büyük, en fazla 6 ondalık basamaklı bir sayı olarak yazın.",
-		"lock": "Malzeme başka bir fiyattan alındığında bu maliyeti koru",
+		"lock": "Malzeme başka bir maliyetle satın alındığında veya üretildiğinde bu maliyeti koru",
 		"locked": "Kilitli",
-		"lockedHint": "Satın almalar bunu değiştirmez.",
+		"lockedHint": "Satın almak veya üretmek maliyeti değiştirmez.",
 		"manual": "Belirleyen: {{name}}",
 		"manualUnknown": "Elle belirlendi",
-		"none": "Henüz maliyet yok. İlk satın almayla dolar veya buradan belirleyebilirsiniz.",
-		"noneReadOnly": "Henüz maliyet yok. İlk satın almayla dolar.",
+		"none": "Henüz maliyet yok. Malzeme satın alındığında veya üretildiğinde dolar ya da buradan belirleyin.",
+		"noneReadOnly": "Henüz maliyet yok. Malzeme satın alındığında veya üretildiğinde dolar.",
 		"perUnit": "bir {{unit}} için",
 		"save": "Kaydet",
 		"saved": "Maliyet kaydedildi",
 		"set": "Maliyet belirle",
 		"title": "Malzeme maliyeti",
 		"unitCost": "Maliyet",
-		"unlockedHint": "Bir sonraki satın alma bunu değiştirir.",
-		"updated": "Güncelleme: {{date}}"
+		"unlockedHint": "Malzeme satın alındığında veya üretildiğinde değişir.",
+		"updated": "Güncelleme: {{date}}",
+		"fromAnyProduction": "Bir üretim emrinden",
+		"fromProduction": "Üretim emrinden: {{order}}"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30742,7 +31012,10 @@
 				"sent": "{{revision}} numaralı revizyonu gönderdi, alıcı: {{to}}",
 				"takenBack_one": "teslim alınan {{count}} satırı geri aldı",
 				"takenBack_other": "teslim alınan {{count}} satırı geri aldı",
-				"why": "{{said}} ({{reason}})"
+				"why": "{{said}} ({{reason}})",
+				"quoteChanged": "{{quote}} teklifiyle bağlantıyı kaldırdı: artık sipariş edilemiyor",
+				"quoteGone": "tedarikçi teklifiyle bağlantıyı kaldırdı: teklif silindi",
+				"quoteOrderedElsewhere": "{{quote}} teklifiyle bağlantıyı kaldırdı: bu arada {{order}} ile sipariş edildi"
 			},
 			"late": "{{date}} tarihinden beri gecikmiş",
 			"lineForm": {
@@ -31648,7 +31921,8 @@
 				"itemUpdated": "{{item}} malzemesinin satın alma bilgilerini değiştirdi",
 				"pricesChanged": "{{item}} malzemesinin fiyatlarını değiştirdi",
 				"warnApprovalLost": "Değişiklik onayı kaldırdı.",
-				"warnSimilar": "Başka bir tedarikçi aynı görünüyordu."
+				"warnSimilar": "Başka bir tedarikçi aynı görünüyordu.",
+				"itemsImported": "malzemeleri bir dosyadan içe aktardı: {{added}} eklendi, {{updated}} değişti"
 			},
 			"import": {
 				"action": "Tedarikçileri içe aktar",
@@ -31726,7 +32000,31 @@
 				"searchItem": "Numara veya ada göre ara",
 				"stillSold": "Bu tedarikçi hâlâ satıyor",
 				"supplier": "Tedarikçi",
-				"title": "Malzemeler ve fiyatlar"
+				"title": "Malzemeler ve fiyatlar",
+				"import": {
+					"action": "İçe aktar",
+					"changedPrices_one": "{{count}} fiyat değişti",
+					"changedPrices_other": "{{count}} fiyat değişti",
+					"columnsHint": "Yalnızca \"item_number\" (malzeme numarası) sütunu gereklidir. Tüm sütunları içeren bir dosya için malzemeleri dışa aktarın.",
+					"description": "{{supplier}} firmasının size sattıkları, her fiyat için bir satır. Önce dosyayı denetleyin. İçe aktarana kadar hiçbir şey kaydedilmez; sonra ya tüm satırlar kaydedilir ya da hiçbiri.",
+					"differs_one": "{{count}} malzeme dosyadakinden farklı ve olduğu gibi kalır",
+					"differs_other": "{{count}} malzeme dosyadakinden farklı ve olduğu gibi kalır",
+					"existing": "Listede zaten bulunan malzemeler",
+					"keptPrices_one": "Kayıtlı {{count}} fiyat dosyada yok. Olduğu gibi kalır.",
+					"keptPrices_other": "Kayıtlı {{count}} fiyat dosyada yok. Oldukları gibi kalırlar.",
+					"newPrices_one": "{{count}} yeni fiyat",
+					"newPrices_other": "{{count}} yeni fiyat",
+					"run_one": "{{count}} malzemeyi içe aktar",
+					"run_other": "{{count}} malzemeyi içe aktar",
+					"skipHint": "Yalnızca yeni malzemeler eklenir. Denetim, dosyanın nerede farklı olduğunu listeler.",
+					"summary": "Malzemeler: {{create}} yeni, {{update}} güncellenecek, {{skip}} olduğu gibi kalacak",
+					"title": "Malzemeleri ve fiyatları içe aktar",
+					"tooLarge": "Dosya 5 MB'tan büyük. Bölüp parçaları içe aktarın.",
+					"unitSize": "Satıldığı birimin büyüklüğü",
+					"updateHint": "Dosyadaki ayrıntılar ve fiyatlar kayıtlı olanların yerini alır. Boş bir hücre hiçbir şeyi değiştirmez; dosyada olmayan kayıtlı fiyatlar kalır.",
+					"willChange_one": "{{count}} malzeme değişecek",
+					"willChange_other": "{{count}} malzeme değişecek"
+				}
 			},
 			"list": {
 				"anyApproval": "Onaylı ve onaysız",
@@ -31835,5 +32133,1943 @@
 			"suppliers": "Tedarikçiler"
 		},
 		"title": "Satın alma"
+	},
+	"lots": {
+		"fields": {
+			"add": "Ekle",
+			"addBatch": "Parti ekle",
+			"addNumbers": "Eklenecek seri numaraları",
+			"addSerial": "Seri numarası ekle",
+			"anotherBatch": "Bir partiye daha böl",
+			"automatic_one": "{{count}} adet sıradaki numarayı alır.",
+			"automatic_other": "{{count}} adet sıradaki numaraları alır.",
+			"batch": "Parti",
+			"batches": "Partiler",
+			"choose": "Seç",
+			"empty": "Burada stok yok",
+			"expired": "Son kullanma tarihi geçti: {{date}}",
+			"expires": "Son kullanma: {{date}}",
+			"expiresOn": "Son kullanma tarihi",
+			"known": "Bu parti zaten var. Stok ona eklenir.",
+			"left": "Kalan: {{quantity}}",
+			"loadError": "Partiler veya seri numaraları yüklenemedi.",
+			"madeOn": "Üretim tarihi",
+			"missing": "Seçilecek kalan: {{quantity}}",
+			"moreDetails": "Daha fazla ayrıntı",
+			"nextNumber": "Sıradaki numara",
+			"no": "Hayır",
+			"noMatch": "Eşleşen numara yok",
+			"number": "Parti numarası",
+			"optional": "{{label}} (isteğe bağlı)",
+			"overrideReason": "Tarihi geçmiş stok neden kullanılıyor",
+			"pickBatch": "Parti seçin",
+			"pickSerial": "Seri numarası seçin",
+			"quantityOf": "Miktar: {{number}}",
+			"remove": "Kaldır: {{number}}",
+			"removeEmpty": "Bu partiyi kaldır",
+			"search": "Numaraya göre ara",
+			"serialPlaceholder": "Yazın, yapıştırın veya okutun",
+			"serials": "Seri numaraları",
+			"suggest": "Son kullanma tarihi en yakın olan",
+			"supplierLot": "Tedarikçinin parti numarası",
+			"tooMany": "{{quantity}} fazla",
+			"yes": "Evet"
+		},
+		"item": {
+			"asWorkspace": "Genel ayar: {{value}}",
+			"historyChanged": "parti ve seri numarası kurallarını değiştirdi",
+			"inStock": "Stoktaki partiler",
+			"inStockSerial": "Stoktaki seri numaraları",
+			"nearExpiryHint_one": "Boşsa: genel ayardaki gibi {{count}} gün.",
+			"nearExpiryHint_other": "Boşsa: genel ayardaki gibi {{count}} gün.",
+			"numberFormat": "Numara biçimi",
+			"ownNumbers": "Bu malzeme için ayrı parti numaraları",
+			"ownSerialNumbers": "Bu malzeme için ayrı seri numaraları",
+			"property": {
+				"add": "Özellik ekle",
+				"edit": "Özelliği düzenle",
+				"editNamed": "Düzenle: {{property}}",
+				"hint": "Örneğin döküm numarası veya kalite sınıfı. Stok girişinde sorulur.",
+				"name": "Ad",
+				"namePlaceholder": "Döküm numarası",
+				"none": "Ek bilgi yok",
+				"options": "Seçenekler, her satıra bir tane",
+				"removeNamed": "Kaldır: {{property}}",
+				"required": "Zorunlu",
+				"requiredLabel": "Stok girişinde zorunlu",
+				"title": "Her partiye yazılanlar",
+				"titleSerial": "Her seri numarasına yazılanlar",
+				"type": "Yanıt türü",
+				"typeFixed": "{{property}} için zaten değerler var, bu yüzden türü değiştirilemez. Bunun yerine yeni bir özellik ekleyin.",
+				"types": {
+					"boolean": "Evet veya hayır",
+					"date": "Tarih",
+					"number": "Sayı",
+					"select": "Seçenek",
+					"text": "Metin"
+				},
+				"used_one": "{{count}} partide {{property}} için bir değer var. Artık gösterilmeyecek.",
+				"used_other": "{{count}} partide {{property}} için bir değer var. Artık gösterilmeyecek."
+			},
+			"rules": "Yeni partiler için kurallar",
+			"rulesSerial": "Yeni seri numaraları için kurallar",
+			"shelfLife": {
+				"days": "Dayandığı gün sayısı",
+				"fixed": "Sabit gün sayısı",
+				"hint": "Yeni stokun son kullanma tarihinin nasıl belirlendiği.",
+				"label": "Raf ömrü",
+				"none": "Son kullanma tarihi yok",
+				"onReceipt": "Geldiğinde elle girilir"
+			},
+			"showAll": "Tümünü göster"
+		},
+		"list": {
+			"anyItem": "Tüm malzemeler",
+			"anyStatus": "Tüm durumlar",
+			"audit": {
+				"category": "Partiler",
+				"statusChanged": "Bir partinin durumunu değiştirdi"
+			},
+			"clear": "Filtreleri temizle",
+			"emptyDescription": "Bir malzemeyi parti veya seri numarasıyla izlenecek şekilde ayarlayın. Stok girişi olduğunda partileri burada görünür.",
+			"emptyTitle": "Henüz parti yok",
+			"expiredOn": "Son kullanma tarihi geçti: {{date}}",
+			"expiresOn": "Son kullanma: {{date}}",
+			"item": "Malzeme",
+			"kind": {
+				"batch": "Parti",
+				"serial": "Seri numarası"
+			},
+			"labels_one": "{{count}} etiket yazdır",
+			"labels_other": "{{count}} etiket yazdır",
+			"lookInAll": "Tüm partilerde ara",
+			"more": "Daha fazla göster",
+			"noMatchDescription": "Başka bir numara veya daha az filtre deneyin.",
+			"noMatchInView": "Burada eşleşen yok. Parti tükenmiş olabilir.",
+			"noMatchTitle": "Parti bulunamadı",
+			"notice": {
+				"content_one": "{{lotNumber}}. Kullanılabileceği son gün: {{day}}.",
+				"content_other": "İlki {{lotNumber}}. Kullanılabileceği son gün: {{day}}.",
+				"openLot": "Partiyi aç",
+				"openLots": "Bu partileri göster",
+				"title_one": "{{count}} partinin son kullanma tarihi yaklaşıyor",
+				"title_other": "{{count}} partinin son kullanma tarihi yaklaşıyor",
+				"verb": "Partilerin son kullanma tarihi yaklaşıyor"
+			},
+			"rules": {
+				"expiring": "stoktaki bir partinin son kullanma tarihi yaklaştığında",
+				"held": "bir parti beklemeye alındığında",
+				"recallOpened": "bir geri çağırma açıldığında",
+				"rejected": "bir parti reddedildiğinde"
+			},
+			"search": "Partilerde ara",
+			"status": {
+				"available": "Kullanılabilir",
+				"on_hold": "Beklemede",
+				"rejected": "Reddedildi"
+			},
+			"statusLabel": "Durum",
+			"supplierLot": "Tedarikçi partisi {{number}}",
+			"view": {
+				"all": "Tüm partiler",
+				"expired": "Tarihi geçmiş",
+				"expiring": "Tarihi yaklaşan",
+				"in_stock": "Stokta",
+				"label": "Göster",
+				"used_up": "Tükenmiş"
+			},
+			"webhookFamily": {
+				"description": "Yeni partiler, beklemeye almalar, son kullanma tarihi yaklaşan partiler ve geri çağırmalar",
+				"label": "Partiler"
+			}
+		},
+		"noAccess": {
+			"description": "Rolünüz partileri ve seri numaralarını göremiyor. Erişim için bir çalışma alanı yöneticisine başvurun.",
+			"title": "Partiler erişimi yok"
+		},
+		"page": {
+			"accept": {
+				"description": "Başka bir şey bekletmiyorsa yeniden kullanılabilir.",
+				"submit": "Kabul et",
+				"title": "{{number}} yeniden kabul edilsin mi?"
+			},
+			"actions": {
+				"accept": "Yeniden kabul et",
+				"edit": "Düzenle",
+				"hold": "Beklemeye al",
+				"holdToo": "Bir bekletme daha ekle",
+				"label": "Etiket yazdır",
+				"merge": "Başka partileri birleştir",
+				"recall": "Geri çağırma aç",
+				"reject": "Reddet",
+				"release": "Serbest bırak",
+				"split": "Bir kısmını ayır"
+			},
+			"back": "Partilere dön",
+			"details": "Ayrıntılar",
+			"edit": {
+				"expiryReason": "Tarih neden değişiyor?",
+				"expiryReasonHint": "Partinin geçmişinde saklanır.",
+				"noValue": "Değer yok",
+				"submit": "Kaydet",
+				"title": "Partiyi düzenle: {{number}}"
+			},
+			"fields": {
+				"cameFrom": "Kaynak",
+				"created": "Oluşturulma",
+				"expiresOn": "Son kullanma tarihi",
+				"item": "Malzeme",
+				"manufacturedOn": "Üretim tarihi",
+				"notes": "Notlar",
+				"number": "Parti numarası",
+				"recalls": "Geri çağırmalar",
+				"supplierLot": "Tedarikçi partisi",
+				"supplierName": "Tedarikçi"
+			},
+			"history": {
+				"accepted": "yeniden kabul etti",
+				"expiryChanged": "son kullanma tarihini değiştirdi",
+				"held": "beklemeye aldı",
+				"heldBy": "beklemeye aldı: {{source}}",
+				"merged": "şunları bu partiyle birleştirdi: {{lots}}",
+				"mergedInto": "{{quantity}} miktarını {{lot}} partisiyle birleştirdi",
+				"rejected": "reddetti",
+				"released": "bir bekletmeyi kaldırdı",
+				"releasedBy": "bekletmeyi kaldırdı: {{source}}",
+				"split": "{{quantity}} miktarını {{lot}} olarak ayırdı",
+				"splitFrom": "{{lot}} partisinden {{quantity}} miktarını bu partiye ayırdı",
+				"why": "{{said}} ({{reason}})",
+				"splitNoQuantity": "bu partiden {{lot}} partisini ayırdı",
+				"splitFromNoQuantity": "bu partiyi {{lot}} partisinden ayırdı",
+				"mergedIntoNoQuantity": "bu partiyi {{lot}} partisiyle birleştirdi"
+			},
+			"hold": {
+				"description": "Stokta kalır, ancak serbest bırakılana kadar kimse kullanamaz veya sevk edemez.",
+				"submit": "Beklemeye al",
+				"title": "{{number}} beklemeye alınsın mı?"
+			},
+			"holds": {
+				"inspectionDecides": "Kararı muayene verir",
+				"sources": {
+					"inspection": "Muayene",
+					"manual": "Elle beklemeye alındı",
+					"quality": "NCR",
+					"recall": "Geri çağırma"
+				},
+				"title": "Beklemede",
+				"untilDecided": "Bu parti, malzeme hakkında karar verilene kadar beklemede."
+			},
+			"merge": {
+				"description": "Seçtiğiniz partilerin stoku bu partiye taşınır. Geçmişleri korunur.",
+				"detailsDiffer": "Partilerin ayrıntıları farklı. Yalnızca hepsinde ortak olanlar korunur.",
+				"earliestExpiry": "Partilerin son kullanma tarihleri farklı. {{lot}} en erken tarihi alır: {{date}}.",
+				"none": "Bu malzemenin birleştirilebilecek başka partisi yok.",
+				"submit_one": "{{count}} partiyi birleştir",
+				"submit_other": "{{count}} partiyi birleştir",
+				"submitNone": "Birleştir",
+				"title": "{{number}} ile birleştir"
+			},
+			"movementsEmpty": "Bu partinin henüz hareketi yok.",
+			"no": "Hayır",
+			"notFoundDescription": "Silinmiş olabilir veya görme izniniz yoktur.",
+			"notFoundTitle": "Parti bulunamadı",
+			"reason": "Neden",
+			"reject": {
+				"description": "Kimse kullanamaz veya sevk edemez. Siz hurdaya ayırana veya tedarikçiye iade edene kadar stokta kalır.",
+				"submit": "Reddet",
+				"title": "{{number}} reddedilsin mi?"
+			},
+			"release": {
+				"description": "Yeniden kullanılabilir ve sevk edilebilir.",
+				"descriptionOthers": "Kullanılmasını engelleyen başka bir şey daha var.",
+				"note": "Not (isteğe bağlı)",
+				"submit": "Serbest bırak",
+				"title": "{{number}} serbest bırakılsın mı?"
+			},
+			"split": {
+				"description": "Ayrılan kısım kendi numarasını alır. İkisi de aynı tarihleri ve ayrıntıları korur.",
+				"number": "Yeni parti numarası (isteğe bağlı)",
+				"numberHint": "Sıradaki numara için boş bırakın.",
+				"place": "Yer",
+				"quantity": "Ayrılacak miktar",
+				"submit": "Böl",
+				"there": "Oradaki miktar: {{quantity}}",
+				"title": "Böl: {{number}}"
+			},
+			"stock": {
+				"none": "Stokta kalmadı.",
+				"notForUse": "Buradaki stok kullanıma kapalı",
+				"ofWhich": "{{onHand}}, kullanılabilir: {{available}}",
+				"scrap": "Hurdaya ayır veya düzelt",
+				"scrapHere": "Şu konumdaki stoku hurdaya ayır veya düzelt: {{place}}",
+				"title": "Nerede"
+			},
+			"toast": {
+				"accepted": "{{number}} kabul edildi",
+				"error": "İşlem tamamlanamadı. Tekrar deneyin.",
+				"held": "{{number}} beklemede",
+				"merged": "{{number}} ile birleştirildi",
+				"rejected": "{{number}} reddedildi",
+				"released": "{{number}} için bekletme kaldırıldı",
+				"saved": "Kaydedildi",
+				"split": "{{number}} partisi oluşturuldu"
+			},
+			"views": {
+				"files": "Dosyalar",
+				"history": "Geçmiş",
+				"lot": "Parti",
+				"movements": "Hareketler",
+				"trace": "İzlenebilirlik"
+			},
+			"yes": "Evet"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "Geri çağırmaya ekle",
+				"close": "Geri çağırmayı kapat",
+				"csv": "CSV olarak dışa aktar",
+				"edit": "Düzenle",
+				"holdAll": "Tüm partileri beklemeye al",
+				"lookAgain": "Yeni partileri ara",
+				"reopen": "Yeniden aç"
+			},
+			"audit": {
+				"closed": "Bir geri çağırmayı kapattı",
+				"opened": "Bir geri çağırma açtı"
+			},
+			"close": {
+				"description_one": "{{count}} partiyi bekletiyor. Burada serbest bırakmazsanız parti beklemede kalır.",
+				"description_other": "{{count}} partiyi bekletiyor. Burada serbest bırakmazsanız partiler beklemede kalır.",
+				"descriptionNone": "Beklettiği parti yok.",
+				"note": "Not (isteğe bağlı)",
+				"release": "Bu geri çağırmanın beklettiği partileri serbest bırak",
+				"submit": "Geri çağırmayı kapat",
+				"title": "{{number}} geri çağırması kapatılsın mı?"
+			},
+			"edit": {
+				"title": "Geri çağırmayı düzenle: {{number}}"
+			},
+			"fields": {
+				"closed": "Kapatılma",
+				"held": "Beklemede",
+				"inStock": "Stokta",
+				"lots": "Partiler",
+				"reason": "Neden",
+				"shipped": "Sevk edilen",
+				"title": "Başlık"
+			},
+			"history": {
+				"closed": "geri çağırmayı kapattı",
+				"closedReleased": "geri çağırmayı kapattı ve partilerini serbest bıraktı",
+				"lotsAdded_one": "{{count}} parti ekledi",
+				"lotsAdded_other": "{{count}} parti ekledi",
+				"lotsHeld_one": "{{count}} partiyi beklemeye aldı",
+				"lotsHeld_other": "{{count}} partiyi beklemeye aldı",
+				"reopened": "geri çağırmayı yeniden açtı"
+			},
+			"list": {
+				"anyStatus": "Tüm durumlar",
+				"emptyDescription": "Bir parti kusurlu çıktığında geri çağırma, ondan üretilen her şeyi ve bunları kimin teslim aldığını bulur.",
+				"emptyTitle": "Geri çağırma yok",
+				"held_one": "{{count}} beklemede",
+				"held_other": "{{count}} beklemede",
+				"noMatchDescription": "Başka bir kelime veya durum deneyin.",
+				"noMatchTitle": "Geri çağırma bulunamadı",
+				"search": "Geri çağırmalarda ara",
+				"status": "Durum"
+			},
+			"open": {
+				"action": "Geri çağırma aç",
+				"description": "Bu partilerden üretilen her şeyi bulur. Stok taşınmaz.",
+				"findLot": "Numara veya malzemeye göre parti bul",
+				"hold": "Bulunan tüm partileri beklemeye al",
+				"lots": "Şüpheli partiler",
+				"noLotFound": "Parti bulunamadı",
+				"noTask": "Görev yok",
+				"project": "Takip görevinin oluşturulacağı proje",
+				"reasonPlaceholder": "Bu partilerde sorun ne?",
+				"removeLot": "Kaldır: {{number}}",
+				"submit": "Geri çağırmayı aç",
+				"title": "Geri çağırma aç"
+			},
+			"page": {
+				"back": "Geri çağırmalara dön",
+				"made": "Bunlardan üretilenler",
+				"madeNone": "Bunlardan parti numarası olan bir şey üretilmedi.",
+				"newLots_one": "O zamandan beri bunlardan {{count}} parti üretildi. Henüz geri çağırmada değil.",
+				"newLots_other": "O zamandan beri bunlardan {{count}} parti üretildi. Henüz geri çağırmada değiller.",
+				"nobody": "Bu partilerin hiçbiri sevk edilmedi.",
+				"notFoundDescription": "Silinmiş olabilir veya görme izniniz yoktur.",
+				"notFoundTitle": "Geri çağırma bulunamadı",
+				"notTracked": "parti numarası yok, bu yüzden iz burada bitiyor",
+				"openedBy": "Açan: {{name}}, {{date}}",
+				"orders": "Bunları kullanan üretim emirleri",
+				"partners": "Teslim alanlar",
+				"someone": "biri",
+				"suspects": "Şüpheli partiler"
+			},
+			"reach": {
+				"inStock_one": "{{count}} hâlâ stokta",
+				"inStock_other": "{{count}} hâlâ stokta",
+				"lots_one": "{{count}} parti",
+				"lots_other": "{{count}} parti",
+				"others_one": "{{count}} firma daha",
+				"others_other": "{{count}} firma daha",
+				"receivedBy": "Teslim alan: {{names}}",
+				"shipped_one": "{{count}} sevk edildi",
+				"shipped_other": "{{count}} sevk edildi"
+			},
+			"status": {
+				"closed": "Kapatıldı",
+				"open": "Açık"
+			},
+			"toast": {
+				"added_one": "{{count}} parti eklendi",
+				"added_other": "{{count}} parti eklendi",
+				"closed": "{{number}} geri çağırması kapatıldı",
+				"held_one": "{{count}} parti beklemeye alındı",
+				"held_other": "{{count}} parti beklemeye alındı",
+				"nothingNew": "Bu partilerden yeni bir şey üretilmemiş",
+				"opened": "{{number}} geri çağırması açıldı",
+				"reopened": "{{number}} geri çağırması yeniden açıldı"
+			},
+			"views": {
+				"recall": "Geri çağırma",
+				"received": "Teslim alanlar"
+			}
+		},
+		"settings": {
+			"auditAction": "Parti ayarlarını değiştirdi",
+			"days": "gün",
+			"daysInvalid": "{{min}} ile {{max}} arasında tam bir gün sayısı girin.",
+			"expired": {
+				"block": "Kullanılamaz veya sevk edilemez",
+				"hint": "Tarihi geçmiş stok her zaman taşınabilir ve sayılabilir.",
+				"label": "Stokun son kullanma tarihi geçtiğinde",
+				"reason": "Yalnızca bir nedenle",
+				"warn": "Önce uyarı göster"
+			},
+			"failed": "Kaydedilemedi. Tekrar deneyin.",
+			"loading": "Parti ayarları yükleniyor",
+			"nearExpiry": {
+				"hint": "Son kullanma tarihinden ne kadar önce.",
+				"label": "Tarihi yaklaşan olarak göster"
+			},
+			"numbersDescription": "Numara yazılmadığında yeni partiler ve seri numaraları sıradaki numarayı alır. Bir malzemenin kendi numaraları olabilir.",
+			"numbersTitle": "Numaralar",
+			"openingHint": "Parti numaralarını ve son kullanma tarihlerini açılış stoku dosyasına ekleyin.",
+			"openingLabel": "Hâlihazırda bulunan stok",
+			"openItems": "Malzemeleri aç",
+			"openStock": "Stoku aç",
+			"recallProject": {
+				"hidden": "Göremediğiniz bir proje ayarlanmış.",
+				"hint": "Her geri çağırma burada bir görev açar.",
+				"label": "Geri çağırmalar için proje",
+				"none": "Proje yok"
+			},
+			"rulesDescription": "Bir malzemenin kendi kuralları olabilir; bunlar Stok sekmesindedir.",
+			"rulesTitle": "Son kullanma ve geri çağırmalar",
+			"saved": "Kaydedildi",
+			"startTitle": "Başlarken",
+			"trackHint": "Stok girişi olmadan önce, bir malzemede veya kategoride İzleme ayarını parti ya da seri numarası yapın.",
+			"trackLabel": "Neyin izleneceğini seçin"
+		},
+		"tabs": {
+			"lots": "Partiler",
+			"recalls": "Geri çağırmalar",
+			"settings": "Ayarlar"
+		},
+		"title": "Partiler",
+		"trace": {
+			"documentsCut": "Daha fazlası var. Yalnızca ilkleri gösteriliyor.",
+			"down": "Girdiği ürünler",
+			"downEmpty": "Başka bir partiye girmedi.",
+			"endsHere": "parti numarası olmayan {{item}} üretti. İz orada bitiyor.",
+			"inProgress": "bunun bir kısmını kullandı. O emirden henüz stoğa bir şey girmedi.",
+			"hiddenOrder": "Göremediğiniz bir üretim emri",
+			"inStock": "Stokta: {{quantity}}",
+			"noPartner": "Ad belirtilmemiş",
+			"receipts": "Girişler",
+			"shipments": "Sevkiyatlar",
+			"step_one": "{{count}} adım uzakta",
+			"step_other": "{{count}} adım uzakta",
+			"stoppedDepth": "İz çok uzun. Yalnızca ilk adımları gösteriliyor.",
+			"stoppedSize": "İz çok uzun. Yalnızca ilk partiler gösteriliyor.",
+			"up": "Nelerden üretildi",
+			"upEmpty": "İçine parti numarası olan bir şey girmedi.",
+			"via": {
+				"consumed": "Üretimde kullanıldı",
+				"merge": "Birleştirildi",
+				"split": "Ayrıldı"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "Gerçekleşen",
+			"add": "Maliyet ekle",
+			"addDescription": "Yalnızca bu emre sayılır. Geri aldığınız para için eksi işareti kullanın.",
+			"added": "Maliyet eklendi",
+			"addError": "Maliyet eklenemedi.",
+			"addTitle": "Maliyet ekle",
+			"amount": "Tutar",
+			"amountError": "Sıfır olmayan, en fazla 4 ondalık basamaklı bir tutar girin.",
+			"cancel": "İptal",
+			"cost": "Maliyet",
+			"costingOff": "Maliyetlendirme modülü kapalıyken bu emirdeki süre maliyetlendirilmez.",
+			"date": "Tarih",
+			"dateHint": "Boş bırakılırsa bugün.",
+			"difference": "Fark",
+			"estimate": "Tahmin",
+			"history": {
+				"added": "bir maliyet ekledi",
+				"removed": "bir maliyeti geri aldı"
+			},
+			"incomplete": "Tahmin çok düşük: emir serbest bırakıldığında bir oran veya malzeme maliyeti eksikti.",
+			"inCurrency": "Tüm tutarlar {{currency}} cinsindendir.",
+			"inProgress": "Hâlâ bu emirde",
+			"kinds": {
+				"labour": "İşçilik",
+				"machine": "Makine",
+				"material": "Malzeme",
+				"other": "Diğer maliyetler",
+				"overhead": "Genel gider"
+			},
+			"machineRan": "Makine {{value}}",
+			"manual": "Elle eklenenler",
+			"manualNone": "Emrin bilemeyeceği maliyetleri ekleyin, örneğin bir taşeron.",
+			"materials": "Malzemeye göre",
+			"noCost": "Henüz maliyet yok",
+			"noEstimate": "Tahmin, emir serbest bırakıldığında hesaplanır.",
+			"none": "—",
+			"note": "Ne için",
+			"notePlaceholder": "Tedarikçide kaplama",
+			"noWork": "Henüz süre yok",
+			"ofEstimate": "/ {{amount}}",
+			"operations": "Operasyona göre",
+			"otherCurrency": "Bu emirdeki süre maliyetlendirilmez. Oranlar {{rates}}, bu emir ise {{currency}} cinsinden ve hiçbir dönüştürme yapılmaz.",
+			"partUnpriced": "{{value}} için henüz maliyet yok",
+			"perPiece": "Sağlam adet başına maliyet",
+			"planned": "Planlanan {{value}}",
+			"price": "Eksik maliyetleri ekle",
+			"priced": "Eksik maliyetler eklendi",
+			"priceError": "Eksik maliyetler eklenemedi.",
+			"projectNote": "Saatler iş merkezinin oranlarıyla hesaplanır. Proje maliyeti aynı saatleri her kişinin kendi oranıyla hesaplar; bu yüzden ikisini asla toplamayın.",
+			"remove": "Geri al: {{note}}",
+			"removeConfirm": "Geri al",
+			"removed": "Maliyet geri alındı",
+			"removeDescription": "{{note}} artık bu emre sayılmaz.",
+			"removeError": "Maliyet geri alınamadı.",
+			"removeTitle": "Bu maliyet geri alınsın mı?",
+			"save": "Maliyeti ekle",
+			"stillUnpriced": "Bazı maliyetler hâlâ eksik. Önce oranı veya malzemenin maliyetini belirleyin.",
+			"title": "Maliyetler",
+			"toStock": "Stoka aktarılan",
+			"total": "Toplam",
+			"totalSoFar": "Şimdiye kadarki toplam",
+			"unpricedItems_one": "{{items}} kullanıldı ve henüz maliyeti yok.",
+			"unpricedItems_other": "{{items}} kullanıldı ve henüz maliyetleri yok.",
+			"unpricedTime": "{{time}} çalışmanın henüz maliyeti yok.",
+			"used": "Kullanılan {{value}}",
+			"variance": "Kapanıştaki sapma",
+			"worked": "Çalışılan {{value}}",
+			"writtenOff": "Gidere yazılan"
+		},
+		"dashboard": {
+			"allLate": "Geciken tüm emirleri göster",
+			"charged": "Bu dönemde yüklenen",
+			"chargedByKind": "Türe göre maliyetler",
+			"chargedNote": "Bu dönemde üretim emirlerine yüklenen maliyetler.",
+			"costs": "Maliyetler",
+			"currency": "Para birimi",
+			"days": "Son {{days}} gün",
+			"done": "Biten: {{done}} / {{quantity}}",
+			"draft": "Taslaklar",
+			"dueSoon": "7 gün içinde bitecek",
+			"emptyDescription": "Bir üretim emrini serbest bırakın ve adet bildirin. Rakamlar burada görünür.",
+			"emptyTitle": "Henüz gösterilecek bir şey yok",
+			"export": "CSV olarak dışa aktar",
+			"exportCut": "Dosya 5.000 satırda kesildi.",
+			"exportError": "Liste dışa aktarılamadı.",
+			"finished": "Biten emirler",
+			"finishedLate": "Geç",
+			"finishedNote": "Tamamlandıkları güne göre sayılır.",
+			"finishedTotal": "Toplam",
+			"hours": "İş merkezine göre saatler",
+			"hoursNote": "Sona ermiş süreler. Çalışan zamanlayıcılar sayılmaz.",
+			"hoursValue": "{{hours}} sa",
+			"inProgress": "Devam eden üretim",
+			"inProgressDetail_one": "{{count}} açık emirde",
+			"inProgressDetail_other": "{{count}} açık emirde",
+			"late": "Geciken",
+			"lateTitle": "Geciken emirler",
+			"loading": "Gösterge paneli yükleniyor",
+			"machines": "Makineler",
+			"more": "Daha fazla göster",
+			"noCosts": "Bu dönemde maliyet yok.",
+			"noFinished": "Bu dönemde biten emir yok.",
+			"noHours": "Bu dönemde kaydedilen süre yok.",
+			"noOutput": "Bu dönemde bildirilen sağlam adet yok.",
+			"noReason": "Neden yok",
+			"noScrap": "Bu dönemde bildirilen hurda yok.",
+			"nothingLate": "Geciken emir yok.",
+			"noWorkCenter": "İş merkezi yok",
+			"onTime": "Zamanında",
+			"open": "Açık emirler",
+			"output": "Sağlam adetler",
+			"outputNote": "Son operasyondan çıkan adetler, birim: {{unit}}.",
+			"people": "Kişiler",
+			"period": "Dönem",
+			"production": "Üretim",
+			"running": "Devam ediyor",
+			"scrap": "Nedene göre hurda",
+			"scrapNote": "Tüm operasyonlar, birim: {{unit}}.",
+			"toClose": "Kapatılmaya hazır",
+			"topOnly": "En büyük {{top}} tanesi gösteriliyor.",
+			"toStock": "Stoka aktarılan",
+			"unit": "Birim",
+			"variance": "Sapma",
+			"weekOf": "{{date}} haftası",
+			"wip": "Devam eden üretim",
+			"wipEmpty": "Maliyet taşıyan açık emir yok.",
+			"wipMaterial": "Malzeme {{amount}}",
+			"wipNote": "Açık emirlere yüklenen ve henüz stoka aktarılmamış maliyetler.",
+			"wipOther": "Diğer {{amount}}",
+			"wipStock": "Stoka aktarılan: {{amount}}",
+			"wipTime": "Süre {{amount}}",
+			"writtenOff": "Gidere yazılan"
+		},
+		"floor": {
+			"close": "Kapat",
+			"details": {
+				"after": "Öncesindeki operasyonlar",
+				"allTime": "Herkesin süresi",
+				"assignee": "Atanan",
+				"before": "Sonrasındaki operasyonlar",
+				"customer": "Müşteri",
+				"due": "Bitiş tarihi",
+				"item": "Malzeme",
+				"machineTime": "Makine süresi",
+				"myTime": "Benim sürem",
+				"notes": "Atölye için notlar",
+				"order": "Üretim emri",
+				"orderQuantity": "Emir miktarı",
+				"planned": "Planlanan süre"
+			},
+			"due": "Bitiş: {{date}}",
+			"failed": "İşlem tamamlanamadı. Tekrar deneyin.",
+			"files": {
+				"item": "Malzeme",
+				"operation": "Bu operasyon",
+				"order": "Üretim emri"
+			},
+			"finish": {
+				"anyway": "Yine de bitir",
+				"by": "Bitiren: {{name}}",
+				"done": "Bitti.",
+				"doneNext": "Bitti. Sıradaki: {{next}}",
+				"missing": "Henüz tam bitmedi",
+				"orderDone": "Bitti. Bu, emrin son operasyonuydu.",
+				"over": "Bu operasyon sona erdi.",
+				"overrideReason": "Neden yine de bitiriliyor?",
+				"reopen": "Yeniden aç",
+				"reportFirst": "Adetleri bildir",
+				"reportRest": "{{quantity}} sağlam bildir ve bitir",
+				"short": "Eksik bitir",
+				"shortReason": "Neden eksik bitiriliyor?",
+				"title": "Bitir"
+			},
+			"gone": {
+				"description": "Kaldırılmış veya emrini görme izniniz yok.",
+				"title": "Bu operasyon burada değil"
+			},
+			"inspection": {
+				"again": "Yeniden muayene et",
+				"continue": "Devam et",
+				"error": "Muayene başlatılamadı. Tekrar deneyin.",
+				"failed": "Kaldı",
+				"open": "Açık",
+				"passed": "Geçti",
+				"start": "Muayeneyi başlat",
+				"view": "Görüntüle"
+			},
+			"late": "{{date}} tarihinden beri gecikmiş",
+			"mine": {
+				"assigned": "Size atananlar",
+				"nothing": "Size atanmış bir iş yok. İstasyonunuzdan iş alın veya bir takip kartı okutun.",
+				"recent": "Son çalışılanlar",
+				"running": "Şu an çalışan",
+				"toStation": "İstasyonun iş sırasını aç"
+			},
+			"problem": {
+				"machine": "Makine arızası bildir",
+				"quality": "Kalite sorunu bildir",
+				"title": "Bir sorun mu var?"
+			},
+			"problems": {
+				"alreadyReceived": "Bunun {{received}} kadarı zaten stokta.",
+				"assigneeNoAccess": "Bu kişi emri göremiyor.",
+				"cancelled": "Bu operasyon iptal edildi.",
+				"down": "{{workCenter}} durdu.",
+				"finished": "Bu operasyon zaten bitti.",
+				"inspectionFailed": "{{name}} muayenesi başarısız oldu.",
+				"inspectionOpen": "{{name}} muayenesi henüz imzalanmadı.",
+				"instructionOpen": "İş talimatı bitirilmedi.",
+				"machineBusy": "Makine şu işi çalıştırıyor: {{number}}, {{operation}}.",
+				"machineBusyElsewhere": "Makine başka bir operasyonu çalıştırıyor.",
+				"maintained": "{{workCenter}} şu anda bakımda.",
+				"nothingReported": "Henüz bir şey bildirilmedi.",
+				"notReleased": "{{number}} henüz serbest bırakılmadı.",
+				"noWorkCenter": "Bu operasyonun iş merkezi yok, bu yüzden süresi tutulacak bir makine de yok.",
+				"onHold": "Beklemede: {{numbers}}.",
+				"orderFinished": "{{number}} bitti.",
+				"orderPaused": "{{number}} duraklatıldı. Önce emri sürdürün.",
+				"processElsewhere": "{{workCenter}} bu prosesi yürütmüyor.",
+				"reasonRequired": "Nedenini belirtin: bir neden seçin veya not yazın.",
+				"short": "{{target}} hedefinden {{short}} eksik.",
+				"shortReason": "Neden eksik bitirildiğini belirtin.",
+				"stepsFailed": "Başarısız adımlar: {{steps}}.",
+				"stepsOpen": "Hâlâ açık adımlar: {{steps}}.",
+				"timersRunning": "Biri üzerinde çalışıyor. Taşımadan önce işi duraklatın.",
+				"tooMany": "Böylece sağlam sayısı {{good}} olur, planlanan ise {{target}}.",
+				"unitQuantity": "Bir seri numarası tek bir adettir. Birer birer bildirin.",
+				"unitReported": "{{number}} burada zaten sağlam olarak bildirildi.",
+				"unitRequired": "Bildirimin ilgili olduğu seri numarasını seçin.",
+				"unitScrapped": "{{number}} hurdaya ayrılmış.",
+				"unitUnknown": "Bu seri numarası bu emre ait değil.",
+				"waiting": "Önce yapılması gereken ve bitmemiş operasyonlar: {{operations}}."
+			},
+			"progressSpoken": "Sağlam: {{good}} / {{target}}",
+			"readOnly": "Bu işe bakabilirsiniz. Rolünüz bildirim yapamaz.",
+			"refusedHere_one": "Bu cihazdan gönderilen {{count}} değişiklik reddedildi. Çözmek için çevrimdışı değişiklikleri açın.",
+			"refusedHere_other": "Bu cihazdan gönderilen {{count}} değişiklik reddedildi. Çözmek için çevrimdışı değişiklikleri açın.",
+			"report": {
+				"all": "Tümü: {{quantity}}",
+				"done": "{{what}}: {{quantity}} bildirildi.",
+				"good": "Sağlam",
+				"howMany": "Kaç adet?",
+				"note": "Not (isteğe bağlı)",
+				"notHere": "{{code}} bu emrin seri numaralarından biri değil.",
+				"reason": "Neden?",
+				"rework": "Yeniden işleme",
+				"scanUnit": "Seri numarası okutun",
+				"scrap": "Hurda",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "Hangileri?",
+				"why": "Ne oldu?"
+			},
+			"reports": {
+				"correction": "Düzeltme",
+				"empty": "Henüz bir şey bildirilmedi.",
+				"takeBack": "Geri al",
+				"takenBack": "Geri alındı",
+				"takenBackDone": "Bildirim geri alındı."
+			},
+			"reworkOperation": "Yeniden işleme",
+			"savedOnDevice": "Bu cihaza kaydedildi. Yeniden çevrimiçi olduğunuzda gönderilir.",
+			"scan": {
+				"failed": "Kod sorgulanamadı. Tekrar deneyin.",
+				"label": "Takip kartı veya seri numarası okutun",
+				"none": "Burada {{code}} koduna sahip bir şey yok.",
+				"which": "Hangisi?"
+			},
+			"setup": {
+				"settings": "Ayar değerleri",
+				"tools": "Takımlar"
+			},
+			"shift": {
+				"end": "Vardiyamı bitir",
+				"ended_one": "Vardiya bitti. {{count}} zamanlayıcı durduruldu.",
+				"ended_other": "Vardiya bitti. {{count}} zamanlayıcı durduruldu.",
+				"today": "Bugün: {{time}}"
+			},
+			"someone": "Biri",
+			"start": {
+				"labour": "İşi başlat",
+				"machine": "Makineyi başlat",
+				"pause": "Duraklat: {{what}}",
+				"setup": "Hazırlığı başlat"
+			},
+			"station": {
+				"change": "İş merkezini değiştir",
+				"choose": "Bu cihaz nerede duruyor?",
+				"down": "Durdu",
+				"empty": "Burada sırada iş yok.",
+				"later": "Önceki işi bekliyor",
+				"maintained": "Bakımda",
+				"next": "Sıradaki",
+				"none": "Henüz iş merkezi yok. Bunları Bakım'da ekleyin.",
+				"now": "Şimdi",
+				"open_one": "{{count}} açık",
+				"open_other": "{{count}} açık",
+				"remembered": "Burada hatırlanır, böylece iş sırası bir dahaki sefere hemen açılır."
+			},
+			"steps": {
+				"allUnits": "Tümü",
+				"atLeast": "En az {{min}}",
+				"atMost": "En çok {{max}}",
+				"between": "{{min}} ile {{max}} arasında",
+				"fail": "Uygun değil",
+				"failed": "Kaldı",
+				"pass": "Uygun",
+				"photoAdded": "Fotoğraf eklendi",
+				"required": "Zorunlu",
+				"save": "Kaydet",
+				"takePhoto": "Fotoğraf çek",
+				"unit": "Seri numarası"
+			},
+			"tabs": {
+				"details": "Ayrıntılar",
+				"files": "Dosyalar",
+				"instruction": "Talimat",
+				"label": "Operasyon",
+				"material": "Malzeme",
+				"notes": "Notlar",
+				"reports": "Bildirimler",
+				"steps": "Adımlar"
+			},
+			"timers": {
+				"labour": "İş",
+				"machine": "Makine",
+				"setup": "Hazırlık"
+			},
+			"unit": {
+				"back": "Atölyeye dön",
+				"goneDescription": "Bir üretim emrine ait değil veya o emri görme izniniz yok.",
+				"goneTitle": "Bu birim burada değil",
+				"history": "Yapılanlar",
+				"next": "Sıradaki: {{operation}}",
+				"noHistory": "Bunun için henüz bir şey bildirilmedi.",
+				"parts": "İçindeki parçalar",
+				"pieces": "Adetler",
+				"position": "{{position}} / {{count}}",
+				"route": "Rota",
+				"scrapped": "Hurdaya ayrıldı",
+				"title": "Birim"
+			},
+			"unreachable": "Sunucuya ulaşılamıyor. Hiçbir şey kaydedilmedi.",
+			"views": {
+				"label": "Atölye",
+				"mine": "İşlerim",
+				"station": "İstasyon"
+			},
+			"waitingHere_one": "{{count}} değişiklik, yeniden çevrimiçi olana kadar bu cihazda bekliyor.",
+			"waitingHere_other": "{{count}} değişiklik, yeniden çevrimiçi olana kadar bu cihazda bekliyor.",
+			"you": "Siz"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "Arşivle",
+				"archived": "Arşivlendi",
+				"delete": "Sil",
+				"deleteDraft": "Taslağı sil",
+				"duplicate": "Çoğalt",
+				"duplicated": "{{number}} olarak kopyalandı",
+				"edit": "Ayrıntıları düzenle",
+				"failed": "İşlem tamamlanamadı. Tekrar deneyin.",
+				"newVersion": "Yeni sürüm",
+				"print": "Yazdır (PDF)",
+				"printDraft": "Taslağı yazdır (PDF)",
+				"publish": "Yayımla",
+				"published": "Sürüm {{version}} kullanımda",
+				"restore": "Geri yükle",
+				"restored": "Geri yüklendi",
+				"versionMade": "Sürüm {{version}} başlatıldı"
+			},
+			"archiveDialog": {
+				"confirm": "Arşivle",
+				"description": "Artık kimse başlatamaz; görevleri ve operasyonları da engellemez. Daha sonra geri yükleyebilirsiniz.",
+				"title": "{{name}} arşivlensin mi?"
+			},
+			"audit": {
+				"archived": "Bir iş talimatını arşivledi",
+				"category": "İş talimatları",
+				"created": "Bir iş talimatı oluşturdu",
+				"deleted": "Bir iş talimatını sildi",
+				"published": "Bir iş talimatını yayımladı",
+				"restored": "Bir iş talimatını geri yükledi",
+				"runOverridden": "Bir iş talimatını açık adımlarla bitirdi",
+				"target": "İş talimatı"
+			},
+			"back": "Talimatlara dön",
+			"checks": {
+				"atLeast": "En az {{min}}",
+				"atMost": "En çok {{max}}",
+				"list": "Listeden seç",
+				"number": "Sayı",
+				"pass_fail": "Uygun veya uygun değil",
+				"photo": "Fotoğraf",
+				"range": "{{min}} – {{max}}",
+				"text": "Metin"
+			},
+			"chooseVersion": "Sürüm",
+			"clearFilters": "Filtreleri temizle",
+			"deleteDescription": "Hiç yayımlanmadı. Adımları ve dosyaları da birlikte silinir.",
+			"deleteDraftConfirm": "Taslağı sil",
+			"deleteDraftDescription": "Bu taslakta yazılan adımlar kaybolur. Yayımlanmış sürümler kalır.",
+			"deleteDraftTitle": "v{{version}} taslağı silinsin mi?",
+			"download": {
+				"draft": "Taslağı yazdır (PDF)",
+				"instruction": "Yazdır (PDF)"
+			},
+			"draftVersion": "Taslak v{{version}}",
+			"emptyDescription": "Bir işin nasıl yapıldığını fotoğraf, video ve kontrollerle adım adım yazın.",
+			"emptyTitle": "Henüz iş talimatı yok",
+			"fields": {
+				"answer": "Yanıt",
+				"check": "Kontrol",
+				"max": "En yüksek",
+				"min": "En düşük",
+				"options": "Seçenekler",
+				"publishedAt": "Yayımlanma",
+				"version": "Sürüm"
+			},
+			"fileLibrary": {
+				"instruction": "İş talimatı",
+				"run": "İş talimatı uygulaması"
+			},
+			"filterStatus": "Durum",
+			"form": {
+				"cancel": "İptal",
+				"create": "Oluştur",
+				"createTitle": "Yeni iş talimatı",
+				"description": "Adımlar sonra gelir. Talimat, siz yayımladığınızda görünür olur.",
+				"editTitle": "Ayrıntıları düzenle",
+				"item": "Malzeme",
+				"itemEmpty": "Eşleşen malzeme yok.",
+				"itemHint": "İsteğe bağlı. Seçerseniz malzemenin sayfasında da görünür.",
+				"itemNone": "Malzeme yok",
+				"itemPlaceholder": "Malzeme seçin",
+				"itemSearch": "Malzeme ara",
+				"name": "Ad",
+				"save": "Kaydet",
+				"saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+				"summary": "Kısa açıklama"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "{{operation}} operasyonunda {{instruction}} talimatını açık adımlarla bitirdi: {{reason}}",
+				"finishedOnOrder": "{{operation}} operasyonunda {{instruction}} talimatını bitirdi"
+			},
+			"historyActions": {
+				"archived": "arşivledi",
+				"published": "{{version}} numaralı sürümü kullanıma aldı",
+				"restored": "geri yükledi",
+				"versionCreated": "{{version}} numaralı sürümü başlattı",
+				"versionDeleted": "{{version}} numaralı taslak sürümü sildi"
+			},
+			"item": {
+				"title": "İş talimatları"
+			},
+			"missingDescription": "Silinmiş veya görme izniniz yok.",
+			"missingTitle": "Talimat bulunamadı",
+			"more": "Daha fazla göster",
+			"new": "Yeni talimat",
+			"noMatchDescription": "Başka kelimeler deneyin veya filtreleri temizleyin.",
+			"noMatchTitle": "Eşleşen talimat yok",
+			"operation": {
+				"again": "Yeniden uygula",
+				"doneBy": "Bitiren: {{name}}, {{date}}",
+				"inProgress": "Devam ediyor, başlatan: {{name}}",
+				"notPublished": "Seçilen talimat şu anda kullanımda değil.",
+				"open": "Talimatı aç",
+				"optional": "İsteğe bağlı.",
+				"required": "Operasyonu bitirmeden önce bunu bitirin.",
+				"resume": "Devam et",
+				"startFailed": "Talimat açılamadı.",
+				"title": "İş talimatı",
+				"view": "Yanıtları gör"
+			},
+			"pdf": {
+				"draft": "TASLAK",
+				"step": "{{number}}. {{title}}",
+				"title": "İş talimatı"
+			},
+			"picker": {
+				"empty": "Eşleşen yayımlanmış talimat yok.",
+				"none": "Talimat yok",
+				"placeholder": "Talimat seçin",
+				"search": "Talimatlarda ara"
+			},
+			"player": {
+				"addNote": "Not ekle",
+				"answered": "Yanıtlayan: {{name}}",
+				"back": "Geri",
+				"close": "Kapat",
+				"confirmed": "Onaylandı",
+				"discard": "Bu uygulamayı at",
+				"discardConfirm": "At",
+				"discardDescription": "Şimdiye kadar verilen yanıtlar ve fotoğraflar silinir.",
+				"discarded": "Uygulama atıldı",
+				"discardTitle": "Bu uygulama atılsın mı?",
+				"done": "Tamam, sıradaki",
+				"fail": "Uygun değil",
+				"finish": "Bitir",
+				"finished": "Talimat bitirildi",
+				"finishFailed": "Bitirilemedi. Tekrar deneyin.",
+				"media": "Görsel {{number}} / {{count}}",
+				"missingDescription": "Silinmiş veya görme izniniz yok.",
+				"missingTitle": "Uygulama bulunamadı",
+				"newerVersion": "Bu uygulama başladıktan sonra sürüm {{version}} yayımlandı. Bu uygulama sürüm {{current}} ile devam eder.",
+				"next": "İleri",
+				"nextMedia": "Sonraki görsel",
+				"noSteps": "Bu talimatta adım yok.",
+				"notAnswered": "Yanıtlanmadı",
+				"note": "Not",
+				"openSteps_one": "{{count}} zorunlu adım hâlâ açık.",
+				"openSteps_other": "{{count}} zorunlu adım hâlâ açık.",
+				"outside": "Sınırların dışında",
+				"override": "Açık adımlarla bitir",
+				"overrideConfirm": "Yine de bitir",
+				"overrideDescription": "Adınız ve neden bu uygulamayla birlikte kaydedilir.",
+				"overrideReason": "Neden",
+				"overrideTitle": "Açık adımlarla bitirilsin mi?",
+				"overview": "Tüm adımlar",
+				"pass": "Uygun",
+				"photoFailed": "Fotoğraf kaydedilemedi. Tekrar deneyin.",
+				"photoOf": "{{title}} için fotoğraf",
+				"previousMedia": "Önceki görsel",
+				"readOnly": "Bu uygulamaya bakabilir, ancak değiştiremezsiniz.",
+				"readyText": "Tüm zorunlu adımlar tamamlandı.",
+				"replacePhoto": "Başka bir fotoğraf çek",
+				"required": "Yanıt gerekli",
+				"requiredConfirm": "Onaylanmalı",
+				"review": "Gözden geçir",
+				"reviewTitle": "Talimatı bitir",
+				"save": "Kaydet",
+				"saveFailed": "Yanıt kaydedilemedi. Tekrar deneyin.",
+				"saveNote": "Notu kaydet",
+				"step": "Adım {{number}} / {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "Fotoğraf çek",
+				"title": "İş talimatı",
+				"typeNumber": "Bir sayı yazın."
+			},
+			"properties": {
+				"created": "Oluşturulma",
+				"createdBy": "Oluşturan",
+				"draft": "Taslak",
+				"inUse": "Kullanımda",
+				"item": "Malzeme",
+				"none": "Yok",
+				"title": "Özellikler",
+				"updated": "Değiştirilme"
+			},
+			"publishDialog": {
+				"confirm": "Yayımla",
+				"description": "Yeni işler bu sürümle başlar. Başlamış işler mevcut sürümünü korur.",
+				"note": "Ne değişti",
+				"noteHint": "İsteğe bağlı. Sürümler listesinde görünür.",
+				"title": "Sürüm {{version}} yayımlansın mı?"
+			},
+			"run": {
+				"finished": "Bitiş",
+				"lot": "Parti veya seri numarası",
+				"openOperation": "Operasyonu aç",
+				"openTask": "Görevi aç",
+				"operation": "Operasyon",
+				"overrideReason": "Erken bitirme nedeni",
+				"resultTitle": "Yanıtlar",
+				"started": "Başlangıç",
+				"task": "Görev"
+			},
+			"runs": {
+				"empty": "Henüz kimse uygulamadı.",
+				"finished": "Bitti",
+				"more": "Yalnızca en yeni uygulamalar gösteriliyor.",
+				"open": "Devam ediyor",
+				"overridden": "Açık adımlarla bitirildi",
+				"title": "Talimatın uygulamaları",
+				"version": "Sürüm {{version}}"
+			},
+			"search": "Talimatlarda ara",
+			"status": {
+				"archived": "Arşivlendi",
+				"draft": "Taslak",
+				"published": "Kullanımda",
+				"replaced": "Yenilendi"
+			},
+			"statusAll": "Kullanımdakiler ve taslaklar",
+			"stepCount_one": "{{count}} adım",
+			"stepCount_other": "{{count}} adım",
+			"stepDialog": {
+				"addMedia": "Dosya ekle",
+				"addTitle": "Adım ekle",
+				"caption": "{{name}} için alt yazı",
+				"captionPlaceholder": "Alt yazı",
+				"check": "Kontrol",
+				"checkLabel": "Soru",
+				"checkLabelPlaceholder": "Kablo sıkı mı?",
+				"checkNone": "Kontrol yok",
+				"chooseMedia": "Bu talimattan seç",
+				"content": "Ne yapılacak",
+				"contentPlaceholder": "Ne yapılacağını yazın. Listeler ve daha fazlası için / yazın.",
+				"description": "Her adımda tek bir şey söyleyin. Görseller sözcüklerden daha çok yardımcı olur.",
+				"editTitle": "Adımı düzenle",
+				"max": "En yüksek değer",
+				"media": "Fotoğraflar, videolar ve dosyalar",
+				"min": "En düşük değer",
+				"moveEarlier": "Öne taşı: {{name}}",
+				"options": "Seçenekler",
+				"optionsHint": "Her satıra bir seçenek, en az iki tane.",
+				"removeMedia": "Kaldır: {{name}}",
+				"required": "Bitirmeden önce zorunlu",
+				"requiredHint": "Kontrol yoksa kişi adımın yapıldığını onaylar.",
+				"save": "Adımı kaydet",
+				"saveAndAdd": "Kaydet ve bir tane daha ekle",
+				"title": "Başlık",
+				"unit": "Birim",
+				"video": "Video bağlantısı",
+				"videoHint": "YouTube, Vimeo, Loom veya Dailymotion bağlantıları adımın içinde oynatılır. Diğer bağlantılar yeni bir sekmede açılır.",
+				"videoInvalid": "https:// ile başlayan tam bir adres yazın"
+			},
+			"steps": {
+				"actionsFor": "{{title}} için işlemler",
+				"add": "Adım ekle",
+				"archivedNotice": "Bu talimat arşivlendi. Yeni işlerde kullanılamaz. Daha önce serbest bırakılan emirler onu korur.",
+				"downAction": "Aşağı taşı",
+				"edit": "Düzenle: {{title}}",
+				"empty": "Henüz adım yok.",
+				"emptyEdit": "Henüz adım yok. İlkini ekleyin.",
+				"limit": "Bir talimatta olabilecek en fazla adım sayısına ulaştınız.",
+				"notPublished": "Bu, taslak sürümdür. Çalışanlar hâlâ sürüm {{version}} talimatını uyguluyor.",
+				"notPublishedYet": "Bu bir taslak. Uygulanabilmesi için yayımlayın.",
+				"number": "Adım {{number}}",
+				"oldVersion": "Bu sürümün yerini yenisi aldı. Sürüm {{version}} kullanımda.",
+				"openFile": "Aç: {{name}}",
+				"photoAlt": "{{title}} için görsel",
+				"readRequired": "Onaylanmalı",
+				"removeAction": "Sil",
+				"removeDescription": "Adım bu taslaktan silinir. Dosyalar talimatta kalır.",
+				"required": "Zorunlu",
+				"title": "Adımlar",
+				"upAction": "Yukarı taşı",
+				"video": "Videoyu aç",
+				"videoTitle": "{{title}} için video"
+			},
+			"tabs": {
+				"files": "Dosyalar",
+				"history": "Geçmiş",
+				"steps": "Adımlar",
+				"use": "Kullanıldığı yerler",
+				"versions": "Sürümler"
+			},
+			"task": {
+				"add": "Talimat ekle",
+				"cancel": "İptal",
+				"change": "Talimatı değiştir",
+				"dialogDescription": "Görevden adım adım uygulanır.",
+				"dialogTitle": "Bu görev için iş talimatı",
+				"label": "İş talimatı",
+				"loadError": "Yüklenemedi",
+				"removed": "Talimat kaldırıldı",
+				"required": "Görev tamamlanmadan önce bitirilmeli",
+				"requiredShort": "Zorunlu",
+				"save": "Kaydet",
+				"saved": "Talimat eklendi"
+			},
+			"use": {
+				"methodVersion": "Yöntem v{{version}}",
+				"none": "Henüz hiçbir yerde kullanılmıyor. Bir malzemenin üretim yöntemindeki bir operasyonda veya bir görevde seçin."
+			},
+			"versions": {
+				"change": {
+					"added": "Eklendi",
+					"changed": "Değişti",
+					"moved": "Taşındı",
+					"removed": "Kaldırıldı"
+				},
+				"changedOn": "Değiştirilme: {{date}}",
+				"compareTitle": "Ne değişti",
+				"fields": {
+					"check": "Kontrol",
+					"content": "Metin",
+					"media": "Dosyalar",
+					"required": "Zorunlu",
+					"title": "Başlık",
+					"video": "Video bağlantısı"
+				},
+				"from": "Eski sürüm",
+				"noChanges": "Bu iki sürümün adımları aynı.",
+				"open": "Sürüm {{version}} içeriğini göster",
+				"place": "Adım {{from}} artık adım {{to}}",
+				"publishedBy": "Yayımlayan: {{name}}, {{date}}",
+				"publishedOn": "Yayımlanma: {{date}}",
+				"startFrom": "Bundan yeni bir sürüm başlat",
+				"title": "Sürümler",
+				"to": "Yeni sürüm"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "Sürüm {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "Yayımlanan iş talimatları ve bitirilen uygulamalar",
+				"label": "İş talimatları"
+			}
+		},
+		"materials": {
+			"actionsFor": "{{name}} için işlemler",
+			"automatic": "Otomatik düşülür",
+			"available": "Kullanılabilir: {{quantity}}",
+			"demand": {
+				"due": "Bitiş: {{date}}",
+				"list": "Gereken: {{quantity}}",
+				"more_one": "{{count}} emrin daha buna ihtiyacı var.",
+				"more_other": "{{count}} emrin daha buna ihtiyacı var.",
+				"title": "İhtiyaç duyan üretim emirleri"
+			},
+			"each": "Adet başına {{quantity}}",
+			"edit": "Değiştir",
+			"empty": "Bu emir malzeme kullanmıyor. Gerekenleri ekleyin veya malzemenin üretim yönteminden kopyalayın.",
+			"failed": "İşlem tamamlanamadı. Tekrar deneyin.",
+			"form": {
+				"add": "Ekle",
+				"addTitle": "Malzeme ekle",
+				"automatic": "Otomatik düş",
+				"automaticHint": "Biten ürünler stoka alındığında stoktan düşülür.",
+				"bin": "Alınacağı konum",
+				"description": "Yalnızca bu emri değiştirir.",
+				"editTitle": "Malzemeyi değiştir",
+				"item": "Malzeme",
+				"loss": "Beklenen fire",
+				"lossHint": "Adetlerin gerektirdiği miktarın üzerine eklenir.",
+				"noOperation": "Herhangi bir operasyon",
+				"note": "Not",
+				"operation": "Kullanıldığı operasyon",
+				"quantityPer": "Adet başına miktar",
+				"save": "Kaydet"
+			},
+			"issue": "Malzeme çıkışı",
+			"issuedOf": "Çıkışı yapılan: {{issued}} / {{required}}",
+			"lossOf": "%{{percent}} fire",
+			"lotsOnOrder": "Bu emirdeki partiler ve seri numaraları",
+			"more": "Malzemeler için diğer işlemler",
+			"move": {
+				"all": "Hepsi",
+				"anyBin": "Nerede varsa",
+				"countOnly": "Envanter kapalı, bu yüzden yalnızca bu emrin rakamları değişir.",
+				"firstBin": "Önce {{bin}}",
+				"fromOf": "{{name}}: alınacağı konum",
+				"issued": "{{number}} ile malzeme çıkışı yapıldı",
+				"issueDescription": "Bu emir için malzemeyi stoktan çıkarır.",
+				"issueTitle": "{{number}} için malzeme çıkışı",
+				"needed": "Hâlâ gereken: {{quantity}} / {{required}}",
+				"none": "Temizle",
+				"nothingToIssue": "Bu emrin ihtiyaç duyduğu her şeyin çıkışı yapıldı veya etiketlerinin okutulması gerekiyor.",
+				"nothingToReturn": "Bu emirde malzeme yok.",
+				"onOrder": "Emirdeki miktar: {{quantity}}",
+				"quantityOf": "Miktar: {{name}}",
+				"returnDescription": "Kullanılmayanı stoka geri koyar.",
+				"returned": "{{number}} ile malzeme iade edildi",
+				"returnTitle": "{{number}} için malzeme iadesi",
+				"toOf": "{{name}}: konacağı konum",
+				"whereItWas": "Geldiği yer"
+			},
+			"moves": {
+				"issued": "Çıkış",
+				"lines_one": "{{count}} satır",
+				"lines_other": "{{count}} satır",
+				"returned": "İade",
+				"showAll": "Tümünü göster ({{count}})",
+				"takeBack": "Geri al",
+				"takeBackDescription": "İşlemi stokta ve bu emirde geri alır. Listede geri alındı olarak işaretli kalır.",
+				"takeBackOne": "Geri al: {{number}}",
+				"takeBackTitle": "{{number}} geri alınsın mı?",
+				"takenBack": "Geri alındı",
+				"takenBackToast": "{{number}} geri alındı"
+			},
+			"picking": {
+				"action": "Toplama listesi oluştur",
+				"description": "Bu emir için stoktan hatta getirilecekleri listeler. Liste toplanana kadar hiçbir şey taşınmaz.",
+				"done": "Toplandı",
+				"lists": "Toplama listeleri",
+				"made": "{{number}} numaralı toplama listesi hazır",
+				"open": "Açık",
+				"short": "Stokta yeterli değil: {{items}}",
+				"submit": "Listeyi oluştur",
+				"title": "Toplama listesi",
+				"to": "Getirileceği yer",
+				"workCenter": "İş merkezinin kendi konumu"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: emirde bu parti veya seri numarasından yalnızca {{issued}} var.",
+				"overIssue": "{{item}}: böylece toplam çıkış {{total}} olur. Emrin gerektirdiği miktar {{required}}.",
+				"returnAboveIssued": "{{item}}: emirde yalnızca {{issued}} var.",
+				"scanRequired": "{{item}}: çıkışını yapmak için etiketini okutun.",
+				"short": "{{item}}: gereken {{needed}}, bu tesiste kullanılabilir {{free}}.",
+				"siteMissing": "Önce bir tesis seçin. Malzeme oradan alınır, mamuller oraya girer.",
+				"shortHidden": "{{item}}: gereken {{needed}}, bu tesiste yeterli kullanılabilir stok yok."
+			},
+			"remove": "Kaldır",
+			"removeDescription": "Bu emir artık onu istemez. Malzemenin üretim yöntemi olduğu gibi kalır.",
+			"removeTitle": "{{name}} bu emirden çıkarılsın mı?",
+			"return": "İade et",
+			"returnMaterial": "Malzeme iade et",
+			"scan": {
+				"action": "Okut",
+				"cancel": "İptal",
+				"description": "{{number}} için malzeme almak üzere bir etiket okutun.",
+				"done": "Çıkışı yapıldı: {{item}}, {{quantity}}",
+				"from": "Alınan konum: {{bin}}",
+				"hint": "Parti, seri numarası veya malzeme etiketi.",
+				"label": "Malzeme okutun",
+				"needsLot": "{{item}} parti veya seri numarasıyla izleniyor. O etiketi okutun.",
+				"nothing": "Başka bir şey gerekmiyor.",
+				"notOnOrder": "{{code}} bu emrin malzemeleri arasında değil.",
+				"quantity": "Ne kadar",
+				"scanIt": "Etiketini okutun",
+				"take": "Çıkışını yap: {{quantity}}",
+				"title": "Okutarak malzeme çıkışı",
+				"waiting": "Hâlâ gerekenler",
+				"which": "Hangisi?"
+			},
+			"short": "Eksik: kullanılabilir {{quantity}}",
+			"title": "Malzemeler"
+		},
+		"noAccess": {
+			"description": "Rolünüz üretim emirlerini göremiyor. Erişim için bir çalışma alanı yöneticisine başvurun.",
+			"title": "Üretim erişimi yok"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Emri iptal et",
+				"close": "Emri kapat",
+				"complete": "Tamamla",
+				"copyMethod": "Güncel yöntemi kopyala",
+				"delete": "Taslağı sil",
+				"duplicate": "Çoğalt",
+				"edit": "Düzenle",
+				"pause": "Duraklat",
+				"release": "Serbest bırak",
+				"reopen": "Yeniden aç",
+				"resume": "Sürdür"
+			},
+			"allowance": "artı {{quantity}} fire payı",
+			"audit": {
+				"category": "Üretim emirleri",
+				"created": "Bir üretim emri oluşturdu",
+				"deleted": "Bir üretim emrini sildi",
+				"statusChanged": "Bir üretim emrinin durumunu değiştirdi"
+			},
+			"back": "Üretim emirleri",
+			"bulk": {
+				"all_one": "{{count}} taslak",
+				"all_other": "{{count}} taslağın tümü",
+				"anyway_one": "{{count}} emri yine de serbest bırak",
+				"anyway_other": "{{count}} emri yine de serbest bırak",
+				"description": "Her emir ayrı ayrı denetlenir. Serbest bırakılamayan emir taslak kalır.",
+				"empty": "Serbest bırakılacak taslak yok.",
+				"open": "Taslakları serbest bırak",
+				"released_one": "{{count}} üretim emri serbest bırakıldı",
+				"released_other": "{{count}} üretim emri serbest bırakıldı",
+				"submit_one": "{{count}} emri serbest bırak",
+				"submit_other": "{{count}} emri serbest bırak",
+				"title": "Üretim emirlerini serbest bırak"
+			},
+			"cancel": {
+				"description": "Emirdeki iş durur ve yeniden başlatılamaz. Üretilenler ve kullanılanlar geçmişte kalır.",
+				"keep": "Emri koru",
+				"reason": "Neden",
+				"title": "{{number}} iptal edilsin mi?"
+			},
+			"close": {
+				"description": "Kapatma kesindir. Emre artık süre, malzeme veya adet eklenemez.",
+				"title": "{{number}} kapatılsın mı?"
+			},
+			"complete": {
+				"description": "Şimdiye kadar biten: {{done}} / {{quantity}}.",
+				"overrideHint": "Zorunlu bir talimat bitirilmemiş. Bir neden girerek emri yine de tamamlayabilirsiniz.",
+				"overrideReason": "Neden talimatsız devam ediliyor",
+				"quantity": "Şimdi eklenecek sağlam adet",
+				"quantityHint": "Her şey zaten bildirildiyse boş bırakın.",
+				"shortReason": "Neden emirdekinden az",
+				"title": "Tamamla: {{number}}"
+			},
+			"create": {
+				"childTitle": "{{number}} için parça üret",
+				"chooseProject": "Proje seçin",
+				"description": "Emir, malzemenin nasıl üretildiğini kopyalar. Serbest bırakmadan önce bunu değiştirebilirsiniz.",
+				"everyDays": "Bitiş tarihleri arasındaki gün",
+				"firstDue": "İlk bitiş tarihi",
+				"leadDays": "Bitişten kaç gün önce başlasın",
+				"more": "Daha fazla ayrıntı",
+				"projectHint": "Emir orada bir görev alır. Projeyi gören emri de görür.",
+				"series": "Birkaç emre böl",
+				"seriesEven_one": "{{count}} emir",
+				"seriesEven_other": "{{count}} eşit emir",
+				"seriesUneven_one": "{{count}} emir, miktar {{last}}",
+				"seriesUneven_other": "{{count}} emir. Sonuncusunun miktarı {{last}}.",
+				"siteHint": "Emri serbest bırakmak için gereklidir. Malzeme oradan alınır, mamuller oraya girer.",
+				"size": "Emir başına adet",
+				"submit": "Üretim emri oluştur",
+				"submitSeries_one": "{{count}} emir oluştur",
+				"submitSeries_other": "{{count}} emir oluştur",
+				"taskDescription": "{{key}} görevi bu emrin kartı olur ve onunla birlikte ilerler.",
+				"title": "Yeni üretim emri",
+				"tooMany": "Bu, {{max}} emirden fazla eder. Her birini büyütün.",
+				"total": "Toplam miktar"
+			},
+			"createdBy": "Oluşturan: {{name}}, {{date}}",
+			"delete": {
+				"description": "Taslak kalıcı olarak silinebilir. Henüz onunla bir şey üretilmedi.",
+				"task": "{{key}} görevini de çöp kutusuna taşı",
+				"title": "{{number}} silinsin mi?"
+			},
+			"details": "Ayrıntılar",
+			"due": "Bitiş: {{date}}",
+			"duplicate": {
+				"description": "Ürünün şu anki operasyonları ve malzemeleriyle yeni bir taslak.",
+				"title": "Çoğalt: {{number}}"
+			},
+			"edit": {
+				"noSite": "Tesis yok",
+				"submit": "Kaydet",
+				"title": "Düzenle: {{number}}",
+				"usualBin": "Malzemenin olağan konumu"
+			},
+			"failed": "İşlem tamamlanamadı. Tekrar deneyin.",
+			"fields": {
+				"allowance": "Fire payı",
+				"bin": "Mamullerin gireceği konum",
+				"created": "Oluşturulma",
+				"customer": "Müşteri",
+				"dueDate": "Bitiş tarihi",
+				"item": "Malzeme",
+				"madeFor": "Üst emir",
+				"method": "Yöntem",
+				"notes": "Notlar",
+				"now": "Şu an",
+				"number": "Numara",
+				"priority": "Öncelik",
+				"progress": "İlerleme",
+				"project": "Proje",
+				"quantity": "Miktar",
+				"received": "Stoka alınan",
+				"reference": "Referans",
+				"revision": "Revizyon",
+				"site": "Tesis",
+				"startDate": "Başlangıç tarihi",
+				"started": "Başlatılma",
+				"status": "Durum",
+				"task": "Görev",
+				"workCenter": "İş merkezi"
+			},
+			"history": {
+				"materialAdded": "{{item}} malzemesini ekledi",
+				"materialBackflushed": "{{document}} ile malzemeyi stoktan düştü",
+				"materialIssued": "{{document}} ile malzeme çıkışı yaptı",
+				"materialRemoved": "{{item}} malzemesini kaldırdı",
+				"materialReturned": "{{document}} ile malzeme iade etti",
+				"materialUpdated": "{{item}} malzemesini değiştirdi",
+				"methodCopied": "yöntemin {{version}} numaralı sürümünü kopyaladı",
+				"operationAdded": "{{operation}} operasyonunu ekledi",
+				"operationChanged": "{{operation}} operasyonunu değiştirdi",
+				"operationFinished": "{{operation}} operasyonunu bitirdi",
+				"operationMoved": "{{operation}} operasyonunu başka bir iş merkezine taşıdı",
+				"operationMovedTo": "{{operation}} operasyonunu {{workCenter}} iş merkezine taşıdı",
+				"operationRemoved": "{{operation}} operasyonunu kaldırdı",
+				"operationReopened": "{{operation}} operasyonunu yeniden açtı",
+				"operationsSorted": "operasyonların sırasını değiştirdi",
+				"outputReceived": "{{document}} ile mamulleri stoka aldı",
+				"pickingList": "{{document}} toplama listesini başlattı",
+				"sentBack_one": "{{operation}} operasyonundan {{quantity}} adedi yeniden işlemeye gönderdi",
+				"sentBack_other": "{{operation}} operasyonundan {{quantity}} adedi yeniden işlemeye gönderdi",
+				"takenBack": "{{document}} belgesini geri aldı"
+			},
+			"itemPicker": {
+				"none": "Malzeme bulunamadı",
+				"placeholder": "Malzeme seçin",
+				"search": "Numara veya ad"
+			},
+			"itemSection": {
+				"all_one": "{{count}} üretim emrini göster",
+				"all_other": "{{count}} üretim emrinin tümünü göster",
+				"empty": "Henüz bir şey üretilmedi.",
+				"title": "Üretim emirleri"
+			},
+			"late": "Gecikti, bitiş: {{date}}",
+			"list": {
+				"anyProject": "Tüm projeler",
+				"anySite": "Tüm tesisler",
+				"anyStatus": "Tüm durumlar",
+				"clear": "Filtreleri temizle",
+				"emptyDescription": "Üretim emri neyin, kaç adet ve ne zamana kadar üretileceğini söyler. Operasyonları, malzemeleri ve kartı malzemeden gelir.",
+				"emptyTitle": "Henüz üretim emri yok",
+				"late": "Geciken",
+				"more": "Daha fazla göster",
+				"noMatchDescription": "Başka kelimeler deneyin veya filtreleri temizleyin.",
+				"noMatchTitle": "Eşleşen üretim emri yok",
+				"open": "Açık",
+				"search": "Numara, malzeme, müşteri veya referans",
+				"sort": "Sırala",
+				"sortDue": "Bitiş tarihi",
+				"sortItem": "Malzeme",
+				"sortNewest": "Önce en yeni",
+				"sortNumber": "Numara",
+				"sortPriority": "Öncelik"
+			},
+			"methodVersion": "Sürüm {{version}}",
+			"moved": "Emrin şu anki durumu: {{status}}. Kontrol edip tekrar deneyin.",
+			"new": "Yeni üretim emri",
+			"newMethod": {
+				"description": "Bu emir hâlâ oluşturulduğu yöntemi kullanıyor. Güncel sürüm: {{version}}.",
+				"title": "Malzemenin daha yeni bir yöntemi var"
+			},
+			"notFoundDescription": "Silinmiş veya projesine erişiminiz yok.",
+			"notFoundTitle": "Üretim emri bulunamadı",
+			"operation": {
+				"checklist": "Kontrol listesi",
+				"runMinutes": "Adet başına dakika",
+				"setupMinutes": "Hazırlık (dakika)",
+				"workInstruction": "İş talimatı"
+			},
+			"operationForm": {
+				"added": "Operasyon eklendi",
+				"addParameter": "Ayar ekle",
+				"addStep": "Adım ekle",
+				"addTitle": "Operasyon ekle",
+				"addTool": "Takım ekle",
+				"afterHint": "Seçilenler bittiğinde başlar.",
+				"afterLast": "Kendisinden önceki operasyondan sonra başlar.",
+				"afterNone": "Hemen başlayabilir.",
+				"choices": "Her satıra bir seçenek",
+				"description": "Yalnızca emri değiştirir, malzemenin normalde nasıl üretildiğini değil.",
+				"editTitle": "Operasyonu düzenle",
+				"instructionRequired": "Operasyondan önce bitirilmeli",
+				"max": "En çok",
+				"min": "En az",
+				"more": "Adımlar, ayarlar ve takımlar",
+				"parameterInvalid": "Her ayarın bir adı ve değeri olmalıdır.",
+				"removeRow": "Kaldır",
+				"saved": "Operasyon kaydedildi",
+				"setting": "Ayar",
+				"stepInvalid": "Adımları kontrol edin: her birinin bir metni, listelerin ise en az iki seçeneği olmalıdır.",
+				"stepKind": "Yanıt"
+			},
+			"operations": {
+				"actionsFor": "{{name}} için işlemler",
+				"add": "Operasyon ekle",
+				"after": "Şundan sonra başlar",
+				"down": "Aşağı taşı",
+				"edit": "Düzenle",
+				"empty": "Operasyon yok. Malzemenin nasıl üretildiğini ekleyin.",
+				"instructionVersion": "{{name}}, sürüm {{version}}",
+				"openFloor": "Atölyede aç",
+				"parameters": "Ayarlar",
+				"planned": "Planlanan süre",
+				"remove": "Kaldır",
+				"removeDescription": "Operasyon bu emirden çıkar. Malzemenin kendi yöntemi olduğu gibi kalır.",
+				"required": "Zorunlu",
+				"rework": "Yeniden işleme",
+				"shortReason": "Neden eksik bitirildi",
+				"steps": "Adımlar",
+				"title": "Operasyonlar",
+				"tools": "Takımlar",
+				"up": "Yukarı taşı"
+			},
+			"parts": {
+				"make": "Üret",
+				"missing": "Eksik: {{missing}} / gereken {{required}}",
+				"title": "Burada üretilen parçalar"
+			},
+			"picker": {
+				"error": "Üretim emirleri yüklenemedi.",
+				"loading": "Üretim emirleri yükleniyor…",
+				"none": "Üretim emri bulunamadı",
+				"placeholder": "Üretim emri seçin",
+				"search": "Numara veya malzeme"
+			},
+			"priority": {
+				"high": "Yüksek",
+				"low": "Düşük",
+				"normal": "Orta",
+				"urgent": "Acil"
+			},
+			"problems": {
+				"childOrdersOpen": "Bu emir için parça üreten emirler hâlâ açık.",
+				"completeShort": "Yalnızca {{completed}} / {{quantity}} bitti.",
+				"costWrittenOff": "Bu emre harcananlar gidere yazılır.",
+				"instructionNotChosen": "{{operation}} bir iş talimatı gerektiriyor, ancak seçilmemiş.",
+				"instructionNotFinished": "Zorunlu {{name}} talimatı bitirilmedi.",
+				"instructionNotPublished": "{{operation}} operasyonunun {{instruction}} iş talimatı yayımlanmamış.",
+				"itemNotInUse": "{{item}} artık kullanımda değil.",
+				"itemNotReleased": "{{item}} henüz serbest bırakılmadı.",
+				"materialStillOut": "Bu emre verilen malzemenin tamamı kullanılmadı veya iade edilmedi.",
+				"nothingCompleted": "Henüz sağlam adet bildirilmedi.",
+				"operationsRunning": "Biri hâlâ bu emir üzerinde çalışıyor. Zamanlayıcıları durdurulur.",
+				"outputAlreadyReceived": "Biten ürünlerden {{quantity}} zaten stokta.",
+				"outputNotReceived": "Biten ürünlerden {{quantity}} henüz stokta değil.",
+				"overCompletion": "Sağlam miktar {{good}}, emirdeki {{target}} miktarından fazla.",
+				"recordMissing": "Üretim kaydı henüz hazırlanmadı.",
+				"recordNotConfirmed": "Üretim kaydı henüz onaylanmadı.",
+				"recordOutOfDate": "Üretim kaydı onaylandıktan sonra değişti.",
+				"workCenterInactive": "{{operation}} operasyonunun yapıldığı {{workCenter}} devre dışı."
+			},
+			"rules": {
+				"cancelled": "bir üretim emri iptal edildiğinde",
+				"completed": "bir üretim emri tamamlandığında",
+				"released": "bir üretim emri serbest bırakıldığında"
+			},
+			"sendBack": {
+				"action": "Yeniden işlemeye gönder",
+				"defaultName": "Yeniden işleme: {{name}}",
+				"description": "Yeniden işleme için yeni bir operasyon eklenir. Bittiğinde adetler burada sayılır.",
+				"done": "{{quantity}} yeniden işlemeye gönderildi",
+				"name": "Yeniden işlemenin adı",
+				"noReason": "Neden yok",
+				"note": "Not",
+				"reason": "Neden",
+				"submit": "Geri gönder",
+				"title": "Adetleri geri gönder: {{name}}",
+				"upTo": "En fazla {{quantity}}; henüz sağlam veya hurda olarak bildirilmeyenler"
+			},
+			"someone": "biri",
+			"taskPanel": {
+				"add": "Üretim emrine dönüştür",
+				"title": "Üretim emri"
+			},
+			"toast": {
+				"cancelled": "{{number}} iptal edildi",
+				"closed": "{{number}} kapatıldı",
+				"completed": "{{number}} tamamlandı",
+				"created": "{{number}} üretim emri oluşturuldu",
+				"deleted": "{{number}} silindi",
+				"methodCopied": "Güncel yöntem kopyalandı",
+				"paused": "{{number}} duraklatıldı",
+				"released": "{{number}} serbest bırakıldı",
+				"reopened": "{{number}} yeniden açıldı",
+				"resumed": "{{number}} sürdürülüyor",
+				"saved": "Üretim emri kaydedildi",
+				"seriesCreated_one": "{{count}} üretim emri oluşturuldu",
+				"seriesCreated_other": "{{count}} üretim emri oluşturuldu"
+			},
+			"traveler": {
+				"limits": "Sınırlar",
+				"operation": "{{number}}. {{name}}",
+				"print": "Takip kartını yazdır",
+				"result": "Sonuç",
+				"scan": "Açmak için okutun: {{number}}. {{name}}",
+				"setting": "Takımlar ve ayarlar",
+				"step": "Adım",
+				"title": "Takip kartı",
+				"unit": "Birim",
+				"usedAt": "Kullanıldığı operasyon",
+				"value": "Değer"
+			},
+			"views": {
+				"files": "Dosyalar",
+				"history": "Geçmiş",
+				"record": "Üretim kaydı"
+			},
+			"webhookFamily": {
+				"description": "Oluşturulan, serbest bırakılan, tamamlanan, kapatılan veya iptal edilen üretim emirleri ve operasyonlarındaki işler",
+				"label": "Üretim emirleri"
+			}
+		},
+		"output": {
+			"atSite": "Tesis: {{site}}",
+			"batches": "Parti",
+			"changeBatch": "Partiyi değiştir",
+			"chosen_one": "{{count}} adet seçildi",
+			"chosen_other": "{{count}} adet seçildi",
+			"empty": "Henüz biten yok. Son operasyonda bildirilen sağlam adetler burada görünür.",
+			"intoBatch": "{{number}} partisine girer",
+			"intoNewBatch": "Yeni bir partiye girer",
+			"ownBatch": "Emrin partisini kullan",
+			"problems": {
+				"moreThanCompleted": "Biten ve henüz stoka alınmayan miktar yalnızca {{waiting}}. Önce sağlam adetleri bildirin.",
+				"serialWholeUnits": "Seri numaralı bir malzeme tam adet olarak üretilir.",
+				"tooManySerials": "Bir emirde seri numaralı en fazla {{max}} adet üretilebilir. Birkaç emre bölün.",
+				"trackedMaterialMissing": "{{item}}: bu adetlerin kullandığı {{missing}} için henüz parti veya seri numarası yok. İzlenebilir kalmaları için çıkışını yapın."
+			},
+			"putIn": "Konacağı konum",
+			"quantity": "Miktar",
+			"receive": "Stoka al",
+			"receiveCountOnly": "Envanter kapalı, bu yüzden yalnızca bu emrin rakamları değişir.",
+			"received": "Stoka alındı",
+			"receiveDescription": "Biten ürünleri stoka koyar.",
+			"receivedOf": "Stoka alınan: {{received}} / {{quantity}}",
+			"receivedToast": "{{quantity}} stoka alındı",
+			"receiveTitle": "Stoka al: {{number}}",
+			"serials": "Seri numaraları",
+			"showAll": "Tümünü göster ({{count}})",
+			"title": "Mamuller",
+			"unit": {
+				"finished": "Bitti",
+				"received": "Stokta",
+				"scrapped": "Hurdaya ayrıldı"
+			},
+			"usualPlace": "Olağan konum",
+			"waiting": "Biten ve henüz stoka alınmayan: {{quantity}}",
+			"whichUnits": "Seri numaraları"
+		},
+		"pages": {
+			"floor": "Atölye"
+		},
+		"queue": {
+			"actions": "Planla: {{name}}",
+			"anyone": "Herkes",
+			"assign": "Ata",
+			"auto": "Otomatik sıraya dön",
+			"byCenter": "İş merkezi",
+			"byStatus": "Durum",
+			"clear": "Filtreleri temizle",
+			"cut": "{{total}} operasyondan ilk {{shown}} tanesi gösteriliyor. Kalanını görmek için listeyi daraltın.",
+			"down": "Aşağı taşı",
+			"drag": "Taşı: {{name}}",
+			"empty": {
+				"description": "Serbest bırakılan üretim emirlerinin operasyonları bitene kadar burada bekler.",
+				"title": "Sırada iş yok"
+			},
+			"emptyColumn": "Sırada iş yok",
+			"groupBy": "Sütun ölçütü",
+			"label": "İş sırası",
+			"me": "{{name}} (ben)",
+			"mine": "Bana atananlar",
+			"moveFailed": "Kart taşınamadı. Tekrar deneyin.",
+			"moveTo": "Bir iş merkezine taşı",
+			"nobody": "Hiç kimse",
+			"noMatch": {
+				"description": "Bu filtrelere uyan açık operasyon yok.",
+				"title": "Eşleşen yok"
+			},
+			"noWorkCenter": "İş merkezi yok",
+			"openOrder": "Aç: {{number}}",
+			"planned": "Planlanan süre",
+			"said": {
+				"cancelled": "{{name}} olduğu yerde kaldı.",
+				"dropped": "{{name}} bırakıldı: {{column}}, sıra {{position}}.",
+				"help": "Kartı almak için Boşluk, taşımak için ok tuşları, bırakmak için Boşluk, iptal etmek için Escape tuşuna basın.",
+				"nowhere": "{{name}} bir sütunun üzerinde değil.",
+				"over": "{{name}} şunun üzerinde: {{column}}, sıra {{position}}.",
+				"picked": "{{name}} alındı."
+			},
+			"search": "Operasyon, emir veya malzeme bul",
+			"toTop": "En üste taşı",
+			"up": "Yukarı taşı"
+		},
+		"records": {
+			"cancel": "İptal",
+			"changed_one": "Sürüm {{version}} sonrasında {{count}} değişiklik oldu.",
+			"changed_other": "Sürüm {{version}} sonrasında {{count}} değişiklik oldu.",
+			"changesSince": "Sürüm {{version}} ile farklar",
+			"checked": "Kontrol eden",
+			"close": "Kapat",
+			"confirm": "Onayla",
+			"confirmDescription": "Adınız ve saat kayıtla birlikte saklanır. Sonraki değişiklikler yeni bir sürüm gerektirir.",
+			"confirmed": "Kayıt onaylandı",
+			"confirmedBy": "Onaylayan",
+			"confirmedLine": "Onaylayan: {{name}}, {{date}}",
+			"confirmTitle": "Sürüm {{version}} onaylansın mı?",
+			"correct": "Kaydı düzelt",
+			"correctDescription": "Onaylanan sürüm listede kalır. Yeni sürümün yeniden onaylanması gerekir.",
+			"correctionReason": "Düzeltme nedeni",
+			"correctTitle": "Onaylanan kaydı düzelt",
+			"description": "Neyin, kim tarafından ve nelerden üretildiğinin sabit bir kopyası. Maliyet içermez.",
+			"fields": {
+				"answer": "Yanıt",
+				"completed": "Biten",
+				"completedAt": "Tamamlanma",
+				"customer": "Müşteri",
+				"document": "Belge",
+				"expiresOn": "Son kullanma",
+				"finishedAt": "Bitiş",
+				"finishedBy": "Bitiren",
+				"good": "Sağlam",
+				"hours": "Saat",
+				"inspection": "Muayene",
+				"instruction": "Talimat",
+				"item": "Malzeme",
+				"kind": "Tür",
+				"labourSeconds": "İşçilik süresi",
+				"lot": "Parti veya seri no.",
+				"machineSeconds": "Makine süresi",
+				"operation": "Operasyon",
+				"outcome": "Sonuç",
+				"overrideReason": "Atlama nedeni",
+				"person": "Kişi",
+				"quantity": "Miktar",
+				"reason": "Neden",
+				"received": "Stoka alınan",
+				"reference": "Referans",
+				"result": "Sonuç",
+				"reworked": "Yeniden işleme",
+				"scrapAllowance": "Fire payı",
+				"scrapped": "Hurda",
+				"setupSeconds": "Hazırlık süresi",
+				"shortReason": "Eksik bitirme nedeni",
+				"startedAt": "Başlangıç",
+				"status": "Durum",
+				"step": "Adım",
+				"target": "Planlanan adet",
+				"unit": "Birim",
+				"version": "Sürüm",
+				"when": "Zaman",
+				"workCenter": "İş merkezi"
+			},
+			"from": "Önce",
+			"hideChanges": "Değişiklikleri gizle",
+			"history": {
+				"confirmed": "üretim kaydının {{version}} numaralı sürümünü onayladı",
+				"reviewed": "üretim kaydının {{version}} numaralı sürümünü inceledi",
+				"saved": "üretim kaydının {{version}} numaralı sürümünü kaydetti"
+			},
+			"kinds": {
+				"labour": "İşçilik",
+				"machine": "Makine",
+				"setup": "Hazırlık"
+			},
+			"moreChanges_one": "ve {{count}} tane daha",
+			"moreChanges_other": "ve {{count}} tane daha",
+			"noneYet": "Henüz bir şey kaydedilmedi.",
+			"nothing": "hiçbir şey",
+			"notYet": "Emir tamamlandığında kayıt kaydedilebilir.",
+			"older": "Eski sürümler",
+			"open": "Aç",
+			"openVersion": "Sürüm {{version}} içeriğini aç",
+			"operationStatus": {
+				"cancelled": "İptal edildi",
+				"done": "Bitti",
+				"in_progress": "Devam ediyor",
+				"paused": "Duraklatıldı",
+				"ready": "Hazır",
+				"waiting": "Bekliyor"
+			},
+			"pdf": "PDF",
+			"pdfError": "PDF oluşturulamadı.",
+			"pdfVersion": "Sürüm {{version}} dosyasını PDF olarak indir",
+			"removedPerson": "Kaldırılmış bir kullanıcı",
+			"review": "İncelendi olarak işaretle",
+			"reviewed": "Kayıt incelendi",
+			"reviewedBy": "İnceleyen",
+			"reviewedLine": "İnceleyen: {{name}}, {{date}}",
+			"save": "Kaydı kaydet",
+			"saved": "Sürüm {{version}} kaydedildi",
+			"savedBy": "Kaydeden",
+			"savedLine": "Kaydeden: {{name}}, {{date}}",
+			"saveError": "Kayıt kaydedilemedi.",
+			"saveNew": "Yeni sürümü kaydet",
+			"sections": {
+				"inspection": "Muayeneler",
+				"instruction": "İş talimatları",
+				"material": "Kullanılan malzeme",
+				"operation": "Operasyonlar",
+				"order": "Emir",
+				"output": "Stoka alınanlar",
+				"report": "Bildirilen adetler",
+				"step": "Adımlar",
+				"time": "Çalışılan süre"
+			},
+			"showChanges": "Değişiklikleri göster",
+			"signError": "Kayıt imzalanamadı.",
+			"status": {
+				"confirmed": "Onaylandı",
+				"draft": "Kontrol edilecek",
+				"reviewed": "İncelendi",
+				"superseded": "Yenilendi"
+			},
+			"title": "Üretim kaydı",
+			"to": "Şimdi",
+			"values": {
+				"done": "Yapıldı",
+				"failed": "Kaldı",
+				"file": "Dosya eklendi",
+				"finished": "Bitti",
+				"no": "Hayır",
+				"notAnswered": "Yanıtlanmadı",
+				"notFinished": "Bitmedi",
+				"passed": "Geçti",
+				"yes": "Evet"
+			},
+			"version": "Sürüm {{version}}"
+		},
+		"settings": {
+			"addReason": "Neden ekle",
+			"askEachTime": "Her seferinde sor",
+			"audit": {
+				"category": "Üretim",
+				"changed": "Üretim ayarlarını değiştirdi"
+			},
+			"autoFinish": "Operasyonu kendiliğinden bitir",
+			"autoFinishHint": "Tüm adetleri bildirildiğinde.",
+			"columnsDescription": "Bir emir ilerlediğinde görevi bu sütuna taşınır. Görevi taşımak emri asla değiştirmez.",
+			"columnsProject": "Proje",
+			"columnsTitle": "Görevin gideceği yer",
+			"defaultProject": "Proje",
+			"defaultProjectHint": "Yeni bir emrin görevinin gideceği yer.",
+			"defaultSite": "Tesis",
+			"defaultSiteHint": "Malzemenin alındığı ve mamullerin girdiği yer.",
+			"deleteNamed": "Sil: {{name}}",
+			"finishShort": "Planlanandan az adetle bitirme",
+			"finishShortHint": "Eksik bitirirken bir neden girilir.",
+			"floorDescription": "Bir operasyonda neler yapılabileceği.",
+			"floorTitle": "Atölyede",
+			"gate": {
+				"block": "İzin verilmez",
+				"warn": "Uyarıdan sonra izin verilir"
+			},
+			"limitsDescription": "Engellenmeden önce ne kadar aşılabileceği.",
+			"limitsTitle": "Planlanandan fazla",
+			"loading": "Ayarlar yükleniyor",
+			"newOrdersDescription": "Yeni bir emrin başlangıç değerleri. Her emirde değiştirilebilir.",
+			"newOrdersTitle": "Yeni üretim emirleri",
+			"noReasons": "Henüz neden yok",
+			"overCompletion": "Emir miktarını aşan adetler",
+			"overCompletionHint": "%0, emir miktarında durdurur.",
+			"overCompletionWithin": "Bu sınır içinde",
+			"overIssue": "Planlanan miktarı aşan malzeme",
+			"overIssueHint": "%0, planlanan miktarda durdurur.",
+			"overIssueWithin": "Bu sınır içinde",
+			"percentInvalid": "0 ile 100 arasında bir yüzde girin.",
+			"reasonActive": "{{name}} seçilebilir",
+			"reasonKind": {
+				"rework": "Yeniden işleme",
+				"scrap": "Hurda"
+			},
+			"reasonKindLabel": "Kullanım amacı",
+			"reasonName": "Neden",
+			"reasonPlaceholder": "Örneğin: yanlış ölçü",
+			"reasonsDescription": "Adetlerin neden hurdaya ayrıldığı veya geri gönderildiği. Kullanılmış bir neden silinemez, yalnızca kapatılabilir.",
+			"reasonsTitle": "Nedenler",
+			"requireRecordReview": "Kapatmadan önce üretim kaydını onayla",
+			"requireRecordReviewHint": "Biri neyin üretildiğini ve kullanıldığını kontrol eder ve imzalar.",
+			"requireTrackedScan": "Partiler ve seri numaraları okutulmalıdır",
+			"requireTrackedScanHint": "Listeden seçmek yeterli değildir.",
+			"saved": "Kaydedildi",
+			"startEarly": "Önceki operasyon bitmeden başlama",
+			"startEarlyHint": "Birbirini izleyen operasyonlar için.",
+			"staysPut": "Olduğu yerde kalır",
+			"usualColumn": "Olağan: {{name}}",
+			"within": {
+				"silent": "Uyarı vermeden izin ver",
+				"warn": "Önce uyar"
+			}
+		},
+		"status": {
+			"cancelled": "İptal edildi",
+			"closed": "Kapatıldı",
+			"completed": "Tamamlandı",
+			"draft": "Taslak",
+			"in_progress": "Devam ediyor",
+			"operation": {
+				"cancelled": "İptal edildi",
+				"done": "Bitti",
+				"in_progress": "Devam ediyor",
+				"paused": "Duraklatıldı",
+				"ready": "Hazır",
+				"waiting": "Bekliyor"
+			},
+			"paused": "Duraklatıldı",
+			"progress": "{{good}} / {{target}} {{unit}}",
+			"progressLabel": "Biten: {{good}} / {{target}} {{unit}}, hurda: {{scrapped}}",
+			"released": "Serbest bırakıldı",
+			"scrapped": "Hurda: {{scrapped}}"
+		},
+		"tabs": {
+			"dashboard": "Gösterge paneli",
+			"instructions": "Talimatlar",
+			"orders": "Üretim emirleri",
+			"queue": "İş sırası",
+			"settings": "Ayarlar"
+		},
+		"title": "Üretim"
 	}
 }

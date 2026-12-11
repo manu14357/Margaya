@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
+  getLotsExpiringTarget,
   getNotificationActorName,
   getNotificationContent,
   getNotificationPreview,
@@ -15,6 +16,9 @@ import {
 } from "./notification-text";
 
 const t = (key: string, options?: Record<string, unknown>) => {
+  if (key === "lots:list.notice.content") {
+    return `${options?.count}: ${options?.lotNumber} ${options?.day}`;
+  }
   if (key === "notifications:reminderLeadTime.days") {
     return `${options?.count} days`;
   }
@@ -44,6 +48,32 @@ function notification(
 ): NotificationTextSource {
   return { type, title: null, content: null, eventData, actor };
 }
+
+describe("lots that expire soon", () => {
+  const notice = (eventData: Record<string, unknown>) =>
+    notification("lots_expiring", {
+      lotNumber: "L-7",
+      expiresOn: "2026-12-20",
+      ...eventData,
+    });
+
+  it("name the lot and its day as people write it", () => {
+    const text = getNotificationContent(notice({ count: 1, lotId: "l1" }), t);
+    expect(text).toContain("1: L-7");
+    expect(text).toContain("2026");
+    expect(text).not.toContain("2026-12-20");
+  });
+
+  it("open the one lot, or the list when there are more", () => {
+    expect(getLotsExpiringTarget(notice({ lotId: "l1" }))).toEqual({
+      lotId: "l1",
+    });
+    expect(getLotsExpiringTarget(notice({ lotId: null, count: 3 }))).toEqual({
+      lotId: null,
+    });
+    expect(getLotsExpiringTarget(notification("task_comment", {}))).toBeNull();
+  });
+});
 
 describe("gauge notifications", () => {
   it("open the gauge they are about", () => {
@@ -389,6 +419,10 @@ describe("actors", () => {
     expect(isSystemNotification(notification("task_overdue", {}))).toBe(true);
     expect(isSystemNotification(notification("info", {}))).toBe(true);
     expect(isSystemNotification(notification("task_comment", {}))).toBe(false);
+    // Someone gives out the work of an operation.
+    expect(isSystemNotification(notification("operation_assigned", {}))).toBe(
+      false,
+    );
   });
 
   it("renders an agent's answer as the agent's own row, with its text", () => {

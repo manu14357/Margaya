@@ -183,10 +183,12 @@ export default function TaskPropertiesSidebar({
     estimate: t("tasks:estimate.label"),
     timeTracking: t("tasks:timeTracking.label"),
     items: t("items:task.label"),
+    workOrder: t("production:orders.taskPanel.title"),
     costing: t("costing:task.label"),
     approval: t("approvals:property.label"),
     changeRequest: t("changeRequests:task.title"),
     maintenanceOrder: t("maintenance:task.title"),
+    workInstruction: t("production:instructions.task.label"),
     qualityIssue: t("quality:task.title"),
     appRecords: t("records:taskRecords.title"),
   };

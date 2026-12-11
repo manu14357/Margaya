@@ -30,7 +30,7 @@ import { useFormatQuantity } from "./quantity";
 // and type a quantity. They hold ids and decimal text, so a form stays plain
 // data; the picker looks its own label up.
 
-type FieldProps = {
+export type FieldProps = {
   id?: string;
   disabled?: boolean;
   invalid?: boolean;
@@ -65,7 +65,7 @@ const isNone = (option: { id: string }): option is NoneOption =>
   option.id === "";
 
 /** A select whose list comes from the server as you type. */
-function SearchSelect<Option extends { id: string }>({
+export function SearchSelect<Option extends { id: string }>({
   id,
   disabled,
   invalid,
@@ -180,7 +180,7 @@ function SearchSelect<Option extends { id: string }>({
   );
 }
 
-const stateOf = (query: {
+export const stateOf = (query: {
   isError: boolean;
   data: unknown;
 }): "loading" | "error" | "ready" =>

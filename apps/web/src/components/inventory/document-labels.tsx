@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Factory,
   type LucideIcon,
   PackageMinus,
   PackagePlus,
@@ -14,6 +15,7 @@ import type {
   StockDocumentStatus,
 } from "@/fetchers/inventory/documents";
 import { cn } from "@/lib/cn";
+import { formatDay } from "@/lib/maintenance/datetime";
 import type { PostingProblem } from "@/lib/posting/preflight";
 import { useFormatQuantity } from "./quantity";
 
@@ -22,6 +24,7 @@ export const KIND_ICONS: Record<StockDocumentKind, LucideIcon> = {
   shipment: PackageMinus,
   transfer: ArrowLeftRight,
   adjustment: SlidersHorizontal,
+  issue: Factory,
 };
 
 /** The purposes a person picks, per kind; the app sets the others. */
@@ -30,6 +33,7 @@ export const PURPOSES = {
   shipment: ["customer", "supplier_return", "sample", "other"],
   transfer: [],
   adjustment: [],
+  issue: [],
 } as const satisfies Record<StockDocumentKind, readonly string[]>;
 
 /** Static labels for a document's enums. */
@@ -53,6 +57,7 @@ export function useDocumentLabels() {
       shipment: t("inventory:documents.kind.shipment"),
       transfer: t("inventory:documents.kind.transfer"),
       adjustment: t("inventory:documents.kind.adjustment"),
+      issue: t("inventory:documents.kind.issue"),
     } satisfies Record<StockDocumentKind, string>,
     status: {
       draft: t("inventory:documents.status.draft"),
@@ -72,6 +77,11 @@ export function useDocumentLabels() {
       count_in: t("inventory:documents.entryType.count_in"),
       count_out: t("inventory:documents.entryType.count_out"),
       scrap: t("inventory:documents.entryType.scrap"),
+      issue: t("inventory:documents.entryType.issue"),
+      issue_return: t("inventory:documents.entryType.issue_return"),
+      output: t("inventory:documents.entryType.output"),
+      lot_out: t("inventory:documents.entryType.lot_out"),
+      lot_in: t("inventory:documents.entryType.lot_in"),
     } as Record<string, string>,
   };
 }
@@ -134,7 +144,7 @@ export function InspectionBadge({
  * language; the API's own text for a code this screen does not know.
  */
 export function useDescribeStockProblem() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const format = useFormatQuantity();
   return (problem: PostingProblem): string => {
     const values = problem.values ?? {};
@@ -144,8 +154,13 @@ export function useDescribeStockProblem() {
     };
     const quantity = (key: string) =>
       format(text(key) || "0", text("unit") || null);
-    const item = text("item");
+    const lot = text("lot");
+    const item = lot
+      ? t("inventory:documents.problems.lotOf", { item: text("item"), lot })
+      : text("item");
     const bin = text("bin");
+    const expires = () =>
+      values.expiresOn ? formatDay(text("expiresOn"), i18n.language) : "";
     switch (problem.code) {
       case "negative_stock":
         // Null while a blind count hides it from this person.
@@ -185,6 +200,55 @@ export function useDescribeStockProblem() {
         return t("inventory:documents.problems.itemNotStocked", { item });
       case "item_needs_lots":
         return t("inventory:documents.problems.itemNeedsLots", { item });
+      case "lot_missing":
+        return values.tracking === "serial"
+          ? t("inventory:documents.problems.serialMissing", { item })
+          : t("inventory:documents.problems.batchMissing", { item });
+      case "lots_do_not_add_up":
+        return t("inventory:documents.problems.lotsDoNotAddUp", {
+          item,
+          total: quantity("total"),
+          quantity: quantity("quantity"),
+        });
+      case "serial_not_one":
+        return t("inventory:documents.problems.serialNotOne", { item });
+      case "serial_in_stock":
+        return t("inventory:documents.problems.serialInStock", { item });
+      case "lot_on_hold":
+        return t("inventory:documents.problems.lotOnHold", { item });
+      case "lot_rejected":
+        return t("inventory:documents.problems.lotRejected", { item });
+      case "lot_expired":
+        return t("inventory:documents.problems.lotExpired", {
+          item,
+          date: expires(),
+        });
+      case "lot_expired_needs_reason":
+        return t("inventory:documents.problems.lotExpiredNeedsReason", {
+          item,
+          date: expires(),
+        });
+      case "lot_expiry_differs":
+        return values.expiresOn
+          ? t("inventory:documents.problems.lotExpiryDiffers", {
+              item,
+              date: expires(),
+            })
+          : t("inventory:documents.problems.lotExpiryNone", { item });
+      case "lot_expiry_missing":
+        return t("inventory:documents.problems.lotExpiryMissing", { item });
+      case "lot_expires_before_made":
+        return t("inventory:documents.problems.lotExpiresBeforeMade", { item });
+      case "lot_property_missing":
+        return t("inventory:documents.problems.lotPropertyMissing", {
+          item,
+          property: text("property"),
+        });
+      case "lot_property_invalid":
+        return t("inventory:documents.problems.lotPropertyInvalid", {
+          item,
+          property: text("property"),
+        });
       case "document_empty":
         return t("inventory:documents.problems.documentEmpty");
       case "posting_date_future":
@@ -267,6 +331,10 @@ export function useDescribeWarning() {
         return t("inventory:documents.warnings.leavesHold");
       case "over_shipment":
         return t("inventory:documents.warnings.overShipment");
+      case "lot_expired":
+        return t("inventory:documents.warnings.lotExpired");
+      case "lot_expiry_differs":
+        return t("inventory:documents.warnings.lotExpiryDiffers");
       default:
         return null;
     }

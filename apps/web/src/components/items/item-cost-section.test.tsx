@@ -39,6 +39,7 @@ const saved: ItemCost = {
     locked: true,
     source: "manual",
     order: null,
+    workOrder: null,
     updatedByName: "Asha",
     updatedAt: "2026-12-10T08:00:00.000Z",
   },

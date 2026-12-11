@@ -102,6 +102,11 @@ const RESOURCE_LABELS: Record<string, string> = {
   supplier: "Purchasing: suppliers",
   purchase_order: "Purchasing: orders",
   rfq: "Purchasing: requests for quote",
+  // The Lots app.
+  lot: "Lots",
+  // The Production app.
+  work_order: "Production: work orders",
+  work_instruction: "Production: work instructions",
   workspace: "Workspace",
 };
 
@@ -571,6 +576,73 @@ const PERMISSION_LABELS: Record<
     label: "Send requests for quote",
     description:
       "Share requests with suppliers by link and turn a quote into an order.",
+  },
+  // The Lots app.
+  "lot:read": {
+    label: "View lots",
+    description: "See batches and serial numbers and trace where they went.",
+  },
+  "lot:update": {
+    label: "Edit lots",
+    description:
+      "Change numbers, dates and properties, and split or merge batches.",
+  },
+  "lot:hold": {
+    label: "Hold lots",
+    description: "Hold, release and reject batches and serial numbers.",
+  },
+  "lot:recall": {
+    label: "Run recalls",
+    description:
+      "Open a recall and hold every batch and serial number it finds.",
+  },
+  // The Production app.
+  "work_order:read": {
+    label: "View work orders",
+    description:
+      "See work orders and their progress in projects you can see. Costs also need the right to view costs.",
+  },
+  "work_order:create": {
+    label: "Create work orders",
+    description: "Create work orders, one at a time or as a series.",
+  },
+  "work_order:update": {
+    label: "Edit work orders",
+    description:
+      "Edit, pause and rank work orders, and pass a check with a reason.",
+  },
+  "work_order:release": {
+    label: "Release work orders",
+    description: "Send work orders to the floor.",
+  },
+  "work_order:report": {
+    label: "Report work",
+    description:
+      "Start and finish operations, and record quantities, steps and material.",
+  },
+  "work_order:complete": {
+    label: "Complete work orders",
+    description: "Complete work orders and reopen completed ones.",
+  },
+  "work_order:close": {
+    label: "Close work orders",
+    description: "Close completed work orders and settle their remaining cost.",
+  },
+  "work_order:cancel": {
+    label: "Cancel work orders",
+    description: "Cancel work orders that won't be finished.",
+  },
+  "work_instruction:read": {
+    label: "View work instructions",
+    description: "See work instructions.",
+  },
+  "work_instruction:run": {
+    label: "Follow work instructions",
+    description: "Go through work instructions and answer their checks.",
+  },
+  "work_instruction:manage": {
+    label: "Manage work instructions",
+    description: "Write, publish and archive work instructions.",
   },
   "analytics:read": {
     label: "View analytics",

@@ -41,6 +41,7 @@ export function FormDialog({
   submitLabel,
   dismissLabel,
   submitDisabled,
+  destructive,
   pending,
   error,
   onSubmit,
@@ -55,6 +56,8 @@ export function FormDialog({
   /** Instead of "Cancel". */
   dismissLabel?: string;
   submitDisabled?: boolean;
+  /** For deleting and cancelling. */
+  destructive?: boolean;
   pending: boolean;
   error: string | null;
   onSubmit: () => void;
@@ -90,7 +93,12 @@ export function FormDialog({
             >
               {dismissLabel ?? t("purchasing:quotes.form.cancel")}
             </Button>
-            <Button type="submit" loading={pending} disabled={submitDisabled}>
+            <Button
+              type="submit"
+              variant={destructive ? "destructive" : "default"}
+              loading={pending}
+              disabled={submitDisabled}
+            >
               {submitLabel}
             </Button>
           </DialogFooter>

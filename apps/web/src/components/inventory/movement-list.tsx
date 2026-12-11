@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { CompactDate } from "@/components/ui/compact-date";
 import type { Movement } from "@/fetchers/inventory/stock";
 import { cn } from "@/lib/cn";
+import { LotNumber } from "./lot-number";
 import { stockItemCode } from "./pickers";
 import { useFormatQuantity } from "./quantity";
 
@@ -26,6 +27,11 @@ export function useMovementLabels(): Record<Movement["entryType"], string> {
     count_in: t("inventory:movements.types.count_in"),
     count_out: t("inventory:movements.types.count_out"),
     scrap: t("inventory:movements.types.scrap"),
+    issue: t("inventory:movements.types.issue"),
+    issue_return: t("inventory:movements.types.issue_return"),
+    output: t("inventory:movements.types.output"),
+    lot_out: t("inventory:movements.types.lot_out"),
+    lot_in: t("inventory:movements.types.lot_in"),
   };
 }
 
@@ -107,6 +113,8 @@ export function MovementRow({
               </Badge>
             )}
             <MetaLine
+              // Two lines on a tablet, so the item's name keeps its room.
+              className="sm:max-w-sm sm:justify-end xl:max-w-none"
               parts={[
                 !hideItem && kind,
                 movement.bin ? (
@@ -120,6 +128,13 @@ export function MovementRow({
                   </Link>
                 ) : (
                   movement.site.code
+                ),
+                movement.lot && (
+                  <LotNumber
+                    key="lot"
+                    workspaceId={workspaceId}
+                    lot={movement.lot}
+                  />
                 ),
                 source,
                 movement.reason ?? movement.comment,

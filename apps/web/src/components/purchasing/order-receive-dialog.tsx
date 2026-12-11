@@ -1,3 +1,4 @@
+import { multiplyDecimal, roundDecimal } from "@margaya/apps";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
@@ -8,6 +9,12 @@ import {
   SitePicker,
 } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
+import {
+  type LotLine,
+  LotLinesField,
+  lotInputs,
+  lotsComplete,
+} from "@/components/lots/lot-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,14 +33,27 @@ import { FormDialog } from "./quote-forms";
 import { trimZeros } from "./quote-ui";
 import { FormField, orNull, useGuardedSave } from "./supplier-ui";
 
-type Entry = { quantity: string; binId: string | null };
+type Entry = {
+  quantity: string;
+  binId: string | null;
+  /** Batches or serial numbers; empty for an item without them. */
+  lots: LotLine[];
+};
+
+/** Lots are counted in the item's own unit, not by the box it is bought in. */
+const inItemUnit = (line: OrderLine, quantity: string) =>
+  roundDecimal(multiplyDecimal(quantity, line.conversionFactor));
 
 /** What is still to come, as the first suggestion. */
 const everything = (lines: readonly OrderLine[]) =>
   Object.fromEntries(
     lines.map((line) => [
       line.id,
-      { quantity: trimZeros(line.outstandingQuantity), binId: null } as Entry,
+      {
+        quantity: trimZeros(line.outstandingQuantity),
+        binId: null,
+        lots: [],
+      } as Entry,
     ]),
   );
 
@@ -105,8 +125,16 @@ export function OrderReceiveDialog({
     (line) => typed(line) !== "" && !isQuantity(typed(line), true),
   );
 
+  const lotsOf = (line: OrderLine) => entries[line.id]?.lots ?? [];
+  const unnamed = arriving.some(
+    (line) =>
+      lotsOf(line).length > 0 &&
+      !lotsComplete(inItemUnit(line, typed(line)), lotsOf(line), "in"),
+  );
+  const ready = Boolean(site) && arriving.length > 0 && !wrong && !unnamed;
+
   const submit = () => {
-    if (!site || arriving.length === 0 || wrong) return;
+    if (!site || !ready) return;
     setError(null);
     // A second press while the first is running, or asks its question.
     if (saving.current) return;
@@ -120,6 +148,7 @@ export function OrderReceiveDialog({
         lineId: line.id,
         quantity: typed(line),
         binId: entries[line.id]?.binId ?? null,
+        ...(lotsOf(line).length > 0 ? { lots: lotInputs(lotsOf(line)) } : {}),
       })),
     };
     const run = guarded.save(async (acknowledgedWarnings) => {
@@ -152,7 +181,7 @@ export function OrderReceiveDialog({
             : t("purchasing:orders.receive.descriptionCount")
         }
         submitLabel={t("purchasing:orders.receive.submit")}
-        submitDisabled={!site || arriving.length === 0 || wrong}
+        submitDisabled={!ready}
         pending={receive.isPending}
         error={error}
         onSubmit={submit}
@@ -298,6 +327,21 @@ export function OrderReceiveDialog({
                   ) : (
                     placed && <span className="hidden sm:block" />
                   )}
+                  {order.inventoryOn &&
+                    line.item &&
+                    isQuantity(typed(line)) && (
+                      <div className="sm:col-span-full empty:hidden">
+                        <LotLinesField
+                          workspaceId={workspaceId}
+                          itemId={line.item.id}
+                          siteId={site}
+                          direction="in"
+                          quantity={inItemUnit(line, typed(line))}
+                          value={lotsOf(line)}
+                          onChange={(lots) => change(line.id, { lots })}
+                        />
+                      </div>
+                    )}
                 </li>
               );
             })}

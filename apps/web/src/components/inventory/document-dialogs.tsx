@@ -6,6 +6,12 @@ import type {
 } from "@/fetchers/inventory/documents";
 import { useDocumentActions } from "@/hooks/mutations/inventory/use-document-mutations";
 import { toast } from "@/lib/toast";
+import {
+  type KnownLot,
+  KnownLotsField,
+  knownLotInputs,
+  type LotLine,
+} from "../lots/lot-fields";
 import { OptionSelect } from "../maintenance/maintenance-common";
 import { FormField, ReasonSelect, useHasReasons } from "./document-fields";
 import {
@@ -36,6 +42,9 @@ export function usePostLabel() {
         return document.status === "in_transit"
           ? t("inventory:documents.actions.moveRest")
           : t("inventory:documents.actions.moveAll");
+      // Posted by its work order, never from here.
+      case "issue":
+        return t("inventory:documents.kind.issue");
     }
   };
 }
@@ -65,6 +74,7 @@ export function PostDialog({
           site: document.toSite.name,
         })
       : t("inventory:documents.post.move", { count }),
+    issue: "",
   }[document.kind];
   return (
     <StepDialog
@@ -152,7 +162,7 @@ export function VoidDialog({
   );
 }
 
-type Row = { quantity: string; binId: string | null };
+type Row = { quantity: string; binId: string | null; lots?: LotLine[] };
 type Rows = Record<string, Row>;
 
 /** One quantity and one location per line; an empty quantity skips it. */
@@ -160,6 +170,7 @@ function LineRows({
   workspaceId,
   siteId,
   lines,
+  lotsOf,
   leftText,
   rows,
   onChange,
@@ -167,6 +178,7 @@ function LineRows({
   workspaceId: string;
   siteId: string | null;
   lines: readonly StockDocumentLine[];
+  lotsOf: LotsOf;
   leftText: (line: StockDocumentLine) => string;
   rows: Readonly<Rows>;
   onChange: (lineId: string, row: Row) => void;
@@ -204,6 +216,16 @@ function LineRows({
                 onChange={(binId) => onChange(line.id, { ...row, binId })}
               />
             </div>
+            {line.item && (
+              <KnownLotsField
+                lots={lotsOf(line)}
+                serial={line.item.tracking === "serial"}
+                unit={{ code: line.item.unit, decimals: line.item.decimals }}
+                quantity={row.quantity}
+                value={row.lots ?? []}
+                onChange={(lots) => onChange(line.id, { ...row, lots })}
+              />
+            )}
           </li>
         );
       })}
@@ -211,8 +233,41 @@ function LineRows({
   );
 }
 
-const filled = (rows: Readonly<Rows>) =>
-  Object.entries(rows).filter(([, row]) => isQuantity(row.quantity));
+type LotsOf = (line: StockDocumentLine) => KnownLot[];
+
+/** Lots of a line that still have something in that step. */
+const lotsWith =
+  (left: "inTransit" | "leftToPutAway"): LotsOf =>
+  (line) =>
+    line.lots.flatMap(({ lot, number, [left]: rest }) =>
+      lot && isQuantity(rest ?? "")
+        ? [{ lotId: lot.id, number: lot.number ?? number, left: rest ?? "" }]
+        : [],
+    );
+const onTheWay = lotsWith("inTransit");
+const toPutAway = lotsWith("leftToPutAway");
+
+/** The rows with a quantity, and whether each says which lots it is. */
+function filled(
+  rows: Readonly<Rows>,
+  lines: readonly StockDocumentLine[],
+  lotsOf: LotsOf,
+) {
+  const entries = lines.flatMap((line) => {
+    const row = rows[line.id];
+    if (!row || !isQuantity(row.quantity)) return [];
+    const { ready, lots } = knownLotInputs(
+      lotsOf(line),
+      row.quantity,
+      row.lots ?? [],
+    );
+    return [{ lineId: line.id, row, ready, lots }];
+  });
+  return {
+    entries,
+    ready: entries.length > 0 && entries.every((entry) => entry.ready),
+  };
+}
 
 /** What arrived at the other site; the rest stays on its way. */
 export function ReceiveDialog({
@@ -243,6 +298,7 @@ export function ReceiveDialog({
       ),
     );
   }, [open]);
+  const sending = filled(rows, lines, onTheWay);
   return (
     <StepDialog
       open={open}
@@ -252,13 +308,18 @@ export function ReceiveDialog({
         site: document.toSite?.name ?? "",
       })}
       submitLabel={t("inventory:documents.actions.receive")}
-      ready={filled(rows).length > 0}
+      ready={sending.ready}
       step={step}
       onSubmit={() =>
         step.send(
           (acknowledgedWarnings) =>
             receive.mutateAsync({
-              lines: filled(rows).map(([lineId, row]) => ({ lineId, ...row })),
+              lines: sending.entries.map(({ lineId, row, lots }) => ({
+                lineId,
+                quantity: row.quantity,
+                binId: row.binId,
+                lots,
+              })),
               postingDate: date || undefined,
               acknowledgedWarnings,
               idempotencyKey: step.keyFor(JSON.stringify([rows, date])),
@@ -274,6 +335,7 @@ export function ReceiveDialog({
         workspaceId={workspaceId}
         siteId={document.toSite?.id ?? null}
         lines={lines}
+        lotsOf={onTheWay}
         leftText={(line) =>
           t("inventory:documents.receive.onTheWay", {
             quantity: format(line.inTransit ?? "0", line.item?.unit),
@@ -316,6 +378,7 @@ export function PutAwayDialog({
       ),
     );
   }, [open]);
+  const sending = filled(rows, lines, toPutAway);
   return (
     <StepDialog
       open={open}
@@ -323,16 +386,17 @@ export function PutAwayDialog({
       title={t("inventory:documents.putAway.title")}
       description={t("inventory:documents.putAway.description")}
       submitLabel={t("inventory:documents.actions.putAway")}
-      ready={filled(rows).length > 0}
+      ready={sending.ready}
       step={step}
       onSubmit={() =>
         step.send(
           (acknowledgedWarnings) =>
             putAway.mutateAsync({
-              lines: filled(rows).map(([lineId, row]) => ({
+              lines: sending.entries.map(({ lineId, row, lots }) => ({
                 lineId,
                 quantity: row.quantity,
                 toBinId: row.binId,
+                lots,
               })),
               acknowledgedWarnings,
               idempotencyKey: step.keyFor(JSON.stringify(rows)),
@@ -348,6 +412,7 @@ export function PutAwayDialog({
         workspaceId={workspaceId}
         siteId={document.site?.id ?? null}
         lines={lines}
+        lotsOf={toPutAway}
         leftText={(line) =>
           t("inventory:documents.putAway.left", {
             quantity: format(

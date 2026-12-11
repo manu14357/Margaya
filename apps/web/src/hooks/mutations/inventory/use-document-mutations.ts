@@ -65,6 +65,7 @@ function useRefresh(workspaceId: string) {
         document,
       );
     }
+    void queryClient.invalidateQueries({ queryKey: ["lots", workspaceId] });
     return queryClient.invalidateQueries({
       queryKey: documentKeys.all(workspaceId),
     });

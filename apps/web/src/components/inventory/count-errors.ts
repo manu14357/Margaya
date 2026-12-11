@@ -34,6 +34,14 @@ export function readAlreadyCounted(error: unknown): AlreadyCounted | null {
   };
 }
 
+/** The number is not a batch or serial number of the item, or null. */
+export function readUnknownLot(error: unknown): string | null {
+  const answer = body(error);
+  return answer?.code === "LOT_UNKNOWN" && typeof answer.lotNumber === "string"
+    ? answer.lotNumber
+    : null;
+}
+
 /** The server's sentence for an expected refusal, else `fallback`. */
 export function inventoryErrorText(error: unknown, fallback: string): string {
   if (!(error instanceof HttpError) || error.status >= 500) return fallback;

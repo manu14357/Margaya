@@ -492,4 +492,60 @@ describe("classifyFailure", () => {
     });
     expect(classifyFailure(storage).type).toBe("rejected");
   });
+
+  it("asks before it accepts a floor action's warnings", async () => {
+    const problem = {
+      code: "lot_on_hold",
+      severity: "warn",
+      message: "L-1 is on hold.",
+    };
+    const sent: OutboxItem[] = [];
+    const { outbox } = setup(async (item) => {
+      sent.push(item);
+      if (item.payload.acknowledgedWarnings || item.kind !== "floor.start") {
+        return {};
+      }
+      throw new HttpError(
+        409,
+        JSON.stringify({ code: "PREFLIGHT_WARNINGS", problems: [problem] }),
+      );
+    });
+    const at = { workspaceId: "w1", operationId: "o1" };
+    await outbox.enqueue({
+      kind: "floor.start",
+      summary: "WO-1 · Cut",
+      payload: { ...at, input: { kind: "labour" } },
+    });
+    await outbox.enqueue({
+      kind: "floor.pause",
+      summary: "WO-1 · Cut",
+      payload: { ...at, input: {} },
+    });
+    await outbox.enqueue({
+      kind: "floor.start",
+      summary: "WO-2 · Cut",
+      payload: {
+        ...at,
+        operationId: "o2",
+        input: {},
+        acknowledgedWarnings: ["lot_on_hold"],
+      },
+    });
+    await outbox.process();
+    const states = () => outbox.items().map((item) => item.state);
+    // The pause of the same operation waits; another operation does not.
+    expect(states()).toEqual(["attention", "waiting", "synced"]);
+    expect(outbox.items()[0]?.error).toMatchObject({
+      status: 409,
+      message: "L-1 is on hold.",
+      warnings: ["lot_on_hold"],
+    });
+
+    await outbox.retry(outbox.items()[0]?.id ?? "");
+    await outbox.process();
+    expect(states()).toEqual(["synced", "synced", "synced"]);
+    const starts = sent.filter((item) => item.payload.operationId === "o1");
+    expect(starts[1]?.payload.acknowledgedWarnings).toEqual(["lot_on_hold"]);
+    expect(starts[1]?.idempotencyKey).toBe(starts[0]?.idempotencyKey);
+  });
 });

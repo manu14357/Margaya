@@ -39,6 +39,7 @@ const m = vi.hoisted(() => ({
     changeSupplierStatus: vi.fn(),
     deleteSupplier: vi.fn(),
     importSuppliers: vi.fn(),
+    importSupplierItems: vi.fn(),
     listSupplierItems: vi.fn(),
     listItemSuppliers: vi.fn(),
     setSupplierItemPrices: vi.fn(),
@@ -597,6 +598,136 @@ describe("the import", () => {
     type("purchasing:suppliers.import.csvLabel", "name\nBorg");
     expect(screen.queryByText(/import\.run/)).toBeNull();
     expect(screen.getByText("purchasing:suppliers.import.check")).toBeTruthy();
+  });
+
+  it("drops a check's answer when the rows changed while it ran", async () => {
+    let answer: (value: unknown) => void = () => {};
+    m.suppliers.importSuppliers.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    show(
+      <ImportSuppliersDialog workspaceId="w1" open onOpenChange={vi.fn()} />,
+    );
+    type("purchasing:suppliers.import.csvLabel", "name\nAcme");
+    fireEvent.click(screen.getByText("purchasing:suppliers.import.check"));
+    await waitFor(() =>
+      expect(m.suppliers.importSuppliers).toHaveBeenCalledTimes(1),
+    );
+    type("purchasing:suppliers.import.csvLabel", "name\nBorg");
+    answer(report());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText(/import\.run/)).toBeNull();
+    expect(screen.queryByText(/import\.checked/)).toBeNull();
+  });
+});
+
+describe("the price list import", () => {
+  const report = (over: object = {}) => ({
+    dryRun: true,
+    committed: false,
+    total: 5,
+    create: 2,
+    update: 2,
+    skip: 1,
+    created: 0,
+    updated: 0,
+    problems: [],
+    ignoredColumns: [],
+    existing: "skip",
+    checkedAt: "2026-12-11T10:00:00.000Z",
+    items: { create: 1, update: 0, skip: 1 },
+    differences: [
+      {
+        number: "IT-1",
+        revision: "B",
+        name: "Bolt",
+        fields: ["supplierPartNumber"],
+        newPrices: 2,
+        changedPrices: 1,
+      },
+    ],
+    keptPrices: 3,
+    ...over,
+  });
+  const key = "purchasing:suppliers.items.import";
+  const open = async (prices: string | null, can = true) => {
+    m.can = { canUpdateSuppliers: can };
+    m.suppliers.getSupplier.mockResolvedValue(supplier());
+    m.suppliers.listSupplierItems.mockResolvedValue({
+      items: [link(prices)],
+      total: 1,
+      pricesHidden: prices === null,
+    });
+    show(
+      <SupplierPage
+        workspaceId="w1"
+        supplierId="s1"
+        search={{ view: "items" }}
+      />,
+    );
+    await screen.findByText(/Bolt/);
+  };
+
+  it("is offered to people who may change the supplier and see prices", async () => {
+    await open("3");
+    expect(screen.getByText(`${key}.action`)).toBeTruthy();
+    cleanup();
+    await open(null);
+    expect(screen.queryByText(`${key}.action`)).toBeNull();
+    cleanup();
+    await open("3", false);
+    expect(screen.queryByText(`${key}.action`)).toBeNull();
+  });
+
+  it("checks, says what differs and stays, then sends the check's time back", async () => {
+    m.suppliers.importSupplierItems
+      .mockResolvedValueOnce(report())
+      .mockResolvedValueOnce(
+        report({
+          existing: "update",
+          items: { create: 1, update: 1, skip: 0 },
+        }),
+      )
+      .mockResolvedValueOnce(
+        report({ dryRun: false, committed: true, created: 1, updated: 1 }),
+      );
+    await open("3");
+    fireEvent.click(screen.getByText(`${key}.action`));
+    type("purchasing:suppliers.import.csvLabel", "item_number\nIT-1");
+    fireEvent.click(screen.getByText("purchasing:suppliers.import.check"));
+    await screen.findByText(`${key}.differs {"count":1}`);
+    expect(
+      screen.getByText(
+        `IT-1 B Bolt: purchasing:suppliers.items.partNumber, ${key}.newPrices {"count":2}, ${key}.changedPrices {"count":1}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/keptPrices/)).toBeNull();
+    // Counted by item, not by row.
+    expect(screen.getByText(`${key}.run {"count":1}`)).toBeTruthy();
+    expect(m.suppliers.importSupplierItems).toHaveBeenLastCalledWith(
+      { workspaceId: "w1", supplierId: "s1" },
+      { csv: "item_number\nIT-1", dryRun: true, existing: "skip" },
+    );
+
+    type("purchasing:suppliers.import.csvLabel", "item_number\nIT-1\n");
+    fireEvent.click(screen.getByText("purchasing:suppliers.import.check"));
+    await screen.findByText(`${key}.willChange {"count":1}`);
+    expect(screen.getByText(`${key}.keptPrices {"count":3}`)).toBeTruthy();
+    fireEvent.click(screen.getByText(`${key}.run {"count":2}`));
+    await waitFor(() =>
+      expect(m.suppliers.importSupplierItems).toHaveBeenLastCalledWith(
+        { workspaceId: "w1", supplierId: "s1" },
+        {
+          csv: "item_number\nIT-1\n",
+          dryRun: false,
+          existing: "skip",
+          checkedAt: "2026-12-11T10:00:00.000Z",
+        },
+      ),
+    );
+    await waitFor(() => expect(m.toast.success).toHaveBeenCalled());
   });
 });
 

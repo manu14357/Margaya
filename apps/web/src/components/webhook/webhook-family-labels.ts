@@ -65,6 +65,18 @@ const FAMILY_LABEL_KEYS = {
     label: "changeRequests:webhookFamily.label",
     description: "changeRequests:webhookFamily.description",
   },
+  lot: {
+    label: "lots:list.webhookFamily.label",
+    description: "lots:list.webhookFamily.description",
+  },
+  work_order: {
+    label: "production:orders.webhookFamily.label",
+    description: "production:orders.webhookFamily.description",
+  },
+  work_instruction: {
+    label: "production:instructions.webhookFamily.label",
+    description: "production:instructions.webhookFamily.description",
+  },
 } as const;
 
 type FamilyKey = keyof typeof FAMILY_LABEL_KEYS;

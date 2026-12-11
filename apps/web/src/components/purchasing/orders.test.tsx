@@ -45,6 +45,8 @@ const m = vi.hoisted(() => ({
     getEmailDraft: vi.fn(),
     getPurchasingDashboard: vi.fn(),
   },
+  apps: [] as string[],
+  listItemLots: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -142,7 +144,15 @@ vi.mock("@/hooks/queries/site/use-sites", () => ({
     data: [{ id: "site1", name: "Main", archivedAt: null }],
   }),
 }));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({
+    isEnabled: (key: string) => m.apps.includes(key),
+  }),
+}));
+vi.mock("@/fetchers/lot/settings", () => ({ listItemLots: m.listItemLots }));
 vi.mock("@/components/inventory/pickers", () => ({
+  SearchSelect: () => null,
+  stateOf: () => "ready",
   SitePicker: () => null,
   BinPicker: () => null,
   QuantityInput: (props: {
@@ -589,6 +599,55 @@ describe("receiving", () => {
       lines: [{ lineId: "l1", quantity: "2.5", binId: null }],
     });
     expect(second.idempotencyKey).toBe(first.idempotencyKey);
+  });
+
+  it("asks which batch arrived, counted in the item's own unit", async () => {
+    m.apps = ["lots"];
+    m.listItemLots.mockResolvedValue({
+      tracking: "batch",
+      unit: { code: "EA", decimals: 0 },
+      shelfLifeMode: "none",
+      expiredPolicy: "block",
+      properties: [],
+      lots: [],
+      more: false,
+    });
+    const mutateAsync = vi
+      .fn()
+      .mockResolvedValue({ documentId: "d1", number: "RC-1" });
+    const tracked = line();
+    show(
+      <OrderReceiveDialog
+        workspaceId="w1"
+        order={order({
+          lines: [
+            {
+              ...tracked,
+              item: { ...tracked.item, tracking: "batch" },
+            } as OrderLine,
+          ],
+        })}
+        receive={{ mutateAsync, isPending: false } as never}
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.change(await screen.findByLabelText("lots:fields.number"), {
+      target: { value: "H-1" },
+    });
+    fireEvent.click(screen.getByText("purchasing:orders.receive.submit"));
+    // 6 boxes of 12.
+    await waitFor(() =>
+      expect(mutateAsync.mock.calls[0]?.[0].lines).toEqual([
+        {
+          lineId: "l1",
+          quantity: "6",
+          binId: null,
+          lots: [{ number: "H-1", quantity: "72" }],
+        },
+      ]),
+    );
+    m.apps = [];
   });
 
   it("books a changed quantity under a key of its own", async () => {

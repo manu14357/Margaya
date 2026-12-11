@@ -1,6 +1,7 @@
 import { formatDateMedium } from "@/lib/format";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
 import { stripModelTokens } from "@/lib/model-tokens";
+import { formatCalendarDate } from "@/lib/recurrence";
 
 // Display text of notifications: the dropdown's title and content lines,
 // and the inbox rows' "{actor} {verb}" line. Generated notifications carry
@@ -42,6 +43,7 @@ const ACTOR_TYPES = new Set([
   "project_update_comment",
   "task_approval_requested",
   "task_approval_resolved",
+  "operation_assigned",
 ]);
 
 /** Notifications about a page; they open the page. */
@@ -84,6 +86,8 @@ const TITLE_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:events.purchase_order_confirmed.title",
   purchase_order_late: "notifications:events.purchase_order_late.title",
+  operation_assigned: "notifications:events.operation_assigned.title",
+  lots_expiring: "lots:list.notice.title",
 };
 
 /** Approval record outcomes, for the requester's notification. */
@@ -141,6 +145,7 @@ const CONTENT_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:events.purchase_order_confirmed.content",
   purchase_order_late: "notifications:events.purchase_order_late.content",
+  operation_assigned: "notifications:events.operation_assigned.content",
 };
 
 const VERB_KEYS: Record<string, string> = {
@@ -152,6 +157,8 @@ const VERB_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:inbox.verbs.purchase_order_confirmed",
   purchase_order_late: "notifications:inbox.verbs.purchase_order_late",
+  operation_assigned: "notifications:inbox.verbs.operation_assigned",
+  lots_expiring: "lots:list.notice.verb",
   task_created: "notifications:inbox.verbs.task_created",
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
@@ -300,6 +307,11 @@ export function getNotificationContent(
   const contentKey = CONTENT_KEYS[notification.type];
   if (contentKey) return t(contentKey, options);
   switch (notification.type) {
+    case "lots_expiring":
+      return t("lots:list.notice.content", {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "expiresOn") ?? ""),
+      });
     case "task_approval_requested":
       return stringField(eventData, "reason")
         ? t(
@@ -441,6 +453,27 @@ export function getPurchaseOrderTarget(
     "purchaseOrderId",
   );
   return orderId ? { orderId } : null;
+}
+
+/** Work given to a person opens its operation on the floor. */
+export function getOperationTarget(
+  notification: NotificationTextSource,
+): { operationId: string } | null {
+  if (notification.type !== "operation_assigned") return null;
+  const operationId = stringField(
+    getEventDataRecord(notification.eventData),
+    "operationId",
+  );
+  return operationId ? { operationId } : null;
+}
+
+/** An expiry notice opens its lot, or the list of lots that expire soon. */
+export function getLotsExpiringTarget(
+  notification: NotificationTextSource,
+): { lotId: string | null } | null {
+  if (notification.type !== "lots_expiring") return null;
+  const data = getEventDataRecord(notification.eventData);
+  return { lotId: stringField(data, "lotId") ?? null };
 }
 
 /** A supplier's answer opens its request, or the quote when it has none. */

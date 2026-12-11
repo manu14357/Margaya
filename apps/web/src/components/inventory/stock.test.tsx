@@ -86,6 +86,13 @@ vi.mock("@/hooks/queries/project/use-get-projects", () => ({
 vi.mock("@/components/items/item-labels-dialog", () => ({
   ItemLabelsDialog: () => null,
 }));
+vi.mock("@/components/app-record/export-csv-button", () => ({
+  default: ({ recordType, query }: { recordType: string; query: object }) => (
+    <button type="button">
+      export {JSON.stringify({ recordType, query })}
+    </button>
+  ),
+}));
 vi.mock("./document-form-dialog", () => ({ DocumentFormDialog: () => null }));
 vi.mock("./stock-dialogs", () => ({
   MoveStockDialog: () => null,
@@ -178,6 +185,23 @@ describe("stock list", () => {
     expect(screen.getByText("inventory:stock.negative")).toBeTruthy();
     expect(screen.getByText("inventory:stock.below")).toBeTruthy();
     expect(screen.getByText(/stock\.availableOf .*1,000/)).toBeTruthy();
+  });
+
+  it("exports the list as it is filtered", async () => {
+    m.can = { canReadStock: true };
+    m.api.listStock.mockResolvedValue({ items: [row()], nextCursor: null });
+    show(
+      <StockTab
+        workspaceId="ws"
+        search={{ siteId: "s1", q: "bolt" }}
+        onSearchChange={vi.fn()}
+      />,
+    );
+    const button = await screen.findByText(/^export /);
+    expect(JSON.parse(button.textContent?.slice(7) ?? "")).toEqual({
+      recordType: "inventory_stock",
+      query: { q: "bolt", siteId: "s1", view: "in_stock" },
+    });
   });
 
   it("offers no posting to people who only read stock", async () => {

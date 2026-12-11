@@ -2553,7 +2553,10 @@
 				"purchase_order": "Inkooporders",
 				"rfq": "Offerteaanvragen",
 				"stock": "Voorraad",
-				"supplier": "Leveranciers"
+				"supplier": "Leveranciers",
+				"lot": "Partijen",
+				"work_instruction": "Werkinstructies",
+				"work_order": "Werkorders"
 			},
 			"permissions": {
 				"project": {
@@ -3090,6 +3093,72 @@
 					"update": {
 						"description": "Leveranciers, hun contactpersonen, adressen en artikelen bewerken.",
 						"label": "Leveranciers bewerken"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "Partijen bekijken",
+						"description": "Partijen en serienummers bekijken en nagaan waar ze naartoe zijn gegaan."
+					},
+					"update": {
+						"label": "Partijen bewerken",
+						"description": "Nummers, datums en eigenschappen wijzigen, en partijen splitsen of samenvoegen."
+					},
+					"hold": {
+						"label": "Partijen blokkeren",
+						"description": "Partijen en serienummers blokkeren, vrijgeven en afkeuren."
+					},
+					"recall": {
+						"label": "Terugroepacties uitvoeren",
+						"description": "Een terugroepactie openen en alle gevonden partijen en serienummers blokkeren."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "Werkorders bekijken",
+						"description": "Werkorders en hun voortgang bekijken in projecten die zichtbaar zijn. Om kosten te zien is ook het recht nodig om kosten te bekijken."
+					},
+					"create": {
+						"label": "Werkorders aanmaken",
+						"description": "Werkorders aanmaken, één voor één of als reeks."
+					},
+					"update": {
+						"label": "Werkorders bewerken",
+						"description": "Werkorders bewerken, pauzeren en op volgorde zetten, en een controle met opgave van reden overslaan."
+					},
+					"release": {
+						"label": "Werkorders vrijgeven",
+						"description": "Werkorders naar de werkvloer sturen."
+					},
+					"report": {
+						"label": "Werk melden",
+						"description": "Bewerkingen starten en afronden, en aantallen, stappen en materiaal vastleggen."
+					},
+					"complete": {
+						"label": "Werkorders voltooien",
+						"description": "Werkorders voltooien en voltooide werkorders heropenen."
+					},
+					"close": {
+						"label": "Werkorders sluiten",
+						"description": "Voltooide werkorders sluiten en hun resterende kosten afrekenen."
+					},
+					"cancel": {
+						"label": "Werkorders annuleren",
+						"description": "Werkorders annuleren die niet meer worden afgemaakt."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "Werkinstructies bekijken",
+						"description": "Werkinstructies inzien."
+					},
+					"run": {
+						"label": "Werkinstructies volgen",
+						"description": "Werkinstructies doorlopen en de controles erin invullen."
+					},
+					"manage": {
+						"label": "Werkinstructies beheren",
+						"description": "Werkinstructies schrijven, publiceren en archiveren."
 					}
 				}
 			},
@@ -5700,6 +5769,10 @@
 			"supplier_quote_submitted": {
 				"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken.",
 				"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{operationName}} van {{orderNumber}} is voor jou"
 			}
 		},
 		"reminderLeadTime": {
@@ -5767,7 +5840,8 @@
 				"unavailable": "Deze taak is niet meer beschikbaar",
 				"label": "Leesvenster",
 				"showProperties": "Eigenschappen tonen",
-				"hideProperties": "Eigenschappen verbergen"
+				"hideProperties": "Eigenschappen verbergen",
+				"openOperation": "De bewerking openen"
 			},
 			"retry": "Opnieuw proberen",
 			"snooze": {
@@ -5851,7 +5925,8 @@
 				"purchase_order_confirmed": "Een leverancier heeft een order bevestigd",
 				"purchase_order_late": "Een inkooporder is te laat",
 				"supplier_quote_declined": "Een leverancier brengt geen offerte uit",
-				"supplier_quote_submitted": "Een leverancier heeft prijzen gestuurd"
+				"supplier_quote_submitted": "Een leverancier heeft prijzen gestuurd",
+				"operation_assigned": "heeft je een bewerking toegewezen"
 			},
 			"viewing": {
 				"archived": "Gearchiveerde meldingen worden getoond",
@@ -6203,7 +6278,18 @@
 		"reopened": "heeft de taak heropend van {{from}} naar {{to}}: {{reason}}",
 		"viaSharedDevice": "via gedeeld apparaat {{name}}",
 		"assetLinked": "heeft {{code}} · {{name}} gekoppeld",
-		"assetUnlinked": "heeft {{code}} · {{name}} ontkoppeld"
+		"assetUnlinked": "heeft {{code}} · {{name}} ontkoppeld",
+		"workOrder": {
+			"cancelled": "heeft werkorder {{number}} geannuleerd",
+			"closed": "heeft werkorder {{number}} gesloten",
+			"completed": "heeft werkorder {{number}} voltooid",
+			"created": "heeft werkorder {{number}} aangemaakt",
+			"deleted": "heeft werkorder {{number}} verwijderd",
+			"draft": "heeft werkorder {{number}} teruggezet naar concept",
+			"inProgress": "heeft werkorder {{number}} in uitvoering gezet",
+			"paused": "heeft werkorder {{number}} gepauzeerd",
+			"released": "heeft werkorder {{number}} vrijgegeven"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -7029,7 +7115,10 @@
 			"editEndBeforeStart": "Het einde kan niet vóór het begin liggen.",
 			"editSave": "Opslaan",
 			"edited": "Tijdregistratie bijgewerkt",
-			"editError": "De tijdregistratie kon niet worden bijgewerkt"
+			"editError": "De tijdregistratie kon niet worden bijgewerkt",
+			"machine": "Machine",
+			"machineTime": "machinetijd",
+			"setup": "instellen"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} geselecteerd",
@@ -11147,7 +11236,9 @@
 			"project": "Project",
 			"hours": "Uren",
 			"formerMember": "Voormalig lid",
-			"empty": "Geen tijd geregistreerd in deze periode"
+			"empty": "Geen tijd geregistreerd in deze periode",
+			"machine": "Machinetijd",
+			"machineNote": "De eigen tijd van de werkplekken. Deze zit niet in de andere cijfers."
 		}
 	},
 	"pages": {
@@ -25285,7 +25376,20 @@
 			"projectBoard": "Projectbord",
 			"offline": "Offline – laatste update wordt getoond",
 			"updated": "Bijgewerkt om {{time}}",
-			"slidePosition": "Dia {{current}} van {{total}}"
+			"slidePosition": "Dia {{current}} van {{total}}",
+			"queue": {
+				"down": "Stilstand",
+				"due": "Gepland voor {{date}}",
+				"late": "Te laat sinds {{date}}",
+				"maintained": "In onderhoud",
+				"next": "Volgende",
+				"nothingNext": "Er wacht niets.",
+				"nothingRuns": "Er loopt niets.",
+				"now": "Nu",
+				"pieces": "{{good}} van {{target}} {{unit}}",
+				"since": "sinds {{time}}",
+				"waits": "wacht op eerder werk"
+			}
 		},
 		"editor": {
 			"newTitle": "Nieuw informatiescherm",
@@ -25298,7 +25402,7 @@
 			"themeLight": "Licht",
 			"showClock": "De klok tonen",
 			"slides": "Dia's",
-			"slidesHint": "Elke dia is het projectbord of een gedeelde weergave, getoond zo lang als je instelt.",
+			"slidesHint": "Elke dia is het projectbord, een gedeelde weergave of een werkplek, getoond zo lang als je instelt.",
 			"slideShows": "Dia {{number}} toont",
 			"dwell": "Seconden in beeld",
 			"projectBoard": "Projectbord",
@@ -25342,7 +25446,8 @@
 			},
 			"cancel": "Annuleren",
 			"save": "Opslaan",
-			"create": "Informatiescherm aanmaken"
+			"create": "Informatiescherm aanmaken",
+			"workCenter": "Werkplek: {{name}}"
 		},
 		"toast": {
 			"saved": "Informatiescherm opgeslagen",
@@ -25630,8 +25735,15 @@
 				"attachmentUpload": "Foto of bestand",
 				"inspectionStart": "Inspectie gestart",
 				"inspectionAnswer": "Inspectieantwoord",
-				"inspectionComplete": "Inspectie afgetekend"
-			}
+				"inspectionComplete": "Inspectie afgetekend",
+				"floorEndShift": "Dienst beëindigd",
+				"floorFinish": "Bewerking afgerond",
+				"floorPause": "Werk gepauzeerd",
+				"floorReport": "Stuks gemeld",
+				"floorStart": "Werk gestart",
+				"floorStep": "Stap beantwoord"
+			},
+			"sendAnyway": "Toch versturen"
 		},
 		"taskChanges": {
 			"title": "Wacht op dit apparaat"
@@ -25702,11 +25814,16 @@
 			"name": "Artikelen"
 		},
 		"lots": {
-			"description": "Partijen en serienummers traceren van ontvangst tot verzending.",
-			"name": "Partijen en serienummers"
+			"description": "Partijen en serienummers, te volgen van ontvangst tot verzending.",
+			"name": "Partijen",
+			"preview": {
+				"capture": "Leg bij elke ontvangst, verplaatsing, telling en verzending een partij of serienummer vast.",
+				"recall": "Blokkeer alles waar een slechte partij in zit en volg het op in één taak.",
+				"trace": "Zie met één klik waar een partij van is gemaakt en waar die naartoe ging."
+			}
 		},
 		"maintenance": {
-			"description": "Houd machines draaiende met werkorders en preventief onderhoud.",
+			"description": "Houd machines draaiende met onderhoudsorders en gepland onderhoud.",
 			"name": "Onderhoud",
 			"preview": {
 				"orders": "Maak onderhoudsorders aan voor storingen en volg ze tot ze klaar zijn.",
@@ -25721,7 +25838,12 @@
 		},
 		"production": {
 			"description": "Werkorders op de werkvloer plannen en uitvoeren.",
-			"name": "Productie"
+			"name": "Productie",
+			"preview": {
+				"costs": "Vergelijk wat een order had moeten kosten met wat die echt heeft gekost.",
+				"floor": "Start, meld en rond werk af op een telefoon of een gedeelde tablet.",
+				"orders": "Plan werkorders op basis van de productiemethoden van je onderdelen en geef ze vrij als je klaar bent."
+			}
 		},
 		"purchasing": {
 			"description": "Bestellen bij leveranciers en ontvangen wat binnenkomt.",
@@ -26728,7 +26850,9 @@
 			"up": "In bedrijf",
 			"deleteDescription": "Alleen een werkplek die door geen enkele order of plan wordt gebruikt, kan worden verwijderd. Een werkplek die in gebruik is, blijft bestaan; deactiveer die in plaats daarvan.",
 			"refRoutings_one": "{{count}} bewerkingsvolgorde",
-			"refRoutings_other": "{{count}} bewerkingsvolgordes"
+			"refRoutings_other": "{{count}} bewerkingsvolgordes",
+			"refWorkOrders_one": "{{count}} werkorder",
+			"refWorkOrders_other": "{{count}} werkorders"
 		},
 		"task": {
 			"loadError": "De onderhoudsorder kon niet worden geladen.",
@@ -27305,7 +27429,12 @@
 				"rfq": "Offerteaanvragen",
 				"supplier_quote": "Offertes van leveranciers",
 				"inventory_count": "Voorraadtellingen",
-				"inventory_kanban": "Kanbankaarten"
+				"inventory_kanban": "Kanbankaarten",
+				"lot_batch": "Partijen",
+				"lot_recall": "Terugroepacties",
+				"lot_serial": "Serienummers",
+				"work_instruction": "Werkinstructies",
+				"work_order": "Werkorders"
 			},
 			"suffix": "Achtervoegsel",
 			"title": "Nummering",
@@ -27898,7 +28027,9 @@
 			"maintenance": "Onderhoud",
 			"quality": "Kwaliteit",
 			"inventory": "Voorraad",
-			"purchasing": "Inkoop"
+			"purchasing": "Inkoop",
+			"lots": "Partijen",
+			"production": "Productie"
 		},
 		"description": "Woorden die de modules gebruiken, in gewone taal.",
 		"empty": "Geen begrip komt overeen met “{{query}}”.",
@@ -28079,6 +28210,58 @@
 			"stockLocation": {
 				"definition": "Een schap, stelling, bak of zone waar voorraad ligt, binnen een vestiging.",
 				"term": "Voorraadlocatie"
+			},
+			"backflush": {
+				"definition": "Materiaal gaat automatisch uit de voorraad als gereed product wordt ontvangen, in plaats van vooraf met de hand.",
+				"term": "Automatische uitgifte (backflush)"
+			},
+			"genealogy": {
+				"definition": "De geschiedenis van een partij in beide richtingen: waar die van is gemaakt en waar die in is verwerkt.",
+				"term": "Traceren"
+			},
+			"lot": {
+				"definition": "Een hoeveelheid van één artikel die samen is gemaakt of ontvangen en één nummer deelt.",
+				"term": "Partij (batch)"
+			},
+			"lotHold": {
+				"definition": "Een geblokkeerde partij blijft in voorraad, maar kan niet worden gebruikt of verzonden totdat iemand die vrijgeeft.",
+				"term": "Blokkade"
+			},
+			"operation": {
+				"definition": "Eén stap in het maken van een onderdeel, uitgevoerd op één werkplek, zoals zagen of assembleren.",
+				"term": "Bewerking"
+			},
+			"productionRecord": {
+				"definition": "Een vaste vastlegging van wie een order heeft gemaakt, uit welke partijen en met welke controles. Iemand beoordeelt en bevestigt het dossier.",
+				"term": "Productiedossier"
+			},
+			"recall": {
+				"definition": "Alles opsporen en blokkeren waar een slechte partij in is verwerkt, en de klanten inlichten die het hebben ontvangen.",
+				"term": "Terugroepactie"
+			},
+			"routing": {
+				"definition": "De lijst van bewerkingen die een onderdeel doorloopt, in de juiste volgorde.",
+				"term": "Bewerkingsvolgorde"
+			},
+			"scrapAllowance": {
+				"definition": "Extra stuks die worden gestart omdat er naar verwachting een deel verloren gaat.",
+				"term": "Uitvaltoeslag"
+			},
+			"serialNumber": {
+				"definition": "Een nummer voor één enkel exemplaar. Geen twee exemplaren van een artikel hebben hetzelfde nummer.",
+				"term": "Serienummer"
+			},
+			"shelfLife": {
+				"definition": "Hoelang een artikel mag worden gebruikt nadat het is gemaakt of ontvangen.",
+				"term": "Houdbaarheid"
+			},
+			"workInProgress": {
+				"definition": "De kosten van materiaal en werk die al in orders zitten die nog niet klaar zijn.",
+				"term": "Onderhanden werk"
+			},
+			"workOrder": {
+				"definition": "De opdracht om vóór een bepaalde datum een aantal van één artikel te maken.",
+				"term": "Werkorder"
 			}
 		},
 		"title": "Begrippenlijst"
@@ -28118,7 +28301,10 @@
 			"unit": "Eenheid",
 			"version": "v{{version}}",
 			"outdated": "Oudere revisie",
-			"outdatedHint": "Een andere revisie van dit artikel is de huidige."
+			"outdatedHint": "Een andere revisie van dit artikel is de huidige.",
+			"backflush": "Automatisch uitgeven",
+			"backflushBadge": "Automatisch uitgegeven",
+			"backflushHint": "Een werkorder haalt dit onderdeel uit de voorraad zodra gereed product wordt ontvangen. Uit: mensen geven het met de hand uit, zoals altijd bij partijen en serienummers."
 		},
 		"changeStage": {
 			"approved": "Goedgekeurd",
@@ -28193,7 +28379,9 @@
 			"runInvalid": "Voer de stuktijd in als getal, bijvoorbeeld 2.5.",
 			"runResult": "{{minutes}} minuten per eenheid",
 			"runTime": "Stuktijd per eenheid",
-			"runTimeUnit": "Stuktijd opgeven in"
+			"runTimeUnit": "Stuktijd opgeven in",
+			"workInstruction": "Werkinstructie",
+			"workInstructionRequired": "De instructie moet vóór de bewerking zijn afgerond"
 		},
 		"operationType": {
 			"assembly": "Assemblage",
@@ -28220,7 +28408,7 @@
 			"search": "Zoeken op nummer of naam"
 		},
 		"rollup": {
-			"assumedHint": "Ingekochte onderdelen en onderdelen uit voorraad hebben nog geen eigen kosten. Vul in wat je verwacht dat elk onderdeel kost; laat een veld leeg om het als ontbrekend te melden.",
+			"assumedHint": "Deze berekening neemt de kosten van ingekochte onderdelen en onderdelen uit voorraad niet over. Vul in wat je verwacht dat elk onderdeel kost; laat een veld leeg om het als ontbrekend te melden.",
 			"assumedTitle": "Aangenomen kosten per eenheid ({{currency}})",
 			"breakdown": "Kosten per component",
 			"costInvalid": "Voer elke kostprijs in als bedrag, zoals 12.50.",
@@ -28761,6 +28949,14 @@
 			"purchasing": {
 				"description": "Bewaar hier je leveranciers en hun prijzen, verstuur inkooporders en leg vast wat erop binnenkomt.",
 				"title": "Welkom bij Inkoop"
+			},
+			"lots": {
+				"description": "Geef partijen en losse exemplaren een nummer en zie waar elk vandaan kwam en waar het naartoe ging.",
+				"title": "Welkom bij Partijen"
+			},
+			"production": {
+				"description": "Maak werkorders aan voor de onderdelen die je maakt, meld werk vanaf de werkvloer en ontvang wat klaar is in de voorraad.",
+				"title": "Welkom bij Productie"
 			}
 		},
 		"progress": "{{done}} van {{total}} klaar"
@@ -29088,6 +29284,15 @@
 				"firstOrder": "Maak een inkooporder aan",
 				"supplier": "Voeg een leverancier toe",
 				"supplierItem": "Voeg een artikel toe dat een leverancier verkoopt"
+			},
+			"lots": {
+				"firstLot": "Ontvang of maak je eerste partij",
+				"trackedItem": "Volg een artikel per partij of serienummer"
+			},
+			"production": {
+				"firstOrder": "Maak een werkorder aan",
+				"firstReport": "Meld werk op een bewerking",
+				"project": "Kies het project voor werkorders"
 			}
 		}
 	},
@@ -29269,7 +29474,7 @@
 			"no-priority": "Geen prioriteit",
 			"urgent": "Urgent"
 		},
-		"subtitle": "Regels die in de hele werkruimte reageren op app-records: afwijkingsrapporten, inspecties, onderhoudsorders, artikelen en wijzigingsverzoeken. Projectregels blijven in de workflowinstellingen van elk project.",
+		"subtitle": "Regels die in de hele werkruimte reageren op app-records: afwijkingsrapporten, inspecties, onderhoudsorders, werkorders, partijen, artikelen en wijzigingsverzoeken. Projectregels blijven in de workflowinstellingen van elk project.",
 		"summary_one": "Wanneer {{trigger}} · {{count}} actie",
 		"summary_other": "Wanneer {{trigger}} · {{count}} acties",
 		"title": "Automatisering",
@@ -29353,7 +29558,15 @@
 				"replace": "Vervangen: {{total}}",
 				"save": "Resultaat opslaan",
 				"saveQuantity": "{{quantity}} opslaan",
-				"title": "Resultaat invoeren"
+				"title": "Resultaat invoeren",
+				"addNew": "Als nieuw toevoegen",
+				"changeNumber": "Nummer wijzigen",
+				"expiresOn": "Houdbaarheidsdatum op het label, als die er is",
+				"notThere": "Niet hier",
+				"serial": "Serienummer",
+				"there": "Het is hier",
+				"unknownBatch": "Dit artikel heeft geen partij {{number}}. Controleer het nummer op het label. Klopt het? Voeg het dan toe als nieuwe partij.",
+				"unknownSerial": "Dit artikel heeft geen serienummer {{number}}. Controleer het nummer op het label. Klopt het? Voeg het dan toe als nieuw nummer."
 			},
 			"export": "Exporteren naar CSV",
 			"filterSite": "Filteren op vestiging",
@@ -29573,7 +29786,9 @@
 				"sent": "{{number}} is ter goedkeuring verstuurd",
 				"set": "Instellen op",
 				"submit": "Aanpassen",
-				"title": "Voorraad aanpassen"
+				"title": "Voorraad aanpassen",
+				"whichBatch": "Partij",
+				"whichSerial": "Serienummer"
 			},
 			"approvalBanner": "Wacht op goedkeuring. De voorraad verandert na goedkeuring en boeking.",
 			"approvalPolicy": {
@@ -29610,7 +29825,8 @@
 				"quantity": "Juist aantal",
 				"sourceDescription": "{{line}}. Deze regel hoort bij een order, dus het aantal kan alleen omlaag.",
 				"submit": "Corrigeren",
-				"title": "Aantal corrigeren"
+				"title": "Aantal corrigeren",
+				"perLot": "Wat het per partij of nummer had moeten zijn"
 			},
 			"createdBy": "Aangemaakt door {{name}} op {{date}}",
 			"deleteDescription": "Het concept en de regels worden verwijderd. De voorraad verandert niet.",
@@ -29626,7 +29842,12 @@
 				"move_out": "Verplaatst vanaf",
 				"receipt": "Ontvangen",
 				"scrap": "Uitval",
-				"shipment": "Verzonden"
+				"shipment": "Verzonden",
+				"issue": "Uitgegeven",
+				"issue_return": "Retour uit productie",
+				"lot_in": "Partijwissel, erbij",
+				"lot_out": "Partijwissel, eraf",
+				"output": "Gemaakt"
 			},
 			"fileLibrary": "Voorraaddocument",
 			"filterKind": "Soort",
@@ -29708,7 +29929,8 @@
 				"adjustment": "Aanpassing",
 				"receipt": "Ontvangst",
 				"shipment": "Verzending",
-				"transfer": "Overplaatsing"
+				"transfer": "Overplaatsing",
+				"issue": "Materiaaluitgifte"
 			},
 			"kindAll": "Alle soorten",
 			"kindHint": {
@@ -29746,7 +29968,13 @@
 				"unit": "Eenheid",
 				"usualBin": "Vaste locatie",
 				"was": "was {{quantity}}",
-				"why": "Waarom"
+				"why": "Waarom",
+				"batchesMissing": "Kies de partij",
+				"fewerLots": "Minder tonen",
+				"moreLots_one": "nog {{count}}",
+				"moreLots_other": "nog {{count}}",
+				"nextNumber": "Volgend nummer",
+				"serialsMissing": "Kies de serienummers"
 			},
 			"lines": {
 				"empty": "Dit document heeft geen regels.",
@@ -29774,7 +30002,8 @@
 				"adjustment": "Voorraadaanpassingen",
 				"receipt": "Voorraadontvangsten",
 				"shipment": "Voorraadverzendingen",
-				"transfer": "Voorraadoverplaatsingen"
+				"transfer": "Voorraadoverplaatsingen",
+				"issue": "Materiaaluitgiftes"
 			},
 			"pdf": {
 				"carrier": "Vervoerder",
@@ -29806,7 +30035,15 @@
 				"to": "Aan",
 				"tracking": "Trackingnummer",
 				"unit": "Eenheid",
-				"voided": "Ongeldig gemaakt"
+				"voided": "Ongeldig gemaakt",
+				"direction": "Uitgegeven of retour",
+				"downloadIssueSlip": "Materiaaluitgifte downloaden (PDF)",
+				"issued": "Uitgegeven",
+				"issuedAt": "Vestiging",
+				"issuedBy": "Uitgegeven door",
+				"issueSlip": "Materiaaluitgifte",
+				"returned": "Retour",
+				"workOrder": "Werkorder"
 			},
 			"pick": {
 				"partHint": "Voer minder in om een deel te verplaatsen. De rest blijft open.",
@@ -29839,7 +30076,7 @@
 				"inspectionBinMissing": "Sommige artikelen worden bij aankomst geïnspecteerd, maar deze vestiging heeft geen inspectielocatie. Een beheerder stelt die in bij de voorraadinstellingen.",
 				"inspectionHold": "{{item}} op {{bin}}: {{held}} wacht op inspectie en kan niet weg.",
 				"inspectionHoldHidden": "{{item}}: een deel van de voorraad daar wacht op inspectie en kan niet weg.",
-				"itemNeedsLots": "{{item}} wordt per partij of serienummer gevolgd. Voorraaddocumenten kunnen dat nog niet.",
+				"itemNeedsLots": "{{item}} wordt per partij of serienummer gevolgd. Schakel de module Partijen in om het te verplaatsen.",
 				"itemNotStocked": "{{item}} wordt niet op voorraad gehouden. Wijzig eerst de tracering bij het artikel.",
 				"leavesHold": "{{item}}: de voorraad op {{bin}} is niet beschikbaar. Door deze verplaatsing komt die beschikbaar.",
 				"negativeStock": "{{item}}: {{onHand}} aanwezig, {{needed}} nodig.",
@@ -29858,7 +30095,23 @@
 				"siteArchived": "{{site}} is gearchiveerd en neemt geen nieuwe voorraad aan.",
 				"sourceLineIncrease": "Deze regel hoort bij een order. Ontvang of verzend de rest daar.",
 				"storageRule": "{{item}} heeft een locatie van het type {{types}} nodig (regel \"{{rule}}\").",
-				"storageRuleBin": "{{item}} heeft een locatie van het type {{types}} nodig, en {{bin}} is dat niet (regel \"{{rule}}\")."
+				"storageRuleBin": "{{item}} heeft een locatie van het type {{types}} nodig, en {{bin}} is dat niet (regel \"{{rule}}\").",
+				"batchMissing": "{{item}}: kies de partijen.",
+				"lotExpired": "{{item}} is verlopen op {{date}}.",
+				"lotExpiredNeedsReason": "{{item}} is verlopen op {{date}}. Geef een reden op om het toch te gebruiken.",
+				"lotExpiresBeforeMade": "{{item}} zou verlopen voordat het is gemaakt.",
+				"lotExpiryDiffers": "{{item}} is er al en verloopt op {{date}}. Die datum blijft staan.",
+				"lotExpiryMissing": "{{item}}: voer de houdbaarheidsdatum in.",
+				"lotExpiryNone": "{{item}} is er al, zonder houdbaarheidsdatum. Dat blijft zo.",
+				"lotOf": "{{item}}, {{lot}}",
+				"lotOnHold": "{{item}} is geblokkeerd.",
+				"lotPropertyInvalid": "{{item}}: controleer \"{{property}}\".",
+				"lotPropertyMissing": "{{item}}: vul \"{{property}}\" in.",
+				"lotRejected": "{{item}} is afgekeurd.",
+				"lotsDoNotAddUp": "{{item}}: de partijen zijn samen {{total}}, op de regel staat {{quantity}}.",
+				"serialInStock": "{{item}} is al in voorraad.",
+				"serialMissing": "{{item}}: kies de serienummers.",
+				"serialNotOne": "{{item}}: een serienummer is één stuk."
 			},
 			"purpose": {
 				"customer": "Naar een klant",
@@ -29939,8 +30192,11 @@
 				"leavesHold": "Er is voorraad weggehaald van een locatie die niet beschikbaar is.",
 				"negativeStock": "De voorraad komt onder nul.",
 				"overShipment": "Meer dan besteld.",
-				"storageRule": "De locatie voldoet niet aan een opslagregel."
-			}
+				"storageRule": "De locatie voldoet niet aan een opslagregel.",
+				"lotExpired": "Er is verlopen voorraad gebruikt",
+				"lotExpiryDiffers": "De partij had een andere houdbaarheidsdatum"
+			},
+			"sourceWorkOrder": "Werkorder"
 		},
 		"kanban": {
 			"alreadyAsked": "Er is al een aanvulling onderweg",
@@ -30132,7 +30388,10 @@
 				"move": "Verplaatsingen",
 				"receipt": "Ontvangsten",
 				"scrap": "Uitval",
-				"shipment": "Verzendingen"
+				"shipment": "Verzendingen",
+				"issue": "Uitgiftes voor productie",
+				"lot": "Gesplitst of samengevoegd",
+				"output": "Gemaakt"
 			},
 			"reversal": "Teruggedraaid",
 			"reversed": "Is teruggedraaid",
@@ -30146,7 +30405,12 @@
 				"move_out": "Verplaatst vanaf",
 				"receipt": "Ontvangen",
 				"scrap": "Uitval",
-				"shipment": "Verzonden"
+				"shipment": "Verzonden",
+				"issue": "Uitgegeven voor productie",
+				"issue_return": "Retour uit productie",
+				"lot_in": "Uit een andere partij gekomen",
+				"lot_out": "Naar een andere partij gegaan",
+				"output": "Gemaakt"
 			}
 		},
 		"noAccess": {
@@ -30263,7 +30527,10 @@
 				"submit": "Verplaatsen",
 				"submitQuantity": "{{quantity}} verplaatsen",
 				"to": "Naar",
-				"toNoBin": "In de vestiging leggen, zonder locatie"
+				"toNoBin": "In de vestiging leggen, zonder locatie",
+				"clearLots": "Een ander nummer kiezen",
+				"moreSerials": "Scan het volgende serienummer om dat ook te verplaatsen.",
+				"notThere": "{{number}} ligt niet op {{place}}. Verplaats dit nummer apart."
 			},
 			"pad": {
 				"back": "Laatste cijfer wissen",
@@ -30384,7 +30651,8 @@
 				"run_other": "{{count}} regels importeren",
 				"template": "Voorbeeldbestand opslaan",
 				"title": "Beginvoorraad importeren",
-				"tooLarge": "Dit bestand is groter dan 2 MB. Splits het in kleinere bestanden."
+				"tooLarge": "Dit bestand is groter dan 2 MB. Splits het in kleinere bestanden.",
+				"lotColumns": "Voor partijen en serienummers ook: lot (nummer), en expires_on (houdbaarheidsdatum) als YYYY-MM-DD."
 			},
 			"item": {
 				"allMovements": "Alle bewegingen",
@@ -30394,7 +30662,7 @@
 				"movements": "Laatste bewegingen",
 				"noBin": "Geen locatie",
 				"noStockHere": "Geen voorraad bij deze vestiging.",
-				"notStocked": "Dit artikel wordt niet op voorraad gehouden. Zet de tracering op \"Alleen aantal\" om er voorraad van bij te houden.",
+				"notStocked": "Dit artikel wordt niet op voorraad gehouden. Wijzig de tracering om er voorraad van bij te houden.",
 				"planOther": "Plannen bij een andere vestiging",
 				"title": "Voorraad"
 			},
@@ -30494,21 +30762,23 @@
 			"updated": "heeft de kosten gewijzigd"
 		},
 		"invalid": "Typ de kosten als getal, nul of hoger, met maximaal 6 decimalen.",
-		"lock": "Deze kosten behouden als het artikel voor een andere prijs wordt ingekocht",
+		"lock": "Deze kosten behouden als het artikel voor andere kosten wordt ingekocht of gemaakt",
 		"locked": "Vergrendeld",
-		"lockedHint": "Een inkoop verandert de kosten niet.",
+		"lockedHint": "Inkopen of maken verandert de kosten niet.",
 		"manual": "Ingesteld door {{name}}",
 		"manualUnknown": "Handmatig ingesteld",
-		"none": "Nog geen kosten. Ze worden ingevuld bij de eerste inkoop, of stel ze hier in.",
-		"noneReadOnly": "Nog geen kosten. Ze worden ingevuld bij de eerste inkoop.",
+		"none": "Nog geen kosten. Ze worden ingevuld als het artikel wordt ingekocht of gemaakt, of stel ze hier in.",
+		"noneReadOnly": "Nog geen kosten. Ze worden ingevuld als het artikel wordt ingekocht of gemaakt.",
 		"perUnit": "voor één {{unit}}",
 		"save": "Opslaan",
 		"saved": "Kosten opgeslagen",
 		"set": "Kosten instellen",
 		"title": "Artikelkosten",
 		"unitCost": "Kosten",
-		"unlockedHint": "De volgende inkoop verandert de kosten.",
-		"updated": "Bijgewerkt op {{date}}"
+		"unlockedHint": "De kosten veranderen mee als het artikel wordt ingekocht of gemaakt.",
+		"updated": "Bijgewerkt op {{date}}",
+		"fromAnyProduction": "Uit een werkorder",
+		"fromProduction": "Uit werkorder {{order}}"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30742,7 +31012,10 @@
 				"sent": "heeft revisie {{revision}} naar {{to}} verstuurd",
 				"takenBack_one": "heeft {{count}} ontvangen regel teruggedraaid",
 				"takenBack_other": "heeft {{count}} ontvangen regels teruggedraaid",
-				"why": "{{said}} ({{reason}})"
+				"why": "{{said}} ({{reason}})",
+				"quoteChanged": "heeft de link naar offerte {{quote}} verwijderd: die kan niet meer worden besteld",
+				"quoteGone": "heeft de link naar de offerte van de leverancier verwijderd: de offerte is verwijderd",
+				"quoteOrderedElsewhere": "heeft de link naar offerte {{quote}} verwijderd: die is inmiddels besteld met {{order}}"
 			},
 			"late": "Te laat sinds {{date}}",
 			"lineForm": {
@@ -31648,7 +31921,8 @@
 				"itemUpdated": "heeft gewijzigd hoe het artikel {{item}} wordt ingekocht",
 				"pricesChanged": "heeft prijzen van {{item}} gewijzigd",
 				"warnApprovalLost": "Door de wijziging is de goedkeuring vervallen.",
-				"warnSimilar": "Een andere leverancier leek hetzelfde."
+				"warnSimilar": "Een andere leverancier leek hetzelfde.",
+				"itemsImported": "heeft artikelen uit een bestand geïmporteerd: {{added}} toegevoegd, {{updated}} gewijzigd"
 			},
 			"import": {
 				"action": "Leveranciers importeren",
@@ -31726,7 +32000,31 @@
 				"searchItem": "Zoeken op nummer of naam",
 				"stillSold": "Wordt nog door deze leverancier verkocht",
 				"supplier": "Leverancier",
-				"title": "Artikelen en prijzen"
+				"title": "Artikelen en prijzen",
+				"import": {
+					"action": "Importeren",
+					"changedPrices_one": "{{count}} prijs gewijzigd",
+					"changedPrices_other": "{{count}} prijzen gewijzigd",
+					"columnsHint": "Alleen de kolom \"item_number\" (artikelnummer) is nodig. Exporteer de artikelen voor een bestand met alle kolommen.",
+					"description": "Wat {{supplier}} aan je verkoopt, met één regel per prijs. Controleer het bestand eerst. Er wordt niets opgeslagen totdat je importeert, en dan worden alle regels opgeslagen of geen.",
+					"differs_one": "{{count}} artikel wijkt af van het bestand en blijft ongewijzigd",
+					"differs_other": "{{count}} artikelen wijken af van het bestand en blijven ongewijzigd",
+					"existing": "Artikelen die al op de lijst staan",
+					"keptPrices_one": "{{count}} opgeslagen prijs staat niet in het bestand. Die blijft.",
+					"keptPrices_other": "{{count}} opgeslagen prijzen staan niet in het bestand. Die blijven.",
+					"newPrices_one": "{{count}} nieuwe prijs",
+					"newPrices_other": "{{count}} nieuwe prijzen",
+					"run_one": "{{count}} artikel importeren",
+					"run_other": "{{count}} artikelen importeren",
+					"skipHint": "Alleen nieuwe artikelen worden toegevoegd. De controle laat zien waar het bestand afwijkt.",
+					"summary": "Artikelen: {{create}} nieuw, {{update}} bij te werken, {{skip}} ongewijzigd",
+					"title": "Artikelen en prijzen importeren",
+					"tooLarge": "Het bestand is groter dan 5 MB. Splits het en importeer de delen.",
+					"unitSize": "Grootte van de verkoopeenheid",
+					"updateHint": "De gegevens en prijzen in het bestand vervangen de opgeslagen waarden. Een lege cel verandert niets, en opgeslagen prijzen die niet in het bestand staan, blijven.",
+					"willChange_one": "{{count}} artikel verandert",
+					"willChange_other": "{{count}} artikelen veranderen"
+				}
 			},
 			"list": {
 				"anyApproval": "Goedgekeurd of niet",
@@ -31835,5 +32133,1943 @@
 			"suppliers": "Leveranciers"
 		},
 		"title": "Inkoop"
+	},
+	"lots": {
+		"fields": {
+			"add": "Toevoegen",
+			"addBatch": "Een partij toevoegen",
+			"addNumbers": "Toe te voegen serienummers",
+			"addSerial": "Een serienummer toevoegen",
+			"anotherBatch": "Over nog een partij verdelen",
+			"automatic_one": "{{count}} krijgt het volgende nummer.",
+			"automatic_other": "{{count}} krijgen de volgende nummers.",
+			"batch": "Partij",
+			"batches": "Partijen",
+			"choose": "Kiezen",
+			"empty": "Hier ligt geen voorraad",
+			"expired": "Verlopen op {{date}}",
+			"expires": "Verloopt op {{date}}",
+			"expiresOn": "Houdbaarheidsdatum",
+			"known": "Deze partij is er al. De voorraad wordt eraan toegevoegd.",
+			"left": "nog {{quantity}}",
+			"loadError": "De partijen of serienummers konden niet worden geladen.",
+			"madeOn": "Gemaakt op",
+			"missing": "nog {{quantity}} te kiezen",
+			"moreDetails": "Meer gegevens",
+			"nextNumber": "Volgend nummer",
+			"no": "Nee",
+			"noMatch": "Geen nummer gevonden",
+			"number": "Partijnummer",
+			"optional": "{{label}} (optioneel)",
+			"overrideReason": "Waarom verlopen voorraad wordt gebruikt",
+			"pickBatch": "Kies een partij",
+			"pickSerial": "Kies een serienummer",
+			"quantityOf": "Aantal van {{number}}",
+			"remove": "{{number}} verwijderen",
+			"removeEmpty": "Deze partij verwijderen",
+			"search": "Zoeken op nummer",
+			"serialPlaceholder": "Typ, plak of scan",
+			"serials": "Serienummers",
+			"suggest": "Kortst houdbaar eerst",
+			"supplierLot": "Partijnummer van de leverancier",
+			"tooMany": "{{quantity}} te veel",
+			"yes": "Ja"
+		},
+		"item": {
+			"asWorkspace": "Zoals overal: {{value}}",
+			"historyChanged": "heeft de regels voor partijen en serienummers gewijzigd",
+			"inStock": "Partijen in voorraad",
+			"inStockSerial": "Serienummers in voorraad",
+			"nearExpiryHint_one": "Leeg: {{count}} dag, zoals overal.",
+			"nearExpiryHint_other": "Leeg: {{count}} dagen, zoals overal.",
+			"numberFormat": "Opbouw van de nummers",
+			"ownNumbers": "Eigen partijnummers voor dit artikel",
+			"ownSerialNumbers": "Eigen serienummers voor dit artikel",
+			"property": {
+				"add": "Een eigenschap toevoegen",
+				"edit": "De eigenschap bewerken",
+				"editNamed": "{{property}} bewerken",
+				"hint": "Bijvoorbeeld een chargenummer of een kwaliteitsklasse. Wordt gevraagd als er voorraad binnenkomt.",
+				"name": "Naam",
+				"namePlaceholder": "Chargenummer",
+				"none": "Niets extra's",
+				"options": "Keuzes, één per regel",
+				"removeNamed": "{{property}} verwijderen",
+				"required": "Verplicht",
+				"requiredLabel": "Verplicht als er voorraad binnenkomt",
+				"title": "Vastgelegd bij elke partij",
+				"titleSerial": "Vastgelegd bij elk serienummer",
+				"type": "Antwoordtype",
+				"typeFixed": "{{property}} heeft al waarden, dus het antwoordtype kan niet meer veranderen. Voeg in plaats daarvan een nieuwe eigenschap toe.",
+				"types": {
+					"boolean": "Ja of nee",
+					"date": "Datum",
+					"number": "Getal",
+					"select": "Een keuze",
+					"text": "Tekst"
+				},
+				"used_one": "{{count}} partij heeft een waarde voor {{property}}. Die wordt niet meer getoond.",
+				"used_other": "{{count}} partijen hebben een waarde voor {{property}}. Die wordt niet meer getoond."
+			},
+			"rules": "Regels voor nieuwe partijen",
+			"rulesSerial": "Regels voor nieuwe serienummers",
+			"shelfLife": {
+				"days": "Aantal dagen houdbaar",
+				"fixed": "Een vast aantal dagen",
+				"hint": "Waar de houdbaarheidsdatum van nieuwe voorraad vandaan komt.",
+				"label": "Houdbaarheid",
+				"none": "Verloopt niet",
+				"onReceipt": "Ingevuld bij ontvangst"
+			},
+			"showAll": "Alles tonen"
+		},
+		"list": {
+			"anyItem": "Elk artikel",
+			"anyStatus": "Elke status",
+			"audit": {
+				"category": "Partijen",
+				"statusChanged": "Heeft de status van een partij gewijzigd"
+			},
+			"clear": "Filters wissen",
+			"emptyDescription": "Laat een artikel per partij of serienummer volgen. De partijen verschijnen hier zodra er voorraad binnenkomt.",
+			"emptyTitle": "Nog geen partijen",
+			"expiredOn": "Verlopen na {{date}}",
+			"expiresOn": "Houdbaar tot en met {{date}}",
+			"item": "Artikel",
+			"kind": {
+				"batch": "Partij",
+				"serial": "Serienummer"
+			},
+			"labels_one": "{{count}} label afdrukken",
+			"labels_other": "{{count}} labels afdrukken",
+			"lookInAll": "In alle partijen zoeken",
+			"more": "Meer tonen",
+			"noMatchDescription": "Probeer een ander nummer of minder filters.",
+			"noMatchInView": "Hier is niets gevonden. Misschien is de partij opgebruikt.",
+			"noMatchTitle": "Geen partijen gevonden",
+			"notice": {
+				"content_one": "{{lotNumber}}. De laatste goede dag is {{day}}.",
+				"content_other": "De eerste is {{lotNumber}}. De laatste goede dag daarvan is {{day}}.",
+				"openLot": "De partij openen",
+				"openLots": "Deze partijen tonen",
+				"title_one": "{{count}} partij verloopt binnenkort",
+				"title_other": "{{count}} partijen verlopen binnenkort",
+				"verb": "Partijen verlopen binnenkort"
+			},
+			"rules": {
+				"expiring": "een partij in voorraad verloopt binnenkort",
+				"held": "een partij wordt geblokkeerd",
+				"recallOpened": "een terugroepactie wordt geopend",
+				"rejected": "een partij wordt afgekeurd"
+			},
+			"search": "Partijen zoeken",
+			"status": {
+				"available": "Beschikbaar",
+				"on_hold": "Geblokkeerd",
+				"rejected": "Afgekeurd"
+			},
+			"statusLabel": "Status",
+			"supplierLot": "Leverancierspartij {{number}}",
+			"view": {
+				"all": "Alle partijen",
+				"expired": "Verlopen",
+				"expiring": "Verloopt binnenkort",
+				"in_stock": "In voorraad",
+				"label": "Tonen",
+				"used_up": "Opgebruikt"
+			},
+			"webhookFamily": {
+				"description": "Nieuwe partijen, blokkades, partijen die binnenkort verlopen en terugroepacties",
+				"label": "Partijen"
+			}
+		},
+		"noAccess": {
+			"description": "Je rol kan geen partijen en serienummers zien. Vraag een werkruimtebeheerder om toegang.",
+			"title": "Geen toegang tot Partijen"
+		},
+		"page": {
+			"accept": {
+				"description": "Kan weer worden gebruikt, tenzij er nog een andere blokkade is.",
+				"submit": "Goedkeuren",
+				"title": "{{number}} alsnog goedkeuren?"
+			},
+			"actions": {
+				"accept": "Alsnog goedkeuren",
+				"edit": "Bewerken",
+				"hold": "Blokkeren",
+				"holdToo": "Nog een blokkade toevoegen",
+				"label": "Een label afdrukken",
+				"merge": "Andere partijen samenvoegen",
+				"recall": "Een terugroepactie openen",
+				"reject": "Afkeuren",
+				"release": "Vrijgeven",
+				"split": "Een deel afsplitsen"
+			},
+			"back": "Terug naar partijen",
+			"details": "Gegevens",
+			"edit": {
+				"expiryReason": "Waarom verandert de datum?",
+				"expiryReasonHint": "Blijft bewaard in de geschiedenis van de partij.",
+				"noValue": "Geen waarde",
+				"submit": "Opslaan",
+				"title": "Partij {{number}} bewerken"
+			},
+			"fields": {
+				"cameFrom": "Afkomstig van",
+				"created": "Aangemaakt",
+				"expiresOn": "Houdbaar tot en met",
+				"item": "Artikel",
+				"manufacturedOn": "Gemaakt op",
+				"notes": "Notities",
+				"number": "Partijnummer",
+				"recalls": "Terugroepacties",
+				"supplierLot": "Leverancierspartij",
+				"supplierName": "Leverancier"
+			},
+			"history": {
+				"accepted": "heeft dit alsnog goedgekeurd",
+				"expiryChanged": "heeft de houdbaarheidsdatum gewijzigd",
+				"held": "heeft dit geblokkeerd",
+				"heldBy": "heeft dit geblokkeerd: {{source}}",
+				"merged": "heeft {{lots}} in deze partij samengevoegd",
+				"mergedInto": "heeft {{quantity}} samengevoegd in {{lot}}",
+				"rejected": "heeft dit afgekeurd",
+				"released": "heeft een blokkade opgeheven",
+				"releasedBy": "heeft de blokkade opgeheven: {{source}}",
+				"split": "heeft {{quantity}} afgesplitst als {{lot}}",
+				"splitFrom": "heeft {{quantity}} van {{lot}} afgesplitst naar deze partij",
+				"why": "{{said}} ({{reason}})",
+				"splitNoQuantity": "heeft {{lot}} afgesplitst",
+				"splitFromNoQuantity": "heeft deze partij van {{lot}} afgesplitst",
+				"mergedIntoNoQuantity": "heeft deze partij samengevoegd in {{lot}}"
+			},
+			"hold": {
+				"description": "Blijft in voorraad, maar niemand kan het gebruiken of verzenden totdat het is vrijgegeven.",
+				"submit": "Blokkeren",
+				"title": "{{number}} blokkeren?"
+			},
+			"holds": {
+				"inspectionDecides": "De inspectie beslist",
+				"sources": {
+					"inspection": "Inspectie",
+					"manual": "Met de hand geblokkeerd",
+					"quality": "Afwijkingsrapport",
+					"recall": "Terugroepactie"
+				},
+				"title": "Geblokkeerd",
+				"untilDecided": "Deze partij is geblokkeerd totdat over het materiaal is beslist."
+			},
+			"merge": {
+				"description": "De voorraad van de gekozen partijen gaat naar deze partij. Hun geschiedenis blijft bewaard.",
+				"detailsDiffer": "De gegevens van de partijen verschillen. Alleen wat bij alle partijen gelijk is, blijft bewaard.",
+				"earliestExpiry": "De partijen verlopen op verschillende dagen. {{lot}} krijgt de vroegste datum, {{date}}.",
+				"none": "Er is geen andere partij van dit artikel om samen te voegen.",
+				"submit_one": "{{count}} partij samenvoegen",
+				"submit_other": "{{count}} partijen samenvoegen",
+				"submitNone": "Samenvoegen",
+				"title": "Samenvoegen in {{number}}"
+			},
+			"movementsEmpty": "Deze partij is nog niet verplaatst.",
+			"no": "Nee",
+			"notFoundDescription": "Misschien bestaat de partij niet meer, of kun je die niet zien.",
+			"notFoundTitle": "Partij niet gevonden",
+			"reason": "Reden",
+			"reject": {
+				"description": "Niemand kan het gebruiken of verzenden. Het blijft in voorraad totdat je het als uitval afboekt of naar de leverancier terugstuurt.",
+				"submit": "Afkeuren",
+				"title": "{{number}} afkeuren?"
+			},
+			"release": {
+				"description": "Kan weer worden gebruikt en verzonden.",
+				"descriptionOthers": "Door een andere blokkade kan het nog steeds niet worden gebruikt.",
+				"note": "Notitie (optioneel)",
+				"submit": "Vrijgeven",
+				"title": "{{number}} vrijgeven?"
+			},
+			"split": {
+				"description": "Een deel krijgt een eigen nummer. Beide houden dezelfde datums en gegevens.",
+				"number": "Nieuw partijnummer (optioneel)",
+				"numberHint": "Laat leeg voor het volgende nummer.",
+				"place": "Waar",
+				"quantity": "Af te splitsen aantal",
+				"submit": "Splitsen",
+				"there": "{{quantity}} aanwezig",
+				"title": "{{number}} splitsen"
+			},
+			"stock": {
+				"none": "Niets meer in voorraad.",
+				"notForUse": "Voorraad hier is niet voor gebruik",
+				"ofWhich": "{{onHand}}, waarvan {{available}} vrij te gebruiken",
+				"scrap": "Uitval of aanpassing",
+				"scrapHere": "Uitval of aanpassing boeken op {{place}}",
+				"title": "Waar het ligt"
+			},
+			"toast": {
+				"accepted": "{{number}} goedgekeurd",
+				"error": "Dat is niet gelukt. Probeer het opnieuw.",
+				"held": "{{number}} is geblokkeerd",
+				"merged": "Samengevoegd in {{number}}",
+				"rejected": "{{number}} afgekeurd",
+				"released": "Blokkade van {{number}} opgeheven",
+				"saved": "Opgeslagen",
+				"split": "Partij {{number}} aangemaakt"
+			},
+			"views": {
+				"files": "Bestanden",
+				"history": "Geschiedenis",
+				"lot": "Partij",
+				"movements": "Bewegingen",
+				"trace": "Traceren"
+			},
+			"yes": "Ja"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "Toevoegen aan de terugroepactie",
+				"close": "Terugroepactie sluiten",
+				"csv": "CSV exporteren",
+				"edit": "Bewerken",
+				"holdAll": "Alle partijen blokkeren",
+				"lookAgain": "Nieuwe partijen zoeken",
+				"reopen": "Heropenen"
+			},
+			"audit": {
+				"closed": "Heeft een terugroepactie gesloten",
+				"opened": "Heeft een terugroepactie geopend"
+			},
+			"close": {
+				"description_one": "Deze terugroepactie blokkeert {{count}} partij. De partij blijft geblokkeerd, tenzij je die hier vrijgeeft.",
+				"description_other": "Deze terugroepactie blokkeert {{count}} partijen. Ze blijven geblokkeerd, tenzij je ze hier vrijgeeft.",
+				"descriptionNone": "Deze terugroepactie blokkeert geen partijen.",
+				"note": "Notitie (optioneel)",
+				"release": "De partijen vrijgeven die deze terugroepactie blokkeert",
+				"submit": "Terugroepactie sluiten",
+				"title": "Terugroepactie {{number}} sluiten?"
+			},
+			"edit": {
+				"title": "Terugroepactie {{number}} bewerken"
+			},
+			"fields": {
+				"closed": "Gesloten",
+				"held": "Geblokkeerd",
+				"inStock": "In voorraad",
+				"lots": "Partijen",
+				"reason": "Reden",
+				"shipped": "Verzonden",
+				"title": "Titel"
+			},
+			"history": {
+				"closed": "heeft de terugroepactie gesloten",
+				"closedReleased": "heeft de terugroepactie gesloten en de partijen vrijgegeven",
+				"lotsAdded_one": "heeft {{count}} partij toegevoegd",
+				"lotsAdded_other": "heeft {{count}} partijen toegevoegd",
+				"lotsHeld_one": "heeft {{count}} partij geblokkeerd",
+				"lotsHeld_other": "heeft {{count}} partijen geblokkeerd",
+				"reopened": "heeft de terugroepactie heropend"
+			},
+			"list": {
+				"anyStatus": "Elke status",
+				"emptyDescription": "Als een partij niet goed blijkt te zijn, vindt een terugroepactie alles wat ervan is gemaakt en wie het heeft ontvangen.",
+				"emptyTitle": "Geen terugroepacties",
+				"held_one": "{{count}} geblokkeerd",
+				"held_other": "{{count}} geblokkeerd",
+				"noMatchDescription": "Probeer een ander woord of een andere status.",
+				"noMatchTitle": "Geen terugroepacties gevonden",
+				"search": "Terugroepacties zoeken",
+				"status": "Status"
+			},
+			"open": {
+				"action": "Een terugroepactie openen",
+				"description": "Vindt alles wat van deze partijen is gemaakt. Er wordt geen voorraad verplaatst.",
+				"findLot": "Zoek een partij op nummer of artikel",
+				"hold": "Alle gevonden partijen blokkeren",
+				"lots": "Verdachte partijen",
+				"noLotFound": "Geen partij gevonden",
+				"noTask": "Geen taak",
+				"project": "Vervolgtaak aanmaken in",
+				"reasonPlaceholder": "Wat is er mis mee?",
+				"removeLot": "{{number}} verwijderen",
+				"submit": "Terugroepactie openen",
+				"title": "Een terugroepactie openen"
+			},
+			"page": {
+				"back": "Terug naar terugroepacties",
+				"made": "Hiervan gemaakt",
+				"madeNone": "Er is niets met een partijnummer van gemaakt.",
+				"newLots_one": "Sindsdien is hiervan {{count}} partij gemaakt. Die zit nog niet in de terugroepactie.",
+				"newLots_other": "Sindsdien zijn hiervan {{count}} partijen gemaakt. Die zitten nog niet in de terugroepactie.",
+				"nobody": "Geen van deze partijen is verzonden.",
+				"notFoundDescription": "Misschien bestaat de terugroepactie niet meer, of kun je die niet zien.",
+				"notFoundTitle": "Terugroepactie niet gevonden",
+				"notTracked": "geen partijnummers, dus het spoor eindigt hier",
+				"openedBy": "Geopend door {{name}} op {{date}}",
+				"orders": "Werkorders die ze hebben gebruikt",
+				"partners": "Ontvangen door",
+				"someone": "iemand",
+				"suspects": "Verdachte partijen"
+			},
+			"reach": {
+				"inStock_one": "{{count}} nog in voorraad",
+				"inStock_other": "{{count}} nog in voorraad",
+				"lots_one": "{{count}} partij",
+				"lots_other": "{{count}} partijen",
+				"others_one": "nog {{count}}",
+				"others_other": "nog {{count}}",
+				"receivedBy": "Ontvangen door {{names}}",
+				"shipped_one": "{{count}} verzonden",
+				"shipped_other": "{{count}} verzonden"
+			},
+			"status": {
+				"closed": "Gesloten",
+				"open": "Open"
+			},
+			"toast": {
+				"added_one": "{{count}} partij toegevoegd",
+				"added_other": "{{count}} partijen toegevoegd",
+				"closed": "Terugroepactie {{number}} gesloten",
+				"held_one": "{{count}} partij geblokkeerd",
+				"held_other": "{{count}} partijen geblokkeerd",
+				"nothingNew": "Er is niets nieuws van deze partijen gemaakt",
+				"opened": "Terugroepactie {{number}} geopend",
+				"reopened": "Terugroepactie {{number}} heropend"
+			},
+			"views": {
+				"recall": "Terugroepactie",
+				"received": "Wie het heeft ontvangen"
+			}
+		},
+		"settings": {
+			"auditAction": "Heeft de partij-instellingen gewijzigd",
+			"days": "dagen",
+			"daysInvalid": "Voer een heel aantal dagen in van {{min}} tot {{max}}.",
+			"expired": {
+				"block": "Kan niet worden gebruikt of verzonden",
+				"hint": "Verlopen voorraad kan altijd worden verplaatst en geteld.",
+				"label": "Als voorraad is verlopen",
+				"reason": "Alleen met een reden",
+				"warn": "Eerst waarschuwen"
+			},
+			"failed": "Dat is niet opgeslagen. Probeer het opnieuw.",
+			"loading": "De partij-instellingen laden",
+			"nearExpiry": {
+				"hint": "Hoelang vóór de houdbaarheidsdatum.",
+				"label": "Tonen als binnenkort verlopen"
+			},
+			"numbersDescription": "Nieuwe partijen en serienummers krijgen het volgende nummer als er geen is ingevuld. Een artikel kan eigen nummers hebben.",
+			"numbersTitle": "Nummers",
+			"openingHint": "Zet de partijnummers en houdbaarheidsdatums in het bestand met de beginvoorraad.",
+			"openingLabel": "Voorraad die er al is",
+			"openItems": "Artikelen openen",
+			"openStock": "Voorraad openen",
+			"recallProject": {
+				"hidden": "Er is een project ingesteld dat je niet kunt zien.",
+				"hint": "Een terugroepactie opent hier een taak.",
+				"label": "Project voor terugroepacties",
+				"none": "Geen project"
+			},
+			"rulesDescription": "Een artikel kan eigen regels hebben, op het tabblad Voorraad.",
+			"rulesTitle": "Houdbaarheid en terugroepacties",
+			"saved": "Opgeslagen",
+			"startTitle": "Aan de slag",
+			"trackHint": "Zet Tracering op partij of serienummer bij een artikel of categorie, voordat de voorraad binnenkomt.",
+			"trackLabel": "Kies wat je wilt volgen"
+		},
+		"tabs": {
+			"lots": "Partijen",
+			"recalls": "Terugroepacties",
+			"settings": "Instellingen"
+		},
+		"title": "Partijen",
+		"trace": {
+			"documentsCut": "Er zijn er meer. Alleen de eerste worden getoond.",
+			"down": "Verwerkt in",
+			"downEmpty": "Niet verwerkt in een andere partij.",
+			"endsHere": "maakte {{item}}, een artikel zonder partijnummers. Daar eindigt het spoor.",
+			"inProgress": "heeft hier iets van gebruikt. Van die order ligt nog niets op voorraad.",
+			"hiddenOrder": "Een werkorder die je niet kunt zien",
+			"inStock": "{{quantity}} in voorraad",
+			"noPartner": "Geen naam opgegeven",
+			"receipts": "Binnengekomen",
+			"shipments": "Verzonden",
+			"step_one": "{{count}} stap verder",
+			"step_other": "{{count}} stappen verder",
+			"stoppedDepth": "Het spoor is erg lang. Alleen de eerste stappen worden getoond.",
+			"stoppedSize": "Het spoor is erg lang. Alleen de eerste partijen worden getoond.",
+			"up": "Gemaakt van",
+			"upEmpty": "Er is niets met een partijnummer in verwerkt.",
+			"via": {
+				"consumed": "Verwerkt",
+				"merge": "Samengevoegd",
+				"split": "Afgesplitst"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "Werkelijk",
+			"add": "Kosten toevoegen",
+			"addDescription": "Telt alleen mee voor deze order. Gebruik een minteken voor geld dat je terugkrijgt.",
+			"added": "Kosten toegevoegd",
+			"addError": "De kosten konden niet worden toegevoegd.",
+			"addTitle": "Kosten toevoegen",
+			"amount": "Bedrag",
+			"amountError": "Voer een bedrag in dat niet nul is, met maximaal 4 decimalen.",
+			"cancel": "Annuleren",
+			"cost": "Kosten",
+			"costingOff": "Tijd op deze order krijgt geen kosten zolang de module Kostenbeheer uit staat.",
+			"date": "Datum",
+			"dateHint": "Leeg betekent vandaag.",
+			"difference": "Verschil",
+			"estimate": "Voorcalculatie",
+			"history": {
+				"added": "heeft kosten toegevoegd",
+				"removed": "heeft kosten teruggedraaid"
+			},
+			"incomplete": "De voorcalculatie is te laag: bij het vrijgeven van de order ontbrak een tarief of de kosten van een artikel.",
+			"inCurrency": "Alle bedragen zijn in {{currency}}.",
+			"inProgress": "Nog in deze order",
+			"kinds": {
+				"labour": "Arbeid",
+				"machine": "Machine",
+				"material": "Materiaal",
+				"other": "Overige kosten",
+				"overhead": "Indirecte kosten"
+			},
+			"machineRan": "Machine {{value}}",
+			"manual": "Met de hand toegevoegd",
+			"manualNone": "Voeg kosten toe die de order niet zelf kan kennen, zoals een uitbesteding.",
+			"materials": "Per materiaal",
+			"noCost": "Nog geen kosten",
+			"noEstimate": "De voorcalculatie wordt gemaakt als de order wordt vrijgegeven.",
+			"none": "—",
+			"note": "Waarvoor",
+			"notePlaceholder": "Galvaniseren door een leverancier",
+			"noWork": "Nog geen tijd",
+			"ofEstimate": "van {{amount}}",
+			"operations": "Per bewerking",
+			"otherCurrency": "Tijd op deze order krijgt geen kosten. De tarieven zijn in {{rates}}, deze order is in {{currency}}, en er wordt niets omgerekend.",
+			"partUnpriced": "{{value}} heeft nog geen kosten",
+			"perPiece": "Kosten per goed stuk",
+			"planned": "Gepland {{value}}",
+			"price": "De ontbrekende kosten toevoegen",
+			"priced": "Ontbrekende kosten toegevoegd",
+			"priceError": "De ontbrekende kosten konden niet worden toegevoegd.",
+			"projectNote": "Uren worden gewaardeerd met de tarieven van de werkplek. De projectkosten waarderen dezelfde uren met het tarief van elke persoon, dus tel die twee nooit bij elkaar op.",
+			"remove": "{{note}} terugdraaien",
+			"removeConfirm": "Terugdraaien",
+			"removed": "Kosten teruggedraaid",
+			"removeDescription": "{{note}} telt niet meer mee voor deze order.",
+			"removeError": "De kosten konden niet worden teruggedraaid.",
+			"removeTitle": "Deze kosten terugdraaien?",
+			"save": "Kosten toevoegen",
+			"stillUnpriced": "Er ontbreken nog kosten. Stel eerst het tarief of de artikelkosten in.",
+			"title": "Kosten",
+			"toStock": "Naar voorraad geboekt",
+			"total": "Totaal",
+			"totalSoFar": "Totaal tot nu toe",
+			"unpricedItems_one": "{{items}} is gebruikt en heeft nog geen kosten.",
+			"unpricedItems_other": "{{items}} zijn gebruikt en hebben nog geen kosten.",
+			"unpricedTime": "{{time}} werk heeft nog geen kosten.",
+			"used": "Gebruikt {{value}}",
+			"variance": "Verschil bij sluiten",
+			"worked": "Gewerkt {{value}}",
+			"writtenOff": "Afgeboekt"
+		},
+		"dashboard": {
+			"allLate": "Alle te late orders tonen",
+			"charged": "Kosten geboekt in deze periode",
+			"chargedByKind": "Kosten per soort",
+			"chargedNote": "Wat er in deze periode op werkorders is geboekt.",
+			"costs": "Kosten",
+			"currency": "Valuta",
+			"days": "Afgelopen {{days}} dagen",
+			"done": "{{done}} van {{quantity}} klaar",
+			"draft": "Concepten",
+			"dueSoon": "Gepland binnen 7 dagen",
+			"emptyDescription": "Geef een werkorder vrij en meld stuks. De cijfers verschijnen dan hier.",
+			"emptyTitle": "Nog niets te tonen",
+			"export": "CSV exporteren",
+			"exportCut": "Het bestand is afgekapt op 5.000 regels.",
+			"exportError": "De lijst kon niet worden geëxporteerd.",
+			"finished": "Voltooide orders",
+			"finishedLate": "Te laat",
+			"finishedNote": "Geteld op de dag waarop ze zijn voltooid.",
+			"finishedTotal": "Totaal",
+			"hours": "Uren per werkplek",
+			"hoursNote": "Tijd die is afgesloten. Lopende timers tellen niet mee.",
+			"hoursValue": "{{hours}} u",
+			"inProgress": "Onderhanden werk",
+			"inProgressDetail_one": "in {{count}} open order",
+			"inProgressDetail_other": "in {{count}} open orders",
+			"late": "Te laat",
+			"lateTitle": "Te late orders",
+			"loading": "Dashboard laden",
+			"machines": "Machines",
+			"more": "Meer tonen",
+			"noCosts": "Geen kosten in deze periode.",
+			"noFinished": "Er is in deze periode geen order voltooid.",
+			"noHours": "Er is in deze periode geen tijd geboekt.",
+			"noOutput": "Er zijn in deze periode geen goede stuks gemeld.",
+			"noReason": "Geen reden",
+			"noScrap": "Er is in deze periode geen uitval gemeld.",
+			"nothingLate": "Er is geen order te laat.",
+			"noWorkCenter": "Geen werkplek",
+			"onTime": "Op tijd",
+			"open": "Open orders",
+			"output": "Goede stuks",
+			"outputNote": "Stuks die klaar zijn met de laatste bewerking, in {{unit}}.",
+			"people": "Mensen",
+			"period": "Periode",
+			"production": "Productie",
+			"running": "In uitvoering",
+			"scrap": "Uitval per reden",
+			"scrapNote": "Alle bewerkingen, in {{unit}}.",
+			"toClose": "Klaar om te sluiten",
+			"topOnly": "De {{top}} grootste worden getoond.",
+			"toStock": "Naar voorraad geboekt",
+			"unit": "Eenheid",
+			"variance": "Verschil",
+			"weekOf": "Week van {{date}}",
+			"wip": "Onderhanden werk",
+			"wipEmpty": "Er staan geen kosten op open orders.",
+			"wipMaterial": "Materiaal {{amount}}",
+			"wipNote": "Wat op open orders is geboekt en nog niet naar de voorraad is gegaan.",
+			"wipOther": "Overig {{amount}}",
+			"wipStock": "{{amount}} naar voorraad geboekt",
+			"wipTime": "Tijd {{amount}}",
+			"writtenOff": "Afgeboekt"
+		},
+		"floor": {
+			"close": "Sluiten",
+			"details": {
+				"after": "Komt na",
+				"allTime": "Tijd van iedereen",
+				"assignee": "Toegewezen aan",
+				"before": "Komt vóór",
+				"customer": "Klant",
+				"due": "Einddatum",
+				"item": "Artikel",
+				"machineTime": "Machinetijd",
+				"myTime": "Mijn tijd",
+				"notes": "Notities voor de werkvloer",
+				"order": "Werkorder",
+				"orderQuantity": "Orderaantal",
+				"planned": "Geplande tijd"
+			},
+			"due": "Gepland voor {{date}}",
+			"failed": "Dat is niet gelukt. Probeer het opnieuw.",
+			"files": {
+				"item": "Artikel",
+				"operation": "Deze bewerking",
+				"order": "Werkorder"
+			},
+			"finish": {
+				"anyway": "Toch afronden",
+				"by": "Afgerond door {{name}}",
+				"done": "Afgerond.",
+				"doneNext": "Afgerond. Volgende: {{next}}",
+				"missing": "Nog niet helemaal klaar",
+				"orderDone": "Afgerond. Dat was de laatste bewerking van de order.",
+				"over": "Deze bewerking is voorbij.",
+				"overrideReason": "Waarom toch afronden?",
+				"reopen": "Heropenen",
+				"reportFirst": "De stuks melden",
+				"reportRest": "{{quantity}} goed melden en afronden",
+				"short": "Met minder afronden",
+				"shortReason": "Waarom wordt er met minder afgerond?",
+				"title": "Afronden"
+			},
+			"gone": {
+				"description": "De bewerking is verwijderd, of je kunt de order niet zien.",
+				"title": "Deze bewerking is er niet"
+			},
+			"inspection": {
+				"again": "Opnieuw inspecteren",
+				"continue": "Doorgaan",
+				"error": "De inspectie kon niet worden gestart. Probeer het opnieuw.",
+				"failed": "Afgekeurd",
+				"open": "Open",
+				"passed": "Goedgekeurd",
+				"start": "De inspectie starten",
+				"view": "Bekijken"
+			},
+			"late": "Te laat sinds {{date}}",
+			"mine": {
+				"assigned": "Aan jou toegewezen",
+				"nothing": "Er is niets aan jou toegewezen. Pak werk van je werkplek, of scan een begeleidingskaart.",
+				"recent": "Laatst aan gewerkt",
+				"running": "Nu bezig",
+				"toStation": "De wachtrij van de werkplek openen"
+			},
+			"problem": {
+				"machine": "Een machineprobleem melden",
+				"quality": "Een kwaliteitsprobleem melden",
+				"title": "Is er iets mis?"
+			},
+			"problems": {
+				"alreadyReceived": "Daarvan is {{received}} al in voorraad.",
+				"assigneeNoAccess": "Deze persoon kan de order niet zien.",
+				"cancelled": "Deze bewerking is geannuleerd.",
+				"down": "{{workCenter}} staat stil.",
+				"finished": "Deze bewerking is al afgerond.",
+				"inspectionFailed": "De inspectie {{name}} is afgekeurd.",
+				"inspectionOpen": "De inspectie {{name}} is nog niet afgetekend.",
+				"instructionOpen": "De werkinstructie is nog niet afgerond.",
+				"machineBusy": "De machine is bezig met {{operation}} van {{number}}.",
+				"machineBusyElsewhere": "De machine is bezig met een andere bewerking.",
+				"maintained": "Aan {{workCenter}} wordt nu onderhoud gedaan.",
+				"nothingReported": "Er is nog niets gemeld.",
+				"notReleased": "{{number}} is nog niet vrijgegeven.",
+				"noWorkCenter": "Deze bewerking heeft geen werkplek, dus er is geen machine om tijd voor bij te houden.",
+				"onHold": "Geblokkeerd: {{numbers}}.",
+				"orderFinished": "{{number}} is voltooid.",
+				"orderPaused": "{{number}} is gepauzeerd. Hervat eerst de order.",
+				"processElsewhere": "{{workCenter}} voert dit proces niet uit.",
+				"reasonRequired": "Geef aan waarom: kies een reden of schrijf een notitie.",
+				"short": "{{short}} minder dan {{target}}.",
+				"shortReason": "Geef aan waarom er met minder wordt afgerond.",
+				"stepsFailed": "Afgekeurde stappen: {{steps}}.",
+				"stepsOpen": "Stappen die nog open zijn: {{steps}}.",
+				"timersRunning": "Er is iemand mee bezig. Pauzeer het werk voordat je de bewerking verplaatst.",
+				"tooMany": "Daarmee komt het aantal goede stuks op {{good}}. Gepland: {{target}}.",
+				"unitQuantity": "Een serienummer is één stuk. Meld ze één voor één.",
+				"unitReported": "{{number}} is hier al goed gemeld.",
+				"unitRequired": "Kies het serienummer waar de melding over gaat.",
+				"unitScrapped": "{{number}} is uitval.",
+				"unitUnknown": "Dat serienummer hoort niet bij deze order.",
+				"waiting": "Deze komen eerst en zijn nog niet klaar: {{operations}}."
+			},
+			"progressSpoken": "{{good}} van {{target}} goed",
+			"readOnly": "Je kunt dit werk bekijken. Je rol kan er niets op melden.",
+			"refusedHere_one": "{{count}} wijziging van dit apparaat is geweigerd. Open de offline wijzigingen om dit op te lossen.",
+			"refusedHere_other": "{{count}} wijzigingen van dit apparaat zijn geweigerd. Open de offline wijzigingen om dit op te lossen.",
+			"report": {
+				"all": "Alle {{quantity}}",
+				"done": "{{what}}: {{quantity}} gemeld.",
+				"good": "Goed",
+				"howMany": "Hoeveel?",
+				"note": "Notitie (optioneel)",
+				"notHere": "{{code}} is geen serienummer van deze order.",
+				"reason": "Waarom?",
+				"rework": "Herbewerking",
+				"scanUnit": "Een serienummer scannen",
+				"scrap": "Uitval",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "Welke?",
+				"why": "Wat is er gebeurd?"
+			},
+			"reports": {
+				"correction": "Correctie",
+				"empty": "Er is nog niets gemeld.",
+				"takeBack": "Terugdraaien",
+				"takenBack": "Teruggedraaid",
+				"takenBackDone": "De melding is teruggedraaid."
+			},
+			"reworkOperation": "Herbewerking",
+			"savedOnDevice": "Opgeslagen op dit apparaat. Het wordt verstuurd zodra je weer online bent.",
+			"scan": {
+				"failed": "De code kon niet worden opgezocht. Probeer het opnieuw.",
+				"label": "Scan een begeleidingskaart of serienummer",
+				"none": "Hier heeft niets de code {{code}}.",
+				"which": "Welke?"
+			},
+			"setup": {
+				"settings": "Instellingen",
+				"tools": "Gereedschappen"
+			},
+			"shift": {
+				"end": "Mijn dienst beëindigen",
+				"ended_one": "Dienst beëindigd. {{count}} timer gestopt.",
+				"ended_other": "Dienst beëindigd. {{count}} timers gestopt.",
+				"today": "Vandaag: {{time}}"
+			},
+			"someone": "Iemand",
+			"start": {
+				"labour": "Werk starten",
+				"machine": "Machine starten",
+				"pause": "{{what}} pauzeren",
+				"setup": "Instellen starten"
+			},
+			"station": {
+				"change": "Werkplek wijzigen",
+				"choose": "Waar staat dit apparaat?",
+				"down": "Stilstand",
+				"empty": "Hier staat niets in de wachtrij.",
+				"later": "Wacht op eerder werk",
+				"maintained": "In onderhoud",
+				"next": "Volgende",
+				"none": "Er zijn nog geen werkplekken. Voeg ze toe in Onderhoud.",
+				"now": "Nu",
+				"open_one": "{{count}} open",
+				"open_other": "{{count}} open",
+				"remembered": "Dit wordt hier onthouden, zodat de wachtrij de volgende keer meteen opent."
+			},
+			"steps": {
+				"allUnits": "Allemaal",
+				"atLeast": "Minstens {{min}}",
+				"atMost": "Hoogstens {{max}}",
+				"between": "Tussen {{min}} en {{max}}",
+				"fail": "Afgekeurd",
+				"failed": "Afgekeurd",
+				"pass": "Goedgekeurd",
+				"photoAdded": "Foto toegevoegd",
+				"required": "Verplicht",
+				"save": "Opslaan",
+				"takePhoto": "Een foto maken",
+				"unit": "Serienummer"
+			},
+			"tabs": {
+				"details": "Gegevens",
+				"files": "Bestanden",
+				"instruction": "Instructie",
+				"label": "Bewerking",
+				"material": "Materiaal",
+				"notes": "Notities",
+				"reports": "Meldingen",
+				"steps": "Stappen"
+			},
+			"timers": {
+				"labour": "Werk",
+				"machine": "Machine",
+				"setup": "Instellen"
+			},
+			"unit": {
+				"back": "Terug naar de werkvloer",
+				"goneDescription": "Dit exemplaar hoort niet bij een werkorder, of je kunt die order niet zien.",
+				"goneTitle": "Dit exemplaar is er niet",
+				"history": "Wat er is gedaan",
+				"next": "Volgende: {{operation}}",
+				"noHistory": "Er is nog niets voor gemeld.",
+				"parts": "Onderdelen erin",
+				"pieces": "Stuks",
+				"position": "{{position}} van {{count}}",
+				"route": "Route",
+				"scrapped": "Uitval",
+				"title": "Exemplaar"
+			},
+			"unreachable": "De server is niet bereikbaar. Er is niets opgeslagen.",
+			"views": {
+				"label": "Werkvloer",
+				"mine": "Mijn werk",
+				"station": "Werkplek"
+			},
+			"waitingHere_one": "{{count}} wijziging wacht op dit apparaat totdat je weer online bent.",
+			"waitingHere_other": "{{count}} wijzigingen wachten op dit apparaat totdat je weer online bent.",
+			"you": "Jij"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "Archiveren",
+				"archived": "Gearchiveerd",
+				"delete": "Verwijderen",
+				"deleteDraft": "Concept verwijderen",
+				"duplicate": "Dupliceren",
+				"duplicated": "Gekopieerd als {{number}}",
+				"edit": "Gegevens bewerken",
+				"failed": "Dat is niet gelukt. Probeer het opnieuw.",
+				"newVersion": "Nieuwe versie",
+				"print": "Afdrukken (PDF)",
+				"printDraft": "Concept afdrukken (PDF)",
+				"publish": "Publiceren",
+				"published": "Versie {{version}} is in gebruik",
+				"restore": "Herstellen",
+				"restored": "Hersteld",
+				"versionMade": "Versie {{version}} gestart"
+			},
+			"archiveDialog": {
+				"confirm": "Archiveren",
+				"description": "Niemand kan de instructie nog starten, en die houdt geen taken en bewerkingen meer tegen. Je kunt de instructie later herstellen.",
+				"title": "{{name}} archiveren?"
+			},
+			"audit": {
+				"archived": "Heeft een werkinstructie gearchiveerd",
+				"category": "Werkinstructies",
+				"created": "Heeft een werkinstructie aangemaakt",
+				"deleted": "Heeft een werkinstructie verwijderd",
+				"published": "Heeft een werkinstructie gepubliceerd",
+				"restored": "Heeft een werkinstructie hersteld",
+				"runOverridden": "Heeft een werkinstructie met open stappen afgerond",
+				"target": "Werkinstructie"
+			},
+			"back": "Terug naar instructies",
+			"checks": {
+				"atLeast": "Minstens {{min}}",
+				"atMost": "Hoogstens {{max}}",
+				"list": "Kiezen uit een lijst",
+				"number": "Getal",
+				"pass_fail": "Goedgekeurd of afgekeurd",
+				"photo": "Foto",
+				"range": "{{min}} tot {{max}}",
+				"text": "Tekst"
+			},
+			"chooseVersion": "Versie",
+			"clearFilters": "Filters wissen",
+			"deleteDescription": "De instructie is nooit gepubliceerd. De stappen en bestanden worden mee verwijderd.",
+			"deleteDraftConfirm": "Concept verwijderen",
+			"deleteDraftDescription": "De stappen in dit concept gaan verloren. Gepubliceerde versies blijven.",
+			"deleteDraftTitle": "Concept v{{version}} verwijderen?",
+			"download": {
+				"draft": "Concept afdrukken (PDF)",
+				"instruction": "Afdrukken (PDF)"
+			},
+			"draftVersion": "Concept v{{version}}",
+			"emptyDescription": "Beschrijf stap voor stap hoe een klus wordt gedaan, met foto's, video en controles.",
+			"emptyTitle": "Nog geen werkinstructies",
+			"fields": {
+				"answer": "Antwoord",
+				"check": "Controle",
+				"max": "Hoogste",
+				"min": "Laagste",
+				"options": "Keuzes",
+				"publishedAt": "Gepubliceerd",
+				"version": "Versie"
+			},
+			"fileLibrary": {
+				"instruction": "Werkinstructie",
+				"run": "Uitvoering van werkinstructie"
+			},
+			"filterStatus": "Status",
+			"form": {
+				"cancel": "Annuleren",
+				"create": "Aanmaken",
+				"createTitle": "Nieuwe werkinstructie",
+				"description": "Hierna komen de stappen. Mensen zien de instructie zodra je die publiceert.",
+				"editTitle": "Gegevens bewerken",
+				"item": "Artikel",
+				"itemEmpty": "Geen artikelen gevonden.",
+				"itemHint": "Optioneel. De instructie staat dan ook op de pagina van het artikel.",
+				"itemNone": "Geen artikel",
+				"itemPlaceholder": "Kies een artikel",
+				"itemSearch": "Artikelen zoeken",
+				"name": "Naam",
+				"save": "Opslaan",
+				"saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+				"summary": "Korte beschrijving"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "heeft {{instruction}} bij {{operation}} afgerond met open stappen: {{reason}}",
+				"finishedOnOrder": "heeft {{instruction}} bij {{operation}} afgerond"
+			},
+			"historyActions": {
+				"archived": "heeft dit gearchiveerd",
+				"published": "heeft versie {{version}} in gebruik genomen",
+				"restored": "heeft dit hersteld",
+				"versionCreated": "is met versie {{version}} begonnen",
+				"versionDeleted": "heeft conceptversie {{version}} verwijderd"
+			},
+			"item": {
+				"title": "Werkinstructies"
+			},
+			"missingDescription": "De instructie is verwijderd, of je kunt die niet zien.",
+			"missingTitle": "Instructie niet gevonden",
+			"more": "Meer tonen",
+			"new": "Nieuwe instructie",
+			"noMatchDescription": "Probeer andere woorden of wis de filters.",
+			"noMatchTitle": "Geen instructies gevonden",
+			"operation": {
+				"again": "Opnieuw volgen",
+				"doneBy": "Afgerond door {{name}}, {{date}}",
+				"inProgress": "Bezig, gestart door {{name}}",
+				"notPublished": "De gekozen instructie is nu niet in gebruik.",
+				"open": "Instructies openen",
+				"optional": "Optioneel.",
+				"required": "Rond dit af voordat je de bewerking afrondt.",
+				"resume": "Doorgaan",
+				"startFailed": "De instructie kon niet worden geopend.",
+				"title": "Werkinstructie",
+				"view": "De antwoorden bekijken"
+			},
+			"pdf": {
+				"draft": "CONCEPT",
+				"step": "{{number}}. {{title}}",
+				"title": "Werkinstructie"
+			},
+			"picker": {
+				"empty": "Geen gepubliceerde instructies gevonden.",
+				"none": "Geen instructie",
+				"placeholder": "Kies een instructie",
+				"search": "Instructies zoeken"
+			},
+			"player": {
+				"addNote": "Een notitie toevoegen",
+				"answered": "Beantwoord door {{name}}",
+				"back": "Terug",
+				"close": "Sluiten",
+				"confirmed": "Bevestigd",
+				"discard": "Deze uitvoering verwerpen",
+				"discardConfirm": "Verwerpen",
+				"discardDescription": "De antwoorden en foto's tot nu toe worden verwijderd.",
+				"discarded": "Uitvoering verworpen",
+				"discardTitle": "Deze uitvoering verwerpen?",
+				"done": "Klaar, volgende",
+				"fail": "Afgekeurd",
+				"finish": "Afronden",
+				"finished": "Instructie afgerond",
+				"finishFailed": "Afronden is niet gelukt. Probeer het opnieuw.",
+				"media": "Afbeelding {{number}} van {{count}}",
+				"missingDescription": "De uitvoering is verwijderd, of je kunt die niet zien.",
+				"missingTitle": "Uitvoering niet gevonden",
+				"newerVersion": "Versie {{version}} is gepubliceerd nadat deze uitvoering was gestart. Deze uitvoering blijft op versie {{current}}.",
+				"next": "Volgende",
+				"nextMedia": "Volgende afbeelding",
+				"noSteps": "Deze instructie heeft geen stappen.",
+				"notAnswered": "Niet beantwoord",
+				"note": "Notitie",
+				"openSteps_one": "{{count}} verplichte stap staat nog open.",
+				"openSteps_other": "{{count}} verplichte stappen staan nog open.",
+				"outside": "Buiten de grenzen",
+				"override": "Met open stappen afronden",
+				"overrideConfirm": "Toch afronden",
+				"overrideDescription": "Je naam en de reden worden bij deze uitvoering opgeslagen.",
+				"overrideReason": "Reden",
+				"overrideTitle": "Met open stappen afronden?",
+				"overview": "Alle stappen",
+				"pass": "Goedgekeurd",
+				"photoFailed": "De foto kon niet worden opgeslagen. Probeer het opnieuw.",
+				"photoOf": "Foto bij {{title}}",
+				"previousMedia": "Vorige afbeelding",
+				"readOnly": "Je kunt deze uitvoering bekijken, maar niet wijzigen.",
+				"readyText": "Elke verplichte stap is gedaan.",
+				"replacePhoto": "Een andere foto maken",
+				"required": "Antwoord nodig",
+				"requiredConfirm": "Bevestiging nodig",
+				"review": "Nakijken",
+				"reviewTitle": "De instructie afronden",
+				"save": "Opslaan",
+				"saveFailed": "Het antwoord is niet opgeslagen. Probeer het opnieuw.",
+				"saveNote": "Notitie opslaan",
+				"step": "Stap {{number}} van {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "Een foto maken",
+				"title": "Werkinstructie",
+				"typeNumber": "Typ een getal."
+			},
+			"properties": {
+				"created": "Aangemaakt",
+				"createdBy": "Aangemaakt door",
+				"draft": "Concept",
+				"inUse": "In gebruik",
+				"item": "Artikel",
+				"none": "Geen",
+				"title": "Eigenschappen",
+				"updated": "Gewijzigd"
+			},
+			"publishDialog": {
+				"confirm": "Publiceren",
+				"description": "Nieuw werk begint met deze versie. Werk dat al is gestart, houdt de versie die het heeft.",
+				"note": "Wat er is gewijzigd",
+				"noteHint": "Optioneel. Mensen zien dit in de lijst met versies.",
+				"title": "Versie {{version}} publiceren?"
+			},
+			"run": {
+				"finished": "Afgerond",
+				"lot": "Partij of serienummer",
+				"openOperation": "De bewerking openen",
+				"openTask": "De taak openen",
+				"operation": "Bewerking",
+				"overrideReason": "Reden voor eerder afronden",
+				"resultTitle": "Antwoorden",
+				"started": "Gestart",
+				"task": "Taak"
+			},
+			"runs": {
+				"empty": "Nog niemand heeft deze instructie gevolgd.",
+				"finished": "Afgerond",
+				"more": "Alleen de nieuwste uitvoeringen worden getoond.",
+				"open": "Bezig",
+				"overridden": "Afgerond met open stappen",
+				"title": "Uitvoeringen",
+				"version": "Versie {{version}}"
+			},
+			"search": "Instructies zoeken",
+			"status": {
+				"archived": "Gearchiveerd",
+				"draft": "Concept",
+				"published": "In gebruik",
+				"replaced": "Vervangen"
+			},
+			"statusAll": "In gebruik en concepten",
+			"stepCount_one": "{{count}} stap",
+			"stepCount_other": "{{count}} stappen",
+			"stepDialog": {
+				"addMedia": "Bestanden toevoegen",
+				"addTitle": "Een stap toevoegen",
+				"caption": "Bijschrift voor {{name}}",
+				"captionPlaceholder": "Bijschrift",
+				"check": "Controle",
+				"checkLabel": "Vraag",
+				"checkLabelPlaceholder": "Zit de kabel vast?",
+				"checkNone": "Geen controle",
+				"chooseMedia": "Kiezen uit deze instructie",
+				"content": "Wat te doen",
+				"contentPlaceholder": "Schrijf op wat er moet gebeuren. Typ / voor lijsten en meer.",
+				"description": "Vertel één ding per stap. Beelden helpen meer dan woorden.",
+				"editTitle": "Stap bewerken",
+				"max": "Hoogste waarde",
+				"media": "Foto's, video's en bestanden",
+				"min": "Laagste waarde",
+				"moveEarlier": "{{name}} naar voren verplaatsen",
+				"options": "Keuzes",
+				"optionsHint": "Eén keuze per regel, minstens twee.",
+				"removeMedia": "{{name}} verwijderen",
+				"required": "Verplicht vóór het afronden",
+				"requiredHint": "Zonder controle bevestigt de persoon dat de stap is gedaan.",
+				"save": "Stap opslaan",
+				"saveAndAdd": "Opslaan en nog een toevoegen",
+				"title": "Titel",
+				"unit": "Eenheid",
+				"video": "Videolink",
+				"videoHint": "Een link van YouTube, Vimeo, Loom of Dailymotion speelt af in de stap. Andere links openen in een nieuw tabblad.",
+				"videoInvalid": "Typ een volledig adres dat begint met https://"
+			},
+			"steps": {
+				"actionsFor": "Acties voor {{title}}",
+				"add": "Stap toevoegen",
+				"archivedNotice": "Deze instructie is gearchiveerd. Nieuw werk kan deze niet gebruiken. Orders die eerder zijn vrijgegeven, houden de instructie.",
+				"downAction": "Omlaag verplaatsen",
+				"edit": "{{title}} bewerken",
+				"empty": "Nog geen stappen.",
+				"emptyEdit": "Nog geen stappen. Voeg de eerste toe.",
+				"limit": "Meer stappen kan een instructie niet hebben.",
+				"notPublished": "Dit is het concept. Mensen volgen nog versie {{version}}.",
+				"notPublishedYet": "Dit is een concept. Publiceer het zodat mensen het kunnen volgen.",
+				"number": "Stap {{number}}",
+				"oldVersion": "Deze versie is vervangen. Versie {{version}} is in gebruik.",
+				"openFile": "{{name}} openen",
+				"photoAlt": "Afbeelding bij {{title}}",
+				"readRequired": "Moet worden bevestigd",
+				"removeAction": "Verwijderen",
+				"removeDescription": "De stap verdwijnt uit dit concept. Bestanden blijven bij de instructie.",
+				"required": "Verplicht",
+				"title": "Stappen",
+				"upAction": "Omhoog verplaatsen",
+				"video": "De video openen",
+				"videoTitle": "Video bij {{title}}"
+			},
+			"tabs": {
+				"files": "Bestanden",
+				"history": "Geschiedenis",
+				"steps": "Stappen",
+				"use": "Gebruikt in",
+				"versions": "Versies"
+			},
+			"task": {
+				"add": "Instructie toevoegen",
+				"cancel": "Annuleren",
+				"change": "Instructie wijzigen",
+				"dialogDescription": "Mensen volgen de instructie stap voor stap vanuit de taak.",
+				"dialogTitle": "Werkinstructie voor deze taak",
+				"label": "Werkinstructie",
+				"loadError": "Laden is niet gelukt",
+				"removed": "Instructie verwijderd",
+				"required": "Rond de instructie af voordat de taak kan worden voltooid",
+				"requiredShort": "Verplicht",
+				"save": "Opslaan",
+				"saved": "Instructie toegevoegd"
+			},
+			"use": {
+				"methodVersion": "Methode v{{version}}",
+				"none": "Nog nergens gebruikt. Kies de instructie bij een bewerking in de productiemethode van een artikel, of bij een taak."
+			},
+			"versions": {
+				"change": {
+					"added": "Toegevoegd",
+					"changed": "Gewijzigd",
+					"moved": "Verplaatst",
+					"removed": "Verwijderd"
+				},
+				"changedOn": "Gewijzigd op {{date}}",
+				"compareTitle": "Wat er is gewijzigd",
+				"fields": {
+					"check": "Controle",
+					"content": "Tekst",
+					"media": "Bestanden",
+					"required": "Verplicht",
+					"title": "Titel",
+					"video": "Videolink"
+				},
+				"from": "Van",
+				"noChanges": "Deze twee versies hebben dezelfde stappen.",
+				"open": "Versie {{version}} tonen",
+				"place": "Stap {{from}} is nu stap {{to}}",
+				"publishedBy": "Gepubliceerd door {{name}}, {{date}}",
+				"publishedOn": "Gepubliceerd op {{date}}",
+				"startFrom": "Hiermee een nieuwe versie beginnen",
+				"title": "Versies",
+				"to": "Naar"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "Versie {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "Gepubliceerde werkinstructies en afgeronde uitvoeringen",
+				"label": "Werkinstructies"
+			}
+		},
+		"materials": {
+			"actionsFor": "Acties voor {{name}}",
+			"automatic": "Automatisch uitgegeven",
+			"available": "{{quantity}} beschikbaar",
+			"demand": {
+				"due": "Gepland voor {{date}}",
+				"list": "{{quantity}} nodig",
+				"more_one": "Nog {{count}} order heeft dit ook nodig.",
+				"more_other": "Nog {{count}} orders hebben dit ook nodig.",
+				"title": "Nodig voor werkorders"
+			},
+			"each": "{{quantity}} per stuk",
+			"edit": "Wijzigen",
+			"empty": "Deze order gebruikt geen materiaal. Voeg toe wat nodig is, of kopieer het uit de productiemethode van het artikel.",
+			"failed": "Dat is niet gelukt. Probeer het opnieuw.",
+			"form": {
+				"add": "Toevoegen",
+				"addTitle": "Materiaal toevoegen",
+				"automatic": "Automatisch uitgeven",
+				"automaticHint": "Gaat uit de voorraad als gereed product wordt ontvangen.",
+				"bin": "Halen van",
+				"description": "Dit wijzigt alleen deze order.",
+				"editTitle": "Materiaal wijzigen",
+				"item": "Artikel",
+				"loss": "Verwacht verlies",
+				"lossHint": "Komt boven op wat de stuks nodig hebben.",
+				"noOperation": "Elke bewerking",
+				"note": "Notitie",
+				"operation": "Gebruikt bij",
+				"quantityPer": "Aantal per stuk",
+				"save": "Opslaan"
+			},
+			"issue": "Uitgeven",
+			"issuedOf": "{{issued}} van {{required}} uitgegeven",
+			"lossOf": "{{percent}}% verlies",
+			"lotsOnOrder": "Partijen en serienummers op deze order",
+			"more": "Meer voor materialen",
+			"move": {
+				"all": "Alles",
+				"anyBin": "Waar het ook ligt",
+				"countOnly": "Voorraad staat uit, dus alleen de cijfers van deze order veranderen.",
+				"firstBin": "Eerst {{bin}}",
+				"fromOf": "{{name}} halen van",
+				"issued": "Materiaal uitgegeven met {{number}}",
+				"issueDescription": "Haalt materiaal uit de voorraad voor deze order.",
+				"issueTitle": "Materiaal uitgeven aan {{number}}",
+				"needed": "nog {{quantity}} van {{required}} nodig",
+				"none": "Leegmaken",
+				"nothingToIssue": "Alles wat deze order nodig heeft is uitgegeven, of de labels moeten worden gescand.",
+				"nothingToReturn": "Er ligt niets op deze order.",
+				"onOrder": "{{quantity}} op de order",
+				"quantityOf": "Aantal van {{name}}",
+				"returnDescription": "Zet terug in de voorraad wat niet is gebruikt.",
+				"returned": "Materiaal geretourneerd met {{number}}",
+				"returnTitle": "Materiaal retourneren van {{number}}",
+				"toOf": "{{name}} leggen op",
+				"whereItWas": "Waar het vandaan kwam"
+			},
+			"moves": {
+				"issued": "Uitgegeven",
+				"lines_one": "{{count}} regel",
+				"lines_other": "{{count}} regels",
+				"returned": "Geretourneerd",
+				"showAll": "Alle {{count}} tonen",
+				"takeBack": "Terugdraaien",
+				"takeBackDescription": "Draait het terug in de voorraad en op deze order. Het blijft in de lijst staan, gemarkeerd als teruggedraaid.",
+				"takeBackOne": "{{number}} terugdraaien",
+				"takeBackTitle": "{{number}} terugdraaien?",
+				"takenBack": "Teruggedraaid",
+				"takenBackToast": "{{number}} is teruggedraaid"
+			},
+			"picking": {
+				"action": "Een picklijst maken",
+				"description": "Zet op een rij wat voor deze order uit de voorraad naar de lijn moet. Er wordt niets verplaatst totdat de lijst is gepickt.",
+				"done": "Gepickt",
+				"lists": "Picklijsten",
+				"made": "Picklijst {{number}} staat klaar",
+				"open": "Open",
+				"short": "Niet genoeg in voorraad: {{items}}",
+				"submit": "Lijst maken",
+				"title": "Picklijst",
+				"to": "Brengen naar",
+				"workCenter": "De eigen locatie van de werkplek"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: van deze partij of dit serienummer staat maar {{issued}} op de order.",
+				"overIssue": "{{item}}: daarmee is {{total}} uitgegeven. De order heeft {{required}} nodig.",
+				"returnAboveIssued": "{{item}}: er staat maar {{issued}} op de order.",
+				"scanRequired": "{{item}}: scan het label om het uit te geven.",
+				"short": "{{item}}: {{needed}} nodig, {{free}} vrij op deze vestiging.",
+				"siteMissing": "Kies eerst een vestiging. Materiaal komt daarvandaan en gereed product gaat ernaartoe.",
+				"shortHidden": "{{item}}: {{needed}} nodig, op deze vestiging is niet genoeg vrij."
+			},
+			"remove": "Verwijderen",
+			"removeDescription": "Deze order vraagt er niet meer om. De productiemethode van het artikel blijft zoals die is.",
+			"removeTitle": "{{name}} van deze order halen?",
+			"return": "Retourneren",
+			"returnMaterial": "Materiaal retourneren",
+			"scan": {
+				"action": "Scannen",
+				"cancel": "Annuleren",
+				"description": "Scan een label om materiaal voor {{number}} uit te geven.",
+				"done": "{{quantity}} van {{item}} uitgegeven",
+				"from": "Van {{bin}}",
+				"hint": "Een partij-, serienummer- of artikellabel.",
+				"label": "Scan een materiaal",
+				"needsLot": "{{item}} wordt per partij of serienummer gevolgd. Scan dat label.",
+				"nothing": "Er is niets meer nodig.",
+				"notOnOrder": "{{code}} is geen materiaal van deze order.",
+				"quantity": "Hoeveel",
+				"scanIt": "Scan het label",
+				"take": "{{quantity}} uitgeven",
+				"title": "Scannen om uit te geven",
+				"waiting": "Nog nodig",
+				"which": "Welke is het?"
+			},
+			"short": "Tekort: {{quantity}} beschikbaar",
+			"title": "Materialen"
+		},
+		"noAccess": {
+			"description": "Je rol kan geen werkorders zien. Vraag een werkruimtebeheerder om toegang.",
+			"title": "Geen toegang tot Productie"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Order annuleren",
+				"close": "Order sluiten",
+				"complete": "Voltooien",
+				"copyMethod": "De huidige methode kopiëren",
+				"delete": "Concept verwijderen",
+				"duplicate": "Dupliceren",
+				"edit": "Bewerken",
+				"pause": "Pauzeren",
+				"release": "Vrijgeven",
+				"reopen": "Heropenen",
+				"resume": "Hervatten"
+			},
+			"allowance": "plus {{quantity}} voor uitval",
+			"audit": {
+				"category": "Werkorders",
+				"created": "Heeft een werkorder aangemaakt",
+				"deleted": "Heeft een werkorder verwijderd",
+				"statusChanged": "Heeft de status van een werkorder gewijzigd"
+			},
+			"back": "Werkorders",
+			"bulk": {
+				"all_one": "{{count}} concept",
+				"all_other": "Alle {{count}} concepten",
+				"anyway_one": "{{count}} toch vrijgeven",
+				"anyway_other": "{{count}} toch vrijgeven",
+				"description": "Elke order wordt apart gecontroleerd. Een order die niet kan worden vrijgegeven, blijft een concept.",
+				"empty": "Er zijn geen concepten om vrij te geven.",
+				"open": "Concepten vrijgeven",
+				"released_one": "{{count}} werkorder vrijgegeven",
+				"released_other": "{{count}} werkorders vrijgegeven",
+				"submit_one": "{{count}} order vrijgeven",
+				"submit_other": "{{count}} orders vrijgeven",
+				"title": "Werkorders vrijgeven"
+			},
+			"cancel": {
+				"description": "Het werk eraan stopt en kan niet opnieuw beginnen. Wat is gemaakt en gebruikt, blijft in de geschiedenis.",
+				"keep": "Order behouden",
+				"reason": "Reden",
+				"title": "{{number}} annuleren?"
+			},
+			"close": {
+				"description": "Sluiten is definitief. Er kunnen geen tijd, materiaal of stuks meer aan de order worden toegevoegd.",
+				"title": "{{number}} sluiten?"
+			},
+			"complete": {
+				"description": "Tot nu toe zijn er {{done}} van {{quantity}} klaar.",
+				"overrideHint": "Een verplichte instructie is niet afgerond. Met een reden kun je de order toch voltooien.",
+				"overrideReason": "Waarom het zonder de instructie doorgaat",
+				"quantity": "Goede stuks om nu toe te voegen",
+				"quantityHint": "Laat leeg als alles al is gemeld.",
+				"shortReason": "Waarom minder dan besteld",
+				"title": "{{number}} voltooien"
+			},
+			"create": {
+				"childTitle": "Een onderdeel maken voor {{number}}",
+				"chooseProject": "Kies een project",
+				"description": "De order kopieert hoe het artikel wordt gemaakt. Je kunt dat wijzigen voordat je de order vrijgeeft.",
+				"everyDays": "Dagen tussen einddatums",
+				"firstDue": "Eerste einddatum",
+				"leadDays": "Starten, dagen vóór einddatum",
+				"more": "Meer gegevens",
+				"projectHint": "De order krijgt daar een taak. Wie het project ziet, ziet de order.",
+				"series": "Over meerdere orders verdelen",
+				"seriesEven_one": "{{count}} order",
+				"seriesEven_other": "{{count}} gelijke orders",
+				"seriesUneven_one": "{{count}} order van {{last}}",
+				"seriesUneven_other": "{{count}} orders. De laatste maakt er {{last}}.",
+				"siteHint": "Nodig om de order vrij te geven. Materiaal komt hiervandaan en gereed product gaat hiernaartoe.",
+				"size": "Stuks per order",
+				"submit": "Werkorder aanmaken",
+				"submitSeries_one": "{{count}} order aanmaken",
+				"submitSeries_other": "{{count}} orders aanmaken",
+				"taskDescription": "Taak {{key}} wordt de kaart van deze order en beweegt ermee mee.",
+				"title": "Nieuwe werkorder",
+				"tooMany": "Dat zijn meer dan {{max}} orders. Maak elke order groter.",
+				"total": "Totaal aantal"
+			},
+			"createdBy": "Aangemaakt door {{name}} op {{date}}",
+			"delete": {
+				"description": "Een concept kan definitief worden verwijderd. Er is nog niets mee gemaakt.",
+				"task": "Verplaats ook de taak {{key}} naar de prullenbak",
+				"title": "{{number}} verwijderen?"
+			},
+			"details": "Gegevens",
+			"due": "Gepland voor {{date}}",
+			"duplicate": {
+				"description": "Een nieuw concept met de bewerkingen en materialen die het artikel nu heeft.",
+				"title": "{{number}} dupliceren"
+			},
+			"edit": {
+				"noSite": "Geen vestiging",
+				"submit": "Opslaan",
+				"title": "{{number}} bewerken",
+				"usualBin": "De vaste locatie van het artikel"
+			},
+			"failed": "Dat is niet gelukt. Probeer het opnieuw.",
+			"fields": {
+				"allowance": "Extra voor uitval",
+				"bin": "Gereed product gaat naar",
+				"created": "Aangemaakt",
+				"customer": "Klant",
+				"dueDate": "Einddatum",
+				"item": "Artikel",
+				"madeFor": "Gemaakt voor",
+				"method": "Methode",
+				"notes": "Notities",
+				"now": "Nu",
+				"number": "Nummer",
+				"priority": "Prioriteit",
+				"progress": "Voortgang",
+				"project": "Project",
+				"quantity": "Aantal",
+				"received": "In voorraad gelegd",
+				"reference": "Referentie",
+				"revision": "Revisie",
+				"site": "Vestiging",
+				"startDate": "Startdatum",
+				"started": "Gestart",
+				"status": "Status",
+				"task": "Taak",
+				"workCenter": "Werkplek"
+			},
+			"history": {
+				"materialAdded": "heeft het materiaal {{item}} toegevoegd",
+				"materialBackflushed": "heeft materiaal uit de voorraad gehaald met {{document}}",
+				"materialIssued": "heeft materiaal uitgegeven met {{document}}",
+				"materialRemoved": "heeft het materiaal {{item}} verwijderd",
+				"materialReturned": "heeft materiaal geretourneerd met {{document}}",
+				"materialUpdated": "heeft het materiaal {{item}} gewijzigd",
+				"methodCopied": "heeft versie {{version}} van de methode gekopieerd",
+				"operationAdded": "heeft de bewerking {{operation}} toegevoegd",
+				"operationChanged": "heeft de bewerking {{operation}} gewijzigd",
+				"operationFinished": "heeft {{operation}} afgerond",
+				"operationMoved": "heeft {{operation}} naar een andere werkplek verplaatst",
+				"operationMovedTo": "heeft {{operation}} naar {{workCenter}} verplaatst",
+				"operationRemoved": "heeft de bewerking {{operation}} verwijderd",
+				"operationReopened": "heeft {{operation}} heropend",
+				"operationsSorted": "heeft de volgorde van de bewerkingen gewijzigd",
+				"outputReceived": "heeft gereed product in voorraad gelegd met {{document}}",
+				"pickingList": "is begonnen met picklijst {{document}}",
+				"sentBack_one": "heeft {{quantity}} stuk van {{operation}} teruggestuurd voor herbewerking",
+				"sentBack_other": "heeft {{quantity}} stuks van {{operation}} teruggestuurd voor herbewerking",
+				"takenBack": "heeft {{document}} teruggedraaid"
+			},
+			"itemPicker": {
+				"none": "Geen artikelen gevonden",
+				"placeholder": "Kies een artikel",
+				"search": "Nummer of naam"
+			},
+			"itemSection": {
+				"all_one": "{{count}} werkorder tonen",
+				"all_other": "Alle {{count}} werkorders tonen",
+				"empty": "Er is nog niets gemaakt.",
+				"title": "Werkorders"
+			},
+			"late": "Te laat, gepland voor {{date}}",
+			"list": {
+				"anyProject": "Elk project",
+				"anySite": "Elke vestiging",
+				"anyStatus": "Elke status",
+				"clear": "Filters wissen",
+				"emptyDescription": "Een werkorder zegt wat je maakt, hoeveel en wanneer het klaar moet zijn. De bewerkingen, materialen en kaart komen van het artikel.",
+				"emptyTitle": "Nog geen werkorders",
+				"late": "Te laat",
+				"more": "Meer tonen",
+				"noMatchDescription": "Probeer andere woorden of wis de filters.",
+				"noMatchTitle": "Geen werkorders gevonden",
+				"open": "Open",
+				"search": "Nummer, artikel, klant of referentie",
+				"sort": "Sorteren op",
+				"sortDue": "Einddatum",
+				"sortItem": "Artikel",
+				"sortNewest": "Nieuwste eerst",
+				"sortNumber": "Nummer",
+				"sortPriority": "Prioriteit"
+			},
+			"methodVersion": "Versie {{version}}",
+			"moved": "De status van de order is nu: {{status}}. Controleer de order en probeer het opnieuw.",
+			"new": "Nieuwe werkorder",
+			"newMethod": {
+				"description": "Deze order gebruikt nog de methode waarmee die is aangemaakt. Versie {{version}} is de huidige.",
+				"title": "Het artikel heeft een nieuwere methode"
+			},
+			"notFoundDescription": "De order is verwijderd, of je hebt geen toegang tot het project.",
+			"notFoundTitle": "Werkorder niet gevonden",
+			"operation": {
+				"checklist": "Checklist",
+				"runMinutes": "Minuten per stuk",
+				"setupMinutes": "Insteltijd (minuten)",
+				"workInstruction": "Werkinstructie"
+			},
+			"operationForm": {
+				"added": "Bewerking toegevoegd",
+				"addParameter": "Instelling toevoegen",
+				"addStep": "Stap toevoegen",
+				"addTitle": "Bewerking toevoegen",
+				"addTool": "Een gereedschap toevoegen",
+				"afterHint": "Begint als de gekozen bewerkingen klaar zijn.",
+				"afterLast": "Begint na de vorige bewerking.",
+				"afterNone": "Kan meteen beginnen.",
+				"choices": "Eén keuze per regel",
+				"description": "Dit wijzigt alleen de order, niet hoe het artikel normaal wordt gemaakt.",
+				"editTitle": "Bewerking aanpassen",
+				"instructionRequired": "Moet vóór de bewerking zijn afgerond",
+				"max": "Max.",
+				"min": "Min.",
+				"more": "Stappen, instellingen en gereedschappen",
+				"parameterInvalid": "Elke instelling heeft een naam en een waarde nodig.",
+				"removeRow": "Verwijderen",
+				"saved": "Bewerking opgeslagen",
+				"setting": "Instelling",
+				"stepInvalid": "Controleer de stappen: elke stap heeft een tekst nodig, en een lijst minstens twee keuzes.",
+				"stepKind": "Antwoord"
+			},
+			"operations": {
+				"actionsFor": "Acties voor {{name}}",
+				"add": "Bewerking toevoegen",
+				"after": "Begint na",
+				"down": "Omlaag verplaatsen",
+				"edit": "Bewerken",
+				"empty": "Geen bewerkingen. Voeg toe hoe het artikel wordt gemaakt.",
+				"instructionVersion": "{{name}}, versie {{version}}",
+				"openFloor": "Openen op de werkvloer",
+				"parameters": "Instellingen",
+				"planned": "Geplande tijd",
+				"remove": "Verwijderen",
+				"removeDescription": "De bewerking verdwijnt uit deze order. De eigen methode van het artikel blijft zoals die is.",
+				"required": "Verplicht",
+				"rework": "Herbewerking",
+				"shortReason": "Waarom met minder afgerond",
+				"steps": "Stappen",
+				"title": "Bewerkingen",
+				"tools": "Gereedschappen",
+				"up": "Omhoog verplaatsen"
+			},
+			"parts": {
+				"make": "Zelf maken",
+				"missing": "{{missing}} tekort van de {{required}} die nodig zijn",
+				"title": "Onderdelen die hier worden gemaakt"
+			},
+			"picker": {
+				"error": "De werkorders konden niet worden geladen.",
+				"loading": "Werkorders laden…",
+				"none": "Geen werkorders gevonden",
+				"placeholder": "Kies een werkorder",
+				"search": "Nummer of artikel"
+			},
+			"priority": {
+				"high": "Hoog",
+				"low": "Laag",
+				"normal": "Normaal",
+				"urgent": "Urgent"
+			},
+			"problems": {
+				"childOrdersOpen": "Orders die onderdelen voor deze order maken, staan nog open.",
+				"completeShort": "Er zijn nog maar {{completed}} van {{quantity}} klaar.",
+				"costWrittenOff": "De kosten die op deze order zijn gemaakt, worden afgeboekt.",
+				"instructionNotChosen": "{{operation}} heeft een werkinstructie nodig, en er is er geen gekozen.",
+				"instructionNotFinished": "De verplichte instructie {{name}} is niet afgerond.",
+				"instructionNotPublished": "De werkinstructie {{instruction}} van {{operation}} is niet gepubliceerd.",
+				"itemNotInUse": "{{item}} is niet meer in gebruik.",
+				"itemNotReleased": "{{item}} is nog niet vrijgegeven.",
+				"materialStillOut": "Materiaal dat aan deze order is uitgegeven, is niet opgebruikt of geretourneerd.",
+				"nothingCompleted": "Er zijn nog geen goede stuks gemeld.",
+				"operationsRunning": "Er wordt nog aan deze order gewerkt. De lopende timers worden gestopt.",
+				"outputAlreadyReceived": "Van het gereed product is {{quantity}} al in voorraad.",
+				"outputNotReceived": "Van het gereed product is {{quantity}} nog niet in voorraad.",
+				"overCompletion": "Het aantal goede stuks, {{good}}, is meer dan de {{target}} die zijn besteld.",
+				"recordMissing": "Het productiedossier is nog niet opgesteld.",
+				"recordNotConfirmed": "Het productiedossier is nog niet bevestigd.",
+				"recordOutOfDate": "Het productiedossier is gewijzigd nadat het was bevestigd.",
+				"workCenterInactive": "{{workCenter}}, waar {{operation}} wordt gedaan, is uitgeschakeld."
+			},
+			"rules": {
+				"cancelled": "een werkorder wordt geannuleerd",
+				"completed": "een werkorder wordt voltooid",
+				"released": "een werkorder wordt vrijgegeven"
+			},
+			"sendBack": {
+				"action": "Terugsturen voor herbewerking",
+				"defaultName": "Herbewerking: {{name}}",
+				"description": "Er komt een nieuwe bewerking bij voor de herbewerking. De stuks tellen hier mee zodra die klaar is.",
+				"done": "{{quantity}} teruggestuurd voor herbewerking",
+				"name": "Naam van de herbewerking",
+				"noReason": "Geen reden",
+				"note": "Notitie",
+				"reason": "Reden",
+				"submit": "Terugsturen",
+				"title": "Stuks terugsturen bij {{name}}",
+				"upTo": "Maximaal {{quantity}}: nog niet als goed of uitval gemeld"
+			},
+			"someone": "iemand",
+			"taskPanel": {
+				"add": "Er een werkorder van maken",
+				"title": "Werkorder"
+			},
+			"toast": {
+				"cancelled": "{{number}} geannuleerd",
+				"closed": "{{number}} gesloten",
+				"completed": "{{number}} voltooid",
+				"created": "Werkorder {{number}} aangemaakt",
+				"deleted": "{{number}} verwijderd",
+				"methodCopied": "Huidige methode gekopieerd",
+				"paused": "{{number}} gepauzeerd",
+				"released": "{{number}} vrijgegeven",
+				"reopened": "{{number}} heropend",
+				"resumed": "{{number}} gaat verder",
+				"saved": "Werkorder opgeslagen",
+				"seriesCreated_one": "{{count}} werkorder aangemaakt",
+				"seriesCreated_other": "{{count}} werkorders aangemaakt"
+			},
+			"traveler": {
+				"limits": "Grenzen",
+				"operation": "{{number}}. {{name}}",
+				"print": "Begeleidingskaart afdrukken",
+				"result": "Resultaat",
+				"scan": "Scan om {{number}}. {{name}} te openen",
+				"setting": "Gereedschappen en instellingen",
+				"step": "Stap",
+				"title": "Begeleidingskaart",
+				"unit": "Eenheid",
+				"usedAt": "Gebruikt bij",
+				"value": "Waarde"
+			},
+			"views": {
+				"files": "Bestanden",
+				"history": "Geschiedenis",
+				"record": "Productiedossier"
+			},
+			"webhookFamily": {
+				"description": "Werkorders die worden aangemaakt, vrijgegeven, voltooid, gesloten of geannuleerd, en werk aan de bewerkingen",
+				"label": "Werkorders"
+			}
+		},
+		"output": {
+			"atSite": "Op {{site}}",
+			"batches": "Partij",
+			"changeBatch": "Partij wijzigen",
+			"chosen_one": "{{count}} stuk gekozen",
+			"chosen_other": "{{count}} stuks gekozen",
+			"empty": "Er is nog niets klaar. Goede stuks die bij de laatste bewerking worden gemeld, verschijnen hier.",
+			"intoBatch": "Gaat in partij {{number}}",
+			"intoNewBatch": "Gaat in een nieuwe partij",
+			"ownBatch": "De partij van de order gebruiken",
+			"problems": {
+				"moreThanCompleted": "Er is maar {{waiting}} klaar en nog niet ontvangen. Meld eerst de goede stuks.",
+				"serialWholeUnits": "Een artikel met serienummers wordt in hele stuks gemaakt.",
+				"tooManySerials": "Een order maakt hoogstens {{max}} stuks met serienummers. Verdeel het aantal over meerdere orders.",
+				"trackedMaterialMissing": "{{item}}: {{missing}} die voor deze stuks is gebruikt, heeft nog geen partij of serienummer. Geef het uit om de stuks traceerbaar te houden."
+			},
+			"putIn": "Leggen op",
+			"quantity": "Aantal",
+			"receive": "Ontvangen",
+			"receiveCountOnly": "Voorraad staat uit, dus alleen de cijfers van deze order veranderen.",
+			"received": "Ontvangen",
+			"receiveDescription": "Legt gereed product in voorraad.",
+			"receivedOf": "{{received}} van {{quantity}} ontvangen",
+			"receivedToast": "{{quantity}} ontvangen",
+			"receiveTitle": "Ontvangen van {{number}}",
+			"serials": "Serienummers",
+			"showAll": "Alle {{count}} tonen",
+			"title": "Gereed product",
+			"unit": {
+				"finished": "Klaar",
+				"received": "In voorraad",
+				"scrapped": "Uitval"
+			},
+			"usualPlace": "Vaste locatie",
+			"waiting": "{{quantity}} klaar en nog niet ontvangen",
+			"whichUnits": "Serienummers"
+		},
+		"pages": {
+			"floor": "Werkvloer"
+		},
+		"queue": {
+			"actions": "{{name}} plannen",
+			"anyone": "Iedereen",
+			"assign": "Toewijzen aan",
+			"auto": "Terug naar automatische volgorde",
+			"byCenter": "Werkplek",
+			"byStatus": "Status",
+			"clear": "Filters wissen",
+			"cut": "De eerste {{shown}} van {{total}} bewerkingen worden getoond. Beperk de lijst om de rest te zien.",
+			"down": "Omlaag verplaatsen",
+			"drag": "{{name}} verplaatsen",
+			"empty": {
+				"description": "Bewerkingen van vrijgegeven werkorders wachten hier totdat ze zijn afgerond.",
+				"title": "Er staat niets in de wachtrij"
+			},
+			"emptyColumn": "Niets in de wachtrij",
+			"groupBy": "Kolommen per",
+			"label": "Wachtrij",
+			"me": "{{name}} (ik)",
+			"mine": "Aan mij toegewezen",
+			"moveFailed": "De kaart kon niet worden verplaatst. Probeer het opnieuw.",
+			"moveTo": "Naar een werkplek verplaatsen",
+			"nobody": "Niemand",
+			"noMatch": {
+				"description": "Geen open bewerking past bij deze filters.",
+				"title": "Niets gevonden"
+			},
+			"noWorkCenter": "Geen werkplek",
+			"openOrder": "{{number}} openen",
+			"planned": "Geplande tijd",
+			"said": {
+				"cancelled": "{{name}} blijft op dezelfde plek.",
+				"dropped": "{{name}} neergezet in {{column}}, plek {{position}}.",
+				"help": "Druk op de spatiebalk om de kaart op te pakken, op de pijltoetsen om die te verplaatsen, op de spatiebalk om die neer te zetten en op Escape om te annuleren.",
+				"nowhere": "{{name}} is niet boven een kolom.",
+				"over": "{{name}} is boven {{column}}, plek {{position}}.",
+				"picked": "{{name}} opgepakt."
+			},
+			"search": "Zoek een bewerking, order of artikel",
+			"toTop": "Bovenaan zetten",
+			"up": "Omhoog verplaatsen"
+		},
+		"records": {
+			"cancel": "Annuleren",
+			"changed_one": "{{count}} wijziging sinds versie {{version}}.",
+			"changed_other": "{{count}} wijzigingen sinds versie {{version}}.",
+			"changesSince": "Gewijzigd ten opzichte van versie {{version}}",
+			"checked": "Gecontroleerd door",
+			"close": "Sluiten",
+			"confirm": "Bevestigen",
+			"confirmDescription": "Je naam en het tijdstip worden erbij bewaard. Latere wijzigingen vragen om een nieuwe versie.",
+			"confirmed": "Dossier bevestigd",
+			"confirmedBy": "Bevestigd door",
+			"confirmedLine": "Bevestigd door {{name}}, {{date}}",
+			"confirmTitle": "Versie {{version}} bevestigen?",
+			"correct": "Het dossier corrigeren",
+			"correctDescription": "De bevestigde versie blijft in de lijst. De nieuwe versie moet opnieuw worden bevestigd.",
+			"correctionReason": "Reden voor de correctie",
+			"correctTitle": "Het bevestigde dossier corrigeren",
+			"description": "Een vaste kopie van wat er is gemaakt, door wie en waarvan. Er staan geen kosten in.",
+			"fields": {
+				"answer": "Antwoord",
+				"completed": "Klaar",
+				"completedAt": "Voltooid",
+				"customer": "Klant",
+				"document": "Document",
+				"expiresOn": "Houdbaar tot",
+				"finishedAt": "Afgerond op",
+				"finishedBy": "Afgerond door",
+				"good": "Goed",
+				"hours": "Uren",
+				"inspection": "Inspectie",
+				"instruction": "Instructie",
+				"item": "Artikel",
+				"kind": "Soort",
+				"labourSeconds": "Arbeidstijd",
+				"lot": "Partij of serienummer",
+				"machineSeconds": "Machinetijd",
+				"operation": "Bewerking",
+				"outcome": "Resultaat",
+				"overrideReason": "Reden voor overslaan",
+				"person": "Persoon",
+				"quantity": "Aantal",
+				"reason": "Reden",
+				"received": "Ontvangen",
+				"reference": "Referentie",
+				"result": "Resultaat",
+				"reworked": "Herbewerking",
+				"scrapAllowance": "Extra voor uitval",
+				"scrapped": "Uitval",
+				"setupSeconds": "Insteltijd",
+				"shortReason": "Reden voor minder",
+				"startedAt": "Gestart",
+				"status": "Status",
+				"step": "Stap",
+				"target": "Geplande stuks",
+				"unit": "Eenheid",
+				"version": "Versie",
+				"when": "Wanneer",
+				"workCenter": "Werkplek"
+			},
+			"from": "Eerder",
+			"hideChanges": "Wijzigingen verbergen",
+			"history": {
+				"confirmed": "heeft versie {{version}} van het productiedossier bevestigd",
+				"reviewed": "heeft versie {{version}} van het productiedossier beoordeeld",
+				"saved": "heeft versie {{version}} van het productiedossier opgeslagen"
+			},
+			"kinds": {
+				"labour": "Arbeid",
+				"machine": "Machine",
+				"setup": "Instellen"
+			},
+			"moreChanges_one": "en nog {{count}}",
+			"moreChanges_other": "en nog {{count}}",
+			"noneYet": "Er is nog niets opgeslagen.",
+			"nothing": "niets",
+			"notYet": "Het dossier kan worden opgeslagen zodra de order is voltooid.",
+			"older": "Oudere versies",
+			"open": "Openen",
+			"openVersion": "Versie {{version}} openen",
+			"operationStatus": {
+				"cancelled": "Geannuleerd",
+				"done": "Afgerond",
+				"in_progress": "In uitvoering",
+				"paused": "Gepauzeerd",
+				"ready": "Gereed om te starten",
+				"waiting": "Wacht"
+			},
+			"pdf": "PDF",
+			"pdfError": "De PDF kon niet worden gemaakt.",
+			"pdfVersion": "Versie {{version}} als PDF downloaden",
+			"removedPerson": "Een verwijderde gebruiker",
+			"review": "Als beoordeeld markeren",
+			"reviewed": "Dossier beoordeeld",
+			"reviewedBy": "Beoordeeld door",
+			"reviewedLine": "Beoordeeld door {{name}}, {{date}}",
+			"save": "Dossier opslaan",
+			"saved": "Versie {{version}} opgeslagen",
+			"savedBy": "Opgeslagen door",
+			"savedLine": "Opgeslagen door {{name}}, {{date}}",
+			"saveError": "Het dossier kon niet worden opgeslagen.",
+			"saveNew": "Nieuwe versie opslaan",
+			"sections": {
+				"inspection": "Inspecties",
+				"instruction": "Werkinstructies",
+				"material": "Gebruikt materiaal",
+				"operation": "Bewerkingen",
+				"order": "Order",
+				"output": "Ontvangen in voorraad",
+				"report": "Gemelde stuks",
+				"step": "Stappen",
+				"time": "Gewerkte tijd"
+			},
+			"showChanges": "Wijzigingen tonen",
+			"signError": "Het dossier kon niet worden ondertekend.",
+			"status": {
+				"confirmed": "Bevestigd",
+				"draft": "Te controleren",
+				"reviewed": "Beoordeeld",
+				"superseded": "Vervangen"
+			},
+			"title": "Productiedossier",
+			"to": "Nu",
+			"values": {
+				"done": "Gedaan",
+				"failed": "Afgekeurd",
+				"file": "Bestand toegevoegd",
+				"finished": "Afgerond",
+				"no": "Nee",
+				"notAnswered": "Niet beantwoord",
+				"notFinished": "Niet afgerond",
+				"passed": "Goedgekeurd",
+				"yes": "Ja"
+			},
+			"version": "Versie {{version}}"
+		},
+		"settings": {
+			"addReason": "Reden toevoegen",
+			"askEachTime": "Elke keer vragen",
+			"audit": {
+				"category": "Productie",
+				"changed": "Heeft de instellingen van Productie gewijzigd"
+			},
+			"autoFinish": "Een bewerking automatisch afronden",
+			"autoFinishHint": "Als alle stuks ervan zijn gemeld.",
+			"columnsDescription": "Als een order verdergaat, gaat de taak naar deze kolom. De taak verplaatsen verandert de order nooit.",
+			"columnsProject": "Project",
+			"columnsTitle": "Waar de taak naartoe gaat",
+			"defaultProject": "Project",
+			"defaultProjectHint": "Waar de taak van een nieuwe order komt.",
+			"defaultSite": "Vestiging",
+			"defaultSiteHint": "Waar materiaal vandaan komt en gereed product naartoe gaat.",
+			"deleteNamed": "{{name}} verwijderen",
+			"finishShort": "Afronden met minder stuks dan gepland",
+			"finishShortHint": "Mensen geven een reden op als ze met minder afronden.",
+			"floorDescription": "Wat mensen bij een bewerking kunnen doen.",
+			"floorTitle": "Op de werkvloer",
+			"gate": {
+				"block": "Niet toegestaan",
+				"warn": "Toegestaan na een waarschuwing"
+			},
+			"limitsDescription": "Hoe ver mensen eroverheen kunnen gaan voordat ze worden tegengehouden.",
+			"limitsTitle": "Meer dan gepland",
+			"loading": "De instellingen laden",
+			"newOrdersDescription": "Waar een nieuwe order mee begint. Je kunt het per order wijzigen.",
+			"newOrdersTitle": "Nieuwe werkorders",
+			"noReasons": "Nog geen redenen",
+			"overCompletion": "Stuks boven het bestelde aantal",
+			"overCompletionHint": "0% stopt bij het bestelde aantal.",
+			"overCompletionWithin": "Binnen die grens",
+			"overIssue": "Materiaal boven het geplande aantal",
+			"overIssueHint": "0% stopt bij het geplande aantal.",
+			"overIssueWithin": "Binnen die grens",
+			"percentInvalid": "Voer een percentage in van 0 tot 100.",
+			"reasonActive": "{{name}} kan worden gekozen",
+			"reasonKind": {
+				"rework": "Herbewerking",
+				"scrap": "Uitval"
+			},
+			"reasonKindLabel": "Gebruikt voor",
+			"reasonName": "Reden",
+			"reasonPlaceholder": "Bijvoorbeeld: verkeerde maat",
+			"reasonsDescription": "Waarom stuks uitval zijn of worden teruggestuurd. Een reden die is gebruikt, kan worden uitgeschakeld, niet verwijderd.",
+			"reasonsTitle": "Redenen",
+			"requireRecordReview": "Het productiedossier bevestigen vóór het sluiten",
+			"requireRecordReviewHint": "Iemand controleert wat er is gemaakt en gebruikt, en ondertekent het.",
+			"requireTrackedScan": "Partijen en serienummers moeten worden gescand",
+			"requireTrackedScanHint": "Er een uit een lijst kiezen is niet genoeg.",
+			"saved": "Opgeslagen",
+			"startEarly": "Beginnen voordat de vorige bewerking klaar is",
+			"startEarlyHint": "Voor bewerkingen die op elkaar volgen.",
+			"staysPut": "Blijft waar die is",
+			"usualColumn": "Standaard: {{name}}",
+			"within": {
+				"silent": "Toestaan zonder waarschuwing",
+				"warn": "Eerst waarschuwen"
+			}
+		},
+		"status": {
+			"cancelled": "Geannuleerd",
+			"closed": "Gesloten",
+			"completed": "Voltooid",
+			"draft": "Concept",
+			"in_progress": "In uitvoering",
+			"operation": {
+				"cancelled": "Geannuleerd",
+				"done": "Afgerond",
+				"in_progress": "In uitvoering",
+				"paused": "Gepauzeerd",
+				"ready": "Gereed om te starten",
+				"waiting": "Wacht"
+			},
+			"paused": "Gepauzeerd",
+			"progress": "{{good}} van {{target}} {{unit}}",
+			"progressLabel": "{{good}} van {{target}} {{unit}} klaar, {{scrapped}} uitval",
+			"released": "Vrijgegeven",
+			"scrapped": "{{scrapped}} uitval"
+		},
+		"tabs": {
+			"dashboard": "Dashboard",
+			"instructions": "Instructies",
+			"orders": "Werkorders",
+			"queue": "Wachtrij",
+			"settings": "Instellingen"
+		},
+		"title": "Productie"
 	}
 }

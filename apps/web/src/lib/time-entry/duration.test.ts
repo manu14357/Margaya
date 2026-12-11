@@ -48,6 +48,16 @@ describe("splitDuration and totalLoggedSeconds", () => {
       ]),
     ).toBe(1800);
   });
+
+  it("leaves a machine's time out: it is no one's", () => {
+    expect(
+      totalLoggedSeconds([
+        { duration: 600, workKind: "labour" },
+        { duration: 900, workKind: "machine" },
+        { duration: 60, workKind: null },
+      ]),
+    ).toBe(660);
+  });
 });
 
 describe("formatElapsed", () => {

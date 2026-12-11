@@ -1,4 +1,12 @@
 import { client } from "@margaya/libs";
+import {
+  answerOperationStep,
+  endShift,
+  finishOperation,
+  pauseOperation,
+  reportPieces,
+  startOperation,
+} from "@/fetchers/production/floor";
 import createTaskAttachmentUpload from "@/fetchers/task-attachment/create-task-attachment-upload";
 import { HttpError } from "@/lib/http-error";
 import { StorageUploadError } from "@/lib/upload-task-attachment";
@@ -62,6 +70,27 @@ export type InspectionAnswerPayload = {
 };
 
 export type InspectionCompletePayload = { runId: string; statement: string };
+
+/** One action at an operation of the shop floor, as its route takes it. */
+export type FloorPayload<Input> = {
+  workspaceId: string;
+  operationId: string;
+  input: Input;
+  /** Set when a person sends it again after reading its warnings. */
+  acknowledgedWarnings?: string[];
+};
+
+function floorCall<Input>(item: OutboxItem) {
+  const payload = item.payload as FloorPayload<Input>;
+  const { workspaceId, operationId, acknowledgedWarnings } = payload;
+  return {
+    place: { workspaceId, operationId },
+    input: {
+      ...payload.input,
+      ...(acknowledgedWarnings && { acknowledgedWarnings }),
+    },
+  };
+}
 
 async function ok<T>(response: {
   ok: boolean;
@@ -250,6 +279,42 @@ export async function sendOutboxItem(
           headers(item.idempotencyKey),
         ),
       );
+    }
+    case "floor.start": {
+      const { place, input } =
+        floorCall<Parameters<typeof startOperation>[1]>(item);
+      return startOperation(place, input, item.idempotencyKey);
+    }
+    case "floor.pause": {
+      const { place, input } =
+        floorCall<Parameters<typeof pauseOperation>[1]>(item);
+      return pauseOperation(place, input, item.idempotencyKey);
+    }
+    case "floor.report": {
+      const { place, input } =
+        floorCall<Parameters<typeof reportPieces>[1]>(item);
+      return reportPieces(place, input, item.idempotencyKey);
+    }
+    case "floor.finish": {
+      const { place, input } =
+        floorCall<Parameters<typeof finishOperation>[1]>(item);
+      return finishOperation(place, input, item.idempotencyKey);
+    }
+    case "floor.step": {
+      const { place, input } =
+        floorCall<Parameters<typeof answerOperationStep>[2]>(item);
+      return answerOperationStep(
+        place,
+        String(item.payload.stepId),
+        input,
+        item.idempotencyKey,
+      );
+    }
+    case "floor.end_shift": {
+      const { workspaceId, input } = item.payload as FloorPayload<
+        Parameters<typeof endShift>[1]
+      >;
+      return endShift(workspaceId, input, item.idempotencyKey);
     }
   }
 }

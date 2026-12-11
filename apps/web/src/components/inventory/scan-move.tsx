@@ -1,5 +1,5 @@
 import { ArrowDown, X } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   PreflightDialog,
@@ -12,11 +12,19 @@ import {
   useFloorBin,
   useFloorItem,
 } from "@/hooks/queries/inventory/use-counts";
+import {
+  type LotLine,
+  LotLinesField,
+  lotInputs,
+  lotsComplete,
+} from "../lots/lot-fields";
+import { sumLots } from "../lots/lot-lines";
 import { inventoryErrorText, useSubmissionKey } from "./count-errors";
 import { useCountProblemText } from "./count-problems";
 import { stockItemCode } from "./pickers";
 import { isQuantity, useFormatQuantity } from "./quantity";
 import { QuantityPad, showWhole } from "./quantity-pad";
+import type { FloorLot } from "./scan-choices";
 import {
   FloorEmpty,
   FloorPending,
@@ -35,7 +43,13 @@ export type MovePlace = {
   site: { id: string; name: string };
   bin: Pick<FloorBin, "id" | "code"> | null;
 };
-export type MoveStart = { from?: MovePlace; item?: FloorItem };
+/** A batch or serial number that moves. */
+type MoveLot = { id: string; number: string };
+export type MoveStart = {
+  from?: MovePlace;
+  item?: FloorItem;
+  lot?: MoveLot | null;
+};
 
 const placeOf = (bin: FloorBin): MovePlace => ({ site: bin.site, bin });
 const samePlace = (a: MovePlace, b: MovePlace) =>
@@ -63,6 +77,11 @@ export function ScanMove({
   const [to, setTo] = useState<MovePlace | null>(null);
   const [item, setItem] = useState<FloorItem | null>(start.item ?? null);
   const [quantity, setQuantity] = useState("");
+  /** Scanned or tapped: one batch, or serial numbers one after the other. */
+  const [scanned, setScanned] = useState<MoveLot[]>(
+    start.lot ? [start.lot] : [],
+  );
+  const [lines, setLines] = useState<LotLine[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const fromBin = useFloorBin(
@@ -70,25 +89,109 @@ export function ScanMove({
     from?.bin && !item ? from.bin.id : null,
   );
   const places = useFloorItem(workspaceId, item ? item.id : null);
-  const here = from
-    ? places.data?.places.find((place) => samePlace(place, from))
+  // With a scanned number only where that one is.
+  const offered = useMemo(
+    () =>
+      (places.data?.places ?? []).filter(
+        (place) =>
+          scanned.length === 0 ||
+          scanned.some((lot) => lot.id === place.lot?.id),
+      ),
+    [places.data, scanned],
+  );
+  const known = Boolean(places.data && !places.data.more);
+  // A scanned number that lies in one place needs no question.
+  useEffect(() => {
+    const [first] = offered;
+    if (from || scanned.length === 0 || !known || !first) return;
+    if (offered.every((place) => samePlace(place, first))) {
+      setFrom({ site: first.site, bin: first.bin });
+    }
+  }, [from, scanned, known, offered]);
+  const tracked = item?.tracking === "batch" || item?.tracking === "serial";
+  const serials = item?.tracking === "serial" && scanned.length > 0;
+  const moving = serials ? String(scanned.length) : quantity;
+  const lots: LotLine[] =
+    scanned.length > 0
+      ? scanned.map((lot) => ({
+          lotId: lot.id,
+          number: lot.number,
+          quantity: serials ? "1" : moving,
+        }))
+      : lines;
+  const complete =
+    isQuantity(moving) && (!tracked || lotsComplete(moving, lots, "out"));
+  const held = from && offered.filter((place) => samePlace(place, from));
+  // What is there of it: added up over its lots, null when hidden.
+  const here = held?.length
+    ? held.some((place) => place.onHand === null)
+      ? null
+      : sumLots(held.map((place) => ({ quantity: place.onHand ?? "0" })))
     : undefined;
   const noBin = t("inventory:counts.noBin");
   const nameOf = (place: MovePlace) => place.bin?.code ?? noBin;
   const ready = Boolean(item && from && to);
   const error = (text: string) => setNotice({ tone: "error", text });
 
-  const chooseItem = (next: FloorItem) => {
+  const clearItem = () => {
+    setItem(null);
+    setScanned([]);
+    setLines([]);
+    setQuantity("");
+  };
+  const chooseItem = (next: FloorItem, lot: MoveLot | null = null) => {
     setNotice(null);
     if (!next.stocked) {
       error(t("inventory:scan.move.notStocked", { item: next.name }));
       return;
     }
     setItem(next);
+    setScanned(lot ? [lot] : []);
+    setLines([]);
     setQuantity("");
   };
-  const chooseFrom = (place: MovePlace) => {
+  const chooseLot = ({ item: next, ...lot }: FloorLot) => {
+    if (next.id !== item?.id || next.tracking !== "serial") {
+      chooseItem(next, lot);
+      return;
+    }
+    if (
+      from &&
+      known &&
+      !places.data?.places.some(
+        (place) => samePlace(place, from) && place.lot?.id === lot.id,
+      )
+    ) {
+      error(
+        t("inventory:scan.move.notThere", {
+          number: lot.number,
+          place: nameOf(from),
+        }),
+      );
+      return;
+    }
+    // The next serial number of the same item goes along.
     setNotice(null);
+    setScanned((current) =>
+      current.some((known) => known.id === lot.id)
+        ? current
+        : [...current, lot],
+    );
+  };
+  const chooseFrom = (place: MovePlace, lot?: MoveLot | null) => {
+    setNotice(null);
+    if (lot) {
+      // Those scanned that are there too stay.
+      setScanned((current) => {
+        const there = current.filter((one) =>
+          offered.some(
+            (row) => samePlace(row, place) && row.lot?.id === one.id,
+          ),
+        );
+        return there.length > 0 ? there : [lot];
+      });
+    }
+    setLines([]);
     setFrom(place);
     setTo((current) => (current && samePlace(current, place) ? null : current));
   };
@@ -111,14 +214,15 @@ export function ScanMove({
     from ? chooseTo(placeOf(bin)) : chooseFrom(placeOf(bin));
 
   const submit = () => {
-    if (!item || !from || !to || !isQuantity(quantity)) return;
+    if (!item || !from || !to || !complete) return;
     setNotice(null);
     const what = {
       itemId: item.id,
       siteId: from.site.id,
       fromBinId: from.bin?.id ?? null,
       toBinId: to.bin?.id ?? null,
-      quantity,
+      quantity: moving,
+      ...(tracked ? { lots: lotInputs(lots) } : {}),
     };
     const idempotencyKey = submission.keyFor(JSON.stringify(what));
     preflight
@@ -133,7 +237,7 @@ export function ScanMove({
         setNotice({
           tone: "success",
           text: t("inventory:scan.move.done", {
-            quantity: format(quantity, item.unit),
+            quantity: format(moving, item.unit),
             item: item.name,
             from: nameOf(from),
             to: nameOf(to),
@@ -141,9 +245,8 @@ export function ScanMove({
           }),
         });
         // The next one usually leaves the same place.
-        setItem(null);
+        clearItem();
         setTo(null);
-        setQuantity("");
         return result;
       })
       .catch((caught: unknown) => {
@@ -167,7 +270,8 @@ export function ScanMove({
         label={label}
         hint={!from && !item ? t("inventory:scan.move.anyOrder") : undefined}
         onBin={onBin}
-        onItem={chooseItem}
+        onItem={(next) => chooseItem(next)}
+        onLot={chooseLot}
         onNotice={setNotice}
         onRestore={setQuantity}
         blocked={ready && quantity !== ""}
@@ -182,9 +286,22 @@ export function ScanMove({
               title={item.name}
               detail={stockItemCode(item)}
               clear={t("inventory:scan.move.clearItem")}
+              onClear={clearItem}
+            />
+          )}
+          {scanned.length > 0 && (
+            <Slot
+              label={
+                serials ? t("lots:fields.serials") : t("lots:fields.batch")
+              }
+              title={scanned.map((lot) => lot.number).join(", ")}
+              detail={
+                serials ? t("inventory:scan.move.moreSerials") : undefined
+              }
+              clear={t("inventory:scan.move.clearLots")}
               onClear={() => {
-                setItem(null);
-                setQuantity("");
+                setScanned([]);
+                setLines([]);
               }}
             />
           )}
@@ -193,11 +310,11 @@ export function ScanMove({
               label={t("inventory:scan.move.from")}
               title={nameOf(from)}
               detail={
-                here && item
-                  ? here.onHand === null
+                here !== undefined && item
+                  ? here === null
                     ? t("inventory:scan.hidden")
                     : t("inventory:scan.move.holds", {
-                        quantity: format(here.onHand, item.unit),
+                        quantity: format(here, item.unit),
                       })
                   : from.site.name
               }
@@ -247,18 +364,16 @@ export function ScanMove({
         <FloorSection title={t("inventory:scan.move.pickFrom")}>
           <FloorPending query={places} />
           {places.data &&
-            (places.data.places.length === 0 ? (
+            (offered.length === 0 ? (
               <FloorEmpty>{t("inventory:scan.lookup.itemEmpty")}</FloorEmpty>
             ) : (
               <>
                 <PlaceRows
-                  places={places.data.places}
+                  places={offered}
                   unit={item.unit}
-                  onPick={chooseFrom}
+                  onPick={(place) => chooseFrom(place, place.lot)}
                 />
-                <HiddenNote
-                  quantities={places.data.places.map((place) => place.onHand)}
-                />
+                <HiddenNote quantities={offered.map((place) => place.onHand)} />
               </>
             ))}
         </FloorSection>
@@ -283,35 +398,50 @@ export function ScanMove({
             submit();
           }}
         >
-          <QuantityPad
-            id={`${id}-quantity`}
-            label={t("inventory:scan.move.quantity")}
-            value={quantity}
-            onChange={setQuantity}
-            decimals={item.decimals}
-            unit={item.unit}
-          />
-          {here?.onHand && isQuantity(here.onHand) && (
+          {!serials && (
+            <QuantityPad
+              id={`${id}-quantity`}
+              label={t("inventory:scan.move.quantity")}
+              value={quantity}
+              onChange={setQuantity}
+              decimals={item.decimals}
+              unit={item.unit}
+            />
+          )}
+          {!serials && here && isQuantity(here) && (
             <Button
               type="button"
               variant="outline"
               className={PRIMARY_BUTTON}
-              onClick={() => setQuantity(here.onHand ?? "")}
+              onClick={() => setQuantity(here)}
             >
               {t("inventory:scan.move.all", {
-                quantity: format(here.onHand, item.unit),
+                quantity: format(here, item.unit),
               })}
             </Button>
+          )}
+          {tracked && scanned.length === 0 && isQuantity(quantity) && (
+            <LotLinesField
+              workspaceId={workspaceId}
+              itemId={item.id}
+              siteId={from?.site.id ?? null}
+              binId={from?.bin?.id ?? "none"}
+              direction="out"
+              moving
+              quantity={quantity}
+              value={lines}
+              onChange={setLines}
+            />
           )}
           <Button
             type="submit"
             className={PRIMARY_BUTTON}
-            disabled={!isQuantity(quantity)}
+            disabled={!complete}
             loading={preflight.pending}
           >
-            {isQuantity(quantity)
+            {isQuantity(moving)
               ? t("inventory:scan.move.submitQuantity", {
-                  quantity: format(quantity, item.unit),
+                  quantity: format(moving, item.unit),
                 })
               : t("inventory:scan.move.submit")}
           </Button>

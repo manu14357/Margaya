@@ -50,6 +50,7 @@ const KINDS: readonly StockDocumentKind[] = [
   "shipment",
   "transfer",
   "adjustment",
+  "issue",
 ];
 const STATUSES = [
   "open",

@@ -133,4 +133,10 @@ describe("useRailDestinations", () => {
     m.modules = new Set(["quality", "costing", "maintenance"]);
     expect(rail()).toEqual(["projects", "maintenance"]);
   });
+
+  it("adds the shop floor of Production on a shared device", () => {
+    setSharedDeviceMode(true);
+    m.modules = new Set(["purchasing", "production"]);
+    expect(rail()).toEqual(["projects", "production"]);
+  });
 });

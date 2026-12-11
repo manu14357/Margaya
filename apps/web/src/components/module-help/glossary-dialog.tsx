@@ -63,6 +63,8 @@ export function GlossaryDialog({
     items: t("glossary:categories.items"),
     inventory: t("glossary:categories.inventory"),
     purchasing: t("glossary:categories.purchasing"),
+    lots: t("glossary:categories.lots"),
+    production: t("glossary:categories.production"),
   };
   const categoryLabel = (value: GlossaryCategory) => categoryLabels[value];
 

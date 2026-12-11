@@ -20,6 +20,13 @@ export const TRIGGER_TYPES = [
   "maintenance_order_completed",
   "item_method_activated",
   "change_request_released",
+  "lot_expiring",
+  "lot_held",
+  "lot_rejected",
+  "lot_recall_opened",
+  "work_order_released",
+  "work_order_completed",
+  "work_order_cancelled",
 ] as const satisfies readonly TriggerType[];
 
 export const ACTION_TYPES = [
@@ -44,6 +51,13 @@ export const TRIGGER_LABEL_KEYS = {
     "workspaceRules:triggers.maintenance_order_completed",
   item_method_activated: "workspaceRules:triggers.item_method_activated",
   change_request_released: "workspaceRules:triggers.change_request_released",
+  lot_expiring: "lots:list.rules.expiring",
+  lot_held: "lots:list.rules.held",
+  lot_rejected: "lots:list.rules.rejected",
+  lot_recall_opened: "lots:list.rules.recallOpened",
+  work_order_released: "production:orders.rules.released",
+  work_order_completed: "production:orders.rules.completed",
+  work_order_cancelled: "production:orders.rules.cancelled",
 } as const satisfies Record<TriggerType, string>;
 
 export const ACTION_LABEL_KEYS = {
@@ -64,6 +78,10 @@ export const TASK_ACTIONS = new Set<ActionType>([
 /** Triggers whose record has no task of its own (set_task_* never act). */
 export const TASKLESS_TRIGGERS = new Set<TriggerType>([
   "item_method_activated",
+  "lot_expiring",
+  "lot_held",
+  "lot_rejected",
+  "lot_recall_opened",
 ]);
 
 /** Triggers that can be limited to projects. */
@@ -71,7 +89,10 @@ export function takesProjects(type: TriggerType): boolean {
   return (
     type === "quality_issue_created" ||
     type === "quality_issue_closed" ||
-    type === "inspection_failed"
+    type === "inspection_failed" ||
+    type === "work_order_released" ||
+    type === "work_order_completed" ||
+    type === "work_order_cancelled"
   );
 }
 
@@ -98,6 +119,9 @@ export function triggerOf(
   switch (type) {
     case "quality_issue_created":
     case "quality_issue_closed":
+    case "work_order_released":
+    case "work_order_completed":
+    case "work_order_cancelled":
       return projectIds?.length ? { type, projectIds } : { type };
     case "inspection_failed":
       return projectIds?.length ? { type, projectIds } : { type };

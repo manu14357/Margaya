@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  acknowledgedCodes,
+  acknowledgedWarnings,
   displayValue,
   fieldChanges,
   fieldUpdates,
@@ -27,11 +27,21 @@ describe("record history text", () => {
     ).toEqual([{ field: "status", from: "open", to: "closed" }]);
   });
 
-  it("lists acknowledged warning codes", () => {
+  it("lists acknowledged warnings with what they named", () => {
     expect(
-      acknowledgedCodes({ warnings: [{ code: "LATE" }, { nope: 1 }] }),
-    ).toEqual(["LATE"]);
-    expect(acknowledgedCodes(null)).toEqual([]);
+      acknowledgedWarnings({
+        warnings: [
+          { code: "LATE", values: { days: 2 } },
+          { code: "SHORT" },
+          { nope: 1 },
+          null,
+        ],
+      }),
+    ).toEqual([
+      { code: "LATE", values: { days: 2 } },
+      { code: "SHORT", values: {} },
+    ]);
+    expect(acknowledgedWarnings(null)).toEqual([]);
   });
 
   it("reads both change shapes and hides raw ids", () => {

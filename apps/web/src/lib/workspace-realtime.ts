@@ -132,6 +132,10 @@ export function handleWorkspaceUserMessage(
       void queryClient.invalidateQueries({
         queryKey: ws("inventory", message.workspaceId),
       });
+      // A lot's page shows where it is and how much is left.
+      void queryClient.invalidateQueries({
+        queryKey: ws("lots", message.workspaceId),
+      });
       return true;
     }
     // A supplier, order, request for quote or supplier quote changed (ids
@@ -139,6 +143,21 @@ export function handleWorkspaceUserMessage(
     case "PURCHASING_CHANGED": {
       void queryClient.invalidateQueries({
         queryKey: ws("purchasing", message.workspaceId),
+      });
+      return true;
+    }
+    // A lot, hold or recall changed without stock moving.
+    case "LOTS_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("lots", message.workspaceId),
+      });
+      return true;
+    }
+    // A work order, operation or work instruction changed (ids only; costs
+    // come back through the cost routes).
+    case "PRODUCTION_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("production", message.workspaceId),
       });
       return true;
     }

@@ -188,6 +188,46 @@ describe("TaskTimeTracking", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("names a machine's entry and the operation, and keeps it out of the total", () => {
+    const at = { startTime: "2026-09-01T09:00:00.000Z", description: null };
+    m.entries = [
+      {
+        ...at,
+        id: "e1",
+        userName: "Mia Member",
+        duration: 5400,
+        workKind: "setup",
+        operationName: "Cut",
+        workCenterName: "Saw",
+      },
+      {
+        ...at,
+        id: "e2",
+        userName: null,
+        duration: 7200,
+        workKind: "machine",
+        operationName: "Cut",
+        workCenterName: "Saw",
+      },
+    ];
+    renderRow();
+    const trigger = screen.getByRole("button", {
+      name: /tasks:timeTracking.spentAria/,
+    });
+    expect(trigger).toHaveTextContent('{"hours":1,"minutes":30}');
+    fireEvent.click(trigger);
+    expect(screen.getByText("Saw")).toBeInTheDocument();
+    expect(
+      screen.queryByText("tasks:timeTracking.formerMember"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Cut · tasks:timeTracking.machineTime/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Cut · tasks:timeTracking.setup/),
+    ).toBeInTheDocument();
+  });
+
   const twoEntries = () => [
     {
       id: "mine",

@@ -64,11 +64,15 @@ import {
   useUpdateWallboard,
 } from "@/hooks/mutations/wallboard/use-wallboard-mutations";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useFloorWorkCenters } from "@/hooks/queries/production/use-floor";
 import { useGetViews } from "@/hooks/queries/view/use-get-views";
 import { useWallboards } from "@/hooks/queries/wallboard/use-wallboards";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import {
   BOARD_TARGET,
+  CENTER_TARGET,
   type DraftProblem,
   draftFromWallboard,
   draftProblem,
@@ -339,6 +343,12 @@ export function WallboardDialog({
   const update = useUpdateWallboard(projectId);
   const views = useGetViews({ workspaceId, projectId, enabled: open });
   const columns = useGetColumns(projectId);
+  const { canReadWorkOrders } = useWorkspacePermission();
+  const production = useWorkspaceApps(workspaceId).isEnabled("production");
+  const centers = useFloorWorkCenters(
+    workspaceId,
+    open && production && canReadWorkOrders(),
+  );
 
   const slideOptions: Option[] = useMemo(() => {
     const shared = (Array.isArray(views.data) ? views.data : []) as {
@@ -351,8 +361,12 @@ export function WallboardDialog({
       ...shared
         .filter((view) => view.access === "workspace")
         .map((view) => ({ value: view.id, label: view.name })),
+      ...(centers.data?.workCenters ?? []).map((center) => ({
+        value: `${CENTER_TARGET}${center.id}`,
+        label: t("wallboard:editor.workCenter", { name: center.name }),
+      })),
     ];
-  }, [views.data, t]);
+  }, [views.data, centers.data, t]);
   const columnOptions: Option[] = useMemo(
     () =>
       (

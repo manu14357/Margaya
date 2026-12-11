@@ -1,6 +1,8 @@
 import type { TFunction } from "i18next";
 import {
+  Barcode,
   Coins,
+  Factory,
   type LucideIcon,
   Package,
   ShieldCheck,
@@ -19,7 +21,9 @@ export type IntroModule =
   | "costing"
   | "items"
   | "inventory"
-  | "purchasing";
+  | "purchasing"
+  | "lots"
+  | "production";
 
 export type IntroContent = {
   icon: LucideIcon;
@@ -149,6 +153,43 @@ export function introContent(t: TFunction, module: IntroModule): IntroContent {
           },
           firstOrder: {
             label: t("setupChecklist:steps.purchasing.firstOrder"),
+            tab: "orders",
+          },
+        },
+      };
+    case "lots":
+      return {
+        icon: Barcode,
+        title: t("moduleIntro:modules.lots.title"),
+        description: t("moduleIntro:modules.lots.description"),
+        steps: {
+          // Tracking is set on the item's page.
+          trackedItem: {
+            label: t("setupChecklist:steps.lots.trackedItem"),
+            tab: "settings",
+          },
+          firstLot: {
+            label: t("setupChecklist:steps.lots.firstLot"),
+            tab: "lots",
+          },
+        },
+      };
+    case "production":
+      return {
+        icon: Factory,
+        title: t("moduleIntro:modules.production.title"),
+        description: t("moduleIntro:modules.production.description"),
+        steps: {
+          project: {
+            label: t("setupChecklist:steps.production.project"),
+            tab: "settings",
+          },
+          firstOrder: {
+            label: t("setupChecklist:steps.production.firstOrder"),
+            tab: "orders",
+          },
+          firstReport: {
+            label: t("setupChecklist:steps.production.firstReport"),
             tab: "orders",
           },
         },

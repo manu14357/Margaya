@@ -28,6 +28,9 @@ const KINDS: readonly MovementKind[] = [
   "adjust",
   "count",
   "scrap",
+  "issue",
+  "output",
+  "lot",
 ];
 const PICKER = `${FILTER_SELECT} sm:max-w-52`;
 
@@ -58,6 +61,9 @@ export function MovementsTab({
     adjust: t("inventory:movements.kinds.adjust"),
     count: t("inventory:movements.kinds.count"),
     scrap: t("inventory:movements.kinds.scrap"),
+    issue: t("inventory:movements.kinds.issue"),
+    output: t("inventory:movements.kinds.output"),
+    lot: t("inventory:movements.kinds.lot"),
   };
   const exportFile = useMutation({
     mutationFn: () =>

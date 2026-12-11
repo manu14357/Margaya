@@ -34,9 +34,12 @@ import {
   OpenIssueDialog,
   PickLineDialog,
 } from "./line-dialogs";
+import { LotNumber } from "./lot-number";
 import { stockItemCode } from "./pickers";
 import { isQuantity, useFormatQuantity } from "./quantity";
 import { useStockPosting } from "./use-stock-posting";
+
+const LOTS_SHOWN = 6;
 
 type LineDialog = "edit" | "correct" | "pick" | "inspect" | "issue";
 
@@ -167,6 +170,7 @@ function LineRow({
   const from =
     document.kind === "shipment" ||
     document.kind === "transfer" ||
+    (document.kind === "issue" && line.direction !== "in") ||
     line.direction === "out"
       ? bin(line.fromBin, document.site?.code)
       : null;
@@ -321,6 +325,17 @@ function LineRow({
           )}
         </div>
       </div>
+      <LineLots
+        workspaceId={workspaceId}
+        line={line}
+        missing={
+          (open || document.status === "in_approval") &&
+          !line.moved &&
+          (item?.tracking === "batch" || item?.tracking === "serial") &&
+          line.lots.length === 0
+        }
+        onChoose={can("edit") ? () => onDialog("edit") : undefined}
+      />
       {short && (
         <p className="inline-flex items-center gap-1.5 text-warning-foreground text-xs">
           <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
@@ -363,6 +378,97 @@ function LineRow({
       )}
       {posting.dialog}
     </li>
+  );
+}
+
+/** The batches or serial numbers of a line, with how much of each. */
+function LineLots({
+  workspaceId,
+  line,
+  missing,
+  onChoose,
+}: {
+  workspaceId: string;
+  line: StockDocumentLine;
+  /** Named before it can be posted. */
+  missing: boolean;
+  onChoose?: () => void;
+}) {
+  const { t } = useTranslation();
+  const format = useFormatQuantity();
+  const [all, setAll] = useState(false);
+  const serial = line.item?.tracking === "serial";
+  if (missing) {
+    const text = serial
+      ? t("inventory:documents.line.serialsMissing")
+      : t("inventory:documents.line.batchesMissing");
+    const icon = <TriangleAlert aria-hidden className="size-3.5 shrink-0" />;
+    return onChoose ? (
+      <div>
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          className="text-warning-foreground"
+          onClick={onChoose}
+        >
+          {icon}
+          {text}
+        </Button>
+      </div>
+    ) : (
+      <p className="inline-flex items-center gap-1.5 text-warning-foreground text-xs">
+        {icon}
+        {text}
+      </p>
+    );
+  }
+  if (line.lots.length === 0) return null;
+  const shown = all ? line.lots : line.lots.slice(0, LOTS_SHOWN);
+  return (
+    <ul
+      aria-label={serial ? t("lots:fields.serials") : t("lots:fields.batches")}
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+    >
+      {shown.map((entry) => (
+        <li key={entry.id} className="inline-flex min-w-0 items-baseline gap-1">
+          <LotNumber
+            workspaceId={workspaceId}
+            lot={
+              entry.lot ?? {
+                number:
+                  entry.number ?? t("inventory:documents.line.nextNumber"),
+              }
+            }
+          />
+          {!serial && (
+            <span className="text-muted-foreground tabular-nums">
+              {format(
+                entry.correctedQuantity ?? entry.quantity,
+                line.item?.unit,
+              )}
+            </span>
+          )}
+        </li>
+      ))}
+      {line.lots.length > LOTS_SHOWN && (
+        <li>
+          <Button
+            type="button"
+            variant="link"
+            size="xs"
+            className="h-auto px-0"
+            onClick={() => setAll(!all)}
+          >
+            {all
+              ? t("inventory:documents.line.fewerLots")
+              : t("inventory:documents.line.moreLots", {
+                  count: line.lots.length - LOTS_SHOWN,
+                })}
+          </Button>
+        </li>
+      )}
+    </ul>
   );
 }
 

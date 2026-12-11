@@ -28,6 +28,8 @@ import { WhereUsedList } from "./where-used-list";
 
 const m = vi.hoisted(() => ({
   canUpdate: true,
+  production: false,
+  updateLine: vi.fn(),
   getItemMethod: vi.fn(),
   listItemMethods: vi.fn(),
   openMethod: vi.fn(),
@@ -49,7 +51,13 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReleaseItemMethods: () => m.canUpdate,
     canReadCosts: () => false,
     canRunItemCostRollups: () => false,
+    canReadWorkInstructions: () => true,
     isCheckingPermissions: false,
+  }),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({
+    isEnabled: (app: string) => app === "production" && m.production,
   }),
 }));
 vi.mock("@/fetchers/item-method/item-method", async (importOriginal) => ({
@@ -57,6 +65,7 @@ vi.mock("@/fetchers/item-method/item-method", async (importOriginal) => ({
     typeof import("@/fetchers/item-method/item-method")
   >()),
   getItemMethod: m.getItemMethod,
+  updateItemMethodLine: m.updateLine,
   listItemMethods: m.listItemMethods,
   getItemBom: m.getItemBom,
   getItemWhereUsed: m.getItemWhereUsed,
@@ -185,6 +194,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   m.canUpdate = true;
+  m.production = false;
 });
 
 describe("pure helpers", () => {
@@ -382,6 +392,44 @@ describe("ItemMethodEditor", () => {
         name: 'itemMethods:bom.actionsFor {"name":"Hex bolt M8"}',
       }),
     ).toBeInTheDocument();
+  });
+
+  it("lets a line leave stock by itself only where orders are made", async () => {
+    m.getItemMethod.mockResolvedValue(detail());
+    m.updateLine.mockResolvedValue({});
+    const edit = async () => {
+      fireEvent.click(
+        await screen.findByRole("button", { name: /bom\.actionsFor/ }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", {
+          name: "itemMethods:common.edit",
+        }),
+      );
+      return screen.findByRole("dialog");
+    };
+    const { unmount } = render(
+      <ItemMethodEditor workspaceId="w1" itemId="top" methodId="m1" />,
+      { wrapper: wrapper() },
+    );
+    expect(within(await edit()).queryByRole("switch")).toBeNull();
+    unmount();
+
+    m.production = true;
+    render(<ItemMethodEditor workspaceId="w1" itemId="top" methodId="m1" />, {
+      wrapper: wrapper(),
+    });
+    const dialog = within(await edit());
+    fireEvent.click(dialog.getByRole("switch"));
+    fireEvent.click(
+      dialog.getByRole("button", { name: "itemMethods:common.save" }),
+    );
+    await vi.waitFor(() =>
+      expect(m.updateLine).toHaveBeenCalledWith(
+        "l1",
+        expect.objectContaining({ consume: "backflush" }),
+      ),
+    );
   });
 
   it("says why a method is locked and hides every edit control", async () => {

@@ -438,9 +438,13 @@ export function useReferenceText() {
               ? t("maintenance:workCenters.refRoutings", {
                   count: reference.count,
                 })
-              : t("maintenance:workCenters.refProcesses", {
-                  count: reference.count,
-                }),
+              : reference.key === "work_orders"
+                ? t("maintenance:workCenters.refWorkOrders", {
+                    count: reference.count,
+                  })
+                : t("maintenance:workCenters.refProcesses", {
+                    count: reference.count,
+                  }),
       )
       .join(", ");
 }

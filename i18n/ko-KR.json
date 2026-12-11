@@ -2605,7 +2605,10 @@
 				"purchase_order": "발주서",
 				"rfq": "견적 요청",
 				"stock": "재고",
-				"supplier": "공급업체"
+				"supplier": "공급업체",
+				"lot": "로트",
+				"work_instruction": "작업 표준서",
+				"work_order": "작업 지시"
 			},
 			"permissions": {
 				"project": {
@@ -3142,6 +3145,72 @@
 					"update": {
 						"description": "공급업체와 담당자, 주소, 품목을 편집합니다.",
 						"label": "공급업체 편집"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "로트 보기",
+						"description": "로트와 일련번호를 보고 어디로 갔는지 추적합니다."
+					},
+					"update": {
+						"label": "로트 편집",
+						"description": "번호, 날짜, 속성을 변경하고 로트를 분할하거나 병합합니다."
+					},
+					"hold": {
+						"label": "로트 보류",
+						"description": "로트와 일련번호를 보류하거나 보류를 해제하고, 불합격 처리합니다."
+					},
+					"recall": {
+						"label": "리콜 진행",
+						"description": "리콜을 시작하고 찾은 로트와 일련번호를 모두 보류합니다."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "작업 지시 보기",
+						"description": "볼 수 있는 프로젝트의 작업 지시와 진행 상황을 볼 수 있습니다. 원가를 보려면 비용 보기 권한도 필요합니다."
+					},
+					"create": {
+						"label": "작업 지시 만들기",
+						"description": "작업 지시를 하나씩 또는 여러 건을 연속으로 만듭니다."
+					},
+					"update": {
+						"label": "작업 지시 편집",
+						"description": "작업 지시를 편집하고 일시 중지하고 순서를 정하며, 사유를 남기고 확인 항목을 통과시킵니다."
+					},
+					"release": {
+						"label": "작업 지시 발행",
+						"description": "작업 지시를 현장으로 내려보냅니다."
+					},
+					"report": {
+						"label": "작업 보고",
+						"description": "공정을 시작하고 완료하며 수량, 단계, 자재를 기록합니다."
+					},
+					"complete": {
+						"label": "작업 지시 완료",
+						"description": "작업 지시를 완료하고, 완료된 작업 지시를 다시 엽니다."
+					},
+					"close": {
+						"label": "작업 지시 마감",
+						"description": "완료된 작업 지시를 마감하고 남은 원가를 정산합니다."
+					},
+					"cancel": {
+						"label": "작업 지시 취소",
+						"description": "끝까지 진행하지 않을 작업 지시를 취소합니다."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "작업 표준서 보기",
+						"description": "작업 표준서를 볼 수 있습니다."
+					},
+					"run": {
+						"label": "작업 표준서 수행",
+						"description": "작업 표준서를 따라 작업하고 확인 항목에 답합니다."
+					},
+					"manage": {
+						"label": "작업 표준서 관리",
+						"description": "작업 표준서를 작성하고 게시하고 보관합니다."
 					}
 				}
 			},
@@ -5594,6 +5663,10 @@
 			"supplier_quote_submitted": {
 				"content": "단가가 도착했습니다. 요청을 열어 비교하세요.",
 				"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다"
 			}
 		},
 		"reminderLeadTime": {
@@ -5658,7 +5731,8 @@
 				"unavailable": "이 작업은 더 이상 사용할 수 없습니다",
 				"label": "읽기 창",
 				"showProperties": "속성 표시",
-				"hideProperties": "속성 숨기기"
+				"hideProperties": "속성 숨기기",
+				"openOperation": "공정 열기"
 			},
 			"retry": "다시 시도",
 			"snooze": {
@@ -5740,7 +5814,8 @@
 				"purchase_order_confirmed": "공급업체가 발주서를 확인했습니다",
 				"purchase_order_late": "발주서의 납기가 지연되었습니다",
 				"supplier_quote_declined": "공급업체가 견적 제출을 거절했습니다",
-				"supplier_quote_submitted": "공급업체가 단가를 보냈습니다"
+				"supplier_quote_submitted": "공급업체가 단가를 보냈습니다",
+				"operation_assigned": "회원님에게 공정을 할당했습니다"
 			},
 			"viewing": {
 				"archived": "보관된 알림을 보고 있습니다",
@@ -6088,7 +6163,18 @@
 		"reopened": "작업을 {{from}}에서 {{to}}(으)로 다시 열었음: {{reason}}",
 		"viaSharedDevice": "공유 기기 {{name}}을(를) 통해",
 		"assetLinked": "{{code}} · {{name}}을(를) 연결함",
-		"assetUnlinked": "{{code}} · {{name}} 연결을 해제함"
+		"assetUnlinked": "{{code}} · {{name}} 연결을 해제함",
+		"workOrder": {
+			"cancelled": "작업 지시 {{number}}을(를) 취소함",
+			"closed": "작업 지시 {{number}}을(를) 마감함",
+			"completed": "작업 지시 {{number}}을(를) 완료함",
+			"created": "작업 지시 {{number}}을(를) 생성함",
+			"deleted": "작업 지시 {{number}}을(를) 삭제함",
+			"draft": "작업 지시 {{number}}을(를) 초안으로 되돌림",
+			"inProgress": "작업 지시 {{number}}을(를) 진행 중으로 변경함",
+			"paused": "작업 지시 {{number}}을(를) 일시 중지함",
+			"released": "작업 지시 {{number}}을(를) 발행함"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -6896,7 +6982,10 @@
 			"editEndBeforeStart": "종료 시간은 시작 시간보다 빠를 수 없습니다.",
 			"editSave": "저장",
 			"edited": "시간 기록을 업데이트했습니다",
-			"editError": "시간 기록을 업데이트하지 못했습니다"
+			"editError": "시간 기록을 업데이트하지 못했습니다",
+			"machine": "설비",
+			"machineTime": "설비 시간",
+			"setup": "준비"
 		},
 		"bulk": {
 			"selectedCount": "{{count}}개 선택됨",
@@ -10952,7 +11041,9 @@
 			"project": "프로젝트",
 			"hours": "시간",
 			"formerMember": "이전 멤버",
-			"empty": "이 기간에 기록된 시간이 없습니다"
+			"empty": "이 기간에 기록된 시간이 없습니다",
+			"machine": "설비 시간",
+			"machineNote": "작업장 자체의 가동 시간입니다. 다른 수치에는 포함되지 않습니다."
 		}
 	},
 	"pages": {
@@ -24997,7 +25088,20 @@
 			"projectBoard": "프로젝트 보드",
 			"offline": "오프라인 – 마지막 업데이트 표시 중",
 			"updated": "{{time}}에 업데이트됨",
-			"slidePosition": "슬라이드 {{current}} / {{total}}"
+			"slidePosition": "슬라이드 {{current}} / {{total}}",
+			"queue": {
+				"down": "가동 중단",
+				"due": "마감일 {{date}}",
+				"late": "{{date}}부터 지연",
+				"maintained": "정비 중",
+				"next": "다음",
+				"nothingNext": "대기 중인 공정이 없습니다.",
+				"nothingRuns": "진행 중인 공정이 없습니다.",
+				"now": "현재",
+				"pieces": "{{good}} / {{target}} {{unit}}",
+				"since": "{{time}}부터",
+				"waits": "이전 공정 대기 중"
+			}
 		},
 		"editor": {
 			"newTitle": "새 월보드",
@@ -25010,7 +25114,7 @@
 			"themeLight": "라이트",
 			"showClock": "시계 표시",
 			"slides": "슬라이드",
-			"slidesHint": "각 슬라이드는 프로젝트 보드나 공유 보기이며, 설정한 시간 동안 표시됩니다.",
+			"slidesHint": "각 슬라이드는 프로젝트 보드, 공유 보기 또는 작업장이며, 설정한 시간 동안 표시됩니다.",
 			"slideShows": "슬라이드 {{number}} 내용",
 			"dwell": "화면 표시 시간(초)",
 			"projectBoard": "프로젝트 보드",
@@ -25054,7 +25158,8 @@
 			},
 			"cancel": "취소",
 			"save": "저장",
-			"create": "월보드 만들기"
+			"create": "월보드 만들기",
+			"workCenter": "작업장: {{name}}"
 		},
 		"toast": {
 			"saved": "월보드를 저장했습니다",
@@ -25329,8 +25434,15 @@
 				"attachmentUpload": "사진 또는 파일",
 				"inspectionStart": "점검 시작됨",
 				"inspectionAnswer": "점검 답변",
-				"inspectionComplete": "점검 최종 확인됨"
-			}
+				"inspectionComplete": "점검 최종 확인됨",
+				"floorEndShift": "근무 종료됨",
+				"floorFinish": "공정 완료됨",
+				"floorPause": "작업 일시 중지됨",
+				"floorReport": "수량 보고됨",
+				"floorStart": "작업 시작됨",
+				"floorStep": "단계 답변"
+			},
+			"sendAnyway": "그래도 보내기"
 		},
 		"taskChanges": {
 			"title": "이 기기에서 대기 중"
@@ -25399,11 +25511,16 @@
 			"name": "품목"
 		},
 		"lots": {
-			"description": "입고부터 출하까지 배치와 일련번호를 추적합니다.",
-			"name": "로트 및 일련번호"
+			"description": "입고부터 출고까지 로트와 일련번호를 추적합니다.",
+			"name": "로트",
+			"preview": {
+				"capture": "입고, 이동, 실사, 출고할 때마다 로트 번호나 일련번호를 기록합니다.",
+				"recall": "불량 로트가 관련된 모든 것을 보류하고 작업 하나에서 후속 조치를 관리합니다.",
+				"trace": "로트가 무엇으로 만들어졌고 어디로 갔는지 클릭 한 번으로 확인합니다."
+			}
 		},
 		"maintenance": {
-			"description": "작업 지시와 예방 정비로 설비 가동을 유지합니다.",
+			"description": "정비 오더와 계획 정비로 설비 가동을 유지합니다.",
 			"name": "정비",
 			"preview": {
 				"orders": "고장에 대한 정비 오더를 등록하고 완료될 때까지 추적합니다.",
@@ -25418,7 +25535,12 @@
 		},
 		"production": {
 			"description": "현장에서 작업 지시를 계획하고 실행합니다.",
-			"name": "생산"
+			"name": "생산",
+			"preview": {
+				"costs": "작업 지시의 예상 원가와 실제 원가를 비교합니다.",
+				"floor": "휴대폰이나 공유 태블릿에서 작업을 시작하고 보고하고 완료합니다.",
+				"orders": "부품의 제조 방법으로 작업 지시를 계획하고 준비되면 발행합니다."
+			}
 		},
 		"purchasing": {
 			"description": "공급업체에 발주하고 도착한 물품을 입고합니다.",
@@ -26406,7 +26528,8 @@
 			"timeUnit": "기본 시간 단위",
 			"up": "가동 중",
 			"deleteDescription": "어떤 오더나 계획에도 사용되지 않는 작업장만 삭제할 수 있습니다. 사용 중인 작업장은 남으므로 대신 비활성화하세요.",
-			"refRoutings_other": "라우팅 {{count}}개"
+			"refRoutings_other": "라우팅 {{count}}개",
+			"refWorkOrders_other": "작업 지시 {{count}}건"
 		},
 		"task": {
 			"loadError": "정비 오더를 불러오지 못했습니다.",
@@ -26981,7 +27104,12 @@
 				"rfq": "견적 요청",
 				"supplier_quote": "공급업체 견적",
 				"inventory_count": "재고 실사",
-				"inventory_kanban": "칸반 카드"
+				"inventory_kanban": "칸반 카드",
+				"lot_batch": "로트",
+				"lot_recall": "리콜",
+				"lot_serial": "일련번호",
+				"work_instruction": "작업 표준서",
+				"work_order": "작업 지시"
 			},
 			"suffix": "접미사",
 			"title": "번호 체계",
@@ -27567,7 +27695,9 @@
 			"maintenance": "정비",
 			"quality": "품질",
 			"inventory": "재고",
-			"purchasing": "구매"
+			"purchasing": "구매",
+			"lots": "로트",
+			"production": "생산"
 		},
 		"description": "모듈에서 사용하는 용어를 쉬운 말로 설명합니다.",
 		"empty": "“{{query}}”와 일치하는 용어가 없습니다.",
@@ -27748,6 +27878,58 @@
 			"stockLocation": {
 				"definition": "사업장 안에서 재고를 보관하는 선반, 랙, 칸 또는 구역입니다.",
 				"term": "재고 위치"
+			},
+			"backflush": {
+				"definition": "자재를 미리 직접 불출하는 대신 완성품을 입고할 때 재고에서 자동으로 불출하는 방식입니다.",
+				"term": "자동 불출(백플러시)"
+			},
+			"genealogy": {
+				"definition": "로트의 양방향 이력입니다. 무엇으로 만들어졌고 무엇에 투입되었는지 보여 줍니다.",
+				"term": "추적"
+			},
+			"lot": {
+				"definition": "한 품목을 함께 만들거나 함께 입고해 하나의 번호를 공유하는 수량입니다.",
+				"term": "로트(배치)"
+			},
+			"lotHold": {
+				"definition": "보류된 로트는 재고에 남아 있지만 누군가 보류를 해제할 때까지 사용하거나 출고할 수 없습니다.",
+				"term": "보류"
+			},
+			"operation": {
+				"definition": "절단이나 조립처럼 한 작업장에서 수행하는 부품 제조의 한 단계입니다.",
+				"term": "공정"
+			},
+			"productionRecord": {
+				"definition": "누가 어떤 로트로 어떤 확인을 거쳐 작업 지시를 생산했는지 남기는 변경 불가 기록입니다. 담당자가 검토하고 확정합니다.",
+				"term": "생산 기록"
+			},
+			"recall": {
+				"definition": "불량 로트가 투입된 모든 것을 찾아 보류하고, 받은 고객에게 알리는 일입니다.",
+				"term": "리콜"
+			},
+			"routing": {
+				"definition": "부품이 거치는 공정을 순서대로 정리한 목록입니다.",
+				"term": "라우팅"
+			},
+			"scrapAllowance": {
+				"definition": "일부가 손실될 것을 예상해 추가로 투입하는 수량입니다.",
+				"term": "폐기 여유 수량"
+			},
+			"serialNumber": {
+				"definition": "제품 하나에만 붙는 번호입니다. 같은 품목에서 번호가 같은 제품은 없습니다.",
+				"term": "일련번호"
+			},
+			"shelfLife": {
+				"definition": "품목을 만들거나 입고한 후 사용할 수 있는 기간입니다.",
+				"term": "유효 기간"
+			},
+			"workInProgress": {
+				"definition": "아직 끝나지 않은 작업 지시에 이미 들어간 자재와 작업의 원가입니다.",
+				"term": "재공품"
+			},
+			"workOrder": {
+				"definition": "한 품목을 정해진 날짜까지 정해진 수량만큼 만들라는 지시입니다.",
+				"term": "작업 지시"
 			}
 		},
 		"title": "용어집"
@@ -27787,7 +27969,10 @@
 			"unit": "단위",
 			"version": "v{{version}}",
 			"outdated": "이전 리비전",
-			"outdatedHint": "이 품목의 현재 리비전은 다른 리비전입니다."
+			"outdatedHint": "이 품목의 현재 리비전은 다른 리비전입니다.",
+			"backflush": "재고에서 자동 불출",
+			"backflushBadge": "자동 불출",
+			"backflushHint": "완성품을 입고하면 작업 지시가 이 부품을 재고에서 자동으로 불출합니다. 끄면 직접 불출해야 하며, 로트와 일련번호로 관리하는 부품은 항상 직접 불출합니다."
 		},
 		"changeStage": {
 			"approved": "승인됨",
@@ -27862,7 +28047,9 @@
 			"runInvalid": "가공 시간을 2.5와 같은 숫자로 입력하세요.",
 			"runResult": "단위당 {{minutes}}분",
 			"runTime": "단위당 가공 시간",
-			"runTimeUnit": "가공 시간 입력 단위"
+			"runTimeUnit": "가공 시간 입력 단위",
+			"workInstruction": "작업 표준서",
+			"workInstructionRequired": "공정을 완료하기 전에 작업 표준서를 마쳐야 함"
 		},
 		"operationType": {
 			"assembly": "조립",
@@ -27889,7 +28076,7 @@
 			"search": "번호나 이름으로 검색"
 		},
 		"rollup": {
-			"assumedHint": "구매품과 재고품에는 아직 자체 원가가 없습니다. 각각의 예상 원가를 입력하세요. 비워 두면 누락으로 보고됩니다.",
+			"assumedHint": "이 예상 원가는 구매품과 재고품의 원가를 불러오지 않습니다. 각각의 예상 원가를 입력하세요. 비워 두면 누락으로 보고됩니다.",
 			"assumedTitle": "가정 단위 원가({{currency}})",
 			"breakdown": "구성 품목별 원가",
 			"costInvalid": "각 원가를 12.50과 같은 금액으로 입력하세요.",
@@ -28413,6 +28600,14 @@
 			"purchasing": {
 				"description": "공급업체와 단가를 여기에서 관리하고, 발주서를 보내고, 도착한 물품을 발주서 기준으로 기록하세요.",
 				"title": "구매 모듈에 오신 것을 환영합니다"
+			},
+			"lots": {
+				"description": "로트와 개별 제품에 번호를 부여하고 각각 어디에서 왔고 어디로 갔는지 확인합니다.",
+				"title": "로트 모듈에 오신 것을 환영합니다"
+			},
+			"production": {
+				"description": "만드는 부품의 작업 지시를 만들고, 현장에서 작업을 보고하고, 완성품을 재고로 입고합니다.",
+				"title": "생산 모듈에 오신 것을 환영합니다"
 			}
 		},
 		"progress": "{{total}}개 중 {{done}}개 완료"
@@ -28736,6 +28931,15 @@
 				"firstOrder": "발주서 만들기",
 				"supplier": "공급업체 추가하기",
 				"supplierItem": "공급업체 판매 품목 추가하기"
+			},
+			"lots": {
+				"firstLot": "첫 로트 입고하거나 만들기",
+				"trackedItem": "품목을 로트 또는 일련번호로 추적하기"
+			},
+			"production": {
+				"firstOrder": "작업 지시 만들기",
+				"firstReport": "공정에서 작업 보고하기",
+				"project": "작업 지시용 프로젝트 선택하기"
 			}
 		}
 	},
@@ -28910,7 +29114,7 @@
 			"no-priority": "우선순위 없음",
 			"urgent": "긴급"
 		},
-		"subtitle": "워크스페이스 전체의 앱 기록(NCR, 점검, 정비 오더, 품목, 변경 요청)에 반응하는 규칙입니다. 프로젝트 규칙은 각 프로젝트의 워크플로 설정에 그대로 있습니다.",
+		"subtitle": "워크스페이스 전체의 앱 기록(NCR, 점검, 정비 오더, 작업 지시, 로트, 품목, 변경 요청)에 반응하는 규칙입니다. 프로젝트 규칙은 각 프로젝트의 워크플로 설정에 그대로 있습니다.",
 		"summary_other": "{{trigger}} 시 · 동작 {{count}}개",
 		"title": "자동화",
 		"toast": {
@@ -28992,7 +29196,15 @@
 				"replace": "바꾸기: {{total}}",
 				"save": "결과 저장",
 				"saveQuantity": "{{quantity}} 저장",
-				"title": "결과 입력"
+				"title": "결과 입력",
+				"addNew": "새로 추가",
+				"changeNumber": "번호 변경",
+				"expiresOn": "라벨의 유효 기한(있는 경우)",
+				"notThere": "여기에 없음",
+				"serial": "일련번호",
+				"there": "여기에 있음",
+				"unknownBatch": "이 품목에는 로트 {{number}}이(가) 없습니다. 라벨의 번호를 확인하세요. 번호가 맞으면 새 로트로 추가하세요.",
+				"unknownSerial": "이 품목에는 일련번호 {{number}}이(가) 없습니다. 라벨의 번호를 확인하세요. 번호가 맞으면 새 번호로 추가하세요."
 			},
 			"export": "CSV로 내보내기",
 			"filterSite": "사업장으로 필터링",
@@ -29199,7 +29411,9 @@
 				"sent": "{{number}}의 승인을 요청했습니다",
 				"set": "수량 지정",
 				"submit": "조정",
-				"title": "재고 조정"
+				"title": "재고 조정",
+				"whichBatch": "로트",
+				"whichSerial": "일련번호"
 			},
 			"approvalBanner": "승인 대기 중입니다. 승인되고 전기되면 재고가 바뀝니다.",
 			"approvalPolicy": {
@@ -29236,7 +29450,8 @@
 				"quantity": "올바른 수량",
 				"sourceDescription": "{{line}}. 이 항목은 발주서에 속해 있어 수량을 줄일 수만 있습니다.",
 				"submit": "정정",
-				"title": "수량 정정"
+				"title": "수량 정정",
+				"perLot": "각각의 올바른 수량"
 			},
 			"createdBy": "{{date}}에 {{name}}님이 만듦",
 			"deleteDescription": "초안과 항목이 삭제됩니다. 재고는 바뀌지 않습니다.",
@@ -29252,7 +29467,12 @@
 				"move_out": "이동 출고",
 				"receipt": "입고됨",
 				"scrap": "폐기됨",
-				"shipment": "출고됨"
+				"shipment": "출고됨",
+				"issue": "불출",
+				"issue_return": "생산에서 반납",
+				"lot_in": "로트 변경 입고",
+				"lot_out": "로트 변경 출고",
+				"output": "생산 입고"
 			},
 			"fileLibrary": "재고 문서",
 			"filterKind": "유형",
@@ -29331,7 +29551,8 @@
 				"adjustment": "조정",
 				"receipt": "입고",
 				"shipment": "출고",
-				"transfer": "이동"
+				"transfer": "이동",
+				"issue": "자재 불출"
 			},
 			"kindAll": "모든 유형",
 			"kindHint": {
@@ -29369,7 +29590,12 @@
 				"unit": "단위",
 				"usualBin": "기본 위치",
 				"was": "이전: {{quantity}}",
-				"why": "사유"
+				"why": "사유",
+				"batchesMissing": "로트를 선택하세요",
+				"fewerLots": "간단히 보기",
+				"moreLots_other": "{{count}}개 더 보기",
+				"nextNumber": "다음 번호",
+				"serialsMissing": "일련번호를 선택하세요"
 			},
 			"lines": {
 				"empty": "이 문서에는 항목이 없습니다.",
@@ -29397,7 +29623,8 @@
 				"adjustment": "재고 조정",
 				"receipt": "재고 입고",
 				"shipment": "재고 출고",
-				"transfer": "재고 이동"
+				"transfer": "재고 이동",
+				"issue": "자재 불출"
 			},
 			"pdf": {
 				"carrier": "운송사",
@@ -29429,7 +29656,15 @@
 				"to": "받는 곳",
 				"tracking": "운송장 번호",
 				"unit": "단위",
-				"voided": "무효"
+				"voided": "무효",
+				"direction": "불출 또는 반납",
+				"downloadIssueSlip": "자재 불출증 다운로드(PDF)",
+				"issued": "불출",
+				"issuedAt": "사업장",
+				"issuedBy": "불출 담당자",
+				"issueSlip": "자재 불출증",
+				"returned": "반납",
+				"workOrder": "작업 지시"
 			},
 			"pick": {
 				"partHint": "일부만 옮기려면 더 적은 수량을 입력하세요. 나머지는 미완료로 남습니다.",
@@ -29457,7 +29692,7 @@
 				"inspectionBinMissing": "일부 품목은 입고 시 검사가 필요하지만 이 사업장에 검사 위치가 없습니다. 관리자가 재고 설정에서 지정할 수 있습니다.",
 				"inspectionHold": "{{bin}}의 {{item}}: {{held}}은(는) 검사 대기 중이라 내보낼 수 없습니다.",
 				"inspectionHoldHidden": "{{item}}: 그곳의 재고 일부가 검사 대기 중이라 내보낼 수 없습니다.",
-				"itemNeedsLots": "{{item}}은(는) 로트 또는 일련번호로 추적하는 품목이며, 재고 문서에서는 아직 지원하지 않습니다.",
+				"itemNeedsLots": "{{item}}은(는) 로트 또는 일련번호로 추적합니다. 이동하려면 로트 모듈을 켜세요.",
 				"itemNotStocked": "{{item}}은(는) 재고로 관리하지 않습니다. 먼저 품목의 추적 방식을 변경하세요.",
 				"leavesHold": "{{item}}: {{bin}}의 재고는 가용 재고가 아닙니다. 이 이동으로 가용 재고가 됩니다.",
 				"negativeStock": "{{item}}: 현재고 {{onHand}}, 필요 수량 {{needed}}.",
@@ -29476,7 +29711,23 @@
 				"siteArchived": "{{site}}은(는) 보관되어 새 재고를 받을 수 없습니다.",
 				"sourceLineIncrease": "이 항목은 발주서에 속해 있습니다. 나머지는 그곳에서 입고하거나 출고하세요.",
 				"storageRule": "{{item}}에는 {{types}} 유형의 위치가 필요합니다(규칙 “{{rule}}”).",
-				"storageRuleBin": "{{item}}에는 {{types}} 유형의 위치가 필요하지만 {{bin}}은(는) 해당하지 않습니다(규칙 “{{rule}}”)."
+				"storageRuleBin": "{{item}}에는 {{types}} 유형의 위치가 필요하지만 {{bin}}은(는) 해당하지 않습니다(규칙 “{{rule}}”).",
+				"batchMissing": "{{item}}: 로트를 선택하세요.",
+				"lotExpired": "{{item}}은(는) {{date}}에 만료되었습니다.",
+				"lotExpiredNeedsReason": "{{item}}은(는) {{date}}에 만료되었습니다. 그래도 사용하려면 사유를 입력하세요.",
+				"lotExpiresBeforeMade": "{{item}}의 유효 기한이 제조일보다 빠릅니다.",
+				"lotExpiryDiffers": "{{item}}은(는) 이미 있으며 유효 기한은 {{date}}입니다. 이 날짜가 유지됩니다.",
+				"lotExpiryMissing": "{{item}}: 유효 기한을 입력하세요.",
+				"lotExpiryNone": "{{item}}은(는) 유효 기한 없이 이미 등록되어 있습니다. 그대로 유지됩니다.",
+				"lotOf": "{{item}}, {{lot}}",
+				"lotOnHold": "{{item}}은(는) 보류 중입니다.",
+				"lotPropertyInvalid": "{{item}}: “{{property}}” 값을 확인하세요.",
+				"lotPropertyMissing": "{{item}}: “{{property}}” 값을 입력하세요.",
+				"lotRejected": "{{item}}은(는) 불합격 처리되었습니다.",
+				"lotsDoNotAddUp": "{{item}}: 로트 합계는 {{total}}이지만 항목 수량은 {{quantity}}입니다.",
+				"serialInStock": "{{item}}은(는) 이미 재고에 있습니다.",
+				"serialMissing": "{{item}}: 일련번호를 선택하세요.",
+				"serialNotOne": "{{item}}: 일련번호 하나는 1개입니다."
 			},
 			"purpose": {
 				"customer": "고객에게",
@@ -29557,8 +29808,11 @@
 				"leavesHold": "가용이 아닌 위치에서 재고가 나갔습니다.",
 				"negativeStock": "재고가 0 미만이 됩니다.",
 				"overShipment": "주문 수량보다 많습니다.",
-				"storageRule": "위치가 보관 규칙에 맞지 않습니다."
-			}
+				"storageRule": "위치가 보관 규칙에 맞지 않습니다.",
+				"lotExpired": "만료된 재고를 사용했습니다",
+				"lotExpiryDiffers": "로트의 유효 기한이 달랐습니다"
+			},
+			"sourceWorkOrder": "작업 지시"
 		},
 		"kanban": {
 			"alreadyAsked": "이미 보충이 진행 중입니다",
@@ -29747,7 +30001,10 @@
 				"move": "이동",
 				"receipt": "입고",
 				"scrap": "폐기",
-				"shipment": "출고"
+				"shipment": "출고",
+				"issue": "생산 불출",
+				"lot": "분할 또는 병합",
+				"output": "생산 입고"
 			},
 			"reversal": "되돌림",
 			"reversed": "되돌려짐",
@@ -29761,7 +30018,12 @@
 				"move_out": "이동 출고",
 				"receipt": "입고됨",
 				"scrap": "폐기됨",
-				"shipment": "출고됨"
+				"shipment": "출고됨",
+				"issue": "생산 불출",
+				"issue_return": "생산에서 반납",
+				"lot_in": "다른 로트에서 옮겨 옴",
+				"lot_out": "다른 로트로 옮김",
+				"output": "생산 입고"
 			}
 		},
 		"noAccess": {
@@ -29877,7 +30139,10 @@
 				"submit": "이동",
 				"submitQuantity": "{{quantity}} 이동",
 				"to": "도착 위치",
-				"toNoBin": "위치 없이 사업장에 두기"
+				"toNoBin": "위치 없이 사업장에 두기",
+				"clearLots": "다른 번호 선택",
+				"moreSerials": "함께 이동하려면 다음 일련번호를 스캔하세요.",
+				"notThere": "{{number}}은(는) {{place}}에 없습니다. 따로 이동하세요."
 			},
 			"pad": {
 				"back": "마지막 숫자 지우기",
@@ -29994,7 +30259,8 @@
 				"run_other": "{{count}}행 가져오기",
 				"template": "예시 파일 저장",
 				"title": "기초 재고 가져오기",
-				"tooLarge": "파일이 2 MB보다 큽니다. 더 작은 파일로 나누세요."
+				"tooLarge": "파일이 2 MB보다 큽니다. 더 작은 파일로 나누세요.",
+				"lotColumns": "로트와 일련번호에는 lot 열과 YYYY-MM-DD 형식의 expires_on 열도 사용합니다."
 			},
 			"item": {
 				"allMovements": "모든 입출고 내역",
@@ -30004,7 +30270,7 @@
 				"movements": "최근 입출고 내역",
 				"noBin": "위치 없음",
 				"noStockHere": "이 사업장에는 재고가 없습니다.",
-				"notStocked": "이 품목은 재고로 관리하지 않습니다. 재고를 관리하려면 추적 방식을 ‘수량만’으로 설정하세요.",
+				"notStocked": "이 품목은 재고로 관리하지 않습니다. 재고를 관리하려면 추적 방식을 변경하세요.",
 				"planOther": "다른 사업장 계획 추가",
 				"title": "재고"
 			},
@@ -30102,21 +30368,23 @@
 			"updated": "원가를 변경했습니다"
 		},
 		"invalid": "원가를 0 이상의 숫자로 입력하세요. 소수점 이하 최대 6자리까지 가능합니다.",
-		"lock": "품목을 다른 가격에 구매해도 이 원가 유지",
+		"lock": "품목을 다른 원가로 구매하거나 생산해도 이 원가 유지",
 		"locked": "잠김",
-		"lockedHint": "구매해도 바뀌지 않습니다.",
+		"lockedHint": "구매하거나 생산해도 원가가 바뀌지 않습니다.",
 		"manual": "{{name}}님이 설정함",
 		"manualUnknown": "직접 설정함",
-		"none": "아직 원가가 없습니다. 첫 구매 시 채워지며 여기에서 직접 설정할 수도 있습니다.",
-		"noneReadOnly": "아직 원가가 없습니다. 첫 구매 시 채워집니다.",
+		"none": "아직 원가가 없습니다. 품목을 구매하거나 생산하면 채워지며, 여기에서 직접 설정할 수도 있습니다.",
+		"noneReadOnly": "아직 원가가 없습니다. 품목을 구매하거나 생산하면 채워집니다.",
 		"perUnit": "1 {{unit}}당",
 		"save": "저장",
 		"saved": "원가를 저장했습니다",
 		"set": "원가 설정",
 		"title": "품목 원가",
 		"unitCost": "원가",
-		"unlockedHint": "다음 구매 시 바뀝니다.",
-		"updated": "{{date}}에 업데이트됨"
+		"unlockedHint": "품목을 구매하거나 생산하면 바뀝니다.",
+		"updated": "{{date}}에 업데이트됨",
+		"fromAnyProduction": "작업 지시에서 반영됨",
+		"fromProduction": "작업 지시 {{order}}에서 반영됨"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30342,7 +30610,10 @@
 				"sendFailed": "발주서를 보내려고 했지만 이메일이 발송되지 않았습니다",
 				"sent": "리비전 {{revision}}을(를) {{to}}에 보냈습니다",
 				"takenBack_other": "입고된 항목 {{count}}개를 되돌렸습니다",
-				"why": "{{said}} ({{reason}})"
+				"why": "{{said}} ({{reason}})",
+				"quoteChanged": "견적 {{quote}}의 연결을 해제했습니다: 더 이상 발주할 수 없음",
+				"quoteGone": "공급업체 견적의 연결을 해제했습니다: 견적이 삭제됨",
+				"quoteOrderedElsewhere": "견적 {{quote}}의 연결을 해제했습니다: 이후 {{order}}(으)로 발주됨"
 			},
 			"late": "{{date}}부터 지연",
 			"lineForm": {
@@ -31234,7 +31505,8 @@
 				"itemUpdated": "품목 {{item}}의 구매 정보를 변경했습니다",
 				"pricesChanged": "{{item}}의 단가를 변경했습니다",
 				"warnApprovalLost": "이 변경으로 승인이 해제되었습니다.",
-				"warnSimilar": "비슷한 공급업체가 이미 있었습니다."
+				"warnSimilar": "비슷한 공급업체가 이미 있었습니다.",
+				"itemsImported": "파일에서 품목을 가져왔습니다: 추가 {{added}}개, 변경 {{updated}}개"
 			},
 			"import": {
 				"action": "공급업체 가져오기",
@@ -31305,7 +31577,25 @@
 				"searchItem": "번호 또는 이름으로 검색",
 				"stillSold": "이 공급업체가 계속 판매함",
 				"supplier": "공급업체",
-				"title": "품목 및 단가"
+				"title": "품목 및 단가",
+				"import": {
+					"action": "가져오기",
+					"changedPrices_other": "변경된 단가 {{count}}개",
+					"columnsHint": "필수 열은 “item_number”뿐입니다. 모든 열이 포함된 파일이 필요하면 품목을 내보내세요.",
+					"description": "{{supplier}}이(가) 판매하는 품목을 단가마다 한 행씩 정리한 파일입니다. 먼저 파일을 확인하세요. 가져오기 전에는 아무것도 저장되지 않으며, 가져오면 모든 행이 저장되거나 전혀 저장되지 않습니다.",
+					"differs_other": "품목 {{count}}개가 파일과 다르며 그대로 유지됩니다",
+					"existing": "이미 목록에 있는 품목",
+					"keptPrices_other": "저장된 단가 {{count}}개가 파일에 없습니다. 그대로 유지됩니다.",
+					"newPrices_other": "새 단가 {{count}}개",
+					"run_other": "품목 {{count}}개 가져오기",
+					"skipHint": "새 품목만 추가됩니다. 파일을 확인하면 다른 부분이 표시됩니다.",
+					"summary": "품목: 신규 {{create}}개, 업데이트 {{update}}개, 그대로 유지 {{skip}}개",
+					"title": "품목 및 단가 가져오기",
+					"tooLarge": "파일이 5MB보다 큽니다. 파일을 나누어 하나씩 가져오세요.",
+					"unitSize": "판매 단위의 크기",
+					"updateHint": "저장된 세부 정보와 단가를 파일의 값으로 바꿉니다. 빈 셀은 아무것도 바꾸지 않으며, 파일에 없는 저장된 단가는 그대로 유지됩니다.",
+					"willChange_other": "품목 {{count}}개가 변경됩니다"
+				}
 			},
 			"list": {
 				"anyApproval": "승인 여부 전체",
@@ -31410,5 +31700,1901 @@
 			"suppliers": "공급업체"
 		},
 		"title": "구매"
+	},
+	"lots": {
+		"fields": {
+			"add": "추가",
+			"addBatch": "로트 추가",
+			"addNumbers": "추가할 일련번호",
+			"addSerial": "일련번호 추가",
+			"anotherBatch": "다른 로트로 나누기",
+			"automatic_other": "{{count}}개에는 다음 번호가 부여됩니다.",
+			"batch": "로트",
+			"batches": "로트",
+			"choose": "선택",
+			"empty": "여기에는 재고가 없습니다",
+			"expired": "{{date}}에 만료됨",
+			"expires": "유효 기한 {{date}}",
+			"expiresOn": "유효 기한",
+			"known": "이미 있는 로트입니다. 재고가 이 로트에 추가됩니다.",
+			"left": "{{quantity}} 남음",
+			"loadError": "로트 또는 일련번호를 불러오지 못했습니다.",
+			"madeOn": "제조일",
+			"missing": "{{quantity}} 더 선택해야 함",
+			"moreDetails": "세부 정보 더 보기",
+			"nextNumber": "다음 번호",
+			"no": "아니요",
+			"noMatch": "일치하는 번호가 없습니다",
+			"number": "로트 번호",
+			"optional": "{{label}}(선택 사항)",
+			"overrideReason": "만료된 재고를 사용하는 이유",
+			"pickBatch": "로트 선택",
+			"pickSerial": "일련번호 선택",
+			"quantityOf": "{{number}}의 수량",
+			"remove": "{{number}} 제거",
+			"removeEmpty": "이 로트 제거",
+			"search": "번호로 검색",
+			"serialPlaceholder": "입력, 붙여넣기 또는 스캔",
+			"serials": "일련번호",
+			"suggest": "만료가 빠른 순",
+			"supplierLot": "공급업체 로트 번호",
+			"tooMany": "{{quantity}} 초과",
+			"yes": "예"
+		},
+		"item": {
+			"asWorkspace": "공통 설정 사용: {{value}}",
+			"historyChanged": "로트와 일련번호 규칙을 변경했습니다",
+			"inStock": "재고에 있는 로트",
+			"inStockSerial": "재고에 있는 일련번호",
+			"nearExpiryHint_other": "비워 두면 공통 설정대로 {{count}}일입니다.",
+			"numberFormat": "번호 형식",
+			"ownNumbers": "이 품목에 별도 로트 번호 사용",
+			"ownSerialNumbers": "이 품목에 별도 일련번호 사용",
+			"property": {
+				"add": "속성 추가",
+				"edit": "속성 편집",
+				"editNamed": "{{property}} 편집",
+				"hint": "예: 히트 번호, 등급. 재고가 들어올 때 입력합니다.",
+				"name": "이름",
+				"namePlaceholder": "히트 번호",
+				"none": "추가 항목 없음",
+				"options": "선택지(한 줄에 하나씩)",
+				"removeNamed": "{{property}} 제거",
+				"required": "필수",
+				"requiredLabel": "재고가 들어올 때 필수",
+				"title": "로트마다 기록할 항목",
+				"titleSerial": "일련번호마다 기록할 항목",
+				"type": "답변 유형",
+				"typeFixed": "{{property}}에는 이미 값이 있어 유형을 바꿀 수 없습니다. 대신 새 속성을 추가하세요.",
+				"types": {
+					"boolean": "예 또는 아니요",
+					"date": "날짜",
+					"number": "숫자",
+					"select": "선택지",
+					"text": "텍스트"
+				},
+				"used_other": "로트 {{count}}개에 {{property}} 값이 있습니다. 이 값은 더 이상 표시되지 않습니다."
+			},
+			"rules": "새 로트 규칙",
+			"rulesSerial": "새 일련번호 규칙",
+			"shelfLife": {
+				"days": "보관 가능 일수",
+				"fixed": "정해진 일수",
+				"hint": "새 재고의 유효 기한을 정하는 방식입니다.",
+				"label": "유효 기간",
+				"none": "만료되지 않음",
+				"onReceipt": "입고 시 직접 입력"
+			},
+			"showAll": "모두 보기"
+		},
+		"list": {
+			"anyItem": "모든 품목",
+			"anyStatus": "모든 상태",
+			"audit": {
+				"category": "로트",
+				"statusChanged": "로트 상태를 변경했습니다"
+			},
+			"clear": "필터 지우기",
+			"emptyDescription": "품목을 로트 또는 일련번호로 추적하도록 설정하세요. 재고가 들어오면 로트가 여기에 표시됩니다.",
+			"emptyTitle": "아직 로트가 없습니다",
+			"expiredOn": "{{date}} 이후 만료됨",
+			"expiresOn": "{{date}}까지 유효",
+			"item": "품목",
+			"kind": {
+				"batch": "로트",
+				"serial": "일련번호"
+			},
+			"labels_other": "라벨 {{count}}장 인쇄",
+			"lookInAll": "모든 로트에서 찾기",
+			"more": "더 보기",
+			"noMatchDescription": "다른 번호로 검색하거나 필터를 줄여 보세요.",
+			"noMatchInView": "여기에는 일치하는 항목이 없습니다. 이미 소진된 로트일 수 있습니다.",
+			"noMatchTitle": "로트를 찾을 수 없습니다",
+			"notice": {
+				"content_other": "가장 먼저 만료되는 로트는 {{lotNumber}}이며 {{day}}까지 유효합니다.",
+				"openLot": "로트 열기",
+				"openLots": "해당 로트 보기",
+				"title_other": "로트 {{count}}개의 유효 기한이 임박했습니다",
+				"verb": "로트의 유효 기한이 임박했습니다"
+			},
+			"rules": {
+				"expiring": "재고 로트의 유효 기한 임박",
+				"held": "로트 보류",
+				"recallOpened": "리콜 시작",
+				"rejected": "로트 불합격 처리"
+			},
+			"search": "로트 검색",
+			"status": {
+				"available": "사용 가능",
+				"on_hold": "보류 중",
+				"rejected": "불합격"
+			},
+			"statusLabel": "상태",
+			"supplierLot": "공급업체 로트 {{number}}",
+			"view": {
+				"all": "모든 로트",
+				"expired": "만료됨",
+				"expiring": "만료 임박",
+				"in_stock": "재고 있음",
+				"label": "표시",
+				"used_up": "소진됨"
+			},
+			"webhookFamily": {
+				"description": "새 로트, 보류, 만료 임박 로트, 리콜",
+				"label": "로트"
+			}
+		},
+		"noAccess": {
+			"description": "현재 역할로는 로트와 일련번호를 볼 수 없습니다. 워크스페이스 관리자에게 권한을 요청하세요.",
+			"title": "로트 모듈에 접근할 수 없습니다"
+		},
+		"page": {
+			"accept": {
+				"description": "다른 보류가 없으면 다시 사용할 수 있습니다.",
+				"submit": "합격 처리",
+				"title": "{{number}}을(를) 다시 합격 처리할까요?"
+			},
+			"actions": {
+				"accept": "다시 합격 처리",
+				"edit": "편집",
+				"hold": "보류",
+				"holdToo": "보류 추가",
+				"label": "라벨 인쇄",
+				"merge": "다른 로트 병합",
+				"recall": "리콜 시작",
+				"reject": "불합격 처리",
+				"release": "보류 해제",
+				"split": "일부 분할"
+			},
+			"back": "로트로 돌아가기",
+			"details": "세부 정보",
+			"edit": {
+				"expiryReason": "날짜를 바꾸는 이유는 무엇인가요?",
+				"expiryReasonHint": "로트 이력에 남습니다.",
+				"noValue": "값 없음",
+				"submit": "저장",
+				"title": "로트 {{number}} 편집"
+			},
+			"fields": {
+				"cameFrom": "출처",
+				"created": "생성일",
+				"expiresOn": "유효 기한",
+				"item": "품목",
+				"manufacturedOn": "제조일",
+				"notes": "메모",
+				"number": "로트 번호",
+				"recalls": "리콜",
+				"supplierLot": "공급업체 로트",
+				"supplierName": "공급업체"
+			},
+			"history": {
+				"accepted": "다시 합격 처리했습니다",
+				"expiryChanged": "유효 기한을 변경했습니다",
+				"held": "보류했습니다",
+				"heldBy": "보류했습니다: {{source}}",
+				"merged": "{{lots}}을(를) 이 로트에 병합했습니다",
+				"mergedInto": "{{quantity}}을(를) {{lot}}에 병합했습니다",
+				"rejected": "불합격 처리했습니다",
+				"released": "보류를 해제했습니다",
+				"releasedBy": "보류를 해제했습니다: {{source}}",
+				"split": "{{quantity}}을(를) {{lot}}(으)로 분할했습니다",
+				"splitFrom": "{{lot}}에서 {{quantity}}을(를) 이 로트로 분할했습니다",
+				"why": "{{said}}({{reason}})",
+				"splitNoQuantity": "이 로트의 일부를 {{lot}}(으)로 분할했습니다",
+				"splitFromNoQuantity": "{{lot}}에서 이 로트를 분할했습니다",
+				"mergedIntoNoQuantity": "이 로트를 {{lot}}에 병합했습니다"
+			},
+			"hold": {
+				"description": "재고에는 남지만 보류를 해제할 때까지 아무도 사용하거나 출고할 수 없습니다.",
+				"submit": "보류",
+				"title": "{{number}}을(를) 보류할까요?"
+			},
+			"holds": {
+				"inspectionDecides": "검사 결과에 따라 결정됨",
+				"sources": {
+					"inspection": "검사",
+					"manual": "직접 보류함",
+					"quality": "NCR",
+					"recall": "리콜"
+				},
+				"title": "보류 중",
+				"untilDecided": "이 로트는 자재 처리 방법이 정해질 때까지 보류됩니다."
+			},
+			"merge": {
+				"description": "선택한 로트의 재고가 이 로트로 옮겨집니다. 각 로트의 이력은 남습니다.",
+				"detailsDiffer": "로트마다 세부 정보가 다릅니다. 모두 같은 값만 유지됩니다.",
+				"earliestExpiry": "로트마다 유효 기한이 다릅니다. {{lot}}에는 가장 빠른 날짜인 {{date}}이(가) 적용됩니다.",
+				"none": "이 품목에는 병합할 수 있는 다른 로트가 없습니다.",
+				"submit_other": "로트 {{count}}개 병합",
+				"submitNone": "병합",
+				"title": "{{number}}(으)로 병합"
+			},
+			"movementsEmpty": "이 로트는 아직 입출고 내역이 없습니다.",
+			"no": "아니요",
+			"notFoundDescription": "삭제되었거나 볼 수 있는 권한이 없습니다.",
+			"notFoundTitle": "로트를 찾을 수 없습니다",
+			"reason": "사유",
+			"reject": {
+				"description": "아무도 사용하거나 출고할 수 없습니다. 폐기하거나 공급업체에 반품할 때까지 재고에 남습니다.",
+				"submit": "불합격 처리",
+				"title": "{{number}}을(를) 불합격 처리할까요?"
+			},
+			"release": {
+				"description": "다시 사용하고 출고할 수 있습니다.",
+				"descriptionOthers": "다른 이유로 아직 사용할 수 없습니다.",
+				"note": "메모(선택 사항)",
+				"submit": "보류 해제",
+				"title": "{{number}}의 보류를 해제할까요?"
+			},
+			"split": {
+				"description": "일부에 별도 번호를 부여합니다. 날짜와 세부 정보는 양쪽 모두 같습니다.",
+				"number": "새 로트 번호(선택 사항)",
+				"numberHint": "비워 두면 다음 번호를 사용합니다.",
+				"place": "위치",
+				"quantity": "분할할 수량",
+				"submit": "분할",
+				"there": "{{quantity}} 있음",
+				"title": "{{number}} 분할"
+			},
+			"stock": {
+				"none": "남은 재고가 없습니다.",
+				"notForUse": "여기 재고는 사용할 수 없습니다",
+				"ofWhich": "{{onHand}}, 그중 {{available}} 사용 가능",
+				"scrap": "폐기 또는 조정",
+				"scrapHere": "{{place}}의 재고 폐기 또는 조정",
+				"title": "현재 위치"
+			},
+			"toast": {
+				"accepted": "{{number}}을(를) 합격 처리했습니다",
+				"error": "처리하지 못했습니다. 다시 시도하세요.",
+				"held": "{{number}}을(를) 보류했습니다",
+				"merged": "{{number}}(으)로 병합했습니다",
+				"rejected": "{{number}}을(를) 불합격 처리했습니다",
+				"released": "{{number}}의 보류를 해제했습니다",
+				"saved": "저장했습니다",
+				"split": "로트 {{number}}을(를) 만들었습니다"
+			},
+			"views": {
+				"files": "파일",
+				"history": "이력",
+				"lot": "로트",
+				"movements": "입출고 내역",
+				"trace": "추적"
+			},
+			"yes": "예"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "리콜에 추가",
+				"close": "리콜 종결",
+				"csv": "CSV로 내보내기",
+				"edit": "편집",
+				"holdAll": "모든 로트 보류",
+				"lookAgain": "새 로트 찾기",
+				"reopen": "다시 열기"
+			},
+			"audit": {
+				"closed": "리콜을 종결했습니다",
+				"opened": "리콜을 시작했습니다"
+			},
+			"close": {
+				"description_other": "이 리콜로 로트 {{count}}개가 보류 중입니다. 여기에서 해제하지 않으면 계속 보류됩니다.",
+				"descriptionNone": "보류 중인 로트가 없습니다.",
+				"note": "메모(선택 사항)",
+				"release": "이 리콜로 보류된 로트의 보류 해제",
+				"submit": "리콜 종결",
+				"title": "리콜 {{number}}을(를) 종결할까요?"
+			},
+			"edit": {
+				"title": "리콜 {{number}} 편집"
+			},
+			"fields": {
+				"closed": "종결일",
+				"held": "보류 중",
+				"inStock": "재고 있음",
+				"lots": "로트",
+				"reason": "사유",
+				"shipped": "출고됨",
+				"title": "제목"
+			},
+			"history": {
+				"closed": "리콜을 종결했습니다",
+				"closedReleased": "리콜을 종결하고 로트의 보류를 해제했습니다",
+				"lotsAdded_other": "로트 {{count}}개를 추가했습니다",
+				"lotsHeld_other": "로트 {{count}}개를 보류했습니다",
+				"reopened": "리콜을 다시 열었습니다"
+			},
+			"list": {
+				"anyStatus": "모든 상태",
+				"emptyDescription": "로트가 불량으로 밝혀지면 리콜로 그 로트를 사용해 만든 모든 것과 받은 고객을 찾습니다.",
+				"emptyTitle": "리콜이 없습니다",
+				"held_other": "{{count}}개 보류 중",
+				"noMatchDescription": "다른 검색어나 상태로 다시 찾아보세요.",
+				"noMatchTitle": "리콜을 찾을 수 없습니다",
+				"search": "리콜 검색",
+				"status": "상태"
+			},
+			"open": {
+				"action": "리콜 시작",
+				"description": "이 로트로 만든 모든 것을 찾습니다. 재고는 움직이지 않습니다.",
+				"findLot": "번호 또는 품목으로 로트 찾기",
+				"hold": "찾은 로트 모두 보류",
+				"lots": "의심 로트",
+				"noLotFound": "로트를 찾을 수 없습니다",
+				"noTask": "작업 없음",
+				"project": "후속 조치 작업을 만들 프로젝트",
+				"reasonPlaceholder": "어떤 문제가 있나요?",
+				"removeLot": "{{number}} 제거",
+				"submit": "리콜 시작",
+				"title": "리콜 시작"
+			},
+			"page": {
+				"back": "리콜로 돌아가기",
+				"made": "의심 로트로 만든 로트",
+				"madeNone": "이 로트로 만든 것 중 로트 번호가 있는 것이 없습니다.",
+				"newLots_other": "이후 이 로트로 로트 {{count}}개를 더 만들었습니다. 아직 리콜에 포함되지 않았습니다.",
+				"nobody": "이 로트 중 출고된 것이 없습니다.",
+				"notFoundDescription": "삭제되었거나 볼 수 있는 권한이 없습니다.",
+				"notFoundTitle": "리콜을 찾을 수 없습니다",
+				"notTracked": "로트 번호가 없어 여기에서 추적이 끝납니다",
+				"openedBy": "{{date}}에 {{name}}님이 시작함",
+				"orders": "이 로트를 사용한 작업 지시",
+				"partners": "받은 곳",
+				"someone": "누군가",
+				"suspects": "의심 로트"
+			},
+			"reach": {
+				"inStock_other": "{{count}}개 재고에 남음",
+				"lots_other": "로트 {{count}}개",
+				"others_other": "그 외 {{count}}곳",
+				"receivedBy": "받은 곳: {{names}}",
+				"shipped_other": "{{count}}개 출고됨"
+			},
+			"status": {
+				"closed": "종결됨",
+				"open": "진행 중"
+			},
+			"toast": {
+				"added_other": "로트 {{count}}개를 추가했습니다",
+				"closed": "리콜 {{number}}을(를) 종결했습니다",
+				"held_other": "로트 {{count}}개를 보류했습니다",
+				"nothingNew": "이 로트로 새로 만든 것이 없습니다",
+				"opened": "리콜 {{number}}을(를) 시작했습니다",
+				"reopened": "리콜 {{number}}을(를) 다시 열었습니다"
+			},
+			"views": {
+				"recall": "리콜",
+				"received": "받은 고객"
+			}
+		},
+		"settings": {
+			"auditAction": "로트 설정을 변경했습니다",
+			"days": "일",
+			"daysInvalid": "{{min}}~{{max}} 사이의 일수를 정수로 입력하세요.",
+			"expired": {
+				"block": "사용하거나 출고할 수 없음",
+				"hint": "만료된 재고도 이동과 실사는 언제든지 할 수 있습니다.",
+				"label": "재고가 만료되면",
+				"reason": "사유를 입력해야 허용",
+				"warn": "먼저 경고 표시"
+			},
+			"failed": "저장하지 못했습니다. 다시 시도하세요.",
+			"loading": "로트 설정을 불러오는 중",
+			"nearExpiry": {
+				"hint": "유효 기한 며칠 전부터 표시할지 정합니다.",
+				"label": "만료 임박으로 표시"
+			},
+			"numbersDescription": "번호를 입력하지 않으면 새 로트와 일련번호에 다음 번호가 부여됩니다. 품목별로 따로 정할 수도 있습니다.",
+			"numbersTitle": "번호",
+			"openingHint": "기초 재고 파일에 로트 번호와 유효 기한을 추가하세요.",
+			"openingLabel": "이미 보유한 재고",
+			"openItems": "품목 열기",
+			"openStock": "재고 열기",
+			"recallProject": {
+				"hidden": "볼 수 없는 프로젝트가 지정되어 있습니다.",
+				"hint": "리콜을 시작하면 이 프로젝트에 작업이 만들어집니다.",
+				"label": "리콜용 프로젝트",
+				"none": "프로젝트 없음"
+			},
+			"rulesDescription": "품목의 재고 탭에서 품목별 규칙을 따로 정할 수 있습니다.",
+			"rulesTitle": "유효 기한 및 리콜",
+			"saved": "저장했습니다",
+			"startTitle": "시작하기",
+			"trackHint": "재고가 들어오기 전에 품목이나 카테고리의 추적 방식을 로트 또는 일련번호로 설정하세요.",
+			"trackLabel": "추적 대상 선택"
+		},
+		"tabs": {
+			"lots": "로트",
+			"recalls": "리콜",
+			"settings": "설정"
+		},
+		"title": "로트",
+		"trace": {
+			"documentsCut": "더 있습니다. 처음 일부만 표시됩니다.",
+			"down": "사용된 곳",
+			"downEmpty": "다른 로트에 투입되지 않았습니다.",
+			"endsHere": "{{item}}을(를) 만들었지만 이 품목에는 로트 번호가 없습니다. 추적은 여기에서 끝납니다.",
+			"inProgress": "에서 일부를 사용했습니다. 그 작업 지시의 완성품은 아직 입고되지 않았습니다.",
+			"hiddenOrder": "볼 수 없는 작업 지시",
+			"inStock": "재고 {{quantity}}",
+			"noPartner": "이름 없음",
+			"receipts": "입고",
+			"shipments": "출고",
+			"step_other": "{{count}}단계 떨어짐",
+			"stoppedDepth": "추적이 매우 깁니다. 처음 몇 단계만 표시됩니다.",
+			"stoppedSize": "추적이 매우 깁니다. 처음 일부 로트만 표시됩니다.",
+			"up": "투입된 로트",
+			"upEmpty": "로트 번호가 있는 자재는 투입되지 않았습니다.",
+			"via": {
+				"consumed": "투입됨",
+				"merge": "병합됨",
+				"split": "분할됨"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "실제",
+			"add": "비용 추가",
+			"addDescription": "이 작업 지시에만 반영됩니다. 돌려받는 금액은 마이너스로 입력하세요.",
+			"added": "비용을 추가했습니다",
+			"addError": "비용을 추가하지 못했습니다.",
+			"addTitle": "비용 추가",
+			"amount": "금액",
+			"amountError": "0이 아닌 금액을 입력하세요. 소수점 이하 최대 4자리까지 가능합니다.",
+			"cancel": "취소",
+			"cost": "비용",
+			"costingOff": "원가 모듈이 꺼져 있는 동안에는 이 작업 지시의 시간에 원가가 적용되지 않습니다.",
+			"date": "날짜",
+			"dateHint": "비워 두면 오늘로 처리합니다.",
+			"difference": "차이",
+			"estimate": "예상",
+			"history": {
+				"added": "비용을 추가했습니다",
+				"removed": "비용을 되돌렸습니다"
+			},
+			"incomplete": "예상 원가가 실제보다 낮게 계산되었습니다. 작업 지시를 발행할 때 단가나 품목 원가가 없었습니다.",
+			"inCurrency": "모든 금액은 {{currency}} 기준입니다.",
+			"inProgress": "이 작업 지시에 남은 원가",
+			"kinds": {
+				"labour": "노무비",
+				"machine": "설비비",
+				"material": "자재비",
+				"other": "기타 비용",
+				"overhead": "간접비"
+			},
+			"machineRan": "설비 {{value}}",
+			"manual": "직접 추가한 비용",
+			"manualNone": "외주비처럼 작업 지시에서 알 수 없는 비용을 추가하세요.",
+			"materials": "자재별",
+			"noCost": "아직 원가 없음",
+			"noEstimate": "예상 원가는 작업 지시를 발행할 때 계산됩니다.",
+			"none": "—",
+			"note": "용도",
+			"notePlaceholder": "공급업체 도금 작업",
+			"noWork": "아직 시간 없음",
+			"ofEstimate": "예상 {{amount}} 중",
+			"operations": "공정별",
+			"otherCurrency": "이 작업 지시의 시간에는 원가가 적용되지 않습니다. 단가는 {{rates}}, 이 작업 지시는 {{currency}} 기준이며 환산하지 않습니다.",
+			"partUnpriced": "{{value}}에 아직 원가 없음",
+			"perPiece": "양품 1개당 원가",
+			"planned": "계획 {{value}}",
+			"price": "누락된 원가 추가",
+			"priced": "누락된 원가를 추가했습니다",
+			"priceError": "누락된 원가를 추가하지 못했습니다.",
+			"projectNote": "시간은 작업장 단가로 계산합니다. 프로젝트 원가는 같은 시간을 각 사람의 단가로 계산하므로 두 금액을 합산하지 마세요.",
+			"remove": "{{note}} 되돌리기",
+			"removeConfirm": "되돌리기",
+			"removed": "비용을 되돌렸습니다",
+			"removeDescription": "{{note}} 비용이 더 이상 이 작업 지시에 반영되지 않습니다.",
+			"removeError": "비용을 되돌리지 못했습니다.",
+			"removeTitle": "이 비용을 되돌릴까요?",
+			"save": "비용 추가",
+			"stillUnpriced": "아직 누락된 원가가 있습니다. 먼저 단가나 품목 원가를 설정하세요.",
+			"title": "원가",
+			"toStock": "재고로 이동됨",
+			"total": "합계",
+			"totalSoFar": "현재까지 합계",
+			"unpricedItems_other": "사용했지만 아직 원가가 없는 품목: {{items}}",
+			"unpricedTime": "작업 시간 {{time}}에 아직 원가가 없습니다.",
+			"used": "사용 {{value}}",
+			"variance": "마감 시 차이",
+			"worked": "작업 {{value}}",
+			"writtenOff": "손실 처리됨"
+		},
+		"dashboard": {
+			"allLate": "지연된 작업 지시 모두 보기",
+			"charged": "이 기간에 발생한 원가",
+			"chargedByKind": "유형별 원가",
+			"chargedNote": "이 기간에 작업 지시에 반영된 원가입니다.",
+			"costs": "원가",
+			"currency": "통화",
+			"days": "최근 {{days}}일",
+			"done": "{{quantity}} 중 {{done}} 완료",
+			"draft": "초안",
+			"dueSoon": "7일 이내 마감",
+			"emptyDescription": "작업 지시를 발행하고 수량을 보고하세요. 수치가 여기에 표시됩니다.",
+			"emptyTitle": "아직 표시할 내용이 없습니다",
+			"export": "CSV로 내보내기",
+			"exportCut": "파일에는 처음 5,000행만 포함되었습니다.",
+			"exportError": "목록을 내보내지 못했습니다.",
+			"finished": "완료된 작업 지시",
+			"finishedLate": "지연",
+			"finishedNote": "완료한 날짜 기준으로 집계합니다.",
+			"finishedTotal": "합계",
+			"hours": "작업장별 시간",
+			"hoursNote": "종료된 시간만 집계합니다. 실행 중인 타이머는 포함되지 않습니다.",
+			"hoursValue": "{{hours}}시간",
+			"inProgress": "재공품",
+			"inProgressDetail_other": "미결 작업 지시 {{count}}건",
+			"late": "지연",
+			"lateTitle": "지연된 작업 지시",
+			"loading": "대시보드를 불러오는 중",
+			"machines": "설비",
+			"more": "더 보기",
+			"noCosts": "이 기간에 발생한 원가가 없습니다.",
+			"noFinished": "이 기간에 완료된 작업 지시가 없습니다.",
+			"noHours": "이 기간에 기록된 시간이 없습니다.",
+			"noOutput": "이 기간에 보고된 양품이 없습니다.",
+			"noReason": "사유 없음",
+			"noScrap": "이 기간에 보고된 폐기가 없습니다.",
+			"nothingLate": "지연된 작업 지시가 없습니다.",
+			"noWorkCenter": "작업장 없음",
+			"onTime": "기한 내",
+			"open": "미결 작업 지시",
+			"output": "양품 수량",
+			"outputNote": "마지막 공정을 마친 수량입니다({{unit}} 기준).",
+			"people": "사람",
+			"period": "기간",
+			"production": "생산",
+			"running": "진행 중",
+			"scrap": "사유별 폐기",
+			"scrapNote": "모든 공정 합계입니다({{unit}} 기준).",
+			"toClose": "마감 가능",
+			"topOnly": "상위 {{top}}개만 표시됩니다.",
+			"toStock": "재고로 이동됨",
+			"unit": "단위",
+			"variance": "차이",
+			"weekOf": "{{date}} 주",
+			"wip": "재공품",
+			"wipEmpty": "원가가 남아 있는 미결 작업 지시가 없습니다.",
+			"wipMaterial": "자재 {{amount}}",
+			"wipNote": "미결 작업 지시에 반영되었지만 아직 재고로 넘어가지 않은 원가입니다.",
+			"wipOther": "기타 {{amount}}",
+			"wipStock": "재고로 이동됨 {{amount}}",
+			"wipTime": "시간 {{amount}}",
+			"writtenOff": "손실 처리됨"
+		},
+		"floor": {
+			"close": "닫기",
+			"details": {
+				"after": "다음 공정",
+				"allTime": "전체 작업자 시간",
+				"assignee": "담당자",
+				"before": "이전 공정",
+				"customer": "고객",
+				"due": "마감일",
+				"item": "품목",
+				"machineTime": "설비 시간",
+				"myTime": "내 시간",
+				"notes": "현장 전달 메모",
+				"order": "작업 지시",
+				"orderQuantity": "지시 수량",
+				"planned": "계획 시간"
+			},
+			"due": "마감일 {{date}}",
+			"failed": "처리하지 못했습니다. 다시 시도하세요.",
+			"files": {
+				"item": "품목",
+				"operation": "이 공정",
+				"order": "작업 지시"
+			},
+			"finish": {
+				"anyway": "그래도 완료",
+				"by": "{{name}}님이 완료함",
+				"done": "완료했습니다.",
+				"doneNext": "완료했습니다. 다음: {{next}}",
+				"missing": "아직 끝나지 않았습니다",
+				"orderDone": "완료했습니다. 이 작업 지시의 마지막 공정이었습니다.",
+				"over": "이 공정은 끝났습니다.",
+				"overrideReason": "그래도 완료하는 이유는 무엇인가요?",
+				"reopen": "다시 열기",
+				"reportFirst": "수량 보고",
+				"reportRest": "양품 {{quantity}} 보고 후 완료",
+				"short": "수량 미달로 완료",
+				"shortReason": "수량이 부족한 상태로 완료하는 이유는 무엇인가요?",
+				"title": "완료"
+			},
+			"gone": {
+				"description": "제거되었거나 해당 작업 지시를 볼 수 있는 권한이 없습니다.",
+				"title": "공정을 찾을 수 없습니다"
+			},
+			"inspection": {
+				"again": "다시 점검",
+				"continue": "계속",
+				"error": "점검을 시작하지 못했습니다. 다시 시도하세요.",
+				"failed": "불합격",
+				"open": "미완료",
+				"passed": "합격",
+				"start": "점검 시작",
+				"view": "결과 보기"
+			},
+			"late": "{{date}}부터 지연",
+			"mine": {
+				"assigned": "나에게 할당됨",
+				"nothing": "할당된 공정이 없습니다. 작업장 대기열에서 공정을 선택하거나 공정 이동표를 스캔하세요.",
+				"recent": "최근 작업한 공정",
+				"running": "지금 진행 중",
+				"toStation": "작업장 대기열 열기"
+			},
+			"problem": {
+				"machine": "설비 문제 신고",
+				"quality": "품질 문제 신고",
+				"title": "문제가 있나요?"
+			},
+			"problems": {
+				"alreadyReceived": "그중 {{received}}은(는) 이미 재고에 있습니다.",
+				"assigneeNoAccess": "이 사람은 해당 작업 지시를 볼 수 없습니다.",
+				"cancelled": "취소된 공정입니다.",
+				"down": "{{workCenter}}은(는) 가동 중단 상태입니다.",
+				"finished": "이미 완료된 공정입니다.",
+				"inspectionFailed": "점검 {{name}}이(가) 불합격했습니다.",
+				"inspectionOpen": "점검 {{name}}이(가) 아직 최종 확인되지 않았습니다.",
+				"instructionOpen": "작업 표준서를 아직 마치지 않았습니다.",
+				"machineBusy": "설비에서 {{number}}의 {{operation}} 공정을 진행 중입니다.",
+				"machineBusyElsewhere": "설비에서 다른 공정을 진행 중입니다.",
+				"maintained": "{{workCenter}}은(는) 지금 정비 중입니다.",
+				"nothingReported": "아직 보고된 수량이 없습니다.",
+				"notReleased": "{{number}}은(는) 아직 발행되지 않았습니다.",
+				"noWorkCenter": "이 공정에는 작업장이 없어 시간을 기록할 설비가 없습니다.",
+				"onHold": "보류 중: {{numbers}}.",
+				"orderFinished": "{{number}}은(는) 완료되었습니다.",
+				"orderPaused": "{{number}}은(는) 일시 중지되었습니다. 먼저 작업 지시를 재개하세요.",
+				"processElsewhere": "{{workCenter}}에서는 이 표준 공정을 진행하지 않습니다.",
+				"reasonRequired": "이유를 알려 주세요. 사유를 선택하거나 메모를 입력하세요.",
+				"short": "목표 {{target}}에서 {{short}} 부족합니다.",
+				"shortReason": "수량이 부족한 상태로 완료하는 이유를 입력하세요.",
+				"stepsFailed": "불합격한 단계: {{steps}}.",
+				"stepsOpen": "아직 끝나지 않은 단계: {{steps}}.",
+				"timersRunning": "누군가 작업 중입니다. 옮기기 전에 작업을 일시 중지하세요.",
+				"tooMany": "양품이 {{good}}이(가) 되지만 계획 수량은 {{target}}입니다.",
+				"unitQuantity": "일련번호 하나는 1개입니다. 하나씩 보고하세요.",
+				"unitReported": "{{number}}은(는) 여기에서 이미 양품으로 보고되었습니다.",
+				"unitRequired": "보고할 일련번호를 선택하세요.",
+				"unitScrapped": "{{number}}은(는) 폐기되었습니다.",
+				"unitUnknown": "이 작업 지시에 속하지 않는 일련번호입니다.",
+				"waiting": "먼저 끝내야 하는 공정이 남아 있습니다: {{operations}}."
+			},
+			"progressSpoken": "{{target}} 중 양품 {{good}}",
+			"readOnly": "이 작업을 볼 수는 있지만 현재 역할로는 보고할 수 없습니다.",
+			"refusedHere_other": "이 기기의 변경 사항 {{count}}개가 거부되었습니다. 오프라인 변경 사항을 열어 처리하세요.",
+			"report": {
+				"all": "전부 {{quantity}}",
+				"done": "{{what}}: {{quantity}} 보고했습니다.",
+				"good": "양품",
+				"howMany": "몇 개인가요?",
+				"note": "메모(선택 사항)",
+				"notHere": "{{code}}은(는) 이 작업 지시의 일련번호가 아닙니다.",
+				"reason": "사유가 무엇인가요?",
+				"rework": "재작업",
+				"scanUnit": "일련번호 스캔",
+				"scrap": "폐기",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "어느 것인가요?",
+				"why": "무슨 일이 있었나요?"
+			},
+			"reports": {
+				"correction": "정정",
+				"empty": "아직 보고된 내용이 없습니다.",
+				"takeBack": "되돌리기",
+				"takenBack": "되돌려짐",
+				"takenBackDone": "보고를 되돌렸습니다."
+			},
+			"reworkOperation": "재작업",
+			"savedOnDevice": "이 기기에 저장했습니다. 다시 온라인 상태가 되면 전송됩니다.",
+			"scan": {
+				"failed": "코드를 조회하지 못했습니다. 다시 시도하세요.",
+				"label": "공정 이동표 또는 일련번호 스캔",
+				"none": "코드 {{code}}에 해당하는 항목이 없습니다.",
+				"which": "어느 것인가요?"
+			},
+			"setup": {
+				"settings": "설정값",
+				"tools": "공구"
+			},
+			"shift": {
+				"end": "내 근무 종료",
+				"ended_other": "근무를 종료했습니다. 타이머 {{count}}개를 중지했습니다.",
+				"today": "오늘: {{time}}"
+			},
+			"someone": "누군가",
+			"start": {
+				"labour": "작업 시작",
+				"machine": "설비 시작",
+				"pause": "{{what}} 일시 중지",
+				"setup": "준비 시작"
+			},
+			"station": {
+				"change": "작업장 변경",
+				"choose": "이 기기는 어느 작업장에 있나요?",
+				"down": "가동 중단",
+				"empty": "대기 중인 공정이 없습니다.",
+				"later": "이전 공정 대기 중",
+				"maintained": "정비 중",
+				"next": "다음",
+				"none": "아직 작업장이 없습니다. 정비 모듈에서 추가하세요.",
+				"now": "현재",
+				"open_other": "{{count}}건 남음",
+				"remembered": "이 기기에 저장되므로 다음부터는 대기열이 바로 열립니다."
+			},
+			"steps": {
+				"allUnits": "전체",
+				"atLeast": "{{min}} 이상",
+				"atMost": "{{max}} 이하",
+				"between": "{{min}}~{{max}}",
+				"fail": "불합격",
+				"failed": "불합격",
+				"pass": "합격",
+				"photoAdded": "사진을 추가했습니다",
+				"required": "필수",
+				"save": "저장",
+				"takePhoto": "사진 촬영",
+				"unit": "일련번호"
+			},
+			"tabs": {
+				"details": "세부 정보",
+				"files": "파일",
+				"instruction": "작업 표준서",
+				"label": "공정",
+				"material": "자재",
+				"notes": "메모",
+				"reports": "보고 내역",
+				"steps": "단계"
+			},
+			"timers": {
+				"labour": "작업",
+				"machine": "설비",
+				"setup": "준비"
+			},
+			"unit": {
+				"back": "현장으로 돌아가기",
+				"goneDescription": "작업 지시에 속하지 않거나 해당 작업 지시를 볼 수 있는 권한이 없습니다.",
+				"goneTitle": "제품을 찾을 수 없습니다",
+				"history": "작업 이력",
+				"next": "다음: {{operation}}",
+				"noHistory": "아직 보고된 내용이 없습니다.",
+				"parts": "투입된 부품",
+				"pieces": "수량",
+				"position": "{{count}}개 중 {{position}}번째",
+				"route": "공정 순서",
+				"scrapped": "폐기됨",
+				"title": "개별 제품"
+			},
+			"unreachable": "서버에 연결할 수 없습니다. 저장되지 않았습니다.",
+			"views": {
+				"label": "현장",
+				"mine": "내 작업",
+				"station": "작업장"
+			},
+			"waitingHere_other": "변경 사항 {{count}}개가 다시 온라인 상태가 될 때까지 이 기기에서 대기합니다.",
+			"you": "나"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "보관",
+				"archived": "보관했습니다",
+				"delete": "삭제",
+				"deleteDraft": "초안 삭제",
+				"duplicate": "복제",
+				"duplicated": "{{number}}(으)로 복사했습니다",
+				"edit": "세부 정보 편집",
+				"failed": "처리하지 못했습니다. 다시 시도하세요.",
+				"newVersion": "새 버전",
+				"print": "인쇄(PDF)",
+				"printDraft": "초안 인쇄(PDF)",
+				"publish": "게시",
+				"published": "버전 {{version}}을(를) 사용합니다",
+				"restore": "복원",
+				"restored": "복원했습니다",
+				"versionMade": "버전 {{version}}을(를) 시작했습니다"
+			},
+			"archiveDialog": {
+				"confirm": "보관",
+				"description": "더 이상 아무도 시작할 수 없으며 작업과 공정의 완료를 막지 않습니다. 나중에 복원할 수 있습니다.",
+				"title": "{{name}}을(를) 보관할까요?"
+			},
+			"audit": {
+				"archived": "작업 표준서를 보관했습니다",
+				"category": "작업 표준서",
+				"created": "작업 표준서를 만들었습니다",
+				"deleted": "작업 표준서를 삭제했습니다",
+				"published": "작업 표준서를 게시했습니다",
+				"restored": "작업 표준서를 복원했습니다",
+				"runOverridden": "단계를 남겨 둔 채 작업 표준서를 완료했습니다",
+				"target": "작업 표준서"
+			},
+			"back": "작업 표준서로 돌아가기",
+			"checks": {
+				"atLeast": "{{min}} 이상",
+				"atMost": "{{max}} 이하",
+				"list": "목록에서 선택",
+				"number": "숫자",
+				"pass_fail": "합격 또는 불합격",
+				"photo": "사진",
+				"range": "{{min}}~{{max}}",
+				"text": "텍스트"
+			},
+			"chooseVersion": "버전",
+			"clearFilters": "필터 지우기",
+			"deleteDescription": "한 번도 게시하지 않은 작업 표준서입니다. 단계와 파일도 함께 삭제됩니다.",
+			"deleteDraftConfirm": "초안 삭제",
+			"deleteDraftDescription": "이 초안에 작성한 단계가 사라집니다. 게시된 버전은 남습니다.",
+			"deleteDraftTitle": "초안 v{{version}}을(를) 삭제할까요?",
+			"download": {
+				"draft": "초안 인쇄(PDF)",
+				"instruction": "인쇄(PDF)"
+			},
+			"draftVersion": "초안 v{{version}}",
+			"emptyDescription": "작업 방법을 사진, 동영상, 확인 항목과 함께 단계별로 작성하세요.",
+			"emptyTitle": "아직 작업 표준서가 없습니다",
+			"fields": {
+				"answer": "답변",
+				"check": "확인 항목",
+				"max": "최댓값",
+				"min": "최솟값",
+				"options": "선택지",
+				"publishedAt": "게시일",
+				"version": "버전"
+			},
+			"fileLibrary": {
+				"instruction": "작업 표준서",
+				"run": "작업 표준서 수행 기록"
+			},
+			"filterStatus": "상태",
+			"form": {
+				"cancel": "취소",
+				"create": "만들기",
+				"createTitle": "새 작업 표준서",
+				"description": "단계는 다음에 추가합니다. 게시하면 다른 사람에게 표시됩니다.",
+				"editTitle": "세부 정보 편집",
+				"item": "품목",
+				"itemEmpty": "일치하는 품목이 없습니다.",
+				"itemHint": "선택 사항입니다. 선택하면 품목 페이지에도 표시됩니다.",
+				"itemNone": "품목 없음",
+				"itemPlaceholder": "품목 선택",
+				"itemSearch": "품목 검색",
+				"name": "이름",
+				"save": "저장",
+				"saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+				"summary": "간단한 설명"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "{{operation}} 공정에서 단계를 남겨 둔 채 {{instruction}}을(를) 완료했습니다: {{reason}}",
+				"finishedOnOrder": "{{operation}} 공정에서 {{instruction}}을(를) 완료했습니다"
+			},
+			"historyActions": {
+				"archived": "보관했습니다",
+				"published": "버전 {{version}}을(를) 사용하도록 게시했습니다",
+				"restored": "복원했습니다",
+				"versionCreated": "버전 {{version}}을(를) 시작했습니다",
+				"versionDeleted": "초안 버전 {{version}}을(를) 삭제했습니다"
+			},
+			"item": {
+				"title": "작업 표준서"
+			},
+			"missingDescription": "삭제되었거나 볼 수 있는 권한이 없습니다.",
+			"missingTitle": "작업 표준서를 찾을 수 없습니다",
+			"more": "더 보기",
+			"new": "새 작업 표준서",
+			"noMatchDescription": "다른 검색어를 사용하거나 필터를 지워 보세요.",
+			"noMatchTitle": "일치하는 작업 표준서가 없습니다",
+			"operation": {
+				"again": "다시 수행",
+				"doneBy": "{{date}}에 {{name}}님이 완료함",
+				"inProgress": "진행 중, {{name}}님이 시작함",
+				"notPublished": "선택한 작업 표준서는 현재 사용 중이 아닙니다.",
+				"open": "작업 표준서 열기",
+				"optional": "선택 사항입니다.",
+				"required": "공정을 완료하기 전에 먼저 마쳐야 합니다.",
+				"resume": "계속",
+				"startFailed": "작업 표준서를 열지 못했습니다.",
+				"title": "작업 표준서",
+				"view": "답변 보기"
+			},
+			"pdf": {
+				"draft": "초안",
+				"step": "{{number}}. {{title}}",
+				"title": "작업 표준서"
+			},
+			"picker": {
+				"empty": "일치하는 게시된 작업 표준서가 없습니다.",
+				"none": "작업 표준서 없음",
+				"placeholder": "작업 표준서 선택",
+				"search": "작업 표준서 검색"
+			},
+			"player": {
+				"addNote": "메모 추가",
+				"answered": "{{name}}님이 답변함",
+				"back": "이전",
+				"close": "닫기",
+				"confirmed": "확인됨",
+				"discard": "이번 수행 버리기",
+				"discardConfirm": "버리기",
+				"discardDescription": "지금까지 입력한 답변과 사진이 삭제됩니다.",
+				"discarded": "수행을 버렸습니다",
+				"discardTitle": "이번 수행을 버릴까요?",
+				"done": "완료, 다음",
+				"fail": "불합격",
+				"finish": "완료",
+				"finished": "작업 표준서를 완료했습니다",
+				"finishFailed": "완료하지 못했습니다. 다시 시도하세요.",
+				"media": "사진 {{count}}장 중 {{number}}번째",
+				"missingDescription": "삭제되었거나 볼 수 있는 권한이 없습니다.",
+				"missingTitle": "수행 기록을 찾을 수 없습니다",
+				"newerVersion": "이 수행을 시작한 후 버전 {{version}}이(가) 게시되었습니다. 이번 수행은 버전 {{current}}을(를) 그대로 사용합니다.",
+				"next": "다음",
+				"nextMedia": "다음 사진",
+				"noSteps": "이 작업 표준서에는 단계가 없습니다.",
+				"notAnswered": "답변 없음",
+				"note": "메모",
+				"openSteps_other": "필수 단계 {{count}}개가 아직 남아 있습니다.",
+				"outside": "허용 범위를 벗어남",
+				"override": "단계를 남겨 두고 완료",
+				"overrideConfirm": "그래도 완료",
+				"overrideDescription": "이름과 사유가 수행 기록에 저장됩니다.",
+				"overrideReason": "사유",
+				"overrideTitle": "단계를 남겨 두고 완료할까요?",
+				"overview": "모든 단계",
+				"pass": "합격",
+				"photoFailed": "사진을 저장하지 못했습니다. 다시 시도하세요.",
+				"photoOf": "{{title}} 사진",
+				"previousMedia": "이전 사진",
+				"readOnly": "이 수행 기록을 볼 수는 있지만 변경할 수는 없습니다.",
+				"readyText": "필수 단계를 모두 마쳤습니다.",
+				"replacePhoto": "다시 촬영",
+				"required": "답변 필요",
+				"requiredConfirm": "확인 필요",
+				"review": "검토",
+				"reviewTitle": "작업 표준서 완료",
+				"save": "저장",
+				"saveFailed": "답변을 저장하지 못했습니다. 다시 시도하세요.",
+				"saveNote": "메모 저장",
+				"step": "{{count}}단계 중 {{number}}단계",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "사진 촬영",
+				"title": "작업 표준서",
+				"typeNumber": "숫자를 입력하세요."
+			},
+			"properties": {
+				"created": "생성일",
+				"createdBy": "만든 사람",
+				"draft": "초안",
+				"inUse": "사용 중",
+				"item": "품목",
+				"none": "없음",
+				"title": "속성",
+				"updated": "변경일"
+			},
+			"publishDialog": {
+				"confirm": "게시",
+				"description": "새로 시작하는 작업에는 이 버전을 사용합니다. 이미 시작한 작업은 기존 버전을 그대로 사용합니다.",
+				"note": "변경 내용",
+				"noteHint": "선택 사항입니다. 버전 목록에 표시됩니다.",
+				"title": "버전 {{version}}을(를) 게시할까요?"
+			},
+			"run": {
+				"finished": "완료 시각",
+				"lot": "로트 또는 일련번호",
+				"openOperation": "공정 열기",
+				"openTask": "작업 열기",
+				"operation": "공정",
+				"overrideReason": "조기 완료 사유",
+				"resultTitle": "답변",
+				"started": "시작 시각",
+				"task": "작업"
+			},
+			"runs": {
+				"empty": "아직 수행한 사람이 없습니다.",
+				"finished": "완료됨",
+				"more": "최근 수행 기록만 표시됩니다.",
+				"open": "진행 중",
+				"overridden": "단계를 남겨 두고 완료됨",
+				"title": "수행 기록",
+				"version": "버전 {{version}}"
+			},
+			"search": "작업 표준서 검색",
+			"status": {
+				"archived": "보관됨",
+				"draft": "초안",
+				"published": "사용 중",
+				"replaced": "대체됨"
+			},
+			"statusAll": "사용 중 및 초안",
+			"stepCount_other": "{{count}}단계",
+			"stepDialog": {
+				"addMedia": "파일 추가",
+				"addTitle": "단계 추가",
+				"caption": "{{name}}의 캡션",
+				"captionPlaceholder": "캡션",
+				"check": "확인 항목",
+				"checkLabel": "질문",
+				"checkLabelPlaceholder": "케이블이 단단히 고정되었나요?",
+				"checkNone": "확인 항목 없음",
+				"chooseMedia": "이 작업 표준서에서 선택",
+				"content": "할 일",
+				"contentPlaceholder": "할 일을 작성하세요. /를 입력하면 목록 등을 추가할 수 있습니다.",
+				"description": "단계마다 한 가지만 설명하세요. 글보다 사진이 더 도움이 됩니다.",
+				"editTitle": "단계 편집",
+				"max": "최댓값",
+				"media": "사진, 동영상, 파일",
+				"min": "최솟값",
+				"moveEarlier": "{{name}} 앞으로 이동",
+				"options": "선택지",
+				"optionsHint": "한 줄에 하나씩 두 개 이상 입력하세요.",
+				"removeMedia": "{{name}} 제거",
+				"required": "완료 전 필수",
+				"requiredHint": "확인 항목이 없으면 작업자가 단계를 마쳤는지 직접 확인합니다.",
+				"save": "단계 저장",
+				"saveAndAdd": "저장하고 하나 더 추가",
+				"title": "제목",
+				"unit": "단위",
+				"video": "동영상 링크",
+				"videoHint": "YouTube, Vimeo, Loom, Dailymotion 링크는 단계 안에서 재생됩니다. 다른 링크는 새 탭에서 열립니다.",
+				"videoInvalid": "https://로 시작하는 전체 주소를 입력하세요"
+			},
+			"steps": {
+				"actionsFor": "{{title}} 메뉴",
+				"add": "단계 추가",
+				"archivedNotice": "보관된 작업 표준서입니다. 새 작업에는 사용할 수 없습니다. 이전에 발행한 작업 지시에서는 계속 사용합니다.",
+				"downAction": "아래로 이동",
+				"edit": "{{title}} 편집",
+				"empty": "아직 단계가 없습니다.",
+				"emptyEdit": "아직 단계가 없습니다. 첫 단계를 추가하세요.",
+				"limit": "작업 표준서에 추가할 수 있는 단계 수의 한도에 도달했습니다.",
+				"notPublished": "초안입니다. 작업자에게는 아직 버전 {{version}}이(가) 표시됩니다.",
+				"notPublishedYet": "초안입니다. 작업자가 사용할 수 있도록 게시하세요.",
+				"number": "{{number}}단계",
+				"oldVersion": "대체된 버전입니다. 현재 버전 {{version}}을(를) 사용 중입니다.",
+				"openFile": "{{name}} 열기",
+				"photoAlt": "{{title}} 사진",
+				"readRequired": "확인 필수",
+				"removeAction": "삭제",
+				"removeDescription": "이 초안에서 단계가 제거됩니다. 파일은 작업 표준서에 남습니다.",
+				"required": "필수",
+				"title": "단계",
+				"upAction": "위로 이동",
+				"video": "동영상 열기",
+				"videoTitle": "{{title}} 동영상"
+			},
+			"tabs": {
+				"files": "파일",
+				"history": "이력",
+				"steps": "단계",
+				"use": "사용처",
+				"versions": "버전"
+			},
+			"task": {
+				"add": "작업 표준서 추가",
+				"cancel": "취소",
+				"change": "작업 표준서 변경",
+				"dialogDescription": "작업에서 단계별로 따라 할 수 있습니다.",
+				"dialogTitle": "이 작업의 작업 표준서",
+				"label": "작업 표준서",
+				"loadError": "불러오지 못했습니다",
+				"removed": "작업 표준서를 제거했습니다",
+				"required": "작업을 완료하기 전에 먼저 마쳐야 함",
+				"requiredShort": "필수",
+				"save": "저장",
+				"saved": "작업 표준서를 추가했습니다"
+			},
+			"use": {
+				"methodVersion": "제조 방법 v{{version}}",
+				"none": "아직 사용하는 곳이 없습니다. 품목 제조 방법의 공정이나 작업에서 선택하세요."
+			},
+			"versions": {
+				"change": {
+					"added": "추가됨",
+					"changed": "변경됨",
+					"moved": "이동됨",
+					"removed": "제거됨"
+				},
+				"changedOn": "{{date}}에 변경함",
+				"compareTitle": "변경 내용",
+				"fields": {
+					"check": "확인 항목",
+					"content": "텍스트",
+					"media": "파일",
+					"required": "필수",
+					"title": "제목",
+					"video": "동영상 링크"
+				},
+				"from": "이전 버전",
+				"noChanges": "두 버전의 단계가 같습니다.",
+				"open": "버전 {{version}} 보기",
+				"place": "{{from}}단계가 {{to}}단계로 바뀌었습니다",
+				"publishedBy": "{{date}}에 {{name}}님이 게시함",
+				"publishedOn": "{{date}}에 게시함",
+				"startFrom": "이 버전으로 새 버전 시작",
+				"title": "버전",
+				"to": "비교할 버전"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "버전 {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "작업 표준서 게시 및 수행 완료",
+				"label": "작업 표준서"
+			}
+		},
+		"materials": {
+			"actionsFor": "{{name}} 메뉴",
+			"automatic": "자동 불출",
+			"available": "가용 {{quantity}}",
+			"demand": {
+				"due": "마감일 {{date}}",
+				"list": "{{quantity}} 필요",
+				"more_other": "이 품목이 필요한 작업 지시가 {{count}}건 더 있습니다.",
+				"title": "필요한 작업 지시"
+			},
+			"each": "1개당 {{quantity}}",
+			"edit": "변경",
+			"empty": "이 작업 지시에는 자재가 없습니다. 필요한 자재를 추가하거나 품목의 제조 방법에서 복사하세요.",
+			"failed": "처리하지 못했습니다. 다시 시도하세요.",
+			"form": {
+				"add": "추가",
+				"addTitle": "자재 추가",
+				"automatic": "자동 불출",
+				"automaticHint": "완성품을 입고할 때 재고에서 자동으로 불출합니다.",
+				"bin": "불출 위치",
+				"description": "이 작업 지시만 변경됩니다.",
+				"editTitle": "자재 변경",
+				"item": "품목",
+				"loss": "예상 손실",
+				"lossHint": "제품에 필요한 양에 더해집니다.",
+				"noOperation": "모든 공정",
+				"note": "메모",
+				"operation": "사용 공정",
+				"quantityPer": "1개당 수량",
+				"save": "저장"
+			},
+			"issue": "불출",
+			"issuedOf": "{{required}} 중 {{issued}} 불출됨",
+			"lossOf": "손실 {{percent}}%",
+			"lotsOnOrder": "이 작업 지시의 로트와 일련번호",
+			"more": "자재 메뉴 더 보기",
+			"move": {
+				"all": "전부",
+				"anyBin": "재고가 있는 위치",
+				"countOnly": "재고 모듈이 꺼져 있어 이 작업 지시의 수치만 바뀝니다.",
+				"firstBin": "{{bin}} 우선",
+				"fromOf": "{{name}} 불출 위치",
+				"issued": "{{number}}(으)로 자재를 불출했습니다",
+				"issueDescription": "이 작업 지시에 쓸 자재를 재고에서 불출합니다.",
+				"issueTitle": "{{number}}에 자재 불출",
+				"needed": "{{required}} 중 {{quantity}} 더 필요",
+				"none": "지우기",
+				"nothingToIssue": "이 작업 지시에 필요한 자재를 모두 불출했거나 남은 자재는 라벨을 스캔해야 합니다.",
+				"nothingToReturn": "이 작업 지시에 불출된 자재가 없습니다.",
+				"onOrder": "작업 지시에 {{quantity}} 있음",
+				"quantityOf": "{{name}} 수량",
+				"returnDescription": "사용하지 않은 자재를 재고로 되돌립니다.",
+				"returned": "{{number}}(으)로 자재를 반납했습니다",
+				"returnTitle": "{{number}}에서 자재 반납",
+				"toOf": "{{name}} 반납 위치",
+				"whereItWas": "원래 위치"
+			},
+			"moves": {
+				"issued": "불출",
+				"lines_other": "항목 {{count}}개",
+				"returned": "반납",
+				"showAll": "{{count}}개 모두 보기",
+				"takeBack": "되돌리기",
+				"takeBackDescription": "재고와 이 작업 지시에서 취소됩니다. 목록에는 되돌려짐으로 표시되어 남습니다.",
+				"takeBackOne": "{{number}} 되돌리기",
+				"takeBackTitle": "{{number}}을(를) 되돌릴까요?",
+				"takenBack": "되돌려짐",
+				"takenBackToast": "{{number}}을(를) 되돌렸습니다"
+			},
+			"picking": {
+				"action": "피킹 목록 만들기",
+				"description": "이 작업 지시를 위해 재고에서 라인으로 가져올 자재를 정리합니다. 피킹을 마칠 때까지 재고는 움직이지 않습니다.",
+				"done": "피킹 완료",
+				"lists": "피킹 목록",
+				"made": "피킹 목록 {{number}}이(가) 준비되었습니다",
+				"open": "미완료",
+				"short": "재고 부족: {{items}}",
+				"submit": "목록 만들기",
+				"title": "피킹 목록",
+				"to": "가져다 둘 위치",
+				"workCenter": "작업장의 자체 위치"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: 이 작업 지시에 불출된 해당 로트 또는 일련번호의 수량은 {{issued}}뿐입니다.",
+				"overIssue": "{{item}}: 불출 합계가 {{total}}이(가) 됩니다. 작업 지시에 필요한 수량은 {{required}}입니다.",
+				"returnAboveIssued": "{{item}}: 작업 지시에 불출된 수량은 {{issued}}뿐입니다.",
+				"scanRequired": "{{item}}: 불출하려면 라벨을 스캔하세요.",
+				"short": "{{item}}: {{needed}} 필요하지만 이 사업장의 가용 재고는 {{free}}입니다.",
+				"siteMissing": "먼저 사업장을 선택하세요. 그곳에서 자재를 불출하고 완성품을 입고합니다.",
+				"shortHidden": "{{item}}: {{needed}} 필요하지만 이 사업장의 가용 재고가 부족합니다."
+			},
+			"remove": "제거",
+			"removeDescription": "이 작업 지시에 더 이상 필요하지 않게 됩니다. 품목의 제조 방법은 그대로 유지됩니다.",
+			"removeTitle": "이 작업 지시에서 {{name}}을(를) 제거할까요?",
+			"return": "반납",
+			"returnMaterial": "자재 반납",
+			"scan": {
+				"action": "스캔",
+				"cancel": "취소",
+				"description": "{{number}}에 쓸 자재를 불출하려면 라벨을 스캔하세요.",
+				"done": "{{item}} {{quantity}}을(를) 불출했습니다",
+				"from": "{{bin}}에서",
+				"hint": "로트, 일련번호 또는 품목 라벨입니다.",
+				"label": "자재 스캔",
+				"needsLot": "{{item}}은(는) 로트 또는 일련번호로 추적합니다. 해당 라벨을 스캔하세요.",
+				"nothing": "더 필요한 자재가 없습니다.",
+				"notOnOrder": "{{code}}은(는) 이 작업 지시의 자재가 아닙니다.",
+				"quantity": "수량",
+				"scanIt": "라벨을 스캔하세요",
+				"take": "{{quantity}} 불출",
+				"title": "스캔하여 불출",
+				"waiting": "더 필요한 자재",
+				"which": "어느 것인가요?"
+			},
+			"short": "부족: 가용 {{quantity}}",
+			"title": "자재"
+		},
+		"noAccess": {
+			"description": "현재 역할로는 작업 지시를 볼 수 없습니다. 워크스페이스 관리자에게 권한을 요청하세요.",
+			"title": "생산 모듈에 접근할 수 없습니다"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "작업 지시 취소",
+				"close": "작업 지시 마감",
+				"complete": "완료",
+				"copyMethod": "현재 제조 방법 복사",
+				"delete": "초안 삭제",
+				"duplicate": "복제",
+				"edit": "편집",
+				"pause": "일시 중지",
+				"release": "발행",
+				"reopen": "다시 열기",
+				"resume": "재개"
+			},
+			"allowance": "폐기 여유 {{quantity}} 별도",
+			"audit": {
+				"category": "작업 지시",
+				"created": "작업 지시를 만들었습니다",
+				"deleted": "작업 지시를 삭제했습니다",
+				"statusChanged": "작업 지시 상태를 변경했습니다"
+			},
+			"back": "작업 지시",
+			"bulk": {
+				"all_other": "초안 {{count}}건 모두",
+				"anyway_other": "그래도 {{count}}건 발행",
+				"description": "작업 지시를 하나씩 확인합니다. 발행할 수 없는 것은 초안으로 남습니다.",
+				"empty": "발행할 초안이 없습니다.",
+				"open": "초안 발행",
+				"released_other": "작업 지시 {{count}}건을 발행했습니다",
+				"submit_other": "작업 지시 {{count}}건 발행",
+				"title": "작업 지시 발행"
+			},
+			"cancel": {
+				"description": "작업이 중단되며 다시 시작할 수 없습니다. 생산하고 사용한 내역은 이력에 남습니다.",
+				"keep": "작업 지시 유지",
+				"reason": "사유",
+				"title": "{{number}}을(를) 취소할까요?"
+			},
+			"close": {
+				"description": "마감하면 되돌릴 수 없습니다. 이 작업 지시에 시간, 자재, 수량을 더 추가할 수 없습니다.",
+				"title": "{{number}}을(를) 마감할까요?"
+			},
+			"complete": {
+				"description": "현재까지 {{quantity}} 중 {{done}} 완료했습니다.",
+				"overrideHint": "필수 작업 표준서를 아직 마치지 않았습니다. 사유를 입력하면 그래도 작업 지시를 완료할 수 있습니다.",
+				"overrideReason": "작업 표준서 없이 진행하는 이유",
+				"quantity": "지금 추가할 양품 수량",
+				"quantityHint": "이미 모두 보고했다면 비워 두세요.",
+				"shortReason": "지시 수량보다 적은 이유",
+				"title": "{{number}} 완료"
+			},
+			"create": {
+				"childTitle": "{{number}}용 부품 생산",
+				"chooseProject": "프로젝트 선택",
+				"description": "품목의 제조 방법이 작업 지시에 복사됩니다. 발행하기 전에 변경할 수 있습니다.",
+				"everyDays": "마감일 간격(일)",
+				"firstDue": "첫 마감일",
+				"leadDays": "마감 며칠 전 시작",
+				"more": "세부 정보 더 보기",
+				"projectHint": "이 프로젝트에 작업 지시의 작업이 만들어집니다. 프로젝트를 볼 수 있는 사람은 작업 지시도 볼 수 있습니다.",
+				"series": "여러 작업 지시로 나누기",
+				"seriesEven_other": "같은 수량의 작업 지시 {{count}}건",
+				"seriesUneven_other": "작업 지시 {{count}}건. 마지막 작업 지시의 수량은 {{last}}입니다.",
+				"siteHint": "작업 지시를 발행하려면 필요합니다. 이 사업장에서 자재를 불출하고 완성품을 입고합니다.",
+				"size": "작업 지시당 수량",
+				"submit": "작업 지시 만들기",
+				"submitSeries_other": "작업 지시 {{count}}건 만들기",
+				"taskDescription": "작업 {{key}}이(가) 이 작업 지시의 카드가 되어 함께 이동합니다.",
+				"title": "새 작업 지시",
+				"tooMany": "작업 지시가 {{max}}건을 초과합니다. 작업 지시당 수량을 늘리세요.",
+				"total": "총수량"
+			},
+			"createdBy": "{{date}}에 {{name}}님이 만듦",
+			"delete": {
+				"description": "초안은 완전히 삭제할 수 있습니다. 아직 이 작업 지시로 생산한 것이 없습니다.",
+				"task": "작업 {{key}}도 휴지통으로 이동",
+				"title": "{{number}}을(를) 삭제할까요?"
+			},
+			"details": "세부 정보",
+			"due": "마감일 {{date}}",
+			"duplicate": {
+				"description": "품목의 현재 공정과 자재로 새 초안을 만듭니다.",
+				"title": "{{number}} 복제"
+			},
+			"edit": {
+				"noSite": "사업장 없음",
+				"submit": "저장",
+				"title": "{{number}} 편집",
+				"usualBin": "품목의 기본 위치"
+			},
+			"failed": "처리하지 못했습니다. 다시 시도하세요.",
+			"fields": {
+				"allowance": "폐기 여유 수량",
+				"bin": "완성품 입고 위치",
+				"created": "생성일",
+				"customer": "고객",
+				"dueDate": "마감일",
+				"item": "품목",
+				"madeFor": "생산 목적",
+				"method": "제조 방법",
+				"notes": "메모",
+				"now": "현재 공정",
+				"number": "번호",
+				"priority": "우선순위",
+				"progress": "진행률",
+				"project": "프로젝트",
+				"quantity": "수량",
+				"received": "재고 입고 수량",
+				"reference": "참조",
+				"revision": "리비전",
+				"site": "사업장",
+				"startDate": "시작일",
+				"started": "실제 시작",
+				"status": "상태",
+				"task": "작업",
+				"workCenter": "작업장"
+			},
+			"history": {
+				"materialAdded": "자재 {{item}}을(를) 추가했습니다",
+				"materialBackflushed": "{{document}}(으)로 자재를 자동 불출했습니다",
+				"materialIssued": "{{document}}(으)로 자재를 불출했습니다",
+				"materialRemoved": "자재 {{item}}을(를) 제거했습니다",
+				"materialReturned": "{{document}}(으)로 자재를 반납했습니다",
+				"materialUpdated": "자재 {{item}}을(를) 변경했습니다",
+				"methodCopied": "제조 방법 버전 {{version}}을(를) 복사했습니다",
+				"operationAdded": "공정 {{operation}}을(를) 추가했습니다",
+				"operationChanged": "공정 {{operation}}을(를) 변경했습니다",
+				"operationFinished": "{{operation}} 공정을 완료했습니다",
+				"operationMoved": "{{operation}} 공정을 다른 작업장으로 옮겼습니다",
+				"operationMovedTo": "{{operation}} 공정을 {{workCenter}}(으)로 옮겼습니다",
+				"operationRemoved": "공정 {{operation}}을(를) 제거했습니다",
+				"operationReopened": "{{operation}} 공정을 다시 열었습니다",
+				"operationsSorted": "공정 순서를 변경했습니다",
+				"outputReceived": "{{document}}(으)로 완성품을 재고에 입고했습니다",
+				"pickingList": "피킹 목록 {{document}}을(를) 시작했습니다",
+				"sentBack_other": "{{operation}} 공정의 {{quantity}}개를 재작업으로 돌려보냈습니다",
+				"takenBack": "{{document}}을(를) 되돌렸습니다"
+			},
+			"itemPicker": {
+				"none": "품목을 찾을 수 없습니다",
+				"placeholder": "품목 선택",
+				"search": "번호 또는 이름"
+			},
+			"itemSection": {
+				"all_other": "작업 지시 {{count}}건 모두 보기",
+				"empty": "아직 생산한 적이 없습니다.",
+				"title": "작업 지시"
+			},
+			"late": "지연, 마감일 {{date}}",
+			"list": {
+				"anyProject": "모든 프로젝트",
+				"anySite": "모든 사업장",
+				"anyStatus": "모든 상태",
+				"clear": "필터 지우기",
+				"emptyDescription": "작업 지시에는 무엇을, 얼마나, 언제까지 만들지 정합니다. 공정, 자재, 카드는 품목에서 가져옵니다.",
+				"emptyTitle": "아직 작업 지시가 없습니다",
+				"late": "지연",
+				"more": "더 보기",
+				"noMatchDescription": "다른 검색어를 사용하거나 필터를 지워 보세요.",
+				"noMatchTitle": "일치하는 작업 지시가 없습니다",
+				"open": "미결",
+				"search": "번호, 품목, 고객 또는 참조",
+				"sort": "정렬 기준",
+				"sortDue": "마감일",
+				"sortItem": "품목",
+				"sortNewest": "최신순",
+				"sortNumber": "번호",
+				"sortPriority": "우선순위"
+			},
+			"methodVersion": "버전 {{version}}",
+			"moved": "작업 지시의 현재 상태는 {{status}}입니다. 확인한 후 다시 시도하세요.",
+			"new": "새 작업 지시",
+			"newMethod": {
+				"description": "이 작업 지시는 만들 때의 제조 방법을 그대로 사용합니다. 현재 버전은 {{version}}입니다.",
+				"title": "품목에 더 새로운 제조 방법이 있습니다"
+			},
+			"notFoundDescription": "삭제되었거나 해당 프로젝트에 접근할 권한이 없습니다.",
+			"notFoundTitle": "작업 지시를 찾을 수 없습니다",
+			"operation": {
+				"checklist": "체크리스트",
+				"runMinutes": "1개당 가공 시간(분)",
+				"setupMinutes": "준비(분)",
+				"workInstruction": "작업 표준서"
+			},
+			"operationForm": {
+				"added": "공정을 추가했습니다",
+				"addParameter": "설정값 추가",
+				"addStep": "단계 추가",
+				"addTitle": "공정 추가",
+				"addTool": "공구 추가",
+				"afterHint": "선택한 공정이 끝나면 시작합니다.",
+				"afterLast": "바로 앞 공정이 끝나면 시작합니다.",
+				"afterNone": "바로 시작할 수 있습니다.",
+				"choices": "한 줄에 선택지 하나씩",
+				"description": "이 작업 지시만 변경되며 품목의 기본 제조 방법은 바뀌지 않습니다.",
+				"editTitle": "공정 편집",
+				"instructionRequired": "공정 완료 전에 반드시 마쳐야 함",
+				"max": "최대",
+				"min": "최소",
+				"more": "단계, 설정값, 공구",
+				"parameterInvalid": "설정값마다 이름과 값이 필요합니다.",
+				"removeRow": "제거",
+				"saved": "공정을 저장했습니다",
+				"setting": "설정값",
+				"stepInvalid": "단계를 확인하세요. 단계마다 내용이 필요하고, 목록에는 선택지가 두 개 이상 필요합니다.",
+				"stepKind": "답변"
+			},
+			"operations": {
+				"actionsFor": "{{name}} 메뉴",
+				"add": "공정 추가",
+				"after": "선행 공정",
+				"down": "아래로 이동",
+				"edit": "편집",
+				"empty": "공정이 없습니다. 품목을 만드는 공정을 추가하세요.",
+				"instructionVersion": "{{name}}, 버전 {{version}}",
+				"openFloor": "현장 화면에서 열기",
+				"parameters": "설정값",
+				"planned": "계획 시간",
+				"remove": "제거",
+				"removeDescription": "이 작업 지시에서 공정이 제거됩니다. 품목 자체의 제조 방법은 그대로 유지됩니다.",
+				"required": "필수",
+				"rework": "재작업",
+				"shortReason": "수량 미달 사유",
+				"steps": "단계",
+				"title": "공정",
+				"tools": "공구",
+				"up": "위로 이동"
+			},
+			"parts": {
+				"make": "생산하기",
+				"missing": "필요 수량 {{required}} 중 {{missing}} 부족",
+				"title": "직접 생산하는 부품"
+			},
+			"picker": {
+				"error": "작업 지시를 불러오지 못했습니다.",
+				"loading": "작업 지시를 불러오는 중…",
+				"none": "작업 지시를 찾을 수 없습니다",
+				"placeholder": "작업 지시 선택",
+				"search": "번호 또는 품목"
+			},
+			"priority": {
+				"high": "높음",
+				"low": "낮음",
+				"normal": "보통",
+				"urgent": "긴급"
+			},
+			"problems": {
+				"childOrdersOpen": "이 작업 지시의 부품을 만드는 작업 지시가 아직 끝나지 않았습니다.",
+				"completeShort": "{{quantity}} 중 {{completed}}만 완료되었습니다.",
+				"costWrittenOff": "이 작업 지시에 들어간 원가는 손실 처리됩니다.",
+				"instructionNotChosen": "{{operation}} 공정에는 작업 표준서가 필요하지만 선택되지 않았습니다.",
+				"instructionNotFinished": "필수 작업 표준서 {{name}}을(를) 아직 마치지 않았습니다.",
+				"instructionNotPublished": "{{operation}} 공정의 작업 표준서 {{instruction}}이(가) 게시되지 않았습니다.",
+				"itemNotInUse": "{{item}}은(는) 더 이상 사용하지 않습니다.",
+				"itemNotReleased": "{{item}}은(는) 아직 배포되지 않았습니다.",
+				"materialStillOut": "이 작업 지시에 불출한 자재를 모두 사용하거나 반납하지 않았습니다.",
+				"nothingCompleted": "아직 보고된 양품이 없습니다.",
+				"operationsRunning": "누군가 아직 이 작업 지시를 진행 중입니다. 계속하면 해당 타이머가 중지됩니다.",
+				"outputAlreadyReceived": "완성품 {{quantity}}이(가) 이미 재고에 있습니다.",
+				"outputNotReceived": "완성품 {{quantity}}이(가) 아직 재고에 입고되지 않았습니다.",
+				"overCompletion": "양품 {{good}}은(는) 지시 수량 {{target}}보다 많습니다.",
+				"recordMissing": "생산 기록이 아직 준비되지 않았습니다.",
+				"recordNotConfirmed": "생산 기록이 아직 확정되지 않았습니다.",
+				"recordOutOfDate": "확정한 후 생산 기록이 변경되었습니다.",
+				"workCenterInactive": "{{operation}} 공정을 진행하는 작업장 {{workCenter}}이(가) 꺼져 있습니다."
+			},
+			"rules": {
+				"cancelled": "작업 지시 취소",
+				"completed": "작업 지시 완료",
+				"released": "작업 지시 발행"
+			},
+			"sendBack": {
+				"action": "재작업으로 돌려보내기",
+				"defaultName": "재작업: {{name}}",
+				"description": "재작업을 위한 새 공정이 추가됩니다. 재작업이 끝나면 수량이 여기에 집계됩니다.",
+				"done": "{{quantity}}을(를) 재작업으로 돌려보냈습니다",
+				"name": "재작업 이름",
+				"noReason": "사유 없음",
+				"note": "메모",
+				"reason": "사유",
+				"submit": "돌려보내기",
+				"title": "{{name}} 공정에서 재작업으로 돌려보내기",
+				"upTo": "최대 {{quantity}}(아직 양품이나 폐기로 보고되지 않은 수량)"
+			},
+			"someone": "누군가",
+			"taskPanel": {
+				"add": "작업 지시로 만들기",
+				"title": "작업 지시"
+			},
+			"toast": {
+				"cancelled": "{{number}}을(를) 취소했습니다",
+				"closed": "{{number}}을(를) 마감했습니다",
+				"completed": "{{number}}을(를) 완료했습니다",
+				"created": "작업 지시 {{number}}을(를) 만들었습니다",
+				"deleted": "{{number}}을(를) 삭제했습니다",
+				"methodCopied": "현재 제조 방법을 복사했습니다",
+				"paused": "{{number}}을(를) 일시 중지했습니다",
+				"released": "{{number}}을(를) 발행했습니다",
+				"reopened": "{{number}}을(를) 다시 열었습니다",
+				"resumed": "{{number}}을(를) 재개했습니다",
+				"saved": "작업 지시를 저장했습니다",
+				"seriesCreated_other": "작업 지시 {{count}}건을 만들었습니다"
+			},
+			"traveler": {
+				"limits": "허용 범위",
+				"operation": "{{number}}. {{name}}",
+				"print": "공정 이동표 인쇄",
+				"result": "결과",
+				"scan": "스캔하여 {{number}}. {{name}} 열기",
+				"setting": "공구 및 설정값",
+				"step": "단계",
+				"title": "공정 이동표",
+				"unit": "단위",
+				"usedAt": "사용 공정",
+				"value": "값"
+			},
+			"views": {
+				"files": "파일",
+				"history": "이력",
+				"record": "생산 기록"
+			},
+			"webhookFamily": {
+				"description": "작업 지시의 생성, 발행, 완료, 마감, 취소 및 공정 작업",
+				"label": "작업 지시"
+			}
+		},
+		"output": {
+			"atSite": "사업장: {{site}}",
+			"batches": "로트",
+			"changeBatch": "로트 변경",
+			"chosen_other": "{{count}}개 선택됨",
+			"empty": "아직 완성된 것이 없습니다. 마지막 공정에서 보고한 양품이 여기에 표시됩니다.",
+			"intoBatch": "로트 {{number}}에 입고",
+			"intoNewBatch": "새 로트에 입고",
+			"ownBatch": "작업 지시의 로트 사용",
+			"problems": {
+				"moreThanCompleted": "완성 후 입고 대기 중인 수량은 {{waiting}}뿐입니다. 먼저 양품을 보고하세요.",
+				"serialWholeUnits": "일련번호가 있는 품목은 정수 단위로만 생산할 수 있습니다.",
+				"tooManySerials": "일련번호가 있는 품목은 작업 지시 하나에서 최대 {{max}}개까지 생산할 수 있습니다. 여러 작업 지시로 나누세요.",
+				"trackedMaterialMissing": "{{item}}: 이 제품에 사용한 {{missing}}에 아직 로트나 일련번호가 없습니다. 추적할 수 있도록 자재를 불출하세요."
+			},
+			"putIn": "입고 위치",
+			"quantity": "수량",
+			"receive": "입고",
+			"receiveCountOnly": "재고 모듈이 꺼져 있어 이 작업 지시의 수치만 바뀝니다.",
+			"received": "입고됨",
+			"receiveDescription": "완성품을 재고에 입고합니다.",
+			"receivedOf": "{{quantity}} 중 {{received}} 입고됨",
+			"receivedToast": "{{quantity}}을(를) 입고했습니다",
+			"receiveTitle": "{{number}}에서 완성품 입고",
+			"serials": "일련번호",
+			"showAll": "{{count}}개 모두 보기",
+			"title": "완성품",
+			"unit": {
+				"finished": "완성됨",
+				"received": "재고 있음",
+				"scrapped": "폐기됨"
+			},
+			"usualPlace": "기본 위치",
+			"waiting": "완성 후 입고 대기 중 {{quantity}}",
+			"whichUnits": "일련번호"
+		},
+		"pages": {
+			"floor": "현장"
+		},
+		"queue": {
+			"actions": "{{name}} 계획 메뉴",
+			"anyone": "모든 사람",
+			"assign": "담당자 지정",
+			"auto": "자동 순서로 되돌리기",
+			"byCenter": "작업장",
+			"byStatus": "상태",
+			"clear": "필터 지우기",
+			"cut": "전체 공정 {{total}}개 중 처음 {{shown}}개를 표시합니다. 나머지를 보려면 목록을 좁히세요.",
+			"down": "아래로 이동",
+			"drag": "{{name}} 이동",
+			"empty": {
+				"description": "발행된 작업 지시의 공정이 완료될 때까지 여기에서 대기합니다.",
+				"title": "대기 중인 공정이 없습니다"
+			},
+			"emptyColumn": "대기 공정 없음",
+			"groupBy": "열 기준",
+			"label": "대기열",
+			"me": "{{name}}(나)",
+			"mine": "나에게 할당됨",
+			"moveFailed": "카드를 이동하지 못했습니다. 다시 시도하세요.",
+			"moveTo": "다른 작업장으로 이동",
+			"nobody": "담당자 없음",
+			"noMatch": {
+				"description": "이 필터와 일치하는 미완료 공정이 없습니다.",
+				"title": "일치하는 항목이 없습니다"
+			},
+			"noWorkCenter": "작업장 없음",
+			"openOrder": "{{number}} 열기",
+			"planned": "계획 시간",
+			"said": {
+				"cancelled": "{{name}}을(를) 원래 위치에 그대로 두었습니다.",
+				"dropped": "{{name}}을(를) {{column}} 열의 {{position}}번째 자리에 놓았습니다.",
+				"help": "스페이스바로 카드를 집고, 화살표 키로 이동하고, 스페이스바로 놓고, Esc 키로 취소합니다.",
+				"nowhere": "{{name}}이(가) 열 위에 있지 않습니다.",
+				"over": "{{name}}이(가) {{column}} 열의 {{position}}번째 자리 위에 있습니다.",
+				"picked": "{{name}}을(를) 집었습니다."
+			},
+			"search": "공정, 작업 지시 또는 품목 찾기",
+			"toTop": "맨 위로 이동",
+			"up": "위로 이동"
+		},
+		"records": {
+			"cancel": "취소",
+			"changed_other": "버전 {{version}} 이후 {{count}}개 항목이 변경되었습니다.",
+			"changesSince": "버전 {{version}} 이후 변경 내용",
+			"checked": "검토자",
+			"close": "닫기",
+			"confirm": "확정",
+			"confirmDescription": "이름과 시각이 함께 기록됩니다. 이후에 변경하려면 새 버전이 필요합니다.",
+			"confirmed": "기록을 확정했습니다",
+			"confirmedBy": "확정자",
+			"confirmedLine": "{{date}}에 {{name}}님이 확정함",
+			"confirmTitle": "버전 {{version}}을(를) 확정할까요?",
+			"correct": "기록 정정",
+			"correctDescription": "확정된 버전은 목록에 남습니다. 새 버전은 다시 확정해야 합니다.",
+			"correctionReason": "정정 사유",
+			"correctTitle": "확정된 기록 정정",
+			"description": "무엇을, 누가, 무엇으로 만들었는지 남기는 변경 불가 사본입니다. 원가는 포함되지 않습니다.",
+			"fields": {
+				"answer": "답변",
+				"completed": "완성 수량",
+				"completedAt": "완료일",
+				"customer": "고객",
+				"document": "문서",
+				"expiresOn": "유효 기한",
+				"finishedAt": "완료 시각",
+				"finishedBy": "완료한 사람",
+				"good": "양품",
+				"hours": "시간",
+				"inspection": "점검",
+				"instruction": "작업 표준서",
+				"item": "품목",
+				"kind": "유형",
+				"labourSeconds": "작업자 시간",
+				"lot": "로트 또는 일련번호",
+				"machineSeconds": "설비 시간",
+				"operation": "공정",
+				"outcome": "결과",
+				"overrideReason": "건너뛴 사유",
+				"person": "사람",
+				"quantity": "수량",
+				"reason": "사유",
+				"received": "입고 수량",
+				"reference": "참조",
+				"result": "결과",
+				"reworked": "재작업",
+				"scrapAllowance": "폐기 여유 수량",
+				"scrapped": "폐기",
+				"setupSeconds": "준비 시간",
+				"shortReason": "수량 미달 사유",
+				"startedAt": "시작 시각",
+				"status": "상태",
+				"step": "단계",
+				"target": "계획 수량",
+				"unit": "단위",
+				"version": "버전",
+				"when": "일시",
+				"workCenter": "작업장"
+			},
+			"from": "이전",
+			"hideChanges": "변경 내용 숨기기",
+			"history": {
+				"confirmed": "생산 기록 버전 {{version}}을(를) 확정했습니다",
+				"reviewed": "생산 기록 버전 {{version}}을(를) 검토했습니다",
+				"saved": "생산 기록 버전 {{version}}을(를) 저장했습니다"
+			},
+			"kinds": {
+				"labour": "작업",
+				"machine": "설비",
+				"setup": "준비"
+			},
+			"moreChanges_other": "외 {{count}}개",
+			"noneYet": "아직 저장된 기록이 없습니다.",
+			"nothing": "없음",
+			"notYet": "작업 지시가 완료되면 기록을 저장할 수 있습니다.",
+			"older": "이전 버전",
+			"open": "열기",
+			"openVersion": "버전 {{version}} 열기",
+			"operationStatus": {
+				"cancelled": "취소됨",
+				"done": "완료",
+				"in_progress": "진행 중",
+				"paused": "일시 중지됨",
+				"ready": "시작 가능",
+				"waiting": "대기 중"
+			},
+			"pdf": "PDF",
+			"pdfError": "PDF를 만들지 못했습니다.",
+			"pdfVersion": "버전 {{version}}을(를) PDF로 다운로드",
+			"removedPerson": "삭제된 사용자",
+			"review": "검토 완료로 표시",
+			"reviewed": "기록을 검토했습니다",
+			"reviewedBy": "검토자",
+			"reviewedLine": "{{date}}에 {{name}}님이 검토함",
+			"save": "기록 저장",
+			"saved": "버전 {{version}}을(를) 저장했습니다",
+			"savedBy": "저장한 사람",
+			"savedLine": "{{date}}에 {{name}}님이 저장함",
+			"saveError": "기록을 저장하지 못했습니다.",
+			"saveNew": "새 버전 저장",
+			"sections": {
+				"inspection": "점검",
+				"instruction": "작업 표준서",
+				"material": "사용한 자재",
+				"operation": "공정",
+				"order": "작업 지시",
+				"output": "재고 입고",
+				"report": "보고 수량",
+				"step": "단계",
+				"time": "작업한 시간"
+			},
+			"showChanges": "변경 내용 보기",
+			"signError": "기록에 서명하지 못했습니다.",
+			"status": {
+				"confirmed": "확정됨",
+				"draft": "검토 필요",
+				"reviewed": "검토됨",
+				"superseded": "대체됨"
+			},
+			"title": "생산 기록",
+			"to": "현재",
+			"values": {
+				"done": "완료",
+				"failed": "불합격",
+				"file": "파일 추가됨",
+				"finished": "완료됨",
+				"no": "아니요",
+				"notAnswered": "답변 없음",
+				"notFinished": "미완료",
+				"passed": "합격",
+				"yes": "예"
+			},
+			"version": "버전 {{version}}"
+		},
+		"settings": {
+			"addReason": "사유 추가",
+			"askEachTime": "매번 묻기",
+			"audit": {
+				"category": "생산",
+				"changed": "생산 설정을 변경했습니다"
+			},
+			"autoFinish": "공정 자동 완료",
+			"autoFinishHint": "공정의 수량을 모두 보고하면 완료합니다.",
+			"columnsDescription": "작업 지시가 진행되면 해당 작업이 이 열로 이동합니다. 작업을 옮겨도 작업 지시는 바뀌지 않습니다.",
+			"columnsProject": "프로젝트",
+			"columnsTitle": "작업이 이동할 열",
+			"defaultProject": "프로젝트",
+			"defaultProjectHint": "새 작업 지시의 작업이 만들어지는 곳입니다.",
+			"defaultSite": "사업장",
+			"defaultSiteHint": "자재를 불출하고 완성품을 입고하는 곳입니다.",
+			"deleteNamed": "{{name}} 삭제",
+			"finishShort": "계획보다 적은 수량으로 완료",
+			"finishShortHint": "수량 미달로 완료할 때는 사유를 입력해야 합니다.",
+			"floorDescription": "공정에서 작업자가 할 수 있는 일을 정합니다.",
+			"floorTitle": "현장",
+			"gate": {
+				"block": "허용 안 함",
+				"warn": "경고 후 허용"
+			},
+			"limitsDescription": "계획을 얼마나 초과하면 막을지 정합니다.",
+			"limitsTitle": "계획 초과",
+			"loading": "설정을 불러오는 중",
+			"newOrdersDescription": "새 작업 지시의 기본값입니다. 작업 지시마다 변경할 수 있습니다.",
+			"newOrdersTitle": "새 작업 지시",
+			"noReasons": "아직 사유가 없습니다",
+			"overCompletion": "지시 수량을 초과한 생산",
+			"overCompletionHint": "0%이면 지시 수량까지만 허용합니다.",
+			"overCompletionWithin": "한도 이내일 때",
+			"overIssue": "계획 수량을 초과한 자재",
+			"overIssueHint": "0%이면 계획 수량까지만 허용합니다.",
+			"overIssueWithin": "한도 이내일 때",
+			"percentInvalid": "0~100 사이의 백분율을 입력하세요.",
+			"reasonActive": "{{name}} 선택 가능",
+			"reasonKind": {
+				"rework": "재작업",
+				"scrap": "폐기"
+			},
+			"reasonKindLabel": "용도",
+			"reasonName": "사유",
+			"reasonPlaceholder": "예: 치수 불량",
+			"reasonsDescription": "폐기하거나 재작업으로 돌려보내는 사유입니다. 사용한 적이 있는 사유는 끌 수는 있지만 삭제할 수는 없습니다.",
+			"reasonsTitle": "사유",
+			"requireRecordReview": "마감 전에 생산 기록 확정",
+			"requireRecordReviewHint": "담당자가 무엇을 만들고 사용했는지 확인하고 서명합니다.",
+			"requireTrackedScan": "로트와 일련번호 스캔 필수",
+			"requireTrackedScanHint": "목록에서 선택하는 것만으로는 처리할 수 없습니다.",
+			"saved": "저장했습니다",
+			"startEarly": "앞 공정이 끝나기 전에 시작",
+			"startEarlyHint": "순서대로 이어지는 공정에 적용됩니다.",
+			"staysPut": "이동 안 함",
+			"usualColumn": "기본값: {{name}}",
+			"within": {
+				"silent": "경고 없이 허용",
+				"warn": "먼저 경고"
+			}
+		},
+		"status": {
+			"cancelled": "취소됨",
+			"closed": "마감됨",
+			"completed": "완료됨",
+			"draft": "초안",
+			"in_progress": "진행 중",
+			"operation": {
+				"cancelled": "취소됨",
+				"done": "완료",
+				"in_progress": "진행 중",
+				"paused": "일시 중지됨",
+				"ready": "시작 가능",
+				"waiting": "대기 중"
+			},
+			"paused": "일시 중지됨",
+			"progress": "{{good}} / {{target}} {{unit}}",
+			"progressLabel": "{{target}} {{unit}} 중 {{good}} 완료, {{scrapped}} 폐기",
+			"released": "발행됨",
+			"scrapped": "{{scrapped}} 폐기"
+		},
+		"tabs": {
+			"dashboard": "대시보드",
+			"instructions": "작업 표준서",
+			"orders": "작업 지시",
+			"queue": "대기열",
+			"settings": "설정"
+		},
+		"title": "생산"
 	}
 }

@@ -39,6 +39,9 @@ export const API_KEY_AREAS = [
   "supplier",
   "purchase_order",
   "rfq",
+  "work_order",
+  "work_instruction",
+  "lot",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -72,6 +75,9 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   supplier: "settings:workspaceRoles.resources.supplier",
   purchase_order: "settings:workspaceRoles.resources.purchase_order",
   rfq: "settings:workspaceRoles.resources.rfq",
+  work_order: "settings:workspaceRoles.resources.work_order",
+  work_instruction: "settings:workspaceRoles.resources.work_instruction",
+  lot: "settings:workspaceRoles.resources.lot",
 };
 
 // Areas whose only action is reading.

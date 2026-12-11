@@ -1,4 +1,4 @@
-import { conversionPath } from "@margaya/apps";
+import { conversionPath, convertQuantity } from "@margaya/apps";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,7 @@ import { useUnits } from "@/hooks/queries/unit/use-units";
 import { cn } from "@/lib/cn";
 import { OptionSelect } from "../maintenance/maintenance-common";
 import { QuantityInput } from "./pickers";
+import { isQuantity } from "./quantity";
 
 /** A labelled form field with an optional muted line under it. */
 export function FormField({
@@ -122,6 +123,25 @@ export function QuantityWithUnit({
         />
       )}
     </div>
+  );
+}
+
+/** A typed quantity in the item's own unit, the one lots are named in. */
+export function useOwnQuantity(
+  workspaceId: string,
+  itemUnit: { id: string } | null | undefined,
+  quantity: string,
+  unitId: string | null,
+): string {
+  const units = useUnits(itemUnit && unitId ? workspaceId : undefined);
+  if (!itemUnit || !unitId || !isQuantity(quantity)) return quantity;
+  return (
+    convertQuantity(
+      quantity,
+      unitId,
+      itemUnit.id,
+      units.data?.conversions ?? [],
+    ) ?? ""
   );
 }
 

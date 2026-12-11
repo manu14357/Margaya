@@ -38,7 +38,12 @@ import {
 } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { ItemCategory, ItemKind, ItemSupply } from "@/fetchers/item/item";
+import type {
+  ItemCategory,
+  ItemKind,
+  ItemSupply,
+  ItemTracking,
+} from "@/fetchers/item/item";
 import {
   useCreateItemCategory,
   useDeleteItemCategory,
@@ -51,10 +56,8 @@ import { unitDisplayName } from "@/lib/workspace-apps";
 import {
   ITEM_KINDS,
   ITEM_SUPPLIES,
-  OFFERED_TRACKINGS,
-  type OfferedTracking,
-  offeredTracking,
   useItemLabels,
+  useOfferedTrackings,
 } from "./item-labels";
 import {
   ItemFlag,
@@ -266,7 +269,7 @@ type CategoryDraft = {
   description: string;
   defaultKind: ItemKind | null;
   defaultSupply: ItemSupply | null;
-  defaultTracking: OfferedTracking | null;
+  defaultTracking: ItemTracking | null;
   defaultUnitId: string | null;
 };
 
@@ -276,7 +279,7 @@ function draftOf(category: ItemCategory | null): CategoryDraft {
     description: category?.description ?? "",
     defaultKind: category?.defaultKind ?? null,
     defaultSupply: category?.defaultSupply ?? null,
-    defaultTracking: offeredTracking(category?.defaultTracking),
+    defaultTracking: category?.defaultTracking ?? null,
     defaultUnitId: category?.defaultUnitId ?? null,
   };
 }
@@ -304,6 +307,7 @@ function CategoryDialog({
     unit: useId(),
   };
   const units = useUnits(open ? workspaceId : undefined);
+  const trackings = useOfferedTrackings(workspaceId);
   const create = useCreateItemCategory(workspaceId);
   const update = useUpdateItemCategory(workspaceId);
   const [draft, setDraft] = useState<CategoryDraft>(() => draftOf(category));
@@ -427,9 +431,16 @@ function CategoryDialog({
                   value={draft.defaultTracking}
                   noneLabel={none}
                   onChange={(value) =>
-                    set("defaultTracking", value as OfferedTracking | null)
+                    set("defaultTracking", value as ItemTracking | null)
                   }
-                  options={OFFERED_TRACKINGS.map((value) => ({
+                  options={[
+                    ...trackings,
+                    // Kept as it is while the Lots app is off.
+                    ...(draft.defaultTracking &&
+                    !trackings.includes(draft.defaultTracking)
+                      ? [draft.defaultTracking]
+                      : []),
+                  ].map((value) => ({
                     value,
                     label: labels.tracking[value],
                   }))}

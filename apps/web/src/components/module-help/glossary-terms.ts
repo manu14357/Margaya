@@ -10,6 +10,8 @@ export const GLOSSARY_CATEGORIES = [
   "items",
   "inventory",
   "purchasing",
+  "lots",
+  "production",
 ] as const;
 export type GlossaryCategory = (typeof GLOSSARY_CATEGORIES)[number];
 
@@ -296,6 +298,84 @@ export function glossaryEntries(t: TFunction): GlossaryEntry[] {
       "purchasing",
       t("glossary:terms.amendment.term"),
       t("glossary:terms.amendment.definition"),
+    ),
+    entry(
+      "lot",
+      "lots",
+      t("glossary:terms.lot.term"),
+      t("glossary:terms.lot.definition"),
+    ),
+    entry(
+      "serialNumber",
+      "lots",
+      t("glossary:terms.serialNumber.term"),
+      t("glossary:terms.serialNumber.definition"),
+    ),
+    entry(
+      "lotHold",
+      "lots",
+      t("glossary:terms.lotHold.term"),
+      t("glossary:terms.lotHold.definition"),
+    ),
+    entry(
+      "shelfLife",
+      "lots",
+      t("glossary:terms.shelfLife.term"),
+      t("glossary:terms.shelfLife.definition"),
+    ),
+    entry(
+      "genealogy",
+      "lots",
+      t("glossary:terms.genealogy.term"),
+      t("glossary:terms.genealogy.definition"),
+    ),
+    entry(
+      "recall",
+      "lots",
+      t("glossary:terms.recall.term"),
+      t("glossary:terms.recall.definition"),
+    ),
+    entry(
+      "workOrder",
+      "production",
+      t("glossary:terms.workOrder.term"),
+      t("glossary:terms.workOrder.definition"),
+    ),
+    entry(
+      "operation",
+      "production",
+      t("glossary:terms.operation.term"),
+      t("glossary:terms.operation.definition"),
+    ),
+    entry(
+      "routing",
+      "production",
+      t("glossary:terms.routing.term"),
+      t("glossary:terms.routing.definition"),
+    ),
+    entry(
+      "backflush",
+      "production",
+      t("glossary:terms.backflush.term"),
+      t("glossary:terms.backflush.definition"),
+    ),
+    entry(
+      "scrapAllowance",
+      "production",
+      t("glossary:terms.scrapAllowance.term"),
+      t("glossary:terms.scrapAllowance.definition"),
+    ),
+    entry(
+      "workInProgress",
+      "production",
+      t("glossary:terms.workInProgress.term"),
+      t("glossary:terms.workInProgress.definition"),
+    ),
+    entry(
+      "productionRecord",
+      "production",
+      t("glossary:terms.productionRecord.term"),
+      t("glossary:terms.productionRecord.definition"),
     ),
   ];
 }

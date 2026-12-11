@@ -95,7 +95,7 @@ export function ItemPicker({
                 <span className="shrink-0 font-mono text-muted-foreground text-xs">
                   {itemCode(item)}
                 </span>
-                <span className="min-w-0 truncate">{item.name}</span>
+                <span className="min-w-0 max-w-full truncate">{item.name}</span>
                 <span className="text-muted-foreground text-xs sm:ms-auto">
                   {item.unit.code}
                 </span>

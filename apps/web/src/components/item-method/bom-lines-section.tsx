@@ -34,6 +34,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   addItemMethodLine,
@@ -45,6 +46,7 @@ import {
   updateItemMethodLine,
 } from "@/fetchers/item-method/item-method";
 import { useUnits } from "@/hooks/queries/unit/use-units";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { typedDecimal } from "@/lib/typed-decimal";
 import { unitDisplayName } from "@/lib/workspace-apps";
 import {
@@ -182,6 +184,11 @@ export function BomLinesSection({
                       {!line.component.active && (
                         <Badge variant="warning" size="sm">
                           {t("itemMethods:bom.inactive")}
+                        </Badge>
+                      )}
+                      {line.consume === "backflush" && (
+                        <Badge variant="secondary" size="sm">
+                          {t("itemMethods:bom.backflushBadge")}
                         </Badge>
                       )}
                       {line.componentMethod && (
@@ -327,6 +334,7 @@ type LineForm = {
   scrapPercent: string;
   lineType: LineType | typeof AUTO;
   operationId: string | null;
+  backflush: boolean;
   note: string;
 };
 
@@ -339,6 +347,7 @@ function initialLine(line: ItemMethodLine | null): LineForm {
     scrapPercent: line?.scrapPercent ?? "0",
     lineType: line?.lineType ?? AUTO,
     operationId: line?.operationId ?? null,
+    backflush: line?.consume === "backflush",
     note: line?.note ?? "",
   };
 }
@@ -362,6 +371,8 @@ function LineDialog({
   const open = state !== null;
   const editing = state?.mode === "edit" ? state.line : null;
   const units = useUnits(open ? workspaceId : undefined);
+  // Only a work order takes material.
+  const production = useWorkspaceApps(workspaceId).isEnabled("production");
   const [form, setForm] = useState<LineForm>(() => initialLine(editing));
   const [error, setError] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState<typeof state>(null);
@@ -404,6 +415,13 @@ function LineDialog({
       conversionFactor: otherUnit ? typedDecimal(form.conversionFactor) : null,
       scrapPercent: typedDecimal(form.scrapPercent) || "0",
       operationId: form.operationId,
+      ...(production
+        ? {
+            consume: form.backflush
+              ? ("backflush" as const)
+              : ("manual" as const),
+          }
+        : {}),
       note: form.note.trim() || null,
     };
     const done = editing
@@ -555,6 +573,26 @@ function LineDialog({
                 />
               </div>
             </div>
+            {production && (
+              <div className="space-y-1">
+                <label
+                  className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11"
+                  htmlFor={`${id}-backflush`}
+                >
+                  <Switch
+                    id={`${id}-backflush`}
+                    checked={form.backflush}
+                    onCheckedChange={(checked) =>
+                      set("backflush", checked === true)
+                    }
+                  />
+                  {t("itemMethods:bom.backflush")}
+                </label>
+                <p className="text-muted-foreground text-xs">
+                  {t("itemMethods:bom.backflushHint")}
+                </p>
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor={`${id}-note`}>
                 {t("itemMethods:common.note")}

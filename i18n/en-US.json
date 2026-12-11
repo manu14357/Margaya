@@ -1777,7 +1777,10 @@
 				"stock": "Stock",
 				"supplier": "Suppliers",
 				"purchase_order": "Purchase orders",
-				"rfq": "Requests for quote"
+				"rfq": "Requests for quote",
+				"work_order": "Work orders",
+				"work_instruction": "Work instructions",
+				"lot": "Lots"
 			},
 			"permissions": {
 				"project": {
@@ -2314,6 +2317,72 @@
 					"send": {
 						"label": "Send requests for quote",
 						"description": "Share requests with suppliers by link and turn a quote into an order."
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "View lots",
+						"description": "See batches and serial numbers and trace where they went."
+					},
+					"update": {
+						"label": "Edit lots",
+						"description": "Change numbers, dates and properties, and split or merge batches."
+					},
+					"hold": {
+						"label": "Hold lots",
+						"description": "Hold, release and reject batches and serial numbers."
+					},
+					"recall": {
+						"label": "Run recalls",
+						"description": "Open a recall and hold every batch and serial number it finds."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "View work orders",
+						"description": "See work orders and their progress in projects you can see. Costs also need the right to view costs."
+					},
+					"create": {
+						"label": "Create work orders",
+						"description": "Create work orders, one at a time or as a series."
+					},
+					"update": {
+						"label": "Edit work orders",
+						"description": "Edit, pause and rank work orders, and pass a check with a reason."
+					},
+					"release": {
+						"label": "Release work orders",
+						"description": "Send work orders to the floor."
+					},
+					"report": {
+						"label": "Report work",
+						"description": "Start and finish operations, and record quantities, steps and material."
+					},
+					"complete": {
+						"label": "Complete work orders",
+						"description": "Complete work orders and reopen completed ones."
+					},
+					"close": {
+						"label": "Close work orders",
+						"description": "Close completed work orders and settle their remaining cost."
+					},
+					"cancel": {
+						"label": "Cancel work orders",
+						"description": "Cancel work orders that won't be finished."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "View work instructions",
+						"description": "See work instructions."
+					},
+					"run": {
+						"label": "Follow work instructions",
+						"description": "Go through work instructions and answer their checks."
+					},
+					"manage": {
+						"label": "Manage work instructions",
+						"description": "Write, publish and archive work instructions."
 					}
 				}
 			},
@@ -5708,6 +5777,10 @@
 				"title": "{{orderNumber}} is late",
 				"content_one": "{{count}} line from {{supplierName}} hasn't arrived on its day.",
 				"content_other": "{{count}} lines from {{supplierName}} haven't arrived on their day."
+			},
+			"operation_assigned": {
+				"title": "{{operationName}} on {{orderNumber}} is yours",
+				"content": "{{itemNumber}} {{itemName}}"
 			}
 		},
 		"inbox": {
@@ -5816,7 +5889,8 @@
 				"unavailable": "This task is no longer available",
 				"label": "Reading pane",
 				"showProperties": "Show properties",
-				"hideProperties": "Hide properties"
+				"hideProperties": "Hide properties",
+				"openOperation": "Open the operation"
 			},
 			"verbs": {
 				"task_created": "created this task",
@@ -5857,7 +5931,8 @@
 				"supplier_quote_submitted": "A supplier sent prices",
 				"supplier_quote_declined": "A supplier declined to quote",
 				"purchase_order_confirmed": "A supplier confirmed an order",
-				"purchase_order_late": "A purchase order is late"
+				"purchase_order_late": "A purchase order is late",
+				"operation_assigned": "assigned you an operation"
 			},
 			"dropdown": {
 				"openInbox": "Open inbox",
@@ -6203,7 +6278,18 @@
 		"reopened": "reopened the task from {{from}} to {{to}}: {{reason}}",
 		"viaSharedDevice": "via shared device {{name}}",
 		"assetLinked": "linked {{code}} · {{name}}",
-		"assetUnlinked": "unlinked {{code}} · {{name}}"
+		"assetUnlinked": "unlinked {{code}} · {{name}}",
+		"workOrder": {
+			"created": "created work order {{number}}",
+			"deleted": "deleted work order {{number}}",
+			"draft": "put work order {{number}} back to draft",
+			"released": "released work order {{number}}",
+			"inProgress": "put work order {{number}} in progress",
+			"paused": "paused work order {{number}}",
+			"completed": "completed work order {{number}}",
+			"closed": "closed work order {{number}}",
+			"cancelled": "cancelled work order {{number}}"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -7029,7 +7115,10 @@
 			"editEndBeforeStart": "The end can't be before the start.",
 			"editSave": "Save",
 			"edited": "Time entry updated",
-			"editError": "Couldn't update the time entry"
+			"editError": "Couldn't update the time entry",
+			"machine": "Machine",
+			"machineTime": "machine time",
+			"setup": "setup"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} selected",
@@ -10949,7 +11038,9 @@
 			"project": "Project",
 			"hours": "Hours",
 			"formerMember": "Former member",
-			"empty": "No time logged in this period"
+			"empty": "No time logged in this period",
+			"machine": "Machine time",
+			"machineNote": "Work centers' own time. It isn't in the other figures."
 		}
 	},
 	"planning": {
@@ -25285,7 +25376,20 @@
 			"projectBoard": "Project board",
 			"offline": "Offline – showing the last update",
 			"updated": "Updated {{time}}",
-			"slidePosition": "Slide {{current}} of {{total}}"
+			"slidePosition": "Slide {{current}} of {{total}}",
+			"queue": {
+				"pieces": "{{good}} of {{target}} {{unit}}",
+				"late": "Late since {{date}}",
+				"due": "Due {{date}}",
+				"down": "Down",
+				"maintained": "In maintenance",
+				"now": "Now",
+				"next": "Next",
+				"nothingRuns": "Nothing is running.",
+				"nothingNext": "Nothing is waiting.",
+				"since": "since {{time}}",
+				"waits": "waits for earlier work"
+			}
 		},
 		"editor": {
 			"newTitle": "New wallboard",
@@ -25298,7 +25402,7 @@
 			"themeLight": "Light",
 			"showClock": "Show the clock",
 			"slides": "Slides",
-			"slidesHint": "Each slide is the project board or a shared view, shown for the time you set.",
+			"slidesHint": "Each slide is the project board, a shared view or a work center, shown for the time you set.",
 			"slideShows": "Slide {{number}} shows",
 			"dwell": "Seconds on screen",
 			"projectBoard": "Project board",
@@ -25342,7 +25446,8 @@
 			},
 			"cancel": "Cancel",
 			"save": "Save",
-			"create": "Create wallboard"
+			"create": "Create wallboard",
+			"workCenter": "Work center: {{name}}"
 		},
 		"toast": {
 			"saved": "Wallboard saved",
@@ -25630,8 +25735,15 @@
 				"attachmentUpload": "Photo or file",
 				"inspectionStart": "Inspection started",
 				"inspectionAnswer": "Inspection answer",
-				"inspectionComplete": "Inspection signed off"
-			}
+				"inspectionComplete": "Inspection signed off",
+				"floorStart": "Work started",
+				"floorPause": "Work paused",
+				"floorReport": "Pieces reported",
+				"floorFinish": "Operation finished",
+				"floorStep": "Step answered",
+				"floorEndShift": "Shift ended"
+			},
+			"sendAnyway": "Send anyway"
 		},
 		"taskChanges": {
 			"title": "Waiting on this device"
@@ -25744,7 +25856,7 @@
 		},
 		"maintenance": {
 			"name": "Maintenance",
-			"description": "Keep machines running with work orders and preventive maintenance.",
+			"description": "Keep machines running with maintenance orders and planned upkeep.",
 			"preview": {
 				"workCenters": "Group machines into work centers and see their state at a glance.",
 				"orders": "Raise maintenance orders for breakdowns and follow them to done.",
@@ -25783,12 +25895,22 @@
 			}
 		},
 		"lots": {
-			"name": "Lots and serials",
-			"description": "Trace batches and serial numbers from receipt to shipment."
+			"name": "Lots",
+			"description": "Batches and serial numbers, traced from receipt to shipment.",
+			"preview": {
+				"capture": "Record a batch or serial number on every receipt, move, count and shipment.",
+				"trace": "See in one click what a batch was made from and where it went.",
+				"recall": "Hold everything a bad batch touched and follow it up in one task."
+			}
 		},
 		"production": {
 			"name": "Production",
-			"description": "Plan and run work orders on the shop floor."
+			"description": "Plan and run work orders on the shop floor.",
+			"preview": {
+				"orders": "Plan work orders from your parts' make methods and release them when ready.",
+				"floor": "Start, report and finish work on a phone or a shared tablet.",
+				"costs": "Compare what an order should have cost with what it did."
+			}
 		},
 		"sales": {
 			"name": "Sales",
@@ -26120,7 +26242,12 @@
 				"rfq": "Requests for quote",
 				"supplier_quote": "Supplier quotes",
 				"inventory_count": "Stock counts",
-				"inventory_kanban": "Kanban cards"
+				"inventory_kanban": "Kanban cards",
+				"work_order": "Work orders",
+				"work_instruction": "Work instructions",
+				"lot_batch": "Batches",
+				"lot_serial": "Serial numbers",
+				"lot_recall": "Recalls"
 			}
 		},
 		"page": {
@@ -26730,7 +26857,9 @@
 			"refProcesses_other": "{{count}} processes",
 			"refRoutings_one": "{{count}} routing",
 			"refRoutings_other": "{{count}} routings",
-			"deleteDescription": "Only a work center that no order or plan uses can be deleted. One in use stays; deactivate it instead."
+			"deleteDescription": "Only a work center that no order or plan uses can be deleted. One in use stays; deactivate it instead.",
+			"refWorkOrders_one": "{{count}} work order",
+			"refWorkOrders_other": "{{count}} work orders"
 		},
 		"import": {
 			"title": "Import work centers",
@@ -27655,6 +27784,14 @@
 			"purchasing": {
 				"title": "Welcome to Purchasing",
 				"description": "Keep your suppliers and their prices here, send purchase orders and record what arrives against them."
+			},
+			"lots": {
+				"title": "Welcome to Lots",
+				"description": "Give batches and single units a number, and see where each one came from and where it went."
+			},
+			"production": {
+				"title": "Welcome to Production",
+				"description": "Create work orders for the parts you make, report work from the floor and receive what is finished into stock."
 			}
 		},
 		"dismiss": "Hide this intro",
@@ -27696,6 +27833,15 @@
 				"supplier": "Add a supplier",
 				"supplierItem": "Add an item a supplier sells",
 				"firstOrder": "Create a purchase order"
+			},
+			"lots": {
+				"trackedItem": "Track an item by batch or serial number",
+				"firstLot": "Receive or create your first lot"
+			},
+			"production": {
+				"project": "Choose the project for work orders",
+				"firstOrder": "Create a work order",
+				"firstReport": "Report work on an operation"
 			}
 		},
 		"done": "Done",
@@ -27779,7 +27925,9 @@
 			"costing": "Costing",
 			"items": "Items",
 			"inventory": "Inventory",
-			"purchasing": "Purchasing"
+			"purchasing": "Purchasing",
+			"lots": "Lots",
+			"production": "Production"
 		},
 		"terms": {
 			"ncr": {
@@ -27957,6 +28105,58 @@
 			"amendment": {
 				"term": "Amendment",
 				"definition": "A change to an order that was already sent. Each one is saved as a new revision of the order."
+			},
+			"lot": {
+				"term": "Lot (batch)",
+				"definition": "A quantity of one item that was made or received together and shares one number."
+			},
+			"serialNumber": {
+				"term": "Serial number",
+				"definition": "A number for one single unit. No two units of an item share it."
+			},
+			"lotHold": {
+				"term": "Hold",
+				"definition": "A lot on hold stays in stock but can't be used or shipped until someone releases it."
+			},
+			"shelfLife": {
+				"term": "Shelf life",
+				"definition": "How long an item may be used after it was made or received."
+			},
+			"genealogy": {
+				"term": "Trace",
+				"definition": "The history of a lot in both directions: what it was made from, and what it went into."
+			},
+			"recall": {
+				"term": "Recall",
+				"definition": "Finding and holding everything that a bad lot went into, and telling the customers who received it."
+			},
+			"workOrder": {
+				"term": "Work order",
+				"definition": "The order to make a quantity of one item by a date."
+			},
+			"operation": {
+				"term": "Operation",
+				"definition": "One step of making a part, done at one work center, such as cutting or assembly."
+			},
+			"routing": {
+				"term": "Routing",
+				"definition": "The list of operations a part goes through, in order."
+			},
+			"backflush": {
+				"term": "Backflush",
+				"definition": "Taking material out of stock by itself when finished pieces are received, instead of by hand before."
+			},
+			"scrapAllowance": {
+				"term": "Scrap allowance",
+				"definition": "Extra pieces started because some are expected to be lost."
+			},
+			"workInProgress": {
+				"term": "Work in progress",
+				"definition": "The cost of material and work already put into orders that are not finished."
+			},
+			"productionRecord": {
+				"term": "Production record",
+				"definition": "A fixed record of who made an order, from which lots and with which checks. Someone reviews and confirms it."
 			}
 		}
 	},
@@ -28066,7 +28266,10 @@
 			"deleteTitle": "Remove {{name}}?",
 			"deleteDescription": "The line is removed from this draft. Other versions keep theirs.",
 			"outdated": "Older revision",
-			"outdatedHint": "Another revision of this item is the current one."
+			"outdatedHint": "Another revision of this item is the current one.",
+			"backflush": "Take from stock by itself",
+			"backflushHint": "A work order takes this part out of stock when finished pieces are received. Off: people issue it by hand, as they always do for batches and serial numbers.",
+			"backflushBadge": "Taken by itself"
 		},
 		"operations": {
 			"title": "Routing",
@@ -28098,7 +28301,9 @@
 			"runTime": "Run time per unit",
 			"runTimeUnit": "Run time given as",
 			"runResult": "{{minutes}} minutes per unit",
-			"runInvalid": "Enter the run time as a number, such as 2.5."
+			"runInvalid": "Enter the run time as a number, such as 2.5.",
+			"workInstruction": "Work instruction",
+			"workInstructionRequired": "The instruction must be finished before the operation"
 		},
 		"steps": {
 			"title": "Steps",
@@ -28208,7 +28413,7 @@
 			"lotHint": "Setup time is shared across this many units.",
 			"lotInvalid": "Enter a lot size above zero.",
 			"assumedTitle": "Assumed unit costs ({{currency}})",
-			"assumedHint": "Bought and stocked parts have no cost of their own yet. Enter what you expect each to cost; leave one empty to report it as missing.",
+			"assumedHint": "This estimate doesn't read the cost of bought and stocked parts. Enter what you expect each to cost; leave one empty to report it as missing.",
 			"costInvalid": "Enter each cost as an amount, such as 12.50.",
 			"saved": "Roll-up saved",
 			"savedHidden": "Roll-up saved. You need permission to see costs to read its amounts.",
@@ -28698,7 +28903,7 @@
 	"workspaceRules": {
 		"title": "Automation",
 		"pageTitle": "Workspace automation",
-		"subtitle": "Rules that react to app records across the workspace: NCRs, inspections, maintenance orders, items and change requests. Project rules stay in each project's workflow settings.",
+		"subtitle": "Rules that react to app records across the workspace: NCRs, inspections, maintenance orders, work orders, lots, items and change requests. Project rules stay in each project's workflow settings.",
 		"newRule": "New rule",
 		"noAccess": "You need permission to manage workspace settings to see these rules.",
 		"summary_one": "When {{trigger}} · {{count}} action",
@@ -29390,11 +29595,12 @@
 				"done_one": "{{count}} row of stock imported",
 				"done_other": "{{count}} rows of stock imported",
 				"failed": "Could not import the file. Try again.",
-				"refused": "Nothing was saved."
+				"refused": "Nothing was saved.",
+				"lotColumns": "For batches and serial numbers also: lot, and expires_on as YYYY-MM-DD."
 			},
 			"item": {
 				"title": "Stock",
-				"notStocked": "This item is not kept in stock. Set its tracking to \"Quantity only\" to keep stock of it.",
+				"notStocked": "This item is not kept in stock. Change its tracking to keep stock of it.",
 				"empty": "No stock and no planning at any site yet.",
 				"archived": "Archived site",
 				"noBin": "No location",
@@ -29598,7 +29804,15 @@
 				"cancel": "Cancel",
 				"save": "Save result",
 				"saveQuantity": "Save {{quantity}}",
-				"noBin": "It has no location"
+				"noBin": "It has no location",
+				"serial": "Serial number",
+				"unknownBatch": "This item has no batch {{number}}. Check the number on the label. Is it right? Then add it as a new batch.",
+				"unknownSerial": "This item has no serial number {{number}}. Check the number on the label. Is it right? Then add it as a new one.",
+				"expiresOn": "Expiry date on the label, if any",
+				"addNew": "Add it as new",
+				"changeNumber": "Change the number",
+				"there": "It is here",
+				"notThere": "Not here"
 			},
 			"lines": {
 				"title": "Places",
@@ -29822,7 +30036,10 @@
 				"otherSite": "{{code}} belongs to {{site}}. Use a transfer document to move stock between sites.",
 				"notStocked": "{{item}} is not kept in stock, so it can't be moved.",
 				"done": "Moved {{quantity}} of {{item}} from {{from}} to {{to}} ({{number}}).",
-				"failed": "The stock was not moved. Try again."
+				"failed": "The stock was not moved. Try again.",
+				"moreSerials": "Scan the next serial number to move it too.",
+				"clearLots": "Choose another number",
+				"notThere": "{{number}} is not in {{place}}. Move it on its own."
 			},
 			"count": {
 				"none": "No count is open. Someone who plans counts starts one on the Counts tab.",
@@ -29896,7 +30113,8 @@
 				"receipt": "Receipt",
 				"shipment": "Shipment",
 				"transfer": "Transfer",
-				"adjustment": "Adjustment"
+				"adjustment": "Adjustment",
+				"issue": "Material issue"
 			},
 			"kindHint": {
 				"receipt": "Goods come in.",
@@ -29933,7 +30151,12 @@
 				"adjust_out": "Taken away",
 				"count_in": "Counted more",
 				"count_out": "Counted less",
-				"scrap": "Scrapped"
+				"scrap": "Scrapped",
+				"issue": "Issued",
+				"issue_return": "Returned from work",
+				"output": "Made",
+				"lot_out": "Changed batch, out",
+				"lot_in": "Changed batch, in"
 			},
 			"sections": {
 				"lines": "Lines",
@@ -30010,7 +30233,13 @@
 				"was": "was {{quantity}}",
 				"short": "Only {{quantity}} there now",
 				"moved": "Moved",
-				"arrived": "{{arrived}} of {{quantity}} arrived"
+				"arrived": "{{arrived}} of {{quantity}} arrived",
+				"serialsMissing": "Choose the serial numbers",
+				"batchesMissing": "Choose the batch",
+				"nextNumber": "Next number",
+				"fewerLots": "Show fewer",
+				"moreLots_one": "{{count}} more",
+				"moreLots_other": "{{count}} more"
 			},
 			"post": {
 				"date": "Date",
@@ -30038,7 +30267,8 @@
 				"sourceDescription": "{{line}}. This line belongs to an order, so the quantity can only go down.",
 				"quantity": "Right quantity",
 				"note": "Why was it wrong?",
-				"submit": "Correct"
+				"submit": "Correct",
+				"perLot": "What each should have been"
 			},
 			"pick": {
 				"title": "Move",
@@ -30104,7 +30334,9 @@
 				"counted": "Right quantity",
 				"submit": "Adjust",
 				"done": "Adjusted with {{number}}",
-				"sent": "{{number}} was sent for approval"
+				"sent": "{{number}} was sent for approval",
+				"whichBatch": "Batch",
+				"whichSerial": "Serial number"
 			},
 			"toast": {
 				"failed": "That didn't work. Try again.",
@@ -30128,7 +30360,7 @@
 				"storageRuleBin": "{{item}} needs a location of type {{types}}, and {{bin}} is not one (rule \"{{rule}}\").",
 				"binInactive": "{{bin}} is turned off and takes no new stock.",
 				"itemNotStocked": "{{item}} is not kept in stock. Change its tracking on the item first.",
-				"itemNeedsLots": "{{item}} is tracked by lot or serial number, which stock documents can't do yet.",
+				"itemNeedsLots": "{{item}} is tracked by batch or serial number. Turn on the Lots module to move it.",
 				"documentEmpty": "Add at least one line first.",
 				"postingDateFuture": "The date is in the future.",
 				"siteArchived": "{{site}} is archived and takes no new stock.",
@@ -30151,13 +30383,31 @@
 				"approvalPending": "This adjustment still waits for approval.",
 				"approvalProjectMissing": "Adjustments need approval, but no project is set for the approval tasks. An admin sets one in the Inventory settings.",
 				"negativeStockHidden": "{{item}}: not enough stock there. A blind count is open, so the quantity is hidden.",
-				"inspectionHoldHidden": "{{item}}: some of the stock there waits for inspection and can't leave."
+				"inspectionHoldHidden": "{{item}}: some of the stock there waits for inspection and can't leave.",
+				"lotOf": "{{item}}, {{lot}}",
+				"batchMissing": "{{item}}: choose the batches.",
+				"serialMissing": "{{item}}: choose the serial numbers.",
+				"lotsDoNotAddUp": "{{item}}: the batches add up to {{total}}, the line says {{quantity}}.",
+				"serialNotOne": "{{item}}: a serial number is one piece.",
+				"serialInStock": "{{item}} is in stock already.",
+				"lotOnHold": "{{item}} is on hold.",
+				"lotRejected": "{{item}} was rejected.",
+				"lotExpired": "{{item}} expired on {{date}}.",
+				"lotExpiredNeedsReason": "{{item}} expired on {{date}}. Give a reason to use it anyway.",
+				"lotExpiryDiffers": "{{item}} is there already and expires on {{date}}. That date stays.",
+				"lotExpiryNone": "{{item}} is there already without an expiry date. It stays that way.",
+				"lotExpiryMissing": "{{item}}: enter the expiry date.",
+				"lotExpiresBeforeMade": "{{item}} would expire before it was made.",
+				"lotPropertyMissing": "{{item}}: enter \"{{property}}\".",
+				"lotPropertyInvalid": "{{item}}: check \"{{property}}\"."
 			},
 			"warnings": {
 				"negativeStock": "Stock goes below zero.",
 				"storageRule": "The location does not fit a storage rule.",
 				"leavesHold": "Stock left a location that is not available.",
-				"overShipment": "More than ordered."
+				"overShipment": "More than ordered.",
+				"lotExpired": "Expired stock was used",
+				"lotExpiryDiffers": "The batch had another expiry date"
 			},
 			"history": {
 				"linesAdded_one": "added {{count}} line",
@@ -30219,7 +30469,15 @@
 					"failed": "Failed"
 				},
 				"downloadPackingSlip": "Download packing slip (PDF)",
-				"downloadReceipt": "Download goods receipt (PDF)"
+				"downloadReceipt": "Download goods receipt (PDF)",
+				"issueSlip": "Material issue",
+				"workOrder": "Work order",
+				"issuedAt": "Site",
+				"issuedBy": "Issued by",
+				"direction": "Taken or returned",
+				"issued": "Taken",
+				"returned": "Returned",
+				"downloadIssueSlip": "Download material issue (PDF)"
 			},
 			"audit": {
 				"category": "Inventory",
@@ -30238,9 +30496,11 @@
 				"receipt": "Stock receipts",
 				"shipment": "Stock shipments",
 				"transfer": "Stock transfers",
-				"adjustment": "Stock adjustments"
+				"adjustment": "Stock adjustments",
+				"issue": "Material issues"
 			},
-			"fileLibrary": "Stock document"
+			"fileLibrary": "Stock document",
+			"sourceWorkOrder": "Work order"
 		},
 		"settings": {
 			"loading": "Loading settings",
@@ -30336,7 +30596,10 @@
 				"move": "Moves",
 				"adjust": "Adjustments",
 				"count": "Counts",
-				"scrap": "Scrap"
+				"scrap": "Scrap",
+				"issue": "Issued to work",
+				"output": "Made",
+				"lot": "Split or merged"
 			},
 			"types": {
 				"receipt": "Received",
@@ -30347,7 +30610,12 @@
 				"adjust_out": "Adjusted down",
 				"count_in": "Counted more",
 				"count_out": "Counted less",
-				"scrap": "Scrapped"
+				"scrap": "Scrapped",
+				"issue": "Issued to work",
+				"issue_return": "Returned from work",
+				"output": "Made",
+				"lot_out": "Moved to another batch",
+				"lot_in": "Came from another batch"
 			},
 			"reversal": "Taken back",
 			"reversed": "Was taken back",
@@ -30872,7 +31140,10 @@
 				"pricesSaved_one": "saved {{count}} price to the supplier",
 				"pricesSaved_other": "saved {{count}} prices to the supplier",
 				"linkCreated": "made a supplier link",
-				"linkRevoked": "turned off a supplier link"
+				"linkRevoked": "turned off a supplier link",
+				"quoteGone": "removed the link to the supplier quote: the quote was deleted",
+				"quoteOrderedElsewhere": "removed the link to quote {{quote}}: it has been ordered with {{order}} since",
+				"quoteChanged": "removed the link to quote {{quote}}: it can't be ordered any more"
 			},
 			"toast": {
 				"created": "{{number}} created",
@@ -31161,7 +31432,31 @@
 				"edit": "Edit",
 				"remove": "Remove",
 				"removeHint": "The supplier's prices for this item are deleted too. Orders keep theirs.",
-				"actionsFor": "Actions for {{name}}"
+				"actionsFor": "Actions for {{name}}",
+				"import": {
+					"action": "Import",
+					"title": "Import items and prices",
+					"description": "What {{supplier}} sells to you, with one row for each price. Check the file first. Nothing is saved until you import it, and then every row is saved or none.",
+					"columnsHint": "Only the column \"item_number\" is needed. Export the items to get a file with every column.",
+					"existing": "Items on the list already",
+					"skipHint": "Only new items are added. The check lists where the file differs.",
+					"updateHint": "The details and prices in the file replace the saved ones. An empty cell changes nothing, and saved prices that aren't in the file stay.",
+					"tooLarge": "The file is larger than 5 MB. Split it and import the parts.",
+					"summary": "Items: {{create}} new, {{update}} to update, {{skip}} left as they are",
+					"willChange_one": "{{count}} item will change",
+					"willChange_other": "{{count}} items will change",
+					"differs_one": "{{count}} item differs from the file and stays as it is",
+					"differs_other": "{{count}} items differ from the file and stay as they are",
+					"newPrices_one": "{{count}} new price",
+					"newPrices_other": "{{count}} new prices",
+					"changedPrices_one": "{{count}} price changed",
+					"changedPrices_other": "{{count}} prices changed",
+					"keptPrices_one": "{{count}} saved price isn't in the file. It stays.",
+					"keptPrices_other": "{{count}} saved prices aren't in the file. They stay.",
+					"unitSize": "Size of the unit it's sold in",
+					"run_one": "Import {{count}} item",
+					"run_other": "Import {{count}} items"
+				}
 			},
 			"prices": {
 				"none": "No price yet",
@@ -31211,7 +31506,8 @@
 				"pricesChanged": "changed prices of {{item}}",
 				"warnSimilar": "Another supplier looked the same.",
 				"warnApprovalLost": "The change removed the approval.",
-				"approved": "approved the supplier"
+				"approved": "approved the supplier",
+				"itemsImported": "imported items from a file: {{added}} added, {{updated}} changed"
 			},
 			"audit": {
 				"category": "Suppliers",
@@ -31785,22 +32081,22 @@
 	"itemCost": {
 		"title": "Item cost",
 		"perUnit": "for one {{unit}}",
-		"none": "No cost yet. It fills in from the first purchase, or set it here.",
-		"noneReadOnly": "No cost yet. It fills in from the first purchase.",
+		"none": "No cost yet. It fills in when the item is bought or made, or set it here.",
+		"noneReadOnly": "No cost yet. It fills in when the item is bought or made.",
 		"fromPurchase": "From purchase {{order}}",
 		"fromAnyPurchase": "From a purchase",
 		"manual": "Set by {{name}}",
 		"manualUnknown": "Set by hand",
 		"updated": "Updated {{date}}",
 		"locked": "Locked",
-		"lockedHint": "Purchases don't change it.",
-		"unlockedHint": "The next purchase changes it.",
+		"lockedHint": "Buying or making it doesn't change the cost.",
+		"unlockedHint": "It moves when the item is bought or made.",
 		"edit": "Change cost",
 		"set": "Set cost",
 		"dialogTitle": "Item cost",
 		"dialogDescription": "What one {{unit}} costs you, in {{currency}}.",
 		"unitCost": "Cost",
-		"lock": "Keep this cost when the item is bought at another price",
+		"lock": "Keep this cost when the item is bought or made at another cost",
 		"invalid": "Type the cost as a number, zero or more, with at most 6 decimals.",
 		"save": "Save",
 		"cancel": "Cancel",
@@ -31813,7 +32109,9 @@
 			"locked": "set and locked the cost",
 			"unlocked": "unlocked the cost",
 			"cleared": "cleared the cost"
-		}
+		},
+		"fromProduction": "From work order {{order}}",
+		"fromAnyProduction": "From a work order"
 	},
 	"companyProfile": {
 		"title": "Company details",
@@ -31834,6 +32132,1944 @@
 			"website": "Website",
 			"taxId": "Tax ID",
 			"currency": "Currency (for example EUR)"
+		}
+	},
+	"lots": {
+		"title": "Lots",
+		"tabs": {
+			"lots": "Lots",
+			"recalls": "Recalls",
+			"settings": "Settings"
+		},
+		"noAccess": {
+			"title": "No access to Lots",
+			"description": "Your role can't see batches and serial numbers. Ask a workspace admin for access."
+		},
+		"list": {
+			"status": {
+				"available": "Available",
+				"on_hold": "On hold",
+				"rejected": "Rejected"
+			},
+			"audit": {
+				"category": "Lots",
+				"statusChanged": "Changed a lot's status"
+			},
+			"webhookFamily": {
+				"label": "Lots",
+				"description": "New lots, holds, lots that expire soon, and recalls"
+			},
+			"rules": {
+				"expiring": "a lot in stock expires soon",
+				"held": "a lot is put on hold",
+				"rejected": "a lot is rejected",
+				"recallOpened": "a recall is opened"
+			},
+			"notice": {
+				"title_one": "{{count}} lot expires soon",
+				"title_other": "{{count}} lots expire soon",
+				"content_one": "{{lotNumber}}. Its last good day is {{day}}.",
+				"content_other": "The first is {{lotNumber}}. Its last good day is {{day}}.",
+				"openLot": "Open the lot",
+				"openLots": "Show these lots",
+				"verb": "Lots expire soon"
+			},
+			"search": "Search lots",
+			"kind": {
+				"batch": "Batch",
+				"serial": "Serial number"
+			},
+			"expiresOn": "Good until {{date}}",
+			"expiredOn": "Expired after {{date}}",
+			"supplierLot": "Supplier lot {{number}}",
+			"labels_one": "Print {{count}} label",
+			"labels_other": "Print {{count}} labels",
+			"view": {
+				"label": "Show",
+				"in_stock": "In stock",
+				"expiring": "Expires soon",
+				"expired": "Expired",
+				"used_up": "Used up",
+				"all": "All lots"
+			},
+			"statusLabel": "Status",
+			"anyStatus": "Any status",
+			"item": "Item",
+			"anyItem": "Any item",
+			"emptyTitle": "No lots yet",
+			"emptyDescription": "Set an item to be tracked by batch or serial number. Its lots appear here when stock comes in.",
+			"noMatchTitle": "No lots found",
+			"noMatchDescription": "Try another number or fewer filters.",
+			"noMatchInView": "Nothing here matches. The lot may be used up.",
+			"lookInAll": "Look in all lots",
+			"clear": "Clear filters",
+			"more": "Show more"
+		},
+		"recalls": {
+			"audit": {
+				"opened": "Opened a recall",
+				"closed": "Closed a recall"
+			},
+			"status": {
+				"open": "Open",
+				"closed": "Closed"
+			},
+			"list": {
+				"search": "Search recalls",
+				"status": "Status",
+				"anyStatus": "Any status",
+				"held_one": "{{count}} on hold",
+				"held_other": "{{count}} on hold",
+				"emptyTitle": "No recalls",
+				"emptyDescription": "When a lot turns out to be bad, a recall finds everything made from it and who received it.",
+				"noMatchTitle": "No recalls found",
+				"noMatchDescription": "Try another word or status."
+			},
+			"fields": {
+				"title": "Title",
+				"reason": "Reason",
+				"lots": "Lots",
+				"held": "On hold",
+				"inStock": "In stock",
+				"shipped": "Sent out",
+				"closed": "Closed"
+			},
+			"views": {
+				"recall": "Recall",
+				"received": "Who received it"
+			},
+			"actions": {
+				"edit": "Edit",
+				"lookAgain": "Look for new lots",
+				"addNew": "Add to the recall",
+				"holdAll": "Put every lot on hold",
+				"csv": "Export CSV",
+				"close": "Close recall",
+				"reopen": "Reopen"
+			},
+			"open": {
+				"action": "Open a recall",
+				"title": "Open a recall",
+				"description": "Finds everything made from these lots. No stock is moved.",
+				"submit": "Open recall",
+				"lots": "Suspect lots",
+				"findLot": "Find a lot by number or item",
+				"removeLot": "Remove {{number}}",
+				"noLotFound": "No lot found",
+				"reasonPlaceholder": "What is wrong with them?",
+				"hold": "Put every lot found on hold",
+				"project": "Create a follow-up task in",
+				"noTask": "No task"
+			},
+			"reach": {
+				"lots_one": "{{count}} lot",
+				"lots_other": "{{count}} lots",
+				"inStock_one": "{{count}} still in stock",
+				"inStock_other": "{{count}} still in stock",
+				"shipped_one": "{{count}} sent out",
+				"shipped_other": "{{count}} sent out",
+				"receivedBy": "Received by {{names}}",
+				"others_one": "{{count}} more",
+				"others_other": "{{count}} more"
+			},
+			"page": {
+				"back": "Back to recalls",
+				"notFoundTitle": "Recall not found",
+				"notFoundDescription": "It may be gone, or you can't see it.",
+				"openedBy": "Opened by {{name}} on {{date}}",
+				"someone": "someone",
+				"suspects": "Suspect lots",
+				"made": "Made from them",
+				"madeNone": "Nothing with a lot number was made from them.",
+				"orders": "Work orders that used them",
+				"notTracked": "no lot numbers, so the trace ends here",
+				"partners": "Received by",
+				"nobody": "None of these lots was sent out.",
+				"newLots_one": "{{count}} lot was made from these since. It is not in the recall yet.",
+				"newLots_other": "{{count}} lots were made from these since. They are not in the recall yet."
+			},
+			"edit": {
+				"title": "Edit recall {{number}}"
+			},
+			"close": {
+				"title": "Close recall {{number}}?",
+				"description_one": "It holds {{count}} lot. The lot stays on hold unless you release it here.",
+				"description_other": "It holds {{count}} lots. They stay on hold unless you release them here.",
+				"descriptionNone": "It holds no lots.",
+				"release": "Release the lots this recall holds",
+				"note": "Note (optional)",
+				"submit": "Close recall"
+			},
+			"toast": {
+				"opened": "Recall {{number}} opened",
+				"closed": "Recall {{number}} closed",
+				"reopened": "Recall {{number}} reopened",
+				"held_one": "{{count}} lot put on hold",
+				"held_other": "{{count}} lots put on hold",
+				"added_one": "{{count}} lot added",
+				"added_other": "{{count}} lots added",
+				"nothingNew": "Nothing new was made from these lots"
+			},
+			"history": {
+				"lotsAdded_one": "added {{count}} lot",
+				"lotsAdded_other": "added {{count}} lots",
+				"lotsHeld_one": "put {{count}} lot on hold",
+				"lotsHeld_other": "put {{count}} lots on hold",
+				"closed": "closed the recall",
+				"closedReleased": "closed the recall and released its lots",
+				"reopened": "reopened the recall"
+			}
+		},
+		"fields": {
+			"batches": "Batches",
+			"serials": "Serial numbers",
+			"batch": "Batch",
+			"number": "Batch number",
+			"nextNumber": "Next number",
+			"anotherBatch": "Split over another batch",
+			"addBatch": "Add a batch",
+			"addSerial": "Add a serial number",
+			"addNumbers": "Serial numbers to add",
+			"serialPlaceholder": "Type, paste or scan",
+			"add": "Add",
+			"automatic_one": "{{count}} gets the next number.",
+			"automatic_other": "{{count}} get the next numbers.",
+			"pickBatch": "Choose a batch",
+			"pickSerial": "Choose a serial number",
+			"search": "Search by number",
+			"empty": "Nothing in stock here",
+			"noMatch": "No number matches",
+			"loadError": "The batches or serial numbers could not be loaded.",
+			"missing": "{{quantity}} still to choose",
+			"tooMany": "{{quantity}} too much",
+			"suggest": "First to expire",
+			"left": "{{quantity}} left",
+			"expired": "Expired {{date}}",
+			"expires": "Expires {{date}}",
+			"expiresOn": "Expires on",
+			"madeOn": "Made on",
+			"supplierLot": "Supplier's batch number",
+			"moreDetails": "More details",
+			"known": "This batch is already there. The stock is added to it.",
+			"overrideReason": "Why expired stock is used",
+			"remove": "Remove {{number}}",
+			"removeEmpty": "Remove this batch",
+			"quantityOf": "Quantity of {{number}}",
+			"optional": "{{label}} (optional)",
+			"choose": "Choose",
+			"yes": "Yes",
+			"no": "No"
+		},
+		"settings": {
+			"auditAction": "Changed the lot settings",
+			"loading": "Loading the lot settings",
+			"saved": "Saved",
+			"failed": "That was not saved. Try again.",
+			"rulesTitle": "Expiry and recalls",
+			"rulesDescription": "An item can have its own rules, on its Stock tab.",
+			"days": "days",
+			"daysInvalid": "Enter a whole number of days from {{min}} to {{max}}.",
+			"expired": {
+				"label": "When stock has expired",
+				"hint": "Expired stock can always be moved and counted.",
+				"block": "It can't be used or shipped",
+				"reason": "Only with a reason",
+				"warn": "Show a warning first"
+			},
+			"nearExpiry": {
+				"label": "Show as expiring soon",
+				"hint": "How long before the expiry date."
+			},
+			"recallProject": {
+				"label": "Project for recalls",
+				"hint": "A recall opens a task here.",
+				"none": "No project",
+				"hidden": "A project is set that you can't see."
+			},
+			"numbersTitle": "Numbers",
+			"numbersDescription": "New batches and serial numbers take the next number when none is typed. An item can have its own.",
+			"startTitle": "Getting started",
+			"trackLabel": "Choose what to track",
+			"trackHint": "Set Tracking to batch or serial number on an item or a category, before its stock comes in.",
+			"openItems": "Open items",
+			"openingLabel": "Stock that is already there",
+			"openingHint": "Add the batch numbers and expiry dates to the opening stock file.",
+			"openStock": "Open stock"
+		},
+		"page": {
+			"back": "Back to lots",
+			"notFoundTitle": "Lot not found",
+			"notFoundDescription": "It may be gone, or you can't see it.",
+			"details": "Details",
+			"reason": "Reason",
+			"yes": "Yes",
+			"no": "No",
+			"movementsEmpty": "This lot has not moved yet.",
+			"views": {
+				"lot": "Lot",
+				"trace": "Trace",
+				"movements": "Movements",
+				"files": "Files",
+				"history": "History"
+			},
+			"actions": {
+				"edit": "Edit",
+				"label": "Print a label",
+				"split": "Split off a part",
+				"merge": "Merge other lots in",
+				"hold": "Put on hold",
+				"holdToo": "Add another hold",
+				"release": "Release",
+				"reject": "Reject",
+				"accept": "Accept again",
+				"recall": "Open a recall"
+			},
+			"fields": {
+				"number": "Lot number",
+				"item": "Item",
+				"expiresOn": "Good until",
+				"manufacturedOn": "Made on",
+				"supplierLot": "Supplier lot",
+				"supplierName": "Supplier",
+				"notes": "Notes",
+				"cameFrom": "Came from",
+				"recalls": "Recalls",
+				"created": "Created"
+			},
+			"holds": {
+				"title": "On hold",
+				"inspectionDecides": "The inspection decides",
+				"sources": {
+					"manual": "Put on hold by hand",
+					"recall": "Recall",
+					"quality": "NCR",
+					"inspection": "Inspection"
+				},
+				"untilDecided": "This lot is on hold until the material is decided."
+			},
+			"stock": {
+				"title": "Where it is",
+				"none": "None left in stock.",
+				"notForUse": "Stock here is not for use",
+				"ofWhich": "{{onHand}}, {{available}} free to use",
+				"scrap": "Scrap or adjust",
+				"scrapHere": "Scrap or adjust stock at {{place}}"
+			},
+			"edit": {
+				"title": "Edit lot {{number}}",
+				"submit": "Save",
+				"expiryReason": "Why does the date change?",
+				"expiryReasonHint": "Kept in the lot's history.",
+				"noValue": "No value"
+			},
+			"hold": {
+				"title": "Put {{number}} on hold?",
+				"description": "It stays in stock, but nobody can use or ship it until it is released.",
+				"submit": "Put on hold"
+			},
+			"reject": {
+				"title": "Reject {{number}}?",
+				"description": "Nobody can use or ship it. It stays in stock until you scrap it or return it to the supplier.",
+				"submit": "Reject"
+			},
+			"accept": {
+				"title": "Accept {{number}} again?",
+				"description": "It can be used again, unless something else holds it.",
+				"submit": "Accept"
+			},
+			"release": {
+				"title": "Release {{number}}?",
+				"description": "It can be used and shipped again.",
+				"descriptionOthers": "Something else still keeps it from being used.",
+				"submit": "Release",
+				"note": "Note (optional)"
+			},
+			"split": {
+				"title": "Split {{number}}",
+				"description": "A part gets its own number. Both keep the same dates and details.",
+				"place": "Where",
+				"quantity": "How much to split off",
+				"there": "{{quantity}} there",
+				"number": "New lot number (optional)",
+				"numberHint": "Leave empty for the next number.",
+				"submit": "Split"
+			},
+			"merge": {
+				"title": "Merge into {{number}}",
+				"description": "The stock of the lots you pick moves into this one. Their history stays.",
+				"none": "No other lot of this item can be merged in.",
+				"submit_one": "Merge {{count}} lot",
+				"submit_other": "Merge {{count}} lots",
+				"earliestExpiry": "The lots expire on different days. {{lot}} gets the earliest, {{date}}.",
+				"detailsDiffer": "The lots differ in their details. Only what they all share is kept.",
+				"submitNone": "Merge"
+			},
+			"toast": {
+				"error": "That did not work. Try again.",
+				"saved": "Saved",
+				"held": "{{number}} is on hold",
+				"released": "Hold on {{number}} released",
+				"rejected": "{{number}} rejected",
+				"accepted": "{{number}} accepted",
+				"split": "Lot {{number}} created",
+				"merged": "Merged into {{number}}"
+			},
+			"history": {
+				"why": "{{said}} ({{reason}})",
+				"expiryChanged": "changed the expiry date",
+				"held": "put it on hold",
+				"released": "released a hold",
+				"rejected": "rejected it",
+				"accepted": "accepted it again",
+				"split": "split off {{quantity}} as {{lot}}",
+				"splitFrom": "split {{quantity}} off {{lot}} into this lot",
+				"merged": "merged in {{lots}}",
+				"mergedInto": "merged {{quantity}} into {{lot}}",
+				"heldBy": "put it on hold: {{source}}",
+				"releasedBy": "released the hold: {{source}}",
+				"splitNoQuantity": "split off {{lot}}",
+				"splitFromNoQuantity": "split this lot off {{lot}}",
+				"mergedIntoNoQuantity": "merged this lot into {{lot}}"
+			}
+		},
+		"trace": {
+			"up": "Made from",
+			"down": "Went into",
+			"upEmpty": "Nothing with a lot number went into it.",
+			"downEmpty": "It did not go into another lot.",
+			"shipments": "Sent out",
+			"receipts": "Came in",
+			"noPartner": "No name given",
+			"step_one": "{{count}} step away",
+			"step_other": "{{count}} steps away",
+			"endsHere": "made {{item}}, which has no lot numbers. The trace ends there.",
+			"inProgress": "took some of it. Nothing that order made is in stock yet.",
+			"stoppedDepth": "The trace is very long. Only its first steps are shown.",
+			"stoppedSize": "The trace is very long. Only the first lots are shown.",
+			"hiddenOrder": "A work order you can't see",
+			"via": {
+				"split": "Split off",
+				"merge": "Merged",
+				"consumed": "Built in"
+			},
+			"documentsCut": "There are more. Only the first ones are shown.",
+			"inStock": "{{quantity}} in stock"
+		},
+		"item": {
+			"inStock": "Batches in stock",
+			"inStockSerial": "Serial numbers in stock",
+			"showAll": "Show all",
+			"rules": "Rules for new batches",
+			"rulesSerial": "Rules for new serial numbers",
+			"shelfLife": {
+				"label": "Shelf life",
+				"hint": "Where the expiry date of new stock comes from.",
+				"none": "It does not expire",
+				"fixed": "A fixed number of days",
+				"onReceipt": "Typed in when it arrives",
+				"days": "Days it keeps"
+			},
+			"asWorkspace": "As everywhere: {{value}}",
+			"nearExpiryHint_one": "Empty: {{count}} day, as everywhere.",
+			"nearExpiryHint_other": "Empty: {{count}} days, as everywhere.",
+			"ownNumbers": "Own batch numbers for this item",
+			"ownSerialNumbers": "Own serial numbers for this item",
+			"numberFormat": "Format of the numbers",
+			"property": {
+				"title": "Written on each batch",
+				"titleSerial": "Written on each serial number",
+				"hint": "For example a heat number or a grade. Asked when stock comes in.",
+				"none": "Nothing extra",
+				"add": "Add a property",
+				"edit": "Edit the property",
+				"editNamed": "Edit {{property}}",
+				"removeNamed": "Remove {{property}}",
+				"name": "Name",
+				"namePlaceholder": "Heat number",
+				"type": "Kind of answer",
+				"options": "Choices, one per line",
+				"required": "Required",
+				"requiredLabel": "Required when stock comes in",
+				"types": {
+					"text": "Text",
+					"number": "Number",
+					"date": "Date",
+					"boolean": "Yes or no",
+					"select": "A choice"
+				},
+				"used_one": "{{count}} lot has a value for {{property}}. It will no longer show.",
+				"used_other": "{{count}} lots have a value for {{property}}. It will no longer show.",
+				"typeFixed": "{{property}} has values already, so its kind can't change. Add a new property instead."
+			},
+			"historyChanged": "changed the rules for batches and serial numbers"
+		}
+	},
+	"production": {
+		"title": "Production",
+		"tabs": {
+			"orders": "Work orders",
+			"queue": "Queue",
+			"instructions": "Instructions",
+			"dashboard": "Dashboard",
+			"settings": "Settings"
+		},
+		"pages": {
+			"floor": "Shop floor"
+		},
+		"noAccess": {
+			"title": "No access to Production",
+			"description": "Your role can't see work orders. Ask a workspace admin for access."
+		},
+		"materials": {
+			"title": "Materials",
+			"empty": "This order uses no material. Add what it needs, or copy it from the item's make method.",
+			"more": "More for materials",
+			"actionsFor": "Actions for {{name}}",
+			"issue": "Issue",
+			"return": "Return",
+			"returnMaterial": "Return material",
+			"edit": "Change",
+			"remove": "Remove",
+			"removeDescription": "This order no longer asks for it. The item's make method stays as it is.",
+			"failed": "That didn't work. Try again.",
+			"each": "{{quantity}} per piece",
+			"lossOf": "{{percent}}% loss",
+			"automatic": "Taken automatically",
+			"issuedOf": "{{issued}} of {{required}} issued",
+			"available": "{{quantity}} available",
+			"short": "Short: {{quantity}} available",
+			"lotsOnOrder": "Batches and serial numbers on this order",
+			"move": {
+				"issueTitle": "Issue material to {{number}}",
+				"returnTitle": "Return material from {{number}}",
+				"issueDescription": "Takes material out of stock for this order.",
+				"returnDescription": "Puts what was not used back into stock.",
+				"countOnly": "Inventory is off, so only this order's figures change.",
+				"nothingToIssue": "Everything this order needs is issued, or its labels have to be scanned.",
+				"nothingToReturn": "Nothing is on this order.",
+				"all": "Everything",
+				"none": "Clear",
+				"needed": "{{quantity}} of {{required}} still needed",
+				"onOrder": "{{quantity}} on the order",
+				"quantityOf": "Quantity of {{name}}",
+				"fromOf": "Take {{name}} from",
+				"toOf": "Put {{name}} in",
+				"anyBin": "Wherever it is",
+				"firstBin": "{{bin}} first",
+				"whereItWas": "Where it came from",
+				"issued": "Material issued with {{number}}",
+				"returned": "Material returned with {{number}}"
+			},
+			"form": {
+				"addTitle": "Add material",
+				"editTitle": "Change material",
+				"description": "This changes only this order.",
+				"add": "Add",
+				"save": "Save",
+				"item": "Item",
+				"quantityPer": "Quantity per piece",
+				"loss": "Expected loss",
+				"lossHint": "Added on top of what the pieces need.",
+				"operation": "Used at",
+				"noOperation": "Any operation",
+				"bin": "Take from",
+				"automatic": "Take automatically",
+				"automaticHint": "Taken from stock when finished pieces are received.",
+				"note": "Note"
+			},
+			"picking": {
+				"action": "Make a picking list",
+				"title": "Picking list",
+				"description": "Lists what to bring from stock to the line for this order. Nothing moves until the list is picked.",
+				"submit": "Make list",
+				"to": "Bring it to",
+				"workCenter": "The work center's own location",
+				"made": "Picking list {{number}} is ready",
+				"short": "Not enough in stock: {{items}}",
+				"lists": "Picking lists",
+				"open": "Open",
+				"done": "Picked"
+			},
+			"moves": {
+				"issued": "Issued",
+				"returned": "Returned",
+				"lines_one": "{{count}} line",
+				"lines_other": "{{count}} lines",
+				"takenBack": "Taken back",
+				"takeBack": "Take back",
+				"takeBackOne": "Take back {{number}}",
+				"takeBackTitle": "Take back {{number}}?",
+				"takeBackDescription": "Undoes it in stock and on this order. It stays in the list, marked as taken back.",
+				"takenBackToast": "{{number}} was taken back",
+				"showAll": "Show all {{count}}"
+			},
+			"scan": {
+				"action": "Scan",
+				"title": "Scan to issue",
+				"description": "Scan a label to take material for {{number}}.",
+				"label": "Scan a material",
+				"hint": "A batch, serial number or item label.",
+				"needsLot": "{{item}} is followed by batch or serial number. Scan that label.",
+				"notOnOrder": "{{code}} is not a material of this order.",
+				"which": "Which one is it?",
+				"from": "From {{bin}}",
+				"cancel": "Cancel",
+				"quantity": "How much",
+				"take": "Issue {{quantity}}",
+				"done": "Issued {{quantity}} of {{item}}",
+				"waiting": "Still needed",
+				"nothing": "Nothing more is needed.",
+				"scanIt": "Scan its label"
+			},
+			"demand": {
+				"title": "Needed by work orders",
+				"due": "Due {{date}}",
+				"more_one": "{{count}} more order needs it too.",
+				"more_other": "{{count}} more orders need it too.",
+				"list": "{{quantity}} needed"
+			},
+			"problems": {
+				"overIssue": "{{item}}: that makes {{total}} issued. The order needs {{required}}.",
+				"returnAboveIssued": "{{item}}: only {{issued}} is on the order.",
+				"lotNotIssued": "{{item}}: only {{issued}} of this batch or serial number is on the order.",
+				"scanRequired": "{{item}}: scan its label to issue it.",
+				"short": "{{item}}: {{needed}} needed, {{free}} free at this site.",
+				"siteMissing": "Choose a site first. Material is taken from it, and finished goods go to it.",
+				"shortHidden": "{{item}}: {{needed}} needed, not enough is free at this site."
+			},
+			"removeTitle": "Take {{name}} off this order?"
+		},
+		"output": {
+			"title": "Finished goods",
+			"empty": "Nothing is finished yet. Good pieces reported on the last operation show up here.",
+			"receive": "Receive",
+			"received": "Received",
+			"receivedOf": "{{received}} of {{quantity}} received",
+			"waiting": "{{quantity}} finished and not received yet",
+			"receiveTitle": "Receive from {{number}}",
+			"receiveDescription": "Puts finished pieces into stock.",
+			"receiveCountOnly": "Inventory is off, so only this order's figures change.",
+			"receivedToast": "{{quantity}} received",
+			"quantity": "Quantity",
+			"whichUnits": "Serial numbers",
+			"chosen_one": "{{count}} piece chosen",
+			"chosen_other": "{{count}} pieces chosen",
+			"putIn": "Put in",
+			"atSite": "At {{site}}",
+			"usualPlace": "Usual location",
+			"intoBatch": "Goes into batch {{number}}",
+			"intoNewBatch": "Goes into a new batch",
+			"changeBatch": "Change batch",
+			"ownBatch": "Use the order's batch",
+			"serials": "Serial numbers",
+			"batches": "Batch",
+			"showAll": "Show all {{count}}",
+			"unit": {
+				"scrapped": "Scrapped",
+				"received": "In stock",
+				"finished": "Finished"
+			},
+			"problems": {
+				"moreThanCompleted": "Only {{waiting}} is finished and not received yet. Report the good pieces first.",
+				"trackedMaterialMissing": "{{item}}: {{missing}} used by these pieces has no batch or serial number yet. Issue it to keep them traceable.",
+				"serialWholeUnits": "An item with serial numbers is made in whole pieces.",
+				"tooManySerials": "An order makes at most {{max}} pieces with serial numbers. Split it into several orders."
+			}
+		},
+		"costs": {
+			"title": "Costs",
+			"inCurrency": "All amounts are in {{currency}}.",
+			"cost": "Cost",
+			"estimate": "Estimate",
+			"actual": "Actual",
+			"difference": "Difference",
+			"total": "Total",
+			"none": "—",
+			"kinds": {
+				"labour": "Labour",
+				"machine": "Machine",
+				"overhead": "Overhead",
+				"material": "Material",
+				"other": "Other costs"
+			},
+			"noEstimate": "The estimate is made when the order is released.",
+			"incomplete": "The estimate is too low: a rate or an item cost was missing when the order was released.",
+			"otherCurrency": "Time on this order gets no cost. Rates are in {{rates}}, this order is in {{currency}}, and nothing is converted.",
+			"costingOff": "Time on this order gets no cost while the Costing module is off.",
+			"unpricedTime": "{{time}} of work has no cost yet.",
+			"unpricedItems_one": "{{items}} was used and has no cost yet.",
+			"unpricedItems_other": "{{items}} were used and have no cost yet.",
+			"price": "Add the missing costs",
+			"priced": "Missing costs added",
+			"stillUnpriced": "Some costs are still missing. Set the rate or the item's cost first.",
+			"priceError": "Couldn't add the missing costs.",
+			"perPiece": "Cost per good piece",
+			"toStock": "Moved to stock",
+			"variance": "Variance at close",
+			"writtenOff": "Written off",
+			"inProgress": "Still in this order",
+			"operations": "By operation",
+			"materials": "By material",
+			"planned": "Planned {{value}}",
+			"worked": "Worked {{value}}",
+			"machineRan": "Machine {{value}}",
+			"used": "Used {{value}}",
+			"ofEstimate": "of {{amount}}",
+			"noWork": "No time yet",
+			"manual": "Added by hand",
+			"manualNone": "Add costs the order can't know of, such as a subcontractor.",
+			"projectNote": "Hours are priced at the work center's rates. The project's cost prices the same hours at each person's rate, so never add the two.",
+			"add": "Add cost",
+			"addTitle": "Add a cost",
+			"addDescription": "It counts for this order only. Use a minus for money you get back.",
+			"amount": "Amount",
+			"date": "Date",
+			"note": "What for",
+			"notePlaceholder": "Plating by a supplier",
+			"amountError": "Enter an amount that isn't zero, with at most 4 decimals.",
+			"save": "Add cost",
+			"cancel": "Cancel",
+			"added": "Cost added",
+			"addError": "Couldn't add the cost.",
+			"remove": "Take back {{note}}",
+			"removeTitle": "Take this cost back?",
+			"removeDescription": "{{note}} no longer counts for this order.",
+			"removeConfirm": "Take back",
+			"removed": "Cost taken back",
+			"removeError": "Couldn't take the cost back.",
+			"history": {
+				"added": "added a cost",
+				"removed": "took a cost back"
+			},
+			"dateHint": "Today when left empty.",
+			"noCost": "No cost yet",
+			"partUnpriced": "{{value}} has no cost yet",
+			"totalSoFar": "Total so far"
+		},
+		"records": {
+			"title": "Production record",
+			"description": "A fixed copy of what was made, by whom and from what. It has no costs.",
+			"notYet": "The record can be saved once the order is completed.",
+			"noneYet": "Nothing is saved yet.",
+			"save": "Save record",
+			"saveNew": "Save new version",
+			"saved": "Version {{version}} saved",
+			"saveError": "Couldn't save the record.",
+			"correct": "Correct the record",
+			"correctTitle": "Correct the confirmed record",
+			"correctDescription": "The confirmed version stays in the list. The new version needs to be confirmed again.",
+			"correctionReason": "Reason for the correction",
+			"cancel": "Cancel",
+			"close": "Close",
+			"version": "Version {{version}}",
+			"savedBy": "Saved by",
+			"reviewedBy": "Reviewed by",
+			"confirmedBy": "Confirmed by",
+			"savedLine": "Saved by {{name}}, {{date}}",
+			"reviewedLine": "Reviewed by {{name}}, {{date}}",
+			"confirmedLine": "Confirmed by {{name}}, {{date}}",
+			"removedPerson": "A removed user",
+			"review": "Mark as reviewed",
+			"reviewed": "Record reviewed",
+			"confirm": "Confirm",
+			"confirmTitle": "Confirm version {{version}}?",
+			"confirmDescription": "Your name and the time are kept with it. Later changes need a new version.",
+			"confirmed": "Record confirmed",
+			"signError": "Couldn't sign the record.",
+			"open": "Open",
+			"openVersion": "Open version {{version}}",
+			"pdf": "PDF",
+			"pdfVersion": "Download version {{version}} as PDF",
+			"pdfError": "Couldn't make the PDF.",
+			"older": "Older versions",
+			"changed_one": "{{count}} thing changed since version {{version}}.",
+			"changed_other": "{{count}} things changed since version {{version}}.",
+			"showChanges": "Show changes",
+			"hideChanges": "Hide changes",
+			"changesSince": "Changed from version {{version}}",
+			"moreChanges_one": "and {{count}} more",
+			"moreChanges_other": "and {{count}} more",
+			"from": "Before",
+			"to": "Now",
+			"nothing": "nothing",
+			"checked": "Checked by",
+			"status": {
+				"draft": "To check",
+				"reviewed": "Reviewed",
+				"confirmed": "Confirmed",
+				"superseded": "Replaced"
+			},
+			"operationStatus": {
+				"waiting": "Waiting",
+				"ready": "Ready",
+				"in_progress": "In progress",
+				"paused": "Paused",
+				"done": "Done",
+				"cancelled": "Cancelled"
+			},
+			"kinds": {
+				"setup": "Setup",
+				"labour": "Labour",
+				"machine": "Machine"
+			},
+			"sections": {
+				"order": "Order",
+				"operation": "Operations",
+				"time": "Time worked",
+				"report": "Pieces reported",
+				"step": "Steps",
+				"inspection": "Inspections",
+				"instruction": "Work instructions",
+				"material": "Material used",
+				"output": "Received into stock"
+			},
+			"fields": {
+				"item": "Item",
+				"unit": "Unit",
+				"quantity": "Quantity",
+				"scrapAllowance": "Extra for scrap",
+				"completed": "Finished",
+				"scrapped": "Scrap",
+				"received": "Received",
+				"reference": "Reference",
+				"customer": "Customer",
+				"startedAt": "Started",
+				"completedAt": "Completed",
+				"operation": "Operation",
+				"workCenter": "Work center",
+				"status": "Status",
+				"target": "Planned pieces",
+				"good": "Good",
+				"reworked": "Rework",
+				"finishedAt": "Finished on",
+				"finishedBy": "Finished by",
+				"shortReason": "Reason for fewer",
+				"setupSeconds": "Setup time",
+				"labourSeconds": "Labour time",
+				"machineSeconds": "Machine time",
+				"person": "Person",
+				"kind": "Type",
+				"hours": "Hours",
+				"reason": "Reason",
+				"when": "When",
+				"step": "Step",
+				"lot": "Lot or serial",
+				"answer": "Answer",
+				"result": "Result",
+				"inspection": "Inspection",
+				"instruction": "Instruction",
+				"version": "Version",
+				"document": "Document",
+				"expiresOn": "Expires",
+				"outcome": "Result",
+				"overrideReason": "Reason to skip it"
+			},
+			"values": {
+				"passed": "Passed",
+				"failed": "Failed",
+				"finished": "Finished",
+				"notFinished": "Not finished",
+				"yes": "Yes",
+				"no": "No",
+				"done": "Done",
+				"file": "File added",
+				"notAnswered": "Not answered"
+			},
+			"history": {
+				"saved": "saved version {{version}} of the production record",
+				"reviewed": "reviewed version {{version}} of the production record",
+				"confirmed": "confirmed version {{version}} of the production record"
+			}
+		},
+		"dashboard": {
+			"loading": "Loading the dashboard",
+			"emptyTitle": "Nothing to show yet",
+			"emptyDescription": "Release a work order and report pieces. The numbers show up here.",
+			"open": "Open orders",
+			"late": "Late",
+			"dueSoon": "Due in 7 days",
+			"running": "In progress",
+			"toClose": "Ready to close",
+			"draft": "Drafts",
+			"lateTitle": "Late orders",
+			"nothingLate": "No order is late.",
+			"allLate": "Show all late orders",
+			"done": "{{done}} of {{quantity}} done",
+			"period": "Period",
+			"days": "Last {{days}} days",
+			"unit": "Unit",
+			"production": "Production",
+			"finished": "Finished orders",
+			"finishedNote": "Counted on the day they were completed.",
+			"onTime": "On time",
+			"finishedLate": "Late",
+			"finishedTotal": "Total",
+			"noFinished": "No order was finished in this period.",
+			"output": "Good pieces",
+			"outputNote": "Pieces that left the last operation, in {{unit}}.",
+			"noOutput": "No good pieces were reported in this period.",
+			"scrap": "Scrap by reason",
+			"scrapNote": "All operations, in {{unit}}.",
+			"noReason": "No reason",
+			"noScrap": "No scrap was reported in this period.",
+			"hours": "Hours by work center",
+			"hoursNote": "Time that has ended. Running timers are not counted.",
+			"people": "People",
+			"machines": "Machines",
+			"noWorkCenter": "No work center",
+			"noHours": "No time was booked in this period.",
+			"topOnly": "The {{top}} largest are shown.",
+			"weekOf": "Week of {{date}}",
+			"hoursValue": "{{hours}} h",
+			"costs": "Costs",
+			"currency": "Currency",
+			"inProgress": "Work in progress",
+			"inProgressDetail_one": "in {{count}} open order",
+			"inProgressDetail_other": "in {{count}} open orders",
+			"charged": "Charged in this period",
+			"toStock": "Moved to stock",
+			"variance": "Variance",
+			"writtenOff": "Written off",
+			"chargedByKind": "Costs by type",
+			"chargedNote": "What work orders were charged in this period.",
+			"noCosts": "No costs in this period.",
+			"wip": "Work in progress",
+			"wipNote": "What open orders were charged and have not given to stock yet.",
+			"wipEmpty": "No open order holds cost.",
+			"wipStock": "{{amount}} moved to stock",
+			"more": "Show more",
+			"export": "Export CSV",
+			"exportCut": "The file was cut at 5,000 rows.",
+			"exportError": "Couldn't export the list.",
+			"wipTime": "Time {{amount}}",
+			"wipMaterial": "Material {{amount}}",
+			"wipOther": "Other {{amount}}"
+		},
+		"status": {
+			"draft": "Draft",
+			"released": "Released",
+			"in_progress": "In progress",
+			"paused": "Paused",
+			"completed": "Completed",
+			"closed": "Closed",
+			"cancelled": "Cancelled",
+			"operation": {
+				"waiting": "Waiting",
+				"ready": "Ready",
+				"in_progress": "In progress",
+				"paused": "Paused",
+				"done": "Done",
+				"cancelled": "Cancelled"
+			},
+			"progress": "{{good}} of {{target}} {{unit}}",
+			"scrapped": "{{scrapped}} scrapped",
+			"progressLabel": "{{good}} of {{target}} {{unit}} done, {{scrapped}} scrapped"
+		},
+		"orders": {
+			"audit": {
+				"category": "Work orders",
+				"created": "Created a work order",
+				"statusChanged": "Changed a work order's status",
+				"deleted": "Deleted a work order"
+			},
+			"webhookFamily": {
+				"label": "Work orders",
+				"description": "Work orders created, released, completed, closed or cancelled, and work at their operations"
+			},
+			"rules": {
+				"released": "a work order is released",
+				"completed": "a work order is completed",
+				"cancelled": "a work order is cancelled"
+			},
+			"priority": {
+				"low": "Low",
+				"normal": "Normal",
+				"high": "High",
+				"urgent": "Urgent"
+			},
+			"fields": {
+				"number": "Number",
+				"item": "Item",
+				"revision": "Revision",
+				"quantity": "Quantity",
+				"status": "Status",
+				"priority": "Priority",
+				"startDate": "Start date",
+				"dueDate": "Due date",
+				"site": "Site",
+				"project": "Project",
+				"task": "Task",
+				"customer": "Customer",
+				"reference": "Reference",
+				"notes": "Notes",
+				"workCenter": "Work center",
+				"allowance": "Extra for scrap",
+				"bin": "Finished goods go to",
+				"method": "Method",
+				"created": "Created",
+				"progress": "Progress",
+				"now": "Now",
+				"received": "Put into stock",
+				"madeFor": "Made for",
+				"started": "Started"
+			},
+			"operation": {
+				"setupMinutes": "Setup (minutes)",
+				"runMinutes": "Minutes per piece",
+				"workInstruction": "Work instruction",
+				"checklist": "Checklist"
+			},
+			"traveler": {
+				"title": "Traveler",
+				"operation": "{{number}}. {{name}}",
+				"setting": "Tools and settings",
+				"value": "Value",
+				"step": "Step",
+				"limits": "Limits",
+				"result": "Result",
+				"unit": "Unit",
+				"usedAt": "Used at",
+				"scan": "Scan to open {{number}}. {{name}}",
+				"print": "Print traveler"
+			},
+			"back": "Work orders",
+			"new": "New work order",
+			"details": "Details",
+			"due": "Due {{date}}",
+			"late": "Late, due {{date}}",
+			"moved": "The order is {{status}} now. Check it and try again.",
+			"failed": "That didn't work. Try again.",
+			"allowance": "plus {{quantity}} for scrap",
+			"methodVersion": "Version {{version}}",
+			"createdBy": "Created by {{name}} on {{date}}",
+			"someone": "someone",
+			"notFoundTitle": "Work order not found",
+			"notFoundDescription": "It was deleted, or you don't have access to its project.",
+			"picker": {
+				"placeholder": "Choose a work order",
+				"loading": "Loading work orders…",
+				"search": "Number or item",
+				"none": "No work orders found",
+				"error": "The work orders could not be loaded."
+			},
+			"itemPicker": {
+				"placeholder": "Choose an item",
+				"search": "Number or name",
+				"none": "No items found"
+			},
+			"views": {
+				"record": "Production record",
+				"files": "Files",
+				"history": "History"
+			},
+			"newMethod": {
+				"title": "The item has a newer method",
+				"description": "This order still uses the method it was created with. Version {{version}} is the current one."
+			},
+			"problems": {
+				"instructionNotPublished": "The work instruction {{instruction}} of {{operation}} is not published.",
+				"instructionNotChosen": "{{operation}} needs a work instruction, and none is chosen.",
+				"itemNotInUse": "{{item}} is no longer in use.",
+				"itemNotReleased": "{{item}} is not released yet.",
+				"workCenterInactive": "{{workCenter}}, where {{operation}} is done, is switched off.",
+				"nothingCompleted": "No good pieces are reported yet.",
+				"operationsRunning": "Someone is still working on this order. Their timers stop.",
+				"completeShort": "Only {{completed}} of {{quantity}} are done.",
+				"outputNotReceived": "{{quantity}} finished pieces are not in stock yet.",
+				"materialStillOut": "Material given to this order is not used up or returned.",
+				"outputAlreadyReceived": "{{quantity}} finished pieces are already in stock.",
+				"childOrdersOpen": "Orders that make parts for this one are still open.",
+				"overCompletion": "{{good}} good pieces are more than the {{target}} ordered.",
+				"instructionNotFinished": "The required instruction {{name}} is not finished.",
+				"costWrittenOff": "What was spent on this order is written off.",
+				"recordMissing": "The production record is not prepared yet.",
+				"recordNotConfirmed": "The production record is not confirmed yet.",
+				"recordOutOfDate": "The production record changed after it was confirmed."
+			},
+			"history": {
+				"methodCopied": "copied version {{version}} of the method",
+				"operationAdded": "added the operation {{operation}}",
+				"operationChanged": "changed the operation {{operation}}",
+				"operationRemoved": "removed the operation {{operation}}",
+				"operationsSorted": "changed the order of the operations",
+				"operationFinished": "finished {{operation}}",
+				"operationReopened": "opened {{operation}} again",
+				"materialIssued": "issued material with {{document}}",
+				"materialReturned": "returned material with {{document}}",
+				"materialBackflushed": "took material out of stock with {{document}}",
+				"takenBack": "took back {{document}}",
+				"outputReceived": "put finished goods into stock with {{document}}",
+				"materialAdded": "added the material {{item}}",
+				"materialUpdated": "changed the material {{item}}",
+				"materialRemoved": "removed the material {{item}}",
+				"pickingList": "started the picking list {{document}}",
+				"operationMoved": "moved {{operation}} to another work center",
+				"operationMovedTo": "moved {{operation}} to {{workCenter}}",
+				"sentBack_one": "sent {{quantity}} piece of {{operation}} back for rework",
+				"sentBack_other": "sent {{quantity}} pieces of {{operation}} back for rework"
+			},
+			"create": {
+				"title": "New work order",
+				"childTitle": "Make a part for {{number}}",
+				"description": "The order copies how the item is made. You can change that before you release it.",
+				"taskDescription": "Task {{key}} becomes the card of this order and moves along with it.",
+				"submit": "Create work order",
+				"submitSeries_one": "Create {{count}} order",
+				"submitSeries_other": "Create {{count}} orders",
+				"total": "Total quantity",
+				"firstDue": "First due date",
+				"projectHint": "The order gets a task there. Who sees the project sees the order.",
+				"chooseProject": "Choose a project",
+				"series": "Split into several orders",
+				"size": "Pieces per order",
+				"everyDays": "Days between due dates",
+				"leadDays": "Start days before due",
+				"tooMany": "That is more than {{max}} orders. Make each one bigger.",
+				"seriesUneven_one": "{{count}} order of {{last}}",
+				"seriesUneven_other": "{{count}} orders. The last one makes {{last}}.",
+				"seriesEven_one": "{{count}} order",
+				"seriesEven_other": "{{count}} equal orders",
+				"more": "More details",
+				"siteHint": "You need it to release the order. Material comes from it and finished goods go there."
+			},
+			"toast": {
+				"created": "Work order {{number}} created",
+				"seriesCreated_one": "{{count}} work order created",
+				"seriesCreated_other": "{{count}} work orders created",
+				"released": "{{number}} released",
+				"paused": "{{number}} paused",
+				"resumed": "{{number}} goes on",
+				"completed": "{{number}} completed",
+				"reopened": "{{number}} opened again",
+				"closed": "{{number}} closed",
+				"cancelled": "{{number}} cancelled",
+				"saved": "Work order saved",
+				"deleted": "{{number}} deleted",
+				"methodCopied": "Current method copied"
+			},
+			"bulk": {
+				"open": "Release drafts",
+				"title": "Release work orders",
+				"description": "Each order is checked on its own. One that can't be released stays a draft.",
+				"released_one": "{{count}} work order released",
+				"released_other": "{{count}} work orders released",
+				"anyway_one": "Release {{count}} anyway",
+				"anyway_other": "Release {{count}} anyway",
+				"submit_one": "Release {{count}} order",
+				"submit_other": "Release {{count}} orders",
+				"empty": "There are no drafts to release.",
+				"all_one": "{{count}} draft",
+				"all_other": "All {{count}} drafts"
+			},
+			"list": {
+				"search": "Number, item, customer or reference",
+				"anyStatus": "Any status",
+				"open": "Open",
+				"late": "Late",
+				"anyProject": "Any project",
+				"anySite": "Any site",
+				"sort": "Sort by",
+				"sortNewest": "Newest first",
+				"sortDue": "Due date",
+				"sortPriority": "Priority",
+				"sortItem": "Item",
+				"sortNumber": "Number",
+				"noMatchTitle": "No work orders match",
+				"noMatchDescription": "Try other words or clear the filters.",
+				"clear": "Clear filters",
+				"emptyTitle": "No work orders yet",
+				"emptyDescription": "A work order says what to make, how many and by when. Its operations, materials and card come from the item.",
+				"more": "Show more"
+			},
+			"actions": {
+				"release": "Release",
+				"complete": "Complete",
+				"pause": "Pause",
+				"resume": "Resume",
+				"reopen": "Open again",
+				"close": "Close order",
+				"cancel": "Cancel order",
+				"edit": "Edit",
+				"duplicate": "Duplicate",
+				"copyMethod": "Copy the current method",
+				"delete": "Delete draft"
+			},
+			"complete": {
+				"title": "Complete {{number}}",
+				"description": "{{done}} of {{quantity}} are done so far.",
+				"quantity": "Good pieces to add now",
+				"quantityHint": "Leave it empty when everything is reported already.",
+				"shortReason": "Why fewer than ordered",
+				"overrideReason": "Why it goes on without the instruction",
+				"overrideHint": "A required instruction is not finished. With a reason you can complete the order anyway."
+			},
+			"close": {
+				"title": "Close {{number}}?",
+				"description": "Closing is final. No more time, material or pieces can be added to the order."
+			},
+			"cancel": {
+				"title": "Cancel {{number}}?",
+				"description": "Work on it stops and can't start again. What was made and used stays in the history.",
+				"keep": "Keep the order",
+				"reason": "Reason"
+			},
+			"duplicate": {
+				"title": "Duplicate {{number}}",
+				"description": "A new draft with the operations and materials the item has now."
+			},
+			"delete": {
+				"title": "Delete {{number}}?",
+				"description": "A draft can be deleted for good. Nothing was made with it yet.",
+				"task": "Move the task {{key}} to the trash too"
+			},
+			"edit": {
+				"title": "Edit {{number}}",
+				"submit": "Save",
+				"noSite": "No site",
+				"usualBin": "The item's usual location"
+			},
+			"operations": {
+				"title": "Operations",
+				"add": "Add operation",
+				"empty": "No operations. Add how the item is made.",
+				"removeDescription": "The operation leaves this order. The item's own method stays as it is.",
+				"rework": "Rework",
+				"actionsFor": "Actions for {{name}}",
+				"edit": "Edit",
+				"up": "Move up",
+				"down": "Move down",
+				"remove": "Remove",
+				"planned": "Planned time",
+				"after": "Starts after",
+				"instructionVersion": "{{name}}, version {{version}}",
+				"tools": "Tools",
+				"parameters": "Settings",
+				"shortReason": "Why finished short",
+				"steps": "Steps",
+				"required": "Required",
+				"openFloor": "Open on the floor"
+			},
+			"sendBack": {
+				"action": "Send back for rework",
+				"defaultName": "Rework: {{name}}",
+				"title": "Send back pieces at {{name}}",
+				"description": "A new operation is added for the rework. The pieces count here once it is done.",
+				"submit": "Send back",
+				"done": "{{quantity}} sent back for rework",
+				"upTo": "Up to {{quantity}} not reported good or scrapped yet",
+				"name": "Name of the rework",
+				"reason": "Reason",
+				"noReason": "No reason",
+				"note": "Note"
+			},
+			"operationForm": {
+				"addTitle": "Add operation",
+				"editTitle": "Edit operation",
+				"description": "This changes the order only, not how the item is usually made.",
+				"saved": "Operation saved",
+				"added": "Operation added",
+				"stepInvalid": "Check the steps: each needs a text, and a list needs at least two choices.",
+				"parameterInvalid": "Each setting needs a name and a value.",
+				"instructionRequired": "Must be finished before the operation",
+				"afterLast": "It starts after the operation before it.",
+				"afterNone": "It can start right away.",
+				"afterHint": "It starts when the chosen ones are done.",
+				"more": "Steps, settings and tools",
+				"addParameter": "Add setting",
+				"setting": "Setting",
+				"addTool": "Add a tool",
+				"addStep": "Add step",
+				"stepKind": "Answer",
+				"min": "Min",
+				"max": "Max",
+				"choices": "One choice per line",
+				"removeRow": "Remove"
+			},
+			"parts": {
+				"title": "Parts made here",
+				"missing": "{{missing}} missing of {{required}} needed",
+				"make": "Make it"
+			},
+			"itemSection": {
+				"title": "Work orders",
+				"empty": "Nothing was made yet.",
+				"all_one": "Show {{count}} work order",
+				"all_other": "Show all {{count}} work orders"
+			},
+			"taskPanel": {
+				"title": "Work order",
+				"add": "Make it a work order"
+			}
+		},
+		"settings": {
+			"audit": {
+				"category": "Production",
+				"changed": "Changed the Production settings"
+			},
+			"saved": "Saved",
+			"loading": "Loading the settings",
+			"askEachTime": "Ask each time",
+			"newOrdersTitle": "New work orders",
+			"newOrdersDescription": "What a new order starts with. It can be changed on each order.",
+			"defaultProject": "Project",
+			"defaultProjectHint": "Where the task of a new order goes.",
+			"defaultSite": "Site",
+			"defaultSiteHint": "Where material is taken from and finished goods go.",
+			"floorTitle": "On the floor",
+			"floorDescription": "What people can do at an operation.",
+			"startEarly": "Start before the operation ahead is done",
+			"startEarlyHint": "For operations that follow each other.",
+			"finishShort": "Finish with fewer pieces than planned",
+			"finishShortHint": "People give a reason when they finish short.",
+			"gate": {
+				"block": "Not allowed",
+				"warn": "Allowed after a warning"
+			},
+			"autoFinish": "Finish an operation by itself",
+			"autoFinishHint": "When all its pieces are reported.",
+			"requireTrackedScan": "Lots and serial numbers must be scanned",
+			"requireTrackedScanHint": "Choosing one from a list is not enough.",
+			"requireRecordReview": "Confirm the production record before closing",
+			"requireRecordReviewHint": "Someone checks what was made and used, and signs it.",
+			"limitsTitle": "More than planned",
+			"limitsDescription": "How far people can go over before they are stopped.",
+			"overCompletion": "Pieces over the ordered quantity",
+			"overCompletionHint": "0% stops at the ordered quantity.",
+			"overCompletionWithin": "Within that limit",
+			"overIssue": "Material over the planned quantity",
+			"overIssueHint": "0% stops at the planned quantity.",
+			"overIssueWithin": "Within that limit",
+			"within": {
+				"warn": "Warn first",
+				"silent": "Allow without a warning"
+			},
+			"percentInvalid": "Enter a percentage from 0 to 100.",
+			"columnsTitle": "Where the task goes",
+			"columnsDescription": "When an order moves on, its task moves to this column. Moving the task never changes the order.",
+			"columnsProject": "Project",
+			"usualColumn": "Usual: {{name}}",
+			"staysPut": "Stays where it is",
+			"reasonsTitle": "Reasons",
+			"reasonsDescription": "Why pieces are scrapped or sent back. A reason that was used can be switched off, not deleted.",
+			"noReasons": "No reasons yet",
+			"reasonKind": {
+				"scrap": "Scrap",
+				"rework": "Rework"
+			},
+			"reasonActive": "{{name}} can be chosen",
+			"deleteNamed": "Delete {{name}}",
+			"reasonName": "Reason",
+			"reasonPlaceholder": "For example: wrong size",
+			"reasonKindLabel": "Used for",
+			"addReason": "Add reason"
+		},
+		"instructions": {
+			"new": "New instruction",
+			"search": "Search instructions",
+			"filterStatus": "Status",
+			"statusAll": "In use and drafts",
+			"clearFilters": "Clear filters",
+			"more": "Show more",
+			"emptyTitle": "No work instructions yet",
+			"emptyDescription": "Write how a job is done, step by step, with photos, video and checks.",
+			"noMatchTitle": "No instruction matches",
+			"noMatchDescription": "Try other words or clear the filters.",
+			"back": "Back to instructions",
+			"missingTitle": "Instruction not found",
+			"missingDescription": "It was deleted, or you can't see it.",
+			"status": {
+				"draft": "Draft",
+				"published": "In use",
+				"archived": "Archived",
+				"replaced": "Replaced"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "Version {{version}} · {{status}}",
+			"draftVersion": "Draft v{{version}}",
+			"chooseVersion": "Version",
+			"stepCount_one": "{{count}} step",
+			"stepCount_other": "{{count}} steps",
+			"tabs": {
+				"steps": "Steps",
+				"use": "Where used",
+				"versions": "Versions",
+				"files": "Files",
+				"history": "History"
+			},
+			"form": {
+				"createTitle": "New work instruction",
+				"editTitle": "Edit details",
+				"description": "Steps come next. People see it once you publish it.",
+				"name": "Name",
+				"summary": "Short description",
+				"item": "Item",
+				"itemNone": "No item",
+				"itemPlaceholder": "Choose an item",
+				"itemHint": "Optional. It then also shows on the item's page.",
+				"create": "Create",
+				"save": "Save",
+				"cancel": "Cancel",
+				"saveFailed": "Couldn't save it. Try again.",
+				"itemSearch": "Search items",
+				"itemEmpty": "No item matches."
+			},
+			"properties": {
+				"title": "Properties",
+				"item": "Item",
+				"inUse": "In use",
+				"draft": "Draft",
+				"none": "None",
+				"createdBy": "Created by",
+				"created": "Created",
+				"updated": "Changed"
+			},
+			"actions": {
+				"publish": "Publish",
+				"newVersion": "New version",
+				"edit": "Edit details",
+				"duplicate": "Duplicate",
+				"print": "Print (PDF)",
+				"printDraft": "Print draft (PDF)",
+				"archive": "Archive",
+				"restore": "Restore",
+				"delete": "Delete",
+				"deleteDraft": "Delete draft",
+				"failed": "That didn't work. Try again.",
+				"duplicated": "Copied as {{number}}",
+				"archived": "Archived",
+				"restored": "Restored",
+				"published": "Version {{version}} is in use",
+				"versionMade": "Version {{version}} started"
+			},
+			"publishDialog": {
+				"title": "Publish version {{version}}?",
+				"description": "New work starts with this version. Work already started keeps the version it has.",
+				"note": "What changed",
+				"noteHint": "Optional. People see it in the list of versions.",
+				"confirm": "Publish"
+			},
+			"archiveDialog": {
+				"title": "Archive {{name}}?",
+				"description": "Nobody can start it any more, and it stops blocking tasks and operations. You can restore it later.",
+				"confirm": "Archive"
+			},
+			"deleteDescription": "It was never published. Its steps and files are deleted with it.",
+			"deleteDraftTitle": "Delete draft v{{version}}?",
+			"deleteDraftDescription": "The steps written in this draft are lost. Published versions stay.",
+			"deleteDraftConfirm": "Delete draft",
+			"steps": {
+				"title": "Steps",
+				"empty": "No steps yet.",
+				"emptyEdit": "No steps yet. Add the first one.",
+				"add": "Add step",
+				"edit": "Edit {{title}}",
+				"actionsFor": "Actions for {{title}}",
+				"removeAction": "Delete",
+				"upAction": "Move up",
+				"downAction": "Move down",
+				"removeDescription": "The step goes from this draft. Files stay with the instruction.",
+				"required": "Required",
+				"readRequired": "Must be confirmed",
+				"number": "Step {{number}}",
+				"openFile": "Open {{name}}",
+				"video": "Open the video",
+				"videoTitle": "Video for {{title}}",
+				"photoAlt": "Picture for {{title}}",
+				"notPublished": "This is the draft. People still follow version {{version}}.",
+				"notPublishedYet": "This is a draft. Publish it so people can follow it.",
+				"oldVersion": "This version was replaced. Version {{version}} is in use.",
+				"limit": "That is the most steps an instruction can have.",
+				"archivedNotice": "This instruction is archived. New work cannot use it. Orders released before keep it."
+			},
+			"stepDialog": {
+				"addTitle": "Add a step",
+				"editTitle": "Edit step",
+				"description": "Say one thing per step. Pictures help more than words.",
+				"title": "Title",
+				"content": "What to do",
+				"contentPlaceholder": "Write what to do. Type / for lists and more.",
+				"media": "Photos, videos and files",
+				"addMedia": "Add files",
+				"chooseMedia": "Choose from this instruction",
+				"caption": "Caption for {{name}}",
+				"captionPlaceholder": "Caption",
+				"removeMedia": "Remove {{name}}",
+				"moveEarlier": "Move {{name}} earlier",
+				"video": "Video link",
+				"videoHint": "A link from YouTube, Vimeo, Loom or Dailymotion plays inside the step. Other links open in a new tab.",
+				"videoInvalid": "Type a full address that starts with https://",
+				"check": "Check",
+				"checkNone": "No check",
+				"checkLabel": "Question",
+				"checkLabelPlaceholder": "Is the cable tight?",
+				"required": "Required before finishing",
+				"requiredHint": "Without a check, the person confirms the step was done.",
+				"min": "Lowest value",
+				"max": "Highest value",
+				"unit": "Unit",
+				"options": "Choices",
+				"optionsHint": "One choice per line, at least two.",
+				"save": "Save step",
+				"saveAndAdd": "Save and add another"
+			},
+			"checks": {
+				"pass_fail": "Pass or fail",
+				"number": "Number",
+				"text": "Text",
+				"photo": "Photo",
+				"list": "Pick from a list",
+				"range": "{{min}} to {{max}}",
+				"atLeast": "At least {{min}}",
+				"atMost": "At most {{max}}"
+			},
+			"fields": {
+				"check": "Check",
+				"answer": "Answer",
+				"min": "Lowest",
+				"max": "Highest",
+				"options": "Choices",
+				"version": "Version",
+				"publishedAt": "Published"
+			},
+			"pdf": {
+				"draft": "DRAFT",
+				"step": "{{number}}. {{title}}",
+				"title": "Work instruction"
+			},
+			"versions": {
+				"title": "Versions",
+				"publishedBy": "Published by {{name}}, {{date}}",
+				"publishedOn": "Published {{date}}",
+				"changedOn": "Changed {{date}}",
+				"open": "Show version {{version}}",
+				"startFrom": "Start a new version from this",
+				"compareTitle": "What changed",
+				"from": "From",
+				"to": "To",
+				"noChanges": "These two versions have the same steps.",
+				"change": {
+					"added": "Added",
+					"removed": "Removed",
+					"changed": "Changed",
+					"moved": "Moved"
+				},
+				"place": "Step {{from}} is now step {{to}}",
+				"fields": {
+					"title": "Title",
+					"content": "Text",
+					"media": "Files",
+					"video": "Video link",
+					"check": "Check",
+					"required": "Required"
+				}
+			},
+			"use": {
+				"none": "Nothing uses it yet. Choose it on an operation of an item's make method, or on a task.",
+				"methodVersion": "Method v{{version}}"
+			},
+			"runs": {
+				"title": "Runs",
+				"empty": "Nobody has followed it yet.",
+				"finished": "Finished",
+				"open": "In progress",
+				"overridden": "Finished with steps open",
+				"more": "Only the newest runs are shown.",
+				"version": "Version {{version}}"
+			},
+			"picker": {
+				"placeholder": "Choose an instruction",
+				"search": "Search instructions",
+				"empty": "No published instruction matches.",
+				"none": "No instruction"
+			},
+			"item": {
+				"title": "Work instructions"
+			},
+			"task": {
+				"label": "Work instruction",
+				"add": "Add instruction",
+				"change": "Change instruction",
+				"dialogTitle": "Work instruction for this task",
+				"dialogDescription": "People follow it step by step from the task.",
+				"required": "Finish it before the task can be completed",
+				"save": "Save",
+				"cancel": "Cancel",
+				"saved": "Instruction added",
+				"removed": "Instruction removed",
+				"loadError": "Couldn't load it",
+				"requiredShort": "Required"
+			},
+			"operation": {
+				"title": "Work instruction",
+				"open": "Open instructions",
+				"resume": "Continue",
+				"again": "Follow it again",
+				"view": "See the answers",
+				"required": "Finish this before you finish the operation.",
+				"optional": "Optional.",
+				"notPublished": "The chosen instruction isn't in use right now.",
+				"inProgress": "In progress, started by {{name}}",
+				"doneBy": "Finished by {{name}}, {{date}}",
+				"startFailed": "Couldn't open the instruction."
+			},
+			"player": {
+				"title": "Work instruction",
+				"close": "Close",
+				"step": "Step {{number}} of {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"overview": "All steps",
+				"back": "Back",
+				"next": "Next",
+				"done": "Done, next",
+				"review": "Review",
+				"missingTitle": "Run not found",
+				"missingDescription": "It was deleted, or you can't see it.",
+				"saveFailed": "The answer wasn't saved. Try again.",
+				"pass": "Pass",
+				"fail": "Fail",
+				"note": "Note",
+				"addNote": "Add a note",
+				"saveNote": "Save note",
+				"save": "Save",
+				"takePhoto": "Take a photo",
+				"replacePhoto": "Take another photo",
+				"photoOf": "Photo for {{title}}",
+				"photoFailed": "Couldn't save the photo. Try again.",
+				"answered": "Answered by {{name}}",
+				"outside": "Outside the limits",
+				"confirmed": "Confirmed",
+				"notAnswered": "Not answered",
+				"typeNumber": "Type a number.",
+				"required": "Needs an answer",
+				"requiredConfirm": "Needs to be confirmed",
+				"reviewTitle": "Finish the instruction",
+				"readyText": "Every required step is done.",
+				"openSteps_one": "{{count}} required step is still open.",
+				"openSteps_other": "{{count}} required steps are still open.",
+				"finish": "Finish",
+				"finished": "Instruction finished",
+				"finishFailed": "Couldn't finish it. Try again.",
+				"override": "Finish with steps open",
+				"overrideTitle": "Finish with steps open?",
+				"overrideDescription": "Your name and the reason are saved with this run.",
+				"overrideReason": "Reason",
+				"overrideConfirm": "Finish anyway",
+				"newerVersion": "Version {{version}} was published after this run started. This run stays on version {{current}}.",
+				"discard": "Discard this run",
+				"discardTitle": "Discard this run?",
+				"discardDescription": "The answers and photos given so far are deleted.",
+				"discardConfirm": "Discard",
+				"discarded": "Run discarded",
+				"readOnly": "You can look at this run, not change it.",
+				"media": "Picture {{number}} of {{count}}",
+				"previousMedia": "Previous picture",
+				"nextMedia": "Next picture",
+				"noSteps": "This instruction has no steps."
+			},
+			"run": {
+				"resultTitle": "Answers",
+				"started": "Started",
+				"finished": "Finished",
+				"overrideReason": "Reason for finishing early",
+				"task": "Task",
+				"operation": "Operation",
+				"lot": "Batch or serial number",
+				"openOperation": "Open the operation",
+				"openTask": "Open the task"
+			},
+			"historyActions": {
+				"published": "put version {{version}} in use",
+				"archived": "archived it",
+				"restored": "restored it",
+				"versionCreated": "started version {{version}}",
+				"versionDeleted": "deleted draft version {{version}}"
+			},
+			"audit": {
+				"category": "Work instructions",
+				"created": "Created a work instruction",
+				"published": "Published a work instruction",
+				"archived": "Archived a work instruction",
+				"restored": "Restored a work instruction",
+				"deleted": "Deleted a work instruction",
+				"runOverridden": "Finished a work instruction with steps open",
+				"target": "Work instruction"
+			},
+			"webhookFamily": {
+				"label": "Work instructions",
+				"description": "Work instructions published, and runs finished"
+			},
+			"fileLibrary": {
+				"instruction": "Work instruction",
+				"run": "Work instruction run"
+			},
+			"download": {
+				"instruction": "Print (PDF)",
+				"draft": "Print draft (PDF)"
+			},
+			"history": {
+				"finishedOnOrder": "finished {{instruction}} at {{operation}}",
+				"finishedEarlyOnOrder": "finished {{instruction}} at {{operation}} with steps open: {{reason}}"
+			}
+		},
+		"floor": {
+			"timers": {
+				"setup": "Setup",
+				"labour": "Work",
+				"machine": "Machine"
+			},
+			"problems": {
+				"notReleased": "{{number}} isn't released yet.",
+				"orderPaused": "{{number}} is paused. Resume the order first.",
+				"orderFinished": "{{number}} is finished.",
+				"finished": "This operation is finished already.",
+				"cancelled": "This operation was cancelled.",
+				"waiting": "These come first and aren't done: {{operations}}.",
+				"down": "{{workCenter}} is down.",
+				"maintained": "{{workCenter}} is being maintained now.",
+				"noWorkCenter": "This operation has no work center, so there is no machine to time.",
+				"machineBusy": "The machine is running {{operation}} of {{number}}.",
+				"machineBusyElsewhere": "The machine is running another operation.",
+				"onHold": "On hold: {{numbers}}.",
+				"unitUnknown": "That serial number isn't part of this order.",
+				"unitRequired": "Choose the serial number the report is about.",
+				"unitQuantity": "A serial number is one piece. Report them one by one.",
+				"unitScrapped": "{{number}} is scrapped.",
+				"unitReported": "{{number}} is reported good here already.",
+				"reasonRequired": "Say why: choose a reason or write a note.",
+				"tooMany": "That makes {{good}} good, and {{target}} are planned.",
+				"alreadyReceived": "{{received}} of it is in stock already.",
+				"nothingReported": "Nothing is reported yet.",
+				"short": "{{short}} short of {{target}}.",
+				"shortReason": "Say why it is finished short.",
+				"stepsOpen": "Steps still open: {{steps}}.",
+				"stepsFailed": "Steps that failed: {{steps}}.",
+				"inspectionOpen": "The inspection {{name}} isn't signed off.",
+				"inspectionFailed": "The inspection {{name}} failed.",
+				"instructionOpen": "The work instruction isn't finished.",
+				"timersRunning": "Someone is working on it. Pause the work before you move it.",
+				"processElsewhere": "{{workCenter}} doesn't run this process.",
+				"assigneeNoAccess": "This person can't see the order."
+			},
+			"savedOnDevice": "Saved on this device. It is sent when you're back online.",
+			"failed": "That didn't work. Try again.",
+			"unreachable": "The server can't be reached. Nothing was saved.",
+			"refusedHere_one": "{{count}} change from this device was refused. Open the offline changes to settle it.",
+			"refusedHere_other": "{{count}} changes from this device were refused. Open the offline changes to settle them.",
+			"waitingHere_one": "{{count}} change waits on this device until you're back online.",
+			"waitingHere_other": "{{count}} changes wait on this device until you're back online.",
+			"late": "Late since {{date}}",
+			"due": "Due {{date}}",
+			"you": "You",
+			"someone": "Someone",
+			"reworkOperation": "Rework",
+			"close": "Close",
+			"readOnly": "You can look at this work. Your role can't report on it.",
+			"progressSpoken": "{{good}} of {{target}} good",
+			"views": {
+				"label": "Shop floor",
+				"mine": "My work",
+				"station": "Station"
+			},
+			"scan": {
+				"label": "Scan a traveler or serial number",
+				"none": "Nothing here has the code {{code}}.",
+				"failed": "The code couldn't be looked up. Try again.",
+				"which": "Which one?"
+			},
+			"mine": {
+				"running": "Running now",
+				"assigned": "Assigned to you",
+				"nothing": "Nothing is assigned to you. Take work from your station, or scan a traveler.",
+				"toStation": "Open the station queue",
+				"recent": "Worked on lately"
+			},
+			"shift": {
+				"end": "End my shift",
+				"ended_one": "Shift ended. {{count}} timer stopped.",
+				"ended_other": "Shift ended. {{count}} timers stopped.",
+				"today": "Today: {{time}}"
+			},
+			"station": {
+				"down": "Down",
+				"maintained": "In maintenance",
+				"choose": "Where does this device stand?",
+				"remembered": "It is remembered here, so the queue opens at once next time.",
+				"none": "There are no work centers yet. Add them in Maintenance.",
+				"open_one": "{{count}} open",
+				"open_other": "{{count}} open",
+				"change": "Change work center",
+				"empty": "Nothing is queued here.",
+				"now": "Now",
+				"next": "Next",
+				"later": "Waits for earlier work"
+			},
+			"start": {
+				"setup": "Start setup",
+				"labour": "Start work",
+				"machine": "Start machine",
+				"pause": "Pause: {{what}}"
+			},
+			"report": {
+				"good": "Good",
+				"scrap": "Scrap",
+				"rework": "Rework",
+				"notHere": "{{code}} isn't a serial number of this order.",
+				"scanUnit": "Scan a serial number",
+				"whichUnits": "Which ones?",
+				"howMany": "How many?",
+				"all": "All {{quantity}}",
+				"reason": "Why?",
+				"note": "Note (optional)",
+				"why": "What happened?",
+				"done": "{{what}}: {{quantity}} reported.",
+				"send": "{{what}}: {{quantity}}"
+			},
+			"finish": {
+				"title": "Finish",
+				"missing": "Not quite done",
+				"reportFirst": "Report the pieces",
+				"reportRest": "Report {{quantity}} good and finish",
+				"shortReason": "Why is it finished short?",
+				"overrideReason": "Why finish it anyway?",
+				"short": "Finish short",
+				"anyway": "Finish anyway",
+				"done": "Finished.",
+				"doneNext": "Finished. Next: {{next}}",
+				"orderDone": "Finished. That was the last operation of the order.",
+				"by": "Finished by {{name}}",
+				"over": "This operation is over.",
+				"reopen": "Open again"
+			},
+			"steps": {
+				"unit": "Serial number",
+				"allUnits": "All of them",
+				"between": "Between {{min}} and {{max}}",
+				"atLeast": "At least {{min}}",
+				"atMost": "At most {{max}}",
+				"pass": "Pass",
+				"fail": "Fail",
+				"failed": "Failed",
+				"photoAdded": "Photo added",
+				"required": "Required",
+				"save": "Save",
+				"takePhoto": "Take a photo"
+			},
+			"inspection": {
+				"open": "Open",
+				"failed": "Failed",
+				"passed": "Passed",
+				"error": "The inspection couldn't be started. Try again.",
+				"view": "Look at it",
+				"continue": "Continue",
+				"again": "Inspect again",
+				"start": "Start the inspection"
+			},
+			"reports": {
+				"empty": "Nothing is reported yet.",
+				"takenBack": "Taken back",
+				"correction": "Correction",
+				"takeBack": "Take back",
+				"takenBackDone": "The report is taken back."
+			},
+			"details": {
+				"order": "Work order",
+				"item": "Item",
+				"orderQuantity": "Order quantity",
+				"customer": "Customer",
+				"due": "Due",
+				"assignee": "Assigned to",
+				"planned": "Planned time",
+				"myTime": "My time",
+				"allTime": "Everyone's time",
+				"machineTime": "Machine time",
+				"notes": "Notes for the floor",
+				"before": "Comes before",
+				"after": "Comes after"
+			},
+			"problem": {
+				"title": "Something wrong?",
+				"machine": "Report a machine problem",
+				"quality": "Report a quality issue"
+			},
+			"tabs": {
+				"label": "Operation",
+				"steps": "Steps",
+				"instruction": "Instruction",
+				"material": "Material",
+				"reports": "Reports",
+				"files": "Files",
+				"notes": "Notes",
+				"details": "Details"
+			},
+			"setup": {
+				"settings": "Settings",
+				"tools": "Tools"
+			},
+			"files": {
+				"operation": "This operation",
+				"order": "Work order",
+				"item": "Item"
+			},
+			"gone": {
+				"title": "This operation isn't here",
+				"description": "It was removed, or you can't see its order."
+			},
+			"unit": {
+				"title": "Unit",
+				"goneTitle": "This unit isn't here",
+				"goneDescription": "It isn't part of a work order, or you can't see that order.",
+				"scrapped": "Scrapped",
+				"position": "{{position}} of {{count}}",
+				"next": "Next: {{operation}}",
+				"pieces": "Pieces",
+				"route": "Route",
+				"history": "What was done",
+				"noHistory": "Nothing was reported for it yet.",
+				"parts": "Parts in it",
+				"back": "Back to the floor"
+			}
+		},
+		"queue": {
+			"label": "Queue",
+			"groupBy": "Columns by",
+			"byCenter": "Work center",
+			"byStatus": "Status",
+			"search": "Find an operation, order or item",
+			"anyone": "Anyone",
+			"mine": "Assigned to me",
+			"nobody": "Nobody",
+			"noWorkCenter": "No work center",
+			"emptyColumn": "Nothing queued",
+			"planned": "Planned time",
+			"cut": "Showing the first {{shown}} of {{total}} operations. Narrow the list to see the rest.",
+			"noMatch": {
+				"title": "Nothing matches",
+				"description": "No open operation fits these filters."
+			},
+			"clear": "Clear filters",
+			"empty": {
+				"title": "Nothing is queued",
+				"description": "Operations of released work orders wait here until they are finished."
+			},
+			"moveFailed": "The card couldn't be moved. Try again.",
+			"actions": "Plan {{name}}",
+			"drag": "Move {{name}}",
+			"toTop": "Move to the top",
+			"up": "Move up",
+			"down": "Move down",
+			"auto": "Back to automatic order",
+			"moveTo": "Move to a work center",
+			"assign": "Assign to",
+			"me": "{{name}} (me)",
+			"openOrder": "Open {{number}}",
+			"said": {
+				"help": "Press Space to pick the card up, the arrow keys to move it, Space to drop it, and Escape to cancel.",
+				"picked": "{{name}} picked up.",
+				"over": "{{name}} is over {{column}}, place {{position}}.",
+				"dropped": "{{name}} dropped in {{column}}, place {{position}}.",
+				"nowhere": "{{name}} isn't over a column.",
+				"cancelled": "{{name}} stays where it was."
+			}
 		}
 	}
 }

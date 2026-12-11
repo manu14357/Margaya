@@ -124,6 +124,18 @@ export function ownerOf(
         return keptOwner(index, data.projectId) ?? taskOwner(data.taskId);
       }
       return null;
+    // The shop floor: an operation goes with the project of its order, one's
+    // own work with the workspace.
+    case "production": {
+      if (second !== "floor" || typeof first !== "string") return null;
+      if (queryKey[3] === "operation" && isRecord(data)) {
+        const project = data.project;
+        return isRecord(project) ? keptOwner(index, project.id) : null;
+      }
+      return queryKey[3] === "mine" && workspaceKept(index, first)
+        ? { projectId: null, workspaceId: first }
+        : null;
+    }
     default:
       return null;
   }

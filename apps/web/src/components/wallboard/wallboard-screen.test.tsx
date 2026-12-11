@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   online: true,
   screen: {} as Record<string, unknown>,
   slideCalls: [] as (number | null)[],
+  content: null as unknown,
   refetch: vi.fn(),
 }));
 
@@ -32,7 +33,7 @@ vi.mock("@/hooks/queries/wallboard/use-wallboards", async () => {
     useWallboardSlide: (_token: string, index: number | null) => {
       m.slideCalls.push(index);
       return {
-        data: index === null ? undefined : content(index),
+        data: index === null ? undefined : (m.content ?? content(index)),
         isError: false,
         error: null,
       };
@@ -130,6 +131,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-12-04T10:00:00Z"));
   m.online = true;
   m.slideCalls = [];
+  m.content = null;
   setScreen();
 });
 
@@ -140,6 +142,50 @@ afterEach(() => {
 });
 
 describe("WallboardScreen", () => {
+  it("shows a work center: its state, what runs, and what comes next", () => {
+    const card = {
+      order: "WO-7",
+      operation: "Cut",
+      item: "P-1",
+      itemName: "Bracket",
+      unit: "EA",
+      good: "4.000000",
+      target: "10.000000",
+      dueDate: "2026-12-01",
+      late: true,
+      priority: "urgent",
+    };
+    m.content = {
+      ...content(0),
+      layout: "queue",
+      totalCount: 0,
+      groups: [],
+      queue: {
+        down: true,
+        maintained: false,
+        running: [
+          { ...card, since: "2026-12-04T08:30:00.000Z", people: ["Ben"] },
+        ],
+        next: [{ ...card, operation: "Weld", late: false, ready: false }],
+        waitingCount: 4,
+      },
+    } as unknown as WallboardSlideContent;
+    render(<WallboardScreen token="t" />);
+    expect(screen.getByText("wallboard:screen.queue.down")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(
+        'wallboard:screen.queue.pieces {"good":"4","target":"10","unit":"EA"}',
+      ),
+    ).toHaveLength(2);
+    expect(screen.getByText("Ben")).toBeInTheDocument();
+    expect(
+      screen.getByText("wallboard:screen.queue.waits"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('wallboard:screen.more {"count":3}'),
+    ).toBeInTheDocument();
+  });
+
   it("rotates to the next slide after its dwell time and wraps round", () => {
     render(<WallboardScreen token="mgwb_x" />);
     expect(screen.getByText("Task on slide 0")).toBeTruthy();

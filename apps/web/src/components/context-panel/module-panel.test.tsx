@@ -132,6 +132,21 @@ describe("ModulePanel", () => {
     expect(activeLabel()).toBe("quality:tabs.gauges");
   });
 
+  it("leads people who only count or only move stock to what they may open", () => {
+    m.can = { canCountStock: true };
+    m.pathname = "/dashboard/workspace/w1/inventory";
+    renderPanel("inventory");
+    expect(rowLabels()).toEqual([
+      "inventory:tabs.counts",
+      "inventory:pages.scan",
+    ]);
+
+    cleanup();
+    m.can = { canMoveStock: true };
+    renderPanel("inventory");
+    expect(rowLabels()).toEqual(["inventory:pages.scan"]);
+  });
+
   it("shows Maintenance's extra pages only when the More menu does", () => {
     m.can = { canReadMaintenance: true };
     m.pathname = "/dashboard/workspace/w1/maintenance/scoreboard";

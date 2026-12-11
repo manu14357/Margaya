@@ -392,7 +392,10 @@ function CountView({
             onSearchChange={onSearchChange}
           />
         )}
-        <CountHistory workspaceId={workspaceId} count={count} />
+        {/* The history names quantities: the API keeps it for readers. */}
+        {canReadStock() && (
+          <CountHistory workspaceId={workspaceId} count={count} />
+        )}
       </RecordLayout>
 
       <PreflightDialog {...preflight.dialogProps} describe={problemText} />

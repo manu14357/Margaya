@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   Camera,
+  CheckCheck,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -8,6 +9,8 @@ import {
   Loader2,
   MessageSquare,
   MoveRight,
+  Package,
+  Timer,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,6 +59,12 @@ const KIND_ICON: Record<OutboxKind, ReactNode> = {
   "inspection.start": <ClipboardCheck aria-hidden className="size-4" />,
   "inspection.answer": <ClipboardCheck aria-hidden className="size-4" />,
   "inspection.complete": <ClipboardCheck aria-hidden className="size-4" />,
+  "floor.start": <Timer aria-hidden className="size-4" />,
+  "floor.pause": <Timer aria-hidden className="size-4" />,
+  "floor.report": <Package aria-hidden className="size-4" />,
+  "floor.finish": <CheckCheck aria-hidden className="size-4" />,
+  "floor.step": <ClipboardCheck aria-hidden className="size-4" />,
+  "floor.end_shift": <Timer aria-hidden className="size-4" />,
 };
 
 export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
@@ -75,6 +84,18 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.inspectionAnswer")}</>;
     case "inspection.complete":
       return <>{t("offline:outbox.kinds.inspectionComplete")}</>;
+    case "floor.start":
+      return <>{t("offline:outbox.kinds.floorStart")}</>;
+    case "floor.pause":
+      return <>{t("offline:outbox.kinds.floorPause")}</>;
+    case "floor.report":
+      return <>{t("offline:outbox.kinds.floorReport")}</>;
+    case "floor.finish":
+      return <>{t("offline:outbox.kinds.floorFinish")}</>;
+    case "floor.step":
+      return <>{t("offline:outbox.kinds.floorStep")}</>;
+    case "floor.end_shift":
+      return <>{t("offline:outbox.kinds.floorEndShift")}</>;
   }
 }
 
@@ -190,7 +211,9 @@ function OutboxRow({
               }
             }}
           >
-            {t("offline:outbox.retry")}
+            {item.error?.warnings
+              ? t("offline:outbox.sendAnyway")
+              : t("offline:outbox.retry")}
           </Button>
         </div>
       )}

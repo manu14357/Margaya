@@ -152,7 +152,11 @@ export default function TaskTimeTracking({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate">
-                        {entry.userName ?? t("tasks:timeTracking.formerMember")}
+                        {entry.workKind === "machine"
+                          ? (entry.workCenterName ??
+                            t("tasks:timeTracking.machine"))
+                          : (entry.userName ??
+                            t("tasks:timeTracking.formerMember"))}
                       </span>
                       <span className="shrink-0 font-medium">
                         {entry.duration === null
@@ -166,6 +170,12 @@ export default function TaskTimeTracking({
                         title={entry.description ?? undefined}
                       >
                         {dateLabel}
+                        {entry.operationName ? ` · ${entry.operationName}` : ""}
+                        {entry.workKind === "machine"
+                          ? ` · ${t("tasks:timeTracking.machineTime")}`
+                          : entry.workKind === "setup"
+                            ? ` · ${t("tasks:timeTracking.setup")}`
+                            : ""}
                         {billableShown && entry.billable
                           ? ` · ${t("costing:billable.label")}`
                           : ""}

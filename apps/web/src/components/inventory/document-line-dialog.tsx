@@ -18,6 +18,7 @@ import type {
 } from "@/fetchers/inventory/documents";
 import { useDocumentActions } from "@/hooks/mutations/inventory/use-document-mutations";
 import { toast } from "@/lib/toast";
+import { type LotLine, LotLinesField, lotInputs } from "../lots/lot-fields";
 import { OptionSelect } from "../maintenance/maintenance-common";
 import { inventoryErrorText } from "./count-errors";
 import {
@@ -26,9 +27,22 @@ import {
   ReasonSelect,
   useChosenItem,
   useHasReasons,
+  useOwnQuantity,
 } from "./document-fields";
 import { BinPicker, StockItemPicker } from "./pickers";
 import { isQuantity } from "./quantity";
+
+/** A saved lot of a line, as the field holds it. */
+export const lotLineOf = (lot: StockDocumentLine["lots"][number]): LotLine => ({
+  lotId: lot.lot?.id ?? null,
+  number: lot.lot?.number ?? lot.number ?? "",
+  quantity: lot.quantity,
+  expiresOn: lot.expiresOn,
+  manufacturedOn: lot.manufacturedOn,
+  supplierLot: lot.supplierLot,
+  properties: lot.properties,
+  ...(lot.overrideReason ? { overrideReason: lot.overrideReason } : {}),
+});
 
 /** Adds a line to a draft, or changes one. "Add another" keeps it open. */
 export function DocumentLineDialog({
@@ -58,8 +72,11 @@ export function DocumentLineDialog({
   const [toBinId, setToBinId] = useState<string | null>();
   const [reasonId, setReasonId] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [lots, setLots] = useState<LotLine[]>([]);
   const [error, setError] = useState<string | null>(null);
   const item = useChosenItem(workspaceId, itemId);
+  const ownQuantity = useOwnQuantity(workspaceId, item?.unit, quantity, unitId);
+  const tracked = item?.tracking === "batch" || item?.tracking === "serial";
 
   const fill = (from: StockDocumentLine | null | undefined) => {
     setItemId(from?.item?.id ?? null);
@@ -68,6 +85,7 @@ export function DocumentLineDialog({
     setFromBinId(from ? (from.fromBin?.id ?? null) : undefined);
     setToBinId(from ? (from.toBin?.id ?? null) : undefined);
     setNote(from?.note ?? "");
+    setLots((from?.lots ?? []).map(lotLineOf));
     setError(null);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: filled on opening only
@@ -102,6 +120,7 @@ export function DocumentLineDialog({
       ...(adjusting ? { direction, reasonId } : {}),
       ...(leaves ? { fromBinId } : {}),
       ...(arrives ? { toBinId } : {}),
+      ...(tracked ? { lots: lotInputs(lots) } : {}),
       note: note.trim() || null,
     };
     try {
@@ -164,6 +183,7 @@ export function DocumentLineDialog({
                 onChange={(next) => {
                   setItemId(next);
                   setUnitId(null);
+                  setLots([]);
                   if (!line) setFromBinId(undefined);
                 }}
               />
@@ -190,6 +210,7 @@ export function DocumentLineDialog({
                     onChange={(next) => {
                       setDirection(next === "out" ? "out" : "in");
                       setReasonId(null);
+                      setLots([]);
                     }}
                   />
                 </FormField>
@@ -223,7 +244,11 @@ export function DocumentLineDialog({
                     unitCode={item?.unit.code}
                     value={fromBinId ?? null}
                     noneLabel={fromBinId === undefined ? usual : noBin}
-                    onChange={setFromBinId}
+                    onChange={(next) => {
+                      setFromBinId(next);
+                      // Other lots are there.
+                      setLots([]);
+                    }}
                   />
                 </FormField>
               )}
@@ -244,6 +269,19 @@ export function DocumentLineDialog({
                 </FormField>
               )}
             </div>
+            {tracked && itemId && isQuantity(ownQuantity) && (
+              <LotLinesField
+                workspaceId={workspaceId}
+                itemId={itemId}
+                siteId={document.site?.id ?? null}
+                binId={fromBinId === null ? "none" : fromBinId}
+                direction={leaves ? "out" : "in"}
+                quantity={ownQuantity}
+                value={lots}
+                onChange={setLots}
+                moving={kind !== "shipment"}
+              />
+            )}
             {adjusting && hasReasons && (
               <FormField
                 id={`${base}-reason`}

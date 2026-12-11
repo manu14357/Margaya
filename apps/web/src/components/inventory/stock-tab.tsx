@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import ExportCsvButton from "@/components/app-record/export-csv-button";
 import { PageActions } from "@/components/common/page-actions";
 import { ItemLabelsDialog } from "@/components/items/item-labels-dialog";
 import {
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import type { StockQuery, StockRow } from "@/fetchers/inventory/stock";
 import { useStockList } from "@/hooks/queries/inventory/use-stock";
 import { useItemCategories } from "@/hooks/queries/item/use-items";
+import { useDemandOf } from "@/hooks/queries/production/use-materials";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { DocumentFormDialog } from "./document-form-dialog";
@@ -60,13 +62,19 @@ export function StockTab({
   const [text, setText] = useSearchText(search.q, (q) => onSearchChange({ q }));
   const view = VIEWS.find((known) => known === search.view) ?? "in_stock";
   const categories = useItemCategories(workspaceId);
-  const stock = useStockList(workspaceId, {
+  const filters = {
     q: search.q,
     siteId: search.siteId,
     categoryId: search.categoryId,
     view,
-  });
+  };
+  const stock = useStockList(workspaceId, filters);
   const rows = stock.data?.pages.flatMap((page) => page.items) ?? [];
+  const needed = useDemandOf(
+    workspaceId,
+    rows.map((item) => item.id),
+    search.siteId,
+  );
   const filtered = Boolean(
     search.q || search.siteId || search.categoryId || search.view,
   );
@@ -131,7 +139,17 @@ export function StockTab({
         )}
         <MoreActions actions={more} />
       </PageActions>
-      <ListToolbar>
+      <ListToolbar
+        trailing={
+          rows.length > 0 ? (
+            <ExportCsvButton
+              workspaceId={workspaceId}
+              recordType="inventory_stock"
+              query={filters}
+            />
+          ) : undefined
+        }
+      >
         <ToolbarSearch
           value={text}
           onChange={setText}
@@ -171,7 +189,12 @@ export function StockTab({
         rows={(page) => page.items}
         label={t("inventory:tabs.stock")}
         row={(item) => (
-          <StockListRow key={item.id} workspaceId={workspaceId} item={item} />
+          <StockListRow
+            key={item.id}
+            workspaceId={workspaceId}
+            item={item}
+            needed={needed.get(item.id)}
+          />
         )}
         filtered={filtered}
         onClear={() => {
@@ -241,9 +264,12 @@ export function StockTab({
 function StockListRow({
   workspaceId,
   item,
+  needed,
 }: {
   workspaceId: string;
   item: StockRow;
+  /** What released work orders still need; nothing while Production is off. */
+  needed?: string;
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
@@ -285,6 +311,10 @@ function StockListRow({
                 item.available !== item.onHand &&
                   t("inventory:stock.availableOf", {
                     quantity: format(item.available),
+                  }),
+                needed &&
+                  t("production:materials.demand.list", {
+                    quantity: format(needed),
                   }),
               ]}
             />

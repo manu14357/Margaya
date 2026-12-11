@@ -71,6 +71,26 @@ describe("draftFromWallboard", () => {
   });
 });
 
+describe("a work center slide", () => {
+  it("survives loading and saving", () => {
+    const slides = [
+      {
+        source: "work_center" as const,
+        viewId: null,
+        workCenterId: "saw",
+        dwellSeconds: 20,
+      },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([
+      { target: "center:saw", dwellSeconds: "20" },
+    ]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "work_center", workCenterId: "saw", dwellSeconds: 20 },
+    ]);
+  });
+});
+
 describe("parseNumber", () => {
   it("reads empty as null and accepts a decimal comma", () => {
     expect(parseNumber("  ")).toBeNull();

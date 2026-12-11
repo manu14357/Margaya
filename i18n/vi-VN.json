@@ -1691,7 +1691,10 @@
 				"purchase_order": "Đơn mua hàng",
 				"rfq": "Yêu cầu báo giá",
 				"stock": "Tồn kho",
-				"supplier": "Nhà cung cấp"
+				"supplier": "Nhà cung cấp",
+				"lot": "Lô",
+				"work_instruction": "Hướng dẫn công việc",
+				"work_order": "Lệnh sản xuất"
 			},
 			"permissions": {
 				"project": {
@@ -2228,6 +2231,72 @@
 					"update": {
 						"description": "Chỉnh sửa nhà cung cấp, người liên hệ, địa chỉ và mặt hàng của họ.",
 						"label": "Chỉnh sửa nhà cung cấp"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "Xem lô",
+						"description": "Xem lô và số sê-ri, đồng thời truy xuất chúng đã đi đâu."
+					},
+					"update": {
+						"label": "Chỉnh sửa lô",
+						"description": "Thay đổi số, ngày và thuộc tính, đồng thời tách hoặc gộp lô."
+					},
+					"hold": {
+						"label": "Giữ lại lô",
+						"description": "Giữ lại, giải tỏa và từ chối lô và số sê-ri."
+					},
+					"recall": {
+						"label": "Thực hiện thu hồi",
+						"description": "Mở đợt thu hồi và giữ lại mọi lô và số sê-ri tìm thấy."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "Xem lệnh sản xuất",
+						"description": "Xem lệnh sản xuất và tiến độ trong các dự án bạn được xem. Để xem chi phí, cần có thêm quyền xem chi phí."
+					},
+					"create": {
+						"label": "Tạo lệnh sản xuất",
+						"description": "Tạo lệnh sản xuất, từng lệnh một hoặc cả loạt."
+					},
+					"update": {
+						"label": "Chỉnh sửa lệnh sản xuất",
+						"description": "Chỉnh sửa, tạm dừng và sắp xếp thứ tự lệnh sản xuất, và cho qua một mục kiểm tra kèm lý do."
+					},
+					"release": {
+						"label": "Phát hành lệnh sản xuất",
+						"description": "Đưa lệnh sản xuất xuống xưởng."
+					},
+					"report": {
+						"label": "Báo cáo công việc",
+						"description": "Bắt đầu và hoàn tất công đoạn, ghi nhận số lượng, các bước và vật tư."
+					},
+					"complete": {
+						"label": "Hoàn thành lệnh sản xuất",
+						"description": "Hoàn thành lệnh sản xuất và mở lại các lệnh đã hoàn thành."
+					},
+					"close": {
+						"label": "Đóng lệnh sản xuất",
+						"description": "Đóng các lệnh sản xuất đã hoàn thành và quyết toán chi phí còn lại."
+					},
+					"cancel": {
+						"label": "Hủy lệnh sản xuất",
+						"description": "Hủy các lệnh sản xuất sẽ không được làm xong."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "Xem hướng dẫn công việc",
+						"description": "Xem các hướng dẫn công việc."
+					},
+					"run": {
+						"label": "Làm theo hướng dẫn công việc",
+						"description": "Thực hiện lần lượt theo hướng dẫn công việc và trả lời các mục kiểm tra."
+					},
+					"manage": {
+						"label": "Quản lý hướng dẫn công việc",
+						"description": "Soạn, xuất bản và lưu trữ hướng dẫn công việc."
 					}
 				}
 			},
@@ -5599,6 +5668,10 @@
 			"supplier_quote_submitted": {
 				"content": "Đã có giá. Hãy mở yêu cầu để so sánh.",
 				"title": "{{supplierName}} đã trả lời {{requestNumber}}"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{operationName}} của {{orderNumber}} được giao cho bạn"
 			}
 		},
 		"inbox": {
@@ -5658,7 +5731,8 @@
 				"unavailable": "Công việc này không còn khả dụng",
 				"label": "Khung đọc",
 				"showProperties": "Hiện thuộc tính",
-				"hideProperties": "Ẩn thuộc tính"
+				"hideProperties": "Ẩn thuộc tính",
+				"openOperation": "Mở công đoạn"
 			},
 			"retry": "Thử lại",
 			"snooze": {
@@ -5740,7 +5814,8 @@
 				"purchase_order_confirmed": "Một nhà cung cấp đã xác nhận đơn hàng",
 				"purchase_order_late": "Một đơn mua hàng bị trễ",
 				"supplier_quote_declined": "Một nhà cung cấp đã từ chối báo giá",
-				"supplier_quote_submitted": "Một nhà cung cấp đã gửi giá"
+				"supplier_quote_submitted": "Một nhà cung cấp đã gửi giá",
+				"operation_assigned": "đã giao cho bạn một công đoạn"
 			},
 			"viewing": {
 				"archived": "Đang xem các thông báo đã lưu trữ",
@@ -6088,7 +6163,18 @@
 		"reopened": "đã mở lại công việc từ {{from}} sang {{to}}: {{reason}}",
 		"viaSharedDevice": "qua thiết bị dùng chung {{name}}",
 		"assetLinked": "đã liên kết {{code}} · {{name}}",
-		"assetUnlinked": "đã hủy liên kết {{code}} · {{name}}"
+		"assetUnlinked": "đã hủy liên kết {{code}} · {{name}}",
+		"workOrder": {
+			"cancelled": "đã hủy lệnh sản xuất {{number}}",
+			"closed": "đã đóng lệnh sản xuất {{number}}",
+			"completed": "đã hoàn thành lệnh sản xuất {{number}}",
+			"created": "đã tạo lệnh sản xuất {{number}}",
+			"deleted": "đã xóa lệnh sản xuất {{number}}",
+			"draft": "đã chuyển lệnh sản xuất {{number}} về bản nháp",
+			"inProgress": "đã chuyển lệnh sản xuất {{number}} sang đang thực hiện",
+			"paused": "đã tạm dừng lệnh sản xuất {{number}}",
+			"released": "đã phát hành lệnh sản xuất {{number}}"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -6896,7 +6982,10 @@
 			"editEndBeforeStart": "Thời điểm kết thúc không thể trước thời điểm bắt đầu.",
 			"editSave": "Lưu",
 			"edited": "Đã cập nhật bản ghi thời gian",
-			"editError": "Không thể cập nhật bản ghi thời gian"
+			"editError": "Không thể cập nhật bản ghi thời gian",
+			"machine": "Máy",
+			"machineTime": "giờ máy",
+			"setup": "chuẩn bị"
 		},
 		"bulk": {
 			"selectedCount": "Đã chọn {{count}}",
@@ -10952,7 +11041,9 @@
 			"project": "Dự án",
 			"hours": "Giờ",
 			"formerMember": "Cựu thành viên",
-			"empty": "Không có thời gian nào được ghi nhận trong kỳ này"
+			"empty": "Không có thời gian nào được ghi nhận trong kỳ này",
+			"machine": "Giờ máy",
+			"machineNote": "Thời gian chạy của chính các trung tâm sản xuất. Không tính vào các số liệu khác."
 		}
 	},
 	"pages": {
@@ -24997,7 +25088,20 @@
 			"projectBoard": "Bảng dự án",
 			"offline": "Ngoại tuyến – đang hiển thị lần cập nhật gần nhất",
 			"updated": "Cập nhật {{time}}",
-			"slidePosition": "Trang trình chiếu {{current}}/{{total}}"
+			"slidePosition": "Trang trình chiếu {{current}}/{{total}}",
+			"queue": {
+				"down": "Dừng máy",
+				"due": "Đến hạn {{date}}",
+				"late": "Trễ từ {{date}}",
+				"maintained": "Đang bảo trì",
+				"next": "Tiếp theo",
+				"nothingNext": "Không có gì đang chờ.",
+				"nothingRuns": "Không có gì đang chạy.",
+				"now": "Hiện tại",
+				"pieces": "{{good}} trên {{target}} {{unit}}",
+				"since": "từ {{time}}",
+				"waits": "chờ công đoạn trước"
+			}
 		},
 		"editor": {
 			"newTitle": "Bảng hiển thị mới",
@@ -25010,7 +25114,7 @@
 			"themeLight": "Sáng",
 			"showClock": "Hiển thị đồng hồ",
 			"slides": "Các trang trình chiếu",
-			"slidesHint": "Mỗi trang là bảng dự án hoặc một chế độ xem dùng chung, hiển thị trong thời gian bạn đặt.",
+			"slidesHint": "Mỗi trang là bảng dự án, một chế độ xem dùng chung hoặc một trung tâm sản xuất, hiển thị trong thời gian bạn đặt.",
 			"slideShows": "Trang {{number}} hiển thị",
 			"dwell": "Số giây trên màn hình",
 			"projectBoard": "Bảng dự án",
@@ -25054,7 +25158,8 @@
 			},
 			"cancel": "Hủy",
 			"save": "Lưu",
-			"create": "Tạo bảng hiển thị"
+			"create": "Tạo bảng hiển thị",
+			"workCenter": "Trung tâm sản xuất: {{name}}"
 		},
 		"toast": {
 			"saved": "Đã lưu bảng hiển thị",
@@ -25329,8 +25434,15 @@
 				"attachmentUpload": "Ảnh hoặc tệp",
 				"inspectionStart": "Đã bắt đầu kiểm tra",
 				"inspectionAnswer": "Câu trả lời kiểm tra",
-				"inspectionComplete": "Đã ký xác nhận kiểm tra"
-			}
+				"inspectionComplete": "Đã ký xác nhận kiểm tra",
+				"floorEndShift": "Đã kết thúc ca",
+				"floorFinish": "Đã hoàn tất công đoạn",
+				"floorPause": "Đã tạm dừng công việc",
+				"floorReport": "Đã báo cáo sản phẩm",
+				"floorStart": "Đã bắt đầu công việc",
+				"floorStep": "Đã trả lời một bước"
+			},
+			"sendAnyway": "Vẫn gửi"
 		},
 		"taskChanges": {
 			"title": "Đang chờ trên thiết bị này"
@@ -25399,11 +25511,16 @@
 			"name": "Mặt hàng"
 		},
 		"lots": {
-			"description": "Truy xuất lô và số sê-ri từ khi nhận hàng đến khi giao hàng.",
-			"name": "Lô và số sê-ri"
+			"description": "Lô và số sê-ri, truy xuất được từ khi nhập kho đến khi xuất kho.",
+			"name": "Lô",
+			"preview": {
+				"capture": "Ghi số lô hoặc số sê-ri cho mỗi lần nhập, chuyển, kiểm kê và xuất hàng.",
+				"recall": "Giữ lại mọi thứ liên quan đến một lô lỗi và theo dõi trong một công việc.",
+				"trace": "Chỉ một cú nhấp để xem lô được làm từ gì và đã đi đâu."
+			}
 		},
 		"maintenance": {
-			"description": "Giữ máy móc hoạt động với lệnh công việc và bảo trì phòng ngừa.",
+			"description": "Giữ máy móc hoạt động với lệnh bảo trì và kế hoạch bảo trì định kỳ.",
 			"name": "Bảo trì",
 			"preview": {
 				"orders": "Tạo lệnh bảo trì khi có sự cố và theo dõi đến khi hoàn tất.",
@@ -25418,7 +25535,12 @@
 		},
 		"production": {
 			"description": "Lập kế hoạch và thực hiện lệnh sản xuất tại xưởng.",
-			"name": "Sản xuất"
+			"name": "Sản xuất",
+			"preview": {
+				"costs": "So sánh chi phí dự tính của một lệnh với chi phí thực tế.",
+				"floor": "Bắt đầu, báo cáo và hoàn tất công việc trên điện thoại hoặc máy tính bảng dùng chung.",
+				"orders": "Lập lệnh sản xuất từ phương pháp sản xuất của linh kiện và phát hành khi sẵn sàng."
+			}
 		},
 		"purchasing": {
 			"description": "Đặt hàng từ nhà cung cấp và nhận hàng khi về.",
@@ -26406,7 +26528,8 @@
 			"timeUnit": "Đơn vị thời gian mặc định",
 			"up": "Đang chạy",
 			"deleteDescription": "Chỉ có thể xóa trung tâm sản xuất chưa được lệnh hay kế hoạch nào sử dụng. Trung tâm đang dùng sẽ được giữ lại; hãy vô hiệu hóa nó thay vì xóa.",
-			"refRoutings_other": "{{count}} quy trình công nghệ"
+			"refRoutings_other": "{{count}} quy trình công nghệ",
+			"refWorkOrders_other": "{{count}} lệnh sản xuất"
 		},
 		"task": {
 			"loadError": "Không thể tải lệnh bảo trì.",
@@ -26981,7 +27104,12 @@
 				"rfq": "Yêu cầu báo giá",
 				"supplier_quote": "Báo giá của nhà cung cấp",
 				"inventory_count": "Kiểm kê kho",
-				"inventory_kanban": "Thẻ kanban"
+				"inventory_kanban": "Thẻ kanban",
+				"lot_batch": "Lô",
+				"lot_recall": "Thu hồi",
+				"lot_serial": "Số sê-ri",
+				"work_instruction": "Hướng dẫn công việc",
+				"work_order": "Lệnh sản xuất"
 			},
 			"suffix": "Hậu tố",
 			"title": "Đánh số",
@@ -27567,7 +27695,9 @@
 			"maintenance": "Bảo trì",
 			"quality": "Chất lượng",
 			"inventory": "Tồn kho",
-			"purchasing": "Mua hàng"
+			"purchasing": "Mua hàng",
+			"lots": "Lô",
+			"production": "Sản xuất"
 		},
 		"description": "Các từ dùng trong những mô-đun, giải thích bằng ngôn ngữ dễ hiểu.",
 		"empty": "Không có thuật ngữ nào khớp với “{{query}}”.",
@@ -27748,6 +27878,58 @@
 			"stockLocation": {
 				"definition": "Kệ, giá, ô hoặc khu vực chứa hàng bên trong một địa điểm.",
 				"term": "Vị trí kho"
+			},
+			"backflush": {
+				"definition": "Vật tư được tự động xuất khỏi kho khi nhập kho thành phẩm, thay vì xuất thủ công từ trước.",
+				"term": "Xuất vật tư tự động (backflush)"
+			},
+			"genealogy": {
+				"definition": "Lịch sử của một lô theo cả hai chiều: lô được làm từ gì và đã đi vào đâu.",
+				"term": "Truy xuất"
+			},
+			"lot": {
+				"definition": "Một lượng của cùng một mặt hàng được sản xuất hoặc nhận cùng lúc và dùng chung một số.",
+				"term": "Lô"
+			},
+			"lotHold": {
+				"definition": "Lô bị giữ lại vẫn nằm trong kho nhưng không thể dùng hoặc xuất đi cho đến khi có người giải tỏa.",
+				"term": "Giữ lại"
+			},
+			"operation": {
+				"definition": "Một bước để làm ra linh kiện, thực hiện tại một trung tâm sản xuất, chẳng hạn cắt hoặc lắp ráp.",
+				"term": "Công đoạn"
+			},
+			"productionRecord": {
+				"definition": "Hồ sơ cố định cho biết ai đã thực hiện lệnh, dùng những lô nào và đã kiểm tra những gì. Sẽ có người xem xét và xác nhận hồ sơ.",
+				"term": "Hồ sơ sản xuất"
+			},
+			"recall": {
+				"definition": "Tìm và giữ lại mọi thứ có dùng một lô lỗi, đồng thời báo cho những khách hàng đã nhận.",
+				"term": "Thu hồi"
+			},
+			"routing": {
+				"definition": "Danh sách các công đoạn mà một linh kiện đi qua, theo thứ tự.",
+				"term": "Quy trình công nghệ"
+			},
+			"scrapAllowance": {
+				"definition": "Số sản phẩm làm thêm vì dự kiến sẽ có một phần bị hỏng.",
+				"term": "Phần bù phế phẩm"
+			},
+			"serialNumber": {
+				"definition": "Số dành cho đúng một chiếc. Không có hai chiếc nào của cùng mặt hàng dùng chung một số.",
+				"term": "Số sê-ri"
+			},
+			"shelfLife": {
+				"definition": "Khoảng thời gian có thể dùng một mặt hàng kể từ khi sản xuất hoặc nhận về.",
+				"term": "Thời hạn sử dụng"
+			},
+			"workInProgress": {
+				"definition": "Chi phí vật tư và công việc đã đưa vào các lệnh chưa hoàn thành.",
+				"term": "Sản xuất dở dang"
+			},
+			"workOrder": {
+				"definition": "Lệnh làm ra một số lượng của một mặt hàng trước một ngày nhất định.",
+				"term": "Lệnh sản xuất"
 			}
 		},
 		"title": "Bảng thuật ngữ"
@@ -27787,7 +27969,10 @@
 			"unit": "Đơn vị",
 			"version": "v{{version}}",
 			"outdated": "Bản sửa đổi cũ",
-			"outdatedHint": "Bản sửa đổi hiện hành của mặt hàng này là một bản khác."
+			"outdatedHint": "Bản sửa đổi hiện hành của mặt hàng này là một bản khác.",
+			"backflush": "Tự động xuất khỏi kho",
+			"backflushBadge": "Tự động xuất",
+			"backflushHint": "Lệnh sản xuất tự xuất linh kiện này khỏi kho khi nhập kho thành phẩm. Khi tắt, mọi người xuất thủ công, như vẫn luôn làm với lô và số sê-ri."
 		},
 		"changeStage": {
 			"approved": "Đã phê duyệt",
@@ -27862,7 +28047,9 @@
 			"runInvalid": "Nhập thời gian chạy dưới dạng số, chẳng hạn 2.5.",
 			"runResult": "{{minutes}} phút mỗi đơn vị",
 			"runTime": "Thời gian chạy mỗi đơn vị",
-			"runTimeUnit": "Cách nhập thời gian chạy"
+			"runTimeUnit": "Cách nhập thời gian chạy",
+			"workInstruction": "Hướng dẫn công việc",
+			"workInstructionRequired": "Phải hoàn tất hướng dẫn trước khi hoàn tất công đoạn"
 		},
 		"operationType": {
 			"assembly": "Lắp ráp",
@@ -27889,7 +28076,7 @@
 			"search": "Tìm theo mã số hoặc tên"
 		},
 		"rollup": {
-			"assumedHint": "Linh kiện mua ngoài và lấy từ kho chưa có chi phí riêng. Hãy nhập chi phí bạn dự kiến cho từng linh kiện; để trống thì sẽ được báo là thiếu.",
+			"assumedHint": "Ước tính này không lấy chi phí của linh kiện mua ngoài và linh kiện lấy từ kho. Hãy nhập chi phí bạn dự kiến cho từng linh kiện; để trống thì sẽ được báo là thiếu.",
 			"assumedTitle": "Chi phí đơn vị giả định ({{currency}})",
 			"breakdown": "Chi phí theo thành phần",
 			"costInvalid": "Nhập từng chi phí dưới dạng số tiền, ví dụ 12.50.",
@@ -28413,6 +28600,14 @@
 			"purchasing": {
 				"description": "Lưu nhà cung cấp và giá của họ tại đây, gửi đơn mua hàng và ghi nhận hàng đến theo từng đơn.",
 				"title": "Chào mừng đến với Mua hàng"
+			},
+			"lots": {
+				"description": "Đánh số cho từng lô và từng chiếc, rồi xem mỗi số đến từ đâu và đã đi đâu.",
+				"title": "Chào mừng đến với Lô"
+			},
+			"production": {
+				"description": "Tạo lệnh sản xuất cho các linh kiện bạn làm, báo cáo công việc từ xưởng và nhập kho những gì đã hoàn tất.",
+				"title": "Chào mừng đến với Sản xuất"
 			}
 		},
 		"progress": "Đã xong {{done}} / {{total}}"
@@ -28736,6 +28931,15 @@
 				"firstOrder": "Tạo đơn mua hàng",
 				"supplier": "Thêm nhà cung cấp",
 				"supplierItem": "Thêm mặt hàng mà nhà cung cấp bán"
+			},
+			"lots": {
+				"firstLot": "Nhập hoặc tạo lô đầu tiên",
+				"trackedItem": "Theo dõi một mặt hàng theo lô hoặc số sê-ri"
+			},
+			"production": {
+				"firstOrder": "Tạo một lệnh sản xuất",
+				"firstReport": "Báo cáo công việc ở một công đoạn",
+				"project": "Chọn dự án cho lệnh sản xuất"
 			}
 		}
 	},
@@ -28910,7 +29114,7 @@
 			"no-priority": "Không ưu tiên",
 			"urgent": "Khẩn cấp"
 		},
-		"subtitle": "Các quy tắc phản ứng với hồ sơ ứng dụng trên toàn không gian làm việc: NCR, lần kiểm tra, lệnh bảo trì, mặt hàng và yêu cầu thay đổi. Quy tắc của dự án vẫn nằm trong cài đặt quy trình làm việc của từng dự án.",
+		"subtitle": "Các quy tắc phản ứng với hồ sơ ứng dụng trên toàn không gian làm việc: NCR, lần kiểm tra, lệnh bảo trì, lệnh sản xuất, lô, mặt hàng và yêu cầu thay đổi. Quy tắc của dự án vẫn nằm trong cài đặt quy trình làm việc của từng dự án.",
 		"summary_other": "Khi {{trigger}} · {{count}} hành động",
 		"title": "Tự động hóa",
 		"toast": {
@@ -28992,7 +29196,15 @@
 				"replace": "Thay bằng: {{total}}",
 				"save": "Lưu kết quả",
 				"saveQuantity": "Lưu {{quantity}}",
-				"title": "Nhập kết quả"
+				"title": "Nhập kết quả",
+				"addNew": "Thêm như số mới",
+				"changeNumber": "Đổi số",
+				"expiresOn": "Ngày hết hạn trên nhãn, nếu có",
+				"notThere": "Không có ở đây",
+				"serial": "Số sê-ri",
+				"there": "Có ở đây",
+				"unknownBatch": "Mặt hàng này không có lô {{number}}. Hãy kiểm tra số trên nhãn. Nếu đúng, hãy thêm thành lô mới.",
+				"unknownSerial": "Mặt hàng này không có số sê-ri {{number}}. Hãy kiểm tra số trên nhãn. Nếu đúng, hãy thêm thành số mới."
 			},
 			"export": "Xuất ra CSV",
 			"filterSite": "Lọc theo địa điểm",
@@ -29199,7 +29411,9 @@
 				"sent": "{{number}} đã được gửi phê duyệt",
 				"set": "Đặt thành",
 				"submit": "Điều chỉnh",
-				"title": "Điều chỉnh tồn kho"
+				"title": "Điều chỉnh tồn kho",
+				"whichBatch": "Lô",
+				"whichSerial": "Số sê-ri"
 			},
 			"approvalBanner": "Đang chờ phê duyệt. Tồn kho thay đổi sau khi được phê duyệt và ghi sổ.",
 			"approvalPolicy": {
@@ -29236,7 +29450,8 @@
 				"quantity": "Số lượng đúng",
 				"sourceDescription": "{{line}}. Dòng này thuộc một đơn hàng nên số lượng chỉ có thể giảm.",
 				"submit": "Sửa",
-				"title": "Sửa số lượng"
+				"title": "Sửa số lượng",
+				"perLot": "Số lượng đúng của từng số"
 			},
 			"createdBy": "{{name}} tạo ngày {{date}}",
 			"deleteDescription": "Bản nháp và các dòng của nó sẽ bị xóa. Tồn kho không thay đổi.",
@@ -29252,7 +29467,12 @@
 				"move_out": "Chuyển đi",
 				"receipt": "Nhập kho",
 				"scrap": "Loại bỏ phế phẩm",
-				"shipment": "Xuất kho"
+				"shipment": "Xuất kho",
+				"issue": "Xuất vật tư",
+				"issue_return": "Trả lại từ sản xuất",
+				"lot_in": "Đổi lô, vào",
+				"lot_out": "Đổi lô, ra",
+				"output": "Nhập thành phẩm"
 			},
 			"fileLibrary": "Phiếu kho",
 			"filterKind": "Loại",
@@ -29331,7 +29551,8 @@
 				"adjustment": "Điều chỉnh",
 				"receipt": "Nhập kho",
 				"shipment": "Xuất kho",
-				"transfer": "Chuyển kho"
+				"transfer": "Chuyển kho",
+				"issue": "Xuất vật tư"
 			},
 			"kindAll": "Mọi loại",
 			"kindHint": {
@@ -29369,7 +29590,12 @@
 				"unit": "Đơn vị",
 				"usualBin": "Vị trí thường dùng",
 				"was": "trước là {{quantity}}",
-				"why": "Vì sao"
+				"why": "Vì sao",
+				"batchesMissing": "Chọn lô",
+				"fewerLots": "Hiển thị ít hơn",
+				"moreLots_other": "Thêm {{count}}",
+				"nextNumber": "Số tiếp theo",
+				"serialsMissing": "Chọn số sê-ri"
 			},
 			"lines": {
 				"empty": "Phiếu này không có dòng nào.",
@@ -29397,7 +29623,8 @@
 				"adjustment": "Phiếu điều chỉnh tồn kho",
 				"receipt": "Phiếu nhập kho",
 				"shipment": "Phiếu xuất kho",
-				"transfer": "Phiếu chuyển kho"
+				"transfer": "Phiếu chuyển kho",
+				"issue": "Phiếu xuất vật tư"
 			},
 			"pdf": {
 				"carrier": "Đơn vị vận chuyển",
@@ -29429,7 +29656,15 @@
 				"to": "Bên nhận",
 				"tracking": "Mã vận đơn",
 				"unit": "Đơn vị",
-				"voided": "Đã hủy bỏ"
+				"voided": "Đã hủy bỏ",
+				"direction": "Xuất hoặc trả lại",
+				"downloadIssueSlip": "Tải phiếu xuất vật tư (PDF)",
+				"issued": "Đã xuất",
+				"issuedAt": "Địa điểm",
+				"issuedBy": "Người xuất",
+				"issueSlip": "Phiếu xuất vật tư",
+				"returned": "Đã trả lại",
+				"workOrder": "Lệnh sản xuất"
 			},
 			"pick": {
 				"partHint": "Nhập số nhỏ hơn để chuyển một phần. Phần còn lại vẫn để mở.",
@@ -29457,7 +29692,7 @@
 				"inspectionBinMissing": "Một số mặt hàng được kiểm tra khi hàng đến, nhưng địa điểm này chưa có vị trí kiểm tra. Quản trị viên có thể đặt trong cài đặt Tồn kho.",
 				"inspectionHold": "{{item}} tại {{bin}}: {{held}} đang chờ kiểm tra và không thể xuất đi.",
 				"inspectionHoldHidden": "{{item}}: một phần hàng ở đó đang chờ kiểm tra và không thể xuất đi.",
-				"itemNeedsLots": "{{item}} được theo dõi theo lô hoặc số sê-ri, phiếu kho chưa hỗ trợ cách theo dõi này.",
+				"itemNeedsLots": "{{item}} được theo dõi theo lô hoặc số sê-ri. Hãy bật mô-đun Lô để chuyển mặt hàng này.",
 				"itemNotStocked": "{{item}} không được quản lý tồn kho. Hãy đổi cách theo dõi của mặt hàng trước.",
 				"leavesHold": "{{item}}: hàng ở {{bin}} không khả dụng. Việc chuyển này sẽ làm hàng trở thành khả dụng.",
 				"negativeStock": "{{item}}: tồn thực tế {{onHand}}, cần {{needed}}.",
@@ -29476,7 +29711,23 @@
 				"siteArchived": "{{site}} đã được lưu trữ và không nhận thêm hàng.",
 				"sourceLineIncrease": "Dòng này thuộc một đơn hàng. Hãy nhận hoặc xuất phần còn lại tại đơn đó.",
 				"storageRule": "{{item}} cần vị trí thuộc loại {{types}} (quy tắc “{{rule}}”).",
-				"storageRuleBin": "{{item}} cần vị trí thuộc loại {{types}}, nhưng {{bin}} không thuộc loại này (quy tắc “{{rule}}”)."
+				"storageRuleBin": "{{item}} cần vị trí thuộc loại {{types}}, nhưng {{bin}} không thuộc loại này (quy tắc “{{rule}}”).",
+				"batchMissing": "{{item}}: hãy chọn lô.",
+				"lotExpired": "{{item}} đã hết hạn ngày {{date}}.",
+				"lotExpiredNeedsReason": "{{item}} đã hết hạn ngày {{date}}. Hãy nêu lý do nếu vẫn muốn dùng.",
+				"lotExpiresBeforeMade": "{{item}} có ngày hết hạn trước ngày sản xuất.",
+				"lotExpiryDiffers": "{{item}} đã có sẵn và hết hạn ngày {{date}}. Ngày đó được giữ nguyên.",
+				"lotExpiryMissing": "{{item}}: hãy nhập ngày hết hạn.",
+				"lotExpiryNone": "{{item}} đã có sẵn và không có ngày hết hạn. Điều này được giữ nguyên.",
+				"lotOf": "{{item}}, {{lot}}",
+				"lotOnHold": "{{item}} đang bị giữ lại.",
+				"lotPropertyInvalid": "{{item}}: hãy kiểm tra “{{property}}”.",
+				"lotPropertyMissing": "{{item}}: hãy nhập “{{property}}”.",
+				"lotRejected": "{{item}} đã bị từ chối.",
+				"lotsDoNotAddUp": "{{item}}: tổng các lô là {{total}}, trong khi dòng ghi {{quantity}}.",
+				"serialInStock": "{{item}} đã có trong kho.",
+				"serialMissing": "{{item}}: hãy chọn số sê-ri.",
+				"serialNotOne": "{{item}}: mỗi số sê-ri là một chiếc."
 			},
 			"purpose": {
 				"customer": "Cho khách hàng",
@@ -29557,8 +29808,11 @@
 				"leavesHold": "Hàng đã rời khỏi một vị trí không khả dụng.",
 				"negativeStock": "Tồn kho xuống dưới không.",
 				"overShipment": "Nhiều hơn số đã đặt.",
-				"storageRule": "Vị trí không phù hợp với một quy tắc lưu kho."
-			}
+				"storageRule": "Vị trí không phù hợp với một quy tắc lưu kho.",
+				"lotExpired": "Đã dùng hàng hết hạn",
+				"lotExpiryDiffers": "Lô có ngày hết hạn khác"
+			},
+			"sourceWorkOrder": "Lệnh sản xuất"
 		},
 		"kanban": {
 			"alreadyAsked": "Đã có yêu cầu bổ sung hàng đang được xử lý",
@@ -29747,7 +30001,10 @@
 				"move": "Chuyển hàng",
 				"receipt": "Nhập kho",
 				"scrap": "Phế phẩm",
-				"shipment": "Xuất kho"
+				"shipment": "Xuất kho",
+				"issue": "Xuất cho sản xuất",
+				"lot": "Tách hoặc gộp",
+				"output": "Nhập thành phẩm"
 			},
 			"reversal": "Đã đảo lại",
 			"reversed": "Sau đó bị đảo lại",
@@ -29761,7 +30018,12 @@
 				"move_out": "Chuyển đi",
 				"receipt": "Nhập kho",
 				"scrap": "Loại bỏ phế phẩm",
-				"shipment": "Xuất kho"
+				"shipment": "Xuất kho",
+				"issue": "Xuất cho sản xuất",
+				"issue_return": "Trả lại từ sản xuất",
+				"lot_in": "Đến từ lô khác",
+				"lot_out": "Chuyển sang lô khác",
+				"output": "Nhập thành phẩm"
 			}
 		},
 		"noAccess": {
@@ -29877,7 +30139,10 @@
 				"submit": "Chuyển",
 				"submitQuantity": "Chuyển {{quantity}}",
 				"to": "Đến",
-				"toNoBin": "Đặt tại địa điểm, không xếp vào vị trí nào"
+				"toNoBin": "Đặt tại địa điểm, không xếp vào vị trí nào",
+				"clearLots": "Chọn số khác",
+				"moreSerials": "Quét số sê-ri tiếp theo để chuyển cùng.",
+				"notThere": "{{number}} không có ở {{place}}. Hãy chuyển riêng."
 			},
 			"pad": {
 				"back": "Xóa chữ số cuối",
@@ -29994,7 +30259,8 @@
 				"run_other": "Nhập {{count}} dòng",
 				"template": "Lưu tệp mẫu",
 				"title": "Nhập tồn đầu kỳ",
-				"tooLarge": "Tệp này lớn hơn 2 MB. Hãy chia thành các tệp nhỏ hơn."
+				"tooLarge": "Tệp này lớn hơn 2 MB. Hãy chia thành các tệp nhỏ hơn.",
+				"lotColumns": "Với lô và số sê-ri, thêm cả: lot, và expires_on theo dạng YYYY-MM-DD."
 			},
 			"item": {
 				"allMovements": "Mọi biến động",
@@ -30004,7 +30270,7 @@
 				"movements": "Biến động gần nhất",
 				"noBin": "Không có vị trí",
 				"noStockHere": "Không có hàng tại địa điểm này.",
-				"notStocked": "Mặt hàng này không được quản lý tồn kho. Hãy đặt cách theo dõi thành “Chỉ số lượng” để quản lý tồn kho.",
+				"notStocked": "Mặt hàng này không được quản lý tồn kho. Hãy thay đổi cách theo dõi để quản lý tồn kho.",
 				"planOther": "Lập kế hoạch tại địa điểm khác",
 				"title": "Tồn kho"
 			},
@@ -30102,21 +30368,23 @@
 			"updated": "đã thay đổi chi phí"
 		},
 		"invalid": "Nhập chi phí dưới dạng số, từ không trở lên, tối đa 6 chữ số thập phân.",
-		"lock": "Giữ chi phí này khi mặt hàng được mua với giá khác",
+		"lock": "Giữ chi phí này khi mặt hàng được mua hoặc sản xuất với chi phí khác",
 		"locked": "Đã khóa",
-		"lockedHint": "Việc mua hàng không làm thay đổi chi phí này.",
+		"lockedHint": "Việc mua hoặc sản xuất không làm thay đổi chi phí này.",
 		"manual": "Do {{name}} đặt",
 		"manualUnknown": "Nhập tay",
-		"none": "Chưa có chi phí. Chi phí sẽ được điền từ lần mua đầu tiên, hoặc bạn đặt tại đây.",
-		"noneReadOnly": "Chưa có chi phí. Chi phí sẽ được điền từ lần mua đầu tiên.",
+		"none": "Chưa có chi phí. Chi phí sẽ được điền khi mặt hàng được mua hoặc sản xuất, hoặc bạn đặt tại đây.",
+		"noneReadOnly": "Chưa có chi phí. Chi phí sẽ được điền khi mặt hàng được mua hoặc sản xuất.",
 		"perUnit": "cho mỗi {{unit}}",
 		"save": "Lưu",
 		"saved": "Đã lưu chi phí",
 		"set": "Đặt chi phí",
 		"title": "Chi phí mặt hàng",
 		"unitCost": "Chi phí",
-		"unlockedHint": "Lần mua tiếp theo sẽ thay đổi chi phí này.",
-		"updated": "Cập nhật ngày {{date}}"
+		"unlockedHint": "Chi phí thay đổi khi mặt hàng được mua hoặc sản xuất.",
+		"updated": "Cập nhật ngày {{date}}",
+		"fromAnyProduction": "Từ một lệnh sản xuất",
+		"fromProduction": "Từ lệnh sản xuất {{order}}"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30342,7 +30610,10 @@
 				"sendFailed": "đã thử gửi đơn hàng, nhưng email không gửi đi được",
 				"sent": "đã gửi bản sửa đổi {{revision}} đến {{to}}",
 				"takenBack_other": "đã hoàn lại {{count}} dòng đã nhận",
-				"why": "{{said}} ({{reason}})"
+				"why": "{{said}} ({{reason}})",
+				"quoteChanged": "đã gỡ liên kết đến báo giá {{quote}}: không thể đặt hàng theo báo giá này nữa",
+				"quoteGone": "đã gỡ liên kết đến báo giá của nhà cung cấp: báo giá đã bị xóa",
+				"quoteOrderedElsewhere": "đã gỡ liên kết đến báo giá {{quote}}: báo giá này sau đó đã được đặt hàng bằng {{order}}"
 			},
 			"late": "Trễ từ {{date}}",
 			"lineForm": {
@@ -31234,7 +31505,8 @@
 				"itemUpdated": "đã thay đổi cách mua mặt hàng {{item}}",
 				"pricesChanged": "đã thay đổi giá của {{item}}",
 				"warnApprovalLost": "Thay đổi này đã làm mất phê duyệt.",
-				"warnSimilar": "Có một nhà cung cấp khác trông giống hệt."
+				"warnSimilar": "Có một nhà cung cấp khác trông giống hệt.",
+				"itemsImported": "đã nhập mặt hàng từ tệp: thêm {{added}}, thay đổi {{updated}}"
 			},
 			"import": {
 				"action": "Nhập nhà cung cấp",
@@ -31305,7 +31577,25 @@
 				"searchItem": "Tìm theo mã số hoặc tên",
 				"stillSold": "Nhà cung cấp này vẫn bán",
 				"supplier": "Nhà cung cấp",
-				"title": "Mặt hàng và giá"
+				"title": "Mặt hàng và giá",
+				"import": {
+					"action": "Nhập",
+					"changedPrices_other": "{{count}} giá đã thay đổi",
+					"columnsHint": "Chỉ cần cột “item_number”. Hãy xuất danh sách mặt hàng để có tệp với đủ mọi cột.",
+					"description": "Những gì {{supplier}} bán cho bạn, mỗi mức giá một dòng. Hãy kiểm tra tệp trước. Chưa có gì được lưu cho đến khi bạn nhập, và khi đó hoặc tất cả các dòng được lưu, hoặc không dòng nào.",
+					"differs_other": "{{count}} mặt hàng khác với tệp và được giữ nguyên",
+					"existing": "Mặt hàng đã có trong danh sách",
+					"keptPrices_other": "{{count}} giá đã lưu không có trong tệp. Các giá này được giữ lại.",
+					"newPrices_other": "{{count}} giá mới",
+					"run_other": "Nhập {{count}} mặt hàng",
+					"skipHint": "Chỉ thêm mặt hàng mới. Bước kiểm tra liệt kê những chỗ khác với tệp.",
+					"summary": "Mặt hàng: {{create}} mới, {{update}} cần cập nhật, {{skip}} giữ nguyên",
+					"title": "Nhập mặt hàng và giá",
+					"tooLarge": "Tệp lớn hơn 5 MB. Hãy chia nhỏ rồi nhập từng phần.",
+					"unitSize": "Cỡ của đơn vị bán",
+					"updateHint": "Chi tiết và giá trong tệp sẽ thay thế những gì đã lưu. Ô trống không làm thay đổi gì, và các giá đã lưu không có trong tệp vẫn được giữ.",
+					"willChange_other": "{{count}} mặt hàng sẽ thay đổi"
+				}
 			},
 			"list": {
 				"anyApproval": "Đã hoặc chưa phê duyệt",
@@ -31410,5 +31700,1901 @@
 			"suppliers": "Nhà cung cấp"
 		},
 		"title": "Mua hàng"
+	},
+	"lots": {
+		"fields": {
+			"add": "Thêm",
+			"addBatch": "Thêm một lô",
+			"addNumbers": "Số sê-ri cần thêm",
+			"addSerial": "Thêm một số sê-ri",
+			"anotherBatch": "Chia thêm sang lô khác",
+			"automatic_other": "{{count}} chiếc sẽ nhận các số tiếp theo.",
+			"batch": "Lô",
+			"batches": "Lô",
+			"choose": "Chọn",
+			"empty": "Không có hàng tồn ở đây",
+			"expired": "Hết hạn từ {{date}}",
+			"expires": "Hết hạn {{date}}",
+			"expiresOn": "Ngày hết hạn",
+			"known": "Lô này đã có sẵn. Hàng sẽ được cộng vào lô đó.",
+			"left": "Còn {{quantity}}",
+			"loadError": "Không thể tải các lô hoặc số sê-ri.",
+			"madeOn": "Ngày sản xuất",
+			"missing": "Còn phải chọn {{quantity}}",
+			"moreDetails": "Thêm chi tiết",
+			"nextNumber": "Số tiếp theo",
+			"no": "Không",
+			"noMatch": "Không có số nào khớp",
+			"number": "Số lô",
+			"optional": "{{label}} (không bắt buộc)",
+			"overrideReason": "Lý do dùng hàng hết hạn",
+			"pickBatch": "Chọn một lô",
+			"pickSerial": "Chọn một số sê-ri",
+			"quantityOf": "Số lượng của {{number}}",
+			"remove": "Gỡ {{number}}",
+			"removeEmpty": "Gỡ lô này",
+			"search": "Tìm theo số",
+			"serialPlaceholder": "Nhập, dán hoặc quét",
+			"serials": "Số sê-ri",
+			"suggest": "Hết hạn trước tiên",
+			"supplierLot": "Số lô của nhà cung cấp",
+			"tooMany": "Thừa {{quantity}}",
+			"yes": "Có"
+		},
+		"item": {
+			"asWorkspace": "Như thiết lập chung: {{value}}",
+			"historyChanged": "đã thay đổi quy tắc cho lô và số sê-ri",
+			"inStock": "Lô trong kho",
+			"inStockSerial": "Số sê-ri trong kho",
+			"nearExpiryHint_other": "Để trống: {{count}} ngày, như thiết lập chung.",
+			"numberFormat": "Định dạng số",
+			"ownNumbers": "Số lô riêng cho mặt hàng này",
+			"ownSerialNumbers": "Số sê-ri riêng cho mặt hàng này",
+			"property": {
+				"add": "Thêm thuộc tính",
+				"edit": "Chỉnh sửa thuộc tính",
+				"editNamed": "Chỉnh sửa {{property}}",
+				"hint": "Ví dụ số mẻ luyện hoặc cấp vật liệu. Được hỏi khi nhập kho.",
+				"name": "Tên",
+				"namePlaceholder": "Số mẻ luyện",
+				"none": "Không ghi gì thêm",
+				"options": "Các lựa chọn, mỗi dòng một lựa chọn",
+				"removeNamed": "Gỡ {{property}}",
+				"required": "Bắt buộc",
+				"requiredLabel": "Bắt buộc khi nhập kho",
+				"title": "Thông tin ghi trên mỗi lô",
+				"titleSerial": "Thông tin ghi trên mỗi số sê-ri",
+				"type": "Loại câu trả lời",
+				"typeFixed": "{{property}} đã có giá trị nên không thể đổi loại. Hãy thêm một thuộc tính mới.",
+				"types": {
+					"boolean": "Có hoặc không",
+					"date": "Ngày",
+					"number": "Số",
+					"select": "Lựa chọn",
+					"text": "Văn bản"
+				},
+				"used_other": "{{count}} lô có giá trị cho {{property}}. Giá trị đó sẽ không còn hiển thị."
+			},
+			"rules": "Quy tắc cho lô mới",
+			"rulesSerial": "Quy tắc cho số sê-ri mới",
+			"shelfLife": {
+				"days": "Số ngày dùng được",
+				"fixed": "Số ngày cố định",
+				"hint": "Cách xác định ngày hết hạn của hàng mới.",
+				"label": "Thời hạn sử dụng",
+				"none": "Không hết hạn",
+				"onReceipt": "Nhập tay khi hàng về"
+			},
+			"showAll": "Hiển thị tất cả"
+		},
+		"list": {
+			"anyItem": "Mọi mặt hàng",
+			"anyStatus": "Mọi trạng thái",
+			"audit": {
+				"category": "Lô",
+				"statusChanged": "Đã thay đổi trạng thái của một lô"
+			},
+			"clear": "Xóa bộ lọc",
+			"emptyDescription": "Đặt một mặt hàng theo dõi theo lô hoặc số sê-ri. Các lô của mặt hàng sẽ hiển thị ở đây khi nhập kho.",
+			"emptyTitle": "Chưa có lô nào",
+			"expiredOn": "Hết hạn sau {{date}}",
+			"expiresOn": "Dùng được đến {{date}}",
+			"item": "Mặt hàng",
+			"kind": {
+				"batch": "Lô",
+				"serial": "Số sê-ri"
+			},
+			"labels_other": "In {{count}} nhãn",
+			"lookInAll": "Tìm trong tất cả lô",
+			"more": "Hiển thị thêm",
+			"noMatchDescription": "Hãy thử số khác hoặc bớt bộ lọc.",
+			"noMatchInView": "Không có lô nào khớp ở đây. Có thể lô đã dùng hết.",
+			"noMatchTitle": "Không tìm thấy lô nào",
+			"notice": {
+				"content_other": "Lô đầu tiên là {{lotNumber}}. Ngày cuối còn dùng được là {{day}}.",
+				"openLot": "Mở lô",
+				"openLots": "Hiển thị các lô này",
+				"title_other": "{{count}} lô sắp hết hạn",
+				"verb": "Có lô sắp hết hạn"
+			},
+			"rules": {
+				"expiring": "một lô trong kho sắp hết hạn",
+				"held": "một lô bị giữ lại",
+				"recallOpened": "một đợt thu hồi được mở",
+				"rejected": "một lô bị từ chối"
+			},
+			"search": "Tìm lô",
+			"status": {
+				"available": "Khả dụng",
+				"on_hold": "Đang giữ lại",
+				"rejected": "Bị từ chối"
+			},
+			"statusLabel": "Trạng thái",
+			"supplierLot": "Lô của nhà cung cấp {{number}}",
+			"view": {
+				"all": "Tất cả lô",
+				"expired": "Đã hết hạn",
+				"expiring": "Sắp hết hạn",
+				"in_stock": "Trong kho",
+				"label": "Hiển thị",
+				"used_up": "Đã dùng hết"
+			},
+			"webhookFamily": {
+				"description": "Lô mới, việc giữ lại, lô sắp hết hạn và thu hồi",
+				"label": "Lô"
+			}
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không thể xem lô và số sê-ri. Hãy nhờ quản trị viên không gian làm việc cấp quyền truy cập.",
+			"title": "Không có quyền truy cập Lô"
+		},
+		"page": {
+			"accept": {
+				"description": "Lô có thể được dùng lại, trừ khi còn bị giữ lại vì lý do khác.",
+				"submit": "Chấp nhận",
+				"title": "Chấp nhận lại {{number}}?"
+			},
+			"actions": {
+				"accept": "Chấp nhận lại",
+				"edit": "Chỉnh sửa",
+				"hold": "Giữ lại",
+				"holdToo": "Thêm một lần giữ lại",
+				"label": "In nhãn",
+				"merge": "Gộp lô khác vào",
+				"recall": "Mở đợt thu hồi",
+				"reject": "Từ chối",
+				"release": "Giải tỏa",
+				"split": "Tách một phần"
+			},
+			"back": "Quay lại danh sách lô",
+			"details": "Chi tiết",
+			"edit": {
+				"expiryReason": "Vì sao đổi ngày?",
+				"expiryReasonHint": "Được lưu trong lịch sử của lô.",
+				"noValue": "Không có giá trị",
+				"submit": "Lưu",
+				"title": "Chỉnh sửa lô {{number}}"
+			},
+			"fields": {
+				"cameFrom": "Nguồn gốc",
+				"created": "Ngày tạo",
+				"expiresOn": "Dùng được đến",
+				"item": "Mặt hàng",
+				"manufacturedOn": "Ngày sản xuất",
+				"notes": "Ghi chú",
+				"number": "Số lô",
+				"recalls": "Thu hồi",
+				"supplierLot": "Lô của nhà cung cấp",
+				"supplierName": "Nhà cung cấp"
+			},
+			"history": {
+				"accepted": "đã chấp nhận lại lô",
+				"expiryChanged": "đã thay đổi ngày hết hạn",
+				"held": "đã giữ lại lô",
+				"heldBy": "đã giữ lại lô: {{source}}",
+				"merged": "đã gộp {{lots}} vào",
+				"mergedInto": "đã gộp {{quantity}} vào {{lot}}",
+				"rejected": "đã từ chối lô",
+				"released": "đã giải tỏa một lần giữ lại",
+				"releasedBy": "đã giải tỏa việc giữ lại: {{source}}",
+				"split": "đã tách {{quantity}} thành {{lot}}",
+				"splitFrom": "đã tách {{quantity}} từ {{lot}} sang lô này",
+				"why": "{{said}} ({{reason}})",
+				"splitNoQuantity": "đã tách một phần lô này thành {{lot}}",
+				"splitFromNoQuantity": "đã tách lô này từ {{lot}}",
+				"mergedIntoNoQuantity": "đã gộp lô này vào {{lot}}"
+			},
+			"hold": {
+				"description": "Lô vẫn nằm trong kho, nhưng không ai có thể dùng hoặc xuất đi cho đến khi được giải tỏa.",
+				"submit": "Giữ lại",
+				"title": "Giữ lại {{number}}?"
+			},
+			"holds": {
+				"inspectionDecides": "Kết quả kiểm tra sẽ quyết định",
+				"sources": {
+					"inspection": "Kiểm tra",
+					"manual": "Giữ lại thủ công",
+					"quality": "NCR",
+					"recall": "Thu hồi"
+				},
+				"title": "Đang giữ lại",
+				"untilDecided": "Lô này bị giữ lại cho đến khi có quyết định xử lý vật tư."
+			},
+			"merge": {
+				"description": "Hàng của các lô bạn chọn sẽ chuyển vào lô này. Lịch sử của chúng vẫn được giữ.",
+				"detailsDiffer": "Các lô có chi tiết khác nhau. Chỉ giữ lại những gì tất cả đều giống nhau.",
+				"earliestExpiry": "Các lô hết hạn vào những ngày khác nhau. {{lot}} nhận ngày sớm nhất, {{date}}.",
+				"none": "Không có lô nào khác của mặt hàng này có thể gộp vào.",
+				"submit_other": "Gộp {{count}} lô",
+				"submitNone": "Gộp",
+				"title": "Gộp vào {{number}}"
+			},
+			"movementsEmpty": "Lô này chưa có biến động nào.",
+			"no": "Không",
+			"notFoundDescription": "Lô có thể không còn tồn tại, hoặc bạn không thể xem.",
+			"notFoundTitle": "Không tìm thấy lô",
+			"reason": "Lý do",
+			"reject": {
+				"description": "Không ai có thể dùng hoặc xuất đi. Lô vẫn nằm trong kho cho đến khi bạn loại bỏ hoặc trả lại nhà cung cấp.",
+				"submit": "Từ chối",
+				"title": "Từ chối {{number}}?"
+			},
+			"release": {
+				"description": "Lô có thể được dùng và xuất đi trở lại.",
+				"descriptionOthers": "Lô vẫn chưa dùng được vì còn bị giữ lại vì lý do khác.",
+				"note": "Ghi chú (không bắt buộc)",
+				"submit": "Giải tỏa",
+				"title": "Giải tỏa {{number}}?"
+			},
+			"split": {
+				"description": "Phần được tách có số riêng. Cả hai giữ nguyên các ngày và chi tiết.",
+				"number": "Số lô mới (không bắt buộc)",
+				"numberHint": "Để trống để lấy số tiếp theo.",
+				"place": "Nơi để hàng",
+				"quantity": "Số lượng cần tách",
+				"submit": "Tách",
+				"there": "Ở đó có {{quantity}}",
+				"title": "Tách {{number}}"
+			},
+			"stock": {
+				"none": "Không còn trong kho.",
+				"notForUse": "Hàng ở đây không được dùng",
+				"ofWhich": "{{onHand}}, trong đó {{available}} dùng được",
+				"scrap": "Loại bỏ hoặc điều chỉnh",
+				"scrapHere": "Loại bỏ hoặc điều chỉnh hàng tại {{place}}",
+				"title": "Hàng đang ở đâu"
+			},
+			"toast": {
+				"accepted": "Đã chấp nhận {{number}}",
+				"error": "Thao tác không thành công. Hãy thử lại.",
+				"held": "Đã giữ lại {{number}}",
+				"merged": "Đã gộp vào {{number}}",
+				"rejected": "Đã từ chối {{number}}",
+				"released": "Đã giải tỏa {{number}}",
+				"saved": "Đã lưu",
+				"split": "Đã tạo lô {{number}}"
+			},
+			"views": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"lot": "Lô",
+				"movements": "Biến động",
+				"trace": "Truy xuất"
+			},
+			"yes": "Có"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "Thêm vào đợt thu hồi",
+				"close": "Đóng đợt thu hồi",
+				"csv": "Xuất CSV",
+				"edit": "Chỉnh sửa",
+				"holdAll": "Giữ lại mọi lô",
+				"lookAgain": "Tìm lô mới",
+				"reopen": "Mở lại"
+			},
+			"audit": {
+				"closed": "Đã đóng một đợt thu hồi",
+				"opened": "Đã mở một đợt thu hồi"
+			},
+			"close": {
+				"description_other": "Đợt thu hồi này đang giữ {{count}} lô. Các lô vẫn bị giữ lại trừ khi bạn giải tỏa tại đây.",
+				"descriptionNone": "Đợt thu hồi này không giữ lô nào.",
+				"note": "Ghi chú (không bắt buộc)",
+				"release": "Giải tỏa các lô mà đợt thu hồi này đang giữ",
+				"submit": "Đóng đợt thu hồi",
+				"title": "Đóng đợt thu hồi {{number}}?"
+			},
+			"edit": {
+				"title": "Chỉnh sửa đợt thu hồi {{number}}"
+			},
+			"fields": {
+				"closed": "Ngày đóng",
+				"held": "Đang giữ lại",
+				"inStock": "Trong kho",
+				"lots": "Lô",
+				"reason": "Lý do",
+				"shipped": "Đã xuất đi",
+				"title": "Tiêu đề"
+			},
+			"history": {
+				"closed": "đã đóng đợt thu hồi",
+				"closedReleased": "đã đóng đợt thu hồi và giải tỏa các lô",
+				"lotsAdded_other": "đã thêm {{count}} lô",
+				"lotsHeld_other": "đã giữ lại {{count}} lô",
+				"reopened": "đã mở lại đợt thu hồi"
+			},
+			"list": {
+				"anyStatus": "Mọi trạng thái",
+				"emptyDescription": "Khi phát hiện một lô bị lỗi, đợt thu hồi sẽ tìm mọi thứ được làm từ lô đó và những ai đã nhận.",
+				"emptyTitle": "Không có đợt thu hồi nào",
+				"held_other": "{{count}} đang giữ lại",
+				"noMatchDescription": "Hãy thử từ khóa hoặc trạng thái khác.",
+				"noMatchTitle": "Không tìm thấy đợt thu hồi nào",
+				"search": "Tìm đợt thu hồi",
+				"status": "Trạng thái"
+			},
+			"open": {
+				"action": "Mở đợt thu hồi",
+				"description": "Tìm mọi thứ được làm từ các lô này. Không có hàng nào bị chuyển đi.",
+				"findLot": "Tìm lô theo số hoặc mặt hàng",
+				"hold": "Giữ lại mọi lô tìm thấy",
+				"lots": "Lô nghi ngờ",
+				"noLotFound": "Không tìm thấy lô nào",
+				"noTask": "Không có công việc",
+				"project": "Tạo công việc theo dõi trong",
+				"reasonPlaceholder": "Các lô này bị lỗi gì?",
+				"removeLot": "Gỡ {{number}}",
+				"submit": "Mở đợt thu hồi",
+				"title": "Mở đợt thu hồi"
+			},
+			"page": {
+				"back": "Quay lại danh sách thu hồi",
+				"made": "Được làm từ các lô này",
+				"madeNone": "Không có gì mang số lô được làm từ các lô này.",
+				"newLots_other": "Từ đó đến nay đã có thêm {{count}} lô được làm từ các lô này. Chúng chưa nằm trong đợt thu hồi.",
+				"nobody": "Chưa có lô nào trong số này được xuất đi.",
+				"notFoundDescription": "Đợt thu hồi có thể không còn tồn tại, hoặc bạn không thể xem.",
+				"notFoundTitle": "Không tìm thấy đợt thu hồi",
+				"notTracked": "không có số lô nên việc truy xuất dừng ở đây",
+				"openedBy": "{{name}} mở ngày {{date}}",
+				"orders": "Lệnh sản xuất đã dùng các lô này",
+				"partners": "Bên đã nhận",
+				"someone": "ai đó",
+				"suspects": "Lô nghi ngờ"
+			},
+			"reach": {
+				"inStock_other": "{{count}} còn trong kho",
+				"lots_other": "{{count}} lô",
+				"others_other": "thêm {{count}}",
+				"receivedBy": "Bên đã nhận: {{names}}",
+				"shipped_other": "{{count}} đã xuất đi"
+			},
+			"status": {
+				"closed": "Đã đóng",
+				"open": "Đang mở"
+			},
+			"toast": {
+				"added_other": "Đã thêm {{count}} lô",
+				"closed": "Đã đóng đợt thu hồi {{number}}",
+				"held_other": "Đã giữ lại {{count}} lô",
+				"nothingNew": "Không có gì mới được làm từ các lô này",
+				"opened": "Đã mở đợt thu hồi {{number}}",
+				"reopened": "Đã mở lại đợt thu hồi {{number}}"
+			},
+			"views": {
+				"recall": "Thu hồi",
+				"received": "Ai đã nhận"
+			}
+		},
+		"settings": {
+			"auditAction": "Đã thay đổi cài đặt Lô",
+			"days": "ngày",
+			"daysInvalid": "Nhập số ngày nguyên từ {{min}} đến {{max}}.",
+			"expired": {
+				"block": "Không thể dùng hoặc xuất đi",
+				"hint": "Hàng hết hạn luôn có thể được chuyển và kiểm kê.",
+				"label": "Khi hàng đã hết hạn",
+				"reason": "Chỉ khi có lý do",
+				"warn": "Hiển thị cảnh báo trước"
+			},
+			"failed": "Chưa lưu được. Hãy thử lại.",
+			"loading": "Đang tải cài đặt Lô",
+			"nearExpiry": {
+				"hint": "Trước ngày hết hạn bao lâu.",
+				"label": "Hiển thị là sắp hết hạn"
+			},
+			"numbersDescription": "Lô và số sê-ri mới lấy số tiếp theo khi không nhập số nào. Mỗi mặt hàng có thể có dãy số riêng.",
+			"numbersTitle": "Đánh số",
+			"openingHint": "Thêm số lô và ngày hết hạn vào tệp tồn đầu kỳ.",
+			"openingLabel": "Hàng đã có sẵn",
+			"openItems": "Mở Mặt hàng",
+			"openStock": "Mở tồn kho",
+			"recallProject": {
+				"hidden": "Đã đặt một dự án mà bạn không thể xem.",
+				"hint": "Mỗi đợt thu hồi sẽ mở một công việc tại đây.",
+				"label": "Dự án cho việc thu hồi",
+				"none": "Không có dự án"
+			},
+			"rulesDescription": "Mỗi mặt hàng có thể có quy tắc riêng, trên thẻ Tồn kho của mặt hàng.",
+			"rulesTitle": "Hết hạn và thu hồi",
+			"saved": "Đã lưu",
+			"startTitle": "Bắt đầu",
+			"trackHint": "Đặt Theo dõi thành lô hoặc số sê-ri trên mặt hàng hoặc nhóm mặt hàng, trước khi nhập kho.",
+			"trackLabel": "Chọn những gì cần theo dõi"
+		},
+		"tabs": {
+			"lots": "Lô",
+			"recalls": "Thu hồi",
+			"settings": "Cài đặt"
+		},
+		"title": "Lô",
+		"trace": {
+			"documentsCut": "Vẫn còn nữa. Chỉ hiển thị những mục đầu tiên.",
+			"down": "Đi vào",
+			"downEmpty": "Lô này chưa đi vào lô nào khác.",
+			"endsHere": "đã làm ra {{item}}, mặt hàng không có số lô. Việc truy xuất dừng ở đó.",
+			"inProgress": "đã dùng một phần. Chưa có sản phẩm nào của lệnh đó nhập kho.",
+			"hiddenOrder": "Một lệnh sản xuất bạn không thể xem",
+			"inStock": "{{quantity}} trong kho",
+			"noPartner": "Không có tên",
+			"receipts": "Đã nhập vào",
+			"shipments": "Đã xuất đi",
+			"step_other": "Cách {{count}} bước",
+			"stoppedDepth": "Chuỗi truy xuất rất dài. Chỉ hiển thị những bước đầu tiên.",
+			"stoppedSize": "Chuỗi truy xuất rất dài. Chỉ hiển thị những lô đầu tiên.",
+			"up": "Được làm từ",
+			"upEmpty": "Không có gì mang số lô đi vào lô này.",
+			"via": {
+				"consumed": "Dùng để sản xuất",
+				"merge": "Gộp",
+				"split": "Tách"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "Thực tế",
+			"add": "Thêm chi phí",
+			"addDescription": "Chỉ tính cho lệnh này. Dùng dấu trừ cho khoản tiền bạn được hoàn lại.",
+			"added": "Đã thêm chi phí",
+			"addError": "Không thể thêm chi phí.",
+			"addTitle": "Thêm một khoản chi phí",
+			"amount": "Số tiền",
+			"amountError": "Nhập số tiền khác không, tối đa 4 chữ số thập phân.",
+			"cancel": "Hủy",
+			"cost": "Chi phí",
+			"costingOff": "Thời gian của lệnh này không được tính chi phí khi mô-đun Chi phí đang tắt.",
+			"date": "Ngày",
+			"dateHint": "Để trống nếu là hôm nay.",
+			"difference": "Chênh lệch",
+			"estimate": "Ước tính",
+			"history": {
+				"added": "đã thêm một khoản chi phí",
+				"removed": "đã hoàn tác một khoản chi phí"
+			},
+			"incomplete": "Ước tính quá thấp: thiếu một đơn giá hoặc chi phí mặt hàng khi lệnh được phát hành.",
+			"inCurrency": "Mọi số tiền đều tính bằng {{currency}}.",
+			"inProgress": "Còn nằm trong lệnh này",
+			"kinds": {
+				"labour": "Nhân công",
+				"machine": "Máy",
+				"material": "Vật tư",
+				"other": "Chi phí khác",
+				"overhead": "Chi phí chung"
+			},
+			"machineRan": "Máy {{value}}",
+			"manual": "Thêm thủ công",
+			"manualNone": "Thêm các chi phí mà lệnh không thể tự biết, chẳng hạn gia công ngoài.",
+			"materials": "Theo vật tư",
+			"noCost": "Chưa có chi phí",
+			"noEstimate": "Ước tính được lập khi lệnh được phát hành.",
+			"none": "—",
+			"note": "Cho việc gì",
+			"notePlaceholder": "Nhà cung cấp mạ",
+			"noWork": "Chưa có thời gian",
+			"ofEstimate": "trên {{amount}}",
+			"operations": "Theo công đoạn",
+			"otherCurrency": "Thời gian của lệnh này không được tính chi phí. Đơn giá tính bằng {{rates}}, lệnh này tính bằng {{currency}}, và không có quy đổi nào được thực hiện.",
+			"partUnpriced": "{{value}} chưa có chi phí",
+			"perPiece": "Chi phí mỗi sản phẩm đạt",
+			"planned": "Kế hoạch {{value}}",
+			"price": "Bổ sung chi phí còn thiếu",
+			"priced": "Đã bổ sung chi phí còn thiếu",
+			"priceError": "Không thể bổ sung chi phí còn thiếu.",
+			"projectNote": "Số giờ được tính theo đơn giá của trung tâm sản xuất. Chi phí của dự án tính cùng số giờ đó theo đơn giá của từng người, vì vậy đừng bao giờ cộng hai số này.",
+			"remove": "Hoàn tác {{note}}",
+			"removeConfirm": "Hoàn tác",
+			"removed": "Đã hoàn tác chi phí",
+			"removeDescription": "{{note}} sẽ không còn tính cho lệnh này.",
+			"removeError": "Không thể hoàn tác chi phí.",
+			"removeTitle": "Hoàn tác khoản chi phí này?",
+			"save": "Thêm chi phí",
+			"stillUnpriced": "Vẫn còn thiếu một số chi phí. Hãy đặt đơn giá hoặc chi phí mặt hàng trước.",
+			"title": "Chi phí",
+			"toStock": "Đã chuyển vào kho",
+			"total": "Tổng",
+			"totalSoFar": "Tổng đến nay",
+			"unpricedItems_other": "{{items}} đã được dùng nhưng chưa có chi phí.",
+			"unpricedTime": "{{time}} làm việc chưa có chi phí.",
+			"used": "Đã dùng {{value}}",
+			"variance": "Chênh lệch khi đóng lệnh",
+			"worked": "Đã làm {{value}}",
+			"writtenOff": "Đã xóa sổ"
+		},
+		"dashboard": {
+			"allLate": "Hiển thị mọi lệnh trễ",
+			"charged": "Phát sinh trong kỳ này",
+			"chargedByKind": "Chi phí theo loại",
+			"chargedNote": "Chi phí đã tính vào các lệnh sản xuất trong kỳ này.",
+			"costs": "Chi phí",
+			"currency": "Tiền tệ",
+			"days": "{{days}} ngày gần nhất",
+			"done": "Xong {{done}} trên {{quantity}}",
+			"draft": "Bản nháp",
+			"dueSoon": "Đến hạn trong 7 ngày",
+			"emptyDescription": "Hãy phát hành một lệnh sản xuất và báo cáo sản phẩm. Các số liệu sẽ hiển thị ở đây.",
+			"emptyTitle": "Chưa có gì để hiển thị",
+			"export": "Xuất CSV",
+			"exportCut": "Tệp đã được cắt ở 5.000 dòng.",
+			"exportError": "Không thể xuất danh sách.",
+			"finished": "Lệnh đã hoàn thành",
+			"finishedLate": "Trễ",
+			"finishedNote": "Tính theo ngày hoàn thành.",
+			"finishedTotal": "Tổng",
+			"hours": "Số giờ theo trung tâm sản xuất",
+			"hoursNote": "Thời gian đã kết thúc. Không tính các bộ đếm giờ đang chạy.",
+			"hoursValue": "{{hours}} giờ",
+			"inProgress": "Sản xuất dở dang",
+			"inProgressDetail_other": "trong {{count}} lệnh đang mở",
+			"late": "Trễ",
+			"lateTitle": "Lệnh trễ",
+			"loading": "Đang tải bảng điều khiển",
+			"machines": "Máy",
+			"more": "Hiển thị thêm",
+			"noCosts": "Không có chi phí trong kỳ này.",
+			"noFinished": "Không có lệnh nào hoàn thành trong kỳ này.",
+			"noHours": "Không có thời gian nào được ghi trong kỳ này.",
+			"noOutput": "Không có sản phẩm đạt nào được báo cáo trong kỳ này.",
+			"noReason": "Không có lý do",
+			"noScrap": "Không có phế phẩm nào được báo cáo trong kỳ này.",
+			"nothingLate": "Không có lệnh nào trễ.",
+			"noWorkCenter": "Không có trung tâm sản xuất",
+			"onTime": "Đúng hạn",
+			"open": "Lệnh đang mở",
+			"output": "Sản phẩm đạt",
+			"outputNote": "Sản phẩm ra khỏi công đoạn cuối, tính bằng {{unit}}.",
+			"people": "Nhân sự",
+			"period": "Kỳ",
+			"production": "Sản xuất",
+			"running": "Đang thực hiện",
+			"scrap": "Phế phẩm theo lý do",
+			"scrapNote": "Mọi công đoạn, tính bằng {{unit}}.",
+			"toClose": "Sẵn sàng đóng",
+			"topOnly": "Chỉ hiển thị {{top}} mục lớn nhất.",
+			"toStock": "Đã chuyển vào kho",
+			"unit": "Đơn vị",
+			"variance": "Chênh lệch",
+			"weekOf": "Tuần từ {{date}}",
+			"wip": "Sản xuất dở dang",
+			"wipEmpty": "Không có lệnh đang mở nào còn chi phí dở dang.",
+			"wipMaterial": "Vật tư {{amount}}",
+			"wipNote": "Chi phí đã tính vào các lệnh đang mở nhưng chưa chuyển vào kho.",
+			"wipOther": "Khác {{amount}}",
+			"wipStock": "{{amount}} đã chuyển vào kho",
+			"wipTime": "Thời gian {{amount}}",
+			"writtenOff": "Đã xóa sổ"
+		},
+		"floor": {
+			"close": "Đóng",
+			"details": {
+				"after": "Làm sau",
+				"allTime": "Thời gian của mọi người",
+				"assignee": "Giao cho",
+				"before": "Làm trước",
+				"customer": "Khách hàng",
+				"due": "Đến hạn",
+				"item": "Mặt hàng",
+				"machineTime": "Giờ máy",
+				"myTime": "Thời gian của tôi",
+				"notes": "Ghi chú cho xưởng",
+				"order": "Lệnh sản xuất",
+				"orderQuantity": "Số lượng của lệnh",
+				"planned": "Thời gian kế hoạch"
+			},
+			"due": "Đến hạn {{date}}",
+			"failed": "Thao tác không thành công. Hãy thử lại.",
+			"files": {
+				"item": "Mặt hàng",
+				"operation": "Công đoạn này",
+				"order": "Lệnh sản xuất"
+			},
+			"finish": {
+				"anyway": "Vẫn hoàn tất",
+				"by": "{{name}} đã hoàn tất",
+				"done": "Đã hoàn tất.",
+				"doneNext": "Đã hoàn tất. Tiếp theo: {{next}}",
+				"missing": "Chưa xong hẳn",
+				"orderDone": "Đã hoàn tất. Đó là công đoạn cuối của lệnh.",
+				"over": "Công đoạn này đã kết thúc.",
+				"overrideReason": "Vì sao vẫn hoàn tất?",
+				"reopen": "Mở lại",
+				"reportFirst": "Báo cáo sản phẩm",
+				"reportRest": "Báo cáo đạt {{quantity}} và hoàn tất",
+				"short": "Hoàn tất thiếu",
+				"shortReason": "Vì sao hoàn tất khi còn thiếu?",
+				"title": "Hoàn tất"
+			},
+			"gone": {
+				"description": "Công đoạn đã bị gỡ, hoặc bạn không thể xem lệnh của nó.",
+				"title": "Không có công đoạn này ở đây"
+			},
+			"inspection": {
+				"again": "Kiểm tra lại",
+				"continue": "Tiếp tục",
+				"error": "Không thể bắt đầu kiểm tra. Hãy thử lại.",
+				"failed": "Không đạt",
+				"open": "Đang mở",
+				"passed": "Đạt",
+				"start": "Bắt đầu kiểm tra",
+				"view": "Xem"
+			},
+			"late": "Trễ từ {{date}}",
+			"mine": {
+				"assigned": "Được giao cho bạn",
+				"nothing": "Bạn chưa được giao việc nào. Hãy nhận việc từ trạm của bạn hoặc quét một phiếu theo dõi.",
+				"recent": "Làm gần đây",
+				"running": "Đang chạy",
+				"toStation": "Mở hàng đợi của trạm"
+			},
+			"problem": {
+				"machine": "Báo sự cố máy",
+				"quality": "Báo vấn đề chất lượng",
+				"title": "Có gì không ổn?"
+			},
+			"problems": {
+				"alreadyReceived": "{{received}} trong số đó đã nhập kho.",
+				"assigneeNoAccess": "Người này không thể xem lệnh.",
+				"cancelled": "Công đoạn này đã bị hủy.",
+				"down": "{{workCenter}} đang dừng máy.",
+				"finished": "Công đoạn này đã hoàn tất.",
+				"inspectionFailed": "Lần kiểm tra {{name}} không đạt.",
+				"inspectionOpen": "Lần kiểm tra {{name}} chưa được ký xác nhận.",
+				"instructionOpen": "Hướng dẫn công việc chưa hoàn tất.",
+				"machineBusy": "Máy đang chạy {{operation}} của {{number}}.",
+				"machineBusyElsewhere": "Máy đang chạy một công đoạn khác.",
+				"maintained": "{{workCenter}} đang được bảo trì.",
+				"nothingReported": "Chưa có gì được báo cáo.",
+				"notReleased": "{{number}} chưa được phát hành.",
+				"noWorkCenter": "Công đoạn này không có trung tâm sản xuất nên không có máy để tính giờ.",
+				"onHold": "Đang giữ lại: {{numbers}}.",
+				"orderFinished": "{{number}} đã hoàn thành.",
+				"orderPaused": "{{number}} đang tạm dừng. Hãy tiếp tục lệnh trước.",
+				"processElsewhere": "{{workCenter}} không thực hiện quy trình này.",
+				"reasonRequired": "Hãy cho biết vì sao: chọn một lý do hoặc viết ghi chú.",
+				"short": "Còn thiếu {{short}} so với {{target}}.",
+				"shortReason": "Hãy cho biết vì sao hoàn tất khi còn thiếu.",
+				"stepsFailed": "Các bước không đạt: {{steps}}.",
+				"stepsOpen": "Các bước chưa làm: {{steps}}.",
+				"timersRunning": "Có người đang làm công đoạn này. Hãy tạm dừng công việc trước khi chuyển.",
+				"tooMany": "Như vậy sẽ có {{good}} đạt, trong khi kế hoạch là {{target}}.",
+				"unitQuantity": "Mỗi số sê-ri là một chiếc. Hãy báo cáo từng chiếc một.",
+				"unitReported": "{{number}} đã được báo cáo đạt ở đây.",
+				"unitRequired": "Hãy chọn số sê-ri cần báo cáo.",
+				"unitScrapped": "{{number}} đã là phế phẩm.",
+				"unitUnknown": "Số sê-ri đó không thuộc lệnh này.",
+				"waiting": "Các công đoạn sau phải làm trước và chưa xong: {{operations}}."
+			},
+			"progressSpoken": "Đạt {{good}} trên {{target}}",
+			"readOnly": "Bạn có thể xem công việc này. Vai trò của bạn không thể báo cáo.",
+			"refusedHere_other": "{{count}} thay đổi từ thiết bị này đã bị từ chối. Hãy mở các thay đổi ngoại tuyến để xử lý.",
+			"report": {
+				"all": "Tất cả {{quantity}}",
+				"done": "{{what}}: đã báo cáo {{quantity}}.",
+				"good": "Đạt",
+				"howMany": "Bao nhiêu?",
+				"note": "Ghi chú (không bắt buộc)",
+				"notHere": "{{code}} không phải là số sê-ri của lệnh này.",
+				"reason": "Vì sao?",
+				"rework": "Làm lại",
+				"scanUnit": "Quét số sê-ri",
+				"scrap": "Phế phẩm",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "Những chiếc nào?",
+				"why": "Chuyện gì đã xảy ra?"
+			},
+			"reports": {
+				"correction": "Điều chỉnh",
+				"empty": "Chưa có gì được báo cáo.",
+				"takeBack": "Hoàn tác",
+				"takenBack": "Đã hoàn tác",
+				"takenBackDone": "Đã hoàn tác báo cáo."
+			},
+			"reworkOperation": "Làm lại",
+			"savedOnDevice": "Đã lưu trên thiết bị này. Dữ liệu sẽ được gửi khi bạn trực tuyến trở lại.",
+			"scan": {
+				"failed": "Không thể tra cứu mã. Hãy thử lại.",
+				"label": "Quét phiếu theo dõi hoặc số sê-ri",
+				"none": "Không có gì ở đây mang mã {{code}}.",
+				"which": "Mục nào?"
+			},
+			"setup": {
+				"settings": "Thông số",
+				"tools": "Dụng cụ"
+			},
+			"shift": {
+				"end": "Kết thúc ca của tôi",
+				"ended_other": "Đã kết thúc ca. Đã dừng {{count}} bộ đếm giờ.",
+				"today": "Hôm nay: {{time}}"
+			},
+			"someone": "Ai đó",
+			"start": {
+				"labour": "Bắt đầu làm việc",
+				"machine": "Bắt đầu chạy máy",
+				"pause": "Tạm dừng: {{what}}",
+				"setup": "Bắt đầu chuẩn bị"
+			},
+			"station": {
+				"change": "Đổi trung tâm sản xuất",
+				"choose": "Thiết bị này đặt ở đâu?",
+				"down": "Dừng máy",
+				"empty": "Không có gì trong hàng đợi ở đây.",
+				"later": "Chờ công đoạn trước",
+				"maintained": "Đang bảo trì",
+				"next": "Tiếp theo",
+				"none": "Chưa có trung tâm sản xuất nào. Hãy thêm trong Bảo trì.",
+				"now": "Hiện tại",
+				"open_other": "{{count}} đang mở",
+				"remembered": "Lựa chọn được ghi nhớ ở đây, nên lần sau hàng đợi sẽ mở ngay."
+			},
+			"steps": {
+				"allUnits": "Tất cả",
+				"atLeast": "Ít nhất {{min}}",
+				"atMost": "Nhiều nhất {{max}}",
+				"between": "Từ {{min}} đến {{max}}",
+				"fail": "Không đạt",
+				"failed": "Không đạt",
+				"pass": "Đạt",
+				"photoAdded": "Đã thêm ảnh",
+				"required": "Bắt buộc",
+				"save": "Lưu",
+				"takePhoto": "Chụp ảnh",
+				"unit": "Số sê-ri"
+			},
+			"tabs": {
+				"details": "Chi tiết",
+				"files": "Tệp",
+				"instruction": "Hướng dẫn",
+				"label": "Công đoạn",
+				"material": "Vật tư",
+				"notes": "Ghi chú",
+				"reports": "Báo cáo",
+				"steps": "Các bước"
+			},
+			"timers": {
+				"labour": "Làm việc",
+				"machine": "Máy",
+				"setup": "Chuẩn bị"
+			},
+			"unit": {
+				"back": "Quay lại xưởng",
+				"goneDescription": "Chiếc này không thuộc lệnh sản xuất nào, hoặc bạn không thể xem lệnh đó.",
+				"goneTitle": "Không có chiếc này ở đây",
+				"history": "Những việc đã làm",
+				"next": "Tiếp theo: {{operation}}",
+				"noHistory": "Chưa có gì được báo cáo cho chiếc này.",
+				"parts": "Linh kiện bên trong",
+				"pieces": "Số lượng",
+				"position": "{{position}} trên {{count}}",
+				"route": "Trình tự công đoạn",
+				"scrapped": "Phế phẩm",
+				"title": "Chiếc"
+			},
+			"unreachable": "Không thể kết nối với máy chủ. Chưa có gì được lưu.",
+			"views": {
+				"label": "Xưởng sản xuất",
+				"mine": "Việc của tôi",
+				"station": "Trạm"
+			},
+			"waitingHere_other": "{{count}} thay đổi đang chờ trên thiết bị này cho đến khi bạn trực tuyến trở lại.",
+			"you": "Bạn"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "Lưu trữ",
+				"archived": "Đã lưu trữ",
+				"delete": "Xóa",
+				"deleteDraft": "Xóa bản nháp",
+				"duplicate": "Nhân bản",
+				"duplicated": "Đã sao chép thành {{number}}",
+				"edit": "Chỉnh sửa chi tiết",
+				"failed": "Thao tác không thành công. Hãy thử lại.",
+				"newVersion": "Phiên bản mới",
+				"print": "In (PDF)",
+				"printDraft": "In bản nháp (PDF)",
+				"publish": "Xuất bản",
+				"published": "Phiên bản {{version}} đang được dùng",
+				"restore": "Khôi phục",
+				"restored": "Đã khôi phục",
+				"versionMade": "Đã bắt đầu phiên bản {{version}}"
+			},
+			"archiveDialog": {
+				"confirm": "Lưu trữ",
+				"description": "Không ai có thể bắt đầu hướng dẫn này nữa, và nó không còn chặn công việc hay công đoạn nào. Bạn có thể khôi phục sau.",
+				"title": "Lưu trữ {{name}}?"
+			},
+			"audit": {
+				"archived": "Đã lưu trữ một hướng dẫn công việc",
+				"category": "Hướng dẫn công việc",
+				"created": "Đã tạo một hướng dẫn công việc",
+				"deleted": "Đã xóa một hướng dẫn công việc",
+				"published": "Đã xuất bản một hướng dẫn công việc",
+				"restored": "Đã khôi phục một hướng dẫn công việc",
+				"runOverridden": "Đã hoàn tất một hướng dẫn công việc khi còn bước chưa làm",
+				"target": "Hướng dẫn công việc"
+			},
+			"back": "Quay lại danh sách hướng dẫn",
+			"checks": {
+				"atLeast": "Ít nhất {{min}}",
+				"atMost": "Nhiều nhất {{max}}",
+				"list": "Chọn từ danh sách",
+				"number": "Số",
+				"pass_fail": "Đạt hoặc không đạt",
+				"photo": "Ảnh",
+				"range": "{{min}} đến {{max}}",
+				"text": "Văn bản"
+			},
+			"chooseVersion": "Phiên bản",
+			"clearFilters": "Xóa bộ lọc",
+			"deleteDescription": "Hướng dẫn này chưa từng được xuất bản. Các bước và tệp của nó sẽ bị xóa theo.",
+			"deleteDraftConfirm": "Xóa bản nháp",
+			"deleteDraftDescription": "Các bước đã viết trong bản nháp này sẽ mất. Các phiên bản đã xuất bản vẫn còn.",
+			"deleteDraftTitle": "Xóa bản nháp v{{version}}?",
+			"download": {
+				"draft": "In bản nháp (PDF)",
+				"instruction": "In (PDF)"
+			},
+			"draftVersion": "Bản nháp v{{version}}",
+			"emptyDescription": "Viết cách thực hiện một việc theo từng bước, kèm ảnh, video và các mục kiểm tra.",
+			"emptyTitle": "Chưa có hướng dẫn công việc nào",
+			"fields": {
+				"answer": "Câu trả lời",
+				"check": "Mục kiểm tra",
+				"max": "Cao nhất",
+				"min": "Thấp nhất",
+				"options": "Các lựa chọn",
+				"publishedAt": "Ngày xuất bản",
+				"version": "Phiên bản"
+			},
+			"fileLibrary": {
+				"instruction": "Hướng dẫn công việc",
+				"run": "Lượt thực hiện hướng dẫn công việc"
+			},
+			"filterStatus": "Trạng thái",
+			"form": {
+				"cancel": "Hủy",
+				"create": "Tạo",
+				"createTitle": "Hướng dẫn công việc mới",
+				"description": "Tiếp theo là thêm các bước. Mọi người sẽ thấy hướng dẫn khi bạn xuất bản.",
+				"editTitle": "Chỉnh sửa chi tiết",
+				"item": "Mặt hàng",
+				"itemEmpty": "Không có mặt hàng nào khớp.",
+				"itemHint": "Không bắt buộc. Nếu chọn, hướng dẫn cũng hiển thị trên trang của mặt hàng.",
+				"itemNone": "Không có mặt hàng",
+				"itemPlaceholder": "Chọn mặt hàng",
+				"itemSearch": "Tìm mặt hàng",
+				"name": "Tên",
+				"save": "Lưu",
+				"saveFailed": "Chưa lưu được. Hãy thử lại.",
+				"summary": "Mô tả ngắn"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "đã hoàn tất {{instruction}} tại {{operation}} khi còn bước chưa làm: {{reason}}",
+				"finishedOnOrder": "đã hoàn tất {{instruction}} tại {{operation}}"
+			},
+			"historyActions": {
+				"archived": "đã lưu trữ hướng dẫn",
+				"published": "đã đưa phiên bản {{version}} vào sử dụng",
+				"restored": "đã khôi phục hướng dẫn",
+				"versionCreated": "đã bắt đầu phiên bản {{version}}",
+				"versionDeleted": "đã xóa bản nháp phiên bản {{version}}"
+			},
+			"item": {
+				"title": "Hướng dẫn công việc"
+			},
+			"missingDescription": "Hướng dẫn đã bị xóa, hoặc bạn không thể xem.",
+			"missingTitle": "Không tìm thấy hướng dẫn",
+			"more": "Hiển thị thêm",
+			"new": "Hướng dẫn mới",
+			"noMatchDescription": "Hãy thử từ khóa khác hoặc xóa bộ lọc.",
+			"noMatchTitle": "Không có hướng dẫn nào khớp",
+			"operation": {
+				"again": "Làm theo lại từ đầu",
+				"doneBy": "{{name}} đã hoàn tất, {{date}}",
+				"inProgress": "Đang thực hiện, do {{name}} bắt đầu",
+				"notPublished": "Hướng dẫn đã chọn hiện không được dùng.",
+				"open": "Mở hướng dẫn",
+				"optional": "Không bắt buộc.",
+				"required": "Hãy hoàn tất hướng dẫn này trước khi hoàn tất công đoạn.",
+				"resume": "Tiếp tục",
+				"startFailed": "Không thể mở hướng dẫn.",
+				"title": "Hướng dẫn công việc",
+				"view": "Xem các câu trả lời"
+			},
+			"pdf": {
+				"draft": "BẢN NHÁP",
+				"step": "{{number}}. {{title}}",
+				"title": "Hướng dẫn công việc"
+			},
+			"picker": {
+				"empty": "Không có hướng dẫn đã xuất bản nào khớp.",
+				"none": "Không có hướng dẫn",
+				"placeholder": "Chọn hướng dẫn",
+				"search": "Tìm hướng dẫn"
+			},
+			"player": {
+				"addNote": "Thêm ghi chú",
+				"answered": "{{name}} đã trả lời",
+				"back": "Quay lại",
+				"close": "Đóng",
+				"confirmed": "Đã xác nhận",
+				"discard": "Bỏ lượt thực hiện này",
+				"discardConfirm": "Bỏ",
+				"discardDescription": "Các câu trả lời và ảnh đã có đến lúc này sẽ bị xóa.",
+				"discarded": "Đã bỏ lượt thực hiện",
+				"discardTitle": "Bỏ lượt thực hiện này?",
+				"done": "Xong, tiếp theo",
+				"fail": "Không đạt",
+				"finish": "Hoàn tất",
+				"finished": "Đã hoàn tất hướng dẫn",
+				"finishFailed": "Không thể hoàn tất. Hãy thử lại.",
+				"media": "Hình {{number}} trên {{count}}",
+				"missingDescription": "Lượt thực hiện đã bị xóa, hoặc bạn không thể xem.",
+				"missingTitle": "Không tìm thấy lượt thực hiện",
+				"newerVersion": "Phiên bản {{version}} được xuất bản sau khi lượt thực hiện này bắt đầu. Lượt này vẫn dùng phiên bản {{current}}.",
+				"next": "Tiếp theo",
+				"nextMedia": "Hình tiếp theo",
+				"noSteps": "Hướng dẫn này không có bước nào.",
+				"notAnswered": "Chưa trả lời",
+				"note": "Ghi chú",
+				"openSteps_other": "Còn {{count}} bước bắt buộc chưa làm.",
+				"outside": "Ngoài giới hạn",
+				"override": "Hoàn tất khi còn bước chưa làm",
+				"overrideConfirm": "Vẫn hoàn tất",
+				"overrideDescription": "Tên của bạn và lý do sẽ được lưu cùng lượt thực hiện này.",
+				"overrideReason": "Lý do",
+				"overrideTitle": "Hoàn tất khi còn bước chưa làm?",
+				"overview": "Tất cả các bước",
+				"pass": "Đạt",
+				"photoFailed": "Chưa lưu được ảnh. Hãy thử lại.",
+				"photoOf": "Ảnh cho {{title}}",
+				"previousMedia": "Hình trước",
+				"readOnly": "Bạn có thể xem lượt thực hiện này, nhưng không thể thay đổi.",
+				"readyText": "Mọi bước bắt buộc đã xong.",
+				"replacePhoto": "Chụp ảnh khác",
+				"required": "Cần trả lời",
+				"requiredConfirm": "Cần xác nhận",
+				"review": "Xem lại",
+				"reviewTitle": "Hoàn tất hướng dẫn",
+				"save": "Lưu",
+				"saveFailed": "Chưa lưu được câu trả lời. Hãy thử lại.",
+				"saveNote": "Lưu ghi chú",
+				"step": "Bước {{number}} trên {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "Chụp ảnh",
+				"title": "Hướng dẫn công việc",
+				"typeNumber": "Nhập một số."
+			},
+			"properties": {
+				"created": "Ngày tạo",
+				"createdBy": "Người tạo",
+				"draft": "Bản nháp",
+				"inUse": "Đang dùng",
+				"item": "Mặt hàng",
+				"none": "Không có",
+				"title": "Thuộc tính",
+				"updated": "Ngày thay đổi"
+			},
+			"publishDialog": {
+				"confirm": "Xuất bản",
+				"description": "Công việc mới sẽ bắt đầu với phiên bản này. Công việc đã bắt đầu vẫn giữ phiên bản đang dùng.",
+				"note": "Những gì đã thay đổi",
+				"noteHint": "Không bắt buộc. Mọi người sẽ thấy nội dung này trong danh sách phiên bản.",
+				"title": "Xuất bản phiên bản {{version}}?"
+			},
+			"run": {
+				"finished": "Hoàn tất",
+				"lot": "Số lô hoặc số sê-ri",
+				"openOperation": "Mở công đoạn",
+				"openTask": "Mở công việc",
+				"operation": "Công đoạn",
+				"overrideReason": "Lý do hoàn tất sớm",
+				"resultTitle": "Câu trả lời",
+				"started": "Bắt đầu",
+				"task": "Công việc"
+			},
+			"runs": {
+				"empty": "Chưa có ai làm theo hướng dẫn này.",
+				"finished": "Đã hoàn tất",
+				"more": "Chỉ hiển thị những lượt thực hiện mới nhất.",
+				"open": "Đang thực hiện",
+				"overridden": "Đã hoàn tất khi còn bước chưa làm",
+				"title": "Lượt thực hiện",
+				"version": "Phiên bản {{version}}"
+			},
+			"search": "Tìm hướng dẫn",
+			"status": {
+				"archived": "Đã lưu trữ",
+				"draft": "Bản nháp",
+				"published": "Đang dùng",
+				"replaced": "Đã thay thế"
+			},
+			"statusAll": "Đang dùng và bản nháp",
+			"stepCount_other": "{{count}} bước",
+			"stepDialog": {
+				"addMedia": "Thêm tệp",
+				"addTitle": "Thêm một bước",
+				"caption": "Chú thích cho {{name}}",
+				"captionPlaceholder": "Chú thích",
+				"check": "Mục kiểm tra",
+				"checkLabel": "Câu hỏi",
+				"checkLabelPlaceholder": "Cáp đã được siết chặt chưa?",
+				"checkNone": "Không kiểm tra",
+				"chooseMedia": "Chọn từ hướng dẫn này",
+				"content": "Cần làm gì",
+				"contentPlaceholder": "Viết những việc cần làm. Gõ / để chèn danh sách và nhiều nội dung khác.",
+				"description": "Mỗi bước chỉ nói một việc. Hình ảnh dễ hiểu hơn lời nói.",
+				"editTitle": "Chỉnh sửa bước",
+				"max": "Giá trị cao nhất",
+				"media": "Ảnh, video và tệp",
+				"min": "Giá trị thấp nhất",
+				"moveEarlier": "Chuyển {{name}} lên trước",
+				"options": "Các lựa chọn",
+				"optionsHint": "Mỗi dòng một lựa chọn, ít nhất hai lựa chọn.",
+				"removeMedia": "Gỡ {{name}}",
+				"required": "Bắt buộc trước khi hoàn tất",
+				"requiredHint": "Nếu không có mục kiểm tra, người làm sẽ xác nhận là đã thực hiện bước.",
+				"save": "Lưu bước",
+				"saveAndAdd": "Lưu và thêm bước khác",
+				"title": "Tiêu đề",
+				"unit": "Đơn vị",
+				"video": "Liên kết video",
+				"videoHint": "Liên kết từ YouTube, Vimeo, Loom hoặc Dailymotion sẽ phát ngay trong bước. Các liên kết khác mở trong thẻ mới.",
+				"videoInvalid": "Nhập địa chỉ đầy đủ bắt đầu bằng https://"
+			},
+			"steps": {
+				"actionsFor": "Thao tác cho {{title}}",
+				"add": "Thêm bước",
+				"archivedNotice": "Hướng dẫn này đã được lưu trữ. Công việc mới không thể dùng. Các lệnh đã phát hành trước đó vẫn giữ hướng dẫn này.",
+				"downAction": "Di chuyển xuống",
+				"edit": "Chỉnh sửa {{title}}",
+				"empty": "Chưa có bước nào.",
+				"emptyEdit": "Chưa có bước nào. Hãy thêm bước đầu tiên.",
+				"limit": "Đây là số bước tối đa của một hướng dẫn.",
+				"notPublished": "Đây là bản nháp. Mọi người vẫn làm theo phiên bản {{version}}.",
+				"notPublishedYet": "Đây là bản nháp. Hãy xuất bản để mọi người có thể làm theo.",
+				"number": "Bước {{number}}",
+				"oldVersion": "Phiên bản này đã được thay thế. Phiên bản {{version}} đang được dùng.",
+				"openFile": "Mở {{name}}",
+				"photoAlt": "Hình cho {{title}}",
+				"readRequired": "Phải xác nhận",
+				"removeAction": "Xóa",
+				"removeDescription": "Bước này sẽ bị xóa khỏi bản nháp. Các tệp vẫn được giữ trong hướng dẫn.",
+				"required": "Bắt buộc",
+				"title": "Các bước",
+				"upAction": "Di chuyển lên",
+				"video": "Mở video",
+				"videoTitle": "Video cho {{title}}"
+			},
+			"tabs": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"steps": "Các bước",
+				"use": "Nơi sử dụng",
+				"versions": "Phiên bản"
+			},
+			"task": {
+				"add": "Thêm hướng dẫn",
+				"cancel": "Hủy",
+				"change": "Đổi hướng dẫn",
+				"dialogDescription": "Mọi người làm theo từng bước ngay từ công việc.",
+				"dialogTitle": "Hướng dẫn cho công việc này",
+				"label": "Hướng dẫn công việc",
+				"loadError": "Không thể tải hướng dẫn",
+				"removed": "Đã gỡ hướng dẫn",
+				"required": "Phải hoàn tất hướng dẫn trước khi hoàn thành công việc",
+				"requiredShort": "Bắt buộc",
+				"save": "Lưu",
+				"saved": "Đã thêm hướng dẫn"
+			},
+			"use": {
+				"methodVersion": "Phương pháp v{{version}}",
+				"none": "Chưa có gì dùng hướng dẫn này. Hãy chọn nó trên một công đoạn trong phương pháp sản xuất của mặt hàng, hoặc trên một công việc."
+			},
+			"versions": {
+				"change": {
+					"added": "Đã thêm",
+					"changed": "Đã thay đổi",
+					"moved": "Đã di chuyển",
+					"removed": "Đã gỡ"
+				},
+				"changedOn": "Thay đổi ngày {{date}}",
+				"compareTitle": "Những gì đã thay đổi",
+				"fields": {
+					"check": "Mục kiểm tra",
+					"content": "Văn bản",
+					"media": "Tệp",
+					"required": "Bắt buộc",
+					"title": "Tiêu đề",
+					"video": "Liên kết video"
+				},
+				"from": "Từ",
+				"noChanges": "Hai phiên bản này có các bước giống nhau.",
+				"open": "Hiển thị phiên bản {{version}}",
+				"place": "Bước {{from}} nay là bước {{to}}",
+				"publishedBy": "{{name}} xuất bản, {{date}}",
+				"publishedOn": "Xuất bản ngày {{date}}",
+				"startFrom": "Bắt đầu phiên bản mới từ đây",
+				"title": "Phiên bản",
+				"to": "Đến"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "Phiên bản {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "Hướng dẫn công việc được xuất bản và lượt thực hiện được hoàn tất",
+				"label": "Hướng dẫn công việc"
+			}
+		},
+		"materials": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"automatic": "Tự động xuất",
+			"available": "Có sẵn {{quantity}}",
+			"demand": {
+				"due": "Đến hạn {{date}}",
+				"list": "Cần {{quantity}}",
+				"more_other": "{{count}} lệnh khác cũng cần mặt hàng này.",
+				"title": "Lệnh sản xuất đang cần"
+			},
+			"each": "{{quantity}} mỗi sản phẩm",
+			"edit": "Thay đổi",
+			"empty": "Lệnh này không dùng vật tư nào. Hãy thêm những gì cần, hoặc sao chép từ phương pháp sản xuất của mặt hàng.",
+			"failed": "Thao tác không thành công. Hãy thử lại.",
+			"form": {
+				"add": "Thêm",
+				"addTitle": "Thêm vật tư",
+				"automatic": "Tự động xuất",
+				"automaticHint": "Được xuất khỏi kho khi nhập kho thành phẩm.",
+				"bin": "Lấy từ",
+				"description": "Chỉ thay đổi lệnh này.",
+				"editTitle": "Thay đổi vật tư",
+				"item": "Mặt hàng",
+				"loss": "Hao hụt dự kiến",
+				"lossHint": "Cộng thêm vào lượng cần cho sản phẩm.",
+				"noOperation": "Mọi công đoạn",
+				"note": "Ghi chú",
+				"operation": "Dùng tại",
+				"quantityPer": "Số lượng mỗi sản phẩm",
+				"save": "Lưu"
+			},
+			"issue": "Xuất",
+			"issuedOf": "Đã xuất {{issued}} trên {{required}}",
+			"lossOf": "hao hụt {{percent}}%",
+			"lotsOnOrder": "Lô và số sê-ri đã xuất cho lệnh này",
+			"more": "Thao tác khác cho vật tư",
+			"move": {
+				"all": "Tất cả",
+				"anyBin": "Bất kỳ nơi nào có hàng",
+				"countOnly": "Tồn kho đang tắt nên chỉ số liệu của lệnh này thay đổi.",
+				"firstBin": "Ưu tiên {{bin}}",
+				"fromOf": "Lấy {{name}} từ",
+				"issued": "Đã xuất vật tư bằng {{number}}",
+				"issueDescription": "Xuất vật tư khỏi kho cho lệnh này.",
+				"issueTitle": "Xuất vật tư cho {{number}}",
+				"needed": "Còn cần {{quantity}} trên {{required}}",
+				"none": "Xóa",
+				"nothingToIssue": "Mọi thứ lệnh này cần đã được xuất, hoặc phải quét nhãn để xuất.",
+				"nothingToReturn": "Không có gì trong lệnh này.",
+				"onOrder": "{{quantity}} trong lệnh",
+				"quantityOf": "Số lượng của {{name}}",
+				"returnDescription": "Đưa phần chưa dùng trở lại kho.",
+				"returned": "Đã trả lại vật tư bằng {{number}}",
+				"returnTitle": "Trả lại vật tư từ {{number}}",
+				"toOf": "Đưa {{name}} vào",
+				"whereItWas": "Nơi đã lấy ra"
+			},
+			"moves": {
+				"issued": "Đã xuất",
+				"lines_other": "{{count}} dòng",
+				"returned": "Đã trả lại",
+				"showAll": "Hiển thị tất cả {{count}}",
+				"takeBack": "Hoàn tác",
+				"takeBackDescription": "Đảo lại cả trong kho và trên lệnh này. Mục này vẫn nằm trong danh sách và được đánh dấu là đã hoàn tác.",
+				"takeBackOne": "Hoàn tác {{number}}",
+				"takeBackTitle": "Hoàn tác {{number}}?",
+				"takenBack": "Đã hoàn tác",
+				"takenBackToast": "Đã hoàn tác {{number}}"
+			},
+			"picking": {
+				"action": "Lập phiếu lấy hàng",
+				"description": "Liệt kê những gì cần đưa từ kho đến chuyền cho lệnh này. Chưa có gì được chuyển cho đến khi lấy hàng xong.",
+				"done": "Đã lấy hàng",
+				"lists": "Phiếu lấy hàng",
+				"made": "Phiếu lấy hàng {{number}} đã sẵn sàng",
+				"open": "Đang mở",
+				"short": "Không đủ hàng trong kho: {{items}}",
+				"submit": "Lập phiếu",
+				"title": "Phiếu lấy hàng",
+				"to": "Đưa đến",
+				"workCenter": "Vị trí riêng của trung tâm sản xuất"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: chỉ có {{issued}} của lô hoặc số sê-ri này trong lệnh.",
+				"overIssue": "{{item}}: như vậy sẽ xuất tổng cộng {{total}}. Lệnh cần {{required}}.",
+				"returnAboveIssued": "{{item}}: chỉ có {{issued}} trong lệnh.",
+				"scanRequired": "{{item}}: hãy quét nhãn để xuất.",
+				"short": "{{item}}: cần {{needed}}, địa điểm này còn {{free}} khả dụng.",
+				"siteMissing": "Hãy chọn địa điểm trước. Vật tư được lấy từ đó và thành phẩm được nhập về đó.",
+				"shortHidden": "{{item}}: cần {{needed}}, địa điểm này không còn đủ hàng khả dụng."
+			},
+			"remove": "Gỡ",
+			"removeDescription": "Lệnh này sẽ không cần vật tư đó nữa. Phương pháp sản xuất của mặt hàng vẫn giữ nguyên.",
+			"removeTitle": "Gỡ {{name}} khỏi lệnh này?",
+			"return": "Trả lại",
+			"returnMaterial": "Trả lại vật tư",
+			"scan": {
+				"action": "Quét",
+				"cancel": "Hủy",
+				"description": "Quét nhãn để lấy vật tư cho {{number}}.",
+				"done": "Đã xuất {{quantity}} {{item}}",
+				"from": "Từ {{bin}}",
+				"hint": "Nhãn lô, số sê-ri hoặc mặt hàng.",
+				"label": "Quét vật tư",
+				"needsLot": "{{item}} được theo dõi theo lô hoặc số sê-ri. Hãy quét nhãn đó.",
+				"nothing": "Không cần thêm gì nữa.",
+				"notOnOrder": "{{code}} không phải là vật tư của lệnh này.",
+				"quantity": "Bao nhiêu",
+				"scanIt": "Quét nhãn",
+				"take": "Xuất {{quantity}}",
+				"title": "Quét để xuất",
+				"waiting": "Còn cần",
+				"which": "Là mục nào?"
+			},
+			"short": "Thiếu: chỉ có sẵn {{quantity}}",
+			"title": "Vật tư"
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không thể xem lệnh sản xuất. Hãy nhờ quản trị viên không gian làm việc cấp quyền truy cập.",
+			"title": "Không có quyền truy cập Sản xuất"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Hủy lệnh",
+				"close": "Đóng lệnh",
+				"complete": "Hoàn thành",
+				"copyMethod": "Sao chép phương pháp hiện hành",
+				"delete": "Xóa bản nháp",
+				"duplicate": "Nhân bản",
+				"edit": "Chỉnh sửa",
+				"pause": "Tạm dừng",
+				"release": "Phát hành",
+				"reopen": "Mở lại",
+				"resume": "Tiếp tục"
+			},
+			"allowance": "cộng {{quantity}} bù phế phẩm",
+			"audit": {
+				"category": "Lệnh sản xuất",
+				"created": "Đã tạo một lệnh sản xuất",
+				"deleted": "Đã xóa một lệnh sản xuất",
+				"statusChanged": "Đã thay đổi trạng thái của một lệnh sản xuất"
+			},
+			"back": "Lệnh sản xuất",
+			"bulk": {
+				"all_other": "Tất cả {{count}} bản nháp",
+				"anyway_other": "Vẫn phát hành {{count}} lệnh",
+				"description": "Mỗi lệnh được kiểm tra riêng. Lệnh nào không thể phát hành sẽ vẫn là bản nháp.",
+				"empty": "Không có bản nháp nào để phát hành.",
+				"open": "Phát hành bản nháp",
+				"released_other": "Đã phát hành {{count}} lệnh sản xuất",
+				"submit_other": "Phát hành {{count}} lệnh",
+				"title": "Phát hành lệnh sản xuất"
+			},
+			"cancel": {
+				"description": "Công việc của lệnh sẽ dừng và không thể bắt đầu lại. Những gì đã làm và đã dùng vẫn nằm trong lịch sử.",
+				"keep": "Giữ lệnh",
+				"reason": "Lý do",
+				"title": "Hủy {{number}}?"
+			},
+			"close": {
+				"description": "Đóng lệnh là thao tác cuối cùng. Không thể thêm thời gian, vật tư hoặc sản phẩm vào lệnh nữa.",
+				"title": "Đóng {{number}}?"
+			},
+			"complete": {
+				"description": "Đến nay đã xong {{done}} trên {{quantity}}.",
+				"overrideHint": "Một hướng dẫn bắt buộc chưa hoàn tất. Nếu nêu lý do, bạn vẫn có thể hoàn thành lệnh.",
+				"overrideReason": "Vì sao vẫn tiếp tục khi chưa xong hướng dẫn",
+				"quantity": "Số sản phẩm đạt thêm vào lúc này",
+				"quantityHint": "Để trống nếu mọi thứ đã được báo cáo.",
+				"shortReason": "Vì sao ít hơn số lượng của lệnh",
+				"title": "Hoàn thành {{number}}"
+			},
+			"create": {
+				"childTitle": "Làm linh kiện cho {{number}}",
+				"chooseProject": "Chọn dự án",
+				"description": "Lệnh sao chép cách làm ra mặt hàng. Bạn có thể thay đổi trước khi phát hành.",
+				"everyDays": "Số ngày giữa các ngày đến hạn",
+				"firstDue": "Ngày đến hạn đầu tiên",
+				"leadDays": "Số ngày bắt đầu trước hạn",
+				"more": "Thêm chi tiết",
+				"projectHint": "Lệnh sẽ có một công việc ở đó. Ai xem được dự án thì xem được lệnh.",
+				"series": "Chia thành nhiều lệnh",
+				"seriesEven_other": "{{count}} lệnh bằng nhau",
+				"seriesUneven_other": "{{count}} lệnh. Lệnh cuối làm {{last}}.",
+				"siteHint": "Cần có địa điểm để phát hành lệnh. Vật tư được lấy từ đó và thành phẩm được nhập về đó.",
+				"size": "Số lượng mỗi lệnh",
+				"submit": "Tạo lệnh sản xuất",
+				"submitSeries_other": "Tạo {{count}} lệnh",
+				"taskDescription": "Công việc {{key}} trở thành thẻ của lệnh này và di chuyển cùng với lệnh.",
+				"title": "Lệnh sản xuất mới",
+				"tooMany": "Như vậy là hơn {{max}} lệnh. Hãy tăng số lượng của mỗi lệnh.",
+				"total": "Tổng số lượng"
+			},
+			"createdBy": "{{name}} tạo ngày {{date}}",
+			"delete": {
+				"description": "Bản nháp có thể bị xóa vĩnh viễn. Chưa có gì được làm theo lệnh này.",
+				"task": "Chuyển cả công việc {{key}} vào thùng rác",
+				"title": "Xóa {{number}}?"
+			},
+			"details": "Chi tiết",
+			"due": "Đến hạn {{date}}",
+			"duplicate": {
+				"description": "Một bản nháp mới với các công đoạn và vật tư hiện tại của mặt hàng.",
+				"title": "Nhân bản {{number}}"
+			},
+			"edit": {
+				"noSite": "Không có địa điểm",
+				"submit": "Lưu",
+				"title": "Chỉnh sửa {{number}}",
+				"usualBin": "Vị trí thường dùng của mặt hàng"
+			},
+			"failed": "Thao tác không thành công. Hãy thử lại.",
+			"fields": {
+				"allowance": "Phần bù phế phẩm",
+				"bin": "Nơi nhập thành phẩm",
+				"created": "Ngày tạo",
+				"customer": "Khách hàng",
+				"dueDate": "Ngày đến hạn",
+				"item": "Mặt hàng",
+				"madeFor": "Làm cho",
+				"method": "Phương pháp",
+				"notes": "Ghi chú",
+				"now": "Hiện tại",
+				"number": "Số",
+				"priority": "Mức ưu tiên",
+				"progress": "Tiến độ",
+				"project": "Dự án",
+				"quantity": "Số lượng",
+				"received": "Đã nhập kho",
+				"reference": "Mã tham chiếu",
+				"revision": "Bản sửa đổi",
+				"site": "Địa điểm",
+				"startDate": "Ngày bắt đầu",
+				"started": "Đã bắt đầu",
+				"status": "Trạng thái",
+				"task": "Công việc",
+				"workCenter": "Trung tâm sản xuất"
+			},
+			"history": {
+				"materialAdded": "đã thêm vật tư {{item}}",
+				"materialBackflushed": "đã tự động xuất vật tư khỏi kho bằng {{document}}",
+				"materialIssued": "đã xuất vật tư bằng {{document}}",
+				"materialRemoved": "đã gỡ vật tư {{item}}",
+				"materialReturned": "đã trả lại vật tư bằng {{document}}",
+				"materialUpdated": "đã thay đổi vật tư {{item}}",
+				"methodCopied": "đã sao chép phiên bản {{version}} của phương pháp",
+				"operationAdded": "đã thêm công đoạn {{operation}}",
+				"operationChanged": "đã thay đổi công đoạn {{operation}}",
+				"operationFinished": "đã hoàn tất {{operation}}",
+				"operationMoved": "đã chuyển {{operation}} sang trung tâm sản xuất khác",
+				"operationMovedTo": "đã chuyển {{operation}} sang {{workCenter}}",
+				"operationRemoved": "đã gỡ công đoạn {{operation}}",
+				"operationReopened": "đã mở lại {{operation}}",
+				"operationsSorted": "đã thay đổi thứ tự các công đoạn",
+				"outputReceived": "đã nhập kho thành phẩm bằng {{document}}",
+				"pickingList": "đã bắt đầu phiếu lấy hàng {{document}}",
+				"sentBack_other": "đã gửi {{quantity}} sản phẩm của {{operation}} đi làm lại",
+				"takenBack": "đã hoàn tác {{document}}"
+			},
+			"itemPicker": {
+				"none": "Không tìm thấy mặt hàng nào",
+				"placeholder": "Chọn mặt hàng",
+				"search": "Số hoặc tên"
+			},
+			"itemSection": {
+				"all_other": "Hiển thị tất cả {{count}} lệnh sản xuất",
+				"empty": "Chưa có gì được sản xuất.",
+				"title": "Lệnh sản xuất"
+			},
+			"late": "Trễ, đến hạn {{date}}",
+			"list": {
+				"anyProject": "Mọi dự án",
+				"anySite": "Mọi địa điểm",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"emptyDescription": "Lệnh sản xuất cho biết cần làm gì, bao nhiêu và khi nào xong. Công đoạn, vật tư và thẻ của lệnh được lấy từ mặt hàng.",
+				"emptyTitle": "Chưa có lệnh sản xuất nào",
+				"late": "Trễ",
+				"more": "Hiển thị thêm",
+				"noMatchDescription": "Hãy thử từ khóa khác hoặc xóa bộ lọc.",
+				"noMatchTitle": "Không có lệnh sản xuất nào khớp",
+				"open": "Đang mở",
+				"search": "Số, mặt hàng, khách hàng hoặc mã tham chiếu",
+				"sort": "Sắp xếp theo",
+				"sortDue": "Ngày đến hạn",
+				"sortItem": "Mặt hàng",
+				"sortNewest": "Mới nhất trước",
+				"sortNumber": "Số",
+				"sortPriority": "Mức ưu tiên"
+			},
+			"methodVersion": "Phiên bản {{version}}",
+			"moved": "Trạng thái của lệnh hiện là: {{status}}. Hãy kiểm tra rồi thử lại.",
+			"new": "Lệnh sản xuất mới",
+			"newMethod": {
+				"description": "Lệnh này vẫn dùng phương pháp lúc được tạo. Phiên bản hiện hành là {{version}}.",
+				"title": "Mặt hàng có phương pháp mới hơn"
+			},
+			"notFoundDescription": "Lệnh đã bị xóa, hoặc bạn không có quyền truy cập dự án của lệnh.",
+			"notFoundTitle": "Không tìm thấy lệnh sản xuất",
+			"operation": {
+				"checklist": "Danh sách kiểm tra",
+				"runMinutes": "Số phút mỗi sản phẩm",
+				"setupMinutes": "Chuẩn bị (phút)",
+				"workInstruction": "Hướng dẫn công việc"
+			},
+			"operationForm": {
+				"added": "Đã thêm công đoạn",
+				"addParameter": "Thêm thông số",
+				"addStep": "Thêm bước",
+				"addTitle": "Thêm công đoạn",
+				"addTool": "Thêm dụng cụ",
+				"afterHint": "Công đoạn bắt đầu khi các công đoạn đã chọn xong.",
+				"afterLast": "Công đoạn bắt đầu sau công đoạn ngay trước nó.",
+				"afterNone": "Có thể bắt đầu ngay.",
+				"choices": "Mỗi dòng một lựa chọn",
+				"description": "Chỉ thay đổi lệnh này, không thay đổi cách làm thông thường của mặt hàng.",
+				"editTitle": "Chỉnh sửa công đoạn",
+				"instructionRequired": "Phải hoàn tất trước khi hoàn tất công đoạn",
+				"max": "Tối đa",
+				"min": "Tối thiểu",
+				"more": "Bước, thông số và dụng cụ",
+				"parameterInvalid": "Mỗi thông số cần có tên và giá trị.",
+				"removeRow": "Gỡ",
+				"saved": "Đã lưu công đoạn",
+				"setting": "Thông số",
+				"stepInvalid": "Hãy kiểm tra các bước: mỗi bước cần có nội dung, và danh sách cần ít nhất hai lựa chọn.",
+				"stepKind": "Câu trả lời"
+			},
+			"operations": {
+				"actionsFor": "Thao tác cho {{name}}",
+				"add": "Thêm công đoạn",
+				"after": "Bắt đầu sau",
+				"down": "Di chuyển xuống",
+				"edit": "Chỉnh sửa",
+				"empty": "Không có công đoạn nào. Hãy thêm cách làm ra mặt hàng.",
+				"instructionVersion": "{{name}}, phiên bản {{version}}",
+				"openFloor": "Mở ở màn hình xưởng",
+				"parameters": "Thông số",
+				"planned": "Thời gian kế hoạch",
+				"remove": "Gỡ",
+				"removeDescription": "Công đoạn sẽ bị gỡ khỏi lệnh này. Phương pháp riêng của mặt hàng vẫn giữ nguyên.",
+				"required": "Bắt buộc",
+				"rework": "Làm lại",
+				"shortReason": "Vì sao hoàn tất khi còn thiếu",
+				"steps": "Các bước",
+				"title": "Công đoạn",
+				"tools": "Dụng cụ",
+				"up": "Di chuyển lên"
+			},
+			"parts": {
+				"make": "Sản xuất",
+				"missing": "Thiếu {{missing}} trên {{required}} cần dùng",
+				"title": "Linh kiện tự sản xuất"
+			},
+			"picker": {
+				"error": "Không thể tải các lệnh sản xuất.",
+				"loading": "Đang tải lệnh sản xuất…",
+				"none": "Không tìm thấy lệnh sản xuất nào",
+				"placeholder": "Chọn lệnh sản xuất",
+				"search": "Số hoặc mặt hàng"
+			},
+			"priority": {
+				"high": "Cao",
+				"low": "Thấp",
+				"normal": "Bình thường",
+				"urgent": "Khẩn cấp"
+			},
+			"problems": {
+				"childOrdersOpen": "Các lệnh làm linh kiện cho lệnh này vẫn đang mở.",
+				"completeShort": "Mới xong {{completed}} trên {{quantity}}.",
+				"costWrittenOff": "Chi phí đã bỏ vào lệnh này sẽ được xóa sổ.",
+				"instructionNotChosen": "{{operation}} cần một hướng dẫn công việc nhưng chưa chọn hướng dẫn nào.",
+				"instructionNotFinished": "Hướng dẫn bắt buộc {{name}} chưa hoàn tất.",
+				"instructionNotPublished": "Hướng dẫn công việc {{instruction}} của {{operation}} chưa được xuất bản.",
+				"itemNotInUse": "{{item}} không còn được sử dụng.",
+				"itemNotReleased": "{{item}} chưa được phát hành.",
+				"materialStillOut": "Vật tư đã xuất cho lệnh này chưa được dùng hết hoặc trả lại.",
+				"nothingCompleted": "Chưa có sản phẩm đạt nào được báo cáo.",
+				"operationsRunning": "Vẫn có người đang làm lệnh này. Bộ đếm giờ của họ sẽ dừng.",
+				"outputAlreadyReceived": "{{quantity}} thành phẩm đã nhập kho.",
+				"outputNotReceived": "{{quantity}} thành phẩm chưa nhập kho.",
+				"overCompletion": "{{good}} sản phẩm đạt là nhiều hơn {{target}} của lệnh.",
+				"recordMissing": "Hồ sơ sản xuất chưa được lập.",
+				"recordNotConfirmed": "Hồ sơ sản xuất chưa được xác nhận.",
+				"recordOutOfDate": "Hồ sơ sản xuất đã thay đổi sau khi được xác nhận.",
+				"workCenterInactive": "{{workCenter}}, nơi thực hiện {{operation}}, đã tắt."
+			},
+			"rules": {
+				"cancelled": "một lệnh sản xuất bị hủy",
+				"completed": "một lệnh sản xuất được hoàn thành",
+				"released": "một lệnh sản xuất được phát hành"
+			},
+			"sendBack": {
+				"action": "Gửi đi làm lại",
+				"defaultName": "Làm lại: {{name}}",
+				"description": "Một công đoạn mới được thêm cho việc làm lại. Sản phẩm sẽ được tính ở đây khi làm lại xong.",
+				"done": "Đã gửi {{quantity}} đi làm lại",
+				"name": "Tên công đoạn làm lại",
+				"noReason": "Không có lý do",
+				"note": "Ghi chú",
+				"reason": "Lý do",
+				"submit": "Gửi đi",
+				"title": "Gửi sản phẩm tại {{name}} đi làm lại",
+				"upTo": "Tối đa {{quantity}} chưa được báo cáo đạt hoặc phế phẩm"
+			},
+			"someone": "ai đó",
+			"taskPanel": {
+				"add": "Chuyển thành lệnh sản xuất",
+				"title": "Lệnh sản xuất"
+			},
+			"toast": {
+				"cancelled": "Đã hủy {{number}}",
+				"closed": "Đã đóng {{number}}",
+				"completed": "Đã hoàn thành {{number}}",
+				"created": "Đã tạo lệnh sản xuất {{number}}",
+				"deleted": "Đã xóa {{number}}",
+				"methodCopied": "Đã sao chép phương pháp hiện hành",
+				"paused": "Đã tạm dừng {{number}}",
+				"released": "Đã phát hành {{number}}",
+				"reopened": "Đã mở lại {{number}}",
+				"resumed": "Đã tiếp tục {{number}}",
+				"saved": "Đã lưu lệnh sản xuất",
+				"seriesCreated_other": "Đã tạo {{count}} lệnh sản xuất"
+			},
+			"traveler": {
+				"limits": "Giới hạn",
+				"operation": "{{number}}. {{name}}",
+				"print": "In phiếu theo dõi",
+				"result": "Kết quả",
+				"scan": "Quét để mở {{number}}. {{name}}",
+				"setting": "Dụng cụ và thông số",
+				"step": "Bước",
+				"title": "Phiếu theo dõi sản xuất",
+				"unit": "Đơn vị",
+				"usedAt": "Dùng tại",
+				"value": "Giá trị"
+			},
+			"views": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"record": "Hồ sơ sản xuất"
+			},
+			"webhookFamily": {
+				"description": "Lệnh sản xuất được tạo, phát hành, hoàn thành, đóng hoặc hủy, và công việc tại các công đoạn",
+				"label": "Lệnh sản xuất"
+			}
+		},
+		"output": {
+			"atSite": "Tại {{site}}",
+			"batches": "Lô",
+			"changeBatch": "Đổi lô",
+			"chosen_other": "Đã chọn {{count}} chiếc",
+			"empty": "Chưa có gì hoàn tất. Sản phẩm đạt được báo cáo ở công đoạn cuối sẽ hiển thị ở đây.",
+			"intoBatch": "Nhập vào lô {{number}}",
+			"intoNewBatch": "Nhập vào một lô mới",
+			"ownBatch": "Dùng lô của lệnh",
+			"problems": {
+				"moreThanCompleted": "Chỉ có {{waiting}} đã hoàn tất và chưa nhập kho. Hãy báo cáo sản phẩm đạt trước.",
+				"serialWholeUnits": "Mặt hàng có số sê-ri phải được làm theo chiếc nguyên vẹn.",
+				"tooManySerials": "Mỗi lệnh làm tối đa {{max}} chiếc có số sê-ri. Hãy chia thành nhiều lệnh.",
+				"trackedMaterialMissing": "{{item}}: {{missing}} dùng cho các sản phẩm này chưa có số lô hoặc số sê-ri. Hãy xuất vật tư đó để giữ khả năng truy xuất."
+			},
+			"putIn": "Đưa vào",
+			"quantity": "Số lượng",
+			"receive": "Nhập kho",
+			"receiveCountOnly": "Tồn kho đang tắt nên chỉ số liệu của lệnh này thay đổi.",
+			"received": "Đã nhập kho",
+			"receiveDescription": "Nhập thành phẩm vào kho.",
+			"receivedOf": "Đã nhập kho {{received}} trên {{quantity}}",
+			"receivedToast": "Đã nhập kho {{quantity}}",
+			"receiveTitle": "Nhập kho từ {{number}}",
+			"serials": "Số sê-ri",
+			"showAll": "Hiển thị tất cả {{count}}",
+			"title": "Thành phẩm",
+			"unit": {
+				"finished": "Đã hoàn tất",
+				"received": "Trong kho",
+				"scrapped": "Phế phẩm"
+			},
+			"usualPlace": "Vị trí thường dùng",
+			"waiting": "{{quantity}} đã hoàn tất và chưa nhập kho",
+			"whichUnits": "Số sê-ri"
+		},
+		"pages": {
+			"floor": "Xưởng sản xuất"
+		},
+		"queue": {
+			"actions": "Lên kế hoạch cho {{name}}",
+			"anyone": "Bất kỳ ai",
+			"assign": "Giao cho",
+			"auto": "Trở lại thứ tự tự động",
+			"byCenter": "Trung tâm sản xuất",
+			"byStatus": "Trạng thái",
+			"clear": "Xóa bộ lọc",
+			"cut": "Đang hiển thị {{shown}} công đoạn đầu tiên trên {{total}}. Hãy thu hẹp danh sách để xem phần còn lại.",
+			"down": "Di chuyển xuống",
+			"drag": "Di chuyển {{name}}",
+			"empty": {
+				"description": "Công đoạn của các lệnh sản xuất đã phát hành chờ ở đây cho đến khi hoàn tất.",
+				"title": "Hàng đợi đang trống"
+			},
+			"emptyColumn": "Không có gì đang chờ",
+			"groupBy": "Chia cột theo",
+			"label": "Hàng đợi",
+			"me": "{{name}} (tôi)",
+			"mine": "Được giao cho tôi",
+			"moveFailed": "Không thể di chuyển thẻ. Hãy thử lại.",
+			"moveTo": "Chuyển sang trung tâm sản xuất",
+			"nobody": "Không ai",
+			"noMatch": {
+				"description": "Không có công đoạn đang mở nào phù hợp với các bộ lọc này.",
+				"title": "Không có kết quả khớp"
+			},
+			"noWorkCenter": "Không có trung tâm sản xuất",
+			"openOrder": "Mở {{number}}",
+			"planned": "Thời gian kế hoạch",
+			"said": {
+				"cancelled": "{{name}} vẫn ở vị trí cũ.",
+				"dropped": "Đã thả {{name}} vào {{column}}, vị trí {{position}}.",
+				"help": "Nhấn Space để nhấc thẻ, phím mũi tên để di chuyển, Space để thả và Escape để hủy.",
+				"nowhere": "{{name}} không nằm trên cột nào.",
+				"over": "{{name}} đang ở trên {{column}}, vị trí {{position}}.",
+				"picked": "Đã nhấc {{name}}."
+			},
+			"search": "Tìm công đoạn, lệnh hoặc mặt hàng",
+			"toTop": "Di chuyển lên đầu",
+			"up": "Di chuyển lên"
+		},
+		"records": {
+			"cancel": "Hủy",
+			"changed_other": "{{count}} mục đã thay đổi kể từ phiên bản {{version}}.",
+			"changesSince": "Thay đổi so với phiên bản {{version}}",
+			"checked": "Người kiểm tra",
+			"close": "Đóng",
+			"confirm": "Xác nhận",
+			"confirmDescription": "Tên của bạn và thời điểm được lưu cùng hồ sơ. Mọi thay đổi sau này cần một phiên bản mới.",
+			"confirmed": "Đã xác nhận hồ sơ",
+			"confirmedBy": "Người xác nhận",
+			"confirmedLine": "{{name}} xác nhận, {{date}}",
+			"confirmTitle": "Xác nhận phiên bản {{version}}?",
+			"correct": "Sửa hồ sơ",
+			"correctDescription": "Phiên bản đã xác nhận vẫn nằm trong danh sách. Phiên bản mới cần được xác nhận lại.",
+			"correctionReason": "Lý do sửa",
+			"correctTitle": "Sửa hồ sơ đã xác nhận",
+			"description": "Bản sao cố định về những gì đã làm, ai làm và làm từ gì. Hồ sơ không có chi phí.",
+			"fields": {
+				"answer": "Câu trả lời",
+				"completed": "Đã hoàn tất",
+				"completedAt": "Ngày hoàn thành",
+				"customer": "Khách hàng",
+				"document": "Phiếu",
+				"expiresOn": "Hết hạn",
+				"finishedAt": "Ngày hoàn tất",
+				"finishedBy": "Người hoàn tất",
+				"good": "Đạt",
+				"hours": "Số giờ",
+				"inspection": "Kiểm tra",
+				"instruction": "Hướng dẫn",
+				"item": "Mặt hàng",
+				"kind": "Loại",
+				"labourSeconds": "Thời gian nhân công",
+				"lot": "Số lô hoặc số sê-ri",
+				"machineSeconds": "Giờ máy",
+				"operation": "Công đoạn",
+				"outcome": "Kết quả",
+				"overrideReason": "Lý do bỏ qua",
+				"person": "Người thực hiện",
+				"quantity": "Số lượng",
+				"reason": "Lý do",
+				"received": "Đã nhập kho",
+				"reference": "Mã tham chiếu",
+				"result": "Kết quả",
+				"reworked": "Làm lại",
+				"scrapAllowance": "Phần bù phế phẩm",
+				"scrapped": "Phế phẩm",
+				"setupSeconds": "Thời gian chuẩn bị",
+				"shortReason": "Lý do thiếu số lượng",
+				"startedAt": "Bắt đầu",
+				"status": "Trạng thái",
+				"step": "Bước",
+				"target": "Số lượng kế hoạch",
+				"unit": "Đơn vị",
+				"version": "Phiên bản",
+				"when": "Thời điểm",
+				"workCenter": "Trung tâm sản xuất"
+			},
+			"from": "Trước đó",
+			"hideChanges": "Ẩn thay đổi",
+			"history": {
+				"confirmed": "đã xác nhận phiên bản {{version}} của hồ sơ sản xuất",
+				"reviewed": "đã xem xét phiên bản {{version}} của hồ sơ sản xuất",
+				"saved": "đã lưu phiên bản {{version}} của hồ sơ sản xuất"
+			},
+			"kinds": {
+				"labour": "Nhân công",
+				"machine": "Máy",
+				"setup": "Chuẩn bị"
+			},
+			"moreChanges_other": "và {{count}} mục khác",
+			"noneYet": "Chưa có gì được lưu.",
+			"nothing": "không có gì",
+			"notYet": "Có thể lưu hồ sơ khi lệnh đã hoàn thành.",
+			"older": "Các phiên bản cũ hơn",
+			"open": "Mở",
+			"openVersion": "Mở phiên bản {{version}}",
+			"operationStatus": {
+				"cancelled": "Đã hủy",
+				"done": "Đã xong",
+				"in_progress": "Đang thực hiện",
+				"paused": "Tạm dừng",
+				"ready": "Sẵn sàng",
+				"waiting": "Đang chờ"
+			},
+			"pdf": "PDF",
+			"pdfError": "Không thể tạo tệp PDF.",
+			"pdfVersion": "Tải phiên bản {{version}} dạng PDF",
+			"removedPerson": "Một người dùng đã bị gỡ",
+			"review": "Đánh dấu đã xem xét",
+			"reviewed": "Đã xem xét hồ sơ",
+			"reviewedBy": "Người xem xét",
+			"reviewedLine": "{{name}} xem xét, {{date}}",
+			"save": "Lưu hồ sơ",
+			"saved": "Đã lưu phiên bản {{version}}",
+			"savedBy": "Người lưu",
+			"savedLine": "{{name}} lưu, {{date}}",
+			"saveError": "Không thể lưu hồ sơ.",
+			"saveNew": "Lưu phiên bản mới",
+			"sections": {
+				"inspection": "Kiểm tra",
+				"instruction": "Hướng dẫn công việc",
+				"material": "Vật tư đã dùng",
+				"operation": "Công đoạn",
+				"order": "Lệnh",
+				"output": "Đã nhập vào kho",
+				"report": "Sản phẩm đã báo cáo",
+				"step": "Các bước",
+				"time": "Thời gian làm việc"
+			},
+			"showChanges": "Hiển thị thay đổi",
+			"signError": "Không thể ký hồ sơ.",
+			"status": {
+				"confirmed": "Đã xác nhận",
+				"draft": "Cần kiểm tra",
+				"reviewed": "Đã xem xét",
+				"superseded": "Đã thay thế"
+			},
+			"title": "Hồ sơ sản xuất",
+			"to": "Hiện tại",
+			"values": {
+				"done": "Đã xong",
+				"failed": "Không đạt",
+				"file": "Đã thêm tệp",
+				"finished": "Đã hoàn tất",
+				"no": "Không",
+				"notAnswered": "Chưa trả lời",
+				"notFinished": "Chưa hoàn tất",
+				"passed": "Đạt",
+				"yes": "Có"
+			},
+			"version": "Phiên bản {{version}}"
+		},
+		"settings": {
+			"addReason": "Thêm lý do",
+			"askEachTime": "Hỏi mỗi lần",
+			"audit": {
+				"category": "Sản xuất",
+				"changed": "Đã thay đổi cài đặt Sản xuất"
+			},
+			"autoFinish": "Tự động hoàn tất công đoạn",
+			"autoFinishHint": "Khi mọi sản phẩm của công đoạn đã được báo cáo.",
+			"columnsDescription": "Khi lệnh chuyển trạng thái, công việc của lệnh chuyển sang cột này. Di chuyển công việc không bao giờ làm thay đổi lệnh.",
+			"columnsProject": "Dự án",
+			"columnsTitle": "Công việc chuyển đến đâu",
+			"defaultProject": "Dự án",
+			"defaultProjectHint": "Nơi chứa công việc của lệnh mới.",
+			"defaultSite": "Địa điểm",
+			"defaultSiteHint": "Nơi lấy vật tư và nhập thành phẩm.",
+			"deleteNamed": "Xóa {{name}}",
+			"finishShort": "Hoàn tất với ít sản phẩm hơn kế hoạch",
+			"finishShortHint": "Mọi người phải nêu lý do khi hoàn tất thiếu.",
+			"floorDescription": "Những gì mọi người có thể làm tại một công đoạn.",
+			"floorTitle": "Tại xưởng",
+			"gate": {
+				"block": "Không cho phép",
+				"warn": "Cho phép sau khi cảnh báo"
+			},
+			"limitsDescription": "Mọi người có thể vượt bao nhiêu trước khi bị chặn.",
+			"limitsTitle": "Nhiều hơn kế hoạch",
+			"loading": "Đang tải cài đặt",
+			"newOrdersDescription": "Giá trị ban đầu của lệnh mới. Có thể thay đổi trên từng lệnh.",
+			"newOrdersTitle": "Lệnh sản xuất mới",
+			"noReasons": "Chưa có lý do nào",
+			"overCompletion": "Sản phẩm vượt số lượng của lệnh",
+			"overCompletionHint": "0% sẽ dừng ở đúng số lượng của lệnh.",
+			"overCompletionWithin": "Trong giới hạn đó",
+			"overIssue": "Vật tư vượt số lượng kế hoạch",
+			"overIssueHint": "0% sẽ dừng ở đúng số lượng kế hoạch.",
+			"overIssueWithin": "Trong giới hạn đó",
+			"percentInvalid": "Nhập tỷ lệ phần trăm từ 0 đến 100.",
+			"reasonActive": "Có thể chọn {{name}}",
+			"reasonKind": {
+				"rework": "Làm lại",
+				"scrap": "Phế phẩm"
+			},
+			"reasonKindLabel": "Dùng cho",
+			"reasonName": "Lý do",
+			"reasonPlaceholder": "Ví dụ: sai kích thước",
+			"reasonsDescription": "Vì sao sản phẩm thành phế phẩm hoặc bị gửi đi làm lại. Lý do đã dùng có thể được tắt, nhưng không thể xóa.",
+			"reasonsTitle": "Lý do",
+			"requireRecordReview": "Xác nhận hồ sơ sản xuất trước khi đóng lệnh",
+			"requireRecordReviewHint": "Có người kiểm tra những gì đã làm và đã dùng, rồi ký hồ sơ.",
+			"requireTrackedScan": "Phải quét lô và số sê-ri",
+			"requireTrackedScanHint": "Chọn từ danh sách là chưa đủ.",
+			"saved": "Đã lưu",
+			"startEarly": "Bắt đầu trước khi công đoạn trước xong",
+			"startEarlyHint": "Dành cho các công đoạn nối tiếp nhau.",
+			"staysPut": "Giữ nguyên vị trí",
+			"usualColumn": "Thường dùng: {{name}}",
+			"within": {
+				"silent": "Cho phép không cần cảnh báo",
+				"warn": "Cảnh báo trước"
+			}
+		},
+		"status": {
+			"cancelled": "Đã hủy",
+			"closed": "Đã đóng",
+			"completed": "Đã hoàn thành",
+			"draft": "Bản nháp",
+			"in_progress": "Đang thực hiện",
+			"operation": {
+				"cancelled": "Đã hủy",
+				"done": "Đã xong",
+				"in_progress": "Đang thực hiện",
+				"paused": "Tạm dừng",
+				"ready": "Sẵn sàng",
+				"waiting": "Đang chờ"
+			},
+			"paused": "Tạm dừng",
+			"progress": "{{good}} trên {{target}} {{unit}}",
+			"progressLabel": "Đã xong {{good}} trên {{target}} {{unit}}, phế phẩm {{scrapped}}",
+			"released": "Đã phát hành",
+			"scrapped": "{{scrapped}} phế phẩm"
+		},
+		"tabs": {
+			"dashboard": "Bảng điều khiển",
+			"instructions": "Hướng dẫn",
+			"orders": "Lệnh sản xuất",
+			"queue": "Hàng đợi",
+			"settings": "Cài đặt"
+		},
+		"title": "Sản xuất"
 	}
 }

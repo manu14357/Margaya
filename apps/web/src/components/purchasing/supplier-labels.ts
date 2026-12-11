@@ -78,6 +78,11 @@ export function useSupplierHistoryAction() {
         return t("purchasing:suppliers.history.itemUpdated", { item });
       case "item_removed":
         return t("purchasing:suppliers.history.itemRemoved", { item });
+      case "items_imported":
+        return t("purchasing:suppliers.history.itemsImported", {
+          added: displayValue(changes.added),
+          updated: displayValue(changes.updated),
+        });
       case "prices_changed":
       case "price_saved":
         return t("purchasing:suppliers.history.pricesChanged", { item });

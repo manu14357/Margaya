@@ -69,6 +69,17 @@ describe("navigableApps", () => {
     ).toEqual(["maintenance"]);
     expect(navigableApps(["quality"], undefined)).toEqual([]);
   });
+
+  it("lists Inventory for people who only count or only move stock", () => {
+    const keys = (statements: Record<string, string[]>) =>
+      navigableApps(["items", "inventory", "purchasing"], statements).map(
+        (app) => app.key,
+      );
+    expect(keys({ stock: ["count"] })).toEqual(["inventory"]);
+    expect(keys({ stock: ["move"] })).toEqual(["inventory"]);
+    expect(keys({ stock: ["adjust"] })).toEqual([]);
+    expect(keys({ stock: [] })).toEqual([]);
+  });
 });
 
 describe("errors", () => {

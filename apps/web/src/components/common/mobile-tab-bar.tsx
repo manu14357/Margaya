@@ -57,13 +57,14 @@ export default function MobileTabBar() {
   // A shared device: Projects, its floor modules, and the drawer.
   const onDevice = useSharedDeviceMode();
   const destinations = useRailDestinations();
-  const columns = !onDevice
-    ? "grid-cols-5"
-    : destinations.length > 2
-      ? "grid-cols-4"
-      : destinations.length > 1
-        ? "grid-cols-3"
-        : "grid-cols-2";
+  const columns =
+    !onDevice || destinations.length > 3
+      ? "grid-cols-5"
+      : destinations.length > 2
+        ? "grid-cols-4"
+        : destinations.length > 1
+          ? "grid-cols-3"
+          : "grid-cols-2";
 
   return (
     <nav

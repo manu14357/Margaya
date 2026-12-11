@@ -1,4 +1,4 @@
-import { ListChecks, MapPin, Package, Undo2 } from "lucide-react";
+import { Barcode, ListChecks, MapPin, Package, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,11 @@ import type {
 import { useCountLines, useCounts } from "@/hooks/queries/inventory/use-counts";
 import { CountEntry, type CountEntryPlace } from "./count-entry";
 import { CountProgress } from "./count-labels";
+import { useLotText } from "./lot-number";
 import { stockItemCode } from "./pickers";
 import { useFormatQuantity } from "./quantity";
 import { showWhole } from "./quantity-pad";
-import { PickRow } from "./scan-choices";
+import { type FloorLot, PickRow } from "./scan-choices";
 import {
   FloorEmpty,
   FloorPending,
@@ -102,6 +103,7 @@ function Counting({
   const format = useFormatQuantity();
   const [place, setPlace] = useState<Place | null>(null);
   const [item, setItem] = useState<CountEntryPlace["item"] | null>(null);
+  const [lot, setLot] = useState<CountEntryPlace["lot"]>(null);
   const [quantity, setQuantity] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -123,8 +125,7 @@ function Counting({
 
   const openPlace = (bin: Place["bin"]) => {
     setNotice(null);
-    setItem(null);
-    setQuantity("");
+    close();
     setPlace({ bin });
   };
   const onBin = (bin: FloorBin) => {
@@ -140,17 +141,25 @@ function Counting({
     }
     openPlace({ id: bin.id, code: bin.code });
   };
-  const onItem = (scanned: FloorItem) => {
+  const open = (
+    scanned: CountEntryPlace["item"],
+    number: CountEntryPlace["lot"] = null,
+  ) => {
     if (!place) {
       setNotice({ tone: "error", text: t("inventory:scan.count.binFirst") });
       return;
     }
     setNotice(null);
     setItem(scanned);
+    setLot(number);
     setQuantity("");
   };
+  const onItem = (scanned: FloorItem) => open(scanned);
+  const onLot = ({ item: scanned, ...number }: FloorLot) =>
+    open(scanned, number);
   const close = () => {
     setItem(null);
+    setLot(null);
     setQuantity("");
   };
 
@@ -190,6 +199,7 @@ function Counting({
         }
         onBin={onBin}
         onItem={onItem}
+        onLot={onLot}
         onNotice={setNotice}
         onRestore={setQuantity}
         blocked={Boolean(item) && quantity !== ""}
@@ -202,16 +212,20 @@ function Counting({
           className="scroll-mb-4 rounded-lg border border-border bg-card p-4"
         >
           <CountEntry
-            key={`${item.id}|${place.bin?.id ?? ""}`}
+            key={`${item.id}|${place.bin?.id ?? ""}|${lot?.id ?? ""}`}
             floor
             workspaceId={workspaceId}
             countId={count.id}
-            place={{ item, bin: place.bin }}
+            place={{ item, bin: place.bin, lot }}
             quantity={quantity}
             onQuantityChange={setQuantity}
             listed={
               lines.data && !lines.hasNextPage
-                ? rows.some((line) => line.item.id === item.id)
+                ? rows.some(
+                    (line) =>
+                      line.item.id === item.id &&
+                      (!lot || line.lot?.id === lot.id),
+                  )
                 : null
             }
             onCancel={close}
@@ -224,7 +238,9 @@ function Counting({
                     result.line.countedQuantity ?? "0",
                     result.line.item.unit,
                   ),
-                  item: result.line.item.name,
+                  item: [result.line.item.name, result.line.lot?.number]
+                    .filter(Boolean)
+                    .join(", "),
                   bin: placeName(place.bin),
                 }),
               });
@@ -242,7 +258,10 @@ function Counting({
             (rows.length === 0 ? (
               <FloorEmpty>{t("inventory:scan.count.binEmpty")}</FloorEmpty>
             ) : (
-              <LineRows rows={rows} onPick={(line) => setItem(line.item)} />
+              <LineRows
+                rows={rows}
+                onPick={(line) => open(line.item, line.lot)}
+              />
             ))}
           {lines.hasNextPage && (
             <Button
@@ -286,15 +305,20 @@ function LineRows({
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
+  const lotText = useLotText();
   return (
     <ul className="flex flex-col gap-2">
       {rows.map((line) => (
         <li key={line.id}>
           <PickRow
             floor
-            icon={<Package aria-hidden />}
+            icon={line.lot ? <Barcode aria-hidden /> : <Package aria-hidden />}
             title={line.item.name}
-            detail={stockItemCode(line.item)}
+            detail={
+              line.lot
+                ? `${stockItemCode(line.item)} · ${lotText(line.lot)}`
+                : stockItemCode(line.item)
+            }
             value={
               line.countedQuantity === null ? (
                 <span className="font-normal text-muted-foreground">

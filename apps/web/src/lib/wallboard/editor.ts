@@ -5,7 +5,7 @@ export type TileKind = "manual" | "column" | "overdue" | "label";
 export type GoodWhen = "above" | "below";
 
 export type SlideDraft = {
-  /** "board" for the project board, else a view id. */
+  /** "board" for the project board, "center:<id>" for a work center, else a view id. */
   target: string;
   dwellSeconds: string;
 };
@@ -36,6 +36,8 @@ export type WallboardDraft = {
 };
 
 export const BOARD_TARGET = "board";
+/** The target of a work center's queue. */
+export const CENTER_TARGET = "center:";
 export const MAX_SLIDES = 12;
 export const MAX_TILES = 8;
 export const MIN_DWELL = 10;
@@ -46,8 +48,9 @@ type ExistingWallboard = {
   theme: "dark" | "light";
   showClock: boolean;
   slides: {
-    source: "board" | "view";
+    source: "board" | "view" | "work_center";
     viewId: string | null;
+    workCenterId?: string;
     dwellSeconds: number;
   }[];
   tiles: {
@@ -101,7 +104,11 @@ export function draftFromWallboard(
     showClock: wallboard.showClock,
     slides: wallboard.slides.map((slide) => ({
       target:
-        slide.source === "view" && slide.viewId ? slide.viewId : BOARD_TARGET,
+        slide.source === "work_center" && slide.workCenterId
+          ? `${CENTER_TARGET}${slide.workCenterId}`
+          : slide.source === "view" && slide.viewId
+            ? slide.viewId
+            : BOARD_TARGET,
       dwellSeconds: String(slide.dwellSeconds),
     })),
     tiles: wallboard.tiles.map((tile) => ({
@@ -181,15 +188,19 @@ export function draftToInput(draft: WallboardDraft) {
     name: draft.name.trim(),
     theme: draft.theme,
     showClock: draft.showClock,
-    slides: draft.slides.map((slide) =>
-      slide.target === BOARD_TARGET
-        ? { source: "board" as const, dwellSeconds: Number(slide.dwellSeconds) }
-        : {
-            source: "view" as const,
-            viewId: slide.target,
-            dwellSeconds: Number(slide.dwellSeconds),
-          },
-    ),
+    slides: draft.slides.map(({ target, dwellSeconds }) => {
+      const seconds = { dwellSeconds: Number(dwellSeconds) };
+      if (target === BOARD_TARGET) {
+        return { source: "board" as const, ...seconds };
+      }
+      return target.startsWith(CENTER_TARGET)
+        ? {
+            source: "work_center" as const,
+            workCenterId: target.slice(CENTER_TARGET.length),
+            ...seconds,
+          }
+        : { source: "view" as const, viewId: target, ...seconds };
+    }),
     tiles: draft.tiles.map((tile) => {
       const sendValue =
         tile.kind === "manual" && (!tile.id || tile.valueTouched);

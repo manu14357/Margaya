@@ -22,7 +22,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { NumberSequence } from "@/fetchers/numbering/numbering";
+import type {
+  NumberSequence,
+  UpdateNumberSequenceInput,
+} from "@/fetchers/numbering/numbering";
 import { useUpdateNumberSequence } from "@/hooks/mutations/numbering/use-update-number-sequence";
 import { useNumberSequences } from "@/hooks/queries/numbering/use-numbering";
 import { HttpError } from "@/lib/http-error";
@@ -68,6 +71,18 @@ function useSequenceLabel() {
         return t("inventory:documents.numbering.shipment");
       case "inventory_transfer":
         return t("inventory:documents.numbering.transfer");
+      case "inventory_issue":
+        return t("inventory:documents.numbering.issue");
+      case "work_order":
+        return t("records:numbering.sequences.work_order");
+      case "work_instruction":
+        return t("records:numbering.sequences.work_instruction");
+      case "lot_batch":
+        return t("records:numbering.sequences.lot_batch");
+      case "lot_serial":
+        return t("records:numbering.sequences.lot_serial");
+      case "lot_recall":
+        return t("records:numbering.sequences.lot_recall");
       case "inventory_adjustment":
         return t("inventory:documents.numbering.adjustment");
       default:
@@ -84,13 +99,21 @@ function useSequenceLabel() {
 export function NumberingSettings({
   workspaceId,
   canManage,
+  only,
+  title,
+  description,
 }: {
   workspaceId: string;
   canManage: boolean;
+  /** Only these sequences, on a module's own settings. */
+  only?: readonly string[];
+  title?: string;
+  description?: string;
 }) {
   const { t } = useTranslation();
   const label = useSequenceLabel();
   const sequences = useNumberSequences(canManage ? workspaceId : undefined);
+  const update = useUpdateNumberSequence(workspaceId);
   const [editing, setEditing] = useState<NumberSequence | null>(null);
 
   if (!canManage) {
@@ -101,12 +124,14 @@ export function NumberingSettings({
     );
   }
 
-  const list = sequences.data?.sequences ?? [];
+  const list = (sequences.data?.sequences ?? []).filter(
+    (sequence) => !only || only.includes(sequence.key),
+  );
 
   return (
     <SettingsSection
-      title={t("records:numbering.sectionTitle")}
-      description={t("records:numbering.sectionDescription")}
+      title={title ?? t("records:numbering.sectionTitle")}
+      description={description ?? t("records:numbering.sectionDescription")}
     >
       {sequences.isLoading ? (
         <SettingsGroup>
@@ -162,9 +187,12 @@ export function NumberingSettings({
       {editing && (
         <SequenceDialog
           key={editing.key}
-          workspaceId={workspaceId}
           sequence={editing}
           name={label(editing.key)}
+          saving={update.isPending}
+          onSave={(next, handlers) =>
+            update.mutate({ key: editing.key, update: next }, handlers)
+          }
           onClose={() => setEditing(null)}
         />
       )}
@@ -172,20 +200,25 @@ export function NumberingSettings({
   );
 }
 
-function SequenceDialog({
-  workspaceId,
+/** Changes the format and the next number of one sequence. */
+export function SequenceDialog({
   sequence,
   name,
+  onSave,
+  saving,
   onClose,
 }: {
-  workspaceId: string;
-  sequence: NumberSequence;
+  sequence: Pick<NumberSequence, "prefix" | "suffix" | "padding" | "next">;
   name: string;
+  onSave: (
+    update: UpdateNumberSequenceInput,
+    handlers: { onSuccess: () => void; onError: (error: unknown) => void },
+  ) => void;
+  saving: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const update = useUpdateNumberSequence(workspaceId);
   const [prefix, setPrefix] = useState(sequence.prefix);
   const [suffix, setSuffix] = useState(sequence.suffix);
   const [padding, setPadding] = useState(String(sequence.padding));
@@ -209,15 +242,12 @@ function SequenceDialog({
 
   const save = () => {
     if (!valid) return;
-    update.mutate(
+    onSave(
       {
-        key: sequence.key,
-        update: {
-          prefix,
-          suffix,
-          padding: paddingValue,
-          ...(nextValue !== sequence.next ? { next: nextValue } : {}),
-        },
+        prefix,
+        suffix,
+        padding: paddingValue,
+        ...(nextValue !== sequence.next ? { next: nextValue } : {}),
       },
       {
         onSuccess: () => {
@@ -342,7 +372,7 @@ function SequenceDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("common:actions.cancel")}
             </Button>
-            <Button type="submit" disabled={!valid} loading={update.isPending}>
+            <Button type="submit" disabled={!valid} loading={saving}>
               {t("records:numbering.save")}
             </Button>
           </DialogFooter>

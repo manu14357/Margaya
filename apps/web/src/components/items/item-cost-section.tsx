@@ -53,14 +53,21 @@ export function ItemCostSection({
   if (!canReadCosts()) return null;
   const cost = query.data?.cost ?? null;
 
-  const source = (saved: NonNullable<ItemCost["cost"]>) =>
-    saved.source === "purchase"
-      ? saved.order
+  const source = (saved: NonNullable<ItemCost["cost"]>) => {
+    if (saved.source === "purchase") {
+      return saved.order
         ? t("itemCost:fromPurchase", { order: saved.order.number })
-        : t("itemCost:fromAnyPurchase")
-      : saved.updatedByName
-        ? t("itemCost:manual", { name: saved.updatedByName })
-        : t("itemCost:manualUnknown");
+        : t("itemCost:fromAnyPurchase");
+    }
+    if (saved.source === "production") {
+      return saved.workOrder
+        ? t("itemCost:fromProduction", { order: saved.workOrder.number })
+        : t("itemCost:fromAnyProduction");
+    }
+    return saved.updatedByName
+      ? t("itemCost:manual", { name: saved.updatedByName })
+      : t("itemCost:manualUnknown");
+  };
 
   return (
     <RecordSection

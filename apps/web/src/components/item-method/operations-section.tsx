@@ -14,6 +14,7 @@ import {
   RecordSection,
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
+import { InstructionPicker } from "@/components/production/instruction-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +55,8 @@ import {
   updateItemOperationStep,
 } from "@/fetchers/item-method/item-method";
 import { useItemMethodOptions } from "@/hooks/queries/item-method/use-item-methods";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
 import { moveId } from "./bom-lines-section";
@@ -247,6 +250,12 @@ function OperationCard({
                       name: operation.inspectionChecklist.name,
                     })
                   : t("itemMethods:operations.checklist")}
+              </span>
+            )}
+            {operation.workInstruction && (
+              <span>
+                {operation.workInstruction.number} ·{" "}
+                {operation.workInstruction.name}
               </span>
             )}
           </p>
@@ -487,6 +496,8 @@ type OperationForm = {
   parallel: boolean;
   instruction: string;
   inspectionChecklistId: string | null;
+  workInstructionId: string | null;
+  workInstructionRequired: boolean;
 };
 
 function initialOperation(
@@ -502,6 +513,8 @@ function initialOperation(
     parallel: operation?.parallel ?? false,
     instruction: operation?.instruction ?? "",
     inspectionChecklistId: operation?.inspectionChecklist?.id ?? null,
+    workInstructionId: operation?.workInstruction?.id ?? null,
+    workInstructionRequired: operation?.workInstructionRequired ?? false,
   };
 }
 
@@ -560,6 +573,11 @@ function OperationDialog({
   const open = state !== null;
   const editing = state?.mode === "edit" ? state.operation : null;
   const options = useItemMethodOptions(workspaceId, open);
+  // Work instructions belong to the Production app.
+  const apps = useWorkspaceApps(workspaceId);
+  const { canReadWorkInstructions } = useWorkspacePermission();
+  const instructions =
+    apps.isEnabled("production") && canReadWorkInstructions();
   const [form, setForm] = useState(() => initialOperation(editing));
   const [runTime, setRunTime] = useState(editing?.runMinutes ?? "0");
   const [runUnit, setRunUnit] = useState<RunTimeUnit>("minutes");
@@ -608,6 +626,13 @@ function OperationDialog({
       instruction: form.instruction.trim() || null,
       inspectionChecklistId:
         form.type === "inspection" ? form.inspectionChecklistId : null,
+      ...(instructions
+        ? {
+            workInstructionId: form.workInstructionId,
+            workInstructionRequired:
+              form.workInstructionId !== null && form.workInstructionRequired,
+          }
+        : {}),
     };
     const done = editing
       ? await writer.run(
@@ -797,6 +822,34 @@ function OperationDialog({
               />
               {t("itemMethods:operations.parallelLabel")}
             </label>
+            {instructions && (
+              <div className="space-y-1.5">
+                <Label htmlFor={`${id}-work-instruction`}>
+                  {t("itemMethods:operations.workInstruction")}
+                </Label>
+                <InstructionPicker
+                  id={`${id}-work-instruction`}
+                  workspaceId={workspaceId}
+                  value={form.workInstructionId}
+                  onChange={(value) => set("workInstructionId", value)}
+                />
+                {form.workInstructionId && (
+                  <label
+                    className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11"
+                    htmlFor={`${id}-instruction-required`}
+                  >
+                    <Switch
+                      id={`${id}-instruction-required`}
+                      checked={form.workInstructionRequired}
+                      onCheckedChange={(checked) =>
+                        set("workInstructionRequired", checked === true)
+                      }
+                    />
+                    {t("itemMethods:operations.workInstructionRequired")}
+                  </label>
+                )}
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor={`${id}-instruction`}>
                 {t("itemMethods:operations.instruction")}

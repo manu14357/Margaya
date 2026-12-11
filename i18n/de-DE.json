@@ -2675,7 +2675,10 @@
 				"purchase_order": "Bestellungen",
 				"rfq": "Angebotsanfragen",
 				"stock": "Bestand",
-				"supplier": "Lieferanten"
+				"supplier": "Lieferanten",
+				"lot": "Chargen",
+				"work_instruction": "Arbeitsanweisungen",
+				"work_order": "Fertigungsaufträge"
 			},
 			"permissions": {
 				"project": {
@@ -3212,6 +3215,72 @@
 					"update": {
 						"description": "Lieferanten, ihre Ansprechpersonen, Adressen und Artikel bearbeiten.",
 						"label": "Lieferanten bearbeiten"
+					}
+				},
+				"lot": {
+					"read": {
+						"label": "Chargen ansehen",
+						"description": "Chargen und Seriennummern sehen und nachverfolgen, wohin sie gegangen sind."
+					},
+					"update": {
+						"label": "Chargen bearbeiten",
+						"description": "Nummern, Daten und Eigenschaften ändern und Chargen teilen oder zusammenführen."
+					},
+					"hold": {
+						"label": "Chargen sperren",
+						"description": "Chargen und Seriennummern sperren, entsperren und ablehnen."
+					},
+					"recall": {
+						"label": "Rückrufe durchführen",
+						"description": "Einen Rückruf eröffnen und alle dabei gefundenen Chargen und Seriennummern sperren."
+					}
+				},
+				"work_order": {
+					"read": {
+						"label": "Fertigungsaufträge ansehen",
+						"description": "Fertigungsaufträge und ihren Fortschritt in den sichtbaren Projekten sehen. Für Kosten ist auch das Recht zum Ansehen von Kosten nötig."
+					},
+					"create": {
+						"label": "Fertigungsaufträge erstellen",
+						"description": "Fertigungsaufträge erstellen, einzeln oder als Serie."
+					},
+					"update": {
+						"label": "Fertigungsaufträge bearbeiten",
+						"description": "Fertigungsaufträge bearbeiten, pausieren und in eine Rangfolge bringen sowie eine Prüfung mit Begründung übergehen."
+					},
+					"release": {
+						"label": "Fertigungsaufträge freigeben",
+						"description": "Fertigungsaufträge in die Werkstatt geben."
+					},
+					"report": {
+						"label": "Arbeit melden",
+						"description": "Arbeitsgänge starten und beenden sowie Mengen, Schritte und Material erfassen."
+					},
+					"complete": {
+						"label": "Fertigungsaufträge fertigstellen",
+						"description": "Fertigungsaufträge fertigstellen und fertiggestellte wieder öffnen."
+					},
+					"close": {
+						"label": "Fertigungsaufträge abschließen",
+						"description": "Fertiggestellte Fertigungsaufträge abschließen und ihre Restkosten abrechnen."
+					},
+					"cancel": {
+						"label": "Fertigungsaufträge stornieren",
+						"description": "Fertigungsaufträge stornieren, die nicht mehr fertiggestellt werden."
+					}
+				},
+				"work_instruction": {
+					"read": {
+						"label": "Arbeitsanweisungen ansehen",
+						"description": "Arbeitsanweisungen sehen."
+					},
+					"run": {
+						"label": "Nach Arbeitsanweisungen arbeiten",
+						"description": "Arbeitsanweisungen durchgehen und ihre Prüfungen ausfüllen."
+					},
+					"manage": {
+						"label": "Arbeitsanweisungen verwalten",
+						"description": "Arbeitsanweisungen schreiben, veröffentlichen und archivieren."
 					}
 				}
 			},
@@ -5708,6 +5777,10 @@
 			"supplier_quote_submitted": {
 				"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen.",
 				"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet"
+			},
+			"operation_assigned": {
+				"content": "{{itemNumber}} {{itemName}}",
+				"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
 			}
 		},
 		"inbox": {
@@ -5767,7 +5840,8 @@
 				"unavailable": "Diese Aufgabe ist nicht mehr verfügbar",
 				"label": "Lesebereich",
 				"showProperties": "Eigenschaften anzeigen",
-				"hideProperties": "Eigenschaften ausblenden"
+				"hideProperties": "Eigenschaften ausblenden",
+				"openOperation": "Arbeitsgang öffnen"
 			},
 			"retry": "Erneut versuchen",
 			"snooze": {
@@ -5851,7 +5925,8 @@
 				"purchase_order_confirmed": "Ein Lieferant hat eine Bestellung bestätigt",
 				"purchase_order_late": "Eine Bestellung ist überfällig",
 				"supplier_quote_declined": "Ein Lieferant gibt kein Angebot ab",
-				"supplier_quote_submitted": "Ein Lieferant hat Preise gesendet"
+				"supplier_quote_submitted": "Ein Lieferant hat Preise gesendet",
+				"operation_assigned": "hat dir einen Arbeitsgang zugewiesen"
 			},
 			"viewing": {
 				"archived": "Archivierte Benachrichtigungen werden angezeigt",
@@ -6203,7 +6278,18 @@
 		"reopened": "hat die Aufgabe von {{from}} nach {{to}} wieder geöffnet: {{reason}}",
 		"viaSharedDevice": "über das gemeinsame Gerät {{name}}",
 		"assetLinked": "hat {{code}} · {{name}} verknüpft",
-		"assetUnlinked": "hat die Verknüpfung mit {{code}} · {{name}} entfernt"
+		"assetUnlinked": "hat die Verknüpfung mit {{code}} · {{name}} entfernt",
+		"workOrder": {
+			"cancelled": "hat den Fertigungsauftrag {{number}} storniert",
+			"closed": "hat den Fertigungsauftrag {{number}} abgeschlossen",
+			"completed": "hat den Fertigungsauftrag {{number}} fertiggestellt",
+			"created": "hat den Fertigungsauftrag {{number}} erstellt",
+			"deleted": "hat den Fertigungsauftrag {{number}} gelöscht",
+			"draft": "hat den Fertigungsauftrag {{number}} auf Entwurf zurückgesetzt",
+			"inProgress": "hat den Fertigungsauftrag {{number}} in Arbeit genommen",
+			"paused": "hat den Fertigungsauftrag {{number}} pausiert",
+			"released": "hat den Fertigungsauftrag {{number}} freigegeben"
+		}
 	},
 	"tasks": {
 		"recurrence": {
@@ -7029,7 +7115,10 @@
 			"editEndBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
 			"editSave": "Speichern",
 			"edited": "Zeiteintrag aktualisiert",
-			"editError": "Der Zeiteintrag konnte nicht aktualisiert werden"
+			"editError": "Der Zeiteintrag konnte nicht aktualisiert werden",
+			"machine": "Maschine",
+			"machineTime": "Maschinenzeit",
+			"setup": "Rüsten"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} ausgewählt",
@@ -11147,7 +11236,9 @@
 			"project": "Projekt",
 			"hours": "Stunden",
 			"formerMember": "Ehemaliges Mitglied",
-			"empty": "In diesem Zeitraum wurde keine Zeit erfasst"
+			"empty": "In diesem Zeitraum wurde keine Zeit erfasst",
+			"machine": "Maschinenzeit",
+			"machineNote": "Die eigene Zeit der Arbeitsplätze. Sie ist in den anderen Zahlen nicht enthalten."
 		}
 	},
 	"pages": {
@@ -25285,7 +25376,20 @@
 			"projectBoard": "Projekt-Board",
 			"offline": "Offline – letzter Stand wird angezeigt",
 			"updated": "Aktualisiert {{time}}",
-			"slidePosition": "Folie {{current}} von {{total}}"
+			"slidePosition": "Folie {{current}} von {{total}}",
+			"queue": {
+				"down": "Steht still",
+				"due": "Fällig am {{date}}",
+				"late": "Verspätet seit {{date}}",
+				"maintained": "In Wartung",
+				"next": "Als Nächstes",
+				"nothingNext": "Es steht nichts an.",
+				"nothingRuns": "Es läuft nichts.",
+				"now": "Jetzt",
+				"pieces": "{{good}} von {{target}} {{unit}}",
+				"since": "seit {{time}}",
+				"waits": "wartet auf vorherige Arbeit"
+			}
 		},
 		"editor": {
 			"newTitle": "Neue Anzeigetafel",
@@ -25298,7 +25402,7 @@
 			"themeLight": "Hell",
 			"showClock": "Uhr anzeigen",
 			"slides": "Folien",
-			"slidesHint": "Jede Folie ist das Projekt-Board oder eine geteilte Ansicht und wird so lange gezeigt, wie du festlegst.",
+			"slidesHint": "Jede Folie ist das Projekt-Board, eine geteilte Ansicht oder ein Arbeitsplatz und wird so lange gezeigt, wie du festlegst.",
 			"slideShows": "Folie {{number}} zeigt",
 			"dwell": "Sekunden auf dem Bildschirm",
 			"projectBoard": "Projekt-Board",
@@ -25342,7 +25446,8 @@
 			},
 			"cancel": "Abbrechen",
 			"save": "Speichern",
-			"create": "Anzeigetafel erstellen"
+			"create": "Anzeigetafel erstellen",
+			"workCenter": "Arbeitsplatz: {{name}}"
 		},
 		"toast": {
 			"saved": "Anzeigetafel gespeichert",
@@ -25630,8 +25735,15 @@
 				"attachmentUpload": "Foto oder Datei",
 				"inspectionStart": "Inspektion gestartet",
 				"inspectionAnswer": "Antwort in Inspektion",
-				"inspectionComplete": "Inspektion abgezeichnet"
-			}
+				"inspectionComplete": "Inspektion abgezeichnet",
+				"floorEndShift": "Schicht beendet",
+				"floorFinish": "Arbeitsgang beendet",
+				"floorPause": "Arbeit pausiert",
+				"floorReport": "Stückzahl gemeldet",
+				"floorStart": "Arbeit begonnen",
+				"floorStep": "Schritt beantwortet"
+			},
+			"sendAnyway": "Trotzdem senden"
 		},
 		"taskChanges": {
 			"title": "Wartet auf diesem Gerät"
@@ -25702,11 +25814,16 @@
 			"name": "Artikel"
 		},
 		"lots": {
-			"description": "Chargen und Seriennummern vom Wareneingang bis zum Versand verfolgen.",
-			"name": "Chargen und Seriennummern"
+			"description": "Chargen und Seriennummern, rückverfolgbar vom Wareneingang bis zum Versand.",
+			"name": "Chargen",
+			"preview": {
+				"capture": "Erfasse eine Charge oder Seriennummer bei jedem Wareneingang, jeder Umlagerung, jeder Zählung und jedem Warenausgang.",
+				"recall": "Sperre alles, was mit einer fehlerhaften Charge in Berührung kam, und verfolge es in einer Aufgabe nach.",
+				"trace": "Sieh mit einem Klick, woraus eine Charge hergestellt wurde und wohin sie gegangen ist."
+			}
 		},
 		"maintenance": {
-			"description": "Halte Maschinen mit Arbeitsaufträgen und vorbeugender Instandhaltung am Laufen.",
+			"description": "Halte Maschinen mit Instandhaltungsaufträgen und geplanter Wartung am Laufen.",
 			"name": "Instandhaltung",
 			"preview": {
 				"orders": "Lege Instandhaltungsaufträge für Störungen an und verfolge sie bis zur Erledigung.",
@@ -25721,7 +25838,12 @@
 		},
 		"production": {
 			"description": "Fertigungsaufträge in der Werkstatt planen und ausführen.",
-			"name": "Fertigung"
+			"name": "Fertigung",
+			"preview": {
+				"costs": "Vergleiche, was ein Auftrag kosten sollte und was er gekostet hat.",
+				"floor": "Starte, melde und beende Arbeit auf dem Smartphone oder einem gemeinsamen Tablet.",
+				"orders": "Plane Fertigungsaufträge aus den Fertigungsmethoden deiner Teile und gib sie frei, wenn alles bereit ist."
+			}
 		},
 		"purchasing": {
 			"description": "Bei Lieferanten bestellen und Wareneingänge erfassen.",
@@ -26728,7 +26850,9 @@
 			"up": "In Betrieb",
 			"deleteDescription": "Nur ein Arbeitsplatz, den weder ein Auftrag noch ein Plan verwendet, kann gelöscht werden. Ein verwendeter bleibt bestehen; deaktiviere ihn stattdessen.",
 			"refRoutings_one": "{{count}} Arbeitsplan",
-			"refRoutings_other": "{{count}} Arbeitspläne"
+			"refRoutings_other": "{{count}} Arbeitspläne",
+			"refWorkOrders_one": "{{count}} Fertigungsauftrag",
+			"refWorkOrders_other": "{{count}} Fertigungsaufträge"
 		},
 		"task": {
 			"loadError": "Der Instandhaltungsauftrag konnte nicht geladen werden.",
@@ -27305,7 +27429,12 @@
 				"rfq": "Angebotsanfragen",
 				"supplier_quote": "Lieferantenangebote",
 				"inventory_count": "Bestandszählungen",
-				"inventory_kanban": "Kanban-Karten"
+				"inventory_kanban": "Kanban-Karten",
+				"lot_batch": "Chargen",
+				"lot_recall": "Rückrufe",
+				"lot_serial": "Seriennummern",
+				"work_instruction": "Arbeitsanweisungen",
+				"work_order": "Fertigungsaufträge"
 			},
 			"suffix": "Suffix",
 			"title": "Nummerierung",
@@ -27898,7 +28027,9 @@
 			"maintenance": "Instandhaltung",
 			"quality": "Qualität",
 			"inventory": "Bestand",
-			"purchasing": "Einkauf"
+			"purchasing": "Einkauf",
+			"lots": "Chargen",
+			"production": "Fertigung"
 		},
 		"description": "Begriffe aus den Modulen, einfach erklärt.",
 		"empty": "Kein Begriff passt zu „{{query}}“.",
@@ -28079,6 +28210,58 @@
 			"stockLocation": {
 				"definition": "Ein Regal, Fach, Behälter oder Bereich innerhalb einer Niederlassung, in dem Bestand liegt.",
 				"term": "Lagerplatz"
+			},
+			"backflush": {
+				"definition": "Material wird automatisch aus dem Bestand entnommen, wenn fertige Teile in den Bestand gebucht werden, statt vorher von Hand.",
+				"term": "Retrograde Entnahme"
+			},
+			"genealogy": {
+				"definition": "Die Geschichte einer Charge in beide Richtungen: woraus sie hergestellt wurde und worin sie verwendet wurde.",
+				"term": "Rückverfolgung"
+			},
+			"lot": {
+				"definition": "Eine Menge eines Artikels, die zusammen hergestellt oder geliefert wurde und eine gemeinsame Nummer trägt.",
+				"term": "Charge"
+			},
+			"lotHold": {
+				"definition": "Eine gesperrte Charge bleibt im Bestand, kann aber nicht verwendet oder versendet werden, bis jemand die Sperre aufhebt.",
+				"term": "Sperre"
+			},
+			"operation": {
+				"definition": "Ein Schritt bei der Herstellung eines Teils, ausgeführt an einem Arbeitsplatz, zum Beispiel Zuschnitt oder Montage.",
+				"term": "Arbeitsgang"
+			},
+			"productionRecord": {
+				"definition": "Ein festgeschriebener Nachweis, wer einen Auftrag gefertigt hat, aus welchen Chargen und mit welchen Prüfungen. Jemand prüft und bestätigt ihn.",
+				"term": "Fertigungsprotokoll"
+			},
+			"recall": {
+				"definition": "Alles finden und sperren, worin eine fehlerhafte Charge verwendet wurde, und die Kunden informieren, die es erhalten haben.",
+				"term": "Rückruf"
+			},
+			"routing": {
+				"definition": "Die Liste der Arbeitsgänge, die ein Teil durchläuft, in ihrer Reihenfolge.",
+				"term": "Arbeitsplan"
+			},
+			"scrapAllowance": {
+				"definition": "Zusätzliche Teile, die mitgefertigt werden, weil mit Verlusten gerechnet wird.",
+				"term": "Ausschusszuschlag"
+			},
+			"serialNumber": {
+				"definition": "Eine Nummer für ein einzelnes Stück. Keine zwei Stück eines Artikels haben dieselbe.",
+				"term": "Seriennummer"
+			},
+			"shelfLife": {
+				"definition": "Wie lange ein Artikel nach der Herstellung oder dem Wareneingang verwendet werden darf.",
+				"term": "Haltbarkeit"
+			},
+			"workInProgress": {
+				"definition": "Die Kosten für Material und Arbeit, die bereits in noch nicht fertigen Aufträgen stecken.",
+				"term": "Ware in Arbeit"
+			},
+			"workOrder": {
+				"definition": "Der Auftrag, eine Menge eines Artikels bis zu einem Termin herzustellen.",
+				"term": "Fertigungsauftrag"
 			}
 		},
 		"title": "Glossar"
@@ -28118,7 +28301,10 @@
 			"unit": "Einheit",
 			"version": "v{{version}}",
 			"outdated": "Ältere Revision",
-			"outdatedHint": "Eine andere Revision dieses Artikels ist die aktuelle."
+			"outdatedHint": "Eine andere Revision dieses Artikels ist die aktuelle.",
+			"backflush": "Automatisch aus dem Bestand entnehmen",
+			"backflushBadge": "Automatische Entnahme",
+			"backflushHint": "Ein Fertigungsauftrag entnimmt dieses Teil aus dem Bestand, wenn fertige Teile in den Bestand gebucht werden. Aus: Das Material wird von Hand entnommen, wie immer bei Chargen und Seriennummern."
 		},
 		"changeStage": {
 			"approved": "Genehmigt",
@@ -28193,7 +28379,9 @@
 			"runInvalid": "Gib die Stückzeit als Zahl ein, zum Beispiel 2.5.",
 			"runResult": "{{minutes}} Minuten pro Einheit",
 			"runTime": "Stückzeit pro Einheit",
-			"runTimeUnit": "Stückzeit angeben in"
+			"runTimeUnit": "Stückzeit angeben in",
+			"workInstruction": "Arbeitsanweisung",
+			"workInstructionRequired": "Die Anweisung muss vor dem Arbeitsgang beendet sein"
 		},
 		"operationType": {
 			"assembly": "Montage",
@@ -28220,7 +28408,7 @@
 			"search": "Nach Nummer oder Name suchen"
 		},
 		"rollup": {
-			"assumedHint": "Zugekaufte und gelagerte Teile haben noch keine eigenen Kosten. Gib ein, was jedes voraussichtlich kostet; lass ein Feld leer, um das Teil als fehlend auszuweisen.",
+			"assumedHint": "Diese Kalkulation berücksichtigt die Kosten von zugekauften und gelagerten Teilen nicht. Gib ein, was jedes voraussichtlich kostet; lass ein Feld leer, um das Teil als fehlend auszuweisen.",
 			"assumedTitle": "Angenommene Stückkosten ({{currency}})",
 			"breakdown": "Kosten nach Komponente",
 			"costInvalid": "Gib alle Kosten als Betrag ein, zum Beispiel 12.50.",
@@ -28761,6 +28949,14 @@
 			"purchasing": {
 				"description": "Führe hier deine Lieferanten und ihre Preise, sende Bestellungen und erfasse, was dazu eintrifft.",
 				"title": "Willkommen im Einkauf"
+			},
+			"lots": {
+				"description": "Gib Chargen und einzelnen Stücken eine Nummer und sieh, woher sie kommen und wohin sie gegangen sind.",
+				"title": "Willkommen bei den Chargen"
+			},
+			"production": {
+				"description": "Erstelle Fertigungsaufträge für die Teile, die du herstellst, melde Arbeit direkt aus der Werkstatt und buche Fertiges in den Bestand.",
+				"title": "Willkommen in der Fertigung"
 			}
 		},
 		"progress": "{{done}} von {{total}} erledigt"
@@ -29088,6 +29284,15 @@
 				"firstOrder": "Bestellung erstellen",
 				"supplier": "Lieferanten hinzufügen",
 				"supplierItem": "Artikel eines Lieferanten hinzufügen"
+			},
+			"lots": {
+				"firstLot": "Erste Charge empfangen oder erstellen",
+				"trackedItem": "Artikel nach Charge oder Seriennummer führen"
+			},
+			"production": {
+				"firstOrder": "Fertigungsauftrag erstellen",
+				"firstReport": "Arbeit an einem Arbeitsgang melden",
+				"project": "Projekt für Fertigungsaufträge wählen"
 			}
 		}
 	},
@@ -29269,7 +29474,7 @@
 			"no-priority": "Keine Priorität",
 			"urgent": "Dringend"
 		},
-		"subtitle": "Regeln, die im gesamten Workspace auf App-Datensätze reagieren: Abweichungsberichte, Inspektionen, Instandhaltungsaufträge, Artikel und Änderungsanträge. Projektregeln bleiben in den Workflow-Einstellungen des jeweiligen Projekts.",
+		"subtitle": "Regeln, die im gesamten Workspace auf App-Datensätze reagieren: Abweichungsberichte, Inspektionen, Instandhaltungsaufträge, Fertigungsaufträge, Chargen, Artikel und Änderungsanträge. Projektregeln bleiben in den Workflow-Einstellungen des jeweiligen Projekts.",
 		"summary_one": "Wenn {{trigger}} · {{count}} Aktion",
 		"summary_other": "Wenn {{trigger}} · {{count}} Aktionen",
 		"title": "Automatisierung",
@@ -29353,7 +29558,15 @@
 				"replace": "Ersetzen: {{total}}",
 				"save": "Ergebnis speichern",
 				"saveQuantity": "{{quantity}} speichern",
-				"title": "Ergebnis eingeben"
+				"title": "Ergebnis eingeben",
+				"addNew": "Als neu hinzufügen",
+				"changeNumber": "Nummer ändern",
+				"expiresOn": "Ablaufdatum auf dem Etikett, falls vorhanden",
+				"notThere": "Nicht hier",
+				"serial": "Seriennummer",
+				"there": "Ist hier",
+				"unknownBatch": "Dieser Artikel hat keine Charge {{number}}. Prüfe die Nummer auf dem Etikett. Stimmt sie? Dann füge sie als neue Charge hinzu.",
+				"unknownSerial": "Dieser Artikel hat keine Seriennummer {{number}}. Prüfe die Nummer auf dem Etikett. Stimmt sie? Dann füge sie als neue hinzu."
 			},
 			"export": "Als CSV exportieren",
 			"filterSite": "Nach Niederlassung filtern",
@@ -29573,7 +29786,9 @@
 				"sent": "{{number}} wurde zur Genehmigung gesendet",
 				"set": "Setzen auf",
 				"submit": "Korrigieren",
-				"title": "Bestand korrigieren"
+				"title": "Bestand korrigieren",
+				"whichBatch": "Charge",
+				"whichSerial": "Seriennummer"
 			},
 			"approvalBanner": "Wartet auf Genehmigung. Der Bestand ändert sich nach Genehmigung und Buchung.",
 			"approvalPolicy": {
@@ -29610,7 +29825,8 @@
 				"quantity": "Richtige Menge",
 				"sourceDescription": "{{line}}. Diese Position gehört zu einer Bestellung, daher kann die Menge nur verringert werden.",
 				"submit": "Berichtigen",
-				"title": "Menge berichtigen"
+				"title": "Menge berichtigen",
+				"perLot": "Was jeweils richtig gewesen wäre"
 			},
 			"createdBy": "Erstellt von {{name}} am {{date}}",
 			"deleteDescription": "Der Entwurf und seine Positionen werden entfernt. Der Bestand ändert sich nicht.",
@@ -29626,7 +29842,12 @@
 				"move_out": "Abgang durch Umlagerung",
 				"receipt": "Eingegangen",
 				"scrap": "Verschrottet",
-				"shipment": "Versendet"
+				"shipment": "Versendet",
+				"issue": "Entnommen",
+				"issue_return": "Rückgabe aus der Fertigung",
+				"lot_in": "Chargenwechsel, Zugang",
+				"lot_out": "Chargenwechsel, Abgang",
+				"output": "Gefertigt"
 			},
 			"fileLibrary": "Lagerbeleg",
 			"filterKind": "Art",
@@ -29708,7 +29929,8 @@
 				"adjustment": "Bestandskorrektur",
 				"receipt": "Wareneingang",
 				"shipment": "Warenausgang",
-				"transfer": "Umlagerung"
+				"transfer": "Umlagerung",
+				"issue": "Materialentnahme"
 			},
 			"kindAll": "Alle Arten",
 			"kindHint": {
@@ -29746,7 +29968,13 @@
 				"unit": "Einheit",
 				"usualBin": "Standardlagerplatz",
 				"was": "vorher {{quantity}}",
-				"why": "Warum"
+				"why": "Warum",
+				"batchesMissing": "Charge wählen",
+				"fewerLots": "Weniger anzeigen",
+				"moreLots_one": "{{count}} weitere",
+				"moreLots_other": "{{count}} weitere",
+				"nextNumber": "Nächste Nummer",
+				"serialsMissing": "Seriennummern wählen"
 			},
 			"lines": {
 				"empty": "Dieser Beleg hat keine Positionen.",
@@ -29774,7 +30002,8 @@
 				"adjustment": "Bestandskorrekturen",
 				"receipt": "Wareneingänge",
 				"shipment": "Warenausgänge",
-				"transfer": "Umlagerungen"
+				"transfer": "Umlagerungen",
+				"issue": "Materialentnahmen"
 			},
 			"pdf": {
 				"carrier": "Spediteur",
@@ -29806,7 +30035,15 @@
 				"to": "An",
 				"tracking": "Sendungsnummer",
 				"unit": "Einheit",
-				"voided": "Storniert"
+				"voided": "Storniert",
+				"direction": "Entnahme oder Rückgabe",
+				"downloadIssueSlip": "Materialentnahmeschein herunterladen (PDF)",
+				"issued": "Entnommen",
+				"issuedAt": "Niederlassung",
+				"issuedBy": "Entnommen von",
+				"issueSlip": "Materialentnahmeschein",
+				"returned": "Zurückgegeben",
+				"workOrder": "Fertigungsauftrag"
 			},
 			"pick": {
 				"partHint": "Gib weniger ein, um nur einen Teil umzulagern. Der Rest bleibt offen.",
@@ -29839,7 +30076,7 @@
 				"inspectionBinMissing": "Einige Artikel werden beim Eintreffen geprüft, aber diese Niederlassung hat keinen Inspektionsplatz. Ein Admin legt ihn in den Bestandseinstellungen fest.",
 				"inspectionHold": "{{item}} auf {{bin}}: {{held}} warten auf Inspektion und können nicht entnommen werden.",
 				"inspectionHoldHidden": "{{item}}: Ein Teil des Bestands dort wartet auf Inspektion und kann nicht entnommen werden.",
-				"itemNeedsLots": "{{item}} wird nach Charge oder Seriennummer verfolgt. Das unterstützen Lagerbelege noch nicht.",
+				"itemNeedsLots": "{{item}} wird nach Charge oder Seriennummer geführt. Schalte das Modul „Chargen“ ein, um diesen Artikel zu bewegen.",
 				"itemNotStocked": "{{item}} wird nicht auf Lager geführt. Ändere zuerst die Verfolgung am Artikel.",
 				"leavesHold": "{{item}}: Der Bestand auf {{bin}} ist nicht verfügbar. Durch diese Umlagerung wird er verfügbar.",
 				"negativeStock": "{{item}}: {{onHand}} vorhanden, {{needed}} benötigt.",
@@ -29858,7 +30095,23 @@
 				"siteArchived": "{{site}} ist archiviert und nimmt keinen neuen Bestand auf.",
 				"sourceLineIncrease": "Diese Position gehört zu einer Bestellung. Buche den Rest dort.",
 				"storageRule": "{{item}} braucht einen Lagerplatz vom Typ {{types}} (Regel „{{rule}}“).",
-				"storageRuleBin": "{{item}} braucht einen Lagerplatz vom Typ {{types}}, und {{bin}} ist keiner (Regel „{{rule}}“)."
+				"storageRuleBin": "{{item}} braucht einen Lagerplatz vom Typ {{types}}, und {{bin}} ist keiner (Regel „{{rule}}“).",
+				"batchMissing": "{{item}}: Wähle die Chargen.",
+				"lotExpired": "{{item}} ist am {{date}} abgelaufen.",
+				"lotExpiredNeedsReason": "{{item}} ist am {{date}} abgelaufen. Gib einen Grund an, um den Bestand trotzdem zu verwenden.",
+				"lotExpiresBeforeMade": "{{item}}: Das Ablaufdatum liegt vor dem Herstellungsdatum.",
+				"lotExpiryDiffers": "{{item}} ist bereits vorhanden und läuft am {{date}} ab. Dieses Datum bleibt.",
+				"lotExpiryMissing": "{{item}}: Gib das Ablaufdatum ein.",
+				"lotExpiryNone": "{{item}} ist bereits ohne Ablaufdatum vorhanden. Das bleibt so.",
+				"lotOf": "{{item}}, {{lot}}",
+				"lotOnHold": "{{item}} ist gesperrt.",
+				"lotPropertyInvalid": "{{item}}: Prüfe „{{property}}“.",
+				"lotPropertyMissing": "{{item}}: Gib „{{property}}“ ein.",
+				"lotRejected": "{{item}} wurde abgelehnt.",
+				"lotsDoNotAddUp": "{{item}}: Die Chargen ergeben zusammen {{total}}, in der Position steht {{quantity}}.",
+				"serialInStock": "{{item}} ist bereits im Bestand.",
+				"serialMissing": "{{item}}: Wähle die Seriennummern.",
+				"serialNotOne": "{{item}}: Eine Seriennummer steht für genau ein Stück."
 			},
 			"purpose": {
 				"customer": "An einen Kunden",
@@ -29939,8 +30192,11 @@
 				"leavesHold": "Bestand hat einen nicht verfügbaren Lagerplatz verlassen.",
 				"negativeStock": "Der Bestand fällt unter null.",
 				"overShipment": "Mehr als bestellt.",
-				"storageRule": "Der Lagerplatz erfüllt eine Lagerregel nicht."
-			}
+				"storageRule": "Der Lagerplatz erfüllt eine Lagerregel nicht.",
+				"lotExpired": "Abgelaufener Bestand wurde verwendet",
+				"lotExpiryDiffers": "Die Charge hatte ein anderes Ablaufdatum"
+			},
+			"sourceWorkOrder": "Fertigungsauftrag"
 		},
 		"kanban": {
 			"alreadyAsked": "Nachschub läuft bereits",
@@ -30132,7 +30388,10 @@
 				"move": "Umlagerungen",
 				"receipt": "Wareneingänge",
 				"scrap": "Verschrottungen",
-				"shipment": "Warenausgänge"
+				"shipment": "Warenausgänge",
+				"issue": "Für die Fertigung entnommen",
+				"lot": "Geteilt oder zusammengeführt",
+				"output": "Gefertigt"
 			},
 			"reversal": "Zurückgenommen",
 			"reversed": "Wurde zurückgenommen",
@@ -30146,7 +30405,12 @@
 				"move_out": "Abgang durch Umlagerung",
 				"receipt": "Eingegangen",
 				"scrap": "Verschrottet",
-				"shipment": "Versendet"
+				"shipment": "Versendet",
+				"issue": "Für die Fertigung entnommen",
+				"issue_return": "Rückgabe aus der Fertigung",
+				"lot_in": "Aus einer anderen Charge",
+				"lot_out": "In eine andere Charge",
+				"output": "Gefertigt"
 			}
 		},
 		"noAccess": {
@@ -30263,7 +30527,10 @@
 				"submit": "Umlagern",
 				"submitQuantity": "{{quantity}} umlagern",
 				"to": "Nach",
-				"toNoBin": "In der Niederlassung ohne Lagerplatz ablegen"
+				"toNoBin": "In der Niederlassung ohne Lagerplatz ablegen",
+				"clearLots": "Andere Nummer wählen",
+				"moreSerials": "Scanne die nächste Seriennummer, um sie ebenfalls umzulagern.",
+				"notThere": "{{number}} liegt nicht in {{place}}. Lagere diese Nummer einzeln um."
 			},
 			"pad": {
 				"back": "Letzte Ziffer löschen",
@@ -30384,7 +30651,8 @@
 				"run_other": "{{count}} Zeilen importieren",
 				"template": "Beispieldatei speichern",
 				"title": "Anfangsbestand importieren",
-				"tooLarge": "Diese Datei ist größer als 2 MB. Teile sie in kleinere Dateien auf."
+				"tooLarge": "Diese Datei ist größer als 2 MB. Teile sie in kleinere Dateien auf.",
+				"lotColumns": "Für Chargen und Seriennummern zusätzlich: „lot“ (Charge) und „expires_on“ (Ablaufdatum) im Format JJJJ-MM-TT."
 			},
 			"item": {
 				"allMovements": "Alle Bewegungen",
@@ -30394,7 +30662,7 @@
 				"movements": "Letzte Bewegungen",
 				"noBin": "Kein Lagerplatz",
 				"noStockHere": "Kein Bestand in dieser Niederlassung.",
-				"notStocked": "Dieser Artikel wird nicht auf Lager geführt. Stelle seine Verfolgung auf „Nur Menge“, um Bestand dafür zu führen.",
+				"notStocked": "Dieser Artikel wird nicht auf Lager geführt. Ändere seine Verfolgung, um Bestand dafür zu führen.",
 				"planOther": "Für eine andere Niederlassung planen",
 				"title": "Bestand"
 			},
@@ -30494,21 +30762,23 @@
 			"updated": "hat die Kosten geändert"
 		},
 		"invalid": "Gib die Kosten als Zahl ein, null oder mehr, mit höchstens 6 Nachkommastellen.",
-		"lock": "Diese Kosten behalten, wenn der Artikel zu einem anderen Preis gekauft wird",
+		"lock": "Diese Kosten behalten, wenn der Artikel zu anderen Kosten eingekauft oder hergestellt wird",
 		"locked": "Gesperrt",
-		"lockedHint": "Einkäufe ändern sie nicht.",
+		"lockedHint": "Einkauf oder Herstellung ändern die Kosten nicht.",
 		"manual": "Festgelegt von {{name}}",
 		"manualUnknown": "Von Hand festgelegt",
-		"none": "Noch keine Kosten. Sie werden beim ersten Einkauf übernommen, oder du legst sie hier fest.",
-		"noneReadOnly": "Noch keine Kosten. Sie werden beim ersten Einkauf übernommen.",
+		"none": "Noch keine Kosten. Sie werden übernommen, wenn der Artikel eingekauft oder hergestellt wird, oder du legst sie hier fest.",
+		"noneReadOnly": "Noch keine Kosten. Sie werden übernommen, wenn der Artikel eingekauft oder hergestellt wird.",
 		"perUnit": "pro {{unit}}",
 		"save": "Speichern",
 		"saved": "Kosten gespeichert",
 		"set": "Kosten festlegen",
 		"title": "Artikelkosten",
 		"unitCost": "Kosten",
-		"unlockedHint": "Der nächste Einkauf ändert sie.",
-		"updated": "Aktualisiert am {{date}}"
+		"unlockedHint": "Sie ändern sich, wenn der Artikel eingekauft oder hergestellt wird.",
+		"updated": "Aktualisiert am {{date}}",
+		"fromAnyProduction": "Aus einem Fertigungsauftrag",
+		"fromProduction": "Aus Fertigungsauftrag {{order}}"
 	},
 	"purchasing": {
 		"dashboard": {
@@ -30742,7 +31012,10 @@
 				"sent": "hat Revision {{revision}} an {{to}} gesendet",
 				"takenBack_one": "hat {{count}} eingegangene Position zurückgenommen",
 				"takenBack_other": "hat {{count}} eingegangene Positionen zurückgenommen",
-				"why": "{{said}} ({{reason}})"
+				"why": "{{said}} ({{reason}})",
+				"quoteChanged": "hat die Verknüpfung mit Angebot {{quote}} entfernt: Es kann nicht mehr bestellt werden",
+				"quoteGone": "hat die Verknüpfung mit dem Lieferantenangebot entfernt: Das Angebot wurde gelöscht",
+				"quoteOrderedElsewhere": "hat die Verknüpfung mit Angebot {{quote}} entfernt: Es wurde inzwischen mit {{order}} bestellt"
 			},
 			"late": "Überfällig seit {{date}}",
 			"lineForm": {
@@ -31648,7 +31921,8 @@
 				"itemUpdated": "hat die Einkaufsdaten des Artikels {{item}} geändert",
 				"pricesChanged": "hat die Preise von {{item}} geändert",
 				"warnApprovalLost": "Durch die Änderung entfiel die Genehmigung.",
-				"warnSimilar": "Ein anderer Lieferant sah gleich aus."
+				"warnSimilar": "Ein anderer Lieferant sah gleich aus.",
+				"itemsImported": "hat Artikel aus einer Datei importiert: {{added}} hinzugefügt, {{updated}} geändert"
 			},
 			"import": {
 				"action": "Lieferanten importieren",
@@ -31726,7 +32000,31 @@
 				"searchItem": "Nach Nummer oder Name suchen",
 				"stillSold": "Wird von diesem Lieferanten noch verkauft",
 				"supplier": "Lieferant",
-				"title": "Artikel und Preise"
+				"title": "Artikel und Preise",
+				"import": {
+					"action": "Importieren",
+					"changedPrices_one": "{{count}} Preis geändert",
+					"changedPrices_other": "{{count}} Preise geändert",
+					"columnsHint": "Nur die Spalte „item_number“ ist nötig. Exportiere die Artikel, um eine Datei mit allen Spalten zu erhalten.",
+					"description": "Was dir {{supplier}} verkauft, mit einer Zeile pro Preis. Prüfe zuerst die Datei. Nichts wird gespeichert, bis du sie importierst; dann werden alle Zeilen gespeichert oder keine.",
+					"differs_one": "{{count}} Artikel weicht von der Datei ab und bleibt, wie er ist",
+					"differs_other": "{{count}} Artikel weichen von der Datei ab und bleiben, wie sie sind",
+					"existing": "Bereits auf der Liste stehende Artikel",
+					"keptPrices_one": "{{count}} gespeicherter Preis ist nicht in der Datei. Er bleibt erhalten.",
+					"keptPrices_other": "{{count}} gespeicherte Preise sind nicht in der Datei. Sie bleiben erhalten.",
+					"newPrices_one": "{{count}} neuer Preis",
+					"newPrices_other": "{{count}} neue Preise",
+					"run_one": "{{count}} Artikel importieren",
+					"run_other": "{{count}} Artikel importieren",
+					"skipHint": "Nur neue Artikel werden hinzugefügt. Die Prüfung zeigt, wo die Datei abweicht.",
+					"summary": "Artikel: {{create}} neu, {{update}} zu aktualisieren, {{skip}} unverändert",
+					"title": "Artikel und Preise importieren",
+					"tooLarge": "Die Datei ist größer als 5 MB. Teile sie auf und importiere die Teile.",
+					"unitSize": "Größe der Verkaufseinheit",
+					"updateHint": "Die Details und Preise in der Datei ersetzen die gespeicherten. Eine leere Zelle ändert nichts, und gespeicherte Preise, die nicht in der Datei stehen, bleiben erhalten.",
+					"willChange_one": "{{count}} Artikel wird geändert",
+					"willChange_other": "{{count}} Artikel werden geändert"
+				}
 			},
 			"list": {
 				"anyApproval": "Genehmigt oder nicht",
@@ -31835,5 +32133,1943 @@
 			"suppliers": "Lieferanten"
 		},
 		"title": "Einkauf"
+	},
+	"lots": {
+		"fields": {
+			"add": "Hinzufügen",
+			"addBatch": "Charge hinzufügen",
+			"addNumbers": "Seriennummern zum Hinzufügen",
+			"addSerial": "Seriennummer hinzufügen",
+			"anotherBatch": "Auf eine weitere Charge aufteilen",
+			"automatic_one": "{{count}} Stück erhält die nächste Nummer.",
+			"automatic_other": "{{count}} Stück erhalten die nächsten Nummern.",
+			"batch": "Charge",
+			"batches": "Chargen",
+			"choose": "Wählen",
+			"empty": "Hier ist nichts im Bestand",
+			"expired": "Abgelaufen am {{date}}",
+			"expires": "Läuft ab am {{date}}",
+			"expiresOn": "Ablaufdatum",
+			"known": "Diese Charge gibt es bereits. Der Bestand wird ihr hinzugefügt.",
+			"left": "Noch {{quantity}}",
+			"loadError": "Die Chargen oder Seriennummern konnten nicht geladen werden.",
+			"madeOn": "Hergestellt am",
+			"missing": "Noch {{quantity}} zu wählen",
+			"moreDetails": "Weitere Details",
+			"nextNumber": "Nächste Nummer",
+			"no": "Nein",
+			"noMatch": "Keine passende Nummer",
+			"number": "Chargennummer",
+			"optional": "{{label}} (optional)",
+			"overrideReason": "Warum abgelaufener Bestand verwendet wird",
+			"pickBatch": "Charge wählen",
+			"pickSerial": "Seriennummer wählen",
+			"quantityOf": "Menge von {{number}}",
+			"remove": "{{number}} entfernen",
+			"removeEmpty": "Diese Charge entfernen",
+			"search": "Nach Nummer suchen",
+			"serialPlaceholder": "Eingeben, einfügen oder scannen",
+			"serials": "Seriennummern",
+			"suggest": "Zuerst Ablaufendes",
+			"supplierLot": "Chargennummer des Lieferanten",
+			"tooMany": "{{quantity}} zu viel",
+			"yes": "Ja"
+		},
+		"item": {
+			"asWorkspace": "Wie überall: {{value}}",
+			"historyChanged": "hat die Regeln für Chargen und Seriennummern geändert",
+			"inStock": "Chargen im Bestand",
+			"inStockSerial": "Seriennummern im Bestand",
+			"nearExpiryHint_one": "Leer: {{count}} Tag, wie überall.",
+			"nearExpiryHint_other": "Leer: {{count}} Tage, wie überall.",
+			"numberFormat": "Format der Nummern",
+			"ownNumbers": "Eigene Chargennummern für diesen Artikel",
+			"ownSerialNumbers": "Eigene Seriennummern für diesen Artikel",
+			"property": {
+				"add": "Eigenschaft hinzufügen",
+				"edit": "Eigenschaft bearbeiten",
+				"editNamed": "{{property}} bearbeiten",
+				"hint": "Zum Beispiel eine Schmelznummer oder eine Güte. Wird beim Zugang in den Bestand abgefragt.",
+				"name": "Name",
+				"namePlaceholder": "Schmelznummer",
+				"none": "Nichts Zusätzliches",
+				"options": "Auswahlmöglichkeiten, eine pro Zeile",
+				"removeNamed": "{{property}} entfernen",
+				"required": "Erforderlich",
+				"requiredLabel": "Beim Zugang in den Bestand erforderlich",
+				"title": "Angaben zu jeder Charge",
+				"titleSerial": "Angaben zu jeder Seriennummer",
+				"type": "Art der Antwort",
+				"typeFixed": "Für {{property}} gibt es bereits Werte, daher kann die Art nicht geändert werden. Füge stattdessen eine neue Eigenschaft hinzu.",
+				"types": {
+					"boolean": "Ja oder Nein",
+					"date": "Datum",
+					"number": "Zahl",
+					"select": "Auswahl",
+					"text": "Text"
+				},
+				"used_one": "{{count}} Charge hat einen Wert für {{property}}. Er wird nicht mehr angezeigt.",
+				"used_other": "{{count}} Chargen haben einen Wert für {{property}}. Er wird nicht mehr angezeigt."
+			},
+			"rules": "Regeln für neue Chargen",
+			"rulesSerial": "Regeln für neue Seriennummern",
+			"shelfLife": {
+				"days": "Haltbarkeit in Tagen",
+				"fixed": "Feste Anzahl von Tagen",
+				"hint": "Woher das Ablaufdatum von neuem Bestand kommt.",
+				"label": "Haltbarkeit",
+				"none": "Läuft nicht ab",
+				"onReceipt": "Wird beim Wareneingang eingegeben"
+			},
+			"showAll": "Alle anzeigen"
+		},
+		"list": {
+			"anyItem": "Jeder Artikel",
+			"anyStatus": "Jeder Status",
+			"audit": {
+				"category": "Chargen",
+				"statusChanged": "Hat den Status einer Charge geändert"
+			},
+			"clear": "Filter zurücksetzen",
+			"emptyDescription": "Lege fest, dass ein Artikel nach Charge oder Seriennummer geführt wird. Seine Chargen erscheinen hier, sobald Bestand zugeht.",
+			"emptyTitle": "Noch keine Chargen",
+			"expiredOn": "Abgelaufen, haltbar bis {{date}}",
+			"expiresOn": "Haltbar bis {{date}}",
+			"item": "Artikel",
+			"kind": {
+				"batch": "Charge",
+				"serial": "Seriennummer"
+			},
+			"labels_one": "{{count}} Etikett drucken",
+			"labels_other": "{{count}} Etiketten drucken",
+			"lookInAll": "In allen Chargen suchen",
+			"more": "Mehr anzeigen",
+			"noMatchDescription": "Versuche eine andere Nummer oder weniger Filter.",
+			"noMatchInView": "Hier passt nichts. Die Charge ist möglicherweise aufgebraucht.",
+			"noMatchTitle": "Keine Chargen gefunden",
+			"notice": {
+				"content_one": "{{lotNumber}}. Letzter Haltbarkeitstag: {{day}}.",
+				"content_other": "Als erste läuft {{lotNumber}} ab. Letzter Haltbarkeitstag: {{day}}.",
+				"openLot": "Charge öffnen",
+				"openLots": "Diese Chargen anzeigen",
+				"title_one": "{{count}} Charge läuft bald ab",
+				"title_other": "{{count}} Chargen laufen bald ab",
+				"verb": "Chargen laufen bald ab"
+			},
+			"rules": {
+				"expiring": "eine Charge im Bestand bald abläuft",
+				"held": "eine Charge gesperrt wird",
+				"recallOpened": "ein Rückruf eröffnet wird",
+				"rejected": "eine Charge abgelehnt wird"
+			},
+			"search": "Chargen suchen",
+			"status": {
+				"available": "Verfügbar",
+				"on_hold": "Gesperrt",
+				"rejected": "Abgelehnt"
+			},
+			"statusLabel": "Status",
+			"supplierLot": "Lieferantencharge {{number}}",
+			"view": {
+				"all": "Alle Chargen",
+				"expired": "Abgelaufen",
+				"expiring": "Läuft bald ab",
+				"in_stock": "Im Bestand",
+				"label": "Anzeigen",
+				"used_up": "Aufgebraucht"
+			},
+			"webhookFamily": {
+				"description": "Neue Chargen, Sperren, bald ablaufende Chargen und Rückrufe",
+				"label": "Chargen"
+			}
+		},
+		"noAccess": {
+			"description": "Deine Rolle darf keine Chargen und Seriennummern sehen. Bitte einen Workspace-Admin um Zugriff.",
+			"title": "Kein Zugriff auf Chargen"
+		},
+		"page": {
+			"accept": {
+				"description": "Sie kann wieder verwendet werden, sofern nichts anderes sie sperrt.",
+				"submit": "Annehmen",
+				"title": "{{number}} wieder annehmen?"
+			},
+			"actions": {
+				"accept": "Wieder annehmen",
+				"edit": "Bearbeiten",
+				"hold": "Sperren",
+				"holdToo": "Weitere Sperre hinzufügen",
+				"label": "Etikett drucken",
+				"merge": "Andere Chargen mit dieser zusammenführen",
+				"recall": "Rückruf eröffnen",
+				"reject": "Ablehnen",
+				"release": "Entsperren",
+				"split": "Teilmenge abtrennen"
+			},
+			"back": "Zurück zu den Chargen",
+			"details": "Details",
+			"edit": {
+				"expiryReason": "Warum ändert sich das Datum?",
+				"expiryReasonHint": "Wird im Verlauf der Charge festgehalten.",
+				"noValue": "Kein Wert",
+				"submit": "Speichern",
+				"title": "Charge {{number}} bearbeiten"
+			},
+			"fields": {
+				"cameFrom": "Herkunft",
+				"created": "Erstellt",
+				"expiresOn": "Haltbar bis",
+				"item": "Artikel",
+				"manufacturedOn": "Hergestellt am",
+				"notes": "Notizen",
+				"number": "Chargennummer",
+				"recalls": "Rückrufe",
+				"supplierLot": "Lieferantencharge",
+				"supplierName": "Lieferant"
+			},
+			"history": {
+				"accepted": "hat die Charge wieder angenommen",
+				"expiryChanged": "hat das Ablaufdatum geändert",
+				"held": "hat die Charge gesperrt",
+				"heldBy": "hat die Charge gesperrt: {{source}}",
+				"merged": "hat {{lots}} mit dieser Charge zusammengeführt",
+				"mergedInto": "hat {{quantity}} mit {{lot}} zusammengeführt",
+				"rejected": "hat die Charge abgelehnt",
+				"released": "hat eine Sperre aufgehoben",
+				"releasedBy": "hat die Sperre aufgehoben: {{source}}",
+				"split": "hat {{quantity}} als {{lot}} abgetrennt",
+				"splitFrom": "hat {{quantity}} von {{lot}} für diese Charge abgetrennt",
+				"why": "{{said}} ({{reason}})",
+				"splitNoQuantity": "hat {{lot}} abgetrennt",
+				"splitFromNoQuantity": "hat diese Charge von {{lot}} abgetrennt",
+				"mergedIntoNoQuantity": "hat diese Charge mit {{lot}} zusammengeführt"
+			},
+			"hold": {
+				"description": "Sie bleibt im Bestand, aber niemand kann sie verwenden oder versenden, bis sie entsperrt wird.",
+				"submit": "Sperren",
+				"title": "{{number}} sperren?"
+			},
+			"holds": {
+				"inspectionDecides": "Die Inspektion entscheidet",
+				"sources": {
+					"inspection": "Inspektion",
+					"manual": "Von Hand gesperrt",
+					"quality": "Abweichungsbericht",
+					"recall": "Rückruf"
+				},
+				"title": "Gesperrt",
+				"untilDecided": "Diese Charge ist gesperrt, bis über das Material entschieden ist."
+			},
+			"merge": {
+				"description": "Der Bestand der gewählten Chargen geht in diese über. Ihr Verlauf bleibt erhalten.",
+				"detailsDiffer": "Die Chargen unterscheiden sich in ihren Details. Nur was bei allen gleich ist, bleibt erhalten.",
+				"earliestExpiry": "Die Chargen laufen an unterschiedlichen Tagen ab. {{lot}} bekommt das früheste Datum, {{date}}.",
+				"none": "Es gibt keine andere Charge dieses Artikels zum Zusammenführen.",
+				"submit_one": "{{count}} Charge zusammenführen",
+				"submit_other": "{{count}} Chargen zusammenführen",
+				"submitNone": "Zusammenführen",
+				"title": "Mit {{number}} zusammenführen"
+			},
+			"movementsEmpty": "Diese Charge wurde noch nicht bewegt.",
+			"no": "Nein",
+			"notFoundDescription": "Sie existiert nicht mehr, oder du kannst sie nicht sehen.",
+			"notFoundTitle": "Charge nicht gefunden",
+			"reason": "Grund",
+			"reject": {
+				"description": "Niemand kann sie verwenden oder versenden. Sie bleibt im Bestand, bis du sie verschrottest oder an den Lieferanten zurücksendest.",
+				"submit": "Ablehnen",
+				"title": "{{number}} ablehnen?"
+			},
+			"release": {
+				"description": "Sie kann wieder verwendet und versendet werden.",
+				"descriptionOthers": "Etwas anderes verhindert weiterhin, dass sie verwendet wird.",
+				"note": "Notiz (optional)",
+				"submit": "Entsperren",
+				"title": "{{number}} entsperren?"
+			},
+			"split": {
+				"description": "Ein Teil bekommt eine eigene Nummer. Beide behalten dieselben Daten und Details.",
+				"number": "Neue Chargennummer (optional)",
+				"numberHint": "Leer lassen für die nächste Nummer.",
+				"place": "Wo",
+				"quantity": "Wie viel abtrennen",
+				"submit": "Teilen",
+				"there": "{{quantity}} vorhanden",
+				"title": "{{number}} teilen"
+			},
+			"stock": {
+				"none": "Nichts mehr im Bestand.",
+				"notForUse": "Bestand hier ist nicht zur Verwendung bestimmt",
+				"ofWhich": "{{onHand}}, davon {{available}} frei verwendbar",
+				"scrap": "Verschrotten oder korrigieren",
+				"scrapHere": "Bestand verschrotten oder korrigieren: {{place}}",
+				"title": "Wo sie liegt"
+			},
+			"toast": {
+				"accepted": "{{number}} angenommen",
+				"error": "Das hat nicht funktioniert. Versuche es noch einmal.",
+				"held": "{{number}} ist gesperrt",
+				"merged": "Mit {{number}} zusammengeführt",
+				"rejected": "{{number}} abgelehnt",
+				"released": "Sperre für {{number}} aufgehoben",
+				"saved": "Gespeichert",
+				"split": "Charge {{number}} erstellt"
+			},
+			"views": {
+				"files": "Dateien",
+				"history": "Verlauf",
+				"lot": "Charge",
+				"movements": "Bewegungen",
+				"trace": "Rückverfolgung"
+			},
+			"yes": "Ja"
+		},
+		"recalls": {
+			"actions": {
+				"addNew": "Zum Rückruf hinzufügen",
+				"close": "Rückruf abschließen",
+				"csv": "CSV exportieren",
+				"edit": "Bearbeiten",
+				"holdAll": "Alle Chargen sperren",
+				"lookAgain": "Nach neuen Chargen suchen",
+				"reopen": "Wieder öffnen"
+			},
+			"audit": {
+				"closed": "Hat einen Rückruf abgeschlossen",
+				"opened": "Hat einen Rückruf eröffnet"
+			},
+			"close": {
+				"description_one": "Er sperrt {{count}} Charge. Sie bleibt gesperrt, sofern du sie nicht hier entsperrst.",
+				"description_other": "Er sperrt {{count}} Chargen. Sie bleiben gesperrt, sofern du sie nicht hier entsperrst.",
+				"descriptionNone": "Er sperrt keine Chargen.",
+				"note": "Notiz (optional)",
+				"release": "Die von diesem Rückruf gesperrten Chargen entsperren",
+				"submit": "Rückruf abschließen",
+				"title": "Rückruf {{number}} abschließen?"
+			},
+			"edit": {
+				"title": "Rückruf {{number}} bearbeiten"
+			},
+			"fields": {
+				"closed": "Abgeschlossen",
+				"held": "Gesperrt",
+				"inStock": "Im Bestand",
+				"lots": "Chargen",
+				"reason": "Grund",
+				"shipped": "Versendet",
+				"title": "Titel"
+			},
+			"history": {
+				"closed": "hat den Rückruf abgeschlossen",
+				"closedReleased": "hat den Rückruf abgeschlossen und seine Chargen entsperrt",
+				"lotsAdded_one": "hat {{count}} Charge hinzugefügt",
+				"lotsAdded_other": "hat {{count}} Chargen hinzugefügt",
+				"lotsHeld_one": "hat {{count}} Charge gesperrt",
+				"lotsHeld_other": "hat {{count}} Chargen gesperrt",
+				"reopened": "hat den Rückruf wieder geöffnet"
+			},
+			"list": {
+				"anyStatus": "Jeder Status",
+				"emptyDescription": "Wenn sich eine Charge als fehlerhaft erweist, findet ein Rückruf alles, was daraus hergestellt wurde, und wer es erhalten hat.",
+				"emptyTitle": "Keine Rückrufe",
+				"held_one": "{{count}} gesperrt",
+				"held_other": "{{count}} gesperrt",
+				"noMatchDescription": "Versuche einen anderen Suchbegriff oder Status.",
+				"noMatchTitle": "Keine Rückrufe gefunden",
+				"search": "Rückrufe suchen",
+				"status": "Status"
+			},
+			"open": {
+				"action": "Rückruf eröffnen",
+				"description": "Findet alles, was aus diesen Chargen hergestellt wurde. Es wird kein Bestand bewegt.",
+				"findLot": "Charge nach Nummer oder Artikel suchen",
+				"hold": "Alle gefundenen Chargen sperren",
+				"lots": "Verdächtige Chargen",
+				"noLotFound": "Keine Charge gefunden",
+				"noTask": "Keine Aufgabe",
+				"project": "Folgeaufgabe erstellen in",
+				"reasonPlaceholder": "Was stimmt damit nicht?",
+				"removeLot": "{{number}} entfernen",
+				"submit": "Rückruf eröffnen",
+				"title": "Rückruf eröffnen"
+			},
+			"page": {
+				"back": "Zurück zu den Rückrufen",
+				"made": "Daraus hergestellt",
+				"madeNone": "Daraus wurde nichts mit einer Chargennummer hergestellt.",
+				"newLots_one": "Seitdem wurde {{count}} Charge daraus hergestellt. Sie gehört noch nicht zum Rückruf.",
+				"newLots_other": "Seitdem wurden {{count}} Chargen daraus hergestellt. Sie gehören noch nicht zum Rückruf.",
+				"nobody": "Keine dieser Chargen wurde versendet.",
+				"notFoundDescription": "Er existiert nicht mehr, oder du kannst ihn nicht sehen.",
+				"notFoundTitle": "Rückruf nicht gefunden",
+				"notTracked": "keine Chargennummern, daher endet die Rückverfolgung hier",
+				"openedBy": "Eröffnet von {{name}} am {{date}}",
+				"orders": "Fertigungsaufträge, die sie verwendet haben",
+				"partners": "Empfänger",
+				"someone": "jemand",
+				"suspects": "Verdächtige Chargen"
+			},
+			"reach": {
+				"inStock_one": "{{count}} noch im Bestand",
+				"inStock_other": "{{count}} noch im Bestand",
+				"lots_one": "{{count}} Charge",
+				"lots_other": "{{count}} Chargen",
+				"others_one": "{{count}} weitere",
+				"others_other": "{{count}} weitere",
+				"receivedBy": "Empfangen von {{names}}",
+				"shipped_one": "{{count}} versendet",
+				"shipped_other": "{{count}} versendet"
+			},
+			"status": {
+				"closed": "Abgeschlossen",
+				"open": "Offen"
+			},
+			"toast": {
+				"added_one": "{{count}} Charge hinzugefügt",
+				"added_other": "{{count}} Chargen hinzugefügt",
+				"closed": "Rückruf {{number}} abgeschlossen",
+				"held_one": "{{count}} Charge gesperrt",
+				"held_other": "{{count}} Chargen gesperrt",
+				"nothingNew": "Aus diesen Chargen wurde nichts Neues hergestellt",
+				"opened": "Rückruf {{number}} eröffnet",
+				"reopened": "Rückruf {{number}} wieder geöffnet"
+			},
+			"views": {
+				"recall": "Rückruf",
+				"received": "Wer sie erhalten hat"
+			}
+		},
+		"settings": {
+			"auditAction": "Hat die Chargeneinstellungen geändert",
+			"days": "Tage",
+			"daysInvalid": "Gib eine ganze Anzahl von Tagen zwischen {{min}} und {{max}} ein.",
+			"expired": {
+				"block": "Er kann nicht verwendet oder versendet werden",
+				"hint": "Abgelaufener Bestand kann immer umgelagert und gezählt werden.",
+				"label": "Wenn Bestand abgelaufen ist",
+				"reason": "Nur mit Angabe eines Grundes",
+				"warn": "Zuerst eine Warnung anzeigen"
+			},
+			"failed": "Das wurde nicht gespeichert. Versuche es noch einmal.",
+			"loading": "Chargeneinstellungen werden geladen",
+			"nearExpiry": {
+				"hint": "Wie lange vor dem Ablaufdatum.",
+				"label": "Als bald ablaufend anzeigen"
+			},
+			"numbersDescription": "Neue Chargen und Seriennummern bekommen die nächste Nummer, wenn keine eingegeben wird. Ein Artikel kann eigene haben.",
+			"numbersTitle": "Nummern",
+			"openingHint": "Trage die Chargennummern und Ablaufdaten in die Datei mit dem Anfangsbestand ein.",
+			"openingLabel": "Bereits vorhandener Bestand",
+			"openItems": "Artikel öffnen",
+			"openStock": "Bestand öffnen",
+			"recallProject": {
+				"hidden": "Es ist ein Projekt festgelegt, das du nicht sehen kannst.",
+				"hint": "Ein Rückruf eröffnet hier eine Aufgabe.",
+				"label": "Projekt für Rückrufe",
+				"none": "Kein Projekt"
+			},
+			"rulesDescription": "Ein Artikel kann eigene Regeln haben, in seinem Tab „Bestand“.",
+			"rulesTitle": "Ablauf und Rückrufe",
+			"saved": "Gespeichert",
+			"startTitle": "Erste Schritte",
+			"trackHint": "Stelle die Verfolgung eines Artikels oder einer Kategorie auf Charge oder Seriennummer, bevor der Bestand zugeht.",
+			"trackLabel": "Wähle, was verfolgt werden soll"
+		},
+		"tabs": {
+			"lots": "Chargen",
+			"recalls": "Rückrufe",
+			"settings": "Einstellungen"
+		},
+		"title": "Chargen",
+		"trace": {
+			"documentsCut": "Es gibt weitere. Nur die ersten werden angezeigt.",
+			"down": "Verwendet in",
+			"downEmpty": "Sie ging in keine andere Charge ein.",
+			"endsHere": "hat {{item}} hergestellt, ohne Chargennummern. Die Rückverfolgung endet dort.",
+			"inProgress": "hat davon entnommen. Aus diesem Auftrag ist noch nichts auf Lager.",
+			"hiddenOrder": "Ein Fertigungsauftrag, den du nicht sehen kannst",
+			"inStock": "{{quantity}} im Bestand",
+			"noPartner": "Kein Name angegeben",
+			"receipts": "Eingegangen",
+			"shipments": "Versendet",
+			"step_one": "{{count}} Schritt entfernt",
+			"step_other": "{{count}} Schritte entfernt",
+			"stoppedDepth": "Die Rückverfolgung ist sehr lang. Nur die ersten Schritte werden angezeigt.",
+			"stoppedSize": "Die Rückverfolgung ist sehr lang. Nur die ersten Chargen werden angezeigt.",
+			"up": "Hergestellt aus",
+			"upEmpty": "Nichts mit einer Chargennummer ging in sie ein.",
+			"via": {
+				"consumed": "Verbaut",
+				"merge": "Zusammengeführt",
+				"split": "Abgetrennt"
+			}
+		}
+	},
+	"production": {
+		"costs": {
+			"actual": "Ist",
+			"add": "Kosten hinzufügen",
+			"addDescription": "Sie zählen nur für diesen Auftrag. Verwende ein Minus für Geld, das du zurückbekommst.",
+			"added": "Kosten hinzugefügt",
+			"addError": "Die Kosten konnten nicht hinzugefügt werden.",
+			"addTitle": "Kosten hinzufügen",
+			"amount": "Betrag",
+			"amountError": "Gib einen Betrag ungleich null mit höchstens 4 Nachkommastellen ein.",
+			"cancel": "Abbrechen",
+			"cost": "Kosten",
+			"costingOff": "Zeit für diesen Auftrag bekommt keine Kosten, solange das Modul „Kostenrechnung“ ausgeschaltet ist.",
+			"date": "Datum",
+			"dateHint": "Leer bedeutet heute.",
+			"difference": "Differenz",
+			"estimate": "Plan",
+			"history": {
+				"added": "hat Kosten hinzugefügt",
+				"removed": "hat Kosten zurückgenommen"
+			},
+			"incomplete": "Die Plankosten sind zu niedrig: Bei der Freigabe des Auftrags fehlte ein Satz oder die Kosten eines Artikels.",
+			"inCurrency": "Alle Beträge in {{currency}}.",
+			"inProgress": "Noch in diesem Auftrag",
+			"kinds": {
+				"labour": "Arbeit",
+				"machine": "Maschine",
+				"material": "Material",
+				"other": "Sonstige Kosten",
+				"overhead": "Gemeinkosten"
+			},
+			"machineRan": "Maschine {{value}}",
+			"manual": "Von Hand hinzugefügt",
+			"manualNone": "Füge Kosten hinzu, die der Auftrag nicht kennen kann, zum Beispiel für Fremdfertigung.",
+			"materials": "Nach Material",
+			"noCost": "Noch keine Kosten",
+			"noEstimate": "Die Plankosten werden bei der Freigabe des Auftrags berechnet.",
+			"none": "—",
+			"note": "Wofür",
+			"notePlaceholder": "Galvanisieren durch einen Lieferanten",
+			"noWork": "Noch keine Zeit",
+			"ofEstimate": "von {{amount}}",
+			"operations": "Nach Arbeitsgang",
+			"otherCurrency": "Zeit für diesen Auftrag bekommt keine Kosten. Die Sätze sind in {{rates}}, dieser Auftrag ist in {{currency}}, und es wird nichts umgerechnet.",
+			"partUnpriced": "{{value}} noch ohne Kosten",
+			"perPiece": "Kosten pro Gutteil",
+			"planned": "Geplant {{value}}",
+			"price": "Fehlende Kosten ergänzen",
+			"priced": "Fehlende Kosten ergänzt",
+			"priceError": "Die fehlenden Kosten konnten nicht ergänzt werden.",
+			"projectNote": "Stunden werden mit den Sätzen des Arbeitsplatzes bewertet. Die Projektkosten bewerten dieselben Stunden mit dem Satz der jeweiligen Person, addiere die beiden also nie.",
+			"remove": "{{note}} zurücknehmen",
+			"removeConfirm": "Zurücknehmen",
+			"removed": "Kosten zurückgenommen",
+			"removeDescription": "{{note}} zählt nicht mehr für diesen Auftrag.",
+			"removeError": "Die Kosten konnten nicht zurückgenommen werden.",
+			"removeTitle": "Diese Kosten zurücknehmen?",
+			"save": "Kosten hinzufügen",
+			"stillUnpriced": "Einige Kosten fehlen noch. Lege zuerst den Satz oder die Artikelkosten fest.",
+			"title": "Kosten",
+			"toStock": "In den Bestand gebucht",
+			"total": "Gesamt",
+			"totalSoFar": "Bisher gesamt",
+			"unpricedItems_one": "{{items}} wurde verwendet und hat noch keine Kosten.",
+			"unpricedItems_other": "{{items}} wurden verwendet und haben noch keine Kosten.",
+			"unpricedTime": "Gearbeitete Zeit noch ohne Kosten: {{time}}.",
+			"used": "Verbraucht {{value}}",
+			"variance": "Abweichung beim Abschluss",
+			"worked": "Gearbeitet {{value}}",
+			"writtenOff": "Abgeschrieben"
+		},
+		"dashboard": {
+			"allLate": "Alle verspäteten Aufträge anzeigen",
+			"charged": "In diesem Zeitraum belastet",
+			"chargedByKind": "Kosten nach Art",
+			"chargedNote": "Was Fertigungsaufträgen in diesem Zeitraum belastet wurde.",
+			"costs": "Kosten",
+			"currency": "Währung",
+			"days": "Letzte {{days}} Tage",
+			"done": "{{done}} von {{quantity}} fertig",
+			"draft": "Entwürfe",
+			"dueSoon": "In 7 Tagen fällig",
+			"emptyDescription": "Gib einen Fertigungsauftrag frei und melde Stückzahlen. Die Zahlen erscheinen dann hier.",
+			"emptyTitle": "Noch nichts anzuzeigen",
+			"export": "CSV exportieren",
+			"exportCut": "Die Datei wurde nach 5.000 Zeilen abgeschnitten.",
+			"exportError": "Die Liste konnte nicht exportiert werden.",
+			"finished": "Fertige Aufträge",
+			"finishedLate": "Verspätet",
+			"finishedNote": "Gezählt am Tag der Fertigstellung.",
+			"finishedTotal": "Gesamt",
+			"hours": "Stunden nach Arbeitsplatz",
+			"hoursNote": "Beendete Zeiten. Laufende Timer werden nicht gezählt.",
+			"hoursValue": "{{hours}} Std.",
+			"inProgress": "Ware in Arbeit",
+			"inProgressDetail_one": "in {{count}} offenen Auftrag",
+			"inProgressDetail_other": "in {{count}} offenen Aufträgen",
+			"late": "Verspätet",
+			"lateTitle": "Verspätete Aufträge",
+			"loading": "Dashboard wird geladen",
+			"machines": "Maschinen",
+			"more": "Mehr anzeigen",
+			"noCosts": "Keine Kosten in diesem Zeitraum.",
+			"noFinished": "In diesem Zeitraum wurde kein Auftrag fertiggestellt.",
+			"noHours": "In diesem Zeitraum wurde keine Zeit gebucht.",
+			"noOutput": "In diesem Zeitraum wurden keine Gutteile gemeldet.",
+			"noReason": "Kein Grund",
+			"noScrap": "In diesem Zeitraum wurde kein Ausschuss gemeldet.",
+			"nothingLate": "Kein Auftrag ist verspätet.",
+			"noWorkCenter": "Kein Arbeitsplatz",
+			"onTime": "Pünktlich",
+			"open": "Offene Aufträge",
+			"output": "Gutteile",
+			"outputNote": "Teile, die den letzten Arbeitsgang verlassen haben, in {{unit}}.",
+			"people": "Personen",
+			"period": "Zeitraum",
+			"production": "Fertigung",
+			"running": "In Arbeit",
+			"scrap": "Ausschuss nach Grund",
+			"scrapNote": "Alle Arbeitsgänge, in {{unit}}.",
+			"toClose": "Bereit zum Abschließen",
+			"topOnly": "Die {{top}} größten werden angezeigt.",
+			"toStock": "In den Bestand gebucht",
+			"unit": "Einheit",
+			"variance": "Abweichung",
+			"weekOf": "Woche ab {{date}}",
+			"wip": "Ware in Arbeit",
+			"wipEmpty": "In offenen Aufträgen stecken keine Kosten.",
+			"wipMaterial": "Material {{amount}}",
+			"wipNote": "Was offenen Aufträgen belastet und noch nicht in den Bestand gebucht wurde.",
+			"wipOther": "Sonstiges {{amount}}",
+			"wipStock": "{{amount}} in den Bestand gebucht",
+			"wipTime": "Zeit {{amount}}",
+			"writtenOff": "Abgeschrieben"
+		},
+		"floor": {
+			"close": "Schließen",
+			"details": {
+				"after": "Kommt danach",
+				"allTime": "Zeit aller Personen",
+				"assignee": "Zugewiesen an",
+				"before": "Kommt davor",
+				"customer": "Kunde",
+				"due": "Fällig",
+				"item": "Artikel",
+				"machineTime": "Maschinenzeit",
+				"myTime": "Meine Zeit",
+				"notes": "Hinweise für die Werkstatt",
+				"order": "Fertigungsauftrag",
+				"orderQuantity": "Auftragsmenge",
+				"planned": "Geplante Zeit"
+			},
+			"due": "Fällig am {{date}}",
+			"failed": "Das hat nicht funktioniert. Versuche es noch einmal.",
+			"files": {
+				"item": "Artikel",
+				"operation": "Dieser Arbeitsgang",
+				"order": "Fertigungsauftrag"
+			},
+			"finish": {
+				"anyway": "Trotzdem beenden",
+				"by": "Beendet von {{name}}",
+				"done": "Beendet.",
+				"doneNext": "Beendet. Als Nächstes: {{next}}",
+				"missing": "Noch nicht ganz fertig",
+				"orderDone": "Beendet. Das war der letzte Arbeitsgang des Auftrags.",
+				"over": "Dieser Arbeitsgang ist beendet.",
+				"overrideReason": "Warum trotzdem beenden?",
+				"reopen": "Wieder öffnen",
+				"reportFirst": "Stückzahl melden",
+				"reportRest": "{{quantity}} gut melden und beenden",
+				"short": "Mit Mindermenge beenden",
+				"shortReason": "Warum wird mit Mindermenge beendet?",
+				"title": "Beenden"
+			},
+			"gone": {
+				"description": "Er wurde entfernt, oder du kannst seinen Auftrag nicht sehen.",
+				"title": "Dieser Arbeitsgang ist nicht hier"
+			},
+			"inspection": {
+				"again": "Erneut prüfen",
+				"continue": "Fortsetzen",
+				"error": "Die Inspektion konnte nicht gestartet werden. Versuche es noch einmal.",
+				"failed": "Nicht bestanden",
+				"open": "Offen",
+				"passed": "Bestanden",
+				"start": "Inspektion starten",
+				"view": "Ansehen"
+			},
+			"late": "Verspätet seit {{date}}",
+			"mine": {
+				"assigned": "Dir zugewiesen",
+				"nothing": "Dir ist nichts zugewiesen. Nimm dir Arbeit von deiner Station oder scanne eine Laufkarte.",
+				"recent": "Zuletzt bearbeitet",
+				"running": "Läuft gerade",
+				"toStation": "Arbeitsvorrat der Station öffnen"
+			},
+			"problem": {
+				"machine": "Maschinenproblem melden",
+				"quality": "Qualitätsproblem melden",
+				"title": "Stimmt etwas nicht?"
+			},
+			"problems": {
+				"alreadyReceived": "{{received}} davon sind bereits im Bestand.",
+				"assigneeNoAccess": "Diese Person kann den Auftrag nicht sehen.",
+				"cancelled": "Dieser Arbeitsgang wurde storniert.",
+				"down": "{{workCenter}} steht still.",
+				"finished": "Dieser Arbeitsgang ist bereits beendet.",
+				"inspectionFailed": "Die Inspektion {{name}} wurde nicht bestanden.",
+				"inspectionOpen": "Die Inspektion {{name}} ist noch nicht abgezeichnet.",
+				"instructionOpen": "Die Arbeitsanweisung ist noch nicht beendet.",
+				"machineBusy": "An der Maschine läuft gerade {{operation}} von {{number}}.",
+				"machineBusyElsewhere": "An der Maschine läuft gerade ein anderer Arbeitsgang.",
+				"maintained": "{{workCenter}} wird gerade gewartet.",
+				"nothingReported": "Es ist noch nichts gemeldet.",
+				"notReleased": "{{number}} ist noch nicht freigegeben.",
+				"noWorkCenter": "Dieser Arbeitsgang hat keinen Arbeitsplatz, daher gibt es keine Maschine, deren Zeit erfasst werden kann.",
+				"onHold": "Gesperrt: {{numbers}}.",
+				"orderFinished": "{{number}} ist fertiggestellt.",
+				"orderPaused": "{{number}} ist pausiert. Setze den Auftrag zuerst fort.",
+				"processElsewhere": "{{workCenter}} führt diesen Prozess nicht aus.",
+				"reasonRequired": "Sag, warum: Wähle einen Grund oder schreibe eine Notiz.",
+				"short": "Es fehlen {{short}} bis {{target}}.",
+				"shortReason": "Gib an, warum mit Mindermenge beendet wird.",
+				"stepsFailed": "Nicht bestandene Schritte: {{steps}}.",
+				"stepsOpen": "Noch offene Schritte: {{steps}}.",
+				"timersRunning": "Daran wird gerade gearbeitet. Pausiere die Arbeit, bevor du den Arbeitsgang verschiebst.",
+				"tooMany": "Damit wären es {{good}} gut, geplant sind {{target}}.",
+				"unitQuantity": "Eine Seriennummer steht für genau ein Stück. Melde sie einzeln.",
+				"unitReported": "{{number}} wurde hier bereits als gut gemeldet.",
+				"unitRequired": "Wähle die Seriennummer, um die es in der Meldung geht.",
+				"unitScrapped": "{{number}} ist Ausschuss.",
+				"unitUnknown": "Diese Seriennummer gehört nicht zu diesem Auftrag.",
+				"waiting": "Diese Arbeitsgänge kommen zuerst und sind noch nicht fertig: {{operations}}."
+			},
+			"progressSpoken": "{{good}} von {{target}} gut",
+			"readOnly": "Du kannst diese Arbeit ansehen. Deine Rolle darf dazu nichts melden.",
+			"refusedHere_one": "{{count}} Änderung von diesem Gerät wurde abgelehnt. Öffne die Offline-Änderungen, um das zu klären.",
+			"refusedHere_other": "{{count}} Änderungen von diesem Gerät wurden abgelehnt. Öffne die Offline-Änderungen, um das zu klären.",
+			"report": {
+				"all": "Alle {{quantity}}",
+				"done": "{{what}}: {{quantity}} gemeldet.",
+				"good": "Gut",
+				"howMany": "Wie viele?",
+				"note": "Notiz (optional)",
+				"notHere": "{{code}} ist keine Seriennummer dieses Auftrags.",
+				"reason": "Warum?",
+				"rework": "Nacharbeit",
+				"scanUnit": "Seriennummer scannen",
+				"scrap": "Ausschuss",
+				"send": "{{what}}: {{quantity}}",
+				"whichUnits": "Welche?",
+				"why": "Was ist passiert?"
+			},
+			"reports": {
+				"correction": "Korrektur",
+				"empty": "Es ist noch nichts gemeldet.",
+				"takeBack": "Zurücknehmen",
+				"takenBack": "Zurückgenommen",
+				"takenBackDone": "Die Meldung wurde zurückgenommen."
+			},
+			"reworkOperation": "Nacharbeit",
+			"savedOnDevice": "Auf diesem Gerät gespeichert. Wird gesendet, sobald du wieder online bist.",
+			"scan": {
+				"failed": "Der Code konnte nicht nachgeschlagen werden. Versuche es noch einmal.",
+				"label": "Laufkarte oder Seriennummer scannen",
+				"none": "Hier hat nichts den Code {{code}}.",
+				"which": "Was davon?"
+			},
+			"setup": {
+				"settings": "Einstellwerte",
+				"tools": "Werkzeuge"
+			},
+			"shift": {
+				"end": "Meine Schicht beenden",
+				"ended_one": "Schicht beendet. {{count}} Timer gestoppt.",
+				"ended_other": "Schicht beendet. {{count}} Timer gestoppt.",
+				"today": "Heute: {{time}}"
+			},
+			"someone": "Jemand",
+			"start": {
+				"labour": "Arbeit beginnen",
+				"machine": "Maschine starten",
+				"pause": "{{what}} pausieren",
+				"setup": "Rüsten beginnen"
+			},
+			"station": {
+				"change": "Arbeitsplatz wechseln",
+				"choose": "Wo steht dieses Gerät?",
+				"down": "Steht still",
+				"empty": "Hier steht keine Arbeit an.",
+				"later": "Wartet auf vorherige Arbeit",
+				"maintained": "In Wartung",
+				"next": "Als Nächstes",
+				"none": "Es gibt noch keine Arbeitsplätze. Füge sie in der Instandhaltung hinzu.",
+				"now": "Jetzt",
+				"open_one": "{{count}} offen",
+				"open_other": "{{count}} offen",
+				"remembered": "Die Auswahl wird hier gemerkt, damit sich der Arbeitsvorrat beim nächsten Mal sofort öffnet."
+			},
+			"steps": {
+				"allUnits": "Alle",
+				"atLeast": "Mindestens {{min}}",
+				"atMost": "Höchstens {{max}}",
+				"between": "Zwischen {{min}} und {{max}}",
+				"fail": "Nicht bestanden",
+				"failed": "Nicht bestanden",
+				"pass": "Bestanden",
+				"photoAdded": "Foto hinzugefügt",
+				"required": "Erforderlich",
+				"save": "Speichern",
+				"takePhoto": "Foto aufnehmen",
+				"unit": "Seriennummer"
+			},
+			"tabs": {
+				"details": "Details",
+				"files": "Dateien",
+				"instruction": "Anweisung",
+				"label": "Arbeitsgang",
+				"material": "Material",
+				"notes": "Notizen",
+				"reports": "Meldungen",
+				"steps": "Schritte"
+			},
+			"timers": {
+				"labour": "Arbeit",
+				"machine": "Maschine",
+				"setup": "Rüsten"
+			},
+			"unit": {
+				"back": "Zurück zur Werkstatt",
+				"goneDescription": "Es gehört zu keinem Fertigungsauftrag, oder du kannst diesen Auftrag nicht sehen.",
+				"goneTitle": "Dieses Stück ist nicht hier",
+				"history": "Was gemacht wurde",
+				"next": "Als Nächstes: {{operation}}",
+				"noHistory": "Dafür wurde noch nichts gemeldet.",
+				"parts": "Verbaute Teile",
+				"pieces": "Stück",
+				"position": "{{position}} von {{count}}",
+				"route": "Ablauf",
+				"scrapped": "Ausschuss",
+				"title": "Einzelstück"
+			},
+			"unreachable": "Der Server ist nicht erreichbar. Es wurde nichts gespeichert.",
+			"views": {
+				"label": "Werkstatt",
+				"mine": "Meine Arbeit",
+				"station": "Station"
+			},
+			"waitingHere_one": "{{count}} Änderung wartet auf diesem Gerät, bis du wieder online bist.",
+			"waitingHere_other": "{{count}} Änderungen warten auf diesem Gerät, bis du wieder online bist.",
+			"you": "Du"
+		},
+		"instructions": {
+			"actions": {
+				"archive": "Archivieren",
+				"archived": "Archiviert",
+				"delete": "Löschen",
+				"deleteDraft": "Entwurf löschen",
+				"duplicate": "Duplizieren",
+				"duplicated": "Als {{number}} kopiert",
+				"edit": "Details bearbeiten",
+				"failed": "Das hat nicht funktioniert. Versuche es noch einmal.",
+				"newVersion": "Neue Version",
+				"print": "Drucken (PDF)",
+				"printDraft": "Entwurf drucken (PDF)",
+				"publish": "Veröffentlichen",
+				"published": "Version {{version}} ist in Verwendung",
+				"restore": "Wiederherstellen",
+				"restored": "Wiederhergestellt",
+				"versionMade": "Version {{version}} begonnen"
+			},
+			"archiveDialog": {
+				"confirm": "Archivieren",
+				"description": "Niemand kann sie mehr starten, und sie blockiert keine Aufgaben und Arbeitsgänge mehr. Du kannst sie später wiederherstellen.",
+				"title": "{{name}} archivieren?"
+			},
+			"audit": {
+				"archived": "Hat eine Arbeitsanweisung archiviert",
+				"category": "Arbeitsanweisungen",
+				"created": "Hat eine Arbeitsanweisung erstellt",
+				"deleted": "Hat eine Arbeitsanweisung gelöscht",
+				"published": "Hat eine Arbeitsanweisung veröffentlicht",
+				"restored": "Hat eine Arbeitsanweisung wiederhergestellt",
+				"runOverridden": "Hat eine Arbeitsanweisung mit offenen Schritten beendet",
+				"target": "Arbeitsanweisung"
+			},
+			"back": "Zurück zu den Anweisungen",
+			"checks": {
+				"atLeast": "Mindestens {{min}}",
+				"atMost": "Höchstens {{max}}",
+				"list": "Aus einer Liste wählen",
+				"number": "Zahl",
+				"pass_fail": "Bestanden oder nicht bestanden",
+				"photo": "Foto",
+				"range": "{{min}} bis {{max}}",
+				"text": "Text"
+			},
+			"chooseVersion": "Version",
+			"clearFilters": "Filter zurücksetzen",
+			"deleteDescription": "Sie wurde nie veröffentlicht. Ihre Schritte und Dateien werden mit ihr gelöscht.",
+			"deleteDraftConfirm": "Entwurf löschen",
+			"deleteDraftDescription": "Die Schritte in diesem Entwurf gehen verloren. Veröffentlichte Versionen bleiben.",
+			"deleteDraftTitle": "Entwurf v{{version}} löschen?",
+			"download": {
+				"draft": "Entwurf drucken (PDF)",
+				"instruction": "Drucken (PDF)"
+			},
+			"draftVersion": "Entwurf v{{version}}",
+			"emptyDescription": "Beschreibe Schritt für Schritt, wie eine Arbeit gemacht wird, mit Fotos, Videos und Prüfungen.",
+			"emptyTitle": "Noch keine Arbeitsanweisungen",
+			"fields": {
+				"answer": "Antwort",
+				"check": "Prüfung",
+				"max": "Höchstwert",
+				"min": "Mindestwert",
+				"options": "Auswahlmöglichkeiten",
+				"publishedAt": "Veröffentlicht",
+				"version": "Version"
+			},
+			"fileLibrary": {
+				"instruction": "Arbeitsanweisung",
+				"run": "Durchlauf einer Arbeitsanweisung"
+			},
+			"filterStatus": "Status",
+			"form": {
+				"cancel": "Abbrechen",
+				"create": "Erstellen",
+				"createTitle": "Neue Arbeitsanweisung",
+				"description": "Als Nächstes kommen die Schritte. Andere sehen sie, sobald du sie veröffentlichst.",
+				"editTitle": "Details bearbeiten",
+				"item": "Artikel",
+				"itemEmpty": "Kein passender Artikel.",
+				"itemHint": "Optional. Die Anweisung erscheint dann auch auf der Seite des Artikels.",
+				"itemNone": "Kein Artikel",
+				"itemPlaceholder": "Artikel wählen",
+				"itemSearch": "Artikel suchen",
+				"name": "Name",
+				"save": "Speichern",
+				"saveFailed": "Das konnte nicht gespeichert werden. Versuche es noch einmal.",
+				"summary": "Kurzbeschreibung"
+			},
+			"history": {
+				"finishedEarlyOnOrder": "hat {{instruction}} bei {{operation}} mit offenen Schritten beendet: {{reason}}",
+				"finishedOnOrder": "hat {{instruction}} bei {{operation}} beendet"
+			},
+			"historyActions": {
+				"archived": "hat die Anweisung archiviert",
+				"published": "hat Version {{version}} in Verwendung genommen",
+				"restored": "hat die Anweisung wiederhergestellt",
+				"versionCreated": "hat Version {{version}} begonnen",
+				"versionDeleted": "hat den Entwurf der Version {{version}} gelöscht"
+			},
+			"item": {
+				"title": "Arbeitsanweisungen"
+			},
+			"missingDescription": "Sie wurde gelöscht, oder du kannst sie nicht sehen.",
+			"missingTitle": "Anweisung nicht gefunden",
+			"more": "Mehr anzeigen",
+			"new": "Neue Anweisung",
+			"noMatchDescription": "Versuche andere Suchbegriffe oder setze die Filter zurück.",
+			"noMatchTitle": "Keine passende Anweisung",
+			"operation": {
+				"again": "Erneut durchgehen",
+				"doneBy": "Beendet von {{name}}, {{date}}",
+				"inProgress": "In Arbeit, begonnen von {{name}}",
+				"notPublished": "Die gewählte Anweisung ist derzeit nicht in Verwendung.",
+				"open": "Anweisung öffnen",
+				"optional": "Optional.",
+				"required": "Beende sie, bevor du den Arbeitsgang beendest.",
+				"resume": "Fortsetzen",
+				"startFailed": "Die Anweisung konnte nicht geöffnet werden.",
+				"title": "Arbeitsanweisung",
+				"view": "Antworten ansehen"
+			},
+			"pdf": {
+				"draft": "ENTWURF",
+				"step": "{{number}}. {{title}}",
+				"title": "Arbeitsanweisung"
+			},
+			"picker": {
+				"empty": "Keine passende veröffentlichte Anweisung.",
+				"none": "Keine Anweisung",
+				"placeholder": "Anweisung wählen",
+				"search": "Anweisungen suchen"
+			},
+			"player": {
+				"addNote": "Notiz hinzufügen",
+				"answered": "Beantwortet von {{name}}",
+				"back": "Zurück",
+				"close": "Schließen",
+				"confirmed": "Bestätigt",
+				"discard": "Diesen Durchlauf verwerfen",
+				"discardConfirm": "Verwerfen",
+				"discardDescription": "Die bisherigen Antworten und Fotos werden gelöscht.",
+				"discarded": "Durchlauf verworfen",
+				"discardTitle": "Diesen Durchlauf verwerfen?",
+				"done": "Erledigt, weiter",
+				"fail": "Nicht bestanden",
+				"finish": "Beenden",
+				"finished": "Anweisung beendet",
+				"finishFailed": "Das konnte nicht beendet werden. Versuche es noch einmal.",
+				"media": "Bild {{number}} von {{count}}",
+				"missingDescription": "Er wurde gelöscht, oder du kannst ihn nicht sehen.",
+				"missingTitle": "Durchlauf nicht gefunden",
+				"newerVersion": "Version {{version}} wurde nach dem Beginn dieses Durchlaufs veröffentlicht. Dieser Durchlauf bleibt bei Version {{current}}.",
+				"next": "Weiter",
+				"nextMedia": "Nächstes Bild",
+				"noSteps": "Diese Anweisung hat keine Schritte.",
+				"notAnswered": "Nicht beantwortet",
+				"note": "Notiz",
+				"openSteps_one": "{{count}} erforderlicher Schritt ist noch offen.",
+				"openSteps_other": "{{count}} erforderliche Schritte sind noch offen.",
+				"outside": "Außerhalb der Grenzwerte",
+				"override": "Mit offenen Schritten beenden",
+				"overrideConfirm": "Trotzdem beenden",
+				"overrideDescription": "Dein Name und der Grund werden mit diesem Durchlauf gespeichert.",
+				"overrideReason": "Grund",
+				"overrideTitle": "Mit offenen Schritten beenden?",
+				"overview": "Alle Schritte",
+				"pass": "Bestanden",
+				"photoFailed": "Das Foto konnte nicht gespeichert werden. Versuche es noch einmal.",
+				"photoOf": "Foto zu {{title}}",
+				"previousMedia": "Vorheriges Bild",
+				"readOnly": "Du kannst diesen Durchlauf ansehen, aber nicht ändern.",
+				"readyText": "Alle erforderlichen Schritte sind erledigt.",
+				"replacePhoto": "Anderes Foto aufnehmen",
+				"required": "Braucht eine Antwort",
+				"requiredConfirm": "Muss bestätigt werden",
+				"review": "Überprüfen",
+				"reviewTitle": "Anweisung beenden",
+				"save": "Speichern",
+				"saveFailed": "Die Antwort wurde nicht gespeichert. Versuche es noch einmal.",
+				"saveNote": "Notiz speichern",
+				"step": "Schritt {{number}} von {{count}}",
+				"stepOf": "{{number}} / {{count}}",
+				"takePhoto": "Foto aufnehmen",
+				"title": "Arbeitsanweisung",
+				"typeNumber": "Gib eine Zahl ein."
+			},
+			"properties": {
+				"created": "Erstellt",
+				"createdBy": "Erstellt von",
+				"draft": "Entwurf",
+				"inUse": "In Verwendung",
+				"item": "Artikel",
+				"none": "Keine Angabe",
+				"title": "Eigenschaften",
+				"updated": "Geändert"
+			},
+			"publishDialog": {
+				"confirm": "Veröffentlichen",
+				"description": "Neue Arbeit beginnt mit dieser Version. Bereits begonnene Arbeit behält ihre Version.",
+				"note": "Was sich geändert hat",
+				"noteHint": "Optional. Wird in der Liste der Versionen angezeigt.",
+				"title": "Version {{version}} veröffentlichen?"
+			},
+			"run": {
+				"finished": "Beendet",
+				"lot": "Charge oder Seriennummer",
+				"openOperation": "Arbeitsgang öffnen",
+				"openTask": "Aufgabe öffnen",
+				"operation": "Arbeitsgang",
+				"overrideReason": "Grund für das vorzeitige Beenden",
+				"resultTitle": "Antworten",
+				"started": "Begonnen",
+				"task": "Aufgabe"
+			},
+			"runs": {
+				"empty": "Noch niemand hat sie durchgeführt.",
+				"finished": "Beendet",
+				"more": "Nur die neuesten Durchläufe werden angezeigt.",
+				"open": "In Arbeit",
+				"overridden": "Mit offenen Schritten beendet",
+				"title": "Durchläufe",
+				"version": "Version {{version}}"
+			},
+			"search": "Anweisungen suchen",
+			"status": {
+				"archived": "Archiviert",
+				"draft": "Entwurf",
+				"published": "In Verwendung",
+				"replaced": "Ersetzt"
+			},
+			"statusAll": "In Verwendung und Entwürfe",
+			"stepCount_one": "{{count}} Schritt",
+			"stepCount_other": "{{count}} Schritte",
+			"stepDialog": {
+				"addMedia": "Dateien hinzufügen",
+				"addTitle": "Schritt hinzufügen",
+				"caption": "Bildunterschrift für {{name}}",
+				"captionPlaceholder": "Bildunterschrift",
+				"check": "Prüfung",
+				"checkLabel": "Frage",
+				"checkLabelPlaceholder": "Sitzt das Kabel fest?",
+				"checkNone": "Keine Prüfung",
+				"chooseMedia": "Aus dieser Anweisung wählen",
+				"content": "Was zu tun ist",
+				"contentPlaceholder": "Schreibe, was zu tun ist. Tippe / für Listen und mehr.",
+				"description": "Beschreibe pro Schritt nur eine Sache. Bilder helfen mehr als Worte.",
+				"editTitle": "Schritt bearbeiten",
+				"max": "Höchster Wert",
+				"media": "Fotos, Videos und Dateien",
+				"min": "Niedrigster Wert",
+				"moveEarlier": "{{name}} nach vorn verschieben",
+				"options": "Auswahlmöglichkeiten",
+				"optionsHint": "Eine Auswahlmöglichkeit pro Zeile, mindestens zwei.",
+				"removeMedia": "{{name}} entfernen",
+				"required": "Vor dem Beenden erforderlich",
+				"requiredHint": "Ohne Prüfung wird bestätigt, dass der Schritt erledigt ist.",
+				"save": "Schritt speichern",
+				"saveAndAdd": "Speichern und weiteren hinzufügen",
+				"title": "Titel",
+				"unit": "Einheit",
+				"video": "Video-Link",
+				"videoHint": "Ein Link von YouTube, Vimeo, Loom oder Dailymotion wird direkt im Schritt abgespielt. Andere Links öffnen sich in einem neuen Tab.",
+				"videoInvalid": "Gib eine vollständige Adresse ein, die mit https:// beginnt"
+			},
+			"steps": {
+				"actionsFor": "Aktionen für {{title}}",
+				"add": "Schritt hinzufügen",
+				"archivedNotice": "Diese Anweisung ist archiviert. Neue Arbeit kann sie nicht verwenden. Vorher freigegebene Aufträge behalten sie.",
+				"downAction": "Nach unten",
+				"edit": "{{title}} bearbeiten",
+				"empty": "Noch keine Schritte.",
+				"emptyEdit": "Noch keine Schritte. Füge den ersten hinzu.",
+				"limit": "Mehr Schritte kann eine Anweisung nicht haben.",
+				"notPublished": "Das ist der Entwurf. Gearbeitet wird weiterhin nach Version {{version}}.",
+				"notPublishedYet": "Das ist ein Entwurf. Veröffentliche ihn, damit danach gearbeitet werden kann.",
+				"number": "Schritt {{number}}",
+				"oldVersion": "Diese Version wurde ersetzt. Version {{version}} ist in Verwendung.",
+				"openFile": "{{name}} öffnen",
+				"photoAlt": "Bild zu {{title}}",
+				"readRequired": "Muss bestätigt werden",
+				"removeAction": "Löschen",
+				"removeDescription": "Der Schritt wird aus diesem Entwurf entfernt. Dateien bleiben bei der Anweisung.",
+				"required": "Erforderlich",
+				"title": "Schritte",
+				"upAction": "Nach oben",
+				"video": "Video öffnen",
+				"videoTitle": "Video zu {{title}}"
+			},
+			"tabs": {
+				"files": "Dateien",
+				"history": "Verlauf",
+				"steps": "Schritte",
+				"use": "Verwendung",
+				"versions": "Versionen"
+			},
+			"task": {
+				"add": "Anweisung hinzufügen",
+				"cancel": "Abbrechen",
+				"change": "Anweisung ändern",
+				"dialogDescription": "Sie wird aus der Aufgabe heraus Schritt für Schritt durchgegangen.",
+				"dialogTitle": "Arbeitsanweisung für diese Aufgabe",
+				"label": "Arbeitsanweisung",
+				"loadError": "Konnte nicht geladen werden",
+				"removed": "Anweisung entfernt",
+				"required": "Muss beendet sein, bevor die Aufgabe abgeschlossen werden kann",
+				"requiredShort": "Erforderlich",
+				"save": "Speichern",
+				"saved": "Anweisung hinzugefügt"
+			},
+			"use": {
+				"methodVersion": "Methode v{{version}}",
+				"none": "Sie wird noch nirgends verwendet. Wähle sie bei einem Arbeitsgang in der Fertigungsmethode eines Artikels oder bei einer Aufgabe."
+			},
+			"versions": {
+				"change": {
+					"added": "Hinzugefügt",
+					"changed": "Geändert",
+					"moved": "Verschoben",
+					"removed": "Entfernt"
+				},
+				"changedOn": "Geändert am {{date}}",
+				"compareTitle": "Was sich geändert hat",
+				"fields": {
+					"check": "Prüfung",
+					"content": "Text",
+					"media": "Dateien",
+					"required": "Erforderlich",
+					"title": "Titel",
+					"video": "Video-Link"
+				},
+				"from": "Von",
+				"noChanges": "Diese beiden Versionen haben dieselben Schritte.",
+				"open": "Version {{version}} anzeigen",
+				"place": "Schritt {{from}} ist jetzt Schritt {{to}}",
+				"publishedBy": "Veröffentlicht von {{name}}, {{date}}",
+				"publishedOn": "Veröffentlicht am {{date}}",
+				"startFrom": "Neue Version auf dieser Grundlage beginnen",
+				"title": "Versionen",
+				"to": "Bis"
+			},
+			"versionShort": "v{{version}}",
+			"versionStatus": "Version {{version}} · {{status}}",
+			"webhookFamily": {
+				"description": "Veröffentlichte Arbeitsanweisungen und beendete Durchläufe",
+				"label": "Arbeitsanweisungen"
+			}
+		},
+		"materials": {
+			"actionsFor": "Aktionen für {{name}}",
+			"automatic": "Automatische Entnahme",
+			"available": "{{quantity}} verfügbar",
+			"demand": {
+				"due": "Fällig am {{date}}",
+				"list": "{{quantity}} benötigt",
+				"more_one": "{{count}} weiterer Auftrag braucht den Artikel ebenfalls.",
+				"more_other": "{{count}} weitere Aufträge brauchen den Artikel ebenfalls.",
+				"title": "Bedarf aus Fertigungsaufträgen"
+			},
+			"each": "{{quantity}} pro Stück",
+			"edit": "Ändern",
+			"empty": "Dieser Auftrag verwendet kein Material. Füge hinzu, was er braucht, oder übernimm es aus der Fertigungsmethode des Artikels.",
+			"failed": "Das hat nicht funktioniert. Versuche es noch einmal.",
+			"form": {
+				"add": "Hinzufügen",
+				"addTitle": "Material hinzufügen",
+				"automatic": "Automatisch entnehmen",
+				"automaticHint": "Wird aus dem Bestand entnommen, wenn fertige Teile in den Bestand gebucht werden.",
+				"bin": "Entnehmen aus",
+				"description": "Das ändert nur diesen Auftrag.",
+				"editTitle": "Material ändern",
+				"item": "Artikel",
+				"loss": "Erwarteter Verlust",
+				"lossHint": "Kommt zum Bedarf der Teile hinzu.",
+				"noOperation": "Jeder Arbeitsgang",
+				"note": "Notiz",
+				"operation": "Verwendet bei",
+				"quantityPer": "Menge pro Stück",
+				"save": "Speichern"
+			},
+			"issue": "Entnehmen",
+			"issuedOf": "{{issued}} von {{required}} entnommen",
+			"lossOf": "{{percent}} % Verlust",
+			"lotsOnOrder": "Chargen und Seriennummern in diesem Auftrag",
+			"more": "Mehr zu Materialien",
+			"move": {
+				"all": "Alles",
+				"anyBin": "Egal, wo es liegt",
+				"countOnly": "Das Modul „Bestand“ ist ausgeschaltet, daher ändern sich nur die Zahlen dieses Auftrags.",
+				"firstBin": "Zuerst {{bin}}",
+				"fromOf": "{{name}} entnehmen aus",
+				"issued": "Material mit {{number}} entnommen",
+				"issueDescription": "Entnimmt Material für diesen Auftrag aus dem Bestand.",
+				"issueTitle": "Material für {{number}} entnehmen",
+				"needed": "Noch {{quantity}} von {{required}} benötigt",
+				"none": "Leeren",
+				"nothingToIssue": "Alles, was dieser Auftrag braucht, ist entnommen, oder die Etiketten müssen gescannt werden.",
+				"nothingToReturn": "In diesem Auftrag ist kein Material.",
+				"onOrder": "{{quantity}} im Auftrag",
+				"quantityOf": "Menge von {{name}}",
+				"returnDescription": "Legt nicht verbrauchtes Material zurück in den Bestand.",
+				"returned": "Material mit {{number}} zurückgegeben",
+				"returnTitle": "Material aus {{number}} zurückgeben",
+				"toOf": "{{name}} ablegen in",
+				"whereItWas": "Wo es herkam"
+			},
+			"moves": {
+				"issued": "Entnommen",
+				"lines_one": "{{count}} Position",
+				"lines_other": "{{count}} Positionen",
+				"returned": "Zurückgegeben",
+				"showAll": "Alle {{count}} anzeigen",
+				"takeBack": "Zurücknehmen",
+				"takeBackDescription": "Macht die Buchung im Bestand und in diesem Auftrag rückgängig. Sie bleibt in der Liste und wird als zurückgenommen markiert.",
+				"takeBackOne": "{{number}} zurücknehmen",
+				"takeBackTitle": "{{number}} zurücknehmen?",
+				"takenBack": "Zurückgenommen",
+				"takenBackToast": "{{number}} wurde zurückgenommen"
+			},
+			"picking": {
+				"action": "Kommissionierliste erstellen",
+				"description": "Listet auf, was für diesen Auftrag aus dem Lager an die Linie gebracht werden muss. Es wird nichts bewegt, bis die Liste kommissioniert ist.",
+				"done": "Kommissioniert",
+				"lists": "Kommissionierlisten",
+				"made": "Kommissionierliste {{number}} ist bereit",
+				"open": "Offen",
+				"short": "Nicht genug im Bestand: {{items}}",
+				"submit": "Liste erstellen",
+				"title": "Kommissionierliste",
+				"to": "Bringen nach",
+				"workCenter": "Eigener Lagerplatz des Arbeitsplatzes"
+			},
+			"problems": {
+				"lotNotIssued": "{{item}}: Von dieser Charge oder Seriennummer sind nur {{issued}} im Auftrag.",
+				"overIssue": "{{item}}: Damit wären {{total}} entnommen. Der Auftrag braucht {{required}}.",
+				"returnAboveIssued": "{{item}}: Im Auftrag sind nur {{issued}}.",
+				"scanRequired": "{{item}}: Scanne das Etikett, um das Material zu entnehmen.",
+				"short": "{{item}}: {{needed}} benötigt, {{free}} frei in dieser Niederlassung.",
+				"siteMissing": "Wähle zuerst eine Niederlassung. Von dort wird das Material entnommen, und dorthin geht die Fertigware.",
+				"shortHidden": "{{item}}: {{needed}} benötigt, in dieser Niederlassung ist nicht genug frei."
+			},
+			"remove": "Entfernen",
+			"removeDescription": "Dieser Auftrag benötigt es nicht mehr. Die Fertigungsmethode des Artikels bleibt, wie sie ist.",
+			"removeTitle": "{{name}} aus diesem Auftrag entfernen?",
+			"return": "Zurückgeben",
+			"returnMaterial": "Material zurückgeben",
+			"scan": {
+				"action": "Scannen",
+				"cancel": "Abbrechen",
+				"description": "Scanne ein Etikett, um Material für {{number}} zu entnehmen.",
+				"done": "{{quantity}} von {{item}} entnommen",
+				"from": "Aus {{bin}}",
+				"hint": "Ein Etikett einer Charge, einer Seriennummer oder eines Artikels.",
+				"label": "Material scannen",
+				"needsLot": "{{item}} wird nach Charge oder Seriennummer geführt. Scanne dieses Etikett.",
+				"nothing": "Es wird nichts mehr benötigt.",
+				"notOnOrder": "{{code}} ist kein Material dieses Auftrags.",
+				"quantity": "Wie viel",
+				"scanIt": "Etikett scannen",
+				"take": "{{quantity}} entnehmen",
+				"title": "Zum Entnehmen scannen",
+				"waiting": "Noch benötigt",
+				"which": "Welches davon ist es?"
+			},
+			"short": "Fehlmenge: {{quantity}} verfügbar",
+			"title": "Materialien"
+		},
+		"noAccess": {
+			"description": "Deine Rolle darf keine Fertigungsaufträge sehen. Bitte einen Workspace-Admin um Zugriff.",
+			"title": "Kein Zugriff auf die Fertigung"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Auftrag stornieren",
+				"close": "Auftrag abschließen",
+				"complete": "Fertigstellen",
+				"copyMethod": "Aktuelle Methode übernehmen",
+				"delete": "Entwurf löschen",
+				"duplicate": "Duplizieren",
+				"edit": "Bearbeiten",
+				"pause": "Pausieren",
+				"release": "Freigeben",
+				"reopen": "Wieder öffnen",
+				"resume": "Fortsetzen"
+			},
+			"allowance": "plus {{quantity}} für Ausschuss",
+			"audit": {
+				"category": "Fertigungsaufträge",
+				"created": "Hat einen Fertigungsauftrag erstellt",
+				"deleted": "Hat einen Fertigungsauftrag gelöscht",
+				"statusChanged": "Hat den Status eines Fertigungsauftrags geändert"
+			},
+			"back": "Fertigungsaufträge",
+			"bulk": {
+				"all_one": "{{count}} Entwurf",
+				"all_other": "Alle {{count}} Entwürfe",
+				"anyway_one": "{{count}} trotzdem freigeben",
+				"anyway_other": "{{count}} trotzdem freigeben",
+				"description": "Jeder Auftrag wird einzeln geprüft. Was nicht freigegeben werden kann, bleibt ein Entwurf.",
+				"empty": "Es gibt keine Entwürfe zum Freigeben.",
+				"open": "Entwürfe freigeben",
+				"released_one": "{{count}} Fertigungsauftrag freigegeben",
+				"released_other": "{{count}} Fertigungsaufträge freigegeben",
+				"submit_one": "{{count}} Auftrag freigeben",
+				"submit_other": "{{count}} Aufträge freigeben",
+				"title": "Fertigungsaufträge freigeben"
+			},
+			"cancel": {
+				"description": "Die Arbeit daran endet und kann nicht wieder beginnen. Was gefertigt und verbraucht wurde, bleibt im Verlauf.",
+				"keep": "Auftrag behalten",
+				"reason": "Grund",
+				"title": "{{number}} stornieren?"
+			},
+			"close": {
+				"description": "Das Abschließen ist endgültig. Danach können dem Auftrag keine Zeiten, kein Material und keine Stückzahlen mehr hinzugefügt werden.",
+				"title": "{{number}} abschließen?"
+			},
+			"complete": {
+				"description": "Bisher sind {{done}} von {{quantity}} fertig.",
+				"overrideHint": "Eine erforderliche Anweisung ist nicht beendet. Mit einem Grund kannst du den Auftrag trotzdem fertigstellen.",
+				"overrideReason": "Warum es ohne die Anweisung weitergeht",
+				"quantity": "Jetzt hinzukommende Gutteile",
+				"quantityHint": "Leer lassen, wenn schon alles gemeldet ist.",
+				"shortReason": "Warum weniger als bestellt",
+				"title": "{{number}} fertigstellen"
+			},
+			"create": {
+				"childTitle": "Teil für {{number}} fertigen",
+				"chooseProject": "Projekt wählen",
+				"description": "Der Auftrag übernimmt, wie der Artikel hergestellt wird. Das kannst du vor der Freigabe ändern.",
+				"everyDays": "Tage zwischen den Fälligkeitsdaten",
+				"firstDue": "Erstes Fälligkeitsdatum",
+				"leadDays": "Beginn in Tagen vor Fälligkeit",
+				"more": "Weitere Details",
+				"projectHint": "Der Auftrag bekommt dort eine Aufgabe. Wer das Projekt sieht, sieht auch den Auftrag.",
+				"series": "In mehrere Aufträge aufteilen",
+				"seriesEven_one": "{{count}} Auftrag",
+				"seriesEven_other": "{{count}} gleiche Aufträge",
+				"seriesUneven_one": "{{count}} Auftrag über {{last}}",
+				"seriesUneven_other": "{{count}} Aufträge. Der letzte fertigt {{last}}.",
+				"siteHint": "Für die Freigabe des Auftrags nötig. Von dort kommt das Material, und dorthin geht die Fertigware.",
+				"size": "Stück pro Auftrag",
+				"submit": "Fertigungsauftrag erstellen",
+				"submitSeries_one": "{{count}} Auftrag erstellen",
+				"submitSeries_other": "{{count}} Aufträge erstellen",
+				"taskDescription": "Die Aufgabe {{key}} wird zur Karte dieses Auftrags und wandert mit ihm weiter.",
+				"title": "Neuer Fertigungsauftrag",
+				"tooMany": "Das sind mehr als {{max}} Aufträge. Mach die einzelnen Aufträge größer.",
+				"total": "Gesamtmenge"
+			},
+			"createdBy": "Erstellt von {{name}} am {{date}}",
+			"delete": {
+				"description": "Ein Entwurf kann endgültig gelöscht werden. Damit wurde noch nichts gefertigt.",
+				"task": "Aufgabe {{key}} ebenfalls in den Papierkorb verschieben",
+				"title": "{{number}} löschen?"
+			},
+			"details": "Details",
+			"due": "Fällig am {{date}}",
+			"duplicate": {
+				"description": "Ein neuer Entwurf mit den Arbeitsgängen und Materialien, die der Artikel jetzt hat.",
+				"title": "{{number}} duplizieren"
+			},
+			"edit": {
+				"noSite": "Keine Niederlassung",
+				"submit": "Speichern",
+				"title": "{{number}} bearbeiten",
+				"usualBin": "Standardlagerplatz des Artikels"
+			},
+			"failed": "Das hat nicht funktioniert. Versuche es noch einmal.",
+			"fields": {
+				"allowance": "Zuschlag für Ausschuss",
+				"bin": "Fertigware geht nach",
+				"created": "Erstellt",
+				"customer": "Kunde",
+				"dueDate": "Fälligkeitsdatum",
+				"item": "Artikel",
+				"madeFor": "Gefertigt für",
+				"method": "Methode",
+				"notes": "Notizen",
+				"now": "Aktuell",
+				"number": "Nummer",
+				"priority": "Priorität",
+				"progress": "Fortschritt",
+				"project": "Projekt",
+				"quantity": "Menge",
+				"received": "In den Bestand gebucht",
+				"reference": "Referenz",
+				"revision": "Revision",
+				"site": "Niederlassung",
+				"startDate": "Startdatum",
+				"started": "Begonnen",
+				"status": "Status",
+				"task": "Aufgabe",
+				"workCenter": "Arbeitsplatz"
+			},
+			"history": {
+				"materialAdded": "hat das Material {{item}} hinzugefügt",
+				"materialBackflushed": "hat mit {{document}} Material aus dem Bestand entnommen",
+				"materialIssued": "hat mit {{document}} Material entnommen",
+				"materialRemoved": "hat das Material {{item}} entfernt",
+				"materialReturned": "hat mit {{document}} Material zurückgegeben",
+				"materialUpdated": "hat das Material {{item}} geändert",
+				"methodCopied": "hat Version {{version}} der Methode kopiert",
+				"operationAdded": "hat den Arbeitsgang {{operation}} hinzugefügt",
+				"operationChanged": "hat den Arbeitsgang {{operation}} geändert",
+				"operationFinished": "hat {{operation}} beendet",
+				"operationMoved": "hat {{operation}} an einen anderen Arbeitsplatz verschoben",
+				"operationMovedTo": "hat {{operation}} nach {{workCenter}} verschoben",
+				"operationRemoved": "hat den Arbeitsgang {{operation}} entfernt",
+				"operationReopened": "hat {{operation}} wieder geöffnet",
+				"operationsSorted": "hat die Reihenfolge der Arbeitsgänge geändert",
+				"outputReceived": "hat mit {{document}} Fertigware in den Bestand gebucht",
+				"pickingList": "hat die Kommissionierliste {{document}} begonnen",
+				"sentBack_one": "hat {{quantity}} Stück von {{operation}} zur Nacharbeit zurückgegeben",
+				"sentBack_other": "hat {{quantity}} Stück von {{operation}} zur Nacharbeit zurückgegeben",
+				"takenBack": "hat {{document}} zurückgenommen"
+			},
+			"itemPicker": {
+				"none": "Keine Artikel gefunden",
+				"placeholder": "Artikel wählen",
+				"search": "Nummer oder Name"
+			},
+			"itemSection": {
+				"all_one": "{{count}} Fertigungsauftrag anzeigen",
+				"all_other": "Alle {{count}} Fertigungsaufträge anzeigen",
+				"empty": "Es wurde noch nichts gefertigt.",
+				"title": "Fertigungsaufträge"
+			},
+			"late": "Verspätet, fällig am {{date}}",
+			"list": {
+				"anyProject": "Jedes Projekt",
+				"anySite": "Jede Niederlassung",
+				"anyStatus": "Jeder Status",
+				"clear": "Filter zurücksetzen",
+				"emptyDescription": "Ein Fertigungsauftrag sagt, was gefertigt wird, wie viel und bis wann. Arbeitsgänge, Materialien und Karte kommen vom Artikel.",
+				"emptyTitle": "Noch keine Fertigungsaufträge",
+				"late": "Verspätet",
+				"more": "Mehr anzeigen",
+				"noMatchDescription": "Versuche andere Suchbegriffe oder setze die Filter zurück.",
+				"noMatchTitle": "Keine passenden Fertigungsaufträge",
+				"open": "Offen",
+				"search": "Nummer, Artikel, Kunde oder Referenz",
+				"sort": "Sortieren nach",
+				"sortDue": "Fälligkeitsdatum",
+				"sortItem": "Artikel",
+				"sortNewest": "Neueste zuerst",
+				"sortNumber": "Nummer",
+				"sortPriority": "Priorität"
+			},
+			"methodVersion": "Version {{version}}",
+			"moved": "Der Auftrag hat jetzt den Status „{{status}}“. Prüfe ihn und versuche es noch einmal.",
+			"new": "Neuer Fertigungsauftrag",
+			"newMethod": {
+				"description": "Dieser Auftrag nutzt noch die Methode, mit der er erstellt wurde. Aktuell ist Version {{version}}.",
+				"title": "Der Artikel hat eine neuere Methode"
+			},
+			"notFoundDescription": "Er wurde gelöscht, oder du hast keinen Zugriff auf sein Projekt.",
+			"notFoundTitle": "Fertigungsauftrag nicht gefunden",
+			"operation": {
+				"checklist": "Checkliste",
+				"runMinutes": "Minuten pro Stück",
+				"setupMinutes": "Rüsten (Minuten)",
+				"workInstruction": "Arbeitsanweisung"
+			},
+			"operationForm": {
+				"added": "Arbeitsgang hinzugefügt",
+				"addParameter": "Einstellwert hinzufügen",
+				"addStep": "Schritt hinzufügen",
+				"addTitle": "Arbeitsgang hinzufügen",
+				"addTool": "Werkzeug hinzufügen",
+				"afterHint": "Er beginnt, wenn die gewählten fertig sind.",
+				"afterLast": "Er beginnt nach dem Arbeitsgang davor.",
+				"afterNone": "Er kann sofort beginnen.",
+				"choices": "Eine Auswahlmöglichkeit pro Zeile",
+				"description": "Das ändert nur den Auftrag, nicht wie der Artikel normalerweise hergestellt wird.",
+				"editTitle": "Arbeitsgang bearbeiten",
+				"instructionRequired": "Muss vor dem Arbeitsgang beendet sein",
+				"max": "Max.",
+				"min": "Min.",
+				"more": "Schritte, Einstellwerte und Werkzeuge",
+				"parameterInvalid": "Jeder Einstellwert braucht einen Namen und einen Wert.",
+				"removeRow": "Entfernen",
+				"saved": "Arbeitsgang gespeichert",
+				"setting": "Einstellwert",
+				"stepInvalid": "Prüfe die Schritte: Jeder braucht einen Text, und eine Liste braucht mindestens zwei Auswahlmöglichkeiten.",
+				"stepKind": "Antwort"
+			},
+			"operations": {
+				"actionsFor": "Aktionen für {{name}}",
+				"add": "Arbeitsgang hinzufügen",
+				"after": "Beginnt nach",
+				"down": "Nach unten",
+				"edit": "Bearbeiten",
+				"empty": "Keine Arbeitsgänge. Füge hinzu, wie der Artikel hergestellt wird.",
+				"instructionVersion": "{{name}}, Version {{version}}",
+				"openFloor": "In der Werkstatt öffnen",
+				"parameters": "Einstellwerte",
+				"planned": "Geplante Zeit",
+				"remove": "Entfernen",
+				"removeDescription": "Der Arbeitsgang wird aus diesem Auftrag entfernt. Die Methode des Artikels bleibt, wie sie ist.",
+				"required": "Erforderlich",
+				"rework": "Nacharbeit",
+				"shortReason": "Warum mit Mindermenge beendet",
+				"steps": "Schritte",
+				"title": "Arbeitsgänge",
+				"tools": "Werkzeuge",
+				"up": "Nach oben"
+			},
+			"parts": {
+				"make": "Fertigen",
+				"missing": "Es fehlen {{missing}} von {{required}}",
+				"title": "Eigengefertigte Teile"
+			},
+			"picker": {
+				"error": "Die Fertigungsaufträge konnten nicht geladen werden.",
+				"loading": "Fertigungsaufträge werden geladen…",
+				"none": "Keine Fertigungsaufträge gefunden",
+				"placeholder": "Fertigungsauftrag wählen",
+				"search": "Nummer oder Artikel"
+			},
+			"priority": {
+				"high": "Hoch",
+				"low": "Niedrig",
+				"normal": "Normal",
+				"urgent": "Dringend"
+			},
+			"problems": {
+				"childOrdersOpen": "Aufträge, die Teile für diesen Auftrag fertigen, sind noch offen.",
+				"completeShort": "Nur {{completed}} von {{quantity}} sind fertig.",
+				"costWrittenOff": "Was für diesen Auftrag aufgewendet wurde, wird abgeschrieben.",
+				"instructionNotChosen": "{{operation}} braucht eine Arbeitsanweisung, es ist aber keine gewählt.",
+				"instructionNotFinished": "Die erforderliche Anweisung {{name}} ist nicht beendet.",
+				"instructionNotPublished": "Die Arbeitsanweisung {{instruction}} für {{operation}} ist nicht veröffentlicht.",
+				"itemNotInUse": "{{item}} wird nicht mehr verwendet.",
+				"itemNotReleased": "{{item}} ist noch nicht freigegeben.",
+				"materialStillOut": "Für diesen Auftrag entnommenes Material ist weder verbraucht noch zurückgegeben.",
+				"nothingCompleted": "Es sind noch keine Gutteile gemeldet.",
+				"operationsRunning": "An diesem Auftrag wird noch gearbeitet. Die laufenden Timer werden gestoppt.",
+				"outputAlreadyReceived": "{{quantity}} fertige Teile sind bereits im Bestand.",
+				"outputNotReceived": "{{quantity}} fertige Teile sind noch nicht im Bestand.",
+				"overCompletion": "{{good}} Gutteile sind mehr als die Auftragsmenge von {{target}}.",
+				"recordMissing": "Das Fertigungsprotokoll ist noch nicht erstellt.",
+				"recordNotConfirmed": "Das Fertigungsprotokoll ist noch nicht bestätigt.",
+				"recordOutOfDate": "Das Fertigungsprotokoll hat sich nach der Bestätigung geändert.",
+				"workCenterInactive": "{{workCenter}}, der Arbeitsplatz für {{operation}}, ist ausgeschaltet."
+			},
+			"rules": {
+				"cancelled": "ein Fertigungsauftrag storniert wird",
+				"completed": "ein Fertigungsauftrag fertiggestellt wird",
+				"released": "ein Fertigungsauftrag freigegeben wird"
+			},
+			"sendBack": {
+				"action": "Zur Nacharbeit zurückgeben",
+				"defaultName": "Nacharbeit: {{name}}",
+				"description": "Für die Nacharbeit wird ein neuer Arbeitsgang hinzugefügt. Die Teile zählen hier, sobald er fertig ist.",
+				"done": "{{quantity}} zur Nacharbeit zurückgegeben",
+				"name": "Name der Nacharbeit",
+				"noReason": "Kein Grund",
+				"note": "Notiz",
+				"reason": "Grund",
+				"submit": "Zurückgeben",
+				"title": "Teile zurückgeben bei {{name}}",
+				"upTo": "Bis zu {{quantity}}, die noch nicht als gut oder Ausschuss gemeldet sind"
+			},
+			"someone": "jemand",
+			"taskPanel": {
+				"add": "Zum Fertigungsauftrag machen",
+				"title": "Fertigungsauftrag"
+			},
+			"toast": {
+				"cancelled": "{{number}} storniert",
+				"closed": "{{number}} abgeschlossen",
+				"completed": "{{number}} fertiggestellt",
+				"created": "Fertigungsauftrag {{number}} erstellt",
+				"deleted": "{{number}} gelöscht",
+				"methodCopied": "Aktuelle Methode übernommen",
+				"paused": "{{number}} pausiert",
+				"released": "{{number}} freigegeben",
+				"reopened": "{{number}} wieder geöffnet",
+				"resumed": "{{number}} geht weiter",
+				"saved": "Fertigungsauftrag gespeichert",
+				"seriesCreated_one": "{{count}} Fertigungsauftrag erstellt",
+				"seriesCreated_other": "{{count}} Fertigungsaufträge erstellt"
+			},
+			"traveler": {
+				"limits": "Grenzwerte",
+				"operation": "{{number}}. {{name}}",
+				"print": "Laufkarte drucken",
+				"result": "Ergebnis",
+				"scan": "Scannen, um {{number}}. {{name}} zu öffnen",
+				"setting": "Werkzeuge und Einstellwerte",
+				"step": "Schritt",
+				"title": "Laufkarte",
+				"unit": "Einheit",
+				"usedAt": "Verwendet bei",
+				"value": "Wert"
+			},
+			"views": {
+				"files": "Dateien",
+				"history": "Verlauf",
+				"record": "Fertigungsprotokoll"
+			},
+			"webhookFamily": {
+				"description": "Erstellte, freigegebene, fertiggestellte, abgeschlossene oder stornierte Fertigungsaufträge und die Arbeit an ihren Arbeitsgängen",
+				"label": "Fertigungsaufträge"
+			}
+		},
+		"output": {
+			"atSite": "Niederlassung: {{site}}",
+			"batches": "Charge",
+			"changeBatch": "Charge ändern",
+			"chosen_one": "{{count}} Stück gewählt",
+			"chosen_other": "{{count}} Stück gewählt",
+			"empty": "Es ist noch nichts fertig. Gutteile, die beim letzten Arbeitsgang gemeldet werden, erscheinen hier.",
+			"intoBatch": "Geht in Charge {{number}}",
+			"intoNewBatch": "Geht in eine neue Charge",
+			"ownBatch": "Charge des Auftrags verwenden",
+			"problems": {
+				"moreThanCompleted": "Nur {{waiting}} sind fertig und noch nicht in den Bestand gebucht. Melde zuerst die Gutteile.",
+				"serialWholeUnits": "Ein Artikel mit Seriennummern wird nur in ganzen Stückzahlen gefertigt.",
+				"tooManySerials": "Ein Auftrag fertigt höchstens {{max}} Stück mit Seriennummern. Teile ihn in mehrere Aufträge auf.",
+				"trackedMaterialMissing": "{{item}}: Für {{missing}}, die in diesen Teilen stecken, fehlt noch eine Charge oder Seriennummer. Entnimm das Material, damit die Teile rückverfolgbar bleiben."
+			},
+			"putIn": "Ablegen in",
+			"quantity": "Menge",
+			"receive": "In den Bestand buchen",
+			"receiveCountOnly": "Das Modul „Bestand“ ist ausgeschaltet, daher ändern sich nur die Zahlen dieses Auftrags.",
+			"received": "In den Bestand gebucht",
+			"receiveDescription": "Bucht fertige Teile in den Bestand.",
+			"receivedOf": "{{received}} von {{quantity}} in den Bestand gebucht",
+			"receivedToast": "{{quantity}} in den Bestand gebucht",
+			"receiveTitle": "Fertigware aus {{number}} in den Bestand buchen",
+			"serials": "Seriennummern",
+			"showAll": "Alle {{count}} anzeigen",
+			"title": "Fertigware",
+			"unit": {
+				"finished": "Fertig",
+				"received": "Im Bestand",
+				"scrapped": "Ausschuss"
+			},
+			"usualPlace": "Standardlagerplatz",
+			"waiting": "{{quantity}} fertig und noch nicht in den Bestand gebucht",
+			"whichUnits": "Seriennummern"
+		},
+		"pages": {
+			"floor": "Werkstatt"
+		},
+		"queue": {
+			"actions": "{{name}} planen",
+			"anyone": "Alle Personen",
+			"assign": "Zuweisen an",
+			"auto": "Zurück zur automatischen Reihenfolge",
+			"byCenter": "Arbeitsplatz",
+			"byStatus": "Status",
+			"clear": "Filter zurücksetzen",
+			"cut": "Es werden die ersten {{shown}} von {{total}} Arbeitsgängen angezeigt. Grenze die Liste ein, um den Rest zu sehen.",
+			"down": "Nach unten",
+			"drag": "{{name}} verschieben",
+			"empty": {
+				"description": "Arbeitsgänge freigegebener Fertigungsaufträge warten hier, bis sie beendet sind.",
+				"title": "Der Arbeitsvorrat ist leer"
+			},
+			"emptyColumn": "Keine Arbeit",
+			"groupBy": "Spalten nach",
+			"label": "Arbeitsvorrat",
+			"me": "{{name}} (ich)",
+			"mine": "Mir zugewiesen",
+			"moveFailed": "Die Karte konnte nicht verschoben werden. Versuche es noch einmal.",
+			"moveTo": "An einen Arbeitsplatz verschieben",
+			"nobody": "Niemand",
+			"noMatch": {
+				"description": "Kein offener Arbeitsgang passt zu diesen Filtern.",
+				"title": "Keine Treffer"
+			},
+			"noWorkCenter": "Kein Arbeitsplatz",
+			"openOrder": "{{number}} öffnen",
+			"planned": "Geplante Zeit",
+			"said": {
+				"cancelled": "{{name}} bleibt an der bisherigen Stelle.",
+				"dropped": "{{name}} in {{column}} abgelegt, Position {{position}}.",
+				"help": "Drücke die Leertaste, um die Karte aufzunehmen, die Pfeiltasten, um sie zu bewegen, die Leertaste, um sie abzulegen, und Escape zum Abbrechen.",
+				"nowhere": "{{name}} ist über keiner Spalte.",
+				"over": "{{name}} ist über {{column}}, Position {{position}}.",
+				"picked": "{{name}} aufgenommen."
+			},
+			"search": "Arbeitsgang, Auftrag oder Artikel suchen",
+			"toTop": "Ganz nach oben",
+			"up": "Nach oben"
+		},
+		"records": {
+			"cancel": "Abbrechen",
+			"changed_one": "{{count}} Änderung seit Version {{version}}.",
+			"changed_other": "{{count}} Änderungen seit Version {{version}}.",
+			"changesSince": "Änderungen gegenüber Version {{version}}",
+			"checked": "Kontrolliert von",
+			"close": "Schließen",
+			"confirm": "Bestätigen",
+			"confirmDescription": "Dein Name und die Uhrzeit werden damit gespeichert. Spätere Änderungen brauchen eine neue Version.",
+			"confirmed": "Protokoll bestätigt",
+			"confirmedBy": "Bestätigt von",
+			"confirmedLine": "Bestätigt von {{name}}, {{date}}",
+			"confirmTitle": "Version {{version}} bestätigen?",
+			"correct": "Protokoll korrigieren",
+			"correctDescription": "Die bestätigte Version bleibt in der Liste. Die neue Version muss erneut bestätigt werden.",
+			"correctionReason": "Grund für die Korrektur",
+			"correctTitle": "Bestätigtes Protokoll korrigieren",
+			"description": "Ein festgeschriebener Nachweis, was gefertigt wurde, von wem und woraus. Kosten sind nicht enthalten.",
+			"fields": {
+				"answer": "Antwort",
+				"completed": "Fertig",
+				"completedAt": "Fertiggestellt",
+				"customer": "Kunde",
+				"document": "Beleg",
+				"expiresOn": "Läuft ab am",
+				"finishedAt": "Beendet am",
+				"finishedBy": "Beendet von",
+				"good": "Gut",
+				"hours": "Stunden",
+				"inspection": "Inspektion",
+				"instruction": "Anweisung",
+				"item": "Artikel",
+				"kind": "Art",
+				"labourSeconds": "Arbeitszeit",
+				"lot": "Charge oder Seriennummer",
+				"machineSeconds": "Maschinenzeit",
+				"operation": "Arbeitsgang",
+				"outcome": "Ergebnis",
+				"overrideReason": "Grund für das Überspringen",
+				"person": "Person",
+				"quantity": "Menge",
+				"reason": "Grund",
+				"received": "In den Bestand gebucht",
+				"reference": "Referenz",
+				"result": "Ergebnis",
+				"reworked": "Nacharbeit",
+				"scrapAllowance": "Zuschlag für Ausschuss",
+				"scrapped": "Ausschuss",
+				"setupSeconds": "Rüstzeit",
+				"shortReason": "Grund für die Mindermenge",
+				"startedAt": "Begonnen",
+				"status": "Status",
+				"step": "Schritt",
+				"target": "Geplante Stückzahl",
+				"unit": "Einheit",
+				"version": "Version",
+				"when": "Wann",
+				"workCenter": "Arbeitsplatz"
+			},
+			"from": "Vorher",
+			"hideChanges": "Änderungen ausblenden",
+			"history": {
+				"confirmed": "hat Version {{version}} des Fertigungsprotokolls bestätigt",
+				"reviewed": "hat Version {{version}} des Fertigungsprotokolls geprüft",
+				"saved": "hat Version {{version}} des Fertigungsprotokolls gespeichert"
+			},
+			"kinds": {
+				"labour": "Arbeit",
+				"machine": "Maschine",
+				"setup": "Rüsten"
+			},
+			"moreChanges_one": "und {{count}} weitere",
+			"moreChanges_other": "und {{count}} weitere",
+			"noneYet": "Es ist noch nichts gespeichert.",
+			"nothing": "nichts",
+			"notYet": "Das Protokoll kann gespeichert werden, sobald der Auftrag fertiggestellt ist.",
+			"older": "Ältere Versionen",
+			"open": "Öffnen",
+			"openVersion": "Version {{version}} öffnen",
+			"operationStatus": {
+				"cancelled": "Storniert",
+				"done": "Fertig",
+				"in_progress": "In Arbeit",
+				"paused": "Pausiert",
+				"ready": "Bereit",
+				"waiting": "Wartet"
+			},
+			"pdf": "PDF",
+			"pdfError": "Das PDF konnte nicht erstellt werden.",
+			"pdfVersion": "Version {{version}} als PDF herunterladen",
+			"removedPerson": "Ein entfernter Benutzer",
+			"review": "Als geprüft markieren",
+			"reviewed": "Protokoll geprüft",
+			"reviewedBy": "Geprüft von",
+			"reviewedLine": "Geprüft von {{name}}, {{date}}",
+			"save": "Protokoll speichern",
+			"saved": "Version {{version}} gespeichert",
+			"savedBy": "Gespeichert von",
+			"savedLine": "Gespeichert von {{name}}, {{date}}",
+			"saveError": "Das Protokoll konnte nicht gespeichert werden.",
+			"saveNew": "Neue Version speichern",
+			"sections": {
+				"inspection": "Inspektionen",
+				"instruction": "Arbeitsanweisungen",
+				"material": "Verbrauchtes Material",
+				"operation": "Arbeitsgänge",
+				"order": "Auftrag",
+				"output": "In den Bestand gebucht",
+				"report": "Gemeldete Stückzahlen",
+				"step": "Schritte",
+				"time": "Gearbeitete Zeit"
+			},
+			"showChanges": "Änderungen anzeigen",
+			"signError": "Das Protokoll konnte nicht abgezeichnet werden.",
+			"status": {
+				"confirmed": "Bestätigt",
+				"draft": "Zu prüfen",
+				"reviewed": "Geprüft",
+				"superseded": "Ersetzt"
+			},
+			"title": "Fertigungsprotokoll",
+			"to": "Jetzt",
+			"values": {
+				"done": "Erledigt",
+				"failed": "Nicht bestanden",
+				"file": "Datei hinzugefügt",
+				"finished": "Beendet",
+				"no": "Nein",
+				"notAnswered": "Nicht beantwortet",
+				"notFinished": "Nicht beendet",
+				"passed": "Bestanden",
+				"yes": "Ja"
+			},
+			"version": "Version {{version}}"
+		},
+		"settings": {
+			"addReason": "Grund hinzufügen",
+			"askEachTime": "Jedes Mal fragen",
+			"audit": {
+				"category": "Fertigung",
+				"changed": "Hat die Fertigungseinstellungen geändert"
+			},
+			"autoFinish": "Arbeitsgang automatisch beenden",
+			"autoFinishHint": "Wenn alle seine Teile gemeldet sind.",
+			"columnsDescription": "Wenn ein Auftrag weitergeht, wandert seine Aufgabe in diese Spalte. Das Verschieben der Aufgabe ändert den Auftrag nie.",
+			"columnsProject": "Projekt",
+			"columnsTitle": "Wohin die Aufgabe wandert",
+			"defaultProject": "Projekt",
+			"defaultProjectHint": "Wohin die Aufgabe eines neuen Auftrags kommt.",
+			"defaultSite": "Niederlassung",
+			"defaultSiteHint": "Woher Material entnommen wird und wohin die Fertigware geht.",
+			"deleteNamed": "{{name}} löschen",
+			"finishShort": "Mit weniger Teilen als geplant beenden",
+			"finishShortHint": "Beim Beenden mit Mindermenge muss ein Grund angegeben werden.",
+			"floorDescription": "Was bei einem Arbeitsgang erlaubt ist.",
+			"floorTitle": "In der Werkstatt",
+			"gate": {
+				"block": "Nicht erlaubt",
+				"warn": "Nach einer Warnung erlaubt"
+			},
+			"limitsDescription": "Wie weit der Plan überschritten werden darf, bevor es gestoppt wird.",
+			"limitsTitle": "Mehr als geplant",
+			"loading": "Einstellungen werden geladen",
+			"newOrdersDescription": "Womit ein neuer Auftrag beginnt. Das lässt sich in jedem Auftrag ändern.",
+			"newOrdersTitle": "Neue Fertigungsaufträge",
+			"noReasons": "Noch keine Gründe",
+			"overCompletion": "Teile über der Auftragsmenge",
+			"overCompletionHint": "0 % stoppt bei der Auftragsmenge.",
+			"overCompletionWithin": "Innerhalb dieser Grenze",
+			"overIssue": "Material über der geplanten Menge",
+			"overIssueHint": "0 % stoppt bei der geplanten Menge.",
+			"overIssueWithin": "Innerhalb dieser Grenze",
+			"percentInvalid": "Gib einen Prozentwert von 0 bis 100 ein.",
+			"reasonActive": "{{name}} kann gewählt werden",
+			"reasonKind": {
+				"rework": "Nacharbeit",
+				"scrap": "Ausschuss"
+			},
+			"reasonKindLabel": "Verwendet für",
+			"reasonName": "Grund",
+			"reasonPlaceholder": "Zum Beispiel: falsche Größe",
+			"reasonsDescription": "Warum Teile Ausschuss sind oder zurückgegeben werden. Ein bereits verwendeter Grund kann ausgeschaltet, aber nicht gelöscht werden.",
+			"reasonsTitle": "Gründe",
+			"requireRecordReview": "Fertigungsprotokoll vor dem Abschließen bestätigen",
+			"requireRecordReviewHint": "Jemand prüft, was gefertigt und verbraucht wurde, und zeichnet es ab.",
+			"requireTrackedScan": "Chargen und Seriennummern müssen gescannt werden",
+			"requireTrackedScanHint": "Die Auswahl aus einer Liste reicht nicht aus.",
+			"saved": "Gespeichert",
+			"startEarly": "Beginnen, bevor der vorherige Arbeitsgang fertig ist",
+			"startEarlyHint": "Für Arbeitsgänge, die aufeinander folgen.",
+			"staysPut": "Bleibt, wo sie ist",
+			"usualColumn": "Üblich: {{name}}",
+			"within": {
+				"silent": "Ohne Warnung erlauben",
+				"warn": "Zuerst warnen"
+			}
+		},
+		"status": {
+			"cancelled": "Storniert",
+			"closed": "Abgeschlossen",
+			"completed": "Fertiggestellt",
+			"draft": "Entwurf",
+			"in_progress": "In Arbeit",
+			"operation": {
+				"cancelled": "Storniert",
+				"done": "Fertig",
+				"in_progress": "In Arbeit",
+				"paused": "Pausiert",
+				"ready": "Bereit",
+				"waiting": "Wartet"
+			},
+			"paused": "Pausiert",
+			"progress": "{{good}} von {{target}} {{unit}}",
+			"progressLabel": "{{good}} von {{target}} {{unit}} fertig, {{scrapped}} Ausschuss",
+			"released": "Freigegeben",
+			"scrapped": "{{scrapped}} Ausschuss"
+		},
+		"tabs": {
+			"dashboard": "Dashboard",
+			"instructions": "Anweisungen",
+			"orders": "Fertigungsaufträge",
+			"queue": "Arbeitsvorrat",
+			"settings": "Einstellungen"
+		},
+		"title": "Fertigung"
 	}
 }

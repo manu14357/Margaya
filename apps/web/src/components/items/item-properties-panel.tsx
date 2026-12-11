@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type {
   ItemDetail,
   ItemSupply,
+  ItemTracking,
   UpdateItemInput,
 } from "@/fetchers/item/item";
 import { useUpdateItem } from "@/hooks/mutations/item/use-item-mutations";
@@ -30,9 +31,8 @@ import { toast } from "@/lib/toast";
 import { unitDisplayName } from "@/lib/workspace-apps";
 import {
   ITEM_SUPPLIES,
-  OFFERED_TRACKINGS,
-  type OfferedTracking,
   useItemLabels,
+  useOfferedTrackings,
 } from "./item-labels";
 import { useDescribeItemProblem, useItemErrorText } from "./item-problems";
 
@@ -317,6 +317,7 @@ export function ItemPropertiesPanel({
 }) {
   const { t, i18n } = useTranslation();
   const labels = useItemLabels();
+  const trackings = useOfferedTrackings(workspaceId);
   const { save, saving, pending, dialog } = useSaveItem(workspaceId, item.id);
   const categories = useItemCategories(workspaceId, false, canEdit);
   const units = useUnits(canEdit ? workspaceId : undefined);
@@ -410,15 +411,13 @@ export function ItemPropertiesPanel({
               value={tracking}
               disabled={pending}
               options={withCurrent(
-                OFFERED_TRACKINGS.map((value) => ({
+                trackings.map((value) => ({
                   value: value as string,
                   label: labels.tracking[value],
                 })),
                 { value: item.tracking, label: labels.tracking[item.tracking] },
               )}
-              onSave={(value) =>
-                void save({ tracking: value as OfferedTracking })
-              }
+              onSave={(value) => void save({ tracking: value as ItemTracking })}
             />
           ) : (
             <FixedRow

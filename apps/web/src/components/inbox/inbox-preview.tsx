@@ -1,8 +1,9 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
   ChevronRight,
+  HardHat,
   SquareArrowOutUpRight,
   X,
 } from "lucide-react";
@@ -40,10 +41,12 @@ import { ProjectScope } from "@/hooks/use-project-scope";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { formatDateTime } from "@/lib/format";
 import {
+  getLotsExpiringTarget,
   getNotificationCommentId,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
+  getOperationTarget,
   getPageNotificationTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
@@ -241,6 +244,7 @@ function TaskPreview({
   const approval = agentApprovalOf(notification);
   // An agent's answer that isn't on the task.
   const reply = agentReplyOf(notification);
+  const operation = getOperationTarget(notification);
 
   const header = (
     <PreviewHeader
@@ -314,6 +318,22 @@ function TaskPreview({
           </CollapsiblePanel>
         </Collapsible>
         <div className="px-4 py-4">
+          {operation && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mb-4"
+              render={
+                <Link
+                  to="/dashboard/workspace/$workspaceId/production/floor/operations/$operationId"
+                  params={{ workspaceId, ...operation }}
+                />
+              }
+            >
+              <HardHat aria-hidden />
+              {t("notifications:inbox.preview.openOperation")}
+            </Button>
+          )}
           {approval && (
             <div className="mb-4">
               <ApprovalCard
@@ -375,6 +395,7 @@ function NoticePreview({
   const board = getWhiteboardNotificationTarget(notification);
   const quote = getSupplierQuoteTarget(notification);
   const order = getPurchaseOrderTarget(notification);
+  const lots = getLotsExpiringTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -463,6 +484,29 @@ function NoticePreview({
               }
             >
               {t("projectUpdates:notifications.open")}
+            </Button>
+          )}
+          {lots && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                lots.lotId
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/lots/lot/$lotId",
+                      params: { workspaceId, lotId: lots.lotId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/lots",
+                      params: { workspaceId },
+                      search: { view: "expiring" },
+                    })
+              }
+            >
+              {lots.lotId
+                ? t("lots:list.notice.openLot")
+                : t("lots:list.notice.openLots")}
             </Button>
           )}
           {order && (

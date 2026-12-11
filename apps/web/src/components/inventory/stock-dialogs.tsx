@@ -15,6 +15,13 @@ import { useMoveStock } from "@/hooks/mutations/inventory/use-count-mutations";
 import { useAdjustStock } from "@/hooks/mutations/inventory/use-document-mutations";
 import { useInventorySettings } from "@/hooks/queries/inventory/use-documents";
 import { toast } from "@/lib/toast";
+import {
+  type LotLine,
+  LotLinesField,
+  LotPicker,
+  lotInputs,
+  lotsComplete,
+} from "../lots/lot-fields";
 import { OptionSelect } from "../maintenance/maintenance-common";
 import { submissionKey } from "./count-errors";
 import {
@@ -24,6 +31,7 @@ import {
   useChosenItem,
   useFormSite,
   useHasReasons,
+  useOwnQuantity,
 } from "./document-fields";
 import { BinPicker, SitePicker, StockItemPicker } from "./pickers";
 import { isQuantity } from "./quantity";
@@ -36,6 +44,8 @@ export type StockDefaults = {
   itemId?: string | null;
   siteId?: string | null;
   binId?: string | null;
+  /** Adjusting: start with taking this lot out. */
+  lotId?: string | null;
 };
 
 type DialogProps = {
@@ -74,8 +84,11 @@ export function MoveStockDialog({
   const [unitId, setUnitId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [lots, setLots] = useState<LotLine[]>([]);
   const { siteId, sites } = useFormSite(workspaceId, site);
   const item = useChosenItem(workspaceId, itemId);
+  const ownQuantity = useOwnQuantity(workspaceId, item?.unit, quantity, unitId);
+  const tracked = item?.tracking === "batch" || item?.tracking === "serial";
   const key = useSubmissionKey(
     JSON.stringify([
       itemId,
@@ -84,6 +97,7 @@ export function MoveStockDialog({
       toBinId,
       quantity,
       unitId,
+      lots,
       open,
     ]),
   );
@@ -98,10 +112,16 @@ export function MoveStockDialog({
     setQuantity("");
     setUnitId(null);
     setNote("");
+    setLots([]);
     setError(null);
   }, [open]);
 
-  const ready = Boolean(itemId && siteId && isQuantity(quantity));
+  const ready = Boolean(
+    itemId &&
+      siteId &&
+      isQuantity(quantity) &&
+      (!tracked || lotsComplete(ownQuantity, lots, "out")),
+  );
   const send = async (codes: string[]) => {
     const moved = await move.mutateAsync({
       itemId: itemId ?? "",
@@ -110,6 +130,7 @@ export function MoveStockDialog({
       toBinId,
       quantity,
       unitId,
+      ...(tracked ? { lots: lotInputs(lots) } : {}),
       comment: note.trim() || null,
       idempotencyKey: key(),
       acknowledgedWarnings: codes,
@@ -154,6 +175,7 @@ export function MoveStockDialog({
                   onChange={(next) => {
                     setItemId(next);
                     setUnitId(null);
+                    setLots([]);
                   }}
                 />
               </FormField>
@@ -187,7 +209,10 @@ export function MoveStockDialog({
                     unitCode={item?.unit.code}
                     value={fromBinId}
                     noneLabel={t("inventory:documents.line.noBin")}
-                    onChange={setFromBinId}
+                    onChange={(next) => {
+                      setFromBinId(next);
+                      setLots([]);
+                    }}
                   />
                 </FormField>
                 <FormField
@@ -218,6 +243,19 @@ export function MoveStockDialog({
                   onUnitChange={setUnitId}
                 />
               </FormField>
+              {tracked && itemId && siteId && isQuantity(ownQuantity) && (
+                <LotLinesField
+                  workspaceId={workspaceId}
+                  itemId={itemId}
+                  siteId={siteId}
+                  binId={fromBinId ?? "none"}
+                  direction="out"
+                  quantity={ownQuantity}
+                  value={lots}
+                  onChange={setLots}
+                  moving
+                />
+              )}
               <FormField
                 id={`${base}-note`}
                 label={t("inventory:documents.line.noteOptional")}
@@ -273,13 +311,17 @@ export function AdjustStockDialog({
   const [site, setSite] = useState<string | null>(null);
   const [binId, setBinId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("add");
+  const [lotId, setLotId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState("");
   const [unitId, setUnitId] = useState<string | null>(null);
   const [reasonId, setReasonId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [lots, setLots] = useState<LotLine[]>([]);
   const { siteId, sites } = useFormSite(workspaceId, site);
   const item = useChosenItem(workspaceId, itemId);
+  const ownQuantity = useOwnQuantity(workspaceId, item?.unit, quantity, unitId);
+  const tracked = item?.tracking === "batch" || item?.tracking === "serial";
   const key = useSubmissionKey(
     JSON.stringify([
       itemId,
@@ -289,9 +331,15 @@ export function AdjustStockDialog({
       quantity,
       unitId,
       reasonId,
+      lots,
+      lotId,
       open,
     ]),
   );
+  const pickItem = () => {
+    setLots([]);
+    setLotId(null);
+  };
   const approval = settings.data?.adjustmentsNeedApproval ?? false;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: filled on opening only
@@ -300,17 +348,27 @@ export function AdjustStockDialog({
     setItemId(defaults?.itemId ?? null);
     setSite(defaults?.siteId ?? null);
     setBinId(defaults?.binId ?? null);
-    setMode("add");
+    setMode(defaults?.lotId ? "remove" : "add");
+    setLotId(defaults?.lotId ?? null);
     setQuantity("");
     setUnitId(null);
     setReasonId(null);
     setNote("");
+    setLots([]);
     setError(null);
   }, [open]);
 
+  // "Set to" is about one batch or number that is there already.
+  const setting = mode === "set";
+  const oneLot = setting || (mode === "remove" && lotId !== null);
+  const lotsReady =
+    !tracked ||
+    (oneLot
+      ? Boolean(lotId)
+      : lotsComplete(ownQuantity, lots, mode === "add" ? "in" : "out"));
   const why = hasReasons ? Boolean(reasonId) : Boolean(note.trim());
   const ready = Boolean(
-    itemId && siteId && isQuantity(quantity, mode === "set") && why,
+    itemId && siteId && isQuantity(quantity, setting) && lotsReady && why,
   );
   const send = async (codes: string[]) => {
     const result = await adjust.mutateAsync({
@@ -319,7 +377,14 @@ export function AdjustStockDialog({
       binId,
       mode,
       quantity,
-      unitId: mode === "set" ? null : unitId,
+      unitId: setting ? null : unitId,
+      ...(tracked
+        ? {
+            lots: oneLot
+              ? [{ lotId, quantity: setting ? quantity : ownQuantity }]
+              : lotInputs(lots),
+          }
+        : {}),
       reasonId,
       note: note.trim() || null,
       idempotencyKey: key(),
@@ -367,6 +432,7 @@ export function AdjustStockDialog({
                   onChange={(next) => {
                     setItemId(next);
                     setUnitId(null);
+                    pickItem();
                   }}
                 />
               </FormField>
@@ -400,7 +466,10 @@ export function AdjustStockDialog({
                     unitCode={item?.unit.code}
                     value={binId}
                     noneLabel={t("inventory:documents.line.noBin")}
-                    onChange={setBinId}
+                    onChange={(next) => {
+                      setBinId(next);
+                      pickItem();
+                    }}
                   />
                 </FormField>
                 <FormField
@@ -428,6 +497,7 @@ export function AdjustStockDialog({
                       setMode((next as Mode | null) ?? "add");
                       setUnitId(null);
                       setReasonId(null);
+                      pickItem();
                     }}
                   />
                 </FormField>
@@ -452,6 +522,44 @@ export function AdjustStockDialog({
                   />
                 </FormField>
               </div>
+              {tracked && itemId && siteId && oneLot && (
+                <FormField
+                  id={`${base}-lot`}
+                  label={
+                    item?.tracking === "serial"
+                      ? t("inventory:documents.adjust.whichSerial")
+                      : t("inventory:documents.adjust.whichBatch")
+                  }
+                >
+                  <LotPicker
+                    id={`${base}-lot`}
+                    workspaceId={workspaceId}
+                    itemId={itemId}
+                    siteId={siteId}
+                    serial={item?.tracking === "serial"}
+                    value={lotId}
+                    onChange={setLotId}
+                  />
+                </FormField>
+              )}
+              {tracked &&
+                itemId &&
+                siteId &&
+                !oneLot &&
+                isQuantity(ownQuantity) && (
+                  <LotLinesField
+                    key={mode}
+                    workspaceId={workspaceId}
+                    itemId={itemId}
+                    siteId={siteId}
+                    binId={binId ?? "none"}
+                    direction={mode === "add" ? "in" : "out"}
+                    quantity={ownQuantity}
+                    value={lots}
+                    onChange={setLots}
+                    moving
+                  />
+                )}
               {hasReasons && (
                 <FormField
                   id={`${base}-reason`}

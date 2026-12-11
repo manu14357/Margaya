@@ -55,19 +55,18 @@ export function fieldChanges(
     });
 }
 
-/** The warning codes of a "warnings_acknowledged" entry. */
-export function acknowledgedCodes(
+/** The warnings of a "warnings_acknowledged" entry, with what they named. */
+export function acknowledgedWarnings(
   changes: Record<string, unknown> | null | undefined,
-): string[] {
+): { code: string; values: Record<string, unknown> }[] {
   const warnings = changes?.warnings;
   if (!Array.isArray(warnings)) return [];
-  return warnings
-    .map((warning) =>
-      warning && typeof warning === "object"
-        ? (warning as Record<string, unknown>).code
-        : null,
-    )
-    .filter((code): code is string => typeof code === "string");
+  return warnings.flatMap((warning) => {
+    const { code, values } = (warning ?? {}) as Record<string, unknown>;
+    return typeof code === "string"
+      ? [{ code, values: (values ?? {}) as Record<string, unknown> }]
+      : [];
+  });
 }
 
 /**

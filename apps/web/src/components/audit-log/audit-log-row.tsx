@@ -42,6 +42,7 @@ const TARGET_TYPE_KEYS: Record<string, string> = {
   maintenance_order: "settings:workspaceAuditLog.targets.maintenanceOrder",
   inventory_count: "inventory:counts.audit.target",
   inventory_document: "inventory:documents.audit.target",
+  work_instruction: "production:instructions.audit.target",
   floor_operator: "settings:workspaceAuditLog.targets.floorOperator",
   shared_device: "settings:workspaceAuditLog.targets.sharedDevice",
 };

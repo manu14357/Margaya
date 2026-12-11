@@ -17,6 +17,8 @@ import { BinPicker, StockItemPicker } from "./pickers";
 export type CountEntryTarget = {
   item: CountEntryPlace["item"] | null;
   bin: CountEntryPlace["bin"];
+  /** A batch or serial number that was scanned. */
+  lot?: CountEntryPlace["lot"];
 };
 
 /**
@@ -85,6 +87,7 @@ export function CountEntryDialog({
                       name: chosen.name,
                       unit: chosen.unit.code,
                       decimals: chosen.unit.decimals,
+                      tracking: chosen.tracking,
                     },
                   );
                 }}
@@ -122,10 +125,10 @@ export function CountEntryDialog({
           {item && placed && (
             <CountEntry
               // Another place is another result: no question carries over.
-              key={`${item.id}|${bin?.id ?? ""}`}
+              key={`${item.id}|${bin?.id ?? ""}|${target?.lot?.id ?? ""}`}
               workspaceId={workspaceId}
               countId={countId}
-              place={{ item, bin }}
+              place={{ item, bin, lot: target?.lot }}
               quantity={quantity}
               onQuantityChange={setQuantity}
               listed={null}

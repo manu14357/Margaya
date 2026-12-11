@@ -1,6 +1,7 @@
-import { CloudOff, MonitorX } from "lucide-react";
+import { CloudOff, MonitorX, Wrench } from "lucide-react";
 import {
   type CSSProperties,
+  type ReactNode,
   useEffect,
   useMemo,
   useRef,
@@ -505,6 +506,167 @@ function CalendarSlide({
   );
 }
 
+type Queue = NonNullable<WallboardSlideContent["queue"]>;
+
+/** One operation at a work center: the order, the piece count and its day. */
+function QueueRow({
+  card,
+  locale,
+  children,
+}: {
+  card: Queue["running"][number] | Queue["next"][number];
+  locale: string;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const day =
+    card.dueDate &&
+    new Date(`${card.dueDate}T12:00:00Z`).toLocaleDateString(locale, {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+    });
+  return (
+    <li
+      className={cn(
+        "rounded-lg border-2 border-border bg-card px-3 py-2 lg:px-[0.8vw] lg:py-[0.5vw]",
+        card.late && "border-destructive",
+      )}
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate font-medium">
+          {card.operation}
+          <span className="text-muted-foreground"> · {card.itemName}</span>
+        </span>
+        <span className="shrink-0 font-semibold tabular-nums">
+          {t("wallboard:screen.queue.pieces", {
+            good: formatTileValue(Number(card.good), locale),
+            target: formatTileValue(Number(card.target), locale),
+            unit: card.unit,
+          })}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-x-3 text-[0.8em] text-muted-foreground lg:gap-x-[0.8vw]">
+        <span>{card.order}</span>
+        {(card.priority === "urgent" || card.priority === "high") && (
+          <span className="font-semibold text-foreground">
+            {card.priority === "urgent"
+              ? t("wallboard:screen.priority.urgent")
+              : t("wallboard:screen.priority.high")}
+          </span>
+        )}
+        {day && (
+          <span className={cn(card.late && "font-semibold text-destructive")}>
+            {card.late
+              ? t("wallboard:screen.queue.late", { date: day })
+              : t("wallboard:screen.queue.due", { date: day })}
+          </span>
+        )}
+        {children}
+      </div>
+    </li>
+  );
+}
+
+/** A work center: what runs there now and what comes next. */
+function QueueSlide({
+  queue,
+  timeZone,
+  locale,
+}: {
+  queue: Queue;
+  timeZone: string;
+  locale: string;
+}) {
+  const { t } = useTranslation();
+  const more = queue.waitingCount - queue.next.length;
+  const list =
+    "flex min-h-0 flex-1 flex-col gap-2 overflow-hidden lg:gap-[0.5vw]";
+  const none = (text: string) => (
+    <p className="text-muted-foreground">{text}</p>
+  );
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3 lg:gap-[1vw]">
+      {(queue.down || queue.maintained) && (
+        <p
+          className={cn(
+            "flex items-center gap-2 rounded-xl border-4 px-3 py-2 font-semibold text-[1.4em]",
+            queue.down
+              ? "border-destructive text-destructive"
+              : "border-[var(--priority-high)] text-[var(--priority-high)]",
+          )}
+        >
+          <Wrench className="size-[1em]" aria-hidden />
+          {queue.down
+            ? t("wallboard:screen.queue.down")
+            : t("wallboard:screen.queue.maintained")}
+        </p>
+      )}
+      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto lg:grid-cols-2 lg:gap-[1vw] lg:overflow-hidden">
+        <section className="flex min-h-0 flex-col gap-2 lg:gap-[0.5vw]">
+          <h2 className="font-semibold text-[1.2em]">
+            {t("wallboard:screen.queue.now")}
+          </h2>
+          {queue.running.length === 0
+            ? none(t("wallboard:screen.queue.nothingRuns"))
+            : null}
+          <ul className={list}>
+            {queue.running.map((card, position) => (
+              <QueueRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
+                key={position}
+                card={card}
+                locale={locale}
+              >
+                {card.since && (
+                  <span>
+                    {t("wallboard:screen.queue.since", {
+                      time: formatClock(new Date(card.since), timeZone, locale),
+                    })}
+                  </span>
+                )}
+                {card.people.length > 0 && (
+                  <span className="truncate">{card.people.join(", ")}</span>
+                )}
+              </QueueRow>
+            ))}
+          </ul>
+        </section>
+        <section className="flex min-h-0 flex-col gap-2 lg:gap-[0.5vw]">
+          <h2 className="font-semibold text-[1.2em]">
+            {t("wallboard:screen.queue.next")}{" "}
+            <span className="text-muted-foreground tabular-nums">
+              {queue.waitingCount}
+            </span>
+          </h2>
+          {queue.next.length === 0
+            ? none(t("wallboard:screen.queue.nothingNext"))
+            : null}
+          <ul className={list}>
+            {queue.next.map((card, position) => (
+              <QueueRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
+                key={position}
+                card={card}
+                locale={locale}
+              >
+                {!card.ready && (
+                  <span>{t("wallboard:screen.queue.waits")}</span>
+                )}
+              </QueueRow>
+            ))}
+          </ul>
+          {more > 0 && (
+            <p className="text-[0.75em] text-muted-foreground">
+              {t("wallboard:screen.more", { count: more })}
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
 function SlideBody({
   content,
   timeZone,
@@ -515,6 +677,11 @@ function SlideBody({
   locale: string;
 }) {
   const { t } = useTranslation();
+  if (content.queue) {
+    return (
+      <QueueSlide queue={content.queue} timeZone={timeZone} locale={locale} />
+    );
+  }
   if (content.totalCount === 0 && content.layout !== "board") {
     return (
       <p className="m-auto text-muted-foreground">

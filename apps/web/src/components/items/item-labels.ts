@@ -8,6 +8,7 @@ import type {
   SupersessionMode,
   TaskItemRole,
 } from "@/fetchers/item/item";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 
 export const ITEM_KINDS: readonly ItemKind[] = [
   "part",
@@ -17,19 +18,16 @@ export const ITEM_KINDS: readonly ItemKind[] = [
   "service",
 ];
 export const ITEM_SUPPLIES: readonly ItemSupply[] = ["make", "buy", "stock"];
-/** What this version offers; batch and serial come with the Lots module. */
-export type OfferedTracking = Extract<ItemTracking, "none" | "quantity">;
-export const OFFERED_TRACKINGS: readonly OfferedTracking[] = [
-  "none",
-  "quantity",
-];
 
-/** A stored tracking as one this version offers (batch and serial can't be saved yet). */
-export function offeredTracking(
-  tracking: ItemTracking | null | undefined,
-): OfferedTracking | null {
-  return tracking === "none" || tracking === "quantity" ? tracking : null;
+/** How an item's stock can be tracked: batch and serial need the Lots app. */
+export function useOfferedTrackings(
+  workspaceId: string,
+): readonly ItemTracking[] {
+  return useWorkspaceApps(workspaceId).isEnabled("lots")
+    ? ["none", "quantity", "batch", "serial"]
+    : ["none", "quantity"];
 }
+
 export const REVISION_STATUSES: readonly ItemRevisionStatus[] = [
   "draft",
   "released",

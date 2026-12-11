@@ -1,3 +1,4 @@
+import { compareDecimal } from "@margaya/apps";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -7,8 +8,16 @@ import type {
 import { useDocumentActions } from "@/hooks/mutations/inventory/use-document-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { toast } from "@/lib/toast";
+import {
+  type LotLine,
+  LotLinesField,
+  lotInputs,
+  lotsComplete,
+} from "../lots/lot-fields";
+import { sumLots } from "../lots/lot-lines";
 import { OptionSelect } from "../maintenance/maintenance-common";
 import { FormField } from "./document-fields";
+import { lotLineOf } from "./document-line-dialog";
 import { NoteField, StepDialog, useStep } from "./document-step";
 import { BinPicker, QuantityInput, stockItemCode } from "./pickers";
 import { isQuantity } from "./quantity";
@@ -42,11 +51,25 @@ export function CorrectLineDialog({
   const step = useStep(workspaceId, open, onOpenChange);
   const [quantity, setQuantity] = useState("");
   const [note, setNote] = useState("");
+  // What each lot should have said, by the id the line gives it.
+  const [lots, setLots] = useState<Record<string, string>>({});
   const current = line ? (line.correctedQuantity ?? line.quantity) : "";
+  const tracked = (line?.lots.length ?? 0) > 0;
+  const total = tracked
+    ? sumLots(Object.values(lots).map((value) => ({ quantity: value || "0" })))
+    : quantity;
   // biome-ignore lint/correctness/useExhaustiveDependencies: filled on opening only
   useEffect(() => {
     if (!open) return;
     setQuantity(current);
+    setLots(
+      Object.fromEntries(
+        (line?.lots ?? []).map((lot) => [
+          lot.id,
+          lot.correctedQuantity ?? lot.quantity,
+        ]),
+      ),
+    );
     setNote("");
   }, [open, line?.id]);
   return (
@@ -65,8 +88,14 @@ export function CorrectLineDialog({
       }
       submitLabel={t("inventory:documents.correct.submit")}
       ready={
-        isQuantity(quantity, true) &&
-        quantity !== current &&
+        isQuantity(total, true) &&
+        Object.values(lots).every((value) => isQuantity(value, true)) &&
+        (compareDecimal(total, current) !== 0 ||
+          (line?.lots ?? []).some(
+            (lot) =>
+              lots[lot.id] !== undefined &&
+              lots[lot.id] !== (lot.correctedQuantity ?? lot.quantity),
+          )) &&
         Boolean(note.trim())
       }
       step={step}
@@ -76,10 +105,18 @@ export function CorrectLineDialog({
           () =>
             correct.mutateAsync({
               lineId: line.id,
-              quantity,
+              quantity: total,
+              ...(tracked
+                ? {
+                    lots: Object.entries(lots).map(([lotId, value]) => ({
+                      id: lotId,
+                      quantity: value,
+                    })),
+                  }
+                : {}),
               note: note.trim(),
               idempotencyKey: step.keyFor(
-                JSON.stringify([line.id, quantity, note]),
+                JSON.stringify([line.id, total, lots, note]),
               ),
             }),
           () => {
@@ -89,15 +126,42 @@ export function CorrectLineDialog({
         );
       }}
     >
-      <FormField id={id} label={t("inventory:documents.correct.quantity")}>
-        <QuantityInput
-          id={id}
-          value={quantity}
-          onChange={setQuantity}
-          unitCode={line?.item?.unit}
-          decimals={line?.item?.decimals}
-        />
-      </FormField>
+      {tracked ? (
+        <fieldset className="space-y-2">
+          <legend className="pb-1.5 font-medium text-sm">
+            {t("inventory:documents.correct.perLot")}
+          </legend>
+          {(line?.lots ?? []).map((lot) => (
+            <div key={lot.id} className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-mono text-sm">
+                {lot.lot?.number ?? lot.number}
+              </span>
+              <QuantityInput
+                className="w-36 shrink-0"
+                label={t("lots:fields.quantityOf", {
+                  number: lot.lot?.number ?? lot.number ?? "",
+                })}
+                value={lots[lot.id] ?? ""}
+                onChange={(next) =>
+                  setLots((before) => ({ ...before, [lot.id]: next }))
+                }
+                unitCode={line?.item?.unit}
+                decimals={line?.item?.decimals}
+              />
+            </div>
+          ))}
+        </fieldset>
+      ) : (
+        <FormField id={id} label={t("inventory:documents.correct.quantity")}>
+          <QuantityInput
+            id={id}
+            value={quantity}
+            onChange={setQuantity}
+            unitCode={line?.item?.unit}
+            decimals={line?.item?.decimals}
+          />
+        </FormField>
+      )}
       <NoteField
         label={t("inventory:documents.correct.note")}
         value={note}
@@ -122,12 +186,16 @@ export function PickLineDialog({
   const [quantity, setQuantity] = useState("");
   const [fromBinId, setFromBinId] = useState<string | null>(null);
   const [toBinId, setToBinId] = useState<string | null>(null);
+  const [lots, setLots] = useState<LotLine[]>([]);
+  const tracked =
+    line?.item?.tracking === "batch" || line?.item?.tracking === "serial";
   // biome-ignore lint/correctness/useExhaustiveDependencies: filled on opening only
   useEffect(() => {
     if (!line) return;
     setQuantity(line.quantity);
     setFromBinId(line.fromBin?.id ?? null);
     setToBinId(line.toBin?.id ?? null);
+    setLots(line.lots.map(lotLineOf));
   }, [line?.id]);
   const siteId = document.site?.id ?? null;
   const noBin = t("inventory:documents.line.noBin");
@@ -138,7 +206,10 @@ export function PickLineDialog({
       title={t("inventory:documents.pick.title")}
       description={lineName(line)}
       submitLabel={t("inventory:documents.pick.submit")}
-      ready={isQuantity(quantity)}
+      ready={
+        isQuantity(quantity) &&
+        (!tracked || lotsComplete(quantity, lots, "out"))
+      }
       step={step}
       onSubmit={() => {
         if (!line) return;
@@ -149,9 +220,10 @@ export function PickLineDialog({
               quantity,
               fromBinId,
               toBinId,
+              ...(tracked ? { lots: lotInputs(lots) } : {}),
               acknowledgedWarnings,
               idempotencyKey: step.keyFor(
-                JSON.stringify([line.id, quantity, fromBinId, toBinId]),
+                JSON.stringify([line.id, quantity, fromBinId, toBinId, lots]),
               ),
             }),
           () => onOpenChange(false),
@@ -184,7 +256,10 @@ export function PickLineDialog({
             unitCode={line?.item?.unit}
             value={fromBinId}
             noneLabel={noBin}
-            onChange={setFromBinId}
+            onChange={(next) => {
+              setFromBinId(next);
+              setLots([]);
+            }}
           />
         </FormField>
         <FormField id={`${base}-to`} label={t("inventory:documents.line.to")}>
@@ -198,6 +273,19 @@ export function PickLineDialog({
           />
         </FormField>
       </div>
+      {line?.item && tracked && isQuantity(quantity) && (
+        <LotLinesField
+          workspaceId={workspaceId}
+          itemId={line.item.id}
+          siteId={siteId}
+          binId={fromBinId ?? "none"}
+          direction="out"
+          quantity={quantity}
+          value={lots}
+          onChange={setLots}
+          moving
+        />
+      )}
     </StepDialog>
   );
 }

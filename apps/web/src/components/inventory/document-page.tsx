@@ -193,6 +193,7 @@ function DocumentView({
   const pdf = { workspaceId, recordType: RECORD_TYPE, recordId: document.id };
   const slip = useRecordPdfDownload({ ...pdf, document: "packing-slip" });
   const receipt = useRecordPdfDownload({ ...pdf, document: "receipt" });
+  const issue = useRecordPdfDownload({ ...pdf, document: "issue-slip" });
 
   const can = (action: string) => document.allowedActions.includes(action);
   const section: Section =
@@ -318,6 +319,17 @@ function DocumentView({
             icon: FileDown,
             disabled: receipt.busy,
             onSelect: () => void receipt.download(),
+          },
+        ]
+      : []),
+    ...(kind === "issue"
+      ? [
+          {
+            id: "issue-slip",
+            label: issue.label,
+            icon: FileDown,
+            disabled: issue.busy,
+            onSelect: () => void issue.download(),
           },
         ]
       : []),
@@ -635,11 +647,18 @@ function DocumentProperties({
         t("inventory:documents.source"),
         document.source && (
           <Link
-            to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+            to={
+              document.source.type === "work_order"
+                ? "/dashboard/workspace/$workspaceId/production/orders/$orderId"
+                : "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+            }
             params={{ workspaceId, orderId: document.source.id }}
             className="underline-offset-2 hover:underline"
           >
-            {document.source.number ?? t("inventory:documents.sourceOrder")}
+            {document.source.number ??
+              (document.source.type === "work_order"
+                ? t("inventory:documents.sourceWorkOrder")
+                : t("inventory:documents.sourceOrder"))}
           </Link>
         ),
       )}

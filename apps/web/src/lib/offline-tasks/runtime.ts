@@ -454,6 +454,11 @@ function afterSynced(item: OutboxItem, data: unknown) {
   if (item.kind.startsWith("inspection.")) {
     void client.invalidateQueries({ queryKey: ["inspections"] });
   }
+  if (item.kind.startsWith("floor.")) {
+    void client.invalidateQueries({
+      queryKey: ["production", item.workspaceId],
+    });
+  }
   if (item.kind === "task.create" && item.payload.parentId) {
     void client.invalidateQueries({ queryKey: ["task-relations"] });
   }
