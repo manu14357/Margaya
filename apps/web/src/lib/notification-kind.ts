@@ -12,9 +12,12 @@ import {
   CirclePlus,
   CircleX,
   Copy,
+  FileCheck2,
+  FileX2,
   Gauge,
   Megaphone,
   MessageSquare,
+  PackageX,
   Pencil,
   Redo2,
   ShieldCheck,
@@ -68,6 +71,19 @@ const KINDS: Record<string, NotificationKind> = {
   },
   gauge_due: { icon: Gauge, color: "var(--status-started-fg)" },
   gauge_failed: { icon: Gauge, color: "var(--destructive)" },
+  supplier_quote_submitted: {
+    icon: FileCheck2,
+    color: "var(--status-completed-fg)",
+  },
+  supplier_quote_declined: {
+    icon: FileX2,
+    color: "var(--status-cancelled-fg)",
+  },
+  purchase_order_confirmed: {
+    icon: CircleCheck,
+    color: "var(--status-completed-fg)",
+  },
+  purchase_order_late: { icon: PackageX, color: "var(--destructive)" },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

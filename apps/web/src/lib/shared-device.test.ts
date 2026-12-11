@@ -104,6 +104,8 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/maintenance/request`,
       `${base}/maintenance/scoreboard`,
       `${base}/maintenance/orders/o1`,
+      `${base}/inventory`,
+      `${base}/inventory/scan`,
     ]) {
       expect(sharedDevicePathAllowed(path, "w1"), path).toBe(true);
     }
@@ -131,6 +133,10 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/maintenance/plans/p1`,
       `${base}/maintenance/work-centers/w1`,
       `${base}/costing`,
+      `${base}/inventory/counts/c1`,
+      `${base}/inventory/documents/d1`,
+      `${base}/inventory/locations/l1`,
+      `${base}/purchasing`,
       "/dashboard/settings/projects/p1/inspections",
       "/dashboard/workspace/w2/projects",
       "/dashboard/workspace/w2/assets/a1",

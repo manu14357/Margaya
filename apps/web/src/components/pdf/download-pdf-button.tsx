@@ -16,6 +16,8 @@ const DOCUMENT_LABELS: Record<string, string> = {
   bom: "pdf:ui.documents.bom",
   summary: "pdf:ui.documents.summary",
   report: "quality:report.download",
+  "packing-slip": "inventory:documents.pdf.downloadPackingSlip",
+  receipt: "inventory:documents.pdf.downloadReceipt",
 };
 
 type Props = {

@@ -113,6 +113,30 @@ const CAPABILITIES = {
   updateItems: { item: ["update"] },
   deleteItems: { item: ["delete"] },
   manageItemSettings: { item_settings: ["manage"] },
+  // The Inventory app (workspace-wide, never per project).
+  readStock: { stock: ["read"] },
+  moveStock: { stock: ["move"] },
+  countStock: { stock: ["count"] },
+  adjustStock: { stock: ["adjust"] },
+  // The Purchasing app (workspace-wide too). Prices show with
+  // purchase_order:update or cost:read.
+  readSuppliers: { supplier: ["read"] },
+  createSuppliers: { supplier: ["create"] },
+  updateSuppliers: { supplier: ["update"] },
+  deleteSuppliers: { supplier: ["delete"] },
+  approveSuppliers: { supplier: ["approve"] },
+  readPurchaseOrders: { purchase_order: ["read"] },
+  createPurchaseOrders: { purchase_order: ["create"] },
+  updatePurchaseOrders: { purchase_order: ["update"] },
+  deletePurchaseOrders: { purchase_order: ["delete"] },
+  releasePurchaseOrders: { purchase_order: ["release"] },
+  receivePurchaseOrders: { purchase_order: ["receive"] },
+  closePurchaseOrders: { purchase_order: ["close"] },
+  readRfqs: { rfq: ["read"] },
+  createRfqs: { rfq: ["create"] },
+  updateRfqs: { rfq: ["update"] },
+  deleteRfqs: { rfq: ["delete"] },
+  sendRfqs: { rfq: ["send"] },
   reopenLockedTasks: { locked_task: ["reopen"] },
   inviteUsers: { invitation: ["create"] },
   // Change a pending invitation's role (re-issuing it, in effect).
@@ -160,6 +184,28 @@ const WORKSPACE_CAPABILITIES: ReadonlySet<Capability> = new Set([
   "updateItems",
   "deleteItems",
   "manageItemSettings",
+  // So are stock and purchasing.
+  "readStock",
+  "moveStock",
+  "countStock",
+  "adjustStock",
+  "readSuppliers",
+  "createSuppliers",
+  "updateSuppliers",
+  "deleteSuppliers",
+  "approveSuppliers",
+  "readPurchaseOrders",
+  "createPurchaseOrders",
+  "updatePurchaseOrders",
+  "deletePurchaseOrders",
+  "releasePurchaseOrders",
+  "receivePurchaseOrders",
+  "closePurchaseOrders",
+  "readRfqs",
+  "createRfqs",
+  "updateRfqs",
+  "deleteRfqs",
+  "sendRfqs",
 ]);
 
 type Statements = Record<string, readonly string[]>;
@@ -195,7 +241,7 @@ function toCapabilityMap(granted: Statements): CapabilityMap {
 export function useWorkspacePermission() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { data: activeWorkspace } = useActiveWorkspace();
+  const { data: activeWorkspace, isResolvingRoute } = useActiveWorkspace();
   const workspaceId = activeWorkspace?.id;
   const scopeProjectId = useProjectScope();
   // One map for the whole workspace, so a list over many projects (and each
@@ -346,6 +392,27 @@ export function useWorkspacePermission() {
       canUpdateItems: () => can.updateItems,
       canDeleteItems: () => can.deleteItems,
       canManageItemSettings: () => can.manageItemSettings,
+      canReadStock: () => can.readStock,
+      canMoveStock: () => can.moveStock,
+      canCountStock: () => can.countStock,
+      canAdjustStock: () => can.adjustStock,
+      canReadSuppliers: () => can.readSuppliers,
+      canCreateSuppliers: () => can.createSuppliers,
+      canUpdateSuppliers: () => can.updateSuppliers,
+      canDeleteSuppliers: () => can.deleteSuppliers,
+      canApproveSuppliers: () => can.approveSuppliers,
+      canReadPurchaseOrders: () => can.readPurchaseOrders,
+      canCreatePurchaseOrders: () => can.createPurchaseOrders,
+      canUpdatePurchaseOrders: () => can.updatePurchaseOrders,
+      canDeletePurchaseOrders: () => can.deletePurchaseOrders,
+      canReleasePurchaseOrders: () => can.releasePurchaseOrders,
+      canReceivePurchaseOrders: () => can.receivePurchaseOrders,
+      canClosePurchaseOrders: () => can.closePurchaseOrders,
+      canReadRfqs: () => can.readRfqs,
+      canCreateRfqs: () => can.createRfqs,
+      canUpdateRfqs: () => can.updateRfqs,
+      canDeleteRfqs: () => can.deleteRfqs,
+      canSendRfqs: () => can.sendRfqs,
       canReopenLockedTasks: () => can.reopenLockedTasks,
       canInviteUsers: () => can.inviteUsers,
       canManageInvitations: () => can.manageInvitations,
@@ -380,10 +447,11 @@ export function useWorkspacePermission() {
     // My role in the scope project when it caps my rights there, else null.
     projectRole: scopeRights?.projectRole ?? null,
     canInProject,
-    // True while the first capability fetch is in flight. Useful for hiding
-    // action UI during the initial render instead of flashing it on then
-    // off when the server check resolves.
+    // True until the first capability answer, also while the workspace of the
+    // page is still loading. Useful for hiding action UI during the initial
+    // render instead of flashing it on then off when the server check resolves.
     isCheckingPermissions:
+      Boolean(isResolvingRoute) ||
       (Boolean(permissionsQuery.enabled) && isPending && !isError) ||
       rightsPending,
     isRefetchingPermissions: isFetching,

@@ -27,6 +27,7 @@ import { Route as DesktopAuthorizeRouteImport } from './routes/desktop.authorize
 import { Route as DeviceIndexRouteImport } from './routes/device/index'
 import { Route as DeviceApproveRouteImport } from './routes/device/approve'
 import { Route as McpAuthorizeRouteImport } from './routes/mcp.authorize'
+import { Route as OrderConfirmationTokenRouteImport } from './routes/order-confirmation.$token'
 import { Route as PublicPageTokenRouteImport } from './routes/public-page.$token'
 import { Route as PublicProjectTokenRouteImport } from './routes/public-project.$token'
 import { Route as PublicWhiteboardTokenRouteImport } from './routes/public-whiteboard.$token'
@@ -34,6 +35,7 @@ import { Route as RequestFormTokenRouteImport } from './routes/request-form.$tok
 import { Route as RequestStatusTokenRouteImport } from './routes/request-status.$token'
 import { Route as SharedDeviceIndexRouteImport } from './routes/shared-device/index'
 import { Route as SharedDeviceSetupRouteImport } from './routes/shared-device/setup'
+import { Route as SupplierQuoteTokenRouteImport } from './routes/supplier-quote.$token'
 import { Route as WallboardTokenRouteImport } from './routes/wallboard.$token'
 import { Route as LayoutAuthenticatedDashboardRouteImport } from './routes/_layout/_authenticated/dashboard'
 import { Route as LayoutAuthenticatedInvitationsRouteImport } from './routes/_layout/_authenticated/invitations'
@@ -116,17 +118,23 @@ import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookId
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/scan'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/items/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/views/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/project/$projectId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/locations/$binId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/items/item/$itemId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
@@ -140,6 +148,10 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProject
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/gantt'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/index'
@@ -245,6 +257,11 @@ const McpAuthorizeRoute = McpAuthorizeRouteImport.update({
   path: '/mcp/authorize',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderConfirmationTokenRoute = OrderConfirmationTokenRouteImport.update({
+  id: '/order-confirmation/$token',
+  path: '/order-confirmation/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PublicPageTokenRoute = PublicPageTokenRouteImport.update({
   id: '/public-page/$token',
   path: '/public-page/$token',
@@ -278,6 +295,11 @@ const SharedDeviceIndexRoute = SharedDeviceIndexRouteImport.update({
 const SharedDeviceSetupRoute = SharedDeviceSetupRouteImport.update({
   id: '/shared-device/setup',
   path: '/shared-device/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupplierQuoteTokenRoute = SupplierQuoteTokenRouteImport.update({
+  id: '/supplier-quote/$token',
+  path: '/supplier-quote/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WallboardTokenRoute = WallboardTokenRouteImport.update({
@@ -803,6 +825,24 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute =
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRouteImport.update(
+    {
+      id: '/inventory/',
+      path: '/inventory/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRouteImport.update(
+    {
+      id: '/inventory/scan',
+      path: '/inventory/scan',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRouteImport.update({
     id: '/items/',
@@ -854,6 +894,15 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute =
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRouteImport.update(
+    {
+      id: '/purchasing/',
+      path: '/purchasing/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport.update(
     {
@@ -892,6 +941,33 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRou
     {
       id: '/costing/project/$projectId',
       path: '/costing/project/$projectId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRouteImport.update(
+    {
+      id: '/inventory/counts/$countId',
+      path: '/inventory/counts/$countId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRouteImport.update(
+    {
+      id: '/inventory/documents/$documentId',
+      path: '/inventory/documents/$documentId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRouteImport.update(
+    {
+      id: '/inventory/locations/$binId',
+      path: '/inventory/locations/$binId',
       getParentRoute: () =>
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
@@ -1009,6 +1085,42 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRou
     {
       id: '/project/$projectId/updates',
       path: '/project/$projectId/updates',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRouteImport.update(
+    {
+      id: '/purchasing/orders/$orderId',
+      path: '/purchasing/orders/$orderId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRouteImport.update(
+    {
+      id: '/purchasing/quotes/$quoteId',
+      path: '/purchasing/quotes/$quoteId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRouteImport.update(
+    {
+      id: '/purchasing/rfqs/$rfqId',
+      path: '/purchasing/rfqs/$rfqId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRouteImport.update(
+    {
+      id: '/purchasing/suppliers/$supplierId',
+      path: '/purchasing/suppliers/$supplierId',
       getParentRoute: () =>
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
@@ -1174,12 +1286,14 @@ export interface FileRoutesByFullPath {
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
+  '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
   '/device/': typeof DeviceIndexRoute
   '/shared-device/': typeof SharedDeviceIndexRoute
@@ -1261,6 +1375,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
   '/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/scan': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute
   '/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
@@ -1270,11 +1385,16 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/workspace/webhooks/': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
   '/dashboard/workspace/$workspaceId/assets/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/dashboard/workspace/$workspaceId/costing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute
+  '/dashboard/workspace/$workspaceId/inventory/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute
   '/dashboard/workspace/$workspaceId/items/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/dashboard/workspace/$workspaceId/maintenance/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/dashboard/workspace/$workspaceId/purchasing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/dashboard/workspace/$workspaceId/quality/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
   '/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/locations/$binId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute
   '/dashboard/workspace/$workspaceId/items/item/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
@@ -1287,6 +1407,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/project/$projectId/gantt': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
+  '/dashboard/workspace/$workspaceId/purchasing/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
@@ -1320,12 +1444,14 @@ export interface FileRoutesByTo {
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
+  '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
   '/device': typeof DeviceIndexRoute
   '/shared-device': typeof SharedDeviceIndexRoute
@@ -1404,6 +1530,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
   '/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/scan': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute
   '/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
@@ -1413,11 +1540,16 @@ export interface FileRoutesByTo {
   '/dashboard/settings/workspace/webhooks': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
   '/dashboard/workspace/$workspaceId/assets': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/dashboard/workspace/$workspaceId/costing': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute
+  '/dashboard/workspace/$workspaceId/inventory': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute
   '/dashboard/workspace/$workspaceId/items': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/dashboard/workspace/$workspaceId/maintenance': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/dashboard/workspace/$workspaceId/purchasing': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/dashboard/workspace/$workspaceId/quality': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
   '/dashboard/workspace/$workspaceId/views': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute
+  '/dashboard/workspace/$workspaceId/inventory/locations/$binId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute
   '/dashboard/workspace/$workspaceId/items/item/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
@@ -1430,6 +1562,10 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/project/$projectId/gantt': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
+  '/dashboard/workspace/$workspaceId/purchasing/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute
+  '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
@@ -1467,12 +1603,14 @@ export interface FileRoutesById {
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
+  '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
+  '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
   '/device/': typeof DeviceIndexRoute
   '/shared-device/': typeof SharedDeviceIndexRoute
@@ -1554,6 +1692,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow': typeof LayoutAuthenticatedDashboardSettingsProjectsProjectIdWorkflowRoute
   '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksWebhookIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/scan': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
@@ -1563,11 +1702,16 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/workspace/webhooks/': typeof LayoutAuthenticatedDashboardSettingsWorkspaceWebhooksIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/locations/$binId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/item/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
@@ -1580,6 +1724,10 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/gantt': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
@@ -1616,12 +1764,14 @@ export interface FileRouteTypes {
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
+    | '/order-confirmation/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
     | '/request-status/$token'
     | '/shared-device/setup'
+    | '/supplier-quote/$token'
     | '/wallboard/$token'
     | '/device/'
     | '/shared-device/'
@@ -1703,6 +1853,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
     | '/dashboard/workspace/$workspaceId/assets/$assetId'
+    | '/dashboard/workspace/$workspaceId/inventory/scan'
     | '/dashboard/workspace/$workspaceId/maintenance/request'
     | '/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
@@ -1712,11 +1863,16 @@ export interface FileRouteTypes {
     | '/dashboard/settings/workspace/webhooks/'
     | '/dashboard/workspace/$workspaceId/assets/'
     | '/dashboard/workspace/$workspaceId/costing/'
+    | '/dashboard/workspace/$workspaceId/inventory/'
     | '/dashboard/workspace/$workspaceId/items/'
     | '/dashboard/workspace/$workspaceId/maintenance/'
+    | '/dashboard/workspace/$workspaceId/purchasing/'
     | '/dashboard/workspace/$workspaceId/quality/'
     | '/dashboard/workspace/$workspaceId/views/'
     | '/dashboard/workspace/$workspaceId/costing/project/$projectId'
+    | '/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+    | '/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+    | '/dashboard/workspace/$workspaceId/inventory/locations/$binId'
     | '/dashboard/workspace/$workspaceId/items/item/$itemId'
     | '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
@@ -1729,6 +1885,10 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/gantt'
     | '/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet'
     | '/dashboard/workspace/$workspaceId/project/$projectId/updates'
+    | '/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+    | '/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+    | '/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+    | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/'
@@ -1762,12 +1922,14 @@ export interface FileRouteTypes {
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
+    | '/order-confirmation/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
     | '/request-status/$token'
     | '/shared-device/setup'
+    | '/supplier-quote/$token'
     | '/wallboard/$token'
     | '/device'
     | '/shared-device'
@@ -1846,6 +2008,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/projects/$projectId/workflow'
     | '/dashboard/settings/workspace/webhooks/$webhookId'
     | '/dashboard/workspace/$workspaceId/assets/$assetId'
+    | '/dashboard/workspace/$workspaceId/inventory/scan'
     | '/dashboard/workspace/$workspaceId/maintenance/request'
     | '/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
@@ -1855,11 +2018,16 @@ export interface FileRouteTypes {
     | '/dashboard/settings/workspace/webhooks'
     | '/dashboard/workspace/$workspaceId/assets'
     | '/dashboard/workspace/$workspaceId/costing'
+    | '/dashboard/workspace/$workspaceId/inventory'
     | '/dashboard/workspace/$workspaceId/items'
     | '/dashboard/workspace/$workspaceId/maintenance'
+    | '/dashboard/workspace/$workspaceId/purchasing'
     | '/dashboard/workspace/$workspaceId/quality'
     | '/dashboard/workspace/$workspaceId/views'
     | '/dashboard/workspace/$workspaceId/costing/project/$projectId'
+    | '/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+    | '/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+    | '/dashboard/workspace/$workspaceId/inventory/locations/$binId'
     | '/dashboard/workspace/$workspaceId/items/item/$itemId'
     | '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
@@ -1872,6 +2040,10 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/gantt'
     | '/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet'
     | '/dashboard/workspace/$workspaceId/project/$projectId/updates'
+    | '/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+    | '/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+    | '/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+    | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
     | '/dashboard/workspace/$workspaceId/project/$projectId'
@@ -1908,12 +2080,14 @@ export interface FileRouteTypes {
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
+    | '/order-confirmation/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
     | '/request-form/$token'
     | '/request-status/$token'
     | '/shared-device/setup'
+    | '/supplier-quote/$token'
     | '/wallboard/$token'
     | '/device/'
     | '/shared-device/'
@@ -1995,6 +2169,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow'
     | '/_layout/_authenticated/dashboard/settings/workspace/webhooks/$webhookId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/$assetId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/scan'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
@@ -2004,11 +2179,16 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/workspace/webhooks/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/assets/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/project/$projectId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/locations/$binId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/item/$itemId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
@@ -2021,6 +2201,10 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/gantt'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/spreadsheet'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/updates'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/'
@@ -2049,12 +2233,14 @@ export interface RootRouteChildren {
   TwoFactorSetupRoute: typeof TwoFactorSetupRoute
   DesktopAuthorizeRoute: typeof DesktopAuthorizeRoute
   McpAuthorizeRoute: typeof McpAuthorizeRoute
+  OrderConfirmationTokenRoute: typeof OrderConfirmationTokenRoute
   PublicPageTokenRoute: typeof PublicPageTokenRoute
   PublicProjectTokenRoute: typeof PublicProjectTokenRoute
   PublicWhiteboardTokenRoute: typeof PublicWhiteboardTokenRoute
   RequestFormTokenRoute: typeof RequestFormTokenRoute
   RequestStatusTokenRoute: typeof RequestStatusTokenRoute
   SharedDeviceSetupRoute: typeof SharedDeviceSetupRoute
+  SupplierQuoteTokenRoute: typeof SupplierQuoteTokenRoute
   WallboardTokenRoute: typeof WallboardTokenRoute
   SharedDeviceIndexRoute: typeof SharedDeviceIndexRoute
   InvitationAcceptInviteIdRoute: typeof InvitationAcceptInviteIdRoute
@@ -2188,6 +2374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpAuthorizeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order-confirmation/$token': {
+      id: '/order-confirmation/$token'
+      path: '/order-confirmation/$token'
+      fullPath: '/order-confirmation/$token'
+      preLoaderRoute: typeof OrderConfirmationTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/public-page/$token': {
       id: '/public-page/$token'
       path: '/public-page/$token'
@@ -2235,6 +2428,13 @@ declare module '@tanstack/react-router' {
       path: '/shared-device/setup'
       fullPath: '/shared-device/setup'
       preLoaderRoute: typeof SharedDeviceSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/supplier-quote/$token': {
+      id: '/supplier-quote/$token'
+      path: '/supplier-quote/$token'
+      fullPath: '/supplier-quote/$token'
+      preLoaderRoute: typeof SupplierQuoteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wallboard/$token': {
@@ -2811,6 +3011,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/'
+      path: '/inventory'
+      fullPath: '/dashboard/workspace/$workspaceId/inventory/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/scan': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/scan'
+      path: '/inventory/scan'
+      fullPath: '/dashboard/workspace/$workspaceId/inventory/scan'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/'
       path: '/items'
@@ -2853,6 +3067,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/'
+      path: '/purchasing'
+      fullPath: '/dashboard/workspace/$workspaceId/purchasing/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/'
       path: '/quality'
@@ -2886,6 +3107,27 @@ declare module '@tanstack/react-router' {
       path: '/costing/project/$projectId'
       fullPath: '/dashboard/workspace/$workspaceId/costing/project/$projectId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+      path: '/inventory/counts/$countId'
+      fullPath: '/dashboard/workspace/$workspaceId/inventory/counts/$countId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/documents/$documentId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+      path: '/inventory/documents/$documentId'
+      fullPath: '/dashboard/workspace/$workspaceId/inventory/documents/$documentId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/locations/$binId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/locations/$binId'
+      path: '/inventory/locations/$binId'
+      fullPath: '/dashboard/workspace/$workspaceId/inventory/locations/$binId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/item/$itemId': {
@@ -2977,6 +3219,34 @@ declare module '@tanstack/react-router' {
       path: '/project/$projectId/updates'
       fullPath: '/dashboard/workspace/$workspaceId/project/$projectId/updates'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/orders/$orderId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+      path: '/purchasing/orders/$orderId'
+      fullPath: '/dashboard/workspace/$workspaceId/purchasing/orders/$orderId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+      path: '/purchasing/quotes/$quoteId'
+      fullPath: '/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+      path: '/purchasing/rfqs/$rfqId'
+      fullPath: '/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
+      path: '/purchasing/suppliers/$supplierId'
+      fullPath: '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': {
@@ -3332,6 +3602,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdWhiteboardsRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
@@ -3340,11 +3611,16 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
@@ -3357,6 +3633,10 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdGanttRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
@@ -3408,6 +3688,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsAssetIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryScanRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute:
@@ -3424,16 +3706,26 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryDocumentsDocumentIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryLocationsBinIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsItemItemIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute:
@@ -3458,6 +3750,14 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdSpreadsheetRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdUpdatesRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingOrdersOrderIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingQuotesQuoteIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqsRfqIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute:
@@ -3599,12 +3899,14 @@ const rootRouteChildren: RootRouteChildren = {
   TwoFactorSetupRoute: TwoFactorSetupRoute,
   DesktopAuthorizeRoute: DesktopAuthorizeRoute,
   McpAuthorizeRoute: McpAuthorizeRoute,
+  OrderConfirmationTokenRoute: OrderConfirmationTokenRoute,
   PublicPageTokenRoute: PublicPageTokenRoute,
   PublicProjectTokenRoute: PublicProjectTokenRoute,
   PublicWhiteboardTokenRoute: PublicWhiteboardTokenRoute,
   RequestFormTokenRoute: RequestFormTokenRoute,
   RequestStatusTokenRoute: RequestStatusTokenRoute,
   SharedDeviceSetupRoute: SharedDeviceSetupRoute,
+  SupplierQuoteTokenRoute: SupplierQuoteTokenRoute,
   WallboardTokenRoute: WallboardTokenRoute,
   SharedDeviceIndexRoute: SharedDeviceIndexRoute,
   InvitationAcceptInviteIdRoute: InvitationAcceptInviteIdRoute,

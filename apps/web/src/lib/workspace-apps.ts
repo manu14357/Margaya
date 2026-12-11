@@ -78,6 +78,16 @@ export const APP_PREVIEW_KEYS: Partial<Record<AppKey, readonly string[]>> = {
     "items:preview.revisions",
     "items:preview.tasks",
   ],
+  inventory: [
+    "apps:inventory.preview.stock",
+    "apps:inventory.preview.movements",
+    "apps:inventory.preview.counts",
+  ],
+  purchasing: [
+    "apps:purchasing.preview.orders",
+    "apps:purchasing.preview.receiving",
+    "apps:purchasing.preview.quotes",
+  ],
 };
 
 export const APP_ICONS: Record<AppKey, LucideIcon> = {

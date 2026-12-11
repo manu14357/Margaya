@@ -126,6 +126,22 @@ export function handleWorkspaceUserMessage(
       });
       return true;
     }
+    // Stock moved, or a stock document, count, bin or setting changed: every
+    // Inventory screen of the workspace refetches, and an order's receipts.
+    case "STOCK_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("inventory", message.workspaceId),
+      });
+      return true;
+    }
+    // A supplier, order, request for quote or supplier quote changed (ids
+    // only; prices come back through the purchasing routes).
+    case "PURCHASING_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("purchasing", message.workspaceId),
+      });
+      return true;
+    }
     // Workspace labels: pickers, and the name and colour on every task.
     case "LABELS_UPDATED": {
       void queryClient.invalidateQueries({ queryKey: ["labels"] });

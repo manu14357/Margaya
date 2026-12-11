@@ -46,6 +46,8 @@ import {
   getNotificationTitle,
   getPageNotificationTarget,
   getProjectUpdateTarget,
+  getPurchaseOrderTarget,
+  getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   pageNotificationSearch,
 } from "@/lib/notification-text";
@@ -371,6 +373,8 @@ function NoticePreview({
   const page = getPageNotificationTarget(notification);
   const updates = getProjectUpdateTarget(notification);
   const board = getWhiteboardNotificationTarget(notification);
+  const quote = getSupplierQuoteTarget(notification);
+  const order = getPurchaseOrderTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -459,6 +463,43 @@ function NoticePreview({
               }
             >
               {t("projectUpdates:notifications.open")}
+            </Button>
+          )}
+          {order && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+                  params: { workspaceId, orderId: order.orderId },
+                })
+              }
+            >
+              {t("notifications:inbox.openOrder")}
+            </Button>
+          )}
+          {quote && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                "rfqId" in quote
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId",
+                      params: { workspaceId, ...quote },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId",
+                      params: { workspaceId, ...quote },
+                    })
+              }
+            >
+              {"rfqId" in quote
+                ? t("purchasing:quotes.notification.openRequest")
+                : t("purchasing:quotes.notification.openQuote")}
             </Button>
           )}
         </div>

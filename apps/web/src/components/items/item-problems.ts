@@ -51,6 +51,14 @@ export function useDescribeItemProblem() {
         return t("items:problems.unitConverted", { name, ...uses });
       case "item_still_used":
         return t("items:problems.stillUsed", { name, ...uses });
+      case "item_has_movements":
+        return t("items:problems.hasMovements", { name });
+      case "item_in_open_stock_work":
+        return t("items:problems.inOpenStockWork", { name });
+      case "item_on_open_orders":
+        return t("items:problems.onOpenOrders", { name });
+      case "item_planned_in_unit":
+        return t("items:problems.plannedInUnit", { name });
       case "item_boms_will_change":
         return t("items:problems.bomsWillChange", {
           name,

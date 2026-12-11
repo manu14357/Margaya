@@ -54,14 +54,16 @@ function DestinationTab({ id }: { id: ShellDestination }) {
 export default function MobileTabBar() {
   const { t } = useTranslation();
   const { openMobile, setOpenMobile } = useSidebar();
-  // A shared device: Projects, Maintenance when it is on, and the drawer.
+  // A shared device: Projects, its floor modules, and the drawer.
   const onDevice = useSharedDeviceMode();
   const destinations = useRailDestinations();
   const columns = !onDevice
     ? "grid-cols-5"
-    : destinations.length > 1
-      ? "grid-cols-3"
-      : "grid-cols-2";
+    : destinations.length > 2
+      ? "grid-cols-4"
+      : destinations.length > 1
+        ? "grid-cols-3"
+        : "grid-cols-2";
 
   return (
     <nav

@@ -50,6 +50,26 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.item");
       case "change_request":
         return t("records:numbering.sequences.change_request");
+      case "supplier":
+        return t("records:numbering.sequences.supplier");
+      case "purchase_order":
+        return t("records:numbering.sequences.purchase_order");
+      case "rfq":
+        return t("records:numbering.sequences.rfq");
+      case "supplier_quote":
+        return t("records:numbering.sequences.supplier_quote");
+      case "inventory_count":
+        return t("records:numbering.sequences.inventory_count");
+      case "inventory_kanban":
+        return t("records:numbering.sequences.inventory_kanban");
+      case "inventory_receipt":
+        return t("inventory:documents.numbering.receipt");
+      case "inventory_shipment":
+        return t("inventory:documents.numbering.shipment");
+      case "inventory_transfer":
+        return t("inventory:documents.numbering.transfer");
+      case "inventory_adjustment":
+        return t("inventory:documents.numbering.adjustment");
       default:
         return key;
     }

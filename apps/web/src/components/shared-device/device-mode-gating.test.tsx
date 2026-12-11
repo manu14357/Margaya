@@ -86,6 +86,18 @@ describe("shared device mode", () => {
     ]);
   });
 
+  it("adds Inventory on a device when the rail offers it", () => {
+    destinations.mockReturnValueOnce(["projects", "maintenance", "inventory"]);
+    setSharedDeviceMode(true);
+    render(<MobileTabBar />);
+    expect(tabNames()).toEqual([
+      "navigation:shell.projects",
+      "navigation:shell.maintenance",
+      "apps:inventory.name",
+      "navigation:shell.menu",
+    ]);
+  });
+
   it("hides favorites on a device without asking the API", () => {
     const props = {
       workspaceId: "w1",

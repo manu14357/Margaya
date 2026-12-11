@@ -10,7 +10,9 @@ import {
   PenTool,
   Settings,
   ShieldCheck,
+  ShoppingCart,
   UserRoundCheck,
+  Warehouse,
   Wrench,
 } from "lucide-react";
 
@@ -30,6 +32,8 @@ export const SHELL_DESTINATIONS = [
   "maintenance",
   "costing",
   "items",
+  "inventory",
+  "purchasing",
   "settings",
 ] as const;
 
@@ -45,6 +49,8 @@ export const MODULE_DESTINATIONS = [
   "maintenance",
   "costing",
   "items",
+  "inventory",
+  "purchasing",
 ] as const satisfies readonly ShellDestination[];
 export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
 
@@ -131,6 +137,18 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: Package,
       color: "var(--area-items)",
     },
+    inventory: {
+      id: "inventory",
+      labelKey: "apps:inventory.name",
+      icon: Warehouse,
+      color: "var(--area-inventory)",
+    },
+    purchasing: {
+      id: "purchasing",
+      labelKey: "apps:purchasing.name",
+      icon: ShoppingCart,
+      color: "var(--area-purchasing)",
+    },
     settings: {
       id: "settings",
       labelKey: "navigation:shell.settings",
@@ -186,6 +204,10 @@ export function resolveDestination(pathname: string): ShellDestination {
     // The workspace file library holds items' drawings and models.
     case "files":
       return "items";
+    case "inventory":
+      return "inventory";
+    case "purchasing":
+      return "purchasing";
     default:
       return "home";
   }
@@ -214,6 +236,8 @@ export function destinationPath(
     case "maintenance":
     case "costing":
     case "items":
+    case "inventory":
+    case "purchasing":
       return `${base}/${destination}`;
     case "settings":
       return "/dashboard/settings/account/information";

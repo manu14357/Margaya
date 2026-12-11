@@ -220,6 +220,25 @@ export const AUDIT_ACTION_KEYS = {
   "change_request.stage_changed": "changeRequests:audit.stageChanged",
   "change_request.released": "changeRequests:audit.released",
   "change_request.deleted": "changeRequests:audit.deleted",
+  "purchase_order.status_changed": "purchasing:orders.audit.statusChanged",
+  "purchase_order.sent": "purchasing:orders.audit.sent",
+  "purchase_order.deleted": "purchasing:orders.audit.deleted",
+  // Suppliers, the Purchasing settings and the company details.
+  "supplier.created": "purchasing:suppliers.audit.created",
+  "supplier.status_changed": "purchasing:suppliers.audit.statusChanged",
+  "supplier.approval_removed": "purchasing:suppliers.audit.approvalRemoved",
+  "supplier.deleted": "purchasing:suppliers.audit.deleted",
+  "supplier.imported": "purchasing:suppliers.audit.imported",
+  "purchasing.settings_changed": "purchasing:settings.auditAction",
+  "workspace.company_profile_changed": "companyProfile:auditAction",
+  "inventory.count_posted": "inventory:counts.audit.posted",
+  "inventory.count_cancelled": "inventory:counts.audit.cancelled",
+  // Stock documents and the Inventory settings.
+  "inventory.document_posted": "inventory:documents.audit.posted",
+  "inventory.transfer_shipped": "inventory:documents.audit.shipped",
+  "inventory.document_voided": "inventory:documents.audit.voided",
+  "inventory.document_corrected": "inventory:documents.audit.corrected",
+  "inventory.settings_changed": "inventory:documents.audit.settingsChanged",
 } as const;
 
 export type KnownAuditAction = keyof typeof AUDIT_ACTION_KEYS;
@@ -259,6 +278,10 @@ export const AUDIT_CATEGORY_KEYS = {
   maintenance: "maintenance:audit.categories.maintenance",
   approval_policy: "approvalPolicies:audit.category",
   change_request: "changeRequests:audit.category",
+  purchase_order: "purchasing:orders.audit.category",
+  supplier: "purchasing:suppliers.audit.category",
+  purchasing: "purchasing:settings.auditCategory",
+  inventory: "inventory:documents.audit.category",
 } as const;
 
 export type AuditCategory = keyof typeof AUDIT_CATEGORY_KEYS;

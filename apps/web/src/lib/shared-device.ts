@@ -162,10 +162,15 @@ const DEVICE_PROJECT_PAGE =
 const DEVICE_MAINTENANCE_PAGE =
   /^maintenance(?:\/(?:request|scoreboard|orders\/[^/]+))?$/;
 
+// The Inventory app's floor side: the Scan page, where the app's own address
+// leads on a device.
+const DEVICE_INVENTORY_PAGE = /^inventory(?:\/scan)?$/;
+
 /**
  * Whether a device session may open this app path: the device workspace's
  * project list, search, asset pages (read-only there), the floor side of
- * Maintenance, and its projects' task views, tasks and inspection runs.
+ * Maintenance and Inventory, and its projects' task views, tasks and
+ * inspection runs.
  */
 export function sharedDevicePathAllowed(
   pathname: string,
@@ -181,6 +186,7 @@ export function sharedDevicePathAllowed(
   // The asset register, where a machine's QR label leads.
   if (/^assets(?:\/[^/]+)?$/.test(rest)) return true;
   if (DEVICE_MAINTENANCE_PAGE.test(rest)) return true;
+  if (DEVICE_INVENTORY_PAGE.test(rest)) return true;
   const project = /^project\/[^/]+(?:\/(.*))?$/.exec(rest);
   return project ? DEVICE_PROJECT_PAGE.test(project[1] ?? "") : false;
 }

@@ -10,6 +10,10 @@ import {
 } from "@/components/context-panel/panel-primitives";
 import { useCostingSections } from "@/components/costing/costing-sections";
 import {
+  INVENTORY_PAGE_ROUTES,
+  useInventorySections,
+} from "@/components/inventory/inventory-sections";
+import {
   ITEMS_PAGE_ROUTES,
   useItemsSections,
 } from "@/components/items/item-sections";
@@ -17,6 +21,7 @@ import {
   MAINTENANCE_PAGE_ROUTES,
   useMaintenanceSections,
 } from "@/components/maintenance/maintenance-sections";
+import { usePurchasingSections } from "@/components/purchasing/purchasing-sections";
 import { useQualitySections } from "@/components/quality/quality-sections";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { APP_DESCRIPTION_KEYS } from "@/lib/workspace-apps";
@@ -28,7 +33,7 @@ type Section<Key extends string> = {
 };
 
 /**
- * A module's panel (Quality, Maintenance, Costing): the module's sections,
+ * A module's panel (Quality, Inventory and the others): the module's sections,
  * read from the same hook as the page's tab row so the two never drift,
  * then what the module is for and where it is switched on or off.
  */
@@ -51,6 +56,12 @@ export function ModulePanel({
       )}
       {module === "costing" && <CostingSections workspaceId={workspaceId} />}
       {module === "items" && <ItemsSections workspaceId={workspaceId} />}
+      {module === "inventory" && (
+        <InventorySections workspaceId={workspaceId} />
+      )}
+      {module === "purchasing" && (
+        <PurchasingSections workspaceId={workspaceId} />
+      )}
       <PanelSection>
         <PanelHint>{t(APP_DESCRIPTION_KEYS[module])}</PanelHint>
         {onDevice ? null : (
@@ -253,5 +264,77 @@ function ItemsSections({ workspaceId }: { workspaceId: string }) {
         );
       })}
     </PanelSection>
+  );
+}
+
+function InventorySections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const { sections, pages, isLoading } = useInventorySections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/inventory`,
+    sections,
+    { documents: "documents", counts: "counts", locations: "locations" },
+  );
+  if (isLoading || (sections.length === 0 && pages.length === 0)) return null;
+  return (
+    <PanelSection>
+      {sections.map((section) => (
+        <PanelLink
+          key={section.key}
+          label={section.label}
+          icon={section.icon}
+          active={section.key === active}
+          onSelect={() =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/inventory",
+              params: { workspaceId },
+              search: { tab: section.key },
+            })
+          }
+        />
+      ))}
+      {pages.map((page) => {
+        const to = INVENTORY_PAGE_ROUTES[page.key];
+        return (
+          <PanelLink
+            key={page.key}
+            label={page.label}
+            icon={page.icon}
+            active={pathname === to.replace("$workspaceId", workspaceId)}
+            onSelect={() => void navigate({ to, params: { workspaceId } })}
+          />
+        );
+      })}
+    </PanelSection>
+  );
+}
+
+function PurchasingSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = usePurchasingSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/purchasing`,
+    sections,
+    {
+      orders: "orders",
+      suppliers: "suppliers",
+      rfqs: "quotes",
+      quotes: "quotes",
+    },
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/purchasing",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
   );
 }

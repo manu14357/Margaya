@@ -55,8 +55,8 @@ export function useRailDestinations(): ShellDestination[] {
   });
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
   const modules = useNavigableModules(workspace?.id);
-  // A shared device shows task work, and Maintenance's floor side when it is
-  // on (lib/shared-device.ts).
+  // A shared device shows task work, and the floor side of Maintenance and
+  // Inventory when they are on (lib/shared-device.ts).
   const onDevice = useSharedDeviceMode();
   // Shown once the permission check settles, so it never flashes.
   const showAnalytics = !isCheckingPermissions && canReadAnalytics();
@@ -68,9 +68,12 @@ export function useRailDestinations(): ShellDestination[] {
     projects,
   });
   if (onDevice)
-    return modules.has("maintenance")
-      ? ["projects", "maintenance"]
-      : ["projects"];
+    return [
+      "projects",
+      ...(["maintenance", "inventory"] as const).filter((item) =>
+        modules.has(item),
+      ),
+    ];
   return visibleRailItems(sidebarLayout).filter((item) => {
     if (isGuest) {
       return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(item);
@@ -114,6 +117,10 @@ const railButton =
 const railIcon =
   "relative flex h-7 w-9 items-center justify-center rounded-full text-(--rail-area) transition-colors group-hover/rail:bg-[color-mix(in_oklab,var(--rail-area)_9%,transparent)] group-aria-[current=page]/rail:bg-[color-mix(in_oklab,var(--rail-area)_16%,transparent)] [&>svg]:size-[18px]";
 
+/** One word over nine letters needs the smaller size to stay on one line. */
+const hasLongWord = (label: string) =>
+  label.split(/\s+/).some((word) => word.length > 9);
+
 function RailItem({
   destination,
   active,
@@ -128,6 +135,7 @@ function RailItem({
   const { t } = useTranslation();
   const meta = DESTINATION_META[destination];
   const Icon = meta.icon;
+  const label = t(meta.labelKey);
 
   return (
     <button
@@ -148,8 +156,13 @@ function RailItem({
         <Icon strokeWidth={active ? 2 : 1.75} />
         {badge}
       </span>
-      <span className="line-clamp-2 max-w-full hyphens-auto px-0.5 text-center [overflow-wrap:anywhere]">
-        {t(meta.labelKey)}
+      <span
+        className={cn(
+          "line-clamp-2 w-16 hyphens-auto px-0.5 text-center [overflow-wrap:anywhere]",
+          hasLongWord(label) && "text-[10px] tracking-tight",
+        )}
+      >
+        {label}
       </span>
     </button>
   );

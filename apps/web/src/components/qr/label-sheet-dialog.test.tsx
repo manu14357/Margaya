@@ -9,6 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QrLabel } from "@/lib/qr/targets";
 import { LabelSheetDialog } from "./label-sheet-dialog";
 
+const saveFile = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/save-file", () => ({ saveFile }));
+
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
@@ -110,6 +113,31 @@ describe("LabelSheetDialog", () => {
       window.dispatchEvent(new Event("afterprint"));
     });
     expect(document.querySelector('[data-slot="qr-label-sheet"]')).toBeNull();
+  });
+
+  it("saves a file for a label printer instead of printing", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    renderDialog({ initialSelectedIds: ["p1", "p2"] });
+
+    fireEvent.click(screen.getByLabelText("common:qr.sheet.sheet"));
+    const option = await screen.findByRole("option", {
+      name: "common:qr.sheet.sizes.roll-50x25-203",
+    });
+    fireEvent.pointerDown(option);
+    fireEvent.click(option);
+
+    const save = await screen.findByRole("button", {
+      name: "common:qr.sheet.downloadFile",
+    });
+    expect(screen.queryByLabelText("common:qr.sheet.skip")).toBeNull();
+    expect(screen.queryByText(/sheetCount/)).toBeNull();
+    fireEvent.click(save);
+
+    expect(print).not.toHaveBeenCalled();
+    expect(saveFile).toHaveBeenCalledOnce();
+    const [blob, name] = saveFile.mock.calls[0] as [Blob, string];
+    expect(name).toBe("labels.zpl");
+    expect(blob.size).toBeGreaterThan(100);
   });
 
   it("says when there are no codes to choose from", () => {

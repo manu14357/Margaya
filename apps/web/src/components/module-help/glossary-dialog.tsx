@@ -61,6 +61,8 @@ export function GlossaryDialog({
     maintenance: t("glossary:categories.maintenance"),
     costing: t("glossary:categories.costing"),
     items: t("glossary:categories.items"),
+    inventory: t("glossary:categories.inventory"),
+    purchasing: t("glossary:categories.purchasing"),
   };
   const categoryLabel = (value: GlossaryCategory) => categoryLabels[value];
 

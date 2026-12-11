@@ -10,6 +10,14 @@ const { getMyWorkspacePermissions, getMyProjectRights } = vi.hoisted(() => ({
   getMyProjectRights: vi.fn(),
 }));
 
+const LOADED = { data: { id: "workspace-1" }, isResolvingRoute: false };
+const activeWorkspace = vi.hoisted(() => ({
+  current: undefined as unknown as {
+    data?: { id: string };
+    isResolvingRoute: boolean;
+  },
+}));
+
 vi.mock("@/fetchers/project/project-rights", () => ({ getMyProjectRights }));
 vi.mock("@/fetchers/workspace/get-my-workspace-permissions", () => ({
   default: getMyWorkspacePermissions,
@@ -27,7 +35,7 @@ const VIEWER_STATEMENTS = {
 };
 
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
-  default: () => ({ data: { id: "workspace-1" } }),
+  default: () => activeWorkspace.current,
 }));
 
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
@@ -76,6 +84,7 @@ function grantMember() {
 
 describe("useWorkspacePermission", () => {
   beforeEach(() => {
+    activeWorkspace.current = LOADED;
     getMyWorkspacePermissions.mockReset();
     getMyProjectRights.mockReset();
     getMyProjectRights.mockResolvedValue([]);
@@ -138,6 +147,18 @@ describe("useWorkspacePermission", () => {
       result.current.hasPermission({ task: ["delete"] }),
     ).resolves.toBe(false);
     expect(getMyWorkspacePermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it("is still checking while the page's workspace loads, and not without one", () => {
+    activeWorkspace.current = { isResolvingRoute: true };
+    const { result, rerender } = renderHook(() => useWorkspacePermission(), {
+      wrapper: createWrapper(),
+    });
+    expect(result.current.isCheckingPermissions).toBe(true);
+    activeWorkspace.current = { isResolvingRoute: false };
+    rerender();
+    expect(result.current.isCheckingPermissions).toBe(false);
+    expect(getMyWorkspacePermissions).not.toHaveBeenCalled();
   });
 
   it("grants nothing and stops checking when the request fails", async () => {

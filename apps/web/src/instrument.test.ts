@@ -32,6 +32,16 @@ describe("instrument", () => {
     expect(sentry.loads).toBe(0);
   });
 
+  it.each(["/supplier-quote/secret", "/order-confirmation/secret"])(
+    "leaves it unloaded on %s, whose address holds a secret",
+    async (path) => {
+      window.history.pushState({}, "", path);
+      await runInstrument("https://public@errors.example.invalid/1");
+      expect(sentry.loads).toBe(0);
+      window.history.pushState({}, "", "/");
+    },
+  );
+
   it("loads and starts it with a configured DSN", async () => {
     await runInstrument("https://public@errors.example.invalid/1");
     expect(sentry.loads).toBe(1);

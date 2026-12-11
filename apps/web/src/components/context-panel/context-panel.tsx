@@ -71,6 +71,8 @@ function DestinationBody({
     case "maintenance":
     case "costing":
     case "items":
+    case "inventory":
+    case "purchasing":
       return <ModulePanel module={destination} workspaceId={workspaceId} />;
     case "settings":
       return <SettingsPanel workspaceId={workspaceId} />;

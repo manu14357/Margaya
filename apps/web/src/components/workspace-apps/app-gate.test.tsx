@@ -121,7 +121,7 @@ describe("AppGate", () => {
 
   it("says an unshipped app isn't available yet", () => {
     setApps([]);
-    renderGate("inventory");
+    renderGate("production");
     expect(screen.getByText("apps:gate.notAvailable")).toBeTruthy();
     expect(
       screen.queryByRole("button", { name: "apps:gate.turnOn" }),

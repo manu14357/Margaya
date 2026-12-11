@@ -47,6 +47,9 @@ export function useRecordTypeLabel() {
     maintenance_order: t("fileLibrary:recordTypes.maintenance_order"),
     maintenance_plan: t("fileLibrary:recordTypes.maintenance_plan"),
     work_center: t("fileLibrary:recordTypes.work_center"),
+    inventory_document: t("inventory:documents.fileLibrary"),
+    rfq: t("purchasing:quotes.fileLibrary.rfq"),
+    supplier_quote: t("purchasing:quotes.fileLibrary.quote"),
   };
   return (recordType: string) =>
     labels[recordType] ?? recordType.replace(/_/g, " ");

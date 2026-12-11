@@ -230,7 +230,12 @@ function RecordTypeSection({
         <SettingsEmptyState
           icon={<ClipboardCheck aria-hidden />}
           title={t("approvalPolicies:empty.title")}
-          description={t("approvalPolicies:empty.description")}
+          description={
+            // Only a change request names its own approvers.
+            recordType.type === "change_request"
+              ? t("approvalPolicies:empty.description")
+              : t("approvalPolicies:empty.descriptionNoAsk")
+          }
           action={
             <Button size="sm" variant="outline" onClick={onCreate}>
               {t("approvalPolicies:newPolicy")}

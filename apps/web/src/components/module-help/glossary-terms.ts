@@ -8,6 +8,8 @@ export const GLOSSARY_CATEGORIES = [
   "maintenance",
   "costing",
   "items",
+  "inventory",
+  "purchasing",
 ] as const;
 export type GlossaryCategory = (typeof GLOSSARY_CATEGORIES)[number];
 
@@ -216,6 +218,84 @@ export function glossaryEntries(t: TFunction): GlossaryEntry[] {
       "items",
       t("glossary:terms.unitOfMeasure.term"),
       t("glossary:terms.unitOfMeasure.definition"),
+    ),
+    entry(
+      "onHand",
+      "inventory",
+      t("glossary:terms.onHand.term"),
+      t("glossary:terms.onHand.definition"),
+    ),
+    entry(
+      "available",
+      "inventory",
+      t("glossary:terms.available.term"),
+      t("glossary:terms.available.definition"),
+    ),
+    entry(
+      "stockLocation",
+      "inventory",
+      t("glossary:terms.stockLocation.term"),
+      t("glossary:terms.stockLocation.definition"),
+    ),
+    entry(
+      "stockAdjustment",
+      "inventory",
+      t("glossary:terms.stockAdjustment.term"),
+      t("glossary:terms.stockAdjustment.definition"),
+    ),
+    entry(
+      "cycleCount",
+      "inventory",
+      t("glossary:terms.cycleCount.term"),
+      t("glossary:terms.cycleCount.definition"),
+    ),
+    entry(
+      "blindCount",
+      "inventory",
+      t("glossary:terms.blindCount.term"),
+      t("glossary:terms.blindCount.definition"),
+    ),
+    entry(
+      "kanban",
+      "inventory",
+      t("glossary:terms.kanban.term"),
+      t("glossary:terms.kanban.definition"),
+    ),
+    entry(
+      "rfq",
+      "purchasing",
+      t("glossary:terms.rfq.term"),
+      t("glossary:terms.rfq.definition"),
+    ),
+    entry(
+      "leadTime",
+      "purchasing",
+      t("glossary:terms.leadTime.term"),
+      t("glossary:terms.leadTime.definition"),
+    ),
+    entry(
+      "moq",
+      "purchasing",
+      t("glossary:terms.moq.term"),
+      t("glossary:terms.moq.definition"),
+    ),
+    entry(
+      "promisedDate",
+      "purchasing",
+      t("glossary:terms.promisedDate.term"),
+      t("glossary:terms.promisedDate.definition"),
+    ),
+    entry(
+      "shortClose",
+      "purchasing",
+      t("glossary:terms.shortClose.term"),
+      t("glossary:terms.shortClose.definition"),
+    ),
+    entry(
+      "amendment",
+      "purchasing",
+      t("glossary:terms.amendment.term"),
+      t("glossary:terms.amendment.definition"),
     ),
   ];
 }

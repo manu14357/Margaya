@@ -4,6 +4,8 @@ import {
   type LucideIcon,
   Package,
   ShieldCheck,
+  ShoppingCart,
+  Warehouse,
   Wrench,
 } from "lucide-react";
 
@@ -11,7 +13,13 @@ import {
 // the API's (GET /workspace/{id}/apps/{appKey}/setup); `tab` is the page tab
 // where that step is done.
 
-export type IntroModule = "quality" | "maintenance" | "costing" | "items";
+export type IntroModule =
+  | "quality"
+  | "maintenance"
+  | "costing"
+  | "items"
+  | "inventory"
+  | "purchasing";
 
 export type IntroContent = {
   icon: LucideIcon;
@@ -101,6 +109,47 @@ export function introContent(t: TFunction, module: IntroModule): IntroContent {
           method: {
             label: t("setupChecklist:steps.items.method"),
             tab: "items",
+          },
+        },
+      };
+    case "inventory":
+      return {
+        icon: Warehouse,
+        title: t("moduleIntro:modules.inventory.title"),
+        description: t("moduleIntro:modules.inventory.description"),
+        steps: {
+          location: {
+            label: t("setupChecklist:steps.inventory.location"),
+            tab: "locations",
+          },
+          openingStock: {
+            label: t("setupChecklist:steps.inventory.openingStock"),
+            tab: "stock",
+          },
+          firstCount: {
+            label: t("setupChecklist:steps.inventory.firstCount"),
+            tab: "counts",
+          },
+        },
+      };
+    case "purchasing":
+      return {
+        icon: ShoppingCart,
+        title: t("moduleIntro:modules.purchasing.title"),
+        description: t("moduleIntro:modules.purchasing.description"),
+        steps: {
+          supplier: {
+            label: t("setupChecklist:steps.purchasing.supplier"),
+            tab: "suppliers",
+          },
+          // Supplier items are added on the supplier's page.
+          supplierItem: {
+            label: t("setupChecklist:steps.purchasing.supplierItem"),
+            tab: "suppliers",
+          },
+          firstOrder: {
+            label: t("setupChecklist:steps.purchasing.firstOrder"),
+            tab: "orders",
           },
         },
       };

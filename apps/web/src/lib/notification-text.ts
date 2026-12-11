@@ -78,6 +78,12 @@ const TITLE_KEYS: Record<string, string> = {
   task_approval_requested: "notifications:events.task_approval_requested.title",
   gauge_due: "notifications:events.gauge_due.title",
   gauge_failed: "notifications:events.gauge_failed.title",
+  supplier_quote_submitted:
+    "notifications:events.supplier_quote_submitted.title",
+  supplier_quote_declined: "notifications:events.supplier_quote_declined.title",
+  purchase_order_confirmed:
+    "notifications:events.purchase_order_confirmed.title",
+  purchase_order_late: "notifications:events.purchase_order_late.title",
 };
 
 /** Approval record outcomes, for the requester's notification. */
@@ -128,11 +134,24 @@ const CONTENT_KEYS: Record<string, string> = {
   task_overdue: "notifications:events.task_overdue.content",
   gauge_due: "notifications:events.gauge_due.content",
   gauge_failed: "notifications:events.gauge_failed.content",
+  supplier_quote_submitted:
+    "notifications:events.supplier_quote_submitted.content",
+  supplier_quote_declined:
+    "notifications:events.supplier_quote_declined.content",
+  purchase_order_confirmed:
+    "notifications:events.purchase_order_confirmed.content",
+  purchase_order_late: "notifications:events.purchase_order_late.content",
 };
 
 const VERB_KEYS: Record<string, string> = {
   gauge_due: "notifications:inbox.verbs.gauge_due",
   gauge_failed: "notifications:inbox.verbs.gauge_failed",
+  supplier_quote_submitted:
+    "notifications:inbox.verbs.supplier_quote_submitted",
+  supplier_quote_declined: "notifications:inbox.verbs.supplier_quote_declined",
+  purchase_order_confirmed:
+    "notifications:inbox.verbs.purchase_order_confirmed",
+  purchase_order_late: "notifications:inbox.verbs.purchase_order_late",
   task_created: "notifications:inbox.verbs.task_created",
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
@@ -406,6 +425,38 @@ export function getGaugeNotificationTarget(
     "registerItemId",
   );
   return gaugeId ? { gaugeId } : null;
+}
+
+/** A late or confirmed purchase order opens its page. */
+export function getPurchaseOrderTarget(
+  notification: NotificationTextSource,
+): { orderId: string } | null {
+  if (
+    notification.type !== "purchase_order_late" &&
+    notification.type !== "purchase_order_confirmed"
+  )
+    return null;
+  const orderId = stringField(
+    getEventDataRecord(notification.eventData),
+    "purchaseOrderId",
+  );
+  return orderId ? { orderId } : null;
+}
+
+/** A supplier's answer opens its request, or the quote when it has none. */
+export function getSupplierQuoteTarget(
+  notification: NotificationTextSource,
+): { rfqId: string } | { quoteId: string } | null {
+  if (
+    notification.type !== "supplier_quote_submitted" &&
+    notification.type !== "supplier_quote_declined"
+  )
+    return null;
+  const data = getEventDataRecord(notification.eventData);
+  const rfqId = stringField(data, "rfqId");
+  if (rfqId) return { rfqId };
+  const quoteId = stringField(data, "supplierQuoteId");
+  return quoteId ? { quoteId } : null;
 }
 
 /** A requester's outcome: accepted into a column, declined, duplicate. */

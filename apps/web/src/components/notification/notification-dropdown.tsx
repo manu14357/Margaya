@@ -46,6 +46,8 @@ import {
   getNotificationTitle,
   getPageNotificationTarget,
   getProjectUpdateTarget,
+  getPurchaseOrderTarget,
+  getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   markdownToPlainText,
   pageNotificationSearch,
@@ -166,6 +168,29 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             to: "/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId",
             params: { workspaceId: taskWorkspaceId, gaugeId: gauge.gaugeId },
           });
+          return;
+        }
+        const order = getPurchaseOrderTarget(notification);
+        if (order && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, orderId: order.orderId },
+          });
+          return;
+        }
+        const quote = getSupplierQuoteTarget(notification);
+        if (quote && taskWorkspaceId && !onDevice) {
+          if ("rfqId" in quote) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId",
+              params: { workspaceId: taskWorkspaceId, rfqId: quote.rfqId },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId",
+              params: { workspaceId: taskWorkspaceId, quoteId: quote.quoteId },
+            });
+          }
           return;
         }
         const updates = getProjectUpdateTarget(notification);

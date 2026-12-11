@@ -96,6 +96,12 @@ const RESOURCE_LABELS: Record<string, string> = {
   change_request: "Items: change requests",
   // The Items app's make methods.
   item_method: "Items: make methods",
+  // The Inventory app.
+  stock: "Inventory: stock",
+  // The Purchasing app.
+  supplier: "Purchasing: suppliers",
+  purchase_order: "Purchasing: orders",
+  rfq: "Purchasing: requests for quote",
   workspace: "Workspace",
 };
 
@@ -473,6 +479,98 @@ const PERMISSION_LABELS: Record<
     label: "Activate make methods",
     description:
       "Make a method version active. The previous active version is archived.",
+  },
+  // The Inventory app.
+  "stock:read": {
+    label: "View stock",
+    description:
+      "See stock levels, locations, movements, stock documents and counts.",
+  },
+  "stock:move": {
+    label: "Move stock",
+    description: "Receive, ship and transfer stock.",
+  },
+  "stock:count": {
+    label: "Count stock",
+    description: "Create stock counts, enter results and post them.",
+  },
+  "stock:adjust": {
+    label: "Adjust stock",
+    description:
+      "Correct and scrap stock, undo posted documents, import opening stock and set minimum levels.",
+  },
+  // The Purchasing app.
+  "supplier:read": {
+    label: "View suppliers",
+    description: "See suppliers, their contacts and the items they sell.",
+  },
+  "supplier:create": {
+    label: "Add suppliers",
+    description: "Add suppliers, one at a time or from a CSV file.",
+  },
+  "supplier:update": {
+    label: "Edit suppliers",
+    description: "Edit suppliers, their contacts, addresses and items.",
+  },
+  "supplier:delete": {
+    label: "Delete suppliers",
+    description: "Delete suppliers that no order or quote uses.",
+  },
+  "supplier:approve": {
+    label: "Approve suppliers",
+    description: "Approve or reject suppliers.",
+  },
+  "purchase_order:read": {
+    label: "View purchase orders",
+    description:
+      "See purchase orders and what has arrived. Prices also need the right to edit orders or view costs.",
+  },
+  "purchase_order:create": {
+    label: "Create purchase orders",
+    description: "Create draft purchase orders.",
+  },
+  "purchase_order:update": {
+    label: "Edit purchase orders",
+    description: "Edit draft purchase orders and see their prices.",
+  },
+  "purchase_order:delete": {
+    label: "Delete purchase orders",
+    description: "Delete draft purchase orders.",
+  },
+  "purchase_order:release": {
+    label: "Release purchase orders",
+    description: "Send orders out to suppliers and change released ones.",
+  },
+  "purchase_order:receive": {
+    label: "Receive purchase orders",
+    description: "Record goods that arrived for an order.",
+  },
+  "purchase_order:close": {
+    label: "Close purchase orders",
+    description:
+      "Close, reopen and cancel orders, or close a line before everything arrived.",
+  },
+  "rfq:read": {
+    label: "View quotes",
+    description:
+      "See requests for quote and supplier quotes, with their prices.",
+  },
+  "rfq:create": {
+    label: "Create requests for quote",
+    description: "Create requests for quote and type in supplier quotes.",
+  },
+  "rfq:update": {
+    label: "Edit quotes",
+    description: "Edit requests for quote and supplier quotes.",
+  },
+  "rfq:delete": {
+    label: "Delete quotes",
+    description: "Delete draft requests for quote and quotes.",
+  },
+  "rfq:send": {
+    label: "Send requests for quote",
+    description:
+      "Share requests with suppliers by link and turn a quote into an order.",
   },
   "analytics:read": {
     label: "View analytics",

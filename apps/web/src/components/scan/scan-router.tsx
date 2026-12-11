@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { resolveScan, type ScanMatch } from "@/fetchers/scan/resolve-scan";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { isScannerClaimed } from "@/lib/scan/claim";
 import { createWedgeDetector, isEditableTarget } from "@/lib/scan/wedge";
 import { toast } from "@/lib/toast";
 
@@ -63,7 +64,8 @@ export default function ScanRouter({ workspaceId }: { workspaceId: string }) {
         detector.reset();
         return;
       }
-      if (isEditableTarget(event.target)) {
+      // The open page reads the scanner itself (lib/scan/claim.ts).
+      if (isScannerClaimed() || isEditableTarget(event.target)) {
         detector.reset();
         return;
       }

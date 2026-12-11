@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Archive,
+  Boxes,
   CheckCircle2,
   Coins,
   FileDiff,
@@ -26,6 +27,8 @@ import RecordFavoriteButton from "@/components/app-record/record-favorite-button
 import RecordHistory from "@/components/app-record/record-history";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
+import { useDescribePlanning } from "@/components/inventory/item-planning-dialog";
+import { ItemStockView } from "@/components/inventory/item-stock-view";
 import {
   EmptyState,
   HeaderAction,
@@ -37,6 +40,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { ItemSuppliersSection } from "@/components/purchasing/item-suppliers-section";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -56,6 +60,7 @@ import {
   useReleaseItem,
 } from "@/hooks/mutations/item/use-item-mutations";
 import { useItem, useItemTasks } from "@/hooks/queries/item/use-items";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
@@ -66,6 +71,7 @@ import {
   type ItemPagePart,
   type ItemPagePartProps,
 } from "./item-changes-slot";
+import { ItemCostSection } from "./item-cost-section";
 import { useItemLabels } from "./item-labels";
 import { ItemLabelsDialog } from "./item-labels-dialog";
 import { useDescribeItemProblem, useItemErrorText } from "./item-problems";
@@ -87,6 +93,7 @@ import { SupersessionSection } from "./supersession-section";
 
 export const ITEM_VIEWS = [
   "overview",
+  "stock",
   "method",
   "structure",
   "revisions",
@@ -211,6 +218,7 @@ function ItemView({
   const labels = useItemLabels();
   const revLabel = useRevisionLabel();
   const describe = useDescribeItemProblem();
+  const describePlanning = useDescribePlanning();
   const {
     canUpdateItems,
     canCreateItems,
@@ -219,8 +227,10 @@ function ItemView({
     canReadItemMethods,
     canReadChangeRequests,
     canReadCosts,
+    canReadStock,
     isCheckingPermissions,
   } = useWorkspacePermission();
+  const { isEnabled } = useWorkspaceApps(workspaceId);
   const canEdit = !isCheckingPermissions && canUpdateItems();
   const allowed = new Set(item.allowedActions);
   const mayRevise =
@@ -255,6 +265,15 @@ function ItemView({
   // The tabs this person may open; Cost only with cost:read.
   const views: { value: ItemView; label: string; icon: LucideIcon }[] = [
     { value: "overview", label: t("items:views.overview"), icon: LayoutList },
+    ...(isEnabled("inventory") && canReadStock() && item.tracking !== "none"
+      ? [
+          {
+            value: "stock" as const,
+            label: t("items:views.stock"),
+            icon: Boxes,
+          },
+        ]
+      : []),
     ...(canReadItemMethods()
       ? [
           {
@@ -580,6 +599,7 @@ function ItemView({
                 compact: true,
               }}
             />
+            <ItemSuppliersSection workspaceId={workspaceId} item={item} />
             <ItemTasksSection workspaceId={workspaceId} item={item} />
             <Part
               part="fields"
@@ -624,6 +644,10 @@ function ItemView({
               recordId={item.id}
             />
           </div>
+        )}
+
+        {current === "stock" && (
+          <ItemStockView workspaceId={workspaceId} itemId={item.id} />
         )}
 
         {current === "method" && (
@@ -704,7 +728,7 @@ function ItemView({
             workspaceId={workspaceId}
             recordType={ITEM_RECORD}
             recordId={item.id}
-            describeAction={(action) => {
+            describeAction={(action, changes) => {
               switch (action) {
                 case "revision_created":
                   return t("items:history.revisionCreated");
@@ -720,10 +744,20 @@ function ItemView({
                   return t("items:history.methodActivated");
                 case "method_deleted":
                   return t("items:history.methodDeleted");
+                case "stock_settings_changed":
+                  return describePlanning(changes);
                 case "supersession_set":
                   return t("items:history.supersessionSet");
                 case "supersession_cleared":
                   return t("items:history.supersessionCleared");
+                case "cost_updated":
+                  return t("itemCost:history.updated");
+                case "cost_locked":
+                  return t("itemCost:history.locked");
+                case "cost_unlocked":
+                  return t("itemCost:history.unlocked");
+                case "cost_cleared":
+                  return t("itemCost:history.cleared");
                 default:
                   return null;
               }
@@ -786,7 +820,10 @@ function ItemView({
         )}
 
         {current === "cost" && (
-          <Part part="cost" props={{ workspaceId, itemId: item.id }} />
+          <div className="flex flex-col gap-8">
+            <ItemCostSection workspaceId={workspaceId} itemId={item.id} />
+            <Part part="cost" props={{ workspaceId, itemId: item.id }} />
+          </div>
         )}
       </RecordPageShell>
 

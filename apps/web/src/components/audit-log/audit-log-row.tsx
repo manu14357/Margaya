@@ -40,6 +40,8 @@ const TARGET_TYPE_KEYS: Record<string, string> = {
   inspection_run: "settings:workspaceAuditLog.targets.inspectionRun",
   gauge: "settings:workspaceAuditLog.targets.gauge",
   maintenance_order: "settings:workspaceAuditLog.targets.maintenanceOrder",
+  inventory_count: "inventory:counts.audit.target",
+  inventory_document: "inventory:documents.audit.target",
   floor_operator: "settings:workspaceAuditLog.targets.floorOperator",
   shared_device: "settings:workspaceAuditLog.targets.sharedDevice",
 };

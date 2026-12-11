@@ -47,6 +47,8 @@
   --area-maintenance: #c2410c;
   --area-costing: #0369a1;
   --area-items: #7e22ce;
+  --area-inventory: #047857;
+  --area-purchasing: #be123c;
 
   /* Avatars: eight hues, chosen by a stable hash of the user id */
   --avatar-1: #059669;
@@ -104,6 +106,8 @@
   --area-maintenance: #fb923c;
   --area-costing: #38bdf8;
   --area-items: #c084fc;
+  --area-inventory: #34d399;
+  --area-purchasing: #fb7185;
 
   --avatar-1: #34d399;
   --avatar-2: #60a5fa;
