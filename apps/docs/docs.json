@@ -130,6 +130,10 @@
 									"core/functional/items",
 									"core/functional/item-methods",
 									"core/functional/engineering-changes",
+									"core/functional/inventory",
+									"core/functional/inventory-counts-and-scanning",
+									"core/functional/purchasing",
+									"core/functional/supplier-quotes",
 									"core/functional/app-records",
 									"core/functional/record-pdfs",
 									"core/functional/record-files",
@@ -947,7 +951,10 @@
 							"api-reference/endpoints/items/getItemSettings",
 							"api-reference/endpoints/items/updateItemSettings",
 							"api-reference/endpoints/items/getTaskItems",
-							"api-reference/endpoints/items/setTaskItems"
+							"api-reference/endpoints/items/setTaskItems",
+							"api-reference/endpoints/items/getItemCost",
+							"api-reference/endpoints/items/setItemCost",
+							"api-reference/endpoints/items/clearItemCost"
 						]
 					},
 					{
@@ -1123,6 +1130,225 @@
 							"api-reference/endpoints/costing/withdrawExpense",
 							"api-reference/endpoints/costing/listCostExports",
 							"api-reference/endpoints/costing/createCostExport"
+						]
+					},
+					{
+						"group": "Inventory",
+						"pages": [
+							"api-reference/endpoints/inventory/getInventorySettings",
+							"api-reference/endpoints/inventory/updateInventorySettings",
+							"api-reference/endpoints/inventory/listInventorySiteSettings",
+							"api-reference/endpoints/inventory/updateInventorySiteSettings",
+							"api-reference/endpoints/inventory/listStockReasons",
+							"api-reference/endpoints/inventory/createStockReason",
+							"api-reference/endpoints/inventory/updateStockReason",
+							"api-reference/endpoints/inventory/deleteStockReason",
+							"api-reference/endpoints/inventory/listStorageRules",
+							"api-reference/endpoints/inventory/createStorageRule",
+							"api-reference/endpoints/inventory/updateStorageRule",
+							"api-reference/endpoints/inventory/deleteStorageRule"
+						]
+					},
+					{
+						"group": "Inventory: stock and locations",
+						"pages": [
+							"api-reference/endpoints/inventory-stock/listStockItemOptions",
+							"api-reference/endpoints/inventory-stock/listStockLocationOptions",
+							"api-reference/endpoints/inventory-stock/listStock",
+							"api-reference/endpoints/inventory-stock/listStockMovements",
+							"api-reference/endpoints/inventory-stock/exportStockMovements",
+							"api-reference/endpoints/inventory-stock/importOpeningStock",
+							"api-reference/endpoints/inventory-stock/getItemStock",
+							"api-reference/endpoints/inventory-stock/updateItemStockSettings",
+							"api-reference/endpoints/inventory-stock/listKanbanCards",
+							"api-reference/endpoints/inventory-stock/createKanbanCard",
+							"api-reference/endpoints/inventory-stock/getKanbanCard",
+							"api-reference/endpoints/inventory-stock/updateKanbanCard",
+							"api-reference/endpoints/inventory-stock/deleteKanbanCard",
+							"api-reference/endpoints/inventory-stock/requestKanbanRefill",
+							"api-reference/endpoints/inventory-stock/listStockLocations",
+							"api-reference/endpoints/inventory-stock/createStockLocation",
+							"api-reference/endpoints/inventory-stock/listAdoptableLocations",
+							"api-reference/endpoints/inventory-stock/adoptStockLocations",
+							"api-reference/endpoints/inventory-stock/getStockLocation",
+							"api-reference/endpoints/inventory-stock/updateStockLocation",
+							"api-reference/endpoints/inventory-stock/deleteStockLocation",
+							"api-reference/endpoints/inventory-stock/listStockLocationContents",
+							"api-reference/endpoints/inventory-stock/scanStockCode",
+							"api-reference/endpoints/inventory-stock/getStockAtLocation",
+							"api-reference/endpoints/inventory-stock/getStockOfItem"
+						]
+					},
+					{
+						"group": "Inventory: documents",
+						"pages": [
+							"api-reference/endpoints/inventory-documents/listStockDocuments",
+							"api-reference/endpoints/inventory-documents/createStockDocument",
+							"api-reference/endpoints/inventory-documents/getStockDocument",
+							"api-reference/endpoints/inventory-documents/updateStockDocument",
+							"api-reference/endpoints/inventory-documents/deleteStockDocument",
+							"api-reference/endpoints/inventory-documents/addStockDocumentLines",
+							"api-reference/endpoints/inventory-documents/updateStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/deleteStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/postStockDocument",
+							"api-reference/endpoints/inventory-documents/submitStockAdjustment",
+							"api-reference/endpoints/inventory-documents/withdrawStockAdjustment",
+							"api-reference/endpoints/inventory-documents/voidStockDocument",
+							"api-reference/endpoints/inventory-documents/correctStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/pickStockTransferLine",
+							"api-reference/endpoints/inventory-documents/undoStockTransferLine",
+							"api-reference/endpoints/inventory-documents/finishStockTransfer",
+							"api-reference/endpoints/inventory-documents/receiveStockTransfer",
+							"api-reference/endpoints/inventory-documents/closeStockTransfer",
+							"api-reference/endpoints/inventory-documents/inspectReceiptLine",
+							"api-reference/endpoints/inventory-documents/startReceiptInspection",
+							"api-reference/endpoints/inventory-documents/openReceiptLineIssue",
+							"api-reference/endpoints/inventory-documents/putAwayReceipt",
+							"api-reference/endpoints/inventory-documents/moveStock",
+							"api-reference/endpoints/inventory-documents/adjustStock"
+						]
+					},
+					{
+						"group": "Inventory: counts",
+						"pages": [
+							"api-reference/endpoints/inventory-counts/listStockCounts",
+							"api-reference/endpoints/inventory-counts/createStockCount",
+							"api-reference/endpoints/inventory-counts/getStockCount",
+							"api-reference/endpoints/inventory-counts/updateStockCount",
+							"api-reference/endpoints/inventory-counts/deleteStockCount",
+							"api-reference/endpoints/inventory-counts/startStockCount",
+							"api-reference/endpoints/inventory-counts/confirmStockCount",
+							"api-reference/endpoints/inventory-counts/reopenStockCount",
+							"api-reference/endpoints/inventory-counts/postStockCount",
+							"api-reference/endpoints/inventory-counts/cancelStockCount",
+							"api-reference/endpoints/inventory-counts/listStockCountLines",
+							"api-reference/endpoints/inventory-counts/recordStockCountResult",
+							"api-reference/endpoints/inventory-counts/updateStockCountLine",
+							"api-reference/endpoints/inventory-counts/removeStockCountLine",
+							"api-reference/endpoints/inventory-counts/exportStockCount",
+							"api-reference/endpoints/inventory-counts/importStockCount"
+						]
+					},
+					{
+						"group": "Purchasing",
+						"pages": [
+							"api-reference/endpoints/purchasing/getPurchasingSettings",
+							"api-reference/endpoints/purchasing/updatePurchasingSettings",
+							"api-reference/endpoints/purchasing/listPurchaseRequests",
+							"api-reference/endpoints/purchasing/createPurchaseRequest",
+							"api-reference/endpoints/purchasing/setUpPurchaseRequests",
+							"api-reference/endpoints/purchasing/getPurchaseRequest",
+							"api-reference/endpoints/purchasing/createOrderFromRequest",
+							"api-reference/endpoints/purchasing/getPurchasingDashboard"
+						]
+					},
+					{
+						"group": "Purchasing: suppliers",
+						"pages": [
+							"api-reference/endpoints/purchasing-suppliers/listSuppliers",
+							"api-reference/endpoints/purchasing-suppliers/createSupplier",
+							"api-reference/endpoints/purchasing-suppliers/importSuppliers",
+							"api-reference/endpoints/purchasing-suppliers/getSupplier",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplier",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplier",
+							"api-reference/endpoints/purchasing-suppliers/changeSupplierStatus",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/listSupplierItems",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/exportSupplierItems",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/removeSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/setSupplierItemPrices",
+							"api-reference/endpoints/purchasing-suppliers/listItemSuppliers"
+						]
+					},
+					{
+						"group": "Purchasing: orders",
+						"pages": [
+							"api-reference/endpoints/purchasing-orders/listPurchaseOrders",
+							"api-reference/endpoints/purchasing-orders/createPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/exportPurchaseOrders",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/updatePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/deletePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/listPurchaseOrderRevisions",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderPdf",
+							"api-reference/endpoints/purchasing-orders/duplicatePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderLineDefaults",
+							"api-reference/endpoints/purchasing-orders/addPurchaseOrderLines",
+							"api-reference/endpoints/purchasing-orders/sortPurchaseOrderLines",
+							"api-reference/endpoints/purchasing-orders/updatePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/deletePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/checkPurchaseOrderRelease",
+							"api-reference/endpoints/purchasing-orders/releasePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/withdrawPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/amendPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/discardPurchaseOrderChange",
+							"api-reference/endpoints/purchasing-orders/closePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/cancelPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/reopenPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/shortClosePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/confirmPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/savePurchaseOrderPrices",
+							"api-reference/endpoints/purchasing-orders/receivePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderEmail",
+							"api-reference/endpoints/purchasing-orders/sendPurchaseOrder"
+						]
+					},
+					{
+						"group": "Purchasing: quotes",
+						"pages": [
+							"api-reference/endpoints/purchasing-quotes/listRfqs",
+							"api-reference/endpoints/purchasing-quotes/createRfq",
+							"api-reference/endpoints/purchasing-quotes/getRfq",
+							"api-reference/endpoints/purchasing-quotes/updateRfq",
+							"api-reference/endpoints/purchasing-quotes/deleteRfq",
+							"api-reference/endpoints/purchasing-quotes/addRfqLine",
+							"api-reference/endpoints/purchasing-quotes/updateRfqLine",
+							"api-reference/endpoints/purchasing-quotes/deleteRfqLine",
+							"api-reference/endpoints/purchasing-quotes/addRfqSupplier",
+							"api-reference/endpoints/purchasing-quotes/removeRfqSupplier",
+							"api-reference/endpoints/purchasing-quotes/sendRfq",
+							"api-reference/endpoints/purchasing-quotes/changeRfqStatus",
+							"api-reference/endpoints/purchasing-quotes/duplicateRfq",
+							"api-reference/endpoints/purchasing-quotes/compareRfqQuotes",
+							"api-reference/endpoints/purchasing-quotes/chooseRfqWinners",
+							"api-reference/endpoints/purchasing-quotes/orderRfq",
+							"api-reference/endpoints/purchasing-quotes/listSupplierQuotes",
+							"api-reference/endpoints/purchasing-quotes/createSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/getSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/updateSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/deleteSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/addSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/updateSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/deleteSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/sendSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/changeSupplierQuoteStatus",
+							"api-reference/endpoints/purchasing-quotes/orderSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/saveSupplierQuotePrices"
+						]
+					},
+					{
+						"group": "Share links",
+						"pages": [
+							"api-reference/endpoints/share-links/listShareLinks",
+							"api-reference/endpoints/share-links/createShareLink",
+							"api-reference/endpoints/share-links/revokeShareLink"
+						]
+					},
+					{
+						"group": "Public supplier pages",
+						"pages": [
+							"api-reference/endpoints/public-supplier/getPublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/submitPublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/declinePublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/getPublicPurchaseOrder",
+							"api-reference/endpoints/public-supplier/confirmPublicPurchaseOrder"
 						]
 					},
 					{
@@ -1610,7 +1836,9 @@
 							"api-reference/endpoints/workspaces/getWorkspaceDeletion",
 							"api-reference/endpoints/workspaces/scheduleWorkspaceDeletion",
 							"api-reference/endpoints/workspaces/cancelWorkspaceDeletion",
-							"api-reference/endpoints/workspaces/applyWorkspaceStarter"
+							"api-reference/endpoints/workspaces/applyWorkspaceStarter",
+							"api-reference/endpoints/workspaces/getCompanyProfile",
+							"api-reference/endpoints/workspaces/updateCompanyProfile"
 						]
 					},
 					{

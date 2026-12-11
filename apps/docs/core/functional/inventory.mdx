@@ -1,0 +1,235 @@
+---
+title: Inventory
+description: Keep stock per site and storage place, receive, ship, move and adjust it with documents, set minimums and print kanban cards
+---
+
+The **Inventory** app tells you how much of each item you have, where it is, and how it got there. Every change is a movement that stays on record, so you can always see why a number is what it is.
+
+Inventory is one of the workspace [modules](/core/functional/apps). Like every module it starts off, and it needs the [Items](/core/functional/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
+
+Counting and the **Scan** page have their own guide: [Stock counts and scanning](/core/functional/inventory-counts-and-scanning).
+
+<Screenshot src="inventory/stock" alt="The Stock tab of Inventory with items, what is on hand, what is available and a badge on an item below its minimum" caption="The Stock tab" />
+
+## First steps
+
+1. Add your [sites](/core/functional/apps#sites) in **Settings → Sites**. Stock always belongs to a site.
+2. Set **Tracking** to **Quantity only** on the items you want to keep in stock.
+3. Add a stock location, such as a shelf or a receiving area. A location is optional: stock can also be at a site without one.
+4. Enter your opening stock, by hand or from a CSV file.
+5. Do a first [count](/core/functional/inventory-counts-and-scanning#count-stock) of one or two shelves to check the numbers.
+
+## Items that keep stock
+
+Only items with **Tracking** set to **Quantity only** have stock. Items that are **Not tracked** and services never have stock. Tracking by batch or serial number isn't available for stock yet.
+
+Quantities are kept in the item's own unit. You can enter another unit, such as a box, when the workspace has a [conversion](/core/functional/apps#conversions) for it.
+
+Once an item has movements, its unit and tracking can't change. Create a new item instead. While an item is on an open document or count, finish or delete that first.
+
+An item's page has a **Stock** tab with **On hand** and **Available**, its locations at each site, its planning, and **Latest movements**.
+
+<Screenshot src="inventory/item-stock" alt="The Stock tab on an item's page with on hand and available totals, the locations at each site and the latest movements" caption="Stock on an item's page" />
+
+<Info>
+**On hand** is everything you have at a site. **Available** leaves out stock that is waiting for inspection or lies in a location that doesn't count as available. Minimums look at available stock.
+</Info>
+
+## Locations
+
+A stock location is a place that holds stock: a zone, a rack, a shelf or a bin. Locations can be inside other locations. Adding and changing them needs **workspace:manage_settings**.
+
+Open **Locations** and select **New location**:
+
+| Field | What it is |
+| --- | --- |
+| **Code** | What is printed on the label and scanned, such as `A-01-3` |
+| **Name** | A name people recognize |
+| **Site** | The site it belongs to. Everything inside a location is at the same site |
+| **Inside** | Optional. The location it is part of |
+| **Counts as available stock** | Turn this off for quarantine, returns or scrap. Places inside it are then kept out too |
+| **Storage types** | Optional. Words such as `cold` or `rack`, separated by commas, that [storage rules](#storage-rules) can ask for |
+| **Work center** | Optional. The work center the location serves |
+
+Every stock location is also a location in [Assets and locations](/core/functional/assets-and-locations), with the same code and label. If your shelves are already there, select **Use locations from Assets** and pick them; they keep their code, name and place.
+
+A location's page shows what is in it, its movements, the locations inside it and when it was last counted. From there you can also **Move stock**, **Adjust stock** and **Print label**.
+
+<Screenshot src="inventory/locations" alt="The Locations tab with shelves inside zones, their site and a quarantine area marked as not available stock" caption="Stock locations" />
+
+**Turn off** a location you no longer use. It keeps the stock it holds but takes no more. **Delete location** works only for a location that never held stock and has no kanban cards and nothing inside. You can keep the place in the asset register when you delete it here.
+
+## Enter opening stock
+
+For a few items, open **Adjust stock** and choose **Set to**. For many, import a file. Both need **Adjust stock** (`stock:adjust`).
+
+1. On the **Stock** tab, open the menu and choose **Import opening stock**.
+2. Select **Save an example file** to see the columns. `item` and `quantity` are required. `revision`, `kind`, `site`, `location`, `unit` and `note` are optional. With one site you can leave `site` out.
+3. Choose your file and, if you like, a **Date**. Empty means today.
+4. Select **Check file**. It lists every problem by row and saves nothing.
+5. Import the rows. Either all of them are saved or none.
+
+A file can have up to 5,000 rows and 2 MB. Put the total on one row if an item lies in the same place twice. The import adds to what is there, so Margaya asks you to confirm when an item already has stock, and it refuses the same rows a second time. To undo an import, void the receipts it made.
+
+## Stock documents
+
+Every movement comes from a document. Each kind has its own number:
+
+| Kind | Number | Use it when |
+| --- | --- | --- |
+| **Receipt** | `RC-00001` | Goods come in |
+| **Shipment** | `SH-00001` | Goods go out |
+| **Transfer** | `TR-00001` | Goods move inside a site or to another site |
+| **Adjustment** | `AD-00001` | The stock is wrong, damaged or scrapped |
+
+Receipts for a purchase order are made on the order in [Purchasing](/core/functional/purchasing) and show up here too.
+
+### Create and post a document
+
+1. Open **Documents** and select **New document**.
+2. Choose **What happens**, the **Site** (or **From site** and **To site**) and, if you like, a **Purpose**, the customer or supplier, a **Reference**, a **Carrier** and a **Tracking number**. Select **Create draft**.
+3. Select **Add line** and pick the item, the quantity and the location. A document holds up to 500 lines.
+4. Post it: **Receive** a receipt, **Ship** a shipment, **Move all** for a transfer inside a site, **Send** for a transfer between sites, or **Adjust stock** for an adjustment.
+
+A draft changes nothing. The stock changes when you post. The posting date can be in the past but not in the future.
+
+If you leave the location empty, goods that come in go to the item's **Usual location**, or else to the site's **Receiving location**. Goods that go out come from the location with the most available stock.
+
+<Screenshot src="inventory/document" alt="A posted receipt with its lines, the locations the goods went to and its history" caption="A stock document" />
+
+A document's page also shows its movements, linked tasks, files and history. Its menu downloads a **packing slip** for a shipment or a transfer between sites, and a **goods receipt** for a receipt. See [Documents as PDF](/core/functional/record-pdfs).
+
+### Warnings and problems
+
+Before posting, Margaya checks the document. What it finds is shown in one of two ways:
+
+- **This can't be done yet** lists problems you have to fix first, such as more stock leaving than there is.
+- **Check before you go on** lists warnings. Read them and select **Go ahead** to accept them. The history keeps which warnings you accepted.
+
+You get a warning when a shipment takes stock below zero and the site allows that with a warning, when a storage rule only warns, and when stock leaves a location that doesn't count as available for one that does.
+
+### Quick moves and adjustments
+
+For one item you don't need a draft. **Move stock** moves it between two locations of the same site. **Adjust stock** corrects one place: **Add**, **Take away**, or **Set to** the right quantity. Both write a posted document.
+
+An adjustment needs a reason. When the workspace has no reasons set up, write a note instead. Choosing a scrap reason records the goods as scrap.
+
+### Transfers
+
+**Inside a site**, you can move everything at once or line by line. Select **Move** on a line and enter what you took; a smaller quantity leaves the rest open. **Take back** undoes a line. **Finish without the rest** closes the transfer when the other lines are no longer needed.
+
+**Between sites**, **Send** takes the stock out of the first site. The document is then **In transit**, and the goods are on hand at neither site. At the other end, select **Receive** and enter what arrived. You can receive in parts. If something never arrives, choose **Close what did not arrive** and say what happened: **They came back** puts the goods back at the first site, **They are lost** records them as scrap and needs **Adjust stock** (`stock:adjust`).
+
+### Correct or void
+
+Posted documents and movements are never edited. The mistake and the correction both stay visible.
+
+- **Correct quantity** on a line of a posted receipt, shipment or adjustment changes it to what it should have been. Zero takes the line back. A note is required. The correction counts for the document's own date.
+- **Void** takes back the whole document with opposite movements dated today. A reason is required.
+
+Both need **Adjust stock** (`stock:adjust`). Margaya refuses them when the goods are no longer where the document put them. If the goods were put away after an inspection, void the put-away first.
+
+A transfer's lines can't be corrected. Void the transfer, or move the goods back.
+
+## Inspection on receipt
+
+Some goods need a check before you use them. Set it up once:
+
+1. In **Settings**, choose an **Inspection location** for the site. It must be a location that doesn't count as available stock.
+2. On the item's **Stock** tab, open the site's planning and turn on **Inspect on receipt**.
+
+From then on, received goods of that item go to the inspection location and show **Waiting for inspection**. They are on hand but not available, and they can't leave.
+
+- Select **Record inspection** and choose **Passed** or **Failed**.
+- With the [Quality](/core/functional/quality) module on, you can also choose an **Inspection checklist** in the planning. Then select **Start inspection**: Margaya opens a task with that [checklist](/core/functional/inspections), and completing it decides the result.
+- When the goods passed, select **Put away** and choose where they go. You can do it in parts.
+- When they failed, they stay in the inspection location. With Quality on, **Open an NCR** starts a nonconformance report for the line.
+
+Opening stock is never inspected.
+
+## Find stock and movements
+
+The **Stock** tab shows the items in stock. Search by number or name, pick a site or a category, or choose **Below minimum**, **Below zero** or **All items**.
+
+The **Movements** tab lists every change, newest first. Filter it by item, kind, site, location and dates. **Export CSV** saves the filtered list, up to 10,000 rows. The **Documents** and **Counts** tabs have an export too. The **Stock** tab has none.
+
+## Minimums and reorder tasks
+
+Margaya can tell you when to order. On an item's **Stock** tab, select **Set planning** for a site:
+
+| Field | What it does |
+| --- | --- |
+| **Minimum** | Below this much available stock, the item is marked **Below minimum** |
+| **Maximum** | How far to fill up when no order quantity is set |
+| **Order quantity** | Order this much, or a whole multiple of it |
+| **Lead time in days** | How long an order takes to arrive |
+| **Project for reorder tasks** | Where Margaya creates a task. Choose **No tasks** to only mark the item |
+| **Usual location** | Where goods go when nobody picks a location |
+
+When available stock falls below the minimum, Margaya creates a task such as "Reorder IT-00012: 40 EA" in that project, with the item linked. There is one open task per item and site. After you close it, Margaya waits for the lead time (7 days when it is empty) before it asks again. It checks after each stock change and once a night.
+
+Planning needs **Adjust stock** (`stock:adjust`), and permission to create tasks in the project you choose.
+
+## Kanban cards
+
+A kanban card hangs where goods are used. Someone scans it when the bin is nearly empty, and the refill is on its way.
+
+1. Open **Kanban cards** and select **New card**.
+2. Choose the **Item**, the **Site**, the **Refill quantity** and **Where it is used**.
+3. Under **What a refill does**, choose **Create a task** and a **Project**, or **Prepare a transfer** and the location to **Take it from**.
+4. If you like, set **Ask by itself below**. The card then asks without a scan when its location holds less than that.
+5. Print the card and hang it up.
+
+Scanning the code opens the card. **Ask for refill** then creates the task or a draft transfer. While one is under way, the card shows that one instead of asking twice. Scanning never changes stock.
+
+<Screenshot src="inventory/kanban-card" alt="A kanban card with its item, refill quantity, the place it is used and the Ask for refill button" caption="A kanban card" />
+
+Asking for a refill needs **Move stock** (`stock:move`). Adding and changing cards needs **Adjust stock** (`stock:adjust`).
+
+## Labels
+
+Print labels for locations from the **Locations** tab or a location's page, for items from the menu on the **Stock** tab, and for kanban cards from their tab. Besides sheets of labels, the dialog offers rolls for a label printer. Those save a `.zpl` file you send to the printer. See [QR codes and labels](/core/functional/qr-codes-and-labels).
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**.
+
+### Stock rules
+
+**Stock below zero** decides what happens when a shipment takes more than there is: **Don't allow** (the default), **Warn first** or **Allow**. Each site can have its own choice. This only applies to shipments. Moves, adjustments, counts and scrap can never take stock below zero.
+
+Under **Sites**, choose each site's **Receiving location** and **Inspection location**.
+
+### Reasons
+
+Add the reasons people choose from when they adjust stock, such as *Damaged* or *Found*. A reason is for an adjustment or for scrap. A reason that was used can't be deleted; switch it off instead.
+
+### Storage rules
+
+A storage rule says where goods belong, such as "chemicals only in `hazmat`". Select **Add rule**, choose one item or a category, and enter the storage types. A location with at least one of them fits. The rule either warns first or doesn't allow it.
+
+### Approvals
+
+To have someone approve adjustments or counts, set a **Project for approvals** here and add a policy for **Stock adjustments** or **Stock counts** in **Settings** > **Workspace** > **Approvals**. See [Approval policies](/core/functional/approval-policies).
+
+An adjustment then has **Send for approval** instead of a post button. Once it is approved, someone still posts it. A count corrects the stock by itself once it is approved.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See stock, documents, movements, locations, counts and kanban cards | **View stock** (`stock:read`) | Yes | Yes | Yes | Yes |
+| Create and post receipts, shipments and transfers; record inspections; put away; ask for a refill | **Move stock** (`stock:move`) | No | Yes | Yes | Yes |
+| Create counts and enter results | **Count stock** (`stock:count`) | No | Yes | Yes | Yes |
+| Adjust, correct and void; import opening stock; correct the stock with a count; set minimums; manage kanban cards | **Adjust stock** (`stock:adjust`) | No | No | Yes | Yes |
+| Add and change locations; change the Inventory settings | **workspace:manage_settings** | No | No | Yes | Yes |
+
+Guests see no stock. Stock belongs to the workspace, not to a project, so everyone with **View stock** sees all sites.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Inventory** when a document is posted, sent, corrected or voided, when a count corrects the stock or is cancelled, and when the settings change. Entries never hold quantities.
+
+Every action is in the API reference under [stock](/api-reference/endpoints/inventory-stock/listStock), [documents](/api-reference/endpoints/inventory-documents/listStockDocuments), [counts](/api-reference/endpoints/inventory-counts/listStockCounts) and [settings](/api-reference/endpoints/inventory/getInventorySettings). [API keys](/core/functional/account-security#api-keys) can be limited to the **Stock** area. Stock changes don't send webhooks.
+
+Assistants connected through [MCP](/core/integrations/mcp) can look up stock, movements, locations and documents. They can't change them.

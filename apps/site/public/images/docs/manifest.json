@@ -986,6 +986,41 @@
 			"height": 583,
 			"format": "webp"
 		},
+		"inventory/count": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/document": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/item-stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/kanban-card": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/locations": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/scan": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"inventory/stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"items/changes": {
 			"width": 1440,
 			"height": 900,
@@ -1144,6 +1179,36 @@
 		"project-updates/timeline": {
 			"width": 1128,
 			"height": 620,
+			"format": "webp"
+		},
+		"purchasing/compare-quotes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/order-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/supplier-page": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"purchasing/supplier-prices": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"qr/label-sheet-dialog": {

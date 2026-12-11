@@ -42,6 +42,24 @@ Creating, changing and deleting policies is recorded in the [audit log](/core/fu
 
 The **Items** app's engineering change requests use the **Change requests** policy when they are submitted for review. A change request can't be approved, and so can't be released, until its approvers agree.
 
+## Purchase orders and suppliers
+
+With the [Purchasing](/core/functional/purchasing) app on, two more kinds of record can have policies:
+
+- **Purchase orders**: a policy can start **From amount**, in the order's currency. Releasing an order it covers asks for approval, and the order is released once the approvers agree. A policy in another currency doesn't cover it.
+- **Suppliers**: while a policy is on, a supplier is approved by its approvers, not with **Approve** on the supplier's page.
+
+Both run on a task. Choose its project in **Purchasing** > **Settings** under **Project for approval tasks**; without one, approval can't be asked for.
+
+## Stock adjustments and counts
+
+With the [Inventory](/core/functional/inventory#approvals) app on, two more kinds of record can have policies:
+
+- **Stock adjustments**: an adjustment is sent for approval before it can be posted. Once it is approved, someone still posts it.
+- **Stock counts**: a finished count is sent for approval and corrects the stock by itself once it is approved.
+
+Both run on a task. Choose its project in **Inventory** > **Settings** under **Project for approvals**; without one, approval can't be asked for.
+
 ## API
 
 Manage policies with `GET` and `POST /api/workspace/{workspaceId}/approval-policies`, and `PATCH` and `DELETE /api/workspace/{workspaceId}/approval-policies/{policyId}`. See the [API reference](/api-reference/endpoints/approval-policies/listApprovalPolicies).

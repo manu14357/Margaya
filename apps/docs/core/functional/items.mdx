@@ -7,7 +7,7 @@ The **Items** app is the workspace's item master: one list of everything your wo
 
 Items is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Items** from the main navigation. Its tabs are **Items**, **Categories**, **Changes** and **Settings**; each shows only to people whose role allows it.
 
-Items never show a cost or a price. Costs come from the Costing app and are shown only to people with **cost:read**.
+What an item costs is on its **Cost** tab, which only people with **View costs** (`cost:read`) see.
 
 ## The item list
 
@@ -26,7 +26,7 @@ Each row shows the item's picture (when any item in the list has one), its numbe
 | --- | --- |
 | **Kind** | **Part**, **Material**, **Tool**, **Consumable** or **Service** |
 | **Supply** | **Make** (made in house), **Buy** or **From stock** |
-| **Tracking** | **Not tracked** or **Quantity only**. Tracking by batch or serial number comes with a later module. A service is never tracked. |
+| **Tracking** | **Not tracked** or **Quantity only**. With [Inventory](/core/functional/inventory#items-that-keep-stock) on, items with **Quantity only** keep stock; once an item has stock movements, its tracking and unit can't change. A service is never tracked. |
 | **Unit** | One of the workspace's [units of measure](/core/functional/apps#units-of-measure); **Each** when left out |
 | **Outside reference** and **Outside link** | A reference in another system, and an `http` or `https` link to it |
 
@@ -53,11 +53,13 @@ Open an item to see its page. The tabs are:
 
 <Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
-- **Overview**: the item at a glance: its [3D model](/core/functional/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, then custom fields, what replaces it, tags and comments.
+- **Overview**: the item at a glance: its [3D model](/core/functional/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/functional/purchasing#items-and-prices) is on, then custom fields, what replaces it, tags and comments.
 - **Method**: how the item is made (its bill of materials and operations), for people who can read make methods.
 - **Structure**: the whole bill of materials level by level, and where the item is used, for people who can read make methods.
+- **Stock**: what you have of the item at each site, its minimum and its latest movements, for people with **View stock** when [Inventory](/core/functional/inventory) is on and the item keeps stock.
 - **Revisions**: every revision of the item, with **New revision**, **Release** and **Make obsolete**.
 - **Changes**: the engineering changes that touch the item, for people who can read them.
+- **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/functional/purchasing#what-an-item-costs).
 - **Files**: drawings, models and other files of the item.
 - **History**: every change to the item, with who made it and when.
 
@@ -80,7 +82,7 @@ A revision is a version of an item. The first revision has no label; the next on
 | **Obsolete** | No longer used. It can be released again. |
 
 - **New revision** copies the item's details, its [3D models and picture](/core/functional/record-files#files-and-new-revisions), and a draft copy of its make method, into a new draft revision. Other files stay with their revision. The current revision stays current until the new one is released.
-- **Release** checks first: a made item without an active make method shows a warning to confirm.
+- **Release** checks first: a made item without an active make method shows a warning to confirm. If the revision it replaces was never released, that one becomes **Obsolete**.
 - **Make obsolete** warns when bills of materials still use the revision. They keep it until you change them.
 - Releasing and making obsolete need **Release make methods** (`item_method:release`).
 
@@ -151,7 +153,7 @@ The **Settings** tab (also under **Customize sidebar** → **Modules** → **Ite
 | Create items and revisions (`item:create`) | No | Yes | Yes |
 | Edit items (`item:update`) | No | Yes | Yes |
 | Delete items (`item:delete`) | No | No | Yes |
-| Run cost roll-ups (`item_cost:update`) | No | No | Yes |
+| Set item costs and run cost roll-ups (`item_cost:update`) | No | No | Yes |
 | Manage Items settings and categories (`item_settings:manage`) | No | No | Yes |
 
 Guests have none of them. Custom roles can grant each one.

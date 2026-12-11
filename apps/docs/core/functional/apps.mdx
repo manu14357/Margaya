@@ -1,6 +1,6 @@
 ---
 title: Modules
-description: Turn on only the optional modules a workspace needs, such as Quality, Maintenance and Costing, add them to your sidebar, and set up the sites and units of measure they share
+description: Turn on only the optional modules a workspace needs, such as Quality, Maintenance, Inventory and Costing, add them to your sidebar, and set up the sites and units of measure they share
 ---
 
 Margaya does project work out of the box. **Modules** add optional areas on top, such as **Quality**, **Maintenance** and **Costing**. Each workspace turns on only the modules it needs; a module that is off stays out of the way, so routine work never gets heavier because a module exists.
@@ -10,6 +10,8 @@ Margaya does project work out of the box. **Modules** add optional areas on top,
 | [Quality](/core/functional/quality) | Nonconformance reports (NCRs) with dispositions and corrective actions, and gauge calibration |
 | [Maintenance](/core/functional/maintenance) | Maintenance orders, floor reports, preventive plans, work centers and maintenance KPIs |
 | [Costing](/core/functional/costing) | Cost and bill rates, project budgets, expenses with approval, a lock date and cost exports |
+| [Inventory](/core/functional/inventory) | Stock per site and storage place, stock documents, minimums, kanban cards and stock counts. Needs [Items](/core/functional/items) |
+| [Purchasing](/core/functional/purchasing) | Suppliers and their prices, requests for quote, purchase orders with approval, and receiving. Needs [Items](/core/functional/items) |
 
 The modules share [numbering, record links and scanning](/core/functional/app-records).
 
@@ -36,14 +38,14 @@ Every module starts off, in new and existing workspaces alike. A module that is 
 
 Some modules can build on others:
 
-- You can't turn a module on until the modules it needs are on. Its row says which ones to turn on first.
+- You can't turn a module on until the modules it needs are on. Its row says which ones to turn on first. Inventory, for example, needs Items.
 - You can't turn a module off while another module that needs it is on. Turn that one off first.
 
 **Customize sidebar** lists only the modules your version offers.
 
 ## Modules in the sidebar
 
-A module that is on gets its own place in the main navigation, with its own icon, next to **Pages** and **Analytics**. Each person sees a module there only when their role lets them read it; a role without it doesn't see the module, and the API refuses that person anyway. The module is also in the command palette as **Go to Quality**, **Go to Maintenance** or **Go to Costing**.
+A module that is on gets its own place in the main navigation, with its own icon, next to **Pages** and **Analytics**. Each person sees a module there only when their role lets them read it; a role without it doesn't see the module, and the API refuses that person anyway. The module is also in the command palette as **Go to Quality**, **Go to Maintenance**, **Go to Costing**, **Go to Inventory** or **Go to Purchasing**.
 
 Like the rest of the main navigation, you can reorder modules or hide one from your own sidebar in **Customize sidebar**: drag the module under **Main navigation**, or use its switch under **Modules**. Only you see this change. A module you hid or moved keeps its place while it is off, and comes back there when it is turned on again.
 

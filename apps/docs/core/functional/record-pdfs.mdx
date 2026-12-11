@@ -1,6 +1,6 @@
 ---
 title: Print records as PDF
-description: Download an item sheet or a bill of materials as a PDF, in your language
+description: Download an item sheet, a bill of materials or a purchase order as a PDF, in your language
 ---
 
 Some records can be downloaded as a PDF to print, attach to an email or hand to a supplier. The PDF is made by the server in your language, with dates and numbers written the way your language writes them, and every page carries the workspace's name, the date it was made and its page number.
@@ -17,9 +17,13 @@ Some records can be downloaded as a PDF to print, attach to an email or hand to 
 | --- | --- | --- | --- |
 | Item | **Item sheet** | Number, revision, name, status, kind, unit, category, description, properties, revisions, the item's picture and a QR code of its number | Anyone who can see items (`item:read`) |
 | Item | **Bill of materials** | The item's active make method: every material line with its level, quantity per and total quantity, then the operations with their work centers and times | Anyone who can also see make methods (`item_method:read`) |
+| [Stock document](/core/functional/inventory#stock-documents) | **Packing slip** | What is in a shipment or a transfer to another site, with the carrier and tracking number | Anyone who can view stock (`stock:read`) |
+| [Stock document](/core/functional/inventory#stock-documents) | **Goods receipt** | What a receipt brought in, and where it went | Anyone who can view stock (`stock:read`) |
 | [Change request](/core/functional/engineering-changes) | **Summary** | Stage, who raised and released it, each approver's decision and comment, the reason, the items and everything that changed on them, and a QR code of its number. Select it at the bottom of the change request on its task | Anyone who can see change requests and make methods (`item_method:read`) |
 
-A bill of materials prints up to 2,000 lines; a longer one says so on the page and the rest is in the CSV export. Costs are never printed.
+A bill of materials prints up to 2,000 lines; a longer one says so on the page and the rest is in the CSV export. These documents never print costs.
+
+A [purchase order](/core/functional/purchasing#send-it-to-the-supplier) has its own **Download PDF**. It prints your company details, the supplier, the lines and the totals. Prices are left out when your role can't see them. A draft is marked as not valid.
 
 The paper is Letter for US English and A4 for every other language.
 

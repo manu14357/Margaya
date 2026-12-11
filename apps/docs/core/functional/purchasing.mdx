@@ -1,0 +1,217 @@
+---
+title: Purchasing
+description: Keep your suppliers and their prices, turn requests into purchase orders, send them as a PDF or a private link, and receive what arrives
+---
+
+The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/functional/supplier-quotes).
+
+Purchasing is one of the workspace [modules](/core/functional/apps) and needs [Items](/core/functional/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
+
+It works with or without [Inventory](/core/functional/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
+
+## First steps
+
+1. Open the **Settings** tab and fill in **Company details**. They are printed on every order. Set the **Currency** here too; it is `USD` until you change it.
+2. Add a supplier, with a contact who has an email address.
+3. Add an item the supplier sells, with its price.
+4. Create a purchase order, release it and send it.
+
+<Screenshot src="purchasing/orders" alt="The Orders tab of Purchasing with the search, the filters and orders in different statuses, one of them late" caption="The Orders tab" />
+
+## Suppliers
+
+Select **New supplier** on the **Suppliers** tab. Only the name is needed. A name you already use is refused, and a similar one shows a warning. Each supplier gets a number from the `SU-` sequence, such as `SU-00012` (see [Numbering](/core/functional/app-records#numbering)).
+
+A supplier's page has these tabs:
+
+- **Overview**: contacts and addresses. The main contact and the main address go on new orders.
+- **Items and prices**: what the supplier sells.
+- **Files** and **History**.
+
+**Notes** on a supplier are for your team only. **Our account number** is printed on your orders.
+
+### Status and approval
+
+| Status | Meaning |
+| --- | --- |
+| **In use** | You can order from the supplier |
+| **Waiting for approval** | Someone has asked for approval |
+| **Turned off** | New orders can't be released. Orders already sent carry on |
+| **Rejected** | The supplier was refused. New orders can't be released |
+
+**Approve** and **Reject** need **Approve suppliers**. If an [approval policy](/core/functional/approval-policies#purchase-orders-and-suppliers) covers suppliers, use **Ask for approval** instead, and the policy's approvers decide on a task.
+
+Approval covers the name and the tax ID. Changing either one takes the approval away, and so does turning the supplier off. A supplier that is on an order or a quote can't be deleted; turn it off instead.
+
+### Items and prices
+
+On **Items and prices**, select **Add item**. You can also do it from the item: its **Overview** has a **Suppliers** section.
+
+| Field | What it does |
+| --- | --- |
+| **Supplier's part number** | Printed on the order |
+| **Sold in** | The unit the supplier sells, such as a box |
+| **One … holds** | How many of the item's own unit that is. Left empty, the workspace's unit conversions are used |
+| **Smallest order** and **Only in steps of** | An order that doesn't fit shows a warning |
+| **Preferred supplier for this item** | Suggested first. One per item |
+
+**Change prices** sets price breaks: a price **From quantity** 1, a lower one from 100, and so on. Each has a currency and the day it is **Valid from**. An order line takes the price for its quantity, in the order's currency. Margaya never converts a price.
+
+<Screenshot src="purchasing/supplier-prices" alt="The Items and prices tab of a supplier, with the part numbers, units and price breaks of the items it sells" caption="What a supplier sells, with its price breaks" />
+
+### Import suppliers
+
+**Import suppliers** reads a CSV file of up to 5,000 rows. Only the `name` column is needed. **Check the file** lists every problem first, and then either every row is imported or none. Rows match your suppliers by `number`, or else by name.
+
+Suppliers you already have stay as they are unless you choose **Update them from the file**. Empty cells change nothing. An import never approves a supplier, and never changes the contacts, addresses or status of one you already have. It holds no prices. **Export CSV** on the list gives you a file with the same columns.
+
+## Purchase requests
+
+A purchase request is an ordinary task in one project, so people can discuss and approve it like any other work. An admin chooses that project in **Settings** under **Project for requests**, or selects **Create the project** to make one from the Procurement template.
+
+1. On the **Requests** tab, select **New request**.
+2. Say **What do you need?** To ask for items from your list, use **Add an item** and enter quantities.
+3. Add **Needed by** and the reason. Pick a **Supplier**, or leave **Let the buyer choose**.
+4. Select **Send request**.
+
+The buyer then selects **Create purchase order**. Margaya suggests the supplier and makes a draft with the request's items. The request and the order stay linked, and the request moves from **To order** to **Ordered**. If the order is cancelled, the request can be ordered again.
+
+A request that is waiting for [approval](/core/functional/approvals), was rejected or is closed can't be ordered.
+
+## Purchase orders
+
+### Create an order
+
+1. On the **Orders** tab, select **New order**.
+2. Choose the **Supplier** and, if you like, **Needed by**, **Ship to** and a **Project**. If you choose a project, only its people see the order.
+3. Select **Create order**, then **Add line** for each thing you buy: an **Item**, or **Something else** with your own description.
+
+Each line has a quantity, a price and an optional **Setup charge**, which is added once. The contact, address, currency and payment terms come from the supplier. You become the **Buyer**, who is told when the order is late or confirmed. Use **Edit details** to change any of this, or to add shipping and tax.
+
+There are two notes. **Note to the supplier** is printed on the order. **Internal notes** are never printed or shared.
+
+<Screenshot src="purchasing/order-page" alt="A released purchase order with its supplier, lines, totals and dates, and the steps in the top bar" caption="An order's page" />
+
+### Release an order
+
+**Release** fixes the order so it can be sent and received. Margaya checks it first:
+
+- **Fix this first** lists what stops the release, such as no lines, or a supplier that is turned off.
+- **Check before you go on** lists warnings, such as a missing price or a quantity below the supplier's smallest order. You can go on; the history keeps what you accepted.
+
+If an approval policy covers the order's total, the button is **Ask for approval**. The approvers decide on a task, which never names the amount, and the order is released when they approve. **Take back** ends the request. You can't approve an order you asked approval for.
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being written. Everything can change |
+| **Waiting for approval** | The approvers are deciding |
+| **Released** | Fixed. It can be sent and received |
+| **Partly received** and **Received** | Some or all of it has arrived |
+| **Closed** | Nothing more can be received |
+| **Cancelled** | Called off before anything arrived |
+
+### Send it to the supplier
+
+**Send to supplier** emails the order as a PDF. Check the address, the language and the message, and select **Send**. Replies go to you. The email also holds a private link where the supplier sees and confirms the order, unless you turn that off.
+
+- If the server has no [email set up](/core/installation/instance-admin#email), use **Download PDF** and send the file yourself.
+- **Supplier links** makes a link without an email. It is shown once, so copy it then. You also see there whether a link was opened, and can **Turn off** a link.
+- A workspace can send 200 emails to suppliers per hour, orders and quote requests together.
+
+Sending and making links need **Release purchase orders** and the right to see prices.
+
+### What the supplier sees
+
+The link opens without signing in. The supplier sees the last released revision, can add the day it arrives and a note, and selects **Confirm order**. The buyer gets a notification. If you released a newer revision in the meantime, the page shows that one first, so nobody confirms an old order by mistake.
+
+Suppliers never see internal notes, other suppliers or anything else in your workspace. A link works for 30 days unless you change **Supplier links work for**. Cancelling the order turns its links off.
+
+When a supplier answers by phone or email, use **Note confirmation** instead.
+
+<Screenshot src="purchasing/supplier-page" alt="The page a supplier opens from the link: the order's lines and total, with the button to confirm it" caption="What the supplier sees" />
+
+### Change a released order
+
+1. Select **Change order** and give the reason.
+2. Change the lines or details. Receiving, sending and confirming wait meanwhile.
+3. Release it again. It becomes the next revision. Send it to the supplier again, who confirms it again.
+
+**Drop change** goes back to the last revision. The supplier and the currency can't change after the first release. A line's quantity can't go below what has arrived. The **Revisions** tab keeps every release with its reason, what changed and its PDF.
+
+The buyer, the project, the internal notes, the supplier's reference and the promised date can change without a new revision, from **Edit details**.
+
+### Receive what arrives
+
+1. Select **Receive** and choose the **Site**. You need at least one under **Settings → Sites**.
+2. Enter the **Packing slip number** and what arrived on each line. **Everything** fills in all that is still to come.
+3. With Inventory on, pick a location per line, or leave **Usual location**.
+4. Select **Receive**.
+
+Each delivery is listed on the **Receipts** tab. More than was ordered is refused, unless an admin allows a little extra in **Settings** under **Receiving**.
+
+To correct a mistake, void the receipt in [Inventory](/core/functional/inventory); the quantities then come off the order again. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
+
+### Finish an order
+
+- **Close short** on a line: the rest isn't coming. **Expect the rest again** undoes it.
+- **Close order**: nothing more can be received, even when lines are still open.
+- **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself.
+- **Reopen**: a closed order can be received again. A cancelled one becomes a draft and must be released again.
+
+In the more menu, **Copy to a new order** starts a new draft with the same lines, and **Save prices to supplier** puts the order's prices in the supplier's price list.
+
+## Late orders and the dashboard
+
+Margaya checks every hour for lines that haven't arrived by their promised date, or by the date they were needed when nobody promised one. The buyer gets one notification per date. A new promised date starts again.
+
+The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 days, what isn't confirmed yet, and the late lines. People who can see prices also see **Spend** by month and by supplier, for one currency at a time.
+
+<Screenshot src="purchasing/dashboard" alt="The Purchasing dashboard with the counts of open and late orders, the late lines and the spend by month and supplier" caption="The Dashboard tab" />
+
+## What an item costs
+
+Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it.
+
+With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought at another price** so that deliveries leave it alone.
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**. Besides the company details and the project for requests, it has:
+
+| Setting | What it does |
+| --- | --- |
+| **Order from approved suppliers only** | Orders to other suppliers can't be released |
+| **A contact is required** | Orders to a supplier without a contact can't be released |
+| **Project for approval tasks** | Where approvals of suppliers and orders run |
+| **Supplier stages** | Your own steps, such as *Trial*. They sort the list and stop nothing |
+| **A promised date is required** | Orders without one can't be released |
+| **Supplier links work for** | 1 to 365 days |
+| **Terms printed on every order** | Filled in on new orders. You can change them on each one |
+| **Allow this much extra** | How much more than ordered may arrive, in percent |
+| **Custom fields for suppliers** | Extra fields on every supplier |
+
+## Who can see prices
+
+Prices show only to people with **Edit purchase orders** or **View costs**. Everyone else sees **Hidden**, and their PDFs and exports leave prices out. The history, the audit log and webhooks never hold a price.
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| **View suppliers** (`supplier:read`) | Yes | Yes | Yes |
+| **Add suppliers** (`supplier:create`) and **Edit suppliers** (`supplier:update`) | No | Yes | Yes |
+| **Approve suppliers** (`supplier:approve`) and **Delete suppliers** (`supplier:delete`) | No | No | Yes |
+| **View purchase orders** (`purchase_order:read`) | Yes | Yes | Yes |
+| **Create purchase orders** (`purchase_order:create`), **Edit purchase orders** (`purchase_order:update`) and **Receive purchase orders** (`purchase_order:receive`) | No | Yes | Yes |
+| **Release purchase orders** (`purchase_order:release`): release and send | No | No | Yes |
+| **Close purchase orders** (`purchase_order:close`): close, close short, cancel and reopen | No | No | Yes |
+| **Delete purchase orders** (`purchase_order:delete`): only drafts that were never released | No | No | Yes |
+| **Set item costs** (`item_cost:update`) | No | No | Yes |
+
+With Inventory on, receiving also needs the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/functional/supplier-quotes#permissions).
+
+## API and MCP
+
+Every action is in the API reference under [suppliers](/api-reference/endpoints/purchasing-suppliers/listSuppliers), [orders](/api-reference/endpoints/purchasing-orders/listPurchaseOrders) and [settings and requests](/api-reference/endpoints/purchasing/getPurchasingSettings).
+
+The [MCP endpoint](/core/integrations/mcp) can list and read orders and receipts, and write a draft order. Its tools never show a price, and never release, send or receive an order. A person does that.

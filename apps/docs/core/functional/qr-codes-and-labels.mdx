@@ -17,6 +17,8 @@ Margaya draws every code in your browser. The link isn't sent to any other servi
 | A saved [view](/core/functional/views) | People who can see the view | The view's menu in the views list > **QR code** |
 | An [asset or location](/core/functional/assets-and-locations) | People in the workspace who can see the register | **Assets & locations** > select entries > **Print labels**, or **Label** on an entry's page |
 | An asset's **Report a problem** form | Anyone, without signing in | The same **Print labels** dialog > **Report a problem** |
+| A [stock location](/core/functional/inventory#locations) | People who can view stock | **Inventory** > **Locations** > **Print labels**, or **Print label** on a location's page |
+| A [kanban card](/core/functional/inventory#kanban-cards) | People who can view stock | **Inventory** > **Kanban cards** > **Print cards**, or **Print card** on a card |
 
 A code for a task or a view carries only its link. Someone who scans it without access is asked to sign in, or sees that the page doesn't exist, as with any other link. Restricted projects stay hidden.
 
@@ -68,6 +70,17 @@ Each prefilled link has its own **QR code**, **Edit** and **Delete** buttons. De
 3. Set **Copies of each**, up to 50.
 4. On a sheet you've used before, set **Skip used labels** to start after the labels that are gone.
 5. Click **Print**, and in your browser's print dialog print at 100% scale, with "fit to page" off.
+
+### Label printers
+
+If you have a label printer with a roll, choose one of these under **Label sheet** instead:
+
+- **Label printer, 100 × 50 mm (203 dpi)** or **(300 dpi)**
+- **Label printer, 50 × 25 mm (203 dpi)** or **(300 dpi)**
+
+**Print** then becomes **Save file**. It saves a `.zpl` file of printer commands. Send the file to the printer as it is, for example with the printer's own tool. Choose the dpi your printer has, or the labels come out in the wrong size.
+
+### What is on a label
 
 Each label has the code with its name under it, and a task's key on a second line. One print run holds up to 500 labels; print more in another run.
 
