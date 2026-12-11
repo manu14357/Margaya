@@ -604,3 +604,31 @@ describe("inventory and purchasing permissions", () => {
     }
   });
 });
+
+describe("production and lots permissions", () => {
+  it("lets viewers read and nothing more", () => {
+    for (const resource of ["work_order", "work_instruction", "lot"] as const)
+      expect(viewer.statements[resource]).toEqual(["read"]);
+  });
+
+  it("lets members run the floor but not close, cancel, hold or recall", () => {
+    expect(member.statements.work_order).toEqual([
+      "create",
+      "read",
+      "update",
+      "release",
+      "report",
+      "complete",
+    ]);
+    expect(member.statements.work_instruction).toEqual(["read", "run"]);
+    expect(member.statements.lot).toEqual(["read", "update"]);
+  });
+
+  it("gives owners and admins everything, and guests nothing", () => {
+    for (const resource of ["work_order", "work_instruction", "lot"] as const) {
+      for (const role of [owner, admin])
+        expect(role.statements[resource]).toEqual([...statement[resource]]);
+      expect(guest.statements).not.toHaveProperty(resource);
+    }
+  });
+});

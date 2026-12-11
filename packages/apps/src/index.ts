@@ -42,6 +42,12 @@ export type AppDefinition = {
    * from people who could not open it.
    */
   readPermission?: { resource: string; action: string };
+  /**
+   * Permissions that also show the app without `readPermission`, because the
+   * app has a page for them: a person who only counts stock opens Inventory
+   * on its Counts tab. They grant nothing else.
+   */
+  alsoShownFor?: readonly { resource: string; action: string }[];
 };
 
 export const APP_DEFINITIONS: Record<AppKey, AppDefinition> = {
@@ -99,6 +105,10 @@ export const APP_DEFINITIONS: Record<AppKey, AppDefinition> = {
     icon: "warehouse",
     path: "inventory",
     readPermission: { resource: "stock", action: "read" },
+    alsoShownFor: [
+      { resource: "stock", action: "count" },
+      { resource: "stock", action: "move" },
+    ],
   },
   purchasing: {
     key: "purchasing",
@@ -115,17 +125,18 @@ export const APP_DEFINITIONS: Record<AppKey, AppDefinition> = {
     key: "lots",
     requires: ["inventory"],
     phase: 4,
-    available: false,
+    available: true,
     nameKey: "apps:lots.name",
     descriptionKey: "apps:lots.description",
     icon: "barcode",
     path: "lots",
+    readPermission: { resource: "lot", action: "read" },
   },
   production: {
     key: "production",
     requires: ["items"],
     phase: 4,
-    available: false,
+    available: true,
     nameKey: "apps:production.name",
     descriptionKey: "apps:production.description",
     icon: "factory",

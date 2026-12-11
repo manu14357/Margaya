@@ -57,6 +57,30 @@ describe("app registry", () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
+  it("only shows an app for another permission when it also names one to read it", () => {
+    for (const key of APP_KEYS) {
+      const { readPermission, alsoShownFor } = APP_DEFINITIONS[key];
+      if (!alsoShownFor) continue;
+      expect(readPermission).toBeDefined();
+      expect(alsoShownFor).not.toContainEqual(readPermission);
+    }
+    expect(APP_DEFINITIONS.inventory.alsoShownFor).toEqual([
+      { resource: "stock", action: "count" },
+      { resource: "stock", action: "move" },
+    ]);
+  });
+
+  it("hides production and lots from people who can't read them", () => {
+    expect(APP_DEFINITIONS.production.readPermission).toEqual({
+      resource: "work_order",
+      action: "read",
+    });
+    expect(APP_DEFINITIONS.lots.readPermission).toEqual({
+      resource: "lot",
+      action: "read",
+    });
+  });
+
   it("lists what to switch on first and what to switch off first", () => {
     expect(missingRequirements("inventory", [])).toEqual(["items"]);
     expect(missingRequirements("inventory", ["items"])).toEqual([]);

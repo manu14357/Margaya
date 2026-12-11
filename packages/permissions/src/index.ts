@@ -115,6 +115,30 @@ export const statement = {
   // Purchasing app: requests for quote and supplier quotes. send: share a
   // request with suppliers by link and award a quote (owners and admins).
   rfq: ["create", "read", "update", "delete", "send"],
+  // Production app: work orders. update: edit, pause, resume and rank them,
+  // and override a check with a reason; report: start, stop and finish
+  // operations and log quantities, steps and material on the floor;
+  // complete: finish and reopen; close: settle the rest of the cost; cancel:
+  // stop for good. Owners and admins close and cancel by default. Costs need
+  // cost:read.
+  work_order: [
+    "create",
+    "read",
+    "update",
+    "release",
+    "report",
+    "complete",
+    "close",
+    "cancel",
+  ],
+  // Production app: step-by-step instructions. run: go through one and
+  // answer its checks; manage: write, publish and archive (owners and admins
+  // by default).
+  work_instruction: ["read", "run", "manage"],
+  // Lots app: batches and serial units. update: numbers, dates, properties,
+  // split and merge; hold: hold, release and reject; recall: run a recall
+  // and hold everything it finds (owners and admins by default).
+  lot: ["read", "update", "hold", "recall"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -142,6 +166,9 @@ export const viewer = ac.newRole({
   stock: ["read"],
   supplier: ["read"],
   purchase_order: ["read"],
+  work_order: ["read"],
+  work_instruction: ["read"],
+  lot: ["read"],
 });
 
 export const member = ac.newRole({
@@ -170,6 +197,9 @@ export const member = ac.newRole({
   supplier: ["create", "read", "update"],
   purchase_order: ["create", "read", "update", "receive"],
   rfq: ["create", "read", "update"],
+  work_order: ["create", "read", "update", "release", "report", "complete"],
+  work_instruction: ["read", "run"],
+  lot: ["read", "update"],
 });
 
 export const admin = ac.newRole({
@@ -214,6 +244,18 @@ export const admin = ac.newRole({
     "close",
   ],
   rfq: ["create", "read", "update", "delete", "send"],
+  work_order: [
+    "create",
+    "read",
+    "update",
+    "release",
+    "report",
+    "complete",
+    "close",
+    "cancel",
+  ],
+  work_instruction: ["read", "run", "manage"],
+  lot: ["read", "update", "hold", "recall"],
 });
 
 export const owner = ac.newRole({
@@ -258,6 +300,18 @@ export const owner = ac.newRole({
     "close",
   ],
   rfq: ["create", "read", "update", "delete", "send"],
+  work_order: [
+    "create",
+    "read",
+    "update",
+    "release",
+    "report",
+    "complete",
+    "close",
+    "cancel",
+  ],
+  work_instruction: ["read", "run", "manage"],
+  lot: ["read", "update", "hold", "recall"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in
