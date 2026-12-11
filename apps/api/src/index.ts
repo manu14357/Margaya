@@ -64,6 +64,7 @@ import changeRequest from "./change-request";
 import codingAgent from "./coding-agent";
 import column from "./column";
 import comment from "./comment";
+import companyProfile from "./company-profile";
 import config from "./config";
 import costing from "./costing";
 import customField from "./custom-field";
@@ -104,9 +105,13 @@ import intakeEmail from "./intake-email";
 import intakeEmailInbound from "./intake-email/webhook";
 import intakeForm from "./intake-form";
 import publicIntakeForm from "./intake-form/public";
+import inventoryCount from "./inventory-count";
+import inventoryDocument from "./inventory-document";
+import inventoryStock from "./inventory-stock";
 import invitation from "./invitation";
 // wave2-G: the Items app.
 import items from "./item";
+import itemCost from "./item-cost";
 // wave2-M: make methods (BOM and routing) inside the Items app.
 import itemMethod from "./item-method";
 import jiraImport from "./jira-import";
@@ -176,6 +181,7 @@ import { PUBLIC_LIMITS } from "./public-board/limits";
 import publicPage from "./public-page";
 import publicWhiteboard from "./public-whiteboard";
 import publication from "./publication";
+import purchaseOrder from "./purchase-order";
 import quality from "./quality";
 import qualityGaugeImport from "./quality/gauge-import-routes";
 import quickLink from "./quick-link";
@@ -185,9 +191,13 @@ import recentVisit from "./recent-visit";
 import recordComment from "./record-comment";
 import recordField from "./record-field";
 import recordFile from "./record-file";
+import rfq from "./rfq";
 import roleReport from "./role-report";
 import scan from "./scan";
+import shareLink from "./share-link";
+import publicSupplier from "./share-link/public";
 import site from "./site";
+import supplier from "./supplier";
 import trash from "./trash";
 import unit from "./unit";
 import wallboard, { wallboardScreen } from "./wallboard";
@@ -199,6 +209,8 @@ import workspaceApp from "./workspace-app";
 // wave2-L: workspace backup and restore, and workspace automation rules.
 import { workspaceBackup, workspaceRestore } from "./workspace-backup";
 import workspaceRule from "./workspace-rule";
+import "./inventory/subscribers";
+import "./purchasing/subscribers";
 import "./recent-visit/subscribers";
 import "./workspace/members-realtime";
 import "./ws/workspace-hints";
@@ -691,6 +703,8 @@ export function createApp() {
   // own: nobody signs in to send a request.
   const publicIntakeFormApi = api.route("/public-form", publicIntakeForm);
   const intakeEmailInboundApi = api.route("/intake-email", intakeEmailInbound);
+  // Suppliers answer a quote request or confirm an order by link.
+  const publicSupplierApi = api.route("/public-supplier", publicSupplier);
   const publicPageApi = api.route("/public-page", publicPage);
   const publicWhiteboardApi = api.route("/public-whiteboard", publicWhiteboard);
   // Calendar apps fetch feeds without a session; the URL token authenticates.
@@ -1353,6 +1367,17 @@ export function createApp() {
   const itemMethodApi = api.route("/items", itemMethod);
   // wave2-J: engineering change requests.
   const changeRequestApi = api.route("/change-request", changeRequest);
+  // The Inventory app.
+  const inventoryDocumentApi = api.route("/inventory", inventoryDocument);
+  const inventoryStockApi = api.route("/inventory", inventoryStock);
+  const inventoryCountApi = api.route("/inventory", inventoryCount);
+  // The Purchasing app.
+  const supplierApi = api.route("/purchasing", supplier);
+  const purchaseOrderApi = api.route("/purchasing", purchaseOrder);
+  const rfqApi = api.route("/purchasing", rfq);
+  const itemCostApi = api.route("/items", itemCost);
+  const companyProfileApi = api.route("/workspace", companyProfile);
+  const shareLinkApi = api.route("/workspace", shareLink);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1604,6 +1629,7 @@ export function createApp() {
     intakeEmailApi,
     intakeFormApi,
     publicIntakeFormApi,
+    publicSupplierApi,
     intakeEmailInboundApi,
     taskQueryApi,
     subscriptionApi,
@@ -1644,6 +1670,15 @@ export function createApp() {
     itemsApi,
     itemMethodApi,
     changeRequestApi,
+    inventoryDocumentApi,
+    inventoryStockApi,
+    inventoryCountApi,
+    supplierApi,
+    purchaseOrderApi,
+    rfqApi,
+    itemCostApi,
+    companyProfileApi,
+    shareLinkApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -1893,6 +1928,7 @@ const {
   intakeEmailApi,
   intakeFormApi,
   publicIntakeFormApi,
+  publicSupplierApi,
   intakeEmailInboundApi,
   taskQueryApi,
   subscriptionApi,
@@ -1933,6 +1969,15 @@ const {
   itemsApi,
   itemMethodApi,
   changeRequestApi,
+  inventoryDocumentApi,
+  inventoryStockApi,
+  inventoryCountApi,
+  supplierApi,
+  purchaseOrderApi,
+  rfqApi,
+  itemCostApi,
+  companyProfileApi,
+  shareLinkApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -2034,6 +2079,7 @@ export type AppType =
   | typeof intakeEmailApi
   | typeof intakeFormApi
   | typeof publicIntakeFormApi
+  | typeof publicSupplierApi
   | typeof intakeEmailInboundApi
   | typeof taskQueryApi
   | typeof subscriptionApi
@@ -2074,6 +2120,15 @@ export type AppType =
   | typeof itemsApi
   | typeof itemMethodApi
   | typeof changeRequestApi
+  | typeof inventoryDocumentApi
+  | typeof inventoryStockApi
+  | typeof inventoryCountApi
+  | typeof supplierApi
+  | typeof purchaseOrderApi
+  | typeof rfqApi
+  | typeof itemCostApi
+  | typeof companyProfileApi
+  | typeof shareLinkApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi

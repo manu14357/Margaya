@@ -101,6 +101,8 @@ type Plan = {
   ids: Map<string, Map<string, string>>;
   /** Every archive id → new id, for text rewriting. */
   rewrite: Map<string, string>;
+  /** Archive ids of rows that were skipped or refused: nothing may name them. */
+  lost: Set<string>;
   joinRoles: Map<string, string>;
 };
 
@@ -228,6 +230,7 @@ async function plan(
     personNames,
     ids,
     rewrite,
+    lost: new Set(),
     joinRoles,
   };
 }
@@ -243,6 +246,9 @@ function resolveRow(
   const target = plan.byName.get(table);
   if (!target || depth > 4) return null;
   if (target.ownsIds && target.primaryKey?.name === column) {
+    // Parents come first, so a lost one is known by now: an optional
+    // reference to it is cleared instead of costing the child row.
+    if (plan.lost.has(old)) return null;
     return plan.ids.get(table)?.get(old) ?? null;
   }
   const ref = target.refs.get(column);
@@ -414,8 +420,14 @@ function transformRow(
       continue;
     }
     if (entry.strictIds?.includes(column.name)) {
+      if (value === null && !column.notNull) {
+        values[key] = null;
+        continue;
+      }
       const mapped =
-        typeof value === "string" ? plan.rewrite.get(value) : undefined;
+        typeof value === "string" && !plan.lost.has(value)
+          ? plan.rewrite.get(value)
+          : undefined;
       if (!mapped) return new Skip("missingParent");
       values[key] = mapped;
       continue;
@@ -688,6 +700,9 @@ export async function runRestore(
   const stored: string[] = [];
 
   const visit = async (tx: Writer | null) => {
+    const lose = (shape: TableShape, id: unknown) => {
+      if (shape.ownsIds && typeof id === "string") planned.lost.add(id);
+    };
     if (tx) {
       await createWorkspaceRow(tx, archive, planned, options.workspaceName);
     }
@@ -703,6 +718,7 @@ export async function runRestore(
           if (result instanceof Skip) {
             line.skipped += 1;
             report.skipped[result.reason] += 1;
+            if (shape.primaryKey) lose(shape, row[shape.primaryKey.name]);
             continue;
           }
           const file = shape.entry.file;
@@ -715,6 +731,7 @@ export async function runRestore(
               report.files.missing += 1;
               line.skipped += 1;
               report.skipped.missingFile += 1;
+              lose(shape, result.oldId);
               continue;
             }
             if (tx) {
@@ -756,9 +773,12 @@ export async function runRestore(
         }
         const written = tx ? await insertRows(tx, shape, ready) : ready;
         const refused = ready.length - written.length;
+        const kept = new Set(written);
+        for (const row of refused > 0 ? ready : []) {
+          if (!kept.has(row)) lose(shape, row.oldId);
+        }
         if (tx && refused > 0 && shape.entry.file) {
           // A file whose row the database refused has nothing to belong to.
-          const kept = new Set(written);
           const keyProperty =
             shape.entry.properties.get(shape.entry.file.key) ??
             shape.entry.file.key;

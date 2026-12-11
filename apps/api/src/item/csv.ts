@@ -10,6 +10,7 @@ import {
   unitTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { itemsInStockUse } from "../inventory-stock/item-use";
 import { FROZEN_CHANGE_STAGES, lockBomStructure } from "../item-method/lock";
 import { diffFields } from "../record-event";
 import {
@@ -62,6 +63,7 @@ import {
 // - On a released or obsolete revision, unit, supply and tracking change
 //   only while release control is off; a unit that bills of materials use
 //   changes only on the item page, where the warning can be answered.
+// - Unit and tracking of an item with stock movements never change.
 
 export const ITEM_CSV_COLUMNS = [
   "number",
@@ -110,6 +112,8 @@ type Context = {
   kinds: Map<string, Set<ItemKind>>;
   /** Items that active or draft bills of materials use. */
   used: Set<string>;
+  /** What stock, orders and planning hold on to. */
+  stockUse: Awaited<ReturnType<typeof itemsInStockUse>>;
   /** Change requests in review or approved: what they made is frozen. */
   frozenChanges: Set<string>;
 };
@@ -189,7 +193,7 @@ function definition(
         : null,
     prepare: async (workspaceId) => {
       await ensureStandardUnits(workspaceId);
-      const [settings, units, categories, items, used, frozen] =
+      const [settings, units, categories, items, used, frozen, stockUse] =
         await Promise.all([
           getItemSettings(workspaceId),
           db
@@ -226,6 +230,7 @@ function definition(
                 inArray(changeRequestTable.stage, [...FROZEN_CHANGE_STAGES]),
               ),
             ),
+          itemsInStockUse(db, workspaceId),
         ]);
       const kinds = new Map<string, Set<ItemKind>>();
       for (const item of items) {
@@ -252,6 +257,7 @@ function definition(
         kinds,
         used: new Set(used.map((row) => row.id)),
         frozenChanges: new Set(frozen.map((row) => row.id)),
+        stockUse,
       };
     },
     check: (cells, context, present) => {
@@ -446,7 +452,21 @@ function definition(
                   message:
                     "Bills of materials use this item; change its unit on the item page",
                 }
-              : null;
+              : ("unitId" in changes || "tracking" in changes) &&
+                  context.stockUse.moved.has(existing.id)
+                ? {
+                    column: "unitId" in changes ? "unit" : "tracking",
+                    message:
+                      "This item has stock movements or is on open stock work, so its unit and tracking can't change",
+                  }
+                : "unitId" in changes &&
+                    context.stockUse.unitUsed.has(existing.id)
+                  ? {
+                      column: "unit",
+                      message:
+                        "Orders, minimums, kanban cards or supplier parts are typed in this item's unit; change it on the item page",
+                    }
+                  : null;
       if (refused) return { ok: false, problems: [refused] };
       const engineering = ["unitId", "supply", "tracking"].filter(
         (key) => key in changes,

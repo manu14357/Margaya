@@ -11,6 +11,7 @@ import {
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
 import { mcpToolOutputSchema, structuredOf } from "./output";
 import { registerPlanningTools } from "./planning-tools";
+import { registerPurchasingTools } from "./purchasing-tools";
 import {
   type AgentRunJson,
   clientSupportsTasks,
@@ -1266,6 +1267,202 @@ export function registerMcpTools(
   );
   // ---- wave2-G: end ----
 
+  // Stock levels (Inventory app): quantities only, never values.
+  registerTool(
+    "list_stock",
+    {
+      description:
+        "List what a workspace holds in stock, by item number, 50 at a time with a cursor: each item with its unit, on-hand quantity and the available part of it (stock in locations kept out of available stock does not count). With siteId the figures are that site's. Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches number or name"),
+        siteId: nonEmptyString.optional(),
+        view: z
+          .enum(["all", "in_stock", "below", "negative"])
+          .optional()
+          .describe(
+            "all (default), in_stock, below (under a minimum) or negative",
+          ),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.view) qs.set("view", args.view);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_item_stock",
+    {
+      description:
+        "Where one item is in stock: on hand and available per site and per location, with its minimum, maximum, lead time and open reorder task at each site (only tasks you can see). Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        itemId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock/items/${encodeURIComponent(args.itemId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_stock_movements",
+    {
+      description:
+        "List stock movements, newest first, 50 at a time with a cursor: when, which item, how much went in or out, at which site and location, what kind of movement and the document behind it. Filter by item, site, location (with the places inside it), kind and posting date. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        itemId: nonEmptyString.optional(),
+        siteId: nonEmptyString.optional(),
+        locationId: nonEmptyString.optional(),
+        kind: z
+          .enum(["receipt", "shipment", "move", "adjust", "count", "scrap"])
+          .optional(),
+        from: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("First posting date, YYYY-MM-DD"),
+        to: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("Last posting date, YYYY-MM-DD"),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.itemId) qs.set("itemId", args.itemId);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.locationId) qs.set("binId", args.locationId);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.from) qs.set("from", args.from);
+      if (args.to) qs.set("to", args.to);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock/movements${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "list_stock_locations",
+    {
+      description:
+        "List the locations (bins) that hold stock, by code, 50 at a time with a cursor: each with its site, the path of places around it, whether it is in use and whether its stock counts as available. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches code or name"),
+        siteId: nonEmptyString.optional(),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/locations${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  // Stock documents (Inventory app), read only: quantities, never costs.
+  registerTool(
+    "list_stock_documents",
+    {
+      description:
+        "List stock documents, newest first, 50 at a time with a cursor: receipts, shipments, transfers and adjustments, each with its number, status (draft, in_approval, in_transit, posted, voided), site, partner, first item and number of lines. Use status open for everything not finished yet, and waiting inspection for receipts whose goods still wait for a check. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z
+          .string()
+          .max(200)
+          .optional()
+          .describe("Matches number, partner or reference"),
+        kind: z
+          .enum(["receipt", "shipment", "transfer", "adjustment"])
+          .optional(),
+        status: z
+          .enum([
+            "open",
+            "draft",
+            "in_approval",
+            "in_transit",
+            "posted",
+            "voided",
+          ])
+          .optional(),
+        siteId: nonEmptyString.optional().describe("From or to this site"),
+        itemId: nonEmptyString.optional(),
+        waiting: z.enum(["inspection"]).optional(),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.status) qs.set("status", args.status);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.itemId) qs.set("itemId", args.itemId);
+      if (args.waiting) qs.set("waiting", args.waiting);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/documents${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_stock_document",
+    {
+      description:
+        "One stock document by ID: its status, sites, partner, dates and every line with item, quantity, locations, what was moved or arrived, what is still on its way and its inspection. Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        documentId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/documents/${encodeURIComponent(args.documentId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
   registerTool(
     "create_label",
     {
@@ -1864,4 +2061,7 @@ export function registerMcpTools(
     run,
     fail: errorResult,
   });
+
+  // Purchase orders: the same file as the package's.
+  registerPurchasingTools({ register: registerTool, client, run });
 }

@@ -666,3 +666,165 @@ describe("project template tools", () => {
     expect(created?.safeParse(project).success).toBe(false);
   });
 });
+
+describe("stock document tools", () => {
+  it("lists documents, passing only the filters that were given", async () => {
+    await call("list_stock_documents", {
+      workspaceId: "ws 1",
+      kind: "receipt",
+      status: "open",
+      waiting: "inspection",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/inventory/ws%201/documents?kind=receipt&status=open&waiting=inspection",
+      method: "GET",
+    });
+    await call("list_stock_documents", { workspaceId: "ws1" });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/inventory/ws1/documents",
+    );
+  });
+
+  it("reads one document", async () => {
+    await call("get_stock_document", { workspaceId: "ws1", documentId: "d/1" });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/inventory/ws1/documents/d%2F1",
+      method: "GET",
+    });
+  });
+
+  it("refuses an unknown status before calling the API", async () => {
+    const result = await call("list_stock_documents", {
+      workspaceId: "ws1",
+      status: "gone",
+    });
+    expect(result.isError).toBe(true);
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("marks both read-only", () => {
+    for (const name of ["list_stock_documents", "get_stock_document"]) {
+      expect(mcpToolAnnotations(name)).toMatchObject({
+        readOnlyHint: true,
+        destructiveHint: false,
+      });
+    }
+  });
+});
+
+describe("purchase order tools", () => {
+  const priced = {
+    id: "po1",
+    number: "PO-00001",
+    status: "released",
+    supplier: { id: "su1", name: "Acme", status: "active" },
+    currency: "USD",
+    subtotal: "10",
+    total: "12.5",
+    approvedTotal: "12.5",
+    taxAmount: "1",
+    shippingCost: "1.5",
+    internalNotes: "We pay 12.5",
+    lines: [
+      {
+        id: "l1",
+        description: "Bolt",
+        quantity: "4",
+        receivedQuantity: "1",
+        unitPrice: "2.5",
+        setupPrice: "0",
+        amount: "10",
+      },
+    ],
+    receipts: [{ id: "r1", number: "RC-1", status: "posted", cost: "2.5" }],
+  };
+  const PRICE_FIELDS =
+    /price|total"|amount|subtotal|cost|internalNotes|12\.5|2\.5/i;
+
+  it("lists orders, passing only the filters that were given", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({ orders: [priced], total: 1 }),
+    );
+    const result = await call("list_purchase_orders", {
+      workspaceId: "ws 1",
+      status: ["open", "late"],
+      supplierId: "su1",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/purchasing/ws%201/orders?status=open%2Clate&supplierId=su1",
+      method: "GET",
+    });
+    const answer = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(answer.orders[0]).toMatchObject({ number: "PO-00001" });
+    expect(JSON.stringify(answer.orders)).not.toMatch(PRICE_FIELDS);
+  });
+
+  it("never returns a price, even when the API gives one", async () => {
+    for (const name of ["get_purchase_order", "list_purchase_receipts"]) {
+      apiFetch.mockResolvedValueOnce(Response.json(priced));
+      const result = await call(name, { workspaceId: "ws1", orderId: "po/1" });
+      expect(lastRequest().url).toBe(
+        "http://api.test/api/purchasing/ws1/orders/po%2F1",
+      );
+      const text = result.content[0]?.text ?? "";
+      expect(text).toContain("PO-00001");
+      expect(text).toContain("Bolt");
+      expect(text).not.toMatch(PRICE_FIELDS);
+    }
+  });
+
+  it("creates a draft without any price", async () => {
+    await call("create_purchase_order_draft", {
+      workspaceId: "ws1",
+      supplierId: "su1",
+      lines: [{ itemId: "i1", quantity: "12.5", unitPrice: "1" }],
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/purchasing/ws1/orders",
+      method: "POST",
+      body: { supplierId: "su1", lines: [{ itemId: "i1", quantity: "12.5" }] },
+    });
+    expect(JSON.stringify(lastRequest().body)).not.toContain("unitPrice");
+  });
+
+  it("refuses a line with nothing to buy, or a bad quantity, before calling", async () => {
+    for (const line of [
+      { quantity: "1" },
+      { itemId: "i1", quantity: "1e5" },
+      { itemId: "i1", quantity: "-1" },
+    ]) {
+      const result = await call("create_purchase_order_draft", {
+        workspaceId: "ws1",
+        supplierId: "su1",
+        lines: [line],
+      });
+      expect(result.isError).toBe(true);
+    }
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("is the same file in the API and in the package", () => {
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/purchasing-tools.ts")).toBe(
+      read("apps/api/src/mcp/purchasing-tools.ts"),
+    );
+  });
+
+  it("marks the reads read-only and the draft a plain write", () => {
+    for (const name of [
+      "list_purchase_orders",
+      "get_purchase_order",
+      "list_purchase_receipts",
+    ]) {
+      expect(mcpToolAnnotations(name).readOnlyHint).toBe(true);
+    }
+    expect(mcpToolAnnotations("create_purchase_order_draft")).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+    });
+  });
+});

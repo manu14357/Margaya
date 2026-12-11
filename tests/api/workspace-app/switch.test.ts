@@ -155,7 +155,7 @@ describe("switching an app on", () => {
     const result = await refusal(
       setWorkspaceApp({
         workspaceId: "w1",
-        appKey: "inventory",
+        appKey: "production",
         enabled: true,
         userId: "u1",
       }),

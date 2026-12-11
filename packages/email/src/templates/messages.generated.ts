@@ -174,6 +174,18 @@ const messages = {
 			"title": "Notifications are back on",
 			"body_one": "{{count}} notification arrived while they were paused.",
 			"body_other": "{{count}} notifications arrived while they were paused."
+		},
+		"supplierQuoteRequest": {
+			"subject": "Request for quote {{number}} from {{company}}",
+			"preview": "{{company}} asks you for a quote",
+			"greeting": "Hello {{name}},",
+			"body": "{{company}} asks you for a quote: {{title}} ({{number}}).",
+			"due": "Please answer by {{date}}.",
+			"notesLabel": "Note from the buyer",
+			"cta": "See the request and send your prices",
+			"howTo": "The link opens a page where you can fill in your prices, or say that you can't quote. You don't need an account.",
+			"expires": "The link works until {{date}}. It's meant for you only: anyone who has it can answer for your company.",
+			"footer": "You get this email because {{company}} has you as a supplier contact. If that isn't right, you can ignore it."
 		}
 	},
 	az: {
@@ -346,6 +358,18 @@ const messages = {
 			"title": "Bildirişlər yenidən aktivdir",
 			"body_one": "Bildirişlər dayandırılmışkən {{count}} bildiriş gəldi.",
 			"body_other": "Bildirişlər dayandırılmışkən {{count}} bildiriş gəldi."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir: {{title}} ({{number}}).",
+			"cta": "Sorğuya baxın və qiymətlərinizi göndərin",
+			"due": "Xahiş edirik, {{date}} tarixinədək cavab verəsiniz.",
+			"expires": "Keçid {{date}} tarixinədək işləyir. O, yalnız Sizin üçün nəzərdə tutulub: keçidi əldə edən hər kəs şirkətinizin adından cavab verə bilər.",
+			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz.",
+			"greeting": "Hörmətli {{name}},",
+			"howTo": "Keçid qiymətlərinizi daxil edə və ya təklif verə bilmədiyinizi bildirə biləcəyiniz səhifəni açır. Hesab yaratmağınıza ehtiyac yoxdur.",
+			"notesLabel": "Alıcının qeydi",
+			"preview": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir",
+			"subject": "{{company}}: {{number}} nömrəli qiymət sorğusu"
 		}
 	},
 	de: {
@@ -518,6 +542,18 @@ const messages = {
 			"title": "Benachrichtigungen sind wieder aktiv",
 			"body_one": "{{count}} Benachrichtigung ist während der Pause eingegangen.",
 			"body_other": "{{count}} Benachrichtigungen sind während der Pause eingegangen."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} bittet Sie um ein Angebot: {{title}} ({{number}}).",
+			"cta": "Anfrage ansehen und Preise senden",
+			"due": "Bitte antworten Sie bis zum {{date}}.",
+			"expires": "Der Link ist bis zum {{date}} gültig. Er ist nur für Sie bestimmt: Wer ihn hat, kann im Namen Ihres Unternehmens antworten.",
+			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie diese E-Mail ignorieren.",
+			"greeting": "Guten Tag {{name}},",
+			"howTo": "Der Link öffnet eine Seite, auf der Sie Ihre Preise eintragen oder mitteilen können, dass Sie kein Angebot abgeben. Sie benötigen kein Konto.",
+			"notesLabel": "Hinweis vom Einkauf",
+			"preview": "{{company}} bittet Sie um ein Angebot",
+			"subject": "Angebotsanfrage {{number}} von {{company}}"
 		}
 	},
 	el: {
@@ -690,6 +726,18 @@ const messages = {
 			"title": "Οι ειδοποιήσεις ενεργοποιήθηκαν ξανά",
 			"body_one": "{{count}} ειδοποίηση έφτασε όσο οι ειδοποιήσεις ήταν σε παύση.",
 			"body_other": "{{count}} ειδοποιήσεις έφτασαν όσο οι ειδοποιήσεις ήταν σε παύση."
+		},
+		"supplierQuoteRequest": {
+			"body": "Η εταιρεία {{company}} σας ζητά προσφορά: {{title}} ({{number}}).",
+			"cta": "Δείτε το αίτημα και στείλτε τις τιμές σας",
+			"due": "Παρακαλούμε απαντήστε έως {{date}}.",
+			"expires": "Ο σύνδεσμος ισχύει έως {{date}}. Προορίζεται μόνο για εσάς: όποιος τον έχει μπορεί να απαντήσει εκ μέρους της εταιρείας σας.",
+			"footer": "Λαμβάνετε αυτό το email επειδή είστε καταχωρισμένοι ως επαφή προμηθευτή στην εταιρεία {{company}}. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε.",
+			"greeting": "Αγαπητέ/ή {{name}},",
+			"howTo": "Ο σύνδεσμος ανοίγει μια σελίδα όπου μπορείτε να συμπληρώσετε τις τιμές σας ή να δηλώσετε ότι δεν μπορείτε να δώσετε προσφορά. Δεν χρειάζεστε λογαριασμό.",
+			"notesLabel": "Σημείωση του αγοραστή",
+			"preview": "Η εταιρεία {{company}} σας ζητά προσφορά",
+			"subject": "Αίτημα προσφοράς {{number}} από {{company}}"
 		}
 	},
 	es: {
@@ -872,6 +920,18 @@ const messages = {
 			"body_one": "{{count}} notificación llegó durante la pausa.",
 			"body_many": "{{count}} notificaciones llegaron durante la pausa.",
 			"body_other": "{{count}} notificaciones llegaron durante la pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} le solicita una oferta: {{title}} ({{number}}).",
+			"cta": "Ver la solicitud y enviar sus precios",
+			"due": "Le rogamos que responda antes del {{date}}.",
+			"expires": "El enlace funciona hasta el {{date}}. Es solo para usted: cualquiera que lo tenga puede responder en nombre de su empresa.",
+			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo.",
+			"greeting": "Hola, {{name}}:",
+			"howTo": "El enlace abre una página donde puede indicar sus precios o comunicar que no puede presentar oferta. No necesita una cuenta.",
+			"notesLabel": "Nota del comprador",
+			"preview": "{{company}} le solicita una oferta",
+			"subject": "Solicitud de oferta {{number}} de {{company}}"
 		}
 	},
 	fr: {
@@ -1054,6 +1114,18 @@ const messages = {
 			"body_one": "{{count}} notification est arrivée pendant la pause.",
 			"body_many": "{{count}} notifications sont arrivées pendant la pause.",
 			"body_other": "{{count}} notifications sont arrivées pendant la pause."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vous demande un devis : {{title}} ({{number}}).",
+			"cta": "Voir la demande et envoyer vos prix",
+			"due": "Merci de répondre avant le {{date}}.",
+			"expires": "Le lien est valable jusqu'au {{date}}. Il vous est strictement réservé : toute personne qui le possède peut répondre au nom de votre entreprise.",
+			"footer": "Vous recevez cet e-mail parce que vous êtes enregistré comme contact fournisseur chez {{company}}. S'il s'agit d'une erreur, vous pouvez l'ignorer.",
+			"greeting": "Bonjour {{name}},",
+			"howTo": "Le lien ouvre une page où vous pouvez saisir vos prix ou indiquer que vous ne pouvez pas faire d'offre. Aucun compte n'est nécessaire.",
+			"notesLabel": "Note de l'acheteur",
+			"preview": "{{company}} vous demande un devis",
+			"subject": "Demande de devis {{number}} de {{company}}"
 		}
 	},
 	hi: {
@@ -1226,6 +1298,18 @@ const messages = {
 			"title": "सूचनाएँ फिर से चालू हैं",
 			"body_one": "सूचनाएँ रुकी रहने के दौरान {{count}} सूचना आई।",
 			"body_other": "सूचनाएँ रुकी रहने के दौरान {{count}} सूचनाएँ आईं।"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} आपसे कोटेशन का अनुरोध करती है: {{title}} ({{number}})।",
+			"cta": "अनुरोध देखें और अपनी कीमतें भेजें",
+			"due": "कृपया {{date}} तक उत्तर दें।",
+			"expires": "यह लिंक {{date}} तक काम करेगा। यह केवल आपके लिए है: जिसके पास यह लिंक होगा, वह आपकी कंपनी की ओर से उत्तर दे सकता है।",
+			"footer": "यह ईमेल आपको इसलिए मिला है क्योंकि {{company}} के पास आप सप्लायर संपर्क के रूप में दर्ज हैं। यदि यह सही नहीं है, तो कृपया इस ईमेल को अनदेखा करें।",
+			"greeting": "नमस्ते {{name}},",
+			"howTo": "लिंक से एक पेज खुलेगा जहाँ आप अपनी कीमतें भर सकते हैं, या बता सकते हैं कि आप कोटेशन नहीं दे सकते। आपको किसी खाते की आवश्यकता नहीं है।",
+			"notesLabel": "खरीदार की ओर से नोट",
+			"preview": "{{company}} की ओर से कोटेशन का अनुरोध",
+			"subject": "{{company}} की ओर से कोटेशन अनुरोध {{number}}"
 		}
 	},
 	id: {
@@ -1388,6 +1472,18 @@ const messages = {
 		"quietSummary": {
 			"title": "Notifikasi aktif kembali",
 			"body_other": "{{count}} notifikasi masuk selama notifikasi dijeda."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} meminta penawaran harga dari Anda: {{title}} ({{number}}).",
+			"cta": "Lihat permintaan dan kirim harga Anda",
+			"due": "Mohon berikan jawaban paling lambat {{date}}.",
+			"expires": "Tautan ini berlaku hingga {{date}}. Tautan ini khusus untuk Anda: siapa pun yang memilikinya dapat menjawab atas nama perusahaan Anda.",
+			"footer": "Anda menerima email ini karena {{company}} mencantumkan Anda sebagai kontak pemasok. Jika tidak sesuai, Anda dapat mengabaikannya.",
+			"greeting": "Yth. {{name}},",
+			"howTo": "Tautan ini membuka halaman tempat Anda dapat mengisi harga, atau menyatakan bahwa Anda tidak dapat memberikan penawaran. Anda tidak memerlukan akun.",
+			"notesLabel": "Catatan dari pembeli",
+			"preview": "{{company}} meminta penawaran harga dari Anda",
+			"subject": "Permintaan penawaran {{number}} dari {{company}}"
 		}
 	},
 	it: {
@@ -1570,6 +1666,18 @@ const messages = {
 			"body_one": "{{count}} notifica è arrivata durante la pausa.",
 			"body_many": "{{count}} notifiche sono arrivate durante la pausa.",
 			"body_other": "{{count}} notifiche sono arrivate durante la pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vi chiede un'offerta: {{title}} ({{number}}).",
+			"cta": "Visualizzare la richiesta e inviare i prezzi",
+			"due": "Vi preghiamo di rispondere entro il {{date}}.",
+			"expires": "Il link è valido fino al {{date}}. È destinato solo a voi: chiunque ne sia in possesso può rispondere a nome della vostra azienda.",
+			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla.",
+			"greeting": "Buongiorno {{name}},",
+			"howTo": "Il link apre una pagina in cui potete inserire i vostri prezzi o comunicare che non potete fare un'offerta. Non serve un account.",
+			"notesLabel": "Nota dell'acquirente",
+			"preview": "{{company}} vi chiede un'offerta",
+			"subject": "Richiesta di offerta {{number}} da {{company}}"
 		}
 	},
 	ja: {
@@ -1732,6 +1840,18 @@ const messages = {
 		"quietSummary": {
 			"title": "通知を再開しました",
 			"body_other": "一時停止中に {{count}} 件の通知が届きました。"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} より、お見積りのご依頼です: {{title}}（{{number}}）。",
+			"cta": "依頼内容を確認して価格を回答する",
+			"due": "{{date}} までにご回答くださいますようお願いいたします。",
+			"expires": "このリンクは {{date}} まで有効です。リンクをお持ちの方はどなたでも貴社として回答できるため、ほかの方には共有なさらないようお願いいたします。",
+			"footer": "このメールは、{{company}} に仕入先のご担当者として登録されている方にお送りしています。お心当たりがない場合は、破棄していただいて差し支えありません。",
+			"greeting": "{{name}} 様",
+			"howTo": "リンク先のページで、価格のご入力、または見積辞退のご連絡ができます。アカウントは必要ありません。",
+			"notesLabel": "購買担当者からの連絡事項",
+			"preview": "{{company}} よりお見積りのご依頼",
+			"subject": "見積依頼 {{number}}（{{company}}）"
 		}
 	},
 	ko: {
@@ -1894,6 +2014,18 @@ const messages = {
 		"quietSummary": {
 			"title": "알림이 다시 켜졌습니다",
 			"body_other": "일시 중지된 동안 알림 {{count}}개가 도착했습니다."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}}에서 다음 건에 대한 견적을 요청드립니다: {{title}} ({{number}}).",
+			"cta": "요청 내용 확인 및 단가 제출",
+			"due": "{{date}}까지 회신해 주시기 바랍니다.",
+			"expires": "이 링크는 {{date}}까지 유효합니다. 귀사 전용 링크이며, 링크를 가진 사람은 누구나 귀사를 대신해 답변할 수 있으니 유의해 주시기 바랍니다.",
+			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 보내 드렸습니다. 잘못 받으신 경우 무시하셔도 됩니다.",
+			"greeting": "{{name}}님, 안녕하십니까.",
+			"howTo": "링크를 여시면 단가를 입력하시거나 견적이 어렵다고 알려 주실 수 있는 페이지가 표시됩니다. 계정은 필요하지 않습니다.",
+			"notesLabel": "구매 담당자의 메모",
+			"preview": "{{company}}에서 견적을 요청드립니다",
+			"subject": "[{{company}}] 견적 요청 {{number}}"
 		}
 	},
 	mk: {
@@ -2066,6 +2198,18 @@ const messages = {
 			"title": "Известувањата повторно се вклучени",
 			"body_one": "{{count}} известување пристигна додека известувањата беа паузирани.",
 			"body_other": "{{count}} известувања пристигнаа додека беа паузирани."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} бара понуда од Вас: {{title}} ({{number}}).",
+			"cta": "Погледнете го барањето и испратете ги цените",
+			"due": "Ве молиме одговорете до {{date}}.",
+			"expires": "Врската важи до {{date}}. Наменета е само за Вас: секој што ја има може да одговори во име на Вашата компанија.",
+			"footer": "Ја добивате оваа порака бидејќи {{company}} Ве има евидентирано како контакт кај добавувач. Ако тоа не е точно, слободно занемарете ја.",
+			"greeting": "Почитувани {{name}},",
+			"howTo": "Врската отвора страница каде што можете да ги внесете Вашите цени или да наведете дека не можете да дадете понуда. Не Ви треба корисничка сметка.",
+			"notesLabel": "Забелешка од купувачот",
+			"preview": "{{company}} бара понуда од Вас",
+			"subject": "Барање за понуда {{number}} од {{company}}"
 		}
 	},
 	nl: {
@@ -2238,6 +2382,18 @@ const messages = {
 			"title": "Meldingen staan weer aan",
 			"body_one": "Er kwam {{count}} melding binnen tijdens de pauze.",
 			"body_other": "Er kwamen {{count}} meldingen binnen tijdens de pauze."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vraagt u om een offerte: {{title}} ({{number}}).",
+			"cta": "Aanvraag bekijken en prijzen doorgeven",
+			"due": "Wij ontvangen uw antwoord graag uiterlijk op {{date}}.",
+			"expires": "De link werkt tot en met {{date}}. Hij is alleen voor u bedoeld: iedereen die de link heeft, kan namens uw bedrijf antwoorden.",
+			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren.",
+			"greeting": "Beste {{name}},",
+			"howTo": "De link opent een pagina waarop u uw prijzen kunt invullen of kunt aangeven dat u geen offerte kunt uitbrengen. U hebt geen account nodig.",
+			"notesLabel": "Opmerking van de inkoper",
+			"preview": "{{company}} vraagt u om een offerte",
+			"subject": "Offerteaanvraag {{number}} van {{company}}"
 		}
 	},
 	pl: {
@@ -2430,6 +2586,18 @@ const messages = {
 			"body_few": "{{count}} powiadomienia przyszły podczas pauzy.",
 			"body_many": "{{count}} powiadomień przyszło podczas pauzy.",
 			"body_other": "{{count}} powiadomienia przyszło podczas pauzy."
+		},
+		"supplierQuoteRequest": {
+			"body": "Firma {{company}} prosi Państwa o ofertę: {{title}} ({{number}}).",
+			"cta": "Zobacz zapytanie i wyślij ceny",
+			"due": "Prosimy o odpowiedź do {{date}}.",
+			"expires": "Link działa do {{date}}. Jest przeznaczony wyłącznie dla Państwa: każdy, kto go ma, może odpowiedzieć w imieniu Państwa firmy.",
+			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować.",
+			"greeting": "Dzień dobry, {{name}},",
+			"howTo": "Link otwiera stronę, na której mogą Państwo wpisać swoje ceny albo poinformować, że nie złożą oferty. Konto nie jest potrzebne.",
+			"notesLabel": "Uwaga od zamawiającego",
+			"preview": "Firma {{company}} prosi Państwa o ofertę",
+			"subject": "Zapytanie ofertowe {{number}} od firmy {{company}}"
 		}
 	},
 	pt: {
@@ -2612,6 +2780,18 @@ const messages = {
 			"body_one": "{{count}} notificação chegou durante a pausa.",
 			"body_many": "{{count}} notificações chegaram durante a pausa.",
 			"body_other": "{{count}} notificações chegaram durante a pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} solicita uma cotação à sua empresa: {{title}} ({{number}}).",
+			"cta": "Ver a solicitação e enviar os preços",
+			"due": "Pedimos a gentileza de responder até {{date}}.",
+			"expires": "O link funciona até {{date}}. Ele é destinado somente à sua empresa: qualquer pessoa que o tenha pode responder em nome dela.",
+			"footer": "Este e-mail foi enviado porque {{company}} tem o seu endereço cadastrado como contato de fornecedor. Se isso não estiver correto, desconsidere esta mensagem.",
+			"greeting": "Prezado(a) {{name}},",
+			"howTo": "O link abre uma página em que é possível preencher os preços ou informar que não poderá cotar. Não é necessário ter uma conta.",
+			"notesLabel": "Observação do comprador",
+			"preview": "{{company}} solicita uma cotação à sua empresa",
+			"subject": "Solicitação de cotação {{number}} de {{company}}"
 		}
 	},
 	ru: {
@@ -2804,6 +2984,18 @@ const messages = {
 			"body_few": "{{count}} уведомления пришли во время паузы.",
 			"body_many": "{{count}} уведомлений пришло во время паузы.",
 			"body_other": "{{count}} уведомления пришло во время паузы."
+		},
+		"supplierQuoteRequest": {
+			"body": "Компания {{company}} просит вас прислать коммерческое предложение: {{title}} ({{number}}).",
+			"cta": "Посмотреть запрос и отправить цены",
+			"due": "Просим ответить до {{date}}.",
+			"expires": "Ссылка действует до {{date}}. Она предназначена только для вас: любой, у кого она есть, может ответить от имени вашей компании.",
+			"footer": "Вы получили это письмо, потому что указаны у компании {{company}} как контактное лицо поставщика. Если это ошибка, просто проигнорируйте его.",
+			"greeting": "Здравствуйте, {{name}}!",
+			"howTo": "По ссылке откроется страница, где можно указать цены или сообщить, что вы не можете сделать предложение. Учётная запись не нужна.",
+			"notesLabel": "Примечание от покупателя",
+			"preview": "Компания {{company}} просит вас прислать коммерческое предложение",
+			"subject": "Запрос цен {{number}} от компании {{company}}"
 		}
 	},
 	tr: {
@@ -2976,6 +3168,18 @@ const messages = {
 			"title": "Bildirimler yeniden açık",
 			"body_one": "Bildirimler duraklatılmışken {{count}} bildirim geldi.",
 			"body_other": "Bildirimler duraklatılmışken {{count}} bildirim geldi."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} sizden teklif rica ediyor: {{title}} ({{number}}).",
+			"cta": "Talebi görüntüleyin ve fiyatlarınızı gönderin",
+			"due": "Lütfen en geç {{date}} tarihinde yanıtlayın.",
+			"expires": "Bağlantı {{date}} tarihine kadar geçerlidir. Yalnızca size özeldir: bağlantıya sahip olan herkes şirketiniz adına yanıt verebilir.",
+			"footer": "Bu e-postayı, {{company}} kayıtlarında tedarikçi ilgili kişisi olarak yer aldığınız için alıyorsunuz. Bir yanlışlık varsa bu e-postayı dikkate almayabilirsiniz.",
+			"greeting": "Sayın {{name}},",
+			"howTo": "Bağlantı, fiyatlarınızı girebileceğiniz veya teklif veremeyeceğinizi bildirebileceğiniz bir sayfa açar. Bir hesaba ihtiyacınız yoktur.",
+			"notesLabel": "Satın almacının notu",
+			"preview": "{{company}} sizden teklif rica ediyor",
+			"subject": "Teklif talebi {{number}} – {{company}}"
 		}
 	},
 	uk: {
@@ -3168,6 +3372,18 @@ const messages = {
 			"body_few": "Під час паузи надійшло {{count}} сповіщення.",
 			"body_many": "Під час паузи надійшло {{count}} сповіщень.",
 			"body_other": "Під час паузи надійшло {{count}} сповіщення."
+		},
+		"supplierQuoteRequest": {
+			"body": "Компанія {{company}} просить вас надати комерційну пропозицію: {{title}} ({{number}}).",
+			"cta": "Переглянути запит і надіслати ціни",
+			"due": "Будь ласка, надайте відповідь до {{date}}.",
+			"expires": "Посилання діє до {{date}}. Воно призначене лише для вас: кожен, хто його має, може відповісти від імені вашої компанії.",
+			"footer": "Ви отримали цей лист, тому що компанія {{company}} зазначила вас як контактну особу постачальника. Якщо це помилка, просто проігноруйте його.",
+			"greeting": "Доброго дня, {{name}}!",
+			"howTo": "За посиланням відкриється сторінка, де ви зможете вказати свої ціни або повідомити, що не можете надати пропозицію. Обліковий запис не потрібен.",
+			"notesLabel": "Примітка від покупця",
+			"preview": "Компанія {{company}} просить вас надати комерційну пропозицію",
+			"subject": "Запит комерційної пропозиції {{number}} від {{company}}"
 		}
 	},
 	vi: {
@@ -3330,6 +3546,18 @@ const messages = {
 		"quietSummary": {
 			"title": "Thông báo đã bật lại",
 			"body_other": "{{count}} thông báo đã đến trong lúc thông báo bị tạm dừng."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} kính đề nghị Quý công ty báo giá: {{title}} ({{number}}).",
+			"cta": "Xem yêu cầu và gửi báo giá",
+			"due": "Kính mong Quý công ty phản hồi chậm nhất ngày {{date}}.",
+			"expires": "Liên kết có hiệu lực đến ngày {{date}} và chỉ dành riêng cho Quý công ty: bất kỳ ai có liên kết này đều có thể trả lời thay cho Quý công ty.",
+			"footer": "Quý công ty nhận được email này vì {{company}} đã lưu địa chỉ này làm liên hệ nhà cung cấp. Nếu có nhầm lẫn, xin vui lòng bỏ qua email.",
+			"greeting": "Kính gửi {{name}},",
+			"howTo": "Liên kết sẽ mở một trang để Quý công ty điền giá, hoặc cho biết không thể báo giá. Không cần tạo tài khoản.",
+			"notesLabel": "Ghi chú của bên mua",
+			"preview": "{{company}} kính đề nghị Quý công ty báo giá",
+			"subject": "Yêu cầu báo giá {{number}} từ {{company}}"
 		}
 	},
 	zh: {
@@ -3492,6 +3720,18 @@ const messages = {
 		"quietSummary": {
 			"title": "通知已恢复",
 			"body_other": "暂停期间收到了 {{count}} 条通知。"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} 诚邀贵公司报价：{{title}}（{{number}}）。",
+			"cta": "查看询价单并提交报价",
+			"due": "请在 {{date}} 前回复。",
+			"expires": "此链接在 {{date}} 前有效，仅供您本人使用：任何持有此链接的人都可以代表贵公司答复。",
+			"footer": "您收到此邮件，是因为 {{company}} 将您登记为供应商联系人。如有误，请忽略此邮件。",
+			"greeting": "{{name}}，您好：",
+			"howTo": "打开链接后，您可以在页面上填写价格，或告知无法报价。无需注册账户。",
+			"notesLabel": "采购方备注",
+			"preview": "{{company}} 诚邀贵公司报价",
+			"subject": "来自 {{company}} 的询价单 {{number}}"
 		}
 	},
 } satisfies Record<EmailLocale, object>;
@@ -3619,6 +3859,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"title": "Calibration failed: {{gaugeNumber}} {{gaugeName}}",
 					"content": "Repair or replace the gauge, then record a new calibration."
+				},
+				"supplier_quote_submitted": {
+					"title": "{{supplierName}} answered {{requestNumber}}",
+					"content": "The prices are in. Open the request to compare them."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} declined {{requestNumber}}",
+					"content": "They won't quote this time."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} was confirmed",
+					"content": "{{confirmedBy}} confirmed the order."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} is late",
+					"content_one": "{{count}} line from {{supplierName}} hasn't arrived on its day.",
+					"content_other": "{{count}} lines from {{supplierName}} haven't arrived on their day."
 				}
 			},
 			"reminderLeadTime": {
@@ -3790,6 +4047,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Ölçü alətini təmir edin və ya dəyişdirin, sonra yeni kalibrləməni qeyd edin.",
 					"title": "Kalibrləmə uğursuz oldu: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Sifarişi təsdiqləyən: {{confirmedBy}}.",
+					"title": "{{orderNumber}} təsdiqləndi"
+				},
+				"purchase_order_late": {
+					"content_one": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
+					"content_other": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
+					"title": "{{orderNumber}} gecikir"
+				},
+				"supplier_quote_declined": {
+					"content": "Bu dəfə qiymət təklifi verməyəcəklər.",
+					"title": "{{supplierName}} {{requestNumber}} sorğusundan imtina etdi"
+				},
+				"supplier_quote_submitted": {
+					"content": "Qiymətlər gəlib. Müqayisə etmək üçün sorğunu açın.",
+					"title": "{{supplierName}} {{requestNumber}} sorğusuna cavab verdi"
 				}
 			},
 			"reminderLeadTime": {
@@ -3961,6 +4235,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Repariere oder ersetze das Prüfmittel und erfasse dann eine neue Kalibrierung.",
 					"title": "Kalibrierung nicht bestanden: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} hat die Bestellung bestätigt.",
+					"title": "{{orderNumber}} wurde bestätigt"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} Position von {{supplierName}} ist nicht termingerecht eingetroffen.",
+					"content_other": "{{count}} Positionen von {{supplierName}} sind nicht termingerecht eingetroffen.",
+					"title": "{{orderNumber}} ist überfällig"
+				},
+				"supplier_quote_declined": {
+					"content": "Diesmal kommt von dort kein Angebot.",
+					"title": "{{supplierName}} hat für {{requestNumber}} abgesagt"
+				},
+				"supplier_quote_submitted": {
+					"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen.",
+					"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet"
 				}
 			},
 			"reminderLeadTime": {
@@ -4132,6 +4423,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Επισκευάστε ή αντικαταστήστε το όργανο μέτρησης και μετά καταγράψτε νέα βαθμονόμηση.",
 					"title": "Η βαθμονόμηση απέτυχε: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Η παραγγελία επιβεβαιώθηκε από {{confirmedBy}}.",
+					"title": "Η {{orderNumber}} επιβεβαιώθηκε"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} γραμμή από {{supplierName}} δεν έφτασε στην ημέρα της.",
+					"content_other": "{{count}} γραμμές από {{supplierName}} δεν έφτασαν στην ημέρα τους.",
+					"title": "Η {{orderNumber}} καθυστερεί"
+				},
+				"supplier_quote_declined": {
+					"content": "Δεν θα δώσουν προσφορά αυτήν τη φορά.",
+					"title": "{{supplierName}}: άρνηση για το {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Οι τιμές έφτασαν. Ανοίξτε το αίτημα για να τις συγκρίνετε.",
+					"title": "{{supplierName}}: απάντηση στο {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4305,6 +4613,24 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Repara o sustituye el instrumento y registra después una nueva calibración.",
 					"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Pedido confirmado por {{confirmedBy}}.",
+					"title": "Se ha confirmado {{orderNumber}}"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
+					"content_one": "{{count}} línea de {{supplierName}} no ha llegado en su fecha.",
+					"content_other": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
+					"title": "{{orderNumber}} va con retraso"
+				},
+				"supplier_quote_declined": {
+					"content": "Esta vez no presentará oferta.",
+					"title": "{{supplierName}} ha rechazado {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ya están los precios. Abre la solicitud para compararlos.",
+					"title": "{{supplierName}} ha respondido a {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4481,6 +4807,24 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Réparez ou remplacez l'instrument, puis enregistrez un nouvel étalonnage.",
 					"title": "Étalonnage non conforme : {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} a confirmé la commande.",
+					"title": "La commande {{orderNumber}} a été confirmée"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
+					"content_one": "{{count}} ligne du fournisseur {{supplierName}} n'est pas arrivée à la date prévue.",
+					"content_other": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
+					"title": "La commande {{orderNumber}} est en retard"
+				},
+				"supplier_quote_declined": {
+					"content": "Ce fournisseur ne fera pas d'offre cette fois.",
+					"title": "{{supplierName}} a décliné {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Les prix sont arrivés. Ouvrez la demande pour les comparer.",
+					"title": "{{supplierName}} a répondu à {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4655,6 +4999,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "गेज की मरम्मत करें या उसे बदलें, फिर नया कैलिब्रेशन दर्ज करें।",
 					"title": "कैलिब्रेशन फ़ेल: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ने ऑर्डर की पुष्टि की।",
+					"title": "{{orderNumber}} की पुष्टि हुई"
+				},
+				"purchase_order_late": {
+					"content_one": "{{supplierName}} की {{count}} लाइन अपने दिन पर नहीं पहुँची।",
+					"content_other": "{{supplierName}} की {{count}} लाइनें अपने दिन पर नहीं पहुँचीं।",
+					"title": "{{orderNumber}} में देरी है"
+				},
+				"supplier_quote_declined": {
+					"content": "वे इस बार कोटेशन नहीं देंगे।",
+					"title": "{{supplierName}} ने {{requestNumber}} के लिए मना किया"
+				},
+				"supplier_quote_submitted": {
+					"content": "कीमतें आ गई हैं। तुलना करने के लिए अनुरोध खोलें।",
+					"title": "{{supplierName}} ने {{requestNumber}} का जवाब दिया"
 				}
 			},
 			"reminderLeadTime": {
@@ -4824,6 +5185,22 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru.",
 					"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} mengonfirmasi pesanan.",
+					"title": "{{orderNumber}} dikonfirmasi"
+				},
+				"purchase_order_late": {
+					"content_other": "{{count}} baris dari {{supplierName}} belum datang pada harinya.",
+					"title": "{{orderNumber}} terlambat"
+				},
+				"supplier_quote_declined": {
+					"content": "Kali ini mereka tidak akan memberi penawaran.",
+					"title": "{{supplierName}} menolak {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Harganya sudah masuk. Buka permintaan untuk membandingkannya.",
+					"title": "{{supplierName}} menjawab {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -4994,6 +5371,24 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Ripara o sostituisci lo strumento, poi registra una nuova taratura.",
 					"title": "Taratura non superata: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ha confermato l'ordine.",
+					"title": "{{orderNumber}} è stato confermato"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
+					"content_one": "{{count}} riga di {{supplierName}} non è arrivata il giorno previsto.",
+					"content_other": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
+					"title": "{{orderNumber}} è in ritardo"
+				},
+				"supplier_quote_declined": {
+					"content": "Questa volta non farà un'offerta.",
+					"title": "{{supplierName}} ha rifiutato {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "I prezzi sono arrivati. Apri la richiesta per confrontarli.",
+					"title": "{{supplierName}} ha risposto a {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5166,6 +5561,22 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "ゲージを修理または交換してから、新しい校正を記録してください。",
 					"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} が受注を確認しました。",
+					"title": "{{orderNumber}} の受注が確認されました"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}} からの {{count}} 件の明細が、予定日に届いていません。",
+					"title": "{{orderNumber}} が納期遅れです"
+				},
+				"supplier_quote_declined": {
+					"content": "今回は見積を辞退するとのことです。",
+					"title": "{{supplierName}} が {{requestNumber}} を辞退しました"
+				},
+				"supplier_quote_submitted": {
+					"content": "価格が届きました。見積依頼を開いて比較してください。",
+					"title": "{{supplierName}} が {{requestNumber}} に回答しました"
 				}
 			},
 			"reminderLeadTime": {
@@ -5332,6 +5743,22 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요.",
 					"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}}님이 발주서를 확인했습니다.",
+					"title": "{{orderNumber}} 확인됨"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}}의 항목 {{count}}개가 예정일에 도착하지 않았습니다.",
+					"title": "{{orderNumber}} 납기 지연"
+				},
+				"supplier_quote_declined": {
+					"content": "이번에는 견적을 내지 않습니다.",
+					"title": "{{supplierName}}이(가) {{requestNumber}} 견적을 거절했습니다"
+				},
+				"supplier_quote_submitted": {
+					"content": "단가가 도착했습니다. 요청을 열어 비교하세요.",
+					"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다"
 				}
 			},
 			"reminderLeadTime": {
@@ -5500,6 +5927,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Поправи го или замени го мерниот инструмент, па евидентирај ново калибрирање.",
 					"title": "Неуспешно калибрирање: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ја потврди нарачката.",
+					"title": "{{orderNumber}} е потврдена"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} ставка од {{supplierName}} не пристигна на својот ден.",
+					"content_other": "{{count}} ставки од {{supplierName}} не пристигнаа на својот ден.",
+					"title": "{{orderNumber}} доцни"
+				},
+				"supplier_quote_declined": {
+					"content": "Овојпат нема да дадат понуда.",
+					"title": "{{supplierName}} го одби {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Цените пристигнаа. Отвори го барањето за да ги споредиш.",
+					"title": "{{supplierName}} одговори на {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -5671,6 +6115,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast.",
 					"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} heeft de order bevestigd.",
+					"title": "{{orderNumber}} is bevestigd"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} regel van {{supplierName}} is niet op de afgesproken dag aangekomen.",
+					"content_other": "{{count}} regels van {{supplierName}} zijn niet op de afgesproken dag aangekomen.",
+					"title": "{{orderNumber}} is te laat"
+				},
+				"supplier_quote_declined": {
+					"content": "De leverancier brengt deze keer geen offerte uit.",
+					"title": "{{supplierName}} heeft {{requestNumber}} afgewezen"
+				},
+				"supplier_quote_submitted": {
+					"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken.",
+					"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord"
 				}
 			},
 			"reminderLeadTime": {
@@ -5846,6 +6307,25 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie.",
 					"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Zamówienie potwierdził(a) {{confirmedBy}}.",
+					"title": "Potwierdzono {{orderNumber}}"
+				},
+				"purchase_order_late": {
+					"content_few": "{{supplierName}}: {{count}} pozycje nie dotarły w terminie.",
+					"content_many": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
+					"content_one": "{{supplierName}}: {{count}} pozycja nie dotarła w terminie.",
+					"content_other": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
+					"title": "{{orderNumber}} jest opóźnione"
+				},
+				"supplier_quote_declined": {
+					"content": "Tym razem nie złoży oferty.",
+					"title": "{{supplierName}}: odmowa na {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ceny już są. Otwórz zapytanie, aby je porównać.",
+					"title": "{{supplierName}}: odpowiedź na {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6025,6 +6505,24 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Repare ou substitua o instrumento e depois registre uma nova calibração.",
 					"title": "Calibração reprovada: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} confirmou o pedido.",
+					"title": "{{orderNumber}} foi confirmado"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} de linhas de {{supplierName}} não chegaram na data prevista.",
+					"content_one": "{{count}} linha de {{supplierName}} não chegou na data prevista.",
+					"content_other": "{{count}} linhas de {{supplierName}} não chegaram na data prevista.",
+					"title": "{{orderNumber}} está atrasado"
+				},
+				"supplier_quote_declined": {
+					"content": "O fornecedor não vai cotar desta vez.",
+					"title": "{{supplierName}} recusou {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Os preços chegaram. Abra a solicitação para compará-los.",
+					"title": "{{supplierName}} respondeu a {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6203,6 +6701,25 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Отремонтируйте или замените средство измерений, затем запишите новую калибровку.",
 					"title": "Калибровка не пройдена: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Кто подтвердил: {{confirmedBy}}.",
+					"title": "Заказ {{orderNumber}} подтверждён"
+				},
+				"purchase_order_late": {
+					"content_few": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
+					"content_many": "{{count}} строк от поставщика {{supplierName}} не поступили в срок.",
+					"content_one": "{{count}} строка от поставщика {{supplierName}} не поступила в срок.",
+					"content_other": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
+					"title": "Заказ {{orderNumber}} просрочен"
+				},
+				"supplier_quote_declined": {
+					"content": "На этот раз предложения не будет.",
+					"title": "Отказ по запросу {{requestNumber}}: {{supplierName}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Цены получены. Откройте запрос, чтобы сравнить их.",
+					"title": "Ответ на запрос {{requestNumber}}: {{supplierName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6380,6 +6897,23 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Ölçü aletini onarın veya değiştirin, ardından yeni bir kalibrasyon kaydedin.",
 					"title": "Kalibrasyon başarısız: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Siparişi teyit eden: {{confirmedBy}}.",
+					"title": "{{orderNumber}} teyit edildi"
+				},
+				"purchase_order_late": {
+					"content_one": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
+					"content_other": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
+					"title": "{{orderNumber}} gecikti"
+				},
+				"supplier_quote_declined": {
+					"content": "Bu sefer teklif vermeyecekler.",
+					"title": "{{supplierName}}, {{requestNumber}} talebini reddetti"
+				},
+				"supplier_quote_submitted": {
+					"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın.",
+					"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı"
 				}
 			},
 			"reminderLeadTime": {
@@ -6555,6 +7089,25 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Відремонтуйте або замініть засіб вимірювань, а потім запишіть нове калібрування.",
 					"title": "Калібрування не пройдено: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Замовлення підтверджено: {{confirmedBy}}.",
+					"title": "{{orderNumber}} підтверджено"
+				},
+				"purchase_order_late": {
+					"content_few": "{{count}} рядки від {{supplierName}} не надійшли вчасно.",
+					"content_many": "{{count}} рядків від {{supplierName}} не надійшли вчасно.",
+					"content_one": "{{count}} рядок від {{supplierName}} не надійшов вчасно.",
+					"content_other": "{{count}} рядка від {{supplierName}} не надійшли вчасно.",
+					"title": "{{orderNumber}} прострочено"
+				},
+				"supplier_quote_declined": {
+					"content": "Цього разу пропозиції не буде.",
+					"title": "{{requestNumber}}: {{supplierName}} не надасть пропозиції"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ціни надійшли. Відкрийте запит, щоб порівняти їх.",
+					"title": "{{requestNumber}}: відповідь від {{supplierName}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6730,6 +7283,22 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới.",
 					"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} đã xác nhận đơn hàng.",
+					"title": "{{orderNumber}} đã được xác nhận"
+				},
+				"purchase_order_late": {
+					"content_other": "{{count}} dòng từ {{supplierName}} chưa đến đúng ngày.",
+					"title": "{{orderNumber}} bị trễ"
+				},
+				"supplier_quote_declined": {
+					"content": "Lần này họ không báo giá.",
+					"title": "{{supplierName}} đã từ chối {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Đã có giá. Hãy mở yêu cầu để so sánh.",
+					"title": "{{supplierName}} đã trả lời {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {
@@ -6896,6 +7465,22 @@ const notificationTexts = {
 				"gauge_failed": {
 					"content": "请维修或更换该量具，然后记录新的校准。",
 					"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} 确认了订单。",
+					"title": "{{orderNumber}} 已确认"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}} 有 {{count}} 行未按期到货。",
+					"title": "{{orderNumber}} 已逾期"
+				},
+				"supplier_quote_declined": {
+					"content": "对方此次不报价。",
+					"title": "{{supplierName}} 谢绝了 {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "价格已收到。打开询价单即可比较。",
+					"title": "{{supplierName}} 答复了 {{requestNumber}}"
 				}
 			},
 			"reminderLeadTime": {

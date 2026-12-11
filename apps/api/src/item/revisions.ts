@@ -332,6 +332,35 @@ export async function releaseRevision(
         await releaseProblems(tx, item),
         input.acknowledgedWarnings,
       );
+  // The revision this one replaces, when nobody ever released it: it was the
+  // working draft until now and would stay "draft" for good, so it becomes
+  // obsolete. A draft a change request owns is that change's to settle.
+  const replacedDrafts = await tx
+    .update(itemTable)
+    .set({
+      revisionStatus: "obsolete",
+      updatedBy: input.actorId,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        familyCondition(item),
+        ne(itemTable.id, item.id),
+        eq(itemTable.isCurrentRevision, true),
+        eq(itemTable.revisionStatus, "draft"),
+        isNull(itemTable.createdByChangeId),
+      ),
+    )
+    .returning({ id: itemTable.id });
+  for (const replaced of replacedDrafts) {
+    await writeItemHistory(tx, {
+      workspaceId: item.workspaceId,
+      itemId: replaced.id,
+      action: "status_changed",
+      actorId: input.actorId,
+      changes: { status: { from: "draft", to: "obsolete" } },
+    });
+  }
   // The partial unique index allows one current revision: clear first.
   await tx
     .update(itemTable)

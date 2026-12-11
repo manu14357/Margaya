@@ -519,6 +519,13 @@
 			"when": 1796880101035,
 			"tag": "0073_manufacturing_wave2",
 			"breakpoints": true
+		},
+		{
+			"idx": 74,
+			"version": "7",
+			"when": 1796893976108,
+			"tag": "0074_manufacturing_phase3",
+			"breakpoints": true
 		}
 	]
 }

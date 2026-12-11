@@ -1,6 +1,7 @@
 import {
   DEFAULT_ROLE_NAMES,
   GUEST_ROLE,
+  isGuestRole,
   statement,
 } from "@margaya/permissions";
 import { asc, eq } from "drizzle-orm";
@@ -109,7 +110,7 @@ export async function whoCan(input: {
       kind: member.kind === "agent" ? ("agent" as const) : ("person" as const),
       role: member.role,
       // A guest's rights apply only inside the projects they were added to.
-      projectsOnly: member.role === GUEST_ROLE,
+      projectsOnly: isGuestRole(member.role),
     })),
   };
 }

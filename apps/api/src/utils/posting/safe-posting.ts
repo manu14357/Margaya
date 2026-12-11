@@ -58,6 +58,13 @@ export type SafePostingResult<Result> = {
   replayed: boolean;
 };
 
+const MAX_TRIES = 3;
+
+function isDeadlock(error: unknown): boolean {
+  const raised = (error as { code?: string; cause?: { code?: string } }) ?? {};
+  return (raised.cause?.code ?? raised.code) === "40P01";
+}
+
 let lastSweepAt = 0;
 
 function sweepExpiredKeys(now: number) {
@@ -93,69 +100,81 @@ export async function withSafePosting<Row, Result>(
   }
   const steps: Array<() => unknown> = [];
 
-  const outcome = await db.transaction(async (tx) => {
-    if (key) {
-      const claimed = await tx
-        .insert(postingKeyTable)
-        .values({
-          workspaceId: input.workspaceId,
-          key,
-          scope: input.scope,
-          recordType: input.recordType,
-          recordId: input.recordId,
-          userId: input.userId,
-        })
-        .onConflictDoNothing()
-        .returning({ key: postingKeyTable.key });
-      if (claimed.length === 0) {
-        const [existing] = await tx
-          .select()
-          .from(postingKeyTable)
+  const attempt = () =>
+    db.transaction(async (tx) => {
+      steps.length = 0;
+      if (key) {
+        const claimed = await tx
+          .insert(postingKeyTable)
+          .values({
+            workspaceId: input.workspaceId,
+            key,
+            scope: input.scope,
+            recordType: input.recordType,
+            recordId: input.recordId,
+            userId: input.userId,
+          })
+          .onConflictDoNothing()
+          .returning({ key: postingKeyTable.key });
+        if (claimed.length === 0) {
+          const [existing] = await tx
+            .select()
+            .from(postingKeyTable)
+            .where(
+              and(
+                eq(postingKeyTable.workspaceId, input.workspaceId),
+                eq(postingKeyTable.key, key),
+              ),
+            )
+            .limit(1);
+          if (
+            !existing ||
+            existing.scope !== input.scope ||
+            existing.recordType !== input.recordType ||
+            existing.recordId !== input.recordId ||
+            existing.userId !== input.userId
+          ) {
+            throw new HTTPException(422, { message: POSTING_KEY_REUSED });
+          }
+          return { result: existing.result as Result, replayed: true };
+        }
+      }
+
+      const row = await input.lock(tx);
+      if (row === undefined) {
+        throw new HTTPException(404, {
+          message: input.notFoundMessage ?? "Record not found",
+        });
+      }
+      const result = await run(row, {
+        tx,
+        afterCommit: (step) => {
+          steps.push(step);
+        },
+      });
+      if (key) {
+        await tx
+          .update(postingKeyTable)
+          .set({ result: jsonCopy(result) })
           .where(
             and(
               eq(postingKeyTable.workspaceId, input.workspaceId),
               eq(postingKeyTable.key, key),
             ),
-          )
-          .limit(1);
-        if (
-          !existing ||
-          existing.scope !== input.scope ||
-          existing.recordType !== input.recordType ||
-          existing.recordId !== input.recordId ||
-          existing.userId !== input.userId
-        ) {
-          throw new HTTPException(422, { message: POSTING_KEY_REUSED });
-        }
-        return { result: existing.result as Result, replayed: true };
+          );
       }
-    }
-
-    const row = await input.lock(tx);
-    if (row === undefined) {
-      throw new HTTPException(404, {
-        message: input.notFoundMessage ?? "Record not found",
-      });
-    }
-    const result = await run(row, {
-      tx,
-      afterCommit: (step) => {
-        steps.push(step);
-      },
+      return { result, replayed: false };
     });
-    if (key) {
-      await tx
-        .update(postingKeyTable)
-        .set({ result: jsonCopy(result) })
-        .where(
-          and(
-            eq(postingKeyTable.workspaceId, input.workspaceId),
-            eq(postingKeyTable.key, key),
-          ),
-        );
+  let outcome: Awaited<ReturnType<typeof attempt>>;
+  for (let tries = 1; ; tries += 1) {
+    try {
+      outcome = await attempt();
+      break;
+    } catch (error) {
+      // Postgres rolled this one back so that the other could go on.
+      if (!isDeadlock(error) || tries === MAX_TRIES) throw error;
     }
-    return { result, replayed: false };
-  });
+  }
 
   for (const step of steps) {
     try {

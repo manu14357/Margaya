@@ -2,6 +2,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { registerItemTable } from "../database/schema";
+import { assertRegisterImportKeepsBins } from "../inventory-stock/bin-use";
 import { parseCsvRecords } from "../jira-import/csv";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import {
@@ -438,6 +439,7 @@ export async function importItems(input: {
           .where(eq(registerItemTable.id, id));
       }
     }
+    await assertRegisterImportKeepsBins(tx, input.workspaceId);
   });
   for (const change of changedIds) {
     await publishItemChange(

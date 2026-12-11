@@ -330,6 +330,42 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
     optional: true,
     personLists: ["approver_user_ids"],
   },
+
+  // Inventory and Purchasing (phase 3).
+  { name: "workspace_company_profile", optional: true },
+  { name: "item_cost", optional: true },
+  { name: "inventory_settings", optional: true },
+  { name: "inventory_location", optional: true },
+  { name: "inventory_site_settings", optional: true },
+  { name: "inventory_item_settings", optional: true },
+  { name: "inventory_reason", optional: true },
+  { name: "purchasing_settings", optional: true },
+  { name: "supplier", optional: true },
+  { name: "supplier_contact", optional: true },
+  { name: "supplier_location", optional: true },
+  { name: "supplier_item", optional: true },
+  { name: "supplier_item_price", optional: true },
+  { name: "rfq", optional: true },
+  { name: "rfq_line", optional: true },
+  { name: "purchase_order", optional: true },
+  { name: "purchase_order_line", optional: true },
+  { name: "purchase_order_revision", optional: true },
+  { name: "supplier_quote", optional: true },
+  { name: "supplier_quote_line", optional: true },
+  { name: "supplier_quote_price", optional: true },
+  {
+    name: "inventory_document",
+    optional: true,
+    strictIds: ["source_id"],
+  },
+  { name: "inventory_document_line", optional: true },
+  { name: "inventory_count", optional: true },
+  { name: "inventory_count_line", optional: true },
+  // The database numbers entries itself; created_at keeps their order.
+  { name: "inventory_ledger", optional: true, drop: ["entry_number"] },
+  { name: "inventory_balance", optional: true },
+  { name: "inventory_kanban", optional: true },
+  { name: "guard_rule", optional: true },
 ];
 
 /**
@@ -376,6 +412,8 @@ export const NEVER_BACKED_UP = new Set([
   "calendar_feed",
   "a2a_push_config",
   "project_publication",
+  // Links for suppliers: each holds the hash of a working token.
+  "share_link",
   "push_subscription",
   "invitation",
   "workspace_member",

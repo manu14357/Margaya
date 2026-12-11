@@ -6,12 +6,12 @@ afterEach(() => {
 });
 
 function captureFetch() {
-  const calls: { headers: Record<string, string>; body: unknown }[] = [];
+  const calls: { headers: Headers; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_input: unknown, init?: RequestInit) => {
       calls.push({
-        headers: (init?.headers ?? {}) as Record<string, string>,
+        headers: new Headers(init?.headers),
         body: init?.body,
       });
       return new Response(JSON.stringify({ text: "" }), {
@@ -30,8 +30,8 @@ describe("typed client", () => {
       form: { audio: new File(["x"], "speech.webm", { type: "audio/webm" }) },
     });
     expect(calls[0]?.body).toBeInstanceOf(FormData);
-    expect(calls[0]?.headers["Content-Type"]).toBeUndefined();
-    expect(calls[0]?.headers["X-Margaya-Window-Id"]).toBeTruthy();
+    expect(calls[0]?.headers.has("Content-Type")).toBe(false);
+    expect(calls[0]?.headers.get("X-Margaya-Window-Id")).toBeTruthy();
   });
 
   it("leaves the type of a file sent as the raw body alone", async () => {
@@ -42,15 +42,17 @@ describe("typed client", () => {
       { init: { body: file } },
     );
     expect(calls[0]?.body).toBe(file);
-    expect(calls[0]?.headers["Content-Type"]).toBeUndefined();
-    expect(calls[0]?.headers["X-Margaya-Window-Id"]).toBeTruthy();
+    expect(calls[0]?.headers.has("Content-Type")).toBe(false);
+    expect(calls[0]?.headers.get("X-Margaya-Window-Id")).toBeTruthy();
   });
 
-  it("still sends JSON bodies as JSON", async () => {
+  it("sends JSON bodies as JSON, with the headers of the request itself", async () => {
     const calls = captureFetch();
-    await client.ai.feedback.$post({
-      json: { workspaceId: "w1", feature: "ask", rating: 1 },
-    });
-    expect(calls[0]?.headers["Content-Type"]).toBe("application/json");
+    await client.ai.feedback.$post(
+      { json: { workspaceId: "w1", feature: "ask", rating: 1 } },
+      { headers: { "Idempotency-Key": "key-1" } },
+    );
+    expect(calls[0]?.headers.get("Idempotency-Key")).toBe("key-1");
+    expect(calls[0]?.headers.get("Content-Type")).toBe("application/json");
   });
 });

@@ -25,6 +25,7 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { itemStockProblems } from "../inventory-stock/item-use";
 import {
   applySupplyToDrafts,
   liveUsesOf,
@@ -85,6 +86,8 @@ import {
 // - On a released or obsolete revision the engineering fields (unit, supply,
 //   tracking) follow release control: off allows, warn asks for an
 //   acknowledgement, enforce refuses. Descriptive fields stay editable.
+// - Unit and tracking stay once stock moved: every stock figure is kept in
+//   the item's unit (inventory-stock/item-use.ts).
 // - Delete refuses an item that tasks or bills of materials still use, and
 //   a released revision (mark it obsolete instead).
 
@@ -1060,6 +1063,7 @@ async function useProblems(
       ...unitChangeProblems(item, await liveUsesOf(tx, item.id), values.unitId),
     );
   }
+  problems.push(...(await itemStockProblems(tx, item, values)));
   if (values.active === false && item.active) {
     problems.push(...(await stillUsedProblems(tx, item)));
   }

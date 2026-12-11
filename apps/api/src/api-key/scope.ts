@@ -49,6 +49,12 @@ export const API_KEY_AREAS = [
   "change_request",
   // The Items app's make methods (BOM and routing versions).
   "item_method",
+  // The Inventory app's stock, bins, documents and counts.
+  "stock",
+  // The Purchasing app's suppliers, orders and requests for quote.
+  "supplier",
+  "purchase_order",
+  "rfq",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 

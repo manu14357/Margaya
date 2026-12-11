@@ -161,18 +161,20 @@ describe("NCR export", () => {
     await s.openIssue("Scratched housing", { severity: "minor" });
 
     const all = await s.csv(s.viewer, "quality_issue");
-    expect(all[0]?.slice(0, 5)).toEqual([
+    expect(all[0]?.slice(0, 7)).toEqual([
       "number",
       "title",
       "task",
       "project",
+      "assignees",
+      "due_date",
       "status",
     ]);
     expect(all).toHaveLength(3);
     // Newest first, like the list.
     expect(all[1]?.[1]).toBe("Scratched housing");
     expect(all[2]?.[0]).toBe(first.number);
-    expect(all[2]?.[4]).toBe("open");
+    expect(all[2]?.[6]).toBe("open");
 
     const major = await s.csv(s.member, "quality_issue", "severity=major");
     expect(major.slice(1).map((row) => row[1])).toEqual([
@@ -235,7 +237,13 @@ describe("gauge export", () => {
     await s.restrictProject();
 
     const rows = await s.csv(s.member, "gauge");
-    expect(rows[0]?.slice(0, 4)).toEqual(["number", "code", "name", "status"]);
+    expect(rows[0]?.slice(0, 5)).toEqual([
+      "number",
+      "code",
+      "name",
+      "location",
+      "status",
+    ]);
     expect(
       rows
         .slice(1)

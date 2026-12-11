@@ -118,6 +118,70 @@ describe("what a shared device may call", () => {
     expect(SHARED_DEVICE_PERMISSIONS.costing).toBeUndefined();
   });
 
+  it("makes the Scan page's stock calls and no other", () => {
+    for (const [method, path] of [
+      ["GET", "/api/inventory/w1/scan"],
+      ["GET", "/api/inventory/w1/scan/bins/b1"],
+      ["GET", "/api/inventory/w1/scan/items/i1"],
+      ["GET", "/api/inventory/w1/counts"],
+      ["GET", "/api/inventory/w1/counts/c1"],
+      ["GET", "/api/inventory/w1/counts/c1/lines"],
+      ["POST", "/api/inventory/w1/counts/c1/entries"],
+      ["POST", "/api/inventory/w1/moves"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(true);
+      const elsewhere = path.replace("/w1/", "/w2/");
+      expect(allowed(method, elsewhere), `${method} ${elsewhere}`).toBe(false);
+    }
+    for (const [method, path] of [
+      // Counts: planning, finishing, posting, editing, files.
+      ["POST", "/api/inventory/w1/counts"],
+      ["PATCH", "/api/inventory/w1/counts/c1"],
+      ["DELETE", "/api/inventory/w1/counts/c1"],
+      ["POST", "/api/inventory/w1/counts/c1/start"],
+      ["POST", "/api/inventory/w1/counts/c1/confirm"],
+      ["POST", "/api/inventory/w1/counts/c1/reopen"],
+      ["POST", "/api/inventory/w1/counts/c1/post"],
+      ["POST", "/api/inventory/w1/counts/c1/cancel"],
+      ["PATCH", "/api/inventory/w1/counts/c1/lines/l1"],
+      ["DELETE", "/api/inventory/w1/counts/c1/lines/l1"],
+      ["POST", "/api/inventory/w1/counts/c1/import"],
+      ["GET", "/api/inventory/w1/counts/c1/export"],
+      // Documents, bins, stock lists, planning, kanban and settings.
+      ["POST", "/api/inventory/w1/adjustments"],
+      ["GET", "/api/inventory/w1/documents"],
+      ["POST", "/api/inventory/w1/documents"],
+      ["GET", "/api/inventory/w1/documents/d1"],
+      ["POST", "/api/inventory/w1/documents/d1/post"],
+      ["POST", "/api/inventory/w1/documents/d1/void"],
+      ["GET", "/api/inventory/w1/stock"],
+      ["GET", "/api/inventory/w1/stock/item-options"],
+      ["GET", "/api/inventory/w1/movements"],
+      ["GET", "/api/inventory/w1/locations"],
+      ["POST", "/api/inventory/w1/locations"],
+      ["PATCH", "/api/inventory/w1/locations/b1"],
+      ["PUT", "/api/inventory/w1/planning"],
+      ["POST", "/api/inventory/w1/kanban/k1/scan"],
+      ["GET", "/api/inventory/w1/settings"],
+      ["PUT", "/api/inventory/w1/settings"],
+      ["POST", "/api/inventory/w1/moves/m1"],
+      ["GET", "/api/inventory/w1/moves"],
+      ["PUT", "/api/inventory/w1/moves"],
+      ["POST", "/api/inventory/w1/scan"],
+      ["GET", "/api/inventory/w1/scan/bins/b1/export"],
+      ["GET", "/api/inventory/w1x/counts"],
+      ["GET", "/api/purchasing/w1/orders"],
+      ["GET", "/api/workspace/w1/scan"],
+      ["GET", "/api/workspace/w1/records/inventory_count/export"],
+      ["GET", "/api/workspace/w1/records/inventory_count/c1/history"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+    expect(SHARED_DEVICE_PERMISSIONS.stock).not.toContain("adjust");
+    expect(SHARED_DEVICE_PERMISSIONS.purchasing).toBeUndefined();
+    expect(SHARED_DEVICE_PERMISSIONS.supplier).toBeUndefined();
+  });
+
   it("works with a task's approvals, but leaves reopening and settings alone", () => {
     for (const [method, path] of [
       ["GET", "/api/task-approval/task/t1"],
@@ -278,10 +342,15 @@ describe("what a shared device may call", () => {
       userId: "u1",
       readOnly: false,
       projectIds: ["p1"],
-      permissions: SHARED_DEVICE_PERMISSIONS,
       sharedDevice: { id: "d1", workspaceId: "w1" },
     });
-    expect(sharedDeviceKey("u1", device).projectIds).toBeNull();
+    const whole = sharedDeviceKey("u1", device);
+    expect(whole.projectIds).toBeNull();
+    expect(whole.permissions).toBe(SHARED_DEVICE_PERMISSIONS);
+    // Stock is no project's, so a device limited to projects has none of it.
+    const { stock, ...rest } = SHARED_DEVICE_PERMISSIONS;
+    expect(stock).toEqual(["read", "move", "count"]);
+    expect(key.permissions).toEqual(rest);
     // Routine work only: nothing that deletes, manages or administers.
     expect(SHARED_DEVICE_PERMISSIONS.task).not.toContain("delete");
     expect(SHARED_DEVICE_PERMISSIONS.workspace).toEqual(["read"]);
@@ -385,6 +454,15 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(
       read("/api/maintenance/workspace/w1/orders", undefined, "POST"),
     ).toBe(false);
+  });
+
+  it("has no stock at all: stock belongs to no project", () => {
+    expect(read("/api/inventory/w1/scan")).toBe(false);
+    expect(read("/api/inventory/w1/counts")).toBe(false);
+    expect(read("/api/inventory/w1/moves", undefined, "POST")).toBe(false);
+    expect(read("/api/inventory/w1/counts/c1/entries", undefined, "POST")).toBe(
+      false,
+    );
   });
 
   it("refuses the rest, and every other write", () => {

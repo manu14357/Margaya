@@ -68,6 +68,17 @@ const READ_ONLY = new Set([
   "get_item",
   "get_item_bom",
   "list_item_used_in",
+  // Stock levels (Inventory app).
+  "list_stock",
+  "get_item_stock",
+  "list_stock_movements",
+  "list_stock_locations",
+  "list_stock_documents",
+  "get_stock_document",
+  // Purchase orders (Purchasing app).
+  "list_purchase_orders",
+  "get_purchase_order",
+  "list_purchase_receipts",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage

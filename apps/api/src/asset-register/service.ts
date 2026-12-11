@@ -15,11 +15,17 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   columnTable,
+  inventoryLocationTable,
   projectTable,
   registerItemTable,
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import {
+  assertRegisterDeleteKeepsStock,
+  assertRegisterEditKeepsBin,
+  binUseError,
+} from "../inventory-stock/bin-use";
 import {
   CODE_PATTERN,
   MAX_EXTERNAL_REF,
@@ -276,10 +282,12 @@ async function assertCodeFree(
   if (row) throw new HTTPException(409, { message: CODE_TAKEN });
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  const cause = (error as { cause?: { code?: string }; code?: string }) ?? {};
-  return cause.code === "23505" || cause.cause?.code === "23505";
+function pgCode(error: unknown): string | undefined {
+  const raised = (error as { cause?: { code?: string }; code?: string }) ?? {};
+  return raised.cause?.code ?? raised.code;
 }
+
+const isUniqueViolation = (error: unknown) => pgCode(error) === "23505";
 
 export async function loadItem(id: string): Promise<ItemRow | null> {
   const [row] = await db
@@ -290,11 +298,21 @@ export async function loadItem(id: string): Promise<ItemRow | null> {
   return row ?? null;
 }
 
+/** Stock locations have their own, higher cap (inventory-stock/types.ts). */
 async function itemCount(workspaceId: string) {
   const [row] = await db
     .select({ value: count() })
     .from(registerItemTable)
-    .where(eq(registerItemTable.workspaceId, workspaceId));
+    .leftJoin(
+      inventoryLocationTable,
+      eq(inventoryLocationTable.registerItemId, registerItemTable.id),
+    )
+    .where(
+      and(
+        eq(registerItemTable.workspaceId, workspaceId),
+        isNull(inventoryLocationTable.registerItemId),
+      ),
+    );
   return row?.value ?? 0;
 }
 
@@ -420,6 +438,7 @@ export async function updateItem(
     );
   }
   if (Object.keys(changes).length === 0) return item;
+  await assertRegisterEditKeepsBin(item.id, changes);
   let row: ItemRow | undefined;
   try {
     [row] = await db
@@ -440,11 +459,20 @@ export async function updateItem(
 
 export async function deleteItem(item: ItemRow, userId: string) {
   // Links and report labels go with it (cascade); child items move to the
-  // top level (set null), and linked tasks stay.
-  const [row] = await db
-    .delete(registerItemTable)
-    .where(eq(registerItemTable.id, item.id))
-    .returning({ id: registerItemTable.id });
+  // top level (set null), and linked tasks stay. A stock location with stock
+  // or history is refused.
+  await assertRegisterDeleteKeepsStock(item.id);
+  let row: { id: string } | undefined;
+  try {
+    [row] = await db
+      .delete(registerItemTable)
+      .where(eq(registerItemTable.id, item.id))
+      .returning({ id: registerItemTable.id });
+  } catch (error) {
+    // Stock moved in or out between the check and the delete.
+    if (pgCode(error) === "23503") throw binUseError("history");
+    throw error;
+  }
   if (!row) throw new HTTPException(404, { message: ITEM_NOT_FOUND });
   await publishItemChange(item.workspaceId, item.id, "deleted", userId);
   return { id: row.id };

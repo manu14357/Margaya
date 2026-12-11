@@ -1,11 +1,5 @@
-import { eq } from "drizzle-orm";
-import db from "../database";
-import { workspaceUserTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
-import {
-  builtInRoleStatements,
-  customRoleStatements,
-} from "../utils/require-workspace-permission";
+import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToUser } from "../ws";
 
 // The Items app's realtime hint. Every item event sends ITEMS_CHANGED, with
@@ -31,29 +25,8 @@ export const ITEM_HINT_EVENTS = [
 ] as const;
 
 /** Members of the workspace whose role grants item:read. */
-export async function itemReaderIds(workspaceId: string): Promise<string[]> {
-  const members = await db
-    .select({
-      userId: workspaceUserTable.userId,
-      role: workspaceUserTable.role,
-    })
-    .from(workspaceUserTable)
-    .where(eq(workspaceUserTable.workspaceId, workspaceId));
-  const byRole = new Map<string, boolean>();
-  const readers: string[] = [];
-  for (const member of members) {
-    const role = member.role ?? "";
-    let allowed = byRole.get(role);
-    if (allowed === undefined) {
-      const statements =
-        (await customRoleStatements(workspaceId, role)) ??
-        builtInRoleStatements(role);
-      allowed = Boolean(statements?.item?.includes("read"));
-      byRole.set(role, allowed);
-    }
-    if (allowed) readers.push(member.userId);
-  }
-  return [...new Set(readers)];
+export function itemReaderIds(workspaceId: string): Promise<string[]> {
+  return memberIdsWith(workspaceId, { item: ["read"] });
 }
 
 type ItemEvent = { workspaceId?: string; itemId?: string };

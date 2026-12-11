@@ -184,6 +184,14 @@ async function scene() {
     userId: user,
   };
 
+  const onChange = {
+    workspaceId: s.workspaceId,
+    changeRequestId: "change-1",
+    number: "CR-0001",
+    projectId,
+    taskId: task.id,
+    userId: user,
+  };
   const payloads: Record<string, Record<string, unknown>> = {
     "project.features_updated": {
       projectId,
@@ -500,6 +508,15 @@ async function scene() {
       overdue: true,
       taskId: quality.calibrationTask.id,
     },
+    "change_request.created": onChange,
+    "change_request.stage_changed": {
+      ...onChange,
+      from: "draft",
+      to: "in_review",
+      action: "submit",
+    },
+    "change_request.released": { ...onChange, itemCount: 2 },
+    "change_request.deleted": onChange,
   };
   return { s, webhook, projectId, payloads, task, page, quality };
 }
@@ -845,6 +862,16 @@ describe("every mapped internal event", () => {
         dueAt: "2026-12-01T00:00:00.000Z",
         overdue: true,
       },
+    });
+    expect(results.get("change_request.stage_changed")).toMatchObject({
+      actor: { id: s.mia.id },
+      data: {
+        id: "change-1",
+        number: "CR-0001",
+        projectId,
+        taskId: task.id,
+      },
+      changes: { stage: { old: "draft", new: "in_review" } },
     });
     // Moderation's per-task hints name no comment and are not delivered.
     const hints = (await deliveryRows(webhook.id)).length;

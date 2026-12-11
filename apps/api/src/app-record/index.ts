@@ -2,6 +2,7 @@ import { HTTPException } from "hono/http-exception";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import db from "../database";
 import { publishEvent } from "../events";
+import { STOCK_SETTINGS_CHANGED } from "../inventory/types";
 import {
   apiRouter,
   type BaseVariables,
@@ -351,10 +352,19 @@ const appRecord = apiRouter<Variables>()
     }
     const page = await listRecordHistory({ ...params, limit, cursor: decoded });
     const role = await memberRole(viewer.userId, viewer.workspaceId);
+    const seesStock = await hasWorkspacePermission(c, { stock: ["read"] });
+    const events = await hideRestrictedFiles(params, role, page.events);
     return c.json(
       {
         ...page,
-        events: await hideRestrictedFiles(params, role, page.events),
+        // An item's history also holds its planning numbers per site.
+        events: seesStock
+          ? events
+          : events.map((event) =>
+              event.action === STOCK_SETTINGS_CHANGED
+                ? { ...event, changes: {} }
+                : event,
+            ),
       },
       200,
     );

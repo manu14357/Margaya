@@ -15,6 +15,8 @@ export {
   sendNotificationEmail,
   sendOtpEmail,
   sendPasswordResetEmail,
+  sendSupplierOrderEmail,
+  sendSupplierQuoteRequestEmail,
   sendTrialReminderEmail,
   sendWorkspaceInvitationEmail,
 } from "./send-email";
@@ -53,6 +55,11 @@ export {
   emailLocales,
   resolveEmailLocale,
 } from "./templates/resolve-locale";
+export type { SupplierOrderEmailProps } from "./templates/supplier-order";
+export {
+  type SupplierQuoteRequestEmailProps,
+  supplierQuoteRequestSubject,
+} from "./templates/supplier-quote-request";
 export {
   type SmtpVerifyResult,
   sendTestEmail,

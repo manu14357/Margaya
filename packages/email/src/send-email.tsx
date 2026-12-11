@@ -25,6 +25,12 @@ import OtpEmail from "./templates/otp";
 import PasswordResetEmail, {
   type PasswordResetEmailProps,
 } from "./templates/password-reset";
+import SupplierOrderEmail, {
+  type SupplierOrderEmailProps,
+} from "./templates/supplier-order";
+import SupplierQuoteRequestEmail, {
+  type SupplierQuoteRequestEmailProps,
+} from "./templates/supplier-quote-request";
 import TrialReminderEmail, {
   type TrialReminderEmailProps,
 } from "./templates/trial-reminder";
@@ -173,6 +179,10 @@ async function sendHtmlAndText(
   to: string,
   subject: string,
   element: ReactElement,
+  options: {
+    replyTo?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
 ): Promise<EmailResult> {
   if (!isSmtpConfigured()) {
     return { success: false, reason: "SMTP_NOT_CONFIGURED" };
@@ -187,6 +197,7 @@ async function sendHtmlAndText(
     subject,
     html,
     text,
+    ...options,
   });
   return { success: true };
 }
@@ -232,3 +243,30 @@ export const sendIntakeReporterEmail = (
   data: IntakeReporterEmailProps,
 ): Promise<EmailResult> =>
   sendHtmlAndText(to, subject, IntakeReporterEmail(data));
+
+/**
+ * Asks a supplier for a quote, with their private link. Replies go to the
+ * buyer. Throws on SMTP failure.
+ */
+export const sendSupplierQuoteRequestEmail = (
+  to: string,
+  subject: string,
+  data: SupplierQuoteRequestEmailProps,
+  options: { replyTo?: string } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierQuoteRequestEmail(data), options);
+
+/**
+ * Sends a purchase order to the supplier with its PDF attached. Replies go to
+ * the buyer. Throws on SMTP failure.
+ */
+export const sendSupplierOrderEmail = (
+  to: string,
+  subject: string,
+  data: SupplierOrderEmailProps,
+  options: {
+    replyTo?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierOrderEmail(data), options);

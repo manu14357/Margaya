@@ -2,6 +2,8 @@ import {
   type BuiltInRoleName,
   builtInRoles,
   GUEST_ROLE,
+  isGuestRole,
+  mergeStatements,
 } from "@margaya/permissions";
 import { and, eq } from "drizzle-orm";
 import type { Context, Next } from "hono";
@@ -55,12 +57,30 @@ function parsePermissionStatements(
   return result;
 }
 
+/**
+ * A stored role's statements, or null when no row defines it (the caller
+ * then falls back to the compiled-in role). A member may hold several roles
+ * ("a,b"): they get every action any of them grants, each read from its row
+ * or the compiled-in role; unknown names grant nothing.
+ */
 export async function customRoleStatements(
   workspaceId: string,
   role: string,
 ): Promise<Record<string, readonly string[]> | null> {
-  // The guest role is compiled in; no stored row can widen it.
+  // The guest role is compiled in; no stored row and no second role can
+  // widen it.
   if (role === GUEST_ROLE) return null;
+  if (isGuestRole(role)) return builtInRoleStatements(GUEST_ROLE);
+  if (role.includes(",")) {
+    const sets: Record<string, readonly string[]>[] = [];
+    for (const name of new Set(role.split(",").map((part) => part.trim()))) {
+      const statements =
+        (await customRoleStatements(workspaceId, name)) ??
+        builtInRoleStatements(name);
+      if (statements) sets.push(statements);
+    }
+    return sets.length > 0 ? mergeStatements(...sets) : null;
+  }
   const [row] = await db
     .select({ permission: schema.workspaceRoleTable.permission })
     .from(schema.workspaceRoleTable)

@@ -16,7 +16,7 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { enabledWorkspaceApps } from "../workspace-app/gate";
-import { MAX_SCAN_CODE, resolveScanCode } from "./resolve";
+import { allowedOrigins, MAX_SCAN_CODE, resolveScanCode } from "./resolve";
 
 // Scan lookup (tag "Scan"): resolves a scanned code to what it opens. The
 // web app's one scan router calls it; floor screens use the same route.
@@ -68,22 +68,6 @@ const scanRoute = createRoute({
     404: errorResponse("Nothing in the workspace matches the code"),
   },
 });
-
-function allowedOrigins(origin: string | undefined): string[] {
-  const origins = new Set<string>();
-  for (const value of [
-    process.env.MARGAYA_CLIENT_URL || "http://localhost:5173",
-    origin,
-  ]) {
-    if (!value) continue;
-    try {
-      origins.add(new URL(value).origin);
-    } catch {
-      // Not a URL: ignored.
-    }
-  }
-  return [...origins];
-}
 
 const scan = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
   scanRoute,

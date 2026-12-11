@@ -147,6 +147,28 @@ export const AUDIT_ACTIONS = [
   "change_request.stage_changed",
   "change_request.released",
   "change_request.deleted",
+  // Purchase orders: ids, numbers and statuses, never prices or totals.
+  "purchase_order.status_changed",
+  "purchase_order.sent",
+  "purchase_order.deleted",
+  // Stock counts: ids, numbers and how many lines, never quantities.
+  "inventory.count_posted",
+  "inventory.count_cancelled",
+  // Stock documents: ids, numbers and kinds, never quantities; and the
+  // names of changed stock settings.
+  "inventory.document_posted",
+  "inventory.transfer_shipped",
+  "inventory.document_voided",
+  "inventory.document_corrected",
+  "inventory.settings_changed",
+  // Suppliers and purchasing settings: numbers, statuses and field names.
+  "supplier.created",
+  "supplier.status_changed",
+  "supplier.approval_removed",
+  "supplier.deleted",
+  "supplier.imported",
+  "purchasing.settings_changed",
+  "workspace.company_profile_changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

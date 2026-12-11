@@ -10821,3 +10821,1646 @@ export const recordCommentTable = pgTable(
   ],
 );
 // ---- wave2-H: end ----
+
+// ---- phase3: start ----
+// The Inventory and Purchasing apps, the guard rules both read, and the
+// platform share links. Quantities are numeric(18, 6) in the item's own unit
+// and handled as decimal strings (@margaya/apps precision). Prices are
+// numeric(18, 6) and totals numeric(18, 4) in major units of one currency per
+// document. References that must not vanish under history use "no action":
+// deleting the target alone is refused (23503), while purging a workspace,
+// which removes both sides in one statement, still works.
+const p3Id = () =>
+  text("id")
+    .$defaultFn(() => createId())
+    .primaryKey();
+const p3Workspace = () =>
+  text("workspace_id")
+    .notNull()
+    .references(() => workspaceTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+const p3User = (name: string) =>
+  text(name).references(() => userTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+const p3Task = (name: string) =>
+  text(name).references(() => taskTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+const p3Project = (name: string) =>
+  text(name).references(() => projectTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+/** A stored bin: history keeps it, so its register item can't be deleted. */
+const p3Bin = (name: string) =>
+  text(name).references(() => registerItemTable.id, { onUpdate: "cascade" });
+/** A bin named by a setting: cleared when the bin is deleted. */
+const p3OptionalBin = (name: string) =>
+  text(name).references(() => registerItemTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+const p3Item = (name = "item_id") =>
+  text(name).references(() => itemTable.id, { onUpdate: "cascade" });
+const p3Unit = (name: string) =>
+  text(name).references(() => unitTable.id, { onUpdate: "cascade" });
+const p3Site = (name = "site_id") =>
+  text(name).references(() => siteTable.id, { onUpdate: "cascade" });
+const p3Time = (name: string) =>
+  timestamp(name, { mode: "date", withTimezone: true });
+const p3CreatedAt = () => p3Time("created_at").defaultNow().notNull();
+const p3UpdatedAt = () =>
+  p3Time("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull();
+const p3Quantity = (name: string) => numeric(name, { precision: 18, scale: 6 });
+const p3Price = (name: string) => numeric(name, { precision: 18, scale: 6 });
+const p3Amount = (name: string) => numeric(name, { precision: 18, scale: 4 });
+const p3Factor = (name: string) => numeric(name, { precision: 24, scale: 12 });
+const p3Percent = (name: string) => numeric(name, { precision: 7, scale: 3 });
+
+export const NEGATIVE_STOCK_MODES = ["allow", "warn", "block"] as const;
+export type NegativeStockMode = (typeof NEGATIVE_STOCK_MODES)[number];
+export const WITHIN_TOLERANCE_MODES = ["warn", "silent"] as const;
+export type WithinToleranceMode = (typeof WITHIN_TOLERANCE_MODES)[number];
+
+export const inventorySettingsTable = pgTable(
+  "inventory_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    defaultNegativeStock: text("default_negative_stock")
+      .$type<NegativeStockMode>()
+      .notNull()
+      .default("block"),
+    // Shipping more than the source line asks for: 0 blocks any; above the
+    // tolerance is always blocked.
+    overShipmentTolerancePct: p3Percent("over_shipment_tolerance_pct")
+      .notNull()
+      .default("0"),
+    overShipmentWithinTolerance: text("over_shipment_within_tolerance")
+      .$type<WithinToleranceMode>()
+      .notNull()
+      .default("warn"),
+    // Where the task an approval policy needs is created (adjustments and
+    // count posts); asked for only once such a policy exists.
+    approvalProjectId: p3Project("approval_project_id"),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("inventory_settings_approvalProjectId_idx").on(
+      table.approvalProjectId,
+    ),
+    index("inventory_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "inventory_settings_negative_check",
+      sql`${table.defaultNegativeStock} in ('allow', 'warn', 'block')`,
+    ),
+    check(
+      "inventory_settings_tolerance_check",
+      sql`${table.overShipmentTolerancePct} >= 0 and ${table.overShipmentTolerancePct} <= 100 and ${table.overShipmentWithinTolerance} in ('warn', 'silent')`,
+    ),
+  ],
+);
+
+// What a site adds for stock. A site is the platform `site` row.
+export const inventorySiteSettingsTable = pgTable(
+  "inventory_site_settings",
+  {
+    siteId: text("site_id")
+      .primaryKey()
+      .references(() => siteTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    // Null: the workspace default. Read for every bin of the site.
+    negativeStock: text("negative_stock").$type<NegativeStockMode>(),
+    defaultReceivingBinId: p3OptionalBin("default_receiving_bin_id"),
+    // Receipt lines waiting for inspection go here (a non-nettable bin).
+    inspectionBinId: p3OptionalBin("inspection_bin_id"),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("inventory_site_settings_workspace_idx").on(table.workspaceId),
+    index("inventory_site_settings_receiving_idx").on(
+      table.defaultReceivingBinId,
+    ),
+    index("inventory_site_settings_inspection_idx").on(table.inspectionBinId),
+    index("inventory_site_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "inventory_site_settings_negative_check",
+      sql`${table.negativeStock} is null or ${table.negativeStock} in ('allow', 'warn', 'block')`,
+    ),
+  ],
+);
+
+// A bin is a register item of kind location with a row here. The register
+// keeps the tree, codes and labels; this keeps what stock needs.
+export const inventoryLocationTable = pgTable(
+  "inventory_location",
+  {
+    registerItemId: text("register_item_id")
+      .primaryKey()
+      .references(() => registerItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    siteId: p3Site().notNull(),
+    // False: stock here is on hand but not available (quarantine,
+    // inspection, scrap cages).
+    nettable: boolean("nettable").notNull().default(true),
+    // Free tags a storage rule can ask for: "cold", "hazmat", "rack".
+    storageTypes: text("storage_types").array().notNull().default([]),
+    // Stock staged at a work center.
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    active: boolean("active").notNull().default(true),
+    lastCountedAt: p3Time("last_counted_at"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("inventory_location_workspace_site_idx").on(
+      table.workspaceId,
+      table.siteId,
+    ),
+    index("inventory_location_siteId_idx").on(table.siteId),
+    index("inventory_location_workCenterId_idx").on(table.workCenterId),
+  ],
+);
+
+// Planning per item and site: minimum, maximum and where to ask for more.
+export const inventoryItemSettingsTable = pgTable(
+  "inventory_item_settings",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => siteTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    defaultBinId: p3OptionalBin("default_bin_id"),
+    minQuantity: p3Quantity("min_quantity"),
+    maxQuantity: p3Quantity("max_quantity"),
+    reorderQuantity: p3Quantity("reorder_quantity"),
+    leadTimeDays: integer("lead_time_days"),
+    // Where a "below minimum" task goes; null creates none.
+    reorderProjectId: p3Project("reorder_project_id"),
+    // The open reorder task, so one shortage never opens two.
+    reorderTaskId: p3Task("reorder_task_id"),
+    belowMinimumSince: p3Time("below_minimum_since"),
+    inspectOnReceipt: boolean("inspect_on_receipt").notNull().default(false),
+    inspectionChecklistId: text("inspection_checklist_id").references(
+      () => inspectionChecklistTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    primaryKey({
+      name: "inventory_item_settings_pk",
+      columns: [table.itemId, table.siteId],
+    }),
+    index("inventory_item_settings_workspace_site_idx").on(
+      table.workspaceId,
+      table.siteId,
+    ),
+    index("inventory_item_settings_siteId_idx").on(table.siteId),
+    // The "Below minimum" view of the stock list.
+    index("inventory_item_settings_below_idx")
+      .on(table.workspaceId, table.itemId)
+      .where(sql`${table.belowMinimumSince} is not null`),
+    index("inventory_item_settings_defaultBinId_idx").on(table.defaultBinId),
+    index("inventory_item_settings_reorderProjectId_idx").on(
+      table.reorderProjectId,
+    ),
+    index("inventory_item_settings_reorderTaskId_idx").on(table.reorderTaskId),
+    index("inventory_item_settings_checklist_idx").on(
+      table.inspectionChecklistId,
+    ),
+    index("inventory_item_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "inventory_item_settings_quantities_check",
+      sql`(${table.minQuantity} is null or ${table.minQuantity} >= 0) and (${table.maxQuantity} is null or ${table.maxQuantity} >= 0) and (${table.reorderQuantity} is null or ${table.reorderQuantity} > 0) and (${table.minQuantity} is null or ${table.maxQuantity} is null or ${table.maxQuantity} >= ${table.minQuantity})`,
+    ),
+  ],
+);
+
+export const INVENTORY_REASON_KINDS = ["adjust", "scrap"] as const;
+export type InventoryReasonKind = (typeof INVENTORY_REASON_KINDS)[number];
+
+export const inventoryReasonTable = pgTable(
+  "inventory_reason",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<InventoryReasonKind>().notNull(),
+    name: text("name").notNull(),
+    active: boolean("active").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_reason_workspace_name_unique").on(
+      table.workspaceId,
+      table.kind,
+      sql`lower(${table.name})`,
+    ),
+    check(
+      "inventory_reason_kind_check",
+      sql`${table.kind} in ('adjust', 'scrap')`,
+    ),
+  ],
+);
+
+export const INVENTORY_DOCUMENT_KINDS = [
+  "receipt",
+  "shipment",
+  "transfer",
+  "adjustment",
+] as const;
+export type InventoryDocumentKind = (typeof INVENTORY_DOCUMENT_KINDS)[number];
+export const INVENTORY_DOCUMENT_STATUSES = [
+  "draft",
+  // Waiting for an approval policy (adjustments only).
+  "in_approval",
+  // A transfer that left its first site, or a move inside one site that is
+  // part done.
+  "in_transit",
+  "posted",
+  "voided",
+] as const;
+export type InventoryDocumentStatus =
+  (typeof INVENTORY_DOCUMENT_STATUSES)[number];
+export const INVENTORY_SOURCE_TYPES = ["purchase_order"] as const;
+export type InventorySourceType = (typeof INVENTORY_SOURCE_TYPES)[number];
+
+// The one stock-document model. Purchasing receipts are rows here with a
+// source; no other app keeps its own receipt or shipment.
+export const inventoryDocumentTable = pgTable(
+  "inventory_document",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    kind: text("kind").$type<InventoryDocumentKind>().notNull(),
+    status: text("status")
+      .$type<InventoryDocumentStatus>()
+      .notNull()
+      .default("draft"),
+    siteId: p3Site(),
+    // A transfer to another site goes through in_transit.
+    toSiteId: p3Site("to_site_id"),
+    sourceType: text("source_type").$type<InventorySourceType>(),
+    sourceId: text("source_id"),
+    // Why it exists: "customer", "supplier_return", "sample",
+    // "opening_stock", "kanban"...
+    purpose: text("purpose"),
+    reference: text("reference"),
+    partnerName: text("partner_name"),
+    carrier: text("carrier"),
+    trackingNumber: text("tracking_number"),
+    notes: text("notes"),
+    // The task an approval runs on, or the task the document answers.
+    taskId: p3Task("task_id"),
+    // The approval request of the last submit: only its decision lets an
+    // adjustment post; requests opened elsewhere on the task never do.
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // SHA-256 of an imported file; the same file is refused twice.
+    importHash: text("import_hash"),
+    // Whether posting wrote the stock ledger. A purchase receipt while the
+    // Inventory app is off moves only the order's counters.
+    stockPosted: boolean("stock_posted").notNull().default(false),
+    // The day the movement counts for, chosen when posting.
+    postingDate: date("posting_date", { mode: "string" }),
+    shippedBy: p3User("shipped_by"),
+    shippedAt: p3Time("shipped_at"),
+    postedBy: p3User("posted_by"),
+    postedAt: p3Time("posted_at"),
+    voidedBy: p3User("voided_by"),
+    voidedAt: p3Time("voided_at"),
+    voidReason: text("void_reason"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    // Each kind counts on its own, and two kinds may share a prefix.
+    uniqueIndex("inventory_document_workspace_number_unique").on(
+      table.workspaceId,
+      table.kind,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("inventory_document_import_unique")
+      .on(table.workspaceId, table.importHash)
+      .where(
+        sql`${table.importHash} is not null and ${table.status} <> 'voided'`,
+      ),
+    index("inventory_document_workspace_kind_created_idx").on(
+      table.workspaceId,
+      table.kind,
+      table.createdAt,
+    ),
+    index("inventory_document_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("inventory_document_source_idx").on(
+      table.workspaceId,
+      table.sourceType,
+      table.sourceId,
+    ),
+    index("inventory_document_siteId_idx").on(table.siteId),
+    index("inventory_document_toSiteId_idx").on(table.toSiteId),
+    index("inventory_document_taskId_idx").on(table.taskId),
+    index("inventory_document_approvalRequestId_idx").on(
+      table.approvalRequestId,
+    ),
+    index("inventory_document_createdBy_idx").on(table.createdBy),
+    index("inventory_document_postedBy_idx").on(table.postedBy),
+    index("inventory_document_shippedBy_idx").on(table.shippedBy),
+    index("inventory_document_voidedBy_idx").on(table.voidedBy),
+    check(
+      "inventory_document_kind_check",
+      sql`${table.kind} in ('receipt', 'shipment', 'transfer', 'adjustment')`,
+    ),
+    check(
+      "inventory_document_status_check",
+      sql`${table.status} in ('draft', 'in_approval', 'in_transit', 'posted', 'voided')`,
+    ),
+    check(
+      "inventory_document_source_check",
+      sql`(${table.sourceType} is null) = (${table.sourceId} is null)`,
+    ),
+  ],
+);
+
+export const INVENTORY_LINE_INSPECTIONS = [
+  "pending",
+  "passed",
+  "failed",
+] as const;
+export type InventoryLineInspection =
+  (typeof INVENTORY_LINE_INSPECTIONS)[number];
+
+export const inventoryDocumentLineTable = pgTable(
+  "inventory_document_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => inventoryDocumentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Null only on a receipt line for a service or a typed-in order line.
+    itemId: p3Item(),
+    description: text("description"),
+    // In the item's own unit, always positive; an adjustment says which way
+    // in `direction`.
+    quantity: p3Quantity("quantity").notNull(),
+    // What counts after a correction; null: never corrected, 0: taken back.
+    correctedQuantity: p3Quantity("corrected_quantity"),
+    direction: text("direction").$type<"in" | "out">(),
+    // What the person typed, when it was in another unit.
+    enteredQuantity: p3Quantity("entered_quantity"),
+    enteredUnitId: p3Unit("entered_unit_id"),
+    conversionFactor: p3Factor("conversion_factor").notNull().default("1"),
+    fromBinId: p3Bin("from_bin_id"),
+    toBinId: p3Bin("to_bin_id"),
+    sourceLineId: text("source_line_id"),
+    reasonId: text("reason_id").references(() => inventoryReasonTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    note: text("note"),
+    inspection: text("inspection").$type<InventoryLineInspection>(),
+    inspectionRunId: text("inspection_run_id").references(
+      () => inspectionRunTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    qualityIssueId: text("quality_issue_id").references(
+      () => qualityIssueTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("inventory_document_line_document_idx").on(
+      table.documentId,
+      table.position,
+    ),
+    index("inventory_document_line_workspaceId_idx").on(table.workspaceId),
+    index("inventory_document_line_itemId_idx").on(table.itemId),
+    index("inventory_document_line_fromBinId_idx").on(table.fromBinId),
+    index("inventory_document_line_toBinId_idx").on(table.toBinId),
+    index("inventory_document_line_sourceLineId_idx").on(table.sourceLineId),
+    index("inventory_document_line_reasonId_idx").on(table.reasonId),
+    index("inventory_document_line_unit_idx").on(table.enteredUnitId),
+    index("inventory_document_line_run_idx").on(table.inspectionRunId),
+    index("inventory_document_line_issue_idx").on(table.qualityIssueId),
+    check(
+      "inventory_document_line_quantity_check",
+      sql`${table.quantity} > 0 and ${table.conversionFactor} > 0`,
+    ),
+    check(
+      "inventory_document_line_corrected_check",
+      sql`${table.correctedQuantity} is null or ${table.correctedQuantity} >= 0`,
+    ),
+    check(
+      "inventory_document_line_direction_check",
+      sql`${table.direction} is null or ${table.direction} in ('in', 'out')`,
+    ),
+    check(
+      "inventory_document_line_inspection_check",
+      sql`${table.inspection} is null or ${table.inspection} in ('pending', 'passed', 'failed')`,
+    ),
+  ],
+);
+
+export const INVENTORY_ENTRY_TYPES = [
+  "receipt",
+  "shipment",
+  "move_out",
+  "move_in",
+  "adjust_in",
+  "adjust_out",
+  "count_in",
+  "count_out",
+  "scrap",
+] as const;
+export type InventoryEntryType = (typeof INVENTORY_ENTRY_TYPES)[number];
+
+// Insert only: on hand is the sum of these rows. A correction or void is a
+// new, opposite row that names the one it reverses.
+export const inventoryLedgerTable = pgTable(
+  "inventory_ledger",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    entryNumber: bigint("entry_number", {
+      mode: "number",
+    }).generatedAlwaysAsIdentity(),
+    postingDate: date("posting_date", { mode: "string" }).notNull(),
+    itemId: p3Item().notNull(),
+    siteId: p3Site().notNull(),
+    // Null: at the site, in no bin.
+    binId: p3Bin("bin_id"),
+    // Signed, in the item's own unit.
+    quantity: p3Quantity("quantity").notNull(),
+    entryType: text("entry_type").$type<InventoryEntryType>().notNull(),
+    documentId: text("document_id").references(
+      () => inventoryDocumentTable.id,
+      { onUpdate: "cascade" },
+    ),
+    documentLineId: text("document_line_id"),
+    countId: text("count_id"),
+    reasonId: text("reason_id").references(() => inventoryReasonTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    reversesId: text("reverses_id"),
+    comment: text("comment"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    // Newest first, with entry_number settling rows of one posting.
+    index("inventory_ledger_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.entryNumber,
+    ),
+    index("inventory_ledger_item_created_idx").on(
+      table.itemId,
+      table.createdAt,
+      table.entryNumber,
+    ),
+    // The movement list limited to a range of posting dates.
+    index("inventory_ledger_workspace_posting_idx").on(
+      table.workspaceId,
+      table.postingDate,
+    ),
+    // The movement list of one site or bin, newest first.
+    index("inventory_ledger_site_created_idx").on(
+      table.siteId,
+      table.createdAt,
+      table.entryNumber,
+    ),
+    index("inventory_ledger_bin_created_idx").on(
+      table.binId,
+      table.createdAt,
+      table.entryNumber,
+    ),
+    index("inventory_ledger_documentId_idx").on(table.documentId),
+    index("inventory_ledger_countId_idx").on(table.countId),
+    index("inventory_ledger_reasonId_idx").on(table.reasonId),
+    index("inventory_ledger_createdBy_idx").on(table.createdBy),
+    // A row is reversed at most once.
+    uniqueIndex("inventory_ledger_reverses_unique").on(table.reversesId),
+    foreignKey({
+      name: "inventory_ledger_reverses_id_fk",
+      columns: [table.reversesId],
+      foreignColumns: [table.id],
+    }),
+    check("inventory_ledger_quantity_check", sql`${table.quantity} <> 0`),
+    check(
+      "inventory_ledger_entry_type_check",
+      sql`${table.entryType} in ('receipt', 'shipment', 'move_out', 'move_in', 'adjust_in', 'adjust_out', 'count_in', 'count_out', 'scrap')`,
+    ),
+  ],
+);
+
+// The ledger summed per item and bin, kept in the same transaction as every
+// ledger row and rebuilt nightly as a check.
+export const inventoryBalanceTable = pgTable(
+  "inventory_balance",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    itemId: p3Item().notNull(),
+    siteId: p3Site().notNull(),
+    binId: p3Bin("bin_id"),
+    // `bin_id`, or "" for stock in no bin: the upsert needs a plain key.
+    binKey: text("bin_key").notNull().default(""),
+    onHand: p3Quantity("on_hand").notNull().default("0"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_balance_item_site_bin_unique").on(
+      table.itemId,
+      table.siteId,
+      table.binKey,
+    ),
+    index("inventory_balance_workspace_site_item_idx").on(
+      table.workspaceId,
+      table.siteId,
+      table.itemId,
+    ),
+    index("inventory_balance_siteId_idx").on(table.siteId),
+    index("inventory_balance_binId_idx").on(table.binId),
+    // The "Negative" view of the stock list: few rows in a big table.
+    index("inventory_balance_negative_idx")
+      .on(table.workspaceId, table.itemId)
+      .where(sql`${table.onHand} < 0`),
+    check(
+      "inventory_balance_bin_key_check",
+      sql`${table.binKey} = coalesce(${table.binId}, '')`,
+    ),
+  ],
+);
+
+export const INVENTORY_COUNT_STATUSES = [
+  "draft",
+  // Frozen: people enter results against the snapshot.
+  "counting",
+  // Results confirmed; only posting or reopening is left.
+  "confirmed",
+  "in_approval",
+  "posted",
+  "cancelled",
+] as const;
+export type InventoryCountStatus = (typeof INVENTORY_COUNT_STATUSES)[number];
+export type InventoryCountScope = {
+  /** Bins with everything below them; empty: the whole site. */
+  binIds: string[];
+  itemIds: string[];
+  categoryIds: string[];
+  /** Also list known bins holding nothing. */
+  includeZero: boolean;
+};
+
+export const inventoryCountTable = pgTable(
+  "inventory_count",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    name: text("name"),
+    siteId: p3Site().notNull(),
+    scope: jsonb("scope").$type<InventoryCountScope>().notNull(),
+    // Counters don't see the expected quantity.
+    blind: boolean("blind").notNull().default(true),
+    status: text("status")
+      .$type<InventoryCountStatus>()
+      .notNull()
+      .default("draft"),
+    snapshotAt: p3Time("snapshot_at"),
+    taskId: p3Task("task_id"),
+    // The approval asked for these results; reopening the count clears it.
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    notes: text("notes"),
+    confirmedBy: p3User("confirmed_by"),
+    confirmedAt: p3Time("confirmed_at"),
+    postedBy: p3User("posted_by"),
+    postedAt: p3Time("posted_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_count_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("inventory_count_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("inventory_count_siteId_idx").on(table.siteId),
+    index("inventory_count_taskId_idx").on(table.taskId),
+    index("inventory_count_approvalRequestId_idx").on(table.approvalRequestId),
+    index("inventory_count_confirmedBy_idx").on(table.confirmedBy),
+    index("inventory_count_postedBy_idx").on(table.postedBy),
+    index("inventory_count_createdBy_idx").on(table.createdBy),
+    check(
+      "inventory_count_status_check",
+      sql`${table.status} in ('draft', 'counting', 'confirmed', 'in_approval', 'posted', 'cancelled')`,
+    ),
+  ],
+);
+
+export const inventoryCountLineTable = pgTable(
+  "inventory_count_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    countId: text("count_id")
+      .notNull()
+      .references(() => inventoryCountTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: p3Item().notNull(),
+    binId: p3Bin("bin_id"),
+    binKey: text("bin_key").notNull().default(""),
+    // On hand when the count was frozen.
+    systemQuantity: p3Quantity("system_quantity").notNull().default("0"),
+    // Null is "not counted yet", never zero.
+    countedQuantity: p3Quantity("counted_quantity"),
+    // On hand in the books at the moment it was counted: the frozen figure
+    // plus what moved between the freeze and the count. The difference a
+    // count posts is counted minus this, so a movement before the count is
+    // never booked twice and one after it is never undone.
+    expectedQuantity: p3Quantity("expected_quantity"),
+    // Added by a counter: the snapshot did not expect it here.
+    found: boolean("found").notNull().default(false),
+    note: text("note"),
+    countedBy: p3User("counted_by"),
+    countedAt: p3Time("counted_at"),
+    ledgerEntryId: text("ledger_entry_id"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_count_line_unique").on(
+      table.countId,
+      table.itemId,
+      table.binKey,
+    ),
+    index("inventory_count_line_workspaceId_idx").on(table.workspaceId),
+    index("inventory_count_line_itemId_idx").on(table.itemId),
+    index("inventory_count_line_binId_idx").on(table.binId),
+    index("inventory_count_line_countedBy_idx").on(table.countedBy),
+    check(
+      "inventory_count_line_quantity_check",
+      sql`${table.countedQuantity} is null or ${table.countedQuantity} >= 0`,
+    ),
+    check(
+      "inventory_count_line_bin_key_check",
+      sql`${table.binKey} = coalesce(${table.binId}, '')`,
+    ),
+  ],
+);
+
+export const KANBAN_ACTIONS = ["task", "transfer", "purchase"] as const;
+export type KanbanAction = (typeof KANBAN_ACTIONS)[number];
+
+// One printed card, one action: scanning it asks for the same refill.
+export const inventoryKanbanTable = pgTable(
+  "inventory_kanban",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    siteId: p3Site().notNull(),
+    binId: p3OptionalBin("bin_id"),
+    fromBinId: p3OptionalBin("from_bin_id"),
+    quantity: p3Quantity("quantity").notNull(),
+    // Below this much at the bin, the card asks for its refill by itself;
+    // null waits for a scan.
+    levelQuantity: p3Quantity("level_quantity"),
+    action: text("action").$type<KanbanAction>().notNull().default("task"),
+    projectId: p3Project("project_id"),
+    active: boolean("active").notNull().default(true),
+    // The refill still under way; a second scan answers with it.
+    openTaskId: p3Task("open_task_id"),
+    openDocumentId: text("open_document_id").references(
+      () => inventoryDocumentTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    lastScannedAt: p3Time("last_scanned_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_kanban_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("inventory_kanban_itemId_idx").on(table.itemId),
+    index("inventory_kanban_siteId_idx").on(table.siteId),
+    index("inventory_kanban_binId_idx").on(table.binId),
+    index("inventory_kanban_fromBinId_idx").on(table.fromBinId),
+    index("inventory_kanban_projectId_idx").on(table.projectId),
+    index("inventory_kanban_openTaskId_idx").on(table.openTaskId),
+    index("inventory_kanban_openDocumentId_idx").on(table.openDocumentId),
+    index("inventory_kanban_createdBy_idx").on(table.createdBy),
+    check("inventory_kanban_quantity_check", sql`${table.quantity} > 0`),
+    check(
+      "inventory_kanban_level_check",
+      sql`${table.levelQuantity} is null or ${table.levelQuantity} >= 0`,
+    ),
+    check(
+      "inventory_kanban_action_check",
+      sql`${table.action} in ('task', 'transfer', 'purchase')`,
+    ),
+  ],
+);
+
+// Rules people write themselves, checked by the guard-rule engine before a
+// posting. Storage rules are the first kind: an item (or a category) may
+// only be put in bins that carry one of the storage types.
+export const GUARD_RULE_KINDS = ["storage"] as const;
+export type GuardRuleKind = (typeof GUARD_RULE_KINDS)[number];
+
+export const guardRuleTable = pgTable(
+  "guard_rule",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<GuardRuleKind>().notNull(),
+    name: text("name").notNull(),
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    categoryId: text("category_id").references(() => itemCategoryTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    storageTypes: text("storage_types").array().notNull().default([]),
+    severity: text("severity").$type<"warn" | "block">().notNull(),
+    active: boolean("active").notNull().default(true),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("guard_rule_workspace_kind_idx").on(table.workspaceId, table.kind),
+    index("guard_rule_itemId_idx").on(table.itemId),
+    index("guard_rule_categoryId_idx").on(table.categoryId),
+    index("guard_rule_createdBy_idx").on(table.createdBy),
+    check("guard_rule_kind_check", sql`${table.kind} in ('storage')`),
+    check(
+      "guard_rule_severity_check",
+      sql`${table.severity} in ('warn', 'block')`,
+    ),
+    check(
+      "guard_rule_target_check",
+      sql`num_nonnulls(${table.itemId}, ${table.categoryId}) = 1`,
+    ),
+  ],
+);
+
+// How the company signs its documents (purchase orders, packing slips).
+export const workspaceCompanyProfileTable = pgTable(
+  "workspace_company_profile",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    legalName: text("legal_name"),
+    addressLine1: text("address_line1"),
+    addressLine2: text("address_line2"),
+    city: text("city"),
+    region: text("region"),
+    postalCode: text("postal_code"),
+    country: text("country"),
+    phone: text("phone"),
+    email: text("email"),
+    website: text("website"),
+    taxId: text("tax_id"),
+    // ISO 4217; the currency new documents start with.
+    currency: text("currency").notNull().default("USD"),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("workspace_company_profile_updatedBy_idx").on(table.updatedBy),
+  ],
+);
+
+export const SHARE_LINK_KINDS = ["supplier_quote", "po_ack"] as const;
+export type ShareLinkKind = (typeof SHARE_LINK_KINDS)[number];
+
+// One link for someone outside the workspace. Only the token's hash is kept;
+// the token is shown once, in the link itself.
+export const shareLinkTable = pgTable(
+  "share_link",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<ShareLinkKind>().notNull(),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    recipientName: text("recipient_name"),
+    recipientEmail: text("recipient_email"),
+    expiresAt: p3Time("expires_at").notNull(),
+    revokedAt: p3Time("revoked_at"),
+    revokedBy: p3User("revoked_by"),
+    firstOpenedAt: p3Time("first_opened_at"),
+    lastOpenedAt: p3Time("last_opened_at"),
+    openCount: integer("open_count").notNull().default(0),
+    // Set when the outsider finished (submitted, declined, acknowledged).
+    answeredAt: p3Time("answered_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("share_link_token_hash_unique").on(table.tokenHash),
+    index("share_link_record_idx").on(
+      table.workspaceId,
+      table.recordType,
+      table.recordId,
+    ),
+    index("share_link_revokedBy_idx").on(table.revokedBy),
+    index("share_link_createdBy_idx").on(table.createdBy),
+    check(
+      "share_link_kind_check",
+      sql`${table.kind} in ('supplier_quote', 'po_ack')`,
+    ),
+  ],
+);
+
+export const purchasingSettingsTable = pgTable(
+  "purchasing_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    overReceiptTolerancePct: p3Percent("over_receipt_tolerance_pct")
+      .notNull()
+      .default("0"),
+    overReceiptWithinTolerance: text("over_receipt_within_tolerance")
+      .$type<WithinToleranceMode>()
+      .notNull()
+      .default("warn"),
+    requirePromisedDate: boolean("require_promised_date")
+      .notNull()
+      .default(false),
+    requireSupplierContact: boolean("require_supplier_contact")
+      .notNull()
+      .default(false),
+    // Refuse releasing to a supplier nobody approved.
+    requireApprovedSupplier: boolean("require_approved_supplier")
+      .notNull()
+      .default(false),
+    supplierStages: text("supplier_stages").array().notNull().default([]),
+    // Where purchase requests and approval tasks are created.
+    requestProjectId: p3Project("request_project_id"),
+    approvalProjectId: p3Project("approval_project_id"),
+    defaultTerms: text("default_terms"),
+    shareLinkDays: integer("share_link_days").notNull().default(30),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("purchasing_settings_requestProjectId_idx").on(
+      table.requestProjectId,
+    ),
+    index("purchasing_settings_approvalProjectId_idx").on(
+      table.approvalProjectId,
+    ),
+    index("purchasing_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "purchasing_settings_tolerance_check",
+      sql`${table.overReceiptTolerancePct} >= 0 and ${table.overReceiptTolerancePct} <= 100 and ${table.overReceiptWithinTolerance} in ('warn', 'silent')`,
+    ),
+    check(
+      "purchasing_settings_link_days_check",
+      sql`${table.shareLinkDays} between 1 and 365`,
+    ),
+  ],
+);
+
+export const SUPPLIER_STATUSES = [
+  "pending",
+  "active",
+  "inactive",
+  "rejected",
+] as const;
+export type SupplierStatus = (typeof SUPPLIER_STATUSES)[number];
+
+export const supplierTable = pgTable(
+  "supplier",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    name: text("name").notNull(),
+    status: text("status").$type<SupplierStatus>().notNull().default("active"),
+    stage: text("stage"),
+    currency: text("currency").notNull(),
+    website: text("website"),
+    phone: text("phone"),
+    email: text("email"),
+    paymentTerms: text("payment_terms"),
+    leadTimeDays: integer("lead_time_days"),
+    // Our account number at the supplier, printed on orders.
+    accountNumber: text("account_number"),
+    taxId: text("tax_id"),
+    notes: text("notes"),
+    approvalTaskId: p3Task("approval_task_id"),
+    // The request that submit opened; only its decision counts.
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    approvedBy: p3User("approved_by"),
+    approvedAt: p3Time("approved_at"),
+    externalRef: text("external_ref"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("supplier_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("supplier_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("supplier_approvalTaskId_idx").on(table.approvalTaskId),
+    index("supplier_approvalRequestId_idx").on(table.approvalRequestId),
+    index("supplier_approvedBy_idx").on(table.approvedBy),
+    index("supplier_createdBy_idx").on(table.createdBy),
+    index("supplier_updatedBy_idx").on(table.updatedBy),
+    check(
+      "supplier_status_check",
+      sql`${table.status} in ('pending', 'active', 'inactive', 'rejected')`,
+    ),
+  ],
+);
+
+const p3OwnSupplier = () =>
+  text("supplier_id")
+    .notNull()
+    .references(() => supplierTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+
+export const supplierContactTable = pgTable(
+  "supplier_contact",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    supplierId: p3OwnSupplier(),
+    name: text("name").notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    role: text("role"),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("supplier_contact_workspaceId_idx").on(table.workspaceId),
+    index("supplier_contact_supplierId_idx").on(table.supplierId),
+    uniqueIndex("supplier_contact_default_unique")
+      .on(table.supplierId)
+      .where(sql`${table.isDefault}`),
+  ],
+);
+
+export const supplierLocationTable = pgTable(
+  "supplier_location",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    supplierId: p3OwnSupplier(),
+    name: text("name").notNull(),
+    addressLine1: text("address_line1"),
+    addressLine2: text("address_line2"),
+    city: text("city"),
+    region: text("region"),
+    postalCode: text("postal_code"),
+    country: text("country"),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("supplier_location_workspaceId_idx").on(table.workspaceId),
+    index("supplier_location_supplierId_idx").on(table.supplierId),
+    uniqueIndex("supplier_location_default_unique")
+      .on(table.supplierId)
+      .where(sql`${table.isDefault}`),
+  ],
+);
+
+// What a supplier calls our item, and how they sell it.
+export const supplierItemTable = pgTable(
+  "supplier_item",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    supplierId: p3OwnSupplier(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    supplierPartNumber: text("supplier_part_number"),
+    purchaseUnitId: p3Unit("purchase_unit_id"),
+    // One purchase unit is this many of the item's own unit.
+    conversionFactor: p3Factor("conversion_factor").notNull().default("1"),
+    minOrderQuantity: p3Quantity("min_order_quantity"),
+    orderMultiple: p3Quantity("order_multiple"),
+    leadTimeDays: integer("lead_time_days"),
+    preferred: boolean("preferred").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    notes: text("notes"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("supplier_item_supplier_item_unique").on(
+      table.supplierId,
+      table.itemId,
+    ),
+    uniqueIndex("supplier_item_preferred_unique")
+      .on(table.itemId)
+      .where(sql`${table.preferred}`),
+    index("supplier_item_workspaceId_idx").on(table.workspaceId),
+    index("supplier_item_itemId_idx").on(table.itemId),
+    index("supplier_item_unit_idx").on(table.purchaseUnitId),
+    check(
+      "supplier_item_quantities_check",
+      sql`${table.conversionFactor} > 0 and (${table.minOrderQuantity} is null or ${table.minOrderQuantity} > 0) and (${table.orderMultiple} is null or ${table.orderMultiple} > 0)`,
+    ),
+  ],
+);
+
+export const supplierItemPriceTable = pgTable(
+  "supplier_item_price",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    supplierItemId: text("supplier_item_id")
+      .notNull()
+      .references(() => supplierItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // In purchase units: the price from this quantity up.
+    minQuantity: p3Quantity("min_quantity").notNull().default("1"),
+    unitPrice: p3Price("unit_price").notNull(),
+    currency: text("currency").notNull(),
+    source: text("source")
+      .$type<"manual" | "quote" | "order">()
+      .notNull()
+      .default("manual"),
+    sourceId: text("source_id"),
+    validFrom: date("valid_from", { mode: "string" }),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("supplier_item_price_break_unique").on(
+      table.supplierItemId,
+      table.currency,
+      table.minQuantity,
+    ),
+    index("supplier_item_price_workspaceId_idx").on(table.workspaceId),
+    index("supplier_item_price_createdBy_idx").on(table.createdBy),
+    check(
+      "supplier_item_price_values_check",
+      sql`${table.minQuantity} > 0 and ${table.unitPrice} >= 0`,
+    ),
+  ],
+);
+
+export const PURCHASE_ORDER_STATUSES = [
+  "draft",
+  "in_approval",
+  // Released, nothing received yet. The next two follow the line counters.
+  "released",
+  "partially_received",
+  "received",
+  "closed",
+  "cancelled",
+] as const;
+export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
+
+export const purchaseOrderTable = pgTable(
+  "purchase_order",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplierTable.id, { onUpdate: "cascade" }),
+    contactId: text("contact_id").references(() => supplierContactTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    locationId: text("location_id").references(() => supplierLocationTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    status: text("status")
+      .$type<PurchaseOrderStatus>()
+      .notNull()
+      .default("draft"),
+    currency: text("currency").notNull(),
+    orderDate: date("order_date", { mode: "string" }),
+    requiredDate: date("required_date", { mode: "string" }),
+    promisedDate: date("promised_date", { mode: "string" }),
+    supplierReference: text("supplier_reference"),
+    // The site goods go to, or a typed address.
+    shipToSiteId: p3Site("ship_to_site_id"),
+    shipToText: text("ship_to_text"),
+    paymentTerms: text("payment_terms"),
+    internalNotes: text("internal_notes"),
+    supplierNotes: text("supplier_notes"),
+    shippingCost: p3Amount("shipping_cost").notNull().default("0"),
+    taxAmount: p3Amount("tax_amount").notNull().default("0"),
+    // Lines, setup charges, shipping and tax, kept by the server.
+    total: p3Amount("total").notNull().default("0"),
+    // The total the last release or approval covered.
+    approvedTotal: p3Amount("approved_total"),
+    // 0 until the first release; each release or amendment adds one.
+    revision: integer("revision").notNull().default(0),
+    // A released order being changed; receipts wait until it is settled.
+    amending: boolean("amending").notNull().default(false),
+    projectId: p3Project("project_id"),
+    // The task its approval runs on, and the request it came from.
+    approvalTaskId: p3Task("approval_task_id"),
+    // The approval request of the last release: only its decision releases
+    // the order; requests opened elsewhere on the task never do.
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // Why a released order changes, kept until the next revision records it.
+    changeReason: text("change_reason"),
+    requestTaskId: p3Task("request_task_id"),
+    supplierQuoteId: text("supplier_quote_id"),
+    buyerId: p3User("buyer_id"),
+    sentAt: p3Time("sent_at"),
+    sentTo: text("sent_to"),
+    acknowledgedAt: p3Time("acknowledged_at"),
+    acknowledgedBy: text("acknowledged_by"),
+    acknowledgementNote: text("acknowledgement_note"),
+    releasedBy: p3User("released_by"),
+    releasedAt: p3Time("released_at"),
+    closedBy: p3User("closed_by"),
+    closedAt: p3Time("closed_at"),
+    closeReason: text("close_reason"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("purchase_order_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("purchase_order_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    index("purchase_order_supplierId_idx").on(table.supplierId),
+    index("purchase_order_contactId_idx").on(table.contactId),
+    index("purchase_order_locationId_idx").on(table.locationId),
+    index("purchase_order_shipToSiteId_idx").on(table.shipToSiteId),
+    index("purchase_order_projectId_idx").on(table.projectId),
+    index("purchase_order_approvalTaskId_idx").on(table.approvalTaskId),
+    index("purchase_order_approvalRequestId_idx").on(table.approvalRequestId),
+    index("purchase_order_requestTaskId_idx").on(table.requestTaskId),
+    index("purchase_order_supplierQuoteId_idx").on(table.supplierQuoteId),
+    index("purchase_order_buyerId_idx").on(table.buyerId),
+    index("purchase_order_releasedBy_idx").on(table.releasedBy),
+    index("purchase_order_closedBy_idx").on(table.closedBy),
+    index("purchase_order_createdBy_idx").on(table.createdBy),
+    index("purchase_order_updatedBy_idx").on(table.updatedBy),
+    check(
+      "purchase_order_status_check",
+      sql`${table.status} in ('draft', 'in_approval', 'released', 'partially_received', 'received', 'closed', 'cancelled')`,
+    ),
+    check(
+      "purchase_order_amounts_check",
+      sql`${table.shippingCost} >= 0 and ${table.taxAmount} >= 0`,
+    ),
+  ],
+);
+
+export const purchaseOrderLineTable = pgTable(
+  "purchase_order_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => purchaseOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    kind: text("kind")
+      .$type<"item" | "service" | "text">()
+      .notNull()
+      .default("item"),
+    itemId: p3Item(),
+    description: text("description").notNull().default(""),
+    supplierPartNumber: text("supplier_part_number"),
+    // In the purchase unit; received_quantity counts in the same unit.
+    quantity: p3Quantity("quantity").notNull(),
+    unitId: p3Unit("unit_id"),
+    conversionFactor: p3Factor("conversion_factor").notNull().default("1"),
+    unitPrice: p3Price("unit_price").notNull().default("0"),
+    setupPrice: p3Amount("setup_price").notNull().default("0"),
+    requiredDate: date("required_date", { mode: "string" }),
+    promisedDate: date("promised_date", { mode: "string" }),
+    receivedQuantity: p3Quantity("received_quantity").notNull().default("0"),
+    lastReceivedAt: p3Time("last_received_at"),
+    // Closed before everything arrived; only a person sets or clears it.
+    shortClosedAt: p3Time("short_closed_at"),
+    shortClosedBy: p3User("short_closed_by"),
+    // The due date the buyer was last told is late, so each is told once.
+    overdueNotifiedFor: date("overdue_notified_for", { mode: "string" }),
+    taskId: p3Task("task_id"),
+    note: text("note"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("purchase_order_line_order_idx").on(table.orderId, table.position),
+    index("purchase_order_line_workspaceId_idx").on(table.workspaceId),
+    index("purchase_order_line_itemId_idx").on(table.itemId),
+    index("purchase_order_line_unitId_idx").on(table.unitId),
+    index("purchase_order_line_taskId_idx").on(table.taskId),
+    index("purchase_order_line_shortClosedBy_idx").on(table.shortClosedBy),
+    check(
+      "purchase_order_line_kind_check",
+      sql`${table.kind} in ('item', 'service', 'text') and (${table.kind} <> 'item' or ${table.itemId} is not null)`,
+    ),
+    check(
+      "purchase_order_line_values_check",
+      sql`${table.quantity} > 0 and ${table.conversionFactor} > 0 and ${table.unitPrice} >= 0 and ${table.setupPrice} >= 0 and ${table.receivedQuantity} >= 0`,
+    ),
+  ],
+);
+
+// What the order said at each release or amendment; never changed.
+export const purchaseOrderRevisionTable = pgTable(
+  "purchase_order_revision",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => purchaseOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    revision: integer("revision").notNull(),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    total: p3Amount("total").notNull(),
+    reason: text("reason"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("purchase_order_revision_unique").on(
+      table.orderId,
+      table.revision,
+    ),
+    index("purchase_order_revision_workspaceId_idx").on(table.workspaceId),
+    index("purchase_order_revision_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+export const RFQ_STATUSES = ["draft", "sent", "closed", "cancelled"] as const;
+export type RfqStatus = (typeof RFQ_STATUSES)[number];
+
+// A request for quotes: the same lines, asked of several suppliers.
+export const rfqTable = pgTable(
+  "rfq",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    title: text("title").notNull(),
+    status: text("status").$type<RfqStatus>().notNull().default("draft"),
+    dueDate: date("due_date", { mode: "string" }),
+    requiredDate: date("required_date", { mode: "string" }),
+    supplierNotes: text("supplier_notes"),
+    internalNotes: text("internal_notes"),
+    projectId: p3Project("project_id"),
+    requestTaskId: p3Task("request_task_id"),
+    sentAt: p3Time("sent_at"),
+    closedAt: p3Time("closed_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("rfq_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("rfq_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    index("rfq_projectId_idx").on(table.projectId),
+    index("rfq_requestTaskId_idx").on(table.requestTaskId),
+    index("rfq_createdBy_idx").on(table.createdBy),
+    check(
+      "rfq_status_check",
+      sql`${table.status} in ('draft', 'sent', 'closed', 'cancelled')`,
+    ),
+  ],
+);
+
+export const rfqLineTable = pgTable(
+  "rfq_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    rfqId: text("rfq_id")
+      .notNull()
+      .references(() => rfqTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    itemId: p3Item(),
+    description: text("description").notNull().default(""),
+    unitId: p3Unit("unit_id"),
+    // Up to five quantities the supplier prices, as decimal strings.
+    quantities: text("quantities").array().notNull(),
+    note: text("note"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("rfq_line_rfq_idx").on(table.rfqId, table.position),
+    index("rfq_line_workspaceId_idx").on(table.workspaceId),
+    index("rfq_line_itemId_idx").on(table.itemId),
+    index("rfq_line_unitId_idx").on(table.unitId),
+    check(
+      "rfq_line_quantities_check",
+      sql`cardinality(${table.quantities}) between 1 and 5`,
+    ),
+  ],
+);
+
+export const SUPPLIER_QUOTE_STATUSES = [
+  "draft",
+  // Waiting for the supplier.
+  "requested",
+  "submitted",
+  "declined",
+  // Someone here settled the numbers: it can become an order.
+  "active",
+  "ordered",
+  "cancelled",
+] as const;
+export type SupplierQuoteStatus = (typeof SUPPLIER_QUOTE_STATUSES)[number];
+
+// One supplier's answer, to an RFQ or typed in directly.
+export const supplierQuoteTable = pgTable(
+  "supplier_quote",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    rfqId: text("rfq_id").references(() => rfqTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplierTable.id, { onUpdate: "cascade" }),
+    contactId: text("contact_id").references(() => supplierContactTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    status: text("status")
+      .$type<SupplierQuoteStatus>()
+      .notNull()
+      .default("draft"),
+    currency: text("currency").notNull(),
+    // Rate to the company currency, for comparing quotes only.
+    exchangeRate: p3Factor("exchange_rate").notNull().default("1"),
+    supplierReference: text("supplier_reference"),
+    validUntil: date("valid_until", { mode: "string" }),
+    shippingCost: p3Amount("shipping_cost").notNull().default("0"),
+    supplierNote: text("supplier_note"),
+    internalNotes: text("internal_notes"),
+    declineReason: text("decline_reason"),
+    submittedAt: p3Time("submitted_at"),
+    submittedByName: text("submitted_by_name"),
+    purchaseOrderId: text("purchase_order_id").references(
+      () => purchaseOrderTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("supplier_quote_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("supplier_quote_rfq_supplier_unique").on(
+      table.rfqId,
+      table.supplierId,
+    ),
+    index("supplier_quote_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    index("supplier_quote_supplierId_idx").on(table.supplierId),
+    index("supplier_quote_contactId_idx").on(table.contactId),
+    index("supplier_quote_purchaseOrderId_idx").on(table.purchaseOrderId),
+    index("supplier_quote_createdBy_idx").on(table.createdBy),
+    check(
+      "supplier_quote_status_check",
+      sql`${table.status} in ('draft', 'requested', 'submitted', 'declined', 'active', 'ordered', 'cancelled')`,
+    ),
+    check(
+      "supplier_quote_amounts_check",
+      sql`${table.shippingCost} >= 0 and ${table.exchangeRate} > 0`,
+    ),
+  ],
+);
+
+export const supplierQuoteLineTable = pgTable(
+  "supplier_quote_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    quoteId: text("quote_id")
+      .notNull()
+      .references(() => supplierQuoteTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    rfqLineId: text("rfq_line_id").references(() => rfqLineTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    position: integer("position").notNull().default(0),
+    itemId: p3Item(),
+    description: text("description").notNull().default(""),
+    supplierPartNumber: text("supplier_part_number"),
+    unitId: p3Unit("unit_id"),
+    // One quoted unit is this many of the item's own unit.
+    conversionFactor: p3Factor("conversion_factor").notNull().default("1"),
+    noBid: boolean("no_bid").notNull().default(false),
+    supplierNote: text("supplier_note"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("supplier_quote_line_quote_idx").on(table.quoteId, table.position),
+    index("supplier_quote_line_workspaceId_idx").on(table.workspaceId),
+    index("supplier_quote_line_rfqLineId_idx").on(table.rfqLineId),
+    index("supplier_quote_line_itemId_idx").on(table.itemId),
+    index("supplier_quote_line_unitId_idx").on(table.unitId),
+    check(
+      "supplier_quote_line_factor_check",
+      sql`${table.conversionFactor} > 0`,
+    ),
+  ],
+);
+
+export const supplierQuotePriceTable = pgTable(
+  "supplier_quote_price",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    lineId: text("line_id")
+      .notNull()
+      .references(() => supplierQuoteLineTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    quantity: p3Quantity("quantity").notNull(),
+    // Null: not priced yet.
+    unitPrice: p3Price("unit_price"),
+    setupPrice: p3Amount("setup_price").notNull().default("0"),
+    leadTimeDays: integer("lead_time_days"),
+    // The tier chosen for the order.
+    selected: boolean("selected").notNull().default(false),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("supplier_quote_price_tier_unique").on(
+      table.lineId,
+      table.quantity,
+    ),
+    index("supplier_quote_price_workspaceId_idx").on(table.workspaceId),
+    check(
+      "supplier_quote_price_values_check",
+      sql`${table.quantity} > 0 and (${table.unitPrice} is null or ${table.unitPrice} >= 0) and ${table.setupPrice} >= 0`,
+    ),
+  ],
+);
+
+export const ITEM_COST_SOURCES = ["manual", "purchase"] as const;
+export type ItemCostSource = (typeof ITEM_COST_SOURCES)[number];
+
+// What one unit of an item costs now. One writer: item/costs.ts. Seen only
+// with cost:read.
+export const itemCostTable = pgTable(
+  "item_cost",
+  {
+    itemId: text("item_id")
+      .primaryKey()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    unitCost: p3Price("unit_cost").notNull(),
+    currency: text("currency").notNull(),
+    source: text("source").$type<ItemCostSource>().notNull(),
+    sourceId: text("source_id"),
+    // A hand-set cost stays until someone clears it.
+    locked: boolean("locked").notNull().default(false),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("item_cost_workspaceId_idx").on(table.workspaceId),
+    index("item_cost_updatedBy_idx").on(table.updatedBy),
+    check("item_cost_values_check", sql`${table.unitCost} >= 0`),
+    check(
+      "item_cost_source_check",
+      sql`${table.source} in ('manual', 'purchase')`,
+    ),
+  ],
+);
+// ---- phase3: end ----

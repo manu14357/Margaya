@@ -156,6 +156,9 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks`
 - Engineering change requests (read only): `get_change_request`, `get_change_request_diff`, `get_change_request_impact` (needs the Items app on)
 - Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs)
+- Stock levels (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations` (needs the Inventory app on; never returns costs)
+- Stock documents (read only): `list_stock_documents`, `get_stock_document` (receipts, shipments, transfers and adjustments; needs the Inventory app on; never returns costs)
+- Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices, and no tool releases or sends an order)
 - Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`
 

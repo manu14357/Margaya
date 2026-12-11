@@ -120,8 +120,12 @@ export async function readableRecordTypes(
   if (definitions.length === 0) return [];
   if (await isWorkspaceGuest(c.get("userId"), workspaceId)) return [];
   const can = await workspacePermissionChecker(c);
+  // A shared device holds stock rights for the floor Scan page alone, which
+  // has its own routes; stock documents and counts stay out of its search.
+  const onDevice = Boolean(c.get("apiKey")?.sharedDevice);
   return definitions.filter(
     (definition) =>
+      !(onDevice && definition.appKey === "inventory") &&
       enabledApps.includes(definition.appKey) &&
       can(definition.permissions.read),
   );

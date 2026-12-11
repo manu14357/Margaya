@@ -21,13 +21,14 @@ export const client: ApiClient = hc<AppType>(apiUrl, {
     const isForm =
       (typeof FormData !== "undefined" && init?.body instanceof FormData) ||
       (typeof Blob !== "undefined" && init?.body instanceof Blob);
+    // The client hands over a Headers object, which spreads to nothing, so it
+    // is copied as one: per-request headers (Idempotency-Key) must arrive.
+    const headers = new Headers(init?.headers);
+    if (!isForm) headers.set("Content-Type", "application/json");
+    headers.set("X-Margaya-Window-Id", windowId);
     return fetch(input, {
       ...init,
-      headers: {
-        ...init?.headers,
-        ...(isForm ? {} : { "Content-Type": "application/json" }),
-        "X-Margaya-Window-Id": windowId,
-      },
+      headers,
       credentials: "include",
     }).catch((error) => {
       if (error instanceof TypeError && error.message.includes("fetch")) {

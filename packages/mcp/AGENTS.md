@@ -18,6 +18,7 @@ These exist in both surfaces and must be edited together, copied verbatim:
 | `src/tools/annotations.ts` | `apps/api/src/mcp/annotations.ts` | nothing; check with `diff` |
 | `src/tools/output.ts` | `apps/api/src/mcp/output.ts` | `src/tools/output.test.ts` |
 | `src/tools/planning-tools.ts` | `apps/api/src/mcp/planning-tools.ts` | `tests/api/mcp-planning-tools.test.ts` |
+| `src/tools/purchasing-tools.ts` | `apps/api/src/mcp/purchasing-tools.ts` | `tests/api/mcp-tools.test.ts` |
 
 They may import `zod` only. A new tool also needs its read-only or destructive classification in `annotations.ts`.
 

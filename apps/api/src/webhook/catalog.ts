@@ -347,7 +347,7 @@ const ENTRIES: Record<string, EntryInput> = {
     sources: {
       "change_request.stage_changed": changeRequestSource({
         changes: (p) => ({
-          stage: { from: value(p, "from"), to: value(p, "to") },
+          stage: { old: value(p, "from"), new: value(p, "to") },
         }),
       }),
     },
@@ -1446,6 +1446,19 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "item.settings_changed": "Items app configuration",
   "item_method.updated": "Items app make methods; not public yet",
   "item_method.activated": "Items app make methods; not public yet",
+  // Purchase orders; payloads carry ids, numbers and statuses, never prices.
+  "purchase_order.status_changed": "Purchasing app; not public yet",
+  "purchase_order.sent": "Purchasing app; not public yet",
+  "purchase_order.deleted": "Purchasing app; not public yet",
+  // Stock counts; payloads carry ids and numbers of lines.
+  "inventory.count_posted": "Inventory app; not public yet",
+  "inventory.count_cancelled": "Inventory app; not public yet",
+  // Stock documents; payloads carry ids, never quantities.
+  "inventory.document_posted": "Inventory app; not public yet",
+  "inventory.transfer_shipped": "Inventory app; not public yet",
+  "inventory.document_voided": "Inventory app; not public yet",
+  "inventory.document_corrected": "Inventory app; not public yet",
+  "inventory.settings_changed": "Inventory app configuration",
   // Approval policies are workspace configuration.
   "approval_policy.created":
     "approval policy configuration; recorded in the audit log",
@@ -1521,6 +1534,18 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   // A module's sample data (module-help/): admin setup, audited.
   "module.sample_data_loaded": "module sample data; recorded in the audit log",
   "module.sample_data_removed": "module sample data; recorded in the audit log",
+  // Suppliers: numbers and field names only, never prices.
+  "supplier.created": "suppliers; not public yet, recorded in the audit log",
+  "supplier.updated": "suppliers; not public yet",
+  "supplier.status_changed":
+    "suppliers; not public yet, recorded in the audit log",
+  "supplier.deleted": "suppliers; not public yet, recorded in the audit log",
+  "supplier.imported": "suppliers; not public yet, recorded in the audit log",
+  "purchasing.settings_changed":
+    "purchasing settings; recorded in the audit log",
+  "workspace.company_profile_changed":
+    "company profile; recorded in the audit log",
+  "purchasing.changed": "realtime hint; ids only",
 };
 
 function familyOf(name: string): WebhookFamily {

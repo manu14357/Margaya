@@ -17,6 +17,8 @@ import { isSupportedColumn } from "../../../apps/api/src/workspace-backup/values
 const LOOKS_SECRET_BUT_IS_NOT = new Set([
   "inspection_checklist.pass_score",
   "change_request_item.supersession_mode",
+  // The hash of an imported file, so the same file is refused twice.
+  "inventory_document.import_hash",
 ]);
 const SECRET_LIKE =
   /pass|secret|token|api_?key|hash|session|credential|private|signing/i;

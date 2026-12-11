@@ -23,6 +23,10 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // not floor work.
   maintenance: ["read", "create"],
   work_center: ["read"],
+  // The Inventory app's floor Scan page: look stock up, move it between bins
+  // and record count results. The routes below name what that takes; never
+  // stock:adjust, so nothing on a device adjusts stock or posts a count.
+  stock: ["read", "move", "count"],
 };
 
 export type SharedDeviceRef = {
@@ -141,6 +145,36 @@ function maintenanceAllowed(upper: string, path: string, safe: boolean) {
   return upper === "POST" && MAINTENANCE_REQUEST.test(path);
 }
 
+// Stock: exactly the calls of the floor Scan page, in the device's own
+// workspace. Reads: what a code names, what a bin holds, where an item is,
+// the counts and their places. Writes: one move between bins and one count
+// result. Everything else of the Inventory and Purchasing apps answers 403,
+// also where the person's own role could: documents, adjustments, voids,
+// starting, finishing or posting a count, CSV files in or out (a download
+// stays on the tablet for the next person), bins, rules and settings.
+const STOCK_FLOOR_READS = [
+  /^\/scan(?:\/(?:bins|items)\/[^/]+)?$/,
+  /^\/counts(?:\/[^/]+(?:\/lines)?)?$/,
+];
+const STOCK_FLOOR_WRITES = [/^\/moves$/, /^\/counts\/[^/]+\/entries$/];
+
+function stockAllowed(
+  upper: string,
+  path: string,
+  safe: boolean,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  const own = `/api/inventory/${device.workspaceId}`;
+  if (!path.startsWith(`${own}/`)) return false;
+  const route = path.slice(own.length);
+  const routes = safe
+    ? STOCK_FLOOR_READS
+    : upper === "POST"
+      ? STOCK_FLOOR_WRITES
+      : [];
+  return routes.some((pattern) => pattern.test(route));
+}
+
 function taskApprovalAllowed(upper: string, path: string, safe: boolean) {
   if (safe) return true;
   return upper === "POST" && TASK_APPROVAL_ACTION.test(path);
@@ -176,6 +210,9 @@ export function sharedDeviceRouteAllowed(
   if (ASSET_REGISTER.test(path)) return safe && !ASSET_EXPORT.test(path);
   if (path.startsWith("/api/maintenance/")) {
     return maintenanceAllowed(upper, path, safe);
+  }
+  if (path.startsWith("/api/inventory/")) {
+    return stockAllowed(upper, path, safe, device);
   }
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
@@ -249,12 +286,16 @@ export function projectLimitedDeviceReadAllowed(
  * key row, hence the empty id; `sharedDevice` tells it apart.
  */
 export function sharedDeviceKey(userId: string, device: SharedDeviceRef) {
+  const projectIds = device.projectIds?.length ? device.projectIds : null;
+  // Stock belongs to no project, so a device limited to some projects has
+  // none of it.
+  const { stock: _stock, ...withoutStock } = SHARED_DEVICE_PERMISSIONS;
   return {
     id: "",
     userId,
     enabled: true,
-    permissions: SHARED_DEVICE_PERMISSIONS,
-    projectIds: device.projectIds?.length ? device.projectIds : null,
+    permissions: projectIds ? withoutStock : SHARED_DEVICE_PERMISSIONS,
+    projectIds,
     readOnly: false,
     agentRun: null,
     sharedDevice: device,

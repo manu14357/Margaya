@@ -1,13 +1,7 @@
-import { eq } from "drizzle-orm";
-import { getAppRecordType, type PermissionMap } from "../app-record/registry";
-import db from "../database";
-import { workspaceUserTable } from "../database/schema";
+import { getAppRecordType } from "../app-record/registry";
 import { subscribeToEvent } from "../events";
 import { usersWhoCanSeeProject } from "../project/visibility";
-import {
-  builtInRoleStatements,
-  customRoleStatements,
-} from "../utils/require-workspace-permission";
+import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToUser } from "../ws";
 
 // The realtime hint of the shared record services (files, fields, tags,
@@ -28,47 +22,6 @@ export const RECORD_PART_EVENTS = {
   "record.comment_updated": "comments",
   "record.comment_deleted": "comments",
 } as const;
-
-function grants(
-  statements: Record<string, readonly string[]> | null | undefined,
-  needed: PermissionMap,
-) {
-  return Object.entries(needed).every(([resource, actions]) =>
-    actions.every((action) => statements?.[resource]?.includes(action)),
-  );
-}
-
-/** Members of the workspace whose role grants `needed`. */
-export async function memberIdsWith(
-  workspaceId: string,
-  needed: PermissionMap,
-): Promise<string[]> {
-  const members = await db
-    .select({
-      userId: workspaceUserTable.userId,
-      role: workspaceUserTable.role,
-    })
-    .from(workspaceUserTable)
-    .where(eq(workspaceUserTable.workspaceId, workspaceId));
-  const byRole = new Map<string, boolean>();
-  const ids = new Set<string>();
-  for (const member of members) {
-    const role = member.role ?? "";
-    let allowed = byRole.get(role);
-    if (allowed === undefined) {
-      const statements =
-        (await customRoleStatements(workspaceId, role)) ??
-        builtInRoleStatements(role);
-      allowed = grants(
-        statements as Record<string, readonly string[]> | null,
-        needed,
-      );
-      byRole.set(role, allowed);
-    }
-    if (allowed) ids.add(member.userId);
-  }
-  return [...ids];
-}
 
 type RecordEvent = {
   workspaceId?: string;

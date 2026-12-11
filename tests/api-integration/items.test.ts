@@ -233,6 +233,29 @@ describe("app gate and roles", () => {
     expect(await familyOf(s.workspace.id, "IT-00001")).toHaveLength(1);
   });
 
+  it("gives a person with two roles what either role grants, and a guest nothing more", async () => {
+    const s = await scene();
+    const roleOf = (user: User, role: string) =>
+      db
+        .update(schema.workspaceUserTable)
+        .set({ role })
+        .where(
+          and(
+            eq(schema.workspaceUserTable.workspaceId, s.workspace.id),
+            eq(schema.workspaceUserTable.userId, user.id),
+          ),
+        );
+    const item = await s.create({ name: "Bolt" });
+    const remove = () => s.call(s.member, "DELETE", `/item/${item.id}`);
+    expect((await remove()).status).toBe(403);
+    // A guest role among them keeps the person a guest.
+    await roleOf(s.guest, "guest,admin");
+    expect((await s.call(s.guest, "GET", s.ws)).status).toBe(404);
+    await roleOf(s.member, "viewer,admin");
+    expect((await s.call(s.member, "GET", s.ws)).status).toBe(200);
+    expect((await remove()).status).toBe(200);
+  });
+
   it("lets a viewer read, a member create and update, an admin delete, and a guest nothing", async () => {
     const s = await scene();
     const item = await s.create({ name: "Bolt" }, s.member);
@@ -874,6 +897,23 @@ describe("revisions", () => {
     expect(revisionEvent?.data).toMatchObject({
       itemId: revA.id,
       fromItemId: item.id,
+    });
+  });
+
+  it("retires the working draft when the next revision is released before it", async () => {
+    const s = await scene();
+    const item = await s.create({ name: "Never released" });
+    const { item: revA } = await s.ok(
+      s.call(s.owner, "POST", `/item/${item.id}/revisions`, {}),
+    );
+    await s.ok(s.call(s.owner, "POST", `/item/${revA.id}/release`, {}));
+    expect(await itemRow(item.id)).toMatchObject({
+      revisionStatus: "obsolete",
+      isCurrentRevision: false,
+    });
+    expect(await itemRow(revA.id)).toMatchObject({
+      revisionStatus: "released",
+      isCurrentRevision: true,
     });
   });
 

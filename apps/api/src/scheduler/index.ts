@@ -17,6 +17,8 @@ import { sweepAbandonedImportUploads } from "../import-run/upload";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
 import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
+import { runStockBalanceCheck } from "../inventory-document/jobs";
+import { runStockLevelCheck } from "../inventory-stock/jobs";
 import { runMaintenancePlans } from "../maintenance/plans";
 import { deleteExpiredStates } from "../mcp/oauth-store";
 import { runMcpOauthCleanup } from "../mcp/tokens";
@@ -28,6 +30,7 @@ import { jobFinished, jobStarted, registerJob } from "../observability/jobs";
 import { runCycleRollover } from "../project-automation/cycle-rollover";
 import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
+import { runOrderWatch } from "../purchase-order/jobs";
 import { runGaugeDueAlerts } from "../quality/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
@@ -258,6 +261,14 @@ export function initializeScheduler(): void {
       withCheckIn("quality-gauge-due", () => runGaugeDueAlerts()),
     ),
   );
+  // Order lines past their day tell the buyer once per date, and approvals
+  // whose end no instance heard are settled. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "37 * * * *",
+      withCheckIn("purchasing-order-watch", () => runOrderWatch()),
+    ),
+  );
   // Requeues exports a crash left behind and starts queued ones on this
   // instance too; safe on every instance (row locks, no lease needed).
   jobs.push(
@@ -423,6 +434,22 @@ export function initializeScheduler(): void {
         await deleteExpiredStates();
         await runMcpOauthCleanup();
       }),
+    ),
+  );
+  // Every stock balance against the sum of its movements; a difference is
+  // set right and logged. At night, on one instance: it reads all movements.
+  jobs.push(
+    new Cron(
+      "21 2 * * *",
+      withCheckIn("inventory-balance-check", () => runStockBalanceCheck()),
+    ),
+  );
+  // Minimums and kanban levels no stock change asked about. After the
+  // balance check, so it judges repaired figures. One instance, by lease.
+  jobs.push(
+    new Cron(
+      "51 2 * * *",
+      withCheckIn("inventory-stock-levels", () => runStockLevelCheck()),
     ),
   );
   console.log(

@@ -107,6 +107,25 @@ export async function sendIntakeReporterEmail(
   return { success: true };
 }
 
+export { supplierQuoteRequestSubject } from "../../../packages/email/src/templates/supplier-quote-request";
+
+/** Every quote request "sent" to a supplier in this run, oldest first. */
+export const sentSupplierQuoteRequestEmails: Array<{
+  to: string;
+  subject: string;
+  data: Record<string, unknown>;
+}> = [];
+
+export async function sendSupplierQuoteRequestEmail(
+  to: string,
+  subject: string,
+  data: Record<string, unknown>,
+): Promise<EmailResult> {
+  if (!smtpConfigured) return { success: false, reason: "SMTP_NOT_CONFIGURED" };
+  sentSupplierQuoteRequestEmails.push({ to, subject, data });
+  return { success: true };
+}
+
 export { classifySmtpError } from "../../../packages/email/src/classify-smtp-error";
 
 export function setSmtpConfigProvider(_provider: unknown): void {}
@@ -140,4 +159,34 @@ export async function verifySmtpConnection(_options?: {
   timeoutMs?: number;
 }): Promise<{ ok: boolean; code: string; latencyMs: number | null } | null> {
   return null;
+}
+
+/** Purchase order mails of a test, newest last. */
+export const sentSupplierOrderEmails: Array<{
+  to: string;
+  subject: string;
+  data: unknown;
+  attachments: { filename: string; content: Buffer }[];
+}> = [];
+let supplierOrderEmailFails = false;
+
+/** Makes the mail server refuse purchase order mails. */
+export function setSupplierOrderEmailFails(fails: boolean): void {
+  supplierOrderEmailFails = fails;
+}
+
+export async function sendSupplierOrderEmail(
+  to: string,
+  subject: string,
+  data: unknown,
+  options: { attachments?: { filename: string; content: Buffer }[] } = {},
+): Promise<EmailResult> {
+  if (supplierOrderEmailFails) throw new Error("550 mailbox unavailable");
+  sentSupplierOrderEmails.push({
+    to,
+    subject,
+    data,
+    attachments: options.attachments ?? [],
+  });
+  return { success: true };
 }
