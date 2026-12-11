@@ -3,7 +3,7 @@
 	"shots": {
 		"account/api-key-create": {
 			"width": 512,
-			"height": 1268,
+			"height": 1898,
 			"format": "webp"
 		},
 		"account/api-key-requests": {
@@ -33,7 +33,7 @@
 		},
 		"account/customize-sidebar": {
 			"width": 512,
-			"height": 1320,
+			"height": 1368,
 			"format": "webp"
 		},
 		"account/delete-account": {
@@ -1036,6 +1036,26 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"lots/list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/lot-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/recall": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/trace": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"maintenance/orders": {
 			"width": 1440,
 			"height": 900,
@@ -1169,6 +1189,56 @@
 		"pages/template-picker": {
 			"width": 480,
 			"height": 447,
+			"format": "webp"
+		},
+		"production/costs": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"production/floor-operation": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"production/instruction": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/materials": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/order-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/queue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/record": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"project-updates/composer": {
@@ -1598,7 +1668,7 @@
 		},
 		"wallboard/editor-dialog": {
 			"width": 672,
-			"height": 1379,
+			"height": 1347,
 			"format": "webp"
 		},
 		"wallboard/link-dialog": {

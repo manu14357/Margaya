@@ -1583,7 +1583,7 @@ export default [
       await dialog.getByText("Areas", { exact: true }).waitFor();
     },
     clip: { selector: DIALOG, pad: 0 },
-    viewport: { width: 1440, height: 1600 },
+    viewport: { width: 1440, height: 2400 },
   }),
   shot({
     name: "account/api-key-requests",

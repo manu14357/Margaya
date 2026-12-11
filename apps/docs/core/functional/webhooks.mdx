@@ -37,6 +37,9 @@ Subscribe with `*` (every event, including events added later), a family such as
 | Cycles, Modules | `cycle.tasks_changed`, `module.updated` |
 | Pages, Views | `page.content_updated`, `view.created` |
 | Intake, Estimates | `intake.item_updated`, `estimate.activated` |
+| Work orders | With the [Production](/core/functional/production) app: `work_order.created`, `work_order.released`, `work_order.status_changed`, `work_order.completed`, `work_order.closed`, `work_order.cancelled`, `work_order.operation_started`, `work_order.operation_paused`, `work_order.operation_finished`, `work_order.operation_reported`. Never costs |
+| Work instructions | With the [Production](/core/functional/production) app: `work_instruction.published`, `work_instruction.run_finished`. Never the text or the answers |
+| Lots | With the [Lots](/core/functional/lots) app: `lot.created`, `lot.status_changed`, `lot.expiring`, `lot.recall_opened`, `lot.recall_closed`. Never quantities |
 | Inspections, Quality | `inspection.completed`, `inspection.amended`, `inspection.failed`, and with the [Quality](/core/functional/quality) app `quality.issue_created`, `quality.issue_closed`, `quality.disposition_set`, `quality.calibration_recorded`, `quality.gauge_due` and more |
 
 What never leaves Margaya:

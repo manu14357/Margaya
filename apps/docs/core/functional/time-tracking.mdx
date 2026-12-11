@@ -42,6 +42,17 @@ With the [Costing](/core/functional/costing) app on, logging time also offers **
 
 A project [on hold](/core/functional/costing#put-a-project-on-hold) refuses new timers and time ending after the hold began, whether or not Costing is on. Stopping a running timer always works.
 
+## Time from the shop floor
+
+With [Production](/core/functional/production-floor#work-on-an-operation) on, timers of a work order land on the order's task. You find them under **Time spent** like any other entry, with the name of the operation.
+
+- Time spent setting up is marked **setup**.
+- Time a machine ran is marked **machine time** and shows the name of the work center. It belongs to no person.
+- You still have one timer. Starting an operation stops your timer on a task, and starting a task stops your timer on an operation.
+- If you correct or delete an entry, the times and costs of the operation follow.
+
+In Analytics, machine time has its own figure, **Machine time**. It isn't in the other totals.
+
 ## Permissions
 
 | Action | Viewer | Member | Admin | Owner |

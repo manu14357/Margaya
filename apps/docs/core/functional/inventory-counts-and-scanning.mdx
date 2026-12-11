@@ -31,6 +31,17 @@ Enter the number next to each place in the list, or scan a location and an item 
 
 <Screenshot src="inventory/count" alt="A stock count in progress with the places to count, the results entered so far and the Finish counting button" caption="A count in progress" />
 
+### Count batches and serial numbers
+
+With [Lots](/core/functional/lots) on, each batch in a place has its own line in the count, and so does each serial number.
+
+- For a **batch**, enter its number from the label and then the quantity.
+- For a **serial number**, there is no quantity. Choose **It is here** or **Not here**.
+
+If Margaya doesn't know the number, it asks you to check the label. When the number is right, enter the **Expiry date on the label, if any** and select **Add it as new**. Otherwise select **Change the number**.
+
+Lots that are on hold, rejected or expired are counted like any other.
+
 ### What a blind count hides
 
 While people count, a blind count hides the expected quantity and the difference from everyone, on the count and in its export. Once counting is finished, people with **Adjust stock** (`stock:adjust`) see them to review the count. Everyone else who can view stock sees them when the count is posted.
@@ -38,7 +49,7 @@ While people count, a blind count hides the expected quantity and the difference
 The **Scan** page also hides the quantities of places on a running blind count from people without **Adjust stock**.
 
 <Warning>
-A blind count hides quantities only on the count and on the Scan page. The **Stock** tab, an item's page and the documents still show them to anyone with **View stock**. To keep the numbers from someone who counts, give them a custom role with **Count stock** but without **View stock**. Inventory then isn't in their navigation, so send them the link to the **Scan** page.
+A blind count hides quantities only on the count and on the Scan page. The **Stock** tab, an item's page and the documents still show them to anyone with **View stock**. To keep the numbers from someone who counts, give them a custom role with **Count stock** but without **View stock**. They then get only the **Counts** tab and the **Scan** page of Inventory.
 </Warning>
 
 ### Count with a file
@@ -64,7 +75,7 @@ The **Scan** page is made for a phone, a tablet or a hand scanner. Open it from 
 | Job | What it does | Needs |
 | --- | --- | --- |
 | **Look up** | Shows what is in a location, or where an item is | **View stock** or **Count stock** |
-| **Move** | Moves an item to another location of the same site | **View stock** and **Move stock** |
+| **Move** | Moves an item to another location of the same site | **Move stock** |
 | **Count** | Enters results for a running count | **Count stock** |
 
 <Screenshot src="inventory/scan" alt="The Scan page on a phone with the Look up, Move and Count jobs and the contents of a scanned location" caption="The Scan page on a phone" />
@@ -77,17 +88,21 @@ There are three ways to enter a code:
 - **The camera.** Select **Scan with the camera**. The button shows only in browsers that can read codes themselves, and only when Margaya runs over HTTPS.
 - **By hand.** Type a location code or an item number and select **Find**. If there is no exact match, you get the closest ones.
 
-The page reads location codes, item numbers and the QR codes on Margaya labels.
+The page reads location codes, item numbers and the QR codes on Margaya labels. With Lots on, it also reads batch and serial numbers.
 
 ### Move stock
 
 Scan the item, the place it comes from and the place it goes to, in any order. Enter the quantity, or tap **All of it**, and select **Move**. For a move to another site, use a [transfer](/core/functional/inventory#transfers).
+
+For an item with batches, scan the batch label, or choose the batch on the page. For an item with serial numbers, scan one number after the other from the same place, and move them all at once.
 
 ### Count on the floor
 
 1. Choose **Count**. If several counts are running, pick yours.
 2. Scan the location, then the item.
 3. Enter the number and save it. Then scan the next item.
+
+For an item with batches or serial numbers, scan the label of the batch or the piece instead.
 
 **Still to count** lists what is left in the location. Choose **Count stock in no location** for goods at the site that have no location. If you typed a number and didn't save it, the next scan waits until you do.
 

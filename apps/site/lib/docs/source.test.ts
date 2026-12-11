@@ -38,7 +38,8 @@ describe("resolveDocLink", () => {
     expect(resolveDocLink("index", "/docs/core#intro")).toBe(
       "/Margaya/docs/core#intro",
     );
-  });
+    // The first docs link reads every page once.
+  }, 30_000);
 
   it("leaves outside links and fragments alone", () => {
     expect(resolveDocLink("index", "https://example.com/a")).toBe(

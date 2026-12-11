@@ -29,6 +29,8 @@ In a project kept available offline you can read its board, lists and the tasks 
 - add photos and files to a task;
 - start an inspection, answer its items (pass, fail, N/A, numbers, text and photos) and sign it off.
 
+On the [shop floor](/core/functional/production-floor#without-a-connection) you can keep working on the operation you have open: start and pause it, report pieces, answer steps, finish it and end your shift.
+
 Everything else (settings, deleting, imports, pages and whiteboards) needs a connection. Pages and whiteboards have their own offline copies; see [Pages](/core/functional/pages#offline) and [Collaborate on a board](/core/functional/whiteboards/collaborate#work-offline).
 
 A task you create offline appears on its board right away, marked **Waiting to sync**, and gets its number once it reaches the server. Changes waiting for a task are listed under its comment box, with their state.
@@ -102,5 +104,6 @@ Waiting changes are replayed through the normal API with an `Idempotency-Key` he
 - `POST /api/activity/comment` and `POST /api/comment/{taskId}` (comment)
 - `POST /api/task-attachment/{taskId}/finalize` (attach a photo or file)
 - `POST /api/inspection/run/{runId}/start`, `PUT /api/inspection/run/{runId}/items/{itemId}` and `POST /api/inspection/run/{runId}/complete` (inspections)
+- `POST /api/production/{workspaceId}/floor/end-shift` and the changes to an operation under `/api/production/{workspaceId}/floor/operations/{operationId}`: `start`, `pause`, `reports`, `finish`, `reopen` and step answers (shop floor)
 
 On every other route the header is ignored: the request runs normally and nothing is stored. The first successful answer to a key is kept for 24 hours and returned for repeats, marked with `Idempotent-Replayed: true`; a refused request keeps nothing, so the same key can be retried. A repeat still has to pass the route's access checks, so someone who lost access since gets the usual refusal, not the stored answer. Keys belong to one credential of one user: a person's sign-in, one API key or one connection each have their own. A key reused with another path, query or body is refused with `422`, and a repeat sent while the first request still runs gets `409`. Each user keeps at most 500 answers; the oldest give way. Nothing else needs to be set up: there is no extra service, and single-instance installations work as they are.

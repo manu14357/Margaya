@@ -14,25 +14,32 @@ Counting and the **Scan** page have their own guide: [Stock counts and scanning]
 ## First steps
 
 1. Add your [sites](/core/functional/apps#sites) in **Settings → Sites**. Stock always belongs to a site.
-2. Set **Tracking** to **Quantity only** on the items you want to keep in stock.
+2. Set **Tracking** to **Quantity only** on the items you want to keep in stock. With [Lots](/core/functional/lots) on, you can also track them by batch or by serial number.
 3. Add a stock location, such as a shelf or a receiving area. A location is optional: stock can also be at a site without one.
 4. Enter your opening stock, by hand or from a CSV file.
 5. Do a first [count](/core/functional/inventory-counts-and-scanning#count-stock) of one or two shelves to check the numbers.
 
 ## Items that keep stock
 
-Only items with **Tracking** set to **Quantity only** have stock. Items that are **Not tracked** and services never have stock. Tracking by batch or serial number isn't available for stock yet.
+**Tracking** on the item decides how its stock is kept:
+
+| Tracking | What is kept |
+| --- | --- |
+| **Not tracked** | No stock. Services never have stock either |
+| **Quantity only** | How many there are in each place |
+| **By batch** | How many of each batch there are in each place. Needs [Lots](/core/functional/lots) |
+| **By serial number** | Where each single piece is. Needs [Lots](/core/functional/lots) |
 
 Quantities are kept in the item's own unit. You can enter another unit, such as a box, when the workspace has a [conversion](/core/functional/apps#conversions) for it.
 
 Once an item has movements, its unit and tracking can't change. Create a new item instead. While an item is on an open document or count, finish or delete that first.
 
-An item's page has a **Stock** tab with **On hand** and **Available**, its locations at each site, its planning, and **Latest movements**.
+An item's page has a **Stock** tab with **On hand** and **Available**, its locations at each site, its planning, and **Latest movements**. With [Production](/core/functional/production) on, **Needed by work orders** lists the open orders that still need the item and how much. With Lots on, the tab also lists the batches or serial numbers in stock.
 
 <Screenshot src="inventory/item-stock" alt="The Stock tab on an item's page with on hand and available totals, the locations at each site and the latest movements" caption="Stock on an item's page" />
 
 <Info>
-**On hand** is everything you have at a site. **Available** leaves out stock that is waiting for inspection or lies in a location that doesn't count as available. Minimums look at available stock.
+**On hand** is everything you have at a site. **Available** leaves out stock that is waiting for inspection, lies in a location that doesn't count as available, or belongs to a [lot that is on hold or rejected](/core/functional/lots#hold-release-and-reject). Minimums look at available stock.
 </Info>
 
 ## Locations
@@ -64,12 +71,12 @@ A location's page shows what is in it, its movements, the locations inside it an
 For a few items, open **Adjust stock** and choose **Set to**. For many, import a file. Both need **Adjust stock** (`stock:adjust`).
 
 1. On the **Stock** tab, open the menu and choose **Import opening stock**.
-2. Select **Save an example file** to see the columns. `item` and `quantity` are required. `revision`, `kind`, `site`, `location`, `unit` and `note` are optional. With one site you can leave `site` out.
+2. Select **Save an example file** to see the columns. `item` and `quantity` are required. `revision`, `kind`, `site`, `location`, `unit` and `note` are optional. With one site you can leave `site` out. Items tracked by batch or serial number also need `lot`, the number, and can have `expires_on`, such as `2027-06-30`.
 3. Choose your file and, if you like, a **Date**. Empty means today.
 4. Select **Check file**. It lists every problem by row and saves nothing.
 5. Import the rows. Either all of them are saved or none.
 
-A file can have up to 5,000 rows and 2 MB. Put the total on one row if an item lies in the same place twice. The import adds to what is there, so Margaya asks you to confirm when an item already has stock, and it refuses the same rows a second time. To undo an import, void the receipts it made.
+A file can have up to 5,000 rows and 2 MB. Put the total on one row if an item lies in the same place twice. An item with batches has one row for each batch and place, and one with serial numbers has one row for each piece. The import adds to what is there, so Margaya asks you to confirm when an item already has stock, and it refuses the same rows a second time. To undo an import, void the receipts it made.
 
 ## Stock documents
 
@@ -81,8 +88,9 @@ Every movement comes from a document. Each kind has its own number:
 | **Shipment** | `SH-00001` | Goods go out |
 | **Transfer** | `TR-00001` | Goods move inside a site or to another site |
 | **Adjustment** | `AD-00001` | The stock is wrong, damaged or scrapped |
+| **Material issue** | `IS-00001` | A work order uses material |
 
-Receipts for a purchase order are made on the order in [Purchasing](/core/functional/purchasing) and show up here too.
+Receipts for a purchase order are made on the order in [Purchasing](/core/functional/purchasing) and show up here too. In the same way, a [work order](/core/functional/production#material) makes its material issues and the receipts of its finished goods. To undo one, use **Take back** on the order.
 
 ### Create and post a document
 
@@ -99,11 +107,15 @@ If you leave the location empty, goods that come in go to the item's **Usual loc
 
 A document's page also shows its movements, linked tasks, files and history. Its menu downloads a **packing slip** for a shipment or a transfer between sites, and a **goods receipt** for a receipt. See [Documents as PDF](/core/functional/record-pdfs).
 
+### Batches and serial numbers
+
+For an item tracked by batch or serial number, the line also asks which ones. Going out, Margaya suggests the batches that expire first. Coming in, leave the number empty to take the next one. The numbers must add up to the quantity of the line, or the document can't be posted. [Lots in stock documents](/core/functional/lots#lots-in-stock-documents) explains it step by step.
+
 ### Warnings and problems
 
 Before posting, Margaya checks the document. What it finds is shown in one of two ways:
 
-- **This can't be done yet** lists problems you have to fix first, such as more stock leaving than there is.
+- **This can't be done yet** lists problems you have to fix first, such as more stock leaving than there is, or a lot that is on hold.
 - **Check before you go on** lists warnings. Read them and select **Go ahead** to accept them. The history keeps which warnings you accepted.
 
 You get a warning when a shipment takes stock below zero and the site allows that with a warning, when a storage rule only warns, and when stock leaves a location that doesn't count as available for one that does.
@@ -145,13 +157,17 @@ From then on, received goods of that item go to the inspection location and show
 - When the goods passed, select **Put away** and choose where they go. You can do it in parts.
 - When they failed, they stay in the inspection location. With Quality on, **Open an NCR** starts a nonconformance report for the line.
 
+Batches and serial numbers of these goods are on hold until the result. Passed releases them, and failed [rejects](/core/functional/lots#hold-release-and-reject) them.
+
 Opening stock is never inspected.
 
 ## Find stock and movements
 
 The **Stock** tab shows the items in stock. Search by number or name, pick a site or a category, or choose **Below minimum**, **Below zero** or **All items**.
 
-The **Movements** tab lists every change, newest first. Filter it by item, kind, site, location and dates. **Export CSV** saves the filtered list, up to 10,000 rows. The **Documents** and **Counts** tabs have an export too. The **Stock** tab has none.
+The **Movements** tab lists every change, newest first. Besides receipts, shipments, moves, adjustments, counts and scrap, it shows what was **Issued to work**, what was **Made**, and batches that were **Split or merged**. Filter it by item, kind, site, location and dates. **Export CSV** saves the filtered list, up to 10,000 rows. The **Stock**, **Documents** and **Counts** tabs have an export too.
+
+The export of the **Stock** tab has one row per item and site, with what is on hand, what is available and the minimum. With **Below minimum** or **Below zero** chosen, it lists only the sites where that is the case. It never holds costs.
 
 ## Minimums and reorder tasks
 
@@ -196,7 +212,7 @@ The **Settings** tab needs **workspace:manage_settings**.
 
 ### Stock rules
 
-**Stock below zero** decides what happens when a shipment takes more than there is: **Don't allow** (the default), **Warn first** or **Allow**. Each site can have its own choice. This only applies to shipments. Moves, adjustments, counts and scrap can never take stock below zero.
+**Stock below zero** decides what happens when a shipment takes more than there is: **Don't allow** (the default), **Warn first** or **Allow**. Each site can have its own choice. This only applies to shipments. Moves, adjustments, counts, scrap and material for work orders can never take stock below zero, and neither can anything tracked by batch or serial number.
 
 Under **Sites**, choose each site's **Receiving location** and **Inspection location**.
 
@@ -224,12 +240,14 @@ An adjustment then has **Send for approval** instead of a post button. Once it i
 | Adjust, correct and void; import opening stock; correct the stock with a count; set minimums; manage kanban cards | **Adjust stock** (`stock:adjust`) | No | No | Yes | Yes |
 | Add and change locations; change the Inventory settings | **workspace:manage_settings** | No | No | Yes | Yes |
 
+People whose role has **Count stock** or **Move stock** but not **View stock** see Inventory in the navigation too. With **Count stock** they get the **Counts** tab and the **Scan** page; with only **Move stock**, just the **Scan** page. They can see which items are in a location, but not how many Margaya expects there.
+
 Guests see no stock. Stock belongs to the workspace, not to a project, so everyone with **View stock** sees all sites.
 
 ## Audit log, API and AI assistants
 
 The [audit log](/core/functional/audit-log) records under **Inventory** when a document is posted, sent, corrected or voided, when a count corrects the stock or is cancelled, and when the settings change. Entries never hold quantities.
 
-Every action is in the API reference under [stock](/api-reference/endpoints/inventory-stock/listStock), [documents](/api-reference/endpoints/inventory-documents/listStockDocuments), [counts](/api-reference/endpoints/inventory-counts/listStockCounts) and [settings](/api-reference/endpoints/inventory/getInventorySettings). [API keys](/core/functional/account-security#api-keys) can be limited to the **Stock** area. Stock changes don't send webhooks.
+Every action is in the API reference under [stock](/api-reference/endpoints/inventory-stock/listStock), [documents](/api-reference/endpoints/inventory-documents/listStockDocuments), [counts](/api-reference/endpoints/inventory-counts/listStockCounts) and [settings](/api-reference/endpoints/inventory/getInventorySettings). [API keys](/core/functional/account-security#api-keys) can be limited to the **Stock** area. Stock changes don't send webhooks, but [lots](/core/functional/lots#audit-log-api-and-ai-assistants) and [work orders](/core/functional/production#audit-log-api-and-ai-assistants) do.
 
 Assistants connected through [MCP](/core/integrations/mcp) can look up stock, movements, locations and documents. They can't change them.

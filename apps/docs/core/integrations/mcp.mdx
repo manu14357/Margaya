@@ -290,6 +290,9 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs; see [Items](/core/functional/items))
 - Stock (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations`, `list_stock_documents`, `get_stock_document` (needs the Inventory app on; never returns costs; see [Inventory](/core/functional/inventory))
 - Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices; a person always releases and sends the order; see [Purchasing](/core/functional/purchasing))
+- Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; never returns costs; see [Production](/core/functional/production))
+- Work instructions (read only): `get_work_instruction` (needs the Production app on; see [Work instructions](/core/functional/work-instructions))
+- Lots (read only): `search_lots`, `get_lot`, `trace_lot` (needs the Lots app on; see [Lots and serial numbers](/core/functional/lots))
 - Approvals: `get_task_approvals`, `request_task_approval` (see [Approvals and locked tasks](/core/functional/approvals)). There is no tool to approve or reject: a decision is made by the named approver themself, in the app or through the API with their own session or API key.
 - Agents: `list_agents`, `run_agent`, `get_agent_run` (needs AI to be on for the workspace; see [AI agents](/core/functional/ai-agents))
 

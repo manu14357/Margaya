@@ -1,0 +1,177 @@
+---
+title: Shop Floor
+description: Plan the queue of each work center, and start, pause, report and finish work on a phone, a tablet or a shared device
+---
+
+This page covers two parts of [Production](/core/functional/production): the **Queue**, where a planner decides what is made next, and the **Shop floor** page, where people do the work and report it.
+
+<Info>
+Work only reaches the floor when its order is [released](/core/functional/production#release). An operation is one step of an order, such as cutting or welding.
+</Info>
+
+## Plan the queue
+
+The **Queue** tab shows the open operations of all released orders as cards. **Columns by** groups them by **Work center** or by **Status**. Search for an operation, an order or an item, and filter by person, project and site.
+
+<Screenshot src="production/queue" alt="The Queue tab with a column for each work center and the waiting and running operations as cards" caption="The queue, one column per work center" />
+
+Without any planning, cards are sorted by the order's priority and then its due date. To change that, drag a card to another place. Cards you placed by hand come first. The menu on a card does the same without dragging:
+
+| Choice | What it does |
+| --- | --- |
+| **Move to the top**, **Move up**, **Move down** | Changes its place in the queue |
+| **Back to automatic order** | Sorts it by priority and due date again |
+| **Move to a work center** | Plans it somewhere else. The other work center must run the same process |
+| **Assign to** | Gives it to someone. They get a notification |
+| **Open** and the order's number | Shows the whole order |
+
+You can also move a card with the keyboard. Press Space to pick it up, use the arrow keys, press Space to drop it, or Escape to cancel.
+
+A card can't move while someone is working on it. Pause the work first. You can only assign people who can see the order.
+
+Planning needs **Edit work orders** (`work_order:update`). Everyone with **View work orders** can look at the queue. It shows up to 500 operations, so narrow the list when there are more.
+
+## Open the shop floor
+
+Select **Shop floor** in the side panel of Production, or the button at the top of the **Queue** tab. The page has two views.
+
+<Screenshot src="production/floor" alt="The Shop floor page on a tablet with My work and Station, a scan field, the operation that is running now and what was worked on lately" caption="The Shop floor page" />
+
+**My work** is for someone who moves between machines. It shows what is **Running now**, what is **Assigned to you** and what you **Worked on lately**.
+
+**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. Use **Change work center** when the device moves.
+
+Work centers come from [Maintenance](/core/functional/maintenance#work-centers-and-processes). Without that module, use **My work** and scanning.
+
+### Scan to open work
+
+Scan the code on a printed [traveler](/core/functional/production#the-orders-page), or the label of a serial number or a batch. You can also type the number of an order or its reference. Margaya opens the operation. An order with several open operations shows them all and asks **Which one?**.
+
+Scanning only opens a page. It never starts a timer or changes anything.
+
+The label of a serial number opens the page of that one piece. It shows the next operation, the route with what is done, what was reported and which parts are in it.
+
+## Work on an operation
+
+Select a card to open the operation. The big buttons are made for gloves and small screens.
+
+<Screenshot src="production/floor-operation" alt="An operation on a tablet with a running timer, large buttons for good pieces, scrap and rework, Finish, and the work instruction below" caption="An operation on the floor" />
+
+### Start, pause and stop
+
+- **Start work** counts your own time.
+- **Start setup** counts the time to get the machine ready. It is kept apart from the work itself.
+- **Start machine** counts the time the machine runs. It shows only when the operation has a work center.
+
+While a timer runs, its button becomes **Pause** and shows the time. On a keyboard, the Space key starts and pauses the work.
+
+**One person has one timer.** Starting something else stops the timer you had, also one on a normal task. So your time is never counted twice.
+
+**One machine has one timer.** Machine time belongs to the work center and not to a person. You can start the machine, walk away and work on something else. If the machine still runs another operation, Margaya warns you and stops that one when you go on.
+
+Stopping is always possible, even when the order was paused in the meantime.
+
+The first start or report moves the order to **In progress**.
+
+### When you can't start
+
+| What you see | Why | What to do |
+| --- | --- | --- |
+| The order isn't released, or is on hold | A planner decides when work starts | Ask for it to be released or resumed |
+| Earlier operations aren't done | The work before this one comes first | Finish it, or ask an admin to [allow an early start](/core/functional/production#on-the-floor) |
+| The work center is down | Maintenance has a [breakdown](/core/functional/maintenance) open for it | Wait for the repair, or have the work moved to another machine |
+| The work center is being maintained | Planned maintenance is under way | This is a warning. You can go on |
+| The pieces are on hold | Someone [held their serial numbers or batch](/core/functional/lots#hold-release-and-reject) | Ask quality to release them |
+
+## Report pieces
+
+1. Select **Good**, **Scrap** or **Rework**.
+2. Enter how many on the number pad, or tap **All**. When the pieces have serial numbers, choose them or scan them.
+3. For scrap, choose a reason or write a note. For rework, a reason is optional.
+4. Confirm with the big button. It repeats what you entered, so you can check it once more.
+
+Good pieces move on to the next operation. **Scrap** means the piece is lost. **Rework** means it stays here and needs more work. To plan the extra work as its own step, a planner uses [Send back for rework](/core/functional/production#change-the-operations) on the order.
+
+More good pieces than planned are refused, unless an admin allows some extra.
+
+### Take back a report
+
+Open the **Reports** tab and select **Take back** next to your report. The report stays in the list, marked **Taken back**, so nobody wonders where the number went. To take back someone else's report you need **Edit work orders**.
+
+It isn't possible any more once the pieces are in stock. The receipt has to be taken back first, on the order.
+
+## Steps, checks and material
+
+The tabs under the buttons hold what you need for the work. **Steps** and **Instruction** show only when the operation has them.
+
+- **Steps**: what to record, such as a measured length, a photo or a pass or fail. A number outside its limits counts as failed. Required steps must be answered and passed before you can finish.
+- **Instruction**: the [work instruction](/core/functional/work-instructions) for this operation.
+- **Material**: what the order needs here. [Scan a label or select **Issue**](/core/functional/production#issue-material) to take it.
+- **Reports**: what was reported so far, and by whom.
+- **Files**: drawings and photos of the operation, the order and the item.
+- **Notes**: messages for the next shift.
+- **Details**: the order, the planned time, your time, everyone's time and the machine's time.
+
+If the operation has an [inspection checklist](/core/functional/inspections), select **Start the inspection**. It opens on the order's task. It has to be signed off and passed before you can finish. This needs inspections turned on in the order's project, and a checklist that belongs to that project.
+
+## Finish an operation
+
+Select **Finish** when the pieces are done. Margaya stops the timers of the operation and tells you what comes next.
+
+When something is missing, you see **Not quite done** with the list. Depending on what it is, you can:
+
+- Select **Report … good and finish**, when you only forgot to report the pieces.
+- Select **Finish short** and give a reason, when fewer pieces are enough and an admin [allowed it](/core/functional/production#on-the-floor).
+- Select **Finish anyway** and give a reason. This needs **Edit work orders**.
+
+An admin can let an operation finish by itself as soon as all its pieces are reported.
+
+The last operation finishes the order. The pieces then go into stock and the order is **Completed**.
+
+**Open again** brings back an operation that was finished too early. It needs **Edit work orders** and isn't on shared devices.
+
+## When something is wrong
+
+There is no list of reasons for a stopped machine. Instead, report what is wrong, so someone can act on it. On the **Details** tab, under **Something wrong?**:
+
+- **Report a machine problem** raises a [maintenance order](/core/functional/maintenance) for the work center. It shows when Maintenance is on and you may report problems.
+- **Report a quality issue** raises an [NCR](/core/functional/quality) about the order. It shows when Quality is on.
+
+Pause your timer while you wait. Your time then says how long you really worked.
+
+## End your shift
+
+On **My work**, **End my shift** stops all your running timers. It finishes nothing, so the next shift can carry on. **Today** shows how long you worked on orders today.
+
+## Without a connection
+
+If the connection drops while you are on an operation, keep working. Starting, pausing, reporting, finishing, answering steps and ending the shift are saved on the device. Margaya sends them when you are back online, with the time you tapped the button.
+
+A change can be refused later, for example when the order was paused in the meantime. The page then asks you to open the offline changes and settle it. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention).
+
+Opening other orders, issuing material and taking back reports need a connection.
+
+## On a shared device
+
+On a [shared device](/core/functional/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page, follow work instructions, and issue and return material.
+
+The order list, the queue, costs, settings, receiving finished goods and opening finished work again need a person's own sign-in. A device that is limited to some projects shows only the orders of those projects.
+
+## On a wall screen
+
+A [wallboard](/core/functional/wallboards#slides) can show a work center: what runs **Now**, what is **Next**, and if the machine is down. It shows only orders of the wallboard's project.
+
+## Where the time goes
+
+Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time-from-the-shop-floor) on the order's task, with the name of the operation. Correct an entry there if a timer ran too long. With [Costing](/core/functional/costing) on, it also gives the order its labour and machine cost.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| Look at the queue and the shop floor | **View work orders** (`work_order:read`) | Yes | Yes | Yes | Yes |
+| Start, pause, report, answer steps, finish, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
+| Plan the queue, finish anyway, open again, take back other people's reports | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
+
+You see only the operations of orders whose project you can see.

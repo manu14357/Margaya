@@ -46,6 +46,11 @@ Under **Affected material**, add a line for each part, drawing or batch that is 
 
 Each line starts **Not decided**. Deciding what happens to it is the disposition: **Use as is**, **Rework**, **Repair**, **Scrap**, **Return to supplier**, **Return to customer** or **Concession**. The decision is recorded with who made it and when; setting it back to **Not decided** takes it back. A disposition is a recorded decision only: it doesn't move any stock.
 
+With the [Lots](/core/functional/lots#hold-release-and-reject) app on, pick the batch or serial number of an item that is tracked that way. The lot is then on hold until you decide:
+
+- **Use as is**, **Rework**, **Repair** and **Concession** release it.
+- **Scrap**, **Return to supplier** and **Return to customer** reject it. If the line covers only a part of a batch, the batch stays on hold instead.
+
 A decided line keeps what it covers until its disposition goes back to **Not decided**; only its note can still change. Only a line that is not decided can be removed.
 
 ### Actions

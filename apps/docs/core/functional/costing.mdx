@@ -21,7 +21,7 @@ Open **Customize sidebar** and select **Settings** on the Costing row under **Mo
 
 Logged time is priced with hourly rates. Open the **Rates** tab and select **Add rate**:
 
-1. Choose the **Rate**: **Cost rate** (what an hour costs) or **Bill rate** (what a billable hour is worth). Work centers take **Cost rate**, **Machine rate** and **Overhead rate** instead of a bill rate.
+1. Choose the **Rate**: **Cost rate** (what an hour costs) or **Bill rate** (what a billable hour is worth). Work centers take **Cost rate**, **Machine rate** and **Overhead rate** instead of a bill rate. [Work orders](#work-orders) use these.
 2. Choose what it **Applies to**: **Workspace default**, a **Person**, a **Role** or a **Work center** (from [Maintenance](/core/functional/maintenance#work-centers-and-processes)).
 3. Enter the amount **Per hour** (in the workspace currency), the day it applies **From**, and optionally **Until (optional)** and a **Note (optional)**.
 
@@ -76,7 +76,31 @@ Use **Whose expenses** to switch between **Everyone** and **Mine**. People who m
 
 ## What an item costs
 
-The cost of an item is kept on the item, not in this app. It shows on the item's **Cost** tab to people with **View costs**. Receiving a [purchase order](/core/functional/purchasing#what-an-item-costs) sets it from the price paid, or someone with **Set item costs** types it in. It isn't added to a project's costs.
+The cost of an item is kept on the item, not in this app. It shows on the item's **Cost** tab to people with **View costs**. It isn't added to a project's costs. It changes in three ways:
+
+- Receiving a [purchase order](/core/functional/purchasing#what-an-item-costs) sets it from the price paid.
+- Receiving finished goods of a [work order](/core/functional/production#where-the-cost-goes) sets it to the average of what you had and what you made. The tab then shows **From work order** and the order's number.
+- Someone with **Set item costs** types it in.
+
+Turn on **Keep this cost when the item is bought or made at another cost** to keep a cost you typed. Buying or making the item then leaves it alone.
+
+## Work orders
+
+With [Production](/core/functional/production#costs) on, each work order has its own costs, on its **Costs** tab. This app gives the rates for the time.
+
+Time on an order is priced at the work center's rates of that day:
+
+- **Cost rate** for the hours people worked
+- **Machine rate** for the hours the machine ran
+- **Overhead rate** for every hour an operation is worked on. An hour counts once, also when several people or the machine work at the same time
+
+An operation without a work center uses the average of the work centers that can do its process. If there is no rate for them, the workspace default is used.
+
+<Warning>
+The hours people work on an order also count in the project's costs, there at each person's rate. The two answer different questions. Never add them together. Machine time is only in the order's costs.
+</Warning>
+
+Order costs use the company currency. If Costing uses another currency, time on orders gets no cost.
 
 ## Lock a period
 

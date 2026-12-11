@@ -20,8 +20,15 @@ People who can manage workspace settings (Owners and Admins by default) manage w
 | A maintenance order is completed | Maintenance | An order is completed |
 | An item method is activated | Items | A make method version is activated |
 | A change request is released | Items | An engineering change request is released |
+| A lot in stock expires soon | Lots | A lot that is still in stock gets close to its expiry date |
+| A lot is put on hold | Lots | Someone or an NCR puts a lot on hold. Not for holds that come from a recall |
+| A lot is rejected | Lots | A lot is rejected |
+| A recall is opened | Lots | Someone opens a recall |
+| A work order is released | Production | A work order is released |
+| A work order is completed | Production | A work order is completed |
+| A work order is cancelled | Production | A work order is cancelled |
 
-NCR and inspection triggers can be limited to some projects. A trigger whose app is turned off never fires.
+NCR, inspection and work order triggers can be limited to some projects. A trigger whose app is turned off never fires.
 
 ## Actions
 
@@ -29,7 +36,7 @@ A rule runs one to five actions, in order:
 
 - **Create a task** in a project of the workspace, with a title, an optional description, priority and due date. The new task is linked to the record, so it shows under the record's tasks.
 - **Notify people**: chosen people and everyone with chosen workspace roles, with an optional message. Only people who can see the record are told.
-- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders and change requests have a task of their own; an item does not, so these actions do nothing for item triggers.
+- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders, change requests and work orders have a task of their own; items, lots and recalls do not, so these actions do nothing for their triggers.
 
 Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
 

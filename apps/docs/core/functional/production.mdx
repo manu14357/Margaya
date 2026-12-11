@@ -1,0 +1,336 @@
+---
+title: Production
+description: Plan work orders from your items, give them material, follow them on the board and the floor, and compare what they should cost with what they did
+---
+
+The **Production** app turns "make 50 of these by Friday" into a work order. The order knows how the item is made, what material it needs and where each step is done. People report their work on the floor, finished goods go into stock, and you see what it cost.
+
+Production is one of the workspace [modules](/core/functional/apps). Like every module it starts off, and it needs the [Items](/core/functional/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
+
+Two parts have their own guide:
+
+- [Work on the shop floor](/core/functional/production-floor): the queue, timers and reporting pieces.
+- [Work instructions](/core/functional/work-instructions): steps with photos and checks that people follow.
+
+Production works on its own, and does more with other modules on:
+
+| Module | What it adds |
+| --- | --- |
+| [Inventory](/core/functional/inventory) | Material leaves stock and finished goods go in. Without it, only the order's own figures change |
+| [Lots](/core/functional/lots) | Batch and serial numbers for material and finished goods |
+| [Maintenance](/core/functional/maintenance#work-centers-and-processes) | Work centers, a queue for each one, and machine problems reported from the floor |
+| [Costing](/core/functional/costing) | Hourly rates, so time on an order gets a cost |
+| [Quality](/core/functional/quality) | Quality issues reported from the floor |
+
+<Screenshot src="production/orders" alt="The Work orders tab with four orders for a guide roller, from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
+
+## First steps
+
+1. Write how the item is made: its materials and operations, in a [make method](/core/functional/item-methods). Make that method **Active**.
+2. Add a [site](/core/functional/apps#sites) in **Settings → Sites**. With Inventory on, an order needs one before it can be released.
+3. Choose a project for the orders. Each order gets a card on that project's board.
+4. Create a work order and release it.
+
+## Create a work order
+
+You need **Create work orders** (`work_order:create`) and permission to create tasks in the project.
+
+1. On the **Work orders** tab, select **New work order**.
+2. Choose the **Item**, the **Quantity**, the **Due date** and the **Project**. With more than one site, choose the **Site** too.
+3. Open **More details** for a **Start date**, **Extra for scrap**, a **Priority**, a **Customer**, a **Reference** and **Notes**. The notes show on the floor.
+4. Select **Create work order**.
+
+**Extra for scrap** is how many more pieces to start, because some will fail. Material and operations are planned for the ordered pieces plus the extra ones.
+
+Each order gets a number such as `WO-00001`. It starts as a draft, with its own copy of the item's active make method: the operations, steps, tools, settings and materials. Kits are replaced by their parts. An item without operations gets one operation with the item's name.
+
+You can also start an order from two other places:
+
+- **On an item's page**, the **Work orders** section has **New work order**.
+- **On a task**, choose **Make it a work order**. The task becomes the card of the order.
+
+### Split a large quantity
+
+Turn on **Split into several orders** to make one quantity in parts. Enter the **Total quantity**, the **First due date**, the **Pieces per order** and the **Days between due dates**. The last order takes the rest. You can make up to 100 orders at once. Either all of them are created or none.
+
+### When the method changes later
+
+A new version of the item's make method never changes an order that exists. A draft shows **The item has a newer method**. Select **Copy the current method** to use it. This replaces the operations and materials of the draft, along with any changes you made to them.
+
+## The card on the board
+
+Every order has one task, which is its card. The project of that task decides who sees the order.
+
+The order moves the card. When you release, pause or complete the order, the card goes to the matching column. The due date, the start date and the priority follow the order too. It doesn't work the other way around: dragging the card never changes the order. An admin can choose the columns under [Settings](#where-the-task-goes).
+
+The task shows the order's number, status and progress. Comments, attachments and time work as on any other task. The task of an order can't be moved to the trash, unless the order is a draft or was cancelled.
+
+## The life of an order
+
+| Status | Meaning | What you can do next |
+| --- | --- | --- |
+| **Draft** | Being planned. Everything can change | **Release**, **Delete draft** |
+| **Released** | Ready for the floor | Work starts it by itself, **Pause**, **Complete** |
+| **In progress** | Someone started or reported work | **Pause**, **Complete** |
+| **Paused** | Nobody can start work on it | **Resume** |
+| **Completed** | The pieces are made | **Close order**, **Open again** |
+| **Closed** | Finished for good | Nothing. Closing is final |
+| **Cancelled** | Called off | Nothing. Cancelling is final |
+
+### Release
+
+**Release** sends the order to the floor. Margaya checks it first.
+
+It stops the release when:
+
+- the order has no site and Inventory is on
+- an operation needs a work instruction that isn't published, or none is chosen
+- the item has serial numbers and the quantity isn't a whole number, or is above 1,000 pieces
+
+It warns you, and lets you go on, when material is short at the site, when the item isn't released or in use, or when a work center is switched off.
+
+Releasing fixes the version of each work instruction and the cost estimate. With [Lots](/core/functional/lots) on, it also gives the order its batch number, or one serial number for each piece.
+
+To release many drafts, open the menu on the **Work orders** tab and choose **Release drafts**. Each order is checked on its own. One that can't be released stays a draft.
+
+### Pause and resume
+
+**Pause** stops every running timer on the order. Nobody can start work until you select **Resume**. The order then goes back to where it was.
+
+### Complete
+
+An order completes by itself when its last operation is finished on the floor. You can also select **Complete** on the order:
+
+1. Enter the **Good pieces to add now**, when not everything is reported yet.
+2. If there are fewer than ordered, say why. An admin decides in [Settings](#on-the-floor) if finishing with fewer is allowed at all.
+3. Confirm. Margaya reports the pieces on every open operation and stops running timers.
+
+Finished pieces that aren't in stock yet are received at the same time.
+
+Required steps, inspections and work instructions must be done first. When a required work instruction isn't finished, people with **Edit work orders** can give a reason and complete the order anyway.
+
+**Open again** takes a completed order back to **In progress**. Pieces you already received stay received.
+
+### Close
+
+**Close order** ends the order for good. Nothing more can be added: no time, no material and no pieces. Do it when everything is reported and received. Pieces that aren't in stock by then can't be received any more, so Margaya warns you. Any cost that is left on the order is written as its [variance](#costs).
+
+Only admins and owners can close by default.
+
+### Cancel
+
+**Cancel order** stops the work and can't be undone. Give a reason. Margaya warns you about material that is still out, pieces that are already in stock, orders that make parts for this one, and costs that will be written off.
+
+Return unused material before you cancel. What you don't return counts as used.
+
+## The order's page
+
+An order opens on **Operations**. The other tabs are **Materials**, **Costs**, **Production record**, **Files** and **History**. History also has the comments.
+
+<Screenshot src="production/order-page" alt="A work order in progress with its three operations, how many pieces each has finished, and its item, dates, customer and project beside them" caption="A work order" />
+
+**Edit** changes the quantity, dates, priority, customer and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
+
+**Duplicate** starts a new draft for the same item. It copies the item's current make method, not the changes you made on this order.
+
+**Print traveler** makes a PDF to hang on the job. It lists the operations, steps and materials, with a QR code for each operation. Scanning a code opens that operation on the floor.
+
+### Change the operations
+
+The operations belong to this order only. Changing them never changes how the item is usually made.
+
+- **Add operation** adds one, for example an extra deburring step.
+- The menu on an operation has **Edit**, **Move up**, **Move down** and **Remove**. An operation with reported work can't be removed.
+- **Open on the floor** shows the operation the way people at the machine see it.
+- **Send back for rework** takes pieces that aren't good and adds a new rework operation right after this one. The pieces count here once the rework is done.
+
+An operation starts after the one before it, unless you choose others under **Starts after**.
+
+### Parts made here
+
+When a material is an item you make yourself and there isn't enough, it is listed under **Parts made here**. Select **Make it** to create an order for the part. The two orders are linked, and the part's order shows what it is **Made for**.
+
+## Material
+
+The **Materials** tab lists what the order needs. Each row shows how much is issued, and says **Short** when the site doesn't have enough.
+
+<Screenshot src="production/materials" alt="The Materials tab of a work order: each part with how much was issued, the batch that was used, and the document that took it out of stock" caption="Material issued to an order" />
+
+The needed quantity is the quantity per piece times the pieces to start, plus the expected loss. It is rounded up to what the unit allows.
+
+With **Inventory** on, material moves with a [stock document](/core/functional/inventory#stock-documents) of the kind **Material issue**. Its number starts with `IS-`.
+
+### Issue material
+
+1. Select **Issue**.
+2. Enter what you take, or select **Everything**.
+3. Choose where to take it from. If you don't, Margaya takes it from the material's own location, then from the work center, then from the place with the most.
+4. For a material tracked by batch or serial number, choose the numbers.
+5. Confirm.
+
+With a scanner, select **Scan** and scan the label of a batch, a serial number or an item. A material tracked by batch or serial number needs the label with that number.
+
+You can issue material until the order is closed or cancelled. Taking more than planned is stopped unless an admin allows some extra in [Settings](#more-than-planned).
+
+### Return material
+
+**Return material** in the menu puts back what wasn't used. It goes to the place it came from, unless you choose another.
+
+### Let material be taken automatically
+
+For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/functional/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
+
+The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first.
+
+<Warning>
+Material tracked by batch or serial number is never taken automatically, because nobody said which number was used. Issue it by hand or with a scan. Margaya warns you on receiving when it is missing.
+</Warning>
+
+### Make a picking list
+
+**Make a picking list** prepares a transfer that brings what is missing to the line. Choose where to **Bring it to**, or leave **The work center's own location**. Material that is already there, or on an open picking list, is left out.
+
+Nothing moves until someone picks the list. It is a normal [transfer](/core/functional/inventory#transfers), and it shows under **Picking lists** on the order. The pieces still have to be issued to the order at the line.
+
+### Change the material
+
+**Add material**, **Change** and **Remove** change this order only. A material can't be removed while some of it is issued.
+
+## Put finished goods into stock
+
+Good pieces from the last operation wait under **Finished goods** on the **Materials** tab.
+
+1. Select **Receive**.
+2. Enter how many, or choose the serial numbers.
+3. Pick the location in **Put in**, or leave the usual one.
+4. Confirm.
+
+You can receive in parts. You can't receive more than was reported good. For an item tracked by batch, the pieces go into the order's batch. Select **Change batch** to use another number.
+
+When the last operation is finished on the floor, the rest is received by itself.
+
+### Take back a mistake
+
+**Take back** next to an issue, a return or a receipt undoes it in stock and on the order. It stays in the list, marked as taken back. Taking back a receipt also puts back the material it took automatically. You need **Adjust stock** (`stock:adjust`) and a reason. Once an order is closed or cancelled, nothing can be taken back.
+
+## Costs
+
+The **Costs** tab shows to people with **View costs** (`cost:read`). It sets the **Estimate** from the release next to the **Actual** cost, and shows the **Difference**:
+
+<Screenshot src="production/costs" alt="The Costs tab with labour, machine and material, each with its estimate, what it really cost and the difference, then the same by operation and by material" caption="What an order was meant to cost, and what it did" />
+
+| Cost | Where it comes from |
+| --- | --- |
+| **Labour**, **Machine**, **Overhead** | The time at each operation, at the rates of its work center. Needs [Costing](/core/functional/costing#rates) |
+| **Material** | What was issued, at the item's cost on that day |
+| **Other costs** | What you add by hand, such as a subcontractor |
+
+Below it you see the cost by operation and by material, and the **Cost per good piece**.
+
+**Add cost** adds an amount with **What for** and a **Date**. Use a minus for money you get back. **Take back** removes it again. Both also need **Edit work orders** (`work_order:update`).
+
+If a rate or an item cost was missing, the tab says how much time or which item has no cost. Set the rate or the cost first, then select **Add the missing costs**.
+
+### Where the cost goes
+
+Receiving finished goods moves cost from the order into stock. It also updates the item's cost, as the average of what you had and what you made. Closing the order writes what is left as **Variance at close**. Cancelling writes it off.
+
+Someone can [keep an item's cost fixed](/core/functional/costing#what-an-item-costs). Then orders leave it alone.
+
+<Info>
+The order prices hours at the work center's rates. A [project's costs](/core/functional/costing#project-budgets-and-actual-cost) price the same hours at each person's rate. They answer two different questions, so never add them together.
+</Info>
+
+Costs are kept in the company currency and nothing is converted. If Costing uses another currency, time on orders gets no cost.
+
+## Production record
+
+A production record is a fixed copy of what was made: the pieces, the people and their time, the steps and checks, the material with its batch and serial numbers, and what went into stock. It never shows costs.
+
+<Screenshot src="production/record" alt="A saved production record with what was made, from which batches, by whom and when" caption="A production record" />
+
+1. Once the order is completed, open **Production record** and select **Save record**.
+2. If someone should look at it first, they select **Mark as reviewed**.
+3. Select **Confirm**. Your name and the time stay with that version.
+
+A saved version never changes. If the order changes later, the tab says how many things are different and offers **Show changes** and **Save new version**. For a confirmed record, select **Correct the record** and give a reason. The old version stays in the list.
+
+Each version can be downloaded as a PDF. An admin can require a confirmed record before an order can close.
+
+Saving and reviewing need **Complete work orders** (`work_order:complete`). Confirming needs **Close work orders** (`work_order:close`).
+
+## Find orders
+
+On the **Work orders** tab, search by number, item, customer or reference. Filter by status, project and site, or choose **Open** or **Late**. Sort by due date, priority, item or number. The export saves the filtered list as CSV, up to 10,000 rows.
+
+## Dashboard
+
+<Screenshot src="production/dashboard" alt="The production dashboard with open, late and due orders, finished orders, good pieces, scrap by reason and hours by work center" caption="The production dashboard" />
+
+The **Dashboard** tab shows what needs attention and how it went:
+
+- **Open orders**, **Late**, **Due in 7 days**, **In progress**, **Ready to close** and **Drafts**
+- the late orders
+- for the period you choose: finished orders that were on time or late, **Good pieces**, **Scrap by reason** and **Hours by work center**
+- with **View costs**: **Work in progress**, what was charged, moved to stock and written off, and the variance
+
+Pieces are counted in one unit at a time. Choose it in **Unit**. **Export CSV** saves the orders that still hold cost, up to 5,000 rows.
+
+The dashboard counts only orders in projects you can see.
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**.
+
+### New work orders
+
+Choose the **Project** and the **Site** a new order starts with, or leave **Ask each time**.
+
+### On the floor
+
+| Setting | What it does |
+| --- | --- |
+| **Start before the operation ahead is done** | **Not allowed** (the default) or **Allowed after a warning** |
+| **Finish with fewer pieces than planned** | **Not allowed** (the default) or **Allowed after a warning**. People give a reason |
+| **Finish an operation by itself** | Finishes an operation when all its pieces are reported. Off by default |
+| **Lots and serial numbers must be scanned** | Choosing a number from a list is not enough. Shows when Lots is on |
+| **Confirm the production record before closing** | An order can't close without a confirmed, current record |
+
+### More than planned
+
+**Pieces over the ordered quantity** and **Material over the planned quantity** say how far people can go over, in percent. 0% stops at the plan. Above 0%, choose if Margaya warns first or allows it without a warning.
+
+### Where the task goes
+
+Choose a project, and then the column its orders' tasks move to for each status. Without a choice, Margaya uses the usual column for that status. A column that needs an approval can't be chosen.
+
+### Reasons
+
+Add the reasons people pick for **Scrap** and **Rework**, such as *Wrong size*. A reason that was used can't be deleted. Switch it off instead.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See orders, the queue and the dashboard | **View work orders** (`work_order:read`) | Yes | Yes | Yes | Yes |
+| Create orders | **Create work orders** (`work_order:create`) | No | Yes | Yes | Yes |
+| Change orders, operations and materials, pause and resume, plan the queue, delete drafts | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Release orders | **Release work orders** (`work_order:release`) | No | Yes | Yes | Yes |
+| Work on the floor: timers, pieces, steps, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
+| Complete orders and open them again, receive finished goods, save and review the record | **Complete work orders** (`work_order:complete`) | No | Yes | Yes | Yes |
+| Close orders and confirm the record | **Close work orders** (`work_order:close`) | No | No | Yes | Yes |
+| Cancel orders | **Cancel work orders** (`work_order:cancel`) | No | No | Yes | Yes |
+| See costs | **View costs** (`cost:read`) | No | No | Yes | Yes |
+| Change the settings and reasons | **workspace:manage_settings** | No | No | Yes | Yes |
+
+A picking list needs **View work orders** and **Move stock** (`stock:move`). Taking back an issue or a receipt needs **Adjust stock** (`stock:adjust`). Change roles under **Settings** → **Workspace** → **Roles**.
+
+An order follows its project. In a [restricted project](/core/functional/restricted-projects), only its people see the order. When other orders need a material, the item's page counts the ones you can't see and doesn't name them. Guests don't see Production.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Work orders** when an order is created, changes status or is deleted. Changes to the settings are under **Production**. Entries never hold costs.
+
+[Webhooks](/core/functional/webhooks#events) send `work_order.*` events, such as `work_order.released` and `work_order.operation_finished`. [Workspace automation](/core/functional/workspace-automation) can react when an order is released, completed or cancelled. Neither holds a cost.
+
+Everything here is in the API. [API keys](/core/functional/account-security#api-keys) can be limited to the **Work orders** area. Assistants connected through [MCP](/core/integrations/mcp) can look up orders and the queue of a work center. They can't change them, and they never see costs.

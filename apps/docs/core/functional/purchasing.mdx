@@ -63,7 +63,26 @@ On **Items and prices**, select **Add item**. You can also do it from the item: 
 
 **Import suppliers** reads a CSV file of up to 5,000 rows. Only the `name` column is needed. **Check the file** lists every problem first, and then either every row is imported or none. Rows match your suppliers by `number`, or else by name.
 
-Suppliers you already have stay as they are unless you choose **Update them from the file**. Empty cells change nothing. An import never approves a supplier, and never changes the contacts, addresses or status of one you already have. It holds no prices. **Export CSV** on the list gives you a file with the same columns.
+Suppliers you already have stay as they are unless you choose **Update them from the file**. Empty cells change nothing. An import never approves a supplier, and never changes the contacts, addresses or status of one you already have. It holds no prices; those have [their own import](#import-a-price-list). **Export CSV** on the list gives you a file with the same columns.
+
+### Import a price list
+
+On a supplier's **Items and prices** tab, **Import** reads that supplier's items and prices from a CSV file of up to 20,000 rows. Select **Check the file** first: it lists every problem and what would change, and saves nothing. Then either every row is imported or none.
+
+There is one row for each price. The rows of one item belong together. Fill in the other columns on its first row, and leave them empty or repeat them on the rest.
+
+| Column | What it holds |
+| --- | --- |
+| `item_number` and `item_revision` | Your item. Without a number, the row is matched by `supplier_part_number`, if only one of this supplier's items has it |
+| `supplier_part_number`, `min_order_quantity`, `order_multiple`, `lead_time_days`, `preferred`, `active` | The same fields as above |
+| `purchase_unit` and `units_per_purchase_unit` | The unit the supplier sells, and how many of the item's own unit it holds |
+| `from_quantity`, `unit_price`, `currency`, `valid_from` | One price. Without a quantity it counts from 1, and without a currency it is in the supplier's own |
+
+Items already on the list stay as they are unless you choose **Update them from the file**. Then the file's details and prices replace the saved ones. Empty cells change nothing, and saved prices that aren't in the file stay. Importing the same file twice changes nothing.
+
+An import never changes the unit of an item that already has prices, and never makes the supplier preferred when the item has another preferred supplier. Do both on the supplier's page.
+
+**Export items and prices** in the supplier's menu gives you a file with the same columns. You can edit it in a spreadsheet and import it again. Importing needs **Edit suppliers**, **View items** and the right to [see prices](#who-can-see-prices).
 
 ## Purchase requests
 
@@ -155,8 +174,8 @@ To correct a mistake, void the receipt in [Inventory](/core/functional/inventory
 
 - **Close short** on a line: the rest isn't coming. **Expect the rest again** undoes it.
 - **Close order**: nothing more can be received, even when lines are still open.
-- **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself.
-- **Reopen**: a closed order can be received again. A cancelled one becomes a draft and must be released again.
+- **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself. If the order was made from a [supplier quote](/core/functional/supplier-quotes), the quote can be ordered again.
+- **Reopen**: a closed order can be received again. A cancelled one becomes a draft and must be released again. It takes its supplier quote back if nobody has ordered or cancelled that quote since. Otherwise the order reopens without the quote, and its history says why.
 
 In the more menu, **Copy to a new order** starts a new draft with the same lines, and **Save prices to supplier** puts the order's prices in the supplier's price list.
 
@@ -172,7 +191,7 @@ The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 d
 
 Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it.
 
-With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought at another price** so that deliveries leave it alone.
+With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought or made at another cost** so that deliveries leave it alone.
 
 ## Settings
 
