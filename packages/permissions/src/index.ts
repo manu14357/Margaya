@@ -139,6 +139,38 @@ export const statement = {
   // split and merge; hold: hold, release and reject; recall: run a recall
   // and hold everything it finds (owners and admins by default).
   lot: ["read", "update", "hold", "recall"],
+  // Customers, shared by the Sales and Service apps. share: make and turn
+  // off the customer's portal link, and mark files "share with customer".
+  customer: ["create", "read", "update", "delete", "share"],
+  // Prices, totals and margins of quotes, orders and price lists. Without it
+  // the same screens show quantities only. Margins also need cost:read.
+  sales_price: ["read"],
+  // Sales app. send: send a quote, record its answer and turn it into an
+  // order; confirm: confirm an order and put it on the way; close: close,
+  // cancel and reopen orders. Owners and admins close by default.
+  sales_quote: ["create", "read", "update", "delete", "send"],
+  sales_order: ["create", "read", "update", "delete", "confirm", "close"],
+  // Invoices are money owed: owners and admins only by default. send: send,
+  // mark paid and void.
+  sales_invoice: ["create", "read", "update", "send"],
+  // Service app. dispatch: plan who goes where and when; bill: estimates,
+  // what a job costs the customer, and its draft invoice.
+  service_job: ["create", "read", "update", "delete", "dispatch", "bill"],
+  service_unit: ["create", "read", "update", "delete"],
+  service_return: ["create", "read", "update", "delete"],
+  // People app. people: profiles, departments and shifts; attendance: other
+  // people's clock times; time_week: approve and reopen weeks. A person
+  // always sees their own, and a manager their own people's.
+  people: ["read", "update"],
+  skill: ["read", "update"],
+  attendance: ["read", "update"],
+  time_week: ["approve"],
+  // Holidays, site calendars and work center hours.
+  calendar: ["manage"],
+  // Scheduling app. update: run and publish plans, pin and reorder.
+  schedule: ["read", "update"],
+  // Machine sources, their keys, and time no one has claimed.
+  machine_signal: ["manage"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -169,6 +201,15 @@ export const viewer = ac.newRole({
   work_order: ["read"],
   work_instruction: ["read"],
   lot: ["read"],
+  customer: ["read"],
+  sales_quote: ["read"],
+  sales_order: ["read"],
+  service_job: ["read"],
+  service_unit: ["read"],
+  service_return: ["read"],
+  people: ["read"],
+  skill: ["read"],
+  schedule: ["read"],
 });
 
 export const member = ac.newRole({
@@ -200,6 +241,16 @@ export const member = ac.newRole({
   work_order: ["create", "read", "update", "release", "report", "complete"],
   work_instruction: ["read", "run"],
   lot: ["read", "update"],
+  customer: ["create", "read", "update"],
+  sales_price: ["read"],
+  sales_quote: ["create", "read", "update", "send"],
+  sales_order: ["create", "read", "update", "confirm"],
+  service_job: ["create", "read", "update"],
+  service_unit: ["create", "read", "update"],
+  service_return: ["create", "read", "update"],
+  people: ["read"],
+  skill: ["read"],
+  schedule: ["read"],
 });
 
 export const admin = ac.newRole({
@@ -256,6 +307,21 @@ export const admin = ac.newRole({
   ],
   work_instruction: ["read", "run", "manage"],
   lot: ["read", "update", "hold", "recall"],
+  customer: ["create", "read", "update", "delete", "share"],
+  sales_price: ["read"],
+  sales_quote: ["create", "read", "update", "delete", "send"],
+  sales_order: ["create", "read", "update", "delete", "confirm", "close"],
+  sales_invoice: ["create", "read", "update", "send"],
+  service_job: ["create", "read", "update", "delete", "dispatch", "bill"],
+  service_unit: ["create", "read", "update", "delete"],
+  service_return: ["create", "read", "update", "delete"],
+  people: ["read", "update"],
+  skill: ["read", "update"],
+  attendance: ["read", "update"],
+  time_week: ["approve"],
+  calendar: ["manage"],
+  schedule: ["read", "update"],
+  machine_signal: ["manage"],
 });
 
 export const owner = ac.newRole({
@@ -312,6 +378,21 @@ export const owner = ac.newRole({
   ],
   work_instruction: ["read", "run", "manage"],
   lot: ["read", "update", "hold", "recall"],
+  customer: ["create", "read", "update", "delete", "share"],
+  sales_price: ["read"],
+  sales_quote: ["create", "read", "update", "delete", "send"],
+  sales_order: ["create", "read", "update", "delete", "confirm", "close"],
+  sales_invoice: ["create", "read", "update", "send"],
+  service_job: ["create", "read", "update", "delete", "dispatch", "bill"],
+  service_unit: ["create", "read", "update", "delete"],
+  service_return: ["create", "read", "update", "delete"],
+  people: ["read", "update"],
+  skill: ["read", "update"],
+  attendance: ["read", "update"],
+  time_week: ["approve"],
+  calendar: ["manage"],
+  schedule: ["read", "update"],
+  machine_signal: ["manage"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in

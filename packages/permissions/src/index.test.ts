@@ -632,3 +632,60 @@ describe("production and lots permissions", () => {
     }
   });
 });
+
+describe("sales, service, people and scheduling permissions", () => {
+  it("shows viewers records but no prices, attendance or invoices", () => {
+    for (const resource of [
+      "customer",
+      "sales_quote",
+      "sales_order",
+      "service_job",
+      "service_unit",
+      "service_return",
+      "people",
+      "skill",
+      "schedule",
+    ] as const)
+      expect(viewer.statements[resource]).toEqual(["read"]);
+    for (const resource of ["sales_price", "sales_invoice", "attendance"])
+      expect(viewer.statements).not.toHaveProperty(resource);
+  });
+
+  it("lets members sell and service, not bill, close, dispatch or approve", () => {
+    expect(member.statements.sales_quote).not.toContain("delete");
+    expect(member.statements.sales_order).not.toContain("close");
+    expect(member.statements.service_job).toEqual(["create", "read", "update"]);
+    for (const resource of [
+      "sales_invoice",
+      "attendance",
+      "time_week",
+      "calendar",
+      "machine_signal",
+    ])
+      expect(member.statements).not.toHaveProperty(resource);
+  });
+
+  it("gives owners and admins everything, and guests nothing", () => {
+    for (const resource of [
+      "customer",
+      "sales_price",
+      "sales_quote",
+      "sales_order",
+      "sales_invoice",
+      "service_job",
+      "service_unit",
+      "service_return",
+      "people",
+      "skill",
+      "attendance",
+      "time_week",
+      "calendar",
+      "schedule",
+      "machine_signal",
+    ] as const) {
+      for (const role of [owner, admin])
+        expect(role.statements[resource]).toEqual([...statement[resource]]);
+      expect(guest.statements).not.toHaveProperty(resource);
+    }
+  });
+});
