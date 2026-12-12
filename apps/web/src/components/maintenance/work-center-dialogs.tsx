@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportProblems } from "@/components/record-import/import-problems";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -379,16 +380,7 @@ export function WorkCenterImportDialog({
                   <p className="font-medium">
                     {t("maintenance:import.problems")}
                   </p>
-                  <ul className="max-h-40 list-disc space-y-0.5 overflow-y-auto break-words ps-5 text-muted-foreground">
-                    {result.problems.map((problem) => (
-                      <li key={`${problem.row}-${problem.message}`}>
-                        {t("maintenance:import.row", {
-                          row: problem.row,
-                          message: problem.message,
-                        })}
-                      </li>
-                    ))}
-                  </ul>
+                  <ImportProblems problems={result.problems} />
                 </>
               )}
             </div>
@@ -442,9 +434,13 @@ export function useReferenceText() {
                 ? t("maintenance:workCenters.refWorkOrders", {
                     count: reference.count,
                   })
-                : t("maintenance:workCenters.refProcesses", {
-                    count: reference.count,
-                  }),
+                : reference.key === "machines"
+                  ? t("maintenance:workCenters.refMachines", {
+                      count: reference.count,
+                    })
+                  : t("maintenance:workCenters.refProcesses", {
+                      count: reference.count,
+                    }),
       )
       .join(", ");
 }

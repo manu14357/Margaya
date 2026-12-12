@@ -11,7 +11,11 @@ export { RecordComments, type RecordCommentsProps } from "./record-comments";
 export { RecordFieldSettings } from "./record-field-settings";
 export { RecordFields, type RecordFieldsProps } from "./record-fields";
 export { RecordFileDetailsDialog } from "./record-file-details-dialog";
-export { RecordFiles, type RecordFilesProps } from "./record-files";
+export {
+  type RecordFileExtra,
+  RecordFiles,
+  type RecordFilesProps,
+} from "./record-files";
 export {
   RecordModelCard,
   type RecordModelCardProps,

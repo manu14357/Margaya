@@ -2,11 +2,21 @@ import { client } from "@margaya/libs";
 import {
   answerOperationStep,
   endShift,
+  explainStop,
   finishOperation,
   pauseOperation,
   reportPieces,
   startOperation,
 } from "@/fetchers/production/floor";
+import {
+  answerStep,
+  finishRun,
+  type StepAnswerInput,
+} from "@/fetchers/production/instructions";
+import {
+  finalizeRecordFile,
+  startRecordFileUpload,
+} from "@/fetchers/record-file/record-files";
 import createTaskAttachmentUpload from "@/fetchers/task-attachment/create-task-attachment-upload";
 import { HttpError } from "@/lib/http-error";
 import { StorageUploadError } from "@/lib/upload-task-attachment";
@@ -70,6 +80,14 @@ export type InspectionAnswerPayload = {
 };
 
 export type InspectionCompletePayload = { runId: string; statement: string };
+
+/** A run of a work instruction, followed without a connection. */
+type RunPayload = { workspaceId: string; runId: string };
+type RunPhotoPayload = RunPayload & {
+  fileName: string;
+  contentType: string;
+  size: number;
+};
 
 /** One action at an operation of the shop floor, as its route takes it. */
 export type FloorPayload<Input> = {
@@ -149,29 +167,43 @@ async function createTask(item: OutboxItem, context: SendContext) {
   return task;
 }
 
+/** Sends a queued photo's bytes to storage; resolves with their key. */
+async function storePhoto(
+  item: OutboxItem,
+  context: SendContext,
+  start: () => Promise<{
+    key: string;
+    uploadUrl: string;
+    headers: Record<string, string>;
+  }>,
+): Promise<string> {
+  const stored = item.progress?.key as string | undefined;
+  if (stored) return stored;
+  const blob = await context.getBlob(item.id);
+  if (!blob) {
+    throw new HttpError(410, "The photo is no longer stored on this device.");
+  }
+  const upload = await start();
+  const response = await fetch(upload.uploadUrl, {
+    method: "PUT",
+    headers: upload.headers,
+    body: blob,
+  });
+  if (!response.ok) throw new StorageUploadError(response.status);
+  // The bytes are stored: a retry goes straight to finalizing them.
+  await context.saveProgress({ key: upload.key });
+  return upload.key;
+}
+
 async function uploadAttachment(item: OutboxItem, context: SendContext) {
   const payload = context.resolve(item.payload as AttachmentPayload);
-  let key = item.progress?.key as string | undefined;
-  if (!key) {
-    const blob = await context.getBlob(item.id);
-    if (!blob) {
-      throw new HttpError(410, "The photo is no longer stored on this device.");
-    }
-    const upload = await createTaskAttachmentUpload(payload.taskId, {
+  const key = await storePhoto(item, context, () =>
+    createTaskAttachmentUpload(payload.taskId, {
       filename: payload.filename,
       contentType: payload.contentType,
       size: payload.size,
-    });
-    const response = await fetch(upload.uploadUrl, {
-      method: "PUT",
-      headers: upload.headers,
-      body: blob,
-    });
-    if (!response.ok) throw new StorageUploadError(response.status);
-    key = upload.key;
-    // The bytes are stored: a retry goes straight to finalizing them.
-    await context.saveProgress({ key });
-  }
+    }),
+  );
   // Finalizing the same key twice returns the same attachment.
   return ok(
     await client["task-attachment"][":taskId"].finalize.$post(
@@ -187,6 +219,27 @@ async function uploadAttachment(item: OutboxItem, context: SendContext) {
       headers(item.idempotencyKey),
     ),
   );
+}
+
+/** A photo for an answer of a work instruction. */
+async function uploadRunPhoto(item: OutboxItem, context: SendContext) {
+  const { workspaceId, runId, ...file } = item.payload as RunPhotoPayload;
+  const ref = {
+    workspaceId,
+    recordType: "work_instruction_run",
+    recordId: runId,
+  };
+  const about = {
+    fileName: file.fileName,
+    contentType: file.contentType,
+    size: file.size,
+    kind: "file" as const,
+  };
+  const key = await storePhoto(item, context, () =>
+    startRecordFileUpload(ref, about),
+  );
+  // Finalizing the same key twice returns the same file.
+  return finalizeRecordFile(ref, { ...about, key });
 }
 
 /** Sends one queued change and resolves with the server's answer. */
@@ -290,6 +343,11 @@ export async function sendOutboxItem(
         floorCall<Parameters<typeof pauseOperation>[1]>(item);
       return pauseOperation(place, input, item.idempotencyKey);
     }
+    case "floor.stop_reason": {
+      const { place, input } =
+        floorCall<Parameters<typeof explainStop>[1]>(item);
+      return explainStop(place, input, item.idempotencyKey);
+    }
     case "floor.report": {
       const { place, input } =
         floorCall<Parameters<typeof reportPieces>[1]>(item);
@@ -315,6 +373,29 @@ export async function sendOutboxItem(
         Parameters<typeof endShift>[1]
       >;
       return endShift(workspaceId, input, item.idempotencyKey);
+    }
+    case "instruction.photo":
+      return uploadRunPhoto(item, context);
+    case "instruction.answer": {
+      const { workspaceId, runId, stepId, answer } = context.resolve(
+        item.payload as RunPayload & {
+          stepId: string;
+          answer: StepAnswerInput;
+        },
+      );
+      return answerStep({ workspaceId, runId }, stepId, {
+        ...answer,
+        idempotencyKey: item.idempotencyKey,
+      });
+    }
+    case "instruction.finish": {
+      const { workspaceId, runId, overrideReason, occurredAt } =
+        item.payload as RunPayload & {
+          overrideReason: string | null;
+          occurredAt: string;
+        };
+      // Finishing a finished run does nothing, so it needs no key.
+      return finishRun({ workspaceId, runId }, { overrideReason, occurredAt });
     }
   }
 }

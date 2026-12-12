@@ -127,8 +127,15 @@ export function ownerOf(
     // The shop floor: an operation goes with the project of its order, one's
     // own work with the workspace.
     case "production": {
-      if (second !== "floor" || typeof first !== "string") return null;
-      if (queryKey[3] === "operation" && isRecord(data)) {
+      if (typeof first !== "string" || !isRecord(data)) return null;
+      // A run in hand, and where the instruction of an operation stands.
+      if (second === "instruction-run" || second === "assigned-instruction") {
+        const run = second === "instruction-run" ? data : data.open;
+        const task = isRecord(run) ? run.task : null;
+        return isRecord(task) ? keptOwner(index, task.projectId) : null;
+      }
+      if (second !== "floor") return null;
+      if (queryKey[3] === "operation") {
         const project = data.project;
         return isRecord(project) ? keptOwner(index, project.id) : null;
       }

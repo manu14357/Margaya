@@ -30,6 +30,11 @@ import {
 } from "./floor-ui";
 import { FinishPanel, ProblemList, useFinish } from "./operation-finish";
 import { ReportPanel } from "./operation-report";
+import {
+  StoppedSince,
+  StopReasonPanel,
+  unexplainedStop,
+} from "./operation-stop";
 
 // The controls of an operation: timers, pieces, finish. A thumb's reach on
 // a phone, large on a tablet at the machine.
@@ -103,7 +108,10 @@ export function OperationControls({
   const { t } = useTranslation();
   const format = useFormatQuantity();
   const labels = useTimerLabels();
-  const [panel, setPanel] = useState<ReportKind | "finish" | null>(null);
+  const [panel, setPanel] = useState<ReportKind | "finish" | "stop" | null>(
+    null,
+  );
+  const [skipped, setSkipped] = useState(false);
   const finish = useFinish(actions, posting, () => setPanel(null));
   const mine = myTimer(operation);
   const machine = machineTimer(operation);
@@ -117,6 +125,19 @@ export function OperationControls({
   );
   const enough = compareDecimal(operation.shortQuantity, "0") === 0;
   const usable = operation.canReport && open;
+  const { stop } = operation;
+  // Work has stopped already; only the reason is asked for.
+  const asked = unexplainedStop(operation);
+  const asking =
+    usable &&
+    stop !== null &&
+    (panel === "stop" ||
+      (panel === null &&
+        asked !== null &&
+        (operation.stopReasonRequired || !skipped)));
+  // The next stop is asked about again.
+  if (!stop && skipped) setSkipped(false);
+  const closed = panel === null && !(asking && operation.stopReasonRequired);
 
   const toggle = (kind: TimerKind) => {
     const runs = kind === "machine" ? machine : mine?.kind === kind;
@@ -127,13 +148,10 @@ export function OperationControls({
         )
       : posting.run(name, (extra) => actions.start(kind, extra)));
   };
-  useSpaceKey(
-    () => {
-      if (mine) toggle(mine.kind);
-      else if (!blocked) toggle("labour");
-    },
-    usable && panel === null,
-  );
+  useSpaceKey(() => {
+    if (mine) toggle(mine.kind);
+    else if (!blocked) toggle("labour");
+  }, usable && closed);
 
   const timer = (kind: TimerKind) => {
     const running = kind === "machine" ? machine : mine;
@@ -208,7 +226,31 @@ export function OperationControls({
           />
         </div>
       )}
-      {usable && panel === null && (
+      {asking && stop && (
+        <StopReasonPanel
+          key={stop.reasonId}
+          operation={operation}
+          stop={stop}
+          actions={actions}
+          posting={posting}
+          onDone={() => setPanel(null)}
+          onClose={
+            operation.stopReasonRequired && asked
+              ? undefined
+              : () => {
+                  setSkipped(true);
+                  setPanel(null);
+                }
+          }
+        />
+      )}
+      {open && stop && !asking && panel === null && (
+        <StoppedSince
+          stop={stop}
+          onEdit={usable && stop.canExplain ? () => setPanel("stop") : null}
+        />
+      )}
+      {usable && closed && (
         <>
           <div
             className={cn(
@@ -270,7 +312,7 @@ export function OperationControls({
           </Button>
         </>
       )}
-      {usable && panel !== null && panel !== "finish" && (
+      {usable && panel !== null && panel !== "finish" && panel !== "stop" && (
         <ReportPanel
           key={panel}
           operation={operation}

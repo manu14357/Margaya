@@ -16,6 +16,7 @@ import {
   type RunTimeUnit,
 } from "@/components/item-method/operations-section";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
+import { OperationSkillField } from "@/components/people/person-picker";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { FormField } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ const formOf = (operation: WorkOrderOperation | null) => ({
   name: operation?.name ?? "",
   type: (operation?.type ?? "process") as OperationType,
   processId: operation?.process?.id ?? null,
+  skillId: operation?.skill?.id ?? null,
   workCenterId: operation?.workCenter?.id ?? null,
   workCenterText: operation?.workCenterText ?? "",
   setupMinutes: operation ? plain(operation.setupMinutes) : "0",
@@ -205,6 +207,7 @@ export function OperationDialog({
       name: form.name.trim(),
       type: form.type,
       processId: form.processId,
+      skillId: form.skillId,
       workCenterId: form.workCenterId,
       workCenterText: form.workCenterId ? null : orNull(form.workCenterText),
       setupMinutes: form.setupMinutes || "0",
@@ -340,6 +343,12 @@ export function OperationDialog({
             />
           </FormField>
         )}
+        <OperationSkillField
+          workspaceId={workspaceId}
+          value={form.skillId}
+          name={operation?.skill?.name}
+          onChange={(value) => set("skillId", value)}
+        />
         <FormField
           id={`${id}-setup`}
           label={t("itemMethods:operations.setupMinutes")}

@@ -40,6 +40,7 @@ const m = vi.hoisted(() => ({
     getFloorOperation: vi.fn(),
     startOperation: vi.fn(),
     pauseOperation: vi.fn(),
+    explainStop: vi.fn(),
     reportPieces: vi.fn(),
     reverseReport: vi.fn(),
     finishOperation: vi.fn(),
@@ -165,7 +166,9 @@ const operation = (values: Partial<FloorOperation> = {}): FloorOperation =>
     itemDecimals: 0,
     itemTracking: "quantity",
     units: [],
-    reasons: { scrap: [{ id: "r1", name: "Burr" }], rework: [] },
+    reasons: { scrap: [{ id: "r1", name: "Burr" }], rework: [], stop: [] },
+    stop: null,
+    stopReasonRequired: false,
     startProblems: [],
     finishProblems: [],
     canReport: true,
@@ -405,6 +408,101 @@ describe("the controls of an operation", () => {
     await open({ canReport: false });
     expect(screen.getByText("production:floor.readOnly")).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("why work stopped", () => {
+  const mine = { id: "e1", kind: "labour", user: null, mine: true };
+  const stop = {
+    id: "s1",
+    operation: { id: "op1", name: "Cut" },
+    stoppedBy: { id: "u1", name: "Ada" },
+    stoppedAt: new Date().toISOString(),
+    resumedAt: null,
+    reasonId: null,
+    reason: null,
+    note: null,
+    canExplain: true,
+  } as unknown as FloorOperation["stop"];
+  const reasons = {
+    scrap: [],
+    rework: [],
+    stop: [{ id: "r9", name: "No material" }],
+  };
+  const paused = {
+    status: "paused" as const,
+    running: [] as FloorOperation["running"],
+    stop,
+    reasons,
+  };
+
+  it("asks after the timer stopped, also without a connection", async () => {
+    m.queue = true;
+    await open({
+      reasons,
+      running: [{ ...mine, startedAt: new Date().toISOString() }],
+    } as Partial<FloorOperation>);
+    press(/floor.start.pause/);
+    fireEvent.click(await screen.findByRole("button", { name: "No material" }));
+    press("production:floor.stop.save");
+    await waitFor(() => expect(m.changes).toHaveLength(2));
+    expect(m.changes.map(({ kind }) => kind)).toEqual([
+      "floor.pause",
+      "floor.stop_reason",
+    ]);
+    // The server has not named the stop yet: the newest one is meant.
+    const input = m.changes[1]?.payload.input;
+    expect(input).toMatchObject({ reasonId: "r9", note: null });
+    expect(input).not.toHaveProperty("stopId");
+    expect(await screen.findByText("No material")).toBeTruthy();
+  });
+
+  it("can be passed over, or said better later", async () => {
+    m.api.explainStop.mockResolvedValue({ stopId: "s1" });
+    await open(paused as Partial<FloorOperation>);
+    press("production:floor.close");
+    expect(screen.queryByText("production:floor.stop.title")).toBeNull();
+    press("production:floor.stop.change");
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Truck is late" },
+    });
+    press("production:floor.stop.save");
+    await waitFor(() =>
+      expect(m.api.explainStop.mock.calls[0]?.[1]).toMatchObject({
+        stopId: "s1",
+        reasonId: null,
+        note: "Truck is late",
+      }),
+    );
+  });
+
+  it("comes before anything else where a reason is required", async () => {
+    await open({
+      ...paused,
+      stopReasonRequired: true,
+    } as Partial<FloorOperation>);
+    expect(screen.getByText("production:floor.stop.title")).toBeTruthy();
+    for (const name of ["production:floor.close", /floor.start.labour/]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+  });
+
+  it("is not asked of someone else, nor where a shop has no reasons", async () => {
+    await open({
+      ...paused,
+      reasons: { scrap: [], rework: [], stop: [] },
+    } as Partial<FloorOperation>);
+    expect(screen.queryByText("production:floor.stop.title")).toBeNull();
+    cleanup();
+    client.clear();
+    await open({
+      ...paused,
+      stop: { ...stop, canExplain: false },
+    } as Partial<FloorOperation>);
+    expect(screen.queryByText("production:floor.stop.title")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "production:floor.stop.change" }),
+    ).toBeNull();
   });
 });
 

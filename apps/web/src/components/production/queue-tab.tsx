@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageActions } from "@/components/common/page-actions";
 import { inventoryErrorText } from "@/components/inventory/count-errors";
+import { MachineStateBadge } from "@/components/maintenance/machine-state";
 import {
   DownBadge,
   EmptyState,
@@ -158,6 +159,8 @@ export function QueueTab({
             <Badge variant="warning">
               {t("production:floor.station.maintained")}
             </Badge>
+          ) : center.machine ? (
+            <MachineStateBadge state={center.machine.state} />
           ) : undefined,
       );
   // A search shows what it found side by side, not empty columns between.

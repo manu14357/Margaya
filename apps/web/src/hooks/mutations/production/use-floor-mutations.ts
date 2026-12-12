@@ -7,6 +7,7 @@ import {
   type DispatchInput,
   dispatchOperation,
   endShift,
+  explainStop,
   type FinishedOperation,
   type FinishInput,
   type FloorOperation,
@@ -19,6 +20,7 @@ import {
   reportPieces,
   reverseReport,
   type StepAnswerInput,
+  type StopReasonInput,
   startOperation,
   type TimerKind,
 } from "@/fetchers/production/floor";
@@ -30,10 +32,12 @@ import { sendOrQueue } from "@/lib/offline-tasks/runtime";
 import type { OutboxKind } from "@/lib/offline-tasks/store";
 import {
   movedCards,
+  QUEUED_STOP,
   serverNow,
   withPause,
   withReport,
   withStart,
+  withStopReason,
 } from "@/lib/production-floor";
 
 // What people do at the floor. Each action carries the time of the tap and a
@@ -184,7 +188,30 @@ export function useOperationActions(
         summary: about,
         input: { ...(kind && { kind }) } as { kind?: "machine" } & Dated,
         send: (input, key) => pauseOperation(place, input, key),
-        show: (shown) => withPause(shown, kind),
+        show: (shown, at) =>
+          withPause(shown, kind, {
+            user: user ? { id: user.id, name: user.name } : null,
+            at,
+          }),
+      }),
+    explainStop: (
+      stop: { id: string },
+      {
+        reason,
+        note,
+      }: { reason: { id: string; name: string } | null; note: string | null },
+    ) =>
+      send({
+        kind: "floor.stop_reason",
+        operation,
+        summary: `${about}: ${[reason?.name, note].filter(Boolean).join(": ")}`,
+        input: {
+          ...(stop.id !== QUEUED_STOP && { stopId: stop.id }),
+          reasonId: reason?.id ?? null,
+          note,
+        } as StopReasonInput,
+        send: (input, key) => explainStop(place, input, key),
+        show: (shown) => withStopReason(shown, reason, note),
       }),
     report: (input: ReportInput, summary: string) =>
       send({
@@ -205,6 +232,7 @@ export function useOperationActions(
         show: (shown) => ({
           ...(input.good ? withReport(shown, "good", input.good) : shown),
           running: [],
+          stop: null,
           status: "done",
           finishedBy: user ? { id: user.id, name: user.name } : null,
         }),
@@ -231,6 +259,17 @@ export function useOperationActions(
 }
 
 export type OperationActions = ReturnType<typeof useOperationActions>;
+
+/** Says why a stop in an order's list happened. Not an offline action. */
+export function useExplainStop(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (stop: { operationId: string; input: StopReasonInput }) =>
+      explainStop({ workspaceId, operationId: stop.operationId }, stop.input),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["production", workspaceId] }),
+  });
+}
 
 /** Stops all of one's own timers at the floor. */
 export function useEndShift(workspaceId: string) {

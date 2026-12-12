@@ -341,6 +341,13 @@ function PolicyRow({
               </Badge>
             </li>
           ))}
+          {policy.approverDepartments.map((department) => (
+            <li key={department.id}>
+              <Badge variant="outline" size="sm">
+                {department.name}
+              </Badge>
+            </li>
+          ))}
         </ul>
         {policy.removedApproverCount > 0 && (
           <p className="text-warning-foreground text-xs">

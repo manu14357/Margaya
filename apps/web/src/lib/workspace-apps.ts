@@ -98,6 +98,26 @@ export const APP_PREVIEW_KEYS: Partial<Record<AppKey, readonly string[]>> = {
     "apps:production.preview.floor",
     "apps:production.preview.costs",
   ],
+  scheduling: [
+    "apps:scheduling.preview.timeline",
+    "apps:scheduling.preview.capacity",
+    "apps:scheduling.preview.why",
+  ],
+  sales: [
+    "apps:sales.preview.quotes",
+    "apps:sales.preview.orders",
+    "apps:sales.preview.pages",
+  ],
+  service: [
+    "apps:service.preview.jobs",
+    "apps:service.preview.dispatch",
+    "apps:service.preview.units",
+  ],
+  people: [
+    "apps:people.preview.skills",
+    "apps:people.preview.shifts",
+    "apps:people.preview.weeks",
+  ],
 };
 
 export const APP_ICONS: Record<AppKey, LucideIcon> = {

@@ -107,6 +107,22 @@ const RESOURCE_LABELS: Record<string, string> = {
   // The Production app.
   work_order: "Production: work orders",
   work_instruction: "Production: work instructions",
+  // Customers and the Sales, Service, People and Scheduling apps.
+  customer: "Customers",
+  sales_price: "Sales: prices",
+  sales_quote: "Sales: quotes",
+  sales_order: "Sales: orders",
+  sales_invoice: "Sales: invoices",
+  service_job: "Service: jobs",
+  service_unit: "Service: customer units",
+  service_return: "Service: returns",
+  people: "People: profiles and shifts",
+  skill: "People: skills",
+  attendance: "People: attendance",
+  time_week: "People: weekly sign-off",
+  calendar: "Holidays and working hours",
+  schedule: "Scheduling",
+  machine_signal: "Machine signals",
   workspace: "Workspace",
 };
 
@@ -643,6 +659,201 @@ const PERMISSION_LABELS: Record<
   "work_instruction:manage": {
     label: "Manage work instructions",
     description: "Write, publish and archive work instructions.",
+  },
+  // Customers and the Sales, Service, People and Scheduling apps.
+  "customer:read": {
+    label: "View customers",
+    description: "See customers, their contacts and addresses.",
+  },
+  "customer:create": {
+    label: "Create customers",
+    description: "Add customers.",
+  },
+  "customer:update": {
+    label: "Edit customers",
+    description:
+      "Change customers, contacts, addresses and part numbers. Price lists also need the right to view sales prices.",
+  },
+  "customer:delete": {
+    label: "Delete customers",
+    description: "Delete customers that have no documents.",
+  },
+  "customer:share": {
+    label: "Share with customers",
+    description: "Make portal links and mark files a customer may open.",
+  },
+  "sales_price:read": {
+    label: "View sales prices",
+    description:
+      "See prices, discounts and totals on quotes, orders and price lists. Margins also need the right to view costs.",
+  },
+  "sales_quote:read": {
+    label: "View quotes",
+    description: "See quotes and the sales pipeline.",
+  },
+  "sales_quote:create": {
+    label: "Create quotes",
+    description: "Create quotes and opportunities.",
+  },
+  "sales_quote:update": {
+    label: "Edit quotes",
+    description: "Edit draft quotes and make new revisions.",
+  },
+  "sales_quote:delete": {
+    label: "Delete quotes",
+    description: "Delete draft quotes.",
+  },
+  "sales_quote:send": {
+    label: "Send quotes",
+    description:
+      "Send quotes, record the customer's answer and turn a quote into an order.",
+  },
+  "sales_order:read": {
+    label: "View sales orders",
+    description: "See sales orders and what has shipped.",
+  },
+  "sales_order:create": {
+    label: "Create sales orders",
+    description: "Create sales orders.",
+  },
+  "sales_order:update": {
+    label: "Edit sales orders",
+    description: "Edit orders and start the work that makes their lines.",
+  },
+  "sales_order:delete": {
+    label: "Delete sales orders",
+    description: "Delete draft orders.",
+  },
+  "sales_order:confirm": {
+    label: "Confirm sales orders",
+    description: "Confirm orders, so they can ship and be invoiced.",
+  },
+  "sales_order:close": {
+    label: "Close sales orders",
+    description: "Close, cancel and reopen orders.",
+  },
+  "sales_invoice:read": {
+    label: "View invoices",
+    description: "See invoices and what customers owe.",
+  },
+  "sales_invoice:create": {
+    label: "Create invoices",
+    description: "Create invoices from orders and service jobs.",
+  },
+  "sales_invoice:update": {
+    label: "Edit invoices",
+    description: "Edit and delete draft invoices.",
+  },
+  "sales_invoice:send": {
+    label: "Send invoices",
+    description: "Send invoices, mark them paid and void them.",
+  },
+  "service_job:read": {
+    label: "View service jobs",
+    description: "See service jobs in projects you can see.",
+  },
+  "service_job:create": {
+    label: "Create service jobs",
+    description: "Open service jobs.",
+  },
+  "service_job:update": {
+    label: "Edit service jobs",
+    description: "Edit jobs, record parts and work, and complete them.",
+  },
+  "service_job:delete": {
+    label: "Delete service jobs",
+    description: "Delete service jobs with nothing recorded on them.",
+  },
+  "service_job:dispatch": {
+    label: "Dispatch service jobs",
+    description: "Plan who goes to which job and when.",
+  },
+  "service_job:bill": {
+    label: "Bill service jobs",
+    description:
+      "See and change what a job costs the customer, send estimates and make its invoice.",
+  },
+  "service_unit:read": {
+    label: "View customer units",
+    description:
+      "See the products customers have, with their warranty and history.",
+  },
+  "service_unit:create": {
+    label: "Create customer units",
+    description: "Add products customers have.",
+  },
+  "service_unit:update": {
+    label: "Edit customer units",
+    description: "Change units, their warranty and who has them.",
+  },
+  "service_unit:delete": {
+    label: "Delete customer units",
+    description: "Delete units without any history.",
+  },
+  "service_return:read": {
+    label: "View returns",
+    description: "See what customers send back.",
+  },
+  "service_return:create": {
+    label: "Create returns",
+    description: "Open returns.",
+  },
+  "service_return:update": {
+    label: "Edit returns",
+    description: "Receive returns and decide what happens to them.",
+  },
+  "service_return:delete": {
+    label: "Delete returns",
+    description: "Delete returns that were not received.",
+  },
+  "people:read": {
+    label: "View people",
+    description:
+      "See profiles, departments, shifts and who is away. Never why.",
+  },
+  "people:update": {
+    label: "Edit people",
+    description:
+      "Change profiles, departments, shifts, absences and profile fields.",
+  },
+  "skill:read": {
+    label: "View skills",
+    description: "See skills, who has them and until when.",
+  },
+  "skill:update": {
+    label: "Edit skills",
+    description: "Add skills, record who has them and which work needs them.",
+  },
+  "attendance:read": {
+    label: "View attendance",
+    description: "See everyone's clock times. People always see their own.",
+  },
+  "attendance:update": {
+    label: "Correct attendance",
+    description: "Add and correct clock times, with a reason.",
+  },
+  "time_week:approve": {
+    label: "Approve weeks",
+    description:
+      "Approve and reopen anyone's week. Managers always can for their own people.",
+  },
+  "calendar:manage": {
+    label: "Manage working hours",
+    description: "Change holidays, site calendars and work center hours.",
+  },
+  "schedule:read": {
+    label: "View the schedule",
+    description:
+      "See the plan, the load per work center and the staffing plan.",
+  },
+  "schedule:update": {
+    label: "Edit the schedule",
+    description: "Plan orders, pin and reorder them, and plan who works where.",
+  },
+  "machine_signal:manage": {
+    label: "Manage machine signals",
+    description:
+      "Connect machines, replace their keys and sort out time no one claimed.",
   },
   "analytics:read": {
     label: "View analytics",

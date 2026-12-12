@@ -163,6 +163,7 @@ describe("WallboardScreen", () => {
       queue: {
         down: true,
         maintained: false,
+        machine: { state: "down", since: null },
         running: [
           { ...card, since: "2026-12-04T08:30:00.000Z", people: ["Ben"] },
         ],
@@ -172,6 +173,9 @@ describe("WallboardScreen", () => {
     } as unknown as WallboardSlideContent;
     render(<WallboardScreen token="t" />);
     expect(screen.getByText("wallboard:screen.queue.down")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^maintenance:machines\.stateOf/),
+    ).toBeInTheDocument();
     expect(
       screen.getAllByText(
         'wallboard:screen.queue.pieces {"good":"4","target":"10","unit":"EA"}',
@@ -184,6 +188,168 @@ describe("WallboardScreen", () => {
     expect(
       screen.getByText('wallboard:screen.more {"count":3}'),
     ).toBeInTheDocument();
+  });
+
+  it("shows the schedule: each work center, now and when the next starts", () => {
+    const card = {
+      order: "WO-7",
+      operation: "Cut",
+      item: "P-1",
+      itemName: "Bracket",
+      unit: "EA",
+      good: "4.000000",
+      target: "10.000000",
+      dueDate: null,
+      late: false,
+      priority: "normal",
+    };
+    setScreen({
+      data: {
+        ...DATA,
+        slides: [
+          {
+            index: 0,
+            source: "schedule",
+            name: null,
+            layout: "schedule",
+            dwellSeconds: 10,
+          },
+        ],
+      },
+    });
+    m.content = {
+      ...content(0),
+      layout: "schedule",
+      groups: [],
+      schedule: {
+        plannedAt: "2026-12-04T09:00:00.000Z",
+        hiddenCount: 2,
+        workCenters: [
+          {
+            name: "Saw",
+            timeZone: "UTC",
+            down: false,
+            maintained: false,
+            running: [card],
+            next: [
+              {
+                ...card,
+                order: "WO-8",
+                operation: "Bend",
+                start: "2026-12-04T13:30:00.000Z",
+                plannedLate: true,
+              },
+              {
+                ...card,
+                order: "WO-9",
+                start: "2026-12-07T07:00:00.000Z",
+                plannedLate: false,
+              },
+            ],
+            moreCount: 1,
+          },
+          {
+            name: "Weld",
+            timeZone: "UTC",
+            down: true,
+            maintained: false,
+            running: [],
+            next: [],
+            moreCount: 0,
+          },
+        ],
+      },
+    } as unknown as WallboardSlideContent;
+    render(<WallboardScreen token="t" />);
+    expect(
+      screen.getByText(/wallboard:screen\.schedule\.title/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Saw")).toBeInTheDocument();
+    expect(screen.getByText("Bend")).toBeInTheDocument();
+    expect(screen.getByText("13:30")).toBeInTheDocument();
+    // Another day says which.
+    expect(screen.getByText("Monday")).toBeInTheDocument();
+    expect(
+      screen.getByText("wallboard:screen.schedule.late"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("wallboard:screen.queue.down")).toBeInTheDocument();
+    expect(
+      screen.getByText('wallboard:screen.more {"count":1}'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('wallboard:screen.schedule.moreCenters {"count":2}'),
+    ).toBeInTheDocument();
+  });
+
+  it("counts next rows the card has no room for in its more figure", () => {
+    const card = {
+      order: "WO-7",
+      operation: "Cut",
+      item: "P-1",
+      itemName: "Bracket",
+      unit: "EA",
+      good: "0",
+      target: "10",
+      dueDate: null,
+      late: false,
+      priority: "normal",
+      start: "2026-12-04T13:30:00.000Z",
+      plannedLate: false,
+    };
+    setScreen({
+      data: {
+        ...DATA,
+        slides: [
+          {
+            index: 0,
+            source: "schedule",
+            name: null,
+            layout: "schedule",
+            dwellSeconds: 10,
+          },
+        ],
+      },
+    });
+    m.content = {
+      ...content(0),
+      layout: "schedule",
+      groups: [],
+      schedule: {
+        plannedAt: "2026-12-04T09:00:00.000Z",
+        hiddenCount: 0,
+        workCenters: [
+          {
+            name: "Saw",
+            timeZone: "UTC",
+            down: false,
+            maintained: false,
+            running: [],
+            next: ["WO-8", "WO-9", "WO-10"].map((order) => ({
+              ...card,
+              order,
+            })),
+            moreCount: 1,
+          },
+        ],
+      },
+    } as unknown as WallboardSlideContent;
+    // Two of the three rows wrap into the column out of sight.
+    const left = vi
+      .spyOn(HTMLElement.prototype, "offsetLeft", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return /WO-(9|10)\b/.test(this.textContent ?? "") &&
+          this.tagName === "LI"
+          ? 400
+          : 0;
+      });
+    try {
+      render(<WallboardScreen token="t" />);
+      expect(
+        screen.getByText('wallboard:screen.more {"count":3}'),
+      ).toBeInTheDocument();
+    } finally {
+      left.mockRestore();
+    }
   });
 
   it("rotates to the next slide after its dwell time and wraps round", () => {

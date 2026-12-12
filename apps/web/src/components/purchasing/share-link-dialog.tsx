@@ -46,19 +46,23 @@ export function ShareLinkDialog({
   recordType,
   recordId,
   kind,
+  wording,
   open,
   onOpenChange,
 }: SharedRecord & {
   workspaceId: string;
   /** What the link opens; it decides the wording. */
   kind: ShareLink["kind"];
+  /** For a customer's page: its own words, and who may make a link. */
+  wording?: { title: string; description: string; canCreate: boolean };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { canUpdatePurchaseOrders, canReadCosts } = useWorkspacePermission();
   // The page behind a link shows prices.
-  const canCreate = canUpdatePurchaseOrders() || canReadCosts();
+  const canCreate =
+    wording?.canCreate ?? (canUpdatePurchaseOrders() || canReadCosts());
   const record = { recordType, recordId };
   const links = useShareLinks(workspaceId, record, open);
   const create = useCreateShareLink(workspaceId);
@@ -104,11 +108,14 @@ export function ShareLinkDialog({
     <Dialog open={open} onOpenChange={change}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("purchasing:links.title")}</DialogTitle>
+          <DialogTitle>
+            {wording?.title ?? t("purchasing:links.title")}
+          </DialogTitle>
           <DialogDescription>
-            {kind === "po_ack"
-              ? t("purchasing:links.orderDescription")
-              : t("purchasing:links.quoteDescription")}
+            {wording?.description ??
+              (kind === "po_ack"
+                ? t("purchasing:links.orderDescription")
+                : t("purchasing:links.quoteDescription"))}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-5">
@@ -189,12 +196,16 @@ export function ShareLinkDialog({
   );
 }
 
-function LinkRow({
+/** One link: who it is for, whether it works, its visits, and "Turn off". */
+export function LinkRow({
   link,
+  note,
   onTurnOff,
   pending,
 }: {
   link: ShareLink;
+  /** What else to say about it, such as "Shows prices". */
+  note?: string;
   onTurnOff: () => void;
   pending: boolean;
 }) {
@@ -234,6 +245,7 @@ function LinkRow({
               t("purchasing:links.until", {
                 date: formatDateMedium(link.expiresAt),
               }),
+            note,
           ]
             .filter(Boolean)
             .join(" · ")}

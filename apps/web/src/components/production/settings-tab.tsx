@@ -142,6 +142,11 @@ function Rules({
       label: t("production:settings.requireRecordReview"),
       description: t("production:settings.requireRecordReviewHint"),
     },
+    {
+      key: "requireStopReason",
+      label: t("production:settings.requireStopReason"),
+      description: t("production:settings.requireStopReasonHint"),
+    },
   ] as const;
 
   return (
@@ -420,7 +425,7 @@ function TaskColumns({
   );
 }
 
-/** Why pieces are scrapped or sent back. A used one can only be off. */
+/** Why pieces are scrapped or work stops. A used one can only be off. */
 function Reasons({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
   const base = useId();
@@ -434,6 +439,7 @@ function Reasons({ workspaceId }: { workspaceId: string }) {
   const kinds: Record<ReasonKind, string> = {
     scrap: t("production:settings.reasonKind.scrap"),
     rework: t("production:settings.reasonKind.rework"),
+    stop: t("production:settings.reasonKind.stop"),
   };
   return (
     <SettingsSection
@@ -526,8 +532,9 @@ function Reasons({ workspaceId }: { workspaceId: string }) {
           options={[
             { value: "scrap", label: kinds.scrap },
             { value: "rework", label: kinds.rework },
+            { value: "stop", label: kinds.stop },
           ]}
-          onChange={(next) => setKind(next === "rework" ? "rework" : "scrap")}
+          onChange={(next) => setKind((next as ReasonKind | null) ?? "scrap")}
         />
         <Button
           type="submit"

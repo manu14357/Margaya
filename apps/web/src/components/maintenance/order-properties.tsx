@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { TaskCostRow } from "@/components/service/task-cost-row";
 import TaskAssigneePopover from "@/components/task/task-assignee-popover";
 import TaskDueDatePopover from "@/components/task/task-due-date-popover";
 import TaskPriorityPopover from "@/components/task/task-priority-popover";
@@ -156,6 +157,13 @@ export function OrderProperties({
             workspaceId={workspaceId}
           />
         </PropertyRow>
+      )}
+      {task && (
+        <TaskCostRow
+          workspaceId={workspaceId}
+          projectId={order.task.projectId}
+          task={task}
+        />
       )}
       <PropertyRow label={t("maintenance:detail.impact")}>
         {canEdit ? (

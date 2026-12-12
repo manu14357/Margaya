@@ -50,6 +50,8 @@ import {
   RecordPageShell,
   RecordPrimaryAction,
 } from "@/components/record-page/record-page-shell";
+import { ItemSalesSection } from "@/components/sales/item-sales-section";
+import { SalesDemandSection } from "@/components/sales/order-demand";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -264,6 +266,14 @@ function ItemView({
   const code = item.revision
     ? `${item.number} · ${revLabel(item.revision)}`
     : item.number;
+
+  const salesDemand = (
+    <SalesDemandSection
+      workspaceId={workspaceId}
+      itemId={item.id}
+      unitCode={item.unit.code}
+    />
+  );
 
   // The tabs this person may open; Cost only with cost:read.
   const views: { value: ItemView; label: string; icon: LucideIcon }[] = [
@@ -603,12 +613,15 @@ function ItemView({
               }}
             />
             <ItemSuppliersSection workspaceId={workspaceId} item={item} />
+            <ItemSalesSection workspaceId={workspaceId} item={item} />
             <ItemOrdersSection workspaceId={workspaceId} item={item} />
             <ItemDemandSection
               workspaceId={workspaceId}
               itemId={item.id}
               unitCode={item.unit.code}
             />
+            {/* On the Stock tab, where there is one. */}
+            {!views.some((entry) => entry.value === "stock") && salesDemand}
             <ItemInstructionsSection
               workspaceId={workspaceId}
               itemId={item.id}
@@ -660,7 +673,10 @@ function ItemView({
         )}
 
         {current === "stock" && (
-          <ItemStockView workspaceId={workspaceId} itemId={item.id} />
+          <div className="flex min-w-0 flex-col gap-8">
+            <ItemStockView workspaceId={workspaceId} itemId={item.id} />
+            {salesDemand}
+          </div>
         )}
 
         {current === "method" && (

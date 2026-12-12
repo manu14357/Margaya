@@ -83,6 +83,18 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.lot_serial");
       case "lot_recall":
         return t("records:numbering.sequences.lot_recall");
+      case "customer":
+        return t("records:numbering.sequences.customer");
+      case "sales_quote":
+        return t("records:numbering.sequences.sales_quote");
+      case "sales_order":
+        return t("records:numbering.sequences.sales_order");
+      case "sales_invoice":
+        return t("records:numbering.sequences.sales_invoice");
+      case "service_job":
+        return t("records:numbering.sequences.service_job");
+      case "service_return":
+        return t("records:numbering.sequences.service_return");
       case "inventory_adjustment":
         return t("inventory:documents.numbering.adjustment");
       default:

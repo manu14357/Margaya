@@ -161,6 +161,44 @@ export function handleWorkspaceUserMessage(
       });
       return true;
     }
+    // A machine's state, setup or unclaimed running time changed (ids only).
+    case "MACHINES_CHANGED": {
+      for (const list of ["machines", "scoreboard"]) {
+        void queryClient.invalidateQueries({
+          queryKey: ["maintenance", ...ws(list, message.workspaceId)],
+        });
+      }
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("production", message.workspaceId), "floor"],
+      });
+      return true;
+    }
+    // A customer or price list changed: Sales and Service both show them.
+    case "CUSTOMERS_CHANGED": {
+      for (const module of ["customers", "sales", "service"]) {
+        void queryClient.invalidateQueries({
+          queryKey: ws(module, message.workspaceId),
+        });
+      }
+      return true;
+    }
+    // Ids only, like the modules above: prices, costs and people's details
+    // come back through their own routes.
+    case "SALES_CHANGED":
+    case "SERVICE_CHANGED":
+    case "PEOPLE_CHANGED":
+    case "SCHEDULE_CHANGED": {
+      const module = {
+        SALES_CHANGED: "sales",
+        SERVICE_CHANGED: "service",
+        PEOPLE_CHANGED: "people",
+        SCHEDULE_CHANGED: "scheduling",
+      }[message.type];
+      void queryClient.invalidateQueries({
+        queryKey: ws(module, message.workspaceId),
+      });
+      return true;
+    }
     // Workspace labels: pickers, and the name and colour on every task.
     case "LABELS_UPDATED": {
       void queryClient.invalidateQueries({ queryKey: ["labels"] });

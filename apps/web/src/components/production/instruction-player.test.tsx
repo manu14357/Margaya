@@ -45,8 +45,12 @@ vi.mock("@/fetchers/production/instructions", async (original) => ({
   finishRun: m.finishRun,
   discardRun: m.discardRun,
 }));
-vi.mock("@/hooks/mutations/record-file/use-record-service-mutations", () => ({
-  useUploadRecordFile: () => ({ mutateAsync: m.upload, isPending: false }),
+vi.mock("@/fetchers/record-file/record-files", async (original) => ({
+  ...(await original<typeof import("@/fetchers/record-file/record-files")>()),
+  uploadRecordFile: m.upload,
+}));
+vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
+  useAuth: () => ({ user: { id: "u1", name: "Ada" } }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: m.toast }));
 vi.mock("@/components/activity/comment-editor", () => ({
@@ -140,6 +144,9 @@ function show(initial: InstructionRun) {
   );
 }
 
+/** Every answer says when it was given. */
+const when = { occurredAt: expect.any(String) };
+
 const K = "production:instructions.player.";
 const button = (name: string) => screen.getByRole("button", { name: K + name });
 const at = (title: string) => screen.findByRole("heading", { name: title });
@@ -200,11 +207,14 @@ describe("the player", () => {
     expect(
       m.answerStep.mock.calls.map(([, id, answer]) => [id, answer]),
     ).toEqual([
-      ["1", { note: null }],
-      ["2", { value: true, note: null }],
-      ["3", { value: "3", note: null }],
+      ["1", { note: null, ...when }],
+      ["2", { value: true, note: null, ...when }],
+      ["3", { value: "3", note: null, ...when }],
     ]);
-    expect(m.finishRun.mock.calls[0]?.[1]).toBeNull();
+    expect(m.finishRun.mock.calls[0]?.[1]).toEqual({
+      overrideReason: null,
+      ...when,
+    });
   });
 
   it("opens at the first step without an answer", async () => {
@@ -250,7 +260,10 @@ describe("the player", () => {
     });
     fireEvent.click(confirm);
     await waitFor(() =>
-      expect(m.finishRun.mock.calls[0]?.[1]).toBe("Gauge is broken"),
+      expect(m.finishRun.mock.calls[0]?.[1]).toEqual({
+        overrideReason: "Gauge is broken",
+        ...when,
+      }),
     );
   });
 
@@ -263,7 +276,7 @@ describe("the player", () => {
     await waitFor(() =>
       expect(m.answerStep.mock.calls[0]?.slice(1)).toEqual([
         "1",
-        { fileId: "file1", note: null },
+        { fileId: "file1", note: null, ...when },
       ]),
     );
   });

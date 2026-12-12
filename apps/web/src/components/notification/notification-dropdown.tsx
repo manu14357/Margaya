@@ -40,6 +40,7 @@ import {
   getEventDataRecord,
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
+  getHoursTarget,
   getIntakeNotificationTarget,
   getLotsExpiringTarget,
   getNotificationContent,
@@ -47,8 +48,12 @@ import {
   getNotificationTitle,
   getOperationTarget,
   getPageNotificationTarget,
+  getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getSalesOrderTarget,
+  getSalesQuoteTarget,
+  getServiceJobTarget,
   getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   markdownToPlainText,
@@ -180,6 +185,49 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           });
           return;
         }
+        const salesQuote = getSalesQuoteTarget(notification);
+        if (salesQuote && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/quotes/$quoteId",
+            params: { workspaceId: taskWorkspaceId, ...salesQuote },
+          });
+          return;
+        }
+        const salesOrder = getSalesOrderTarget(notification);
+        if (salesOrder && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, ...salesOrder },
+          });
+          return;
+        }
+        const hours = getHoursTarget(notification);
+        if (hours && taskWorkspaceId) {
+          if (hours.page === "clock") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/people/clock",
+              params: { workspaceId: taskWorkspaceId },
+            });
+            return;
+          }
+          // A shared device has the clock and no list of hours.
+          if (!onDevice) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/people",
+              params: { workspaceId: taskWorkspaceId },
+              search: hours.search,
+            });
+            return;
+          }
+        }
+        const serviceJob = getServiceJobTarget(notification);
+        if (serviceJob && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/service/jobs/$jobId",
+            params: { workspaceId: taskWorkspaceId, ...serviceJob },
+          });
+          return;
+        }
         const operation = getOperationTarget(notification);
         if (operation && taskWorkspaceId) {
           navigate({
@@ -200,6 +248,24 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
               to: "/dashboard/workspace/$workspaceId/lots",
               params: { workspaceId: taskWorkspaceId },
               search: { view: "expiring" },
+            });
+          }
+          return;
+        }
+        const planned = getPlannedOrdersTarget(notification);
+        if (planned && taskWorkspaceId && !onDevice) {
+          if (planned.orderId) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/production/orders/$orderId",
+              params: {
+                workspaceId: taskWorkspaceId,
+                orderId: planned.orderId,
+              },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/scheduling",
+              params: { workspaceId: taskWorkspaceId },
             });
           }
           return;

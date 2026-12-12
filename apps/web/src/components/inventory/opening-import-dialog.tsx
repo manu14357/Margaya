@@ -1,6 +1,7 @@
-import { CircleAlert, Download, FileUp } from "lucide-react";
+import { Download, FileUp } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -20,6 +21,7 @@ import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-ap
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText, submissionKey } from "./count-errors";
+import { useDescribeStockProblem } from "./document-labels";
 
 /** The API's limit; checked here too so a large file fails fast. */
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -44,6 +46,7 @@ export function OpeningImportDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const describeStock = useDescribeStockProblem();
   const ids = { file: useId(), date: useId() };
   const fileRef = useRef<HTMLInputElement>(null);
   const run = useImportOpeningStock(workspaceId);
@@ -215,31 +218,15 @@ export function OpeningImportDialog({
                 </p>
               )}
               {report.problems.length > 0 && (
-                <ul className="max-h-48 space-y-1 overflow-y-auto">
-                  {report.problems.map((problem, index) => (
-                    <li
-                      // Row and column can repeat with different messages.
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list per report
-                      key={index}
-                      className="flex items-start gap-2 text-xs"
-                    >
-                      <CircleAlert
-                        aria-hidden
-                        className="mt-0.5 size-3.5 shrink-0 text-destructive"
-                      />
-                      <span className="min-w-0 break-words">
-                        {problem.row > 0 && (
-                          <span className="font-medium">
-                            {t("inventory:stock.import.row", {
-                              row: problem.row,
-                            })}{" "}
-                          </span>
-                        )}
-                        {problem.message}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <ImportProblems
+                  problems={report.problems}
+                  // The whole file's problems are what posting it answers.
+                  describe={(problem) =>
+                    problem.row === 0 && problem.code !== "imported_already"
+                      ? describeStock({ ...problem, severity: "block" })
+                      : null
+                  }
+                />
               )}
               {ready && warnings.length > 0 && (
                 // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox is inside

@@ -5,6 +5,7 @@ import {
   getFloorQueue,
   getFloorWorkCenters,
   getMyWork,
+  getOrderStops,
   getUnitTraveler,
   type QueueQuery,
 } from "@/fetchers/production/floor";
@@ -23,6 +24,8 @@ export const floorKeys = {
     ["production", workspaceId, "floor", "work-centers"] as const,
   operation: (workspaceId: string, operationId: string) =>
     ["production", workspaceId, "floor", "operation", operationId] as const,
+  stops: (workspaceId: string, orderId: string) =>
+    ["production", workspaceId, "floor", "stops", orderId] as const,
   unit: (workspaceId: string, lotId: string) =>
     ["production", workspaceId, "floor", "unit", lotId] as const,
 };
@@ -70,6 +73,14 @@ export function useFloorOperation(workspaceId: string, operationId: string) {
       return operation;
     },
     enabled: Boolean(workspaceId && operationId),
+  });
+}
+
+export function useOrderStops(workspaceId: string, orderId: string) {
+  return useQuery({
+    queryKey: floorKeys.stops(workspaceId, orderId),
+    queryFn: () => getOrderStops(workspaceId, orderId),
+    enabled: Boolean(workspaceId && orderId),
   });
 }
 

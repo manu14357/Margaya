@@ -185,13 +185,18 @@ export type StatusAction =
   | "close"
   | "cancel"
   | "complete";
-export type StatusInput = CompleteOrderInput & { reason?: string | null };
+export type StatusInput = CompleteOrderInput & {
+  reason?: string | null;
+  /** Why work pauses. */
+  reasonId?: string | null;
+  note?: string | null;
+};
 
 /** Moves the order on; a warning comes back as 409 until acknowledged. */
 export async function moveWorkOrder(
   param: OrderRef,
   action: StatusAction,
-  { reason, ...input }: StatusInput,
+  { reason, reasonId, note, ...input }: StatusInput,
 ) {
   const order = one();
   const { acknowledgedWarnings, idempotencyKey } = input;
@@ -200,6 +205,13 @@ export async function moveWorkOrder(
     case "complete":
       return json<WorkOrder>(
         await order.complete.$post({ param, json: input }),
+      );
+    case "pause":
+      return json<WorkOrder>(
+        await order.pause.$post({
+          param,
+          json: { reasonId, note, idempotencyKey },
+        }),
       );
     case "cancel":
       return json<WorkOrder>(

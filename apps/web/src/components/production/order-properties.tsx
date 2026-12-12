@@ -8,10 +8,11 @@ import {
   PropertyRow,
 } from "@/components/maintenance/maintenance-common";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
+import { ProjectedFinish } from "@/components/scheduling/schedule-ui";
 import type { WorkOrder } from "@/fetchers/production/work-orders";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
-import { itemLabel, useDay, usePriorityLabels } from "./order-ui";
+import { itemLabel, orderFinish, useDay, usePriorityLabels } from "./order-ui";
 
 /** The order beside its operations. Empty fields stay out of the way. */
 export function OrderProperties({
@@ -25,7 +26,7 @@ export function OrderProperties({
   const day = useDay();
   const format = useFormatQuantity();
   const priorities = usePriorityLabels();
-  const { canReadItems } = useWorkspacePermission();
+  const { canReadItems, canReadSchedule } = useWorkspacePermission();
   const unit = order.item.unit;
   const above = (value: string) => compareDecimal(value, "0") > 0;
 
@@ -45,6 +46,14 @@ export function OrderProperties({
         </span>
       ),
     );
+  const planned = orderFinish(order);
+  const plannedFinish = planned && (
+    <ProjectedFinish
+      short
+      date={formatDateMedium(planned.finish, i18n.language)}
+      late={planned.late}
+    />
+  );
   const item = `${itemLabel(order.item)} ${order.item.name}`;
 
   return (
@@ -90,6 +99,21 @@ export function OrderProperties({
           <span className={order.late ? "text-destructive-foreground" : ""}>
             {day(order.dueDate)}
           </span>
+        ),
+      )}
+      {row(
+        t("production:orders.fields.plannedFinish"),
+        plannedFinish && canReadSchedule() ? (
+          <Link
+            to="/dashboard/workspace/$workspaceId/scheduling"
+            params={{ workspaceId }}
+            search={{ tab: "timeline", view: "orders", q: order.number }}
+            className={TEXT_LINK}
+          >
+            {plannedFinish}
+          </Link>
+        ) : (
+          plannedFinish
         ),
       )}
       {row(

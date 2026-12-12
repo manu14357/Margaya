@@ -5,6 +5,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
+import type { FloorOperation } from "@/fetchers/production/floor";
 import {
   addStep,
   answerStep,
@@ -43,7 +45,22 @@ import {
   updateStep,
   type VersionRef,
 } from "@/fetchers/production/instructions";
+import { uploadRecordFile } from "@/fetchers/record-file/record-files";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { floorKeys } from "@/hooks/queries/production/use-floor";
+import {
+  rememberPhoto,
+  withWaiting,
+  withWaitingFinish,
+} from "@/lib/instruction-runs";
+import { localRef } from "@/lib/offline-tasks/outbox";
+import {
+  discardChange,
+  getOfflineTasksState,
+  sendOrQueue,
+  useOfflineTasks,
+} from "@/lib/offline-tasks/runtime";
+import { serverNow } from "@/lib/production-floor";
 
 // Every key starts with ["production", workspaceId], the prefix a production
 // hint refreshes.
@@ -268,16 +285,24 @@ export function useAssignedInstruction(
   target: RunTarget,
   enabled = true,
 ) {
-  return useQuery({
+  const { items } = useOfflineTasks();
+  const { user } = useAuth();
+  const query = useQuery({
     queryKey: instructionKeys.target(workspaceId, target),
     queryFn: () => getAssignedInstruction(workspaceId, target),
     enabled,
   });
+  return {
+    ...query,
+    data: query.data && withWaitingFinish(query.data, items, user),
+  };
 }
 
 export function useStartRun(workspaceId: string, target: RunTarget) {
   const queryClient = useQueryClient();
   return useMutation({
+    // Starting needs the server: without a connection it says so at once.
+    networkMode: "always",
     mutationFn: (lotId?: string | null) => startRun(workspaceId, target, lotId),
     onSuccess: (run) =>
       queryClient.setQueryData(instructionKeys.run(workspaceId, run.id), run),
@@ -308,28 +333,53 @@ export function useTaskInstructionMutations(
   };
 }
 
+/** A run as it stands, with the answers this device still has to send. */
 export function useInstructionRun(workspaceId: string, runId: string) {
-  return useQuery({
+  const { items } = useOfflineTasks();
+  const { user } = useAuth();
+  const query = useQuery({
     queryKey: instructionKeys.run(workspaceId, runId),
     queryFn: () => getRun({ workspaceId, runId }),
   });
+  return { ...query, data: query.data && withWaiting(query.data, items, user) };
 }
 
-export function useRunMutations(workspaceId: string, runId: string) {
+/** Of an operation's checks: what a finished instruction settles. */
+const INSTRUCTION_PROBLEMS = [
+  "instruction_not_started",
+  "instruction_not_finished",
+];
+
+/**
+ * Answering, finishing and discarding a run. Answers, photos and the finish
+ * are kept on the device when the server can't be reached and are sent
+ * later, in order; a refused one "needs attention" in the outbox.
+ */
+export function useRunMutations(workspaceId: string, run: InstructionRun) {
   const queryClient = useQueryClient();
+  const runId = run.id;
   const ref = { workspaceId, runId };
   const key = instructionKeys.run(workspaceId, runId);
-  const onSuccess = (run: InstructionRun) => queryClient.setQueryData(key, run);
+  const payload = {
+    ...ref,
+    // Finishing the operation goes after what its instruction still sends.
+    ...(run.operation && { operationId: run.operation.id }),
+  };
+  const change = (what: string) => ({
+    workspaceId,
+    projectId: run.task.projectId,
+    summary: `${run.instruction.name}: ${what}`,
+  });
   // The page behind the player is read again first, so it never offers to go
   // on with a run that just ended. This run is left as it is until the player
   // has closed; everything else reads again when it is shown.
-  const ended = async ({ operation, task }: InstructionRun) => {
+  const ended = async () => {
     await queryClient.invalidateQueries({
       queryKey: instructionKeys.target(
         workspaceId,
-        operation
-          ? { type: "operation", id: operation.id }
-          : { type: "task", id: task.id },
+        run.operation
+          ? { type: "operation", id: run.operation.id }
+          : { type: "task", id: run.task.id },
       ),
       refetchType: "all",
     });
@@ -339,25 +389,104 @@ export function useRunMutations(workspaceId: string, runId: string) {
     });
   };
   const onError = () => queryClient.invalidateQueries({ queryKey: key });
+  // Without a connection the change has to be kept, not paused.
+  const networkMode = "always" as const;
   return {
     answer: useMutation({
-      mutationFn: (input: { stepId: string; answer: StepAnswerInput }) =>
-        answerStep(ref, input.stepId, input.answer),
-      onSuccess,
+      networkMode,
+      mutationFn: async (input: {
+        stepId: string;
+        title: string;
+        answer: StepAnswerInput;
+      }) => {
+        const answer = { ...input.answer, occurredAt: serverNow() };
+        const sent = await sendOrQueue({
+          change: {
+            ...change(input.title),
+            kind: "instruction.answer",
+            payload: { ...payload, stepId: input.stepId, answer },
+          },
+          direct: (idempotencyKey) =>
+            answerStep(ref, input.stepId, { ...answer, idempotencyKey }),
+        });
+        if (!sent.queued) queryClient.setQueryData(key, sent.data);
+      },
       // Someone else may have finished or discarded it meanwhile.
       onError,
     }),
+    /** Stores the photo and answers with the id to put in the answer. */
+    photo: useMutation({
+      networkMode,
+      mutationFn: async (file: File) => {
+        const fileName = file.name || "photo.jpg";
+        const sent = await sendOrQueue({
+          change: {
+            ...change(fileName),
+            kind: "instruction.photo",
+            payload: {
+              ...payload,
+              fileName,
+              contentType: file.type || "application/octet-stream",
+              size: file.size,
+            },
+          },
+          direct: () =>
+            uploadRecordFile(
+              {
+                workspaceId,
+                recordType: "work_instruction_run",
+                recordId: runId,
+              },
+              file,
+              { name: fileName },
+            ),
+          blob: file,
+        });
+        if (!sent.queued) return sent.data.id;
+        const id = localRef(sent.item.id);
+        rememberPhoto(id, file);
+        return id;
+      },
+    }),
     finish: useMutation({
-      mutationFn: (overrideReason: string | null) =>
-        finishRun(ref, overrideReason),
-      onSuccess: ended,
+      networkMode,
+      mutationFn: async (overrideReason: string | null) => {
+        const input = { overrideReason, occurredAt: serverNow() };
+        const { queued } = await sendOrQueue({
+          change: {
+            ...change(run.instruction.number),
+            kind: "instruction.finish",
+            payload: { ...payload, ...input },
+          },
+          direct: () => finishRun(ref, input),
+        });
+        if (!queued) return ended();
+        // The operation can be finished next, still without a connection.
+        if (run.operation) {
+          queryClient.setQueryData<FloorOperation>(
+            floorKeys.operation(workspaceId, run.operation.id),
+            (shown) =>
+              shown && {
+                ...shown,
+                finishProblems: shown.finishProblems.filter(
+                  ({ code }) => !INSTRUCTION_PROBLEMS.includes(code),
+                ),
+              },
+          );
+        }
+      },
       onError,
     }),
     discard: useMutation({
+      networkMode,
       mutationFn: () => discardRun(ref),
       onSuccess: async () => {
-        const run = queryClient.getQueryData<InstructionRun>(key);
-        if (run) await ended(run);
+        for (const item of getOfflineTasksState().items) {
+          if (item.payload.runId === runId && item.state !== "synced") {
+            await discardChange(item.id);
+          }
+        }
+        await ended();
       },
       onError,
     }),

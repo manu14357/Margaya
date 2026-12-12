@@ -141,6 +141,10 @@ vi.mock("./order-operations", async (original) => ({
   ...(await original<typeof import("./order-operations")>()),
   OrderOperationsSection: named("operations"),
 }));
+vi.mock("./order-stops-section", () => ({
+  OrderStopsSection: named("stops"),
+  StopReasonFields: named("reason"),
+}));
 vi.mock("./order-parts", () => ({ OrderPartsSection: named("parts") }));
 vi.mock("./order-properties", () => ({ OrderProperties: named("facts") }));
 vi.mock("./order-edit-dialog", () => ({ OrderEditDialog: () => null }));

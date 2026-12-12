@@ -1,11 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Barcode,
+  CalendarRange,
   ChartLine,
   Coins,
   Factory,
   FileText,
   FolderKanban,
+  Handshake,
+  Headset,
   House,
   Inbox,
   Package,
@@ -14,6 +17,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   UserRoundCheck,
+  Users,
   Warehouse,
   Wrench,
 } from "lucide-react";
@@ -38,6 +42,10 @@ export const SHELL_DESTINATIONS = [
   "purchasing",
   "lots",
   "production",
+  "scheduling",
+  "sales",
+  "service",
+  "people",
   "settings",
 ] as const;
 
@@ -57,6 +65,10 @@ export const MODULE_DESTINATIONS = [
   "purchasing",
   "lots",
   "production",
+  "scheduling",
+  "sales",
+  "service",
+  "people",
 ] as const satisfies readonly ShellDestination[];
 export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
 
@@ -167,6 +179,30 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: Factory,
       color: "var(--area-production)",
     },
+    scheduling: {
+      id: "scheduling",
+      labelKey: "apps:scheduling.name",
+      icon: CalendarRange,
+      color: "var(--area-scheduling)",
+    },
+    sales: {
+      id: "sales",
+      labelKey: "apps:sales.name",
+      icon: Handshake,
+      color: "var(--area-sales)",
+    },
+    service: {
+      id: "service",
+      labelKey: "apps:service.name",
+      icon: Headset,
+      color: "var(--area-service)",
+    },
+    people: {
+      id: "people",
+      labelKey: "apps:people.name",
+      icon: Users,
+      color: "var(--area-people)",
+    },
     settings: {
       id: "settings",
       labelKey: "navigation:shell.settings",
@@ -230,6 +266,14 @@ export function resolveDestination(pathname: string): ShellDestination {
       return "lots";
     case "production":
       return "production";
+    case "scheduling":
+      return "scheduling";
+    case "sales":
+      return "sales";
+    case "service":
+      return "service";
+    case "people":
+      return "people";
     default:
       return "home";
   }
@@ -262,6 +306,10 @@ export function destinationPath(
     case "purchasing":
     case "lots":
     case "production":
+    case "scheduling":
+    case "sales":
+    case "service":
+    case "people":
       return `${base}/${destination}`;
     case "settings":
       return "/dashboard/settings/account/information";

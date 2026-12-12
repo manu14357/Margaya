@@ -124,6 +124,10 @@ const board = (
     { reasonId: "r1", reason: "Cracked", unit: "EA", quantity: "3" },
     { reasonId: null, reason: null, unit: "M", quantity: "4" },
   ],
+  stopsByReason: [
+    { reason: "No material", stops: 2, seconds: 5400 },
+    { reason: null, stops: 1, seconds: 600 },
+  ],
   hoursByWorkCenter: [
     {
       workCenterId: null,
@@ -176,6 +180,14 @@ describe("DashboardTab", () => {
     show({ kind: "M" });
     expect(screen.queryByText("Cracked")).toBeNull();
     expect(screen.getByText("production:dashboard.noReason")).toBeTruthy();
+  });
+
+  it("names why work stopped, also when nobody said", () => {
+    show();
+    expect(screen.getByText(/stopsOf No material 2/)).toBeTruthy();
+    expect(
+      screen.getByText(/stopsOf production:dashboard.noReason 1/),
+    ).toBeTruthy();
   });
 
   it("has no word about costs without cost:read", () => {

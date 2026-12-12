@@ -1,4 +1,4 @@
-import { Clock, Pencil } from "lucide-react";
+import { Clock, Lock, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useBillableOption } from "@/components/costing/use-billable-option";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import type { TaskPropertySlotProps } from "@/lib/task-property-slots";
 import { totalLoggedSeconds } from "@/lib/time-entry/duration";
-import { formatLoggedTime } from "@/lib/time-entry/format";
+import { formatCorrection, formatLoggedTime } from "@/lib/time-entry/format";
 import DeleteTimeEntryButton from "./delete-time-entry-button";
 import EditTimeEntryForm from "./edit-time-entry-form";
 import ElapsedTime from "./elapsed-time";
@@ -161,7 +161,9 @@ export default function TaskTimeTracking({
                       <span className="shrink-0 font-medium">
                         {entry.duration === null
                           ? t("tasks:timeTracking.running")
-                          : formatLoggedTime(entry.duration, t)}
+                          : entry.correctsId
+                            ? formatCorrection(entry.duration, t)
+                            : formatLoggedTime(entry.duration, t)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
@@ -170,6 +172,9 @@ export default function TaskTimeTracking({
                         title={entry.description ?? undefined}
                       >
                         {dateLabel}
+                        {entry.correctsId
+                          ? ` · ${t("tasks:timeTracking.correction")}`
+                          : ""}
                         {entry.operationName ? ` · ${entry.operationName}` : ""}
                         {entry.workKind === "machine"
                           ? ` · ${t("tasks:timeTracking.machineTime")}`
@@ -181,7 +186,14 @@ export default function TaskTimeTracking({
                           : ""}
                         {entry.description ? ` · ${entry.description}` : ""}
                       </span>
-                      {canChange(entry.userId) && (
+                      {entry.locked && (
+                        <Lock
+                          role="img"
+                          aria-label={t("tasks:timeTracking.locked")}
+                          className="size-3 shrink-0 text-muted-foreground"
+                        />
+                      )}
+                      {canChange(entry.userId) && !entry.locked && (
                         <div className="flex shrink-0 items-center gap-0.5">
                           <Button
                             variant="ghost"

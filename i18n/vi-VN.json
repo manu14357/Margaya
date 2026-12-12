@@ -1694,7 +1694,18 @@
 				"supplier": "Nhà cung cấp",
 				"lot": "Lô",
 				"work_instruction": "Hướng dẫn công việc",
-				"work_order": "Lệnh sản xuất"
+				"work_order": "Lệnh sản xuất",
+				"attendance": "Chấm công",
+				"customer": "Khách hàng",
+				"people": "Nhân sự",
+				"sales_invoice": "Hóa đơn",
+				"sales_order": "Đơn bán hàng",
+				"sales_quote": "Báo giá bán hàng",
+				"schedule": "Lịch sản xuất",
+				"service_job": "Phiếu dịch vụ",
+				"service_return": "Phiếu trả hàng",
+				"service_unit": "Thiết bị của khách hàng",
+				"skill": "Kỹ năng"
 			},
 			"permissions": {
 				"project": {
@@ -6985,7 +6996,9 @@
 			"editError": "Không thể cập nhật bản ghi thời gian",
 			"machine": "Máy",
 			"machineTime": "giờ máy",
-			"setup": "chuẩn bị"
+			"setup": "chuẩn bị",
+			"correction": "Điều chỉnh",
+			"locked": "Tuần của mục này đã được nộp hoặc phê duyệt"
 		},
 		"bulk": {
 			"selectedCount": "Đã chọn {{count}}",
@@ -15598,7 +15611,8 @@
 				"on_track": "Đúng tiến độ",
 				"at_risk": "Có rủi ro",
 				"off_track": "Chệch hướng"
-			}
+			},
+			"lateOrdersHeading": "Lệnh sản xuất sẽ bị trễ"
 		},
 		"batchSubject": {
 			"task_other": "{{count}} cập nhật cho {{title}}",
@@ -25101,6 +25115,14 @@
 				"pieces": "{{good}} trên {{target}} {{unit}}",
 				"since": "từ {{time}}",
 				"waits": "chờ công đoạn trước"
+			},
+			"schedule": {
+				"empty": "Không có công việc nào được lên kế hoạch cho dự án này.",
+				"late": "Trễ",
+				"moreCenters_other": "Và {{count}} trung tâm sản xuất khác",
+				"noPlan": "Chưa có kế hoạch.",
+				"title": "Lịch sản xuất",
+				"unplanned": "chưa lên kế hoạch"
 			}
 		},
 		"editor": {
@@ -25159,7 +25181,8 @@
 			"cancel": "Hủy",
 			"save": "Lưu",
 			"create": "Tạo bảng hiển thị",
-			"workCenter": "Trung tâm sản xuất: {{name}}"
+			"workCenter": "Trung tâm sản xuất: {{name}}",
+			"schedule": "Lịch sản xuất"
 		},
 		"toast": {
 			"saved": "Đã lưu bảng hiển thị",
@@ -25309,7 +25332,6 @@
 			"columns": "Các cột: code, name, kind, parent_code, status, external_ref, external_url, notes.",
 			"ready": "Sẵn sàng: thêm {{created}}, cập nhật {{updated}}.",
 			"problems_other": "{{count}} vấn đề cần sửa:",
-			"row": "Dòng {{row}}:",
 			"apply": "Nhập",
 			"check": "Kiểm tra tệp",
 			"done": "Đã nhập: thêm {{created}}, cập nhật {{updated}}.",
@@ -25440,7 +25462,11 @@
 				"floorPause": "Đã tạm dừng công việc",
 				"floorReport": "Đã báo cáo sản phẩm",
 				"floorStart": "Đã bắt đầu công việc",
-				"floorStep": "Đã trả lời một bước"
+				"floorStep": "Đã trả lời một bước",
+				"floorStopReason": "Lý do dừng",
+				"instructionAnswer": "Câu trả lời hướng dẫn công việc",
+				"instructionFinish": "Đã hoàn thành hướng dẫn công việc",
+				"instructionPhoto": "Ảnh cho hướng dẫn công việc"
 			},
 			"sendAnyway": "Vẫn gửi"
 		},
@@ -25530,8 +25556,13 @@
 		},
 		"nav": {},
 		"people": {
-			"description": "Kỹ năng, đào tạo và chứng chỉ của những người thực hiện công việc.",
-			"name": "Nhân sự"
+			"description": "Kỹ năng, ca làm việc, chấm công và duyệt giờ làm hằng tuần cho đội ngũ của bạn.",
+			"name": "Nhân sự",
+			"preview": {
+				"shifts": "Lên lịch ca làm việc và vắng mặt để kế hoạch biết ai có mặt.",
+				"skills": "Giữ chứng chỉ luôn còn hiệu lực và chặn người chưa đủ điều kiện bắt đầu việc tại xưởng.",
+				"weeks": "Nộp và phê duyệt giờ làm của cả tuần trong một bước."
+			}
 		},
 		"production": {
 			"description": "Lập kế hoạch và thực hiện lệnh sản xuất tại xưởng.",
@@ -25562,15 +25593,30 @@
 		},
 		"sales": {
 			"description": "Báo giá và đơn bán hàng cho khách hàng của bạn.",
-			"name": "Bán hàng"
+			"name": "Bán hàng",
+			"preview": {
+				"orders": "Chuyển báo giá thành đơn hàng, sản xuất phần còn thiếu và giao hàng nhiều đợt.",
+				"pages": "Cho mỗi khách hàng một trang riêng với đơn hàng, đợt giao hàng và tệp của họ.",
+				"quotes": "Báo giá nhiều mức số lượng cùng lúc và để khách hàng chấp nhận trực tuyến."
+			}
 		},
 		"scheduling": {
 			"description": "Lập kế hoạch sản xuất theo năng lực, với dòng thời gian cho từng trung tâm sản xuất.",
-			"name": "Lập lịch"
+			"name": "Lập lịch",
+			"preview": {
+				"capacity": "So sánh khối lượng công việc đã lên kế hoạch với số giờ của từng trung tâm sản xuất.",
+				"timeline": "Xem mọi lệnh trên dòng thời gian và khi nào lệnh thực sự hoàn thành.",
+				"why": "Xem trong một dòng vì sao một lệnh bị trễ: vật tư, nhân sự, công suất hay một lệnh trước đó."
+			}
 		},
 		"service": {
 			"description": "Xử lý yêu cầu dịch vụ cho thiết bị tại địa điểm của khách hàng.",
-			"name": "Dịch vụ"
+			"name": "Dịch vụ",
+			"preview": {
+				"dispatch": "Sắp xếp ai đi đâu trên một bảng ngày và tuần đơn giản.",
+				"jobs": "Mở phiếu sửa chữa, ghi linh kiện và số giờ, rồi in biên bản dịch vụ.",
+				"units": "Biết mỗi khách hàng có thiết bị nào và thiết bị đó còn bảo hành hay không."
+			}
 		},
 		"settings": {
 			"cancel": "Hủy",
@@ -26219,7 +26265,6 @@
 			"file": "Tệp CSV",
 			"preview": "Sẵn sàng: {{created}} mới, {{updated}} được cập nhật.",
 			"problems": "Hãy sửa các dòng sau rồi kiểm tra lại:",
-			"row": "Dòng {{row}}: {{message}}",
 			"run": "Nhập",
 			"title": "Nhập trung tâm sản xuất",
 			"tooBig": "Tệp lớn hơn 1 MB.",
@@ -26478,7 +26523,8 @@
 			"processes": "Quy trình",
 			"settings": "Cài đặt",
 			"workCenters": "Trung tâm sản xuất",
-			"label": "Các mục Bảo trì"
+			"label": "Các mục Bảo trì",
+			"machines": "Máy"
 		},
 		"timeUnit": {
 			"hours": "Giờ",
@@ -26529,7 +26575,8 @@
 			"up": "Đang chạy",
 			"deleteDescription": "Chỉ có thể xóa trung tâm sản xuất chưa được lệnh hay kế hoạch nào sử dụng. Trung tâm đang dùng sẽ được giữ lại; hãy vô hiệu hóa nó thay vì xóa.",
 			"refRoutings_other": "{{count}} quy trình công nghệ",
-			"refWorkOrders_other": "{{count}} lệnh sản xuất"
+			"refWorkOrders_other": "{{count}} lệnh sản xuất",
+			"refMachines_other": "{{count}} máy"
 		},
 		"task": {
 			"loadError": "Không thể tải lệnh bảo trì.",
@@ -26545,6 +26592,144 @@
 			"categories": {
 				"maintenance": "Bảo trì"
 			}
+		},
+		"machines": {
+			"add": "Thêm máy",
+			"audit": {
+				"category": "Máy",
+				"keyReplaced": "Đã thay khóa của một máy",
+				"sourceCreated": "Đã thêm một máy",
+				"sourceDeleted": "Đã xóa một máy",
+				"sourceUpdated": "Đã thay đổi một máy",
+				"timeDecided": "Đã quyết định về thời gian chạy máy"
+			},
+			"deleteDescription": "Máy này chưa gửi gì. Khóa của máy sẽ ngừng hoạt động.",
+			"deleteError": "Không thể xóa máy. Hãy thử lại.",
+			"emptyDescription": "Thêm một máy, và bộ điều khiển hoặc cảm biến của máy có thể báo cho Margaya khi máy chạy, đứng yên hoặc gặp lỗi.",
+			"emptyTitle": "Chưa có máy nào",
+			"form": {
+				"addTitle": "Thêm máy",
+				"attributeHint": "Thời gian không khớp với công đoạn nào sẽ chờ bạn ở mục Thời gian cần xem xét.",
+				"attributeTime": "Cộng thời gian chạy vào công đoạn đang thực hiện",
+				"chooseWorkCenter": "Chọn trung tâm sản xuất",
+				"description": "Máy gửi các tin nhắn ngắn cho biết máy đang làm gì. Mỗi trung tâm sản xuất có một máy gửi tin.",
+				"editTitle": "Cài đặt máy",
+				"name": "Tên",
+				"namePlaceholder": "Ví dụ: Bộ điều khiển máy cưa",
+				"needsProduction": "Hãy bật mô-đun Sản xuất trước.",
+				"needsProject": "Hãy chọn dự án nhận yêu cầu trong cài đặt Bảo trì trước.",
+				"noWorkCenter": "Mọi trung tâm sản xuất đều đã có máy.",
+				"offlineAfter": "Ngoại tuyến sau (phút)",
+				"offlineHint": "Máy không gửi gì trong khoảng thời gian này sẽ hiển thị là ngoại tuyến.",
+				"pickWorkCenter": "Hãy chọn trung tâm sản xuất.",
+				"requestAfter": "Sau (phút)",
+				"requests": "Tạo yêu cầu bảo trì khi máy lỗi",
+				"requestsHint": "Một yêu cầu cho mỗi lần lỗi kéo dài quá lâu.",
+				"saved": "Đã lưu máy",
+				"saveError": "Không thể lưu máy. Hãy thử lại."
+			},
+			"guide": {
+				"description": "Bất kỳ thiết bị nào gửi được yêu cầu web đều có thể gửi tín hiệu.",
+				"down": "máy không thể làm việc. Ghi lý do trong “note”.",
+				"example": "Ví dụ",
+				"idle": "máy đang bật nhưng không làm việc.",
+				"offline": "máy đã bị tắt.",
+				"ruleAlive": "Gửi lại trạng thái vài phút một lần, kể cả khi không có gì thay đổi. Im lặng sẽ hiển thị là ngoại tuyến.",
+				"ruleBatch": "Gửi tối đa 100 tín hiệu một lần dưới dạng danh sách tên “signals”.",
+				"ruleId": "Cho mỗi tín hiệu một id riêng. Id lặp lại sẽ bị bỏ qua, nên gửi lại vẫn an toàn.",
+				"ruleNote": "Thêm “note” với một đoạn văn bản ngắn, chẳng hạn mã lỗi.",
+				"rules": "Cần biết",
+				"ruleTime": "Gửi muộn hơn? Thêm “at” với thời gian, chẳng hạn 2026-01-31T08:30:00Z. Nếu không có, tín hiệu được tính là ngay lúc này.",
+				"running": "máy đang làm việc.",
+				"states": "Trạng thái",
+				"title": "Cách gửi tín hiệu"
+			},
+			"hint": "Mỗi máy báo nó đang làm gì.",
+			"history": {
+				"days_other": "{{count}} ngày",
+				"downtime": "Thời gian bị lỗi",
+				"faults": "Lỗi gần nhất",
+				"legend": "Mỗi cột là một ngày, từ nửa đêm đến nửa đêm. Con số là thời gian chạy.",
+				"longest": "Lần lỗi lâu nhất",
+				"noData": "Không có tín hiệu",
+				"noNote": "Lỗi không có ghi chú",
+				"perDay": "Mỗi ngày",
+				"period": "Kỳ",
+				"running": "Đang chạy",
+				"stillDown": "Chưa kết thúc",
+				"stops": "Lỗi",
+				"waiting": "Máy chưa gửi tín hiệu nào."
+			},
+			"key": {
+				"copied": "Đã sao chép",
+				"copy": "Sao chép",
+				"copyFailed": "Không thể sao chép. Hãy chọn văn bản và tự sao chép.",
+				"copyFirst": "Hãy sao chép khóa trước",
+				"description": "Sao chép khóa này vào chương trình gửi tín hiệu.",
+				"done": "Xong",
+				"label": "Khóa của máy",
+				"replace": "Thay khóa",
+				"replaceDescription": "Khóa cũ ngừng hoạt động ngay lập tức. Máy sẽ không gửi được gì cho đến khi có khóa mới.",
+				"replaceError": "Không thể thay khóa. Hãy thử lại.",
+				"replaceTitle": "Thay khóa của {{name}}?",
+				"title": "Kết nối máy",
+				"warning": "Bạn chỉ thấy khóa này ngay lúc này. Bất kỳ ai có khóa đều có thể gửi tín hiệu thay cho máy này."
+			},
+			"lastSignal": "Tín hiệu gần nhất {{time}}",
+			"noSignal": "Chưa có tín hiệu",
+			"offDescription": "Khóa của máy ngừng hoạt động cho đến khi bạn bật lại máy. Lịch sử vẫn được giữ.",
+			"offTitle": "Tắt {{name}}?",
+			"problem": {
+				"clockAhead": "Đồng hồ của máy đang chạy nhanh",
+				"tooOld": "Tín hiệu của máy quá cũ"
+			},
+			"request": {
+				"description": "{{machine}} báo lỗi từ {{since}}.",
+				"descriptionNote": "{{machine}} báo lỗi từ {{since}}: {{note}}",
+				"title": "{{workCenter}}: máy báo lỗi"
+			},
+			"section": "Máy",
+			"show": "Hiển thị",
+			"since": "Từ {{time}}",
+			"state": {
+				"down": "Lỗi",
+				"idle": "Chờ việc",
+				"offline": "Ngoại tuyến",
+				"running": "Đang chạy"
+			},
+			"stateOf": "Máy: {{state}}",
+			"time": {
+				"assign": "Chọn công đoạn",
+				"assignDone": "Đã cộng thời gian vào công đoạn",
+				"assigned": "Đã cộng vào một công đoạn",
+				"assignTitle": "Máy đã chạy cho việc gì?",
+				"cut": "Đang hiển thị {{shown}} trên {{total}}.",
+				"decided": "Đã quyết định",
+				"dismiss": "Bỏ qua",
+				"dismissed": "Đã bỏ qua: {{reason}}",
+				"dismissTitle": "Bỏ qua khoảng thời gian này?",
+				"emptyDecidedTitle": "Chưa có gì được quyết định",
+				"emptyDescription": "Thời gian chạy không khớp với công đoạn nào sẽ hiển thị ở đây.",
+				"emptyTitle": "Không có gì cần xem xét",
+				"expired": "Không ai quyết định kịp thời",
+				"filter": "Hiển thị",
+				"hint": "Máy đã chạy nhưng không có công đoạn nào đang thực hiện trên máy. Hãy cho biết máy chạy cho việc gì.",
+				"noMatch": "Không có công đoạn nào khớp.",
+				"noOperation": "Không có công đoạn nào đang mở ở trung tâm sản xuất này. Hãy tìm công đoạn khác.",
+				"open": "Cần xem xét",
+				"overlaps": "Công đoạn này đã có thời gian máy trong những giờ này.",
+				"reason": "Lý do",
+				"reasonPlaceholder": "Ví dụ: khởi động máy hoặc chạy thử",
+				"reopen": "Rút lại",
+				"saveError": "Không thể lưu. Hãy thử lại.",
+				"search": "Tìm theo lệnh, mặt hàng hoặc công đoạn",
+				"title": "Thời gian cần xem xét",
+				"titleCount_other": "Thời gian cần xem xét ({{count}})",
+				"workedThen": "Khi đó có người làm việc trên máy"
+			},
+			"turnedOff": "Đã tắt",
+			"turnOff": "Tắt",
+			"turnOn": "Bật"
 		}
 	},
 	"quality": {
@@ -27109,7 +27294,13 @@
 				"lot_recall": "Thu hồi",
 				"lot_serial": "Số sê-ri",
 				"work_instruction": "Hướng dẫn công việc",
-				"work_order": "Lệnh sản xuất"
+				"work_order": "Lệnh sản xuất",
+				"customer": "Khách hàng",
+				"sales_invoice": "Hóa đơn",
+				"sales_order": "Đơn bán hàng",
+				"sales_quote": "Báo giá bán hàng",
+				"service_job": "Phiếu dịch vụ",
+				"service_return": "Phiếu trả hàng"
 			},
 			"suffix": "Hậu tố",
 			"title": "Đánh số",
@@ -27697,7 +27888,11 @@
 			"inventory": "Tồn kho",
 			"purchasing": "Mua hàng",
 			"lots": "Lô",
-			"production": "Sản xuất"
+			"production": "Sản xuất",
+			"people": "Nhân sự",
+			"sales": "Bán hàng",
+			"scheduling": "Lập lịch",
+			"service": "Dịch vụ"
 		},
 		"description": "Các từ dùng trong những mô-đun, giải thích bằng ngôn ngữ dễ hiểu.",
 		"empty": "Không có thuật ngữ nào khớp với “{{query}}”.",
@@ -27930,6 +28125,70 @@
 			"workOrder": {
 				"definition": "Lệnh làm ra một số lượng của một mặt hàng trước một ngày nhất định.",
 				"term": "Lệnh sản xuất"
+			},
+			"attendance": {
+				"definition": "Thời điểm một người đến và về, tách biệt với thời gian họ ghi cho công việc.",
+				"term": "Chấm công"
+			},
+			"coverage": {
+				"definition": "Ai trả tiền cho một lần sửa chữa: bảo hành, hợp đồng, khách hàng hay chính bạn.",
+				"term": "Phạm vi chi trả"
+			},
+			"dispatch": {
+				"definition": "Sắp xếp kỹ thuật viên nào đến phiếu dịch vụ nào, và khi nào.",
+				"term": "Điều phối"
+			},
+			"finiteCapacity": {
+				"definition": "Lập kế hoạch không bao giờ giao cho trung tâm sản xuất nhiều việc hơn số giờ nó có.",
+				"term": "Công suất giới hạn"
+			},
+			"needBy": {
+				"definition": "Ngày một bước phải xong để bước tiếp theo bắt đầu đúng hạn.",
+				"term": "Ngày cần"
+			},
+			"partialShipment": {
+				"definition": "Giao trước một phần hàng đã đặt và giao phần còn lại sau.",
+				"term": "Giao hàng từng phần"
+			},
+			"priceList": {
+				"definition": "Mức giá mà một khách hàng, hoặc một loại khách hàng, trả cho mặt hàng của bạn.",
+				"term": "Bảng giá"
+			},
+			"projectedFinish": {
+				"definition": "Thời điểm một lệnh sẽ xong theo kế hoạch, đặt cạnh ngày đã hẹn.",
+				"term": "Dự kiến hoàn thành"
+			},
+			"quantityBreak": {
+				"definition": "Mức số lượng mà từ đó giá mỗi chiếc rẻ hơn.",
+				"term": "Bậc giá theo số lượng"
+			},
+			"quoteRevision": {
+				"definition": "Phiên bản mới của một báo giá. Phiên bản này giữ nguyên số và thay thế phiên bản đã gửi trước đó.",
+				"term": "Phiên bản báo giá"
+			},
+			"returnAuthorization": {
+				"definition": "Một số mà khách hàng ghi trên hàng họ gửi trả, để bạn biết đó là gì và vì sao trả lại.",
+				"term": "Trả hàng (RMA)"
+			},
+			"salesOpportunity": {
+				"definition": "Một khả năng bán hàng bạn theo dõi trước khi có báo giá hoặc đơn hàng.",
+				"term": "Cơ hội"
+			},
+			"serviceUnit": {
+				"definition": "Một sản phẩm khách hàng đang có, kèm số sê-ri, bảo hành và lịch sử sửa chữa.",
+				"term": "Thiết bị của khách hàng"
+			},
+			"skillGate": {
+				"definition": "Bước kiểm tra trước khi bắt đầu việc rằng người làm có các kỹ năng công việc cần.",
+				"term": "Kiểm tra kỹ năng"
+			},
+			"staffingPlan": {
+				"definition": "Ai làm ở trung tâm sản xuất nào, vào ngày và ca nào.",
+				"term": "Kế hoạch bố trí nhân sự"
+			},
+			"weekSignOff": {
+				"definition": "Nộp giờ làm của một tuần và được phê duyệt. Sau đó số giờ được chốt.",
+				"term": "Duyệt giờ làm theo tuần"
 			}
 		},
 		"title": "Bảng thuật ngữ"
@@ -28326,7 +28585,6 @@
 			"notWritten": "Không có gì được nhập",
 			"open": "Nhập từ CSV",
 			"orPaste": "hoặc dán các hàng vào bên dưới",
-			"problemAt": "Hàng {{row}} {{column}}:",
 			"run_other": "Nhập {{count}} hàng",
 			"summary": "Mới: {{create}} · Thay đổi: {{update}} · Không đổi: {{skip}}",
 			"title": "Nhập mặt hàng từ CSV",
@@ -28608,6 +28866,22 @@
 			"production": {
 				"description": "Tạo lệnh sản xuất cho các linh kiện bạn làm, báo cáo công việc từ xưởng và nhập kho những gì đã hoàn tất.",
 				"title": "Chào mừng đến với Sản xuất"
+			},
+			"people": {
+				"description": "Ghi lại ai làm được việc gì, khi nào họ làm việc và khi nào vắng mặt, và duyệt giờ làm theo tuần.",
+				"title": "Chào mừng đến với Nhân sự"
+			},
+			"sales": {
+				"description": "Báo giá cho khách hàng, chuyển báo giá thành đơn hàng, giao những gì đã sẵn sàng và gửi hóa đơn.",
+				"title": "Chào mừng đến với Bán hàng"
+			},
+			"scheduling": {
+				"description": "Xem khi nào mỗi lệnh sẽ xong, trung tâm sản xuất nào đã kín việc và vì sao có việc bị trễ.",
+				"title": "Chào mừng đến với Lập lịch"
+			},
+			"service": {
+				"description": "Theo dõi các sản phẩm khách hàng đang dùng, cùng mọi lần sửa chữa, lượt đến và trả hàng.",
+				"title": "Chào mừng đến với Dịch vụ"
 			}
 		},
 		"progress": "Đã xong {{done}} / {{total}}"
@@ -28861,7 +29135,112 @@
 			"problems": "Không có gì được nhập. Hãy sửa các hàng này rồi kiểm tra lại tệp:",
 			"row": "Hàng {{row}}: {{message}}",
 			"run": "Nhập",
-			"tooBig": "Tệp lớn hơn 1 MB."
+			"tooBig": "Tệp lớn hơn 1 MB.",
+			"cell": "Hàng {{row}}, {{column}}: {{message}}",
+			"reasons": {
+				"active_with_change": "Mặt hàng này đến từ một yêu cầu thay đổi; mặt hàng có hiệu lực khi thay đổi được phát hành",
+				"address_unknown": "{{customer}} không có địa chỉ {{value}}",
+				"already_exists_locked": "“{{value}}” đã tồn tại và bạn không thể chỉnh sửa mặt hàng hiện có",
+				"asset_has_work_center": "Tài sản “{{value}}” đã thuộc về một trung tâm sản xuất khác",
+				"bad_characters": "Có ký tự không được dùng ở đây",
+				"before_training": "Không được trước ngày đào tạo",
+				"changed_since_check": "{{name}} đã thay đổi sau khi tệp được kiểm tra. Hãy kiểm tra lại tệp.",
+				"column_missing": "Tệp cần có cột “{{name}}”",
+				"contact_name_missing": "Người liên hệ cần có tên",
+				"differs_change_on_page": "{{number}} có giá trị khác ở đây; hãy thay đổi trên trang riêng của nó",
+				"future_day": "Ngày trong tương lai chưa được tính",
+				"holds_items": "“{{value}}” đang chứa các mục khác nên phải vẫn là vị trí",
+				"imported_already": "Tệp này đã được nhập, thành {{documents}}. Hãy hủy bỏ chứng từ đó trước khi nhập lại.",
+				"invalid": "Không thể dùng giá trị này",
+				"item_ambiguous": "Nhiều mặt hàng có mã số {{number}}; hãy thêm mặt hàng này trên trang nhà cung cấp",
+				"item_frozen": "Một yêu cầu thay đổi đang xem xét hoặc đã phê duyệt đang giữ mặt hàng này nên mặt hàng bị khóa",
+				"item_in_stock_use": "Mặt hàng này có biến động kho, lô hoặc số sê-ri, hoặc đang trong công việc kho chưa xong, nên không thể đổi đơn vị và cách theo dõi",
+				"item_number_required": "Cần có mã số (không gian làm việc này nhập mã số thủ công)",
+				"item_number_unknown": "Không có mặt hàng nào có mã số {{value}}",
+				"kept_in_other_unit": "{{item}} được quản lý theo {{unit}}, không phải {{typed}}",
+				"kind_needed": "Nhiều mặt hàng dùng mã số {{number}}; hãy thêm loại",
+				"list_changed_since_check": "Danh sách đã thay đổi sau khi tệp được kiểm tra. Hãy kiểm tra lại tệp.",
+				"location_needed": "Đợt kiểm kê này chỉ gồm một số vị trí; hãy chọn một trong số đó",
+				"location_not_gauge": "“{{value}}” là một vị trí; chỉ tài sản mới có thể là dụng cụ đo",
+				"location_off": "{{location}} đã bị tắt; vị trí này không nhận thêm hàng",
+				"location_other_site": "{{location}} thuộc về địa điểm khác",
+				"lot_missing": "Hãy ghi lô hoặc số sê-ri của {{item}}",
+				"lot_unknown": "{{item}} không có lô hoặc số sê-ri {{lot}}. Hãy thêm khi kiểm kê trên trang Quét",
+				"manager_loop": "{{name}} sẽ trở thành quản lý của chính mình, trực tiếp hoặc qua người khác",
+				"member_ambiguous": "Có nhiều thành viên tên “{{value}}”; hãy dùng email của họ",
+				"member_missing": "Hàng này cần email hoặc mã nhân viên của một thành viên",
+				"member_unknown": "Không có thành viên nào của không gian làm việc này là “{{value}}”",
+				"more_problems_other": "Còn {{count}} lỗi khác không được hiển thị",
+				"name_has_other_number": "{{number}} có tên này; mã số trong tệp là {{typed}}",
+				"name_taken_meanwhile": "Một trong các tên này đã được dùng trong lúc đó. Hãy kiểm tra lại tệp.",
+				"name_twice": "Tên này xuất hiện hai lần trong tệp",
+				"no_conversion": "Không có quy đổi từ {{from}} sang {{to}}, đơn vị của {{item}}",
+				"no_rows": "Tệp không có hàng nào",
+				"not_currency": "Không phải mã tiền tệ",
+				"not_date": "Hãy ghi ngày theo dạng YYYY-MM-DD",
+				"not_email": "Không phải địa chỉ email",
+				"not_found": "Không tìm thấy “{{value}}”",
+				"not_in_count": "{{name}} không thuộc đợt kiểm kê này",
+				"not_kept_in_stock": "{{item}} không được quản lý tồn kho",
+				"not_member": "Không ai trong không gian làm việc này có email {{value}}. Hãy mời họ trước.",
+				"not_number": "Hãy ghi số với dấu chấm cho phần thập phân, ví dụ 1250.5",
+				"not_tracked": "{{item}} không được theo dõi theo lô hoặc số sê-ri",
+				"not_url": "Không phải địa chỉ web",
+				"not_whole": "{{typed}} là {{quantity}}, không phải số lượng nguyên",
+				"number_decimals": "Số có tối đa {{decimals}} chữ số thập phân",
+				"number_range": "Số lớn hơn {{min}} và tối đa {{max}}",
+				"number_taken": "{{name}} đã có mã số {{value}}",
+				"on_other_count": "{{item}} đã có trong đợt kiểm kê {{counts}}",
+				"one_of": "Một trong: {{options}}",
+				"parent_is_asset": "“{{value}}” là tài sản; chỉ vị trí mới chứa được các mục khác",
+				"parent_loop": "Các mục cha tạo thành vòng lặp",
+				"part_number_ambiguous_other": "{{count}} mặt hàng của nhà cung cấp này có mã hàng {{value}}; hãy ghi item_number",
+				"part_number_unknown": "Không có mặt hàng nào của nhà cung cấp này có mã hàng {{value}}; hãy ghi item_number",
+				"percent": "Phần trăm từ 0 đến 100",
+				"place_repeated": "{{item}} ở chỗ này đã có trên một hàng trước; hãy ghi tổng trên một hàng",
+				"positive_number": "Hãy ghi số lớn hơn không",
+				"preferred_elsewhere": "{{supplier}} là nhà cung cấp ưu tiên của {{item}}; hãy để trống cột preferred, hoặc thay đổi trên trang nhà cung cấp",
+				"price_missing": "Hàng có {{name}} nhưng không có unit_price",
+				"purchase_unit_needed": "Hãy ghi purchase_unit chứa {{quantity}} {{unit}}",
+				"quantity_repeated": "{{item}} có số lượng này hai lần theo {{currency}}",
+				"quote_open": "Một giá trị trong dấu ngoặc kép không được đóng",
+				"required": "Hãy điền mục này",
+				"revision_needed": "{{number}} có nhiều bản sửa đổi; hãy cho biết bản nào",
+				"revision_no_current": "{{number}} không có bản sửa đổi hiện hành; hãy ghi tên một bản",
+				"revision_not_by_import": "Mã số này đã tồn tại nhưng không có bản sửa đổi đó; hãy tạo bản sửa đổi trên trang mặt hàng",
+				"revision_released": "Bản sửa đổi này không còn là bản nháp; hãy đổi đơn vị, nguồn cung hoặc cách theo dõi trên trang mặt hàng",
+				"revision_unknown": "{{number}} không có bản sửa đổi {{revision}}",
+				"row_repeated": "Hàng này lặp lại hàng {{other}}",
+				"rows_disagree": "{{item}} có giá trị khác ở hàng đầu tiên; các hàng của cùng một mặt hàng phải khớp nhau",
+				"serial_one_or_none": "Một số sê-ri chỉ có một hoặc không có: hãy nhập 1 hoặc 0",
+				"serial_one_piece": "Một số sê-ri là một chiếc; hãy ghi mỗi số trên một hàng riêng",
+				"serial_repeated": "Số sê-ri {{lot}} đã có trên một hàng trước",
+				"service_not_tracked": "Mặt hàng dịch vụ không bao giờ được theo dõi",
+				"shift_needs_site": "Nhiều địa điểm có ca tên “{{value}}”. Hãy ghi cả địa điểm.",
+				"skill_level": "1 đang học, 2 làm được một mình hoặc 3 có thể dạy người khác",
+				"status_not_by_import": "Không thể đổi trạng thái bằng cách nhập; hãy phát hành bản sửa đổi trên trang mặt hàng",
+				"supplier_approved": "{{number}} đã được phê duyệt; đổi tên hoặc mã số thuế sẽ gỡ phê duyệt, nên hãy làm trên trang nhà cung cấp",
+				"supplier_new_status": "Nhà cung cấp mới ở trạng thái đang hoạt động hoặc ngừng hoạt động; việc phê duyệt thực hiện trên trang của nhà cung cấp",
+				"supplier_waiting": "{{number}} đang chờ phê duyệt; tên và mã số thuế không thể thay đổi lúc này",
+				"too_deep": "Vị trí lồng nhau tối đa {{max}} cấp",
+				"too_large": "Số quá lớn",
+				"too_long": "Tối đa {{max}} ký tự",
+				"too_many_items": "Tối đa {{max}} mặt hàng",
+				"too_many_price_breaks": "{{item}} sẽ có nhiều hơn {{max}} bậc giá",
+				"too_many_rows": "Mỗi lần nhập tối đa {{max}} hàng",
+				"too_small": "Quá nhỏ so với đơn vị của mặt hàng",
+				"tracking_needs_lots": "Hãy bật mô-đun Lô trước: lô và số sê-ri cần mô-đun này",
+				"unit_decimals": "Số lượng tính bằng {{unit}} có tối đa {{decimals}} chữ số thập phân",
+				"unit_has_prices": "{{item}} có giá đã lưu theo đơn vị mua; hãy đổi đơn vị trên trang nhà cung cấp",
+				"unit_in_boms": "Danh mục vật tư đang dùng mặt hàng này; hãy đổi đơn vị trên trang mặt hàng",
+				"unit_in_use": "Đơn hàng, mức tối thiểu, thẻ kanban hoặc linh kiện của nhà cung cấp được nhập theo đơn vị của mặt hàng này; hãy đổi trên trang mặt hàng",
+				"unit_name_missing": "Hãy ghi tên, mặt hàng hoặc số sê-ri",
+				"units_held_needed": "Hãy cho biết một {{purchaseUnit}} chứa bao nhiêu {{unit}}",
+				"warranty_before_shipping": "Bảo hành không thể kết thúc trước ngày giao hàng",
+				"whole_number": "Số nguyên từ {{min}} đến {{max}}",
+				"yes_no": "Hãy ghi yes hoặc no",
+				"zero_or_more": "Nhập số từ không trở lên, dùng dấu chấm cho phần thập phân, hoặc để trống"
+			}
 		},
 		"open": "Mở",
 		"sample": {
@@ -28940,6 +29319,25 @@
 				"firstOrder": "Tạo một lệnh sản xuất",
 				"firstReport": "Báo cáo công việc ở một công đoạn",
 				"project": "Chọn dự án cho lệnh sản xuất"
+			},
+			"people": {
+				"firstProfile": "Hoàn thiện hồ sơ của một người",
+				"firstShift": "Thiết lập một ca làm việc",
+				"firstSkill": "Thêm một kỹ năng"
+			},
+			"sales": {
+				"firstCustomer": "Thêm một khách hàng",
+				"firstOrder": "Xác nhận một đơn hàng",
+				"firstQuote": "Gửi một báo giá"
+			},
+			"scheduling": {
+				"firstPlan": "Lập kế hoạch đầu tiên",
+				"hours": "Đặt giờ làm việc và ngày nghỉ lễ"
+			},
+			"service": {
+				"firstJob": "Mở một phiếu dịch vụ",
+				"firstUnit": "Thêm thiết bị của một khách hàng",
+				"project": "Chọn dự án cho phiếu dịch vụ"
 			}
 		}
 	},
@@ -29260,7 +29658,6 @@
 				"noFile": "Chưa chọn tệp nào",
 				"notWritten": "Chưa có gì được lưu. Hãy sửa tệp rồi chọn lại.",
 				"open": "Nhập kết quả",
-				"problemAt": "Dòng {{row}} {{column}}:",
 				"run_other": "Lưu {{count}} kết quả",
 				"summary": "Phát hiện thêm: {{create}} · Kết quả: {{update}} · Không đổi: {{skip}}",
 				"title": "Nhập kết quả đã đếm",
@@ -29812,7 +30209,10 @@
 				"lotExpired": "Đã dùng hàng hết hạn",
 				"lotExpiryDiffers": "Lô có ngày hết hạn khác"
 			},
-			"sourceWorkOrder": "Lệnh sản xuất"
+			"sourceWorkOrder": "Lệnh sản xuất",
+			"sourceReturn": "Hàng khách trả lại",
+			"sourceSalesOrder": "Đơn bán hàng",
+			"sourceServiceJob": "Phiếu dịch vụ"
 		},
 		"kanban": {
 			"alreadyAsked": "Đã có yêu cầu bổ sung hàng đang được xử lý",
@@ -30148,7 +30548,8 @@
 				"back": "Xóa chữ số cuối",
 				"point": "Dấu thập phân"
 			},
-			"unsaved": "Có một số đã nhập nhưng chưa lưu. Hãy lưu hoặc hủy trước, rồi quét lại."
+			"unsaved": "Có một số đã nhập nhưng chưa lưu. Hãy lưu hoặc hủy trước, rồi quét lại.",
+			"hiddenForYou": "Số lượng không được hiển thị ở đây. Bạn vẫn có thể xem hàng nằm ở đâu và di chuyển chúng."
 		},
 		"settings": {
 			"addReason": "Thêm lý do",
@@ -30255,7 +30656,6 @@
 				"noFile": "Chưa chọn tệp nào",
 				"notWritten": "Chưa có gì được lưu. Hãy sửa các dòng này rồi chọn lại tệp.",
 				"refused": "Chưa có gì được lưu.",
-				"row": "Dòng {{row}}:",
 				"run_other": "Nhập {{count}} dòng",
 				"template": "Lưu tệp mẫu",
 				"title": "Nhập tồn đầu kỳ",
@@ -30979,7 +31379,8 @@
 				"order": "Tạo đơn hàng",
 				"reopen": "Mở lại",
 				"savePrices": "Lưu giá vào nhà cung cấp",
-				"send": "Gửi"
+				"send": "Gửi",
+				"pdf": "Tải PDF"
 			},
 			"back": "Quay lại danh sách báo giá",
 			"compare": {
@@ -31204,7 +31605,7 @@
 				"done": "Xong",
 				"email": "Gửi liên kết qua email",
 				"emailFailed": "Không gửi được email đến {{address}}. Hãy tự gửi liên kết.",
-				"emailHint": "Từ máy chủ này, với địa chỉ của bạn để nhận thư trả lời.",
+				"emailHint": "Gửi từ máy chủ này, với địa chỉ của bạn để nhận phản hồi. Yêu cầu được đính kèm dưới dạng PDF.",
 				"emailNone": "Không có địa chỉ email. Hãy tự gửi liên kết.",
 				"emailNotSent": "Chưa gửi email. Hãy tự gửi liên kết.",
 				"emailOff": "Máy chủ này không gửi email. Bạn sẽ nhận được các liên kết để tự gửi.",
@@ -31250,6 +31651,10 @@
 				"label": "Nội dung hiển thị",
 				"quotes": "Báo giá của nhà cung cấp",
 				"requests": "Yêu cầu"
+			},
+			"pdf": {
+				"intro": "Vui lòng gửi cho chúng tôi giá và thời gian giao hàng cho từng mức số lượng.",
+				"title": "Yêu cầu báo giá"
 			}
 		},
 		"requests": {
@@ -31524,7 +31929,6 @@
 				"moreRows_other": "và {{count}} dòng khác",
 				"notWritten": "Chưa có gì được nhập",
 				"orPaste": "hoặc dán các dòng vào bên dưới",
-				"problemAt": "Dòng {{row}}, {{column}}:",
 				"problems": "Hãy sửa những lỗi này trước",
 				"run_other": "Nhập {{count}} nhà cung cấp",
 				"similar_other": "{{count}} nhà cung cấp mới trông giống nhà cung cấp bạn đã có",
@@ -32283,7 +32687,11 @@
 			"wipOther": "Khác {{amount}}",
 			"wipStock": "{{amount}} đã chuyển vào kho",
 			"wipTime": "Thời gian {{amount}}",
-			"writtenOff": "Đã xóa sổ"
+			"writtenOff": "Đã xóa sổ",
+			"noStops": "Không có lần dừng nào trong kỳ này.",
+			"stops": "Lần dừng theo lý do",
+			"stopsNote": "Số giờ công việc đứng yên sau khi có người dừng lại.",
+			"stopsOf_other": "{{reason}} ({{count}} lần dừng)"
 		},
 		"floor": {
 			"close": "Đóng",
@@ -32497,7 +32905,15 @@
 				"station": "Trạm"
 			},
 			"waitingHere_other": "{{count}} thay đổi đang chờ trên thiết bị này cho đến khi bạn trực tuyến trở lại.",
-			"you": "Bạn"
+			"you": "Bạn",
+			"stop": {
+				"change": "Đổi lý do dừng việc",
+				"hint": "Bộ đếm giờ của bạn đã dừng. Hãy cho biết điều gì đang cản trở.",
+				"save": "Lưu lý do",
+				"saved": "Đã lưu lý do.",
+				"since": "Đã dừng {{time}}",
+				"title": "Vì sao công việc bị dừng?"
+			}
 		},
 		"instructions": {
 			"actions": {
@@ -32683,7 +33099,10 @@
 				"stepOf": "{{number}} / {{count}}",
 				"takePhoto": "Chụp ảnh",
 				"title": "Hướng dẫn công việc",
-				"typeNumber": "Nhập một số."
+				"typeNumber": "Nhập một số.",
+				"finishedLater": "Đã hoàn thành hướng dẫn. Kết quả sẽ được gửi khi bạn trực tuyến trở lại.",
+				"needsConnection": "Việc này cần kết nối mạng. Hãy thử lại khi bạn trực tuyến.",
+				"photoWaiting": "Ảnh được giữ trên thiết bị này cho đến khi được gửi."
 			},
 			"properties": {
 				"created": "Ngày tạo",
@@ -33081,7 +33500,8 @@
 				"started": "Đã bắt đầu",
 				"status": "Trạng thái",
 				"task": "Công việc",
-				"workCenter": "Trung tâm sản xuất"
+				"workCenter": "Trung tâm sản xuất",
+				"plannedFinish": "Dự kiến hoàn thành"
 			},
 			"history": {
 				"materialAdded": "đã thêm vật tư {{item}}",
@@ -33290,6 +33710,23 @@
 			"webhookFamily": {
 				"description": "Lệnh sản xuất được tạo, phát hành, hoàn thành, đóng hoặc hủy, và công việc tại các công đoạn",
 				"label": "Lệnh sản xuất"
+			},
+			"pause": {
+				"description": "Mọi bộ đếm giờ trên lệnh sản xuất này sẽ dừng. Không ai báo cáo được trên lệnh cho đến khi bạn tiếp tục.",
+				"title": "Tạm dừng {{number}}?"
+			},
+			"stops": {
+				"dialogTitle": "Vì sao công việc bị dừng?",
+				"edit": "Cho biết vì sao {{operation}} bị dừng",
+				"more": "Đang hiển thị {{count}} lần dừng mới nhất.",
+				"none": "Không có lý do",
+				"noReason": "Chưa nêu lý do",
+				"note": "Ghi chú",
+				"now": "Đã dừng",
+				"reason": "Lý do",
+				"save": "Lưu lý do",
+				"showAll_other": "Hiển thị cả {{count}} lần dừng",
+				"title": "Lần dừng"
 			}
 		},
 		"output": {
@@ -33547,12 +33984,13 @@
 			"reasonActive": "Có thể chọn {{name}}",
 			"reasonKind": {
 				"rework": "Làm lại",
-				"scrap": "Phế phẩm"
+				"scrap": "Phế phẩm",
+				"stop": "Dừng việc"
 			},
 			"reasonKindLabel": "Dùng cho",
 			"reasonName": "Lý do",
 			"reasonPlaceholder": "Ví dụ: sai kích thước",
-			"reasonsDescription": "Vì sao sản phẩm thành phế phẩm hoặc bị gửi đi làm lại. Lý do đã dùng có thể được tắt, nhưng không thể xóa.",
+			"reasonsDescription": "Vì sao sản phẩm bị loại bỏ hoặc gửi trả, và vì sao công việc bị dừng. Lý do đã được dùng chỉ có thể tắt, không thể xóa.",
 			"reasonsTitle": "Lý do",
 			"requireRecordReview": "Xác nhận hồ sơ sản xuất trước khi đóng lệnh",
 			"requireRecordReviewHint": "Có người kiểm tra những gì đã làm và đã dùng, rồi ký hồ sơ.",
@@ -33566,7 +34004,9 @@
 			"within": {
 				"silent": "Cho phép không cần cảnh báo",
 				"warn": "Cảnh báo trước"
-			}
+			},
+			"requireStopReason": "Luôn hỏi vì sao công việc dừng",
+			"requireStopReasonHint": "Khi có người tạm dừng công việc, trang công đoạn sẽ hỏi lý do trước. Việc dừng bộ đếm giờ không bao giờ bị chặn."
 		},
 		"status": {
 			"cancelled": "Đã hủy",
@@ -33596,5 +34036,4016 @@
 			"settings": "Cài đặt"
 		},
 		"title": "Sản xuất"
+	},
+	"customerPortal": {
+		"eyebrow": "Cổng khách hàng",
+		"files": {
+			"download": "Tải xuống",
+			"downloadNamed": "Tải xuống {{name}}",
+			"failed": "Không thể tải tệp xuống. Hãy thử lại.",
+			"title": "Tệp"
+		},
+		"intro": "Đơn hàng, báo giá và phiếu dịch vụ của bạn với {{company}}. Trang này luôn được cập nhật.",
+		"jobs": {
+			"completed": "Hoàn thành ngày {{date}}",
+			"estimateWaiting": "Có một bản dự toán đang chờ bạn trả lời. Hãy dùng liên kết bạn đã nhận cho bản dự toán đó.",
+			"opened": "Mở ngày {{date}}",
+			"status": {
+				"completed": "Hoàn thành",
+				"in_progress": "Đang thực hiện",
+				"on_hold": "Tạm dừng",
+				"open": "Đã tiếp nhận"
+			},
+			"title": "Dịch vụ"
+		},
+		"links": {
+			"another": "Tạo liên kết khác",
+			"description": "Một trang khách hàng mở được mà không cần tài khoản: đơn hàng đang mở, đợt giao hàng, báo giá, phiếu dịch vụ và các tệp bạn đã chia sẻ. Họ chỉ có thể xem.",
+			"inactive": "Khách hàng này không hoạt động nên các liên kết của họ không mở được và bạn không thể tạo liên kết mới.",
+			"showPrices": "Hiển thị giá trên trang này",
+			"title": "Liên kết cổng khách hàng",
+			"withPrices": "Hiển thị giá"
+		},
+		"nothing": "Hiện chưa có gì để hiển thị.",
+		"orders": {
+			"noMore": "sẽ không giao thêm",
+			"ordered": "Đặt ngày {{date}}",
+			"promised": "Hẹn giao ngày {{date}}",
+			"shipments": "Đợt giao hàng",
+			"shippedOf": "Đã giao {{shipped}} trên {{quantity}}",
+			"status": {
+				"closed": "Xong",
+				"open": "Đang thực hiện",
+				"partly_shipped": "Đã giao một phần",
+				"shipped": "Đã giao hàng"
+			},
+			"title": "Đơn hàng",
+			"total": "Tổng gồm thuế",
+			"tracking": "Mã vận đơn {{number}}"
+		},
+		"quotes": {
+			"answer": "Để chấp nhận hoặc từ chối, hãy dùng liên kết trong email bạn đã nhận kèm báo giá này.",
+			"revision": "{{number}} (phiên bản {{revision}})",
+			"sent": "Gửi ngày {{date}}",
+			"title": "Báo giá đang chờ bạn trả lời",
+			"validUntil": "Có hiệu lực đến {{date}}",
+			"waiting": "Đang chờ bạn"
+		},
+		"title": "Đơn hàng của bạn",
+		"yourReference": "Mã tham chiếu của bạn {{reference}}"
+	},
+	"customers": {
+		"actions": {
+			"activate": "Chuyển sang đang hoạt động",
+			"activated": "{{name}} đang hoạt động",
+			"delete": "Xóa",
+			"edit": "Chỉnh sửa",
+			"editNamed": "Chỉnh sửa {{name}}",
+			"held": "Đã tạm ngưng {{name}}",
+			"hold": "Tạm ngưng",
+			"holdHint": "Vẫn có thể chuẩn bị báo giá và đơn hàng, nhưng không thể xác nhận hay giao hàng cho đến khi bạn bỏ tạm ngưng khách hàng.",
+			"holdTitle": "Tạm ngưng {{name}}?",
+			"newQuote": "Báo giá mới",
+			"removeNamed": "Xóa {{name}}",
+			"resume": "Bỏ tạm ngưng",
+			"turnedOff": "Đã tắt {{name}}",
+			"turnOff": "Tắt",
+			"turnOffHint": "Không báo giá, đơn hàng hay phiếu dịch vụ mới nào có thể chọn khách hàng này. Mọi thứ đã làm cho họ vẫn được giữ.",
+			"turnOffTitle": "Tắt {{name}}?",
+			"turnOn": "Bật"
+		},
+		"addresses": {
+			"add": "Thêm địa chỉ",
+			"billTo": "Địa chỉ hóa đơn",
+			"editTitle": "Chỉnh sửa địa chỉ",
+			"empty": "Chưa có địa chỉ nào. Báo giá, đơn hàng và hóa đơn sẽ in các địa chỉ này.",
+			"name": "Tên địa chỉ",
+			"nameExample": "Trụ sở chính",
+			"newTitle": "Địa chỉ mới",
+			"noLines": "Chưa có dòng địa chỉ nào",
+			"none": "Không có địa chỉ",
+			"notesHint": "Ví dụ giờ mở cổng hoặc cần hỏi gặp ai.",
+			"removeHint": "Chứng từ đã gửi vẫn giữ địa chỉ đã in trên đó.",
+			"shipTo": "Địa chỉ giao hàng",
+			"title": "Địa chỉ",
+			"useBillTo": "Có thể gửi hóa đơn đến đây",
+			"useShipTo": "Có thể giao hàng đến đây"
+		},
+		"audit": {
+			"category": "Khách hàng",
+			"created": "Đã thêm khách hàng",
+			"deleted": "Đã xóa khách hàng",
+			"imported": "Đã nhập khách hàng",
+			"statusChanged": "Đã thay đổi trạng thái khách hàng"
+		},
+		"banner": {
+			"inactive": "Đã tắt",
+			"inactiveHint": "Không có gì mới có thể chọn khách hàng này. Hãy bật lại để bán hàng cho họ.",
+			"onHold": "Tạm ngưng",
+			"onHoldHint": "Có thể chuẩn bị báo giá và đơn hàng, nhưng không thể xác nhận hay giao hàng."
+		},
+		"contacts": {
+			"add": "Thêm người liên hệ",
+			"editTitle": "Chỉnh sửa người liên hệ",
+			"empty": "Chưa có người liên hệ nào. Hãy thêm người mà bạn gửi báo giá và hóa đơn.",
+			"main": "Chính",
+			"makeMain": "Người liên hệ chính",
+			"name": "Tên",
+			"newTitle": "Người liên hệ mới",
+			"none": "Không có người liên hệ",
+			"removeHint": "Chứng từ đã gửi vẫn giữ người liên hệ đã nhận chúng.",
+			"role": "Vai trò",
+			"roles": {
+				"accounts": "Kế toán",
+				"buyer": "Mua hàng",
+				"engineering": "Kỹ thuật",
+				"other": "Khác",
+				"receiving": "Nhận hàng",
+				"service": "Dịch vụ"
+			},
+			"title": "Người liên hệ"
+		},
+		"delete": {
+			"description": "Khách hàng cùng người liên hệ, địa chỉ và mã hàng của họ sẽ bị xóa. Không thể hoàn tác.",
+			"done": "Đã xóa {{name}}",
+			"title": "Xóa {{name}}?",
+			"usedDescription": "Có chứng từ, thiết bị hoặc cơ hội đang gắn với khách hàng này. Hãy tắt khách hàng thay vì xóa: khách hàng vẫn còn trong lịch sử của chúng.",
+			"usedTitle": "Không thể xóa {{name}}"
+		},
+		"documents": {
+			"all": "Xem tất cả",
+			"empty": "Chưa có gì cho khách hàng này. Báo giá, đơn hàng, hóa đơn, phiếu dịch vụ và thiết bị sẽ hiển thị ở đây.",
+			"loading": "Đang tải chứng từ",
+			"opportunities": "Cơ hội",
+			"title": "Chứng từ"
+		},
+		"fields": {
+			"contact": "Người liên hệ",
+			"currency": "Tiền tệ",
+			"email": "Email",
+			"externalRef": "Mã trong hệ thống khác",
+			"name": "Tên",
+			"notes": "Ghi chú",
+			"owner": "Người phụ trách",
+			"paymentDays": "Số ngày thanh toán",
+			"paymentTerms": "Điều khoản thanh toán",
+			"phone": "Điện thoại",
+			"priceList": "Bảng giá",
+			"status": "Trạng thái",
+			"taxId": "Mã số thuế",
+			"taxPercent": "Thuế (%)",
+			"type": "Loại",
+			"website": "Trang web"
+		},
+		"files": {
+			"done": "Đã chia sẻ {{name}} với khách hàng",
+			"elsewhere": "Được chia sẻ từ hồ sơ khác",
+			"share": "Chia sẻ với khách hàng",
+			"shared": "Đã chia sẻ với khách hàng",
+			"stop": "Ngừng chia sẻ",
+			"stopNamed": "Ngừng chia sẻ {{name}}",
+			"stopped": "Đã ngừng chia sẻ {{name}}",
+			"title": "Tệp"
+		},
+		"form": {
+			"create": "Thêm khách hàng",
+			"created": "Đã thêm {{number}}",
+			"editDescription": "Chứng từ đã gửi vẫn giữ thông tin đã dùng khi gửi.",
+			"editTitle": "Chỉnh sửa khách hàng",
+			"more": "Thêm chi tiết",
+			"newDescription": "Chỉ cần nhập tên. Phần còn lại có thể bổ sung sau.",
+			"newTitle": "Khách hàng mới",
+			"noOwner": "Không có người phụ trách",
+			"notesHint": "Chỉ dành cho đội ngũ của bạn. Khách hàng không bao giờ thấy.",
+			"paymentDaysHint": "Để trống để dùng cài đặt Bán hàng.",
+			"paymentDaysInvalid": "Nhập số ngày thanh toán dưới dạng số nguyên.",
+			"paymentTermsExample": "Thanh toán trong 30 ngày",
+			"save": "Lưu",
+			"saved": "Đã lưu",
+			"standardPrices": "Giá chuẩn",
+			"typeExample": "Nhà phân phối"
+		},
+		"history": {
+			"addressAdded": "đã thêm địa chỉ {{name}}",
+			"addressRemoved": "đã xóa địa chỉ {{name}}",
+			"addressUpdated": "đã thay đổi địa chỉ {{name}}",
+			"contactAdded": "đã thêm người liên hệ {{name}}",
+			"contactRemoved": "đã xóa người liên hệ {{name}}",
+			"contactUpdated": "đã thay đổi người liên hệ {{name}}",
+			"fileShared": "đã chia sẻ tệp {{file}} với khách hàng",
+			"fileUnshared": "đã ngừng chia sẻ tệp {{file}}",
+			"partNumberRemoved": "đã gỡ mã hàng của khách hàng cho {{item}}",
+			"partNumberSet": "đã đặt mã hàng của khách hàng cho {{item}} thành {{number}}",
+			"warnSimilar": "đã có một khách hàng với tên tương tự"
+		},
+		"import": {
+			"action": "Nhập khách hàng",
+			"columnsHint": "Chỉ cần cột “name”. Hãy xuất danh sách để có một tệp với đầy đủ các cột.",
+			"description": "Hãy kiểm tra tệp trước. Không có gì được lưu cho đến khi bạn nhập, và khi đó mọi dòng đều được lưu hoặc không dòng nào được lưu.",
+			"differs_other": "{{count}} khách hàng khác với tệp và được giữ nguyên",
+			"existing": "Khách hàng bạn đã có",
+			"run_other": "Nhập {{count}} khách hàng",
+			"similar_other": "{{count}} khách hàng mới giống với khách hàng bạn đã có",
+			"similarRow": "{{name}} giống với {{existing}} ({{number}})",
+			"skipHint": "Chỉ thêm khách hàng mới. Bước kiểm tra liệt kê những chỗ tệp khác đi.",
+			"summary": "{{create}} mới, {{update}} cần cập nhật, {{skip}} giữ nguyên",
+			"title": "Nhập khách hàng",
+			"tooLarge": "Tệp lớn hơn 2 MB. Hãy chia nhỏ và nhập từng phần.",
+			"updateHint": "Các trường trong tệp sẽ thay thế giá trị đã lưu. Ô trống không thay đổi gì. Bước kiểm tra liệt kê những gì sẽ thay đổi.",
+			"willChange_other": "{{count}} khách hàng sẽ thay đổi"
+		},
+		"list": {
+			"anyStatus": "Mọi trạng thái",
+			"anyType": "Mọi loại",
+			"clear": "Xóa bộ lọc",
+			"emptyDescription": "Thêm các công ty bạn bán hàng cho, hoặc nhập họ từ tệp CSV.",
+			"emptyTitle": "Chưa có khách hàng nào",
+			"more": "Hiển thị thêm",
+			"noMatchDescription": "Hãy thử từ khác hoặc xóa bộ lọc.",
+			"noMatchTitle": "Không có khách hàng nào khớp",
+			"search": "Tìm khách hàng",
+			"shown_other": "{{shown}} trên {{count}} khách hàng"
+		},
+		"new": "Khách hàng mới",
+		"page": {
+			"added": "Thêm ngày {{date}}",
+			"addedBy": "{{name}} đã thêm ngày {{date}}",
+			"back": "Khách hàng",
+			"days_other": "{{count}} ngày",
+			"history": "Lịch sử",
+			"missingDescription": "Khách hàng đã bị xóa hoặc liên kết bị sai.",
+			"missingTitle": "Không tìm thấy khách hàng",
+			"noAccessDescription": "Vai trò của bạn không bao gồm khách hàng. Hãy hỏi quản trị viên nếu bạn cần.",
+			"noAccessTitle": "Bạn không thể mở khách hàng",
+			"none": "Không có",
+			"noOwnList": "Không có bảng giá riêng",
+			"noOwnListHint": "Khách hàng trả theo bảng giá của loại khách hàng, nếu không thì theo giá chuẩn.",
+			"overview": "Tổng quan"
+		},
+		"parts": {
+			"add": "Thêm mã hàng",
+			"customer": "Khách hàng",
+			"editTitle": "Chỉnh sửa mã hàng",
+			"empty": "Chưa có mã hàng nào. Hãy thêm các mã mà khách hàng này dùng cho mặt hàng của bạn; chúng sẽ được in trên báo giá, đơn hàng và hóa đơn.",
+			"emptyItem": "Chưa có khách hàng nào có mã riêng cho mặt hàng này.",
+			"hint": "Mã riêng của khách hàng cho mặt hàng của bạn. Mã này được in cạnh mã của bạn.",
+			"item": "Mặt hàng",
+			"loading": "Đang tải mã hàng",
+			"name": "Tên họ dùng",
+			"noMatch": "Không có mã hàng nào khớp.",
+			"number": "Mã hàng của khách hàng",
+			"removeHint": "Chứng từ đã gửi vẫn giữ mã đã dùng khi gửi.",
+			"search": "Tìm mã hàng",
+			"tab": "Mã hàng",
+			"title": "Mã hàng của khách hàng"
+		},
+		"picker": {
+			"createNamed": "Thêm “{{name}}”",
+			"empty": "Chưa có khách hàng nào.",
+			"error": "Không thể tải khách hàng.",
+			"loading": "Đang tải…",
+			"noMatch": "Không có khách hàng nào khớp.",
+			"placeholder": "Chọn khách hàng",
+			"search": "Tìm theo tên hoặc mã số"
+		},
+		"problems": {
+			"inactive": "{{customer}} đã bị tắt. Hãy bật khách hàng trước.",
+			"nameTaken": "{{number}} đã dùng tên {{name}}.",
+			"onHold": "{{customer}} đang tạm ngưng. Hãy bỏ tạm ngưng khách hàng trước.",
+			"onHoldDraft": "{{customer}} đang tạm ngưng. Bạn có thể chuẩn bị nhưng không thể xác nhận hay giao hàng.",
+			"similar": "{{number}} {{name}} có vẻ là cùng một khách hàng."
+		},
+		"saveError": "Chưa lưu được. Hãy thử lại.",
+		"status": {
+			"active": "Đang hoạt động",
+			"inactive": "Đã tắt",
+			"on_hold": "Tạm ngưng",
+			"prospect": "Tiềm năng",
+			"reason": "Lý do"
+		},
+		"webhookFamily": {
+			"description": "Một khách hàng được thêm, thay đổi trạng thái hoặc bị xóa.",
+			"label": "Khách hàng"
+		}
+	},
+	"people": {
+		"absences": {
+			"add": "Thêm vắng mặt",
+			"ahead": "Sắp tới",
+			"away": "Vắng mặt",
+			"calendar": "Lịch vắng mặt",
+			"day": "Ngày",
+			"editTitle": "Vắng mặt của {{name}}",
+			"emptyDescription": "Vắng mặt và tăng ca dự kiến trong tháng này sẽ hiển thị ở đây.",
+			"emptyTitle": "Không ai vắng mặt trong {{month}}",
+			"endBeforeStart": "Ngày cuối không thể trước ngày đầu.",
+			"failed": "Không thể lưu vắng mặt. Hãy thử lại.",
+			"from": "Từ",
+			"hoursADay_other": "{{count}} giờ mỗi ngày",
+			"hoursOff": "Số giờ nghỉ mỗi ngày",
+			"hoursOffHint": "Cho một phần trong ngày, chẳng hạn đi khám bác sĩ.",
+			"kinds": {
+				"other": "Khác",
+				"sick": "Nghỉ ốm",
+				"training": "Đào tạo",
+				"vacation": "Nghỉ phép"
+			},
+			"month": "Tháng",
+			"nextMonth": "Tháng sau",
+			"noneAhead": "Không có vắng mặt nào dự kiến.",
+			"note": "Ghi chú",
+			"overtime": {
+				"add": "Thêm tăng ca",
+				"choose": "Chọn trung tâm sản xuất",
+				"count_other": "{{count}} giờ tăng ca",
+				"hint": "Tăng ca được lên kế hoạch tại một trung tâm sản xuất và được tính vào công suất của trung tâm đó.",
+				"hours": "Số giờ tăng ca",
+				"on": "Tăng ca ngày {{date}} tại {{workCenter}}",
+				"saved": "Đã lên kế hoạch tăng ca",
+				"title": "Tăng ca"
+			},
+			"past": "Đã qua",
+			"person": "Người",
+			"previousMonth": "Tháng trước",
+			"private": "Lý do và ghi chú chỉ người này, quản lý của họ và người quản lý hồ sơ nhìn thấy.",
+			"range": "{{from}} đến {{to}}",
+			"reason": "Lý do",
+			"remove": "Gỡ vắng mặt",
+			"removed": "Đã gỡ vắng mặt",
+			"save": "Lưu",
+			"saved": "Đã lưu vắng mặt",
+			"thisMonth": "Tháng này",
+			"to": "Đến",
+			"views": {
+				"calendar": "Lịch",
+				"label": "Chế độ xem vắng mặt",
+				"list": "Danh sách"
+			},
+			"wholeDay": "Cả ngày"
+		},
+		"attendance": {
+			"actions": {
+				"add": "Thêm giờ",
+				"correct": "Điều chỉnh giờ",
+				"export": "Xuất CSV",
+				"restore": "Khôi phục",
+				"review": "Đã đúng",
+				"reviewAll": "Tất cả đều đúng",
+				"void": "Loại bỏ"
+			},
+			"add": {
+				"description": "Cho một ngày ai đó không thể chấm công vào.",
+				"title": "Thêm giờ",
+				"wrongOrder": "Giờ chấm công ra phải sau giờ chấm công vào.",
+				"zone": "Múi giờ: {{zone}}"
+			},
+			"added": "Đã thêm giờ",
+			"allReviewed": {
+				"description": "Các lần quên chấm công ra và giờ do người lao động tự thêm sẽ chờ ở đây.",
+				"title": "Không có gì cần kiểm tra"
+			},
+			"audit": {
+				"corrected": "Đã điều chỉnh chấm công",
+				"exported": "Đã xuất dữ liệu chấm công"
+			},
+			"badges": {
+				"edited": "Nhập tay",
+				"forgotten": "Chưa chấm công ra",
+				"review": "Cần kiểm tra",
+				"voided": "Đã loại bỏ"
+			},
+			"closed": "Ngày nghỉ lễ",
+			"columns": {
+				"in": "Giờ vào",
+				"out": "Giờ ra"
+			},
+			"correct": {
+				"description": "Giờ cũ vẫn được giữ trong lịch sử.",
+				"title": "Điều chỉnh giờ của {{name}}"
+			},
+			"corrected": "Đã điều chỉnh giờ",
+			"download": "Tải xuống",
+			"editedBy": "{{name}} đã thêm hoặc điều chỉnh",
+			"empty": {
+				"description": "Giờ sẽ hiển thị ở đây khi mọi người chấm công vào.",
+				"title": "Không có giờ nào trong tuần này"
+			},
+			"exportDescription": "Mỗi lần ai đó chấm công vào là một dòng.",
+			"exportFailed": "Không thể tạo tệp. Hãy thử lại.",
+			"history": {
+				"added": "Đã thêm thủ công",
+				"corrected": "Đã điều chỉnh",
+				"forgotten_closed": "Đã chấm công ra sau",
+				"restored": "Đã khôi phục",
+				"reviewed": "Đã kiểm tra",
+				"voided": "Đã loại bỏ"
+			},
+			"leftAt": "về lúc {{time}}",
+			"nobody": {
+				"description": "Không ai khớp với bộ lọc này.",
+				"title": "Không có ai để hiển thị"
+			},
+			"notice": {
+				"content": "Giờ làm của họ vẫn mở cho đến khi có người cho biết họ về lúc nào.",
+				"ownContent": "Bạn vẫn đang chấm công vào. Hãy cho biết bạn về lúc nào.",
+				"ownTitle": "Bạn quên chấm công ra?",
+				"title": "{{personName}} có thể đã quên chấm công ra"
+			},
+			"ofPlanned": "trên {{hours}} dự kiến",
+			"over": "{{hours}} tăng ca",
+			"restore": {
+				"description": "Mục này sẽ được tính lại.",
+				"title": "Khôi phục mục này?"
+			},
+			"reviewed_other": "Đã kiểm tra {{count}} mục",
+			"since": "từ {{time}}",
+			"state": {
+				"away": "Vắng mặt",
+				"expected": "Dự kiến có mặt, chưa đến",
+				"forgotten": "Quên chấm công ra",
+				"in": "Đã chấm công vào",
+				"off": "Hôm nay không có lịch làm",
+				"out": "Đã về hôm nay"
+			},
+			"toReview_other": "{{count}} mục cần kiểm tra",
+			"truncated": "Có nhiều hơn mức hiển thị được ở đây. Hãy chọn ít ngày hơn hoặc một người.",
+			"views": {
+				"days": "Ngày",
+				"label": "Chế độ xem chấm công",
+				"now": "Hiện tại",
+				"review": "Cần kiểm tra",
+				"week": "Tuần"
+			},
+			"void": {
+				"description": "Mục này không còn được tính nhưng vẫn hiển thị và có thể khôi phục.",
+				"title": "Loại bỏ mục này?"
+			},
+			"worked": "Đã làm"
+		},
+		"clock": {
+			"addNote": "Thêm ghi chú",
+			"allHours": "Tất cả giờ của tôi",
+			"breakOff": "Đã trừ {{time}} nghỉ giải lao.",
+			"clockIn": "Chấm công vào",
+			"clockOut": "Chấm công ra",
+			"doneIn": "Đã chấm công vào lúc {{time}}",
+			"doneOut": "Đã chấm công ra. Hôm nay {{hours}}.",
+			"failed": "Không kết nối được máy chủ nên chưa có gì được lưu. Hãy thử lại.",
+			"forgot": {
+				"description": "Bạn đã chấm công vào lúc {{time}} và chưa chấm công ra.",
+				"hint": "Sẽ có người kiểm tra giờ này sau.",
+				"now": "Vừa xong",
+				"save": "Chỉ lưu",
+				"saveAndIn": "Lưu và chấm công vào",
+				"shiftEnd": "Hết ca của tôi, {{time}}",
+				"title": "Bạn đã quên chấm công ra",
+				"when": "Bạn về lúc nào?"
+			},
+			"in": "Đã chấm công vào",
+			"inSince": "Đã chấm công vào từ {{time}}",
+			"myWeek": "Tuần của tôi",
+			"note": "Ghi chú (không bắt buộc)",
+			"nothingToday": "Hôm nay chưa có giờ nào.",
+			"notIn": "Bạn chưa chấm công vào",
+			"off": {
+				"description": "Quản trị viên có thể bật tính năng này trong Nhân sự, mục Cài đặt.",
+				"title": "Chấm công vào và ra đang tắt"
+			},
+			"out": "Đã chấm công ra",
+			"shift": "{{name}}, {{from}} đến {{to}}",
+			"since": "Từ {{time}}, đến giờ là {{hours}}",
+			"stillIn": "hiện tại",
+			"today": "Hôm nay",
+			"todayPlanned": "Dự kiến hôm nay",
+			"todayTitle": "Giờ hôm nay",
+			"week": "Tuần này"
+		},
+		"hours": {
+			"allDepartments": "Tất cả phòng ban",
+			"because": "Lý do: {{reason}}",
+			"change": "{{field}}: {{from}} → {{to}}",
+			"department": "Phòng ban",
+			"everyone": "Mọi người",
+			"failed": "Không thể lưu. Hãy thử lại.",
+			"from": "Từ",
+			"history": "Lịch sử",
+			"less": "< 1 phút",
+			"nextWeek": "Tuần sau",
+			"noHistory": "Chưa có gì thay đổi.",
+			"openQuestions_other": "{{count}} mục cần kiểm tra",
+			"overtime": "Tăng ca",
+			"person": "Người",
+			"planned": "Dự kiến",
+			"previousWeek": "Tuần trước",
+			"reason": "Lý do",
+			"save": "Lưu",
+			"thisWeek": "Tuần này",
+			"to": "Đến",
+			"week": "Tuần"
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không xem được hồ sơ nhân sự. Hãy xin quyền truy cập từ quản trị viên không gian làm việc.",
+			"title": "Không có quyền truy cập Nhân sự"
+		},
+		"pages": {
+			"clock": "Chấm công vào và ra"
+		},
+		"people": {
+			"allDepartments": "Tất cả phòng ban",
+			"approvers": {
+				"hint": "Sau những người được chỉ định, mọi người trong các phòng ban này và trưởng phòng của họ cũng được hỏi.",
+				"needsOne": "Thêm ít nhất một người, vai trò hoặc phòng ban.",
+				"title": "Phòng ban"
+			},
+			"audit": {
+				"absenceCreated": "Đã thêm một vắng mặt",
+				"absenceDeleted": "Đã gỡ một vắng mặt",
+				"absenceUpdated": "Đã thay đổi một vắng mặt",
+				"categories": {
+					"heldSkill": "Kỹ năng của nhân sự",
+					"pass": "Phép đặc cách kỹ năng",
+					"person": "Hồ sơ"
+				},
+				"departmentChanged": "Đã thay đổi một phòng ban",
+				"passGranted": "Đã cho một người bắt đầu việc khi chưa có kỹ năng cần thiết",
+				"personImported": "Đã nhập hồ sơ nhân sự",
+				"personUpdated": "Đã thay đổi hồ sơ của một người",
+				"settingsChanged": "Đã thay đổi cài đặt Nhân sự",
+				"shiftChanged": "Đã thay đổi một ca làm việc",
+				"skillChanged": "Đã thay đổi một kỹ năng",
+				"skillGranted": "Đã cấp một kỹ năng cho một người",
+				"skillRemoved": "Đã thu hồi một kỹ năng của một người",
+				"skillUpdated": "Đã thay đổi kỹ năng của một người"
+			},
+			"awayToday": "Vắng mặt hôm nay",
+			"back": "Nhân sự",
+			"clear": "Xóa bộ lọc",
+			"department": "Phòng ban",
+			"edit": {
+				"action": "Chỉnh sửa hồ sơ",
+				"failed": "Không thể lưu hồ sơ. Hãy thử lại.",
+				"managerHint": "Một người không thể báo cáo cho người đang báo cáo cho chính họ.",
+				"notesHint": "Chỉ người quản lý hồ sơ nhìn thấy.",
+				"ownDescription": "Bạn có thể đổi số điện thoại và các trường mà không gian làm việc cho phép bạn tự điền.",
+				"ownTitle": "Chỉnh sửa hồ sơ của tôi",
+				"save": "Lưu",
+				"saved": "Đã lưu hồ sơ",
+				"title": "Chỉnh sửa {{name}}",
+				"weeklyHoursHint": "Để trống để dùng {{hours}} giờ của không gian làm việc."
+			},
+			"fields": {
+				"department": "Phòng ban",
+				"email": "Email",
+				"employeeNumber": "Mã nhân viên",
+				"manager": "Quản lý",
+				"phone": "Điện thoại",
+				"privateNotes": "Ghi chú riêng",
+				"shift": "Ca làm việc",
+				"site": "Địa điểm",
+				"startedOn": "Ngày bắt đầu làm việc",
+				"title": "Chức danh",
+				"weeklyHours": "Số giờ mỗi tuần",
+				"workCenter": "Trung tâm sản xuất"
+			},
+			"import": {
+				"action": "Nhập",
+				"description": "Cập nhật hồ sơ từ tệp CSV. Mỗi dòng được khớp với một thành viên theo email; việc nhập không mời thêm ai.",
+				"title": "Nhập nhân sự"
+			},
+			"mine": "Hồ sơ của tôi",
+			"more": "Hiển thị thêm",
+			"no": "Không",
+			"nobodyAway": "Hôm nay không ai vắng mặt.",
+			"noMatchDescription": "Hãy thử tìm kiếm khác hoặc xóa bộ lọc.",
+			"noMatchTitle": "Không ai khớp",
+			"none": "Không có",
+			"notFoundDescription": "Người này có thể đã rời không gian làm việc, hoặc bạn không xem được hồ sơ của họ.",
+			"notFoundTitle": "Không tìm thấy người này",
+			"page": {
+				"details": "Chi tiết",
+				"employment": "Thông tin làm việc",
+				"employmentPrivate": "Chỉ người này, quản lý của họ và người quản lý hồ sơ nhìn thấy phần này.",
+				"fields": "Thông tin thêm",
+				"history": "Lịch sử",
+				"noNotes": "Chưa có ghi chú nào.",
+				"notesPrivate": "Ghi chú riêng, chỉ người quản lý hồ sơ nhìn thấy.",
+				"nothingMore": "Chưa có gì thêm để hiển thị.",
+				"profile": "Hồ sơ",
+				"team": "Nhóm"
+			},
+			"pickers": {
+				"department": "Phòng ban",
+				"noDepartments": "Chưa có phòng ban nào",
+				"noMatch": "Không có gì khớp",
+				"noSkills": "Chưa có kỹ năng nào",
+				"person": "Người",
+				"searchDepartment": "Tìm phòng ban",
+				"searchPerson": "Tìm người",
+				"searchSkill": "Tìm kỹ năng",
+				"skill": "Kỹ năng"
+			},
+			"privateField": "Chỉ bạn và người quản lý hồ sơ nhìn thấy phần này.",
+			"search": "Tìm người",
+			"webhookFamilies": {
+				"absence": {
+					"description": "Một vắng mặt được thêm, thay đổi hoặc gỡ: của ai và những ngày nào, không bao giờ kèm lý do.",
+					"label": "Vắng mặt"
+				},
+				"person": {
+					"description": "Hồ sơ của một người đã thay đổi. Chỉ cho biết của ai, không bao giờ kèm nội dung.",
+					"label": "Hồ sơ"
+				},
+				"skill": {
+					"description": "Một kỹ năng được cấp, thay đổi, thu hồi hoặc sắp hết hạn: của ai, kỹ năng nào và đến khi nào, không bao giờ kèm ghi chú.",
+					"label": "Kỹ năng của nhân sự"
+				}
+			},
+			"who": {
+				"all": "Mọi người",
+				"away": "Vắng mặt hôm nay",
+				"label": "Ai",
+				"team": "Nhóm của tôi"
+			},
+			"yes": "Có",
+			"you": "Bạn"
+		},
+		"settings": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"deleted": "Đã xóa {{name}}",
+			"departments": {
+				"add": "Phòng ban mới",
+				"deleteHint": "Nhân sự trong phòng ban vẫn giữ hồ sơ nhưng không còn thuộc phòng ban nào.",
+				"description": "Nhóm nhân sự lại và chỉ định trưởng phòng. Phòng ban có thể phê duyệt yêu cầu trong chính sách phê duyệt.",
+				"edit": "Chỉnh sửa phòng ban",
+				"empty": "Chưa có phòng ban nào.",
+				"lead": "Trưởng phòng",
+				"leadHint": "Khi phòng ban phê duyệt, trưởng phòng sẽ được hỏi.",
+				"leads": "phụ trách",
+				"parent": "Thuộc",
+				"people_other": "{{count}} người",
+				"title": "Phòng ban",
+				"top": "Không có phòng ban cấp trên"
+			},
+			"failed": "Không thể lưu. Hãy thử lại.",
+			"fields": {
+				"add": "Trường mới",
+				"deleteHint": "Mọi giá trị của trường này cũng sẽ bị xóa.",
+				"description": "Những thông tin bổ sung cần ghi về nhân sự.",
+				"edit": "Chỉnh sửa trường",
+				"empty": "Chưa có trường hồ sơ nào.",
+				"options": "Lựa chọn",
+				"optionsHint": "Mỗi dòng một lựa chọn.",
+				"own": "Mỗi người tự điền",
+				"ownBadge": "Do người đó tự điền",
+				"ownHint": "Người đó có thể tự thay đổi trường này trên hồ sơ của mình.",
+				"private": "Riêng tư",
+				"privateBadge": "Riêng tư",
+				"privateHint": "Chỉ người quản lý hồ sơ nhìn thấy, và cả chính người đó khi họ được phép chỉnh sửa.",
+				"title": "Trường hồ sơ",
+				"type": "Loại",
+				"types": {
+					"boolean": "Có hoặc không",
+					"date": "Ngày",
+					"number": "Số",
+					"select": "Lựa chọn",
+					"text": "Văn bản"
+				}
+			},
+			"general": {
+				"attendance": "Chấm công vào và ra",
+				"attendanceHint": "Mọi người ghi lại khi nào họ đến và về.",
+				"description": "Cách số giờ, chấm công và kỹ năng hoạt động cho mọi người.",
+				"forgot": "Tính là quên chấm công ra sau",
+				"forgotHint": "Số giờ mà sau đó một lần chấm công chưa đóng được tính là bị quên.",
+				"forgotRange": "Dùng số giờ nguyên từ 1 đến 48.",
+				"hours": "giờ",
+				"hoursRange": "Dùng số giờ từ 1 đến 168.",
+				"skillNotice": "Cảnh báo trước khi kỹ năng hết hạn",
+				"skillNoticeHint": "Số ngày báo trước. Người đó và quản lý của họ được báo một lần.",
+				"title": "Chung",
+				"weeklyHours": "Số giờ mỗi tuần",
+				"weeklyHoursHint": "Dùng cho những người không có số giờ riêng.",
+				"weekSignOff": "Duyệt giờ làm theo tuần",
+				"weekSignOffHint": "Giờ làm của mỗi tuần được nộp và phê duyệt."
+			},
+			"loading": "Đang tải cài đặt",
+			"name": "Tên",
+			"off": "Đã tắt",
+			"save": "Lưu",
+			"saved": "Đã lưu",
+			"shifts": {
+				"add": "Ca mới",
+				"break": "Nghỉ giải lao (phút)",
+				"breakMinutes_other": "Nghỉ giải lao {{count}} phút",
+				"days": "Ngày",
+				"deleteHint": "Nhân sự thuộc ca này vẫn giữ hồ sơ nhưng không còn ca làm việc.",
+				"description": "Thời gian làm việc. Một ca có thể kéo dài qua nửa đêm.",
+				"edit": "Chỉnh sửa ca",
+				"empty": "Chưa có ca làm việc nào.",
+				"end": "Kết thúc",
+				"everySite": "Mọi địa điểm",
+				"namePlaceholder": "Ca sáng, ca chiều, ca đêm",
+				"overnight": "Kết thúc vào ngày hôm sau.",
+				"start": "Bắt đầu",
+				"title": "Ca làm việc"
+			},
+			"workCenters": {
+				"choose": "Chọn ca",
+				"description": "Mỗi trung tâm sản xuất chạy những ca nào.",
+				"every": "Mọi ca",
+				"hint": "Không đánh dấu ca nào để chạy mọi ca.",
+				"title": "Ca của trung tâm sản xuất"
+			}
+		},
+		"skills": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"add": "Kỹ năng mới",
+			"allWorkCenters": "Tất cả trung tâm sản xuất",
+			"back": "Kỹ năng",
+			"certificates": {
+				"count_other": "{{count}} chứng chỉ",
+				"files": "Tệp chứng chỉ",
+				"open": "Chứng chỉ",
+				"title": "Chứng chỉ của {{name}} cho {{skill}}"
+			},
+			"created": "Đã tạo kỹ năng",
+			"days_other": "{{count}} ngày",
+			"daysRange": "Dùng số ngày từ 1 đến 3650.",
+			"delete": {
+				"action": "Xóa kỹ năng",
+				"description": "Mọi người sẽ mất kỹ năng này và những nơi cần kỹ năng này sẽ không còn yêu cầu nó. Công việc đã làm vẫn giữ lịch sử.",
+				"done": "Đã xóa kỹ năng"
+			},
+			"description": "Mô tả",
+			"dontAsk": "Không yêu cầu kỹ năng",
+			"edit": "Chỉnh sửa kỹ năng",
+			"editAction": "Chỉnh sửa",
+			"emptyDescription": "Thêm các kỹ năng mà công việc của bạn cần, rồi ghi lại ai có các kỹ năng đó.",
+			"emptyTitle": "Chưa có kỹ năng nào",
+			"expiredCount_other": "{{count}} đã hết hạn",
+			"expiredOn": "Hết hạn ngày {{date}}",
+			"expiresOn": "Hết hạn ngày {{date}}",
+			"expiringCount_other": "{{count}} sắp hết hạn",
+			"failed": "Không thể lưu. Hãy thử lại.",
+			"floor": {
+				"expired": "Kỹ năng {{skill}} của bạn đã hết hạn ngày {{date}}. Cần gia hạn trước.",
+				"level": "Công việc này cần {{skill}} ở cấp độ {{level}} trở lên.",
+				"missing": "Công việc này cần kỹ năng {{skill}}. Hãy hỏi người giám sát xem có nên để người khác làm không.",
+				"noSkillYet": "{{process}}: chưa thiết lập kỹ năng",
+				"notSetUp": "{{process}} cần một kỹ năng nhưng chưa có kỹ năng nào được thiết lập. Hãy thêm trong Nhân sự, mục Kỹ năng.",
+				"pass": "Cho phép khi chưa có kỹ năng",
+				"passed": "Được phép khi chưa có kỹ năng",
+				"passes": "Được phép khi chưa có kỹ năng",
+				"passGiven": "Đã cho phép",
+				"passHint": "Cho một người bắt đầu công đoạn này khi chưa có kỹ năng. Lý do được lưu lại.",
+				"passRemoved": "Đã rút lại",
+				"passSubmit": "Cho phép",
+				"reasonPrivate": "Lý do chỉ người này, quản lý của họ và người quản lý kỹ năng nhìn thấy.",
+				"removePass": "Rút lại phép đặc cách của {{name}}",
+				"title": "Kỹ năng cho công đoạn này",
+				"youMay": "Bạn được làm việc này",
+				"youMayNot": "Bạn chưa có kỹ năng này"
+			},
+			"forGood": "Không bao giờ hết hạn",
+			"give": {
+				"action": "Cấp kỹ năng",
+				"changed": "Đã cập nhật kỹ năng",
+				"done_other": "Đã cấp kỹ năng cho {{count}} người",
+				"emptyForGood": "Để trống nếu kỹ năng không bao giờ hết hạn.",
+				"hasIt": "Đã có",
+				"personTitle": "Cấp kỹ năng cho {{name}}",
+				"renew": "Gia hạn",
+				"renewHint": "Đổi cấp độ hoặc ghi nhận lần đào tạo mới. Ngày mới sẽ thay thế ngày cũ.",
+				"renewTitle": "Gia hạn cho {{name}}",
+				"title": "Cấp {{skill}}",
+				"to": "Người",
+				"toPerson": "Cấp kỹ năng",
+				"worksOut_other": "Nếu để trống, được tính từ ngày đào tạo: {{count}} ngày."
+			},
+			"history": {
+				"added": "Đã cấp kỹ năng cho {{name}}",
+				"changed": "Đã thay đổi kỹ năng của {{name}}",
+				"needRemoved": "Không còn cần tại {{what}}",
+				"needSet": "Cần tại {{what}}",
+				"removed": "Đã thu hồi kỹ năng của {{name}}"
+			},
+			"import": {
+				"action": "Nhập",
+				"description": "Cấp kỹ năng từ tệp CSV: mỗi dòng là một người và một kỹ năng, được khớp theo email và tên kỹ năng.",
+				"title": "Nhập kỹ năng"
+			},
+			"inUse": "Đang dùng",
+			"lastDay": "Ngày cuối còn hiệu lực",
+			"lasts": "Thời hạn",
+			"level": "Cấp độ",
+			"levelHint": "Đang học làm được khi có hỗ trợ, Thành thạo làm được một mình, Chuyên gia có thể dạy người khác.",
+			"levels": {
+				"1": "Đang học",
+				"2": "Thành thạo",
+				"3": "Chuyên gia"
+			},
+			"matrix": {
+				"cell": "{{name}}, {{skill}}: {{state}}",
+				"emptyDescription": "Thêm kỹ năng và nhân sự để xem ai làm được việc gì.",
+				"emptyTitle": "Không có gì để hiển thị",
+				"expired": "Đã hết hạn",
+				"expiring": "Sắp hết hạn",
+				"label": "Ma trận kỹ năng",
+				"none": "Chưa có",
+				"person": "Người",
+				"truncated_other": "Đang hiển thị {{count}} người đầu tiên. Hãy lọc theo phòng ban hoặc trung tâm sản xuất để xem những người khác."
+			},
+			"name": "Tên",
+			"namePlaceholder": "Lái xe nâng, hàn TIG, sơ cứu",
+			"needs": {
+				"add": "Thêm nơi cần",
+				"asks": "{{process}} yêu cầu một kỹ năng",
+				"asksHint": "Các công đoạn của quy trình này không thể bắt đầu nếu thiếu kỹ năng đó.",
+				"change": "Thay đổi",
+				"choose": "Chọn",
+				"empty": "Chưa cần ở đâu cả.",
+				"item": "Mặt hàng",
+				"level": "Cấp độ thấp nhất",
+				"operations_other": "{{count}} công đoạn trong quy trình công nghệ yêu cầu kỹ năng này.",
+				"operationsHint": "Các công đoạn trong quy trình công nghệ cũng có thể yêu cầu kỹ năng này.",
+				"remove": "Gỡ",
+				"title": "Cần tại",
+				"where": "Cần tại",
+				"without": "Khi thiếu kỹ năng",
+				"workCenter": "Trung tâm sản xuất"
+			},
+			"nobodyDescription": "Hãy cấp kỹ năng cho những người đã được đào tạo.",
+			"nobodyTitle": "Chưa ai có kỹ năng này",
+			"noMatchDescription": "Hãy thử tìm kiếm khác hoặc xóa bộ lọc.",
+			"noMatchTitle": "Không có kỹ năng nào khớp",
+			"noneYet": "Chưa có kỹ năng nào.",
+			"noOperationSkill": "Không cần kỹ năng",
+			"noProcess": "Không có quy trình",
+			"note": "Ghi chú",
+			"notFoundDescription": "Kỹ năng có thể đã bị xóa, hoặc bạn không xem được kỹ năng.",
+			"notFoundTitle": "Không tìm thấy kỹ năng",
+			"nothingExpiresDescription": "Các kỹ năng hết hạn trong những tuần tới sẽ hiển thị ở đây.",
+			"nothingExpiresTitle": "Không có kỹ năng nào sắp hết hạn",
+			"notice": {
+				"content_other": "Kỹ năng đầu tiên là {{skillName}} của {{personName}}. Ngày cuối còn hiệu lực là {{day}}.",
+				"open": "Hiển thị các kỹ năng sắp hết hạn",
+				"title_other": "{{count}} kỹ năng sắp hết hạn",
+				"verb": "Kỹ năng sắp hết hạn"
+			},
+			"off": "Đã tắt",
+			"one": "Kỹ năng",
+			"operationSkill": "Kỹ năng cần có",
+			"operationSkillHint": "Chỉ người có kỹ năng này mới bắt đầu được công đoạn tại xưởng.",
+			"page": {
+				"about": "Giới thiệu",
+				"history": "Lịch sử",
+				"needs": "Nơi cần",
+				"people": "Nhân sự"
+			},
+			"pass": {
+				"historyGranted": "Đã cho {{name}} bắt đầu {{operation}} khi chưa có kỹ năng",
+				"historyRemoved": "Đã rút lại phép đặc cách của {{name}} cho {{operation}}"
+			},
+			"peopleCount_other": "{{count}} người làm được một mình",
+			"policy": {
+				"block": "Chặn bắt đầu",
+				"warn": "Chỉ cảnh báo"
+			},
+			"process": "Quy trình",
+			"processHint": "Các công đoạn của quy trình này yêu cầu kỹ năng này.",
+			"processWithout": "{{process}} yêu cầu một kỹ năng nhưng chưa có kỹ năng nào được liên kết.",
+			"proofPrivate": "Ghi chú và chứng chỉ chỉ người này, quản lý của họ và người quản lý kỹ năng nhìn thấy.",
+			"rules": {
+				"expiring": "kỹ năng của một người sắp hết hạn"
+			},
+			"save": "Lưu",
+			"saved": "Đã lưu",
+			"search": "Tìm kỹ năng",
+			"take": {
+				"action": "Thu hồi",
+				"description": "Họ sẽ không thể bắt đầu công việc cần kỹ năng này nữa. Lịch sử của họ vẫn được giữ.",
+				"done": "Đã thu hồi kỹ năng",
+				"title": "Thu hồi {{skill}} của {{name}}?"
+			},
+			"trained": "Đào tạo ngày {{date}}",
+			"trainedOn": "Ngày đào tạo",
+			"turnOff": "Tắt",
+			"turnOn": "Bật",
+			"until": "Đến {{date}}",
+			"validDays": "Hiệu lực (ngày)",
+			"validDaysHint": "Để trống nếu kỹ năng không bao giờ hết hạn.",
+			"views": {
+				"expiring": "Sắp hết hạn",
+				"label": "Chế độ xem kỹ năng",
+				"list": "Danh sách",
+				"matrix": "Ma trận"
+			}
+		},
+		"tabs": {
+			"absences": "Vắng mặt",
+			"attendance": "Chấm công",
+			"people": "Nhân sự",
+			"settings": "Cài đặt",
+			"skills": "Kỹ năng",
+			"weeks": "Tuần"
+		},
+		"title": "Nhân sự",
+		"weeks": {
+			"actions": {
+				"add": "Thêm thời gian",
+				"approve": "Phê duyệt",
+				"approveSelected": "Phê duyệt",
+				"correct": "Điều chỉnh",
+				"edit": "Chỉnh sửa",
+				"reopen": "Mở lại",
+				"return": "Trả lại",
+				"submit": "Nộp",
+				"submitAgain": "Nộp lại",
+				"withdraw": "Rút lại"
+			},
+			"add": {
+				"day": "Ngày",
+				"search": "Tìm công việc theo mã hoặc tiêu đề",
+				"title": "Thêm thời gian"
+			},
+			"approved": "Đã phê duyệt tuần của {{name}}",
+			"approvedMany_other": "Đã phê duyệt {{count}} tuần",
+			"atWork": "Có mặt",
+			"atWorkFor": "Có mặt {{hours}}",
+			"audit": {
+				"approved": "Đã phê duyệt tuần",
+				"corrected": "Đã điều chỉnh thời gian đã phê duyệt",
+				"reopened": "Đã mở lại tuần",
+				"returned": "Đã trả lại tuần",
+				"submitted": "Đã nộp tuần",
+				"withdrawn": "Đã rút lại tuần"
+			},
+			"back": "Quay lại danh sách",
+			"correct": {
+				"change": "{{change}}. Mục ban đầu được giữ nguyên.",
+				"description": "{{task}}, {{day}}, hiện là {{hours}}",
+				"hint": "Ví dụ 1h 30m. Nhập 0 để loại bỏ.",
+				"hours": "Đúng ra phải là bao nhiêu?",
+				"title": "Điều chỉnh thời gian đã phê duyệt"
+			},
+			"corrected": "Đã lưu điều chỉnh",
+			"correction": "Điều chỉnh",
+			"empty": {
+				"other": "Chưa có gì để xem.",
+				"own": "Bắt đầu bộ đếm giờ trên một công việc, hoặc thêm thời gian tại đây.",
+				"title": "Chưa ghi thời gian nào trong tuần này"
+			},
+			"grid": "Thời gian theo công việc",
+			"hiddenProjects": "Dự án bạn không xem được",
+			"history": {
+				"approved": "Đã phê duyệt",
+				"corrected": "Đã điều chỉnh thời gian",
+				"reopened": "Đã mở lại",
+				"returned": "Đã trả lại",
+				"submitted": "Đã nộp",
+				"withdrawn": "Đã rút lại"
+			},
+			"inTrash": "trong thùng rác",
+			"logged": "Đã ghi",
+			"loggedOf": "{{logged}} trên {{planned}}",
+			"notes": {
+				"approved": "{{name}} đã phê duyệt ngày {{date}}. Mọi thay đổi từ giờ là điều chỉnh.",
+				"note": "Ghi chú: {{note}}",
+				"openAttendance": "Mở chấm công",
+				"questions_other": "Còn {{count}} mục chấm công cần xem lại.",
+				"returned": "{{name}} đã trả lại tuần này: {{reason}}",
+				"running": "Vẫn còn một bộ đếm giờ đang chạy. Hãy dừng trước khi nộp tuần này.",
+				"submitted": "Tuần này đã được nộp. Hãy rút lại nếu bạn cần thay đổi gì đó."
+			},
+			"nothingWaiting": {
+				"description": "Các tuần mọi người nộp sẽ hiển thị ở đây.",
+				"title": "Không có gì đang chờ bạn"
+			},
+			"notice": {
+				"approved": "Tuần {{day}} đã được phê duyệt.",
+				"approvedTitle": "Tuần của bạn đã được phê duyệt",
+				"open": "Mở tuần",
+				"reminder": "Tuần {{day}} chưa được nộp.",
+				"reminderTitle": "Hãy nộp giờ làm của tuần trước",
+				"returned": "Hãy xem lý do, sửa tuần {{day}} và nộp lại.",
+				"returnedTitle": "Tuần của bạn đã bị trả lại",
+				"submitted": "Tuần {{day}} đang chờ bạn phê duyệt.",
+				"submittedTitle": "{{personName}} đã nộp một tuần"
+			},
+			"perDay": "Thời gian theo ngày",
+			"reopen": {
+				"description": "Số giờ của tuần có thể thay đổi cho đến khi được nộp và phê duyệt lại.",
+				"title": "Mở lại tuần này?"
+			},
+			"return": {
+				"description": "Người đó có thể sửa và nộp lại.",
+				"title": "Trả lại tuần này?"
+			},
+			"returned": "Đã trả lại",
+			"rules": {
+				"approved": "một tuần làm việc được phê duyệt",
+				"returned": "một tuần làm việc bị trả lại",
+				"submitted": "một tuần làm việc được nộp"
+			},
+			"select": "Chọn {{name}}, {{week}}",
+			"selectAll": "Chọn tất cả các tuần",
+			"selected_other": "Đã chọn {{count}}",
+			"status": {
+				"approved": "Đã phê duyệt",
+				"open": "Chưa nộp",
+				"returned": "Đã trả lại",
+				"submitted": "Chờ phê duyệt"
+			},
+			"submit": {
+				"description": "Số giờ của bạn không thể thay đổi khi đang chờ phê duyệt.",
+				"note": "Ghi chú cho người phê duyệt (không bắt buộc)",
+				"title": "Nộp {{week}}",
+				"total": "Đã ghi {{logged}} trên {{planned}} dự kiến."
+			},
+			"submitted": "Đã nộp tuần",
+			"task": "Công việc",
+			"timeRefused": "Tuần này đã được nộp hoặc phê duyệt nên thời gian không thể thay đổi.",
+			"total": "Tổng",
+			"views": {
+				"everyone": "Mọi người",
+				"label": "Chế độ xem tuần",
+				"mine": "Tuần của tôi",
+				"waiting": "Cần phê duyệt"
+			},
+			"waitingCount_other": "{{count}} tuần đang chờ",
+			"withdrawn": "Đã rút lại tuần"
+		}
+	},
+	"publicOrder": {
+		"download": "Tải xuống",
+		"downloadNamed": "Tải xuống {{name}}",
+		"eyebrow": "Đơn hàng của bạn",
+		"fileFailed": "Không thể tải tệp xuống. Hãy thử lại.",
+		"files": "Tệp",
+		"for": "Cho {{customer}}",
+		"linePromised": "Hẹn giao ngày {{date}}",
+		"lines": "Hàng bạn đã đặt",
+		"noMore": "sẽ không giao thêm",
+		"orderDate": "Ngày đặt",
+		"promisedDate": "Hẹn giao ngày",
+		"shipments": "Đợt giao hàng",
+		"shippedOf": "Đã giao {{shipped}} trên {{quantity}}",
+		"shippedOn": "Rời kho ngày {{date}}",
+		"shipTo": "Giao đến",
+		"status": {
+			"closed": "Xong",
+			"open": "Đang thực hiện",
+			"partly_shipped": "Đã giao một phần",
+			"shipped": "Đã giao hàng"
+		},
+		"subtotal": "Tạm tính",
+		"tax": "Thuế",
+		"title": "Đơn hàng {{number}}",
+		"total": "Tổng",
+		"tracking": "Mã vận đơn {{number}}",
+		"yourNumber": "Số đơn hàng của bạn"
+	},
+	"publicQuote": {
+		"accept": "Chấp nhận báo giá",
+		"acceptedDescription": "Cảm ơn bạn. Chúng tôi sẽ xử lý tiếp từ đây.",
+		"acceptedTitle": "Bạn đã chấp nhận báo giá này",
+		"acceptSummary_other": "{{count}} dòng, tổng cộng {{total}}.",
+		"acceptTitle": "Chấp nhận báo giá {{number}}",
+		"always": "Luôn có trong đơn hàng",
+		"answered": "Đã trả lời ngày {{date}}",
+		"answeredBy": "{{name}}, {{date}}",
+		"billTo": "Địa chỉ hóa đơn",
+		"changed": "Báo giá này không còn trả lời theo cách đó được nữa. Bạn đang xem báo giá ở trạng thái hiện tại.",
+		"choose": "Chọn những gì bạn muốn đặt. Bạn có thể bỏ bớt dòng.",
+		"chooseQuantity": "Chọn số lượng cho dòng này, hoặc bỏ dòng này.",
+		"closedDescription": "Báo giá không thể trả lời được nữa. Hãy liên hệ chúng tôi nếu bạn cần gì.",
+		"closedTitle": "Báo giá này đã đóng",
+		"date": "Ngày {{date}}",
+		"days_other": "Sẵn sàng sau {{count}} ngày",
+		"decline": "Từ chối",
+		"declineDescription": "Bạn chỉ có thể trả lời một lần.",
+		"declinedTitle": "Bạn đã từ chối báo giá này",
+		"declineReason": "Vì sao? Thông tin này giúp ích cho chúng tôi.",
+		"declineTitle": "Từ chối báo giá {{number}}",
+		"discount": "−{{percent}}%",
+		"expiredOn": "Báo giá có hiệu lực đến {{date}}. Hãy yêu cầu chúng tôi gửi báo giá mới.",
+		"expiredTitle": "Báo giá này đã hết hạn",
+		"failed": "Câu trả lời của bạn chưa được gửi. Hãy kiểm tra kết nối và thử lại.",
+		"finalHint": "Bạn chỉ có thể trả lời một lần. Để thay đổi sau này, hãy liên hệ chúng tôi.",
+		"for": "Cho {{customer}}",
+		"forPerson": "Cho {{customer}}, {{name}}",
+		"leaveOut": "Bỏ dòng này",
+		"lines": "Những gì chúng tôi chào giá",
+		"note": "Bạn có muốn cho chúng tôi biết thêm điều gì không?",
+		"notQuoted": "Chúng tôi không chào giá dòng này.",
+		"notTaken": "Đã bỏ",
+		"pdf": "Tải PDF",
+		"pdfFailed": "Chưa tải được PDF. Hãy thử lại.",
+		"quantityOf": "Số lượng của {{name}}",
+		"questions": "Có câu hỏi? Hãy hỏi {{name}}.",
+		"readOnlyDescription": "Trang này chỉ hiển thị báo giá. Hãy trả lời qua email hoặc điện thoại.",
+		"readOnlyTitle": "Hãy phản hồi để đặt hàng",
+		"reference": "Mã tham chiếu của bạn: {{number}}",
+		"shipTo": "Địa chỉ giao hàng",
+		"subtotal": "Tạm tính",
+		"taken": "Đã chấp nhận",
+		"tax": "Thuế ({{percent}}%)",
+		"terms": "Điều khoản",
+		"title": "Báo giá",
+		"total": "Tổng",
+		"validUntil": "Có hiệu lực đến {{date}}",
+		"yourOrder": "Số đơn hàng của bạn: {{number}}",
+		"yourOrderNumber": "Số đơn hàng của bạn",
+		"yourPart": "Mã hàng của bạn {{number}}"
+	},
+	"publicService": {
+		"download": "Tải xuống",
+		"downloadNamed": "Tải xuống {{name}}",
+		"estimate": {
+			"answeredBy": "{{name}} ngày {{date}}",
+			"approve": "Đồng ý",
+			"approvedDescription": "Cảm ơn bạn. Chúng tôi sẽ tiến hành công việc.",
+			"approveDescription": "Bạn đồng ý với công việc và mức giá ở trên. Bạn chỉ có thể trả lời một lần.",
+			"approvedTitle": "Bạn đã đồng ý dự toán này",
+			"approveTitle": "Đồng ý dự toán {{number}}",
+			"changed": "Dự toán đã thay đổi trong lúc bạn xem. Vui lòng kiểm tra lại.",
+			"closedDescription": "Dự toán đã được trả lời hoặc công việc đã chuyển sang bước khác. Hãy liên hệ chúng tôi nếu bạn có câu hỏi.",
+			"closedTitle": "Không thể trả lời dự toán này",
+			"date": "Ngày {{date}}",
+			"decline": "Từ chối",
+			"declineDescription": "Chúng tôi sẽ không thực hiện công việc trong dự toán này. Bạn chỉ có thể trả lời một lần.",
+			"declinedTitle": "Bạn đã từ chối dự toán này",
+			"declineReason": "Lý do (không bắt buộc)",
+			"declineTitle": "Từ chối dự toán {{number}}",
+			"eyebrow": "Dự toán",
+			"failed": "Câu trả lời của bạn chưa được gửi. Hãy thử lại.",
+			"findings": "Những gì chúng tôi phát hiện",
+			"fixedNote": "Một mức giá cho toàn bộ công việc.",
+			"kinds": {
+				"charge": "Phí",
+				"labour": "Nhân công",
+				"part": "Linh kiện"
+			},
+			"lines": "Công việc và linh kiện",
+			"note": "Ghi chú",
+			"pdf": "Tải PDF",
+			"pdfFailed": "Không thể tải PDF. Hãy thử lại.",
+			"problem": "Sự cố",
+			"reference": "Mã tham chiếu của bạn {{number}}",
+			"subtotal": "Tạm tính",
+			"tax": "Thuế ({{percent}}%)",
+			"terms": "Điều khoản",
+			"timeNote": "Số giờ và linh kiện được tính theo thực tế sử dụng; đây là ước tính sát nhất của chúng tôi.",
+			"times": "{{quantity}} × {{price}}",
+			"title": "Dự toán {{number}}",
+			"total": "Tổng"
+		},
+		"fileFailed": "Không thể tải tệp xuống. Hãy thử lại.",
+		"files": "Tệp",
+		"for": "Cho {{customer}}",
+		"forPerson": "Cho {{name}}, {{customer}}",
+		"status": {
+			"completed": "Xong",
+			"completedOn": "Xong ngày",
+			"estimateTitle": "Có một bản dự toán đang chờ bạn trả lời",
+			"estimateWaiting": "Chúng tôi đã gửi dự toán cho người liên hệ của bạn kèm một liên kết riêng.",
+			"eyebrow": "Phiếu dịch vụ",
+			"inProgress": "Đang thực hiện",
+			"message": "Tin nhắn",
+			"onHold": "Đang chờ",
+			"open": "Đã tiếp nhận",
+			"opened": "Tiếp nhận ngày",
+			"started": "Bắt đầu ngày",
+			"title": "Phiếu {{number}}"
+		},
+		"unit": "Thiết bị",
+		"yourReference": "Mã tham chiếu của bạn"
+	},
+	"sales": {
+		"dashboard": {
+			"allLate": "Mọi đơn hàng trễ",
+			"beforeTax": "Trước thuế",
+			"currency": "Tiền tệ",
+			"draft": "Bản nháp",
+			"emptyDescription": "Đơn hàng, dòng trễ và doanh số theo tháng sẽ hiển thị ở đây khi bạn có báo giá hoặc đơn hàng.",
+			"emptyTitle": "Chưa bán được gì",
+			"funnel": {
+				"lost": "Báo giá thua",
+				"opportunities": "Cơ hội đang mở",
+				"orders": "Đơn hàng đã xác nhận",
+				"waiting": "Báo giá đang chờ",
+				"won": "Báo giá thắng"
+			},
+			"inApproval": "Chờ phê duyệt",
+			"invoiced": "Đã xuất hóa đơn theo tháng",
+			"lateLines": "Dòng bị trễ",
+			"loading": "Đang tải bảng điều khiển",
+			"months_other": "{{count}} tháng gần nhất",
+			"nothingInvoiced": "Không có hóa đơn nào trong kỳ này.",
+			"nothingLate": "Không có gì bị trễ.",
+			"nothingShipped": "Không có hàng nào được giao trong kỳ này.",
+			"openValue": "Hàng còn phải giao trị giá {{amount}}.",
+			"period": "Kỳ",
+			"pricesHidden": "Vai trò của bạn không được xem giá bán nên các số tiền không hiển thị.",
+			"shipped": "Đã giao theo tháng",
+			"sold": "Doanh số",
+			"toInvoice": "Đã giao, chưa xuất hóa đơn",
+			"toSend": "Còn giao {{quantity}}",
+			"toShip": "Đơn hàng cần giao"
+		},
+		"invoices": {
+			"actions": {
+				"copy": "Tạo bản sao",
+				"delete": "Xóa bản nháp",
+				"edit": "Chỉnh sửa chi tiết",
+				"email": "Gửi email cho khách hàng",
+				"emailAgain": "Gửi email lại",
+				"markSent": "Đánh dấu đã gửi",
+				"pay": "Đánh dấu đã thanh toán",
+				"pdf": "Tải PDF",
+				"pdfDraft": "Tải PDF bản nháp",
+				"unpay": "Bỏ đánh dấu đã thanh toán",
+				"void": "Hủy bỏ hóa đơn"
+			},
+			"audit": {
+				"category": "Hóa đơn",
+				"paid": "Đã đánh dấu hóa đơn là đã thanh toán",
+				"sent": "Đã gửi hóa đơn",
+				"voided": "Đã hủy bỏ hóa đơn"
+			},
+			"back": "Hóa đơn",
+			"create": {
+				"allBilled": "Mọi thứ trong đơn hàng này đã được xuất hóa đơn.",
+				"billed": "Đã xuất hóa đơn {{quantity}}",
+				"chooseOrder": "Chọn đơn hàng",
+				"customerDescription": "Hóa đơn bắt đầu là một bản nháp trống. Hãy thêm các dòng sau đó.",
+				"fromCustomer": "Một khách hàng, không có đơn hàng",
+				"fromOrder": "Một đơn hàng",
+				"noOrder": "Không có đơn hàng nào đang chờ xuất hóa đơn.",
+				"noOrderMatches": "Không có đơn hàng nào khớp.",
+				"nothingLeftYet": "Không có hàng đã giao nào còn chưa xuất hóa đơn. Hãy nhập số lượng để xuất hóa đơn trước.",
+				"notNow": "Chưa thể xuất hóa đơn cho đơn hàng này: đơn là bản nháp, đã đóng, đã hủy hoặc đang chờ phê duyệt.",
+				"orderDescription": "Hóa đơn bắt đầu là bản nháp. Khách hàng không thấy gì cho đến khi bạn gửi.",
+				"quantities": "Số lượng cần xuất hóa đơn",
+				"quantityOf": "Số lượng cần xuất hóa đơn của {{name}}",
+				"ready": "Sẵn sàng xuất hóa đơn",
+				"searchOrder": "Tìm đơn hàng",
+				"shipped": "Đã giao {{shipped}} trên {{ordered}}",
+				"source": "Hóa đơn cho",
+				"submit": "Tạo hóa đơn",
+				"title": "Hóa đơn mới"
+			},
+			"createdBy": "{{name}} đã tạo ngày {{date}}",
+			"delete": {
+				"description": "Bản nháp và các dòng của nó sẽ bị xóa vĩnh viễn.",
+				"orderDescription": "Bản nháp sẽ bị xóa vĩnh viễn, và số lượng của nó có thể được xuất hóa đơn lại trên đơn hàng {{order}}.",
+				"title": "Xóa bản nháp {{number}}?"
+			},
+			"details": "Chi tiết",
+			"due": "Đến hạn {{date}}",
+			"edit": {
+				"currencyInvalid": "Nhập mã tiền tệ như USD hoặc EUR.",
+				"dueHint": "Để trống để dùng theo điều khoản.",
+				"dueTooEarly": "Ngày đến hạn không thể trước ngày hóa đơn.",
+				"notesHint": "Được in trên hóa đơn.",
+				"save": "Lưu",
+				"taxPercent": "Thuế (%)",
+				"title": "Chỉnh sửa hóa đơn {{number}}"
+			},
+			"email": {
+				"body": "Vui lòng xem hóa đơn {{number}} đính kèm. Hóa đơn đến hạn ngày {{date}}.",
+				"footer": "Gửi bởi {{company}}",
+				"greeting": "Xin chào {{name}},",
+				"greetingNoName": "Xin chào,",
+				"subject": "Hóa đơn {{number}} từ {{company}}"
+			},
+			"fields": {
+				"billTo": "Địa chỉ hóa đơn",
+				"contact": "Người liên hệ",
+				"currency": "Tiền tệ",
+				"customer": "Khách hàng",
+				"customerNotes": "Ghi chú cho khách hàng",
+				"customerPo": "Số đơn hàng của khách hàng",
+				"dueDate": "Ngày đến hạn",
+				"emailed": "Đã gửi email",
+				"invoiceDate": "Ngày hóa đơn",
+				"job": "Phiếu dịch vụ",
+				"order": "Đơn hàng",
+				"paid": "Đã thanh toán",
+				"sent": "Đã gửi",
+				"status": "Trạng thái",
+				"taxPercent": "Thuế",
+				"terms": "Điều khoản"
+			},
+			"history": {
+				"changed": "Đã thay đổi",
+				"emailed": "Đã gửi email đến {{to}}",
+				"emailFailed": "Không thể gửi email",
+				"line": "Dòng",
+				"lineAdded": "Đã thêm dòng",
+				"lineRemoved": "Đã gỡ dòng",
+				"reason": "Lý do"
+			},
+			"lines": {
+				"actionsFor": "Thao tác cho {{name}}",
+				"add": "Thêm dòng",
+				"amount": "Thành tiền",
+				"customerPart": "Mã hàng của khách hàng",
+				"description": "Mô tả",
+				"discount": "Chiết khấu",
+				"discountPercent": "Chiết khấu (%)",
+				"edit": "Chỉnh sửa dòng",
+				"editTitle": "Chỉnh sửa dòng",
+				"empty": "Chưa có dòng nào.",
+				"emptyEditable": "Chưa có dòng nào. Hãy thêm những gì khách hàng phải trả.",
+				"fromList": "Đây là giá của khách hàng.",
+				"item": "Mặt hàng",
+				"kind": "Đây là gì?",
+				"lessPercent": "Giảm {{percent}}%",
+				"listPrice": "Giá của khách hàng là {{price}}.",
+				"newTitle": "Thêm một dòng",
+				"noUnit": "Không có đơn vị",
+				"ofOrder": "Đã xuất hóa đơn {{billed}} trên {{ordered}} trong đơn hàng",
+				"other": "Mục khác",
+				"part": "Mã hàng của khách hàng {{number}}",
+				"pricePer": "Giá cho một {{unit}}",
+				"quantity": "Số lượng",
+				"remove": "Gỡ dòng",
+				"removeTitle": "Gỡ dòng này?",
+				"save": "Lưu dòng",
+				"title": "Dòng",
+				"unit": "Đơn vị",
+				"unitPrice": "Đơn giá",
+				"useListPrice": "Dùng giá này"
+			},
+			"list": {
+				"anyCustomer": "Mọi khách hàng",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"dateFrom": "Ngày hóa đơn từ",
+				"dateTo": "Ngày hóa đơn đến",
+				"emptyDescription": "Hãy tạo từ một đơn hàng, hoặc chỉ cho một khách hàng.",
+				"emptyServiceDescription": "Hãy tạo từ một phiếu dịch vụ đã hoàn thành, hoặc chỉ cho một khách hàng.",
+				"emptyTitle": "Chưa có hóa đơn nào",
+				"export": "Xuất CSV",
+				"from": "Từ",
+				"noMatchDescription": "Hãy thay đổi từ khóa tìm kiếm hoặc bộ lọc.",
+				"noMatchTitle": "Không có hóa đơn nào khớp",
+				"overdue": "Quá hạn",
+				"search": "Tìm hóa đơn",
+				"sort": "Sắp xếp theo",
+				"sortCustomer": "Khách hàng",
+				"sortDue": "Ngày đến hạn",
+				"sortInvoiceDate": "Ngày hóa đơn",
+				"sortNewest": "Mới nhất trước",
+				"sortTotal": "Tổng",
+				"to": "Đến"
+			},
+			"markSent": {
+				"description": "Không có email nào được gửi. Hãy dùng khi bạn đã tự gửi. Sau đó hóa đơn không thể chỉnh sửa.",
+				"title": "Đánh dấu hóa đơn {{number}} là đã gửi?"
+			},
+			"new": "Hóa đơn mới",
+			"notFoundDescription": "Hóa đơn đã bị xóa, hoặc bạn không có quyền truy cập.",
+			"notFoundTitle": "Không tìm thấy hóa đơn này",
+			"overdue": "Quá hạn từ {{date}}",
+			"owed": {
+				"open_other": "{{count}} hóa đơn đang mở",
+				"overdue_other": "{{count}} quá hạn",
+				"title": "Khách hàng còn nợ"
+			},
+			"paidOn": "Đã thanh toán ngày {{date}}",
+			"pay": {
+				"day": "Ngày thanh toán",
+				"description": "Hãy dùng khi đã nhận đủ toàn bộ số tiền.",
+				"note": "Ghi chú",
+				"noteHint": "Ví dụ mã tham chiếu của ngân hàng. Chỉ đội ngũ của bạn nhìn thấy.",
+				"title": "Đánh dấu hóa đơn {{number}} là đã thanh toán"
+			},
+			"pdf": {
+				"billTo": "Gửi hóa đơn đến",
+				"customerTaxId": "Mã số thuế của khách hàng",
+				"draftNote": "Bản nháp. Đây chưa phải là hóa đơn.",
+				"from": "Từ",
+				"notes": "Ghi chú",
+				"ourTaxId": "Mã số thuế của chúng tôi",
+				"title": "Hóa đơn",
+				"voidNote": "Đã hủy bỏ. Hóa đơn này không còn khoản nào phải trả."
+			},
+			"problems": {
+				"emailOff": "Máy chủ này không gửi được email. Hãy tải PDF và tự gửi.",
+				"empty": "Hóa đơn chưa có dòng nào. Hãy thêm một dòng trước.",
+				"needsApproval": "Đơn hàng đang chờ phê duyệt. Hãy xuất hóa đơn sau khi được duyệt.",
+				"nothingLeft": "Đơn hàng này không còn gì để xuất hóa đơn.",
+				"recentlySent": "Hóa đơn này vừa được gửi email đến {{to}}. Gửi lại?",
+				"tooMuch": "{{line}}: sẽ xuất hóa đơn {{total}}, nhưng chỉ đặt {{ordered}}.",
+				"zero": "Tổng bằng không. Vẫn gửi?"
+			},
+			"send": {
+				"description": "Khách hàng nhận lại đúng PDF đó.",
+				"draftDescription": "Khách hàng nhận PDF và hóa đơn được tính là đã gửi. Sau đó hóa đơn không thể chỉnh sửa.",
+				"language": "Ngôn ngữ",
+				"lastSent": "Gửi lần gần nhất đến {{to}} ngày {{date}}.",
+				"message": "Lời nhắn",
+				"offDescription": "Hãy tải PDF, tự gửi, rồi đánh dấu hóa đơn là đã gửi.",
+				"offTitle": "Email đang tắt trên máy chủ này",
+				"subject": "Tiêu đề",
+				"submit": "Gửi",
+				"title": "Gửi email hóa đơn {{number}}",
+				"to": "Đến",
+				"toHint": "Phân tách nhiều địa chỉ bằng dấu phẩy."
+			},
+			"someone": "Ai đó",
+			"toast": {
+				"created": "Đã tạo hóa đơn {{number}}",
+				"deleted": "Đã xóa hóa đơn {{number}}",
+				"emailed": "Đã gửi hóa đơn đến {{to}}",
+				"exportCut": "Tệp chỉ chứa phần đầu. Hãy thu hẹp bộ lọc để lấy phần còn lại.",
+				"exportFailed": "Xuất không thành công. Hãy thử lại.",
+				"failed": "Thao tác không thành công. Hãy thử lại.",
+				"lineAdded": "Đã thêm dòng",
+				"lineRemoved": "Đã gỡ dòng",
+				"lineSaved": "Đã lưu dòng",
+				"movedOn": "Người khác đã thay đổi hóa đơn này. Đang hiển thị bản mới nhất.",
+				"paid": "Đã đánh dấu hóa đơn là đã thanh toán",
+				"pdf": "Đang tạo PDF",
+				"saved": "Đã lưu hóa đơn",
+				"sent": "Đã đánh dấu hóa đơn là đã gửi",
+				"unpaid": "Hóa đơn đã được mở lại",
+				"voided": "Đã hủy bỏ hóa đơn"
+			},
+			"totals": {
+				"subtotal": "Tạm tính",
+				"tax": "Thuế ({{percent}}%)",
+				"total": "Tổng"
+			},
+			"unpay": {
+				"description": "Hóa đơn được mở lại và được tính là còn nợ.",
+				"title": "Hoàn tác thanh toán?"
+			},
+			"views": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"invoice": "Hóa đơn"
+			},
+			"void": {
+				"description": "Hóa đơn không còn khoản nào phải trả. Hóa đơn vẫn ở trong danh sách với trạng thái đã hủy bỏ, và không thể hoàn tác.",
+				"orderDescription": "Hóa đơn không còn khoản nào phải trả, và số lượng của nó có thể được xuất hóa đơn lại trên đơn hàng {{order}}. Không thể hoàn tác.",
+				"title": "Hủy bỏ hóa đơn {{number}}?"
+			},
+			"voidedBy": "{{name}} đã hủy bỏ ngày {{date}}",
+			"warnings": {
+				"again": "Đã gửi email lại chỉ ít lâu sau",
+				"tooMuch": "Đã xuất hóa đơn nhiều hơn số lượng đặt"
+			},
+			"webhookFamily": {
+				"description": "Một hóa đơn được gửi, thanh toán hoặc hủy bỏ. Không bao giờ kèm số tiền.",
+				"label": "Hóa đơn"
+			}
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không xem được báo giá, đơn hàng hay khách hàng. Hãy xin quyền truy cập từ quản trị viên không gian làm việc.",
+			"title": "Không có quyền truy cập Bán hàng"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Hủy đơn hàng",
+				"close": "Đóng đơn hàng",
+				"confirm": "Xác nhận",
+				"copy": "Sao chép thành đơn mới",
+				"delete": "Xóa bản nháp",
+				"edit": "Chỉnh sửa chi tiết",
+				"email": "Gửi email cho khách hàng",
+				"emailAgain": "Gửi email lại",
+				"invoice": "Tạo hóa đơn",
+				"links": "Liên kết cho khách hàng",
+				"pdf": "Tải xác nhận đơn hàng",
+				"pdfDraft": "Tải bản nháp",
+				"reopen": "Mở lại",
+				"ship": "Giao hàng",
+				"withdraw": "Rút lại khỏi phê duyệt"
+			},
+			"approvalPolicy": {
+				"description": "Được yêu cầu khi xác nhận một đơn hàng. Với khách hàng, đơn vẫn là bản nháp cho đến khi người phê duyệt đồng ý. Số tiền được tính theo tiền tệ của chính đơn hàng.",
+				"name": "Đơn bán hàng"
+			},
+			"audit": {
+				"category": "Đơn bán hàng",
+				"confirmed": "Đã xác nhận đơn bán hàng",
+				"deleted": "Đã xóa đơn bán hàng",
+				"statusChanged": "Đã thay đổi trạng thái đơn bán hàng"
+			},
+			"back": "Quay lại danh sách đơn hàng",
+			"banner": {
+				"approval": "Cần có người phê duyệt đơn hàng này trước.",
+				"approvalOpen": "Mở {{task}}",
+				"approvalTitle": "Chờ phê duyệt",
+				"approvalWaiting": "Đang chờ {{names}}.",
+				"cancelledTitle": "{{name}} đã hủy, {{date}}",
+				"closedTitle": "{{name}} đã đóng, {{date}}",
+				"grown": "Đơn hàng có giá trị cao hơn mức đã được phê duyệt. Không có gì được giao hay xuất hóa đơn cho đến khi được duyệt lại. Hãy xin phê duyệt, hoặc đóng dòng mới khi chưa giao đủ.",
+				"grownTitle": "Đơn hàng này cần được phê duyệt lại"
+			},
+			"cancel": {
+				"description": "Chưa có hàng nào rời kho. Các liên kết của khách hàng sẽ ngừng hoạt động.",
+				"keep": "Giữ đơn hàng",
+				"title": "Hủy {{number}}?"
+			},
+			"close": {
+				"description": "Không giao hay xuất hóa đơn thêm gì nữa. Bạn có thể mở lại sau.",
+				"title": "Đóng {{number}}?"
+			},
+			"confirm": {
+				"ask": "Xin phê duyệt",
+				"blocked": "Hãy sửa điều này trước",
+				"checks": "Kiểm tra trước khi tiếp tục",
+				"description": "Sau đó các dòng được chốt, và đơn hàng có thể được giao và xuất hóa đơn.",
+				"descriptionAgain": "Đơn hàng có giá trị cao hơn mức đã được phê duyệt nên cần được phê duyệt lại.",
+				"needs": "Đơn hàng này cần phê duyệt",
+				"needsWhy": "Chính sách “{{policy}}” áp dụng cho đơn này. Đơn được xác nhận khi mọi người cần phê duyệt đã đồng ý.",
+				"ready": "Mọi thứ đã sẵn sàng.",
+				"submit": "Xác nhận",
+				"title": "Xác nhận {{number}}?"
+			},
+			"create": {
+				"description": "Người liên hệ, địa chỉ, tiền tệ và thuế của khách hàng được lấy theo. Bạn thêm dòng ở bước tiếp theo.",
+				"submit": "Tạo đơn hàng"
+			},
+			"createdBy": "{{name}} đã tạo, {{date}}",
+			"delete": {
+				"description": "Bản nháp sẽ bị xóa cùng các dòng của nó. Không thể hoàn tác.",
+				"title": "Xóa {{number}}?"
+			},
+			"demand": {
+				"more_other": "Và {{count}} đơn hàng khác.",
+				"title": "Cho đơn bán hàng"
+			},
+			"details": "Chi tiết",
+			"edit": {
+				"confirmedNote": "Đơn hàng đã được xác nhận nên những gì đã thỏa thuận được giữ nguyên.",
+				"currencyInvalid": "Nhập tiền tệ bằng ba chữ cái, ví dụ USD.",
+				"customerNotesHint": "Được in trên xác nhận đơn hàng.",
+				"internalNotesHint": "Không bao giờ được in hay chia sẻ.",
+				"noOwner": "Không ai",
+				"noSite": "Chọn khi giao hàng",
+				"save": "Lưu",
+				"title": "Chỉnh sửa {{number}}"
+			},
+			"email": {
+				"body": "Cảm ơn bạn đã đặt hàng. Vui lòng xem xác nhận đơn hàng {{number}} đính kèm.",
+				"follow": "Theo dõi đơn hàng của bạn",
+				"footer": "Gửi bởi {{company}}",
+				"greeting": "Xin chào {{name}},",
+				"greetingNoName": "Xin chào,",
+				"linkNote": "Liên kết này là riêng tư. Vui lòng không chuyển tiếp.",
+				"subject": "Đơn hàng {{number}} từ {{company}}"
+			},
+			"fields": {
+				"billTo": "Địa chỉ hóa đơn",
+				"confirmed": "Đã xác nhận",
+				"contact": "Người liên hệ",
+				"currency": "Tiền tệ",
+				"customer": "Khách hàng",
+				"customerNotes": "Ghi chú cho khách hàng",
+				"customerPo": "Số đơn hàng của khách hàng",
+				"emailed": "Đã gửi email",
+				"internalNotes": "Ghi chú nội bộ",
+				"number": "Số đơn hàng",
+				"orderDate": "Ngày đặt hàng",
+				"owner": "Người phụ trách",
+				"promisedDate": "Ngày hẹn giao",
+				"quote": "Báo giá",
+				"shipTo": "Giao đến",
+				"site": "Giao từ",
+				"status": "Trạng thái",
+				"taxPercent": "Thuế (%)",
+				"terms": "Điều khoản"
+			},
+			"history": {
+				"approvalChanges": "đã yêu cầu thay đổi",
+				"approvalEnded": "đã kết thúc phê duyệt",
+				"approvalNotAsked": "không thể xin phê duyệt",
+				"approvalRejected": "đã từ chối đơn hàng",
+				"approvalRequested": "đã xin phê duyệt, chính sách {{policy}}",
+				"approvalWithdrawn": "đã rút đơn hàng khỏi phê duyệt",
+				"cancelled": "đã hủy đơn hàng",
+				"changed": "Đã thay đổi",
+				"closed": "đã đóng đơn hàng",
+				"confirmed": "đã xác nhận đơn hàng",
+				"confirmStopped": "đã phê duyệt đơn hàng, nhưng chưa thể xác nhận đơn",
+				"lineAdded": "đã thêm dòng {{line}}",
+				"lineClosed": "đã đóng dòng {{line}} khi chưa giao đủ",
+				"lineOpened": "đã mở lại dòng {{line}}",
+				"lineRemoved": "đã gỡ dòng {{line}}",
+				"linesAdded_other": "đã thêm {{count}} dòng",
+				"linesApproved": "đã phê duyệt các dòng mới",
+				"lineUpdated": "đã thay đổi dòng {{line}}",
+				"linkCreated": "đã tạo một liên kết cho khách hàng",
+				"linkRevoked": "đã tắt một liên kết cho khách hàng",
+				"reopened": "đã mở lại đơn hàng",
+				"requestMade": "đã yêu cầu bộ phận mua hàng mua {{line}}",
+				"sendFailed": "đã thử gửi đơn hàng nhưng email chưa được gửi đi",
+				"sent": "đã gửi đơn hàng đến {{to}}",
+				"shipped": "đã giao {{shipment}}",
+				"takenBack_other": "đã rút lại {{count}} dòng đã giao",
+				"taskMade": "đã tạo công việc cho {{line}}",
+				"why": "{{said}} ({{reason}})",
+				"workStarted": "đã bắt đầu {{number}} cho {{line}}"
+			},
+			"invoiceStatus": {
+				"draft": "Bản nháp",
+				"paid": "Đã thanh toán",
+				"sent": "Đã gửi",
+				"voided": "Đã hủy bỏ"
+			},
+			"lateSince": "Trễ từ {{date}}",
+			"lines": {
+				"actionsFor": "Thao tác cho {{name}}",
+				"add": "Thêm dòng",
+				"amount": "Thành tiền",
+				"available": "Tồn kho {{quantity}}",
+				"charge": "Phí một lần",
+				"chargeHint": "Ví dụ phí vận chuyển. Được tính vào hóa đơn nhưng không bao giờ được giao.",
+				"closedShort": "Đã đóng khi chưa giao đủ",
+				"closedShortWhy": "Đã đóng khi chưa giao đủ: {{reason}}",
+				"customerPart": "Mã hàng của khách hàng",
+				"description": "Mô tả",
+				"discount": "Chiết khấu",
+				"discountPercent": "Chiết khấu %",
+				"edit": "Chỉnh sửa dòng",
+				"editDates": "Đổi ngày hoặc ghi chú",
+				"editTitle": "Chỉnh sửa dòng",
+				"empty": "Chưa có dòng nào.",
+				"emptyEditable": "Chưa có dòng nào. Hãy thêm những gì khách hàng đã đặt.",
+				"fixedNote": "{{name}}. Đơn hàng đã được xác nhận nên chỉ có thể đổi ngày hẹn giao và ghi chú.",
+				"fromList": "Theo bảng giá của khách hàng.",
+				"fulfilment": "Nguồn hàng",
+				"fulfilments": {
+					"buy": "Mua ngoài",
+					"make": "Tự sản xuất",
+					"stock": "Từ tồn kho"
+				},
+				"hiddenTask": "Một công việc bạn không mở được",
+				"invoiced": "Đã xuất hóa đơn {{quantity}}",
+				"item": "Mặt hàng",
+				"kind": "Đây là gì?",
+				"lateNote": "Đơn hàng đã được xác nhận. Dòng mới được tính ngay, hoặc sau khi phê duyệt nếu đơn hàng giờ cần phê duyệt.",
+				"lessPercent": "−{{percent}}%",
+				"listPrice": "Giá niêm yết {{price}}",
+				"moveDown": "Chuyển xuống",
+				"moveUp": "Chuyển lên",
+				"newTitle": "Thêm một dòng",
+				"note": "Ghi chú cho khách hàng",
+				"noteHint": "Được in dưới dòng.",
+				"noUnit": "Không có đơn vị",
+				"ordered": "Đã đặt",
+				"other": "Hàng hóa hoặc công việc khác",
+				"part": "Mã hàng của khách hàng {{number}}",
+				"pricePer": "Giá cho một {{unit}}",
+				"promised": "Hẹn giao",
+				"promisedHint": "Để trống: dùng ngày hẹn giao của đơn hàng.",
+				"quantity": "Số lượng",
+				"remove": "Gỡ",
+				"removeTitle": "Gỡ dòng này?",
+				"save": "Lưu dòng",
+				"shippedOf": "Đã giao {{shipped}} trên {{ordered}}",
+				"title": "Dòng",
+				"toShip": "Còn phải giao",
+				"unit": "Đơn vị",
+				"unitPrice": "Đơn giá",
+				"useListPrice": "Dùng giá này",
+				"workDone": "Xong"
+			},
+			"links": {
+				"description": "Bất kỳ ai có liên kết đều xem được tiến độ của đơn hàng này mà không cần đăng nhập. Họ không thấy ghi chú nội bộ nào của bạn.",
+				"showPrices": "Hiển thị giá trên trang này",
+				"showsPrices": "Hiển thị giá",
+				"title": "Liên kết cho khách hàng",
+				"withoutPrices": "Trang không hiển thị giá."
+			},
+			"list": {
+				"anyCustomer": "Mọi khách hàng",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"dateFrom": "Từ",
+				"dateTo": "Đến",
+				"emptyDescription": "Hãy tạo đơn hàng cho một khách hàng, hoặc tạo từ một báo giá họ đã chấp nhận.",
+				"emptyTitle": "Chưa có đơn hàng nào",
+				"export": "Xuất",
+				"from": "Đặt từ ngày",
+				"late": "Trễ",
+				"lines_other": "{{count}} dòng",
+				"linesShipped_other": "Đã giao {{done}} trên {{count}} dòng",
+				"noMatchDescription": "Hãy thay đổi từ khóa tìm kiếm hoặc bộ lọc.",
+				"noMatchTitle": "Không có đơn hàng nào khớp",
+				"search": "Tìm đơn hàng",
+				"sort": "Sắp xếp theo",
+				"sortCustomer": "Tên khách hàng",
+				"sortDue": "Ngày hẹn giao sớm nhất trước",
+				"sortNewest": "Mới nhất trước",
+				"sortNumber": "Số đơn hàng",
+				"sortOrderDate": "Ngày đặt hàng gần nhất",
+				"to": "Đặt đến ngày",
+				"toShip": "Cần giao"
+			},
+			"make": {
+				"action": "Sản xuất hoặc mua",
+				"as": "Bằng cách nào?",
+				"due": "Cần trước ngày",
+				"noTemplate": "Không có mẫu",
+				"project": "Dự án",
+				"request": "Yêu cầu mua hàng",
+				"submit": "Bắt đầu",
+				"task": "Công việc",
+				"template": "Mẫu công việc",
+				"title": "Sản xuất hoặc mua dòng này",
+				"usualProject": "Dự án thường dùng trong cài đặt",
+				"workOrder": "Lệnh sản xuất"
+			},
+			"new": "Đơn hàng mới",
+			"notFoundDescription": "Đơn hàng đã bị xóa, hoặc bạn không mở được.",
+			"notFoundTitle": "Không tìm thấy đơn hàng này",
+			"notice": {
+				"lateContent_other": "{{count}} dòng cho {{customerName}} chưa được giao đúng ngày.",
+				"lateTitle": "{{orderNumber}} bị trễ",
+				"lateVerb": "Một đơn bán hàng bị trễ",
+				"open": "Mở đơn hàng"
+			},
+			"pdf": {
+				"cancelledNote": "Đã hủy. Sẽ không gửi thêm gì nữa.",
+				"contact": "Người liên hệ",
+				"draftNote": "Bản nháp. Đơn hàng này chưa được xác nhận.",
+				"from": "Từ",
+				"inThisBox": "Trong thùng này",
+				"slipTitle": "Phiếu đóng gói",
+				"taxId": "Mã số thuế của chúng tôi",
+				"title": "Xác nhận đơn hàng",
+				"voidedSlip": "Đã hủy bỏ. Đợt giao hàng này đã được rút lại."
+			},
+			"problems": {
+				"approvalProject": "Không thể hỏi ai: hãy chọn dự án cho phê duyệt trong cài đặt Bán hàng trước.",
+				"customerPoMissing": "Hãy nhập số đơn hàng của khách hàng trước.",
+				"customerPoUsed": "{{order}} có cùng số đơn hàng của khách hàng, {{customerPo}}.",
+				"emailOff": "Máy chủ này không gửi được email.",
+				"itemDraft": "{{item}} vẫn là bản nháp.",
+				"itemObsolete": "{{item}} không còn được sử dụng.",
+				"lineClosedShort": "{{line}} đã được đóng khi chưa giao đủ. Hãy mở lại dòng để giao thêm.",
+				"linesToInvoice_other": "{{count}} dòng chưa được xuất hóa đơn đủ.",
+				"linesToShip_other": "{{count}} dòng chưa được giao đủ.",
+				"noLines": "Hãy thêm một dòng trước.",
+				"overShipment": "{{item}}: sẽ giao {{total}}, đã đặt {{ordered}}.",
+				"priceMissing": "{{item}} chưa có giá.",
+				"promisedDateMissing": "{{item}} chưa có ngày hẹn giao.",
+				"recentlySent": "Đơn hàng vừa được gửi đến {{to}}.",
+				"shortStock": "{{item}}: cần {{wanted}}, tồn kho {{available}}.",
+				"workOpen_other": "{{count}} công việc hoặc lệnh sản xuất cho đơn hàng vẫn đang mở. Chúng được giữ nguyên.",
+				"workOverOrder": "{{item}}: sẽ sản xuất hoặc mua {{total}}, đã đặt {{ordered}}."
+			},
+			"promisedFor": "Hẹn giao {{date}}",
+			"quoteStatus": {
+				"accepted": "Đã chấp nhận",
+				"cancelled": "Đã hủy",
+				"draft": "Bản nháp",
+				"expired": "Đã hết hạn",
+				"lost": "Thua",
+				"partly_accepted": "Chấp nhận một phần",
+				"replaced": "Đã thay thế",
+				"sent": "Đã gửi"
+			},
+			"reopen": {
+				"description": "Đơn hàng trở về trạng thái tương ứng với các dòng của nó. Các liên kết đã tắt vẫn giữ trạng thái tắt.",
+				"title": "Mở lại {{number}}?"
+			},
+			"rules": {
+				"cancelled": "một đơn bán hàng bị hủy",
+				"confirmed": "một đơn bán hàng được xác nhận",
+				"late": "một đơn bán hàng bị trễ",
+				"shipped": "một đơn bán hàng đã được giao đủ"
+			},
+			"send": {
+				"description": "Xác nhận đơn hàng được gửi kèm email này dưới dạng PDF. Câu trả lời sẽ được gửi về cho bạn.",
+				"includeLink": "Thêm một liên kết riêng để khách hàng theo dõi đơn hàng, không hiển thị giá",
+				"language": "Ngôn ngữ",
+				"lastSent": "Gửi lần gần nhất đến {{to}}, {{date}}",
+				"message": "Lời nhắn",
+				"offDescription": "Hãy tải PDF và tự gửi, hoặc nhờ quản trị viên thiết lập email.",
+				"offTitle": "Máy chủ này không gửi được email",
+				"subject": "Tiêu đề",
+				"submit": "Gửi",
+				"title": "Gửi email {{number}} cho khách hàng",
+				"to": "Đến",
+				"toHint": "Nhiều địa chỉ: đặt dấu phẩy giữa các địa chỉ."
+			},
+			"ship": {
+				"all": "Tất cả",
+				"carrier": "Đơn vị vận chuyển",
+				"date": "Ngày giao",
+				"dateHint": "Để trống là hôm nay.",
+				"description": "Cho biết những gì được giao đi. Hàng được trừ khỏi tồn kho ngay.",
+				"descriptionCount": "Cho biết những gì được giao đi. Mô-đun Tồn kho đang tắt nên chỉ số lượng của đơn hàng thay đổi.",
+				"lines": "Hàng được giao đi",
+				"locationOf": "Vị trí lấy {{name}}",
+				"none": "Không có gì",
+				"noSites": "Hãy thêm một địa điểm trong cài đặt không gian làm việc trước.",
+				"notes": "Ghi chú",
+				"notesHint": "Được in trên phiếu đóng gói.",
+				"quantityOf": "Số lượng của {{name}}",
+				"submit": "Giao hàng",
+				"title": "Giao {{number}}",
+				"toShipOf": "Còn giao {{quantity}} trên {{ordered}}",
+				"tracking": "Mã vận đơn",
+				"usualLocation": "Vị trí thường dùng"
+			},
+			"shipments": {
+				"emptyDescription": "Mỗi đợt giao hàng hiển thị ở đây cùng phiếu đóng gói.",
+				"emptyTitle": "Chưa có hàng nào được giao",
+				"slip": "Phiếu đóng gói",
+				"slipOf": "Phiếu đóng gói của {{number}}",
+				"takeBack": "Rút lại",
+				"takeBackDescription": "Hàng đã đi theo đợt này được tính là chưa giao. Để sửa, hãy giao lại với số lượng đúng.",
+				"takeBackOne": "Rút lại đợt giao hàng {{number}}",
+				"takeBackStock": "Hàng được trả lại vào tồn kho ở vị trí cũ và được tính là chưa giao. Để sửa, hãy giao lại với số lượng đúng.",
+				"takeBackTitle": "Rút lại {{number}}?",
+				"takenBack": "Đã rút lại đợt giao hàng",
+				"voided": "Đã hủy bỏ"
+			},
+			"short": {
+				"close": "Đóng khi chưa giao đủ",
+				"closeDescription": "Không giao thêm gì của dòng này, và khách hàng chỉ trả tiền cho phần đã giao.",
+				"closeTitle": "Đóng {{name}} khi chưa giao đủ?",
+				"open": "Mở lại dòng",
+				"openDescription": "Phần còn lại được tính là vẫn còn phải giao.",
+				"openTitle": "Mở lại dòng này?"
+			},
+			"someone": "Ai đó",
+			"status": {
+				"cancelled": "Đã hủy",
+				"closed": "Đã đóng",
+				"draft": "Bản nháp",
+				"in_approval": "Chờ phê duyệt",
+				"open": "Đang mở",
+				"partly_shipped": "Đã giao một phần",
+				"shipped": "Đã giao hàng"
+			},
+			"toast": {
+				"cancelled": "Đã hủy đơn hàng",
+				"closed": "Đã đóng đơn hàng",
+				"confirmed": "Đã xác nhận đơn hàng {{number}}",
+				"created": "Đã tạo đơn hàng {{number}}",
+				"deleted": "Đã xóa đơn hàng {{number}}",
+				"emailed": "Đã gửi đơn hàng đến {{to}}",
+				"exportCut": "Tệp chỉ chứa các đơn hàng đầu tiên. Hãy thu hẹp danh sách để xuất phần còn lại.",
+				"exportFailed": "Xuất không thành công. Hãy thử lại.",
+				"failed": "Thao tác không thành công. Hãy thử lại.",
+				"lineAdded": "Đã thêm dòng",
+				"lineClosedShort": "Đã đóng dòng khi chưa giao đủ",
+				"lineNeedsApproval": "Đã thêm dòng. Đơn hàng cần được phê duyệt lại.",
+				"lineOpened": "Đã mở lại dòng",
+				"lineRemoved": "Đã gỡ dòng",
+				"lineSaved": "Đã lưu dòng",
+				"movedOn": "Trong lúc đó đã có người thay đổi đơn hàng này. Bạn đang xem đơn ở trạng thái hiện tại.",
+				"pdf": "Đang tạo PDF…",
+				"reopened": "Đã mở lại đơn hàng",
+				"requestMade": "Đã tạo yêu cầu mua hàng",
+				"saved": "Đã lưu đơn hàng",
+				"sentForApproval": "Đã xin phê duyệt",
+				"shipped": "Đã ghi sổ đợt giao hàng {{number}}",
+				"taskMade": "Đã tạo công việc",
+				"withdrawn": "Đã rút đơn hàng khỏi phê duyệt",
+				"workOrderMade": "Đã tạo lệnh sản xuất"
+			},
+			"totals": {
+				"subtotal": "Tạm tính",
+				"tax": "Thuế ({{percent}}%)",
+				"total": "Tổng"
+			},
+			"views": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"order": "Đơn hàng",
+				"shipments": "Đợt giao hàng"
+			},
+			"warnings": {
+				"customerPoUsed": "Số đơn hàng của khách hàng đã có trên một đơn hàng khác.",
+				"itemDraft": "Một mặt hàng vẫn là bản nháp.",
+				"itemObsolete": "Một mặt hàng không còn được sử dụng.",
+				"linesToInvoice": "Một số dòng chưa được xuất hóa đơn đủ.",
+				"linesToShip": "Một số dòng chưa được giao đủ.",
+				"overInvoice": "Đã xuất hóa đơn nhiều hơn số lượng đặt.",
+				"overShipment": "Đã giao nhiều hơn số lượng đặt.",
+				"priceMissing": "Một dòng chưa có giá.",
+				"recentlySent": "Đơn hàng vừa được gửi ngay trước đó.",
+				"shortStock": "Không đủ tồn kho.",
+				"workOpen": "Công việc cho đơn hàng vẫn đang mở.",
+				"workOverOrder": "Đã sản xuất hoặc mua nhiều hơn số lượng đặt."
+			},
+			"webhookFamily": {
+				"description": "Một đơn bán hàng được tạo, xác nhận, giao, đóng hoặc bị trễ. Không bao giờ kèm giá.",
+				"label": "Đơn bán hàng"
+			},
+			"withdraw": {
+				"description": "Đơn hàng trở lại thành bản nháp và bạn có thể thay đổi.",
+				"title": "Rút đơn hàng khỏi phê duyệt?"
+			}
+		},
+		"pipeline": {
+			"actionsFor": "Thao tác cho {{name}}",
+			"anyCustomer": "Mọi khách hàng",
+			"board": "Bảng",
+			"closeBy": "Chốt trước {{date}}",
+			"closeLate": "Dự kiến chốt ngày {{date}}",
+			"createQuote": "Tạo báo giá",
+			"customer": "Khách hàng",
+			"cut": "Đang hiển thị {{shown}} trên {{total}} cơ hội. Hãy tìm kiếm hoặc lọc để thấy phần còn lại.",
+			"drag": "Di chuyển {{name}}",
+			"edit": "Chỉnh sửa",
+			"emptyDescription": "Thêm một cơ hội cho mỗi khách hàng có thể mua. Di chuyển cơ hội qua các giai đoạn cho đến khi thắng hoặc thua.",
+			"emptyStage": "Không có cơ hội nào",
+			"emptyTitle": "Chưa có cơ hội nào",
+			"expectedClose": "Dự kiến chốt",
+			"form": {
+				"create": "Thêm cơ hội",
+				"editTitle": "Chỉnh sửa cơ hội",
+				"name": "Tên",
+				"nameExample": "200 giá đỡ cho dây chuyền mới",
+				"newDescription": "Chỉ cần nhập tên. Khách hàng, giá trị và ngày chốt giúp bạn lập kế hoạch.",
+				"newTitle": "Cơ hội mới",
+				"noCustomer": "Chưa có khách hàng"
+			},
+			"hiddenDescription": "Cơ hội là các công việc trong một dự án mà bạn không phải thành viên. Hãy nhờ chủ sở hữu dự án thêm bạn vào.",
+			"hiddenTitle": "Bạn không mở được dự án phễu bán hàng",
+			"list": "Danh sách",
+			"lost": {
+				"noReason": "Không có lý do",
+				"note": "Ghi chú",
+				"reason": "Lý do",
+				"title": "Vì sao thua?"
+			},
+			"markedLost": "Cơ hội đã thua",
+			"markedWon": "Cơ hội đã thắng",
+			"markLost": "Đánh dấu thua",
+			"markWon": "Đánh dấu thắng",
+			"moveFailed": "Chưa di chuyển được cơ hội. Hãy thử lại.",
+			"moveTo": "Chuyển đến",
+			"new": "Cơ hội mới",
+			"noMatchDescription": "Hãy thử từ khác hoặc xóa bộ lọc.",
+			"noMatchTitle": "Không có cơ hội nào khớp",
+			"openProject": "Mở dự án",
+			"outcome": {
+				"all": "Tất cả",
+				"label": "Kết quả",
+				"lost": "Thua",
+				"open": "Đang mở",
+				"won": "Thắng"
+			},
+			"reopen": "Mở lại",
+			"reopened": "Cơ hội đã được mở lại",
+			"requests": {
+				"contactHint": "{{email}} trở thành người liên hệ.",
+				"copyForm": "Sao chép liên kết biểu mẫu yêu cầu",
+				"customerName": "Tên khách hàng",
+				"dialogTitle": "Tiếp nhận yêu cầu",
+				"formCopied": "Đã sao chép liên kết",
+				"formNotCopied": "Không thể sao chép liên kết.",
+				"known": "Khách hàng đã biết",
+				"knownCustomer": "Khách hàng hiện có",
+				"more_other": "Hiển thị thêm {{count}}",
+				"new": "Khách hàng mới",
+				"newCustomer": "Khách hàng mới",
+				"startQuote": "Bắt đầu một báo giá nháp",
+				"take": "Tiếp nhận",
+				"taken": "Yêu cầu đã trở thành một cơ hội",
+				"takeNamed": "Tiếp nhận {{name}}",
+				"title": "Yêu cầu mới"
+			},
+			"said": {
+				"cancelled": "{{name}} không được di chuyển.",
+				"dropped": "{{name}} đã chuyển đến {{stage}}.",
+				"help": "Nhấn phím cách hoặc Enter để nhấc một cơ hội. Dùng các phím mũi tên để di chuyển, phím cách hoặc Enter để thả, và Esc để hủy.",
+				"over": "{{name}} đang ở trên {{stage}}.",
+				"picked": "Đã nhấc {{name}}."
+			},
+			"search": "Tìm cơ hội",
+			"setUp": {
+				"ask": "Cơ hội là các công việc trong một dự án. Hãy nhờ quản trị viên thiết lập phễu bán hàng.",
+				"choose": "Chọn dự án",
+				"create": "Tạo dự án phễu bán hàng",
+				"description": "Cơ hội là các công việc trong một dự án. Hãy tạo dự án với các giai đoạn thường dùng, hoặc chọn một dự án bạn đã có.",
+				"done": "{{name}} đã sẵn sàng",
+				"title": "Thiết lập phễu bán hàng"
+			},
+			"stage": "Giai đoạn",
+			"task": {
+				"label": "Cơ hội",
+				"notYet": "Trở thành cơ hội khi được tiếp nhận"
+			},
+			"total": "Tổng",
+			"value": "Giá trị",
+			"view": "Chế độ xem",
+			"webhookFamily": {
+				"description": "Một cơ hội đã thắng, thua hoặc được mở lại. Không bao giờ kèm giá trị.",
+				"label": "Cơ hội"
+			}
+		},
+		"prices": {
+			"addItem": "Thêm mặt hàng",
+			"addItemHint": "Chọn mặt hàng, rồi nhập giá.",
+			"always": "Luôn luôn",
+			"audit": {
+				"category": "Giá",
+				"changed": "Đã thay đổi bảng giá"
+			},
+			"back": "Giá",
+			"breaks": {
+				"add": "Thêm mức giá",
+				"allRemoved": "Không có giá nào. Lưu lúc này sẽ gỡ mặt hàng khỏi bảng giá.",
+				"description": "Giá của một {{unit}}, áp dụng từ mức số lượng đó trở lên. Số lượng lớn hơn có thể có giá thấp hơn.",
+				"from": "Từ số lượng",
+				"fromOf": "Từ số lượng, mức giá {{line}}",
+				"incomplete": "Mỗi mức giá cần có số lượng.",
+				"price": "Giá",
+				"priceOf": "Mức giá {{line}}",
+				"remove": "Gỡ mức giá {{line}}",
+				"title": "Giá cho {{item}}"
+			},
+			"customers_other": "{{count}} khách hàng",
+			"delete": "Xóa",
+			"deleteHint": "Các mức giá của bảng giá sẽ bị xóa. Báo giá và đơn hàng vẫn giữ giá đã có.",
+			"deleteUsedHint_other": "{{count}} khách hàng đang dùng bảng giá này và sẽ nhận giá chuẩn thay thế. Báo giá và đơn hàng vẫn giữ giá đã có.",
+			"emptyDescription": "Đặt giá bán của mặt hàng trên trang mặt hàng, hoặc tạo bảng giá cho một nhóm khách hàng.",
+			"emptyList": "Bảng giá này chưa có mặt hàng nào. Mặt hàng không có giá ở đây sẽ dùng giá chuẩn.",
+			"emptyTitle": "Chưa có bảng giá nào",
+			"ended": "Đã kết thúc",
+			"everyoneElse": "Mọi khách hàng không có bảng giá riêng",
+			"form": {
+				"copy": "Sao chép giá từ",
+				"copyNothing": "Bắt đầu trống",
+				"create": "Tạo bảng giá",
+				"editTitle": "Chỉnh sửa bảng giá",
+				"hint": "Gán cho khách hàng trên trang của họ, hoặc cho mọi khách hàng thuộc một loại. Ngày bắt đầu và kết thúc giới hạn thời gian áp dụng.",
+				"name": "Tên",
+				"nameExample": "Nhà phân phối 2027",
+				"newTitle": "Bảng giá mới",
+				"standardHint": "Bảng giá chuẩn chứa giá bán riêng của các mặt hàng. Bảng giá này luôn được dùng cho mọi khách hàng không có bảng giá riêng.",
+				"type": "Loại khách hàng",
+				"typeHint": "Khách hàng thuộc loại này dùng bảng giá này, trừ khi họ có bảng giá riêng.",
+				"validFrom": "Có hiệu lực từ",
+				"validTo": "Có hiệu lực đến"
+			},
+			"forType": "Cho {{type}}",
+			"from": "từ {{quantity}}:",
+			"hidden": "Ẩn",
+			"hiddenHint": "Vai trò của bạn không được xem giá bán.",
+			"history": {
+				"removed": "đã gỡ {{item}} khỏi bảng giá",
+				"set": "đã thay đổi giá của {{item}}"
+			},
+			"inUse": "Bật",
+			"item": {
+				"change": "Thay đổi",
+				"dialogHint": "Giá của một {{unit}}, áp dụng từ mức số lượng đó trở lên. Khách hàng không có bảng giá riêng sẽ trả giá này.",
+				"dialogTitle": "Giá bán của {{item}}",
+				"loading": "Đang tải giá bán",
+				"none": "Chưa có giá bán.",
+				"salePrice": "Giá bán",
+				"set": "Đặt giá",
+				"title": "Bán hàng"
+			},
+			"itemOff": "Đã tắt",
+			"items_other": "{{count}} mặt hàng",
+			"later": "Chưa bắt đầu",
+			"missingDescription": "Bảng giá đã bị xóa hoặc liên kết bị sai.",
+			"missingTitle": "Không tìm thấy bảng giá",
+			"moreCustomers_other": "và {{count}} khách hàng khác",
+			"new": "Bảng giá mới",
+			"no": "Không",
+			"noAccessTitle": "Bạn không được xem giá bán",
+			"noMatch": "Không có mặt hàng nào khớp.",
+			"off": "Tắt",
+			"remove": "Gỡ khỏi bảng giá",
+			"removeHint": "Khách hàng dùng bảng giá này sẽ lại nhận giá chuẩn của mặt hàng.",
+			"removeTitle": "Gỡ {{item}} khỏi bảng giá?",
+			"search": "Tìm mặt hàng",
+			"standard": "Chuẩn",
+			"turnOff": "Tắt",
+			"turnOn": "Bật",
+			"typeCustomers": "Khách hàng loại {{type}} không có bảng giá riêng",
+			"validBetween": "{{from}} đến {{to}}",
+			"validFrom": "Từ {{from}}",
+			"validity": "Hiệu lực",
+			"validTo": "Đến {{to}}",
+			"yes": "Có"
+		},
+		"quotes": {
+			"accept": {
+				"charges": "Luôn bao gồm: {{names}}",
+				"description": "Chọn những gì khách hàng nhận. Lựa chọn này được tính là câu trả lời của họ.",
+				"lines": "Dòng được chấp nhận",
+				"name": "Ai đã đồng ý?",
+				"note": "Ghi chú",
+				"quantityOf": "Số lượng của {{name}}",
+				"submit": "Lưu câu trả lời",
+				"title": "Khách hàng đã đồng ý"
+			},
+			"actions": {
+				"accept": "Ghi nhận đồng ý",
+				"cancel": "Hủy báo giá",
+				"convert": "Tạo đơn hàng",
+				"copy": "Sao chép thành báo giá mới",
+				"delete": "Xóa bản nháp",
+				"edit": "Chỉnh sửa chi tiết",
+				"email": "Gửi email lại",
+				"links": "Liên kết cho khách hàng",
+				"lose": "Đánh dấu thua",
+				"pdf": "Tải PDF",
+				"revise": "Phiên bản mới",
+				"send": "Gửi"
+			},
+			"audit": {
+				"answered": "Báo giá đã được trả lời",
+				"category": "Báo giá bán hàng",
+				"sent": "Đã gửi báo giá"
+			},
+			"back": "Quay lại danh sách báo giá",
+			"banner": {
+				"accepted": "Đã chấp nhận ngày {{date}}",
+				"acceptedBy": "{{name}} đã chấp nhận, {{date}}",
+				"cancelled": "Báo giá này đã bị hủy",
+				"cancelledHint": "Hãy sao chép để bắt đầu lại.",
+				"customerPo": "Số đơn hàng của khách hàng: {{number}}",
+				"declinedBy": "{{name}} đã từ chối, {{date}}",
+				"expired": "Báo giá này đã hết hạn ngày {{date}}",
+				"expiredHint": "Hãy tạo phiên bản mới để chào giá lại.",
+				"lost": "Thua ngày {{date}}",
+				"online": "Đã trả lời trên trang báo giá",
+				"openBefore": "Mở phiên bản trước",
+				"openLatest": "Mở {{quote}}",
+				"order": "Mở đơn hàng {{number}}",
+				"ordered": "Đã tạo một đơn hàng từ báo giá này.",
+				"partly": "Khách hàng đã nhận một phần. Các dòng được đánh dấu là không chấp nhận sẽ không có trong đơn hàng.",
+				"recordedBy": "{{name}} đã ghi nhận",
+				"replaced": "Một phiên bản mới hơn đã thay thế phiên bản này",
+				"revision": "Khách hàng vẫn đang có phiên bản trước. Hãy gửi bản nháp này để thay thế.",
+				"revisionTitle": "Bạn đang thay đổi một báo giá"
+			},
+			"cancel": {
+				"description": "Các liên kết của báo giá ngừng hoạt động và không ai có thể chấp nhận nữa. Không thể hoàn tác.",
+				"title": "Hủy {{quote}}?"
+			},
+			"compare": {
+				"added": "Đã thêm",
+				"becomes": "thành",
+				"between": "Từ {{before}} đến {{after}}",
+				"changed": "Đã thay đổi",
+				"description": "Hai phiên bản đặt cạnh nhau.",
+				"empty": "Trống",
+				"no": "Không",
+				"notOffered": "Không chào giá",
+				"removed": "Đã gỡ",
+				"same": "Không có gì khác với những gì khách hàng thấy.",
+				"sameLines_other": "{{count}} dòng khác giữ nguyên.",
+				"title": "Những gì đã thay đổi",
+				"yes": "Có"
+			},
+			"copy": {
+				"description": "Bạn nhận được một bản nháp mới cho cùng khách hàng, với số riêng. Giá niêm yết được tra cứu lại.",
+				"title": "Sao chép {{quote}}?"
+			},
+			"create": {
+				"description": "Người liên hệ, địa chỉ, tiền tệ và thuế của khách hàng được lấy theo. Bạn thêm dòng ở bước tiếp theo.",
+				"expiresHint": "Để trống để dùng thời hạn thường dùng của không gian làm việc.",
+				"submit": "Tạo báo giá",
+				"title": "Báo giá mới"
+			},
+			"createdBy": "{{name}} đã tạo, {{date}}",
+			"delete": {
+				"description": "Bản nháp này sẽ bị xóa cùng các dòng của nó. Không thể hoàn tác.",
+				"revisionDescription": "Bản nháp này sẽ bị xóa và phiên bản trước sẽ có hiệu lực trở lại. Các liên kết của phiên bản đó vẫn tắt: hãy chia sẻ lại."
+			},
+			"details": "Chi tiết",
+			"done": "Xong",
+			"email": {
+				"body": "Vui lòng xem báo giá {{number}} của chúng tôi đính kèm. Hãy trả lời email này nếu bạn có câu hỏi.",
+				"footer": "Gửi bởi {{company}}",
+				"greeting": "Xin chào {{name}},",
+				"greetingNoName": "Xin chào,",
+				"linkNote": "Liên kết này là riêng tư. Bất kỳ ai có liên kết đều mở được báo giá.",
+				"open": "Mở báo giá",
+				"subject": "Báo giá {{number}} từ {{company}}"
+			},
+			"ended": "Hết hạn ngày {{date}}",
+			"fields": {
+				"billTo": "Địa chỉ hóa đơn",
+				"contact": "Người liên hệ",
+				"currency": "Tiền tệ",
+				"customer": "Khách hàng",
+				"customerNotes": "Ghi chú cho khách hàng",
+				"customerPo": "Số đơn hàng của khách hàng",
+				"expiresOn": "Có hiệu lực đến",
+				"internalNotes": "Ghi chú nội bộ",
+				"opportunity": "Cơ hội",
+				"order": "Đơn hàng",
+				"owner": "Người phụ trách",
+				"reference": "Mã tham chiếu của khách hàng",
+				"request": "Yêu cầu",
+				"sent": "Đã gửi",
+				"shipTo": "Địa chỉ giao hàng",
+				"status": "Trạng thái",
+				"taxPercent": "Thuế",
+				"terms": "Điều khoản"
+			},
+			"form": {
+				"currencyHint": "Đổi sang tiền tệ khác sẽ tra cứu lại giá niêm yết.",
+				"customerNotesHint": "Được in trên báo giá.",
+				"expiresHint_other": "Để trống: {{count}} ngày sau khi gửi.",
+				"internalNotesHint": "Không bao giờ được in hay chia sẻ.",
+				"noOwner": "Không ai",
+				"save": "Lưu",
+				"sentNote": "Khách hàng đã nhận báo giá này nên chỉ những mục này có thể thay đổi. Với mọi thay đổi khác, hãy tạo phiên bản mới.",
+				"tax": "Thuế tính theo phần trăm",
+				"taxHint": "Được tính trên tổng.",
+				"termsHint": "Được in ở cuối báo giá.",
+				"title": "Chỉnh sửa {{quote}}"
+			},
+			"from": "từ",
+			"history": {
+				"accepted": "đã ghi nhận khách hàng đồng ý",
+				"acceptedBy": "{{name}} đã chấp nhận báo giá",
+				"cancelled": "đã hủy báo giá",
+				"changed": "Đã thay đổi",
+				"converted": "đã tạo đơn hàng {{order}}",
+				"declinedBy": "{{name}} đã từ chối báo giá",
+				"emailed": "đã gửi lại báo giá qua email đến {{to}}",
+				"expired": "Báo giá đã hết hạn mà không có câu trả lời",
+				"lineAdded": "đã thêm dòng {{line}}",
+				"lineRemoved": "đã gỡ dòng {{line}}",
+				"linesAdded_other": "đã thêm {{count}} dòng",
+				"lineUpdated": "đã thay đổi dòng {{line}}",
+				"linkCreated": "đã tạo một liên kết cho khách hàng",
+				"linkRevoked": "đã tắt một liên kết cho khách hàng",
+				"lost": "đã đánh dấu báo giá là thua",
+				"replaced": "đã thay thế bằng {{quote}}",
+				"repriced_other": "đã cập nhật {{count}} mức giá",
+				"restored": "đã xóa bản nháp mới hơn, nên phiên bản này có hiệu lực trở lại",
+				"revised": "đã bắt đầu phiên bản này từ {{quote}}",
+				"sendFailed": "Email chưa được gửi đi",
+				"sent": "đã gửi báo giá",
+				"sentTo": "đã gửi báo giá đến {{to}}"
+			},
+			"lineForm": {
+				"add": "Thêm dòng",
+				"addQuantity": "Thêm mức số lượng",
+				"charge": "Phí một lần",
+				"chargeExample": "Ví dụ phí khuôn hoặc phí vận chuyển",
+				"chargeHint": "Luôn được tính phí, dù khách hàng chọn gì.",
+				"description": "Mô tả",
+				"discount": "Chiết khấu %",
+				"editTitle": "Chỉnh sửa dòng",
+				"internalNote": "Ghi chú nội bộ",
+				"internalNoteHint": "Không bao giờ được in hay chia sẻ.",
+				"item": "Mặt hàng",
+				"kind": "Đây là gì?",
+				"leadTime": "Số ngày",
+				"newTitle": "Thêm một dòng",
+				"noQuote": "Chúng tôi không chào giá dòng này",
+				"note": "Ghi chú cho khách hàng",
+				"noteHint": "Được in dưới dòng.",
+				"noUnit": "Không có đơn vị",
+				"other": "Hàng hóa hoặc công việc khác",
+				"partNumber": "Mã hàng của khách hàng",
+				"priceHint": "Để trống giá để dùng bảng giá của khách hàng.",
+				"quantities": "Số lượng và giá",
+				"reason": "Vì sao không?",
+				"reasonHint": "Khách hàng không thấy nội dung này.",
+				"removeQuantity": "Gỡ mức số lượng {{quantity}}",
+				"save": "Lưu dòng",
+				"twice": "Mỗi mức số lượng chỉ được có một lần.",
+				"unit": "Đơn vị",
+				"unitCost": "Chi phí của chúng tôi cho một đơn vị",
+				"unitCostHint": "Chỉ dùng để tính biên lợi nhuận. Không bao giờ hiển thị cho khách hàng.",
+				"unitCostItemHint": "Để trống: dùng chi phí của mặt hàng. Không bao giờ hiển thị cho khách hàng."
+			},
+			"lines": {
+				"actionsFor": "Thao tác cho {{name}}",
+				"add": "Thêm dòng",
+				"amount": "Thành tiền",
+				"charge": "Phí một lần",
+				"days_other": "{{count}} ngày",
+				"discount": "−{{percent}}%",
+				"down": "Chuyển xuống",
+				"edit": "Chỉnh sửa dòng",
+				"empty": "Chưa có dòng nào.",
+				"emptyEditable": "Chưa có dòng nào. Hãy thêm những gì bạn muốn chào giá.",
+				"internalNote": "Nội bộ: {{note}}",
+				"item": "Mặt hàng",
+				"leadTime": "Thời gian giao hàng",
+				"margin": "Biên lợi nhuận {{percent}}%",
+				"noQuote": "Không chào giá",
+				"notTaken": "Không được chấp nhận",
+				"part": "Mã hàng của khách hàng {{number}}",
+				"quantity": "Số lượng",
+				"remove": "Gỡ",
+				"removeTitle": "Gỡ dòng này?",
+				"reprice": "Cập nhật giá",
+				"repriceHint": "Tra cứu lại bảng giá. Giá bạn đã nhập tay được giữ nguyên.",
+				"taken": "Đã chấp nhận",
+				"title": "Dòng",
+				"unitPrice": "Đơn giá",
+				"unpriced": "Chưa có giá",
+				"up": "Chuyển lên"
+			},
+			"links": {
+				"description": "Bất kỳ ai có liên kết đều đọc được báo giá này và có thể chấp nhận hoặc từ chối mà không cần đăng nhập. Họ không thấy chi phí hay ghi chú nội bộ nào của bạn.",
+				"descriptionNoAnswers": "Bất kỳ ai có liên kết đều đọc được báo giá này mà không cần đăng nhập. Họ không thấy chi phí hay ghi chú nội bộ nào của bạn.",
+				"title": "Liên kết cho khách hàng"
+			},
+			"list": {
+				"anyCustomer": "Mọi khách hàng",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"emptyDescription": "Bắt đầu một báo giá, thêm dòng với một hoặc nhiều mức số lượng, rồi gửi cho khách hàng.",
+				"emptyTitle": "Chưa có báo giá nào",
+				"lines_other": "{{count}} dòng",
+				"noMatchDescription": "Hãy thay đổi từ khóa tìm kiếm hoặc bộ lọc.",
+				"noMatchTitle": "Không có báo giá nào khớp",
+				"open": "Đang mở",
+				"order": "Đơn hàng {{number}}",
+				"search": "Tìm báo giá",
+				"sort": "Sắp xếp theo",
+				"sortCustomer": "Tên khách hàng",
+				"sortExpires": "Sắp hết hạn trước",
+				"sortNewest": "Mới nhất trước",
+				"sortNumber": "Số báo giá",
+				"won": "Thắng",
+				"export": "Xuất CSV"
+			},
+			"lose": {
+				"description": "Các liên kết của báo giá ngừng nhận câu trả lời. Bạn vẫn có thể tạo phiên bản mới.",
+				"noReasons": "Hãy thêm lý do trong Bán hàng, mục Cài đặt.",
+				"note": "Ghi chú",
+				"reason": "Vì sao thua?",
+				"submit": "Đánh dấu thua",
+				"title": "Đánh dấu báo giá này là thua"
+			},
+			"new": "Báo giá mới",
+			"noReason": "Không có lý do",
+			"notFoundDescription": "Báo giá đã bị xóa, hoặc bạn không mở được.",
+			"notFoundTitle": "Không tìm thấy báo giá này",
+			"notice": {
+				"accepted": "{{name}} đã chấp nhận {{quote}}.",
+				"answeredTitle": "Báo giá đã được trả lời",
+				"answeredVerb": "đã trả lời một báo giá",
+				"declined": "{{name}} đã từ chối {{quote}}.",
+				"expiredContent": "{{quote}} đã hết hạn mà không có câu trả lời.",
+				"expiredTitle": "Báo giá đã hết hạn",
+				"expiredVerb": "Một báo giá đã hết hạn",
+				"open": "Mở báo giá",
+				"partlyAccepted": "{{name}} đã chấp nhận một phần {{quote}}."
+			},
+			"numberRevision": "{{number}} R{{revision}}",
+			"pdf": {
+				"chooseQuantity": "Một số dòng có nhiều mức số lượng. Hãy chọn một mức cho mỗi dòng.",
+				"contact": "Người liên hệ của bạn",
+				"date": "Ngày",
+				"draftNote": "Bản nháp. Đây chưa phải là báo giá chính thức.",
+				"from": "Từ",
+				"leadTime_other": "{{count}} ngày",
+				"taxId": "Mã số thuế của chúng tôi",
+				"taxOnTop": "Giá chưa bao gồm thuế. Thuế {{percent}}% được cộng thêm.",
+				"title": "Báo giá"
+			},
+			"percent": "{{percent}}%",
+			"problems": {
+				"emailOff": "Máy chủ này không gửi được email.",
+				"free": "{{line}} có giá bằng 0.",
+				"itemInactive": "{{line}} không còn được sử dụng. Hãy gỡ dòng hoặc bật lại mặt hàng.",
+				"noLines": "Hãy thêm một dòng có giá trước.",
+				"pastDate": "Ngày cuối của báo giá đã qua. Hãy chọn một ngày sau đó.",
+				"unpriced": "{{line}} chưa có giá."
+			},
+			"revise": {
+				"description": "Bạn nhận được một bản nháp cùng số để sửa và gửi. Báo giá hiện tại chuyển sang trạng thái đã thay thế, và các liên kết của nó ngừng hoạt động ngay.",
+				"title": "Tạo phiên bản mới của {{quote}}?"
+			},
+			"revisions": {
+				"compare": "So sánh",
+				"compareWith": "So sánh với {{quote}}",
+				"created": "Tạo ngày {{date}}",
+				"here": "Phiên bản này",
+				"sent": "Gửi ngày {{date}}"
+			},
+			"rules": {
+				"accepted": "một báo giá được chấp nhận",
+				"expired": "một báo giá hết hạn mà không có câu trả lời",
+				"lost": "một báo giá bị thua hoặc bị từ chối",
+				"sent": "một báo giá được gửi"
+			},
+			"send": {
+				"againDescription": "Cùng báo giá đó được gửi lại kèm PDF. Câu trả lời sẽ được gửi về cho bạn.",
+				"againTitle": "Gửi lại email {{quote}}",
+				"descriptionDays_other": "Từ giờ báo giá được chốt và có hiệu lực trong {{count}} ngày.",
+				"descriptionUntil": "Từ giờ báo giá được chốt và có hiệu lực đến {{date}}.",
+				"includeLink": "Thêm một liên kết riêng để khách hàng đọc và trả lời báo giá",
+				"includeLinkNoAnswers": "Thêm một liên kết riêng để khách hàng đọc báo giá",
+				"language": "Ngôn ngữ",
+				"linkDescription": "Hãy chuyển liên kết này cho khách hàng. Bất kỳ ai có liên kết đều mở được báo giá.",
+				"linkHint": "Bạn nhận được một liên kết để sao chép. Khách hàng đọc báo giá ở đó và chấp nhận hoặc từ chối mà không cần đăng nhập.",
+				"linkHintNoAnswers": "Bạn nhận được một liên kết để sao chép. Khách hàng đọc báo giá ở đó mà không cần đăng nhập.",
+				"linkLabel": "Liên kết cho khách hàng",
+				"linkOnce": "Hãy sao chép ngay: liên kết chỉ hiển thị một lần. Liên kết có hiệu lực đến {{date}}.",
+				"linkTitle": "Báo giá đã được gửi",
+				"markHint": "Báo giá được đánh dấu là đã gửi. Hãy tải PDF và gửi theo cách bạn muốn.",
+				"message": "Lời nhắn",
+				"offDescription": "Hãy tự chuyển liên kết, hoặc nhờ quản trị viên thiết lập email.",
+				"offTitle": "Máy chủ này không gửi được email",
+				"pdfHint": "Báo giá được đính kèm dưới dạng PDF.",
+				"subject": "Tiêu đề",
+				"submit": "Gửi",
+				"submitLink": "Gửi và lấy liên kết",
+				"submitMark": "Đánh dấu đã gửi",
+				"title": "Gửi {{quote}}",
+				"to": "Đến",
+				"toHint": "Nhiều địa chỉ: đặt dấu phẩy giữa các địa chỉ.",
+				"way": "Gửi đi bằng cách nào?",
+				"wayEmail": "Qua email kèm PDF",
+				"wayLink": "Bằng liên kết riêng do tôi chuyển",
+				"wayMark": "Tôi tự gửi"
+			},
+			"someone": "Ai đó",
+			"toast": {
+				"accepted": "Đã lưu câu trả lời",
+				"cancelled": "Đã hủy báo giá",
+				"converted": "Đã tạo đơn hàng {{number}}",
+				"created": "Đã tạo báo giá {{number}}",
+				"deleted": "Đã xóa {{quote}}",
+				"emailed": "Đã gửi báo giá đến {{to}}",
+				"failed": "Thao tác không thành công. Hãy thử lại.",
+				"lineAdded": "Đã thêm dòng",
+				"lineRemoved": "Đã gỡ dòng",
+				"lineSaved": "Đã lưu dòng",
+				"lost": "Đã đánh dấu báo giá là thua",
+				"movedOn": "Trong lúc đó đã có người thay đổi báo giá này. Bạn đang xem báo giá ở trạng thái hiện tại.",
+				"notEmailed": "Báo giá đã được đánh dấu là đã gửi nhưng email chưa được gửi đi. Hãy gửi email lại.",
+				"pdf": "Đang tạo PDF…",
+				"pricesSame": "Mọi mức giá đều đã cập nhật",
+				"repriced_other": "Đã cập nhật {{count}} mức giá",
+				"revised": "Đã tạo phiên bản mới",
+				"saved": "Đã lưu báo giá",
+				"sent": "Báo giá {{number}} đã được đánh dấu là đã gửi",
+				"exportCut": "Tệp chỉ chứa phần đầu. Hãy thu hẹp bộ lọc để lấy phần còn lại.",
+				"exportFailed": "Xuất dữ liệu không thành công. Hãy thử lại."
+			},
+			"totals": {
+				"cost": "Chi phí",
+				"from": "Tổng từ",
+				"fromHint": "Một số dòng có nhiều mức số lượng. Tổng này tính mức nhỏ nhất của mỗi dòng.",
+				"internal": "Chỉ những người được xem chi phí mới thấy phần này.",
+				"margin": "Biên lợi nhuận",
+				"subtotal": "Tạm tính",
+				"tax": "Thuế ({{percent}}%)",
+				"total": "Tổng"
+			},
+			"validDays_other": "{{count}} ngày sau khi gửi",
+			"validUntil": "Có hiệu lực đến {{date}}",
+			"views": {
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"quote": "Báo giá",
+				"revisions": "Phiên bản"
+			},
+			"webhookFamily": {
+				"description": "Một báo giá được gửi, được trả lời hoặc hết hạn. Không bao giờ kèm giá.",
+				"label": "Báo giá bán hàng"
+			}
+		},
+		"rules": {
+			"activeOf": "{{name}} đang bật",
+			"add": "Thêm quy tắc",
+			"block": "Chặn",
+			"conditions": {
+				"maxDiscount": "Chiết khấu tối đa",
+				"maxQuantity": "Số lượng tối đa",
+				"minQuantity": "Số lượng tối thiểu",
+				"minUnitPrice": "Đơn giá thấp nhất",
+				"notSold": "Không bán",
+				"quantityMultiple": "Bán theo bội số của"
+			},
+			"empty": "Chưa có quy tắc nào. Một quy tắc kiểm tra mọi dòng báo giá và đơn hàng, chẳng hạn số lượng tối thiểu.",
+			"everyItem": "Mọi mặt hàng",
+			"everyone": "mọi khách hàng",
+			"form": {
+				"blockHint": "Không cho lưu dòng",
+				"category": "Nhóm",
+				"condition": "Kiểm tra",
+				"customers": "Khách hàng",
+				"editTitle": "Chỉnh sửa quy tắc",
+				"hint": "Được kiểm tra trên mọi dòng báo giá và đơn hàng mà quy tắc áp dụng.",
+				"items": "Mặt hàng",
+				"message": "Thông báo",
+				"messageHint": "Hiển thị thay cho câu thông báo chuẩn. Để trống để dùng câu chuẩn.",
+				"name": "Tên",
+				"nameExample": "Cáp bán theo đoạn 10 m",
+				"oneCustomer": "Một khách hàng",
+				"oneItem": "Một mặt hàng",
+				"percent": "Phần trăm",
+				"price": "Giá",
+				"priceHint": "Sau chiết khấu, theo tiền tệ của chứng từ.",
+				"quantity": "Số lượng",
+				"severity": "Khi không đạt",
+				"type": "Loại khách hàng",
+				"warnHint": "Cảnh báo và cho phép tiếp tục",
+				"where": "Khách hàng không bao giờ thấy quy tắc hay thông báo của quy tắc."
+			},
+			"inCategory": "mặt hàng trong {{category}}",
+			"ofType": "khách hàng loại {{type}}",
+			"problems": {
+				"maxDiscount": "{{item}}: chiết khấu vượt quá {{limit}}%.",
+				"maxQuantity": "{{item}}: số lượng tối đa là {{limit}}.",
+				"minQuantity": "{{item}}: số lượng tối thiểu là {{limit}}.",
+				"minUnitPrice": "{{item}}: giá thấp hơn mức thấp nhất được phép.",
+				"notSold": "{{item}} không được bán cho khách hàng này.",
+				"quantityMultiple": "{{item}} được bán theo bội số của {{limit}}.",
+				"thisLine": "Dòng này"
+			},
+			"removeHint": "Các dòng đã lưu được giữ nguyên.",
+			"summary": "{{limit}} · {{what}} · {{who}}",
+			"warn": "Cảnh báo",
+			"everyoneOption": "Mọi khách hàng"
+		},
+		"settings": {
+			"audit": {
+				"category": "Bán hàng",
+				"changed": "Đã thay đổi cài đặt Bán hàng"
+			},
+			"customerFields": {
+				"description": "Các trường riêng của bạn trên mọi khách hàng.",
+				"title": "Trường khách hàng"
+			},
+			"days": "ngày",
+			"daysRange": "Nhập số ngày nguyên từ {{min}} đến 365.",
+			"hiddenProject": "Một dự án bạn không mở được",
+			"invoices": {
+				"description": "Khi nào hóa đơn đến hạn, và được xuất hóa đơn vượt số lượng đặt bao nhiêu.",
+				"paymentDays": "Số ngày thanh toán",
+				"paymentDaysHint": "Trừ khi khách hàng có thiết lập riêng.",
+				"silent": "Không báo gì",
+				"terms": "Điều khoản hóa đơn",
+				"tolerance": "Xuất hóa đơn vượt số lượng đặt",
+				"toleranceHint": "0 nghĩa là không bao giờ vượt số lượng đặt.",
+				"toleranceRange": "Nhập phần trăm từ 0 đến 100.",
+				"warn": "Cảnh báo",
+				"within": "Trong giới hạn",
+				"withinHint": "Điều gì xảy ra khi hóa đơn vượt đơn hàng nhưng vẫn trong giới hạn."
+			},
+			"noProject": "Không có dự án",
+			"orders": {
+				"approvalProject": "Dự án cho phê duyệt",
+				"approvalProjectHint": "Công việc phê duyệt của đơn hàng được đặt ở đây.",
+				"customerPo": "Số đơn hàng của khách hàng",
+				"customerPoHint": "Không thể xác nhận đơn hàng nếu thiếu số đơn hàng riêng của khách hàng.",
+				"description": "Đơn hàng cần gì trước khi được xác nhận, và công việc của đơn hàng được đặt ở đâu.",
+				"linkDays": "Liên kết cho khách hàng có hiệu lực trong",
+				"linkDaysHint": "Thời gian các liên kết bạn gửi cho khách hàng còn hoạt động: trạng thái đơn hàng, báo giá và giá trị mặc định cho liên kết cổng thông tin.",
+				"promisedDate": "Ngày hẹn giao",
+				"promisedDateHint": "Không thể xác nhận đơn hàng nếu không phải dòng nào cũng có ngày hẹn giao.",
+				"terms": "Điều khoản đơn hàng",
+				"workProject": "Dự án cho công việc của đơn hàng",
+				"workProjectHint": "Công việc tạo từ dòng đơn hàng được đặt ở đây."
+			},
+			"pipeline": {
+				"description": "Mỗi công việc trong dự án này là một cơ hội. Các cột của dự án là các giai đoạn.",
+				"project": "Dự án phễu bán hàng",
+				"projectHint": "Chuyển công việc sang cột hoàn thành là thắng cơ hội; hủy công việc là thua."
+			},
+			"quotes": {
+				"description": "Báo giá có hiệu lực trong bao lâu, và khách hàng có thể làm gì với báo giá.",
+				"online": "Trả lời trực tuyến",
+				"onlineHint": "Khách hàng có thể chấp nhận hoặc từ chối báo giá trên trang báo giá.",
+				"terms": "Điều khoản báo giá",
+				"validDays": "Hiệu lực trong",
+				"validDaysHint": "Tính từ ngày gửi báo giá."
+			},
+			"reasons": {
+				"add": "Thêm lý do",
+				"inUse": "Lý do này đang được dùng. Hãy tắt thay vì xóa.",
+				"lost": "Lý do thua cơ hội",
+				"lostExample": "Giá quá cao",
+				"lostHint": "Được gợi ý khi thua một cơ hội hoặc báo giá.",
+				"nameOf": "Tên của {{name}}",
+				"newName": "Lý do mới",
+				"noQuote": "Lý do không chào giá một dòng",
+				"noQuoteExample": "Không sản xuất được",
+				"noQuoteHint": "Được gợi ý khi một dòng báo giá không có giá.",
+				"offered": "Gợi ý {{name}}",
+				"removeHint": "Chỉ có thể xóa lý do chưa ai dùng."
+			},
+			"rules": {
+				"description": "Kiểm tra mọi dòng báo giá và đơn hàng: được bán gì, bao nhiêu và với giá nào.",
+				"label": "Quy tắc",
+				"title": "Quy tắc bán hàng"
+			},
+			"saved": "Đã lưu",
+			"saveError": "Chưa lưu được. Hãy thử lại.",
+			"termsHint": "Được in ở cuối mọi chứng từ loại này."
+		},
+		"tabs": {
+			"customers": "Khách hàng",
+			"dashboard": "Bảng điều khiển",
+			"invoices": "Hóa đơn",
+			"orders": "Đơn hàng",
+			"pipeline": "Phễu bán hàng",
+			"prices": "Giá",
+			"quotes": "Báo giá",
+			"settings": "Cài đặt"
+		},
+		"title": "Bán hàng"
+	},
+	"scheduling": {
+		"board": {
+			"actions": "Thao tác cho {{number}}",
+			"clearDue": "Bỏ ngày đến hạn",
+			"cleared": "{{number}} hiện không còn ngày đến hạn.",
+			"closed": "Nghỉ",
+			"date": "Ngày đến hạn",
+			"deadline": "Hạn chót",
+			"dialogDescription": "Kế hoạch được lập để hướng tới ngày này.",
+			"dialogNoDeadline": "Lệnh này không có hạn chót nên kế hoạch bỏ qua ngày đến hạn. Hãy cho biết ngày này chắc chắn đến mức nào.",
+			"dialogTitle": "Ngày đến hạn của {{number}}",
+			"drag": "Chuyển {{number}} sang ngày khác",
+			"earlier": "Trước {{date}}",
+			"empty": {
+				"description": "Các lệnh sản xuất đang mở hiển thị ở đây vào ngày đến hạn. Kéo một lệnh sang ngày khác để thay đổi.",
+				"title": "Không có lệnh sản xuất nào đang mở"
+			},
+			"emptyColumn": "Không có gì đến hạn",
+			"label": "Lệnh theo ngày đến hạn",
+			"later": "Sau {{date}}",
+			"moved": "{{number}} hiện đến hạn ngày {{date}}.",
+			"noDate": "Không có ngày đến hạn",
+			"noMatch": {
+				"description": "Không có lệnh sản xuất đang mở nào khớp với bộ lọc.",
+				"title": "Không có gì khớp"
+			},
+			"onTimeline": "Hiển thị trên dòng thời gian",
+			"said": {
+				"cancelled": "{{number}} đã trở về chỗ cũ.",
+				"dropped": "{{number}} đã được thả vào {{column}}.",
+				"help": "Nhấn phím cách để nhấc một lệnh, các phím mũi tên để chọn ngày, và nhấn phím cách lần nữa để thả. Esc để đặt lại chỗ cũ.",
+				"nowhere": "{{number}} không nằm trên ngày nào.",
+				"over": "{{number}} đang ở trên {{column}}.",
+				"picked": "Đã nhấc {{number}}."
+			},
+			"save": "Lưu",
+			"search": "Tìm lệnh",
+			"setDue": "Đổi ngày đến hạn",
+			"today": "Hôm nay"
+		},
+		"capacity": {
+			"booked": "Giờ đã xếp",
+			"cell": "{{workCenter}}, tuần {{week}}: đã xếp {{booked}} giờ trên {{open}} giờ khả dụng",
+			"cellStaffed": "{{hours}} giờ nhân sự dự kiến",
+			"chart": "Biểu đồ",
+			"closed": "Nghỉ",
+			"free": "Còn trống",
+			"hours": "{{hours}} giờ",
+			"noMatch": {
+				"description": "Không có trung tâm sản xuất nào có tên đó.",
+				"title": "Không có gì khớp"
+			},
+			"open": "Giờ khả dụng",
+			"openTimeline": "Hiển thị tuần này trên dòng thời gian",
+			"over": "Vượt công suất",
+			"percent": "{{value}}%",
+			"search": "Tìm trung tâm sản xuất",
+			"share": "Đã xếp",
+			"staffed": "Nhân sự dự kiến",
+			"staffingRequired": "Công việc chỉ được lên kế hoạch ở nơi có người được xếp trong thẻ Bố trí nhân sự.",
+			"table": "Bảng",
+			"title": "Giờ đã xếp so với giờ khả dụng, theo tuần",
+			"view": "Chế độ xem",
+			"week": "Tuần",
+			"workCenter": "Trung tâm sản xuất"
+		},
+		"floor": {
+			"all": "Hiển thị mọi trung tâm sản xuất",
+			"mine": "Chỉ hiển thị trung tâm này",
+			"more_other": "Còn {{count}} việc sau những việc này",
+			"next": "Tiếp theo",
+			"noPlan": "Chưa có kế hoạch. Công việc hiển thị theo thứ tự hàng chờ.",
+			"nothing": "Không có gì được lên kế hoạch ở đây.",
+			"now": "Hiện tại",
+			"planned": "Kế hoạch lập {{ago}}",
+			"tomorrow": "Ngày mai",
+			"unplanned": "Chưa có thời gian",
+			"view": "Lịch",
+			"yours": "Hôm nay bạn làm việc ở đây"
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không xem được lịch. Hãy xin quyền truy cập từ quản trị viên không gian làm việc.",
+			"title": "Không có quyền truy cập Lập lịch"
+		},
+		"parts": {
+			"anySite": "Mọi địa điểm",
+			"clear": "Xóa bộ lọc",
+			"finish": "Hoàn thành {{date}}",
+			"finishLate": "Hoàn thành {{date}}, trễ",
+			"late": "Trễ",
+			"next": "Sau",
+			"previous": "Trước",
+			"site": "Địa điểm",
+			"today": "Hôm nay"
+		},
+		"reasons": {
+			"deadline": {
+				"asap": "Càng sớm càng tốt",
+				"hard": "Bắt buộc đúng hạn",
+				"none": "Không có hạn chót",
+				"soft": "Có thể dời"
+			},
+			"delay": {
+				"behind": "Công việc khác được làm trước tại {{workCenter}}.",
+				"behindCount_other": "{{count}} công đoạn được làm trước tại {{workCenter}}.",
+				"behindOrder": "{{workCenter}} làm {{order}} đến {{until}}.",
+				"beyondHorizon": "Không vừa trong khoảng thời gian mà lịch tính trước.",
+				"closed": "{{workCenter}} không có giờ khả dụng.",
+				"closedUntil": "{{workCenter}} nghỉ đến {{until}}.",
+				"earlierWork": "Một công đoạn trước phải xong trước.",
+				"maintenance": "{{workCenter}} đang dừng, chưa có ngày kết thúc.",
+				"maintenanceUntil": "{{workCenter}} ngừng để bảo trì đến {{until}}.",
+				"material": "Thiếu vật tư, chưa có ngày về.",
+				"materialUntil": "Vật tư về ngày {{until}}.",
+				"noOperator": "Không có ai làm được việc này được xếp tại {{workCenter}}.",
+				"noOperatorUntil": "Không có ai làm được việc này tại {{workCenter}} trước {{until}}.",
+				"noWorkCenter": "Chưa có trung tâm sản xuất.",
+				"operation": "{{operation}} phải xong trước.",
+				"operationUntil": "{{operation}} phải xong trước, vào ngày {{until}}.",
+				"otherOrder": "{{operation}} của {{order}} phải xong trước.",
+				"otherOrderUntil": "{{operation}} của {{order}} phải xong trước, vào ngày {{until}}.",
+				"pinned": "Có người đã đặt giờ bắt đầu này.",
+				"startDate": "Ngày bắt đầu của lệnh muộn hơn.",
+				"startDateUntil": "Lệnh bắt đầu ngày {{until}}.",
+				"tooLittleTime": "Không có khoảng thời gian trống nào đủ dài cho công việc này."
+			},
+			"hours": {
+				"always_on": "Hoạt động suốt ngày đêm",
+				"own_shifts": "Ca riêng của trung tâm sản xuất",
+				"site_calendar": "Lịch làm việc của địa điểm",
+				"site_shifts": "Ca của địa điểm",
+				"workspace": "Giờ làm việc của không gian làm việc"
+			},
+			"staffing": {
+				"away": "Vắng mặt ngày đó",
+				"closed_day": "Trung tâm sản xuất nghỉ ngày đó",
+				"no_skill": "Thiếu kỹ năng mà công việc này cần",
+				"other_shift": "Làm ca khác",
+				"too_many_hours": "Nhiều giờ hơn một ngày làm việc"
+			},
+			"stale": {
+				"calendar": "Giờ làm việc hoặc ngày nghỉ lễ đã thay đổi.",
+				"machine": "Một trung tâm sản xuất đã dừng hoặc hoạt động trở lại.",
+				"maintenance": "Bảo trì đã thay đổi.",
+				"material": "Vật tư đã thay đổi.",
+				"order": "Lệnh đã thay đổi.",
+				"people": "Người có mặt làm việc đã thay đổi.",
+				"progress": "Đã có báo cáo công việc.",
+				"settings": "Cài đặt lịch đã thay đổi."
+			},
+			"theWorkCenter": "trung tâm sản xuất"
+		},
+		"settings": {
+			"audit": {
+				"calendarChanged": "Đã thay đổi giờ làm việc hoặc ngày nghỉ lễ",
+				"published": "Đã gửi thứ tự công việc của kế hoạch xuống xưởng",
+				"settingsChanged": "Đã thay đổi cài đặt lập lịch"
+			},
+			"centers": {
+				"description": "Những gì áp dụng sau ca, địa điểm và không gian làm việc. Đổi ca trong Nhân sự, và “hoạt động suốt ngày đêm” tại trung tâm sản xuất.",
+				"none": "Chưa có trung tâm sản xuất nào.",
+				"title": "Giờ của các trung tâm sản xuất",
+				"week": "{{hours}} giờ mỗi tuần"
+			},
+			"failed": "Chưa lưu được. Hãy thử lại.",
+			"holidays": {
+				"add": "Thêm ngày nghỉ lễ",
+				"day": "Ngày",
+				"description": "Không có gì được lên kế hoạch vào những ngày này. Ngày nghỉ lễ áp dụng cho mọi người cũng được tính cho các công việc lặp lại.",
+				"everywhere": "Mọi nơi",
+				"hidePast": "Ẩn ngày nghỉ lễ đã qua",
+				"name": "Tên",
+				"nameHint": "Nếu không có tên, sẽ hiển thị là “Ngày nghỉ lễ”.",
+				"none": "Chưa có ngày nghỉ lễ nào",
+				"remove": "Gỡ {{name}}",
+				"rename": "Đổi tên {{name}}",
+				"renameTitle": "Đổi tên ngày nghỉ lễ",
+				"save": "Lưu",
+				"showPast_other": "Hiển thị {{count}} ngày nghỉ lễ đã qua",
+				"title": "Ngày nghỉ lễ",
+				"tooMany": "Có quá nhiều ngày nghỉ lễ. Hãy gỡ những ngày cũ trước.",
+				"unnamed": "Ngày nghỉ lễ",
+				"where": "Nơi áp dụng"
+			},
+			"hours": {
+				"days": "Ngày làm việc",
+				"daysHint": "Các công việc lặp lại cũng theo những ngày này.",
+				"description": "Cho mọi thứ không có giờ riêng.",
+				"from": "Từ",
+				"nextDay": "Kết thúc vào ngày hôm sau",
+				"times": "Giờ",
+				"timesHint": "Giờ theo múi giờ {{zone}}.",
+				"title": "Giờ làm việc",
+				"until": "Đến"
+			},
+			"loading": "Đang tải giờ làm việc",
+			"notice": {
+				"lateContent_other": "Lệnh đầu tiên là {{orderNumber}}, đến hạn {{day}}.",
+				"lateTitle_other": "{{count}} lệnh sản xuất sẽ bị trễ",
+				"lateVerb": "Sẽ bị trễ",
+				"onTimeContent_other": "Kế hoạch lại hoàn thành các lệnh này đúng hạn.",
+				"onTimeTitle_other": "{{count}} lệnh sản xuất đã trở lại đúng hạn",
+				"onTimeVerb": "Trở lại đúng hạn",
+				"openPlan": "Mở lịch"
+			},
+			"plan": {
+				"auto": "Lập lại kế hoạch sau khi có thay đổi",
+				"autoHint": "Lệnh, tiến độ, giờ làm và nhân sự sẽ thay đổi kế hoạch sau giây lát. Tắt: chỉ khi có người yêu cầu.",
+				"description": "Những gì kế hoạch phải tuân theo. Mỗi thay đổi sẽ tạo một kế hoạch mới.",
+				"material": "Chờ vật tư",
+				"materialHint": "Công việc bắt đầu khi vật tư dự kiến đã có. Tắt: vật tư thiếu được hiển thị, và không có gì phải chờ.",
+				"readOnly": "Những gì kế hoạch phải tuân theo. Chỉ quản trị viên không gian làm việc mới thay đổi được.",
+				"skills": "Chỉ lập kế hoạch với đúng kỹ năng",
+				"skillsHint": "Công việc cần kỹ năng chỉ được giao cho người có kỹ năng đó.",
+				"staffing": "Chỉ lập kế hoạch khi có người",
+				"staffingHint": "Trung tâm sản xuất chỉ được dùng trong những giờ có người được xếp ở đó. Tắt: tính theo giờ khả dụng.",
+				"title": "Lập kế hoạch"
+			},
+			"rules": {
+				"backOnTime": "một lệnh sản xuất bị trễ đã trở lại đúng hạn",
+				"late": "kế hoạch cho thấy một lệnh sản xuất sẽ bị trễ"
+			},
+			"saved": "Đã lưu",
+			"sites": {
+				"asWorkspace": "Theo không gian làm việc",
+				"byShifts": "Các ca quyết định giờ làm ở đây: {{shifts}}.",
+				"daysOf": "Ngày làm việc của {{name}}",
+				"description": "Một địa điểm có thể làm việc vào thời gian khác với không gian làm việc.",
+				"notStaffed": "Không",
+				"own": "Giờ làm việc riêng",
+				"staffed": "Có",
+				"staffing": "Chỉ lập kế hoạch khi có người",
+				"staffingOf": "Chỉ lập kế hoạch khi có người tại {{name}}",
+				"title": "Địa điểm",
+				"zone": "Giờ theo múi giờ {{zone}}."
+			}
+		},
+		"staffing": {
+			"add": "Thêm người vào {{workCenter}} ngày {{day}}",
+			"at": "Tại {{workCenter}}",
+			"awayAllDay": "Vắng mặt",
+			"awayHours": "Vắng mặt {{hours}} giờ",
+			"booked": "{{time}} công việc",
+			"bookedHint": "Công việc kế hoạch xếp ở đây trong ngày đó",
+			"closed": "Nghỉ",
+			"copied_other": "Đã sao chép {{count}} ngày công.",
+			"copiedNone": "Không có gì để sao chép.",
+			"copy": "Sao chép tuần trước",
+			"day": "Ngày",
+			"dialogDescription": "Ở đâu, khi nào và trong bao lâu.",
+			"drag": "Kéo một người vào một trung tâm sản xuất và một ngày.",
+			"failed": "Chưa lưu được. Hãy thử lại.",
+			"free": "Chưa có giờ",
+			"grid": "Ai làm ở đâu",
+			"holiday": "Ngày nghỉ lễ",
+			"hours": "Số giờ",
+			"hoursHint": "Để trống: cả ca hoặc cả ngày.",
+			"noPeople": "Không ai khớp",
+			"note": "Ghi chú",
+			"overtime": "Tăng ca",
+			"overtimeHint": "Ngoài giờ làm bình thường.",
+			"people": "Nhân sự",
+			"pick": "Tìm người",
+			"remove": "Gỡ khỏi ngày này",
+			"said": {
+				"cancelled": "{{name}} đã trở về chỗ cũ.",
+				"dropped": "{{name}} đã được xếp vào {{workCenter}}, {{day}}.",
+				"help": "Nhấn phím cách để nhấc lên, các phím mũi tên để chọn trung tâm sản xuất và ngày, và nhấn phím cách lần nữa để thả. Esc để đặt lại chỗ cũ.",
+				"nowhere": "{{name}} không nằm trên trung tâm sản xuất nào.",
+				"over": "{{name}} đang ở trên {{workCenter}}, {{day}}.",
+				"picked": "Đã nhấc {{name}}."
+			},
+			"save": "Lưu",
+			"search": "Tìm người",
+			"shift": "Ca",
+			"skipped_other": "Đã bỏ qua {{count}} người: đã có ở đó, vắng mặt hoặc vào ngày nghỉ lễ.",
+			"usual": "Thường làm ở đây",
+			"warning_other": "{{count}} điểm cần kiểm tra",
+			"week": "{{time}} trong tuần này",
+			"wholeDay": "Cả ngày",
+			"workCenter": "Trung tâm sản xuất"
+		},
+		"tabs": {
+			"board": "Bảng",
+			"capacity": "Công suất",
+			"settings": "Cài đặt",
+			"staffing": "Bố trí nhân sự",
+			"timeline": "Dòng thời gian"
+		},
+		"timeline": {
+			"bar": "{{operation}}, {{order}}, {{from}} đến {{to}}",
+			"behind": "Chậm so với mục tiêu",
+			"busy": "Công việc khác bạn không mở được",
+			"centers": "Trung tâm sản xuất",
+			"chart": "Công việc đã lên kế hoạch",
+			"closed": "Nghỉ",
+			"day": "Ngày",
+			"down": "Dừng",
+			"due": "Ngày đến hạn",
+			"empty": {
+				"action": "Đến lệnh sản xuất",
+				"description": "Các công đoạn của lệnh sản xuất đang mở hiển thị ở đây cùng thời gian có thể thực hiện.",
+				"title": "Chưa có gì để lên kế hoạch"
+			},
+			"failed": "Lần lập kế hoạch gần nhất không thành công. Đây là kế hoạch trước đó.",
+			"hours": "Giờ",
+			"hoursOf": "Giờ của {{name}}",
+			"late_other": "{{count}} lệnh trễ",
+			"legend": "Ý nghĩa các màu",
+			"maintenance": "Bảo trì",
+			"month": "Tháng",
+			"noCenters": {
+				"action": "Đến trung tâm sản xuất",
+				"description": "Kế hoạch xếp công việc vào các trung tâm sản xuất. Hãy thêm các máy và trạm làm công việc đó.",
+				"title": "Không có trung tâm sản xuất"
+			},
+			"noMatch": {
+				"description": "Không có công việc đã lên kế hoạch nào trong khoảng thời gian này khớp với bộ lọc.",
+				"title": "Không có gì khớp"
+			},
+			"noPlan": {
+				"description": "Hãy lập kế hoạch để xem khi nào mỗi công đoạn có thể thực hiện.",
+				"title": "Chưa có kế hoạch"
+			},
+			"notPlanned": "Chưa lên kế hoạch",
+			"now": "Hiện tại",
+			"open24": "Hoạt động cả ngày",
+			"orders": "Lệnh",
+			"planned": "Lập kế hoạch {{ago}}",
+			"planning": "Đang lập kế hoạch…",
+			"publish": "Dùng thứ tự được đề xuất",
+			"publishAction": "Dùng",
+			"publishDescription": "Mọi hàng chờ sẽ theo thứ tự của kế hoạch này. Các vị trí đặt thủ công sẽ bị thay thế.",
+			"published_other": "{{count}} hàng chờ hiện theo kế hoạch.",
+			"publishFailed": "Hàng chờ chưa thay đổi. Hãy thử lại.",
+			"publishTitle": "Dùng thứ tự được đề xuất trong hàng chờ?",
+			"ran": "Đang lập lại kế hoạch. Kế hoạch mới sẽ hiển thị ở đây sau giây lát.",
+			"run": "Lập lại kế hoạch",
+			"runFailed": "Chưa bắt đầu lập kế hoạch được. Hãy thử lại.",
+			"search": "Tìm lệnh và công đoạn",
+			"stale_other": "{{count}} lệnh đã thay đổi kể từ đó",
+			"truncated": "Quá nhiều để hiển thị cùng lúc. Hãy chọn một địa điểm hoặc khoảng thời gian ngắn hơn.",
+			"unplaced_other": "{{count}} công đoạn chưa có thời gian",
+			"unplacedDescription": "Kế hoạch không tìm được chỗ cho các công đoạn này.",
+			"unplacedTitle": "Chưa có thời gian",
+			"view": "Hàng",
+			"week": "Tuần",
+			"zoom": "Thu phóng"
+		},
+		"title": "Lập lịch",
+		"why": {
+			"becomesLate": "Khi đó bị trễ",
+			"before": "Phải xong trước",
+			"cancel": "Hủy",
+			"change": "Thay đổi",
+			"deadline": "Hạn chót",
+			"displaced_other": "{{count}} lệnh khác xong muộn hơn",
+			"displacedNone": "Không lệnh nào khác xong muộn hơn.",
+			"done": "Xong",
+			"expected": "Dự kiến {{date}}",
+			"freeStart": "Không có gì cản trở: lệnh bắt đầu sớm nhất có thể.",
+			"hiddenDisplaced_other": "Và {{count}} lệnh trong các dự án bạn không xem được",
+			"hours": "Giờ",
+			"material": "Thiếu vật tư",
+			"needBy": "Ngày cần",
+			"needByAuto": "Theo ngày đến hạn của lệnh",
+			"needByHint": "Kế hoạch xếp trước những gì cần trước.",
+			"needBySet": "Đặt thủ công",
+			"noArrival": "Chưa có ngày về",
+			"nobody": "Không ai trong không gian làm việc có các kỹ năng việc này cần.",
+			"noEnd": "Chưa có giờ hoàn thành",
+			"noTime": "Chưa có thời gian",
+			"openOperation": "Mở công đoạn",
+			"openOrder": "Mở {{number}}",
+			"orderDue": "Lệnh đến hạn",
+			"orderFinish": "Lệnh hoàn thành",
+			"pin": "Ghim giờ bắt đầu",
+			"pinned": "Ghim giờ bắt đầu này",
+			"pinnedHint": "Kế hoạch sẽ xếp xung quanh giờ bắt đầu bạn ghim.",
+			"qualified": "Làm được",
+			"reason": "Vì sao không sớm hơn",
+			"remaining": "Còn phải làm",
+			"reset": "Dùng ngày của kế hoạch",
+			"result": "{{number}} sẽ xong ngày {{date}}",
+			"resultLate": "Vẫn trễ: lệnh đến hạn ngày {{date}}.",
+			"resultNone": "Kể cả khi làm trước, lệnh vẫn không tìm được thời gian trong kế hoạch.",
+			"resultOnTime": "Như vậy là đúng hạn.",
+			"resultWas": "Hiện tại {{date}}",
+			"save": "Lưu",
+			"saved": "Đã lưu. Kế hoạch đang được lập lại.",
+			"saveFailed": "Chưa lưu được. Hãy thử lại.",
+			"short": "Thiếu {{quantity}}",
+			"stale": "Kế hoạch cũ hơn thay đổi này: {{reason}}",
+			"title": "Vì sao vào lúc đó?",
+			"tryIt": "Thử xem",
+			"unpin": "Để kế hoạch tự chọn",
+			"until": "Đến {{date}}",
+			"whatIf": "Nếu lệnh này được làm trước thì sao?",
+			"whatIfFailed": "Không thể thử. Hãy thử lại.",
+			"whatIfHint": "Thử nghiệm mà không thay đổi gì.",
+			"work": "Công việc",
+			"workCenter": "Trung tâm sản xuất",
+			"workSplit": "{{setup}} chuẩn bị, {{run}} chạy"
+		}
+	},
+	"service": {
+		"dispatch": {
+			"add": "Thêm",
+			"away": "Vắng mặt",
+			"awayHours": "Vắng mặt {{hours}} giờ",
+			"caption": "Lượt đến theo người và ngày",
+			"change": "Thay đổi",
+			"chooseJob": "Chọn phiếu dịch vụ",
+			"choosePerson": "Chọn người",
+			"closed": "Nghỉ",
+			"day": "Ngày",
+			"dayAfter": "Ngày sau",
+			"dayBefore": "Ngày trước",
+			"editTitle": "Thay đổi lượt đến",
+			"editVisit": "Thay đổi lượt đến của {{name}}",
+			"hiddenJob": "Một phiếu dịch vụ bạn không xem được",
+			"job": "Phiếu dịch vụ",
+			"lastWeek": "Tuần trước",
+			"nextWeek": "Tuần sau",
+			"noneWaiting": "Mọi phiếu dịch vụ đang mở đều đã có lượt đến.",
+			"noPeopleDescription": "Những người có thể làm phiếu dịch vụ sẽ hiển thị ở đây.",
+			"noPeopleTitle": "Không có ai để xếp lịch",
+			"note": "Ghi chú",
+			"noteHint": "Cho người đến làm việc.",
+			"noVisits": "Chưa xếp lịch cho ai.",
+			"openJob": "Mở phiếu dịch vụ",
+			"overbooked": "Đã xếp {{hours}} giờ, ngày này có {{capacity}} giờ",
+			"perDay": "{{hours}} giờ mỗi ngày",
+			"person": "Người",
+			"plan": "Xếp lượt đến",
+			"planDescription": "Ai đến phiếu dịch vụ nào, vào ngày nào.",
+			"planFor": "Xếp lượt đến cho {{name}} ngày {{date}}",
+			"planJob": "Xếp lượt đến cho {{number}}",
+			"plannedAway": "Được xếp khi đang vắng mặt",
+			"planTitle": "Xếp lượt đến",
+			"remove": "Gỡ",
+			"removeDescription": "{{name}} không còn được xếp vào ngày {{date}}.",
+			"removeTitle": "Gỡ lượt đến?",
+			"removeVisit": "Gỡ lượt đến của {{name}}",
+			"today": "Hôm nay",
+			"viewLabel": "Hiển thị",
+			"visitMenu": "Lượt đến {{number}}",
+			"visits": "Lượt đến",
+			"waiting_other": "{{count}} phiếu dịch vụ đang chờ lượt đến",
+			"waitingHint": "Các phiếu dịch vụ đang mở chưa xếp ai từ hôm nay trở đi.",
+			"waitingLabel": "Phiếu dịch vụ chờ lượt đến",
+			"warnings": {
+				"absent": "Người đó vắng mặt ngày {{date}}. Lượt đến vẫn được xếp.",
+				"doubleBooked": "Người đó đã được xếp {{hours}} giờ ngày {{date}}, nhiều hơn {{capacity}} giờ của ngày. Lượt đến vẫn được xếp."
+			},
+			"week": "Tuần"
+		},
+		"floor": {
+			"addPart": "Thêm linh kiện",
+			"mine": "Phiếu của tôi",
+			"newForCustomer": "Phiếu dịch vụ mới cho {{customer}}",
+			"newForUnit": "Phiếu dịch vụ mới cho {{unit}}",
+			"newTitle": "Phiếu dịch vụ mới",
+			"noAccessDescription": "Vai trò của bạn không xem được phiếu dịch vụ. Hãy xin quyền truy cập từ quản trị viên không gian làm việc.",
+			"noAccessTitle": "Không có quyền truy cập phiếu dịch vụ",
+			"noJobs": "Bạn không có phiếu dịch vụ nào đang mở.",
+			"notes": "Ghi chú",
+			"nothingFound": "Không tìm thấy gì cho {{code}}.",
+			"nothingYet": "Chưa có gì",
+			"photos": "Ảnh và tệp",
+			"resumed": "Đã tiếp tục công việc",
+			"scan": "Quét hoặc nhập số sê-ri, phiếu dịch vụ hoặc khách hàng",
+			"scanHint": "Mở phiếu dịch vụ, hoặc bắt đầu một phiếu mới.",
+			"started": "Đã bắt đầu công việc",
+			"visit": "Lượt đến {{date}}",
+			"waiting": "Đang chờ: {{reason}}"
+		},
+		"history": {
+			"why": "{{said}} ({{reason}})"
+		},
+		"jobs": {
+			"actions": {
+				"cancel": "Hủy phiếu",
+				"complete": "Hoàn thành",
+				"create": "Phiếu mới",
+				"delete": "Xóa phiếu",
+				"edit": "Chỉnh sửa",
+				"hold": "Tạm dừng",
+				"invoice": "Tạo hóa đơn",
+				"reopen": "Mở lại",
+				"report": "Tải biên bản dịch vụ (PDF)",
+				"resume": "Tiếp tục công việc",
+				"save": "Lưu",
+				"start": "Bắt đầu công việc"
+			},
+			"activity": {
+				"approved": "đã ghi nhận khách hàng đồng ý dự toán của {{number}}",
+				"cancelled": "đã hủy phiếu dịch vụ {{number}}",
+				"completed": "đã hoàn thành phiếu dịch vụ {{number}}",
+				"created": "đã tạo phiếu dịch vụ {{number}} từ công việc này",
+				"declined": "đã ghi nhận khách hàng từ chối dự toán của {{number}}",
+				"deleted": "đã xóa phiếu dịch vụ {{number}}",
+				"inProgress": "đã bắt đầu công việc trên phiếu dịch vụ {{number}}",
+				"onHold": "đã tạm dừng phiếu dịch vụ {{number}}",
+				"open": "đã chuyển phiếu dịch vụ {{number}} về trạng thái đang mở"
+			},
+			"audit": {
+				"category": "Phiếu dịch vụ",
+				"created": "Đã tạo phiếu dịch vụ",
+				"deleted": "Đã xóa phiếu dịch vụ",
+				"estimateAnswered": "Dự toán dịch vụ đã được trả lời",
+				"statusChanged": "Đã thay đổi trạng thái phiếu dịch vụ"
+			},
+			"billing": {
+				"fixed": "Giá trọn gói",
+				"timeMaterials": "Theo giờ công và linh kiện"
+			},
+			"cancel": {
+				"description": "Phiếu dịch vụ dừng tại đây. Linh kiện đã dùng cho phiếu vẫn ở trên phiếu cho đến khi bạn lấy lại. Các liên kết của phiếu ngừng hoạt động.",
+				"keep": "Giữ phiếu",
+				"title": "Hủy {{number}}?"
+			},
+			"complete": {
+				"description": "Cho biết những gì đã làm. Nội dung này được ghi vào biên bản dịch vụ.",
+				"findingsHint": "Những gì bạn phát hiện khi kiểm tra.",
+				"resolutionHint": "Những gì bạn đã làm để khắc phục. Không thể hoàn thành phiếu nếu thiếu phần này.",
+				"signedHint": "Người phía khách hàng đã nhận công việc hoàn thành, dùng cho biên bản dịch vụ.",
+				"title": "Hoàn thành {{number}}"
+			},
+			"costs": {
+				"costingOff": "Hãy bật mô-đun Chi phí để xem chi phí của số giờ.",
+				"each": "Đơn giá",
+				"labour": "Nhân công",
+				"noCost": "Không có chi phí",
+				"noParts": "Chưa dùng linh kiện nào.",
+				"parts": "Linh kiện",
+				"title": "Chi phí",
+				"total": "Tổng chi phí",
+				"unpriced": "{{hours}} giờ chưa có đơn giá, không được tính",
+				"withoutCost_other": "{{count}} linh kiện chưa có chi phí, không được tính"
+			},
+			"coverage": {
+				"billable": "Tính phí",
+				"contract": "Hợp đồng",
+				"warranty": "Bảo hành"
+			},
+			"create": {
+				"chooseProject": "Chọn dự án",
+				"description": "Một lần sửa chữa hoặc một lượt đến cho khách hàng. Phiếu có công việc riêng.",
+				"fromWarranty": "Theo bảo hành của thiết bị",
+				"more": "Thêm chi tiết",
+				"noUnit": "Không có thiết bị",
+				"problemHint": "Khách hàng báo bị lỗi gì.",
+				"projectHint": "Nơi đặt công việc của phiếu. Ai xem được dự án thì xem được phiếu.",
+				"submit": "Tạo phiếu",
+				"taskDescription": "Công việc {{key}} trở thành thẻ của phiếu.",
+				"title": "Phiếu dịch vụ mới",
+				"titlePlaceholder": "Ví dụ: Máy bơm phát ra tiếng ồn"
+			},
+			"createdBy": "{{name}} đã tạo ngày {{date}}",
+			"customer": {
+				"another": "Tạo liên kết khác",
+				"cancelled": "Không thể chia sẻ phiếu đã hủy.",
+				"linksHint": "Bất kỳ ai có liên kết đều thấy tiến độ của phiếu, lời nhắn và các tệp bạn chia sẻ. Không bao giờ thấy giá, tên người trong đội ngũ của bạn hay lý do phiếu đang chờ.",
+				"linksTitle": "Liên kết trang trạng thái",
+				"messageHint": "Khách hàng thấy nội dung này trên trang trạng thái của phiếu và trong email.",
+				"messageTitle": "Lời nhắn cho khách hàng",
+				"noMessage": "Chưa có lời nhắn."
+			},
+			"customerEmail": {
+				"button": "Xem phiếu dịch vụ",
+				"completed": {
+					"body": "Công việc cho {{about}} đã xong.",
+					"subject": "Công việc cho {{about}} đã xong - {{company}}"
+				},
+				"in_progress": {
+					"body": "Chúng tôi đã bắt đầu công việc cho {{about}}.",
+					"subject": "Công việc cho {{about}} đã bắt đầu - {{company}}"
+				},
+				"on_hold": {
+					"body": "Công việc cho {{about}} đang tạm chờ. Chúng tôi sẽ liên hệ lại.",
+					"subject": "Công việc cho {{about}} đang chờ - {{company}}"
+				}
+			},
+			"delete": {
+				"description": "Phiếu sẽ bị xóa. Chỉ xóa được phiếu chưa có thời gian, linh kiện hay người được giao.",
+				"task": "Chuyển cả công việc {{key}} vào thùng rác",
+				"title": "Xóa {{number}}?"
+			},
+			"details": "Chi tiết",
+			"done": "Xong",
+			"due": "Đến hạn {{date}}",
+			"edit": {
+				"agreed": "Khách hàng đã có dự toán với các điều khoản này. Hãy rút dự toán lại trước khi thay đổi.",
+				"submit": "Lưu",
+				"title": "Chỉnh sửa {{number}}"
+			},
+			"estimate": {
+				"addLine": "Thêm dòng",
+				"answer": {
+					"approved": "Đã đồng ý",
+					"approveTitle": "Khách hàng đã đồng ý",
+					"declined": "Đã từ chối",
+					"declineTitle": "Khách hàng đã từ chối",
+					"description": "Ghi lại câu trả lời khách hàng đưa ra qua điện thoại, email hoặc trực tiếp.",
+					"name": "Người trả lời",
+					"note": "Ghi chú"
+				},
+				"approvedTitle": "{{name}} đã đồng ý",
+				"declinedTitle": "{{name}} đã từ chối",
+				"down": "Chuyển xuống",
+				"download": "PDF",
+				"editLine": "Chỉnh sửa dòng dự toán",
+				"email": {
+					"body": "Đây là dự toán của chúng tôi cho {{number}}. Vui lòng mở để đồng ý hoặc từ chối.",
+					"button": "Xem dự toán",
+					"footer": "Gửi bởi {{company}}",
+					"greeting": "Xin chào {{name}},",
+					"greetingNoName": "Xin chào,",
+					"linkNote": "Liên kết này chỉ dành cho bạn. Vui lòng không chia sẻ.",
+					"subject": "Dự toán cho {{number}} từ {{company}}"
+				},
+				"empty": "Không có dòng nào.",
+				"link": {
+					"description": "Hãy sao chép ngay: liên kết chỉ hiển thị một lần. Khách hàng đồng ý hoặc từ chối qua liên kết này.",
+					"title": "Liên kết của dự toán"
+				},
+				"newLine": "Dòng dự toán mới",
+				"nothing": "Không có dự toán.",
+				"pdf": {
+					"date": "Ngày",
+					"draftNote": "Bản nháp: chưa được gửi.",
+					"fixedNote": "Một mức giá cho toàn bộ công việc.",
+					"for": "Cho",
+					"from": "Từ",
+					"lines": "Công việc và linh kiện",
+					"terms": "Điều khoản",
+					"timeNote": "Số giờ và linh kiện được tính theo thực tế sử dụng; đây là ước tính sát nhất của chúng tôi.",
+					"title": "Dự toán"
+				},
+				"recordedBy": "{{name}} đã ghi nhận ngày {{date}}",
+				"revise": {
+					"action": "Phiên bản mới",
+					"approvedDescription": "Sự đồng ý của khách hàng không còn giá trị. Bạn có thể sửa các dòng và gửi lại.",
+					"sentDescription": "Liên kết khách hàng đang có sẽ ngừng hoạt động. Bạn có thể sửa các dòng và gửi lại.",
+					"title": "Tạo phiên bản mới của dự toán?"
+				},
+				"send": "Gửi dự toán",
+				"sendDialog": {
+					"description": "Khách hàng nhận một liên kết để xem dự toán và trả lời một lần.",
+					"language": "Ngôn ngữ",
+					"linkHint": "Bạn nhận được một liên kết để gửi theo cách bạn muốn.",
+					"message": "Lời nhắn",
+					"messageHint": "Liên kết được đặt bên dưới lời nhắn.",
+					"offDescription": "Máy chủ này không gửi được email. Hãy tạo liên kết và tự gửi.",
+					"subject": "Tiêu đề",
+					"submit": "Gửi",
+					"submitLink": "Tạo liên kết",
+					"title": "Gửi dự toán của {{number}}",
+					"to": "Đến",
+					"toHint": "Địa chỉ email, phân tách bằng dấu phẩy.",
+					"way": "Cách gửi",
+					"wayEmail": "Qua email",
+					"wayLink": "Chỉ tạo liên kết"
+				},
+				"start": "Thêm một dòng để bắt đầu dự toán.",
+				"status": {
+					"approved": "Dự toán đã được đồng ý",
+					"declined": "Dự toán bị từ chối",
+					"draft": "Dự toán nháp",
+					"none": "Không có dự toán",
+					"sent": "Đã gửi dự toán"
+				},
+				"title": "Dự toán",
+				"up": "Chuyển lên",
+				"waitingDescription": "Đã gửi ngày {{date}}. Hãy ghi lại câu trả lời ở đây nếu khách hàng trả lời theo cách khác.",
+				"waitingTitle": "Đang chờ khách hàng"
+			},
+			"failed": "Thao tác không thành công. Hãy thử lại.",
+			"fields": {
+				"address": "Địa chỉ",
+				"billing": "Cách tính phí",
+				"billRate": "Giá theo giờ",
+				"cancelledAt": "Đã hủy",
+				"cancelReason": "Lý do",
+				"completedAt": "Hoàn thành",
+				"completedBy": "Người hoàn thành",
+				"contact": "Người liên hệ",
+				"coverage": "Phạm vi chi trả",
+				"coverageReason": "Lý do thay đổi",
+				"createdAt": "Ngày tạo",
+				"customer": "Khách hàng",
+				"customerMessage": "Lời nhắn cho khách hàng",
+				"customerReference": "Mã tham chiếu của khách hàng",
+				"dueDate": "Đến hạn",
+				"estimate": "Dự toán",
+				"findings": "Phát hiện",
+				"fixedPrice": "Giá trọn gói",
+				"holdReason": "Lý do chờ",
+				"invoice": "Hóa đơn",
+				"number": "Số",
+				"people": "Nhân sự",
+				"prices": "Giá",
+				"priority": "Mức ưu tiên",
+				"problem": "Sự cố",
+				"project": "Dự án",
+				"reason": "Lý do",
+				"resolution": "Cách khắc phục",
+				"return": "Phiếu trả hàng",
+				"signedBy": "Người ký",
+				"signedByName": "Người nhận",
+				"site": "Địa chỉ khách hàng",
+				"startedAt": "Bắt đầu",
+				"status": "Trạng thái",
+				"task": "Công việc",
+				"technician": "Người thực hiện",
+				"title": "Tiêu đề",
+				"unit": "Thiết bị",
+				"workSite": "Nơi làm"
+			},
+			"history": {
+				"customerEmailed": "đã gửi email cho khách hàng ({{to}})",
+				"deleted": "đã xóa phiếu dịch vụ",
+				"estimateApproved": "đã ghi nhận dự toán được đồng ý",
+				"estimateApprovedBy": "đã ghi nhận {{name}} đồng ý dự toán",
+				"estimateChanged_other": "đã thay đổi dự toán ({{count}} dòng)",
+				"estimateCleared": "đã gỡ các dòng của dự toán",
+				"estimateDeclined": "đã ghi nhận dự toán bị từ chối",
+				"estimateDeclinedBy": "đã ghi nhận {{name}} từ chối dự toán",
+				"estimateRevised": "đã tạo phiên bản mới của dự toán",
+				"estimateSent": "đã gửi dự toán",
+				"invoiced": "đã tạo hóa đơn {{invoice}}",
+				"linkCreated": "đã tạo một liên kết cho khách hàng",
+				"linkRevoked": "đã tắt một liên kết cho khách hàng",
+				"partChanged": "đã thay đổi {{part}}",
+				"partTakenBack": "đã lấy lại {{quantity}} {{part}}",
+				"partUsed": "đã dùng {{quantity}} {{part}}",
+				"partVoided": "đã hủy bỏ {{document}} cho {{part}}",
+				"pricesChanged": "đã thay đổi",
+				"visitChanged": "đã đổi lượt đến của {{person}} sang {{day}}, {{hours}} giờ",
+				"visitPlanned": "đã xếp {{person}} vào ngày {{day}} trong {{hours}} giờ",
+				"visitRemoved": "đã gỡ lượt đến của {{person}} ngày {{day}}"
+			},
+			"hold": {
+				"description": "Phiếu đang chờ linh kiện hoặc chờ khách hàng. Chỉ đội ngũ của bạn thấy lý do.",
+				"placeholder": "Ví dụ: đang chờ linh kiện",
+				"title": "Tạm dừng {{number}}"
+			},
+			"invoice": {
+				"agreed": "Đã thỏa thuận với khách hàng trong dự toán.",
+				"fixedDescription": "Một hóa đơn nháp theo giá trọn gói. Bạn có thể kiểm tra trước khi gửi.",
+				"fixedLine": "Phiếu dịch vụ {{number}}",
+				"hours": "Số giờ cần tính phí",
+				"hoursHint": "Đã ghi {{hours}} giờ trên phiếu.",
+				"labourLine": "Nhân công cho phiếu dịch vụ {{number}}",
+				"submit": "Tạo hóa đơn nháp",
+				"timeDescription": "Một hóa đơn nháp với số giờ và linh kiện đã dùng. Bạn có thể kiểm tra trước khi gửi.",
+				"title": "Xuất hóa đơn {{number}}"
+			},
+			"late": "Trễ từ {{date}}",
+			"lines": {
+				"amount": "Thành tiền",
+				"description": "Mô tả",
+				"hourPrice": "Giá mỗi giờ",
+				"hours": "Số giờ",
+				"hoursShort": "{{hours}} giờ",
+				"item": "Mặt hàng",
+				"kind": "Loại",
+				"kinds": {
+					"charge": "Phí",
+					"labour": "Nhân công",
+					"part": "Linh kiện"
+				},
+				"labourDefault": "Nhân công",
+				"noItem": "Không có mặt hàng",
+				"quantity": "Số lượng",
+				"unitPrice": "Đơn giá",
+				"usualPrice": "Giá thường dùng"
+			},
+			"list": {
+				"active": "Chưa xong",
+				"anyCoverage": "Mọi phạm vi chi trả",
+				"anyCustomer": "Mọi khách hàng",
+				"anyone": "Bất kỳ ai",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"emptyDescription": "Tạo phiếu cho một lần sửa chữa hoặc một lượt đến. Mỗi phiếu có công việc riêng.",
+				"emptyTitle": "Chưa có phiếu dịch vụ nào",
+				"mine": "Của tôi",
+				"noMatchDescription": "Hãy thử từ khóa hoặc bộ lọc khác.",
+				"noMatchTitle": "Không có phiếu nào khớp",
+				"overdue": "Trễ",
+				"peopleLabel": "Nhân sự",
+				"search": "Tìm phiếu dịch vụ",
+				"sort": {
+					"customer": "Khách hàng",
+					"due": "Đến hạn trước",
+					"newest": "Mới nhất trước",
+					"number": "Số",
+					"priority": "Mức ưu tiên"
+				},
+				"sortLabel": "Sắp xếp",
+				"statusLabel": "Trạng thái"
+			},
+			"moved": "Có người đã thay đổi phiếu này: hiện phiếu ở trạng thái {{status}}.",
+			"nobody": "Chưa có ai",
+			"notice": {
+				"answeredTitle": "Dự toán đã được trả lời",
+				"answeredVerb": "Một dự toán đã được trả lời",
+				"approved": "{{answeredBy}} đã đồng ý dự toán của {{jobNumber}}.",
+				"assignedContent": "{{jobNumber}} cho {{customerName}} ngày {{day}}.",
+				"assignedTitle": "Được xếp cho {{jobNumber}}",
+				"assignedVerb": "đã xếp bạn vào một phiếu dịch vụ",
+				"declined": "{{answeredBy}} đã từ chối dự toán của {{jobNumber}}."
+			},
+			"onHoldTitle": "Tạm dừng",
+			"open": "Mở phiếu",
+			"page": {
+				"back": "Phiếu dịch vụ",
+				"notFoundDescription": "Phiếu đã bị xóa, hoặc bạn không xem được dự án của phiếu.",
+				"notFoundTitle": "Không tìm thấy phiếu"
+			},
+			"parts": {
+				"actionsFor": "Thao tác cho {{name}}",
+				"add": "Thêm",
+				"addCharge": "Thêm phí",
+				"addDescription": "Một linh kiện dùng cho phiếu. Nếu lấy từ kho, linh kiện được trừ khỏi tồn kho ngay.",
+				"addPart": "Thêm linh kiện",
+				"addTitle": "Thêm một linh kiện",
+				"anyBin": "Mọi vị trí",
+				"bin": "Vị trí",
+				"chargeDescription": "Khoản cần tính phí không phải linh kiện, chẳng hạn chi phí đi lại.",
+				"chargePlaceholder": "Ví dụ: Đi lại",
+				"chargeTitle": "Thêm một khoản phí",
+				"edit": "Chỉnh sửa",
+				"editTitle": "Chỉnh sửa dòng",
+				"empty": "Chưa dùng linh kiện nào.",
+				"fromStock": "Lấy từ kho",
+				"itemHint": "Để trống cho linh kiện không phải là mặt hàng.",
+				"onJob": "{{quantity}} trên phiếu.",
+				"remove": "Gỡ",
+				"removeDescription": "{{name}} được gỡ khỏi {{number}}.",
+				"removeTitle": "Gỡ dòng này?",
+				"return": "Lấy lại",
+				"returnDescription": "{{name}} được trả về kho từ {{number}}.",
+				"returnTitle": "Lấy lại linh kiện",
+				"site": "Địa điểm",
+				"stocked": "Từ kho",
+				"take": "Lấy từ kho",
+				"title": "Linh kiện và phí"
+			},
+			"problems": {
+				"emailOff": "Email đang tắt trên máy chủ này",
+				"estimateOpen": "Dự toán vẫn đang chờ khách hàng trả lời.",
+				"noResolution": "Hãy ghi những gì đã làm trước.",
+				"partsOnJob": "Vẫn còn linh kiện trên phiếu.",
+				"recentlySent": "Nội dung này vừa được gửi.",
+				"timeLogged": "Đã có thời gian được ghi trên phiếu.",
+				"timerRunning_other": "Vẫn còn {{count}} bộ đếm giờ đang chạy trên phiếu."
+			},
+			"properties": {
+				"labourUntil": "Nhân công đến {{date}}",
+				"notSet": "Chưa đặt",
+				"partsUntil": "Linh kiện đến {{date}}",
+				"suggested": "Theo bảo hành: {{coverage}}"
+			},
+			"report": {
+				"from": "Từ",
+				"hours": "Số giờ",
+				"nothingUsed": "Không dùng linh kiện nào.",
+				"signature": "Chữ ký",
+				"signedBy": "Người nhận",
+				"title": "Biên bản dịch vụ",
+				"used": "Linh kiện đã dùng"
+			},
+			"rules": {
+				"completed": "một phiếu dịch vụ được hoàn thành",
+				"created": "một phiếu dịch vụ được tạo",
+				"estimateApproved": "một dự toán dịch vụ được đồng ý",
+				"estimateDeclined": "một dự toán dịch vụ bị từ chối"
+			},
+			"someone": "ai đó",
+			"status": {
+				"cancelled": "Đã hủy",
+				"completed": "Hoàn thành",
+				"inProgress": "Đang thực hiện",
+				"onHold": "Tạm dừng",
+				"open": "Đang mở"
+			},
+			"taskPanel": {
+				"add": "Tạo phiếu dịch vụ",
+				"title": "Phiếu dịch vụ"
+			},
+			"time": {
+				"empty": "Chưa ghi thời gian nào.",
+				"log": "Ghi thời gian",
+				"off": "Dự án này không theo dõi thời gian.",
+				"onTask": "Trên công việc {{key}}",
+				"start": "Bắt đầu bộ đếm giờ",
+				"stop": "Dừng",
+				"title": "Thời gian"
+			},
+			"toast": {
+				"cancelled": "Đã hủy phiếu",
+				"chargeAdded": "Đã thêm phí",
+				"completed": "Đã hoàn thành phiếu",
+				"created": "Đã tạo {{number}}",
+				"deleted": "Đã xóa phiếu",
+				"estimateSent": "Đã gửi dự toán",
+				"invoiced": "Đã tạo hóa đơn nháp {{number}}",
+				"notEmailed": "Đã tạo liên kết nhưng email chưa được gửi đi. Hãy tự gửi liên kết.",
+				"partAdded": "Đã thêm linh kiện",
+				"partRemoved": "Đã gỡ dòng",
+				"partReturned": "Đã lấy lại linh kiện"
+			},
+			"totals": {
+				"subtotal": "Tạm tính",
+				"tax": "Thuế ({{percent}}%)",
+				"total": "Tổng"
+			},
+			"views": {
+				"costs": "Chi phí",
+				"customer": "Khách hàng",
+				"estimate": "Dự toán",
+				"files": "Tệp",
+				"history": "Lịch sử",
+				"job": "Phiếu"
+			},
+			"work": {
+				"editDescription": "Nội dung này được ghi vào biên bản dịch vụ.",
+				"editTitle": "Phát hiện gì và đã làm gì",
+				"noProblem": "Chưa ghi sự cố.",
+				"noResolution": "Chưa ghi gì.",
+				"title": "Công việc",
+				"write": "Ghi"
+			},
+			"workSite": {
+				"customerSite": "Tại chỗ khách hàng",
+				"depot": "Tại xưởng của chúng tôi"
+			}
+		},
+		"noAccess": {
+			"description": "Vai trò của bạn không xem được phiếu dịch vụ. Hãy xin quyền truy cập từ quản trị viên không gian làm việc.",
+			"title": "Không có quyền truy cập Dịch vụ"
+		},
+		"pages": {
+			"floor": "Phiếu của tôi"
+		},
+		"returns": {
+			"actions": {
+				"authorize": "Chấp thuận",
+				"cancel": "Hủy phiếu trả hàng",
+				"close": "Đóng phiếu trả hàng",
+				"create": "Phiếu trả hàng mới",
+				"decide": "Quyết định",
+				"delete": "Xóa",
+				"edit": "Chỉnh sửa",
+				"receive": "Nhận hàng",
+				"reopen": "Mở lại",
+				"revise": "Trở lại bản nháp",
+				"sendBack": "Gửi trả",
+				"slip": "Tải phiếu trả hàng",
+				"undo": "Rút lại quyết định"
+			},
+			"audit": {
+				"category": "Hàng khách trả lại",
+				"statusChanged": "Đã thay đổi trạng thái phiếu trả hàng"
+			},
+			"cancel": {
+				"description": "Sẽ không có hàng nào được trả về theo phiếu này. Số phiếu vẫn ở trong danh sách.",
+				"keep": "Giữ phiếu",
+				"reason": "Lý do",
+				"title": "Hủy {{number}}?"
+			},
+			"decide": {
+				"creditNote": "Phiếu ghi có",
+				"goods": "Xử lý hàng thế nào",
+				"hints": {
+					"credit": "Khách hàng được hoàn tiền. Hãy ghi lại số của phiếu ghi có.",
+					"no_action": "Không có lỗi gì, hoặc khách hàng muốn nhận lại nguyên trạng.",
+					"repair": "Tạo một phiếu dịch vụ cho hàng này. Sản phẩm vẫn thuộc về khách hàng.",
+					"replace": "Khách hàng nhận một sản phẩm mới. Hãy ghi lại đơn hàng nào dùng để thay thế.",
+					"restock": "Hàng được đưa lại vào tồn kho của bạn.",
+					"scrap": "Hàng bị loại bỏ."
+				},
+				"location": "Vị trí trong kho",
+				"locationNoSite": "Hãy đặt địa điểm cho phiếu trả hàng để chọn vị trí.",
+				"noReason": "Không có lý do",
+				"note": "Ghi chú",
+				"onHold": "Đang giữ lại {{quantity}}",
+				"reason": "Lý do loại bỏ",
+				"replaceNote": "Đơn hàng thay thế",
+				"submit": "Lưu quyết định",
+				"title": "Xử lý hàng này thế nào?",
+				"usualLocation": "Vị trí thường dùng",
+				"what": "Quyết định"
+			},
+			"disposition": {
+				"credit": "Ghi có",
+				"no_action": "Không cần làm gì",
+				"repair": "Sửa chữa",
+				"replace": "Thay thế",
+				"restock": "Nhập lại kho",
+				"scrap": "Loại bỏ"
+			},
+			"fields": {
+				"contact": "Người liên hệ",
+				"customer": "Khách hàng",
+				"customerNotes": "Ghi chú cho khách hàng",
+				"description": "Mô tả",
+				"internalNotes": "Ghi chú nội bộ",
+				"item": "Sản phẩm",
+				"order": "Đơn bán hàng",
+				"quantity": "Số lượng",
+				"reason": "Lý do",
+				"reference": "Mã tham chiếu của khách hàng",
+				"serialNumber": "Số sê-ri",
+				"site": "Địa điểm",
+				"unit": "Thiết bị"
+			},
+			"fileLibrary": "Hàng khách trả lại",
+			"form": {
+				"addLine": "Thêm dòng",
+				"customerNotesHint": "Được in trên phiếu trả hàng.",
+				"description": "Cho biết hàng gì được trả lại và vì sao. Hãy chấp thuận phiếu trả hàng để cấp số cho khách hàng.",
+				"editTitle": "Chỉnh sửa {{number}}",
+				"internalNotesHint": "Chỉ đội ngũ của bạn nhìn thấy.",
+				"line": "Dòng {{number}}",
+				"lines": "Hàng được trả lại",
+				"noItem": "Không có sản phẩm",
+				"noOrder": "Không có đơn hàng",
+				"noSite": "Không có địa điểm",
+				"noUnit": "Không có thiết bị",
+				"onePiece": "Một thiết bị luôn là một chiếc.",
+				"orderHint": "Đơn hàng mà hàng đã được giao theo.",
+				"reasonPlaceholder": "Ví dụ: không khởi động được",
+				"removeLine": "Gỡ dòng {{number}}",
+				"save": "Lưu",
+				"submit": "Tạo phiếu trả hàng",
+				"title": "Phiếu trả hàng mới"
+			},
+			"goods": {
+				"customer": "Gửi trả lại cho khách hàng",
+				"scrap": "Loại bỏ",
+				"stock": "Nhập vào kho"
+			},
+			"history": {
+				"decided": "đã quyết định dòng {{line}}: {{decision}}",
+				"decisionTakenBack": "đã rút lại quyết định cho dòng {{line}}. Quyết định trước đó: {{decision}}",
+				"onHoldAgain": "đã giữ lại hàng một lần nữa",
+				"receiptTakenBack": "đã rút lại phiếu nhận hàng",
+				"received": "đã nhận hàng với {{receipt}}",
+				"sentBack": "đã gửi trả dòng {{line}} cho khách hàng"
+			},
+			"list": {
+				"anyCustomer": "Mọi khách hàng",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"emptyDescription": "Tạo phiếu trả hàng khi khách hàng muốn gửi trả lại hàng.",
+				"emptyTitle": "Chưa có phiếu trả hàng nào",
+				"more": "Hiển thị thêm",
+				"moreLines_other": "và {{count}} dòng khác",
+				"noMatchDescription": "Hãy thử tìm kiếm khác hoặc xóa bộ lọc.",
+				"noMatchTitle": "Không có phiếu trả hàng nào khớp",
+				"open": "Đang mở",
+				"search": "Tìm phiếu trả hàng",
+				"statusLabel": "Trạng thái",
+				"toDecide_other": "{{count}} cần quyết định"
+			},
+			"movedOn": "Phiếu trả hàng này đã thay đổi trong lúc đó. Hãy xem lại và thực hiện lại bước này.",
+			"page": {
+				"back": "Quay lại danh sách phiếu trả hàng",
+				"cancelReason": "Lý do hủy",
+				"created": "Ngày tạo",
+				"deleteDescription": "Phiếu trả hàng sẽ bị xóa vĩnh viễn. Số phiếu không được dùng lại.",
+				"details": "Chi tiết",
+				"documents": "Chứng từ kho",
+				"documentsHint": "Để hoàn tác một lần nhận hàng hoặc chuyển kho, hãy mở chứng từ và hủy bỏ.",
+				"noLines": "Hãy thêm ít nhất một dòng trước khi chấp thuận phiếu trả hàng này.",
+				"notFoundDescription": "Phiếu có thể đã bị xóa, hoặc bạn không có quyền truy cập.",
+				"notFoundTitle": "Không tìm thấy phiếu trả hàng",
+				"onHold": "Đang giữ lại {{quantity}}",
+				"received": "Đã nhận {{received}} trên {{quantity}}",
+				"views": {
+					"files": "Tệp",
+					"history": "Lịch sử",
+					"return": "Phiếu trả hàng"
+				}
+			},
+			"pdf": {
+				"cancelled": "Đã hủy",
+				"date": "Ngày",
+				"draft": "Bản nháp. Chưa được chấp thuận.",
+				"from": "Từ",
+				"instructions": "Hãy đặt phiếu này vào thùng hàng và ghi số phiếu trả hàng bên ngoài thùng.",
+				"line": "Dòng",
+				"noLines": "Không có dòng nào",
+				"notes": "Ghi chú",
+				"order": "Đơn hàng của chúng tôi",
+				"quantity": "Số lượng",
+				"reason": "Lý do",
+				"reference": "Mã tham chiếu của bạn",
+				"site": "Địa điểm",
+				"title": "Phiếu trả hàng",
+				"to": "Gửi đến",
+				"what": "Hàng được trả lại"
+			},
+			"problems": {
+				"binAvailable": "{{item}}: {{bin}} là vị trí tồn kho thông thường. Hãy chọn vị trí dành cho hàng đang giữ lại.",
+				"binMissing": "{{item}} cần một vị trí. Hãy chọn một vị trí, hoặc đặt vị trí kiểm tra cho địa điểm.",
+				"lineDecided": "Dòng {{line}} đã được quyết định. Hãy rút lại quyết định để thay đổi.",
+				"overAuthorized": "Dòng {{line}}: được trả lại {{authorized}}, nhưng bạn nhập {{received}}.",
+				"overShipped": "{{item}}: đã giao {{shipped}} theo đơn hàng, nhưng sẽ trả lại {{asked}}."
+			},
+			"receive": {
+				"date": "Ngày nhận",
+				"dateHint": "Để trống nếu là hôm nay.",
+				"description": "Hàng được giữ lại cho đến khi bạn quyết định cách xử lý.",
+				"descriptionCount": "Nhập những gì đã đến. Sau đó quyết định cách xử lý.",
+				"hold": "Giữ lại và quyết định sau",
+				"locationOf": "Vị trí cho {{name}}",
+				"nextOf": "Xử lý {{name}} thế nào",
+				"notes": "Ghi chú",
+				"quantityOf": "Số lượng của {{name}}",
+				"repair": "Sửa chữa",
+				"submit": "Nhận hàng",
+				"title": "Nhận {{number}}",
+				"toCome": "Còn chờ {{quantity}}",
+				"usualLocation": "Vị trí kiểm tra thường dùng"
+			},
+			"repairProject": {
+				"choose": "Chọn dự án",
+				"hint": "Đặt dự án cho phiếu dịch vụ mới trong cài đặt Dịch vụ, và câu hỏi này sẽ không xuất hiện nữa.",
+				"label": "Dự án cho phiếu sửa chữa"
+			},
+			"rules": {
+				"authorized": "một phiếu trả hàng được chấp thuận",
+				"closed": "một phiếu trả hàng được đóng",
+				"received": "một phiếu trả hàng đã nhận được hàng"
+			},
+			"sendBack": {
+				"carrier": "Đơn vị vận chuyển",
+				"submit": "Gửi trả",
+				"title": "Gửi trả lại cho khách hàng",
+				"tracking": "Mã vận đơn"
+			},
+			"status": {
+				"authorized": "Đã chấp thuận",
+				"cancelled": "Đã hủy",
+				"closed": "Đã đóng",
+				"draft": "Bản nháp",
+				"received": "Đã nhận"
+			},
+			"toast": {
+				"authorized": "Đã chấp thuận {{number}}",
+				"cancelled": "Đã hủy phiếu trả hàng",
+				"closed": "Đã đóng phiếu trả hàng",
+				"created": "Đã tạo {{number}}",
+				"decided": "Đã lưu quyết định",
+				"received": "Đã nhận hàng",
+				"reopened": "Đã mở lại phiếu trả hàng",
+				"revised": "Phiếu trả hàng đã trở lại bản nháp",
+				"saved": "Đã lưu phiếu trả hàng",
+				"sentBack": "Đã gửi trả lại cho khách hàng",
+				"undone": "Đã rút lại quyết định"
+			},
+			"webhookFamily": {
+				"description": "Một phiếu trả hàng được chấp thuận, đã nhận hàng, được đóng hoặc bị hủy.",
+				"label": "Hàng khách trả lại"
+			}
+		},
+		"saveError": "Không thể lưu.",
+		"settings": {
+			"auditAction": "Đã thay đổi cài đặt Dịch vụ",
+			"customers": {
+				"description": "Khách hàng nhận được gì từ bạn về phiếu dịch vụ của họ.",
+				"email": "Gửi email cho khách hàng",
+				"emailHint": "Người liên hệ của phiếu nhận email khi công việc bắt đầu, tạm chờ và hoàn thành, kèm liên kết đến trang trạng thái.",
+				"linkDays": "Liên kết có hiệu lực trong",
+				"linkDaysHint": "Thời gian các liên kết trạng thái và dự toán mới còn hoạt động.",
+				"title": "Khách hàng"
+			},
+			"days": "ngày",
+			"daysRange": "Số nguyên từ 1 đến 365",
+			"jobs": {
+				"billRate": "Giá theo giờ thường dùng",
+				"billRateHint": "Khách hàng trả bao nhiêu cho một giờ làm việc trên phiếu mới.",
+				"description": "Phiếu mới được đặt ở đâu và bắt đầu với những gì.",
+				"noProject": "Hỏi mỗi lần",
+				"project": "Dự án cho phiếu dịch vụ",
+				"projectHint": "Phiếu mới có công việc ở đây. Ai xem được dự án thì xem được phiếu của dự án.",
+				"terms": "Điều khoản dự toán",
+				"termsHint": "Được in dưới mọi dự toán.",
+				"title": "Phiếu dịch vụ"
+			},
+			"months": "tháng",
+			"monthsRange": "Số nguyên từ 0 đến 600",
+			"perHour": "mỗi giờ",
+			"rateFormat": "Giá từ không trở lên",
+			"saved": "Đã lưu cài đặt",
+			"units": {
+				"description": "Sản phẩm tại khách hàng và bảo hành của chúng.",
+				"fromShipments": "Tạo thiết bị từ đợt giao hàng",
+				"fromShipmentsHint": "Số sê-ri được giao đi trong một đợt giao hàng sẽ trở thành thiết bị tại khách hàng.",
+				"labourWarranty": "Bảo hành nhân công",
+				"partsWarranty": "Bảo hành linh kiện",
+				"title": "Thiết bị"
+			},
+			"warrantyHint": "Bảo hành áp dụng cho thiết bị mới."
+		},
+		"tabs": {
+			"customers": "Khách hàng",
+			"dispatch": "Điều phối",
+			"jobs": "Phiếu dịch vụ",
+			"returns": "Trả hàng",
+			"settings": "Cài đặt",
+			"units": "Thiết bị"
+		},
+		"title": "Dịch vụ",
+		"units": {
+			"actions": {
+				"create": "Thiết bị mới",
+				"delete": "Xóa",
+				"edit": "Chỉnh sửa",
+				"move": "Chuyển sang khách hàng khác",
+				"newJob": "Phiếu dịch vụ mới",
+				"reinstate": "Đưa trở lại sử dụng",
+				"retire": "Ngừng sử dụng"
+			},
+			"asset": {
+				"code": "Mã tài sản",
+				"codeHint": "Để trống để dùng số sê-ri.",
+				"description": "Thiết bị được gắn một tài sản để bạn in được nhãn QR cho nó. Mọi người quét nhãn để xem thiết bị hoặc báo cáo sự cố.",
+				"drop": "Gỡ liên kết",
+				"dropAction": "Gỡ liên kết",
+				"dropDescription": "Tài sản vẫn ở trong Tài sản. Chỉ liên kết với thiết bị này bị gỡ.",
+				"dropTitle": "Gỡ liên kết với {{code}}?",
+				"hint": "Quét nhãn để mở thiết bị này hoặc báo cáo sự cố.",
+				"new": "Tạo tài sản mới",
+				"none": "Chưa có nhãn. Hãy thêm nhãn để mọi người quét được thiết bị này.",
+				"noRight": "Bạn có thể liên kết một tài sản đã có. Bạn cần quyền tạo tài sản để tạo tài sản mới.",
+				"print": "In nhãn",
+				"section": "Nhãn và báo cáo sự cố",
+				"submit": "Thêm nhãn",
+				"title": "Gắn nhãn cho thiết bị này",
+				"which": "Tài sản"
+			},
+			"audit": {
+				"category": "Thiết bị của khách hàng",
+				"changed": "Đã thay đổi thiết bị của khách hàng"
+			},
+			"fields": {
+				"added": "Ngày thêm",
+				"address": "Địa chỉ",
+				"customer": "Khách hàng",
+				"item": "Sản phẩm",
+				"labour": "Nhân công",
+				"labourWarranty": "Bảo hành nhân công đến",
+				"name": "Tên",
+				"noItem": "Không phải sản phẩm của chúng tôi",
+				"notes": "Ghi chú",
+				"parts": "Linh kiện",
+				"partsWarranty": "Bảo hành linh kiện đến",
+				"serialNumber": "Số sê-ri",
+				"shippedOn": "Ngày giao",
+				"warranty": "Bảo hành"
+			},
+			"fileLibrary": "Thiết bị của khách hàng",
+			"form": {
+				"description": "Một thiết bị là một sản phẩm tại một khách hàng.",
+				"editTitle": "Chỉnh sửa thiết bị",
+				"namePlaceholder": "Ví dụ: Máy đóng gói",
+				"save": "Lưu",
+				"submit": "Thêm thiết bị",
+				"title": "Thiết bị mới",
+				"warrantyHint": "Để trống để tính theo ngày giao và sản phẩm."
+			},
+			"history": {
+				"assetLinked": "đã liên kết tài sản {{asset}}",
+				"assetUnlinked": "đã gỡ liên kết với tài sản {{asset}}",
+				"created": "đã thêm thiết bị",
+				"imported": "đã thêm thiết bị từ bảng tính",
+				"moved": "đã chuyển thiết bị từ {{from}} sang {{to}} ngày {{date}}",
+				"shipmentReversed": "đã rút lại đợt giao hàng {{shipment}}",
+				"shipmentReversedTo": "đã rút lại đợt giao hàng {{shipment}}. Thiết bị lại ở {{to}}",
+				"shipped": "đã giao thiết bị cho {{to}} với {{shipment}}",
+				"shippedFrom": "đã giao thiết bị cho {{to}} với {{shipment}}. Trước đó thiết bị ở {{from}}",
+				"warrantyRestarted": "{{said}} và đã bắt đầu lại bảo hành"
+			},
+			"import": {
+				"action": "Nhập",
+				"description": "Thêm thiết bị từ bảng tính. Mỗi dòng ghi mã số hoặc tên khách hàng, và số sê-ri hoặc tên thiết bị.",
+				"title": "Nhập thiết bị"
+			},
+			"list": {
+				"anyCustomer": "Mọi khách hàng",
+				"anyItem": "Mọi sản phẩm",
+				"anyStatus": "Mọi trạng thái",
+				"clear": "Xóa bộ lọc",
+				"emptyDescription": "Một thiết bị là một sản phẩm tại một khách hàng. Hãy thêm những thiết bị bạn chăm sóc, hoặc nhập một danh sách.",
+				"emptyTitle": "Chưa có thiết bị nào",
+				"more": "Hiển thị thêm",
+				"noMatchDescription": "Hãy thử tìm kiếm khác hoặc xóa bộ lọc.",
+				"noMatchTitle": "Không có thiết bị nào khớp",
+				"search": "Tìm thiết bị",
+				"statusLabel": "Trạng thái",
+				"warranty": {
+					"any": "Mọi tình trạng bảo hành",
+					"covered": "Còn bảo hành",
+					"ending": "Sắp hết bảo hành",
+					"expired": "Hết bảo hành"
+				},
+				"warrantyLabel": "Bảo hành",
+				"warrantyUntil": "Bảo hành đến {{date}}"
+			},
+			"move": {
+				"customer": "Khách hàng mới",
+				"date": "Ngày chuyển",
+				"dateHint": "Để trống nếu là hôm nay.",
+				"description": "Hiện ở {{customer}}.",
+				"note": "Ghi chú",
+				"restart": "Bắt đầu lại bảo hành",
+				"restartHint": "Bảo hành được tính từ ngày chuyển.",
+				"same": "Thiết bị đã ở khách hàng này.",
+				"submit": "Chuyển thiết bị",
+				"title": "Chuyển sang khách hàng khác"
+			},
+			"page": {
+				"back": "Quay lại danh sách thiết bị",
+				"cameBackFrom": "Được trả về từ khách hàng",
+				"deleteDescription": "Thiết bị và lịch sử của nó sẽ bị xóa vĩnh viễn. Không thể xóa thiết bị đã được giao hoặc có phiếu dịch vụ hay phiếu trả hàng. Hãy cho chúng ngừng sử dụng thay vì xóa.",
+				"details": "Chi tiết",
+				"doneOn": "Xong ngày {{date}}",
+				"endedOn": "Kết thúc ngày {{date}}",
+				"noJobs": "Thiết bị này chưa có phiếu dịch vụ nào.",
+				"noReturns": "Thiết bị này chưa từng bị trả lại.",
+				"notFoundDescription": "Thiết bị có thể đã bị xóa, hoặc bạn không có quyền truy cập.",
+				"notFoundTitle": "Không tìm thấy thiết bị",
+				"noWarranty": "Không có",
+				"shipments": "Đợt giao hàng",
+				"shippedTo": "Đã giao cho khách hàng",
+				"underWarranty": "Còn bảo hành",
+				"until": "Đến {{date}}",
+				"views": {
+					"files": "Tệp",
+					"history": "Lịch sử",
+					"unit": "Thiết bị"
+				}
+			},
+			"picker": {
+				"error": "Không thể tải thiết bị.",
+				"loading": "Đang tải",
+				"none": "Không tìm thấy thiết bị",
+				"placeholder": "Chọn thiết bị",
+				"search": "Tìm theo số sê-ri hoặc tên"
+			},
+			"retire": {
+				"description": "Thiết bị ngừng sử dụng vẫn ở trong danh sách cùng lịch sử. Thiết bị không thể có phiếu dịch vụ hay phiếu trả hàng mới.",
+				"reason": "Lý do",
+				"title": "Ngừng sử dụng {{name}}?"
+			},
+			"saveError": "Không thể lưu thiết bị.",
+			"status": {
+				"at_depot": "Tại xưởng của chúng tôi",
+				"in_service": "Đang sử dụng",
+				"retired": "Ngừng sử dụng",
+				"returned": "Đã trả về"
+			},
+			"toast": {
+				"created": "Đã thêm {{name}}",
+				"inService": "Thiết bị đã được đưa trở lại sử dụng",
+				"moved": "Đã chuyển thiết bị sang {{customer}}",
+				"retired": "Đã cho thiết bị ngừng sử dụng",
+				"saved": "Đã lưu thiết bị"
+			},
+			"warranty": {
+				"covered": "Còn bảo hành",
+				"expired": "Hết bảo hành",
+				"labourOnly": "Còn bảo hành nhân công",
+				"none": "Không có bảo hành",
+				"partsOnly": "Còn bảo hành linh kiện"
+			},
+			"webhookFamily": {
+				"description": "Một thiết bị được thêm, thay đổi, chuyển, giao hoặc ngừng sử dụng.",
+				"label": "Thiết bị của khách hàng"
+			}
+		}
 	}
 }

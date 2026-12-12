@@ -1,7 +1,11 @@
-import { CircleAlert, FileUp } from "lucide-react";
+import { FileUp } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
+import {
+  type ImportProblem,
+  ImportProblems,
+} from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +32,7 @@ type ImportReport = {
   updated: number;
   checkedAt: string;
   ignoredColumns: string[];
-  problems: { row: number; column: string | null; message: string }[];
+  problems: ImportProblem[];
 };
 type ImportInput = {
   csv: string;
@@ -241,19 +245,12 @@ export function ImportCsvDialog<Report extends ImportReport>(
                 )}
               </div>
               {report.problems.length > 0 && (
-                <ReportList
-                  title={t("purchasing:suppliers.import.problems")}
-                  rows={report.problems.map((problem) => ({
-                    alert: true,
-                    text:
-                      problem.row > 0
-                        ? `${t("purchasing:suppliers.import.problemAt", {
-                            row: problem.row,
-                            column: problem.column ?? "",
-                          })} ${problem.message}`
-                        : problem.message,
-                  }))}
-                />
+                <div className="space-y-1">
+                  <p className="font-medium text-xs">
+                    {t("purchasing:suppliers.import.problems")}
+                  </p>
+                  <ImportProblems problems={report.problems} />
+                </div>
               )}
               {props.children?.(report)}
             </div>
@@ -293,7 +290,7 @@ export function ReportList({
   rows,
 }: {
   title: string;
-  rows: { text: string; alert?: boolean }[];
+  rows: { text: string }[];
 }) {
   const { t } = useTranslation();
   return (
@@ -306,12 +303,6 @@ export function ReportList({
             key={index}
             className="flex items-start gap-2 text-xs"
           >
-            {row.alert && (
-              <CircleAlert
-                aria-hidden
-                className="mt-0.5 size-3.5 shrink-0 text-destructive"
-              />
-            )}
             <span className="min-w-0 break-words">{row.text}</span>
           </li>
         ))}

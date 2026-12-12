@@ -1,4 +1,5 @@
 import type { AppKey } from "@margaya/apps";
+import { APP_DEFINITIONS } from "@margaya/apps";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -120,11 +121,17 @@ describe("AppGate", () => {
   });
 
   it("says an unshipped app isn't available yet", () => {
-    setApps([]);
-    renderGate("sales");
-    expect(screen.getByText("apps:gate.notAvailable")).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "apps:gate.turnOn" }),
-    ).toBeNull();
+    const { sales } = APP_DEFINITIONS;
+    sales.available = false;
+    try {
+      setApps([]);
+      renderGate("sales");
+      expect(screen.getByText("apps:gate.notAvailable")).toBeTruthy();
+      expect(
+        screen.queryByRole("button", { name: "apps:gate.turnOn" }),
+      ).toBeNull();
+    } finally {
+      sales.available = true;
+    }
   });
 });

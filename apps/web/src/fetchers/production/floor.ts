@@ -38,6 +38,13 @@ export type ReportKind = FloorReport["kind"];
 
 export type StartInput = InferRequestType<Operation["start"]["$post"]>["json"];
 export type PauseInput = InferRequestType<Operation["pause"]["$post"]>["json"];
+export type StopReasonInput = InferRequestType<
+  Operation["stop-reason"]["$post"]
+>["json"];
+export type OrderStops = InferResponseType<
+  Floor["orders"][":orderId"]["stops"]["$get"],
+  200
+>;
 export type ReportInput = InferRequestType<Reports["$post"]>["json"];
 export type FinishInput = InferRequestType<
   Operation["finish"]["$post"]
@@ -121,8 +128,30 @@ export async function pauseOperation(
   input: PauseInput,
   key: string,
 ) {
-  return json<{ status: string }>(
+  return json<{ status: string; stopId: string | null }>(
     await operation().pause.$post({ param, json: input }, once(key)),
+  );
+}
+
+/** Why work stopped; null when nothing of one's own is stopped there. */
+export async function explainStop(
+  param: OperationRef,
+  input: StopReasonInput,
+  key?: string,
+) {
+  return json<{ stopId: string | null }>(
+    await operation()["stop-reason"].$post(
+      { param, json: input },
+      key ? once(key) : undefined,
+    ),
+  );
+}
+
+export async function getOrderStops(workspaceId: string, orderId: string) {
+  return json<OrderStops>(
+    await floor().orders[":orderId"].stops.$get({
+      param: { workspaceId, orderId },
+    }),
   );
 }
 

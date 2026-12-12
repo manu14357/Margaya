@@ -1,12 +1,16 @@
 import type { TFunction } from "i18next";
 import {
   Barcode,
+  CalendarRange,
   Coins,
   Factory,
+  Handshake,
+  Headset,
   type LucideIcon,
   Package,
   ShieldCheck,
   ShoppingCart,
+  Users,
   Warehouse,
   Wrench,
 } from "lucide-react";
@@ -23,7 +27,11 @@ export type IntroModule =
   | "inventory"
   | "purchasing"
   | "lots"
-  | "production";
+  | "production"
+  | "scheduling"
+  | "sales"
+  | "service"
+  | "people";
 
 export type IntroContent = {
   icon: LucideIcon;
@@ -191,6 +199,82 @@ export function introContent(t: TFunction, module: IntroModule): IntroContent {
           firstReport: {
             label: t("setupChecklist:steps.production.firstReport"),
             tab: "orders",
+          },
+        },
+      };
+    case "scheduling":
+      return {
+        icon: CalendarRange,
+        title: t("moduleIntro:modules.scheduling.title"),
+        description: t("moduleIntro:modules.scheduling.description"),
+        steps: {
+          hours: {
+            label: t("setupChecklist:steps.scheduling.hours"),
+            tab: "settings",
+          },
+          firstPlan: {
+            label: t("setupChecklist:steps.scheduling.firstPlan"),
+            tab: "timeline",
+          },
+        },
+      };
+    case "sales":
+      return {
+        icon: Handshake,
+        title: t("moduleIntro:modules.sales.title"),
+        description: t("moduleIntro:modules.sales.description"),
+        steps: {
+          firstCustomer: {
+            label: t("setupChecklist:steps.sales.firstCustomer"),
+            tab: "customers",
+          },
+          firstQuote: {
+            label: t("setupChecklist:steps.sales.firstQuote"),
+            tab: "quotes",
+          },
+          firstOrder: {
+            label: t("setupChecklist:steps.sales.firstOrder"),
+            tab: "orders",
+          },
+        },
+      };
+    case "service":
+      return {
+        icon: Headset,
+        title: t("moduleIntro:modules.service.title"),
+        description: t("moduleIntro:modules.service.description"),
+        steps: {
+          project: {
+            label: t("setupChecklist:steps.service.project"),
+            tab: "settings",
+          },
+          firstUnit: {
+            label: t("setupChecklist:steps.service.firstUnit"),
+            tab: "units",
+          },
+          firstJob: {
+            label: t("setupChecklist:steps.service.firstJob"),
+            tab: "jobs",
+          },
+        },
+      };
+    case "people":
+      return {
+        icon: Users,
+        title: t("moduleIntro:modules.people.title"),
+        description: t("moduleIntro:modules.people.description"),
+        steps: {
+          firstProfile: {
+            label: t("setupChecklist:steps.people.firstProfile"),
+            tab: "people",
+          },
+          firstSkill: {
+            label: t("setupChecklist:steps.people.firstSkill"),
+            tab: "skills",
+          },
+          firstShift: {
+            label: t("setupChecklist:steps.people.firstShift"),
+            tab: "settings",
           },
         },
       };

@@ -177,6 +177,7 @@ export default function TaskPropertiesSidebar({
   // id. A slot without one spans the whole row instead.
   const slotLabels: Record<string, string> = {
     parent: t("tasks:parent.label"),
+    opportunity: t("sales:pipeline.task.label"),
     assets: t("assets:picker.rowLabel"),
     cycle: t("cycles:picker.label"),
     module: t("modules:picker.label"),
@@ -184,6 +185,7 @@ export default function TaskPropertiesSidebar({
     timeTracking: t("tasks:timeTracking.label"),
     items: t("items:task.label"),
     workOrder: t("production:orders.taskPanel.title"),
+    serviceJob: t("service:jobs.taskPanel.title"),
     costing: t("costing:task.label"),
     approval: t("approvals:property.label"),
     changeRequest: t("changeRequests:task.title"),

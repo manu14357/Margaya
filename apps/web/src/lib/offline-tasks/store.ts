@@ -17,10 +17,14 @@ export type OutboxKind =
   | "inspection.complete"
   | "floor.start"
   | "floor.pause"
+  | "floor.stop_reason"
   | "floor.report"
   | "floor.finish"
   | "floor.step"
-  | "floor.end_shift";
+  | "floor.end_shift"
+  | "instruction.photo"
+  | "instruction.answer"
+  | "instruction.finish";
 
 export type OutboxError = {
   /** The server's HTTP status; null when the request never got an answer. */

@@ -386,6 +386,15 @@ function Charts({
   const reasonOf = (key: string) =>
     scrap.find((row) => (row.reasonId ?? NO_REASON) === key)?.reason ??
     t("production:dashboard.noReason");
+  const stops = data.stopsByReason;
+  const briefStops = stops.every(({ seconds }) => seconds < 3600);
+  const stopName = (key: string) => {
+    const row = stops.find(({ reason }) => (reason ?? NO_REASON) === key);
+    return t("production:dashboard.stopsOf", {
+      reason: row?.reason ?? t("production:dashboard.noReason"),
+      count: row?.stops ?? 0,
+    });
+  };
   const hours = data.hoursByWorkCenter.map((row) => ({
     key: row.workCenterId ?? NO_REASON,
     name: row.name ?? t("production:dashboard.noWorkCenter"),
@@ -486,6 +495,38 @@ function Charts({
           ]}
           valueFormatter={(value) => quantity(String(value))}
           categoryLabel={reasonOf}
+        />
+      </ChartCard>
+      <ChartCard
+        title={t("production:dashboard.stops")}
+        note={t("production:dashboard.stopsNote")}
+        empty={stops.length === 0 && t("production:dashboard.noStops")}
+      >
+        <BarChart
+          orientation="horizontal"
+          showLegend={false}
+          ariaLabel={t("production:dashboard.stops")}
+          data={stops.map((row) => ({
+            key: row.reason ?? NO_REASON,
+            value: row.seconds / 3600,
+          }))}
+          series={[
+            {
+              key: "stops",
+              label: t("production:dashboard.stops"),
+              color: SINGLE_SERIES_COLOR,
+            },
+          ]}
+          valueFormatter={(value) =>
+            t("production:dashboard.hoursValue", {
+              hours: formatNumber(
+                value,
+                { maximumFractionDigits: briefStops ? 2 : 1 },
+                i18n.language,
+              ),
+            })
+          }
+          categoryLabel={stopName}
         />
       </ChartCard>
       <ChartCard

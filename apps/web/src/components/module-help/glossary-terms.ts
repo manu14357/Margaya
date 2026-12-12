@@ -12,6 +12,10 @@ export const GLOSSARY_CATEGORIES = [
   "purchasing",
   "lots",
   "production",
+  "scheduling",
+  "sales",
+  "service",
+  "people",
 ] as const;
 export type GlossaryCategory = (typeof GLOSSARY_CATEGORIES)[number];
 
@@ -376,6 +380,102 @@ export function glossaryEntries(t: TFunction): GlossaryEntry[] {
       "production",
       t("glossary:terms.productionRecord.term"),
       t("glossary:terms.productionRecord.definition"),
+    ),
+    entry(
+      "salesOpportunity",
+      "sales",
+      t("glossary:terms.salesOpportunity.term"),
+      t("glossary:terms.salesOpportunity.definition"),
+    ),
+    entry(
+      "quantityBreak",
+      "sales",
+      t("glossary:terms.quantityBreak.term"),
+      t("glossary:terms.quantityBreak.definition"),
+    ),
+    entry(
+      "quoteRevision",
+      "sales",
+      t("glossary:terms.quoteRevision.term"),
+      t("glossary:terms.quoteRevision.definition"),
+    ),
+    entry(
+      "partialShipment",
+      "sales",
+      t("glossary:terms.partialShipment.term"),
+      t("glossary:terms.partialShipment.definition"),
+    ),
+    entry(
+      "priceList",
+      "sales",
+      t("glossary:terms.priceList.term"),
+      t("glossary:terms.priceList.definition"),
+    ),
+    entry(
+      "serviceUnit",
+      "service",
+      t("glossary:terms.serviceUnit.term"),
+      t("glossary:terms.serviceUnit.definition"),
+    ),
+    entry(
+      "coverage",
+      "service",
+      t("glossary:terms.coverage.term"),
+      t("glossary:terms.coverage.definition"),
+    ),
+    entry(
+      "returnAuthorization",
+      "service",
+      t("glossary:terms.returnAuthorization.term"),
+      t("glossary:terms.returnAuthorization.definition"),
+    ),
+    entry(
+      "dispatch",
+      "service",
+      t("glossary:terms.dispatch.term"),
+      t("glossary:terms.dispatch.definition"),
+    ),
+    entry(
+      "skillGate",
+      "people",
+      t("glossary:terms.skillGate.term"),
+      t("glossary:terms.skillGate.definition"),
+    ),
+    entry(
+      "attendance",
+      "people",
+      t("glossary:terms.attendance.term"),
+      t("glossary:terms.attendance.definition"),
+    ),
+    entry(
+      "weekSignOff",
+      "people",
+      t("glossary:terms.weekSignOff.term"),
+      t("glossary:terms.weekSignOff.definition"),
+    ),
+    entry(
+      "finiteCapacity",
+      "scheduling",
+      t("glossary:terms.finiteCapacity.term"),
+      t("glossary:terms.finiteCapacity.definition"),
+    ),
+    entry(
+      "projectedFinish",
+      "scheduling",
+      t("glossary:terms.projectedFinish.term"),
+      t("glossary:terms.projectedFinish.definition"),
+    ),
+    entry(
+      "staffingPlan",
+      "scheduling",
+      t("glossary:terms.staffingPlan.term"),
+      t("glossary:terms.staffingPlan.definition"),
+    ),
+    entry(
+      "needBy",
+      "scheduling",
+      t("glossary:terms.needBy.term"),
+      t("glossary:terms.needBy.definition"),
     ),
   ];
 }

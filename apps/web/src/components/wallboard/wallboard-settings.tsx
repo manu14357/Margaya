@@ -82,6 +82,7 @@ import {
   MAX_TILES,
   moveItem,
   newDraft,
+  SCHEDULE_TARGET,
   screenUrl,
   type TileDraft,
   type TileKind,
@@ -343,8 +344,13 @@ export function WallboardDialog({
   const update = useUpdateWallboard(projectId);
   const views = useGetViews({ workspaceId, projectId, enabled: open });
   const columns = useGetColumns(projectId);
-  const { canReadWorkOrders } = useWorkspacePermission();
-  const production = useWorkspaceApps(workspaceId).isEnabled("production");
+  const { canReadSchedule, canReadWorkOrders } = useWorkspacePermission();
+  const { isEnabled } = useWorkspaceApps(workspaceId);
+  const production = isEnabled("production");
+  // Also while a slide has it: turning the app off must not rename the slide.
+  const schedule =
+    (isEnabled("scheduling") && canReadSchedule() && canReadWorkOrders()) ||
+    draft.slides.some(({ target }) => target === SCHEDULE_TARGET);
   const centers = useFloorWorkCenters(
     workspaceId,
     open && production && canReadWorkOrders(),
@@ -361,12 +367,15 @@ export function WallboardDialog({
       ...shared
         .filter((view) => view.access === "workspace")
         .map((view) => ({ value: view.id, label: view.name })),
+      ...(schedule
+        ? [{ value: SCHEDULE_TARGET, label: t("wallboard:editor.schedule") }]
+        : []),
       ...(centers.data?.workCenters ?? []).map((center) => ({
         value: `${CENTER_TARGET}${center.id}`,
         label: t("wallboard:editor.workCenter", { name: center.name }),
       })),
     ];
-  }, [views.data, centers.data, t]);
+  }, [views.data, centers.data, schedule, t]);
   const columnOptions: Option[] = useMemo(
     () =>
       (

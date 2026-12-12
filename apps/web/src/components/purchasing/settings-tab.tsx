@@ -303,7 +303,7 @@ function SettingsSections({
 }
 
 /** A short value that saves when the person leaves the field or hits Enter. */
-function SavedInput({
+export function SavedInput({
   id,
   value,
   unit,

@@ -42,6 +42,17 @@ export const API_KEY_AREAS = [
   "work_order",
   "work_instruction",
   "lot",
+  "customer",
+  "sales_quote",
+  "sales_order",
+  "sales_invoice",
+  "service_job",
+  "service_unit",
+  "service_return",
+  "people",
+  "skill",
+  "attendance",
+  "schedule",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -78,6 +89,17 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   work_order: "settings:workspaceRoles.resources.work_order",
   work_instruction: "settings:workspaceRoles.resources.work_instruction",
   lot: "settings:workspaceRoles.resources.lot",
+  customer: "settings:workspaceRoles.resources.customer",
+  sales_quote: "settings:workspaceRoles.resources.sales_quote",
+  sales_order: "settings:workspaceRoles.resources.sales_order",
+  sales_invoice: "settings:workspaceRoles.resources.sales_invoice",
+  service_job: "settings:workspaceRoles.resources.service_job",
+  service_unit: "settings:workspaceRoles.resources.service_unit",
+  service_return: "settings:workspaceRoles.resources.service_return",
+  people: "settings:workspaceRoles.resources.people",
+  skill: "settings:workspaceRoles.resources.skill",
+  attendance: "settings:workspaceRoles.resources.attendance",
+  schedule: "settings:workspaceRoles.resources.schedule",
 };
 
 // Areas whose only action is reading.

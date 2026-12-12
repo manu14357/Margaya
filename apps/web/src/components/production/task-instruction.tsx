@@ -166,7 +166,11 @@ export default function TaskInstruction({
           </div>
           <div className="flex flex-wrap gap-2">
             {canRun && (!data.finished || data.open) && (
-              <Button size="sm" loading={pending} onClick={() => start()}>
+              <Button
+                size="sm"
+                loading={pending}
+                onClick={() => start(null, data.open?.id)}
+              >
                 {data.open
                   ? t("production:instructions.operation.resume")
                   : t("production:instructions.operation.open")}

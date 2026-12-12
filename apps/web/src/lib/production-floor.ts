@@ -105,6 +105,7 @@ export function withStart(
   return {
     ...operation,
     status: "in_progress",
+    stop: null,
     running: [
       ...operation.running.filter((other) =>
         machine ? other.kind !== "machine" : !other.mine,
@@ -114,17 +115,55 @@ export function withStart(
   };
 }
 
+/** A stop the server doesn't know yet: the newest one is meant. */
+export const QUEUED_STOP = "queued-stop";
+
 export function withPause(
   operation: FloorOperation,
   kind?: "machine",
+  by?: { user: { id: string; name: string } | null; at: string },
 ): FloorOperation {
   const running = operation.running.filter((timer) =>
     kind === "machine" ? timer.kind !== "machine" : !timer.mine,
   );
+  if (running.length > 0) return { ...operation, running };
   return {
     ...operation,
     running,
-    status: running.length === 0 ? "paused" : operation.status,
+    status: "paused",
+    ...(by &&
+      !operation.stop && {
+        stop: {
+          id: QUEUED_STOP,
+          operation: { id: operation.id, name: operation.name },
+          workCenter: operation.workCenter,
+          stoppedBy: by.user,
+          stoppedAt: by.at,
+          resumedAt: null,
+          reasonId: null,
+          reason: null,
+          note: null,
+          canExplain: true,
+        },
+      }),
+  };
+}
+
+/** The stop as it was just explained. */
+export function withStopReason(
+  operation: FloorOperation,
+  reason: { id: string; name: string } | null,
+  note: string | null,
+): FloorOperation {
+  if (!operation.stop) return operation;
+  return {
+    ...operation,
+    stop: {
+      ...operation.stop,
+      reasonId: reason?.id ?? null,
+      reason: reason?.name ?? null,
+      note,
+    },
   };
 }
 

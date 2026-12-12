@@ -1694,7 +1694,18 @@
 				"supplier": "供应商",
 				"lot": "批次",
 				"work_instruction": "作业指导书",
-				"work_order": "生产工单"
+				"work_order": "生产工单",
+				"attendance": "考勤",
+				"customer": "客户",
+				"people": "人员",
+				"sales_invoice": "发票",
+				"sales_order": "销售订单",
+				"sales_quote": "销售报价单",
+				"schedule": "排程",
+				"service_job": "服务工单",
+				"service_return": "退货",
+				"service_unit": "客户设备",
+				"skill": "技能"
 			},
 			"permissions": {
 				"project": {
@@ -6985,7 +6996,9 @@
 			"editError": "无法更新工时记录",
 			"machine": "设备",
 			"machineTime": "设备工时",
-			"setup": "准备"
+			"setup": "准备",
+			"correction": "更正",
+			"locked": "所在周已提交或已批准"
 		},
 		"bulk": {
 			"selectedCount": "已选 {{count}} 个",
@@ -15598,7 +15611,8 @@
 				"on_track": "进展顺利",
 				"at_risk": "有风险",
 				"off_track": "已偏离"
-			}
+			},
+			"lateOrdersHeading": "将会逾期的工单"
 		},
 		"batchSubject": {
 			"task_other": "“{{title}}”有 {{count}} 条新动态",
@@ -25101,6 +25115,14 @@
 				"pieces": "{{good}} / {{target}} {{unit}}",
 				"since": "自 {{time}} 起",
 				"waits": "等待前面的工作"
+			},
+			"schedule": {
+				"empty": "此项目没有计划的工作。",
+				"late": "逾期",
+				"moreCenters_other": "还有 {{count}} 个工作中心",
+				"noPlan": "尚无计划。",
+				"title": "生产排程",
+				"unplanned": "未计划"
 			}
 		},
 		"editor": {
@@ -25159,7 +25181,8 @@
 			"cancel": "取消",
 			"save": "保存",
 			"create": "创建看板大屏",
-			"workCenter": "工作中心：{{name}}"
+			"workCenter": "工作中心：{{name}}",
+			"schedule": "生产排程"
 		},
 		"toast": {
 			"saved": "看板大屏已保存",
@@ -25309,7 +25332,6 @@
 			"columns": "列：code、name、kind、parent_code、status、external_ref、external_url、notes。",
 			"ready": "就绪：将添加 {{created}} 条，更新 {{updated}} 条。",
 			"problems_other": "有 {{count}} 个问题需要修复：",
-			"row": "第 {{row}} 行：",
 			"apply": "导入",
 			"check": "检查文件",
 			"done": "已导入：添加 {{created}} 条，更新 {{updated}} 条。",
@@ -25440,7 +25462,11 @@
 				"floorPause": "作业已暂停",
 				"floorReport": "已报工",
 				"floorStart": "作业已开始",
-				"floorStep": "步骤已回答"
+				"floorStep": "步骤已回答",
+				"floorStopReason": "停机原因",
+				"instructionAnswer": "作业指导书答案",
+				"instructionFinish": "作业指导书已完成",
+				"instructionPhoto": "作业指导书照片"
 			},
 			"sendAnyway": "仍然发送"
 		},
@@ -25530,8 +25556,13 @@
 		},
 		"nav": {},
 		"people": {
-			"description": "执行工作人员的技能、培训和证书。",
-			"name": "人员"
+			"description": "团队的技能、班次、考勤和每周工时确认。",
+			"name": "人员",
+			"preview": {
+				"shifts": "安排班次和缺勤，让排程知道谁在岗。",
+				"skills": "保持证书有效，阻止不具资质的人员在车间开工。",
+				"weeks": "一步提交并批准一周的工时。"
+			}
 		},
 		"production": {
 			"description": "在车间计划和执行生产工单。",
@@ -25562,15 +25593,30 @@
 		},
 		"sales": {
 			"description": "面向客户的报价和销售订单。",
-			"name": "销售"
+			"name": "销售",
+			"preview": {
+				"orders": "将报价单转为订单，生产缺少的部分，并分批发货。",
+				"pages": "为每个客户提供专属页面，查看其订单、发货和文件。",
+				"quotes": "一次报多个数量，客户可在线接受。"
+			}
 		},
 		"scheduling": {
 			"description": "按产能计划生产，每个工作中心都有时间线。",
-			"name": "排程"
+			"name": "排程",
+			"preview": {
+				"capacity": "将计划的工作与每个工作中心的可用工时进行对比。",
+				"timeline": "在时间线上查看每个订单，以及它实际何时完成。",
+				"why": "一行看懂订单为何逾期：材料、人员、产能或前序订单。"
+			}
 		},
 		"service": {
 			"description": "处理客户现场设备的服务请求。",
-			"name": "服务"
+			"name": "服务",
+			"preview": {
+				"dispatch": "在简洁的日视图和周视图看板上安排谁去哪里。",
+				"jobs": "创建维修工单，记录零件和工时，并打印服务报告。",
+				"units": "了解每个客户有哪些设备，以及是否仍在保修期内。"
+			}
 		},
 		"settings": {
 			"cancel": "取消",
@@ -26219,7 +26265,6 @@
 			"file": "CSV 文件",
 			"preview": "准备就绪：新增 {{created}} 个，更新 {{updated}} 个。",
 			"problems": "请修正以下行后重新检查：",
-			"row": "第 {{row}} 行：{{message}}",
 			"run": "导入",
 			"title": "导入工作中心",
 			"tooBig": "文件大于 1 MB。",
@@ -26478,7 +26523,8 @@
 			"processes": "工序",
 			"settings": "设置",
 			"workCenters": "工作中心",
-			"label": "设备维护分区"
+			"label": "设备维护分区",
+			"machines": "机器"
 		},
 		"timeUnit": {
 			"hours": "小时",
@@ -26529,7 +26575,8 @@
 			"up": "运行中",
 			"deleteDescription": "只有未被任何工单或计划使用的工作中心才能删除。正在使用的将保留，请改为停用。",
 			"refRoutings_other": "{{count}} 条工艺路线",
-			"refWorkOrders_other": "{{count}} 个生产工单"
+			"refWorkOrders_other": "{{count}} 个生产工单",
+			"refMachines_other": "{{count}} 台机器"
 		},
 		"task": {
 			"loadError": "无法加载维护工单。",
@@ -26545,6 +26592,144 @@
 			"categories": {
 				"maintenance": "设备维护"
 			}
+		},
+		"machines": {
+			"add": "添加机器",
+			"audit": {
+				"category": "机器",
+				"keyReplaced": "更换了机器密钥",
+				"sourceCreated": "添加了机器",
+				"sourceDeleted": "删除了机器",
+				"sourceUpdated": "更改了机器",
+				"timeDecided": "处理了运行时间"
+			},
+			"deleteDescription": "它尚未发送任何信号。其密钥将失效。",
+			"deleteError": "无法删除机器。请重试。",
+			"emptyDescription": "添加机器后，其控制器或传感器即可告诉 Margaya 机器何时运行、何时停止或何时出现故障。",
+			"emptyTitle": "暂无机器",
+			"form": {
+				"addTitle": "添加机器",
+				"attributeHint": "无法对应任何工序的时间会在“待复核时间”中等你处理。",
+				"attributeTime": "将运行时间计入正在进行的工序",
+				"chooseWorkCenter": "选择工作中心",
+				"description": "机器会发送简短消息，说明它正在做什么。每个工作中心只能有一台发送信号的机器。",
+				"editTitle": "机器设置",
+				"name": "名称",
+				"namePlaceholder": "例如：锯床控制器",
+				"needsProduction": "请先启用“生产”模块。",
+				"needsProject": "请先在设备维护设置中选择用于请求的项目。",
+				"noWorkCenter": "每个工作中心都已有机器。",
+				"offlineAfter": "多久后视为离线（分钟）",
+				"offlineHint": "机器在这段时间内未发送任何信号，即显示为离线。",
+				"pickWorkCenter": "请选择工作中心。",
+				"requestAfter": "持续多久后（分钟）",
+				"requests": "出现故障时提出维护请求",
+				"requestsHint": "每个持续过久的故障提出一个请求。",
+				"saved": "机器已保存",
+				"saveError": "无法保存机器。请重试。"
+			},
+			"guide": {
+				"description": "任何能发出网络请求的设备都可以发送信号。",
+				"down": "无法工作。请在“note”中说明原因。",
+				"example": "示例",
+				"idle": "已开机，但未在工作。",
+				"offline": "已关机。",
+				"ruleAlive": "即使状态没有变化，也请每隔几分钟再次发送状态。长时间无信号会显示为离线。",
+				"ruleBatch": "可将最多 100 个信号放在名为“signals”的列表中一次发送。",
+				"ruleId": "为每个信号设置唯一的 id。重复的 id 会被忽略，因此重发是安全的。",
+				"ruleNote": "可添加“note”附上简短文本，例如故障代码。",
+				"rules": "须知",
+				"ruleTime": "稍后补发？请添加“at”并填写时间，例如 2026-01-31T08:30:00Z。不填则按当前时间计算。",
+				"running": "机器正在工作。",
+				"states": "状态",
+				"title": "如何发送信号"
+			},
+			"hint": "每台机器报告的当前状态。",
+			"history": {
+				"days_other": "{{count}} 天",
+				"downtime": "故障时间",
+				"faults": "最近的故障",
+				"legend": "每根柱代表一天，从午夜到午夜。数字为运行时间。",
+				"longest": "最长故障",
+				"noData": "无信号",
+				"noNote": "无备注的故障",
+				"perDay": "每天",
+				"period": "期间",
+				"running": "运行",
+				"stillDown": "尚未结束",
+				"stops": "故障",
+				"waiting": "机器尚未发送信号。"
+			},
+			"key": {
+				"copied": "已复制",
+				"copy": "复制",
+				"copyFailed": "无法复制。请选中文本后自行复制。",
+				"copyFirst": "请先复制密钥",
+				"description": "将此密钥复制到发送信号的程序中。",
+				"done": "完成",
+				"label": "机器密钥",
+				"replace": "更换密钥",
+				"replaceDescription": "旧密钥会立即失效。机器在获得新密钥之前无法发送任何信号。",
+				"replaceError": "无法更换密钥。请重试。",
+				"replaceTitle": "更换 {{name}} 的密钥？",
+				"title": "连接机器",
+				"warning": "此密钥只在现在显示。任何拥有它的人都可以代表这台机器发送信号。"
+			},
+			"lastSignal": "最近信号 {{time}}",
+			"noSignal": "尚无信号",
+			"offDescription": "在你重新启用机器之前，其密钥会失效。其历史记录会保留。",
+			"offTitle": "停用 {{name}}？",
+			"problem": {
+				"clockAhead": "它的时钟超前",
+				"tooOld": "它的信号太旧"
+			},
+			"request": {
+				"description": "{{machine}} 自 {{since}} 起报告故障。",
+				"descriptionNote": "{{machine}} 自 {{since}} 起报告故障：{{note}}",
+				"title": "{{workCenter}}：机器报告故障"
+			},
+			"section": "机器",
+			"show": "显示",
+			"since": "自 {{time}} 起",
+			"state": {
+				"down": "故障",
+				"idle": "空闲",
+				"offline": "离线",
+				"running": "运行中"
+			},
+			"stateOf": "机器：{{state}}",
+			"time": {
+				"assign": "选择工序",
+				"assignDone": "时间已计入工序",
+				"assigned": "已计入工序",
+				"assignTitle": "机器运行是为了什么？",
+				"cut": "显示 {{shown}} / {{total}}。",
+				"decided": "已处理",
+				"dismiss": "忽略",
+				"dismissed": "已忽略：{{reason}}",
+				"dismissTitle": "忽略这段时间？",
+				"emptyDecidedTitle": "尚未处理任何内容",
+				"emptyDescription": "无法对应任何工序的运行时间会显示在这里。",
+				"emptyTitle": "没有待复核的内容",
+				"expired": "无人及时处理",
+				"filter": "显示",
+				"hint": "机器在运行，但其上没有正在进行的工序。请说明运行用途。",
+				"noMatch": "没有匹配的工序。",
+				"noOperation": "此工作中心没有未完成的工序。请搜索其他工序。",
+				"open": "待复核",
+				"overlaps": "此工序在这些时段内已有机器时间。",
+				"reason": "原因",
+				"reasonPlaceholder": "例如：预热或试运行",
+				"reopen": "撤回",
+				"saveError": "无法保存。请重试。",
+				"search": "按订单、物料或工序搜索",
+				"title": "待复核时间",
+				"titleCount_other": "待复核时间（{{count}}）",
+				"workedThen": "当时有人在操作"
+			},
+			"turnedOff": "已停用",
+			"turnOff": "停用",
+			"turnOn": "启用"
 		}
 	},
 	"quality": {
@@ -27109,7 +27294,13 @@
 				"lot_recall": "召回",
 				"lot_serial": "序列号",
 				"work_instruction": "作业指导书",
-				"work_order": "生产工单"
+				"work_order": "生产工单",
+				"customer": "客户",
+				"sales_invoice": "发票",
+				"sales_order": "销售订单",
+				"sales_quote": "报价单",
+				"service_job": "服务工单",
+				"service_return": "退货"
 			},
 			"suffix": "后缀",
 			"title": "编号",
@@ -27697,7 +27888,11 @@
 			"inventory": "库存",
 			"purchasing": "采购",
 			"lots": "批次",
-			"production": "生产"
+			"production": "生产",
+			"people": "人员",
+			"sales": "销售",
+			"scheduling": "排程",
+			"service": "服务"
 		},
 		"description": "用通俗的语言解释各模块使用的词语。",
 		"empty": "没有与“{{query}}”匹配的术语。",
@@ -27930,6 +28125,70 @@
 			"workOrder": {
 				"definition": "在某个日期之前制造一定数量的某一物料的指令。",
 				"term": "生产工单"
+			},
+			"attendance": {
+				"definition": "某人何时到岗、何时离开，与其在工作上记录的工时分开统计。",
+				"term": "考勤"
+			},
+			"coverage": {
+				"definition": "维修费用由谁承担：保修、合同、客户或你方。",
+				"term": "费用承担"
+			},
+			"dispatch": {
+				"definition": "安排哪位技术员在何时去处理哪个工单。",
+				"term": "派工"
+			},
+			"finiteCapacity": {
+				"definition": "安排给工作中心的工作永远不超过其可用工时的计划方式。",
+				"term": "有限产能"
+			},
+			"needBy": {
+				"definition": "某个步骤必须完成的日期，以便下一个步骤能按时开始。",
+				"term": "需求日期"
+			},
+			"partialShipment": {
+				"definition": "现在只发出部分订货，其余稍后发出。",
+				"term": "分批发货"
+			},
+			"priceList": {
+				"definition": "某个客户或某类客户购买你的物料时所付的价格。",
+				"term": "价目表"
+			},
+			"projectedFinish": {
+				"definition": "按计划订单将完成的时间，与承诺日期并列显示。",
+				"term": "预计完成"
+			},
+			"quantityBreak": {
+				"definition": "达到该数量后单价更低。",
+				"term": "阶梯价"
+			},
+			"quoteRevision": {
+				"definition": "报价单的新版本。它沿用原编号，并替换之前发送的版本。",
+				"term": "报价单修订"
+			},
+			"returnAuthorization": {
+				"definition": "客户贴在退回物品上的编号，让你知道退回的是什么以及原因。",
+				"term": "退货 (RMA)"
+			},
+			"salesOpportunity": {
+				"definition": "在有报价单或订单之前，你正在跟进的潜在销售。",
+				"term": "商机"
+			},
+			"serviceUnit": {
+				"definition": "客户拥有的一台产品，包含序列号、保修和维修历史。",
+				"term": "客户设备"
+			},
+			"skillGate": {
+				"definition": "开工前检查此人是否具备该工作所需的技能。",
+				"term": "技能检查"
+			},
+			"staffingPlan": {
+				"definition": "谁在哪天、哪个班次在哪个工作中心工作。",
+				"term": "人员配置计划"
+			},
+			"weekSignOff": {
+				"definition": "提交一周的工时并获得批准。之后这些工时即被锁定。",
+				"term": "每周工时确认"
 			}
 		},
 		"title": "术语表"
@@ -28326,7 +28585,6 @@
 			"notWritten": "未导入任何内容",
 			"open": "从 CSV 导入",
 			"orPaste": "或在下方粘贴各行",
-			"problemAt": "第 {{row}} 行 {{column}}：",
 			"run_other": "导入 {{count}} 行",
 			"summary": "新建：{{create}} · 更改：{{update}} · 未变：{{skip}}",
 			"title": "从 CSV 导入物料",
@@ -28608,6 +28866,22 @@
 			"production": {
 				"description": "为你制造的零件创建生产工单，在车间报工，并将完工产品入库。",
 				"title": "欢迎使用生产"
+			},
+			"people": {
+				"description": "记录谁能做什么、何时上班、何时不在，并按周确认工时。",
+				"title": "欢迎使用人员"
+			},
+			"sales": {
+				"description": "向客户报价，将报价单转为订单，发出已备好的货物并寄送发票。",
+				"title": "欢迎使用销售"
+			},
+			"scheduling": {
+				"description": "查看每个订单何时完成、哪个工作中心已排满，以及为什么会逾期。",
+				"title": "欢迎使用排程"
+			},
+			"service": {
+				"description": "跟踪客户拥有的产品，以及每一次维修、上门和退货。",
+				"title": "欢迎使用服务"
 			}
 		},
 		"progress": "已完成 {{done}} / {{total}}"
@@ -28861,7 +29135,112 @@
 			"problems": "未导入任何内容。请修正以下各行，然后重新检查文件：",
 			"row": "第 {{row}} 行：{{message}}",
 			"run": "导入",
-			"tooBig": "文件超过 1 MB。"
+			"tooBig": "文件超过 1 MB。",
+			"cell": "第 {{row}} 行，{{column}}：{{message}}",
+			"reasons": {
+				"active_with_change": "此零件来自变更申请；变更发布后才会生效",
+				"address_unknown": "{{customer}} 没有地址 {{value}}",
+				"already_exists_locked": "“{{value}}”已存在，而你无法编辑已有物料",
+				"asset_has_work_center": "资产“{{value}}”已属于另一个工作中心",
+				"bad_characters": "包含此处不能使用的字符",
+				"before_training": "不能早于培训日期",
+				"changed_since_check": "{{name}} 在检查文件后已被更改。请重新检查文件。",
+				"column_missing": "文件需要“{{name}}”列",
+				"contact_name_missing": "联系人需要姓名",
+				"differs_change_on_page": "{{number}} 此处的值不同；请在其自身页面上更改",
+				"future_day": "未来的日期暂不计入",
+				"holds_items": "“{{value}}”中存放着其他物品，因此必须保持为位置",
+				"imported_already": "此文件已导入过，生成了 {{documents}}。请先将其作废再重新导入。",
+				"invalid": "此值无法使用",
+				"item_ambiguous": "多个物料使用编号 {{number}}；请在供应商页面上添加此物料",
+				"item_frozen": "审核中或已批准的变更申请包含此物料，因此它已被冻结",
+				"item_in_stock_use": "此物料有库存移动、批次或序列号，或在未完成的库存作业中，因此其单位和追踪方式不能更改",
+				"item_number_required": "必须填写编号（此工作区的编号为手动输入）",
+				"item_number_unknown": "没有编号为 {{value}} 的物料",
+				"kept_in_other_unit": "{{item}} 以 {{unit}} 计量，而不是 {{typed}}",
+				"kind_needed": "多个物料使用编号 {{number}}；请补充种类",
+				"list_changed_since_check": "检查文件后列表已被更改。请重新检查文件。",
+				"location_needed": "此盘点只覆盖部分库位；请从中选择一个",
+				"location_not_gauge": "“{{value}}”是位置；只有资产才能作为量具",
+				"location_off": "{{location}} 已停用；不能再存放新库存",
+				"location_other_site": "{{location}} 属于另一个站点",
+				"lot_missing": "请填写 {{item}} 的批次或序列号",
+				"lot_unknown": "{{item}} 没有批次或序列号 {{lot}}。请在扫码页面盘点时添加",
+				"manager_loop": "{{name}} 将直接或间接成为自己的主管",
+				"member_ambiguous": "有多个成员名为“{{value}}”；请使用其电子邮件",
+				"member_missing": "此行需要成员的电子邮件或工号",
+				"member_unknown": "此工作区中没有成员“{{value}}”",
+				"more_problems_other": "还有 {{count}} 个问题未显示",
+				"name_has_other_number": "{{number}} 使用此名称；文件中的编号为 {{typed}}",
+				"name_taken_meanwhile": "其中某个名称在此期间已被占用。请重新检查文件。",
+				"name_twice": "文件中此名称出现了两次",
+				"no_conversion": "没有从 {{from}} 到 {{to}}（{{item}} 的单位）的换算",
+				"no_rows": "文件中没有行",
+				"not_currency": "不是币种代码",
+				"not_date": "请按 YYYY-MM-DD 格式填写日期",
+				"not_email": "不是电子邮件地址",
+				"not_found": "未找到“{{value}}”",
+				"not_in_count": "{{name}} 不在此次盘点范围内",
+				"not_kept_in_stock": "{{item}} 不做库存管理",
+				"not_member": "此工作区中没有人使用电子邮件 {{value}}。请先邀请对方。",
+				"not_number": "请输入数字，用小数点表示小数，例如 1250.5",
+				"not_tracked": "{{item}} 不按批次或序列号追踪",
+				"not_url": "不是网址",
+				"not_whole": "{{typed}} 折合为 {{quantity}}，不是整数数量",
+				"number_decimals": "最多 {{decimals}} 位小数的数字",
+				"number_range": "大于 {{min}} 且不超过 {{max}} 的数字",
+				"number_taken": "{{name}} 已使用编号 {{value}}",
+				"on_other_count": "{{item}} 已在盘点 {{counts}} 中",
+				"one_of": "可选值：{{options}}",
+				"parent_is_asset": "“{{value}}”是资产；只有位置才能存放物品",
+				"parent_loop": "上级关系形成了循环",
+				"part_number_ambiguous_other": "此供应商有 {{count}} 个物料使用零件号 {{value}}；请填写 item_number",
+				"part_number_unknown": "此供应商没有物料使用零件号 {{value}}；请填写 item_number",
+				"percent": "0 到 100 之间的百分比",
+				"place_repeated": "{{item}} 在前面某行中已位于此处；请将合计数填在一行中",
+				"positive_number": "请输入大于零的数字",
+				"preferred_elsewhere": "{{supplier}} 是 {{item}} 的首选供应商；请将 preferred 留空，或在供应商页面上更改",
+				"price_missing": "此行有 {{name}}，但没有 unit_price",
+				"purchase_unit_needed": "请填写包含 {{quantity}} {{unit}} 的 purchase_unit",
+				"quantity_repeated": "{{item}} 在 {{currency}} 中此数量出现了两次",
+				"quote_open": "已报价的值永远不会关闭",
+				"required": "请填写此项",
+				"revision_needed": "{{number}} 有多个修订版；请指明是哪一个",
+				"revision_no_current": "{{number}} 没有当前修订版；请指定一个",
+				"revision_not_by_import": "此编号存在，但没有该修订版；请在物料页面上创建修订版",
+				"revision_released": "此修订版已不再是草稿；请在物料页面上更改其单位、供应方式或追踪方式",
+				"revision_unknown": "{{number}} 没有修订版 {{revision}}",
+				"row_repeated": "此行与第 {{other}} 行重复",
+				"rows_disagree": "{{item}} 的第一行此处的值不同；同一物料的各行必须一致",
+				"serial_one_or_none": "一个序列号要么有一件，要么没有：请输入 1 或 0",
+				"serial_one_piece": "一个序列号对应一件；请每件各占一行",
+				"serial_repeated": "序列号 {{lot}} 已出现在前面某行",
+				"service_not_tracked": "服务类物料永不追踪",
+				"shift_needs_site": "多个站点都有名为“{{value}}”的班次。请同时填写站点。",
+				"skill_level": "1 学习中，2 可独立工作，3 可指导他人",
+				"status_not_by_import": "状态不能通过导入更改；请在物料页面上发布修订版",
+				"supplier_approved": "{{number}} 已获批准；更改其名称或税号会撤销批准，因此请在供应商页面上操作",
+				"supplier_new_status": "新供应商为启用或停用状态；批准在其页面上进行",
+				"supplier_waiting": "{{number}} 正在等待批准；其名称和税号暂时不能更改",
+				"too_deep": "位置最多嵌套 {{max}} 层",
+				"too_large": "数字太大",
+				"too_long": "最多 {{max}} 个字符",
+				"too_many_items": "最多只能有 {{max}} 个物料",
+				"too_many_price_breaks": "{{item}} 的阶梯价将超过 {{max}} 个",
+				"too_many_rows": "每次最多导入 {{max}} 行",
+				"too_small": "对于物料的单位来说太小",
+				"tracking_needs_lots": "请先启用“批次”模块：批次和序列号需要它",
+				"unit_decimals": "以 {{unit}} 计的数量最多 {{decimals}} 位小数",
+				"unit_has_prices": "{{item}} 已保存按采购单位的价格；请在供应商页面上更改单位",
+				"unit_in_boms": "物料清单使用了此物料；请在物料页面上更改其单位",
+				"unit_in_use": "订单、最低库存、看板卡或供应商零件以此物料的单位填写；请在物料页面上更改",
+				"unit_name_missing": "请填写名称、物料或序列号",
+				"units_held_needed": "请说明一个 {{purchaseUnit}} 包含多少 {{unit}}",
+				"warranty_before_shipping": "保修结束日期不能早于发货日期",
+				"whole_number": "{{min}} 到 {{max}} 之间的整数",
+				"yes_no": "请填写 yes 或 no",
+				"zero_or_more": "请输入大于或等于零的数字，用小数点表示小数，或留空"
+			}
 		},
 		"open": "打开",
 		"sample": {
@@ -28940,6 +29319,25 @@
 				"firstOrder": "创建生产工单",
 				"firstReport": "在工序上报工",
 				"project": "选择生产工单所属的项目"
+			},
+			"people": {
+				"firstProfile": "完善一个人员档案",
+				"firstShift": "设置一个班次",
+				"firstSkill": "添加一项技能"
+			},
+			"sales": {
+				"firstCustomer": "添加一个客户",
+				"firstOrder": "确认一个订单",
+				"firstQuote": "发送一份报价单"
+			},
+			"scheduling": {
+				"firstPlan": "运行第一次计划",
+				"hours": "设置工作时间和节假日"
+			},
+			"service": {
+				"firstJob": "创建一个服务工单",
+				"firstUnit": "添加一台客户设备",
+				"project": "选择服务工单所在的项目"
 			}
 		}
 	},
@@ -29260,7 +29658,6 @@
 				"noFile": "未选择文件",
 				"notWritten": "未保存任何内容。请更正文件后重新选择。",
 				"open": "导入结果",
-				"problemAt": "第 {{row}} 行 {{column}}：",
 				"run_other": "保存 {{count}} 条结果",
 				"summary": "新发现：{{create}} · 结果：{{update}} · 未变：{{skip}}",
 				"title": "导入盘点结果",
@@ -29812,7 +30209,10 @@
 				"lotExpired": "使用了已过期的库存",
 				"lotExpiryDiffers": "该批次原有的到期日期不同"
 			},
-			"sourceWorkOrder": "生产工单"
+			"sourceWorkOrder": "生产工单",
+			"sourceReturn": "客户退货",
+			"sourceSalesOrder": "销售订单",
+			"sourceServiceJob": "服务工单"
 		},
 		"kanban": {
 			"alreadyAsked": "补货已在进行中",
@@ -30148,7 +30548,8 @@
 				"back": "删除最后一位数字",
 				"point": "小数点"
 			},
-			"unsaved": "已输入数量但尚未保存。请先保存或取消，然后再扫描。"
+			"unsaved": "已输入数量但尚未保存。请先保存或取消，然后再扫描。",
+			"hiddenForYou": "此处不显示数量。你仍可查看物品位置并移动它们。"
 		},
 		"settings": {
 			"addReason": "添加原因",
@@ -30255,7 +30656,6 @@
 				"noFile": "未选择文件",
 				"notWritten": "未保存任何内容。请修正这些行，然后重新选择文件。",
 				"refused": "未保存任何内容。",
-				"row": "第 {{row}} 行：",
 				"run_other": "导入 {{count}} 行",
 				"template": "保存示例文件",
 				"title": "导入期初库存",
@@ -30979,7 +31379,8 @@
 				"order": "创建订单",
 				"reopen": "重新打开",
 				"savePrices": "将价格保存到供应商",
-				"send": "发送"
+				"send": "发送",
+				"pdf": "下载 PDF"
 			},
 			"back": "返回报价",
 			"compare": {
@@ -31204,7 +31605,7 @@
 				"done": "完成",
 				"email": "通过邮件发送链接",
 				"emailFailed": "发送到 {{address}} 的邮件失败。请自行发送链接。",
-				"emailHint": "由此服务器发送，回复会发到你的邮箱。",
+				"emailHint": "从此服务器发送，回复将发往你的地址。询价单以 PDF 附件形式发送。",
 				"emailNone": "没有邮箱地址。请自行发送链接。",
 				"emailNotSent": "未发送邮件。请自行发送链接。",
 				"emailOff": "此服务器不发送邮件。你会获得链接，请自行发送。",
@@ -31250,6 +31651,10 @@
 				"label": "显示内容",
 				"quotes": "供应商报价",
 				"requests": "询价单"
+			},
+			"pdf": {
+				"intro": "请提供每个数量的价格和交货周期。",
+				"title": "询价单"
 			}
 		},
 		"requests": {
@@ -31524,7 +31929,6 @@
 				"moreRows_other": "以及另外 {{count}} 个",
 				"notWritten": "未导入任何内容",
 				"orPaste": "或在下方粘贴各行",
-				"problemAt": "第 {{row}} 行，{{column}}：",
 				"problems": "请先修正以下问题",
 				"run_other": "导入 {{count}} 个供应商",
 				"similar_other": "{{count}} 个新供应商与已有供应商相似",
@@ -32283,7 +32687,11 @@
 			"wipOther": "其他 {{amount}}",
 			"wipStock": "{{amount}} 已转入库存",
 			"wipTime": "工时 {{amount}}",
-			"writtenOff": "已核销"
+			"writtenOff": "已核销",
+			"noStops": "此期间没有停工。",
+			"stops": "按原因统计停工",
+			"stopsNote": "有人停止工作后，工作停滞的小时数。",
+			"stopsOf_other": "{{reason}}（{{count}} 次停工）"
 		},
 		"floor": {
 			"close": "关闭",
@@ -32497,7 +32905,15 @@
 				"station": "工位"
 			},
 			"waitingHere_other": "此设备上有 {{count}} 项更改等待恢复联网后发送。",
-			"you": "你"
+			"you": "你",
+			"stop": {
+				"change": "更改停工原因",
+				"hint": "你的计时已停止。请说明遇到了什么阻碍。",
+				"save": "保存原因",
+				"saved": "原因已保存。",
+				"since": "停工于 {{time}}",
+				"title": "为什么停工？"
+			}
 		},
 		"instructions": {
 			"actions": {
@@ -32683,7 +33099,10 @@
 				"stepOf": "{{number}} / {{count}}",
 				"takePhoto": "拍照",
 				"title": "作业指导书",
-				"typeNumber": "请输入数字。"
+				"typeNumber": "请输入数字。",
+				"finishedLater": "指导书已完成。将在你重新联网后发送。",
+				"needsConnection": "此操作需要网络连接。请在联网后重试。",
+				"photoWaiting": "照片会保存在此设备上，直到发送成功。"
 			},
 			"properties": {
 				"created": "创建时间",
@@ -33081,7 +33500,8 @@
 				"started": "实际开始",
 				"status": "状态",
 				"task": "任务",
-				"workCenter": "工作中心"
+				"workCenter": "工作中心",
+				"plannedFinish": "计划完成"
 			},
 			"history": {
 				"materialAdded": "添加了材料 {{item}}",
@@ -33290,6 +33710,23 @@
 			"webhookFamily": {
 				"description": "生产工单的创建、下达、完工、关闭或取消，以及其工序上的作业",
 				"label": "生产工单"
+			},
+			"pause": {
+				"description": "此工单上的所有计时都会停止。在你恢复之前，任何人都不能对其报工。",
+				"title": "暂停 {{number}}？"
+			},
+			"stops": {
+				"dialogTitle": "为什么停工？",
+				"edit": "说明 {{operation}} 停工的原因",
+				"more": "显示最近的 {{count}} 次停工。",
+				"none": "无原因",
+				"noReason": "未填写原因",
+				"note": "备注",
+				"now": "已停工",
+				"reason": "原因",
+				"save": "保存原因",
+				"showAll_other": "显示全部 {{count}} 次停工",
+				"title": "停工"
 			}
 		},
 		"output": {
@@ -33547,12 +33984,13 @@
 			"reasonActive": "{{name}} 可供选择",
 			"reasonKind": {
 				"rework": "返工",
-				"scrap": "报废"
+				"scrap": "报废",
+				"stop": "停工"
 			},
 			"reasonKindLabel": "用于",
 			"reasonName": "原因",
 			"reasonPlaceholder": "例如：尺寸错误",
-			"reasonsDescription": "产品报废或退回返工的原因。已使用过的原因可以停用，但不能删除。",
+			"reasonsDescription": "产品报废或退回返工的原因，以及停工的原因。已使用过的原因可以停用，但不能删除。",
 			"reasonsTitle": "原因",
 			"requireRecordReview": "关闭前必须确认生产记录",
 			"requireRecordReviewHint": "由专人检查制造和使用的内容，并签署记录。",
@@ -33566,7 +34004,9 @@
 			"within": {
 				"silent": "允许且不警告",
 				"warn": "先警告"
-			}
+			},
+			"requireStopReason": "始终询问停工原因",
+			"requireStopReasonHint": "有人暂停工作时，工序页面会先要求填写原因。停止计时永远不会被阻止。"
 		},
 		"status": {
 			"cancelled": "已取消",
@@ -33596,5 +34036,4016 @@
 			"settings": "设置"
 		},
 		"title": "生产"
+	},
+	"customerPortal": {
+		"eyebrow": "客户门户",
+		"files": {
+			"download": "下载",
+			"downloadNamed": "下载 {{name}}",
+			"failed": "无法下载文件。请重试。",
+			"title": "文件"
+		},
+		"intro": "你在 {{company}} 的订单、报价单和服务工单。此页面始终保持最新。",
+		"jobs": {
+			"completed": "完成于 {{date}}",
+			"estimateWaiting": "有一份估价等待你答复。请使用你收到的相应链接。",
+			"opened": "创建于 {{date}}",
+			"status": {
+				"completed": "已完成",
+				"in_progress": "进行中",
+				"on_hold": "已暂停",
+				"open": "已受理"
+			},
+			"title": "服务"
+		},
+		"links": {
+			"another": "再创建一个链接",
+			"description": "客户无需账号即可打开的页面：未完成订单、发货、报价单、服务工单以及你共享的文件。客户只能查看。",
+			"inactive": "此客户未启用，因此其链接无法打开，也不能创建新链接。",
+			"showPrices": "在此页面显示价格",
+			"title": "门户链接",
+			"withPrices": "显示价格"
+		},
+		"nothing": "目前没有可显示的内容。",
+		"orders": {
+			"noMore": "不会再发货",
+			"ordered": "下单于 {{date}}",
+			"promised": "承诺于 {{date}}",
+			"shipments": "发货",
+			"shippedOf": "已发货 {{shipped}} / {{quantity}}",
+			"status": {
+				"closed": "已完成",
+				"open": "进行中",
+				"partly_shipped": "部分发货",
+				"shipped": "已发货"
+			},
+			"title": "订单",
+			"total": "含税合计",
+			"tracking": "运单号 {{number}}"
+		},
+		"quotes": {
+			"answer": "如需接受或拒绝，请使用随此报价单发送的邮件中的链接。",
+			"revision": "{{number}}（修订版 {{revision}}）",
+			"sent": "发送于 {{date}}",
+			"title": "等待你答复的报价单",
+			"validUntil": "有效期至 {{date}}",
+			"waiting": "等待你答复"
+		},
+		"title": "你的订单",
+		"yourReference": "你的参考号 {{reference}}"
+	},
+	"customers": {
+		"actions": {
+			"activate": "设为活跃",
+			"activated": "{{name}} 已设为活跃",
+			"delete": "删除",
+			"edit": "编辑",
+			"editNamed": "编辑 {{name}}",
+			"held": "{{name}} 已暂停",
+			"hold": "暂停",
+			"holdHint": "仍可准备报价单和订单，但在你取消暂停之前，不能确认或发货。",
+			"holdTitle": "暂停 {{name}}？",
+			"newQuote": "新建报价单",
+			"removeNamed": "删除 {{name}}",
+			"resume": "取消暂停",
+			"turnedOff": "{{name}} 已停用",
+			"turnOff": "停用",
+			"turnOffHint": "新的报价单、订单或工单都不能再选择此客户。已为其完成的一切都会保留。",
+			"turnOffTitle": "停用 {{name}}？",
+			"turnOn": "启用"
+		},
+		"addresses": {
+			"add": "添加地址",
+			"billTo": "收票地址",
+			"editTitle": "编辑地址",
+			"empty": "暂无地址。报价单、订单和发票会打印地址。",
+			"name": "地址名称",
+			"nameExample": "总部",
+			"newTitle": "新建地址",
+			"noLines": "暂无地址行",
+			"none": "无地址",
+			"notesHint": "例如门卫开放时间或应找的联系人。",
+			"removeHint": "已发送的单据保留打印时的地址。",
+			"shipTo": "收货地址",
+			"title": "地址",
+			"useBillTo": "可将发票寄到此处",
+			"useShipTo": "可将货物发到此处"
+		},
+		"audit": {
+			"category": "客户",
+			"created": "添加了客户",
+			"deleted": "删除了客户",
+			"imported": "导入了客户",
+			"statusChanged": "更改了客户状态"
+		},
+		"banner": {
+			"inactive": "已停用",
+			"inactiveHint": "新内容都不能再选择此客户。启用后即可再次向其销售。",
+			"onHold": "已暂停",
+			"onHoldHint": "可以准备报价单和订单，但不能确认或发货。"
+		},
+		"contacts": {
+			"add": "添加联系人",
+			"editTitle": "编辑联系人",
+			"empty": "暂无联系人。请添加接收报价单和发票的人员。",
+			"main": "主要",
+			"makeMain": "主要联系人",
+			"name": "姓名",
+			"newTitle": "新建联系人",
+			"none": "无联系人",
+			"removeHint": "已发送的单据保留当时的联系人。",
+			"role": "职责",
+			"roles": {
+				"accounts": "财务",
+				"buyer": "采购",
+				"engineering": "工程",
+				"other": "其他",
+				"receiving": "收货",
+				"service": "服务"
+			},
+			"title": "联系人"
+		},
+		"delete": {
+			"description": "将删除此客户及其联系人、地址和料号。此操作无法撤销。",
+			"done": "{{name}} 已删除",
+			"title": "删除 {{name}}？",
+			"usedDescription": "有单据、客户设备或商机引用了此客户。请改为停用：它会保留在这些记录的历史中。",
+			"usedTitle": "无法删除 {{name}}"
+		},
+		"documents": {
+			"all": "查看全部",
+			"empty": "此客户暂无内容。报价单、订单、发票、工单和客户设备会显示在这里。",
+			"loading": "正在加载单据",
+			"opportunities": "商机",
+			"title": "单据"
+		},
+		"fields": {
+			"contact": "联系人",
+			"currency": "币种",
+			"email": "电子邮件",
+			"externalRef": "其他系统中的编号",
+			"name": "名称",
+			"notes": "备注",
+			"owner": "负责人",
+			"paymentDays": "付款天数",
+			"paymentTerms": "付款条件",
+			"phone": "电话",
+			"priceList": "价目表",
+			"status": "状态",
+			"taxId": "税号",
+			"taxPercent": "税率 (%)",
+			"type": "类型",
+			"website": "网站"
+		},
+		"files": {
+			"done": "已与客户共享 {{name}}",
+			"elsewhere": "从其他记录共享",
+			"share": "与客户共享",
+			"shared": "已与客户共享",
+			"stop": "停止共享",
+			"stopNamed": "停止共享 {{name}}",
+			"stopped": "已停止共享 {{name}}",
+			"title": "文件"
+		},
+		"form": {
+			"create": "添加客户",
+			"created": "已添加 {{number}}",
+			"editDescription": "已发送的单据保留发送时的信息。",
+			"editTitle": "编辑客户",
+			"more": "更多信息",
+			"newDescription": "只需填写名称，其余信息可稍后补充。",
+			"newTitle": "新建客户",
+			"noOwner": "无负责人",
+			"notesHint": "仅团队内部可见，客户永远看不到。",
+			"paymentDaysHint": "留空则使用销售设置。",
+			"paymentDaysInvalid": "请输入整数付款天数。",
+			"paymentTermsExample": "30 天净付",
+			"save": "保存",
+			"saved": "已保存",
+			"standardPrices": "标准价格",
+			"typeExample": "经销商"
+		},
+		"history": {
+			"addressAdded": "添加了地址 {{name}}",
+			"addressRemoved": "删除了地址 {{name}}",
+			"addressUpdated": "更改了地址 {{name}}",
+			"contactAdded": "添加了联系人 {{name}}",
+			"contactRemoved": "删除了联系人 {{name}}",
+			"contactUpdated": "更改了联系人 {{name}}",
+			"fileShared": "与客户共享了文件 {{file}}",
+			"fileUnshared": "停止共享文件 {{file}}",
+			"partNumberRemoved": "移除了 {{item}} 的客户料号",
+			"partNumberSet": "将 {{item}} 的客户料号设为 {{number}}",
+			"warnSimilar": "已存在名称相似的客户"
+		},
+		"import": {
+			"action": "导入客户",
+			"columnsHint": "只需要“name”列。导出列表即可获得包含所有列的文件。",
+			"description": "请先检查文件。导入之前不会保存任何内容，导入时所有行要么全部保存，要么全部不保存。",
+			"differs_other": "{{count}} 个客户与文件不同，将保持不变",
+			"existing": "已有的客户",
+			"run_other": "导入 {{count}} 个客户",
+			"similar_other": "{{count}} 个新客户与已有客户相似",
+			"similarRow": "{{name}} 与 {{existing}}（{{number}}）相似",
+			"skipHint": "只添加新客户。检查结果会列出文件中的不同之处。",
+			"summary": "新增 {{create}} 个，更新 {{update}} 个，保持不变 {{skip}} 个",
+			"title": "导入客户",
+			"tooLarge": "文件大于 2 MB。请拆分后分批导入。",
+			"updateHint": "文件中的字段会替换已保存的值。空单元格不做更改。检查结果会列出将要更改的内容。",
+			"willChange_other": "{{count}} 个客户将被更改"
+		},
+		"list": {
+			"anyStatus": "任意状态",
+			"anyType": "任意类型",
+			"clear": "清除筛选",
+			"emptyDescription": "添加你的销售对象公司，或从 CSV 文件导入。",
+			"emptyTitle": "暂无客户",
+			"more": "显示更多",
+			"noMatchDescription": "请尝试其他关键词或清除筛选。",
+			"noMatchTitle": "没有匹配的客户",
+			"search": "搜索客户",
+			"shown_other": "{{shown}} / {{count}} 个客户"
+		},
+		"new": "新建客户",
+		"page": {
+			"added": "添加于 {{date}}",
+			"addedBy": "{{name}} 于 {{date}} 添加",
+			"back": "客户",
+			"days_other": "{{count}} 天",
+			"history": "历史记录",
+			"missingDescription": "它已被删除，或链接有误。",
+			"missingTitle": "未找到客户",
+			"noAccessDescription": "你的角色不包含客户权限。如有需要，请联系管理员。",
+			"noAccessTitle": "你无法打开客户",
+			"none": "无",
+			"noOwnList": "没有专属价目表",
+			"noOwnListHint": "按其客户类型的价目表计价，没有则按标准价格。",
+			"overview": "概览"
+		},
+		"parts": {
+			"add": "添加客户料号",
+			"customer": "客户",
+			"editTitle": "编辑客户料号",
+			"empty": "暂无客户料号。添加此客户对你的物料使用的编号，它们会打印在报价单、订单和发票上。",
+			"emptyItem": "没有客户为此物料设置自己的编号。",
+			"hint": "客户对你的物料使用的编号，会打印在你的编号旁边。",
+			"item": "物料",
+			"loading": "正在加载客户料号",
+			"name": "客户使用的名称",
+			"noMatch": "没有匹配的客户料号。",
+			"number": "客户料号",
+			"removeHint": "已发送的单据保留发送时的编号。",
+			"search": "搜索客户料号",
+			"tab": "客户料号",
+			"title": "客户料号"
+		},
+		"picker": {
+			"createNamed": "添加“{{name}}”",
+			"empty": "暂无客户。",
+			"error": "无法加载客户。",
+			"loading": "正在加载…",
+			"noMatch": "没有匹配的客户。",
+			"placeholder": "选择客户",
+			"search": "按名称或编号搜索"
+		},
+		"problems": {
+			"inactive": "{{customer}} 已停用。请先启用该客户。",
+			"nameTaken": "{{number}} 已使用名称 {{name}}。",
+			"onHold": "{{customer}} 已暂停。请先取消该客户的暂停。",
+			"onHoldDraft": "{{customer}} 已暂停。你可以准备此单据，但不能确认或发货。",
+			"similar": "{{number}} {{name}} 看起来是同一个客户。"
+		},
+		"saveError": "未保存。请重试。",
+		"status": {
+			"active": "活跃",
+			"inactive": "已停用",
+			"on_hold": "已暂停",
+			"prospect": "潜在客户",
+			"reason": "原因"
+		},
+		"webhookFamily": {
+			"description": "客户被添加、状态变更或被删除。",
+			"label": "客户"
+		}
+	},
+	"people": {
+		"absences": {
+			"add": "添加缺勤",
+			"ahead": "即将到来",
+			"away": "不在岗",
+			"calendar": "缺勤日历",
+			"day": "日",
+			"editTitle": "{{name}} 的缺勤",
+			"emptyDescription": "本月计划的缺勤和加班会显示在这里。",
+			"emptyTitle": "{{month}} 无人缺勤",
+			"endBeforeStart": "最后一天不能早于第一天。",
+			"failed": "无法保存缺勤。请重试。",
+			"from": "开始",
+			"hoursADay_other": "每天 {{count}} 小时",
+			"hoursOff": "每天缺勤小时数",
+			"hoursOffHint": "用于部分时间缺勤，例如看医生。",
+			"kinds": {
+				"other": "其他",
+				"sick": "病假",
+				"training": "培训",
+				"vacation": "休假"
+			},
+			"month": "月",
+			"nextMonth": "下个月",
+			"noneAhead": "没有计划的缺勤。",
+			"note": "备注",
+			"overtime": {
+				"add": "添加加班",
+				"choose": "选择工作中心",
+				"count_other": "加班 {{count}} 小时",
+				"hint": "加班安排在某个工作中心，并计入其产能。",
+				"hours": "加班小时数",
+				"on": "{{date}} 在 {{workCenter}} 加班",
+				"saved": "已安排加班",
+				"title": "加班"
+			},
+			"past": "已过去",
+			"person": "人员",
+			"previousMonth": "上个月",
+			"private": "原因和备注仅本人、其主管以及管理人员档案的人可见。",
+			"range": "{{from}} 至 {{to}}",
+			"reason": "原因",
+			"remove": "移除缺勤",
+			"removed": "缺勤已移除",
+			"save": "保存",
+			"saved": "缺勤已保存",
+			"thisMonth": "本月",
+			"to": "结束",
+			"views": {
+				"calendar": "日历",
+				"label": "缺勤视图",
+				"list": "列表"
+			},
+			"wholeDay": "整天"
+		},
+		"attendance": {
+			"actions": {
+				"add": "添加时间",
+				"correct": "更正时间",
+				"export": "导出 CSV",
+				"restore": "恢复",
+				"review": "确认无误",
+				"reviewAll": "全部无误",
+				"void": "剔除"
+			},
+			"add": {
+				"description": "用于某人无法打卡的日子。",
+				"title": "添加时间",
+				"wrongOrder": "下班打卡时间必须晚于上班打卡时间。",
+				"zone": "时区：{{zone}}"
+			},
+			"added": "时间已添加",
+			"allReviewed": {
+				"description": "忘记下班打卡的记录以及员工自行添加的时间会在这里等待检查。",
+				"title": "没有需要检查的内容"
+			},
+			"audit": {
+				"corrected": "更正了考勤",
+				"exported": "导出了考勤"
+			},
+			"badges": {
+				"edited": "手动",
+				"forgotten": "未下班打卡",
+				"review": "待检查",
+				"voided": "已剔除"
+			},
+			"closed": "节假日",
+			"columns": {
+				"in": "上班打卡",
+				"out": "下班打卡"
+			},
+			"correct": {
+				"description": "原来的时间会保留在历史记录中。",
+				"title": "更正 {{name}} 的时间"
+			},
+			"corrected": "时间已更正",
+			"download": "下载",
+			"editedBy": "由 {{name}} 添加或更正",
+			"empty": {
+				"description": "员工打卡后，时间会显示在这里。",
+				"title": "本周没有打卡时间"
+			},
+			"exportDescription": "每次上班打卡对应一行。",
+			"exportFailed": "无法生成文件。请重试。",
+			"history": {
+				"added": "手动添加",
+				"corrected": "已更正",
+				"forgotten_closed": "事后补打下班卡",
+				"restored": "已恢复",
+				"reviewed": "已检查",
+				"voided": "已剔除"
+			},
+			"leftAt": "{{time}} 离开",
+			"nobody": {
+				"description": "没有人符合此筛选条件。",
+				"title": "没有可显示的人员"
+			},
+			"notice": {
+				"content": "在有人填写离开时间之前，其工时保持未结。",
+				"ownContent": "你仍处于上班打卡状态。请填写离开时间。",
+				"ownTitle": "你忘记下班打卡了吗？",
+				"title": "{{personName}} 可能忘记下班打卡了"
+			},
+			"ofPlanned": "计划 {{hours}}",
+			"over": "加班 {{hours}}",
+			"restore": {
+				"description": "它会重新计入。",
+				"title": "恢复此记录？"
+			},
+			"reviewed_other": "已检查 {{count}} 条记录",
+			"since": "自 {{time}} 起",
+			"state": {
+				"away": "不在岗",
+				"expected": "应到，尚未到岗",
+				"forgotten": "忘记下班打卡",
+				"in": "已上班打卡",
+				"off": "今天无排班",
+				"out": "今天已离开"
+			},
+			"toReview_other": "{{count}} 条记录待检查",
+			"truncated": "内容超出显示范围。请选择更少的天数或单个人员。",
+			"views": {
+				"days": "按天",
+				"label": "考勤视图",
+				"now": "当前",
+				"review": "待检查",
+				"week": "按周"
+			},
+			"void": {
+				"description": "它将不再计入，但仍可见，并且可以恢复。",
+				"title": "剔除此记录？"
+			},
+			"worked": "已工作"
+		},
+		"clock": {
+			"addNote": "添加备注",
+			"allHours": "我的所有时间",
+			"breakOff": "已扣除休息时间 {{time}}。",
+			"clockIn": "上班打卡",
+			"clockOut": "下班打卡",
+			"doneIn": "已于 {{time}} 上班打卡",
+			"doneOut": "已下班打卡。今天 {{hours}}。",
+			"failed": "无法连接服务器，未保存任何内容。请重试。",
+			"forgot": {
+				"description": "你于 {{time}} 上班打卡，但一直没有下班打卡。",
+				"hint": "事后会有人核对这个时间。",
+				"now": "刚才",
+				"save": "仅保存",
+				"saveAndIn": "保存并上班打卡",
+				"shiftEnd": "我的班次结束时，{{time}}",
+				"title": "你忘记下班打卡了",
+				"when": "你是什么时候离开的？"
+			},
+			"in": "已上班打卡",
+			"inSince": "自 {{time}} 起已上班打卡",
+			"myWeek": "我的一周",
+			"note": "备注（可选）",
+			"nothingToday": "今天暂无打卡时间。",
+			"notIn": "你尚未上班打卡",
+			"off": {
+				"description": "管理员可以在“人员”的设置中启用此功能。",
+				"title": "打卡功能已关闭"
+			},
+			"out": "已下班打卡",
+			"shift": "{{name}}，{{from}} 至 {{to}}",
+			"since": "自 {{time}} 起，目前 {{hours}}",
+			"stillIn": "现在",
+			"today": "今天",
+			"todayPlanned": "今天计划",
+			"todayTitle": "今天的打卡时间",
+			"week": "本周"
+		},
+		"hours": {
+			"allDepartments": "所有部门",
+			"because": "原因：{{reason}}",
+			"change": "{{field}}：{{from}} → {{to}}",
+			"department": "部门",
+			"everyone": "所有人",
+			"failed": "无法保存。请重试。",
+			"from": "从",
+			"history": "历史记录",
+			"less": "< 1 分",
+			"nextWeek": "下周",
+			"noHistory": "没有任何更改。",
+			"openQuestions_other": "{{count}} 项待检查",
+			"overtime": "加班",
+			"person": "人员",
+			"planned": "计划",
+			"previousWeek": "上周",
+			"reason": "原因",
+			"save": "保存",
+			"thisWeek": "本周",
+			"to": "到",
+			"week": "周"
+		},
+		"noAccess": {
+			"description": "你的角色无法查看人员档案。请联系工作区管理员获取权限。",
+			"title": "无权访问人员"
+		},
+		"pages": {
+			"clock": "上下班打卡"
+		},
+		"people": {
+			"allDepartments": "所有部门",
+			"approvers": {
+				"hint": "在指定人员之后，这些部门中的所有人及其负责人也会被请求审批。",
+				"needsOne": "请至少添加一个人员、角色或部门。",
+				"title": "部门"
+			},
+			"audit": {
+				"absenceCreated": "添加了缺勤",
+				"absenceDeleted": "移除了缺勤",
+				"absenceUpdated": "更改了缺勤",
+				"categories": {
+					"heldSkill": "人员技能",
+					"pass": "临时许可",
+					"person": "档案"
+				},
+				"departmentChanged": "更改了部门",
+				"passGranted": "允许某人在不具备该技能的情况下开工",
+				"personImported": "导入了人员档案",
+				"personUpdated": "更改了人员档案",
+				"settingsChanged": "更改了人员设置",
+				"shiftChanged": "更改了班次",
+				"skillChanged": "更改了技能",
+				"skillGranted": "为人员授予了技能",
+				"skillRemoved": "收回了人员的技能",
+				"skillUpdated": "更改了人员的技能"
+			},
+			"awayToday": "今天不在岗",
+			"back": "人员",
+			"clear": "清除筛选",
+			"department": "部门",
+			"edit": {
+				"action": "编辑档案",
+				"failed": "无法保存档案。请重试。",
+				"managerHint": "一个人不能向其下属汇报。",
+				"notesHint": "仅管理人员档案的人可见。",
+				"ownDescription": "你可以更改电话号码，以及工作区允许你自行填写的字段。",
+				"ownTitle": "编辑我的档案",
+				"save": "保存",
+				"saved": "档案已保存",
+				"title": "编辑 {{name}}",
+				"weeklyHoursHint": "留空则使用工作区的 {{hours}} 小时。"
+			},
+			"fields": {
+				"department": "部门",
+				"email": "电子邮件",
+				"employeeNumber": "工号",
+				"manager": "主管",
+				"phone": "电话",
+				"privateNotes": "私密备注",
+				"shift": "班次",
+				"site": "站点",
+				"startedOn": "入职日期",
+				"title": "职位",
+				"weeklyHours": "每周工时",
+				"workCenter": "工作中心"
+			},
+			"import": {
+				"action": "导入",
+				"description": "从 CSV 文件更新档案。每一行按电子邮件匹配到成员；导入不会邀请任何人。",
+				"title": "导入人员"
+			},
+			"mine": "我的档案",
+			"more": "显示更多",
+			"no": "否",
+			"nobodyAway": "今天没有人不在岗。",
+			"noMatchDescription": "请尝试其他搜索或清除筛选。",
+			"noMatchTitle": "没有匹配的人员",
+			"none": "无",
+			"notFoundDescription": "此人可能已离开工作区，或者你无法查看其档案。",
+			"notFoundTitle": "未找到人员",
+			"page": {
+				"details": "详细信息",
+				"employment": "雇佣信息",
+				"employmentPrivate": "仅本人、其主管以及管理人员档案的人可见。",
+				"fields": "更多信息",
+				"history": "历史记录",
+				"noNotes": "暂无备注。",
+				"notesPrivate": "私密备注，仅管理人员档案的人可见。",
+				"nothingMore": "暂无更多内容。",
+				"profile": "档案",
+				"team": "团队"
+			},
+			"pickers": {
+				"department": "部门",
+				"noDepartments": "暂无部门",
+				"noMatch": "没有匹配项",
+				"noSkills": "暂无技能",
+				"person": "人员",
+				"searchDepartment": "搜索部门",
+				"searchPerson": "搜索人员",
+				"searchSkill": "搜索技能",
+				"skill": "技能"
+			},
+			"privateField": "仅你本人以及管理人员档案的人可见。",
+			"search": "搜索人员",
+			"webhookFamilies": {
+				"absence": {
+					"description": "缺勤被添加、更改或移除：包括人员和日期，但绝不包含原因。",
+					"label": "缺勤"
+				},
+				"person": {
+					"description": "某人的档案已更改。只包含是谁的档案，绝不包含内容。",
+					"label": "档案"
+				},
+				"skill": {
+					"description": "技能被授予、更改、收回或即将到期：包括人员、技能和有效期，但绝不包含备注。",
+					"label": "人员技能"
+				}
+			},
+			"who": {
+				"all": "所有人",
+				"away": "今天不在岗",
+				"label": "人员",
+				"team": "我的团队"
+			},
+			"yes": "是",
+			"you": "你"
+		},
+		"settings": {
+			"actionsFor": "{{name}} 的操作",
+			"deleted": "{{name}} 已删除",
+			"departments": {
+				"add": "新建部门",
+				"deleteHint": "部门中的人员保留其档案，但不再属于任何部门。",
+				"description": "为人员分组并指定负责人。部门可以在审批策略中审批请求。",
+				"edit": "编辑部门",
+				"empty": "暂无部门。",
+				"lead": "负责人",
+				"leadHint": "需要部门审批时，会请求其负责人。",
+				"leads": "负责",
+				"parent": "上级部门",
+				"people_other": "{{count}} 人",
+				"title": "部门",
+				"top": "无上级部门"
+			},
+			"failed": "无法保存。请重试。",
+			"fields": {
+				"add": "新建字段",
+				"deleteHint": "此字段的所有值也会被删除。",
+				"description": "需要记录的人员额外信息。",
+				"edit": "编辑字段",
+				"empty": "暂无档案字段。",
+				"options": "选项",
+				"optionsHint": "每行一个选项。",
+				"own": "由本人填写",
+				"ownBadge": "本人填写",
+				"ownHint": "本人可以在自己的档案中更改此字段。",
+				"private": "私密",
+				"privateBadge": "私密",
+				"privateHint": "仅管理人员档案的人可见；本人可以编辑时，本人也可见。",
+				"title": "档案字段",
+				"type": "类型",
+				"types": {
+					"boolean": "是或否",
+					"date": "日期",
+					"number": "数字",
+					"select": "选项",
+					"text": "文本"
+				}
+			},
+			"general": {
+				"attendance": "上下班打卡",
+				"attendanceHint": "人员记录到岗和离开的时间。",
+				"description": "工时、考勤和技能对所有人的规则。",
+				"forgot": "多久后视为忘记下班打卡",
+				"forgotHint": "未结的打卡时间超过这么多小时后，视为忘记下班打卡。",
+				"forgotRange": "请输入 1 到 48 之间的整数小时。",
+				"hours": "小时",
+				"hoursRange": "请输入 1 到 168 之间的小时数。",
+				"skillNotice": "技能到期前提醒",
+				"skillNoticeHint": "提前天数。本人及其主管会收到一次提醒。",
+				"title": "常规",
+				"weeklyHours": "每周工时",
+				"weeklyHoursHint": "用于未设置个人工时的人员。",
+				"weekSignOff": "按周确认工时",
+				"weekSignOffHint": "每周的工时需要提交并获得批准。"
+			},
+			"loading": "正在加载设置",
+			"name": "名称",
+			"off": "已关闭",
+			"save": "保存",
+			"saved": "已保存",
+			"shifts": {
+				"add": "新建班次",
+				"break": "休息时间（分钟）",
+				"breakMinutes_other": "休息 {{count}} 分钟",
+				"days": "日期",
+				"deleteHint": "此班次的人员保留档案，但不再有班次。",
+				"description": "工作时间。班次可以跨越午夜。",
+				"edit": "编辑班次",
+				"empty": "暂无班次。",
+				"end": "结束",
+				"everySite": "所有站点",
+				"namePlaceholder": "早班、晚班、夜班",
+				"overnight": "次日结束。",
+				"start": "开始",
+				"title": "班次"
+			},
+			"workCenters": {
+				"choose": "选择班次",
+				"description": "每个工作中心运行哪些班次。",
+				"every": "所有班次",
+				"hint": "全部不勾选即运行所有班次。",
+				"title": "工作中心班次"
+			}
+		},
+		"skills": {
+			"actionsFor": "{{name}} 的操作",
+			"add": "新建技能",
+			"allWorkCenters": "所有工作中心",
+			"back": "技能",
+			"certificates": {
+				"count_other": "{{count}} 份证书",
+				"files": "证书文件",
+				"open": "证书",
+				"title": "{{name}} 的 {{skill}} 证书"
+			},
+			"created": "技能已创建",
+			"days_other": "{{count}} 天",
+			"daysRange": "请输入 1 到 3650 之间的天数。",
+			"delete": {
+				"action": "删除技能",
+				"description": "所有人都将失去此技能，需要它的地方也不再要求它。过去的工作保留其历史记录。",
+				"done": "技能已删除"
+			},
+			"description": "描述",
+			"dontAsk": "不要求技能",
+			"edit": "编辑技能",
+			"editAction": "编辑",
+			"emptyDescription": "添加工作所需的技能，然后记录谁具备这些技能。",
+			"emptyTitle": "暂无技能",
+			"expiredCount_other": "{{count}} 项已过期",
+			"expiredOn": "已于 {{date}} 过期",
+			"expiresOn": "{{date}} 到期",
+			"expiringCount_other": "{{count}} 项即将到期",
+			"failed": "无法保存。请重试。",
+			"floor": {
+				"expired": "你的技能 {{skill}} 已于 {{date}} 过期。必须先续期。",
+				"level": "此工作需要 {{skill}} 达到 {{level}} 或更高等级。",
+				"missing": "此工作需要技能 {{skill}}。如需改由他人完成，请询问主管。",
+				"noSkillYet": "{{process}}：尚未设置技能",
+				"notSetUp": "{{process}} 需要技能，但尚未设置。请在“人员”的“技能”中添加。",
+				"pass": "允许无技能开工",
+				"passed": "已允许无技能开工",
+				"passes": "无技能开工许可",
+				"passGiven": "已允许",
+				"passHint": "允许一名人员在不具备技能的情况下开始此工序。原因会被记录。",
+				"passRemoved": "已撤回",
+				"passSubmit": "允许",
+				"reasonPrivate": "原因仅本人、其主管以及管理技能的人可见。",
+				"removePass": "撤回 {{name}} 的临时许可",
+				"title": "此工序所需技能",
+				"youMay": "你可以执行此工作",
+				"youMayNot": "你不具备此技能"
+			},
+			"forGood": "永不过期",
+			"give": {
+				"action": "授予技能",
+				"changed": "技能已更新",
+				"done_other": "已向 {{count}} 人授予技能",
+				"emptyForGood": "永不过期时请留空。",
+				"hasIt": "已具备",
+				"personTitle": "为 {{name}} 授予技能",
+				"renew": "续期",
+				"renewHint": "更改等级或记录新的培训。新日期将替换旧日期。",
+				"renewTitle": "为 {{name}} 续期",
+				"title": "授予 {{skill}}",
+				"to": "人员",
+				"toPerson": "授予技能",
+				"worksOut_other": "留空时按培训日期计算：{{count}} 天。"
+			},
+			"history": {
+				"added": "将技能授予了 {{name}}",
+				"changed": "更改了 {{name}} 的技能",
+				"needRemoved": "{{what}} 不再需要此技能",
+				"needSet": "{{what}} 需要此技能",
+				"removed": "收回了 {{name}} 的技能"
+			},
+			"import": {
+				"action": "导入",
+				"description": "从 CSV 文件授予技能：每行一个人员和一项技能，按电子邮件和技能名称匹配。",
+				"title": "导入技能"
+			},
+			"inUse": "使用中",
+			"lastDay": "最后有效日",
+			"lasts": "有效期",
+			"level": "等级",
+			"levelHint": "学习中：需他人协助；胜任：可独立工作；专家：可指导他人。",
+			"levels": {
+				"1": "学习中",
+				"2": "胜任",
+				"3": "专家"
+			},
+			"matrix": {
+				"cell": "{{name}}，{{skill}}：{{state}}",
+				"emptyDescription": "添加技能和人员，即可查看谁能做什么。",
+				"emptyTitle": "没有可显示的内容",
+				"expired": "已过期",
+				"expiring": "即将到期",
+				"label": "技能矩阵",
+				"none": "不具备",
+				"person": "人员",
+				"truncated_other": "显示前 {{count}} 人。按部门或工作中心筛选可查看其他人员。"
+			},
+			"name": "名称",
+			"namePlaceholder": "叉车、氩弧焊、急救",
+			"needs": {
+				"add": "添加使用场合",
+				"asks": "{{process}} 要求技能",
+				"asksHint": "此工艺的工序在不具备该技能时无法开始。",
+				"change": "更改",
+				"choose": "选择",
+				"empty": "目前没有任何地方需要它。",
+				"item": "物料",
+				"level": "最低等级",
+				"operations_other": "{{count}} 个工艺路线工序要求此技能。",
+				"operationsHint": "工艺路线中的工序也可以要求此技能。",
+				"remove": "移除",
+				"title": "需要的场合",
+				"where": "需要的场合",
+				"without": "不具备时",
+				"workCenter": "工作中心"
+			},
+			"nobodyDescription": "请授予已接受培训的人员。",
+			"nobodyTitle": "还没有人具备此技能",
+			"noMatchDescription": "请尝试其他搜索或清除筛选。",
+			"noMatchTitle": "没有匹配的技能",
+			"noneYet": "暂无技能。",
+			"noOperationSkill": "无需技能",
+			"noProcess": "无工艺",
+			"note": "备注",
+			"notFoundDescription": "它可能已被删除，或者你无法查看技能。",
+			"notFoundTitle": "未找到技能",
+			"nothingExpiresDescription": "未来几周内到期的技能会显示在这里。",
+			"nothingExpiresTitle": "近期没有即将到期的技能",
+			"notice": {
+				"content_other": "第一项是 {{personName}} 的 {{skillName}}，最后有效日为 {{day}}。",
+				"open": "显示即将到期的技能",
+				"title_other": "{{count}} 项技能即将到期",
+				"verb": "技能即将到期"
+			},
+			"off": "已停用",
+			"one": "技能",
+			"operationSkill": "所需技能",
+			"operationSkillHint": "只有具备此技能的人员才能在车间开始此工序。",
+			"page": {
+				"about": "简介",
+				"history": "历史记录",
+				"needs": "需要的场合",
+				"people": "人员"
+			},
+			"pass": {
+				"historyGranted": "允许 {{name}} 在不具备技能的情况下开始 {{operation}}",
+				"historyRemoved": "撤回了 {{name}} 对 {{operation}} 的临时许可"
+			},
+			"peopleCount_other": "{{count}} 人可独立工作",
+			"policy": {
+				"block": "阻止开工",
+				"warn": "仅警告"
+			},
+			"process": "工艺",
+			"processHint": "此工艺的工序要求此技能。",
+			"processWithout": "{{process}} 要求技能，但尚未关联任何技能。",
+			"proofPrivate": "备注和证书仅本人、其主管以及管理技能的人可见。",
+			"rules": {
+				"expiring": "人员的技能即将到期"
+			},
+			"save": "保存",
+			"saved": "已保存",
+			"search": "搜索技能",
+			"take": {
+				"action": "收回",
+				"description": "此人将无法再开始需要该技能的工作。其历史记录会保留。",
+				"done": "技能已收回",
+				"title": "收回 {{name}} 的 {{skill}}？"
+			},
+			"trained": "培训于 {{date}}",
+			"trainedOn": "培训日期",
+			"turnOff": "停用",
+			"turnOn": "启用",
+			"until": "至 {{date}}",
+			"validDays": "有效期（天）",
+			"validDaysHint": "技能永不过期时请留空。",
+			"views": {
+				"expiring": "即将到期",
+				"label": "技能视图",
+				"list": "列表",
+				"matrix": "矩阵"
+			}
+		},
+		"tabs": {
+			"absences": "缺勤",
+			"attendance": "考勤",
+			"people": "人员",
+			"settings": "设置",
+			"skills": "技能",
+			"weeks": "周工时"
+		},
+		"title": "人员",
+		"weeks": {
+			"actions": {
+				"add": "添加时间",
+				"approve": "批准",
+				"approveSelected": "批准",
+				"correct": "更正",
+				"edit": "编辑",
+				"reopen": "重新打开",
+				"return": "退回",
+				"submit": "提交",
+				"submitAgain": "重新提交",
+				"withdraw": "撤回"
+			},
+			"add": {
+				"day": "日期",
+				"search": "按编号或标题查找任务",
+				"title": "添加时间"
+			},
+			"approved": "已批准 {{name}} 的周工时",
+			"approvedMany_other": "已批准 {{count}} 周",
+			"atWork": "在岗",
+			"atWorkFor": "在岗 {{hours}}",
+			"audit": {
+				"approved": "批准了周工时",
+				"corrected": "更正了已批准的时间",
+				"reopened": "重新打开了周工时",
+				"returned": "退回了周工时",
+				"submitted": "提交了周工时",
+				"withdrawn": "撤回了周工时"
+			},
+			"back": "返回列表",
+			"correct": {
+				"change": "{{change}}。原记录保持不变。",
+				"description": "{{task}}，{{day}}，当前 {{hours}}",
+				"hint": "例如 1h 30m。填 0 即移除。",
+				"hours": "应为多少？",
+				"title": "更正已批准的时间"
+			},
+			"corrected": "更正已保存",
+			"correction": "更正",
+			"empty": {
+				"other": "暂无内容。",
+				"own": "在任务上开始计时，或在此添加时间。",
+				"title": "本周未记录工时"
+			},
+			"grid": "按任务统计时间",
+			"hiddenProjects": "你无法查看的项目",
+			"history": {
+				"approved": "已批准",
+				"corrected": "时间已更正",
+				"reopened": "已重新打开",
+				"returned": "已退回",
+				"submitted": "已提交",
+				"withdrawn": "已撤回"
+			},
+			"inTrash": "在回收站中",
+			"logged": "已记录",
+			"loggedOf": "{{logged}} / {{planned}}",
+			"notes": {
+				"approved": "{{name}} 已于 {{date}} 批准。之后的更改均为更正。",
+				"note": "备注：{{note}}",
+				"openAttendance": "打开考勤",
+				"questions_other": "还有 {{count}} 条考勤记录需要查看。",
+				"returned": "{{name}} 退回了本周：{{reason}}",
+				"running": "仍有计时器在运行。提交本周之前请先停止。",
+				"submitted": "本周已提交。如需更改，请先撤回。"
+			},
+			"nothingWaiting": {
+				"description": "人员提交的周工时会显示在这里。",
+				"title": "没有等待你处理的内容"
+			},
+			"notice": {
+				"approved": "{{day}} 这一周已获批准。",
+				"approvedTitle": "你的周工时已获批准",
+				"open": "打开此周",
+				"reminder": "{{day}} 这一周尚未提交。",
+				"reminderTitle": "请提交上周的工时",
+				"returned": "请查看原因，修改 {{day}} 这一周后重新提交。",
+				"returnedTitle": "你的周工时被退回",
+				"submitted": "{{day}} 这一周等待你批准。",
+				"submittedTitle": "{{personName}} 提交了周工时"
+			},
+			"perDay": "按天统计时间",
+			"reopen": {
+				"description": "在再次提交并获批之前，其工时可以更改。",
+				"title": "重新打开此周？"
+			},
+			"return": {
+				"description": "此人可以修改后重新提交。",
+				"title": "退回此周？"
+			},
+			"returned": "已退回",
+			"rules": {
+				"approved": "周工时获批准",
+				"returned": "周工时被退回",
+				"submitted": "周工时被提交"
+			},
+			"select": "选择 {{name}}，{{week}}",
+			"selectAll": "选择所有周",
+			"selected_other": "已选择 {{count}} 项",
+			"status": {
+				"approved": "已批准",
+				"open": "未提交",
+				"returned": "已退回",
+				"submitted": "待批准"
+			},
+			"submit": {
+				"description": "等待批准期间，你的工时不能更改。",
+				"note": "给审批人的备注（可选）",
+				"title": "提交 {{week}}",
+				"total": "已记录 {{logged}}，计划 {{planned}}。"
+			},
+			"submitted": "周工时已提交",
+			"task": "任务",
+			"timeRefused": "本周已提交或已批准，因此时间不能更改。",
+			"total": "合计",
+			"views": {
+				"everyone": "所有人",
+				"label": "周工时视图",
+				"mine": "我的一周",
+				"waiting": "待批准"
+			},
+			"waitingCount_other": "{{count}} 周等待处理",
+			"withdrawn": "周工时已撤回"
+		}
+	},
+	"publicOrder": {
+		"download": "下载",
+		"downloadNamed": "下载 {{name}}",
+		"eyebrow": "你的订单",
+		"fileFailed": "无法下载文件。请重试。",
+		"files": "文件",
+		"for": "客户：{{customer}}",
+		"linePromised": "承诺于 {{date}}",
+		"lines": "你订购的内容",
+		"noMore": "不会再发货",
+		"orderDate": "下单日期",
+		"promisedDate": "承诺日期",
+		"shipments": "发货",
+		"shippedOf": "已发货 {{shipped}} / {{quantity}}",
+		"shippedOn": "{{date}} 发出",
+		"shipTo": "收货地址",
+		"status": {
+			"closed": "已完成",
+			"open": "进行中",
+			"partly_shipped": "部分发货",
+			"shipped": "已发货"
+		},
+		"subtotal": "小计",
+		"tax": "税额",
+		"title": "订单 {{number}}",
+		"total": "合计",
+		"tracking": "运单号 {{number}}",
+		"yourNumber": "你的订单号"
+	},
+	"publicQuote": {
+		"accept": "接受报价单",
+		"acceptedDescription": "谢谢。接下来由我们处理。",
+		"acceptedTitle": "你已接受此报价单",
+		"acceptSummary_other": "共 {{count}} 行，合计 {{total}}。",
+		"acceptTitle": "接受报价单 {{number}}",
+		"always": "始终包含在订单中",
+		"answered": "答复于 {{date}}",
+		"answeredBy": "{{name}}，{{date}}",
+		"billTo": "账单地址",
+		"changed": "此报价单已无法按这种方式答复。你看到的是它的当前版本。",
+		"choose": "选择你要订购的内容。可以不选某些行。",
+		"chooseQuantity": "为此行选择数量，或不选此行。",
+		"closedDescription": "已无法答复。如有需要，请联系我们。",
+		"closedTitle": "此报价单已关闭",
+		"date": "日期 {{date}}",
+		"days_other": "{{count}} 天内备妥",
+		"decline": "拒绝",
+		"declineDescription": "你只能答复一次。",
+		"declinedTitle": "你已拒绝此报价单",
+		"declineReason": "为什么不接受？这对我们有帮助。",
+		"declineTitle": "拒绝报价单 {{number}}",
+		"discount": "−{{percent}}%",
+		"expiredOn": "其有效期至 {{date}}。请向我们索取新的报价单。",
+		"expiredTitle": "此报价单已过期",
+		"failed": "你的答复未发送。请检查网络连接后重试。",
+		"finalHint": "你只能答复一次。如需稍后更改，请联系我们。",
+		"for": "客户：{{customer}}",
+		"forPerson": "客户：{{customer}}，{{name}}",
+		"leaveOut": "不选此行",
+		"lines": "报价内容",
+		"note": "还有什么需要我们了解的吗？",
+		"notQuoted": "我们不提供此行。",
+		"notTaken": "未选",
+		"pdf": "下载 PDF",
+		"pdfFailed": "PDF 未下载。请重试。",
+		"quantityOf": "{{name}} 的数量",
+		"questions": "有疑问？请询问 {{name}}。",
+		"readOnlyDescription": "此页面仅展示报价单。请通过电子邮件或电话答复。",
+		"readOnlyTitle": "请回复我们以下单",
+		"reference": "你的参考号：{{number}}",
+		"shipTo": "收货地址",
+		"subtotal": "小计",
+		"taken": "已接受",
+		"tax": "税额（{{percent}}%）",
+		"terms": "条款",
+		"title": "报价单",
+		"total": "合计",
+		"validUntil": "有效期至 {{date}}",
+		"yourOrder": "你的订单号：{{number}}",
+		"yourOrderNumber": "你的订单号",
+		"yourPart": "你的料号 {{number}}"
+	},
+	"publicService": {
+		"download": "下载",
+		"downloadNamed": "下载 {{name}}",
+		"estimate": {
+			"answeredBy": "{{name}}，{{date}}",
+			"approve": "批准",
+			"approvedDescription": "谢谢。我们将开始这项工作。",
+			"approveDescription": "你同意上述工作和价格。你只能答复一次。",
+			"approvedTitle": "你已批准此估价",
+			"approveTitle": "批准估价 {{number}}",
+			"changed": "你查看期间估价发生了变化。请重新检查。",
+			"closedDescription": "它已被答复，或工单已进入下一阶段。如有疑问，请联系我们。",
+			"closedTitle": "此估价无法答复",
+			"date": "日期 {{date}}",
+			"decline": "拒绝",
+			"declineDescription": "我们将不执行此估价中的工作。你只能答复一次。",
+			"declinedTitle": "你已拒绝此估价",
+			"declineReason": "原因（可选）",
+			"declineTitle": "拒绝估价 {{number}}",
+			"eyebrow": "估价",
+			"failed": "你的答复未能提交。请重试。",
+			"findings": "检查发现",
+			"fixedNote": "整项工作一口价。",
+			"kinds": {
+				"charge": "费用",
+				"labour": "人工",
+				"part": "零件"
+			},
+			"lines": "工作和零件",
+			"note": "备注",
+			"pdf": "下载 PDF",
+			"pdfFailed": "无法下载 PDF。请重试。",
+			"problem": "问题",
+			"reference": "你的参考号 {{number}}",
+			"subtotal": "小计",
+			"tax": "税额（{{percent}}%）",
+			"terms": "条款",
+			"timeNote": "工时和零件按实际使用计费；此为我们的最佳估计。",
+			"times": "{{quantity}} × {{price}}",
+			"title": "估价 {{number}}",
+			"total": "合计"
+		},
+		"fileFailed": "无法下载文件。请重试。",
+		"files": "文件",
+		"for": "客户：{{customer}}",
+		"forPerson": "{{customer}}，{{name}}",
+		"status": {
+			"completed": "已完成",
+			"completedOn": "完成日期",
+			"estimateTitle": "有一份估价等待你答复",
+			"estimateWaiting": "我们已通过专属链接将其发送给你的联系人。",
+			"eyebrow": "服务工单",
+			"inProgress": "处理中",
+			"message": "留言",
+			"onHold": "等待中",
+			"open": "已受理",
+			"opened": "受理日期",
+			"started": "开始日期",
+			"title": "工单 {{number}}"
+		},
+		"unit": "设备",
+		"yourReference": "你的参考号"
+	},
+	"sales": {
+		"dashboard": {
+			"allLate": "所有逾期订单",
+			"beforeTax": "税前",
+			"currency": "币种",
+			"draft": "草稿",
+			"emptyDescription": "有了报价单或订单后，订单、逾期行和每月销售额会显示在这里。",
+			"emptyTitle": "尚无销售",
+			"funnel": {
+				"lost": "丢单的报价单",
+				"opportunities": "进行中的商机",
+				"orders": "已确认订单",
+				"waiting": "待答复的报价单",
+				"won": "赢单的报价单"
+			},
+			"inApproval": "待审批",
+			"invoiced": "按月开票",
+			"lateLines": "逾期行",
+			"loading": "正在加载仪表板",
+			"months_other": "最近 {{count}} 个月",
+			"nothingInvoiced": "此期间没有开票。",
+			"nothingLate": "没有逾期。",
+			"nothingShipped": "此期间没有发货。",
+			"openValue": "待发货物价值 {{amount}}。",
+			"period": "期间",
+			"pricesHidden": "你的角色无法查看销售价格，因此不显示金额。",
+			"shipped": "按月发货",
+			"sold": "销售额",
+			"toInvoice": "已发货未开票",
+			"toSend": "待发货 {{quantity}}",
+			"toShip": "待发货订单"
+		},
+		"invoices": {
+			"actions": {
+				"copy": "复制一份",
+				"delete": "删除草稿",
+				"edit": "编辑详情",
+				"email": "通过电子邮件发送给客户",
+				"emailAgain": "再次发送电子邮件",
+				"markSent": "标记为已发送",
+				"pay": "标记为已付款",
+				"pdf": "下载 PDF",
+				"pdfDraft": "下载草稿 PDF",
+				"unpay": "撤销已付款",
+				"void": "作废发票"
+			},
+			"audit": {
+				"category": "发票",
+				"paid": "将发票标记为已付款",
+				"sent": "发送了发票",
+				"voided": "作废了发票"
+			},
+			"back": "发票",
+			"create": {
+				"allBilled": "此订单的所有内容都已开票。",
+				"billed": "已开票 {{quantity}}",
+				"chooseOrder": "选择订单",
+				"customerDescription": "从空白草稿开始，接下来添加行。",
+				"fromCustomer": "客户（无订单）",
+				"fromOrder": "订单",
+				"noOrder": "没有等待开票的订单。",
+				"noOrderMatches": "没有匹配的订单。",
+				"nothingLeftYet": "没有已发货但未开票的内容。输入数量即可提前开票。",
+				"notNow": "此订单现在无法开票：它是草稿、已关闭、已取消或正在等待审批。",
+				"orderDescription": "从草稿开始。在你发送之前，客户看不到任何内容。",
+				"quantities": "开票数量",
+				"quantityOf": "{{name}} 的开票数量",
+				"ready": "可开票",
+				"searchOrder": "搜索订单",
+				"shipped": "已发货 {{shipped}} / {{ordered}}",
+				"source": "开票对象",
+				"submit": "生成发票",
+				"title": "新建发票"
+			},
+			"createdBy": "{{name}} 于 {{date}} 创建",
+			"delete": {
+				"description": "草稿及其行将被永久删除。",
+				"orderDescription": "草稿将被永久删除，其数量可以在订单 {{order}} 上重新开票。",
+				"title": "删除草稿 {{number}}？"
+			},
+			"details": "详细信息",
+			"due": "{{date}} 到期",
+			"edit": {
+				"currencyInvalid": "请输入币种代码，例如 USD 或 EUR。",
+				"dueHint": "留空则按付款条件计算。",
+				"dueTooEarly": "到期日不能早于发票日期。",
+				"notesHint": "打印在发票上。",
+				"save": "保存",
+				"taxPercent": "税率 (%)",
+				"title": "编辑发票 {{number}}"
+			},
+			"email": {
+				"body": "附件为发票 {{number}}，到期日为 {{date}}。",
+				"footer": "由 {{company}} 发送",
+				"greeting": "{{name}}，你好：",
+				"greetingNoName": "你好：",
+				"subject": "来自 {{company}} 的发票 {{number}}"
+			},
+			"fields": {
+				"billTo": "账单地址",
+				"contact": "联系人",
+				"currency": "币种",
+				"customer": "客户",
+				"customerNotes": "给客户的备注",
+				"customerPo": "客户订单号",
+				"dueDate": "到期日",
+				"emailed": "已发送邮件",
+				"invoiceDate": "发票日期",
+				"job": "服务工单",
+				"order": "订单",
+				"paid": "已付款",
+				"sent": "已发送",
+				"status": "状态",
+				"taxPercent": "税率",
+				"terms": "条款"
+			},
+			"history": {
+				"changed": "已更改",
+				"emailed": "已通过电子邮件发送给 {{to}}",
+				"emailFailed": "邮件未能发送",
+				"line": "行",
+				"lineAdded": "已添加行",
+				"lineRemoved": "已移除行",
+				"reason": "原因"
+			},
+			"lines": {
+				"actionsFor": "{{name}} 的操作",
+				"add": "添加行",
+				"amount": "金额",
+				"customerPart": "客户料号",
+				"description": "描述",
+				"discount": "折扣",
+				"discountPercent": "折扣 (%)",
+				"edit": "编辑行",
+				"editTitle": "编辑行",
+				"empty": "暂无行。",
+				"emptyEditable": "暂无行。请添加客户需要付款的内容。",
+				"fromList": "这是该客户的价格。",
+				"item": "物料",
+				"kind": "这是什么？",
+				"lessPercent": "优惠 {{percent}}%",
+				"listPrice": "该客户的价格为 {{price}}。",
+				"newTitle": "添加行",
+				"noUnit": "无单位",
+				"ofOrder": "订单上 {{ordered}} 中已开票 {{billed}}",
+				"other": "其他",
+				"part": "客户料号 {{number}}",
+				"pricePer": "每 {{unit}} 价格",
+				"quantity": "数量",
+				"remove": "移除行",
+				"removeTitle": "移除此行？",
+				"save": "保存行",
+				"title": "行",
+				"unit": "单位",
+				"unitPrice": "单价",
+				"useListPrice": "使用此价格"
+			},
+			"list": {
+				"anyCustomer": "任意客户",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"dateFrom": "发票日期起",
+				"dateTo": "发票日期止",
+				"emptyDescription": "可以从订单生成发票，也可以单独为客户开票。",
+				"emptyServiceDescription": "可以从已完成的服务工单生成发票，也可以单独为客户开票。",
+				"emptyTitle": "暂无发票",
+				"export": "导出 CSV",
+				"from": "从",
+				"noMatchDescription": "请更改搜索或筛选条件。",
+				"noMatchTitle": "没有匹配的发票",
+				"overdue": "逾期",
+				"search": "搜索发票",
+				"sort": "排序方式",
+				"sortCustomer": "客户",
+				"sortDue": "到期日",
+				"sortInvoiceDate": "发票日期",
+				"sortNewest": "最新优先",
+				"sortTotal": "合计",
+				"to": "到"
+			},
+			"markSent": {
+				"description": "不会发送任何邮件。适用于你自行发送的情况。此后发票将无法编辑。",
+				"title": "将发票 {{number}} 标记为已发送？"
+			},
+			"new": "新建发票",
+			"notFoundDescription": "它已被删除，或者你无权访问。",
+			"notFoundTitle": "找不到此发票",
+			"overdue": "自 {{date}} 起逾期",
+			"owed": {
+				"open_other": "{{count}} 张未结发票",
+				"overdue_other": "{{count}} 张逾期",
+				"title": "客户欠款"
+			},
+			"paidOn": "付款于 {{date}}",
+			"pay": {
+				"day": "付款日期",
+				"description": "在全部款项到账后使用。",
+				"note": "备注",
+				"noteHint": "例如银行流水号。仅团队内部可见。",
+				"title": "将发票 {{number}} 标记为已付款"
+			},
+			"pdf": {
+				"billTo": "收票方",
+				"customerTaxId": "客户税号",
+				"draftNote": "草稿。这还不是正式发票。",
+				"from": "开票方",
+				"notes": "备注",
+				"ourTaxId": "我方税号",
+				"title": "发票",
+				"voidNote": "已作废。此发票无需付款。"
+			},
+			"problems": {
+				"emailOff": "此服务器无法发送电子邮件。请下载 PDF 后自行发送。",
+				"empty": "发票没有行。请先添加行。",
+				"needsApproval": "订单正在等待审批。审批通过后再开票。",
+				"nothingLeft": "此订单已没有可开票的内容。",
+				"recentlySent": "此发票刚刚已通过电子邮件发送给 {{to}}。要再次发送吗？",
+				"tooMuch": "{{line}}：将开票 {{total}}，但订购数量只有 {{ordered}}。",
+				"zero": "合计为零。仍要发送吗？"
+			},
+			"send": {
+				"description": "客户将再次收到相同的 PDF。",
+				"draftDescription": "客户会收到 PDF，发票即视为已发送。此后将无法编辑。",
+				"language": "语言",
+				"lastSent": "上次于 {{date}} 发送给 {{to}}。",
+				"message": "消息",
+				"offDescription": "请下载 PDF 并自行发送，然后将发票标记为已发送。",
+				"offTitle": "此服务器已关闭电子邮件",
+				"subject": "主题",
+				"submit": "发送",
+				"title": "通过电子邮件发送发票 {{number}}",
+				"to": "收件人",
+				"toHint": "多个地址请用逗号分隔。"
+			},
+			"someone": "某人",
+			"toast": {
+				"created": "已生成发票 {{number}}",
+				"deleted": "已删除发票 {{number}}",
+				"emailed": "发票已发送给 {{to}}",
+				"exportCut": "文件只包含前一部分。请缩小筛选范围以获取其余部分。",
+				"exportFailed": "导出失败。请重试。",
+				"failed": "操作未成功。请重试。",
+				"lineAdded": "已添加行",
+				"lineRemoved": "已移除行",
+				"lineSaved": "行已保存",
+				"movedOn": "其他人更改了此发票。现在显示的是最新版本。",
+				"paid": "发票已标记为已付款",
+				"pdf": "正在生成 PDF",
+				"saved": "发票已保存",
+				"sent": "发票已标记为已发送",
+				"unpaid": "发票已重新变为未结",
+				"voided": "发票已作废"
+			},
+			"totals": {
+				"subtotal": "小计",
+				"tax": "税额（{{percent}}%）",
+				"total": "合计"
+			},
+			"unpay": {
+				"description": "发票将重新变为未结，并计入欠款。",
+				"title": "撤销付款？"
+			},
+			"views": {
+				"files": "文件",
+				"history": "历史记录",
+				"invoice": "发票"
+			},
+			"void": {
+				"description": "此发票将不再需要付款。它会以已作废状态保留在列表中，且无法撤销。",
+				"orderDescription": "此发票将不再需要付款，其数量可以在订单 {{order}} 上重新开票。此操作无法撤销。",
+				"title": "作废发票 {{number}}？"
+			},
+			"voidedBy": "{{name}} 于 {{date}} 作废",
+			"warnings": {
+				"again": "短时间内再次发送了邮件",
+				"tooMuch": "开票数量超过订购数量"
+			},
+			"webhookFamily": {
+				"description": "发票已发送、已付款或已作废。不含金额。",
+				"label": "发票"
+			}
+		},
+		"noAccess": {
+			"description": "你的角色无法查看报价单、订单或客户。请联系工作区管理员获取权限。",
+			"title": "无权访问销售"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "取消订单",
+				"close": "关闭订单",
+				"confirm": "确认",
+				"copy": "复制为新订单",
+				"delete": "删除草稿",
+				"edit": "编辑详情",
+				"email": "通过电子邮件发送给客户",
+				"emailAgain": "再次发送电子邮件",
+				"invoice": "创建发票",
+				"links": "客户链接",
+				"pdf": "下载订单确认书",
+				"pdfDraft": "下载草稿",
+				"reopen": "重新打开",
+				"ship": "发货",
+				"withdraw": "撤回审批"
+			},
+			"approvalPolicy": {
+				"description": "在确认订单时发起。在审批人同意之前，订单对客户仍为草稿。金额按订单自身的币种计算。",
+				"name": "销售订单"
+			},
+			"audit": {
+				"category": "销售订单",
+				"confirmed": "确认了销售订单",
+				"deleted": "删除了销售订单",
+				"statusChanged": "更改了销售订单状态"
+			},
+			"back": "返回订单",
+			"banner": {
+				"approval": "此订单需要先获得批准。",
+				"approvalOpen": "打开 {{task}}",
+				"approvalTitle": "待审批",
+				"approvalWaiting": "等待 {{names}}。",
+				"cancelledTitle": "{{name}} 于 {{date}} 取消",
+				"closedTitle": "{{name}} 于 {{date}} 关闭",
+				"grown": "订单金额超过了已批准的金额。在此之前不会发货，也不会开票。请申请审批，或将新行短交关闭。",
+				"grownTitle": "此订单需要重新审批"
+			},
+			"cancel": {
+				"description": "尚未发出任何货物。客户的链接将失效。",
+				"keep": "保留订单",
+				"title": "取消 {{number}}？"
+			},
+			"close": {
+				"description": "不会再发货或开票。之后可以重新打开。",
+				"title": "关闭 {{number}}？"
+			},
+			"confirm": {
+				"ask": "申请审批",
+				"blocked": "请先解决此问题",
+				"checks": "继续之前请检查",
+				"description": "确认后各行将被锁定，订单即可发货和开票。",
+				"descriptionAgain": "订单金额超过了已批准的金额，因此需要重新审批。",
+				"needs": "此订单需要审批",
+				"needsWhy": "它适用策略“{{policy}}”。所有必要的审批人批准后即确认。",
+				"ready": "一切就绪。",
+				"submit": "确认",
+				"title": "确认 {{number}}？"
+			},
+			"create": {
+				"description": "将带入客户的联系人、地址、币种和税率。接下来添加行。",
+				"submit": "创建订单"
+			},
+			"createdBy": "{{name}} 于 {{date}} 创建",
+			"delete": {
+				"description": "草稿及其行将被删除。此操作无法撤销。",
+				"title": "删除 {{number}}？"
+			},
+			"demand": {
+				"more_other": "还有 {{count}} 个订单。",
+				"title": "用于销售订单"
+			},
+			"details": "详细信息",
+			"edit": {
+				"confirmedNote": "订单已确认，因此已约定的内容保持不变。",
+				"currencyInvalid": "请输入三个字母的币种代码，例如 USD。",
+				"customerNotesHint": "打印在订单确认书上。",
+				"internalNotesHint": "永远不会打印或共享。",
+				"noOwner": "无",
+				"noSite": "发货时选择",
+				"save": "保存",
+				"title": "编辑 {{number}}"
+			},
+			"email": {
+				"body": "感谢你的订购。附件为订单 {{number}} 的确认书。",
+				"follow": "跟踪你的订单",
+				"footer": "由 {{company}} 发送",
+				"greeting": "{{name}}，你好：",
+				"greetingNoName": "你好：",
+				"linkNote": "此链接为私人链接。请不要转发。",
+				"subject": "来自 {{company}} 的订单 {{number}}"
+			},
+			"fields": {
+				"billTo": "账单地址",
+				"confirmed": "已确认",
+				"contact": "联系人",
+				"currency": "币种",
+				"customer": "客户",
+				"customerNotes": "给客户的备注",
+				"customerPo": "客户订单号",
+				"emailed": "已发送邮件",
+				"internalNotes": "内部备注",
+				"number": "订单号",
+				"orderDate": "订单日期",
+				"owner": "负责人",
+				"promisedDate": "承诺日期",
+				"quote": "报价单",
+				"shipTo": "收货地址",
+				"site": "发货站点",
+				"status": "状态",
+				"taxPercent": "税率 (%)",
+				"terms": "条款"
+			},
+			"history": {
+				"approvalChanges": "要求修改",
+				"approvalEnded": "结束了审批",
+				"approvalNotAsked": "未能申请审批",
+				"approvalRejected": "驳回了订单",
+				"approvalRequested": "申请了审批，策略为 {{policy}}",
+				"approvalWithdrawn": "撤回了订单的审批",
+				"cancelled": "取消了订单",
+				"changed": "已更改",
+				"closed": "关闭了订单",
+				"confirmed": "确认了订单",
+				"confirmStopped": "批准了订单，但订单暂时还无法确认",
+				"lineAdded": "添加了行 {{line}}",
+				"lineClosed": "将行 {{line}} 短交关闭",
+				"lineOpened": "重新打开了行 {{line}}",
+				"lineRemoved": "移除了行 {{line}}",
+				"linesAdded_other": "添加了 {{count}} 行",
+				"linesApproved": "批准了新行",
+				"lineUpdated": "更改了行 {{line}}",
+				"linkCreated": "创建了客户链接",
+				"linkRevoked": "停用了客户链接",
+				"reopened": "重新打开了订单",
+				"requestMade": "请采购部门购买 {{line}}",
+				"sendFailed": "尝试发送订单，但邮件未能发出",
+				"sent": "将订单发送给了 {{to}}",
+				"shipped": "发出了 {{shipment}}",
+				"takenBack_other": "撤回了 {{count}} 个已发货行",
+				"taskMade": "为 {{line}} 创建了任务",
+				"why": "{{said}}（{{reason}}）",
+				"workStarted": "为 {{line}} 开始了 {{number}}"
+			},
+			"invoiceStatus": {
+				"draft": "草稿",
+				"paid": "已付款",
+				"sent": "已发送",
+				"voided": "已作废"
+			},
+			"lateSince": "自 {{date}} 起逾期",
+			"lines": {
+				"actionsFor": "{{name}} 的操作",
+				"add": "添加行",
+				"amount": "金额",
+				"available": "库存 {{quantity}}",
+				"charge": "一次性费用",
+				"chargeHint": "例如运费。会开票，但不会发货。",
+				"closedShort": "已短交关闭",
+				"closedShortWhy": "已短交关闭：{{reason}}",
+				"customerPart": "客户料号",
+				"description": "描述",
+				"discount": "折扣",
+				"discountPercent": "折扣 %",
+				"edit": "编辑行",
+				"editDates": "更改日期或备注",
+				"editTitle": "编辑行",
+				"empty": "暂无行。",
+				"emptyEditable": "暂无行。请添加客户订购的内容。",
+				"fixedNote": "{{name}}。订单已确认，因此只能更改承诺日期和备注。",
+				"fromList": "来自客户的价目表。",
+				"fulfilment": "货源",
+				"fulfilments": {
+					"buy": "外购",
+					"make": "自制",
+					"stock": "库存供货"
+				},
+				"hiddenTask": "你无法打开的任务",
+				"invoiced": "已开票 {{quantity}}",
+				"item": "物料",
+				"kind": "这是什么？",
+				"lateNote": "订单已确认。新行会立即生效；如果订单因此需要审批，则在批准后生效。",
+				"lessPercent": "−{{percent}}%",
+				"listPrice": "价目表价格 {{price}}",
+				"moveDown": "下移",
+				"moveUp": "上移",
+				"newTitle": "添加行",
+				"note": "给客户的备注",
+				"noteHint": "打印在此行下方。",
+				"noUnit": "无单位",
+				"ordered": "订购",
+				"other": "其他货物或服务",
+				"part": "客户料号 {{number}}",
+				"pricePer": "每 {{unit}} 价格",
+				"promised": "承诺",
+				"promisedHint": "留空：使用订单的承诺日期。",
+				"quantity": "数量",
+				"remove": "移除",
+				"removeTitle": "移除此行？",
+				"save": "保存行",
+				"shippedOf": "已发货 {{shipped}} / {{ordered}}",
+				"title": "行",
+				"toShip": "待发",
+				"unit": "单位",
+				"unitPrice": "单价",
+				"useListPrice": "使用此价格",
+				"workDone": "已完成"
+			},
+			"links": {
+				"description": "任何拥有链接的人无需登录即可查看此订单的进度。他们看不到你的任何内部备注。",
+				"showPrices": "在此页面显示价格",
+				"showsPrices": "显示价格",
+				"title": "客户链接",
+				"withoutPrices": "页面不显示价格。"
+			},
+			"list": {
+				"anyCustomer": "任意客户",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"dateFrom": "从",
+				"dateTo": "到",
+				"emptyDescription": "为客户创建订单，或从客户已接受的报价单生成订单。",
+				"emptyTitle": "暂无订单",
+				"export": "导出",
+				"from": "下单日期起",
+				"late": "逾期",
+				"lines_other": "{{count}} 行",
+				"linesShipped_other": "已发货 {{done}} / {{count}} 行",
+				"noMatchDescription": "请更改搜索或筛选条件。",
+				"noMatchTitle": "没有匹配的订单",
+				"search": "搜索订单",
+				"sort": "排序方式",
+				"sortCustomer": "客户名称",
+				"sortDue": "承诺日期优先",
+				"sortNewest": "最新优先",
+				"sortNumber": "订单号",
+				"sortOrderDate": "最近下单日期",
+				"to": "下单日期止",
+				"toShip": "待发货"
+			},
+			"make": {
+				"action": "生产或采购",
+				"as": "方式",
+				"due": "需求日期",
+				"noTemplate": "无模板",
+				"project": "项目",
+				"request": "采购申请",
+				"submit": "开始",
+				"task": "任务",
+				"template": "任务模板",
+				"title": "生产或采购此行",
+				"usualProject": "设置中的默认项目",
+				"workOrder": "工单"
+			},
+			"new": "新建订单",
+			"notFoundDescription": "它已被删除，或者你无法打开它。",
+			"notFoundTitle": "找不到此订单",
+			"notice": {
+				"lateContent_other": "{{customerName}} 的 {{count}} 行未在承诺日期发出。",
+				"lateTitle": "{{orderNumber}} 已逾期",
+				"lateVerb": "销售订单逾期",
+				"open": "打开订单"
+			},
+			"pdf": {
+				"cancelledNote": "已取消。不会再发送任何货物。",
+				"contact": "联系人",
+				"draftNote": "草稿。此订单尚未确认。",
+				"from": "发件方",
+				"inThisBox": "本箱内容",
+				"slipTitle": "装箱单",
+				"taxId": "我方税号",
+				"title": "订单确认书",
+				"voidedSlip": "已作废。此次发货已撤回。"
+			},
+			"problems": {
+				"approvalProject": "无法请求任何人：请先在销售设置中选择用于审批的项目。",
+				"customerPoMissing": "请先输入客户订单号。",
+				"customerPoUsed": "{{order}} 使用了相同的客户订单号 {{customerPo}}。",
+				"emailOff": "此服务器无法发送电子邮件。",
+				"itemDraft": "{{item}} 仍是草稿。",
+				"itemObsolete": "{{item}} 已不再使用。",
+				"lineClosedShort": "{{line}} 已短交关闭。请重新打开该行以继续发货。",
+				"linesToInvoice_other": "{{count}} 行尚未全部开票。",
+				"linesToShip_other": "{{count}} 行尚未全部发货。",
+				"noLines": "请先添加行。",
+				"overShipment": "{{item}}：将发货 {{total}}，订购 {{ordered}}。",
+				"priceMissing": "{{item}} 没有价格。",
+				"promisedDateMissing": "{{item}} 没有承诺日期。",
+				"recentlySent": "刚刚已发送给 {{to}}。",
+				"shortStock": "{{item}}：需要 {{wanted}}，库存 {{available}}。",
+				"workOpen_other": "它的 {{count}} 个任务或工单仍未完成，将保持不变。",
+				"workOverOrder": "{{item}}：将生产或采购 {{total}}，订购 {{ordered}}。"
+			},
+			"promisedFor": "承诺 {{date}}",
+			"quoteStatus": {
+				"accepted": "已接受",
+				"cancelled": "已取消",
+				"draft": "草稿",
+				"expired": "已过期",
+				"lost": "丢单",
+				"partly_accepted": "部分接受",
+				"replaced": "已替换",
+				"sent": "已发送"
+			},
+			"reopen": {
+				"description": "订单将恢复到与其各行一致的状态。已停用的链接仍保持停用。",
+				"title": "重新打开 {{number}}？"
+			},
+			"rules": {
+				"cancelled": "销售订单被取消",
+				"confirmed": "销售订单被确认",
+				"late": "销售订单逾期",
+				"shipped": "销售订单全部发货"
+			},
+			"send": {
+				"description": "订单确认书将以 PDF 附件随此邮件发送。回复会发给你。",
+				"includeLink": "附上客户跟踪订单的私人链接（不含价格）",
+				"language": "语言",
+				"lastSent": "上次于 {{date}} 发送给 {{to}}",
+				"message": "消息",
+				"offDescription": "请下载 PDF 后自行发送，或请管理员设置电子邮件。",
+				"offTitle": "此服务器无法发送电子邮件",
+				"subject": "主题",
+				"submit": "发送",
+				"title": "通过电子邮件将 {{number}} 发送给客户",
+				"to": "收件人",
+				"toHint": "多个地址请用逗号分隔。"
+			},
+			"ship": {
+				"all": "全部",
+				"carrier": "承运商",
+				"date": "发货日期",
+				"dateHint": "留空则为今天。",
+				"description": "填写要发出的货物。库存会立即扣减。",
+				"descriptionCount": "填写要发出的货物。库存模块已关闭，因此只更改订单数量。",
+				"lines": "发出的货物",
+				"locationOf": "{{name}} 的库位",
+				"none": "无",
+				"noSites": "请先在工作区设置中添加站点。",
+				"notes": "备注",
+				"notesHint": "打印在装箱单上。",
+				"quantityOf": "{{name}} 的数量",
+				"submit": "发货",
+				"title": "发货 {{number}}",
+				"toShipOf": "待发 {{quantity}} / {{ordered}}",
+				"tracking": "运单号",
+				"usualLocation": "常用库位"
+			},
+			"shipments": {
+				"emptyDescription": "每次发货及其装箱单都会显示在这里。",
+				"emptyTitle": "尚未发货",
+				"slip": "装箱单",
+				"slipOf": "{{number}} 的装箱单",
+				"takeBack": "撤回",
+				"takeBackDescription": "随此次发货发出的货物将视为未发货。如需更正，请按正确数量重新发货。",
+				"takeBackOne": "撤回发货 {{number}}",
+				"takeBackStock": "货物将退回原库位并视为未发货。如需更正，请按正确数量重新发货。",
+				"takeBackTitle": "撤回 {{number}}？",
+				"takenBack": "发货已撤回",
+				"voided": "已作废"
+			},
+			"short": {
+				"close": "短交关闭",
+				"closeDescription": "此行不再发货，客户只需为已发出的部分付款。",
+				"closeTitle": "将 {{name}} 短交关闭？",
+				"open": "重新打开此行",
+				"openDescription": "其余部分将重新计为待发货。",
+				"openTitle": "重新打开此行？"
+			},
+			"someone": "某人",
+			"status": {
+				"cancelled": "已取消",
+				"closed": "已关闭",
+				"draft": "草稿",
+				"in_approval": "待审批",
+				"open": "未完成",
+				"partly_shipped": "部分发货",
+				"shipped": "已发货"
+			},
+			"toast": {
+				"cancelled": "订单已取消",
+				"closed": "订单已关闭",
+				"confirmed": "订单 {{number}} 已确认",
+				"created": "订单 {{number}} 已创建",
+				"deleted": "订单 {{number}} 已删除",
+				"emailed": "订单已发送给 {{to}}",
+				"exportCut": "文件只包含前面的订单。请缩小列表范围以导出其余订单。",
+				"exportFailed": "导出失败。请重试。",
+				"failed": "操作未成功。请重试。",
+				"lineAdded": "已添加行",
+				"lineClosedShort": "该行已短交关闭",
+				"lineNeedsApproval": "已添加行。订单需要重新审批。",
+				"lineOpened": "该行已重新打开",
+				"lineRemoved": "已移除行",
+				"lineSaved": "行已保存",
+				"movedOn": "在此期间有人更改了此订单。现在显示的是当前版本。",
+				"pdf": "正在生成 PDF…",
+				"reopened": "订单已重新打开",
+				"requestMade": "已创建采购申请",
+				"saved": "订单已保存",
+				"sentForApproval": "已申请审批",
+				"shipped": "发货 {{number}} 已过账",
+				"taskMade": "已创建任务",
+				"withdrawn": "已撤回订单的审批",
+				"workOrderMade": "已创建工单"
+			},
+			"totals": {
+				"subtotal": "小计",
+				"tax": "税额（{{percent}}%）",
+				"total": "合计"
+			},
+			"views": {
+				"files": "文件",
+				"history": "历史记录",
+				"order": "订单",
+				"shipments": "发货"
+			},
+			"warnings": {
+				"customerPoUsed": "该客户订单号已用于另一个订单。",
+				"itemDraft": "有物料仍是草稿。",
+				"itemObsolete": "有物料已不再使用。",
+				"linesToInvoice": "部分行未全部开票。",
+				"linesToShip": "部分行未全部发货。",
+				"overInvoice": "开票数量超过订购数量。",
+				"overShipment": "发货数量超过订购数量。",
+				"priceMissing": "有行没有价格。",
+				"recentlySent": "刚刚已发送过。",
+				"shortStock": "库存不足。",
+				"workOpen": "相关工作仍未完成。",
+				"workOverOrder": "生产或采购数量超过订购数量。"
+			},
+			"webhookFamily": {
+				"description": "销售订单被创建、确认、发货、关闭或已逾期。不含价格。",
+				"label": "销售订单"
+			},
+			"withdraw": {
+				"description": "订单将恢复为草稿，你可以进行修改。",
+				"title": "撤回订单的审批？"
+			}
+		},
+		"pipeline": {
+			"actionsFor": "{{name}} 的操作",
+			"anyCustomer": "任意客户",
+			"board": "看板",
+			"closeBy": "{{date}} 前成交",
+			"closeLate": "原定 {{date}} 成交",
+			"createQuote": "创建报价单",
+			"customer": "客户",
+			"cut": "显示 {{shown}} / {{total}} 个商机。请搜索或筛选以查找其余商机。",
+			"drag": "移动 {{name}}",
+			"edit": "编辑",
+			"emptyDescription": "为每个可能购买的客户添加一个商机。在各阶段间推进，直到赢单或丢单。",
+			"emptyStage": "暂无商机",
+			"emptyTitle": "暂无商机",
+			"expectedClose": "预计成交",
+			"form": {
+				"create": "添加商机",
+				"editTitle": "编辑商机",
+				"name": "名称",
+				"nameExample": "新产线用的 200 个支架",
+				"newDescription": "只需填写名称。客户、金额和成交日期有助于你做计划。",
+				"newTitle": "新建商机",
+				"noCustomer": "暂无客户"
+			},
+			"hiddenDescription": "商机是你未加入的某个项目中的任务。请让项目负责人添加你。",
+			"hiddenTitle": "你无法打开销售管道项目",
+			"list": "列表",
+			"lost": {
+				"noReason": "无原因",
+				"note": "备注",
+				"reason": "原因",
+				"title": "为什么丢单？"
+			},
+			"markedLost": "商机已丢单",
+			"markedWon": "商机已赢单",
+			"markLost": "标记为丢单",
+			"markWon": "标记为赢单",
+			"moveFailed": "商机未能移动。请重试。",
+			"moveTo": "移动到",
+			"new": "新建商机",
+			"noMatchDescription": "请尝试其他关键词或清除筛选。",
+			"noMatchTitle": "没有匹配的商机",
+			"openProject": "打开项目",
+			"outcome": {
+				"all": "全部",
+				"label": "结果",
+				"lost": "丢单",
+				"open": "进行中",
+				"won": "赢单"
+			},
+			"reopen": "重新打开",
+			"reopened": "商机已重新打开",
+			"requests": {
+				"contactHint": "{{email}} 将成为联系人。",
+				"copyForm": "复制询盘表单链接",
+				"customerName": "客户名称",
+				"dialogTitle": "受理询盘",
+				"formCopied": "链接已复制",
+				"formNotCopied": "无法复制链接。",
+				"known": "已知客户",
+				"knownCustomer": "现有客户",
+				"more_other": "再显示 {{count}} 条",
+				"new": "新客户",
+				"newCustomer": "新客户",
+				"startQuote": "创建报价单草稿",
+				"take": "受理",
+				"taken": "询盘已转为商机",
+				"takeNamed": "受理 {{name}}",
+				"title": "新询盘"
+			},
+			"said": {
+				"cancelled": "{{name}} 未移动。",
+				"dropped": "{{name}} 已移到 {{stage}}。",
+				"help": "按空格键或回车键拿起商机。用方向键移动，按空格键或回车键放下，按 Esc 键取消。",
+				"over": "{{name}} 位于 {{stage}} 上方。",
+				"picked": "已拿起 {{name}}。"
+			},
+			"search": "搜索商机",
+			"setUp": {
+				"ask": "商机是项目中的任务。请让管理员设置销售管道。",
+				"choose": "选择项目",
+				"create": "创建销售管道项目",
+				"description": "商机是项目中的任务。可以创建一个带常用阶段的项目，或选择已有项目。",
+				"done": "{{name}} 已就绪",
+				"title": "设置销售管道"
+			},
+			"stage": "阶段",
+			"task": {
+				"label": "商机",
+				"notYet": "受理后将成为商机"
+			},
+			"total": "合计",
+			"value": "金额",
+			"view": "视图",
+			"webhookFamily": {
+				"description": "商机赢单、丢单或重新打开。不含金额。",
+				"label": "商机"
+			}
+		},
+		"prices": {
+			"addItem": "添加物料",
+			"addItemHint": "先选择物料，再设置价格。",
+			"always": "始终",
+			"audit": {
+				"category": "价格",
+				"changed": "更改了价目表"
+			},
+			"back": "价格",
+			"breaks": {
+				"add": "添加价格",
+				"allRemoved": "没有价格。现在保存将从价目表中移除此物料。",
+				"description": "从该数量起，每 {{unit}} 的价格。数量越大，价格可以越低。",
+				"from": "起订数量",
+				"fromOf": "起订数量，价格 {{line}}",
+				"incomplete": "每个价格都需要一个数量。",
+				"price": "价格",
+				"priceOf": "价格 {{line}}",
+				"remove": "移除价格 {{line}}",
+				"title": "{{item}} 的价格"
+			},
+			"customers_other": "{{count}} 个客户",
+			"delete": "删除",
+			"deleteHint": "其价格将被删除。报价单和订单保留现有价格。",
+			"deleteUsedHint_other": "{{count}} 个客户使用此价目表，删除后将改用标准价格。报价单和订单保留现有价格。",
+			"emptyDescription": "在物料页面设置销售价格，或为一组客户创建价目表。",
+			"emptyList": "此价目表暂无物料。未在此设置价格的物料使用其标准价格。",
+			"emptyTitle": "暂无价目表",
+			"ended": "已结束",
+			"everyoneElse": "所有没有专属价目表的客户",
+			"form": {
+				"copy": "从以下价目表复制价格",
+				"copyNothing": "从空白开始",
+				"create": "创建价目表",
+				"editTitle": "编辑价目表",
+				"hint": "可在客户页面上分配给客户，或分配给某类型的所有客户。日期限制其使用期间。",
+				"name": "名称",
+				"nameExample": "经销商 2027",
+				"newTitle": "新建价目表",
+				"standardHint": "标准价目表包含物料自身的销售价格。它始终适用于所有没有专属价目表的客户。",
+				"type": "客户类型",
+				"typeHint": "此类型的客户使用此价目表，除非他们有专属价目表。",
+				"validFrom": "生效日期",
+				"validTo": "有效期至"
+			},
+			"forType": "适用于 {{type}}",
+			"from": "{{quantity}} 起：",
+			"hidden": "已隐藏",
+			"hiddenHint": "你的角色无法查看销售价格。",
+			"history": {
+				"removed": "从价目表中移除了 {{item}}",
+				"set": "更改了 {{item}} 的价格"
+			},
+			"inUse": "启用",
+			"item": {
+				"change": "更改",
+				"dialogHint": "从该数量起，每 {{unit}} 的价格。没有专属价目表的客户按此价格付款。",
+				"dialogTitle": "{{item}} 的销售价格",
+				"loading": "正在加载销售价格",
+				"none": "暂无销售价格。",
+				"salePrice": "销售价格",
+				"set": "设置价格",
+				"title": "销售"
+			},
+			"itemOff": "已停用",
+			"items_other": "{{count}} 个物料",
+			"later": "未开始",
+			"missingDescription": "它已被删除，或链接有误。",
+			"missingTitle": "未找到价目表",
+			"moreCustomers_other": "以及另外 {{count}} 个",
+			"new": "新建价目表",
+			"no": "否",
+			"noAccessTitle": "你无法查看销售价格",
+			"noMatch": "没有匹配的物料。",
+			"off": "停用",
+			"remove": "移除",
+			"removeHint": "使用此价目表的客户将重新按该物料的标准价格计价。",
+			"removeTitle": "从价目表中移除 {{item}}？",
+			"search": "搜索物料",
+			"standard": "标准",
+			"turnOff": "停用",
+			"turnOn": "启用",
+			"typeCustomers": "没有专属价目表的 {{type}} 客户",
+			"validBetween": "{{from}} 至 {{to}}",
+			"validFrom": "自 {{from}} 起",
+			"validity": "有效期",
+			"validTo": "至 {{to}}",
+			"yes": "是"
+		},
+		"quotes": {
+			"accept": {
+				"charges": "始终包含：{{names}}",
+				"description": "选择客户接受的内容。这将作为客户的答复。",
+				"lines": "已接受的行",
+				"name": "谁同意的？",
+				"note": "备注",
+				"quantityOf": "{{name}} 的数量",
+				"submit": "保存答复",
+				"title": "客户已同意"
+			},
+			"actions": {
+				"accept": "记录同意",
+				"cancel": "取消报价单",
+				"convert": "创建订单",
+				"copy": "复制为新报价单",
+				"delete": "删除草稿",
+				"edit": "编辑详情",
+				"email": "再次发送电子邮件",
+				"links": "客户链接",
+				"lose": "标记为丢单",
+				"pdf": "下载 PDF",
+				"revise": "新修订版",
+				"send": "发送"
+			},
+			"audit": {
+				"answered": "报价单已答复",
+				"category": "报价单",
+				"sent": "发送了报价单"
+			},
+			"back": "返回报价单",
+			"banner": {
+				"accepted": "接受于 {{date}}",
+				"acceptedBy": "{{name}} 于 {{date}} 接受",
+				"cancelled": "此报价单已取消",
+				"cancelledHint": "复制一份即可重新开始。",
+				"customerPo": "客户订单号：{{number}}",
+				"declinedBy": "{{name}} 于 {{date}} 拒绝",
+				"expired": "此报价单已于 {{date}} 过期",
+				"expiredHint": "创建新修订版即可重新报价。",
+				"lost": "丢单于 {{date}}",
+				"online": "已在报价单页面上答复",
+				"openBefore": "打开上一个修订版",
+				"openLatest": "打开 {{quote}}",
+				"order": "打开订单 {{number}}",
+				"ordered": "已根据它生成订单。",
+				"partly": "客户接受了其中一部分。标记为未接受的行不会进入订单。",
+				"recordedBy": "由 {{name}} 记录",
+				"replaced": "已被较新的修订版替换",
+				"revision": "客户手上仍是上一个修订版。发送此草稿即可替换。",
+				"revisionTitle": "你正在修改报价单"
+			},
+			"cancel": {
+				"description": "其链接将失效，任何人都无法再接受它。此操作无法撤销。",
+				"title": "取消 {{quote}}？"
+			},
+			"compare": {
+				"added": "已添加",
+				"becomes": "变为",
+				"between": "从 {{before}} 到 {{after}}",
+				"changed": "已更改",
+				"description": "两个修订版并排对比。",
+				"empty": "空",
+				"no": "否",
+				"notOffered": "不报价",
+				"removed": "已移除",
+				"same": "客户看到的内容没有任何不同。",
+				"sameLines_other": "其他 {{count}} 行相同。",
+				"title": "变更内容",
+				"yes": "是"
+			},
+			"copy": {
+				"description": "将为同一客户生成一份带新编号的草稿。价目表价格会重新查询。",
+				"title": "复制 {{quote}}？"
+			},
+			"create": {
+				"description": "将带入客户的联系人、地址、币种和税率。接下来添加行。",
+				"expiresHint": "留空则使用工作区的默认有效期。",
+				"submit": "创建报价单",
+				"title": "新建报价单"
+			},
+			"createdBy": "{{name}} 于 {{date}} 创建",
+			"delete": {
+				"description": "此草稿及其行将被删除。此操作无法撤销。",
+				"revisionDescription": "此草稿将被删除，上一个修订版重新生效。其链接仍保持停用：请重新共享。"
+			},
+			"details": "详细信息",
+			"done": "完成",
+			"email": {
+				"body": "附件为我们的报价单 {{number}}。如有任何疑问，请直接回复此邮件。",
+				"footer": "由 {{company}} 发送",
+				"greeting": "{{name}}，你好：",
+				"greetingNoName": "你好：",
+				"linkNote": "此链接为私人链接。任何拥有它的人都可以打开报价单。",
+				"open": "打开报价单",
+				"subject": "来自 {{company}} 的报价单 {{number}}"
+			},
+			"ended": "已于 {{date}} 过期",
+			"fields": {
+				"billTo": "账单地址",
+				"contact": "联系人",
+				"currency": "币种",
+				"customer": "客户",
+				"customerNotes": "给客户的备注",
+				"customerPo": "客户订单号",
+				"expiresOn": "有效期至",
+				"internalNotes": "内部备注",
+				"opportunity": "商机",
+				"order": "订单",
+				"owner": "负责人",
+				"reference": "客户参考号",
+				"request": "询盘",
+				"sent": "已发送",
+				"shipTo": "收货地址",
+				"status": "状态",
+				"taxPercent": "税率",
+				"terms": "条款"
+			},
+			"form": {
+				"currencyHint": "更换币种会重新查询价目表价格。",
+				"customerNotesHint": "打印在报价单上。",
+				"expiresHint_other": "留空：发送后 {{count}} 天。",
+				"internalNotesHint": "永远不会打印或共享。",
+				"noOwner": "无",
+				"save": "保存",
+				"sentNote": "客户已收到此报价单，因此只能更改这些内容。如需更改其他内容，请创建新修订版。",
+				"tax": "税率（百分比）",
+				"taxHint": "按合计计算。",
+				"termsHint": "打印在报价单末尾。",
+				"title": "编辑 {{quote}}"
+			},
+			"from": "起",
+			"history": {
+				"accepted": "记录了客户的同意",
+				"acceptedBy": "{{name}} 接受了报价单",
+				"cancelled": "取消了报价单",
+				"changed": "已更改",
+				"converted": "创建了订单 {{order}}",
+				"declinedBy": "{{name}} 拒绝了报价单",
+				"emailed": "再次将报价单通过电子邮件发送给 {{to}}",
+				"expired": "报价单已过期，未获答复",
+				"lineAdded": "添加了行 {{line}}",
+				"lineRemoved": "移除了行 {{line}}",
+				"linesAdded_other": "添加了 {{count}} 行",
+				"lineUpdated": "更改了行 {{line}}",
+				"linkCreated": "创建了客户链接",
+				"linkRevoked": "停用了客户链接",
+				"lost": "将报价单标记为丢单",
+				"replaced": "用 {{quote}} 替换了它",
+				"repriced_other": "更新了 {{count}} 个价格",
+				"restored": "删除了较新的草稿，此修订版重新生效",
+				"revised": "基于 {{quote}} 开始了此修订版",
+				"sendFailed": "邮件未能发出",
+				"sent": "发送了报价单",
+				"sentTo": "将报价单发送给了 {{to}}"
+			},
+			"lineForm": {
+				"add": "添加行",
+				"addQuantity": "添加数量",
+				"charge": "一次性费用",
+				"chargeExample": "例如模具费或运费",
+				"chargeHint": "无论客户选择什么，始终计费。",
+				"description": "描述",
+				"discount": "折扣 %",
+				"editTitle": "编辑行",
+				"internalNote": "内部备注",
+				"internalNoteHint": "永远不会打印或共享。",
+				"item": "物料",
+				"kind": "这是什么？",
+				"leadTime": "天数",
+				"newTitle": "添加行",
+				"noQuote": "此行不报价",
+				"note": "给客户的备注",
+				"noteHint": "打印在此行下方。",
+				"noUnit": "无单位",
+				"other": "其他货物或服务",
+				"partNumber": "客户料号",
+				"priceHint": "价格留空则使用客户的价目表。",
+				"quantities": "数量和价格",
+				"reason": "为什么不报价？",
+				"reasonHint": "客户看不到此内容。",
+				"removeQuantity": "移除数量 {{quantity}}",
+				"save": "保存行",
+				"twice": "每个数量只能出现一次。",
+				"unit": "单位",
+				"unitCost": "我方单位成本",
+				"unitCostHint": "仅用于计算毛利。永远不会向客户显示。",
+				"unitCostItemHint": "留空：使用物料自身的成本。永远不会向客户显示。"
+			},
+			"lines": {
+				"actionsFor": "{{name}} 的操作",
+				"add": "添加行",
+				"amount": "金额",
+				"charge": "一次性费用",
+				"days_other": "{{count}} 天",
+				"discount": "−{{percent}}%",
+				"down": "下移",
+				"edit": "编辑行",
+				"empty": "暂无行。",
+				"emptyEditable": "暂无行。请添加你要报价的内容。",
+				"internalNote": "内部：{{note}}",
+				"item": "物料",
+				"leadTime": "交货周期",
+				"margin": "毛利率 {{percent}}%",
+				"noQuote": "不报价",
+				"notTaken": "未接受",
+				"part": "客户料号 {{number}}",
+				"quantity": "数量",
+				"remove": "移除",
+				"removeTitle": "移除此行？",
+				"reprice": "更新价格",
+				"repriceHint": "重新查询价目表。你手动输入的价格保持不变。",
+				"taken": "已接受",
+				"title": "行",
+				"unitPrice": "单价",
+				"unpriced": "暂无价格",
+				"up": "上移"
+			},
+			"links": {
+				"description": "任何拥有链接的人无需登录即可查看此报价单，并接受或拒绝。他们看不到你的成本或内部备注。",
+				"descriptionNoAnswers": "任何拥有链接的人无需登录即可查看此报价单。他们看不到你的成本或内部备注。",
+				"title": "客户链接"
+			},
+			"list": {
+				"anyCustomer": "任意客户",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"emptyDescription": "创建报价单，添加带一个或多个数量的行，然后发送给客户。",
+				"emptyTitle": "暂无报价单",
+				"lines_other": "{{count}} 行",
+				"noMatchDescription": "请更改搜索或筛选条件。",
+				"noMatchTitle": "没有匹配的报价单",
+				"open": "进行中",
+				"order": "订单 {{number}}",
+				"search": "搜索报价单",
+				"sort": "排序方式",
+				"sortCustomer": "客户名称",
+				"sortExpires": "即将过期优先",
+				"sortNewest": "最新优先",
+				"sortNumber": "报价单号",
+				"won": "赢单",
+				"export": "导出 CSV"
+			},
+			"lose": {
+				"description": "其链接将不再接受答复。你仍可以创建新修订版。",
+				"noReasons": "请在“销售”的“设置”中添加原因。",
+				"note": "备注",
+				"reason": "为什么丢单？",
+				"submit": "标记为丢单",
+				"title": "将此报价单标记为丢单"
+			},
+			"new": "新建报价单",
+			"noReason": "无原因",
+			"notFoundDescription": "它已被删除，或者你无法打开它。",
+			"notFoundTitle": "找不到此报价单",
+			"notice": {
+				"accepted": "{{name}} 接受了 {{quote}}。",
+				"answeredTitle": "报价单已答复",
+				"answeredVerb": "答复了报价单",
+				"declined": "{{name}} 拒绝了 {{quote}}。",
+				"expiredContent": "{{quote}} 已过期，未获答复。",
+				"expiredTitle": "报价单已过期",
+				"expiredVerb": "报价单已过期",
+				"open": "打开报价单",
+				"partlyAccepted": "{{name}} 接受了 {{quote}} 的一部分。"
+			},
+			"numberRevision": "{{number}} R{{revision}}",
+			"pdf": {
+				"chooseQuantity": "部分行有多个数量。请为每行选择一个。",
+				"contact": "你的联系人",
+				"date": "日期",
+				"draftNote": "草稿。这还不是正式报价。",
+				"from": "报价方",
+				"leadTime_other": "{{count}} 天",
+				"taxId": "我方税号",
+				"taxOnTop": "价格为税前价格，另加 {{percent}}% 的税。",
+				"title": "报价单"
+			},
+			"percent": "{{percent}}%",
+			"problems": {
+				"emailOff": "此服务器无法发送电子邮件。",
+				"free": "{{line}} 的价格为 0。",
+				"itemInactive": "{{line}} 未启用。请移除此行，或重新启用该物料。",
+				"noLines": "请先添加一行带价格的内容。",
+				"pastDate": "报价单的最后有效日已过。请选择更晚的日期。",
+				"unpriced": "{{line}} 暂无价格。"
+			},
+			"revise": {
+				"description": "你将获得一份同编号的草稿，可修改后发送。当前版本将变为已替换，其链接立即失效。",
+				"title": "为 {{quote}} 创建新修订版？"
+			},
+			"revisions": {
+				"compare": "比较",
+				"compareWith": "与 {{quote}} 比较",
+				"created": "创建于 {{date}}",
+				"here": "当前版本",
+				"sent": "发送于 {{date}}"
+			},
+			"rules": {
+				"accepted": "报价单被接受",
+				"expired": "报价单到期仍未获答复",
+				"lost": "报价单丢单或被拒绝",
+				"sent": "报价单发出"
+			},
+			"send": {
+				"againDescription": "同一份报价单将连同 PDF 再次发出。回复会发给你。",
+				"againTitle": "再次通过电子邮件发送 {{quote}}",
+				"descriptionDays_other": "报价单从现在起锁定，有效期 {{count}} 天。",
+				"descriptionUntil": "报价单从现在起锁定，有效期至 {{date}}。",
+				"includeLink": "附上客户查看并答复报价单的私人链接",
+				"includeLinkNoAnswers": "附上客户查看报价单的私人链接",
+				"language": "语言",
+				"linkDescription": "请将此链接转交给客户。任何拥有它的人都可以打开报价单。",
+				"linkHint": "你将获得一个可复制的链接。客户无需登录即可在其中查看报价单并接受或拒绝。",
+				"linkHintNoAnswers": "你将获得一个可复制的链接。客户无需登录即可在其中查看报价单。",
+				"linkLabel": "给客户的链接",
+				"linkOnce": "请立即复制：链接只显示一次。有效期至 {{date}}。",
+				"linkTitle": "报价单已发送",
+				"markHint": "报价单将标记为已发送。请下载 PDF，按你的方式发送。",
+				"message": "消息",
+				"offDescription": "请自行转交链接，或请管理员设置电子邮件。",
+				"offTitle": "此服务器无法发送电子邮件",
+				"pdfHint": "报价单以 PDF 附件形式发送。",
+				"subject": "主题",
+				"submit": "发送",
+				"submitLink": "发送并获取链接",
+				"submitMark": "标记为已发送",
+				"title": "发送 {{quote}}",
+				"to": "收件人",
+				"toHint": "多个地址请用逗号分隔。",
+				"way": "发送方式",
+				"wayEmail": "通过电子邮件附 PDF",
+				"wayLink": "生成私人链接由我转交",
+				"wayMark": "我自行发送"
+			},
+			"someone": "某人",
+			"toast": {
+				"accepted": "答复已保存",
+				"cancelled": "报价单已取消",
+				"converted": "订单 {{number}} 已创建",
+				"created": "报价单 {{number}} 已创建",
+				"deleted": "{{quote}} 已删除",
+				"emailed": "报价单已发送给 {{to}}",
+				"failed": "操作未成功。请重试。",
+				"lineAdded": "已添加行",
+				"lineRemoved": "已移除行",
+				"lineSaved": "行已保存",
+				"lost": "报价单已标记为丢单",
+				"movedOn": "在此期间有人更改了此报价单。现在显示的是当前版本。",
+				"notEmailed": "报价单已标记为已发送，但邮件未能发出。请再次发送。",
+				"pdf": "正在生成 PDF…",
+				"pricesSame": "所有价格均为最新",
+				"repriced_other": "已更新 {{count}} 个价格",
+				"revised": "已创建新修订版",
+				"saved": "报价单已保存",
+				"sent": "报价单 {{number}} 已标记为已发送",
+				"exportCut": "文件只包含前一部分。请缩小筛选范围以获取其余部分。",
+				"exportFailed": "导出未成功。请重试。"
+			},
+			"totals": {
+				"cost": "成本",
+				"from": "合计起",
+				"fromHint": "部分行有多个数量。此处按每行最小数量计算。",
+				"internal": "仅可查看成本的人员可见。",
+				"margin": "毛利",
+				"subtotal": "小计",
+				"tax": "税额（{{percent}}%）",
+				"total": "合计"
+			},
+			"validDays_other": "发送后 {{count}} 天",
+			"validUntil": "有效期至 {{date}}",
+			"views": {
+				"files": "文件",
+				"history": "历史记录",
+				"quote": "报价单",
+				"revisions": "修订版"
+			},
+			"webhookFamily": {
+				"description": "报价单已发送、已答复或已过期。不含价格。",
+				"label": "报价单"
+			}
+		},
+		"rules": {
+			"activeOf": "{{name}} 已启用",
+			"add": "添加规则",
+			"block": "阻止",
+			"conditions": {
+				"maxDiscount": "最大折扣",
+				"maxQuantity": "最大数量",
+				"minQuantity": "最小数量",
+				"minUnitPrice": "最低单价",
+				"notSold": "不销售",
+				"quantityMultiple": "按倍数销售"
+			},
+			"empty": "暂无规则。规则会检查每个报价单行和订单行，例如最小数量。",
+			"everyItem": "所有物料",
+			"everyone": "所有客户",
+			"form": {
+				"blockHint": "阻止保存该行",
+				"category": "类别",
+				"condition": "检查",
+				"customers": "客户",
+				"editTitle": "编辑规则",
+				"hint": "对其涵盖的每个报价单行和订单行进行检查。",
+				"items": "物料",
+				"message": "提示信息",
+				"messageHint": "替代标准提示语显示。留空则使用标准提示语。",
+				"name": "名称",
+				"nameExample": "电缆按 10 m 销售",
+				"oneCustomer": "单个客户",
+				"oneItem": "单个物料",
+				"percent": "百分比",
+				"price": "价格",
+				"priceHint": "折扣后价格，按单据币种计。",
+				"quantity": "数量",
+				"severity": "不满足时",
+				"type": "客户类型",
+				"warnHint": "发出警告，但允许继续",
+				"where": "客户永远看不到规则及其提示信息。"
+			},
+			"inCategory": "{{category}} 类别中的物料",
+			"ofType": "{{type}} 类型的客户",
+			"problems": {
+				"maxDiscount": "{{item}}：折扣超过 {{limit}}%。",
+				"maxQuantity": "{{item}}：最大数量为 {{limit}}。",
+				"minQuantity": "{{item}}：最小数量为 {{limit}}。",
+				"minUnitPrice": "{{item}}：价格低于允许的最低价格。",
+				"notSold": "{{item}} 不得销售给此客户。",
+				"quantityMultiple": "{{item}} 须按 {{limit}} 的倍数销售。",
+				"thisLine": "此行"
+			},
+			"removeHint": "已保存的行保持不变。",
+			"summary": "{{limit}} · {{what}} · {{who}}",
+			"warn": "警告",
+			"everyoneOption": "所有客户"
+		},
+		"settings": {
+			"audit": {
+				"category": "销售",
+				"changed": "更改了销售设置"
+			},
+			"customerFields": {
+				"description": "每个客户上的自定义字段。",
+				"title": "客户字段"
+			},
+			"days": "天",
+			"daysRange": "请输入 {{min}} 到 365 之间的整数天数。",
+			"hiddenProject": "你无法打开的项目",
+			"invoices": {
+				"description": "发票何时到期，以及最多可以超出订购数量开票多少。",
+				"paymentDays": "付款天数",
+				"paymentDaysHint": "客户自有设置时以客户为准。",
+				"silent": "不提示",
+				"terms": "发票条款",
+				"tolerance": "超出订购数量开票",
+				"toleranceHint": "0 表示永远不能超出订购数量。",
+				"toleranceRange": "请输入 0 到 100 之间的百分比。",
+				"warn": "警告",
+				"within": "在限度内时",
+				"withinHint": "发票超出订单但在限度内时如何处理。"
+			},
+			"noProject": "无项目",
+			"orders": {
+				"approvalProject": "审批项目",
+				"approvalProjectHint": "订单的审批任务放在这里。",
+				"customerPo": "客户订单号",
+				"customerPoHint": "没有客户自己的订单号，订单就不能确认。",
+				"description": "订单确认前需要什么，以及相关工作放在哪里。",
+				"linkDays": "客户链接有效期",
+				"linkDaysHint": "发送给客户的链接可以使用多久：订单状态、报价单，以及门户链接的默认值。",
+				"promisedDate": "承诺日期",
+				"promisedDateHint": "每一行都有承诺日期，订单才能确认。",
+				"terms": "订单条款",
+				"workProject": "订单工作项目",
+				"workProjectHint": "由订单行生成的任务放在这里。"
+			},
+			"pipeline": {
+				"description": "此项目中的每个任务都是一个商机，其列就是各阶段。",
+				"project": "销售管道项目",
+				"projectHint": "将任务移到完成列即为赢单；取消任务即为丢单。"
+			},
+			"quotes": {
+				"description": "报价单的有效期，以及客户可以对其进行的操作。",
+				"online": "在线答复",
+				"onlineHint": "客户可以在报价单页面上接受或拒绝报价单。",
+				"terms": "报价单条款",
+				"validDays": "有效期",
+				"validDaysHint": "从报价单发送当天起算。"
+			},
+			"reasons": {
+				"add": "添加原因",
+				"inUse": "此原因正在使用中。请改为停用。",
+				"lost": "丢单原因",
+				"lostExample": "价格太高",
+				"lostHint": "商机或报价单丢单时可供选择。",
+				"nameOf": "{{name}} 的名称",
+				"newName": "新原因",
+				"noQuote": "行不报价的原因",
+				"noQuoteExample": "无法生产",
+				"noQuoteHint": "报价单行没有价格时可供选择。",
+				"offered": "提供 {{name}} 选项",
+				"removeHint": "只有从未使用过的原因才能删除。"
+			},
+			"rules": {
+				"description": "对每个报价单行和订单行进行检查：可以销售什么、多少以及什么价格。",
+				"label": "规则",
+				"title": "销售规则"
+			},
+			"saved": "已保存",
+			"saveError": "未保存。请重试。",
+			"termsHint": "打印在此类每份单据的末尾。"
+		},
+		"tabs": {
+			"customers": "客户",
+			"dashboard": "仪表板",
+			"invoices": "发票",
+			"orders": "订单",
+			"pipeline": "销售管道",
+			"prices": "价格",
+			"quotes": "报价单",
+			"settings": "设置"
+		},
+		"title": "销售"
+	},
+	"scheduling": {
+		"board": {
+			"actions": "{{number}} 的操作",
+			"clearDue": "移除到期日",
+			"cleared": "{{number}} 现在没有到期日。",
+			"closed": "休息",
+			"date": "到期日",
+			"deadline": "最后期限",
+			"dialogDescription": "计划会以此日期为目标。",
+			"dialogNoDeadline": "此订单没有最后期限，因此计划会忽略其到期日。请说明此日期的确定程度。",
+			"dialogTitle": "{{number}} 的到期日",
+			"drag": "将 {{number}} 移到其他日期",
+			"earlier": "{{date}} 之前",
+			"empty": {
+				"description": "未完成的工单会显示在其到期当天。拖到其他日期即可更改。",
+				"title": "没有未完成的工单"
+			},
+			"emptyColumn": "无到期内容",
+			"label": "按到期日排列的订单",
+			"later": "{{date}} 之后",
+			"moved": "{{number}} 现在于 {{date}} 到期。",
+			"noDate": "无到期日",
+			"noMatch": {
+				"description": "没有符合筛选条件的未完成工单。",
+				"title": "没有匹配项"
+			},
+			"onTimeline": "在时间线上显示",
+			"said": {
+				"cancelled": "{{number}} 已回到原位。",
+				"dropped": "{{number}} 已放到 {{column}}。",
+				"help": "按空格键拿起订单，用方向键选择日期，再按空格键放下。按 Esc 键放回原处。",
+				"nowhere": "{{number}} 不在任何日期上方。",
+				"over": "{{number}} 位于 {{column}} 上方。",
+				"picked": "已拿起 {{number}}。"
+			},
+			"save": "保存",
+			"search": "搜索订单",
+			"setDue": "更改到期日",
+			"today": "今天"
+		},
+		"capacity": {
+			"booked": "已排工时",
+			"cell": "{{workCenter}}，{{week}} 这一周：已排 {{booked}} 小时，可用 {{open}} 小时",
+			"cellStaffed": "已安排人员 {{hours}} 小时",
+			"chart": "图表",
+			"closed": "休息",
+			"free": "空闲",
+			"hours": "{{hours}} 小时",
+			"noMatch": {
+				"description": "没有该名称的工作中心。",
+				"title": "没有匹配项"
+			},
+			"open": "可用工时",
+			"openTimeline": "在时间线上显示这一周",
+			"over": "超出产能",
+			"percent": "{{value}}%",
+			"search": "搜索工作中心",
+			"share": "已排",
+			"staffed": "已安排人员",
+			"staffingRequired": "只在“人员配置”标签页中安排了人员的地方计划工作。",
+			"table": "表格",
+			"title": "按周对比已排工时与可用工时",
+			"view": "视图",
+			"week": "周",
+			"workCenter": "工作中心"
+		},
+		"floor": {
+			"all": "显示所有工作中心",
+			"mine": "只显示此工作中心",
+			"more_other": "之后还有 {{count}} 项",
+			"next": "接下来",
+			"noPlan": "尚无计划。工作按其队列顺序显示。",
+			"nothing": "此处没有计划。",
+			"now": "现在",
+			"planned": "计划生成于 {{ago}}",
+			"tomorrow": "明天",
+			"unplanned": "尚未安排时间",
+			"view": "排程",
+			"yours": "你今天在此工作"
+		},
+		"noAccess": {
+			"description": "你的角色无法查看排程。请联系工作区管理员获取权限。",
+			"title": "无权访问排程"
+		},
+		"parts": {
+			"anySite": "任意站点",
+			"clear": "清除筛选",
+			"finish": "{{date}} 完成",
+			"finishLate": "{{date}} 完成，逾期",
+			"late": "逾期",
+			"next": "往后",
+			"previous": "往前",
+			"site": "站点",
+			"today": "今天"
+		},
+		"reasons": {
+			"deadline": {
+				"asap": "尽快",
+				"hard": "必须满足",
+				"none": "无最后期限",
+				"soft": "可调整"
+			},
+			"delay": {
+				"behind": "{{workCenter}} 有其他工作优先。",
+				"behindCount_other": "{{workCenter}} 有 {{count}} 个工序优先。",
+				"behindOrder": "{{workCenter}} 在 {{until}} 之前处理 {{order}}。",
+				"beyondHorizon": "超出了排程向前计划的时间范围。",
+				"closed": "{{workCenter}} 没有可用工时。",
+				"closedUntil": "{{workCenter}} 在 {{until}} 之前休息。",
+				"earlierWork": "必须先完成前一道工序。",
+				"maintenance": "{{workCenter}} 停机，尚无结束日期。",
+				"maintenanceUntil": "{{workCenter}} 在 {{until}} 之前维护停机。",
+				"material": "缺少材料，尚无到货日期。",
+				"materialUntil": "材料于 {{until}} 到货。",
+				"noOperator": "{{workCenter}} 没有安排能做此工作的人员。",
+				"noOperatorUntil": "{{until}} 之前 {{workCenter}} 没有能做此工作的人员。",
+				"noWorkCenter": "尚未分配工作中心。",
+				"operation": "必须先完成 {{operation}}。",
+				"operationUntil": "必须先完成 {{operation}}，预计 {{until}}。",
+				"otherOrder": "必须先完成 {{order}} 的 {{operation}}。",
+				"otherOrderUntil": "必须先完成 {{order}} 的 {{operation}}，预计 {{until}}。",
+				"pinned": "有人固定了此开始时间。",
+				"startDate": "订单的开始日期较晚。",
+				"startDateUntil": "订单于 {{until}} 开始。",
+				"tooLittleTime": "没有足够长的连续可用时段完成此工作。"
+			},
+			"hours": {
+				"always_on": "全天候运行",
+				"own_shifts": "工作中心自己的班次",
+				"site_calendar": "所在站点的日历",
+				"site_shifts": "所在站点的班次",
+				"workspace": "工作区的工作时间"
+			},
+			"staffing": {
+				"away": "当天不在岗",
+				"closed_day": "工作中心当天休息",
+				"no_skill": "缺少此工作所需的技能",
+				"other_shift": "在其他班次工作",
+				"too_many_hours": "超过一个工作日的工时"
+			},
+			"stale": {
+				"calendar": "工作时间或节假日已更改。",
+				"machine": "有工作中心停机或恢复。",
+				"maintenance": "维护已更改。",
+				"material": "材料已更改。",
+				"order": "订单已更改。",
+				"people": "在岗人员已更改。",
+				"progress": "有工作已报工。",
+				"settings": "排程设置已更改。"
+			},
+			"theWorkCenter": "该工作中心"
+		},
+		"settings": {
+			"audit": {
+				"calendarChanged": "更改了工作时间或节假日",
+				"published": "将计划的工作顺序下发到车间",
+				"settingsChanged": "更改了排程设置"
+			},
+			"centers": {
+				"description": "在班次、站点和工作区之后适用的设置。班次请在“人员”中更改，“全天候运行”请在工作中心上更改。",
+				"none": "暂无工作中心。",
+				"title": "工作中心的工作时间",
+				"week": "每周 {{hours}} 小时"
+			},
+			"failed": "未保存。请重试。",
+			"holidays": {
+				"add": "添加节假日",
+				"day": "日期",
+				"description": "这些日期不安排任何工作。适用于所有人的节假日也会影响重复任务。",
+				"everywhere": "所有地点",
+				"hidePast": "隐藏过去的节假日",
+				"name": "名称",
+				"nameHint": "不填名称时显示为“节假日”。",
+				"none": "暂无节假日",
+				"remove": "移除 {{name}}",
+				"rename": "重命名 {{name}}",
+				"renameTitle": "重命名节假日",
+				"save": "保存",
+				"showPast_other": "显示 {{count}} 个过去的节假日",
+				"title": "节假日",
+				"tooMany": "节假日太多。请先移除旧的节假日。",
+				"unnamed": "节假日",
+				"where": "地点"
+			},
+			"hours": {
+				"days": "工作日",
+				"daysHint": "重复任务也遵循这些日期。",
+				"description": "适用于所有没有自己工作时间的对象。",
+				"from": "从",
+				"nextDay": "次日结束",
+				"times": "时间",
+				"timesHint": "时间以 {{zone}} 为准。",
+				"title": "工作时间",
+				"until": "到"
+			},
+			"loading": "正在加载工作时间",
+			"notice": {
+				"lateContent_other": "第一个是 {{orderNumber}}，{{day}} 到期。",
+				"lateTitle_other": "{{count}} 个工单将会逾期",
+				"lateVerb": "将会逾期",
+				"onTimeContent_other": "按计划它们又能按时完成了。",
+				"onTimeTitle_other": "{{count}} 个工单恢复按时",
+				"onTimeVerb": "恢复按时",
+				"openPlan": "打开排程"
+			},
+			"plan": {
+				"auto": "更改后重新计划",
+				"autoHint": "订单、进度、工时和人员变化后，计划会随即更新。关闭：仅在有人要求时更新。",
+				"description": "计划必须遵守的条件。更改后会生成新计划。",
+				"material": "等待材料",
+				"materialHint": "工作在材料预计到位时开始。关闭：显示缺少的材料，但不等待。",
+				"readOnly": "计划必须遵守的条件。只有工作区管理员可以更改。",
+				"skills": "只按具备技能的人员计划",
+				"skillsHint": "需要技能的工作只分配给具备该技能的人员。",
+				"staffing": "只按已安排的人员计划",
+				"staffingHint": "工作中心只在安排了人员的时段使用。关闭：按其可用工时计算。",
+				"title": "计划"
+			},
+			"rules": {
+				"backOnTime": "逾期工单恢复按时",
+				"late": "计划显示工单将会逾期"
+			},
+			"saved": "已保存",
+			"sites": {
+				"asWorkspace": "与工作区相同",
+				"byShifts": "此处的工作时间由班次决定：{{shifts}}。",
+				"daysOf": "{{name}} 的工作日",
+				"description": "站点可以使用与工作区不同的工作时间。",
+				"notStaffed": "否",
+				"own": "自有工作时间",
+				"staffed": "是",
+				"staffing": "只按已安排的人员计划",
+				"staffingOf": "在 {{name}} 只按已安排的人员计划",
+				"title": "站点",
+				"zone": "时间以 {{zone}} 为准。"
+			}
+		},
+		"staffing": {
+			"add": "在 {{day}} 为 {{workCenter}} 添加人员",
+			"at": "在 {{workCenter}}",
+			"awayAllDay": "不在岗",
+			"awayHours": "不在岗 {{hours}} 小时",
+			"booked": "{{time}} 的工作",
+			"bookedHint": "计划当天安排在此的工作",
+			"closed": "休息",
+			"copied_other": "已复制 {{count}} 个人日。",
+			"copiedNone": "没有可复制的内容。",
+			"copy": "复制上周",
+			"day": "日期",
+			"dialogDescription": "地点、时间以及时长。",
+			"drag": "将人员拖到工作中心和日期上。",
+			"failed": "未保存。请重试。",
+			"free": "尚无工时",
+			"grid": "谁在哪里工作",
+			"holiday": "节假日",
+			"hours": "小时数",
+			"hoursHint": "留空：整个班次或整天。",
+			"noPeople": "没有匹配的人员",
+			"note": "备注",
+			"overtime": "加班",
+			"overtimeHint": "在正常工时之外。",
+			"people": "人员",
+			"pick": "搜索人员",
+			"remove": "从这一天移除",
+			"said": {
+				"cancelled": "{{name}} 已回到原位。",
+				"dropped": "{{name}} 已安排到 {{workCenter}}，{{day}}。",
+				"help": "按空格键拿起，用方向键选择工作中心和日期，再按空格键放下。按 Esc 键放回原处。",
+				"nowhere": "{{name}} 不在任何工作中心上方。",
+				"over": "{{name}} 位于 {{workCenter}}，{{day}} 上方。",
+				"picked": "已拿起 {{name}}。"
+			},
+			"save": "保存",
+			"search": "搜索人员",
+			"shift": "班次",
+			"skipped_other": "有 {{count}} 项被跳过：已在该处、不在岗或在节假日。",
+			"usual": "通常在此",
+			"warning_other": "{{count}} 项需要检查",
+			"week": "本周 {{time}}",
+			"wholeDay": "整天",
+			"workCenter": "工作中心"
+		},
+		"tabs": {
+			"board": "看板",
+			"capacity": "产能",
+			"settings": "设置",
+			"staffing": "人员配置",
+			"timeline": "时间线"
+		},
+		"timeline": {
+			"bar": "{{operation}}，{{order}}，{{from}} 至 {{to}}",
+			"behind": "落后于目标",
+			"busy": "你无法打开的其他工作",
+			"centers": "工作中心",
+			"chart": "计划的工作",
+			"closed": "休息",
+			"day": "日",
+			"down": "停机",
+			"due": "到期日",
+			"empty": {
+				"action": "前往工单",
+				"description": "未完成工单的工序会连同可执行时间显示在这里。",
+				"title": "暂无可计划的内容"
+			},
+			"failed": "上次计划运行失败。这是之前的计划。",
+			"hours": "工作时间",
+			"hoursOf": "{{name}} 的工作时间",
+			"late_other": "{{count}} 个逾期订单",
+			"legend": "颜色含义",
+			"maintenance": "维护",
+			"month": "月",
+			"noCenters": {
+				"action": "前往工作中心",
+				"description": "计划会将工作安排到工作中心。请添加执行工作的机器和工位。",
+				"title": "没有工作中心"
+			},
+			"noMatch": {
+				"description": "此时间段内没有符合筛选条件的计划工作。",
+				"title": "没有匹配项"
+			},
+			"noPlan": {
+				"description": "生成计划即可查看每道工序何时可以完成。",
+				"title": "尚无计划"
+			},
+			"notPlanned": "尚未计划",
+			"now": "现在",
+			"open24": "全天开放",
+			"orders": "订单",
+			"planned": "计划于 {{ago}}",
+			"planning": "正在计划…",
+			"publish": "采用建议顺序",
+			"publishAction": "采用",
+			"publishDescription": "每个队列都将采用此计划的顺序。手动设置的位置会被替换。",
+			"published_other": "{{count}} 个队列现在按计划执行。",
+			"publishFailed": "队列未更改。请重试。",
+			"publishTitle": "在队列中采用建议顺序？",
+			"ran": "正在重新计划。新计划稍后会显示在这里。",
+			"run": "重新计划",
+			"runFailed": "计划未能启动。请重试。",
+			"search": "搜索订单和工序",
+			"stale_other": "此后有 {{count}} 个订单发生了变化",
+			"truncated": "内容太多，无法一次显示。请选择站点或缩短时间范围。",
+			"unplaced_other": "{{count}} 个工序未安排时间",
+			"unplacedDescription": "计划没有为这些工序找到时间。",
+			"unplacedTitle": "未安排时间",
+			"view": "行",
+			"week": "周",
+			"zoom": "缩放"
+		},
+		"title": "排程",
+		"why": {
+			"becomesLate": "届时逾期",
+			"before": "必须先完成",
+			"cancel": "取消",
+			"change": "更改",
+			"deadline": "最后期限",
+			"displaced_other": "{{count}} 个其他订单将推迟完成",
+			"displacedNone": "没有其他订单因此推迟完成。",
+			"done": "完成",
+			"expected": "预计 {{date}}",
+			"freeStart": "没有任何阻碍：它会尽早开始。",
+			"hiddenDisplaced_other": "还有 {{count}} 个在你无法查看的项目中",
+			"hours": "工时",
+			"material": "缺少材料",
+			"needBy": "需求日期",
+			"needByAuto": "来自订单的到期日",
+			"needByHint": "计划会先安排最先需要的工作。",
+			"needBySet": "手动设置",
+			"noArrival": "无到货日期",
+			"nobody": "工作区中没有人具备此工作所需的技能。",
+			"noEnd": "尚无完成时间",
+			"noTime": "尚未安排时间",
+			"openOperation": "打开工序",
+			"openOrder": "打开 {{number}}",
+			"orderDue": "订单到期",
+			"orderFinish": "订单完成",
+			"pin": "固定开始时间",
+			"pinned": "固定此开始时间",
+			"pinnedHint": "计划会围绕你固定的开始时间进行安排。",
+			"qualified": "可胜任",
+			"reason": "为什么不能更早",
+			"remaining": "剩余工作",
+			"reset": "使用计划的日期",
+			"result": "{{number}} 将于 {{date}} 完成",
+			"resultLate": "仍会逾期：到期日为 {{date}}。",
+			"resultNone": "即使排在第一位，计划中也找不到时间。",
+			"resultOnTime": "可以按时完成。",
+			"resultWas": "当前 {{date}}",
+			"save": "保存",
+			"saved": "已保存。正在重新生成计划。",
+			"saveFailed": "未保存。请重试。",
+			"short": "缺 {{quantity}}",
+			"stale": "计划早于此变化：{{reason}}",
+			"title": "为什么是这个时间？",
+			"tryIt": "试一试",
+			"unpin": "由计划决定",
+			"until": "至 {{date}}",
+			"whatIf": "如果此订单排在第一位会怎样？",
+			"whatIfFailed": "无法试算。请重试。",
+			"whatIfHint": "试算结果，不会更改任何内容。",
+			"work": "工作",
+			"workCenter": "工作中心",
+			"workSplit": "准备 {{setup}}，运行 {{run}}"
+		}
+	},
+	"service": {
+		"dispatch": {
+			"add": "添加",
+			"away": "不在岗",
+			"awayHours": "不在岗 {{hours}} 小时",
+			"caption": "按人员和日期排列的上门服务",
+			"change": "更改",
+			"chooseJob": "选择工单",
+			"choosePerson": "选择人员",
+			"closed": "休息",
+			"day": "日",
+			"dayAfter": "后一天",
+			"dayBefore": "前一天",
+			"editTitle": "更改上门安排",
+			"editVisit": "更改 {{name}} 的上门安排",
+			"hiddenJob": "你无法查看的工单",
+			"job": "工单",
+			"lastWeek": "上周",
+			"nextWeek": "下周",
+			"noneWaiting": "每个未完成的工单都已安排上门。",
+			"noPeopleDescription": "可以处理服务工单的人员会显示在这里。",
+			"noPeopleTitle": "没有可安排的人员",
+			"note": "备注",
+			"noteHint": "给上门人员看。",
+			"noVisits": "尚未安排任何人。",
+			"openJob": "打开工单",
+			"overbooked": "已安排 {{hours}} 小时，当天可用 {{capacity}} 小时",
+			"perDay": "每天 {{hours}} 小时",
+			"person": "人员",
+			"plan": "安排上门",
+			"planDescription": "谁在哪天去处理哪个工单。",
+			"planFor": "为 {{name}} 安排 {{date}} 的上门",
+			"planJob": "为 {{number}} 安排上门",
+			"plannedAway": "安排在不在岗期间",
+			"planTitle": "安排上门",
+			"remove": "移除",
+			"removeDescription": "{{name}} 将不再安排在 {{date}}。",
+			"removeTitle": "移除此上门安排？",
+			"removeVisit": "移除 {{name}} 的上门安排",
+			"today": "今天",
+			"viewLabel": "显示",
+			"visitMenu": "{{number}} 的上门",
+			"visits": "上门",
+			"waiting_other": "{{count}} 个工单等待上门",
+			"waitingHint": "从今天起尚未安排人员的未完成工单。",
+			"waitingLabel": "等待上门的工单",
+			"warnings": {
+				"absent": "此人在 {{date}} 不在岗。仍已安排上门。",
+				"doubleBooked": "此人在 {{date}} 已安排 {{hours}} 小时，超过当天的 {{capacity}} 小时。仍已安排上门。"
+			},
+			"week": "周"
+		},
+		"floor": {
+			"addPart": "添加零件",
+			"mine": "我的工单",
+			"newForCustomer": "为 {{customer}} 新建工单",
+			"newForUnit": "为 {{unit}} 新建工单",
+			"newTitle": "新建工单",
+			"noAccessDescription": "你的角色无法查看服务工单。请联系工作区管理员获取权限。",
+			"noAccessTitle": "无权访问服务工单",
+			"noJobs": "没有分配给你的未完成工单。",
+			"notes": "备注",
+			"nothingFound": "未找到与 {{code}} 相关的内容。",
+			"nothingYet": "暂无内容",
+			"photos": "照片和文件",
+			"resumed": "工作已恢复",
+			"scan": "扫描或输入序列号、工单或客户",
+			"scanHint": "打开工单，或新建一个工单。",
+			"started": "工作已开始",
+			"visit": "上门 {{date}}",
+			"waiting": "等待中：{{reason}}"
+		},
+		"history": {
+			"why": "{{said}}（{{reason}}）"
+		},
+		"jobs": {
+			"actions": {
+				"cancel": "取消工单",
+				"complete": "完成",
+				"create": "新建工单",
+				"delete": "删除工单",
+				"edit": "编辑",
+				"hold": "暂停",
+				"invoice": "生成发票",
+				"reopen": "重新打开",
+				"report": "下载服务报告 (PDF)",
+				"resume": "恢复工作",
+				"save": "保存",
+				"start": "开始工作"
+			},
+			"activity": {
+				"approved": "记录了客户已批准 {{number}} 的估价",
+				"cancelled": "取消了服务工单 {{number}}",
+				"completed": "完成了服务工单 {{number}}",
+				"created": "从此任务创建了服务工单 {{number}}",
+				"declined": "记录了客户已拒绝 {{number}} 的估价",
+				"deleted": "删除了服务工单 {{number}}",
+				"inProgress": "开始处理服务工单 {{number}}",
+				"onHold": "暂停了服务工单 {{number}}",
+				"open": "将服务工单 {{number}} 恢复为未开始"
+			},
+			"audit": {
+				"category": "服务工单",
+				"created": "创建了服务工单",
+				"deleted": "删除了服务工单",
+				"estimateAnswered": "答复了服务估价",
+				"statusChanged": "更改了服务工单状态"
+			},
+			"billing": {
+				"fixed": "固定价格",
+				"timeMaterials": "按工时和零件"
+			},
+			"cancel": {
+				"description": "工单到此为止。工单上的零件在你撤回之前仍保留在工单上。其链接将失效。",
+				"keep": "保留工单",
+				"title": "取消 {{number}}？"
+			},
+			"complete": {
+				"description": "说明完成了哪些工作。内容会写入服务报告。",
+				"findingsHint": "检查时发现的情况。",
+				"resolutionHint": "你为解决问题做了什么。不填写则无法完成工单。",
+				"signedHint": "接收已完成工作的客户方人员，将写入服务报告。",
+				"title": "完成 {{number}}"
+			},
+			"costs": {
+				"costingOff": "启用“成本核算”模块即可查看工时成本。",
+				"each": "单价",
+				"labour": "人工",
+				"noCost": "无成本",
+				"noParts": "尚未使用零件。",
+				"parts": "零件",
+				"title": "成本",
+				"total": "总成本",
+				"unpriced": "{{hours}} 小时没有成本费率，未计入",
+				"withoutCost_other": "{{count}} 个零件没有成本，未计入"
+			},
+			"coverage": {
+				"billable": "收费",
+				"contract": "合同",
+				"warranty": "保修"
+			},
+			"create": {
+				"chooseProject": "选择项目",
+				"description": "为客户进行的维修或上门服务。它会有自己的任务。",
+				"fromWarranty": "根据客户设备的保修",
+				"more": "更多信息",
+				"noUnit": "无客户设备",
+				"problemHint": "客户描述的问题。",
+				"projectHint": "工单任务所在的项目。能查看该项目的人就能查看此工单。",
+				"submit": "创建工单",
+				"taskDescription": "任务 {{key}} 将成为工单的卡片。",
+				"title": "新建服务工单",
+				"titlePlaceholder": "例如：泵有异响"
+			},
+			"createdBy": "{{name}} 于 {{date}} 创建",
+			"customer": {
+				"another": "再创建一个链接",
+				"cancelled": "已取消的工单无法共享。",
+				"linksHint": "任何拥有链接的人都能看到工单进度、留言和你共享的文件。永远看不到价格、你团队成员的姓名或等待原因。",
+				"linksTitle": "状态页链接",
+				"messageHint": "客户会在工单状态页及相关邮件中看到此内容。",
+				"messageTitle": "给客户的留言",
+				"noMessage": "暂无留言。"
+			},
+			"customerEmail": {
+				"button": "查看工单",
+				"completed": {
+					"body": "{{about}} 的工作已完成。",
+					"subject": "{{about}} 的工作已完成 - {{company}}"
+				},
+				"in_progress": {
+					"body": "我们已开始处理 {{about}}。",
+					"subject": "{{about}} 的工作已开始 - {{company}}"
+				},
+				"on_hold": {
+					"body": "{{about}} 的工作暂时处于等待状态。我们会与你联系。",
+					"subject": "{{about}} 的工作正在等待 - {{company}}"
+				}
+			},
+			"delete": {
+				"description": "工单将被删除。只有没有工时、零件或人员的工单才能删除。",
+				"task": "同时将任务 {{key}} 移到回收站",
+				"title": "删除 {{number}}？"
+			},
+			"details": "详细信息",
+			"done": "完成",
+			"due": "{{date}} 到期",
+			"edit": {
+				"agreed": "客户已收到包含这些条款的估价。如需更改，请先撤回估价。",
+				"submit": "保存",
+				"title": "编辑 {{number}}"
+			},
+			"estimate": {
+				"addLine": "添加行",
+				"answer": {
+					"approved": "已批准",
+					"approveTitle": "客户已批准",
+					"declined": "已拒绝",
+					"declineTitle": "客户已拒绝",
+					"description": "记录客户通过电话、电子邮件或当面给出的答复。",
+					"name": "答复人",
+					"note": "备注"
+				},
+				"approvedTitle": "由 {{name}} 批准",
+				"declinedTitle": "由 {{name}} 拒绝",
+				"down": "下移",
+				"download": "PDF",
+				"editLine": "编辑估价行",
+				"email": {
+					"body": "这是我们针对 {{number}} 的估价。请打开后批准或拒绝。",
+					"button": "查看估价",
+					"footer": "由 {{company}} 发送",
+					"greeting": "{{name}}，你好：",
+					"greetingNoName": "你好：",
+					"linkNote": "此链接仅供你本人使用。请不要分享。",
+					"subject": "来自 {{company}} 的 {{number}} 估价"
+				},
+				"empty": "没有行。",
+				"link": {
+					"description": "请立即复制：链接只显示一次。客户可通过它批准或拒绝。",
+					"title": "估价链接"
+				},
+				"newLine": "新建估价行",
+				"nothing": "没有估价。",
+				"pdf": {
+					"date": "日期",
+					"draftNote": "草稿：尚未发送。",
+					"fixedNote": "整项工作一口价。",
+					"for": "客户",
+					"from": "估价方",
+					"lines": "工作和零件",
+					"terms": "条款",
+					"timeNote": "工时和零件按实际使用计费；此为我们的最佳估计。",
+					"title": "估价"
+				},
+				"recordedBy": "由 {{name}} 于 {{date}} 记录",
+				"revise": {
+					"action": "新版本",
+					"approvedDescription": "客户的批准将不再有效。你可以修改各行后重新发送。",
+					"sentDescription": "客户手上的链接将失效。你可以修改各行后重新发送。",
+					"title": "创建估价的新版本？"
+				},
+				"send": "发送估价",
+				"sendDialog": {
+					"description": "客户会收到一个链接，可以查看估价并答复一次。",
+					"language": "语言",
+					"linkHint": "你将获得一个链接，可按你的方式发送。",
+					"message": "消息",
+					"messageHint": "链接附在消息下方。",
+					"offDescription": "此服务器无法发送电子邮件。请生成链接后自行发送。",
+					"subject": "主题",
+					"submit": "发送",
+					"submitLink": "生成链接",
+					"title": "发送 {{number}} 的估价",
+					"to": "收件人",
+					"toHint": "电子邮件地址，用逗号分隔。",
+					"way": "方式",
+					"wayEmail": "通过电子邮件",
+					"wayLink": "仅生成链接"
+				},
+				"start": "添加一行即可开始估价。",
+				"status": {
+					"approved": "估价已批准",
+					"declined": "估价已拒绝",
+					"draft": "估价草稿",
+					"none": "无估价",
+					"sent": "估价已发送"
+				},
+				"title": "估价",
+				"up": "上移",
+				"waitingDescription": "已于 {{date}} 发送。如果客户通过其他方式答复，请在此记录。",
+				"waitingTitle": "等待客户答复"
+			},
+			"failed": "操作未成功。请重试。",
+			"fields": {
+				"address": "地址",
+				"billing": "计费方式",
+				"billRate": "每小时价格",
+				"cancelledAt": "取消时间",
+				"cancelReason": "原因",
+				"completedAt": "完成时间",
+				"completedBy": "完成人",
+				"contact": "联系人",
+				"coverage": "费用承担",
+				"coverageReason": "更改原因",
+				"createdAt": "创建时间",
+				"customer": "客户",
+				"customerMessage": "给客户的留言",
+				"customerReference": "客户参考号",
+				"dueDate": "到期",
+				"estimate": "估价",
+				"findings": "检查发现",
+				"fixedPrice": "固定价格",
+				"holdReason": "等待原因",
+				"invoice": "发票",
+				"number": "编号",
+				"people": "人员",
+				"prices": "价格",
+				"priority": "优先级",
+				"problem": "问题",
+				"project": "项目",
+				"reason": "原因",
+				"resolution": "处理措施",
+				"return": "退货",
+				"signedBy": "签字人",
+				"signedByName": "接收人",
+				"site": "客户地址",
+				"startedAt": "开始时间",
+				"status": "状态",
+				"task": "任务",
+				"technician": "技术员",
+				"title": "标题",
+				"unit": "客户设备",
+				"workSite": "地点"
+			},
+			"history": {
+				"customerEmailed": "通过电子邮件通知了客户（{{to}}）",
+				"deleted": "删除了工单",
+				"estimateApproved": "记录了估价已获批准",
+				"estimateApprovedBy": "记录了 {{name}} 已批准估价",
+				"estimateChanged_other": "更改了估价（{{count}} 行）",
+				"estimateCleared": "移除了估价的各行",
+				"estimateDeclined": "记录了估价被拒绝",
+				"estimateDeclinedBy": "记录了 {{name}} 已拒绝估价",
+				"estimateRevised": "创建了估价的新版本",
+				"estimateSent": "发送了估价",
+				"invoiced": "生成了发票 {{invoice}}",
+				"linkCreated": "创建了客户链接",
+				"linkRevoked": "停用了客户链接",
+				"partChanged": "更改了 {{part}}",
+				"partTakenBack": "撤回了 {{quantity}} {{part}}",
+				"partUsed": "使用了 {{quantity}} {{part}}",
+				"partVoided": "作废了 {{part}} 的 {{document}}",
+				"pricesChanged": "更改了",
+				"visitChanged": "将 {{person}} 的上门改为 {{day}}，{{hours}} 小时",
+				"visitPlanned": "安排 {{person}} 于 {{day}} 上门 {{hours}} 小时",
+				"visitRemoved": "移除了 {{person}} 在 {{day}} 的上门"
+			},
+			"hold": {
+				"description": "工单进入等待，例如等零件或等客户。等待原因仅团队内部可见。",
+				"placeholder": "例如：等待零件",
+				"title": "暂停 {{number}}"
+			},
+			"invoice": {
+				"agreed": "已在估价中与客户约定。",
+				"fixedDescription": "按固定价格生成发票草稿。发送前你可以先检查。",
+				"fixedLine": "服务工单 {{number}}",
+				"hours": "开票工时",
+				"hoursHint": "工单上已记录 {{hours}} 小时。",
+				"labourLine": "服务工单 {{number}} 的人工",
+				"submit": "生成发票草稿",
+				"timeDescription": "按工时和已用零件生成发票草稿。发送前你可以先检查。",
+				"title": "为 {{number}} 开票"
+			},
+			"late": "自 {{date}} 起逾期",
+			"lines": {
+				"amount": "金额",
+				"description": "描述",
+				"hourPrice": "每小时价格",
+				"hours": "工时",
+				"hoursShort": "{{hours}} 小时",
+				"item": "物料",
+				"kind": "类型",
+				"kinds": {
+					"charge": "费用",
+					"labour": "人工",
+					"part": "零件"
+				},
+				"labourDefault": "人工",
+				"noItem": "无物料",
+				"quantity": "数量",
+				"unitPrice": "单价",
+				"usualPrice": "常用价格"
+			},
+			"list": {
+				"active": "未完成",
+				"anyCoverage": "任意费用承担方式",
+				"anyCustomer": "任意客户",
+				"anyone": "任何人",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"emptyDescription": "为维修或上门服务创建工单。每个工单都会有自己的任务。",
+				"emptyTitle": "暂无服务工单",
+				"mine": "我的",
+				"noMatchDescription": "请尝试其他关键词或筛选条件。",
+				"noMatchTitle": "没有匹配的工单",
+				"overdue": "逾期",
+				"peopleLabel": "人员",
+				"search": "搜索工单",
+				"sort": {
+					"customer": "客户",
+					"due": "到期优先",
+					"newest": "最新优先",
+					"number": "编号",
+					"priority": "优先级"
+				},
+				"sortLabel": "排序",
+				"statusLabel": "状态"
+			},
+			"moved": "有人更改了此工单：当前状态为 {{status}}。",
+			"nobody": "尚无人员",
+			"notice": {
+				"answeredTitle": "估价已答复",
+				"answeredVerb": "估价已获答复",
+				"approved": "{{answeredBy}} 批准了 {{jobNumber}} 的估价。",
+				"assignedContent": "{{day}}，{{customerName}} 的 {{jobNumber}}。",
+				"assignedTitle": "已安排处理 {{jobNumber}}",
+				"assignedVerb": "安排你处理服务工单",
+				"declined": "{{answeredBy}} 拒绝了 {{jobNumber}} 的估价。"
+			},
+			"onHoldTitle": "已暂停",
+			"open": "打开工单",
+			"page": {
+				"back": "服务工单",
+				"notFoundDescription": "它已被删除，或者你无法查看其项目。",
+				"notFoundTitle": "未找到工单"
+			},
+			"parts": {
+				"actionsFor": "{{name}} 的操作",
+				"add": "添加",
+				"addCharge": "添加费用",
+				"addDescription": "工单上使用的零件。若从库存领用，会立即扣减库存。",
+				"addPart": "添加零件",
+				"addTitle": "添加零件",
+				"anyBin": "任意库位",
+				"bin": "库位",
+				"chargeDescription": "需要计费但不是零件的项目，例如差旅。",
+				"chargePlaceholder": "例如：差旅",
+				"chargeTitle": "添加费用",
+				"edit": "编辑",
+				"editTitle": "编辑行",
+				"empty": "尚未使用零件。",
+				"fromStock": "从库存领用",
+				"itemHint": "零件不是物料时请留空。",
+				"onJob": "工单上有 {{quantity}}。",
+				"remove": "移除",
+				"removeDescription": "{{name}} 将从 {{number}} 中移除。",
+				"removeTitle": "移除此行？",
+				"return": "撤回",
+				"returnDescription": "{{name}} 将从 {{number}} 退回库存。",
+				"returnTitle": "撤回零件",
+				"site": "站点",
+				"stocked": "库存领用",
+				"take": "从库存领用",
+				"title": "零件和费用"
+			},
+			"problems": {
+				"emailOff": "此服务器已关闭电子邮件",
+				"estimateOpen": "估价仍在等待客户答复。",
+				"noResolution": "请先填写完成了哪些工作。",
+				"partsOnJob": "工单上仍有零件。",
+				"recentlySent": "刚刚已发送过。",
+				"timeLogged": "工单上已记录工时。",
+				"timerRunning_other": "工单上仍有 {{count}} 个计时器在运行。"
+			},
+			"properties": {
+				"labourUntil": "人工保修至 {{date}}",
+				"notSet": "未设置",
+				"partsUntil": "零件保修至 {{date}}",
+				"suggested": "按保修应为 {{coverage}}"
+			},
+			"report": {
+				"from": "服务方",
+				"hours": "工时",
+				"nothingUsed": "未使用零件。",
+				"signature": "签名",
+				"signedBy": "接收人",
+				"title": "服务报告",
+				"used": "已用零件"
+			},
+			"rules": {
+				"completed": "服务工单完成",
+				"created": "服务工单被创建",
+				"estimateApproved": "服务估价获批准",
+				"estimateDeclined": "服务估价被拒绝"
+			},
+			"someone": "某人",
+			"status": {
+				"cancelled": "已取消",
+				"completed": "已完成",
+				"inProgress": "进行中",
+				"onHold": "已暂停",
+				"open": "未开始"
+			},
+			"taskPanel": {
+				"add": "创建服务工单",
+				"title": "服务工单"
+			},
+			"time": {
+				"empty": "尚未记录工时。",
+				"log": "记录工时",
+				"off": "此项目不跟踪工时。",
+				"onTask": "在任务 {{key}} 上",
+				"start": "开始计时",
+				"stop": "停止",
+				"title": "工时"
+			},
+			"toast": {
+				"cancelled": "工单已取消",
+				"chargeAdded": "已添加费用",
+				"completed": "工单已完成",
+				"created": "已创建 {{number}}",
+				"deleted": "工单已删除",
+				"estimateSent": "估价已发送",
+				"invoiced": "已生成发票草稿 {{number}}",
+				"notEmailed": "链接已生成，但邮件未能发出。请自行发送链接。",
+				"partAdded": "已添加零件",
+				"partRemoved": "已移除行",
+				"partReturned": "零件已撤回"
+			},
+			"totals": {
+				"subtotal": "小计",
+				"tax": "税额（{{percent}}%）",
+				"total": "合计"
+			},
+			"views": {
+				"costs": "成本",
+				"customer": "客户",
+				"estimate": "估价",
+				"files": "文件",
+				"history": "历史记录",
+				"job": "工单"
+			},
+			"work": {
+				"editDescription": "内容会写入服务报告。",
+				"editTitle": "检查发现与处理措施",
+				"noProblem": "未记录问题。",
+				"noResolution": "尚未填写。",
+				"title": "工作",
+				"write": "填写"
+			},
+			"workSite": {
+				"customerSite": "在客户现场",
+				"depot": "在我方维修站"
+			}
+		},
+		"noAccess": {
+			"description": "你的角色无法查看服务工单。请联系工作区管理员获取权限。",
+			"title": "无权访问服务"
+		},
+		"pages": {
+			"floor": "我的工单"
+		},
+		"returns": {
+			"actions": {
+				"authorize": "授权",
+				"cancel": "取消退货",
+				"close": "关闭退货",
+				"create": "新建退货",
+				"decide": "决定处理方式",
+				"delete": "删除",
+				"edit": "编辑",
+				"receive": "收货",
+				"reopen": "重新打开",
+				"revise": "退回草稿",
+				"sendBack": "寄回",
+				"slip": "下载退货单",
+				"undo": "撤回决定"
+			},
+			"audit": {
+				"category": "客户退货",
+				"statusChanged": "更改了客户退货状态"
+			},
+			"cancel": {
+				"description": "此退货不会收回任何物品。其编号仍保留在列表中。",
+				"keep": "保留",
+				"reason": "原因",
+				"title": "取消 {{number}}？"
+			},
+			"decide": {
+				"creditNote": "贷项通知单",
+				"goods": "货物如何处理",
+				"hints": {
+					"credit": "客户获得退款。请记下贷项通知单的编号。",
+					"no_action": "没有问题，或客户希望原样退回。",
+					"repair": "为其创建服务工单。产品仍归客户所有。",
+					"replace": "客户将获得新品。请记下用于换货的订单。",
+					"restock": "退回你的库存。",
+					"scrap": "将其丢弃。"
+				},
+				"location": "库存库位",
+				"locationNoSite": "请在退货上设置站点后再选择库位。",
+				"noReason": "无原因",
+				"note": "备注",
+				"onHold": "扣留 {{quantity}}",
+				"reason": "报废原因",
+				"replaceNote": "换货订单",
+				"submit": "保存决定",
+				"title": "如何处理？",
+				"usualLocation": "常用库位",
+				"what": "决定"
+			},
+			"disposition": {
+				"credit": "贷记",
+				"no_action": "无需处理",
+				"repair": "维修",
+				"replace": "换货",
+				"restock": "退回库存",
+				"scrap": "报废"
+			},
+			"fields": {
+				"contact": "联系人",
+				"customer": "客户",
+				"customerNotes": "给客户的备注",
+				"description": "描述",
+				"internalNotes": "内部备注",
+				"item": "产品",
+				"order": "销售订单",
+				"quantity": "数量",
+				"reason": "原因",
+				"reference": "客户参考号",
+				"serialNumber": "序列号",
+				"site": "站点",
+				"unit": "客户设备"
+			},
+			"fileLibrary": "客户退货",
+			"form": {
+				"addLine": "添加行",
+				"customerNotesHint": "打印在退货单上。",
+				"description": "说明退回什么以及原因。授权退货后，客户即可获得退货编号。",
+				"editTitle": "编辑 {{number}}",
+				"internalNotesHint": "仅团队内部可见。",
+				"line": "第 {{number}} 行",
+				"lines": "退回的物品",
+				"noItem": "无产品",
+				"noOrder": "无订单",
+				"noSite": "无站点",
+				"noUnit": "无客户设备",
+				"onePiece": "一台客户设备始终为一件。",
+				"orderHint": "货物发出时所用的订单。",
+				"reasonPlaceholder": "例如：无法启动",
+				"removeLine": "移除第 {{number}} 行",
+				"save": "保存",
+				"submit": "创建退货",
+				"title": "新建退货"
+			},
+			"goods": {
+				"customer": "寄回给客户",
+				"scrap": "报废",
+				"stock": "放入库存"
+			},
+			"history": {
+				"decided": "决定了第 {{line}} 行的处理：{{decision}}",
+				"decisionTakenBack": "撤回了第 {{line}} 行的决定。原决定为：{{decision}}",
+				"onHoldAgain": "将货物重新扣留",
+				"receiptTakenBack": "撤回了收货",
+				"received": "通过 {{receipt}} 收到了货物",
+				"sentBack": "将第 {{line}} 行寄回给客户"
+			},
+			"list": {
+				"anyCustomer": "任意客户",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"emptyDescription": "客户想要退回物品时，请创建退货。",
+				"emptyTitle": "暂无退货",
+				"more": "显示更多",
+				"moreLines_other": "以及另外 {{count}} 行",
+				"noMatchDescription": "请尝试其他搜索或清除筛选。",
+				"noMatchTitle": "没有匹配的退货",
+				"open": "进行中",
+				"search": "搜索退货",
+				"statusLabel": "状态",
+				"toDecide_other": "{{count}} 项待决定"
+			},
+			"movedOn": "在此期间此退货已发生变化。请重新查看后再执行此步骤。",
+			"page": {
+				"back": "返回退货",
+				"cancelReason": "取消原因",
+				"created": "创建时间",
+				"deleteDescription": "退货将被永久删除。其编号不会再次使用。",
+				"details": "详细信息",
+				"documents": "库存单据",
+				"documentsHint": "如需撤销收货或库存移动，请打开相应单据并将其作废。",
+				"noLines": "授权此退货前，请至少添加一行。",
+				"notFoundDescription": "它可能已被删除，或者你无权访问。",
+				"notFoundTitle": "未找到退货",
+				"onHold": "扣留 {{quantity}}",
+				"received": "已收到 {{received}} / {{quantity}}",
+				"views": {
+					"files": "文件",
+					"history": "历史记录",
+					"return": "退货"
+				}
+			},
+			"pdf": {
+				"cancelled": "已取消",
+				"date": "日期",
+				"draft": "草稿。尚未授权。",
+				"from": "寄件方",
+				"instructions": "请将此单放入箱中，并在箱外写上退货编号。",
+				"line": "行",
+				"noLines": "没有行",
+				"notes": "备注",
+				"order": "我方订单",
+				"quantity": "数量",
+				"reason": "原因",
+				"reference": "你的参考号",
+				"site": "站点",
+				"title": "退货单",
+				"to": "寄往",
+				"what": "退回的物品"
+			},
+			"problems": {
+				"binAvailable": "{{item}}：{{bin}} 是普通库存库位。请为扣留货物选择库位。",
+				"binMissing": "{{item}} 需要库位。请选择一个，或为站点设置检验库位。",
+				"lineDecided": "第 {{line}} 行已做出决定。如需更改，请先撤回决定。",
+				"overAuthorized": "第 {{line}} 行：允许退回 {{authorized}}，而你输入了 {{received}}。",
+				"overShipped": "{{item}}：订单发出 {{shipped}}，而将退回 {{asked}}。"
+			},
+			"receive": {
+				"date": "收货日期",
+				"dateHint": "留空则为今天。",
+				"description": "在你决定如何处理之前，货物处于扣留状态。",
+				"descriptionCount": "输入收到的数量，然后决定如何处理。",
+				"hold": "先扣留，稍后决定",
+				"locationOf": "{{name}} 的库位",
+				"nextOf": "{{name}} 如何处理",
+				"notes": "备注",
+				"quantityOf": "{{name}} 的数量",
+				"repair": "维修",
+				"submit": "收货",
+				"title": "收货 {{number}}",
+				"toCome": "待到 {{quantity}}",
+				"usualLocation": "常用检验库位"
+			},
+			"repairProject": {
+				"choose": "选择项目",
+				"hint": "在服务设置中为新工单设置项目后，就不会再询问。",
+				"label": "维修工单所在项目"
+			},
+			"rules": {
+				"authorized": "客户退货获得授权",
+				"closed": "客户退货已关闭",
+				"received": "客户退货已收货"
+			},
+			"sendBack": {
+				"carrier": "承运商",
+				"submit": "寄回",
+				"title": "寄回给客户",
+				"tracking": "运单号"
+			},
+			"status": {
+				"authorized": "已授权",
+				"cancelled": "已取消",
+				"closed": "已关闭",
+				"draft": "草稿",
+				"received": "已收货"
+			},
+			"toast": {
+				"authorized": "{{number}} 已授权",
+				"cancelled": "退货已取消",
+				"closed": "退货已关闭",
+				"created": "{{number}} 已创建",
+				"decided": "决定已保存",
+				"received": "已收货",
+				"reopened": "退货已重新打开",
+				"revised": "退货已恢复为草稿",
+				"saved": "退货已保存",
+				"sentBack": "已寄回给客户",
+				"undone": "决定已撤回"
+			},
+			"webhookFamily": {
+				"description": "客户退货已授权、已收货、已关闭或已取消。",
+				"label": "客户退货"
+			}
+		},
+		"saveError": "无法保存。",
+		"settings": {
+			"auditAction": "更改了服务设置",
+			"customers": {
+				"description": "客户会从你这里收到哪些关于其工单的信息。",
+				"email": "向客户发送电子邮件",
+				"emailHint": "工作开始、等待和完成时，工单联系人会收到一封带状态页链接的电子邮件。",
+				"linkDays": "链接有效期",
+				"linkDaysHint": "新的状态链接和估价链接可以使用多久。",
+				"title": "客户"
+			},
+			"days": "天",
+			"daysRange": "1 到 365 之间的整数",
+			"jobs": {
+				"billRate": "默认每小时价格",
+				"billRateHint": "新工单上每小时工作向客户收取的费用。",
+				"description": "新工单放在哪里以及初始设置。",
+				"noProject": "每次询问",
+				"project": "工单项目",
+				"projectHint": "新工单的任务放在这里。能查看该项目的人就能查看其工单。",
+				"terms": "估价条款",
+				"termsHint": "打印在每份估价的下方。",
+				"title": "工单"
+			},
+			"months": "个月",
+			"monthsRange": "0 到 600 之间的整数",
+			"perHour": "每小时",
+			"rateFormat": "大于或等于零的价格",
+			"saved": "设置已保存",
+			"units": {
+				"description": "客户处的产品及其保修。",
+				"fromShipments": "根据发货生成客户设备",
+				"fromShipmentsHint": "随发货发出的序列号会成为客户处的客户设备。",
+				"labourWarranty": "人工保修",
+				"partsWarranty": "零件保修",
+				"title": "客户设备"
+			},
+			"warrantyHint": "新客户设备获得的保修。"
+		},
+		"tabs": {
+			"customers": "客户",
+			"dispatch": "派工",
+			"jobs": "工单",
+			"returns": "退货",
+			"settings": "设置",
+			"units": "客户设备"
+		},
+		"title": "服务",
+		"units": {
+			"actions": {
+				"create": "新建客户设备",
+				"delete": "删除",
+				"edit": "编辑",
+				"move": "转移到其他客户",
+				"newJob": "新建工单",
+				"reinstate": "恢复使用",
+				"retire": "退役"
+			},
+			"asset": {
+				"code": "资产编码",
+				"codeHint": "留空则使用序列号。",
+				"description": "客户设备将获得一项资产，方便你为其打印二维码标签。扫描标签即可查看该设备或报告问题。",
+				"drop": "移除关联",
+				"dropAction": "移除关联",
+				"dropDescription": "资产仍保留在资产台账中，只会移除与此客户设备的关联。",
+				"dropTitle": "移除与 {{code}} 的关联？",
+				"hint": "扫描标签即可打开此客户设备或报告问题。",
+				"new": "新建资产",
+				"none": "暂无标签。添加标签后，大家就能扫描此客户设备。",
+				"noRight": "你可以关联已有资产。要新建资产，需要创建资产的权限。",
+				"print": "打印标签",
+				"section": "标签和问题报告",
+				"submit": "添加标签",
+				"title": "为此客户设备添加标签",
+				"which": "资产"
+			},
+			"audit": {
+				"category": "客户设备",
+				"changed": "更改了客户设备"
+			},
+			"fields": {
+				"added": "添加时间",
+				"address": "地址",
+				"customer": "客户",
+				"item": "产品",
+				"labour": "人工",
+				"labourWarranty": "人工保修至",
+				"name": "名称",
+				"noItem": "不是我方产品",
+				"notes": "备注",
+				"parts": "零件",
+				"partsWarranty": "零件保修至",
+				"serialNumber": "序列号",
+				"shippedOn": "发货日期",
+				"warranty": "保修"
+			},
+			"fileLibrary": "客户设备",
+			"form": {
+				"description": "一台客户设备是某个客户处的一件产品。",
+				"editTitle": "编辑客户设备",
+				"namePlaceholder": "例如：包装机",
+				"save": "保存",
+				"submit": "添加客户设备",
+				"title": "新建客户设备",
+				"warrantyHint": "留空则根据发货日期和产品计算。"
+			},
+			"history": {
+				"assetLinked": "关联了资产 {{asset}}",
+				"assetUnlinked": "移除了与资产 {{asset}} 的关联",
+				"created": "添加了客户设备",
+				"imported": "从电子表格添加了客户设备",
+				"moved": "于 {{date}} 将客户设备从 {{from}} 转移到 {{to}}",
+				"shipmentReversed": "撤回了发货 {{shipment}}",
+				"shipmentReversedTo": "撤回了发货 {{shipment}}。客户设备重新归于 {{to}}",
+				"shipped": "通过 {{shipment}} 将客户设备发给了 {{to}}",
+				"shippedFrom": "通过 {{shipment}} 将客户设备发给了 {{to}}。此前在 {{from}}",
+				"warrantyRestarted": "{{said}}，并重新开始保修"
+			},
+			"import": {
+				"action": "导入",
+				"description": "从电子表格添加客户设备。每行请填写客户编号或名称，以及序列号或名称。",
+				"title": "导入客户设备"
+			},
+			"list": {
+				"anyCustomer": "任意客户",
+				"anyItem": "任意产品",
+				"anyStatus": "任意状态",
+				"clear": "清除筛选",
+				"emptyDescription": "一台客户设备是某个客户处的一件产品。请添加你负责维护的设备，或导入列表。",
+				"emptyTitle": "暂无客户设备",
+				"more": "显示更多",
+				"noMatchDescription": "请尝试其他搜索或清除筛选。",
+				"noMatchTitle": "没有匹配的客户设备",
+				"search": "搜索客户设备",
+				"statusLabel": "状态",
+				"warranty": {
+					"any": "任意保修状态",
+					"covered": "在保修期内",
+					"ending": "即将到期",
+					"expired": "已过保修期"
+				},
+				"warrantyLabel": "保修",
+				"warrantyUntil": "保修至 {{date}}"
+			},
+			"move": {
+				"customer": "新客户",
+				"date": "转移日期",
+				"dateHint": "留空则为今天。",
+				"description": "当前在 {{customer}}。",
+				"note": "备注",
+				"restart": "重新开始保修",
+				"restartHint": "保修从转移当天起算。",
+				"same": "此客户设备已在该客户处。",
+				"submit": "转移客户设备",
+				"title": "转移到其他客户"
+			},
+			"page": {
+				"back": "返回客户设备",
+				"cameBackFrom": "从客户处退回",
+				"deleteDescription": "客户设备及其历史记录将被永久删除。已发货或有工单、退货的客户设备无法删除，请改为退役。",
+				"details": "详细信息",
+				"doneOn": "完成于 {{date}}",
+				"endedOn": "结束于 {{date}}",
+				"noJobs": "此客户设备暂无工单。",
+				"noReturns": "此客户设备从未退回。",
+				"notFoundDescription": "它可能已被删除，或者你无权访问。",
+				"notFoundTitle": "未找到客户设备",
+				"noWarranty": "无",
+				"shipments": "发货",
+				"shippedTo": "已发给客户",
+				"underWarranty": "在保修期内",
+				"until": "至 {{date}}",
+				"views": {
+					"files": "文件",
+					"history": "历史记录",
+					"unit": "客户设备"
+				}
+			},
+			"picker": {
+				"error": "无法加载客户设备。",
+				"loading": "正在加载",
+				"none": "未找到客户设备",
+				"placeholder": "选择客户设备",
+				"search": "按序列号或名称搜索"
+			},
+			"retire": {
+				"description": "已退役的客户设备会连同历史记录保留在列表中，但不能再有新的工单或退货。",
+				"reason": "原因",
+				"title": "将 {{name}} 退役？"
+			},
+			"saveError": "无法保存客户设备。",
+			"status": {
+				"at_depot": "在我方维修站",
+				"in_service": "使用中",
+				"retired": "已退役",
+				"returned": "已退回"
+			},
+			"toast": {
+				"created": "已添加 {{name}}",
+				"inService": "客户设备已恢复使用",
+				"moved": "客户设备已转移到 {{customer}}",
+				"retired": "客户设备已退役",
+				"saved": "客户设备已保存"
+			},
+			"warranty": {
+				"covered": "在保修期内",
+				"expired": "已过保修期",
+				"labourOnly": "人工在保",
+				"none": "无保修",
+				"partsOnly": "零件在保"
+			},
+			"webhookFamily": {
+				"description": "客户设备被添加、更改、转移、发货或退役。",
+				"label": "客户设备"
+			}
+		}
 	}
 }

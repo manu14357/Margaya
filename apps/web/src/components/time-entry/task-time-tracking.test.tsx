@@ -277,6 +277,37 @@ describe("TaskTimeTracking", () => {
     expect(deleteButtons()).toHaveLength(2);
   });
 
+  it("locks time in a signed week and shows a correction as what it takes off", () => {
+    m.canDelete = true;
+    const [mine] = twoEntries();
+    m.entries = [
+      { ...mine, duration: 3600, locked: true },
+      {
+        ...mine,
+        id: "fix",
+        duration: -1800,
+        correctsId: "mine",
+        locked: true,
+      },
+    ];
+    renderRow();
+    fireEvent.click(
+      screen.getByRole("button", { name: /tasks:timeTracking.spentAria/ }),
+    );
+
+    expect(deleteButtons()).toHaveLength(0);
+    expect(
+      screen.queryAllByRole("button", { name: /tasks:timeTracking.editEntry/ }),
+    ).toHaveLength(0);
+    expect(screen.getAllByLabelText("tasks:timeTracking.locked")).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getByText(/· tasks:timeTracking.correction/).closest("li")
+        ?.textContent,
+    ).toContain("−");
+  });
+
   describe("the timer", () => {
     const openPopover = () =>
       fireEvent.click(screen.getByRole("button", { name: /timeTracking/ }));

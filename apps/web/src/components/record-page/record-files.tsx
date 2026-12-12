@@ -6,6 +6,7 @@ import {
   Files,
   ImageIcon,
   Lock,
+  type LucideIcon,
   MoreHorizontal,
   Paperclip,
   Pencil,
@@ -76,10 +77,21 @@ export type RecordFilesProps = {
   title?: string;
   /** Among other sections: one line instead of the large empty state. */
   compact?: boolean;
+  /**
+   * What the record's app adds to a file: a mark on its row and an entry in
+   * its menu ("Share with customer"). Null leaves the file as it is.
+   */
+  extraOf?: (file: RecordFile) => RecordFileExtra | null;
+};
+
+export type RecordFileExtra = {
+  mark?: ReactNode;
+  action?: { label: string; icon: LucideIcon; onSelect: () => void };
 };
 
 function FileRow({
   file,
+  extra,
   canEdit,
   canThumbnail,
   onPreview,
@@ -88,6 +100,7 @@ function FileRow({
   onDelete,
 }: {
   file: RecordFile;
+  extra: RecordFileExtra | null;
   canEdit: boolean;
   canThumbnail: boolean;
   onPreview: () => void;
@@ -141,6 +154,7 @@ function FileRow({
                 {t("recordFiles:row.restricted")}
               </Badge>
             )}
+            {extra?.mark}
             <span className="truncate tabular-nums">
               {[type, formatBytes(file.size)].filter(Boolean).join(" · ")}
             </span>
@@ -191,6 +205,12 @@ function FileRow({
               {t("recordFiles:row.details")}
             </MenuItem>
           )}
+          {extra?.action && (
+            <MenuItem onClick={extra.action.onSelect}>
+              <extra.action.icon aria-hidden />
+              {extra.action.label}
+            </MenuItem>
+          )}
           {canThumbnail && isPictureFile(file) && (
             <MenuItem onClick={onThumbnail}>
               <ImageIcon aria-hidden />
@@ -226,6 +246,7 @@ export function RecordFiles({
   onThumbnailSet,
   title,
   compact = false,
+  extraOf,
 }: RecordFilesProps) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -383,6 +404,7 @@ export function RecordFiles({
           <FileRow
             key={file.id}
             file={file}
+            extra={extraOf?.(file) ?? null}
             canEdit={editable}
             canThumbnail={canThumbnail}
             onPreview={() => openPreview(file)}

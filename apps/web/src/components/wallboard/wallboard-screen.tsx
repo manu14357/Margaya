@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { MachineLine } from "@/components/maintenance/machine-state";
 import PageTitle from "@/components/page-title";
 import type {
   WallboardScreen as ScreenData,
@@ -29,6 +30,7 @@ import {
   formatTileValue,
   nextPosition,
 } from "@/lib/wallboard/rotation";
+import { ScheduleSlide } from "./schedule-slide";
 
 // The wall screen: read-only, no interaction needed. It rotates through the
 // slides, reloads the summary every 30 seconds and each slide while it shows,
@@ -602,6 +604,18 @@ function QueueSlide({
             : t("wallboard:screen.queue.maintained")}
         </p>
       )}
+      {queue.machine && (
+        <MachineLine state={queue.machine.state}>
+          {queue.machine.since &&
+            t("wallboard:screen.queue.since", {
+              time: formatClock(
+                new Date(queue.machine.since),
+                timeZone,
+                locale,
+              ),
+            })}
+        </MachineLine>
+      )}
       <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto lg:grid-cols-2 lg:gap-[1vw] lg:overflow-hidden">
         <section className="flex min-h-0 flex-col gap-2 lg:gap-[0.5vw]">
           <h2 className="font-semibold text-[1.2em]">
@@ -681,6 +695,9 @@ function SlideBody({
     return (
       <QueueSlide queue={content.queue} timeZone={timeZone} locale={locale} />
     );
+  }
+  if (content.schedule) {
+    return <ScheduleSlide schedule={content.schedule} locale={locale} />;
   }
   if (content.totalCount === 0 && content.layout !== "board") {
     return (
@@ -782,7 +799,10 @@ export default function WallboardScreen({ token }: { token: string }) {
             {current && (
               <>
                 {" · "}
-                {current.name ?? t("wallboard:screen.projectBoard")}
+                {current.name ??
+                  (current.source === "schedule"
+                    ? t("wallboard:screen.schedule.title")
+                    : t("wallboard:screen.projectBoard"))}
               </>
             )}
           </p>

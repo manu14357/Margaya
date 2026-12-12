@@ -548,4 +548,75 @@ describe("classifyFailure", () => {
     expect(starts[1]?.payload.acknowledgedWarnings).toEqual(["lot_on_hold"]);
     expect(starts[1]?.idempotencyKey).toBe(starts[0]?.idempotencyKey);
   });
+
+  it("never holds work up for a refused reason", async () => {
+    const { outbox } = setup(async (item) => {
+      if (item.kind !== "floor.stop_reason") return {};
+      throw new HttpError(400, "Choose a reason from the list");
+    });
+    const payload = { workspaceId: "w1", operationId: "o1", input: {} };
+    for (const kind of [
+      "floor.pause",
+      "floor.stop_reason",
+      "floor.start",
+    ] as const) {
+      await outbox.enqueue({ kind, summary: "WO-1", payload });
+    }
+    await outbox.process();
+    expect(outbox.items().map((item) => item.state)).toEqual([
+      "synced",
+      "attention",
+      "synced",
+    ]);
+  });
+
+  it("sends a run's photo, its answer and its finish in order, then the operation", async () => {
+    const sent: unknown[] = [];
+    const { outbox, store } = setup(async (item, context) => {
+      sent.push([item.kind, context.resolve(item.payload.answer ?? null)]);
+      return item.kind === "instruction.photo" ? { id: "file1" } : {};
+    });
+    const run = { workspaceId: "w1", runId: "run1", operationId: "o1" };
+    const photo = await outbox.enqueue(
+      { kind: "instruction.photo", summary: "Photo", payload: run },
+      new Blob(["x"]),
+    );
+    await outbox.enqueue({
+      kind: "instruction.answer",
+      summary: "Photo of the weld",
+      payload: {
+        ...run,
+        stepId: "s1",
+        answer: { fileId: localRef(photo.id) },
+      },
+    });
+    await outbox.enqueue({
+      kind: "instruction.finish",
+      summary: "WI-1",
+      payload: run,
+    });
+    const finish = {
+      kind: "floor.finish" as const,
+      summary: "WO-1",
+      payload: { workspaceId: "w1", operationId: "o1", input: {} },
+    };
+    expect(outbox.isSending(finish)).toBe(true);
+    expect(
+      outbox.isSending({
+        ...finish,
+        payload: { ...finish.payload, operationId: "o2" },
+      }),
+    ).toBe(false);
+    await outbox.enqueue(finish);
+    await outbox.process();
+    expect(sent).toEqual([
+      ["instruction.photo", null],
+      ["instruction.answer", { fileId: "file1" }],
+      ["instruction.finish", null],
+      ["floor.finish", null],
+    ]);
+    // The photo left the device with it.
+    expect(await store.blobBytes()).toBe(0);
+    expect(outbox.isSending(finish)).toBe(false);
+  });
 });

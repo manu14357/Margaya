@@ -18,6 +18,7 @@ import {
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { HttpError } from "@/lib/http-error";
 import { formatDay, formatWhen } from "@/lib/maintenance/datetime";
+import { MachineSection } from "./machine-section";
 import {
   DownBadge,
   EmptyState,
@@ -272,6 +273,7 @@ function WorkCenterView({
               </p>
             </RecordSection>
           )}
+          <MachineSection workspaceId={workspaceId} workCenterId={center.id} />
           {canReadMaintenance() && (
             <RecordSection
               id="wc-open-orders"

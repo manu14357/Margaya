@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -138,14 +139,7 @@ export function AssetImportDialog({
                       count: result.problemCount,
                     })}
                   </p>
-                  <ul className="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2 text-xs">
-                    {result.problems.map((problem) => (
-                      <li key={`${problem.row}-${problem.message}`}>
-                        {t("assets:import.row", { row: problem.row })}{" "}
-                        {problem.message}
-                      </li>
-                    ))}
-                  </ul>
+                  <ImportProblems problems={result.problems} />
                 </>
               )}
             </div>

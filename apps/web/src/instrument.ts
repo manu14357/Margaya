@@ -6,12 +6,13 @@ const dsn = import.meta.env.VITE_SENTRY_DSN ?? "";
 // decide from it (such as `dsn &&`); this test survives into the build.
 // The SDK, with tracing and session replay, loads only then: imported up
 // front it was the largest part of every first page load.
-// Not on the pages a supplier opens by link: reports and replays carry the
+// Not on the pages a supplier or customer opens by link: reports and replays carry the
 // page address, and theirs holds the link's secret.
-const onSupplierPage = /^\/(supplier-quote|order-confirmation)\//.test(
-  window.location.pathname,
-);
-if (/^https?:\/\//.test(dsn) && !onSupplierPage) {
+const onLinkPage =
+  /^\/(supplier-quote|order-confirmation|quote|order-status|service-status|service-estimate|customer-portal)\//.test(
+    window.location.pathname,
+  );
+if (/^https?:\/\//.test(dsn) && !onLinkPage) {
   import("./sentry")
     .then(({ initSentry }) => initSentry(dsn))
     // Reporting is best effort: a failed load must not become an app error.

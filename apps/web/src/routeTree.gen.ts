@@ -23,16 +23,21 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-passw
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
 import { Route as AuthVerifyOtpRouteImport } from './routes/auth/verify-otp'
+import { Route as CustomerPortalTokenRouteImport } from './routes/customer-portal.$token'
 import { Route as DesktopAuthorizeRouteImport } from './routes/desktop.authorize'
 import { Route as DeviceIndexRouteImport } from './routes/device/index'
 import { Route as DeviceApproveRouteImport } from './routes/device/approve'
 import { Route as McpAuthorizeRouteImport } from './routes/mcp.authorize'
 import { Route as OrderConfirmationTokenRouteImport } from './routes/order-confirmation.$token'
+import { Route as OrderStatusTokenRouteImport } from './routes/order-status.$token'
 import { Route as PublicPageTokenRouteImport } from './routes/public-page.$token'
 import { Route as PublicProjectTokenRouteImport } from './routes/public-project.$token'
 import { Route as PublicWhiteboardTokenRouteImport } from './routes/public-whiteboard.$token'
+import { Route as QuoteTokenRouteImport } from './routes/quote.$token'
 import { Route as RequestFormTokenRouteImport } from './routes/request-form.$token'
 import { Route as RequestStatusTokenRouteImport } from './routes/request-status.$token'
+import { Route as ServiceEstimateTokenRouteImport } from './routes/service-estimate.$token'
+import { Route as ServiceStatusTokenRouteImport } from './routes/service-status.$token'
 import { Route as SharedDeviceIndexRouteImport } from './routes/shared-device/index'
 import { Route as SharedDeviceSetupRouteImport } from './routes/shared-device/setup'
 import { Route as SupplierQuoteTokenRouteImport } from './routes/supplier-quote.$token'
@@ -126,10 +131,15 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceInd
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/people/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/views/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
@@ -143,6 +153,8 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsRecallsRec
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/people/person/$userId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/people/skills/$skillId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/instructions/$instructionId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/orders/$orderId'
@@ -161,6 +173,17 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqs
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/customers/$customerId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/returns/$returnId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/units/$unitId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/operations/$operationId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/runs/$runId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/units/$lotId'
@@ -178,6 +201,7 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProject
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -247,6 +271,11 @@ const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
   path: '/verify-otp',
   getParentRoute: () => AuthRoute,
 } as any)
+const CustomerPortalTokenRoute = CustomerPortalTokenRouteImport.update({
+  id: '/customer-portal/$token',
+  path: '/customer-portal/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesktopAuthorizeRoute = DesktopAuthorizeRouteImport.update({
   id: '/desktop/authorize',
   path: '/desktop/authorize',
@@ -272,6 +301,11 @@ const OrderConfirmationTokenRoute = OrderConfirmationTokenRouteImport.update({
   path: '/order-confirmation/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderStatusTokenRoute = OrderStatusTokenRouteImport.update({
+  id: '/order-status/$token',
+  path: '/order-status/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PublicPageTokenRoute = PublicPageTokenRouteImport.update({
   id: '/public-page/$token',
   path: '/public-page/$token',
@@ -287,6 +321,11 @@ const PublicWhiteboardTokenRoute = PublicWhiteboardTokenRouteImport.update({
   path: '/public-whiteboard/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuoteTokenRoute = QuoteTokenRouteImport.update({
+  id: '/quote/$token',
+  path: '/quote/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RequestFormTokenRoute = RequestFormTokenRouteImport.update({
   id: '/request-form/$token',
   path: '/request-form/$token',
@@ -295,6 +334,16 @@ const RequestFormTokenRoute = RequestFormTokenRouteImport.update({
 const RequestStatusTokenRoute = RequestStatusTokenRouteImport.update({
   id: '/request-status/$token',
   path: '/request-status/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiceEstimateTokenRoute = ServiceEstimateTokenRouteImport.update({
+  id: '/service-estimate/$token',
+  path: '/service-estimate/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiceStatusTokenRoute = ServiceStatusTokenRouteImport.update({
+  id: '/service-status/$token',
+  path: '/service-status/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SharedDeviceIndexRoute = SharedDeviceIndexRouteImport.update({
@@ -901,6 +950,24 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionI
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRouteImport.update(
+    {
+      id: '/people/',
+      path: '/people/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRouteImport.update(
+    {
+      id: '/people/clock',
+      path: '/people/clock',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRouteImport.update(
     {
@@ -933,6 +1000,30 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute =
     {
       id: '/quality/',
       path: '/quality/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRouteImport.update({
+    id: '/sales/',
+    path: '/sales/',
+    getParentRoute: () => LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+  } as any)
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRouteImport.update(
+    {
+      id: '/scheduling/',
+      path: '/scheduling/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRouteImport.update(
+    {
+      id: '/service/',
+      path: '/service/',
       getParentRoute: () =>
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
@@ -1047,6 +1138,24 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWork
     {
       id: '/maintenance/work-centers/$workCenterId',
       path: '/maintenance/work-centers/$workCenterId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRouteImport.update(
+    {
+      id: '/people/person/$userId',
+      path: '/people/person/$userId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRouteImport.update(
+    {
+      id: '/people/skills/$skillId',
+      path: '/people/skills/$skillId',
       getParentRoute: () =>
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
@@ -1213,6 +1322,105 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute 
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRouteImport.update(
+    {
+      id: '/sales/customers/$customerId',
+      path: '/sales/customers/$customerId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRouteImport.update(
+    {
+      id: '/sales/invoices/$invoiceId',
+      path: '/sales/invoices/$invoiceId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRouteImport.update(
+    {
+      id: '/sales/orders/$orderId',
+      path: '/sales/orders/$orderId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRouteImport.update(
+    {
+      id: '/sales/price-lists/$priceListId',
+      path: '/sales/price-lists/$priceListId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRouteImport.update(
+    {
+      id: '/sales/quotes/$quoteId',
+      path: '/sales/quotes/$quoteId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRouteImport.update(
+    {
+      id: '/service/customers/$customerId',
+      path: '/service/customers/$customerId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRouteImport.update(
+    {
+      id: '/service/floor/',
+      path: '/service/floor/',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRouteImport.update(
+    {
+      id: '/service/invoices/$invoiceId',
+      path: '/service/invoices/$invoiceId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRouteImport.update(
+    {
+      id: '/service/jobs/$jobId',
+      path: '/service/jobs/$jobId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRouteImport.update(
+    {
+      id: '/service/returns/$returnId',
+      path: '/service/returns/$returnId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRouteImport.update(
+    {
+      id: '/service/units/$unitId',
+      path: '/service/units/$unitId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRouteImport.update(
     {
@@ -1366,6 +1574,15 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboard
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRouteImport.update(
+    {
+      id: '/service/floor/jobs/$jobId',
+      path: '/service/floor/jobs/$jobId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1380,15 +1597,20 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/customer-portal/$token': typeof CustomerPortalTokenRoute
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
   '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
+  '/order-status/$token': typeof OrderStatusTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
+  '/quote/$token': typeof QuoteTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
+  '/service-estimate/$token': typeof ServiceEstimateTokenRoute
+  '/service-status/$token': typeof ServiceStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
   '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
@@ -1476,6 +1698,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
+  '/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1486,9 +1709,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/items/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/dashboard/workspace/$workspaceId/lots/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute
   '/dashboard/workspace/$workspaceId/maintenance/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/dashboard/workspace/$workspaceId/people/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute
   '/dashboard/workspace/$workspaceId/production/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute
   '/dashboard/workspace/$workspaceId/purchasing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/dashboard/workspace/$workspaceId/quality/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
+  '/dashboard/workspace/$workspaceId/sales/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute
+  '/dashboard/workspace/$workspaceId/scheduling/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute
+  '/dashboard/workspace/$workspaceId/service/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute
   '/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
   '/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
@@ -1500,6 +1727,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute
+  '/dashboard/workspace/$workspaceId/people/person/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute
+  '/dashboard/workspace/$workspaceId/people/skills/$skillId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute
   '/dashboard/workspace/$workspaceId/production/instructions/$instructionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute
   '/dashboard/workspace/$workspaceId/production/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
@@ -1516,8 +1745,19 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
+  '/dashboard/workspace/$workspaceId/sales/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute
+  '/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute
+  '/dashboard/workspace/$workspaceId/sales/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute
+  '/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute
+  '/dashboard/workspace/$workspaceId/sales/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute
+  '/dashboard/workspace/$workspaceId/service/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute
+  '/dashboard/workspace/$workspaceId/service/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute
+  '/dashboard/workspace/$workspaceId/service/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute
+  '/dashboard/workspace/$workspaceId/service/returns/$returnId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute
+  '/dashboard/workspace/$workspaceId/service/units/$unitId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute
   '/dashboard/workspace/$workspaceId/production/floor/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
+  '/dashboard/workspace/$workspaceId/service/floor/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute
   '/dashboard/workspace/$workspaceId/production/floor/operations/$operationId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute
   '/dashboard/workspace/$workspaceId/production/floor/runs/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute
   '/dashboard/workspace/$workspaceId/production/floor/units/$lotId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRoute
@@ -1528,6 +1768,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
+  '/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/inspections/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/intake/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
@@ -1548,15 +1789,20 @@ export interface FileRoutesByTo {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/customer-portal/$token': typeof CustomerPortalTokenRoute
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
   '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
+  '/order-status/$token': typeof OrderStatusTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
+  '/quote/$token': typeof QuoteTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
+  '/service-estimate/$token': typeof ServiceEstimateTokenRoute
+  '/service-status/$token': typeof ServiceStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
   '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
@@ -1641,6 +1887,7 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
+  '/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1651,9 +1898,13 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/items': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/dashboard/workspace/$workspaceId/lots': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute
   '/dashboard/workspace/$workspaceId/maintenance': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/dashboard/workspace/$workspaceId/people': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute
   '/dashboard/workspace/$workspaceId/production': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute
   '/dashboard/workspace/$workspaceId/purchasing': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/dashboard/workspace/$workspaceId/quality': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
+  '/dashboard/workspace/$workspaceId/sales': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute
+  '/dashboard/workspace/$workspaceId/scheduling': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute
+  '/dashboard/workspace/$workspaceId/service': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute
   '/dashboard/workspace/$workspaceId/views': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
   '/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
@@ -1665,6 +1916,8 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
   '/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute
+  '/dashboard/workspace/$workspaceId/people/person/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute
+  '/dashboard/workspace/$workspaceId/people/skills/$skillId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute
   '/dashboard/workspace/$workspaceId/production/instructions/$instructionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute
   '/dashboard/workspace/$workspaceId/production/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
@@ -1681,8 +1934,19 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
+  '/dashboard/workspace/$workspaceId/sales/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute
+  '/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute
+  '/dashboard/workspace/$workspaceId/sales/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute
+  '/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute
+  '/dashboard/workspace/$workspaceId/sales/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute
+  '/dashboard/workspace/$workspaceId/service/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute
+  '/dashboard/workspace/$workspaceId/service/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute
+  '/dashboard/workspace/$workspaceId/service/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute
+  '/dashboard/workspace/$workspaceId/service/returns/$returnId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute
+  '/dashboard/workspace/$workspaceId/service/units/$unitId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute
   '/dashboard/workspace/$workspaceId/production/floor': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
+  '/dashboard/workspace/$workspaceId/service/floor': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute
   '/dashboard/workspace/$workspaceId/production/floor/operations/$operationId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute
   '/dashboard/workspace/$workspaceId/production/floor/runs/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute
   '/dashboard/workspace/$workspaceId/production/floor/units/$lotId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRoute
@@ -1693,6 +1957,7 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
+  '/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/cycles': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/inspections': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/intake': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
@@ -1717,15 +1982,20 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/customer-portal/$token': typeof CustomerPortalTokenRoute
   '/desktop/authorize': typeof DesktopAuthorizeRoute
   '/device/approve': typeof DeviceApproveRoute
   '/mcp/authorize': typeof McpAuthorizeRoute
   '/order-confirmation/$token': typeof OrderConfirmationTokenRoute
+  '/order-status/$token': typeof OrderStatusTokenRoute
   '/public-page/$token': typeof PublicPageTokenRoute
   '/public-project/$token': typeof PublicProjectTokenRoute
   '/public-whiteboard/$token': typeof PublicWhiteboardTokenRoute
+  '/quote/$token': typeof QuoteTokenRoute
   '/request-form/$token': typeof RequestFormTokenRoute
   '/request-status/$token': typeof RequestStatusTokenRoute
+  '/service-estimate/$token': typeof ServiceEstimateTokenRoute
+  '/service-status/$token': typeof ServiceStatusTokenRoute
   '/shared-device/setup': typeof SharedDeviceSetupRoute
   '/supplier-quote/$token': typeof SupplierQuoteTokenRoute
   '/wallboard/$token': typeof WallboardTokenRoute
@@ -1813,6 +2083,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -1823,9 +2094,13 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/lots/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/project/$projectId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
@@ -1837,6 +2112,8 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/person/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/skills/$skillId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/instructions/$instructionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/analytics': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
@@ -1853,8 +2130,19 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/orders/$orderId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/quotes/$quoteId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/customers/$customerId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/invoices/$invoiceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/returns/$returnId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/units/$unitId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/operations/$operationId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/runs/$runId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/units/$lotId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRoute
@@ -1865,6 +2153,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId_': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
@@ -1888,15 +2177,20 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/customer-portal/$token'
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
     | '/order-confirmation/$token'
+    | '/order-status/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
+    | '/quote/$token'
     | '/request-form/$token'
     | '/request-status/$token'
+    | '/service-estimate/$token'
+    | '/service-status/$token'
     | '/shared-device/setup'
     | '/supplier-quote/$token'
     | '/wallboard/$token'
@@ -1984,6 +2278,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/maintenance/request'
     | '/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+    | '/dashboard/workspace/$workspaceId/people/clock'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
@@ -1994,9 +2289,13 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/items/'
     | '/dashboard/workspace/$workspaceId/lots/'
     | '/dashboard/workspace/$workspaceId/maintenance/'
+    | '/dashboard/workspace/$workspaceId/people/'
     | '/dashboard/workspace/$workspaceId/production/'
     | '/dashboard/workspace/$workspaceId/purchasing/'
     | '/dashboard/workspace/$workspaceId/quality/'
+    | '/dashboard/workspace/$workspaceId/sales/'
+    | '/dashboard/workspace/$workspaceId/scheduling/'
+    | '/dashboard/workspace/$workspaceId/service/'
     | '/dashboard/workspace/$workspaceId/views/'
     | '/dashboard/workspace/$workspaceId/costing/project/$projectId'
     | '/dashboard/workspace/$workspaceId/inventory/counts/$countId'
@@ -2008,6 +2307,8 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
     | '/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId'
+    | '/dashboard/workspace/$workspaceId/people/person/$userId'
+    | '/dashboard/workspace/$workspaceId/people/skills/$skillId'
     | '/dashboard/workspace/$workspaceId/production/instructions/$instructionId'
     | '/dashboard/workspace/$workspaceId/production/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/analytics'
@@ -2024,8 +2325,19 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
+    | '/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+    | '/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+    | '/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+    | '/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+    | '/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+    | '/dashboard/workspace/$workspaceId/service/customers/$customerId'
+    | '/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+    | '/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+    | '/dashboard/workspace/$workspaceId/service/returns/$returnId'
+    | '/dashboard/workspace/$workspaceId/service/units/$unitId'
     | '/dashboard/workspace/$workspaceId/production/floor/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/'
+    | '/dashboard/workspace/$workspaceId/service/floor/'
     | '/dashboard/workspace/$workspaceId/production/floor/operations/$operationId'
     | '/dashboard/workspace/$workspaceId/production/floor/runs/$runId'
     | '/dashboard/workspace/$workspaceId/production/floor/units/$lotId'
@@ -2036,6 +2348,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
+    | '/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/intake/'
@@ -2056,15 +2369,20 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/customer-portal/$token'
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
     | '/order-confirmation/$token'
+    | '/order-status/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
+    | '/quote/$token'
     | '/request-form/$token'
     | '/request-status/$token'
+    | '/service-estimate/$token'
+    | '/service-status/$token'
     | '/shared-device/setup'
     | '/supplier-quote/$token'
     | '/wallboard/$token'
@@ -2149,6 +2467,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/maintenance/request'
     | '/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+    | '/dashboard/workspace/$workspaceId/people/clock'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
@@ -2159,9 +2478,13 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/items'
     | '/dashboard/workspace/$workspaceId/lots'
     | '/dashboard/workspace/$workspaceId/maintenance'
+    | '/dashboard/workspace/$workspaceId/people'
     | '/dashboard/workspace/$workspaceId/production'
     | '/dashboard/workspace/$workspaceId/purchasing'
     | '/dashboard/workspace/$workspaceId/quality'
+    | '/dashboard/workspace/$workspaceId/sales'
+    | '/dashboard/workspace/$workspaceId/scheduling'
+    | '/dashboard/workspace/$workspaceId/service'
     | '/dashboard/workspace/$workspaceId/views'
     | '/dashboard/workspace/$workspaceId/costing/project/$projectId'
     | '/dashboard/workspace/$workspaceId/inventory/counts/$countId'
@@ -2173,6 +2496,8 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
     | '/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId'
+    | '/dashboard/workspace/$workspaceId/people/person/$userId'
+    | '/dashboard/workspace/$workspaceId/people/skills/$skillId'
     | '/dashboard/workspace/$workspaceId/production/instructions/$instructionId'
     | '/dashboard/workspace/$workspaceId/production/orders/$orderId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/analytics'
@@ -2189,8 +2514,19 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
+    | '/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+    | '/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+    | '/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+    | '/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+    | '/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+    | '/dashboard/workspace/$workspaceId/service/customers/$customerId'
+    | '/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+    | '/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+    | '/dashboard/workspace/$workspaceId/service/returns/$returnId'
+    | '/dashboard/workspace/$workspaceId/service/units/$unitId'
     | '/dashboard/workspace/$workspaceId/production/floor'
     | '/dashboard/workspace/$workspaceId/project/$projectId'
+    | '/dashboard/workspace/$workspaceId/service/floor'
     | '/dashboard/workspace/$workspaceId/production/floor/operations/$operationId'
     | '/dashboard/workspace/$workspaceId/production/floor/runs/$runId'
     | '/dashboard/workspace/$workspaceId/production/floor/units/$lotId'
@@ -2201,6 +2537,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
+    | '/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
     | '/dashboard/workspace/$workspaceId/project/$projectId/cycles'
     | '/dashboard/workspace/$workspaceId/project/$projectId/inspections'
     | '/dashboard/workspace/$workspaceId/project/$projectId/intake'
@@ -2224,15 +2561,20 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/auth/verify-otp'
+    | '/customer-portal/$token'
     | '/desktop/authorize'
     | '/device/approve'
     | '/mcp/authorize'
     | '/order-confirmation/$token'
+    | '/order-status/$token'
     | '/public-page/$token'
     | '/public-project/$token'
     | '/public-whiteboard/$token'
+    | '/quote/$token'
     | '/request-form/$token'
     | '/request-status/$token'
+    | '/service-estimate/$token'
+    | '/service-status/$token'
     | '/shared-device/setup'
     | '/supplier-quote/$token'
     | '/wallboard/$token'
@@ -2320,6 +2662,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/request'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/scoreboard'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
@@ -2330,9 +2673,13 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/items/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/lots/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/costing/project/$projectId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/inventory/counts/$countId'
@@ -2344,6 +2691,8 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/orders/$orderId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/plans/$planId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/person/$userId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/skills/$skillId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/instructions/$instructionId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/orders/$orderId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/analytics'
@@ -2360,8 +2709,19 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/customers/$customerId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/returns/$returnId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/units/$unitId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/operations/$operationId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/runs/$runId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/units/$lotId'
@@ -2372,6 +2732,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId_'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/$viewId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/cycles/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/inspections/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/intake/'
@@ -2388,14 +2749,19 @@ export interface RootRouteChildren {
   DeviceRoute: typeof DeviceRouteWithChildren
   TestErrorRoute: typeof TestErrorRoute
   TwoFactorSetupRoute: typeof TwoFactorSetupRoute
+  CustomerPortalTokenRoute: typeof CustomerPortalTokenRoute
   DesktopAuthorizeRoute: typeof DesktopAuthorizeRoute
   McpAuthorizeRoute: typeof McpAuthorizeRoute
   OrderConfirmationTokenRoute: typeof OrderConfirmationTokenRoute
+  OrderStatusTokenRoute: typeof OrderStatusTokenRoute
   PublicPageTokenRoute: typeof PublicPageTokenRoute
   PublicProjectTokenRoute: typeof PublicProjectTokenRoute
   PublicWhiteboardTokenRoute: typeof PublicWhiteboardTokenRoute
+  QuoteTokenRoute: typeof QuoteTokenRoute
   RequestFormTokenRoute: typeof RequestFormTokenRoute
   RequestStatusTokenRoute: typeof RequestStatusTokenRoute
+  ServiceEstimateTokenRoute: typeof ServiceEstimateTokenRoute
+  ServiceStatusTokenRoute: typeof ServiceStatusTokenRoute
   SharedDeviceSetupRoute: typeof SharedDeviceSetupRoute
   SupplierQuoteTokenRoute: typeof SupplierQuoteTokenRoute
   WallboardTokenRoute: typeof WallboardTokenRoute
@@ -2503,6 +2869,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthVerifyOtpRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/customer-portal/$token': {
+      id: '/customer-portal/$token'
+      path: '/customer-portal/$token'
+      fullPath: '/customer-portal/$token'
+      preLoaderRoute: typeof CustomerPortalTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/desktop/authorize': {
       id: '/desktop/authorize'
       path: '/desktop/authorize'
@@ -2538,6 +2911,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order-status/$token': {
+      id: '/order-status/$token'
+      path: '/order-status/$token'
+      fullPath: '/order-status/$token'
+      preLoaderRoute: typeof OrderStatusTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/public-page/$token': {
       id: '/public-page/$token'
       path: '/public-page/$token'
@@ -2559,6 +2939,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicWhiteboardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quote/$token': {
+      id: '/quote/$token'
+      path: '/quote/$token'
+      fullPath: '/quote/$token'
+      preLoaderRoute: typeof QuoteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/request-form/$token': {
       id: '/request-form/$token'
       path: '/request-form/$token'
@@ -2571,6 +2958,20 @@ declare module '@tanstack/react-router' {
       path: '/request-status/$token'
       fullPath: '/request-status/$token'
       preLoaderRoute: typeof RequestStatusTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/service-estimate/$token': {
+      id: '/service-estimate/$token'
+      path: '/service-estimate/$token'
+      fullPath: '/service-estimate/$token'
+      preLoaderRoute: typeof ServiceEstimateTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/service-status/$token': {
+      id: '/service-status/$token'
+      path: '/service-status/$token'
+      fullPath: '/service-status/$token'
+      preLoaderRoute: typeof ServiceStatusTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shared-device/': {
@@ -3224,6 +3625,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/'
+      path: '/people'
+      fullPath: '/dashboard/workspace/$workspaceId/people/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock'
+      path: '/people/clock'
+      fullPath: '/dashboard/workspace/$workspaceId/people/clock'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/'
       path: '/production'
@@ -3250,6 +3665,27 @@ declare module '@tanstack/react-router' {
       path: '/quality'
       fullPath: '/dashboard/workspace/$workspaceId/quality/'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/'
+      path: '/sales'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/'
+      path: '/scheduling'
+      fullPath: '/dashboard/workspace/$workspaceId/scheduling/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/'
+      path: '/service'
+      fullPath: '/dashboard/workspace/$workspaceId/service/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey': {
@@ -3341,6 +3777,20 @@ declare module '@tanstack/react-router' {
       path: '/maintenance/work-centers/$workCenterId'
       fullPath: '/dashboard/workspace/$workspaceId/maintenance/work-centers/$workCenterId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/person/$userId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/person/$userId'
+      path: '/people/person/$userId'
+      fullPath: '/dashboard/workspace/$workspaceId/people/person/$userId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/skills/$skillId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/skills/$skillId'
+      path: '/people/skills/$skillId'
+      fullPath: '/dashboard/workspace/$workspaceId/people/skills/$skillId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/': {
@@ -3469,6 +3919,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/customers/$customerId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+      path: '/sales/customers/$customerId'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/customers/$customerId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+      path: '/sales/invoices/$invoiceId'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/orders/$orderId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+      path: '/sales/orders/$orderId'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/orders/$orderId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+      path: '/sales/price-lists/$priceListId'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/price-lists/$priceListId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/quotes/$quoteId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+      path: '/sales/quotes/$quoteId'
+      fullPath: '/dashboard/workspace/$workspaceId/sales/quotes/$quoteId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/customers/$customerId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/customers/$customerId'
+      path: '/service/customers/$customerId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/customers/$customerId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/'
+      path: '/service/floor'
+      fullPath: '/dashboard/workspace/$workspaceId/service/floor/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/invoices/$invoiceId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+      path: '/service/invoices/$invoiceId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/invoices/$invoiceId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/jobs/$jobId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+      path: '/service/jobs/$jobId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/jobs/$jobId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/returns/$returnId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/returns/$returnId'
+      path: '/service/returns/$returnId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/returns/$returnId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/units/$unitId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/units/$unitId'
+      path: '/service/units/$unitId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/units/$unitId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/operations/$operationId': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/production/floor/operations/$operationId'
       path: '/production/floor/operations/$operationId'
@@ -3586,6 +4113,13 @@ declare module '@tanstack/react-router' {
       path: '/project/$projectId/whiteboards/$whiteboardId'
       fullPath: '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
+      path: '/service/floor/jobs/$jobId'
+      fullPath: '/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
   }
@@ -3833,6 +4367,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceRequestRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
@@ -3842,9 +4377,13 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdItemsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdInventoryCountsCountIdRoute
@@ -3856,6 +4395,8 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceOrdersOrderIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdAnalyticsRoute
@@ -3872,8 +4413,19 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorUnitsLotIdRoute
@@ -3884,6 +4436,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdTaskTaskIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIntakeIndexRoute
@@ -3933,6 +4486,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceScoreboardRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute:
@@ -3951,12 +4506,20 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdLotsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdCostingProjectProjectIdRoute:
@@ -3979,6 +4542,10 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenancePlansPlanIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdMaintenanceWorkCentersWorkCenterIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeoplePersonUserIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleSkillsSkillIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInstructionsInstructionIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionOrdersOrderIdRoute:
@@ -4011,10 +4578,32 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesCustomersCustomerIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesInvoicesInvoiceIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesOrdersOrderIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesPriceListsPriceListIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesQuotesQuoteIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceCustomersCustomerIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceInvoicesInvoiceIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceJobsJobIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceReturnsReturnIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceUnitsUnitIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorOperationsOperationIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionFloorRunsRunIdRoute:
@@ -4035,6 +4624,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsViewIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdCyclesIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdInspectionsIndexRoute:
@@ -4154,14 +4745,19 @@ const rootRouteChildren: RootRouteChildren = {
   DeviceRoute: DeviceRouteWithChildren,
   TestErrorRoute: TestErrorRoute,
   TwoFactorSetupRoute: TwoFactorSetupRoute,
+  CustomerPortalTokenRoute: CustomerPortalTokenRoute,
   DesktopAuthorizeRoute: DesktopAuthorizeRoute,
   McpAuthorizeRoute: McpAuthorizeRoute,
   OrderConfirmationTokenRoute: OrderConfirmationTokenRoute,
+  OrderStatusTokenRoute: OrderStatusTokenRoute,
   PublicPageTokenRoute: PublicPageTokenRoute,
   PublicProjectTokenRoute: PublicProjectTokenRoute,
   PublicWhiteboardTokenRoute: PublicWhiteboardTokenRoute,
+  QuoteTokenRoute: QuoteTokenRoute,
   RequestFormTokenRoute: RequestFormTokenRoute,
   RequestStatusTokenRoute: RequestStatusTokenRoute,
+  ServiceEstimateTokenRoute: ServiceEstimateTokenRoute,
+  ServiceStatusTokenRoute: ServiceStatusTokenRoute,
   SharedDeviceSetupRoute: SharedDeviceSetupRoute,
   SupplierQuoteTokenRoute: SupplierQuoteTokenRoute,
   WallboardTokenRoute: WallboardTokenRoute,

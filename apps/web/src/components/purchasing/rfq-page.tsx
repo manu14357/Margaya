@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   Copy,
+  FileDown,
   FileQuestion,
   GitCompareArrows,
   History,
@@ -22,6 +23,7 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
 import { RecordFiles } from "@/components/record-page";
 import {
   type RecordPageAction,
@@ -101,6 +103,12 @@ function RfqView({
   const explain = useQuoteError();
   const { canCreateRfqs } = useWorkspacePermission();
   const actions = useRfqMutations(workspaceId, rfq.id);
+  const pdf = useRecordPdfDownload({
+    workspaceId,
+    recordType: "rfq",
+    recordId: rfq.id,
+    document: "request",
+  });
   const [editing, setEditing] = useState(false);
   const [sending, setSending] = useState(false);
   const [question, setQuestion] = useState<
@@ -184,6 +192,15 @@ function RfqView({
       label: t("purchasing:quotes.actions.edit"),
       icon: Pencil,
       onSelect: () => setEditing(true),
+    });
+  }
+  if (rfq.lines.length > 0) {
+    moreActions.push({
+      id: "pdf",
+      label: pdf.label,
+      icon: FileDown,
+      disabled: pdf.busy,
+      onSelect: () => void pdf.download(),
     });
   }
   if (canCreateRfqs()) {

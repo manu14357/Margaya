@@ -10,6 +10,7 @@ import { inventoryErrorText } from "@/components/inventory/count-errors";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import type { Notice } from "@/components/inventory/scan-floor";
 import { MetaLine } from "@/components/maintenance/maintenance-common";
+import { useDescribeSkillProblem } from "@/components/people/operation-skills";
 import ElapsedTime from "@/components/time-entry/elapsed-time";
 import { Badge } from "@/components/ui/badge";
 import type { FloorCard, TimerKind } from "@/fetchers/production/floor";
@@ -48,6 +49,7 @@ export function useDescribeFloorProblem(unit?: string) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
   const describeMaterial = useDescribeMaterialProblem();
+  const describeSkill = useDescribeSkillProblem();
   return useCallback(
     (problem: PostingProblem): string => {
       const values = problem.values ?? {};
@@ -157,10 +159,10 @@ export function useDescribeFloorProblem(unit?: string) {
         case "assignee_no_access":
           return t("production:floor.problems.assigneeNoAccess");
         default:
-          return describeMaterial(problem);
+          return describeSkill(problem) ?? describeMaterial(problem);
       }
     },
-    [describeMaterial, format, t, unit],
+    [describeMaterial, describeSkill, format, t, unit],
   );
 }
 
@@ -228,13 +230,19 @@ export function useFloorPosting(unit?: string) {
 
 export type FloorPosting = ReturnType<typeof useFloorPosting>;
 
-/** Actions of an operation that still wait on this device. */
-export function WaitingChanges({ operationId }: { operationId: string }) {
+/** Actions of an operation, or of a run, that still wait on this device. */
+export function WaitingChanges(about: {
+  operationId?: string;
+  runId?: string;
+}) {
   const { t } = useTranslation();
   const { items } = useOfflineTasks();
   const mine = items.filter(
     (item) =>
-      item.payload.operationId === operationId && item.state !== "synced",
+      (about.runId
+        ? item.payload.runId === about.runId
+        : item.payload.operationId === about.operationId) &&
+      item.state !== "synced",
   );
   if (mine.length === 0) return null;
   const refused = mine.filter((item) => item.state === "attention");

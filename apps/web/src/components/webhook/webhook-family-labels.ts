@@ -73,9 +73,49 @@ const FAMILY_LABEL_KEYS = {
     label: "production:orders.webhookFamily.label",
     description: "production:orders.webhookFamily.description",
   },
+  customer: {
+    label: "customers:webhookFamily.label",
+    description: "customers:webhookFamily.description",
+  },
+  sales_opportunity: {
+    label: "sales:pipeline.webhookFamily.label",
+    description: "sales:pipeline.webhookFamily.description",
+  },
+  sales_quote: {
+    label: "sales:quotes.webhookFamily.label",
+    description: "sales:quotes.webhookFamily.description",
+  },
+  sales_order: {
+    label: "sales:orders.webhookFamily.label",
+    description: "sales:orders.webhookFamily.description",
+  },
+  sales_invoice: {
+    label: "sales:invoices.webhookFamily.label",
+    description: "sales:invoices.webhookFamily.description",
+  },
+  service_unit: {
+    label: "service:units.webhookFamily.label",
+    description: "service:units.webhookFamily.description",
+  },
+  service_return: {
+    label: "service:returns.webhookFamily.label",
+    description: "service:returns.webhookFamily.description",
+  },
   work_instruction: {
     label: "production:instructions.webhookFamily.label",
     description: "production:instructions.webhookFamily.description",
+  },
+  person: {
+    label: "people:people.webhookFamilies.person.label",
+    description: "people:people.webhookFamilies.person.description",
+  },
+  member_absence: {
+    label: "people:people.webhookFamilies.absence.label",
+    description: "people:people.webhookFamilies.absence.description",
+  },
+  member_skill: {
+    label: "people:people.webhookFamilies.skill.label",
+    description: "people:people.webhookFamilies.skill.description",
   },
 } as const;
 

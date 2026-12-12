@@ -5,7 +5,10 @@ export type TileKind = "manual" | "column" | "overdue" | "label";
 export type GoodWhen = "above" | "below";
 
 export type SlideDraft = {
-  /** "board" for the project board, "center:<id>" for a work center, else a view id. */
+  /**
+   * "board" for the project board, "schedule" for the production schedule,
+   * "center:<id>" for a work center, else a view id.
+   */
   target: string;
   dwellSeconds: string;
 };
@@ -38,6 +41,8 @@ export type WallboardDraft = {
 export const BOARD_TARGET = "board";
 /** The target of a work center's queue. */
 export const CENTER_TARGET = "center:";
+/** The target of the production schedule. */
+export const SCHEDULE_TARGET = "schedule";
 export const MAX_SLIDES = 12;
 export const MAX_TILES = 8;
 export const MIN_DWELL = 10;
@@ -48,7 +53,7 @@ type ExistingWallboard = {
   theme: "dark" | "light";
   showClock: boolean;
   slides: {
-    source: "board" | "view" | "work_center";
+    source: "board" | "view" | "work_center" | "schedule";
     viewId: string | null;
     workCenterId?: string;
     dwellSeconds: number;
@@ -108,7 +113,9 @@ export function draftFromWallboard(
           ? `${CENTER_TARGET}${slide.workCenterId}`
           : slide.source === "view" && slide.viewId
             ? slide.viewId
-            : BOARD_TARGET,
+            : slide.source === "schedule"
+              ? SCHEDULE_TARGET
+              : BOARD_TARGET,
       dwellSeconds: String(slide.dwellSeconds),
     })),
     tiles: wallboard.tiles.map((tile) => ({
@@ -192,6 +199,9 @@ export function draftToInput(draft: WallboardDraft) {
       const seconds = { dwellSeconds: Number(dwellSeconds) };
       if (target === BOARD_TARGET) {
         return { source: "board" as const, ...seconds };
+      }
+      if (target === SCHEDULE_TARGET) {
+        return { source: "schedule" as const, ...seconds };
       }
       return target.startsWith(CENTER_TARGET)
         ? {

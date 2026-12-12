@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   HardHat,
+  Headset,
   SquareArrowOutUpRight,
   X,
 } from "lucide-react";
@@ -41,6 +42,7 @@ import { ProjectScope } from "@/hooks/use-project-scope";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { formatDateTime } from "@/lib/format";
 import {
+  getHoursTarget,
   getLotsExpiringTarget,
   getNotificationCommentId,
   getNotificationContent,
@@ -48,8 +50,12 @@ import {
   getNotificationTitle,
   getOperationTarget,
   getPageNotificationTarget,
+  getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getSalesOrderTarget,
+  getSalesQuoteTarget,
+  getServiceJobTarget,
   getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   pageNotificationSearch,
@@ -245,6 +251,7 @@ function TaskPreview({
   // An agent's answer that isn't on the task.
   const reply = agentReplyOf(notification);
   const operation = getOperationTarget(notification);
+  const serviceJob = getServiceJobTarget(notification);
 
   const header = (
     <PreviewHeader
@@ -334,6 +341,22 @@ function TaskPreview({
               {t("notifications:inbox.preview.openOperation")}
             </Button>
           )}
+          {serviceJob && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mb-4"
+              render={
+                <Link
+                  to="/dashboard/workspace/$workspaceId/service/jobs/$jobId"
+                  params={{ workspaceId, ...serviceJob }}
+                />
+              }
+            >
+              <Headset aria-hidden />
+              {t("service:jobs.open")}
+            </Button>
+          )}
           {approval && (
             <div className="mb-4">
               <ApprovalCard
@@ -395,7 +418,11 @@ function NoticePreview({
   const board = getWhiteboardNotificationTarget(notification);
   const quote = getSupplierQuoteTarget(notification);
   const order = getPurchaseOrderTarget(notification);
+  const salesQuote = getSalesQuoteTarget(notification);
+  const salesOrder = getSalesOrderTarget(notification);
   const lots = getLotsExpiringTarget(notification);
+  const planned = getPlannedOrdersTarget(notification);
+  const hours = getHoursTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -440,6 +467,33 @@ function NoticePreview({
           <p className="text-muted-foreground text-xs">
             {formatDateTime(notification.createdAt)}
           </p>
+          {hours && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                hours.page === "clock"
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/people/clock",
+                      params: { workspaceId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/people",
+                      params: { workspaceId },
+                      search: hours.search,
+                    })
+              }
+            >
+              {hours.page === "clock"
+                ? t("people:pages.clock")
+                : hours.search.tab === "weeks"
+                  ? t("people:weeks.notice.open")
+                  : hours.search.tab === "skills"
+                    ? t("people:skills.notice.open")
+                    : t("people:weeks.notes.openAttendance")}
+            </Button>
+          )}
           {page && (
             <Button
               variant="outline"
@@ -509,6 +563,28 @@ function NoticePreview({
                 : t("lots:list.notice.openLots")}
             </Button>
           )}
+          {planned && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                planned.orderId
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/production/orders/$orderId",
+                      params: { workspaceId, orderId: planned.orderId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/scheduling",
+                      params: { workspaceId },
+                    })
+              }
+            >
+              {planned.orderId
+                ? t("notifications:inbox.openOrder")
+                : t("scheduling:settings.notice.openPlan")}
+            </Button>
+          )}
           {order && (
             <Button
               variant="outline"
@@ -522,6 +598,36 @@ function NoticePreview({
               }
             >
               {t("notifications:inbox.openOrder")}
+            </Button>
+          )}
+          {salesQuote && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/quotes/$quoteId",
+                  params: { workspaceId, ...salesQuote },
+                })
+              }
+            >
+              {t("sales:quotes.notice.open")}
+            </Button>
+          )}
+          {salesOrder && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
+                  params: { workspaceId, ...salesOrder },
+                })
+              }
+            >
+              {t("sales:orders.notice.open")}
             </Button>
           )}
           {quote && (

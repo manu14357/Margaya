@@ -14,6 +14,7 @@ import {
 } from "@/hooks/queries/production/use-instructions";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateTime } from "@/lib/format";
+import { isCapturingOffline } from "@/lib/offline-tasks/runtime";
 import { toast } from "@/lib/toast";
 
 const BIG = "h-14 text-base sm:h-14 sm:text-base";
@@ -31,7 +32,9 @@ export function useOpenInstruction(workspaceId: string, target: RunTarget) {
   return {
     openRun,
     pending: mutation.isPending,
-    start: (lotId?: string | null) =>
+    /** `openId`: the open run, which needs no server to go on with. */
+    start: (lotId?: string | null, openId?: string) => {
+      if (openId && isCapturingOffline()) return openRun(openId);
       mutation.mutate(lotId, {
         onSuccess: (run) => openRun(run.id),
         onError: (caught) =>
@@ -41,7 +44,8 @@ export function useOpenInstruction(workspaceId: string, target: RunTarget) {
               t("production:instructions.operation.startFailed"),
             ),
           ),
-      }),
+      });
+    },
   };
 }
 
@@ -143,7 +147,7 @@ export function OperationInstruction({
             variant={finished && !open ? "outline" : "default"}
             className={BIG}
             loading={pending}
-            onClick={() => start(lotId)}
+            onClick={() => start(lotId, open?.id)}
           >
             {open
               ? t("production:instructions.operation.resume")

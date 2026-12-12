@@ -4,16 +4,10 @@ import {
   DndContext,
   type DragEndEvent,
   DragOverlay,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
   useDroppable,
-  useSensor,
-  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -21,6 +15,12 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  BOARD_LIST,
+  BoardColumn,
+  BoardColumns,
+  useBoardSensors,
+} from "@/components/common/board-column";
 import { useFormatMinutes } from "@/components/maintenance/maintenance-common";
 import { Button } from "@/components/ui/button";
 import type { FloorCard, FloorWorkCenter } from "@/fetchers/production/floor";
@@ -156,13 +156,7 @@ function ColumnCards({
     disabled: !drags,
   });
   return (
-    <ul
-      ref={setNodeRef}
-      className={cn(
-        "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain rounded-b-xl px-1.5 pb-2",
-        isOver && "bg-accent/50",
-      )}
-    >
+    <ul ref={setNodeRef} className={cn(BOARD_LIST, isOver && "bg-accent/50")}>
       <SortableContext
         items={column.cards.map(({ id }) => id)}
         strategy={verticalListSortingStrategy}
@@ -197,29 +191,25 @@ function Column({ board, column }: { board: BoardProps; column: QueueColumn }) {
   const minutes = useFormatMinutes();
   const planned = column.cards.reduce((sum, c) => sum + c.plannedMinutes, 0);
   return (
-    <section
-      aria-label={column.name}
-      className="flex h-full min-h-0 w-[calc(100vw-2.5rem)] max-w-[296px] shrink-0 snap-start scroll-ms-2 flex-col rounded-xl bg-muted/50 md:w-[280px] lg:w-[296px] dark:bg-card/60"
-      data-queue-column={column.id}
-    >
-      <header className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-sm">
-        <h2 className="min-w-0 break-words font-medium">{column.name}</h2>
-        <span className="text-muted-foreground tabular-nums">
-          {column.cards.length}
-        </span>
-        {column.badge}
-        {planned > 0 && (
+    <BoardColumn
+      name={column.name}
+      count={column.cards.length}
+      badge={column.badge}
+      aside={
+        planned > 0 && (
           <span
-            className="ms-auto text-muted-foreground text-xs tabular-nums"
+            className="text-muted-foreground text-xs tabular-nums"
             title={t("production:queue.planned")}
           >
             <span className="sr-only">{t("production:queue.planned")} </span>
             {minutes(planned)}
           </span>
-        )}
-      </header>
+        )
+      }
+      data-queue-column={column.id}
+    >
       <ColumnCards board={board} column={column} />
-    </section>
+    </BoardColumn>
   );
 }
 
@@ -231,15 +221,7 @@ export function QueueBoard(board: BoardProps) {
   const { t } = useTranslation();
   const { columns, onPlan } = board;
   const [dragging, setDragging] = useState<FloorCard | null>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 250, tolerance: 10 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const sensors = useBoardSensors();
   const cardOf = (id: string) =>
     columns.flatMap(({ cards }) => cards).find((card) => card.id === id);
 
@@ -310,17 +292,11 @@ export function QueueBoard(board: BoardProps) {
       onDragCancel={() => setDragging(null)}
       onDragEnd={drop}
     >
-      <section
-        aria-label={board.label}
-        className="min-h-80 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain md:snap-none"
-        data-slot="queue-board"
-      >
-        <div className="flex h-full min-w-max gap-2 p-2 md:gap-3 md:p-3">
-          {columns.map((column) => (
-            <Column key={column.id} board={board} column={column} />
-          ))}
-        </div>
-      </section>
+      <BoardColumns label={board.label} data-slot="queue-board">
+        {columns.map((column) => (
+          <Column key={column.id} board={board} column={column} />
+        ))}
+      </BoardColumns>
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <QueueCard

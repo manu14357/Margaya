@@ -24,10 +24,12 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { readPreflight } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
 import { OrderEditDialog } from "./order-edit-dialog";
+import { StopReasonFields } from "./order-stops-section";
 import { can, orNull, plain, useOrderError, useOrderProblem } from "./order-ui";
 
 export type OrderStep =
   | "edit"
+  | "pause"
   | "complete"
   | "close"
   | "cancel"
@@ -133,6 +135,7 @@ export function OrderDialogs({
   return (
     <>
       <OrderEditDialog {...props("edit")} />
+      <PauseDialog {...props("pause")} move={move} />
       <CompleteDialog {...props("complete")} move={move} />
       <EndDialog {...props("close")} action="close" move={move} />
       <EndDialog {...props("cancel")} action="cancel" move={move} />
@@ -260,6 +263,52 @@ function CompleteDialog({
           />
         </FormField>
       )}
+    </FormDialog>
+  );
+}
+
+/** Stops every timer on the order. A reason is asked for, never waited for. */
+function PauseDialog({
+  workspaceId,
+  order,
+  open,
+  onOpenChange,
+  move,
+}: DialogProps & { move: Move }) {
+  const { t } = useTranslation();
+  const [reasonId, setReasonId] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    setReasonId(null);
+    setNote("");
+    setError(null);
+  }, [open]);
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("production:orders.pause.title", { number: order.number })}
+      description={t("production:orders.pause.description")}
+      submitLabel={t("production:orders.actions.pause")}
+      pending={move.pending}
+      error={error}
+      onSubmit={() => {
+        setError(null);
+        move.run("pause", { reasonId, note: orNull(note) }, setError, () =>
+          onOpenChange(false),
+        );
+      }}
+    >
+      <StopReasonFields
+        workspaceId={workspaceId}
+        enabled={open}
+        reasonId={reasonId}
+        onReason={setReasonId}
+        note={note}
+        onNote={setNote}
+      />
     </FormDialog>
   );
 }

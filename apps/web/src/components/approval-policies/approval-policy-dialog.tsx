@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActiveWorkspaceAgentIds } from "@/components/ai/agents/use-agent-ids";
+import { DepartmentApprovers } from "@/components/people/person-picker";
 import { useRoleLabel } from "@/components/team/invite-role-select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ import { RECORD_TYPE_LABELS } from "./record-types";
 /** The API's limits (approval-policy/schema.ts). */
 const MAX_PEOPLE = 20;
 const MAX_ROLES = 10;
+const MAX_DEPARTMENTS = 10;
 const EVERYONE = "all";
 // With roles the number of holders is only known when a record asks, so
 // any count up to this is allowed; the request caps it to who is asked.
@@ -94,6 +96,9 @@ export function ApprovalPolicyDialog({
     policy?.approverUsers.map((user) => user.id) ?? [],
   );
   const [roles, setRoles] = useState<string[]>(policy?.approverRoles ?? []);
+  const [departments, setDepartments] = useState<string[]>(
+    policy?.approverDepartments.map((department) => department.id) ?? [],
+  );
   const [count, setCount] = useState(
     policy?.requiredCount ? String(policy.requiredCount) : EVERYONE,
   );
@@ -138,15 +143,16 @@ export function ApprovalPolicyDialog({
     [customRoles],
   );
 
+  const groups = roles.length + departments.length;
   const maxCount =
-    roles.length > 0 ? MAX_COUNT_WITH_ROLES : Math.max(userIds.length - 1, 0);
+    groups > 0 ? MAX_COUNT_WITH_ROLES : Math.max(userIds.length - 1, 0);
   const countChoices = Array.from(
     { length: maxCount },
     (_, index) => index + 1,
   );
   const requiredCount =
     count === EVERYONE || Number(count) > maxCount ? null : Number(count);
-  const hasApprover = userIds.length + roles.length > 0;
+  const hasApprover = userIds.length + groups > 0;
 
   const togglePerson = (id: string, on: boolean) =>
     setUserIds((current) =>
@@ -168,7 +174,7 @@ export function ApprovalPolicyDialog({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!hasApprover) {
-      setError(t("approvalPolicies:form.needsApprover"));
+      setError(t("people:people.approvers.needsOne"));
       return;
     }
     setError(null);
@@ -180,6 +186,7 @@ export function ApprovalPolicyDialog({
         amount && currency.trim() ? currency.trim().toUpperCase() : null,
       approverUserIds: userIds,
       approverRoles: roles,
+      approverDepartmentIds: departments,
       requiredCount,
       ordered: ordered && userIds.length > 1,
       active,
@@ -397,7 +404,15 @@ export function ApprovalPolicyDialog({
               </div>
             </fieldset>
 
-            {(userIds.length > 1 || roles.length > 0) && (
+            <DepartmentApprovers
+              workspaceId={workspaceId}
+              value={departments}
+              chosen={policy?.approverDepartments ?? []}
+              max={MAX_DEPARTMENTS}
+              onChange={setDepartments}
+            />
+
+            {(userIds.length > 1 || groups > 0) && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor={ids.count}>

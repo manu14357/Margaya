@@ -13,6 +13,7 @@ import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 import { FailureModesTab } from "./failure-modes-tab";
 import { KpisTab } from "./kpis-tab";
+import { MachinesTab } from "./machines-tab";
 import {
   EmptyState,
   HeaderAction,
@@ -66,6 +67,7 @@ function MaintenanceHome({
     canCreateMaintenance,
     canUpdateMaintenance,
     canManageWorkCenters,
+    canManageMachineSignals,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const { sections, pages, labels: tabLabel } = useMaintenanceSections();
@@ -74,6 +76,7 @@ function MaintenanceHome({
   const [addingPlan, setAddingPlan] = useState(false);
   const [workCenterDialog, setWorkCenterDialog] =
     useState<WorkCenterDialog>(null);
+  const [addingMachine, setAddingMachine] = useState(false);
   const [addingProcess, setAddingProcess] = useState(false);
   const exportCsv = useExportWorkCenters();
 
@@ -106,6 +109,15 @@ function MaintenanceHome({
           icon={Plus}
           label={t("maintenance:workCenters.add")}
           onClick={() => setWorkCenterDialog("add")}
+        />
+      );
+  } else if (current === "machines") {
+    if (canManageMachineSignals())
+      primary = (
+        <HeaderAction
+          icon={Plus}
+          label={t("maintenance:machines.add")}
+          onClick={() => setAddingMachine(true)}
         />
       );
   } else if (current === "processes") {
@@ -221,6 +233,13 @@ function MaintenanceHome({
             workspaceId={workspaceId}
             dialog={workCenterDialog}
             onDialogChange={setWorkCenterDialog}
+          />
+        )}
+        {current === "machines" && (
+          <MachinesTab
+            workspaceId={workspaceId}
+            adding={addingMachine}
+            onAddingChange={setAddingMachine}
           />
         )}
         {current === "processes" && (

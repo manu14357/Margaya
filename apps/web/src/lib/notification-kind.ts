@@ -6,6 +6,7 @@ import {
   Bell,
   Bot,
   Building2,
+  CalendarCheck,
   CalendarClock,
   CalendarX,
   CircleCheck,
@@ -86,8 +87,33 @@ const KINDS: Record<string, NotificationKind> = {
     color: "var(--status-completed-fg)",
   },
   purchase_order_late: { icon: PackageX, color: "var(--destructive)" },
+  sales_quote_answered: { icon: FileCheck2, color: "var(--area-work)" },
+  sales_quote_expired: {
+    icon: CalendarX,
+    color: "var(--status-cancelled-fg)",
+  },
+  sales_order_late: { icon: PackageX, color: "var(--destructive)" },
+  service_job_assigned: { icon: CalendarClock, color: "var(--area-work)" },
+  service_estimate_answered: { icon: FileCheck2, color: "var(--area-work)" },
   operation_assigned: { icon: HardHat, color: "var(--area-work)" },
+  work_orders_late: { icon: CalendarX, color: "var(--destructive)" },
+  work_orders_back_on_time: {
+    icon: CircleCheck,
+    color: "var(--status-completed-fg)",
+  },
   lots_expiring: { icon: CalendarClock, color: "var(--status-started-fg)" },
+  skills_expiring: { icon: CalendarClock, color: "var(--status-started-fg)" },
+  time_week_submitted: { icon: CalendarCheck, color: "var(--area-work)" },
+  time_week_approved: {
+    icon: CalendarCheck,
+    color: "var(--status-completed-fg)",
+  },
+  time_week_returned: { icon: Redo2, color: "var(--status-started-fg)" },
+  time_week_reminder: {
+    icon: CalendarClock,
+    color: "var(--status-started-fg)",
+  },
+  attendance_forgotten: { icon: Timer, color: "var(--status-started-fg)" },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

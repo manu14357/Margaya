@@ -1,7 +1,8 @@
-import { CircleAlert, FileUp } from "lucide-react";
+import { FileUp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/components/maintenance/maintenance-common";
+import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -159,30 +160,7 @@ export function ImportItemsDialog({
                 </p>
               )}
               {report.problems.length > 0 && (
-                <ul className="max-h-48 space-y-1 overflow-y-auto">
-                  {report.problems.map((problem, index) => (
-                    <li
-                      // Row and column can repeat with different messages.
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list per report
-                      key={index}
-                      className="flex items-start gap-2 text-xs"
-                    >
-                      <CircleAlert
-                        aria-hidden
-                        className="mt-0.5 size-3.5 shrink-0 text-destructive"
-                      />
-                      <span className="min-w-0 break-words">
-                        {problem.row > 0
-                          ? t("items:import.problemAt", {
-                              row: problem.row,
-                              column: problem.column ?? "",
-                            })
-                          : null}{" "}
-                        {problem.message}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <ImportProblems problems={report.problems} />
               )}
             </div>
           )}

@@ -23,11 +23,21 @@ import {
   useMaintenanceSections,
 } from "@/components/maintenance/maintenance-sections";
 import {
+  PEOPLE_PAGE_ROUTES,
+  usePeopleSections,
+} from "@/components/people/people-sections";
+import {
   PRODUCTION_PAGE_ROUTES,
   useProductionSections,
 } from "@/components/production/production-sections";
 import { usePurchasingSections } from "@/components/purchasing/purchasing-sections";
 import { useQualitySections } from "@/components/quality/quality-sections";
+import { useSalesSections } from "@/components/sales/sales-sections";
+import { useSchedulingSections } from "@/components/scheduling/scheduling-sections";
+import {
+  SERVICE_PAGE_ROUTES,
+  useServiceSections,
+} from "@/components/service/service-sections";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { APP_DESCRIPTION_KEYS } from "@/lib/workspace-apps";
 
@@ -71,6 +81,12 @@ export function ModulePanel({
       {module === "production" && (
         <ProductionSections workspaceId={workspaceId} />
       )}
+      {module === "scheduling" && (
+        <SchedulingSections workspaceId={workspaceId} />
+      )}
+      {module === "sales" && <SalesSections workspaceId={workspaceId} />}
+      {module === "service" && <ServiceSections workspaceId={workspaceId} />}
+      {module === "people" && <PeopleSections workspaceId={workspaceId} />}
       <PanelSection>
         <PanelHint>{t(APP_DESCRIPTION_KEYS[module])}</PanelHint>
         {onDevice ? null : (
@@ -401,6 +417,154 @@ function ProductionSections({ workspaceId }: { workspaceId: string }) {
       ))}
       {pages.map((page) => {
         const to = PRODUCTION_PAGE_ROUTES[page.key];
+        const home = to.replace("$workspaceId", workspaceId);
+        return (
+          <PanelLink
+            key={page.key}
+            label={page.label}
+            icon={page.icon}
+            active={pathname === home || pathname.startsWith(`${home}/`)}
+            onSelect={() => void navigate({ to, params: { workspaceId } })}
+          />
+        );
+      })}
+    </PanelSection>
+  );
+}
+
+function SchedulingSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = useSchedulingSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/scheduling`,
+    sections,
+    {},
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/scheduling",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
+  );
+}
+
+function SalesSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = useSalesSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/sales`,
+    sections,
+    {
+      orders: "orders",
+      quotes: "quotes",
+      invoices: "invoices",
+      customers: "customers",
+      "price-lists": "prices",
+    },
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/sales",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
+  );
+}
+
+function ServiceSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const { sections, pages, isLoading } = useServiceSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/service`,
+    sections,
+    {
+      jobs: "jobs",
+      units: "units",
+      returns: "returns",
+      customers: "customers",
+      invoices: "invoices",
+    },
+  );
+  if (isLoading || (sections.length === 0 && pages.length === 0)) return null;
+  return (
+    <PanelSection>
+      {sections.map((section) => (
+        <PanelLink
+          key={section.key}
+          label={section.label}
+          icon={section.icon}
+          active={section.key === active}
+          onSelect={() =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/service",
+              params: { workspaceId },
+              search: { tab: section.key },
+            })
+          }
+        />
+      ))}
+      {pages.map((page) => {
+        const to = SERVICE_PAGE_ROUTES[page.key];
+        const home = to.replace("$workspaceId", workspaceId);
+        return (
+          <PanelLink
+            key={page.key}
+            label={page.label}
+            icon={page.icon}
+            active={pathname === home || pathname.startsWith(`${home}/`)}
+            onSelect={() => void navigate({ to, params: { workspaceId } })}
+          />
+        );
+      })}
+    </PanelSection>
+  );
+}
+
+function PeopleSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const { sections, pages, isLoading } = usePeopleSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/people`,
+    sections,
+    { person: "people", skills: "skills" },
+  );
+  if (isLoading || (sections.length === 0 && pages.length === 0)) return null;
+  return (
+    <PanelSection>
+      {sections.map((section) => (
+        <PanelLink
+          key={section.key}
+          label={section.label}
+          icon={section.icon}
+          active={section.key === active}
+          onSelect={() =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/people",
+              params: { workspaceId },
+              search: { tab: section.key },
+            })
+          }
+        />
+      ))}
+      {pages.map((page) => {
+        const to = PEOPLE_PAGE_ROUTES[page.key];
         const home = to.replace("$workspaceId", workspaceId);
         return (
           <PanelLink

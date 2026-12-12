@@ -21,6 +21,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { formatWhen } from "@/lib/maintenance/datetime";
 import { scoreboardOrder } from "@/lib/maintenance/scoreboard-order";
+import { MachineStateBadge } from "./machine-state";
 import { EmptyState, HeaderAction, LoadError } from "./maintenance-common";
 
 type Item = ScoreboardData["items"][number];
@@ -268,6 +269,15 @@ function ScoreTile({ item }: { item: Item }) {
           {t("maintenance:scoreboard.downSince", {
             time: formatWhen(item.downSince, i18n.language),
           })}
+        </p>
+      )}
+      {item.machine && (
+        <p className="-mt-1 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
+          <MachineStateBadge state={item.machine.state} />
+          {item.machine.since &&
+            t("maintenance:machines.since", {
+              time: formatWhen(item.machine.since, i18n.language),
+            })}
         </p>
       )}
       <dl className="grid grid-cols-4 gap-2">

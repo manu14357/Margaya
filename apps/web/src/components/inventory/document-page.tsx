@@ -611,6 +611,71 @@ function TaskLink({
   );
 }
 
+/** The order, return or job a document belongs to, linked to its page. */
+function SourceLink({
+  workspaceId,
+  source,
+}: {
+  workspaceId: string;
+  source: NonNullable<StockDocument["source"]>;
+}) {
+  const { t } = useTranslation();
+  const className = "underline-offset-2 hover:underline";
+  const label = (fallback: string) => source.number ?? fallback;
+  switch (source.type) {
+    case "work_order":
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/production/orders/$orderId"
+          params={{ workspaceId, orderId: source.id }}
+          className={className}
+        >
+          {label(t("inventory:documents.sourceWorkOrder"))}
+        </Link>
+      );
+    case "sales_order":
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/sales/orders/$orderId"
+          params={{ workspaceId, orderId: source.id }}
+          className={className}
+        >
+          {label(t("inventory:documents.sourceSalesOrder"))}
+        </Link>
+      );
+    case "service_return":
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/service/returns/$returnId"
+          params={{ workspaceId, returnId: source.id }}
+          className={className}
+        >
+          {label(t("inventory:documents.sourceReturn"))}
+        </Link>
+      );
+    case "service_job":
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/service/jobs/$jobId"
+          params={{ workspaceId, jobId: source.id }}
+          className={className}
+        >
+          {label(t("inventory:documents.sourceServiceJob"))}
+        </Link>
+      );
+    default:
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+          params={{ workspaceId, orderId: source.id }}
+          className={className}
+        >
+          {label(t("inventory:documents.sourceOrder"))}
+        </Link>
+      );
+  }
+}
+
 function DocumentProperties({
   workspaceId,
   document,
@@ -646,20 +711,7 @@ function DocumentProperties({
       {row(
         t("inventory:documents.source"),
         document.source && (
-          <Link
-            to={
-              document.source.type === "work_order"
-                ? "/dashboard/workspace/$workspaceId/production/orders/$orderId"
-                : "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
-            }
-            params={{ workspaceId, orderId: document.source.id }}
-            className="underline-offset-2 hover:underline"
-          >
-            {document.source.number ??
-              (document.source.type === "work_order"
-                ? t("inventory:documents.sourceWorkOrder")
-                : t("inventory:documents.sourceOrder"))}
-          </Link>
+          <SourceLink workspaceId={workspaceId} source={document.source} />
         ),
       )}
       {row(

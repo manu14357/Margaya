@@ -27,6 +27,27 @@ export const TRIGGER_TYPES = [
   "work_order_released",
   "work_order_completed",
   "work_order_cancelled",
+  "work_order_late",
+  "work_order_back_on_time",
+  "sales_quote_sent",
+  "sales_quote_accepted",
+  "sales_quote_lost",
+  "sales_quote_expired",
+  "sales_order_confirmed",
+  "sales_order_shipped",
+  "sales_order_cancelled",
+  "sales_order_late",
+  "service_job_created",
+  "service_job_completed",
+  "service_estimate_approved",
+  "service_estimate_declined",
+  "service_return_authorized",
+  "service_return_received",
+  "service_return_closed",
+  "skill_expiring",
+  "time_week_submitted",
+  "time_week_approved",
+  "time_week_returned",
 ] as const satisfies readonly TriggerType[];
 
 export const ACTION_TYPES = [
@@ -58,6 +79,27 @@ export const TRIGGER_LABEL_KEYS = {
   work_order_released: "production:orders.rules.released",
   work_order_completed: "production:orders.rules.completed",
   work_order_cancelled: "production:orders.rules.cancelled",
+  work_order_late: "scheduling:settings.rules.late",
+  work_order_back_on_time: "scheduling:settings.rules.backOnTime",
+  sales_quote_sent: "sales:quotes.rules.sent",
+  sales_quote_accepted: "sales:quotes.rules.accepted",
+  sales_quote_lost: "sales:quotes.rules.lost",
+  sales_quote_expired: "sales:quotes.rules.expired",
+  sales_order_confirmed: "sales:orders.rules.confirmed",
+  sales_order_shipped: "sales:orders.rules.shipped",
+  sales_order_cancelled: "sales:orders.rules.cancelled",
+  sales_order_late: "sales:orders.rules.late",
+  service_job_created: "service:jobs.rules.created",
+  service_job_completed: "service:jobs.rules.completed",
+  service_estimate_approved: "service:jobs.rules.estimateApproved",
+  service_estimate_declined: "service:jobs.rules.estimateDeclined",
+  service_return_authorized: "service:returns.rules.authorized",
+  service_return_received: "service:returns.rules.received",
+  service_return_closed: "service:returns.rules.closed",
+  skill_expiring: "people:skills.rules.expiring",
+  time_week_submitted: "people:weeks.rules.submitted",
+  time_week_approved: "people:weeks.rules.approved",
+  time_week_returned: "people:weeks.rules.returned",
 } as const satisfies Record<TriggerType, string>;
 
 export const ACTION_LABEL_KEYS = {
@@ -82,6 +124,21 @@ export const TASKLESS_TRIGGERS = new Set<TriggerType>([
   "lot_held",
   "lot_rejected",
   "lot_recall_opened",
+  "sales_quote_sent",
+  "sales_quote_accepted",
+  "sales_quote_lost",
+  "sales_quote_expired",
+  "sales_order_confirmed",
+  "sales_order_shipped",
+  "sales_order_cancelled",
+  "sales_order_late",
+  "service_return_authorized",
+  "service_return_received",
+  "service_return_closed",
+  "skill_expiring",
+  "time_week_submitted",
+  "time_week_approved",
+  "time_week_returned",
 ]);
 
 /** Triggers that can be limited to projects. */
@@ -92,7 +149,13 @@ export function takesProjects(type: TriggerType): boolean {
     type === "inspection_failed" ||
     type === "work_order_released" ||
     type === "work_order_completed" ||
-    type === "work_order_cancelled"
+    type === "work_order_cancelled" ||
+    type === "work_order_late" ||
+    type === "work_order_back_on_time" ||
+    type === "service_job_created" ||
+    type === "service_job_completed" ||
+    type === "service_estimate_approved" ||
+    type === "service_estimate_declined"
   );
 }
 
@@ -122,6 +185,12 @@ export function triggerOf(
     case "work_order_released":
     case "work_order_completed":
     case "work_order_cancelled":
+    case "work_order_late":
+    case "work_order_back_on_time":
+    case "service_job_created":
+    case "service_job_completed":
+    case "service_estimate_approved":
+    case "service_estimate_declined":
       return projectIds?.length ? { type, projectIds } : { type };
     case "inspection_failed":
       return projectIds?.length ? { type, projectIds } : { type };

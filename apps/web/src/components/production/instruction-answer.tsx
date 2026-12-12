@@ -90,7 +90,13 @@ export function InstructionAnswer({
   const note = draft.note.trim() || null;
   const limits = checkKind === "number" ? limitsOf(step) : null;
   const unsaved = pendingAnswer(step, draft);
-  const photo = record?.photo ? resolveFileUrl(record.photo.url) : null;
+  // A photo taken without a connection is shown from this device.
+  const taken = record?.photo?.url.startsWith("blob:")
+    ? record.photo.url
+    : null;
+  const photo = record?.photo
+    ? (taken ?? resolveFileUrl(record.photo.url))
+    : null;
 
   return (
     <section className="flex min-w-0 flex-col gap-3">
@@ -225,6 +231,11 @@ export function InstructionAnswer({
           })}
           className="max-h-60 w-full rounded-md border border-border bg-muted/40 object-contain"
         />
+      )}
+      {checkKind === "photo" && record?.photo && !photo && (
+        <p className="text-base text-muted-foreground">
+          {t("production:instructions.player.photoWaiting")}
+        </p>
       )}
       {enabled && checkKind === "photo" && (
         <>

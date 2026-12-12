@@ -135,9 +135,12 @@ export function classifyFailure(error: unknown): Failure {
 }
 
 /** The things a change touches: changes to the same one replay in order. */
-export function chainKeys(item: OutboxItem): string[] {
+export function chainKeys(
+  item: Pick<OutboxItem, "kind" | "taskId" | "payload"> & { id?: string },
+): string[] {
   const keys: string[] = [];
-  if (item.kind === "task.create") keys.push(`task:${localRef(item.id)}`);
+  if (item.kind === "task.create" && item.id)
+    keys.push(`task:${localRef(item.id)}`);
   else if (item.kind !== "attachment.upload" && item.taskId) {
     keys.push(`task:${item.taskId}`);
   }
@@ -277,6 +280,8 @@ export function createOutbox({
     for (const earlier of ordered) {
       if (byOrder(earlier, item) >= 0) break;
       if (earlier.state === "synced") continue;
+      // Why work stopped says nothing about what comes after it.
+      if (earlier.kind === "floor.stop_reason") continue;
       if (chainKeys(earlier).some((key) => keys.has(key))) return earlier;
       // A comment on a task created offline also waits for the create.
       if (keys.has(`task:${localRef(earlier.id)}`)) return earlier;
@@ -380,7 +385,10 @@ export function createOutbox({
       };
       await save(current);
       // The photo is on the server now.
-      if (current.kind === "attachment.upload") {
+      if (
+        current.kind === "attachment.upload" ||
+        current.kind === "instruction.photo"
+      ) {
         void store.removeBlob(current.id).catch(() => undefined);
       }
       onSynced?.(current, data);
@@ -512,6 +520,15 @@ export function createOutbox({
     },
     process,
     blockedBy,
+    /** An earlier change to the same thing is on its way to the server. */
+    isSending(change: NewOutboxItem): boolean {
+      const keys = chainKeys({ ...change, taskId: change.taskId ?? null });
+      return items.some(
+        (item) =>
+          (item.state === "waiting" || item.state === "syncing") &&
+          chainKeys(item).some((key) => keys.includes(key)),
+      );
+    },
     dependentsOf,
     /** A synced change's server id, or null. */
     serverIdOf(id: string): string | null {

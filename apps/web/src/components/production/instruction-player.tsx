@@ -19,12 +19,17 @@ import type {
   InstructionRun,
   StepAnswerInput,
 } from "@/fetchers/production/instructions";
-import { useUploadRecordFile } from "@/hooks/mutations/record-file/use-record-service-mutations";
 import { useRunMutations } from "@/hooks/queries/production/use-instructions";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
+import {
+  getOfflineTasksState,
+  isCapturingOffline,
+  OfflineStorageFullError,
+} from "@/lib/offline-tasks/runtime";
 import { readPreflight } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
+import { WaitingChanges } from "./floor-ui";
 import {
   draftOf,
   InstructionAnswer,
@@ -49,6 +54,12 @@ function reason(caught: unknown, fallback: string) {
     : fallback;
 }
 
+/** Something of this run still has to be sent. */
+const isWaiting = (runId: string) =>
+  getOfflineTasksState().items.some(
+    (item) => item.payload.runId === runId && item.state !== "synced",
+  );
+
 /** The first step nobody answered, or the review after the last. */
 function startPlace(run: InstructionRun) {
   if (!run.canRun) return 0;
@@ -72,12 +83,7 @@ export function InstructionPlayer({
 }) {
   const { t } = useTranslation();
   const { steps } = run;
-  const mutate = useRunMutations(workspaceId, run.id);
-  const upload = useUploadRecordFile({
-    workspaceId,
-    recordType: "work_instruction_run",
-    recordId: run.id,
-  });
+  const mutate = useRunMutations(workspaceId, run);
   const [place, setPlace] = useState(() => startPlace(run));
   const step = steps[place];
   const [draft, setDraft] = useState(() =>
@@ -88,7 +94,14 @@ export function InstructionPlayer({
   const [discarding, setDiscarding] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const busy = mutate.answer.isPending || upload.isPending;
+  const busy = mutate.answer.isPending || mutate.photo.isPending;
+
+  // What is saved shows in the fields; what is being typed is left alone.
+  const record = step?.record ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only another answer refills it
+  useEffect(() => {
+    if (step?.record) setDraft(draftOf(step));
+  }, [record?.recordedAt, step?.id]);
 
   // A new step starts at its top, and a screen reader reads its title.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only the place moves the view
@@ -109,12 +122,11 @@ export function InstructionPlayer({
     if (!step) return false;
     setProblem(null);
     try {
-      const saved = await mutate.answer.mutateAsync({
+      await mutate.answer.mutateAsync({
         stepId: step.id,
+        title: step.title,
         answer: input,
       });
-      const now = saved.steps.find(({ id }) => id === step.id);
-      if (now) setDraft(draftOf(now));
       return true;
     } catch (caught) {
       setProblem(
@@ -150,11 +162,13 @@ export function InstructionPlayer({
   const onPhoto = async (file: File) => {
     setProblem(null);
     try {
-      const stored = await upload.mutateAsync({ file });
-      await send({ fileId: stored.id, note: draft.note.trim() || null });
+      const fileId = await mutate.photo.mutateAsync(file);
+      await send({ fileId, note: draft.note.trim() || null });
     } catch (caught) {
       setProblem(
-        reason(caught, t("production:instructions.player.photoFailed")),
+        caught instanceof OfflineStorageFullError
+          ? t("offline:queued.storageFull")
+          : reason(caught, t("production:instructions.player.photoFailed")),
       );
     }
   };
@@ -163,7 +177,11 @@ export function InstructionPlayer({
     setProblem(null);
     try {
       await mutate.finish.mutateAsync(overrideReason);
-      toast.success(t("production:instructions.player.finished"));
+      toast.success(
+        isWaiting(run.id)
+          ? t("production:instructions.player.finishedLater")
+          : t("production:instructions.player.finished"),
+      );
       onClose();
     } catch (caught) {
       setProblem(
@@ -182,7 +200,14 @@ export function InstructionPlayer({
       },
       onError: (caught) => {
         setDiscarding(false);
-        setProblem(reason(caught, t("production:instructions.actions.failed")));
+        setProblem(
+          reason(
+            caught,
+            isCapturingOffline()
+              ? t("production:instructions.player.needsConnection")
+              : t("production:instructions.actions.failed"),
+          ),
+        );
       },
     });
 
@@ -294,6 +319,9 @@ export function InstructionPlayer({
           </div>
 
           <footer className="shrink-0 border-border border-t bg-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+            <div className="mx-auto mb-3 max-w-3xl empty:hidden">
+              <WaitingChanges runId={run.id} />
+            </div>
             {problem && (
               <p
                 role="alert"

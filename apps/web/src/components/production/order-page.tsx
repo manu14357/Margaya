@@ -68,10 +68,12 @@ import { OrderOutputSection } from "./order-output-section";
 import { OrderPartsSection } from "./order-parts";
 import { OrderProperties } from "./order-properties";
 import { OrderRecordSection } from "./order-record-section";
+import { OrderStopsSection } from "./order-stops-section";
 import {
   can,
   itemLabel,
   OrderDue,
+  OrderFinish,
   PriorityMark,
   useOrderError,
   useOrderProblem,
@@ -240,7 +242,7 @@ function OrderView({
       label: t("production:orders.actions.pause"),
       icon: Pause,
       disabled: move.pending,
-      onSelect: () => move.run("pause"),
+      onSelect: () => setStep("pause"),
     },
     can(order, "resume") &&
       can(order, "complete") && {
@@ -353,6 +355,7 @@ function OrderView({
               })}
             </span>
             {!done && <OrderDue dueDate={order.dueDate} late={order.late} />}
+            <OrderFinish order={order} />
             {!done && <PriorityMark priority={order.priority} />}
             {!draft && (
               <QuantityProgress
@@ -420,6 +423,7 @@ function OrderView({
           <div className="flex min-w-0 flex-col gap-8">
             <OrderOperationsSection workspaceId={workspaceId} order={order} />
             <OrderPartsSection workspaceId={workspaceId} order={order} />
+            <OrderStopsSection workspaceId={workspaceId} orderId={order.id} />
             {order.notes && (
               <RecordSection
                 id="order-notes-heading"

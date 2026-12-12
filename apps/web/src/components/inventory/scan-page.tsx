@@ -70,7 +70,8 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
   const [visit, setVisit] = useState(0);
 
   const allowed: Record<Job, boolean> = {
-    lookup: canReadStock() || canCountStock(),
+    // Without stock:read a lookup names places and no quantities.
+    lookup: canReadStock() || canCountStock() || canMoveStock(),
     move: canMoveStock(),
     count: canCountStock(),
   };
@@ -105,7 +106,7 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
       back={
         // A device, and a person who only moves stock, have only this page of
         // the module.
-        onDevice || !allowed.lookup ? undefined : (
+        onDevice || !(canReadStock() || canCountStock()) ? undefined : (
           <TopBarBack
             label={t("inventory:title")}
             link={

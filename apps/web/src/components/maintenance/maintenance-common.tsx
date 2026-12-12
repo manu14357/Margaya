@@ -158,7 +158,7 @@ export function ImpactBadge({
   if (impact === "none") return null;
   if (impact === "planned" || closed) {
     return (
-      <span className="text-muted-foreground text-xs">
+      <span className="whitespace-nowrap text-muted-foreground text-xs">
         {labels.impact[impact]}
       </span>
     );
@@ -423,7 +423,8 @@ function RowBody({
 }) {
   return (
     <>
-      <span className="flex min-w-0 items-baseline gap-2 sm:flex-1 sm:items-center">
+      {/* The title keeps a share of a narrow row; the meta wraps instead. */}
+      <span className="flex min-w-0 items-baseline gap-2 sm:min-w-[min(16rem,40%)] sm:flex-1 sm:items-center">
         {number !== undefined && (
           <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums sm:w-24">
             {number}
@@ -439,7 +440,7 @@ function RowBody({
         </span>
       </span>
       {meta && (
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:shrink-0 sm:flex-nowrap sm:justify-end">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap sm:justify-end">
           {meta}
         </span>
       )}
@@ -516,7 +517,12 @@ export function ListRows({
   );
 }
 
-/** Muted metadata separated by middle dots; empty parts drop out. */
+/**
+ * Muted metadata separated by middle dots; empty parts drop out. Each dot
+ * leads its part and hangs in the gap before it, so the dot of a part that
+ * wraps to the start of a line falls outside the left edge and is clipped:
+ * no line ends with a dot, and no left-aligned line starts with one.
+ */
 export function MetaLine({
   parts,
   className,
@@ -532,15 +538,25 @@ export function MetaLine({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground text-xs",
+        "inline-flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 overflow-x-clip text-muted-foreground text-xs",
         className,
       )}
     >
       {shown.map((part, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed, ordered set per row
-        <span key={index} className="inline-flex min-w-0 items-center gap-1.5">
-          {part}
-          {index < shown.length - 1 && <span aria-hidden>·</span>}
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed, ordered set per row
+          key={index}
+          // A part that renders nothing goes, and its dot with it.
+          className="inline-flex min-w-0 items-center [&:has(>[data-part]:empty)]:hidden"
+        >
+          {index > 0 && (
+            <span aria-hidden className="-ms-4 w-4 shrink-0 text-center">
+              ·
+            </span>
+          )}
+          <span data-part className="contents">
+            {part}
+          </span>
         </span>
       ))}
     </span>

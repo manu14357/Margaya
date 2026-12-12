@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  CalendarClock,
   CircleAlert,
   Factory,
   HardHat,
@@ -19,12 +20,15 @@ import {
   type Notice,
   NoticeBar,
 } from "@/components/inventory/scan-floor";
+import { MachineStateBadge } from "@/components/maintenance/machine-state";
 import {
   EmptyState,
   LoadError,
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { ClockLink } from "@/components/people/clock-link";
+import { FloorSchedule } from "@/components/scheduling/floor-schedule";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,7 +44,9 @@ import {
   useFloorWorkCenters,
   useMyWork,
 } from "@/hooks/queries/production/use-floor";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { isOpen, readStation, rememberStation } from "@/lib/production-floor";
@@ -48,7 +54,7 @@ import { useSharedDeviceMode } from "@/lib/shared-device";
 import { formatLoggedTime } from "@/lib/time-entry/format";
 import { BIG_BUTTON, FloorCards } from "./floor-ui";
 
-const VIEWS = ["mine", "station"] as const;
+const VIEWS = ["mine", "station", "schedule"] as const;
 type View = (typeof VIEWS)[number];
 
 type FloorPageProps = { workspaceId: string; search: ModuleSearch };
@@ -69,11 +75,15 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const onDevice = useSharedDeviceMode();
-  const { canReadWorkOrders, isCheckingPermissions } = useWorkspacePermission();
+  const { canReadSchedule, canReadWorkOrders, isCheckingPermissions } =
+    useWorkspacePermission();
+  const scheduled =
+    useWorkspaceApps(workspaceId).isEnabled("scheduling") && canReadSchedule();
+  const views = VIEWS.filter((known) => known !== "schedule" || scheduled);
   const [station, setStation] = useState(() => readStation(workspaceId));
   // A device that knows its station opens there; a person opens at theirs.
   const view =
-    VIEWS.find((known) => known === search.view) ??
+    views.find((known) => known === search.view) ??
     (onDevice && station ? "station" : "mine");
   const open = (next: View) =>
     void navigate({
@@ -89,8 +99,9 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
   const labels: Record<View, string> = {
     mine: t("production:floor.views.mine"),
     station: t("production:floor.views.station"),
+    schedule: t("scheduling:floor.view"),
   };
-  const icons = { mine: HardHat, station: Factory };
+  const icons = { mine: HardHat, station: Factory, schedule: CalendarClock };
 
   return (
     <WorkspaceLayout
@@ -123,9 +134,9 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-4 pb-10">
           <nav
             aria-label={t("production:floor.views.label")}
-            className="grid grid-cols-2 gap-2"
+            className="grid auto-cols-fr grid-flow-col gap-2"
           >
-            {VIEWS.map((option) => {
+            {views.map((option) => {
               const Icon = icons[option];
               const current = option === view;
               return (
@@ -133,21 +144,27 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
                   key={option}
                   variant={current ? "default" : "outline"}
                   aria-current={current ? "page" : undefined}
-                  className={BIG_BUTTON}
+                  className={cn(BIG_BUTTON, scheduled && "max-sm:px-2")}
                   onClick={() => open(option)}
                 >
-                  <Icon aria-hidden className="size-5" />
+                  <Icon
+                    aria-hidden
+                    className={cn("size-5", scheduled && "max-sm:hidden")}
+                  />
                   <span className="truncate">{labels[option]}</span>
                 </Button>
               );
             })}
           </nav>
+          <ClockLink workspaceId={workspaceId} />
           <FloorScan workspaceId={workspaceId} />
           {view === "mine" ? (
             <MyWork
               workspaceId={workspaceId}
               onStation={() => open("station")}
             />
+          ) : view === "schedule" ? (
+            <FloorSchedule workspaceId={workspaceId} />
           ) : (
             <Station
               workspaceId={workspaceId}
@@ -446,6 +463,12 @@ function Station({
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="break-words font-semibold text-xl">{center.name}</h2>
           <StationState center={center} />
+          {center.machine && (
+            <MachineStateBadge
+              state={center.machine.state}
+              className="text-sm sm:text-sm"
+            />
+          )}
         </div>
         <Button
           variant="outline"

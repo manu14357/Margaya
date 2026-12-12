@@ -11,6 +11,11 @@ export function invalidateTimeEntries(
     queryClient.invalidateQueries({ queryKey: ["time-entries", taskId] });
   }
   queryClient.invalidateQueries({ queryKey: [RUNNING_TIME_ENTRY_KEY] });
+  // The week grids of every workspace on the screen.
+  queryClient.invalidateQueries({
+    queryKey: ["people"],
+    predicate: (query) => query.queryKey[2] === "weeks",
+  });
   queryClient.invalidateQueries({
     queryKey: analyticsKeys.all,
     predicate: (query) => query.queryKey[3] === "time",

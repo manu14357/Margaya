@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   Megaphone,
   MonitorPlay,
+  RadioTower,
   Settings,
   TriangleAlert,
   Workflow,
@@ -18,6 +19,7 @@ export const MAINTENANCE_TABS = [
   "orders",
   "plans",
   "workCenters",
+  "machines",
   "processes",
   "failureModes",
   "kpis",
@@ -33,6 +35,7 @@ const TAB_ICONS: Record<MaintenanceTab, LucideIcon> = {
   orders: ClipboardList,
   plans: CalendarClock,
   workCenters: Factory,
+  machines: RadioTower,
   processes: Workflow,
   failureModes: TriangleAlert,
   kpis: ChartColumn,
@@ -67,16 +70,17 @@ export function useMaintenanceSections() {
     orders: t("maintenance:tabs.orders"),
     plans: t("maintenance:tabs.plans"),
     workCenters: t("maintenance:tabs.workCenters"),
+    machines: t("maintenance:tabs.machines"),
     processes: t("maintenance:tabs.processes"),
     failureModes: t("maintenance:tabs.failureModes"),
     kpis: t("maintenance:tabs.kpis"),
     settings: t("maintenance:tabs.settings"),
   };
-  // Work-center lists need work_center:read; settings are for managers. On a
+  // Work-center lists and machines need work_center:read; settings are for managers. On a
   // shared device only the orders are floor work (lib/shared-device.ts).
   const allowed = (item: MaintenanceTab) => {
     if (onDevice) return item === "orders" && canReadMaintenance();
-    if (item === "workCenters" || item === "processes")
+    if (item === "workCenters" || item === "machines" || item === "processes")
       return canReadWorkCenters();
     if (item === "settings") return canDeleteMaintenance();
     return canReadMaintenance();

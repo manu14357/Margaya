@@ -22,6 +22,8 @@ const DOCUMENT_LABELS: Record<string, string> = {
   instruction: "production:instructions.download.instruction",
   draft: "production:instructions.download.draft",
   traveler: "production:orders.traveler.print",
+  request: "purchasing:quotes.actions.pdf",
+  "return-slip": "service:returns.actions.slip",
 };
 
 type Props = {

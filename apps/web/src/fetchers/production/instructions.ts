@@ -227,11 +227,17 @@ export const answerStep = async (
     }),
   );
 
-export const finishRun = async (param: RunRef, overrideReason: string | null) =>
+export const finishRun = async (
+  param: RunRef,
+  input: { overrideReason: string | null; occurredAt?: string },
+) =>
   json<InstructionRun>(
     await run().finish.$post({
       param,
-      json: overrideReason ? { overrideReason } : {},
+      json: {
+        ...(input.overrideReason && { overrideReason: input.overrideReason }),
+        ...(input.occurredAt && { occurredAt: input.occurredAt }),
+      },
     }),
   );
 

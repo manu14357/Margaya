@@ -51,6 +51,10 @@
   --area-purchasing: #be123c;
   --area-lots: #0e7490;
   --area-production: #a16207;
+  --area-scheduling: #9a3412;
+  --area-sales: #a21caf;
+  --area-service: #1d4ed8;
+  --area-people: #3f6212;
 
   /* Avatars: eight hues, chosen by a stable hash of the user id */
   --avatar-1: #059669;
@@ -112,6 +116,10 @@
   --area-purchasing: #fb7185;
   --area-lots: #22d3ee;
   --area-production: #facc15;
+  --area-scheduling: #fdba74;
+  --area-sales: #e879f9;
+  --area-service: #93c5fd;
+  --area-people: #bef264;
 
   --avatar-1: #34d399;
   --avatar-2: #60a5fa;

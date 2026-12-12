@@ -17,6 +17,7 @@ import {
   type FloorScan,
   scanFloorCode,
 } from "@/fetchers/inventory/counts";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import { inventoryErrorText } from "./count-errors";
@@ -319,9 +320,12 @@ export function HiddenNote({
   quantities: readonly (string | null)[];
 }) {
   const { t } = useTranslation();
+  const { canReadStock } = useWorkspacePermission();
   return quantities.some((quantity) => quantity === null) ? (
     <p className="text-muted-foreground text-sm">
-      {t("inventory:scan.hiddenNote")}
+      {canReadStock()
+        ? t("inventory:scan.hiddenNote")
+        : t("inventory:scan.hiddenForYou")}
     </p>
   ) : null;
 }

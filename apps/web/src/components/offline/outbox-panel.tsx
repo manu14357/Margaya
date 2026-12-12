@@ -61,10 +61,14 @@ const KIND_ICON: Record<OutboxKind, ReactNode> = {
   "inspection.complete": <ClipboardCheck aria-hidden className="size-4" />,
   "floor.start": <Timer aria-hidden className="size-4" />,
   "floor.pause": <Timer aria-hidden className="size-4" />,
+  "floor.stop_reason": <MessageSquare aria-hidden className="size-4" />,
   "floor.report": <Package aria-hidden className="size-4" />,
   "floor.finish": <CheckCheck aria-hidden className="size-4" />,
   "floor.step": <ClipboardCheck aria-hidden className="size-4" />,
   "floor.end_shift": <Timer aria-hidden className="size-4" />,
+  "instruction.photo": <Camera aria-hidden className="size-4" />,
+  "instruction.answer": <ClipboardCheck aria-hidden className="size-4" />,
+  "instruction.finish": <CheckCheck aria-hidden className="size-4" />,
 };
 
 export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
@@ -88,6 +92,8 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.floorStart")}</>;
     case "floor.pause":
       return <>{t("offline:outbox.kinds.floorPause")}</>;
+    case "floor.stop_reason":
+      return <>{t("offline:outbox.kinds.floorStopReason")}</>;
     case "floor.report":
       return <>{t("offline:outbox.kinds.floorReport")}</>;
     case "floor.finish":
@@ -96,6 +102,12 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.floorStep")}</>;
     case "floor.end_shift":
       return <>{t("offline:outbox.kinds.floorEndShift")}</>;
+    case "instruction.photo":
+      return <>{t("offline:outbox.kinds.instructionPhoto")}</>;
+    case "instruction.answer":
+      return <>{t("offline:outbox.kinds.instructionAnswer")}</>;
+    case "instruction.finish":
+      return <>{t("offline:outbox.kinds.instructionFinish")}</>;
   }
 }
 

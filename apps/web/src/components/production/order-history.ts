@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useSkillPassHistory } from "@/components/people/people-history";
 import type { WorkOrderStatus } from "@/fetchers/production/work-orders";
 import { useCostHistory } from "./cost-history";
 import { usePriorityLabels } from "./order-ui";
@@ -13,6 +14,7 @@ export function useWorkOrderHistory() {
   const statuses = useWorkOrderStatusLabels();
   const priorities = usePriorityLabels();
   const describeCost = useCostHistory();
+  const describePass = useSkillPassHistory();
 
   const fields: Record<string, string> = {
     quantity: t("production:orders.fields.quantity"),
@@ -32,7 +34,7 @@ export function useWorkOrderHistory() {
     action: string,
     changes: Record<string, unknown>,
   ): string | null => {
-    const cost = describeCost(action, changes);
+    const cost = describeCost(action, changes) ?? describePass(action, changes);
     if (cost) return cost;
     const operation = text(changes.operation);
     const document = text(changes.document);

@@ -1780,7 +1780,18 @@
 				"rfq": "Requests for quote",
 				"work_order": "Work orders",
 				"work_instruction": "Work instructions",
-				"lot": "Lots"
+				"lot": "Lots",
+				"customer": "Customers",
+				"sales_quote": "Sales quotes",
+				"sales_order": "Sales orders",
+				"sales_invoice": "Invoices",
+				"service_job": "Service jobs",
+				"service_unit": "Customer units",
+				"service_return": "Returns",
+				"people": "People",
+				"skill": "Skills",
+				"attendance": "Attendance",
+				"schedule": "Schedule"
 			},
 			"permissions": {
 				"project": {
@@ -7118,7 +7129,9 @@
 			"editError": "Couldn't update the time entry",
 			"machine": "Machine",
 			"machineTime": "machine time",
-			"setup": "setup"
+			"setup": "setup",
+			"correction": "Correction",
+			"locked": "Its week is handed in or approved"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} selected",
@@ -15862,7 +15875,8 @@
 				"on_track": "On track",
 				"at_risk": "At risk",
 				"off_track": "Off track"
-			}
+			},
+			"lateOrdersHeading": "Work orders that will be late"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} updates on {{title}}",
@@ -25389,6 +25403,15 @@
 				"nothingNext": "Nothing is waiting.",
 				"since": "since {{time}}",
 				"waits": "waits for earlier work"
+			},
+			"schedule": {
+				"title": "Production schedule",
+				"unplanned": "not planned",
+				"late": "Late",
+				"empty": "No work is planned for this project.",
+				"noPlan": "There is no plan yet.",
+				"moreCenters_one": "And one more work center",
+				"moreCenters_other": "And {{count}} more work centers"
 			}
 		},
 		"editor": {
@@ -25447,7 +25470,8 @@
 			"cancel": "Cancel",
 			"save": "Save",
 			"create": "Create wallboard",
-			"workCenter": "Work center: {{name}}"
+			"workCenter": "Work center: {{name}}",
+			"schedule": "Production schedule"
 		},
 		"toast": {
 			"saved": "Wallboard saved",
@@ -25602,7 +25626,6 @@
 			"ready": "Ready: {{created}} to add, {{updated}} to update.",
 			"problems_one": "{{count}} problem to fix:",
 			"problems_other": "{{count}} problems to fix:",
-			"row": "Row {{row}}:",
 			"apply": "Import",
 			"check": "Check file",
 			"done": "Imported: {{created}} added, {{updated}} updated.",
@@ -25741,7 +25764,11 @@
 				"floorReport": "Pieces reported",
 				"floorFinish": "Operation finished",
 				"floorStep": "Step answered",
-				"floorEndShift": "Shift ended"
+				"floorEndShift": "Shift ended",
+				"floorStopReason": "Reason for a stop",
+				"instructionPhoto": "Photo for a work instruction",
+				"instructionAnswer": "Work instruction answer",
+				"instructionFinish": "Work instruction finished"
 			},
 			"sendAnyway": "Send anyway"
 		},
@@ -25914,19 +25941,39 @@
 		},
 		"sales": {
 			"name": "Sales",
-			"description": "Quotes and sales orders for your customers."
+			"description": "Quotes and sales orders for your customers.",
+			"preview": {
+				"quotes": "Quote several quantities at once and let customers accept online.",
+				"orders": "Turn a quote into an order, make what is missing and ship in parts.",
+				"pages": "Give each customer a private page with their orders, shipments and files."
+			}
 		},
 		"service": {
 			"name": "Service",
-			"description": "Handle service requests for equipment at customer sites."
+			"description": "Handle service requests for equipment at customer sites.",
+			"preview": {
+				"jobs": "Open a repair job, record parts and hours, and print the service report.",
+				"dispatch": "Plan who goes where on a simple day and week board.",
+				"units": "Know which unit each customer has and whether it is still in warranty."
+			}
 		},
 		"scheduling": {
 			"name": "Scheduling",
-			"description": "Plan production against capacity, with a timeline per work center."
+			"description": "Plan production against capacity, with a timeline per work center.",
+			"preview": {
+				"timeline": "See every order on a timeline and when it will really be finished.",
+				"capacity": "Compare the work planned with the hours each work center has.",
+				"why": "See in one line why an order is late: material, people, capacity or an earlier order."
+			}
 		},
 		"people": {
 			"name": "People",
-			"description": "Skills, training and certificates for the people doing the work."
+			"description": "Skills, shifts, attendance and weekly time sign-off for your team.",
+			"preview": {
+				"skills": "Keep certificates up to date and stop unqualified starts on the floor.",
+				"shifts": "Plan shifts and absences, so the schedule knows who is there.",
+				"weeks": "Submit and approve a week of hours in one step."
+			}
 		},
 		"gate": {
 			"loading": "Loading the app…",
@@ -26247,7 +26294,13 @@
 				"work_instruction": "Work instructions",
 				"lot_batch": "Batches",
 				"lot_serial": "Serial numbers",
-				"lot_recall": "Recalls"
+				"lot_recall": "Recalls",
+				"customer": "Customers",
+				"sales_quote": "Quotes",
+				"sales_order": "Sales orders",
+				"sales_invoice": "Invoices",
+				"service_job": "Service jobs",
+				"service_return": "Returns"
 			}
 		},
 		"page": {
@@ -26629,7 +26682,8 @@
 			"failureModes": "Failure modes",
 			"kpis": "KPIs",
 			"settings": "Settings",
-			"label": "Maintenance sections"
+			"label": "Maintenance sections",
+			"machines": "Machines"
 		},
 		"actions": {
 			"raise": "Raise order",
@@ -26859,7 +26913,9 @@
 			"refRoutings_other": "{{count}} routings",
 			"deleteDescription": "Only a work center that no order or plan uses can be deleted. One in use stays; deactivate it instead.",
 			"refWorkOrders_one": "{{count}} work order",
-			"refWorkOrders_other": "{{count}} work orders"
+			"refWorkOrders_other": "{{count}} work orders",
+			"refMachines_one": "{{count}} machine",
+			"refMachines_other": "{{count}} machines"
 		},
 		"import": {
 			"title": "Import work centers",
@@ -26870,7 +26926,6 @@
 			"run": "Import",
 			"preview": "Ready: {{created}} new, {{updated}} updated.",
 			"problems": "Fix these rows and check again:",
-			"row": "Row {{row}}: {{message}}",
 			"done": "Imported: {{created}} new, {{updated}} updated",
 			"error": "Couldn't read the file. Try again.",
 			"columns": "Columns: {{columns}}. Separate several processes with |.",
@@ -27084,6 +27139,146 @@
 				"orderUpdated": "Changed a maintenance order",
 				"orderStatusChanged": "Changed the status of a maintenance order",
 				"orderDeleted": "Deleted a maintenance order"
+			}
+		},
+		"machines": {
+			"request": {
+				"title": "{{workCenter}}: the machine reports a fault",
+				"description": "{{machine}} has reported a fault since {{since}}.",
+				"descriptionNote": "{{machine}} has reported a fault since {{since}}: {{note}}"
+			},
+			"audit": {
+				"category": "Machines",
+				"sourceCreated": "Added a machine",
+				"sourceUpdated": "Changed a machine",
+				"keyReplaced": "Replaced a machine's key",
+				"sourceDeleted": "Deleted a machine",
+				"timeDecided": "Decided about running time"
+			},
+			"state": {
+				"running": "Running",
+				"idle": "Idle",
+				"down": "Fault",
+				"offline": "Offline"
+			},
+			"stateOf": "Machine: {{state}}",
+			"section": "Machine",
+			"since": "Since {{time}}",
+			"add": "Add machine",
+			"show": "Show",
+			"hint": "What each machine says it is doing.",
+			"emptyTitle": "No machines yet",
+			"emptyDescription": "Add a machine, and its controller or a sensor can tell Margaya when it runs, stands still or has a fault.",
+			"turnedOff": "Turned off",
+			"turnOff": "Turn off",
+			"turnOn": "Turn on",
+			"offTitle": "Turn off {{name}}?",
+			"offDescription": "Its key stops working until you turn the machine on again. Its history stays.",
+			"deleteDescription": "It has sent nothing yet. Its key stops working.",
+			"deleteError": "Couldn't delete the machine. Try again.",
+			"lastSignal": "Last signal {{time}}",
+			"noSignal": "No signal yet",
+			"problem": {
+				"clockAhead": "Its clock is ahead",
+				"tooOld": "Its signals are too old"
+			},
+			"form": {
+				"addTitle": "Add a machine",
+				"editTitle": "Machine settings",
+				"description": "The machine sends short messages that say what it is doing. Each work center has one machine that does.",
+				"pickWorkCenter": "Choose a work center.",
+				"chooseWorkCenter": "Choose a work center",
+				"noWorkCenter": "Every work center already has a machine.",
+				"name": "Name",
+				"namePlaceholder": "For example: Saw controller",
+				"offlineAfter": "Offline after (minutes)",
+				"offlineHint": "A machine that sends nothing for this long shows as offline.",
+				"attributeTime": "Add running time to the running operation",
+				"attributeHint": "Time that fits no operation waits for you under Time to review.",
+				"needsProduction": "Turn on the Production module first.",
+				"requests": "Raise a maintenance request for a fault",
+				"requestsHint": "One request for each fault that lasts too long.",
+				"needsProject": "Choose a project for requests in the Maintenance settings first.",
+				"requestAfter": "After (minutes)",
+				"saved": "Machine saved",
+				"saveError": "Couldn't save the machine. Try again."
+			},
+			"key": {
+				"title": "Connect the machine",
+				"description": "Copy this key into the program that sends the signals.",
+				"label": "Machine key",
+				"warning": "You can see this key only now. Anyone who has it can send signals for this machine.",
+				"copy": "Copy",
+				"copied": "Copied",
+				"copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+				"copyFirst": "Copy the key first",
+				"done": "Done",
+				"replace": "Replace key",
+				"replaceTitle": "Replace the key of {{name}}?",
+				"replaceDescription": "The old key stops working at once. The machine sends nothing until it has the new one.",
+				"replaceError": "Couldn't replace the key. Try again."
+			},
+			"guide": {
+				"title": "How to send signals",
+				"description": "Any device that can make a web request can send signals.",
+				"example": "Example",
+				"states": "States",
+				"running": "the machine is working.",
+				"idle": "it is on, but not working.",
+				"down": "it can't work. Say why in \"note\".",
+				"offline": "it was switched off.",
+				"rules": "Good to know",
+				"ruleId": "Give every signal its own id. A repeated id is ignored, so sending again is safe.",
+				"ruleAlive": "Send the state again every few minutes, even when nothing changed. Silence shows as offline.",
+				"ruleTime": "Sending later? Add \"at\" with the time, such as 2026-01-31T08:30:00Z. Without it, the signal counts as now.",
+				"ruleNote": "Add \"note\" with a short text, such as the fault code.",
+				"ruleBatch": "Send up to 100 signals at once as a list named \"signals\"."
+			},
+			"time": {
+				"title": "Time to review",
+				"titleCount_one": "Time to review ({{count}})",
+				"titleCount_other": "Time to review ({{count}})",
+				"filter": "Show",
+				"open": "To review",
+				"decided": "Decided",
+				"hint": "The machine ran, but no operation was running on it. Say what it was for.",
+				"cut": "Showing {{shown}} of {{total}}.",
+				"emptyTitle": "Nothing to review",
+				"emptyDecidedTitle": "Nothing decided yet",
+				"emptyDescription": "Running time that fits no operation shows here.",
+				"assign": "Choose operation",
+				"assignTitle": "What did the machine run for?",
+				"assignDone": "Time added to the operation",
+				"assigned": "Added to an operation",
+				"dismiss": "Dismiss",
+				"dismissTitle": "Dismiss this time?",
+				"dismissed": "Dismissed: {{reason}}",
+				"expired": "Nobody decided in time",
+				"reopen": "Take back",
+				"reason": "Reason",
+				"reasonPlaceholder": "For example: warm-up or a test run",
+				"search": "Search by order, item or operation",
+				"noMatch": "No operation matches.",
+				"noOperation": "No open operation at this work center. Search for another one.",
+				"workedThen": "Someone worked on it then",
+				"overlaps": "This operation already has machine time in these hours.",
+				"saveError": "Couldn't save. Try again."
+			},
+			"history": {
+				"period": "Period",
+				"days_one": "{{count}} day",
+				"days_other": "{{count}} days",
+				"running": "Running",
+				"downtime": "Time with a fault",
+				"stops": "Faults",
+				"longest": "Longest fault",
+				"perDay": "Each day",
+				"legend": "Each bar is one day, from midnight to midnight. The number is the running time.",
+				"faults": "Latest faults",
+				"noNote": "Fault without a note",
+				"stillDown": "Not over yet",
+				"noData": "No signals",
+				"waiting": "The machine hasn't sent a signal yet."
 			}
 		}
 	},
@@ -27792,6 +27987,22 @@
 			"production": {
 				"title": "Welcome to Production",
 				"description": "Create work orders for the parts you make, report work from the floor and receive what is finished into stock."
+			},
+			"scheduling": {
+				"title": "Welcome to Scheduling",
+				"description": "See when each order will be finished, which work center is full and why something is late."
+			},
+			"sales": {
+				"title": "Welcome to Sales",
+				"description": "Quote your customers, turn quotes into orders, ship what is ready and send the invoice."
+			},
+			"service": {
+				"title": "Welcome to Service",
+				"description": "Keep track of the products your customers have, and of every repair, visit and return."
+			},
+			"people": {
+				"title": "Welcome to People",
+				"description": "Record who can do what, when they work and when they are away, and sign off hours by the week."
 			}
 		},
 		"dismiss": "Hide this intro",
@@ -27842,6 +28053,25 @@
 				"project": "Choose the project for work orders",
 				"firstOrder": "Create a work order",
 				"firstReport": "Report work on an operation"
+			},
+			"scheduling": {
+				"hours": "Set working hours and holidays",
+				"firstPlan": "Run the first plan"
+			},
+			"sales": {
+				"firstCustomer": "Add a customer",
+				"firstQuote": "Send a quote",
+				"firstOrder": "Confirm an order"
+			},
+			"service": {
+				"project": "Choose the project for service jobs",
+				"firstUnit": "Add a customer's unit",
+				"firstJob": "Open a service job"
+			},
+			"people": {
+				"firstProfile": "Complete a person's profile",
+				"firstSkill": "Add a skill",
+				"firstShift": "Set up a shift"
 			}
 		},
 		"done": "Done",
@@ -27910,6 +28140,113 @@
 			"failureModes": {
 				"title": "Import failure modes",
 				"description": "A new name adds a failure mode. A name you already have (in any case) updates its type and active flag; blank cells keep what is stored."
+			},
+			"cell": "Row {{row}}, {{column}}: {{message}}",
+			"reasons": {
+				"quote_open": "A quoted value never closes",
+				"column_missing": "The file needs a \"{{name}}\" column",
+				"no_rows": "The file has no rows",
+				"too_many_rows": "Import at most {{max}} rows at a time",
+				"row_repeated": "This row repeats row {{other}}",
+				"changed_since_check": "{{name}} was changed after the file was checked. Check the file again.",
+				"list_changed_since_check": "The list was changed after the file was checked. Check the file again.",
+				"name_taken_meanwhile": "One of these names was taken meanwhile. Check the file again.",
+				"invalid": "This value can't be used",
+				"required": "Fill this in",
+				"too_long": "At most {{max}} characters",
+				"bad_characters": "This has characters that can't be used here",
+				"not_email": "Not an email address",
+				"not_url": "Not a web address",
+				"not_currency": "Not a currency code",
+				"not_date": "Write the date as YYYY-MM-DD",
+				"one_of": "One of: {{options}}",
+				"yes_no": "Write yes or no",
+				"whole_number": "A whole number from {{min}} to {{max}}",
+				"not_number": "Write a number with a point for decimals, like 1250.5",
+				"number_decimals": "A number with at most {{decimals}} decimals",
+				"positive_number": "Write a number above zero",
+				"number_range": "A number above {{min}} and at most {{max}}",
+				"percent": "A percentage from 0 to 100",
+				"too_large": "The number is too large",
+				"too_small": "Too small for the item's unit",
+				"unit_decimals": "A quantity in {{unit}} has at most {{decimals}} decimal places",
+				"not_found": "\"{{value}}\" was not found",
+				"not_member": "Nobody in this workspace has the email {{value}}. Invite them first.",
+				"member_unknown": "No member of this workspace is \"{{value}}\"",
+				"member_missing": "The row needs the email or the employee number of a member",
+				"member_ambiguous": "More than one member is called \"{{value}}\"; use their email",
+				"name_twice": "The file has this name twice",
+				"name_has_other_number": "{{number}} has this name; the number in the file is {{typed}}",
+				"number_taken": "{{name}} already has the number {{value}}",
+				"already_exists_locked": "\"{{value}}\" already exists, and you can't edit existing items",
+				"contact_name_missing": "The contact needs a name",
+				"differs_change_on_page": "{{number}} has something else here; change it on its own page",
+				"supplier_new_status": "A new supplier is active or inactive; approval happens on its page",
+				"supplier_approved": "{{number}} is approved; changing its name or tax ID removes the approval, so do it on the supplier's page",
+				"supplier_waiting": "{{number}} is waiting for approval; its name and tax ID can't change now",
+				"item_number_required": "A number is required (numbers are typed in this workspace)",
+				"kind_needed": "Several items use the number {{number}}; add the kind",
+				"revision_unknown": "{{number}} has no revision {{revision}}",
+				"revision_needed": "{{number}} has several revisions; say which one",
+				"revision_no_current": "{{number}} has no current revision; name one",
+				"revision_not_by_import": "This number exists without that revision; create revisions on the item page",
+				"status_not_by_import": "Status can't be changed by import; release revisions on the item page",
+				"tracking_needs_lots": "Turn the Lots app on first: batches and serial numbers need it",
+				"service_not_tracked": "A service item is never tracked",
+				"item_frozen": "A change request in review or approved owns this item, so it is frozen",
+				"active_with_change": "This part comes from a change request; it becomes active when the change is released",
+				"unit_in_boms": "Bills of materials use this item; change its unit on the item page",
+				"item_in_stock_use": "This item has stock movements, batches or serial numbers, or is on open stock work, so its unit and tracking can't change",
+				"unit_in_use": "Orders, minimums, kanban cards or supplier parts are typed in this item's unit; change it on the item page",
+				"revision_released": "This revision is not a draft any more; change its unit, supply or tracking on the item page",
+				"not_kept_in_stock": "{{item}} is not kept in stock",
+				"zero_or_more": "Enter a number, zero or more, with a dot for decimals, or leave it empty",
+				"no_conversion": "There is no conversion from {{from}} to {{to}}, the unit of {{item}}",
+				"not_whole": "{{typed}} is {{quantity}}, which is not a whole quantity",
+				"not_tracked": "{{item}} is not tracked by batch or serial number",
+				"lot_missing": "Name the batch or serial number of {{item}}",
+				"lot_unknown": "{{item}} has no batch or serial number {{lot}}. Add it while counting on the Scan page",
+				"serial_one_piece": "A serial number is one piece; give each its own row",
+				"serial_one_or_none": "A serial number is there once or not at all: enter 1 or 0",
+				"serial_repeated": "Serial number {{lot}} is on an earlier row",
+				"place_repeated": "{{item}} is in this place on an earlier row; put the total on one row",
+				"location_other_site": "{{location}} belongs to another site",
+				"location_off": "{{location}} is turned off; it takes no new stock",
+				"location_needed": "This count covers some bins only; choose one of them",
+				"not_in_count": "{{name}} is not part of this count",
+				"on_other_count": "{{item}} is on count {{counts}} already",
+				"imported_already": "This file was imported already, as {{documents}}. Void that first to import it again.",
+				"part_number_unknown": "No item of this supplier has the part number {{value}}; give the item_number",
+				"item_ambiguous": "Several items have the number {{number}}; add this one on the supplier's page",
+				"kept_in_other_unit": "{{item}} is kept in {{unit}}, not in {{typed}}",
+				"purchase_unit_needed": "Give the purchase_unit that holds {{quantity}} {{unit}}",
+				"units_held_needed": "Say how many {{unit}} one {{purchaseUnit}} holds",
+				"price_missing": "The row has a {{name}} but no unit_price",
+				"unit_has_prices": "{{item}} has saved prices per purchase unit; change the unit on the supplier's page",
+				"preferred_elsewhere": "{{supplier}} is the preferred supplier of {{item}}; leave preferred empty, or change it on the supplier's page",
+				"too_many_items": "There can be at most {{max}} items",
+				"quantity_repeated": "{{item}} has this quantity twice in {{currency}}",
+				"too_many_price_breaks": "{{item}} would have more than {{max}} price breaks",
+				"rows_disagree": "{{item}} has something else here in its first row; the rows of one item must agree",
+				"shift_needs_site": "Several sites have a shift called \"{{value}}\". Name the site as well.",
+				"manager_loop": "{{name}} would be their own manager, directly or through others",
+				"skill_level": "1 in training, 2 works alone or 3 can train others",
+				"future_day": "A day in the future doesn't count yet",
+				"before_training": "Not before the training",
+				"address_unknown": "{{customer}} has no address {{value}}",
+				"warranty_before_shipping": "A warranty can't end before the day it was shipped",
+				"unit_name_missing": "Give a name, an item or a serial number",
+				"location_not_gauge": "\"{{value}}\" is a location; only an asset can be a gauge",
+				"parent_is_asset": "\"{{value}}\" is an asset; only a location can hold items",
+				"parent_loop": "Parents form a loop",
+				"too_deep": "Locations nest at most {{max}} levels deep",
+				"holds_items": "\"{{value}}\" holds other items, so it must stay a location",
+				"asset_has_work_center": "The asset \"{{value}}\" already belongs to another work center",
+				"more_problems_one": "{{count}} more problem is not shown",
+				"more_problems_other": "{{count}} more problems are not shown",
+				"item_number_unknown": "No item has the number {{value}}",
+				"part_number_ambiguous_one": "{{count}} item of this supplier has the part number {{value}}; give the item_number",
+				"part_number_ambiguous_other": "{{count}} items of this supplier have the part number {{value}}; give the item_number"
 			}
 		}
 	},
@@ -27927,7 +28264,11 @@
 			"inventory": "Inventory",
 			"purchasing": "Purchasing",
 			"lots": "Lots",
-			"production": "Production"
+			"production": "Production",
+			"scheduling": "Scheduling",
+			"sales": "Sales",
+			"service": "Service",
+			"people": "People"
 		},
 		"terms": {
 			"ncr": {
@@ -28157,6 +28498,70 @@
 			"productionRecord": {
 				"term": "Production record",
 				"definition": "A fixed record of who made an order, from which lots and with which checks. Someone reviews and confirms it."
+			},
+			"salesOpportunity": {
+				"term": "Opportunity",
+				"definition": "A possible sale you follow up, before there is a quote or an order."
+			},
+			"quantityBreak": {
+				"term": "Quantity break",
+				"definition": "A quantity from which one piece costs less."
+			},
+			"quoteRevision": {
+				"term": "Quote revision",
+				"definition": "A new version of a quote. It keeps the number and replaces the version sent before."
+			},
+			"partialShipment": {
+				"term": "Partial shipment",
+				"definition": "Sending only part of what was ordered now and the rest later."
+			},
+			"priceList": {
+				"term": "Price list",
+				"definition": "The prices one customer, or one type of customer, pays for your items."
+			},
+			"serviceUnit": {
+				"term": "Customer unit",
+				"definition": "One product a customer has, with its serial number, warranty and repair history."
+			},
+			"coverage": {
+				"term": "Coverage",
+				"definition": "Who pays for a repair: warranty, a contract, the customer or you."
+			},
+			"returnAuthorization": {
+				"term": "Return (RMA)",
+				"definition": "A number the customer puts on what they send back, so you know what it is and why."
+			},
+			"dispatch": {
+				"term": "Dispatch",
+				"definition": "Planning which technician goes to which job, and when."
+			},
+			"skillGate": {
+				"term": "Skill check",
+				"definition": "A check before work starts that the person has the skills the work needs."
+			},
+			"attendance": {
+				"term": "Attendance",
+				"definition": "When someone came and left, apart from the time they logged on work."
+			},
+			"weekSignOff": {
+				"term": "Weekly sign-off",
+				"definition": "Submitting a week of hours and having it approved. After that the hours are fixed."
+			},
+			"finiteCapacity": {
+				"term": "Limited capacity",
+				"definition": "Planning that never puts more work on a work center than it has hours for."
+			},
+			"projectedFinish": {
+				"term": "Projected finish",
+				"definition": "When an order will be finished according to the plan, next to the date that was promised."
+			},
+			"staffingPlan": {
+				"term": "Staffing plan",
+				"definition": "Who works at which work center on which day and shift."
+			},
+			"needBy": {
+				"term": "Need-by date",
+				"definition": "The day a step must be finished so the next one can start on time."
 			}
 		}
 	},
@@ -28615,7 +29020,6 @@
 			"notWritten": "Nothing was imported",
 			"summary": "New: {{create}} · Changed: {{update}} · Unchanged: {{skip}}",
 			"ignored": "Columns not used: {{columns}}",
-			"problemAt": "Row {{row}} {{column}}:",
 			"done": "Import done: {{created}} new, {{updated}} changed",
 			"failed": "The import did not run. Try again."
 		},
@@ -29586,7 +29990,6 @@
 				"checked_other": "All {{count}} rows are fine. Nothing is saved yet.",
 				"notWritten": "Nothing was saved. Fix these rows and choose the file again.",
 				"ignored": "Columns not used: {{columns}}",
-				"row": "Row {{row}}:",
 				"alreadyStocked_one": "{{count}} item has stock already ({{items}}). The file is added to it, not put in its place.",
 				"alreadyStocked_other": "{{count}} items have stock already ({{items}}). The file is added to it, not put in its place.",
 				"check": "Check file",
@@ -29911,7 +30314,6 @@
 				"checked_other": "{{count}} rows are correct",
 				"notWritten": "Nothing was saved. Correct the file and choose it again.",
 				"summary": "Found: {{create}} · Results: {{update}} · Unchanged: {{skip}}",
-				"problemAt": "Row {{row}} {{column}}:",
 				"run_one": "Save {{count}} result",
 				"run_other": "Save {{count}} results",
 				"done_one": "{{count}} result saved",
@@ -30060,7 +30462,8 @@
 				"left_one": "{{count}} left",
 				"left_other": "{{count}} left",
 				"noBin": "Count stock in no location"
-			}
+			},
+			"hiddenForYou": "Quantities are not shown here. You can still see where things are and move them."
 		},
 		"documents": {
 			"new": "New document",
@@ -30500,7 +30903,10 @@
 				"issue": "Material issues"
 			},
 			"fileLibrary": "Stock document",
-			"sourceWorkOrder": "Work order"
+			"sourceWorkOrder": "Work order",
+			"sourceSalesOrder": "Sales order",
+			"sourceReturn": "Customer return",
+			"sourceServiceJob": "Service job"
 		},
 		"settings": {
 			"loading": "Loading settings",
@@ -31286,7 +31692,6 @@
 				"summary": "{{create}} new, {{update}} to update, {{skip}} left as they are",
 				"ignored": "Columns not used: {{columns}}",
 				"problems": "Fix these first",
-				"problemAt": "Row {{row}}, {{column}}:",
 				"willChange_one": "{{count}} supplier will change",
 				"willChange_other": "{{count}} suppliers will change",
 				"differs_one": "{{count}} supplier differs from the file and stays as it is",
@@ -31631,7 +32036,8 @@
 				"askAgain": "Send a new link",
 				"actionsFor": "Actions for {{name}}",
 				"linksShort": "Links",
-				"linksFor": "Links for {{name}}"
+				"linksFor": "Links for {{name}}",
+				"pdf": "Download PDF"
 			},
 			"confirm": {
 				"closeTitle": "Close this request?",
@@ -31712,7 +32118,7 @@
 				"description_other": "The lines are fixed once you send. {{count}} suppliers each get their own private link to answer.",
 				"quoteDescription": "{{supplier}} gets a private link to fill in the prices.",
 				"email": "Email the link",
-				"emailHint": "From this server, with your address for replies.",
+				"emailHint": "From this server, with your address for replies. The request is attached as a PDF.",
 				"emailOff": "This server doesn't send email. You get the links to send yourself.",
 				"noAddress": "No address: you send the link yourself",
 				"confirm": "Send",
@@ -31817,6 +32223,10 @@
 			"fileLibrary": {
 				"rfq": "Request for quote",
 				"quote": "Supplier quote"
+			},
+			"pdf": {
+				"title": "Request for quote",
+				"intro": "Please send us your price and lead time for each quantity."
 			}
 		},
 		"public": {
@@ -33043,7 +33453,12 @@
 			"exportError": "Couldn't export the list.",
 			"wipTime": "Time {{amount}}",
 			"wipMaterial": "Material {{amount}}",
-			"wipOther": "Other {{amount}}"
+			"wipOther": "Other {{amount}}",
+			"stops": "Stops by reason",
+			"stopsNote": "Hours work stood still after someone stopped it.",
+			"noStops": "No stops in this period.",
+			"stopsOf_one": "{{reason}} ({{count}} stop)",
+			"stopsOf_other": "{{reason}} ({{count}} stops)"
 		},
 		"status": {
 			"draft": "Draft",
@@ -33111,7 +33526,8 @@
 				"now": "Now",
 				"received": "Put into stock",
 				"madeFor": "Made for",
-				"started": "Started"
+				"started": "Started",
+				"plannedFinish": "Planned finish"
 			},
 			"operation": {
 				"setupMinutes": "Setup (minutes)",
@@ -33399,6 +33815,24 @@
 			"taskPanel": {
 				"title": "Work order",
 				"add": "Make it a work order"
+			},
+			"pause": {
+				"title": "Pause {{number}}?",
+				"description": "All timers on this work order stop. Nobody can report on it until you resume it."
+			},
+			"stops": {
+				"title": "Stops",
+				"noReason": "No reason given",
+				"now": "Stopped",
+				"edit": "Say why {{operation}} stopped",
+				"dialogTitle": "Why did work stop?",
+				"save": "Save reason",
+				"reason": "Reason",
+				"none": "No reason",
+				"note": "Note",
+				"showAll_one": "Show the one stop",
+				"showAll_other": "Show all {{count}} stops",
+				"more": "The newest {{count}} stops are shown."
 			}
 		},
 		"settings": {
@@ -33450,18 +33884,21 @@
 			"usualColumn": "Usual: {{name}}",
 			"staysPut": "Stays where it is",
 			"reasonsTitle": "Reasons",
-			"reasonsDescription": "Why pieces are scrapped or sent back. A reason that was used can be switched off, not deleted.",
+			"reasonsDescription": "Why pieces are scrapped or sent back, and why work stops. A reason that was used can be switched off, not deleted.",
 			"noReasons": "No reasons yet",
 			"reasonKind": {
 				"scrap": "Scrap",
-				"rework": "Rework"
+				"rework": "Rework",
+				"stop": "Stop"
 			},
 			"reasonActive": "{{name}} can be chosen",
 			"deleteNamed": "Delete {{name}}",
 			"reasonName": "Reason",
 			"reasonPlaceholder": "For example: wrong size",
 			"reasonKindLabel": "Used for",
-			"addReason": "Add reason"
+			"addReason": "Add reason",
+			"requireStopReason": "Always ask why work stopped",
+			"requireStopReasonHint": "When someone pauses work, the operation page asks for a reason first. Stopping a timer is never blocked."
 		},
 		"instructions": {
 			"new": "New instruction",
@@ -33764,7 +34201,10 @@
 				"media": "Picture {{number}} of {{count}}",
 				"previousMedia": "Previous picture",
 				"nextMedia": "Next picture",
-				"noSteps": "This instruction has no steps."
+				"noSteps": "This instruction has no steps.",
+				"photoWaiting": "The photo is kept on this device until it is sent.",
+				"needsConnection": "This needs a connection. Try again when you are online.",
+				"finishedLater": "Instruction finished. It is sent when you are online again."
 			},
 			"run": {
 				"resultTitle": "Answers",
@@ -34027,6 +34467,14 @@
 				"noHistory": "Nothing was reported for it yet.",
 				"parts": "Parts in it",
 				"back": "Back to the floor"
+			},
+			"stop": {
+				"title": "Why did work stop?",
+				"hint": "Your timer has stopped. Say what is in the way.",
+				"save": "Save reason",
+				"saved": "Reason saved.",
+				"since": "Stopped {{time}}",
+				"change": "Change why work stopped"
 			}
 		},
 		"queue": {
@@ -34070,6 +34518,4096 @@
 				"nowhere": "{{name}} isn't over a column.",
 				"cancelled": "{{name}} stays where it was."
 			}
+		}
+	},
+	"scheduling": {
+		"title": "Scheduling",
+		"tabs": {
+			"timeline": "Timeline",
+			"board": "Board",
+			"staffing": "Staffing",
+			"capacity": "Capacity",
+			"settings": "Settings"
+		},
+		"noAccess": {
+			"title": "No access to Scheduling",
+			"description": "Your role can't see the schedule. Ask a workspace admin for access."
+		},
+		"reasons": {
+			"theWorkCenter": "the work center",
+			"delay": {
+				"behindOrder": "{{workCenter}} works on {{order}} until {{until}}.",
+				"behindCount_one": "One operation goes first at {{workCenter}}.",
+				"behindCount_other": "{{count}} operations go first at {{workCenter}}.",
+				"behind": "Other work goes first at {{workCenter}}.",
+				"earlierWork": "An earlier operation has to finish first.",
+				"otherOrderUntil": "{{operation}} of {{order}} has to finish first, on {{until}}.",
+				"otherOrder": "{{operation}} of {{order}} has to finish first.",
+				"operationUntil": "{{operation}} has to finish first, on {{until}}.",
+				"operation": "{{operation}} has to finish first.",
+				"noOperatorUntil": "Nobody who can do this is at {{workCenter}} before {{until}}.",
+				"noOperator": "Nobody who can do this is planned at {{workCenter}}.",
+				"closedUntil": "{{workCenter}} is closed until {{until}}.",
+				"closed": "{{workCenter}} has no open hours.",
+				"maintenanceUntil": "{{workCenter}} is out for maintenance until {{until}}.",
+				"maintenance": "{{workCenter}} is down, with no end date yet.",
+				"tooLittleTime": "No open stretch is long enough for this work.",
+				"noWorkCenter": "It has no work center yet.",
+				"beyondHorizon": "It doesn't fit in the time the schedule looks ahead.",
+				"startDateUntil": "The order starts on {{until}}.",
+				"startDate": "The order's start date is later.",
+				"pinned": "Someone set this start time.",
+				"materialUntil": "Material arrives on {{until}}.",
+				"material": "Material is missing, with no arrival date."
+			},
+			"hours": {
+				"always_on": "Open around the clock",
+				"own_shifts": "The work center's own shifts",
+				"site_shifts": "The shifts of its site",
+				"site_calendar": "The calendar of its site",
+				"workspace": "The workspace's working hours"
+			},
+			"stale": {
+				"order": "The order changed.",
+				"progress": "Work was reported.",
+				"calendar": "Working hours or holidays changed.",
+				"people": "Who is at work changed.",
+				"maintenance": "Maintenance changed.",
+				"machine": "A work center went down or came back.",
+				"material": "Material changed.",
+				"settings": "The schedule's settings changed."
+			},
+			"staffing": {
+				"away": "Away that day",
+				"no_skill": "Missing a skill this work needs",
+				"other_shift": "Works another shift",
+				"too_many_hours": "More hours than a working day",
+				"closed_day": "The work center is closed that day"
+			},
+			"deadline": {
+				"none": "No deadline",
+				"asap": "As soon as possible",
+				"soft": "Can move",
+				"hard": "Must be met"
+			}
+		},
+		"parts": {
+			"today": "Today",
+			"previous": "Earlier",
+			"next": "Later",
+			"anySite": "Any site",
+			"site": "Site",
+			"late": "Late",
+			"clear": "Clear filters",
+			"finish": "Finish {{date}}",
+			"finishLate": "Finish {{date}}, late"
+		},
+		"timeline": {
+			"view": "Rows",
+			"centers": "Work centers",
+			"orders": "Orders",
+			"zoom": "Zoom",
+			"day": "Day",
+			"week": "Week",
+			"month": "Month",
+			"search": "Search orders and operations",
+			"chart": "Planned work",
+			"legend": "What the colors mean",
+			"down": "Down",
+			"maintenance": "Maintenance",
+			"busy": "Other work you can't open",
+			"now": "Now",
+			"due": "Due date",
+			"closed": "Closed",
+			"behind": "Behind its target",
+			"run": "Plan again",
+			"ran": "Planning again. The new plan shows here in a moment.",
+			"runFailed": "Planning didn't start. Try again.",
+			"publish": "Use the suggested order",
+			"publishTitle": "Use the suggested order in the queues?",
+			"publishDescription": "Every queue takes the order of this plan. Places set by hand are replaced.",
+			"publishAction": "Use it",
+			"published_one": "One queue follows the plan now.",
+			"published_other": "{{count}} queues follow the plan now.",
+			"publishFailed": "The queues didn't change. Try again.",
+			"planned": "Planned {{ago}}",
+			"planning": "Planning…",
+			"failed": "The last planning run failed. This is the plan before it.",
+			"notPlanned": "Not planned yet",
+			"stale_one": "One order changed since then",
+			"stale_other": "{{count}} orders changed since then",
+			"late_one": "One late order",
+			"late_other": "{{count}} late orders",
+			"unplaced_one": "One operation has no time",
+			"unplaced_other": "{{count}} operations have no time",
+			"unplacedTitle": "Without a time",
+			"unplacedDescription": "The plan found no place for these operations.",
+			"truncated": "Too much to show at once. Choose a site or a shorter time.",
+			"empty": {
+				"title": "Nothing to plan yet",
+				"description": "Operations of open work orders show here with the time they can be done.",
+				"action": "Go to work orders"
+			},
+			"noCenters": {
+				"title": "No work centers",
+				"description": "The plan puts work on work centers. Add the machines and stations that do it.",
+				"action": "Go to work centers"
+			},
+			"noMatch": {
+				"title": "Nothing matches",
+				"description": "No planned work in this time fits the filters."
+			},
+			"noPlan": {
+				"title": "No plan yet",
+				"description": "Make a plan to see when each operation can be done."
+			},
+			"hours": "Hours",
+			"hoursOf": "Hours of {{name}}",
+			"open24": "Open all day",
+			"bar": "{{operation}}, {{order}}, {{from}} to {{to}}"
+		},
+		"why": {
+			"title": "Why then?",
+			"reason": "Why not earlier",
+			"freeStart": "Nothing holds it back: it starts as soon as it can.",
+			"stale": "The plan is older than this: {{reason}}",
+			"noTime": "No time yet",
+			"orderFinish": "The order finishes",
+			"orderDue": "The order is due",
+			"needBy": "Needed by",
+			"needByHint": "The plan puts first what is needed first.",
+			"needBySet": "Set by hand",
+			"needByAuto": "From the order's due date",
+			"pinned": "Keep this start",
+			"pinnedHint": "The plan works around a start you keep.",
+			"pin": "Keep a start time",
+			"unpin": "Let the plan choose",
+			"change": "Change",
+			"save": "Save",
+			"cancel": "Cancel",
+			"reset": "Use the plan's",
+			"saveFailed": "That wasn't saved. Try again.",
+			"saved": "Saved. The plan is being made again.",
+			"deadline": "Deadline",
+			"work": "Work",
+			"workSplit": "{{setup}} setup, {{run}} running",
+			"remaining": "Left to do",
+			"workCenter": "Work center",
+			"hours": "Hours",
+			"before": "Has to finish first",
+			"done": "Done",
+			"until": "Until {{date}}",
+			"noEnd": "No finish time yet",
+			"qualified": "Can do it",
+			"nobody": "Nobody in the workspace has the skills this needs.",
+			"material": "Missing material",
+			"short": "{{quantity}} short",
+			"expected": "Expected {{date}}",
+			"noArrival": "No arrival date",
+			"openOperation": "Open operation",
+			"openOrder": "Open {{number}}",
+			"whatIf": "What if this order went first?",
+			"whatIfHint": "Tries it out without changing anything.",
+			"tryIt": "Try it",
+			"whatIfFailed": "That couldn't be tried. Try again.",
+			"result": "{{number}} would finish {{date}}",
+			"resultWas": "Now {{date}}",
+			"resultLate": "Still late: it is due {{date}}.",
+			"resultOnTime": "That is on time.",
+			"resultNone": "Even first, it finds no time in the plan.",
+			"displaced_one": "One other order finishes later",
+			"displaced_other": "{{count}} other orders finish later",
+			"displacedNone": "No other order finishes later.",
+			"becomesLate": "Late then",
+			"hiddenDisplaced_one": "And one in a project you can't see",
+			"hiddenDisplaced_other": "And {{count}} in projects you can't see"
+		},
+		"board": {
+			"label": "Orders by due date",
+			"search": "Search orders",
+			"earlier": "Before {{date}}",
+			"later": "After {{date}}",
+			"noDate": "No due date",
+			"today": "Today",
+			"closed": "Closed",
+			"emptyColumn": "Nothing due",
+			"drag": "Move {{number}} to another day",
+			"actions": "Actions for {{number}}",
+			"setDue": "Change due date",
+			"clearDue": "Take the due date off",
+			"onTimeline": "Show on the timeline",
+			"moved": "{{number}} is due {{date}} now.",
+			"cleared": "{{number}} has no due date now.",
+			"dialogTitle": "Due date of {{number}}",
+			"dialogDescription": "The plan works towards this date.",
+			"dialogNoDeadline": "This order has no deadline, so the plan ignores its due date. Say how firm the date is.",
+			"date": "Due date",
+			"deadline": "Deadline",
+			"save": "Save",
+			"empty": {
+				"title": "No open work orders",
+				"description": "Open work orders show here on the day they are due. Drag one to another day to change it."
+			},
+			"noMatch": {
+				"title": "Nothing matches",
+				"description": "No open work order fits the filters."
+			},
+			"said": {
+				"help": "Press Space to pick up an order, the arrow keys to choose a day, and Space again to drop it. Escape puts it back.",
+				"picked": "Picked up {{number}}.",
+				"over": "{{number}} is over {{column}}.",
+				"dropped": "{{number}} was dropped on {{column}}.",
+				"cancelled": "{{number}} is back where it was.",
+				"nowhere": "{{number}} is not over a day."
+			}
+		},
+		"staffing": {
+			"grid": "Who works where",
+			"people": "People",
+			"search": "Search people",
+			"workCenter": "Work center",
+			"day": "Day",
+			"booked": "{{time}} of work",
+			"bookedHint": "Work the plan puts here that day",
+			"closed": "Closed",
+			"holiday": "Holiday",
+			"add": "Add someone to {{workCenter}} on {{day}}",
+			"pick": "Search people",
+			"noPeople": "Nobody matches",
+			"awayAllDay": "Away",
+			"awayHours": "Away {{hours}} h",
+			"at": "At {{workCenter}}",
+			"usual": "Usually here",
+			"week": "{{time}} this week",
+			"free": "No hours yet",
+			"drag": "Drag a person to a work center and a day.",
+			"overtime": "Overtime",
+			"overtimeHint": "On top of the normal hours.",
+			"shift": "Shift",
+			"wholeDay": "Whole day",
+			"hours": "Hours",
+			"hoursHint": "Empty: the whole shift or day.",
+			"note": "Note",
+			"remove": "Take off this day",
+			"save": "Save",
+			"dialogDescription": "Where and when, and for how long.",
+			"copy": "Copy last week",
+			"copied_one": "One person-day copied.",
+			"copied_other": "{{count}} person-days copied.",
+			"copiedNone": "Nothing to copy.",
+			"skipped_one": "One was left out: already there, away or on a holiday.",
+			"skipped_other": "{{count}} were left out: already there, away or on a holiday.",
+			"failed": "That wasn't saved. Try again.",
+			"warning_one": "One thing to check",
+			"warning_other": "{{count}} things to check",
+			"said": {
+				"help": "Press Space to pick up, the arrow keys to choose a work center and a day, and Space again to drop. Escape puts it back.",
+				"picked": "Picked up {{name}}.",
+				"over": "{{name}} is over {{workCenter}}, {{day}}.",
+				"dropped": "{{name}} was put at {{workCenter}}, {{day}}.",
+				"cancelled": "{{name}} is back where it was.",
+				"nowhere": "{{name}} is not over a work center."
+			}
+		},
+		"capacity": {
+			"view": "View",
+			"chart": "Chart",
+			"table": "Table",
+			"title": "Booked hours against open hours, by week",
+			"search": "Search work centers",
+			"workCenter": "Work center",
+			"week": "Week",
+			"open": "Open hours",
+			"booked": "Booked hours",
+			"staffed": "People planned",
+			"share": "Booked",
+			"over": "Over capacity",
+			"closed": "Closed",
+			"free": "Free",
+			"hours": "{{hours}} h",
+			"percent": "{{value}}%",
+			"cell": "{{workCenter}}, week of {{week}}: {{booked}} h booked of {{open}} h open",
+			"cellStaffed": "{{hours}} h of people planned",
+			"openTimeline": "Show this week on the timeline",
+			"staffingRequired": "Work is planned only where people are put on the staffing tab.",
+			"noMatch": {
+				"title": "Nothing matches",
+				"description": "No work center has that name."
+			}
+		},
+		"floor": {
+			"view": "Schedule",
+			"yours": "You work here today",
+			"now": "Now",
+			"next": "Comes next",
+			"nothing": "Nothing planned here.",
+			"more_one": "One more after these",
+			"more_other": "{{count}} more after these",
+			"all": "Show every work center",
+			"mine": "Show only this one",
+			"planned": "Plan made {{ago}}",
+			"noPlan": "There is no plan yet. Work shows in the order of its queue.",
+			"unplanned": "No time yet",
+			"tomorrow": "Tomorrow"
+		},
+		"settings": {
+			"rules": {
+				"late": "the plan says a work order will be late",
+				"backOnTime": "a late work order is back on time"
+			},
+			"audit": {
+				"settingsChanged": "Changed the scheduling settings",
+				"calendarChanged": "Changed working hours or holidays",
+				"published": "Gave the floor the plan's order of work"
+			},
+			"notice": {
+				"lateTitle_one": "{{orderNumber}} is going to be late",
+				"lateTitle_other": "{{count}} work orders are going to be late",
+				"lateContent_one": "The plan finishes it after its due date, {{day}}.",
+				"lateContent_other": "The first is {{orderNumber}}, due {{day}}.",
+				"lateVerb": "Going to be late",
+				"onTimeTitle_one": "{{orderNumber}} is back on time",
+				"onTimeTitle_other": "{{count}} work orders are back on time",
+				"onTimeContent_one": "The plan finishes it in time again.",
+				"onTimeContent_other": "The plan finishes them in time again.",
+				"onTimeVerb": "Back on time",
+				"openPlan": "Open the schedule"
+			},
+			"loading": "Loading the working hours",
+			"saved": "Saved",
+			"failed": "That wasn't saved. Try again.",
+			"plan": {
+				"title": "Planning",
+				"description": "What a plan has to respect. A change makes a new plan.",
+				"readOnly": "What a plan has to respect. Only a workspace admin can change it.",
+				"auto": "Plan again after changes",
+				"autoHint": "Orders, progress, hours and people change the plan a moment later. Off: only when someone asks for it.",
+				"staffing": "Plan only with people",
+				"staffingHint": "Work centers are used only in the hours somebody is put there. Off: their open hours count.",
+				"skills": "Plan only with the right skills",
+				"skillsHint": "Work that needs a skill goes only to people who have it.",
+				"material": "Wait for material",
+				"materialHint": "Work starts when its material should be there. Off: missing material is shown, and nothing waits for it."
+			},
+			"hours": {
+				"title": "Working hours",
+				"description": "For everything without hours of its own.",
+				"days": "Working days",
+				"daysHint": "Repeating tasks follow these days too.",
+				"times": "Hours",
+				"timesHint": "Times are in {{zone}}.",
+				"from": "From",
+				"until": "Until",
+				"nextDay": "Ends the next day"
+			},
+			"sites": {
+				"title": "Sites",
+				"description": "A site can work at other times than the workspace.",
+				"zone": "Times are in {{zone}}.",
+				"byShifts": "The shifts set the hours here: {{shifts}}.",
+				"own": "Own working hours",
+				"daysOf": "Working days of {{name}}",
+				"staffing": "Plan only with people",
+				"staffingOf": "Plan only with people at {{name}}",
+				"asWorkspace": "As the workspace",
+				"staffed": "Yes",
+				"notStaffed": "No"
+			},
+			"holidays": {
+				"title": "Holidays",
+				"description": "Nothing is planned on these days. Holidays for everyone also count for repeating tasks.",
+				"none": "No holidays yet",
+				"add": "Add holiday",
+				"unnamed": "Holiday",
+				"rename": "Rename {{name}}",
+				"remove": "Remove {{name}}",
+				"renameTitle": "Rename holiday",
+				"save": "Save",
+				"day": "Date",
+				"name": "Name",
+				"nameHint": "Without a name it shows as \"Holiday\".",
+				"where": "Where",
+				"everywhere": "Everywhere",
+				"showPast_one": "Show {{count}} past holiday",
+				"showPast_other": "Show {{count}} past holidays",
+				"hidePast": "Hide past holidays",
+				"tooMany": "There are too many holidays. Remove old ones first."
+			},
+			"centers": {
+				"title": "Hours of the work centers",
+				"description": "What applies after shifts, sites and the workspace. Change shifts in People, and \"always on\" at the work center.",
+				"none": "No work centers yet.",
+				"week": "{{hours}} hours a week"
+			}
+		}
+	},
+	"sales": {
+		"title": "Sales",
+		"tabs": {
+			"orders": "Orders",
+			"quotes": "Quotes",
+			"invoices": "Invoices",
+			"customers": "Customers",
+			"pipeline": "Pipeline",
+			"prices": "Prices",
+			"dashboard": "Dashboard",
+			"settings": "Settings"
+		},
+		"noAccess": {
+			"title": "No access to Sales",
+			"description": "Your role can't see quotes, orders or customers. Ask a workspace admin for access."
+		},
+		"orders": {
+			"status": {
+				"draft": "Draft",
+				"in_approval": "In approval",
+				"open": "Open",
+				"partly_shipped": "Partly shipped",
+				"shipped": "Shipped",
+				"closed": "Closed",
+				"cancelled": "Cancelled"
+			},
+			"quoteStatus": {
+				"draft": "Draft",
+				"sent": "Sent",
+				"accepted": "Accepted",
+				"partly_accepted": "Partly accepted",
+				"lost": "Lost",
+				"expired": "Expired",
+				"cancelled": "Cancelled",
+				"replaced": "Replaced"
+			},
+			"invoiceStatus": {
+				"draft": "Draft",
+				"sent": "Sent",
+				"paid": "Paid",
+				"voided": "Voided"
+			},
+			"pdf": {
+				"title": "Order confirmation",
+				"slipTitle": "Packing slip",
+				"from": "From",
+				"contact": "Contact",
+				"taxId": "Our tax ID",
+				"draftNote": "Draft. This order is not confirmed yet.",
+				"cancelledNote": "Cancelled. Nothing more will be sent.",
+				"voidedSlip": "Void. This shipment was taken back.",
+				"inThisBox": "In this box"
+			},
+			"email": {
+				"subject": "Order {{number}} from {{company}}",
+				"greeting": "Hello {{name}},",
+				"greetingNoName": "Hello,",
+				"body": "Thank you for your order. Please find the confirmation of order {{number}} attached.",
+				"follow": "Follow your order",
+				"linkNote": "The link is private. Please don't forward it.",
+				"footer": "Sent by {{company}}"
+			},
+			"fields": {
+				"status": "Status",
+				"number": "Order number",
+				"customer": "Customer",
+				"contact": "Contact",
+				"shipTo": "Ship to",
+				"billTo": "Billing address",
+				"customerPo": "Customer's order number",
+				"owner": "Owner",
+				"currency": "Currency",
+				"taxPercent": "Tax (%)",
+				"orderDate": "Order date",
+				"promisedDate": "Promised date",
+				"site": "Ships from",
+				"terms": "Terms",
+				"customerNotes": "Note to the customer",
+				"internalNotes": "Internal notes",
+				"quote": "Quote",
+				"confirmed": "Confirmed",
+				"emailed": "Emailed"
+			},
+			"lines": {
+				"title": "Lines",
+				"item": "Item",
+				"description": "Description",
+				"quantity": "Quantity",
+				"promised": "Promised",
+				"unitPrice": "Unit price",
+				"discount": "Discount",
+				"amount": "Amount",
+				"empty": "No lines yet.",
+				"ordered": "Ordered",
+				"toShip": "Still to come",
+				"kind": "What is it?",
+				"other": "Other goods or work",
+				"charge": "One-off charge",
+				"chargeHint": "For example freight. It is billed, but never shipped.",
+				"newTitle": "Add a line",
+				"editTitle": "Edit line",
+				"add": "Add line",
+				"save": "Save line",
+				"edit": "Edit line",
+				"editDates": "Change date or note",
+				"remove": "Remove",
+				"removeTitle": "Remove this line?",
+				"moveUp": "Move up",
+				"moveDown": "Move down",
+				"actionsFor": "Actions for {{name}}",
+				"emptyEditable": "No lines yet. Add what the customer ordered.",
+				"fixedNote": "{{name}}. The order is confirmed, so only its promised date and note can change.",
+				"lateNote": "The order is confirmed. The new line counts right away, or after approval when the order now needs it.",
+				"promisedHint": "Empty: the order's promised date.",
+				"note": "Note to the customer",
+				"noteHint": "Printed under the line.",
+				"unit": "Unit",
+				"noUnit": "No unit",
+				"pricePer": "Price for one {{unit}}",
+				"fromList": "From the customer's price list.",
+				"listPrice": "List price {{price}}",
+				"useListPrice": "Use it",
+				"discountPercent": "Discount %",
+				"customerPart": "Customer's part number",
+				"part": "Their part {{number}}",
+				"fulfilment": "Where it comes from",
+				"fulfilments": {
+					"stock": "From stock",
+					"make": "Made here",
+					"buy": "Bought in"
+				},
+				"lessPercent": "−{{percent}}%",
+				"shippedOf": "{{shipped}} of {{ordered}} shipped",
+				"invoiced": "{{quantity}} invoiced",
+				"available": "{{quantity}} in stock",
+				"closedShort": "Closed short",
+				"closedShortWhy": "Closed short: {{reason}}",
+				"hiddenTask": "A task you can't open",
+				"workDone": "Done"
+			},
+			"totals": {
+				"subtotal": "Subtotal",
+				"tax": "Tax ({{percent}}%)",
+				"total": "Total"
+			},
+			"ship": {
+				"carrier": "Carrier",
+				"tracking": "Tracking number",
+				"notes": "Notes",
+				"date": "Shipped on",
+				"title": "Ship {{number}}",
+				"description": "Say what leaves. It goes out of stock right away.",
+				"descriptionCount": "Say what leaves. Inventory is off, so only the order's quantities change.",
+				"noSites": "Add a site in the workspace settings first.",
+				"dateHint": "Today when empty.",
+				"lines": "What leaves",
+				"all": "Everything",
+				"none": "Nothing",
+				"toShipOf": "{{quantity}} of {{ordered}} to ship",
+				"quantityOf": "Quantity of {{name}}",
+				"locationOf": "Location for {{name}}",
+				"usualLocation": "Usual location",
+				"notesHint": "Printed on the packing slip.",
+				"submit": "Ship"
+			},
+			"new": "New order",
+			"back": "Back to orders",
+			"details": "Details",
+			"someone": "Someone",
+			"createdBy": "Created by {{name}}, {{date}}",
+			"promisedFor": "Promised {{date}}",
+			"lateSince": "Late since {{date}}",
+			"notFoundTitle": "This order isn't here",
+			"notFoundDescription": "It was deleted, or you can't open it.",
+			"views": {
+				"order": "Order",
+				"shipments": "Shipments",
+				"files": "Files",
+				"history": "History"
+			},
+			"actions": {
+				"edit": "Edit details",
+				"confirm": "Confirm",
+				"ship": "Ship",
+				"invoice": "Create invoice",
+				"email": "Email to customer",
+				"emailAgain": "Email again",
+				"links": "Customer links",
+				"pdf": "Download confirmation",
+				"pdfDraft": "Download draft",
+				"copy": "Copy to a new order",
+				"withdraw": "Take back from approval",
+				"reopen": "Reopen",
+				"close": "Close order",
+				"cancel": "Cancel order",
+				"delete": "Delete draft"
+			},
+			"list": {
+				"search": "Search orders",
+				"anyStatus": "Any status",
+				"toShip": "To ship",
+				"late": "Late",
+				"anyCustomer": "Any customer",
+				"from": "Ordered from",
+				"to": "Ordered until",
+				"dateFrom": "From",
+				"dateTo": "To",
+				"sort": "Sort by",
+				"sortNewest": "Newest first",
+				"sortDue": "Promised first",
+				"sortOrderDate": "Latest order date",
+				"sortCustomer": "Customer name",
+				"sortNumber": "Order number",
+				"export": "Export",
+				"lines_one": "{{count}} line",
+				"lines_other": "{{count}} lines",
+				"linesShipped_one": "{{done}} of {{count}} line shipped",
+				"linesShipped_other": "{{done}} of {{count}} lines shipped",
+				"clear": "Clear filters",
+				"noMatchTitle": "No order matches",
+				"noMatchDescription": "Change the search or the filters.",
+				"emptyTitle": "No orders yet",
+				"emptyDescription": "Start an order for a customer, or make one from a quote they accepted."
+			},
+			"create": {
+				"description": "The customer's contact, addresses, currency and tax come along. You add lines next.",
+				"submit": "Create order"
+			},
+			"edit": {
+				"title": "Edit {{number}}",
+				"save": "Save",
+				"confirmedNote": "The order is confirmed, so what was agreed stays as it is.",
+				"noSite": "Choose when shipping",
+				"noOwner": "Nobody",
+				"currencyInvalid": "Type a currency as three letters, for example USD.",
+				"customerNotesHint": "Printed on the order confirmation.",
+				"internalNotesHint": "Never printed or shared."
+			},
+			"make": {
+				"action": "Make or buy",
+				"title": "Make or buy this line",
+				"as": "How?",
+				"workOrder": "Work order",
+				"task": "Task",
+				"request": "Purchase request",
+				"due": "Needed by",
+				"project": "Project",
+				"usualProject": "The usual project from the settings",
+				"template": "Task template",
+				"noTemplate": "No template",
+				"submit": "Start"
+			},
+			"shipments": {
+				"emptyTitle": "Nothing has shipped yet",
+				"emptyDescription": "Each shipment shows here with its packing slip.",
+				"voided": "Voided",
+				"slip": "Packing slip",
+				"slipOf": "Packing slip of {{number}}",
+				"takeBack": "Take back",
+				"takeBackOne": "Take back shipment {{number}}",
+				"takeBackTitle": "Take back {{number}}?",
+				"takeBackDescription": "What left with it counts as not shipped. To correct it, ship again with the right quantities.",
+				"takeBackStock": "The goods go back into stock where they were, and count as not shipped. To correct it, ship again with the right quantities.",
+				"takenBack": "Shipment taken back"
+			},
+			"short": {
+				"close": "Close short",
+				"open": "Open the line again",
+				"closeTitle": "Close {{name}} short?",
+				"closeDescription": "Nothing more of it ships, and the customer pays only for what did.",
+				"openTitle": "Open this line again?",
+				"openDescription": "The rest of it counts as still to ship."
+			},
+			"confirm": {
+				"title": "Confirm {{number}}?",
+				"description": "The lines are then fixed, and the order can be shipped and invoiced.",
+				"descriptionAgain": "The order is worth more than was approved, so it needs approval again.",
+				"submit": "Confirm",
+				"ask": "Ask for approval",
+				"blocked": "Fix this first",
+				"checks": "Check before you go on",
+				"needs": "This order needs approval",
+				"needsWhy": "The policy \"{{policy}}\" covers it. It's confirmed once everyone needed has approved.",
+				"ready": "Everything is in place."
+			},
+			"withdraw": {
+				"title": "Take the order back from approval?",
+				"description": "It becomes a draft again, and you can change it."
+			},
+			"close": {
+				"title": "Close {{number}}?",
+				"description": "Nothing more is shipped or invoiced. You can reopen it later."
+			},
+			"reopen": {
+				"title": "Reopen {{number}}?",
+				"description": "The order goes back to where its lines are. Links that were turned off stay off."
+			},
+			"cancel": {
+				"title": "Cancel {{number}}?",
+				"description": "Nothing has left yet. The customer's links stop working.",
+				"keep": "Keep the order"
+			},
+			"delete": {
+				"title": "Delete {{number}}?",
+				"description": "The draft goes away with its lines. This can't be undone."
+			},
+			"send": {
+				"title": "Email {{number}} to the customer",
+				"description": "The order confirmation goes as a PDF with this email. Answers come to you.",
+				"to": "To",
+				"toHint": "Several addresses: put commas between them.",
+				"language": "Language",
+				"subject": "Subject",
+				"message": "Message",
+				"includeLink": "Add a private link where the customer follows the order, without prices",
+				"lastSent": "Last sent to {{to}}, {{date}}",
+				"offTitle": "This server can't send email",
+				"offDescription": "Download the PDF and send it yourself, or ask an admin to set up email.",
+				"submit": "Send"
+			},
+			"links": {
+				"title": "Customer links",
+				"description": "Anyone with a link can see how far this order is, without signing in. They see none of your internal notes.",
+				"showPrices": "Show prices on this page",
+				"showsPrices": "Shows prices",
+				"withoutPrices": "The page shows no prices."
+			},
+			"banner": {
+				"approvalTitle": "Waiting for approval",
+				"approval": "Somebody has to approve this order first.",
+				"approvalWaiting": "Waiting for {{names}}.",
+				"approvalOpen": "Open {{task}}",
+				"grownTitle": "This order needs approval again",
+				"grown": "It is worth more than was approved. Nothing ships and nothing is invoiced until then. Ask for approval, or close the new line short.",
+				"closedTitle": "Closed by {{name}}, {{date}}",
+				"cancelledTitle": "Cancelled by {{name}}, {{date}}"
+			},
+			"demand": {
+				"title": "For sales orders",
+				"more_one": "And {{count}} more order.",
+				"more_other": "And {{count}} more orders."
+			},
+			"problems": {
+				"noLines": "Add a line first.",
+				"customerPoMissing": "Type the customer's order number first.",
+				"customerPoUsed": "{{order}} has the same customer's order number, {{customerPo}}.",
+				"promisedDateMissing": "{{item}} has no promised date.",
+				"priceMissing": "{{item}} has no price.",
+				"itemObsolete": "{{item}} is no longer in use.",
+				"itemDraft": "{{item}} is still a draft.",
+				"shortStock": "{{item}}: {{wanted}} needed, {{available}} in stock.",
+				"approvalProject": "Nobody can be asked: choose a project for approvals in the Sales settings first.",
+				"overShipment": "{{item}}: {{total}} would be shipped, {{ordered}} ordered.",
+				"lineClosedShort": "{{line}} was closed short. Open the line again to ship more.",
+				"linesToShip_one": "{{count}} line has not fully shipped.",
+				"linesToShip_other": "{{count}} lines have not fully shipped.",
+				"linesToInvoice_one": "{{count}} line is not fully invoiced.",
+				"linesToInvoice_other": "{{count}} lines are not fully invoiced.",
+				"workOpen_one": "{{count}} task or work order for it is still open. It stays as it is.",
+				"workOpen_other": "{{count}} tasks or work orders for it are still open. They stay as they are.",
+				"workOverOrder": "{{item}}: {{total}} would be made or bought, {{ordered}} ordered.",
+				"recentlySent": "It was sent to {{to}} a moment ago.",
+				"emailOff": "This server can't send email."
+			},
+			"warnings": {
+				"customerPoUsed": "The customer's order number was on another order.",
+				"priceMissing": "A line without a price.",
+				"itemObsolete": "An item no longer in use.",
+				"itemDraft": "An item still in draft.",
+				"shortStock": "Not enough in stock.",
+				"overShipment": "More left than was ordered.",
+				"overInvoice": "More invoiced than was ordered.",
+				"linesToShip": "Some lines had not fully shipped.",
+				"linesToInvoice": "Some lines were not fully invoiced.",
+				"workOpen": "Work for it was still open.",
+				"workOverOrder": "More made or bought than was ordered.",
+				"recentlySent": "It had been sent a moment before."
+			},
+			"history": {
+				"changed": "Changed",
+				"why": "{{said}} ({{reason}})",
+				"lineAdded": "added the line {{line}}",
+				"linesAdded_one": "added {{count}} line",
+				"linesAdded_other": "added {{count}} lines",
+				"lineUpdated": "changed the line {{line}}",
+				"lineRemoved": "removed the line {{line}}",
+				"confirmed": "confirmed the order",
+				"linesApproved": "approved the new lines",
+				"approvalRequested": "asked for approval, policy {{policy}}",
+				"approvalNotAsked": "couldn't ask for approval",
+				"approvalWithdrawn": "took the order back from approval",
+				"approvalRejected": "rejected the order",
+				"approvalChanges": "asked for changes",
+				"approvalEnded": "ended the approval",
+				"confirmStopped": "approved the order, but it can't be confirmed yet",
+				"shipped": "shipped {{shipment}}",
+				"takenBack_one": "took {{count}} shipped line back",
+				"takenBack_other": "took {{count}} shipped lines back",
+				"workStarted": "started {{number}} for {{line}}",
+				"taskMade": "made a task for {{line}}",
+				"requestMade": "asked purchasing to buy {{line}}",
+				"lineClosed": "closed the line {{line}} short",
+				"lineOpened": "opened the line {{line}} again",
+				"closed": "closed the order",
+				"cancelled": "cancelled the order",
+				"reopened": "reopened the order",
+				"sent": "sent the order to {{to}}",
+				"sendFailed": "tried to send the order, but the email didn't go out",
+				"linkCreated": "made a customer link",
+				"linkRevoked": "turned off a customer link"
+			},
+			"toast": {
+				"created": "Order {{number}} created",
+				"saved": "Order saved",
+				"lineAdded": "Line added",
+				"lineNeedsApproval": "Line added. The order needs approval again.",
+				"lineSaved": "Line saved",
+				"lineRemoved": "Line removed",
+				"lineClosedShort": "Line closed short",
+				"lineOpened": "Line opened again",
+				"confirmed": "Order {{number}} confirmed",
+				"sentForApproval": "Approval asked for",
+				"withdrawn": "Order taken back from approval",
+				"shipped": "Shipment {{number}} posted",
+				"workOrderMade": "Work order created",
+				"taskMade": "Task created",
+				"requestMade": "Purchase request created",
+				"emailed": "Order sent to {{to}}",
+				"closed": "Order closed",
+				"cancelled": "Order cancelled",
+				"reopened": "Order reopened",
+				"deleted": "Order {{number}} deleted",
+				"pdf": "Making the PDF…",
+				"exportCut": "The file holds only the first orders. Narrow the list to export the rest.",
+				"exportFailed": "The export didn't work. Try again.",
+				"movedOn": "Someone changed this order in the meantime. You see it as it is now.",
+				"failed": "That didn't work. Try again."
+			},
+			"audit": {
+				"category": "Sales orders",
+				"confirmed": "Sales order confirmed",
+				"statusChanged": "Sales order status changed",
+				"deleted": "Sales order deleted"
+			},
+			"webhookFamily": {
+				"label": "Sales orders",
+				"description": "A sales order was created, confirmed, shipped, closed or is late. Never with a price."
+			},
+			"approvalPolicy": {
+				"name": "Sales orders",
+				"description": "Asked when an order is confirmed. It stays a draft for the customer until the approvers agree. Amounts count in the order's own currency."
+			},
+			"rules": {
+				"confirmed": "a sales order is confirmed",
+				"shipped": "a sales order has fully shipped",
+				"cancelled": "a sales order is cancelled",
+				"late": "a sales order is late"
+			},
+			"notice": {
+				"lateTitle": "{{orderNumber}} is late",
+				"lateVerb": "A sales order is late",
+				"lateContent_one": "{{count}} line for {{customerName}} hasn't left on its day.",
+				"lateContent_other": "{{count}} lines for {{customerName}} haven't left on their day.",
+				"open": "Open order"
+			}
+		},
+		"invoices": {
+			"pdf": {
+				"title": "Invoice",
+				"from": "From",
+				"billTo": "Bill to",
+				"ourTaxId": "Our tax ID",
+				"customerTaxId": "Customer's tax ID",
+				"draftNote": "Draft. This is not an invoice yet.",
+				"voidNote": "Void. Nothing is owed on this invoice.",
+				"notes": "Notes"
+			},
+			"email": {
+				"subject": "Invoice {{number}} from {{company}}",
+				"greeting": "Hello {{name}},",
+				"greetingNoName": "Hello,",
+				"body": "Please find invoice {{number}} attached. It is due on {{date}}.",
+				"footer": "Sent by {{company}}"
+			},
+			"audit": {
+				"category": "Invoices",
+				"sent": "Invoice sent",
+				"paid": "Invoice marked as paid",
+				"voided": "Invoice voided"
+			},
+			"webhookFamily": {
+				"label": "Invoices",
+				"description": "An invoice was sent, paid or voided. Never with an amount."
+			},
+			"fields": {
+				"status": "Status",
+				"customer": "Customer",
+				"contact": "Contact",
+				"billTo": "Billing address",
+				"customerPo": "Customer's order number",
+				"order": "Order",
+				"job": "Service job",
+				"currency": "Currency",
+				"taxPercent": "Tax",
+				"invoiceDate": "Invoice date",
+				"dueDate": "Due date",
+				"terms": "Terms",
+				"customerNotes": "Note to the customer",
+				"sent": "Sent",
+				"emailed": "Emailed",
+				"paid": "Paid"
+			},
+			"lines": {
+				"title": "Lines",
+				"description": "Description",
+				"quantity": "Quantity",
+				"unitPrice": "Unit price",
+				"discount": "Discount",
+				"amount": "Amount",
+				"empty": "No lines yet.",
+				"item": "Item",
+				"unit": "Unit",
+				"noUnit": "No unit",
+				"customerPart": "Customer's part number",
+				"kind": "What is it?",
+				"other": "Something else",
+				"add": "Add line",
+				"edit": "Edit line",
+				"save": "Save line",
+				"newTitle": "Add a line",
+				"editTitle": "Edit line",
+				"emptyEditable": "No lines yet. Add what the customer pays for.",
+				"actionsFor": "Actions for {{name}}",
+				"remove": "Remove line",
+				"removeTitle": "Remove this line?",
+				"part": "Customer's part {{number}}",
+				"ofOrder": "{{billed}} of {{ordered}} on the order billed",
+				"lessPercent": "{{percent}}% off",
+				"pricePer": "Price for one {{unit}}",
+				"fromList": "This is the customer's price.",
+				"listPrice": "The customer's price is {{price}}.",
+				"useListPrice": "Use it",
+				"discountPercent": "Discount (%)"
+			},
+			"totals": {
+				"subtotal": "Subtotal",
+				"tax": "Tax ({{percent}}%)",
+				"total": "Total"
+			},
+			"new": "New invoice",
+			"back": "Invoices",
+			"details": "Details",
+			"someone": "Someone",
+			"createdBy": "Made by {{name}} on {{date}}",
+			"voidedBy": "Voided by {{name}} on {{date}}",
+			"notFoundTitle": "This invoice isn't here",
+			"notFoundDescription": "It was deleted, or you don't have access to it.",
+			"paidOn": "Paid on {{date}}",
+			"due": "Due {{date}}",
+			"overdue": "Overdue since {{date}}",
+			"views": {
+				"invoice": "Invoice",
+				"files": "Files",
+				"history": "History"
+			},
+			"problems": {
+				"empty": "The invoice has no lines. Add a line first.",
+				"zero": "The total is zero. Send it anyway?",
+				"nothingLeft": "Nothing is left to bill on this order.",
+				"needsApproval": "The order waits for approval. Invoice it after that.",
+				"recentlySent": "This invoice was just emailed to {{to}}. Send it again?",
+				"emailOff": "This server can't send email. Download the PDF and send it yourself.",
+				"tooMuch": "{{line}}: {{total}} would be billed, but only {{ordered}} was ordered."
+			},
+			"warnings": {
+				"tooMuch": "Billed more than was ordered",
+				"again": "Emailed again a short time later"
+			},
+			"history": {
+				"changed": "Changed",
+				"line": "Line",
+				"lineAdded": "Line added",
+				"lineRemoved": "Line removed",
+				"reason": "Reason",
+				"emailed": "Emailed to {{to}}",
+				"emailFailed": "The email could not be sent"
+			},
+			"toast": {
+				"movedOn": "Someone else changed this invoice. It shows the latest now.",
+				"failed": "That didn't work. Try again.",
+				"created": "Invoice {{number}} made",
+				"saved": "Invoice saved",
+				"deleted": "Invoice {{number}} deleted",
+				"sent": "Invoice marked as sent",
+				"emailed": "Invoice sent to {{to}}",
+				"paid": "Invoice marked as paid",
+				"unpaid": "Invoice is open again",
+				"voided": "Invoice voided",
+				"pdf": "Making the PDF",
+				"exportCut": "The file holds the first part only. Narrow the filters to get the rest.",
+				"exportFailed": "The export didn't work. Try again.",
+				"lineSaved": "Line saved",
+				"lineAdded": "Line added",
+				"lineRemoved": "Line removed"
+			},
+			"list": {
+				"search": "Search invoices",
+				"export": "Export CSV",
+				"anyStatus": "Any status",
+				"overdue": "Overdue",
+				"anyCustomer": "Any customer",
+				"from": "From",
+				"to": "To",
+				"dateFrom": "Invoice date from",
+				"dateTo": "Invoice date to",
+				"sort": "Sort by",
+				"sortNewest": "Newest first",
+				"sortDue": "Due date",
+				"sortInvoiceDate": "Invoice date",
+				"sortCustomer": "Customer",
+				"sortTotal": "Total",
+				"clear": "Clear filters",
+				"noMatchTitle": "No invoice matches",
+				"noMatchDescription": "Change the search or the filters.",
+				"emptyTitle": "No invoices yet",
+				"emptyDescription": "Make one from an order, or for a customer alone.",
+				"emptyServiceDescription": "Make one from a finished service job, or for a customer alone."
+			},
+			"owed": {
+				"title": "What customers owe",
+				"open_one": "{{count}} open invoice",
+				"open_other": "{{count}} open invoices",
+				"overdue_one": "{{count}} overdue",
+				"overdue_other": "{{count}} overdue"
+			},
+			"create": {
+				"title": "New invoice",
+				"orderDescription": "It starts as a draft. The customer sees nothing until you send it.",
+				"customerDescription": "It starts as an empty draft. Add the lines next.",
+				"submit": "Make invoice",
+				"source": "Invoice for",
+				"fromOrder": "An order",
+				"fromCustomer": "A customer, without an order",
+				"allBilled": "Everything on this order is billed.",
+				"notNow": "This order can't be invoiced now: it is a draft, closed, cancelled or waits for approval.",
+				"quantities": "How much to bill",
+				"nothingLeftYet": "Nothing was shipped that isn't billed yet. Type a quantity to bill ahead.",
+				"shipped": "{{shipped}} of {{ordered}} shipped",
+				"billed": "{{quantity}} billed",
+				"quantityOf": "Quantity to bill of {{name}}",
+				"chooseOrder": "Choose an order",
+				"searchOrder": "Search orders",
+				"noOrderMatches": "No order matches.",
+				"noOrder": "No order is waiting for an invoice.",
+				"ready": "Ready to bill"
+			},
+			"edit": {
+				"title": "Edit invoice {{number}}",
+				"save": "Save",
+				"currencyInvalid": "Type a currency code like USD or EUR.",
+				"dueTooEarly": "The due date can't be before the invoice date.",
+				"dueHint": "Leave it empty to use the terms.",
+				"taxPercent": "Tax (%)",
+				"notesHint": "Printed on the invoice."
+			},
+			"send": {
+				"title": "Email invoice {{number}}",
+				"draftDescription": "The customer gets the PDF, and the invoice counts as sent. It can't be edited after that.",
+				"description": "The customer gets the same PDF again.",
+				"submit": "Send",
+				"offTitle": "Email is off on this server",
+				"offDescription": "Download the PDF, send it yourself, then mark the invoice as sent.",
+				"lastSent": "Last sent to {{to}} on {{date}}.",
+				"to": "To",
+				"toHint": "Separate several addresses with a comma.",
+				"language": "Language",
+				"subject": "Subject",
+				"message": "Message"
+			},
+			"pay": {
+				"title": "Mark invoice {{number}} as paid",
+				"description": "Use this when all of the money has arrived.",
+				"day": "Paid on",
+				"note": "Note",
+				"noteHint": "For example the bank's reference. Only your team sees it."
+			},
+			"actions": {
+				"edit": "Edit details",
+				"email": "Email to customer",
+				"emailAgain": "Email again",
+				"markSent": "Mark as sent",
+				"pdf": "Download PDF",
+				"pdfDraft": "Download draft PDF",
+				"copy": "Make a copy",
+				"unpay": "Undo paid",
+				"void": "Void invoice",
+				"delete": "Delete draft",
+				"pay": "Mark as paid"
+			},
+			"markSent": {
+				"title": "Mark invoice {{number}} as sent?",
+				"description": "Nothing is emailed. Use this when you sent it yourself. It can't be edited after that."
+			},
+			"unpay": {
+				"title": "Undo the payment?",
+				"description": "The invoice is open again and counts as owed."
+			},
+			"void": {
+				"title": "Void invoice {{number}}?",
+				"description": "Nothing is owed on it anymore. It stays in the list as voided, and this can't be undone.",
+				"orderDescription": "Nothing is owed on it anymore, and its quantities can be billed again on order {{order}}. This can't be undone."
+			},
+			"delete": {
+				"title": "Delete draft {{number}}?",
+				"description": "The draft and its lines are gone for good.",
+				"orderDescription": "The draft is gone for good, and its quantities can be billed again on order {{order}}."
+			}
+		},
+		"prices": {
+			"hidden": "Hidden",
+			"hiddenHint": "Your role can't see sales prices.",
+			"noAccessTitle": "You can't see sales prices",
+			"new": "New price list",
+			"emptyTitle": "No price lists yet",
+			"emptyDescription": "Set an item's sale price on its page, or make a price list for a group of customers.",
+			"standard": "Standard",
+			"off": "Off",
+			"later": "Not started",
+			"ended": "Ended",
+			"validBetween": "{{from}} to {{to}}",
+			"validFrom": "From {{from}}",
+			"validTo": "Until {{to}}",
+			"from": "from {{quantity}}:",
+			"forType": "For {{type}}",
+			"customers_one": "{{count}} customer",
+			"customers_other": "{{count}} customers",
+			"items_one": "{{count}} item",
+			"items_other": "{{count}} items",
+			"back": "Prices",
+			"missingTitle": "Price list not found",
+			"missingDescription": "It was deleted, or the link is wrong.",
+			"turnOff": "Turn off",
+			"turnOn": "Turn on",
+			"delete": "Delete",
+			"deleteHint": "Its prices are deleted. Quotes and orders keep the prices they have.",
+			"deleteUsedHint_one": "{{count}} customer uses this list and gets the standard prices instead. Quotes and orders keep the prices they have.",
+			"deleteUsedHint_other": "{{count}} customers use this list and get the standard prices instead. Quotes and orders keep the prices they have.",
+			"validity": "Valid",
+			"always": "Always",
+			"everyoneElse": "Everyone without a list of their own",
+			"moreCustomers_one": "and {{count}} more",
+			"moreCustomers_other": "and {{count}} more",
+			"inUse": "On",
+			"yes": "Yes",
+			"no": "No",
+			"addItem": "Add item",
+			"addItemHint": "Choose the item, then its prices.",
+			"search": "Search items",
+			"noMatch": "No item matches.",
+			"emptyList": "No items on this list yet. An item without a price here gets its standard price.",
+			"itemOff": "Turned off",
+			"removeTitle": "Take {{item}} off the list?",
+			"remove": "Take off",
+			"removeHint": "Customers of this list get the item's standard price again.",
+			"history": {
+				"set": "changed the prices of {{item}}",
+				"removed": "took {{item}} off the list"
+			},
+			"form": {
+				"newTitle": "New price list",
+				"editTitle": "Edit price list",
+				"hint": "Give it to customers on their page, or to every customer of a type. The dates limit when it is used.",
+				"standardHint": "The standard list holds the items' own sale prices. It is always used, for everyone without a list of their own.",
+				"create": "Create list",
+				"name": "Name",
+				"nameExample": "Distributors 2027",
+				"type": "Customer type",
+				"typeHint": "Customers of this type use the list, unless they have one of their own.",
+				"validFrom": "Valid from",
+				"validTo": "Valid until",
+				"copy": "Copy prices from",
+				"copyNothing": "Start empty"
+			},
+			"breaks": {
+				"title": "Prices for {{item}}",
+				"description": "The price of one {{unit}}, from the quantity on. A larger quantity can have a lower price.",
+				"from": "From quantity",
+				"fromOf": "From quantity, price {{line}}",
+				"price": "Price",
+				"priceOf": "Price {{line}}",
+				"add": "Add a price",
+				"remove": "Remove price {{line}}",
+				"allRemoved": "No prices. Saving now takes the item off the list.",
+				"incomplete": "Every price needs a quantity."
+			},
+			"item": {
+				"title": "Sales",
+				"loading": "Loading sale prices",
+				"salePrice": "Sale price",
+				"set": "Set a price",
+				"change": "Change",
+				"none": "No sale price yet.",
+				"dialogTitle": "Sale price of {{item}}",
+				"dialogHint": "The price of one {{unit}}, from the quantity on. Customers without a price list of their own pay it."
+			},
+			"audit": {
+				"category": "Prices",
+				"changed": "Price list changed"
+			},
+			"typeCustomers": "{{type}} customers without a list of their own"
+		},
+		"rules": {
+			"problems": {
+				"thisLine": "This line",
+				"notSold": "{{item}} may not be sold to this customer.",
+				"minQuantity": "{{item}}: the smallest quantity is {{limit}}.",
+				"maxQuantity": "{{item}}: the largest quantity is {{limit}}.",
+				"quantityMultiple": "{{item}} is sold in steps of {{limit}}.",
+				"minUnitPrice": "{{item}}: the price is below the lowest one allowed.",
+				"maxDiscount": "{{item}}: the discount is above {{limit}}%."
+			},
+			"empty": "No rules yet. A rule checks every quote and order line, for example a smallest quantity.",
+			"add": "Add rule",
+			"warn": "Warns",
+			"block": "Stops",
+			"activeOf": "{{name}} is on",
+			"everyItem": "Every item",
+			"everyone": "every customer",
+			"inCategory": "items in {{category}}",
+			"ofType": "customers of type {{type}}",
+			"summary": "{{limit}} · {{what}} · {{who}}",
+			"removeHint": "Lines already saved stay as they are.",
+			"conditions": {
+				"notSold": "Not sold",
+				"minQuantity": "Smallest quantity",
+				"maxQuantity": "Largest quantity",
+				"quantityMultiple": "Sold in steps of",
+				"minUnitPrice": "Lowest unit price",
+				"maxDiscount": "Largest discount"
+			},
+			"form": {
+				"editTitle": "Edit rule",
+				"hint": "Checked on every quote and order line it covers.",
+				"name": "Name",
+				"nameExample": "Cable sold by the 10 m",
+				"condition": "Check",
+				"quantity": "Quantity",
+				"price": "Price",
+				"priceHint": "After the discount, in the document's currency.",
+				"percent": "Percent",
+				"items": "Items",
+				"oneItem": "One item",
+				"category": "Category",
+				"customers": "Customers",
+				"oneCustomer": "One customer",
+				"type": "Customer type",
+				"severity": "When it fails",
+				"warnHint": "Warn, and let people go on",
+				"blockHint": "Stop the line from being saved",
+				"message": "Message",
+				"messageHint": "Shown instead of the standard sentence. Leave empty to use it.",
+				"where": "Customers never see rules or their messages."
+			},
+			"everyoneOption": "Every customer"
+		},
+		"quotes": {
+			"new": "New quote",
+			"back": "Back to quotes",
+			"details": "Details",
+			"done": "Done",
+			"someone": "Someone",
+			"from": "from",
+			"percent": "{{percent}}%",
+			"numberRevision": "{{number}} R{{revision}}",
+			"noReason": "No reason",
+			"createdBy": "Created by {{name}}, {{date}}",
+			"validUntil": "Valid until {{date}}",
+			"validDays_one": "{{count}} day after sending",
+			"validDays_other": "{{count}} days after sending",
+			"ended": "Ended {{date}}",
+			"notFoundTitle": "This quote isn't here",
+			"notFoundDescription": "It was deleted, or you can't open it.",
+			"views": {
+				"quote": "Quote",
+				"revisions": "Revisions",
+				"files": "Files",
+				"history": "History"
+			},
+			"fields": {
+				"status": "Status",
+				"customer": "Customer",
+				"contact": "Contact",
+				"shipTo": "Delivery address",
+				"billTo": "Billing address",
+				"reference": "Customer's reference",
+				"expiresOn": "Valid until",
+				"owner": "Owner",
+				"currency": "Currency",
+				"taxPercent": "Tax",
+				"terms": "Terms",
+				"customerNotes": "Note to the customer",
+				"internalNotes": "Internal notes",
+				"customerPo": "Customer's order number",
+				"sent": "Sent",
+				"opportunity": "Opportunity",
+				"request": "Request",
+				"order": "Order"
+			},
+			"actions": {
+				"edit": "Edit details",
+				"send": "Send",
+				"email": "Email again",
+				"links": "Customer links",
+				"accept": "Record a yes",
+				"lose": "Mark as lost",
+				"convert": "Create order",
+				"pdf": "Download PDF",
+				"revise": "New revision",
+				"copy": "Copy to a new quote",
+				"cancel": "Cancel quote",
+				"delete": "Delete draft"
+			},
+			"list": {
+				"search": "Search quotes",
+				"anyStatus": "Any status",
+				"open": "Open",
+				"won": "Won",
+				"anyCustomer": "Any customer",
+				"sort": "Sort by",
+				"sortNewest": "Newest first",
+				"sortExpires": "Ending first",
+				"sortCustomer": "Customer name",
+				"sortNumber": "Quote number",
+				"lines_one": "{{count}} line",
+				"lines_other": "{{count}} lines",
+				"order": "Order {{number}}",
+				"clear": "Clear filters",
+				"noMatchTitle": "No quote matches",
+				"noMatchDescription": "Change the search or the filters.",
+				"emptyTitle": "No quotes yet",
+				"emptyDescription": "Start a quote, add lines with one or more quantities, then send it to the customer.",
+				"export": "Export CSV"
+			},
+			"create": {
+				"title": "New quote",
+				"description": "The customer's contact, addresses, currency and tax come along. You add lines next.",
+				"submit": "Create quote",
+				"expiresHint": "Leave it empty to use your workspace's usual time."
+			},
+			"form": {
+				"title": "Edit {{quote}}",
+				"save": "Save",
+				"sentNote": "The customer has this quote, so only these can change. For anything else, make a new revision.",
+				"noOwner": "Nobody",
+				"expiresHint_one": "Empty: {{count}} day after sending.",
+				"expiresHint_other": "Empty: {{count}} days after sending.",
+				"currencyHint": "Another currency looks up list prices again.",
+				"tax": "Tax in percent",
+				"taxHint": "Worked out on the total.",
+				"termsHint": "Printed at the end of the quote.",
+				"customerNotesHint": "Printed on the quote.",
+				"internalNotesHint": "Never printed or shared."
+			},
+			"lines": {
+				"title": "Lines",
+				"add": "Add line",
+				"reprice": "Update prices",
+				"repriceHint": "Looks up price lists again. Prices you typed stay.",
+				"item": "Item",
+				"quantity": "Quantity",
+				"unitPrice": "Unit price",
+				"amount": "Amount",
+				"leadTime": "Lead time",
+				"empty": "No lines yet.",
+				"emptyEditable": "No lines yet. Add what you want to offer.",
+				"charge": "One-off charge",
+				"part": "Their part {{number}}",
+				"internalNote": "Internal: {{note}}",
+				"noQuote": "Not quoted",
+				"unpriced": "No price yet",
+				"discount": "−{{percent}}%",
+				"days_one": "{{count}} day",
+				"days_other": "{{count}} days",
+				"margin": "Margin {{percent}}%",
+				"taken": "Accepted",
+				"notTaken": "Not accepted",
+				"edit": "Edit line",
+				"up": "Move up",
+				"down": "Move down",
+				"remove": "Remove",
+				"removeTitle": "Remove this line?",
+				"actionsFor": "Actions for {{name}}"
+			},
+			"lineForm": {
+				"newTitle": "Add a line",
+				"editTitle": "Edit line",
+				"add": "Add line",
+				"save": "Save line",
+				"kind": "What is it?",
+				"item": "Item",
+				"other": "Other goods or work",
+				"charge": "One-off charge",
+				"chargeExample": "For example tooling or freight",
+				"chargeHint": "Always billed, whatever the customer picks.",
+				"description": "Description",
+				"quantities": "Quantities and prices",
+				"addQuantity": "Add a quantity",
+				"removeQuantity": "Remove the quantity {{quantity}}",
+				"twice": "Each quantity can be there once.",
+				"priceHint": "Leave a price empty to use the customer's price list.",
+				"discount": "Discount %",
+				"leadTime": "Days",
+				"noQuote": "We don't quote this line",
+				"reason": "Why not?",
+				"reasonHint": "The customer doesn't see it.",
+				"unit": "Unit",
+				"noUnit": "No unit",
+				"partNumber": "Customer's part number",
+				"unitCost": "Our cost for one",
+				"unitCostHint": "Only for the margin. Never shown to the customer.",
+				"unitCostItemHint": "Empty: the item's own cost. Never shown to the customer.",
+				"note": "Note to the customer",
+				"noteHint": "Printed under the line.",
+				"internalNote": "Internal note",
+				"internalNoteHint": "Never printed or shared."
+			},
+			"totals": {
+				"subtotal": "Subtotal",
+				"tax": "Tax ({{percent}}%)",
+				"total": "Total",
+				"from": "Total from",
+				"fromHint": "Some lines have several quantities. This counts the smallest of each.",
+				"cost": "Cost",
+				"margin": "Margin",
+				"internal": "Only people who may see costs see this."
+			},
+			"send": {
+				"title": "Send {{quote}}",
+				"againTitle": "Email {{quote}} again",
+				"againDescription": "The same quote goes out again with its PDF. Answers come to you.",
+				"descriptionUntil": "The quote is fixed from now on and stands until {{date}}.",
+				"descriptionDays_one": "The quote is fixed from now on and stands for {{count}} day.",
+				"descriptionDays_other": "The quote is fixed from now on and stands for {{count}} days.",
+				"way": "How does it go out?",
+				"wayEmail": "By email with the PDF",
+				"wayLink": "As a private link I pass on",
+				"wayMark": "I send it myself",
+				"linkHint": "You get a link to copy. The customer reads the quote there and accepts or declines it, without signing in.",
+				"linkHintNoAnswers": "You get a link to copy. The customer reads the quote there, without signing in.",
+				"markHint": "The quote is marked as sent. Download the PDF and send it as you like.",
+				"linkTitle": "The quote is sent",
+				"linkDescription": "Pass this link on to the customer. Anyone with it can open the quote.",
+				"linkLabel": "Link for the customer",
+				"linkOnce": "Copy it now: it's shown only once. It works until {{date}}.",
+				"to": "To",
+				"toHint": "Several addresses: put commas between them.",
+				"language": "Language",
+				"subject": "Subject",
+				"message": "Message",
+				"pdfHint": "The quote is attached as a PDF.",
+				"includeLink": "Add a private link where the customer reads and answers the quote",
+				"includeLinkNoAnswers": "Add a private link where the customer reads the quote",
+				"offTitle": "This server can't send email",
+				"offDescription": "Pass a link on yourself, or ask an admin to set up email.",
+				"submit": "Send",
+				"submitLink": "Send and get the link",
+				"submitMark": "Mark as sent"
+			},
+			"links": {
+				"title": "Customer links",
+				"description": "Anyone with a link can read this quote and accept or decline it, without signing in. They see none of your costs or internal notes.",
+				"descriptionNoAnswers": "Anyone with a link can read this quote, without signing in. They see none of your costs or internal notes."
+			},
+			"accept": {
+				"title": "The customer said yes",
+				"description": "Choose what they take. This counts as their answer.",
+				"submit": "Save the answer",
+				"lines": "Accepted lines",
+				"charges": "Always included: {{names}}",
+				"quantityOf": "Quantity of {{name}}",
+				"name": "Who said yes?",
+				"note": "Note"
+			},
+			"lose": {
+				"title": "Mark this quote as lost",
+				"description": "Its links stop taking answers. You can still make a new revision.",
+				"submit": "Mark as lost",
+				"reason": "Why was it lost?",
+				"noReasons": "Add reasons under Sales, Settings.",
+				"note": "Note"
+			},
+			"revise": {
+				"title": "Make a new revision of {{quote}}?",
+				"description": "You get a draft with the same number to change and send. This one becomes replaced, and its links stop now."
+			},
+			"copy": {
+				"title": "Copy {{quote}}?",
+				"description": "You get a new draft for the same customer, with its own number. List prices are looked up again."
+			},
+			"cancel": {
+				"title": "Cancel {{quote}}?",
+				"description": "Its links stop, and nobody can accept it any more. This can't be undone."
+			},
+			"delete": {
+				"description": "This draft goes away with its lines. This can't be undone.",
+				"revisionDescription": "This draft goes away, and the revision before it stands again. Its links stay off: share it anew."
+			},
+			"banner": {
+				"revisionTitle": "You are changing a quote",
+				"revision": "The customer still has the revision before this one. Send this draft to replace it.",
+				"openBefore": "Open the revision before",
+				"acceptedBy": "Accepted by {{name}}, {{date}}",
+				"accepted": "Accepted {{date}}",
+				"partly": "The customer took part of it. The lines marked as not accepted stay out of the order.",
+				"customerPo": "Their order number: {{number}}",
+				"recordedBy": "Written down by {{name}}",
+				"online": "Answered on the quote's page",
+				"order": "Open order {{number}}",
+				"ordered": "An order was made from it.",
+				"declinedBy": "Declined by {{name}}, {{date}}",
+				"lost": "Lost {{date}}",
+				"expired": "This quote ended {{date}}",
+				"expiredHint": "Make a new revision to offer it again.",
+				"cancelled": "This quote was cancelled",
+				"cancelledHint": "Copy it to start again.",
+				"replaced": "A newer revision replaced this one",
+				"openLatest": "Open {{quote}}"
+			},
+			"revisions": {
+				"sent": "Sent {{date}}",
+				"created": "Created {{date}}",
+				"here": "This one",
+				"compare": "Compare",
+				"compareWith": "Compare with {{quote}}"
+			},
+			"compare": {
+				"title": "What changed",
+				"between": "From {{before}} to {{after}}",
+				"description": "The two revisions side by side.",
+				"same": "Nothing the customer sees is different.",
+				"empty": "Empty",
+				"yes": "Yes",
+				"no": "No",
+				"becomes": "becomes",
+				"added": "Added",
+				"removed": "Removed",
+				"changed": "Changed",
+				"notOffered": "Not offered",
+				"sameLines_one": "{{count}} other line is the same.",
+				"sameLines_other": "{{count}} other lines are the same."
+			},
+			"problems": {
+				"noLines": "Add a line with a price first.",
+				"pastDate": "The quote's last day has passed. Choose a later day.",
+				"itemInactive": "{{line}} is not in use. Remove it or turn the item back on.",
+				"unpriced": "{{line}} has no price yet.",
+				"free": "{{line}} has the price 0.",
+				"emailOff": "This server can't send email."
+			},
+			"history": {
+				"changed": "Changed",
+				"lineAdded": "added the line {{line}}",
+				"linesAdded_one": "added {{count}} line",
+				"linesAdded_other": "added {{count}} lines",
+				"lineUpdated": "changed the line {{line}}",
+				"lineRemoved": "removed the line {{line}}",
+				"repriced_one": "updated {{count}} price",
+				"repriced_other": "updated {{count}} prices",
+				"sent": "sent the quote",
+				"sentTo": "sent the quote to {{to}}",
+				"emailed": "emailed the quote again to {{to}}",
+				"sendFailed": "The email didn't go out",
+				"accepted": "recorded the customer's yes",
+				"acceptedBy": "{{name}} accepted the quote",
+				"declinedBy": "{{name}} declined the quote",
+				"lost": "marked the quote as lost",
+				"expired": "The quote ended without an answer",
+				"cancelled": "cancelled the quote",
+				"replaced": "replaced it with {{quote}}",
+				"revised": "started this revision from {{quote}}",
+				"restored": "deleted the newer draft, so this revision stands again",
+				"converted": "created the order {{order}}",
+				"linkCreated": "created a customer link",
+				"linkRevoked": "turned off a customer link"
+			},
+			"toast": {
+				"created": "Quote {{number}} created",
+				"saved": "Quote saved",
+				"lineAdded": "Line added",
+				"lineSaved": "Line saved",
+				"lineRemoved": "Line removed",
+				"repriced_one": "{{count}} price updated",
+				"repriced_other": "{{count}} prices updated",
+				"pricesSame": "Every price is up to date",
+				"sent": "Quote {{number}} is marked as sent",
+				"emailed": "Quote sent to {{to}}",
+				"notEmailed": "The quote is marked as sent, but the email didn't go out. Email it again.",
+				"accepted": "Answer saved",
+				"lost": "Quote marked as lost",
+				"revised": "New revision created",
+				"converted": "Order {{number}} created",
+				"cancelled": "Quote cancelled",
+				"deleted": "{{quote}} deleted",
+				"pdf": "Making the PDF…",
+				"movedOn": "Someone changed this quote in the meantime. You see it as it is now.",
+				"failed": "That didn't work. Try again.",
+				"exportCut": "The file holds the first part only. Narrow the filters to get the rest.",
+				"exportFailed": "The export didn't work. Try again."
+			},
+			"pdf": {
+				"title": "Quote",
+				"from": "From",
+				"contact": "Your contact",
+				"taxId": "Our tax ID",
+				"date": "Date",
+				"draftNote": "Draft. This is not an offer yet.",
+				"chooseQuantity": "Some lines have several quantities. Choose one for each line.",
+				"leadTime_one": "{{count}} day",
+				"leadTime_other": "{{count}} days",
+				"taxOnTop": "Prices are before tax. Tax of {{percent}}% comes on top."
+			},
+			"email": {
+				"subject": "Quote {{number}} from {{company}}",
+				"greeting": "Hello {{name}},",
+				"greetingNoName": "Hello,",
+				"body": "Please find our quote {{number}} attached. Reply to this email if you have any questions.",
+				"open": "Open the quote",
+				"linkNote": "This link is private. Anyone who has it can open the quote.",
+				"footer": "Sent by {{company}}"
+			},
+			"rules": {
+				"sent": "a quote is sent",
+				"accepted": "a quote is accepted",
+				"lost": "a quote is lost or declined",
+				"expired": "a quote ends without an answer"
+			},
+			"audit": {
+				"category": "Quotes",
+				"sent": "Quote sent",
+				"answered": "Quote answered"
+			},
+			"webhookFamily": {
+				"label": "Quotes",
+				"description": "A quote was sent, answered or ended. Never with a price."
+			},
+			"notice": {
+				"answeredTitle": "Quote answered",
+				"answeredVerb": "answered a quote",
+				"expiredTitle": "Quote ended",
+				"expiredVerb": "A quote ended",
+				"expiredContent": "{{quote}} ended without an answer.",
+				"accepted": "{{name}} accepted {{quote}}.",
+				"partlyAccepted": "{{name}} accepted part of {{quote}}.",
+				"declined": "{{name}} declined {{quote}}.",
+				"open": "Open quote"
+			}
+		},
+		"dashboard": {
+			"loading": "Loading the dashboard",
+			"toShip": "Orders to ship",
+			"lateLines": "Late lines",
+			"toInvoice": "Shipped, not invoiced",
+			"draft": "Drafts",
+			"inApproval": "Waiting for approval",
+			"nothingLate": "Nothing is late.",
+			"allLate": "All late orders",
+			"toSend": "{{quantity}} to ship",
+			"sold": "Sales",
+			"currency": "Currency",
+			"period": "Period",
+			"months_one": "Last month",
+			"months_other": "Last {{count}} months",
+			"openValue": "Goods still to ship are worth {{amount}}.",
+			"pricesHidden": "Your role can't see sales prices, so amounts are left out.",
+			"beforeTax": "Before tax",
+			"shipped": "Shipped by month",
+			"invoiced": "Invoiced by month",
+			"nothingShipped": "Nothing shipped in this period.",
+			"nothingInvoiced": "Nothing invoiced in this period.",
+			"emptyTitle": "Nothing sold yet",
+			"emptyDescription": "Orders, late lines and sales by month show here once you have quotes or orders.",
+			"funnel": {
+				"opportunities": "Open opportunities",
+				"waiting": "Quotes waiting",
+				"won": "Quotes won",
+				"lost": "Quotes lost",
+				"orders": "Orders confirmed"
+			}
+		},
+		"settings": {
+			"saved": "Saved",
+			"saveError": "That wasn't saved. Try again.",
+			"noProject": "No project",
+			"hiddenProject": "A project you can't open",
+			"days": "days",
+			"daysRange": "Enter whole days from {{min}} to 365.",
+			"termsHint": "Printed at the end of every document of this kind.",
+			"pipeline": {
+				"description": "Every task in this project is a deal. Its columns are the stages.",
+				"project": "Pipeline project",
+				"projectHint": "Moving a task to a done column wins the deal; cancelling it loses it."
+			},
+			"quotes": {
+				"description": "How long quotes stay valid, and what customers can do with them.",
+				"validDays": "Valid for",
+				"validDaysHint": "Counted from the day a quote is sent.",
+				"online": "Answer online",
+				"onlineHint": "Customers can accept or decline a quote on its page.",
+				"terms": "Quote terms"
+			},
+			"orders": {
+				"description": "What an order needs before it is confirmed, and where its work goes.",
+				"customerPo": "Customer order number",
+				"customerPoHint": "An order can't be confirmed without the customer's own order number.",
+				"promisedDate": "Promised date",
+				"promisedDateHint": "An order can't be confirmed without a promised date on every line.",
+				"workProject": "Project for order work",
+				"workProjectHint": "Tasks made from order lines go here.",
+				"approvalProject": "Project for approvals",
+				"approvalProjectHint": "The approval tasks of orders go here.",
+				"linkDays": "Customer links valid for",
+				"linkDaysHint": "How long the links you send customers work: order status, quotes, and the default for portal links.",
+				"terms": "Order terms"
+			},
+			"invoices": {
+				"description": "When invoices are due, and how much more than ordered may be invoiced.",
+				"paymentDays": "Days to pay",
+				"paymentDaysHint": "Unless the customer has its own.",
+				"tolerance": "Invoice more than ordered",
+				"toleranceHint": "0 means never more than ordered.",
+				"toleranceRange": "Enter a percentage from 0 to 100.",
+				"within": "Within the limit",
+				"withinHint": "What happens when an invoice is above the order but within the limit.",
+				"warn": "Warn",
+				"silent": "Say nothing",
+				"terms": "Invoice terms"
+			},
+			"reasons": {
+				"lost": "Reasons a deal is lost",
+				"lostHint": "Offered when a deal or quote is lost.",
+				"noQuote": "Reasons a line isn't quoted",
+				"noQuoteHint": "Offered when a quote line gets no price.",
+				"lostExample": "Price too high",
+				"noQuoteExample": "Can't make it",
+				"newName": "New reason",
+				"nameOf": "Name of {{name}}",
+				"offered": "Offer {{name}}",
+				"add": "Add reason",
+				"removeHint": "Only a reason nobody used can be deleted.",
+				"inUse": "This reason is in use. Turn it off instead."
+			},
+			"rules": {
+				"title": "Sales rules",
+				"description": "Checks for every quote and order line: what may be sold, how much and at what price.",
+				"label": "Rules"
+			},
+			"customerFields": {
+				"title": "Customer fields",
+				"description": "Your own fields on every customer."
+			},
+			"audit": {
+				"category": "Sales",
+				"changed": "Sales settings changed"
+			}
+		},
+		"pipeline": {
+			"new": "New deal",
+			"edit": "Edit",
+			"customer": "Customer",
+			"anyCustomer": "Any customer",
+			"value": "Value",
+			"expectedClose": "Expected close",
+			"stage": "Stage",
+			"total": "Total",
+			"view": "View",
+			"board": "Board",
+			"list": "List",
+			"search": "Search deals",
+			"openProject": "Open the project",
+			"cut": "Showing {{shown}} of {{total}} deals. Search or filter to find the rest.",
+			"emptyStage": "No deals",
+			"emptyTitle": "No deals yet",
+			"emptyDescription": "Add a deal for every customer that might buy. Move it through the stages until it is won or lost.",
+			"noMatchTitle": "No deal matches",
+			"noMatchDescription": "Try other words or clear the filters.",
+			"hiddenTitle": "You can't open the pipeline project",
+			"hiddenDescription": "Deals are tasks in a project you aren't a member of. Ask its owner to add you.",
+			"closeLate": "Was to close {{date}}",
+			"closeBy": "Close by {{date}}",
+			"drag": "Move {{name}}",
+			"actionsFor": "Actions for {{name}}",
+			"createQuote": "Create quote",
+			"moveTo": "Move to",
+			"markWon": "Mark won",
+			"markLost": "Mark lost",
+			"reopen": "Open again",
+			"markedWon": "Deal won",
+			"markedLost": "Deal lost",
+			"reopened": "Deal is open again",
+			"moveFailed": "The deal wasn't moved. Try again.",
+			"outcome": {
+				"label": "Outcome",
+				"open": "Open",
+				"won": "Won",
+				"lost": "Lost",
+				"all": "All"
+			},
+			"form": {
+				"newTitle": "New deal",
+				"newDescription": "Only the name is needed. A customer, value and close date help you plan.",
+				"editTitle": "Edit deal",
+				"create": "Add deal",
+				"name": "Name",
+				"nameExample": "200 brackets for the new line",
+				"noCustomer": "No customer yet"
+			},
+			"lost": {
+				"title": "Why was it lost?",
+				"reason": "Reason",
+				"noReason": "No reason",
+				"note": "Note"
+			},
+			"said": {
+				"picked": "Picked up {{name}}.",
+				"over": "{{name}} is over {{stage}}.",
+				"dropped": "{{name}} moved to {{stage}}.",
+				"cancelled": "{{name}} was not moved.",
+				"help": "Press space or enter to pick up a deal. Use the arrow keys to move it, space or enter to drop it, and escape to cancel."
+			},
+			"requests": {
+				"title": "New requests",
+				"known": "Known customer",
+				"new": "New customer",
+				"take": "Take on",
+				"takeNamed": "Take on {{name}}",
+				"taken": "The request is now a deal",
+				"more_one": "Show {{count}} more",
+				"more_other": "Show {{count}} more",
+				"dialogTitle": "Take on the request",
+				"newCustomer": "New customer",
+				"knownCustomer": "Existing customer",
+				"customerName": "Customer name",
+				"contactHint": "{{email}} becomes the contact.",
+				"startQuote": "Start a draft quote",
+				"copyForm": "Copy the request form link",
+				"formCopied": "Link copied",
+				"formNotCopied": "The link couldn't be copied."
+			},
+			"setUp": {
+				"title": "Set up the pipeline",
+				"description": "Deals are tasks in a project. Create one with the usual stages, or choose a project you have.",
+				"ask": "Deals are tasks in a project. Ask an admin to set up the pipeline.",
+				"create": "Create the pipeline project",
+				"choose": "Choose a project",
+				"done": "{{name}} is ready"
+			},
+			"task": {
+				"label": "Deal",
+				"notYet": "Becomes a deal once it is taken on"
+			},
+			"webhookFamily": {
+				"label": "Deals",
+				"description": "A deal was won, lost or opened again. Never with its value."
+			}
+		}
+	},
+	"service": {
+		"title": "Service",
+		"tabs": {
+			"jobs": "Jobs",
+			"dispatch": "Dispatch",
+			"units": "Units",
+			"returns": "Returns",
+			"customers": "Customers",
+			"settings": "Settings"
+		},
+		"pages": {
+			"floor": "My jobs"
+		},
+		"noAccess": {
+			"title": "No access to Service",
+			"description": "Your role can't see service jobs. Ask a workspace admin for access."
+		},
+		"units": {
+			"warranty": {
+				"covered": "In warranty",
+				"labourOnly": "Labour in warranty",
+				"partsOnly": "Parts in warranty",
+				"expired": "Out of warranty",
+				"none": "No warranty"
+			},
+			"picker": {
+				"placeholder": "Choose a unit",
+				"search": "Search by serial number or name",
+				"loading": "Loading",
+				"none": "No unit found",
+				"error": "The units could not be loaded."
+			},
+			"saveError": "The unit could not be saved.",
+			"fileLibrary": "Customer unit",
+			"status": {
+				"in_service": "In service",
+				"at_depot": "At our depot",
+				"returned": "Returned",
+				"retired": "Retired"
+			},
+			"toast": {
+				"saved": "Unit saved",
+				"created": "{{name}} added",
+				"moved": "Unit moved to {{customer}}",
+				"retired": "Unit retired",
+				"inService": "Unit is in service again"
+			},
+			"fields": {
+				"customer": "Customer",
+				"address": "Address",
+				"item": "Product",
+				"noItem": "Not one of our products",
+				"serialNumber": "Serial number",
+				"name": "Name",
+				"shippedOn": "Shipped on",
+				"labourWarranty": "Labour warranty until",
+				"partsWarranty": "Parts warranty until",
+				"notes": "Notes",
+				"warranty": "Warranty",
+				"labour": "Labour",
+				"parts": "Parts",
+				"added": "Added"
+			},
+			"form": {
+				"title": "New unit",
+				"editTitle": "Edit unit",
+				"description": "A unit is one product at one customer.",
+				"submit": "Add unit",
+				"save": "Save",
+				"namePlaceholder": "For example: Packing machine",
+				"warrantyHint": "Leave empty to work it out from the ship date and the product."
+			},
+			"actions": {
+				"create": "New unit",
+				"edit": "Edit",
+				"move": "Move to another customer",
+				"retire": "Retire",
+				"reinstate": "Put back in service",
+				"delete": "Delete",
+				"newJob": "New job"
+			},
+			"move": {
+				"title": "Move to another customer",
+				"description": "Now at {{customer}}.",
+				"submit": "Move unit",
+				"customer": "New customer",
+				"same": "The unit is already at this customer.",
+				"date": "Moved on",
+				"dateHint": "Leave empty for today.",
+				"restart": "Start the warranty again",
+				"restartHint": "The warranty counts from the day of the move.",
+				"note": "Note"
+			},
+			"retire": {
+				"title": "Retire {{name}}?",
+				"description": "A retired unit stays in the list with its history. It cannot get new jobs or returns.",
+				"reason": "Reason"
+			},
+			"asset": {
+				"section": "Label and problem reports",
+				"title": "Give this unit a label",
+				"description": "The unit gets an asset, so you can print a QR label for it. People scan it to see the unit or to report a problem.",
+				"submit": "Add a label",
+				"which": "Asset",
+				"new": "Create a new asset",
+				"noRight": "You can link an asset that exists. You need permission to create assets to make a new one.",
+				"code": "Asset code",
+				"codeHint": "Leave empty to use the serial number.",
+				"hint": "Scan the label to open this unit or to report a problem.",
+				"print": "Print label",
+				"drop": "Remove the link",
+				"none": "No label yet. Add one so people can scan this unit.",
+				"dropTitle": "Remove the link to {{code}}?",
+				"dropAction": "Remove link",
+				"dropDescription": "The asset stays in Assets. Only the link to this unit goes."
+			},
+			"import": {
+				"action": "Import",
+				"description": "Add units from a spreadsheet. Give a customer number or name and a serial number or name on each row.",
+				"title": "Import units"
+			},
+			"list": {
+				"search": "Search units",
+				"warrantyLabel": "Warranty",
+				"warranty": {
+					"any": "Any warranty",
+					"covered": "In warranty",
+					"ending": "Ends soon",
+					"expired": "Out of warranty"
+				},
+				"statusLabel": "Status",
+				"anyStatus": "Any status",
+				"anyCustomer": "Any customer",
+				"anyItem": "Any product",
+				"noMatchTitle": "No units match",
+				"noMatchDescription": "Try another search or clear the filters.",
+				"clear": "Clear filters",
+				"emptyTitle": "No units yet",
+				"emptyDescription": "A unit is one product at one customer. Add the ones you look after, or import a list.",
+				"more": "Show more",
+				"warrantyUntil": "Warranty until {{date}}"
+			},
+			"page": {
+				"back": "Back to units",
+				"notFoundTitle": "Unit not found",
+				"notFoundDescription": "It may be deleted, or you may not have access to it.",
+				"views": {
+					"unit": "Unit",
+					"files": "Files",
+					"history": "History"
+				},
+				"noJobs": "No jobs for this unit yet.",
+				"underWarranty": "Under warranty",
+				"doneOn": "Done on {{date}}",
+				"noReturns": "This unit never came back.",
+				"shipments": "Shipments",
+				"shippedTo": "Shipped to the customer",
+				"cameBackFrom": "Came back from the customer",
+				"noWarranty": "None",
+				"until": "Until {{date}}",
+				"endedOn": "Ended on {{date}}",
+				"details": "Details",
+				"deleteDescription": "The unit and its history go for good. Units that were shipped or have jobs or returns cannot be deleted. Retire them instead."
+			},
+			"history": {
+				"imported": "added the unit from a spreadsheet",
+				"created": "added the unit",
+				"moved": "moved the unit from {{from}} to {{to}} on {{date}}",
+				"warrantyRestarted": "{{said}} and started the warranty again",
+				"shippedFrom": "shipped the unit to {{to}} with {{shipment}}. It was at {{from}}",
+				"shipped": "shipped the unit to {{to}} with {{shipment}}",
+				"shipmentReversedTo": "took shipment {{shipment}} back. The unit is at {{to}} again",
+				"shipmentReversed": "took shipment {{shipment}} back",
+				"assetLinked": "linked asset {{asset}}",
+				"assetUnlinked": "removed the link to asset {{asset}}"
+			},
+			"audit": {
+				"changed": "Customer unit changed",
+				"category": "Customer units"
+			},
+			"webhookFamily": {
+				"label": "Customer units",
+				"description": "A unit is added, changed, moved, shipped or retired."
+			}
+		},
+		"saveError": "This could not be saved.",
+		"history": {
+			"why": "{{said}} ({{reason}})"
+		},
+		"returns": {
+			"fileLibrary": "Customer return",
+			"movedOn": "This return has changed in the meantime. Look at it again and repeat the step.",
+			"status": {
+				"draft": "Draft",
+				"authorized": "Authorized",
+				"received": "Received",
+				"closed": "Closed",
+				"cancelled": "Cancelled"
+			},
+			"disposition": {
+				"repair": "Repair",
+				"replace": "Replace",
+				"credit": "Credit",
+				"restock": "Back to stock",
+				"scrap": "Scrap",
+				"no_action": "Nothing to do"
+			},
+			"goods": {
+				"stock": "Put it in stock",
+				"scrap": "Scrap it",
+				"customer": "Send it back to the customer"
+			},
+			"problems": {
+				"lineDecided": "Line {{line}} is decided already. Take the decision back to change it.",
+				"overAuthorized": "Line {{line}}: {{authorized}} may come back, and you enter {{received}}.",
+				"overShipped": "{{item}}: {{shipped}} went out on the order, and {{asked}} would come back.",
+				"binMissing": "{{item}} needs a location. Choose one, or set an inspection location for the site.",
+				"binAvailable": "{{item}}: {{bin}} is a normal stock location. Choose a location for goods on hold."
+			},
+			"actions": {
+				"create": "New return",
+				"edit": "Edit",
+				"authorize": "Authorize",
+				"revise": "Back to draft",
+				"receive": "Receive goods",
+				"close": "Close return",
+				"reopen": "Reopen",
+				"cancel": "Cancel return",
+				"delete": "Delete",
+				"slip": "Download return slip",
+				"decide": "Decide",
+				"sendBack": "Send back",
+				"undo": "Take decision back"
+			},
+			"toast": {
+				"saved": "Return saved",
+				"created": "{{number}} created",
+				"authorized": "{{number}} authorized",
+				"revised": "Return is a draft again",
+				"received": "Goods received",
+				"decided": "Decision saved",
+				"sentBack": "Sent back to the customer",
+				"undone": "Decision taken back",
+				"closed": "Return closed",
+				"reopened": "Return open again",
+				"cancelled": "Return cancelled"
+			},
+			"fields": {
+				"customer": "Customer",
+				"contact": "Contact",
+				"reference": "Customer reference",
+				"order": "Sales order",
+				"site": "Site",
+				"customerNotes": "Notes for the customer",
+				"internalNotes": "Internal notes",
+				"unit": "Unit",
+				"item": "Product",
+				"description": "Description",
+				"serialNumber": "Serial number",
+				"quantity": "Quantity",
+				"reason": "Reason"
+			},
+			"form": {
+				"title": "New return",
+				"editTitle": "Edit {{number}}",
+				"description": "Say what comes back and why. Authorize the return to give the customer its number.",
+				"submit": "Create return",
+				"save": "Save",
+				"orderHint": "The order the goods went out on.",
+				"noOrder": "No order",
+				"noSite": "No site",
+				"lines": "What comes back",
+				"addLine": "Add line",
+				"line": "Line {{number}}",
+				"removeLine": "Remove line {{number}}",
+				"noUnit": "No unit",
+				"noItem": "No product",
+				"onePiece": "A unit is always one piece.",
+				"customerNotesHint": "Printed on the return slip.",
+				"internalNotesHint": "Only your team sees these.",
+				"reasonPlaceholder": "For example: does not start"
+			},
+			"list": {
+				"search": "Search returns",
+				"statusLabel": "Status",
+				"anyStatus": "Any status",
+				"open": "Open",
+				"anyCustomer": "Any customer",
+				"noMatchTitle": "No returns match",
+				"noMatchDescription": "Try another search or clear the filters.",
+				"clear": "Clear filters",
+				"emptyTitle": "No returns yet",
+				"emptyDescription": "Make a return when a customer wants to send something back.",
+				"more": "Show more",
+				"moreLines_one": "and {{count}} more line",
+				"moreLines_other": "and {{count}} more lines",
+				"toDecide_one": "{{count}} to decide",
+				"toDecide_other": "{{count}} to decide"
+			},
+			"receive": {
+				"title": "Receive {{number}}",
+				"description": "Goods wait on hold until you decide what happens with them.",
+				"descriptionCount": "Enter what arrived. Then decide what happens with it.",
+				"submit": "Receive",
+				"date": "Received on",
+				"dateHint": "Leave empty for today.",
+				"toCome": "{{quantity}} to come",
+				"quantityOf": "Quantity of {{name}}",
+				"nextOf": "What happens with {{name}}",
+				"hold": "Hold it and decide later",
+				"repair": "Repair it",
+				"locationOf": "Location for {{name}}",
+				"usualLocation": "Usual inspection location",
+				"notes": "Notes"
+			},
+			"decide": {
+				"title": "What happens with it?",
+				"submit": "Save decision",
+				"what": "Decision",
+				"hints": {
+					"repair": "Makes a service job for it. The product stays the customer's.",
+					"replace": "The customer gets a new one. Write down which order replaces it.",
+					"credit": "The customer gets money back. Write down the number of the credit note.",
+					"restock": "It goes back to your stock.",
+					"scrap": "It is thrown away.",
+					"no_action": "Nothing is wrong, or the customer wants it back as it is."
+				},
+				"goods": "What happens with the goods",
+				"onHold": "{{quantity}} on hold",
+				"location": "Stock location",
+				"locationNoSite": "Set a site on the return to choose a location.",
+				"usualLocation": "Usual location",
+				"reason": "Scrap reason",
+				"noReason": "No reason",
+				"replaceNote": "Replacement order",
+				"creditNote": "Credit note",
+				"note": "Note"
+			},
+			"sendBack": {
+				"title": "Send it back to the customer",
+				"submit": "Send back",
+				"carrier": "Carrier",
+				"tracking": "Tracking number"
+			},
+			"cancel": {
+				"title": "Cancel {{number}}?",
+				"description": "Nothing comes back on this return. Its number stays in the list.",
+				"keep": "Keep it",
+				"reason": "Reason"
+			},
+			"page": {
+				"back": "Back to returns",
+				"notFoundTitle": "Return not found",
+				"notFoundDescription": "It may be deleted, or you may not have access to it.",
+				"views": {
+					"return": "Return",
+					"files": "Files",
+					"history": "History"
+				},
+				"noLines": "Add at least one line before you authorize this return.",
+				"received": "{{received}} of {{quantity}} received",
+				"onHold": "{{quantity}} on hold",
+				"documents": "Stock documents",
+				"documentsHint": "To undo a receipt or a stock move, open the document and void it.",
+				"details": "Details",
+				"created": "Created",
+				"cancelReason": "Reason for cancelling",
+				"deleteDescription": "The return goes for good. Its number is not used again."
+			},
+			"history": {
+				"received": "received goods with {{receipt}}",
+				"receiptTakenBack": "took the receipt back",
+				"onHoldAgain": "put the goods on hold again",
+				"decided": "decided line {{line}}: {{decision}}",
+				"sentBack": "sent line {{line}} back to the customer",
+				"decisionTakenBack": "took the decision on line {{line}} back. It was: {{decision}}"
+			},
+			"rules": {
+				"authorized": "a customer return is authorized",
+				"received": "a customer return is received",
+				"closed": "a customer return is closed"
+			},
+			"audit": {
+				"statusChanged": "Customer return status changed",
+				"category": "Customer returns"
+			},
+			"webhookFamily": {
+				"label": "Customer returns",
+				"description": "A customer return is authorized, received, closed or cancelled."
+			},
+			"pdf": {
+				"title": "Return slip",
+				"draft": "Draft. Not authorized yet.",
+				"cancelled": "Cancelled",
+				"date": "Date",
+				"to": "Send to",
+				"from": "From",
+				"site": "Site",
+				"reference": "Your reference",
+				"order": "Our order",
+				"line": "Line",
+				"what": "What comes back",
+				"quantity": "Quantity",
+				"reason": "Reason",
+				"noLines": "No lines",
+				"notes": "Notes",
+				"instructions": "Put this slip in the box and write the return number on the outside."
+			},
+			"repairProject": {
+				"label": "Project for the repair job",
+				"hint": "Set a project for new jobs in the Service settings, and this is not asked again.",
+				"choose": "Choose a project"
+			}
+		},
+		"jobs": {
+			"actions": {
+				"create": "New job",
+				"edit": "Edit",
+				"save": "Save",
+				"start": "Start work",
+				"hold": "Put on hold",
+				"resume": "Resume work",
+				"complete": "Complete",
+				"reopen": "Reopen",
+				"cancel": "Cancel job",
+				"delete": "Delete job",
+				"invoice": "Make invoice",
+				"report": "Download service report (PDF)"
+			},
+			"activity": {
+				"created": "made service job {{number}} from this task",
+				"deleted": "deleted service job {{number}}",
+				"approved": "recorded that the customer approved the estimate of {{number}}",
+				"declined": "recorded that the customer declined the estimate of {{number}}",
+				"open": "put service job {{number}} back to open",
+				"inProgress": "started work on service job {{number}}",
+				"onHold": "put service job {{number}} on hold",
+				"completed": "completed service job {{number}}",
+				"cancelled": "cancelled service job {{number}}"
+			},
+			"audit": {
+				"category": "Service jobs",
+				"created": "Service job created",
+				"statusChanged": "Service job status changed",
+				"estimateAnswered": "Service estimate answered",
+				"deleted": "Service job deleted"
+			},
+			"billing": {
+				"timeMaterials": "Time and parts",
+				"fixed": "Fixed price"
+			},
+			"cancel": {
+				"title": "Cancel {{number}}?",
+				"description": "The job stops here. Parts on it stay on it until you take them back. Its links stop working.",
+				"keep": "Keep the job"
+			},
+			"complete": {
+				"title": "Complete {{number}}",
+				"description": "Say what was done. It goes on the service report.",
+				"findingsHint": "What you found when you looked.",
+				"resolutionHint": "What you did to fix it. A job can't be completed without it.",
+				"signedHint": "The customer's person who received the finished work, for the service report."
+			},
+			"costs": {
+				"title": "Costs",
+				"labour": "Labour",
+				"parts": "Parts",
+				"total": "Total cost",
+				"costingOff": "Turn on the Costing app to see what the hours cost.",
+				"unpriced": "{{hours}} h without a cost rate, not counted",
+				"withoutCost_one": "{{count}} part has no cost, not counted",
+				"withoutCost_other": "{{count}} parts have no cost, not counted",
+				"noParts": "No parts used yet.",
+				"each": "Each",
+				"noCost": "No cost"
+			},
+			"coverage": {
+				"billable": "Billable",
+				"warranty": "Warranty",
+				"contract": "Contract"
+			},
+			"create": {
+				"title": "New service job",
+				"description": "A repair or a visit for a customer. It gets a task of its own.",
+				"taskDescription": "Task {{key}} becomes the job's card.",
+				"submit": "Make job",
+				"titlePlaceholder": "For example: Pump makes a noise",
+				"noUnit": "No unit",
+				"problemHint": "What the customer says is wrong.",
+				"projectHint": "Where the job's task goes. Who can see the project can see the job.",
+				"chooseProject": "Choose a project",
+				"more": "More details",
+				"fromWarranty": "From the unit's warranty"
+			},
+			"createdBy": "Made by {{name}} on {{date}}",
+			"customer": {
+				"messageTitle": "Message for the customer",
+				"messageHint": "The customer sees this on the job's status page and in its emails.",
+				"noMessage": "No message yet.",
+				"linksTitle": "Status page links",
+				"linksHint": "Anyone with a link sees how far the job is, its message and the files you share. Never prices, names of your team or why it waits.",
+				"cancelled": "A cancelled job can't be shared.",
+				"another": "Make another link"
+			},
+			"customerEmail": {
+				"in_progress": {
+					"subject": "Work on {{about}} has started - {{company}}",
+					"body": "We have started work on {{about}}."
+				},
+				"on_hold": {
+					"subject": "Work on {{about}} is waiting - {{company}}",
+					"body": "Work on {{about}} is waiting for a moment. We will be in touch."
+				},
+				"completed": {
+					"subject": "Work on {{about}} is done - {{company}}",
+					"body": "The work on {{about}} is done."
+				},
+				"button": "See the job"
+			},
+			"delete": {
+				"title": "Delete {{number}}?",
+				"description": "The job goes away. Only a job with no time, parts or people on it can be deleted.",
+				"task": "Move task {{key}} to the trash too"
+			},
+			"details": "Details",
+			"done": "Done",
+			"due": "Due {{date}}",
+			"late": "Late since {{date}}",
+			"edit": {
+				"title": "Edit {{number}}",
+				"submit": "Save",
+				"agreed": "The customer has the estimate with these terms. Take it back first to change them."
+			},
+			"estimate": {
+				"title": "Estimate",
+				"addLine": "Add line",
+				"send": "Send estimate",
+				"download": "PDF",
+				"start": "Add a line to start the estimate.",
+				"nothing": "No estimate.",
+				"empty": "No lines.",
+				"up": "Move up",
+				"down": "Move down",
+				"newLine": "New estimate line",
+				"editLine": "Edit estimate line",
+				"waitingTitle": "Waiting for the customer",
+				"waitingDescription": "Sent on {{date}}. Write the answer down here if the customer gives it another way.",
+				"approvedTitle": "Approved by {{name}}",
+				"declinedTitle": "Declined by {{name}}",
+				"recordedBy": "Written down by {{name}} on {{date}}",
+				"status": {
+					"none": "No estimate",
+					"draft": "Estimate draft",
+					"sent": "Estimate sent",
+					"approved": "Estimate approved",
+					"declined": "Estimate declined"
+				},
+				"revise": {
+					"action": "New version",
+					"title": "Make a new version of the estimate?",
+					"sentDescription": "The link the customer has stops working. You can change the lines and send it again.",
+					"approvedDescription": "The customer's approval no longer counts. You can change the lines and send it again."
+				},
+				"answer": {
+					"approveTitle": "The customer approved",
+					"declineTitle": "The customer declined",
+					"description": "Write down an answer the customer gave by phone, email or in person.",
+					"approved": "Approved",
+					"declined": "Declined",
+					"name": "Who answered",
+					"note": "Note"
+				},
+				"link": {
+					"title": "The estimate's link",
+					"description": "Copy it now: it is shown only once. The customer approves or declines from it."
+				},
+				"sendDialog": {
+					"title": "Send the estimate of {{number}}",
+					"description": "The customer gets a link to see the estimate and answer it once.",
+					"way": "How",
+					"wayEmail": "By email",
+					"wayLink": "Only make a link",
+					"linkHint": "You get a link to send the way you like.",
+					"offDescription": "This server can't send emails. Make a link and send it yourself.",
+					"to": "To",
+					"toHint": "Email addresses, separated by commas.",
+					"language": "Language",
+					"subject": "Subject",
+					"message": "Message",
+					"messageHint": "The link goes under it.",
+					"submit": "Send",
+					"submitLink": "Make link"
+				},
+				"email": {
+					"subject": "Estimate for {{number}} from {{company}}",
+					"greeting": "Hello {{name}},",
+					"greetingNoName": "Hello,",
+					"body": "Here is our estimate for {{number}}. Please open it to approve or decline it.",
+					"button": "See the estimate",
+					"linkNote": "The link is only for you. Please don't share it.",
+					"footer": "Sent by {{company}}"
+				},
+				"pdf": {
+					"title": "Estimate",
+					"from": "From",
+					"for": "For",
+					"date": "Date",
+					"draftNote": "Draft: not sent yet.",
+					"lines": "Work and parts",
+					"fixedNote": "One price for the whole job.",
+					"timeNote": "Hours and parts are billed as they are used; this is our best guess.",
+					"terms": "Terms"
+				}
+			},
+			"failed": "That didn't work. Try again.",
+			"fields": {
+				"title": "Title",
+				"number": "Number",
+				"status": "Status",
+				"customer": "Customer",
+				"contact": "Contact",
+				"site": "Customer address",
+				"address": "Address",
+				"unit": "Unit",
+				"coverage": "Coverage",
+				"coverageReason": "Why it changes",
+				"reason": "Reason",
+				"workSite": "Where",
+				"billing": "Billing",
+				"billRate": "Hourly price",
+				"fixedPrice": "Fixed price",
+				"prices": "Prices",
+				"customerReference": "Customer reference",
+				"problem": "Problem",
+				"findings": "Findings",
+				"resolution": "Resolution",
+				"customerMessage": "Message for the customer",
+				"signedBy": "Signed by",
+				"signedByName": "Received by",
+				"estimate": "Estimate",
+				"return": "Return",
+				"dueDate": "Due",
+				"priority": "Priority",
+				"project": "Project",
+				"task": "Task",
+				"people": "People",
+				"technician": "Who",
+				"invoice": "Invoice",
+				"holdReason": "Why it waits",
+				"cancelReason": "Reason",
+				"createdAt": "Made",
+				"startedAt": "Started",
+				"completedAt": "Completed",
+				"completedBy": "Completed by",
+				"cancelledAt": "Cancelled"
+			},
+			"history": {
+				"customerEmailed": "emailed the customer ({{to}})",
+				"visitPlanned": "planned {{person}} on {{day}} for {{hours}} h",
+				"visitChanged": "changed the visit of {{person}} to {{day}}, {{hours}} h",
+				"visitRemoved": "removed the visit of {{person}} on {{day}}",
+				"partUsed": "used {{quantity}} {{part}}",
+				"partTakenBack": "took back {{quantity}} {{part}}",
+				"partChanged": "changed {{part}}",
+				"partVoided": "voided {{document}} for {{part}}",
+				"estimateSent": "sent the estimate",
+				"estimateApproved": "recorded that the estimate was approved",
+				"estimateApprovedBy": "recorded that {{name}} approved the estimate",
+				"estimateDeclined": "recorded that the estimate was declined",
+				"estimateDeclinedBy": "recorded that {{name}} declined the estimate",
+				"estimateRevised": "made a new version of the estimate",
+				"estimateChanged_one": "changed the estimate ({{count}} line)",
+				"estimateChanged_other": "changed the estimate ({{count}} lines)",
+				"estimateCleared": "removed the estimate's lines",
+				"invoiced": "made invoice {{invoice}}",
+				"deleted": "deleted the job",
+				"pricesChanged": "changed",
+				"linkCreated": "made a customer link",
+				"linkRevoked": "turned off a customer link"
+			},
+			"hold": {
+				"title": "Put {{number}} on hold",
+				"description": "The job waits, for parts or for the customer. Only your team sees why.",
+				"placeholder": "For example: waiting for a part"
+			},
+			"invoice": {
+				"title": "Invoice {{number}}",
+				"timeDescription": "A draft invoice with the hours and the parts used. You can check it before you send it.",
+				"fixedDescription": "A draft invoice for the fixed price. You can check it before you send it.",
+				"hours": "Hours to bill",
+				"hoursHint": "{{hours}} h are logged on the job.",
+				"agreed": "Agreed with the customer in the estimate.",
+				"submit": "Make draft invoice",
+				"fixedLine": "Service job {{number}}",
+				"labourLine": "Labour on service job {{number}}"
+			},
+			"lines": {
+				"kind": "Kind",
+				"kinds": {
+					"labour": "Labour",
+					"part": "Part",
+					"charge": "Charge"
+				},
+				"item": "Item",
+				"noItem": "No item",
+				"description": "Description",
+				"quantity": "Quantity",
+				"hours": "Hours",
+				"hoursShort": "{{hours}} h",
+				"unitPrice": "Price each",
+				"hourPrice": "Price per hour",
+				"amount": "Amount",
+				"usualPrice": "Usual price",
+				"labourDefault": "Labour"
+			},
+			"list": {
+				"search": "Search jobs",
+				"statusLabel": "Status",
+				"anyStatus": "Any status",
+				"active": "Not finished",
+				"overdue": "Late",
+				"anyCoverage": "Any coverage",
+				"peopleLabel": "People",
+				"anyone": "Anyone",
+				"mine": "Mine",
+				"anyCustomer": "Any customer",
+				"sortLabel": "Sort",
+				"sort": {
+					"newest": "Newest first",
+					"due": "Due first",
+					"priority": "Priority",
+					"customer": "Customer",
+					"number": "Number"
+				},
+				"emptyTitle": "No service jobs yet",
+				"emptyDescription": "Make a job for a repair or a visit. Each job gets a task of its own.",
+				"noMatchTitle": "No jobs match",
+				"noMatchDescription": "Try other words or filters.",
+				"clear": "Clear filters"
+			},
+			"moved": "Someone changed this job: it is {{status}} now.",
+			"nobody": "Nobody yet",
+			"notice": {
+				"assignedTitle": "Planned for {{jobNumber}}",
+				"assignedVerb": "planned you for a service job",
+				"assignedContent": "{{jobNumber}} for {{customerName}} on {{day}}.",
+				"answeredTitle": "Estimate answered",
+				"answeredVerb": "An estimate was answered",
+				"approved": "{{answeredBy}} approved the estimate of {{jobNumber}}.",
+				"declined": "{{answeredBy}} declined the estimate of {{jobNumber}}."
+			},
+			"onHoldTitle": "On hold",
+			"open": "Open job",
+			"page": {
+				"back": "Service jobs",
+				"notFoundTitle": "Job not found",
+				"notFoundDescription": "It was deleted, or you can't see its project."
+			},
+			"parts": {
+				"title": "Parts and charges",
+				"addPart": "Add part",
+				"addCharge": "Add charge",
+				"add": "Add",
+				"take": "Take from stock",
+				"addTitle": "Add a part",
+				"addDescription": "A part used on the job. From stock, it leaves stock now.",
+				"chargeTitle": "Add a charge",
+				"chargeDescription": "Something to bill that is not a part, like travel.",
+				"chargePlaceholder": "For example: Travel",
+				"itemHint": "Leave it empty for a part that is not an item.",
+				"fromStock": "Take it from stock",
+				"site": "Site",
+				"bin": "Bin",
+				"anyBin": "Any bin",
+				"stocked": "From stock",
+				"edit": "Edit",
+				"editTitle": "Edit line",
+				"remove": "Remove",
+				"return": "Take back",
+				"removeTitle": "Remove the line?",
+				"removeDescription": "{{name}} comes off {{number}}.",
+				"returnTitle": "Take the part back",
+				"returnDescription": "{{name}} goes back to stock from {{number}}.",
+				"onJob": "{{quantity}} on the job.",
+				"actionsFor": "Actions for {{name}}",
+				"empty": "No parts used yet."
+			},
+			"problems": {
+				"noResolution": "Write what was done first.",
+				"timerRunning_one": "A timer is still running on the job.",
+				"timerRunning_other": "{{count}} timers are still running on the job.",
+				"estimateOpen": "The estimate still waits for the customer's answer.",
+				"partsOnJob": "Parts are still on the job.",
+				"timeLogged": "Time is logged on the job.",
+				"recentlySent": "This was sent a moment ago.",
+				"emailOff": "Email is off on this server"
+			},
+			"properties": {
+				"labourUntil": "Labour until {{date}}",
+				"partsUntil": "Parts until {{date}}",
+				"suggested": "The warranty says {{coverage}}",
+				"notSet": "Not set"
+			},
+			"report": {
+				"title": "Service report",
+				"from": "From",
+				"used": "Parts used",
+				"hours": "Hours",
+				"nothingUsed": "No parts used.",
+				"signedBy": "Received by",
+				"signature": "Signature"
+			},
+			"rules": {
+				"created": "a service job is made",
+				"completed": "a service job is completed",
+				"estimateApproved": "a service estimate is approved",
+				"estimateDeclined": "a service estimate is declined"
+			},
+			"someone": "someone",
+			"status": {
+				"open": "Open",
+				"inProgress": "In progress",
+				"onHold": "On hold",
+				"completed": "Completed",
+				"cancelled": "Cancelled"
+			},
+			"taskPanel": {
+				"title": "Service job",
+				"add": "Make service job"
+			},
+			"time": {
+				"title": "Time",
+				"start": "Start timer",
+				"stop": "Stop",
+				"log": "Log time",
+				"off": "This project doesn't track time.",
+				"empty": "No time logged yet.",
+				"onTask": "On task {{key}}"
+			},
+			"toast": {
+				"created": "Made {{number}}",
+				"completed": "Job completed",
+				"cancelled": "Job cancelled",
+				"deleted": "Job deleted",
+				"invoiced": "Made draft invoice {{number}}",
+				"estimateSent": "Estimate sent",
+				"notEmailed": "The link is made, but the email didn't go out. Send the link yourself.",
+				"partAdded": "Part added",
+				"chargeAdded": "Charge added",
+				"partRemoved": "Line removed",
+				"partReturned": "Part taken back"
+			},
+			"totals": {
+				"subtotal": "Subtotal",
+				"tax": "Tax ({{percent}}%)",
+				"total": "Total"
+			},
+			"views": {
+				"job": "Job",
+				"estimate": "Estimate",
+				"costs": "Costs",
+				"customer": "Customer",
+				"files": "Files",
+				"history": "History"
+			},
+			"work": {
+				"title": "Work",
+				"write": "Write",
+				"editTitle": "What was found and done",
+				"editDescription": "It goes on the service report.",
+				"noProblem": "No problem written down.",
+				"noResolution": "Nothing written yet."
+			},
+			"workSite": {
+				"depot": "In our shop",
+				"customerSite": "At the customer"
+			}
+		},
+		"dispatch": {
+			"plan": "Plan visit",
+			"planTitle": "Plan a visit",
+			"editTitle": "Change the visit",
+			"planDescription": "Who goes to which job, on which day.",
+			"job": "Job",
+			"chooseJob": "Choose a job",
+			"choosePerson": "Choose a person",
+			"day": "Day",
+			"week": "Week",
+			"note": "Note",
+			"noteHint": "For the person who goes there.",
+			"today": "Today",
+			"dayBefore": "Day before",
+			"dayAfter": "Day after",
+			"lastWeek": "Last week",
+			"nextWeek": "Next week",
+			"viewLabel": "Show",
+			"caption": "Visits by person and day",
+			"person": "Person",
+			"perDay": "{{hours}} h a day",
+			"closed": "Closed",
+			"away": "Away",
+			"awayHours": "Away {{hours}} h",
+			"overbooked": "{{hours}} h planned, the day has {{capacity}} h",
+			"plannedAway": "Planned while away",
+			"add": "Add",
+			"planFor": "Plan a visit for {{name}} on {{date}}",
+			"visitMenu": "Visit to {{number}}",
+			"openJob": "Open job",
+			"change": "Change",
+			"remove": "Remove",
+			"removeTitle": "Remove the visit?",
+			"removeDescription": "{{name}} is no longer planned on {{date}}.",
+			"hiddenJob": "A job you can't see",
+			"visits": "Visits",
+			"noVisits": "Nobody is planned yet.",
+			"editVisit": "Change the visit of {{name}}",
+			"removeVisit": "Remove the visit of {{name}}",
+			"waiting_one": "{{count}} job waits for a visit",
+			"waiting_other": "{{count}} jobs wait for a visit",
+			"waitingHint": "Open jobs nobody is planned for from today on.",
+			"waitingLabel": "Jobs waiting for a visit",
+			"noneWaiting": "Every open job has a visit planned.",
+			"planJob": "Plan a visit for {{number}}",
+			"noPeopleTitle": "Nobody to plan",
+			"noPeopleDescription": "People who can work on service jobs show up here.",
+			"warnings": {
+				"absent": "That person is away on {{date}}. The visit is planned anyway.",
+				"doubleBooked": "That person has {{hours}} h planned on {{date}}, more than the {{capacity}} h of the day. The visit is planned anyway."
+			}
+		},
+		"settings": {
+			"saved": "Settings saved",
+			"auditAction": "Service settings changed",
+			"months": "months",
+			"monthsRange": "A whole number from 0 to 600",
+			"days": "days",
+			"daysRange": "A whole number from 1 to 365",
+			"perHour": "per hour",
+			"rateFormat": "A price of zero or more",
+			"warrantyHint": "The warranty new units get.",
+			"jobs": {
+				"title": "Jobs",
+				"description": "Where new jobs go and what they start with.",
+				"project": "Project for jobs",
+				"projectHint": "New jobs get their task here. People who can see the project can see its jobs.",
+				"noProject": "Ask each time",
+				"billRate": "Usual hourly price",
+				"billRateHint": "What an hour of work costs the customer on a new job.",
+				"terms": "Estimate terms",
+				"termsHint": "Printed under every estimate."
+			},
+			"customers": {
+				"title": "Customers",
+				"description": "What customers get from you about their jobs.",
+				"email": "Email customers",
+				"emailHint": "The job's contact gets an email when work starts, waits and is done, with a link to the status page.",
+				"linkDays": "Links work for",
+				"linkDaysHint": "How long new status and estimate links work."
+			},
+			"units": {
+				"title": "Units",
+				"description": "Products at customers and their warranty.",
+				"labourWarranty": "Labour warranty",
+				"partsWarranty": "Parts warranty",
+				"fromShipments": "Make units from shipments",
+				"fromShipmentsHint": "A serial number that leaves on a shipment becomes a unit at the customer."
+			}
+		},
+		"floor": {
+			"scan": "Scan or type a serial number, job or customer",
+			"scanHint": "Opens the job, or starts a new one.",
+			"nothingFound": "Nothing found for {{code}}.",
+			"newForUnit": "New job for {{unit}}",
+			"newForCustomer": "New job for {{customer}}",
+			"newTitle": "New job",
+			"mine": "My jobs",
+			"noJobs": "No open jobs for you.",
+			"visit": "Visit {{date}}",
+			"noAccessTitle": "No access to service jobs",
+			"noAccessDescription": "Your role can't see service jobs. Ask a workspace admin for access.",
+			"notes": "Notes",
+			"addPart": "Add part",
+			"photos": "Photos and files",
+			"started": "Work started",
+			"resumed": "Work resumed",
+			"waiting": "Waiting: {{reason}}",
+			"nothingYet": "Nothing yet"
+		}
+	},
+	"people": {
+		"title": "People",
+		"tabs": {
+			"people": "People",
+			"skills": "Skills",
+			"absences": "Absences",
+			"attendance": "Attendance",
+			"weeks": "Weeks",
+			"settings": "Settings"
+		},
+		"pages": {
+			"clock": "Clock in and out"
+		},
+		"noAccess": {
+			"title": "No access to People",
+			"description": "Your role can't see people's profiles. Ask a workspace admin for access."
+		},
+		"hours": {
+			"less": "< 1m",
+			"week": "Week",
+			"previousWeek": "Previous week",
+			"nextWeek": "Next week",
+			"thisWeek": "This week",
+			"department": "Department",
+			"allDepartments": "All departments",
+			"person": "Person",
+			"everyone": "Everyone",
+			"from": "From",
+			"to": "To",
+			"planned": "Planned",
+			"overtime": "Overtime",
+			"reason": "Reason",
+			"because": "Reason: {{reason}}",
+			"change": "{{field}}: {{from}} → {{to}}",
+			"history": "History",
+			"noHistory": "Nothing has been changed.",
+			"save": "Save",
+			"failed": "Couldn't save this. Try again.",
+			"openQuestions_one": "{{count}} to check",
+			"openQuestions_other": "{{count}} to check"
+		},
+		"clock": {
+			"in": "Clocked in",
+			"out": "Clocked out",
+			"clockIn": "Clock in",
+			"clockOut": "Clock out",
+			"since": "Since {{time}}, {{hours}} so far",
+			"inSince": "Clocked in since {{time}}",
+			"notIn": "You are not clocked in",
+			"shift": "{{name}}, {{from}} to {{to}}",
+			"addNote": "Add a note",
+			"note": "Note (optional)",
+			"doneIn": "Clocked in at {{time}}",
+			"doneOut": "Clocked out. {{hours}} today.",
+			"failed": "Couldn't reach the server, so nothing was saved. Try again.",
+			"stillIn": "now",
+			"today": "Today",
+			"todayPlanned": "Planned today",
+			"week": "This week",
+			"todayTitle": "Today's times",
+			"nothingToday": "No times yet today.",
+			"breakOff": "{{time}} of break is taken off.",
+			"allHours": "All my times",
+			"myWeek": "My week",
+			"forgot": {
+				"title": "You forgot to clock out",
+				"description": "You clocked in on {{time}} and never clocked out.",
+				"when": "When did you leave?",
+				"hint": "Somebody checks this time afterwards.",
+				"shiftEnd": "End of my shift, {{time}}",
+				"now": "Just now",
+				"saveAndIn": "Save and clock in",
+				"save": "Save only"
+			},
+			"off": {
+				"title": "Clocking in and out is turned off",
+				"description": "An admin can turn it on in People, under Settings."
+			}
+		},
+		"attendance": {
+			"views": {
+				"label": "Attendance view",
+				"now": "Now",
+				"days": "Days",
+				"week": "Week",
+				"review": "To check"
+			},
+			"state": {
+				"in": "Clocked in",
+				"forgotten": "Forgot to clock out",
+				"expected": "Expected, not in yet",
+				"out": "Left for today",
+				"away": "Away",
+				"off": "No work planned today"
+			},
+			"since": "since {{time}}",
+			"leftAt": "left at {{time}}",
+			"worked": "Worked",
+			"closed": "Holiday",
+			"ofPlanned": "of {{hours}} planned",
+			"over": "{{hours}} overtime",
+			"columns": {
+				"in": "Clocked in",
+				"out": "Clocked out"
+			},
+			"badges": {
+				"voided": "Taken out",
+				"forgotten": "Not clocked out",
+				"review": "To check",
+				"edited": "By hand"
+			},
+			"editedBy": "Added or corrected by {{name}}",
+			"actions": {
+				"add": "Add times",
+				"export": "Export CSV",
+				"correct": "Correct times",
+				"void": "Take out",
+				"restore": "Put back",
+				"review": "Looks right",
+				"reviewAll": "All look right"
+			},
+			"toReview_one": "{{count}} entry to check",
+			"toReview_other": "{{count}} entries to check",
+			"reviewed_one": "{{count}} entry checked",
+			"reviewed_other": "{{count}} entries checked",
+			"corrected": "Times corrected",
+			"added": "Times added",
+			"truncated": "There is more than fits here. Choose fewer days or one person.",
+			"exportFailed": "Couldn't make the file. Try again.",
+			"exportDescription": "One line for every time somebody clocked in.",
+			"download": "Download",
+			"add": {
+				"title": "Add times",
+				"description": "For a day somebody couldn't clock in.",
+				"wrongOrder": "The clock-out has to be after the clock-in.",
+				"zone": "Time zone: {{zone}}"
+			},
+			"correct": {
+				"title": "Correct the times of {{name}}",
+				"description": "The old times stay in the history."
+			},
+			"void": {
+				"title": "Take this entry out?",
+				"description": "It no longer counts, but stays visible and can be put back."
+			},
+			"restore": {
+				"title": "Put this entry back?",
+				"description": "It counts again."
+			},
+			"history": {
+				"added": "Added by hand",
+				"corrected": "Corrected",
+				"voided": "Taken out",
+				"restored": "Put back",
+				"reviewed": "Checked",
+				"forgotten_closed": "Clocked out later"
+			},
+			"empty": {
+				"title": "No times in this week",
+				"description": "Times show up here when people clock in."
+			},
+			"allReviewed": {
+				"title": "Nothing to check",
+				"description": "Forgotten clock-outs and times people added themselves wait here."
+			},
+			"nobody": {
+				"title": "Nobody to show",
+				"description": "No one matches this filter."
+			},
+			"audit": {
+				"corrected": "Attendance corrected",
+				"exported": "Attendance exported"
+			},
+			"notice": {
+				"title": "{{personName}} may have forgotten to clock out",
+				"content": "Their hours stay open until somebody says when they left.",
+				"ownTitle": "Did you forget to clock out?",
+				"ownContent": "You are still clocked in. Say when you left."
+			}
+		},
+		"weeks": {
+			"views": {
+				"label": "Weeks view",
+				"mine": "My week",
+				"waiting": "To approve",
+				"everyone": "Everyone"
+			},
+			"status": {
+				"open": "Not handed in",
+				"submitted": "Waiting for approval",
+				"approved": "Approved",
+				"returned": "Sent back"
+			},
+			"actions": {
+				"add": "Add time",
+				"edit": "Edit",
+				"submit": "Hand in",
+				"submitAgain": "Hand in again",
+				"withdraw": "Take back",
+				"approve": "Approve",
+				"approveSelected": "Approve",
+				"return": "Send back",
+				"reopen": "Open again",
+				"correct": "Correct"
+			},
+			"back": "Back to the list",
+			"logged": "Logged",
+			"atWork": "At work",
+			"task": "Task",
+			"total": "Total",
+			"grid": "Time per task",
+			"perDay": "Time per day",
+			"hiddenProjects": "Projects you can't see",
+			"inTrash": "in the trash",
+			"correction": "Correction",
+			"loggedOf": "{{logged}} of {{planned}}",
+			"atWorkFor": "{{hours}} at work",
+			"empty": {
+				"title": "No time logged in this week",
+				"own": "Start a timer on a task, or add time here.",
+				"other": "Nothing to see yet."
+			},
+			"notes": {
+				"returned": "{{name}} sent this week back: {{reason}}",
+				"note": "Note: {{note}}",
+				"approved": "Approved by {{name}} on {{date}}. Changes are now corrections.",
+				"submitted": "This week is handed in. Take it back if you need to change something.",
+				"running": "A timer still runs. Stop it before you hand in this week.",
+				"questions_one": "{{count}} attendance entry still needs a look.",
+				"questions_other": "{{count}} attendance entries still need a look.",
+				"openAttendance": "Open attendance"
+			},
+			"add": {
+				"search": "Find a task by key or title",
+				"title": "Add time",
+				"day": "Day"
+			},
+			"submit": {
+				"title": "Hand in {{week}}",
+				"description": "Your hours can't change while they wait for approval.",
+				"total": "{{logged}} logged of {{planned}} planned.",
+				"note": "Note for whoever approves it (optional)"
+			},
+			"correct": {
+				"title": "Correct approved time",
+				"description": "{{task}}, {{day}}, now {{hours}}",
+				"hours": "What should it be?",
+				"hint": "For example 1h 30m. 0 takes it out.",
+				"change": "{{change}}. The first entry stays as it is."
+			},
+			"return": {
+				"title": "Send this week back?",
+				"description": "The person can change it and hand it in again."
+			},
+			"reopen": {
+				"title": "Open this week again?",
+				"description": "Its hours can change until it is handed in and approved again."
+			},
+			"history": {
+				"submitted": "Handed in",
+				"withdrawn": "Taken back",
+				"approved": "Approved",
+				"returned": "Sent back",
+				"reopened": "Opened again",
+				"corrected": "Time corrected"
+			},
+			"submitted": "Week handed in",
+			"withdrawn": "Week taken back",
+			"approved": "Week of {{name}} approved",
+			"returned": "Sent back",
+			"corrected": "Correction saved",
+			"approvedMany_one": "{{count}} week approved",
+			"approvedMany_other": "{{count}} weeks approved",
+			"selectAll": "Select all weeks",
+			"select": "Select {{name}}, {{week}}",
+			"selected_one": "{{count}} selected",
+			"selected_other": "{{count}} selected",
+			"waitingCount_one": "{{count}} week is waiting",
+			"waitingCount_other": "{{count}} weeks are waiting",
+			"nothingWaiting": {
+				"title": "Nothing waits for you",
+				"description": "Weeks people hand in show up here."
+			},
+			"timeRefused": "This week is handed in or approved, so its time can't change.",
+			"audit": {
+				"submitted": "Week handed in",
+				"withdrawn": "Week taken back",
+				"approved": "Week approved",
+				"returned": "Week sent back",
+				"reopened": "Week opened again",
+				"corrected": "Approved time corrected"
+			},
+			"notice": {
+				"open": "Open the week",
+				"submittedTitle": "{{personName}} handed in a week",
+				"submitted": "The week of {{day}} waits for your approval.",
+				"approvedTitle": "Your week was approved",
+				"approved": "The week of {{day}} is approved.",
+				"returnedTitle": "Your week came back to you",
+				"returned": "Look at the reason, change the week of {{day}} and hand it in again.",
+				"reminderTitle": "Hand in last week's hours",
+				"reminder": "The week of {{day}} isn't handed in yet."
+			},
+			"rules": {
+				"submitted": "a week of time is handed in",
+				"approved": "a week of time is approved",
+				"returned": "a week of time is sent back"
+			}
+		},
+		"people": {
+			"search": "Search people",
+			"department": "Department",
+			"allDepartments": "All departments",
+			"who": {
+				"label": "Who",
+				"all": "Everyone",
+				"team": "My team",
+				"away": "Away today"
+			},
+			"mine": "My profile",
+			"more": "Show more",
+			"clear": "Clear filters",
+			"noMatchTitle": "Nobody matches",
+			"noMatchDescription": "Try another search or clear the filters.",
+			"nobodyAway": "Nobody is away today.",
+			"awayToday": "Away today",
+			"you": "You",
+			"yes": "Yes",
+			"no": "No",
+			"none": "None",
+			"back": "People",
+			"notFoundTitle": "Person not found",
+			"notFoundDescription": "This person may have left the workspace, or you can't see their profile.",
+			"privateField": "Only you and people who manage profiles see this.",
+			"import": {
+				"action": "Import",
+				"title": "Import people",
+				"description": "Update profiles from a CSV file. Each row is matched to a member by email; nobody is invited by an import."
+			},
+			"fields": {
+				"title": "Job title",
+				"department": "Department",
+				"manager": "Manager",
+				"site": "Site",
+				"shift": "Shift",
+				"workCenter": "Work center",
+				"employeeNumber": "Employee number",
+				"startedOn": "Started on",
+				"weeklyHours": "Hours a week",
+				"phone": "Phone",
+				"email": "Email",
+				"privateNotes": "Private notes"
+			},
+			"edit": {
+				"action": "Edit profile",
+				"title": "Edit {{name}}",
+				"ownTitle": "Edit my profile",
+				"ownDescription": "You can change your phone number and the fields your workspace lets you fill in yourself.",
+				"managerHint": "A person can't report to someone who reports to them.",
+				"weeklyHoursHint": "Leave empty to use the workspace's {{hours}} hours.",
+				"notesHint": "Seen only by people who manage profiles.",
+				"save": "Save",
+				"saved": "Profile saved",
+				"failed": "Couldn't save the profile. Try again."
+			},
+			"page": {
+				"profile": "Profile",
+				"history": "History",
+				"details": "Details",
+				"employment": "Employment",
+				"employmentPrivate": "Only this person, their manager and people who manage profiles see this.",
+				"fields": "More about them",
+				"team": "Team",
+				"notesPrivate": "Private notes, seen only by people who manage profiles.",
+				"noNotes": "No notes yet.",
+				"nothingMore": "Nothing more to show yet."
+			},
+			"pickers": {
+				"department": "Department",
+				"searchDepartment": "Search departments",
+				"noDepartments": "No departments yet",
+				"skill": "Skill",
+				"searchSkill": "Search skills",
+				"noSkills": "No skills yet",
+				"person": "Person",
+				"searchPerson": "Search people",
+				"noMatch": "Nothing matches"
+			},
+			"approvers": {
+				"title": "Departments",
+				"hint": "Everyone in these departments and their leads is asked too, after the named people.",
+				"needsOne": "Add at least one person, role or department."
+			},
+			"audit": {
+				"personUpdated": "Changed a person's profile",
+				"personImported": "Imported people's profiles",
+				"departmentChanged": "Changed a department",
+				"shiftChanged": "Changed a shift",
+				"settingsChanged": "Changed the People settings",
+				"absenceCreated": "Added an absence",
+				"absenceUpdated": "Changed an absence",
+				"absenceDeleted": "Removed an absence",
+				"skillChanged": "Changed a skill",
+				"skillGranted": "Gave a skill to a person",
+				"skillUpdated": "Changed a person's skill",
+				"skillRemoved": "Took a skill away from a person",
+				"passGranted": "Let a person start work without the skill",
+				"categories": {
+					"person": "Profiles",
+					"heldSkill": "Skills of people",
+					"pass": "Skill passes"
+				}
+			},
+			"webhookFamilies": {
+				"person": {
+					"label": "Profiles",
+					"description": "Someone's profile changed. Only whose, never what it says."
+				},
+				"absence": {
+					"label": "Absences",
+					"description": "An absence is added, changed or removed: whose and which days, never why."
+				},
+				"skill": {
+					"label": "Skills of people",
+					"description": "A skill is given, changed, taken away or runs out soon: whose, which and until when, never the note."
+				}
+			}
+		},
+		"skills": {
+			"one": "Skill",
+			"back": "Skills",
+			"search": "Search skills",
+			"allWorkCenters": "All work centers",
+			"views": {
+				"label": "Skills view",
+				"list": "List",
+				"matrix": "Matrix",
+				"expiring": "Expiring"
+			},
+			"add": "New skill",
+			"edit": "Edit skill",
+			"editAction": "Edit",
+			"save": "Save",
+			"saved": "Saved",
+			"created": "Skill created",
+			"failed": "Couldn't save this. Try again.",
+			"name": "Name",
+			"namePlaceholder": "Forklift, TIG welding, first aid",
+			"description": "Description",
+			"process": "Process",
+			"processHint": "Operations of this process ask for this skill.",
+			"noProcess": "No process",
+			"validDays": "Valid for (days)",
+			"validDaysHint": "Leave empty when the skill never runs out.",
+			"daysRange": "Use a number of days from 1 to 3650.",
+			"lasts": "Lasts",
+			"days_one": "{{count}} day",
+			"days_other": "{{count}} days",
+			"forGood": "Never runs out",
+			"inUse": "In use",
+			"off": "Turned off",
+			"turnOff": "Turn off",
+			"turnOn": "Turn on",
+			"peopleCount_one": "{{count}} may work alone",
+			"peopleCount_other": "{{count}} may work alone",
+			"expiredCount_one": "{{count}} expired",
+			"expiredCount_other": "{{count}} expired",
+			"expiringCount_one": "{{count}} running out",
+			"expiringCount_other": "{{count}} running out",
+			"expiresOn": "Runs out {{date}}",
+			"expiredOn": "Ran out {{date}}",
+			"until": "Until {{date}}",
+			"trained": "Trained {{date}}",
+			"trainedOn": "Trained on",
+			"lastDay": "Last valid day",
+			"level": "Level",
+			"levelHint": "Learning works with help, Able works alone, Expert can teach others.",
+			"levels": {
+				"1": "Learning",
+				"2": "Able",
+				"3": "Expert"
+			},
+			"note": "Note",
+			"proofPrivate": "The note and the certificates are seen only by this person, their manager and people who manage skills.",
+			"emptyTitle": "No skills yet",
+			"emptyDescription": "Add the skills your work needs, then record who has them.",
+			"noMatchTitle": "No skills match",
+			"noMatchDescription": "Try another search or clear the filters.",
+			"nothingExpiresTitle": "Nothing runs out soon",
+			"nothingExpiresDescription": "Skills that run out in the coming weeks show up here.",
+			"nobodyTitle": "Nobody has this skill yet",
+			"nobodyDescription": "Give it to the people who were trained.",
+			"noneYet": "No skills yet.",
+			"notFoundTitle": "Skill not found",
+			"notFoundDescription": "It may have been deleted, or you can't see skills.",
+			"processWithout": "{{process}} asks for a skill, but no skill is linked to it yet.",
+			"dontAsk": "Don't ask for a skill",
+			"actionsFor": "Actions for {{name}}",
+			"operationSkill": "Skill needed",
+			"operationSkillHint": "Only people with this skill can start the operation on the floor.",
+			"noOperationSkill": "No skill needed",
+			"page": {
+				"people": "People",
+				"needs": "Where it's needed",
+				"history": "History",
+				"about": "About"
+			},
+			"delete": {
+				"action": "Delete skill",
+				"description": "Everyone loses this skill and the places that need it forget it. Past work keeps its history.",
+				"done": "Skill deleted"
+			},
+			"give": {
+				"action": "Give skill",
+				"title": "Give {{skill}}",
+				"personTitle": "Give a skill to {{name}}",
+				"toPerson": "Give skill",
+				"renew": "Renew",
+				"renewTitle": "Renew for {{name}}",
+				"renewHint": "Change the level or record new training. The new dates replace the old ones.",
+				"to": "People",
+				"hasIt": "Has it",
+				"worksOut_one": "Worked out from the training day when empty: {{count}} day.",
+				"worksOut_other": "Worked out from the training day when empty: {{count}} days.",
+				"emptyForGood": "Leave empty when it never runs out.",
+				"done_one": "Skill given to {{count}} person",
+				"done_other": "Skill given to {{count}} people",
+				"changed": "Skill updated"
+			},
+			"take": {
+				"action": "Take away",
+				"title": "Take {{skill}} away from {{name}}?",
+				"description": "They can no longer start work that needs it. Their history stays.",
+				"done": "Skill taken away"
+			},
+			"certificates": {
+				"open": "Certificates",
+				"title": "Certificates of {{name}} for {{skill}}",
+				"files": "Certificate files",
+				"count_one": "{{count}} certificate",
+				"count_other": "{{count}} certificates"
+			},
+			"matrix": {
+				"label": "Skill matrix",
+				"person": "Person",
+				"cell": "{{name}}, {{skill}}: {{state}}",
+				"none": "Doesn't have it",
+				"expiring": "Runs out soon",
+				"expired": "Ran out",
+				"emptyTitle": "Nothing to show",
+				"emptyDescription": "Add skills and people to see who can do what.",
+				"truncated_one": "Showing the first {{count}} person. Filter by department or work center to see others.",
+				"truncated_other": "Showing the first {{count}} people. Filter by department or work center to see others."
+			},
+			"needs": {
+				"title": "Needed at",
+				"add": "Add a place",
+				"change": "Change",
+				"remove": "Remove",
+				"empty": "Not needed anywhere yet.",
+				"where": "Needed at",
+				"workCenter": "Work center",
+				"item": "Item",
+				"choose": "Choose",
+				"level": "Lowest level",
+				"without": "Without it",
+				"asks": "{{process}} asks for a skill",
+				"asksHint": "Operations of this process can't start without it.",
+				"operations_one": "{{count}} routing operation asks for this skill.",
+				"operations_other": "{{count}} routing operations ask for this skill.",
+				"operationsHint": "Routing operations can also ask for this skill."
+			},
+			"policy": {
+				"block": "Stop the start",
+				"warn": "Warn only"
+			},
+			"history": {
+				"added": "Gave the skill to {{name}}",
+				"changed": "Changed the skill of {{name}}",
+				"removed": "Took the skill away from {{name}}",
+				"needSet": "Needed at {{what}}",
+				"needRemoved": "No longer needed at {{what}}"
+			},
+			"pass": {
+				"historyGranted": "Let {{name}} start {{operation}} without the skill",
+				"historyRemoved": "Took back the pass of {{name}} for {{operation}}"
+			},
+			"import": {
+				"action": "Import",
+				"title": "Import skills",
+				"description": "Give skills from a CSV file: one row per person and skill, matched by email and skill name."
+			},
+			"floor": {
+				"title": "Skills for this operation",
+				"missing": "This work needs the skill {{skill}}. Ask a supervisor if someone else should do it.",
+				"expired": "Your skill {{skill}} ran out on {{date}}. It has to be renewed first.",
+				"level": "This work needs {{skill}} at the level {{level}} or higher.",
+				"notSetUp": "{{process}} needs a skill, but none is set up yet. Add one in People, under Skills.",
+				"noSkillYet": "{{process}}: no skill set up yet",
+				"youMay": "You may do this",
+				"youMayNot": "You don't have this skill",
+				"passes": "Allowed without the skill",
+				"passed": "Allowed without the skill",
+				"pass": "Allow without the skill",
+				"passHint": "Lets one person start this operation without the skill. The reason is kept.",
+				"passSubmit": "Allow",
+				"passGiven": "Allowed",
+				"passRemoved": "Taken back",
+				"removePass": "Take back the pass of {{name}}",
+				"reasonPrivate": "The reason is seen only by this person, their manager and people who manage skills."
+			},
+			"rules": {
+				"expiring": "a person's skill runs out soon"
+			},
+			"notice": {
+				"title_one": "{{count}} skill runs out soon",
+				"title_other": "{{count}} skills run out soon",
+				"content_one": "{{skillName}} of {{personName}}. Its last day is {{day}}.",
+				"content_other": "The first is {{skillName}} of {{personName}}. Its last day is {{day}}.",
+				"verb": "Skills run out soon",
+				"open": "Show the skills that run out"
+			}
+		},
+		"absences": {
+			"add": "Add absence",
+			"editTitle": "Absence of {{name}}",
+			"save": "Save",
+			"saved": "Absence saved",
+			"removed": "Absence removed",
+			"remove": "Remove absence",
+			"failed": "Couldn't save the absence. Try again.",
+			"person": "Person",
+			"from": "From",
+			"to": "To",
+			"day": "Day",
+			"wholeDay": "Whole days",
+			"hoursOff": "Hours off a day",
+			"hoursOffHint": "For a part of the day, like a doctor's visit.",
+			"reason": "Reason",
+			"note": "Note",
+			"private": "The reason and the note are seen only by this person, their manager and people who manage profiles.",
+			"endBeforeStart": "The last day can't be before the first.",
+			"kinds": {
+				"vacation": "Vacation",
+				"sick": "Sick",
+				"training": "Training",
+				"other": "Other"
+			},
+			"away": "Away",
+			"range": "{{from}} to {{to}}",
+			"hoursADay_one": "{{count}} hour a day",
+			"hoursADay_other": "{{count}} hours a day",
+			"month": "Month",
+			"previousMonth": "Previous month",
+			"nextMonth": "Next month",
+			"thisMonth": "This month",
+			"views": {
+				"label": "Absences view",
+				"calendar": "Calendar",
+				"list": "List"
+			},
+			"calendar": "Absence calendar",
+			"emptyTitle": "Nobody is away in {{month}}",
+			"emptyDescription": "Absences and overtime planned for this month show up here.",
+			"ahead": "Coming up",
+			"past": "Past",
+			"noneAhead": "No absences planned.",
+			"overtime": {
+				"title": "Overtime",
+				"add": "Add overtime",
+				"choose": "Choose a work center",
+				"hours": "Extra hours",
+				"hint": "Overtime is planned at a work center and counts toward its capacity.",
+				"saved": "Overtime planned",
+				"on": "Overtime on {{date}} at {{workCenter}}",
+				"count_one": "{{count}} extra hour",
+				"count_other": "{{count}} extra hours"
+			}
+		},
+		"settings": {
+			"loading": "Loading settings",
+			"save": "Save",
+			"saved": "Saved",
+			"failed": "Couldn't save this. Try again.",
+			"deleted": "{{name}} deleted",
+			"name": "Name",
+			"off": "Turned off",
+			"actionsFor": "Actions for {{name}}",
+			"general": {
+				"title": "General",
+				"description": "How hours, attendance and skills work for everyone.",
+				"weeklyHours": "Hours a week",
+				"weeklyHoursHint": "Used for people without their own hours.",
+				"hoursRange": "Use a number of hours from 1 to 168.",
+				"attendance": "Clock in and out",
+				"attendanceHint": "People record when they arrive and leave.",
+				"forgot": "Forgot to clock out after",
+				"forgotHint": "Hours after which an open time counts as forgotten.",
+				"weekSignOff": "Weeks are signed off",
+				"weekSignOffHint": "Each week's hours are sent in and approved.",
+				"skillNotice": "Warn before a skill runs out",
+				"skillNoticeHint": "Days ahead. The person and their manager hear about it once.",
+				"hours": "hours",
+				"forgotRange": "Use whole hours from 1 to 48."
+			},
+			"departments": {
+				"title": "Departments",
+				"description": "Group people and name a lead. Departments can approve requests in approval policies.",
+				"add": "New department",
+				"edit": "Edit department",
+				"parent": "Part of",
+				"top": "No parent department",
+				"lead": "Lead",
+				"leadHint": "When the department approves, its lead is asked.",
+				"leads": "leads",
+				"people_one": "{{count}} person",
+				"people_other": "{{count}} people",
+				"empty": "No departments yet.",
+				"deleteHint": "Its people keep their profiles but no longer belong to a department."
+			},
+			"fields": {
+				"title": "Profile fields",
+				"description": "Extra things to record about people.",
+				"add": "New field",
+				"edit": "Edit field",
+				"type": "Type",
+				"types": {
+					"text": "Text",
+					"number": "Number",
+					"date": "Date",
+					"boolean": "Yes or no",
+					"select": "Choice"
+				},
+				"options": "Choices",
+				"optionsHint": "One choice per line.",
+				"private": "Private",
+				"privateHint": "Seen only by people who manage profiles, and by the person when they can edit it.",
+				"privateBadge": "Private",
+				"own": "People fill it in themselves",
+				"ownHint": "The person can change this field on their own profile.",
+				"ownBadge": "Filled in by the person",
+				"empty": "No profile fields yet.",
+				"deleteHint": "Every value of this field is deleted too."
+			},
+			"shifts": {
+				"title": "Shifts",
+				"description": "Working times. A shift can run past midnight.",
+				"add": "New shift",
+				"edit": "Edit shift",
+				"namePlaceholder": "Early, late, night",
+				"start": "Starts",
+				"end": "Ends",
+				"overnight": "Ends the next day.",
+				"break": "Break (minutes)",
+				"breakMinutes_one": "{{count}} minute break",
+				"breakMinutes_other": "{{count}} minutes break",
+				"days": "Days",
+				"everySite": "Every site",
+				"empty": "No shifts yet.",
+				"deleteHint": "People on this shift keep their profiles without a shift."
+			},
+			"workCenters": {
+				"title": "Work center shifts",
+				"description": "Which shifts each work center runs.",
+				"every": "Every shift",
+				"choose": "Choose shifts",
+				"hint": "Leave all unticked to run every shift."
+			}
+		}
+	},
+	"customers": {
+		"new": "New customer",
+		"saveError": "That wasn't saved. Try again.",
+		"status": {
+			"prospect": "Prospect",
+			"active": "Active",
+			"on_hold": "On hold",
+			"inactive": "Turned off",
+			"reason": "Reason"
+		},
+		"fields": {
+			"name": "Name",
+			"contact": "Contact person",
+			"status": "Status",
+			"type": "Type",
+			"owner": "Owner",
+			"currency": "Currency",
+			"email": "Email",
+			"phone": "Phone",
+			"website": "Website",
+			"paymentTerms": "Payment terms",
+			"paymentDays": "Days to pay",
+			"priceList": "Price list",
+			"taxId": "Tax ID",
+			"taxPercent": "Tax (%)",
+			"externalRef": "Number in another system",
+			"notes": "Notes"
+		},
+		"form": {
+			"newTitle": "New customer",
+			"newDescription": "Only the name is needed. The rest can follow later.",
+			"editTitle": "Edit customer",
+			"editDescription": "Documents already sent keep the details they were sent with.",
+			"more": "More details",
+			"typeExample": "Distributor",
+			"paymentTermsExample": "30 days net",
+			"paymentDaysHint": "Empty uses the Sales setting.",
+			"paymentDaysInvalid": "Enter the days to pay as a whole number.",
+			"standardPrices": "Standard prices",
+			"noOwner": "No owner",
+			"notesHint": "For your team only. Customers never see it.",
+			"create": "Add customer",
+			"save": "Save",
+			"saved": "Saved",
+			"created": "{{number}} added"
+		},
+		"picker": {
+			"placeholder": "Choose a customer",
+			"search": "Search by name or number",
+			"loading": "Loading…",
+			"error": "Customers couldn't be loaded.",
+			"noMatch": "No customer matches.",
+			"empty": "No customers yet.",
+			"createNamed": "Add \"{{name}}\""
+		},
+		"actions": {
+			"editNamed": "Edit {{name}}",
+			"removeNamed": "Delete {{name}}",
+			"edit": "Edit",
+			"activate": "Make active",
+			"resume": "Take off hold",
+			"turnOn": "Turn on",
+			"turnOff": "Turn off",
+			"hold": "Put on hold",
+			"delete": "Delete",
+			"newQuote": "New quote",
+			"activated": "{{name}} is active",
+			"held": "{{name}} is on hold",
+			"turnedOff": "{{name}} is turned off",
+			"holdTitle": "Put {{name}} on hold?",
+			"holdHint": "Quotes and orders can still be prepared, but not confirmed or shipped until you take the customer off hold.",
+			"turnOffTitle": "Turn off {{name}}?",
+			"turnOffHint": "No new quotes, orders or jobs can name the customer. Everything done for them stays."
+		},
+		"contacts": {
+			"title": "Contacts",
+			"add": "Add contact",
+			"none": "No contact",
+			"empty": "No contacts yet. Add the person you send quotes and invoices to.",
+			"main": "Main",
+			"name": "Name",
+			"role": "Role",
+			"newTitle": "New contact",
+			"editTitle": "Edit contact",
+			"makeMain": "Main contact",
+			"removeHint": "Documents already sent keep the contact they were sent to.",
+			"roles": {
+				"buyer": "Buyer",
+				"engineering": "Engineering",
+				"accounts": "Accounts",
+				"receiving": "Receiving",
+				"service": "Service",
+				"other": "Other"
+			}
+		},
+		"addresses": {
+			"title": "Addresses",
+			"add": "Add address",
+			"none": "No address",
+			"empty": "No addresses yet. Quotes, orders and invoices print them.",
+			"noLines": "No address lines yet",
+			"shipTo": "Ship to",
+			"billTo": "Bill to",
+			"useShipTo": "Goods can be sent here",
+			"useBillTo": "Invoices can be sent here",
+			"name": "Name of the address",
+			"nameExample": "Main site",
+			"notesHint": "For example gate times or who to ask for.",
+			"newTitle": "New address",
+			"editTitle": "Edit address",
+			"removeHint": "Documents already sent keep the address they were printed with."
+		},
+		"problems": {
+			"nameTaken": "{{number}} already has the name {{name}}.",
+			"similar": "{{number}} {{name}} looks like the same customer.",
+			"inactive": "{{customer}} is turned off. Turn the customer on first.",
+			"onHold": "{{customer}} is on hold. Take the customer off hold first.",
+			"onHoldDraft": "{{customer}} is on hold. You can prepare this, but not confirm or ship it."
+		},
+		"delete": {
+			"title": "Delete {{name}}?",
+			"usedTitle": "{{name}} can't be deleted",
+			"description": "The customer, its contacts, addresses and part numbers are deleted. This can't be undone.",
+			"usedDescription": "Documents, units or deals name this customer. Turn it off instead: it stays in their history.",
+			"done": "{{name}} deleted"
+		},
+		"page": {
+			"back": "Customers",
+			"missingTitle": "Customer not found",
+			"missingDescription": "It was deleted, or the link is wrong.",
+			"noAccessTitle": "You can't open customers",
+			"noAccessDescription": "Your role doesn't include customers. Ask an admin if you need them.",
+			"overview": "Overview",
+			"history": "History",
+			"added": "Added {{date}}",
+			"addedBy": "Added by {{name}} on {{date}}",
+			"none": "None",
+			"days_one": "{{count}} day",
+			"days_other": "{{count}} days",
+			"noOwnList": "None of its own",
+			"noOwnListHint": "It pays the prices of its type's list, else the standard prices."
+		},
+		"banner": {
+			"onHold": "On hold",
+			"onHoldHint": "Quotes and orders can be prepared, but not confirmed or shipped.",
+			"inactive": "Turned off",
+			"inactiveHint": "Nothing new can name this customer. Turn it on to sell to them again."
+		},
+		"list": {
+			"search": "Search customers",
+			"anyStatus": "Any status",
+			"anyType": "Any type",
+			"noMatchTitle": "No customer matches",
+			"noMatchDescription": "Try other words or clear the filters.",
+			"clear": "Clear filters",
+			"emptyTitle": "No customers yet",
+			"emptyDescription": "Add the companies you sell to, or import them from a CSV file.",
+			"shown_one": "{{shown}} of {{count}} customer",
+			"shown_other": "{{shown}} of {{count}} customers",
+			"more": "Show more"
+		},
+		"import": {
+			"action": "Import customers",
+			"title": "Import customers",
+			"description": "Check the file first. Nothing is saved until you import it, and then every row is saved or none.",
+			"columnsHint": "Only the column \"name\" is needed. Export the list to get a file with every column.",
+			"tooLarge": "The file is larger than 2 MB. Split it and import the parts.",
+			"existing": "Customers you have already",
+			"skipHint": "Only new customers are added. The check lists where the file differs.",
+			"updateHint": "The fields in the file replace the saved ones. An empty cell changes nothing. The check lists what will change.",
+			"run_one": "Import {{count}} customer",
+			"run_other": "Import {{count}} customers",
+			"summary": "{{create}} new, {{update}} to update, {{skip}} left as they are",
+			"willChange_one": "{{count}} customer will change",
+			"willChange_other": "{{count}} customers will change",
+			"differs_one": "{{count}} customer differs from the file and stays as it is",
+			"differs_other": "{{count}} customers differ from the file and stay as they are",
+			"similar_one": "{{count}} new customer looks like one you have",
+			"similar_other": "{{count}} new customers look like ones you have",
+			"similarRow": "{{name}} looks like {{existing}} ({{number}})"
+		},
+		"parts": {
+			"tab": "Part numbers",
+			"title": "Customer part numbers",
+			"add": "Add part number",
+			"search": "Search part numbers",
+			"loading": "Loading part numbers",
+			"noMatch": "No part number matches.",
+			"empty": "No part numbers yet. Add the numbers this customer uses for your items, and they print on quotes, orders and invoices.",
+			"emptyItem": "No customer has its own number for this item.",
+			"removeHint": "Documents already sent keep the number they were sent with.",
+			"editTitle": "Edit part number",
+			"hint": "The customer's own number for your item. It prints next to yours.",
+			"item": "Item",
+			"customer": "Customer",
+			"number": "Their part number",
+			"name": "Their name for it"
+		},
+		"history": {
+			"contactAdded": "added the contact {{name}}",
+			"contactUpdated": "changed the contact {{name}}",
+			"contactRemoved": "deleted the contact {{name}}",
+			"addressAdded": "added the address {{name}}",
+			"addressUpdated": "changed the address {{name}}",
+			"addressRemoved": "deleted the address {{name}}",
+			"partNumberSet": "set their part number for {{item}} to {{number}}",
+			"partNumberRemoved": "removed their part number for {{item}}",
+			"fileShared": "shared the file {{file}} with the customer",
+			"fileUnshared": "stopped sharing the file {{file}}",
+			"warnSimilar": "a customer with a similar name exists"
+		},
+		"documents": {
+			"title": "Documents",
+			"loading": "Loading documents",
+			"empty": "Nothing for this customer yet. Quotes, orders, invoices, jobs and units show here.",
+			"opportunities": "Deals",
+			"all": "See all"
+		},
+		"files": {
+			"title": "Files",
+			"share": "Share with customer",
+			"stop": "Stop sharing",
+			"stopNamed": "Stop sharing {{name}}",
+			"shared": "Shared with customer",
+			"done": "{{name}} is shared with the customer",
+			"stopped": "{{name}} is no longer shared",
+			"elsewhere": "Shared from other records"
+		},
+		"audit": {
+			"category": "Customers",
+			"created": "Customer added",
+			"statusChanged": "Customer status changed",
+			"deleted": "Customer deleted",
+			"imported": "Customers imported"
+		},
+		"webhookFamily": {
+			"label": "Customers",
+			"description": "A customer was added, changed status or was deleted."
+		}
+	},
+	"customerPortal": {
+		"title": "Your orders",
+		"eyebrow": "Customer portal",
+		"intro": "Your orders, quotes and service jobs with {{company}}. This page is always up to date.",
+		"nothing": "There is nothing to show right now.",
+		"yourReference": "Your reference {{reference}}",
+		"orders": {
+			"title": "Orders",
+			"ordered": "Ordered {{date}}",
+			"promised": "Promised for {{date}}",
+			"shippedOf": "{{shipped}} of {{quantity}} shipped",
+			"noMore": "no more will follow",
+			"total": "Total with tax",
+			"shipments": "Shipments",
+			"tracking": "Tracking number {{number}}",
+			"status": {
+				"open": "In progress",
+				"partly_shipped": "Partly shipped",
+				"shipped": "Shipped",
+				"closed": "Done"
+			}
+		},
+		"quotes": {
+			"title": "Quotes waiting for your answer",
+			"revision": "{{number}} (revision {{revision}})",
+			"waiting": "Waiting for you",
+			"sent": "Sent {{date}}",
+			"validUntil": "Valid until {{date}}",
+			"answer": "To accept or decline, use the link in the email you got with this quote."
+		},
+		"jobs": {
+			"title": "Service",
+			"opened": "Opened {{date}}",
+			"completed": "Finished {{date}}",
+			"estimateWaiting": "An estimate waits for your answer. Use the link you got for it.",
+			"status": {
+				"open": "Received",
+				"in_progress": "In progress",
+				"on_hold": "On hold",
+				"completed": "Finished"
+			}
+		},
+		"files": {
+			"title": "Files",
+			"download": "Download",
+			"downloadNamed": "Download {{name}}",
+			"failed": "The file could not be downloaded. Try again."
+		},
+		"links": {
+			"title": "Portal link",
+			"description": "A page the customer opens without an account: open orders, shipments, quotes, service jobs and the files you shared. They can only read it.",
+			"inactive": "This customer is not active, so its links don't open and you can't make a new one.",
+			"showPrices": "Show prices on this page",
+			"withPrices": "Shows prices",
+			"another": "Make another link"
+		}
+	},
+	"publicQuote": {
+		"title": "Quote",
+		"for": "For {{customer}}",
+		"forPerson": "For {{customer}}, {{name}}",
+		"date": "Dated {{date}}",
+		"validUntil": "Valid until {{date}}",
+		"reference": "Your reference: {{number}}",
+		"pdf": "Download PDF",
+		"pdfFailed": "The PDF didn't download. Try again.",
+		"lines": "What we offer",
+		"choose": "Choose what you want to order. You can leave lines out.",
+		"chooseQuantity": "Choose a quantity for this line, or leave it out.",
+		"quantityOf": "Quantity of {{name}}",
+		"yourPart": "Your part {{number}}",
+		"discount": "−{{percent}}%",
+		"days_one": "Ready in {{count}} day",
+		"days_other": "Ready in {{count}} days",
+		"notQuoted": "We don't offer this line.",
+		"leaveOut": "Leave this line out",
+		"always": "Always part of the order",
+		"taken": "Accepted",
+		"notTaken": "Left out",
+		"subtotal": "Subtotal",
+		"tax": "Tax ({{percent}}%)",
+		"total": "Total",
+		"shipTo": "Delivery address",
+		"billTo": "Billing address",
+		"terms": "Terms",
+		"accept": "Accept quote",
+		"decline": "Decline",
+		"questions": "Questions? Ask {{name}}.",
+		"acceptTitle": "Accept quote {{number}}",
+		"acceptSummary_one": "{{count}} line, {{total}} in total.",
+		"acceptSummary_other": "{{count}} lines, {{total}} in total.",
+		"yourOrderNumber": "Your order number",
+		"note": "Anything else we should know?",
+		"finalHint": "You can answer once. To change something later, contact us.",
+		"declineTitle": "Decline quote {{number}}",
+		"declineDescription": "You can answer once.",
+		"declineReason": "Why not? This helps us.",
+		"acceptedTitle": "You accepted this quote",
+		"acceptedDescription": "Thank you. We'll take it from here.",
+		"answered": "Answered {{date}}",
+		"answeredBy": "{{name}}, {{date}}",
+		"yourOrder": "Your order number: {{number}}",
+		"declinedTitle": "You declined this quote",
+		"expiredTitle": "This quote has ended",
+		"expiredOn": "It was valid until {{date}}. Ask us for a new one.",
+		"closedTitle": "This quote is closed",
+		"closedDescription": "It can't be answered any more. Ask us if you need something.",
+		"readOnlyTitle": "Reply to us to order",
+		"readOnlyDescription": "This page only shows the quote. Answer by email or phone.",
+		"changed": "This quote can't be answered that way any more. You see it as it is now.",
+		"failed": "Your answer wasn't sent. Check your connection and try again."
+	},
+	"publicOrder": {
+		"title": "Order {{number}}",
+		"eyebrow": "Your order",
+		"for": "For {{customer}}",
+		"status": {
+			"open": "In progress",
+			"partly_shipped": "Partly shipped",
+			"shipped": "Shipped",
+			"closed": "Done"
+		},
+		"yourNumber": "Your order number",
+		"orderDate": "Ordered",
+		"promisedDate": "Promised for",
+		"shipTo": "Ship to",
+		"lines": "What you ordered",
+		"shippedOf": "{{shipped}} of {{quantity}} shipped",
+		"noMore": "no more will follow",
+		"linePromised": "Promised for {{date}}",
+		"subtotal": "Subtotal",
+		"tax": "Tax",
+		"total": "Total",
+		"shipments": "Shipments",
+		"shippedOn": "Left {{date}}",
+		"tracking": "Tracking number {{number}}",
+		"files": "Files",
+		"download": "Download",
+		"downloadNamed": "Download {{name}}",
+		"fileFailed": "The file could not be downloaded. Try again."
+	},
+	"publicService": {
+		"for": "For {{customer}}",
+		"forPerson": "For {{name}}, {{customer}}",
+		"unit": "Unit",
+		"yourReference": "Your reference",
+		"files": "Files",
+		"download": "Download",
+		"downloadNamed": "Download {{name}}",
+		"fileFailed": "The file couldn't be downloaded. Try again.",
+		"status": {
+			"title": "Job {{number}}",
+			"eyebrow": "Service job",
+			"open": "Received",
+			"inProgress": "Being worked on",
+			"onHold": "Waiting",
+			"completed": "Done",
+			"opened": "Received on",
+			"started": "Started on",
+			"completedOn": "Done on",
+			"message": "Message",
+			"estimateTitle": "An estimate waits for your answer",
+			"estimateWaiting": "We sent it to your contact with a link of its own."
+		},
+		"estimate": {
+			"title": "Estimate {{number}}",
+			"eyebrow": "Estimate",
+			"date": "Date {{date}}",
+			"reference": "Your reference {{number}}",
+			"pdf": "Download PDF",
+			"pdfFailed": "The PDF couldn't be downloaded. Try again.",
+			"problem": "Problem",
+			"findings": "What we found",
+			"lines": "Work and parts",
+			"fixedNote": "One price for the whole job.",
+			"timeNote": "Hours and parts are billed as they are used; this is our best guess.",
+			"kinds": {
+				"labour": "Labour",
+				"part": "Part",
+				"charge": "Charge"
+			},
+			"times": "{{quantity}} × {{price}}",
+			"subtotal": "Subtotal",
+			"tax": "Tax ({{percent}}%)",
+			"total": "Total",
+			"terms": "Terms",
+			"approve": "Approve",
+			"decline": "Decline",
+			"approveTitle": "Approve estimate {{number}}",
+			"approveDescription": "You agree to the work and the prices above. You can answer only once.",
+			"declineTitle": "Decline estimate {{number}}",
+			"declineDescription": "We won't do the work in this estimate. You can answer only once.",
+			"note": "Note",
+			"declineReason": "Why (optional)",
+			"approvedTitle": "You approved this estimate",
+			"approvedDescription": "Thank you. We will go ahead with the work.",
+			"declinedTitle": "You declined this estimate",
+			"closedTitle": "This estimate can't be answered",
+			"closedDescription": "It was answered already or the job has moved on. Contact us if you have questions.",
+			"answeredBy": "{{name}} on {{date}}",
+			"changed": "The estimate changed while you were looking at it. Please check it again.",
+			"failed": "Your answer didn't go through. Try again."
 		}
 	}
 }

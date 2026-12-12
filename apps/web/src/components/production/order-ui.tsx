@@ -11,6 +11,7 @@ import {
 } from "@/components/inventory/pickers";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import { MetaLine } from "@/components/maintenance/maintenance-common";
+import { ProjectedFinish } from "@/components/scheduling/schedule-ui";
 import type { ItemPickerItem } from "@/fetchers/item-method/item-method";
 import type {
   WorkOrder,
@@ -20,6 +21,7 @@ import type {
 } from "@/fetchers/production/work-orders";
 import { useItemPicker } from "@/hooks/queries/item-method/use-item-methods";
 import { cn } from "@/lib/cn";
+import { formatDateMedium } from "@/lib/format";
 import {
   type PostingProblem,
   readStatusConflict,
@@ -105,6 +107,32 @@ export function OrderDue({
   );
 }
 
+/** What the plan thinks; the order's own dates stay as they are. */
+export const orderFinish = (
+  order: Pick<WorkOrderSummary, "projected" | "status">,
+) =>
+  order.projected?.finish &&
+  !["completed", "closed", "cancelled"].includes(order.status)
+    ? { finish: order.projected.finish, late: order.projected.late }
+    : null;
+
+/** "Finish Dec 24", from the plan; nothing for an order it has no place for. */
+export function OrderFinish({
+  order,
+}: {
+  order: Pick<WorkOrderSummary, "projected" | "status">;
+}) {
+  const { i18n } = useTranslation();
+  const planned = orderFinish(order);
+  if (!planned) return null;
+  return (
+    <ProjectedFinish
+      date={formatDateMedium(planned.finish, i18n.language)}
+      late={planned.late}
+    />
+  );
+}
+
 export const itemLabel = (item: { number: string; revision: string }) =>
   item.revision ? `${item.number} ${item.revision}` : item.number;
 
@@ -156,11 +184,12 @@ export function OrderMeta({
   const { t } = useTranslation();
   const format = useFormatQuantity();
   const open = !["completed", "closed", "cancelled"].includes(order.status);
+  const planned = orderFinish(order);
   return (
     <>
       <MetaLine
-        // The last two are for wide screens, and so is the dot before them.
-        className="max-sm:order-1 max-xl:[&>span:has(+span_[data-wide])>span[aria-hidden]]:hidden max-xl:[&>span:has([data-wide])]:hidden"
+        // The last ones are for wide screens; each takes its dot with it.
+        className="max-sm:order-1 max-xl:[&>span:has([data-wide])]:hidden"
         parts={[
           open &&
             (order.priority === "high" || order.priority === "urgent") && (
@@ -168,6 +197,16 @@ export function OrderMeta({
             ),
           open && order.dueDate && (
             <OrderDue key="due" dueDate={order.dueDate} late={order.late} />
+          ),
+          planned && (wide || planned.late) && (
+            // Late is worth the room everywhere.
+            <span
+              key="finish"
+              data-wide={planned.late ? undefined : true}
+              className="whitespace-nowrap"
+            >
+              <OrderFinish order={order} />
+            </span>
           ),
           wide && open && order.currentOperation && (
             <span

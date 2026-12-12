@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { timeRefusalMessage } from "@/components/costing/time-refusal";
 import { Button } from "@/components/ui/button";
 import useDeleteTimeEntry from "@/hooks/mutations/time-entry/use-delete-time-entry";
 import { toast } from "@/lib/toast";
@@ -57,7 +58,11 @@ export default function DeleteTimeEntryButton({
             onSuccess: () => toast.success(t("tasks:timeTracking.deleted")),
             onError: (error) => {
               setConfirming(false);
-              toast.error(error.message || t("tasks:timeTracking.deleteError"));
+              toast.error(
+                timeRefusalMessage(t, error) ||
+                  error.message ||
+                  t("tasks:timeTracking.deleteError"),
+              );
             },
           })
         }

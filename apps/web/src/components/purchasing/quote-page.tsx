@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   Ban,
   Check,
+  FileDown,
   FileText,
   History,
   Link2,
@@ -31,6 +32,7 @@ import {
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
 import { RecordFiles } from "@/components/record-page";
 import {
   type RecordPageAction,
@@ -136,6 +138,12 @@ function QuoteView({
   const { canSendRfqs, canUpdateSuppliers, canUpdateRfqs } =
     useWorkspacePermission();
   const actions = useQuoteMutations(workspaceId, quote.id);
+  const pdf = useRecordPdfDownload({
+    workspaceId,
+    recordType: "supplier_quote",
+    recordId: quote.id,
+    document: "request",
+  });
   const send = useSendQuote(workspaceId);
   const [dialog, setDialog] = useState<
     "edit" | "send" | "links" | "order" | null
@@ -227,6 +235,15 @@ function QuoteView({
           : t("purchasing:quotes.actions.askAgain"),
       icon: Send,
       onSelect: () => setDialog("send"),
+    });
+  }
+  if (quote.lines.length > 0) {
+    moreActions.push({
+      id: "pdf",
+      label: pdf.label,
+      icon: FileDown,
+      disabled: pdf.busy,
+      onSelect: () => void pdf.download(),
     });
   }
   if (linkable && canSendRfqs()) {

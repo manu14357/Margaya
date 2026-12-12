@@ -31,6 +31,10 @@ import "@/components/project/custom-field-registrations";
 import "@/components/project-update/project-update-registrations";
 // The Quality app.
 import "@/components/quality/quality-registrations";
+// The Sales app.
+import "@/components/sales/sales-registrations";
+// The Service app.
+import "@/components/service/service-registrations";
 // Files, custom fields and tags on app records (the item page first).
 import "@/components/record-page/record-registrations";
 import "@/components/task/register-task-parent-slot";

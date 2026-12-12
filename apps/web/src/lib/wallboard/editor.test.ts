@@ -89,6 +89,17 @@ describe("a work center slide", () => {
       { source: "work_center", workCenterId: "saw", dwellSeconds: 20 },
     ]);
   });
+
+  it("keeps the production schedule's slide", () => {
+    const slides = [
+      { source: "schedule" as const, viewId: null, dwellSeconds: 45 },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([{ target: "schedule", dwellSeconds: "45" }]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "schedule", dwellSeconds: 45 },
+    ]);
+  });
 });
 
 describe("parseNumber", () => {

@@ -1720,7 +1720,18 @@
 				"supplier": "Təchizatçılar",
 				"lot": "Partiyalar",
 				"work_instruction": "İş təlimatları",
-				"work_order": "İş sifarişləri"
+				"work_order": "İş sifarişləri",
+				"attendance": "Davamiyyət",
+				"customer": "Müştərilər",
+				"people": "İnsanlar",
+				"sales_invoice": "Fakturalar",
+				"sales_order": "Satış sifarişləri",
+				"sales_quote": "Satış təklifləri",
+				"schedule": "Cədvəl",
+				"service_job": "Servis işləri",
+				"service_return": "Qaytarmalar",
+				"service_unit": "Müştəri qurğuları",
+				"skill": "Bacarıqlar"
 			},
 			"permissions": {
 				"project": {
@@ -7118,7 +7129,9 @@
 			"editError": "Vaxt qeydini yeniləmək mümkün olmadı",
 			"machine": "Maşın",
 			"machineTime": "maşın vaxtı",
-			"setup": "hazırlıq"
+			"setup": "hazırlıq",
+			"correction": "Düzəliş",
+			"locked": "Onun həftəsi təhvil verilib və ya təsdiqlənib"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} seçilib",
@@ -15862,7 +15875,8 @@
 				"on_track": "Plan üzrə",
 				"at_risk": "Risk altında",
 				"off_track": "Plandan kənarda"
-			}
+			},
+			"lateOrdersHeading": "Gecikəcək iş sifarişləri"
 		},
 		"batchSubject": {
 			"task_one": "{{title}} üzrə {{count}} yeniləmə",
@@ -25389,6 +25403,15 @@
 				"pieces": "{{good}} / {{target}} {{unit}}",
 				"since": "başlanıb: {{time}}",
 				"waits": "əvvəlki işi gözləyir"
+			},
+			"schedule": {
+				"empty": "Bu layihə üçün heç bir iş planlaşdırılmayıb.",
+				"late": "Gecikir",
+				"moreCenters_one": "Və daha bir iş mərkəzi",
+				"moreCenters_other": "Və daha {{count}} iş mərkəzi",
+				"noPlan": "Hələ plan yoxdur.",
+				"title": "İstehsal cədvəli",
+				"unplanned": "planlaşdırılmayıb"
 			}
 		},
 		"editor": {
@@ -25447,7 +25470,8 @@
 			"cancel": "Ləğv et",
 			"save": "Saxla",
 			"create": "Monitor lövhəsi yarat",
-			"workCenter": "İş mərkəzi: {{name}}"
+			"workCenter": "İş mərkəzi: {{name}}",
+			"schedule": "İstehsal cədvəli"
 		},
 		"toast": {
 			"saved": "Monitor lövhəsi saxlanıldı",
@@ -25600,7 +25624,6 @@
 			"ready": "Hazırdır: {{created}} əlavə ediləcək, {{updated}} yenilənəcək.",
 			"problems_one": "Düzəldilməli {{count}} problem:",
 			"problems_other": "Düzəldilməli {{count}} problem:",
-			"row": "Sətir {{row}}:",
 			"apply": "İdxal et",
 			"check": "Faylı yoxla",
 			"done": "İdxal edildi: {{created}} əlavə edildi, {{updated}} yeniləndi.",
@@ -25741,7 +25764,11 @@
 				"floorPause": "İşə fasilə verilib",
 				"floorReport": "Ədədlər bildirilib",
 				"floorStart": "İş başladılıb",
-				"floorStep": "Addım cavablandırılıb"
+				"floorStep": "Addım cavablandırılıb",
+				"floorStopReason": "Dayanmanın səbəbi",
+				"instructionAnswer": "İş təlimatına cavab",
+				"instructionFinish": "İş təlimatı tamamlandı",
+				"instructionPhoto": "İş təlimatı üçün foto"
 			},
 			"sendAnyway": "Yenə də göndər"
 		},
@@ -25833,8 +25860,13 @@
 		},
 		"nav": {},
 		"people": {
-			"description": "İşi görən insanların bacarıqları, təlimləri və sertifikatları.",
-			"name": "İnsanlar"
+			"description": "Komandanız üçün bacarıqlar, növbələr, davamiyyət və həftəlik iş vaxtının təsdiqi.",
+			"name": "İnsanlar",
+			"preview": {
+				"shifts": "Növbələri və yoxluqları planlaşdırın ki, cədvəl kimin yerində olduğunu bilsin.",
+				"skills": "Sertifikatları aktual saxlayın və ixtisası olmayanların sexdə işə başlamasının qarşısını alın.",
+				"weeks": "Həftəlik saatları bir addımda təhvil verin və təsdiqləyin."
+			}
 		},
 		"production": {
 			"description": "Sexdə iş sifarişlərini planlaşdırın və icra edin.",
@@ -25865,15 +25897,30 @@
 		},
 		"sales": {
 			"description": "Müştəriləriniz üçün təkliflər və satış sifarişləri.",
-			"name": "Satış"
+			"name": "Satış",
+			"preview": {
+				"orders": "Təklifi sifarişə çevirin, çatışmayanı hazırlayın və hissə-hissə göndərin.",
+				"pages": "Hər müştəriyə sifarişləri, göndərişləri və faylları olan şəxsi səhifə verin.",
+				"quotes": "Bir neçə miqdar üçün eyni anda təklif verin, müştərilər onu onlayn qəbul etsin."
+			}
 		},
 		"scheduling": {
 			"description": "İstehsalı gücə uyğun planlaşdırın, hər iş mərkəzi üçün zaman xətti ilə.",
-			"name": "Planlaşdırma"
+			"name": "Planlaşdırma",
+			"preview": {
+				"capacity": "Planlaşdırılan işi hər iş mərkəzinin saatları ilə müqayisə edin.",
+				"timeline": "Hər sifarişi zaman xəttində və onun həqiqətən nə vaxt bitəcəyini görün.",
+				"why": "Sifarişin niyə gecikdiyini bir sətirdə görün: material, insanlar, güc və ya əvvəlki sifariş."
+			}
 		},
 		"service": {
 			"description": "Müştəri obyektlərindəki avadanlıq üçün servis sorğularını idarə edin.",
-			"name": "Servis"
+			"name": "Servis",
+			"preview": {
+				"dispatch": "Kimin hara gedəcəyini sadə günlük və həftəlik lövhədə planlaşdırın.",
+				"jobs": "Təmir işi açın, hissələri və saatları qeyd edin, servis hesabatını çap edin.",
+				"units": "Hər müştərinin hansı qurğusu olduğunu və onun hələ zəmanətdə olub-olmadığını bilin."
+			}
 		},
 		"settings": {
 			"cancel": "Ləğv et",
@@ -26530,7 +26577,6 @@
 			"file": "CSV faylı",
 			"preview": "Hazırdır: {{created}} yeni, {{updated}} yenilənəcək.",
 			"problems": "Bu sətirləri düzəldin və yenidən yoxlayın:",
-			"row": "Sətir {{row}}: {{message}}",
 			"run": "İdxal et",
 			"title": "İş mərkəzlərini idxal et",
 			"tooBig": "Fayl 1 MB-dan böyükdür.",
@@ -26796,7 +26842,8 @@
 			"processes": "Proseslər",
 			"settings": "Parametrlər",
 			"workCenters": "İş mərkəzləri",
-			"label": "Texniki xidmət bölmələri"
+			"label": "Texniki xidmət bölmələri",
+			"machines": "Maşınlar"
 		},
 		"timeUnit": {
 			"hours": "Saatlar",
@@ -26852,7 +26899,9 @@
 			"refRoutings_one": "{{count}} texnoloji marşrut",
 			"refRoutings_other": "{{count}} texnoloji marşrut",
 			"refWorkOrders_one": "{{count}} iş sifarişi",
-			"refWorkOrders_other": "{{count}} iş sifarişi"
+			"refWorkOrders_other": "{{count}} iş sifarişi",
+			"refMachines_one": "{{count}} maşın",
+			"refMachines_other": "{{count}} maşın"
 		},
 		"task": {
 			"loadError": "Texniki xidmət sifarişini yükləmək mümkün olmadı.",
@@ -26868,6 +26917,146 @@
 			"categories": {
 				"maintenance": "Texniki xidmət"
 			}
+		},
+		"machines": {
+			"add": "Maşın əlavə et",
+			"audit": {
+				"category": "Maşınlar",
+				"keyReplaced": "Maşının açarını dəyişdi",
+				"sourceCreated": "Maşın əlavə etdi",
+				"sourceDeleted": "Maşını sildi",
+				"sourceUpdated": "Maşını dəyişdi",
+				"timeDecided": "İş vaxtı barədə qərar verdi"
+			},
+			"deleteDescription": "O, hələ heç nə göndərməyib. Onun açarı işləməyi dayandırır.",
+			"deleteError": "Maşın silinə bilmədi. Yenidən cəhd edin.",
+			"emptyDescription": "Maşın əlavə edin; onun kontrolleri və ya sensoru Margaya-ya maşının nə vaxt işlədiyini, dayandığını və ya nasaz olduğunu bildirə bilər.",
+			"emptyTitle": "Hələ maşın yoxdur",
+			"form": {
+				"addTitle": "Maşın əlavə edin",
+				"attributeHint": "Heç bir əməliyyata uyğun gəlməyən vaxt “Yoxlama vaxtı” bölməsində sizi gözləyir.",
+				"attributeTime": "İş vaxtını gedən əməliyyata əlavə et",
+				"chooseWorkCenter": "İş mərkəzi seçin",
+				"description": "Maşın nə etdiyini bildirən qısa mesajlar göndərir. Hər iş mərkəzində bunu edən bir maşın olur.",
+				"editTitle": "Maşın parametrləri",
+				"name": "Ad",
+				"namePlaceholder": "Məsələn: Mişar kontrolleri",
+				"needsProduction": "Əvvəlcə İstehsal modulunu aktivləşdirin.",
+				"needsProject": "Əvvəlcə Texniki xidmət parametrlərində sorğular üçün layihə seçin.",
+				"noWorkCenter": "Hər iş mərkəzinin artıq maşını var.",
+				"offlineAfter": "Oflayn sayılır (dəqiqə sonra)",
+				"offlineHint": "Bu müddət ərzində heç nə göndərməyən maşın oflayn kimi göstərilir.",
+				"pickWorkCenter": "İş mərkəzi seçin.",
+				"requestAfter": "Sonra (dəqiqə)",
+				"requests": "Nasazlıq üçün texniki xidmət sorğusu yarat",
+				"requestsHint": "Çox uzun sürən hər nasazlıq üçün bir sorğu.",
+				"saved": "Maşın saxlanıldı",
+				"saveError": "Maşın saxlanılmadı. Yenidən cəhd edin."
+			},
+			"guide": {
+				"description": "Veb sorğu göndərə bilən istənilən cihaz siqnal göndərə bilər.",
+				"down": "işləyə bilmir. Səbəbini \"note\" sahəsində yazın.",
+				"example": "Nümunə",
+				"idle": "yanılıdır, amma işləmir.",
+				"offline": "söndürülüb.",
+				"ruleAlive": "Heç nə dəyişməsə belə, vəziyyəti bir neçə dəqiqədən bir yenidən göndərin. Səssizlik oflayn kimi göstərilir.",
+				"ruleBatch": "Bir dəfəyə 100-ə qədər siqnalı \"signals\" adlı siyahı kimi göndərin.",
+				"ruleId": "Hər siqnala öz id-sini verin. Təkrarlanan id nəzərə alınmır, ona görə yenidən göndərmək təhlükəsizdir.",
+				"ruleNote": "Qısa mətnlə \"note\" əlavə edin, məsələn, nasazlıq kodu.",
+				"rules": "Bilmək faydalıdır",
+				"ruleTime": "Sonra göndərirsiniz? Vaxtla \"at\" əlavə edin, məsələn, 2026-01-31T08:30:00Z. Onsuz siqnal indiki vaxta aid sayılır.",
+				"running": "maşın işləyir.",
+				"states": "Vəziyyətlər",
+				"title": "Siqnalları necə göndərmək olar"
+			},
+			"hint": "Hər maşının nə etdiyini bildirdiyi.",
+			"history": {
+				"days_one": "{{count}} gün",
+				"days_other": "{{count}} gün",
+				"downtime": "Nasazlıq vaxtı",
+				"faults": "Son nasazlıqlar",
+				"legend": "Hər sütun gecə yarısından gecə yarısına bir gündür. Rəqəm iş vaxtıdır.",
+				"longest": "Ən uzun nasazlıq",
+				"noData": "Siqnal yoxdur",
+				"noNote": "Qeydsiz nasazlıq",
+				"perDay": "Günlər üzrə",
+				"period": "Dövr",
+				"running": "İşləyib",
+				"stillDown": "Hələ bitməyib",
+				"stops": "Nasazlıqlar",
+				"waiting": "Maşın hələ siqnal göndərməyib."
+			},
+			"key": {
+				"copied": "Kopyalandı",
+				"copy": "Kopyala",
+				"copyFailed": "Kopyalamaq alınmadı. Mətni seçin və özünüz kopyalayın.",
+				"copyFirst": "Əvvəlcə açarı kopyalayın",
+				"description": "Bu açarı siqnalları göndərən proqrama kopyalayın.",
+				"done": "Hazırdır",
+				"label": "Maşın açarı",
+				"replace": "Açarı dəyiş",
+				"replaceDescription": "Köhnə açar dərhal işləməyi dayandırır. Maşın yenisini alana qədər heç nə göndərmir.",
+				"replaceError": "Açar dəyişdirilə bilmədi. Yenidən cəhd edin.",
+				"replaceTitle": "{{name}} maşınının açarı dəyişdirilsin?",
+				"title": "Maşını qoşun",
+				"warning": "Bu açarı yalnız indi görə bilərsiniz. Ona sahib olan hər kəs bu maşın adından siqnal göndərə bilər."
+			},
+			"lastSignal": "Son siqnal: {{time}}",
+			"noSignal": "Hələ siqnal yoxdur",
+			"offDescription": "Maşını yenidən aktivləşdirənə qədər onun açarı işləmir. Tarixçəsi qalır.",
+			"offTitle": "{{name}} deaktiv edilsin?",
+			"problem": {
+				"clockAhead": "Saatı irəlidədir",
+				"tooOld": "Siqnalları çox köhnədir"
+			},
+			"request": {
+				"description": "{{machine}} {{since}} vaxtından nasazlıq bildirir.",
+				"descriptionNote": "{{machine}} {{since}} vaxtından nasazlıq bildirir: {{note}}",
+				"title": "{{workCenter}}: maşın nasazlıq bildirir"
+			},
+			"section": "Maşın",
+			"show": "Göstər",
+			"since": "Başlanğıc: {{time}}",
+			"state": {
+				"down": "Nasazlıq",
+				"idle": "Boşdadır",
+				"offline": "Oflayn",
+				"running": "İşləyir"
+			},
+			"stateOf": "Maşın: {{state}}",
+			"time": {
+				"assign": "Əməliyyat seç",
+				"assignDone": "Vaxt əməliyyata əlavə edildi",
+				"assigned": "Əməliyyata əlavə edilib",
+				"assignTitle": "Maşın nə üçün işləyib?",
+				"cut": "{{total}} qeyddən {{shown}} göstərilir.",
+				"decided": "Qərar verilib",
+				"dismiss": "Rədd et",
+				"dismissed": "Rədd edilib: {{reason}}",
+				"dismissTitle": "Bu vaxt rədd edilsin?",
+				"emptyDecidedTitle": "Hələ heç bir qərar verilməyib",
+				"emptyDescription": "Heç bir əməliyyata uyğun gəlməyən iş vaxtı burada görünür.",
+				"emptyTitle": "Yoxlanılacaq heç nə yoxdur",
+				"expired": "Heç kim vaxtında qərar vermədi",
+				"filter": "Göstər",
+				"hint": "Maşın işləyib, lakin onda heç bir əməliyyat getmirdi. Bunun nə üçün olduğunu bildirin.",
+				"noMatch": "Uyğun əməliyyat yoxdur.",
+				"noOperation": "Bu iş mərkəzində açıq əməliyyat yoxdur. Başqasını axtarın.",
+				"open": "Yoxlanılmalı",
+				"overlaps": "Bu əməliyyatın bu saatlarda artıq maşın vaxtı var.",
+				"reason": "Səbəb",
+				"reasonPlaceholder": "Məsələn: qızdırma və ya sınaq işi",
+				"reopen": "Geri götür",
+				"saveError": "Saxlanılmadı. Yenidən cəhd edin.",
+				"search": "Sifariş, məhsul və ya əməliyyat üzrə axtar",
+				"title": "Yoxlama vaxtı",
+				"titleCount_one": "Yoxlama vaxtı ({{count}})",
+				"titleCount_other": "Yoxlama vaxtı ({{count}})",
+				"workedThen": "O vaxt onda kimsə işləyirdi"
+			},
+			"turnedOff": "Deaktiv edilib",
+			"turnOff": "Deaktiv et",
+			"turnOn": "Aktivləşdir"
 		}
 	},
 	"quality": {
@@ -27434,7 +27623,13 @@
 				"lot_recall": "Geri çağırmalar",
 				"lot_serial": "Seriya nömrələri",
 				"work_instruction": "İş təlimatları",
-				"work_order": "İş sifarişləri"
+				"work_order": "İş sifarişləri",
+				"customer": "Müştərilər",
+				"sales_invoice": "Fakturalar",
+				"sales_order": "Satış sifarişləri",
+				"sales_quote": "Satış təklifləri",
+				"service_job": "Servis işləri",
+				"service_return": "Qaytarmalar"
 			},
 			"suffix": "Suffiks",
 			"title": "Nömrələmə",
@@ -28029,7 +28224,11 @@
 			"inventory": "Ehtiyatlar",
 			"purchasing": "Satınalma",
 			"lots": "Partiyalar",
-			"production": "İstehsal"
+			"production": "İstehsal",
+			"people": "İnsanlar",
+			"sales": "Satış",
+			"scheduling": "Planlaşdırma",
+			"service": "Servis"
 		},
 		"description": "Modulların istifadə etdiyi terminlər, sadə dildə.",
 		"empty": "“{{query}}” ilə uyğun gələn termin yoxdur.",
@@ -28262,6 +28461,70 @@
 			"workOrder": {
 				"definition": "Bir məhsulun müəyyən miqdarını müəyyən tarixə qədər hazırlamaq üçün sifariş.",
 				"term": "İş sifarişi"
+			},
+			"attendance": {
+				"definition": "İşə qeyd olunan vaxtdan ayrı olaraq, kiminsə nə vaxt gəlib-getdiyi.",
+				"term": "Davamiyyət"
+			},
+			"coverage": {
+				"definition": "Təmirin pulunu kimin ödədiyi: zəmanət, müqavilə, müştəri və ya siz.",
+				"term": "Ödəniş əsası"
+			},
+			"dispatch": {
+				"definition": "Hansı texnikin hansı işə və nə vaxt gedəcəyinin planlaşdırılması.",
+				"term": "Dispetçerlik"
+			},
+			"finiteCapacity": {
+				"definition": "İş mərkəzinə heç vaxt onun saatlarından çox iş verməyən planlaşdırma.",
+				"term": "Məhdud güc"
+			},
+			"needBy": {
+				"definition": "Növbəti addım vaxtında başlaya bilməsi üçün addımın bitməli olduğu gün.",
+				"term": "Lazım olduğu tarix"
+			},
+			"partialShipment": {
+				"definition": "Sifariş edilənin indi yalnız bir hissəsinin, qalanının isə sonra göndərilməsi.",
+				"term": "Qismən göndəriş"
+			},
+			"priceList": {
+				"definition": "Bir müştərinin və ya bir növ müştərinin məhsullarınız üçün ödədiyi qiymətlər.",
+				"term": "Qiymət siyahısı"
+			},
+			"projectedFinish": {
+				"definition": "Plana görə sifarişin nə vaxt bitəcəyi, vəd edilən tarixlə yanaşı.",
+				"term": "Proqnoz bitmə"
+			},
+			"quantityBreak": {
+				"definition": "Bir ədədin daha ucuz başa gəldiyi miqdar həddi.",
+				"term": "Qiymət pilləsi"
+			},
+			"quoteRevision": {
+				"definition": "Təklifin yeni versiyası. Nömrəni saxlayır və əvvəl göndərilmiş versiyanı əvəz edir.",
+				"term": "Təklifin reviziyası"
+			},
+			"returnAuthorization": {
+				"definition": "Müştərinin geri göndərdiyi mala qoyduğu nömrə; beləliklə onun nə olduğunu və niyə qaytarıldığını bilirsiniz.",
+				"term": "Qaytarma (RMA)"
+			},
+			"salesOpportunity": {
+				"definition": "Təklif və ya sifariş olmazdan əvvəl izlədiyiniz mümkün satış.",
+				"term": "Sövdələşmə"
+			},
+			"serviceUnit": {
+				"definition": "Müştərinin seriya nömrəsi, zəmanəti və təmir tarixçəsi olan bir məhsulu.",
+				"term": "Müştəri qurğusu"
+			},
+			"skillGate": {
+				"definition": "İş başlamazdan əvvəl şəxsin iş üçün lazım olan bacarıqlara malik olub-olmadığının yoxlanması.",
+				"term": "Bacarıq yoxlaması"
+			},
+			"staffingPlan": {
+				"definition": "Hansı gün və növbədə kimin hansı iş mərkəzində işlədiyi.",
+				"term": "Kadr planı"
+			},
+			"weekSignOff": {
+				"definition": "Həftəlik saatların təhvil verilməsi və təsdiqlənməsi. Bundan sonra saatlar dəyişmir.",
+				"term": "Həftənin təsdiqi"
 			}
 		},
 		"title": "Lüğət"
@@ -28667,7 +28930,6 @@
 			"notWritten": "Heç nə idxal edilmədi",
 			"open": "CSV-dən idxal et",
 			"orPaste": "və ya sətirləri aşağıya yapışdırın",
-			"problemAt": "Sətir {{row}} {{column}}:",
 			"run_one": "{{count}} sətri idxal et",
 			"run_other": "{{count}} sətri idxal et",
 			"summary": "Yeni: {{create}} · Dəyişdirilən: {{update}} · Dəyişməyən: {{skip}}",
@@ -28957,6 +29219,22 @@
 			"production": {
 				"description": "Hazırladığınız hissələr üçün iş sifarişləri yaradın, görülən işi sexdən bildirin və hazır olanı ehtiyata qəbul edin.",
 				"title": "İstehsal moduluna xoş gəlmisiniz"
+			},
+			"people": {
+				"description": "Kimin nə edə bildiyini, nə vaxt işlədiyini və nə vaxt yerində olmadığını qeyd edin, saatları həftəlik təsdiqləyin.",
+				"title": "İnsanlar moduluna xoş gəlmisiniz"
+			},
+			"sales": {
+				"description": "Müştərilərinizə təklif verin, təklifləri sifarişə çevirin, hazır olanı göndərin və faktura göndərin.",
+				"title": "Satış moduluna xoş gəlmisiniz"
+			},
+			"scheduling": {
+				"description": "Hər sifarişin nə vaxt bitəcəyini, hansı iş mərkəzinin dolu olduğunu və nəyin niyə gecikdiyini görün.",
+				"title": "Planlaşdırma moduluna xoş gəlmisiniz"
+			},
+			"service": {
+				"description": "Müştərilərinizdəki məhsulları, eləcə də hər təmiri, səfəri və qaytarmanı izləyin.",
+				"title": "Servis moduluna xoş gəlmisiniz"
 			}
 		},
 		"progress": "{{done}} / {{total}} tamamlanıb"
@@ -29212,7 +29490,114 @@
 			"problems": "Heç nə idxal edilmədi. Bu sətirləri düzəldin, sonra faylı yenidən yoxlayın:",
 			"row": "Sətir {{row}}: {{message}}",
 			"run": "İdxal et",
-			"tooBig": "Fayl 1 MB-dan böyükdür."
+			"tooBig": "Fayl 1 MB-dan böyükdür.",
+			"cell": "Sətir {{row}}, {{column}}: {{message}}",
+			"reasons": {
+				"active_with_change": "Bu hissə dəyişiklik sorğusundan gəlir; dəyişiklik buraxılanda aktiv olur",
+				"address_unknown": "{{customer}} müştərisinin {{value}} ünvanı yoxdur",
+				"already_exists_locked": "\"{{value}}\" artıq mövcuddur və siz mövcud məhsulları redaktə edə bilməzsiniz",
+				"asset_has_work_center": "\"{{value}}\" aktivi artıq başqa iş mərkəzinə aiddir",
+				"bad_characters": "Burada istifadə oluna bilməyən simvollar var",
+				"before_training": "Təlimdən əvvəl ola bilməz",
+				"changed_since_check": "{{name}} fayl yoxlanıldıqdan sonra dəyişdirilib. Faylı yenidən yoxlayın.",
+				"column_missing": "Faylda \"{{name}}\" sütunu olmalıdır",
+				"contact_name_missing": "Əlaqə şəxsinin adı olmalıdır",
+				"differs_change_on_page": "{{number}} burada başqa dəyərə malikdir; onu öz səhifəsində dəyişin",
+				"future_day": "Gələcək gün hələ nəzərə alınmır",
+				"holds_items": "\"{{value}}\" başqa yerləri ehtiva edir, ona görə saxlama yeri olaraq qalmalıdır",
+				"imported_already": "Bu fayl artıq idxal edilib: {{documents}}. Onu yenidən idxal etmək üçün əvvəlcə onu ləğv edin.",
+				"invalid": "Bu dəyərdən istifadə etmək olmaz",
+				"item_ambiguous": "Bir neçə məhsulun nömrəsi {{number}}; bunu təchizatçının səhifəsində əlavə edin",
+				"item_frozen": "Bu məhsul baxışda olan və ya təsdiqlənmiş dəyişiklik sorğusuna aiddir, ona görə dondurulub",
+				"item_in_stock_use": "Bu məhsulun ehtiyat hərəkətləri, partiyaları və ya seriya nömrələri var, yaxud açıq ehtiyat işindədir, ona görə onun vahidi və izləməsi dəyişə bilməz",
+				"item_number_required": "Nömrə tələb olunur (bu iş sahəsində nömrələr əl ilə yazılır)",
+				"item_number_unknown": "{{value}} nömrəli məhsul yoxdur",
+				"kept_in_other_unit": "{{item}} {{typed}} ilə deyil, {{unit}} ilə uçota alınır",
+				"kind_needed": "Bir neçə məhsul {{number}} nömrəsindən istifadə edir; növünü əlavə edin",
+				"list_changed_since_check": "Siyahı fayl yoxlanıldıqdan sonra dəyişdirilib. Faylı yenidən yoxlayın.",
+				"location_needed": "Bu sayım yalnız bəzi yerləri əhatə edir; onlardan birini seçin",
+				"location_not_gauge": "\"{{value}}\" saxlama yeridir; yalnız aktiv ölçü aləti ola bilər",
+				"location_off": "{{location}} söndürülüb; yeni ehtiyat qəbul etmir",
+				"location_other_site": "{{location}} başqa obyektə aiddir",
+				"lot_missing": "{{item}} üçün partiya və ya seriya nömrəsini göstərin",
+				"lot_unknown": "{{item}} məhsulunun {{lot}} partiyası və ya seriya nömrəsi yoxdur. Onu Skan səhifəsində sayarkən əlavə edin",
+				"manager_loop": "{{name}} birbaşa və ya başqaları vasitəsilə öz-özünün rəhbəri olardı",
+				"member_ambiguous": "\"{{value}}\" adlı bir neçə üzv var; onun e-poçtundan istifadə edin",
+				"member_missing": "Sətirdə üzvün e-poçtu və ya tabel nömrəsi olmalıdır",
+				"member_unknown": "Bu iş sahəsində \"{{value}}\" adlı üzv yoxdur",
+				"more_problems_one": "Daha {{count}} problem göstərilmir",
+				"more_problems_other": "Daha {{count}} problem göstərilmir",
+				"name_has_other_number": "Bu ad {{number}} nömrəsinə aiddir; fayldakı nömrə isə {{typed}}",
+				"name_taken_meanwhile": "Bu arada adlardan biri artıq tutulub. Faylı yenidən yoxlayın.",
+				"name_twice": "Faylda bu ad iki dəfə var",
+				"no_conversion": "{{from}} vahidindən {{item}} məhsulunun vahidinə ({{to}}) çevirmə yoxdur",
+				"no_rows": "Faylda sətir yoxdur",
+				"not_currency": "Valyuta kodu deyil",
+				"not_date": "Tarixi YYYY-MM-DD formatında yazın",
+				"not_email": "E-poçt ünvanı deyil",
+				"not_found": "\"{{value}}\" tapılmadı",
+				"not_in_count": "{{name}} bu sayıma daxil deyil",
+				"not_kept_in_stock": "{{item}} ehtiyatda saxlanılmır",
+				"not_member": "Bu iş sahəsində {{value}} e-poçtu olan heç kim yoxdur. Əvvəlcə onu dəvət edin.",
+				"not_number": "Rəqəmi onluq hissə üçün nöqtə ilə yazın, məsələn, 1250.5",
+				"not_tracked": "{{item}} partiya və ya seriya nömrəsi ilə izlənilmir",
+				"not_url": "Veb ünvan deyil",
+				"not_whole": "{{typed}} = {{quantity}}, bu isə tam miqdar deyil",
+				"number_decimals": "Ən çoxu {{decimals}} onluq yeri olan rəqəm",
+				"number_range": "{{min}}-dən böyük və ən çoxu {{max}} olan rəqəm",
+				"number_taken": "{{value}} nömrəsi artıq {{name}} üçündür",
+				"on_other_count": "{{item}} artıq bu sayımdadır: {{counts}}",
+				"one_of": "Bunlardan biri: {{options}}",
+				"parent_is_asset": "\"{{value}}\" aktivdir; yalnız saxlama yeri başqalarını ehtiva edə bilər",
+				"parent_loop": "Yuxarı elementlər dövr yaradır",
+				"part_number_ambiguous_one": "Bu təchizatçının {{count}} məhsulunda {{value}} hissə nömrəsi var; item_number göstərin",
+				"part_number_ambiguous_other": "Bu təchizatçının {{count}} məhsulunda {{value}} hissə nömrəsi var; item_number göstərin",
+				"part_number_unknown": "Bu təchizatçının heç bir məhsulunda {{value}} hissə nömrəsi yoxdur; item_number göstərin",
+				"percent": "0-dan 100-ə qədər faiz",
+				"place_repeated": "{{item}} daha əvvəlki sətirdə bu yerdədir; cəmi bir sətirdə göstərin",
+				"positive_number": "Sıfırdan böyük rəqəm yazın",
+				"preferred_elsewhere": "{{supplier}} {{item}} üçün üstünlük verilən təchizatçıdır; preferred sahəsini boş saxlayın və ya bunu təchizatçının səhifəsində dəyişin",
+				"price_missing": "Sətirdə {{name}} var, lakin unit_price yoxdur",
+				"purchase_unit_needed": "{{quantity}} {{unit}} tutan purchase_unit göstərin",
+				"quantity_repeated": "{{item}} məhsulunda bu miqdar {{currency}} valyutasında iki dəfə var",
+				"quote_open": "Təklif olunan dəyər heç vaxt bağlanmır",
+				"required": "Bunu doldurun",
+				"revision_needed": "{{number}} məhsulunun bir neçə reviziyası var; hansı olduğunu göstərin",
+				"revision_no_current": "{{number}} məhsulunun cari reviziyası yoxdur; birini göstərin",
+				"revision_not_by_import": "Bu nömrə həmin reviziya olmadan mövcuddur; reviziyaları məhsul səhifəsində yaradın",
+				"revision_released": "Bu reviziya artıq qaralama deyil; onun vahidini, təchizatını və ya izləməsini məhsul səhifəsində dəyişin",
+				"revision_unknown": "{{number}} məhsulunun {{revision}} reviziyası yoxdur",
+				"row_repeated": "Bu sətir {{other}} sətrini təkrarlayır",
+				"rows_disagree": "{{item}} məhsulunun ilk sətrində burada başqa dəyər var; bir məhsulun sətirləri uyğun olmalıdır",
+				"serial_one_or_none": "Seriya nömrəsi ya bir dəfə olur, ya da heç olmur: 1 və ya 0 daxil edin",
+				"serial_one_piece": "Seriya nömrəsi bir ədəddir; hər birinə ayrıca sətir verin",
+				"serial_repeated": "{{lot}} seriya nömrəsi daha əvvəlki sətirdə var",
+				"service_not_tracked": "Xidmət məhsulu heç vaxt izlənilmir",
+				"shift_needs_site": "Bir neçə obyektdə \"{{value}}\" adlı növbə var. Obyekti də göstərin.",
+				"skill_level": "1 – öyrənir, 2 – müstəqil işləyir, 3 – başqalarını öyrədə bilər",
+				"status_not_by_import": "Status idxalla dəyişdirilə bilməz; reviziyaları məhsul səhifəsində buraxın",
+				"supplier_approved": "{{number}} təsdiqlənib; onun adını və ya VÖEN-ini dəyişmək təsdiqi ləğv edir, ona görə bunu təchizatçının səhifəsində edin",
+				"supplier_new_status": "Yeni təchizatçı aktiv və ya qeyri-aktiv olur; təsdiq onun səhifəsində edilir",
+				"supplier_waiting": "{{number}} təsdiq gözləyir; onun adı və VÖEN-i indi dəyişə bilməz",
+				"too_deep": "Saxlama yerləri ən çoxu {{max}} səviyyə iç-içə ola bilər",
+				"too_large": "Rəqəm çox böyükdür",
+				"too_long": "Ən çoxu {{max}} simvol",
+				"too_many_items": "Ən çoxu {{max}} məhsul ola bilər",
+				"too_many_price_breaks": "{{item}} məhsulunda {{max}}-dan çox qiymət pilləsi olardı",
+				"too_many_rows": "Bir dəfəyə ən çoxu {{max}} sətir idxal edin",
+				"too_small": "Məhsulun vahidi üçün çox kiçikdir",
+				"tracking_needs_lots": "Əvvəlcə Partiyalar modulunu aktivləşdirin: partiyalar və seriya nömrələri üçün o lazımdır",
+				"unit_decimals": "{{unit}} ilə miqdarın ən çoxu {{decimals}} onluq yeri ola bilər",
+				"unit_has_prices": "{{item}} məhsulunun alış vahidinə görə saxlanılmış qiymətləri var; vahidi təchizatçının səhifəsində dəyişin",
+				"unit_in_boms": "Material siyahıları bu məhsuldan istifadə edir; onun vahidini məhsul səhifəsində dəyişin",
+				"unit_in_use": "Sifarişlər, minimumlar, kanban kartları və ya təchizatçı hissələri bu məhsulun vahidi ilə yazılıb; onu məhsul səhifəsində dəyişin",
+				"unit_name_missing": "Ad, məhsul və ya seriya nömrəsi göstərin",
+				"units_held_needed": "Bir {{purchaseUnit}} vahidində neçə {{unit}} olduğunu göstərin",
+				"warranty_before_shipping": "Zəmanət göndərildiyi gündən əvvəl bitə bilməz",
+				"whole_number": "{{min}}-dən {{max}}-a qədər tam ədəd",
+				"yes_no": "\"yes\" və ya \"no\" yazın",
+				"zero_or_more": "Sıfır və ya daha böyük rəqəm daxil edin, onluq hissə üçün nöqtə ilə, və ya boş saxlayın"
+			}
 		},
 		"open": "Aç",
 		"sample": {
@@ -29293,6 +29678,25 @@
 				"firstOrder": "İş sifarişi yaradın",
 				"firstReport": "Əməliyyatda görülən işi bildirin",
 				"project": "İş sifarişləri üçün layihə seçin"
+			},
+			"people": {
+				"firstProfile": "Şəxsin profilini tamamlayın",
+				"firstShift": "Növbə qurun",
+				"firstSkill": "Bacarıq əlavə edin"
+			},
+			"sales": {
+				"firstCustomer": "Müştəri əlavə edin",
+				"firstOrder": "Sifarişi təsdiqləyin",
+				"firstQuote": "Təklif göndərin"
+			},
+			"scheduling": {
+				"firstPlan": "İlk planı qurun",
+				"hours": "İş saatlarını və bayram günlərini təyin edin"
+			},
+			"service": {
+				"firstJob": "Servis işi açın",
+				"firstUnit": "Müştəri qurğusu əlavə edin",
+				"project": "Servis işləri üçün layihə seçin"
 			}
 		}
 	},
@@ -29627,7 +30031,6 @@
 				"noFile": "Fayl seçilməyib",
 				"notWritten": "Heç nə saxlanılmadı. Faylı düzəldin və yenidən seçin.",
 				"open": "Nəticələri idxal et",
-				"problemAt": "Sətir {{row}} {{column}}:",
 				"run_one": "{{count}} nəticəni saxla",
 				"run_other": "{{count}} nəticəni saxla",
 				"summary": "Tapılıb: {{create}} · Nəticələr: {{update}} · Dəyişməyib: {{skip}}",
@@ -30196,7 +30599,10 @@
 				"lotExpired": "Müddəti bitmiş ehtiyat istifadə edilib",
 				"lotExpiryDiffers": "Partiyanın son istifadə tarixi fərqli idi"
 			},
-			"sourceWorkOrder": "İş sifarişi"
+			"sourceWorkOrder": "İş sifarişi",
+			"sourceReturn": "Müştəri qaytarması",
+			"sourceSalesOrder": "Satış sifarişi",
+			"sourceServiceJob": "Servis işi"
 		},
 		"kanban": {
 			"alreadyAsked": "Doldurma artıq icradadır",
@@ -30536,7 +30942,8 @@
 				"back": "Son rəqəmi sil",
 				"point": "Onluq ayırıcı"
 			},
-			"unsaved": "Rəqəm yazılıb, lakin saxlanılmayıb. Əvvəlcə onu saxlayın və ya ləğv edin, sonra yenidən skan edin."
+			"unsaved": "Rəqəm yazılıb, lakin saxlanılmayıb. Əvvəlcə onu saxlayın və ya ləğv edin, sonra yenidən skan edin.",
+			"hiddenForYou": "Miqdarlar burada göstərilmir. Əşyaların harada olduğunu yenə də görə və onları köçürə bilərsiniz."
 		},
 		"settings": {
 			"addReason": "Səbəb əlavə et",
@@ -30646,7 +31053,6 @@
 				"noFile": "Fayl seçilməyib",
 				"notWritten": "Heç nə saxlanılmadı. Bu sətirləri düzəldin və faylı yenidən seçin.",
 				"refused": "Heç nə saxlanılmadı.",
-				"row": "Sətir {{row}}:",
 				"run_one": "{{count}} sətri idxal et",
 				"run_other": "{{count}} sətri idxal et",
 				"template": "Nümunə faylı saxla",
@@ -31385,7 +31791,8 @@
 				"order": "Sifariş yarat",
 				"reopen": "Yenidən aç",
 				"savePrices": "Qiymətləri təchizatçıda saxla",
-				"send": "Göndər"
+				"send": "Göndər",
+				"pdf": "PDF-i endir"
 			},
 			"back": "Təkliflərə qayıt",
 			"compare": {
@@ -31618,7 +32025,7 @@
 				"done": "Hazırdır",
 				"email": "Keçidi e-poçtla göndər",
 				"emailFailed": "{{address}} ünvanına e-məktub göndərilmədi. Keçidi özünüz göndərin.",
-				"emailHint": "Bu serverdən, cavablar üçün sizin ünvanınızla.",
+				"emailHint": "Bu serverdən, cavablar üçün sizin ünvanınızla. Sorğu PDF kimi əlavə olunur.",
 				"emailNone": "E-poçt ünvanı yoxdur. Keçidi özünüz göndərin.",
 				"emailNotSent": "E-poçtla göndərilməyib. Keçidi özünüz göndərin.",
 				"emailOff": "Bu server e-məktub göndərmir. Özünüz göndərmək üçün keçidləri alırsınız.",
@@ -31665,6 +32072,10 @@
 				"label": "Nə göstərilsin",
 				"quotes": "Təchizatçı təklifləri",
 				"requests": "Sorğular"
+			},
+			"pdf": {
+				"intro": "Lütfən, hər miqdar üçün qiymətinizi və çatdırılma müddətinizi bizə göndərin.",
+				"title": "Qiymət sorğusu"
 			}
 		},
 		"requests": {
@@ -31943,7 +32354,6 @@
 				"moreRows_other": "və daha {{count}}",
 				"notWritten": "Heç nə idxal edilmədi",
 				"orPaste": "və ya sətirləri aşağıya yapışdırın",
-				"problemAt": "Sətir {{row}}, {{column}}:",
 				"problems": "Əvvəlcə bunları düzəldin",
 				"run_one": "{{count}} təchizatçını idxal et",
 				"run_other": "{{count}} təchizatçını idxal et",
@@ -32737,7 +33147,12 @@
 			"wipOther": "Digər {{amount}}",
 			"wipStock": "ehtiyata keçirilib: {{amount}}",
 			"wipTime": "Vaxt {{amount}}",
-			"writtenOff": "Hesabdan silinib"
+			"writtenOff": "Hesabdan silinib",
+			"noStops": "Bu dövrdə dayanma olmayıb.",
+			"stops": "Səbəblər üzrə dayanmalar",
+			"stopsNote": "Kimsə işi dayandırdıqdan sonra işin dayandığı saatlar.",
+			"stopsOf_one": "{{reason}} ({{count}} dayanma)",
+			"stopsOf_other": "{{reason}} ({{count}} dayanma)"
 		},
 		"floor": {
 			"close": "Bağla",
@@ -32955,7 +33370,15 @@
 			},
 			"waitingHere_one": "{{count}} dəyişiklik siz yenidən onlayn olana qədər bu cihazda gözləyir.",
 			"waitingHere_other": "{{count}} dəyişiklik siz yenidən onlayn olana qədər bu cihazda gözləyir.",
-			"you": "Siz"
+			"you": "Siz",
+			"stop": {
+				"change": "İşin dayanma səbəbini dəyiş",
+				"hint": "Taymeriniz dayandı. Nəyin mane olduğunu bildirin.",
+				"save": "Səbəbi saxla",
+				"saved": "Səbəb saxlanıldı.",
+				"since": "Dayanıb: {{time}}",
+				"title": "İş niyə dayandı?"
+			}
 		},
 		"instructions": {
 			"actions": {
@@ -33142,7 +33565,10 @@
 				"stepOf": "{{number}} / {{count}}",
 				"takePhoto": "Foto çək",
 				"title": "İş təlimatı",
-				"typeNumber": "Rəqəm yazın."
+				"typeNumber": "Rəqəm yazın.",
+				"finishedLater": "Təlimat tamamlandı. Yenidən onlayn olanda göndəriləcək.",
+				"needsConnection": "Bunun üçün bağlantı lazımdır. Onlayn olanda yenidən cəhd edin.",
+				"photoWaiting": "Foto göndərilənə qədər bu cihazda saxlanılır."
 			},
 			"properties": {
 				"created": "Yaradılıb",
@@ -33550,7 +33976,8 @@
 				"started": "Başlanıb",
 				"status": "Status",
 				"task": "Tapşırıq",
-				"workCenter": "İş mərkəzi"
+				"workCenter": "İş mərkəzi",
+				"plannedFinish": "Planlaşdırılmış bitmə"
 			},
 			"history": {
 				"materialAdded": "{{item}} materialını əlavə etdi",
@@ -33762,6 +34189,24 @@
 			"webhookFamily": {
 				"description": "Yaradılan, buraxılan, tamamlanan, bağlanan və ya ləğv edilən iş sifarişləri və onların əməliyyatlarındakı işlər",
 				"label": "İş sifarişləri"
+			},
+			"pause": {
+				"description": "Bu iş sifarişindəki bütün taymerlər dayanır. Siz onu davam etdirənə qədər heç kim onun üzrə hesabat verə bilməz.",
+				"title": "{{number}} fasiləyə verilsin?"
+			},
+			"stops": {
+				"dialogTitle": "İş niyə dayandı?",
+				"edit": "{{operation}} əməliyyatının niyə dayandığını bildirin",
+				"more": "Ən son {{count}} dayanma göstərilir.",
+				"none": "Səbəb yoxdur",
+				"noReason": "Səbəb göstərilməyib",
+				"note": "Qeyd",
+				"now": "Dayanıb",
+				"reason": "Səbəb",
+				"save": "Səbəbi saxla",
+				"showAll_one": "Dayanmanı göstər",
+				"showAll_other": "Bütün {{count}} dayanmanı göstər",
+				"title": "Dayanmalar"
 			}
 		},
 		"output": {
@@ -34022,12 +34467,13 @@
 			"reasonActive": "{{name}} seçilə bilər",
 			"reasonKind": {
 				"rework": "Yenidən emal",
-				"scrap": "Brak"
+				"scrap": "Brak",
+				"stop": "Dayanma"
 			},
 			"reasonKindLabel": "Nə üçün istifadə olunur",
 			"reasonName": "Səbəb",
 			"reasonPlaceholder": "Məsələn: yanlış ölçü",
-			"reasonsDescription": "Ədədlərin braka çıxarılma və ya geri göndərilmə səbəbləri. İstifadə olunmuş səbəb silinə bilməz, lakin söndürülə bilər.",
+			"reasonsDescription": "Ədədlərin braka çıxarılma və ya geri göndərilmə, həmçinin işin dayanma səbəbləri. İstifadə olunmuş səbəb silinə bilməz, lakin söndürülə bilər.",
 			"reasonsTitle": "Səbəblər",
 			"requireRecordReview": "Bağlamazdan əvvəl istehsal protokolunu təsdiqlə",
 			"requireRecordReviewHint": "Kimsə nəyin hazırlandığını və istifadə olunduğunu yoxlayır və protokolu imzalayır.",
@@ -34041,7 +34487,9 @@
 			"within": {
 				"silent": "Xəbərdarlıqsız icazə ver",
 				"warn": "Əvvəlcə xəbərdarlıq et"
-			}
+			},
+			"requireStopReason": "İşin niyə dayandığını həmişə soruş",
+			"requireStopReasonHint": "Kimsə işi fasiləyə verəndə əməliyyat səhifəsi əvvəlcə səbəb soruşur. Taymerin dayandırılması heç vaxt bloklanmır."
 		},
 		"status": {
 			"cancelled": "Ləğv edilib",
@@ -34071,5 +34519,4095 @@
 			"settings": "Parametrlər"
 		},
 		"title": "İstehsal"
+	},
+	"customerPortal": {
+		"eyebrow": "Müştəri portalı",
+		"files": {
+			"download": "Endir",
+			"downloadNamed": "{{name}} faylını endir",
+			"failed": "Fayl endirilə bilmədi. Yenidən cəhd edin.",
+			"title": "Fayllar"
+		},
+		"intro": "{{company}} ilə sifarişləriniz, təklifləriniz və servis işləriniz. Bu səhifə həmişə aktualdır.",
+		"jobs": {
+			"completed": "Bitib: {{date}}",
+			"estimateWaiting": "Smeta cavabınızı gözləyir. Onun üçün aldığınız keçiddən istifadə edin.",
+			"opened": "Açılıb: {{date}}",
+			"status": {
+				"completed": "Bitib",
+				"in_progress": "İcra olunur",
+				"on_hold": "Gözləmədə",
+				"open": "Qəbul edilib"
+			},
+			"title": "Servis"
+		},
+		"links": {
+			"another": "Başqa keçid yarat",
+			"description": "Müştərinin hesabsız açdığı səhifə: açıq sifarişlər, göndərişlər, təkliflər, servis işləri və paylaşdığınız fayllar. Onlar yalnız oxuya bilər.",
+			"inactive": "Bu müştəri aktiv deyil, ona görə onun keçidləri açılmır və yenisini yarada bilməzsiniz.",
+			"showPrices": "Bu səhifədə qiymətləri göstər",
+			"title": "Portal keçidi",
+			"withPrices": "Qiymətləri göstərir"
+		},
+		"nothing": "Hazırda göstəriləcək heç nə yoxdur.",
+		"orders": {
+			"noMore": "daha göndəriş olmayacaq",
+			"ordered": "Sifariş tarixi: {{date}}",
+			"promised": "Vəd edilən tarix: {{date}}",
+			"shipments": "Göndərişlər",
+			"shippedOf": "{{quantity}} ədəddən {{shipped}} göndərilib",
+			"status": {
+				"closed": "Tamamlanıb",
+				"open": "İcra olunur",
+				"partly_shipped": "Qismən göndərilib",
+				"shipped": "Göndərilib"
+			},
+			"title": "Sifarişlər",
+			"total": "Vergi daxil cəmi",
+			"tracking": "İzləmə nömrəsi: {{number}}"
+		},
+		"quotes": {
+			"answer": "Qəbul etmək və ya rədd etmək üçün bu təkliflə aldığınız e-poçtdakı keçiddən istifadə edin.",
+			"revision": "{{number}} (reviziya {{revision}})",
+			"sent": "Göndərilib: {{date}}",
+			"title": "Cavabınızı gözləyən təkliflər",
+			"validUntil": "Etibarlıdır: {{date}} tarixinədək",
+			"waiting": "Sizi gözləyir"
+		},
+		"title": "Sifarişləriniz",
+		"yourReference": "Sizin istinadınız: {{reference}}"
+	},
+	"customers": {
+		"actions": {
+			"activate": "Aktiv et",
+			"activated": "{{name}} aktivdir",
+			"delete": "Sil",
+			"edit": "Redaktə et",
+			"editNamed": "Redaktə et: {{name}}",
+			"held": "{{name}} gözləməyə alındı",
+			"hold": "Gözləməyə al",
+			"holdHint": "Təkliflər və sifarişlər yenə də hazırlana bilər, lakin müştərini gözləmədən çıxarana qədər təsdiqlənə və ya göndərilə bilməz.",
+			"holdTitle": "{{name}} gözləməyə alınsın?",
+			"newQuote": "Yeni təklif",
+			"removeNamed": "Sil: {{name}}",
+			"resume": "Gözləmədən çıxar",
+			"turnedOff": "{{name}} deaktiv edildi",
+			"turnOff": "Deaktiv et",
+			"turnOffHint": "Yeni təkliflər, sifarişlər və işlər bu müştərini göstərə bilməz. Onun üçün görülən hər şey qalır.",
+			"turnOffTitle": "{{name}} deaktiv edilsin?",
+			"turnOn": "Aktivləşdir"
+		},
+		"addresses": {
+			"add": "Ünvan əlavə et",
+			"billTo": "Faktura ünvanı",
+			"editTitle": "Ünvanı redaktə et",
+			"empty": "Hələ ünvan yoxdur. Təkliflər, sifarişlər və fakturalar onları çap edir.",
+			"name": "Ünvanın adı",
+			"nameExample": "Əsas obyekt",
+			"newTitle": "Yeni ünvan",
+			"noLines": "Hələ ünvan sətri yoxdur",
+			"none": "Ünvan yoxdur",
+			"notesHint": "Məsələn, darvazanın iş saatları və ya kimə müraciət etmək lazım olduğu.",
+			"removeHint": "Artıq göndərilmiş sənədlər çap olunduqları ünvanı saxlayır.",
+			"shipTo": "Çatdırılma ünvanı",
+			"title": "Ünvanlar",
+			"useBillTo": "Fakturalar bura göndərilə bilər",
+			"useShipTo": "Mallar bura göndərilə bilər"
+		},
+		"audit": {
+			"category": "Müştərilər",
+			"created": "Müştəri əlavə edildi",
+			"deleted": "Müştəri silindi",
+			"imported": "Müştərilər idxal edildi",
+			"statusChanged": "Müştərinin statusu dəyişdi"
+		},
+		"banner": {
+			"inactive": "Deaktiv edilib",
+			"inactiveHint": "Yeni heç nə bu müştərini göstərə bilməz. Ona yenidən satmaq üçün aktivləşdirin.",
+			"onHold": "Gözləmədə",
+			"onHoldHint": "Təkliflər və sifarişlər hazırlana bilər, lakin təsdiqlənə və ya göndərilə bilməz."
+		},
+		"contacts": {
+			"add": "Əlaqə şəxsi əlavə et",
+			"editTitle": "Əlaqə şəxsini redaktə et",
+			"empty": "Hələ əlaqə şəxsi yoxdur. Təklif və fakturaları göndərdiyiniz şəxsi əlavə edin.",
+			"main": "Əsas",
+			"makeMain": "Əsas əlaqə şəxsi",
+			"name": "Ad",
+			"newTitle": "Yeni əlaqə şəxsi",
+			"none": "Əlaqə şəxsi yoxdur",
+			"removeHint": "Artıq göndərilmiş sənədlər göndərildikləri əlaqə şəxsini saxlayır.",
+			"role": "Vəzifə",
+			"roles": {
+				"accounts": "Mühasibat",
+				"buyer": "Alıcı",
+				"engineering": "Mühəndislik",
+				"other": "Digər",
+				"receiving": "Qəbul",
+				"service": "Servis"
+			},
+			"title": "Əlaqə şəxsləri"
+		},
+		"delete": {
+			"description": "Müştəri, onun əlaqə şəxsləri, ünvanları və hissə nömrələri silinir. Bunu geri qaytarmaq olmaz.",
+			"done": "{{name}} silindi",
+			"title": "{{name}} silinsin?",
+			"usedDescription": "Sənədlər, qurğular və ya sövdələşmələr bu müştərini göstərir. Əvəzində onu deaktiv edin: o, onların tarixçəsində qalır.",
+			"usedTitle": "{{name}} silinə bilməz"
+		},
+		"documents": {
+			"all": "Hamısına bax",
+			"empty": "Bu müştəri üçün hələ heç nə yoxdur. Təkliflər, sifarişlər, fakturalar, işlər və qurğular burada görünür.",
+			"loading": "Sənədlər yüklənir",
+			"opportunities": "Sövdələşmələr",
+			"title": "Sənədlər"
+		},
+		"fields": {
+			"contact": "Əlaqə şəxsi",
+			"currency": "Valyuta",
+			"email": "E-poçt",
+			"externalRef": "Başqa sistemdəki nömrə",
+			"name": "Ad",
+			"notes": "Qeydlər",
+			"owner": "Məsul şəxs",
+			"paymentDays": "Ödəniş üçün günlər",
+			"paymentTerms": "Ödəniş şərtləri",
+			"phone": "Telefon",
+			"priceList": "Qiymət siyahısı",
+			"status": "Status",
+			"taxId": "VÖEN",
+			"taxPercent": "Vergi (%)",
+			"type": "Növ",
+			"website": "Veb-sayt"
+		},
+		"files": {
+			"done": "{{name}} müştəri ilə paylaşıldı",
+			"elsewhere": "Digər qeydlərdən paylaşılanlar",
+			"share": "Müştəri ilə paylaş",
+			"shared": "Müştəri ilə paylaşılıb",
+			"stop": "Paylaşmanı dayandır",
+			"stopNamed": "{{name}} paylaşmasını dayandır",
+			"stopped": "{{name}} artıq paylaşılmır",
+			"title": "Fayllar"
+		},
+		"form": {
+			"create": "Müştəri əlavə et",
+			"created": "{{number}} əlavə edildi",
+			"editDescription": "Artıq göndərilmiş sənədlər göndərildikləri məlumatları saxlayır.",
+			"editTitle": "Müştərini redaktə et",
+			"more": "Əlavə məlumat",
+			"newDescription": "Yalnız ad lazımdır. Qalanını sonra əlavə etmək olar.",
+			"newTitle": "Yeni müştəri",
+			"noOwner": "Məsul şəxs yoxdur",
+			"notesHint": "Yalnız komandanız üçün. Müştərilər bunu heç vaxt görmür.",
+			"paymentDaysHint": "Boş qalarsa, Satış parametri istifadə olunur.",
+			"paymentDaysInvalid": "Ödəniş günlərini tam ədəd kimi daxil edin.",
+			"paymentTermsExample": "30 gün ərzində",
+			"save": "Saxla",
+			"saved": "Saxlanıldı",
+			"standardPrices": "Standart qiymətlər",
+			"typeExample": "Distribyutor"
+		},
+		"history": {
+			"addressAdded": "ünvan əlavə etdi: {{name}}",
+			"addressRemoved": "ünvanı sildi: {{name}}",
+			"addressUpdated": "ünvanı dəyişdi: {{name}}",
+			"contactAdded": "əlaqə şəxsi əlavə etdi: {{name}}",
+			"contactRemoved": "əlaqə şəxsini sildi: {{name}}",
+			"contactUpdated": "əlaqə şəxsini dəyişdi: {{name}}",
+			"fileShared": "faylı müştəri ilə paylaşdı: {{file}}",
+			"fileUnshared": "faylın paylaşılmasını dayandırdı: {{file}}",
+			"partNumberRemoved": "{{item}} üçün müştərinin hissə nömrəsini sildi",
+			"partNumberSet": "{{item}} üçün müştərinin hissə nömrəsini təyin etdi: {{number}}",
+			"warnSimilar": "oxşar adlı müştəri var"
+		},
+		"import": {
+			"action": "Müştəriləri idxal et",
+			"columnsHint": "Yalnız \"name\" sütunu lazımdır. Bütün sütunları olan fayl almaq üçün siyahını ixrac edin.",
+			"description": "Əvvəlcə faylı yoxlayın. İdxal edənə qədər heç nə saxlanılmır, sonra isə ya bütün sətirlər saxlanılır, ya da heç biri.",
+			"differs_one": "{{count}} müştəri fayldan fərqlənir və olduğu kimi qalır",
+			"differs_other": "{{count}} müştəri fayldan fərqlənir və olduğu kimi qalır",
+			"existing": "Artıq olan müştərilər",
+			"run_one": "{{count}} müştərini idxal et",
+			"run_other": "{{count}} müştərini idxal et",
+			"similar_one": "{{count}} yeni müştəri mövcud müştəriyə oxşayır",
+			"similar_other": "{{count}} yeni müştəri mövcud müştərilərə oxşayır",
+			"similarRow": "{{name}} buna oxşayır: {{existing}} ({{number}})",
+			"skipHint": "Yalnız yeni müştərilər əlavə olunur. Yoxlama faylın harada fərqləndiyini göstərir.",
+			"summary": "Yeni: {{create}}, yenilənəcək: {{update}}, olduğu kimi qalan: {{skip}}",
+			"title": "Müştəriləri idxal edin",
+			"tooLarge": "Fayl 2 MB-dan böyükdür. Onu bölün və hissələri idxal edin.",
+			"updateHint": "Fayldakı sahələr saxlanılanları əvəz edir. Boş xana heç nəyi dəyişmir. Yoxlama nəyin dəyişəcəyini göstərir.",
+			"willChange_one": "{{count}} müştəri dəyişəcək",
+			"willChange_other": "{{count}} müştəri dəyişəcək"
+		},
+		"list": {
+			"anyStatus": "İstənilən status",
+			"anyType": "İstənilən növ",
+			"clear": "Filtrləri təmizlə",
+			"emptyDescription": "Satış etdiyiniz şirkətləri əlavə edin və ya onları CSV faylından idxal edin.",
+			"emptyTitle": "Hələ müştəri yoxdur",
+			"more": "Daha çox göstər",
+			"noMatchDescription": "Başqa sözlər yoxlayın və ya filtrləri təmizləyin.",
+			"noMatchTitle": "Uyğun müştəri yoxdur",
+			"search": "Müştəriləri axtar",
+			"shown_one": "{{count}} müştəridən {{shown}}",
+			"shown_other": "{{count}} müştəridən {{shown}}"
+		},
+		"new": "Yeni müştəri",
+		"page": {
+			"added": "Əlavə edilib: {{date}}",
+			"addedBy": "Əlavə edən: {{name}}, {{date}}",
+			"back": "Müştərilər",
+			"days_one": "{{count}} gün",
+			"days_other": "{{count}} gün",
+			"history": "Tarixçə",
+			"missingDescription": "Silinib və ya keçid səhvdir.",
+			"missingTitle": "Müştəri tapılmadı",
+			"noAccessDescription": "Rolunuz müştəriləri əhatə etmir. Lazımdırsa, administratora müraciət edin.",
+			"noAccessTitle": "Müştəriləri aça bilməzsiniz",
+			"none": "Yoxdur",
+			"noOwnList": "Özünəməxsus yoxdur",
+			"noOwnListHint": "Növünün siyahısındakı qiymətləri, o da yoxdursa, standart qiymətləri ödəyir.",
+			"overview": "Ümumi baxış"
+		},
+		"parts": {
+			"add": "Hissə nömrəsi əlavə et",
+			"customer": "Müştəri",
+			"editTitle": "Hissə nömrəsini redaktə et",
+			"empty": "Hələ hissə nömrəsi yoxdur. Bu müştərinin məhsullarınız üçün istifadə etdiyi nömrələri əlavə edin, onlar təkliflərdə, sifarişlərdə və fakturalarda çap olunacaq.",
+			"emptyItem": "Heç bir müştərinin bu məhsul üçün öz nömrəsi yoxdur.",
+			"hint": "Müştərinin sizin məhsulunuz üçün öz nömrəsi. Sizin nömrənizin yanında çap olunur.",
+			"item": "Məhsul",
+			"loading": "Hissə nömrələri yüklənir",
+			"name": "Müştəridəki adı",
+			"noMatch": "Uyğun hissə nömrəsi yoxdur.",
+			"number": "Müştərinin hissə nömrəsi",
+			"removeHint": "Artıq göndərilmiş sənədlər göndərildikləri nömrəni saxlayır.",
+			"search": "Hissə nömrələrini axtar",
+			"tab": "Hissə nömrələri",
+			"title": "Müştəri hissə nömrələri"
+		},
+		"picker": {
+			"createNamed": "\"{{name}}\" əlavə et",
+			"empty": "Hələ müştəri yoxdur.",
+			"error": "Müştərilər yüklənə bilmədi.",
+			"loading": "Yüklənir…",
+			"noMatch": "Uyğun müştəri yoxdur.",
+			"placeholder": "Müştəri seçin",
+			"search": "Ad və ya nömrə ilə axtar"
+		},
+		"problems": {
+			"inactive": "{{customer}} deaktivdir. Əvvəlcə müştərini aktivləşdirin.",
+			"nameTaken": "{{name}} adı artıq {{number}} müştərisindədir.",
+			"onHold": "{{customer}} gözləmədədir. Əvvəlcə müştərini gözləmədən çıxarın.",
+			"onHoldDraft": "{{customer}} gözləmədədir. Bunu hazırlaya bilərsiniz, lakin təsdiqləyə və ya göndərə bilməzsiniz.",
+			"similar": "{{number}} {{name}} eyni müştəriyə oxşayır."
+		},
+		"saveError": "Saxlanılmadı. Yenidən cəhd edin.",
+		"status": {
+			"active": "Aktiv",
+			"inactive": "Deaktiv",
+			"on_hold": "Gözləmədə",
+			"prospect": "Potensial",
+			"reason": "Səbəb"
+		},
+		"webhookFamily": {
+			"description": "Müştəri əlavə edildi, statusu dəyişdi və ya silindi.",
+			"label": "Müştərilər"
+		}
+	},
+	"people": {
+		"absences": {
+			"add": "Yoxluq əlavə et",
+			"ahead": "Qarşıda",
+			"away": "Yoxdur",
+			"calendar": "Yoxluqlar təqvimi",
+			"day": "Gün",
+			"editTitle": "Yoxluq: {{name}}",
+			"emptyDescription": "Bu ay üçün planlaşdırılmış yoxluqlar və əlavə iş vaxtı burada görünür.",
+			"emptyTitle": "{{month}} ayında heç kim yoxluqda deyil",
+			"endBeforeStart": "Son gün ilk gündən əvvəl ola bilməz.",
+			"failed": "Yoxluq saxlanılmadı. Yenidən cəhd edin.",
+			"from": "Başlanğıc",
+			"hoursADay_one": "Gündə {{count}} saat",
+			"hoursADay_other": "Gündə {{count}} saat",
+			"hoursOff": "Gündə boş saatlar",
+			"hoursOffHint": "Günün bir hissəsi üçün, məsələn, həkim qəbulu.",
+			"kinds": {
+				"other": "Digər",
+				"sick": "Xəstəlik",
+				"training": "Təlim",
+				"vacation": "Məzuniyyət"
+			},
+			"month": "Ay",
+			"nextMonth": "Növbəti ay",
+			"noneAhead": "Planlaşdırılmış yoxluq yoxdur.",
+			"note": "Qeyd",
+			"overtime": {
+				"add": "Əlavə iş vaxtı əlavə et",
+				"choose": "İş mərkəzi seçin",
+				"count_one": "{{count}} əlavə saat",
+				"count_other": "{{count}} əlavə saat",
+				"hint": "Əlavə iş vaxtı iş mərkəzində planlaşdırılır və onun gücünə daxil edilir.",
+				"hours": "Əlavə saatlar",
+				"on": "Əlavə iş vaxtı: {{date}}, {{workCenter}}",
+				"saved": "Əlavə iş vaxtı planlaşdırıldı",
+				"title": "Əlavə iş vaxtı"
+			},
+			"past": "Keçmiş",
+			"person": "Şəxs",
+			"previousMonth": "Əvvəlki ay",
+			"private": "Səbəbi və qeydi yalnız bu şəxs, onun rəhbəri və profilləri idarə edən şəxslər görür.",
+			"range": "{{from}} – {{to}}",
+			"reason": "Səbəb",
+			"remove": "Yoxluğu sil",
+			"removed": "Yoxluq silindi",
+			"save": "Saxla",
+			"saved": "Yoxluq saxlanıldı",
+			"thisMonth": "Bu ay",
+			"to": "Son",
+			"views": {
+				"calendar": "Təqvim",
+				"label": "Yoxluqların görünüşü",
+				"list": "Siyahı"
+			},
+			"wholeDay": "Tam günlər"
+		},
+		"attendance": {
+			"actions": {
+				"add": "Vaxt əlavə et",
+				"correct": "Vaxtı düzəlt",
+				"export": "CSV-yə ixrac et",
+				"restore": "Geri qaytar",
+				"review": "Düzgündür",
+				"reviewAll": "Hamısı düzgündür",
+				"void": "Çıxar"
+			},
+			"add": {
+				"description": "Kiminsə gəlişini qeyd edə bilmədiyi gün üçün.",
+				"title": "Vaxt əlavə edin",
+				"wrongOrder": "Gediş gəlişdən sonra olmalıdır.",
+				"zone": "Saat qurşağı: {{zone}}"
+			},
+			"added": "Vaxt əlavə edildi",
+			"allReviewed": {
+				"description": "Unudulmuş gedişlər və insanların özlərinin əlavə etdiyi vaxtlar burada gözləyir.",
+				"title": "Yoxlanılacaq heç nə yoxdur"
+			},
+			"audit": {
+				"corrected": "Davamiyyət düzəldildi",
+				"exported": "Davamiyyət ixrac edildi"
+			},
+			"badges": {
+				"edited": "Əl ilə",
+				"forgotten": "Gediş qeyd olunmayıb",
+				"review": "Yoxlanılmalı",
+				"voided": "Çıxarılıb"
+			},
+			"closed": "Bayram günü",
+			"columns": {
+				"in": "Gəliş",
+				"out": "Gediş"
+			},
+			"correct": {
+				"description": "Köhnə vaxtlar tarixçədə qalır.",
+				"title": "Vaxtları düzəldin: {{name}}"
+			},
+			"corrected": "Vaxtlar düzəldildi",
+			"download": "Endir",
+			"editedBy": "Əlavə edən və ya düzəldən: {{name}}",
+			"empty": {
+				"description": "İnsanlar gəlişini qeyd edəndə vaxtlar burada görünür.",
+				"title": "Bu həftə vaxt yoxdur"
+			},
+			"exportDescription": "Kiminsə hər gəlişi üçün bir sətir.",
+			"exportFailed": "Fayl yaradıla bilmədi. Yenidən cəhd edin.",
+			"history": {
+				"added": "Əl ilə əlavə edilib",
+				"corrected": "Düzəldilib",
+				"forgotten_closed": "Gediş sonradan qeyd olunub",
+				"restored": "Geri qaytarılıb",
+				"reviewed": "Yoxlanılıb",
+				"voided": "Çıxarılıb"
+			},
+			"leftAt": "getdi: {{time}}",
+			"nobody": {
+				"description": "Bu filtrə heç kim uyğun gəlmir.",
+				"title": "Göstəriləcək heç kim yoxdur"
+			},
+			"notice": {
+				"content": "Kimsə onun nə vaxt getdiyini bildirənə qədər saatları açıq qalır.",
+				"ownContent": "Gəlişiniz hələ də qeyd olunub. Nə vaxt getdiyinizi bildirin.",
+				"ownTitle": "Gedişinizi qeyd etməyi unutdunuz?",
+				"title": "{{personName}} gedişini qeyd etməyi unutmuş ola bilər"
+			},
+			"ofPlanned": "planlaşdırılan {{hours}} saatdan",
+			"over": "Əlavə iş vaxtı: {{hours}}",
+			"restore": {
+				"description": "Yenidən nəzərə alınır.",
+				"title": "Bu qeyd geri qaytarılsın?"
+			},
+			"reviewed_one": "{{count}} qeyd yoxlanıldı",
+			"reviewed_other": "{{count}} qeyd yoxlanıldı",
+			"since": "{{time}} vaxtından",
+			"state": {
+				"away": "Yoxluqdadır",
+				"expected": "Gözlənilir, hələ gəlməyib",
+				"forgotten": "Gedişi qeyd etməyi unudub",
+				"in": "İşdədir",
+				"off": "Bu gün iş planlaşdırılmayıb",
+				"out": "Bu gün üçün gedib"
+			},
+			"toReview_one": "Yoxlanılacaq {{count}} qeyd",
+			"toReview_other": "Yoxlanılacaq {{count}} qeyd",
+			"truncated": "Burada yerləşəndən daha çoxu var. Daha az gün və ya bir şəxs seçin.",
+			"views": {
+				"days": "Günlər",
+				"label": "Davamiyyətin görünüşü",
+				"now": "İndi",
+				"review": "Yoxlanılmalı",
+				"week": "Həftə"
+			},
+			"void": {
+				"description": "Artıq nəzərə alınmır, lakin görünür qalır və geri qaytarıla bilər.",
+				"title": "Bu qeyd çıxarılsın?"
+			},
+			"worked": "İşlənib"
+		},
+		"clock": {
+			"addNote": "Qeyd əlavə et",
+			"allHours": "Bütün vaxtlarım",
+			"breakOff": "{{time}} fasilə çıxılır.",
+			"clockIn": "Gəlişi qeyd et",
+			"clockOut": "Gedişi qeyd et",
+			"doneIn": "Gəliş qeyd olundu: {{time}}",
+			"doneOut": "Gediş qeyd olundu. Bu gün: {{hours}}.",
+			"failed": "Serverə qoşulmaq alınmadı, ona görə heç nə saxlanılmadı. Yenidən cəhd edin.",
+			"forgot": {
+				"description": "Gəlişinizi {{time}} vaxtında qeyd etdiniz, gedişinizi isə qeyd etmədiniz.",
+				"hint": "Bu vaxtı sonra kimsə yoxlayır.",
+				"now": "İndicə",
+				"save": "Yalnız saxla",
+				"saveAndIn": "Saxla və gəlişi qeyd et",
+				"shiftEnd": "Növbəmin sonu, {{time}}",
+				"title": "Gedişinizi qeyd etməyi unutmusunuz",
+				"when": "Nə vaxt getdiniz?"
+			},
+			"in": "İşdə",
+			"inSince": "{{time}} vaxtından işdə",
+			"myWeek": "Həftəm",
+			"note": "Qeyd (istəyə bağlı)",
+			"nothingToday": "Bu gün hələ vaxt yoxdur.",
+			"notIn": "Gəlişiniz qeyd olunmayıb",
+			"off": {
+				"description": "Administrator bunu İnsanlar modulunda, Parametrlər bölməsində aktivləşdirə bilər.",
+				"title": "Gəliş və gedişin qeydi söndürülüb"
+			},
+			"out": "Getdi",
+			"shift": "{{name}}, {{from}} – {{to}}",
+			"since": "{{time}} vaxtından, indiyədək {{hours}}",
+			"stillIn": "indi",
+			"today": "Bu gün",
+			"todayPlanned": "Bu gün planlaşdırılıb",
+			"todayTitle": "Bugünkü vaxtlar",
+			"week": "Bu həftə"
+		},
+		"hours": {
+			"allDepartments": "Bütün şöbələr",
+			"because": "Səbəb: {{reason}}",
+			"change": "{{field}}: {{from}} → {{to}}",
+			"department": "Şöbə",
+			"everyone": "Hamı",
+			"failed": "Bu saxlanılmadı. Yenidən cəhd edin.",
+			"from": "Başlanğıc",
+			"history": "Tarixçə",
+			"less": "< 1 dəq",
+			"nextWeek": "Növbəti həftə",
+			"noHistory": "Heç nə dəyişdirilməyib.",
+			"openQuestions_one": "Yoxlanılacaq: {{count}}",
+			"openQuestions_other": "Yoxlanılacaq: {{count}}",
+			"overtime": "Əlavə iş vaxtı",
+			"person": "Şəxs",
+			"planned": "Planlaşdırılıb",
+			"previousWeek": "Əvvəlki həftə",
+			"reason": "Səbəb",
+			"save": "Saxla",
+			"thisWeek": "Bu həftə",
+			"to": "Son",
+			"week": "Həftə"
+		},
+		"noAccess": {
+			"description": "Rolunuz insanların profillərini görə bilmir. Giriş üçün iş sahəsi administratoruna müraciət edin.",
+			"title": "İnsanlar moduluna giriş yoxdur"
+		},
+		"pages": {
+			"clock": "Gəliş və gediş"
+		},
+		"people": {
+			"allDepartments": "Bütün şöbələr",
+			"approvers": {
+				"hint": "Adı çəkilən şəxslərdən sonra bu şöbələrdəki hər kəsdən və onların müdirlərindən də soruşulur.",
+				"needsOne": "Ən azı bir şəxs, rol və ya şöbə əlavə edin.",
+				"title": "Şöbələr"
+			},
+			"audit": {
+				"absenceCreated": "Yoxluq əlavə etdi",
+				"absenceDeleted": "Yoxluğu sildi",
+				"absenceUpdated": "Yoxluğu dəyişdi",
+				"categories": {
+					"heldSkill": "İnsanların bacarıqları",
+					"pass": "Birdəfəlik icazələr",
+					"person": "Profillər"
+				},
+				"departmentChanged": "Şöbəni dəyişdi",
+				"passGranted": "Şəxsə bacarıq olmadan işə başlamağa icazə verdi",
+				"personImported": "İnsanların profillərini idxal etdi",
+				"personUpdated": "Şəxsin profilini dəyişdi",
+				"settingsChanged": "İnsanlar parametrlərini dəyişdi",
+				"shiftChanged": "Növbəni dəyişdi",
+				"skillChanged": "Bacarığı dəyişdi",
+				"skillGranted": "Şəxsə bacarıq verdi",
+				"skillRemoved": "Şəxsdən bacarığı geri aldı",
+				"skillUpdated": "Şəxsin bacarığını dəyişdi"
+			},
+			"awayToday": "Bu gün yoxdur",
+			"back": "İnsanlar",
+			"clear": "Filtrləri təmizlə",
+			"department": "Şöbə",
+			"edit": {
+				"action": "Profili redaktə et",
+				"failed": "Profil saxlanılmadı. Yenidən cəhd edin.",
+				"managerHint": "Şəxs ona tabe olan birinə tabe ola bilməz.",
+				"notesHint": "Yalnız profilləri idarə edən şəxslər görür.",
+				"ownDescription": "Telefon nömrənizi və iş sahənizin özünüzə doldurmağa icazə verdiyi sahələri dəyişə bilərsiniz.",
+				"ownTitle": "Profilimi redaktə et",
+				"save": "Saxla",
+				"saved": "Profil saxlanıldı",
+				"title": "Redaktə: {{name}}",
+				"weeklyHoursHint": "İş sahəsinin {{hours}} saatından istifadə etmək üçün boş saxlayın."
+			},
+			"fields": {
+				"department": "Şöbə",
+				"email": "E-poçt",
+				"employeeNumber": "Tabel nömrəsi",
+				"manager": "Rəhbər",
+				"phone": "Telefon",
+				"privateNotes": "Şəxsi qeydlər",
+				"shift": "Növbə",
+				"site": "Obyekt",
+				"startedOn": "İşə başlama tarixi",
+				"title": "Vəzifə",
+				"weeklyHours": "Həftəlik saatlar",
+				"workCenter": "İş mərkəzi"
+			},
+			"import": {
+				"action": "İdxal et",
+				"description": "Profilləri CSV faylından yeniləyin. Hər sətir e-poçt üzrə üzvlə uyğunlaşdırılır; idxal heç kimi dəvət etmir.",
+				"title": "İnsanları idxal edin"
+			},
+			"mine": "Profilim",
+			"more": "Daha çox göstər",
+			"no": "Xeyr",
+			"nobodyAway": "Bu gün hamı yerindədir.",
+			"noMatchDescription": "Başqa axtarış yoxlayın və ya filtrləri təmizləyin.",
+			"noMatchTitle": "Heç kim uyğun gəlmir",
+			"none": "Yoxdur",
+			"notFoundDescription": "Bu şəxs iş sahəsini tərk etmiş ola bilər və ya onun profilini görə bilməzsiniz.",
+			"notFoundTitle": "Şəxs tapılmadı",
+			"page": {
+				"details": "Təfərrüatlar",
+				"employment": "İş",
+				"employmentPrivate": "Bunu yalnız bu şəxs, onun rəhbəri və profilləri idarə edən şəxslər görür.",
+				"fields": "Əlavə məlumat",
+				"history": "Tarixçə",
+				"noNotes": "Hələ qeyd yoxdur.",
+				"notesPrivate": "Şəxsi qeydlər; yalnız profilləri idarə edən şəxslər görür.",
+				"nothingMore": "Hələ göstəriləcək başqa heç nə yoxdur.",
+				"profile": "Profil",
+				"team": "Komanda"
+			},
+			"pickers": {
+				"department": "Şöbə",
+				"noDepartments": "Hələ şöbə yoxdur",
+				"noMatch": "Heç nə uyğun gəlmir",
+				"noSkills": "Hələ bacarıq yoxdur",
+				"person": "Şəxs",
+				"searchDepartment": "Şöbələri axtar",
+				"searchPerson": "İnsanları axtar",
+				"searchSkill": "Bacarıqları axtar",
+				"skill": "Bacarıq"
+			},
+			"privateField": "Bunu yalnız siz və profilləri idarə edən şəxslər görür.",
+			"search": "İnsanları axtar",
+			"webhookFamilies": {
+				"absence": {
+					"description": "Yoxluq əlavə edilir, dəyişdirilir və ya silinir: kimin və hansı günlər, səbəbi heç vaxt.",
+					"label": "Yoxluqlar"
+				},
+				"person": {
+					"description": "Kiminsə profili dəyişdi. Yalnız kimin olduğu, nə yazıldığı heç vaxt.",
+					"label": "Profillər"
+				},
+				"skill": {
+					"description": "Bacarıq verilir, dəyişdirilir, geri alınır və ya müddəti tezliklə bitir: kimin, hansı və nə vaxtadək, qeyd heç vaxt.",
+					"label": "İnsanların bacarıqları"
+				}
+			},
+			"who": {
+				"all": "Hamı",
+				"away": "Bu gün yoxdur",
+				"label": "Kim",
+				"team": "Komandam"
+			},
+			"yes": "Bəli",
+			"you": "Siz"
+		},
+		"settings": {
+			"actionsFor": "{{name}} üçün əməliyyatlar",
+			"deleted": "{{name}} silindi",
+			"departments": {
+				"add": "Yeni şöbə",
+				"deleteHint": "Onun əməkdaşları profillərini saxlayır, lakin artıq heç bir şöbəyə aid olmur.",
+				"description": "İnsanları qruplaşdırın və müdir təyin edin. Şöbələr təsdiq siyasətlərində sorğuları təsdiqləyə bilər.",
+				"edit": "Şöbəni redaktə et",
+				"empty": "Hələ şöbə yoxdur.",
+				"lead": "Müdir",
+				"leadHint": "Şöbə təsdiqləyəndə onun müdirindən soruşulur.",
+				"leads": "müdir",
+				"parent": "Daxil olduğu şöbə",
+				"people_one": "{{count}} şəxs",
+				"people_other": "{{count}} şəxs",
+				"title": "Şöbələr",
+				"top": "Yuxarı şöbə yoxdur"
+			},
+			"failed": "Bu saxlanılmadı. Yenidən cəhd edin.",
+			"fields": {
+				"add": "Yeni sahə",
+				"deleteHint": "Bu sahənin bütün dəyərləri də silinir.",
+				"description": "İnsanlar haqqında qeyd ediləcək əlavə məlumatlar.",
+				"edit": "Sahəni redaktə et",
+				"empty": "Hələ profil sahəsi yoxdur.",
+				"options": "Seçimlər",
+				"optionsHint": "Hər sətirdə bir seçim.",
+				"own": "İnsanlar özləri doldurur",
+				"ownBadge": "Şəxsin özü doldurur",
+				"ownHint": "Şəxs bu sahəni öz profilində dəyişə bilər.",
+				"private": "Şəxsi",
+				"privateBadge": "Şəxsi",
+				"privateHint": "Yalnız profilləri idarə edən şəxslər və redaktə edə bildikdə şəxsin özü görür.",
+				"title": "Profil sahələri",
+				"type": "Növ",
+				"types": {
+					"boolean": "Bəli və ya xeyr",
+					"date": "Tarix",
+					"number": "Rəqəm",
+					"select": "Seçim",
+					"text": "Mətn"
+				}
+			},
+			"general": {
+				"attendance": "Gəliş və gedişin qeydi",
+				"attendanceHint": "İnsanlar nə vaxt gəlib-getdiklərini qeyd edir.",
+				"description": "Saatlar, davamiyyət və bacarıqlar hamı üçün necə işləyir.",
+				"forgot": "Gediş unudulmuş sayılır",
+				"forgotHint": "Açıq qalan vaxtın unudulmuş sayıldığı saatların sayı.",
+				"forgotRange": "1-dən 48-ə qədər tam saat daxil edin.",
+				"hours": "saat",
+				"hoursRange": "1-dən 168-ə qədər saat daxil edin.",
+				"skillNotice": "Bacarığın müddəti bitməzdən əvvəl xəbərdar et",
+				"skillNoticeHint": "Neçə gün əvvəl. Şəxs və onun rəhbəri bir dəfə xəbər alır.",
+				"title": "Ümumi",
+				"weeklyHours": "Həftəlik saatlar",
+				"weeklyHoursHint": "Öz saatları olmayan insanlar üçün istifadə olunur.",
+				"weekSignOff": "Həftələr təsdiqlənir",
+				"weekSignOffHint": "Hər həftənin saatları təhvil verilir və təsdiqlənir."
+			},
+			"loading": "Parametrlər yüklənir",
+			"name": "Ad",
+			"off": "Söndürülüb",
+			"save": "Saxla",
+			"saved": "Saxlanıldı",
+			"shifts": {
+				"add": "Yeni növbə",
+				"break": "Fasilə (dəqiqə)",
+				"breakMinutes_one": "{{count}} dəqiqə fasilə",
+				"breakMinutes_other": "{{count}} dəqiqə fasilə",
+				"days": "Günlər",
+				"deleteHint": "Bu növbədəki insanlar profillərini növbəsiz saxlayır.",
+				"description": "İş vaxtları. Növbə gecə yarısından sonraya qədər davam edə bilər.",
+				"edit": "Növbəni redaktə et",
+				"empty": "Hələ növbə yoxdur.",
+				"end": "Bitir",
+				"everySite": "Bütün obyektlər",
+				"namePlaceholder": "Səhər, axşam, gecə",
+				"overnight": "Növbəti gün bitir.",
+				"start": "Başlayır",
+				"title": "Növbələr"
+			},
+			"workCenters": {
+				"choose": "Növbələri seçin",
+				"description": "Hər iş mərkəzinin hansı növbələrdə işlədiyi.",
+				"every": "Bütün növbələr",
+				"hint": "Bütün növbələrdə işləmək üçün heç birini işarələməyin.",
+				"title": "İş mərkəzlərinin növbələri"
+			}
+		},
+		"skills": {
+			"actionsFor": "{{name}} üçün əməliyyatlar",
+			"add": "Yeni bacarıq",
+			"allWorkCenters": "Bütün iş mərkəzləri",
+			"back": "Bacarıqlar",
+			"certificates": {
+				"count_one": "{{count}} sertifikat",
+				"count_other": "{{count}} sertifikat",
+				"files": "Sertifikat faylları",
+				"open": "Sertifikatlar",
+				"title": "Sertifikatlar: {{name}}, {{skill}}"
+			},
+			"created": "Bacarıq yaradıldı",
+			"days_one": "{{count}} gün",
+			"days_other": "{{count}} gün",
+			"daysRange": "1-dən 3650-yə qədər gün daxil edin.",
+			"delete": {
+				"action": "Bacarığı sil",
+				"description": "Hamı bu bacarığı itirir və onu tələb edən yerlər onu unudur. Keçmiş iş tarixçəsini saxlayır.",
+				"done": "Bacarıq silindi"
+			},
+			"description": "Təsvir",
+			"dontAsk": "Bacarıq tələb etmə",
+			"edit": "Bacarığı redaktə et",
+			"editAction": "Redaktə et",
+			"emptyDescription": "İşiniz üçün lazım olan bacarıqları əlavə edin, sonra kimdə olduğunu qeyd edin.",
+			"emptyTitle": "Hələ bacarıq yoxdur",
+			"expiredCount_one": "{{count}} müddəti bitib",
+			"expiredCount_other": "{{count}} müddəti bitib",
+			"expiredOn": "Müddəti bitib: {{date}}",
+			"expiresOn": "Müddəti bitir: {{date}}",
+			"expiringCount_one": "{{count}} müddəti bitir",
+			"expiringCount_other": "{{count}} müddəti bitir",
+			"failed": "Bu saxlanılmadı. Yenidən cəhd edin.",
+			"floor": {
+				"expired": "{{skill}} bacarığınızın müddəti {{date}} tarixində bitib. Əvvəlcə onu yeniləmək lazımdır.",
+				"level": "Bu iş üçün {{skill}} bacarığı ən azı {{level}} səviyyəsində lazımdır.",
+				"missing": "Bu iş üçün {{skill}} bacarığı lazımdır. Bunu başqasının etməli olub-olmadığını nəzarətçidən soruşun.",
+				"noSkillYet": "{{process}}: hələ bacarıq qurulmayıb",
+				"notSetUp": "{{process}} üçün bacarıq lazımdır, lakin hələ heç biri qurulmayıb. Onu İnsanlar modulunda, Bacarıqlar bölməsində əlavə edin.",
+				"pass": "Bacarıqsız icazə ver",
+				"passed": "Bacarıqsız icazə verilib",
+				"passes": "Bacarıqsız icazə verilənlər",
+				"passGiven": "İcazə verilib",
+				"passHint": "Bir şəxsə bu əməliyyata bacarıq olmadan başlamağa icazə verir. Səbəb saxlanılır.",
+				"passRemoved": "Geri götürülüb",
+				"passSubmit": "İcazə ver",
+				"reasonPrivate": "Səbəbi yalnız bu şəxs, onun rəhbəri və bacarıqları idarə edən şəxslər görür.",
+				"removePass": "Birdəfəlik icazəni geri götür: {{name}}",
+				"title": "Bu əməliyyat üçün bacarıqlar",
+				"youMay": "Bunu edə bilərsiniz",
+				"youMayNot": "Bu bacarığınız yoxdur"
+			},
+			"forGood": "Müddəti bitmir",
+			"give": {
+				"action": "Bacarıq ver",
+				"changed": "Bacarıq yeniləndi",
+				"done_one": "Bacarıq {{count}} şəxsə verildi",
+				"done_other": "Bacarıq {{count}} şəxsə verildi",
+				"emptyForGood": "Müddəti heç vaxt bitmirsə, boş saxlayın.",
+				"hasIt": "Var",
+				"personTitle": "Bacarıq verin: {{name}}",
+				"renew": "Yenilə",
+				"renewHint": "Səviyyəni dəyişin və ya yeni təlimi qeyd edin. Yeni tarixlər köhnələri əvəz edir.",
+				"renewTitle": "Yeniləyin: {{name}}",
+				"title": "Bacarıq verin: {{skill}}",
+				"to": "İnsanlar",
+				"toPerson": "Bacarıq ver",
+				"worksOut_one": "Boş qalarsa, təlim günündən hesablanır: {{count}} gün.",
+				"worksOut_other": "Boş qalarsa, təlim günündən hesablanır: {{count}} gün."
+			},
+			"history": {
+				"added": "Bacarığı verdi: {{name}}",
+				"changed": "Bacarığı dəyişdi: {{name}}",
+				"needRemoved": "Artıq lazım deyil: {{what}}",
+				"needSet": "Lazımdır: {{what}}",
+				"removed": "Bacarığı geri aldı: {{name}}"
+			},
+			"import": {
+				"action": "İdxal et",
+				"description": "Bacarıqları CSV faylından verin: hər şəxs və bacarıq üçün bir sətir, e-poçt və bacarıq adı ilə uyğunlaşdırılır.",
+				"title": "Bacarıqları idxal edin"
+			},
+			"inUse": "İstifadədədir",
+			"lastDay": "Son etibarlı gün",
+			"lasts": "Müddəti",
+			"level": "Səviyyə",
+			"levelHint": "Öyrənir – köməklə işləyir, Bacarır – müstəqil işləyir, Ekspert – başqalarını öyrədə bilər.",
+			"levels": {
+				"1": "Öyrənir",
+				"2": "Bacarır",
+				"3": "Ekspert"
+			},
+			"matrix": {
+				"cell": "{{name}}, {{skill}}: {{state}}",
+				"emptyDescription": "Kimin nə edə bildiyini görmək üçün bacarıqlar və insanlar əlavə edin.",
+				"emptyTitle": "Göstəriləcək heç nə yoxdur",
+				"expired": "Müddəti bitib",
+				"expiring": "Müddəti tezliklə bitir",
+				"label": "Bacarıqlar matrisi",
+				"none": "Yoxdur",
+				"person": "Şəxs",
+				"truncated_one": "İlk {{count}} şəxs göstərilir. Digərlərini görmək üçün şöbə və ya iş mərkəzi üzrə filtrləyin.",
+				"truncated_other": "İlk {{count}} şəxs göstərilir. Digərlərini görmək üçün şöbə və ya iş mərkəzi üzrə filtrləyin."
+			},
+			"name": "Ad",
+			"namePlaceholder": "Yükləyici, TIG qaynağı, ilk yardım",
+			"needs": {
+				"add": "Yer əlavə et",
+				"asks": "{{process}} bacarıq tələb edir",
+				"asksHint": "Bu prosesin əməliyyatları onsuz başlaya bilməz.",
+				"change": "Dəyiş",
+				"choose": "Seç",
+				"empty": "Hələ heç yerdə lazım deyil.",
+				"item": "Məhsul",
+				"level": "Ən aşağı səviyyə",
+				"operations_one": "Texnoloji marşrutun {{count}} əməliyyatı bu bacarığı tələb edir.",
+				"operations_other": "Texnoloji marşrutun {{count}} əməliyyatı bu bacarığı tələb edir.",
+				"operationsHint": "Texnoloji marşrutun əməliyyatları da bu bacarığı tələb edə bilər.",
+				"remove": "Çıxar",
+				"title": "Harada lazımdır",
+				"where": "Harada lazımdır",
+				"without": "Onsuz",
+				"workCenter": "İş mərkəzi"
+			},
+			"nobodyDescription": "Onu təlim keçmiş insanlara verin.",
+			"nobodyTitle": "Hələ heç kimdə bu bacarıq yoxdur",
+			"noMatchDescription": "Başqa axtarış yoxlayın və ya filtrləri təmizləyin.",
+			"noMatchTitle": "Uyğun bacarıq yoxdur",
+			"noneYet": "Hələ bacarıq yoxdur.",
+			"noOperationSkill": "Bacarıq lazım deyil",
+			"noProcess": "Proses yoxdur",
+			"note": "Qeyd",
+			"notFoundDescription": "Silinmiş ola bilər və ya bacarıqları görə bilməzsiniz.",
+			"notFoundTitle": "Bacarıq tapılmadı",
+			"nothingExpiresDescription": "Yaxın həftələrdə müddəti bitən bacarıqlar burada görünür.",
+			"nothingExpiresTitle": "Yaxında heç nəyin müddəti bitmir",
+			"notice": {
+				"content_one": "{{personName}}: {{skillName}}. Son günü: {{day}}.",
+				"content_other": "Birincisi – {{personName}}: {{skillName}}. Son günü: {{day}}.",
+				"open": "Müddəti bitən bacarıqları göstər",
+				"title_one": "{{count}} bacarığın müddəti tezliklə bitir",
+				"title_other": "{{count}} bacarığın müddəti tezliklə bitir",
+				"verb": "Bacarıqların müddəti tezliklə bitir"
+			},
+			"off": "Söndürülüb",
+			"one": "Bacarıq",
+			"operationSkill": "Lazım olan bacarıq",
+			"operationSkillHint": "Əməliyyatı sexdə yalnız bu bacarığı olan insanlar başlada bilər.",
+			"page": {
+				"about": "Haqqında",
+				"history": "Tarixçə",
+				"needs": "Harada lazımdır",
+				"people": "İnsanlar"
+			},
+			"pass": {
+				"historyGranted": "{{operation}} əməliyyatına bacarıqsız başlamağa icazə verdi: {{name}}",
+				"historyRemoved": "{{operation}} üçün birdəfəlik icazəni geri götürdü: {{name}}"
+			},
+			"peopleCount_one": "{{count}} nəfər müstəqil işləyə bilər",
+			"peopleCount_other": "{{count}} nəfər müstəqil işləyə bilər",
+			"policy": {
+				"block": "Başlamağa qoyma",
+				"warn": "Yalnız xəbərdar et"
+			},
+			"process": "Proses",
+			"processHint": "Bu prosesin əməliyyatları bu bacarığı tələb edir.",
+			"processWithout": "{{process}} bacarıq tələb edir, lakin ona hələ heç bir bacarıq bağlanmayıb.",
+			"proofPrivate": "Qeydi və sertifikatları yalnız bu şəxs, onun rəhbəri və bacarıqları idarə edən şəxslər görür.",
+			"rules": {
+				"expiring": "şəxsin bacarığının müddəti bitmək üzrə olanda"
+			},
+			"save": "Saxla",
+			"saved": "Saxlanıldı",
+			"search": "Bacarıqları axtar",
+			"take": {
+				"action": "Geri al",
+				"description": "Bu şəxs artıq onu tələb edən işə başlaya bilməz. Tarixçəsi qalır.",
+				"done": "Bacarıq geri alındı",
+				"title": "{{skill}} bacarığı geri alınsın? ({{name}})"
+			},
+			"trained": "Təlim: {{date}}",
+			"trainedOn": "Təlim tarixi",
+			"turnOff": "Deaktiv et",
+			"turnOn": "Aktivləşdir",
+			"until": "{{date}} tarixinədək",
+			"validDays": "Etibarlılıq müddəti (gün)",
+			"validDaysHint": "Bacarığın müddəti heç vaxt bitmirsə, boş saxlayın.",
+			"views": {
+				"expiring": "Müddəti bitənlər",
+				"label": "Bacarıqların görünüşü",
+				"list": "Siyahı",
+				"matrix": "Matris"
+			}
+		},
+		"tabs": {
+			"absences": "Yoxluqlar",
+			"attendance": "Davamiyyət",
+			"people": "İnsanlar",
+			"settings": "Parametrlər",
+			"skills": "Bacarıqlar",
+			"weeks": "Həftələr"
+		},
+		"title": "İnsanlar",
+		"weeks": {
+			"actions": {
+				"add": "Vaxt əlavə et",
+				"approve": "Təsdiqlə",
+				"approveSelected": "Təsdiqlə",
+				"correct": "Düzəlt",
+				"edit": "Redaktə et",
+				"reopen": "Yenidən aç",
+				"return": "Geri qaytar",
+				"submit": "Təhvil ver",
+				"submitAgain": "Yenidən təhvil ver",
+				"withdraw": "Geri götür"
+			},
+			"add": {
+				"day": "Gün",
+				"search": "Tapşırığı açar və ya başlıq üzrə tapın",
+				"title": "Vaxt əlavə edin"
+			},
+			"approved": "Həftə təsdiqləndi: {{name}}",
+			"approvedMany_one": "{{count}} həftə təsdiqləndi",
+			"approvedMany_other": "{{count}} həftə təsdiqləndi",
+			"atWork": "İşdə",
+			"atWorkFor": "İşdə: {{hours}}",
+			"audit": {
+				"approved": "Həftə təsdiqləndi",
+				"corrected": "Təsdiqlənmiş vaxt düzəldildi",
+				"reopened": "Həftə yenidən açıldı",
+				"returned": "Həftə geri qaytarıldı",
+				"submitted": "Həftə təhvil verildi",
+				"withdrawn": "Həftə geri götürüldü"
+			},
+			"back": "Siyahıya qayıt",
+			"correct": {
+				"change": "{{change}}. İlk qeyd olduğu kimi qalır.",
+				"description": "{{task}}, {{day}}, indi {{hours}}",
+				"hint": "Məsələn, 1h 30m. 0 onu çıxarır.",
+				"hours": "Nə qədər olmalıdır?",
+				"title": "Təsdiqlənmiş vaxtı düzəldin"
+			},
+			"corrected": "Düzəliş saxlanıldı",
+			"correction": "Düzəliş",
+			"empty": {
+				"other": "Hələ baxılacaq heç nə yoxdur.",
+				"own": "Tapşırıqda taymeri işə salın və ya vaxtı burada əlavə edin.",
+				"title": "Bu həftə vaxt qeyd olunmayıb"
+			},
+			"grid": "Tapşırıqlar üzrə vaxt",
+			"hiddenProjects": "Görə bilmədiyiniz layihələr",
+			"history": {
+				"approved": "Təsdiqlənib",
+				"corrected": "Vaxt düzəldilib",
+				"reopened": "Yenidən açılıb",
+				"returned": "Geri qaytarılıb",
+				"submitted": "Təhvil verilib",
+				"withdrawn": "Geri götürülüb"
+			},
+			"inTrash": "zibil qutusunda",
+			"logged": "Qeyd olunub",
+			"loggedOf": "{{planned}} plandan {{logged}}",
+			"notes": {
+				"approved": "{{date}} tarixində təsdiqləyən: {{name}}. Dəyişikliklər indi düzəliş sayılır.",
+				"note": "Qeyd: {{note}}",
+				"openAttendance": "Davamiyyəti aç",
+				"questions_one": "{{count}} davamiyyət qeydinə hələ baxmaq lazımdır.",
+				"questions_other": "{{count}} davamiyyət qeydinə hələ baxmaq lazımdır.",
+				"returned": "Bu həftəni geri qaytaran: {{name}}. Səbəb: {{reason}}",
+				"running": "Taymer hələ işləyir. Bu həftəni təhvil verməzdən əvvəl onu dayandırın.",
+				"submitted": "Bu həftə təhvil verilib. Nəyisə dəyişmək lazımdırsa, onu geri götürün."
+			},
+			"nothingWaiting": {
+				"description": "İnsanların təhvil verdiyi həftələr burada görünür.",
+				"title": "Sizi gözləyən heç nə yoxdur"
+			},
+			"notice": {
+				"approved": "{{day}} həftəsi təsdiqləndi.",
+				"approvedTitle": "Həftəniz təsdiqləndi",
+				"open": "Həftəni aç",
+				"reminder": "{{day}} həftəsi hələ təhvil verilməyib.",
+				"reminderTitle": "Keçən həftənin saatlarını təhvil verin",
+				"returned": "Səbəbə baxın, {{day}} həftəsini dəyişin və yenidən təhvil verin.",
+				"returnedTitle": "Həftəniz sizə geri qaytarıldı",
+				"submitted": "{{day}} həftəsi təsdiqinizi gözləyir.",
+				"submittedTitle": "{{personName}} həftəni təhvil verdi"
+			},
+			"perDay": "Günlər üzrə vaxt",
+			"reopen": {
+				"description": "Yenidən təhvil verilib təsdiqlənənə qədər onun saatları dəyişə bilər.",
+				"title": "Bu həftə yenidən açılsın?"
+			},
+			"return": {
+				"description": "Şəxs onu dəyişə və yenidən təhvil verə bilər.",
+				"title": "Bu həftə geri qaytarılsın?"
+			},
+			"returned": "Geri qaytarıldı",
+			"rules": {
+				"approved": "həftəlik vaxt təsdiqlənəndə",
+				"returned": "həftəlik vaxt geri qaytarılanda",
+				"submitted": "həftəlik vaxt təhvil veriləndə"
+			},
+			"select": "Seç: {{name}}, {{week}}",
+			"selectAll": "Bütün həftələri seç",
+			"selected_one": "{{count}} seçilib",
+			"selected_other": "{{count}} seçilib",
+			"status": {
+				"approved": "Təsdiqlənib",
+				"open": "Təhvil verilməyib",
+				"returned": "Geri qaytarılıb",
+				"submitted": "Təsdiq gözləyir"
+			},
+			"submit": {
+				"description": "Təsdiq gözləyərkən saatlarınız dəyişə bilməz.",
+				"note": "Təsdiqləyən üçün qeyd (istəyə bağlı)",
+				"title": "Təhvil verin: {{week}}",
+				"total": "Plan: {{planned}}, qeyd olunub: {{logged}}."
+			},
+			"submitted": "Həftə təhvil verildi",
+			"task": "Tapşırıq",
+			"timeRefused": "Bu həftə təhvil verilib və ya təsdiqlənib, ona görə onun vaxtı dəyişə bilməz.",
+			"total": "Cəmi",
+			"views": {
+				"everyone": "Hamı",
+				"label": "Həftələrin görünüşü",
+				"mine": "Həftəm",
+				"waiting": "Təsdiqlənməli"
+			},
+			"waitingCount_one": "{{count}} həftə gözləyir",
+			"waitingCount_other": "{{count}} həftə gözləyir",
+			"withdrawn": "Həftə geri götürüldü"
+		}
+	},
+	"publicOrder": {
+		"download": "Endir",
+		"downloadNamed": "{{name}} faylını endir",
+		"eyebrow": "Sifarişiniz",
+		"fileFailed": "Fayl endirilə bilmədi. Yenidən cəhd edin.",
+		"files": "Fayllar",
+		"for": "Müştəri: {{customer}}",
+		"linePromised": "Vəd edilən tarix: {{date}}",
+		"lines": "Sifariş etdikləriniz",
+		"noMore": "daha göndəriş olmayacaq",
+		"orderDate": "Sifariş tarixi",
+		"promisedDate": "Vəd edilən tarix",
+		"shipments": "Göndərişlər",
+		"shippedOf": "{{quantity}} ədəddən {{shipped}} göndərilib",
+		"shippedOn": "Yola salınıb: {{date}}",
+		"shipTo": "Çatdırılma ünvanı",
+		"status": {
+			"closed": "Tamamlanıb",
+			"open": "İcra olunur",
+			"partly_shipped": "Qismən göndərilib",
+			"shipped": "Göndərilib"
+		},
+		"subtotal": "Aralıq cəm",
+		"tax": "Vergi",
+		"title": "Sifariş {{number}}",
+		"total": "Cəmi",
+		"tracking": "İzləmə nömrəsi: {{number}}",
+		"yourNumber": "Sifariş nömrəniz"
+	},
+	"publicQuote": {
+		"accept": "Təklifi qəbul et",
+		"acceptedDescription": "Təşəkkür edirik. Qalanını biz həll edəcəyik.",
+		"acceptedTitle": "Bu təklifi qəbul etdiniz",
+		"acceptSummary_one": "{{count}} sətir, cəmi {{total}}.",
+		"acceptSummary_other": "{{count}} sətir, cəmi {{total}}.",
+		"acceptTitle": "{{number}} təklifini qəbul edin",
+		"always": "Həmişə sifarişə daxildir",
+		"answered": "Cavab verilib: {{date}}",
+		"answeredBy": "{{name}}, {{date}}",
+		"billTo": "Faktura ünvanı",
+		"changed": "Bu təklifə artıq belə cavab vermək olmaz. Onu indiki vəziyyətində görürsünüz.",
+		"choose": "Nə sifariş etmək istədiyinizi seçin. Sətirləri çıxara bilərsiniz.",
+		"chooseQuantity": "Bu sətir üçün miqdar seçin və ya onu çıxarın.",
+		"closedDescription": "Ona artıq cavab vermək olmaz. Nəsə lazımdırsa, bizə müraciət edin.",
+		"closedTitle": "Bu təklif bağlanıb",
+		"date": "Tarix: {{date}}",
+		"days_one": "{{count}} gündə hazır",
+		"days_other": "{{count}} gündə hazır",
+		"decline": "Rədd et",
+		"declineDescription": "Yalnız bir dəfə cavab verə bilərsiniz.",
+		"declinedTitle": "Bu təklifi rədd etdiniz",
+		"declineReason": "Niyə? Bu bizə kömək edir.",
+		"declineTitle": "{{number}} təklifini rədd edin",
+		"discount": "−{{percent}}%",
+		"expiredOn": "{{date}} tarixinədək etibarlı idi. Bizdən yenisini istəyin.",
+		"expiredTitle": "Bu təklifin müddəti bitib",
+		"failed": "Cavabınız göndərilmədi. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+		"finalHint": "Yalnız bir dəfə cavab verə bilərsiniz. Sonra nəyisə dəyişmək üçün bizimlə əlaqə saxlayın.",
+		"for": "Müştəri: {{customer}}",
+		"forPerson": "Müştəri: {{customer}}, {{name}}",
+		"leaveOut": "Bu sətri çıxar",
+		"lines": "Təklif etdiklərimiz",
+		"note": "Bilməli olduğumuz başqa nəsə varmı?",
+		"notQuoted": "Bu sətri təklif etmirik.",
+		"notTaken": "Çıxarılıb",
+		"pdf": "PDF-i endir",
+		"pdfFailed": "PDF endirilmədi. Yenidən cəhd edin.",
+		"quantityOf": "Miqdar: {{name}}",
+		"questions": "Sualınız var? {{name}} ilə əlaqə saxlayın.",
+		"readOnlyDescription": "Bu səhifə yalnız təklifi göstərir. E-poçt və ya telefonla cavab verin.",
+		"readOnlyTitle": "Sifariş etmək üçün bizə cavab verin",
+		"reference": "Sizin istinadınız: {{number}}",
+		"shipTo": "Çatdırılma ünvanı",
+		"subtotal": "Aralıq cəm",
+		"taken": "Qəbul edilib",
+		"tax": "Vergi ({{percent}}%)",
+		"terms": "Şərtlər",
+		"title": "Təklif",
+		"total": "Cəmi",
+		"validUntil": "Etibarlıdır: {{date}} tarixinədək",
+		"yourOrder": "Sifariş nömrəniz: {{number}}",
+		"yourOrderNumber": "Sifariş nömrəniz",
+		"yourPart": "Sizin hissə nömrəniz: {{number}}"
+	},
+	"publicService": {
+		"download": "Endir",
+		"downloadNamed": "{{name}} faylını endir",
+		"estimate": {
+			"answeredBy": "{{name}}, {{date}}",
+			"approve": "Təsdiqlə",
+			"approvedDescription": "Təşəkkür edirik. İşə başlayırıq.",
+			"approveDescription": "Yuxarıdakı işlə və qiymətlərlə razılaşırsınız. Yalnız bir dəfə cavab verə bilərsiniz.",
+			"approvedTitle": "Bu smetanı təsdiqlədiniz",
+			"approveTitle": "{{number}} smetasını təsdiqləyin",
+			"changed": "Siz baxarkən smeta dəyişdi. Lütfən, onu yenidən yoxlayın.",
+			"closedDescription": "Ona artıq cavab verilib və ya iş irəliləyib. Sualınız varsa, bizimlə əlaqə saxlayın.",
+			"closedTitle": "Bu smetaya cavab vermək olmaz",
+			"date": "Tarix: {{date}}",
+			"decline": "Rədd et",
+			"declineDescription": "Bu smetadakı işi görməyəcəyik. Yalnız bir dəfə cavab verə bilərsiniz.",
+			"declinedTitle": "Bu smetanı rədd etdiniz",
+			"declineReason": "Səbəb (istəyə bağlı)",
+			"declineTitle": "{{number}} smetasını rədd edin",
+			"eyebrow": "Smeta",
+			"failed": "Cavabınız göndərilmədi. Yenidən cəhd edin.",
+			"findings": "Nə aşkar etdik",
+			"fixedNote": "Bütün iş üçün bir qiymət.",
+			"kinds": {
+				"charge": "Ödəniş",
+				"labour": "Əmək",
+				"part": "Hissə"
+			},
+			"lines": "İş və hissələr",
+			"note": "Qeyd",
+			"pdf": "PDF-i endir",
+			"pdfFailed": "PDF endirilə bilmədi. Yenidən cəhd edin.",
+			"problem": "Problem",
+			"reference": "Sizin istinadınız: {{number}}",
+			"subtotal": "Aralıq cəm",
+			"tax": "Vergi ({{percent}}%)",
+			"terms": "Şərtlər",
+			"timeNote": "Saatlar və hissələr istifadə olunduqca hesablanır; bu, ən yaxşı təxminimizdir.",
+			"times": "{{quantity}} × {{price}}",
+			"title": "Smeta {{number}}",
+			"total": "Cəmi"
+		},
+		"fileFailed": "Fayl endirilə bilmədi. Yenidən cəhd edin.",
+		"files": "Fayllar",
+		"for": "Müştəri: {{customer}}",
+		"forPerson": "{{name}}, {{customer}}",
+		"status": {
+			"completed": "Tamamlanıb",
+			"completedOn": "Tamamlanma tarixi",
+			"estimateTitle": "Smeta cavabınızı gözləyir",
+			"estimateWaiting": "Onu ayrıca keçidlə əlaqə şəxsinizə göndərdik.",
+			"eyebrow": "Servis işi",
+			"inProgress": "Üzərində işlənir",
+			"message": "Mesaj",
+			"onHold": "Gözləmədə",
+			"open": "Qəbul edilib",
+			"opened": "Qəbul tarixi",
+			"started": "Başlama tarixi",
+			"title": "İş {{number}}"
+		},
+		"unit": "Qurğu",
+		"yourReference": "Sizin istinadınız"
+	},
+	"sales": {
+		"dashboard": {
+			"allLate": "Bütün gecikən sifarişlər",
+			"beforeTax": "Vergidən əvvəl",
+			"currency": "Valyuta",
+			"draft": "Qaralamalar",
+			"emptyDescription": "Təklif və ya sifarişləriniz olduqdan sonra sifarişlər, gecikən sətirlər və aylar üzrə satışlar burada görünür.",
+			"emptyTitle": "Hələ heç nə satılmayıb",
+			"funnel": {
+				"lost": "Uduzulan təkliflər",
+				"opportunities": "Açıq sövdələşmələr",
+				"orders": "Təsdiqlənmiş sifarişlər",
+				"waiting": "Gözləyən təkliflər",
+				"won": "Qazanılan təkliflər"
+			},
+			"inApproval": "Təsdiq gözləyir",
+			"invoiced": "Aylar üzrə fakturalanan",
+			"lateLines": "Gecikən sətirlər",
+			"loading": "İdarə paneli yüklənir",
+			"months_one": "Son ay",
+			"months_other": "Son {{count}} ay",
+			"nothingInvoiced": "Bu dövrdə heç nə fakturalanmayıb.",
+			"nothingLate": "Gecikən yoxdur.",
+			"nothingShipped": "Bu dövrdə heç nə göndərilməyib.",
+			"openValue": "Hələ göndəriləcək malların dəyəri: {{amount}}.",
+			"period": "Dövr",
+			"pricesHidden": "Rolunuz satış qiymətlərini görə bilmir, ona görə məbləğlər göstərilmir.",
+			"shipped": "Aylar üzrə göndərilən",
+			"sold": "Satışlar",
+			"toInvoice": "Göndərilib, fakturalanmayıb",
+			"toSend": "Göndəriləcək: {{quantity}}",
+			"toShip": "Göndəriləcək sifarişlər"
+		},
+		"invoices": {
+			"actions": {
+				"copy": "Surətini çıxar",
+				"delete": "Qaralamanı sil",
+				"edit": "Təfərrüatları redaktə et",
+				"email": "Müştəriyə e-poçtla göndər",
+				"emailAgain": "Yenidən e-poçtla göndər",
+				"markSent": "Göndərilmiş kimi qeyd et",
+				"pay": "Ödənilmiş kimi qeyd et",
+				"pdf": "PDF-i endir",
+				"pdfDraft": "Qaralama PDF-i endir",
+				"unpay": "Ödənişi geri al",
+				"void": "Fakturanı ləğv et"
+			},
+			"audit": {
+				"category": "Fakturalar",
+				"paid": "Faktura ödənilmiş kimi qeyd edildi",
+				"sent": "Faktura göndərildi",
+				"voided": "Faktura ləğv edildi"
+			},
+			"back": "Fakturalar",
+			"create": {
+				"allBilled": "Bu sifarişdəki hər şey fakturalanıb.",
+				"billed": "Fakturalanıb: {{quantity}}",
+				"chooseOrder": "Sifariş seçin",
+				"customerDescription": "Boş qaralama kimi başlayır. Sonra sətirləri əlavə edin.",
+				"fromCustomer": "Müştəri üçün, sifarişsiz",
+				"fromOrder": "Sifariş üzrə",
+				"noOrder": "Faktura gözləyən sifariş yoxdur.",
+				"noOrderMatches": "Uyğun sifariş yoxdur.",
+				"nothingLeftYet": "Göndərilib fakturalanmamış heç nə yoxdur. Əvvəlcədən fakturalamaq üçün miqdar yazın.",
+				"notNow": "Bu sifariş üçün indi faktura yazmaq olmaz: o, qaralamadır, bağlanıb, ləğv edilib və ya təsdiq gözləyir.",
+				"orderDescription": "Qaralama kimi başlayır. Siz göndərənə qədər müştəri heç nə görmür.",
+				"quantities": "Nə qədər fakturalanacaq",
+				"quantityOf": "Fakturalanacaq miqdar: {{name}}",
+				"ready": "Fakturalamağa hazır",
+				"searchOrder": "Sifarişləri axtar",
+				"shipped": "{{ordered}} ədəddən {{shipped}} göndərilib",
+				"source": "Faktura nə üçün",
+				"submit": "Faktura yarat",
+				"title": "Yeni faktura"
+			},
+			"createdBy": "Yaradan: {{name}}, {{date}}",
+			"delete": {
+				"description": "Qaralama və onun sətirləri birdəfəlik silinir.",
+				"orderDescription": "Qaralama birdəfəlik silinir, onun miqdarları isə {{order}} sifarişində yenidən fakturalana bilər.",
+				"title": "{{number}} qaralaması silinsin?"
+			},
+			"details": "Təfərrüatlar",
+			"due": "Ödəniş tarixi: {{date}}",
+			"edit": {
+				"currencyInvalid": "USD və ya EUR kimi valyuta kodu yazın.",
+				"dueHint": "Şərtlərdən istifadə etmək üçün boş saxlayın.",
+				"dueTooEarly": "Ödəniş tarixi faktura tarixindən əvvəl ola bilməz.",
+				"notesHint": "Fakturada çap olunur.",
+				"save": "Saxla",
+				"taxPercent": "Vergi (%)",
+				"title": "Fakturanı redaktə edin: {{number}}"
+			},
+			"email": {
+				"body": "{{number}} nömrəli faktura əlavə olunub. Ödəniş tarixi: {{date}}.",
+				"footer": "Göndərən: {{company}}",
+				"greeting": "Salam, {{name}},",
+				"greetingNoName": "Salam,",
+				"subject": "Faktura {{number}}, göndərən: {{company}}"
+			},
+			"fields": {
+				"billTo": "Faktura ünvanı",
+				"contact": "Əlaqə şəxsi",
+				"currency": "Valyuta",
+				"customer": "Müştəri",
+				"customerNotes": "Müştəri üçün qeyd",
+				"customerPo": "Müştərinin sifariş nömrəsi",
+				"dueDate": "Ödəniş tarixi",
+				"emailed": "E-poçtla göndərilib",
+				"invoiceDate": "Faktura tarixi",
+				"job": "Servis işi",
+				"order": "Sifariş",
+				"paid": "Ödənilib",
+				"sent": "Göndərilib",
+				"status": "Status",
+				"taxPercent": "Vergi",
+				"terms": "Şərtlər"
+			},
+			"history": {
+				"changed": "Dəyişdirilib",
+				"emailed": "E-poçtla göndərilib: {{to}}",
+				"emailFailed": "E-poçt göndərilə bilmədi",
+				"line": "Sətir",
+				"lineAdded": "Sətir əlavə edilib",
+				"lineRemoved": "Sətir silinib",
+				"reason": "Səbəb"
+			},
+			"lines": {
+				"actionsFor": "{{name}} üçün əməliyyatlar",
+				"add": "Sətir əlavə et",
+				"amount": "Məbləğ",
+				"customerPart": "Müştərinin hissə nömrəsi",
+				"description": "Təsvir",
+				"discount": "Endirim",
+				"discountPercent": "Endirim (%)",
+				"edit": "Sətri redaktə et",
+				"editTitle": "Sətri redaktə edin",
+				"empty": "Hələ sətir yoxdur.",
+				"emptyEditable": "Hələ sətir yoxdur. Müştərinin nə üçün ödədiyini əlavə edin.",
+				"fromList": "Bu, müştərinin qiymətidir.",
+				"item": "Məhsul",
+				"kind": "Bu nədir?",
+				"lessPercent": "{{percent}}% endirim",
+				"listPrice": "Müştərinin qiyməti: {{price}}.",
+				"newTitle": "Sətir əlavə edin",
+				"noUnit": "Vahid yoxdur",
+				"ofOrder": "Sifarişdəki {{ordered}} ədəddən {{billed}} fakturalanıb",
+				"other": "Başqa bir şey",
+				"part": "Müştərinin hissə nömrəsi: {{number}}",
+				"pricePer": "Bir vahidin qiyməti ({{unit}})",
+				"quantity": "Miqdar",
+				"remove": "Sətri sil",
+				"removeTitle": "Bu sətir silinsin?",
+				"save": "Sətri saxla",
+				"title": "Sətirlər",
+				"unit": "Vahid",
+				"unitPrice": "Vahidin qiyməti",
+				"useListPrice": "İstifadə et"
+			},
+			"list": {
+				"anyCustomer": "İstənilən müştəri",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"dateFrom": "Faktura tarixi (başlanğıc)",
+				"dateTo": "Faktura tarixi (son)",
+				"emptyDescription": "Onu sifarişdən və ya yalnız müştəri üçün yaradın.",
+				"emptyServiceDescription": "Onu bitmiş servis işindən və ya yalnız müştəri üçün yaradın.",
+				"emptyTitle": "Hələ faktura yoxdur",
+				"export": "CSV-yə ixrac et",
+				"from": "Başlanğıc",
+				"noMatchDescription": "Axtarışı və ya filtrləri dəyişin.",
+				"noMatchTitle": "Uyğun faktura yoxdur",
+				"overdue": "Vaxtı keçib",
+				"search": "Fakturaları axtar",
+				"sort": "Sıralama",
+				"sortCustomer": "Müştəri",
+				"sortDue": "Ödəniş tarixi",
+				"sortInvoiceDate": "Faktura tarixi",
+				"sortNewest": "Əvvəlcə yenilər",
+				"sortTotal": "Cəmi",
+				"to": "Son"
+			},
+			"markSent": {
+				"description": "Heç nə e-poçtla göndərilmir. Onu özünüz göndərdiyiniz halda istifadə edin. Bundan sonra redaktə edilə bilməz.",
+				"title": "{{number}} fakturası göndərilmiş kimi qeyd edilsin?"
+			},
+			"new": "Yeni faktura",
+			"notFoundDescription": "Silinib və ya ona girişiniz yoxdur.",
+			"notFoundTitle": "Bu faktura burada deyil",
+			"overdue": "Vaxtı keçib: {{date}} tarixindən",
+			"owed": {
+				"open_one": "{{count}} açıq faktura",
+				"open_other": "{{count}} açıq faktura",
+				"overdue_one": "{{count}} vaxtı keçmiş",
+				"overdue_other": "{{count}} vaxtı keçmiş",
+				"title": "Müştərilərin borcu"
+			},
+			"paidOn": "Ödənilib: {{date}}",
+			"pay": {
+				"day": "Ödəniş tarixi",
+				"description": "Bütün pul daxil olduqda bundan istifadə edin.",
+				"note": "Qeyd",
+				"noteHint": "Məsələn, bankın istinad nömrəsi. Bunu yalnız komandanız görür.",
+				"title": "{{number}} fakturasını ödənilmiş kimi qeyd edin"
+			},
+			"pdf": {
+				"billTo": "Alıcı",
+				"customerTaxId": "Müştərinin VÖEN-i",
+				"draftNote": "Qaralama. Bu hələ faktura deyil.",
+				"from": "Satıcı",
+				"notes": "Qeydlər",
+				"ourTaxId": "Bizim VÖEN",
+				"title": "Faktura",
+				"voidNote": "Ləğv edilib. Bu faktura üzrə borc yoxdur."
+			},
+			"problems": {
+				"emailOff": "Bu server e-poçt göndərə bilmir. PDF-i endirin və özünüz göndərin.",
+				"empty": "Fakturada sətir yoxdur. Əvvəlcə sətir əlavə edin.",
+				"needsApproval": "Sifariş təsdiq gözləyir. Ondan sonra faktura yazın.",
+				"nothingLeft": "Bu sifarişdə fakturalanacaq heç nə qalmayıb.",
+				"recentlySent": "Bu faktura indicə e-poçtla göndərilib: {{to}}. Yenidən göndərilsin?",
+				"tooMuch": "{{line}}: {{total}} fakturalanacaq, lakin cəmi {{ordered}} sifariş edilib.",
+				"zero": "Cəmi sıfırdır. Yenə də göndərilsin?"
+			},
+			"send": {
+				"description": "Müştəri eyni PDF-i yenidən alır.",
+				"draftDescription": "Müştəri PDF-i alır və faktura göndərilmiş sayılır. Bundan sonra redaktə edilə bilməz.",
+				"language": "Dil",
+				"lastSent": "Sonuncu dəfə {{date}} tarixində göndərilib: {{to}}.",
+				"message": "Mesaj",
+				"offDescription": "PDF-i endirin, özünüz göndərin, sonra fakturanı göndərilmiş kimi qeyd edin.",
+				"offTitle": "Bu serverdə e-poçt söndürülüb",
+				"subject": "Mövzu",
+				"submit": "Göndər",
+				"title": "{{number}} fakturasını e-poçtla göndərin",
+				"to": "Kimə",
+				"toHint": "Bir neçə ünvanı vergüllə ayırın."
+			},
+			"someone": "Kimsə",
+			"toast": {
+				"created": "{{number}} fakturası yaradıldı",
+				"deleted": "{{number}} fakturası silindi",
+				"emailed": "Faktura göndərildi: {{to}}",
+				"exportCut": "Fayl yalnız ilk hissəni saxlayır. Qalanını almaq üçün filtrləri daraldın.",
+				"exportFailed": "İxrac alınmadı. Yenidən cəhd edin.",
+				"failed": "Bu alınmadı. Yenidən cəhd edin.",
+				"lineAdded": "Sətir əlavə edildi",
+				"lineRemoved": "Sətir silindi",
+				"lineSaved": "Sətir saxlanıldı",
+				"movedOn": "Bu fakturanı başqası dəyişdi. İndi ən son versiya göstərilir.",
+				"paid": "Faktura ödənilmiş kimi qeyd edildi",
+				"pdf": "PDF hazırlanır",
+				"saved": "Faktura saxlanıldı",
+				"sent": "Faktura göndərilmiş kimi qeyd edildi",
+				"unpaid": "Faktura yenidən açıqdır",
+				"voided": "Faktura ləğv edildi"
+			},
+			"totals": {
+				"subtotal": "Aralıq cəm",
+				"tax": "Vergi ({{percent}}%)",
+				"total": "Cəmi"
+			},
+			"unpay": {
+				"description": "Faktura yenidən açılır və borc sayılır.",
+				"title": "Ödəniş geri alınsın?"
+			},
+			"views": {
+				"files": "Fayllar",
+				"history": "Tarixçə",
+				"invoice": "Faktura"
+			},
+			"void": {
+				"description": "Onun üzrə artıq borc yoxdur. Siyahıda ləğv edilmiş kimi qalır və bunu geri qaytarmaq olmaz.",
+				"orderDescription": "Onun üzrə artıq borc yoxdur, miqdarları isə {{order}} sifarişində yenidən fakturalana bilər. Bunu geri qaytarmaq olmaz.",
+				"title": "{{number}} fakturası ləğv edilsin?"
+			},
+			"voidedBy": "Ləğv edən: {{name}}, {{date}}",
+			"warnings": {
+				"again": "Qısa müddət sonra yenidən e-poçtla göndərilib",
+				"tooMuch": "Sifariş ediləndən çox fakturalanıb"
+			},
+			"webhookFamily": {
+				"description": "Faktura göndərildi, ödənildi və ya ləğv edildi. Məbləğ heç vaxt göndərilmir.",
+				"label": "Fakturalar"
+			}
+		},
+		"noAccess": {
+			"description": "Rolunuz təklifləri, sifarişləri və ya müştəriləri görə bilmir. Giriş üçün iş sahəsi administratoruna müraciət edin.",
+			"title": "Satış moduluna giriş yoxdur"
+		},
+		"orders": {
+			"actions": {
+				"cancel": "Sifarişi ləğv et",
+				"close": "Sifarişi bağla",
+				"confirm": "Təsdiqlə",
+				"copy": "Yeni sifarişə kopyala",
+				"delete": "Qaralamanı sil",
+				"edit": "Təfərrüatları redaktə et",
+				"email": "Müştəriyə e-poçtla göndər",
+				"emailAgain": "Yenidən e-poçtla göndər",
+				"invoice": "Faktura yarat",
+				"links": "Müştəri keçidləri",
+				"pdf": "Təsdiqi endir",
+				"pdfDraft": "Qaralamanı endir",
+				"reopen": "Yenidən aç",
+				"ship": "Göndər",
+				"withdraw": "Təsdiqdən geri götür"
+			},
+			"approvalPolicy": {
+				"description": "Sifariş təsdiqlənəndə soruşulur. Təsdiqləyənlər razılaşana qədər müştəri üçün qaralama olaraq qalır. Məbləğlər sifarişin öz valyutasında hesablanır.",
+				"name": "Satış sifarişləri"
+			},
+			"audit": {
+				"category": "Satış sifarişləri",
+				"confirmed": "Satış sifarişi təsdiqləndi",
+				"deleted": "Satış sifarişi silindi",
+				"statusChanged": "Satış sifarişinin statusu dəyişdi"
+			},
+			"back": "Sifarişlərə qayıt",
+			"banner": {
+				"approval": "Bu sifarişi əvvəlcə kimsə təsdiqləməlidir.",
+				"approvalOpen": "{{task}} aç",
+				"approvalTitle": "Təsdiq gözləyir",
+				"approvalWaiting": "Gözlənilir: {{names}}.",
+				"cancelledTitle": "Ləğv edən: {{name}}, {{date}}",
+				"closedTitle": "Bağlayan: {{name}}, {{date}}",
+				"grown": "Onun dəyəri təsdiqləndiyindən çoxdur. O vaxta qədər heç nə göndərilmir və fakturalanmır. Təsdiq istəyin və ya yeni sətri natamam bağlayın.",
+				"grownTitle": "Bu sifariş yenidən təsdiq tələb edir"
+			},
+			"cancel": {
+				"description": "Hələ heç nə yola salınmayıb. Müştərinin keçidləri işləməyi dayandırır.",
+				"keep": "Sifarişi saxla",
+				"title": "{{number}} ləğv edilsin?"
+			},
+			"close": {
+				"description": "Daha heç nə göndərilmir və fakturalanmır. Onu sonra yenidən aça bilərsiniz.",
+				"title": "{{number}} bağlansın?"
+			},
+			"confirm": {
+				"ask": "Təsdiq istə",
+				"blocked": "Əvvəlcə bunu düzəldin",
+				"checks": "Davam etməzdən əvvəl yoxlayın",
+				"description": "Bundan sonra sətirlər dəyişmir, sifariş isə göndərilə və fakturalana bilər.",
+				"descriptionAgain": "Sifarişin dəyəri təsdiqləndiyindən çoxdur, ona görə yenidən təsdiq lazımdır.",
+				"needs": "Bu sifariş təsdiq tələb edir",
+				"needsWhy": "Onu \"{{policy}}\" siyasəti əhatə edir. Lazım olan hər kəs təsdiqlədikdən sonra təsdiqlənmiş sayılır.",
+				"ready": "Hər şey qaydasındadır.",
+				"submit": "Təsdiqlə",
+				"title": "{{number}} təsdiqlənsin?"
+			},
+			"create": {
+				"description": "Müştərinin əlaqə şəxsi, ünvanları, valyutası və vergisi avtomatik gəlir. Sonra sətirləri əlavə edirsiniz.",
+				"submit": "Sifariş yarat"
+			},
+			"createdBy": "Yaradan: {{name}}, {{date}}",
+			"delete": {
+				"description": "Qaralama sətirləri ilə birlikdə silinir. Bunu geri qaytarmaq olmaz.",
+				"title": "{{number}} silinsin?"
+			},
+			"demand": {
+				"more_one": "Və daha {{count}} sifariş.",
+				"more_other": "Və daha {{count}} sifariş.",
+				"title": "Satış sifarişləri üçün"
+			},
+			"details": "Təfərrüatlar",
+			"edit": {
+				"confirmedNote": "Sifariş təsdiqlənib, ona görə razılaşdırılanlar olduğu kimi qalır.",
+				"currencyInvalid": "Valyutanı üç hərflə yazın, məsələn, USD.",
+				"customerNotesHint": "Sifariş təsdiqində çap olunur.",
+				"internalNotesHint": "Heç vaxt çap olunmur və paylaşılmır.",
+				"noOwner": "Heç kim",
+				"noSite": "Göndərəndə seçin",
+				"save": "Saxla",
+				"title": "Redaktə: {{number}}"
+			},
+			"email": {
+				"body": "Sifarişiniz üçün təşəkkür edirik. {{number}} sifarişinin təsdiqi əlavə olunub.",
+				"follow": "Sifarişinizi izləyin",
+				"footer": "Göndərən: {{company}}",
+				"greeting": "Salam, {{name}},",
+				"greetingNoName": "Salam,",
+				"linkNote": "Keçid şəxsidir. Lütfən, onu başqasına göndərməyin.",
+				"subject": "Sifariş {{number}}, göndərən: {{company}}"
+			},
+			"fields": {
+				"billTo": "Faktura ünvanı",
+				"confirmed": "Təsdiqlənib",
+				"contact": "Əlaqə şəxsi",
+				"currency": "Valyuta",
+				"customer": "Müştəri",
+				"customerNotes": "Müştəri üçün qeyd",
+				"customerPo": "Müştərinin sifariş nömrəsi",
+				"emailed": "E-poçtla göndərilib",
+				"internalNotes": "Daxili qeydlər",
+				"number": "Sifariş nömrəsi",
+				"orderDate": "Sifariş tarixi",
+				"owner": "Məsul şəxs",
+				"promisedDate": "Vəd edilən tarix",
+				"quote": "Təklif",
+				"shipTo": "Çatdırılma ünvanı",
+				"site": "Göndərən obyekt",
+				"status": "Status",
+				"taxPercent": "Vergi (%)",
+				"terms": "Şərtlər"
+			},
+			"history": {
+				"approvalChanges": "dəyişiklik istədi",
+				"approvalEnded": "təsdiq prosesini bitirdi",
+				"approvalNotAsked": "təsdiq istəyə bilmədi",
+				"approvalRejected": "sifarişi rədd etdi",
+				"approvalRequested": "təsdiq istədi, siyasət: {{policy}}",
+				"approvalWithdrawn": "sifarişi təsdiqdən geri götürdü",
+				"cancelled": "sifarişi ləğv etdi",
+				"changed": "Dəyişdirilib",
+				"closed": "sifarişi bağladı",
+				"confirmed": "sifarişi təsdiqlədi",
+				"confirmStopped": "sifarişi təsdiqlədi, lakin o hələ təsdiqlənmiş sayıla bilməz",
+				"lineAdded": "sətir əlavə etdi: {{line}}",
+				"lineClosed": "sətri natamam bağladı: {{line}}",
+				"lineOpened": "sətri yenidən açdı: {{line}}",
+				"lineRemoved": "sətri sildi: {{line}}",
+				"linesAdded_one": "{{count}} sətir əlavə etdi",
+				"linesAdded_other": "{{count}} sətir əlavə etdi",
+				"linesApproved": "yeni sətirləri təsdiqlədi",
+				"lineUpdated": "sətri dəyişdi: {{line}}",
+				"linkCreated": "müştəri keçidi yaratdı",
+				"linkRevoked": "müştəri keçidini söndürdü",
+				"reopened": "sifarişi yenidən açdı",
+				"requestMade": "satınalmadan almağı xahiş etdi: {{line}}",
+				"sendFailed": "sifarişi göndərməyə çalışdı, lakin e-poçt getmədi",
+				"sent": "sifarişi göndərdi: {{to}}",
+				"shipped": "göndərdi: {{shipment}}",
+				"takenBack_one": "{{count}} göndərilmiş sətri geri götürdü",
+				"takenBack_other": "{{count}} göndərilmiş sətri geri götürdü",
+				"taskMade": "tapşırıq yaratdı: {{line}}",
+				"why": "{{said}} ({{reason}})",
+				"workStarted": "{{line}} üçün başlatdı: {{number}}"
+			},
+			"invoiceStatus": {
+				"draft": "Qaralama",
+				"paid": "Ödənilib",
+				"sent": "Göndərilib",
+				"voided": "Ləğv edilib"
+			},
+			"lateSince": "Gecikir: {{date}} tarixindən",
+			"lines": {
+				"actionsFor": "{{name}} üçün əməliyyatlar",
+				"add": "Sətir əlavə et",
+				"amount": "Məbləğ",
+				"available": "Ehtiyatda: {{quantity}}",
+				"charge": "Birdəfəlik ödəniş",
+				"chargeHint": "Məsələn, daşıma. Fakturalanır, lakin heç vaxt göndərilmir.",
+				"closedShort": "Natamam bağlanıb",
+				"closedShortWhy": "Natamam bağlanıb: {{reason}}",
+				"customerPart": "Müştərinin hissə nömrəsi",
+				"description": "Təsvir",
+				"discount": "Endirim",
+				"discountPercent": "Endirim %",
+				"edit": "Sətri redaktə et",
+				"editDates": "Tarixi və ya qeydi dəyiş",
+				"editTitle": "Sətri redaktə edin",
+				"empty": "Hələ sətir yoxdur.",
+				"emptyEditable": "Hələ sətir yoxdur. Müştərinin sifariş etdiyini əlavə edin.",
+				"fixedNote": "{{name}}. Sifariş təsdiqlənib, ona görə yalnız vəd edilən tarix və qeyd dəyişə bilər.",
+				"fromList": "Müştərinin qiymət siyahısından.",
+				"fulfilment": "Haradan gəlir",
+				"fulfilments": {
+					"buy": "Satın alınır",
+					"make": "Burada hazırlanır",
+					"stock": "Ehtiyatdan"
+				},
+				"hiddenTask": "Aça bilmədiyiniz tapşırıq",
+				"invoiced": "Fakturalanıb: {{quantity}}",
+				"item": "Məhsul",
+				"kind": "Bu nədir?",
+				"lateNote": "Sifariş təsdiqlənib. Yeni sətir dərhal nəzərə alınır və ya sifariş indi təsdiq tələb edirsə, təsdiqdən sonra.",
+				"lessPercent": "−{{percent}}%",
+				"listPrice": "Siyahı qiyməti: {{price}}",
+				"moveDown": "Aşağı köçür",
+				"moveUp": "Yuxarı köçür",
+				"newTitle": "Sətir əlavə edin",
+				"note": "Müştəri üçün qeyd",
+				"noteHint": "Sətrin altında çap olunur.",
+				"noUnit": "Vahid yoxdur",
+				"ordered": "Sifariş edilib",
+				"other": "Digər mallar və ya iş",
+				"part": "Müştərinin hissə nömrəsi: {{number}}",
+				"pricePer": "Bir vahidin qiyməti ({{unit}})",
+				"promised": "Vəd edilib",
+				"promisedHint": "Boş qalarsa: sifarişin vəd edilən tarixi.",
+				"quantity": "Miqdar",
+				"remove": "Sil",
+				"removeTitle": "Bu sətir silinsin?",
+				"save": "Sətri saxla",
+				"shippedOf": "{{ordered}} ədəddən {{shipped}} göndərilib",
+				"title": "Sətirlər",
+				"toShip": "Hələ gələcək",
+				"unit": "Vahid",
+				"unitPrice": "Vahidin qiyməti",
+				"useListPrice": "İstifadə et",
+				"workDone": "Hazırdır"
+			},
+			"links": {
+				"description": "Keçidi olan hər kəs daxil olmadan bu sifarişin hansı mərhələdə olduğunu görə bilər. Daxili qeydlərinizin heç birini görmür.",
+				"showPrices": "Bu səhifədə qiymətləri göstər",
+				"showsPrices": "Qiymətləri göstərir",
+				"title": "Müştəri keçidləri",
+				"withoutPrices": "Səhifə qiymət göstərmir."
+			},
+			"list": {
+				"anyCustomer": "İstənilən müştəri",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"dateFrom": "Başlanğıc",
+				"dateTo": "Son",
+				"emptyDescription": "Müştəri üçün sifariş başladın və ya qəbul etdiyi təklifdən sifariş yaradın.",
+				"emptyTitle": "Hələ sifariş yoxdur",
+				"export": "İxrac et",
+				"from": "Sifariş tarixi (başlanğıc)",
+				"late": "Gecikir",
+				"lines_one": "{{count}} sətir",
+				"lines_other": "{{count}} sətir",
+				"linesShipped_one": "{{count}} sətirdən {{done}} göndərilib",
+				"linesShipped_other": "{{count}} sətirdən {{done}} göndərilib",
+				"noMatchDescription": "Axtarışı və ya filtrləri dəyişin.",
+				"noMatchTitle": "Uyğun sifariş yoxdur",
+				"search": "Sifarişləri axtar",
+				"sort": "Sıralama",
+				"sortCustomer": "Müştərinin adı",
+				"sortDue": "Əvvəlcə vəd ediləcəklər",
+				"sortNewest": "Əvvəlcə yenilər",
+				"sortNumber": "Sifariş nömrəsi",
+				"sortOrderDate": "Ən son sifariş tarixi",
+				"to": "Sifariş tarixi (son)",
+				"toShip": "Göndəriləcək"
+			},
+			"make": {
+				"action": "Hazırla və ya al",
+				"as": "Necə?",
+				"due": "Lazım olduğu tarix",
+				"noTemplate": "Şablon yoxdur",
+				"project": "Layihə",
+				"request": "Satınalma tələbi",
+				"submit": "Başlat",
+				"task": "Tapşırıq",
+				"template": "Tapşırıq şablonu",
+				"title": "Bu sətri hazırlayın və ya alın",
+				"usualProject": "Parametrlərdəki adi layihə",
+				"workOrder": "İş sifarişi"
+			},
+			"new": "Yeni sifariş",
+			"notFoundDescription": "Silinib və ya onu aça bilməzsiniz.",
+			"notFoundTitle": "Bu sifariş burada deyil",
+			"notice": {
+				"lateContent_one": "{{customerName}} üçün {{count}} sətir öz günündə yola salınmayıb.",
+				"lateContent_other": "{{customerName}} üçün {{count}} sətir öz günündə yola salınmayıb.",
+				"lateTitle": "{{orderNumber}} gecikir",
+				"lateVerb": "Satış sifarişi gecikir",
+				"open": "Sifarişi aç"
+			},
+			"pdf": {
+				"cancelledNote": "Ləğv edilib. Daha heç nə göndərilməyəcək.",
+				"contact": "Əlaqə şəxsi",
+				"draftNote": "Qaralama. Bu sifariş hələ təsdiqlənməyib.",
+				"from": "Satıcı",
+				"inThisBox": "Bu qutuda",
+				"slipTitle": "Qablaşdırma vərəqi",
+				"taxId": "Bizim VÖEN",
+				"title": "Sifariş təsdiqi",
+				"voidedSlip": "Ləğv edilib. Bu göndəriş geri götürülüb."
+			},
+			"problems": {
+				"approvalProject": "Heç kimdən soruşmaq olmur: əvvəlcə Satış parametrlərində təsdiqlər üçün layihə seçin.",
+				"customerPoMissing": "Əvvəlcə müştərinin sifariş nömrəsini yazın.",
+				"customerPoUsed": "{{order}} sifarişində eyni müştəri sifariş nömrəsi var: {{customerPo}}.",
+				"emailOff": "Bu server e-poçt göndərə bilmir.",
+				"itemDraft": "{{item}} hələ qaralamadır.",
+				"itemObsolete": "{{item}} artıq istifadə olunmur.",
+				"lineClosedShort": "{{line}} natamam bağlanıb. Daha çox göndərmək üçün sətri yenidən açın.",
+				"linesToInvoice_one": "{{count}} sətir tam fakturalanmayıb.",
+				"linesToInvoice_other": "{{count}} sətir tam fakturalanmayıb.",
+				"linesToShip_one": "{{count}} sətir tam göndərilməyib.",
+				"linesToShip_other": "{{count}} sətir tam göndərilməyib.",
+				"noLines": "Əvvəlcə sətir əlavə edin.",
+				"overShipment": "{{item}}: {{total}} göndəriləcək, sifariş edilib: {{ordered}}.",
+				"priceMissing": "{{item}}: qiymət yoxdur.",
+				"promisedDateMissing": "{{item}}: vəd edilən tarix yoxdur.",
+				"recentlySent": "Bir az əvvəl göndərilib: {{to}}.",
+				"shortStock": "{{item}}: lazımdır {{wanted}}, ehtiyatda {{available}}.",
+				"workOpen_one": "Onun üçün {{count}} tapşırıq və ya iş sifarişi hələ açıqdır. Olduğu kimi qalır.",
+				"workOpen_other": "Onun üçün {{count}} tapşırıq və ya iş sifarişi hələ açıqdır. Olduğu kimi qalır.",
+				"workOverOrder": "{{item}}: {{total}} hazırlanacaq və ya alınacaq, sifariş edilib: {{ordered}}."
+			},
+			"promisedFor": "Vəd edilib: {{date}}",
+			"quoteStatus": {
+				"accepted": "Qəbul edilib",
+				"cancelled": "Ləğv edilib",
+				"draft": "Qaralama",
+				"expired": "Müddəti bitib",
+				"lost": "Uduzulub",
+				"partly_accepted": "Qismən qəbul edilib",
+				"replaced": "Əvəz edilib",
+				"sent": "Göndərilib"
+			},
+			"reopen": {
+				"description": "Sifariş sətirlərinin vəziyyətinə qayıdır. Söndürülmüş keçidlər söndürülmüş qalır.",
+				"title": "{{number}} yenidən açılsın?"
+			},
+			"rules": {
+				"cancelled": "satış sifarişi ləğv ediləndə",
+				"confirmed": "satış sifarişi təsdiqlənəndə",
+				"late": "satış sifarişi gecikəndə",
+				"shipped": "satış sifarişi tam göndəriləndə"
+			},
+			"send": {
+				"description": "Sifariş təsdiqi bu e-poçtla PDF kimi gedir. Cavablar sizə gəlir.",
+				"includeLink": "Müştərinin sifarişi izlədiyi şəxsi keçidi əlavə et, qiymətlərsiz",
+				"language": "Dil",
+				"lastSent": "Sonuncu dəfə göndərilib: {{to}}, {{date}}",
+				"message": "Mesaj",
+				"offDescription": "PDF-i endirin və özünüz göndərin və ya administratordan e-poçtu qurmağı xahiş edin.",
+				"offTitle": "Bu server e-poçt göndərə bilmir",
+				"subject": "Mövzu",
+				"submit": "Göndər",
+				"title": "{{number}} sifarişini müştəriyə e-poçtla göndərin",
+				"to": "Kimə",
+				"toHint": "Bir neçə ünvan: aralarına vergül qoyun."
+			},
+			"ship": {
+				"all": "Hamısı",
+				"carrier": "Daşıyıcı",
+				"date": "Göndərilmə tarixi",
+				"dateHint": "Boş qalarsa, bu gün.",
+				"description": "Nəyin yola salındığını göstərin. Dərhal ehtiyatdan çıxılır.",
+				"descriptionCount": "Nəyin yola salındığını göstərin. Ehtiyatlar modulu söndürülüb, ona görə yalnız sifarişin miqdarları dəyişir.",
+				"lines": "Nə yola salınır",
+				"locationOf": "Saxlama yeri: {{name}}",
+				"none": "Heç nə",
+				"noSites": "Əvvəlcə iş sahəsi parametrlərində obyekt əlavə edin.",
+				"notes": "Qeydlər",
+				"notesHint": "Qablaşdırma vərəqində çap olunur.",
+				"quantityOf": "Miqdar: {{name}}",
+				"submit": "Göndər",
+				"title": "Göndərin: {{number}}",
+				"toShipOf": "{{ordered}} ədəddən göndəriləcək: {{quantity}}",
+				"tracking": "İzləmə nömrəsi",
+				"usualLocation": "Adi saxlama yeri"
+			},
+			"shipments": {
+				"emptyDescription": "Hər göndəriş qablaşdırma vərəqi ilə burada görünür.",
+				"emptyTitle": "Hələ heç nə göndərilməyib",
+				"slip": "Qablaşdırma vərəqi",
+				"slipOf": "Qablaşdırma vərəqi: {{number}}",
+				"takeBack": "Geri götür",
+				"takeBackDescription": "Onunla yola salınanlar göndərilməmiş sayılır. Düzəltmək üçün düzgün miqdarlarla yenidən göndərin.",
+				"takeBackOne": "{{number}} göndərişini geri götür",
+				"takeBackStock": "Mallar ehtiyatda olduqları yerə qayıdır və göndərilməmiş sayılır. Düzəltmək üçün düzgün miqdarlarla yenidən göndərin.",
+				"takeBackTitle": "{{number}} geri götürülsün?",
+				"takenBack": "Göndəriş geri götürüldü",
+				"voided": "Ləğv edilib"
+			},
+			"short": {
+				"close": "Natamam bağla",
+				"closeDescription": "Ondan daha heç nə göndərilmir, müştəri isə yalnız göndərilənə görə ödəyir.",
+				"closeTitle": "{{name}} natamam bağlansın?",
+				"open": "Sətri yenidən aç",
+				"openDescription": "Qalan hissə yenidən göndəriləcək sayılır.",
+				"openTitle": "Bu sətir yenidən açılsın?"
+			},
+			"someone": "Kimsə",
+			"status": {
+				"cancelled": "Ləğv edilib",
+				"closed": "Bağlanıb",
+				"draft": "Qaralama",
+				"in_approval": "Təsdiqdədir",
+				"open": "Açıq",
+				"partly_shipped": "Qismən göndərilib",
+				"shipped": "Göndərilib"
+			},
+			"toast": {
+				"cancelled": "Sifariş ləğv edildi",
+				"closed": "Sifariş bağlandı",
+				"confirmed": "{{number}} sifarişi təsdiqləndi",
+				"created": "{{number}} sifarişi yaradıldı",
+				"deleted": "{{number}} sifarişi silindi",
+				"emailed": "Sifariş göndərildi: {{to}}",
+				"exportCut": "Fayl yalnız ilk sifarişləri saxlayır. Qalanını ixrac etmək üçün siyahını daraldın.",
+				"exportFailed": "İxrac alınmadı. Yenidən cəhd edin.",
+				"failed": "Bu alınmadı. Yenidən cəhd edin.",
+				"lineAdded": "Sətir əlavə edildi",
+				"lineClosedShort": "Sətir natamam bağlandı",
+				"lineNeedsApproval": "Sətir əlavə edildi. Sifariş yenidən təsdiq tələb edir.",
+				"lineOpened": "Sətir yenidən açıldı",
+				"lineRemoved": "Sətir silindi",
+				"lineSaved": "Sətir saxlanıldı",
+				"movedOn": "Bu arada kimsə bu sifarişi dəyişdi. Onu indiki vəziyyətində görürsünüz.",
+				"pdf": "PDF hazırlanır…",
+				"reopened": "Sifariş yenidən açıldı",
+				"requestMade": "Satınalma tələbi yaradıldı",
+				"saved": "Sifariş saxlanıldı",
+				"sentForApproval": "Təsdiq istənildi",
+				"shipped": "{{number}} göndərişi qeydə alındı",
+				"taskMade": "Tapşırıq yaradıldı",
+				"withdrawn": "Sifariş təsdiqdən geri götürüldü",
+				"workOrderMade": "İş sifarişi yaradıldı"
+			},
+			"totals": {
+				"subtotal": "Aralıq cəm",
+				"tax": "Vergi ({{percent}}%)",
+				"total": "Cəmi"
+			},
+			"views": {
+				"files": "Fayllar",
+				"history": "Tarixçə",
+				"order": "Sifariş",
+				"shipments": "Göndərişlər"
+			},
+			"warnings": {
+				"customerPoUsed": "Müştərinin sifariş nömrəsi başqa sifarişdə var idi.",
+				"itemDraft": "Hələ qaralama olan məhsul.",
+				"itemObsolete": "Artıq istifadə olunmayan məhsul.",
+				"linesToInvoice": "Bəzi sətirlər tam fakturalanmamışdı.",
+				"linesToShip": "Bəzi sətirlər tam göndərilməmişdi.",
+				"overInvoice": "Sifariş ediləndən çox fakturalanıb.",
+				"overShipment": "Sifariş ediləndən çox yola salınıb.",
+				"priceMissing": "Qiyməti olmayan sətir.",
+				"recentlySent": "Bir az əvvəl göndərilmişdi.",
+				"shortStock": "Ehtiyatda kifayət qədər yoxdur.",
+				"workOpen": "Onun üzrə iş hələ açıq idi.",
+				"workOverOrder": "Sifariş ediləndən çox hazırlanıb və ya alınıb."
+			},
+			"webhookFamily": {
+				"description": "Satış sifarişi yaradıldı, təsdiqləndi, göndərildi, bağlandı və ya gecikir. Qiymət heç vaxt göndərilmir.",
+				"label": "Satış sifarişləri"
+			},
+			"withdraw": {
+				"description": "Yenidən qaralama olur və onu dəyişə bilərsiniz.",
+				"title": "Sifariş təsdiqdən geri götürülsün?"
+			}
+		},
+		"pipeline": {
+			"actionsFor": "{{name}} üçün əməliyyatlar",
+			"anyCustomer": "İstənilən müştəri",
+			"board": "Lövhə",
+			"closeBy": "Bağlanma: {{date}} tarixinədək",
+			"closeLate": "{{date}} tarixində bağlanmalı idi",
+			"createQuote": "Təklif yarat",
+			"customer": "Müştəri",
+			"cut": "{{total}} sövdələşmədən {{shown}} göstərilir. Qalanını tapmaq üçün axtarın və ya filtrləyin.",
+			"drag": "Köçür: {{name}}",
+			"edit": "Redaktə et",
+			"emptyDescription": "Ala biləcək hər müştəri üçün sövdələşmə əlavə edin. Qazanılana və ya uduzulana qədər onu mərhələlər üzrə irəlilədin.",
+			"emptyStage": "Sövdələşmə yoxdur",
+			"emptyTitle": "Hələ sövdələşmə yoxdur",
+			"expectedClose": "Gözlənilən bağlanma",
+			"form": {
+				"create": "Sövdələşmə əlavə et",
+				"editTitle": "Sövdələşməni redaktə et",
+				"name": "Ad",
+				"nameExample": "Yeni xətt üçün 200 kronşteyn",
+				"newDescription": "Yalnız ad lazımdır. Müştəri, dəyər və bağlanma tarixi planlaşdırmağa kömək edir.",
+				"newTitle": "Yeni sövdələşmə",
+				"noCustomer": "Hələ müştəri yoxdur"
+			},
+			"hiddenDescription": "Sövdələşmələr üzvü olmadığınız layihədəki tapşırıqlardır. Sahibindən sizi əlavə etməyi xahiş edin.",
+			"hiddenTitle": "Satış axını layihəsini aça bilməzsiniz",
+			"list": "Siyahı",
+			"lost": {
+				"noReason": "Səbəb yoxdur",
+				"note": "Qeyd",
+				"reason": "Səbəb",
+				"title": "Niyə uduzuldu?"
+			},
+			"markedLost": "Sövdələşmə uduzuldu",
+			"markedWon": "Sövdələşmə qazanıldı",
+			"markLost": "Uduzulmuş kimi qeyd et",
+			"markWon": "Qazanılmış kimi qeyd et",
+			"moveFailed": "Sövdələşmə köçürülmədi. Yenidən cəhd edin.",
+			"moveTo": "Köçür",
+			"new": "Yeni sövdələşmə",
+			"noMatchDescription": "Başqa sözlər yoxlayın və ya filtrləri təmizləyin.",
+			"noMatchTitle": "Uyğun sövdələşmə yoxdur",
+			"openProject": "Layihəni aç",
+			"outcome": {
+				"all": "Hamısı",
+				"label": "Nəticə",
+				"lost": "Uduzulub",
+				"open": "Açıq",
+				"won": "Qazanılıb"
+			},
+			"reopen": "Yenidən aç",
+			"reopened": "Sövdələşmə yenidən açıqdır",
+			"requests": {
+				"contactHint": "{{email}} əlaqə şəxsi olur.",
+				"copyForm": "Müraciət formasının keçidini kopyala",
+				"customerName": "Müştərinin adı",
+				"dialogTitle": "Müraciəti qəbul edin",
+				"formCopied": "Keçid kopyalandı",
+				"formNotCopied": "Keçid kopyalana bilmədi.",
+				"known": "Tanınmış müştəri",
+				"knownCustomer": "Mövcud müştəri",
+				"more_one": "Daha {{count}} göstər",
+				"more_other": "Daha {{count}} göstər",
+				"new": "Yeni müştəri",
+				"newCustomer": "Yeni müştəri",
+				"startQuote": "Qaralama təklif başlat",
+				"take": "Qəbul et",
+				"taken": "Müraciət indi sövdələşmədir",
+				"takeNamed": "Qəbul et: {{name}}",
+				"title": "Yeni müraciətlər"
+			},
+			"said": {
+				"cancelled": "{{name}} köçürülmədi.",
+				"dropped": "{{name}} köçürüldü: {{stage}}.",
+				"help": "Sövdələşməni götürmək üçün boşluq və ya Enter düyməsini basın. Onu köçürmək üçün ox düymələrindən, yerləşdirmək üçün boşluq və ya Enter düyməsindən, ləğv etmək üçün Escape düyməsindən istifadə edin.",
+				"over": "{{name}} bu mərhələnin üzərindədir: {{stage}}.",
+				"picked": "Götürüldü: {{name}}."
+			},
+			"search": "Sövdələşmələri axtar",
+			"setUp": {
+				"ask": "Sövdələşmələr layihədəki tapşırıqlardır. Administratordan satış axınını qurmağı xahiş edin.",
+				"choose": "Layihə seçin",
+				"create": "Satış axını layihəsini yarat",
+				"description": "Sövdələşmələr layihədəki tapşırıqlardır. Adi mərhələlərlə yeni layihə yaradın və ya mövcud layihənizi seçin.",
+				"done": "{{name}} hazırdır",
+				"title": "Satış axınını qurun"
+			},
+			"stage": "Mərhələ",
+			"task": {
+				"label": "Sövdələşmə",
+				"notYet": "Qəbul edildikdən sonra sövdələşmə olur"
+			},
+			"total": "Cəmi",
+			"value": "Dəyər",
+			"view": "Görünüş",
+			"webhookFamily": {
+				"description": "Sövdələşmə qazanıldı, uduzuldu və ya yenidən açıldı. Dəyəri heç vaxt göndərilmir.",
+				"label": "Sövdələşmələr"
+			}
+		},
+		"prices": {
+			"addItem": "Məhsul əlavə et",
+			"addItemHint": "Məhsulu, sonra onun qiymətlərini seçin.",
+			"always": "Həmişə",
+			"audit": {
+				"category": "Qiymətlər",
+				"changed": "Qiymət siyahısı dəyişdi"
+			},
+			"back": "Qiymətlər",
+			"breaks": {
+				"add": "Qiymət əlavə et",
+				"allRemoved": "Qiymət yoxdur. İndi saxlasanız, məhsul siyahıdan çıxarılır.",
+				"description": "Göstərilən miqdardan başlayaraq bir vahidin ({{unit}}) qiyməti. Daha böyük miqdarın qiyməti daha aşağı ola bilər.",
+				"from": "Miqdardan",
+				"fromOf": "Miqdardan, qiymət {{line}}",
+				"incomplete": "Hər qiymət üçün miqdar lazımdır.",
+				"price": "Qiymət",
+				"priceOf": "Qiymət {{line}}",
+				"remove": "{{line}} qiymətini sil",
+				"title": "Qiymətlər: {{item}}"
+			},
+			"customers_one": "{{count}} müştəri",
+			"customers_other": "{{count}} müştəri",
+			"delete": "Sil",
+			"deleteHint": "Onun qiymətləri silinir. Təkliflər və sifarişlər öz qiymətlərini saxlayır.",
+			"deleteUsedHint_one": "{{count}} müştəri bu siyahıdan istifadə edir və əvəzində standart qiymətləri alacaq. Təkliflər və sifarişlər öz qiymətlərini saxlayır.",
+			"deleteUsedHint_other": "{{count}} müştəri bu siyahıdan istifadə edir və əvəzində standart qiymətləri alacaq. Təkliflər və sifarişlər öz qiymətlərini saxlayır.",
+			"emptyDescription": "Məhsulun satış qiymətini onun səhifəsində təyin edin və ya müştəri qrupu üçün qiymət siyahısı yaradın.",
+			"emptyList": "Bu siyahıda hələ məhsul yoxdur. Burada qiyməti olmayan məhsul standart qiymətini alır.",
+			"emptyTitle": "Hələ qiymət siyahısı yoxdur",
+			"ended": "Bitib",
+			"everyoneElse": "Öz siyahısı olmayan hər kəs",
+			"form": {
+				"copy": "Qiymətləri buradan kopyala",
+				"copyNothing": "Boş başla",
+				"create": "Siyahı yarat",
+				"editTitle": "Qiymət siyahısını redaktə et",
+				"hint": "Onu müştərilərə onların səhifəsində və ya müəyyən növün bütün müştərilərinə verin. Tarixlər onun nə vaxt istifadə olunduğunu məhdudlaşdırır.",
+				"name": "Ad",
+				"nameExample": "Distribyutorlar 2027",
+				"newTitle": "Yeni qiymət siyahısı",
+				"standardHint": "Standart siyahı məhsulların öz satış qiymətlərini saxlayır. O, öz siyahısı olmayan hər kəs üçün həmişə istifadə olunur.",
+				"type": "Müştəri növü",
+				"typeHint": "Öz siyahıları olmadıqda, bu növün müştəriləri bu siyahıdan istifadə edir.",
+				"validFrom": "Etibarlıdır (başlanğıc)",
+				"validTo": "Etibarlıdır (son)"
+			},
+			"forType": "Növ: {{type}}",
+			"from": "{{quantity}} ədəddən:",
+			"hidden": "Gizlidir",
+			"hiddenHint": "Rolunuz satış qiymətlərini görə bilmir.",
+			"history": {
+				"removed": "məhsulu siyahıdan çıxardı: {{item}}",
+				"set": "qiymətləri dəyişdi: {{item}}"
+			},
+			"inUse": "Aktiv",
+			"item": {
+				"change": "Dəyiş",
+				"dialogHint": "Göstərilən miqdardan başlayaraq bir vahidin ({{unit}}) qiyməti. Öz qiymət siyahısı olmayan müştərilər bunu ödəyir.",
+				"dialogTitle": "Satış qiyməti: {{item}}",
+				"loading": "Satış qiymətləri yüklənir",
+				"none": "Hələ satış qiyməti yoxdur.",
+				"salePrice": "Satış qiyməti",
+				"set": "Qiymət təyin et",
+				"title": "Satış"
+			},
+			"itemOff": "Söndürülüb",
+			"items_one": "{{count}} məhsul",
+			"items_other": "{{count}} məhsul",
+			"later": "Başlamayıb",
+			"missingDescription": "Silinib və ya keçid səhvdir.",
+			"missingTitle": "Qiymət siyahısı tapılmadı",
+			"moreCustomers_one": "və daha {{count}}",
+			"moreCustomers_other": "və daha {{count}}",
+			"new": "Yeni qiymət siyahısı",
+			"no": "Xeyr",
+			"noAccessTitle": "Satış qiymətlərini görə bilməzsiniz",
+			"noMatch": "Uyğun məhsul yoxdur.",
+			"off": "Söndürülüb",
+			"remove": "Çıxar",
+			"removeHint": "Bu siyahının müştəriləri yenidən məhsulun standart qiymətini alır.",
+			"removeTitle": "{{item}} siyahıdan çıxarılsın?",
+			"search": "Məhsulları axtar",
+			"standard": "Standart",
+			"turnOff": "Söndür",
+			"turnOn": "Aktivləşdir",
+			"typeCustomers": "Öz siyahısı olmayan müştərilər, növ: {{type}}",
+			"validBetween": "{{from}} – {{to}}",
+			"validFrom": "Başlanğıc: {{from}}",
+			"validity": "Etibarlılıq",
+			"validTo": "{{to}} tarixinədək",
+			"yes": "Bəli"
+		},
+		"quotes": {
+			"accept": {
+				"charges": "Həmişə daxildir: {{names}}",
+				"description": "Müştərinin nə götürdüyünü seçin. Bu, onun cavabı sayılır.",
+				"lines": "Qəbul edilən sətirlər",
+				"name": "Kim razılaşdı?",
+				"note": "Qeyd",
+				"quantityOf": "Miqdar: {{name}}",
+				"submit": "Cavabı saxla",
+				"title": "Müştəri razılaşdı"
+			},
+			"actions": {
+				"accept": "Razılığı qeyd et",
+				"cancel": "Təklifi ləğv et",
+				"convert": "Sifariş yarat",
+				"copy": "Yeni təklifə kopyala",
+				"delete": "Qaralamanı sil",
+				"edit": "Təfərrüatları redaktə et",
+				"email": "Yenidən e-poçtla göndər",
+				"links": "Müştəri keçidləri",
+				"lose": "Uduzulmuş kimi qeyd et",
+				"pdf": "PDF-i endir",
+				"revise": "Yeni reviziya",
+				"send": "Göndər"
+			},
+			"audit": {
+				"answered": "Təklifə cavab verildi",
+				"category": "Satış təklifləri",
+				"sent": "Təklif göndərildi"
+			},
+			"back": "Təkliflərə qayıt",
+			"banner": {
+				"accepted": "Qəbul edilib: {{date}}",
+				"acceptedBy": "Qəbul edən: {{name}}, {{date}}",
+				"cancelled": "Bu təklif ləğv edilib",
+				"cancelledHint": "Yenidən başlamaq üçün onu kopyalayın.",
+				"customerPo": "Müştərinin sifariş nömrəsi: {{number}}",
+				"declinedBy": "Rədd edən: {{name}}, {{date}}",
+				"expired": "Bu təklifin müddəti bitib: {{date}}",
+				"expiredHint": "Yenidən təklif etmək üçün yeni reviziya yaradın.",
+				"lost": "Uduzulub: {{date}}",
+				"online": "Təklifin səhifəsində cavab verilib",
+				"openBefore": "Əvvəlki reviziyanı aç",
+				"openLatest": "{{quote}} aç",
+				"order": "{{number}} sifarişini aç",
+				"ordered": "Ondan sifariş yaradılıb.",
+				"partly": "Müştəri onun bir hissəsini götürüb. Qəbul edilməmiş kimi işarələnən sətirlər sifarişə daxil edilmir.",
+				"recordedBy": "Qeyd edən: {{name}}",
+				"replaced": "Bunu daha yeni reviziya əvəz edib",
+				"revision": "Müştəridə hələ əvvəlki reviziya var. Onu əvəz etmək üçün bu qaralamanı göndərin.",
+				"revisionTitle": "Təklifi dəyişirsiniz"
+			},
+			"cancel": {
+				"description": "Onun keçidləri işləməyi dayandırır və heç kim onu artıq qəbul edə bilməz. Bunu geri qaytarmaq olmaz.",
+				"title": "{{quote}} ləğv edilsin?"
+			},
+			"compare": {
+				"added": "Əlavə edilib",
+				"becomes": "olur",
+				"between": "{{before}} → {{after}}",
+				"changed": "Dəyişdirilib",
+				"description": "İki reviziya yan-yana.",
+				"empty": "Boş",
+				"no": "Xeyr",
+				"notOffered": "Təklif edilməyib",
+				"removed": "Silinib",
+				"same": "Müştərinin gördüklərində heç nə fərqlənmir.",
+				"sameLines_one": "Digər {{count}} sətir eynidir.",
+				"sameLines_other": "Digər {{count}} sətir eynidir.",
+				"title": "Nə dəyişib",
+				"yes": "Bəli"
+			},
+			"copy": {
+				"description": "Eyni müştəri üçün öz nömrəsi olan yeni qaralama alırsınız. Siyahı qiymətləri yenidən götürülür.",
+				"title": "{{quote}} kopyalansın?"
+			},
+			"create": {
+				"description": "Müştərinin əlaqə şəxsi, ünvanları, valyutası və vergisi avtomatik gəlir. Sonra sətirləri əlavə edirsiniz.",
+				"expiresHint": "İş sahənizin adi müddətindən istifadə etmək üçün boş saxlayın.",
+				"submit": "Təklif yarat",
+				"title": "Yeni təklif"
+			},
+			"createdBy": "Yaradan: {{name}}, {{date}}",
+			"delete": {
+				"description": "Bu qaralama sətirləri ilə birlikdə silinir. Bunu geri qaytarmaq olmaz.",
+				"revisionDescription": "Bu qaralama silinir və əvvəlki reviziya yenidən qüvvədə olur. Onun keçidləri söndürülmüş qalır: onu yenidən paylaşın."
+			},
+			"details": "Təfərrüatlar",
+			"done": "Hazırdır",
+			"email": {
+				"body": "{{number}} nömrəli təklifimiz əlavə olunub. Sualınız varsa, bu e-poçta cavab verin.",
+				"footer": "Göndərən: {{company}}",
+				"greeting": "Salam, {{name}},",
+				"greetingNoName": "Salam,",
+				"linkNote": "Bu keçid şəxsidir. Ona sahib olan hər kəs təklifi aça bilər.",
+				"open": "Təklifi aç",
+				"subject": "Təklif {{number}}, göndərən: {{company}}"
+			},
+			"ended": "Müddəti bitib: {{date}}",
+			"fields": {
+				"billTo": "Faktura ünvanı",
+				"contact": "Əlaqə şəxsi",
+				"currency": "Valyuta",
+				"customer": "Müştəri",
+				"customerNotes": "Müştəri üçün qeyd",
+				"customerPo": "Müştərinin sifariş nömrəsi",
+				"expiresOn": "Etibarlılıq tarixi",
+				"internalNotes": "Daxili qeydlər",
+				"opportunity": "Sövdələşmə",
+				"order": "Sifariş",
+				"owner": "Məsul şəxs",
+				"reference": "Müştərinin istinadı",
+				"request": "Müraciət",
+				"sent": "Göndərilib",
+				"shipTo": "Çatdırılma ünvanı",
+				"status": "Status",
+				"taxPercent": "Vergi",
+				"terms": "Şərtlər"
+			},
+			"form": {
+				"currencyHint": "Başqa valyuta siyahı qiymətlərini yenidən götürür.",
+				"customerNotesHint": "Təklifdə çap olunur.",
+				"expiresHint_one": "Boş qalarsa: göndərildikdən {{count}} gün sonra.",
+				"expiresHint_other": "Boş qalarsa: göndərildikdən {{count}} gün sonra.",
+				"internalNotesHint": "Heç vaxt çap olunmur və paylaşılmır.",
+				"noOwner": "Heç kim",
+				"save": "Saxla",
+				"sentNote": "Bu təklif müştəridədir, ona görə yalnız bunlar dəyişə bilər. Qalan hər şey üçün yeni reviziya yaradın.",
+				"tax": "Vergi faizlə",
+				"taxHint": "Cəmdən hesablanır.",
+				"termsHint": "Təklifin sonunda çap olunur.",
+				"title": "Redaktə: {{quote}}"
+			},
+			"from": "başlanğıc",
+			"history": {
+				"accepted": "müştərinin razılığını qeyd etdi",
+				"acceptedBy": "{{name}} təklifi qəbul etdi",
+				"cancelled": "təklifi ləğv etdi",
+				"changed": "Dəyişdirilib",
+				"converted": "sifariş yaratdı: {{order}}",
+				"declinedBy": "{{name}} təklifi rədd etdi",
+				"emailed": "təklifi yenidən e-poçtla göndərdi: {{to}}",
+				"expired": "Təklifin müddəti cavabsız bitdi",
+				"lineAdded": "sətir əlavə etdi: {{line}}",
+				"lineRemoved": "sətri sildi: {{line}}",
+				"linesAdded_one": "{{count}} sətir əlavə etdi",
+				"linesAdded_other": "{{count}} sətir əlavə etdi",
+				"lineUpdated": "sətri dəyişdi: {{line}}",
+				"linkCreated": "müştəri keçidi yaratdı",
+				"linkRevoked": "müştəri keçidini söndürdü",
+				"lost": "təklifi uduzulmuş kimi qeyd etdi",
+				"replaced": "onu bununla əvəz etdi: {{quote}}",
+				"repriced_one": "{{count}} qiyməti yenilədi",
+				"repriced_other": "{{count}} qiyməti yenilədi",
+				"restored": "daha yeni qaralamanı sildi, ona görə bu reviziya yenidən qüvvədədir",
+				"revised": "bu reviziyanı buradan başlatdı: {{quote}}",
+				"sendFailed": "E-poçt göndərilmədi",
+				"sent": "təklifi göndərdi",
+				"sentTo": "təklifi göndərdi: {{to}}"
+			},
+			"lineForm": {
+				"add": "Sətir əlavə et",
+				"addQuantity": "Miqdar əlavə et",
+				"charge": "Birdəfəlik ödəniş",
+				"chargeExample": "Məsələn, alət hazırlığı və ya daşıma",
+				"chargeHint": "Müştəri nə seçməsindən asılı olmayaraq həmişə hesablanır.",
+				"description": "Təsvir",
+				"discount": "Endirim %",
+				"editTitle": "Sətri redaktə edin",
+				"internalNote": "Daxili qeyd",
+				"internalNoteHint": "Heç vaxt çap olunmur və paylaşılmır.",
+				"item": "Məhsul",
+				"kind": "Bu nədir?",
+				"leadTime": "Günlər",
+				"newTitle": "Sətir əlavə edin",
+				"noQuote": "Bu sətri təklif etmirik",
+				"note": "Müştəri üçün qeyd",
+				"noteHint": "Sətrin altında çap olunur.",
+				"noUnit": "Vahid yoxdur",
+				"other": "Digər mallar və ya iş",
+				"partNumber": "Müştərinin hissə nömrəsi",
+				"priceHint": "Müştərinin qiymət siyahısından istifadə etmək üçün qiyməti boş saxlayın.",
+				"quantities": "Miqdarlar və qiymətlər",
+				"reason": "Niyə yox?",
+				"reasonHint": "Müştəri bunu görmür.",
+				"removeQuantity": "{{quantity}} miqdarını sil",
+				"save": "Sətri saxla",
+				"twice": "Hər miqdar yalnız bir dəfə ola bilər.",
+				"unit": "Vahid",
+				"unitCost": "Birinin bizə maya dəyəri",
+				"unitCostHint": "Yalnız marja üçün. Müştəriyə heç vaxt göstərilmir.",
+				"unitCostItemHint": "Boş qalarsa: məhsulun öz maya dəyəri. Müştəriyə heç vaxt göstərilmir."
+			},
+			"lines": {
+				"actionsFor": "{{name}} üçün əməliyyatlar",
+				"add": "Sətir əlavə et",
+				"amount": "Məbləğ",
+				"charge": "Birdəfəlik ödəniş",
+				"days_one": "{{count}} gün",
+				"days_other": "{{count}} gün",
+				"discount": "−{{percent}}%",
+				"down": "Aşağı köçür",
+				"edit": "Sətri redaktə et",
+				"empty": "Hələ sətir yoxdur.",
+				"emptyEditable": "Hələ sətir yoxdur. Təklif etmək istədiyinizi əlavə edin.",
+				"internalNote": "Daxili: {{note}}",
+				"item": "Məhsul",
+				"leadTime": "Hazırlanma müddəti",
+				"margin": "Marja {{percent}}%",
+				"noQuote": "Təklif edilməyib",
+				"notTaken": "Qəbul edilməyib",
+				"part": "Müştərinin hissə nömrəsi: {{number}}",
+				"quantity": "Miqdar",
+				"remove": "Sil",
+				"removeTitle": "Bu sətir silinsin?",
+				"reprice": "Qiymətləri yenilə",
+				"repriceHint": "Qiymət siyahılarını yenidən yoxlayır. Özünüz yazdığınız qiymətlər qalır.",
+				"taken": "Qəbul edilib",
+				"title": "Sətirlər",
+				"unitPrice": "Vahidin qiyməti",
+				"unpriced": "Hələ qiymət yoxdur",
+				"up": "Yuxarı köçür"
+			},
+			"links": {
+				"description": "Keçidi olan hər kəs daxil olmadan bu təklifi oxuya, qəbul və ya rədd edə bilər. Xərclərinizin və daxili qeydlərinizin heç birini görmür.",
+				"descriptionNoAnswers": "Keçidi olan hər kəs daxil olmadan bu təklifi oxuya bilər. Xərclərinizin və daxili qeydlərinizin heç birini görmür.",
+				"title": "Müştəri keçidləri"
+			},
+			"list": {
+				"anyCustomer": "İstənilən müştəri",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"emptyDescription": "Təklif başladın, bir və ya bir neçə miqdarla sətirlər əlavə edin, sonra onu müştəriyə göndərin.",
+				"emptyTitle": "Hələ təklif yoxdur",
+				"lines_one": "{{count}} sətir",
+				"lines_other": "{{count}} sətir",
+				"noMatchDescription": "Axtarışı və ya filtrləri dəyişin.",
+				"noMatchTitle": "Uyğun təklif yoxdur",
+				"open": "Açıq",
+				"order": "Sifariş {{number}}",
+				"search": "Təklifləri axtar",
+				"sort": "Sıralama",
+				"sortCustomer": "Müştərinin adı",
+				"sortExpires": "Əvvəlcə müddəti bitənlər",
+				"sortNewest": "Əvvəlcə yenilər",
+				"sortNumber": "Təklif nömrəsi",
+				"won": "Qazanılıb",
+				"export": "CSV ixrac et"
+			},
+			"lose": {
+				"description": "Onun keçidləri artıq cavab qəbul etmir. Yenə də yeni reviziya yarada bilərsiniz.",
+				"noReasons": "Səbəbləri Satış modulunda, Parametrlər bölməsində əlavə edin.",
+				"note": "Qeyd",
+				"reason": "Niyə uduzuldu?",
+				"submit": "Uduzulmuş kimi qeyd et",
+				"title": "Bu təklifi uduzulmuş kimi qeyd edin"
+			},
+			"new": "Yeni təklif",
+			"noReason": "Səbəb yoxdur",
+			"notFoundDescription": "Silinib və ya onu aça bilməzsiniz.",
+			"notFoundTitle": "Bu təklif burada deyil",
+			"notice": {
+				"accepted": "{{name}} təklifi qəbul etdi: {{quote}}.",
+				"answeredTitle": "Təklifə cavab verildi",
+				"answeredVerb": "təklifə cavab verdi",
+				"declined": "{{name}} təklifi rədd etdi: {{quote}}.",
+				"expiredContent": "{{quote}} təklifinin müddəti cavabsız bitdi.",
+				"expiredTitle": "Təklifin müddəti bitdi",
+				"expiredVerb": "Təklifin müddəti bitdi",
+				"open": "Təklifi aç",
+				"partlyAccepted": "{{name}} təklifin bir hissəsini qəbul etdi: {{quote}}."
+			},
+			"numberRevision": "{{number}} R{{revision}}",
+			"pdf": {
+				"chooseQuantity": "Bəzi sətirlərdə bir neçə miqdar var. Hər sətir üçün birini seçin.",
+				"contact": "Əlaqə şəxsiniz",
+				"date": "Tarix",
+				"draftNote": "Qaralama. Bu hələ təklif deyil.",
+				"from": "Satıcı",
+				"leadTime_one": "{{count}} gün",
+				"leadTime_other": "{{count}} gün",
+				"taxId": "Bizim VÖEN",
+				"taxOnTop": "Qiymətlər vergisizdir. Üzərinə {{percent}}% vergi əlavə olunur.",
+				"title": "Kommersiya təklifi"
+			},
+			"percent": "{{percent}}%",
+			"problems": {
+				"emailOff": "Bu server e-poçt göndərə bilmir.",
+				"free": "{{line}}: qiyməti 0-dır.",
+				"itemInactive": "{{line}} istifadə olunmur. Onu silin və ya məhsulu yenidən aktivləşdirin.",
+				"noLines": "Əvvəlcə qiyməti olan sətir əlavə edin.",
+				"pastDate": "Təklifin son günü keçib. Daha gec bir gün seçin.",
+				"unpriced": "{{line}}: hələ qiymət yoxdur."
+			},
+			"revise": {
+				"description": "Dəyişib göndərmək üçün eyni nömrəli qaralama alırsınız. Bu təklif əvəz edilmiş olur və onun keçidləri indi dayanır.",
+				"title": "{{quote}} üçün yeni reviziya yaradılsın?"
+			},
+			"revisions": {
+				"compare": "Müqayisə et",
+				"compareWith": "Müqayisə et: {{quote}}",
+				"created": "Yaradılıb: {{date}}",
+				"here": "Bu",
+				"sent": "Göndərilib: {{date}}"
+			},
+			"rules": {
+				"accepted": "təklif qəbul ediləndə",
+				"expired": "təklifin müddəti cavabsız bitəndə",
+				"lost": "təklif uduzulanda və ya rədd ediləndə",
+				"sent": "təklif göndəriləndə"
+			},
+			"send": {
+				"againDescription": "Eyni təklif PDF ilə yenidən göndərilir. Cavablar sizə gəlir.",
+				"againTitle": "{{quote}} təklifini yenidən e-poçtla göndərin",
+				"descriptionDays_one": "Təklif bundan sonra dəyişmir və {{count}} gün qüvvədə qalır.",
+				"descriptionDays_other": "Təklif bundan sonra dəyişmir və {{count}} gün qüvvədə qalır.",
+				"descriptionUntil": "Təklif bundan sonra dəyişmir və {{date}} tarixinədək qüvvədə qalır.",
+				"includeLink": "Müştərinin təklifi oxuyub cavab verdiyi şəxsi keçidi əlavə et",
+				"includeLinkNoAnswers": "Müştərinin təklifi oxuduğu şəxsi keçidi əlavə et",
+				"language": "Dil",
+				"linkDescription": "Bu keçidi müştəriyə ötürün. Ona sahib olan hər kəs təklifi aça bilər.",
+				"linkHint": "Kopyalamaq üçün keçid alırsınız. Müştəri təklifi orada oxuyur, daxil olmadan qəbul və ya rədd edir.",
+				"linkHintNoAnswers": "Kopyalamaq üçün keçid alırsınız. Müştəri təklifi orada daxil olmadan oxuyur.",
+				"linkLabel": "Müştəri üçün keçid",
+				"linkOnce": "İndi kopyalayın: keçid yalnız bir dəfə göstərilir. {{date}} tarixinədək işləyir.",
+				"linkTitle": "Təklif göndərildi",
+				"markHint": "Təklif göndərilmiş kimi qeyd olunur. PDF-i endirin və istədiyiniz kimi göndərin.",
+				"message": "Mesaj",
+				"offDescription": "Keçidi özünüz ötürün və ya administratordan e-poçtu qurmağı xahiş edin.",
+				"offTitle": "Bu server e-poçt göndərə bilmir",
+				"pdfHint": "Təklif PDF kimi əlavə olunur.",
+				"subject": "Mövzu",
+				"submit": "Göndər",
+				"submitLink": "Göndər və keçidi al",
+				"submitMark": "Göndərilmiş kimi qeyd et",
+				"title": "Göndərin: {{quote}}",
+				"to": "Kimə",
+				"toHint": "Bir neçə ünvan: aralarına vergül qoyun.",
+				"way": "Necə göndərilir?",
+				"wayEmail": "E-poçtla, PDF ilə",
+				"wayLink": "Özüm ötürdüyüm şəxsi keçid kimi",
+				"wayMark": "Özüm göndərirəm"
+			},
+			"someone": "Kimsə",
+			"toast": {
+				"accepted": "Cavab saxlanıldı",
+				"cancelled": "Təklif ləğv edildi",
+				"converted": "{{number}} sifarişi yaradıldı",
+				"created": "{{number}} təklifi yaradıldı",
+				"deleted": "{{quote}} silindi",
+				"emailed": "Təklif göndərildi: {{to}}",
+				"failed": "Bu alınmadı. Yenidən cəhd edin.",
+				"lineAdded": "Sətir əlavə edildi",
+				"lineRemoved": "Sətir silindi",
+				"lineSaved": "Sətir saxlanıldı",
+				"lost": "Təklif uduzulmuş kimi qeyd edildi",
+				"movedOn": "Bu arada kimsə bu təklifi dəyişdi. Onu indiki vəziyyətində görürsünüz.",
+				"notEmailed": "Təklif göndərilmiş kimi qeyd olundu, lakin e-poçt getmədi. Onu yenidən göndərin.",
+				"pdf": "PDF hazırlanır…",
+				"pricesSame": "Bütün qiymətlər aktualdır",
+				"repriced_one": "{{count}} qiymət yeniləndi",
+				"repriced_other": "{{count}} qiymət yeniləndi",
+				"revised": "Yeni reviziya yaradıldı",
+				"saved": "Təklif saxlanıldı",
+				"sent": "{{number}} təklifi göndərilmiş kimi qeyd olundu",
+				"exportCut": "Fayl yalnız ilk hissəni saxlayır. Qalanını almaq üçün filtrləri daraldın.",
+				"exportFailed": "İxrac alınmadı. Yenidən cəhd edin."
+			},
+			"totals": {
+				"cost": "Maya dəyəri",
+				"from": "Cəmi, ən azı",
+				"fromHint": "Bəzi sətirlərdə bir neçə miqdar var. Burada hər birinin ən kiçiyi hesablanır.",
+				"internal": "Bunu yalnız xərcləri görə bilən insanlar görür.",
+				"margin": "Marja",
+				"subtotal": "Aralıq cəm",
+				"tax": "Vergi ({{percent}}%)",
+				"total": "Cəmi"
+			},
+			"validDays_one": "Göndərildikdən {{count}} gün sonra",
+			"validDays_other": "Göndərildikdən {{count}} gün sonra",
+			"validUntil": "Etibarlıdır: {{date}} tarixinədək",
+			"views": {
+				"files": "Fayllar",
+				"history": "Tarixçə",
+				"quote": "Təklif",
+				"revisions": "Reviziyalar"
+			},
+			"webhookFamily": {
+				"description": "Təklif göndərildi, cavablandırıldı və ya müddəti bitdi. Qiymət heç vaxt göndərilmir.",
+				"label": "Satış təklifləri"
+			}
+		},
+		"rules": {
+			"activeOf": "{{name}} aktivdir",
+			"add": "Qayda əlavə et",
+			"block": "Dayandırır",
+			"conditions": {
+				"maxDiscount": "Ən böyük endirim",
+				"maxQuantity": "Ən böyük miqdar",
+				"minQuantity": "Ən kiçik miqdar",
+				"minUnitPrice": "Ən aşağı vahid qiyməti",
+				"notSold": "Satılmır",
+				"quantityMultiple": "Bu addımla satılır"
+			},
+			"empty": "Hələ qayda yoxdur. Qayda hər təklif və sifariş sətrini yoxlayır, məsələn, ən kiçik miqdarı.",
+			"everyItem": "Bütün məhsullar",
+			"everyone": "bütün müştərilər",
+			"form": {
+				"blockHint": "Sətrin saxlanılmasına qoyma",
+				"category": "Kateqoriya",
+				"condition": "Yoxlama",
+				"customers": "Müştərilər",
+				"editTitle": "Qaydanı redaktə et",
+				"hint": "Əhatə etdiyi hər təklif və sifariş sətrində yoxlanılır.",
+				"items": "Məhsullar",
+				"message": "Mesaj",
+				"messageHint": "Standart cümlənin əvəzinə göstərilir. Standart cümlə üçün boş saxlayın.",
+				"name": "Ad",
+				"nameExample": "Kabel 10 m-lik satılır",
+				"oneCustomer": "Bir müştəri",
+				"oneItem": "Bir məhsul",
+				"percent": "Faiz",
+				"price": "Qiymət",
+				"priceHint": "Endirimdən sonra, sənədin valyutasında.",
+				"quantity": "Miqdar",
+				"severity": "Pozulduqda",
+				"type": "Müştəri növü",
+				"warnHint": "Xəbərdar et və davam etməyə icazə ver",
+				"where": "Müştərilər qaydaları və onların mesajlarını heç vaxt görmür."
+			},
+			"inCategory": "kateqoriyadakı məhsullar: {{category}}",
+			"ofType": "müştəri növü: {{type}}",
+			"problems": {
+				"maxDiscount": "{{item}}: endirim {{limit}}%-dən çoxdur.",
+				"maxQuantity": "{{item}}: ən böyük miqdar {{limit}}.",
+				"minQuantity": "{{item}}: ən kiçik miqdar {{limit}}.",
+				"minUnitPrice": "{{item}}: qiymət icazə verilən ən aşağı qiymətdən azdır.",
+				"notSold": "{{item}} bu müştəriyə satıla bilməz.",
+				"quantityMultiple": "{{item}}: {{limit}} addımı ilə satılır.",
+				"thisLine": "Bu sətir"
+			},
+			"removeHint": "Artıq saxlanılmış sətirlər olduğu kimi qalır.",
+			"summary": "{{limit}} · {{what}} · {{who}}",
+			"warn": "Xəbərdar edir",
+			"everyoneOption": "Bütün müştərilər"
+		},
+		"settings": {
+			"audit": {
+				"category": "Satış",
+				"changed": "Satış parametrləri dəyişdi"
+			},
+			"customerFields": {
+				"description": "Hər müştəridə öz sahələriniz.",
+				"title": "Müştəri sahələri"
+			},
+			"days": "gün",
+			"daysRange": "{{min}}-dən 365-ə qədər tam gün daxil edin.",
+			"hiddenProject": "Aça bilmədiyiniz layihə",
+			"invoices": {
+				"description": "Fakturaların nə vaxt ödənilməli olduğu və sifariş ediləndən nə qədər çox fakturalana biləcəyi.",
+				"paymentDays": "Ödəniş üçün günlər",
+				"paymentDaysHint": "Müştərinin özününkü yoxdursa.",
+				"silent": "Heç nə demə",
+				"terms": "Faktura şərtləri",
+				"tolerance": "Sifariş ediləndən çox fakturalama",
+				"toleranceHint": "0 – heç vaxt sifariş ediləndən çox deyil.",
+				"toleranceRange": "0-dan 100-ə qədər faiz daxil edin.",
+				"warn": "Xəbərdar et",
+				"within": "Hədd daxilində",
+				"withinHint": "Faktura sifarişdən çox, lakin hədd daxilində olduqda nə baş verir."
+			},
+			"noProject": "Layihə yoxdur",
+			"orders": {
+				"approvalProject": "Təsdiqlər üçün layihə",
+				"approvalProjectHint": "Sifarişlərin təsdiq tapşırıqları buraya düşür.",
+				"customerPo": "Müştərinin sifariş nömrəsi",
+				"customerPoHint": "Müştərinin öz sifariş nömrəsi olmadan sifariş təsdiqlənə bilməz.",
+				"description": "Sifariş təsdiqlənməzdən əvvəl nə tələb olunur və onun işi hara gedir.",
+				"linkDays": "Müştəri keçidlərinin etibarlılıq müddəti",
+				"linkDaysHint": "Müştərilərə göndərdiyiniz keçidlərin nə qədər işlədiyi: sifariş statusu, təkliflər və portal keçidləri üçün standart müddət.",
+				"promisedDate": "Vəd edilən tarix",
+				"promisedDateHint": "Hər sətirdə vəd edilən tarix olmadan sifariş təsdiqlənə bilməz.",
+				"terms": "Sifariş şərtləri",
+				"workProject": "Sifariş işləri üçün layihə",
+				"workProjectHint": "Sifariş sətirlərindən yaradılan tapşırıqlar buraya düşür."
+			},
+			"pipeline": {
+				"description": "Bu layihədəki hər tapşırıq sövdələşmədir. Onun sütunları mərhələlərdir.",
+				"project": "Satış axını layihəsi",
+				"projectHint": "Tapşırığı tamamlanmış sütuna köçürmək sövdələşməni qazandırır, ləğv etmək isə uduzdurur."
+			},
+			"quotes": {
+				"description": "Təkliflərin nə qədər etibarlı qaldığı və müştərilərin onlarla nə edə biləcəyi.",
+				"online": "Onlayn cavab",
+				"onlineHint": "Müştərilər təklifi onun səhifəsində qəbul və ya rədd edə bilər.",
+				"terms": "Təklif şərtləri",
+				"validDays": "Etibarlılıq müddəti",
+				"validDaysHint": "Təklifin göndərildiyi gündən hesablanır."
+			},
+			"reasons": {
+				"add": "Səbəb əlavə et",
+				"inUse": "Bu səbəb istifadədədir. Əvəzində onu söndürün.",
+				"lost": "Sövdələşmənin uduzulma səbəbləri",
+				"lostExample": "Qiymət çox yüksəkdir",
+				"lostHint": "Sövdələşmə və ya təklif uduzulanda təklif olunur.",
+				"nameOf": "Ad: {{name}}",
+				"newName": "Yeni səbəb",
+				"noQuote": "Sətrin təklif edilməmə səbəbləri",
+				"noQuoteExample": "Hazırlaya bilmirik",
+				"noQuoteHint": "Təklif sətrinə qiymət verilmədikdə təklif olunur.",
+				"offered": "Təklif et: {{name}}",
+				"removeHint": "Yalnız heç kimin istifadə etmədiyi səbəb silinə bilər."
+			},
+			"rules": {
+				"description": "Hər təklif və sifariş sətri üçün yoxlamalar: nə, nə qədər və hansı qiymətə satıla bilər.",
+				"label": "Qaydalar",
+				"title": "Satış qaydaları"
+			},
+			"saved": "Saxlanıldı",
+			"saveError": "Saxlanılmadı. Yenidən cəhd edin.",
+			"termsHint": "Bu növdən olan hər sənədin sonunda çap olunur."
+		},
+		"tabs": {
+			"customers": "Müştərilər",
+			"dashboard": "İdarə paneli",
+			"invoices": "Fakturalar",
+			"orders": "Sifarişlər",
+			"pipeline": "Satış axını",
+			"prices": "Qiymətlər",
+			"quotes": "Təkliflər",
+			"settings": "Parametrlər"
+		},
+		"title": "Satış"
+	},
+	"scheduling": {
+		"board": {
+			"actions": "{{number}} üçün əməliyyatlar",
+			"clearDue": "Son tarixi götür",
+			"cleared": "{{number}} sifarişinin indi son tarixi yoxdur.",
+			"closed": "Bağlıdır",
+			"date": "Son tarix",
+			"deadline": "Son tarixin ciddiliyi",
+			"dialogDescription": "Plan bu tarixə doğru qurulur.",
+			"dialogNoDeadline": "Bu sifarişin məcburi son tarixi yoxdur, ona görə plan onun son tarixini nəzərə almır. Tarixin nə qədər sərt olduğunu bildirin.",
+			"dialogTitle": "Son tarix: {{number}}",
+			"drag": "{{number}} sifarişini başqa günə köçür",
+			"earlier": "{{date}} tarixindən əvvəl",
+			"empty": {
+				"description": "Açıq iş sifarişləri son tarix günündə burada görünür. Dəyişmək üçün birini başqa günə sürükləyin.",
+				"title": "Açıq iş sifarişi yoxdur"
+			},
+			"emptyColumn": "Heç nə gözlənilmir",
+			"label": "Son tarixə görə sifarişlər",
+			"later": "{{date}} tarixindən sonra",
+			"moved": "{{number}} sifarişinin son tarixi indi {{date}}.",
+			"noDate": "Son tarix yoxdur",
+			"noMatch": {
+				"description": "Filtrlərə uyğun açıq iş sifarişi yoxdur.",
+				"title": "Heç nə uyğun gəlmir"
+			},
+			"onTimeline": "Zaman xəttində göstər",
+			"said": {
+				"cancelled": "{{number}} əvvəlki yerinə qayıtdı.",
+				"dropped": "{{number}} yerləşdirildi: {{column}}.",
+				"help": "Sifarişi götürmək üçün boşluq düyməsini, gün seçmək üçün ox düymələrini, yerləşdirmək üçün yenidən boşluq düyməsini basın. Escape onu geri qaytarır.",
+				"nowhere": "{{number}} heç bir günün üzərində deyil.",
+				"over": "{{number}} bu günün üzərindədir: {{column}}.",
+				"picked": "Götürüldü: {{number}}."
+			},
+			"save": "Saxla",
+			"search": "Sifarişləri axtar",
+			"setDue": "Son tarixi dəyiş",
+			"today": "Bu gün"
+		},
+		"capacity": {
+			"booked": "Bron edilmiş saatlar",
+			"cell": "{{workCenter}}, {{week}} həftəsi: {{open}} açıq saatdan {{booked}} saat bron edilib",
+			"cellStaffed": "{{hours}} saat insan planlaşdırılıb",
+			"chart": "Qrafik",
+			"closed": "Bağlıdır",
+			"free": "Boş",
+			"hours": "{{hours}} saat",
+			"noMatch": {
+				"description": "Bu adda iş mərkəzi yoxdur.",
+				"title": "Heç nə uyğun gəlmir"
+			},
+			"open": "Açıq saatlar",
+			"openTimeline": "Bu həftəni zaman xəttində göstər",
+			"over": "Gücdən artıq",
+			"percent": "{{value}}%",
+			"search": "İş mərkəzlərini axtar",
+			"share": "Bron edilib",
+			"staffed": "Planlaşdırılmış insanlar",
+			"staffingRequired": "İş yalnız Kadr təminatı tabında insanların təyin olunduğu yerdə planlaşdırılır.",
+			"table": "Cədvəl",
+			"title": "Həftələr üzrə bron edilmiş və açıq saatlar",
+			"view": "Görünüş",
+			"week": "Həftə",
+			"workCenter": "İş mərkəzi"
+		},
+		"floor": {
+			"all": "Bütün iş mərkəzlərini göstər",
+			"mine": "Yalnız bunu göstər",
+			"more_one": "Bunlardan sonra daha biri",
+			"more_other": "Bunlardan sonra daha {{count}}",
+			"next": "Növbəti",
+			"noPlan": "Hələ plan yoxdur. İş növbədəki sırası ilə göstərilir.",
+			"nothing": "Burada heç nə planlaşdırılmayıb.",
+			"now": "İndi",
+			"planned": "Plan qurulub: {{ago}}",
+			"tomorrow": "Sabah",
+			"unplanned": "Hələ vaxt yoxdur",
+			"view": "Cədvəl",
+			"yours": "Bu gün burada işləyirsiniz"
+		},
+		"noAccess": {
+			"description": "Rolunuz cədvəli görə bilmir. Giriş üçün iş sahəsi administratoruna müraciət edin.",
+			"title": "Planlaşdırma moduluna giriş yoxdur"
+		},
+		"parts": {
+			"anySite": "İstənilən obyekt",
+			"clear": "Filtrləri təmizlə",
+			"finish": "Bitmə: {{date}}",
+			"finishLate": "Bitmə: {{date}}, gecikir",
+			"late": "Gecikir",
+			"next": "Sonra",
+			"previous": "Əvvəl",
+			"site": "Obyekt",
+			"today": "Bu gün"
+		},
+		"reasons": {
+			"deadline": {
+				"asap": "Mümkün qədər tez",
+				"hard": "Mütləq gözlənilməlidir",
+				"none": "Məcburi tarix yoxdur",
+				"soft": "Dəyişə bilər"
+			},
+			"delay": {
+				"behind": "{{workCenter}}: əvvəlcə başqa iş görülür.",
+				"behindCount_one": "{{workCenter}}: əvvəlcə bir əməliyyat görülür.",
+				"behindCount_other": "{{workCenter}}: əvvəlcə {{count}} əməliyyat görülür.",
+				"behindOrder": "{{workCenter}} {{until}} vaxtınadək {{order}} üzərində işləyir.",
+				"beyondHorizon": "Cədvəlin irəliyə baxdığı müddətə sığmır.",
+				"closed": "{{workCenter}}: açıq saat yoxdur.",
+				"closedUntil": "{{workCenter}} {{until}} vaxtınadək bağlıdır.",
+				"earlierWork": "Əvvəlcə əvvəlki əməliyyat bitməlidir.",
+				"maintenance": "{{workCenter}} dayanıb, bitmə tarixi hələ yoxdur.",
+				"maintenanceUntil": "{{workCenter}} {{until}} vaxtınadək texniki xidmətdədir.",
+				"material": "Material çatışmır, gəlmə tarixi yoxdur.",
+				"materialUntil": "Material gəlir: {{until}}.",
+				"noOperator": "{{workCenter}}: bunu edə bilən heç kim planlaşdırılmayıb.",
+				"noOperatorUntil": "{{workCenter}}: {{until}} vaxtınadək bunu edə bilən heç kim yoxdur.",
+				"noWorkCenter": "Hələ iş mərkəzi yoxdur.",
+				"operation": "Əvvəlcə bu bitməlidir: {{operation}}.",
+				"operationUntil": "Əvvəlcə bu bitməlidir: {{operation}}, {{until}}.",
+				"otherOrder": "Əvvəlcə {{order}} sifarişinin əməliyyatı bitməlidir: {{operation}}.",
+				"otherOrderUntil": "Əvvəlcə {{order}} sifarişinin əməliyyatı bitməlidir: {{operation}}, {{until}}.",
+				"pinned": "Bu başlama vaxtını kimsə təyin edib.",
+				"startDate": "Sifarişin başlama tarixi daha gecdir.",
+				"startDateUntil": "Sifariş başlayır: {{until}}.",
+				"tooLittleTime": "Bu iş üçün kifayət qədər uzun açıq vaxt yoxdur."
+			},
+			"hours": {
+				"always_on": "Fasiləsiz açıqdır",
+				"own_shifts": "İş mərkəzinin öz növbələri",
+				"site_calendar": "Obyektinin təqvimi",
+				"site_shifts": "Obyektinin növbələri",
+				"workspace": "İş sahəsinin iş saatları"
+			},
+			"staffing": {
+				"away": "Həmin gün yoxdur",
+				"closed_day": "İş mərkəzi həmin gün bağlıdır",
+				"no_skill": "Bu iş üçün lazım olan bacarıq yoxdur",
+				"other_shift": "Başqa növbədə işləyir",
+				"too_many_hours": "İş günündən çox saat"
+			},
+			"stale": {
+				"calendar": "İş saatları və ya bayram günləri dəyişdi.",
+				"machine": "İş mərkəzi dayandı və ya yenidən işə düşdü.",
+				"maintenance": "Texniki xidmət dəyişdi.",
+				"material": "Material dəyişdi.",
+				"order": "Sifariş dəyişdi.",
+				"people": "İşdə olanlar dəyişdi.",
+				"progress": "İş barədə hesabat verildi.",
+				"settings": "Cədvəlin parametrləri dəyişdi."
+			},
+			"theWorkCenter": "iş mərkəzi"
+		},
+		"settings": {
+			"audit": {
+				"calendarChanged": "İş saatlarını və ya bayram günlərini dəyişdi",
+				"published": "Planın iş sırasını sexə ötürdü",
+				"settingsChanged": "Planlaşdırma parametrlərini dəyişdi"
+			},
+			"centers": {
+				"description": "Növbələrdən, obyektlərdən və iş sahəsindən sonra nə tətbiq olunur. Növbələri İnsanlar modulunda, \"fasiləsiz\" rejimi isə iş mərkəzində dəyişin.",
+				"none": "Hələ iş mərkəzi yoxdur.",
+				"title": "İş mərkəzlərinin saatları",
+				"week": "Həftədə {{hours}} saat"
+			},
+			"failed": "Saxlanılmadı. Yenidən cəhd edin.",
+			"holidays": {
+				"add": "Bayram günü əlavə et",
+				"day": "Tarix",
+				"description": "Bu günlərdə heç nə planlaşdırılmır. Hamı üçün olan bayram günləri təkrarlanan tapşırıqlara da aiddir.",
+				"everywhere": "Hər yerdə",
+				"hidePast": "Keçmiş bayram günlərini gizlət",
+				"name": "Ad",
+				"nameHint": "Adsız olduqda \"Bayram günü\" kimi göstərilir.",
+				"none": "Hələ bayram günü yoxdur",
+				"remove": "Sil: {{name}}",
+				"rename": "Adını dəyiş: {{name}}",
+				"renameTitle": "Bayram gününün adını dəyişin",
+				"save": "Saxla",
+				"showPast_one": "{{count}} keçmiş bayram gününü göstər",
+				"showPast_other": "{{count}} keçmiş bayram gününü göstər",
+				"title": "Bayram günləri",
+				"tooMany": "Bayram günləri çox çoxdur. Əvvəlcə köhnələri silin.",
+				"unnamed": "Bayram günü",
+				"where": "Harada"
+			},
+			"hours": {
+				"days": "İş günləri",
+				"daysHint": "Təkrarlanan tapşırıqlar da bu günlərə əməl edir.",
+				"description": "Öz saatları olmayan hər şey üçün.",
+				"from": "Başlanğıc",
+				"nextDay": "Növbəti gün bitir",
+				"times": "Saatlar",
+				"timesHint": "Vaxtlar bu saat qurşağındadır: {{zone}}.",
+				"title": "İş saatları",
+				"until": "Son"
+			},
+			"loading": "İş saatları yüklənir",
+			"notice": {
+				"lateContent_one": "Plan onu son tarixdən sonra bitirir: {{day}}.",
+				"lateContent_other": "Birincisi {{orderNumber}}, son tarix: {{day}}.",
+				"lateTitle_one": "{{orderNumber}} gecikəcək",
+				"lateTitle_other": "{{count}} iş sifarişi gecikəcək",
+				"lateVerb": "Gecikəcək",
+				"onTimeContent_one": "Plan onu yenidən vaxtında bitirir.",
+				"onTimeContent_other": "Plan onları yenidən vaxtında bitirir.",
+				"onTimeTitle_one": "{{orderNumber}} yenidən vaxtındadır",
+				"onTimeTitle_other": "{{count}} iş sifarişi yenidən vaxtındadır",
+				"onTimeVerb": "Yenidən vaxtındadır",
+				"openPlan": "Cədvəli aç"
+			},
+			"plan": {
+				"auto": "Dəyişikliklərdən sonra yenidən planlaşdır",
+				"autoHint": "Sifarişlər, irəliləyiş, saatlar və insanlar bir az sonra planı dəyişir. Söndürüldükdə: yalnız kimsə istəyəndə.",
+				"description": "Planın nəzərə almalı olduğu şeylər. Dəyişiklik yeni plan yaradır.",
+				"material": "Materialı gözlə",
+				"materialHint": "İş material yerində olmalı olduqda başlayır. Söndürüldükdə: çatışmayan material göstərilir və heç nə onu gözləmir.",
+				"readOnly": "Planın nəzərə almalı olduğu şeylər. Bunu yalnız iş sahəsi administratoru dəyişə bilər.",
+				"skills": "Yalnız lazımi bacarıqlarla planlaşdır",
+				"skillsHint": "Bacarıq tələb edən iş yalnız həmin bacarığı olan insanlara verilir.",
+				"staffing": "Yalnız insanlarla planlaşdır",
+				"staffingHint": "İş mərkəzləri yalnız orada kiminsə təyin olunduğu saatlarda istifadə olunur. Söndürüldükdə: onların açıq saatları nəzərə alınır.",
+				"title": "Planlaşdırma"
+			},
+			"rules": {
+				"backOnTime": "gecikən iş sifarişi yenidən vaxtındadır",
+				"late": "plana görə iş sifarişi gecikəcək"
+			},
+			"saved": "Saxlanıldı",
+			"sites": {
+				"asWorkspace": "İş sahəsi kimi",
+				"byShifts": "Burada saatları növbələr müəyyən edir: {{shifts}}.",
+				"daysOf": "İş günləri: {{name}}",
+				"description": "Obyekt iş sahəsindən fərqli vaxtlarda işləyə bilər.",
+				"notStaffed": "Xeyr",
+				"own": "Öz iş saatları",
+				"staffed": "Bəli",
+				"staffing": "Yalnız insanlarla planlaşdır",
+				"staffingOf": "Yalnız insanlarla planlaşdır: {{name}}",
+				"title": "Obyektlər",
+				"zone": "Vaxtlar bu saat qurşağındadır: {{zone}}."
+			}
+		},
+		"staffing": {
+			"add": "{{workCenter}}, {{day}}: kimisə əlavə et",
+			"at": "İş mərkəzi: {{workCenter}}",
+			"awayAllDay": "Yoxdur",
+			"awayHours": "{{hours}} saat yoxdur",
+			"booked": "İş: {{time}}",
+			"bookedHint": "Planın həmin gün buraya qoyduğu iş",
+			"closed": "Bağlıdır",
+			"copied_one": "Bir adam-gün kopyalandı.",
+			"copied_other": "{{count}} adam-gün kopyalandı.",
+			"copiedNone": "Kopyalanacaq heç nə yoxdur.",
+			"copy": "Keçən həftəni kopyala",
+			"day": "Gün",
+			"dialogDescription": "Harada, nə vaxt və nə qədər.",
+			"drag": "Şəxsi iş mərkəzinə və günə sürükləyin.",
+			"failed": "Saxlanılmadı. Yenidən cəhd edin.",
+			"free": "Hələ saat yoxdur",
+			"grid": "Kim harada işləyir",
+			"holiday": "Bayram günü",
+			"hours": "Saatlar",
+			"hoursHint": "Boş qalarsa: bütün növbə və ya gün.",
+			"noPeople": "Heç kim uyğun gəlmir",
+			"note": "Qeyd",
+			"overtime": "Əlavə iş vaxtı",
+			"overtimeHint": "Adi saatlardan əlavə.",
+			"people": "İnsanlar",
+			"pick": "İnsanları axtar",
+			"remove": "Bu gündən çıxar",
+			"said": {
+				"cancelled": "{{name}} əvvəlki yerinə qayıtdı.",
+				"dropped": "{{name}} yerləşdirildi: {{workCenter}}, {{day}}.",
+				"help": "Götürmək üçün boşluq düyməsini, iş mərkəzi və gün seçmək üçün ox düymələrini, yerləşdirmək üçün yenidən boşluq düyməsini basın. Escape onu geri qaytarır.",
+				"nowhere": "{{name}} heç bir iş mərkəzinin üzərində deyil.",
+				"over": "{{name}} bunun üzərindədir: {{workCenter}}, {{day}}.",
+				"picked": "Götürüldü: {{name}}."
+			},
+			"save": "Saxla",
+			"search": "İnsanları axtar",
+			"shift": "Növbə",
+			"skipped_one": "Biri buraxıldı: artıq oradadır, yoxdur və ya bayram günüdür.",
+			"skipped_other": "{{count}} buraxıldı: artıq oradadır, yoxdur və ya bayram günüdür.",
+			"usual": "Adətən burada",
+			"warning_one": "Yoxlanılacaq bir şey",
+			"warning_other": "Yoxlanılacaq {{count}} şey",
+			"week": "Bu həftə: {{time}}",
+			"wholeDay": "Bütün gün",
+			"workCenter": "İş mərkəzi"
+		},
+		"tabs": {
+			"board": "Lövhə",
+			"capacity": "Güc",
+			"settings": "Parametrlər",
+			"staffing": "Kadr təminatı",
+			"timeline": "Zaman xətti"
+		},
+		"timeline": {
+			"bar": "{{operation}}, {{order}}, {{from}} – {{to}}",
+			"behind": "Hədəfindən geri qalır",
+			"busy": "Aça bilmədiyiniz digər iş",
+			"centers": "İş mərkəzləri",
+			"chart": "Planlaşdırılmış iş",
+			"closed": "Bağlıdır",
+			"day": "Gün",
+			"down": "Dayanıb",
+			"due": "Son tarix",
+			"empty": {
+				"action": "İş sifarişlərinə keç",
+				"description": "Açıq iş sifarişlərinin əməliyyatları icra oluna biləcəkləri vaxtla burada görünür.",
+				"title": "Hələ planlaşdırılacaq heç nə yoxdur"
+			},
+			"failed": "Son planlaşdırma alınmadı. Bu, ondan əvvəlki plandır.",
+			"hours": "Saatlar",
+			"hoursOf": "Saatlar: {{name}}",
+			"late_one": "Bir gecikən sifariş",
+			"late_other": "{{count}} gecikən sifariş",
+			"legend": "Rənglərin mənası",
+			"maintenance": "Texniki xidmət",
+			"month": "Ay",
+			"noCenters": {
+				"action": "İş mərkəzlərinə keç",
+				"description": "Plan işi iş mərkəzlərinə yerləşdirir. İşi görən maşın və stansiyaları əlavə edin.",
+				"title": "İş mərkəzi yoxdur"
+			},
+			"noMatch": {
+				"description": "Bu dövrdə filtrlərə uyğun planlaşdırılmış iş yoxdur.",
+				"title": "Heç nə uyğun gəlmir"
+			},
+			"noPlan": {
+				"description": "Hər əməliyyatın nə vaxt icra oluna biləcəyini görmək üçün plan qurun.",
+				"title": "Hələ plan yoxdur"
+			},
+			"notPlanned": "Hələ planlaşdırılmayıb",
+			"now": "İndi",
+			"open24": "Bütün gün açıqdır",
+			"orders": "Sifarişlər",
+			"planned": "Planlaşdırılıb: {{ago}}",
+			"planning": "Planlaşdırılır…",
+			"publish": "Təklif olunan sıradan istifadə et",
+			"publishAction": "İstifadə et",
+			"publishDescription": "Hər növbə bu planın sırasını alır. Əl ilə təyin olunmuş yerlər əvəz edilir.",
+			"published_one": "Bir növbə indi plana əməl edir.",
+			"published_other": "{{count}} növbə indi plana əməl edir.",
+			"publishFailed": "Növbələr dəyişmədi. Yenidən cəhd edin.",
+			"publishTitle": "Növbələrdə təklif olunan sıradan istifadə edilsin?",
+			"ran": "Yenidən planlaşdırılır. Yeni plan bir azdan burada görünəcək.",
+			"run": "Yenidən planlaşdır",
+			"runFailed": "Planlaşdırma başlamadı. Yenidən cəhd edin.",
+			"search": "Sifarişləri və əməliyyatları axtar",
+			"stale_one": "O vaxtdan bəri bir sifariş dəyişib",
+			"stale_other": "O vaxtdan bəri {{count}} sifariş dəyişib",
+			"truncated": "Bir dəfəyə göstərmək üçün çox şey var. Obyekt və ya daha qısa dövr seçin.",
+			"unplaced_one": "Bir əməliyyatın vaxtı yoxdur",
+			"unplaced_other": "{{count}} əməliyyatın vaxtı yoxdur",
+			"unplacedDescription": "Plan bu əməliyyatlar üçün yer tapmadı.",
+			"unplacedTitle": "Vaxtı olmayanlar",
+			"view": "Sətirlər",
+			"week": "Həftə",
+			"zoom": "Miqyas"
+		},
+		"title": "Planlaşdırma",
+		"why": {
+			"becomesLate": "Onda gecikir",
+			"before": "Əvvəlcə bitməlidir",
+			"cancel": "Ləğv et",
+			"change": "Dəyiş",
+			"deadline": "Son tarixin ciddiliyi",
+			"displaced_one": "Başqa bir sifariş daha gec bitir",
+			"displaced_other": "Başqa {{count}} sifariş daha gec bitir",
+			"displacedNone": "Başqa heç bir sifariş daha gec bitmir.",
+			"done": "Hazırdır",
+			"expected": "Gözlənilir: {{date}}",
+			"freeStart": "Onu heç nə saxlamır: imkan olan kimi başlayır.",
+			"hiddenDisplaced_one": "Və görə bilmədiyiniz layihədə biri",
+			"hiddenDisplaced_other": "Və görə bilmədiyiniz layihələrdə {{count}}",
+			"hours": "Saatlar",
+			"material": "Çatışmayan material",
+			"needBy": "Lazım olduğu tarix",
+			"needByAuto": "Sifarişin son tarixindən",
+			"needByHint": "Plan əvvəlcə ən tez lazım olanı yerləşdirir.",
+			"needBySet": "Əl ilə təyin edilib",
+			"noArrival": "Gəlmə tarixi yoxdur",
+			"nobody": "İş sahəsində heç kimdə bunun üçün lazım olan bacarıqlar yoxdur.",
+			"noEnd": "Hələ bitmə vaxtı yoxdur",
+			"noTime": "Hələ vaxt yoxdur",
+			"openOperation": "Əməliyyatı aç",
+			"openOrder": "{{number}} aç",
+			"orderDue": "Sifarişin son tarixi",
+			"orderFinish": "Sifarişin bitməsi",
+			"pin": "Başlama vaxtını sabitlə",
+			"pinned": "Bu başlamanı saxla",
+			"pinnedHint": "Plan sabitlədiyiniz başlama vaxtına uyğun qurulur.",
+			"qualified": "Bunu edə bilər",
+			"reason": "Niyə daha tez yox",
+			"remaining": "Qalan iş",
+			"reset": "Planınkından istifadə et",
+			"result": "{{number}} bitəcəkdi: {{date}}",
+			"resultLate": "Yenə də gecikir: son tarix {{date}}.",
+			"resultNone": "Birinci olsa belə, planda vaxt tapmır.",
+			"resultOnTime": "Bu, vaxtındadır.",
+			"resultWas": "İndi: {{date}}",
+			"save": "Saxla",
+			"saved": "Saxlanıldı. Plan yenidən qurulur.",
+			"saveFailed": "Saxlanılmadı. Yenidən cəhd edin.",
+			"short": "Çatışmır: {{quantity}}",
+			"stale": "Plan bundan köhnədir: {{reason}}",
+			"title": "Niyə o vaxt?",
+			"tryIt": "Yoxla",
+			"unpin": "Plan seçsin",
+			"until": "{{date}} tarixinədək",
+			"whatIf": "Bu sifariş birinci olsaydı nə olardı?",
+			"whatIfFailed": "Bunu yoxlamaq alınmadı. Yenidən cəhd edin.",
+			"whatIfHint": "Heç nəyi dəyişmədən yoxlayır.",
+			"work": "İş",
+			"workCenter": "İş mərkəzi",
+			"workSplit": "Hazırlıq: {{setup}}, iş: {{run}}"
+		}
+	},
+	"service": {
+		"dispatch": {
+			"add": "Əlavə et",
+			"away": "Yoxdur",
+			"awayHours": "{{hours}} saat yoxdur",
+			"caption": "Şəxs və gün üzrə səfərlər",
+			"change": "Dəyiş",
+			"chooseJob": "İş seçin",
+			"choosePerson": "Şəxs seçin",
+			"closed": "Bağlıdır",
+			"day": "Gün",
+			"dayAfter": "Növbəti gün",
+			"dayBefore": "Əvvəlki gün",
+			"editTitle": "Səfəri dəyişin",
+			"editVisit": "Səfəri dəyiş: {{name}}",
+			"hiddenJob": "Görə bilmədiyiniz iş",
+			"job": "İş",
+			"lastWeek": "Keçən həftə",
+			"nextWeek": "Növbəti həftə",
+			"noneWaiting": "Hər açıq iş üçün səfər planlaşdırılıb.",
+			"noPeopleDescription": "Servis işləri üzərində işləyə bilən insanlar burada görünür.",
+			"noPeopleTitle": "Planlaşdırılacaq heç kim yoxdur",
+			"note": "Qeyd",
+			"noteHint": "Oraya gedən şəxs üçün.",
+			"noVisits": "Hələ heç kim planlaşdırılmayıb.",
+			"openJob": "İşi aç",
+			"overbooked": "{{hours}} saat planlaşdırılıb, gündə isə {{capacity}} saat var",
+			"perDay": "Gündə {{hours}} saat",
+			"person": "Şəxs",
+			"plan": "Səfəri planlaşdır",
+			"planDescription": "Kim hansı işə, hansı gün gedir.",
+			"planFor": "Səfər planlaşdırın: {{name}}, {{date}}",
+			"planJob": "Səfər planlaşdırın: {{number}}",
+			"plannedAway": "Yoxluq zamanı planlaşdırılıb",
+			"planTitle": "Səfər planlaşdırın",
+			"remove": "Sil",
+			"removeDescription": "{{name}} artıq {{date}} tarixinə planlaşdırılmayıb.",
+			"removeTitle": "Səfər silinsin?",
+			"removeVisit": "Səfəri sil: {{name}}",
+			"today": "Bu gün",
+			"viewLabel": "Göstər",
+			"visitMenu": "Səfər: {{number}}",
+			"visits": "Səfərlər",
+			"waiting_one": "{{count}} iş səfər gözləyir",
+			"waiting_other": "{{count}} iş səfər gözləyir",
+			"waitingHint": "Bu gündən etibarən heç kimin planlaşdırılmadığı açıq işlər.",
+			"waitingLabel": "Səfər gözləyən işlər",
+			"warnings": {
+				"absent": "Bu şəxs {{date}} tarixində yoxdur. Səfər yenə də planlaşdırıldı.",
+				"doubleBooked": "Bu şəxsin {{date}} tarixində {{hours}} saat planı var, bu da günün {{capacity}} saatından çoxdur. Səfər yenə də planlaşdırıldı."
+			},
+			"week": "Həftə"
+		},
+		"floor": {
+			"addPart": "Hissə əlavə et",
+			"mine": "İşlərim",
+			"newForCustomer": "Yeni iş: {{customer}}",
+			"newForUnit": "Yeni iş: {{unit}}",
+			"newTitle": "Yeni iş",
+			"noAccessDescription": "Rolunuz servis işlərini görə bilmir. Giriş üçün iş sahəsi administratoruna müraciət edin.",
+			"noAccessTitle": "Servis işlərinə giriş yoxdur",
+			"noJobs": "Sizin üçün açıq iş yoxdur.",
+			"notes": "Qeydlər",
+			"nothingFound": "{{code}} üçün heç nə tapılmadı.",
+			"nothingYet": "Hələ heç nə yoxdur",
+			"photos": "Fotolar və fayllar",
+			"resumed": "İş davam etdirildi",
+			"scan": "Seriya nömrəsini, işi və ya müştərini skan edin və ya yazın",
+			"scanHint": "İşi açır və ya yenisini başladır.",
+			"started": "İş başladı",
+			"visit": "Səfər: {{date}}",
+			"waiting": "Gözləyir: {{reason}}"
+		},
+		"history": {
+			"why": "{{said}} ({{reason}})"
+		},
+		"jobs": {
+			"actions": {
+				"cancel": "İşi ləğv et",
+				"complete": "Tamamla",
+				"create": "Yeni iş",
+				"delete": "İşi sil",
+				"edit": "Redaktə et",
+				"hold": "Gözləməyə al",
+				"invoice": "Faktura yarat",
+				"reopen": "Yenidən aç",
+				"report": "Servis hesabatını endir (PDF)",
+				"resume": "İşi davam etdir",
+				"save": "Saxla",
+				"start": "İşə başla"
+			},
+			"activity": {
+				"approved": "müştərinin {{number}} smetasını təsdiqlədiyini qeyd etdi",
+				"cancelled": "servis işini ləğv etdi: {{number}}",
+				"completed": "servis işini tamamladı: {{number}}",
+				"created": "bu tapşırıqdan servis işi yaratdı: {{number}}",
+				"declined": "müştərinin {{number}} smetasını rədd etdiyini qeyd etdi",
+				"deleted": "servis işini sildi: {{number}}",
+				"inProgress": "servis işinə başladı: {{number}}",
+				"onHold": "servis işini gözləməyə aldı: {{number}}",
+				"open": "servis işini yenidən açıq vəziyyətə qaytardı: {{number}}"
+			},
+			"audit": {
+				"category": "Servis işləri",
+				"created": "Servis işi yaradıldı",
+				"deleted": "Servis işi silindi",
+				"estimateAnswered": "Servis smetasına cavab verildi",
+				"statusChanged": "Servis işinin statusu dəyişdi"
+			},
+			"billing": {
+				"fixed": "Sabit qiymət",
+				"timeMaterials": "Vaxt və hissələr"
+			},
+			"cancel": {
+				"description": "İş burada dayanır. Ona yazılmış hissələr siz geri götürənə qədər onda qalır. Onun keçidləri işləməyi dayandırır.",
+				"keep": "İşi saxla",
+				"title": "{{number}} ləğv edilsin?"
+			},
+			"complete": {
+				"description": "Nə edildiyini yazın. Bu, servis hesabatına düşür.",
+				"findingsHint": "Baxanda nə aşkar etdiniz.",
+				"resolutionHint": "Düzəltmək üçün nə etdiniz. Bu olmadan iş tamamlana bilməz.",
+				"signedHint": "Hazır işi təhvil alan müştəri tərəfindəki şəxs, servis hesabatı üçün.",
+				"title": "Tamamlayın: {{number}}"
+			},
+			"costs": {
+				"costingOff": "Saatların xərcini görmək üçün Xərclərin uçotu modulunu aktivləşdirin.",
+				"each": "Ədədi",
+				"labour": "Əmək",
+				"noCost": "Xərc yoxdur",
+				"noParts": "Hələ hissə istifadə olunmayıb.",
+				"parts": "Hissələr",
+				"title": "Xərclər",
+				"total": "Ümumi xərc",
+				"unpriced": "Xərc dərəcəsi olmayan {{hours}} saat, nəzərə alınmayıb",
+				"withoutCost_one": "{{count}} hissənin maya dəyəri yoxdur, nəzərə alınmayıb",
+				"withoutCost_other": "{{count}} hissənin maya dəyəri yoxdur, nəzərə alınmayıb"
+			},
+			"coverage": {
+				"billable": "Ödənişli",
+				"contract": "Müqavilə",
+				"warranty": "Zəmanət"
+			},
+			"create": {
+				"chooseProject": "Layihə seçin",
+				"description": "Müştəri üçün təmir və ya səfər. Onun öz tapşırığı olur.",
+				"fromWarranty": "Qurğunun zəmanətindən",
+				"more": "Əlavə məlumat",
+				"noUnit": "Qurğu yoxdur",
+				"problemHint": "Müştərinin dediyi nasazlıq.",
+				"projectHint": "İşin tapşırığının yerləşdiyi yer. Layihəni görə bilən işi də görə bilər.",
+				"submit": "İş yarat",
+				"taskDescription": "{{key}} tapşırığı işin kartı olur.",
+				"title": "Yeni servis işi",
+				"titlePlaceholder": "Məsələn: Nasos səs salır"
+			},
+			"createdBy": "Yaradan: {{name}}, {{date}}",
+			"customer": {
+				"another": "Başqa keçid yarat",
+				"cancelled": "Ləğv edilmiş işi paylaşmaq olmaz.",
+				"linksHint": "Keçidi olan hər kəs işin hansı mərhələdə olduğunu, mesajını və paylaşdığınız faylları görür. Qiymətləri, komandanızdakı adları və ya işin niyə gözlədiyini heç vaxt görmür.",
+				"linksTitle": "Status səhifəsi keçidləri",
+				"messageHint": "Müştəri bunu işin status səhifəsində və onun e-poçtlarında görür.",
+				"messageTitle": "Müştəri üçün mesaj",
+				"noMessage": "Hələ mesaj yoxdur."
+			},
+			"customerEmail": {
+				"button": "İşə baxın",
+				"completed": {
+					"body": "İş tamamlandı: {{about}}.",
+					"subject": "İş tamamlandı: {{about}} - {{company}}"
+				},
+				"in_progress": {
+					"body": "İşə başladıq: {{about}}.",
+					"subject": "İş başladı: {{about}} - {{company}}"
+				},
+				"on_hold": {
+					"body": "İş bir müddət gözləyir: {{about}}. Sizinlə əlaqə saxlayacağıq.",
+					"subject": "İş gözləyir: {{about}} - {{company}}"
+				}
+			},
+			"delete": {
+				"description": "İş silinir. Yalnız vaxtı, hissələri və ya insanları olmayan iş silinə bilər.",
+				"task": "{{key}} tapşırığını da zibil qutusuna köçür",
+				"title": "{{number}} silinsin?"
+			},
+			"details": "Təfərrüatlar",
+			"done": "Hazırdır",
+			"due": "Son tarix: {{date}}",
+			"edit": {
+				"agreed": "Müştəridə bu şərtlərlə smeta var. Onları dəyişmək üçün əvvəlcə smetanı geri götürün.",
+				"submit": "Saxla",
+				"title": "Redaktə: {{number}}"
+			},
+			"estimate": {
+				"addLine": "Sətir əlavə et",
+				"answer": {
+					"approved": "Təsdiqlənib",
+					"approveTitle": "Müştəri təsdiqlədi",
+					"declined": "Rədd edilib",
+					"declineTitle": "Müştəri rədd etdi",
+					"description": "Müştərinin telefonla, e-poçtla və ya şəxsən verdiyi cavabı qeyd edin.",
+					"name": "Kim cavab verdi",
+					"note": "Qeyd"
+				},
+				"approvedTitle": "Təsdiqləyən: {{name}}",
+				"declinedTitle": "Rədd edən: {{name}}",
+				"down": "Aşağı köçür",
+				"download": "PDF",
+				"editLine": "Smeta sətrini redaktə et",
+				"email": {
+					"body": "{{number}} üçün smetamız buradadır. Təsdiqləmək və ya rədd etmək üçün onu açın.",
+					"button": "Smetaya baxın",
+					"footer": "Göndərən: {{company}}",
+					"greeting": "Salam, {{name}},",
+					"greetingNoName": "Salam,",
+					"linkNote": "Keçid yalnız sizin üçündür. Lütfən, onu paylaşmayın.",
+					"subject": "Smeta {{number}}, göndərən: {{company}}"
+				},
+				"empty": "Sətir yoxdur.",
+				"link": {
+					"description": "İndi kopyalayın: yalnız bir dəfə göstərilir. Müştəri onunla təsdiqləyir və ya rədd edir.",
+					"title": "Smetanın keçidi"
+				},
+				"newLine": "Yeni smeta sətri",
+				"nothing": "Smeta yoxdur.",
+				"pdf": {
+					"date": "Tarix",
+					"draftNote": "Qaralama: hələ göndərilməyib.",
+					"fixedNote": "Bütün iş üçün bir qiymət.",
+					"for": "Sifarişçi",
+					"from": "İcraçı",
+					"lines": "İş və hissələr",
+					"terms": "Şərtlər",
+					"timeNote": "Saatlar və hissələr istifadə olunduqca hesablanır; bu, ən yaxşı təxminimizdir.",
+					"title": "Smeta"
+				},
+				"recordedBy": "Qeyd edən: {{name}}, {{date}}",
+				"revise": {
+					"action": "Yeni versiya",
+					"approvedDescription": "Müştərinin təsdiqi artıq qüvvədə deyil. Sətirləri dəyişib yenidən göndərə bilərsiniz.",
+					"sentDescription": "Müştəridəki keçid işləməyi dayandırır. Sətirləri dəyişib yenidən göndərə bilərsiniz.",
+					"title": "Smetanın yeni versiyası yaradılsın?"
+				},
+				"send": "Smetanı göndər",
+				"sendDialog": {
+					"description": "Müştəri smetaya baxmaq və ona bir dəfə cavab vermək üçün keçid alır.",
+					"language": "Dil",
+					"linkHint": "İstədiyiniz kimi göndərmək üçün keçid alırsınız.",
+					"message": "Mesaj",
+					"messageHint": "Keçid onun altında olur.",
+					"offDescription": "Bu server e-poçt göndərə bilmir. Keçid yaradın və onu özünüz göndərin.",
+					"subject": "Mövzu",
+					"submit": "Göndər",
+					"submitLink": "Keçid yarat",
+					"title": "Smetanı göndərin: {{number}}",
+					"to": "Kimə",
+					"toHint": "Vergüllə ayrılmış e-poçt ünvanları.",
+					"way": "Necə",
+					"wayEmail": "E-poçtla",
+					"wayLink": "Yalnız keçid yarat"
+				},
+				"start": "Smetanı başlatmaq üçün sətir əlavə edin.",
+				"status": {
+					"approved": "Smeta təsdiqlənib",
+					"declined": "Smeta rədd edilib",
+					"draft": "Smeta qaralaması",
+					"none": "Smeta yoxdur",
+					"sent": "Smeta göndərilib"
+				},
+				"title": "Smeta",
+				"up": "Yuxarı köçür",
+				"waitingDescription": "{{date}} tarixində göndərilib. Müştəri cavabı başqa yolla versə, onu burada qeyd edin.",
+				"waitingTitle": "Müştəri gözlənilir"
+			},
+			"failed": "Bu alınmadı. Yenidən cəhd edin.",
+			"fields": {
+				"address": "Ünvan",
+				"billing": "Hesablama",
+				"billRate": "Saatlıq qiymət",
+				"cancelledAt": "Ləğv edilib",
+				"cancelReason": "Səbəb",
+				"completedAt": "Tamamlanıb",
+				"completedBy": "Tamamlayan",
+				"contact": "Əlaqə şəxsi",
+				"coverage": "Ödəniş əsası",
+				"coverageReason": "Niyə dəyişir",
+				"createdAt": "Yaradılıb",
+				"customer": "Müştəri",
+				"customerMessage": "Müştəri üçün mesaj",
+				"customerReference": "Müştərinin istinadı",
+				"dueDate": "Son tarix",
+				"estimate": "Smeta",
+				"findings": "Aşkar edilənlər",
+				"fixedPrice": "Sabit qiymət",
+				"holdReason": "Niyə gözləyir",
+				"invoice": "Faktura",
+				"number": "Nömrə",
+				"people": "İnsanlar",
+				"prices": "Qiymətlər",
+				"priority": "Prioritet",
+				"problem": "Problem",
+				"project": "Layihə",
+				"reason": "Səbəb",
+				"resolution": "Görülən iş",
+				"return": "Qaytarma",
+				"signedBy": "İmzalayan",
+				"signedByName": "Təhvil alan",
+				"site": "Müştərinin ünvanı",
+				"startedAt": "Başlayıb",
+				"status": "Status",
+				"task": "Tapşırıq",
+				"technician": "Kim",
+				"title": "Başlıq",
+				"unit": "Qurğu",
+				"workSite": "Harada"
+			},
+			"history": {
+				"customerEmailed": "müştəriyə e-poçt göndərdi ({{to}})",
+				"deleted": "işi sildi",
+				"estimateApproved": "smetanın təsdiqləndiyini qeyd etdi",
+				"estimateApprovedBy": "smetanı təsdiqləyəni qeyd etdi: {{name}}",
+				"estimateChanged_one": "smetanı dəyişdi ({{count}} sətir)",
+				"estimateChanged_other": "smetanı dəyişdi ({{count}} sətir)",
+				"estimateCleared": "smetanın sətirlərini sildi",
+				"estimateDeclined": "smetanın rədd edildiyini qeyd etdi",
+				"estimateDeclinedBy": "smetanı rədd edəni qeyd etdi: {{name}}",
+				"estimateRevised": "smetanın yeni versiyasını yaratdı",
+				"estimateSent": "smetanı göndərdi",
+				"invoiced": "faktura yaratdı: {{invoice}}",
+				"linkCreated": "müştəri keçidi yaratdı",
+				"linkRevoked": "müştəri keçidini söndürdü",
+				"partChanged": "dəyişdi: {{part}}",
+				"partTakenBack": "geri götürdü: {{quantity}} {{part}}",
+				"partUsed": "istifadə etdi: {{quantity}} {{part}}",
+				"partVoided": "{{part}} üçün ləğv etdi: {{document}}",
+				"pricesChanged": "dəyişdi",
+				"visitChanged": "səfəri dəyişdi: {{person}}, {{day}}, {{hours}} saat",
+				"visitPlanned": "səfər planlaşdırdı: {{person}}, {{day}}, {{hours}} saat",
+				"visitRemoved": "səfəri sildi: {{person}}, {{day}}"
+			},
+			"hold": {
+				"description": "İş hissələri və ya müştərini gözləyir. Səbəbini yalnız komandanız görür.",
+				"placeholder": "Məsələn: hissə gözlənilir",
+				"title": "{{number}} gözləməyə alın"
+			},
+			"invoice": {
+				"agreed": "Smetada müştəri ilə razılaşdırılıb.",
+				"fixedDescription": "Sabit qiymət üçün qaralama faktura. Göndərməzdən əvvəl onu yoxlaya bilərsiniz.",
+				"fixedLine": "Servis işi {{number}}",
+				"hours": "Fakturalanacaq saatlar",
+				"hoursHint": "İşə {{hours}} saat yazılıb.",
+				"labourLine": "Servis işi üzrə əmək: {{number}}",
+				"submit": "Qaralama faktura yarat",
+				"timeDescription": "Saatlar və istifadə olunan hissələrlə qaralama faktura. Göndərməzdən əvvəl onu yoxlaya bilərsiniz.",
+				"title": "Faktura: {{number}}"
+			},
+			"late": "Gecikir: {{date}} tarixindən",
+			"lines": {
+				"amount": "Məbləğ",
+				"description": "Təsvir",
+				"hourPrice": "Saatlıq qiymət",
+				"hours": "Saatlar",
+				"hoursShort": "{{hours}} saat",
+				"item": "Məhsul",
+				"kind": "Növ",
+				"kinds": {
+					"charge": "Ödəniş",
+					"labour": "Əmək",
+					"part": "Hissə"
+				},
+				"labourDefault": "Əmək",
+				"noItem": "Məhsul yoxdur",
+				"quantity": "Miqdar",
+				"unitPrice": "Ədədin qiyməti",
+				"usualPrice": "Adi qiymət"
+			},
+			"list": {
+				"active": "Bitməyənlər",
+				"anyCoverage": "İstənilən ödəniş əsası",
+				"anyCustomer": "İstənilən müştəri",
+				"anyone": "İstənilən şəxs",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"emptyDescription": "Təmir və ya səfər üçün iş yaradın. Hər işin öz tapşırığı olur.",
+				"emptyTitle": "Hələ servis işi yoxdur",
+				"mine": "Mənimkilər",
+				"noMatchDescription": "Başqa sözlər və ya filtrlər yoxlayın.",
+				"noMatchTitle": "Uyğun iş yoxdur",
+				"overdue": "Gecikir",
+				"peopleLabel": "İnsanlar",
+				"search": "İşləri axtar",
+				"sort": {
+					"customer": "Müştəri",
+					"due": "Əvvəlcə son tarixi yaxın olanlar",
+					"newest": "Əvvəlcə yenilər",
+					"number": "Nömrə",
+					"priority": "Prioritet"
+				},
+				"sortLabel": "Sıralama",
+				"statusLabel": "Status"
+			},
+			"moved": "Bu işi kimsə dəyişdi: indiki statusu – {{status}}.",
+			"nobody": "Hələ heç kim",
+			"notice": {
+				"answeredTitle": "Smetaya cavab verildi",
+				"answeredVerb": "Smetaya cavab verildi",
+				"approved": "{{answeredBy}} {{jobNumber}} smetasını təsdiqlədi.",
+				"assignedContent": "{{jobNumber}}, müştəri: {{customerName}}, gün: {{day}}.",
+				"assignedTitle": "Planlaşdırıldınız: {{jobNumber}}",
+				"assignedVerb": "sizi servis işinə planlaşdırdı",
+				"declined": "{{answeredBy}} {{jobNumber}} smetasını rədd etdi."
+			},
+			"onHoldTitle": "Gözləmədə",
+			"open": "İşi aç",
+			"page": {
+				"back": "Servis işləri",
+				"notFoundDescription": "Silinib və ya onun layihəsini görə bilməzsiniz.",
+				"notFoundTitle": "İş tapılmadı"
+			},
+			"parts": {
+				"actionsFor": "{{name}} üçün əməliyyatlar",
+				"add": "Əlavə et",
+				"addCharge": "Ödəniş əlavə et",
+				"addDescription": "İşdə istifadə olunan hissə. Ehtiyatdandırsa, indi ehtiyatdan çıxılır.",
+				"addPart": "Hissə əlavə et",
+				"addTitle": "Hissə əlavə edin",
+				"anyBin": "İstənilən yer",
+				"bin": "Yer",
+				"chargeDescription": "Hissə olmayan, fakturalanacaq bir şey, məsələn, yol xərci.",
+				"chargePlaceholder": "Məsələn: Yol xərci",
+				"chargeTitle": "Ödəniş əlavə edin",
+				"edit": "Redaktə et",
+				"editTitle": "Sətri redaktə edin",
+				"empty": "Hələ hissə istifadə olunmayıb.",
+				"fromStock": "Ehtiyatdan götür",
+				"itemHint": "Məhsul olmayan hissə üçün boş saxlayın.",
+				"onJob": "İşdə: {{quantity}}.",
+				"remove": "Sil",
+				"removeDescription": "{{name}} {{number}} işindən çıxarılır.",
+				"removeTitle": "Sətir silinsin?",
+				"return": "Geri götür",
+				"returnDescription": "{{name}} {{number}} işindən ehtiyata qayıdır.",
+				"returnTitle": "Hissəni geri götürün",
+				"site": "Obyekt",
+				"stocked": "Ehtiyatdan",
+				"take": "Ehtiyatdan götür",
+				"title": "Hissələr və ödənişlər"
+			},
+			"problems": {
+				"emailOff": "Bu serverdə e-poçt söndürülüb",
+				"estimateOpen": "Smeta hələ müştərinin cavabını gözləyir.",
+				"noResolution": "Əvvəlcə nə edildiyini yazın.",
+				"partsOnJob": "İşdə hələ hissələr var.",
+				"recentlySent": "Bu, bir az əvvəl göndərilib.",
+				"timeLogged": "İşə vaxt yazılıb.",
+				"timerRunning_one": "İşdə hələ bir taymer işləyir.",
+				"timerRunning_other": "İşdə hələ {{count}} taymer işləyir."
+			},
+			"properties": {
+				"labourUntil": "Əmək: {{date}} tarixinədək",
+				"notSet": "Təyin edilməyib",
+				"partsUntil": "Hissələr: {{date}} tarixinədək",
+				"suggested": "Zəmanətə görə: {{coverage}}"
+			},
+			"report": {
+				"from": "İcraçı",
+				"hours": "Saatlar",
+				"nothingUsed": "Hissə istifadə olunmayıb.",
+				"signature": "İmza",
+				"signedBy": "Təhvil alan",
+				"title": "Servis hesabatı",
+				"used": "İstifadə olunan hissələr"
+			},
+			"rules": {
+				"completed": "servis işi tamamlananda",
+				"created": "servis işi yaradılanda",
+				"estimateApproved": "servis smetası təsdiqlənəndə",
+				"estimateDeclined": "servis smetası rədd ediləndə"
+			},
+			"someone": "kimsə",
+			"status": {
+				"cancelled": "Ləğv edilib",
+				"completed": "Tamamlanıb",
+				"inProgress": "İcra olunur",
+				"onHold": "Gözləmədə",
+				"open": "Açıq"
+			},
+			"taskPanel": {
+				"add": "Servis işi yarat",
+				"title": "Servis işi"
+			},
+			"time": {
+				"empty": "Hələ vaxt qeyd olunmayıb.",
+				"log": "Vaxt qeyd et",
+				"off": "Bu layihə vaxtı izləmir.",
+				"onTask": "{{key}} tapşırığında",
+				"start": "Taymeri işə sal",
+				"stop": "Dayandır",
+				"title": "Vaxt"
+			},
+			"toast": {
+				"cancelled": "İş ləğv edildi",
+				"chargeAdded": "Ödəniş əlavə edildi",
+				"completed": "İş tamamlandı",
+				"created": "Yaradıldı: {{number}}",
+				"deleted": "İş silindi",
+				"estimateSent": "Smeta göndərildi",
+				"invoiced": "Qaralama faktura yaradıldı: {{number}}",
+				"notEmailed": "Keçid yaradıldı, lakin e-poçt getmədi. Keçidi özünüz göndərin.",
+				"partAdded": "Hissə əlavə edildi",
+				"partRemoved": "Sətir silindi",
+				"partReturned": "Hissə geri götürüldü"
+			},
+			"totals": {
+				"subtotal": "Aralıq cəm",
+				"tax": "Vergi ({{percent}}%)",
+				"total": "Cəmi"
+			},
+			"views": {
+				"costs": "Xərclər",
+				"customer": "Müştəri",
+				"estimate": "Smeta",
+				"files": "Fayllar",
+				"history": "Tarixçə",
+				"job": "İş"
+			},
+			"work": {
+				"editDescription": "Bu, servis hesabatına düşür.",
+				"editTitle": "Nə aşkar edildi və nə edildi",
+				"noProblem": "Problem yazılmayıb.",
+				"noResolution": "Hələ heç nə yazılmayıb.",
+				"title": "İş",
+				"write": "Yaz"
+			},
+			"workSite": {
+				"customerSite": "Müştəridə",
+				"depot": "Emalatxanamızda"
+			}
+		},
+		"noAccess": {
+			"description": "Rolunuz servis işlərini görə bilmir. Giriş üçün iş sahəsi administratoruna müraciət edin.",
+			"title": "Servis moduluna giriş yoxdur"
+		},
+		"pages": {
+			"floor": "İşlərim"
+		},
+		"returns": {
+			"actions": {
+				"authorize": "İcazə ver",
+				"cancel": "Qaytarmanı ləğv et",
+				"close": "Qaytarmanı bağla",
+				"create": "Yeni qaytarma",
+				"decide": "Qərar ver",
+				"delete": "Sil",
+				"edit": "Redaktə et",
+				"receive": "Malları qəbul et",
+				"reopen": "Yenidən aç",
+				"revise": "Qaralamaya qaytar",
+				"sendBack": "Geri göndər",
+				"slip": "Qaytarma vərəqini endir",
+				"undo": "Qərarı geri götür"
+			},
+			"audit": {
+				"category": "Müştəri qaytarmaları",
+				"statusChanged": "Müştəri qaytarmasının statusu dəyişdi"
+			},
+			"cancel": {
+				"description": "Bu qaytarma üzrə heç nə geri gəlmir. Onun nömrəsi siyahıda qalır.",
+				"keep": "Saxla",
+				"reason": "Səbəb",
+				"title": "{{number}} ləğv edilsin?"
+			},
+			"decide": {
+				"creditNote": "Kredit qaimə",
+				"goods": "Mallarla nə edilir",
+				"hints": {
+					"credit": "Müştəri pulunu geri alır. Kredit qaimənin nömrəsini qeyd edin.",
+					"no_action": "Heç bir problem yoxdur və ya müştəri onu olduğu kimi geri istəyir.",
+					"repair": "Onun üçün servis işi yaradır. Məhsul müştərinin olaraq qalır.",
+					"replace": "Müştəri yenisini alır. Onu hansı sifarişin əvəz etdiyini qeyd edin.",
+					"restock": "Ehtiyatınıza qayıdır.",
+					"scrap": "Atılır."
+				},
+				"location": "Saxlama yeri",
+				"locationNoSite": "Saxlama yeri seçmək üçün qaytarmada obyekt təyin edin.",
+				"noReason": "Səbəb yoxdur",
+				"note": "Qeyd",
+				"onHold": "Bloklanıb: {{quantity}}",
+				"reason": "Brak səbəbi",
+				"replaceNote": "Əvəzləmə sifarişi",
+				"submit": "Qərarı saxla",
+				"title": "Onunla nə edilir?",
+				"usualLocation": "Adi saxlama yeri",
+				"what": "Qərar"
+			},
+			"disposition": {
+				"credit": "Kredit",
+				"no_action": "Heç nə edilmir",
+				"repair": "Təmir",
+				"replace": "Əvəzləmə",
+				"restock": "Ehtiyata qaytarma",
+				"scrap": "Brak"
+			},
+			"fields": {
+				"contact": "Əlaqə şəxsi",
+				"customer": "Müştəri",
+				"customerNotes": "Müştəri üçün qeydlər",
+				"description": "Təsvir",
+				"internalNotes": "Daxili qeydlər",
+				"item": "Məhsul",
+				"order": "Satış sifarişi",
+				"quantity": "Miqdar",
+				"reason": "Səbəb",
+				"reference": "Müştərinin istinadı",
+				"serialNumber": "Seriya nömrəsi",
+				"site": "Obyekt",
+				"unit": "Qurğu"
+			},
+			"fileLibrary": "Müştəri qaytarması",
+			"form": {
+				"addLine": "Sətir əlavə et",
+				"customerNotesHint": "Qaytarma vərəqində çap olunur.",
+				"description": "Nəyin və niyə geri gəldiyini yazın. Müştəriyə nömrəsini vermək üçün qaytarmaya icazə verin.",
+				"editTitle": "Redaktə: {{number}}",
+				"internalNotesHint": "Bunları yalnız komandanız görür.",
+				"line": "Sətir {{number}}",
+				"lines": "Nə geri gəlir",
+				"noItem": "Məhsul yoxdur",
+				"noOrder": "Sifariş yoxdur",
+				"noSite": "Obyekt yoxdur",
+				"noUnit": "Qurğu yoxdur",
+				"onePiece": "Qurğu həmişə bir ədəddir.",
+				"orderHint": "Malların göndərildiyi sifariş.",
+				"reasonPlaceholder": "Məsələn: işə düşmür",
+				"removeLine": "{{number}} sətrini sil",
+				"save": "Saxla",
+				"submit": "Qaytarma yarat",
+				"title": "Yeni qaytarma"
+			},
+			"goods": {
+				"customer": "Müştəriyə geri göndər",
+				"scrap": "Braka çıxar",
+				"stock": "Ehtiyata qoy"
+			},
+			"history": {
+				"decided": "{{line}} sətri üzrə qərar verdi: {{decision}}",
+				"decisionTakenBack": "{{line}} sətri üzrə qərarı geri götürdü. Qərar belə idi: {{decision}}",
+				"onHoldAgain": "malları yenidən blokladı",
+				"receiptTakenBack": "qəbulu geri götürdü",
+				"received": "malları qəbul etdi: {{receipt}}",
+				"sentBack": "{{line}} sətrini müştəriyə geri göndərdi"
+			},
+			"list": {
+				"anyCustomer": "İstənilən müştəri",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"emptyDescription": "Müştəri nəyisə geri göndərmək istədikdə qaytarma yaradın.",
+				"emptyTitle": "Hələ qaytarma yoxdur",
+				"more": "Daha çox göstər",
+				"moreLines_one": "və daha {{count}} sətir",
+				"moreLines_other": "və daha {{count}} sətir",
+				"noMatchDescription": "Başqa axtarış yoxlayın və ya filtrləri təmizləyin.",
+				"noMatchTitle": "Uyğun qaytarma yoxdur",
+				"open": "Açıq",
+				"search": "Qaytarmaları axtar",
+				"statusLabel": "Status",
+				"toDecide_one": "Qərar veriləcək: {{count}}",
+				"toDecide_other": "Qərar veriləcək: {{count}}"
+			},
+			"movedOn": "Bu arada qaytarma dəyişib. Ona yenidən baxın və addımı təkrarlayın.",
+			"page": {
+				"back": "Qaytarmalara qayıt",
+				"cancelReason": "Ləğv səbəbi",
+				"created": "Yaradılıb",
+				"deleteDescription": "Qaytarma birdəfəlik silinir. Onun nömrəsi yenidən istifadə olunmur.",
+				"details": "Təfərrüatlar",
+				"documents": "Ehtiyat sənədləri",
+				"documentsHint": "Qəbulu və ya ehtiyat hərəkətini geri qaytarmaq üçün sənədi açın və onu ləğv edin.",
+				"noLines": "Bu qaytarmaya icazə verməzdən əvvəl ən azı bir sətir əlavə edin.",
+				"notFoundDescription": "Silinmiş ola bilər və ya ona girişiniz olmaya bilər.",
+				"notFoundTitle": "Qaytarma tapılmadı",
+				"onHold": "Bloklanıb: {{quantity}}",
+				"received": "{{quantity}} ədəddən {{received}} qəbul edilib",
+				"views": {
+					"files": "Fayllar",
+					"history": "Tarixçə",
+					"return": "Qaytarma"
+				}
+			},
+			"pdf": {
+				"cancelled": "Ləğv edilib",
+				"date": "Tarix",
+				"draft": "Qaralama. Hələ icazə verilməyib.",
+				"from": "Göndərən",
+				"instructions": "Bu vərəqi qutuya qoyun və qaytarma nömrəsini qutunun üzərinə yazın.",
+				"line": "Sətir",
+				"noLines": "Sətir yoxdur",
+				"notes": "Qeydlər",
+				"order": "Bizim sifariş",
+				"quantity": "Miqdar",
+				"reason": "Səbəb",
+				"reference": "Sizin istinadınız",
+				"site": "Obyekt",
+				"title": "Qaytarma vərəqi",
+				"to": "Göndərmə ünvanı",
+				"what": "Nə geri gəlir"
+			},
+			"problems": {
+				"binAvailable": "{{item}}: {{bin}} adi ehtiyat yeridir. Bloklanmış mallar üçün yer seçin.",
+				"binMissing": "{{item}} üçün saxlama yeri lazımdır. Birini seçin və ya obyekt üçün yoxlama yeri təyin edin.",
+				"lineDecided": "{{line}} sətri üzrə artıq qərar verilib. Dəyişmək üçün qərarı geri götürün.",
+				"overAuthorized": "{{line}} sətri: {{authorized}} geri gələ bilər, siz isə {{received}} daxil edirsiniz.",
+				"overShipped": "{{item}}: sifarişlə {{shipped}} göndərilib, geri isə {{asked}} gələcək."
+			},
+			"receive": {
+				"date": "Qəbul tarixi",
+				"dateHint": "Bu gün üçün boş saxlayın.",
+				"description": "Mallar onlarla nə ediləcəyinə qərar verənə qədər bloklanmış qalır.",
+				"descriptionCount": "Nəyin gəldiyini daxil edin. Sonra onunla nə ediləcəyinə qərar verin.",
+				"hold": "Blokla və sonra qərar ver",
+				"locationOf": "Saxlama yeri: {{name}}",
+				"nextOf": "Onunla nə edilir: {{name}}",
+				"notes": "Qeydlər",
+				"quantityOf": "Miqdar: {{name}}",
+				"repair": "Təmir et",
+				"submit": "Qəbul et",
+				"title": "Qəbul edin: {{number}}",
+				"toCome": "Gözlənilir: {{quantity}}",
+				"usualLocation": "Adi yoxlama yeri"
+			},
+			"repairProject": {
+				"choose": "Layihə seçin",
+				"hint": "Servis parametrlərində yeni işlər üçün layihə təyin edin, bu sual bir daha verilməyəcək.",
+				"label": "Təmir işi üçün layihə"
+			},
+			"rules": {
+				"authorized": "müştəri qaytarmasına icazə veriləndə",
+				"closed": "müştəri qaytarması bağlanır",
+				"received": "müştəri qaytarması qəbul edilir"
+			},
+			"sendBack": {
+				"carrier": "Daşıyıcı",
+				"submit": "Geri göndər",
+				"title": "Müştəriyə geri göndərin",
+				"tracking": "İzləmə nömrəsi"
+			},
+			"status": {
+				"authorized": "İcazə verilib",
+				"cancelled": "Ləğv edilib",
+				"closed": "Bağlanıb",
+				"draft": "Qaralama",
+				"received": "Qəbul edilib"
+			},
+			"toast": {
+				"authorized": "{{number}} üçün icazə verildi",
+				"cancelled": "Qaytarma ləğv edildi",
+				"closed": "Qaytarma bağlandı",
+				"created": "{{number}} yaradıldı",
+				"decided": "Qərar saxlanıldı",
+				"received": "Mallar qəbul edildi",
+				"reopened": "Qaytarma yenidən açıqdır",
+				"revised": "Qaytarma yenidən qaralamadır",
+				"saved": "Qaytarma saxlanıldı",
+				"sentBack": "Müştəriyə geri göndərildi",
+				"undone": "Qərar geri götürüldü"
+			},
+			"webhookFamily": {
+				"description": "Müştəri qaytarmasına icazə verildi, qəbul edildi, bağlandı və ya ləğv edildi.",
+				"label": "Müştəri qaytarmaları"
+			}
+		},
+		"saveError": "Bu saxlanıla bilmədi.",
+		"settings": {
+			"auditAction": "Servis parametrləri dəyişdi",
+			"customers": {
+				"description": "Müştərilərin işləri barədə sizdən nə aldıqları.",
+				"email": "Müştərilərə e-poçt göndər",
+				"emailHint": "İşin əlaqə şəxsi iş başlayanda, gözləyəndə və bitəndə status səhifəsinin keçidi ilə e-poçt alır.",
+				"linkDays": "Keçidlərin etibarlılıq müddəti",
+				"linkDaysHint": "Yeni status və smeta keçidlərinin nə qədər işlədiyi.",
+				"title": "Müştərilər"
+			},
+			"days": "gün",
+			"daysRange": "1-dən 365-ə qədər tam ədəd",
+			"jobs": {
+				"billRate": "Adi saatlıq qiymət",
+				"billRateHint": "Yeni işdə bir saatlıq işin müştəriyə qiyməti.",
+				"description": "Yeni işlər hara düşür və nə ilə başlayır.",
+				"noProject": "Hər dəfə soruş",
+				"project": "İşlər üçün layihə",
+				"projectHint": "Yeni işlərin tapşırığı burada yaradılır. Layihəni görə bilən insanlar onun işlərini də görür.",
+				"terms": "Smeta şərtləri",
+				"termsHint": "Hər smetanın altında çap olunur.",
+				"title": "İşlər"
+			},
+			"months": "ay",
+			"monthsRange": "0-dan 600-ə qədər tam ədəd",
+			"perHour": "saatı",
+			"rateFormat": "Sıfır və ya daha çox qiymət",
+			"saved": "Parametrlər saxlanıldı",
+			"units": {
+				"description": "Müştərilərdəki məhsullar və onların zəmanəti.",
+				"fromShipments": "Göndərişlərdən qurğu yarat",
+				"fromShipmentsHint": "Göndərişlə yola salınan seriya nömrəsi müştəridə qurğu olur.",
+				"labourWarranty": "Əməyə zəmanət",
+				"partsWarranty": "Hissələrə zəmanət",
+				"title": "Qurğular"
+			},
+			"warrantyHint": "Yeni qurğuların aldığı zəmanət."
+		},
+		"tabs": {
+			"customers": "Müştərilər",
+			"dispatch": "Dispetçerlik",
+			"jobs": "İşlər",
+			"returns": "Qaytarmalar",
+			"settings": "Parametrlər",
+			"units": "Qurğular"
+		},
+		"title": "Servis",
+		"units": {
+			"actions": {
+				"create": "Yeni qurğu",
+				"delete": "Sil",
+				"edit": "Redaktə et",
+				"move": "Başqa müştəriyə köçür",
+				"newJob": "Yeni iş",
+				"reinstate": "Yenidən istismara qaytar",
+				"retire": "İstismardan çıxar"
+			},
+			"asset": {
+				"code": "Aktiv kodu",
+				"codeHint": "Seriya nömrəsindən istifadə etmək üçün boş saxlayın.",
+				"description": "Qurğu aktiv alır, beləliklə onun üçün QR etiket çap edə bilərsiniz. İnsanlar qurğunu görmək və ya problem bildirmək üçün onu skan edir.",
+				"drop": "Əlaqəni sil",
+				"dropAction": "Əlaqəni sil",
+				"dropDescription": "Aktiv Aktivlər bölməsində qalır. Yalnız bu qurğu ilə əlaqəsi silinir.",
+				"dropTitle": "{{code}} ilə əlaqə silinsin?",
+				"hint": "Bu qurğunu açmaq və ya problem bildirmək üçün etiketi skan edin.",
+				"new": "Yeni aktiv yarat",
+				"none": "Hələ etiket yoxdur. İnsanların bu qurğunu skan edə bilməsi üçün onu əlavə edin.",
+				"noRight": "Mövcud aktivi bağlaya bilərsiniz. Yenisini yaratmaq üçün aktiv yaratma icazəsi lazımdır.",
+				"print": "Etiketi çap et",
+				"section": "Etiket və problem bildirişləri",
+				"submit": "Etiket əlavə et",
+				"title": "Bu qurğuya etiket verin",
+				"which": "Aktiv"
+			},
+			"audit": {
+				"category": "Müştəri qurğuları",
+				"changed": "Müştəri qurğusu dəyişdi"
+			},
+			"fields": {
+				"added": "Əlavə edilib",
+				"address": "Ünvan",
+				"customer": "Müştəri",
+				"item": "Məhsul",
+				"labour": "Əmək",
+				"labourWarranty": "Əməyə zəmanət (son tarix)",
+				"name": "Ad",
+				"noItem": "Bizim məhsullardan deyil",
+				"notes": "Qeydlər",
+				"parts": "Hissələr",
+				"partsWarranty": "Hissələrə zəmanət (son tarix)",
+				"serialNumber": "Seriya nömrəsi",
+				"shippedOn": "Göndərilmə tarixi",
+				"warranty": "Zəmanət"
+			},
+			"fileLibrary": "Müştəri qurğusu",
+			"form": {
+				"description": "Qurğu bir müştəridəki bir məhsuldur.",
+				"editTitle": "Qurğunu redaktə et",
+				"namePlaceholder": "Məsələn: Qablaşdırma maşını",
+				"save": "Saxla",
+				"submit": "Qurğu əlavə et",
+				"title": "Yeni qurğu",
+				"warrantyHint": "Göndərilmə tarixindən və məhsuldan hesablamaq üçün boş saxlayın."
+			},
+			"history": {
+				"assetLinked": "aktivi bağladı: {{asset}}",
+				"assetUnlinked": "aktivlə əlaqəni sildi: {{asset}}",
+				"created": "qurğunu əlavə etdi",
+				"imported": "qurğunu cədvəldən əlavə etdi",
+				"moved": "qurğunu köçürdü: {{from}} → {{to}}, {{date}}",
+				"shipmentReversed": "göndərişi geri götürdü: {{shipment}}",
+				"shipmentReversedTo": "göndərişi geri götürdü: {{shipment}}. Qurğu yenidən buradadır: {{to}}",
+				"shipped": "qurğunu göndərdi: {{to}}, göndəriş {{shipment}}",
+				"shippedFrom": "qurğunu göndərdi: {{to}}, göndəriş {{shipment}}. Əvvəl burada idi: {{from}}",
+				"warrantyRestarted": "{{said}} və zəmanəti yenidən başlatdı"
+			},
+			"import": {
+				"action": "İdxal et",
+				"description": "Qurğuları cədvəldən əlavə edin. Hər sətirdə müştəri nömrəsi və ya adı, həmçinin seriya nömrəsi və ya ad göstərin.",
+				"title": "Qurğuları idxal edin"
+			},
+			"list": {
+				"anyCustomer": "İstənilən müştəri",
+				"anyItem": "İstənilən məhsul",
+				"anyStatus": "İstənilən status",
+				"clear": "Filtrləri təmizlə",
+				"emptyDescription": "Qurğu bir müştəridəki bir məhsuldur. Xidmət göstərdiklərinizi əlavə edin və ya siyahı idxal edin.",
+				"emptyTitle": "Hələ qurğu yoxdur",
+				"more": "Daha çox göstər",
+				"noMatchDescription": "Başqa axtarış yoxlayın və ya filtrləri təmizləyin.",
+				"noMatchTitle": "Uyğun qurğu yoxdur",
+				"search": "Qurğuları axtar",
+				"statusLabel": "Status",
+				"warranty": {
+					"any": "İstənilən zəmanət",
+					"covered": "Zəmanətdədir",
+					"ending": "Tezliklə bitir",
+					"expired": "Zəmanətdən çıxıb"
+				},
+				"warrantyLabel": "Zəmanət",
+				"warrantyUntil": "Zəmanət: {{date}} tarixinədək"
+			},
+			"move": {
+				"customer": "Yeni müştəri",
+				"date": "Köçürülmə tarixi",
+				"dateHint": "Bu gün üçün boş saxlayın.",
+				"description": "İndi buradadır: {{customer}}.",
+				"note": "Qeyd",
+				"restart": "Zəmanəti yenidən başlat",
+				"restartHint": "Zəmanət köçürülmə günündən hesablanır.",
+				"same": "Qurğu artıq bu müştəridədir.",
+				"submit": "Qurğunu köçür",
+				"title": "Başqa müştəriyə köçürün"
+			},
+			"page": {
+				"back": "Qurğulara qayıt",
+				"cameBackFrom": "Müştəridən geri gəlib",
+				"deleteDescription": "Qurğu və onun tarixçəsi birdəfəlik silinir. Göndərilmiş və ya işləri, qaytarmaları olan qurğular silinə bilməz. Əvəzində onları istismardan çıxarın.",
+				"details": "Təfərrüatlar",
+				"doneOn": "Tamamlanıb: {{date}}",
+				"endedOn": "Bitib: {{date}}",
+				"noJobs": "Bu qurğu üçün hələ iş yoxdur.",
+				"noReturns": "Bu qurğu heç vaxt geri qaytarılmayıb.",
+				"notFoundDescription": "Silinmiş ola bilər və ya ona girişiniz olmaya bilər.",
+				"notFoundTitle": "Qurğu tapılmadı",
+				"noWarranty": "Yoxdur",
+				"shipments": "Göndərişlər",
+				"shippedTo": "Müştəriyə göndərilib",
+				"underWarranty": "Zəmanətdədir",
+				"until": "{{date}} tarixinədək",
+				"views": {
+					"files": "Fayllar",
+					"history": "Tarixçə",
+					"unit": "Qurğu"
+				}
+			},
+			"picker": {
+				"error": "Qurğular yüklənə bilmədi.",
+				"loading": "Yüklənir",
+				"none": "Qurğu tapılmadı",
+				"placeholder": "Qurğu seçin",
+				"search": "Seriya nömrəsi və ya ad üzrə axtar"
+			},
+			"retire": {
+				"description": "İstismardan çıxarılmış qurğu tarixçəsi ilə siyahıda qalır. Ona yeni iş və ya qaytarma açıla bilməz.",
+				"reason": "Səbəb",
+				"title": "{{name}} istismardan çıxarılsın?"
+			},
+			"saveError": "Qurğu saxlanıla bilmədi.",
+			"status": {
+				"at_depot": "Emalatxanamızda",
+				"in_service": "İstismarda",
+				"retired": "İstismardan çıxarılıb",
+				"returned": "Geri qaytarılıb"
+			},
+			"toast": {
+				"created": "{{name}} əlavə edildi",
+				"inService": "Qurğu yenidən istismardadır",
+				"moved": "Qurğu köçürüldü: {{customer}}",
+				"retired": "Qurğu istismardan çıxarıldı",
+				"saved": "Qurğu saxlanıldı"
+			},
+			"warranty": {
+				"covered": "Zəmanətdədir",
+				"expired": "Zəmanətdən çıxıb",
+				"labourOnly": "Əmək zəmanətdədir",
+				"none": "Zəmanət yoxdur",
+				"partsOnly": "Hissələr zəmanətdədir"
+			},
+			"webhookFamily": {
+				"description": "Qurğu əlavə edilir, dəyişdirilir, köçürülür, göndərilir və ya istismardan çıxarılır.",
+				"label": "Müştəri qurğuları"
+			}
+		}
 	}
 }

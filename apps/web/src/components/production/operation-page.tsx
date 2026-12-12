@@ -24,6 +24,7 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { OperationSkillPanel } from "@/components/people/operation-skills";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import { Badge } from "@/components/ui/badge";
@@ -269,6 +270,10 @@ export function OperationScreen({
         posting={posting}
         lotId={lotId}
         mayReopen={operation.canOverride && !onDevice}
+      />
+      <OperationSkillPanel
+        workspaceId={workspaceId}
+        operationId={operation.id}
       />
       <div className="flex min-w-0 flex-col gap-4">
         <ViewTabs

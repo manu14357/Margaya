@@ -14,6 +14,7 @@ import {
   RecordSection,
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
+import { OperationSkillField } from "@/components/people/person-picker";
 import { InstructionPicker } from "@/components/production/instruction-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -492,6 +493,7 @@ type OperationForm = {
   workCenterId: string | null;
   workCenterText: string;
   processId: string | null;
+  skillId: string | null;
   setupMinutes: string;
   parallel: boolean;
   instruction: string;
@@ -509,6 +511,7 @@ function initialOperation(
     workCenterId: operation?.workCenter?.id ?? null,
     workCenterText: operation?.workCenterText ?? "",
     processId: operation?.process?.id ?? null,
+    skillId: operation?.skill?.id ?? null,
     setupMinutes: operation?.setupMinutes ?? "0",
     parallel: operation?.parallel ?? false,
     instruction: operation?.instruction ?? "",
@@ -620,6 +623,7 @@ function OperationDialog({
         ? null
         : form.workCenterText.trim() || null,
       processId: form.processId,
+      skillId: form.skillId,
       setupMinutes: typedDecimal(form.setupMinutes) || "0",
       runMinutes,
       parallel: form.parallel,
@@ -713,6 +717,12 @@ function OperationDialog({
                   }))}
                 />
               </div>
+              <OperationSkillField
+                workspaceId={workspaceId}
+                value={form.skillId}
+                name={editing?.skill?.name}
+                onChange={(value) => set("skillId", value)}
+              />
               {workCenters.length > 0 && (
                 <div className="space-y-1.5">
                   <Label htmlFor={`${id}-center`}>

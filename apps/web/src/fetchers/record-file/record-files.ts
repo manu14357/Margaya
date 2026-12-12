@@ -53,6 +53,33 @@ export async function listRecordFiles(ref: RecordFileRef) {
   return (await response.json()) as RecordFileList;
 }
 
+type NewRecordFile = {
+  fileName: string;
+  contentType: string;
+  size: number;
+  kind: "file" | "thumbnail";
+};
+
+/** Step 1 of 3: where the bytes go, as a presigned PUT. */
+export async function startRecordFileUpload(
+  ref: RecordFileRef,
+  json: NewRecordFile,
+) {
+  const response = await files().upload.$post({ param: ref, json });
+  await ok(response);
+  return response.json();
+}
+
+/** Step 3 of 3: records the stored bytes; the same key, the same file. */
+export async function finalizeRecordFile(
+  ref: RecordFileRef,
+  json: NewRecordFile & { key: string },
+): Promise<RecordFile> {
+  const response = await files().$post({ param: ref, json });
+  await ok(response);
+  return (await response.json()) as RecordFile;
+}
+
 /**
  * Adds one file to the record: a presigned PUT from the API, the bytes to
  * storage, then finalize. Returns the recorded file.
@@ -71,23 +98,14 @@ export async function uploadRecordFile(
   const fileName = options.name || file.name || "file";
   const contentType = file.type || "application/octet-stream";
   const kind = options.kind ?? "file";
-  const started = await files().upload.$post({
-    param: ref,
-    json: { fileName, contentType, size: file.size, kind },
-  });
-  await ok(started);
-  const upload = await started.json();
+  const about = { fileName, contentType, size: file.size, kind };
+  const upload = await startRecordFileUpload(ref, about);
   // Presigned storage URL, not an API route: the client would add JSON headers.
   await putFile(upload.uploadUrl, upload.headers, file, {
     signal: options.signal,
     onProgress: options.onProgress,
   });
-  const finalized = await files().$post({
-    param: ref,
-    json: { key: upload.key, fileName, contentType, size: file.size, kind },
-  });
-  await ok(finalized);
-  return (await finalized.json()) as RecordFile;
+  return finalizeRecordFile(ref, { ...about, key: upload.key });
 }
 
 export async function updateRecordFile(
