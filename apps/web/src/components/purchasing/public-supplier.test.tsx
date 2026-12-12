@@ -66,6 +66,7 @@ const blank = {
 const quote = (over: Partial<PublicQuote> = {}): PublicQuote => ({
   company,
   supplierName: "Bolt Supply",
+  buyerName: null,
   number: "RFQ-00001",
   title: "Brackets for March",
   note: null,
@@ -298,6 +299,18 @@ describe("PublicQuotePage", () => {
     expect(
       screen.getAllByLabelText("purchasing:public.quote.unitPrice"),
     ).toHaveLength(3);
+  });
+
+  it("names the buyer when there is one", () => {
+    const { unmount } = show(quote());
+    expect(document.body.textContent).not.toContain(
+      "purchasing:public.quote.buyer",
+    );
+    unmount();
+    show(quote({ buyerName: "Ana Buyer" }));
+    expect(document.body.textContent).toContain(
+      "purchasing:public.quote.buyer",
+    );
   });
 
   it("is read-only once the request is closed", () => {

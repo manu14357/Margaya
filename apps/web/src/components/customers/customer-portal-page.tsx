@@ -16,6 +16,7 @@ import {
   getCustomerPortal,
   getPortalFile,
   type PortalFile,
+  type PortalInvoice,
   type PortalJob,
   type PortalOrder,
   type PortalQuote,
@@ -27,7 +28,8 @@ import { toast } from "@/lib/toast";
 
 /**
  * A customer's portal, opened from a link: its orders with what left, quotes
- * that wait for an answer, service jobs and shared files. Read-only.
+ * that wait for an answer, service jobs, invoices to pay (only on a link that
+ * shows prices) and shared files. Read-only.
  */
 export function CustomerPortalPage({ token }: { token: string }) {
   const { t } = useTranslation();
@@ -58,9 +60,14 @@ export function CustomerPortalPage({ token }: { token: string }) {
 
 function Portal({ token, portal }: { token: string; portal: CustomerPortal }) {
   const { t } = useTranslation();
-  const { orders, quotes, jobs, files } = portal;
+  const { orders, quotes, jobs, invoices, files } = portal;
   const nothing =
-    orders.length + quotes.length + jobs.length + files.length === 0;
+    orders.length +
+      quotes.length +
+      jobs.length +
+      invoices.length +
+      files.length ===
+    0;
   return (
     <>
       <SupplierHeader
@@ -84,6 +91,9 @@ function Portal({ token, portal }: { token: string; portal: CustomerPortal }) {
       </Section>
       <Section title={t("customerPortal:jobs.title")} items={jobs}>
         {(job) => <JobCard key={job.number} job={job} />}
+      </Section>
+      <Section title={t("customerPortal:invoices.title")} items={invoices}>
+        {(invoice) => <InvoiceCard key={invoice.number} invoice={invoice} />}
       </Section>
       <Section title={t("customerPortal:files.title")} items={files}>
         {(file) => <FileRow key={file.id} token={token} file={file} />}
@@ -314,6 +324,37 @@ function QuoteCard({ quote }: { quote: PortalQuote }) {
       </ul>
       <p className="border-border/60 border-t px-4 py-2.5 text-muted-foreground text-xs">
         {t("customerPortal:quotes.answer")}
+      </p>
+    </Card>
+  );
+}
+
+function InvoiceCard({ invoice }: { invoice: PortalInvoice }) {
+  const { t } = useTranslation();
+  const day = useDay();
+  const amount = useAmount();
+  return (
+    <Card
+      number={invoice.number}
+      status={
+        invoice.overdue
+          ? t("customerPortal:invoices.overdue")
+          : t("customerPortal:invoices.open")
+      }
+      facts={[
+        t("customerPortal:invoices.dated", { date: day(invoice.invoiceDate) }),
+        t("customerPortal:invoices.due", { date: day(invoice.dueDate) }),
+        invoice.customerPo &&
+          t("customerPortal:yourReference", { reference: invoice.customerPo }),
+        invoice.orderNumber &&
+          t("customerPortal:invoices.forOrder", {
+            number: invoice.orderNumber,
+          }),
+      ]}
+    >
+      <p className="flex justify-between gap-4 border-border/60 border-t bg-muted/40 px-4 py-2.5 font-medium text-sm tabular-nums">
+        <span>{t("customerPortal:invoices.total")}</span>
+        <span>{amount(invoice.total, invoice.currency)}</span>
       </p>
     </Card>
   );

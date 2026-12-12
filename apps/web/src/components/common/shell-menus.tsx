@@ -6,6 +6,7 @@ import {
   Code,
   Command as CommandIcon,
   FolderPlus,
+  Info,
   Keyboard,
   Lightbulb,
   LogOut,
@@ -25,6 +26,7 @@ import {
   openCommandPalette,
   requestCreate,
 } from "@/components/command-palette/palette-store";
+import { AboutDialog } from "@/components/common/about-dialog";
 import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { openFeedbackDialog } from "@/components/feedback/feedback-dialog-store";
 import { useFeedbackAvailable } from "@/components/feedback/feedback-host";
@@ -33,6 +35,7 @@ import { FocusSubmenu } from "@/components/notification/focus-mode";
 import { useSignOutGuard } from "@/components/offline/sign-out-warning";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ThemeToggleDropdown } from "@/components/theme-toggle-dropdown";
+import { requestPageTips } from "@/components/tips/tips-store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -44,6 +47,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
+import { useOptionalSidebar } from "@/components/ui/sidebar";
 import { APP_VERSION, CHANGELOG_URL } from "@/components/version-display";
 import { shortcuts } from "@/constants/shortcuts";
 import {
@@ -155,12 +159,17 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
   const sourceUrl = config?.sourceCodeUrl ?? GITHUB_REPOSITORY_URL;
   const feedbackAvailable = useFeedbackAvailable();
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const introsHidden = useUserPreferencesStore(
     (state) => state.dismissedModuleIntros.length > 0,
   );
   const resetModuleIntros = useUserPreferencesStore(
     (state) => state.resetModuleIntros,
   );
+  const tipsOff = useUserPreferencesStore((state) => state.tipsOff);
+  const setTipsOff = useUserPreferencesStore((state) => state.setTipsOff);
+  // On phones Help lives in the menu sheet, which would cover the tour.
+  const sidebar = useOptionalSidebar();
 
   return (
     <>
@@ -199,6 +208,26 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
               <BookA />
               {t("navigation:shell.glossary")}
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                sidebar?.setOpenMobile(false);
+                requestPageTips();
+              }}
+            >
+              <Lightbulb />
+              {t("tips:help.show")}
+            </DropdownMenuItem>
+            {tipsOff && (
+              <DropdownMenuItem
+                onClick={() => {
+                  setTipsOff(false);
+                  toast.success(t("tips:help.turnedOn"));
+                }}
+              >
+                <Lightbulb />
+                {t("tips:help.turnOn")}
+              </DropdownMenuItem>
+            )}
             {introsHidden && (
               <DropdownMenuItem
                 onClick={() => {
@@ -233,6 +262,10 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
               <Code />
               {t("navigation:shell.sourceCode")}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setAboutOpen(true)}>
+              <Info />
+              {t("navigation:shell.about")}
+            </DropdownMenuItem>
             {feedbackAvailable && (
               <>
                 <DropdownMenuSeparator />
@@ -246,6 +279,11 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
         </DropdownMenuContent>
       </DropdownMenu>
       <GlossaryDialog open={glossaryOpen} onOpenChange={setGlossaryOpen} />
+      <AboutDialog
+        open={aboutOpen}
+        onOpenChange={setAboutOpen}
+        sourceUrl={sourceUrl}
+      />
     </>
   );
 }

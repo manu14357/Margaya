@@ -12,6 +12,8 @@ const m = vi.hoisted(() => ({
   order: undefined as unknown,
   error: null as unknown,
   costs: true,
+  create: true,
+  inProject: true,
   move: vi.fn(),
   copy: vi.fn(),
   navigate: vi.fn(),
@@ -36,6 +38,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadCosts: () => m.costs,
     canReadItems: () => true,
     canUpdateWorkOrders: () => true,
+    canCreateWorkOrders: () => m.create,
+    canInProject: () => m.inProject,
     canDeleteTasks: () => true,
     canReadWorkInstructions: () => false,
   }),
@@ -146,6 +150,9 @@ vi.mock("./order-stops-section", () => ({
   StopReasonFields: named("reason"),
 }));
 vi.mock("./order-parts", () => ({ OrderPartsSection: named("parts") }));
+vi.mock("@/components/people/order-skill-passes", () => ({
+  OrderSkillPasses: () => null,
+}));
 vi.mock("./order-properties", () => ({ OrderProperties: named("facts") }));
 vi.mock("./order-edit-dialog", () => ({ OrderEditDialog: () => null }));
 
@@ -186,6 +193,8 @@ beforeEach(() => {
   m.order = order();
   m.error = null;
   m.costs = true;
+  m.create = true;
+  m.inProject = true;
   m.move.mockReset().mockResolvedValue(order({ status: "released" }));
   m.copy.mockReset();
   m.navigate.mockReset();
@@ -228,6 +237,24 @@ describe("OrderPage", () => {
     fireEvent.click(screen.getByTestId("primary"));
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(m.move).not.toHaveBeenCalled();
+  });
+
+  it("duplicates only for someone who may create orders and tasks there", () => {
+    m.order = order({
+      status: "released",
+      allowedActions: ["duplicate"],
+    } as Partial<WorkOrder>);
+    show();
+    expect(more()).toEqual(["traveler", "duplicate"]);
+    cleanup();
+    m.create = false;
+    show();
+    expect(more()).toEqual(["traveler"]);
+    cleanup();
+    m.create = true;
+    m.inProject = false;
+    show();
+    expect(more()).toEqual(["traveler"]);
   });
 
   it("is read-only without any allowed action", () => {

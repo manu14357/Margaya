@@ -16,6 +16,7 @@ import type {
 import { useCreateInspection } from "@/hooks/mutations/inspection/use-inspection-mutations";
 import type { OperationActions } from "@/hooks/mutations/production/use-floor-mutations";
 import { useUploadRecordFile } from "@/hooks/mutations/record-file/use-record-service-mutations";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import { BIG_BUTTON, type FloorPosting } from "./floor-ui";
@@ -352,6 +353,11 @@ function InspectionStep({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const create = useCreateInspection(operation.taskId);
+  // A run is a task change of the order's project: the API checks it too.
+  const mayRun = useWorkspacePermission().canInProject(
+    operation.project.id,
+    "updateTasks",
+  );
   const { run } = inspection;
   const over = run?.status === "completed";
   const failed = run?.outcome === "fail";
@@ -420,7 +426,7 @@ function InspectionStep({
             : t("production:floor.inspection.continue")}
         </Button>
       )}
-      {enabled && (!run || (over && failed)) && (
+      {enabled && mayRun && (!run || (over && failed)) && (
         <Button
           variant={run ? "outline" : "default"}
           className={BIG_BUTTON}

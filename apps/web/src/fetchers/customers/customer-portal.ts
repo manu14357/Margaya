@@ -12,6 +12,7 @@ export type CustomerPortal = InferResponseType<Api["$get"], 200>;
 export type PortalOrder = CustomerPortal["orders"][number];
 export type PortalQuote = CustomerPortal["quotes"][number];
 export type PortalJob = CustomerPortal["jobs"][number];
+export type PortalInvoice = CustomerPortal["invoices"][number];
 export type PortalFile = CustomerPortal["files"][number];
 
 // Through `init`, as plain headers: the shared client drops what is passed as

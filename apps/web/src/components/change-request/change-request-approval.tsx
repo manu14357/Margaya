@@ -112,7 +112,8 @@ export function ChangeRequestApproval({
           ))}
         </ul>
       )}
-      {stage === "in_review" && state === "rejected" && (
+      {/* A rejection sends the change back to draft by itself. */}
+      {lastRound && state === "rejected" && (
         <p className="text-sm">{t("changeRequests:approval.afterRejection")}</p>
       )}
       {stage === "in_review" && state === "none" && (

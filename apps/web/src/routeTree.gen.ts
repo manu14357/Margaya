@@ -50,6 +50,7 @@ import { Route as InvitationAcceptInviteIdRouteImport } from './routes/invitatio
 import { Route as LayoutAuthenticatedDashboardIndexRouteImport } from './routes/_layout/_authenticated/dashboard/index'
 import { Route as LayoutAuthenticatedDashboardInvitationsRouteImport } from './routes/_layout/_authenticated/dashboard/invitations'
 import { Route as LayoutAuthenticatedDashboardSettingsRouteImport } from './routes/_layout/_authenticated/dashboard/settings'
+import { Route as LayoutAuthenticatedDashboardSettingsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/settings/index'
 import { Route as LayoutAuthenticatedDashboardSettingsAccountRouteImport } from './routes/_layout/_authenticated/dashboard/settings/account'
 import { Route as LayoutAuthenticatedDashboardSettingsInstanceRouteImport } from './routes/_layout/_authenticated/dashboard/settings/instance'
 import { Route as LayoutAuthenticatedDashboardSettingsProjectsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/projects'
@@ -74,6 +75,7 @@ import { Route as LayoutAuthenticatedDashboardSettingsInstanceIntegrationsRouteI
 import { Route as LayoutAuthenticatedDashboardSettingsInstancePublicBoardsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/instance/public-boards'
 import { Route as LayoutAuthenticatedDashboardSettingsInstanceUsersRouteImport } from './routes/_layout/_authenticated/dashboard/settings/instance/users'
 import { Route as LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRouteImport } from './routes/_layout/_authenticated/dashboard/settings/instance/workspaces'
+import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceModuleRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/$module'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/agents'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai'
 import { Route as LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRouteImport } from './routes/_layout/_authenticated/dashboard/settings/workspace/ai-governance'
@@ -414,6 +416,12 @@ const LayoutAuthenticatedDashboardSettingsRoute =
     path: '/settings',
     getParentRoute: () => LayoutAuthenticatedDashboardRoute,
   } as any)
+const LayoutAuthenticatedDashboardSettingsIndexRoute =
+  LayoutAuthenticatedDashboardSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LayoutAuthenticatedDashboardSettingsRoute,
+  } as any)
 const LayoutAuthenticatedDashboardSettingsAccountRoute =
   LayoutAuthenticatedDashboardSettingsAccountRouteImport.update({
     id: '/account',
@@ -557,6 +565,12 @@ const LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute =
     id: '/workspaces',
     path: '/workspaces',
     getParentRoute: () => LayoutAuthenticatedDashboardSettingsInstanceRoute,
+  } as any)
+const LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute =
+  LayoutAuthenticatedDashboardSettingsWorkspaceModuleRouteImport.update({
+    id: '/$module',
+    path: '/$module',
+    getParentRoute: () => LayoutAuthenticatedDashboardSettingsWorkspaceRoute,
   } as any)
 const LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute =
   LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRouteImport.update({
@@ -1630,6 +1644,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/workspace': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRouteWithChildren
   '/dashboard/workspace/$workspaceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteWithChildren
   '/dashboard/workspace/create': typeof LayoutAuthenticatedDashboardWorkspaceCreateRoute
+  '/dashboard/settings/': typeof LayoutAuthenticatedDashboardSettingsIndexRoute
   '/dashboard/settings/account/developer': typeof LayoutAuthenticatedDashboardSettingsAccountDeveloperRoute
   '/dashboard/settings/account/information': typeof LayoutAuthenticatedDashboardSettingsAccountInformationRoute
   '/dashboard/settings/account/notifications': typeof LayoutAuthenticatedDashboardSettingsAccountNotificationsRoute
@@ -1647,6 +1662,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/instance/public-boards': typeof LayoutAuthenticatedDashboardSettingsInstancePublicBoardsRoute
   '/dashboard/settings/instance/users': typeof LayoutAuthenticatedDashboardSettingsInstanceUsersRoute
   '/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
+  '/dashboard/settings/workspace/$module': typeof LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute
   '/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
   '/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
@@ -1813,12 +1829,12 @@ export interface FileRoutesByTo {
   '/profile-setup': typeof LayoutAuthenticatedProfileSetupRoute
   '/invitation/accept/$inviteId': typeof InvitationAcceptInviteIdRoute
   '/dashboard/invitations': typeof LayoutAuthenticatedDashboardInvitationsRoute
-  '/dashboard/settings': typeof LayoutAuthenticatedDashboardSettingsRouteWithChildren
   '/dashboard': typeof LayoutAuthenticatedDashboardIndexRoute
   '/dashboard/settings/account': typeof LayoutAuthenticatedDashboardSettingsAccountRouteWithChildren
   '/dashboard/settings/projects': typeof LayoutAuthenticatedDashboardSettingsProjectsRouteWithChildren
   '/dashboard/settings/workspace': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRouteWithChildren
   '/dashboard/workspace/create': typeof LayoutAuthenticatedDashboardWorkspaceCreateRoute
+  '/dashboard/settings': typeof LayoutAuthenticatedDashboardSettingsIndexRoute
   '/dashboard/settings/account/developer': typeof LayoutAuthenticatedDashboardSettingsAccountDeveloperRoute
   '/dashboard/settings/account/information': typeof LayoutAuthenticatedDashboardSettingsAccountInformationRoute
   '/dashboard/settings/account/notifications': typeof LayoutAuthenticatedDashboardSettingsAccountNotificationsRoute
@@ -1836,6 +1852,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/instance/public-boards': typeof LayoutAuthenticatedDashboardSettingsInstancePublicBoardsRoute
   '/dashboard/settings/instance/users': typeof LayoutAuthenticatedDashboardSettingsInstanceUsersRoute
   '/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
+  '/dashboard/settings/workspace/$module': typeof LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute
   '/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
   '/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
@@ -2015,6 +2032,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/workspace': typeof LayoutAuthenticatedDashboardSettingsWorkspaceRouteWithChildren
   '/_layout/_authenticated/dashboard/workspace/$workspaceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteWithChildren
   '/_layout/_authenticated/dashboard/workspace/create': typeof LayoutAuthenticatedDashboardWorkspaceCreateRoute
+  '/_layout/_authenticated/dashboard/settings/': typeof LayoutAuthenticatedDashboardSettingsIndexRoute
   '/_layout/_authenticated/dashboard/settings/account/developer': typeof LayoutAuthenticatedDashboardSettingsAccountDeveloperRoute
   '/_layout/_authenticated/dashboard/settings/account/information': typeof LayoutAuthenticatedDashboardSettingsAccountInformationRoute
   '/_layout/_authenticated/dashboard/settings/account/notifications': typeof LayoutAuthenticatedDashboardSettingsAccountNotificationsRoute
@@ -2032,6 +2050,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/settings/instance/public-boards': typeof LayoutAuthenticatedDashboardSettingsInstancePublicBoardsRoute
   '/_layout/_authenticated/dashboard/settings/instance/users': typeof LayoutAuthenticatedDashboardSettingsInstanceUsersRoute
   '/_layout/_authenticated/dashboard/settings/instance/workspaces': typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRoute
+  '/_layout/_authenticated/dashboard/settings/workspace/$module': typeof LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute
   '/_layout/_authenticated/dashboard/settings/workspace/agents': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   '/_layout/_authenticated/dashboard/settings/workspace/ai': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
   '/_layout/_authenticated/dashboard/settings/workspace/ai-governance': typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
@@ -2210,6 +2229,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/workspace'
     | '/dashboard/workspace/$workspaceId'
     | '/dashboard/workspace/create'
+    | '/dashboard/settings/'
     | '/dashboard/settings/account/developer'
     | '/dashboard/settings/account/information'
     | '/dashboard/settings/account/notifications'
@@ -2227,6 +2247,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/instance/public-boards'
     | '/dashboard/settings/instance/users'
     | '/dashboard/settings/instance/workspaces'
+    | '/dashboard/settings/workspace/$module'
     | '/dashboard/settings/workspace/agents'
     | '/dashboard/settings/workspace/ai'
     | '/dashboard/settings/workspace/ai-governance'
@@ -2393,12 +2414,12 @@ export interface FileRouteTypes {
     | '/profile-setup'
     | '/invitation/accept/$inviteId'
     | '/dashboard/invitations'
-    | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/settings/account'
     | '/dashboard/settings/projects'
     | '/dashboard/settings/workspace'
     | '/dashboard/workspace/create'
+    | '/dashboard/settings'
     | '/dashboard/settings/account/developer'
     | '/dashboard/settings/account/information'
     | '/dashboard/settings/account/notifications'
@@ -2416,6 +2437,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/instance/public-boards'
     | '/dashboard/settings/instance/users'
     | '/dashboard/settings/instance/workspaces'
+    | '/dashboard/settings/workspace/$module'
     | '/dashboard/settings/workspace/agents'
     | '/dashboard/settings/workspace/ai'
     | '/dashboard/settings/workspace/ai-governance'
@@ -2594,6 +2616,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/workspace'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId'
     | '/_layout/_authenticated/dashboard/workspace/create'
+    | '/_layout/_authenticated/dashboard/settings/'
     | '/_layout/_authenticated/dashboard/settings/account/developer'
     | '/_layout/_authenticated/dashboard/settings/account/information'
     | '/_layout/_authenticated/dashboard/settings/account/notifications'
@@ -2611,6 +2634,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/settings/instance/public-boards'
     | '/_layout/_authenticated/dashboard/settings/instance/users'
     | '/_layout/_authenticated/dashboard/settings/instance/workspaces'
+    | '/_layout/_authenticated/dashboard/settings/workspace/$module'
     | '/_layout/_authenticated/dashboard/settings/workspace/agents'
     | '/_layout/_authenticated/dashboard/settings/workspace/ai'
     | '/_layout/_authenticated/dashboard/settings/workspace/ai-governance'
@@ -3058,6 +3082,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardRoute
     }
+    '/_layout/_authenticated/dashboard/settings/': {
+      id: '/_layout/_authenticated/dashboard/settings/'
+      path: '/'
+      fullPath: '/dashboard/settings/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsRoute
+    }
     '/_layout/_authenticated/dashboard/settings/account': {
       id: '/_layout/_authenticated/dashboard/settings/account'
       path: '/account'
@@ -3225,6 +3256,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/settings/instance/workspaces'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsInstanceWorkspacesRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardSettingsInstanceRoute
+    }
+    '/_layout/_authenticated/dashboard/settings/workspace/$module': {
+      id: '/_layout/_authenticated/dashboard/settings/workspace/$module'
+      path: '/$module'
+      fullPath: '/dashboard/settings/workspace/$module'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceModuleRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRoute
     }
     '/_layout/_authenticated/dashboard/settings/workspace/agents': {
       id: '/_layout/_authenticated/dashboard/settings/workspace/agents'
@@ -4246,6 +4284,7 @@ const LayoutAuthenticatedDashboardSettingsProjectsRouteWithChildren =
   )
 
 interface LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren {
+  LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute
   LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceAiGovernanceRoute
@@ -4272,6 +4311,8 @@ interface LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren {
 
 const LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren: LayoutAuthenticatedDashboardSettingsWorkspaceRouteChildren =
   {
+    LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute:
+      LayoutAuthenticatedDashboardSettingsWorkspaceModuleRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceAgentsRoute,
     LayoutAuthenticatedDashboardSettingsWorkspaceAiRoute:
@@ -4328,6 +4369,7 @@ interface LayoutAuthenticatedDashboardSettingsRouteChildren {
   LayoutAuthenticatedDashboardSettingsInstanceRoute: typeof LayoutAuthenticatedDashboardSettingsInstanceRouteWithChildren
   LayoutAuthenticatedDashboardSettingsProjectsRoute: typeof LayoutAuthenticatedDashboardSettingsProjectsRouteWithChildren
   LayoutAuthenticatedDashboardSettingsWorkspaceRoute: typeof LayoutAuthenticatedDashboardSettingsWorkspaceRouteWithChildren
+  LayoutAuthenticatedDashboardSettingsIndexRoute: typeof LayoutAuthenticatedDashboardSettingsIndexRoute
 }
 
 const LayoutAuthenticatedDashboardSettingsRouteChildren: LayoutAuthenticatedDashboardSettingsRouteChildren =
@@ -4340,6 +4382,8 @@ const LayoutAuthenticatedDashboardSettingsRouteChildren: LayoutAuthenticatedDash
       LayoutAuthenticatedDashboardSettingsProjectsRouteWithChildren,
     LayoutAuthenticatedDashboardSettingsWorkspaceRoute:
       LayoutAuthenticatedDashboardSettingsWorkspaceRouteWithChildren,
+    LayoutAuthenticatedDashboardSettingsIndexRoute:
+      LayoutAuthenticatedDashboardSettingsIndexRoute,
   }
 
 const LayoutAuthenticatedDashboardSettingsRouteWithChildren =

@@ -1,10 +1,31 @@
-import { DEFAULT_ROLE_NAMES, statement } from "@margaya/permissions";
+import {
+  builtInRoles,
+  DEFAULT_ROLE_NAMES,
+  type PermissionArea,
+  type RoleTemplate,
+  roleTemplates,
+} from "@margaya/permissions";
 import { createFileRoute } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { Plus, Shield, Trash2, X } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutTemplate,
+  Plus,
+  Search,
+  Shield,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhoCanSection } from "@/components/role-report/who-can-section";
+import {
+  areaPairs,
+  buildCatalog,
+  type CatalogLabels,
+  type MatrixRole,
+} from "@/components/roles/permission-catalog";
+import { PermissionMatrix } from "@/components/roles/permission-matrix";
 import {
   SettingsGroupMessage,
   SettingsPage,
@@ -36,6 +57,14 @@ import {
 } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/components/ui/menu";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import useCreateWorkspaceRole from "@/hooks/mutations/workspace/use-create-workspace-role";
@@ -44,6 +73,7 @@ import useUpdateWorkspaceRole from "@/hooks/mutations/workspace/use-update-works
 import useWorkspaceRoles, {
   type WorkspaceRole,
 } from "@/hooks/queries/workspace/use-workspace-roles";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 
@@ -648,6 +678,11 @@ const PERMISSION_LABELS: Record<
     label: "Cancel work orders",
     description: "Cancel work orders that won't be finished.",
   },
+  "work_order:supervise": {
+    label: "Supervise work orders",
+    description:
+      "Finish a work instruction while required steps are still open, giving a reason that is kept.",
+  },
   "work_instruction:read": {
     label: "View work instructions",
     description: "See work instructions.",
@@ -686,6 +721,11 @@ const PERMISSION_LABELS: Record<
     label: "View sales prices",
     description:
       "See prices, discounts and totals on quotes, orders and price lists. Margins also need the right to view costs.",
+  },
+  "sales_price:update": {
+    label: "Edit price lists",
+    description:
+      "Change price lists and their prices, and an item's default sale price.",
   },
   "sales_quote:read": {
     label: "View quotes",
@@ -850,6 +890,10 @@ const PERMISSION_LABELS: Record<
     label: "Edit the schedule",
     description: "Plan orders, pin and reorder them, and plan who works where.",
   },
+  "machine_signal:read": {
+    label: "View machines",
+    description: "See what each machine does now and what it did.",
+  },
   "machine_signal:manage": {
     label: "Manage machine signals",
     description:
@@ -969,6 +1013,15 @@ function RouteComponent() {
     error: customRolesErrorValue,
   } = useWorkspaceRoles(workspaceId);
   const [draftActive, setDraftActive] = useState(false);
+  const [draftTemplate, setDraftTemplate] = useState<RoleTemplate | null>(null);
+  const [matrixShowAll, setMatrixShowAll] = useState(false);
+  const apps = useWorkspaceApps(workspaceId || undefined);
+  const enabledApps = useMemo<ReadonlySet<string> | null>(
+    () => (apps.data ? new Set(apps.data) : null),
+    [apps.data],
+  );
+  const catalogLabels = useCatalogLabels();
+  const areaLabel = (area: PermissionArea) => t(AREA_KEYS[area]);
   const [roleToDelete, setRoleToDelete] = useState<WorkspaceRole | null>(null);
   const [openCustom, setOpenCustom] = useState<string[]>([]);
 
@@ -988,6 +1041,45 @@ function RouteComponent() {
     );
     return [...defaults, ...custom];
   }, [customRoles]);
+
+  const matrixAreas = useMemo(
+    () =>
+      buildCatalog({
+        hidden: HIDDEN_RESOURCES,
+        extra: customRoles.map((role) => role.permission),
+        enabledApps,
+        showAll: matrixShowAll,
+        labels: catalogLabels,
+      }),
+    [customRoles, enabledApps, matrixShowAll, catalogLabels],
+  );
+  const matrixRoles = useMemo<MatrixRole[]>(
+    () => [
+      {
+        name: "owner",
+        label: t("team:roles.owner", { defaultValue: "owner" }),
+        permissions: builtInRoles.owner.statements as Partial<
+          Record<string, readonly string[]>
+        >,
+      },
+      ...sortedRoles.map((role) => ({
+        name: role.role,
+        label: isDefaultRole(role.role)
+          ? t(`team:roles.${role.role}`, { defaultValue: role.role })
+          : role.role,
+        permissions: role.permission,
+      })),
+    ],
+    [sortedRoles, t],
+  );
+
+  const startDraft = (template: RoleTemplate | null) => {
+    setDraftTemplate(template);
+    setDraftActive(true);
+    setOpenCustom((prev) =>
+      prev.includes("__draft__") ? prev : [...prev, "__draft__"],
+    );
+  };
 
   if (!isAdmin) {
     return (
@@ -1009,19 +1101,55 @@ function RouteComponent() {
           workspace?.name ?? t("settings:workspaceRoles.thisWorkspace"),
       })}
       actions={
-        <Button
-          size="sm"
-          onClick={() => {
-            setDraftActive(true);
-            setOpenCustom((prev) =>
-              prev.includes("__draft__") ? prev : [...prev, "__draft__"],
-            );
-          }}
-          disabled={draftActive}
-        >
-          <Plus />
-          {t("settings:workspaceRoles.newRole")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Menu>
+            {/* Icon only on phones, so the heading keeps its width. */}
+            <MenuTrigger
+              render={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-label={t("roles:templates.fromTemplate")}
+                />
+              }
+            >
+              <LayoutTemplate aria-hidden />
+              <span className="hidden sm:inline">
+                {t("roles:templates.fromTemplate")}
+              </span>
+              <ChevronDown aria-hidden className="opacity-60" />
+            </MenuTrigger>
+            <MenuPopup align="end" className="max-w-80">
+              <MenuGroup>
+                <MenuGroupLabel>
+                  {t("roles:templates.menuLabel")}
+                </MenuGroupLabel>
+                {roleTemplates.map((template) => (
+                  <MenuItem
+                    key={template.key}
+                    onClick={() => startDraft(template)}
+                    className="flex-col items-start gap-0.5"
+                  >
+                    <span className="font-medium">
+                      {t(TEMPLATE_KEYS[template.key].name)}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {t(TEMPLATE_KEYS[template.key].description)}
+                    </span>
+                  </MenuItem>
+                ))}
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+          <Button
+            size="sm"
+            onClick={() => startDraft(null)}
+            disabled={draftActive && !draftTemplate}
+          >
+            <Plus />
+            {t("settings:workspaceRoles.newRole")}
+          </Button>
+        </div>
       }
     >
       <SettingsSection
@@ -1076,6 +1204,9 @@ function RouteComponent() {
                   </AccordionTrigger>
                   <AccordionPanel className="px-0 pt-0 pb-0">
                     <DraftEditor
+                      key={draftTemplate?.key ?? "blank"}
+                      template={draftTemplate}
+                      enabledApps={enabledApps}
                       workspaceId={workspaceId}
                       existingNames={[
                         ...RESERVED_ROLE_NAMES,
@@ -1083,6 +1214,7 @@ function RouteComponent() {
                       ]}
                       onCreated={(roleName) => {
                         setDraftActive(false);
+                        setDraftTemplate(null);
                         setOpenCustom((prev) => [
                           ...prev.filter((v) => v !== "__draft__"),
                           roleName,
@@ -1090,6 +1222,7 @@ function RouteComponent() {
                       }}
                       onDiscard={() => {
                         setDraftActive(false);
+                        setDraftTemplate(null);
                         setOpenCustom((prev) =>
                           prev.filter((v) => v !== "__draft__"),
                         );
@@ -1160,6 +1293,7 @@ function RouteComponent() {
                         role={role}
                         isDefault={isDefault}
                         onDelete={() => setRoleToDelete(role)}
+                        enabledApps={enabledApps}
                       />
                     </AccordionPanel>
                   </AccordionItem>
@@ -1169,6 +1303,15 @@ function RouteComponent() {
           )}
         </div>
       </SettingsSection>
+
+      <PermissionMatrix
+        areas={matrixAreas}
+        roles={matrixRoles}
+        areaLabel={areaLabel}
+        fileName={rolesCsvName(workspace?.name)}
+        showAll={enabledApps ? matrixShowAll : undefined}
+        onShowAllChange={setMatrixShowAll}
+      />
 
       <WhoCanSection
         workspaceId={workspaceId}
@@ -1199,6 +1342,16 @@ function RouteComponent() {
   );
 }
 
+/** `{workspace}-roles.csv`, safe as a file name. */
+export function rolesCsvName(workspaceName: string | undefined) {
+  const safe =
+    (workspaceName ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "workspace";
+  return `${safe}-roles.csv`;
+}
+
 // The labels the permission list shows, for the "who can" picker too.
 function resourceText(t: TFunction, resource: string) {
   return t(`settings:workspaceRoles.resources.${resource}`, {
@@ -1216,44 +1369,122 @@ function permissionText(t: TFunction, resource: string, action: string) {
   });
 }
 
+function permissionDescription(t: TFunction, resource: string, action: string) {
+  const fallback = PERMISSION_LABELS[`${resource}:${action}`]?.description;
+  if (!fallback) return "";
+  return t(
+    `settings:workspaceRoles.permissions.${resource}.${action}.description`,
+    { defaultValue: fallback },
+  );
+}
+
+function useCatalogLabels(): CatalogLabels {
+  const { t } = useTranslation();
+  return useMemo(
+    () => ({
+      resource: (resource) => resourceText(t, resource),
+      action: (resource, action) => permissionText(t, resource, action),
+      description: (resource, action) =>
+        permissionDescription(t, resource, action),
+    }),
+    [t],
+  );
+}
+
+const AREA_KEYS = {
+  work: "roles:areas.work",
+  make: "roles:areas.make",
+  stock: "roles:areas.stock",
+  buy: "roles:areas.buy",
+  sell: "roles:areas.sell",
+  quality: "roles:areas.quality",
+  maintenance: "roles:areas.maintenance",
+  people: "roles:areas.people",
+  admin: "roles:areas.admin",
+} as const satisfies Record<PermissionArea, string>;
+
+const TEMPLATE_KEYS = {
+  planner: {
+    name: "roles:templates.planner.name",
+    description: "roles:templates.planner.description",
+  },
+  operator: {
+    name: "roles:templates.operator.name",
+    description: "roles:templates.operator.description",
+  },
+  warehouse: {
+    name: "roles:templates.warehouse.name",
+    description: "roles:templates.warehouse.description",
+  },
+  buyer: {
+    name: "roles:templates.buyer.name",
+    description: "roles:templates.buyer.description",
+  },
+  sales: {
+    name: "roles:templates.sales.name",
+    description: "roles:templates.sales.description",
+  },
+  technician: {
+    name: "roles:templates.technician.name",
+    description: "roles:templates.technician.description",
+  },
+  quality_inspector: {
+    name: "roles:templates.quality_inspector.name",
+    description: "roles:templates.quality_inspector.description",
+  },
+  plant_manager: {
+    name: "roles:templates.plant_manager.name",
+    description: "roles:templates.plant_manager.description",
+  },
+} as const satisfies Record<
+  RoleTemplate["key"],
+  { name: string; description: string }
+>;
+
 export function PermissionList({
   permissions,
   selected,
   onToggle,
+  onSetMany,
   readOnly,
   disabled,
+  enabledApps = null,
 }: {
   permissions: Partial<Record<string, string[]>>;
   selected?: Record<string, Set<string>>;
   onToggle?: (resource: string, action: string) => void;
+  /** Turns many actions on or off at once ("All in this group"). */
+  onSetMany?: (pairs: [string, string][], on: boolean) => void;
   readOnly?: boolean;
   disabled?: boolean;
+  /** Apps that are on; null lists every resource. */
+  enabledApps?: ReadonlySet<string> | null;
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const groups = useMemo(() => {
-    const known = statement as Record<string, readonly string[]>;
-    const resources = new Set([
-      ...Object.keys(known),
-      ...Object.keys(permissions),
-      ...Object.keys(selected ?? {}),
-    ]);
-    const visible = [...resources].filter((r) => !HIDDEN_RESOURCES.has(r));
-    return visible.map((resource) => ({
-      resource,
-      actions: [
-        ...new Set([
-          ...(Object.hasOwn(known, resource) ? (known[resource] ?? []) : []),
-          ...(Object.hasOwn(permissions, resource)
-            ? (permissions[resource] ?? [])
-            : []),
-          ...(selected && Object.hasOwn(selected, resource)
-            ? (selected[resource] ?? [])
-            : []),
-        ]),
-      ],
-    }));
-  }, [permissions, selected]);
+  const labels = useCatalogLabels();
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  const selectedLists = useMemo(() => {
+    const out: Record<string, string[]> = {};
+    for (const [resource, set] of Object.entries(selected ?? {}))
+      out[resource] = [...set];
+    return out;
+  }, [selected]);
+  const areas = useMemo(
+    () =>
+      buildCatalog({
+        hidden: HIDDEN_RESOURCES,
+        extra: [permissions, selectedLists],
+        enabledApps,
+        showAll,
+        search,
+        labels,
+      }),
+    [permissions, selectedLists, enabledApps, showAll, search, labels],
+  );
+  const filtersApps = Boolean(enabledApps);
 
   const isChecked = (resource: string, action: string) => {
     if (selected)
@@ -1263,92 +1494,186 @@ export function PermissionList({
       );
     return permissions[resource]?.includes(action) ?? false;
   };
+  const editable = !readOnly && Boolean(onToggle);
 
   return (
     <div className="border-t border-border">
-      {groups.map(({ resource, actions }, groupIndex) => (
-        <div key={resource}>
-          {groupIndex > 0 && <Separator />}
-          <div className="space-y-4 p-4">
-            <p className="text-sm font-medium capitalize">
-              {t(`settings:workspaceRoles.resources.${resource}`, {
-                defaultValue: Object.hasOwn(RESOURCE_LABELS, resource)
-                  ? RESOURCE_LABELS[resource]
-                  : resource.charAt(0).toUpperCase() + resource.slice(1),
-              })}
-            </p>
-            <div className="space-y-4">
-              {actions.map((action, idx) => {
-                const meta = PERMISSION_LABELS[`${resource}:${action}`] ?? {
-                  label: `${action} ${resource}`,
-                  description: "",
-                };
-                const labelKey = `${resource}.${action}.label`;
-                const descriptionKey = `${resource}.${action}.description`;
-                return (
-                  <div key={`${resource}:${action}`}>
-                    {idx > 0 && <Separator className="mb-4" />}
-                    <div className="flex items-center justify-between gap-6">
-                      <div className="space-y-0.5 flex-1 min-w-0">
-                        <Label
-                          className="text-sm font-medium"
-                          htmlFor={`${id}-${resource}-${action}`}
-                        >
-                          {t(
-                            `settings:workspaceRoles.permissions.${labelKey}`,
-                            {
-                              defaultValue: meta.label,
-                            },
-                          )}
-                        </Label>
-                        {meta.description && (
-                          <p className="text-xs text-muted-foreground">
-                            {t(
-                              `settings:workspaceRoles.permissions.${descriptionKey}`,
-                              {
-                                defaultValue: meta.description,
-                              },
-                            )}
-                          </p>
-                        )}
-                      </div>
-                      <Switch
-                        id={`${id}-${resource}-${action}`}
-                        checked={isChecked(resource, action)}
-                        onCheckedChange={
-                          readOnly || !onToggle
-                            ? undefined
-                            : () => onToggle(resource, action)
-                        }
-                        disabled={readOnly || disabled}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+      <div className="flex flex-col gap-2 border-b border-border bg-muted/30 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search
+            aria-hidden
+            className="-translate-y-1/2 pointer-events-none absolute start-2.5 top-1/2 z-10 size-3.5 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("roles:areas.searchPlaceholder")}
+            aria-label={t("roles:areas.searchPlaceholder")}
+            className="ps-8"
+          />
         </div>
-      ))}
+        {filtersApps && (
+          <div className="flex items-center gap-2">
+            <Switch
+              id={`${id}-show-all`}
+              checked={showAll}
+              onCheckedChange={setShowAll}
+            />
+            <Label
+              htmlFor={`${id}-show-all`}
+              className="font-normal text-muted-foreground text-xs"
+            >
+              {t("roles:areas.showAll")}
+            </Label>
+          </div>
+        )}
+      </div>
+      {areas.length === 0 ? (
+        <p className="px-4 py-6 text-center text-muted-foreground text-sm">
+          {t("roles:areas.noMatches")}
+        </p>
+      ) : (
+        areas.map((area) => {
+          const pairs = areaPairs(area);
+          const onCount = pairs.filter(([r, a]) => isChecked(r, a)).length;
+          const all = onCount === pairs.length;
+          const areaLabel = t(AREA_KEYS[area.area]);
+          return (
+            <section
+              key={area.area}
+              aria-label={areaLabel}
+              className="border-b border-border last:border-b-0"
+            >
+              <div className="sticky top-0 z-[1] flex items-center justify-between gap-4 bg-muted/60 px-4 py-2 backdrop-blur-sm">
+                <h3 className="font-semibold text-xs uppercase tracking-wide">
+                  {areaLabel}
+                  <span className="ml-2 font-normal text-muted-foreground normal-case tracking-normal">
+                    {t("roles:areas.count", {
+                      count: pairs.length,
+                      on: onCount,
+                    })}
+                  </span>
+                </h3>
+                {editable && onSetMany && (
+                  <div className="flex items-center gap-2">
+                    <Label
+                      htmlFor={`${id}-all-${area.area}`}
+                      className="font-normal text-muted-foreground text-xs"
+                    >
+                      {t("roles:areas.allInGroup")}
+                    </Label>
+                    <Switch
+                      id={`${id}-all-${area.area}`}
+                      aria-label={t("roles:areas.allInGroupFor", {
+                        area: areaLabel,
+                      })}
+                      checked={all}
+                      onCheckedChange={() => onSetMany(pairs, !all)}
+                      disabled={disabled}
+                    />
+                  </div>
+                )}
+              </div>
+              {area.resources.map(({ resource, label, actions }) => (
+                <div key={resource} className="space-y-3 px-4 py-3">
+                  <p className="font-medium text-muted-foreground text-xs">
+                    {label}
+                  </p>
+                  <div className="space-y-3">
+                    {actions.map((row) => (
+                      <div
+                        key={`${resource}:${row.action}`}
+                        className="flex items-center justify-between gap-6"
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <Label
+                            className="font-medium text-sm"
+                            htmlFor={`${id}-${resource}-${row.action}`}
+                          >
+                            {row.label}
+                          </Label>
+                          {row.description && (
+                            <p className="text-muted-foreground text-xs">
+                              {row.description}
+                            </p>
+                          )}
+                        </div>
+                        <Switch
+                          id={`${id}-${resource}-${row.action}`}
+                          checked={isChecked(resource, row.action)}
+                          onCheckedChange={
+                            editable && onToggle
+                              ? () => onToggle(resource, row.action)
+                              : undefined
+                          }
+                          disabled={readOnly || disabled}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          );
+        })
+      )}
     </div>
   );
 }
 
-function DraftEditor({
+/** Turns actions on or off in an editor's selection. */
+function withMany(
+  prev: Record<string, Set<string>>,
+  pairs: [string, string][],
+  on: boolean,
+) {
+  const next = { ...prev };
+  for (const [resource, action] of pairs) {
+    const set = new Set(next[resource] ?? []);
+    if (on) set.add(action);
+    else set.delete(action);
+    next[resource] = set;
+  }
+  return next;
+}
+
+function toSelection(permissions: Partial<Record<string, string[]>>) {
+  const out: Record<string, Set<string>> = Object.create(null);
+  for (const [resource, actions] of Object.entries(permissions)) {
+    if (actions?.length) out[resource] = new Set(actions);
+  }
+  return out;
+}
+
+export function DraftEditor({
   workspaceId,
   existingNames,
   onCreated,
   onDiscard,
+  template,
+  enabledApps,
 }: {
   workspaceId: string;
   existingNames: string[];
   onCreated: (roleName: string) => void;
   onDiscard: () => void;
+  /** Fills the new role in: it is still a normal custom role. */
+  template?: RoleTemplate | null;
+  enabledApps: ReadonlySet<string> | null;
 }) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
+  const nameId = useId();
+  const [name, setName] = useState(() => {
+    if (!template) return "";
+    const taken = new Set(existingNames.map((n) => n.toLowerCase()));
+    let candidate = template.roleName;
+    for (let n = 2; taken.has(candidate); n++)
+      candidate = `${template.roleName} ${n}`;
+    return candidate;
+  });
   const [permissions, setPermissions] = useState<Record<string, Set<string>>>(
-    {},
+    () => (template ? toSelection(template.permissions) : {}),
   );
   const { mutateAsync: createRole, isPending } = useCreateWorkspaceRole();
 
@@ -1399,7 +1724,7 @@ function DraftEditor({
       <div className="border-t border-border">
         <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="space-y-0.5">
-            <Label className="text-sm font-medium">
+            <Label htmlFor={nameId} className="text-sm font-medium">
               {t("settings:workspaceRoles.nameLabel")}
             </Label>
             <p className="text-xs text-muted-foreground">
@@ -1407,6 +1732,7 @@ function DraftEditor({
             </p>
           </div>
           <Input
+            id={nameId}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("settings:workspaceRoles.namePlaceholder")}
@@ -1421,7 +1747,11 @@ function DraftEditor({
           permissions={{}}
           selected={permissions}
           onToggle={togglePermission}
+          onSetMany={(pairs, on) =>
+            setPermissions((prev) => withMany(prev, pairs, on))
+          }
           disabled={isPending}
+          enabledApps={enabledApps}
         />
       </div>
       <Separator />
@@ -1448,11 +1778,13 @@ export function CustomRoleEditor({
   role,
   isDefault,
   onDelete,
+  enabledApps = null,
 }: {
   workspaceId: string;
   role: WorkspaceRole;
   isDefault?: boolean;
   onDelete: () => void;
+  enabledApps?: ReadonlySet<string> | null;
 }) {
   const { t } = useTranslation();
   const [permissions, setPermissions] = useState<Record<string, Set<string>>>(
@@ -1516,7 +1848,11 @@ export function CustomRoleEditor({
           permissions={role.permission}
           selected={permissions}
           onToggle={togglePermission}
+          onSetMany={(pairs, on) =>
+            setPermissions((prev) => withMany(prev, pairs, on))
+          }
           disabled={isPending}
+          enabledApps={enabledApps}
         />
       </div>
       <Separator />

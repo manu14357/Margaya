@@ -14,6 +14,7 @@ import {
   type FloorQueue,
   type FloorWorkCenters,
   finishOperation,
+  markMachineDown,
   pauseOperation,
   type ReportInput,
   reopenOperation,
@@ -283,6 +284,53 @@ export function useEndShift(workspaceId: string) {
         input: {} as Dated,
         send: (input, key) => endShift(workspaceId, input, key),
       }),
+  });
+}
+
+/**
+ * A queue card dropped on another status: the floor action that leads there,
+ * with the same checks as its button. Online only.
+ */
+export function useMoveQueueCard(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      operationId: string;
+      to: "in_progress" | "paused";
+    }) => {
+      const ref = { workspaceId, operationId: input.operationId };
+      const key = submissionKey();
+      if (input.to === "in_progress") {
+        await startOperation(ref, { kind: "labour" }, key);
+      } else {
+        await pauseOperation(ref, {}, key);
+      }
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: floorKeys.all(workspaceId),
+      });
+      invalidateTimeEntries(queryClient, []);
+    },
+  });
+}
+
+/**
+ * Says the station's machine is down. Online only: maintenance has to hear
+ * it now, and a repeat with the same key raises nothing new.
+ */
+export function useMarkMachineDown(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workCenterId: string; note: string; key: string }) =>
+      markMachineDown(
+        workspaceId,
+        input.workCenterId,
+        { note: input.note },
+        input.key,
+      ),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: floorKeys.all(workspaceId) }),
   });
 }
 

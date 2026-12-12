@@ -106,7 +106,8 @@ describe("useRailDestinations", () => {
   it("shows a module only while it is on and readable, in the saved order", () => {
     expect(rail()).not.toContain("quality");
     m.modules = new Set(["quality", "costing"]);
-    expect(rail().slice(-2)).toEqual(["quality", "costing"]);
+    // Costing sits with the work tools; the plant groups follow them.
+    expect(rail().slice(-2)).toEqual(["costing", "quality"]);
     m.layout = {
       railOrder: ["costing", "home"],
       railHidden: ["quality"],

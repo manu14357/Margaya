@@ -1,14 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type CostingSettingsInput,
+  type CreateExchangeRateInput,
   type CreateExpenseInput,
   type CreateExportInput,
   type CreateRateInput,
   createCostExport,
   createCostRate,
+  createExchangeRate,
   createExpense,
   decideExpense,
   deleteCostRate,
+  deleteExchangeRate,
   type ExpenseDecision,
   type ProjectBudgetInput,
   priceProjectTime,
@@ -61,6 +64,23 @@ export function useDeleteCostRate(workspaceId: string) {
   const refresh = useRefreshCosting(workspaceId);
   return useMutation({
     mutationFn: (rateId: string) => deleteCostRate(workspaceId, rateId),
+    onSuccess: refresh,
+  });
+}
+
+export function useCreateExchangeRate(workspaceId: string) {
+  const refresh = useRefreshCosting(workspaceId);
+  return useMutation({
+    mutationFn: (input: CreateExchangeRateInput) =>
+      createExchangeRate(workspaceId, input),
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteExchangeRate(workspaceId: string) {
+  const refresh = useRefreshCosting(workspaceId);
+  return useMutation({
+    mutationFn: (id: string) => deleteExchangeRate(workspaceId, id),
     onSuccess: refresh,
   });
 }

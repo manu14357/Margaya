@@ -182,8 +182,12 @@ function PriceListView({
   const navigate = useNavigate();
   const explain = useCustomerError();
   const validity = useValidity();
-  const { canUpdateCustomers, canReadCustomers } = useWorkspacePermission();
-  const canEdit = canUpdateCustomers();
+  const { canUpdateCustomers, canReadCustomers, canUpdateSalesPrices } =
+    useWorkspacePermission();
+  // A list a customer has as its own is that customer's data too.
+  const canEdit =
+    canUpdateSalesPrices() &&
+    (list.customerCount === 0 || canUpdateCustomers());
   const { update, remove } = usePriceListMutations(workspaceId);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);

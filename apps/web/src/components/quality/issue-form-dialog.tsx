@@ -24,7 +24,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateIssue } from "@/hooks/mutations/quality/use-quality-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
-import { useIssueTypes } from "@/hooks/queries/quality/use-quality";
+import {
+  useIssueTemplates,
+  useIssueTypes,
+} from "@/hooks/queries/quality/use-quality";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { EMPTY_LINE, type LineDraft, LineFields } from "./line-fields";
@@ -41,6 +44,7 @@ import { dayToIso, errorText, readQuantity } from "./quality-states";
 import { SeverityMark } from "./quality-ui";
 
 const NO_TYPE = "none";
+const NO_TEMPLATE = "none";
 
 type Props = {
   workspaceId: string;
@@ -81,10 +85,14 @@ export function IssueFormDialog({
     owner: useId(),
     due: useId(),
     action: useId(),
+    template: useId(),
   };
-  const { canAssignTasks, canCreateTasks } = useWorkspacePermission();
+  const { canAssignTasks, canCreateTasks, canInProject } =
+    useWorkspacePermission();
   const { data: projects } = useGetProjects({ workspaceId });
   const types = useIssueTypes(workspaceId, false, open);
+  const templates = useIssueTemplates(workspaceId, open);
+  const [templateId, setTemplateId] = useState(NO_TEMPLATE);
   const create = useCreateIssue(workspaceId);
   const [projectId, setProjectId] = useState(defaults?.projectId ?? "");
   const [title, setTitle] = useState(defaults?.title ?? "");
@@ -104,7 +112,10 @@ export function IssueFormDialog({
 
   const projectList = (
     (projects ?? []) as { id: string; name: string; archivedAt?: unknown }[]
-  ).filter((project) => !project.archivedAt);
+  ).filter(
+    // A new NCR is a new task in the chosen project.
+    (project) => !project.archivedAt && canInProject(project.id, "createTasks"),
+  );
   const chosenProject = projectList.find((project) => project.id === projectId);
   const typeList = types.data?.types ?? [];
   const onlyProject = projectList.length === 1 ? projectList[0].id : null;
@@ -114,7 +125,31 @@ export function IssueFormDialog({
     if (open && onlyProject && !projectId) setProjectId(onlyProject);
   }, [open, onlyProject, projectId]);
 
+  const templateList = templates.data?.templates ?? [];
+  /** Fills the form from a template; what the opener knew stays. */
+  const applyTemplate = (id: string) => {
+    setTemplateId(id);
+    const template = templateList.find((one) => one.id === id);
+    if (!template) return;
+    if (template.title && !defaults?.title) setTitle(template.title);
+    if (template.description && !defaults?.description) {
+      setDescription(template.description);
+    }
+    if (template.severity) setSeverity(template.severity);
+    if (template.source) setSource(template.source);
+    if (
+      template.issueTypeId &&
+      typeList.some((type) => type.id === template.issueTypeId)
+    ) {
+      setTypeId(template.issueTypeId);
+    }
+    if (template.lineDescription && !line.description.trim()) {
+      setLine({ ...line, description: template.lineDescription });
+    }
+  };
+
   const reset = () => {
+    setTemplateId(NO_TEMPLATE);
     setTitle(defaults?.title ?? "");
     setDescription(defaults?.description ?? "");
     setSeverity("minor");
@@ -207,6 +242,36 @@ export function IssueFormDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-4">
+            {templateList.length > 0 && (
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.template}>
+                  {t("quality:templates.use")}
+                </Label>
+                <Select
+                  value={templateId}
+                  onValueChange={(value) =>
+                    applyTemplate(String(value ?? NO_TEMPLATE))
+                  }
+                >
+                  <SelectTrigger id={ids.template} className="w-full">
+                    <SelectValue>
+                      {templateList.find((one) => one.id === templateId)
+                        ?.name ?? t("quality:templates.none")}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_TEMPLATE}>
+                      {t("quality:templates.none")}
+                    </SelectItem>
+                    {templateList.map((one) => (
+                      <SelectItem key={one.id} value={one.id}>
+                        {one.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             {!taskId && (
               <>
                 <div className="space-y-1.5">

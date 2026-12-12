@@ -13,6 +13,7 @@ import type {
   FloorOperation,
 } from "@/fetchers/production/floor";
 import type { OperationActions } from "@/hooks/mutations/production/use-floor-mutations";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { PostingProblem } from "@/lib/posting/preflight";
 import {
   BIG_BUTTON,
@@ -107,6 +108,7 @@ export function FinishPanel({
   const { t } = useTranslation();
   const id = useId();
   const format = useFormatQuantity();
+  const { canSuperviseWorkOrders } = useWorkspacePermission();
   const [reason, setReason] = useState("");
   const said = reason.trim();
   const problems = operation.finishProblems.filter(
@@ -126,10 +128,13 @@ export function FinishPanel({
     ({ code, severity }) => severity === "warn" || code === "finish_short",
   );
   const blocked = problems.some(({ severity }) => severity === "block");
-  // An override never passes the order's own state or what comes before.
+  // An override never passes the order's own state or what comes before;
+  // passing a work instruction's required steps needs work_order:supervise.
   const overridable =
     operation.canOverride &&
     blocked &&
+    (canSuperviseWorkOrders() ||
+      !has("instruction_not_started", "instruction_not_finished")) &&
     !problems.some(
       ({ code, severity }) =>
         severity === "block" &&

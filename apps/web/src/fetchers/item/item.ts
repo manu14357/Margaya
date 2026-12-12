@@ -146,11 +146,12 @@ export async function createRevision(itemId: string, revision?: string) {
 export async function releaseItem(
   itemId: string,
   acknowledgedWarnings: string[],
+  useInBoms = false,
 ) {
   return json<ItemDetail>(
     await api().item[":itemId"].release.$post({
       param: { itemId },
-      json: { acknowledgedWarnings },
+      json: { acknowledgedWarnings, useInBoms },
     }),
   );
 }

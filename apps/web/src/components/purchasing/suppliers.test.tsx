@@ -27,6 +27,8 @@ import { SuppliersTab, supplierQuery } from "./suppliers-tab";
 
 const m = vi.hoisted(() => ({
   can: {} as Record<string, boolean>,
+  /** A restricted project's cap: `${projectId}:${capability}` -> false. */
+  inProject: {} as Record<string, boolean>,
   apps: ["purchasing"] as string[],
   navigate: vi.fn(),
   saveProfile: vi.fn(),
@@ -91,7 +93,14 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
         get: (target, key: string) =>
           key in target
             ? target[key as keyof typeof target]
-            : () => m.can[key] ?? false,
+            : key === "canInProject"
+              ? (projectId: string, capability: string) =>
+                  (m.can[
+                    `can${capability[0]?.toUpperCase()}${capability.slice(1)}`
+                  ] ??
+                    false) &&
+                  (m.inProject[`${projectId}:${capability}`] ?? true)
+              : () => m.can[key] ?? false,
       },
     ),
 }));
@@ -284,6 +293,7 @@ const problem = (status: number, code: string, severity: "warn" | "block") =>
   );
 
 beforeEach(() => {
+  m.inProject = {};
   m.can = {
     canReadSuppliers: true,
     canCreateSuppliers: true,
@@ -307,6 +317,7 @@ beforeEach(() => {
     approvalProjectId: null,
     defaultTerms: null,
     shareLinkDays: 30,
+    requestDoneOnOrder: false,
     requestProject: null,
     approvalProject: null,
   });
@@ -652,8 +663,8 @@ describe("the price list import", () => {
     ...over,
   });
   const key = "purchasing:suppliers.items.import";
-  const open = async (prices: string | null, can = true) => {
-    m.can = { canUpdateSuppliers: can };
+  const open = async (prices: string | null, can = true, items = true) => {
+    m.can = { canUpdateSuppliers: can, canReadItems: items };
     m.suppliers.getSupplier.mockResolvedValue(supplier());
     m.suppliers.listSupplierItems.mockResolvedValue({
       items: [link(prices)],
@@ -678,6 +689,10 @@ describe("the price list import", () => {
     expect(screen.queryByText(`${key}.action`)).toBeNull();
     cleanup();
     await open("3", false);
+    expect(screen.queryByText(`${key}.action`)).toBeNull();
+    cleanup();
+    // Adding and importing items also need item:read.
+    await open("3", true, false);
     expect(screen.queryByText(`${key}.action`)).toBeNull();
   });
 
@@ -833,6 +848,19 @@ describe("requests", () => {
     });
   });
 
+  it("offers a new request only where the role may create tasks", async () => {
+    m.requests.listPurchaseRequests.mockResolvedValue(list([request()]));
+    open();
+    await screen.findByText("Cutting oil");
+    expect(screen.getByLabelText("purchasing:requests.new")).toBeTruthy();
+    cleanup();
+    // The request project is restricted, and the role there can't add tasks.
+    m.inProject = { "p1:createTasks": false };
+    open();
+    await screen.findByText("Cutting oil");
+    expect(screen.queryByLabelText("purchasing:requests.new")).toBeNull();
+  });
+
   it("offers the setup to people who manage the workspace only", async () => {
     m.requests.listPurchaseRequests.mockResolvedValue(
       list([], { project: null }),
@@ -875,6 +903,26 @@ describe("settings", () => {
       screen.getByText("purchasing:settings.receiving.toleranceRange"),
     ).toBeTruthy();
     expect(m.requests.updatePurchasingSettings).not.toHaveBeenCalled();
+  });
+
+  it("turns on moving ordered requests to done, off until asked", async () => {
+    m.requests.updatePurchasingSettings.mockImplementation(
+      async (_w, input) => ({
+        ...(await m.requests.getPurchasingSettings()),
+        ...input,
+      }),
+    );
+    show(<SettingsTab workspaceId="w1" search={{}} onSearchChange={vi.fn()} />);
+    const toggle = await screen.findByRole("switch", {
+      name: "purchasing:settings.requests.doneOnOrder",
+    });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(toggle);
+    await waitFor(() =>
+      expect(m.requests.updatePurchasingSettings).toHaveBeenCalledWith("w1", {
+        requestDoneOnOrder: true,
+      }),
+    );
   });
 
   it("sends only the company details that changed, and locks them for others", async () => {

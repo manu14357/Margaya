@@ -9,6 +9,8 @@ export const HOME_WIDGET_KEYS = [
   "my-brief",
   "pinned-reports",
   "project-updates",
+  // A both-type workspace's plant tiles (plant-widget.tsx).
+  "plant",
 ] as const;
 
 export type HomeWidgetKey = (typeof HOME_WIDGET_KEYS)[number];
@@ -30,6 +32,7 @@ export const HOME_WIDGET_LABEL_KEYS: Record<HomeWidgetKey, string> = {
   "my-brief": "home:widgets.myBrief",
   "pinned-reports": "home:widgets.pinnedReports",
   "project-updates": "projectUpdates:widget.title",
+  plant: "home:plant.widgetTitle",
 };
 
 /** Opt-in widgets stay hidden until the person turns them on (My brief). */

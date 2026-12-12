@@ -71,6 +71,7 @@ import { useAskCommands } from "../ai/ask/use-ask-commands";
 import { useBuildWithAiCommand } from "../ai-build/use-build-with-ai-command";
 import { useFeedbackCommand } from "../feedback/use-feedback-command";
 import { usePageCommands } from "../page/use-page-commands";
+import { useSettingsCommands } from "../settings/use-settings-commands";
 import CreateProjectModal from "../shared/modals/create-project-modal";
 import { useWhiteboardCommands } from "../whiteboard/use-whiteboard-commands";
 import { limitPaletteToDevice } from "./device-palette";
@@ -393,6 +394,10 @@ function CommandPalette() {
   const feedbackCommand = useFeedbackCommand();
 
   const { mode, term } = parsePaletteQuery(query);
+  // Settings pages, by name and search words, once something is typed.
+  const settingsItems = useSettingsCommands(
+    open && (mode === "all" || mode === "places") ? term : "",
+  );
   const askCommands = useAskCommands({
     projectId: projectIdFromRoute,
     term: open && mode === "all" ? term : "",
@@ -629,8 +634,7 @@ function CommandPalette() {
           {
             value: "settings",
             label: t("navigation:shell.settings"),
-            onRun: () =>
-              navigate({ to: "/dashboard/settings/account/information" }),
+            onRun: () => navigate({ to: "/dashboard/settings" }),
           },
           {
             value: "create-task",
@@ -941,6 +945,11 @@ function CommandPalette() {
             label: t("navigation:commandPalette.projects"),
             items: filterItems(projectItems).slice(0, 12),
           },
+          {
+            value: "settings-pages",
+            label: t("settings:hub.palette.group"),
+            items: settingsItems,
+          },
         ]);
       case "tasks":
         return withItems([
@@ -1017,6 +1026,11 @@ function CommandPalette() {
             items: filterItems(projectItems).slice(0, 6),
           },
           {
+            value: "settings-pages",
+            label: t("settings:hub.palette.group"),
+            items: settingsItems,
+          },
+          {
             value: "results",
             label: t("navigation:search.groups.fallback"),
             items: resultItems,
@@ -1045,6 +1059,7 @@ function CommandPalette() {
     entityGroup,
     submenu,
     query,
+    settingsItems,
   ]);
 
   // A shared device lists only what it can open or run.

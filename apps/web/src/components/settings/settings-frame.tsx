@@ -15,19 +15,28 @@ import {
 function SettingsPlace() {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const areaLabel = useSettingsAreaLabels()[settingsAreaFromPath(pathname)];
+  const area = settingsAreaFromPath(pathname);
+  const areaLabel = useSettingsAreaLabels()[area];
 
   return (
     <>
       <h1 className="truncate px-1 font-semibold text-[15px] text-foreground">
         {t("navigation:page.settingsTitle")}
       </h1>
-      <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
-        ·
-      </span>
-      <span className="hidden truncate text-[15px] text-muted-foreground sm:inline">
-        {areaLabel}
-      </span>
+      {/* The overview is Settings itself: no second name. */}
+      {area !== "overview" && (
+        <>
+          <span
+            aria-hidden
+            className="hidden text-muted-foreground/60 sm:inline"
+          >
+            ·
+          </span>
+          <span className="hidden truncate text-[15px] text-muted-foreground sm:inline">
+            {areaLabel}
+          </span>
+        </>
+      )}
     </>
   );
 }

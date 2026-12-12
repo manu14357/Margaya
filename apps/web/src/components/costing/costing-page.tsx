@@ -148,6 +148,7 @@ function CostingScreen({
               className="gap-1"
               aria-label={action.label}
               title={action.label}
+              data-tip="page.primary"
               onClick={action.open}
             >
               <Plus className="size-3" aria-hidden />

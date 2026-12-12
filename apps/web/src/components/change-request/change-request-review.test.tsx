@@ -104,9 +104,8 @@ describe("ChangeRequestApproval", () => {
       decidedAt: "2026-12-09T10:00:00.000Z",
       comment: "Use six bolts",
     });
-    render(
-      <ChangeRequestApproval changeRequest={change("in_review", "rejected")} />,
-    );
+    // The rejection sent it back to draft: the refused round stays.
+    render(<ChangeRequestApproval changeRequest={change("draft", "none")} />);
     expect(screen.getByText("Use six bolts")).toBeTruthy();
     expect(
       screen.getByText("changeRequests:approval.afterRejection"),

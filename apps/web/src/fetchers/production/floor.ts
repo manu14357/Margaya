@@ -224,6 +224,21 @@ export async function endShift(
   );
 }
 
+/** Marks the machine of a work center down (a "down" maintenance order). */
+export async function markMachineDown(
+  workspaceId: string,
+  workCenterId: string,
+  input: { note: string; failureModeId?: string | null },
+  key: string,
+) {
+  return json<{ workCenterId: string; down: true; alreadyDown: boolean }>(
+    await floor()["work-centers"][":workCenterId"].down.$post(
+      { param: { workspaceId, workCenterId }, json: input },
+      once(key),
+    ),
+  );
+}
+
 export async function dispatchOperation(
   param: OperationRef,
   input: DispatchInput,

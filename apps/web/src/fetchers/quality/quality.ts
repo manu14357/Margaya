@@ -19,6 +19,14 @@ export type UpdateQualitySettingsInput = InferRequestType<
 >["json"];
 export type IssueTypeList = InferResponseType<Ws["issue-types"]["$get"], 200>;
 export type IssueType = IssueTypeList["types"][number];
+export type IssueTemplateList = InferResponseType<
+  Ws["issue-templates"]["$get"],
+  200
+>;
+export type IssueTemplate = IssueTemplateList["templates"][number];
+export type IssueTemplateInput = InferRequestType<
+  Ws["issue-templates"]["$post"]
+>["json"];
 export type IssueList = InferResponseType<Ws["issues"]["$get"], 200>;
 export type IssueSummary = IssueList["issues"][number];
 export type IssueListQuery = InferRequestType<Ws["issues"]["$get"]>["query"];
@@ -114,6 +122,51 @@ export async function updateIssueType(
       param: { typeId },
       json: body,
     }),
+  );
+}
+
+// --- templates ------------------------------------------------------------
+
+export async function listIssueTemplates(workspaceId: string) {
+  return json<IssueTemplateList>(
+    await api().workspace[":workspaceId"]["issue-templates"].$get({
+      param: { workspaceId },
+    }),
+  );
+}
+
+export async function createIssueTemplate(
+  workspaceId: string,
+  body: IssueTemplateInput,
+) {
+  return json<IssueTemplate>(
+    await api().workspace[":workspaceId"]["issue-templates"].$post({
+      param: { workspaceId },
+      json: body,
+    }),
+  );
+}
+
+export async function updateIssueTemplate(
+  workspaceId: string,
+  templateId: string,
+  body: Partial<IssueTemplateInput>,
+) {
+  return json<IssueTemplate>(
+    await api().workspace[":workspaceId"]["issue-templates"][
+      ":templateId"
+    ].$patch({ param: { workspaceId, templateId }, json: body }),
+  );
+}
+
+export async function deleteIssueTemplate(
+  workspaceId: string,
+  templateId: string,
+) {
+  return json<{ id: string }>(
+    await api().workspace[":workspaceId"]["issue-templates"][
+      ":templateId"
+    ].$delete({ param: { workspaceId, templateId } }),
   );
 }
 
@@ -235,6 +288,13 @@ export async function setDisposition(
       param: { issueId, lineId },
       json: body,
     }),
+  );
+}
+
+/** Holds the lots the NCR suggests holding (lot:hold). */
+export async function holdIssueLots(issueId: string) {
+  return json<IssueDetail>(
+    await api().issue[":issueId"]["hold-lots"].$post({ param: { issueId } }),
   );
 }
 

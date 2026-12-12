@@ -4,11 +4,10 @@ import type { ComponentType } from "react";
 // Module options. A module is switched on or off in Customize sidebar →
 // Modules; a module with workspace options adds them by registering one
 // section component from its registrations module (imported in
-// feature-registrations.ts). The section opens from the module's row there
-// (components/workspace-apps/module-settings-dialog.tsx), and reads and saves
-// through `useWorkspaceAppSettings` and `useUpdateWorkspaceAppSettings`,
-// which the API checks against the module's own schema. Modules without a
-// section show no Settings button.
+// feature-registrations.ts). The section shows in Settings → Manufacturing →
+// the module (components/settings/module-settings-page.tsx), which the
+// module's row in Customize links to, and reads and saves through its own
+// hooks, which the API checks against the module's own schema.
 
 export type AppSettingsSectionProps = {
   workspaceId: string;

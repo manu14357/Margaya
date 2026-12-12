@@ -74,6 +74,12 @@ vi.mock("@/components/settings/workspace-public-pages-setting", () => ({
 vi.mock("@/components/settings/workspace-member-emails-setting", () => ({
   default: () => null,
 }));
+vi.mock("@/components/settings/workspace-general-extras", () => ({
+  WorkspaceGeneralExtras: () => null,
+}));
+vi.mock("@/components/settings/workspace-kind-setting", () => ({
+  WorkspaceKindSetting: () => null,
+}));
 vi.mock("@/components/settings/workspace-a2a-setting", () => ({
   default: () => null,
 }));

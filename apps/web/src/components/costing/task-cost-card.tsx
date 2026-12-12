@@ -119,6 +119,16 @@ function TaskCosts({
                     </dd>
                   </div>
                 ))}
+                {costs.data.productionMinor > 0 && (
+                  <div className="contents">
+                    <dt className="text-muted-foreground">
+                      {t("costing:task.production")}
+                    </dt>
+                    <dd className="text-right tabular-nums">
+                      {money(costs.data.productionMinor)}
+                    </dd>
+                  </div>
+                )}
                 <dt className="text-muted-foreground">
                   {t("costing:task.hours")}
                 </dt>

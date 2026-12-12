@@ -124,8 +124,13 @@ function WorkCenterView({
   const labels = useMaintenanceLabels();
   const minutes = useFormatMinutes();
   const navigate = useNavigate();
-  const { canManageWorkCenters, canReadMaintenance, canCreateMaintenance } =
-    useWorkspacePermission();
+  const {
+    canManageWorkCenters,
+    canReadMaintenance,
+    canCreateMaintenance,
+    canCreateTasks,
+    canReadMachines,
+  } = useWorkspacePermission();
   const summary = useWorkCenterSummary(center.id, canReadMaintenance());
   const orders = useOrders(
     workspaceId,
@@ -148,7 +153,7 @@ function WorkCenterView({
   // The one primary action (Raise order), then the rest behind "More
   // actions".
   const more: MoreAction[] = [];
-  if (canCreateMaintenance() && center.active)
+  if (canCreateMaintenance() && canCreateTasks() && center.active)
     more.push({
       id: "report",
       label: t("maintenance:actions.report"),
@@ -177,7 +182,7 @@ function WorkCenterView({
         back={back}
         headerActions={
           <>
-            {canCreateMaintenance() && center.active && (
+            {canCreateMaintenance() && canCreateTasks() && center.active && (
               <HeaderAction
                 icon={Plus}
                 label={t("maintenance:actions.raise")}
@@ -273,7 +278,12 @@ function WorkCenterView({
               </p>
             </RecordSection>
           )}
-          <MachineSection workspaceId={workspaceId} workCenterId={center.id} />
+          {canReadMachines() && (
+            <MachineSection
+              workspaceId={workspaceId}
+              workCenterId={center.id}
+            />
+          )}
           {canReadMaintenance() && (
             <RecordSection
               id="wc-open-orders"

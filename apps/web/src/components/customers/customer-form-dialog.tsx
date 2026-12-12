@@ -107,8 +107,10 @@ export function CustomerFormDialog({
   const { t } = useTranslation();
   const baseId = useId();
   const id = (field: string) => `${baseId}-${field}`;
-  const { canReadSalesPrices } = useWorkspacePermission();
+  const { canReadSalesPrices, canUpdateSalesPrices } = useWorkspacePermission();
   const seesPrices = canReadSalesPrices();
+  // Choosing the customer's own list sets its prices: sales_price:update.
+  const choosesList = seesPrices && canUpdateSalesPrices();
   const profile = useCompanyProfile(workspaceId, open && !customer);
   const priceLists = usePriceLists(workspaceId, open);
   const create = useCreateCustomer(workspaceId);
@@ -169,7 +171,7 @@ export function CustomerFormDialog({
       taxPercent: draft.taxPercent.trim() || "0",
       externalRef: orNull(draft.externalRef),
       notes: orNull(draft.notes),
-      ...(seesPrices ? { priceListId: draft.priceListId } : {}),
+      ...(choosesList ? { priceListId: draft.priceListId } : {}),
     };
     await asked.save(async (acknowledgedWarnings) => {
       const body = { ...input, acknowledgedWarnings };
@@ -224,6 +226,7 @@ export function CustomerFormDialog({
             <OptionSelect
               id={id("price-list")}
               value={draft.priceListId}
+              disabled={!choosesList}
               noneLabel={t("customers:form.standardPrices")}
               options={ownLists.map((list) => ({
                 value: list.id,

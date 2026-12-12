@@ -101,7 +101,7 @@ function QuoteDocument({
   // Every line left out on purpose: there is nothing to accept.
   const nothing =
     goods &&
-    quote.lines.every((line) => !isGoods(line) || choices[line.id] === null);
+    quote.lines.every((line) => !isGoods(line) || choices[line.key] === null);
 
   const settled = () => {
     setAnswering(null);
@@ -124,9 +124,9 @@ function QuoteDocument({
   const accept = () => {
     const waiting = undecided(quote, choices);
     if (waiting) {
-      setMissing(waiting.id);
+      setMissing(waiting.key);
       document
-        .getElementById(`line-${waiting.id}`)
+        .getElementById(`line-${waiting.key}`)
         ?.scrollIntoView({ block: "center" });
       return;
     }
@@ -215,15 +215,15 @@ function QuoteDocument({
         <ul className="flex flex-col gap-3">
           {quote.lines.map((line) => (
             <LineCard
-              key={line.id}
+              key={line.key}
               quote={quote}
               line={line}
               choosing={choosing}
-              value={choices[line.id]}
-              missing={missing === line.id}
+              value={choices[line.key]}
+              missing={missing === line.key}
               onChange={(value) => {
                 setMissing(null);
-                setChoices((current) => ({ ...current, [line.id]: value }));
+                setChoices((current) => ({ ...current, [line.key]: value }));
               }}
             />
           ))}
@@ -407,11 +407,11 @@ function LineCard({
   const pick = choosing && isGoods(line);
   const several = line.breaks.length > 1;
   const won = quote.status === "accepted" || quote.status === "partly_accepted";
-  const left = won && isGoods(line) && line.acceptedBreakId === null;
+  const left = won && isGoods(line) && line.acceptedBreakKey === null;
   const [only] = line.breaks;
   return (
     <li
-      id={`line-${line.id}`}
+      id={`line-${line.key}`}
       className={cn(
         "space-y-3 rounded-lg border bg-card px-4 py-3",
         missing ? "border-destructive" : "border-border",
@@ -424,7 +424,7 @@ function LineCard({
             className="mt-0.5"
             checked={Boolean(value)}
             onCheckedChange={(checked) =>
-              onChange(checked === true ? (only?.id ?? null) : null)
+              onChange(checked === true ? (only?.key ?? null) : null)
             }
           />
         )}
@@ -486,10 +486,10 @@ function LineCard({
             {line.breaks.map((entry) => (
               // biome-ignore lint/a11y/noLabelWithoutControl: the radio is inside
               <label
-                key={entry.id}
+                key={entry.key}
                 className="flex cursor-pointer items-start gap-3 py-2 pointer-coarse:min-h-11"
               >
-                <Radio value={entry.id} className="mt-0.5" />
+                <Radio value={entry.key} className="mt-0.5" />
                 <Offer quote={quote} line={line} entry={entry} />
               </label>
             ))}
@@ -502,8 +502,8 @@ function LineCard({
         ) : (
           <ul className="divide-y divide-border/60">
             {line.breaks.map((entry) => (
-              <li key={entry.id} className="flex items-start gap-3 py-2">
-                {line.acceptedBreakId === entry.id && (
+              <li key={entry.key} className="flex items-start gap-3 py-2">
+                {line.acceptedBreakKey === entry.key && (
                   <Check
                     role="img"
                     aria-label={t("publicQuote:taken")}
@@ -514,7 +514,7 @@ function LineCard({
                   quote={quote}
                   line={line}
                   entry={entry}
-                  muted={won && line.acceptedBreakId !== entry.id}
+                  muted={won && line.acceptedBreakKey !== entry.key}
                 />
               </li>
             ))}

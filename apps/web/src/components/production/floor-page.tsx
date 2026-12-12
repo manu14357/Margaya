@@ -53,6 +53,7 @@ import { isOpen, readStation, rememberStation } from "@/lib/production-floor";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { formatLoggedTime } from "@/lib/time-entry/format";
 import { BIG_BUTTON, FloorCards } from "./floor-ui";
+import { MachineDownPanel } from "./machine-down-panel";
 
 const VIEWS = ["mine", "station", "schedule"] as const;
 type View = (typeof VIEWS)[number];
@@ -401,6 +402,9 @@ function Station({
   const { t } = useTranslation();
   const centers = useFloorWorkCenters(workspaceId);
   const center = centers.data?.workCenters.find(({ id }) => id === stationId);
+  const { canReportWorkOrders } = useWorkspacePermission();
+  const maintenanceOn = useWorkspaceApps(workspaceId).isEnabled("maintenance");
+  const [reporting, setReporting] = useState(false);
   const queue = useFloorQueue(
     workspaceId,
     { workCenterId: stationId ?? "" },
@@ -470,15 +474,36 @@ function Station({
             />
           )}
         </div>
-        <Button
-          variant="outline"
-          size="xl"
-          className="h-12 text-base sm:h-12"
-          onClick={() => onChoose(null)}
-        >
-          {t("production:floor.station.change")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {maintenanceOn && canReportWorkOrders() && !center.down && (
+            <Button
+              variant="outline"
+              size="xl"
+              className="h-12 text-base sm:h-12"
+              onClick={() => setReporting(true)}
+            >
+              <CircleAlert aria-hidden />
+              {t("production:floor.down.open")}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="xl"
+            className="h-12 text-base sm:h-12"
+            onClick={() => onChoose(null)}
+          >
+            {t("production:floor.station.change")}
+          </Button>
+        </div>
       </div>
+      {reporting && !center.down && (
+        <MachineDownPanel
+          workspaceId={workspaceId}
+          workCenterId={center.id}
+          name={center.name}
+          onClose={() => setReporting(false)}
+        />
+      )}
       {!queue.data ? (
         queue.isError ? (
           <LoadError onRetry={() => void queue.refetch()} />

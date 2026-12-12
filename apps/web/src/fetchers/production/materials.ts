@@ -148,3 +148,17 @@ export async function getItemDemand(workspaceId: string, itemId: string) {
     await api().demand[":itemId"].$get({ param: { workspaceId, itemId } }),
   );
 }
+
+/** Takes back the caller's own issue of the last hour (a void of it). */
+export async function undoOwnIssue(
+  param: OrderRef,
+  documentId: string,
+  reason?: string | null,
+) {
+  return json<Moved>(
+    await order().materials.issues[":documentId"].undo.$post({
+      param: { ...param, documentId },
+      json: { reason: reason ?? null },
+    }),
+  );
+}

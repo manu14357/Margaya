@@ -64,6 +64,7 @@ import {
 } from "@/hooks/queries/maintenance/use-maintenance";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useProjectFeatures } from "@/hooks/use-project-features";
+import { ProjectScope } from "@/hooks/use-project-scope";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { withoutTriage } from "@/lib/column-groups";
@@ -170,7 +171,13 @@ function OrderDetail({
       </WorkspaceLayout>
     );
   }
-  return <OrderView workspaceId={workspaceId} order={order.data} back={back} />;
+  // The order's project caps what a restricted project's member may do on
+  // it, as the API caps it.
+  return (
+    <ProjectScope projectId={order.data.task.projectId}>
+      <OrderView workspaceId={workspaceId} order={order.data} back={back} />
+    </ProjectScope>
+  );
 }
 
 function OrderView({

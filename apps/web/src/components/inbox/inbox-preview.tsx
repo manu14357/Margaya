@@ -53,9 +53,11 @@ import {
   getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getSalesInvoiceTarget,
   getSalesOrderTarget,
   getSalesQuoteTarget,
   getServiceJobTarget,
+  getSupplierApprovalTarget,
   getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   pageNotificationSearch,
@@ -418,8 +420,10 @@ function NoticePreview({
   const board = getWhiteboardNotificationTarget(notification);
   const quote = getSupplierQuoteTarget(notification);
   const order = getPurchaseOrderTarget(notification);
+  const supplier = getSupplierApprovalTarget(notification);
   const salesQuote = getSalesQuoteTarget(notification);
   const salesOrder = getSalesOrderTarget(notification);
+  const salesInvoice = getSalesInvoiceTarget(notification);
   const lots = getLotsExpiringTarget(notification);
   const planned = getPlannedOrdersTarget(notification);
   const hours = getHoursTarget(notification);
@@ -600,6 +604,21 @@ function NoticePreview({
               {t("notifications:inbox.openOrder")}
             </Button>
           )}
+          {supplier && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId",
+                  params: { workspaceId, ...supplier },
+                })
+              }
+            >
+              {t("notifications:inbox.openSupplier")}
+            </Button>
+          )}
           {salesQuote && (
             <Button
               variant="outline"
@@ -628,6 +647,21 @@ function NoticePreview({
               }
             >
               {t("sales:orders.notice.open")}
+            </Button>
+          )}
+          {salesInvoice && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId",
+                  params: { workspaceId, ...salesInvoice },
+                })
+              }
+            >
+              {t("sales:invoices.notice.open")}
             </Button>
           )}
           {quote && (

@@ -54,6 +54,7 @@ beforeEach(() => {
       taskId: "t1",
       currency: "USD",
       totalMinor: 123450,
+      productionMinor: 0,
       ownMinor: 123450,
       billableMinor: 0,
       seconds: 3600,
@@ -86,6 +87,31 @@ describe("TaskCostCard", () => {
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("1,234.50");
     expect(m.useTaskCosts).not.toHaveBeenCalled();
+  });
+
+  it("names production time from the work order's ledger in the breakdown", async () => {
+    m.canRead = true;
+    m.useTaskCosts.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: {
+        taskId: "t1",
+        currency: "USD",
+        totalMinor: 5000,
+        productionMinor: 4000,
+        ownMinor: 5000,
+        billableMinor: 0,
+        seconds: 0,
+        subtaskCount: 0,
+        byKind: [],
+      },
+    });
+    render(<TaskCostCard {...props} />);
+    screen.getByRole("button").click();
+    expect(
+      await screen.findByText("costing:task.production"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("$40.00")).toBeInTheDocument();
   });
 
   it("shows the task's cost with cost:read", () => {

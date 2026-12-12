@@ -1,3 +1,4 @@
+import type { WorkspaceKind } from "@margaya/apps";
 import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -12,6 +13,8 @@ type CreateWorkspaceRequest = {
   slug?: string;
   keepCurrentActiveOrganization?: boolean;
   userId?: string;
+  /** What the workspace is for; the server starts its apps from it. */
+  kind?: WorkspaceKind;
 };
 
 function useCreateWorkspace() {
@@ -23,6 +26,7 @@ function useCreateWorkspace() {
       slug,
       keepCurrentActiveOrganization = false,
       userId,
+      kind,
     }: CreateWorkspaceRequest) => {
       const metadata = description ? { description } : undefined;
       const existingWorkspaces = slug
@@ -43,6 +47,7 @@ function useCreateWorkspace() {
           metadata,
           keepCurrentActiveOrganization,
           userId: userId,
+          ...(kind ? { kind } : {}),
         });
 
         if (!error) {

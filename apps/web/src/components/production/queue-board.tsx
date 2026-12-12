@@ -59,6 +59,17 @@ export function dropPlace(
   return { column: to.id, place: down ? { after: over } : { before: over } };
 }
 
+/** By status: the status a drop asks for; null when it stays in its own. */
+export function statusDrop(
+  columns: readonly QueueColumn[],
+  id: string,
+  over: string,
+): string | null {
+  const from = columns.find(({ cards }) => cards.some((c) => c.id === id));
+  const to = dropPlace(columns, id, over);
+  return from && to && to.column !== from.id ? to.column : null;
+}
+
 type BoardProps = {
   workspaceId: string;
   label: string;
@@ -68,7 +79,17 @@ type BoardProps = {
   queues: boolean;
   /** Left out for people who may not plan. */
   onPlan?: Plan;
+  /**
+   * Status columns: a card dropped on another status asks for the floor
+   * action that leads there (start, pause). Left out for people who may not
+   * report work.
+   */
+  onMove?: (card: FloorCard, status: string) => void;
 };
+
+/** Whether cards of this board move by drag. */
+const dragsOn = (board: BoardProps) =>
+  board.queues ? Boolean(board.onPlan) : Boolean(board.onMove);
 
 function CardTools({
   board,
@@ -150,7 +171,7 @@ function ColumnCards({
   column: QueueColumn;
 }) {
   const { t } = useTranslation();
-  const drags = Boolean(board.onPlan) && board.queues;
+  const drags = dragsOn(board);
   const { setNodeRef, isOver } = useDroppable({
     id: `${COLUMN}${column.id}`,
     disabled: !drags,
@@ -215,11 +236,13 @@ function Column({ board, column }: { board: BoardProps; column: QueueColumn }) {
 
 /**
  * Columns of operations. In queues, a card moves by mouse, touch, or the
- * grip's keys; its menu does the same without a drag.
+ * grip's keys; its menu does the same without a drag. By status, a card
+ * dropped on another status starts or pauses the work, as the floor's
+ * buttons do.
  */
 export function QueueBoard(board: BoardProps) {
   const { t } = useTranslation();
-  const { columns, onPlan } = board;
+  const { columns, onPlan, onMove } = board;
   const [dragging, setDragging] = useState<FloorCard | null>(null);
   const sensors = useBoardSensors();
   const cardOf = (id: string) =>
@@ -265,7 +288,14 @@ export function QueueBoard(board: BoardProps) {
     setDragging(null);
     const card = cardOf(String(active.id));
     const to = over && dropPlace(columns, String(active.id), String(over.id));
-    if (!card || !to || !onPlan) return;
+    if (!card || !to) return;
+    if (!board.queues) {
+      // Order within a status means nothing; only another status does.
+      const status = statusDrop(columns, card.id, String(over?.id));
+      if (onMove && status) onMove(card, status);
+      return;
+    }
+    if (!onPlan) return;
     const here = card.workCenter?.id ?? "none";
     onPlan(card, {
       position: to.place,

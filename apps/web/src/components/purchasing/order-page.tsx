@@ -232,7 +232,9 @@ function OrderView({
       onError: failed,
     });
 
-  const canReceive = can(order, "receive");
+  // With Inventory on the receipt moves stock, which also needs stock:move.
+  const canReceive =
+    can(order, "receive") && (!order.inventoryOn || permissions.canMoveStock());
   const canSend = can(order, "send");
   // A released order nobody sent yet: that comes next, beside receiving.
   const sendFirst = canSend && !order.sentAt && order.status === "released";

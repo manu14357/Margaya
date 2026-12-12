@@ -312,7 +312,7 @@ export function destinationPath(
     case "people":
       return `${base}/${destination}`;
     case "settings":
-      return "/dashboard/settings/account/information";
+      return "/dashboard/settings";
   }
 }
 

@@ -100,6 +100,7 @@ function QualityFrame({
         size="xs"
         className="gap-1"
         aria-label={t("quality:issues.new")}
+        data-tip="page.primary"
         onClick={() => setCreatingIssue(true)}
       >
         <Plus aria-hidden className="size-3" />
@@ -114,6 +115,7 @@ function QualityFrame({
         size="xs"
         className="gap-1"
         aria-label={t("quality:gauges.add")}
+        data-tip="page.primary"
         onClick={() => setAddingGauge(true)}
       >
         <Plus aria-hidden className="size-3" />

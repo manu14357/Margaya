@@ -253,6 +253,17 @@ describe("WallboardScreen", () => {
             timeZone: "UTC",
             down: true,
             maintained: false,
+            idle: false,
+            running: [],
+            next: [],
+            moreCount: 0,
+          },
+          {
+            name: "Paint",
+            timeZone: "UTC",
+            down: false,
+            maintained: false,
+            idle: true,
             running: [],
             next: [],
             moreCount: 0,
@@ -261,6 +272,17 @@ describe("WallboardScreen", () => {
       },
     } as unknown as WallboardSlideContent;
     render(<WallboardScreen token="t" />);
+    // An idle work center stays on the wall, dimmed, and says so.
+    expect(screen.getByText("Paint").closest("li")).toHaveAttribute(
+      "data-idle",
+      "true",
+    );
+    expect(
+      screen.getByText("wallboard:screen.schedule.nothingPlanned"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Weld").closest("li")).not.toHaveAttribute(
+      "data-idle",
+    );
     expect(
       screen.getByText(/wallboard:screen\.schedule\.title/),
     ).toBeInTheDocument();

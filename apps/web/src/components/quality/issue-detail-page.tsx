@@ -70,6 +70,7 @@ import {
   useUpdateIssue,
 } from "@/hooks/mutations/quality/use-quality-mutations";
 import { useIssue, useIssueTypes } from "@/hooks/queries/quality/use-quality";
+import { ProjectScope } from "@/hooks/use-project-scope";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { HttpError } from "@/lib/http-error";
 import type { PostingProblem } from "@/lib/posting/preflight";
@@ -149,8 +150,11 @@ function IssueDetailContent({
   );
 
   if (issue.data) {
+    // The NCR's project rules what may be done here, as on its task.
     return (
-      <IssueView workspaceId={workspaceId} issue={issue.data} back={back} />
+      <ProjectScope projectId={issue.data.projectId}>
+        <IssueView workspaceId={workspaceId} issue={issue.data} back={back} />
+      </ProjectScope>
     );
   }
   return (
@@ -297,6 +301,8 @@ function IssueView({
         return title
           ? t("quality:history.actionRemovedNamed", { name: title })
           : t("quality:history.actionRemoved");
+      case "lots_held":
+        return t("quality:history.lotsHeld");
       case "link_added":
         return t("quality:history.linkAdded");
       case "link_removed":

@@ -21,7 +21,7 @@ import { FloorScan, MyWork } from "./floor-page";
 import { useFloorPosting } from "./floor-ui";
 import { OperationControls } from "./operation-controls";
 import { OperationScreen } from "./operation-page";
-import { dropPlace, QueueBoard } from "./queue-board";
+import { dropPlace, QueueBoard, statusDrop } from "./queue-board";
 
 // The floor as a person uses it: what a button sends, what is asked first,
 // and what is said when there is no connection.
@@ -30,6 +30,7 @@ const m = vi.hoisted(() => ({
   navigate: vi.fn(),
   /** What the outbox answers: null lets the action go out directly. */
   queue: false,
+  supervise: true,
   changes: [] as { kind: string; payload: Record<string, unknown> }[],
   api: {
     getFloorQueue: vi.fn(),
@@ -106,7 +107,11 @@ vi.mock("./instruction-player", () => ({
 }));
 vi.mock("./scan-issue", () => ({ ScanIssue: () => null }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canReportWorkOrders: () => true }),
+  useWorkspacePermission: () => ({
+    canReportWorkOrders: () => true,
+    canSuperviseWorkOrders: () => m.supervise,
+    canInProject: () => true,
+  }),
 }));
 vi.mock("@/lib/offline-tasks/runtime", () => ({
   useOfflineTasks: () => ({ items: [] }),
@@ -208,6 +213,7 @@ const press = (name: RegExp | string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   m.queue = false;
+  m.supervise = true;
   m.changes = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
@@ -365,6 +371,28 @@ describe("the controls of an operation", () => {
         acknowledgedWarnings: ["finish_short"],
       }),
     );
+  });
+
+  it("passes a work instruction's required steps only for a supervisor (P4-2)", async () => {
+    const problems = [
+      {
+        code: "instruction_not_finished",
+        severity: "block",
+        message: "",
+        values: {},
+      },
+    ] as unknown as FloorOperation["finishProblems"];
+    const anyway = () =>
+      screen.queryByRole("button", { name: "production:floor.finish.anyway" });
+    m.supervise = false;
+    await open({ finishProblems: problems, canOverride: true });
+    press("production:floor.finish.title");
+    expect(anyway()).toBeNull();
+    cleanup();
+    m.supervise = true;
+    await open({ finishProblems: problems, canOverride: true });
+    press("production:floor.finish.title");
+    expect(anyway()).not.toBeNull();
   });
 
   it("keeps an action without a connection, and shows it as done", async () => {
@@ -717,6 +745,32 @@ describe("the queue board", () => {
     ).toBeNull();
     expect(
       screen.getAllByRole("button", { name: /production:queue.actions/ }),
+    ).toHaveLength(4);
+  });
+
+  it("reads which status a card was dropped on (P4-9)", () => {
+    const status = (id: string, over: string) => statusDrop(columns, id, over);
+    expect(status("a", "d")).toBe("laser");
+    expect(status("a", "column:laser")).toBe("laser");
+    expect(status("d", "column:saw")).toBe("saw");
+    expect(status("a", "b")).toBeNull();
+    expect(status("a", "column:saw")).toBeNull();
+    expect(status("x", "d")).toBeNull();
+  });
+
+  it("drags between statuses only for someone who may report (P4-9)", () => {
+    withClient(
+      <QueueBoard
+        workspaceId="w1"
+        label="Queue"
+        columns={columns}
+        workCenters={[]}
+        queues={false}
+        onMove={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getAllByRole("button", { name: /production:queue.drag/ }),
     ).toHaveLength(4);
   });
 });

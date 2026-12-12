@@ -56,7 +56,7 @@ export function IssueActionsSection({
 }) {
   const { t, i18n } = useTranslation();
   const labels = useQualityLabels();
-  const { canAssignTasks } = useWorkspacePermission();
+  const { canAssignTasks, canInProject } = useWorkspacePermission();
   const ids = { kind: useId(), title: useId(), owner: useId(), due: useId() };
   const add = useAddAction(workspaceId, issue.id);
   const change = useUpdateAction(workspaceId, issue.id);
@@ -74,6 +74,8 @@ export function IssueActionsSection({
   };
   const closed = Boolean(issue.closedAt);
   const mayEdit = canEdit && !closed;
+  // Each action is a sub-task in the NCR's project.
+  const mayAdd = mayEdit && canInProject(issue.projectId, "createTasks");
   const failed = (caught: unknown) =>
     toast.error(errorText(caught, t("quality:toast.saveError")));
 
@@ -104,7 +106,7 @@ export function IssueActionsSection({
         ) : undefined
       }
       actions={
-        mayEdit && !adding ? (
+        mayAdd && !adding ? (
           <Button
             variant="ghost"
             size="xs"

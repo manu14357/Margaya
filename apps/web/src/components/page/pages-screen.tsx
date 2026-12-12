@@ -98,7 +98,7 @@ export default function PagesScreen({
       activeSection="pages"
       headerActions={
         canCreate ? (
-          <Group aria-label={t("pages:list.newPage")}>
+          <Group aria-label={t("pages:list.newPage")} data-tip="page.primary">
             <Button
               size="xs"
               className="gap-1 pointer-coarse:min-w-11"

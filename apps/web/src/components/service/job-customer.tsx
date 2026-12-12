@@ -153,9 +153,9 @@ function StatusLinks({
   const { t } = useTranslation();
   const baseId = useId();
   const queryClient = useQueryClient();
-  const { canShareWithCustomers, canUpdateServiceJobs } =
-    useWorkspacePermission();
-  const allowed = canShareWithCustomers() && canUpdateServiceJobs();
+  const { canUpdateServiceJobs } = useWorkspacePermission();
+  // The job's status link needs service_job:update only (service-job/share.ts).
+  const allowed = canUpdateServiceJobs();
   const record = { recordType: JOB_RECORD, recordId: job.id } as const;
   const links = useShareLinks(workspaceId, record, allowed);
   const create = useCreateShareLink(workspaceId);

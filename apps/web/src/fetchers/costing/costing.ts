@@ -34,6 +34,13 @@ export type CreateRateInput = InferRequestType<
 export type UpdateRateInput = InferRequestType<
   Workspace["rates"][":rateId"]["$patch"]
 >["json"];
+export type ExchangeRateList = InferResponseType<
+  Workspace["exchange-rates"]["$get"],
+  200
+>;
+export type CreateExchangeRateInput = InferRequestType<
+  Workspace["exchange-rates"]["$post"]
+>["json"];
 export type CostingProjectList = InferResponseType<
   Workspace["projects"]["$get"],
   200
@@ -144,6 +151,36 @@ export async function deleteCostRate(workspaceId: string, rateId: string) {
   const response = await api().workspace[":workspaceId"].rates[
     ":rateId"
   ].$delete({ param: { workspaceId, rateId } });
+  await ok(response);
+  return response.json();
+}
+
+export async function listExchangeRates(workspaceId: string) {
+  const response = await api().workspace[":workspaceId"]["exchange-rates"].$get(
+    { param: { workspaceId } },
+  );
+  await ok(response);
+  return (await response.json()) as ExchangeRateList;
+}
+
+export async function createExchangeRate(
+  workspaceId: string,
+  json: CreateExchangeRateInput,
+) {
+  const response = await api().workspace[":workspaceId"][
+    "exchange-rates"
+  ].$post({ param: { workspaceId }, json });
+  await ok(response);
+  return (await response.json()) as ExchangeRateList;
+}
+
+export async function deleteExchangeRate(
+  workspaceId: string,
+  exchangeRateId: string,
+) {
+  const response = await api().workspace[":workspaceId"]["exchange-rates"][
+    ":exchangeRateId"
+  ].$delete({ param: { workspaceId, exchangeRateId } });
   await ok(response);
   return response.json();
 }

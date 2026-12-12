@@ -87,12 +87,18 @@ const KINDS: Record<string, NotificationKind> = {
     color: "var(--status-completed-fg)",
   },
   purchase_order_late: { icon: PackageX, color: "var(--destructive)" },
+  stock_adjustment_not_posted: {
+    icon: PackageX,
+    color: "var(--status-started-fg)",
+  },
+  supplier_approval_requested: { icon: ShieldCheck, color: "var(--area-work)" },
   sales_quote_answered: { icon: FileCheck2, color: "var(--area-work)" },
   sales_quote_expired: {
     icon: CalendarX,
     color: "var(--status-cancelled-fg)",
   },
   sales_order_late: { icon: PackageX, color: "var(--destructive)" },
+  sales_invoice_overdue: { icon: CalendarX, color: "var(--destructive)" },
   service_job_assigned: { icon: CalendarClock, color: "var(--area-work)" },
   service_estimate_answered: { icon: FileCheck2, color: "var(--area-work)" },
   operation_assigned: { icon: HardHat, color: "var(--area-work)" },
@@ -113,6 +119,7 @@ const KINDS: Record<string, NotificationKind> = {
     icon: CalendarClock,
     color: "var(--status-started-fg)",
   },
+  time_week_waiting: { icon: CalendarCheck, color: "var(--area-work)" },
   attendance_forgotten: { icon: Timer, color: "var(--status-started-fg)" },
 };
 

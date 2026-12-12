@@ -94,7 +94,10 @@ function CenterCard({ center, locale }: { center: Center; locale: string }) {
       className={cn(
         "flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-xl border-2 border-border bg-card px-3 py-2 lg:gap-[0.4vw] lg:px-[0.8vw] lg:py-[0.6vw]",
         center.down && "border-destructive",
+        // Nothing planned: still there, but out of the way.
+        center.idle && "border-dashed bg-transparent opacity-60",
       )}
+      data-idle={center.idle || undefined}
     >
       <h2 className="flex items-center justify-between gap-2 font-semibold text-[1.15em]">
         <span className="min-w-0 truncate">{center.name}</span>
@@ -176,7 +179,9 @@ function CenterCard({ center, locale }: { center: Center; locale: string }) {
       )}
       {quiet && (
         <p className="text-muted-foreground">
-          {t("wallboard:screen.queue.nothingNext")}
+          {center.idle
+            ? t("wallboard:screen.schedule.nothingPlanned")
+            : t("wallboard:screen.queue.nothingNext")}
         </p>
       )}
       {more > 0 && (
@@ -188,7 +193,10 @@ function CenterCard({ center, locale }: { center: Center; locale: string }) {
   );
 }
 
-/** Every work center with work: what runs now and when the next starts. */
+/**
+ * Every work center: what runs now and when the next starts. Those with
+ * nothing planned come last, dimmed.
+ */
 export function ScheduleSlide({
   schedule,
   locale,

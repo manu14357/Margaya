@@ -54,9 +54,8 @@ describe("destinationPath", () => {
     expect(destinationPath("quality", "w1")).toBe(`${ws}/quality`);
     expect(destinationPath("maintenance", "w1")).toBe(`${ws}/maintenance`);
     expect(destinationPath("costing", "w1")).toBe(`${ws}/costing`);
-    expect(destinationPath("settings", "w1")).toBe(
-      "/dashboard/settings/account/information",
-    );
+    // The rail's Settings opens the overview of every setting.
+    expect(destinationPath("settings", "w1")).toBe("/dashboard/settings");
   });
 });
 

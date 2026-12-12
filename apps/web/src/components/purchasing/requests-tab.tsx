@@ -74,7 +74,7 @@ export function RequestsTab({
   onSearchChange,
 }: ModuleTabProps) {
   const { t } = useTranslation();
-  const { canCreateTasks } = useWorkspacePermission();
+  const { canInProject } = useWorkspacePermission();
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState(search.q ?? "");
   const status: Filter =
@@ -109,7 +109,9 @@ export function RequestsTab({
   if (!first.project) return <SetUpRequests workspaceId={workspaceId} />;
 
   const { project, formPath } = first;
-  const canAsk = canCreateTasks();
+  // A request is a task in the request project: a restricted project's role
+  // caps task:create there.
+  const canAsk = canInProject(project.id, "createTasks");
   const filterLabels: Record<Filter, string> = {
     open: t("purchasing:requests.filters.open"),
     ordered: t("purchasing:requests.filters.ordered"),

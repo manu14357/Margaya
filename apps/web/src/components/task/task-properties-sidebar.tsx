@@ -209,6 +209,7 @@ export default function TaskPropertiesSidebar({
     <section
       aria-label={t("tasks:properties.title")}
       className={cn("flex min-w-0 flex-col gap-2 p-3", className)}
+      data-tip="task.properties"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">

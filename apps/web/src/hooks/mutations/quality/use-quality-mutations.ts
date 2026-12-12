@@ -14,12 +14,16 @@ import {
   closeIssue,
   createIssue,
   createIssueFromInspection,
+  createIssueTemplate,
   createIssueType,
   type DispositionInput,
   deleteIssue,
+  deleteIssueTemplate,
   deleteLine,
+  holdIssueLots,
   type IssueAction,
   type IssueDetail,
+  type IssueTemplateInput,
   type LineInput,
   type LinkInput,
   type ReopenInput,
@@ -34,6 +38,7 @@ import {
   type UpsertGaugeInput,
   updateAction,
   updateIssue,
+  updateIssueTemplate,
   updateIssueType,
   updateLine,
   updateQualitySettings,
@@ -100,6 +105,28 @@ export function useCreateIssueType(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => createIssueType(workspaceId, name),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qualityKeys.all(workspaceId) }),
+  });
+}
+
+export function useSaveIssueTemplate(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id?: string; body: IssueTemplateInput }) =>
+      input.id
+        ? updateIssueTemplate(workspaceId, input.id, input.body)
+        : createIssueTemplate(workspaceId, input.body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qualityKeys.all(workspaceId) }),
+  });
+}
+
+export function useDeleteIssueTemplate(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (templateId: string) =>
+      deleteIssueTemplate(workspaceId, templateId),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: qualityKeys.all(workspaceId) }),
   });
@@ -210,6 +237,10 @@ export function useSetDisposition(workspaceId: string, issueId: string) {
     (input: { lineId: string; body: DispositionInput }) =>
       setDisposition(issueId, input.lineId, input.body),
   );
+}
+
+export function useHoldIssueLots(workspaceId: string, issueId: string) {
+  return useIssueMutation(workspaceId, issueId, () => holdIssueLots(issueId));
 }
 
 export function useAddLink(workspaceId: string, issueId: string) {

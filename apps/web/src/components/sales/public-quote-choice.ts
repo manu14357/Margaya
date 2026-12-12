@@ -8,7 +8,7 @@ import type {
 // What a customer has chosen on a quote's page. The API reads every price
 // again from the quote that was sent; the sum here only shows what is coming.
 
-/** Undefined: not decided yet. Null: left out. Else the quantity's id. */
+/** Undefined: not decided yet. Null: left out. Else the quantity's key. */
 export type Choices = Record<string, string | null | undefined>;
 
 export const isGoods = (line: PublicQuoteLine) =>
@@ -20,23 +20,23 @@ export function firstChoices(quote: PublicQuote): Choices {
     quote.lines
       .filter(isGoods)
       .map((line) => [
-        line.id,
-        line.breaks.length === 1 ? line.breaks[0]?.id : undefined,
+        line.key,
+        line.breaks.length === 1 ? line.breaks[0]?.key : undefined,
       ]),
   );
 }
 
 /** The first line still waiting for a quantity. */
 export const undecided = (quote: PublicQuote, choices: Choices) =>
-  quote.lines.find((line) => isGoods(line) && choices[line.id] === undefined);
+  quote.lines.find((line) => isGoods(line) && choices[line.key] === undefined);
 
 export function chosenLines(
   quote: PublicQuote,
   choices: Choices,
 ): QuoteAcceptance["lines"] {
   return quote.lines.filter(isGoods).flatMap((line) => {
-    const breakId = choices[line.id];
-    return breakId ? [{ lineId: line.id, breakId }] : [];
+    const breakKey = choices[line.key];
+    return breakKey ? [{ lineKey: line.key, breakKey }] : [];
   });
 }
 
@@ -47,7 +47,7 @@ export function chosenTotals(quote: PublicQuote, choices: Choices) {
     const taken =
       line.kind === "charge"
         ? line.breaks[0]
-        : line.breaks.find((entry) => entry.id === choices[line.id]);
+        : line.breaks.find((entry) => entry.key === choices[line.key]);
     return taken ? addDecimal(sum, taken.amount) : sum;
   }, "0");
   const taxAmount = roundDecimal(

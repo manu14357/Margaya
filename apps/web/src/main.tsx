@@ -67,7 +67,7 @@ installDesktopNavigation((href) => {
 installDesktopAppBehaviour({
   openSettings: () => {
     if (!router.state.location.pathname.startsWith("/dashboard")) return;
-    void router.navigate({ to: "/dashboard/settings/account/information" });
+    void router.navigate({ to: "/dashboard/settings" });
   },
 });
 

@@ -23,6 +23,7 @@ import {
 } from "@/fetchers/production/materials";
 import { useMaterialMutations } from "@/hooks/mutations/production/use-material-mutations";
 import { useOrderMaterials } from "@/hooks/queries/production/use-materials";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import {
   byLot,
   useDescribeMaterialProblem,
@@ -54,6 +55,8 @@ export function ScanIssue({
   const query = useOrderMaterials(workspaceId, orderId);
   const { issue } = useMaterialMutations(workspaceId, orderId);
   const posting = useMaterialPosting();
+  // The API checks work_order:report too; without it the scan only looks.
+  const mayTake = useWorkspacePermission().canReportWorkOrders();
   const [notice, setNotice] = useState<Notice | null>(null);
   const [looking, setLooking] = useState(false);
   const [matches, setMatches] = useState<MaterialMatch[]>([]);
@@ -112,7 +115,7 @@ export function ScanIssue({
   };
 
   const submit = () => {
-    if (!chosen || !isQuantity(quantity) || posting.pending) return;
+    if (!mayTake || !chosen || !isQuantity(quantity) || posting.pending) return;
     setNotice(null);
     const line = {
       materialId: chosen.materialId,
@@ -236,7 +239,7 @@ export function ScanIssue({
               {describe(problem)}
             </p>
           ))}
-          {!blocked && (
+          {!blocked && mayTake && (
             <>
               {chosen.item.tracking !== "serial" && (
                 <QuantityPad

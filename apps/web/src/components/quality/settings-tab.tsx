@@ -31,6 +31,7 @@ import {
   useQualitySettings,
 } from "@/hooks/queries/quality/use-quality";
 import { toast } from "@/lib/toast";
+import { IssueTemplatesSettings } from "./issue-templates-settings";
 import { type GaugeGate, useQualityLabels } from "./quality-labels";
 import { errorText, QualityLoadError } from "./quality-states";
 
@@ -70,6 +71,7 @@ export function SettingsTab({ workspaceId }: { workspaceId: string }) {
         <SettingsForm workspaceId={workspaceId} settings={settings.data} />
       )}
       <IssueTypes workspaceId={workspaceId} />
+      <IssueTemplatesSettings workspaceId={workspaceId} />
     </div>
   );
 }

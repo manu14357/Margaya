@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE_KIND, type WorkspaceKind } from "@margaya/apps";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
@@ -10,6 +11,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IntentChips } from "@/components/create-workspace/intent-chips";
+import { WorkspaceKindCards } from "@/components/create-workspace/workspace-kind-cards";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
 import InviteTeamMemberModal from "@/components/team/invite-team-member-modal";
@@ -79,6 +81,7 @@ function CreateWorkspaceModal({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [showDescription, setShowDescription] = useState(false);
+  const [kind, setKind] = useState<WorkspaceKind>(DEFAULT_WORKSPACE_KIND);
   const [intent, setIntent] = useState<string | null>(null);
   const [intentOpen, setIntentOpen] = useState(false);
   const [restored, setRestored] = useState(false);
@@ -124,6 +127,7 @@ function CreateWorkspaceModal({
     setName("");
     setDescription("");
     setShowDescription(false);
+    setKind(DEFAULT_WORKSPACE_KIND);
     setIntent(null);
     setIntentOpen(false);
     setRestored(false);
@@ -164,6 +168,7 @@ function CreateWorkspaceModal({
       const workspace = await mutateAsync({
         name: trimmed,
         description: description.trim(),
+        kind,
       });
       await queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       await authClient.organization.setActive({ organizationId: workspace.id });
@@ -205,7 +210,7 @@ function CreateWorkspaceModal({
   return (
     <>
       <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
-        <DialogContent className="max-w-md" showCloseButton={false}>
+        <DialogContent className="max-w-md sm:max-w-lg" showCloseButton={false}>
           {created ? (
             <motion.div key="ready" {...contentMotion}>
               <DialogHeader>
@@ -334,6 +339,11 @@ function CreateWorkspaceModal({
                       {t("auth:onboarding.addDescription")}
                     </Button>
                   )}
+                  <WorkspaceKindCards
+                    value={kind}
+                    onChange={setKind}
+                    disabled={isPending}
+                  />
                   {!simple && (
                     <Collapsible open={intentOpen} onOpenChange={setIntentOpen}>
                       <CollapsibleTrigger className="flex min-h-11 items-center gap-1 rounded-md text-muted-foreground text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 [&[data-panel-open]>svg]:rotate-90">

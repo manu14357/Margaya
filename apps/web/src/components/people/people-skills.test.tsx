@@ -18,6 +18,7 @@ import {
   OperationSkillPanel,
   useDescribeSkillProblem,
 } from "./operation-skills";
+import { OrderSkillPasses } from "./order-skill-passes";
 import { PeopleTab } from "./people-tab";
 import { DepartmentApprovers, departmentTree } from "./person-picker";
 import { SkillsTab } from "./skills-tab";
@@ -456,5 +457,53 @@ describe("the absence calendar", () => {
       fireEvent.click(bar);
     });
     expect(onOpen).toHaveBeenCalled();
+  });
+});
+
+describe("skill passes on the work order page (P5-9)", () => {
+  const order = {
+    operations: [
+      { id: "op1", name: "Weld frame", status: "ready" },
+      { id: "op2", name: "Paint", status: "ready" },
+      { id: "op3", name: "Cut", status: "done" },
+    ],
+  } as unknown as Parameters<typeof OrderSkillPasses>[0]["order"];
+  const welding = {
+    needs: [
+      {
+        skills: [{ id: "s1", name: "TIG welding" }],
+        minLevel: 1,
+        policy: "block",
+        from: "work_center",
+        fromName: "Weld cell",
+      },
+    ],
+    qualifiedUserIds: [],
+    passes: [],
+  };
+  const none = { needs: [], qualifiedUserIds: null, passes: [] };
+
+  it("offers a pass for open operations that need a skill", async () => {
+    m.can.updateSkills = true;
+    m.skills.getOperationSkills.mockImplementation(
+      async (_ws: string, operationId: string) =>
+        operationId === "op1" ? welding : none,
+    );
+    render(wrap(<OrderSkillPasses workspaceId={WS} order={order} />));
+    expect(await screen.findByText("Weld frame")).toBeTruthy();
+    expect(screen.getByText("people:skills.order.title")).toBeTruthy();
+    expect(await screen.findByText("people:skills.floor.pass")).toBeTruthy();
+    expect(screen.queryByText("Paint")).toBeNull();
+    // A finished operation is not asked about.
+    expect(m.skills.getOperationSkills).not.toHaveBeenCalledWith(WS, "op3");
+  });
+
+  it("shows nothing to someone without skill:update", () => {
+    m.can.updateSkills = false;
+    const { container } = render(
+      wrap(<OrderSkillPasses workspaceId={WS} order={order} />),
+    );
+    expect(container.textContent).toBe("");
+    expect(m.skills.getOperationSkills).not.toHaveBeenCalled();
   });
 });

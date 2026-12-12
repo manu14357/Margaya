@@ -62,6 +62,7 @@ export function useMaintenanceSections() {
     canReadMaintenance,
     canCreateMaintenance,
     canReadWorkCenters,
+    canReadMachines,
     canDeleteMaintenance,
     isCheckingPermissions,
   } = useWorkspacePermission();
@@ -76,11 +77,13 @@ export function useMaintenanceSections() {
     kpis: t("maintenance:tabs.kpis"),
     settings: t("maintenance:tabs.settings"),
   };
-  // Work-center lists and machines need work_center:read; settings are for managers. On a
-  // shared device only the orders are floor work (lib/shared-device.ts).
+  // Work-center lists need work_center:read, machines machine_signal:read;
+  // settings are for managers. On a shared device only the orders are floor
+  // work (lib/shared-device.ts).
   const allowed = (item: MaintenanceTab) => {
     if (onDevice) return item === "orders" && canReadMaintenance();
-    if (item === "workCenters" || item === "machines" || item === "processes")
+    if (item === "machines") return canReadMachines();
+    if (item === "workCenters" || item === "processes")
       return canReadWorkCenters();
     if (item === "settings") return canDeleteMaintenance();
     return canReadMaintenance();

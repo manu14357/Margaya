@@ -340,6 +340,7 @@ beforeEach(() => {
     canUpdatePurchaseOrders: true,
     canReleasePurchaseOrders: true,
     canUpdateSuppliers: true,
+    canMoveStock: true,
   };
 });
 afterEach(() => {
@@ -500,6 +501,13 @@ describe("the order page", () => {
     expect(page.more()).not.toContain("delete");
   });
 
+  it("doesn't offer receiving into stock without stock:move", async () => {
+    m.can = { ...m.can, canMoveStock: false };
+    const page = await open(order());
+    expect(page.primary()).toContain("purchasing:orders.actions.send");
+    expect(page.primary()).not.toContain("actions.receive");
+  });
+
   it("shows a reader the order and nothing to press", async () => {
     m.can = {};
     const page = await open(
@@ -648,6 +656,50 @@ describe("receiving", () => {
       ]),
     );
     m.apps = [];
+  });
+
+  it("saves prices to the supplier only when ticked, and only for who may", async () => {
+    const mutateAsync = vi
+      .fn()
+      .mockResolvedValue({ documentId: "d1", number: "RC-1" });
+    const dialog = (
+      <OrderReceiveDialog
+        workspaceId="w1"
+        order={order({ lines: [line()] })}
+        receive={{ mutateAsync, isPending: false } as never}
+        open
+        onOpenChange={vi.fn()}
+      />
+    );
+    const { unmount } = show(dialog);
+    const box = screen.getByRole("checkbox", {
+      name: "purchasing:orders.receive.savePrices",
+    });
+    expect(box.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(screen.getByText("purchasing:orders.receive.submit"));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync.mock.calls[0]?.[0].savePrices).toBeUndefined();
+    unmount();
+
+    mutateAsync.mockClear();
+    const again = show(dialog);
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "purchasing:orders.receive.savePrices",
+      }),
+    );
+    fireEvent.click(screen.getByText("purchasing:orders.receive.submit"));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync.mock.calls[0]?.[0].savePrices).toBe(true);
+    again.unmount();
+
+    m.can.canUpdateSuppliers = false;
+    show(dialog);
+    expect(
+      screen.queryByRole("checkbox", {
+        name: "purchasing:orders.receive.savePrices",
+      }),
+    ).toBeNull();
   });
 
   it("books a changed quantity under a key of its own", async () => {

@@ -16,11 +16,13 @@ import {
   lotsComplete,
 } from "@/components/lots/lot-fields";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Order, OrderLine, Receipt } from "@/fetchers/purchasing/orders";
 import type { OrderMutations } from "@/hooks/mutations/purchasing/use-order-mutations";
 import { useSites } from "@/hooks/queries/site/use-sites";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import {
@@ -88,7 +90,10 @@ export function OrderReceiveDialog({
   const [date, setDate] = useState("");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
+  // Off by default: a receipt changes no price list unless asked.
+  const [savePrices, setSavePrices] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const permissions = useWorkspacePermission();
   const guarded = useGuardedSave<Receipt>((caught) =>
     setError(explain(caught)),
   );
@@ -107,6 +112,7 @@ export function OrderReceiveDialog({
     setDate("");
     setReference("");
     setNotes("");
+    setSavePrices(false);
     setError(null);
   }, [open]);
 
@@ -132,6 +138,14 @@ export function OrderReceiveDialog({
       !lotsComplete(inItemUnit(line, typed(line)), lotsOf(line), "in"),
   );
   const ready = Boolean(site) && arriving.length > 0 && !wrong && !unnamed;
+  // Offered to who may change the order and the supplier's price list, when
+  // a line arriving has an item and a price.
+  const maySavePrices =
+    permissions.canUpdatePurchaseOrders() &&
+    permissions.canUpdateSuppliers() &&
+    arriving.some(
+      (line) => line.item && line.unitPrice && Number(line.unitPrice) > 0,
+    );
 
   const submit = () => {
     if (!site || !ready) return;
@@ -150,6 +164,7 @@ export function OrderReceiveDialog({
         binId: entries[line.id]?.binId ?? null,
         ...(lotsOf(line).length > 0 ? { lots: lotInputs(lotsOf(line)) } : {}),
       })),
+      ...(maySavePrices && savePrices ? { savePrices: true } : {}),
     };
     const run = guarded.save(async (acknowledgedWarnings) => {
       const receipt = await receive.mutateAsync({
@@ -359,6 +374,19 @@ export function OrderReceiveDialog({
             onChange={(event) => setNotes(event.target.value)}
           />
         </FormField>
+        {maySavePrices && (
+          <label
+            htmlFor={id("save-prices")}
+            className="flex w-fit items-center gap-2 text-sm"
+          >
+            <Checkbox
+              id={id("save-prices")}
+              checked={savePrices}
+              onCheckedChange={(checked) => setSavePrices(checked === true)}
+            />
+            {t("purchasing:orders.receive.savePrices")}
+          </label>
+        )}
       </FormDialog>
       <PreflightDialog {...guarded.dialogProps} describe={describe} />
     </>

@@ -112,6 +112,7 @@ const portal = (over: Partial<CustomerPortal> = {}): CustomerPortal => ({
   ],
   quotes: [],
   jobs: [],
+  invoices: [],
   files: [],
   ...over,
 });
@@ -170,6 +171,47 @@ describe("the portal page", () => {
     show(<CustomerPortalPage token={TOKEN} />);
     expect(await screen.findByText("$1,234.50")).toBeTruthy();
     expect(screen.getAllByText("$12.50")).toHaveLength(2);
+  });
+
+  it("lists invoices to pay, overdue ones marked in words", async () => {
+    m.getCustomerPortal.mockResolvedValue(
+      portal({
+        pricesShown: true,
+        invoices: [
+          {
+            number: "INV-00001",
+            invoiceDate: "2026-11-01",
+            dueDate: "2026-11-15",
+            overdue: true,
+            customerPo: "PO-77",
+            orderNumber: "SO-00001",
+            currency: "USD",
+            total: "99.5",
+          },
+          {
+            number: "INV-00002",
+            invoiceDate: "2026-12-01",
+            dueDate: "2026-12-31",
+            overdue: false,
+            customerPo: null,
+            orderNumber: null,
+            currency: "USD",
+            total: "10",
+          },
+        ],
+      }),
+    );
+    show(<CustomerPortalPage token={TOKEN} />);
+    const late = (await screen.findByText("INV-00001")).closest("article");
+    if (!late) throw new Error("no invoice");
+    expect(
+      within(late).getByText("customerPortal:invoices.overdue"),
+    ).toBeTruthy();
+    expect(within(late).getByText("$99.50")).toBeTruthy();
+    expect(late.textContent).toMatch(/SO-00001/);
+    const open = screen.getByText("INV-00002").closest("article");
+    expect(open?.textContent).toContain("customerPortal:invoices.open");
+    expect(screen.getByText("customerPortal:invoices.title")).toBeTruthy();
   });
 
   it("saves a file that it read with the token", async () => {

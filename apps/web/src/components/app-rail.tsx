@@ -33,6 +33,12 @@ import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { GUEST_DESTINATIONS } from "@/lib/guest-access";
+import {
+  APP_GROUP_LABEL_KEYS,
+  DIVIDER_ONLY_GROUPS,
+  groupRailDestinations,
+  orderRailDestinations,
+} from "@/lib/rail-groups";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { visibleRailItems } from "@/lib/sidebar-layout";
 import { showWhiteboardsDestination } from "@/lib/whiteboards/workspace-whiteboards";
@@ -74,15 +80,20 @@ export function useRailDestinations(): ShellDestination[] {
         modules.has(item),
       ),
     ];
-  return visibleRailItems(sidebarLayout).filter((item) => {
-    if (isGuest) {
-      return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(item);
-    }
-    if (item === "analytics") return showAnalytics;
-    if (item === "whiteboards") return showWhiteboards;
-    if (isModuleDestination(item)) return modules.has(item);
-    return true;
-  });
+  // Work tools first, then the plant apps by group (lib/rail-groups.ts).
+  return orderRailDestinations(
+    visibleRailItems(sidebarLayout).filter((item) => {
+      if (isGuest) {
+        return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(
+          item,
+        );
+      }
+      if (item === "analytics") return showAnalytics;
+      if (item === "whiteboards") return showWhiteboards;
+      if (isModuleDestination(item)) return modules.has(item);
+      return true;
+    }),
+  );
 }
 
 export function RailBadge({
@@ -168,6 +179,32 @@ function RailItem({
   );
 }
 
+/**
+ * A plant group's heading on the rail: a short label (Make, Stock …) where
+ * the window is tall enough, a thin divider on short windows and for groups
+ * whose one app already says the name. The group's own aria-label names it.
+ */
+function RailGroupHeading({ label }: { label: string | null }) {
+  return (
+    <div
+      aria-hidden
+      className="flex w-full flex-col items-center pt-1.5 pb-0.5"
+      data-slot="rail-group-heading"
+    >
+      {label ? (
+        <>
+          <span className="max-w-14 truncate font-semibold text-[9px] text-muted-foreground/80 uppercase leading-3 tracking-wider [@media(max-height:719px)]:hidden">
+            {label}
+          </span>
+          <span className="hidden h-px w-7 bg-sidebar-border [@media(max-height:719px)]:block" />
+        </>
+      ) : (
+        <span className="h-px w-7 bg-sidebar-border" />
+      )}
+    </div>
+  );
+}
+
 function RailIconButton(props: ComponentProps<"button">) {
   return (
     <button
@@ -203,6 +240,7 @@ export function AppRail() {
   const macFrame = titleBar?.platform === "macos";
 
   const listRef = useRef<HTMLDivElement>(null);
+  const { sections, showHeadings } = groupRailDestinations(destinations);
   const current = shell?.destination;
   const itemCount = destinations.length;
   // Modules join the list once they load, so the current one is brought into
@@ -231,6 +269,7 @@ export function AppRail() {
           : undefined
       }
       data-slot="app-rail"
+      data-tip="shell.rail"
     >
       {!onDevice && (
         <div className="mb-2">
@@ -245,19 +284,36 @@ export function AppRail() {
         {...dragRegion}
         className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
       >
-        {destinations.map((id) => (
-          <RailItem
-            key={id}
-            destination={id}
-            active={destination === id}
-            onSelect={() => selectDestination(id)}
-            badge={
-              id === "inbox" ? (
-                <RailBadge count={inbox.count} label={inbox.label} />
-              ) : undefined
-            }
-          />
-        ))}
+        {sections.map((section) => {
+          const items = section.items.map((id) => (
+            <RailItem
+              key={id}
+              destination={id}
+              active={destination === id}
+              onSelect={() => selectDestination(id)}
+              badge={
+                id === "inbox" ? (
+                  <RailBadge count={inbox.count} label={inbox.label} />
+                ) : undefined
+              }
+            />
+          ));
+          if (!showHeadings || section.group === "work") return items;
+          const label = t(APP_GROUP_LABEL_KEYS[section.group]);
+          return (
+            <fieldset
+              key={section.group}
+              aria-label={label}
+              data-rail-group={section.group}
+              className="m-0 flex w-full min-w-0 flex-col items-center gap-1 border-0 p-0 *:shrink-0"
+            >
+              <RailGroupHeading
+                label={DIVIDER_ONLY_GROUPS.has(section.group) ? null : label}
+              />
+              {items}
+            </fieldset>
+          );
+        })}
       </div>
 
       {onDevice ? null : (

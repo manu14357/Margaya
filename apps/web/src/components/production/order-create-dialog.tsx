@@ -17,6 +17,7 @@ import { useWorkOrderListMutations } from "@/hooks/mutations/production/use-work
 import { useProductionSettings } from "@/hooks/queries/production/use-work-orders";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useSites } from "@/hooks/queries/site/use-sites";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import {
@@ -75,6 +76,7 @@ export function OrderCreateDialog({
   const settings = useProductionSettings(workspaceId, open);
   const sites = useSites(workspaceId);
   const { data: projects } = useGetProjects({ workspaceId });
+  const { canInProject } = useWorkspacePermission();
   const submission = useSubmissionKey();
 
   const [item, setItem] = useState<ItemPickerItem | null>(null);
@@ -293,10 +295,10 @@ export function OrderCreateDialog({
                 ? undefined
                 : t("production:orders.create.chooseProject")
             }
-            options={(projects ?? []).map((project) => ({
-              value: project.id,
-              label: project.name,
-            }))}
+            // An order is a new task in its project: only where one may be made.
+            options={(projects ?? [])
+              .filter((project) => canInProject(project.id, "createTasks"))
+              .map((project) => ({ value: project.id, label: project.name }))}
           />
         </FormField>
       )}

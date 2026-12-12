@@ -29,15 +29,20 @@ export function waysToMake(
   line: Pick<SalesOrderLine, "item" | "fulfilment">,
   /** Whether this person may create work orders at all. */
   workOrders = true,
+  /** Whether they may create tasks (a task line needs task:create). */
+  tasks = true,
+  /** Whether they may read purchase orders (a request needs it). */
+  purchases = true,
 ): Way[] {
+  const buys = order.purchasingOn && purchases;
   const ways: Way[] = [
     ...(workOrders && order.productionOn && line.item
       ? (["work_order"] as const)
       : []),
-    "task",
-    ...(order.purchasingOn ? (["purchase_request"] as const) : []),
+    ...(tasks ? (["task"] as const) : []),
+    ...(buys ? (["purchase_request"] as const) : []),
   ];
-  return line.fulfilment === "buy" && order.purchasingOn
+  return line.fulfilment === "buy" && buys
     ? ["purchase_request", ...ways.filter((way) => way !== "purchase_request")]
     : ways;
 }
@@ -73,8 +78,15 @@ export function SalesOrderMakeDialog({
   const id = (field: string) => `${baseId}-${field}`;
   const describe = useSalesOrderProblem();
   const explain = useSalesOrderError();
-  const { canCreateWorkOrders } = useWorkspacePermission();
-  const ways = waysToMake(order, line, canCreateWorkOrders());
+  const { canCreateWorkOrders, canCreateTasks, canReadPurchaseOrders } =
+    useWorkspacePermission();
+  const ways = waysToMake(
+    order,
+    line,
+    canCreateWorkOrders(),
+    canCreateTasks(),
+    canReadPurchaseOrders(),
+  );
   const [as, setAs] = useState<Way>(ways[0] ?? "task");
   const [quantity, setQuantity] = useState("");
   const [projectId, setProjectId] = useState<string | null>(null);

@@ -41,6 +41,7 @@ const m = vi.hoisted(() => ({
     createPickingList: vi.fn(),
     receiveOrderOutput: vi.fn(),
     getItemDemand: vi.fn(),
+    undoOwnIssue: vi.fn(),
   },
 }));
 
@@ -183,6 +184,7 @@ const materials = (over: Partial<OrderMaterials> = {}): OrderMaterials => ({
       quantity: "6",
       lines: 2,
       createdAt: "2026-12-11T10:00:00.000Z",
+      undoUntil: null,
     },
   ],
   pickingLists: [],
@@ -428,6 +430,41 @@ describe("the materials of an order", () => {
     });
   });
 
+  it("lets someone without stock:adjust undo only their own issue of the hour", async () => {
+    m.can.canAdjustStock = false;
+    m.api.undoOwnIssue.mockResolvedValue({ documentId: "d1", number: "ISS-1" });
+    const own = materials();
+    showMaterials();
+    await screen.findByText("Steel plate");
+    // Not their own, or older than an hour: nothing to press.
+    expect(
+      screen.queryByRole("button", { name: /takeBackOne|undoOne/ }),
+    ).toBeNull();
+    cleanup();
+    m.api.getOrderMaterials.mockResolvedValue({
+      ...own,
+      documents: own.documents.map((document) => ({
+        ...document,
+        undoUntil: "2026-12-11T11:00:00.000Z",
+      })),
+    });
+    showMaterials();
+    await press(/undoOne/);
+    expect(screen.queryByRole("button", { name: /takeBackOne/ })).toBeNull();
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.click(
+      dialog.getByRole("button", { name: "production:materials.moves.undo" }),
+    );
+    await waitFor(() =>
+      expect(m.api.undoOwnIssue).toHaveBeenCalledWith(
+        { workspaceId: "ws1", orderId: expect.any(String) },
+        "d1",
+        undefined,
+      ),
+    );
+    expect(m.voidDocument).not.toHaveBeenCalled();
+  });
+
   it("adds a material", async () => {
     m.api.addOrderMaterial.mockResolvedValue({ id: "m9" });
     showMaterials({ status: "draft" });
@@ -505,6 +542,16 @@ describe("scan to issue", () => {
     await type("production:materials.scan.label", "L-1");
     await press("inventory:scan.field.find");
   };
+
+  it("only looks for someone who may not report work", async () => {
+    m.can.canReportWorkOrders = false;
+    await scan([match()]);
+    expect((await screen.findAllByText(/Resin/)).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", { name: /production:materials.scan.take/ }),
+    ).toBeNull();
+    expect(m.api.issueMaterial).not.toHaveBeenCalled();
+  });
 
   it("proposes what is needed and issues it with one tap", async () => {
     await scan([match()]);

@@ -21,7 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle-group";
 import type { FloorCard, FloorWorkCenter } from "@/fetchers/production/floor";
-import { useDispatchOperation } from "@/hooks/mutations/production/use-floor-mutations";
+import {
+  useDispatchOperation,
+  useMoveQueueCard,
+} from "@/hooks/mutations/production/use-floor-mutations";
 import {
   useFloorQueue,
   useFloorWorkCenters,
@@ -76,13 +79,14 @@ export function QueueTab({
 }: ModuleTabProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { canUpdateWorkOrders } = useWorkspacePermission();
+  const { canReportWorkOrders, canUpdateWorkOrders } = useWorkspacePermission();
   const statusLabels = useOperationStatusLabels();
   const describe = useDescribeFloorProblem();
   const { data: projects } = useGetProjects({ workspaceId });
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
   const centers = useFloorWorkCenters(workspaceId);
   const dispatch = useDispatchOperation(workspaceId);
+  const moveCard = useMoveQueueCard(workspaceId);
   const [text, setText] = useState(search.q ?? "");
   const byStatus = search.view === "status";
   // The address has no key for a person of its own; "kind" is free here.
@@ -141,6 +145,39 @@ export function QueueTab({
         },
       },
     );
+
+  const move = (card: FloorCard, status: string) => {
+    if (status !== "in_progress" && status !== "paused") {
+      toast.error(
+        t("production:queue.statusMove.refused", {
+          name: card.name,
+          status: statusLabels[status as (typeof STATUSES)[number]] ?? status,
+          running: statusLabels.in_progress,
+          paused: statusLabels.paused,
+        }),
+      );
+      return;
+    }
+    moveCard.mutate(
+      { operationId: card.id, to: status },
+      {
+        onSuccess: () =>
+          toast.success(
+            status === "in_progress"
+              ? t("production:queue.statusMove.started", { name: card.name })
+              : t("production:queue.statusMove.paused", { name: card.name }),
+          ),
+        onError: (error) => {
+          const refusal = readPreflight(error);
+          toast.error(
+            refusal
+              ? refusal.problems.map(describe).join(" ")
+              : inventoryErrorText(error, t("production:queue.moveFailed")),
+          );
+        },
+      },
+    );
+  };
 
   const groups = byStatus
     ? STATUSES.map((status) => ({
@@ -222,6 +259,7 @@ export function QueueTab({
           workCenters={allCenters}
           queues={!byStatus}
           onPlan={canUpdateWorkOrders() ? plan : undefined}
+          onMove={canReportWorkOrders() ? move : undefined}
         />
       </>
     );

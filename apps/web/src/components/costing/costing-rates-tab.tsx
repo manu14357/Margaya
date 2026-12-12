@@ -26,6 +26,7 @@ import {
   CostingLoadError,
   CostingRowsSkeleton,
 } from "./costing-states";
+import { ExchangeRatesSection } from "./exchange-rates-section";
 import { RateFormDialog } from "./rate-form-dialog";
 import { useRateLabels } from "./rate-labels";
 import { useCostDate } from "./use-cost-date";
@@ -50,7 +51,7 @@ export function CostingRatesTab({
   const { day } = useCostDate();
   const labels = useRateLabels();
   const roleLabel = useRoleLabel();
-  const { canManageCostRates } = useWorkspacePermission();
+  const { canManageCostRates, canReadCosts } = useWorkspacePermission();
   const canManage = canManageCostRates();
   const settings = useCostingSettings(workspaceId);
   const currency = settings.data?.currency ?? "USD";
@@ -183,6 +184,7 @@ export function CostingRatesTab({
         {t("costing:rates.precedence")}
       </p>
       {content}
+      {canReadCosts() && <ExchangeRatesSection workspaceId={workspaceId} />}
       <RateFormDialog
         workspaceId={workspaceId}
         currency={currency}

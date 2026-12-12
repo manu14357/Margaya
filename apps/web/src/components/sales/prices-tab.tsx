@@ -23,10 +23,10 @@ import { PriceListDialog, PriceListMarks, useValidity } from "./price-list-ui";
 export function PricesTab({ workspaceId }: ModuleTabProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { canReadSalesPrices, canUpdateCustomers } = useWorkspacePermission();
+  const { canReadSalesPrices, canUpdateSalesPrices } = useWorkspacePermission();
   const lists = usePriceLists(workspaceId);
   const [adding, setAdding] = useState(false);
-  const canEdit = canUpdateCustomers();
+  const canEdit = canUpdateSalesPrices();
 
   if (!canReadSalesPrices()) {
     return (

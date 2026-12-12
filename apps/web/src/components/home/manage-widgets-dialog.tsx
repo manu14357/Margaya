@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import useUpdateHomePreferences from "@/hooks/mutations/home/use-update-home-preferences";
+import { useWorkspaceKind } from "@/hooks/use-workspace-kind";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
@@ -122,10 +123,14 @@ export default function ManageWidgetsDialog({
   const { canReadAnalytics, isCheckingPermissions } = useWorkspacePermission();
   // These widgets need analytics:read; without it the row is left out, but
   // the saved list still names it.
+  // The Plant widget belongs to workspaces for both projects and the plant
+  // (a manufacturing Home has the tiles on top; projects never shows them).
+  const { kind } = useWorkspaceKind();
   const listed = widgets.filter(
     (widget) =>
-      (widget.key !== "risks" && widget.key !== "pinned-reports") ||
-      (!isCheckingPermissions && canReadAnalytics()),
+      (widget.key !== "plant" || kind === "both") &&
+      ((widget.key !== "risks" && widget.key !== "pinned-reports") ||
+        (!isCheckingPermissions && canReadAnalytics())),
   );
 
   const sensors = useSensors(

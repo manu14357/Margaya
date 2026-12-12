@@ -11,6 +11,7 @@ import {
   listActions,
   listGauges,
   listIssues,
+  listIssueTemplates,
   listIssueTypes,
 } from "@/fetchers/quality/quality";
 
@@ -22,6 +23,8 @@ export const qualityKeys = {
     ["quality", workspaceId, "settings"] as const,
   types: (workspaceId: string, includeArchived: boolean) =>
     ["quality", workspaceId, "types", includeArchived] as const,
+  templates: (workspaceId: string) =>
+    ["quality", workspaceId, "templates"] as const,
   issues: (workspaceId: string, query: IssueListQuery) =>
     ["quality", workspaceId, "issues", query] as const,
   issue: (workspaceId: string, issueId: string) =>
@@ -54,6 +57,14 @@ export function useIssueTypes(
   return useQuery({
     queryKey: qualityKeys.types(workspaceId, includeArchived),
     queryFn: () => listIssueTypes(workspaceId, includeArchived),
+    enabled: enabled && Boolean(workspaceId),
+  });
+}
+
+export function useIssueTemplates(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: qualityKeys.templates(workspaceId),
+    queryFn: () => listIssueTemplates(workspaceId),
     enabled: enabled && Boolean(workspaceId),
   });
 }

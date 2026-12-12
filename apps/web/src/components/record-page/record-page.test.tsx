@@ -471,6 +471,24 @@ describe("record realtime hints", () => {
     expect(spy).toHaveBeenCalledTimes(3);
   });
 
+  it("refreshes the record's tasks and open tasks' records on a link", () => {
+    const client = new QueryClient();
+    const spy = vi.spyOn(client, "invalidateQueries");
+    handleRecordUserMessage(client, {
+      type: "RECORD_CHANGED",
+      workspaceId: "w1",
+      recordType: "item",
+      recordId: "it1",
+      part: "tasks",
+    });
+    const keys = spy.mock.calls.map((call) => call[0]?.queryKey);
+    expect(keys).toEqual([
+      ["app-record", "record", "item", "it1", "tasks"],
+      ["app-record", "task"],
+      ["app-record", "record", "item", "it1", "history"],
+    ]);
+  });
+
   it("ignores hints without ids and other messages", () => {
     const client = new QueryClient();
     const spy = vi.spyOn(client, "invalidateQueries");

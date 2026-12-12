@@ -25,6 +25,22 @@ const m = vi.hoisted(() => ({
   modules: new Set(["quality"]) as ReadonlySet<string>,
 }));
 
+vi.mock("../settings/use-settings-commands", () => ({
+  // The real hook searches the settings catalogue (tested on its own); here
+  // a typed word finds one page.
+  useSettingsCommands: (term: string) =>
+    term.toLowerCase().startsWith("pap")
+      ? [
+          {
+            value: "settings-page:workspace:general",
+            label: "General",
+            hint: "Workspace",
+            onRun: () =>
+              m.navigate({ to: "/dashboard/settings/workspace/general" }),
+          },
+        ]
+      : [],
+}));
 vi.mock("./use-view-commands", () => ({
   useViewCommands: () => ({
     label: "Views",
@@ -395,6 +411,28 @@ describe("CommandPalette", () => {
     expect(screen.getByText("Views")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("option", { name: "Sprint board" }));
     expect(m.openView).toHaveBeenCalledTimes(1);
+  });
+
+  it("finds settings pages by their search words, and opens one", () => {
+    render(<CommandPalette />);
+    openPalette();
+    expect(screen.queryByText("settings:hub.palette.group")).toBeNull();
+    typeQuery("paper");
+    expect(screen.getByText("settings:hub.palette.group")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: /General/ }));
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/settings/workspace/general",
+    });
+  });
+
+  it("opens the settings overview from Settings", () => {
+    render(<CommandPalette />);
+    openPalette();
+    const [settings] = screen.getAllByRole("option", {
+      name: /navigation:shell\.settings/,
+    });
+    fireEvent.click(settings as HTMLElement);
+    expect(m.navigate).toHaveBeenCalledWith({ to: "/dashboard/settings" });
   });
 
   it("narrows to actions with the > prefix", () => {

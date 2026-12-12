@@ -72,6 +72,15 @@ export const authClient = createAuthClient({
       dynamicAccessControl: {
         enabled: true,
       },
+      // The workspace type (apps/api/src/workspace/kind.ts): sent on create,
+      // read everywhere the workspace is. Changed only through the switch.
+      schema: {
+        organization: {
+          additionalFields: {
+            kind: { type: "string", input: true, required: false },
+          },
+        },
+      },
     }),
     genericOAuthClient(),
     deviceAuthorizationClient(),

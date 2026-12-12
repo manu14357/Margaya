@@ -94,6 +94,7 @@ import {
   useRevisionLabel,
 } from "./item-ui";
 import { lastItemListFilters } from "./items-list-filters";
+import { ReleaseRevisionDialog } from "./release-revision-dialog";
 import { SupersessionSection } from "./supersession-section";
 
 export const ITEM_VIEWS = [
@@ -252,6 +253,7 @@ function ItemView({
 
   const revise = useCreateRevision(workspaceId, item.id);
   const release = useReleaseItem(workspaceId, item.id);
+  const [releaseAsk, setReleaseAsk] = useState(false);
   const obsolete = useObsoleteItem(workspaceId, item.id);
   const remove = useDeleteItem(workspaceId);
   const moveBoms = useMoveBomsToRevision(workspaceId, item.id);
@@ -344,16 +346,24 @@ function ItemView({
       if (!readPreflight(caught)) failed(caught);
     },
   };
-  const runRelease = () =>
+  const releaseNow = (useInBoms: boolean) => {
+    setReleaseAsk(false);
     void preflight
       .run((acknowledgedWarnings) =>
-        release.mutateAsync(acknowledgedWarnings, {
-          ...told,
-          onSuccess: () =>
-            toast.success(t("items:revisions.released", { code })),
-        }),
+        release.mutateAsync(
+          { acknowledgedWarnings, useInBoms },
+          {
+            ...told,
+            onSuccess: () =>
+              toast.success(t("items:revisions.released", { code })),
+          },
+        ),
       )
       .catch(() => undefined);
+  };
+  // Only when BOMs use an older revision is there something to ask.
+  const runRelease = () =>
+    item.outdatedBomLines > 0 ? setReleaseAsk(true) : releaseNow(false);
   const runRevise = () =>
     revise.mutate(undefined, {
       onSuccess: ({ item: created }) => {
@@ -538,23 +548,25 @@ function ItemView({
                 />
               </div>
             )}
-            {item.outdatedBomLines > 0 && mayMoveBoms && (
-              <Alert variant="info">
-                <AlertDescription>
-                  {t("items:boms.outdated", { count: item.outdatedBomLines })}
-                </AlertDescription>
-                <AlertAction>
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    loading={moveBoms.isPending}
-                    onClick={runMoveBoms}
-                  >
-                    {t("items:boms.move")}
-                  </Button>
-                </AlertAction>
-              </Alert>
-            )}
+            {item.outdatedBomLines > 0 &&
+              item.revisionStatus === "released" &&
+              mayMoveBoms && (
+                <Alert variant="info">
+                  <AlertDescription>
+                    {t("items:boms.outdated", { count: item.outdatedBomLines })}
+                  </AlertDescription>
+                  <AlertAction>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      loading={moveBoms.isPending}
+                      onClick={runMoveBoms}
+                    >
+                      {t("items:boms.move")}
+                    </Button>
+                  </AlertAction>
+                </Alert>
+              )}
           </>
         }
         tabs={views}
@@ -889,6 +901,14 @@ function ItemView({
         }
       />
       <PreflightDialog {...preflight.dialogProps} describe={describe} />
+      <ReleaseRevisionDialog
+        code={code}
+        lines={item.outdatedBomLines}
+        open={releaseAsk}
+        onOpenChange={setReleaseAsk}
+        onRelease={releaseNow}
+        pending={release.isPending}
+      />
     </>
   );
 }

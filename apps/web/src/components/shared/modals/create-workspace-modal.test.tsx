@@ -98,6 +98,7 @@ describe("CreateWorkspaceModal", () => {
     expect(state.create).toHaveBeenCalledWith({
       name: "Acme",
       description: "",
+      kind: "both",
     });
     expect(readWorkspaceIntent("w2")).toBe("marketing");
     expect(state.navigate).toHaveBeenCalledWith(

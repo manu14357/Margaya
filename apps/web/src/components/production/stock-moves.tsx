@@ -69,16 +69,24 @@ export function StockMoves({
   /** Finished goods have one unit; material has one for each line. */
   unit?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const day = useDay();
   const format = useFormatQuantity();
+  const time = (value: string) =>
+    new Date(value).toLocaleTimeString(i18n.language, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   const describe = useDescribeMaterialProblem();
   const { canReadStock, canAdjustStock } = useWorkspacePermission();
-  const { takeBack } = useMaterialMutations(workspaceId, order.id);
+  const { takeBack, undo } = useMaterialMutations(workspaceId, order.id);
   const [all, setAll] = useState(false);
-  const [asked, setAsked] = useState<{ id: string; number: string } | null>(
-    null,
-  );
+  const [asked, setAsked] = useState<{
+    id: string;
+    number: string;
+    /** One's own issue of the last hour: undone without stock:adjust. */
+    own: boolean;
+  } | null>(null);
   const [asking, setAsking] = useState(false);
   if (documents.length === 0) return null;
   const opens = inventory && canReadStock();
@@ -122,21 +130,48 @@ export function StockMoves({
               <Badge variant="secondary">
                 {t("production:materials.moves.takenBack")}
               </Badge>
+            ) : mayTakeBack ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-label={t("production:materials.moves.takeBackOne", {
+                  number: document.number,
+                })}
+                onClick={() => {
+                  setAsked({
+                    id: document.id,
+                    number: document.number,
+                    own: false,
+                  });
+                  setAsking(true);
+                }}
+              >
+                <Undo2 aria-hidden />
+                {t("production:materials.moves.takeBack")}
+              </Button>
             ) : (
-              mayTakeBack && (
+              document.undoUntil &&
+              isMovable(order) && (
                 <Button
                   variant="ghost"
                   size="xs"
-                  aria-label={t("production:materials.moves.takeBackOne", {
+                  aria-label={t("production:materials.moves.undoOne", {
                     number: document.number,
                   })}
+                  title={t("production:materials.moves.undoUntil", {
+                    time: time(document.undoUntil),
+                  })}
                   onClick={() => {
-                    setAsked({ id: document.id, number: document.number });
+                    setAsked({
+                      id: document.id,
+                      number: document.number,
+                      own: true,
+                    });
                     setAsking(true);
                   }}
                 >
                   <Undo2 aria-hidden />
-                  {t("production:materials.moves.takeBack")}
+                  {t("production:materials.moves.undo")}
                 </Button>
               )
             )}
@@ -158,14 +193,29 @@ export function StockMoves({
         title={t("production:materials.moves.takeBackTitle", {
           number: asked?.number ?? "",
         })}
-        description={t("production:materials.moves.takeBackDescription")}
-        submitLabel={t("production:materials.moves.takeBack")}
-        required
-        pending={takeBack.isPending}
+        description={
+          asked?.own
+            ? t("production:materials.moves.undoDescription")
+            : t("production:materials.moves.takeBackDescription")
+        }
+        submitLabel={
+          asked?.own
+            ? t("production:materials.moves.undo")
+            : t("production:materials.moves.takeBack")
+        }
+        required={!asked?.own}
+        pending={takeBack.isPending || undo.isPending}
         onSubmit={async (reason) => {
-          if (!asked || !reason) return;
+          if (!asked || (!asked.own && !reason)) return;
           try {
-            await takeBack.mutateAsync({ documentId: asked.id, reason });
+            if (asked.own) {
+              await undo.mutateAsync({
+                documentId: asked.id,
+                reason: reason || undefined,
+              });
+            } else if (reason) {
+              await takeBack.mutateAsync({ documentId: asked.id, reason });
+            }
           } catch (caught) {
             // There is nothing to accept here: the reasons go in the dialog.
             const refused = readPreflight(caught);

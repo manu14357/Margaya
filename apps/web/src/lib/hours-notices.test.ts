@@ -6,6 +6,7 @@ import {
   getHoursTarget,
   getNotificationContent,
   getNotificationTitle,
+  getSalesInvoiceTarget,
   type NotificationTextSource,
 } from "./notification-text";
 import { formatCorrection } from "./time-entry/format";
@@ -67,6 +68,42 @@ describe("notices about hours", () => {
     });
     expect(approved?.page === "tab" && approved.search.userId).toBeFalsy();
     expect(getHoursTarget(notice("task_comment", data))).toBeNull();
+  });
+
+  it("tell an approver how many weeks wait, and open that list", () => {
+    const waiting = notice("time_week_waiting", {
+      personId: "lead",
+      weekStart: "2026-03-02",
+      count: 3,
+    });
+    expect(getNotificationTitle(waiting, t)).toBe(
+      "people:weeks.notice.waitingTitle",
+    );
+    expect(getNotificationContent(waiting, t)).toBe(
+      "people:weeks.notice.waiting",
+    );
+    expect(getHoursTarget(waiting)).toEqual({
+      page: "tab",
+      search: { tab: "weeks", view: "waiting" },
+    });
+  });
+});
+
+describe("an overdue invoice", () => {
+  it("names the invoice, never an amount, and opens it", () => {
+    const overdue = notice("sales_invoice_overdue", {
+      salesInvoiceId: "inv-1",
+      invoiceNumber: "INV-00001",
+      customerName: "Acme",
+    });
+    expect(getNotificationTitle(overdue, t)).toBe(
+      "sales:invoices.notice.overdueTitle",
+    );
+    expect(getNotificationContent(overdue, t)).toBe(
+      "sales:invoices.notice.overdueContent",
+    );
+    expect(getSalesInvoiceTarget(overdue)).toEqual({ invoiceId: "inv-1" });
+    expect(getSalesInvoiceTarget(notice("sales_order_late", {}))).toBeNull();
   });
 });
 

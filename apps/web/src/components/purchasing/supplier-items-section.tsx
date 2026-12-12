@@ -19,6 +19,7 @@ import {
   useItemSuppliers,
   useSupplierItems,
 } from "@/hooks/queries/purchasing/use-suppliers";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { ImportSupplierItemsDialog } from "./import-supplier-items-dialog";
 import type { PurchaseItem } from "./purchase-item-picker";
 import { SupplierItemDialog } from "./supplier-item-dialog";
@@ -118,13 +119,16 @@ export function SupplierItemsSection({
   const items = useSupplierItems(workspaceId, supplier.id, q);
   const rows = items.data?.pages.flatMap((page) => page.items) ?? [];
   const pricesHidden = items.data?.pages[0]?.pricesHidden ?? true;
+  // Adding and importing items also need item:read on the server.
+  const { canReadItems } = useWorkspacePermission();
+  const canAdd = canEdit && canReadItems();
 
   return (
     <RecordSection
       id={`supplier-items-${supplier.id}`}
       title={t("purchasing:suppliers.items.title")}
       actions={
-        canEdit && (
+        canAdd && (
           <>
             {/* A price list is for people who see prices. */}
             {!pricesHidden && (
@@ -196,7 +200,7 @@ export function SupplierItemsSection({
           )}
         </>
       )}
-      {canEdit && (
+      {canAdd && (
         <AddSupplierItem
           workspaceId={workspaceId}
           supplier={supplier}
@@ -205,7 +209,7 @@ export function SupplierItemsSection({
           onOpenChange={setAdding}
         />
       )}
-      {canEdit && !pricesHidden && (
+      {canAdd && !pricesHidden && (
         <ImportSupplierItemsDialog
           workspaceId={workspaceId}
           supplier={supplier}

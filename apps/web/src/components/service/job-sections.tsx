@@ -447,10 +447,15 @@ export function JobPartsSection({ workspaceId, job, mutations }: SectionProps) {
                       <MoreHorizontal aria-hidden />
                     </MenuTrigger>
                     <MenuPopup align="end">
-                      <MenuItem onClick={() => setStep({ step: "edit", line })}>
-                        <Pencil aria-hidden />
-                        {t("service:jobs.parts.edit")}
-                      </MenuItem>
+                      {/* Changing a used part needs sales_price:read. */}
+                      {job.pricesShown && (
+                        <MenuItem
+                          onClick={() => setStep({ step: "edit", line })}
+                        >
+                          <Pencil aria-hidden />
+                          {t("service:jobs.parts.edit")}
+                        </MenuItem>
+                      )}
                       <MenuItem
                         onClick={() => setStep({ step: "return", line })}
                       >

@@ -8,6 +8,7 @@ import {
   listCostExports,
   listCostingProjects,
   listCostRates,
+  listExchangeRates,
   listExpenses,
   listProjectCostEntries,
   previewCostingLock,
@@ -44,6 +45,14 @@ export function useCostRates(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: costingKeys.rates(workspaceId),
     queryFn: () => listCostRates(workspaceId),
+    enabled: enabled && Boolean(workspaceId),
+  });
+}
+
+export function useExchangeRates(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: costingKeys.exchangeRates(workspaceId),
+    queryFn: () => listExchangeRates(workspaceId),
     enabled: enabled && Boolean(workspaceId),
   });
 }

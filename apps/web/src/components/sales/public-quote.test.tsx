@@ -35,8 +35,8 @@ vi.mock("@/hooks/queries/sales/use-public-quote", () => ({
 }));
 
 const TOKEN = "secret-token-from-the-address";
-const offer = (id: string, quantity: string, amount: string) => ({
-  id,
+const offer = (key: string, quantity: string, amount: string) => ({
+  key,
   quantity,
   unitPrice: amount,
   discountPercent: "0",
@@ -47,7 +47,7 @@ const line = (
   id: string,
   over: Partial<PublicQuote["lines"][number]> = {},
 ): PublicQuote["lines"][number] => ({
-  id,
+  key: id,
   kind: "item",
   itemNumber: null,
   description: `Line ${id}`,
@@ -55,7 +55,7 @@ const line = (
   unitCode: "EA",
   noQuote: false,
   note: null,
-  acceptedBreakId: null,
+  acceptedBreakKey: null,
   breaks: [offer(`${id}-1`, "1", "10")],
   ...over,
 });
@@ -114,10 +114,10 @@ describe("the customer's choice", () => {
     const asked = quote();
     const choices = firstChoices(asked);
     expect(choices).toEqual({ steps: undefined, one: "one-1" });
-    expect(undecided(asked, choices)?.id).toBe("steps");
+    expect(undecided(asked, choices)?.key).toBe("steps");
     expect(chosenLines(asked, { ...choices, steps: "s2" })).toEqual([
-      { lineId: "steps", breakId: "s2" },
-      { lineId: "one", breakId: "one-1" },
+      { lineKey: "steps", breakKey: "s2" },
+      { lineKey: "one", breakKey: "one-1" },
     ]);
   });
 
@@ -171,7 +171,7 @@ describe("PublicQuotePage", () => {
       customerPo: "PO-7",
       note: null,
       revision: 0,
-      lines: [{ lineId: "steps", breakId: "s2" }],
+      lines: [{ lineKey: "steps", breakKey: "s2" }],
     });
     expect(JSON.stringify(input)).not.toMatch(/900|price|amount/i);
   });

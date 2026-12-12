@@ -116,6 +116,8 @@ function QuoteDocument({
         date: day(quote.requiredDate),
       }),
     t("purchasing:public.quote.currency", { currency: quote.currency }),
+    quote.buyerName &&
+      t("purchasing:public.quote.buyer", { name: quote.buyerName }),
   ].filter(Boolean);
   const submittedBy =
     quote.answer.submittedAt &&

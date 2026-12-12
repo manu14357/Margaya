@@ -1,4 +1,4 @@
-import { defaultRolePayloads } from "@margaya/permissions";
+import { defaultRolePayloads, roleTemplates } from "@margaya/permissions";
 import {
   act,
   cleanup,
@@ -8,9 +8,14 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CustomRoleEditor, PermissionList } from "./roles";
+import {
+  CustomRoleEditor,
+  DraftEditor,
+  PermissionList,
+  rolesCsvName,
+} from "./roles";
 
-const m = vi.hoisted(() => ({ update: vi.fn() }));
+const m = vi.hoisted(() => ({ update: vi.fn(), create: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
 }));
@@ -18,7 +23,7 @@ vi.mock("@/hooks/mutations/workspace/use-update-workspace-role", () => ({
   default: () => ({ mutateAsync: m.update, isPending: false }),
 }));
 vi.mock("@/hooks/mutations/workspace/use-create-workspace-role", () => ({
-  default: () => ({}),
+  default: () => ({ mutateAsync: m.create, isPending: false }),
 }));
 vi.mock("@/hooks/mutations/workspace/use-delete-workspace-role", () => ({
   default: () => ({}),
@@ -28,6 +33,9 @@ vi.mock("@/hooks/queries/workspace/use-workspace-roles", () => ({
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({}),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({ data: undefined }),
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({
@@ -41,6 +49,7 @@ afterEach(() => cleanup());
 beforeEach(() => {
   vi.clearAllMocks();
   m.update.mockResolvedValue({ success: true });
+  m.create.mockResolvedValue({ success: true });
 });
 
 // Better Auth's organization rights the editor shows (workspace, members,
@@ -94,12 +103,20 @@ describe("workspace role permission editing", { timeout: 120_000 }, () => {
         onDelete={() => {}}
       />,
     );
-    const checked = screen.getAllByRole("switch", { checked: true });
+    // The "All in this group" switches are not rights of their own.
+    const rights = () =>
+      screen
+        .queryAllByRole("switch", { checked: true })
+        .filter(
+          (control) =>
+            !control.getAttribute("aria-label")?.startsWith("roles:areas."),
+        );
+    const checked = rights();
     expect(checked).toHaveLength(Object.values(permission).flat().length);
     act(() => {
       for (const control of checked) control.click();
     });
-    expect(screen.queryAllByRole("switch", { checked: true })).toHaveLength(0);
+    expect(rights()).toHaveLength(0);
     fireEvent.click(
       screen.getByRole("button", {
         name: "settings:workspaceRoles.saveChanges",
@@ -124,5 +141,132 @@ describe("workspace role permission editing", { timeout: 120_000 }, () => {
     expect(
       screen.getByRole("switch", { name: "future-right extension" }),
     ).toBeChecked();
+  });
+
+  it("groups rights by area, in the editor's order", () => {
+    render(<PermissionList permissions={defaultRolePayloads.admin} readOnly />);
+    const areas = screen
+      .getAllByRole("region")
+      .map((region) => region.getAttribute("aria-label"));
+    expect(areas).toEqual([
+      "roles:areas.work",
+      "roles:areas.make",
+      "roles:areas.stock",
+      "roles:areas.buy",
+      "roles:areas.sell",
+      "roles:areas.quality",
+      "roles:areas.maintenance",
+      "roles:areas.people",
+      "roles:areas.admin",
+    ]);
+  });
+
+  it("lists only the apps that are on, until Show all", () => {
+    render(
+      <PermissionList
+        permissions={{}}
+        selected={{}}
+        onToggle={() => {}}
+        enabledApps={new Set(["inventory"])}
+      />,
+    );
+    expect(screen.getByRole("switch", { name: "Move stock" })).toBeTruthy();
+    expect(
+      screen.queryByRole("switch", { name: "Release work orders" }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "roles:areas.showAll" }),
+    );
+    expect(
+      screen.getByRole("switch", { name: "Release work orders" }),
+    ).toBeTruthy();
+  });
+
+  it("finds rights by their label or description", () => {
+    render(<PermissionList permissions={defaultRolePayloads.admin} readOnly />);
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "roles:areas.searchPlaceholder" }),
+      { target: { value: "price list" } },
+    );
+    expect(
+      screen.getByRole("switch", { name: "Edit price lists" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Create tasks" })).toBeNull();
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "roles:areas.searchPlaceholder" }),
+      { target: { value: "zzzz-nothing" } },
+    );
+    expect(screen.getByText("roles:areas.noMatches")).toBeTruthy();
+  });
+
+  it("turns a whole group on and off", () => {
+    const onSetMany = vi.fn();
+    render(
+      <PermissionList
+        permissions={{}}
+        selected={{ quality_issue: new Set(["read"]) }}
+        onToggle={() => {}}
+        onSetMany={onSetMany}
+      />,
+    );
+    const group = screen.getAllByRole("switch", {
+      name: "roles:areas.allInGroupFor",
+    });
+    // Quality is the sixth area.
+    fireEvent.click(group[5]);
+    expect(onSetMany).toHaveBeenCalledWith(
+      [
+        ["quality_issue", "read"],
+        ["quality_issue", "create"],
+        ["quality_issue", "update"],
+        ["quality_issue", "close"],
+        ["gauge", "read"],
+        ["gauge", "update"],
+      ],
+      true,
+    );
+  });
+
+  it("names the CSV after the workspace", () => {
+    expect(rolesCsvName("Acme Plant / North")).toBe(
+      "acme-plant-north-roles.csv",
+    );
+    expect(rolesCsvName(undefined)).toBe("workspace-roles.csv");
+  });
+
+  it("makes a normal custom role from a template, already filled in", async () => {
+    const buyer = roleTemplates.find((template) => template.key === "buyer");
+    if (!buyer) throw new Error("no buyer template");
+    const onCreated = vi.fn();
+    render(
+      <DraftEditor
+        workspaceId="workspace"
+        existingNames={["viewer", "member", "admin", "owner", "guest", "buyer"]}
+        onCreated={onCreated}
+        onDiscard={() => {}}
+        template={buyer}
+        enabledApps={null}
+      />,
+    );
+    // "buyer" is taken, so the name moves on.
+    expect(screen.getByDisplayValue("buyer 2")).toBeTruthy();
+    expect(
+      screen.getByRole("switch", { name: "Release purchase orders" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Delete tasks" }),
+    ).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "settings:workspaceRoles.createRole",
+      }),
+    );
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("buyer 2"));
+    const sent = m.create.mock.calls[0][0];
+    expect(sent.role).toBe("buyer 2");
+    expect([...sent.permission.purchase_order].sort()).toEqual(
+      [...buyer.permissions.purchase_order].sort(),
+    );
+    expect(sent.permission).not.toHaveProperty("organization");
   });
 });

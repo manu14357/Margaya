@@ -758,7 +758,7 @@ export default function TaskDetailsContent({
         {/* Commenting takes task:update in the task's project, as the API
             checks it: a viewer there reads the thread without a composer. */}
         {user?.id && canEdit && (
-          <div ref={commentRef}>
+          <div ref={commentRef} data-tip="task.activity">
             <CommentInput
               taskId={taskId}
               projectId={task?.projectId}

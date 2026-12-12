@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { invalidatePlantOnHint } from "@/components/home/plant-realtime";
 import { invalidateUserProfileQueries } from "@/hooks/mutations/invalidate-user-profile-queries";
 import { invalidateProjectListQueries } from "@/hooks/mutations/project/invalidate-project-list-queries";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
@@ -17,6 +18,9 @@ export type WorkspaceUserMessage = {
   type?: string;
   workspaceId?: string | null;
   userId?: string | null;
+  /** Record hints (ws/record-hints.ts in the API): what changed, ids only. */
+  recordType?: string | null;
+  recordId?: string | null;
 };
 
 /** Better Auth keeps the session and organizations outside TanStack Query. */
@@ -39,6 +43,7 @@ export function handleWorkspaceUserMessage(
     refresh,
   }: { currentUserId: string; refresh: AuthStoreRefresh },
 ): boolean {
+  invalidatePlantOnHint(queryClient, message);
   switch (message.type) {
     // A person's name, avatar, email, locale or time zone changed; it shows
     // on tasks, comments, member lists and pickers. My own change also
@@ -60,6 +65,60 @@ export function handleWorkspaceUserMessage(
       });
       // Cycle dates follow the workspace time zone.
       void queryClient.invalidateQueries({ queryKey: ["cycles"] });
+      // The company block every PDF and settings page reads.
+      void queryClient.invalidateQueries({
+        queryKey: ws("company-profile", message.workspaceId),
+      });
+      return true;
+    }
+    // A custom role was created, edited or deleted: the roles editor, the
+    // matrix, member lists and everyone's own rights refetch, so buttons a
+    // lost right allowed disappear (the API refuses them anyway).
+    case "WORKSPACE_ROLES_UPDATED": {
+      for (const root of [
+        "workspace-roles",
+        "workspace-capabilities",
+        "who-can",
+        "workspace-users",
+      ]) {
+        void queryClient.invalidateQueries({
+          queryKey: ws(root, message.workspaceId),
+        });
+      }
+      for (const root of ["project-rights", "project-audience"]) {
+        void queryClient.invalidateQueries({ queryKey: [root] });
+      }
+      return true;
+    }
+    // Numbering sequences (settings and every "next number" preview).
+    case "NUMBERING_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("numbering", message.workspaceId),
+      });
+      return true;
+    }
+    case "APPROVAL_POLICIES_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("approval-policies", message.workspaceId),
+      });
+      return true;
+    }
+    // AI switches: the settings page and whether AI buttons show.
+    case "AI_SETTINGS_UPDATED": {
+      for (const part of ["settings", "availability"]) {
+        void queryClient.invalidateQueries({
+          queryKey: ["ai", ...ws(part, message.workspaceId)],
+        });
+      }
+      return true;
+    }
+    case "PAGE_TEMPLATES_UPDATED": {
+      void queryClient.invalidateQueries({ queryKey: ["page-templates"] });
+      return true;
+    }
+    // A project's wallboard list changed (sent only to who can see it).
+    case "WALLBOARDS_UPDATED": {
+      void queryClient.invalidateQueries({ queryKey: ["wallboards"] });
       return true;
     }
     // A project was created, renamed, reordered, archived, trashed, restored
@@ -76,6 +135,10 @@ export function handleWorkspaceUserMessage(
     case "WORKSPACE_APPS_UPDATED": {
       void queryClient.invalidateQueries({
         queryKey: ws("workspace-apps", message.workspaceId),
+      });
+      // Each app's setup checklist and module help follow what is on.
+      void queryClient.invalidateQueries({
+        queryKey: ws("module-setup", message.workspaceId),
       });
       return true;
     }
@@ -114,6 +177,15 @@ export function handleWorkspaceUserMessage(
     case "COSTING_UPDATED": {
       void queryClient.invalidateQueries({
         queryKey: ws("costing", message.workspaceId),
+      });
+      return true;
+    }
+    // An exchange rate was added or removed (ids only, never a rate).
+    case "EXCHANGE_RATES_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: message.workspaceId
+          ? ["costing", message.workspaceId, "exchange-rates"]
+          : ["costing"],
       });
       return true;
     }
@@ -171,6 +243,27 @@ export function handleWorkspaceUserMessage(
       void queryClient.invalidateQueries({
         queryKey: [...ws("production", message.workspaceId), "floor"],
       });
+      return true;
+    }
+    // A maintenance order, work center (also down or up), plan, process,
+    // failure mode or setting changed. Order keys carry no workspace, so the
+    // whole Maintenance root refetches; a work center also shows on the
+    // floor, the plan and work order pages.
+    case "MAINTENANCE_CHANGED": {
+      void queryClient.invalidateQueries({ queryKey: ["maintenance"] });
+      if (message.recordType === "work_center" || !message.recordType) {
+        void queryClient.invalidateQueries({
+          queryKey: [...ws("production", message.workspaceId), "floor"],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ws("scheduling", message.workspaceId),
+        });
+      }
+      return true;
+    }
+    // Assets and locations (register, pickers, the task's assets).
+    case "ASSETS_CHANGED": {
+      void queryClient.invalidateQueries({ queryKey: ["assets"] });
       return true;
     }
     // A customer or price list changed: Sales and Service both show them.

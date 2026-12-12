@@ -266,6 +266,7 @@ function RouteComponent() {
           onClick={handleCreateProject}
           className="gap-1"
           title={t("workspace:projects.createProject")}
+          data-tip="page.primary"
         >
           <Plus className="w-3 h-3" />
           <TopBarLabel>{t("workspace:projects.createProject")}</TopBarLabel>

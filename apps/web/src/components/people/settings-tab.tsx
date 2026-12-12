@@ -7,6 +7,7 @@ import {
   errorText,
   LoadError,
   MetaLine,
+  OptionSelect,
   RowMenu,
 } from "@/components/maintenance/maintenance-common";
 import {
@@ -145,6 +146,26 @@ function General({
             id={`${base}-attendance`}
             checked={settings.attendance}
             onCheckedChange={(attendance) => save({ attendance })}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t("people:settings.general.overtimePer")}
+          htmlFor={`${base}-overtime`}
+          description={t("people:settings.general.overtimePerHint")}
+        >
+          <OptionSelect
+            id={`${base}-overtime`}
+            className="w-full sm:w-40"
+            value={settings.overtimePer}
+            onChange={(next) =>
+              (next === "week" || next === "day") &&
+              next !== settings.overtimePer &&
+              save({ overtimePer: next })
+            }
+            options={[
+              { value: "week", label: t("people:settings.general.perWeek") },
+              { value: "day", label: t("people:settings.general.perDay") },
+            ]}
           />
         </SettingsRow>
         {settings.attendance && (

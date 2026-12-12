@@ -1,12 +1,12 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CompanyProfileSettings } from "@/components/company-profile/company-profile-settings";
 import {
   LoadError,
   OptionSelect,
   RowsSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import { RecordFieldSettings } from "@/components/record-page";
+import { CompanyDetailsLink } from "@/components/settings/workspace-general-extras";
 import {
   SettingsGroup,
   SettingsRow,
@@ -45,7 +45,7 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 pb-12 sm:p-6">
       <SettingsSections workspaceId={workspaceId} settings={settings.data} />
-      <CompanyProfileSettings workspaceId={workspaceId} />
+      <CompanyDetailsLink />
       <RecordFieldSettings
         workspaceId={workspaceId}
         recordType={SUPPLIER_RECORD}
@@ -98,7 +98,8 @@ function SettingsSections({
     field:
       | "requireApprovedSupplier"
       | "requireSupplierContact"
-      | "requirePromisedDate",
+      | "requirePromisedDate"
+      | "requestDoneOnOrder",
     label: string,
     description: string,
   ) => (
@@ -154,6 +155,11 @@ function SettingsSections({
               </Button>
             )}
           </SettingsRow>
+          {toggle(
+            "requestDoneOnOrder",
+            t("purchasing:settings.requests.doneOnOrder"),
+            t("purchasing:settings.requests.doneOnOrderHint"),
+          )}
         </SettingsGroup>
       </SettingsSection>
 

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     isLoading: boolean;
     isError?: boolean;
   },
+  kind: "projects" as "projects" | "manufacturing" | "both",
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -52,6 +53,19 @@ vi.mock("./pinned-reports-widget", () => ({
 vi.mock("@/components/project-update/project-updates-widget", () => ({
   default: () => <section>widget:project-updates</section>,
 }));
+vi.mock("./plant-widget", () => ({
+  default: () => <section>widget:plant</section>,
+}));
+vi.mock("./plant-home-section", () => ({
+  default: () => <section>plant-home</section>,
+}));
+vi.mock("@/hooks/use-workspace-kind", () => ({
+  useWorkspaceKind: () => ({
+    kind: mocks.kind,
+    showsManufacturing: mocks.kind !== "projects",
+    isLoading: false,
+  }),
+}));
 vi.mock("@/components/task/task-details-sheet", () => ({
   default: ({ taskId }: { taskId?: string }) =>
     taskId ? <aside>sheet:{taskId}</aside> : null,
@@ -73,6 +87,7 @@ const widgetOrder = () =>
 
 beforeEach(() => {
   mocks.preferences = { isLoading: false };
+  mocks.kind = "projects";
 });
 
 afterEach(() => {
@@ -80,6 +95,27 @@ afterEach(() => {
 });
 
 describe("HomePage", () => {
+  it("shows no plant widget in a projects workspace", () => {
+    renderHome();
+    expect(screen.queryByText("widget:plant")).toBeNull();
+    expect(screen.queryByText("plant-home")).toBeNull();
+  });
+
+  it("adds the Plant widget to a both-type workspace's home", () => {
+    mocks.kind = "both";
+    renderHome();
+    expect(widgetOrder().at(-1)).toBe("widget:plant");
+    expect(screen.queryByText("plant-home")).toBeNull();
+  });
+
+  it("opens a manufacturing workspace on the plant dashboard", () => {
+    mocks.kind = "manufacturing";
+    renderHome();
+    expect(screen.getByText("plant-home")).toBeInTheDocument();
+    // The tiles sit at the top; the widget is not repeated below.
+    expect(screen.queryByText("widget:plant")).toBeNull();
+  });
+
   it("adds nothing for people who haven't pinned a report", () => {
     mocks.preferences = { isLoading: false };
     renderHome();

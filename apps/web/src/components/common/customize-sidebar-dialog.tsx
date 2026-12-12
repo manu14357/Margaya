@@ -48,6 +48,7 @@ import { Switch } from "@/components/ui/switch";
 import { CustomizeModulesSection } from "@/components/workspace-apps/customize-modules-section";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useNavigableModules } from "@/hooks/use-navigable-modules";
+import { APP_GROUP_LABEL_KEYS, groupRailDestinations } from "@/lib/rail-groups";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import {
   ALWAYS_SHOWN_RAIL_ITEMS,
@@ -300,6 +301,14 @@ export function CustomizeSidebarDialog() {
       hideable: !ALWAYS_SHOWN_RAIL_ITEMS.includes(id),
     };
   });
+  const railSections = groupRailDestinations(shownRail).sections.map(
+    (section) => ({
+      group: section.group,
+      items: section.items.flatMap(
+        (id) => railItems.find((item) => item.id === id) ?? [],
+      ),
+    }),
+  );
   const panelItems: ListItem[] = layout.panelOrder.map((id) => ({
     id,
     label: t(PANEL_META[id].labelKey),
@@ -318,20 +327,29 @@ export function CustomizeSidebarDialog() {
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-5">
-          <SortableList
-            label={t("navigation:customize.rail")}
-            items={railItems}
-            announce={setAnnouncement}
-            onReorder={(ids) =>
-              save({
-                railOrder: mergeVisibleOrder(
-                  layout.railOrder,
-                  ids as RailItem[],
-                ),
-              })
-            }
-            onToggle={(id, shown) => setRailShown(id as RailItem, shown)}
-          />
+          {/* The rail's groups (lib/rail-groups.ts): work tools, then each
+              plant group; items move within their group. */}
+          {railSections.map((section, index) => (
+            <SortableList
+              key={section.group}
+              label={
+                index === 0 && section.group === "work"
+                  ? t("navigation:customize.rail")
+                  : t(APP_GROUP_LABEL_KEYS[section.group])
+              }
+              items={section.items}
+              announce={setAnnouncement}
+              onReorder={(ids) =>
+                save({
+                  railOrder: mergeVisibleOrder(
+                    layout.railOrder,
+                    ids as RailItem[],
+                  ),
+                })
+              }
+              onToggle={(id, shown) => setRailShown(id as RailItem, shown)}
+            />
+          ))}
           {workspace?.id && !onDevice ? (
             <CustomizeModulesSection
               workspaceId={workspace.id}

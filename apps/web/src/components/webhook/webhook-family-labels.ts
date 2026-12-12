@@ -117,6 +117,30 @@ const FAMILY_LABEL_KEYS = {
     label: "people:people.webhookFamilies.skill.label",
     description: "people:people.webhookFamilies.skill.description",
   },
+  purchase_order: {
+    label: "purchasing:orders.webhookFamily.label",
+    description: "purchasing:orders.webhookFamily.description",
+  },
+  supplier: {
+    label: "purchasing:suppliers.webhookFamily.label",
+    description: "purchasing:suppliers.webhookFamily.description",
+  },
+  item: {
+    label: "items:webhookFamily.label",
+    description: "items:webhookFamily.description",
+  },
+  stock: {
+    label: "inventory:webhookFamily.label",
+    description: "inventory:webhookFamily.description",
+  },
+  record: {
+    label: "records:webhookFamily.label",
+    description: "records:webhookFamily.description",
+  },
+  maintenance: {
+    label: "maintenance:webhookFamily.label",
+    description: "maintenance:webhookFamily.description",
+  },
 } as const;
 
 type FamilyKey = keyof typeof FAMILY_LABEL_KEYS;

@@ -135,7 +135,8 @@ export function OrdersTab({
   const labels = useMaintenanceLabels();
   const { user } = useAuth();
   const onDevice = useSharedDeviceMode();
-  const { canCreateMaintenance, canReadWorkCenters } = useWorkspacePermission();
+  const { canCreateMaintenance, canCreateTasks, canReadWorkCenters } =
+    useWorkspacePermission();
   const [status, setStatus] = useState<StatusFilter>("active");
   const [source, setSource] = useState<string | null>(null);
   const [workCenterId, setWorkCenterId] = useState<string | null>(null);
@@ -206,7 +207,7 @@ export function OrdersTab({
         title={t("maintenance:orders.emptyTitle")}
         description={t("maintenance:orders.emptyDescription")}
         action={
-          canCreateMaintenance() && !onDevice ? (
+          canCreateMaintenance() && canCreateTasks() && !onDevice ? (
             <Button size="sm" onClick={onRaise}>
               <Plus aria-hidden />
               {t("maintenance:actions.raise")}

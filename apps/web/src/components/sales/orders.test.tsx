@@ -413,6 +413,18 @@ describe("small rules", () => {
       waysToMake(apps, { item: line().item, fulfilment: "stock" }, false),
     ).toEqual(["task", "purchase_request"]);
     expect(
+      waysToMake(apps, { item: line().item, fulfilment: "buy" }, true, false),
+    ).toEqual(["purchase_request", "work_order"]);
+    expect(
+      waysToMake(
+        apps,
+        { item: line().item, fulfilment: "buy" },
+        false,
+        true,
+        false,
+      ),
+    ).toEqual(["task"]);
+    expect(
       waysToMake(
         { productionOn: false, purchasingOn: false },
         { item: null, fulfilment: "make" },
@@ -569,6 +581,21 @@ describe("the order page", () => {
     expect(screen.getByTestId("tabs").textContent).toBe(
       "order,shipments,files,history",
     );
+  });
+
+  it("offers shipping only with stock:move while Inventory is on", async () => {
+    m.apps = ["sales", "inventory"];
+    m.can = { ...m.can, canMoveStock: false };
+    const page = await open(order());
+    expect(page.primary()).not.toBe("sales:orders.actions.ship");
+    expect(screen.queryByText("sales:orders.actions.ship")).toBeNull();
+  });
+
+  it("ships with stock:move while Inventory is on", async () => {
+    m.apps = ["sales", "inventory"];
+    m.can = { ...m.can, canMoveStock: true };
+    const page = await open(order());
+    expect(page.primary()).toBe("sales:orders.actions.ship");
   });
 
   it("shows a reader the order and nothing to press", async () => {

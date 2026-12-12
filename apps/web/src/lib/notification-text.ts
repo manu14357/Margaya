@@ -86,10 +86,14 @@ const TITLE_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:events.purchase_order_confirmed.title",
   purchase_order_late: "notifications:events.purchase_order_late.title",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedTitle",
+  supplier_approval_requested:
+    "notifications:events.supplier_approval_requested.title",
   operation_assigned: "notifications:events.operation_assigned.title",
   sales_quote_answered: "sales:quotes.notice.answeredTitle",
   sales_quote_expired: "sales:quotes.notice.expiredTitle",
   sales_order_late: "sales:orders.notice.lateTitle",
+  sales_invoice_overdue: "sales:invoices.notice.overdueTitle",
   service_job_assigned: "service:jobs.notice.assignedTitle",
   service_estimate_answered: "service:jobs.notice.answeredTitle",
   lots_expiring: "lots:list.notice.title",
@@ -100,6 +104,7 @@ const TITLE_KEYS: Record<string, string> = {
   time_week_approved: "people:weeks.notice.approvedTitle",
   time_week_returned: "people:weeks.notice.returnedTitle",
   time_week_reminder: "people:weeks.notice.reminderTitle",
+  time_week_waiting: "people:weeks.notice.waitingTitle",
   attendance_forgotten: "people:attendance.notice.title",
 };
 
@@ -158,9 +163,14 @@ const CONTENT_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:events.purchase_order_confirmed.content",
   purchase_order_late: "notifications:events.purchase_order_late.content",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedContent",
+  supplier_approval_requested:
+    "notifications:events.supplier_approval_requested.content",
   operation_assigned: "notifications:events.operation_assigned.content",
   sales_quote_expired: "sales:quotes.notice.expiredContent",
   sales_order_late: "sales:orders.notice.lateContent",
+  sales_invoice_overdue: "sales:invoices.notice.overdueContent",
+  time_week_waiting: "people:weeks.notice.waiting",
   work_orders_back_on_time: "scheduling:settings.notice.onTimeContent",
 };
 
@@ -173,10 +183,14 @@ const VERB_KEYS: Record<string, string> = {
   purchase_order_confirmed:
     "notifications:inbox.verbs.purchase_order_confirmed",
   purchase_order_late: "notifications:inbox.verbs.purchase_order_late",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedVerb",
+  supplier_approval_requested:
+    "notifications:inbox.verbs.supplier_approval_requested",
   operation_assigned: "notifications:inbox.verbs.operation_assigned",
   sales_quote_answered: "sales:quotes.notice.answeredVerb",
   sales_quote_expired: "sales:quotes.notice.expiredVerb",
   sales_order_late: "sales:orders.notice.lateVerb",
+  sales_invoice_overdue: "sales:invoices.notice.overdueVerb",
   service_job_assigned: "service:jobs.notice.assignedVerb",
   service_estimate_answered: "service:jobs.notice.answeredVerb",
   lots_expiring: "lots:list.notice.verb",
@@ -545,6 +559,18 @@ export function getPurchaseOrderTarget(
   return orderId ? { orderId } : null;
 }
 
+/** A supplier sent for approval opens its page. */
+export function getSupplierApprovalTarget(
+  notification: NotificationTextSource,
+): { supplierId: string } | null {
+  if (notification.type !== "supplier_approval_requested") return null;
+  const supplierId = stringField(
+    getEventDataRecord(notification.eventData),
+    "supplierId",
+  );
+  return supplierId ? { supplierId } : null;
+}
+
 /** An answered or expired sales quote opens its page. */
 export function getSalesQuoteTarget(
   notification: NotificationTextSource,
@@ -571,6 +597,18 @@ export function getSalesOrderTarget(
     "salesOrderId",
   );
   return orderId ? { orderId } : null;
+}
+
+/** An overdue invoice opens its page. */
+export function getSalesInvoiceTarget(
+  notification: NotificationTextSource,
+): { invoiceId: string } | null {
+  if (notification.type !== "sales_invoice_overdue") return null;
+  const invoiceId = stringField(
+    getEventDataRecord(notification.eventData),
+    "salesInvoiceId",
+  );
+  return invoiceId ? { invoiceId } : null;
 }
 
 /** A planned visit or an answered estimate opens its service job. */
@@ -653,6 +691,9 @@ export function getHoursTarget(notification: NotificationTextSource):
         ...(userId ? { userId } : {}),
       },
     };
+  }
+  if (type === "time_week_waiting") {
+    return { page: "tab", search: { tab: "weeks", view: "waiting" } };
   }
   if (!Object.hasOwn(TIME_WEEK_CONTENT_KEYS, type)) return null;
   const from = stringField(data, "weekStart");

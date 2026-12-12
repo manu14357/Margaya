@@ -71,6 +71,7 @@ export default function MobileTabBar() {
       aria-label={t("navigation:shell.primary")}
       className={`grid shrink-0 ${columns} items-center border-t bg-card px-1.5 pb-[env(safe-area-inset-bottom)] min-[520px]:hidden`}
       data-slot="mobile-tab-bar"
+      data-tip="shell.rail"
     >
       {onDevice ? (
         destinations.map((id) => <DestinationTab key={id} id={id} />)

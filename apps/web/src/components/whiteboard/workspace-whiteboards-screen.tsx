@@ -193,6 +193,7 @@ export default function WorkspaceWhiteboardsScreen({
           variant === "header" ? (
             <Button
               size="xs"
+              data-tip="page.primary"
               className="gap-1 pointer-coarse:min-w-11"
               loading={createBoard.isPending}
             />

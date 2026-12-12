@@ -19,6 +19,7 @@ import { FocusCustomDialog } from "@/components/notification/focus-custom-dialog
 import { OfflineIndicator } from "@/components/offline/offline-indicator";
 import ScanRouter from "@/components/scan/scan-router";
 import { SharedDeviceBar } from "@/components/shared-device/shared-device-bar";
+import { TipsHost } from "@/components/tips/tips-host";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import WorkspaceDeletionBanner from "@/components/workspace/workspace-deletion-banner";
 import { isProjectFeatureEnabled } from "@/constants/project-features";
@@ -183,6 +184,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
       <CustomizeSidebarDialog />
       <FeedbackHost />
+      <TipsHost />
       <FocusCustomDialog />
       {workspaceId && <ScanRouter workspaceId={workspaceId} />}
     </ShellContext.Provider>

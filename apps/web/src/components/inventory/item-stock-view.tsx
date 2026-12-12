@@ -125,6 +125,12 @@ function StockOfItem({
             label={t("inventory:stock.available")}
             value={format(stock.available, unit)}
           />
+          {Number(stock.expired) > 0 && (
+            <Figure
+              label={t("inventory:stock.expired")}
+              value={format(stock.expired, unit)}
+            />
+          )}
         </dl>
       </RecordSection>
 
@@ -259,7 +265,7 @@ function SiteStock({
     >
       {row.bins.length > 0 ? (
         <SectionList>
-          {row.bins.map(({ bin, onHand }) => (
+          {row.bins.map(({ bin, onHand, expired }) => (
             <li
               key={bin?.id ?? "none"}
               className="flex min-h-10 items-center gap-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11"
@@ -290,6 +296,13 @@ function SiteStock({
               {bin && !bin.nettable && (
                 <Badge variant="outline">
                   {t("inventory:locations.notAvailable")}
+                </Badge>
+              )}
+              {Number(expired) > 0 && (
+                <Badge variant="warning">
+                  {t("inventory:stock.expiredIn", {
+                    quantity: format(expired, unit),
+                  })}
                 </Badge>
               )}
               <span className="shrink-0 tabular-nums">

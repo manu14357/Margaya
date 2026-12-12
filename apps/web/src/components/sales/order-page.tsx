@@ -59,6 +59,7 @@ import {
 } from "@/hooks/mutations/sales/use-sales-order-mutations";
 import { useInvoices } from "@/hooks/queries/sales/use-invoices";
 import { useSalesOrder } from "@/hooks/queries/sales/use-sales-orders";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
@@ -184,6 +185,7 @@ function OrderView({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const permissions = useWorkspacePermission();
+  const apps = useWorkspaceApps(workspaceId);
   const mutations = useSalesOrderMutations(workspaceId, order.id);
   const describe = useSalesOrderProblem();
   const explain = useSalesOrderError();
@@ -255,12 +257,16 @@ function OrderView({
   const shipped = order.shipments.filter(
     (entry) => entry.status === "posted",
   ).length;
+  // With Inventory on, shipping moves stock, which needs stock:move too.
+  const mayShip =
+    can(order, "ship") &&
+    (!apps.isEnabled("inventory") || permissions.canMoveStock());
   // The confirmation carries the prices.
   const canEmail = can(order, "send") && !order.pricesHidden;
 
   const primaryStep = can(order, "confirm")
     ? ("confirm" as const)
-    : can(order, "ship")
+    : mayShip
       ? ("ship" as const)
       : can(order, "invoice")
         ? ("invoice" as const)
@@ -359,7 +365,7 @@ function OrderView({
       onClick={() => setStep(primaryStep)}
     />
   );
-  const shipButton = can(order, "ship") && (
+  const shipButton = mayShip && (
     <Button size="sm" onClick={() => setStep("ship")}>
       <Truck aria-hidden />
       {t("sales:orders.actions.ship")}

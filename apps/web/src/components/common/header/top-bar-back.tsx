@@ -32,6 +32,7 @@ export function TopBarBack({ label, link }: TopBarBackProps) {
             aria-label={label}
             className="shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:size-11"
             data-slot="top-bar-back"
+            data-tip="page.back"
             render={link}
           >
             <ChevronLeft className="size-4" />

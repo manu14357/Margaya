@@ -1,29 +1,34 @@
 import {
   APP_DEFINITIONS,
+  APP_GROUP_OF,
+  APP_GROUPS,
   type AppKey,
   enabledDependents,
   missingRequirements,
 } from "@margaya/apps";
+import { useNavigate } from "@tanstack/react-router";
 import { Settings2 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import {
   DESTINATION_META,
   isModuleDestination,
 } from "@/components/common/shell-destinations";
+import { hasModuleSettings } from "@/components/settings/module-settings-registry";
+import { moduleSettingsPath } from "@/components/settings/settings-catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useWorkspaceAppList } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import { getAppSettingsSection } from "@/lib/app-settings-registry";
+import { APP_GROUP_LABEL_KEYS } from "@/lib/rail-groups";
 import {
   APP_DESCRIPTION_KEYS,
   APP_ICONS,
   APP_NAME_KEYS,
 } from "@/lib/workspace-apps";
-import { ModuleSettingsDialog } from "./module-settings-dialog";
 import { useAppSwitch } from "./use-app-switch";
 
 type ModulesSectionProps = {
@@ -52,7 +57,8 @@ export function CustomizeModulesSection({
   const appSwitch = useAppSwitch(workspaceId);
   const { canManageWebhooks, isCheckingPermissions } = useWorkspacePermission();
   const canManage = !isCheckingPermissions && canManageWebhooks();
-  const [settingsFor, setSettingsFor] = useState<AppKey | null>(null);
+  const navigate = useNavigate();
+  const closeCustomize = useCustomizeSidebarDialog((state) => state.setOpen);
   const enabled = list.data?.enabled ?? [];
   const apps = (list.data?.apps ?? []).filter(
     (app) => APP_DEFINITIONS[app.key]?.available,
@@ -93,31 +99,45 @@ export function CustomizeModulesSection({
           {t("apps:settings.emptyDescription")}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border">
-          {apps.map((app) => (
-            <ModuleRow
-              key={app.key}
-              appKey={app.key}
-              on={app.enabled}
-              enabled={enabled}
-              canManage={canManage}
-              canOpen={navigable.has(app.key)}
-              hidden={isHidden(app.key)}
-              pending={appSwitch.isPending(app.key)}
-              onShowChange={(shown) => onShowChange(app.key, shown)}
-              onSwitch={(next) => appSwitch.request(app.key, next)}
-              onOpenSettings={() => setSettingsFor(app.key)}
-            />
-          ))}
-        </ul>
+        // The same groups as the rail (lib/rail-groups.ts).
+        APP_GROUPS.map((group) => {
+          const inGroup = apps.filter((app) => APP_GROUP_OF[app.key] === group);
+          if (inGroup.length === 0) return null;
+          return (
+            <div
+              key={group}
+              className="flex flex-col gap-1"
+              data-app-group={group}
+            >
+              <p className="px-0.5 pt-1 font-medium text-[11px] text-muted-foreground">
+                {t(APP_GROUP_LABEL_KEYS[group])}
+              </p>
+              <ul className="flex flex-col divide-y rounded-lg border">
+                {inGroup.map((app) => (
+                  <ModuleRow
+                    key={app.key}
+                    appKey={app.key}
+                    on={app.enabled}
+                    enabled={enabled}
+                    canManage={canManage}
+                    canOpen={navigable.has(app.key)}
+                    hidden={isHidden(app.key)}
+                    pending={appSwitch.isPending(app.key)}
+                    onShowChange={(shown) => onShowChange(app.key, shown)}
+                    onSwitch={(next) => appSwitch.request(app.key, next)}
+                    onOpenSettings={() => {
+                      // A module's settings live in Settings, like the rest.
+                      closeCustomize(false);
+                      void navigate({ to: moduleSettingsPath(app.key) });
+                    }}
+                  />
+                ))}
+              </ul>
+            </div>
+          );
+        })
       )}
       {appSwitch.dialog}
-      <ModuleSettingsDialog
-        workspaceId={workspaceId}
-        appKey={settingsFor}
-        canManage={canManage}
-        onClose={() => setSettingsFor(null)}
-      />
     </section>
   );
 }
@@ -157,7 +177,7 @@ function ModuleRow({
   const dependents = enabledDependents(appKey, enabled);
   // The server refuses these too; the row says why up front.
   const blocked = on ? dependents.length > 0 : missing.length > 0;
-  const hasSettings = getAppSettingsSection(appKey) !== null;
+  const hasSettings = hasModuleSettings(appKey);
   const showSwitch = on && canOpen && isModuleDestination(appKey);
   const switchId = `customize-module-${appKey}`;
 

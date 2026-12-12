@@ -157,6 +157,7 @@ export function TopBar({
               ref={placeRef}
               className="flex min-w-0 items-center gap-1.5"
               data-slot="top-bar-place"
+              data-tip="page.title"
             >
               {place ??
                 (title ? (

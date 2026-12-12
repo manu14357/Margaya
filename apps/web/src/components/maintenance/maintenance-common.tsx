@@ -389,7 +389,10 @@ export function ToolbarSearch({
   label: string;
 }) {
   return (
-    <div className="relative w-full min-[480px]:w-auto min-[480px]:min-w-48 min-[480px]:max-w-80 min-[480px]:flex-1">
+    <div
+      className="relative w-full min-[480px]:w-auto min-[480px]:min-w-48 min-[480px]:max-w-80 min-[480px]:flex-1"
+      data-tip="page.search"
+    >
       <Search
         aria-hidden
         className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 text-muted-foreground"
@@ -864,6 +867,7 @@ export function HeaderAction({
       onClick={onClick}
       render={render}
       loading={loading}
+      data-tip={variant === "default" ? "page.primary" : undefined}
     >
       <Icon aria-hidden className="size-3" />
       <TopBarLabel className="hidden sm:inline">{label}</TopBarLabel>
@@ -910,6 +914,7 @@ export function MoreActions({ actions }: { actions: readonly MoreAction[] }) {
             size="icon-xs"
             aria-label={label}
             title={label}
+            data-tip="page.more"
           />
         }
       >

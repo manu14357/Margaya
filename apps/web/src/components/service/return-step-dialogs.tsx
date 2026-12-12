@@ -71,7 +71,8 @@ export function DecideLineDialog({
   const format = useFormatQuantity();
   const describe = useDescribeReturnProblem();
   const explain = useReturnError();
-  const { canCreateServiceJobs } = useWorkspacePermission();
+  const { canCreateServiceJobs, canMoveStock, canAdjustStock } =
+    useWorkspacePermission();
   const line = useLast(current);
   const open = current !== null;
   const [disposition, setDisposition] = useState<Disposition>("repair");
@@ -84,8 +85,13 @@ export function DecideLineDialog({
   const asked = useAskedSave<ReturnDetail>((caught) =>
     setError(explain(caught)),
   );
-  const choices = DISPOSITIONS.filter(
-    (value) => value !== "repair" || canCreateServiceJobs(),
+  // With Inventory on, the server needs stock:adjust to scrap and
+  // stock:move for the other answers that aren't a repair.
+  const choices = DISPOSITIONS.filter((value) =>
+    value === "repair"
+      ? canCreateServiceJobs()
+      : !row.inventoryOn ||
+        (value === "scrap" ? canAdjustStock() : canMoveStock()),
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new line starts over
   useEffect(() => {

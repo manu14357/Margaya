@@ -33,14 +33,17 @@ describe("normalizeHomeWidgets", () => {
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      { key: "plant", enabled: true },
     ]);
   });
 
   it("keeps opt-in widgets off until turned on", () => {
-    expect(DEFAULT_HOME_WIDGETS.slice(-3)).toEqual([
+    expect(DEFAULT_HOME_WIDGETS.slice(-4)).toEqual([
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      // On by default; the home shows it only in a both-type workspace.
+      { key: "plant", enabled: true },
     ]);
     expect(
       normalizeHomeWidgets([{ key: "my-brief", enabled: true }])[0],
@@ -113,6 +116,7 @@ describe("widget list edits", () => {
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      { key: "plant", enabled: true },
     ]);
   });
 
@@ -129,6 +133,7 @@ describe("widget list edits", () => {
       "my-brief",
       "pinned-reports",
       "project-updates",
+      "plant",
     ]);
     expect(
       moveWidget(DEFAULT_HOME_WIDGETS, "stickies", "unknown").map(
@@ -142,6 +147,7 @@ describe("widget list edits", () => {
       "my-brief",
       "pinned-reports",
       "project-updates",
+      "plant",
     ]);
   });
 });

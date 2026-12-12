@@ -51,9 +51,11 @@ import {
   getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getSalesInvoiceTarget,
   getSalesOrderTarget,
   getSalesQuoteTarget,
   getServiceJobTarget,
+  getSupplierApprovalTarget,
   getSupplierQuoteTarget,
   getWhiteboardNotificationTarget,
   markdownToPlainText,
@@ -177,6 +179,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           });
           return;
         }
+        const supplier = getSupplierApprovalTarget(notification);
+        if (supplier && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId",
+            params: { workspaceId: taskWorkspaceId, ...supplier },
+          });
+          return;
+        }
         const order = getPurchaseOrderTarget(notification);
         if (order && taskWorkspaceId && !onDevice) {
           navigate({
@@ -198,6 +208,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           navigate({
             to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
             params: { workspaceId: taskWorkspaceId, ...salesOrder },
+          });
+          return;
+        }
+        const salesInvoice = getSalesInvoiceTarget(notification);
+        if (salesInvoice && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId",
+            params: { workspaceId: taskWorkspaceId, ...salesInvoice },
           });
           return;
         }

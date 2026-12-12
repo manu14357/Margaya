@@ -121,12 +121,17 @@ export function useCreateRevision(workspaceId: string, itemId: string) {
   });
 }
 
-/** Releasing runs the shared preflight: pass the acknowledged codes. */
+/**
+ * Releasing runs the shared preflight: pass the acknowledged codes, and
+ * whether BOMs move to this revision too (their items refetch with the rest).
+ */
 export function useReleaseItem(workspaceId: string, itemId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (acknowledgedWarnings: string[]) =>
-      releaseItem(itemId, acknowledgedWarnings),
+    mutationFn: (input: {
+      acknowledgedWarnings: string[];
+      useInBoms?: boolean;
+    }) => releaseItem(itemId, input.acknowledgedWarnings, input.useInBoms),
     onSuccess: (item) => itemWritten(queryClient, workspaceId, item),
   });
 }

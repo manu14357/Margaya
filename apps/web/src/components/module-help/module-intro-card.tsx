@@ -96,6 +96,7 @@ export function ModuleIntroCard({
         className,
       )}
       data-slot="module-intro"
+      data-tip="page.intro"
     >
       <Button
         size="icon-sm"

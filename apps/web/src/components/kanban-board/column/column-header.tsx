@@ -113,6 +113,7 @@ export function ColumnHeader({
             onClick={onAddTask}
             className={actionClass}
             title={t("tasks:kanban.addTask")}
+            data-tip="board.addTask"
           >
             <Plus className="size-3.5" />
           </button>

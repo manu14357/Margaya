@@ -53,6 +53,7 @@ export const API_KEY_AREAS = [
   "skill",
   "attendance",
   "schedule",
+  "machine_signal",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -100,10 +101,16 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   skill: "settings:workspaceRoles.resources.skill",
   attendance: "settings:workspaceRoles.resources.attendance",
   schedule: "settings:workspaceRoles.resources.schedule",
+  machine_signal: "settings:workspaceRoles.resources.machine_signal",
 };
 
-// Areas whose only action is reading.
-const READ_ONLY_AREAS = new Set<ApiKeyArea>(["analytics", "audit_log"]);
+// Areas a key may only read: their only action is reading, or (machine
+// signals) the rest is managed in the app.
+const READ_ONLY_AREAS = new Set<ApiKeyArea>([
+  "analytics",
+  "audit_log",
+  "machine_signal",
+]);
 // Areas with no read action: AI calls are writes (POSTs), and wallboard
 // keys only push tile values.
 const WRITE_ONLY_AREAS = new Set<ApiKeyArea>([

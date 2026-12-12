@@ -35,6 +35,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { OrderSkillPasses } from "@/components/people/order-skill-passes";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
@@ -171,7 +172,12 @@ function OrderView({
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { canReadCosts, canUpdateWorkOrders } = useWorkspacePermission();
+  const {
+    canReadCosts,
+    canUpdateWorkOrders,
+    canCreateWorkOrders,
+    canInProject,
+  } = useWorkspacePermission();
   const history = useWorkOrderHistory();
   const describeProblem = useOrderProblem();
   const explain = useOrderError();
@@ -273,12 +279,14 @@ function OrderView({
         disabled: copyMethod.isPending,
         onSelect: copyAgain,
       },
-    can(order, "duplicate") && {
-      id: "duplicate",
-      label: t("production:orders.actions.duplicate"),
-      icon: Copy,
-      onSelect: () => setStep("duplicate"),
-    },
+    can(order, "duplicate") &&
+      canCreateWorkOrders() &&
+      canInProject(order.project.id, "createTasks") && {
+        id: "duplicate",
+        label: t("production:orders.actions.duplicate"),
+        icon: Copy,
+        onSelect: () => setStep("duplicate"),
+      },
     can(order, "cancel") && {
       id: "cancel",
       label: t("production:orders.actions.cancel"),
@@ -422,6 +430,7 @@ function OrderView({
         {view === "order" && (
           <div className="flex min-w-0 flex-col gap-8">
             <OrderOperationsSection workspaceId={workspaceId} order={order} />
+            <OrderSkillPasses workspaceId={workspaceId} order={order} />
             <OrderPartsSection workspaceId={workspaceId} order={order} />
             <OrderStopsSection workspaceId={workspaceId} orderId={order.id} />
             {order.notes && (

@@ -15,6 +15,8 @@ export const costingKeys = {
   lockPreview: (workspaceId: string, date: string) =>
     ["costing", workspaceId, "lock-preview", date] as const,
   rates: (workspaceId: string) => ["costing", workspaceId, "rates"] as const,
+  exchangeRates: (workspaceId: string) =>
+    ["costing", workspaceId, "exchange-rates"] as const,
   projects: (workspaceId: string) =>
     ["costing", workspaceId, "projects"] as const,
   project: (workspaceId: string, projectId: string) =>

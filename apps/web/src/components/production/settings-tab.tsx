@@ -30,6 +30,7 @@ import {
 } from "@/hooks/queries/production/use-work-orders";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { plain, useOrderError, WORK_ORDER_STATUSES } from "./order-ui";
@@ -51,6 +52,9 @@ function useSaved() {
 export function SettingsTab({ workspaceId }: ModuleTabProps) {
   const { t } = useTranslation();
   const settings = useProductionSettings(workspaceId);
+  // The column mapping is read through the settings right, so people who
+  // only read the page would get a refusal for it.
+  const { canManageWorkspace } = useWorkspacePermission();
   return (
     <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-4 pb-12 md:px-6 md:pt-6"
@@ -72,10 +76,12 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
       ) : (
         <>
           <Rules workspaceId={workspaceId} settings={settings.data} />
-          <TaskColumns
-            workspaceId={workspaceId}
-            usualProjectId={settings.data.defaultProject?.id ?? null}
-          />
+          {canManageWorkspace() && (
+            <TaskColumns
+              workspaceId={workspaceId}
+              usualProjectId={settings.data.defaultProject?.id ?? null}
+            />
+          )}
         </>
       )}
       <Reasons workspaceId={workspaceId} />
@@ -146,6 +152,11 @@ function Rules({
       key: "requireStopReason",
       label: t("production:settings.requireStopReason"),
       description: t("production:settings.requireStopReasonHint"),
+    },
+    {
+      key: "backflushScrap",
+      label: t("production:settings.backflushScrap"),
+      description: t("production:settings.backflushScrapHint"),
     },
   ] as const;
 

@@ -110,6 +110,7 @@ const row = (over: Partial<StockRow> = {}): StockRow =>
     category: null,
     onHand: "1200",
     available: "1200",
+    expired: "0",
     minQuantity: null,
     siteCount: 1,
     belowSites: [],
@@ -185,6 +186,15 @@ describe("stock list", () => {
     expect(screen.getByText("inventory:stock.negative")).toBeTruthy();
     expect(screen.getByText("inventory:stock.below")).toBeTruthy();
     expect(screen.getByText(/stock\.availableOf .*1,000/)).toBeTruthy();
+  });
+
+  it("shows expired stock apart from what is available", async () => {
+    m.api.listStock.mockResolvedValue({
+      items: [row({ available: "1000", expired: "200" })],
+      nextCursor: null,
+    });
+    show(<StockTab workspaceId="ws" search={{}} onSearchChange={vi.fn()} />);
+    expect(await screen.findByText(/stock\.expiredOf .*200/)).toBeTruthy();
   });
 
   it("exports the list as it is filtered", async () => {

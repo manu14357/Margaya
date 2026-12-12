@@ -804,6 +804,8 @@ function DocumentHistory({
         return t("inventory:documents.history.changesRequested");
       case "approval_cancelled":
         return t("inventory:documents.history.approvalCancelled");
+      case "auto_post_refused":
+        return t("inventory:documents.history.autoPostRefused");
       case "posted":
         return t("inventory:documents.history.posted");
       case "shipped":

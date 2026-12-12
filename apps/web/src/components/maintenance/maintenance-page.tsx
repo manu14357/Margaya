@@ -65,6 +65,7 @@ function MaintenanceHome({
   const navigate = useNavigate();
   const {
     canCreateMaintenance,
+    canCreateTasks,
     canUpdateMaintenance,
     canManageWorkCenters,
     canManageMachineSignals,
@@ -129,7 +130,7 @@ function MaintenanceHome({
           onClick={() => setAddingProcess(true)}
         />
       );
-  } else if (canCreateMaintenance() && !onDevice) {
+  } else if (canCreateMaintenance() && canCreateTasks() && !onDevice) {
     primary = (
       <HeaderAction
         icon={Plus}

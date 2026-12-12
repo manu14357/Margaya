@@ -231,6 +231,13 @@ function Overview({
           </div>
         ))}
       </dl>
+      {summary.productionMinor > 0 && (
+        <p className="text-muted-foreground text-xs">
+          {t("costing:project.production", {
+            amount: money(summary.productionMinor),
+          })}
+        </p>
+      )}
       <BudgetMeter actualMinor={summary.totalMinor} budgetMinor={budgetMinor} />
       {summary.unpricedSeconds > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -529,10 +536,13 @@ function Ledger({
                 <span
                   className={cn(
                     "shrink-0 text-right text-[13px] tabular-nums",
-                    entry.amountMinor < 0 && "text-muted-foreground",
+                    (entry.amountMinor < 0 || entry.noRate) &&
+                      "text-muted-foreground",
                   )}
                 >
-                  {money(entry.amountMinor)}
+                  {entry.noRate
+                    ? t("costing:ledger.noRate")
+                    : money(entry.amountMinor)}
                 </span>
               </div>
               <p className="line-clamp-2 text-muted-foreground text-xs sm:line-clamp-1">

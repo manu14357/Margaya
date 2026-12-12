@@ -324,7 +324,9 @@ function CountView({
             </PropertyRow>
             <PropertyRow label={t("inventory:counts.properties.expected")}>
               {count.blind
-                ? t("inventory:counts.properties.blind")
+                ? count.expectedVisible && count.status !== "posted"
+                  ? t("inventory:counts.properties.blindManager")
+                  : t("inventory:counts.properties.blind")
                 : t("inventory:counts.properties.shown")}
             </PropertyRow>
             <PropertyRow label={t("inventory:counts.form.includeZero")}>
@@ -509,9 +511,10 @@ function CountLead({
     draft: mayStart
       ? t("inventory:counts.lead.draft")
       : t("inventory:counts.lead.draftWaiting"),
-    counting: count.blind
-      ? t("inventory:counts.lead.countingBlind")
-      : t("inventory:counts.lead.counting"),
+    counting:
+      count.blind && !count.expectedVisible
+        ? t("inventory:counts.lead.countingBlind")
+        : t("inventory:counts.lead.counting"),
     confirmed: approved
       ? t("inventory:counts.lead.approved")
       : mayPost

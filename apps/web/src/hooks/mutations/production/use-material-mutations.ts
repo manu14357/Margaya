@@ -14,6 +14,7 @@ import {
   removeOrderMaterial,
   returnMaterial,
   type UpdateMaterialInput,
+  undoOwnIssue,
   updateOrderMaterial,
 } from "@/fetchers/production/materials";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
@@ -93,6 +94,13 @@ export function useMaterialMutations(workspaceId: string, orderId: string) {
         "takeBack",
         ({ documentId, reason }: { documentId: string; reason: string }) =>
           voidDocument(workspaceId, documentId, { reason }),
+      ),
+    ),
+    undo: useMutation(
+      write(
+        "undo",
+        ({ documentId, reason }: { documentId: string; reason?: string }) =>
+          undoOwnIssue(param, documentId, reason),
       ),
     ),
   };

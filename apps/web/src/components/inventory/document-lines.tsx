@@ -488,7 +488,7 @@ function LineInspection({
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
-  const { canMoveStock } = useWorkspacePermission();
+  const { canMoveStock, canCreateQualityIssues } = useWorkspacePermission();
   const { startInspection } = useDocumentActions(workspaceId, document.id);
   const posting = useStockPosting(workspaceId);
   const { run, issue, state } = inspection;
@@ -557,6 +557,7 @@ function LineInspection({
           </span>
         ) : (
           mayMove &&
+          canCreateQualityIssues() &&
           document.qualityOn && (
             <Button
               size="xs"

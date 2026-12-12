@@ -5,6 +5,7 @@ import { TopBarCollapsible } from "@/components/common/header/top-bar-overflow";
 import Layout from "@/components/common/layout";
 import HomeRisksWidget from "@/components/delivery/home-risks-widget";
 import MyBriefWidget from "@/components/insight/my-brief-widget";
+import { SamplePlantNotice } from "@/components/onboarding/sample-plant-notice";
 import PageTitle from "@/components/page-title";
 import ProjectUpdatesWidget from "@/components/project-update/project-updates-widget";
 import QuickLinksWidget from "@/components/quick-link/quick-links-widget";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetHomePreferences from "@/hooks/queries/home/use-get-home-preferences";
+import { useWorkspaceKind } from "@/hooks/use-workspace-kind";
 import DueTodaySection from "./due-today-section";
 import GetStarted from "./get-started";
 import HomeFocus from "./home-focus";
@@ -30,6 +32,8 @@ import {
   normalizeHomeWidgets,
 } from "./home-widgets";
 import ManageWidgetsDialog from "./manage-widgets-dialog";
+import PlantHomeSection from "./plant-home-section";
+import PlantWidget from "./plant-widget";
 import RecentsWidget from "./recents-widget";
 
 type WidgetProps = {
@@ -52,6 +56,7 @@ const WIDGET_COMPONENTS: Record<HomeWidgetKey, ComponentType<WidgetProps>> = {
   "my-brief": MyBriefWidget,
   "pinned-reports": PinnedReportsWidget,
   "project-updates": ProjectUpdatesWidget,
+  plant: PlantWidget,
 };
 
 function WidgetsSkeleton() {
@@ -97,7 +102,13 @@ export default function HomePage({
   const widgets = preferences
     ? normalizeHomeWidgets(preferences.widgets)
     : [...DEFAULT_HOME_WIDGETS];
-  const enabled = widgets.filter((widget) => widget.enabled);
+  // A manufacturing workspace opens on the plant dashboard; its tiles sit
+  // at the top, so the Plant widget is not repeated below.
+  const { kind } = useWorkspaceKind();
+  const plantHome = kind === "manufacturing";
+  const enabled = widgets.filter(
+    (widget) => widget.enabled && (widget.key !== "plant" || kind === "both"),
+  );
 
   const manageLabel = t("home:manageWidgets");
 
@@ -127,6 +138,7 @@ export default function HomePage({
                 className="gap-1"
                 onClick={() => setManageOpen(true)}
                 aria-label={manageLabel}
+                data-tip="home.widgets"
                 title={manageLabel}
               >
                 <SlidersHorizontal className="size-3" />
@@ -137,7 +149,12 @@ export default function HomePage({
         />
         <Layout.ContentArea width="wide" className="space-y-6 md:py-6">
           <HomeGreeting />
-          <HomeFocus workspaceId={workspaceId} />
+          <SamplePlantNotice workspaceId={workspaceId} />
+          {plantHome ? (
+            <PlantHomeSection workspaceId={workspaceId} />
+          ) : (
+            <HomeFocus workspaceId={workspaceId} />
+          )}
           <DueTodaySection workspaceId={workspaceId} onOpenTask={onOpenTask} />
           <GetStarted workspaceId={workspaceId} />
           {isLoading ? (

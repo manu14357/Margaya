@@ -45,10 +45,14 @@ export function useDescribeItemProblem() {
               successor: text(values.successor),
             })
           : t("items:problems.discontinued", { name: number });
-      case "item_unit_in_use":
-        return t("items:problems.unitInUse", { name, ...uses });
-      case "item_unit_converted":
-        return t("items:problems.unitConverted", { name, ...uses });
+      case "item_unit_in_boms":
+        return Number(values.more) > 0
+          ? t("items:problems.unitInBomsMore", {
+              name,
+              boms: text(values.boms),
+              count: Number(values.more),
+            })
+          : t("items:problems.unitInBoms", { name, boms: text(values.boms) });
       case "item_still_used":
         return t("items:problems.stillUsed", { name, ...uses });
       case "item_has_movements":

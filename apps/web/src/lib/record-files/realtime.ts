@@ -43,9 +43,18 @@ export function handleRecordUserMessage(
   if (message.type === "RECORD_CHANGED") {
     const { workspaceId, recordType, recordId, part } = message;
     if (!recordType || !recordId) return;
-    void queryClient.invalidateQueries({
-      queryKey: recordPartKey(recordType, recordId, part ?? ""),
-    });
+    if (part === "tasks") {
+      // A task linked or unlinked: the record's tasks and any open task's
+      // records (the hint names no task).
+      void queryClient.invalidateQueries({
+        queryKey: appRecordKeys.tasks(recordType, recordId),
+      });
+      void queryClient.invalidateQueries({ queryKey: ["app-record", "task"] });
+    } else {
+      void queryClient.invalidateQueries({
+        queryKey: recordPartKey(recordType, recordId, part ?? ""),
+      });
+    }
     void queryClient.invalidateQueries({
       queryKey: appRecordKeys.history(recordType, recordId),
     });

@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   role: "user" as string,
   projects: [] as Array<{ id: string; name: string; icon: string }> | undefined,
   fetching: false,
+  apps: [] as string[],
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -34,12 +35,21 @@ vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "w1", name: "Studio" } }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({
-    canManageWebhooks: () => true,
-    canManageWallboards: () => true,
-    canReadAuditLog: () => true,
-    isCheckingPermissions: false,
-    isGuest: false,
+  // Every can…() right is granted.
+  useWorkspacePermission: () =>
+    new Proxy(
+      { isCheckingPermissions: false, isGuest: false },
+      {
+        get: (target, key: string) =>
+          key in target ? target[key as keyof typeof target] : () => true,
+      },
+    ),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({
+    enabledKeys: m.apps,
+    isEnabled: (key: string) => m.apps.includes(key),
+    isPending: false,
   }),
 }));
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
@@ -64,6 +74,7 @@ beforeEach(() => {
   m.role = "user";
   m.projects = [{ id: "p1", name: "Website", icon: "Folder" }];
   m.fetching = false;
+  m.apps = [];
 });
 
 function pageTabs() {
@@ -96,6 +107,47 @@ describe("settings navigation with the side panel closed", () => {
     );
     // One divider between the Instance and Server groups.
     expect(row.querySelectorAll("span[aria-hidden]")).toHaveLength(1);
+  });
+
+  it("groups the workspace pages, with Manufacturing only while an app is on", () => {
+    m.pathname = "/dashboard/settings/workspace/general";
+    render(<SettingsInlineNav />);
+    let hrefs = within(pageTabs())
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("/dashboard/settings/workspace/roles");
+    expect(hrefs).not.toContain("/dashboard/settings/workspace/sites");
+    expect(hrefs).not.toContain("/dashboard/settings/workspace/production");
+    cleanup();
+
+    m.apps = ["items", "production"];
+    render(<SettingsInlineNav />);
+    hrefs = within(pageTabs())
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        "/dashboard/settings/workspace/sites",
+        "/dashboard/settings/workspace/items",
+        "/dashboard/settings/workspace/production",
+      ]),
+    );
+    expect(hrefs).not.toContain("/dashboard/settings/workspace/inventory");
+  });
+
+  it("starts the areas with the overview of all settings", () => {
+    m.pathname = "/dashboard/settings";
+    render(<SettingsInlineNav />);
+    const areas = screen.getByRole("navigation", {
+      name: "settings:nav.areas",
+    });
+    const first = within(areas).getAllByRole("link")[0];
+    expect(first).toHaveAttribute("href", "/dashboard/settings");
+    expect(first).toHaveAttribute("aria-current", "page");
+    // The overview has no page tabs of its own.
+    expect(
+      screen.queryByRole("navigation", { name: "settings:nav.pageLabel" }),
+    ).toBeNull();
   });
 
   it("keeps the project picker for project settings", () => {

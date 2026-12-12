@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { Package, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LotLink } from "@/components/lots/lot-status";
@@ -19,9 +19,11 @@ import type {
 import {
   useAddLine,
   useDeleteLine,
+  useHoldIssueLots,
   useSetDisposition,
   useUpdateLine,
 } from "@/hooks/mutations/quality/use-quality-mutations";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import {
   EMPTY_LINE,
@@ -82,6 +84,9 @@ export function IssueLinesSection({
   const add = useAddLine(workspaceId, issue.id);
   const remove = useDeleteLine(workspaceId, issue.id);
   const decide = useSetDisposition(workspaceId, issue.id);
+  const hold = useHoldIssueLots(workspaceId, issue.id);
+  const { canHoldLots } = useWorkspacePermission();
+  const suggested = issue.lineItems.some((line) => line.holdSuggested);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<LineDraft>(EMPTY_LINE);
@@ -132,6 +137,41 @@ export function IssueLinesSection({
         ) : undefined
       }
     >
+      {suggested && !closed && (
+        <div
+          role="status"
+          className="flex flex-col gap-2 border-b px-3 py-2 text-[13px] sm:flex-row sm:items-center"
+        >
+          <ShieldAlert
+            aria-hidden
+            className="hidden size-4 shrink-0 text-amber-600 sm:block dark:text-amber-400"
+          />
+          <p className="min-w-0 flex-1 text-muted-foreground">
+            {canHoldLots()
+              ? t("quality:lines.holdSuggested")
+              : t("quality:lines.holdSuggestedAsk")}
+          </p>
+          {canHoldLots() && (
+            <Button
+              size="xs"
+              variant="outline"
+              className="self-start sm:self-auto"
+              disabled={hold.isPending}
+              onClick={() =>
+                hold.mutate(undefined, {
+                  onSuccess: () => toast.success(t("quality:lines.lotsHeld")),
+                  onError: (caught) =>
+                    toast.error(
+                      errorText(caught, t("quality:toast.saveError")),
+                    ),
+                })
+              }
+            >
+              {t("quality:lines.holdLots")}
+            </Button>
+          )}
+        </div>
+      )}
       {issue.lineItems.length === 0 ? (
         !adding && <SectionEmpty>{t("quality:lines.empty")}</SectionEmpty>
       ) : (
@@ -186,6 +226,14 @@ export function IssueLinesSection({
                         </LotLink>
                       ) : line.lotOrSerial ? (
                         t("quality:lines.lotValue", { lot: line.lotOrSerial })
+                      ) : null,
+                      line.holdSuggested && !closed ? (
+                        <span
+                          key="hold"
+                          className="text-amber-700 dark:text-amber-400"
+                        >
+                          {t("quality:lines.holdSuggestedBadge")}
+                        </span>
                       ) : null,
                       line.quantity !== null
                         ? t("quality:lines.quantityValue", {

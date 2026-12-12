@@ -71,8 +71,12 @@ export function ReturnReceiveDialog({
   const format = useFormatQuantity();
   const describe = useDescribeReturnProblem();
   const explain = useReturnError();
-  const { canCreateServiceJobs } = useWorkspacePermission();
+  const { canCreateServiceJobs, canMoveStock } = useWorkspacePermission();
   const canRepair = canCreateServiceJobs();
+  // Holding goods moves them into stock: with Inventory on that needs
+  // stock:move, so whoever lacks it can only send units to repair.
+  const canHold = !row.inventoryOn || canMoveStock();
+  const firstTo: Entry["to"] = canHold ? "hold" : "repair";
   const sites = useSites(workspaceId);
   // The lines as they were when the dialog opened: typing is never lost.
   const [lines, setLines] = useState<ReturnLine[]>([]);
@@ -100,7 +104,7 @@ export function ReturnReceiveDialog({
           line.id,
           {
             quantity: trimZeros(toCome(line)),
-            to: "hold",
+            to: firstTo,
             binId: null,
             lots: [],
           } satisfies Entry,
@@ -121,7 +125,7 @@ export function ReturnReceiveDialog({
       [lineId]: { ...(current[lineId] as Entry), ...patch },
     }));
   const entryOf = (line: ReturnLine): Entry =>
-    entries[line.id] ?? { quantity: "", to: "hold", binId: null, lots: [] };
+    entries[line.id] ?? { quantity: "", to: firstTo, binId: null, lots: [] };
   const intoStock = (line: ReturnLine) =>
     row.inventoryOn &&
     line.item !== null &&
@@ -266,7 +270,7 @@ export function ReturnReceiveDialog({
                     }
                     onChange={(quantity) => change(line.id, { quantity })}
                   />
-                  {canRepair ? (
+                  {canRepair && canHold ? (
                     <OptionSelect
                       label={t("service:returns.receive.nextOf", { name })}
                       value={entry.to}

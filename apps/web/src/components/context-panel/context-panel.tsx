@@ -1,6 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { CircleQuestionMark, PanelLeftClose } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useRailDestinations } from "@/components/app-rail";
 import { useShell } from "@/components/common/shell-context";
@@ -43,6 +43,12 @@ import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { shortcuts } from "@/constants/shortcuts";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { cn } from "@/lib/cn";
+import {
+  APP_GROUP_LABEL_KEYS,
+  DIVIDER_ONLY_GROUPS,
+  groupRailDestinations,
+  railGroupOf,
+} from "@/lib/rail-groups";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 
 function DestinationBody({
@@ -91,6 +97,7 @@ function DrawerDestinations() {
   const shell = useShell();
   const destinations = useRailDestinations();
   const onDevice = useSharedDeviceMode();
+  const { showHeadings } = groupRailDestinations(destinations);
   if (!shell) return null;
 
   return (
@@ -99,11 +106,26 @@ function DrawerDestinations() {
       className="grid grid-cols-4 gap-1 border-b px-2 py-2 min-[520px]:hidden"
     >
       {(onDevice ? destinations : [...destinations, "settings" as const]).map(
-        (id) => {
+        (id, index, all) => {
           const meta = DESTINATION_META[id];
+          // A plant group starts: its name spans the row (lib/rail-groups.ts).
+          // The one-app groups share a row after one divider, as no label
+          // should only repeat its app's name (or sit over Settings).
+          const group = railGroupOf(id);
+          const previous = railGroupOf(all[index - 1] ?? "home");
+          const starts =
+            showHeadings &&
+            id !== "settings" &&
+            group !== "work" &&
+            previous !== group;
+          const heading = starts && !DIVIDER_ONLY_GROUPS.has(group);
+          const divider =
+            starts &&
+            DIVIDER_ONLY_GROUPS.has(group) &&
+            !DIVIDER_ONLY_GROUPS.has(previous);
           const Icon = meta.icon;
           const active = shell.destination === id;
-          return (
+          const button = (
             <button
               key={id}
               type="button"
@@ -122,6 +144,26 @@ function DrawerDestinations() {
                 {t(meta.labelKey)}
               </span>
             </button>
+          );
+          if (divider) {
+            return (
+              <Fragment key={id}>
+                <div
+                  aria-hidden
+                  className="col-span-4 mx-1 my-1 h-px bg-sidebar-border"
+                />
+                {button}
+              </Fragment>
+            );
+          }
+          if (!heading) return button;
+          return (
+            <Fragment key={id}>
+              <p className="col-span-4 px-1 pt-1.5 font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+                {t(APP_GROUP_LABEL_KEYS[group])}
+              </p>
+              {button}
+            </Fragment>
           );
         },
       )}

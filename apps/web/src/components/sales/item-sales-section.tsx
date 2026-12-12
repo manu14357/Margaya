@@ -33,8 +33,12 @@ export function ItemSalesSection({
 }) {
   const { t } = useTranslation();
   const { isEnabled } = useWorkspaceApps(workspaceId);
-  const { canReadCustomers, canUpdateCustomers, canReadSalesPrices } =
-    useWorkspacePermission();
+  const {
+    canReadCustomers,
+    canUpdateCustomers,
+    canReadSalesPrices,
+    canUpdateSalesPrices,
+  } = useWorkspacePermission();
   const sales = isEnabled("sales");
   if ((!sales && !isEnabled("service")) || !canReadCustomers()) return null;
   const canEdit = canUpdateCustomers();
@@ -47,7 +51,7 @@ export function ItemSalesSection({
         <ItemSalePrices
           workspaceId={workspaceId}
           item={item}
-          canEdit={canEdit}
+          canEdit={canUpdateSalesPrices()}
           linkLists={sales}
         />
       )}

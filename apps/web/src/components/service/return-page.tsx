@@ -156,7 +156,8 @@ function ReturnView({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { canUpdateServiceReturns } = useWorkspacePermission();
+  const { canUpdateServiceReturns, canCreateServiceJobs, canMoveStock } =
+    useWorkspacePermission();
   const mutations = useReturnMutations(workspaceId, row.id);
   const history = useReturnHistory();
   const describe = useDescribeReturnProblem();
@@ -201,6 +202,10 @@ function ReturnView({
     onSelect: () => setStep("receive"),
   };
   const canClose = returnAllows(row, "close");
+  // Goods come in on hold (stock:move with Inventory on) or go to repair.
+  const canReceive =
+    returnAllows(row, "receive") &&
+    (!row.inventoryOn || canMoveStock() || canCreateServiceJobs());
 
   let primary: ReactNode = null;
   if (returnAllows(row, "authorize")) {
@@ -222,7 +227,7 @@ function ReturnView({
         onClick={close}
       />
     );
-  } else if (returnAllows(row, "receive")) {
+  } else if (canReceive) {
     primary = (
       <RecordPrimaryAction
         icon={PackageOpen}
@@ -234,7 +239,7 @@ function ReturnView({
   }
 
   const actions: (RecordPageAction | false)[] = [
-    canClose && returnAllows(row, "receive") && receiveAction,
+    canClose && canReceive && receiveAction,
     returnAllows(row, "update") && {
       id: "edit",
       label: t("service:returns.actions.edit"),

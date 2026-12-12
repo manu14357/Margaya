@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   canManageRates: true,
   priceTime: vi.fn(),
   summary: {} as Record<string, unknown>,
+  entries: [] as Record<string, unknown>[],
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -65,7 +66,7 @@ vi.mock("@/hooks/queries/costing/use-costing", () => ({
   useProjectCostEntries: () => ({
     isPending: false,
     isError: false,
-    data: { currency: "USD", entries: [], total: 0 },
+    data: { currency: "USD", entries: m.entries, total: m.entries.length },
   }),
 }));
 vi.mock("@/hooks/mutations/costing/use-costing-mutations", () => ({
@@ -78,6 +79,7 @@ beforeEach(() => {
   m.canBudget = true;
   m.canManageRates = true;
   m.priceTime.mockClear();
+  m.entries = [];
   m.summary = {
     projectId: "p1",
     currency: "USD",
@@ -147,6 +149,36 @@ describe("ProjectCostsPage", () => {
     expect(
       screen.queryByRole("button", { name: "costing:project.priceTime" }),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows "No rate" for billable time with no cost rate, never a cost of 0', () => {
+    const entry = {
+      id: "e1",
+      projectId: "p1",
+      taskId: "t1",
+      taskNumber: 1,
+      taskTitle: "Fit the press",
+      taskKey: "BL-1",
+      kind: "labour",
+      sourceType: "time_entry",
+      sourceId: "te1",
+      userId: "u1",
+      userName: "Ann",
+      entryDate: "2026-12-01",
+      seconds: 3600,
+      billable: true,
+      billAmountMinor: 9000,
+      description: null,
+      reversesId: null,
+      reversedBy: null,
+      createdAt: "2026-12-01T10:00:00.000Z",
+    };
+    m.entries = [
+      { ...entry, amountMinor: 0, noRate: true },
+      { ...entry, id: "e2", amountMinor: 4500, noRate: false },
+    ];
+    render(<ProjectCostsPage workspaceId="w1" projectId="p1" />);
+    expect(screen.getAllByText("costing:ledger.noRate")).toHaveLength(1);
   });
 
   it("offers Edit budget in the top bar only to people who may", () => {

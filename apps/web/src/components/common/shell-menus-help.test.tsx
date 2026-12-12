@@ -80,3 +80,22 @@ describe("HelpMenu Send feedback", () => {
     ).toBeNull();
   });
 });
+
+describe("HelpMenu About Margaya", () => {
+  it("shows the version and links the source and the third-party notices", async () => {
+    state.config = { sourceCodeUrl: "https://git.example.com/acme/margaya" };
+    await openHelp();
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "navigation:shell.about" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("navigation:shell.aboutTitle");
+    const notices = screen.getByRole("link", {
+      name: /navigation:shell.thirdPartyNotices/,
+    });
+    expect(notices).toHaveAttribute("href", "/third-party-notices.txt");
+    expect(
+      screen.getByRole("link", { name: /navigation:shell.sourceCode/ }),
+    ).toHaveAttribute("href", "https://git.example.com/acme/margaya");
+  });
+});

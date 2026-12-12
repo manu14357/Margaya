@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CompanyProfileSettings } from "@/components/company-profile/company-profile-settings";
 import {
   CUSTOMER_RECORD,
   useCustomerError,
@@ -12,6 +11,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import { SavedInput } from "@/components/purchasing/settings-tab";
 import { RecordFieldSettings } from "@/components/record-page";
+import { CompanyDetailsLink } from "@/components/settings/workspace-general-extras";
 import {
   SettingsGroup,
   SettingsRow,
@@ -32,6 +32,7 @@ import { useSalesSettings } from "@/hooks/queries/sales/use-sales-setup";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
+import { OverShipmentRow } from "./over-shipment-row";
 import { SalesReasonsEditor } from "./sales-reasons-editor";
 import { SalesRulesEditor } from "./sales-rules-editor";
 
@@ -59,7 +60,7 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
           </SettingsRow>
         </SettingsGroup>
       </SettingsSection>
-      <CompanyProfileSettings workspaceId={workspaceId} />
+      <CompanyDetailsLink />
       <RecordFieldSettings
         workspaceId={workspaceId}
         recordType={CUSTOMER_RECORD}
@@ -255,6 +256,7 @@ function SettingsSections({
             t("sales:settings.orders.promisedDate"),
             t("sales:settings.orders.promisedDateHint"),
           )}
+          <OverShipmentRow workspaceId={workspaceId} />
           {project(
             "workProjectId",
             t("sales:settings.orders.workProject"),
