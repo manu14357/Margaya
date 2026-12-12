@@ -547,6 +547,13 @@
 			"when": 1797050202703,
 			"tag": "0077_workspace_kind",
 			"breakpoints": true
+		},
+		{
+			"idx": 78,
+			"version": "7",
+			"when": 1797061987255,
+			"tag": "0078_manufacturing_wave7",
+			"breakpoints": true
 		}
 	]
 }
