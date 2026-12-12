@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ac,
   admin,
+  areaOfResource,
   builtInRoles,
   DEFAULT_ROLE_NAMES,
   defaultRolePayloads,
@@ -11,6 +12,9 @@ import {
   member,
   mergeStatements,
   owner,
+  PERMISSION_AREAS,
+  resourceAreas,
+  roleTemplates,
   statement,
   viewer,
 } from "./index";
@@ -645,6 +649,7 @@ describe("sales, service, people and scheduling permissions", () => {
       "people",
       "skill",
       "schedule",
+      "machine_signal",
     ] as const)
       expect(viewer.statements[resource]).toEqual(["read"]);
     for (const resource of ["sales_price", "sales_invoice", "attendance"])
@@ -660,9 +665,9 @@ describe("sales, service, people and scheduling permissions", () => {
       "attendance",
       "time_week",
       "calendar",
-      "machine_signal",
     ])
       expect(member.statements).not.toHaveProperty(resource);
+    expect(member.statements.machine_signal).toEqual(["read"]);
   });
 
   it("gives owners and admins everything, and guests nothing", () => {
@@ -687,5 +692,86 @@ describe("sales, service, people and scheduling permissions", () => {
         expect(role.statements[resource]).toEqual([...statement[resource]]);
       expect(guest.statements).not.toHaveProperty(resource);
     }
+  });
+});
+
+describe("areas for the roles editor", () => {
+  it("puts every resource in a known area", () => {
+    for (const resource of Object.keys(statement))
+      expect(PERMISSION_AREAS).toContain(
+        resourceAreas[resource as keyof typeof statement].area,
+      );
+  });
+
+  it("files unknown resources under admin, shown always", () => {
+    expect(areaOfResource("something_new")).toEqual({
+      area: "admin",
+      apps: [],
+    });
+    expect(areaOfResource("stock")).toEqual({
+      area: "stock",
+      apps: ["inventory"],
+    });
+  });
+});
+
+describe("role templates", () => {
+  it("has the eight plant templates, none named like a built-in role", () => {
+    expect(roleTemplates.map((template) => template.key)).toEqual([
+      "planner",
+      "operator",
+      "warehouse",
+      "buyer",
+      "sales",
+      "technician",
+      "quality_inspector",
+      "plant_manager",
+    ]);
+    for (const template of roleTemplates) {
+      expect(template.roleName).toBe(template.roleName.toLowerCase());
+      expect(Object.keys(builtInRoles)).not.toContain(template.roleName);
+    }
+  });
+
+  it("only names actions the vocabulary has", () => {
+    const known = statement as Record<string, readonly string[]>;
+    for (const template of roleTemplates)
+      for (const [resource, actions] of Object.entries(template.permissions))
+        for (const action of actions)
+          expect(known[resource], `${template.key} ${resource}`).toContain(
+            action,
+          );
+  });
+
+  it("stays within what an admin may grant, and never holds admin rights", () => {
+    for (const template of roleTemplates) {
+      expect(grantsWithin(template.permissions, admin.statements)).toBe(true);
+      for (const resource of ["member", "invitation", "organization"])
+        expect(template.permissions[resource] ?? []).toEqual([]);
+      expect(template.permissions.ac).toEqual(["read"]);
+      expect(template.permissions.workspace).toEqual(["read"]);
+      expect(template.permissions).not.toHaveProperty("cost_rate");
+      expect(template.permissions).not.toHaveProperty("audit_log");
+      expect(template.permissions.task).toContain("read");
+    }
+  });
+
+  it("lets only the sales template edit price lists", () => {
+    const editors = roleTemplates
+      .filter((template) =>
+        template.permissions.sales_price?.includes("update"),
+      )
+      .map((template) => template.key);
+    expect(editors).toEqual(["sales"]);
+  });
+
+  it("never shares arrays with the vocabulary", () => {
+    const buyer = roleTemplates.find((template) => template.key === "buyer");
+    expect(buyer?.permissions.purchase_order).toEqual([
+      ...statement.purchase_order,
+    ]);
+    expect(buyer?.permissions.purchase_order).not.toBe(
+      statement.purchase_order,
+    );
   });
 });

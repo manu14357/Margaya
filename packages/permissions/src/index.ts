@@ -171,8 +171,10 @@ export const statement = {
   calendar: ["manage"],
   // Scheduling app. update: run and publish plans, pin and reorder.
   schedule: ["read", "update"],
-  // Machine sources, their keys, and time no one has claimed.
-  machine_signal: ["manage"],
+  // read: what each machine does now and did (the Machines tab, the state
+  // on work centers, MCP and API keys); manage: machine sources, their keys,
+  // and time no one has claimed.
+  machine_signal: ["read", "manage"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -212,6 +214,7 @@ export const viewer = ac.newRole({
   people: ["read"],
   skill: ["read"],
   schedule: ["read"],
+  machine_signal: ["read"],
 });
 
 export const member = ac.newRole({
@@ -253,6 +256,7 @@ export const member = ac.newRole({
   people: ["read"],
   skill: ["read"],
   schedule: ["read"],
+  machine_signal: ["read"],
 });
 
 export const admin = ac.newRole({
@@ -324,7 +328,7 @@ export const admin = ac.newRole({
   time_week: ["approve"],
   calendar: ["manage"],
   schedule: ["read", "update"],
-  machine_signal: ["manage"],
+  machine_signal: ["read", "manage"],
 });
 
 export const owner = ac.newRole({
@@ -396,7 +400,7 @@ export const owner = ac.newRole({
   time_week: ["approve"],
   calendar: ["manage"],
   schedule: ["read", "update"],
-  machine_signal: ["manage"],
+  machine_signal: ["read", "manage"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in
@@ -494,3 +498,303 @@ export function grantsWithin(
   }
   return true;
 }
+
+// ---- Areas and role templates (the roles editor) ----------------------------
+
+/** The groups the roles editor shows, in order. */
+export const PERMISSION_AREAS = [
+  "work",
+  "make",
+  "stock",
+  "buy",
+  "sell",
+  "quality",
+  "maintenance",
+  "people",
+  "admin",
+] as const;
+export type PermissionArea = (typeof PERMISSION_AREAS)[number];
+
+export type ResourceArea = {
+  area: PermissionArea;
+  /**
+   * The apps (keys of @margaya/apps) the resource belongs to. The editor
+   * hides it while none of them is on, unless "Show all" is picked. Empty:
+   * always shown.
+   */
+  apps: readonly string[];
+};
+
+const area = (name: PermissionArea, ...apps: string[]): ResourceArea => ({
+  area: name,
+  apps,
+});
+
+export const resourceAreas: Record<keyof typeof statement, ResourceArea> = {
+  organization: area("admin"),
+  member: area("admin"),
+  invitation: area("admin"),
+  team: area("admin"),
+  ac: area("admin"),
+  workspace: area("admin"),
+  audit_log: area("admin"),
+  project: area("work"),
+  task: area("work"),
+  label: area("work"),
+  cycle: area("work"),
+  module: area("work"),
+  view: area("work"),
+  intake: area("work"),
+  analytics: area("work"),
+  page: area("work"),
+  whiteboard: area("work"),
+  ai: area("work"),
+  locked_task: area("work"),
+  wallboard: area("work"),
+  asset: area("work"),
+  cost: area("work", "costing"),
+  cost_rate: area("work", "costing"),
+  expense: area("work", "costing"),
+  item: area("make", "items"),
+  item_cost: area("make", "items"),
+  item_settings: area("make", "items"),
+  item_method: area("make", "items"),
+  change_request: area("make", "items"),
+  work_order: area("make", "production"),
+  work_instruction: area("make", "production"),
+  work_center: area("make", "production", "maintenance", "scheduling"),
+  schedule: area("make", "scheduling"),
+  calendar: area("make", "scheduling", "production", "people"),
+  stock: area("stock", "inventory"),
+  lot: area("stock", "lots"),
+  supplier: area("buy", "purchasing"),
+  purchase_order: area("buy", "purchasing"),
+  rfq: area("buy", "purchasing"),
+  customer: area("sell", "sales", "service"),
+  sales_price: area("sell", "sales", "service"),
+  sales_quote: area("sell", "sales"),
+  sales_order: area("sell", "sales"),
+  sales_invoice: area("sell", "sales", "service"),
+  service_job: area("sell", "service"),
+  service_unit: area("sell", "service"),
+  service_return: area("sell", "service"),
+  quality_issue: area("quality", "quality"),
+  gauge: area("quality", "quality"),
+  maintenance: area("maintenance", "maintenance"),
+  machine_signal: area("maintenance", "maintenance"),
+  people: area("people", "people"),
+  skill: area("people", "people"),
+  attendance: area("people", "people"),
+  time_week: area("people", "people"),
+};
+
+/** A resource's area; one the vocabulary doesn't know is admin. */
+export function areaOfResource(resource: string): ResourceArea {
+  return Object.hasOwn(resourceAreas, resource)
+    ? resourceAreas[resource as keyof typeof statement]
+    : { area: "admin", apps: [] };
+}
+
+export const ROLE_TEMPLATE_KEYS = [
+  "planner",
+  "operator",
+  "warehouse",
+  "buyer",
+  "sales",
+  "technician",
+  "quality_inspector",
+  "plant_manager",
+] as const;
+export type RoleTemplateKey = (typeof ROLE_TEMPLATE_KEYS)[number];
+
+export type RoleTemplate = {
+  key: RoleTemplateKey;
+  /** The role name the editor suggests (role names are lowercase). */
+  roleName: string;
+  permissions: Record<string, string[]>;
+};
+
+// Everyone on a template role works on tasks in the projects they can see.
+const TEMPLATE_WORK = {
+  ...memberAc.statements,
+  workspace: ["read"],
+  project: ["read"],
+  task: ["create", "read", "update"],
+  label: ["read"],
+  cycle: ["read"],
+  module: ["read"],
+  view: ["create", "read", "update"],
+  intake: ["create", "read"],
+  page: ["read"],
+  whiteboard: ["read"],
+  asset: ["read"],
+} satisfies PermissionStatements;
+
+/** Every action of the resource, as the vocabulary lists them. */
+const all = <R extends keyof typeof statement>(resource: R) => [
+  ...statement[resource],
+];
+
+const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
+  // Plans the work: orders, the schedule and working hours.
+  planner: {
+    ...TEMPLATE_WORK,
+    analytics: ["read"],
+    item: ["read"],
+    item_method: ["read"],
+    change_request: ["read"],
+    work_order: ["create", "read", "update", "release"],
+    work_instruction: ["read"],
+    work_center: ["read"],
+    schedule: ["read", "update"],
+    calendar: ["manage"],
+    stock: ["read"],
+    lot: ["read"],
+    purchase_order: ["read"],
+    sales_order: ["read"],
+    maintenance: ["read"],
+    machine_signal: ["read"],
+    people: ["read"],
+    skill: ["read"],
+  },
+  // Runs work on the floor.
+  operator: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    item_method: ["read"],
+    work_order: ["read", "report"],
+    work_instruction: ["read", "run"],
+    work_center: ["read"],
+    schedule: ["read"],
+    stock: ["read", "move"],
+    lot: ["read"],
+    quality_issue: ["read", "create"],
+    maintenance: ["create", "read"],
+    machine_signal: ["read"],
+    skill: ["read"],
+  },
+  // Receives, moves, counts and ships stock.
+  warehouse: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    stock: ["read", "move", "count"],
+    lot: ["read", "update"],
+    supplier: ["read"],
+    purchase_order: ["read", "receive"],
+    sales_order: ["read"],
+    work_order: ["read"],
+    work_center: ["read"],
+  },
+  // Buys from suppliers.
+  buyer: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    stock: ["read"],
+    lot: ["read"],
+    work_order: ["read"],
+    supplier: ["create", "read", "update"],
+    purchase_order: all("purchase_order"),
+    rfq: all("rfq"),
+  },
+  // Sells: customers, price lists, quotes and orders.
+  sales: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    stock: ["read"],
+    work_order: ["read"],
+    customer: ["create", "read", "update", "share"],
+    sales_price: ["read", "update"],
+    sales_quote: all("sales_quote"),
+    sales_order: ["create", "read", "update", "confirm"],
+    sales_invoice: ["read"],
+    service_job: ["read"],
+    service_unit: ["read"],
+  },
+  // Repairs at customers and in the plant.
+  technician: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    stock: ["read", "move"],
+    customer: ["read"],
+    service_job: ["create", "read", "update"],
+    service_unit: ["create", "read", "update"],
+    service_return: ["create", "read", "update"],
+    maintenance: ["create", "read", "update"],
+    work_center: ["read"],
+    machine_signal: ["read"],
+    skill: ["read"],
+  },
+  // Inspects, opens and decides NCRs, holds lots, calibrates gauges.
+  quality_inspector: {
+    ...TEMPLATE_WORK,
+    item: ["read"],
+    item_method: ["read"],
+    change_request: ["create", "read"],
+    work_order: ["read"],
+    work_center: ["read"],
+    stock: ["read"],
+    lot: ["read", "hold"],
+    supplier: ["read"],
+    purchase_order: ["read"],
+    quality_issue: all("quality_issue"),
+    gauge: all("gauge"),
+  },
+  // Runs the plant: every plant right, but not the workspace's members,
+  // roles, settings, rates or invoices.
+  plant_manager: {
+    ...TEMPLATE_WORK,
+    project: ["create", "read", "update"],
+    analytics: ["read"],
+    wallboard: ["manage"],
+    cost: ["read"],
+    item: all("item"),
+    item_cost: all("item_cost"),
+    item_method: all("item_method"),
+    change_request: all("change_request"),
+    work_order: all("work_order"),
+    work_instruction: all("work_instruction"),
+    work_center: all("work_center"),
+    schedule: all("schedule"),
+    calendar: all("calendar"),
+    stock: all("stock"),
+    lot: all("lot"),
+    supplier: all("supplier"),
+    purchase_order: all("purchase_order"),
+    rfq: all("rfq"),
+    customer: ["read"],
+    sales_order: ["read"],
+    service_job: ["read"],
+    quality_issue: all("quality_issue"),
+    gauge: all("gauge"),
+    maintenance: all("maintenance"),
+    machine_signal: all("machine_signal"),
+    people: ["read"],
+    skill: all("skill"),
+    attendance: ["read"],
+    time_week: all("time_week"),
+  },
+};
+
+const TEMPLATE_ROLE_NAMES: Record<RoleTemplateKey, string> = {
+  planner: "planner",
+  operator: "operator",
+  warehouse: "warehouse",
+  buyer: "buyer",
+  sales: "sales",
+  technician: "technician",
+  quality_inspector: "quality inspector",
+  plant_manager: "plant manager",
+};
+
+/**
+ * Starting points for a custom role. "New role from template" fills the
+ * editor with one; what is saved is a normal custom role, so no template is
+ * ever a built-in role and nothing has to be backfilled.
+ */
+export const roleTemplates: readonly RoleTemplate[] = ROLE_TEMPLATE_KEYS.map(
+  (key) => ({
+    key,
+    roleName: TEMPLATE_ROLE_NAMES[key],
+    permissions: toMutablePayload(templatePermissions[key]),
+  }),
+);
