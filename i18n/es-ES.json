@@ -9356,6 +9356,104 @@
 				"secondary": "Leer la documentación",
 				"title": "Dedica tu tiempo al trabajo, no a la herramienta."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya para fabricación",
+				"title": "Dirige la planta desde el mismo sitio.",
+				"description": "Activa las apps de planta cuando las necesites. Planifica los trabajos, fabrícalos en planta, controla el stock y los lotes, mantén a raya la calidad y las máquinas, y vende y da servicio a lo que fabricas. Todo en tu propio servidor.",
+				"cta": "Leer la guía de fabricación",
+				"items": {
+					"plan": {
+						"title": "Planificar",
+						"body": "Los artículos, con sus componentes y pasos, se convierten en órdenes de trabajo planificadas según las horas reales de cada centro de trabajo."
+					},
+					"make": {
+						"title": "Fabricar",
+						"body": "Los operarios inician, registran y terminan el trabajo en un móvil, una tableta o una pantalla compartida, con instrucciones paso a paso."
+					},
+					"stock": {
+						"title": "Stock y lotes",
+						"body": "Recibe, mueve y cuenta el stock, y traza cada lote y número de serie desde el proveedor hasta el cliente."
+					},
+					"quality": {
+						"title": "Calidad",
+						"body": "Registra lo que salió mal, retén el material afectado y mantén calibrados tus instrumentos de medida."
+					},
+					"maintenance": {
+						"title": "Mantenimiento",
+						"body": "Repara las averías rápido, planifica el mantenimiento preventivo y mira qué máquinas están paradas ahora mismo."
+					},
+					"sell": {
+						"title": "Venta y servicio",
+						"body": "Presupuesta, toma pedidos, envía y factura, y después repara y da servicio a lo que tienen tus clientes."
+					},
+					"live": {
+						"title": "Pantallas de planta en vivo",
+						"body": "Tableros, paneles y pantallas murales cambian en cuanto alguien registra trabajo o una máquina se para."
+					},
+					"server": {
+						"title": "En tu propio servidor",
+						"body": "Los planos, los precios y los datos de producción se quedan contigo. Los costes solo los ven las personas autorizadas."
+					}
+				},
+				"scene": {
+					"caption": "La planta en vivo: registra piezas y ya están en stock. Una máquina se para y se abre una orden de mantenimiento.",
+					"description": "Una pantalla de planta para la fábrica 1. Un operario registra 10 piezas buenas en la orden de trabajo WO-00042, que pasa a mostrar 42 de 50 buenas, y el stock sube de 120 a 130. Después la máquina CNC 2 se para sola, su estado cambia a Parada y aparece la orden de mantenimiento MO-00017."
+				},
+				"demo": {
+					"place": "Planta",
+					"site": "Fábrica 1",
+					"live": "En vivo",
+					"order": {
+						"number": "WO-00042",
+						"due": "Vence el viernes",
+						"item": "Soporte, acero",
+						"operation": "Soldadura · Célula de soldadura 2",
+						"progress": "{{done}} de {{total}} buenas",
+						"report": "Registrar 10 buenas",
+						"pause": "Pausar"
+					},
+					"stock": {
+						"title": "Existencias",
+						"lot": "Lote L-2412-07 · Estantería B-03",
+						"inStock": "{{count}} en stock"
+					},
+					"centers": {
+						"title": "Centros de trabajo",
+						"names": {
+							"press": "Prensa 4",
+							"weld": "Célula de soldadura 2",
+							"paint": "Línea de pintura",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "En marcha",
+							"idle": "Inactiva",
+							"down": "Parada"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: husillo detenido",
+						"by": "Abierta desde la señal de la máquina, ahora mismo"
+					},
+					"toast": "10 piezas buenas registradas y en stock",
+					"queue": {
+						"title": "Siguiente en Célula de soldadura 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Bastidor, trasero",
+								"start": "Empieza a las 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Placa de bisagra",
+								"start": "Empieza a las 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Planifica el trabajo.",
 				"titleAccent": "Olvídate del papeleo.",

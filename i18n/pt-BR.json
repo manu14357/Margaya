@@ -9356,6 +9356,104 @@
 				"secondary": "Ler a documentação",
 				"title": "Gaste seu tempo com o trabalho, não com a ferramenta."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya para a indústria",
+				"title": "Comande a fábrica do mesmo lugar.",
+				"description": "Ative os apps de fábrica quando precisar. Planeje as ordens, produza no chão de fábrica, acompanhe estoque e lotes, mantenha qualidade e máquinas sob controle, e venda e dê assistência ao que você fabrica. Tudo no seu próprio servidor.",
+				"cta": "Ler o guia de manufatura",
+				"items": {
+					"plan": {
+						"title": "Planejar",
+						"body": "Itens com suas peças e etapas viram ordens de produção, planejadas com base nas horas reais de cada centro de trabalho."
+					},
+					"make": {
+						"title": "Produzir",
+						"body": "Operadores iniciam, apontam e finalizam o trabalho no celular, no tablet ou em uma tela compartilhada, com instruções passo a passo."
+					},
+					"stock": {
+						"title": "Estoque e lotes",
+						"body": "Receba, movimente e conte o estoque, e rastreie cada lote e número de série do fornecedor ao cliente."
+					},
+					"quality": {
+						"title": "Qualidade",
+						"body": "Registre o que deu errado, bloqueie o material afetado e mantenha seus instrumentos de medição calibrados."
+					},
+					"maintenance": {
+						"title": "Manutenção",
+						"body": "Conserte quebras rápido, planeje a manutenção preventiva e veja quais máquinas estão paradas agora."
+					},
+					"sell": {
+						"title": "Vendas e assistência",
+						"body": "Faça orçamentos, receba pedidos, expeça e fature, depois conserte e dê assistência ao que seus clientes têm."
+					},
+					"live": {
+						"title": "Telas do chão de fábrica ao vivo",
+						"body": "Quadros, painéis e telas de parede mudam no instante em que alguém aponta trabalho ou uma máquina para."
+					},
+					"server": {
+						"title": "No seu próprio servidor",
+						"body": "Desenhos, preços e dados de produção ficam com você. Os custos aparecem só para quem tem permissão para vê-los."
+					}
+				},
+				"scene": {
+					"caption": "O chão de fábrica ao vivo: aponte peças e elas entram no estoque. Uma máquina para e uma ordem de manutenção é aberta.",
+					"description": "Uma tela do chão de fábrica da planta 1. Um operador aponta 10 peças boas na ordem de produção WO-00042, que passa a mostrar 42 de 50 boas, e o estoque vai de 120 para 130. Depois a máquina CNC 2 para sozinha, seu status muda para Parada e a ordem de manutenção MO-00017 aparece."
+				},
+				"demo": {
+					"place": "Chão de fábrica",
+					"site": "Planta 1",
+					"live": "Ao vivo",
+					"order": {
+						"number": "WO-00042",
+						"due": "Vence sexta",
+						"item": "Suporte, aço",
+						"operation": "Solda · Célula de solda 2",
+						"progress": "{{done}} de {{total}} boas",
+						"report": "Apontar 10 boas",
+						"pause": "Pausar"
+					},
+					"stock": {
+						"title": "Estoque",
+						"lot": "Lote L-2412-07 · Prateleira B-03",
+						"inStock": "{{count}} em estoque"
+					},
+					"centers": {
+						"title": "Centros de trabalho",
+						"names": {
+							"press": "Prensa 4",
+							"weld": "Célula de solda 2",
+							"paint": "Linha de pintura",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Em operação",
+							"idle": "Ociosa",
+							"down": "Parada"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: fuso parado",
+						"by": "Aberta a partir do sinal da máquina, agora mesmo"
+					},
+					"toast": "10 peças boas apontadas e colocadas no estoque",
+					"queue": {
+						"title": "Próximas na Célula de solda 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Quadro, traseiro",
+								"start": "Começa às 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Placa da dobradiça",
+								"start": "Começa às 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Planeje o trabalho.",
 				"titleAccent": "Pule a burocracia.",

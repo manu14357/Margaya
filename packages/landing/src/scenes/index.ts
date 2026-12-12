@@ -39,6 +39,7 @@ export {
 export { createJiraScene, JiraImportDemo } from "./jira/jira-scene";
 export { createMcpScene, McpDemo } from "./mcp/mcp-scene";
 export { createModulesScene, ModulesDemo } from "./modules/modules-scene";
+export { createPlantScene, PlantFloorDemo } from "./plant/plant-scene";
 export {
   createPublicBoardScene,
   PublicBoardDemo,

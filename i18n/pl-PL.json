@@ -9515,6 +9515,104 @@
 				"secondary": "Przeczytaj dokumentację",
 				"title": "Poświęć czas pracy, a nie narzędziu."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya dla produkcji",
+				"title": "Zarządzaj zakładem z jednego miejsca.",
+				"description": "Włączaj aplikacje zakładowe, gdy ich potrzebujesz. Planuj zlecenia, realizuj je na hali, śledź zapasy i partie, trzymaj w ryzach jakość i maszyny, a do tego sprzedawaj i serwisuj to, co produkujesz. Wszystko na własnym serwerze.",
+				"cta": "Przeczytaj przewodnik po produkcji",
+				"items": {
+					"plan": {
+						"title": "Planowanie",
+						"body": "Wyroby z ich częściami i operacjami stają się zleceniami produkcyjnymi, planowanymi według rzeczywistych godzin pracy każdego gniazda roboczego."
+					},
+					"make": {
+						"title": "Produkcja",
+						"body": "Operatorzy rozpoczynają, raportują i kończą pracę na telefonie, tablecie lub wspólnym ekranie, z instrukcjami krok po kroku."
+					},
+					"stock": {
+						"title": "Zapasy i partie",
+						"body": "Przyjmuj, przesuwaj i licz zapasy oraz śledź każdą partię i numer seryjny od dostawcy do klienta."
+					},
+					"quality": {
+						"title": "Jakość",
+						"body": "Zapisuj, co poszło nie tak, blokuj materiał, którego to dotyczy, i dbaj o wzorcowanie przyrządów pomiarowych."
+					},
+					"maintenance": {
+						"title": "Utrzymanie ruchu",
+						"body": "Szybko usuwaj awarie, planuj prace prewencyjne i sprawdzaj, które maszyny stoją w tej chwili."
+					},
+					"sell": {
+						"title": "Sprzedaż i serwis",
+						"body": "Przygotowuj oferty, przyjmuj zamówienia, wysyłaj i fakturuj, a potem naprawiaj i serwisuj to, co mają twoi klienci."
+					},
+					"live": {
+						"title": "Ekrany hali na żywo",
+						"body": "Tablice, pulpity i ekrany ścienne zmieniają się w chwili, gdy ktoś zaraportuje pracę albo maszyna się zatrzyma."
+					},
+					"server": {
+						"title": "Na własnym serwerze",
+						"body": "Rysunki, ceny i dane produkcyjne zostają u ciebie. Koszty widzą tylko osoby, które mają do nich uprawnienia."
+					}
+				},
+				"scene": {
+					"caption": "Hala na żywo: zaraportuj sztuki, a od razu są na stanie. Maszyna staje i otwiera się zlecenie utrzymania ruchu.",
+					"description": "Ekran hali produkcyjnej dla zakładu 1. Operator raportuje 10 dobrych sztuk w zleceniu produkcyjnym WO-00042, więc widać 42 z 50 dobrych, a zapas rośnie ze 120 do 130. Potem maszyna CNC 2 sama się zatrzymuje, jej status zmienia się na Postój i pojawia się zlecenie utrzymania ruchu MO-00017."
+				},
+				"demo": {
+					"place": "Hala produkcyjna",
+					"site": "Zakład 1",
+					"live": "Na żywo",
+					"order": {
+						"number": "WO-00042",
+						"due": "Termin: piątek",
+						"item": "Wspornik, stal",
+						"operation": "Spawanie · Gniazdo spawalnicze 2",
+						"progress": "{{done}} z {{total}} dobrych",
+						"report": "Zaraportuj 10 dobrych",
+						"pause": "Wstrzymaj"
+					},
+					"stock": {
+						"title": "Zapas",
+						"lot": "Partia L-2412-07 · Regał B-03",
+						"inStock": "{{count}} na stanie"
+					},
+					"centers": {
+						"title": "Gniazda robocze",
+						"names": {
+							"press": "Prasa 4",
+							"weld": "Gniazdo spawalnicze 2",
+							"paint": "Linia lakiernicza",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Pracuje",
+							"idle": "Czeka",
+							"down": "Postój"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: wrzeciono zatrzymane",
+						"by": "Otwarte przed chwilą na podstawie sygnału maszyny"
+					},
+					"toast": "Zaraportowano 10 dobrych sztuk i przyjęto je na stan",
+					"queue": {
+						"title": "Następne w gnieździe spawalniczym 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Rama, tylna",
+								"start": "Start o 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Płytka zawiasu",
+								"start": "Start o 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Planuj pracę.",
 				"titleAccent": "Bez zbędnej biurokracji.",

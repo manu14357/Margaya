@@ -9719,6 +9719,104 @@
 				"primary": "Install it yourself",
 				"secondary": "Read the docs",
 				"note": "A commercial licence is available if you need to use Margaya without the AGPL's conditions."
+			},
+			"manufacturing": {
+				"eyebrow": "Margaya for manufacturing",
+				"title": "Run the plant from the same place.",
+				"description": "Turn on the plant apps when you need them. Plan the jobs, make them on the floor, track stock and lots, keep quality and machines in check, and sell and service what you make. All on your own server.",
+				"cta": "Read the manufacturing guide",
+				"items": {
+					"plan": {
+						"title": "Plan",
+						"body": "Items with their parts and steps become work orders, planned against the real hours of each work center."
+					},
+					"make": {
+						"title": "Make",
+						"body": "Operators start, report and finish work on a phone, a tablet or a shared screen, with step-by-step instructions."
+					},
+					"stock": {
+						"title": "Stock and lots",
+						"body": "Receive, move and count stock, and trace every batch and serial number from supplier to customer."
+					},
+					"quality": {
+						"title": "Quality",
+						"body": "Record what went wrong, hold the material it touched, and keep your gauges calibrated."
+					},
+					"maintenance": {
+						"title": "Maintenance",
+						"body": "Fix breakdowns fast, plan preventive work, and see which machines are down right now."
+					},
+					"sell": {
+						"title": "Sell and service",
+						"body": "Quote, take orders, ship and invoice, then repair and service what your customers have."
+					},
+					"live": {
+						"title": "Live floor screens",
+						"body": "Boards, dashboards and wall screens change the moment someone reports work or a machine stops."
+					},
+					"server": {
+						"title": "On your own server",
+						"body": "Drawings, prices and production data stay with you. Costs show only to people allowed to see them."
+					}
+				},
+				"scene": {
+					"caption": "The shop floor, live: report pieces and they are in stock. A machine stops and a maintenance order opens.",
+					"description": "A shop floor screen for plant 1. An operator reports 10 good pieces on work order WO-00042, so it shows 42 of 50 good and stock goes from 120 to 130. Then the CNC 2 machine stops by itself, its status turns to Down and maintenance order MO-00017 appears."
+				},
+				"demo": {
+					"place": "Shop floor",
+					"site": "Plant 1",
+					"live": "Live",
+					"order": {
+						"number": "WO-00042",
+						"due": "Due Friday",
+						"item": "Bracket, steel",
+						"operation": "Weld · Weld cell 2",
+						"progress": "{{done}} of {{total}} good",
+						"report": "Report 10 good",
+						"pause": "Pause"
+					},
+					"stock": {
+						"title": "Stock",
+						"lot": "Lot L-2412-07 · Rack B-03",
+						"inStock": "{{count}} in stock"
+					},
+					"centers": {
+						"title": "Work centers",
+						"names": {
+							"press": "Press 4",
+							"weld": "Weld cell 2",
+							"paint": "Paint line",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Running",
+							"idle": "Idle",
+							"down": "Down"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: spindle stopped",
+						"by": "Opened from the machine's signal, just now"
+					},
+					"toast": "10 good pieces reported and put into stock",
+					"queue": {
+						"title": "Next at Weld cell 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Frame, rear",
+								"start": "Starts 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Hinge plate",
+								"start": "Starts 15:10"
+							}
+						}
+					}
+				}
 			}
 		},
 		"pages": {

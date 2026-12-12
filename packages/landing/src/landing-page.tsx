@@ -20,6 +20,7 @@ import {
   KeyboardSection,
   LandingFooter,
   LandingNavbar,
+  ManufacturingSection,
   OwnItSection,
   PlanSection,
   PublicBoardsSection,
@@ -80,6 +81,7 @@ export function LandingPage({ chrome = true }: { chrome?: boolean }) {
         <InsightSection />
         <AutomateSection />
         <PublicBoardsSection />
+        <ManufacturingSection />
         <KeyboardSection />
         <OwnItSection />
         <FaqSection />

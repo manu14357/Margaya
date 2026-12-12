@@ -9040,6 +9040,104 @@
 				"secondary": "Đọc tài liệu",
 				"title": "Dành thời gian cho công việc, không phải cho công cụ."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya cho sản xuất",
+				"title": "Điều hành nhà máy từ cùng một nơi.",
+				"description": "Bật các ứng dụng nhà máy khi bạn cần. Lập kế hoạch công việc, sản xuất tại xưởng, theo dõi tồn kho và lô, kiểm soát chất lượng và máy móc, đồng thời bán và bảo hành những gì bạn làm ra. Tất cả trên máy chủ của riêng bạn.",
+				"cta": "Đọc hướng dẫn sản xuất",
+				"items": {
+					"plan": {
+						"title": "Lập kế hoạch",
+						"body": "Mặt hàng cùng linh kiện và công đoạn trở thành lệnh sản xuất, được lập kế hoạch theo số giờ thực tế của từng trung tâm sản xuất."
+					},
+					"make": {
+						"title": "Sản xuất",
+						"body": "Công nhân vận hành bắt đầu, báo cáo và hoàn thành công việc trên điện thoại, máy tính bảng hoặc màn hình dùng chung, với hướng dẫn từng bước."
+					},
+					"stock": {
+						"title": "Tồn kho và lô",
+						"body": "Nhận, di chuyển và kiểm đếm hàng tồn, đồng thời truy xuất mọi lô và số sê-ri từ nhà cung cấp đến khách hàng."
+					},
+					"quality": {
+						"title": "Chất lượng",
+						"body": "Ghi lại sự cố, tạm giữ vật tư bị ảnh hưởng và giữ cho dụng cụ đo luôn được hiệu chuẩn."
+					},
+					"maintenance": {
+						"title": "Bảo trì",
+						"body": "Khắc phục sự cố nhanh, lập kế hoạch bảo trì phòng ngừa và xem máy nào đang dừng ngay lúc này."
+					},
+					"sell": {
+						"title": "Bán hàng và dịch vụ",
+						"body": "Báo giá, nhận đơn, giao hàng và xuất hóa đơn, sau đó sửa chữa và bảo dưỡng những gì khách hàng của bạn đang dùng."
+					},
+					"live": {
+						"title": "Màn hình xưởng trực tiếp",
+						"body": "Bảng, bảng điều khiển và màn hình treo tường thay đổi ngay khi có người báo cáo công việc hoặc một máy dừng lại."
+					},
+					"server": {
+						"title": "Trên máy chủ của riêng bạn",
+						"body": "Bản vẽ, giá và dữ liệu sản xuất ở lại với bạn. Chi phí chỉ hiển thị với những người được phép xem."
+					}
+				},
+				"scene": {
+					"caption": "Xưởng sản xuất trực tiếp: báo cáo sản phẩm là chúng vào kho ngay. Một máy dừng và một lệnh bảo trì được mở.",
+					"description": "Màn hình xưởng của Nhà máy 1. Một công nhân báo cáo 10 sản phẩm đạt trên lệnh sản xuất WO-00042, nên lệnh hiển thị 42 trên 50 đạt và tồn kho tăng từ 120 lên 130. Sau đó máy CNC 2 tự dừng, trạng thái chuyển sang Dừng máy và lệnh bảo trì MO-00017 xuất hiện."
+				},
+				"demo": {
+					"place": "Xưởng sản xuất",
+					"site": "Nhà máy 1",
+					"live": "Trực tiếp",
+					"order": {
+						"number": "WO-00042",
+						"due": "Hạn thứ Sáu",
+						"item": "Giá đỡ, thép",
+						"operation": "Hàn · Ô hàn 2",
+						"progress": "{{done}}/{{total}} đạt",
+						"report": "Báo cáo 10 đạt",
+						"pause": "Tạm dừng"
+					},
+					"stock": {
+						"title": "Tồn kho",
+						"lot": "Lô L-2412-07 · Kệ B-03",
+						"inStock": "{{count}} trong kho"
+					},
+					"centers": {
+						"title": "Trung tâm sản xuất",
+						"names": {
+							"press": "Máy dập 4",
+							"weld": "Ô hàn 2",
+							"paint": "Dây chuyền sơn",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Đang chạy",
+							"idle": "Chờ việc",
+							"down": "Dừng máy"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: trục chính dừng",
+						"by": "Mở từ tín hiệu của máy, vừa xong"
+					},
+					"toast": "Đã báo cáo 10 sản phẩm đạt và nhập kho",
+					"queue": {
+						"title": "Tiếp theo tại Ô hàn 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Khung, phía sau",
+								"start": "Bắt đầu 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Tấm bản lề",
+								"start": "Bắt đầu 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Lên kế hoạch công việc.",
 				"titleAccent": "Bỏ qua việc vặt.",

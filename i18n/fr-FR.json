@@ -9356,6 +9356,104 @@
 				"secondary": "Lire la documentation",
 				"title": "Consacrez votre temps au travail, pas à l'outil."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya pour l'industrie",
+				"title": "Pilotez l'usine depuis le même endroit.",
+				"description": "Activez les applications d'usine quand vous en avez besoin. Planifiez les ordres, fabriquez à l'atelier, suivez les stocks et les lots, gardez la qualité et les machines sous contrôle, puis vendez et entretenez ce que vous fabriquez. Le tout sur votre propre serveur.",
+				"cta": "Lire le guide de la fabrication",
+				"items": {
+					"plan": {
+						"title": "Planifier",
+						"body": "Les articles, avec leurs composants et leurs étapes, deviennent des ordres de fabrication planifiés selon les heures réelles de chaque poste de charge."
+					},
+					"make": {
+						"title": "Fabriquer",
+						"body": "Les opérateurs démarrent, déclarent et terminent le travail sur un téléphone, une tablette ou un écran partagé, avec des instructions pas à pas."
+					},
+					"stock": {
+						"title": "Stocks et lots",
+						"body": "Réceptionnez, déplacez et inventoriez le stock, et tracez chaque lot et numéro de série du fournisseur jusqu'au client."
+					},
+					"quality": {
+						"title": "Qualité",
+						"body": "Consignez ce qui n'a pas fonctionné, bloquez la matière concernée et gardez vos instruments de mesure étalonnés."
+					},
+					"maintenance": {
+						"title": "Maintenance",
+						"body": "Réparez vite les pannes, planifiez la maintenance préventive et voyez quelles machines sont à l'arrêt en ce moment."
+					},
+					"sell": {
+						"title": "Vente et service",
+						"body": "Établissez des devis, prenez les commandes, expédiez et facturez, puis réparez et entretenez ce que possèdent vos clients."
+					},
+					"live": {
+						"title": "Écrans d'atelier en direct",
+						"body": "Les tableaux, tableaux de bord et écrans muraux se mettent à jour dès qu'une personne déclare du travail ou qu'une machine s'arrête."
+					},
+					"server": {
+						"title": "Sur votre propre serveur",
+						"body": "Les plans, les prix et les données de production restent chez vous. Les coûts ne sont visibles que par les personnes autorisées."
+					}
+				},
+				"scene": {
+					"caption": "L'atelier en direct : déclarez des pièces et elles sont en stock. Une machine s'arrête et un ordre de maintenance s'ouvre.",
+					"description": "Un écran d'atelier pour l'usine 1. Un opérateur déclare 10 pièces bonnes sur l'ordre de fabrication WO-00042, qui affiche alors 42 bonnes sur 50, et le stock passe de 120 à 130. Puis la machine CNC 2 s'arrête d'elle-même, son statut passe à À l'arrêt et l'ordre de maintenance MO-00017 apparaît."
+				},
+				"demo": {
+					"place": "Atelier",
+					"site": "Usine 1",
+					"live": "En direct",
+					"order": {
+						"number": "WO-00042",
+						"due": "Échéance vendredi",
+						"item": "Support, acier",
+						"operation": "Soudage · Cellule de soudage 2",
+						"progress": "{{done}} bonnes sur {{total}}",
+						"report": "Déclarer 10 bonnes",
+						"pause": "Mettre en pause"
+					},
+					"stock": {
+						"title": "Stock disponible",
+						"lot": "Lot L-2412-07 · Rayonnage B-03",
+						"inStock": "{{count}} en stock"
+					},
+					"centers": {
+						"title": "Postes de charge",
+						"names": {
+							"press": "Presse 4",
+							"weld": "Cellule de soudage 2",
+							"paint": "Ligne de peinture",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "En marche",
+							"idle": "En attente",
+							"down": "À l'arrêt"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2 : broche arrêtée",
+						"by": "Ouvert à partir du signal de la machine, à l'instant"
+					},
+					"toast": "10 pièces bonnes déclarées et mises en stock",
+					"queue": {
+						"title": "Ensuite à la cellule de soudage 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Cadre, arrière",
+								"start": "Début à 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Plaque de charnière",
+								"start": "Début à 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Organisez le travail.",
 				"titleAccent": "Oubliez la paperasse.",

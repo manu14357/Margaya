@@ -9197,6 +9197,104 @@
 				"secondary": "Zur Dokumentation",
 				"title": "Investier deine Zeit in die Arbeit, nicht ins Tool."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya für die Fertigung",
+				"title": "Steuere das Werk vom selben Ort aus.",
+				"description": "Schalte die Werks-Apps ein, wenn du sie brauchst. Plane die Aufträge, fertige sie in der Werkstatt, verfolge Bestand und Chargen, behalte Qualität und Maschinen im Griff und verkaufe und betreue, was du herstellst. Alles auf deinem eigenen Server.",
+				"cta": "Fertigungsleitfaden lesen",
+				"items": {
+					"plan": {
+						"title": "Planen",
+						"body": "Artikel mit ihren Teilen und Arbeitsschritten werden zu Fertigungsaufträgen, geplant nach den tatsächlichen Stunden jedes Arbeitsplatzes."
+					},
+					"make": {
+						"title": "Fertigen",
+						"body": "Werker starten, melden und beenden ihre Arbeit auf dem Handy, dem Tablet oder einem gemeinsamen Bildschirm, mit Schritt-für-Schritt-Anleitungen."
+					},
+					"stock": {
+						"title": "Bestand und Chargen",
+						"body": "Wareneingänge buchen, Bestand umlagern und zählen sowie jede Charge und Seriennummer vom Lieferanten bis zum Kunden zurückverfolgen."
+					},
+					"quality": {
+						"title": "Qualität",
+						"body": "Halte fest, was schiefging, sperre das betroffene Material und halte deine Prüfmittel kalibriert."
+					},
+					"maintenance": {
+						"title": "Instandhaltung",
+						"body": "Behebe Störungen schnell, plane vorbeugende Wartung und sieh, welche Maschinen gerade stillstehen."
+					},
+					"sell": {
+						"title": "Verkauf und Service",
+						"body": "Angebote, Aufträge, Versand und Rechnungen, danach Reparatur und Service für das, was deine Kunden im Einsatz haben."
+					},
+					"live": {
+						"title": "Live-Bildschirme in der Halle",
+						"body": "Boards, Dashboards und Wandbildschirme aktualisieren sich in dem Moment, in dem jemand Arbeit meldet oder eine Maschine stoppt."
+					},
+					"server": {
+						"title": "Auf deinem eigenen Server",
+						"body": "Zeichnungen, Preise und Produktionsdaten bleiben bei dir. Kosten sehen nur Personen, die sie sehen dürfen."
+					}
+				},
+				"scene": {
+					"caption": "Die Werkstatt live: Stückzahlen melden und schon sind sie im Bestand. Eine Maschine stoppt und ein Instandhaltungsauftrag wird eröffnet.",
+					"description": "Ein Werkstattbildschirm für Werk 1. Ein Werker meldet 10 Gutteile auf Fertigungsauftrag WO-00042, sodass 42 von 50 gut angezeigt werden und der Bestand von 120 auf 130 steigt. Dann stoppt die Maschine CNC 2 von selbst, ihr Status wechselt auf Steht still und der Instandhaltungsauftrag MO-00017 erscheint."
+				},
+				"demo": {
+					"place": "Werkstatt",
+					"site": "Werk 1",
+					"live": "Live",
+					"order": {
+						"number": "WO-00042",
+						"due": "Fällig Freitag",
+						"item": "Halterung, Stahl",
+						"operation": "Schweißen · Schweißzelle 2",
+						"progress": "{{done}} von {{total}} gut",
+						"report": "10 gut melden",
+						"pause": "Pausieren"
+					},
+					"stock": {
+						"title": "Bestand",
+						"lot": "Charge L-2412-07 · Regal B-03",
+						"inStock": "{{count}} auf Lager"
+					},
+					"centers": {
+						"title": "Arbeitsplätze",
+						"names": {
+							"press": "Presse 4",
+							"weld": "Schweißzelle 2",
+							"paint": "Lackierlinie",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Läuft",
+							"idle": "Leerlauf",
+							"down": "Steht still"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: Spindel gestoppt",
+						"by": "Gerade eben aus dem Maschinensignal eröffnet"
+					},
+					"toast": "10 Gutteile gemeldet und eingelagert",
+					"queue": {
+						"title": "Als Nächstes an Schweißzelle 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Rahmen, hinten",
+								"start": "Beginn 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Scharnierplatte",
+								"start": "Beginn 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Arbeit organisieren.",
 				"titleAccent": "Ohne lästigen Kleinkram.",

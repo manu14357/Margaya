@@ -9040,6 +9040,104 @@
 				"secondary": "Baca dokumentasi",
 				"title": "Habiskan waktu untuk pekerjaan, bukan untuk alatnya."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya untuk manufaktur",
+				"title": "Jalankan pabrik dari tempat yang sama.",
+				"description": "Aktifkan aplikasi pabrik saat Anda membutuhkannya. Rencanakan pekerjaan, kerjakan di lantai produksi, lacak stok dan lot, jaga kualitas dan mesin tetap terkendali, serta jual dan layani apa yang Anda buat. Semuanya di server Anda sendiri.",
+				"cta": "Baca panduan manufaktur",
+				"items": {
+					"plan": {
+						"title": "Rencanakan",
+						"body": "Item beserta komponen dan langkahnya menjadi perintah kerja, direncanakan berdasarkan jam kerja nyata setiap pusat kerja."
+					},
+					"make": {
+						"title": "Produksi",
+						"body": "Operator memulai, melaporkan, dan menyelesaikan pekerjaan di ponsel, tablet, atau layar bersama, dengan petunjuk langkah demi langkah."
+					},
+					"stock": {
+						"title": "Stok dan lot",
+						"body": "Terima, pindahkan, dan hitung stok, serta telusuri setiap batch dan nomor seri dari pemasok hingga pelanggan."
+					},
+					"quality": {
+						"title": "Kualitas",
+						"body": "Catat apa yang salah, tahan material yang terdampak, dan pastikan alat ukur Anda tetap terkalibrasi."
+					},
+					"maintenance": {
+						"title": "Pemeliharaan",
+						"body": "Atasi kerusakan dengan cepat, rencanakan pekerjaan preventif, dan lihat mesin mana yang sedang berhenti saat ini."
+					},
+					"sell": {
+						"title": "Penjualan dan layanan",
+						"body": "Buat penawaran, terima pesanan, kirim, dan tagih, lalu perbaiki dan servis apa yang dimiliki pelanggan Anda."
+					},
+					"live": {
+						"title": "Layar lantai produksi langsung",
+						"body": "Papan, dasbor, dan layar dinding berubah saat itu juga ketika seseorang melaporkan pekerjaan atau mesin berhenti."
+					},
+					"server": {
+						"title": "Di server Anda sendiri",
+						"body": "Gambar teknik, harga, dan data produksi tetap bersama Anda. Biaya hanya terlihat oleh orang yang diizinkan melihatnya."
+					}
+				},
+				"scene": {
+					"caption": "Lantai produksi secara langsung: laporkan unit dan langsung masuk stok. Mesin berhenti dan perintah pemeliharaan terbuka.",
+					"description": "Layar lantai produksi untuk Pabrik 1. Seorang operator melaporkan 10 unit baik pada perintah kerja WO-00042, sehingga tampil 42 dari 50 baik dan stok naik dari 120 menjadi 130. Lalu mesin CNC 2 berhenti dengan sendirinya, statusnya berubah menjadi Berhenti, dan perintah pemeliharaan MO-00017 muncul."
+				},
+				"demo": {
+					"place": "Lantai produksi",
+					"site": "Pabrik 1",
+					"live": "Langsung",
+					"order": {
+						"number": "WO-00042",
+						"due": "Jatuh tempo Jumat",
+						"item": "Braket, baja",
+						"operation": "Las · Sel las 2",
+						"progress": "{{done}} dari {{total}} baik",
+						"report": "Laporkan 10 baik",
+						"pause": "Jeda"
+					},
+					"stock": {
+						"title": "Stok",
+						"lot": "Lot L-2412-07 · Rak B-03",
+						"inStock": "{{count}} di stok"
+					},
+					"centers": {
+						"title": "Pusat kerja",
+						"names": {
+							"press": "Mesin press 4",
+							"weld": "Sel las 2",
+							"paint": "Lini cat",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Berjalan",
+							"idle": "Menganggur",
+							"down": "Berhenti"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: spindel berhenti",
+						"by": "Dibuka dari sinyal mesin, baru saja"
+					},
+					"toast": "10 unit baik dilaporkan dan masuk stok",
+					"queue": {
+						"title": "Berikutnya di Sel las 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Rangka, belakang",
+								"start": "Mulai 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Pelat engsel",
+								"start": "Mulai 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Rencanakan pekerjaan.",
 				"titleAccent": "Lewati urusan remeh.",

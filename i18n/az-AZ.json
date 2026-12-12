@@ -9197,6 +9197,104 @@
 				"secondary": "Sənədləri oxuyun",
 				"title": "Vaxtınızı alətə yox, işə sərf edin."
 			},
+			"manufacturing": {
+				"eyebrow": "İstehsalat üçün Margaya",
+				"title": "Zavodu eyni yerdən idarə edin.",
+				"description": "Zavod tətbiqlərini lazım olanda işə salın. İşləri planlaşdırın, sexdə istehsal edin, ehtiyatı və partiyaları izləyin, keyfiyyəti və maşınları nəzarətdə saxlayın, istehsal etdiyinizi satın və ona xidmət göstərin. Hamısı öz serverinizdə.",
+				"cta": "İstehsalat təlimatını oxuyun",
+				"items": {
+					"plan": {
+						"title": "Planlaşdırma",
+						"body": "Hissələri və addımları ilə birlikdə məhsullar hər iş mərkəzinin real iş saatlarına görə planlaşdırılan iş sifarişlərinə çevrilir."
+					},
+					"make": {
+						"title": "İstehsal",
+						"body": "Operatorlar işi telefonda, planşetdə və ya ortaq ekranda addım-addım təlimatlarla başladır, qeydə alır və bitirir."
+					},
+					"stock": {
+						"title": "Ehtiyat və partiyalar",
+						"body": "Ehtiyatı qəbul edin, yerini dəyişin və sayın, hər partiyanı və seriya nömrəsini təchizatçıdan müştəriyə qədər izləyin."
+					},
+					"quality": {
+						"title": "Keyfiyyət",
+						"body": "Nəyin səhv getdiyini qeyd edin, təsirlənən materialı saxlayın və ölçü alətlərinizi kalibrlənmiş vəziyyətdə saxlayın."
+					},
+					"maintenance": {
+						"title": "Texniki xidmət",
+						"body": "Nasazlıqları tez aradan qaldırın, profilaktik işləri planlaşdırın və hazırda hansı maşınların dayandığını görün."
+					},
+					"sell": {
+						"title": "Satış və servis",
+						"body": "Təklif hazırlayın, sifariş qəbul edin, göndərin və hesab-faktura kəsin, sonra müştərilərinizdə olanları təmir edin və onlara xidmət göstərin."
+					},
+					"live": {
+						"title": "Canlı sex ekranları",
+						"body": "Lövhələr, idarə panelləri və divar ekranları kimsə iş qeyd etdiyi və ya maşın dayandığı anda dəyişir."
+					},
+					"server": {
+						"title": "Öz serverinizdə",
+						"body": "Çertyojlar, qiymətlər və istehsal məlumatları sizdə qalır. Xərcləri yalnız görməyə icazəsi olan şəxslər görür."
+					}
+				},
+				"scene": {
+					"caption": "Canlı sex: hissələri qeyd edin və onlar dərhal ehtiyata düşsün. Maşın dayanır və texniki xidmət sifarişi açılır.",
+					"description": "Zavod 1 üçün sex ekranı. Operator WO-00042 iş sifarişi üzrə 10 yararlı hissə qeyd edir, sifariş 50-dən 42 yararlı göstərir və ehtiyat 120-dən 130-a qalxır. Sonra CNC 2 maşını öz-özünə dayanır, statusu Dayanıb olur və MO-00017 texniki xidmət sifarişi görünür."
+				},
+				"demo": {
+					"place": "Sex",
+					"site": "Zavod 1",
+					"live": "Canlı",
+					"order": {
+						"number": "WO-00042",
+						"due": "Cümə gününə qədər",
+						"item": "Kronşteyn, polad",
+						"operation": "Qaynaq · Qaynaq hücrəsi 2",
+						"progress": "{{done}} / {{total}} yararlı",
+						"report": "10 yararlı qeyd et",
+						"pause": "Fasilə ver"
+					},
+					"stock": {
+						"title": "Ehtiyat",
+						"lot": "Partiya L-2412-07 · Rəf B-03",
+						"inStock": "{{count}} anbarda"
+					},
+					"centers": {
+						"title": "İş mərkəzləri",
+						"names": {
+							"press": "Pres 4",
+							"weld": "Qaynaq hücrəsi 2",
+							"paint": "Boya xətti",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "İşləyir",
+							"idle": "Boşdadır",
+							"down": "Dayanıb"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: şpindel dayandı",
+						"by": "Maşının siqnalı əsasında indicə açıldı"
+					},
+					"toast": "10 yararlı hissə qeyd edildi və ehtiyata əlavə olundu",
+					"queue": {
+						"title": "Qaynaq hücrəsi 2-də növbəti",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Çərçivə, arxa",
+								"start": "Başlanğıc 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Rəzə lövhəsi",
+								"start": "Başlanğıc 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "İşi planlaşdırın.",
 				"titleAccent": "Lazımsız əziyyəti unudun.",

@@ -9356,6 +9356,104 @@
 				"secondary": "Leggi la documentazione",
 				"title": "Dedica il tuo tempo al lavoro, non allo strumento."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya per la produzione",
+				"title": "Gestisci lo stabilimento dallo stesso posto.",
+				"description": "Attiva le app di stabilimento quando ti servono. Pianifica i lavori, realizzali in reparto, traccia scorte e lotti, tieni sotto controllo qualità e macchine, e vendi e assisti ciò che produci. Tutto sul tuo server.",
+				"cta": "Leggi la guida alla produzione",
+				"items": {
+					"plan": {
+						"title": "Pianifica",
+						"body": "Gli articoli con i loro componenti e le loro fasi diventano ordini di produzione, pianificati sulle ore reali di ogni centro di lavoro."
+					},
+					"make": {
+						"title": "Produci",
+						"body": "Gli operatori avviano, dichiarano e chiudono il lavoro da telefono, tablet o schermo condiviso, con istruzioni passo passo."
+					},
+					"stock": {
+						"title": "Scorte e lotti",
+						"body": "Ricevi, sposta e conta le scorte, e traccia ogni lotto e numero di serie dal fornitore al cliente."
+					},
+					"quality": {
+						"title": "Qualità",
+						"body": "Registra cosa è andato storto, blocca il materiale coinvolto e tieni tarati i tuoi strumenti di misura."
+					},
+					"maintenance": {
+						"title": "Manutenzione",
+						"body": "Ripara i guasti in fretta, pianifica la manutenzione preventiva e vedi quali macchine sono ferme in questo momento."
+					},
+					"sell": {
+						"title": "Vendita e assistenza",
+						"body": "Prepara offerte, ricevi ordini, spedisci e fattura, poi ripara e assisti ciò che hanno i tuoi clienti."
+					},
+					"live": {
+						"title": "Schermi di reparto in tempo reale",
+						"body": "Bacheche, dashboard e schermi a parete cambiano nell'istante in cui qualcuno dichiara del lavoro o una macchina si ferma."
+					},
+					"server": {
+						"title": "Sul tuo server",
+						"body": "Disegni, prezzi e dati di produzione restano con te. I costi sono visibili solo a chi è autorizzato a vederli."
+					}
+				},
+				"scene": {
+					"caption": "Il reparto in diretta: dichiari i pezzi e sono già a magazzino. Una macchina si ferma e si apre un ordine di manutenzione.",
+					"description": "Uno schermo di reparto per lo stabilimento 1. Un operatore dichiara 10 pezzi buoni sull'ordine di produzione WO-00042, che mostra 42 buoni su 50, e le scorte passano da 120 a 130. Poi la macchina CNC 2 si ferma da sola, il suo stato diventa Ferma e compare l'ordine di manutenzione MO-00017."
+				},
+				"demo": {
+					"place": "Reparto",
+					"site": "Stabilimento 1",
+					"live": "In diretta",
+					"order": {
+						"number": "WO-00042",
+						"due": "Scade venerdì",
+						"item": "Staffa, acciaio",
+						"operation": "Saldatura · Cella di saldatura 2",
+						"progress": "{{done}} buoni su {{total}}",
+						"report": "Dichiara 10 buoni",
+						"pause": "Pausa"
+					},
+					"stock": {
+						"title": "Scorte",
+						"lot": "Lotto L-2412-07 · Scaffale B-03",
+						"inStock": "{{count}} in magazzino"
+					},
+					"centers": {
+						"title": "Centri di lavoro",
+						"names": {
+							"press": "Pressa 4",
+							"weld": "Cella di saldatura 2",
+							"paint": "Linea di verniciatura",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "In funzione",
+							"idle": "Inattiva",
+							"down": "Ferma"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: mandrino fermo",
+						"by": "Aperto dal segnale della macchina, proprio ora"
+					},
+					"toast": "10 pezzi buoni dichiarati e messi a magazzino",
+					"queue": {
+						"title": "Prossimi alla Cella di saldatura 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Telaio, posteriore",
+								"start": "Inizio alle 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Piastra cerniera",
+								"start": "Inizio alle 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Pianifica il lavoro.",
 				"titleAccent": "Salta la burocrazia.",

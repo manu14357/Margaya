@@ -9197,6 +9197,104 @@
 				"secondary": "Lees de documentatie",
 				"title": "Besteed je tijd aan het werk, niet aan de tool."
 			},
+			"manufacturing": {
+				"eyebrow": "Margaya voor de maakindustrie",
+				"title": "Stuur de fabriek aan vanuit dezelfde plek.",
+				"description": "Zet de fabrieksapps aan wanneer je ze nodig hebt. Plan de orders, maak ze op de werkvloer, volg voorraad en partijen, houd kwaliteit en machines in de gaten, en verkoop en onderhoud wat je maakt. Alles op je eigen server.",
+				"cta": "Lees de productiegids",
+				"items": {
+					"plan": {
+						"title": "Plannen",
+						"body": "Artikelen met hun onderdelen en stappen worden werkorders, gepland op de echte uren van elke werkplek."
+					},
+					"make": {
+						"title": "Maken",
+						"body": "Operators starten, melden en ronden werk af op een telefoon, een tablet of een gedeeld scherm, met stapsgewijze instructies."
+					},
+					"stock": {
+						"title": "Voorraad en partijen",
+						"body": "Ontvang, verplaats en tel voorraad, en traceer elke partij en elk serienummer van leverancier tot klant."
+					},
+					"quality": {
+						"title": "Kwaliteit",
+						"body": "Leg vast wat er misging, blokkeer het materiaal dat erbij betrokken was en houd je meetmiddelen gekalibreerd."
+					},
+					"maintenance": {
+						"title": "Onderhoud",
+						"body": "Los storingen snel op, plan preventief onderhoud en zie welke machines op dit moment stilstaan."
+					},
+					"sell": {
+						"title": "Verkoop en service",
+						"body": "Maak offertes, neem orders aan, verzend en factureer, en repareer en onderhoud daarna wat je klanten hebben."
+					},
+					"live": {
+						"title": "Live schermen op de werkvloer",
+						"body": "Borden, dashboards en wandschermen veranderen zodra iemand werk meldt of een machine stopt."
+					},
+					"server": {
+						"title": "Op je eigen server",
+						"body": "Tekeningen, prijzen en productiegegevens blijven bij jou. Kosten zijn alleen zichtbaar voor mensen die ze mogen zien."
+					}
+				},
+				"scene": {
+					"caption": "De werkvloer, live: meld stuks en ze staan op voorraad. Een machine stopt en er gaat een onderhoudsorder open.",
+					"description": "Een werkvloerscherm voor fabriek 1. Een operator meldt 10 goede stuks op werkorder WO-00042, die daarna 42 van 50 goed toont, en de voorraad gaat van 120 naar 130. Dan stopt machine CNC 2 vanzelf, de status wordt Stilstand en onderhoudsorder MO-00017 verschijnt."
+				},
+				"demo": {
+					"place": "Werkvloer",
+					"site": "Fabriek 1",
+					"live": "Live",
+					"order": {
+						"number": "WO-00042",
+						"due": "Uiterlijk vrijdag",
+						"item": "Beugel, staal",
+						"operation": "Lassen · Lascel 2",
+						"progress": "{{done}} van {{total}} goed",
+						"report": "10 goed melden",
+						"pause": "Pauzeren"
+					},
+					"stock": {
+						"title": "Voorraad",
+						"lot": "Partij L-2412-07 · Rek B-03",
+						"inStock": "{{count}} op voorraad"
+					},
+					"centers": {
+						"title": "Werkplekken",
+						"names": {
+							"press": "Pers 4",
+							"weld": "Lascel 2",
+							"paint": "Spuitlijn",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Draait",
+							"idle": "Wachtend",
+							"down": "Stilstand"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: spindel gestopt",
+						"by": "Zojuist geopend vanuit het machinesignaal"
+					},
+					"toast": "10 goede stuks gemeld en op voorraad gezet",
+					"queue": {
+						"title": "Hierna op Lascel 2",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Achterframe",
+								"start": "Start om 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Scharnierplaat",
+								"start": "Start om 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "Plan het werk.",
 				"titleAccent": "Schrap het gedoe.",

@@ -9197,6 +9197,104 @@
 				"secondary": "Belgeleri okuyun",
 				"title": "Zamanınızı araca değil, işe harcayın."
 			},
+			"manufacturing": {
+				"eyebrow": "Üretim için Margaya",
+				"title": "Fabrikayı aynı yerden yönetin.",
+				"description": "Fabrika uygulamalarını ihtiyaç duyduğunuzda açın. İşleri planlayın, atölyede üretin, stoku ve partileri takip edin, kaliteyi ve makineleri kontrol altında tutun, ürettiklerinizi satın ve servisini verin. Hepsi kendi sunucunuzda.",
+				"cta": "Üretim kılavuzunu okuyun",
+				"items": {
+					"plan": {
+						"title": "Planlama",
+						"body": "Parçaları ve adımlarıyla birlikte ürünler, her iş merkezinin gerçek çalışma saatlerine göre planlanan üretim emirlerine dönüşür."
+					},
+					"make": {
+						"title": "Üretim",
+						"body": "Operatörler işi telefondan, tabletten veya ortak bir ekrandan, adım adım talimatlarla başlatır, bildirir ve bitirir."
+					},
+					"stock": {
+						"title": "Stok ve partiler",
+						"body": "Stoku teslim alın, taşıyın ve sayın; her partiyi ve seri numarasını tedarikçiden müşteriye kadar izleyin."
+					},
+					"quality": {
+						"title": "Kalite",
+						"body": "Neyin ters gittiğini kaydedin, etkilenen malzemeyi bekletmeye alın ve ölçüm aletlerinizi kalibre tutun."
+					},
+					"maintenance": {
+						"title": "Bakım",
+						"body": "Arızaları hızla giderin, önleyici bakımı planlayın ve şu anda hangi makinelerin durduğunu görün."
+					},
+					"sell": {
+						"title": "Satış ve servis",
+						"body": "Teklif verin, sipariş alın, sevk edip faturalayın; ardından müşterilerinizin elindekileri onarın ve servis edin."
+					},
+					"live": {
+						"title": "Canlı atölye ekranları",
+						"body": "Panolar, gösterge panelleri ve duvar ekranları, biri iş bildirdiği ya da bir makine durduğu anda güncellenir."
+					},
+					"server": {
+						"title": "Kendi sunucunuzda",
+						"body": "Çizimler, fiyatlar ve üretim verileri sizde kalır. Maliyetleri yalnızca görmeye yetkili kişiler görür."
+					}
+				},
+				"scene": {
+					"caption": "Canlı atölye: parçaları bildirin, hemen stoğa girsin. Bir makine durur ve bir bakım emri açılır.",
+					"description": "Fabrika 1 için bir atölye ekranı. Bir operatör WO-00042 numaralı üretim emrinde 10 sağlam parça bildirir; emir 50 parçadan 42'sini sağlam gösterir ve stok 120'den 130'a çıkar. Ardından CNC 2 makinesi kendiliğinden durur, durumu Durdu olarak değişir ve MO-00017 numaralı bakım emri görünür."
+				},
+				"demo": {
+					"place": "Atölye",
+					"site": "Fabrika 1",
+					"live": "Canlı",
+					"order": {
+						"number": "WO-00042",
+						"due": "Cuma teslim",
+						"item": "Braket, çelik",
+						"operation": "Kaynak · Kaynak hücresi 2",
+						"progress": "{{done}} / {{total}} sağlam",
+						"report": "10 sağlam bildir",
+						"pause": "Duraklat"
+					},
+					"stock": {
+						"title": "Stok",
+						"lot": "Parti L-2412-07 · Raf B-03",
+						"inStock": "{{count}} stokta"
+					},
+					"centers": {
+						"title": "İş merkezleri",
+						"names": {
+							"press": "Pres 4",
+							"weld": "Kaynak hücresi 2",
+							"paint": "Boya hattı",
+							"cnc": "CNC 2"
+						},
+						"states": {
+							"running": "Çalışıyor",
+							"idle": "Boşta",
+							"down": "Durdu"
+						}
+					},
+					"maintenance": {
+						"number": "MO-00017",
+						"title": "CNC 2: iş mili durdu",
+						"by": "Makinenin sinyalinden az önce açıldı"
+					},
+					"toast": "10 sağlam parça bildirildi ve stoğa alındı",
+					"queue": {
+						"title": "Kaynak hücresi 2'de sıradakiler",
+						"items": {
+							"frame": {
+								"number": "WO-00045",
+								"item": "Çerçeve, arka",
+								"start": "Başlangıç 13:30"
+							},
+							"hinge": {
+								"number": "WO-00051",
+								"item": "Menteşe plakası",
+								"start": "Başlangıç 15:10"
+							}
+						}
+					}
+				}
+			},
 			"hero": {
 				"title": "İşi planlayın.",
 				"titleAccent": "Angaryayı geride bırakın.",
