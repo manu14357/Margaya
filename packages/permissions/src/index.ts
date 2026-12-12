@@ -130,6 +130,7 @@ export const statement = {
     "complete",
     "close",
     "cancel",
+    "supervise",
   ],
   // Production app: step-by-step instructions. run: go through one and
   // answer its checks; manage: write, publish and archive (owners and admins
@@ -144,7 +145,8 @@ export const statement = {
   customer: ["create", "read", "update", "delete", "share"],
   // Prices, totals and margins of quotes, orders and price lists. Without it
   // the same screens show quantities only. Margins also need cost:read.
-  sales_price: ["read"],
+  // update: edit price lists and their prices (owners and admins by default).
+  sales_price: ["read", "update"],
   // Sales app. send: send a quote, record its answer and turn it into an
   // order; confirm: confirm an order and put it on the way; close: close,
   // cancel and reopen orders. Owners and admins close by default.
@@ -304,11 +306,12 @@ export const admin = ac.newRole({
     "complete",
     "close",
     "cancel",
+    "supervise",
   ],
   work_instruction: ["read", "run", "manage"],
   lot: ["read", "update", "hold", "recall"],
   customer: ["create", "read", "update", "delete", "share"],
-  sales_price: ["read"],
+  sales_price: ["read", "update"],
   sales_quote: ["create", "read", "update", "delete", "send"],
   sales_order: ["create", "read", "update", "delete", "confirm", "close"],
   sales_invoice: ["create", "read", "update", "send"],
@@ -375,11 +378,12 @@ export const owner = ac.newRole({
     "complete",
     "close",
     "cancel",
+    "supervise",
   ],
   work_instruction: ["read", "run", "manage"],
   lot: ["read", "update", "hold", "recall"],
   customer: ["create", "read", "update", "delete", "share"],
-  sales_price: ["read"],
+  sales_price: ["read", "update"],
   sales_quote: ["create", "read", "update", "delete", "send"],
   sales_order: ["create", "read", "update", "delete", "confirm", "close"],
   sales_invoice: ["create", "read", "update", "send"],
